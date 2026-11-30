@@ -329,7 +329,7 @@ it("compares against an explicit ref instead of the closest remote main", async 
   assert.strictEqual(result.ref, "origin/main");
 });
 
-it("lists the ignored inputs that main's pathspecs list, without entering node_modules", async () => {
+it("lists the ignored inputs that main's pathspecs list, without entering node_modules or .astro", async () => {
   using project = fixture({});
   const git = (...args: Array<string>) =>
     NodeChildProcess.execFileSync("git", args, { cwd: project.root, encoding: "utf8", env });
@@ -337,7 +337,10 @@ it("lists the ignored inputs that main's pathspecs list, without entering node_m
     NodeFS.mkdirSync(NodePath.dirname(NodePath.join(project.root, file)), { recursive: true });
     NodeFS.writeFileSync(NodePath.join(project.root, file), content);
   };
-  write(".gitignore", "node_modules/\ndist/\n.generated/\n.env*\n*.gen.d.ts\nreplaced/\nskipped/");
+  write(
+    ".gitignore",
+    "node_modules/\ndist/\n.generated/\n.astro/\n.env*\n*.gen.d.ts\nreplaced/\nskipped/",
+  );
   for (const file of ["replaced", "skipped"]) write(file);
   git("add", ".");
   git("commit", "-m", "files that directories replace");
@@ -347,6 +350,9 @@ it("lists the ignored inputs that main's pathspecs list, without entering node_m
     ".env.local",
     "src/types.gen.d.ts",
     "src/.generated/routes.ts",
+    // `astro check` rewrites these during typecheck; keying on them broke the first pass's cache.
+    "site/.astro/types.d.ts",
+    "site/.astro/data-store.json",
     "dist/index.d.ts",
     "dist/node_modules/pkg/index.d.ts",
     "node_modules/pkg/index.d.ts",
@@ -358,7 +364,7 @@ it("lists the ignored inputs that main's pathspecs list, without entering node_m
   ])
     write(file);
   const command =
-    "ls-files -o -i --exclude-standard -- :(glob)**/.generated/** :(glob)**/.astro/** :(glob)**/*.d.ts :(glob)**/.env* :(exclude,glob)**/node_modules/**";
+    "ls-files -o -i --exclude-standard -- :(glob)**/.generated/** :(glob)**/*.d.ts :(glob)**/.env* :(exclude,glob)**/node_modules/** :(exclude,glob)**/.astro/**";
   const old = git(...command.split(" "))
     .split("\n")
     .filter(Boolean)

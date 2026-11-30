@@ -4,6 +4,7 @@ import * as NodeURL from "node:url";
 import { remoteCacheUrl } from "./infra/task-cache/src/remoteCache.ts";
 import { cachedTestTasks } from "./scripts/lib/cached-tests.ts";
 import { mobileDepsInstalled } from "./scripts/lib/mobile-app.ts";
+import { selectRootTestProjects } from "./scripts/lib/root-test-projects.ts";
 
 // Up.computer tests written for jsdom and react-test-renderer before upstream
 // moved web DOM tests to the browser project. Move each to
@@ -60,6 +61,13 @@ const TEST_CONFIG_PACKAGES = [
 // config. Packages that borrow this config (`--config ../../vite.config.ts`) run
 // from their own directory, as CI does, so they keep one plain project.
 const isRepoRootTestRun = process.cwd() === import.meta.dirname;
+const rootTestProjects = selectRootTestProjects({
+  argv: process.argv,
+  repoRoot: import.meta.dirname,
+  cwd: process.cwd(),
+  packages: TEST_CONFIG_PACKAGES,
+  aliases: { "native/kde-snap-shot": "apps/desktop" },
+});
 
 const RESTRICTED_IMPORT_PATHS = [
   {
@@ -187,13 +195,15 @@ export default defineConfig({
     ...(isRepoRootTestRun
       ? {
           projects: [
-            ...TEST_CONFIG_PACKAGES.filter(
+            ...rootTestProjects.packages.filter(
               (dir) => dir !== "apps/mobile" || mobileDepsInstalled(import.meta.dirname),
             ),
             {
               extends: true,
               test: {
                 name: "root",
+                // Runs no files when every path named on the command line belongs to a package.
+                ...(rootTestProjects.root ? {} : { include: [] }),
                 exclude: [
                   ...TEST_EXCLUDE,
                   ...TEST_CONFIG_PACKAGES.map((dir) => `${dir}/**`),
@@ -208,9 +218,8 @@ export default defineConfig({
   staged: {
     // In order, so lint reads the formatted file. CI lint failures cost a full round trip.
     "*": ["vp fmt --no-error-on-unmatched-pattern", "vp lint --no-error-on-unmatched-pattern"],
-    // knip checks the whole repo, so it takes no file list. Any code or manifest change can leave
-    // a file, export, or dependency unused.
-    "{*.{js,jsx,ts,tsx,mjs,cjs,mts,cts},package.json,knip.jsonc}": () => "vp run knip:check",
+    // No knip here: it checks the whole repo on every commit, and `vp run check:changed` and CI
+    // both run it.
   },
   fmt: {
     ignorePatterns: [

@@ -228,8 +228,9 @@ jobs:
               sys.stdout.write(line.encode("ascii", "backslashreplace").decode("ascii"))
           '
 
-  # The web suite is the largest outside the server. Two shards, as upstream runs
-  # it: on one 4 vCPU runner the whole suite crashed headless Chromium mid-run.
+  # The web suite is the largest outside the server. On one 4 vCPU runner the
+  # whole suite crashed headless Chromium mid-run. Three shards: with two, shard 2
+  # was the slowest job of the run (Test step median 410s against 296s for shard 1).
   test_web:
     name: Test Web ${{ matrix.shard }}
     runs-on: ubuntu-24.04
@@ -237,7 +238,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: [1, 2, 3]
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -327,14 +328,52 @@ jobs:
       # No Electron setup here: `t3` (apps/server) has no Electron dependency
       # and none of its tests touch the runtime. Only the non-server `test`
       # job, which covers @t3tools/desktop, needs the download.
+      # Same key as test_web (both resolve the same Playwright version), so the jobs share
+      # one cached browser. `install --with-deps` ran apt-get on every shard: 27s median,
+      # and 3-5 minutes on a slow mirror, which held up the whole run.
+      - name: Resolve Playwright version
+        id: playwright_version
+        run: echo "version=$(node -p "require('./apps/server/node_modules/playwright-core/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Chromium
+        id: chromium_cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-shell-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright_version.outputs.version }}
+
       - name: Install Chromium for server browser integration tests
-        run: node apps/server/node_modules/playwright-core/cli.js install --with-deps --only-shell chromium
+        if: steps.chromium_cache.outputs.cache-hit != 'true'
+        run: node apps/server/node_modules/playwright-core/cli.js install --only-shell chromium
+
+      - name: Install missing Chromium system dependencies
+        run: |
+          browser=$(find "$HOME/.cache/ms-playwright" -name chrome-headless-shell -type f -print -quit)
+          test -n "$browser"
+          if ldd "$browser" | grep '=> not found'; then
+            node apps/server/node_modules/playwright-core/cli.js install-deps chromium
+          fi
 
       - name: Test
         env:
           T3CODE_TRANSFER_BUDGET_REPORT_PATH: ${{ runner.temp }}/t3code-transfer-budget.md
           T3CODE_TRANSFER_BUDGET_RESULT_PATH: ${{ runner.temp }}/thread-transfer-result.json
-        run: vp run --filter t3 test --shard ${{ matrix.shard }}/${{ strategy.job-total }}
+        # The JSON report feeds apps/server/scripts/update-test-shard-weights.ts, so the
+        # shard weights come from these runners. Naming reporters drops Vitest's automatic
+        # ones, so default and github-actions are listed again.
+        run: >-
+          vp run --filter t3 test --shard ${{ matrix.shard }}/${{ strategy.job-total }}
+          --reporter=default --reporter=github-actions --reporter=json
+          --outputFile.json=${{ runner.temp }}/server-test-report.json
+
+      - name: Upload server test timings
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: server-test-report-${{ matrix.shard }}
+          path: ${{ runner.temp }}/server-test-report.json
+          if-no-files-found: ignore
+          retention-days: 14
 
       # integration/transferBudgetV2.integration.test.ts writes the report; exactly one shard
       # produces these files. Gating the upload on their presence keeps a
