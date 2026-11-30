@@ -220,7 +220,12 @@ function codexTurnFailure(input: {
       message: managed.message,
       code: managed.code,
       // Sharing allowance limits get the usage-limit recovery; failureResetAt gives them no reset.
-      class: managed.usageLimit ? "usage_limit" : "permission_error",
+      // Rejected encrypted history is not a sharing permission; the next turn recovers it.
+      class: managed.usageLimit
+        ? "usage_limit"
+        : managed.code === "invalid_encrypted_content"
+          ? "provider_error"
+          : "permission_error",
       ...(input.retrying ? { retryable: true } : {}),
       detail: input.text,
     });

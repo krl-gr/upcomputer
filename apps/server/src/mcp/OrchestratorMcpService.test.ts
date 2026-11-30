@@ -2727,6 +2727,19 @@ describe("OrchestratorMcpService provider resolution", () => {
                       driver: ProviderDriverKind.make("opencode"),
                       enabled: true,
                     },
+                    // Any other listed instance is one the user added, so it is enabled.
+                    ...Object.fromEntries(
+                      providers
+                        .filter(
+                          (provider) =>
+                            provider.instanceId !== codexInstanceId &&
+                            provider.instanceId !== opencodeInstanceId,
+                        )
+                        .map((provider) => [
+                          provider.instanceId,
+                          { driver: provider.driver, enabled: true },
+                        ]),
+                    ),
                   },
                   favorites: [
                     { provider: codexInstanceId, model: "gpt-4" },
@@ -2737,7 +2750,8 @@ describe("OrchestratorMcpService provider resolution", () => {
                   },
                 }),
                 providerRegistryLayer(providers),
-                adapterRegistryLayer([codexInstanceId, opencodeInstanceId]),
+                // A provider without an adapter is blocked and lists no models.
+                adapterRegistryLayer(providers.map((provider) => provider.instanceId)),
                 Layer.mock(ProjectService.ProjectService)({ getById: () => Effect.succeedNone }),
                 Layer.mock(SecretRequests.SecretRequests)({}),
                 Layer.mock(RemoteDelegation.RemoteDelegation)({}),

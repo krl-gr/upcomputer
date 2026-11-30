@@ -865,6 +865,7 @@ describe("ClaudeAdapterV2 MCP query overrides", () => {
         },
         ...T3_MCP_SERVERS,
       },
+      orchestrationInstructions: true,
       sdkSettings: { skillOverrides: { "grill-me": "off" } },
     });
 
@@ -10418,7 +10419,8 @@ describe("ClaudeAdapterV2 background wake turns", () => {
       name: "an emoji crossing the truncation boundary",
       isError: true,
       result: `API Error: 400 ${"x".repeat(484)}\u{1F680} rejected by the upstream provider`,
-      expected: `API Error: 400 ${"x".repeat(484)}`,
+      expected: REJECTED_400,
+      detail: `${"x".repeat(484)}\u{1F680} rejected by the upstream provider`,
     },
     {
       name: "ordinary assistant text",

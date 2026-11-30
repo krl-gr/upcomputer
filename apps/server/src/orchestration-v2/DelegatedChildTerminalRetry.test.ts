@@ -33,6 +33,9 @@ const modelSelection = { instanceId, model: "claude-test" };
 const parentThreadId = ThreadId.make("thread:delegated-terminal-retry-parent");
 const stopRaceParentId = ThreadId.make("thread:delegated-stop-race-parent");
 const childError = "Failed to initialize session: No space left on device";
+// The provider's raw error stays in the failure's details; the parent reads the plain sentence.
+const childFailureMessage =
+  "Claude couldn't reopen this conversation. Send the message again, or start a new thread.";
 
 type ParentRead = {
   readonly store: ProjectionStore.ProjectionStoreV2["Service"];
@@ -287,7 +290,7 @@ const runDelegation = (input: {
       const parent = yield* orchestrator.getThreadProjection(parentThreadId);
       const settled = parent.subagents.find((row) => row.id === task.id);
       assert.equal(settled?.status, "failed");
-      assert.equal(settled?.result, childError);
+      assert.equal(settled?.result, childFailureMessage);
       assert.isTrue(
         parent.messages.some(
           (message) => message.delegatedCompletion?.taskIds.includes(task.id) === true,

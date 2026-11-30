@@ -33,6 +33,7 @@ const SEARCH_ONLY_PREFIXES = [
   "t3_theme_",
   "t3_attachment_",
   "t3_worktree_",
+  "t3_mcp_",
 ];
 const SEARCH_ONLY_TOOLS: ReadonlySet<string> = new Set([
   "list_issues",
@@ -43,6 +44,7 @@ const SEARCH_ONLY_TOOLS: ReadonlySet<string> = new Set([
   "link_issue",
   "unlink_issue",
   "list_thread_issues",
+  "unwatch_pull_request",
   "unlink_pull_request",
   "unlink_pull_requests",
   "list_thread_pull_requests",
@@ -52,6 +54,9 @@ const SEARCH_ONLY_TOOLS: ReadonlySet<string> = new Set([
   "list_scheduled_tasks",
   "delete_scheduled_task",
   "run_scheduled_task_now",
+  "t3_thread_handoff",
+  // Called by a linked environment's server during a handoff, not by agents.
+  "t3_thread_import",
 ]);
 
 const isSearchOnly = (tool: string) =>

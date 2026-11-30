@@ -309,23 +309,44 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
 
   it.effect("sends nothing while DO_NOT_TRACK is set", () =>
     Effect.gen(function* () {
-      const env: NodeJS.ProcessEnv = { DO_NOT_TRACK: "1" };
+      const env: NodeJS.ProcessEnv = {};
       const batches = yield* sendFor(
+        0,
+        respondWithStatus(204),
+        Effect.gen(function* () {
+          const analytics = yield* AnalyticsService.AnalyticsService;
+          yield* analytics.record("test.allowed");
+          yield* analytics.flush;
+          env.DO_NOT_TRACK = "1";
+          yield* analytics.record("test.do-not-track");
+          yield* analytics.flush;
+        }),
+      ).pipe(Effect.provideService(HostProcess.Environment, env));
+      assert.deepEqual(
+        withoutLifecycle(batches).map((event) => event.event),
+        ["test.allowed"],
+      );
+      assert.notInclude(
+        batches.flat().map((event) => event.event),
+        "server.stopped",
+      );
+
+      // UpComputer: like an environment opt-out at startup, it holds for the whole run, and the
+      // install writes no identity.
+      const startEnv: NodeJS.ProcessEnv = { DO_NOT_TRACK: "1" };
+      const fromStart = yield* sendFor(
         0,
         respondWithStatus(204),
         Effect.gen(function* () {
           const analytics = yield* AnalyticsService.AnalyticsService;
           yield* analytics.record("test.do-not-track");
           yield* analytics.flush;
-          env.DO_NOT_TRACK = "0";
-          yield* analytics.record("test.allowed");
+          startEnv.DO_NOT_TRACK = "0";
+          yield* analytics.record("test.after-clearing");
           yield* analytics.flush;
         }),
-      ).pipe(Effect.provideService(HostProcess.Environment, env));
-      assert.deepEqual(
-        batches.flat().map((event) => event.event),
-        ["test.allowed"],
-      );
+      ).pipe(Effect.provideService(HostProcess.Environment, startEnv));
+      assert.deepEqual(fromStart, []);
     }),
   );
 
@@ -341,8 +362,19 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
           yield* analytics.flush;
         }),
       );
-      assert.equal(batches.length, 2);
-      const [linked, anonymous] = batches.map(([event]) => event);
+      const sent = batches
+        .map((batch) => batch.filter((event) => !LIFECYCLE_EVENTS.has(event.event)))
+        .filter((batch) => batch.length > 0);
+      assert.equal(sent.length, 2);
+      const [linked, anonymous] = sent.map(([event]) => event);
+      assert.equal(linked?.event, "test.linked");
+      // It goes out alone, not next to the lifecycle events.
+      assert.deepEqual(
+        batches
+          .find((batch) => batch.some((event) => event.event === "test.anonymous"))
+          ?.map((event) => event.event),
+        ["test.anonymous"],
+      );
 
       assert.isDefined(linked?.properties.installId);
       assert.isDefined(linked?.properties.serverOs);
@@ -431,7 +463,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
           Effect.provideService(HostProcess.Environment, { GITHUB_ACTIONS: "true" }),
         );
       assert.deepEqual(yield* onCi({}), []);
-      assert.equal((yield* onCi({ T3CODE_TELEMETRY_ENABLED: true })).length, 1);
+      assert.equal(withoutLifecycle(yield* onCi({ T3CODE_TELEMETRY_ENABLED: true })).length, 19);
     }),
   );
 

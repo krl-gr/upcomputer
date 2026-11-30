@@ -5059,17 +5059,22 @@ describe("CodexAdapterV2 post-settle continuation", () => {
         }),
       );
       yield* harness.firstTerminal;
-      const updates = harness.events.flatMap((event) =>
-        event.type === "provider_session.updated"
-          ? [
-              event.providerSession.startupPhase === undefined
-                ? null
-                : `${event.providerSession.startupPhase} for ${event.providerSession.startupPhaseThreadId}`,
-            ]
-          : event.type === "provider_turn.updated" && event.providerTurn.status === "running"
-            ? ["turn running"]
-            : [],
-      );
+      // UpComputer: MCP status changes republish the session too, so only phase changes count.
+      let lastPhase: string | null | undefined;
+      const updates = harness.events.flatMap((event) => {
+        if (event.type === "provider_session.updated") {
+          const phase =
+            event.providerSession.startupPhase === undefined
+              ? null
+              : `${event.providerSession.startupPhase} for ${event.providerSession.startupPhaseThreadId}`;
+          if (phase === lastPhase) return [];
+          lastPhase = phase;
+          return [phase];
+        }
+        return event.type === "provider_turn.updated" && event.providerTurn.status === "running"
+          ? ["turn running"]
+          : [];
+      });
       assert.deepEqual(updates, [`mcp for ${harness.threadId}`, null, "turn running"]);
       assert.equal(republished?.startupPhase, "mcp");
       assert.equal(republished?.startupPhaseThreadId, harness.threadId);

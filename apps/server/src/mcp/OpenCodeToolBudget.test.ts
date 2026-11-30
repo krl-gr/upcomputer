@@ -185,6 +185,8 @@ describe("OpenCode session tools", () => {
         ["theme", "t3_theme_set"],
         ["attachment", "t3_attachment_prepare_upload"],
         ["worktree", "t3_worktree_handoff"],
+        ["handoff", "t3_thread_handoff"],
+        ["mcp", "t3_mcp_server_update"],
         ["scheduled", "schedule_task"],
       ] as const) {
         expect(OPENCODE_T3_TOOL_SEARCH_INSTRUCTIONS).toContain(`\`${query}\``);
