@@ -1,7 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import { msg } from "gt-react-native";
 import { AsyncResult } from "effect/reactivity";
-import { Platform } from "react-native";
 import {
   NAVIGATION_TAB_LABELS,
   navigationCustomizationAvailable,
@@ -18,13 +17,9 @@ import { resolveWorkspaceTabOrder } from "./workspace-tabs-state";
 
 export const WORKSPACE_TAB_LABELS = {
   ...NAVIGATION_TAB_LABELS,
-  ...(Platform.OS === "ios"
-    ? {
-        threads: msg("Chats", { $context: "navigation tab, list of chat threads" }),
-        pullRequests: msg("Pull requests", { $context: "navigation tab, pull requests" }),
-        usage: msg("Limits", { $context: "navigation tab, provider usage limits" }),
-      }
-    : {}),
+  threads: msg("Chats", { $context: "navigation tab, list of chat threads" }),
+  pullRequests: msg("Pull requests", { $context: "navigation tab, pull requests" }),
+  usage: msg("Limits", { $context: "navigation tab, provider usage limits" }),
 };
 
 export const NAVIGATION_TAB_ICONS = {

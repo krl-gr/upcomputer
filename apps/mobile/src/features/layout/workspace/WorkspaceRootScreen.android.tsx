@@ -1,7 +1,7 @@
-import { useGT } from "gt-react-native";
+import { useGT, useMessages } from "gt-react-native";
 import { useAndroidFloatingTabs } from "../../settings/appearance/AppearancePreferencesProvider";
 import { WorkspaceNoTabs } from "./WorkspaceNoTabs";
-import { useEnabledNavigationTabs } from "./navigation-tabs";
+import { WORKSPACE_TAB_LABELS, useEnabledNavigationTabs } from "./navigation-tabs";
 import { NAVIGATION_TAB_ORDER } from "./navigation-tab-order";
 import { WorkspaceExtraTab } from "./WorkspaceExtraTab";
 import type { ReactNode } from "react";
@@ -28,6 +28,12 @@ import { AndroidWorkspaceSidebar } from "./AndroidWorkspaceSidebar.android";
 import type { WorkspaceTab } from "./workspace-tabs-state";
 import { useSelectWorkspaceTab } from "./useSelectWorkspaceTab";
 import { useHardwareBack } from "../../../lib/backHandler";
+import { androidWorkspacePageTab } from "./android-workspace-tabs";
+import { MORE_TAB, openedFromMore } from "./moreTab";
+import { MoreScreen } from "./MoreScreen";
+import { NotificationsScreen } from "../../notifications/NotificationsScreen";
+import { TasksScreen } from "../../tasks/TasksScreen";
+import { useTasksHeaderTitle } from "../../tasks/TasksHeader";
 
 const TABS: readonly WorkspaceTab[] = NAVIGATION_TAB_ORDER;
 
@@ -56,13 +62,13 @@ function WorkspaceRoot() {
   const tab = workspace.state.selectedTab;
   const selectTab = useSelectWorkspaceTab();
   // Tabs are panes of Home, not routes, so Back has nothing to pop and would leave the app.
-  // An open search keeps Back for itself.
+  // Sections More opened go back to More. An open search keeps Back for itself.
   useHardwareBack(
     tab !== "threads" &&
       enabled.includes("threads") &&
       workspace.state.tabs[tab].searchMode === "resting",
     () => {
-      selectTab("threads");
+      selectTab(openedFromMore(tab, false) ? MORE_TAB : "threads");
       return true;
     },
   );
@@ -78,7 +84,7 @@ function WorkspaceRoot() {
             layout.usesSplitView
               ? insets
               : floatingTabsEnabled
-                ? tab === "usage"
+                ? androidWorkspacePageTab(tab)
                   ? { ...insets, bottom: context.bottomClearance }
                   : insets
                 : { ...insets, bottom: 0 }
@@ -98,9 +104,13 @@ function WorkspaceRoot() {
                 renderTab={(tab) =>
                   tab === "threads" ? (
                     <HomeRouteScreen />
-                  ) : tab === "usage" ? (
+                  ) : androidWorkspacePageTab(tab) ? (
                     <WorkspacePageFrame width={workspacePageWidth ?? null}>
-                      <WorkspaceExtraTab tab={tab} />
+                      {tab === "usage" ? (
+                        <WorkspaceExtraTab tab={tab} />
+                      ) : (
+                        <WorkspaceTabPage tab={tab} />
+                      )}
                     </WorkspacePageFrame>
                   ) : layout.usesSplitView ? (
                     <>
@@ -140,12 +150,32 @@ function WorkspaceRoot() {
           )}
         </SafeAreaInsetsContext>
         {layout.usesSplitView ? null : floatingTabsEnabled ? (
-          <FloatingWorkspaceTabs fillWidth onNewThread={startNewTask} />
+          <FloatingWorkspaceTabs capsule onNewThread={startNewTask} />
         ) : (
           <AndroidWorkspaceNavigation onNewThread={startNewTask} />
         )}
       </View>
     </WorkspaceTabsContext>
+  );
+}
+
+/** Tasks, Notifications and More: the shared screens under Android's own app bar. */
+function WorkspaceTabPage(props: { readonly tab: "tasks" | "notifications" | "more" }) {
+  const m = useMessages();
+  const tasksTitle = useTasksHeaderTitle();
+  return (
+    <>
+      <AppBar title={props.tab === "tasks" ? tasksTitle : m(WORKSPACE_TAB_LABELS[props.tab])} />
+      <ScreenContent>
+        {props.tab === "tasks" ? (
+          <TasksScreen />
+        ) : props.tab === "notifications" ? (
+          <NotificationsScreen />
+        ) : (
+          <MoreScreen />
+        )}
+      </ScreenContent>
+    </>
   );
 }
 

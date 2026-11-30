@@ -241,8 +241,13 @@ vi.mock("../adaptive-workspace-context", () => ({
   useAdaptiveWorkspaceLayout: () => ({ openWorkspaceTab: mocks.openWorkspaceTab }),
 }));
 vi.mock("./navigation-tabs", () => ({
+  WORKSPACE_TAB_LABELS: {},
   useEnabledNavigationTabs: () => ["threads", "pullRequests", "usage"],
 }));
+vi.mock("./MoreScreen", () => ({ MoreScreen: () => null }));
+vi.mock("../../notifications/NotificationsScreen", () => ({ NotificationsScreen: () => null }));
+vi.mock("../../tasks/TasksScreen", () => ({ TasksScreen: () => null }));
+vi.mock("../../tasks/TasksHeader", () => ({ useTasksHeaderTitle: () => "Worker tasks" }));
 vi.mock("./WorkspaceTabsContext", () => ({
   WorkspaceTabsContext: createContext(null),
   useWorkspaceTabs: () => ({ state: mocks.state, dispatch: () => undefined }),
@@ -300,8 +305,11 @@ function pressBack() {
   return [...mocks.backListeners].reverse().some((listener) => listener());
 }
 
-it("Back from the Pulls tab returns to Threads instead of leaving the app", async () => {
-  using _actEnvironment = setup(false, false, selected("pullRequests"));
+it.each([
+  ["tasks", "threads"],
+  ["pullRequests", "more"],
+] as const)("Back from %s returns to %s instead of leaving the app", async (tab, target) => {
+  using _actEnvironment = setup(false, false, selected(tab));
   const opened: string[] = [];
   mocks.openWorkspaceTab = (tab) => opened.push(tab);
   const root = createRoot(document.createElement("div"));
@@ -309,7 +317,7 @@ it("Back from the Pulls tab returns to Threads instead of leaving the app", asyn
   await act(async () => root.render(createElement(WorkspaceRootScreen)));
 
   expect(pressBack()).toBe(true);
-  expect(opened).toEqual(["threads"]);
+  expect(opened).toEqual([target]);
 });
 
 it.each([

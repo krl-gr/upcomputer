@@ -37,11 +37,17 @@ export function AndroidHomeFabLayout(props: ComponentProps<typeof SharedAndroidH
     layoutWidth === null
       ? undefined
       : layoutWidth - (Math.max(insets.left, FLOATING_TABS.edge) - FLOATING_TABS.edge);
-  const size = floatingTabsEnabled
-    ? floatingTabsMetrics(enabledTabs.length + 1, scale, fabSize, barWidth).height
-    : fabSize;
+  // The phone's capsule spans the window, so New thread floats above its trailing end.
+  const aboveCapsule = floatingTabsEnabled && !props.sidebar;
+  const capsuleTop = insets.bottom + FLOATING_TABS.bottom + fabSize;
+  const size =
+    floatingTabsEnabled && !aboveCapsule
+      ? floatingTabsMetrics(enabledTabs.length + 1, scale, fabSize, barWidth).height
+      : fabSize;
   const workspace = useWorkspaceTabs();
-  const bottomClearance = insets.bottom + FLOATING_TABS.bottom + FLOATING_TABS.edge + size;
+  const bottomClearance = aboveCapsule
+    ? capsuleTop + FLOATING_TABS.gap + size + FLOATING_TABS.edge
+    : insets.bottom + FLOATING_TABS.bottom + FLOATING_TABS.edge + size;
   const context = floatingTabsEnabled && workspace ? { ...workspace, bottomClearance } : workspace;
   const scrollState = useRef({ anchor: 0, expanded: true });
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -69,16 +75,21 @@ export function AndroidHomeFabLayout(props: ComponentProps<typeof SharedAndroidH
         <ScrollComposeButton
           key={`${appearance.baseFontSize}:${fontScale}:${layoutWidth}`}
           size={size}
-          expanded={floatingTabsEnabled ? false : expanded}
+          expanded={floatingTabsEnabled && !aboveCapsule ? false : expanded}
           onPress={props.onStartNewTask}
           className="absolute"
           style={
-            floatingTabsEnabled
+            aboveCapsule
               ? {
-                  right: FLOATING_TABS.edge,
-                  bottom: insets.bottom + FLOATING_TABS.bottom,
+                  right: Math.max(insets.right, FLOATING_TABS.edge),
+                  bottom: capsuleTop + FLOATING_TABS.gap,
                 }
-              : androidHomeFabPosition(insets.bottom, props.sidebar)
+              : floatingTabsEnabled
+                ? {
+                    right: FLOATING_TABS.edge,
+                    bottom: insets.bottom + FLOATING_TABS.bottom,
+                  }
+                : androidHomeFabPosition(insets.bottom, props.sidebar)
           }
         />
       ) : null}
