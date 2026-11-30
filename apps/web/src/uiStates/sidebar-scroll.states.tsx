@@ -212,7 +212,6 @@ function WholeSidebar(props: {
               <SidebarThreadHeader
                 hasProjects
                 projectScope={null}
-                onNewProject={noop}
                 onNewThread={noop}
                 newThreadDisabled={false}
                 newThreadShortcutLabel={null}

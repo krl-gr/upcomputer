@@ -726,10 +726,6 @@
     "./threadFindBlockTags": {
       "types": "./src/threadFindBlockTags.ts",
       "import": "./src/threadFindBlockTags.ts"
-    },
-    "./assistantInsights": {
-      "types": "./src/assistantInsights.ts",
-      "import": "./src/assistantInsights.ts"
     }
   },
   "scripts": {

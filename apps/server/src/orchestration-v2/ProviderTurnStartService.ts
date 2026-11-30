@@ -2486,9 +2486,7 @@ export const layer: Layer.Layer<
         : sameNativeThread && turnContext.update !== undefined
           ? turnContext.update
           : turnContext.text;
-      const turnContextMarker = isCommandTurn
-        ? undefined
-        : turnContext.marker;
+      const turnContextMarker = isCommandTurn ? undefined : turnContext.marker;
       const turnNote = notesWith(turnContextText);
       const runningRun: OrchestrationV2Run = {
         ...run,

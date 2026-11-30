@@ -538,7 +538,9 @@ const layerRecordingAnalytics = (recorded: Array<Readonly<Record<string, unknown
     runStarted: () => Effect.void,
     turnCompleted: (report) =>
       Effect.sync(() => {
-        recorded.push(ProviderUsageAnalytics.providerTurnProperties(report, () => undefined));
+        recorded.push(
+          ProviderUsageAnalytics.providerTurnProperties(report, (_driver, model) => model),
+        );
       }),
     runSettled: () => Effect.void,
   });
@@ -591,7 +593,11 @@ it.effect("times a turn's first model output and claims the first completed turn
   const layerAnalyticsService = Layer.mock(AnalyticsService.AnalyticsService)({
     enabled: true,
     sessionId: undefined,
-    record: (event, properties) => Effect.sync(() => void events.push({ event, properties })),
+    record: (event, properties) =>
+      Effect.sync(() => {
+        events.push({ event, properties });
+        return true;
+      }),
     recordMilestone: (event, properties) =>
       Effect.sync(() => void events.push({ event, properties })),
   });

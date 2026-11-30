@@ -584,8 +584,7 @@ export const make = Effect.gen(function* () {
 
   const record: AnalyticsService["Service"]["record"] = Effect.fn("AnalyticsService.record")(
     function* (event, properties, options) {
-      if (!environmentAllowsAtStartup || !policyAllows || userOptedOut || !distinctId)
-        return false;
+      if (!environmentAllowsAtStartup || !policyAllows || userOptedOut || !distinctId) return false;
       // Startup events wait in the buffer for shell consent; flush sends or drops them then.
       if (!(yield* shellConsentPending) && !(yield* telemetryEnabled)) return false;
       if (quietUntilMs > 0 && (yield* Clock.currentTimeMillis) < quietUntilMs) return false;

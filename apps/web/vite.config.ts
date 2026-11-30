@@ -1,3 +1,5 @@
+// @effect-diagnostics-next-line nodeBuiltinImport:off -- Vite config runs before any Effect runtime.
+import * as NodeFSP from "node:fs/promises";
 import * as NodeZlib from "node:zlib";
 import * as NodeURL from "node:url";
 
@@ -547,7 +549,8 @@ export default defineConfig(({ command }) => {
       projects: [
         ...(namesUnitTest === false ? [] : [defineProject(unitTestProject)]),
         ...(namesBrowserTest === false ? [] : [defineProject(browserTestProject)]),
-        ...(namedTestFiles === undefined || namedTestFiles.some((file) => file.endsWith(".states.tsx"))
+        ...(namedTestFiles === undefined ||
+        namedTestFiles.some((file) => file.endsWith(".states.tsx"))
           ? [defineProject(uiStatesProject)]
           : []),
       ],

@@ -1,4 +1,4 @@
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
 import { LegendList, type LegendListRef } from "@legendapp/list/react";
 import { useRef, type MouseEvent as ReactMouseEvent } from "react";
 
@@ -66,7 +66,10 @@ export function ChunkedMarkdown(props: {
   readonly loading?: boolean;
   readonly cwd: string;
   readonly relativePath: string;
-  readonly threadRef: ScopedThreadRef;
+  /** Without a thread, files load through `environmentId` and links go to `onOpenFile`. */
+  readonly threadRef: ScopedThreadRef | undefined;
+  readonly environmentId?: EnvironmentId | undefined;
+  readonly onOpenFile?: ((path: string, line?: number) => void) | undefined;
   readonly workspaceMutationId: string | null;
   readonly onTaskListChange?:
     | ((input: { readonly markerOffset: number; readonly checked: boolean }) => void)
@@ -89,8 +92,8 @@ export function ChunkedMarkdown(props: {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const listRef = useRef<LegendListRef | null>(null);
   const positionKey = previewPositionKey(
-    props.threadRef.environmentId,
-    props.threadRef.threadId,
+    props.threadRef?.environmentId ?? props.environmentId ?? "",
+    props.threadRef?.threadId ?? "",
     props.cwd,
     props.relativePath,
   );
@@ -233,6 +236,8 @@ export function ChunkedMarkdown(props: {
                   cwd={props.cwd}
                   relativePath={props.relativePath}
                   threadRef={props.threadRef}
+                  environmentId={props.environmentId}
+                  onOpenFile={props.onOpenFile}
                   workspaceMutationId={props.workspaceMutationId}
                   className="mx-auto max-w-4xl px-6"
                   extensions={CHUNK_FOOTNOTES_ONLY}
@@ -278,6 +283,8 @@ export function ChunkedMarkdown(props: {
                 cwd={props.cwd}
                 relativePath={props.relativePath}
                 threadRef={props.threadRef}
+                environmentId={props.environmentId}
+                onOpenFile={props.onOpenFile}
                 workspaceMutationId={props.workspaceMutationId}
                 className="mx-auto max-w-4xl px-6"
                 extensions={extensions}

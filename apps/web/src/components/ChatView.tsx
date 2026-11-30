@@ -3902,7 +3902,9 @@ export default function ChatView(props: ChatViewProps) {
                   citationHistory={citationHistory}
                   onCiteAssistantText={citeAssistantTextStable}
                   onReplyToResponse={replyToResponseStable}
-                  {...(activeProject && isProductFeatureShown("terminal") && !runsOutsideHostCheckout
+                  {...(activeProject &&
+                  isProductFeatureShown("terminal") &&
+                  !runsOutsideHostCheckout
                     ? { onRunShellCommand: parentPanel?.runShellCommand ?? runShellCommandStable }
                     : {})}
                   isWorking={isWorking}

@@ -286,6 +286,8 @@ const harness = Effect.gen(function* () {
             ),
         }),
         Layer.mock(Analytics.AnalyticsService)({
+          enabled: true,
+          sessionId: undefined,
           record: (event, properties) =>
             Ref.get(telemetry).pipe(
               Effect.tap((on) =>

@@ -1,4 +1,5 @@
 import { assert, it } from "@effect/vitest";
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { CommandId, ProjectId } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
@@ -40,6 +41,7 @@ const TestLayer = RuntimeLayer.layerProjectService.pipe(
   Layer.provideMerge(ServerSettings.layerTest()),
   Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "project-links-test-" })),
   Layer.provide(NodeServices.layer),
+  Layer.provide(NodeCrypto.layerDigest),
 );
 
 const home = ProjectId.make("project:links-home");

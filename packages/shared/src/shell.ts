@@ -189,9 +189,10 @@ export const isMacDeveloperToolStub = Effect.fn("shell.isMacDeveloperToolStub")(
   const platform = yield* HostProcess.Platform;
   if (platform !== "darwin") return false;
   const env = options.env ?? (yield* HostProcess.Environment);
+  const resolveExecutable = yield* SpawnExecutableResolution;
   const resolved = command.includes("/")
     ? command
-    : (yield* SpawnExecutableResolution)(command, platform, env);
+    : yield* Effect.promise(async () => resolveExecutable(command, platform, env));
   if (resolved === undefined || !MAC_DEVELOPER_TOOL_STUBS.has(resolved)) return false;
   return !(yield* MacDeveloperDirectoryProbe)(env);
 });

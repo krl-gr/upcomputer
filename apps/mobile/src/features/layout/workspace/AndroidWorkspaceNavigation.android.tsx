@@ -161,9 +161,7 @@ export function AndroidWorkspaceNavigation(props: {
           // Between list tabs over Home alone the reset changes nothing, but its new state object
           // still re-renders every screen that reads focus.
           const alreadyHome =
-            tab !== "settings" &&
-            rootState?.routes.length === 1 &&
-            rootState.routes[0]?.name === "Home";
+            rootState?.routes.length === 1 && rootState.routes[0]?.name === "Home";
           if (root && rootState && !alreadyHome) {
             navigation.dispatch({
               ...CommonActions.reset(

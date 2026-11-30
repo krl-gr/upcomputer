@@ -314,12 +314,21 @@ function describeCause(cause: unknown, provider: string): DescribedCause | undef
           }
           if (OPENCODE_GOAL_LENGTH_REJECTION.test(rejection)) {
             return {
-              known: `OpenCode rejected the goal: ${rejection} Shorten it and send /goal again.`,
-              category: categoryMessage(),
+              message: `OpenCode rejected the goal: ${rejection} Shorten it and send /goal again.`,
+              code: undefined,
+              retryable: undefined,
+              detail: undefined,
+              known: true,
             };
           }
           if (rejection === "No paused goal to resume.") {
-            return { known: "OpenCode has no paused goal to resume.", category: categoryMessage() };
+            return {
+              message: "OpenCode has no paused goal to resume.",
+              code: undefined,
+              retryable: undefined,
+              detail: undefined,
+              known: true,
+            };
           }
           break;
         }

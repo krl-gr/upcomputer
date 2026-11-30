@@ -155,8 +155,7 @@ export const ExpandedImageDialog = memo(function ExpandedImageDialog({
         }
       : previewItem;
   // An edited draft image shows its local bytes, never a re-minted asset URL.
-  const imageAsset =
-    item?.type === "video" || editedImage ? undefined : item?.actionsSource?.asset;
+  const imageAsset = item?.type === "video" || editedImage ? undefined : item?.actionsSource?.asset;
   const refreshImageUrl = useAssetUrlRefresh(
     imageAsset?.environmentId ?? null,
     imageAsset?.resource ?? null,

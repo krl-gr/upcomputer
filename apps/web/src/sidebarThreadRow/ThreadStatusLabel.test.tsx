@@ -46,6 +46,9 @@ const { SidebarThreadRow } = await import("../components/sidebar/SidebarThreadRo
 
 // Typecheck fails here when upstream adds a status this test does not walk.
 const EVERY_STATUS: Record<SidebarThreadStatus, true> = {
+  connecting: true,
+  reconnecting: true,
+  offline: true,
   approval: true,
   input: true,
   request: true,

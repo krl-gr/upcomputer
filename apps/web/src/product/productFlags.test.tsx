@@ -80,6 +80,7 @@ function renderLauncher() {
       onCloseOtherSurfaces={() => undefined}
       onCloseSurfacesToRight={() => undefined}
       onCloseAllSurfaces={() => undefined}
+      onCloseSelectedSurfaces={() => undefined}
       onCopyFilePath={() => undefined}
       onAddBrowser={() => undefined}
       onAddBrowserInProfile={() => undefined}
@@ -293,7 +294,6 @@ function renderSidebarHeader() {
       <SidebarThreadHeader
         hasProjects
         projectScope={<span>project-scope-menu</span>}
-        onNewProject={() => undefined}
         onNewThread={() => undefined}
         newThreadDisabled={false}
         newThreadShortcutLabel={null}

@@ -587,7 +587,9 @@ describe("hosted thread links", () => {
       hosted: true,
     });
     expect(parseThreadLinkHref("https://app.up.computer/threads/local/task.")).toBeNull();
-    expect(parseThreadLinkHref("https://app.up.computer/threads/env-1/thread-1?prompt=go")).toBeNull();
+    expect(
+      parseThreadLinkHref("https://app.up.computer/threads/env-1/thread-1?prompt=go"),
+    ).toBeNull();
     expect(parseThreadLinkHref("https://app.up.computer/threads/env-1/thread-1/extra")).toBeNull();
     expect(parseThreadLinkHref("https://app.up.computer/threads/env-1")).toBeNull();
     expect(parseThreadLinkHref("https://app.t3.codes/env-1/thread-1")).toBeNull();
@@ -641,9 +643,9 @@ describe("hosted thread links", () => {
     expect(threadLinkRefs("https://app.up.computer/threads/local/task.foo", local)).toEqual([
       ref("local", "task.foo"),
     ]);
-    expect(threadLinkRefs("https://app.up.computer/threads/local/task.foo?prompt=go", local)).toEqual(
-      [],
-    );
+    expect(
+      threadLinkRefs("https://app.up.computer/threads/local/task.foo?prompt=go", local),
+    ).toEqual([]);
   });
 
   it("leaves a hosted link that is part of another link as written", () => {

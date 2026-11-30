@@ -20,6 +20,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as References from "effect/References";
+import * as Schema from "effect/Schema";
 import { Command, Flag, GlobalFlag } from "effect/cli";
 import * as CliError from "effect/cli/CliError";
 
@@ -34,6 +35,7 @@ import { resolveCliAuthConfig } from "./config.ts";
 import { makeProjectCliRuntimeLayer } from "./project.ts";
 
 const userError = (message: string) => new CliError.UserError({ cause: message });
+const isUserError = Schema.is(CliError.UserError);
 
 /** Each needed table's `documents.jsonl`, from an extracted export folder or its ZIP. */
 const readSnapshot = Effect.fn("readWandeSnapshot")(function* (snapshotPath: string) {
@@ -185,7 +187,14 @@ const importWandeCommand = Command.make("import-wande", {
         dryRun: flags.dryRun,
       }).pipe(Effect.provide(runtime));
       yield* Console.log(formatWandeImportReport(report));
-    }),
+    }).pipe(
+      // One error type here keeps the root command's types small enough to check.
+      Effect.mapError((error) =>
+        isUserError(error)
+          ? error
+          : userError(error instanceof Error ? error.message : String(error)),
+      ),
+    ),
   ),
 );
 

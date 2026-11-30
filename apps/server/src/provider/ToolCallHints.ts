@@ -35,10 +35,3 @@ export const toolCallHintsFor = (threadId: ThreadId): Effect.Effect<ReadonlyArra
           }).pipe(Effect.as([])),
         ),
       );
-
-export const sameToolCallHints = (
-  a: ReadonlyArray<ToolCallHint>,
-  b: ReadonlyArray<ToolCallHint>,
-): boolean =>
-  a.length === b.length &&
-  a.every((hint, index) => hint.name === b[index]?.name && hint.args === b[index]?.args);

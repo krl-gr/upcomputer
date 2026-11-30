@@ -243,7 +243,6 @@ function ThreadSidebarUnderTest() {
           <SidebarThreadHeader
             hasProjects
             projectScope={null}
-            onNewProject={noop}
             onNewThread={noop}
             newThreadDisabled={false}
             newThreadShortcutLabel={null}
@@ -301,7 +300,6 @@ function SearchRowUnderTest() {
       <SidebarThreadHeader
         hasProjects
         projectScope={null}
-        onNewProject={noop}
         onNewThread={noop}
         newThreadDisabled={false}
         newThreadShortcutLabel={null}

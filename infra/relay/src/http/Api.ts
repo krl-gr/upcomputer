@@ -592,9 +592,7 @@ export const verifyEnvironmentTunnelRecoveryProof = Effect.fn(
     audience: normalizeRelayIssuer(config.relayIssuer),
   }).pipe(
     Effect.catch(
-      (
-        error,
-      ): Effect.Effect<never, RelayEnvironmentKeyMismatchError | HttpApiError.Unauthorized> =>
+      (error): Effect.Effect<never, RelayEnvironmentKeyMismatchError | HttpApiError.Unauthorized> =>
         // The host's credential matched, so a signature its linked key rejects means its key changed.
         EnvironmentConnector.classifyEnvironmentProofFailure(error) === "key_mismatch"
           ? Effect.flatMap(currentTraceId, (traceId) =>

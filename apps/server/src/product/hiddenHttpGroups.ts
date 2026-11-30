@@ -24,7 +24,8 @@ export const hiddenMcpOAuthLayer = HttpApiBuilder.group(
       .handleRaw("authorize", notFound)
       .handleRaw("approval", notFound)
       .handleRaw("decision", notFound)
-      .handleRaw("token", notFound),
+      .handleRaw("token", notFound)
+      .handleRaw("revoke", notFound),
 );
 
 /** `scheduledTaskWebhooks`: no webhook requests reach scheduled tasks. */

@@ -267,7 +267,10 @@ const withService = <A, E>(
             enabled: true,
             sessionId: undefined,
             record: (event, properties) =>
-              Effect.sync(() => void options.events?.push({ event, properties })),
+              Effect.sync(() => {
+                options.events?.push({ event, properties });
+                return true;
+              }),
             recordMilestone: () => Effect.void,
           }),
       ManagedPolicy.layerTest(options.policy),
