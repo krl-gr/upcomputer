@@ -1,3 +1,4 @@
+import { useGT } from "gt-react-native";
 import { useRef, useState, type ComponentProps } from "react";
 import {
   useWindowDimensions,
@@ -18,12 +19,15 @@ import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSi
 import { WorkspaceTabsContext, useWorkspaceTabs } from "../layout/workspace/WorkspaceTabsContext";
 import { FLOATING_TABS, floatingTabsMetrics } from "../layout/workspace/floating-workspace-tabs";
 import { useEnabledNavigationTabs } from "../layout/workspace/navigation-tabs";
+import { navigationBarSlotCount } from "../layout/workspace/navigation-tab-order";
+import { AndroidCreateMenu } from "./AndroidCreateMenu.android";
 import {
   useAppearancePreferences,
   useAndroidFloatingTabs,
 } from "../settings/appearance/AppearancePreferencesProvider";
 
 export function AndroidHomeFabLayout(props: ComponentProps<typeof SharedAndroidHomeFabLayout>) {
+  const gt = useGT();
   const floatingTabsEnabled = useAndroidFloatingTabs();
   const insets = useSafeAreaInsets();
   const { appearance } = useAppearancePreferences();
@@ -42,7 +46,8 @@ export function AndroidHomeFabLayout(props: ComponentProps<typeof SharedAndroidH
   const capsuleTop = insets.bottom + FLOATING_TABS.bottom + fabSize;
   const size =
     floatingTabsEnabled && !aboveCapsule
-      ? floatingTabsMetrics(enabledTabs.length + 1, scale, fabSize, barWidth).height
+      ? floatingTabsMetrics(navigationBarSlotCount(enabledTabs.length), scale, fabSize, barWidth)
+          .height
       : fabSize;
   const workspace = useWorkspaceTabs();
   const bottomClearance = aboveCapsule
@@ -61,6 +66,15 @@ export function AndroidHomeFabLayout(props: ComponentProps<typeof SharedAndroidH
     scrollState.current = next;
   };
 
+  const fabPosition = aboveCapsule
+    ? {
+        right: Math.max(insets.right, FLOATING_TABS.edge),
+        bottom: capsuleTop + FLOATING_TABS.gap,
+      }
+    : floatingTabsEnabled
+      ? { right: FLOATING_TABS.edge, bottom: insets.bottom + FLOATING_TABS.bottom }
+      : androidHomeFabPosition(insets.bottom, props.sidebar);
+
   // Remount only the FAB when its font or pane changes to clear the cached expanded width.
   // Floating navigation shares this row; Material split views put New thread in the rail.
   return (
@@ -72,26 +86,22 @@ export function AndroidHomeFabLayout(props: ComponentProps<typeof SharedAndroidH
       (!props.sidebar || floatingTabsEnabled) &&
       state.hasConnections &&
       layoutWidth !== null ? (
-        <ScrollComposeButton
-          key={`${appearance.baseFontSize}:${fontScale}:${layoutWidth}`}
-          size={size}
-          expanded={floatingTabsEnabled && !aboveCapsule ? false : expanded}
-          onPress={props.onStartNewTask}
-          className="absolute"
-          style={
-            aboveCapsule
-              ? {
-                  right: Math.max(insets.right, FLOATING_TABS.edge),
-                  bottom: capsuleTop + FLOATING_TABS.gap,
-                }
-              : floatingTabsEnabled
-                ? {
-                    right: FLOATING_TABS.edge,
-                    bottom: insets.bottom + FLOATING_TABS.bottom,
-                  }
-                : androidHomeFabPosition(insets.bottom, props.sidebar)
-          }
-        />
+        <AndroidCreateMenu
+          fab={{ right: fabPosition.right, bottom: fabPosition.bottom, size }}
+          onNewChat={props.onStartNewTask}
+        >
+          {(openMenu, menuOpen) => (
+            <ScrollComposeButton
+              key={`${appearance.baseFontSize}:${fontScale}:${layoutWidth}`}
+              size={size}
+              expanded={floatingTabsEnabled && !aboveCapsule ? false : expanded}
+              label={gt("New", { $context: "button that offers a new chat, bot or task" })}
+              onPress={openMenu}
+              className="absolute"
+              style={[fabPosition, menuOpen ? { opacity: 0 } : null]}
+            />
+          )}
+        </AndroidCreateMenu>
       ) : null}
     </View>
   );

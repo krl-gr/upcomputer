@@ -85,16 +85,24 @@ export function enabledNavigationTabs(saved?: readonly unknown[], hidden?: reado
   return resolveNavigationTabOrder(saved).filter((tab) => !excluded.includes(tab));
 }
 
+/** Like the iPhone's bar: this many tabs, then More. */
+export const NAVIGATION_BAR_TABS = 4;
+
+/** The bar's slots: its tabs and More. */
+export function navigationBarSlotCount(enabledTabCount: number) {
+  return Math.min(enabledTabCount, NAVIGATION_BAR_TABS) + 1;
+}
+
 export function visibleNavigationTabs(
   saved?: readonly unknown[],
   hidden?: readonly unknown[],
-  capacity = 4,
+  capacity = NAVIGATION_BAR_TABS,
 ) {
   return enabledNavigationTabs(saved, hidden).slice(0, capacity);
 }
 
 export function overflowNavigationTabs(saved?: readonly unknown[], hidden?: readonly unknown[]) {
-  return enabledNavigationTabs(saved, hidden).slice(4);
+  return enabledNavigationTabs(saved, hidden).slice(NAVIGATION_BAR_TABS);
 }
 
 export function selectedNavigationTab(
@@ -102,7 +110,7 @@ export function selectedNavigationTab(
   selected: NavigationTab,
   settingsOpen: boolean,
   hidden?: readonly unknown[],
-  capacity = 4,
+  capacity = NAVIGATION_BAR_TABS,
 ): NavigationTab | "settings" {
   return settingsOpen || !visibleNavigationTabs(saved, hidden, capacity).includes(selected)
     ? "settings"
