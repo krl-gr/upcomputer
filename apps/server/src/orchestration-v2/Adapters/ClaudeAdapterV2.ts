@@ -898,8 +898,6 @@ export interface ClaudeMcpServerState {
   readonly status: string;
 }
 
-const CLAUDE_T3_MCP_SERVER = "t3-code";
-
 /**
  * The session's MCP status after a registration result or a server list. Init
  * lists every server at each turn start, so a t3-code server that was attached

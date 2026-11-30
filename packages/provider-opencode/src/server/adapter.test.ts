@@ -19,7 +19,6 @@ import {
   RunAttemptId,
   RunId,
   MessageId,
-  EnvironmentId,
   ThreadId,
   type OrchestrationV2ProviderThread,
   type OrchestrationV2ProviderTurn,

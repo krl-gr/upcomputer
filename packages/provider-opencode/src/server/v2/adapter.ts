@@ -74,7 +74,6 @@ import {
   ZEN_PROVIDER_ID,
   type ZenModel,
 } from "../automaticModels.ts";
-import * as McpProviderSession from "@t3tools/provider-core/server/mcpSession";
 import { readableProviderErrorMessage } from "../providerErrorMessage.ts";
 import * as McpProviderSession from "@t3tools/provider-core/server/mcpSession";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";

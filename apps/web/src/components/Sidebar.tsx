@@ -3736,9 +3736,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           layout={rowLayout}
                           navigationParent={
                             folderRow ??
-                            (section === "working" ||
-                            section === "snoozed" ||
-                            section === "settled"
+                            (section === "working" || section === "snoozed" || section === "settled"
                               ? `shelf:${section}`
                               : undefined)
                           }
@@ -3761,9 +3759,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           dragOverPinned={
                             dragState?.activeKey === threadKey && dragTargetSection === "pinned"
                           }
-                          sweepAction={
-                            actionSweep?.keys.has(threadKey) ? actionSweep.action : null
-                          }
+                          sweepAction={actionSweep?.keys.has(threadKey) ? actionSweep.action : null}
                           snoozeWakeLabelText={
                             section === "snoozed" && thread.snoozedUntil != null
                               ? snoozeWakeLabel(
@@ -3775,23 +3771,16 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           }
                           wokeAt={threadWokeAt(thread, { now: snoozeNow })}
                           isActive={routeRowThreadKey === threadKey}
-                          revealRef={
-                            routeRowThreadKey === threadKey ? revealActiveRow : undefined
-                          }
+                          revealRef={routeRowThreadKey === threadKey ? revealActiveRow : undefined}
                           isRouteThread={routeThreadKey === threadKey}
                           readOpensPullRequestsInRightPanel={readOpensPullRequestsInRightPanel}
-                          jumpLabel={
-                            showJumpHints ? (jumpLabelByKey.get(threadKey) ?? null) : null
-                          }
-                          environmentLabel={
-                            environmentLabelById.get(thread.environmentId) ?? null
-                          }
+                          jumpLabel={showJumpHints ? (jumpLabelByKey.get(threadKey) ?? null) : null}
+                          environmentLabel={environmentLabelById.get(thread.environmentId) ?? null}
                           environmentMachine={
                             environmentMachineById.get(thread.environmentId) ?? "server"
                           }
                           project={
-                            projectByKey.get(`${thread.environmentId}:${thread.projectId}`) ??
-                            null
+                            projectByKey.get(`${thread.environmentId}:${thread.projectId}`) ?? null
                           }
                           projectDisplayName={
                             projectDisplayNameByKey.get(
@@ -3903,10 +3892,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         case "pinned-header":
                           items.push(
                             pinnedSectionShown ? (
-                              <SidebarListSectionMarker
-                                key="pinned-header"
-                                marker="pinned-header"
-                              >
+                              <SidebarListSectionMarker key="pinned-header" marker="pinned-header">
                                 <SidebarPinnedSectionHeader />
                               </SidebarListSectionMarker>
                             ) : (
@@ -4150,7 +4136,5 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       </SidebarContent>
       <SidebarChromeFooter />
     </SidebarFolderDrop>
-  );
-}
   );
 }

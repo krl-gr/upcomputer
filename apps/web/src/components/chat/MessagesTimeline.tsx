@@ -834,7 +834,6 @@ const ConversationTimeline = memo(function ConversationTimeline({
     onCitationListLoad();
     setFindListReady(true);
   };
-  const canvas = useChatCanvas();
   // A preview docked over the chat's right side covers that part of the
   // timeline, so the minimap sits left of it and measures the gutter without it.
   const minimapInsetEnd = canvas?.layout.chat.insetEnd ?? 0;
