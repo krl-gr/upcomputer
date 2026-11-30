@@ -12,6 +12,7 @@ import { InspectorCloseContext } from "../../features/layout/inspector-bar-store
 import { useAppearancePreferences } from "../../features/settings/appearance/AppearancePreferencesProvider";
 import { AndroidHeaderIconButton, AndroidScreenHeader } from "./AndroidScreenHeader.android";
 import { ScreenHeaderButton } from "./ScreenHeaderButton.android";
+import { HeaderTitlePill } from "./HeaderTitlePill.android";
 import { Menu } from "./Menu";
 import { Button } from "./Button";
 import { SearchField } from "./SearchField";
@@ -97,6 +98,11 @@ function AppBarView(props: AppBarProps & { readonly searchState?: SearchState })
     : props.actions;
   const openSearch = () => searchState?.open();
   const closeSearch = () => searchState?.close();
+  const titleContent = props.titlePill ? (
+    <HeaderTitlePill {...props.titlePill} />
+  ) : (
+    props.titleContent
+  );
 
   const searchLabel = search?.accessibilityLabel ?? search?.placeholder ?? "";
   const searchField =
@@ -122,7 +128,7 @@ function AppBarView(props: AppBarProps & { readonly searchState?: SearchState })
     return (
       <WorkspaceAppBar
         title={props.title}
-        titleContent={props.titleContent}
+        titleContent={titleContent}
         search={
           search
             ? {
@@ -186,7 +192,7 @@ function AppBarView(props: AppBarProps & { readonly searchState?: SearchState })
   const header = (
     <AndroidScreenHeader
       title={props.title}
-      titleContent={props.titleContent}
+      titleContent={titleContent}
       subtitle={props.subtitle}
       onBack={props.onClose ? undefined : props.onBack}
       leading={

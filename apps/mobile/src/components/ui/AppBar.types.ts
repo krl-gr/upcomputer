@@ -83,7 +83,10 @@ export interface AppBarProps {
   readonly title: string;
   /** Android: replaces the title text, such as the brand title or a bot's character. */
   readonly titleContent?: ReactNode;
-  /** iOS: a glass capsule beside Back in place of the title, such as a bot chat's. */
+  /**
+   * In place of the title, such as a bot chat's: a glass capsule beside Back on iOS, a 40dp
+   * avatar and the title on Android.
+   */
   readonly titlePill?: AppBarTitlePill;
   /** The page shows its own title, so the bar draws none; `title` still names it for Back's menu. */
   readonly hideTitle?: boolean;
