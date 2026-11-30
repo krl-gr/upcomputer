@@ -20,14 +20,8 @@ describe("product flags", () => {
     expect(isProductRightPanelSurfaceShown(UPSTREAM_PRODUCT_FLAGS, "Device")).toBe(true);
   });
 
-  it("turns off the pull request, settlement, triage and npm release capabilities, keeping snooze", () => {
+  it("turns off the settlement, triage and npm release capabilities, keeping snooze and pull requests", () => {
     expect(hiddenProductCapabilities(UPCOMPUTER_PRODUCT_FLAGS)).toEqual({
-      pullRequests: false,
-      pullRequestChecks: false,
-      threadPullRequests: false,
-      threadPullRequestWatch: false,
-      pullRequestStackActions: false,
-      threadPullRequestLinking: false,
       threadSettlement: false,
       threadAutoSettlement: false,
       threadAutoSettleOptOut: false,

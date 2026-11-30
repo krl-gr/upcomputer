@@ -14,10 +14,13 @@ import {
   searchSettings,
 } from "../components/settings/settingsSearch";
 import { areIssuesShown } from "../issuesSetting/issuesShown";
+import { setPullRequestsOptedIn } from "../pullRequestsSetting/pullRequestsOptIn";
 import {
+  areReviewGuidesShown,
   isProductFeatureShown,
   isProductKeybindingShown,
   isProductSettingsSearchItemVisible,
+  isPullRequestsSettingShown,
   productSurface,
   resolveProductThreadReferenceCopyTarget,
   withoutHiddenProductKeybindings,
@@ -49,6 +52,7 @@ vi.mock("./productEntry", async () => {
 
 afterEach(() => {
   product.hidden = false;
+  setPullRequestsOptedIn(false);
 });
 
 function renderLauncher() {
@@ -201,7 +205,9 @@ describe("hidden upstream features in the web app", () => {
 
     product.hidden = true;
     // Automatically pull is git pull; commit writing and PR templates are git text, not PR screens.
+    // The one pull request row left is the switch that turns them on.
     expect(search("pull")).toEqual([
+      { id: "pull-requests-page", title: "Pull requests" },
       { id: "automatic-pull", title: "Automatically pull" },
       { id: "source-control-writing-style", title: "Commit and pull request writing" },
       { id: "follow-change-request-templates", title: "Follow pull request templates" },
@@ -244,6 +250,34 @@ describe("hidden upstream features in the web app", () => {
     expect(areIssuesShown(DEFAULT_CLIENT_SETTINGS)).toBe(false);
     expect(areIssuesShown({ ...DEFAULT_CLIENT_SETTINGS, issuesEnabled: true })).toBe(true);
     expect(isProductSettingsSearchItemVisible({ id: "issues-page" })).toBe(true);
+  });
+
+  it("brings pull requests back in Up.computer once the user turns them on, without review guides", () => {
+    expect(isPullRequestsSettingShown()).toBe(false);
+    expect(isProductSettingsSearchItemVisible({ id: "pull-requests-page" })).toBe(false);
+    expect(areReviewGuidesShown()).toBe(true);
+    product.hidden = true;
+    expect(isPullRequestsSettingShown()).toBe(true);
+    expect(isProductFeatureShown("pullRequests")).toBe(false);
+
+    setPullRequestsOptedIn(true);
+    expect(isProductFeatureShown("pullRequests")).toBe(true);
+    expect(isPullRequestsSettingShown()).toBe(true);
+    const html = renderLauncher();
+    for (const label of HIDDEN_SURFACES) expect(html).toContain(label);
+    const commands = withoutHiddenProductKeybindings(mergeWithDefaultKeybindings([])).map(
+      (binding) => binding.command,
+    );
+    expect(commands).toContain("pullRequest.copyNumber");
+    expect(commands).not.toContain("terminal.toggle");
+    for (const id of ["pull-request-merge-method", "pull-request-links-open-in-app"]) {
+      expect(isProductSettingsSearchItemVisible({ id })).toBe(true);
+    }
+    // The server writes no review guides here, and settlement stays hidden on its own flag.
+    expect(areReviewGuidesShown()).toBe(false);
+    for (const id of ["review-guides", "review-guide-model", "auto-settle-merged-threads"]) {
+      expect(isProductSettingsSearchItemVisible({ id })).toBe(false);
+    }
   });
 
   it("offers Compact composer only with the UpComputer composer", () => {

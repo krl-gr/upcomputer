@@ -192,6 +192,10 @@ instructions to commits and pull requests.
 
 ## Review and merge
 
+The Pull requests page is off by default on web and desktop. Turn it on in **Settings → General →
+Pull requests**. Until then the sidebar and the command palette do not offer it, threads show no
+pull request badges or panels, and pull request links in chats open in your browser.
+
 Open **Pull requests** to review changes and comments, request reviewers, check out a branch,
 or merge. You can edit review titles and descriptions and your own comments where the host allows it.
 Where you can edit a description, you can also tick its checkboxes from the Summary tab
