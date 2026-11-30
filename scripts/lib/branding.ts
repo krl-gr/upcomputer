@@ -89,6 +89,8 @@ export const COPY_RULES: ReadonlyArray<CopyRule> = [
   },
   { pattern: /\bT3 Server\b/g, replacement: "Up.computer server" },
   { pattern: /\bT3 Connect\b/g, replacement: "UpComputer Connect" },
+  // Agent feedback goes to our PostHog, so it reaches the Up.computer team.
+  { pattern: /\bthe T3 team\b/g, replacement: "the Up.computer team" },
   // URL-encoded, as in links that prefill the name in another app.
   { pattern: /\bT3%20Code\b/g, replacement: "Up.computer" },
   // After the phrase rules, which can leave "a Up.computer home".
