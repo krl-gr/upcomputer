@@ -290,7 +290,8 @@ describe("ScheduledTasksSettings", () => {
         <ScheduledTasksSettings {...(editing ? { taskId: task.id } : {})} />,
       );
       if (!editing) {
-        await screen.getByRole("button", { name: "New task" }).click();
+        // UpComputer: scheduled tasks are called "prompts" in our product copy.
+        await screen.getByRole("button", { name: "New prompt" }).click();
         await page.getByRole("combobox", { name: "Workspace" }).click();
         await page.getByRole("option", { name: "Use the project checkout" }).click();
       }
@@ -375,8 +376,9 @@ describe("ScheduledTasksSettings", () => {
         <ScheduledTasksSettings />
       </RegistryContext.Provider>,
     );
+    // UpComputer: the loading skeleton says "prompts" in our product copy.
     await expect
-      .element(screen.getByRole("status", { name: "Loading scheduled tasks…" }))
+      .element(screen.getByRole("status", { name: "Loading scheduled prompts…" }))
       .toBeVisible();
     await expect.element(screen.getByText("No scheduled tasks")).not.toBeInTheDocument();
 
@@ -389,7 +391,7 @@ describe("ScheduledTasksSettings", () => {
     await expect.element(screen.getByText("Review issues")).toBeVisible();
     await expect.element(screen.getByText("No scheduled tasks")).not.toBeInTheDocument();
     await expect
-      .element(screen.getByRole("status", { name: "Loading scheduled tasks…" }))
+      .element(screen.getByRole("status", { name: "Loading scheduled prompts…" }))
       .not.toBeInTheDocument();
   });
 
@@ -501,7 +503,8 @@ describe("ScheduledTasksSettings", () => {
   it("keeps a new task's draft when the user clicks outside the editor", async () => {
     setup();
     await using _screen = await render(<ScheduledTasksSettings />);
-    await userEvent.click(page.getByRole("button", { name: "New task" }));
+    // UpComputer: scheduled tasks are called "prompts" in our product copy.
+    await userEvent.click(page.getByRole("button", { name: "New prompt" }));
     const dialog = page.getByRole("dialog");
     const name = dialog.getByRole("textbox", { name: "Name" });
     await userEvent.fill(name, "My draft");

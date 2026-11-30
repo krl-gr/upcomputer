@@ -11,6 +11,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 import appCss from "~/index.css?inline";
 import { BackgroundThreadContext } from "~/components/chat/backgroundThread";
 import { DraftId, useComposerDraftStore } from "~/composerDraftStore";
+import { setPullRequestsOptedIn } from "~/pullRequestsSetting/pullRequestsOptIn";
 import { isMacPlatform } from "~/lib/utils";
 import { act, fakeTimers, render } from "../../../test/render";
 
@@ -305,6 +306,9 @@ it("keeps a screen reader's place when scrolling the description condenses the h
 
 it("leaves the copy-number shortcut alone in background threads and keybinding capture fields", async () => {
   setup();
+  // UpComputer: the copy-number shortcut exists only once the user turns pull requests on.
+  setPullRequestsOptedIn(true);
+  using _optIn = { [Symbol.dispose]: () => setPullRequestsOptedIn(false) };
   const received: boolean[] = [];
   const mod = isMacPlatform(navigator.platform) ? "Meta" : "Control";
   const shortcut = `{${mod}>}{Shift>}K{/Shift}{/${mod}}`;

@@ -81,6 +81,12 @@ vi.mock(import("./ui/toast"), async (original) => {
   const actual = await original();
   return { ...actual, toastManager: { ...actual.toastManager, add: state.toast } };
 });
+// UpComputer: Issues is opt-in in our product; these tests reopen Issues views as if it is on.
+vi.mock(import("../issuesSetting/issuesShown"), () => ({
+  isIssuesSettingShown: () => false,
+  areIssuesShown: () => true,
+  useIssuesShown: () => true,
+}));
 
 import { useClosedViewStore } from "../closedViewStore";
 import {
