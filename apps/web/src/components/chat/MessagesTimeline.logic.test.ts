@@ -24,6 +24,8 @@ import {
   withStreamedText,
 } from "../../test-fixtures";
 import type { TurnDiffSummary } from "../../types";
+import * as Cause from "effect/Cause";
+import { AsyncResult } from "effect/reactivity";
 import { describe, expect, it } from "vite-plus/test";
 import { MessageId, RunId } from "@t3tools/contracts";
 import {
@@ -37,6 +39,7 @@ import {
   type MessagesTimelineRow,
   workEntryDisplayLabel,
   workEntryReadOutput,
+  isFailedHistoryLoad,
 } from "./MessagesTimeline.logic";
 import { workEntryIconName } from "./TimelineWorkEntryRow.logic";
 
@@ -5333,5 +5336,16 @@ describe("workEntryReadOutput", () => {
         "/workspace/t3code",
       ),
     ).toBe("/workspace/t3code/src/app.ts\n~/.claude/CLAUDE.md\n~/.gitconfig");
+  });
+});
+
+describe("isFailedHistoryLoad", () => {
+  it("asks for a retry unless the load landed, is under way, or was cancelled", () => {
+    expect(isFailedHistoryLoad(AsyncResult.success({ _tag: "loaded" }))).toBe(false);
+    expect(isFailedHistoryLoad(AsyncResult.success({ _tag: "busy" }))).toBe(false);
+    expect(isFailedHistoryLoad(AsyncResult.failure(Cause.interrupt()))).toBe(false);
+    expect(isFailedHistoryLoad(AsyncResult.success({ _tag: "noop" }))).toBe(true);
+    expect(isFailedHistoryLoad(AsyncResult.success({ _tag: "error", message: "x" }))).toBe(true);
+    expect(isFailedHistoryLoad(AsyncResult.failure(Cause.fail(new Error("offline"))))).toBe(true);
   });
 });

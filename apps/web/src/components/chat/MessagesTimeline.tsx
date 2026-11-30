@@ -99,6 +99,7 @@ import {
   type TimelineLatestRun,
   resolveTimelineListMount,
   type TimelineListMount,
+  isFailedHistoryLoad,
 } from "./MessagesTimeline.logic";
 import { type ThreadFindMatch } from "./threadFind";
 import { useThreadFindNavigation } from "./useThreadFindNavigation";
@@ -173,9 +174,12 @@ function timelineListStateFor(identity: string): {
   };
 }
 
-const TIMELINE_LIST_HEADER = <div className="h-3 sm:h-4" />;
+// Under a hidden chat header (see chatHeaderLayout.ts) the first row starts below the bar.
+const TIMELINE_LIST_HEADER = (
+  <div className="h-3 group-has-[[data-chat-header-hidden]]/chat-column:h-[calc(var(--workspace-topbar-height)+0.5rem)] sm:h-4" />
+);
 const TIMELINE_LIST_FADE_HEADER = (
-  <div className="h-[var(--workspace-titlebar-scroll-fade-height)]" />
+  <div className="h-[var(--workspace-titlebar-scroll-fade-height)] group-has-[[data-chat-header-hidden]]/chat-column:h-[calc(var(--workspace-topbar-height)+0.5rem)]" />
 );
 function TimelineListFooter({
   composerInset,
@@ -1880,11 +1884,7 @@ function useDeferredWorkLoading(
       anchorsKey
         .split("\n")
         .map((workAnchorId) => loadWork({ environmentId, input: { threadId, workAnchorId } })),
-    ).then((results) =>
-      setFailed(
-        results.some((result) => result._tag === "Failure" || result.value._tag === "error"),
-      ),
-    );
+    ).then((results) => setFailed(results.some(isFailedHistoryLoad)));
   };
   const loadOnExpand = useEffectEvent(load);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Restored expanded folds load their deferred server history on mount.
