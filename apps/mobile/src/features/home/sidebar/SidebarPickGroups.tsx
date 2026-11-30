@@ -3,7 +3,8 @@ import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import type { EnvironmentId, EnvironmentMachineKind } from "@t3tools/contracts";
 import { useGT } from "gt-react-native";
 import type { ReactNode } from "react";
-import { Pressable, useWindowDimensions, View } from "react-native";
+import { Platform, Pressable, useWindowDimensions, View } from "react-native";
+import { useResolveClassNames } from "uniwind";
 
 import { EnvironmentMachineSymbol } from "../../../components/EnvironmentMachineSymbol";
 import { UpIcon } from "../../../components/up-icons/UpIcon";
@@ -38,17 +39,28 @@ function PickRow(props: {
   readonly label: string;
   readonly selected: boolean;
   readonly onPress?: () => void;
+  /** Android opens a row's menu through this; iOS menus take the gesture themselves. */
+  readonly onLongPress?: () => void;
   readonly trailing?: ReactNode;
 }) {
+  const ripple = useResolveClassNames("bg-subtle-strong");
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: props.selected }}
       accessibilityLabel={props.label}
       onPress={props.onPress}
+      onLongPress={props.onLongPress}
+      android_ripple={{ color: ripple.backgroundColor, foreground: true }}
       className={cn(
-        "mx-2 min-h-[48px] flex-row items-center gap-3 rounded-xl px-3 py-2.5",
-        props.selected ? "bg-thread-selected" : "bg-screen active:bg-row-hover",
+        // Material's navigation drawer marks the picked row with a full pill.
+        "mx-2 min-h-[48px] flex-row items-center gap-3 px-3 py-2.5",
+        Platform.OS === "android" ? "overflow-hidden rounded-full" : "rounded-xl",
+        props.selected
+          ? "bg-thread-selected"
+          : Platform.OS === "android"
+            ? "bg-screen"
+            : "bg-screen active:bg-row-hover",
       )}
     >
       <View className="w-[22px] items-center">{props.leading}</View>

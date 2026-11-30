@@ -1,8 +1,9 @@
 import { useGT } from "gt-react-native";
-import { Pressable, View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
 
 import { AppText as Text } from "../../../components/ui/AppText";
 import { UpIcon, type UpIconName } from "../../../components/up-icons/UpIcon";
+import { cn } from "../../../lib/cn";
 
 export interface SidebarGroupAction {
   readonly icon: UpIconName;
@@ -32,7 +33,10 @@ export function SidebarGroupHeader(props: {
         accessibilityHint={props.open ? gt("Hides the group") : gt("Shows the group")}
         onPress={props.onToggle}
         hitSlop={8}
-        className="min-w-0 flex-1 flex-row items-center gap-1.5 py-2 active:opacity-60"
+        className={cn(
+          "min-w-0 flex-1 flex-row items-center gap-1.5 py-2",
+          Platform.OS !== "android" && "active:opacity-60",
+        )}
       >
         <Text
           className="shrink text-base font-t3-medium text-foreground-tertiary"
@@ -52,7 +56,11 @@ export function SidebarGroupHeader(props: {
           accessibilityLabel={props.action.label}
           onPress={props.action.onPress}
           hitSlop={6}
-          className="size-11 items-center justify-center active:opacity-60"
+          android_ripple={{ borderless: true, radius: 22 }}
+          className={cn(
+            Platform.OS === "android" ? "size-12" : "size-11 active:opacity-60",
+            "items-center justify-center",
+          )}
         >
           <UpIcon name={props.action.icon} size={21} tintColorClassName="accent-icon" />
         </Pressable>
