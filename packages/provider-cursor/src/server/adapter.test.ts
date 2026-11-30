@@ -482,7 +482,11 @@ describe("CursorAdapterV2", () => {
         model: { id: "claude-fable-5" },
         durationMs: 1,
       }),
-      failure: { class: "provider_error", message: "Connection failed repeatedly" },
+      // UpComputer: runFailure.ts turns Cursor's error into a plain sentence.
+      failure: {
+        class: "provider_error",
+        message: "Cursor reported an error: Connection failed repeatedly. Send the message again.",
+      },
     },
     {
       reason: "a connection failure during a continuation after the turn ended",
@@ -499,7 +503,11 @@ describe("CursorAdapterV2", () => {
         model: { id: "claude-fable-5" },
         durationMs: 1,
       }),
-      failure: { class: "provider_error", message: "Connection failed repeatedly" },
+      // UpComputer: runFailure.ts turns Cursor's error into a plain sentence.
+      failure: {
+        class: "provider_error",
+        message: "Cursor reported an error: Connection failed repeatedly. Send the message again.",
+      },
     },
     {
       reason: "the token usage Cursor reported",
