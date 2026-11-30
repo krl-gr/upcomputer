@@ -534,6 +534,12 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("issues page sidebar tracker github linear bugs")],
   },
   {
+    id: "pull-requests-page",
+    title: msg("Pull requests"),
+    to: "/settings/general",
+    searchTerms: [msg("pull requests page sidebar prs github review merge checks")],
+  },
+  {
     id: "boring-sidebar",
     title: msg("Boring sidebar (group by project)"),
     to: "/settings/labs",

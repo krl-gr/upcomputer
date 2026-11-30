@@ -11,7 +11,11 @@
 import type { ExecutionEnvironmentCapabilities } from "@t3tools/contracts";
 
 export interface ProductFlags {
-  /** Pull requests for users: the PR page, panels, badges, settings and shortcuts, review guides. */
+  /**
+   * Pull requests for users: the PR page, panels, badges, settings and shortcuts, review guides.
+   * Off makes them opt-in on the web: the user turns them on in Settings, General, "Pull
+   * requests". Review guides stay off, and the server keeps its pull request capabilities.
+   */
   readonly pullRequests: boolean;
   /**
    * Pull requests for agents: the link and watch tools, the jobs that link, sync and watch PRs and
@@ -235,15 +239,9 @@ interface HiddenPieces {
 }
 
 const HIDDEN_PIECES: Readonly<Record<ProductFlag, HiddenPieces>> = {
+  // A user setting can turn pull requests back on, so the server keeps advertising them.
   pullRequests: {
-    capabilities: [
-      "pullRequests",
-      "pullRequestChecks",
-      "threadPullRequests",
-      "threadPullRequestWatch",
-      "pullRequestStackActions",
-      "threadPullRequestLinking",
-    ],
+    capabilities: [],
     keybindingCommands: ["pullRequest."],
     settingsSearchIds: [
       "pull-request-merge-method",

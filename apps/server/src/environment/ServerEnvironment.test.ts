@@ -319,15 +319,14 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("ServerEnvironmen
         ),
       );
 
-      expect(capabilities.pullRequests).toBe(false);
-      expect(capabilities.threadPullRequests).toBe(false);
-      expect(capabilities.threadPullRequestWatch).toBe(false);
       expect(capabilities.threadSettlement).toBe(false);
       expect(capabilities.threadAutoSettlement).toBe(false);
       expect(capabilities.threadAutoSettleOptOut).toBe(false);
       expect(capabilities.threadAutoSettlementScope).toBe(false);
       expect(capabilities.settledWorktreeCleanup).toBe(false);
-      // Snooze and the rest of core stay.
+      // Snooze and the rest of core stay, and pull requests, which users can turn on.
+      expect(capabilities.pullRequests).toBe(true);
+      expect(capabilities.threadPullRequestWatch).toBe(true);
       expect(capabilities.threadSnooze).toBe(true);
       expect(capabilities.threadPinning).toBe(true);
       expect(capabilities.repositoryIdentity).toBe(true);

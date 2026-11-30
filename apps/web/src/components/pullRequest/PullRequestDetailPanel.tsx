@@ -53,6 +53,7 @@ import { m } from "~/i18n/messages";
 import { type DraftId, useComposerDraftStore } from "~/composerDraftStore";
 import { type PullRequestDetailTab, useRightPanelStore } from "~/rightPanelStore";
 import { useEnvironmentSettings } from "~/hooks/useSettings";
+import { areReviewGuidesShown } from "~/product/productFlags";
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
 import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
 import { isCommandPaletteOpen } from "~/commandPaletteBus";
@@ -448,7 +449,7 @@ export function PullRequestDetailPanel({
   );
   const reviewGuidesEnabled = useEnvironmentSettings(
     environmentId,
-    (settings) => settings.reviewGuidesEnabled,
+    (settings) => settings.reviewGuidesEnabled && areReviewGuidesShown(),
   );
   const guideKey = guideRunKey(environmentId, reference);
   const pageTab = useGuideRunStore((state) =>

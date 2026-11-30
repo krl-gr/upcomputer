@@ -25,6 +25,7 @@ import { isConnectedWithConfig } from "../components/settings/scopedSettings";
 import { environmentCatalog } from "../connection/catalog";
 import { connectionAtomRuntime } from "../connection/runtime";
 import { withoutHiddenProductKeybindings } from "../product/productFlags";
+import { pullRequestsOptInAtom } from "../pullRequestsSetting/pullRequestsOptIn";
 import { environmentAtomList } from "./environmentAtomList";
 import { primaryEnvironmentIdAtom, localEnvironmentIdAtom } from "./primaryEnvironment";
 import { environmentSession } from "./session";
@@ -140,9 +141,10 @@ export function createShortcutKeybindingsAtom(input: {
     const environments = [...get(input.environmentsAtom).values()];
     return environments.find(isConnectedWithConfig)?.serverConfig?.keybindings ?? null;
   });
-  return Atom.make((get): ServerConfig["keybindings"] =>
-    withoutHiddenProductKeybindings(mergeWithDefaultKeybindings(get(customAtom) ?? [])),
-  );
+  return Atom.make((get): ServerConfig["keybindings"] => {
+    get(pullRequestsOptInAtom);
+    return withoutHiddenProductKeybindings(mergeWithDefaultKeybindings(get(customAtom) ?? []));
+  });
 }
 
 // Settings' presentations import this module; mirror their catalog order and

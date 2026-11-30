@@ -5,6 +5,7 @@ import { type PullRequestListSort } from "../components/pullRequest/pullRequestL
 import { SORT_OPTIONS } from "../components/pullRequest/pullRequestListOptions";
 import { type PullRequestsSearch } from "../components/pullRequest/usePullRequestListView";
 import { PullRequestsPage } from "../components/pullRequest/PullRequestsPage";
+import { ensureClientSettingsHydrated } from "../hooks/useSettings";
 import { isProductFeatureShown } from "../product/productFlags";
 
 const MAX_SEARCH_LABEL_CANDIDATES = 100;
@@ -29,7 +30,9 @@ function pullRequestSearchLabels(raw: unknown): PullRequestsSearch["labels"] {
 }
 
 export const Route = createFileRoute("/_chat/pull-requests")({
-  beforeLoad: () => {
+  beforeLoad: async () => {
+    // A reload on /pull-requests must read the saved "Pull requests" switch, not the defaults.
+    await ensureClientSettingsHydrated().catch(() => undefined);
     if (!isProductFeatureShown("pullRequests")) throw redirect({ to: "/", replace: true });
   },
   validateSearch: (raw: Record<string, unknown>): PullRequestsSearch => ({

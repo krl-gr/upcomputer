@@ -21,6 +21,7 @@ import { useState, type MouseEvent as ReactMouseEvent } from "react";
 
 import type { ComposerThreadTarget } from "~/composerDraftStore";
 import { useLiveRefresh } from "~/hooks/useLiveRefresh";
+import { usePullRequestsShown } from "~/product/productFlags";
 import { usePullRequestChecksRefresh } from "~/hooks/usePullRequestChecksRefresh";
 import { cn } from "~/lib/utils";
 import { useServerConfigs } from "~/state/entities";
@@ -134,7 +135,9 @@ export function ThreadDetailsPrRow({
   // Select query parts because polling rebuilds unchanged results.
   const detailData = useEnvironmentQuerySelector(detailAtom, selectEnvironmentQueryData);
   const detailQuery = useEnvironmentQueryRefresh(detailAtom);
+  const pullRequestsShown = usePullRequestsShown();
   const supportsChecks =
+    pullRequestsShown &&
     serverConfigs.get(environmentId)?.environment.capabilities.pullRequestChecks === true;
   const checksAtom =
     supportsChecks && reference !== null && detailData !== null
