@@ -46,7 +46,8 @@ export const TASK_SCREENS = {
   }),
   BotSettings: createNativeStackScreen({
     screen: BotSettingsScreen,
-    options: sheetRoute({ detent: "full", android: "card" }),
+    // Android: a Material bottom sheet sized to the form, like New task's.
+    options: sheetRoute({ detent: "full", androidFit: true }),
   }),
   // As the thread settings sheet: its own stack reaches the sheet's top.
   BotModel: createNativeStackScreen({

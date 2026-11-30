@@ -643,10 +643,8 @@ export function HomeScreen(props: HomeScreenProps) {
         "this environment");
   const emptyState = deriveHomeEmptyState(props.catalogState, props.projects.length, m);
 
-  if (
-    !hasAnyThreads &&
-    (Platform.OS !== "ios" || emptyState.showsAddEnvironment || emptyState.loading)
-  ) {
+  // Without threads the groups still list projects and bots, so only a missing computer empties it.
+  if (!hasAnyThreads && (emptyState.showsAddEnvironment || emptyState.loading)) {
     return (
       <View className={containerClassName}>
         <ScreenContent surface={sidebarSurface ? "drawer" : "screen"}>
@@ -743,19 +741,6 @@ export function HomeScreen(props: HomeScreenProps) {
         variant={Platform.OS === "android" ? "plain" : undefined}
       />
     );
-
-  if (Platform.OS === "android" && threadListV2Items.length === 0) {
-    return (
-      <ScreenContent surface="screen">
-        <View
-          className="flex-1 items-center justify-center px-4"
-          style={{ paddingBottom: insets.bottom }}
-        >
-          {v2ListEmpty}
-        </View>
-      </ScreenContent>
-    );
-  }
 
   return (
     <View className={containerClassName}>

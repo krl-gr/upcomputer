@@ -20,6 +20,7 @@ vi.mock("./WorkspaceAppBar.android", () => ({
   useHasWorkspaceAppBar: () => false,
   WorkspaceAppBar: () => null,
 }));
+vi.mock("./HeaderTitlePill.android", () => ({ HeaderTitlePill: () => null }));
 vi.mock("./Menu", () => ({ Menu: (props: { readonly children?: ReactNode }) => props.children }));
 vi.mock("./ScreenHeaderButton.android", () => ({ ScreenHeaderButton: () => null }));
 vi.mock("./SearchField", () => ({ SearchField: () => null }));

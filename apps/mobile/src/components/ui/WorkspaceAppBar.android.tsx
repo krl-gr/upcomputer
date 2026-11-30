@@ -22,6 +22,7 @@ import { useToolbarLayout } from "./useToolbarLayout";
 const SEARCH_ICON = require("../../../assets/icons/search.xml");
 const FILTER_ICON = require("../../../assets/icons/filter.xml");
 const FILTER_FILLED_ICON = require("../../../assets/icons/filter-filled.xml");
+const PLUS_ICON = require("../../../assets/icons/plus.xml");
 // Material TopAppBar: 48dp icon buttons, the last one 4dp from the end.
 const ACTION_SIZE = 48;
 const ACTION_END_INSET = 4;
@@ -35,6 +36,12 @@ export interface WorkspaceAppBarProps {
     readonly field: ReactNode;
     readonly onOpen: () => void;
     readonly onClose: () => void;
+  };
+  /** A tab without search, such as Tasks, shows its create button in search's place. */
+  readonly create?: {
+    readonly accessibilityLabel: string;
+    readonly disabled: boolean;
+    readonly onPress: () => void;
   };
   /** Stays trailing while searching, so it never moves and still narrows the results. */
   readonly filter?: {
@@ -130,6 +137,7 @@ export function WorkspaceAppBar(props: WorkspaceAppBarProps) {
 function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
   const gt = useGT();
   const { search, filter } = props;
+  const create = search ? undefined : props.create;
   const searching = search?.active === true;
   const { colors } = useControlTheme();
   const tint = colors["--color-header-foreground"];
@@ -187,12 +195,23 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
           // other children's new props, so changing the slot count drew the wrong glyph mid-switch.
           nativeActions={
             <>
-              <IconButton enabled={search !== undefined} onClick={search?.onOpen}>
+              <IconButton
+                enabled={search !== undefined || create?.disabled === false}
+                onClick={search?.onOpen ?? create?.onPress}
+              >
                 <Icon
-                  source={SEARCH_ICON}
+                  source={create ? PLUS_ICON : SEARCH_ICON}
                   size={24}
-                  tint={search ? tint : "transparent"}
-                  contentDescription={search?.accessibilityLabel}
+                  tint={
+                    search
+                      ? tint
+                      : create
+                        ? create.disabled
+                          ? colors["--color-foreground-muted"]
+                          : tint
+                        : "transparent"
+                  }
+                  contentDescription={search?.accessibilityLabel ?? create?.accessibilityLabel}
                 />
               </IconButton>
               <Box contentAlignment="center" modifiers={[size(ACTION_SIZE, ACTION_SIZE)]}>

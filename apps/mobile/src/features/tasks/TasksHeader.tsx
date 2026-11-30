@@ -6,6 +6,7 @@ import { AppText as Text } from "../../components/ui/AppText";
 import { Toolbar } from "../../components/ui/Toolbar";
 import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
 import { useControlTheme } from "../../components/ui/useControlTheme";
+import { TasksAppBar } from "./TasksAppBar";
 import {
   HIDDEN_TASKS_VIEWS,
   updateTasksPreferences,
@@ -72,6 +73,36 @@ export function TasksToolbar(props: {
   const messages = useMessages();
   const { view } = useTasksPreferences();
   const tint = useControlTheme().colors["--color-primary"];
+  const title = useTasksHeaderTitle();
+  const views = (
+    <Toolbar.Menu inline title="">
+      {TASKS_VIEWS.map((entry) => (
+        <Toolbar.MenuAction
+          key={entry.view}
+          isOn={entry.view === view}
+          onPress={() => updateTasksPreferences({ view: entry.view })}
+        >
+          {messages(entry.title)}
+        </Toolbar.MenuAction>
+      ))}
+    </Toolbar.Menu>
+  );
+  if (Platform.OS === "android")
+    return (
+      <TasksAppBar
+        title={title}
+        create={{
+          accessibilityLabel: props.createLabel,
+          disabled: props.createDisabled,
+          onPress: props.onCreate,
+        }}
+        menu={{
+          accessibilityLabel: props.menuLabel,
+          applied: props.applied,
+          sections: [views, props.sections],
+        }}
+      />
+    );
   // UIKit lays trailing items out from the edge inward: the menu sits in the corner.
   return (
     <Toolbar placement="right">
@@ -81,17 +112,7 @@ export function TasksToolbar(props: {
         icon="up.sliders"
         tintColor={props.applied ? tint : undefined}
       >
-        <Toolbar.Menu inline title="">
-          {TASKS_VIEWS.map((entry) => (
-            <Toolbar.MenuAction
-              key={entry.view}
-              isOn={entry.view === view}
-              onPress={() => updateTasksPreferences({ view: entry.view })}
-            >
-              {messages(entry.title)}
-            </Toolbar.MenuAction>
-          ))}
-        </Toolbar.Menu>
+        {views}
         {props.sections}
       </Toolbar.Menu>
       <Toolbar.Button

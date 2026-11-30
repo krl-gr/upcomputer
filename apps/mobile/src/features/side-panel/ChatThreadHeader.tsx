@@ -1,6 +1,7 @@
 import { useNavigation } from "@react-navigation/native";
 import { useGT } from "gt-react-native";
 import type { ComponentProps } from "react";
+import { Platform } from "react-native";
 
 import type { AppBarMenu, AppBarTitlePill } from "../../components/ui/AppBar.types";
 import { useThreadBot } from "../bots/botsData";
@@ -34,7 +35,13 @@ function useThreadBotPill(thread: SidePanelEntriesInput["thread"]): AppBarTitleP
   const bot = useThreadBot(thread.environmentId, thread.id);
   if (!bot) return undefined;
   return {
-    icon: <BotCharacter id={bot.agent.id} appearance={bot.appearance} size={22} />,
+    icon: (
+      <BotCharacter
+        id={bot.agent.id}
+        appearance={bot.appearance}
+        size={Platform.OS === "android" ? 30 : 22}
+      />
+    ),
     label: bot.agent.name,
     accessibilityLabel: gt("Settings for {name}", { name: bot.agent.name }),
     onPress: () =>

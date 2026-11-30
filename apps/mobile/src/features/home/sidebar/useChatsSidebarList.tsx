@@ -9,7 +9,6 @@ import type { Bot } from "@t3tools/tasks-contracts/v1";
 import { useAtomValue } from "@effect/atom-react";
 import { useGT, useMessages } from "gt-react-native";
 import type { ComponentProps } from "react";
-import { Platform } from "react-native";
 
 import { scopedProjectKey, scopedThreadKey } from "../../../lib/scopedEntities";
 import { relativeTime } from "../../../lib/time";
@@ -54,7 +53,7 @@ export interface ChatsSidebarHomeProps {
 }
 
 export interface ChatsSidebarListInput {
-  /** The upstream thread list; iOS regroups it into the desktop sidebar's groups. */
+  /** The upstream thread list, regrouped into the desktop sidebar's groups. */
   readonly items: ReadonlyArray<ThreadListV2ListItem>;
   readonly projectScopes: ReadonlyArray<HomeProjectScope>;
   readonly projectByKey: ReadonlyMap<string, EnvironmentProject>;
@@ -70,9 +69,8 @@ export interface ChatsSidebarListInput {
 }
 
 /**
- * The Chats list as the desktop sidebar on iOS: the rows it renders, the group headers and
- * thread rows it draws itself, and the groups above the rows. Elsewhere it hands back the
- * upstream list untouched, renders nothing and has no header.
+ * The Chats list as the desktop sidebar: the rows it renders, the group headers and thread rows
+ * it draws itself, and the groups above the rows.
  */
 export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSidebarListInput) {
   const gt = useGT();
@@ -90,9 +88,6 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
       section.state === "ready" ? [[section.environmentId, section.bots] as const] : [],
     ),
   );
-  if (Platform.OS !== "ios")
-    return { listData: input.items, renderItem: () => null, header: null } as const;
-
   const listData: ReadonlyArray<SidebarListItem> = sidebarListItems(input.items, groupsOpen);
   const pickableProjects = pickableProjectGroups(
     sortHomeProjectScopes({

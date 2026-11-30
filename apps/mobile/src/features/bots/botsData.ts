@@ -3,16 +3,10 @@ import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { createBotLists } from "@t3tools/tasks-client/bots/botList";
 import type { Bot } from "@t3tools/tasks-contracts/v1";
 import { useCallback, useMemo, useSyncExternalStore } from "react";
-import { Platform } from "react-native";
 
 import { scopedThreadKey } from "../../lib/scopedEntities";
 import { readTasksAccess, readTasksClient, subscribeTasksAccess } from "../tasks/tasksRpc";
 import { botChatKeys, botSectionOf, type BotSection } from "./botState";
-
-/** Bots ship on iOS first; Android keeps upstream's screens until it is tested. */
-export const BOTS_ON_THIS_PLATFORM = Platform.OS === "ios";
-
-const NO_ENVIRONMENTS: ReadonlyArray<EnvironmentId> = [];
 
 /** Each computer's bot list, shared by the Bots section and the composer's `@` menu. */
 export const botLists = createBotLists({ client: readTasksClient });
@@ -54,7 +48,7 @@ function useSubscribeBotLists(key: string) {
 export function useBotSections(
   environmentIds: ReadonlyArray<EnvironmentId>,
 ): ReadonlyArray<BotSection> {
-  const key = (BOTS_ON_THIS_PLATFORM ? environmentIds : NO_ENVIRONMENTS).join("\n");
+  const key = environmentIds.join("\n");
   const subscribe = useSubscribeBotLists(key);
   const read = () =>
     ids(key)
