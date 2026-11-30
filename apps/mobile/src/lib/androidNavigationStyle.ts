@@ -1,12 +1,8 @@
 export type AndroidNavigationStyle = "one-ui" | "material";
 
+/** Up.computer's Android bar floats like the iPhone's capsule unless the user picks Material. */
 export function resolveAndroidNavigationStyle(
   preference: AndroidNavigationStyle | undefined,
-  manufacturer: string | null,
-  previewEnabled: boolean,
 ): AndroidNavigationStyle {
-  return (
-    preference ??
-    (manufacturer?.toLowerCase() === "samsung" || previewEnabled ? "one-ui" : "material")
-  );
+  return preference ?? "one-ui";
 }
