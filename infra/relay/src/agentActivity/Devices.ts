@@ -399,28 +399,33 @@ export const make = Effect.gen(function* () {
         );
     }),
     listForUser: Effect.fn("relay.devices.listForUser")(function* (input) {
-      const rows = yield* db
-        .select({
-          deviceId: relayMobileDevices.deviceId,
-          label: relayMobileDevices.label,
-          platform: relayMobileDevices.platform,
-          iosMajorVersion: relayMobileDevices.iosMajorVersion,
-          androidApiLevel: relayMobileDevices.androidApiLevel,
-          appVersion: relayMobileDevices.appVersion,
-          pushToken: relayMobileDevices.pushToken,
-          preferences: relayMobileDevices.preferencesJson,
-          updatedAt: relayMobileDevices.updatedAt,
-        })
-        .from(relayMobileDevices)
-        // Listings are for mobile clients; web devices manage themselves.
-        .where(
-          and(eq(relayMobileDevices.userId, input.userId), ne(relayMobileDevices.platform, "web")),
-        )
-        .pipe(
-          Effect.mapError(
-            (cause) => new DeviceListPersistenceError({ userId: input.userId, cause }),
-          ),
-        );
+      const rows = yield* (
+        db
+          .select({
+            deviceId: relayMobileDevices.deviceId,
+            label: relayMobileDevices.label,
+            platform: relayMobileDevices.platform,
+            iosMajorVersion: relayMobileDevices.iosMajorVersion,
+            androidApiLevel: relayMobileDevices.androidApiLevel,
+            appVersion: relayMobileDevices.appVersion,
+            pushToken: relayMobileDevices.pushToken,
+            preferences: relayMobileDevices.preferencesJson,
+            updatedAt: relayMobileDevices.updatedAt,
+          })
+          .from(relayMobileDevices)
+          // Listings are for mobile clients; web devices manage themselves.
+          .where(
+            and(
+              eq(relayMobileDevices.userId, input.userId),
+              ne(relayMobileDevices.platform, "web"),
+            ),
+          )
+          .pipe(
+            Effect.mapError(
+              (cause) => new DeviceListPersistenceError({ userId: input.userId, cause }),
+            ),
+          )
+      );
       return rows.flatMap(({ platform, ...row }) =>
         platform === "web"
           ? []

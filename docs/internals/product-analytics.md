@@ -48,10 +48,10 @@ The server accepts only hashes from clients.
 
 ## Opt-out
 
-Three things turn analytics off: `T3CODE_TELEMETRY_ENABLED=false`, a managed policy with
-`telemetry: false`, and the user's **Share anonymous usage data** switch, saved as a
-`telemetry-opt-out` marker in the state directory. The variable and the policy win; the switch
-then shows locked. Switching off drops the buffer and the failed batch and sends no event about
+Four things turn analytics off: `T3CODE_TELEMETRY_ENABLED=false`, `DO_NOT_TRACK=1` (which wins
+over `T3CODE_TELEMETRY_ENABLED=true`), a managed policy with `telemetry: false`, and the user's
+**Share anonymous usage data** switch, saved as a `telemetry-opt-out` marker in the state
+directory. The variables and the policy win; the switch then shows locked. Switching off drops the buffer and the failed batch and sends no event about
 it. Relay tracing reads the same marker through
 [TelemetryOptOut](../../apps/server/src/telemetry/TelemetryOptOut.ts), and the server reports
 the result to browsers as `observability.relayTracingAllowed`.
@@ -136,7 +136,8 @@ work (Codex thread settings and reroutes, Claude root messages, OpenCode steps).
 `mixedModels: false` without `reportVersion` was never checked. Model labels
 come from the bundled model manifest and the Cursor and Grok catalogs, also for
 routed ids such as `anthropic/claude-opus-5-5`, and efforts come from a closed
-list, so user-configured names stay out.
+list, so user-configured names stay out. Any other model id can name a user, a
+deployment or a local file, so it reports only `custom:<driver>`.
 
 Status and counters answer different questions. `usageReported: false` means
 the adapter attached no usage; a harness where every row says so is unsupported,
@@ -371,6 +372,12 @@ names, provider instance IDs (users name them), paths, error text, or conversati
 identifiers. Classify errors into a bounded category or a whitelisted class name. Client metadata is best effort; invalid values
 must not reject a connection. PostHog person profiles remain disabled.
 
-Dev-runner servers and the CI archive smoke test turn telemetry off, which also
-stops relay tracing, because each would count as a new install. Set
+Dev-runner servers, servers on CI runners (`isCiEnvironment` in
+[otelEnvironment.ts](../../packages/shared/src/otelEnvironment.ts)) and the CI archive smoke test
+turn telemetry off, which also stops relay tracing, because each would count as a new install. Set
 `T3CODE_TELEMETRY_ENABLED=true` to test analytics or relay tracing from a dev server.
+
+Upstream's opt-in `agent.feedback` ([FeedbackService](../../apps/server/src/feedback/FeedbackService.ts))
+is the one event that may carry conversation traces, scrubbed, and only after the user previews and
+sends them. Each report goes under its own id without `installId` or host properties, in a request
+of its own, so it links to no install or other report.

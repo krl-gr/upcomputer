@@ -185,7 +185,10 @@ async function runTick(options: FakeOptions): Promise<RepositoryCalls> {
                   enabled: true,
                   sessionId: undefined,
                   record: (event, properties) =>
-                    Effect.sync(() => void calls.events.push({ event, properties })),
+                    Effect.sync(() => {
+                      calls.events.push({ event, properties });
+                      return true;
+                    }),
                 }),
               ),
             ),

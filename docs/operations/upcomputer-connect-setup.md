@@ -7,11 +7,11 @@ Nothing is deployed yet. This is the checklist for the first deploy under our ow
 
 Read upstream's guides first; this page lists only what differs for Up.computer:
 
-- [Connect setup](./connect-setup.md): public build config, CLI OAuth, JWT template, desktop OAuth
+- [Connect setup](./02_connect-setup.md): public build config, CLI OAuth, JWT template, desktop OAuth
   redirects, passkeys, sign-up restrictions.
-- [Architecture and trust model](../internals/t3-connect.md).
+- [Architecture and trust model](../internals/06_t3-connect.md).
 - [Relay README](../../infra/relay/README.md#deployment) and
-  [relay observability](./relay-observability.md).
+  [relay observability](./05_relay-observability.md).
 
 ## What stays upstream
 

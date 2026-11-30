@@ -1,3 +1,4 @@
+import { Atom } from "effect/reactivity";
 import {
   NAVIGATION_TAB_ORDER,
   navigationCustomizationAvailable,
@@ -17,9 +18,9 @@ export type WorkspaceTab = NavigationTab;
 export type WorkspaceSearchTab = WorkspaceTab | "settings";
 export type WorkspaceSearchMode = "resting" | "active" | "expanded";
 
-/** Settings, Chats, pull requests and issues pair a list with a detail column; Usage is one page. */
+/** Settings, Chats, pull requests and issues pair a list with a detail column; the others are one page. */
 export function workspaceUsesColumns(tab: WorkspaceTab, settingsOpen = false) {
-  return settingsOpen || (tab !== "usage" && !isMorePageTab(tab));
+  return settingsOpen || (tab !== "usage" && tab !== "workflows" && !isMorePageTab(tab));
 }
 
 export interface WorkspaceTabState {
@@ -33,6 +34,14 @@ export interface WorkspaceTabsState {
   readonly selectedTab: WorkspaceTab;
   readonly selectionRevision: number;
   readonly tabs: Readonly<Record<WorkspaceSearchTab, WorkspaceTabState>>;
+}
+
+/**
+ * The tab state as a slot for `tab` sees it: live, except that its own tab stays selected, so a
+ * retained iOS slot keeps rendering its own page after the user switches away.
+ */
+export function pinnedWorkspaceTabsAtom(base: Atom.Atom<WorkspaceTabsState>, tab: WorkspaceTab) {
+  return Atom.make((get) => ({ ...get(base), selectedTab: tab }));
 }
 
 function emptyTab(): WorkspaceTabState {
@@ -58,6 +67,7 @@ export function initialWorkspaceTabsState(
       tasks: emptyTab(),
       pullRequests: emptyTab(),
       issues: emptyTab(),
+      workflows: emptyTab(),
       usage: emptyTab(),
       notifications: emptyTab(),
       more: emptyTab(),
@@ -87,7 +97,7 @@ export function workspaceTabsReducer(
           selectionRevision: state.selectionRevision + 1,
         };
   const tab = action.tab ?? state.selectedTab;
-  if (tab === "usage") return state;
+  if (tab === "usage" || tab === "workflows") return state;
   const current = state.tabs[tab];
   let next: WorkspaceTabState;
   switch (action.type) {

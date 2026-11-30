@@ -88,6 +88,7 @@ const make = Effect.gen(function* () {
   const environment = yield* ServerEnvironment;
   const config = yield* ServerConfig;
   const terminals = yield* TerminalManager;
+  const viewers = yield* ThreadViewers;
   const analytics = yield* Effect.serviceOption(AnalyticsService.AnalyticsService);
   // Each sign-in terminal's shell when its command was typed, and whether a subprocess has
   // run there since. Subprocess polling is about a second apart, so a command that ends
@@ -115,7 +116,7 @@ const make = Effect.gen(function* () {
     threadId: ThreadId,
     fallback: string,
   ) {
-    if (yield* (yield* ThreadViewers).isWatched(threadId)) return;
+    if (viewers.isViewed(threadId)) return;
     return yield* new ProviderSignInError({
       reason: "no_window",
       message: `No Up.computer window has this chat open, so the user can't see a sign-in. ${fallback}`,

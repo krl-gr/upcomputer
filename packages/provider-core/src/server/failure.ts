@@ -1,4 +1,5 @@
 import {
+  GoogleAccountVerificationUrl,
   PROVIDER_DISPLAY_NAMES,
   type NodeId,
   type OrchestrationV2ProviderFailure,
@@ -10,9 +11,11 @@ import {
   type ProviderTurnId,
   type RunId,
   type ThreadId,
+  type TurnItemId,
 } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import * as Cause from "effect/Cause";
+import * as Option from "effect/Option";
 
 import * as IdAllocator from "./IdAllocator.ts";
 import type { ProviderAdapterFailureReason } from "./ProviderAdapter.ts";
@@ -150,6 +153,10 @@ export function providerProcessExitGuidance(output: unknown): string {
 const CODEX_GOAL_VALIDATION_MESSAGE =
   /^goal objective must (?:not be empty|be at most \d{1,6} characters)$/u;
 
+// OpenCode's /goal command rejecting an objective longer than it accepts.
+const OPENCODE_GOAL_LENGTH_REJECTION =
+  /^A goal objective is limited to \d{1,6} characters \(got \d{1,9}\)\.$/u;
+
 // codex_config::ConstraintError::InvalidValue for a managed requirements.toml or cloud policy.
 const CODEX_ACCESS_REQUIREMENT_REJECTION =
   /invalid value for `(approval_policy|sandbox_mode)`: `([A-Za-z]{1,32})` is not in the allowed set /u;
@@ -253,6 +260,8 @@ function describeCause(cause: unknown, provider: string): DescribedCause | undef
         case "ClaudeConversationNotFoundError":
         case "CursorModelUnavailableError":
         case "CodexGoalObjectiveTooLongError":
+        case "CodexAppServerUnresponsiveError":
+        case "CodexAppServerRetiredError":
         case "ProviderSetupError":
         case "ProviderAdapterThreadInUseError":
         case "ProviderCompactionUnsupportedError":
@@ -295,6 +304,32 @@ function describeCause(cause: unknown, provider: string): DescribedCause | undef
           }
           const text = rawText(record);
           if (text !== undefined) raw.push(text);
+          break;
+        }
+        case "CommandExecutionError": {
+          // Only OpenCode's fixed-shape goal text is shown; other command output stays hidden.
+          const rejection = stringField(cause, "message");
+          if ((cause as Record<string, unknown>).command !== "goal" || rejection === undefined) {
+            break;
+          }
+          if (OPENCODE_GOAL_LENGTH_REJECTION.test(rejection)) {
+            return {
+              message: `OpenCode rejected the goal: ${rejection} Shorten it and send /goal again.`,
+              code: undefined,
+              retryable: undefined,
+              detail: undefined,
+              known: true,
+            };
+          }
+          if (rejection === "No paused goal to resume.") {
+            return {
+              message: "OpenCode has no paused goal to resume.",
+              code: undefined,
+              retryable: undefined,
+              detail: undefined,
+              known: true,
+            };
+          }
           break;
         }
         case "AcpProcessExitedError":
@@ -540,6 +575,8 @@ function boundedText(value: string, maxLength: number): string {
   return `${redacted.slice(0, end)}…`;
 }
 
+const decodeVerificationUrl = Schema.decodeUnknownOption(GoogleAccountVerificationUrl);
+
 export function makeProviderFailure(input: {
   readonly cause?: unknown;
   readonly message?: string | undefined;
@@ -553,6 +590,7 @@ export function makeProviderFailure(input: {
   readonly provider?: string | undefined;
   /** Technical text for the client's Details disclosure; never the main message. */
   readonly detail?: string | undefined;
+  readonly verificationUrl?: unknown;
 }): OrchestrationV2ProviderFailure {
   const provider = input.provider ?? providerFailureName(input.driver);
   const described =
@@ -570,6 +608,7 @@ export function makeProviderFailure(input: {
   const rawDetail = input.detail ?? described?.detail;
   const detail =
     rawDetail === undefined ? "" : boundedText(rawDetail, MAX_PROVIDER_FAILURE_MESSAGE_LENGTH);
+  const verificationUrl = Option.getOrUndefined(decodeVerificationUrl(input.verificationUrl));
 
   return {
     class: input.class ?? "unknown",
@@ -582,6 +621,7 @@ export function makeProviderFailure(input: {
       ? { resetAt: DateTime.formatIso(DateTime.makeUnsafe(input.resetAt)) }
       : {}),
     ...(detail.length > 0 && detail !== message ? { detail } : {}),
+    ...(verificationUrl === undefined ? {} : { verificationUrl }),
   };
 }
 
@@ -751,6 +791,8 @@ export function providerFailureTitle(
 }
 
 export function makeProviderFailureTurnItem(input: {
+  // Defaults to the turn's single failure row.
+  readonly id?: TurnItemId;
   readonly driver: ProviderDriverKind;
   readonly threadId: ThreadId;
   readonly runId: RunId | null;
@@ -764,10 +806,12 @@ export function makeProviderFailureTurnItem(input: {
   readonly occurredAt: DateTime.Utc;
 }): Extract<OrchestrationV2TurnItem, { readonly type: "error" }> {
   return {
-    id: IdAllocator.derive.turnItemFromProviderItem({
-      driver: input.driver,
-      nativeItemId: `terminal-failure:${input.providerTurnId}`,
-    }),
+    id:
+      input.id ??
+      IdAllocator.derive.turnItemFromProviderItem({
+        driver: input.driver,
+        nativeItemId: `terminal-failure:${input.providerTurnId}`,
+      }),
     threadId: input.threadId,
     runId: input.runId,
     nodeId: input.nodeId,
@@ -795,6 +839,7 @@ export function makeProviderFailureTurnItem(input: {
 export const PROVIDER_RETRY_BUDGET_MS = 10 * 60 * 1000;
 
 export function makeProviderRetryTurnItem(input: {
+  readonly id?: TurnItemId;
   readonly driver: ProviderDriverKind;
   readonly threadId: ThreadId;
   readonly runId: RunId | null;
@@ -821,10 +866,12 @@ export function makeProviderRetryTurnItem(input: {
     title = "Provider retry stopped";
   }
   return {
-    id: IdAllocator.derive.turnItemFromProviderItem({
-      driver: input.driver,
-      nativeItemId: `terminal-failure:${input.providerTurnId}`,
-    }),
+    id:
+      input.id ??
+      IdAllocator.derive.turnItemFromProviderItem({
+        driver: input.driver,
+        nativeItemId: `terminal-failure:${input.providerTurnId}`,
+      }),
     threadId: input.threadId,
     runId: input.runId,
     nodeId: input.nodeId,

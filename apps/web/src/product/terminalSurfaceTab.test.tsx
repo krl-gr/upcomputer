@@ -135,6 +135,10 @@ vi.mock("../state/session", async (importOriginal) => ({
   readEnvironmentScope: () => true,
 }));
 vi.mock("../editorPreferences", () => ({ useOpenInPreferredEditor: () => async () => null }));
+// Upstream's terminal links open through the environment's port forward.
+vi.mock("../browser/useOpenInSystemBrowser", () => ({
+  useOpenInSystemBrowser: () => async () => undefined,
+}));
 
 const { act } = await import("react");
 const { createRoot } = await import("react-dom/client");

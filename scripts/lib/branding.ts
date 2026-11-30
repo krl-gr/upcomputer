@@ -89,6 +89,8 @@ export const COPY_RULES: ReadonlyArray<CopyRule> = [
   },
   { pattern: /\bT3 Server\b/g, replacement: "Up.computer server" },
   { pattern: /\bT3 Connect\b/g, replacement: "UpComputer Connect" },
+  // Agent feedback goes to our PostHog, so it reaches the Up.computer team.
+  { pattern: /\bthe T3 team\b/g, replacement: "the Up.computer team" },
   // URL-encoded, as in links that prefill the name in another app.
   { pattern: /\bT3%20Code\b/g, replacement: "Up.computer" },
   // After the phrase rules, which can leave "a Up.computer home".
@@ -230,6 +232,24 @@ const KEEP_LINES: ReadonlyArray<{ readonly path: RegExp; readonly line: RegExp }
   {
     path: /^packages\/shared\/src\/speech\.test\.ts$/,
     line: /^\s*\{ term: "T3 Code", aliases: \[\] \},$/,
+  },
+  {
+    path: /^packages\/shared\/src\/speech\.test\.ts$/,
+    line: /^\s*expect\(resolved\.speechHints\)\.toEqual\(\["T3 Code"\]\);$/,
+  },
+  // Custom words the test dictates ("T 3 code") and passes as hints, not copy.
+  {
+    path: /^apps\/server\/src\/speech\/SpeechService\.test\.ts$/,
+    line: /^\s*\{ term: "T3 Code", aliases: \[\] \},$|^\s*"Open T3 Code and VSCode\. |"Bob", "T3 Code"\]/,
+  },
+  // Feedback subjects match the agent-facing schema's `t3` command paths, not CLI copy.
+  {
+    path: /^apps\/server\/src\/feedback\/FeedbackReport\.ts$/,
+    line: /^  "t3 [a-z0-9 -]+",$/,
+  },
+  {
+    path: /^apps\/server\/src\/feedback\/FeedbackService\.test\.ts$/,
+    line: /subject: "t3 thread show"/,
   },
 ];
 
