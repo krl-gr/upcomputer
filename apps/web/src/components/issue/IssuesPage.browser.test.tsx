@@ -73,6 +73,13 @@ vi.mock(import("~/state/issues"), async (original) => ({
     retry: () => {},
   }),
 }));
+// Our Issues switch reads client settings, which import use-atom-command: its mock factory
+// below imports ~/state/issues, so the real switch would deadlock module loading. Core: shown.
+vi.mock(import("~/issuesSetting/issuesShown"), () => ({
+  isIssuesSettingShown: () => false,
+  areIssuesShown: () => true,
+  useIssuesShown: () => true,
+}));
 vi.mock(import("~/state/use-atom-command"), async (original) => {
   const { useAtomCommand } = await original();
   const { issueEnvironment } = await import("~/state/issues");
