@@ -152,7 +152,10 @@ export const gitLines = (cwd: string, args: ReadonlyArray<string>) =>
   git(cwd, args).pipe(Effect.map((stdout) => stdout.toString().split("\n").filter(Boolean)));
 
 // Ignored files that checks read: generated sources, declarations, and env files.
-const checkInput = /(^|\/)\.(generated|astro)\/|\.d\.ts$|(^|\/)\.env[^/]*$/;
+const checkInput = /(^|\/)\.generated\/|\.d\.ts$|(^|\/)\.env[^/]*$/;
+// `astro check` (the marketing typecheck) rewrites .astro/ from tracked sources on every run, so
+// keying on it made the first passing run uncacheable. vp's typecheck task ignores it too.
+const regeneratedByTypecheck = /(^|\/)\.astro\//;
 const inNodeModules = /(^|\/)node_modules\//;
 
 // Pathspecs don't stop git from walking an ignored directory, and on Windows it follows pnpm's
@@ -188,7 +191,12 @@ export const ignoredCheckInputs = Effect.fn("checkChanged.ignoredCheckInputs")(f
   }
   // A nested repository is listed by its directory, as the old pathspecs listed it.
   return files
-    .filter((file) => !inNodeModules.test(file) && (file.endsWith("/") || checkInput.test(file)))
+    .filter(
+      (file) =>
+        !inNodeModules.test(file) &&
+        !regeneratedByTypecheck.test(file) &&
+        (file.endsWith("/") || checkInput.test(file)),
+    )
     .sort();
 });
 
