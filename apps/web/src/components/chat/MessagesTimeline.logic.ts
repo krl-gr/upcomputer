@@ -1,3 +1,8 @@
+import {
+  isAtomCommandInterrupted,
+  type AtomCommandResult,
+} from "@t3tools/client-runtime/state/runtime";
+import type { ThreadHistoryLoadEarlierResult } from "@t3tools/client-runtime/state/threads";
 import * as DateTime from "effect/DateTime";
 import { msg } from "gt-react";
 import { worktreeSetupAgentStarted } from "@t3tools/client-runtime/worktree-setup";
@@ -3021,4 +3026,12 @@ export function resolveTimelineListMount(
   if (!input.listShown) return null;
   if (previous !== null && previous.identity === input.identity) return previous;
   return { identity: input.identity, forSentMessage: input.anchoring };
+}
+
+/** A history load that failed or changed nothing, so its control must offer a retry. */
+export function isFailedHistoryLoad(
+  result: AtomCommandResult<ThreadHistoryLoadEarlierResult, unknown>,
+): boolean {
+  if (result._tag === "Failure") return !isAtomCommandInterrupted(result);
+  return result.value._tag === "noop" || result.value._tag === "error";
 }

@@ -99,6 +99,7 @@ import {
   type TimelineLatestRun,
   resolveTimelineListMount,
   type TimelineListMount,
+  isFailedHistoryLoad,
 } from "./MessagesTimeline.logic";
 import { type ThreadFindMatch } from "./threadFind";
 import { useThreadFindNavigation } from "./useThreadFindNavigation";
@@ -1883,11 +1884,7 @@ function useDeferredWorkLoading(
       anchorsKey
         .split("\n")
         .map((workAnchorId) => loadWork({ environmentId, input: { threadId, workAnchorId } })),
-    ).then((results) =>
-      setFailed(
-        results.some((result) => result._tag === "Failure" || result.value._tag === "error"),
-      ),
-    );
+    ).then((results) => setFailed(results.some(isFailedHistoryLoad)));
   };
   const loadOnExpand = useEffectEvent(load);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Restored expanded folds load their deferred server history on mount.
