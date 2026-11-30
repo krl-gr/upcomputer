@@ -659,9 +659,10 @@ it("a file picked after the phone composer collapses still attaches", async () =
   );
   expect(input).not.toBeNull();
 
-  // Opening the native picker blurs the editor, which collapses the phone composer.
+  // Opening the native picker blurs the editor, which collapses upstream's phone composer.
+  // UpComputer: V1's phone composer stays whole, so the paperclip stays after the blur.
   (editor.element() as HTMLElement).blur();
-  await expect.element(page.getByRole("button", { name: "Attach files" })).not.toBeInTheDocument();
+  await expect.element(page.getByRole("button", { name: "Attach files" })).toBeVisible();
   const files = new DataTransfer();
   files.items.add(new File([PNG], "picked.png", { type: "image/png" }));
   input!.files = files.files;
@@ -1304,7 +1305,9 @@ it("opening Settings without a page event closes the composer model picker and p
   await expect.element(search).not.toBeInTheDocument();
 
   await act(() => router.navigate({ to: "/draft/$draftId", params: { draftId } }));
-  await page.getByRole("button", { name: /^Permissions: / }).click();
+  // UpComputer: our footer holds the permissions instead of upstream's context strip; on this
+  // unstyled test page its access control folds into the footer's overflow menu.
+  await page.getByRole("button", { name: "More composer controls" }).click();
   // The modal Settings dialog aria-hides everything outside it, so match text, not role.
   const permissions = page.getByText("Allow commands and edits without prompts.").last();
   await expect.element(permissions).toBeVisible();
@@ -1352,6 +1355,8 @@ it("a new thread on a branch with changes opens them from thread details", async
     // AppRoot brings its own router.
     router: false,
   });
+  // UpComputer: the thread details card starts closed until the user opens it.
+  await page.getByRole("button", { name: "Toggle thread details panel" }).click();
   const changesRow = page.getByRole("button", { name: /^Changes\s*vs main\s*\+150/ });
   // The row already shows the branch's totals, so it has to open them.
   await expect.element(changesRow).toBeEnabled();

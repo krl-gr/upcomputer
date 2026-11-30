@@ -35,6 +35,7 @@ import { AppAtomRegistryProvider } from "../rpc/atomRegistry";
 import { ISSUES_PANEL_REF, useRightPanelStore } from "../rightPanelStore";
 import { useDiffPanelStore } from "../diffPanelStore";
 import { useOpenChangeRequestLink } from "./openPullRequestLink";
+import { setPullRequestsOptedIn } from "../pullRequestsSetting/pullRequestsOptIn";
 
 const environmentId = EnvironmentId.make("local");
 const threadRef = scopeThreadRef(environmentId, ThreadId.make("thread"));
@@ -173,6 +174,9 @@ it("opens an available commit in the closed Diff pane without the pane resetting
 
 it("opens a pull request linked on the Issues page beside its issues", async () => {
   setup();
+  // UpComputer: pull request links open in the app only once the user turns pull requests on.
+  setPullRequestsOptedIn(true);
+  using _optIn = { [Symbol.dispose]: () => setPullRequestsOptedIn(false) };
   await using screen = await render(
     <AppAtomRegistryProvider>
       <IssuesPagePullRequestLink />
