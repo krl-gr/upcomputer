@@ -35,8 +35,12 @@ export function isProductFeatureShown(flag: ProductFlag): boolean {
 
 /** `isProductFeatureShown("pullRequests")` for components that must follow the switch at once. */
 export function usePullRequestsShown(): boolean {
-  useSyncExternalStore(subscribePullRequestsOptIn, isPullRequestsOptedIn, isPullRequestsOptedIn);
-  return isProductFeatureShown("pullRequests");
+  const optedIn = useSyncExternalStore(
+    subscribePullRequestsOptIn,
+    isPullRequestsOptedIn,
+    isPullRequestsOptedIn,
+  );
+  return WEB_PRODUCT.flags.pullRequests || optedIn;
 }
 
 /** Whether this build offers the "Pull requests" switch: only where the flag leaves them opt-in. */
