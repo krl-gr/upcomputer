@@ -24,7 +24,9 @@ import { sharedServerCommandFlags } from "./cli/config.ts";
 import { projectCommand } from "./cli/project.ts";
 import { cutoverV1Command } from "./cli/cutover.ts";
 import { tasksCommand } from "./cli/tasks.ts";
+import { feedbackCommand } from "./cli/feedback.ts";
 import { threadCommand } from "./cli/thread.ts";
+import { workflowCommand } from "./cli/workflow.ts";
 import { runDefaultServerCommand, serveCommand, startCommand } from "./cli/server.ts";
 import { updateCommand } from "./cli/update.ts";
 import {
@@ -102,6 +104,8 @@ export const makeCli = ({ cloudEnabled = hasCloudPublicConfig, triage = true } =
       browserCommand,
       projectCommand,
       threadCommand,
+      feedbackCommand,
+      workflowCommand,
       upCommand,
       statusCommand,
       serviceCommand,

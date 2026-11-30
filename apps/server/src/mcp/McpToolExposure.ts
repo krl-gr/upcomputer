@@ -1,9 +1,11 @@
+import type { McpToolExposureMode } from "@t3tools/provider-core/server/mcpSession";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import { McpSchema } from "effect/ai";
 
 export const TOOL_SEARCH = "tool_search";
+export const TOOL_CALL = "tool_call";
 
 /** What a deferring client lists before it searches. Pi's extension declares the same three. */
 const DIRECT_TOOLS: ReadonlySet<string> = new Set([
@@ -12,6 +14,8 @@ const DIRECT_TOOLS: ReadonlySet<string> = new Set([
   "task_status",
   TOOL_SEARCH,
 ]);
+
+const PROXY_DIRECT_TOOLS: ReadonlySet<string> = new Set([...DIRECT_TOOLS, TOOL_CALL]);
 
 /**
  * Rarely used groups, and the large computer-use and browser groups, that a `core` listing
@@ -54,12 +58,24 @@ const isSearchOnly = (tool: string) =>
   SEARCH_ONLY_TOOLS.has(tool) || SEARCH_ONLY_PREFIXES.some((prefix) => tool.startsWith(prefix));
 
 /**
- * `deferred`: only the direct tools until a search (Copilot). `core`: every tool but the
- * search-only groups (OpenCode, whose models skip `tool_search` for tools they need often).
+ * `deferred`: only the direct tools until a search (Copilot). `deferred-proxy`: a fixed direct
+ * set plus `tool_call`, for clients that freeze their toolbox per turn. UpComputer: `core` lists
+ * every tool but the search-only groups (OpenCode, whose models skip `tool_search` for tools they
+ * need often).
  */
-export type ListingMode = "deferred" | "core";
+export type ListingMode = McpToolExposureMode | "core";
+
+/** Reads the exposure header, including UpComputer's `core` mode. */
+export const parseListingMode = (value: string | undefined): ListingMode | undefined => {
+  const trimmed = value?.trim();
+  return trimmed === "deferred" || trimmed === "deferred-proxy" || trimmed === "core"
+    ? trimmed
+    : undefined;
+};
 
 const MAX_RESULTS = 10;
+// Antigravity caps inline MCP tool results around 10 KB; stay comfortably under it so JSON schemas never truncate.
+const MAX_PROXY_SCHEMA_BYTES = 8_000;
 // A long session keeps the newest loaded tools only, so its listing stays under 128-tool API limits.
 const MAX_LOADED = 60;
 // A `core` listing adds only this many of the newest loaded search-only tools, for the same limit.
@@ -70,9 +86,15 @@ const MAX_THREADS = 256;
 export interface ListedTool {
   readonly name: string;
   readonly description: string;
+  readonly inputSchema?: unknown;
 }
 
-export interface SearchableTool extends ListedTool {
+export interface SearchableTool {
+  readonly name: string;
+  readonly description: string;
+  readonly inputSchema?: unknown;
+  readonly isEnabled?: () => boolean;
+  /** Checked against the calling request, as `tools/list` would. */
   readonly enabledWhen?: McpSchema.EnabledWhen["Service"] | undefined;
 }
 
@@ -99,13 +121,20 @@ export const registerToolSearchFilter = (filter: ToolSearchFilter) =>
 export class McpToolExposure extends Context.Service<
   McpToolExposure,
   {
-    /** Finds tools for the query and lists them to the thread's sessions from now on. */
-    readonly search: (threadId: string, query: string) => Effect.Effect<ReadonlyArray<ListedTool>>;
-    readonly isListed: (threadId: string, tool: string, mode: ListingMode) => boolean;
+    /** Finds tools for the query and, in dynamic modes, lists them to the thread's sessions from now on. */
+    readonly search: (
+      threadId: string,
+      query: string,
+      options?: { readonly mode?: ListingMode | undefined },
+    ) => Effect.Effect<ReadonlyArray<ListedTool>>;
+    readonly isListed: (threadId: string, tool: string, mode?: ListingMode) => boolean;
   }
 >()("t3/mcp/McpToolExposure") {}
 
-const score = (tool: ListedTool, terms: ReadonlyArray<string>) => {
+const score = (
+  tool: Pick<SearchableTool, "name" | "description">,
+  terms: ReadonlyArray<string>,
+) => {
   const name = tool.name.toLowerCase();
   const description = tool.description.toLowerCase();
   let total = 0;
@@ -119,6 +148,7 @@ const score = (tool: ListedTool, terms: ReadonlyArray<string>) => {
 };
 
 const searchableBy = Effect.fnUntraced(function* (tool: SearchableTool) {
+  if (tool.isEnabled !== undefined && !tool.isEnabled()) return false;
   if (tool.enabledWhen !== undefined) {
     const request = Option.getOrUndefined(yield* Effect.serviceOption(McpSchema.McpRequestContext));
     const enabled = tool.enabledWhen({
@@ -133,6 +163,14 @@ const searchableBy = Effect.fnUntraced(function* (tool: SearchableTool) {
   }
   return true;
 });
+
+const utf8Bytes = (value: unknown): number => {
+  try {
+    return Buffer.byteLength(JSON.stringify(value) ?? "", "utf8");
+  } catch {
+    return Number.POSITIVE_INFINITY;
+  }
+};
 
 /**
  * Loaded tools are kept per thread, not per MCP credential: a thread whose provider
@@ -163,21 +201,53 @@ export const make = (
     }
   };
   return McpToolExposure.of({
-    search: Effect.fn("McpToolExposure.search")(function* (threadId, query) {
+    search: Effect.fn("McpToolExposure.search")(function* (threadId, query, options) {
       const terms = query
         .toLowerCase()
         .split(/[^a-z0-9_]+/u)
         .filter(Boolean);
+      if (
+        options?.mode === "deferred-proxy" &&
+        terms.some((term) => term === "remind" || term === "reminder" || term === "reminders")
+      ) {
+        terms.push("schedule_task");
+      }
       const ranked = tools()
-        .filter((tool) => tool.name !== TOOL_SEARCH)
+        .filter((tool) => tool.name !== TOOL_SEARCH && tool.name !== TOOL_CALL)
         .map((tool) => ({ tool, score: score(tool, terms) }))
         .filter((match) => match.score > 0)
         .sort((a, b) => b.score - a.score);
-      const found: Array<ListedTool> = [];
+      const found: Array<SearchableTool> = [];
       for (const { tool } of ranked) {
         if (found.length >= MAX_RESULTS) break;
-        if (yield* searchableBy(tool))
-          found.push({ name: tool.name, description: tool.description });
+        if (yield* searchableBy(tool)) found.push(tool);
+      }
+      if (options?.mode === "deferred-proxy") {
+        const results: Array<ListedTool> = [];
+        for (const tool of found) {
+          const withSchema: ListedTool = {
+            name: tool.name,
+            description: tool.description,
+            inputSchema: tool.inputSchema,
+          };
+          if (utf8Bytes({ tools: [...results, withSchema] }) <= MAX_PROXY_SCHEMA_BYTES) {
+            results.push(withSchema);
+            continue;
+          }
+          const compact: ListedTool = { name: tool.name, description: tool.description };
+          if (utf8Bytes({ tools: [...results, compact] }) <= MAX_PROXY_SCHEMA_BYTES) {
+            results.push(compact);
+            continue;
+          }
+          if (results.length === 0) {
+            results.push({
+              name: tool.name,
+              description: `${tool.description.slice(0, 200)} (Truncated: exceeds response budget.)`,
+            });
+          }
+          break;
+        }
+        return results;
       }
       if (found.length > 0) {
         load(
@@ -186,9 +256,11 @@ export const make = (
         );
         yield* announceListChanged();
       }
-      return found;
+      return found.map(({ name, description }) => ({ name, description }));
     }),
-    isListed: (threadId, tool, mode) => {
+    isListed: (threadId, tool, mode = "deferred") => {
+      if (mode === "deferred-proxy") return PROXY_DIRECT_TOOLS.has(tool);
+      if (tool === TOOL_CALL) return false;
       if (DIRECT_TOOLS.has(tool)) return true;
       const thread = loaded.get(threadId);
       if (mode === "deferred") return thread?.all.has(tool) === true;

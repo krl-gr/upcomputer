@@ -7,6 +7,7 @@ import {
   resolveUpcomputerBuildKind,
   type UpcomputerBuildKind,
 } from "@t3tools/shared/upcomputerIdentity";
+import { isCiEnvironment, isDoNotTrackSet } from "@t3tools/shared/otelEnvironment";
 import type { ClientOs, TelemetryPreference } from "@t3tools/contracts";
 import * as Clock from "effect/Clock";
 import * as Config from "effect/Config";
@@ -44,6 +45,8 @@ interface BufferedAnalyticsEvent {
   readonly isInternal: boolean;
   /** Set for an event that belongs to an earlier session, such as a crash it could not send. */
   readonly sessionId?: string;
+  /** Sent under its own id, without the install id, so it links to nothing else. */
+  readonly anonymous?: true;
 }
 
 export interface RecordOptions {
@@ -51,6 +54,7 @@ export interface RecordOptions {
   readonly capturedAtMs?: number;
   /** A fixed id makes PostHog keep one copy of an event sent more than once. */
   readonly uuid?: string;
+  readonly anonymous?: boolean;
 }
 
 interface DeliveryState {
@@ -118,14 +122,14 @@ export const serverBuildKind = Effect.gen(function* () {
 });
 
 const TelemetryEnvConfig = Config.all({
-  posthogKey: Config.String("T3CODE_POSTHOG_KEY").pipe(
+  ingestKey: Config.String("T3CODE_TELEMETRY_KEY").pipe(
     // The Up.computer PostHog project, the same one V1 reported to.
     Config.withDefault(UPCOMPUTER_POSTHOG_PROJECT_KEY),
   ),
-  posthogHost: Config.String("T3CODE_POSTHOG_HOST").pipe(
+  ingestHost: Config.String("T3CODE_TELEMETRY_HOST").pipe(
     Config.withDefault("https://us.i.posthog.com"),
   ),
-  enabled: Config.Boolean("T3CODE_TELEMETRY_ENABLED").pipe(Config.withDefault(true)),
+  enabled: Config.Boolean("T3CODE_TELEMETRY_ENABLED").pipe(Config.option),
   flushBatchSize: Config.Number("T3CODE_TELEMETRY_FLUSH_BATCH_SIZE").pipe(Config.withDefault(20)),
   maxBufferedEvents: Config.Number("T3CODE_TELEMETRY_MAX_BUFFERED_EVENTS").pipe(
     Config.withDefault(1_000),
@@ -165,14 +169,40 @@ const INTERNAL_DEVICE_MARKER_FILE = "telemetry-internal-device";
 // older build have threads already, so their next thread is not their first one.
 const MILESTONES_DIR = "telemetry-milestones";
 
+// Users name or import their own distros, so only well-known families are reported.
+const WSL_DISTRO_FAMILIES = [
+  ["ubuntu", "Ubuntu"],
+  ["debian", "Debian"],
+  ["kali", "Kali"],
+  ["opensuse", "openSUSE"],
+  ["suse", "SUSE"],
+  ["sles", "SUSE"],
+  ["oraclelinux", "OracleLinux"],
+  ["almalinux", "AlmaLinux"],
+  ["rockylinux", "RockyLinux"],
+  ["fedora", "Fedora"],
+  ["archlinux", "Arch"],
+  ["alpine", "Alpine"],
+  ["nixos", "NixOS"],
+  ["pengwin", "Pengwin"],
+  ["docker-desktop", "docker-desktop"],
+] as const;
+
+export const wslDistroFamily = (distroName: string): string | undefined => {
+  const name = distroName.trim().toLowerCase();
+  if (name === "") return undefined;
+  return WSL_DISTRO_FAMILIES.find(([prefix]) => name.startsWith(prefix))?.[1] ?? "other";
+};
+
 export class AnalyticsService extends Context.Service<
   AnalyticsService,
   {
+    /** Whether the event was queued to send; false when telemetry is off. */
     readonly record: (
       event: string,
       properties?: Readonly<Record<string, unknown>>,
       options?: RecordOptions,
-    ) => Effect.Effect<void>;
+    ) => Effect.Effect<boolean>;
 
     /** Records an install milestone at most once, and only for installs first launched on this build. */
     readonly recordMilestone: (
@@ -236,11 +266,13 @@ function serverOsFromNodePlatform(platform: string): ClientOs {
 }
 
 /** @public */
-/** @public */
 export const make = Effect.gen(function* () {
   const telemetryConfig = yield* TelemetryEnvConfig;
   const hostEnvironment = yield* HostProcess.Environment;
   const awaitingShellConsent = hostEnvironment.T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING === "1";
+  const enabledByDefault = !isCiEnvironment(hostEnvironment);
+  const enabledAtStartup = Option.getOrElse(telemetryConfig.enabled, () => enabledByDefault);
+  const environmentAllowsAtStartup = enabledAtStartup && !isDoNotTrackSet(hostEnvironment);
   // A managed policy can switch analytics off over the environment, never on.
   const policyAllows =
     ManagedPolicy.deniedBy(yield* ManagedPolicy.ManagedPolicy, "telemetry") === undefined;
@@ -250,11 +282,13 @@ export const make = Effect.gen(function* () {
   // True once the environment turns telemetry off. The desktop starts this server from its
   // shell-env cache, so after discovery the live value wins, in either direction.
   const environmentOptOut = Effect.suspend(() => {
+    // DO_NOT_TRACK turns telemetry off, also when only the login shell sets it.
+    if (isDoNotTrackSet(hostEnvironment)) return Effect.succeed(true);
     if (!awaitingShellConsent || hostEnvironment.T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING === "1")
-      return Effect.succeed(!telemetryConfig.enabled);
+      return Effect.succeed(!enabledAtStartup);
     const preference = hostEnvironment.T3CODE_TELEMETRY_ENABLED;
     return Config.Boolean("T3CODE_TELEMETRY_ENABLED").pipe(
-      Config.withDefault(true),
+      Config.withDefault(enabledByDefault),
       Effect.provideService(
         ConfigProvider.ConfigProvider,
         ConfigProvider.fromEnv({
@@ -280,7 +314,7 @@ export const make = Effect.gen(function* () {
     Effect.Services<typeof getTelemetryIdentity> | Effect.Services<typeof TelemetryOptOut.save>
   >();
   let { distinctId, installId } =
-    telemetryConfig.enabled && policyAllows && !userOptedOut
+    environmentAllowsAtStartup && policyAllows && !userOptedOut
       ? yield* getTelemetryIdentity
       : { distinctId: null as string | null, installId: null as string | null };
   const fileSystem = yield* FileSystem.FileSystem;
@@ -321,6 +355,9 @@ export const make = Effect.gen(function* () {
       ? fileSystem.writeFileString(internalDeviceMarker, "1\n")
       : fileSystem.remove(internalDeviceMarker, { force: true })
     ).pipe(Effect.as(enabled));
+  const wslDistro = Option.getOrUndefined(
+    Option.flatMapNullishOr(telemetryConfig.wslDistroName, wslDistroFamily),
+  );
 
   const enqueueBufferedEvent = (
     uuid: string,
@@ -348,6 +385,7 @@ export const make = Effect.gen(function* () {
             capturedAt: DateTime.formatIso(capturedAt ?? now),
             isInternal,
             ...(earlierSessionId === undefined ? {} : { sessionId: earlierSessionId }),
+            ...(options?.anonymous === true ? { anonymous: true as const } : {}),
           } satisfies BufferedAnalyticsEvent,
         ];
 
@@ -373,37 +411,45 @@ export const make = Effect.gen(function* () {
     if (!(yield* telemetryEnabled) || !sendAs) return;
 
     const payload = {
-      api_key: telemetryConfig.posthogKey,
+      api_key: telemetryConfig.ingestKey,
       batch: events.map((event) => ({
         uuid: event.uuid,
         event: event.event,
-        distinct_id: sendAs,
-        properties: {
-          ...event.properties,
-          ...(installId === null ? {} : { installId }),
-          $process_person_profile: false,
-          platform: hostPlatform,
-          wsl: Option.getOrUndefined(telemetryConfig.wslDistroName),
-          arch: hostArchitecture,
-          t3CodeVersion: packageJson.version,
-          telemetryChannel: ServerConfig.telemetryChannel,
-          clientType,
-          serverOs: serverOsFromNodePlatform(hostPlatform),
-          serverArch: hostArchitecture,
-          serverWslDistro: Option.getOrUndefined(telemetryConfig.wslDistroName),
-          serverAppVersion: packageJson.version,
-          serverMode: serverConfig.mode,
-          desktopVersion: Option.getOrUndefined(telemetryConfig.desktopVersion),
-          releaseChannel: Option.getOrUndefined(telemetryConfig.releaseChannel),
-          buildKind,
-          isInternal: event.isInternal,
-          sessionId: event.sessionId ?? sessionId,
-        },
+        distinct_id: event.anonymous ? event.uuid : sendAs,
+        properties: event.anonymous
+          ? {
+              ...event.properties,
+              // Events go straight to PostHog, which would otherwise keep the request's IP.
+              ...ANONYMOUS_EVENT_PROPERTIES,
+              t3CodeVersion: packageJson.version,
+              telemetryChannel: ServerConfig.telemetryChannel,
+            }
+          : {
+              ...event.properties,
+              ...(installId === null ? {} : { installId }),
+              $process_person_profile: false,
+              platform: hostPlatform,
+              wsl: wslDistro,
+              arch: hostArchitecture,
+              t3CodeVersion: packageJson.version,
+              telemetryChannel: ServerConfig.telemetryChannel,
+              clientType,
+              serverOs: serverOsFromNodePlatform(hostPlatform),
+              serverArch: hostArchitecture,
+              serverWslDistro: wslDistro,
+              serverAppVersion: packageJson.version,
+              serverMode: serverConfig.mode,
+              desktopVersion: Option.getOrUndefined(telemetryConfig.desktopVersion),
+              releaseChannel: Option.getOrUndefined(telemetryConfig.releaseChannel),
+              buildKind,
+              isInternal: event.isInternal,
+              sessionId: event.sessionId ?? sessionId,
+            },
         timestamp: event.capturedAt,
       })),
     };
 
-    yield* HttpClientRequest.post(`${telemetryConfig.posthogHost}/batch/`).pipe(
+    yield* HttpClientRequest.post(`${telemetryConfig.ingestHost}/batch/`).pipe(
       HttpClientRequest.bodyJson(payload),
       Effect.flatMap(httpClient.execute),
       Effect.flatMap(HttpClientResponse.filterStatusOk),
@@ -428,8 +474,8 @@ export const make = Effect.gen(function* () {
         properties: { ...properties, ...ANONYMOUS_EVENT_PROPERTIES },
         timestamp: capturedAt,
       };
-      yield* HttpClientRequest.post(`${telemetryConfig.posthogHost}/batch/`).pipe(
-        HttpClientRequest.bodyJson({ api_key: telemetryConfig.posthogKey, batch: [entry] }),
+      yield* HttpClientRequest.post(`${telemetryConfig.ingestHost}/batch/`).pipe(
+        HttpClientRequest.bodyJson({ api_key: telemetryConfig.ingestKey, batch: [entry] }),
         Effect.flatMap(httpClient.execute),
         Effect.flatMap(HttpClientResponse.filterStatusOk),
         Effect.timeout(SEND_TIMEOUT),
@@ -443,9 +489,13 @@ export const make = Effect.gen(function* () {
     ),
   );
 
+  // An anonymous event goes out alone, or the ingest could link it to the other events by request.
   const takeBatch = Ref.modify(bufferRef, (current) => {
-    const nextBatch = current.slice(0, telemetryConfig.flushBatchSize);
-    return [nextBatch, current.slice(nextBatch.length)] as const;
+    const next = current.findIndex((event) => event.anonymous);
+    if (next === 0) return [current.slice(0, 1), current.slice(1)] as const;
+    const linked = current.slice(0, next === -1 ? current.length : next);
+    const batch = linked.slice(0, telemetryConfig.flushBatchSize);
+    return [batch, current.slice(batch.length)] as const;
   });
 
   // Back off even after dropping rejected batches so bad API keys cannot drain the queue in a tight loop.
@@ -520,7 +570,8 @@ export const make = Effect.gen(function* () {
   });
 
   const startedAtMs = yield* Clock.currentTimeMillis;
-  const enabled = telemetryConfig.enabled && policyAllows && !userOptedOut && distinctId !== null;
+  const enabled =
+    environmentAllowsAtStartup && policyAllows && !userOptedOut && distinctId !== null;
   const { quietUntilMs, markerError, uncleanExit } = enabled
     ? yield* UncleanExit.startSession({
         stateDir: serverConfig.stateDir,
@@ -533,17 +584,18 @@ export const make = Effect.gen(function* () {
 
   const record: AnalyticsService["Service"]["record"] = Effect.fn("AnalyticsService.record")(
     function* (event, properties, options) {
-      if (!telemetryConfig.enabled || !policyAllows || userOptedOut || !distinctId) return;
+      if (!environmentAllowsAtStartup || !policyAllows || userOptedOut || !distinctId)
+        return false;
       // Startup events wait in the buffer for shell consent; flush sends or drops them then.
-      if (!(yield* shellConsentPending) && !(yield* telemetryEnabled)) return;
-      if (quietUntilMs > 0 && (yield* Clock.currentTimeMillis) < quietUntilMs) return;
+      if (!(yield* shellConsentPending) && !(yield* telemetryEnabled)) return false;
+      if (quietUntilMs > 0 && (yield* Clock.currentTimeMillis) < quietUntilMs) return false;
 
       // Catch Node UUID defects too; best-effort telemetry drops events without UUIDs.
       const uuid =
         options?.uuid !== undefined && UUID_PATTERN.test(options.uuid)
           ? Exit.succeed(options.uuid)
           : yield* Effect.exit(crypto.uuidV7());
-      if (Exit.isFailure(uuid)) return;
+      if (Exit.isFailure(uuid)) return false;
 
       const enqueueResult = yield* enqueueBufferedEvent(
         uuid.value,
@@ -558,6 +610,7 @@ export const make = Effect.gen(function* () {
           event,
         });
       }
+      return true;
     },
   );
 
@@ -599,7 +652,9 @@ export const make = Effect.gen(function* () {
   const recordMilestone: AnalyticsService["Service"]["recordMilestone"] = (event, properties) =>
     enabled && !userOptedOut
       ? claimMarker(path.join(milestonesDir, event)).pipe(
-          Effect.flatMap((claimed) => (claimed ? record(event, properties) : Effect.void)),
+          Effect.flatMap((claimed) =>
+            claimed ? Effect.asVoid(record(event, properties)) : Effect.void,
+          ),
         )
       : Effect.void;
 
@@ -669,7 +724,7 @@ export const make = Effect.gen(function* () {
         failedBatch: [],
         batchAttempts: 0,
       }));
-    } else if (distinctId === null && telemetryConfig.enabled && policyAllows) {
+    } else if (distinctId === null && environmentAllowsAtStartup && policyAllows) {
       const identity = yield* getTelemetryIdentity.pipe(Effect.provideContext(identityContext));
       distinctId = identity.distinctId;
       installId = identity.installId;

@@ -10,8 +10,6 @@ import {
 } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import * as Option from "effect/Option";
-import * as Stream from "effect/Stream";
 
 import { ServerConfig } from "../config.ts";
 import { ServerEnvironment } from "../environment/ServerEnvironment.ts";
@@ -62,6 +60,8 @@ const setup = (providers: ReadonlyArray<ServerProvider>) => {
     pid: 100,
   };
   const layer = ProviderSignIn.layer.pipe(
+    // The test's viewers are the ones the service reads.
+    Layer.provideMerge(ThreadViewers.layer),
     Layer.provide(
       Layer.mergeAll(
         Layer.mock(ProviderRegistry)({
@@ -79,6 +79,7 @@ const setup = (providers: ReadonlyArray<ServerProvider>) => {
           record: (event, properties) =>
             Effect.sync(() => {
               harness.recorded.push([event, properties]);
+              return true;
             }),
         }),
         Layer.mock(ServerEnvironment)({
@@ -110,14 +111,15 @@ const setup = (providers: ReadonlyArray<ServerProvider>) => {
 };
 
 /** Runs `effect` while a client follows the thread, unless `watched` is false. */
-const withViewer = <A, E, R>(effect: Effect.Effect<A, E, R>, watched = true) => {
-  const viewers = ThreadViewers.make();
-  const provided = Effect.provideService(effect, ThreadViewers.ThreadViewers, viewers);
-  if (!watched) return provided;
-  return viewers
-    .track(threadId, Stream.fromEffect(provided))
-    .pipe(Stream.runHead, Effect.map(Option.getOrThrow));
-};
+const withViewer = <A, E, R>(effect: Effect.Effect<A, E, R>, watched = true) =>
+  watched
+    ? Effect.scoped(
+        ThreadViewers.ThreadViewers.pipe(
+          Effect.flatMap((viewers) => viewers.view(threadId)),
+          Effect.andThen(effect),
+        ),
+      )
+    : effect;
 
 /** The terminal manager's subprocess poll seeing the sign-in shell start or finish a command. */
 const subprocess = (harness: Harness, running: boolean) =>

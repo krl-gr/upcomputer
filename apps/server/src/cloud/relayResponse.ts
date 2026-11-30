@@ -71,9 +71,13 @@ function recoveryHint(error: RelayProtectedError): string {
     case "RelayEnvironmentLinkLimitExceededError":
       return "Unlink an unused environment in UpComputer Connect, then restart Up.computer on this machine.";
     case "RelayAuthInvalidError":
-      return "Run `up connect login` to check this machine's authorization. If the stored credential was revoked, sign out with `up connect logout`, then run `up connect` again. Restart Up.computer after signing in.";
-    case "RelayEnvironmentLinkProofExpiredError":
+      return "Run `t3 connect login` to check this machine's authorization. If the stored credential was revoked, sign out with `t3 connect logout`, then run `t3 connect` again. Restart T3 Code after signing in.";
     case "RelayEnvironmentLinkProofInvalidError":
+      if (error.reason === "environment_key_mismatch") {
+        return "T3 Connect already has this environment linked with a different key. Unlink it in T3 Connect, then restart T3 Code on this machine.";
+      }
+      return "Check this machine's date and time, update Up.computer, then restart it.";
+    case "RelayEnvironmentLinkProofExpiredError":
       return "Check this machine's date and time, update Up.computer, then restart it.";
     case "RelayEnvironmentKeyMismatchError":
       return "Link this machine again: turn UpComputer Connect off and on in Settings, Sharing & access, or run `up connect`.";

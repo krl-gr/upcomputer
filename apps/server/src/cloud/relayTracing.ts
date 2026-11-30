@@ -1,4 +1,5 @@
 import type { ManagedPolicySummary } from "@t3tools/contracts";
+import * as HostProcess from "@t3tools/shared/HostProcess";
 import {
   nodeProcessRuntimeAttributes,
   processServiceInstanceId,
@@ -14,11 +15,17 @@ import { resolveRelayClientTracingConfig } from "./publicConfig.ts";
 
 const relayClientTracingConfig = resolveRelayClientTracingConfig();
 
-/** What clients are told: `false` once the environment or a managed policy opted out. */
+/**
+ * `false` once the environment or a managed policy opted out. Until the desktop has read the
+ * login shell, a shell-profile opt-out is still unknown, so tracing stays off.
+ */
 export const allowedFor = (
   env: Readonly<Record<string, string | undefined>>,
   policy: ManagedPolicySummary | undefined,
-) => policy?.limits?.telemetry !== false && isRelayTracingEnabled(env);
+) =>
+  policy?.limits?.telemetry !== false &&
+  env.T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING !== "1" &&
+  isRelayTracingEnabled(env);
 
 /** Relay traces leave the machine for T3 Connect, so a policy with `telemetry: false` stops them. */
 export const relayLayer = (
@@ -29,12 +36,18 @@ export const relayLayer = (
     Effect.gen(function* () {
       const policy = yield* ManagedPolicy.ManagedPolicy;
       const optOut = yield* TelemetryOptOut.load;
+      // Desktop shell discovery updates this record in place, so it is reread per span.
+      const environment = yield* HostProcess.Environment;
       return RelayTracing.layer(
         ManagedPolicy.deniedBy(policy, "telemetry") === undefined ? tracingConfig : null,
         // Never the operator's own `service.instance.id`: it names their machine for their receiver.
         { ...resource, serviceInstanceId: processServiceInstanceId() },
         // UpComputer: the Settings switch stops relay traces at once, including queued ones.
-        { isEnabled: () => !TelemetryOptOut.isOptedOutUnsafe(optOut.filePath) },
+        {
+          isEnabled: () =>
+            allowedFor(environment, undefined) &&
+            !TelemetryOptOut.isOptedOutUnsafe(optOut.filePath),
+        },
       );
     }),
   );

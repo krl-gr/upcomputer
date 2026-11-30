@@ -41,7 +41,7 @@ Windows installer is not signed yet, so SmartScreen warns you on first launch: s
 **No subscription needed to start.** If no agent is set up on your computer, the desktop app
 installs OpenCode on first launch and uses a free OpenCode Zen model, with no account. If you
 already use Claude Code or Codex and are signed in, the app uses that instead. See
-[First launch](./docs/user/welcome-wizard.md#first-launch-of-the-desktop-app).
+[First launch](./docs/user/welcome-page.md#first-launch-of-the-desktop-app).
 
 To use your own agents, set up the ones you want:
 
@@ -96,7 +96,7 @@ vp run dev
 ```
 
 Other development commands: `vp run dev:web`, `vp run dev:server`, `vp run dev:desktop` and
-`vp run dev:marketing`. See the [development runbook](./docs/operations/development.md) for
+`vp run dev:marketing`. See the [development runbook](./docs/operations/00_development.md) for
 worktrees, ports and test data.
 
 ## Repository Layout
@@ -127,6 +127,9 @@ Not shipped by Up.computer yet:
 Up.computer is a fork of the open-source [T3 Code](https://github.com/pingdotgg/t3code). It keeps
 upstream's runtime, provider orchestration, contracts and desktop plumbing close to upstream, and
 builds its own product, UI and workflow layer on top.
+
+Up.computer is an unofficial project, not affiliated with or endorsed by T3 Tools, Inc. The T3 Code
+name and branding belong to them; see [TRADEMARK.md](./TRADEMARK.md).
 
 Internal names stay T3 Code's so upstream merges stay cheap: the `@t3tools/*` package scope,
 `T3CODE_*` environment variables, the `t3` CLI name and the pairing protocol. The app identity,

@@ -13,10 +13,13 @@ import {
   type AndroidHomeFabLayout as SharedAndroidHomeFabLayout,
 } from "./AndroidHomeFab.shared";
 import { useWorkspaceState } from "../../state/workspace";
-import { FabScrollContext } from "./FabScrollContext";
+import { FabScrollContext, FabTopContext } from "./FabScrollContext";
 import { updateFabScroll } from "./fab-scroll";
 import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
-import { WorkspaceTabsContext, useWorkspaceTabs } from "../layout/workspace/WorkspaceTabsContext";
+import {
+  WorkspaceTabsContext,
+  useWorkspaceTabControls,
+} from "../layout/workspace/WorkspaceTabsContext";
 import { FLOATING_TABS, floatingTabsMetrics } from "../layout/workspace/floating-workspace-tabs";
 import { useEnabledNavigationTabs } from "../layout/workspace/navigation-tabs";
 import { navigationBarSlotCount } from "../layout/workspace/navigation-tab-order";
@@ -49,7 +52,7 @@ export function AndroidHomeFabLayout(props: ComponentProps<typeof SharedAndroidH
       ? floatingTabsMetrics(navigationBarSlotCount(enabledTabs.length), scale, fabSize, barWidth)
           .height
       : fabSize;
-  const workspace = useWorkspaceTabs();
+  const workspace = useWorkspaceTabControls();
   const bottomClearance = aboveCapsule
     ? capsuleTop + FLOATING_TABS.gap + size + FLOATING_TABS.edge
     : insets.bottom + FLOATING_TABS.bottom + FLOATING_TABS.edge + size;
@@ -66,6 +69,11 @@ export function AndroidHomeFabLayout(props: ComponentProps<typeof SharedAndroidH
     scrollState.current = next;
   };
 
+  const showFab =
+    !props.disabled &&
+    (!props.sidebar || floatingTabsEnabled) &&
+    state.hasConnections &&
+    layoutWidth !== null;
   const fabPosition = aboveCapsule
     ? {
         right: Math.max(insets.right, FLOATING_TABS.edge),
@@ -74,18 +82,19 @@ export function AndroidHomeFabLayout(props: ComponentProps<typeof SharedAndroidH
     : floatingTabsEnabled
       ? { right: FLOATING_TABS.edge, bottom: insets.bottom + FLOATING_TABS.bottom }
       : androidHomeFabPosition(insets.bottom, props.sidebar);
+  // Floating navigation already reports its row, FAB included, through bottomClearance.
+  const fabTop = showFab && !floatingTabsEnabled ? fabPosition.bottom + size : undefined;
 
   // Remount only the FAB when its font or pane changes to clear the cached expanded width.
   // Floating navigation shares this row; Material split views put New thread in the rail.
   return (
     <View className="flex-1" onLayout={(event) => setLayoutWidth(event.nativeEvent.layout.width)}>
       <WorkspaceTabsContext value={context}>
-        <FabScrollContext value={onScroll}>{props.children}</FabScrollContext>
+        <FabScrollContext value={onScroll}>
+          <FabTopContext value={fabTop}>{props.children}</FabTopContext>
+        </FabScrollContext>
       </WorkspaceTabsContext>
-      {!props.disabled &&
-      (!props.sidebar || floatingTabsEnabled) &&
-      state.hasConnections &&
-      layoutWidth !== null ? (
+      {showFab ? (
         <AndroidCreateMenu
           fab={{ right: fabPosition.right, bottom: fabPosition.bottom, size }}
           onNewChat={props.onStartNewTask}
