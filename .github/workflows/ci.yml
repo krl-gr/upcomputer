@@ -358,7 +358,22 @@ jobs:
         env:
           T3CODE_TRANSFER_BUDGET_REPORT_PATH: ${{ runner.temp }}/t3code-transfer-budget.md
           T3CODE_TRANSFER_BUDGET_RESULT_PATH: ${{ runner.temp }}/thread-transfer-result.json
-        run: vp run --filter t3 test --shard ${{ matrix.shard }}/${{ strategy.job-total }}
+        # The JSON report feeds apps/server/scripts/update-test-shard-weights.ts, so the
+        # shard weights come from these runners. Naming reporters drops Vitest's automatic
+        # ones, so default and github-actions are listed again.
+        run: >-
+          vp run --filter t3 test --shard ${{ matrix.shard }}/${{ strategy.job-total }}
+          --reporter=default --reporter=github-actions --reporter=json
+          --outputFile.json=${{ runner.temp }}/server-test-report.json
+
+      - name: Upload server test timings
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: server-test-report-${{ matrix.shard }}
+          path: ${{ runner.temp }}/server-test-report.json
+          if-no-files-found: ignore
+          retention-days: 14
 
       # integration/transferBudgetV2.integration.test.ts writes the report; exactly one shard
       # produces these files. Gating the upload on their presence keeps a
