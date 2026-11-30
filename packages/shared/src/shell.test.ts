@@ -943,6 +943,8 @@ await Effect.runPromise(Effect.gen(function* () {
       Effect.provideService(HostProcess.Platform, "darwin"),
       Effect.provideService(Shell.SpawnExecutableResolution, resolveExecutable),
       Effect.provideService(Shell.XcodeGitLocation, locateXcodeGit),
+      // The simulated Mac has the developer tools; the host's own check fails on Linux.
+      Effect.provideService(Shell.MacDeveloperDirectoryProbe, () => true),
       Effect.provideService(Shell.CommandResolutionCache, cache),
     );
   }
@@ -1137,6 +1139,8 @@ const result = await Effect.runPromise(Effect.gen(function* () {
     Effect.provideService(HostProcess.Platform, "darwin"),
     Effect.provideService(Shell.SpawnExecutableResolution, resolveExecutable),
     Effect.provideService(Shell.XcodeGitLocation, () => xcodeGit),
+    // The simulated Mac has the developer tools; the host's own check fails on Linux.
+    Effect.provideService(Shell.MacDeveloperDirectoryProbe, () => true),
   );
   return { effect, git: git.command };
 }).pipe(
