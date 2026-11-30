@@ -316,8 +316,8 @@ describe("replaceable surfaces in the web app", () => {
   it("keeps upstream's search row buttons with upstream's surfaces", () => {
     expect(productSurface("sidebarProjects")).toBe("upstream");
     const html = renderSidebarHeader();
+    // Upstream's Add project lives in the project scope menu.
     expect(html).toContain("project-scope-menu");
-    expect(html).toContain('aria-label="Add project"');
     expect(html).toContain('aria-label="New thread"');
   });
 

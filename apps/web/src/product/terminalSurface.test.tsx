@@ -65,6 +65,9 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
   useNavigate: () => () => undefined,
   useLocation: ({ select }: { select: (location: unknown) => unknown }) =>
     select({ hash: "", state: {}, pathname: "/settings/appearance", search: {} }),
+  // Upstream's settings chrome follows the rendered match (useRenderedSettingsPathname).
+  useMatches: ({ select }: { select: (matches: unknown[]) => unknown }) =>
+    select([{ pathname: "/settings/appearance" }]),
 }));
 
 const { act } = await import("react");

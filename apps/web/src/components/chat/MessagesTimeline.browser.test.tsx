@@ -1315,9 +1315,10 @@ describe("MessagesTimeline messages", () => {
     });
 
     const jump = screen.buttons(/^Jump to message/)[0]!;
+    // UpComputer: the minimap sits in the right gutter.
     await vi.waitFor(() =>
-      expect(jump.getBoundingClientRect().right).toBeLessThanOrEqual(
-        lane.getBoundingClientRect().left,
+      expect(jump.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+        lane.getBoundingClientRect().right,
       ),
     );
   });
@@ -1354,8 +1355,9 @@ describe("MessagesTimeline messages", () => {
     const jump = screen.buttons(/^Jump to message/)[0]!;
     await vi.waitFor(() => {
       expect(lane.getBoundingClientRect().width).toBe(laneWidth);
-      expect(jump.getBoundingClientRect().right).toBeLessThanOrEqual(
-        lane.getBoundingClientRect().left,
+      // UpComputer: the minimap sits in the right gutter.
+      expect(jump.getBoundingClientRect().left).toBeGreaterThanOrEqual(
+        lane.getBoundingClientRect().right,
       );
     });
   });

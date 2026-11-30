@@ -339,14 +339,13 @@ export const SidebarDraftBlock = memo(function SidebarDraftBlock(props: {
       {drafts.map(({ composer, draftId, session }) => {
         const projectKey = `${session.environmentId}:${session.projectId}`;
         if (compact) {
-          // UpComputer: the compact row has no state for a draft listed only for its terminal.
-          if (composer === null) return null;
           return (
             <SidebarCompactDraftRow
               key={draftId}
               draftId={draftId}
               session={session}
               composer={composer}
+              terminalLabel={draftTerminalLabel(session, props.terminalLabels)}
               project={props.projectByKey.get(projectKey) ?? null}
               projectDisplayName={props.projectDisplayNameByKey.get(projectKey) ?? null}
               isActive={draftId === props.routeDraftId}

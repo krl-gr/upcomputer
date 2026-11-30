@@ -39,7 +39,8 @@ vi.mock("../product/productFlags", async (importOriginal) => ({
   productSurface: () => surface.composerFooter,
 }));
 // Tooltips render their text next to the trigger, so a test can read it.
-vi.mock("../components/ui/tooltip", () => ({
+vi.mock("../components/ui/tooltip", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../components/ui/tooltip")>()),
   TooltipProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
   Tooltip: ({ children }: { children: ReactNode }) => <>{children}</>,
   TooltipTrigger: ({ render, children }: { render: ReactElement; children: ReactNode }) =>

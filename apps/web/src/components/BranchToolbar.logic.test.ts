@@ -37,7 +37,10 @@ describe("toBranchActionErrorMessage", () => {
     expect(toBranchActionErrorMessage(error)).toBe(
       "Commit, stash, or discard them, then switch again.",
     );
-    expect(toBranchActionErrorMessage(new Error("boom"))).toBe("boom");
+    // UpComputer: other failures read as one plain sentence with what to do next.
+    expect(toBranchActionErrorMessage(new Error("boom"))).toBe(
+      "Boom. Try again, and if it keeps failing, check that your computer is connected.",
+    );
   });
 });
 

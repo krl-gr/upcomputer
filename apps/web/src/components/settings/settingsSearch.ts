@@ -130,6 +130,10 @@ export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
 /** Sidebar labels; an entry of its own lets a translator shorten one below its page title. */
 export const SETTINGS_NAV_LABELS: Readonly<Record<SettingsPath, string>> = {
   ...SETTINGS_SECTION_LABELS,
+  // UpComputer: a spread copies the getter's value once; the label follows the pull request switch.
+  get "/settings/diffs"() {
+    return SETTINGS_SECTION_LABELS["/settings/diffs"];
+  },
   "/settings/source-control": msg("Source control & issues", {
     $context: "settings navigation item",
   }),
@@ -437,11 +441,16 @@ export const SETTINGS_SEARCH_ITEMS = [
     id: "sidebar-row-layout",
     title: msg("Sidebar thread rows"),
     to: "/settings/appearance",
-    searchTerms: [
-      msg(
-        "customize layout sidebar thread row card line branch worktree environment machine project pull request issues terminals agents hide move",
-      ),
-    ],
+    get searchTerms() {
+      return pullRequestSearchTerms(
+        msg(
+          "customize layout sidebar thread row card line branch worktree environment machine project pull request issues terminals agents hide move",
+        ),
+        msg(
+          "customize layout sidebar thread row card line branch worktree environment machine project issues terminals agents hide move",
+        ),
+      );
+    },
   },
   {
     id: "effort-display",
