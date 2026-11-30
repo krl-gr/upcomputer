@@ -326,6 +326,7 @@ import {
 import type { AssistantCitationRequest } from "./chat/AssistantCitationSource";
 import { useCitedHistory } from "./chat/citationProcedure";
 import type { MessagesTimelineHistoryControls } from "./chat/MessagesTimeline";
+import { CONVERSATION_UNDER_HIDDEN_HEADER_CLASS } from "./chat/chatHeaderLayout";
 import { ThreadTimeline } from "./chat/ThreadTimeline";
 import { answeringAgentSetupOffer, useAgentSetupOffer } from "../onboardingSurface/AgentSetupOffer";
 import { NativeChildWorkDialog } from "./chat/NativeChildWorkDialog";
@@ -3665,7 +3666,10 @@ export default function ChatView(props: ChatViewProps) {
                 The top padding starts the timeline below the banners (ChatBannerLane). */}
             <div
               {...conversationArea}
-              className="relative isolate flex min-h-0 flex-1 flex-col bg-background pt-(--chat-banner-lane-height,0px) group-has-[[data-chat-header-hidden]]/chat-column:-mt-[var(--workspace-topbar-height)]"
+              className={cn(
+                "relative isolate flex min-h-0 flex-1 flex-col bg-background pt-(--chat-banner-lane-height,0px)",
+                CONVERSATION_UNDER_HIDDEN_HEADER_CLASS,
+              )}
             >
               <WorkspaceMutationIdContext value={workspaceMutationId}>
                 <ThreadTimeline
