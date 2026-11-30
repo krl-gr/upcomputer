@@ -44,9 +44,10 @@ export function primaryScratchProject<TProject>(input: {
 }
 
 /**
- * One order of All projects, No project and the projects, split into rows. Rows
- * in `heldOrder` (the order on screen) keep it in their slots; new rows keep their
- * own. A selected row past the preview takes the last slot, so it stays visible.
+ * All projects, No project and the projects in one order, split into rows. Pinned
+ * projects lead (after a leading All projects) and always show before "More". Rows in
+ * `heldOrder` (the order on screen) keep their slots. A selected row past the preview
+ * takes the last unpinned slot.
  */
 export function buildSidebarProjectsRows<TProject extends { readonly projectKey: string }>(input: {
   /** The sidebar's project groups, in its project order. */
@@ -57,6 +58,7 @@ export function buildSidebarProjectsRows<TProject extends { readonly projectKey:
   readonly selectedKey: string;
   readonly isScratch: (project: TProject) => boolean;
   readonly isPrimary: (project: TProject) => boolean;
+  readonly isPinned: (project: TProject) => boolean;
   readonly heldOrder?: ReadonlyArray<string> | null;
   readonly limit?: number;
 }): SidebarProjectsRows<TProject> {
@@ -68,17 +70,29 @@ export function buildSidebarProjectsRows<TProject extends { readonly projectKey:
     key: project.projectKey,
     project,
   }));
+  const isPinnedRow = (row: SidebarProjectsRow<TProject>) =>
+    row.kind !== "all" && input.isPinned(row.project);
+  const pinnedRows = projectRows.filter(isPinnedRow);
+  const unpinnedRows = projectRows.filter((row) => !isPinnedRow(row));
   const allIndex = Math.min(Math.max(input.allProjectsIndex, 0), projectRows.length);
+  // All projects' place among the unpinned rows: before the first project listed after it.
+  const unpinnedAllIndex = unpinnedRows.filter((row) => projectRows.indexOf(row) < allIndex).length;
+  const allRow: SidebarProjectsRow<TProject> = { kind: "all", key: ALL_PROJECTS_ROW_KEY };
+  const leadingAll = allIndex === 0 ? [allRow] : [];
   let rows: ReadonlyArray<SidebarProjectsRow<TProject>> = [
-    ...projectRows.slice(0, allIndex),
-    { kind: "all", key: ALL_PROJECTS_ROW_KEY },
-    ...projectRows.slice(allIndex),
+    ...leadingAll,
+    ...pinnedRows,
+    ...unpinnedRows.slice(0, unpinnedAllIndex),
+    ...(allIndex === 0 ? [] : [allRow]),
+    ...unpinnedRows.slice(unpinnedAllIndex),
   ];
   if (input.heldOrder) rows = holdOrder(rows, input.heldOrder);
-  let preview = rows.slice(0, limit);
+  let unpinnedSlots = Math.max(limit - pinnedRows.length, leadingAll.length);
+  let preview = rows.filter((row) => isPinnedRow(row) || unpinnedSlots-- > 0);
   const selected = rows.find((row) => row.key === input.selectedKey);
   if (selected !== undefined && limit > 0 && !preview.includes(selected)) {
-    preview = [...preview.slice(0, limit - 1), selected];
+    const replaced = preview.findLastIndex((row) => !isPinnedRow(row));
+    preview = [...(replaced > 0 ? preview.toSpliced(replaced, 1) : preview), selected];
   }
   return { preview, overflow: rows.filter((row) => !preview.includes(row)) };
 }

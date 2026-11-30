@@ -20,7 +20,7 @@ import { type AnyRouter, useRouter } from "@tanstack/react-router";
 import { isListedThreadLineage } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
 import { T, useGT } from "gt-react";
-import { CopyIcon, EllipsisIcon, PlusIcon, SettingsIcon } from "lucide-react";
+import { CopyIcon, EllipsisIcon, PinIcon, PinOffIcon, PlusIcon, SettingsIcon } from "lucide-react";
 import { useReducer, useRef, type ReactNode } from "react";
 
 import { ProjectFavicon } from "../components/ProjectFavicon";
@@ -51,6 +51,7 @@ import { useComposerDraftStore } from "../composerDraftStore";
 import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useNewThreadHandler } from "../hooks/useHandleNewThread";
+import { useProjectPin } from "../hooks/useProjectGroupUpdate";
 import { useClientSettings } from "../hooks/useSettings";
 import { projectLinksByKey, type LinkedProjectScopeThread } from "../linkedProjects/projectScope";
 import { claimedSidebarThreadKeys, isSidebarThreadClaimed } from "../product/sidebarThreadClaims";
@@ -148,6 +149,7 @@ export function SidebarProjectsSection(props: {
     sortable,
     moveRow,
   } = useSidebarProjectsList(projectGroups);
+  const { canPinProjectGroup, setProjectGroupPinned } = useProjectPin();
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
 
   const openProjectSettings = (project: SidebarProjectSnapshot) => {
@@ -255,6 +257,12 @@ export function SidebarProjectsSection(props: {
               <CopyIcon />
               <T>Copy path</T>
             </MenuItem>
+            {canPinProjectGroup(project) ? (
+              <MenuItem onClick={() => setProjectGroupPinned(project, !project.pinned)}>
+                {project.pinned ? <PinOffIcon /> : <PinIcon />}
+                {project.pinned ? gt("Unpin project") : gt("Pin project")}
+              </MenuItem>
+            ) : null}
           </>
         }
       />
