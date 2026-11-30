@@ -33,7 +33,7 @@ import { MORE_TAB, openedFromMore } from "./moreTab";
 import { MoreScreen } from "./MoreScreen";
 import { NotificationsScreen } from "../../notifications/NotificationsScreen";
 import { TasksScreen } from "../../tasks/TasksScreen";
-import { useTasksHeaderTitle } from "../../tasks/TasksHeader";
+import { TasksOwnsAppBarContext } from "../../tasks/tasksAppBarContext";
 
 const TABS: readonly WorkspaceTab[] = NAVIGATION_TAB_ORDER;
 
@@ -162,18 +162,20 @@ function WorkspaceRoot() {
 /** Tasks, Notifications and More: the shared screens under Android's own app bar. */
 function WorkspaceTabPage(props: { readonly tab: "tasks" | "notifications" | "more" }) {
   const m = useMessages();
-  const tasksTitle = useTasksHeaderTitle();
+  if (props.tab === "tasks")
+    return (
+      // The view's toolbar draws the bar, with its + and menu.
+      <ScreenContent>
+        <TasksOwnsAppBarContext value>
+          <TasksScreen />
+        </TasksOwnsAppBarContext>
+      </ScreenContent>
+    );
   return (
     <>
-      <AppBar title={props.tab === "tasks" ? tasksTitle : m(WORKSPACE_TAB_LABELS[props.tab])} />
+      <AppBar title={m(WORKSPACE_TAB_LABELS[props.tab])} />
       <ScreenContent>
-        {props.tab === "tasks" ? (
-          <TasksScreen />
-        ) : props.tab === "notifications" ? (
-          <NotificationsScreen />
-        ) : (
-          <MoreScreen />
-        )}
+        {props.tab === "notifications" ? <NotificationsScreen /> : <MoreScreen />}
       </ScreenContent>
     </>
   );
