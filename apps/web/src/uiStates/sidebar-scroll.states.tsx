@@ -44,7 +44,13 @@ vi.mock("../state/entities", async (importOriginal) => {
     useProjects: () => fixtures.PROJECTS,
     useServerConfigs: () =>
       new Map([
-        [fixtures.ENVIRONMENT_ID, { scratchWorkspaceRoot: fixtures.SCRATCH_WORKSPACE_ROOT }],
+        [
+          fixtures.ENVIRONMENT_ID,
+          {
+            scratchWorkspaceRoot: fixtures.SCRATCH_WORKSPACE_ROOT,
+            environment: { capabilities: { projectOrganization: true } },
+          },
+        ],
       ]),
     useThreadShell: (ref: { readonly threadId: string } | null) => {
       const wire = ref ? fixtures.BOT_CHAT_WIRE[ref.threadId] : undefined;
