@@ -11,6 +11,7 @@ interface TestProject {
   readonly projectKey: string;
   readonly scratch?: boolean;
   readonly primary?: boolean;
+  readonly pinned?: boolean;
 }
 
 const project = (projectKey: string, extra: Partial<TestProject> = {}): TestProject => ({
@@ -41,6 +42,7 @@ function rows(
     selectedKey: options.selectedKey ?? ALL,
     isScratch: (entry) => entry.scratch === true,
     isPrimary: (entry) => entry.primary === true,
+    isPinned: (entry) => entry.pinned === true,
     heldOrder: options.heldOrder ?? null,
   });
   const label = (row: (typeof result.preview)[number]) =>
@@ -90,6 +92,36 @@ describe("buildSidebarProjectsRows", () => {
     expect(
       rows([project("new"), project("a"), project("b")], { heldOrder: ["b", ALL, "a"] }),
     ).toEqual({ preview: ["b", "new", "All"], overflow: ["a"] });
+  });
+
+  it("shows pinned projects before More, after a leading All projects, growing the preview", () => {
+    const pin = (key: string) => project(key, { pinned: true });
+    expect(rows([...PROJECTS.slice(0, 4), pin("d")])).toEqual({
+      preview: ["All", "d", "a"],
+      overflow: ["No project (scratch)", "b", "c"],
+    });
+    expect(rows([project("a"), pin("b"), pin("c"), pin("d")])).toEqual({
+      preview: ["All", "b", "c", "d"],
+      overflow: ["a"],
+    });
+    // All projects placed after a project in the manual order stays among the unpinned rows.
+    expect(rows([project("a"), project("b"), pin("c")], { allProjectsIndex: 1 })).toEqual({
+      preview: ["c", "a", "All"],
+      overflow: ["b"],
+    });
+    // A selected row from More takes the last unpinned slot, or a new one after the pins.
+    expect(rows([project("a"), project("b"), pin("c")], { selectedKey: "b" })).toEqual({
+      preview: ["All", "c", "b"],
+      overflow: ["a"],
+    });
+    expect(rows([project("a"), pin("b"), pin("c")], { selectedKey: "a" })).toEqual({
+      preview: ["All", "b", "c", "a"],
+      overflow: [],
+    });
+    // A row pinned under the pointer keeps its slot until the pointer leaves.
+    expect(
+      rows([project("a"), pin("b"), project("c")], { heldOrder: [ALL, "a", "b", "c"] }),
+    ).toEqual({ preview: ["All", "a", "b"], overflow: ["c"] });
   });
 
   it("has no rows without projects and no More without overflow", () => {

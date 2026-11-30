@@ -72,6 +72,7 @@ export function useSidebarProjectsList(allProjectGroups: ReadonlyArray<SidebarPr
     selectedKey,
     isScratch,
     isPrimary,
+    isPinned: (group) => group.pinned,
     heldOrder: pointerInside ? heldOrder : null,
   });
   const shownRows = [...rows.preview, ...rows.overflow];
