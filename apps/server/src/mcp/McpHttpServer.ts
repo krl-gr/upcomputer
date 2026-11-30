@@ -1794,7 +1794,7 @@ const registerToolCall = Effect.fn("McpHttpServer.registerToolCall")(function* (
     tool: new McpSchema.Tool({
       name: McpToolExposure.TOOL_CALL,
       description:
-        "Invoke any T3 Code MCP tool by exact name (find schemas with tool_search first).",
+        "Invoke any Up.computer MCP tool by exact name (find schemas with tool_search first).",
       inputSchema: {
         type: "object",
         properties: {
@@ -1818,7 +1818,7 @@ const registerToolCall = Effect.fn("McpHttpServer.registerToolCall")(function* (
         if (invocation?.thread === undefined) {
           return Effect.fail(
             new McpSchema.InvalidParams({
-              message: "tool_call requires an active T3 thread session.",
+              message: "tool_call requires an active Up.computer thread session.",
             }),
           );
         }

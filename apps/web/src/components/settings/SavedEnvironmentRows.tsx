@@ -528,7 +528,7 @@ export function LocalEnvironmentMcpUrlRow({ entry }: { readonly entry: Connectio
             })
           : tunnelReachability?.status === "unreachable"
             ? gt(
-                "T3 Connect is unreachable right now, so a hosted agent can use this URL after the tunnel recovers: {url}",
+                "UpComputer Connect is unreachable right now, so a hosted agent can use this URL after the tunnel recovers: {url}",
                 { url: mcpUrl },
               )
             : tunnelAvailable

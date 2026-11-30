@@ -223,7 +223,7 @@ it.layer(NodeServices.layer)("host CLI commands", (it) => {
           command: `${hostShellWord("linux", path.join(bin, "t3"))} doctor`,
           launcher: false,
         });
-        expect(yield* hostCommand(bin)).toEqual({ command: "t3 doctor", launcher: false });
+        expect(yield* hostCommand(bin)).toEqual({ command: "up doctor", launcher: false });
       }),
   );
 });

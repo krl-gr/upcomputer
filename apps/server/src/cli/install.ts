@@ -209,7 +209,7 @@ const reportInstalled = Effect.fn("cli.install.report")(function* (
     const launcher =
       platform === "win32" ? installed.link : hostShellWord(platform, installed.link);
     return yield* Console.log(
-      `Another t3 at ${installed.shadowedBy} runs first, so run ${launcher} to use this one.`,
+      `Another up at ${installed.shadowedBy} runs first, so run ${launcher} to use this one.`,
     );
   }
   if (installed.onPath) return yield* Console.log("Run `t3` to get started.");

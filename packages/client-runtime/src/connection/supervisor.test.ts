@@ -2866,7 +2866,7 @@ describe("EnvironmentSupervisor routes", () => {
     "retry-disconnect",
   ] as const;
   it.effect.each(directEndpointReports)(
-    "learns the %s direct endpoint over T3 Connect",
+    "learns the %s direct endpoint over UpComputer Connect",
     (discovery) =>
       Effect.gen(function* () {
         const relayEntry: ConnectionCatalogEntry =

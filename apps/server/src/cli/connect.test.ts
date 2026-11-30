@@ -280,7 +280,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
 );
 
 it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))(
-  "t3 connect link next step",
+  "up connect link next step",
   (it) => {
     it.effect("tells the user to restart a server that is already running, not to start one", () =>
       Effect.gen(function* () {

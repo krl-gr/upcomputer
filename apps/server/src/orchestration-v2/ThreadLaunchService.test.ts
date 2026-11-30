@@ -2886,7 +2886,7 @@ it.effect("creates a strong provider-thread mapping for an imported native sessi
   }).pipe(Effect.provide(harness.layer));
 });
 
-it.effect("imports a native ACP session again after its T3 thread is deleted", () => {
+it.effect("imports a native ACP session again after its Up.computer thread is deleted", () => {
   const instanceId = ProviderInstanceId.make("acpRegistry");
   const driver = ProviderDriverKind.make("acpRegistry");
   const harness = makeHarness({

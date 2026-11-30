@@ -1,6 +1,6 @@
 # Updating Up.computer
 
-T3 Code clients and servers can run on different machines and must share a compatible orchestration protocol. When a server or provider is behind, the bell at the bottom of the sidebar and **Settings → Environments** handle updates. A dot on the bell means an update or a notification is waiting.
+Up.computer clients and servers can run on different machines and must share a compatible orchestration protocol. When a server or provider is behind, the bell at the bottom of the sidebar and **Settings → Environments** handle updates. A dot on the bell means an update or a notification is waiting.
 
 ## Update everything at once
 
@@ -14,23 +14,23 @@ Choose **Update everything** under Updates in the sidebar's bell (web or desktop
 
 In the desktop app, change **Settings → About → Update track** to switch connected machines together.
 
-- Moving a background service to an older Stable release requires running `t3 update --channel stable --allow-downgrade` on that host.
+- Moving a background service to an older Stable release requires running `up update --channel stable --allow-downgrade` on that host.
 - A switch is blocked if the machine's database has schema changes the target track doesn't support yet. macOS desktop apps must switch on that Mac.
 
 ## Continue threads after restarts
 
-**Settings → Maintenance → Continue threads after restarts** is enabled by default. After an update, crash, or reboot (once T3 Code starts again), supported active threads automatically resume—and threads waiting on subagents or monitors are woken and notified that background work stopped.
+**Settings → Maintenance → Continue threads after restarts** is enabled by default. After an update, crash, or reboot (once Up.computer starts again), supported active threads automatically resume—and threads waiting on subagents or monitors are woken and notified that background work stopped.
 
 - Threads waiting for your approval/answer/secret—or archived, snoozed, or settled—are not auto-resumed.
 - After 3 consecutive crash recoveries of an unfinished turn, the thread waits for your next message.
-- Updating from V1? Read [Threads from older T3 Code versions](./thread-migration.md).
+- Updating from V1? Read [Threads from older Up.computer versions](./thread-migration.md).
 
 ## Update a connected server manually
 
 | Situation                           | Action                                                                                                |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | Background service / desktop server | Click **Update server** in **Settings → Environments** (desktop hosts relaunch automatically).        |
-| Installed `t3` CLI                  | Run `t3 update <version>` on the host (then `t3 service restart` if you declined the restart prompt). |
+| Installed `up` CLI                  | Run `up update <version>` on the host (then `up service restart` if you declined the restart prompt). |
 | `npx` server                        | Stop the server and relaunch with `npx t3@<version>` and your usual flags.                            |
 
 Up.computer is not published to npm. The desktop app and its server update from
@@ -55,6 +55,6 @@ Open **Settings → Providers** and click **Update now** on individual providers
 ## Troubleshooting
 
 - **Version mismatch**: Update whichever side (app or server) the connection notice names.
-- **Failed update**: Retry once; confirm you updated the host machine (not just the client) and that only one server owns the T3 home directory.
-- **macOS Alpha → Beta**: Open `/Applications/T3 Code (Beta).app` manually and re-pin it to the Dock.
+- **Failed update**: Retry once; confirm you updated the host machine (not just the client) and that only one server owns the Up.computer home directory.
+- **macOS Alpha → Beta**: Open `/Applications/Up.computer (Beta).app` manually and re-pin it to the Dock.
 - **Desktop won't start**: Use the recovery window's **Update** button, install the linked last-working version, or **Copy details** for a bug report.

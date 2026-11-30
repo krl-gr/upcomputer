@@ -466,7 +466,7 @@
   "bc24c300d53d61c5": "{host} não respondeu em nenhuma rota salva.",
   "b0dd3cd876937ca8": "O perfil de conexão {connectionId} não está disponível.",
   "5ce46783e79ca9d1": "A credencial de conexão {connectionId} não está disponível.",
-  "b39d1428ec8b23f5": "Este endereço agora executa outra instalação do T3 Code ({actual}, não {expected}). Remova esta conexão e adicione-a novamente.",
+  "b39d1428ec8b23f5": "Este endereço agora executa outra instalação do Up.computer ({actual}, não {expected}). Remova esta conexão e adicione-a novamente.",
   "f5bf314f4bd18441": "Este dispositivo está aguardando aprovação no host.",
   "d084f7f88e5bf041": "{host} travou por {seconds}s",
   "08b9f06856f3c309": "A CPU está sobrecarregada (carga {load} em {cpuCount, plural, one {{cpuCount} núcleo} other {{cpuCount} núcleos}}).",
@@ -3077,10 +3077,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "no computador que abriu esta página"
-      ]
+      "c": [" ", "no computador que abriu esta página"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3092,10 +3089,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· quem executar recebe este acesso"
-      ]
+      "c": [" ", "· quem executar recebe este acesso"]
     }
   ],
   "c54cc9c75db9dc58": "Aprove apenas um login que você acabou de iniciar.",
@@ -6035,7 +6029,7 @@
   "216ab7514aea1d61": "Começar sem agente",
   "501ce2d99da8bfd1": "Configure um agente para começar.",
   "b089e0792d542bed": [
-    "O T3 Code coleta dados de uso do produto pseudonimizados para melhorar o app. Para recusar, consulte a",
+    "O Up.computer coleta dados de uso do produto pseudonimizados para melhorar o app. Para recusar, consulte a",
     " ",
     {
       "t": "a",
@@ -7223,7 +7217,7 @@
   "8a333daf9b7fd03f": "Conectar a {environment}",
   "7662025844bf543f": "Adicionar ambiente",
   "65b1d784a5e84254": "Pareie esta máquina novamente por outro endereço, como o nome dela no Tailscale. Ele se junta às rotas existentes em vez de adicionar uma segunda máquina.",
-  "e1cb1c8599e84e26": "Crie um código de pareamento em {environment}, em Configurações → Compartilhamento e acesso ou com `t3 auth pairing create`, e insira-o aqui.",
+  "e1cb1c8599e84e26": "Crie um código de pareamento em {environment}, em Configurações → Compartilhamento e acesso ou com `up auth pairing create`, e insira-o aqui.",
   "1bea4864d46d70d0": "Parear outro ambiente com este cliente.",
   "9b24ef052b321e57": "Informe o host do backend e um código de pareamento.",
   "3e20f17f71edf0ad": "Usa a configuração SSH local, o agent e túneis para o backend.",
@@ -8274,7 +8268,7 @@
   "2d3dc930fd1cdd55": "de {source}: {summary}",
   "911bc3bcde1aba3b": "{count, plural, one {# vínculo de entrada} other {# vínculos de entrada}}",
   "930f9e01fc4591b4": "Desligado",
-  "0fecb34fd1ae531f": "{label}, na sua conta do T3 Connect, não adicionada a este app. {status}",
+  "0fecb34fd1ae531f": "{label}, na sua conta do UpComputer Connect, não adicionada a este app. {status}",
   "4a84ad9b7f8e4909": "Carregando vínculos…",
   "9c88c8e716354091": "Não foi possível carregar os vínculos",
   "f9733c7b64c6f5d9": "Ambientes vinculados está desativado",
@@ -8592,8 +8586,8 @@
   "4060244a7079a0d2": "Quando eu pedir",
   "e88c9d8769544731": "Automático",
   "f29d1dade4dde8aa": "Os agentes não enviam feedback para a equipe do T3.",
-  "93c4c53562d30a98": "Quando você pede, os agentes mostram um breve relatório sobre o T3 Code e o enviam para a equipe do T3 se você aprovar.",
-  "cd9ee803e8727017": "Os agentes também relatam por conta própria os problemas que encontram no T3 Code, como uma ferramenta do T3 que falhou.",
+  "93c4c53562d30a98": "Quando você pede, os agentes mostram um breve relatório sobre o Up.computer e o enviam para a equipe do T3 se você aprovar.",
+  "cd9ee803e8727017": "Os agentes também relatam por conta própria os problemas que encontram no Up.computer, como uma ferramenta do T3 que falhou.",
   "45fa271ea0e1ac8e": "Beta",
   "3a678332fc7142f7": "Agrupa as threads da barra lateral em pastas de projeto. As threads fixadas ficam no topo, e Adiadas e Concluídas ficam abaixo das pastas.",
   "e4e91d155cb6a9b4": "Barra lateral sem graça (agrupar por projeto)",
@@ -8664,7 +8658,7 @@
   "ea34a190b0bd804c": "Os agentes de {target} poderão trabalhar também em {source}.",
   "974f8c65e8b5f492": "Esquecer {label}? Os agentes daqui param de trabalhar lá, e a sessão deles em {label} também termina se ele responder.",
   "6cf9e3083b15614f": "{label} não respondeu",
-  "34ccbdf619b83be3": "Revogue \"T3 Code · …\" em Compartilhamento e acesso de {label} para encerrar a sessão lá também.",
+  "34ccbdf619b83be3": "Revogue \"Up.computer · …\" em Compartilhamento e acesso de {label} para encerrar a sessão lá também.",
   "81c9796bf61b306a": "Não foi possível esquecer o vínculo",
   "130e51beb6cf5aad": "Vincular um ambiente",
   "122c3e355699e69d": "Os agentes daqui poderão então iniciar threads lá, enviar mensagens e aguardá-las. Ele aparece em Clientes autorizados em Compartilhamento e acesso daquele ambiente, onde pode ser revogado.",
@@ -9379,7 +9373,7 @@
   "15bce7dec2700d4d": "Ocultar rotas",
   "a214401e7be2b6a9": "Remover deste dispositivo…",
   "5603f949e77925d5": "Túnel conectado. Forneça esta URL a um agente hospedado, como o ChatGPT: {url}",
-  "93a6d008cde82198": "O T3 Connect está inacessível no momento. Um agente hospedado poderá usar esta URL quando o túnel se recuperar: {url}",
+  "93a6d008cde82198": "O UpComputer Connect está inacessível no momento. Um agente hospedado poderá usar esta URL quando o túnel se recuperar: {url}",
   "79e3840f1ef8741e": "Forneça esta URL a um agente hospedado, como o ChatGPT: {url}",
   "1d5f687593c4e8ed": "Forneça esta URL a um agente em execução nesta máquina: {url}",
   "3db385bf17d8f48e": "Forneça esta URL a um agente que possa acessar este ambiente: {url}",
@@ -9851,7 +9845,7 @@
   "c424bee294b9f778": "Este ambiente é gerenciado por {organization}. Algumas configurações e recursos seguem a política dela.",
   "82d9538af590f58c": "Veja seus agentes, importe projetos e configure seu celular.",
   "6a48fd0a37e725a1": "Jurídico",
-  "bcbd81fcef7fff67": "Como tratamos seus dados, incluindo os dados de uso do produto pseudonimizados que o T3 Code coleta.",
+  "bcbd81fcef7fff67": "Como tratamos seus dados, incluindo os dados de uso do produto pseudonimizados que o Up.computer coleta.",
   "e39a57514be028e9": "Revisar",
   "7c0512387c3a42ea": "Estável",
   "3476687eaa175b32": "Nightly",
@@ -11750,7 +11744,7 @@
   "f938bb483eb3d189": "reinicia por último",
   "9bca02be2b4d612a": "não conectado",
   "2dcc418b6a13b83c": "precisa de atualização manual",
-  "f13e08bd3614112e": "atualize o T3 Code nessa máquina",
+  "f13e08bd3614112e": "atualize o Up.computer nessa máquina",
   "3c3348c36a2695af": "mude o canal de atualização nessa máquina",
   "fa8faa732a2688ef": "no canal {channel}",
   "e65649675cb4cbaa": "desativado",
@@ -12595,7 +12589,7 @@
   "d454bfdeea6f1129": "Abrir pré-visualização",
   "8363b914aade0bdc": "Maximizar painel ({shortcut})",
   "6f9f7ac334779864": "Restaurar tamanho do painel ({shortcut})",
-  "2461bdd8e58e0a72": "Ambientes do T3 Connect não podem ser renomeados aqui.",
+  "2461bdd8e58e0a72": "Ambientes do UpComputer Connect não podem ser renomeados aqui.",
   "97b2dbeab0530a77": "Não foi possível renomear o ambiente",
   "dbb0d030f5ddf24d": "O rótulo não foi salvo.",
   "7a5b4572ef7aeae7": "Renomear ambiente",
@@ -12629,11 +12623,11 @@
   "845c5d64893a2cd1": "Lê o histórico de sessões e o login para consultar na xAI seus créditos.",
   "693a46777fff9c2c": "Lê o banco de dados de uso e a chave do Go para consultar na OpenCode seus limites do Go.",
   "53e3445f40979e50": "Lê o histórico de conversas.",
-  "a7990527035b13c7": "Consulta na Cursor o uso da sua conta com a chave de API que você deu ao T3 Code.",
+  "a7990527035b13c7": "Consulta na Cursor o uso da sua conta com a chave de API que você deu ao Up.computer.",
   "dd05e52097323d6a": "Lê o histórico de sessões.",
   "1c90379ba4454864": "Mostrar também minhas estatísticas de uso desses agentes, o que pode ler o login deles para verificar limites",
   "16d657e5243b12c1": [
-    "O T3 Code pode ler seu histórico de sessões do ",
+    "O Up.computer pode ler seu histórico de sessões do ",
     {
       "i": 1,
       "k": "_gt_value_1",
@@ -12643,7 +12637,7 @@
   ],
   "bdce0ad68690fdc1": "Lê o histórico de sessões e o login para associar os limites à sua conta e consultar na Anthropic seus créditos de redefinição.",
   "8d802467f2a7f93b": "Mostrar o uso dos agentes?",
-  "7722abfa18e471c0": "O T3 Code lê isso de cada agente em todo o sistema. Escolha quais agentes permitir.",
+  "7722abfa18e471c0": "O Up.computer lê isso de cada agente em todo o sistema. Escolha quais agentes permitir.",
   "0ef08693f1224444": "Histórico de sessões e login",
   "bb9866823586b67a": "Banco de dados de uso e chave do Go",
   "8380d6f1828fe191": "Histórico de conversas",
@@ -12658,7 +12652,7 @@
   "35da0095824a8cc6": "O trabalho espera por leituras e gravações no disco a maior parte do tempo, então os agentes ficam lentos.",
   "4eea40e490415662": "Os agentes ficam esperando enquanto o sistema libera memória, então podem parar de responder. Parar o maior agente ajuda os demais.",
   "2f2b0cbe90c3cc0e": "O trabalho espera por uma CPU livre a maior parte do tempo, então agentes e builds ficam lentos.",
-  "91316984b6b05675": "Restam {free} onde o T3 Code guarda seus dados e worktrees. Os agentes falham quando ele enche. Remova os worktrees de que você não precisa mais.",
+  "91316984b6b05675": "Restam {free} onde o Up.computer guarda seus dados e worktrees. Os agentes falham quando ele enche. Remova os worktrees de que você não precisa mais.",
   "a349392bbf6b17e8": "Os agentes falham quando o disco enche. Remova os worktrees de que você não precisa mais.",
   "10970ce8145804c6": "{name} está sobrecarregado",
   "e0abcc7d6ecd020e": "{count, plural, one {{count} núcleo} other {{count} núcleos}}",
@@ -12676,7 +12670,7 @@
   "7bf57d0b2a7d6fa1": "Carga da máquina",
   "393308c663f983cb": "Carga da máquina",
   "236911500e5aff7c": "Os agentes ficam esperando enquanto o sistema libera memória.",
-  "81aafe06d7fede9a": "Onde o T3 Code guarda seus dados e worktrees",
+  "81aafe06d7fede9a": "Onde o Up.computer guarda seus dados e worktrees",
   "9429f8ff8866edac": "CPU",
   "79a21371b8db96da": "O trabalho espera por uma CPU livre ou pelo disco, então os agentes ficam lentos.",
   "4845d80ee1fe19a3": "Até resolver",

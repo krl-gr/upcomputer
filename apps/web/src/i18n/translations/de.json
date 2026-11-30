@@ -466,7 +466,7 @@
   "bc24c300d53d61c5": "{host} hat auf keiner gespeicherten Route geantwortet.",
   "b0dd3cd876937ca8": "Verbindungsprofil {connectionId} ist nicht verfügbar.",
   "5ce46783e79ca9d1": "Zugangsdaten der Verbindung {connectionId} sind nicht verfügbar.",
-  "b39d1428ec8b23f5": "Unter dieser Adresse läuft jetzt eine andere T3 Code-Installation ({actual}, nicht {expected}). Entferne diese Verbindung und füge sie erneut hinzu.",
+  "b39d1428ec8b23f5": "Unter dieser Adresse läuft jetzt eine andere Up.computer-Installation ({actual}, nicht {expected}). Entferne diese Verbindung und füge sie erneut hinzu.",
   "f5bf314f4bd18441": "Dieses Gerät wartet auf die Genehmigung auf dem Host.",
   "d084f7f88e5bf041": "{host} war {seconds} s lang eingefroren",
   "08b9f06856f3c309": "Die CPU ist überlastet (Last {load} auf {cpuCount, plural, one {{cpuCount} Kern} other {{cpuCount} Kernen}}).",
@@ -3078,10 +3078,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "auf dem Computer, der diese Seite geöffnet hat"
-      ]
+      "c": [" ", "auf dem Computer, der diese Seite geöffnet hat"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3093,10 +3090,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· wer es ausführt, erhält diesen Zugriff"
-      ]
+      "c": [" ", "· wer es ausführt, erhält diesen Zugriff"]
     }
   ],
   "c54cc9c75db9dc58": "Genehmige nur eine Anmeldung, die du gerade selbst gestartet hast.",
@@ -6034,7 +6028,7 @@
   "216ab7514aea1d61": "Ohne Agenten starten",
   "501ce2d99da8bfd1": "Richte einen Agenten ein, um zu starten.",
   "b089e0792d542bed": [
-    "T3 Code erfasst pseudonyme Produktnutzungsdaten, um die App zu verbessern. Wie du widersprichst, steht in der",
+    "Up.computer erfasst pseudonyme Produktnutzungsdaten, um die App zu verbessern. Wie du widersprichst, steht in der",
     " ",
     {
       "t": "a",
@@ -7222,7 +7216,7 @@
   "8a333daf9b7fd03f": "Mit {environment} verbinden",
   "7662025844bf543f": "Umgebung hinzufügen",
   "65b1d784a5e84254": "Kopple diesen Rechner erneut über eine andere Adresse, etwa seinen Tailscale-Namen. Er wird den vorhandenen Routen hinzugefügt, statt einen zweiten Rechner anzulegen.",
-  "e1cb1c8599e84e26": "Erstelle auf {environment} einen Kopplungscode, in dessen Einstellungen → Freigabe & Zugriff oder mit `t3 auth pairing create`, und gib ihn hier ein.",
+  "e1cb1c8599e84e26": "Erstelle auf {environment} einen Kopplungscode, in dessen Einstellungen → Freigabe & Zugriff oder mit `up auth pairing create`, und gib ihn hier ein.",
   "1bea4864d46d70d0": "Eine weitere Umgebung mit diesem Client koppeln.",
   "9b24ef052b321e57": "Gib einen Backend-Host und einen Kopplungscode ein.",
   "3e20f17f71edf0ad": "Lokale SSH-Konfiguration, Agent und Tunnel für das Backend verwenden.",
@@ -8594,8 +8588,8 @@
   "4060244a7079a0d2": "Wenn ich darum bitte",
   "e88c9d8769544731": "Automatisch",
   "f29d1dade4dde8aa": "Agenten senden kein Feedback an das T3-Team.",
-  "93c4c53562d30a98": "Wenn du darum bittest, zeigen Agenten dir einen kurzen Bericht über T3 Code und senden ihn mit deiner Zustimmung an das T3-Team.",
-  "cd9ee803e8727017": "Agenten melden auch selbstständig Probleme mit T3 Code, auf die sie stoßen, etwa ein fehlgeschlagenes T3-Tool.",
+  "93c4c53562d30a98": "Wenn du darum bittest, zeigen Agenten dir einen kurzen Bericht über Up.computer und senden ihn mit deiner Zustimmung an das T3-Team.",
+  "cd9ee803e8727017": "Agenten melden auch selbstständig Probleme mit Up.computer, auf die sie stoßen, etwa ein fehlgeschlagenes T3-Tool.",
   "45fa271ea0e1ac8e": "Beta",
   "3a678332fc7142f7": "Threads in der Seitenleiste in Projektordnern gruppieren. Angeheftete Threads bleiben oben, Zurückgestellte und Erledigte bleiben unter den Ordnern.",
   "e4e91d155cb6a9b4": "Schlichte Seitenleiste (nach Projekt gruppieren)",
@@ -8666,7 +8660,7 @@
   "ea34a190b0bd804c": "Agenten auf {target} können dann auch auf {source} arbeiten.",
   "974f8c65e8b5f492": "{label} vergessen? Agenten hier arbeiten dort nicht mehr, und ihre Sitzung auf {label} endet ebenfalls, wenn es antwortet.",
   "6cf9e3083b15614f": "{label} hat nicht geantwortet",
-  "34ccbdf619b83be3": "Widerrufe „T3 Code · …“ unter „Freigabe & Zugriff“ auf {label}, um die Sitzung auch dort zu beenden.",
+  "34ccbdf619b83be3": "Widerrufe „Up.computer · …“ unter „Freigabe & Zugriff“ auf {label}, um die Sitzung auch dort zu beenden.",
   "81c9796bf61b306a": "Verknüpfung konnte nicht vergessen werden",
   "130e51beb6cf5aad": "Umgebung verknüpfen",
   "122c3e355699e69d": "Agenten hier können dort dann Threads starten, ihnen Nachrichten senden und auf sie warten. Sie erscheint unter „Autorisierte Clients“ in „Freigabe & Zugriff“ dieser Umgebung und kann dort widerrufen werden.",
@@ -9382,7 +9376,7 @@
   "15bce7dec2700d4d": "Routen ausblenden",
   "a214401e7be2b6a9": "Von diesem Gerät entfernen…",
   "5603f949e77925d5": "Tunnel verbunden. Gib diese URL einem gehosteten Agenten, z. B. ChatGPT: {url}",
-  "93a6d008cde82198": "T3 Connect ist derzeit nicht erreichbar. Ein gehosteter Agent kann diese URL verwenden, sobald der Tunnel wieder funktioniert: {url}",
+  "93a6d008cde82198": "UpComputer Connect ist derzeit nicht erreichbar. Ein gehosteter Agent kann diese URL verwenden, sobald der Tunnel wieder funktioniert: {url}",
   "79e3840f1ef8741e": "Gib diese URL einem gehosteten Agenten, z. B. ChatGPT: {url}",
   "1d5f687593c4e8ed": "Gib diese URL einem Agenten, der auf diesem Rechner läuft: {url}",
   "3db385bf17d8f48e": "Gib diese URL einem Agenten, der diese Umgebung erreichen kann: {url}",
@@ -9853,7 +9847,7 @@
   "c424bee294b9f778": "Diese Umgebung wird von {organization} verwaltet. Einige Einstellungen und Funktionen folgen deren Richtlinie.",
   "82d9538af590f58c": "Sieh deine Agenten, importiere Projekte und richte dein Smartphone ein.",
   "6a48fd0a37e725a1": "Rechtliches",
-  "bcbd81fcef7fff67": "Wie wir mit deinen Daten umgehen, einschließlich der pseudonymen Produktnutzungsdaten, die T3 Code erfasst.",
+  "bcbd81fcef7fff67": "Wie wir mit deinen Daten umgehen, einschließlich der pseudonymen Produktnutzungsdaten, die Up.computer erfasst.",
   "e39a57514be028e9": "Prüfen",
   "7c0512387c3a42ea": "Stable",
   "3476687eaa175b32": "Nightly",
@@ -10219,7 +10213,7 @@
   "1deaba200c76a0f5": "Automatische Aufnahme ist nicht verfügbar",
   "8545cc747cd78679": "Verwende „Snapshot aufnehmen“ in der Befehlspalette, um ein Fenster zu wählen.",
   "c7151ea6cfcea431": "Erweiterung konnte nicht eingerichtet werden",
-  "ccf65aac5ca40975": "Prüfe T3 Code SnapShots in GNOME-Erweiterungen und versuch es dann erneut.",
+  "ccf65aac5ca40975": "Prüfe Up.computer SnapShots in GNOME-Erweiterungen und versuch es dann erneut.",
   "c8cce66adf416be2": "Versuchen wir es noch einmal",
   "5ac7cec1cc3c4589": "Snapshots konnten nicht geprüft werden. Versuch es erneut, um fortzufahren.",
   "3317366cc6a44aab": "Aufnahmezugriff prüfen",
@@ -11755,7 +11749,7 @@
   "f938bb483eb3d189": "startet zuletzt neu",
   "9bca02be2b4d612a": "nicht verbunden",
   "2dcc418b6a13b83c": "erfordert manuelles Update",
-  "f13e08bd3614112e": "T3 Code auf diesem Rechner aktualisieren",
+  "f13e08bd3614112e": "Up.computer auf diesem Rechner aktualisieren",
   "3c3348c36a2695af": "Update-Kanal auf diesem Rechner ändern",
   "fa8faa732a2688ef": "im Kanal {channel}",
   "e65649675cb4cbaa": "ausgeschaltet",
@@ -12598,7 +12592,7 @@
   "d454bfdeea6f1129": "Vorschau öffnen",
   "8363b914aade0bdc": "Panel maximieren ({shortcut})",
   "6f9f7ac334779864": "Panelgröße wiederherstellen ({shortcut})",
-  "2461bdd8e58e0a72": "T3 Connect-Umgebungen können hier nicht umbenannt werden.",
+  "2461bdd8e58e0a72": "UpComputer Connect-Umgebungen können hier nicht umbenannt werden.",
   "97b2dbeab0530a77": "Umgebung konnte nicht umbenannt werden",
   "dbb0d030f5ddf24d": "Die Bezeichnung wurde nicht gespeichert.",
   "7a5b4572ef7aeae7": "Umgebung umbenennen",
@@ -12632,11 +12626,11 @@
   "845c5d64893a2cd1": "Liest den Sitzungsverlauf und die Anmeldung, um bei xAI dein Guthaben abzufragen.",
   "693a46777fff9c2c": "Liest die Nutzungsdatenbank und den Go-Schlüssel, um bei OpenCode deine Go-Limits abzufragen.",
   "53e3445f40979e50": "Liest den Gesprächsverlauf.",
-  "a7990527035b13c7": "Fragt bei Cursor die Nutzung deines Kontos ab, mit dem API-Schlüssel, den du T3 Code gegeben hast.",
+  "a7990527035b13c7": "Fragt bei Cursor die Nutzung deines Kontos ab, mit dem API-Schlüssel, den du Up.computer gegeben hast.",
   "dd05e52097323d6a": "Liest den Sitzungsverlauf.",
   "1c90379ba4454864": "Auch meine Nutzungsstatistiken dieser Agents anzeigen, wofür ihre Anmeldung gelesen werden kann, um Limits abzufragen",
   "16d657e5243b12c1": [
-    "T3 Code kann deinen ",
+    "Up.computer kann deinen ",
     {
       "i": 1,
       "k": "_gt_value_1",
@@ -12646,7 +12640,7 @@
   ],
   "bdce0ad68690fdc1": "Liest den Sitzungsverlauf und die Anmeldung, um Limits deinem Konto zuzuordnen und bei Anthropic deine Reset-Guthaben abzufragen.",
   "8d802467f2a7f93b": "Agenten-Nutzung anzeigen?",
-  "7722abfa18e471c0": "T3 Code liest das systemweit von jedem Agenten. Wähle, welche Agenten du erlaubst.",
+  "7722abfa18e471c0": "Up.computer liest das systemweit von jedem Agenten. Wähle, welche Agenten du erlaubst.",
   "0ef08693f1224444": "Sitzungsverlauf und Anmeldung",
   "bb9866823586b67a": "Nutzungsdatenbank und Go-Schlüssel",
   "8380d6f1828fe191": "Gesprächsverlauf",
@@ -12661,7 +12655,7 @@
   "35da0095824a8cc6": "Die Arbeit wartet die meiste Zeit auf Lese- und Schreibzugriffe der Festplatte, daher laufen Agents langsam.",
   "4eea40e490415662": "Agents warten immer wieder, während das System Arbeitsspeicher freigibt, und reagieren eventuell nicht mehr. Den größten Agent zu stoppen hilft den übrigen.",
   "2f2b0cbe90c3cc0e": "Die Arbeit wartet die meiste Zeit auf eine freie CPU, daher laufen Agents und Builds langsam.",
-  "91316984b6b05675": "Noch {free} frei, wo T3 Code seine Daten und Worktrees speichert. Agents schlagen fehl, sobald der Speicher voll ist. Entferne Worktrees, die du nicht mehr brauchst.",
+  "91316984b6b05675": "Noch {free} frei, wo Up.computer seine Daten und Worktrees speichert. Agents schlagen fehl, sobald der Speicher voll ist. Entferne Worktrees, die du nicht mehr brauchst.",
   "a349392bbf6b17e8": "Agents schlagen fehl, sobald die Festplatte voll ist. Entferne Worktrees, die du nicht mehr brauchst.",
   "10970ce8145804c6": "{name} ist überlastet",
   "e0abcc7d6ecd020e": "{count, plural, one {{count} Kern} other {{count} Kerne}}",
@@ -12679,7 +12673,7 @@
   "7bf57d0b2a7d6fa1": "Rechnerauslastung",
   "393308c663f983cb": "Rechnerauslastung",
   "236911500e5aff7c": "Agents warten immer wieder, während das System Arbeitsspeicher freigibt.",
-  "81aafe06d7fede9a": "Wo T3 Code seine Daten und Worktrees speichert",
+  "81aafe06d7fede9a": "Wo Up.computer seine Daten und Worktrees speichert",
   "9429f8ff8866edac": "CPU",
   "79a21371b8db96da": "Die Arbeit wartet auf eine freie CPU oder auf die Festplatte, daher laufen Agents langsam.",
   "4845d80ee1fe19a3": "Bis es behoben ist",

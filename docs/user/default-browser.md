@@ -1,13 +1,13 @@
 # Use Up.computer as your default browser
 
-On macOS, you can set the T3 Code desktop app as your default web browser so links from other apps and local HTML files open directly in T3 Code.
+On macOS, you can set the Up.computer desktop app as your default web browser so links from other apps and local HTML files open directly in Up.computer.
 
 ## Enable
 
-Choose **T3 Code** in **System Settings → Desktop & Dock → Default web browser** (switch back there anytime).
+Choose **Up.computer** in **System Settings → Desktop & Dock → Default web browser** (switch back there anytime).
 
 ## How links open
 
-- If the active thread has its browser panel open, the link opens as a new tab there; otherwise T3 Code opens a new no-project thread with the browser panel maximized so you can ask an agent about the page right away.
-- Pull request links for connected projects open in the PR view (when **Open pull requests in T3 Code** is enabled).
-- [Prompt links](./prompt-links.md) to `app.t3.codes` open as a draft.
+- If the active thread has its browser panel open, the link opens as a new tab there; otherwise Up.computer opens a new no-project thread with the browser panel maximized so you can ask an agent about the page right away.
+- Pull request links for connected projects open in the PR view (when **Open pull requests in Up.computer** is enabled).
+- [Prompt links](./prompt-links.md) to `app.up.computer` open as a draft.

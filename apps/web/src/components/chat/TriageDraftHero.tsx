@@ -32,8 +32,8 @@ export function TriageDraftHero(props: {
           label={
             <>
               <T>
-                The agent reads T3 Code's logs and source here, and asks before it applies a fix or
-                posts anything.
+                The agent reads Up.computer's logs and source here, and asks before it applies a fix
+                or posts anything.
               </T>
             </>
           }
@@ -57,7 +57,9 @@ export function TriageDraftHero(props: {
           }
           label={
             <>
-              <T>Copy command, for a terminal. If up is not found, install it in Settings, About.</T>
+              <T>
+                Copy command, for a terminal. If up is not found, install it in Settings, About.
+              </T>
             </>
           }
           side="bottom"

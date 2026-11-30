@@ -466,7 +466,7 @@
   "bc24c300d53d61c5": "{host} svarade inte på någon sparad rutt.",
   "b0dd3cd876937ca8": "Anslutningsprofilen {connectionId} är inte tillgänglig.",
   "5ce46783e79ca9d1": "Autentiseringsuppgiften för anslutningen {connectionId} är inte tillgänglig.",
-  "b39d1428ec8b23f5": "Den här adressen kör nu en annan T3 Code-installation ({actual}, inte {expected}). Ta bort anslutningen och lägg till den igen.",
+  "b39d1428ec8b23f5": "Den här adressen kör nu en annan Up.computer-installation ({actual}, inte {expected}). Ta bort anslutningen och lägg till den igen.",
   "f5bf314f4bd18441": "Den här enheten väntar på godkännande på värden.",
   "d084f7f88e5bf041": "{host} frös i {seconds} s",
   "08b9f06856f3c309": "Processorn är överbelastad (belastning {load} på {cpuCount, plural, one {{cpuCount} kärna} other {{cpuCount} kärnor}}).",
@@ -3077,10 +3077,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "på datorn som öppnade den här sidan"
-      ]
+      "c": [" ", "på datorn som öppnade den här sidan"]
     }
   ],
   "b2d53b4d1d48fbef": [
@@ -3092,10 +3089,7 @@
     {
       "t": "span",
       "i": 2,
-      "c": [
-        " ",
-        "· den som kör den får den här åtkomsten"
-      ]
+      "c": [" ", "· den som kör den får den här åtkomsten"]
     }
   ],
   "c54cc9c75db9dc58": "Godkänn bara en inloggning som du själv precis har startat.",
@@ -6036,7 +6030,7 @@
   "216ab7514aea1d61": "Starta utan agent",
   "501ce2d99da8bfd1": "Konfigurera en agent för att starta.",
   "b089e0792d542bed": [
-    "T3 Code samlar in pseudonyma produktanvändningsdata för att förbättra appen. Se",
+    "Up.computer samlar in pseudonyma produktanvändningsdata för att förbättra appen. Se",
     " ",
     {
       "t": "a",
@@ -7229,7 +7223,7 @@
   "8a333daf9b7fd03f": "Anslut till {environment}",
   "7662025844bf543f": "Lägg till miljö",
   "65b1d784a5e84254": "Parkoppla den här datorn igen via en annan adress, till exempel dess Tailscale-namn. Den ansluter till de befintliga rutterna i stället för att lägga till en andra dator.",
-  "e1cb1c8599e84e26": "Skapa en parkopplingskod på {environment}, i dess Inställningar → Delning och åtkomst eller med `t3 auth pairing create`, och ange den här.",
+  "e1cb1c8599e84e26": "Skapa en parkopplingskod på {environment}, i dess Inställningar → Delning och åtkomst eller med `up auth pairing create`, och ange den här.",
   "1bea4864d46d70d0": "Parkoppla en annan miljö med den här klienten.",
   "9b24ef052b321e57": "Ange en backend-värd och en parkopplingskod.",
   "3e20f17f71edf0ad": "Använd lokal SSH-konfiguration, agent och tunnlar för backenden.",
@@ -8282,7 +8276,7 @@
   "2d3dc930fd1cdd55": "från {source}: {summary}",
   "911bc3bcde1aba3b": "{count, plural, one {# inkommande länk} other {# inkommande länkar}}",
   "930f9e01fc4591b4": "Av",
-  "0fecb34fd1ae531f": "{label}, på ditt T3 Connect-konto, inte tillagd i den här appen. {status}",
+  "0fecb34fd1ae531f": "{label}, på ditt UpComputer Connect-konto, inte tillagd i den här appen. {status}",
   "4a84ad9b7f8e4909": "Läser in länkar…",
   "9c88c8e716354091": "Länkarna kunde inte läsas in",
   "f9733c7b64c6f5d9": "Länkade miljöer är avstängt",
@@ -8600,8 +8594,8 @@
   "4060244a7079a0d2": "När jag ber om det",
   "e88c9d8769544731": "Automatisk",
   "f29d1dade4dde8aa": "Agenter skickar ingen återkoppling till T3-teamet.",
-  "93c4c53562d30a98": "När du ber om det visar agenter en kort rapport om T3 Code och skickar den till T3-teamet om du godkänner den.",
-  "cd9ee803e8727017": "Agenter rapporterar även problem med T3 Code som de själva stöter på, till exempel ett T3-verktyg som misslyckats.",
+  "93c4c53562d30a98": "När du ber om det visar agenter en kort rapport om Up.computer och skickar den till T3-teamet om du godkänner den.",
+  "cd9ee803e8727017": "Agenter rapporterar även problem med Up.computer som de själva stöter på, till exempel ett T3-verktyg som misslyckats.",
   "45fa271ea0e1ac8e": "Beta",
   "3a678332fc7142f7": "Gruppera trådar i sidofältet i projektmappar. Fästa trådar ligger överst, och Snoozade och Klara ligger under mapparna.",
   "e4e91d155cb6a9b4": "Enkelt sidofält (gruppera per projekt)",
@@ -8672,7 +8666,7 @@
   "ea34a190b0bd804c": "Agenter på {target} kan då också arbeta på {source}.",
   "974f8c65e8b5f492": "Glöm {label}? Agenter här slutar arbeta där, och deras session på {label} avslutas också om den svarar.",
   "6cf9e3083b15614f": "{label} svarade inte",
-  "34ccbdf619b83be3": "Återkalla ”T3 Code · …” under Delning och åtkomst på {label} för att avsluta sessionen där också.",
+  "34ccbdf619b83be3": "Återkalla ”Up.computer · …” under Delning och åtkomst på {label} för att avsluta sessionen där också.",
   "81c9796bf61b306a": "Kunde inte glömma länken",
   "130e51beb6cf5aad": "Länka en miljö",
   "122c3e355699e69d": "Agenter här kan sedan starta, skicka meddelanden till och vänta på trådar där. Den visas under Auktoriserade klienter i miljöns Delning och åtkomst, där den kan återkallas.",
@@ -9388,7 +9382,7 @@
   "15bce7dec2700d4d": "Dölj rutter",
   "a214401e7be2b6a9": "Ta bort från den här enheten…",
   "5603f949e77925d5": "Tunneln är ansluten. Ge denna URL till en molnbaserad agent, till exempel ChatGPT: {url}",
-  "93a6d008cde82198": "T3 Connect kan inte nås just nu. En molnbaserad agent kan använda denna URL när tunneln fungerar igen: {url}",
+  "93a6d008cde82198": "UpComputer Connect kan inte nås just nu. En molnbaserad agent kan använda denna URL när tunneln fungerar igen: {url}",
   "79e3840f1ef8741e": "Ge denna URL till en molnbaserad agent, till exempel ChatGPT: {url}",
   "1d5f687593c4e8ed": "Ge denna URL till en agent som körs på den här datorn: {url}",
   "3db385bf17d8f48e": "Ge denna URL till en agent som kan nå den här miljön: {url}",
@@ -9860,7 +9854,7 @@
   "c424bee294b9f778": "Miljön hanteras av {organization}. Vissa inställningar och funktioner följer dess policy.",
   "82d9538af590f58c": "Se dina agenter, importera projekt och konfigurera din telefon.",
   "6a48fd0a37e725a1": "Juridiskt",
-  "bcbd81fcef7fff67": "Hur vi hanterar dina data, inklusive de pseudonyma produktanvändningsdata som T3 Code samlar in.",
+  "bcbd81fcef7fff67": "Hur vi hanterar dina data, inklusive de pseudonyma produktanvändningsdata som Up.computer samlar in.",
   "e39a57514be028e9": "Granska",
   "7c0512387c3a42ea": "Stabil",
   "3476687eaa175b32": "Nightly",
@@ -11759,7 +11753,7 @@
   "f938bb483eb3d189": "startar om sist",
   "9bca02be2b4d612a": "inte ansluten",
   "2dcc418b6a13b83c": "behöver uppdateras manuellt",
-  "f13e08bd3614112e": "uppdatera T3 Code på den datorn",
+  "f13e08bd3614112e": "uppdatera Up.computer på den datorn",
   "3c3348c36a2695af": "byt uppdateringsspår på den datorn",
   "fa8faa732a2688ef": "på kanalen {channel}",
   "e65649675cb4cbaa": "avstängd",
@@ -12603,7 +12597,7 @@
   "d454bfdeea6f1129": "Öppna förhandsvisning",
   "8363b914aade0bdc": "Maximera panelen ({shortcut})",
   "6f9f7ac334779864": "Återställ panelens storlek ({shortcut})",
-  "2461bdd8e58e0a72": "T3 Connect-miljöer kan inte byta namn här.",
+  "2461bdd8e58e0a72": "UpComputer Connect-miljöer kan inte byta namn här.",
   "97b2dbeab0530a77": "Det gick inte att byta namn på miljön",
   "dbb0d030f5ddf24d": "Etiketten sparades inte.",
   "7a5b4572ef7aeae7": "Byt namn på miljö",
@@ -12637,11 +12631,11 @@
   "845c5d64893a2cd1": "Läser sessionshistoriken och inloggningen för att fråga xAI om dina krediter.",
   "693a46777fff9c2c": "Läser användningsdatabasen och Go-nyckeln för att fråga OpenCode om dina Go-gränser.",
   "53e3445f40979e50": "Läser konversationshistoriken.",
-  "a7990527035b13c7": "Frågar Cursor om kontots användning med API-nyckeln du gav T3 Code.",
+  "a7990527035b13c7": "Frågar Cursor om kontots användning med API-nyckeln du gav Up.computer.",
   "dd05e52097323d6a": "Läser sessionshistoriken.",
   "1c90379ba4454864": "Visa även min användningsstatistik från dessa agenter, vilket kan läsa deras inloggning för att kontrollera gränser",
   "16d657e5243b12c1": [
-    "T3 Code kan läsa din sessionshistorik från ",
+    "Up.computer kan läsa din sessionshistorik från ",
     {
       "i": 1,
       "k": "_gt_value_1",
@@ -12651,7 +12645,7 @@
   ],
   "bdce0ad68690fdc1": "Läser sessionshistoriken och inloggningen för att koppla gränserna till ditt konto och fråga Anthropic om dina återställningskrediter.",
   "8d802467f2a7f93b": "Visa agenternas användning?",
-  "7722abfa18e471c0": "T3 Code läser det här från varje agent, i hela systemet. Välj vilka agenter du tillåter.",
+  "7722abfa18e471c0": "Up.computer läser det här från varje agent, i hela systemet. Välj vilka agenter du tillåter.",
   "0ef08693f1224444": "Sessionshistorik och inloggning",
   "bb9866823586b67a": "Användningsdatabas och Go-nyckel",
   "8380d6f1828fe191": "Konversationshistorik",
@@ -12666,7 +12660,7 @@
   "35da0095824a8cc6": "Arbetet väntar på läsningar och skrivningar till disken större delen av tiden, så agenterna går långsamt.",
   "4eea40e490415662": "Agenterna väntar hela tiden medan systemet frigör minne och kan sluta svara. Att stoppa den största agenten hjälper resten.",
   "2f2b0cbe90c3cc0e": "Arbetet väntar på en ledig processor större delen av tiden, så agenter och byggen går långsamt.",
-  "91316984b6b05675": "{free} kvar där T3 Code sparar sina data och worktrees. Agenterna misslyckas när det är fullt. Ta bort worktrees du inte längre behöver.",
+  "91316984b6b05675": "{free} kvar där Up.computer sparar sina data och worktrees. Agenterna misslyckas när det är fullt. Ta bort worktrees du inte längre behöver.",
   "a349392bbf6b17e8": "Agenterna misslyckas när disken är full. Ta bort worktrees du inte längre behöver.",
   "10970ce8145804c6": "{name} är överbelastad",
   "e0abcc7d6ecd020e": "{count, plural, one {{count} kärna} other {{count} kärnor}}",
@@ -12684,7 +12678,7 @@
   "7bf57d0b2a7d6fa1": "Datorns belastning",
   "393308c663f983cb": "Datorns belastning",
   "236911500e5aff7c": "Agenterna väntar hela tiden medan systemet frigör minne.",
-  "81aafe06d7fede9a": "Där T3 Code sparar sina data och worktrees",
+  "81aafe06d7fede9a": "Där Up.computer sparar sina data och worktrees",
   "9429f8ff8866edac": "Processor",
   "79a21371b8db96da": "Arbetet väntar på en ledig processor eller på disken, så agenterna går långsamt.",
   "4845d80ee1fe19a3": "Tills det släpper",

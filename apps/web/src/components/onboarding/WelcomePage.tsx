@@ -395,8 +395,8 @@ function TelemetryNotice({ environmentId }: { readonly environmentId: Environmen
     <p className="mt-auto pt-12 text-2xs leading-relaxed text-muted-foreground/70">
       {telemetryOff === undefined ? (
         <T>
-          Up.computer collects pseudonymous product usage data to improve the app. You can turn it off
-          in{" "}
+          Up.computer collects pseudonymous product usage data to improve the app. You can turn it
+          off in{" "}
           <Link
             className="underline decoration-current/40 underline-offset-2 hover:text-muted-foreground"
             to="/settings/about"
@@ -907,7 +907,7 @@ function FindProjectsSection({
           </span>
           <span className="block text-xs text-muted-foreground">
             <T>
-              T3 Code can read your <Var>{importSourcesLabel}</Var> session history to find the
+              Up.computer can read your <Var>{importSourcesLabel}</Var> session history to find the
               folders you worked in, and their git remotes.
             </T>
           </span>

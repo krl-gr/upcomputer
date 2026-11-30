@@ -720,7 +720,7 @@ function itemSummary(
     case "secret_request":
       return item.label;
     case "feedback_request":
-      return resolve(msg("Feedback for the T3 team"));
+      return resolve(msg("Feedback for the Up.computer team"));
     case "handoff_request":
       return resolve(msg("Move this thread"));
     case "link_request":
