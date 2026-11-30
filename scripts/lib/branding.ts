@@ -231,6 +231,10 @@ const KEEP_LINES: ReadonlyArray<{ readonly path: RegExp; readonly line: RegExp }
     path: /^packages\/shared\/src\/speech\.test\.ts$/,
     line: /^\s*\{ term: "T3 Code", aliases: \[\] \},$/,
   },
+  {
+    path: /^packages\/shared\/src\/speech\.test\.ts$/,
+    line: /^\s*expect\(resolved\.speechHints\)\.toEqual\(\["T3 Code"\]\);$/,
+  },
 ];
 
 export function rebrandLine(line: string, path = ""): string {

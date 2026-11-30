@@ -91,6 +91,15 @@ test("the rendered table preserves global order and exposes accessible isolated 
         "@t3tools/client-runtime/environment": NodeURL.fileURLToPath(
           new URL("../../../../packages/client-runtime/src/environment/index.ts", import.meta.url),
         ),
+        "@pierre/words/core": NodeURL.fileURLToPath(
+          new URL("../../../../apps/web/node_modules/@pierre/words/dist/core.js", import.meta.url),
+        ),
+        "@pierre/words/wasm": NodeURL.fileURLToPath(
+          new URL(
+            "../../../../apps/web/node_modules/@pierre/words/dist/words.wasm.mjs",
+            import.meta.url,
+          ),
+        ),
       },
     },
     // Parallel test files each start a server: no HMR socket on Vite's fixed

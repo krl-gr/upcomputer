@@ -295,6 +295,7 @@ it.each(["\n", "\r\n", "\r"])(
 );
 
 it("projects carriage-return soft line breaks to a space outside code blocks", () => {
-  expect(assistantSegments("First\rsecond")).toEqual(["First second"]);
+  // UpComputer: assistant replies keep their line breaks, so the prose case is a break here.
+  expect(assistantSegments("First\rsecond")).toEqual(["First", " second"]);
   expect(assistantSegments("```text\nFirst\rsecond\n```")).toEqual(["First\rsecond\n"]);
 });
