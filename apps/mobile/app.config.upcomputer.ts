@@ -17,17 +17,35 @@ const UPSTREAM_BUNDLE_IDENTIFIER = "com.t3tools.t3code";
 export const UPCOMPUTER_MOBILE_BUNDLE_IDENTIFIER = "computer.up.upcomputer.mobile";
 
 // Cut from the iOS icon (assets/prod/upcomputer-ios-1024.png): its body gradient is the background,
-// its disc the foreground. One set for every variant, like iOS. The disc sits a little further in
-// than on iOS so round launcher masks keep it whole; the monochrome glyph is centred.
-const ANDROID_ASSETS = {
+// its disc the foreground, centred so round launcher masks keep it whole. Dev and preview builds
+// keep the disc on upstream's blueprint and nightly backgrounds, so they stand apart on a phone.
+const ANDROID_SHARED_ASSETS = {
   adaptiveForeground: "./assets/upcomputer/android-icon-foreground.png",
-  adaptiveBackground: "./assets/upcomputer/android-icon-background.png",
-  adaptiveBackgroundColor: "#322F2F",
   monochrome: "./assets/upcomputer/android-icon-monochrome.png",
   notificationIcon: "./assets/upcomputer/android-notification-icon.png",
   notificationColor: "#322F2F",
-  splashIcon: "./assets/upcomputer/android-splash-icon.png",
 } as const;
+
+const ANDROID_VARIANT_ASSETS: Record<
+  AppVariant,
+  { readonly background: string; readonly backgroundColor: string; readonly splashIcon: string }
+> = {
+  development: {
+    background: "./assets/upcomputer/android-icon-background-dev.png",
+    backgroundColor: "#347FF8",
+    splashIcon: "./assets/upcomputer/android-splash-icon-dev.png",
+  },
+  preview: {
+    background: "./assets/upcomputer/android-icon-background-preview.png",
+    backgroundColor: "#111533",
+    splashIcon: "./assets/upcomputer/android-splash-icon-preview.png",
+  },
+  production: {
+    background: "./assets/upcomputer/android-icon-background.png",
+    backgroundColor: "#322F2F",
+    splashIcon: "./assets/upcomputer/android-splash-icon.png",
+  },
+};
 
 const SCHEMES: Record<AppVariant, string> = {
   development: `${UPCOMPUTER_PROTOCOL_SCHEME}-dev`,
@@ -54,42 +72,48 @@ type Plugin = NonNullable<ExpoConfig["plugins"]>[number];
 // Our Clerk instance has no Apple sign-in, and our relay sends no APNs pushes yet.
 // Secure store's default Face ID text names the Xcode target, "Upcomputer".
 // The Android notification, shortcut and splash artwork replaces upstream's.
-const PLUGIN_OPTIONS: Record<string, Record<string, unknown>> = {
-  "@clerk/expo": { appleSignIn: false },
-  "expo-notifications": {
-    icon: ANDROID_ASSETS.notificationIcon,
-    color: ANDROID_ASSETS.notificationColor,
-  },
-  "expo-quick-actions": {
-    androidIcons: {
-      shortcut_icon: {
-        foregroundImage: ANDROID_ASSETS.adaptiveForeground,
-        backgroundImage: ANDROID_ASSETS.adaptiveBackground,
-        backgroundColor: ANDROID_ASSETS.adaptiveBackgroundColor,
+function pluginOptions(variant: AppVariant): Record<string, Record<string, unknown>> {
+  const android = ANDROID_VARIANT_ASSETS[variant];
+  return {
+    "@clerk/expo": { appleSignIn: false },
+    "expo-notifications": {
+      icon: ANDROID_SHARED_ASSETS.notificationIcon,
+      color: ANDROID_SHARED_ASSETS.notificationColor,
+    },
+    "expo-quick-actions": {
+      androidIcons: {
+        shortcut_icon: {
+          foregroundImage: ANDROID_SHARED_ASSETS.adaptiveForeground,
+          backgroundImage: android.background,
+          backgroundColor: android.backgroundColor,
+        },
       },
     },
-  },
-  "expo-secure-store": {
-    faceIDPermission: "Allow Up.computer to access your Face ID biometric data.",
-  },
-  // Android 12+ masks the middle two thirds of the 288dp canvas, like a launcher icon.
-  "expo-splash-screen": {
-    android: {
-      image: ANDROID_ASSETS.splashIcon,
-      imageWidth: 288,
-      dark: { image: ANDROID_ASSETS.splashIcon },
+    "expo-secure-store": {
+      faceIDPermission: "Allow Up.computer to access your Face ID biometric data.",
     },
-  },
-  "expo-widgets": { enablePushNotifications: false },
-};
+    // Android 12+ masks the middle two thirds of the 288dp canvas, like a launcher icon.
+    "expo-splash-screen": {
+      android: {
+        image: android.splashIcon,
+        imageWidth: 288,
+        dark: { image: android.splashIcon },
+      },
+    },
+    "expo-widgets": { enablePushNotifications: false },
+  };
+}
 
-function withPluginOptions(plugin: Plugin): Plugin {
-  const [name, options] = (Array.isArray(plugin) ? plugin : [plugin]) as [
+function withPluginOptions(
+  plugin: Plugin,
+  options: Record<string, Record<string, unknown>>,
+): Plugin {
+  const [name, upstream] = (Array.isArray(plugin) ? plugin : [plugin]) as [
     string,
     Record<string, unknown> | undefined,
   ];
-  const overrides = PLUGIN_OPTIONS[name];
-  return overrides ? [name, { ...options, ...overrides }] : plugin;
+  const overrides = options[name];
+  return overrides ? [name, { ...upstream, ...overrides }] : plugin;
 }
 
 export function applyUpcomputerAppConfig(
@@ -118,6 +142,7 @@ export function applyUpcomputerAppConfig(
   // The EAS project and its update channel belong to upstream.
   const { projectId: _projectId, ...eas } = (branded.extra?.eas ?? {}) as Record<string, unknown>;
   const appleTeamId = env.T3CODE_IOS_TEAM_ID?.trim();
+  const options = pluginOptions(variant);
 
   return {
     ...branded,
@@ -127,13 +152,13 @@ export function applyUpcomputerAppConfig(
     android: {
       ...android,
       adaptiveIcon: {
-        foregroundImage: ANDROID_ASSETS.adaptiveForeground,
-        backgroundImage: ANDROID_ASSETS.adaptiveBackground,
-        backgroundColor: ANDROID_ASSETS.adaptiveBackgroundColor,
-        monochromeImage: ANDROID_ASSETS.monochrome,
+        foregroundImage: ANDROID_SHARED_ASSETS.adaptiveForeground,
+        backgroundImage: ANDROID_VARIANT_ASSETS[variant].background,
+        backgroundColor: ANDROID_VARIANT_ASSETS[variant].backgroundColor,
+        monochromeImage: ANDROID_SHARED_ASSETS.monochrome,
       },
     },
-    plugins: branded.plugins?.map(withPluginOptions),
+    plugins: branded.plugins?.map((plugin) => withPluginOptions(plugin, options)),
     extra: { ...branded.extra, eas, agentAwarenessPushEnabled: false },
   };
 }

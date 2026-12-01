@@ -25,59 +25,70 @@ async function loadConfig(variant: string | undefined) {
 }
 
 // iOS and Android both carry Up.computer's identity; the Android package matches the iOS bundle id.
+// Dev and preview builds keep the disc on their own background, so they stand apart on a phone.
 it.each([
-  [undefined, "computer.up.upcomputer.mobile", "upcomputer", "Up.computer"],
-  ["development", "computer.up.upcomputer.mobile.dev", "upcomputer-dev", "Up.computer Dev"],
-  ["preview", "computer.up.upcomputer.mobile.preview", "upcomputer-preview", "Up.computer Preview"],
-  ["production", "computer.up.upcomputer.mobile", "upcomputer", "Up.computer"],
-])("uses the Up.computer identity for APP_VARIANT=%j", async (value, identifier, scheme, name) => {
-  const config = await loadConfig(value);
-  expect(config.ios?.bundleIdentifier).toBe(identifier);
-  expect(config.scheme).toBe(scheme);
-  expect(config.name).toBe(name);
-  expect(config.ios?.entitlements?.["keychain-access-groups"]).toEqual([
-    `$(AppIdentifierPrefix)${identifier}`,
-  ]);
-  const pluginOptions = (name: string) =>
-    (
-      config.plugins?.find((plugin) => Array.isArray(plugin) && plugin[0] === name) as
-        | [string, Record<string, unknown>]
-        | undefined
-    )?.[1];
-  expect(pluginOptions("expo-widgets")).toMatchObject({
-    bundleIdentifier: `${identifier}.widgets`,
-    groupIdentifier: `group.${identifier}`,
-    enablePushNotifications: false,
-  });
-  expect(pluginOptions("expo-sharing")?.ios).toMatchObject({
-    extensionBundleIdentifier: `${identifier}.sharing`,
-    appGroupId: `group.${identifier}`,
-  });
-  expect(pluginOptions("@clerk/expo")).toMatchObject({ appleSignIn: false });
-  expect(pluginOptions("expo-secure-store")?.faceIDPermission).toMatch(/^Allow Up\.computer /);
-  // Universal links and passkeys wait for our domains' association files.
-  expect(config.ios?.associatedDomains).toBeUndefined();
-  expect(config.updates).toEqual({ enabled: false });
-  expect(config.extra?.agentAwarenessPushEnabled).toBe(false);
-  expect(config.extra?.eas?.projectId).toBeUndefined();
-  expect(config.android?.package).toBe(identifier);
-  // App links wait for our domain's assetlinks.json.
-  expect(config.android?.intentFilters).toBeUndefined();
-  expect(config.android?.adaptiveIcon).toMatchObject({
-    foregroundImage: "./assets/upcomputer/android-icon-foreground.png",
-    monochromeImage: "./assets/upcomputer/android-icon-monochrome.png",
-  });
-  expect(pluginOptions("expo-notifications")?.icon).toBe(
-    "./assets/upcomputer/android-notification-icon.png",
-  );
-  expect(pluginOptions("expo-splash-screen")?.android).toMatchObject({
-    image: "./assets/upcomputer/android-splash-icon.png",
-  });
-  // Upstream's artwork lives in assets/android-*; ours in assets/upcomputer/.
-  expect(JSON.stringify(config)).not.toMatch(
-    /t3\.codes|t3tools|pingdotgg|u\.expo\.dev|ARK85ZXQ4Z|T3 Code|\.icon"|assets\/android-/,
-  );
-});
+  [undefined, "computer.up.upcomputer.mobile", "upcomputer", "Up.computer", ""],
+  ["development", "computer.up.upcomputer.mobile.dev", "upcomputer-dev", "Up.computer Dev", "-dev"],
+  [
+    "preview",
+    "computer.up.upcomputer.mobile.preview",
+    "upcomputer-preview",
+    "Up.computer Preview",
+    "-preview",
+  ],
+  ["production", "computer.up.upcomputer.mobile", "upcomputer", "Up.computer", ""],
+])(
+  "uses the Up.computer identity for APP_VARIANT=%j",
+  async (value, identifier, scheme, name, art) => {
+    const config = await loadConfig(value);
+    expect(config.ios?.bundleIdentifier).toBe(identifier);
+    expect(config.scheme).toBe(scheme);
+    expect(config.name).toBe(name);
+    expect(config.ios?.entitlements?.["keychain-access-groups"]).toEqual([
+      `$(AppIdentifierPrefix)${identifier}`,
+    ]);
+    const pluginOptions = (name: string) =>
+      (
+        config.plugins?.find((plugin) => Array.isArray(plugin) && plugin[0] === name) as
+          | [string, Record<string, unknown>]
+          | undefined
+      )?.[1];
+    expect(pluginOptions("expo-widgets")).toMatchObject({
+      bundleIdentifier: `${identifier}.widgets`,
+      groupIdentifier: `group.${identifier}`,
+      enablePushNotifications: false,
+    });
+    expect(pluginOptions("expo-sharing")?.ios).toMatchObject({
+      extensionBundleIdentifier: `${identifier}.sharing`,
+      appGroupId: `group.${identifier}`,
+    });
+    expect(pluginOptions("@clerk/expo")).toMatchObject({ appleSignIn: false });
+    expect(pluginOptions("expo-secure-store")?.faceIDPermission).toMatch(/^Allow Up\.computer /);
+    // Universal links and passkeys wait for our domains' association files.
+    expect(config.ios?.associatedDomains).toBeUndefined();
+    expect(config.updates).toEqual({ enabled: false });
+    expect(config.extra?.agentAwarenessPushEnabled).toBe(false);
+    expect(config.extra?.eas?.projectId).toBeUndefined();
+    expect(config.android?.package).toBe(identifier);
+    // App links wait for our domain's assetlinks.json.
+    expect(config.android?.intentFilters).toBeUndefined();
+    expect(config.android?.adaptiveIcon).toMatchObject({
+      foregroundImage: "./assets/upcomputer/android-icon-foreground.png",
+      backgroundImage: `./assets/upcomputer/android-icon-background${art}.png`,
+      monochromeImage: "./assets/upcomputer/android-icon-monochrome.png",
+    });
+    expect(pluginOptions("expo-notifications")?.icon).toBe(
+      "./assets/upcomputer/android-notification-icon.png",
+    );
+    expect(pluginOptions("expo-splash-screen")?.android).toMatchObject({
+      image: `./assets/upcomputer/android-splash-icon${art}.png`,
+    });
+    // Upstream's artwork lives in assets/android-*; ours in assets/upcomputer/.
+    expect(JSON.stringify(config)).not.toMatch(
+      /t3\.codes|t3tools|pingdotgg|u\.expo\.dev|ARK85ZXQ4Z|T3 Code|\.icon"|assets\/android-/,
+    );
+  },
+);
 
 it("leaves upstream's Firebase file out of the Android build", async () => {
   vi.stubEnv("T3CODE_ANDROID_GOOGLE_SERVICES_FILE", "./google-services.json");

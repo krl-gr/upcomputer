@@ -58,7 +58,7 @@ the config.
 | ------------------------ | ----------------------------------------------------------------------------------------------- |
 | Bundle id (proposed)     | `computer.up.upcomputer.mobile`, `.dev`, `.preview`; not the desktop's id                       |
 | Android package          | the same as the bundle id per variant                                                           |
-| Android artwork          | `apps/mobile/assets/upcomputer/`, cut from the iOS icon; upstream's `assets/android-*` unused   |
+| Android artwork          | `apps/mobile/assets/upcomputer/`: the iOS disc, centred; dev and preview on other backgrounds   |
 | Extensions and app group | `<bundle id>.widgets` (widgets and Live Activities), `<bundle id>.sharing`, `group.<bundle id>` |
 | Display name             | `Up.computer`, `Up.computer Dev`, `Up.computer Preview`                                         |
 | URL schemes              | `upcomputer`, `upcomputer-dev`, `upcomputer-preview`                                            |
