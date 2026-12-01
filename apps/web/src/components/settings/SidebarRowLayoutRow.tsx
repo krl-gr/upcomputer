@@ -55,9 +55,18 @@ import { SidebarThreadRow } from "../sidebar/SidebarThreadRow";
 import { previewThreads } from "./sidebarRowPreviewThreads";
 
 import { cn } from "~/lib/utils";
-import { updateClientSettings, useClientSettings } from "../../hooks/useSettings";
+import {
+  getClientSettings,
+  updateClientSettings,
+  useClientSettings,
+} from "../../hooks/useSettings";
 import { IssueGlyph } from "../issue/issuePresentation";
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
+import {
+  useSidebarRowItemsOff,
+  withSidebarRowItemsRestored,
+  withoutSidebarRowItems,
+} from "../../product/sidebarRowLayoutFeatures";
 import {
   DEFAULT_SIDEBAR_ROW_LAYOUT,
   SIDEBAR_ROW_ITEMS,
@@ -104,7 +113,10 @@ import { SettingResetButton, SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 
 function saveLayout(layout: SidebarRowLayout) {
-  updateClientSettings({ sidebarRowLayout: storedSidebarRowLayout(layout) });
+  const saved = resolveSidebarRowLayout(getClientSettings().sidebarRowLayout);
+  updateClientSettings({
+    sidebarRowLayout: storedSidebarRowLayout(withSidebarRowItemsRestored(layout, saved)),
+  });
 }
 
 function useItemLabel() {
@@ -191,8 +203,10 @@ function SidebarRowLayoutEditor({
 }) {
   const gt = useGT();
   const label = useItemLabel();
-  const layout = resolveSidebarRowLayout(
-    useClientSettings((settings) => settings.sidebarRowLayout),
+  const itemsOff = useSidebarRowItemsOff();
+  const layout = withoutSidebarRowItems(
+    resolveSidebarRowLayout(useClientSettings((settings) => settings.sidebarRowLayout)),
+    itemsOff,
   );
   // Nothing moves while dragging: an insertion mark shows the drop spot, and the layout changes once
   // on drop. Positions are measured when the drag starts so the mark cannot shift its own target.
@@ -307,14 +321,19 @@ function SidebarRowLayoutEditor({
     const item = label(found.token.id);
     if (findSidebarRowToken(next, key) === null) {
       // A spacer moved to Hidden is removed, so focus goes to what now sits in its place.
-      const saved = resolveSidebarRowLayout(storedSidebarRowLayout(next))[found.line];
+      const saved = withoutSidebarRowItems(
+        resolveSidebarRowLayout(storedSidebarRowLayout(next)),
+        itemsOff,
+      )[found.line];
       focusKeyRef.current = (saved[found.index] ?? saved[found.index - 1])?.key ?? null;
       setAnnouncement(gt("Removed {item}.", { item }));
     } else {
       // Saving renumbers spacers by position, so focus the token now at the moved one's place.
       const moved = findSidebarRowToken(next, key)!;
       focusKeyRef.current =
-        resolveSidebarRowLayout(storedSidebarRowLayout(next))[moved.line][moved.index]?.key ?? key;
+        withoutSidebarRowItems(resolveSidebarRowLayout(storedSidebarRowLayout(next)), itemsOff)[
+          moved.line
+        ][moved.index]?.key ?? key;
       setAnnouncement(
         gt("{item} moved to {line}, position {position} of {count}.", {
           item,
