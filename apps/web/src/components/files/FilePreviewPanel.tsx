@@ -126,7 +126,14 @@ import {
   FileSurfaceFailure,
   FileSurfaceLoading,
 } from "./fileSurfaceChrome";
-import SourceFilePreview from "./ReadOnlySourcePreview";
+import SourceFilePreview, { type SourceSelectionHandle } from "./ReadOnlySourcePreview";
+import {
+  collapseEditorSelection,
+  editorSelectionQuote,
+  FileSelectionCite,
+  renderedMarkdownQuote,
+} from "./FileSelectionCite";
+import { quoteFromOffsets } from "./fileSelectionQuote";
 import LargeFilePreview from "./LargeFilePreview";
 import { FULL_TEXT_MAX_BYTES } from "./largeTextProtocol";
 import { resolveCenteredFileLineScrollTop } from "./fileLineReveal";
@@ -1526,6 +1533,7 @@ function FilePreviewPanelContent({
     focusEditorFromContent();
   };
   const handleEditorChangeStable = useStableCallback(handleEditorChange);
+  const sourceSelectionRef = useRef<SourceSelectionHandle>(null);
   const focusEditorOnTreeRowClickOrEnter = (event: {
     nativeEvent: Event;
     altKey: boolean;
@@ -1962,25 +1970,34 @@ function FilePreviewPanelContent({
                 <MermaidFilePreview text={file.data.contents} />
               </Suspense>
             ) : isMarkdown && renderMarkdown ? (
-              <RenderedMarkdownSurface
-                key={relativePath}
-                environmentId={environmentId}
-                cwd={cwd}
-                relativePath={relativePath}
-                threadRef={threadRef}
-                contents={file.data.contents}
-                // A refresh re-mints embedded images too; their cached URLs keep the old bytes.
-                workspaceMutationId={withRefreshRevision(workspaceMutationId, fileRefreshRevision)}
-                readOnly={
-                  file.data.truncated ||
-                  file.data.readOnly === true ||
-                  isHostFile ||
-                  !canWriteFiles ||
-                  composerDraftTarget === undefined
-                }
-                onPendingChange={onPendingChange}
-                onOpenFileLink={onOpenFileLink}
-              />
+              <FileSelectionCite
+                composerDraftTarget={composerDraftTarget}
+                filePath={relativePath}
+                capture={(range) => renderedMarkdownQuote(range, file.data?.contents ?? "")}
+              >
+                <RenderedMarkdownSurface
+                  key={relativePath}
+                  environmentId={environmentId}
+                  cwd={cwd}
+                  relativePath={relativePath}
+                  threadRef={threadRef}
+                  contents={file.data.contents}
+                  // A refresh re-mints embedded images too; their cached URLs keep the old bytes.
+                  workspaceMutationId={withRefreshRevision(
+                    workspaceMutationId,
+                    fileRefreshRevision,
+                  )}
+                  readOnly={
+                    file.data.truncated ||
+                    file.data.readOnly === true ||
+                    isHostFile ||
+                    !canWriteFiles ||
+                    composerDraftTarget === undefined
+                  }
+                  onPendingChange={onPendingChange}
+                  onOpenFileLink={onOpenFileLink}
+                />
+              </FileSelectionCite>
             ) : tableDelimiter && renderTable ? (
               <DelimitedTablePreview
                 key={`${threadRef?.threadId}:${relativePath}`}
@@ -1994,32 +2011,52 @@ function FilePreviewPanelContent({
               isHostFile ||
               !canWriteFiles ||
               composerDraftTarget === undefined ? (
-              <SourceFilePreview
-                key={`${threadRef?.threadId}:${relativePath}`}
-                name={relativePath}
-                text={file.data.contents}
-                cacheKey={projectFileCacheKey(cwd, relativePath, file.data.contents)}
-                onPostRender={fileLineReveal("codeView")}
-                wordWrap={wordWrap}
-              />
-            ) : (
-              <DiffWorkerPoolProvider>
-                <EditableFileSurface
-                  key={`${threadRef?.threadId}:${relativePath}:${resolvedTheme}`}
-                  environmentId={environmentId}
-                  projectId={projectId}
-                  cwd={cwd}
-                  relativePath={relativePath}
-                  composerDraftTarget={composerDraftTarget}
-                  contents={file.data.contents}
-                  resolvedTheme={resolvedTheme}
-                  revealRequestId={revealRequestId}
+              <FileSelectionCite
+                composerDraftTarget={composerDraftTarget}
+                filePath={relativePath}
+                capture={() => {
+                  const selected = sourceSelectionRef.current?.selected();
+                  return selected && file.data
+                    ? quoteFromOffsets(file.data.contents, selected.start, selected.end)
+                    : null;
+                }}
+              >
+                <SourceFilePreview
+                  key={`${threadRef?.threadId}:${relativePath}`}
+                  name={relativePath}
+                  text={file.data.contents}
+                  cacheKey={projectFileCacheKey(cwd, relativePath, file.data.contents)}
+                  onPostRender={fileLineReveal("codeView")}
                   wordWrap={wordWrap}
-                  onPostRender={fileLineReveal("virtualizer")}
-                  onPendingChange={onPendingChange}
-                  onEditorChange={handleEditorChangeStable}
+                  selectionRef={sourceSelectionRef}
                 />
-              </DiffWorkerPoolProvider>
+              </FileSelectionCite>
+            ) : (
+              <FileSelectionCite
+                composerDraftTarget={composerDraftTarget}
+                filePath={relativePath}
+                editing
+                capture={() => editorSelectionQuote(fileEditorRef.current)}
+                onCited={() => collapseEditorSelection(fileEditorRef.current)}
+              >
+                <DiffWorkerPoolProvider>
+                  <EditableFileSurface
+                    key={`${threadRef?.threadId}:${relativePath}:${resolvedTheme}`}
+                    environmentId={environmentId}
+                    projectId={projectId}
+                    cwd={cwd}
+                    relativePath={relativePath}
+                    composerDraftTarget={composerDraftTarget}
+                    contents={file.data.contents}
+                    resolvedTheme={resolvedTheme}
+                    revealRequestId={revealRequestId}
+                    wordWrap={wordWrap}
+                    onPostRender={fileLineReveal("virtualizer")}
+                    onPendingChange={onPendingChange}
+                    onEditorChange={handleEditorChangeStable}
+                  />
+                </DiffWorkerPoolProvider>
+              </FileSelectionCite>
             )
           ) : null}
         </div>

@@ -286,6 +286,16 @@ export class SourceSelection {
     this.#draw(root, mounted);
   }
 
+  /** UpComputer: the selection as ordered offsets into the text, past the mounted rows too. */
+  selected(root: ShadowRoot, text: string) {
+    this.#use(text);
+    this.#read(root, false);
+    if (!this.#ends) return undefined;
+    const start = Math.min(this.#ends.anchor, this.#ends.focus);
+    const end = Math.max(this.#ends.anchor, this.#ends.focus);
+    return start === end ? undefined : { start, end };
+  }
+
   /** The text to copy when the browser's own copy would miss part of it, else `undefined`. */
   copy(root: ShadowRoot, text: string) {
     this.#use(text);
