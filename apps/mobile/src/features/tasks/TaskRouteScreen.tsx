@@ -11,7 +11,7 @@ import {
 } from "@t3tools/tasks-contracts/v1";
 import { msg, useGT, useMessages } from "gt-react-native";
 import { useRef, useState } from "react";
-import { Pressable, View, type ScrollViewInstance } from "react-native";
+import { Platform, Pressable, View, type ScrollViewInstance } from "react-native";
 
 import { ProjectFavicon } from "../../components/ProjectFavicon";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
@@ -119,6 +119,9 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
   const archived = task?.archivedAt != null;
   const scrollRef = useRef<ScrollViewInstance>(null);
   const scrolledToRuns = useRef(params.runStatus === undefined);
+  // Android's bar shows the title once the page's own title has scrolled under it.
+  const [titleBottom, setTitleBottom] = useState(0);
+  const [titleUnderBar, setTitleUnderBar] = useState(false);
 
   const updateTask = async (field: string, update: Omit<TaskUpdateInput, "id">) => {
     if (!task) return false;
@@ -183,7 +186,7 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
     <View className="flex-1 bg-screen">
       <AppBar
         title={task?.title ?? params.title ?? gt("Task")}
-        hideTitle
+        hideTitle={Platform.OS !== "android" || !titleUnderBar}
         onBack={layout.usesSplitView ? undefined : returnToList}
         menus={[
           {
@@ -237,6 +240,15 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
           contentInsetAdjustmentBehavior="automatic"
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets
+          scrollEventThrottle={Platform.OS === "android" ? 32 : undefined}
+          onScroll={
+            Platform.OS === "android"
+              ? (event) => {
+                  const under = titleBottom > 0 && event.nativeEvent.contentOffset.y > titleBottom;
+                  if (under !== titleUnderBar) setTitleUnderBar(under);
+                }
+              : undefined
+          }
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -278,7 +290,17 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
             )
           ) : (
             <View className="gap-2">
-              <View className="gap-1.5 px-1 pb-2">
+              <View
+                className="gap-1.5 px-1 pb-2"
+                onLayout={
+                  Platform.OS === "android"
+                    ? (event) => {
+                        const { y, height } = event.nativeEvent.layout;
+                        setTitleBottom(y + height);
+                      }
+                    : undefined
+                }
+              >
                 <TaskTitleField
                   key={`${task.id}:title`}
                   value={task.title}

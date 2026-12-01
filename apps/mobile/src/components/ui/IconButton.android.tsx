@@ -71,7 +71,12 @@ export function IconButton(props: IconButtonProps) {
       {/* Keep RN SVG measurement outside Compose; the native button owns touch and ripple. */}
       <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
         <SymbolView
-          name={props.icon === "ellipsis" ? { ios: "ellipsis", android: "more_vert" } : props.icon}
+          // Material's overflow is vertical; iOS menus pass the horizontal dots.
+          name={
+            props.icon === "ellipsis" || props.icon === "up.more-horizontal"
+              ? { ios: "ellipsis", android: "more_vert" }
+              : props.icon
+          }
           size={iconSize}
           tintColorClassName={iconTint}
           type="monochrome"
