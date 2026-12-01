@@ -217,6 +217,7 @@ export function ThreadSidePanel(props: {
               accessibilityLabel={gt("Close")}
               onPress={closePanel}
               hitSlop={4}
+              android_ripple={{ borderless: true, radius: 24 }}
               className="active:opacity-60"
             >
               <GlassCapsule>

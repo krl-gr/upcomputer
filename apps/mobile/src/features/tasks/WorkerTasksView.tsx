@@ -5,7 +5,7 @@ import type { EnvironmentId } from "@t3tools/contracts";
 import type { ScopedTaskListItem } from "@t3tools/tasks-client/state/taskPages";
 import { CURRENT_TASK_WORKFLOW_VERSION } from "@t3tools/tasks-contracts/v1";
 import { useGT, useMessages } from "gt-react-native";
-import { use, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Keyboard, Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -22,7 +22,7 @@ import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { useNativeColumnLayoutMetrics } from "../../native/native-layout-metrics";
 import { useProjects } from "../../state/entities";
 import {
-  SelectsDetailOverPageContext,
+  useSelectsDetailOverPage,
   useSelectWorkspaceDetail,
 } from "../layout/workspace/useSelectWorkspaceDetail";
 import { useWorkspaceTabs } from "../layout/workspace/WorkspaceTabsContext";
@@ -139,7 +139,7 @@ export function WorkerTasksView(props: {
   });
 
   const selectDetail = useSelectWorkspaceDetail();
-  const overPage = use(SelectsDetailOverPageContext) && Platform.OS === "ios";
+  const overPage = useSelectsDetailOverPage();
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const selectTask = (task: ScopedTaskListItem, runStatus?: string) => {
     Keyboard.dismiss();
