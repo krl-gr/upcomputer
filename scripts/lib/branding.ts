@@ -74,9 +74,15 @@ const MOBILE_APP_ARGUMENT_RULE: CopyRule = {
   replacement: 'app: "Up.computer"',
 };
 
+/**
+ * The app's native strings (Kotlin, Swift): photo album names, alerts, clipboard labels. Only the
+ * phrase rules apply there; "T3" alone in native logs and task names is internal.
+ */
+const NATIVE_COPY_FILE = /^apps\/mobile\/modules\/.+\.(kt|swift)$/;
+
 // Catalogs also carry shared packages' copy, which the app rule does not rebrand at its source.
 const isMobileFile = (path: string): boolean =>
-  path.startsWith("apps/mobile/") && !TRANSLATION_FILE.test(path);
+  path.startsWith("apps/mobile/") && !TRANSLATION_FILE.test(path) && !NATIVE_COPY_FILE.test(path);
 
 export const COPY_RULES: ReadonlyArray<CopyRule> = [
   REMOTE_COMMAND_RULE,
@@ -160,7 +166,7 @@ const COPY_EXCLUDED = [
 ] as const;
 
 export function isCopyFile(path: string): boolean {
-  if (TRANSLATION_FILE.test(path)) return true;
+  if (TRANSLATION_FILE.test(path) || NATIVE_COPY_FILE.test(path)) return true;
   return (
     COPY_ROOTS.some((root) => path === root || path.startsWith(root)) &&
     COPY_EXTENSIONS.test(path) &&

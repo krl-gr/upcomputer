@@ -78,7 +78,8 @@ record.
 - **Copy:** `scripts/apply-branding.ts` rewrites "T3 Code" to "Up.computer", "T3 Connect" to
   "UpComputer Connect", a few "T3 thread/server/home" phrases, and the bare "T3" in the HTML
   render tools' descriptions and errors, in the web app, desktop shell, server, shared packages and
-  the relay's push text. Rules, scope and the protocol lines it keeps are in
+  the relay's push text, and the app's native Kotlin and Swift strings (phrases only: a bare "T3"
+  in native logs stays). Rules, scope and the protocol lines it keeps are in
   `scripts/lib/branding.ts`. Comments are left as upstream wrote them.
 - **User docs:** the same pass rewrites `docs/user`, plus `~/.t3` to `~/.upcomputer`, app.t3.codes
   to app.up.computer and the `t3` command to `up`. Upstream's install scripts, package managers
