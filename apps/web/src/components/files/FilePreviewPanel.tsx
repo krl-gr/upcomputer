@@ -126,7 +126,8 @@ import {
   FileSurfaceFailure,
   FileSurfaceLoading,
 } from "./fileSurfaceChrome";
-import SourceFilePreview from "./ReadOnlySourcePreview";
+import SourceFilePreview, { type SourceSelectionHandle } from "./ReadOnlySourcePreview";
+import { FileSelectionCite } from "./FileSelectionCite";
 import LargeFilePreview from "./LargeFilePreview";
 import { FULL_TEXT_MAX_BYTES } from "./largeTextProtocol";
 import { resolveCenteredFileLineScrollTop } from "./fileLineReveal";
@@ -1509,6 +1510,9 @@ function FilePreviewPanelContent({
   });
   const contentFocusRef = useRef<HTMLDivElement>(null);
   const fileEditorRef = useRef<FileEditor | null>(null);
+  const [citeEditor, setCiteEditor] = useState<FileEditor | null>(null);
+  const [citeViewport, setCiteViewport] = useState<HTMLDivElement | null>(null);
+  const sourceSelectionRef = useRef<SourceSelectionHandle>(null);
   const focusEditorFromContent = () => {
     const editor = fileEditorRef.current;
     if (!editor || document.activeElement !== contentFocusRef.current) return;
@@ -1523,6 +1527,7 @@ function FilePreviewPanelContent({
   };
   const handleEditorChange = (editor: FileEditor | null) => {
     fileEditorRef.current = editor;
+    setCiteEditor(editor);
     focusEditorFromContent();
   };
   const handleEditorChangeStable = useStableCallback(handleEditorChange);
@@ -1813,6 +1818,7 @@ function FilePreviewPanelContent({
       ) : null}
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <div
+          ref={setCiteViewport}
           className={cn("min-w-0 flex-1 flex-col overflow-hidden", previewPath ? "flex" : "hidden")}
         >
           {mayOpenEditor ? (
@@ -2001,6 +2007,7 @@ function FilePreviewPanelContent({
                 cacheKey={projectFileCacheKey(cwd, relativePath, file.data.contents)}
                 onPostRender={fileLineReveal("codeView")}
                 wordWrap={wordWrap}
+                selectionRef={sourceSelectionRef}
               />
             ) : (
               <DiffWorkerPoolProvider>
@@ -2022,6 +2029,14 @@ function FilePreviewPanelContent({
               </DiffWorkerPoolProvider>
             )
           ) : null}
+          <FileSelectionCite
+            viewport={citeViewport}
+            composerDraftTarget={composerDraftTarget}
+            filePath={relativePath}
+            contents={showsLargeText ? undefined : file.data?.contents}
+            editor={citeEditor}
+            sourceSelection={sourceSelectionRef}
+          />
         </div>
         {showExplorer ? (
           <FileExplorerPane resizable={Boolean(previewPath)}>

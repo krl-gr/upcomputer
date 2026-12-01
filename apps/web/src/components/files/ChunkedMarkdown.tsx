@@ -254,9 +254,14 @@ export function ChunkedMarkdown(props: {
               </div>
             );
           }
+          // UpComputer: where the piece sits in the file, for citing text selected in it.
+          const source = {
+            "data-markdown-source-start": item.start,
+            "data-markdown-source-end": item.start + item.chunk.text.length,
+          };
           if (item.chunk.text.length > LARGE_MARKDOWN_CHUNK_MAX_CHARS) {
             return (
-              <div className="pb-5">
+              <div className="pb-5" {...source}>
                 {/* One block this long (a huge fence or HTML block) is too slow to parse. */}
                 <pre className="mx-auto max-w-4xl overflow-x-auto px-6 font-mono text-xs whitespace-pre">
                   {item.chunk.text}
@@ -277,7 +282,7 @@ export function ChunkedMarkdown(props: {
                 ? CHUNK_FOOTNOTES_OMIT
                 : undefined;
           return (
-            <div className="pb-5">
+            <div className="pb-5" {...source}>
               <FileMarkdownPreview
                 text={prepared.text}
                 cwd={props.cwd}

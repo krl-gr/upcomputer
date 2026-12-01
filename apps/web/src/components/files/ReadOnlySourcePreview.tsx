@@ -1,6 +1,14 @@
 import type { CodeViewItem, File as FileInstance, FileDiff, PostRenderPhase } from "@pierre/diffs";
 import type { FileOptions } from "@pierre/diffs/react";
-import { type ClipboardEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
+import {
+  type ClipboardEvent,
+  type KeyboardEvent,
+  type Ref,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 
 import { StyledDiffCodeView } from "~/components/diffs/StyledDiffCodeView";
 import { useClientSettings } from "~/hooks/useSettings";
@@ -38,6 +46,10 @@ const READ_ONLY_SOURCE_UNSAFE_CSS = `${FILE_LINK_REVEAL_UNSAFE_CSS}
 }
 `;
 
+export interface SourceSelectionHandle {
+  selected(): { readonly start: number; readonly end: number } | undefined;
+}
+
 export default function ReadOnlySourcePreview(props: {
   readonly name: string;
   readonly text: string;
@@ -47,6 +59,8 @@ export default function ReadOnlySourcePreview(props: {
   readonly wordWrap?: boolean;
   /** Files with more lines than this render without highlighting; omitted keeps Pierre's limit. */
   readonly tokenizeMaxLength?: number;
+  /** UpComputer: reads the selection as offsets into `text`, for citing it. */
+  readonly selectionRef?: Ref<SourceSelectionHandle>;
 }) {
   const resolvedTheme = useRenderedAppearance();
   const defaultWordWrap = useClientSettings((settings) => settings.wordWrap);
@@ -54,6 +68,12 @@ export default function ReadOnlySourcePreview(props: {
   const { text, onPostRender } = props;
   const wrapper = useRef<HTMLDivElement>(null);
   const [selection] = useState(() => new SourceSelection());
+  useImperativeHandle(props.selectionRef, () => ({
+    selected: () => {
+      const root = wrapper.current?.querySelector("diffs-container")?.shadowRoot;
+      return root ? selection.selected(root, text) : undefined;
+    },
+  }));
   // CodeView only re-renders a reused item when its version changes; bump it as streaming or
   // refreshed files update text without remounting and losing scroll position.
   const [sourceRevision, setSourceRevision] = useState({
