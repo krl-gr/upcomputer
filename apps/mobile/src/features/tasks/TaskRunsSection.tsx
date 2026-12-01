@@ -3,9 +3,11 @@ import type { EnvironmentId } from "@t3tools/contracts";
 import { canStopRun } from "@t3tools/tasks-client/runs/taskRuns";
 import type { TaskAgentRun } from "@t3tools/tasks-contracts/v1";
 import { useGT, useMessages } from "gt-react-native";
-import { Pressable, View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
+import { useResolveClassNames } from "uniwind";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
+import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 import * as Dialog from "../../components/ui/Dialog";
 import { Menu } from "../../components/ui/Menu";
@@ -113,6 +115,7 @@ function TaskRunRow(props: {
   const gt = useGT();
   const messages = useMessages();
   const navigation = useNavigation();
+  const ripple = useResolveClassNames("bg-subtle-strong");
   const providers = useServerConfigs().get(props.environmentId)?.providers ?? [];
   const { run } = props;
   const state = taskRunPresentation(run.status, messages);
@@ -164,8 +167,10 @@ function TaskRunRow(props: {
         accessibilityLabel={[stateLabel, worker, model, times].join(", ")}
         accessibilityHint={gt("Opens the worker's chat for this run")}
         onPress={openChat}
+        android_ripple={{ color: ripple.backgroundColor }}
         className={cn(
-          "min-h-14 min-w-0 flex-1 flex-row items-center gap-3 py-2.5 pl-4 active:bg-foreground/5",
+          "min-h-14 min-w-0 flex-1 flex-row items-center gap-3 py-2.5 pl-4",
+          Platform.OS === "android" ? undefined : "active:bg-foreground/5",
           props.canMutate ? "pr-1" : "pr-4",
         )}
       >
@@ -220,9 +225,20 @@ function TaskRunRow(props: {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={gt("Run actions, {worker}", { worker })}
-            className="size-11 items-center justify-center active:opacity-60"
+            className={cn(
+              "items-center justify-center active:opacity-60",
+              Platform.OS === "android" ? "size-12" : "size-11",
+            )}
           >
-            <UpIcon name="more-horizontal" size={19} tintColorClassName="accent-icon-muted" />
+            {Platform.OS === "android" ? (
+              <SymbolView
+                name={{ ios: "ellipsis", android: "more_vert" }}
+                size={20}
+                tintColorClassName="accent-icon-muted"
+              />
+            ) : (
+              <UpIcon name="more-horizontal" size={19} tintColorClassName="accent-icon-muted" />
+            )}
           </Pressable>
         </Menu>
       ) : null}

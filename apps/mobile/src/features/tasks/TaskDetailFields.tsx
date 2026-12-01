@@ -3,6 +3,7 @@ import { descriptionToSave, singleLineTitle, titleToSave } from "@t3tools/tasks-
 import { useGT } from "gt-react-native";
 import { Children, Fragment, isValidElement, useId, useRef, useState, type ReactNode } from "react";
 import { InputAccessoryView, Platform, Pressable, StyleSheet, View } from "react-native";
+import { useResolveClassNames } from "uniwind";
 
 import { AppText as Text, AppTextInput as TextInput } from "../../components/ui/AppText";
 import { UpIcon } from "../../components/up-icons/UpIcon";
@@ -90,6 +91,7 @@ export function DetailRow(props: {
   /** Ends a button row with a chevron. */
   readonly chevron?: boolean;
 }) {
+  const ripple = useResolveClassNames("bg-subtle-strong");
   const content = (
     <View className="min-h-11 flex-row items-center gap-3 px-4 py-2.5">
       <Text className="shrink-0 text-base text-foreground" numberOfLines={1}>
@@ -113,7 +115,8 @@ export function DetailRow(props: {
           : [props.label, props.accessibilityValue].join(", ")
       }
       onPress={props.onPress}
-      className="active:bg-foreground/5"
+      android_ripple={{ color: ripple.backgroundColor }}
+      className={Platform.OS === "android" ? undefined : "active:bg-foreground/5"}
     >
       {content}
     </Pressable>

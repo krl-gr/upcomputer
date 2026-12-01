@@ -138,6 +138,19 @@ describe("apply-branding rules", () => {
     expect(isCopyFile("apps/mobile/src/widgets/SubscriptionUsage.android.tsx")).toBe(true);
   });
 
+  it("rebrands the app's native strings but keeps T3 alone in native logs", () => {
+    const kotlin = "apps/mobile/modules/t3-native-controls/android/src/main/java/A.kt";
+    expect(isCopyFile(kotlin)).toBe(true);
+    expect(isCopyFile("apps/mobile/modules/t3-native-controls/ios/A.swift")).toBe(true);
+    expect(isCopyFile("apps/mobile/modules/t3-source-text/UPSTREAM.md")).toBe(false);
+    expect(
+      rebrandText(
+        'put(PATH, "Pictures/T3 Code"); beginBackgroundTask(withName: "T3 grace")',
+        kotlin,
+      ),
+    ).toBe('put(PATH, "Pictures/Up.computer"); beginBackgroundTask(withName: "T3 grace")');
+  });
+
   it("rewrites the HTML render tool copy", () => {
     expect(
       rebrandText(

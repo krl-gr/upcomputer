@@ -220,6 +220,7 @@ function BarButton(props: {
       disabled={props.disabled}
       onPress={props.onPress}
       hitSlop={4}
+      android_ripple={{ borderless: true, radius: 24 }}
       className="active:opacity-60"
       style={props.disabled ? { opacity: 0.4 } : undefined}
     >

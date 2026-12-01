@@ -58,7 +58,7 @@ the config.
 | ------------------------ | ----------------------------------------------------------------------------------------------- |
 | Bundle id (proposed)     | `computer.up.upcomputer.mobile`, `.dev`, `.preview`; not the desktop's id                       |
 | Android package          | the same as the bundle id per variant                                                           |
-| Android artwork          | `apps/mobile/assets/upcomputer/`, cut from the iOS icon; upstream's `assets/android-*` unused   |
+| Android artwork          | `apps/mobile/assets/upcomputer/`: the iOS disc, centred; dev and preview on other backgrounds   |
 | Extensions and app group | `<bundle id>.widgets` (widgets and Live Activities), `<bundle id>.sharing`, `group.<bundle id>` |
 | Display name             | `Up.computer`, `Up.computer Dev`, `Up.computer Preview`                                         |
 | URL schemes              | `upcomputer`, `upcomputer-dev`, `upcomputer-preview`                                            |
@@ -78,7 +78,8 @@ record.
 - **Copy:** `scripts/apply-branding.ts` rewrites "T3 Code" to "Up.computer", "T3 Connect" to
   "UpComputer Connect", a few "T3 thread/server/home" phrases, and the bare "T3" in the HTML
   render tools' descriptions and errors, in the web app, desktop shell, server, shared packages and
-  the relay's push text. Rules, scope and the protocol lines it keeps are in
+  the relay's push text, and the app's native Kotlin and Swift strings (phrases only: a bare "T3"
+  in native logs stays). Rules, scope and the protocol lines it keeps are in
   `scripts/lib/branding.ts`. Comments are left as upstream wrote them.
 - **User docs:** the same pass rewrites `docs/user`, plus `~/.t3` to `~/.upcomputer`, app.t3.codes
   to app.up.computer and the `t3` command to `up`. Upstream's install scripts, package managers

@@ -15,9 +15,15 @@ const first = (value: string | readonly string[] | undefined) =>
 
 /**
  * True inside a page's own panel, such as a chat's side panel: a row there opens its page over
- * that page on iOS, so Back returns to it instead of the workspace's list.
+ * that page, so Back returns to it instead of the workspace's list.
  */
 export const SelectsDetailOverPageContext = createContext(false);
+
+/** Over the page on iOS and on an Android phone; Android's split panes keep the detail column. */
+export function useSelectsDetailOverPage() {
+  const { layout } = useAdaptiveWorkspaceLayout();
+  return use(SelectsDetailOverPageContext) && (Platform.OS === "ios" || !layout.usesSplitView);
+}
 
 /** Starts loading a selected thread before navigation commits; see `startOpeningEnvironmentThread`. */
 export function startOpeningDetail(detail: WorkspaceDetail) {
@@ -36,7 +42,7 @@ export function startOpeningDetail(detail: WorkspaceDetail) {
 export function useSelectWorkspaceDetail() {
   const navigation = useNavigation();
   const { selectDetail } = useAdaptiveWorkspaceLayout();
-  const overPage = use(SelectsDetailOverPageContext) && Platform.OS === "ios";
+  const overPage = useSelectsDetailOverPage();
   if (overPage)
     return (detail: WorkspaceDetail, sheet?: WorkspaceDetailSheet) => {
       startOpeningDetail(detail);

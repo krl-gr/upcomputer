@@ -90,7 +90,10 @@ export interface AppBarProps {
    * avatar and the title on Android.
    */
   readonly titlePill?: AppBarTitlePill;
-  /** The page shows its own title, so the bar draws none; `title` still names it for Back's menu. */
+  /**
+   * The page shows its own title, so the bar draws none; `title` still names it for Back's menu.
+   * Android pages show it again once their own title scrolls away.
+   */
   readonly hideTitle?: boolean;
   readonly subtitle?: string | null;
   readonly actions?: ReadonlyArray<AppBarAction>;
