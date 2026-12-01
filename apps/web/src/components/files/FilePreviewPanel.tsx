@@ -1973,7 +1973,9 @@ function FilePreviewPanelContent({
               <FileSelectionCite
                 composerDraftTarget={composerDraftTarget}
                 filePath={relativePath}
-                capture={(range) => renderedMarkdownQuote(range, file.data?.contents ?? "")}
+                capture={(range) =>
+                  range ? renderedMarkdownQuote(range, file.data?.contents ?? "") : null
+                }
               >
                 <RenderedMarkdownSurface
                   key={relativePath}

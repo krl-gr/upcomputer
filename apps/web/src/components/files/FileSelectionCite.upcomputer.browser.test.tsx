@@ -100,6 +100,7 @@ describe("FileSelectionCite", () => {
 
   it("in an editor, shows Cite for a pointer selection and hides it for keys", async () => {
     state.added = [];
+    let reads = 0;
     let selected: { startLine: number; endLine: number; text: string } | null = {
       startLine: 1,
       endLine: 1,
@@ -111,15 +112,26 @@ describe("FileSelectionCite", () => {
           composerDraftTarget={thread}
           filePath="notes.txt"
           editing
-          capture={() => selected}
+          capture={() => {
+            reads += 1;
+            return selected;
+          }}
         >
-          <div contentEditable suppressContentEditableWarning className="flex-1">
+          {/* Like the file editor: it paints its own selection and prevents pointerdown, so the
+              document never holds a selection and Cite reads only the editor's model. */}
+          <div
+            contentEditable
+            suppressContentEditableWarning
+            className="flex-1"
+            onPointerDown={(event) => event.preventDefault()}
+          >
             editable text here
           </div>
         </FileSelectionCite>
       </div>,
     );
     const editable = screen.container.querySelector<HTMLElement>("[contenteditable]")!;
+    editable.focus();
     const box = editable.getBoundingClientRect();
     const frame = window.frameElement?.getBoundingClientRect();
     const mouse = (type: "mousePressed" | "mouseMoved" | "mouseReleased", x: number) =>
@@ -140,9 +152,7 @@ describe("FileSelectionCite", () => {
     await userEvent.keyboard("{Shift>}{ArrowRight}{/Shift}");
     await expect.element(citeButton()).not.toBeInTheDocument();
 
-    // Tab stays the editor's: it does not move focus onto a Cite button. A press inside the old
-    // selection would drag its text, so the new drag starts from a collapsed one.
-    document.getSelection()!.removeAllRanges();
+    // Tab stays the editor's: it does not move focus onto a Cite button.
     await mouse("mousePressed", 1);
     await mouse("mouseMoved", 40);
     await mouse("mouseReleased", 40);
@@ -150,8 +160,14 @@ describe("FileSelectionCite", () => {
     await userEvent.keyboard("{Tab}");
     expect(document.activeElement?.closest("button")).toBeNull();
     await expect.element(citeButton()).not.toBeInTheDocument();
+
+    // A click that leaves no selection in the editor shows nothing.
     selected = null;
-    document.getSelection()!.removeAllRanges();
+    const readsBefore = reads;
+    await mouse("mousePressed", 1);
+    await mouse("mouseReleased", 1);
+    await vi.waitFor(() => expect(reads).toBeGreaterThan(readsBefore));
+    await expect.element(citeButton()).not.toBeInTheDocument();
   });
 
   it("maps a selection in rendered Markdown back to its source lines", async () => {

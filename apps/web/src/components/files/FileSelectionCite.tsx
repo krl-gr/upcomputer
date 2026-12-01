@@ -65,8 +65,11 @@ export function FileSelectionCite({
   composerDraftTarget: ScopedThreadRef | DraftId | undefined;
   filePath: string;
   editing?: boolean;
-  /** Reads the selection; called only while the document's selection lies in this surface. */
-  capture: (range: Range) => FileQuote | null;
+  /**
+   * Reads the selection: the document's range when it lies in this surface, or null in an editor,
+   * which keeps its selection in its own model.
+   */
+  capture: (range: Range | null) => FileQuote | null;
   /** Clears the surface's selection after citing; defaults to the document's selection. */
   onCited?: () => void;
   children: ReactNode;
@@ -91,13 +94,68 @@ export function FileSelectionCite({
     toolbar.style.top = `${Math.max(8, Math.min(selection.position.y, window.innerHeight - rect.height - 8))}px`;
   }, [selection]);
 
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to editor pointer and key events to track the editor's own selection
+  useEffect(() => {
+    if (!viewport || composerDraftTarget === undefined || !editing) return;
+    const view = viewport.ownerDocument.defaultView!;
+    const clear = () => setSelection(null);
+    let pressed = false;
+    let frame: number | null = null;
+    const isToolbar = (target: EventTarget | null) =>
+      toolbarRef.current?.contains(target as Node) ?? false;
+    const onPointerDown = (event: PointerEvent) => {
+      if (isToolbar(event.target)) return;
+      if (frame !== null) view.cancelAnimationFrame(frame);
+      clear();
+      pressed = event.isPrimary && event.button === 0 && viewport.contains(event.target as Node);
+    };
+    // The editor paints its own selection and prevents pointerdown, so neither the document's
+    // selection nor mouseup reports it. Its model is read once the release has settled it.
+    const onPointerUp = (event: PointerEvent) => {
+      if (!pressed || !event.isPrimary || event.button !== 0) return;
+      pressed = false;
+      const pointer = { x: event.clientX, y: event.clientY };
+      frame = view.requestAnimationFrame(() => {
+        frame = null;
+        const quote = captureSelection(null);
+        if (!quote) return;
+        setSelection({
+          quote,
+          position: resolveSelectionActionPosition({
+            bounds: viewport.getBoundingClientRect(),
+            selectionRect: null,
+            pointer,
+            viewport: { width: view.innerWidth, height: view.innerHeight },
+          }),
+        });
+      });
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!isToolbar(event.target)) clear();
+    };
+    document.addEventListener("pointerdown", onPointerDown, true);
+    view.addEventListener("pointerup", onPointerUp, true);
+    document.addEventListener("keydown", onKeyDown, true);
+    viewport.addEventListener("scroll", clear, true);
+    view.addEventListener("blur", clear);
+    view.addEventListener("resize", clear);
+    return () => {
+      if (frame !== null) view.cancelAnimationFrame(frame);
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      view.removeEventListener("pointerup", onPointerUp, true);
+      document.removeEventListener("keydown", onKeyDown, true);
+      viewport.removeEventListener("scroll", clear, true);
+      view.removeEventListener("blur", clear);
+      view.removeEventListener("resize", clear);
+    };
+  }, [captureSelection, composerDraftTarget, editing, viewport]);
+
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to document selectionchange and keydown to track text selections in the file
   useEffect(() => {
-    if (!viewport || composerDraftTarget === undefined) return;
-    let typed = false;
+    if (!viewport || composerDraftTarget === undefined || editing) return;
     const clear = () => setSelection(null);
     const update = (pointer: SelectionActionPoint | null) => {
-      const range = typed ? null : selectionRangeIn(viewport);
+      const range = selectionRangeIn(viewport);
       const quote = range ? captureSelection(range) : null;
       if (!range || !quote) {
         clear();
@@ -130,19 +188,9 @@ export function FileSelectionCite({
       onDismiss: clear,
     });
     actionsRef.current = actions;
-    const onPointerDown = () => {
-      typed = false;
-    };
     const onKeyDown = (event: KeyboardEvent) => {
       const toolbar = toolbarRef.current;
       if (toolbar?.contains(event.target as Node)) return;
-      if (editing) {
-        if (viewport.contains(event.target as Node)) {
-          typed = true;
-          clear();
-        }
-        return;
-      }
       if (
         event.key !== "Tab" ||
         event.shiftKey ||
@@ -160,11 +208,9 @@ export function FileSelectionCite({
       event.stopPropagation();
       toolbar.focus({ preventScroll: true });
     };
-    viewport.addEventListener("pointerdown", onPointerDown, true);
     document.addEventListener("keydown", onKeyDown, true);
     document.addEventListener("selectionchange", actions.selectionChanged);
     return () => {
-      viewport.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("keydown", onKeyDown, true);
       document.removeEventListener("selectionchange", actions.selectionChanged);
       actions.dispose();
