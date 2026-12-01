@@ -1,5 +1,5 @@
 import { EnvironmentId, ThreadId } from "@t3tools/contracts";
-import { useRef, type ReactNode } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { cdp, page, userEvent } from "vite-plus/test/browser";
 import "~/index.css";
@@ -28,7 +28,6 @@ vi.mock(import("~/components/DiffWorkerPoolProvider"), () => ({
 import { getSyntaxHighlighterPromise } from "~/lib/syntaxHighlighting";
 import ReadOnlySourcePreview, { type SourceSelectionHandle } from "./ReadOnlySourcePreview";
 import { FileSelectionCite, renderedMarkdownQuote } from "./FileSelectionCite";
-import { quoteFromOffsets } from "./fileSelectionQuote";
 
 const thread = {
   environmentId: EnvironmentId.make("cite-test"),
@@ -36,20 +35,47 @@ const thread = {
 };
 const text = `${Array.from({ length: 40 }, (_, index) => `const value${index + 1} = ${index + 1};`).join("\n")}\n`;
 
-function ReadOnlyCite(props: { target?: typeof thread }) {
+const noSourceSelection = { current: null };
+
+function ReadOnlyCite(props: { target?: typeof thread; text?: string; className?: string }) {
+  const contents = props.text ?? text;
   const selection = useRef<SourceSelectionHandle>(null);
+  const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
   return (
-    <div className="flex h-80 w-140 flex-col">
+    <div ref={setViewport} className={props.className ?? "flex h-80 w-140 flex-col"}>
+      <ReadOnlySourcePreview
+        name="values.ts"
+        text={contents}
+        wordWrap={false}
+        selectionRef={selection}
+      />
       <FileSelectionCite
+        viewport={viewport}
         composerDraftTarget={props.target}
         filePath="src/values.ts"
-        capture={() => {
-          const selected = selection.current?.selected();
-          return selected ? quoteFromOffsets(text, selected.start, selected.end) : null;
-        }}
-      >
-        <ReadOnlySourcePreview name="values.ts" text={text} selectionRef={selection} />
-      </FileSelectionCite>
+        contents={contents}
+        editor={null}
+        sourceSelection={selection}
+      />
+    </div>
+  );
+}
+
+type CiteEditor = NonNullable<Parameters<typeof FileSelectionCite>[0]["editor"]>;
+
+function EditorCite(props: { editor: CiteEditor; children: ReactNode }) {
+  const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
+  return (
+    <div ref={setViewport} className="flex h-40 w-100 flex-col">
+      {props.children}
+      <FileSelectionCite
+        viewport={viewport}
+        composerDraftTarget={thread}
+        filePath="notes.txt"
+        contents="editable text here"
+        editor={props.editor}
+        sourceSelection={noSourceSelection}
+      />
     </div>
   );
 }
@@ -98,37 +124,79 @@ describe("FileSelectionCite", () => {
     expect(document.getSelection()?.isCollapsed).toBe(true);
   });
 
+  it("cites lines past the rendered window of a long file", async () => {
+    state.added = [];
+    const long = `${Array.from({ length: 400 }, (_, index) => `line ${index + 1}`).join("\n")}\n`;
+    await getSyntaxHighlighterPromise("typescript");
+    await using screen = await render(
+      <ReadOnlyCite target={thread} text={long} className="flex h-100 w-140 flex-col" />,
+    );
+    const root = screen.container.querySelector("diffs-container")!.shadowRoot!;
+    const rows = () => root.querySelectorAll("[data-line]");
+    await vi.waitFor(() => expect(rows()[0]?.textContent).toBe("line 1"));
+
+    await userEvent.click(rows()[2]!.querySelector("span")!, { position: { x: 1, y: 5 } });
+    const scroller = screen.container.querySelector(".file-preview-virtualizer")!;
+    scroller.scrollTop = scroller.scrollHeight;
+    // Line 3, where the selection starts, is no longer rendered.
+    await vi.waitFor(() => expect(rows()[0]?.textContent).not.toBe("line 1"));
+    const lastRow = [...rows()].findLast((row) => row.querySelector("span") !== null)!;
+    await userEvent.click(lastRow.querySelector("span")!, {
+      position: { x: 1, y: 5 },
+      modifiers: ["Shift"],
+    });
+    const endLine = Number(lastRow.textContent!.replace("line ", ""));
+    expect(endLine).toBeGreaterThan(350);
+
+    await expect.element(citeButton()).toBeVisible();
+    await userEvent.click(citeButton());
+
+    // The selection ends at the start of the clicked row, so that row's line break ends the quote.
+    expect(state.added).toHaveLength(1);
+    expect(state.added[0]!.comment).toMatchObject({
+      startIndex: 2,
+      endIndex: endLine - 2,
+      rangeLabel: `L3 to L${endLine - 1}`,
+      diff: long.slice(long.indexOf("line 3\n"), long.indexOf(`line ${endLine}\n`) - 1),
+    });
+  });
+
   it("in an editor, shows Cite for a pointer selection and hides it for keys", async () => {
     state.added = [];
     let reads = 0;
-    let selected: { startLine: number; endLine: number; text: string } | null = {
-      startLine: 1,
-      endLine: 1,
-      text: "editable",
-    };
+    let selected: { start: number; end: number } | null = { start: 0, end: "editable".length };
+    const editorText = "editable text here";
+    const editor = {
+      getText: () => editorText,
+      getViewState: () => {
+        reads += 1;
+        return {
+          selections: selected
+            ? [
+                {
+                  start: { line: 0, character: selected.start },
+                  end: { line: 0, character: selected.end },
+                  direction: "forward",
+                },
+              ]
+            : [],
+        };
+      },
+      setSelections: () => {},
+    } as unknown as CiteEditor;
     await using screen = await render(
-      <div className="flex h-40 w-100 flex-col">
-        <FileSelectionCite
-          composerDraftTarget={thread}
-          filePath="notes.txt"
-          editing
-          capture={() => {
-            reads += 1;
-            return selected;
-          }}
+      <EditorCite editor={editor}>
+        {/* Like the file editor: it paints its own selection and prevents pointerdown, so the
+            document never holds a selection and Cite reads only the editor's model. */}
+        <div
+          contentEditable
+          suppressContentEditableWarning
+          className="flex-1"
+          onPointerDown={(event) => event.preventDefault()}
         >
-          {/* Like the file editor: it paints its own selection and prevents pointerdown, so the
-              document never holds a selection and Cite reads only the editor's model. */}
-          <div
-            contentEditable
-            suppressContentEditableWarning
-            className="flex-1"
-            onPointerDown={(event) => event.preventDefault()}
-          >
-            editable text here
-          </div>
-        </FileSelectionCite>
-      </div>,
+          {editorText}
+        </div>
+      </EditorCite>,
     );
     const editable = screen.container.querySelector<HTMLElement>("[contenteditable]")!;
     editable.focus();

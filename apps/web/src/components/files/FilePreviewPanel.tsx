@@ -127,13 +127,7 @@ import {
   FileSurfaceLoading,
 } from "./fileSurfaceChrome";
 import SourceFilePreview, { type SourceSelectionHandle } from "./ReadOnlySourcePreview";
-import {
-  collapseEditorSelection,
-  editorSelectionQuote,
-  FileSelectionCite,
-  renderedMarkdownQuote,
-} from "./FileSelectionCite";
-import { quoteFromOffsets } from "./fileSelectionQuote";
+import { FileSelectionCite } from "./FileSelectionCite";
 import LargeFilePreview from "./LargeFilePreview";
 import { FULL_TEXT_MAX_BYTES } from "./largeTextProtocol";
 import { resolveCenteredFileLineScrollTop } from "./fileLineReveal";
@@ -1516,6 +1510,9 @@ function FilePreviewPanelContent({
   });
   const contentFocusRef = useRef<HTMLDivElement>(null);
   const fileEditorRef = useRef<FileEditor | null>(null);
+  const [citeEditor, setCiteEditor] = useState<FileEditor | null>(null);
+  const [citeViewport, setCiteViewport] = useState<HTMLDivElement | null>(null);
+  const sourceSelectionRef = useRef<SourceSelectionHandle>(null);
   const focusEditorFromContent = () => {
     const editor = fileEditorRef.current;
     if (!editor || document.activeElement !== contentFocusRef.current) return;
@@ -1530,10 +1527,10 @@ function FilePreviewPanelContent({
   };
   const handleEditorChange = (editor: FileEditor | null) => {
     fileEditorRef.current = editor;
+    setCiteEditor(editor);
     focusEditorFromContent();
   };
   const handleEditorChangeStable = useStableCallback(handleEditorChange);
-  const sourceSelectionRef = useRef<SourceSelectionHandle>(null);
   const focusEditorOnTreeRowClickOrEnter = (event: {
     nativeEvent: Event;
     altKey: boolean;
@@ -1821,6 +1818,7 @@ function FilePreviewPanelContent({
       ) : null}
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <div
+          ref={setCiteViewport}
           className={cn("min-w-0 flex-1 flex-col overflow-hidden", previewPath ? "flex" : "hidden")}
         >
           {mayOpenEditor ? (
@@ -1970,36 +1968,25 @@ function FilePreviewPanelContent({
                 <MermaidFilePreview text={file.data.contents} />
               </Suspense>
             ) : isMarkdown && renderMarkdown ? (
-              <FileSelectionCite
-                composerDraftTarget={composerDraftTarget}
-                filePath={relativePath}
-                capture={(range) =>
-                  range ? renderedMarkdownQuote(range, file.data?.contents ?? "") : null
+              <RenderedMarkdownSurface
+                key={relativePath}
+                environmentId={environmentId}
+                cwd={cwd}
+                relativePath={relativePath}
+                threadRef={threadRef}
+                contents={file.data.contents}
+                // A refresh re-mints embedded images too; their cached URLs keep the old bytes.
+                workspaceMutationId={withRefreshRevision(workspaceMutationId, fileRefreshRevision)}
+                readOnly={
+                  file.data.truncated ||
+                  file.data.readOnly === true ||
+                  isHostFile ||
+                  !canWriteFiles ||
+                  composerDraftTarget === undefined
                 }
-              >
-                <RenderedMarkdownSurface
-                  key={relativePath}
-                  environmentId={environmentId}
-                  cwd={cwd}
-                  relativePath={relativePath}
-                  threadRef={threadRef}
-                  contents={file.data.contents}
-                  // A refresh re-mints embedded images too; their cached URLs keep the old bytes.
-                  workspaceMutationId={withRefreshRevision(
-                    workspaceMutationId,
-                    fileRefreshRevision,
-                  )}
-                  readOnly={
-                    file.data.truncated ||
-                    file.data.readOnly === true ||
-                    isHostFile ||
-                    !canWriteFiles ||
-                    composerDraftTarget === undefined
-                  }
-                  onPendingChange={onPendingChange}
-                  onOpenFileLink={onOpenFileLink}
-                />
-              </FileSelectionCite>
+                onPendingChange={onPendingChange}
+                onOpenFileLink={onOpenFileLink}
+              />
             ) : tableDelimiter && renderTable ? (
               <DelimitedTablePreview
                 key={`${threadRef?.threadId}:${relativePath}`}
@@ -2013,54 +2000,43 @@ function FilePreviewPanelContent({
               isHostFile ||
               !canWriteFiles ||
               composerDraftTarget === undefined ? (
-              <FileSelectionCite
-                composerDraftTarget={composerDraftTarget}
-                filePath={relativePath}
-                capture={() => {
-                  const selected = sourceSelectionRef.current?.selected();
-                  return selected && file.data
-                    ? quoteFromOffsets(file.data.contents, selected.start, selected.end)
-                    : null;
-                }}
-              >
-                <SourceFilePreview
-                  key={`${threadRef?.threadId}:${relativePath}`}
-                  name={relativePath}
-                  text={file.data.contents}
-                  cacheKey={projectFileCacheKey(cwd, relativePath, file.data.contents)}
-                  onPostRender={fileLineReveal("codeView")}
-                  wordWrap={wordWrap}
-                  selectionRef={sourceSelectionRef}
-                />
-              </FileSelectionCite>
+              <SourceFilePreview
+                key={`${threadRef?.threadId}:${relativePath}`}
+                name={relativePath}
+                text={file.data.contents}
+                cacheKey={projectFileCacheKey(cwd, relativePath, file.data.contents)}
+                onPostRender={fileLineReveal("codeView")}
+                wordWrap={wordWrap}
+                selectionRef={sourceSelectionRef}
+              />
             ) : (
-              <FileSelectionCite
-                composerDraftTarget={composerDraftTarget}
-                filePath={relativePath}
-                editing
-                capture={() => editorSelectionQuote(fileEditorRef.current)}
-                onCited={() => collapseEditorSelection(fileEditorRef.current)}
-              >
-                <DiffWorkerPoolProvider>
-                  <EditableFileSurface
-                    key={`${threadRef?.threadId}:${relativePath}:${resolvedTheme}`}
-                    environmentId={environmentId}
-                    projectId={projectId}
-                    cwd={cwd}
-                    relativePath={relativePath}
-                    composerDraftTarget={composerDraftTarget}
-                    contents={file.data.contents}
-                    resolvedTheme={resolvedTheme}
-                    revealRequestId={revealRequestId}
-                    wordWrap={wordWrap}
-                    onPostRender={fileLineReveal("virtualizer")}
-                    onPendingChange={onPendingChange}
-                    onEditorChange={handleEditorChangeStable}
-                  />
-                </DiffWorkerPoolProvider>
-              </FileSelectionCite>
+              <DiffWorkerPoolProvider>
+                <EditableFileSurface
+                  key={`${threadRef?.threadId}:${relativePath}:${resolvedTheme}`}
+                  environmentId={environmentId}
+                  projectId={projectId}
+                  cwd={cwd}
+                  relativePath={relativePath}
+                  composerDraftTarget={composerDraftTarget}
+                  contents={file.data.contents}
+                  resolvedTheme={resolvedTheme}
+                  revealRequestId={revealRequestId}
+                  wordWrap={wordWrap}
+                  onPostRender={fileLineReveal("virtualizer")}
+                  onPendingChange={onPendingChange}
+                  onEditorChange={handleEditorChangeStable}
+                />
+              </DiffWorkerPoolProvider>
             )
           ) : null}
+          <FileSelectionCite
+            viewport={citeViewport}
+            composerDraftTarget={composerDraftTarget}
+            filePath={relativePath}
+            contents={showsLargeText ? undefined : file.data?.contents}
+            editor={citeEditor}
+            sourceSelection={sourceSelectionRef}
+          />
         </div>
         {showExplorer ? (
           <FileExplorerPane resizable={Boolean(previewPath)}>

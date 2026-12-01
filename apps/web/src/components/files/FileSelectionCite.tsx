@@ -1,7 +1,7 @@
 import { COMPOSER_CONTEXT_REVIEW_DIFF_MAX_CHARS, type ScopedThreadRef } from "@t3tools/contracts";
 import { useGT } from "gt-react";
 import { QuoteIcon } from "lucide-react";
-import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Editor } from "@pierre/diffs/edit";
 
@@ -22,6 +22,7 @@ import {
   quoteFromOffsets,
   quoteFromRenderedMarkdown,
 } from "./fileSelectionQuote";
+import type { SourceSelectionHandle } from "./ReadOnlySourcePreview";
 
 /**
  * The document's selection as a live range, when it lies inside `viewport`. A file renders in a
@@ -49,39 +50,48 @@ function selectionRangeIn(viewport: HTMLElement): Range | null {
   return range;
 }
 
+type FileEditor = Pick<Editor, "getText" | "getViewState" | "setSelections">;
+
 /**
  * The floating Cite action for text selected in a file. It puts the selection into the composer
- * as a file and line chip. `editing` keeps it out of the way while typing: only a pointer
- * selection shows it, a key press hides it, and Tab stays the editor's.
+ * as a file and line chip. It reads whichever surface is mounted in `viewport`: the editor, the
+ * read-only source view, or rendered Markdown. In the editor it keeps out of the way of typing:
+ * only a pointer selection shows it, a key press hides it, and Tab stays the editor's.
  */
 export function FileSelectionCite({
+  viewport,
   composerDraftTarget,
   filePath,
-  editing = false,
-  capture,
-  onCited,
-  children,
+  contents,
+  editor,
+  sourceSelection,
 }: {
+  viewport: HTMLElement | null;
   composerDraftTarget: ScopedThreadRef | DraftId | undefined;
-  filePath: string;
-  editing?: boolean;
-  /**
-   * Reads the selection: the document's range when it lies in this surface, or null in an editor,
-   * which keeps its selection in its own model.
-   */
-  capture: (range: Range | null) => FileQuote | null;
-  /** Clears the surface's selection after citing; defaults to the document's selection. */
-  onCited?: () => void;
-  children: ReactNode;
+  filePath: string | null;
+  /** The file's text, or undefined when the view holds only part of it. */
+  contents: string | undefined;
+  editor: FileEditor | null;
+  sourceSelection: RefObject<SourceSelectionHandle | null>;
 }) {
-  const [viewport, setViewport] = useState<HTMLDivElement | null>(null);
+  const editing = editor !== null;
+  const active = composerDraftTarget !== undefined && filePath !== null && contents !== undefined;
   const [selection, setSelection] = useState<{
     quote: FileQuote;
     position: SelectionActionPoint;
   } | null>(null);
   const toolbarRef = useRef<HTMLButtonElement>(null);
   const actionsRef = useRef<ReturnType<typeof observeSelectionActions> | null>(null);
-  const captureSelection = useStableCallback(capture);
+  const captureSelection = useStableCallback((range: Range | null): FileQuote | null => {
+    if (contents === undefined) return null;
+    if (editor) return editorSelectionQuote(editor);
+    const handle = sourceSelection.current;
+    if (handle) {
+      const selected = handle.selected();
+      return selected ? quoteFromOffsets(contents, selected.start, selected.end) : null;
+    }
+    return range ? renderedMarkdownQuote(range, contents) : null;
+  });
   const addReviewComment = useComposerDraftStore((store) => store.addReviewComment);
   const gt = useGT();
 
@@ -96,7 +106,7 @@ export function FileSelectionCite({
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to editor pointer and key events to track the editor's own selection
   useEffect(() => {
-    if (!viewport || composerDraftTarget === undefined || !editing) return;
+    if (!viewport || !active || !editing) return;
     const view = viewport.ownerDocument.defaultView!;
     const clear = () => setSelection(null);
     let pressed = false;
@@ -148,11 +158,11 @@ export function FileSelectionCite({
       view.removeEventListener("blur", clear);
       view.removeEventListener("resize", clear);
     };
-  }, [captureSelection, composerDraftTarget, editing, viewport]);
+  }, [active, captureSelection, editing, viewport]);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to document selectionchange and keydown to track text selections in the file
   useEffect(() => {
-    if (!viewport || composerDraftTarget === undefined || editing) return;
+    if (!viewport || !active || editing) return;
     const clear = () => setSelection(null);
     const update = (pointer: SelectionActionPoint | null) => {
       const range = selectionRangeIn(viewport);
@@ -216,7 +226,7 @@ export function FileSelectionCite({
       actions.dispose();
       actionsRef.current = null;
     };
-  }, [captureSelection, composerDraftTarget, editing, viewport]);
+  }, [active, captureSelection, editing, viewport]);
 
   const tooLong =
     selection !== null && selection.quote.text.length > COMPOSER_CONTEXT_REVIEW_DIFF_MAX_CHARS;
@@ -225,7 +235,7 @@ export function FileSelectionCite({
     setSelection(null);
   };
   const cite = () => {
-    if (!selection || tooLong || composerDraftTarget === undefined) return;
+    if (!selection || tooLong || composerDraftTarget === undefined || filePath === null) return;
     const { quote } = selection;
     addReviewComment(composerDraftTarget, {
       ...buildFileReviewComment({
@@ -238,47 +248,42 @@ export function FileSelectionCite({
       }),
       diff: quote.text,
     });
-    if (onCited) onCited();
+    if (editor) collapseEditorSelection(editor);
     else document.getSelection()?.removeAllRanges();
     dismiss();
   };
 
-  return (
-    <div ref={setViewport} className="flex min-h-0 min-w-0 flex-1 flex-col">
-      {children}
-      {selection
-        ? createPortal(
-            <Button
-              ref={toolbarRef}
-              type="button"
-              size="xs"
-              variant="glass"
-              disabled={tooLong}
-              aria-label={
-                tooLong ? gt("Selection is too long to cite") : gt("Cite selection in composer")
-              }
-              className="fixed z-50 max-w-[calc(100vw-1rem)]"
-              style={{ left: selection.position.x, top: selection.position.y }}
-              onPointerDown={(event) => event.preventDefault()}
-              onClick={cite}
-              onKeyDown={(event) => {
-                event.stopPropagation();
-                if (event.key === "Escape" && !event.nativeEvent.isComposing) {
-                  event.preventDefault();
-                  dismiss();
-                }
-              }}
-            >
-              <QuoteIcon aria-hidden="true" className="size-3.5" />
-              {tooLong
-                ? gt("Shorten selection")
-                : gt("Cite", { $context: "verb, button that quotes the selected text" })}
-            </Button>,
-            document.body,
-          )
-        : null}
-    </div>
-  );
+  return selection
+    ? createPortal(
+        <Button
+          ref={toolbarRef}
+          type="button"
+          size="xs"
+          variant="glass"
+          disabled={tooLong}
+          aria-label={
+            tooLong ? gt("Selection is too long to cite") : gt("Cite selection in composer")
+          }
+          className="fixed z-50 max-w-[calc(100vw-1rem)]"
+          style={{ left: selection.position.x, top: selection.position.y }}
+          onPointerDown={(event) => event.preventDefault()}
+          onClick={cite}
+          onKeyDown={(event) => {
+            event.stopPropagation();
+            if (event.key === "Escape" && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              dismiss();
+            }
+          }}
+        >
+          <QuoteIcon aria-hidden="true" className="size-3.5" />
+          {tooLong
+            ? gt("Shorten selection")
+            : gt("Cite", { $context: "verb, button that quotes the selected text" })}
+        </Button>,
+        document.body,
+      )
+    : null;
 }
 
 /** The quote for a selection in rendered Markdown, whose pieces carry their place in the source. */
@@ -300,10 +305,8 @@ export function renderedMarkdownQuote(range: Range, source: string): FileQuote |
   );
 }
 
-type FileEditor = Pick<Editor, "getText" | "getViewState" | "setSelections">;
-
 /** The editor's primary selection, read from its document so rows outside the window count. */
-export function editorSelectionQuote(editor: FileEditor | null): FileQuote | null {
+function editorSelectionQuote(editor: FileEditor | null): FileQuote | null {
   const selection = editor?.getViewState().selections?.at(-1);
   if (!editor || !selection) return null;
   const text = editor.getText();
@@ -314,7 +317,7 @@ export function editorSelectionQuote(editor: FileEditor | null): FileQuote | nul
   );
 }
 
-export function collapseEditorSelection(editor: FileEditor | null) {
-  const end = editor?.getViewState().selections?.at(-1)?.end;
-  if (editor && end) editor.setSelections([{ start: end, end, direction: "none" }]);
+function collapseEditorSelection(editor: FileEditor) {
+  const end = editor.getViewState().selections?.at(-1)?.end;
+  if (end) editor.setSelections([{ start: end, end, direction: "none" }]);
 }
