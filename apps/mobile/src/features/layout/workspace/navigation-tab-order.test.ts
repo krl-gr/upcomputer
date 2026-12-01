@@ -61,6 +61,7 @@ describe("navigation tab order", () => {
     expect(selectedNavigationTab(undefined, "usage", false, shared)).toBe("usage");
     expect(selectedNavigationTab(undefined, "more", false, shared)).toBe("settings");
     expect(selectedNavigationTab(undefined, "pullRequests", false, shared)).toBe("settings");
+    expect(selectedNavigationTab(undefined, "usage", false, shared, 2)).toBe("settings");
   });
 
   it("removes hidden sections from navigation and restores their saved positions", () => {

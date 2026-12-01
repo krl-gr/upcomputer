@@ -35,7 +35,7 @@ export function claimsDesktopSchemeHandler(appVersion: string): boolean {
   return resolveUpcomputerLocalBuildIdentity(appVersion) === undefined;
 }
 
-function getDesktopOrigin(isDevelopment: boolean): string {
+export function getDesktopOrigin(isDevelopment: boolean): string {
   return `${getDesktopScheme(isDevelopment)}://${DESKTOP_HOST}`;
 }
 

@@ -119,7 +119,6 @@ const TOP_MENU_STATES: ReadonlyArray<UiState> = [
       <SidebarThreadHeader
         hasProjects
         projectScope={null}
-        onNewProject={noop}
         onNewThread={noop}
         newThreadDisabled={false}
         newThreadShortcutLabel={null}

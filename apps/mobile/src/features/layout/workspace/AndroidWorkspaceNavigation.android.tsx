@@ -1,5 +1,6 @@
 import { selectedNavigationTab, visibleNavigationTabs } from "./navigation-tab-order";
 import { requireNativeView } from "expo";
+import { useGT } from "gt-react-native";
 import { CommonActions, useNavigation } from "@react-navigation/native";
 import {
   Keyboard,
@@ -40,6 +41,7 @@ interface NativeNavigationProps extends ViewProps {
   readonly itemLabels: Readonly<Record<string, string>>;
   readonly itemSymbols: Readonly<Record<string, string>>;
   readonly badgedTabs: readonly string[];
+  readonly newThreadTitle: string;
   readonly selectedTab: AndroidWorkspaceNavigationTab;
   readonly dark: boolean;
   readonly textScale: number;
@@ -80,6 +82,7 @@ export function AndroidWorkspaceNavigation(props: {
   readonly onOverlayChange?: (overlay: boolean) => void;
 }) {
   const workspace = useWorkspaceTabs()!;
+  const gt = useGT();
   const order = useNavigationTabOrder();
   const hidden = useHiddenNavigationTabs();
   const root = useAndroidWorkspaceRoot();
@@ -131,6 +134,7 @@ export function AndroidWorkspaceNavigation(props: {
         floating={floating}
         tabs={tabs}
         {...items}
+        newThreadTitle={gt("New thread")}
         selectedTab={selectedTab}
         dark={themeAppearance === "dark"}
         textScale={scale}
@@ -154,7 +158,11 @@ export function AndroidWorkspaceNavigation(props: {
           // The provider renders inside the root stack's layout, so the container's root state is
           // that stack's current state.
           const rootState = rootNavigationRef.getRootState();
-          if (root && rootState) {
+          // Between list tabs over Home alone the reset changes nothing, but its new state object
+          // still re-renders every screen that reads focus.
+          const alreadyHome =
+            rootState?.routes.length === 1 && rootState.routes[0]?.name === "Home";
+          if (root && rootState && !alreadyHome) {
             navigation.dispatch({
               ...CommonActions.reset(
                 androidWorkspaceTabNavigationState(rootState, tab, layout.usesSplitView),

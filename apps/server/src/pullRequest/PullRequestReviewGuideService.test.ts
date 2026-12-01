@@ -17,6 +17,7 @@ import {
   type PullRequestDetail,
   type PullRequestStack,
   type PullRequestRef,
+  type RepositoryOrigin,
 } from "@t3tools/contracts";
 
 import * as ServerConfig from "../config.ts";
@@ -29,6 +30,7 @@ import * as ServerSettings from "../serverSettings.ts";
 import * as TextGeneration from "../textGeneration/TextGeneration.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
+import { reviewGuideInputFromPullRequest } from "./pullRequestReviewGuideInput.ts";
 import * as PullRequestReviewGuideService from "./PullRequestReviewGuideService.ts";
 import * as PullRequestService from "./PullRequestService.ts";
 import { UPCOMPUTER_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
@@ -161,7 +163,8 @@ const makeLayer = (input: {
   readonly stored: Deferred.Deferred<void>;
   readonly enabled?: boolean;
   readonly currentHead?: Ref.Ref<string>;
-  readonly identity?: typeof ACME_APP;
+  readonly identity?: typeof ACME_APP & { readonly origin?: RepositoryOrigin };
+  readonly locator?: typeof ACME_APP.locator;
 }) =>
   PullRequestReviewGuideService.layer.pipe(
     Layer.provide(
@@ -199,7 +202,7 @@ const makeLayer = (input: {
             workspaceRoot: input.workspace,
             repositoryIdentity: {
               ...(input.identity ?? ACME_APP),
-              locator: { ...ACME_APP.locator, remoteUrl: input.remote },
+              locator: input.locator ?? { ...ACME_APP.locator, remoteUrl: input.remote },
             },
           }),
       } as unknown as ProjectService.ProjectService["Service"]),
@@ -364,6 +367,39 @@ const startSingleBranchRun = (input: {
     };
   });
 
+it.each([
+  { prefixLength: 198, ending: "🚀…" },
+  { prefixLength: 199, ending: "…" },
+])(
+  "truncates a resolved remark with an emoji after $prefixLength characters",
+  ({ prefixLength, ending }) => {
+    const prefix = "a".repeat(prefixLength);
+    const thread: PullRequestActivity["reviewThreads"][number] = {
+      id: "thread-1",
+      path: "file.ts",
+      line: 1,
+      side: "right",
+      isResolved: true,
+      isOutdated: false,
+      comments: [
+        {
+          id: "comment-1",
+          author: null,
+          body: `${prefix}🚀 more`,
+          createdAt: "2026-01-01T00:00:00Z",
+          url: null,
+        },
+      ],
+    };
+    const input = reviewGuideInputFromPullRequest(
+      detail("/work/app", "abc123"),
+      { ...activity, reviewThreads: [thread] },
+      "abc123",
+    );
+    assert.strictEqual(input.settledReview, `- file.ts (resolved, ghost): ${prefix}${ending}`);
+  },
+);
+
 it.layer(layerBase, { excludeTestServices: true })("PullRequestReviewGuideService", (it) => {
   it.effect.each([
     {
@@ -421,48 +457,53 @@ it.layer(layerBase, { excludeTestServices: true })("PullRequestReviewGuideServic
     }),
   );
 
-  it.effect("measures only the PR change using the renamed verified remote's fetch URL", () =>
-    Effect.gen(function* () {
-      const repositories = yield* makeRepositories;
-      const fork = `${repositories.root}/fork`;
-      yield* git(repositories.root, ["clone", "--quiet", repositories.remote, fork]);
-      yield* git(fork, ["branch", "stack-base", "main~1"]);
-      // The cached identity still names origin, which now belongs to the stale fork.
-      yield* git(repositories.workspace, ["remote", "rename", "origin", "upstream"]);
-      yield* git(repositories.workspace, ["remote", "add", "origin", fork]);
-      yield* git(repositories.workspace, [
-        "config",
-        `url.${repositories.remote}.insteadOf`,
-        "review-upstream:",
-      ]);
-      yield* git(repositories.workspace, ["remote", "set-url", "upstream", "review-upstream:"]);
-      const changed = yield* Deferred.make<string>();
-      const driver = yield* GitVcsDriver.GitVcsDriver;
-      const stored = yield* Deferred.make<void>();
-      const context = yield* Layer.build(
-        makeLayer({
-          ...repositories,
-          stored,
-          generate: (input) =>
-            git(input.cwd, ["diff", "--name-only", `${input.baseCommit}...HEAD`]).pipe(
-              Effect.provideService(GitVcsDriver.GitVcsDriver, driver),
-              Effect.orDie,
-              Effect.flatMap((names) => Deferred.succeed(changed, names)),
-              Effect.as({ stops: [] }),
-            ),
-        }),
-      );
-      const service = Context.get(
-        context,
-        PullRequestReviewGuideService.PullRequestReviewGuideService,
-      );
-      yield* service.generate(reference);
-      assert.strictEqual(yield* Deferred.await(changed), "feature.txt");
-      yield* Deferred.await(stored);
-      const result = yield* service.get(reference);
-      assert.strictEqual(result.guide?.headSha, repositories.headSha);
-      assert.deepStrictEqual(result.guide?.stops[0]?.files, [{ path: "feature.txt" }]);
-    }),
+  it.effect.each(["rewritten", "configured"] as const)(
+    "measures only the PR change through the renamed remote matched by its %s URL",
+    (locatorUrl) =>
+      Effect.gen(function* () {
+        const repositories = yield* makeRepositories;
+        const fork = `${repositories.root}/fork`;
+        yield* git(repositories.root, ["clone", "--quiet", repositories.remote, fork]);
+        yield* git(fork, ["branch", "stack-base", "main~1"]);
+        // The cached identity still names origin, which now belongs to the stale fork.
+        yield* git(repositories.workspace, ["remote", "rename", "origin", "upstream"]);
+        yield* git(repositories.workspace, ["remote", "add", "origin", fork]);
+        yield* git(repositories.workspace, [
+          "config",
+          `url.${repositories.remote}.insteadOf`,
+          "review-upstream:",
+        ]);
+        yield* git(repositories.workspace, ["remote", "set-url", "upstream", "review-upstream:"]);
+        const changed = yield* Deferred.make<string>();
+        const driver = yield* GitVcsDriver.GitVcsDriver;
+        const stored = yield* Deferred.make<void>();
+        const context = yield* Layer.build(
+          makeLayer({
+            ...repositories,
+            ...(locatorUrl === "configured"
+              ? { locator: { ...ACME_APP.locator, remoteUrl: "review-upstream:" } }
+              : {}),
+            stored,
+            generate: (input) =>
+              git(input.cwd, ["diff", "--name-only", `${input.baseCommit}...HEAD`]).pipe(
+                Effect.provideService(GitVcsDriver.GitVcsDriver, driver),
+                Effect.orDie,
+                Effect.flatMap((names) => Deferred.succeed(changed, names)),
+                Effect.as({ stops: [] }),
+              ),
+          }),
+        );
+        const service = Context.get(
+          context,
+          PullRequestReviewGuideService.PullRequestReviewGuideService,
+        );
+        yield* service.generate(reference);
+        assert.strictEqual(yield* Deferred.await(changed), "feature.txt");
+        yield* Deferred.await(stored);
+        const result = yield* service.get(reference);
+        assert.strictEqual(result.guide?.headSha, repositories.headSha);
+        assert.deepStrictEqual(result.guide?.stops[0]?.files, [{ path: "feature.txt" }]);
+      }),
   );
 
   it.effect("keeps excerpts despite the checkout's diff driver and a failing hook", () =>
@@ -587,6 +628,41 @@ it.layer(layerBase, { excludeTestServices: true })("PullRequestReviewGuideServic
       }),
     ),
   );
+
+  it.effect("writes a guide for a pull request on a fork whose canonical key is its upstream", () =>
+    Effect.gen(function* () {
+      const repositories = yield* makeRepositories;
+      const parent = `${repositories.root}/parent`;
+      yield* git(repositories.root, ["clone", "--quiet", "--bare", repositories.remote, parent]);
+      yield* git(repositories.workspace, ["remote", "add", "upstream", parent]);
+      const stored = yield* Deferred.make<void>();
+      const context = yield* Layer.build(
+        makeLayer({
+          ...repositories,
+          stored,
+          identity: {
+            ...ACME_APP,
+            canonicalKey: "github.com/parent/app",
+            displayName: "parent/app",
+            owner: "parent",
+            origin: { canonicalKey: "github.com/acme/app", remoteUrl: repositories.remote },
+          },
+          locator: { source: "git-remote", remoteName: "upstream", remoteUrl: parent },
+          generate: () => Effect.succeed({ stops: [] }),
+        }),
+      );
+      const service = Context.get(
+        context,
+        PullRequestReviewGuideService.PullRequestReviewGuideService,
+      );
+      const runs = yield* watchRuns;
+      yield* runs.generate(service, reference);
+      const result = yield* runs.settled(service, reference);
+      assert.notStrictEqual(result.run?._tag, "Failed", JSON.stringify(result.run));
+      assert.strictEqual(result.guide?.headSha, repositories.headSha);
+    }),
+  );
+
   it.effect("refuses a pull request from a repository the project is not a checkout of", () =>
     Effect.gen(function* () {
       const repositories = yield* makeRepositories;

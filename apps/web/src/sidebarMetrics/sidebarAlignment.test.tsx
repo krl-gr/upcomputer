@@ -110,7 +110,17 @@ vi.mock("../components/ProjectFavicon", () => ({
 }));
 const environmentId = "env-local";
 vi.mock("../state/entities", () => ({
-  useServerConfigs: () => new Map([["env-local", { scratchWorkspaceRoot: "/home/scratch" }]]),
+  // A server config always carries its environment descriptor (the contract requires it).
+  useServerConfigs: () =>
+    new Map([
+      [
+        "env-local",
+        {
+          scratchWorkspaceRoot: "/home/scratch",
+          environment: { capabilities: { projectOrganization: true } },
+        },
+      ],
+    ]),
   useProjects: () => [],
   useQuietThreadShells: () => [],
   useDelegatedUnderParent: () => new Set(),
@@ -233,7 +243,6 @@ function ThreadSidebarUnderTest() {
           <SidebarThreadHeader
             hasProjects
             projectScope={null}
-            onNewProject={noop}
             onNewThread={noop}
             newThreadDisabled={false}
             newThreadShortcutLabel={null}
@@ -291,7 +300,6 @@ function SearchRowUnderTest() {
       <SidebarThreadHeader
         hasProjects
         projectScope={null}
-        onNewProject={noop}
         onNewThread={noop}
         newThreadDisabled={false}
         newThreadShortcutLabel={null}

@@ -234,6 +234,7 @@ const makeHarnessFor = Effect.fnUntraced(function* (
         ? Effect.die("analytics unavailable")
         : Effect.sync(() => {
             analyticsEvents.push({ event, properties });
+            return true;
           }),
     recordMilestone: () => Effect.void,
     flush: Effect.void,

@@ -45,7 +45,7 @@ import {
 } from "./settingsLayout";
 import { AdvancedSettings } from "./AdvancedSettings";
 import { useSearchableSetting } from "./settingsSearch";
-import { isProductFeatureShown } from "../../product/productFlags";
+import { areReviewGuidesShown } from "../../product/productFlags";
 
 const MODE_OPTIONS: Record<SourceControlWritingStyleMode, { label: string; description: string }> =
   {
@@ -328,7 +328,7 @@ export function SourceControlWritingSettingsSection() {
       <SettingsRow
         serverScoped
         settingKeys={["reviewGuidesEnabled"]}
-        hidden={!isProductFeatureShown("pullRequests")}
+        hidden={!areReviewGuidesShown()}
         mixed={mixedReviewGuidesEnabled}
         {...setting("review-guides")}
         description={gt(
@@ -344,8 +344,7 @@ export function SourceControlWritingSettingsSection() {
         }
       />
 
-      {isProductFeatureShown("pullRequests") &&
-      (settings.reviewGuidesEnabled || mixedReviewGuidesEnabled) ? (
+      {areReviewGuidesShown() && (settings.reviewGuidesEnabled || mixedReviewGuidesEnabled) ? (
         <>
           <SettingsRow
             serverScoped

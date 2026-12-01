@@ -88,6 +88,9 @@ class T3WorkspaceNavigationModule : Module() {
       Prop("badgedTabs") { view: T3WorkspaceNavigationView, value: List<String> ->
         view.badgedTabs = value
       }
+      Prop("newThreadTitle") { view: T3WorkspaceNavigationView, value: String ->
+        view.newThreadTitle = value
+      }
       Prop("selectedTab") { view: T3WorkspaceNavigationView, value: String ->
         view.selectedTab = value
       }
@@ -154,6 +157,7 @@ class T3WorkspaceNavigationView(
   /** Icon names per tab, as the iPhone bar names them; see [tabIconPainter]. */
   var itemSymbols by mutableStateOf(mapOf<String, String>())
   var badgedTabs by mutableStateOf(listOf<String>())
+  var newThreadTitle by mutableStateOf("New thread")
   var selectedTab by mutableStateOf("threads")
   var rail by mutableStateOf(false)
   var floating by mutableStateOf(false)
@@ -434,7 +438,7 @@ class T3WorkspaceNavigationView(
         .height(FAB_SIZE)
         .width(lerp(FAB_SIZE, EXPANDED_RAIL_WIDTH - RAIL_INSET * 2, fraction))
         .alpha(if (newEnabled) 1f else DISABLED_ALPHA)
-        .semantics { contentDescription = "New thread" },
+        .semantics { contentDescription = newThreadTitle },
     ) {
       Row(
         Modifier.padding(start = (FAB_SIZE - ICON_SIZE) / 2).clipToBounds(),
@@ -442,7 +446,7 @@ class T3WorkspaceNavigationView(
       ) {
         Icon(painterResource(R.drawable.t3_new_thread), contentDescription = null)
         Text(
-          "New thread",
+          newThreadTitle,
           Modifier.padding(start = 12.dp).alpha(labelAlpha(fraction)).clearAndSetSemantics {},
           style = MaterialTheme.typography.labelLarge,
           fontSize = (14 * textScale).sp,

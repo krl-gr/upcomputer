@@ -39,7 +39,8 @@ vi.mock("../product/productFlags", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../product/productFlags")>()),
   productSurface: () => state.surface,
 }));
-vi.mock("../components/ui/tooltip", () => ({
+vi.mock("../components/ui/tooltip", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../components/ui/tooltip")>()),
   TooltipProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
   Tooltip: ({ children }: { children: ReactNode }) => <>{children}</>,
   TooltipTrigger: ({ render, children }: { render: ReactElement; children?: ReactNode }) =>
@@ -168,7 +169,10 @@ describe("the empty draft's hero", () => {
     await renderHero(SCRATCH);
     expect(container.textContent).not.toContain("or pick a project");
     await act(async () => buttonByText("or add a project").click());
-    expect(state.openCommandPalette).toHaveBeenCalledExactlyOnceWith({ open: "add-project" });
+    expect(state.openCommandPalette).toHaveBeenCalledExactlyOnceWith({
+      open: "add-project",
+      draftId: "draft-1",
+    });
   });
 
   it("keeps upstream's heading picker in a draft with a project", async () => {

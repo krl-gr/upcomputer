@@ -1,9 +1,17 @@
-import type { EnvironmentId, ProviderInstanceId, ThreadId } from "@t3tools/contracts";
+import type {
+  EnvironmentId,
+  ProviderInstanceId,
+  ResolvedMcpServer,
+  ThreadId,
+} from "@t3tools/contracts";
 import type * as Effect from "effect/Effect";
 
 /**
- * Sent by MCP clients that cannot defer tools themselves: `deferred` lists a few direct
- * tools plus `tool_search`, `core` all but the groups McpToolExposure leaves to the search.
+ * Sent by MCP clients that cannot defer tools themselves. `"deferred"` lists a core set plus
+ * `tool_search` (for clients that reload on `notifications/tools/list_changed`); `"deferred-proxy"`
+ * keeps a fixed core set plus `tool_search` (with schemas) and `tool_call` (for clients that
+ * freeze their toolbox per turn). UpComputer: `"core"` lists all but the groups McpToolExposure
+ * leaves to the search.
  */
 export const MCP_TOOL_EXPOSURE_HEADER = "t3-tool-exposure";
 
@@ -18,6 +26,38 @@ export interface ToolCallHint {
   readonly name: string;
   readonly args: string;
 }
+
+export type McpToolExposureMode = "deferred" | "deferred-proxy";
+
+export function parseMcpToolExposureMode(
+  value: string | undefined,
+): McpToolExposureMode | undefined {
+  const trimmed = value?.trim();
+  return trimmed === "deferred" || trimmed === "deferred-proxy" ? trimmed : undefined;
+}
+
+/**
+ * The user's tools for one thread, resolved from settings and the thread's overrides when the
+ * session is prepared. Adapters add the servers next to `t3-code` and hide
+ * the skills where their provider can.
+ */
+export interface McpProviderSessionTools {
+  /** Enabled servers with secrets materialized, sorted by name. */
+  readonly servers: ReadonlyArray<ResolvedMcpServer>;
+  /** Skill names hidden from the agent, sorted. */
+  readonly disabledSkills: ReadonlyArray<string>;
+  /**
+   * Changes whenever `servers` or `disabledSkills` do, without exposing a
+   * secret. Adapters compare it to decide when a live process is stale.
+   */
+  readonly fingerprint: string;
+}
+
+export const EMPTY_MCP_PROVIDER_SESSION_TOOLS: McpProviderSessionTools = {
+  servers: [],
+  disabledSkills: [],
+  fingerprint: "",
+};
 
 export interface McpProviderSessionConfig {
   readonly environmentId: EnvironmentId;
@@ -40,6 +80,8 @@ export interface McpProviderSessionConfig {
   readonly agentDeviceEnvironment?: Readonly<Record<string, string>>;
   /** True while a delegated task this thread started will wake it with its result. */
   readonly hasPendingWake?: Effect.Effect<boolean>;
+  /** The user's servers and skill switches; absent means none. */
+  readonly tools?: McpProviderSessionTools;
 }
 
 /** Whether a session with this MCP config gets the orchestration block. */

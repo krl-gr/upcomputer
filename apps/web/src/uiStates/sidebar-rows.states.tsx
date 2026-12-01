@@ -1,5 +1,6 @@
 import { DEFAULT_RESOLVED_KEYBINDINGS } from "@t3tools/shared/keybindings";
 import { snoozeWakeLabel } from "@t3tools/client-runtime/state/thread-settled";
+import { DEFAULT_SIDEBAR_ROW_LAYOUT } from "@t3tools/client-runtime/thread-row-layout";
 import { ChatAttachmentId } from "@t3tools/contracts";
 import { expect, it, vi } from "vite-plus/test";
 
@@ -159,10 +160,14 @@ function draftState(
     render: () => (
       <ul>
         <SidebarDraftBlock
+          draftIds={[DRAFT_ID]}
+          routeDraftComposer={options.active ? composer : null}
+          terminalLabels={new Map()}
+          jumpLabelByDraftId={null}
           projectByKey={new Map([[projectKey, project]])}
           projectDisplayNameByKey={new Map([[projectKey, project.title]])}
-          scopedProjectKeys={null}
           routeDraftId={options.active ? DRAFT_ID : null}
+          layout={DEFAULT_SIDEBAR_ROW_LAYOUT}
           onNavigateToDraft={noop}
           onDraftContextMenu={noop}
         />

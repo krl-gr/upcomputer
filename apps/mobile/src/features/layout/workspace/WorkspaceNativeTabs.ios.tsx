@@ -7,19 +7,21 @@ import {
 import {
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type Dispatch,
   type ReactNode,
   type SetStateAction,
 } from "react";
-import { View, useWindowDimensions, type NativeSyntheticEvent } from "react-native";
+import { View, type NativeSyntheticEvent } from "react-native";
 import { Tabs, type TabSelectedEvent, type TabSelectionRejectedEvent } from "react-native-screens";
 
 import { WorkspaceTabsContext, useWorkspaceTabs } from "./WorkspaceTabsContext";
 import type { NavigationTab } from "./navigation-tab-order";
 import {
   NATIVE_WORKSPACE_TAB_SLOTS,
+  pinnedWorkspaceTabsAtom,
   workspaceTabForNativeSlot,
   workspaceUsesColumns,
 } from "./workspace-tabs-state";
@@ -29,14 +31,10 @@ import {
   WorkspaceSlotOptionsContext,
 } from "../../../native/v5-workspace-context";
 import type { NativeLayoutMetrics } from "../../../lib/reserved-regions";
-import {
-  useCompactWorkspaceTabs,
-  useFloatingWorkspaceTabs,
-  useSystemWorkspaceTabBar,
-} from "./useSystemWorkspaceTabBar";
+import { useCompactWorkspaceTabs, useSystemWorkspaceTabBar } from "./useSystemWorkspaceTabBar";
 import { useControlTheme } from "../../../components/ui/useControlTheme";
 import { useDeviceType } from "../../../native/native-layout-metrics";
-import { WorkspaceSidebarTabs } from "./WorkspaceSidebarTabs";
+import { WorkspaceTabDock } from "./WorkspaceTabDock";
 import { MORE_TAB } from "./moreTab";
 import { useAdaptiveWorkspaceLayout, useWorkspacePaneState } from "../AdaptiveWorkspaceLayout";
 import { useSelectWorkspaceTab } from "./useSelectWorkspaceTab";
@@ -63,24 +61,40 @@ function RetainedWorkspaceTab(props: {
     activeRef.current = props.active;
   }, [props.active]);
   const isActive = () => activeRef.current;
+  // Bound to this slot's tab, so a hidden slot keeps the page it showed while its search state
+  // stays live.
+  const slotAtom = useMemo(
+    () => pinnedWorkspaceTabsAtom(workspace.stateAtom, props.tab),
+    [workspace.stateAtom, props.tab],
+  );
+  const slotWorkspace = {
+    ...workspace,
+    // The settings slot also shows an overflow tab, which it does without Settings open.
+    // Up.computer's fifth slot opens on More, not on the Settings list.
+    settingsOpen: props.active
+      ? workspace.settingsOpen
+      : props.slot === "settings" && props.tab !== MORE_TAB,
+    state: { ...workspace.state, selectedTab: props.tab },
+    stateAtom: slotAtom,
+  };
   const [content, setContent] = useState(
     props.active
-      ? { source: workspace, workspace, children: props.children, headerOnly: false }
+      ? { source: workspace, workspace: slotWorkspace, children: props.children, headerOnly: false }
       : null,
   );
   const stale = content?.source !== workspace || content?.children !== props.children;
   if (props.active && (content?.headerOnly !== false || stale))
-    setContent({ source: workspace, workspace, children: props.children, headerOnly: false });
+    setContent({
+      source: workspace,
+      workspace: slotWorkspace,
+      children: props.children,
+      headerOnly: false,
+    });
   // A slot not shown yet follows the workspace, so the page it opens with stays current.
   else if (!props.active && props.prewarm && (content === null || (content.headerOnly && stale)))
     setContent({
       source: workspace,
-      workspace: {
-        ...workspace,
-        // Up.computer's fifth slot opens on More, not on the Settings list.
-        settingsOpen: props.slot === "settings" && props.tab !== MORE_TAB,
-        state: { ...workspace.state, selectedTab: props.tab },
-      },
+      workspace: slotWorkspace,
       children: props.children,
       headerOnly: true,
     });
@@ -129,12 +143,12 @@ function RetainedWorkspaceTab(props: {
     );
     return () => cancelAnimationFrame(frame);
   }, [headerOnly, optionsByRoute, slot, setPrewarmRequests]);
+  // Built apart from the providers: a header option write re-renders their readers, not the tab.
+  const body = content ? content.children(content.workspace, content.headerOnly) : null;
   return content ? (
     <NativeWorkspaceTabActivityContext value={activity}>
       <WorkspaceSlotOptionsContext value={slotOptions}>
-        <WorkspaceTabsContext value={content.workspace}>
-          {content.children(content.workspace, content.headerOnly)}
-        </WorkspaceTabsContext>
+        <WorkspaceTabsContext value={content.workspace}>{body}</WorkspaceTabsContext>
       </WorkspaceSlotOptionsContext>
     </NativeWorkspaceTabActivityContext>
   ) : null;
@@ -168,8 +182,6 @@ export function WorkspaceNativeTabs(props: {
     layout.usesSplitView &&
     workspaceUsesColumns(workspace.state.selectedTab, workspace.settingsOpen) &&
     !panes.primarySidebarVisible;
-  const floatingTabs = useFloatingWorkspaceTabs();
-  const { width } = useWindowDimensions();
   const { colors } = useControlTheme();
   const selectedTab = workspace.state.selectedTab;
   const selectedSlot = workspace.settingsOpen ? -1 : primaryTabs.indexOf(selectedTab);
@@ -222,7 +234,7 @@ export function WorkspaceNativeTabs(props: {
           }
           onTabSelected={({ nativeEvent }: NativeSyntheticEvent<TabSelectedEvent>) => {
             setProvenance(nativeEvent.provenance);
-            if (nativeEvent.actionOrigin === "programmatic-js") return;
+            if (nativeEvent.actionOrigin === "programmaticJs") return;
             const tab = workspaceTabForNativeSlot(primaryTabs, nativeEvent.selectedScreenKey);
             if (tab) selectTab(tab);
           }}
@@ -246,9 +258,17 @@ export function WorkspaceNativeTabs(props: {
                   icon: settings
                     ? { type: "sfSymbol", name: "gearshape" }
                     : tab === "pullRequests"
-                      ? { type: "templateSource", templateSource: PULL_REQUEST_ICON }
+                      ? {
+                          type: "imageSource",
+                          imageSource: PULL_REQUEST_ICON,
+                          renderingMode: "template",
+                        }
                       : tab === "issues"
-                        ? { type: "templateSource", templateSource: ISSUE_ICON }
+                        ? {
+                            type: "imageSource",
+                            imageSource: ISSUE_ICON,
+                            renderingMode: "template",
+                          }
                         : { type: "sfSymbol", name: NAVIGATION_TAB_ICONS[tab] },
                   selectedIcon:
                     !settings && tab === "threads"
@@ -279,29 +299,8 @@ export function WorkspaceNativeTabs(props: {
       !props.hidden &&
       !props.tabsInSidebarColumn &&
       !hiddenWithSidebar ? (
-        <View
-          pointerEvents="box-none"
-          style={{
-            position: "absolute",
-            left: 0,
-            bottom: 0,
-            // UIKit can shrink the sidebar to 280pt independently of its preferred width.
-            width:
-              deviceType === "pad" && (floatingTabs || layout.usesSplitView)
-                ? Math.min(280, layout.listPaneWidth ?? width, width)
-                : (layout.listPaneWidth ?? width),
-            height: 128,
-          }}
-        >
-          <WorkspaceSidebarTabsFooter />
-        </View>
+        <WorkspaceTabDock placement="window" />
       ) : null}
     </View>
   );
-}
-
-/** The workspace tabs at the foot of the sidebar. Up.computer's bar has no compose button. */
-export function WorkspaceSidebarTabsFooter() {
-  const compact = useFloatingWorkspaceTabs();
-  return <WorkspaceSidebarTabs compact={compact} reserveComposeSpace={false} />;
 }

@@ -37,7 +37,8 @@ vi.mock("../product/productFlags", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../product/productFlags")>()),
   productSurface: () => state.surface,
 }));
-vi.mock("../components/ui/tooltip", () => ({
+vi.mock("../components/ui/tooltip", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../components/ui/tooltip")>()),
   TooltipProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
   Tooltip: ({ children }: { children: ReactNode }) => <>{children}</>,
   TooltipTrigger: ({ render, children }: { render: ReactElement; children?: ReactNode }) =>

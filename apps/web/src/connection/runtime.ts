@@ -38,6 +38,7 @@ const layerProvidedClientConnection = layerSnapshotLoader.pipe(
     Connection.layerWithOptions({
       environmentThemes: true,
       usageLimitSources: true,
+      hostPressure: true,
       usageLimitsCommand: true,
       backgroundNotices: true,
       // Read at connect time: feature modules import this runtime.

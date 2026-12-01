@@ -47,7 +47,7 @@ account can link up to 3 computers. Phones and browsers that connect to them do 
 No. If no agent is set up on your computer, the desktop app installs OpenCode for you on first
 launch. New threads then use a free OpenCode Zen model, with no account needed. If you already use
 Claude Code or Codex and are signed in, the app uses that instead and downloads nothing. See
-[First launch](./welcome-wizard.md#first-launch-of-the-desktop-app).
+[First launch](./welcome-page.md#first-launch-of-the-desktop-app).
 
 ## Can I use my Claude or ChatGPT subscription?
 
@@ -68,13 +68,13 @@ You can also add any agent from the ACP Registry, or a local ACP command, with *
 
 Yes. Add another provider instance in **Settings → Providers** and give it its own keys and
 endpoint. Claude has a full OpenRouter recipe. Your subscription setup stays as it is. See
-[OpenRouter](./providers-claude.md#openrouter) and [Provider instances](./install.md#providers).
+[OpenRouter](./providers-claude.md#openrouter-and-local-routers) and [Provider instances](./install.md#providers).
 
 ## Can I use more than one account for a provider?
 
 Yes, a few. Add a second provider instance for a work account, for example. Setup guides:
 [Codex](./providers-codex.md#use-multiple-accounts) and
-[Claude](./providers-claude.md#separate-accounts-or-configurations). If you use a
+[Claude](./providers-claude.md#multiple-accounts-and-presets). If you use a
 [CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) hub to pool accounts, Up.computer can
 show its pooled limits under Usage. See [Connect a hub](./usage.md#connect-a-cliproxyapi-hub).
 
@@ -88,8 +88,9 @@ UpComputer Connect only sets up the link between your devices. Traffic goes thro
 tunnel that runs on your computer. The relay does not carry your sessions.
 
 Up.computer does send basic product usage events, such as which provider and model ran and token
-totals. They never include prompts, replies or file contents. To turn them off, set
-`T3CODE_TELEMETRY_ENABLED=false` before starting the server. See
+totals. They never include prompts, replies or file contents. To turn them off, turn off
+**Share anonymous usage data** in **Settings > About**, or set `T3CODE_TELEMETRY_ENABLED=false` or
+`DO_NOT_TRACK=1` before starting the server. See
 [Product usage data](./telemetry.md) for the full list.
 
 ## Does it work on Windows, Mac and Linux?

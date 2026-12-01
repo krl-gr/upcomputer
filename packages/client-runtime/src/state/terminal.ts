@@ -104,9 +104,10 @@ export function createTerminalEnvironmentAtoms<R, E>(
       label: "environment-data:terminal:observe",
       subscribe: (input: EnvironmentRpcInput<typeof WS_METHODS.terminalObserve>) =>
         Stream.suspend(() =>
-          subscribe(WS_METHODS.terminalObserve, input).pipe(
-            Stream.scan(nextTerminalAttachSeedState, applyTerminalAttachStreamEvent),
-          ),
+          subscribe(WS_METHODS.terminalObserve, {
+            ...input,
+            supportsSnapshotSequenceState: true,
+          }).pipe(Stream.scan(nextTerminalAttachSeedState, applyTerminalAttachStreamEvent)),
         ),
     }),
     attach: createEnvironmentSubscriptionAtomFamily(runtime, {
@@ -127,6 +128,7 @@ export function createTerminalEnvironmentAtoms<R, E>(
               options.firstAttachGrid?.(environmentId, input) ?? null,
             ),
             maxHistoryBytes: DEFAULT_MAX_TERMINAL_BUFFER_BYTES,
+            supportsSnapshotSequenceState: true,
           })),
         ).pipe(
           Stream.onFirst(() =>

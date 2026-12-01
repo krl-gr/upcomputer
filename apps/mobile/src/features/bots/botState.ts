@@ -97,6 +97,8 @@ type BotChatShell = Parameters<typeof resolveThreadListV2RowStatus>[0] &
 export function botChatStatus(chat: BotChatShell | null): BotStatusCandidate | null {
   if (!chat) return null;
   const status = resolveThreadListV2RowStatus(chat);
+  // A connection state is the environment's, not the bot's.
+  if (status === "connecting" || status === "reconnecting" || status === "offline") return null;
   if (status !== "ready") return { kind: status, detail: null };
   if (chat.interactionMode === "plan" && chat.hasActionableProposedPlan)
     return { kind: "input", detail: "planReview" };

@@ -33,8 +33,16 @@ import { DRAFT_STATUS_LABEL, ThreadStatusLabel } from "./ThreadStatusLabel";
 const NO_LINKED_PROJECTS: ReadonlyArray<never> = [];
 const MENU_CLOSING_KEYS = new Set(["Escape", "Enter", " ", "Tab"]);
 
-/** The draft's first line, or its attachment count when it has no text. */
-function draftPreview(composer: ComposerThreadDraftState, gt: ReturnType<typeof useGT>): string {
+/**
+ * The draft's first line, else the label of the terminal that keeps an empty draft listed,
+ * else its attachment count.
+ */
+function draftPreview(
+  composer: ComposerThreadDraftState | null,
+  terminalLabel: string | null,
+  gt: ReturnType<typeof useGT>,
+): string {
+  if (composer === null) return terminalLabel ?? "";
   const prompt =
     assistantCitationsToPlainText(
       replaceComposerContextReferences(composer.prompt, (occurrence) => occurrence.label),
@@ -49,6 +57,7 @@ function draftPreview(composer: ComposerThreadDraftState, gt: ReturnType<typeof 
     composer.terminalContexts.length +
     composer.previewAnnotations.length +
     composer.reviewComments.length;
+  if (count === 0 && terminalLabel !== null) return terminalLabel;
   return gt("{count, plural, one {# attachment} other {# attachments}}", { count });
 }
 
@@ -60,7 +69,9 @@ function draftPreview(composer: ComposerThreadDraftState, gt: ReturnType<typeof 
 export const SidebarCompactDraftRow = memo(function SidebarCompactDraftRow(props: {
   readonly draftId: DraftId;
   readonly session: DraftSessionState;
-  readonly composer: ComposerThreadDraftState;
+  readonly composer: ComposerThreadDraftState | null;
+  /** The draft's terminal, which lists the draft while it runs (upstream's script-only drafts). */
+  readonly terminalLabel: string | null;
   readonly project: EnvironmentProject | null;
   readonly projectDisplayName: string | null;
   readonly isActive: boolean;
@@ -73,7 +84,7 @@ export const SidebarCompactDraftRow = memo(function SidebarCompactDraftRow(props
 }) {
   const { draftId, onContextMenu, onNavigate } = props;
   const gt = useGT();
-  const preview = draftPreview(props.composer, gt);
+  const preview = draftPreview(props.composer, props.terminalLabel, gt);
   const accessibility = resolveSidebarRowAccessibility({
     title: preview,
     statusLabel: gt("Unsent draft"),

@@ -77,7 +77,7 @@ export function IconButton(props: IconButtonProps) {
               ? { ios: "ellipsis", android: "more_vert" }
               : props.icon
           }
-          size={iconSize}
+          size={iconSize * (props.iconScale ?? 1)}
           tintColorClassName={iconTint}
           type="monochrome"
         />

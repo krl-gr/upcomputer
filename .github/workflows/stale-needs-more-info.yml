@@ -5,15 +5,16 @@ on:
     - cron: "17 6 * * *"
   workflow_dispatch:
 
-permissions:
-  actions: write
-  issues: write
+permissions: {}
 
 jobs:
   stale:
     # Up.computer: upstream's issue triage labels do not apply to this repository.
     if: github.repository == 'pingdotgg/t3code'
     runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      issues: write
     steps:
       - uses: actions/stale@5bef64f19d7facfb25b37b414482c7164d639639 # v9.1.0
         with:

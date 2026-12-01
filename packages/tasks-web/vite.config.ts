@@ -6,6 +6,13 @@ export default defineConfig({
   resolve: {
     alias: {
       "~": NodeURL.fileURLToPath(new URL("../../apps/web/src", import.meta.url)),
+      // apps/web reaches these Words parts through its tsconfig paths.
+      "@pierre/words/core": NodeURL.fileURLToPath(
+        new URL("../../apps/web/node_modules/@pierre/words/dist/core.js", import.meta.url),
+      ),
+      "@pierre/words/wasm": NodeURL.fileURLToPath(
+        new URL("../../apps/web/node_modules/@pierre/words/dist/words.wasm.mjs", import.meta.url),
+      ),
     },
   },
   test: {
