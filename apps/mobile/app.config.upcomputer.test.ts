@@ -8,6 +8,9 @@ vi.mock("../../scripts/lib/public-config.ts", () => ({
     ...(process.env.T3CODE_IOS_TEAM_ID
       ? { T3CODE_IOS_TEAM_ID: process.env.T3CODE_IOS_TEAM_ID }
       : {}),
+    ...(process.env.T3CODE_MOBILE_BUILD_NUMBER
+      ? { T3CODE_MOBILE_BUILD_NUMBER: process.env.T3CODE_MOBILE_BUILD_NUMBER }
+      : {}),
     ...(process.env.T3CODE_ANDROID_GOOGLE_SERVICES_FILE
       ? { T3CODE_ANDROID_GOOGLE_SERVICES_FILE: process.env.T3CODE_ANDROID_GOOGLE_SERVICES_FILE }
       : {}),
@@ -99,4 +102,17 @@ it("signs with the team from T3CODE_IOS_TEAM_ID and with no team otherwise", asy
   expect((await loadConfig("development")).ios?.appleTeamId).toBeUndefined();
   vi.stubEnv("T3CODE_IOS_TEAM_ID", "ABCDE12345");
   expect((await loadConfig("development")).ios?.appleTeamId).toBe("ABCDE12345");
+});
+
+it("numbers iPhone and Android builds from T3CODE_MOBILE_BUILD_NUMBER", async () => {
+  const unnumbered = await loadConfig("production");
+  expect([unnumbered.ios?.buildNumber, unnumbered.android?.versionCode]).toEqual([
+    undefined,
+    undefined,
+  ]);
+  vi.stubEnv("T3CODE_MOBILE_BUILD_NUMBER", "482970");
+  const numbered = await loadConfig("production");
+  expect([numbered.ios?.buildNumber, numbered.android?.versionCode]).toEqual(["482970", 482970]);
+  vi.stubEnv("T3CODE_MOBILE_BUILD_NUMBER", "48.2");
+  await expect(loadConfig("production")).rejects.toThrow(/positive integer/);
 });
