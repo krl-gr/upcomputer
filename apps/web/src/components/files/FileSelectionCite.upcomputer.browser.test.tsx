@@ -124,6 +124,51 @@ describe("FileSelectionCite", () => {
     expect(document.getSelection()?.isCollapsed).toBe(true);
   });
 
+  it("shows Cite for a mouse drag or double click in a read-only file", async () => {
+    state.added = [];
+    await getSyntaxHighlighterPromise("typescript");
+    await using screen = await render(<ReadOnlyCite target={thread} />);
+    const row = (line: number) =>
+      screen.container
+        .querySelector("diffs-container")
+        ?.shadowRoot?.querySelector<HTMLElement>(`[data-line="${line}"]`);
+    await vi.waitFor(() => expect(row(3)?.textContent).toContain("value3"));
+    const frame = window.frameElement?.getBoundingClientRect();
+    const mouse = (
+      type: "mousePressed" | "mouseMoved" | "mouseReleased",
+      line: number,
+      x: number,
+      clickCount = 1,
+    ) => {
+      const box = row(line)!.getBoundingClientRect();
+      return cdp().send("Input.dispatchMouseEvent", {
+        type,
+        x: box.left + x + (frame?.left ?? 0),
+        y: box.top + box.height / 2 + (frame?.top ?? 0),
+        button: "left",
+        buttons: type === "mouseReleased" ? 0 : 1,
+        clickCount,
+      });
+    };
+
+    // A user's selection in a shadow root leaves the document's selection collapsed on the host.
+    await mouse("mousePressed", 1, 2);
+    await mouse("mouseMoved", 3, 30);
+    await mouse("mouseReleased", 3, 30);
+    expect(document.getSelection()?.toString()).toContain("value2");
+    await expect.element(citeButton()).toBeVisible();
+    await userEvent.click(citeButton());
+    expect(state.added[0]!.comment).toMatchObject({ rangeLabel: "L1 to L3" });
+
+    await mouse("mousePressed", 2, 10);
+    await mouse("mouseReleased", 2, 10);
+    await mouse("mousePressed", 2, 10, 2);
+    await mouse("mouseReleased", 2, 10, 2);
+    await expect.element(citeButton()).toBeVisible();
+    await userEvent.click(citeButton());
+    expect(state.added[1]!.comment).toMatchObject({ rangeLabel: "L2", diff: "const" });
+  });
+
   it("cites lines past the rendered window of a long file", async () => {
     state.added = [];
     const long = `${Array.from({ length: 400 }, (_, index) => `line ${index + 1}`).join("\n")}\n`;
