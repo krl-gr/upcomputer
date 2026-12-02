@@ -1,5 +1,6 @@
 ---
 import DownloadLinks from "../components/DownloadLinks.astro";
+import MobileBeta from "../components/MobileBeta.astro";
 import Layout from "../layouts/Layout.astro";
 import { RELEASE_TAG, RELEASE_URL, RELEASE_VERSION, releaseAssetUrl } from "../lib/releases";
 ---
@@ -30,18 +31,17 @@ import { RELEASE_TAG, RELEASE_URL, RELEASE_VERSION, releaseAssetUrl } from "../l
       >View changelog<span aria-hidden="true"> ↗</span></a>
     </p>
   </div>
+  <MobileBeta />
 </Layout>
 
 <style>
-  /* Centered between the fixed nav and the footer. */
+  /* Over the horizon, with the phone apps starting inside the first screen. */
   .download-page {
-    flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     gap: 6px;
-    padding: 120px 24px 96px;
+    padding: max(150px, 37vh) 24px max(72px, 15vh);
     animation: fade-in 0.8s ease-out both;
   }
 
