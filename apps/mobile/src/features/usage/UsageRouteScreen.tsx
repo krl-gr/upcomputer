@@ -25,6 +25,7 @@ import {
 } from "@t3tools/shared/usageFormat";
 import { formatUsageContractMismatch, usageSourceMessages } from "@t3tools/shared/usageFormatCopy";
 import { msg, T, useGT, useLocale, useMessages, Var } from "gt-react-native";
+import { WORKSPACE_TAB_LABELS } from "../layout/workspace/navigation-tabs";
 import { use, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { RefreshControl } from "../../components/ui/RefreshControl";
@@ -42,6 +43,7 @@ import { NativeWorkspaceTabActivityContext } from "../../native/v5-workspace-con
 import { useUsage, type EnvironmentUsageStatus } from "../../state/usage";
 import { SettingsSection } from "../settings/components/SettingsSection";
 import { usageAxisDayLabel, usageAxisHourLabel } from "./usageAxisLabels";
+import { UsageAccessCard, type UsageAccessPrompt } from "./UsageAccessCard";
 import { UsageDailyChart } from "./UsageDailyChart";
 import { toggleUsageEnvironment } from "./usageEnvironmentSelection";
 import { useRefreshLimits } from "./UsageLimitsSection";
@@ -146,6 +148,13 @@ function UsageScreen(props: {
   const canReadDiagnostics = selectedEnvironments.some(
     (environment) => environment.canReadDiagnostics,
   );
+  const accessPrompts: UsageAccessPrompt[] = selectedEnvironments.flatMap((environment) =>
+    environment.accessRequests.map((request) => ({
+      ...request,
+      environmentId: environment.environmentId,
+      environmentLabel: environment.label,
+    })),
+  );
 
   const days = enumerateDays(window.sinceDay, window.untilDay);
   const chartDays =
@@ -245,7 +254,9 @@ function UsageScreen(props: {
 
   return (
     <SettingsScreen
-      title={gt("Usage", { $context: "screen title" })}
+      title={
+        props.workspace ? m(WORKSPACE_TAB_LABELS.usage) : gt("Usage", { $context: "screen title" })
+      }
       menus={showEnvironmentFilter ? [environmentMenu] : undefined}
       workspaceRoot={props.workspace}
     >
@@ -302,7 +313,9 @@ function UsageScreen(props: {
               entering={FadeIn.duration(160).reduceMotion(ReduceMotion.System)}
               className="gap-6"
             >
-              {showingLimits ? (
+              {accessPrompts.length > 0 ? (
+                <UsageAccessCard prompts={accessPrompts} />
+              ) : showingLimits ? (
                 <UsageLimitsSection
                   now={limits.now}
                   failedLabels={limits.failedLabels}
@@ -548,10 +561,13 @@ function UsageSummary(props: { readonly merged: MergedUsage; readonly metric: Us
       <Text className="text-sm text-foreground-muted">
         {metric === "cost"
           ? gt("* if billed at full API rate")
-          : gt("{count, plural, other {Across {sessions} sessions}}", {
-              count: merged.sessions,
-              sessions: formatCount(merged.sessions),
-            })}
+          : gt(
+              "{count, plural, one {Across {sessions} session} other {Across {sessions} sessions}}",
+              {
+                count: merged.sessions,
+                sessions: formatCount(merged.sessions),
+              },
+            )}
       </Text>
     </View>
   );
@@ -622,7 +638,8 @@ function ProviderSection(props: {
             )}
             <Text className="text-sm text-foreground-muted">
               {metric === "cost"
-                ? gt("{share} of cost · {tokens} tokens", {
+                ? gt("{share} of cost · {tokens} {n, plural, one {token} other {tokens}}", {
+                    n: Math.round(provider.totalTokens),
                     share: formatPercent(share),
                     tokens: formatTokens(provider.totalTokens),
                   })
@@ -883,10 +900,12 @@ function ModelsSection(props: {
                         cost: formatUsd(model.costUsd),
                       })
                   : isModelCostUnknown(model)
-                    ? gt("no known rates · {tokens} tokens", {
+                    ? gt("no known rates · {tokens} {n, plural, one {token} other {tokens}}", {
+                        n: Math.round(model.totalTokens),
                         tokens: formatTokens(model.totalTokens),
                       })
-                    : gt("{share} of cost · {tokens} tokens", {
+                    : gt("{share} of cost · {tokens} {n, plural, one {token} other {tokens}}", {
+                        n: Math.round(model.totalTokens),
                         share: formatPercent(model.costShare),
                         tokens: formatTokens(model.totalTokens),
                       })}

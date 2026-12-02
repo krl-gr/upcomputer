@@ -25,6 +25,10 @@ vi.mock(import("@tanstack/react-router"), async (original) => ({
     const location = { pathname: state.pathname, hash: "", state: {} };
     return options ? options.select(location) : location;
   }) as never,
+  // Upstream's header follows the committed match (useRenderedSettingsPathname), which lags
+  // the location while the next page's lazy chunk loads.
+  useMatches: ((options: { select: (matches: unknown[]) => unknown }) =>
+    options.select([{ pathname: state.shownPathname ?? state.pathname }])) as never,
   Outlet: (() => <StatefulContent />) as never,
 }));
 vi.mock(import("./SettingsScopeContext"), async (original) => {
@@ -61,11 +65,9 @@ vi.mock(import("./SettingsSidebarNav"), async (original) => ({
 }));
 vi.mock(import("./SettingsBreadcrumb"), async (original) => ({
   ...(await original()),
-  SettingsBreadcrumb: (() => null) as never,
-}));
-vi.mock(import("../../hooks/useShownPathname"), async (original) => ({
-  ...(await original()),
-  useShownPathname: () => state.shownPathname ?? state.pathname,
+  SettingsBreadcrumb: (({ pathname }: { pathname: string }) => (
+    <p data-testid="settings-header">{pathname}</p>
+  )) as never,
 }));
 vi.mock(import("./SettingsPanels"), async (original) => ({
   ...(await original()),
@@ -93,7 +95,7 @@ function setup(pathname: string, scope: ScopeState) {
 
 const first = { search: { machine: "first", project: "one" }, environmentId: "first" };
 
-it("keeps the previous page out from under the header of a page still loading", async () => {
+it("keeps the previous page under its own header while the next page loads", async () => {
   // A new scope value each time, so the layout renders again with the new paths.
   setup("/settings/general", { ...first });
   state.shownPathname = null;
@@ -101,16 +103,20 @@ it("keeps the previous page out from under the header of a page still loading", 
   const { container } = screen;
   const retainedValue = () =>
     container.querySelector('button[aria-label="Retained value"]')?.textContent ?? null;
+  const header = () => container.querySelector('[data-testid="settings-header"]')?.textContent;
   expect(retainedValue()).toBe("0");
+  expect(header()).toBe("/settings/general");
 
   state.pathname = "/settings/providers";
   state.shownPathname = "/settings/general";
   state.scope = { ...first };
   await screen.rerender(<Layout />);
-  expect(retainedValue()).toBeNull();
+  expect(retainedValue()).toBe("0");
+  expect(header()).toBe("/settings/general");
 
   state.shownPathname = null;
   state.scope = { ...first };
   await screen.rerender(<Layout />);
   expect(retainedValue()).toBe("0");
+  expect(header()).toBe("/settings/providers");
 });

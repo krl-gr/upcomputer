@@ -13,6 +13,7 @@ import { useKeyboardState } from "react-native-keyboard-controller";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CompactBrandTitle } from "../../../components/CompactBrandTitle";
+import { UpcomputerLogo } from "../../../components/UpcomputerLogo";
 import { HeaderItemsWidthContext } from "../../../native/header-items-width";
 import { NativeStackScreenOptions } from "../../../native/StackHeader";
 import {
@@ -31,14 +32,23 @@ import { WorkspaceConnectionTitle } from "../../home/WorkspaceConnectionTitle";
 import { useAdaptiveWorkspaceLayout } from "../AdaptiveWorkspaceLayout";
 import { PullRequestsScreen } from "../../pull-requests/PullRequestsScreen";
 import { IssuesScreen } from "../../issues/IssuesScreen";
+import { useTasksHeaderTitle } from "../../tasks/TasksHeader";
+import { TasksScreen } from "../../tasks/TasksScreen";
 import {
   WorkspaceTabsContext,
   WorkspaceTabsProvider,
+  useWorkspaceTabControls,
   useWorkspaceTabs,
 } from "./WorkspaceTabsContext";
 import { WorkspaceToolbar } from "./WorkspaceToolbar";
-import { WORKSPACE_DOCK, workspaceDockBottomClearance } from "./workspace-tabs-state";
-import { WorkspaceSidebarTabs } from "./WorkspaceSidebarTabs";
+import {
+  WORKSPACE_DOCK,
+  workspaceDockBottomClearance,
+  workspaceUsesColumns,
+} from "./workspace-tabs-state";
+import { MoreScreen, useBackToMoreHeaderItems } from "./MoreScreen";
+import { NotificationsScreen } from "../../notifications/NotificationsScreen";
+import { WorkspaceTabDock } from "./WorkspaceTabDock";
 import {
   useCompactWorkspaceTabs,
   useSidebarWorkspaceTabs,
@@ -47,6 +57,13 @@ import {
 import { openSettings } from "../../settings/settings-navigation";
 
 const TAB_TITLES = WORKSPACE_TAB_LABELS;
+
+/** The phone's Chats header leads with the Up.computer mark, as an icon only. */
+const CHATS_BRAND_ITEM = {
+  type: "custom",
+  element: <UpcomputerLogo size={30} />,
+  hidesSharedBackground: true,
+} as const;
 
 function WorkspaceRootTitle(props: {
   readonly columnWidth: number;
@@ -70,7 +87,10 @@ function WorkspaceRootTitle(props: {
             <SharedSlotTitle tab={state.selectedTab} />
           ) : (
             <CompactBrandTitle
-              accessibilityLabel={gt("{product}, {title}", { product: "T3 Code", title: tabTitle })}
+              accessibilityLabel={gt("{product}, {title}", {
+                product: "Up.computer",
+                title: tabTitle,
+              })}
               fit
             />
           )
@@ -106,6 +126,7 @@ function WorkspaceRootContent() {
   const insets = useSafeAreaInsets();
   const keyboardHeight = useKeyboardState((keyboard) => keyboard.height);
   const workspace = useWorkspaceTabs()!;
+  const controls = useWorkspaceTabControls()!;
   const { state } = workspace;
   // Settings is a workspace tab too; its list takes the place of the selected tab's.
   const settingsOpen = workspace.settingsOpen;
@@ -118,7 +139,7 @@ function WorkspaceRootContent() {
   );
   const tab = state.tabs[settingsOpen ? "settings" : state.selectedTab];
   const bottomClearance =
-    layout.variant === "medium" && state.selectedTab === "usage"
+    layout.variant === "medium" && !workspaceUsesColumns(state.selectedTab)
       ? workspaceDockBottomClearance({ bottomInset: insets.bottom, keyboardHeight })
       : isDuoDevice(deviceType)
         ? // The column's safe area holds the Duo's search toolbar, but not the sidebar's own tab bar.
@@ -131,7 +152,11 @@ function WorkspaceRootContent() {
                 ? 80
                 : 16
               : WORKSPACE_DOCK.height + WORKSPACE_DOCK.bottomGap + 16);
-  const context = { ...workspace, bottomClearance };
+  const context = { ...controls, bottomClearance };
+  const backToMore = useBackToMoreHeaderItems(state.selectedTab, settingsOpen);
+  const phoneChats = !sidebarNavigation && !settingsOpen && state.selectedTab === "threads";
+  const phoneTasks = !sidebarNavigation && !settingsOpen && state.selectedTab === "tasks";
+  const tasksTitle = useTasksHeaderTitle();
 
   return (
     <WorkspaceTabsContext value={context}>
@@ -145,13 +170,18 @@ function WorkspaceRootContent() {
             enabled.length,
           ]}
           options={{
-            title: settingsOpen
-              ? gt("Settings")
-              : enabled.length
-                ? m(TAB_TITLES[state.selectedTab])
-                : gt("Navigation", {
-                    $context: "screen title when every navigation tab is hidden",
-                  }),
+            // The phone's Chats shows no title: its groups name themselves.
+            title: phoneChats
+              ? ""
+              : phoneTasks
+                ? tasksTitle
+                : settingsOpen
+                  ? gt("Settings")
+                  : enabled.length
+                    ? m(TAB_TITLES[state.selectedTab])
+                    : gt("Navigation", {
+                        $context: "screen title when every navigation tab is hidden",
+                      }),
             headerShown: true,
             headerTransparent: NATIVE_LIQUID_GLASS_SUPPORTED,
             headerStyle: NATIVE_LIQUID_GLASS_SUPPORTED
@@ -161,13 +191,10 @@ function WorkspaceRootContent() {
             ...(enabled.length === 0
               ? { headerSearchBarOptions: undefined, unstable_headerRightItems: () => [] }
               : {}),
-            unstable_headerLeftItems: () => [],
+            unstable_headerLeftItems: () => (phoneChats ? [CHATS_BRAND_ITEM] : backToMore),
             // Beside a detail column the tab bar names the tab and the detail header the page,
             // so the sidebar keeps the brand.
-            headerTitle:
-              sidebarNavigation || (!settingsOpen && state.selectedTab !== "usage")
-                ? renderHeaderTitle
-                : undefined,
+            headerTitle: sidebarNavigation ? renderHeaderTitle : undefined,
           }}
         />
         <SafeAreaInsetsContext value={compactTabs ? { ...insets, bottom: 0 } : insets}>
@@ -180,17 +207,23 @@ function WorkspaceRootContent() {
             <HomeRouteScreen />
           ) : state.selectedTab === "pullRequests" ? (
             <PullRequestsScreen />
+          ) : state.selectedTab === "tasks" ? (
+            <TasksScreen />
           ) : state.selectedTab === "issues" ? (
             <IssuesScreen />
+          ) : state.selectedTab === "notifications" ? (
+            <NotificationsScreen />
+          ) : state.selectedTab === "more" ? (
+            <MoreScreen />
           ) : (
             <WorkspaceExtraTab tab={state.selectedTab} />
           )}
         </SafeAreaInsetsContext>
         {deviceType !== "pad" && deviceType !== "phone" && sidebarPicker ? (
-          <WorkspaceSidebarTabs />
+          <WorkspaceTabDock placement="column" />
         ) : null}
         {enabled.length === 0 && !settingsOpen ? null : settingsOpen ||
-          state.selectedTab !== "usage" ? (
+          workspaceUsesColumns(state.selectedTab) ? (
           <WorkspaceToolbar sidebar={sidebarNavigation} onNewTask={startNewTask} />
         ) : (
           <WorkspaceSectionToolbar onNewTask={startNewTask} showCompose={false} />
@@ -201,7 +234,7 @@ function WorkspaceRootContent() {
 }
 
 export function WorkspaceRootScreen() {
-  const workspace = useWorkspaceTabs();
+  const workspace = useWorkspaceTabControls();
   return workspace ? (
     <WorkspaceRootContent />
   ) : (

@@ -101,7 +101,9 @@ function CloudEnvironmentRowsContent(
     <View collapsable={false} className={cn("gap-3", showHeader && "mt-5")}>
       {showHeader ? (
         <View className="px-1">
-          <Text className="text-sm font-t3-bold uppercase text-foreground-muted">T3 Connect</Text>
+          <Text className="text-sm font-t3-bold uppercase text-foreground-muted">
+            UpComputer Connect
+          </Text>
         </View>
       ) : null}
 
@@ -156,7 +158,7 @@ function CloudEnvironmentRowsContent(
       !controller.relayDiscovery.isRefreshing ? (
         <View collapsable={false} className="gap-3 rounded-[24px] bg-grouped-card p-5">
           <Text className="text-base font-t3-bold text-foreground">
-            {gt("Could not load {product} environments", { product: "T3 Connect" })}
+            {gt("Could not load {product} environments", { product: "UpComputer Connect" })}
           </Text>
           <Text className="text-sm text-foreground-muted">{controller.relayDiscovery.error}</Text>
           {controller.relayDiscovery.errorTraceId ? (
@@ -343,19 +345,18 @@ function CloudEnvironmentRowShell(props: {
         : { text: measuredErrorText, lineCount: nextLineCount },
     );
   };
+  const rowActionLabel = props.onOpen
+    ? gt("Manage {environment}", { environment: props.label })
+    : props.onRemove
+      ? gt("Remove {environment} from this device", { environment: props.label })
+      : undefined;
   return (
     <View collapsable={false} className="flex-row items-center gap-3 bg-grouped-card px-4 py-3.5">
       <ContentContainer
-        className="min-w-0 flex-1 gap-0.5"
+        className="min-w-0 flex-1 gap-0.5 active:opacity-70"
         accessibilityHint={props.onRemove ? gt("Long press to remove from this device") : undefined}
         accessibilityRole={props.onOpen ? "button" : undefined}
-        accessibilityLabel={
-          props.onOpen
-            ? gt("Manage {environment}", { environment: props.label })
-            : props.onRemove
-              ? gt("Remove {environment} from this device", { environment: props.label })
-              : undefined
-        }
+        accessibilityLabel={rowActionLabel}
         onPress={props.onOpen}
         onLongPress={props.onRemove}
       >
@@ -376,6 +377,7 @@ function CloudEnvironmentRowShell(props: {
         {props.connectionError ? (
           <Text
             aria-hidden
+            pointerEvents="none"
             onTextLayout={onMeasuredErrorTextLayout}
             className={cn("absolute inset-x-0 -z-[1] text-xs opacity-0", statusClassName)}
           >
@@ -428,17 +430,9 @@ function CloudEnvironmentRowShell(props: {
       />
       {props.opensDetails || props.showChevron ? (
         <ChevronContainer
-          accessibilityRole={props.onOpen ? "button" : undefined}
-          accessibilityLabel={
-            props.onOpen
-              ? gt("Manage {environment}", { environment: props.label })
-              : props.onRemove
-                ? gt("Remove {environment} from this device", { environment: props.label })
-                : undefined
-          }
-          accessibilityHint={
-            props.onRemove ? gt("Long press to remove from this device") : undefined
-          }
+          accessible={false}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
           onPress={props.onOpen}
           onLongPress={props.onRemove}
           style={{

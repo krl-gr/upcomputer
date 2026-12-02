@@ -7,6 +7,8 @@ export function TitleInput(props: {
   readonly onBlur?: () => void;
   readonly placeholder: string;
   readonly ariaLabel?: string;
+  /** A new task's window: typing right after "+" goes into the title. */
+  readonly autoFocus?: boolean;
 }) {
   const gt = useGT();
   return (
@@ -16,6 +18,7 @@ export function TitleInput(props: {
       value={props.value}
       placeholder={props.placeholder}
       aria-label={props.ariaLabel ?? gt("Task title")}
+      autoFocus={props.autoFocus}
       onChange={(event) => props.onChange(event.currentTarget.value)}
       onBlur={props.onBlur}
     />

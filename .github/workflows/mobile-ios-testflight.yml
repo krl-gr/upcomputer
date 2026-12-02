@@ -1,0 +1,301 @@
+name: Mobile iOS TestFlight
+run-name: ${{ format('iPhone TestFlight {0}', inputs.version || inputs.ref || github.ref_name) }}
+
+# Builds the iPhone app (with its share extension and widget), signs it for the
+# App Store and uploads it to TestFlight. Dispatch it by hand; stable releases
+# call it from the release workflow.
+#
+# Signing uses the App Store Connect API: an Apple Distribution certificate for
+# the private key in IOS_DISTRIBUTION_PRIVATE_KEY (created once, then reused) and
+# App Store profiles recreated each run. The API key is ASC_API_KEY,
+# ASC_API_KEY_ID and ASC_API_ISSUER when set, otherwise the notarization key
+# APPLE_API_KEY, APPLE_API_KEY_ID and APPLE_API_ISSUER. It needs the Admin role.
+# When something on Apple's side is missing, the app is still built unsigned
+# and the run fails with the missing pieces in its summary.
+# See docs/operations/upcomputer-mobile-beta.md.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit or branch to build (default the dispatched branch)
+        required: false
+        type: string
+      version:
+        description: App version, such as 0.0.42 (default apps/desktop's version)
+        required: false
+        type: string
+      upload:
+        description: Upload the build to TestFlight
+        required: false
+        default: true
+        type: boolean
+  workflow_call:
+    inputs:
+      ref:
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
+      upload:
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-ios-testflight
+  cancel-in-progress: false
+
+env:
+  BUNDLE_ID: computer.up.upcomputer.mobile
+  # Up.computer's Apple Developer team (the desktop app's signing team).
+  T3CODE_IOS_TEAM_ID: 8Q58W69QT4
+
+jobs:
+  config:
+    name: Resolve UpComputer Connect public config
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    environment:
+      name: production
+    outputs:
+      relay_url: ${{ steps.config.outputs.relay_url }}
+      clerk_publishable_key: ${{ steps.config.outputs.clerk_publishable_key }}
+      clerk_jwt_template: ${{ steps.config.outputs.clerk_jwt_template }}
+    env:
+      RELAY_DOMAIN: ${{ vars.RELAY_DOMAIN }}
+      RELAY_API_ZONE_NAME: ${{ vars.RELAY_API_ZONE_NAME }}
+      CLERK_PUBLISHABLE_KEY: ${{ vars.CLERK_PUBLISHABLE_KEY }}
+      CLERK_JWT_TEMPLATE: ${{ vars.CLERK_JWT_TEMPLATE }}
+    steps:
+      # The release workflow's relay_public_config reads the same values. Without
+      # them the app has no UpComputer Connect sign-in.
+      - id: config
+        name: Resolve config
+        run: |
+          relay_domain="${RELAY_DOMAIN:-}"
+          if [[ -z "$relay_domain" && -n "${RELAY_API_ZONE_NAME:-}" ]]; then
+            relay_domain="relay.$RELAY_API_ZONE_NAME"
+          fi
+          if [[ -z "$relay_domain" || -z "${CLERK_PUBLISHABLE_KEY:-}" || -z "${CLERK_JWT_TEMPLATE:-}" ]]; then
+            echo "::error::The production environment needs RELAY_DOMAIN or RELAY_API_ZONE_NAME, CLERK_PUBLISHABLE_KEY and CLERK_JWT_TEMPLATE."
+            exit 1
+          fi
+          {
+            echo "relay_url=https://$relay_domain"
+            echo "clerk_publishable_key=$CLERK_PUBLISHABLE_KEY"
+            echo "clerk_jwt_template=$CLERK_JWT_TEMPLATE"
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build and upload
+    needs: config
+    runs-on: macos-26
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    env:
+      APP_VARIANT: production
+      EXPO_NO_GIT_STATUS: "1"
+      NODE_OPTIONS: --max-old-space-size=6144
+      T3CODE_RELAY_URL: ${{ needs.config.outputs.relay_url }}
+      T3CODE_CLERK_PUBLISHABLE_KEY: ${{ needs.config.outputs.clerk_publishable_key }}
+      T3CODE_CLERK_JWT_TEMPLATE: ${{ needs.config.outputs.clerk_jwt_template }}
+      # Not github.event_name: a called workflow sees its caller's event.
+      UPLOAD: ${{ inputs.upload }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      # The newest released Xcode: TestFlight refuses beta Xcode builds.
+      - name: Select Xcode
+        run: |
+          xcode="$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -n 1)"
+          sudo xcode-select -s "$xcode/Contents/Developer"
+          xcodebuild -version
+          echo "- Xcode: \`$(basename "$xcode")\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1
+        with:
+          node-version-file: package.json
+          cache: true
+          run-install: |
+            args:
+              - --filter=@t3tools/mobile...
+              - --filter=@t3tools/scripts...
+
+      - id: version
+        name: Resolve app version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: node .github/scripts/mobile-build-version.cjs "$VERSION"
+
+      - name: Install the App Store Connect key
+        env:
+          ASC_API_KEY: ${{ secrets.ASC_API_KEY }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER: ${{ secrets.ASC_API_ISSUER }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          if [[ -n "$ASC_API_KEY" && -n "$ASC_API_KEY_ID" && -n "$ASC_API_ISSUER" ]]; then
+            key="$ASC_API_KEY" key_id="$ASC_API_KEY_ID" issuer="$ASC_API_ISSUER" source=ASC_API_KEY
+          elif [[ -n "$APPLE_API_KEY" && -n "$APPLE_API_KEY_ID" && -n "$APPLE_API_ISSUER" ]]; then
+            key="$APPLE_API_KEY" key_id="$APPLE_API_KEY_ID" issuer="$APPLE_API_ISSUER" source=APPLE_API_KEY
+          else
+            echo "::error::Set secrets ASC_API_KEY, ASC_API_KEY_ID and ASC_API_ISSUER (an App Store Connect API key with the Admin role)."
+            exit 1
+          fi
+          # altool looks for the key here.
+          mkdir -p ~/.appstoreconnect/private_keys
+          key_path="$HOME/.appstoreconnect/private_keys/AuthKey_$key_id.p8"
+          (umask 077 && printf '%s\n' "$key" > "$key_path")
+          {
+            echo "ASC_KEY_ID=$key_id"
+            echo "ASC_ISSUER_ID=$issuer"
+            echo "ASC_KEY_PATH=$key_path"
+          } >> "$GITHUB_ENV"
+          echo "- App Store Connect key: \`$source\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - id: asc
+        name: Check App Store Connect
+        run: node .github/scripts/app-store-connect.cjs check "$BUNDLE_ID"
+
+      - name: Install the signing certificate and profiles
+        if: steps.asc.outputs.can_sign == 'true'
+        env:
+          IOS_DISTRIBUTION_PRIVATE_KEY: ${{ secrets.IOS_DISTRIBUTION_PRIVATE_KEY }}
+        run: |
+          if [[ -z "$IOS_DISTRIBUTION_PRIVATE_KEY" ]]; then
+            echo "::error::Secret IOS_DISTRIBUTION_PRIVATE_KEY (an RSA 2048 private key) is required."
+            exit 1
+          fi
+          signing="$RUNNER_TEMP/signing"
+          mkdir -p "$signing"
+          (umask 077 && printf '%s\n' "$IOS_DISTRIBUTION_PRIVATE_KEY" > "$signing/key.pem")
+          # LibreSSL writes a .p12 that `security import` reads; OpenSSL 3's default does not.
+          ssl=/usr/bin/openssl
+          "$ssl" req -new -key "$signing/key.pem" -subj "/CN=Up.computer/O=Up.computer/C=US" -out "$signing/request.csr"
+          certificate_id="$(node .github/scripts/app-store-connect.cjs certificate "$signing/key.pem" "$signing/request.csr" "$signing/certificate.cer")"
+          "$ssl" x509 -inform DER -in "$signing/certificate.cer" -out "$signing/certificate.pem"
+          p12_password="$("$ssl" rand -hex 16)"
+          "$ssl" pkcs12 -export -inkey "$signing/key.pem" -in "$signing/certificate.pem" -out "$signing/identity.p12" -passout "pass:$p12_password"
+
+          curl -fsSL -o "$signing/AppleWWDRCAG3.cer" https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          keychain_password="$("$ssl" rand -hex 16)"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          security import "$signing/AppleWWDRCAG3.cer" -k "$keychain" || true
+          security import "$signing/identity.p12" -k "$keychain" -P "$p12_password" -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          security find-identity -v -p codesigning "$keychain"
+          rm "$signing/key.pem" "$signing/identity.p12"
+
+          node .github/scripts/app-store-connect.cjs profiles "$BUNDLE_ID" "$certificate_id" "$T3CODE_IOS_TEAM_ID" "$signing/profiles"
+          for directory in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$directory"
+            for profile in "$signing/profiles"/*.mobileprovision; do
+              uuid="$(security cms -D -i "$profile" | plutil -extract UUID raw -)"
+              cp "$profile" "$directory/$uuid.mobileprovision"
+            done
+          done
+          echo "SIGNING_DIR=$signing" >> "$GITHUB_ENV"
+          echo "KEYCHAIN=$keychain" >> "$GITHUB_ENV"
+
+      - name: Generate the native project
+        working-directory: apps/mobile
+        env:
+          T3CODE_MOBILE_VERSION: ${{ steps.version.outputs.marketing_version }}
+          T3CODE_MOBILE_BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
+        run: |
+          vp exec expo prebuild --clean --platform ios --no-install
+          cd ios && pod install
+
+      # Expo's project signs automatically, which needs Xcode's account login. Each
+      # target gets the App Store profile made for its bundle id instead.
+      - name: Sign targets with the App Store profiles
+        if: steps.asc.outputs.can_sign == 'true'
+        working-directory: apps/mobile/ios
+        run: |
+          gem list -i xcodeproj > /dev/null || gem install --user-install xcodeproj
+          ruby - <<'RUBY'
+          require "json"
+          require "xcodeproj"
+          profiles = JSON.parse(File.read(File.join(ENV.fetch("SIGNING_DIR"), "profiles", "profiles.json")))
+          project = Xcodeproj::Project.open("Upcomputer.xcodeproj")
+          project.native_targets.each do |target|
+            target.build_configurations.select { |config| config.name == "Release" }.each do |config|
+              bundle_id = config.build_settings["PRODUCT_BUNDLE_IDENTIFIER"]
+              profile = profiles.fetch(bundle_id) { abort "No profile for #{target.name} (#{bundle_id})" }
+              config.build_settings.merge!(
+                "CODE_SIGN_STYLE" => "Manual",
+                "DEVELOPMENT_TEAM" => ENV.fetch("T3CODE_IOS_TEAM_ID"),
+                "CODE_SIGN_IDENTITY" => "Apple Distribution",
+                "CODE_SIGN_IDENTITY[sdk=iphoneos*]" => "Apple Distribution",
+                "PROVISIONING_PROFILE_SPECIFIER" => profile,
+              )
+              puts "#{target.name}: #{bundle_id} with \"#{profile}\""
+            end
+          end
+          project.save
+          RUBY
+
+      - name: Archive
+        working-directory: apps/mobile/ios
+        env:
+          CAN_SIGN: ${{ steps.asc.outputs.can_sign }}
+        run: |
+          signing=()
+          if [[ "$CAN_SIGN" != "true" ]]; then
+            signing=(CODE_SIGNING_ALLOWED=NO)
+            echo "::warning::Signing is not possible yet, so this archive is unsigned. See the summary."
+          fi
+          xcodebuild archive \
+            -workspace Upcomputer.xcworkspace \
+            -scheme Upcomputer \
+            -configuration Release \
+            -destination generic/platform=iOS \
+            -archivePath "$RUNNER_TEMP/Upcomputer.xcarchive" \
+            -quiet \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            "${signing[@]}"
+          plist="$(ls -d "$RUNNER_TEMP"/Upcomputer.xcarchive/Products/Applications/*.app | head -n 1)/Info.plist"
+          echo "- Built \`$(plutil -extract CFBundleIdentifier raw "$plist")\` $(plutil -extract CFBundleShortVersionString raw "$plist") ($(plutil -extract CFBundleVersion raw "$plist"))" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Export for App Store Connect
+        if: steps.asc.outputs.can_sign == 'true'
+        run: |
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Upcomputer.xcarchive" \
+            -exportOptionsPlist "$SIGNING_DIR/profiles/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export"
+          ls -la "$RUNNER_TEMP/export"
+
+      - name: Upload to TestFlight
+        if: steps.asc.outputs.can_upload == 'true' && env.UPLOAD == 'true'
+        run: |
+          ipa="$(ls "$RUNNER_TEMP"/export/*.ipa | head -n 1)"
+          xcrun altool --upload-app --type ios --file "$ipa" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          echo "- Uploaded to TestFlight. It appears in App Store Connect after Apple's processing (usually 10 to 30 minutes)." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report what is missing
+        if: steps.asc.outputs.can_sign != 'true' || (steps.asc.outputs.can_upload != 'true' && env.UPLOAD == 'true')
+        run: |
+          echo "::error::The app was built, but it could not be signed or uploaded. The summary lists what App Store Connect is missing."
+          exit 1
+
+      - name: Remove the signing keychain
+        if: always() && env.KEYCHAIN != ''
+        run: security delete-keychain "$KEYCHAIN"

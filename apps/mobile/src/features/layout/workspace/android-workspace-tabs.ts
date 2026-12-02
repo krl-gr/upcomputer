@@ -5,8 +5,16 @@ import {
   settingsNavigationState,
   settingsOpenIn,
 } from "../../settings/settings-navigation";
+import { isMorePageTab } from "./moreTab";
 import type { WorkspaceTab } from "./workspace-tabs-state";
 import { rememberedSettingsPage, workspaceSelectionsIn } from "./workspace-tab-navigation";
+
+/** Tabs that are one page on Android, with no list beside them in a split window. */
+export function androidWorkspacePageTab(
+  tab: WorkspaceTab | undefined,
+): tab is "usage" | "tasks" | "notifications" | "more" {
+  return tab === "usage" || tab === "tasks" || (tab !== undefined && isMorePageTab(tab));
+}
 
 /** Settings joins the two list tabs as a top-level Android destination. */
 export type AndroidWorkspaceNavigationTab = WorkspaceTab | "settings";

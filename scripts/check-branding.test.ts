@@ -6,7 +6,7 @@ import * as NodeURL from "node:url";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 
 import { findBrandingProblems } from "./check-branding.ts";
-import { rebrandText } from "./lib/branding.ts";
+import { isCopyFile, rebrandText } from "./lib/branding.ts";
 
 const repoRoot = NodePath.dirname(NodePath.dirname(NodeURL.fileURLToPath(import.meta.url)));
 const temporaryDirectories: string[] = [];
@@ -126,6 +126,29 @@ describe("apply-branding rules", () => {
     ).toBe(
       'const text = "Start Up.computer, then sign in with your Up.computer account for Up.computer\'s browser. Link T3 Chat with T3CODE_HOME."; const home = resolveWorktreeT3Home(); const env = "T3_UNINSTALL_RUNTIME";',
     );
+  });
+
+  it("names the app where the mobile app says T3 alone, but not monograms", () => {
+    const source =
+      'const a = gt("T3 Account"); const b = "Open T3 to refresh"; const c = `${n} more in T3`; const d = ["t3code", "T3", "teal"]; const e = "Link T3 Chat"; const f = msg("Open {app}", { app: "T3" });';
+    expect(rebrandText(source, "apps/mobile/src/widgets/SubscriptionUsage.tsx")).toBe(
+      'const a = gt("Up.computer Account"); const b = "Open Up.computer to refresh"; const c = `${n} more in Up.computer`; const d = ["t3code", "T3", "teal"]; const e = "Link T3 Chat"; const f = msg("Open {app}", { app: "Up.computer" });',
+    );
+    expect(isCopyFile("apps/mobile/src/widgets/SubscriptionUsage.tsx")).toBe(true);
+    expect(isCopyFile("apps/mobile/src/widgets/SubscriptionUsage.android.tsx")).toBe(true);
+  });
+
+  it("rebrands the app's native strings but keeps T3 alone in native logs", () => {
+    const kotlin = "apps/mobile/modules/t3-native-controls/android/src/main/java/A.kt";
+    expect(isCopyFile(kotlin)).toBe(true);
+    expect(isCopyFile("apps/mobile/modules/t3-native-controls/ios/A.swift")).toBe(true);
+    expect(isCopyFile("apps/mobile/modules/t3-source-text/UPSTREAM.md")).toBe(false);
+    expect(
+      rebrandText(
+        'put(PATH, "Pictures/T3 Code"); beginBackgroundTask(withName: "T3 grace")',
+        kotlin,
+      ),
+    ).toBe('put(PATH, "Pictures/Up.computer"); beginBackgroundTask(withName: "T3 grace")');
   });
 
   it("rewrites the HTML render tool copy", () => {

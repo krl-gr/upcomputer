@@ -46,12 +46,40 @@ literals against it and against the electron-builder config.
 | Release links           | `krl-gr/upcomputer` releases, `core-v` tags                                                        | `apps/web/src/components/desktopUpdate.logic.ts`                                                                                                                                                  |
 | CLI archives            | `krl-gr/upcomputer` (not published yet, fails closed)                                              | `packages/shared/src/cliRelease.ts`                                                                                                                                                               |
 
+## iPhone and Android app
+
+`apps/mobile` is upstream's Expo app, in our pnpm workspace. iOS and Android both carry
+Up.computer's identity. `apps/mobile/app.config.upcomputer.ts` applies it to upstream's
+finished Expo config (`app.config.ts` calls it on its last line), and
+`apps/mobile/app.config.upcomputer.test.ts` fails if a T3 id, host or upstream artwork reaches
+the config.
+
+| Identity                 | Value                                                                                           |
+| ------------------------ | ----------------------------------------------------------------------------------------------- |
+| Bundle id (proposed)     | `computer.up.upcomputer.mobile`, `.dev`, `.preview`; not the desktop's id                       |
+| Android package          | the same as the bundle id per variant                                                           |
+| Android artwork          | `apps/mobile/assets/upcomputer/`: the iOS disc, centred; dev and preview on other backgrounds   |
+| Extensions and app group | `<bundle id>.widgets` (widgets and Live Activities), `<bundle id>.sharing`, `group.<bundle id>` |
+| Display name             | `Up.computer`, `Up.computer Dev`, `Up.computer Preview`                                         |
+| URL schemes              | `upcomputer`, `upcomputer-dev`, `upcomputer-preview`                                            |
+| Connect                  | relay and Clerk from the same public config as desktop (`T3CODE_RELAY_URL`, `T3CODE_CLERK_*`)   |
+| Apple team               | `T3CODE_IOS_TEAM_ID`; unset builds have no team                                                 |
+
+Bundle ids are fixed once an App Store or TestFlight record exists: confirm them before either.
+EAS submit needs our own App Store Connect record first: `eas.json` names no `ascAppId` until then.
+Until our domains serve Apple association files, the iOS build has no associated domains
+(universal links, passkeys), no Apple sign-in, no EAS project and no over-the-air updates. Push
+and Live Activities go through UpComputer Connect's APNs key. Android likewise has no verified app
+links (our domain serves no `assetlinks.json` for our package yet) and no Play record; it gets FCM
+push only from a build given our `google-services.json` through `T3CODE_ANDROID_GOOGLE_SERVICES_FILE`.
+
 ## User-visible copy and artwork
 
 - **Copy:** `scripts/apply-branding.ts` rewrites "T3 Code" to "Up.computer", "T3 Connect" to
   "UpComputer Connect", a few "T3 thread/server/home" phrases, and the bare "T3" in the HTML
   render tools' descriptions and errors, in the web app, desktop shell, server, shared packages and
-  the relay's push text. Rules, scope and the protocol lines it keeps are in
+  the relay's push text, and the app's native Kotlin and Swift strings (phrases only: a bare "T3"
+  in native logs stays). Rules, scope and the protocol lines it keeps are in
   `scripts/lib/branding.ts`. Comments are left as upstream wrote them.
 - **User docs:** the same pass rewrites `docs/user`, plus `~/.t3` to `~/.upcomputer`, app.t3.codes
   to app.up.computer and the `t3` command to `up`. Upstream's install scripts, package managers

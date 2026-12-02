@@ -39,6 +39,7 @@ const spies = vi.hoisted(() => ({
   newThread: vi.fn(),
   navigate: vi.fn(),
   nativeContextMenu: vi.fn(),
+  setProjectPinned: vi.fn(),
 }));
 
 // The open route and the app's thread and project shells.
@@ -73,6 +74,12 @@ vi.mock("../hooks/useScratchProject", () => ({
     scratchEnvironmentId: (current: string | null) =>
       scratch.environmentIds.has(current) ? current : null,
     startScratchThread: spies.startScratchThread,
+  }),
+}));
+vi.mock("../hooks/useProjectGroupUpdate", () => ({
+  useProjectPin: () => ({
+    canPinProjectGroup: () => true,
+    setProjectGroupPinned: spies.setProjectPinned,
   }),
 }));
 vi.mock("../localApi", () => ({
@@ -506,7 +513,7 @@ describe("SidebarProjectsSection", () => {
         "[aria-label='Project actions for UpComputer']",
       )!,
     );
-    expect(menuItemLabels()).toEqual(["Project settings", "Copy path"]);
+    expect(menuItemLabels()).toEqual(["Project settings", "Copy path", "Pin project"]);
     // The open menu keeps the row highlighted and its actions shown.
     expect(rowButton("UpComputer").classList).toContain("bg-sidebar-row-hover");
     expect(
@@ -522,10 +529,29 @@ describe("SidebarProjectsSection", () => {
     expect(useUiStateStore.getState().sidebarProjectScopeKeys[0] ?? null).toBeNull();
   });
 
+  it("pins and unpins a project from the row's menu", async () => {
+    const pinned = { ...group("design", "Design"), pinned: true };
+    await render([...PROJECTS.slice(0, 5), pinned]);
+    // The pinned project leads the projects, above More.
+    expect(rowLabels()).toEqual(["All projects", "Design", "UpComputer", "More"]);
+    await rightClick(rowButton("UpComputer"));
+    await click(menuItem("Pin project"));
+    expect(spies.setProjectPinned).toHaveBeenLastCalledWith(
+      expect.objectContaining({ projectKey: "key-upcomputer" }),
+      true,
+    );
+    await rightClick(rowButton("Design"));
+    await click(menuItem("Unpin project"));
+    expect(spies.setProjectPinned).toHaveBeenLastCalledWith(
+      expect.objectContaining({ projectKey: "key-design" }),
+      false,
+    );
+  });
+
   it("opens the same menu on right-click instead of a native one", async () => {
     await render();
     expect(await rightClick(rowButton("UpComputer"))).toBe(true);
-    expect(menuItemLabels()).toEqual(["Project settings", "Copy path"]);
+    expect(menuItemLabels()).toEqual(["Project settings", "Copy path", "Pin project"]);
     expect(spies.nativeContextMenu).not.toHaveBeenCalled();
 
     await click(rowButton("More"));

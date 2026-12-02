@@ -27,6 +27,10 @@ vi.mock("../state/entities", async (importOriginal) => ({
   useQuietThreadShells: () => [],
   useDelegatedUnderParent: () => new Set(),
 }));
+// Permissions and the server write, not UI: every project here can be pinned.
+vi.mock("../hooks/useProjectGroupUpdate", () => ({
+  useProjectPin: () => ({ canPinProjectGroup: () => true, setProjectGroupPinned: () => undefined }),
+}));
 vi.mock("../state/environments", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   usePrimaryEnvironmentId: () => "environment-ui-states",
@@ -78,22 +82,32 @@ function section(
     readonly selected?: string;
     /** Project ids in the manual order; the groups follow it, as useSidebarProjectGroups orders them. */
     readonly manualOrder?: ReadonlyArray<string>;
+    /** Pinned project ids. */
+    readonly pinned?: ReadonlyArray<string>;
+    /** A row whose "…" menu the state opens, copied into the cell: popups portal to the body. */
+    readonly menuOf?: string;
   },
 ): UiState {
   const manualOrder = options.manualOrder?.map((id) =>
     id === ALL_PROJECTS_ROW_KEY ? id : physicalKey(id),
   );
-  const groups = options.manualOrder
-    ? options.manualOrder.flatMap((id) => GROUPS.filter((group) => group.id === id))
-    : GROUPS;
+  const groups = (
+    options.manualOrder
+      ? options.manualOrder.flatMap((id) => GROUPS.filter((group) => group.id === id))
+      : GROUPS
+  ).map((group) => ({ ...group, pinned: options.pinned?.includes(group.id) ?? false }));
   return {
     name,
     render: () => (
       // The provider's wrapper fills the viewport in the app; a sheet cell fits its rows.
       <SidebarProvider className="min-h-0">
-        <SidebarProjectsSection projectGroups={groups} onAddProject={() => undefined} loaded />
+        <div className="flex flex-col">
+          <SidebarProjectsSection projectGroups={groups} onAddProject={() => undefined} loaded />
+          <div data-popup-copy="" className="ms-8 mt-1 w-44 empty:hidden" />
+        </div>
       </SidebarProvider>
     ),
+    ...(options.menuOf === undefined ? {} : { settle: openMenu(options.menuOf) }),
     setup: () => {
       const previous = useUiStateStore.getState();
       useUiStateStore.setState({
@@ -115,6 +129,35 @@ function section(
   };
 }
 
+/** Right-clicks the row labeled `label` and copies its open menu into the cell. */
+function openMenu(label: string) {
+  return async (cell: HTMLElement) => {
+    const row = [...cell.querySelectorAll<HTMLElement>("[data-sidebar='menu-button']")].find(
+      (candidate) => candidate.textContent?.endsWith(label),
+    )!;
+    row.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    const popup = await vi.waitFor(() => {
+      const found = [...document.querySelectorAll<HTMLElement>("[role='menu']")].find(
+        (menu) => !menu.closest("[data-ui-states-sheet]"),
+      );
+      if (!found?.hasAttribute("data-open")) throw new Error("The menu is not open");
+      return found;
+    });
+    await Promise.all(
+      popup
+        .getAnimations({ subtree: true })
+        .map((animation) => animation.finished.catch(() => undefined)),
+    );
+    const copy = popup.cloneNode(true) as HTMLElement;
+    copy.removeAttribute("data-starting-style");
+    copy.removeAttribute("id");
+    for (const property of ["position", "top", "bottom", "left", "right"]) {
+      copy.style.removeProperty(property);
+    }
+    cell.querySelector("[data-popup-copy]")!.append(copy);
+  };
+}
+
 it("projects-section", async () => {
   await captureUiStateSheet("projects-section", [
     {
@@ -123,6 +166,19 @@ it("projects-section", async () => {
         section("default: All projects first", {}),
         section("UpComputer selected: All projects stays first", { selected: "upcomputer" }),
         section("selected project from More: Infra takes the last slot", { selected: "infra" }),
+      ],
+    },
+    {
+      title: "Pinned projects",
+      states: [
+        section("Docs and Infra pinned: above More, after All projects", {
+          pinned: ["docs", "infra"],
+        }),
+        section("UpComputer's menu offers Pin project", { menuOf: "UpComputer" }),
+        section("pinned Infra's menu offers Unpin project", {
+          pinned: ["docs", "infra"],
+          menuOf: "Infra",
+        }),
       ],
     },
     {

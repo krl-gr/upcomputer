@@ -5,7 +5,7 @@ import * as NodeURL from "node:url";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import type { ScopedTaskListItem } from "../state/taskPages.ts";
+import type { ScopedTaskListItem } from "@t3tools/tasks-client/state/taskPages";
 import { assertTableRowsOneSize } from "./tableRows.testing.ts";
 
 const source = NodeFS.readFileSync(new URL("./TasksView.tsx", import.meta.url), "utf8");
@@ -90,6 +90,15 @@ test("the rendered table preserves global order and exposes accessible isolated 
         "~": NodeURL.fileURLToPath(new URL("../../../../apps/web/src", import.meta.url)),
         "@t3tools/client-runtime/environment": NodeURL.fileURLToPath(
           new URL("../../../../packages/client-runtime/src/environment/index.ts", import.meta.url),
+        ),
+        "@pierre/words/core": NodeURL.fileURLToPath(
+          new URL("../../../../apps/web/node_modules/@pierre/words/dist/core.js", import.meta.url),
+        ),
+        "@pierre/words/wasm": NodeURL.fileURLToPath(
+          new URL(
+            "../../../../apps/web/node_modules/@pierre/words/dist/words.wasm.mjs",
+            import.meta.url,
+          ),
         ),
       },
     },

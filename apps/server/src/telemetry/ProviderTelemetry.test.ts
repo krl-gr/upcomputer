@@ -331,8 +331,8 @@ it.effect("records each provider's state once, then again only when it changes",
               AnalyticsService.AnalyticsService.of({
                 record: (event, properties) =>
                   event === "provider.status.observed" && properties !== undefined
-                    ? Queue.offer(recorded, properties).pipe(Effect.asVoid)
-                    : Effect.void,
+                    ? Queue.offer(recorded, properties).pipe(Effect.as(true))
+                    : Effect.succeed(false),
                 recordMilestone: () => Effect.void,
                 recordOwners: () => Effect.void,
                 flush: Effect.void,

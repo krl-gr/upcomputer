@@ -50,6 +50,7 @@ const LOGIN_CODE_FIELD = "code";
 const isSetupError = Schema.is(ProviderSetupError);
 const isAcpRequestError = Schema.is(AcpErrors.AcpRequestError);
 const isAcpProcessExitedError = Schema.is(AcpErrors.AcpProcessExitedError);
+const isAcpTransportError = Schema.is(AcpErrors.AcpTransportError);
 
 interface AuthSnapshot {
   readonly ownerSessionId: string | null;
@@ -82,6 +83,8 @@ export interface AntigravityAuth {
     stop: Effect.Effect<void>,
     task: Effect.Effect<A, E, R>,
   ) => Effect.Effect<A, E | ProviderSetupError, R | Scope.Scope>;
+  /** A session started outside a flow, so an earlier flow's failure no longer describes sign-in. */
+  readonly onSignedInElsewhere: Effect.Effect<void>;
 }
 
 /** `agy acp --login`: it prints a Google link and reads the code the Antigravity page shows. */
@@ -140,6 +143,10 @@ function safeAuthFailure(cause: Cause.Cause<unknown>, usesBrowser: boolean): str
   if (Option.isSome(error)) {
     if (isSetupError(error.value)) {
       return error.value.detail;
+    }
+    // The driver wraps a refused runtime's update instruction in a transport error.
+    if (isAcpTransportError(error.value) && isSetupError(error.value.cause)) {
+      return error.value.cause.detail;
     }
     if (isAcpProcessExitedError(error.value)) {
       const { code, signal } = error.value;
@@ -703,5 +710,13 @@ export const makeAntigravityAuth = Effect.fn("makeAntigravityAuth")(function* <
     }),
   );
 
-  return { controller, withProcess };
+  const onSignedInElsewhere = SubscriptionRef.update(snapshot, (value) =>
+    activeFlow === undefined &&
+    operation === "idle" &&
+    (value.state.phase === "failed" || value.state.phase === "cancelled")
+      ? { ownerSessionId: null, state: emptyState }
+      : value,
+  );
+
+  return { controller, withProcess, onSignedInElsewhere };
 });

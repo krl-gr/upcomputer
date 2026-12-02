@@ -19,7 +19,7 @@ chat and sets up an agent for you:
 
 While this runs, the composer shows **Setting up your agent…**. If it fails, select **Retry**, or
 **Connect another agent** to set up a different one. See
-[First launch](./welcome-wizard.md#first-launch-of-the-desktop-app) for details.
+[First launch](./welcome-page.md#first-launch-of-the-desktop-app) for details.
 
 To use your own subscription, sign in to its agent and turn it on in **Settings → Providers**:
 

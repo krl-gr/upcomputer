@@ -23,6 +23,7 @@ export interface AndroidHeaderAction {
   readonly selected?: boolean;
   readonly subtitle?: string;
   readonly destructive?: boolean;
+  readonly iconScale?: number;
   readonly overflowOnly?: boolean;
 }
 
@@ -32,16 +33,27 @@ export function AndroidHeaderIconButton(props: {
   readonly onPress?: () => void;
   readonly disabled?: boolean;
   readonly selected?: boolean;
+  readonly iconScale?: number;
+  /** In the primary color, such as a menu whose filters are applied. */
+  readonly tinted?: boolean;
 }) {
-  return <IconButton {...props} tintColorClassName="accent-header-foreground" />;
+  const { tinted, ...button } = props;
+  return (
+    <IconButton
+      {...button}
+      tintColorClassName={tinted ? "accent-primary" : "accent-header-foreground"}
+    />
+  );
 }
 
 export function AndroidScreenHeader(props: {
   readonly title: string;
   readonly titleContent?: ReactNode;
   readonly subtitle?: string | null;
+  /** In the iPhone's order: the first sits in the corner, the rest inward. */
   readonly actions?: ReadonlyArray<AndroidHeaderAction>;
   readonly leading?: ReactNode;
+  /** Laid out before the actions, as the iPhone lays its later items inward. */
   readonly trailing?: ReactNode;
   readonly onBack?: () => void;
   readonly embedded?: boolean;
@@ -132,7 +144,8 @@ export function AndroidScreenHeader(props: {
         actions={
           visibleActions.length > 0 || overflowActions.length > 0 || props.trailing ? (
             <View collapsable={false} className="flex-row items-center">
-              {visibleActions.map((action) =>
+              {props.trailing}
+              {[...visibleActions].reverse().map((action) =>
                 action.loading ? (
                   <View
                     key={action.accessibilityLabel}
@@ -148,6 +161,7 @@ export function AndroidScreenHeader(props: {
                     disabled={action.disabled}
                     selected={action.selected}
                     icon={action.icon}
+                    iconScale={action.iconScale}
                     onPress={action.onPress}
                   />
                 ),
@@ -178,7 +192,6 @@ export function AndroidScreenHeader(props: {
                   )}
                 </AndroidAnchoredMenu>
               ) : null}
-              {props.trailing}
             </View>
           ) : undefined
         }

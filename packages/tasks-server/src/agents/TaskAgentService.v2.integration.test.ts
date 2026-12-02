@@ -463,7 +463,8 @@ const layerAnalytics = (recorded: Ref.Ref<ReadonlyArray<RecordedEvent>>) =>
     Layer.mock(AnalyticsService)({
       enabled: true,
       sessionId: undefined,
-      record: (event, properties) => Ref.update(recorded, (all) => [...all, { event, properties }]),
+      record: (event, properties) =>
+        Ref.update(recorded, (all) => [...all, { event, properties }]).pipe(Effect.as(true)),
       recordMilestone: () => Effect.void,
     }),
     Layer.mock(ProviderRegistry)({
@@ -1584,6 +1585,7 @@ const recoverAfterRestart = Effect.gen(function* () {
   Effect.provide(
     ProviderRuntimeRecovery.layer.pipe(
       Layer.provide(Layer.mergeAll(ProjectionStore.layer, EffectOutbox.layer, IdAllocator.layer)),
+      Layer.provide(NodeCrypto.layerDigest),
     ),
   ),
 );
@@ -1612,7 +1614,7 @@ it.live(
           // Recovery would pick the completed v2 run for its open native subagent.
           const before = yield* ProjectionStore.ProjectionStoreV2.use((projections) =>
             projections.getRuntimeRecoveryProjection(first.threadId),
-          ).pipe(Effect.provide(ProjectionStore.layer));
+          ).pipe(Effect.provide(ProjectionStore.layer.pipe(Layer.provide(NodeCrypto.layerDigest))));
           const source = restartContinuationRun(before, yield* DateTime.now);
           assert.strictEqual(source?.status, "completed");
           const turnsBefore = (yield* Ref.get(started)).length;

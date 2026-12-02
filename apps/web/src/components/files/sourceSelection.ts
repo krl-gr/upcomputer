@@ -237,9 +237,8 @@ export class SourceSelection {
     const range = selection?.getComposedRanges({ shadowRoots: [root] })[0];
     const { anchor: anchorOffset, focus: focusOffset } = this.#ends;
     const clipped =
-      anchorOffset !== focusOffset &&
-      (Math.min(anchorOffset, focusOffset) < mounted.start ||
-        Math.max(anchorOffset, focusOffset) > mounted.end);
+      Math.min(anchorOffset, focusOffset) < mounted.start ||
+      Math.max(anchorOffset, focusOffset) > mounted.end;
     if (this.#pressed && anchor.node === focus.node && anchor.offset === focus.offset) {
       // Chromium stops extending a drag once a script collapses its selection, so a drag whose
       // ends are both unmounted keeps what the browser has left of it.
@@ -285,6 +284,16 @@ export class SourceSelection {
     this.#pressed = false;
     this.#clicking = false;
     this.#draw(root, mounted);
+  }
+
+  /** UpComputer: the selection as ordered offsets into the text, past the mounted rows too. */
+  selected(root: ShadowRoot, text: string) {
+    this.#use(text);
+    this.#read(root, false);
+    if (!this.#ends) return undefined;
+    const start = Math.min(this.#ends.anchor, this.#ends.focus);
+    const end = Math.max(this.#ends.anchor, this.#ends.focus);
+    return start === end ? undefined : { start, end };
   }
 
   /** The text to copy when the browser's own copy would miss part of it, else `undefined`. */

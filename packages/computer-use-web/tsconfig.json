@@ -4,7 +4,9 @@
     "composite": false,
     "types": ["node", "vite/client"],
     "paths": {
-      "~/*": ["../../apps/web/src/*"]
+      "~/*": ["../../apps/web/src/*"],
+      "@pierre/words/core": ["../../apps/web/node_modules/@pierre/words/dist/core"],
+      "@pierre/words/wasm": ["../../apps/web/node_modules/@pierre/words/dist/words.wasm.mjs"]
     },
     "plugins": [
       {
@@ -19,5 +21,10 @@
       }
     ]
   },
-  "include": ["src", "../../apps/web/src/vite-env.d.ts", "../../apps/web/src/router.ts"]
+  "include": [
+    "src",
+    "../../apps/web/src/vite-env.d.ts",
+    "../../apps/web/src/markdown/wordsWasm.d.ts",
+    "../../apps/web/src/router.ts"
+  ]
 }

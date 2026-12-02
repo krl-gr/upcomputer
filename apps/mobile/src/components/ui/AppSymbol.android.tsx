@@ -54,6 +54,7 @@ import IconDeviceDesktop from "@tabler/icons-react-native/IconDeviceDesktop";
 import IconDeviceLaptop from "@tabler/icons-react-native/IconDeviceLaptop";
 import IconDeviceMobile from "@tabler/icons-react-native/IconDeviceMobile";
 import IconDots from "@tabler/icons-react-native/IconDots";
+import IconBell from "@tabler/icons-react-native/IconBell";
 import IconPlusMinus from "@tabler/icons-react-native/IconPlusMinus";
 import IconDotsVertical from "@tabler/icons-react-native/IconDotsVertical";
 import IconDotsCircleHorizontal from "@tabler/icons-react-native/IconDotsCircleHorizontal";
@@ -63,8 +64,7 @@ import IconEyeOff from "@tabler/icons-react-native/IconEyeOff";
 import IconEye from "@tabler/icons-react-native/IconEye";
 import IconFileText from "@tabler/icons-react-native/IconFileText";
 import IconFileDiff from "@tabler/icons-react-native/IconFileDiff";
-import IconFilter from "@tabler/icons-react-native/IconFilter";
-import IconFilterFilled from "@tabler/icons-react-native/IconFilterFilled";
+import IconFilter2 from "@tabler/icons-react-native/IconFilter2";
 import IconFlask from "@tabler/icons-react-native/IconFlask";
 import IconFolder from "@tabler/icons-react-native/IconFolder";
 import IconFolderOpen from "@tabler/icons-react-native/IconFolderOpen";
@@ -88,6 +88,7 @@ import IconLayoutSidebarRight from "@tabler/icons-react-native/IconLayoutSidebar
 import IconLetterSpacing from "@tabler/icons-react-native/IconLetterSpacing";
 import IconMicrophone from "@tabler/icons-react-native/IconMicrophone";
 import IconLink from "@tabler/icons-react-native/IconLink";
+import IconListCheck from "@tabler/icons-react-native/IconListCheck";
 import IconListNumbers from "@tabler/icons-react-native/IconListNumbers";
 import IconMenu2 from "@tabler/icons-react-native/IconMenu2";
 import IconMessageCircleQuestion from "@tabler/icons-react-native/IconMessageCircleQuestion";
@@ -128,6 +129,7 @@ import IconTextIncrease from "@tabler/icons-react-native/IconTextIncrease";
 import IconTool from "@tabler/icons-react-native/IconTool";
 import IconTrash from "@tabler/icons-react-native/IconTrash";
 import IconTypography from "@tabler/icons-react-native/IconTypography";
+import IconLetterCase from "@tabler/icons-react-native/IconLetterCase";
 import IconDownload from "@tabler/icons-react-native/IconDownload";
 import IconSitemap from "@tabler/icons-react-native/IconSitemap";
 import IconUpload from "@tabler/icons-react-native/IconUpload";
@@ -144,6 +146,10 @@ import IconX from "@tabler/icons-react-native/IconX";
 import type { AndroidSymbol, SFSymbol, SymbolViewProps } from "expo-symbols";
 import { StyleSheet, View } from "react-native";
 import { withUniwind } from "uniwind";
+import { UpIconView, upIconProps } from "../up-icons/UpIcon";
+import { IconFilterCircleFilled } from "./IconFilterCircleFilled.android";
+import { upIconOfSymbol, type UpSymbolName } from "../up-icons/upSymbol";
+import { upIconOfAndroidSymbol } from "../up-icons/upAndroidSymbol";
 
 const ANDROID_ICON_BY_SF_SYMBOL = {
   plusminus: IconPlusMinus,
@@ -174,6 +180,7 @@ const ANDROID_ICON_BY_SF_SYMBOL = {
   "arrow.uturn.forward": IconArrowForwardUp,
   archivebox: IconArchive,
   "archivebox.fill": IconArchive,
+  bell: IconBell,
   "bell.badge": IconBellRinging,
   "bolt.circle": IconBolt,
   "bolt.horizontal.circle": IconBolt,
@@ -232,11 +239,13 @@ const ANDROID_ICON_BY_SF_SYMBOL = {
   keyboard: IconKeyboard,
   laptopcomputer: IconDeviceLaptop,
   link: IconLink,
+  checklist: IconListCheck,
   "list.number": IconListNumbers,
   "line.3.horizontal": IconMenu2,
-  "line.3.horizontal.decrease": IconFilter,
-  "line.3.horizontal.decrease.circle": IconFilter,
-  "line.3.horizontal.decrease.circle.fill": IconFilterFilled,
+  // The iPhone's filter glyph, and Material's filter_list.
+  "line.3.horizontal.decrease": IconFilter2,
+  "line.3.horizontal.decrease.circle": IconFilter2,
+  "line.3.horizontal.decrease.circle.fill": IconFilterCircleFilled,
   macmini: IconServer,
   macstudio: IconDeviceDesktop,
   magnifyingglass: IconSearch,
@@ -288,6 +297,7 @@ const ANDROID_ICON_BY_SF_SYMBOL = {
   "ellipsis.bubble": IconMessageDots,
   robot: IconRobot,
   "text.word.spacing": IconLetterSpacing,
+  textformat: IconLetterCase,
   "textformat.size": IconTypography,
   "textformat.size.larger": IconTextIncrease,
   "textformat.size.smaller": IconTextDecrease,
@@ -357,6 +367,7 @@ const ANDROID_ICON_BY_MATERIAL_NAME = {
 export type { SFSymbol } from "expo-symbols";
 export type AppSymbolName =
   | keyof typeof ANDROID_ICON_BY_SF_SYMBOL
+  | UpSymbolName
   | {
       ios: SFSymbol;
       android: keyof typeof ANDROID_ICON_BY_MATERIAL_NAME;
@@ -371,9 +382,11 @@ export function isAppSymbolName(name: string): name is Extract<AppSymbolName, st
 function AppSymbolView(props: AppSymbolViewProps) {
   const materialName = typeof props.name === "string" ? undefined : props.name.android;
   const sfSymbol = typeof props.name === "string" ? props.name : props.name.ios;
+  const upIcon = upIconOfSymbol(sfSymbol) ?? upIconOfAndroidSymbol(sfSymbol);
+  if (upIcon) return <UpIconView {...upIconProps(props)} name={upIcon} />;
   const AndroidIcon =
     (materialName ? ANDROID_ICON_BY_MATERIAL_NAME[materialName] : undefined) ??
-    (sfSymbol ? SF_ICON_LOOKUP[sfSymbol] : undefined);
+    (sfSymbol ? SF_ICON_LOOKUP[sfSymbol as keyof typeof SF_ICON_LOOKUP] : undefined);
 
   if (!AndroidIcon) {
     return props.fallback ?? null;

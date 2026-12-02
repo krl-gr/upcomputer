@@ -4,9 +4,12 @@ import android.content.Context
 import android.view.ViewGroup
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,6 +17,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -44,8 +48,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalDensity
@@ -55,6 +64,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
@@ -69,6 +79,18 @@ class T3WorkspaceNavigationModule : Module() {
     Name("T3WorkspaceNavigation")
     View(T3WorkspaceNavigationView::class) {
       Prop("tabs") { view: T3WorkspaceNavigationView, value: List<String> -> view.tabs = value }
+      Prop("itemLabels") { view: T3WorkspaceNavigationView, value: Map<String, String> ->
+        view.itemLabels = value
+      }
+      Prop("itemSymbols") { view: T3WorkspaceNavigationView, value: Map<String, String> ->
+        view.itemSymbols = value
+      }
+      Prop("badgedTabs") { view: T3WorkspaceNavigationView, value: List<String> ->
+        view.badgedTabs = value
+      }
+      Prop("newThreadTitle") { view: T3WorkspaceNavigationView, value: String ->
+        view.newThreadTitle = value
+      }
       Prop("selectedTab") { view: T3WorkspaceNavigationView, value: String ->
         view.selectedTab = value
       }
@@ -104,6 +126,9 @@ class T3WorkspaceNavigationModule : Module() {
       Prop("unselectedColor") { view: T3WorkspaceNavigationView, value: Int ->
         view.unselectedColor = value
       }
+      Prop("outlineColor") { view: T3WorkspaceNavigationView, value: Int ->
+        view.outlineColor = value
+      }
       Prop("actionColor") { view: T3WorkspaceNavigationView, value: Int ->
         view.actionColor = value
       }
@@ -126,7 +151,13 @@ class T3WorkspaceNavigationView(
   private val onTabSelected by EventDispatcher()
   private val onNewThread by EventDispatcher()
   private val onOverlayChange by EventDispatcher()
-  var tabs by mutableStateOf(listOf("threads", "pullRequests", "issues", "usage", "settings"))
+  var tabs by mutableStateOf(listOf<String>())
+  /** Accessible names, and the labels the Material bar and the rail show. */
+  var itemLabels by mutableStateOf(mapOf<String, String>())
+  /** Icon names per tab, as the iPhone bar names them; see [tabIconPainter]. */
+  var itemSymbols by mutableStateOf(mapOf<String, String>())
+  var badgedTabs by mutableStateOf(listOf<String>())
+  var newThreadTitle by mutableStateOf("New thread")
   var selectedTab by mutableStateOf("threads")
   var rail by mutableStateOf(false)
   var floating by mutableStateOf(false)
@@ -140,6 +171,7 @@ class T3WorkspaceNavigationView(
   var selectedColor by mutableStateOf(0)
   var indicatorColor by mutableStateOf(0)
   var unselectedColor by mutableStateOf(0)
+  var outlineColor by mutableStateOf(0)
   var actionColor by mutableStateOf(0)
   var actionContentColor by mutableStateOf(0)
 
@@ -189,7 +221,13 @@ class T3WorkspaceNavigationView(
                   NavigationBarItem(
                     selected = selectedTab == tab,
                     onClick = { onTabSelected(mapOf("tab" to tab)) },
-                    icon = { Icon(tabIconPainter(tab), contentDescription = null) },
+                    icon = {
+                      tabIcon(
+                        tab,
+                        Color(if (selectedTab == tab) selectedColor else unselectedColor),
+                        ICON_SIZE,
+                      )
+                    },
                     label = { Text(tabTitle(tab), fontSize = (12 * textScale).sp) },
                     colors = NavigationBarItemDefaults.colors(
                       selectedIconColor = Color(selectedColor),
@@ -209,46 +247,90 @@ class T3WorkspaceNavigationView(
     )
   }
 
+  /**
+   * The iPhone's capsule: icons alone on a lifted pill, a hairline edge, and one selection pill
+   * that slides to the chosen tab. Each tab spans the bar's full height, at least 48dp.
+   */
   @Composable
   private fun floatingTabs() {
+    val selectedIndex = tabs.indexOf(selectedTab)
     Surface(
-      modifier = Modifier.fillMaxSize().padding(8.dp),
+      modifier = Modifier.fillMaxSize().padding(FLOATING_SHADOW_INSET),
       shape = CircleShape,
       color = Color(containerColor),
-      shadowElevation = 6.dp,
+      border = BorderStroke(1.dp, Color(outlineColor)),
+      shadowElevation = FLOATING_SHADOW,
     ) {
-      Row(
-        modifier = Modifier.fillMaxSize().selectableGroup(),
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        tabs.forEach { tab ->
-          val selected = selectedTab == tab
-          val tint = Color(if (selected) selectedColor else unselectedColor)
+      BoxWithConstraints(Modifier.fillMaxSize()) {
+        val itemWidth = maxWidth / tabs.size.coerceAtLeast(1)
+        val indicatorOffset by animateDpAsState(
+          targetValue = itemWidth * selectedIndex.coerceAtLeast(0),
+          animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+          label = "capsuleIndicator",
+        )
+        if (selectedIndex >= 0) {
           Box(
-            modifier = Modifier
-              .weight(1f)
+            Modifier
+              .offset(x = indicatorOffset)
+              .width(itemWidth)
               .fillMaxHeight()
-              .clip(CircleShape)
-              .selectable(
-                selected = selected,
-                role = Role.Tab,
-                onClick = { onTabSelected(mapOf("tab" to tab)) },
+              .padding(FLOATING_INDICATOR_INSET)
+              .background(Color(indicatorColor), CircleShape),
+          )
+        }
+        Row(
+          modifier = Modifier.fillMaxSize().selectableGroup(),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          tabs.forEach { tab ->
+            val selected = selectedTab == tab
+            Box(
+              modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .clip(CircleShape)
+                .selectable(
+                  selected = selected,
+                  role = Role.Tab,
+                  onClick = { onTabSelected(mapOf("tab" to tab)) },
+                )
+                .semantics { contentDescription = tabTitle(tab) },
+              contentAlignment = Alignment.Center,
+            ) {
+              tabIcon(
+                tab,
+                Color(if (selected) selectedColor else unselectedColor),
+                ICON_SIZE * textScale,
               )
-              .semantics { contentDescription = expandedTabTitle(tab) }
-              .padding(4.dp)
-              .background(if (selected) Color(indicatorColor) else Color.Transparent, CircleShape),
-            contentAlignment = Alignment.Center,
-          ) {
-            Icon(
-              tabIconPainter(tab),
-              contentDescription = null,
-              modifier = Modifier.size((24 * textScale).dp),
-              tint = tint,
-            )
+            }
           }
         }
       }
     }
+  }
+
+  /** Like the iPhone's and the desktop's bell: a dot cut into the icon's corner, in its color. */
+  @Composable
+  private fun tabIcon(tab: String, tint: Color, size: Dp) {
+    val badged = tab in badgedTabs
+    Icon(
+      tabIconPainter(tab),
+      contentDescription = null,
+      tint = tint,
+      modifier = Modifier
+        .size(size)
+        .graphicsLayer {
+          if (badged) compositingStrategy = CompositingStrategy.Offscreen
+        }
+        .drawWithContent {
+          drawContent()
+          if (!badged) return@drawWithContent
+          val unit = this.size.width / 24f
+          val center = Offset(19f * unit, 4f * unit)
+          drawCircle(Color.Black, 6f * unit, center, blendMode = BlendMode.Clear)
+          drawCircle(tint, 4f * unit, center)
+        },
+    )
   }
 
   @Composable
@@ -356,7 +438,7 @@ class T3WorkspaceNavigationView(
         .height(FAB_SIZE)
         .width(lerp(FAB_SIZE, EXPANDED_RAIL_WIDTH - RAIL_INSET * 2, fraction))
         .alpha(if (newEnabled) 1f else DISABLED_ALPHA)
-        .semantics { contentDescription = "New thread" },
+        .semantics { contentDescription = newThreadTitle },
     ) {
       Row(
         Modifier.padding(start = (FAB_SIZE - ICON_SIZE) / 2).clipToBounds(),
@@ -364,7 +446,7 @@ class T3WorkspaceNavigationView(
       ) {
         Icon(painterResource(R.drawable.t3_new_thread), contentDescription = null)
         Text(
-          "New thread",
+          newThreadTitle,
           Modifier.padding(start = 12.dp).alpha(labelAlpha(fraction)).clearAndSetSemantics {},
           style = MaterialTheme.typography.labelLarge,
           fontSize = (14 * textScale).sp,
@@ -382,7 +464,7 @@ class T3WorkspaceNavigationView(
   @Composable
   private fun railItem(tab: String, fraction: Float, onClick: () -> Unit) {
     val selected = selectedTab == tab
-    val title = expandedTabTitle(tab)
+    val title = tabTitle(tab)
     val tint = Color(if (selected) selectedColor else unselectedColor)
     Box(
       Modifier
@@ -398,7 +480,7 @@ class T3WorkspaceNavigationView(
         Modifier.fillMaxHeight().padding(start = (ITEM_HEIGHT - ICON_SIZE) / 2).clipToBounds(),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        Icon(tabIconPainter(tab), contentDescription = null, tint = tint)
+        tabIcon(tab, tint, ICON_SIZE)
         Text(
           title,
           Modifier.padding(start = 12.dp).alpha(labelAlpha(fraction)).clearAndSetSemantics {},
@@ -412,25 +494,17 @@ class T3WorkspaceNavigationView(
     }
   }
 
-  private fun tabTitle(tab: String) = when (tab) {
-    "threads" -> "Chats"
-    "pullRequests" -> "Pulls"
-    "issues" -> "Issues"
-    "usage" -> "Usage"
-    else -> "Settings"
-  }
+  private fun tabTitle(tab: String) = itemLabels[tab] ?: tab
 
-  private fun expandedTabTitle(tab: String) =
-    if (tab == "pullRequests") "Pull Requests" else tabTitle(tab)
-
+  /** Our tab icons on Android: the iPhone bar's iconmcp glyphs, as vector drawables. */
   @Composable
   private fun tabIconPainter(tab: String) = painterResource(
-    when (tab) {
-      "threads" -> R.drawable.t3_chats
-      "pullRequests" -> R.drawable.t3_pull_requests
-      "issues" -> R.drawable.t3_issues
-      "usage" -> R.drawable.t3_usage
-      else -> R.drawable.t3_settings
+    when (itemSymbols[tab]) {
+      "chats" -> R.drawable.up_tab_chats
+      "tasks" -> R.drawable.up_tab_tasks
+      "limits" -> R.drawable.up_tab_limits
+      "notifications" -> R.drawable.up_tab_notifications
+      else -> R.drawable.up_tab_more
     }
   )
 
@@ -444,6 +518,10 @@ class T3WorkspaceNavigationView(
     val ICON_SIZE = 24.dp
     val RAIL_SHADOW = 6.dp
     const val DISABLED_ALPHA = 0.4f
+    // FLOATING_TABS.shadow in JS: room around the capsule for its shadow.
+    val FLOATING_SHADOW_INSET = 8.dp
+    val FLOATING_SHADOW = 3.dp
+    val FLOATING_INDICATOR_INSET = 4.dp
 
     // Labels fade in over the second half of the widening, once there is room for them, and
     // fade out over the first half of the narrowing, before the surface clips them.

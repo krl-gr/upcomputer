@@ -3,6 +3,7 @@ import { defineConfig } from "vite-plus";
 import * as NodeURL from "node:url";
 import { remoteCacheUrl } from "./infra/task-cache/src/remoteCache.ts";
 import { cachedTestTasks } from "./scripts/lib/cached-tests.ts";
+import { cliTestFiles } from "./scripts/lib/cli-test-files.ts";
 import { mobileDepsInstalled } from "./scripts/lib/mobile-app.ts";
 
 // Up.computer tests written for jsdom and react-test-renderer before upstream
@@ -60,6 +61,19 @@ const TEST_CONFIG_PACKAGES = [
 // config. Packages that borrow this config (`--config ../../vite.config.ts`) run
 // from their own directory, as CI does, so they keep one plain project.
 const isRepoRootTestRun = process.cwd() === import.meta.dirname;
+
+// Setting up every package's project costs 5-20 s; a run that names test files
+// only needs the projects that own them.
+const ownedTestProjects = await (async () => {
+  const files = isRepoRootTestRun ? await cliTestFiles() : undefined;
+  if (!files) return undefined;
+  const owner = (file: string) => {
+    if (file.startsWith("native/kde-snap-shot/")) return "apps/desktop";
+    return TEST_CONFIG_PACKAGES.find((dir) => file.startsWith(`${dir}/`)) ?? "root";
+  };
+  return new Set(files.map(owner));
+})();
+const includesTestProject = (project: string) => ownedTestProjects?.has(project) ?? true;
 
 const RESTRICTED_IMPORT_PATHS = [
   {
@@ -135,13 +149,6 @@ export default defineConfig({
     cache: taskCacheConfig,
     tasks: {
       ...cachedTestTasks(process.env.T3_CACHED_TESTS),
-      // The two knip passes read the same files and write nothing, so they run side by side.
-      // The `knip:check` script runs this task, so `vp run knip:check` and `pnpm run knip:check` both use it.
-      "knip:check:all": {
-        command: 'node -e ""',
-        dependsOn: ["knip:check:files", "knip:check:exports"],
-        cache: false,
-      },
     },
   },
   resolve: {
@@ -188,19 +195,25 @@ export default defineConfig({
       ? {
           projects: [
             ...TEST_CONFIG_PACKAGES.filter(
-              (dir) => dir !== "apps/mobile" || mobileDepsInstalled(import.meta.dirname),
+              (dir) =>
+                includesTestProject(dir) &&
+                (dir !== "apps/mobile" || mobileDepsInstalled(import.meta.dirname)),
             ),
-            {
-              extends: true,
-              test: {
-                name: "root",
-                exclude: [
-                  ...TEST_EXCLUDE,
-                  ...TEST_CONFIG_PACKAGES.map((dir) => `${dir}/**`),
-                  "native/kde-snap-shot/**",
-                ],
-              },
-            },
+            ...(includesTestProject("root")
+              ? [
+                  {
+                    extends: true,
+                    test: {
+                      name: "root",
+                      exclude: [
+                        ...TEST_EXCLUDE,
+                        ...TEST_CONFIG_PACKAGES.map((dir) => `${dir}/**`),
+                        "native/kde-snap-shot/**",
+                      ],
+                    },
+                  },
+                ]
+              : []),
           ],
         }
       : {}),
@@ -208,9 +221,8 @@ export default defineConfig({
   staged: {
     // In order, so lint reads the formatted file. CI lint failures cost a full round trip.
     "*": ["vp fmt --no-error-on-unmatched-pattern", "vp lint --no-error-on-unmatched-pattern"],
-    // knip checks the whole repo, so it takes no file list. Any code or manifest change can leave
-    // a file, export, or dependency unused.
-    "{*.{js,jsx,ts,tsx,mjs,cjs,mts,cts},package.json,knip.jsonc}": () => "vp run knip:check",
+    // No knip here: it checks the whole repo on every commit, and `vp run check:changed` and CI
+    // both run it.
   },
   fmt: {
     ignorePatterns: [
@@ -345,6 +357,7 @@ export default defineConfig({
       "t3code/no-native-title-tooltip": "error",
       // Test files only (the rule checks the filename).
       "t3code/no-polling-loop-in-tests": "error",
+      "t3code/no-layout-command-approval-writes": "error",
       "t3code/no-raw-mcp-registration": "error",
       "t3code/no-real-time-wait-in-tests": "error",
       "t3code/no-test-in-loop": "error",
@@ -468,7 +481,7 @@ export default defineConfig({
           "packages/tasks-web/src/markdown/MarkdownEditor.tsx",
           "packages/tasks-web/src/markdown/markdownEditorCore.ts",
           "packages/tasks-web/src/markdown/markdownFormat.ts",
-          "packages/tasks-web/src/planner/data/automationStore.ts",
+          "packages/tasks-client/src/automations/automationStore.ts",
           "packages/tasks-web/src/planner/data/pendingOps.ts",
           "packages/tasks-web/src/planner/data/plannerStore.ts",
           "packages/tasks-web/src/planner/logic/dndPlanning.ts",
@@ -518,15 +531,14 @@ export default defineConfig({
           "apps/web/src/sidebarThreadRow/ThreadStatusLabel.test.tsx",
           "apps/web/src/sidebarVibrancy/sidebarVibrancy.test.tsx",
           "packages/computer-use-server/src/computerUse/ComputerUseNativeContract.test.ts",
+          "packages/tasks-client/src/planner/plannerStore.test.ts",
+          "packages/tasks-client/src/state/taskLiveUpdates.test.ts",
           "packages/tasks-server/src/agents/TaskAgentService.v2.integration.test.ts",
           "packages/tasks-server/src/agents/TaskTriggerSemantics.test.ts",
           "packages/tasks-server/src/tools/InstructionsTools.test.ts",
-          "packages/tasks-web/src/bots/botAutosave.test.ts",
           "packages/tasks-web/src/environmentApi.test.ts",
-          "packages/tasks-web/src/planner/data/automationStore.test.ts",
-          "packages/tasks-web/src/planner/data/plannerStore.test.ts",
+          "packages/tasks-client/src/automations/automationStore.test.ts",
           "packages/tasks-web/src/ui/environmentRunCounts.test.ts",
-          "packages/tasks-web/src/ui/taskLiveUpdates.test.ts",
           "packages/tasks-web/src/ui/tasksPanelCache.test.ts",
           "packages/tasks-web/src/ui/threadRunCounts.test.ts",
         ],
@@ -570,7 +582,7 @@ export default defineConfig({
       {
         // Product feature RPC groups are not core methods; the server authorizes them by the
         // scopes each feature declares (`rpcContributionScopes`).
-        files: ["apps/web/src/product/FeatureRpc.ts"],
+        files: ["apps/web/src/product/FeatureRpc.ts", "apps/mobile/src/features/tasks/tasksRpc.ts"],
         rules: { "t3code/no-rpc-permission-bypass": ["error", { allowRawClientAccess: true }] },
       },
       {
@@ -599,6 +611,16 @@ export default defineConfig({
       {
         files: ["apps/server/src/mcp/McpHttpServer.ts"],
         rules: { "t3code/no-raw-mcp-registration": "off" },
+      },
+      {
+        // The client RPC, the layer that builds it, and the tests that stand in for a person.
+        files: [
+          "apps/server/src/ws.ts",
+          "apps/server/src/server.ts",
+          "apps/server/src/ws.test.ts",
+          "apps/server/src/workspace/TaskFolders.testkit.ts",
+        ],
+        rules: { "t3code/no-layout-command-approval-writes": "off" },
       },
       {
         files: ["apps/web/src/**"],
@@ -689,6 +711,7 @@ export default defineConfig({
         excludeFiles: [
           "apps/mobile/src/components/ui/AppSymbol.tsx",
           "apps/mobile/src/components/ui/AppSymbol.android.tsx",
+          "apps/mobile/src/components/up-icons/upAndroidSymbol.ts",
           "apps/mobile/src/features/pull-requests/pullRequestGlyphs.ts",
         ],
         rules: { "t3code/no-mobile-pull-request-glyph-literals": "error" },

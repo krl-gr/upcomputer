@@ -1,6 +1,6 @@
 import { useGT } from "gt-react-native";
 import { Box, Icon, IconButton, RNHostView } from "@expo/ui/jetpack-compose";
-import { size } from "@expo/ui/jetpack-compose/modifiers";
+import { semantics, size } from "@expo/ui/jetpack-compose/modifiers";
 import type { MenuAction } from "@react-native-menu/menu";
 import {
   createContext,
@@ -12,6 +12,7 @@ import {
 } from "react";
 import { Pressable, View } from "react-native";
 
+import { NativeWorkspaceTabActivityContext } from "../../native/v5-workspace-context";
 import { AndroidAnchoredMenu } from "./AndroidAnchoredMenu.android";
 import { AndroidHeaderIconButton } from "./AndroidScreenHeader.android";
 import { AppText } from "./AppText";
@@ -22,6 +23,8 @@ import { useToolbarLayout } from "./useToolbarLayout";
 const SEARCH_ICON = require("../../../assets/icons/search.xml");
 const FILTER_ICON = require("../../../assets/icons/filter.xml");
 const FILTER_FILLED_ICON = require("../../../assets/icons/filter-filled.xml");
+const SLIDERS_ICON = require("../../../assets/icons/sliders.xml");
+const PLUS_ICON = require("../../../assets/icons/plus.xml");
 // Material TopAppBar: 48dp icon buttons, the last one 4dp from the end.
 const ACTION_SIZE = 48;
 const ACTION_END_INSET = 4;
@@ -29,6 +32,8 @@ const ACTION_END_INSET = 4;
 export interface WorkspaceAppBarProps {
   readonly title: string;
   readonly titleContent?: ReactNode;
+  /** Up, for a section opened from another tab, such as Settings from More. */
+  readonly onBack?: () => void;
   readonly search?: {
     readonly accessibilityLabel: string;
     readonly active: boolean;
@@ -36,10 +41,18 @@ export interface WorkspaceAppBarProps {
     readonly onOpen: () => void;
     readonly onClose: () => void;
   };
-  /** Stays trailing while searching, so it never moves and still narrows the results. */
+  /** A tab without search, such as Tasks, shows its create button in search's place. */
+  readonly create?: {
+    readonly accessibilityLabel: string;
+    readonly disabled: boolean;
+    readonly onPress: () => void;
+  };
+  /** Stays in the bar while searching, so it still narrows the results. */
   readonly filter?: {
     readonly accessibilityLabel: string;
     readonly customized: boolean;
+    /** Sliders, as iOS's view and filter menus, tint when customized instead of filling. */
+    readonly icon?: "filter" | "sliders";
     readonly actions: MenuAction[];
     readonly onSelect: (id: string) => void;
   };
@@ -79,9 +92,8 @@ const WorkspaceAppBarStoreContext = createContext<ReturnType<
 > | null>(null);
 
 /**
- * Hosts one app bar above a set of workspace tab panes. Hidden panes lay out at zero size, and a
- * Compose bar inside one takes frames to measure again when it returns, so the bar lives here and
- * the visible tab projects its contents into it.
+ * Hosts one app bar above a set of workspace tab panes, so a tab switch swaps the bar's contents
+ * instead of mounting a Compose bar per pane. The shown tab projects its contents into it.
  */
 export function WorkspaceAppBarScope(props: {
   readonly children: ReactNode;
@@ -112,13 +124,17 @@ export function useHasWorkspaceAppBar() {
 export function WorkspaceAppBar(props: WorkspaceAppBarProps) {
   const store = use(WorkspaceAppBarStoreContext);
   const [owner] = useState(() => ({}));
+  // A retained tab stays mounted while hidden and still re-renders, so only the shown tab writes.
+  const tabActive = use(NativeWorkspaceTabActivityContext)?.active ?? true;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- projects this tab's header into the out-of-tree workspace bar after every commit
   useLayoutEffect(() => {
-    store?.set(owner, props);
+    if (tabActive) store?.set(owner, props);
   });
-  // Hidden panes destroy their effects, so the tab leaving the screen releases the bar.
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- releases the workspace bar when this tab hides or unmounts
-  useLayoutEffect(() => (store ? () => store.clear(owner) : undefined), [store, owner]);
+  useLayoutEffect(
+    () => (store && tabActive ? () => store.clear(owner) : undefined),
+    [store, owner, tabActive],
+  );
   return store ? null : <WorkspaceAppBarView {...props} />;
 }
 
@@ -130,9 +146,11 @@ export function WorkspaceAppBar(props: WorkspaceAppBarProps) {
 function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
   const gt = useGT();
   const { search, filter } = props;
+  const create = search ? undefined : props.create;
   const searching = search?.active === true;
   const { colors } = useControlTheme();
   const tint = colors["--color-header-foreground"];
+  const sliders = filter?.icon === "sliders";
   const { height, paddingTop, paddingBottom } = useToolbarLayout();
   const filterMenu = filter ? (
     <AndroidAnchoredMenu
@@ -144,10 +162,13 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
           <AndroidHeaderIconButton
             accessibilityLabel={filter.accessibilityLabel}
             icon={
-              filter.customized
-                ? "line.3.horizontal.decrease.circle.fill"
-                : "line.3.horizontal.decrease.circle"
+              sliders
+                ? "up.sliders"
+                : filter.customized
+                  ? "line.3.horizontal.decrease.circle.fill"
+                  : "line.3.horizontal.decrease.circle"
             }
+            tinted={sliders && filter.customized}
             onPress={open}
           />
         ) : (
@@ -163,73 +184,118 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
       }
     </AndroidAnchoredMenu>
   ) : null;
+  // The bar draws the filter's glyph; the menu's button laid over it takes the touch. The glyph has
+  // no semantics, so TalkBack only meets that button. Like the iPhone, the item in the corner comes
+  // first: search, or else the filter. The glyph's two slots keep their place and only one has a
+  // width, since Expo UI misdraws a moved child.
+  const filterGlyph = (occupied: boolean) => (
+    <Box contentAlignment="center" modifiers={[size(occupied ? ACTION_SIZE : 0, ACTION_SIZE)]}>
+      <Icon
+        source={sliders ? SLIDERS_ICON : filter?.customized ? FILTER_FILLED_ICON : FILTER_ICON}
+        size={24}
+        tint={
+          !filter || !occupied
+            ? "transparent"
+            : sliders && filter.customized
+              ? colors["--color-primary"]
+              : tint
+        }
+      />
+    </Box>
+  );
   return (
     <View className="bg-header" style={{ paddingTop, paddingBottom }}>
-      <View
-        pointerEvents={searching ? "none" : "auto"}
-        accessibilityElementsHidden={searching}
-        importantForAccessibility={searching ? "no-hide-descendants" : "auto"}
-        style={{ opacity: searching ? 0 : 1 }}
-      >
-        <NativeAppBar
-          title={
-            <RNHostView matchContents={{ vertical: true }}>
-              <View collapsable={false} className="justify-center" style={{ height: ACTION_SIZE }}>
-                {props.titleContent ?? (
-                  <AppText textRole="title" numberOfLines={1} className="text-header-foreground">
-                    {props.title}
-                  </AppText>
-                )}
-              </View>
-            </RNHostView>
-          }
-          // Both slots always exist: Expo UI applies a child insert or removal a frame before the
-          // other children's new props, so changing the slot count drew the wrong glyph mid-switch.
-          nativeActions={
-            <>
-              <IconButton enabled={search !== undefined} onClick={search?.onOpen}>
-                <Icon
-                  source={SEARCH_ICON}
-                  size={24}
-                  tint={search ? tint : "transparent"}
-                  contentDescription={search?.accessibilityLabel}
-                />
-              </IconButton>
-              <Box contentAlignment="center" modifiers={[size(ACTION_SIZE, ACTION_SIZE)]}>
-                <Icon
-                  source={filter?.customized ? FILTER_FILLED_ICON : FILTER_ICON}
-                  size={24}
-                  tint={filter ? tint : "transparent"}
-                />
-              </Box>
-            </>
-          }
-        />
-        {filter && !searching ? (
-          <View
-            className="absolute"
-            style={{ right: ACTION_END_INSET, top: (height - ACTION_SIZE) / 2 }}
-          >
-            {filterMenu}
-          </View>
-        ) : null}
-      </View>
       {searching ? (
         <View
-          className="absolute inset-0 bg-header"
-          style={{ paddingTop, paddingBottom, paddingHorizontal: ACTION_END_INSET }}
+          className="flex-row items-center gap-1"
+          style={{ height, paddingHorizontal: ACTION_END_INSET }}
         >
-          <View className="flex-1 flex-row items-center gap-1">
-            <AndroidHeaderIconButton
-              accessibilityLabel={gt("Close search")}
-              icon="arrow.left"
-              onPress={search.onClose}
-            />
-            {search.field}
-            {filterMenu}
-          </View>
+          <AndroidHeaderIconButton
+            accessibilityLabel={gt("Close search")}
+            icon="arrow.left"
+            onPress={search.onClose}
+          />
+          {search.field}
+          {filterMenu}
         </View>
-      ) : null}
+      ) : (
+        <View>
+          <NativeAppBar
+            // Compose ignores a navigation slot added after the bar first composes, so Up gets a
+            // fresh bar. Only More's sections have it, so tab switches elsewhere keep one bar.
+            key={props.onBack ? "up" : "top"}
+            navigationIcon={
+              props.onBack ? (
+                <AndroidHeaderIconButton
+                  accessibilityLabel={gt("Navigate up")}
+                  icon="arrow.left"
+                  onPress={props.onBack}
+                />
+              ) : undefined
+            }
+            title={
+              <RNHostView matchContents={{ vertical: true }}>
+                <View
+                  collapsable={false}
+                  className="justify-center"
+                  style={{ height: ACTION_SIZE }}
+                >
+                  {props.titleContent ?? (
+                    <AppText textRole="title" numberOfLines={1} className="text-header-foreground">
+                      {props.title}
+                    </AppText>
+                  )}
+                </View>
+              </RNHostView>
+            }
+            // Every slot always exists: Expo UI applies a child insert or removal a frame before the
+            // other children's new props, so changing the slot count drew the wrong glyph mid-switch.
+            nativeActions={
+              <>
+                {filterGlyph(search !== undefined)}
+                <IconButton
+                  enabled={search !== undefined || create?.disabled === false}
+                  onClick={search?.onOpen ?? create?.onPress}
+                  modifiers={[
+                    size(ACTION_SIZE, ACTION_SIZE),
+                    ...(search
+                      ? [semantics({ contentDescription: search.accessibilityLabel })]
+                      : create
+                        ? [semantics({ contentDescription: create.accessibilityLabel })]
+                        : []),
+                  ]}
+                >
+                  <Icon
+                    source={create ? PLUS_ICON : SEARCH_ICON}
+                    size={24}
+                    tint={
+                      search
+                        ? tint
+                        : create
+                          ? create.disabled
+                            ? colors["--color-foreground-muted"]
+                            : tint
+                          : "transparent"
+                    }
+                  />
+                </IconButton>
+                {filterGlyph(search === undefined)}
+              </>
+            }
+          />
+          {filter ? (
+            <View
+              className="absolute"
+              style={{
+                right: ACTION_END_INSET + (search ? ACTION_SIZE : 0),
+                top: (height - ACTION_SIZE) / 2,
+              }}
+            >
+              {filterMenu}
+            </View>
+          ) : null}
+        </View>
+      )}
     </View>
   );
 }

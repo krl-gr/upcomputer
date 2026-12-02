@@ -14,7 +14,7 @@ import { useEnvironmentPreviewTunnelOff } from "../../state/entities";
 import { useEnvironments } from "../../state/environments";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import { BrowserChrome } from "./BrowserBar";
-import { loopbackUrlForDevice } from "./browserTabs";
+import { localPreviewUrlForDevice } from "./browserTabs";
 import { TunnelWebView, type TunnelNavigation, type TunnelWebViewRef } from "./TunnelWebView";
 
 type LocalPreviewRouteScreenProps = StaticScreenProps<{
@@ -172,7 +172,9 @@ export function LocalPreviewScreen(props: {
                     variant="plain"
                     title={
                       outdated
-                        ? gt("Update T3 Code on {environment}", { environment: environmentLabel })
+                        ? gt("Update Up.computer on {environment}", {
+                            environment: environmentLabel,
+                          })
                         : disconnected
                           ? gt("Not connected to {environment}", { environment: environmentLabel })
                           : gt("Can't reach {host}", { host: hostOf(current) })
@@ -180,7 +182,7 @@ export function LocalPreviewScreen(props: {
                     detail={
                       outdated
                         ? gt(
-                            "{environment} runs a version of T3 Code that can't open its localhost pages on this device. Update it there, then try again.",
+                            "{environment} runs a version of Up.computer that can't open its localhost pages on this device. Update it there, then try again.",
                             { environment: environmentLabel },
                           )
                         : disconnected
@@ -231,9 +233,9 @@ function hostOf(value: string): string {
   }
 }
 
-// The unspecified address would name the phone itself, so it becomes the environment's localhost.
+// A route URL that is not a web address opens the preview empty, ready for one to be typed.
 function forDevice(url: string): string {
-  return loopbackUrlForDevice(url) ?? url;
+  return localPreviewUrlForDevice(url) ?? "";
 }
 
 function normalizedOrNull(value: string): string | null {

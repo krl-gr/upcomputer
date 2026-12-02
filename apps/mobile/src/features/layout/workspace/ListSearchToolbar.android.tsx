@@ -8,9 +8,11 @@ import { useHardwareKeyboardCommand } from "../../keyboard/hardwareKeyboardComma
 import { WorkspaceConnectionTitle } from "../../home/WorkspaceConnectionTitle";
 import type { SharedSlotTab } from "./navigation-tab-order";
 import { SharedSlotTitle } from "./SharedSlotTitle";
-import { useWorkspaceTabs } from "./WorkspaceTabsContext";
+import { useWorkspaceTabControls, useWorkspaceTabsSelector } from "./WorkspaceTabsContext";
 import type { PullRequestFilterMenu } from "../../pull-requests/PullRequestListFilters";
 import { openSettings } from "../../settings/settings-navigation";
+import { MORE_TAB, openedFromMore } from "./moreTab";
+import { useSelectWorkspaceTab } from "./useSelectWorkspaceTab";
 
 /** Pull request and issue search share the thread list's Android header. */
 export function ListSearchToolbar(props: {
@@ -21,10 +23,11 @@ export function ListSearchToolbar(props: {
   const gt = useGT();
   const navigation = useNavigation();
   const { filters, tab: section } = props;
-  const workspace = useWorkspaceTabs()!;
+  const workspace = useWorkspaceTabControls()!;
+  const selectTab = useSelectWorkspaceTab();
   const { dispatch, getScrollOffset, recordScrollOffset, isTabActive } = workspace;
   const { onRequestVisibility } = props;
-  const tab = workspace.state.tabs[section];
+  const tab = useWorkspaceTabsSelector((state) => state.tabs[section])!;
   const searching = tab.searchMode !== "resting";
   const openSearch = () => {
     onRequestVisibility?.();
@@ -59,7 +62,9 @@ export function ListSearchToolbar(props: {
   }, [searching, closeSearch, navigation, isTabActive, section]);
   return (
     <AppBar
-      title="T3 Code"
+      title="Up.computer"
+      // More opens these sections, as iOS's Back to More.
+      onBack={openedFromMore(section, false) ? () => selectTab(MORE_TAB) : undefined}
       titleContent={
         <WorkspaceConnectionTitle
           grow

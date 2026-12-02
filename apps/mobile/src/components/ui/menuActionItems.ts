@@ -1,4 +1,5 @@
 import type { MenuAction } from "@react-native-menu/menu";
+import { Children, isValidElement, type ReactNode } from "react";
 import type { AppBarMenuItem } from "./AppBar.types";
 
 /** Adapts a `MenuAction` tree and its selection handler to `AppBar` menu items. */
@@ -73,4 +74,68 @@ export function findAppBarMenuItem(
     }
   }
   return undefined;
+}
+
+type ToolbarElementProps = {
+  readonly children?: ReactNode;
+  readonly title?: string;
+  readonly inline?: boolean;
+  readonly subtitle?: string;
+  readonly isOn?: boolean;
+  readonly disabled?: boolean;
+  readonly destructive?: boolean;
+  readonly onPress?: () => void;
+};
+
+/** `Toolbar.Menu` and `Toolbar.MenuAction`, matched by identity: release builds rename functions. */
+export interface ToolbarMenuTypes {
+  readonly menu: unknown;
+  readonly action: unknown;
+}
+
+const textOf = (children: ReactNode) =>
+  Children.toArray(children)
+    .filter((child) => typeof child === "string" || typeof child === "number")
+    .join("");
+
+/**
+ * Reads the iOS toolbar's menu elements as `AppBar` menu items, for Android's own bar. Android's
+ * menu has no inline sections, so an inline menu's items join its parent's.
+ */
+export function appBarMenuItemsFromToolbar(
+  children: ReactNode,
+  types: ToolbarMenuTypes,
+  prefix = "",
+): AppBarMenuItem[] {
+  const items: AppBarMenuItem[] = [];
+  let index = 0;
+  const visit = (node: ReactNode) =>
+    Children.forEach(node, (child) => {
+      if (!isValidElement<ToolbarElementProps>(child)) return;
+      const { props } = child;
+      const id = `${prefix}${index++}`;
+      if (child.type === types.action) {
+        items.push({
+          id,
+          title: textOf(props.children),
+          subtitle: props.subtitle,
+          selected: props.isOn === true,
+          disabled: props.disabled,
+          destructive: props.destructive,
+          onPress: props.onPress ?? (() => undefined),
+        });
+      } else if (child.type === types.menu && props.inline) {
+        visit(props.children);
+      } else if (child.type === types.menu) {
+        items.push({
+          id,
+          title: props.title,
+          items: appBarMenuItemsFromToolbar(props.children, types, `${id}.`),
+        });
+      } else {
+        visit(props.children);
+      }
+    });
+  visit(children);
+  return items;
 }

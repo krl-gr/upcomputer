@@ -59,4 +59,4 @@ its task 5 times or when its schedule stops being valid. Fix the problem and ena
 **Settings → Scheduled prompts** is a separate feature. A scheduled prompt sends a message to an
 agent in a chat on a schedule or on a webhook, with no task involved. Use it when you want a
 recurring chat message rather than a tracked task. See
-[Scheduled tasks](./project-settings.md#scheduled-tasks-on-mobile).
+[Scheduled prompts](./project-settings.md#scheduled-prompts-and-webhooks).

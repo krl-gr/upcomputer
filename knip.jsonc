@@ -17,6 +17,10 @@
       "vite": { "entry": [".github/**/*.test.cjs"] },
       "vitest": { "entry": [".github/**/*.test.cjs"] },
     },
+    "evals": {
+      // The grader loads these answers by path, as the server loads a definitions file.
+      "entry": ["workflow-authoring/fixtures/*.ts"],
+    },
     "scripts": {
       // Knip loads its preprocessor through a CLI option; native verification and
       // worktree setup (from t3.json) run directly. Up.computer's apply-branding
@@ -77,7 +81,6 @@
       "ignoreDependencies": [
         "@effect/platform-node-shared",
         "@t3tools/web",
-        "@napi-rs/keyring",
         "ffi-rs",
         "transcribe-cpp",
         "open-computer-use",
@@ -92,6 +95,7 @@
       // Electron loads these bundles by filename rather than importing them.
       "entry": [
         "gnome-extension/extension.js!",
+        "src/backend/DesktopBackendRecoveryWorker.ts!",
         "src/electron/WindowsForegroundFocusWorker.ts!",
         "src/snapShot/GlobalShiftShortcutWorker.ts!",
         "src/snapShot/RegionSnapShotWorker.ts!",
@@ -118,6 +122,7 @@
       // fixtures run under node. Up.computer pro imports the build-time extension API
       // by path. The browser registers the web push service worker by URL (src/cloud/webPush.ts).
       "entry": [
+        "src/epubPreviewMain.tsx!",
         "scripts/warm-dep-cache.ts",
         "test/fixtures/**/*.mjs",
         "src/extensionApi.ts!",
@@ -144,6 +149,9 @@
         "src/features/devices/device-stream.browser.ts!",
         "src/features/browser/preview-stream.browser.ts!",
       ],
+      // Upstream's chat filters, kept for upstream syncs; Up.computer's Chats list picks with
+      // its sidebar groups instead.
+      "ignore": ["src/features/home/ThreadListFilters.tsx"],
       // Fonts are configured as asset paths; Expo autolinks the native packages.
       "ignoreDependencies": [
         "@expo-google-fonts/dm-sans",
@@ -157,15 +165,7 @@
     },
     "apps/mobile/modules/t3-source-text": {
       // React Native codegen discovers component specifications by filename.
-      // Up.computer keeps apps/mobile outside the pnpm workspace, so the
-      // mobile package scripts that would reach these files are not analyzed:
-      // the React Native CLI reads react-native.config.js, and the icon sync
-      // script runs by hand (`sync:pierre-icons`).
-      "entry": [
-        "src/*NativeComponent.ts!",
-        "react-native.config.js",
-        "scripts/sync-pierre-file-icons.mjs",
-      ],
+      "entry": ["src/*NativeComponent.ts!"],
     },
     "infra/task-cache": {
       "ignore": ["vendor/**"],

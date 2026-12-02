@@ -1,7 +1,18 @@
 import { msg } from "gt-react-native";
 
-export const NAVIGATION_TAB_ORDER = ["threads", "pullRequests", "issues", "usage"] as const;
-export type NavigationTab = (typeof NAVIGATION_TAB_ORDER)[number];
+// Up.computer's bar: the first four, then More (the fifth slot), which opens the rest.
+export const NAVIGATION_TAB_ORDER = [
+  "threads",
+  "tasks",
+  "usage",
+  "notifications",
+  "more",
+  "pullRequests",
+  "issues",
+] as const;
+/** Built, but left out of the tab bar while workflows are a soft launch on web. */
+type UnlistedTab = "workflows";
+export type NavigationTab = (typeof NAVIGATION_TAB_ORDER)[number] | UnlistedTab;
 
 const SHARED_SLOT_TABS = ["pullRequests", "issues"] as const;
 export type SharedSlotTab = (typeof SHARED_SLOT_TABS)[number];
@@ -20,16 +31,21 @@ export function sharedSlotAbsentee(selected: NavigationTab, last: unknown): Shar
 }
 
 export function navigationCustomizationAvailable(
-  registeredSections: number = NAVIGATION_TAB_ORDER.length - 1,
+  // Up.computer's bar is fixed; More holds the sections it leaves out.
+  registeredSections = 4,
 ) {
   return registeredSections > 4;
 }
 
 export const NAVIGATION_TAB_LABELS: Readonly<Record<NavigationTab, string>> = {
   threads: msg("Threads", { $context: "navigation tab, list of chat threads" }),
+  tasks: msg("Tasks", { $context: "navigation tab, tasks for workers" }),
   pullRequests: msg("Pulls", { $context: "navigation tab, pull requests" }),
   issues: msg("Issues", { $context: "navigation tab, issues from an issue tracker" }),
+  workflows: msg("Workflows", { $context: "navigation tab, durable workflow runs" }),
   usage: msg("Usage", { $context: "navigation tab, provider usage limits" }),
+  notifications: msg("Notifications", { $context: "navigation tab, updates and alerts" }),
+  more: msg("More", { $context: "navigation tab, list of further sections" }),
 };
 
 function isNavigationTab(value: unknown): value is NavigationTab {
@@ -72,16 +88,24 @@ export function enabledNavigationTabs(saved?: readonly unknown[], hidden?: reado
   return resolveNavigationTabOrder(saved).filter((tab) => !excluded.includes(tab));
 }
 
+/** Like the iPhone's bar: this many tabs, then More. */
+export const NAVIGATION_BAR_TABS = 4;
+
+/** The bar's slots: its tabs and More. */
+export function navigationBarSlotCount(enabledTabCount: number) {
+  return Math.min(enabledTabCount, NAVIGATION_BAR_TABS) + 1;
+}
+
 export function visibleNavigationTabs(
   saved?: readonly unknown[],
   hidden?: readonly unknown[],
-  capacity = 4,
+  capacity = NAVIGATION_BAR_TABS,
 ) {
   return enabledNavigationTabs(saved, hidden).slice(0, capacity);
 }
 
 export function overflowNavigationTabs(saved?: readonly unknown[], hidden?: readonly unknown[]) {
-  return enabledNavigationTabs(saved, hidden).slice(4);
+  return enabledNavigationTabs(saved, hidden).slice(NAVIGATION_BAR_TABS);
 }
 
 export function selectedNavigationTab(
@@ -89,7 +113,7 @@ export function selectedNavigationTab(
   selected: NavigationTab,
   settingsOpen: boolean,
   hidden?: readonly unknown[],
-  capacity = 4,
+  capacity = NAVIGATION_BAR_TABS,
 ): NavigationTab | "settings" {
   return settingsOpen || !visibleNavigationTabs(saved, hidden, capacity).includes(selected)
     ? "settings"

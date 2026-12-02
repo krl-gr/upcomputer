@@ -43,9 +43,13 @@ import { resolveSidebarV2TopStatus, type ThreadTopStatusKind } from "./topStatus
 import { resolveThreadStatusLabel, THREAD_STATUS_LABELS } from "./ThreadStatusLabel";
 
 const { SidebarThreadRow } = await import("../components/sidebar/SidebarThreadRow");
+const { DEFAULT_SIDEBAR_ROW_LAYOUT } = await import("../components/sidebar/sidebarRowLayout");
 
 // Typecheck fails here when upstream adds a status this test does not walk.
 const EVERY_STATUS: Record<SidebarThreadStatus, true> = {
+  connecting: true,
+  reconnecting: true,
+  offline: true,
   approval: true,
   input: true,
   request: true,
@@ -177,6 +181,7 @@ function detailedProps(thread: DetailedRowProps["thread"]): DetailedRowProps {
   return {
     thread,
     variant: "card",
+    layout: DEFAULT_SIDEBAR_ROW_LAYOUT,
     variantAction: "settle",
     settlementSupported: false,
     snoozeSupported: false,
@@ -188,7 +193,8 @@ function detailedProps(thread: DetailedRowProps["thread"]): DetailedRowProps {
     snoozeWakeLabelText: null,
     wokeAt: null,
     isActive: false,
-    openPullRequestsInRightPanel: false,
+    isRouteThread: false,
+    readOpensPullRequestsInRightPanel: () => false,
     jumpLabel: null,
     currentEnvironmentId: "env-local",
     environmentLabel: null,
@@ -212,6 +218,7 @@ function detailedProps(thread: DetailedRowProps["thread"]): DetailedRowProps {
     onUnsettle: noop,
     onSnooze: noop,
     onUnsnooze: noop,
+    onPin: noop,
     onUnpin: noop,
     onAcknowledgeWoke: noop,
     onChangeRequestSnapshot: noop,

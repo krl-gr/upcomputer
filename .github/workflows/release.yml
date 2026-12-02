@@ -18,6 +18,8 @@ name: Core Release
 #   computer.up.upcomputer). Without them macOS builds are signed as in V1.
 # - Hosted web: repository variable UPCOMPUTER_WEB_ROUTER_URL (plus VERCEL_*).
 # - Discord: secret DISCORD_RELEASE_WEBHOOK_URL.
+# - Phone apps: see docs/operations/upcomputer-mobile-beta.md. The release is
+#   published only with the Android APK; every release uploads to TestFlight.
 #
 # The npm CLI is not published: v2 publishes it from per-platform CLI archives,
 # which this release does not build yet.
@@ -340,13 +342,13 @@ jobs:
         include:
           # GitHub-hosted runners: Blacksmith is not set up for this repository.
           - label: macOS arm64
-            runner: macos-15
+            runner: macos-26
             platform: mac
             target: dmg
             arch: arm64
             rust_target: aarch64-apple-darwin
           - label: macOS x64
-            runner: macos-15-intel
+            runner: macos-26-intel
             platform: mac
             target: dmg
             arch: x64
@@ -652,10 +654,27 @@ jobs:
           path: release-publish/*
           if-no-files-found: error
 
+  # The phone apps (docs/operations/upcomputer-mobile-beta.md). The APK builds
+  # beside the desktop apps and is published with them, so the site's
+  # releases/latest/download link never points at a release without it.
+  mobile_android:
+    name: Android APK
+    needs: [preflight]
+    if: ${{ !cancelled() && needs.preflight.result == 'success' }}
+    permissions:
+      # Only the called workflow's publish job writes, and it is skipped without a tag.
+      contents: write
+    uses: ./.github/workflows/mobile-android-release.yml
+    with:
+      ref: ${{ needs.preflight.outputs.ref }}
+      version: ${{ needs.preflight.outputs.version }}
+      tag: ""
+    secrets: inherit
+
   release:
     name: Publish GitHub Release
-    needs: [preflight, build]
-    if: ${{ !failure() && !cancelled() && needs.preflight.result == 'success' && needs.build.result == 'success' }}
+    needs: [preflight, build, mobile_android]
+    if: ${{ !failure() && !cancelled() && needs.preflight.result == 'success' && needs.build.result == 'success' && needs.mobile_android.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -686,6 +705,12 @@ jobs:
         with:
           pattern: desktop-*
           merge-multiple: true
+          path: release-assets
+
+      - name: Download the Android APK
+        uses: actions/download-artifact@v8
+        with:
+          name: android-apk
           path: release-assets
 
       - name: Merge macOS updater manifests
@@ -747,6 +772,7 @@ jobs:
             release-assets/*.exe
             release-assets/*.blockmap
             release-assets/*.yml
+            release-assets/*.apk
           fail_on_unmatched_files: true
           token: ${{ steps.app_token.outputs.token }}
 
@@ -768,8 +794,21 @@ jobs:
             release-assets/*.exe
             release-assets/*.blockmap
             release-assets/*.yml
+            release-assets/*.apk
           fail_on_unmatched_files: true
           token: ${{ steps.app_token.outputs.token }}
+
+  mobile_ios:
+    name: iPhone TestFlight
+    needs: [preflight, release]
+    if: ${{ !failure() && !cancelled() && needs.release.result == 'success' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/mobile-ios-testflight.yml
+    with:
+      ref: ${{ needs.preflight.outputs.ref }}
+      version: ${{ needs.preflight.outputs.version }}
+    secrets: inherit
 
   deploy_web:
     name: Deploy hosted web app
@@ -830,6 +869,10 @@ jobs:
 
       - name: Deploy and alias channel
         shell: bash
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
           set -euo pipefail
 
@@ -912,13 +955,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
+      # No owner input: the token covers this repository only, with contents write.
       - id: app_token
         name: Mint release app token
         uses: actions/create-github-app-token@v2
         with:
           app-id: ${{ secrets.RELEASE_APP_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
+          permission-contents: write
 
       - name: Checkout
         uses: actions/checkout@v6
@@ -952,15 +996,7 @@ jobs:
         name: Update version strings
         env:
           RELEASE_VERSION: ${{ needs.preflight.outputs.version }}
-        run: node scripts/update-release-package-versions.ts "$RELEASE_VERSION" --github-output
-
-      - name: Format package.json files
-        if: steps.update_versions.outputs.changed == 'true'
-        run: vp fmt apps/server/package.json apps/desktop/package.json apps/web/package.json packages/contracts/package.json
-
-      - name: Refresh lockfile
-        if: steps.update_versions.outputs.changed == 'true'
-        run: vp install --lockfile-only --ignore-scripts
+        run: node .github/scripts/set-release-version.cjs "$RELEASE_VERSION"
 
       # The up.computer site (Cloudflare Pages, rebuilt on every push to main)
       # links its downloads to RELEASE_VERSION. Only final stable releases move

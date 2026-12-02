@@ -24,3 +24,14 @@ export function floatingTabsMetrics(
     row: beside + count * 60 * unit,
   };
 }
+
+/** The phone's capsule: the window's width less the edge margins, the same on every tab. */
+export function capsuleTabsMetrics(
+  windowWidth: number,
+  insets: { readonly left: number; readonly right: number },
+  fabSize: number,
+) {
+  const left = Math.max(insets.left, FLOATING_TABS.edge);
+  const right = Math.max(insets.right, FLOATING_TABS.edge);
+  return { left, right, pill: Math.max(0, windowWidth - left - right), height: fabSize };
+}

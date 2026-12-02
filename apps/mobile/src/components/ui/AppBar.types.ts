@@ -13,6 +13,8 @@ export interface AppBarAction {
   /** Android overflow menu: the row's second line. */
   readonly subtitle?: string;
   readonly destructive?: boolean;
+  /** Android: scales the toolbar glyph, for one that overshoots its neighbours' bounds. */
+  readonly iconScale?: number;
   /** Android: always in the overflow menu, never a toolbar button. */
   readonly overflowOnly?: boolean;
   /** iOS: false shares one glass capsule with neighbouring items. Defaults to true. */
@@ -72,10 +74,27 @@ export interface AppBarSearch {
   readonly onClose?: () => void;
 }
 
+export interface AppBarTitlePill {
+  readonly icon: ReactNode;
+  readonly label: string;
+  readonly accessibilityLabel?: string;
+  readonly onPress?: () => void;
+}
+
 export interface AppBarProps {
   readonly title: string;
-  /** Android: replaces the title text, such as the brand title. iOS ignores it. */
+  /** Android: replaces the title text, such as the brand title or a bot's character. */
   readonly titleContent?: ReactNode;
+  /**
+   * In place of the title, such as a bot chat's: a glass capsule beside Back on iOS, a 40dp
+   * avatar and the title on Android.
+   */
+  readonly titlePill?: AppBarTitlePill;
+  /**
+   * The page shows its own title, so the bar draws none; `title` still names it for Back's menu.
+   * Android pages show it again once their own title scrolls away.
+   */
+  readonly hideTitle?: boolean;
   readonly subtitle?: string | null;
   readonly actions?: ReadonlyArray<AppBarAction>;
   /**

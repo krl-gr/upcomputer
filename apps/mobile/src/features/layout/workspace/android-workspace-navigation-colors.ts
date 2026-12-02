@@ -42,6 +42,11 @@ export function androidWorkspaceNavigationColors(
   return {
     containerColor,
     indicatorColor,
+    // The capsule's hairline edge, as the iPhone's glass bar draws one.
+    outlineColor: flattenThemeColor(
+      themeColorWithAlpha(colors["--color-foreground"], isDarkThemeColor(screen) ? 0.12 : 0.08),
+      containerColor,
+    ),
     selectedColor: themeColorWithContrast(
       flattenThemeColor(colors["--color-secondary-foreground"], indicatorColor),
       [indicatorColor, containerColor],

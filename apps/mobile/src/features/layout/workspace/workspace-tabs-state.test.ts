@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import { act, createElement, createContext, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
+import { Atom, AtomRegistry } from "effect/reactivity";
 import { WorkspaceRootScreen } from "./WorkspaceRootScreen.android";
 import {
   initialWorkspaceTabsState,
+  pinnedWorkspaceTabsAtom,
   workspaceTabsReducer,
   shouldRestoreNativeSearch,
   workspaceTabForNativeSlot,
@@ -57,6 +59,7 @@ describe("Duo list clearance", () => {
 describe("workspace root navigation", () => {
   it("pairs Settings, chats and pull requests with a detail column, and keeps Usage one page", () => {
     expect(workspaceUsesColumns("usage")).toBe(false);
+    expect(workspaceUsesColumns("workflows")).toBe(false);
     expect(workspaceUsesColumns("usage", true)).toBe(true);
     expect(workspaceUsesColumns("threads")).toBe(true);
     expect(workspaceUsesColumns("pullRequests")).toBe(true);
@@ -65,9 +68,12 @@ describe("workspace root navigation", () => {
   it("keeps the registered defaults while customization is unavailable", () => {
     expect(resolveWorkspaceTabOrder(undefined)).toEqual([
       "threads",
+      "tasks",
+      "usage",
+      "notifications",
+      "more",
       "pullRequests",
       "issues",
-      "usage",
     ]);
     expect(resolveWorkspaceTabOrder(["home", "usage", "issues", "threads"])).toEqual(
       resolveWorkspaceTabOrder(undefined),
@@ -192,6 +198,18 @@ describe("workspace root navigation", () => {
     state = workspaceTabsReducer(state, { type: "select", tab: "threads" });
     expect(state.tabs.threads.query).toBe("retained");
   });
+  it("a retained slot keeps its own tab after the user switches away, with live search state", () => {
+    const registry = AtomRegistry.make();
+    const base = Atom.make(initialWorkspaceTabsState());
+    const threadsSlot = pinnedWorkspaceTabsAtom(base, "threads");
+    using _mount = { [Symbol.dispose]: registry.mount(threadsSlot) };
+    let state = workspaceTabsReducer(registry.get(base), { type: "select", tab: "issues" });
+    state = workspaceTabsReducer(state, { type: "query", query: "crash", tab: "threads" });
+    registry.set(base, state);
+    expect(registry.get(threadsSlot).selectedTab).toBe("threads");
+    expect(registry.get(threadsSlot).tabs.threads.query).toBe("crash");
+  });
+
   it("opens Settings on native reselection instead of selecting its overflow section", () => {
     const order = ["threads", "pullRequests", "usage"] as const;
     expect(workspaceTabForNativeSlot(order, "settings")).toBe("settings");
@@ -220,6 +238,7 @@ vi.mock("react-native", () => ({
     },
   },
   Keyboard: { dismiss: () => undefined },
+  StyleSheet: { absoluteFill: {}, create: <T>(styles: T) => styles },
   useWindowDimensions: () => ({ width: 400, height: 800 }),
   View: ({ children }: { children: ReactNode }) => createElement("div", null, children),
 }));
@@ -238,11 +257,19 @@ vi.mock("../adaptive-workspace-context", () => ({
   useAdaptiveWorkspaceLayout: () => ({ openWorkspaceTab: mocks.openWorkspaceTab }),
 }));
 vi.mock("./navigation-tabs", () => ({
+  WORKSPACE_TAB_LABELS: {},
   useEnabledNavigationTabs: () => ["threads", "pullRequests", "usage"],
 }));
+vi.mock("./MoreScreen", () => ({ MoreScreen: () => null }));
+vi.mock("../../notifications/NotificationsScreen", () => ({ NotificationsScreen: () => null }));
+vi.mock("../../tasks/TasksScreen", () => ({ TasksScreen: () => null }));
+vi.mock("../../tasks/TasksHeader", () => ({ useTasksHeaderTitle: () => "Worker tasks" }));
 vi.mock("./WorkspaceTabsContext", () => ({
   WorkspaceTabsContext: createContext(null),
   useWorkspaceTabs: () => ({ state: mocks.state, dispatch: () => undefined }),
+  useWorkspaceTabControls: () => ({ dispatch: () => undefined }),
+  useWorkspaceTabsSelector: <A>(select: (state: WorkspaceTabsState) => A) =>
+    mocks.state ? select(mocks.state) : undefined,
 }));
 vi.mock("./WorkspaceExtraTab", () => ({
   WorkspaceExtraTab: function UsageProbe() {
@@ -297,8 +324,11 @@ function pressBack() {
   return [...mocks.backListeners].reverse().some((listener) => listener());
 }
 
-it("Back from the Pulls tab returns to Threads instead of leaving the app", async () => {
-  using _actEnvironment = setup(false, false, selected("pullRequests"));
+it.each([
+  ["tasks", "threads"],
+  ["pullRequests", "more"],
+] as const)("Back from %s returns to %s instead of leaving the app", async (tab, target) => {
+  using _actEnvironment = setup(false, false, selected(tab));
   const opened: string[] = [];
   mocks.openWorkspaceTab = (tab) => opened.push(tab);
   const root = createRoot(document.createElement("div"));
@@ -306,7 +336,7 @@ it("Back from the Pulls tab returns to Threads instead of leaving the app", asyn
   await act(async () => root.render(createElement(WorkspaceRootScreen)));
 
   expect(pressBack()).toBe(true);
-  expect(opened).toEqual(["threads"]);
+  expect(opened).toEqual([target]);
 });
 
 it.each([

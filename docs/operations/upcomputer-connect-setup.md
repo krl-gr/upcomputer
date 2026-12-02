@@ -7,11 +7,11 @@ Nothing is deployed yet. This is the checklist for the first deploy under our ow
 
 Read upstream's guides first; this page lists only what differs for Up.computer:
 
-- [Connect setup](./connect-setup.md): public build config, CLI OAuth, JWT template, desktop OAuth
+- [Connect setup](./02_connect-setup.md): public build config, CLI OAuth, JWT template, desktop OAuth
   redirects, passkeys, sign-up restrictions.
-- [Architecture and trust model](../internals/t3-connect.md).
+- [Architecture and trust model](../internals/06_t3-connect.md).
 - [Relay README](../../infra/relay/README.md#deployment) and
-  [relay observability](./relay-observability.md).
+  [relay observability](./05_relay-observability.md).
 
 ## What stays upstream
 
@@ -83,8 +83,14 @@ Create the Cloudflare, PlanetScale (Postgres), Axiom and Clerk production accoun
 - **Desktop passkeys** (optional): an explicit macOS App ID `computer.up.upcomputer` with Associated
   Domains, a provisioning profile for it, and the same Team ID and bundle ID under Clerk's Native API
   settings. Without the profile, release builds are signed as V1 was and passkeys stay off.
-- **APNs** can wait for an iOS app. The relay sends no APNs and needs no Apple values until
+- **APNs**: a team-scoped key (Sandbox & Production) from developer.apple.com, stored as the
+  `APNS_KEY_P8` and `APNS_KEY_ID` repository secrets. The relay sends no APNs until
   `APNS_ENABLED=true`.
+- **FCM** (Android push): a Firebase project with the Android app `computer.up.upcomputer.mobile`.
+  Its service account key is the `FCM_SERVICE_ACCOUNT_JSON` repository secret (relay), and its
+  `google-services.json` the `GOOGLE_SERVICES_JSON` repository secret (Android builds, through
+  `T3CODE_ANDROID_GOOGLE_SERVICES_FILE`). The file covers only the production package, so dev and
+  preview Android builds get FCM only once their packages are added to the Firebase project.
 - **Web push** needs no account, only a VAPID key pair. See [section 7](#7-web-push).
 
 ## 2. GitHub configuration
@@ -106,8 +112,8 @@ environment-scoped variables. Set that switch as a **repository** variable, and 
 | `CLERK_JWT_AUDIENCE`         | `production` variable         | `deploy-relay.yml`                | `t3-code-relay`                      |
 | `CLERK_JWT_TEMPLATE`         | `production` variable         | `release.yml`                     | `t3-relay`                           |
 | `CLERK_CLI_OAUTH_CLIENT_ID`  | `production` variable         | `release.yml`                     | Clerk OAuth application client ID    |
-| `APNS_ENABLED`               | `production` variable, later  | `deploy-relay.yml`                | `true` once APNs keys exist          |
-| `APNS_*`                     | `production` variables, later | `deploy-relay.yml`                | Only with `APNS_ENABLED=true`        |
+| `APNS_ENABLED`               | `production` variable         | `deploy-relay.yml`                | `true` once APNs keys exist          |
+| `APNS_*`                     | `production` variables, opt.  | `deploy-relay.yml`                | Default: Up.computer team and app    |
 | `WEB_PUSH_ENABLED`           | `production` variable, later  | `deploy-relay.yml`, `release.yml` | `true` once the VAPID keys are set   |
 | `WEB_PUSH_VAPID_PUBLIC_KEY`  | `production` variable, later  | `deploy-relay.yml`, `release.yml` | See [section 7](#7-web-push)         |
 | `WEB_PUSH_SUBJECT`           | `production` variable, later  | `deploy-relay.yml`                | `mailto:` or `https:` contact        |
@@ -116,9 +122,10 @@ environment-scoped variables. Set that switch as a **repository** variable, and 
 | `PLANETSCALE_API_TOKEN`      | `production` secret           | `deploy-relay.yml`                | Service token value                  |
 | `AXIOM_TOKEN`                | `production` secret           | `deploy-relay.yml`                | Axiom personal access token          |
 | `CLERK_SECRET_KEY`           | `production` secret           | `deploy-relay.yml`                | `sk_live_...`                        |
-| `APNS_PRIVATE_KEY`           | `production` secret, later    | `deploy-relay.yml`                | Full `.p8` text                      |
+| `APNS_KEY_P8`, `APNS_KEY_ID` | Repository secrets            | `deploy-relay.yml`                | Full `.p8` text and its Key ID       |
 | `WEB_PUSH_VAPID_PRIVATE_KEY` | `production` secret, later    | `deploy-relay.yml`                | See [section 7](#7-web-push)         |
-| `FCM_SERVICE_ACCOUNT`        | `production` secret, optional | `deploy-relay.yml`                | Firebase service account JSON        |
+| `FCM_SERVICE_ACCOUNT_JSON`   | Repository secret             | `deploy-relay.yml`                | Firebase service account JSON        |
+| `GOOGLE_SERVICES_JSON`       | Repository secret             | Android release build             | Firebase `google-services.json`      |
 
 `deploy-relay.yml` deploys the Alchemy `prod` stage on every push to `main` of `krl-gr/upcomputer`
 once the switch is set, on GitHub-hosted runners. `release.yml` reads the relay's public client

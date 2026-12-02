@@ -4,10 +4,17 @@ import {
   isProductRightPanelSurfaceShown,
   isProductSettingsSearchItemShown,
   type ProductFlag,
+  type ProductFlags,
   type ProductSurface,
   type ProductSurfaceVariant,
 } from "@t3tools/shared/productFlags";
 
+import { useSyncExternalStore } from "react";
+
+import {
+  isPullRequestsOptedIn,
+  subscribePullRequestsOptIn,
+} from "../pullRequestsSetting/pullRequestsOptIn";
 import { WEB_PRODUCT } from "./productEntry";
 
 /*
@@ -16,9 +23,44 @@ import { WEB_PRODUCT } from "./productEntry";
  * at module load.
  */
 
-export function isProductFeatureShown(flag: ProductFlag): boolean {
-  return WEB_PRODUCT.flags[flag];
+/** The build's flags, with pull requests on once the user turns them on in Settings, General. */
+function webProductFlags(): ProductFlags {
+  const flags = WEB_PRODUCT.flags;
+  return flags.pullRequests || !isPullRequestsOptedIn() ? flags : { ...flags, pullRequests: true };
 }
+
+export function isProductFeatureShown(flag: ProductFlag): boolean {
+  return webProductFlags()[flag];
+}
+
+/** `isProductFeatureShown("pullRequests")` for components that must follow the switch at once. */
+export function usePullRequestsShown(): boolean {
+  const optedIn = useSyncExternalStore(
+    subscribePullRequestsOptIn,
+    isPullRequestsOptedIn,
+    isPullRequestsOptedIn,
+  );
+  return WEB_PRODUCT.flags.pullRequests || optedIn;
+}
+
+/** Whether this build offers the "Pull requests" switch: only where the flag leaves them opt-in. */
+export function isPullRequestsSettingShown(): boolean {
+  return !WEB_PRODUCT.flags.pullRequests;
+}
+
+/**
+ * Review guides spend a model run on the server, which only writes them where the product shows
+ * pull requests, so the user's "Pull requests" switch leaves them off.
+ */
+export function areReviewGuidesShown(): boolean {
+  return WEB_PRODUCT.flags.pullRequests;
+}
+
+const REVIEW_GUIDE_SETTINGS_SEARCH_IDS = new Set([
+  "review-guides",
+  "review-guide-model",
+  "review-guide-instructions",
+]);
 
 /**
  * What "Copy Thread Link" copies. A build that hides pull requests ignores the PR links agents
@@ -27,7 +69,7 @@ export function isProductFeatureShown(flag: ProductFlag): boolean {
 export function resolveProductThreadReferenceCopyTarget(
   input: Parameters<typeof resolveThreadReferenceCopyTarget>[0],
 ): ReturnType<typeof resolveThreadReferenceCopyTarget> {
-  if (WEB_PRODUCT.flags.pullRequests) return resolveThreadReferenceCopyTarget(input);
+  if (isProductFeatureShown("pullRequests")) return resolveThreadReferenceCopyTarget(input);
   const {
     openPanelPullRequestUrl: _panel,
     pullRequests: _links,
@@ -66,14 +108,14 @@ export function productSurface(surface: ProductSurface): ProductSurfaceVariant {
 export function withoutHiddenProductKeybindings<
   Bindings extends ReadonlyArray<{ readonly command: string }>,
 >(bindings: Bindings): Bindings {
-  const flags = WEB_PRODUCT.flags;
+  const flags = webProductFlags();
   return bindings.filter((binding) =>
     isProductKeybindingCommandShown(flags, binding.command),
   ) as unknown as Bindings;
 }
 
 export function isProductKeybindingShown(command: string): boolean {
-  return isProductKeybindingCommandShown(WEB_PRODUCT.flags, command);
+  return isProductKeybindingCommandShown(webProductFlags(), command);
 }
 
 // Settings rows that only one version of a surface has.
@@ -89,13 +131,15 @@ export function isProductSettingsSearchItemVisible(item: { readonly id: string }
   if (owner && WEB_PRODUCT.surfaces[owner[0]] !== owner[1]) return false;
   // The Issues switch exists only where the `issues` flag leaves Issues opt-in.
   if (item.id === "issues-page" && WEB_PRODUCT.flags.issues) return false;
-  return isProductSettingsSearchItemShown(WEB_PRODUCT.flags, item.id);
+  if (item.id === "pull-requests-page" && !isPullRequestsSettingShown()) return false;
+  if (REVIEW_GUIDE_SETTINGS_SEARCH_IDS.has(item.id) && !areReviewGuidesShown()) return false;
+  return isProductSettingsSearchItemShown(webProductFlags(), item.id);
 }
 
 /** Right-panel launcher entries without the hidden features' surfaces. */
 export function withoutHiddenProductSurfaces<Action extends { readonly label: string }>(
   actions: ReadonlyArray<Action>,
 ): ReadonlyArray<Action> {
-  const flags = WEB_PRODUCT.flags;
+  const flags = webProductFlags();
   return actions.filter((action) => isProductRightPanelSurfaceShown(flags, action.label));
 }

@@ -1,0 +1,10 @@
+<!-- iconmcp plus (MIT), matching AppSymbol's plus on its 16-unit grid, with the 2dp line of the bar's
+     other icons. Strokes expanded to fills: Expo UI's vector parser does not support strokes. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="16" android:viewportHeight="16">
+    <path android:fillColor="#000000"
+        android:pathData="M7.3333,2.75 A0.6667,0.6667 0 0,1 8.6667,2.75 L8.6667,13.25 A0.6667,0.6667 0 0,1 7.3333,13.25 Z" />
+    <path android:fillColor="#000000"
+        android:pathData="M2.75,8.6667 A0.6667,0.6667 0 0,1 2.75,7.3333 L13.25,7.3333 A0.6667,0.6667 0 0,1 13.25,8.6667 Z" />
+</vector>

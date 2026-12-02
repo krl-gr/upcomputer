@@ -21,6 +21,7 @@ export function DraftThreadHeader(props: {
   readonly thread: EnvironmentThreadShell;
   readonly project: EnvironmentProject;
   readonly cwd: string | null;
+  readonly subtitle?: string;
 }) {
   const gt = useGT();
   const messages = useMessages();
@@ -51,7 +52,7 @@ export function DraftThreadHeader(props: {
     <ThreadHeader
       draft
       title={gt("New thread")}
-      subtitle=""
+      subtitle={props.subtitle ?? ""}
       hasThreadCwd={props.cwd !== null}
       inspectorMode={null}
       onOpenFilesInspector={openFiles}
@@ -59,6 +60,7 @@ export function DraftThreadHeader(props: {
         environmentId,
         threadId: props.thread.id,
         hasThread: false,
+        tracksRepositories: (props.project.trackedFolders?.length ?? 0) > 0,
         currentBranch: props.thread.branch,
         gitStatus: status.data,
         gitOperationLabel: vcsActionLabelText(progress, messages),
