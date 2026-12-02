@@ -30,7 +30,9 @@ import type { SourceSelectionHandle } from "./ReadOnlySourcePreview";
  */
 function selectionRangeIn(viewport: HTMLElement): Range | null {
   const selection = document.getSelection();
-  if (!selection || selection.isCollapsed || selection.rangeCount === 0) return null;
+  // Not `isCollapsed`: Chromium moves both ends of a pointer selection made inside a shadow root
+  // onto its host, so the document's selection reads as collapsed while the composed range is not.
+  if (!selection || selection.rangeCount === 0) return null;
   const shadowRoots = [...viewport.querySelectorAll("diffs-container")].flatMap((host) =>
     host.shadowRoot ? [host.shadowRoot] : [],
   );
