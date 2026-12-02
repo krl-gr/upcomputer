@@ -11,8 +11,9 @@ Play workflows (`mobile-eas-*`, `mobile-android-apk.yml`) run only in `pingdotgg
 
 The release workflow builds the APK beside the desktop apps for every nightly and stable release
 and publishes the release with it attached, so a failed Android build stops the release (rerun the
-failed jobs). After a stable release it uploads the iPhone app to TestFlight. Both workflows can be
-dispatched by hand. The site links to
+failed jobs). After every release, nightly and stable, it uploads the iPhone app to TestFlight. The
+internal "Team" group gets every build automatically; the public group gets only the stable builds we
+add to it. Both workflows can be dispatched by hand. The site links to
 `https://github.com/krl-gr/upcomputer/releases/latest/download/Up.computer-android.apk`, the newest
 stable release's APK.
 

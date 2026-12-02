@@ -19,7 +19,7 @@ name: Core Release
 # - Hosted web: repository variable UPCOMPUTER_WEB_ROUTER_URL (plus VERCEL_*).
 # - Discord: secret DISCORD_RELEASE_WEBHOOK_URL.
 # - Phone apps: see docs/operations/upcomputer-mobile-beta.md. The release is
-#   published only with the Android APK; TestFlight runs after stable releases.
+#   published only with the Android APK; every release uploads to TestFlight.
 #
 # The npm CLI is not published: v2 publishes it from per-platform CLI archives,
 # which this release does not build yet.
@@ -801,7 +801,7 @@ jobs:
   mobile_ios:
     name: iPhone TestFlight
     needs: [preflight, release]
-    if: ${{ !failure() && !cancelled() && needs.release.result == 'success' && needs.preflight.outputs.release_channel == 'stable' }}
+    if: ${{ !failure() && !cancelled() && needs.release.result == 'success' }}
     permissions:
       contents: read
     uses: ./.github/workflows/mobile-ios-testflight.yml
