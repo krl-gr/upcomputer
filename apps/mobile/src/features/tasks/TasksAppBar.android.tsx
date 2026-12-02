@@ -35,8 +35,15 @@ export function TasksAppBar(props: TasksAppBarProps) {
   };
   if (ownsBar) return <WorkspaceAppBar title={props.title} create={props.create} filter={filter} />;
   if (!inPanel) return null;
+  // The iPhone's order: the menu in the corner, + inward.
   const actions = (
     <View className="flex-row items-center">
+      <AndroidHeaderIconButton
+        accessibilityLabel={props.create.accessibilityLabel}
+        icon="plus"
+        disabled={props.create.disabled}
+        onPress={props.create.onPress}
+      />
       <AndroidAnchoredMenu
         actions={filter.actions}
         onPressAction={({ nativeEvent }) => filter.onSelect(nativeEvent.event)}
@@ -50,12 +57,6 @@ export function TasksAppBar(props: TasksAppBarProps) {
           />
         )}
       </AndroidAnchoredMenu>
-      <AndroidHeaderIconButton
-        accessibilityLabel={props.create.accessibilityLabel}
-        icon="plus"
-        disabled={props.create.disabled}
-        onPress={props.create.onPress}
-      />
     </View>
   );
   return (

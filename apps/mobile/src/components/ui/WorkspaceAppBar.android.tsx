@@ -1,5 +1,5 @@
 import { useGT } from "gt-react-native";
-import { Box, Icon, IconButton, RNHostView } from "@expo/ui/jetpack-compose";
+import { Icon, IconButton, RNHostView } from "@expo/ui/jetpack-compose";
 import { semantics, size } from "@expo/ui/jetpack-compose/modifiers";
 import type { MenuAction } from "@react-native-menu/menu";
 import {
@@ -47,7 +47,7 @@ export interface WorkspaceAppBarProps {
     readonly disabled: boolean;
     readonly onPress: () => void;
   };
-  /** Stays trailing while searching, so it never moves and still narrows the results. */
+  /** Stays in the bar while searching, so it still narrows the results. */
   readonly filter?: {
     readonly accessibilityLabel: string;
     readonly customized: boolean;
@@ -138,6 +138,29 @@ export function WorkspaceAppBar(props: WorkspaceAppBarProps) {
   return store ? null : <WorkspaceAppBarView {...props} />;
 }
 
+interface BarSlot {
+  readonly enabled: boolean;
+  readonly onClick: (() => void) | undefined;
+  readonly label: string | undefined;
+  readonly source: number;
+  readonly tint: string;
+}
+
+function barSlot(slot: BarSlot) {
+  return (
+    <IconButton
+      enabled={slot.enabled}
+      onClick={slot.onClick}
+      modifiers={[
+        size(ACTION_SIZE, ACTION_SIZE),
+        ...(slot.label ? [semantics({ contentDescription: slot.label })] : []),
+      ]}
+    >
+      <Icon source={slot.source} size={24} tint={slot.tint} />
+    </IconButton>
+  );
+}
+
 /**
  * Every tab draws the same bar, so a switch only changes its contents. The actions are Compose nodes
  * and the title host keeps one height: React Native content hosted in Compose lags Compose's layout
@@ -184,6 +207,30 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
       }
     </AndroidAnchoredMenu>
   ) : null;
+  const searchOrCreate: BarSlot = {
+    enabled: search !== undefined || create?.disabled === false,
+    onClick: search?.onOpen ?? create?.onPress,
+    label: search?.accessibilityLabel ?? create?.accessibilityLabel,
+    source: create ? PLUS_ICON : SEARCH_ICON,
+    tint: search
+      ? tint
+      : create
+        ? create.disabled
+          ? colors["--color-foreground-muted"]
+          : tint
+        : "transparent",
+  };
+  // The bar draws the filter's glyph; the menu's button laid over it takes the touch.
+  const filterGlyph: BarSlot = {
+    enabled: false,
+    onClick: undefined,
+    label: undefined,
+    source: sliders ? SLIDERS_ICON : filter?.customized ? FILTER_FILLED_ICON : FILTER_ICON,
+    tint: !filter ? "transparent" : sliders && filter.customized ? colors["--color-primary"] : tint,
+  };
+  // Like the iPhone, the item in the corner comes first: search, or else the filter. The slots
+  // keep their type and only swap contents, since Expo UI misdraws a moved child.
+  const [first, second] = search ? [filterGlyph, searchOrCreate] : [searchOrCreate, filterGlyph];
   return (
     <View className="bg-header" style={{ paddingTop, paddingBottom }}>
       {searching ? (
@@ -233,54 +280,18 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
             // other children's new props, so changing the slot count drew the wrong glyph mid-switch.
             nativeActions={
               <>
-                <IconButton
-                  enabled={search !== undefined || create?.disabled === false}
-                  onClick={search?.onOpen ?? create?.onPress}
-                  modifiers={[
-                    size(ACTION_SIZE, ACTION_SIZE),
-                    ...(search
-                      ? [semantics({ contentDescription: search.accessibilityLabel })]
-                      : create
-                        ? [semantics({ contentDescription: create.accessibilityLabel })]
-                        : []),
-                  ]}
-                >
-                  <Icon
-                    source={create ? PLUS_ICON : SEARCH_ICON}
-                    size={24}
-                    tint={
-                      search
-                        ? tint
-                        : create
-                          ? create.disabled
-                            ? colors["--color-foreground-muted"]
-                            : tint
-                          : "transparent"
-                    }
-                  />
-                </IconButton>
-                <Box contentAlignment="center" modifiers={[size(ACTION_SIZE, ACTION_SIZE)]}>
-                  <Icon
-                    source={
-                      sliders ? SLIDERS_ICON : filter?.customized ? FILTER_FILLED_ICON : FILTER_ICON
-                    }
-                    size={24}
-                    tint={
-                      !filter
-                        ? "transparent"
-                        : sliders && filter.customized
-                          ? colors["--color-primary"]
-                          : tint
-                    }
-                  />
-                </Box>
+                {barSlot(first)}
+                {barSlot(second)}
               </>
             }
           />
           {filter ? (
             <View
               className="absolute"
-              style={{ right: ACTION_END_INSET, top: (height - ACTION_SIZE) / 2 }}
+              style={{
+                right: ACTION_END_INSET + (search ? ACTION_SIZE : 0),
+                top: (height - ACTION_SIZE) / 2,
+              }}
             >
               {filterMenu}
             </View>
