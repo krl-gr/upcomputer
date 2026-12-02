@@ -98,12 +98,15 @@ jobs:
       RELAY_ALERT_NOTIFIER_ID: ${{ vars.RELAY_ALERT_NOTIFIER_ID }}
       RELAY_WARNING_NOTIFIER_ID: ${{ vars.RELAY_WARNING_NOTIFIER_ID }}
       # APNs stays off until the variable is set to true. Only then does the
-      # deploy read the APNS_* variables and the APNS_PRIVATE_KEY secret.
+      # deploy read the APNS_* values and the APNs key secret. Up.computer's
+      # team, bundle id and key id apply when the variables are unset; the key
+      # id may also be the APNS_KEY_ID secret. Each device registers its own
+      # APNs environment, so this one is only the fallback.
       APNS_ENABLED: ${{ vars.APNS_ENABLED || 'false' }}
-      APNS_ENVIRONMENT: ${{ vars.APNS_ENVIRONMENT }}
-      APNS_TEAM_ID: ${{ vars.APNS_TEAM_ID }}
-      APNS_KEY_ID: ${{ vars.APNS_KEY_ID }}
-      APNS_BUNDLE_ID: ${{ vars.APNS_BUNDLE_ID }}
+      APNS_ENVIRONMENT: ${{ vars.APNS_ENVIRONMENT || 'production' }}
+      APNS_TEAM_ID: ${{ vars.APNS_TEAM_ID || '8Q58W69QT4' }}
+      APNS_KEY_ID: ${{ vars.APNS_KEY_ID || secrets.APNS_KEY_ID }}
+      APNS_BUNDLE_ID: ${{ vars.APNS_BUNDLE_ID || 'computer.up.upcomputer.mobile' }}
       # Web push stays off until the variable is set to true. Only then does
       # the deploy read the VAPID public key, the subject and the
       # WEB_PUSH_VAPID_PRIVATE_KEY secret.
@@ -145,8 +148,10 @@ jobs:
           CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
           # Unset leaves the Clerk account-deletion webhook route off.
           CLERK_WEBHOOK_SIGNING_SECRET: ${{ secrets.CLERK_WEBHOOK_SIGNING_SECRET }}
-          APNS_PRIVATE_KEY: ${{ secrets.APNS_PRIVATE_KEY }}
-          FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT }}
+          # Up.computer keeps the .p8 text in APNS_KEY_P8 and the Firebase
+          # service account JSON in FCM_SERVICE_ACCOUNT_JSON.
+          APNS_PRIVATE_KEY: ${{ secrets.APNS_PRIVATE_KEY || secrets.APNS_KEY_P8 }}
+          FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT || secrets.FCM_SERVICE_ACCOUNT_JSON }}
           WEB_PUSH_VAPID_PRIVATE_KEY: ${{ secrets.WEB_PUSH_VAPID_PRIVATE_KEY }}
           T3CHAT_LINK_SECRET: ${{ secrets.T3CHAT_LINK_SECRET }}
 
