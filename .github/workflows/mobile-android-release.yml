@@ -129,6 +129,18 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: node .github/scripts/mobile-build-version.cjs "$VERSION"
 
+      # Push notifications need our Firebase file; prebuild copies it into the native project.
+      - name: Write google-services.json
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > "$RUNNER_TEMP/google-services.json"
+            echo "T3CODE_ANDROID_GOOGLE_SERVICES_FILE=$RUNNER_TEMP/google-services.json" >> "$GITHUB_ENV"
+          else
+            echo "::warning::GOOGLE_SERVICES_JSON is not set; this APK has no push notifications."
+          fi
+
       - name: Generate the native project
         working-directory: apps/mobile
         env:
