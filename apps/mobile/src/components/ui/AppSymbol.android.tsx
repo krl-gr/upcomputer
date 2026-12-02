@@ -1,23 +1,75 @@
 import type { Icon } from "@tabler/icons-react-native/types";
 /* Package-root imports eagerly register the entire Tabler icon set in Metro. */
+import IconAdjustmentsHorizontal from "@tabler/icons-react-native/IconAdjustmentsHorizontal";
+import IconAlarm from "@tabler/icons-react-native/IconAlarm";
+import IconAlignLeft from "@tabler/icons-react-native/IconAlignLeft";
 import IconAlertCircle from "@tabler/icons-react-native/IconAlertCircle";
+import IconAlertTriangle from "@tabler/icons-react-native/IconAlertTriangle";
+import IconApps from "@tabler/icons-react-native/IconApps";
+import IconArchive from "@tabler/icons-react-native/IconArchive";
+import IconCalendarClock from "@tabler/icons-react-native/IconCalendarClock";
+import IconArrowBackUp from "@tabler/icons-react-native/IconArrowBackUp";
+import IconArrowDown from "@tabler/icons-react-native/IconArrowDown";
+import IconArrowForwardUp from "@tabler/icons-react-native/IconArrowForwardUp";
+import IconArrowLeft from "@tabler/icons-react-native/IconArrowLeft";
+import IconArrowRight from "@tabler/icons-react-native/IconArrowRight";
+import IconArrowDownCircle from "@tabler/icons-react-native/IconArrowDownCircle";
+import IconArrowRightCircle from "@tabler/icons-react-native/IconArrowRightCircle";
+import IconArrowUp from "@tabler/icons-react-native/IconArrowUp";
+import IconArrowUpCircle from "@tabler/icons-react-native/IconArrowUpCircle";
+import IconArrowUpRight from "@tabler/icons-react-native/IconArrowUpRight";
+import IconArrowUpRightCircle from "@tabler/icons-react-native/IconArrowUpRightCircle";
+import IconArrowsLeftRight from "@tabler/icons-react-native/IconArrowsLeftRight";
+import IconArrowsDiagonal2 from "@tabler/icons-react-native/IconArrowsDiagonal2";
+import IconArrowsMinimize from "@tabler/icons-react-native/IconArrowsMinimize";
+import IconBan from "@tabler/icons-react-native/IconBan";
+import IconBellRinging from "@tabler/icons-react-native/IconBellRinging";
 import IconBolt from "@tabler/icons-react-native/IconBolt";
+import IconBox from "@tabler/icons-react-native/IconBox";
 import IconBrain from "@tabler/icons-react-native/IconBrain";
+import IconCamera from "@tabler/icons-react-native/IconCamera";
+import IconCar from "@tabler/icons-react-native/IconCar";
+import IconChartBar from "@tabler/icons-react-native/IconChartBar";
 import IconCheck from "@tabler/icons-react-native/IconCheck";
+import IconCloud from "@tabler/icons-react-native/IconCloud";
 import IconChevronDown from "@tabler/icons-react-native/IconChevronDown";
+import IconChevronLeft from "@tabler/icons-react-native/IconChevronLeft";
+import IconChevronRight from "@tabler/icons-react-native/IconChevronRight";
 import IconChevronUp from "@tabler/icons-react-native/IconChevronUp";
+import IconCircle from "@tabler/icons-react-native/IconCircle";
+import IconCircleFilled from "@tabler/icons-react-native/IconCircleFilled";
+import IconCircleCheck from "@tabler/icons-react-native/IconCircleCheck";
+import IconCircleDashed from "@tabler/icons-react-native/IconCircleDashed";
 import IconCircleDot from "@tabler/icons-react-native/IconCircleDot";
 import IconCircleXFilled from "@tabler/icons-react-native/IconCircleXFilled";
+import IconMoodPlus from "@tabler/icons-react-native/IconMoodPlus";
+import IconTag from "@tabler/icons-react-native/IconTag";
+import IconTicket from "@tabler/icons-react-native/IconTicket";
+import IconClock from "@tabler/icons-react-native/IconClock";
 import IconClipboard from "@tabler/icons-react-native/IconClipboard";
+import IconCode from "@tabler/icons-react-native/IconCode";
 import IconCopy from "@tabler/icons-react-native/IconCopy";
+import IconDatabase from "@tabler/icons-react-native/IconDatabase";
 import IconDeviceDesktop from "@tabler/icons-react-native/IconDeviceDesktop";
+import IconDeviceLaptop from "@tabler/icons-react-native/IconDeviceLaptop";
 import IconDeviceMobile from "@tabler/icons-react-native/IconDeviceMobile";
+import IconDots from "@tabler/icons-react-native/IconDots";
+import IconBell from "@tabler/icons-react-native/IconBell";
+import IconPlusMinus from "@tabler/icons-react-native/IconPlusMinus";
 import IconDotsVertical from "@tabler/icons-react-native/IconDotsVertical";
+import IconDotsCircleHorizontal from "@tabler/icons-react-native/IconDotsCircleHorizontal";
 import IconEdit from "@tabler/icons-react-native/IconEdit";
+import IconExternalLink from "@tabler/icons-react-native/IconExternalLink";
+import IconEyeOff from "@tabler/icons-react-native/IconEyeOff";
 import IconEye from "@tabler/icons-react-native/IconEye";
+import IconFileText from "@tabler/icons-react-native/IconFileText";
 import IconFileDiff from "@tabler/icons-react-native/IconFileDiff";
+import IconFilter2 from "@tabler/icons-react-native/IconFilter2";
+import IconFlask from "@tabler/icons-react-native/IconFlask";
 import IconFolder from "@tabler/icons-react-native/IconFolder";
 import IconFolderOpen from "@tabler/icons-react-native/IconFolderOpen";
+import IconHeadphones from "@tabler/icons-react-native/IconHeadphones";
+import IconFolderPlus from "@tabler/icons-react-native/IconFolderPlus";
 import IconGitPullRequestClosed from "@tabler/icons-react-native/IconGitPullRequestClosed";
 import IconGitPullRequestDraft from "@tabler/icons-react-native/IconGitPullRequestDraft";
 import IconGitCommit from "@tabler/icons-react-native/IconGitCommit";
@@ -25,197 +77,262 @@ import IconGitBranch from "@tabler/icons-react-native/IconGitBranch";
 import IconGitMerge from "@tabler/icons-react-native/IconGitMerge";
 import IconGitPullRequest from "@tabler/icons-react-native/IconGitPullRequest";
 import IconHammer from "@tabler/icons-react-native/IconHammer";
+import IconHome from "@tabler/icons-react-native/IconHome";
+import IconInfoCircle from "@tabler/icons-react-native/IconInfoCircle";
 import IconKeyboard from "@tabler/icons-react-native/IconKeyboard";
 import IconKeyboardHide from "@tabler/icons-react-native/IconKeyboardHide";
 import IconLock from "@tabler/icons-react-native/IconLock";
+import IconLayoutColumns from "@tabler/icons-react-native/IconLayoutColumns";
+import IconLayoutSidebar from "@tabler/icons-react-native/IconLayoutSidebar";
+import IconLayoutSidebarRight from "@tabler/icons-react-native/IconLayoutSidebarRight";
+import IconLetterSpacing from "@tabler/icons-react-native/IconLetterSpacing";
+import IconMicrophone from "@tabler/icons-react-native/IconMicrophone";
+import IconLink from "@tabler/icons-react-native/IconLink";
+import IconListCheck from "@tabler/icons-react-native/IconListCheck";
+import IconListNumbers from "@tabler/icons-react-native/IconListNumbers";
+import IconMenu2 from "@tabler/icons-react-native/IconMenu2";
+import IconMessageCircleQuestion from "@tabler/icons-react-native/IconMessageCircleQuestion";
 import IconMessage from "@tabler/icons-react-native/IconMessage";
+import IconMail from "@tabler/icons-react-native/IconMail";
+import IconMessageDots from "@tabler/icons-react-native/IconMessageDots";
+import IconMessagePlus from "@tabler/icons-react-native/IconMessagePlus";
 import IconMinus from "@tabler/icons-react-native/IconMinus";
+import IconMoon from "@tabler/icons-react-native/IconMoon";
+import IconNetwork from "@tabler/icons-react-native/IconNetwork";
+import IconPalette from "@tabler/icons-react-native/IconPalette";
+import IconPencil from "@tabler/icons-react-native/IconPencil";
+import IconPlug from "@tabler/icons-react-native/IconPlug";
+import IconPhoto from "@tabler/icons-react-native/IconPhoto";
+import IconPin from "@tabler/icons-react-native/IconPin";
+import IconPinnedOff from "@tabler/icons-react-native/IconPinnedOff";
+import IconPlayerPause from "@tabler/icons-react-native/IconPlayerPause";
+import IconPlayerPlay from "@tabler/icons-react-native/IconPlayerPlay";
+import IconPlayerStopFilled from "@tabler/icons-react-native/IconPlayerStopFilled";
+import IconPlus from "@tabler/icons-react-native/IconPlus";
+import IconQrcode from "@tabler/icons-react-native/IconQrcode";
+import IconRefresh from "@tabler/icons-react-native/IconRefresh";
 import IconRobot from "@tabler/icons-react-native/IconRobot";
+import IconSearch from "@tabler/icons-react-native/IconSearch";
+import IconShare from "@tabler/icons-react-native/IconShare";
+import IconServer from "@tabler/icons-react-native/IconServer";
+import IconSettings from "@tabler/icons-react-native/IconSettings";
+import IconStack2 from "@tabler/icons-react-native/IconStack2";
+import IconStar from "@tabler/icons-react-native/IconStar";
+import IconStarFilled from "@tabler/icons-react-native/IconStarFilled";
+import IconStethoscope from "@tabler/icons-react-native/IconStethoscope";
+import IconSun from "@tabler/icons-react-native/IconSun";
+import IconShieldQuestion from "@tabler/icons-react-native/IconShieldQuestion";
+import IconTarget from "@tabler/icons-react-native/IconTarget";
 import IconTerminal2 from "@tabler/icons-react-native/IconTerminal2";
+import IconTextDecrease from "@tabler/icons-react-native/IconTextDecrease";
+import IconTextIncrease from "@tabler/icons-react-native/IconTextIncrease";
 import IconTool from "@tabler/icons-react-native/IconTool";
+import IconTrash from "@tabler/icons-react-native/IconTrash";
+import IconTypography from "@tabler/icons-react-native/IconTypography";
+import IconLetterCase from "@tabler/icons-react-native/IconLetterCase";
+import IconDownload from "@tabler/icons-react-native/IconDownload";
+import IconSitemap from "@tabler/icons-react-native/IconSitemap";
+import IconUpload from "@tabler/icons-react-native/IconUpload";
+import IconUserCircle from "@tabler/icons-react-native/IconUserCircle";
+import IconUserCheck from "@tabler/icons-react-native/IconUserCheck";
+import IconUserX from "@tabler/icons-react-native/IconUserX";
+import IconUserQuestion from "@tabler/icons-react-native/IconUserQuestion";
+import IconUserPlus from "@tabler/icons-react-native/IconUserPlus";
+import IconUsers from "@tabler/icons-react-native/IconUsers";
+import IconWifi from "@tabler/icons-react-native/IconWifi";
+import IconWifiOff from "@tabler/icons-react-native/IconWifiOff";
 import IconWorld from "@tabler/icons-react-native/IconWorld";
 import IconX from "@tabler/icons-react-native/IconX";
 import type { AndroidSymbol, SFSymbol, SymbolViewProps } from "expo-symbols";
 import { StyleSheet, View } from "react-native";
 import { withUniwind } from "uniwind";
-import { UpIconView, upIconProps, type UpIconName } from "../up-icons/UpIcon";
+import { UpIconView, upIconProps } from "../up-icons/UpIcon";
 import { IconFilterCircleFilled } from "./IconFilterCircleFilled.android";
 import { upIconOfSymbol, type UpSymbolName } from "../up-icons/upSymbol";
+import { upIconOfAndroidSymbol } from "../up-icons/upAndroidSymbol";
 
-// The iPhone draws SF Symbols, which may only ship on Apple platforms; Android draws the closest
-// iconmcp icon, the set the iPhone uses for its own (`up.*`) icons.
 const ANDROID_ICON_BY_SF_SYMBOL = {
-  plusminus: "plus-minus",
-  "arrow.left": "arrow-left",
-  "arrow.right": "arrow-right",
-  "arrow.left.arrow.right": "swap-horizontal",
-  "arrow.clockwise": "rotate-cw",
-  "arrow.down": "arrow-down",
-  "arrow.down.circle": "arrow-circle-down",
-  "arrow.right.circle": "arrow-circle-right",
-  "square.3.layers.3d": "layers",
-  "arrow.turn.left.up": "corner-left-up",
-  "arrow.up": "arrow-up",
-  "arrow.up.circle": "arrow-circle-up",
-  "arrow.up.left.and.arrow.down.right": "expand-diagonal",
-  "arrow.down.right.and.arrow.up.left": "collapse-diagonal",
-  "arrow.up.right": "arrow-up-right",
-  "arrow.up.right.circle": "arrow-up-right-circle",
-  "arrow.uturn.backward": "undo",
-  "arrow.uturn.forward": "redo",
-  archivebox: "archive",
-  "archivebox.fill": "archive",
-  bell: "bell",
-  "bell.badge": "bell-dot",
-  bolt: "bolt",
-  "bolt.circle": "bolt",
-  "bolt.horizontal.circle": "bolt",
-  brain: "brain",
-  "cable.connector": "plug",
-  camera: "camera",
-  car: "car",
-  "chart.bar.xaxis": "bar-chart",
-  checkmark: "check",
-  "checkmark.circle": "circle-check",
-  "checkmark.circle.fill": "circle-check",
-  circle: "circle",
-  "circle.fill": "circle-fill",
-  "circle.dashed": "circle-dashed",
-  "circle.inset.filled": "circle-inset",
-  "circle.dashed.inset.filled": "circle-dashed-inset",
-  "calendar.badge.clock": "calendar-clock",
-  alarm: "alarm-clock",
-  clock: "clock",
-  timer: "timer",
-  "face.smiling": "smile",
-  tag: "tag",
-  ticket: "ticket",
-  cloud: "cloud",
-  cube: "cube",
-  "chevron.down": "chevron-down",
-  "chevron.left": "chevron-left",
-  "chevron.left.forwardslash.chevron.right": "code",
-  "chevron.right": "chevron-right",
-  "chevron.up": "chevron-up",
-  desktopcomputer: "monitor",
-  doc: "file",
-  "doc.on.clipboard": "paste",
-  "doc.on.doc": "file-copy",
-  "doc.text": "file-text",
-  ellipsis: "more-horizontal",
-  moon: "moon",
-  "ellipsis.circle": "ellipsis-circle",
-  "envelope.badge": "mail-unread",
-  "exclamationmark.triangle": "alert",
-  "exclamationmark.circle": "alert-circle",
-  eye: "eye",
-  "eye.slash": "eye-off",
-  flask: "flask",
-  folder: "folder",
-  "folder.badge.plus": "folder-plus",
-  "folder.fill": "folder",
-  gearshape: "settings",
-  globe: "globe",
-  hammer: "hammer",
-  headphones: "headphones",
-  house: "home",
-  "info.circle": "info",
-  internaldrive: "hard-drive",
-  iphone: "smartphone",
-  keyboard: "keyboard",
-  "keyboard.chevron.compact.down": "keyboard-hide",
-  laptopcomputer: "laptop",
-  link: "link",
-  lock: "lock",
-  "lock.fill": "lock",
-  "lock.shield": "shield-lock",
-  "checkmark.shield": "shield-check",
-  checklist: "list-checks",
-  "list.number": "list-ordered",
-  "line.3.horizontal": "menu",
-  "line.3.horizontal.decrease": "filter-lines",
-  "line.3.horizontal.decrease.circle": "filter-lines",
-  macmini: "set-top-box",
-  macstudio: "pc-case",
-  magnifyingglass: "search",
-  mic: "mic",
-  paintbrush: "brush",
-  pencil: "pencil",
-  "person.crop.circle": "user-circle",
-  "person.2": "users",
-  "person.fill.checkmark": "user-check",
-  "person.fill.xmark": "user-x",
-  "person.badge.clock": "clock-user",
-  "person.badge.plus": "user-plus",
-  photo: "image",
-  pin: "pushpin",
-  "pin.slash": "pushpin-off",
-  play: "play",
-  pause: "pause",
-  plus: "plus",
-  minus: "minus",
-  "slash.circle": "ban",
-  "qrcode.viewfinder": "scan-frame",
-  "point.3.connected.trianglepath.dotted": "network-node",
-  flowchart: "flowchart",
-  "point.topleft.down.curvedto.point.bottomright.up": "route",
-  safari: "compass",
-  "server.rack": "server",
-  stethoscope: "stethoscope",
-  "sidebar.left": "sidebar-left",
-  "sidebar.right": "sidebar-right",
-  "slider.horizontal.3": "sliders",
-  "square.and.arrow.up": "share-square",
-  "square.and.pencil": "compose-note",
-  "square.on.square": "copy",
-  "square.grid.2x2": "grid-2x2",
-  "square.split.2x1": "layout-columns",
-  star: "star",
-  "star.fill": "star-fill",
-  "sun.max": "sun",
-  "stop.fill": "stop-fill",
-  target: "target",
-  terminal: "terminal",
-  "text.alignleft": "align-left",
-  "text.bubble": "message-text",
-  "questionmark.bubble": "message-question",
-  "exclamationmark.shield": "shield-alert",
-  "bubble.left.and.bubble.right": "messages",
-  "bubble.left": "message",
-  "plus.bubble": "message-plus",
-  "ellipsis.bubble": "message-dots",
-  "text.word.spacing": "letter-spacing",
-  textformat: "case-sensitive",
-  "textformat.size": "font-size",
-  "textformat.size.larger": "text-size-up",
-  "textformat.size.smaller": "text-size-down",
-  "tray.and.arrow.down": "inbox-download",
-  "tray.and.arrow.up": "upload",
-  trash: "trash",
-  wifi: "wifi",
-  "wifi.slash": "wifi-off",
-  wrench: "wrench",
-  "wrench.and.screwdriver": "wrench",
-  xmark: "close",
-} satisfies Partial<Record<SFSymbol, UpIconName>>;
-
-/** Tabler on both platforms (AppSymbol.tsx's CUSTOM_ICONS), and filled glyphs with a cut-out. */
-const TABLER_ICON_BY_SYMBOL = {
+  plusminus: IconPlusMinus,
   "git.pull-request.closed": IconGitPullRequestClosed,
   "git.pull-request.draft": IconGitPullRequestDraft,
   "git.commit": IconGitCommit,
   "git.issue": IconCircleDot,
   "arrow.branch": IconGitBranch,
+  "arrow.left": IconArrowLeft,
+  "arrow.right": IconArrowRight,
+  "arrow.left.arrow.right": IconArrowsLeftRight,
+  "arrow.clockwise": IconRefresh,
+  "arrow.down": IconArrowDown,
+  "arrow.down.circle": IconArrowDownCircle,
+  "arrow.right.circle": IconArrowRightCircle,
   "arrow.triangle.branch": IconGitBranch,
   "arrow.triangle.merge": IconGitMerge,
   "arrow.triangle.pull": IconGitPullRequest,
+  "square.3.layers.3d": IconStack2,
+  "arrow.turn.left.up": IconArrowBackUp,
+  "arrow.up": IconArrowUp,
+  "arrow.up.circle": IconArrowUpCircle,
+  "arrow.up.left.and.arrow.down.right": IconArrowsDiagonal2,
+  "arrow.down.right.and.arrow.up.left": IconArrowsMinimize,
+  "arrow.up.right": IconArrowUpRight,
+  "arrow.up.right.circle": IconArrowUpRightCircle,
+  "arrow.uturn.backward": IconArrowBackUp,
+  "arrow.uturn.forward": IconArrowForwardUp,
+  archivebox: IconArchive,
+  "archivebox.fill": IconArchive,
+  bell: IconBell,
+  "bell.badge": IconBellRinging,
+  "bolt.circle": IconBolt,
+  "bolt.horizontal.circle": IconBolt,
+  brain: IconBrain,
+  "cable.connector": IconPlug,
+  camera: IconCamera,
+  car: IconCar,
+  "chart.bar.xaxis": IconChartBar,
+  checkmark: IconCheck,
+  "checkmark.circle": IconCircleCheck,
+  "checkmark.circle.fill": IconCircleCheck,
+  circle: IconCircle,
+  "circle.fill": IconCircleFilled,
+  "circle.dashed": IconCircleDashed,
+  "circle.inset.filled": IconCircleDot,
+  "circle.dashed.inset.filled": IconCircleDot,
+  "calendar.badge.clock": IconCalendarClock,
+  alarm: IconAlarm,
+  clock: IconClock,
+  timer: IconClock,
+  "face.smiling": IconMoodPlus,
+  tag: IconTag,
+  ticket: IconTicket,
+  cloud: IconCloud,
+  cube: IconBox,
+  "chevron.down": IconChevronDown,
+  "chevron.left": IconChevronLeft,
+  "chevron.left.forwardslash.chevron.right": IconCode,
+  "chevron.right": IconChevronRight,
+  "chevron.up": IconChevronUp,
+  desktopcomputer: IconDeviceDesktop,
+  doc: IconFileText,
+  "doc.on.doc": IconCopy,
+  "doc.text": IconFileText,
   "file.diff": IconFileDiff,
-  robot: IconRobot,
+  ellipsis: IconDots,
+  moon: IconMoon,
+  "ellipsis.circle": IconDotsCircleHorizontal,
+  "envelope.badge": IconMail,
+  "exclamationmark.triangle": IconAlertTriangle,
+  "exclamationmark.circle": IconAlertCircle,
+  eye: IconEye,
+  "eye.slash": IconEyeOff,
+  flask: IconFlask,
+  folder: IconFolder,
+  "folder.badge.plus": IconFolderPlus,
+  "folder.fill": IconFolder,
+  gearshape: IconSettings,
+  globe: IconWorld,
+  hammer: IconHammer,
+  headphones: IconHeadphones,
+  house: IconHome,
+  "info.circle": IconInfoCircle,
+  internaldrive: IconDatabase,
+  iphone: IconDeviceMobile,
+  keyboard: IconKeyboard,
+  laptopcomputer: IconDeviceLaptop,
+  link: IconLink,
+  checklist: IconListCheck,
+  "list.number": IconListNumbers,
+  "line.3.horizontal": IconMenu2,
+  // The iPhone's filter glyph, and Material's filter_list.
+  "line.3.horizontal.decrease": IconFilter2,
+  "line.3.horizontal.decrease.circle": IconFilter2,
   "line.3.horizontal.decrease.circle.fill": IconFilterCircleFilled,
+  macmini: IconServer,
+  macstudio: IconDeviceDesktop,
+  magnifyingglass: IconSearch,
+  mic: IconMicrophone,
+  paintbrush: IconPalette,
+  pencil: IconPencil,
+  "person.crop.circle": IconUserCircle,
+  "person.2": IconUsers,
+  "person.fill.checkmark": IconUserCheck,
+  "person.fill.xmark": IconUserX,
+  "person.badge.clock": IconUserQuestion,
+  "person.badge.plus": IconUserPlus,
+  photo: IconPhoto,
+  pin: IconPin,
+  "pin.slash": IconPinnedOff,
+  play: IconPlayerPlay,
+  pause: IconPlayerPause,
+  plus: IconPlus,
+  minus: IconMinus,
+  "slash.circle": IconBan,
+  "qrcode.viewfinder": IconQrcode,
+  "point.3.connected.trianglepath.dotted": IconNetwork,
+  flowchart: IconSitemap,
+  "point.topleft.down.curvedto.point.bottomright.up": IconGitMerge,
+  safari: IconExternalLink,
+  "server.rack": IconServer,
+  stethoscope: IconStethoscope,
+  "sidebar.left": IconLayoutSidebar,
+  "sidebar.right": IconLayoutSidebarRight,
+  "slider.horizontal.3": IconAdjustmentsHorizontal,
+  "square.and.arrow.up": IconShare,
+  "square.and.pencil": IconEdit,
+  "square.on.square": IconCopy,
+  "square.grid.2x2": IconApps,
+  "square.split.2x1": IconLayoutColumns,
+  star: IconStar,
+  "star.fill": IconStarFilled,
+  "sun.max": IconSun,
+  "stop.fill": IconPlayerStopFilled,
+  target: IconTarget,
+  terminal: IconTerminal2,
+  "text.alignleft": IconAlignLeft,
+  "text.bubble": IconMessage,
+  "questionmark.bubble": IconMessageCircleQuestion,
+  "exclamationmark.shield": IconShieldQuestion,
+  "bubble.left.and.bubble.right": IconMessage,
+  "bubble.left": IconMessage,
+  "plus.bubble": IconMessagePlus,
+  "ellipsis.bubble": IconMessageDots,
+  robot: IconRobot,
+  "text.word.spacing": IconLetterSpacing,
+  textformat: IconLetterCase,
+  "textformat.size": IconTypography,
+  "textformat.size.larger": IconTextIncrease,
+  "textformat.size.smaller": IconTextDecrease,
+  "tray.and.arrow.down": IconDownload,
+  "tray.and.arrow.up": IconUpload,
+  trash: IconTrash,
+  wifi: IconWifi,
+  "wifi.slash": IconWifiOff,
+  "wrench.and.screwdriver": IconTool,
+  xmark: IconX,
   "xmark.circle.fill": IconCircleXFilled,
-} satisfies Record<string, Icon>;
-const TABLER_ICON_LOOKUP: Partial<Record<string, Icon>> = TABLER_ICON_BY_SYMBOL;
-const UP_ICON_LOOKUP: Partial<Record<string, UpIconName>> = ANDROID_ICON_BY_SF_SYMBOL;
+} satisfies Partial<
+  Record<
+    | SFSymbol
+    | "git.pull-request.closed"
+    | "git.pull-request.draft"
+    | "git.commit"
+    | "git.issue"
+    | "file.diff"
+    | "robot",
+    Icon
+  >
+>;
+const SF_ICON_LOOKUP: Partial<
+  Record<
+    | SFSymbol
+    | "git.pull-request.closed"
+    | "git.pull-request.draft"
+    | "git.commit"
+    | "git.issue"
+    | "file.diff"
+    | "robot",
+    Icon
+  >
+> = ANDROID_ICON_BY_SF_SYMBOL;
 
 const ANDROID_ICON_BY_MATERIAL_NAME = {
   bolt: IconBolt,
@@ -250,7 +367,6 @@ const ANDROID_ICON_BY_MATERIAL_NAME = {
 export type { SFSymbol } from "expo-symbols";
 export type AppSymbolName =
   | keyof typeof ANDROID_ICON_BY_SF_SYMBOL
-  | keyof typeof TABLER_ICON_BY_SYMBOL
   | UpSymbolName
   | {
       ios: SFSymbol;
@@ -260,42 +376,35 @@ export type AppSymbolName =
 export type AppSymbolViewProps = Omit<SymbolViewProps, "name"> & { name: AppSymbolName };
 
 export function isAppSymbolName(name: string): name is Extract<AppSymbolName, string> {
-  return (
-    Object.prototype.hasOwnProperty.call(ANDROID_ICON_BY_SF_SYMBOL, name) ||
-    Object.prototype.hasOwnProperty.call(TABLER_ICON_BY_SYMBOL, name)
-  );
+  return Object.prototype.hasOwnProperty.call(ANDROID_ICON_BY_SF_SYMBOL, name);
 }
 
 function AppSymbolView(props: AppSymbolViewProps) {
-  // A paired name draws the iPhone's symbol; its Material name is the fallback.
   const materialName = typeof props.name === "string" ? undefined : props.name.android;
   const sfSymbol = typeof props.name === "string" ? props.name : props.name.ios;
-  const upIcon = upIconOfSymbol(sfSymbol) ?? UP_ICON_LOOKUP[sfSymbol];
-  const AndroidIcon = upIcon
-    ? undefined
-    : (TABLER_ICON_LOOKUP[sfSymbol] ??
-      (materialName ? ANDROID_ICON_BY_MATERIAL_NAME[materialName] : undefined));
+  const upIcon = upIconOfSymbol(sfSymbol) ?? upIconOfAndroidSymbol(sfSymbol);
+  if (upIcon) return <UpIconView {...upIconProps(props)} name={upIcon} />;
+  const AndroidIcon =
+    (materialName ? ANDROID_ICON_BY_MATERIAL_NAME[materialName] : undefined) ??
+    (sfSymbol ? SF_ICON_LOOKUP[sfSymbol as keyof typeof SF_ICON_LOOKUP] : undefined);
 
-  if (!upIcon && !AndroidIcon) {
+  if (!AndroidIcon) {
     return props.fallback ?? null;
   }
 
   // react-native-svg applies style.transform to its inner path around (0,0), so a
   // rotated icon draws outside its box. Transform a wrapping View instead.
   const transformed = StyleSheet.flatten(props.style)?.transform !== undefined;
-  const style = transformed ? undefined : props.style;
-  const icon = upIcon ? (
-    <UpIconView {...upIconProps(props)} style={style} name={upIcon} />
-  ) : AndroidIcon ? (
+  const icon = (
     <AndroidIcon
       accessibilityLabel={props.accessibilityLabel}
       color={props.tintColor}
       size={props.size}
       strokeWidth={2}
-      style={style}
+      style={transformed ? undefined : props.style}
       testID={props.testID}
     />
-  ) : null;
+  );
   return transformed ? <View style={props.style}>{icon}</View> : icon;
 }
 
