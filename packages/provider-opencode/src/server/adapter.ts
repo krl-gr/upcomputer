@@ -100,6 +100,7 @@ import {
 } from "@t3tools/provider-core/server/subagentProjection";
 import { openCodeCommandFailed, openCodeToolOutput, openCodeToolTurnItem } from "./toolItems.ts";
 import { openCodePermissionPrompt } from "./permissionPrompt.ts";
+import { failSilentOpenCodeEvents, openCodeEventStreamLossReason } from "./silentEventStream.ts";
 
 export const OPENCODE_PROVIDER = ProviderDriverKind.make("opencode");
 export const OPENCODE_DEFAULT_INSTANCE_ID = defaultInstanceIdForDriver(OPENCODE_PROVIDER);
@@ -3590,6 +3591,7 @@ export const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function
               cause,
             }),
         ).pipe(
+          failSilentOpenCodeEvents,
           Stream.runForEach(handleEvent),
           Effect.exit,
           Effect.flatMap((exit) =>
@@ -3603,7 +3605,7 @@ export const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function
                 : OpenCodeRuntime.openCodeRuntimeErrorDetail(Cause.squash(exit.cause));
               const streamFailure = makeProviderCrashFailure({
                 driver: OPENCODE_PROVIDER,
-                reason: "it lost its connection to Up.computer",
+                reason: openCodeEventStreamLossReason(exit),
                 detail,
               });
               nativeStreamFailure = streamFailure;
