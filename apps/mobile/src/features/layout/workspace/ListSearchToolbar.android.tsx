@@ -11,6 +11,8 @@ import { SharedSlotTitle } from "./SharedSlotTitle";
 import { useWorkspaceTabControls, useWorkspaceTabsSelector } from "./WorkspaceTabsContext";
 import type { PullRequestFilterMenu } from "../../pull-requests/PullRequestListFilters";
 import { openSettings } from "../../settings/settings-navigation";
+import { MORE_TAB, openedFromMore } from "./moreTab";
+import { useSelectWorkspaceTab } from "./useSelectWorkspaceTab";
 
 /** Pull request and issue search share the thread list's Android header. */
 export function ListSearchToolbar(props: {
@@ -22,6 +24,7 @@ export function ListSearchToolbar(props: {
   const navigation = useNavigation();
   const { filters, tab: section } = props;
   const workspace = useWorkspaceTabControls()!;
+  const selectTab = useSelectWorkspaceTab();
   const { dispatch, getScrollOffset, recordScrollOffset, isTabActive } = workspace;
   const { onRequestVisibility } = props;
   const tab = useWorkspaceTabsSelector((state) => state.tabs[section])!;
@@ -60,6 +63,8 @@ export function ListSearchToolbar(props: {
   return (
     <AppBar
       title="Up.computer"
+      // More opens these sections, as iOS's Back to More.
+      onBack={openedFromMore(section, false) ? () => selectTab(MORE_TAB) : undefined}
       titleContent={
         <WorkspaceConnectionTitle
           grow

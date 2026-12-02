@@ -32,6 +32,8 @@ const ACTION_END_INSET = 4;
 export interface WorkspaceAppBarProps {
   readonly title: string;
   readonly titleContent?: ReactNode;
+  /** Up, for a section opened from another tab, such as Settings from More. */
+  readonly onBack?: () => void;
   readonly search?: {
     readonly accessibilityLabel: string;
     readonly active: boolean;
@@ -200,6 +202,18 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
       ) : (
         <View>
           <NativeAppBar
+            // Compose ignores a navigation slot added after the bar first composes, so Up gets a
+            // fresh bar. Only More's sections have it, so tab switches elsewhere keep one bar.
+            key={props.onBack ? "up" : "top"}
+            navigationIcon={
+              props.onBack ? (
+                <AndroidHeaderIconButton
+                  accessibilityLabel={gt("Navigate up")}
+                  icon="arrow.left"
+                  onPress={props.onBack}
+                />
+              ) : undefined
+            }
             title={
               <RNHostView matchContents={{ vertical: true }}>
                 <View
