@@ -18,6 +18,8 @@ name: Core Release
 #   computer.up.upcomputer). Without them macOS builds are signed as in V1.
 # - Hosted web: repository variable UPCOMPUTER_WEB_ROUTER_URL (plus VERCEL_*).
 # - Discord: secret DISCORD_RELEASE_WEBHOOK_URL.
+# - Phone apps: see docs/operations/upcomputer-mobile-beta.md. The release is
+#   published only with the Android APK; TestFlight runs after stable releases.
 #
 # The npm CLI is not published: v2 publishes it from per-platform CLI archives,
 # which this release does not build yet.
@@ -652,10 +654,27 @@ jobs:
           path: release-publish/*
           if-no-files-found: error
 
+  # The phone apps (docs/operations/upcomputer-mobile-beta.md). The APK builds
+  # beside the desktop apps and is published with them, so the site's
+  # releases/latest/download link never points at a release without it.
+  mobile_android:
+    name: Android APK
+    needs: [preflight]
+    if: ${{ !cancelled() && needs.preflight.result == 'success' }}
+    permissions:
+      # Only the called workflow's publish job writes, and it is skipped without a tag.
+      contents: write
+    uses: ./.github/workflows/mobile-android-release.yml
+    with:
+      ref: ${{ needs.preflight.outputs.ref }}
+      version: ${{ needs.preflight.outputs.version }}
+      tag: ""
+    secrets: inherit
+
   release:
     name: Publish GitHub Release
-    needs: [preflight, build]
-    if: ${{ !failure() && !cancelled() && needs.preflight.result == 'success' && needs.build.result == 'success' }}
+    needs: [preflight, build, mobile_android]
+    if: ${{ !failure() && !cancelled() && needs.preflight.result == 'success' && needs.build.result == 'success' && needs.mobile_android.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -686,6 +705,12 @@ jobs:
         with:
           pattern: desktop-*
           merge-multiple: true
+          path: release-assets
+
+      - name: Download the Android APK
+        uses: actions/download-artifact@v8
+        with:
+          name: android-apk
           path: release-assets
 
       - name: Merge macOS updater manifests
@@ -747,6 +772,7 @@ jobs:
             release-assets/*.exe
             release-assets/*.blockmap
             release-assets/*.yml
+            release-assets/*.apk
           fail_on_unmatched_files: true
           token: ${{ steps.app_token.outputs.token }}
 
@@ -768,8 +794,21 @@ jobs:
             release-assets/*.exe
             release-assets/*.blockmap
             release-assets/*.yml
+            release-assets/*.apk
           fail_on_unmatched_files: true
           token: ${{ steps.app_token.outputs.token }}
+
+  mobile_ios:
+    name: iPhone TestFlight
+    needs: [preflight, release]
+    if: ${{ !failure() && !cancelled() && needs.release.result == 'success' && needs.preflight.outputs.release_channel == 'stable' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/mobile-ios-testflight.yml
+    with:
+      ref: ${{ needs.preflight.outputs.ref }}
+      version: ${{ needs.preflight.outputs.version }}
+    secrets: inherit
 
   deploy_web:
     name: Deploy hosted web app

@@ -141,15 +141,25 @@ export function applyUpcomputerAppConfig(
   // The EAS project and its update channel belong to upstream.
   const { projectId: _projectId, ...eas } = (branded.extra?.eas ?? {}) as Record<string, unknown>;
   const appleTeamId = env.T3CODE_IOS_TEAM_ID?.trim();
+  // Release workflows pass one increasing number for both stores (.github/scripts/mobile-build-version.cjs).
+  const buildNumber = env.T3CODE_MOBILE_BUILD_NUMBER?.trim();
+  if (buildNumber && !/^[1-9][0-9]*$/.test(buildNumber)) {
+    throw new Error("T3CODE_MOBILE_BUILD_NUMBER must be a positive integer.");
+  }
   const options = pluginOptions(variant);
 
   return {
     ...branded,
     scheme: SCHEMES[variant],
     updates: { enabled: false },
-    ios: { ...ios, ...(appleTeamId ? { appleTeamId } : {}) },
+    ios: {
+      ...ios,
+      ...(appleTeamId ? { appleTeamId } : {}),
+      ...(buildNumber ? { buildNumber } : {}),
+    },
     android: {
       ...android,
+      ...(buildNumber ? { versionCode: Number(buildNumber) } : {}),
       adaptiveIcon: {
         foregroundImage: ANDROID_SHARED_ASSETS.adaptiveForeground,
         backgroundImage: ANDROID_VARIANT_ASSETS[variant].background,
