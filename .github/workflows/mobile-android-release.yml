@@ -1,0 +1,218 @@
+name: Mobile Android APK release
+run-name: ${{ format('Android APK {0}', inputs.tag || inputs.version || inputs.ref || github.ref_name) }}
+
+# Builds the signed release APK of the Android app and, given a release tag,
+# attaches it to that GitHub release as Up.computer-android.apk. The site links
+# to releases/latest/download/Up.computer-android.apk, the newest stable one.
+# The release workflow calls this for nightly and stable releases.
+#
+# Needs secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD (key alias
+# `upcomputer`) and the UpComputer Connect variables of the production
+# environment. See docs/operations/upcomputer-mobile-beta.md.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit or branch to build (default the dispatched branch)
+        required: false
+        type: string
+      version:
+        description: App version, such as 0.0.42 (default apps/desktop's version)
+        required: false
+        type: string
+      tag:
+        description: Release tag to attach the APK to (empty attaches nothing)
+        required: false
+        type: string
+  workflow_call:
+    inputs:
+      ref:
+        required: true
+        type: string
+      version:
+        required: true
+        type: string
+      tag:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-android-release-${{ inputs.tag || inputs.ref || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  config:
+    name: Resolve UpComputer Connect public config
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    environment:
+      name: production
+    outputs:
+      relay_url: ${{ steps.config.outputs.relay_url }}
+      clerk_publishable_key: ${{ steps.config.outputs.clerk_publishable_key }}
+      clerk_jwt_template: ${{ steps.config.outputs.clerk_jwt_template }}
+    env:
+      RELAY_DOMAIN: ${{ vars.RELAY_DOMAIN }}
+      RELAY_API_ZONE_NAME: ${{ vars.RELAY_API_ZONE_NAME }}
+      CLERK_PUBLISHABLE_KEY: ${{ vars.CLERK_PUBLISHABLE_KEY }}
+      CLERK_JWT_TEMPLATE: ${{ vars.CLERK_JWT_TEMPLATE }}
+    steps:
+      # The release workflow's relay_public_config reads the same values. Without
+      # them the app has no UpComputer Connect sign-in.
+      - id: config
+        name: Resolve config
+        run: |
+          relay_domain="${RELAY_DOMAIN:-}"
+          if [[ -z "$relay_domain" && -n "${RELAY_API_ZONE_NAME:-}" ]]; then
+            relay_domain="relay.$RELAY_API_ZONE_NAME"
+          fi
+          if [[ -z "$relay_domain" || -z "${CLERK_PUBLISHABLE_KEY:-}" || -z "${CLERK_JWT_TEMPLATE:-}" ]]; then
+            echo "::error::The production environment needs RELAY_DOMAIN or RELAY_API_ZONE_NAME, CLERK_PUBLISHABLE_KEY and CLERK_JWT_TEMPLATE."
+            exit 1
+          fi
+          {
+            echo "relay_url=https://$relay_domain"
+            echo "clerk_publishable_key=$CLERK_PUBLISHABLE_KEY"
+            echo "clerk_jwt_template=$CLERK_JWT_TEMPLATE"
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build signed APK
+    needs: config
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    env:
+      APP_VARIANT: production
+      EXPO_NO_GIT_STATUS: "1"
+      NODE_OPTIONS: --max-old-space-size=6144
+      T3CODE_RELAY_URL: ${{ needs.config.outputs.relay_url }}
+      T3CODE_CLERK_PUBLISHABLE_KEY: ${{ needs.config.outputs.clerk_publishable_key }}
+      T3CODE_CLERK_JWT_TEMPLATE: ${{ needs.config.outputs.clerk_jwt_template }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      # React Native's native build needs more disk than the runner has free.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1
+        with:
+          node-version-file: package.json
+          cache: true
+          run-install: |
+            args:
+              - --filter=@t3tools/mobile...
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - id: version
+        name: Resolve app version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: node .github/scripts/mobile-build-version.cjs "$VERSION"
+
+      - name: Generate the native project
+        working-directory: apps/mobile
+        env:
+          T3CODE_MOBILE_VERSION: ${{ steps.version.outputs.version }}
+          T3CODE_MOBILE_BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
+        run: vp exec expo prebuild --clean --platform android --no-install
+
+      # Gradle reads the signing key from properties, so no build file changes.
+      - name: Install the signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [[ -z "$ANDROID_KEYSTORE_BASE64" || -z "$ANDROID_KEYSTORE_PASSWORD" ]]; then
+            echo "::error::Secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD are required."
+            exit 1
+          fi
+          keystore="$RUNNER_TEMP/upcomputer.p12"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$keystore"
+          mkdir -p ~/.gradle
+          umask 077
+          {
+            echo "android.injected.signing.store.file=$keystore"
+            echo "android.injected.signing.store.password=$ANDROID_KEYSTORE_PASSWORD"
+            echo "android.injected.signing.key.alias=upcomputer"
+            echo "android.injected.signing.key.password=$ANDROID_KEYSTORE_PASSWORD"
+          } >> ~/.gradle/gradle.properties
+          fingerprint="$(keytool -list -v -keystore "$keystore" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias upcomputer | sed -n 's/^[[:space:]]*SHA256: //p' | tr -d ':' | tr 'A-F' 'a-f')"
+          echo "EXPECTED_CERT_SHA256=$fingerprint" >> "$GITHUB_ENV"
+
+      - name: Build release APK
+        working-directory: apps/mobile/android
+        env:
+          T3CODE_MOBILE_VERSION: ${{ steps.version.outputs.version }}
+          T3CODE_MOBILE_BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
+        run: >-
+          ./gradlew :app:assembleRelease --no-daemon
+          -x lintVitalAnalyzeRelease -x lintVitalRelease
+          -PreactNativeArchitectures=armeabi-v7a,arm64-v8a
+
+      - name: Check the signature and name the APK
+        run: |
+          apk=apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+          build_tools="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -n 1)"
+          signer="$("$build_tools/apksigner" verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          if [[ "$signer" != "$EXPECTED_CERT_SHA256" ]]; then
+            echo "::error::The APK is not signed with the Up.computer key (signer $signer)."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/apk"
+          cp "$apk" "$RUNNER_TEMP/apk/Up.computer-android.apk"
+          badging="$("$build_tools/aapt2" dump badging "$apk" | head -n 1)"
+          {
+            echo "### Android APK"
+            echo "- \`$badging\`"
+            echo "- Signer SHA-256: \`$signer\`"
+            echo "- Size: $(du -h "$apk" | cut -f1)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-apk
+          path: ${{ runner.temp }}/apk/Up.computer-android.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  # Only this job can write, and it runs none of the repository's code.
+  publish:
+    name: Attach APK to ${{ inputs.tag }}
+    needs: build
+    if: inputs.tag != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download APK
+        uses: actions/download-artifact@v8
+        with:
+          name: android-apk
+          path: apk
+
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release upload "$TAG" apk/Up.computer-android.apk --clobber -R "$GITHUB_REPOSITORY"
