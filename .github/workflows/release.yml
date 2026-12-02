@@ -18,6 +18,8 @@ name: Core Release
 #   computer.up.upcomputer). Without them macOS builds are signed as in V1.
 # - Hosted web: repository variable UPCOMPUTER_WEB_ROUTER_URL (plus VERCEL_*).
 # - Discord: secret DISCORD_RELEASE_WEBHOOK_URL.
+# - Phone apps: see docs/operations/upcomputer-mobile-beta.md. Without their
+#   secrets the mobile jobs fail after the release is published.
 #
 # The npm CLI is not published: v2 publishes it from per-platform CLI archives,
 # which this release does not build yet.
@@ -770,6 +772,33 @@ jobs:
             release-assets/*.yml
           fail_on_unmatched_files: true
           token: ${{ steps.app_token.outputs.token }}
+
+  # The phone apps (docs/operations/upcomputer-mobile-beta.md): every release
+  # gets the Android APK, stable releases also go to TestFlight.
+  mobile_android:
+    name: Android APK
+    needs: [preflight, release]
+    if: ${{ !failure() && !cancelled() && needs.release.result == 'success' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/mobile-android-release.yml
+    with:
+      ref: ${{ needs.preflight.outputs.ref }}
+      version: ${{ needs.preflight.outputs.version }}
+      tag: ${{ needs.preflight.outputs.tag }}
+    secrets: inherit
+
+  mobile_ios:
+    name: iPhone TestFlight
+    needs: [preflight, release]
+    if: ${{ !failure() && !cancelled() && needs.release.result == 'success' && needs.preflight.outputs.release_channel == 'stable' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/mobile-ios-testflight.yml
+    with:
+      ref: ${{ needs.preflight.outputs.ref }}
+      version: ${{ needs.preflight.outputs.version }}
+    secrets: inherit
 
   deploy_web:
     name: Deploy hosted web app
