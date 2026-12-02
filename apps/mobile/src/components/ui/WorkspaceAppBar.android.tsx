@@ -1,5 +1,5 @@
 import { useGT } from "gt-react-native";
-import { Icon, IconButton, RNHostView } from "@expo/ui/jetpack-compose";
+import { Box, Icon, IconButton, RNHostView } from "@expo/ui/jetpack-compose";
 import { semantics, size } from "@expo/ui/jetpack-compose/modifiers";
 import type { MenuAction } from "@react-native-menu/menu";
 import {
@@ -138,29 +138,6 @@ export function WorkspaceAppBar(props: WorkspaceAppBarProps) {
   return store ? null : <WorkspaceAppBarView {...props} />;
 }
 
-interface BarSlot {
-  readonly enabled: boolean;
-  readonly onClick: (() => void) | undefined;
-  readonly label: string | undefined;
-  readonly source: number;
-  readonly tint: string;
-}
-
-function barSlot(slot: BarSlot) {
-  return (
-    <IconButton
-      enabled={slot.enabled}
-      onClick={slot.onClick}
-      modifiers={[
-        size(ACTION_SIZE, ACTION_SIZE),
-        ...(slot.label ? [semantics({ contentDescription: slot.label })] : []),
-      ]}
-    >
-      <Icon source={slot.source} size={24} tint={slot.tint} />
-    </IconButton>
-  );
-}
-
 /**
  * Every tab draws the same bar, so a switch only changes its contents. The actions are Compose nodes
  * and the title host keeps one height: React Native content hosted in Compose lags Compose's layout
@@ -207,30 +184,25 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
       }
     </AndroidAnchoredMenu>
   ) : null;
-  const searchOrCreate: BarSlot = {
-    enabled: search !== undefined || create?.disabled === false,
-    onClick: search?.onOpen ?? create?.onPress,
-    label: search?.accessibilityLabel ?? create?.accessibilityLabel,
-    source: create ? PLUS_ICON : SEARCH_ICON,
-    tint: search
-      ? tint
-      : create
-        ? create.disabled
-          ? colors["--color-foreground-muted"]
-          : tint
-        : "transparent",
-  };
-  // The bar draws the filter's glyph; the menu's button laid over it takes the touch.
-  const filterGlyph: BarSlot = {
-    enabled: false,
-    onClick: undefined,
-    label: undefined,
-    source: sliders ? SLIDERS_ICON : filter?.customized ? FILTER_FILLED_ICON : FILTER_ICON,
-    tint: !filter ? "transparent" : sliders && filter.customized ? colors["--color-primary"] : tint,
-  };
-  // Like the iPhone, the item in the corner comes first: search, or else the filter. The slots
-  // keep their type and only swap contents, since Expo UI misdraws a moved child.
-  const [first, second] = search ? [filterGlyph, searchOrCreate] : [searchOrCreate, filterGlyph];
+  // The bar draws the filter's glyph; the menu's button laid over it takes the touch. The glyph has
+  // no semantics, so TalkBack only meets that button. Like the iPhone, the item in the corner comes
+  // first: search, or else the filter. The glyph's two slots keep their place and only one has a
+  // width, since Expo UI misdraws a moved child.
+  const filterGlyph = (occupied: boolean) => (
+    <Box contentAlignment="center" modifiers={[size(occupied ? ACTION_SIZE : 0, ACTION_SIZE)]}>
+      <Icon
+        source={sliders ? SLIDERS_ICON : filter?.customized ? FILTER_FILLED_ICON : FILTER_ICON}
+        size={24}
+        tint={
+          !filter || !occupied
+            ? "transparent"
+            : sliders && filter.customized
+              ? colors["--color-primary"]
+              : tint
+        }
+      />
+    </Box>
+  );
   return (
     <View className="bg-header" style={{ paddingTop, paddingBottom }}>
       {searching ? (
@@ -276,12 +248,38 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
                 </View>
               </RNHostView>
             }
-            // Both slots always exist: Expo UI applies a child insert or removal a frame before the
+            // Every slot always exists: Expo UI applies a child insert or removal a frame before the
             // other children's new props, so changing the slot count drew the wrong glyph mid-switch.
             nativeActions={
               <>
-                {barSlot(first)}
-                {barSlot(second)}
+                {filterGlyph(search !== undefined)}
+                <IconButton
+                  enabled={search !== undefined || create?.disabled === false}
+                  onClick={search?.onOpen ?? create?.onPress}
+                  modifiers={[
+                    size(ACTION_SIZE, ACTION_SIZE),
+                    ...(search
+                      ? [semantics({ contentDescription: search.accessibilityLabel })]
+                      : create
+                        ? [semantics({ contentDescription: create.accessibilityLabel })]
+                        : []),
+                  ]}
+                >
+                  <Icon
+                    source={create ? PLUS_ICON : SEARCH_ICON}
+                    size={24}
+                    tint={
+                      search
+                        ? tint
+                        : create
+                          ? create.disabled
+                            ? colors["--color-foreground-muted"]
+                            : tint
+                          : "transparent"
+                    }
+                  />
+                </IconButton>
+                {filterGlyph(search === undefined)}
               </>
             }
           />
