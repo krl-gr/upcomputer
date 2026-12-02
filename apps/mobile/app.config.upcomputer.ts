@@ -69,7 +69,7 @@ function rebrand(value: unknown): unknown {
 
 type Plugin = NonNullable<ExpoConfig["plugins"]>[number];
 
-// Our Clerk instance has no Apple sign-in, and our relay sends no APNs pushes yet.
+// Our Clerk instance has no Apple sign-in.
 // Secure store's default Face ID text names the Xcode target, "Upcomputer".
 // The Android notification, shortcut and splash artwork replaces upstream's.
 function pluginOptions(variant: AppVariant): Record<string, Record<string, unknown>> {
@@ -100,7 +100,6 @@ function pluginOptions(variant: AppVariant): Record<string, Record<string, unkno
         dark: { image: android.splashIcon },
       },
     },
-    "expo-widgets": { enablePushNotifications: false },
   };
 }
 
@@ -131,11 +130,11 @@ export function applyUpcomputerAppConfig(
     icon: _icon,
     ...ios
   } = branded.ios ?? {};
-  // App links need our domain's assetlinks.json for our package and signing key (later phase),
-  // and a Firebase file belongs to the package it was made for.
+  // App links need our domain's assetlinks.json for our package and signing key (later phase).
+  // A Firebase file (T3CODE_ANDROID_GOOGLE_SERVICES_FILE) is ours: only upstream's EAS
+  // workflows set it to theirs, and they do not run here.
   const {
     intentFilters: _intentFilters,
-    googleServicesFile: _googleServicesFile,
     adaptiveIcon: _adaptiveIcon,
     ...android
   } = branded.android ?? {};
@@ -169,6 +168,6 @@ export function applyUpcomputerAppConfig(
       },
     },
     plugins: branded.plugins?.map((plugin) => withPluginOptions(plugin, options)),
-    extra: { ...branded.extra, eas, agentAwarenessPushEnabled: false },
+    extra: { ...branded.extra, eas },
   };
 }

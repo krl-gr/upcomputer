@@ -59,7 +59,7 @@ it.each([
     expect(pluginOptions("expo-widgets")).toMatchObject({
       bundleIdentifier: `${identifier}.widgets`,
       groupIdentifier: `group.${identifier}`,
-      enablePushNotifications: false,
+      enablePushNotifications: true,
     });
     expect(pluginOptions("expo-sharing")?.ios).toMatchObject({
       extensionBundleIdentifier: `${identifier}.sharing`,
@@ -70,7 +70,8 @@ it.each([
     // Universal links and passkeys wait for our domains' association files.
     expect(config.ios?.associatedDomains).toBeUndefined();
     expect(config.updates).toEqual({ enabled: false });
-    expect(config.extra?.agentAwarenessPushEnabled).toBe(false);
+    // UpComputer Connect delivers APNs pushes and Live Activities.
+    expect(config.extra?.agentAwarenessPushEnabled).toBeUndefined();
     expect(config.extra?.eas?.projectId).toBeUndefined();
     expect(config.android?.package).toBe(identifier);
     // App links wait for our domain's assetlinks.json.
@@ -93,9 +94,12 @@ it.each([
   },
 );
 
-it("leaves upstream's Firebase file out of the Android build", async () => {
-  vi.stubEnv("T3CODE_ANDROID_GOOGLE_SERVICES_FILE", "./google-services.json");
+it("uses the Firebase file from T3CODE_ANDROID_GOOGLE_SERVICES_FILE and none otherwise", async () => {
   expect((await loadConfig("production")).android?.googleServicesFile).toBeUndefined();
+  vi.stubEnv("T3CODE_ANDROID_GOOGLE_SERVICES_FILE", "./google-services.json");
+  expect((await loadConfig("production")).android?.googleServicesFile).toBe(
+    "./google-services.json",
+  );
 });
 
 it("signs with the team from T3CODE_IOS_TEAM_ID and with no team otherwise", async () => {
