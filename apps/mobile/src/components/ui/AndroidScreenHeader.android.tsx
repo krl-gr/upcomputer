@@ -34,8 +34,16 @@ export function AndroidHeaderIconButton(props: {
   readonly disabled?: boolean;
   readonly selected?: boolean;
   readonly iconScale?: number;
+  /** In the primary color, such as a menu whose filters are applied. */
+  readonly tinted?: boolean;
 }) {
-  return <IconButton {...props} tintColorClassName="accent-header-foreground" />;
+  const { tinted, ...button } = props;
+  return (
+    <IconButton
+      {...button}
+      tintColorClassName={tinted ? "accent-primary" : "accent-header-foreground"}
+    />
+  );
 }
 
 export function AndroidScreenHeader(props: {
