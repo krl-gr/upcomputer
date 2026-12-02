@@ -1,10 +1,10 @@
-<!-- Tabler Icons search (MIT), matching AppSymbol's magnifyingglass.
-     Strokes expanded to fills: Expo UI's vector parser does not support strokes. -->
+<!-- iconmcp search (MIT), matching AppSymbol's magnifyingglass on its 16-unit grid, with the 2dp line of
+     the bar's other icons. Strokes expanded to fills: Expo UI's vector parser does not support strokes. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
-    android:viewportWidth="24" android:viewportHeight="24">
+    android:viewportWidth="16" android:viewportHeight="16">
     <path android:fillColor="#000000"
-        android:pathData="M2,10 A8,8 0 1,1 18,10 A8,8 0 1,1 2,10 Z M4,10 A6,6 0 1,0 16,10 A6,6 0 1,0 4,10 Z" />
+        android:pathData="M1.5833,7 A5.4167,5.4167 0 1,1 12.4167,7 A5.4167,5.4167 0 1,1 1.5833,7 Z M2.9167,7 A4.0833,4.0833 0 1,0 11.0833,7 A4.0833,4.0833 0 1,0 2.9167,7 Z" />
     <path android:fillColor="#000000"
-        android:pathData="M14.2929,15.7071 A1,1 0 0,1 15.7071,14.2929 L21.7071,20.2929 A1,1 0 0,1 20.2929,21.7071 Z" />
+        android:pathData="M10.8464,9.9036 L14.2214,13.2786 A0.6667,0.6667 0 0,1 13.2786,14.2214 L9.9036,10.8464 A0.6667,0.6667 0 0,1 10.8464,9.9036 Z" />
 </vector>
