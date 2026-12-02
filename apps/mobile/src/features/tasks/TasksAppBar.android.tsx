@@ -18,7 +18,8 @@ import type { TasksAppBarProps } from "./TasksAppBar.types";
 const TOOLBAR_MENU_TYPES = { menu: Toolbar.Menu, action: Toolbar.MenuAction };
 
 /**
- * The Tasks tab's Material bar: the view's name, + and one menu with the view picker and filters.
+ * The Tasks tab's Material bar: the view's name, + and one menu with the view picker and filters,
+ * under iOS's sliders icon.
  * In the chat side panel the same menu and + go to the panel's header row, as on iOS.
  */
 export function TasksAppBar(props: TasksAppBarProps) {
@@ -28,6 +29,7 @@ export function TasksAppBar(props: TasksAppBarProps) {
   const filter = {
     accessibilityLabel: props.menu.accessibilityLabel,
     customized: props.menu.applied,
+    icon: "sliders" as const,
     actions: menuActionsFromAppBarItems(items),
     onSelect: (id: string) => findAppBarMenuItem(items, id)?.onPress(),
   };
@@ -42,11 +44,8 @@ export function TasksAppBar(props: TasksAppBarProps) {
         {(open) => (
           <AndroidHeaderIconButton
             accessibilityLabel={filter.accessibilityLabel}
-            icon={
-              filter.customized
-                ? "line.3.horizontal.decrease.circle.fill"
-                : "line.3.horizontal.decrease.circle"
-            }
+            icon="up.sliders"
+            tinted={filter.customized}
             onPress={open}
           />
         )}

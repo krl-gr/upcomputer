@@ -23,6 +23,7 @@ import { useToolbarLayout } from "./useToolbarLayout";
 const SEARCH_ICON = require("../../../assets/icons/search.xml");
 const FILTER_ICON = require("../../../assets/icons/filter.xml");
 const FILTER_FILLED_ICON = require("../../../assets/icons/filter-filled.xml");
+const SLIDERS_ICON = require("../../../assets/icons/sliders.xml");
 const PLUS_ICON = require("../../../assets/icons/plus.xml");
 // Material TopAppBar: 48dp icon buttons, the last one 4dp from the end.
 const ACTION_SIZE = 48;
@@ -31,6 +32,8 @@ const ACTION_END_INSET = 4;
 export interface WorkspaceAppBarProps {
   readonly title: string;
   readonly titleContent?: ReactNode;
+  /** Up, for a section opened from another tab, such as Settings from More. */
+  readonly onBack?: () => void;
   readonly search?: {
     readonly accessibilityLabel: string;
     readonly active: boolean;
@@ -48,6 +51,8 @@ export interface WorkspaceAppBarProps {
   readonly filter?: {
     readonly accessibilityLabel: string;
     readonly customized: boolean;
+    /** Sliders, as iOS's view and filter menus, tint when customized instead of filling. */
+    readonly icon?: "filter" | "sliders";
     readonly actions: MenuAction[];
     readonly onSelect: (id: string) => void;
   };
@@ -145,6 +150,7 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
   const searching = search?.active === true;
   const { colors } = useControlTheme();
   const tint = colors["--color-header-foreground"];
+  const sliders = filter?.icon === "sliders";
   const { height, paddingTop, paddingBottom } = useToolbarLayout();
   const filterMenu = filter ? (
     <AndroidAnchoredMenu
@@ -156,10 +162,13 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
           <AndroidHeaderIconButton
             accessibilityLabel={filter.accessibilityLabel}
             icon={
-              filter.customized
-                ? "line.3.horizontal.decrease.circle.fill"
-                : "line.3.horizontal.decrease.circle"
+              sliders
+                ? "up.sliders"
+                : filter.customized
+                  ? "line.3.horizontal.decrease.circle.fill"
+                  : "line.3.horizontal.decrease.circle"
             }
+            tinted={sliders && filter.customized}
             onPress={open}
           />
         ) : (
@@ -193,6 +202,18 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
       ) : (
         <View>
           <NativeAppBar
+            // Compose ignores a navigation slot added after the bar first composes, so Up gets a
+            // fresh bar. Only More's sections have it, so tab switches elsewhere keep one bar.
+            key={props.onBack ? "up" : "top"}
+            navigationIcon={
+              props.onBack ? (
+                <AndroidHeaderIconButton
+                  accessibilityLabel={gt("Navigate up")}
+                  icon="arrow.left"
+                  onPress={props.onBack}
+                />
+              ) : undefined
+            }
             title={
               <RNHostView matchContents={{ vertical: true }}>
                 <View
@@ -240,9 +261,17 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
                 </IconButton>
                 <Box contentAlignment="center" modifiers={[size(ACTION_SIZE, ACTION_SIZE)]}>
                   <Icon
-                    source={filter?.customized ? FILTER_FILLED_ICON : FILTER_ICON}
+                    source={
+                      sliders ? SLIDERS_ICON : filter?.customized ? FILTER_FILLED_ICON : FILTER_ICON
+                    }
                     size={24}
-                    tint={filter ? tint : "transparent"}
+                    tint={
+                      !filter
+                        ? "transparent"
+                        : sliders && filter.customized
+                          ? colors["--color-primary"]
+                          : tint
+                    }
                   />
                 </Box>
               </>

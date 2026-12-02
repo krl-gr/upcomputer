@@ -64,8 +64,7 @@ import IconEyeOff from "@tabler/icons-react-native/IconEyeOff";
 import IconEye from "@tabler/icons-react-native/IconEye";
 import IconFileText from "@tabler/icons-react-native/IconFileText";
 import IconFileDiff from "@tabler/icons-react-native/IconFileDiff";
-import IconFilter from "@tabler/icons-react-native/IconFilter";
-import IconFilterFilled from "@tabler/icons-react-native/IconFilterFilled";
+import IconFilter2 from "@tabler/icons-react-native/IconFilter2";
 import IconFlask from "@tabler/icons-react-native/IconFlask";
 import IconFolder from "@tabler/icons-react-native/IconFolder";
 import IconFolderOpen from "@tabler/icons-react-native/IconFolderOpen";
@@ -148,6 +147,7 @@ import type { AndroidSymbol, SFSymbol, SymbolViewProps } from "expo-symbols";
 import { StyleSheet, View } from "react-native";
 import { withUniwind } from "uniwind";
 import { UpIconView, upIconProps } from "../up-icons/UpIcon";
+import { IconFilterCircleFilled } from "./IconFilterCircleFilled.android";
 import { upIconOfSymbol, type UpSymbolName } from "../up-icons/upSymbol";
 
 const ANDROID_ICON_BY_SF_SYMBOL = {
@@ -241,9 +241,10 @@ const ANDROID_ICON_BY_SF_SYMBOL = {
   checklist: IconListCheck,
   "list.number": IconListNumbers,
   "line.3.horizontal": IconMenu2,
-  "line.3.horizontal.decrease": IconFilter,
-  "line.3.horizontal.decrease.circle": IconFilter,
-  "line.3.horizontal.decrease.circle.fill": IconFilterFilled,
+  // The iPhone's filter glyph, and Material's filter_list.
+  "line.3.horizontal.decrease": IconFilter2,
+  "line.3.horizontal.decrease.circle": IconFilter2,
+  "line.3.horizontal.decrease.circle.fill": IconFilterCircleFilled,
   macmini: IconServer,
   macstudio: IconDeviceDesktop,
   magnifyingglass: IconSearch,

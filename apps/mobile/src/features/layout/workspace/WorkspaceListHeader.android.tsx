@@ -4,6 +4,7 @@ import { useNavigation, useNavigationState } from "@react-navigation/native";
 import { BackHandler, Keyboard } from "react-native";
 
 import { AppBar } from "../../../components/ui/AppBar";
+import { UpcomputerLogo } from "../../../components/UpcomputerLogo";
 import { useWorkspaceConnectionState } from "../../../state/workspace";
 import { useHardwareKeyboardCommand } from "../../keyboard/hardwareKeyboardCommands";
 import { WorkspaceBrandTitle } from "./WorkspaceBrandTitle";
@@ -62,10 +63,15 @@ export function WorkspaceListHeader(props: WorkspaceListHeaderProps) {
     <AppBar
       title="Up.computer"
       titleContent={
-        <WorkspaceBrandTitle
-          accessibilityLabel={props.accessibilityLabel}
-          onOpenEnvironments={props.onOpenEnvironments}
-        />
+        // The phone's Chats leads with the Up.computer mark only, as on iPhone.
+        sidebar ? (
+          <WorkspaceBrandTitle
+            accessibilityLabel={props.accessibilityLabel}
+            onOpenEnvironments={props.onOpenEnvironments}
+          />
+        ) : (
+          <UpcomputerLogo size={32} />
+        )
       }
       search={{
         value: search.value,
@@ -76,8 +82,9 @@ export function WorkspaceListHeader(props: WorkspaceListHeaderProps) {
         onOpen: openSearch,
         onClose: closeSearch,
       }}
+      // The phone's list filters through its Computers and Projects groups, as on iPhone.
       menus={
-        connectionState.hasConnections
+        sidebar && connectionState.hasConnections
           ? [
               {
                 title: gt("Filter threads"),

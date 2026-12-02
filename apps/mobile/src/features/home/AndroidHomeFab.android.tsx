@@ -29,7 +29,17 @@ import {
   useAndroidFloatingTabs,
 } from "../settings/appearance/AppearancePreferencesProvider";
 
-export function AndroidHomeFabLayout(props: ComponentProps<typeof SharedAndroidHomeFabLayout>) {
+type AndroidHomeFabLayoutProps = ComponentProps<typeof SharedAndroidHomeFabLayout>;
+
+/**
+ * The phone's Chats has no floating button, as on iPhone: new chats, bots and tasks start from the
+ * Threads and Bots section headers and the Tasks tab. A sidebar column keeps New by its capsule.
+ */
+export function AndroidHomeFabLayout(props: AndroidHomeFabLayoutProps) {
+  return props.sidebar ? <SidebarFabLayout {...props} /> : props.children;
+}
+
+function SidebarFabLayout(props: AndroidHomeFabLayoutProps) {
   const gt = useGT();
   const floatingTabsEnabled = useAndroidFloatingTabs();
   const insets = useSafeAreaInsets();

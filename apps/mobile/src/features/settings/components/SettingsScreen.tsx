@@ -1,6 +1,6 @@
 import { useRoute } from "@react-navigation/native";
 import type { ReactNode } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 
 import type { AppBarProps } from "../../../components/ui/AppBar.types";
 import { AppBar } from "../../../components/ui/AppBar";
@@ -8,6 +8,8 @@ import { ScreenContent as SettingsScreenContent } from "../../../components/ui/S
 import { useWorkspaceTabControls } from "../../layout/workspace/WorkspaceTabsContext";
 import { useDeviceType } from "../../../native/native-layout-metrics";
 import { useCompactWorkspaceTabs } from "../../layout/workspace/useSystemWorkspaceTabBar";
+import { useSelectWorkspaceTab } from "../../layout/workspace/useSelectWorkspaceTab";
+import { MORE_TAB } from "../../layout/workspace/moreTab";
 import { useSettingsPageBack } from "../useSettingsPageBack";
 import {
   ScreenScrollViewBottomInset,
@@ -30,9 +32,15 @@ export function SettingsScreen(
   const deviceType = useDeviceType();
   const compactTabs = useCompactWorkspaceTabs();
   const back = useSettingsPageBack();
+  const selectTab = useSelectWorkspaceTab();
   const cover = deviceType === "duo-folded";
-  // Opened as a workspace tab, the Settings list has nothing to go back to.
+  // Opened as a workspace tab, the Settings list goes back to More, which opens it. iOS draws that
+  // Back in the workspace root's own bar.
   const workspaceRoot = props.workspaceRoot || (workspace !== null && route.name === "Settings");
+  const backToMore =
+    Platform.OS === "android" && workspaceRoot && !props.workspaceRoot
+      ? () => selectTab(MORE_TAB)
+      : undefined;
 
   const surfaceClassName = workspaceRoot || cover ? "bg-screen" : "bg-sheet";
 
@@ -45,7 +53,7 @@ export function SettingsScreen(
         search={props.search}
         trailing={props.trailing}
         menus={props.menus}
-        onBack={workspaceRoot ? undefined : back}
+        onBack={workspaceRoot ? backToMore : back}
         guardBack={props.guardBack}
         onClose={props.onClose}
         hideBottomBorder
