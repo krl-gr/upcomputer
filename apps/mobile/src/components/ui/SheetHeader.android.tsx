@@ -24,8 +24,8 @@ export function SheetHeader(props: SheetHeaderProps) {
   const confirmation = props.confirm;
   const trailing =
     props.trailing || confirmation ? (
+      // The iPhone's order: its confirm button sits inward of the other trailing items.
       <View className="flex-row items-center gap-2">
-        {props.trailing}
         {confirmation ? (
           <Button
             label={confirmation.label}
@@ -35,6 +35,7 @@ export function SheetHeader(props: SheetHeaderProps) {
             onPress={confirmation.onPress}
           />
         ) : null}
+        {props.trailing}
       </View>
     ) : undefined;
 

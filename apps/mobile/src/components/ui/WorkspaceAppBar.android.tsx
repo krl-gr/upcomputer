@@ -47,7 +47,7 @@ export interface WorkspaceAppBarProps {
     readonly disabled: boolean;
     readonly onPress: () => void;
   };
-  /** Stays trailing while searching, so it never moves and still narrows the results. */
+  /** Stays in the bar while searching, so it still narrows the results. */
   readonly filter?: {
     readonly accessibilityLabel: string;
     readonly customized: boolean;
@@ -184,6 +184,25 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
       }
     </AndroidAnchoredMenu>
   ) : null;
+  // The bar draws the filter's glyph; the menu's button laid over it takes the touch. The glyph has
+  // no semantics, so TalkBack only meets that button. Like the iPhone, the item in the corner comes
+  // first: search, or else the filter. The glyph's two slots keep their place and only one has a
+  // width, since Expo UI misdraws a moved child.
+  const filterGlyph = (occupied: boolean) => (
+    <Box contentAlignment="center" modifiers={[size(occupied ? ACTION_SIZE : 0, ACTION_SIZE)]}>
+      <Icon
+        source={sliders ? SLIDERS_ICON : filter?.customized ? FILTER_FILLED_ICON : FILTER_ICON}
+        size={24}
+        tint={
+          !filter || !occupied
+            ? "transparent"
+            : sliders && filter.customized
+              ? colors["--color-primary"]
+              : tint
+        }
+      />
+    </Box>
+  );
   return (
     <View className="bg-header" style={{ paddingTop, paddingBottom }}>
       {searching ? (
@@ -229,10 +248,11 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
                 </View>
               </RNHostView>
             }
-            // Both slots always exist: Expo UI applies a child insert or removal a frame before the
+            // Every slot always exists: Expo UI applies a child insert or removal a frame before the
             // other children's new props, so changing the slot count drew the wrong glyph mid-switch.
             nativeActions={
               <>
+                {filterGlyph(search !== undefined)}
                 <IconButton
                   enabled={search !== undefined || create?.disabled === false}
                   onClick={search?.onOpen ?? create?.onPress}
@@ -259,28 +279,17 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
                     }
                   />
                 </IconButton>
-                <Box contentAlignment="center" modifiers={[size(ACTION_SIZE, ACTION_SIZE)]}>
-                  <Icon
-                    source={
-                      sliders ? SLIDERS_ICON : filter?.customized ? FILTER_FILLED_ICON : FILTER_ICON
-                    }
-                    size={24}
-                    tint={
-                      !filter
-                        ? "transparent"
-                        : sliders && filter.customized
-                          ? colors["--color-primary"]
-                          : tint
-                    }
-                  />
-                </Box>
+                {filterGlyph(search === undefined)}
               </>
             }
           />
           {filter ? (
             <View
               className="absolute"
-              style={{ right: ACTION_END_INSET, top: (height - ACTION_SIZE) / 2 }}
+              style={{
+                right: ACTION_END_INSET + (search ? ACTION_SIZE : 0),
+                top: (height - ACTION_SIZE) / 2,
+              }}
             >
               {filterMenu}
             </View>
