@@ -340,13 +340,13 @@ jobs:
         include:
           # GitHub-hosted runners: Blacksmith is not set up for this repository.
           - label: macOS arm64
-            runner: macos-15
+            runner: macos-26
             platform: mac
             target: dmg
             arch: arm64
             rust_target: aarch64-apple-darwin
           - label: macOS x64
-            runner: macos-15-intel
+            runner: macos-26-intel
             platform: mac
             target: dmg
             arch: x64
