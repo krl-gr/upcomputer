@@ -67,11 +67,11 @@ the config.
 
 Bundle ids are fixed once an App Store or TestFlight record exists: confirm them before either.
 EAS submit needs our own App Store Connect record first: `eas.json` names no `ascAppId` until then.
-Until our domains serve Apple association files and the relay has an APNs key, the iOS build has
-no associated domains (universal links, passkeys), no push or remote Live Activity updates, no
-Apple sign-in, no EAS project and no over-the-air updates. Android likewise has no verified app
-links (our domain serves no `assetlinks.json` for our package yet), no Firebase file and no Play
-record.
+Until our domains serve Apple association files, the iOS build has no associated domains
+(universal links, passkeys), no Apple sign-in, no EAS project and no over-the-air updates. Push
+and Live Activities go through UpComputer Connect's APNs key. Android likewise has no verified app
+links (our domain serves no `assetlinks.json` for our package yet) and no Play record; it gets FCM
+push only from a build given our `google-services.json` through `T3CODE_ANDROID_GOOGLE_SERVICES_FILE`.
 
 ## User-visible copy and artwork
 
