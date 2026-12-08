@@ -1,4 +1,4 @@
-import { gtFallback } from "gt-react";
+import { gtFallback } from "@t3tools/client-runtime/gtFallback";
 import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import { describe, expect, it } from "vite-plus/test";
 

@@ -169,16 +169,10 @@ const handleFatalStartupError = Effect.fn("desktop.startup.handleFatalStartupErr
       m(msg("Up.computer couldn't start")),
       Option.isSome(environment)
         ? m(
-            msg(
-              "Up.computer couldn't start{reason}. Reinstall the latest version, and if that doesn't help, send us the log at {logDir}.\n\nStep: {stage}",
-            ),
-            { reason, logDir: environment.value.logDir, stage },
+            msg`Up.computer couldn't start${{ reason }}. Reinstall the latest version, and if that doesn't help, send us the log at ${{ logDir: environment.value.logDir }}.\n\nStep: ${{ stage }}`,
           )
         : m(
-            msg(
-              "Up.computer couldn't start{reason}. Reinstall the latest version, and if that doesn't help, send us the log.\n\nStep: {stage}",
-            ),
-            { reason, stage },
+            msg`Up.computer couldn't start${{ reason }}. Reinstall the latest version, and if that doesn't help, send us the log.\n\nStep: ${{ stage }}`,
           ),
     );
   }

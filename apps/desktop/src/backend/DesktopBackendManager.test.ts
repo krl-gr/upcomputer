@@ -31,7 +31,6 @@ import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
-import * as HostProcess from "@t3tools/shared/HostProcess";
 
 import * as DesktopBackendManager from "./DesktopBackendManager.ts";
 import { resolveTailscaleAdvertisedEndpoints } from "./tailscaleEndpointProvider.ts";
@@ -675,7 +674,7 @@ describe("DesktopBackendManager", () => {
               const run = yield* Ref.getAndUpdate(spawned, (count) => count + 1);
               const fd4 =
                 command._tag === "StandardCommand" ? command.options.additionalFds?.fd4 : undefined;
-              if (fd4?.type === "input" && fd4.stream) {
+              if (typeof fd4 === "object" && fd4.type === "input" && fd4.stream) {
                 // Like the real pipe writer, it reads for as long as the run's scope is open.
                 yield* Ref.update(writersRunning, (running) => new Set([...running, run]));
                 yield* fd4.stream.pipe(
@@ -916,7 +915,7 @@ describe("DesktopBackendManager", () => {
             );
             const fd4 =
               command._tag === "StandardCommand" ? command.options.additionalFds?.fd4 : undefined;
-            if (fd4?.type === "input" && fd4.stream) {
+            if (typeof fd4 === "object" && fd4.type === "input" && fd4.stream) {
               yield* fd4.stream.pipe(
                 Stream.decodeText(),
                 Stream.splitLines,

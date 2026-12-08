@@ -446,7 +446,7 @@ export function ScheduledTasksSettings(target: {
     <SettingsPageContainer>
       <SettingsSection
         {...setting("scheduled-tasks")}
-        title={gt("Scheduled prompts")}
+        title={gt`Scheduled prompts`}
         variant="plain"
         headerAction={
           <Button
@@ -714,10 +714,7 @@ function ScheduledTaskEnvironmentSection({
           description={gt`Reconnect ${{ environment: environment.label }} to view its scheduled prompts.`}
         />
       ) : tasksQuery.error ? (
-        <SettingsRow
-          title={gt`Could not load scheduled prompts`}
-          description={tasksQuery.error}
-        />
+        <SettingsRow title={gt`Could not load scheduled prompts`} description={tasksQuery.error} />
       ) : !tasks ? (
         <ScheduledTaskRowsSkeleton />
       ) : (
@@ -1621,8 +1618,8 @@ function ScheduledTaskEditorForm({
       selection === null
     ) {
       reportFailure(
-        gt("Scheduled prompt is incomplete"),
-        gt("Add a title, prompt, project, and model."),
+        gt`Scheduled prompt is incomplete`,
+        gt`Add a title, prompt, project, and model.`,
       );
       return;
     }

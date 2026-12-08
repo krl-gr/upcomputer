@@ -1,4 +1,4 @@
-import { gtFallback } from "gt-react";
+import { gtFallback } from "@t3tools/client-runtime/gtFallback";
 import { presentThreadShell } from "@t3tools/client-runtime/state/models";
 import { threadKey } from "@t3tools/client-runtime/state/entities";
 import {

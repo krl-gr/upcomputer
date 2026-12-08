@@ -82,7 +82,7 @@ export function TaskTagsScreen({ route }: StaticScreenProps<TaskTagsParams>) {
         (task) => setSources((current) => (current === null ? current : { ...current, task })),
         (cause: unknown) =>
           Dialog.alert(
-            gt("Couldn't save the task"),
+            gt`Couldn't save the task`,
             cause instanceof Error ? cause.message : String(cause),
           ),
       );
@@ -109,17 +109,17 @@ export function TaskTagsScreen({ route }: StaticScreenProps<TaskTagsParams>) {
         }).slice(0, SUGGESTION_LIMIT);
 
   return (
-    <PullRequestSheetContent title={gt("Tags")} subtitle={route.params.title}>
+    <PullRequestSheetContent title={gt`Tags`} subtitle={route.params.title}>
       {sources === null ? (
         loadError === null ? (
           <AppActivityIndicator
             className="my-8"
             colorClassName="accent-icon"
-            accessibilityLabel={gt("Loading task")}
+            accessibilityLabel={gt`Loading task`}
           />
         ) : (
           <Text selectable className="text-sm text-danger-foreground">
-            {loadError === MISSING ? gt("Task not found.") : loadError}
+            {loadError === MISSING ? gt`Task not found.` : loadError}
           </Text>
         )
       ) : (
@@ -127,7 +127,7 @@ export function TaskTagsScreen({ route }: StaticScreenProps<TaskTagsParams>) {
           <View className="flex-row flex-wrap items-center gap-2">
             {tags.length === 0 ? (
               <Text className="text-sm text-foreground-muted">
-                {gt("None", { $context: "a task has no tags" })}
+                {gt({ context: "a task has no tags" })`None`}
               </Text>
             ) : (
               tags.map((tag) => (
@@ -140,7 +140,7 @@ export function TaskTagsScreen({ route }: StaticScreenProps<TaskTagsParams>) {
                   </Text>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={gt("Remove tag {tag}", { tag })}
+                    accessibilityLabel={gt`Remove tag ${{ tag }}`}
                     disabled={saving}
                     hitSlop={8}
                     onPress={() => void save(tags.filter((other) => other !== tag))}
@@ -160,8 +160,8 @@ export function TaskTagsScreen({ route }: StaticScreenProps<TaskTagsParams>) {
             autoCapitalize="none"
             autoCorrect={false}
             editable={!saving}
-            accessibilityLabel={gt("Add a tag")}
-            placeholder={gt("Tag…")}
+            accessibilityLabel={gt`Add a tag`}
+            placeholder={gt`Tag…`}
             placeholderTextColorClassName="accent-foreground-muted"
             returnKeyType="done"
             submitBehavior="submit"
@@ -172,7 +172,7 @@ export function TaskTagsScreen({ route }: StaticScreenProps<TaskTagsParams>) {
           />
           {suggestions.length > 0 ? (
             <View
-              accessibilityLabel={gt("Tag suggestions")}
+              accessibilityLabel={gt`Tag suggestions`}
               className="overflow-hidden rounded-[20px] bg-grouped-card"
             >
               {suggestions.map((suggestion, index) => (

@@ -1,6 +1,6 @@
 import { msg, useMessages } from "gt-react";
 
-import type { SidebarThreadStatus } from "../components/Sidebar.logic";
+import { type ThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 import { resolveSidebarV2TopStatus, type ThreadTopStatusKind } from "./topStatus";
 import { cn } from "../lib/utils";
 
@@ -47,7 +47,7 @@ export const DRAFT_STATUS_LABEL: ThreadStatusLabelEntry = {
  * message shows "Draft" only when the thread has no status of its own.
  */
 export function resolveThreadStatusLabel(input: {
-  readonly status: SidebarThreadStatus;
+  readonly status: ThreadListStatus;
   readonly isUnread: boolean;
   readonly isWoke: boolean;
   readonly hasUnsentDraft?: boolean;

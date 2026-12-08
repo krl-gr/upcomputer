@@ -50,7 +50,7 @@ function ProjectTile(props: {
   const gt = useGT();
   const favicon = props.project?.favicon ?? null;
   const inbox = props.project !== null && isInboxRoot(props.project.workspaceRoot);
-  const label = inbox ? gt("Inbox") : (props.name ?? props.project?.name ?? gt("Unknown project"));
+  const label = inbox ? gt`Inbox` : (props.name ?? props.project?.name ?? gt`Unknown project`);
   const icon = favicon?.projectIcon;
   const frame = cn("grid place-items-center rounded-md", TILE_SIZE);
   let tile: ReactNode;
@@ -134,7 +134,7 @@ export function AgentTaskCard(props: {
 }) {
   const gt = useGT();
   const m = useMessages();
-  const archivedLabel = gt("Archived", { $context: "status of an archived task" });
+  const archivedLabel = gt({ context: "status of an archived task" })`Archived`;
   const { task } = props;
   const runs = groupTaskRunCounts(task.runCounts);
   const archived = task.archivedAt !== null;
@@ -238,7 +238,7 @@ export function AgentTaskCard(props: {
           <Button
             variant="outline"
             size="xs"
-            aria-label={gt("Runs: {summary}", { summary: runCountSummary(runs, m) })}
+            aria-label={gt`Runs: ${{ summary: runCountSummary(runs, m) }}`}
             onClick={props.onOpen}
           >
             <span className="inline-flex items-center gap-1.5 tabular-nums">
@@ -260,11 +260,7 @@ export function AgentTaskCard(props: {
             if (status && status !== task.status) props.onStatusChange(status);
           }}
         >
-          <SelectTrigger
-            size="sm"
-            className="w-auto min-w-0 max-w-48"
-            aria-label={gt("Task status")}
-          >
+          <SelectTrigger size="sm" className="w-auto min-w-0 max-w-48" aria-label={gt`Task status`}>
             <SelectValue>
               <span className="truncate">{task.status}</span>
             </SelectValue>

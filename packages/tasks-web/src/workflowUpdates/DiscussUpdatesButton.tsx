@@ -83,12 +83,8 @@ export function DiscussUpdatesButton({
   const { defaultProjectRef, handleNewThread } = useHandleNewThread();
   const ask =
     entries.length === 1
-      ? gt(
-          "Help me decide how to apply this update. Look at how I work first, and change nothing until I agree.",
-        )
-      : gt(
-          "Help me decide how to apply these updates. Look at how I work first, and change nothing until I agree.",
-        );
+      ? gt`Help me decide how to apply this update. Look at how I work first, and change nothing until I agree.`
+      : gt`Help me decide how to apply these updates. Look at how I work first, and change nothing until I agree.`;
 
   const openBot = (bot: Bot) => {
     placeBrief(scopeThreadRef(environmentId, bot.threadId), entries, ask);
@@ -126,7 +122,7 @@ export function DiscussUpdatesButton({
         data-track="instruction-updates.discuss"
         onClick={openNewChat}
       >
-        {gt("Discuss in a chat")}
+        {gt`Discuss in a chat`}
       </ButtonElement>
     );
   }
@@ -137,7 +133,7 @@ export function DiscussUpdatesButton({
         data-track="instruction-updates.discuss"
         onClick={() => openBot(only)}
       >
-        {gt("Discuss with {bot}", { bot: only.agent.name })}
+        {gt`Discuss with ${{ bot: only.agent.name }}`}
       </ButtonElement>
     );
   }
@@ -146,7 +142,7 @@ export function DiscussUpdatesButton({
       <MenuTrigger
         render={<ButtonElement {...render.props} data-track="instruction-updates.discuss" />}
       >
-        {gt("Discuss with a bot")}
+        {gt`Discuss with a bot`}
         <ChevronDownIcon aria-hidden className="size-3.5 opacity-70" />
       </MenuTrigger>
       <MenuPopup align="start">
@@ -159,7 +155,7 @@ export function DiscussUpdatesButton({
         <MenuSeparator />
         <MenuItem disabled={project === null} onClick={openNewChat}>
           <MessageSquarePlusIcon />
-          {gt("New chat")}
+          {gt`New chat`}
         </MenuItem>
       </MenuPopup>
     </Menu>

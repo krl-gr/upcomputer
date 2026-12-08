@@ -145,10 +145,7 @@ export function getProviderStatusMessage(
         : resolve(msg("Open provider setup to sign in."));
     }
     return resolve(
-      msg(
-        "{provider} isn't signed in on this computer, so it can't run. Sign in again from a terminal on this computer.",
-        { provider: providerName },
-      ),
+      msg`${{ provider: providerName }} isn't signed in on this computer, so it can't run. Sign in again from a terminal on this computer.`,
     );
   }
   return status.status === "ready"
@@ -304,7 +301,7 @@ export const ProviderStatusBanner = memo(function ProviderStatusBanner({
               ) : onOpenProviderSetup && isUnauthenticated ? (
                 // UpComputer: the sign-in the message names is in Settings, Providers.
                 <InlineButton onClick={() => onOpenProviderSetup(status.instanceId)}>
-                  {gt("Open settings")}
+                  {gt`Open settings`}
                 </InlineButton>
               ) : null}
               <Button

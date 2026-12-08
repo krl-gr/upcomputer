@@ -49,9 +49,9 @@ export function useNewThreadWithoutProject(
     if (result._tag === "Failure") {
       if (!isAtomCommandInterrupted(result))
         Dialog.alert(
-          gt("Could not start without a project"),
+          gt`Could not start without a project`,
           errorDisplayMessage(squashAtomCommandFailure(result), m) ??
-            gt("The folder for threads without a project could not be created."),
+            gt`The folder for threads without a project could not be created.`,
         );
       return;
     }

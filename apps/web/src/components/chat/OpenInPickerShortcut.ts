@@ -59,7 +59,7 @@ export function useOpenFavoriteEditorShortcut({
   const gt = useGT();
   const openInEditorMutation = useAtomCommand(shellEnvironment.openInEditor, {
     label: "open in editor",
-    failureToast: gt("Couldn't open in your editor"),
+    failureToast: gt`Couldn't open in your editor`,
   });
   const remote = useRemoteOpenState(environmentId);
   const remoteCapableEditors = useRemoteCapableEditors();

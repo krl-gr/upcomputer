@@ -379,7 +379,7 @@ export const ExpandedImageDialog = memo(function ExpandedImageDialog({
             ) : imageSrc === null ? (
               <div
                 role="status"
-                aria-label={gt("Loading image")}
+                aria-label={gt`Loading image`}
                 className={EXPANDED_MEDIA_STATE_CLASS_NAME}
               />
             ) : (
@@ -459,7 +459,7 @@ export const ExpandedImageDialog = memo(function ExpandedImageDialog({
                   source={actionsSource}
                   disabled={
                     (item.src === null && actionsSource.asset === undefined) ||
-                    (!isVideo && failedImageSrc === item.src) ||
+                    (!isVideo && image.failed) ||
                     editing
                   }
                   onAttach={onAttachFile}

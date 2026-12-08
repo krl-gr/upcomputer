@@ -208,7 +208,7 @@ function HomeWaiting({
           {unreachable ? (
             <div className="mt-5 flex justify-center">
               <Button render={<Link to="/settings/connections" />} size="sm" variant="outline">
-                {gt("Check Connections")}
+                {gt`Check Connections`}
               </Button>
             </div>
           ) : null}

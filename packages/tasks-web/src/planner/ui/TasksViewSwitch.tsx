@@ -15,7 +15,7 @@ import type { TasksViewMode } from "../data/preferences.ts";
 const VIEWS = [
   {
     value: "planner",
-    label: msg("Me", { $context: "Tasks page view: the person's own tasks" }),
+    label: msg({ context: "Tasks page view: the person's own tasks" })`Me`,
     Icon: UserIcon,
   },
   { value: "table", label: msg("Workers"), Icon: BotIcon },
@@ -34,7 +34,7 @@ export function TasksViewSwitch(props: {
   const m = useMessages();
   return (
     <ToggleGroup
-      aria-label={gt("Whose tasks")}
+      aria-label={gt`Whose tasks`}
       variant="segmented-outline"
       value={[props.value]}
       onValueChange={(value) => {

@@ -156,7 +156,7 @@ export default function MarkdownEditor(props: MarkdownEditorProps) {
         ? createPortal(
             <div
               role="listbox"
-              aria-label={gt("Insert block")}
+              aria-label={gt`Insert block`}
               className="fixed z-[200] w-56 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-lg"
               style={{ left: menu.state.left, top: menu.state.top }}
               onMouseDown={(event) => event.preventDefault()}

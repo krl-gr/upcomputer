@@ -125,7 +125,7 @@ function EntryBody(props: {
                 "line-through",
             )}
           >
-            {props.task?.title ?? gt("Loading…")}
+            {props.task?.title ?? gt`Loading…`}
           </div>
           {timing && !props.compact ? (
             <div className="mt-0.5 text-xs text-muted-foreground tabular-nums">{timing}</div>
@@ -150,7 +150,7 @@ function EntryButtons(props: {
   if (props.selectMode)
     return (
       <IconAction
-        label={props.selected ? gt("Deselect") : gt("Select")}
+        label={props.selected ? gt`Deselect` : gt`Select`}
         size="icon-micro"
         pressed={props.selected}
         onClick={(event) => {
@@ -171,7 +171,7 @@ function EntryButtons(props: {
       )}
     >
       <IconAction
-        label={entry.status === "done" ? gt("Mark as not done") : gt("Mark as done")}
+        label={entry.status === "done" ? gt`Mark as not done` : gt`Mark as done`}
         size="icon-micro"
         onClick={(event) => {
           event.stopPropagation();
@@ -181,7 +181,7 @@ function EntryButtons(props: {
         {entry.status === "done" ? <CircleCheckIcon /> : <CircleIcon />}
       </IconAction>
       <IconAction
-        label={gt("More options")}
+        label={gt`More options`}
         size="icon-micro"
         onClick={(event) => {
           event.stopPropagation();
@@ -360,7 +360,7 @@ export const CalendarEntryCard = memo(function CalendarEntryCard(props: {
         <div
           className="absolute right-1 bottom-0 left-1 h-2 cursor-ns-resize touch-none"
           role="separator"
-          aria-label={gt("Drag to change the duration")}
+          aria-label={gt`Drag to change the duration`}
           onPointerDown={startResize}
           // Pointer capture sends the click that ends a resize here; it must not open the card.
           onClick={(event) => event.stopPropagation()}

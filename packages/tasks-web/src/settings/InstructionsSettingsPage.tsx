@@ -95,10 +95,7 @@ function conflictMessage(
   m: ReturnType<typeof useMessages>,
 ): string {
   const labels = conflicts.map((field) => m(TABS.find(({ id }) => id === field)?.label) ?? field);
-  return gt(
-    "{fields} changed elsewhere after this page loaded it, so your edit was not saved. Cancel to load the newer text, or save again to replace it.",
-    { fields: labels.join(", ") },
-  );
+  return gt`${{ fields: labels.join(", ") }} changed elsewhere after this page loaded it, so your edit was not saved. Cancel to load the newer text, or save again to replace it.`;
 }
 
 const LOAD_FAILED = msg("Instructions could not be loaded.");
@@ -193,15 +190,11 @@ function InstructionsSettingsPage() {
         >
           <p className="min-w-0 flex-1">
             {target.environmentLabel === null
-              ? gt("No environment for this scope is connected now.")
-              : gt("This scope now reads from {environment}.", {
-                  environment: target.environmentLabel,
-                })}{" "}
+              ? gt`No environment for this scope is connected now.`
+              : gt`This scope now reads from ${{ environment: target.environmentLabel }}.`}{" "}
             {bound.target.environmentLabel === null
-              ? gt("Your unsaved changes still save to the environment you were editing.")
-              : gt("Your unsaved changes still save to {environment}.", {
-                  environment: bound.target.environmentLabel,
-                })}
+              ? gt`Your unsaved changes still save to the environment you were editing.`
+              : gt`Your unsaved changes still save to ${{ environment: bound.target.environmentLabel }}.`}
           </p>
           <Button
             type="button"
@@ -212,7 +205,7 @@ function InstructionsSettingsPage() {
               setBound({ searchKey, target });
             }}
           >
-            {gt("Discard and switch")}
+            {gt`Discard and switch`}
           </Button>
         </div>
       ) : null}
@@ -383,7 +376,7 @@ function InstructionsEditor({
           setError({ conflicts });
           toastManager.add({
             type: "warning",
-            title: gt("Instructions changed elsewhere"),
+            title: gt`Instructions changed elsewhere`,
             description: conflictMessage(conflicts, gt, m),
           });
           return;
@@ -397,13 +390,13 @@ function InstructionsEditor({
         const stored = result.value.customInstructions;
         setCustomInstructionsDraft({ text: stored, base: stored });
       }
-      toastManager.add({ type: "success", title: gt("Instructions saved") });
+      toastManager.add({ type: "success", title: gt`Instructions saved` });
     } catch (cause) {
       const failure = causeError(cause);
       setError(failure);
       toastManager.add({
         type: "error",
-        title: gt("Failed to save instructions"),
+        title: gt`Failed to save instructions`,
         description: pageErrorText(failure, gt, m),
       });
     } finally {
@@ -464,7 +457,7 @@ function InstructionsEditor({
       </p>
       <div
         role="tablist"
-        aria-label={gt("Instruction type")}
+        aria-label={gt`Instruction type`}
         className="scrollbar-none flex min-w-0 overflow-x-auto"
       >
         {tabs.map((promptTab) => (
@@ -501,21 +494,19 @@ function InstructionsEditor({
             key={`${tab.id}:${resets}`}
             value={editingAllChats ? customInstructions : draft[tab.id]}
             disabled={editorDisabled}
-            ariaLabel={gt("{tab} instructions", { tab: m(tab.label) })}
+            ariaLabel={gt`${{ tab: m(tab.label) }} instructions`}
             className={cn(
               "min-h-[50dvh] px-3 py-3 text-sm text-foreground sm:min-h-[26rem] sm:px-4",
               editorDisabled && "opacity-60",
             )}
             placeholder={
               editingAllChats
-                ? gt(
-                    "Instructions every agent follows in every chat, e.g. answer in Russian, never commit without asking.",
-                  )
+                ? gt`Instructions every agent follows in every chat, e.g. answer in Russian, never commit without asking.`
                 : loading
-                  ? gt("Loading…")
+                  ? gt`Loading…`
                   : project === null
-                    ? gt("Add guidance…")
-                    : gt("Add guidance for {project}…", { project: project.title })
+                    ? gt`Add guidance…`
+                    : gt`Add guidance for ${{ project: project.title }}…`
             }
             onChange={(value) => {
               if (editingAllChats) {
@@ -535,10 +526,7 @@ function InstructionsEditor({
         </SettingsGroup>
         {editingAllChats && allChatsTooLong ? (
           <p className="px-3 text-xs text-destructive sm:px-4">
-            {gt("All chats instructions can be at most {max} characters; this text has {count}.", {
-              max: CUSTOM_INSTRUCTIONS_MAX_CHARS.toLocaleString(),
-              count: customInstructions.length.toLocaleString(),
-            })}
+            {gt`All chats instructions can be at most ${{ max: CUSTOM_INSTRUCTIONS_MAX_CHARS.toLocaleString() }} characters; this text has ${{ count: customInstructions.length.toLocaleString() }}.`}
           </p>
         ) : null}
         {error ? (
@@ -584,7 +572,7 @@ function InstructionsEditor({
               }));
             }}
           >
-            {project === null ? gt("Restore default") : gt("Clear")}
+            {project === null ? gt`Restore default` : gt`Clear`}
           </Button>
           <div className="ml-auto flex shrink-0 items-center gap-2">
             <Button
@@ -597,14 +585,14 @@ function InstructionsEditor({
                 setResets((count) => count + 1);
               }}
             >
-              {gt("Cancel")}
+              {gt`Cancel`}
             </Button>
             <Button
               type="button"
               disabled={!dirty || saving || (promptsDirty && !api) || allChatsTooLong}
               onClick={() => void save()}
             >
-              {saving ? gt("Saving…") : gt("Save changes")}
+              {saving ? gt`Saving…` : gt`Save changes`}
             </Button>
           </div>
         </div>

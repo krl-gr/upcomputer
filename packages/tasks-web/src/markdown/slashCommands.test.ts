@@ -1,4 +1,4 @@
-import { decodeMsg } from "gt-react";
+import { type M, mFallback } from "gt-react";
 import { describe, expect, it } from "vite-plus/test";
 
 import { slashCommandsFor } from "./slashCommands.ts";
@@ -9,7 +9,10 @@ const RUSSIAN: Readonly<Record<string, string>> = {
   "Heading 3": "Заголовок 3",
   "Bullet list": "Маркированный список",
 };
-const russian = (label: string) => RUSSIAN[decodeMsg(label)] ?? decodeMsg(label);
+const russian = ((label: Parameters<M>[0]) => {
+  const english = mFallback(label);
+  return english === undefined || english === null ? english : (RUSSIAN[english] ?? english);
+}) as M;
 const ids = (query: string) => slashCommandsFor(query, russian).map((command) => command.id);
 
 describe("slash menu", () => {

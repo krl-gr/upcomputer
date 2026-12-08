@@ -469,10 +469,10 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
     modifiers.shiftKey && !modifiers.metaKey && !modifiers.ctrlKey && !modifiers.altKey;
   const openLinkDialog = () => openLinkPullRequestDialog(threadRef);
   const unlink = useAtomCommand(threadEnvironment.unlinkPullRequest, {
-    failureToast: gt("Couldn't unlink the pull request"),
+    failureToast: gt`Couldn't unlink the pull request`,
   });
   const watch = useAtomCommand(threadEnvironment.watchPullRequest, {
-    failureToast: gt("Couldn't update the pull request link"),
+    failureToast: gt`Couldn't update the pull request link`,
   });
   const capabilities = useServerConfigs().get(threadRef.environmentId)?.environment.capabilities;
   const references = new Map(

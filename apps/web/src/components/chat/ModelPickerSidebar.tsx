@@ -27,7 +27,7 @@ function describeUnavailableInstance(
   }
   // UpComputer: the placeholder before the first status check.
   if (entry.snapshot.statusPending === true) {
-    return resolve(msg("{label}: Checking…", { label }));
+    return resolve(msg`${{ label }}: Checking…`);
   }
   const message = entry.snapshot.message?.trim();
   if (message) {

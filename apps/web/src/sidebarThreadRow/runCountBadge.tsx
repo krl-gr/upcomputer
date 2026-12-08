@@ -30,10 +30,7 @@ export function RunCountNumbers<Group extends RunCountGroup>(props: {
         type="button"
         className={`${NUMBER_BUTTON_CLASS} ${group.className}`}
         data-run-count={group.label}
-        aria-label={gt("Show {status} runs ({count})", {
-          status: m(group.label),
-          count: group.count,
-        })}
+        aria-label={gt`Show ${{ status: m(group.label) }} runs (${{ count: group.count }})`}
         onClick={(event) => {
           event.stopPropagation();
           onSelect(group);

@@ -224,10 +224,7 @@ export const layer = Layer.effect(
           yield* electronDialog.showErrorBox(
             m(msg("WSL isn't available")),
             m(
-              msg(
-                "Up.computer couldn't start in WSL ({reason}), so it's running on Windows for this launch. It tries WSL again the next time the app starts.",
-              ),
-              { reason },
+              msg`Up.computer couldn't start in WSL (${{ reason }}), so it's running on Windows for this launch. It tries WSL again the next time the app starts.`,
             ),
           );
           yield* appSettings.applyWslWindowsFallbackInMemory;
@@ -240,10 +237,7 @@ export const layer = Layer.effect(
         yield* electronDialog.showErrorBox(
           m(msg("WSL isn't available")),
           m(
-            msg(
-              "Up.computer couldn't start in WSL ({reason}), so it's running on Windows for now. Fix WSL, then turn it back on in Settings > Sharing & access.",
-            ),
-            { reason },
+            msg`Up.computer couldn't start in WSL (${{ reason }}), so it's running on Windows for now. Fix WSL, then turn it back on in Settings > Sharing & access.`,
           ),
         );
         // Clear wslOnly too so enabling WSL cannot restore a failed mode.

@@ -262,10 +262,8 @@ function showCopyFailedToast(gt: ReturnType<typeof useGT>) {
   void import("~/components/ui/toast").then(({ toastManager }) =>
     toastManager.add({
       type: "error",
-      title: gt("Couldn't copy"),
-      description: gt(
-        "Up.computer couldn't copy to your clipboard. Select the text and copy it yourself.",
-      ),
+      title: gt`Couldn't copy`,
+      description: gt`Up.computer couldn't copy to your clipboard. Select the text and copy it yourself.`,
       data: { hideCopyButton: true },
     }),
   );

@@ -5,8 +5,8 @@ import { T, useGT } from "gt-react";
 
 import { CompactComposerControlsMenu } from "../components/chat/CompactComposerControlsMenu";
 import { ComposerControlIcon, ComposerSelectControl } from "../components/chat/ComposerControl";
+import type { RuntimeModeOption } from "../components/chat/ComposerFooterControls";
 import { useComposerMenuProps } from "../components/chat/composerEventScope";
-import type { runtimeModeConfig } from "../components/chat/runtimeModeConfig";
 import { useComposerMenuState } from "../components/chat/useComposerMenuState";
 import { resolveRestingComposerControlsLayout } from "../components/composerFooterLayout";
 import { Select, SelectItem, SelectPopup } from "../components/ui/select";
@@ -22,8 +22,6 @@ import {
   COMPOSER_CONTROL_TEXT_TRIGGER_CLASS,
   COMPOSER_FOOTER_PADDING_CLASS,
 } from "./composerLookStyles";
-
-type RuntimeModeOption = { readonly mode: RuntimeMode } & (typeof runtimeModeConfig)[RuntimeMode];
 
 export interface UpComputerComposerFooterProps {
   /** Upstream's hidden file input and the click that opens it, or null without attachments. */
@@ -76,7 +74,7 @@ function AttachControl(props: { open: () => void }) {
           <button
             type="button"
             data-composer-footer-attach=""
-            aria-label={gt("Attach files")}
+            aria-label={gt`Attach files`}
             className={COMPOSER_CONTROL_ICON_TRIGGER_CLASS}
             onPointerDown={(event) => event.preventDefault()}
             onClick={props.open}
@@ -198,7 +196,7 @@ function AccessControl(props: {
               className={COMPOSER_CONTROL_TEXT_TRIGGER_CLASS}
               data-composer-shortcut="composer.mode"
               data-composer-footer-access={props.runtimeMode}
-              aria-label={gt("Access: {mode}", { mode: label })}
+              aria-label={gt`Access: ${{ mode: label }}`}
               data-track="composer.runtime_mode"
             />
           }

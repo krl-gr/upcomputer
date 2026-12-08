@@ -47,19 +47,19 @@ export function useSidePanelEntries(input: SidePanelEntriesInput) {
   const pr = useThreadPr(thread);
   const openThreadPullRequests = useOpenThreadPullRequests();
 
-  const projectHint = gt("Available when a project is open.");
+  const projectHint = gt`Available when a project is open.`;
   const entries: ReadonlyArray<SurfaceEntry> = [
     {
       surface: "browser",
-      label: gt("Browser"),
+      label: gt`Browser`,
       icon: "globe",
       symbol: "globe",
       available: browserTabs.tabs.length > 0,
-      hint: gt("Available when this thread has a browser tab."),
+      hint: gt`Available when this thread has a browser tab.`,
     },
     {
       surface: "terminal",
-      label: gt("Terminal"),
+      label: gt`Terminal`,
       icon: "terminal",
       symbol: "terminal",
       available: input.canOpenTerminal,
@@ -67,7 +67,7 @@ export function useSidePanelEntries(input: SidePanelEntriesInput) {
     },
     {
       surface: "files",
-      label: gt("Files"),
+      label: gt`Files`,
       icon: "file-copy",
       symbol: "doc.on.doc",
       available: input.cwd !== null,
@@ -75,18 +75,18 @@ export function useSidePanelEntries(input: SidePanelEntriesInput) {
     },
     {
       surface: "diff",
-      label: gt("Diff"),
+      label: gt`Diff`,
       icon: "file-diff",
       symbol: "plusminus",
       available: input.cwd !== null && input.isRepo,
-      hint: gt("Available for Git repositories."),
+      hint: gt`Available for Git repositories.`,
     },
     // The desktop offers these only for a chat that has them.
     ...(pr !== null && resolveThreadPrBadgeAction(pr).kind !== "list"
       ? [
           {
             surface: "pullRequest" as const,
-            label: gt("Pull request"),
+            label: gt`Pull request`,
             icon: "git-pull-request" as const,
             symbol: PullRequestGlyph.pullRequest,
             available: true,
@@ -97,7 +97,7 @@ export function useSidePanelEntries(input: SidePanelEntriesInput) {
       ? [
           {
             surface: "linkedItems" as const,
-            label: gt("Linked items"),
+            label: gt`Linked items`,
             icon: "link" as const,
             symbol: "link",
             available: true,
@@ -108,7 +108,7 @@ export function useSidePanelEntries(input: SidePanelEntriesInput) {
       ? [
           {
             surface: "sideChat" as const,
-            label: gt("Side chat"),
+            label: gt`Side chat`,
             icon: "messages" as const,
             symbol: "bubble.left.and.bubble.right",
             available: true,
@@ -117,7 +117,7 @@ export function useSidePanelEntries(input: SidePanelEntriesInput) {
       : []),
     {
       surface: "tasks",
-      label: gt("Tasks"),
+      label: gt`Tasks`,
       icon: "list-checks",
       symbol: "checklist",
       available: true,

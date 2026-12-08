@@ -4,7 +4,7 @@ import * as Base64Url from "effect/encoding/Base64Url";
 import * as Option from "effect/Option";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
-import { mFallback, msg } from "gt-i18n";
+import { mFallback, msg, part, plural } from "gt-i18n";
 import type { M } from "gt-i18n";
 
 import { type MarkedText, resolveMarkedText } from "../errors/translatable.ts";
@@ -84,14 +84,8 @@ function environmentClockSkewText(skewSeconds: number): MarkedText {
   const minutes = Math.max(1, Math.round(Math.abs(skewSeconds) / 60));
   return [
     skewSeconds < 0
-      ? msg(
-          "Relay rejected the environment link proof because the computer's clock is about {minutes, plural, one {{minutes} minute} other {{minutes} minutes}} behind.",
-          { minutes },
-        )
-      : msg(
-          "Relay rejected the environment link proof because the computer's clock is about {minutes, plural, one {{minutes} minute} other {{minutes} minutes}} ahead.",
-          { minutes },
-        ),
+      ? msg`Relay rejected the environment link proof because the computer's clock is about ${plural({ minutes }, { one: part`${{ minutes }} minute`, other: part`${{ minutes }} minutes` })} behind.`
+      : msg`Relay rejected the environment link proof because the computer's clock is about ${plural({ minutes }, { one: part`${{ minutes }} minute`, other: part`${{ minutes }} minutes` })} ahead.`,
     CLOCK_SYNC_HINT,
   ];
 }
@@ -212,10 +206,7 @@ export function relayProtectedErrorText(error: RelayProtectedError): MarkedText 
     case "RelayEnvironmentLinkUnavailableError":
       return error.provisioningStage
         ? [
-            msg(
-              "UpComputer Connect couldn't set up access for this computer right now (failed at {stage}). Try again in a few minutes.",
-              { stage: error.provisioningStage },
-            ),
+            msg`UpComputer Connect couldn't set up access for this computer right now (failed at ${{ stage: error.provisioningStage }}). Try again in a few minutes.`,
           ]
         : [
             msg(
@@ -224,10 +215,7 @@ export function relayProtectedErrorText(error: RelayProtectedError): MarkedText 
           ];
     case "RelayEnvironmentLinkLimitExceededError":
       return [
-        msg(
-          "Your account already has its maximum of {maxTunnels} computers on UpComputer Connect. Remove one you don't use, then try again.",
-          { maxTunnels: error.maxTunnels },
-        ),
+        msg`Your account already has its maximum of ${{ maxTunnels: error.maxTunnels }} computers on UpComputer Connect. Remove one you don't use, then try again.`,
       ];
     case "RelayAgentActivityPublishProofExpiredError":
       return [

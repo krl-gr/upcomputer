@@ -26,7 +26,7 @@ test("source thread is conditionally rendered once inside Details, with no Activ
   NodeAssert.doesNotMatch(sidebar, /<DetailSidebarRow[^>]*label=\{gt\("For"/);
   NodeAssert.doesNotMatch(sidebar, /<DetailSidebarRow[^>]*label=\{gt\("ID"\)\}/);
 
-  const detailsIndex = sidebar.indexOf('<DetailSidebarSection title={gt("Details")}>');
+  const detailsIndex = sidebar.indexOf("<DetailSidebarSection title={gt`Details`}>");
   const sourceThreadIndex = sidebar.indexOf("<DetailSourceThreadRow");
   const runsIndex = sidebar.indexOf('title={gt("Runs"');
   NodeAssert.ok(detailsIndex >= 0 && detailsIndex < sourceThreadIndex);

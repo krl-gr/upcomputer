@@ -1002,7 +1002,7 @@ function ThreadRouteContent(
       <ThreadSidePanel
         thread={selectedThread}
         cwd={selectedThreadCwd}
-        projectTitle={selectedThreadProject?.title ?? gt("Files")}
+        projectTitle={selectedThreadProject?.title ?? gt`Files`}
         canOpenTerminal={threadGitControlProps.canOpenTerminal}
         isRepo={gitStatus.data?.isRepo ?? true}
         onMergeBack={threadGitControlProps.onMergeBack}

@@ -1355,8 +1355,8 @@ export function threadActionErrorText(error: unknown, action: string, tail: stri
   const { reason, detail } = describeError(error);
   if (detail !== undefined) console.warn(`Couldn't ${action}:`, detail);
   return reason === undefined
-    ? m(msg("Up.computer couldn't {action}. {tail}", { action, tail }))
-    : m(msg("Up.computer couldn't {action}: {reason}. {tail}", { action, reason, tail }));
+    ? m(msg`Up.computer couldn't ${{ action }}. ${{ tail }}`)
+    : m(msg`Up.computer couldn't ${{ action }}: ${{ reason }}. ${{ tail }}`);
 }
 
 /** A local copy of the runtime's error shares the runtime's key, so one dismissal covers both. */

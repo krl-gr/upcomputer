@@ -115,10 +115,10 @@ function headline(
     case "clock_skew":
       // The relay checked the host's signed times; other clock failures are this device's.
       return located.hop === "server"
-        ? resolve(msg("{host}'s clock is off", { host }))
+        ? resolve(msg`${{ host }}'s clock is off`)
         : resolve(msg("This device's clock is off"));
     case "key_mismatch":
-      return resolve(msg("{host} needs to reconnect to UpComputer Connect", { host }));
+      return resolve(msg`${{ host }} needs to reconnect to UpComputer Connect`);
     case "not_linked":
       return resolve(msg`${{ host }} is not linked to your T3 Connect account`);
     case "relay_error":
@@ -213,16 +213,10 @@ function steps(
     case "key_mismatch":
       return [
         resolve(
-          msg(
-            "Open Up.computer on {host}. Signed in to UpComputer Connect, it reconnects on its own.",
-            { host },
-          ),
+          msg`Open Up.computer on ${{ host }}. Signed in to UpComputer Connect, it reconnects on its own.`,
         ),
         resolve(
-          msg(
-            "If it still fails, open Settings > Sharing & access on {host} and turn UpComputer Connect off and on.",
-            { host },
-          ),
+          msg`If it still fails, open Settings > Sharing & access on ${{ host }} and turn UpComputer Connect off and on.`,
         ),
       ];
     case "not_linked":

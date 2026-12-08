@@ -1,10 +1,12 @@
 import { useRef } from "react";
 import type { ThreadListV2ListItem } from "./threadListV2";
 import type { ThreadListV2ShelfSpacerItem } from "./thread-list-shelf-anchor";
+import type { SidebarGroupHeaderItem } from "../home/sidebar/sidebarListItems";
 
 type ScrollAnchorItem =
   | ThreadListV2ListItem
   | ThreadListV2ShelfSpacerItem
+  | SidebarGroupHeaderItem
   | { readonly type: "v2-show-more"; readonly key: string };
 
 interface AnchorSnapshot<ItemT extends ScrollAnchorItem> {

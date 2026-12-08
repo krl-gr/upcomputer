@@ -137,9 +137,9 @@ export function composerModelPickerLabel(
   const selectedName = selected ? getTriggerDisplayModelName(selected, entry.driverKind) : null;
   const modelName =
     selectedName === null
-      ? input.model || gt("Choose model")
+      ? input.model || gt`Choose model`
       : selected?.isUnavailable
-        ? gt("{model} (Unavailable)", { model: selectedName })
+        ? gt`${{ model: selectedName }} (Unavailable)`
         : selectedName;
   return `${entry.displayName} · ${modelName}`;
 }

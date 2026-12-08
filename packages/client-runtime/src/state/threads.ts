@@ -616,7 +616,10 @@ export const makeEnvironmentThreadState = Effect.fn("EnvironmentThreadState.make
     const canTrim = canLoadHistory && (yield* Ref.get(acceptsBoundedSocketSnapshots));
     // A settled run is a quiet moment to drop the oldest turns of a thread followed for days.
     const settlesRun = fresh.some(
-      (item) => item.event.type === "run.updated" && isSettledRunStatus(item.event.payload.status),
+      (item) =>
+        item.kind === "event" &&
+        item.event.type === "run.updated" &&
+        isSettledRunStatus(item.event.payload.status),
     );
     const liveAfterBatch = !waiting || completeCatchUp;
     // Apply against the latest projection/history in one update so a concurrent
@@ -768,21 +771,21 @@ export const makeEnvironmentThreadState = Effect.fn("EnvironmentThreadState.make
         // Loaded earlier pages mean the user reads old turns; those stay until the thread closes.
         // A load in flight would no longer match the moved cursor and stay stuck as loading.
         if (
-          result._tag === "applied" &&
+          applied &&
+          Option.isSome(current.data) &&
           canTrim &&
           settlesRun &&
-          !result.history.expanded &&
-          !result.history.loading &&
+          !current.history.expanded &&
+          !current.history.loading &&
           threadWindowViewsAllowTrim(threadKey({ environmentId, threadId })) &&
-          exceedsThreadWindow(result.projection, OPEN_THREAD_WINDOW.trimAbove)
+          exceedsThreadWindow(current.data.value, OPEN_THREAD_WINDOW.trimAbove)
         ) {
           const trimmed = trimThreadWindow(
-            result.projection,
-            result.history,
+            current.data.value,
+            current.history,
             OPEN_THREAD_WINDOW.keep,
           );
           if (trimmed !== null) {
-            result = { _tag: "applied", ...trimmed };
             current = {
               ...current,
               data: Option.some(trimmed.projection),

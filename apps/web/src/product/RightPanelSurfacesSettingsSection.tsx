@@ -34,7 +34,7 @@ export function RightPanelSurfacesSettingsSection() {
             resetAction={
               shown ? null : (
                 <SettingResetButton
-                  ariaLabel={gt("Reset {label} to default", { label })}
+                  ariaLabel={gt`Reset ${{ label }} to default`}
                   onClick={() => setShown(surface.id, true)}
                 />
               )
@@ -43,7 +43,7 @@ export function RightPanelSurfacesSettingsSection() {
               <Switch
                 checked={shown}
                 onCheckedChange={(checked) => setShown(surface.id, Boolean(checked))}
-                aria-label={gt("Show {label} in the panel menu", { label })}
+                aria-label={gt`Show ${{ label }} in the panel menu`}
               />
             }
           />

@@ -16,7 +16,7 @@ import {
   type VcsRef,
   type ThreadId,
 } from "@t3tools/contracts";
-import { msg, T, useGT, useMessages, Var, plural, part, select } from "gt-react";
+import { msg, T, useGT, useMessages, Var, plural, select, part as gtPart, n } from "gt-react";
 import { GitBranchIcon } from "lucide-react";
 import {
   useEffect,
@@ -412,19 +412,13 @@ export function BranchToolbarBranchSelector({
   // A failed list used to look like a project with no branches.
   const branchStatusText =
     branchRefState.error !== null && refs.length === 0
-      ? gt(
-          "Up.computer couldn't list the branches in this project: {reason}. Close and reopen this menu to try again.",
-          { reason: describeError(branchRefState.error).reason ?? gt("something went wrong") },
-        )
+      ? gt`Up.computer couldn't list the branches in this project: ${{ reason: describeError(branchRefState.error).reason ?? gt`something went wrong` }}. Close and reopen this menu to try again.`
       : branchRefState.isLoadingFirstPage
-        ? gt("Loading branches...")
+        ? gt`Loading branches...`
         : isFetchingNextPage
-          ? gt("Loading more branches...")
+          ? gt`Loading more branches...`
           : hasNextPage
-            ? gt(
-                "{total, plural, one {Showing {shown} of # branch} other {Showing {shown} of # branches}}",
-                { shown: refs.length, total: totalBranchCount },
-              )
+            ? gt`${plural({ total: totalBranchCount }, { one: gtPart`Showing ${{ shown: refs.length }} of ${n} branch`, other: gtPart`Showing ${{ shown: refs.length }} of ${n} branches` })}`
             : null;
 
   const copyBranchName = (branchName: string) => {

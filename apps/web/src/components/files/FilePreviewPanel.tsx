@@ -1383,7 +1383,7 @@ function FilePreviewPanelContent({
   workspaceMutationId,
 }: FilePreviewPanelProps) {
   const handlePendingChange = useStableCallback((path: string, pending: boolean) => {
-    if (pending) useRightPanelStore.getState().keepFile(threadRef, path);
+    if (pending && threadRef !== undefined) useRightPanelStore.getState().keepFile(threadRef, path);
     onPendingChange(path, pending);
   });
   const relativePath =

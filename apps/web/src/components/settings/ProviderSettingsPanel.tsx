@@ -1166,7 +1166,7 @@ export function EnvironmentProviderSettings({
                     className="flex w-full cursor-pointer items-center gap-3 px-3 py-3 text-left text-sm text-muted-foreground transition-colors outline-none hover:bg-muted/25 hover:text-foreground focus-visible:bg-muted/25 focus-visible:text-foreground sm:px-4"
                   >
                     <BotIcon className="size-4 shrink-0" />
-                    {gt("Connect your agents")}
+                    {gt`Connect your agents`}
                   </Link>
                 ) : null}
               </div>
@@ -1516,10 +1516,8 @@ function ProviderInstanceRow({
           driver === "opencode" &&
           isManagedOpenCodeBinaryPath(configuredBinaryPath(instance.config)) ? (
           <SettingsRow
-            title={gt("Managed by Up.computer")}
-            description={gt(
-              "Up.computer installed this OpenCode and updates it with app releases.",
-            )}
+            title={gt`Managed by Up.computer`}
+            description={gt`Up.computer installed this OpenCode and updates it with app releases.`}
           />
         ) : null
       }

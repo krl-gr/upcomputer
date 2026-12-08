@@ -1,6 +1,5 @@
 import * as Cause from "effect/Cause";
-import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import { type M, mFallback, msg } from "gt-i18n";
 
 import { isTransportConnectionErrorMessage } from "./transport.ts";
 
@@ -132,7 +131,7 @@ function capitalize(text: string): string {
 export function plainErrorSentence(
   error: unknown,
   action?: string,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string {
   const { reason, kind } = describeError(error);
   const lead =
@@ -143,23 +142,18 @@ export function plainErrorSentence(
       : `Up.computer couldn't ${action}${reason === undefined ? "" : `: ${reason}`}`;
   switch (kind) {
     case "disconnected":
-      return resolve(msg("{lead}. Reconnect, then try again.", { lead }));
+      return resolve(msg`${{ lead }}. Reconnect, then try again.`);
     case "permission":
       return resolve(
-        msg("{lead}. Pair this device again with full access in Settings, Connections.", { lead }),
+        msg`${{ lead }}. Pair this device again with full access in Settings, Connections.`,
       );
     case "developer-tools":
       return resolve(
-        msg("{lead}. Install them by running {command} in Terminal, then try again.", {
-          lead,
-          command: "xcode-select --install",
-        }),
+        msg`${{ lead }}. Install them by running ${{ command: "xcode-select --install" }} in Terminal, then try again.`,
       );
     default:
       return resolve(
-        msg("{lead}. Try again, and if it keeps failing, check that your computer is connected.", {
-          lead,
-        }),
+        msg`${{ lead }}. Try again, and if it keeps failing, check that your computer is connected.`,
       );
   }
 }

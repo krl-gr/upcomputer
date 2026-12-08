@@ -274,13 +274,11 @@ export function AppearanceSettingsPanel() {
 
         <SettingsRow
           {...searchableSetting("thread-details")}
-          description={gt(
-            "Show the thread details button with the environment, Open in and Git actions. Turn off to hide the button and its card.",
-          )}
+          description={gt`Show the thread details button with the environment, Open in and Git actions. Turn off to hide the button and its card.`}
           resetAction={
             settings.threadDetailsEnabled !== DEFAULT_UNIFIED_SETTINGS.threadDetailsEnabled ? (
               <SettingResetButton
-                ariaLabel={gt("Reset thread details button to default")}
+                ariaLabel={gt`Reset thread details button to default`}
                 onClick={() =>
                   updateSettings({
                     threadDetailsEnabled: DEFAULT_UNIFIED_SETTINGS.threadDetailsEnabled,
@@ -295,7 +293,7 @@ export function AppearanceSettingsPanel() {
               onCheckedChange={(checked) =>
                 updateSettings({ threadDetailsEnabled: Boolean(checked) })
               }
-              aria-label={gt("Show thread details")}
+              aria-label={gt`Show thread details`}
             />
           }
         />

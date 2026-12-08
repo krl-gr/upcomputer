@@ -394,7 +394,7 @@ function AgentIconStack() {
     <div
       className="flex h-[4.5rem] items-center justify-center"
       role="img"
-      aria-label={gt("Claude Code, Codex, Antigravity, Grok, OpenCode and Hermes")}
+      aria-label={gt`Claude Code, Codex, Antigravity, Grok, OpenCode and Hermes`}
     >
       {TILES.map((tile, index) => (
         <span

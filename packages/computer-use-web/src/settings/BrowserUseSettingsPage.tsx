@@ -69,37 +69,29 @@ function BrowserUseSettingsPage() {
     browser?.browserForAgents ?? (browser?.alwaysUseChrome ? "chrome" : "builtin");
   const choices: Record<BrowserForAgents, { label: string; description: string }> = {
     automatic: {
-      label: gt("Automatic"),
-      description: gt(
-        "Workers and delegated tasks use Chrome, so they keep working while the screen is off or locked. In chats, agents use the built-in browser, where you can watch, take over, record and pick elements.",
-      ),
+      label: gt`Automatic`,
+      description: gt`Workers and delegated tasks use Chrome, so they keep working while the screen is off or locked. In chats, agents use the built-in browser, where you can watch, take over, record and pick elements.`,
     },
     chrome: {
-      label: gt("Always Chrome"),
-      description: gt(
-        "Every agent uses Chrome, including in chats. Use it for sites that reject embedded browsers, such as Google sign-in or passkeys. Chrome tabs do not appear in the browser panel.",
-      ),
+      label: gt`Always Chrome`,
+      description: gt`Every agent uses Chrome, including in chats. Use it for sites that reject embedded browsers, such as Google sign-in or passkeys. Chrome tabs do not appear in the browser panel.`,
     },
     builtin: {
-      label: gt("Always built-in browser"),
-      description: gt(
-        "Agents use the desktop app's browser. On Windows, background work can stall while the screen is off.",
-      ),
+      label: gt`Always built-in browser`,
+      description: gt`Agents use the desktop app's browser. On Windows, background work can stall while the screen is off.`,
     },
   };
   const chromeUnavailable =
     browser?.installed === false
-      ? gt("Chrome or Edge is not installed, so agents use the built-in browser.")
+      ? gt`Chrome or Edge is not installed, so agents use the built-in browser.`
       : browser?.launchError
-        ? gt("Chrome did not start, so agents use the built-in browser for now: {reason}", {
-            reason: browser.launchError,
-          })
+        ? gt`Chrome did not start, so agents use the built-in browser for now: ${{ reason: browser.launchError }}`
         : undefined;
   return (
     <SettingsPageContainer>
-      <SettingsSection title={gt("Browser Use")} hideTitle>
+      <SettingsSection title={gt`Browser Use`} hideTitle>
         <SettingsRow
-          title={gt("Browser for agents")}
+          title={gt`Browser for agents`}
           description={choices[browserForAgents].description}
           status={chromeUnavailable}
           control={
@@ -117,7 +109,7 @@ function BrowserUseSettingsPage() {
               <SelectTrigger
                 size="sm"
                 className="w-full sm:w-48"
-                aria-label={gt("Browser for agents")}
+                aria-label={gt`Browser for agents`}
               >
                 <SelectValue>{choices[browserForAgents].label}</SelectValue>
               </SelectTrigger>
@@ -133,7 +125,7 @@ function BrowserUseSettingsPage() {
         />
 
         <SettingsRow
-          title={gt("Isolated browser profile")}
+          title={gt`Isolated browser profile`}
           description={
             <T>
               Up controls an installed Chrome or Edge through a dedicated persistent profile. Your
@@ -142,10 +134,10 @@ function BrowserUseSettingsPage() {
           }
           status={
             browser
-              ? `${browser.status === "open" ? gt("Browser open") : gt("Browser closed")}${browser.browserName ? ` · ${browser.browserName === "msedge" ? "Microsoft Edge" : "Google Chrome"}` : ""}`
+              ? `${browser.status === "open" ? gt`Browser open` : gt`Browser closed`}${browser.browserName ? ` · ${browser.browserName === "msedge" ? "Microsoft Edge" : "Google Chrome"}` : ""}`
               : unavailable
-                ? gt("Connect to an environment to manage Browser Use.")
-                : gt("Loading browser status…")
+                ? gt`Connect to an environment to manage Browser Use.`
+                : gt`Loading browser status…`
           }
           control={
             <div className="flex flex-wrap gap-2">
@@ -160,7 +152,7 @@ function BrowserUseSettingsPage() {
               <Button
                 size="icon-sm"
                 variant="ghost"
-                aria-label={gt("Refresh browser status")}
+                aria-label={gt`Refresh browser status`}
                 disabled={unavailable || busyAction !== undefined}
                 onClick={() => void refresh()}
               >
@@ -173,27 +165,24 @@ function BrowserUseSettingsPage() {
             <Textarea
               value={loginUrl}
               onChange={(event) => setLoginUrl(event.currentTarget.value)}
-              placeholder={gt("Optional login URL, for example https://github.com/login")}
+              placeholder={gt`Optional login URL, for example https://github.com/login`}
               className="min-h-10 resize-none font-mono text-xs"
             />
             {browser?.currentUrl ? (
               <p className="break-all text-[11px] text-muted-foreground">
-                {gt("Current page: {title} · {url}", {
-                  title: browser.currentTitle ?? browser.currentUrl,
-                  url: browser.currentUrl,
-                })}
+                {gt`Current page: ${{ title: browser.currentTitle ?? browser.currentUrl }} · ${{ url: browser.currentUrl }}`}
               </p>
             ) : null}
             {browser?.profilePath ? (
               <p className="break-all text-[11px] text-muted-foreground">
-                {gt("Profile: {path}", { path: browser.profilePath })}
+                {gt`Profile: ${{ path: browser.profilePath }}`}
               </p>
             ) : null}
           </div>
         </SettingsRow>
 
         <SettingsRow
-          title={gt("Session controls")}
+          title={gt`Session controls`}
           description={
             <T>
               Close the managed browser process or permanently clear cookies and other data from the
@@ -216,9 +205,7 @@ function BrowserUseSettingsPage() {
                 disabled={unavailable || busyAction !== undefined}
                 onClick={() => {
                   if (
-                    !window.confirm(
-                      gt("Clear the isolated Up browser profile and all saved logins?"),
-                    )
+                    !window.confirm(gt`Clear the isolated Up browser profile and all saved logins?`)
                   ) {
                     return;
                   }

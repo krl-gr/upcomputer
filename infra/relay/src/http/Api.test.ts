@@ -31,7 +31,8 @@ import {
   RelayEnvironmentLinkUnavailableError,
   RelayEnvironmentLinkRequest,
 } from "@t3tools/contracts/relay";
-import { relayProtectedErrorMessage } from "@t3tools/client-runtime/relay";
+import { markedTextEnglish } from "@t3tools/client-runtime/errors";
+import { relayProtectedErrorText } from "@t3tools/client-runtime/relay";
 import { RELAY_MANAGED_TUNNEL_RECOVERY_TYP, signRelayJwt } from "@t3tools/shared/relayJwt";
 
 import {
@@ -116,6 +117,7 @@ describe("managed endpoint provisioning errors", () => {
           Layer.mock(Devices.Devices, {}),
           Layer.mock(T3ChatAccounts.T3ChatAccounts, { available: false }),
           Layer.mock(ManagedTunnelLimits.ManagedTunnelLimits, {}),
+          Layer.mock(HostRequests.HostRequests, {}),
         ),
       ),
       Layer.provideMerge(
@@ -169,7 +171,7 @@ describe("managed endpoint provisioning errors", () => {
         traceId,
       });
       const error = yield* decodeLinkUnavailableError(body);
-      expect(relayProtectedErrorMessage(error)).toBe(
+      expect(markedTextEnglish(relayProtectedErrorText(error))).toBe(
         "UpComputer Connect couldn't set up access for this computer right now (failed at ensure-tunnel). Try again in a few minutes.",
       );
     }).pipe(Effect.scoped);

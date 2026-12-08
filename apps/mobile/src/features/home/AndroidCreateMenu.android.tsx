@@ -45,10 +45,10 @@ function useCreateChoices(onNewChat: () => void): ReadonlyArray<CreateChoice> {
     connected.includes(taskEnvironmentId) &&
     taskAccess?.canMutateTasks === true;
   return [
-    { id: "chat", label: gt("New chat"), icon: "message", disabled: false, onPress: onNewChat },
+    { id: "chat", label: gt`New chat`, icon: "message", disabled: false, onPress: onNewChat },
     {
       id: "bot",
-      label: gt("New bot"),
+      label: gt`New bot`,
       icon: "robot",
       disabled: botEnvironmentId === null,
       onPress: () =>
@@ -57,7 +57,7 @@ function useCreateChoices(onNewChat: () => void): ReadonlyArray<CreateChoice> {
     },
     {
       id: "task",
-      label: gt("New task"),
+      label: gt`New task`,
       icon: "circle-check",
       disabled: !canCreateTask,
       onPress: () =>
@@ -133,7 +133,7 @@ export function AndroidCreateMenu(props: {
           >
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={gt("Close")}
+              accessibilityLabel={gt`Close`}
               onPress={close}
               className="absolute inset-0 bg-backdrop"
             />
@@ -172,7 +172,7 @@ export function AndroidCreateMenu(props: {
                 </View>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={gt("Close")}
+                  accessibilityLabel={gt`Close`}
                   onPress={close}
                   android_ripple={{ color: RIPPLE, foreground: true }}
                   className="absolute items-center justify-center overflow-hidden rounded-full bg-primary"

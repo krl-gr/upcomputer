@@ -57,7 +57,7 @@ import type { ThemeAppearance, ThemeDefinition } from "../themePalette";
 
 const { act } = await import("react");
 const { createRoot } = await import("react-dom/client");
-const { runtimeModeConfig, runtimeModeOptions } =
+const { resolveRuntimeModeOption, runtimeModeOptions } =
   await import("../components/chat/runtimeModeConfig");
 const { deriveProviderInstanceEntries } = await import("../providerInstances");
 const { describeComposerEffort } = await import("../components/chat/ComposerModelEffort");
@@ -166,10 +166,7 @@ function ComposerUnderTest(props: { attach: boolean }) {
         }
         providerUnavailableControl={null}
         runtimeMode="full-access"
-        runtimeModeOptions={runtimeModeOptions.map((mode) => ({
-          mode,
-          ...runtimeModeConfig[mode],
-        }))}
+        runtimeModeOptions={runtimeModeOptions.map((mode) => resolveRuntimeModeOption(mode))}
         onRuntimeModeChange={() => undefined}
         primaryActions={
           <>

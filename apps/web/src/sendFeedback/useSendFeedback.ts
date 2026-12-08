@@ -66,7 +66,7 @@ export function useSendFeedback(): SendFeedbackSource {
     )
     .map((provider) => PROVIDER_DISPLAY_NAMES[provider.driver] ?? provider.driver);
   const os = platform ? OS_LABELS[platform.os] : null;
-  const sendFailed = gt("Couldn't send. Check your connection and try again.");
+  const sendFailed = gt`Couldn't send. Check your connection and try again.`;
   return {
     available,
     systemInfo: {
@@ -86,7 +86,7 @@ export function useSendFeedback(): SendFeedbackSource {
         return null;
       } catch (failure) {
         return isUserFeedbackError(failure) && failure.reason === "unavailable"
-          ? gt("Your organization has turned off sending feedback.")
+          ? gt`Your organization has turned off sending feedback.`
           : sendFailed;
       }
     },

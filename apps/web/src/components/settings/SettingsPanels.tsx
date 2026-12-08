@@ -522,9 +522,9 @@ export function useSettingsRestore(onRestored?: () => void) {
 
   const changedSettingLabels = [
     ...(hiddenNavigationEntries.length > 0 ? [gt`Navigation entries`] : []),
-    ...(theme !== DEFAULT_THEME_PREFERENCE ? [gt("Theme")] : []),
-    ...(!followSystem ? [gt("Follow system")] : []),
-    ...(themeHalves !== null ? [gt("Theme mix")] : []),
+    ...(theme !== DEFAULT_THEME_PREFERENCE ? [gt`Theme`] : []),
+    ...(!followSystem ? [gt`Follow system`] : []),
+    ...(themeHalves !== null ? [gt`Theme mix`] : []),
     ...(settings.appearanceContrast !== DEFAULT_UNIFIED_SETTINGS.appearanceContrast
       ? [gt`Contrast`]
       : []),
@@ -571,9 +571,9 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.sidebarWorkingShelfEnabled !== DEFAULT_UNIFIED_SETTINGS.sidebarWorkingShelfEnabled
       ? [gt`Working section`]
       : []),
-    ...(settings.issuesEnabled !== DEFAULT_UNIFIED_SETTINGS.issuesEnabled ? [gt("Issues")] : []),
+    ...(settings.issuesEnabled !== DEFAULT_UNIFIED_SETTINGS.issuesEnabled ? [gt`Issues`] : []),
     ...(settings.pullRequestsEnabled !== DEFAULT_UNIFIED_SETTINGS.pullRequestsEnabled
-      ? [gt("Pull requests")]
+      ? [gt`Pull requests`]
       : []),
     ...(settings.sidebarAutoSettleAfterDays !== DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleAfterDays
       ? [gt`Auto-settle inactive threads`]
@@ -600,7 +600,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       ? [gt`Composer context`]
       : []),
     ...(settings.threadDetailsEnabled !== DEFAULT_UNIFIED_SETTINGS.threadDetailsEnabled
-      ? [gt("Thread details button")]
+      ? [gt`Thread details button`]
       : []),
     ...getChangedTypographySettingLabels(settings, messages),
     ...(!isDefaultSidebarRowLayout(resolveSidebarRowLayout(settings.sidebarRowLayout))
@@ -624,7 +624,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       ? [gt`Show skills in slash menu`]
       : []),
     ...(settings.composerCompact !== DEFAULT_UNIFIED_SETTINGS.composerCompact
-      ? [gt("Full composer in bot chats")]
+      ? [gt`Full composer in bot chats`]
       : []),
     ...(settings.composerRichTextEnabled !== DEFAULT_UNIFIED_SETTINGS.composerRichTextEnabled
       ? [gt`Rich text composer`]
@@ -673,7 +673,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       ? [gt`Clone into host folders`]
       : []),
     ...(settings.wakeChatOnTaskCompletion !== DEFAULT_UNIFIED_SETTINGS.wakeChatOnTaskCompletion
-      ? [gt("Wake chat when tasks complete")]
+      ? [gt`Wake chat when tasks complete`]
       : []),
     ...(settings.confirmThreadUnpin !== DEFAULT_UNIFIED_SETTINGS.confirmThreadUnpin
       ? [gt`Unpin confirmation`]
@@ -1306,13 +1306,11 @@ export function ChatSettingsPanel() {
       <SettingsSection id="composer" title={gt`Composer`}>
         <SettingsRow
           {...setting("composer-compact")}
-          description={gt(
-            "Show the model and other controls in bot chats too, instead of one line that grows as you write.",
-          )}
+          description={gt`Show the model and other controls in bot chats too, instead of one line that grows as you write.`}
           resetAction={
             settings.composerCompact !== DEFAULT_UNIFIED_SETTINGS.composerCompact ? (
               <SettingResetButton
-                ariaLabel={gt("Reset full composer in bot chats to default")}
+                ariaLabel={gt`Reset full composer in bot chats to default`}
                 onClick={() =>
                   updateSettings({ composerCompact: DEFAULT_UNIFIED_SETTINGS.composerCompact })
                 }
@@ -1323,7 +1321,7 @@ export function ChatSettingsPanel() {
             <Switch
               checked={!settings.composerCompact}
               onCheckedChange={(checked) => updateSettings({ composerCompact: !checked })}
-              aria-label={gt("Full composer in bot chats")}
+              aria-label={gt`Full composer in bot chats`}
             />
           }
         />
@@ -1762,15 +1760,13 @@ function ProactivePanelsSettingRow() {
       {...setting}
       description={
         isProductFeatureShown("pullRequests")
-          ? gt(
-              "Open linked pull requests first. Otherwise, open Changes for edits to at least 3 files or 50 lines.",
-            )
-          : gt("Open Changes when a turn edits at least 3 files or 50 lines.")
+          ? gt`Open linked pull requests first. Otherwise, open Changes for edits to at least 3 files or 50 lines.`
+          : gt`Open Changes when a turn edits at least 3 files or 50 lines.`
       }
       resetAction={
         settings.proactivePanelsEnabled !== DEFAULT_UNIFIED_SETTINGS.proactivePanelsEnabled ? (
           <SettingResetButton
-            ariaLabel={gt("Reset proactive panels to default")}
+            ariaLabel={gt`Reset proactive panels to default`}
             onClick={() =>
               updateSettings({
                 proactivePanelsEnabled: DEFAULT_UNIFIED_SETTINGS.proactivePanelsEnabled,
@@ -2165,19 +2161,17 @@ export function ThreadsSettingsPanel() {
         />
       </SettingsSection>
 
-      <SettingsSection id="tasks" title={gt("Tasks")}>
+      <SettingsSection id="tasks" title={gt`Tasks`}>
         <SettingsRow
           serverScoped
           settingKeys={["wakeChatOnTaskCompletion"]}
           {...setting("wake-chat-on-task-completion")}
-          description={gt(
-            "The chat that created a task replies when its runs complete. Turning this off saves tokens, but the chat ignores completed tasks until you message it. Blocked or failed runs always wake the chat.",
-          )}
+          description={gt`The chat that created a task replies when its runs complete. Turning this off saves tokens, but the chat ignores completed tasks until you message it. Blocked or failed runs always wake the chat.`}
           resetAction={
             settings.wakeChatOnTaskCompletion !==
             DEFAULT_UNIFIED_SETTINGS.wakeChatOnTaskCompletion ? (
               <SettingResetButton
-                ariaLabel={gt("Reset wake chat when tasks complete to default")}
+                ariaLabel={gt`Reset wake chat when tasks complete to default`}
                 onClick={() =>
                   updateSettings({
                     wakeChatOnTaskCompletion: DEFAULT_UNIFIED_SETTINGS.wakeChatOnTaskCompletion,
@@ -2193,7 +2187,7 @@ export function ThreadsSettingsPanel() {
               onCheckedChange={(checked) =>
                 updateSettings({ wakeChatOnTaskCompletion: Boolean(checked) })
               }
-              aria-label={gt("Wake chat when tasks complete")}
+              aria-label={gt`Wake chat when tasks complete`}
             />
           }
         />

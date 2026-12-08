@@ -196,6 +196,8 @@ import * as SourceControlRepositoryService from "../src/sourceControl/SourceCont
 import * as SourceControlSignIn from "../src/sourceControl/SourceControlSignIn.ts";
 import * as StorageCleanup from "../src/storageCleanup.ts";
 import * as AnalyticsService from "../src/telemetry/AnalyticsService.ts";
+import * as ErrorTelemetry from "../src/telemetry/ErrorTelemetry.ts";
+import * as BackgroundNotices from "../src/background/BackgroundNotices.ts";
 import * as TerminalManager from "../src/terminal/Manager.ts";
 import * as TextGenerators from "../src/textGeneration/TextGenerators.ts";
 import * as TriageService from "../src/triage/TriageService.ts";
@@ -270,6 +272,7 @@ const CLIENT_HISTORY_OPT_INS = {
 const CLIENT_SHELL_OPT_INS = {
   omitIdleSubagents: "1",
   omitOlderSettled: "1",
+  omitIdleHidden: "1",
   compactShell: "1",
   compactIds: "1",
 } satisfies Required<Omit<typeof EnvironmentOrchestrationShellSnapshotQuery.Type, "resumeFrom">>;
@@ -289,6 +292,7 @@ const CLIENT_SHELL_SUBSCRIPTION = {
   requestCompletionMarker: true,
   omitIdleSubagents: true,
   omitOlderSettled: true,
+  omitIdleHidden: true,
   compactShell: true,
   compactIds: true,
   acceptShellDeltas: true,
@@ -315,6 +319,7 @@ const CLIENT_SERVER_CONFIG_OPT_INS = {
   modelCapabilityProfiles: true,
   discoveryDeltas: true,
   checkStampDeltas: true,
+  backgroundNotices: true,
 } satisfies Required<typeof WsSubscribeServerConfigRpc.payloadSchema.Type>;
 
 const query = (optIns: Readonly<Record<string, string>>) => new URLSearchParams(optIns).toString();
@@ -1322,8 +1327,15 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
         Layer.mock(AgentSessionImporter.AgentSessionImporter)({}),
         Layer.mock(AgentSessionScanner.AgentSessionScanner)({}),
         Layer.mock(AnalyticsService.AnalyticsService)({
+          enabled: false,
+          sessionId: "wire-benchmark",
           record: () => Effect.succeed(false),
           recordOwners: () => Effect.void,
+        }),
+        ErrorTelemetry.ErrorTelemetry.layerTest,
+        Layer.mock(BackgroundNotices.BackgroundNotices)({
+          list: Effect.succeed([]),
+          changes: Stream.empty,
         }),
         Layer.mock(AntigravityInstallation.AntigravityInstallation)({
           managedDirectory: "/unused",

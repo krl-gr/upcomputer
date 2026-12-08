@@ -76,7 +76,7 @@ export function PlannerLayout(props: {
               className="absolute top-0 -right-1 z-20 h-full w-2 cursor-ew-resize touch-none"
               role="separator"
               aria-orientation="vertical"
-              aria-label={gt("Resize the task list")}
+              aria-label={gt`Resize the task list`}
               onPointerDown={(event) => {
                 event.preventDefault();
                 const target = event.currentTarget;
@@ -134,7 +134,7 @@ export function PlannerLayout(props: {
             )}
             role="separator"
             aria-orientation="horizontal"
-            aria-label={gt("Resize the week")}
+            aria-label={gt`Resize the week`}
             onPointerDown={(event) => {
               event.preventDefault();
               const target = event.currentTarget;

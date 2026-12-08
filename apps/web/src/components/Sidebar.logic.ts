@@ -20,7 +20,7 @@ import {
 import { backgroundWorkHoldsCompletion } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
 import { threadPullRequestSearchTerms } from "@t3tools/shared/threadPullRequests";
 import * as React from "react";
-import { msg, type useGT } from "gt-react";
+import { msg, n, part, plural, type useGT } from "gt-react";
 import { m, type MessageResolver } from "../i18n/messages";
 import {
   isAtomCommandInterrupted,
@@ -112,13 +112,10 @@ export function describeWorkspaceWaiting(
     return {
       text:
         unreachable.length > 1
-          ? gt(
-              "{count, plural, one {Can’t reach # environment right now.} other {Can’t reach # environments right now.}}",
-              { count: unreachable.length },
-            )
+          ? gt`${plural({ count: unreachable.length }, { one: part`Can’t reach ${n} environment right now.`, other: part`Can’t reach ${n} environments right now.` })}`
           : firstUnreachable.isPrimary
-            ? gt("Can’t reach this device right now.")
-            : gt("Can’t reach {name} right now.", { name: firstUnreachable.label }),
+            ? gt`Can’t reach this device right now.`
+            : gt`Can’t reach ${{ name: firstUnreachable.label }} right now.`,
       unreachable: true,
     };
   }
@@ -126,15 +123,12 @@ export function describeWorkspaceWaiting(
   return {
     text:
       first === undefined
-        ? gt("Connecting…")
+        ? gt`Connecting…`
         : waitingOn.length > 1
-          ? gt(
-              "{count, plural, one {Connecting to # environment…} other {Connecting to # environments…}}",
-              { count: waitingOn.length },
-            )
+          ? gt`${plural({ count: waitingOn.length }, { one: part`Connecting to ${n} environment…`, other: part`Connecting to ${n} environments…` })}`
           : first.isPrimary
-            ? gt("Connecting to this device…")
-            : gt("Connecting to {name}…", { name: first.label }),
+            ? gt`Connecting to this device…`
+            : gt`Connecting to ${{ name: first.label }}…`,
     unreachable: false,
   };
 }

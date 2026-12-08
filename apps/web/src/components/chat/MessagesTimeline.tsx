@@ -923,7 +923,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
   };
   // A preview docked over the chat's right side covers that part of the
   // timeline, so the minimap sits left of it and measures the gutter without it.
-  const minimapInsetEnd = canvas?.layout.chat.insetEnd ?? 0;
+  const minimapInsetEnd = previewEndInset ?? 0;
   const [minimapHasPersistentGutter, setMinimapHasPersistentGutter] = useState(false);
   // Every full-screen viewer reports false when it unmounts, so a row that leaves the list
   // while full screen releases its pin too.
@@ -1137,6 +1137,9 @@ const ConversationTimeline = memo(function ConversationTimeline({
   const autoLoadThreadKeyRef = useRef(listIdentityKey);
   const autoLoadSettleFrameRef = useRef<number | null>(null);
   const headerSizeRef = useRef(0);
+  const [growthMinimapRefresh] = useState(() =>
+    createTrailingThrottle(() => scheduleMinimapRefresh(), 200),
+  );
   const handleListMetricsChange = useStableCallback((metrics: { readonly headerSize: number }) => {
     headerSizeRef.current = Number.isFinite(metrics.headerSize) ? metrics.headerSize : 0;
     // UpComputer: streamed growth refreshes the minimap at most every 200 ms (growthMinimapRefresh).
@@ -1221,9 +1224,6 @@ const ConversationTimeline = memo(function ConversationTimeline({
   // the minimap forces a layout; growth takes them at most every 200 ms, scrolling every frame.
   const latestScroll = useStableCallback(() => handleScroll());
   const [growthReads] = useState(() => createTrailingThrottle(() => latestScroll(), 200));
-  const [growthMinimapRefresh] = useState(() =>
-    createTrailingThrottle(() => scheduleMinimapRefresh(), 200),
-  );
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- clears the growth throttles' pending timers when the timeline unmounts
   useEffect(
     () => () => {

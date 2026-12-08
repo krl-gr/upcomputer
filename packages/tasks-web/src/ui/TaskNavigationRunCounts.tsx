@@ -43,7 +43,7 @@ export function WorkingRunCount({ counts }: { counts: readonly TaskRunCount[] })
     0,
   );
   if (working <= 0) return null;
-  const summary = gt("Running workers · {count}", { count: working });
+  const summary = gt`Running workers · ${{ count: working }}`;
   return (
     <span
       className={`tabular-nums opacity-80 ${WORKING_CLASS_NAME}`}

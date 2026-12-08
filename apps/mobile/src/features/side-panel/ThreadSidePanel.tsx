@@ -164,8 +164,8 @@ export function ThreadSidePanel(props: {
             title: "",
             displayInline: true,
             subactions: [
-              { id: "open", title: gt("Open view"), image: "plus", subactions: openActions },
-              ...(current ? [{ id: "close", title: gt("Close view"), image: "xmark" }] : []),
+              { id: "open", title: gt`Open view`, image: "plus", subactions: openActions },
+              ...(current ? [{ id: "close", title: gt`Close view`, image: "xmark" }] : []),
             ],
           },
         ];
@@ -180,7 +180,7 @@ export function ThreadSidePanel(props: {
     else if (kind === "show" && surface !== "pullRequest")
       update((state) => ({ ...state, active: surface }));
   };
-  const selectTitle = currentEntry?.label ?? current?.id ?? gt("Open view");
+  const selectTitle = currentEntry?.label ?? current?.id ?? gt`Open view`;
 
   return (
     <View className="flex-1 bg-sheet">
@@ -192,7 +192,7 @@ export function ThreadSidePanel(props: {
           <Menu
             accessible
             accessibilityRole="button"
-            accessibilityLabel={gt("View: {title}", { title: selectTitle })}
+            accessibilityLabel={gt`View: ${{ title: selectTitle }}`}
             actions={selectActions}
             onPressAction={({ nativeEvent }) => onSelect(nativeEvent.event)}
             style={{ flexShrink: 1 }}
@@ -214,7 +214,7 @@ export function ThreadSidePanel(props: {
           closePanel ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={gt("Close")}
+              accessibilityLabel={gt`Close`}
               onPress={closePanel}
               hitSlop={4}
               android_ripple={{ borderless: true, radius: 24 }}

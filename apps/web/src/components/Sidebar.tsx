@@ -1681,14 +1681,20 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   );
   if (messageOrder !== shownMessageOrder) setShownMessageOrder(messageOrder);
   const { titleMatches: threadTitleResults, contentMatches: threadContentResults } =
-    searchSidebarThreads(searchCandidates, threadSearchQuery, new Set(messageOrder.keys), undefined, {
-      projectTitleOf: searchProjectTitleOf,
-      ...(searchEnvironmentLabelOf === undefined
-        ? {}
-        : { environmentLabelOf: searchEnvironmentLabelOf }),
-      // Keep the unvirtualized sidebar search list bounded when a query matches a large project name.
-      titleLimit: 50,
-    });
+    searchSidebarThreads(
+      searchCandidates,
+      threadSearchQuery,
+      new Set(messageOrder.keys),
+      undefined,
+      {
+        projectTitleOf: searchProjectTitleOf,
+        ...(searchEnvironmentLabelOf === undefined
+          ? {}
+          : { environmentLabelOf: searchEnvironmentLabelOf }),
+        // Keep the unvirtualized sidebar search list bounded when a query matches a large project name.
+        titleLimit: 50,
+      },
+    );
   const threadSearchResults = [...threadTitleResults, ...threadContentResults];
   // Only rows listed for their messages show one, and open find on it.
   const threadSearchMatchByKey = new Map(
@@ -3742,12 +3748,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                     <SidebarHeaderIconButton
                       label={
                         scopedProjectGroups.length > 0
-                          ? gt("Projects: {projects}", {
+                          ? gt`Projects: ${{
                               projects: scopedProjectGroups
                                 .map((project) => project.displayName)
                                 .join(", "),
-                            })
-                          : gt("Projects")
+                            }}`
+                          : gt`Projects`
                       }
                     />
                   }
@@ -3912,9 +3918,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                   variant="ghost-muted"
                                   tabIndex={-1}
                                   aria-hidden="true"
-                                  title={gt("Project settings for {project}", {
-                                    project: project.displayName,
-                                  })}
+                                  title={gt`Project settings for ${{ project: project.displayName }}`}
                                   onPointerDown={(event) => event.stopPropagation()}
                                   onClick={(event) => {
                                     void handleProjectSettings(event, project);
@@ -4600,7 +4604,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       to="/settings/connections"
                       className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-sidebar-border px-2.5 py-1 text-2xs font-medium text-sidebar-muted-foreground transition-colors hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
                     >
-                      {gt("Check Connections")}
+                      {gt`Check Connections`}
                     </Link>
                   ) : null}
                 </>
@@ -4623,15 +4627,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   <span>
                     {settledCount > 0
                       ? scopedProjectGroups.length > 1
-                        ? gt("No active threads in these projects")
-                        : gt("No active threads in {project}", {
-                            project: scopedProjectGroups[0]!.displayName,
-                          })
+                        ? gt`No active threads in these projects`
+                        : gt`No active threads in ${{ project: scopedProjectGroups[0]!.displayName }}`
                       : scopedProjectGroups.length > 1
-                        ? gt("No threads in these projects yet")
-                        : gt("No threads in {project} yet", {
-                            project: scopedProjectGroups[0]!.displayName,
-                          })}
+                        ? gt`No threads in these projects yet`
+                        : gt`No threads in ${{ project: scopedProjectGroups[0]!.displayName }} yet`}
                   </span>
                   <button
                     type="button"

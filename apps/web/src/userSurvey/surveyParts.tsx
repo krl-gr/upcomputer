@@ -311,7 +311,7 @@ function ChoiceChips({
               size={size}
               aria-label={question.choices.find((choice) => choice.kind === "own-answer")?.label}
               lines={3}
-              placeholder={gt("Tell us in a few words")}
+              placeholder={gt`Tell us in a few words`}
               autoFocus
               value={answer.otherText}
               onChange={(event) => onChange({ ...answer, otherText: event.target.value })}
@@ -350,7 +350,7 @@ export function SurveyAnswerInput({
         spellCheck={false}
         className={surveyFieldVariants({ size })}
         aria-label={question.question}
-        placeholder={question.placeholder ?? gt("you@example.com or @handle")}
+        placeholder={question.placeholder ?? gt`you@example.com or @handle`}
         autoFocus={autoFocus}
         value={answer.text}
         onChange={(event) => onChange({ ...answer, text: event.target.value })}
@@ -363,7 +363,7 @@ export function SurveyAnswerInput({
         size={size}
         lines={4}
         aria-label={question.question}
-        placeholder={question.placeholder ?? gt("Type your answer here")}
+        placeholder={question.placeholder ?? gt`Type your answer here`}
         autoFocus={autoFocus}
         value={answer.text}
         onChange={(event) => onChange({ ...answer, text: event.target.value })}
@@ -429,12 +429,12 @@ export function SurveySendAction({
     >
       {submitting ? <Spinner /> : null}
       {submitting
-        ? gt("Sending…")
+        ? gt`Sending…`
         : status.kind === "failed"
-          ? gt("Try again")
+          ? gt`Try again`
           : skip
-            ? gt("Skip", { $context: "button, skips an optional survey question" })
-            : gt("Send", { $context: "button, sends the survey answers" })}
+            ? gt({ context: "button, skips an optional survey question" })`Skip`
+            : gt({ context: "button, sends the survey answers" })`Send`}
     </SurveyAction>
   );
 }

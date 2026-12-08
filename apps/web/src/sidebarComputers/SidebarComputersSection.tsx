@@ -186,9 +186,7 @@ export function SidebarComputersSection() {
         <div className={SIDEBAR_SECTION_GAP}>
           <SidebarSectionHeader
             title={
-              open || selected === null
-                ? gt("Computers")
-                : gt("Computers · {name}", { name: selected.name })
+              open || selected === null ? gt`Computers` : gt`Computers · ${{ name: selected.name }}`
             }
             open={open}
             onToggle={() => setOpen(!open)}
@@ -200,7 +198,7 @@ export function SidebarComputersSection() {
           <div className={cn(SIDEBAR_SECTION_HEADER_GAP, SIDEBAR_MENU_SCOPE)}>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarCompactTooltip label={gt("All computers")}>
+                <SidebarCompactTooltip label={gt`All computers`}>
                   <SidebarMenuButton
                     data-computer="all"
                     data-track="sidebar.computer"
@@ -293,7 +291,7 @@ function ComputerRow(props: {
                 render={
                   <button
                     type="button"
-                    aria-label={gt("About {name}", { name: computer.name })}
+                    aria-label={gt`About ${{ name: computer.name }}`}
                     data-computer-info={computer.environmentId}
                     className={sidebarListRowActionClassName(infoOpen)}
                   />
@@ -341,29 +339,17 @@ function ComputerInfo(props: {
   const { presentation } = computer;
   const versionMismatch = resolveServerConfigVersionMismatch(presentation.serverConfig);
   const updating = updateState.status === "running";
-  const updateLabel = updateState.status === "failed" ? gt("Retry update") : gt("Update");
+  const updateLabel = updateState.status === "failed" ? gt`Retry update` : gt`Update`;
   const groups = computerRunCountGroups(computer.counts);
   const note =
     computer.status === "offline"
-      ? gt(
-          "The sidebar shows what it had when it was last connected. New chats and bots wait until it is back.",
-        )
+      ? gt`The sidebar shows what it had when it was last connected. New chats and bots wait until it is back.`
       : computer.unsupported
-        ? gt(
-            "It runs an older Up.computer that can't connect. The sidebar shows what it had before; update it to see the rest.",
-          )
+        ? gt`It runs an older Up.computer that can't connect. The sidebar shows what it had before; update it to see the rest.`
         : computer.status === "outdated"
           ? computer.serverVersion === null
-            ? gt(
-                "It runs an older version of Up.computer. Update it to {appVersion} so everything works.",
-                {
-                  appVersion: APP_VERSION,
-                },
-              )
-            : gt("It runs Up.computer {version}. Update it to {appVersion} so everything works.", {
-                version: computer.serverVersion,
-                appVersion: APP_VERSION,
-              })
+            ? gt`It runs an older version of Up.computer. Update it to ${{ appVersion: APP_VERSION }} so everything works.`
+            : gt`It runs Up.computer ${{ version: computer.serverVersion }}. Update it to ${{ appVersion: APP_VERSION }} so everything works.`
           : null;
   return (
     <div className="flex flex-col gap-2 text-xs" data-computer-info-popup={computer.environmentId}>
@@ -372,7 +358,7 @@ function ComputerInfo(props: {
         <span className="min-w-0 flex-1 truncate font-medium text-sm">{computer.name}</span>
       </div>
       <div className="flex flex-col gap-1">
-        <InfoLine label={gt("Status")}>
+        <InfoLine label={gt`Status`}>
           <span className={cn(computer.status === "outdated" && "text-warning-foreground")}>
             {computer.description}
           </span>
@@ -382,7 +368,7 @@ function ComputerInfo(props: {
             <span className={cn("tabular-nums", group.className)}>{group.count}</span>
           </InfoLine>
         ))}
-        {shortcut !== null ? <InfoLine label={gt("Shortcut")}>{shortcut}</InfoLine> : null}
+        {shortcut !== null ? <InfoLine label={gt`Shortcut`}>{shortcut}</InfoLine> : null}
       </div>
       {note !== null ? <p className="text-muted-foreground">{note}</p> : null}
       <div className="flex flex-wrap items-center justify-end gap-1">
@@ -392,6 +378,7 @@ function ComputerInfo(props: {
             serverLabel={computer.name}
             fromVersion={undefined}
             targetVersion={APP_VERSION}
+            switchedOn={presentation.entry.enabled}
             label={updateLabel}
           />
         ) : null}

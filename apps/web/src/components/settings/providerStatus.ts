@@ -301,10 +301,10 @@ export function providerCompatibilityRowHint(
   if (latestIsIncompatible || floor === null) return plain;
   const version = getProviderVersionLabel(floor) ?? floor;
   const update = canUpdateAll
-    ? resolve(msg("Update to {version} or newer with Update all", { version }))
-    : resolve(msg("Update to {version} or newer", { version }));
+    ? resolve(msg`Update to ${{ version }} or newer with Update all`)
+    : resolve(msg`Update to ${{ version }} or newer`);
   return compatibility.status === "graceful"
-    ? resolve(msg("Limited support. {update}", { update }))
+    ? resolve(msg`Limited support. ${{ update }}`)
     : update;
 }
 

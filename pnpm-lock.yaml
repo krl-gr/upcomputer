@@ -1955,8 +1955,8 @@ importers:
         specifier: 4.2.0
         version: 4.2.0(patch_hash=15c9b2ba13f36064f7632ed935b162b6be2d9ac11b85ad81bcd5cef3b667e8ca)
       gt-react:
-        specifier: 11.4.18
-        version: 11.4.18(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        specifier: 12.0.0-samsara.15
+        version: 12.0.0-samsara.15(@voidzero-dev/vite-plus-core@8.4.0(@types/node@24.12.4)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(tsrs@7.1.0-beta.tsrs7)(typescript@6.0.3)(yaml@2.9.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
       lucide-react:
         specifier: ^0.564.0
         version: 0.564.0(react@19.3.0)
@@ -3104,8 +3104,8 @@ importers:
         specifier: 4.2.0
         version: 4.2.0(patch_hash=15c9b2ba13f36064f7632ed935b162b6be2d9ac11b85ad81bcd5cef3b667e8ca)
       gt-react:
-        specifier: 11.4.18
-        version: 11.4.18(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        specifier: 12.0.0-samsara.15
+        version: 12.0.0-samsara.15(@voidzero-dev/vite-plus-core@8.4.0(@types/node@24.12.4)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(tsrs@7.1.0-beta.tsrs7)(typescript@6.0.3)(yaml@2.9.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
       lucide-react:
         specifier: ^0.564.0
         version: 0.564.0(react@19.3.0)
@@ -5262,9 +5262,6 @@ packages:
   '@formatjs/intl-relativetimeformat@11.4.13':
     resolution: {integrity: sha512-fNs6cpz9zIUEgTlE3kPSEyRfslxeMG19dT7sLz2C6U7Jxkx8xK/IH1ImZzCeqd6JlqE81O7uNW4oZTb1pz8lUw==}
 
-  '@generaltranslation/api@0.5.6':
-    resolution: {integrity: sha512-rPcqH7BomEIRQKX6oyOagfqrfHddi3EcOkgWC/dgs2qSRhkoZYcpn68RWCr3ZFnmCMib7uDtSR9v8BjUI7AZLQ==}
-
   '@generaltranslation/api@0.7.0-samsara.4':
     resolution: {integrity: sha512-3ALtENePfRzvcAVn2dHGCERebiHpdArRR4li9M15eRHILO/JuPkH7i4gjkgtFRXqmDt9pg6R9N8nqtpU33772w==}
 
@@ -5276,14 +5273,8 @@ packages:
     resolution: {integrity: sha512-1rCpWa9qFSuHsO19X5PXyJawF5KXzBWiGn35/gShyEgglt94ZKbsRD//cDb11bZbJreb9P2KId4xg/lKsXNtdA==}
     engines: {node: '>=16.0.0'}
 
-  '@generaltranslation/format@0.1.9':
-    resolution: {integrity: sha512-GwXbdajc7pIBsnrxVXE4PqjBHRwgKef4GyauH7CLaXSormRLU8G58ahqfwmQRL6ie1xt5KMMb6UAekdj1i9Sxg==}
-
   '@generaltranslation/format@1.0.0-samsara.13':
     resolution: {integrity: sha512-67NQegIBZIZ+GKo2MZeDDyosqtyL4DEePHzy6IUGhojS5rBQDemsW1TQVZncWHu5QzVZIcRLUybcGqMINAF9mg==}
-
-  '@generaltranslation/icu@0.1.2':
-    resolution: {integrity: sha512-2A0txUrZdAWAc42N58/PtoWv7vNB0U1Iyl+nDzf7RSswLHPMsonp7OmPnSraQgkoRSVSlueARVQK4T+zanWsyA==}
 
   '@generaltranslation/icu@1.0.0-samsara.11':
     resolution: {integrity: sha512-0SbklD7IoClagBg18DfLaXSZ2xBYAqn6jzwcRQHM8YaOiZ4yGEMM/BH5bM4NeYiIZPC8j0WZQugloQbaUcR1GQ==}
@@ -5291,11 +5282,6 @@ packages:
   '@generaltranslation/python-extractor@1.0.0-samsara.8':
     resolution: {integrity: sha512-ufCZIdQO1jk62MmzwIwIc5DqDkh+gze/9Nn7opdPOVFVUXr/BEMB0HI7e5+WXSMHM0m/gHhj9jfmpCkNpYCkBw==}
     engines: {node: '>=16.0.0'}
-
-  '@generaltranslation/react-core@11.4.18':
-    resolution: {integrity: sha512-1fFrMeddHH0mUTvg2iCSzL2Bfsc34j2EtL9hc4wxI8Xkwh2umHHtuZcD2Z3H7uA94w2kXEShgXe1kX/HFxqlOg==}
-    peerDependencies:
-      react: '>=18.0.0'
 
   '@generaltranslation/react-core@12.0.0-samsara.15':
     resolution: {integrity: sha512-Lqpq2GxGMb/GMysIDTFM+fW2zgM21GHTuCra2coElABTfngBrojpB8RYZwtNdainAURXMAisItT/vdH/mb8I8A==}
@@ -11542,9 +11528,6 @@ packages:
   generaltranslation@10.0.0-samsara.14:
     resolution: {integrity: sha512-G2Q0BhxyGMtGeRDV0kBf5RHMgkl5HWGxAWqm3u1s1couKXvtYxdyqfB+J6CxJT2WpKgsUVS57GmB+AnBdffJ3Q==}
 
-  generaltranslation@9.5.9:
-    resolution: {integrity: sha512-/R/MvEEiB+Us/fj/YfuSTfhvzUfmvFpiHxGx2f+C6Wv0O875T0yJI3RLGDopqZVbnKPimog9eXofJL7W0SOxJg==}
-
   gensync@1.0.0-beta.2:
     resolution: {integrity: sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg==}
     engines: {node: '>=6.9.0'}
@@ -11642,9 +11625,6 @@ packages:
     resolution: {integrity: sha512-5v6yZd4JK3eMI3FqqCouswVqwugaA9r4dNZB1wwcmrD02QkV5H0y7XBQW8QwQqEaZY1pM9aqORSORhJRdNK44Q==}
     engines: {node: '>=6.0'}
 
-  gt-i18n@1.0.40:
-    resolution: {integrity: sha512-EbDhYhtyUrZI4iBSWpe1AMRoYrmEn52/hnVG6NAqVhVvY85t15JCJWMdVOkDoB1TRVH9nbSzAttaYwcv0LF3KQ==}
-
   gt-i18n@2.0.0-samsara.15:
     resolution: {integrity: sha512-9BoGD48bw0lYpgvAZ4M23hbtG14gOU58ElhPQwHV+GKib/Sg0f8v5KP2KQw7iNTghatwWi0Akk8Id9nEkfNUWw==}
 
@@ -11653,12 +11633,6 @@ packages:
     peerDependencies:
       react: '>=19.0.0'
       react-native: '>=0.78.0'
-
-  gt-react@11.4.18:
-    resolution: {integrity: sha512-c6T+oqvXdT2DSW6kXDc3HYj4MA9fR4B1VgSXaIVG8emAWhZ9Dih4npJBjRWBJNr1D3KrG0nU/+1FPxJ1Zzkhnw==}
-    peerDependencies:
-      react: '>=18.0.0'
-      react-dom: '>=18.0.0'
 
   gt-react@12.0.0-samsara.15:
     resolution: {integrity: sha512-pjJZU/O/Ik3oU9wDe1LQsEUcOVoZm8JuVwFC7p6aitTmhiI/go5aUCavPobJklsmVpELAjMBtQcgonkMKeNwxA==}
@@ -17790,8 +17764,6 @@ snapshots:
       '@formatjs/intl-localematcher': 0.6.2
       tslib: 2.8.1
 
-  '@generaltranslation/api@0.5.6': {}
-
   '@generaltranslation/api@0.7.0-samsara.4': {}
 
   '@generaltranslation/auth@0.1.0-samsara.3(typescript@6.0.3)':
@@ -17820,15 +17792,9 @@ snapshots:
       - supports-color
       - typescript
 
-  '@generaltranslation/format@0.1.9':
-    dependencies:
-      '@generaltranslation/icu': 0.1.2
-
   '@generaltranslation/format@1.0.0-samsara.13':
     dependencies:
       '@generaltranslation/icu': 1.0.0-samsara.11
-
-  '@generaltranslation/icu@0.1.2': {}
 
   '@generaltranslation/icu@1.0.0-samsara.11': {}
 
@@ -17838,13 +17804,6 @@ snapshots:
       web-tree-sitter: 0.26.13
     transitivePeerDependencies:
       - typescript
-
-  '@generaltranslation/react-core@11.4.18(react@19.3.0)':
-    dependencies:
-      '@generaltranslation/format': 0.1.9
-      generaltranslation: 9.5.9
-      gt-i18n: 1.0.40
-      react: 19.3.0
 
   '@generaltranslation/react-core@12.0.0-samsara.15(react@19.3.0)(typescript@6.0.3)':
     dependencies:
@@ -23957,13 +23916,6 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  generaltranslation@9.5.9:
-    dependencies:
-      '@generaltranslation/api': 0.5.6
-      '@generaltranslation/format': 0.1.9
-      '@generaltranslation/icu': 0.1.2
-      '@noble/hashes': 2.4.0
-
   gensync@1.0.0-beta.2: {}
 
   get-caller-file@2.0.5: {}
@@ -24082,11 +24034,6 @@ snapshots:
       section-matter: 1.0.0
       strip-bom-string: 1.0.0
 
-  gt-i18n@1.0.40:
-    dependencies:
-      '@generaltranslation/format': 0.1.9
-      generaltranslation: 9.5.9
-
   gt-i18n@2.0.0-samsara.15(typescript@6.0.3):
     dependencies:
       '@generaltranslation/format': 1.0.0-samsara.13
@@ -24114,14 +24061,6 @@ snapshots:
       react-native: 0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
     transitivePeerDependencies:
       - typescript
-
-  gt-react@11.4.18(react-dom@19.3.0(react@19.3.0))(react@19.3.0):
-    dependencies:
-      '@generaltranslation/react-core': 11.4.18(react@19.3.0)
-      generaltranslation: 9.5.9
-      gt-i18n: 1.0.40
-      react: 19.3.0
-      react-dom: 19.3.0(react@19.3.0)
 
   gt-react@12.0.0-samsara.15(@voidzero-dev/vite-plus-core@8.4.0(@types/node@24.12.4)(@volar/typescript@2.4.28(typescript@6.0.3))(esbuild@0.28.2)(jiti@2.7.0)(terser@5.48.0)(tsrs@7.1.0-beta.tsrs7)(typescript@6.0.3)(yaml@2.9.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3):
     dependencies:

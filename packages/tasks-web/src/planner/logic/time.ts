@@ -1,5 +1,6 @@
 /** Wall-clock times and durations of schedule entries; ported from wande's calendar time helpers. */
-import { gtFallback, type useGT } from "gt-react";
+import { type useGT } from "gt-react";
+import { gtFallback } from "@t3tools/client-runtime/gtFallback";
 
 type GT = ReturnType<typeof useGT>;
 
@@ -96,15 +97,13 @@ export function formatDuration(minutes: number, gt: GT = gtFallback): string {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
   if (hours === 0) {
-    return gt("{minutes}m", { minutes: rest, $context: "a duration in minutes, abbreviated" });
+    return gt({ context: "a duration in minutes, abbreviated" })`${{ minutes: rest }}m`;
   }
   return rest === 0
-    ? gt("{hours}h", { hours, $context: "a duration in hours, abbreviated" })
-    : gt("{hours}h {minutes}m", {
-        hours,
-        minutes: rest,
-        $context: "a duration in hours and minutes, abbreviated",
-      });
+    ? gt({ context: "a duration in hours, abbreviated" })`${{ hours }}h`
+    : gt({
+        context: "a duration in hours and minutes, abbreviated",
+      })`${{ hours }}h ${{ minutes: rest }}m`;
 }
 
 /**
@@ -115,10 +114,9 @@ export function entryTimingLabel(entry: EntryTiming, locale?: string, gt: GT = g
   return [
     entry.startTime ? formatTime(entry.startTime, locale) : null,
     entry.durationMinutes !== null
-      ? gt("{minutes}m", {
-          minutes: entry.durationMinutes,
-          $context: "a duration in minutes, abbreviated",
-        })
+      ? gt({
+          context: "a duration in minutes, abbreviated",
+        })`${{ minutes: entry.durationMinutes }}m`
       : null,
   ]
     .filter((part) => part !== null)

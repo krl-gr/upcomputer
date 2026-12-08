@@ -1925,8 +1925,6 @@ export default function ChatView(props: ChatViewProps) {
   const timelineMessages = timelineEntries.flatMap((entry) =>
     entry.kind === "message" ? [entry.message] : [],
   );
-  const timelineEmpty =
-    timelineEntries.length === 0 && !hasStreamedTimelineRows && agentSetupOffer === null;
   const displayedTimelineKey = activeThreadKey ?? routeThreadKey;
   const displayedThreadRef = parseScopedThreadKey(displayedTimelineKey);
   const {
@@ -1956,7 +1954,7 @@ export default function ChatView(props: ChatViewProps) {
     activeThreadKey !== null && dockedDraftHeroThreadKey === activeThreadKey;
   const isDraftHeroState = resolveDraftHeroState({
     isLocalDraftThread,
-    hasTimelineEntries: draftTimelineEntries.length > 0,
+    hasTimelineEntries: draftTimelineEntries.length > 0 || agentSetupOffer !== null,
     isWorking,
     draftHeroDockRequested,
     backgroundSubmissionPending,
@@ -3036,10 +3034,8 @@ export default function ChatView(props: ChatViewProps) {
     if (result._tag === "Failure") return;
     toastManager.add({
       type: "success",
-      title: gt("Agent session will restart"),
-      description: gt("Your next message starts a fresh session with {product} tools.", {
-        product: APP_BASE_NAME,
-      }),
+      title: gt`Agent session will restart`,
+      description: gt`Your next message starts a fresh session with ${{ product: APP_BASE_NAME }} tools.`,
     });
   });
   const mcpBannerItems = mcpStatusBannerItems(

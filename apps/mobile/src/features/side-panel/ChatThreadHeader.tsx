@@ -43,7 +43,7 @@ function useThreadBotPill(thread: SidePanelEntriesInput["thread"]): AppBarTitleP
       />
     ),
     label: bot.agent.name,
-    accessibilityLabel: gt("Settings for {name}", { name: bot.agent.name }),
+    accessibilityLabel: gt`Settings for ${{ name: bot.agent.name }}`,
     onPress: () =>
       navigation.navigate("BotSettings", {
         environmentId: String(thread.environmentId),
@@ -67,7 +67,7 @@ function useSidePanelMenu(
     onOpenSidePanel();
   };
   return {
-    title: gt("Open view"),
+    title: gt`Open view`,
     icon: "up.panel-bottom",
     items: entries.map((entry) => ({
       id: entry.surface,

@@ -36,7 +36,7 @@ export function TimeField(props: {
       value={props.value}
       autoFocus={props.autoFocus}
       onChange={(event) => props.onChange(event.currentTarget.value)}
-      aria-label={gt("Start time")}
+      aria-label={gt`Start time`}
     />
   );
 }
@@ -68,26 +68,24 @@ export function DurationField(props: {
           props.onChange(next === NONE ? null : Number(next));
         }}
       >
-        <SelectTrigger size="sm" aria-label={gt("Duration")}>
+        <SelectTrigger size="sm" aria-label={gt`Duration`}>
           <SelectValue>
             {custom
-              ? gt("Custom", { $context: "a duration typed in minutes" })
+              ? gt({ context: "a duration typed in minutes" })`Custom`
               : props.value === null
-                ? gt("Default", { $context: "the default duration" })
+                ? gt({ context: "the default duration" })`Default`
                 : formatDuration(props.value, gt)}
           </SelectValue>
         </SelectTrigger>
         <SelectPopup>
-          <SelectItem value={NONE}>
-            {gt("Default", { $context: "the default duration" })}
-          </SelectItem>
+          <SelectItem value={NONE}>{gt({ context: "the default duration" })`Default`}</SelectItem>
           {DURATION_PRESETS.map((minutes) => (
             <SelectItem key={minutes} value={String(minutes)}>
               {formatDuration(minutes, gt)}
             </SelectItem>
           ))}
           <SelectItem value={CUSTOM}>
-            {gt("Custom", { $context: "a duration typed in minutes" })}
+            {gt({ context: "a duration typed in minutes" })`Custom`}
           </SelectItem>
         </SelectPopup>
       </Select>
@@ -100,9 +98,9 @@ export function DurationField(props: {
           size="sm"
         >
           <NumberFieldGroup>
-            <NumberFieldDecrement aria-label={gt("Shorter")} />
-            <NumberFieldInput aria-label={gt("Minutes")} />
-            <NumberFieldIncrement aria-label={gt("Longer")} />
+            <NumberFieldDecrement aria-label={gt`Shorter`} />
+            <NumberFieldInput aria-label={gt`Minutes`} />
+            <NumberFieldIncrement aria-label={gt`Longer`} />
           </NumberFieldGroup>
         </NumberField>
       ) : null}
@@ -137,11 +135,11 @@ export function TimingForm(props: {
       }}
     >
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${id}-time`}>{gt("Start time")}</Label>
+        <Label htmlFor={`${id}-time`}>{gt`Start time`}</Label>
         <TimeField id={`${id}-time`} value={time} onChange={setTime} autoFocus />
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label>{gt("Duration")}</Label>
+        <Label>{gt`Duration`}</Label>
         <DurationField value={duration} onChange={setDuration} />
       </div>
       <div className="flex justify-between gap-2">
@@ -151,14 +149,14 @@ export function TimingForm(props: {
           disabled={!canClear}
           onClick={() => props.onSave({ startTime: null, durationMinutes: null })}
         >
-          {gt("Clear")}
+          {gt`Clear`}
         </Button>
         <div className="flex gap-2">
           <Button size="sm" variant="ghost" onClick={props.onCancel}>
-            {gt("Cancel")}
+            {gt`Cancel`}
           </Button>
           <Button size="sm" type="submit">
-            {gt("Done", { $context: "button that saves the time and duration" })}
+            {gt({ context: "button that saves the time and duration" })`Done`}
           </Button>
         </div>
       </div>

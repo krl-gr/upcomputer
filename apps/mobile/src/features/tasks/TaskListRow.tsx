@@ -43,9 +43,7 @@ export const TaskListRow = memo(function TaskListRow(props: {
   // An older server only names the latest run.
   const run = runCounts.length > 0 ? null : taskRunPresentation(task.latestRunStatus, messages);
   const archived = task.archivedAt !== null;
-  const countsLabel = gt("Runs: {counts}", {
-    counts: runCounts.map((count) => `${count.label} ${count.count}`).join(", "),
-  });
+  const countsLabel = gt`Runs: ${{ counts: runCounts.map((count) => `${count.label} ${count.count}`).join(", ") }}`;
   const [pressed, setPressed] = useState(false);
   // Beside the row's button, not in it: a menu nested in the row's button never gets the tap.
   const counts =
@@ -58,8 +56,8 @@ export const TaskListRow = memo(function TaskListRow(props: {
     ) : run ? (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={gt("Worker: {state}", { state: run.label })}
-        accessibilityHint={gt("Shows this task's runs")}
+        accessibilityLabel={gt`Worker: ${{ state: run.label }}`}
+        accessibilityHint={gt`Shows this task's runs`}
         hitSlop={10}
         onPress={() => props.onSelect(task)}
         style={{ height: ROW_MARK_SIZE }}
@@ -74,19 +72,15 @@ export const TaskListRow = memo(function TaskListRow(props: {
       accessibilityState={{ selected: props.selected }}
       accessibilityLabel={[
         task.title,
-        props.project?.title ?? gt("Unknown project"),
+        props.project?.title ?? gt`Unknown project`,
         task.status,
-        archived ? gt("Archived", { $context: "status of an archived task" }) : null,
-        runCounts.length > 0
-          ? countsLabel
-          : run
-            ? gt("Worker: {state}", { state: run.label })
-            : null,
+        archived ? gt({ context: "status of an archived task" })`Archived` : null,
+        runCounts.length > 0 ? countsLabel : run ? gt`Worker: ${{ state: run.label }}` : null,
         task.tags.length ? task.tags.join(", ") : null,
       ]
         .filter(Boolean)
         .join(", ")}
-      accessibilityHint={gt("Touch and hold for actions.")}
+      accessibilityHint={gt`Touch and hold for actions.`}
       onPress={() => props.onSelect(task)}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
@@ -119,7 +113,7 @@ export const TaskListRow = memo(function TaskListRow(props: {
         >
           {archived ? (
             <Text className="text-xs text-foreground-muted">
-              {gt("Archived", { $context: "status of an archived task" })}
+              {gt({ context: "status of an archived task" })`Archived`}
             </Text>
           ) : null}
           {task.tags.map((tag) => (
@@ -134,7 +128,7 @@ export const TaskListRow = memo(function TaskListRow(props: {
       ? [
           {
             id: "status",
-            title: gt("Status"),
+            title: gt`Status`,
             subtitle: task.status,
             image: "circle.dashed",
             // The status name is the id: statuses are unique within a workflow.
@@ -146,7 +140,7 @@ export const TaskListRow = memo(function TaskListRow(props: {
           },
         ]
       : []),
-    { id: "copy-id", title: gt("Copy task ID"), image: "doc.on.doc" },
+    { id: "copy-id", title: gt`Copy task ID`, image: "doc.on.doc" },
   ];
   return (
     <View
@@ -191,7 +185,7 @@ function TaskRunCountButton(props: {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={props.label}
-      accessibilityHint={gt("Shows this task's runs")}
+      accessibilityHint={gt`Shows this task's runs`}
       hitSlop={10}
       onPress={props.counts.length === 1 ? () => props.onSelect(only?.status) : undefined}
       style={{ height: ROW_MARK_SIZE, minWidth: ROW_MARK_SIZE }}
@@ -210,14 +204,14 @@ function TaskRunCountButton(props: {
   if (props.counts.length === 1) return box;
   return (
     <Menu
-      title={gt("Runs", { $context: "noun: a task's worker runs" })}
+      title={gt({ context: "noun: a task's worker runs" })`Runs`}
       actions={[
         ...props.counts.map((count) => ({
           id: count.status,
           title: count.label,
           subtitle: String(count.count),
         })),
-        { id: "", title: gt("Show all runs") },
+        { id: "", title: gt`Show all runs` },
       ]}
       onPressAction={({ nativeEvent }) =>
         props.onSelect(nativeEvent.event === "" ? undefined : nativeEvent.event)

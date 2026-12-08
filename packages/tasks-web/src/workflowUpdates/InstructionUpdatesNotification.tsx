@@ -45,7 +45,7 @@ export function InstructionUpdatesNotification({ onClose }: { readonly onClose: 
       title={
         single
           ? instructionUpdateCopy(gt, first.entry).title
-          : gt("{count} instruction updates", { count: notice.length })
+          : gt`${{ count: notice.length }} instruction updates`
       }
       detail={instructionUpdatesNoticeDetail(gt, updates)}
       below={
@@ -71,7 +71,7 @@ export function InstructionUpdatesNotification({ onClose }: { readonly onClose: 
             onOpened={onClose}
           />
           <InlineButton tone="muted" onClick={openSettings}>
-            {gt("What changed")}
+            {gt`What changed`}
           </InlineButton>
         </>
       }
@@ -81,12 +81,12 @@ export function InstructionUpdatesNotification({ onClose }: { readonly onClose: 
         }).catch(() => undefined);
         toastManager.add({
           type: "info",
-          title: gt("Saved for later"),
-          description: gt("Find it in Settings, under Instructions."),
+          title: gt`Saved for later`,
+          description: gt`Find it in Settings, under Instructions.`,
           actionProps: {
-            children: gt("Open", {
-              $context: "button that opens the instruction updates in Settings",
-            }),
+            children: gt({
+              context: "button that opens the instruction updates in Settings",
+            })`Open`,
             onClick: openSettings,
           },
         });

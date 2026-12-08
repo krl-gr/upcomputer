@@ -211,9 +211,10 @@ export function AssistantSelectionToolbar({
     window.getSelection()?.removeAllRanges();
     dismiss();
   };
-  const { messageId } = selection.citation;
-  const readable = readFromHere?.canRead(messageId) === true;
+  const messageId = "messageId" in selection.citation ? selection.citation.messageId : undefined;
+  const readable = messageId !== undefined && readFromHere?.canRead(messageId) === true;
   const read = () => {
+    if (messageId === undefined) return;
     const { range } = selection.sourceAnchor;
     readFromHere?.read(messageId, range.startContainer, range.startOffset);
     window.getSelection()?.removeAllRanges();

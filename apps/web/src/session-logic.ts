@@ -359,21 +359,18 @@ function providerErrorPresentation(
   }
   const progress =
     item.retry.maxAttempts === null
-      ? resolve(msg("attempt {attempt}", { attempt: item.retry.attempt }))
+      ? resolve(msg`attempt ${{ attempt: item.retry.attempt }}`)
       : resolve(
-          msg("attempt {attempt} of {maxAttempts}", {
-            attempt: item.retry.attempt,
-            maxAttempts: item.retry.maxAttempts,
-          }),
+          msg`attempt ${{ attempt: item.retry.attempt }} of ${{ maxAttempts: item.retry.maxAttempts }}`,
         );
   const label =
     item.status === "running"
       ? resolve(msg`Retrying (${{ progress }})`)
       : item.status === "completed"
-        ? resolve(msg("Recovered after retrying ({progress})", { progress }))
+        ? resolve(msg`Recovered after retrying (${{ progress }})`)
         : item.status === "failed"
-          ? resolve(msg("{title} after retrying ({progress})", { title, progress }))
-          : resolve(msg("Stopped retrying ({progress})", { progress }));
+          ? resolve(msg`${{ title }} after retrying (${{ progress }})`)
+          : resolve(msg`Stopped retrying (${{ progress }})`);
   const retryDelay =
     item.status === "running" && item.retry.retryDelayMs !== null && item.retry.retryDelayMs > 0
       ? item.retry.retryDelayMs < 1_000

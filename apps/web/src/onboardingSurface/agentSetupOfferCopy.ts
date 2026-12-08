@@ -13,5 +13,5 @@ export const AGENT_SETUP_OFFER_COPY = {
   somethingElse: msg("Something else"),
   notNow: msg("Not now"),
   typePlaceholder: msg("Type the agent you want to use"),
-  switchChat: msg("Switch this chat to {agent}"),
+  switchChat: (agent: string) => msg`Switch this chat to ${{ agent }}`,
 };

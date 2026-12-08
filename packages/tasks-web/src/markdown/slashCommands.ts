@@ -12,19 +12,19 @@ import {
   SquareCodeIcon,
   Table2Icon,
 } from "lucide-react";
-import { decodeMsg, msg } from "gt-react";
+import { type M, mFallback, msg, type Msg } from "gt-react";
 
 import type { SlashCommandId } from "./markdownEditorCore.ts";
 
 const SLASH_COMMANDS: ReadonlyArray<{
   readonly id: SlashCommandId;
-  readonly label: string;
+  readonly label: string | Msg;
   readonly keywords: string;
   readonly icon: LucideIcon;
 }> = [
   {
     id: "text",
-    label: msg("Text", { $context: "markdown block type: plain paragraph" }),
+    label: msg({ context: "markdown block type: plain paragraph" })`Text`,
     keywords: "paragraph p",
     icon: PilcrowIcon,
   },
@@ -36,14 +36,14 @@ const SLASH_COMMANDS: ReadonlyArray<{
   { id: "task", label: msg("Checklist"), keywords: "task todo checkbox", icon: ListTodoIcon },
   {
     id: "quote",
-    label: msg("Quote", { $context: "markdown block type" }),
+    label: msg({ context: "markdown block type" })`Quote`,
     keywords: "blockquote",
     icon: QuoteIcon,
   },
   { id: "divider", label: msg("Divider"), keywords: "hr rule", icon: MinusIcon },
   {
     id: "table",
-    label: msg("Table", { $context: "markdown block type" }),
+    label: msg({ context: "markdown block type" })`Table`,
     keywords: "grid",
     icon: Table2Icon,
   },
@@ -55,11 +55,11 @@ const SLASH_COMMANDS: ReadonlyArray<{
  * by its translated name, its English name or its keywords, so `/h2` and
  * `/heading` work in every UI language.
  */
-export function slashCommandsFor(query: string, translate: (label: string) => string) {
+export function slashCommandsFor(query: string, translate: M) {
   const needle = query.toLowerCase();
   return SLASH_COMMANDS.flatMap((command) => {
     const label = translate(command.label);
-    const names = `${label} ${decodeMsg(command.label)} ${command.id} ${command.keywords}`;
+    const names = `${label} ${mFallback(command.label)} ${command.id} ${command.keywords}`;
     return names.toLowerCase().includes(needle) ? [{ ...command, label }] : [];
   });
 }

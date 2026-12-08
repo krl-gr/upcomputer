@@ -65,7 +65,7 @@ it("removes a referenced image and its references without asking", async () => {
     countReservedAttachments: () => 0,
     addComposerImage: () => [],
     addComposerImagesToDraft: () => [],
-    addComposerFilesToDraft: () => [],
+    addComposerFilesToDraft: () => ({ addedIds: [], committedIds: [] }),
     removeComposerImageFromDraft: (id) => store.removeImage(target, id),
     insertAttachmentReferences: () => false,
   } satisfies IntakeInput;

@@ -91,7 +91,7 @@ export function SidebarComputersGroup(props: {
   return (
     <View>
       <SidebarGroupHeader
-        title={gt("Computers")}
+        title={gt`Computers`}
         open={open}
         pick={picked?.label ?? null}
         onToggle={() => toggleSidebarGroup("computers")}
@@ -100,7 +100,7 @@ export function SidebarComputersGroup(props: {
         <>
           <PickRow
             leading={<AllIcon />}
-            label={gt("All computers")}
+            label={gt`All computers`}
             selected={props.selectedEnvironmentId === null}
             onPress={() => props.onSelect(null)}
           />
@@ -123,7 +123,7 @@ export function SidebarComputersGroup(props: {
               onPress={() => props.onSelect(computer.environmentId)}
               trailing={
                 <View
-                  accessibilityLabel={computer.connected ? gt("Online") : gt("Offline")}
+                  accessibilityLabel={computer.connected ? gt`Online` : gt`Offline`}
                   className={cn(
                     "size-2 rounded-full",
                     computer.connected ? "bg-emerald-500" : "border border-foreground-muted",
@@ -156,7 +156,7 @@ export function SidebarProjectsGroup(props: {
   const menuFor = (project: EnvironmentProject) => [
     {
       id: "new-chat",
-      title: gt("New chat in {project}", { project: project.title }),
+      title: gt`New chat in ${{ project: project.title }}`,
       image: "square.and.pencil",
     },
     {
@@ -164,8 +164,8 @@ export function SidebarProjectsGroup(props: {
       title: "",
       displayInline: true,
       subactions: [
-        { id: "settings", title: gt("Project settings"), image: "gearshape" },
-        { id: "copy-path", title: gt("Copy path"), image: "doc.on.doc" },
+        { id: "settings", title: gt`Project settings`, image: "gearshape" },
+        { id: "copy-path", title: gt`Copy path`, image: "doc.on.doc" },
       ],
     },
   ];
@@ -177,13 +177,13 @@ export function SidebarProjectsGroup(props: {
   return (
     <View>
       <SidebarGroupHeader
-        title={gt("Projects")}
+        title={gt`Projects`}
         open={open}
         pick={picked?.label ?? null}
         onToggle={() => toggleSidebarGroup("projects")}
         action={{
           icon: "plus",
-          label: gt("Add project"),
+          label: gt`Add project`,
           onPress: () => navigation.navigate("AddProject"),
         }}
       />
@@ -191,7 +191,7 @@ export function SidebarProjectsGroup(props: {
         <>
           <PickRow
             leading={<AllIcon />}
-            label={gt("All projects")}
+            label={gt`All projects`}
             selected={props.selectedKey === null}
             onPress={() => props.onSelect(null)}
           />
@@ -226,15 +226,15 @@ export function SidebarProjectsGroup(props: {
                 fullSwipeWidth={width - 32}
                 onDelete={() => undefined}
                 primaryAction={{
-                  accessibilityLabel: gt("New chat in {project}", { project: label }),
+                  accessibilityLabel: gt`New chat in ${{ project: label }}`,
                   icon: "up.compose-note",
-                  label: gt("New chat"),
+                  label: gt`New chat`,
                   onPress: () => props.onNewChat(project),
                 }}
                 secondaryAction={{
-                  accessibilityLabel: gt("Project actions"),
+                  accessibilityLabel: gt`Project actions`,
                   icon: "up.more-horizontal",
-                  label: gt("More"),
+                  label: gt`More`,
                   menu: {
                     actions: menuFor(project).slice(1),
                     onPressAction: ({ nativeEvent }) => runMenu(project, nativeEvent.event),
@@ -258,7 +258,7 @@ export function SidebarProjectsGroup(props: {
           })}
           {hidden.length > 0 ? (
             <Menu
-              title={gt("Projects")}
+              title={gt`Projects`}
               actions={hidden.map((project) => ({ id: project.key, title: project.label }))}
               onPressAction={({ nativeEvent }) => props.onSelect(nativeEvent.event)}
             >
@@ -266,7 +266,7 @@ export function SidebarProjectsGroup(props: {
                 leading={
                   <UpIcon name="more-horizontal" size={20} tintColorClassName="accent-icon-muted" />
                 }
-                label={gt("More", { $context: "row that lists the other projects" })}
+                label={gt({ context: "row that lists the other projects" })`More`}
                 selected={false}
               />
             </Menu>

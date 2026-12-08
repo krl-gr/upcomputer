@@ -161,13 +161,13 @@ function SidebarArchitecturePill() {
   const action: PillAction | null =
     updateAction === "download"
       ? {
-          label: gt("Download"),
+          label: gt`Download`,
           disabled: pending,
           onClick: () => run((bridge) => downloadLocalUpdate(bridge, { notifyDownloaded: true })),
         }
       : updateAction === "install"
         ? {
-            label: gt("Restart"),
+            label: gt`Restart`,
             disabled: pending,
             onClick: () => run((bridge) => confirmAndInstallLocalUpdate(bridge, state, gt)),
           }
@@ -177,7 +177,7 @@ function SidebarArchitecturePill() {
     <SidebarFooterPill
       tone="warning"
       icon={<TriangleAlertIcon className="size-3.5 shrink-0" />}
-      label={gt("Intel build on Apple Silicon")}
+      label={gt`Intel build on Apple Silicon`}
       description={getArm64IntelBuildWarningDescription(state)}
       {...(action ? { action } : {})}
     />

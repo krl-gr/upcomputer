@@ -14,7 +14,9 @@ import {
 } from "./floating-workspace-tabs";
 import {
   initialWorkspaceTabsState,
+  resolveWorkspaceTabOrder,
   workspaceTabsReducer,
+  workspaceUsesColumns,
   type WorkspaceTab,
   type WorkspaceTabsState,
 } from "./workspace-tabs-state";

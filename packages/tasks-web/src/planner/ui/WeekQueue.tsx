@@ -98,7 +98,7 @@ const QueueDayColumn = memo(function QueueDayColumn(props: {
         <DayHeaderLabel date={date} marked={props.marked} />
         <span className="absolute right-1 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">
           <IconAction
-            label={gt("Day options")}
+            label={gt`Day options`}
             size="icon-micro"
             onClick={(event) => {
               event.stopPropagation();
@@ -151,9 +151,9 @@ function DayTimingWindow(props: {
       header={
         <>
           <h2 className="min-w-0 flex-1 truncate pt-1 text-base font-semibold text-foreground">
-            {gt("Set time & duration")}
+            {gt`Set time & duration`}
           </h2>
-          <IconAction label={gt("Close")} variant="outline" size="icon-sm" onClick={props.onClose}>
+          <IconAction label={gt`Close`} variant="outline" size="icon-sm" onClick={props.onClose}>
             <XIcon />
           </IconAction>
         </>
@@ -161,19 +161,17 @@ function DayTimingWindow(props: {
     >
       {props.entries.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">
-          {gt("No entries on this day.")}
+          {gt`No entries on this day.`}
         </p>
       ) : (
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead>{gt({ context: "column header: a planned day entry" })`Entry`}</TableHead>
+              <TableHead>{gt`Start time`}</TableHead>
+              <TableHead>{gt`Duration`}</TableHead>
               <TableHead>
-                {gt("Entry", { $context: "column header: a planned day entry" })}
-              </TableHead>
-              <TableHead>{gt("Start time")}</TableHead>
-              <TableHead>{gt("Duration")}</TableHead>
-              <TableHead>
-                <span className="sr-only">{gt("Delete")}</span>
+                <span className="sr-only">{gt`Delete`}</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -182,7 +180,7 @@ function DayTimingWindow(props: {
               <TableRow key={entry.id}>
                 <TableCell className="max-w-40">
                   <span className="block truncate">
-                    {props.tasks.get(entry.taskId)?.title ?? gt("Loading…")}
+                    {props.tasks.get(entry.taskId)?.title ?? gt`Loading…`}
                   </span>
                 </TableCell>
                 <TableCell className="w-32">
@@ -208,7 +206,7 @@ function DayTimingWindow(props: {
                   <Button
                     size="icon-xs"
                     variant="ghost-destructive"
-                    aria-label={gt("Delete entry")}
+                    aria-label={gt`Delete entry`}
                     onClick={() => void store.deleteEntries([entry.id])}
                   >
                     <Trash2Icon />
@@ -272,13 +270,13 @@ export function WeekQueue(props: {
               // Wande moves to tomorrow (relative to today), not to the column's next day.
               onClick={() => void store.moveOpen(dayMenu.date, addDays(today, 1))}
             >
-              {gt("Reschedule incomplete")}
+              {gt`Reschedule incomplete`}
             </MenuItem>
             <MenuItem
               disabled={(menuDay?.entries.length ?? 0) === 0}
               onClick={() => setTimingDate(dayMenu.date)}
             >
-              {gt("Set time & duration")}
+              {gt`Set time & duration`}
             </MenuItem>
           </>
         ) : null}

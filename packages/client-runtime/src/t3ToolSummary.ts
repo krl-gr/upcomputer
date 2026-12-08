@@ -1,4 +1,4 @@
-import { mFallback, msg, plural, part } from "gt-i18n";
+import { mFallback, msg, plural, part, part as gtPart } from "gt-i18n";
 import type { M } from "gt-i18n";
 import type { T3McpToolSummaryAction } from "@t3tools/shared/t3McpToolPresentation";
 
@@ -1163,16 +1163,10 @@ export function summarizeT3ToolCalls(
       const count = selected.length;
       label = done
         ? resolve(
-            msg(
-              "{count, plural, one {Started a sign-in {count} time} other {Started a sign-in {count} times}}",
-              { count },
-            ),
+            msg`${plural({ count }, { one: gtPart`Started a sign-in ${{ count }} time`, other: gtPart`Started a sign-in ${{ count }} times` })}`,
           )
         : resolve(
-            msg(
-              "{count, plural, one {Tried to start a sign-in {count} time} other {Tried to start a sign-in {count} times}}",
-              { count },
-            ),
+            msg`${plural({ count }, { one: gtPart`Tried to start a sign-in ${{ count }} time`, other: gtPart`Tried to start a sign-in ${{ count }} times` })}`,
           );
       break;
     }

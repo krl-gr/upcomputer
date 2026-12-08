@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vite-plus/test";
-import { effectiveHiddenNavigationTabs, visibleNavigationTabs } from "./navigation-tab-order";
+import {
+  effectiveHiddenNavigationTabs,
+  enabledNavigationTabs,
+  moveNavigationTab,
+  NAVIGATION_TAB_ORDER,
+  navigationCustomizationAvailable,
+  overflowNavigationTabs,
+  resolveNavigationTabOrder,
+  resolveSelectedNavigationTab,
+  selectedNavigationTab,
+  sharedSlotAbsentee,
+  toggleNavigationTabVisibility,
+  visibleNavigationTabs,
+} from "./navigation-tab-order";
 
 describe("navigation tab order", () => {
   it("enables customization only above four registered sections, excluding Settings", () => {

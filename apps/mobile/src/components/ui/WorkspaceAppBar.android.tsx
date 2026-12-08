@@ -227,7 +227,7 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
             navigationIcon={
               props.onBack ? (
                 <AndroidHeaderIconButton
-                  accessibilityLabel={gt("Navigate up")}
+                  accessibilityLabel={gt`Navigate up`}
                   icon="arrow.left"
                   onPress={props.onBack}
                 />

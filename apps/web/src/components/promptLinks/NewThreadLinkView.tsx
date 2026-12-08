@@ -303,7 +303,7 @@ export function NewThreadLinkView({ link }: { readonly link: NewThreadLink }) {
     const project =
       repository === null ? undefined : findPromptLinkProjects(recentProjects(), repository)[0];
     if (link.kind === "pull-request" && !isProductFeatureShown("pullRequests")) {
-      setState({ status: "failed", message: gt("Up.computer does not open pull request links.") });
+      setState({ status: "failed", message: gt`Up.computer does not open pull request links.` });
       setLaunch({ kind: "settled" });
     } else if (pullRequestThread !== undefined) {
       setState({ status: "opened" });

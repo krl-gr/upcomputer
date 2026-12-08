@@ -166,10 +166,8 @@ export function FirstRunGate({
   const warnSetupNotSaved = useEffectEvent(() =>
     toastManager.add({
       type: "warning",
-      title: gt("Setup wasn't saved"),
-      description: gt(
-        "Up.computer couldn't save that setup is finished, so you might see it again. Your projects are not affected.",
-      ),
+      title: gt`Setup wasn't saved`,
+      description: gt`Up.computer couldn't save that setup is finished, so you might see it again. Your projects are not affected.`,
     }),
   );
 

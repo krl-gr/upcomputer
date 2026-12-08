@@ -9,7 +9,7 @@ import {
   type TaskActor,
   type TaskUpdateInput,
 } from "@t3tools/tasks-contracts/v1";
-import { msg, useGT, useMessages } from "gt-react-native";
+import { msg, useGT, useMessages, type Msg } from "gt-react-native";
 import { useRef, useState } from "react";
 import { Platform, Pressable, View, type ScrollViewInstance } from "react-native";
 
@@ -134,7 +134,7 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
           return true;
         },
         (cause: unknown) => {
-          Dialog.alert(gt("Couldn't save the task"), errorText(cause));
+          Dialog.alert(gt`Couldn't save the task`, errorText(cause));
           return false;
         },
       );
@@ -149,7 +149,7 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
       () => detail.refresh(),
       (cause: unknown) =>
         Dialog.alert(
-          archive ? gt("Failed to archive task") : gt("Failed to unarchive task"),
+          archive ? gt`Failed to archive task` : gt`Failed to unarchive task`,
           errorText(cause),
         ),
     );
@@ -185,19 +185,19 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
   return (
     <View className="flex-1 bg-screen">
       <AppBar
-        title={task?.title ?? params.title ?? gt("Task")}
+        title={task?.title ?? params.title ?? gt`Task`}
         hideTitle={Platform.OS !== "android" || !titleUnderBar}
         onBack={layout.usesSplitView ? undefined : returnToList}
         menus={[
           {
-            title: gt("More actions"),
+            title: gt`More actions`,
             icon: "up.more-horizontal",
             items: [
               ...(latestRun
                 ? [
                     {
                       id: "transcript",
-                      title: gt("Open worker transcript"),
+                      title: gt`Open worker transcript`,
                       icon: "text.bubble",
                       onPress: () => openThread(latestRun.threadId),
                     },
@@ -209,8 +209,8 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
                     {
                       id: "archive",
                       title: archived
-                        ? gt("Unarchive", { $context: "button that unarchives a task" })
-                        : gt("Archive", { $context: "button that archives a task" }),
+                        ? gt({ context: "button that unarchives a task" })`Unarchive`
+                        : gt({ context: "button that archives a task" })`Archive`,
                       icon: archived ? "tray.and.arrow.up" : "archivebox",
                       disabled: busyField !== null,
                       onPress: () => void setArchived(!archived),
@@ -219,13 +219,13 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
                 : []),
               {
                 id: "copy-id",
-                title: gt("Copy task ID"),
+                title: gt`Copy task ID`,
                 icon: "doc.on.doc",
                 onPress: () => copyTextWithHaptic(String(taskId)),
               },
               {
                 id: "refresh",
-                title: gt("Refresh"),
+                title: gt`Refresh`,
                 icon: "arrow.clockwise",
                 onPress: () => void refresh(),
               },
@@ -266,23 +266,23 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
                 <AppActivityIndicator
                   className="my-12"
                   colorClassName="accent-icon"
-                  accessibilityLabel={gt("Loading task")}
+                  accessibilityLabel={gt`Loading task`}
                 />
               ) : (
                 <EmptyState
-                  title={gt("Computer offline")}
-                  detail={gt("Reconnect to load this task.")}
+                  title={gt`Computer offline`}
+                  detail={gt`Reconnect to load this task.`}
                   variant="plain"
                 />
               )
             ) : (
               <EmptyState
                 title={
-                  detail.status === "missing" ? gt("Task not found") : gt("Couldn't load this task")
+                  detail.status === "missing" ? gt`Task not found` : gt`Couldn't load this task`
                 }
                 detail={
                   detail.status === "missing"
-                    ? gt("It may have been deleted or archived.")
+                    ? gt`It may have been deleted or archived.`
                     : (detail.error ?? "")
                 }
                 variant="plain"
@@ -309,12 +309,12 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
                 />
                 {archived ? (
                   <Text className="text-sm text-foreground-muted">
-                    {gt("Archived", { $context: "status of an archived task" })}
+                    {gt({ context: "status of an archived task" })`Archived`}
                   </Text>
                 ) : null}
                 {canEdit || connected ? null : (
                   <Text className="text-sm text-foreground-muted">
-                    {gt("Reconnect to this computer to change this task.")}
+                    {gt`Reconnect to this computer to change this task.`}
                   </Text>
                 )}
               </View>
@@ -331,14 +331,14 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
               />
 
               {output !== null ? (
-                <TaskPageSection title={gt("Output")}>
+                <TaskPageSection title={gt`Output`}>
                   <View className="px-1">
                     <TaskMarkdown markdown={output} environmentId={environmentId} cwd={cwd} />
                   </View>
                 </TaskPageSection>
               ) : null}
 
-              <TaskPageSection title={gt("Details")}>
+              <TaskPageSection title={gt`Details`}>
                 <GroupedCard>
                   <TaskStatusRow
                     status={task.status}
@@ -348,7 +348,7 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
                       if (status !== task.status) void updateTask("status", { status });
                     }}
                   />
-                  <DetailRow label={gt("Project")}>
+                  <DetailRow label={gt`Project`}>
                     <View className="min-w-0 shrink flex-row items-center justify-end gap-2">
                       {project ? (
                         <ProjectFavicon
@@ -360,17 +360,17 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
                           workspaceRoot={project.workspaceRoot}
                         />
                       ) : null}
-                      <DetailValue>{project?.title ?? gt("No project")}</DetailValue>
+                      <DetailValue>{project?.title ?? gt`No project`}</DetailValue>
                     </View>
                   </DetailRow>
                   {/* A person task's tags stay hidden, as on the desktop. */}
                   {task.audience === "person" ? null : (
                     <DetailRow
-                      label={gt("Tags")}
+                      label={gt`Tags`}
                       accessibilityValue={
                         task.tags.length > 0
                           ? task.tags.join(", ")
-                          : gt("None", { $context: "a task has no tags" })
+                          : gt({ context: "a task has no tags" })`None`
                       }
                       chevron={canEdit}
                       onPress={
@@ -393,7 +393,7 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
                           ))}
                         </View>
                       ) : (
-                        <DetailValue>{gt("None", { $context: "a task has no tags" })}</DetailValue>
+                        <DetailValue>{gt({ context: "a task has no tags" })`None`}</DetailValue>
                       )}
                     </DetailRow>
                   )}
@@ -404,28 +404,26 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
                       onOpen={openThread}
                     />
                   ) : null}
-                  <DetailRow label={gt("Created", { $context: "date a task was created" })}>
+                  <DetailRow label={gt({ context: "date a task was created" })`Created`}>
                     <DetailValue>{formatDate(task.createdAt)}</DetailValue>
                   </DetailRow>
-                  <DetailRow label={gt("Updated", { $context: "date a task was last updated" })}>
+                  <DetailRow label={gt({ context: "date a task was last updated" })`Updated`}>
                     <DetailValue>{formatDate(task.updatedAt)}</DetailValue>
                   </DetailRow>
                   {task.archivedAt ? (
-                    <DetailRow label={gt("Archived", { $context: "date a task was archived" })}>
+                    <DetailRow label={gt({ context: "date a task was archived" })`Archived`}>
                       <DetailValue>{formatDateTime(task.archivedAt)}</DetailValue>
                     </DetailRow>
                   ) : null}
                   {task.notBefore ? (
-                    <DetailRow label={gt("Not before")}>
+                    <DetailRow label={gt`Not before`}>
                       <DetailValue>{formatDateTime(task.notBefore)}</DetailValue>
                     </DetailRow>
                   ) : null}
                 </GroupedCard>
                 {workflow.error && task.audience !== "person" ? (
                   <Text selectable className="px-4 pt-2 text-xs text-foreground-muted">
-                    {gt("Couldn't load this computer's task statuses: {error}", {
-                      error: workflow.error,
-                    })}
+                    {gt`Couldn't load this computer's task statuses: ${{ error: workflow.error }}`}
                   </Text>
                 ) : null}
               </TaskPageSection>
@@ -473,12 +471,12 @@ function TaskStatusRow(props: {
   const row = (
     <Pressable
       accessibilityRole={movable ? "button" : undefined}
-      accessibilityLabel={gt("Status, {status}", { status: props.status })}
-      accessibilityHint={movable ? gt("Changes the task's status") : undefined}
+      accessibilityLabel={gt`Status, ${{ status: props.status }}`}
+      accessibilityHint={movable ? gt`Changes the task's status` : undefined}
       disabled={!movable || props.busy}
       className="min-h-11 flex-row items-center gap-3 px-4 py-2.5 active:bg-foreground/5"
     >
-      <Text className="shrink-0 text-base text-foreground">{gt("Status")}</Text>
+      <Text className="shrink-0 text-base text-foreground">{gt`Status`}</Text>
       <View className="min-w-0 flex-1 flex-row items-center justify-end gap-1.5">
         <UpIcon name={tone.icon} size={17} tintColorClassName={tone.tint} />
         <Text numberOfLines={1} className={cn("shrink text-base font-t3-medium", tone.text)}>
@@ -495,7 +493,7 @@ function TaskStatusRow(props: {
   if (!movable) return row;
   return (
     <Menu
-      title={gt("Move to")}
+      title={gt`Move to`}
       // The status name is the id: statuses are unique within a workflow.
       actions={props.choices.map((status) => ({
         id: status,
@@ -520,20 +518,18 @@ function SourceThreadRow(props: {
   // The shell may leave the thread out; the chat route opens it either way.
   const thread = useQuietThreadShell(scopeThreadRef(props.environmentId, props.threadId));
   return (
-    <DetailRow label={gt("Source thread")} onPress={() => props.onOpen(props.threadId)} chevron>
-      <DetailValue className="text-primary-text">
-        {thread?.title || gt("Source thread")}
-      </DetailValue>
+    <DetailRow label={gt`Source thread`} onPress={() => props.onOpen(props.threadId)} chevron>
+      <DetailValue className="text-primary-text">{thread?.title || gt`Source thread`}</DetailValue>
     </DetailRow>
   );
 }
 
 const ACTOR_LABELS = {
-  person: msg("Person", { $context: "who changed a task: a person" }),
+  person: msg({ context: "who changed a task: a person" })`Person`,
   "agent-run": msg("Worker run"),
   thread: msg("Chat agent"),
-  server: msg("Server", { $context: "who changed a task: the Up.computer server" }),
-} as const satisfies Record<TaskActor["type"], string>;
+  server: msg({ context: "who changed a task: the Up.computer server" })`Server`,
+} as const satisfies Record<TaskActor["type"], string | Msg>;
 
 type WorkerOfRun = (runId: string) => string | null;
 
@@ -561,8 +557,8 @@ function historyText(
       return {
         title:
           record.kind === "archived"
-            ? gt("Archived", { $context: "history entry: the task was archived" })
-            : gt("Unarchived", { $context: "history entry: the task was unarchived" }),
+            ? gt({ context: "history entry: the task was archived" })`Archived`
+            : gt({ context: "history entry: the task was unarchived" })`Unarchived`,
         detail: record.reason ? `${actor}: ${record.reason}` : actor,
       };
     }
@@ -571,8 +567,8 @@ function historyText(
       return {
         title:
           record.kind === "agentNotStarted"
-            ? gt("Didn't start", { $context: "history entry: a worker did not start" })
-            : gt("No worker will pick this up"),
+            ? gt({ context: "history entry: a worker did not start" })`Didn't start`
+            : gt`No worker will pick this up`,
         detail: `${record.agentName ?? resolve(ACTOR_LABELS.server)}: ${record.reason}`,
       };
   }
@@ -585,14 +581,14 @@ function TaskHistorySection(props: {
   const gt = useGT();
   const messages = useMessages();
   return (
-    <TaskPageSection title={gt("History")} count={props.records?.length}>
+    <TaskPageSection title={gt`History`} count={props.records?.length}>
       {props.records === null ? (
         <Text className="px-1 text-base text-foreground-muted">
-          {gt("Couldn't load the history.")}
+          {gt`Couldn't load the history.`}
         </Text>
       ) : props.records.length === 0 ? (
         <Text className="px-1 text-base text-foreground-muted">
-          {gt("No status changes recorded yet.")}
+          {gt`No status changes recorded yet.`}
         </Text>
       ) : (
         <GroupedCard>

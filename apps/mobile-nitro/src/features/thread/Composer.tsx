@@ -1009,6 +1009,7 @@ export function Composer(props: {
           );
         },
         onOpenThread: (target) => {
+          if (!("threadId" in target)) return;
           if (
             target.environmentId === props.threadRef.environmentId &&
             target.threadId === props.threadRef.threadId

@@ -39,7 +39,7 @@ export function sidebarThreadMenuActions(
       ? [
           {
             id: "new-thread-on-branch",
-            title: resolve(msg("New thread on {branch}", { branch: input.branch })),
+            title: resolve(msg`New thread on ${{ branch: input.branch }}`),
             image: "square.and.pencil",
           },
         ]
@@ -57,7 +57,7 @@ export function sidebarThreadMenuActions(
         ? [
             {
               id: "snooze",
-              title: resolve(msg("Snooze", { $context: "verb, thread action" })),
+              title: resolve(msg({ context: "verb, thread action" })`Snooze`),
               image: "clock",
               subactions: [...input.snooze],
             },
@@ -90,7 +90,7 @@ export function sidebarThreadMenuActions(
             ? { id: "show-all-projects", title: resolve(msg("Show all projects")), image: "folder" }
             : {
                 id: "filter-project",
-                title: resolve(msg("Filter by {project}", { project: input.filter.project })),
+                title: resolve(msg`Filter by ${{ project: input.filter.project }}`),
                 image: "folder",
               },
         ]),
@@ -112,7 +112,7 @@ export function sidebarThreadMenuActions(
   const copy: MenuAction[] = [
     {
       id: "copy",
-      title: resolve(msg("Copy", { $context: "menu with things to copy" })),
+      title: resolve(msg({ context: "menu with things to copy" })`Copy`),
       image: "doc.on.doc",
       subactions: [
         ...(input.path ? [{ id: "copy-path", title: resolve(msg("Path")), image: "folder" }] : []),
@@ -134,7 +134,7 @@ export function sidebarThreadMenuActions(
     },
     {
       id: "delete",
-      title: resolve(msg("Delete", { $context: "verb, thread action" })),
+      title: resolve(msg({ context: "verb, thread action" })`Delete`),
       image: "trash",
       attributes: { destructive: true },
     },

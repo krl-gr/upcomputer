@@ -1,13 +1,13 @@
 import type { BotStatusDetail, BotStatusKind } from "@t3tools/tasks-client/bots/botStatus";
 import { defaultBotAppearance, type Bot, type BotAppearance } from "@t3tools/tasks-contracts/v1";
-import { msg } from "gt-react-native";
+import { msg, type Msg } from "gt-react-native";
 
 import type { UpIconName } from "../../components/up-icons/UpIcon";
 import type { BotCharacterState } from "./character/catalog";
 
 export interface BotStatusTone {
   /** English, from `msg()`; the desktop's thread status words. */
-  readonly label: string;
+  readonly label: string | Msg;
   readonly icon: UpIconName;
   readonly tint: string;
   readonly text: string;
@@ -15,55 +15,55 @@ export interface BotStatusTone {
 
 export const BOT_STATUS_TONES: { readonly [Kind in BotStatusKind]: BotStatusTone } = {
   preparing: {
-    label: msg("Setting up", { $context: "bot status" }),
+    label: msg({ context: "bot status" })`Setting up`,
     icon: "circle-dashed",
     tint: "accent-adaptive-sky-600-400",
     text: "text-adaptive-sky-600-400",
   },
   working: {
-    label: msg("Working", { $context: "bot status" }),
+    label: msg({ context: "bot status" })`Working`,
     icon: "circle-dashed",
     tint: "accent-adaptive-sky-600-400",
     text: "text-adaptive-sky-600-400",
   },
   waiting: {
-    label: msg("Waiting", { $context: "bot status" }),
+    label: msg({ context: "bot status" })`Waiting`,
     icon: "circle-dashed",
     tint: "accent-foreground-muted",
     text: "text-foreground-muted",
   },
   approval: {
-    label: msg("Pending approval", { $context: "bot status" }),
+    label: msg({ context: "bot status" })`Pending approval`,
     icon: "shield-alert",
     tint: "accent-warning-foreground",
     text: "text-warning-foreground",
   },
   input: {
-    label: msg("Awaiting input", { $context: "bot status" }),
+    label: msg({ context: "bot status" })`Awaiting input`,
     icon: "message-question",
     tint: "accent-adaptive-indigo-600-300",
     text: "text-adaptive-indigo-600-300",
   },
   request: {
-    label: msg("Guest request", { $context: "bot status" }),
+    label: msg({ context: "bot status" })`Guest request`,
     icon: "user-circle",
     tint: "accent-adaptive-fuchsia-600-300",
     text: "text-adaptive-fuchsia-600-300",
   },
   done: {
-    label: msg("Completed", { $context: "bot status" }),
+    label: msg({ context: "bot status" })`Completed`,
     icon: "circle-check",
     tint: "accent-adaptive-emerald-700-300",
     text: "text-adaptive-emerald-700-300",
   },
   failed: {
-    label: msg("Failed", { $context: "bot status" }),
+    label: msg({ context: "bot status" })`Failed`,
     icon: "alert-circle",
     tint: "accent-danger-foreground",
     text: "text-danger-foreground",
   },
   limited: {
-    label: msg("Limited", { $context: "bot status, usage limit reached" }),
+    label: msg({ context: "bot status, usage limit reached" })`Limited`,
     icon: "alert-circle",
     tint: "accent-warning-foreground",
     text: "text-warning-foreground",

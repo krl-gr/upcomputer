@@ -213,15 +213,11 @@ function LoadingBotsSection({ rows }: { readonly rows: number }) {
     <div aria-hidden inert data-bots-loading="">
       <div className={SIDEBAR_SECTION_GAP}>
         <SidebarSectionHeader
-          title={gt("Bots")}
+          title={gt`Bots`}
           open={open}
           onToggle={() => {}}
           action={
-            <SidebarSectionHeaderAction
-              label={gt("New bot")}
-              track="bots.create"
-              onClick={() => {}}
-            >
+            <SidebarSectionHeaderAction label={gt`New bot`} track="bots.create" onClick={() => {}}>
               <PlusIcon />
             </SidebarSectionHeaderAction>
           }
@@ -231,7 +227,7 @@ function LoadingBotsSection({ rows }: { readonly rows: number }) {
         <div className={`${SIDEBAR_SECTION_HEADER_GAP} ${SIDEBAR_MENU_SCOPE}`}>
           <SidebarMenu>
             {rows === 0 ? (
-              <SidebarEmptyRow label={gt("New bot")} disabled onClick={() => {}} />
+              <SidebarEmptyRow label={gt`New bot`} disabled onClick={() => {}} />
             ) : (
               Array.from({ length: rows }, (_, index) => (
                 <SidebarMenuItem key={index}>
@@ -274,13 +270,13 @@ function UnavailableComputerBots({ environmentId }: { readonly environmentId: En
   if (!connected && lastBots.length === 0) return null;
   return (
     <div className={SIDEBAR_SECTION_GAP} data-computer-bots={connected ? "unsupported" : "offline"}>
-      <SidebarSectionHeader title={gt("Bots")} open onToggle={() => {}} />
+      <SidebarSectionHeader title={gt`Bots`} open onToggle={() => {}} />
       <div className={`${SIDEBAR_SECTION_HEADER_GAP} ${SIDEBAR_MENU_SCOPE}`}>
         {connected ? (
           <p className="px-3 pt-1 text-xs text-sidebar-muted-foreground [[data-sidebar-compact=true]_&]:hidden">
             {name
-              ? gt("Bots need a newer Up.computer on {name}.", { name })
-              : gt("Bots need a newer Up.computer on this computer.")}
+              ? gt`Bots need a newer Up.computer on ${{ name }}.`
+              : gt`Bots need a newer Up.computer on this computer.`}
           </p>
         ) : (
           <div className="opacity-55" aria-disabled>
@@ -351,11 +347,11 @@ export function BotsSection({ lists }: { readonly lists: ReadonlyArray<BotSectio
     <Collapsible open={open}>
       <div className={SIDEBAR_SECTION_GAP}>
         <SidebarSectionHeader
-          title={gt("Bots")}
+          title={gt`Bots`}
           open={open}
           onToggle={() => setOpen(!open)}
           action={
-            <SidebarSectionHeaderAction label={gt("New bot")} track="bots.create" onClick={create}>
+            <SidebarSectionHeaderAction label={gt`New bot`} track="bots.create" onClick={create}>
               <PlusIcon />
             </SidebarSectionHeaderAction>
           }
@@ -396,10 +392,10 @@ export function BotsSection({ lists }: { readonly lists: ReadonlyArray<BotSectio
             {/* The section always shows; the Projects filter only picks its rows. */}
             {shown.length > 0 ? null : lists.some((list) => list.bots.length > 0) ? (
               <li className="px-3 py-1 text-xs text-sidebar-muted-foreground [[data-sidebar-compact=true]_&]:hidden">
-                {gt("No bots in this project")}
+                {gt`No bots in this project`}
               </li>
             ) : (
-              <SidebarEmptyRow label={gt("New bot")} disabled={!canWrite} onClick={create} />
+              <SidebarEmptyRow label={gt`New bot`} disabled={!canWrite} onClick={create} />
             )}
           </SidebarMenu>
         </div>
@@ -475,7 +471,7 @@ export function BotRow({
     setRenaming(null);
     const trimmed = title.trim();
     if (trimmed.length === 0) {
-      toastManager.add({ type: "warning", title: gt("Bot name cannot be empty") });
+      toastManager.add({ type: "warning", title: gt`Bot name cannot be empty` });
       return;
     }
     if (trimmed === bot.agent.name) return;
@@ -487,16 +483,13 @@ export function BotRow({
         const error = squashAtomCommandFailure(result);
         toastManager.add({
           type: "error",
-          title: gt("Couldn't save the bot"),
+          title: gt`Couldn't save the bot`,
           description: errorToastDescription(
             error,
             undefined,
-            gt("Couldn't save {name}'s settings: {reason}. Try again.", {
-              name: bot.agent.name,
-              reason: errorReason(error, gt),
-            }),
+            gt`Couldn't save ${{ name: bot.agent.name }}'s settings: ${{ reason: errorReason(error, gt) }}. Try again.`,
           ),
-          actionProps: { children: gt("Retry"), onClick: () => commitRename(trimmed) },
+          actionProps: { children: gt`Retry`, onClick: () => commitRename(trimmed) },
         });
       }
     });
@@ -554,7 +547,7 @@ export function BotRow({
                   <input
                     autoFocus
                     value={renaming}
-                    aria-label={gt("Bot name")}
+                    aria-label={gt`Bot name`}
                     onChange={(event) => setRenaming(event.target.value)}
                     onFocus={(event) => event.currentTarget.select()}
                     onKeyDown={(event) => {
@@ -589,7 +582,7 @@ export function BotRow({
                   action={
                     <button
                       type="button"
-                      aria-label={gt("Settings for {name}", { name: bot.agent.name })}
+                      aria-label={gt`Settings for ${{ name: bot.agent.name }}`}
                       className={sidebarListRowActionClassName(tasksMenuOpen)}
                       onClick={onSettings}
                     >
@@ -605,7 +598,7 @@ export function BotRow({
                         <TaskThreadTasksButton
                           environmentId={environmentId}
                           threadId={bot.threadId}
-                          label={gt("Tasks for {name}", { name: bot.agent.name })}
+                          label={gt`Tasks for ${{ name: bot.agent.name }}`}
                           className={sidebarListRowExtraActionClassName(tasksMenuOpen)}
                           onOpenChange={setTasksMenuOpen}
                         />
@@ -623,7 +616,7 @@ export function BotRow({
             entry === "settings" ? (
               <MenuItem key={entry} onClick={onSettings}>
                 <SettingsIcon />
-                {gt("Settings")}
+                {gt`Settings`}
               </MenuItem>
             ) : (
               <TaskThreadTasksSubmenu

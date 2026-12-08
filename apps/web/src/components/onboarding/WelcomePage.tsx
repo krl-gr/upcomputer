@@ -70,6 +70,7 @@ import {
   type OnboardingProjectGroup,
   splitOnboardingProjectPath,
 } from "../../onboarding/projectImport.logic";
+import {
   groupWelcomeAgents,
   isBrokenVersion,
   isFirstClassAgentDriver,
@@ -437,13 +438,11 @@ function TelemetryNotice({ environmentId }: { readonly environmentId: Environmen
   const telemetryOff =
     managedTelemetryOffMessage(useManagedPolicy(environmentId), messages) ??
     (preference?.lockedBy === "policy"
-      ? gt("Your organization turned off anonymous usage data.")
+      ? gt`Your organization turned off anonymous usage data.`
       : preference?.lockedBy === "environment"
-        ? gt(
-            "Anonymous usage data is turned off by the UPCOMPUTER_TELEMETRY_ENABLED environment variable.",
-          )
+        ? gt`Anonymous usage data is turned off by the UPCOMPUTER_TELEMETRY_ENABLED environment variable.`
         : preference?.enabled === false
-          ? gt("Anonymous usage data is off.")
+          ? gt`Anonymous usage data is off.`
           : undefined);
   return (
     <p className="mt-auto pt-12 text-2xs leading-relaxed text-muted-foreground/70">

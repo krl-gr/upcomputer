@@ -145,7 +145,7 @@ export const ThreadHeaderProjects = memo(function ThreadHeaderProjects(props: {
   const headerProjects = ownProject ? [ownProject, ...linkedProjects] : linkedProjects;
   const label =
     headerProjects.length === 0
-      ? gt("No project")
+      ? gt`No project`
       : headerProjects.map((project) => project.title).join(", ");
   const hiddenProjectCount = headerProjects.length - MAX_HEADER_ICONS;
   const singleProject = headerProjects.length === 1 ? headerProjects[0] : undefined;
@@ -173,7 +173,7 @@ export const ThreadHeaderProjects = memo(function ThreadHeaderProjects(props: {
                       className="inline-flex min-w-0 max-w-full cursor-pointer items-center gap-1.5 rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring aria-expanded:text-foreground"
                     />
                   }
-                  aria-label={gt("Projects: {projects}", { projects: label })}
+                  aria-label={gt`Projects: ${{ projects: label }}`}
                   data-thread-header-projects=""
                 />
               }
@@ -197,13 +197,13 @@ export const ThreadHeaderProjects = memo(function ThreadHeaderProjects(props: {
           </Tooltip>
           <ComboboxPopup align="start" side="bottom" anchor={triggerRef} className="w-72">
             <ComboboxSearchInput
-              aria-label={gt("Search projects")}
-              placeholder={gt("Search projects")}
+              aria-label={gt`Search projects`}
+              placeholder={gt`Search projects`}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
             <ComboboxEmpty>
-              {menuProjects.length === 0 ? gt("No projects yet.") : gt("No matching projects.")}
+              {menuProjects.length === 0 ? gt`No projects yet.` : gt`No matching projects.`}
             </ComboboxEmpty>
             <ComboboxList className="max-h-64">
               {filteredIds.map((id) => {

@@ -352,6 +352,7 @@ type WorkEntryRowProps = {
 
 export const SimpleWorkEntryRow = memo(function SimpleWorkEntryRow(props: WorkEntryRowProps) {
   const item = props.workEntry.projectedItem?.item;
+  const ctx = use(TimelineRowCtx);
   if (
     item?.type === "notification" &&
     item.runId === null &&
@@ -375,7 +376,6 @@ export const SimpleWorkEntryRow = memo(function SimpleWorkEntryRow(props: WorkEn
   if (item?.type !== "notification" || childThreadId === undefined) {
     return <WorkEntryLogRow {...props} />;
   }
-  const ctx = use(TimelineRowCtx);
   return (
     <SubagentNotificationLink
       parentRef={scopeThreadRef(ctx.activeThreadEnvironmentId, item.threadId)}
@@ -602,11 +602,11 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
               >
                 {action === "retry" ? <RotateCcwIcon aria-hidden /> : null}
                 {action === "switch_model"
-                  ? gt("Switch provider or model")
+                  ? gt`Switch provider or model`
                   : action === "open_settings" || action === "open_bot_settings"
-                    ? gt("Open settings")
+                    ? gt`Open settings`
                     : // Retry sends now; the label already says when the limit resets.
-                      gt("Retry")}
+                      gt`Retry`}
               </Button>
             ))}
           </div>

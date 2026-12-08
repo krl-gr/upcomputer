@@ -1,4 +1,4 @@
-import { useGT } from "gt-react";
+import { n, part, plural, useGT } from "gt-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDroppable } from "@dnd-kit/core";
 
@@ -82,7 +82,7 @@ export function TaskList(props: {
   }, [moving, props.activeTasks, props.selectMode, results, hiddenActive, lastId]);
   const createNear = async (task: PlannerTask, where: "above" | "below") => {
     await store.createTask({
-      title: routine ? gt("New routine") : gt("New task"),
+      title: routine ? gt`New routine` : gt`New task`,
       description: "",
       projectId: task.projectId,
       kind,
@@ -111,19 +111,17 @@ export function TaskList(props: {
           {firstPageLoading ? null : empty ? (
             props.showArchived ? (
               <ListEmptyState
-                title={
-                  routine ? gt("No done or archived routines") : gt("No done or archived tasks")
-                }
+                title={routine ? gt`No done or archived routines` : gt`No done or archived tasks`}
               />
             ) : routine ? (
               <ListEmptyState
-                title={gt("No routines yet")}
-                hint={gt("Click + to add a habit or chore that repeats on a schedule.")}
+                title={gt`No routines yet`}
+                hint={gt`Click + to add a habit or chore that repeats on a schedule.`}
               />
             ) : (
               <ListEmptyState
-                title={gt("No tasks yet")}
-                hint={gt("Click + to add one, or ask any thread to plan the work for you.")}
+                title={gt`No tasks yet`}
+                hint={gt`Click + to add one, or ask any thread to plan the work for you.`}
               />
             )
           ) : (
@@ -149,7 +147,7 @@ export function TaskList(props: {
                 disabled={status === "LoadingMore"}
                 onClick={props.tasks.loadMore}
               >
-                {status === "LoadingMore" ? gt("Loading…") : gt("Load more")}
+                {status === "LoadingMore" ? gt`Loading…` : gt`Load more`}
               </Button>
             </div>
           ) : null}
@@ -161,23 +159,23 @@ export function TaskList(props: {
         {menu ? (
           <>
             <MenuItem onClick={() => void createNear(menu.task, "above")}>
-              {routine ? gt("Create routine above") : gt("Create task above")}
+              {routine ? gt`Create routine above` : gt`Create task above`}
             </MenuItem>
             <MenuItem
               disabled={hiddenActive && menu.task.id === lastId}
               onClick={() => void createNear(menu.task, "below")}
             >
-              {routine ? gt("Create routine below") : gt("Create task below")}
+              {routine ? gt`Create routine below` : gt`Create task below`}
             </MenuItem>
             <MenuItem onClick={() => void store.reorder([menu.task.id], {})}>
-              {gt("Move to top")}
+              {gt`Move to top`}
             </MenuItem>
             <MenuItem onClick={() => setMoving([menu.task.id])}>
-              {routine ? gt("Move below another routine") : gt("Move below another task")}
+              {routine ? gt`Move below another routine` : gt`Move below another task`}
             </MenuItem>
             <MenuSeparator />
             <MenuItem variant="destructive" onClick={() => setDeleting([menu.task.id])}>
-              {routine ? gt("Delete routine") : gt("Delete task")}
+              {routine ? gt`Delete routine` : gt`Delete task`}
             </MenuItem>
           </>
         ) : null}
@@ -200,19 +198,15 @@ export function TaskList(props: {
         open={deleting !== null}
         title={
           deleting?.length === 1
-            ? gt("Delete task")
-            : gt("{count, plural, one {Delete # task} other {Delete # tasks}}", {
-                count: deleting?.length ?? 0,
-              })
+            ? gt`Delete task`
+            : gt`${plural({ count: deleting?.length ?? 0 }, { one: part`Delete ${n} task`, other: part`Delete ${n} tasks` })}`
         }
         description={
           deleting?.length === 1
             ? deletingTitle !== undefined
-              ? gt('"{title}" and its schedule are deleted. This cannot be undone.', {
-                  title: deletingTitle,
-                })
-              : gt("This task and its schedule are deleted. This cannot be undone.")
-            : gt("The selected tasks and their schedules are deleted. This cannot be undone.")
+              ? gt`"${{ title: deletingTitle }}" and its schedule are deleted. This cannot be undone.`
+              : gt`This task and its schedule are deleted. This cannot be undone.`
+            : gt`The selected tasks and their schedules are deleted. This cannot be undone.`
         }
         onOpenChange={(open) => {
           if (!open) setDeleting(null);

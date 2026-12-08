@@ -178,7 +178,7 @@ export function DraftHeroHeadline({
   const pickerItems: readonly PickerItem[] = useOrderWhileOpen(
     [
       ...(scratchWorkspaceRoot !== null && !isScratchDraft && showsDraftHeroNoProjectItem()
-        ? [{ value: NO_PROJECT_VALUE, label: gt("No project") }]
+        ? [{ value: NO_PROJECT_VALUE, label: gt`No project` }]
         : []),
       ...menuEntries.map(({ group }) => ({ value: group.projectKey, label: group.displayName })),
       { value: ADD_PROJECT_VALUE, label: gt`Add project` },
@@ -357,9 +357,7 @@ export function DraftHeroHeadline({
           }
         >
           <DraftProjectName
-            value={
-              isScratchDraft ? gt("No project") : (resolvedProjectTitle ?? gt("Choose a project"))
-            }
+            value={isScratchDraft ? gt`No project` : (resolvedProjectTitle ?? gt`Choose a project`)}
             singleLine
           />
         </TooltipTrigger>

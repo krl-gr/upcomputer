@@ -1,6 +1,7 @@
 import type { EnvironmentConnectionPresentation } from "@t3tools/client-runtime/connection";
 import type { BackgroundNotice, DesktopUpdateState, EnvironmentId } from "@t3tools/contracts";
 import type { useGT } from "gt-react";
+import { n, part as gtPart, plural } from "gt-react";
 
 import { APP_BASE_NAME } from "../branding";
 import type { UpdateEverythingRun } from "../components/sidebar/updateEverything.logic";
@@ -166,34 +167,27 @@ export function describeSidebarNotificationsButton(
   // Lowercase phrases in a list; the first letter of the list is capitalized.
   const parts = [
     severities.length > 0
-      ? gt("{count, plural, one {# notification} other {# notifications}}", {
-          count: severities.length,
-        })
+      ? gt`${plural({ count: severities.length }, { one: gtPart`${n} notification`, other: gtPart`${n} notifications` })}`
       : null,
-    updateFailed ? gt("update failed") : null,
+    updateFailed ? gt`update failed` : null,
     update.kind === "available"
-      ? gt("update available")
+      ? gt`update available`
       : update.kind === "ready"
-        ? gt("update ready")
+        ? gt`update ready`
         : update.kind === "downloading"
           ? update.percent === null
-            ? gt("downloading update")
-            : gt("downloading update {percent}%", { percent: Math.floor(update.percent) })
+            ? gt`downloading update`
+            : gt`downloading update ${{ percent: Math.floor(update.percent) }}%`
           : null,
     instructionUpdates > 0
-      ? gt(
-          "{count, plural, one {{count} instruction update} other {{count} instruction updates}}",
-          {
-            count: instructionUpdates,
-          },
-        )
+      ? gt`${plural({ count: instructionUpdates }, { one: gtPart`${{ count: instructionUpdates }} instruction update`, other: gtPart`${{ count: instructionUpdates }} instruction updates` })}`
       : null,
-    survey ? gt("survey") : null,
+    survey ? gt`survey` : null,
   ].filter((part) => part !== null);
   const label = parts.join(", ");
   return {
     dot,
-    label: label === "" ? gt("Notifications") : `${label[0]!.toUpperCase()}${label.slice(1)}`,
+    label: label === "" ? gt`Notifications` : `${label[0]!.toUpperCase()}${label.slice(1)}`,
   };
 }
 
@@ -213,57 +207,55 @@ export function describeAppUpdateCard(
   if (getDesktopUpdateDisabledReason(state)) return null;
   const downloadedVersion = getDesktopUpdateDownloadedVersion(state);
   const version =
-    downloadedVersion ?? gt("update", { $context: "stands in for an unknown version number" });
+    downloadedVersion ?? gt({ context: "stands in for an unknown version number" })`update`;
   const failed = (title: string, cardAction: AppUpdateCard["action"]): AppUpdateCard => ({
     kind: "failed",
     title,
-    detail: state.message ?? gt("Try again in a moment."),
+    detail: state.message ?? gt`Try again in a moment.`,
     action: cardAction,
   });
   if (state.status === "downloading") {
     return {
       kind: "downloading",
-      title: gt("Downloading {appName} {version}", { appName: APP_BASE_NAME, version }),
+      title: gt`Downloading ${{ appName: APP_BASE_NAME }} ${{ version }}`,
       detail:
         state.downloadPercent === null
-          ? gt("Starting the download")
-          : gt("{percent}% downloaded", { percent: Math.floor(state.downloadPercent) }),
+          ? gt`Starting the download`
+          : gt`${{ percent: Math.floor(state.downloadPercent) }}% downloaded`,
       action: null,
     };
   }
   if (action === "install") {
     if (state.status === "error" && state.errorContext === "install") {
-      return failed(gt("Could not install {version}", { version }), "install");
+      return failed(gt`Could not install ${{ version }}`, "install");
     }
     if (state.notAppliedVersion !== undefined && state.notAppliedVersion === downloadedVersion) {
       return {
         kind: "failed",
-        title: gt("Update {version} did not apply", { version }),
-        detail: gt("You still have {currentVersion}. Restart to try again.", {
-          currentVersion: state.currentVersion,
-        }),
+        title: gt`Update ${{ version }} did not apply`,
+        detail: gt`You still have ${{ currentVersion: state.currentVersion }}. Restart to try again.`,
         action: "install",
       };
     }
     return {
       kind: "ready",
-      title: gt("{appName} {version} is ready", { appName: APP_BASE_NAME, version }),
-      detail: gt("Restart to finish updating."),
+      title: gt`${{ appName: APP_BASE_NAME }} ${{ version }} is ready`,
+      detail: gt`Restart to finish updating.`,
       action: "install",
     };
   }
   if (action === "download") {
     if (state.status === "error") {
-      return failed(gt("Could not download {version}", { version }), "download");
+      return failed(gt`Could not download ${{ version }}`, "download");
     }
     return {
       kind: "available",
       title: `${APP_BASE_NAME} ${version}`,
-      detail: gt("You have {currentVersion}", { currentVersion: state.currentVersion }),
+      detail: gt`You have ${{ currentVersion: state.currentVersion }}`,
       action: "download",
     };
   }
-  if (state.status === "error") return failed(gt("Could not check for updates"), "check");
+  if (state.status === "error") return failed(gt`Could not check for updates`, "check");
   return null;
 }
 
@@ -314,22 +306,20 @@ export function describeUpdateRun(
   readonly title: string;
   readonly detail: string;
 } {
-  const running = (detail: string) => ({ title: gt("Updating everything"), detail });
+  const running = (detail: string) => ({ title: gt`Updating everything`, detail });
   if (run.phase === "countdown") {
-    return running(gt("{appName} restarts to finish updating.", { appName: APP_BASE_NAME }));
+    return running(gt`${{ appName: APP_BASE_NAME }} restarts to finish updating.`);
   }
   if (run.phase === "installing") {
-    return running(gt("Restarting {appName}.", { appName: APP_BASE_NAME }));
+    return running(gt`Restarting ${{ appName: APP_BASE_NAME }}.`);
   }
   if (updateRunFailed(run)) {
-    return { title: gt("Update everything failed"), detail: gt("Some updates did not finish.") };
+    return { title: gt`Update everything failed`, detail: gt`Some updates did not finish.` };
   }
   if (run.machines.some((machine) => machine.result === null)) {
     return running(
-      run.phase === "providers" ? gt("Updating provider CLIs first.") : gt("Updating servers."),
+      run.phase === "providers" ? gt`Updating provider CLIs first.` : gt`Updating servers.`,
     );
   }
-  return running(
-    run.localVersion === null ? gt("Finishing up.") : gt("Downloading the app update."),
-  );
+  return running(run.localVersion === null ? gt`Finishing up.` : gt`Downloading the app update.`);
 }

@@ -67,7 +67,7 @@ export function ThreadHeader(props: {
     : props.hasThreadCwd
       ? [
           {
-            accessibilityLabel: filesVisible ? gt("Close files") : gt("Open files"),
+            accessibilityLabel: filesVisible ? gt`Close files` : gt`Open files`,
             icon: "folder",
             selected: filesVisible,
             disabled: !props.gitControls.canOpenFiles,

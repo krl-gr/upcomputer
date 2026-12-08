@@ -152,7 +152,7 @@ function SidebarFabLayout(props: AndroidHomeFabLayoutProps) {
               key={`${appearance.baseFontSize}:${fontScale}:${floatingWidth}`}
               size={size}
               expanded={floatingTabsEnabled && !aboveCapsule ? false : expanded}
-              label={gt("New", { $context: "button that offers a new chat, bot or task" })}
+              label={gt({ context: "button that offers a new chat, bot or task" })`New`}
               onPress={openMenu}
               className="absolute"
               style={[

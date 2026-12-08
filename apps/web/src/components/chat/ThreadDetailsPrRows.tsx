@@ -99,7 +99,7 @@ function ThreadDetailsPrRows({
   const gt = useGT();
   const expanded = useThreadDetailsExpanded(threadRef, "pullRequests");
   const watch = useAtomCommand(threadEnvironment.watchPullRequest, {
-    failureToast: gt("Couldn't update the pull request link"),
+    failureToast: gt`Couldn't update the pull request link`,
   });
   const stopWatching = (link: ThreadPullRequestLink | null) =>
     link?.watch === undefined

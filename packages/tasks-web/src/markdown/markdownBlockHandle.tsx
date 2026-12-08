@@ -17,7 +17,7 @@ function BlockHandle(props: { readonly onAdd: () => void }) {
       <button
         type="button"
         className="flex size-5 items-center justify-center rounded-sm hover:bg-accent hover:text-foreground"
-        aria-label={gt("Add a block below")}
+        aria-label={gt`Add a block below`}
         onPointerDown={(event) => event.preventDefault()}
         onClick={(event) => {
           event.preventDefault();

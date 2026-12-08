@@ -30,7 +30,7 @@ export function SidebarGroupHeader(props: {
         accessibilityRole="button"
         accessibilityState={{ expanded: props.open }}
         accessibilityLabel={title}
-        accessibilityHint={props.open ? gt("Hides the group") : gt("Shows the group")}
+        accessibilityHint={props.open ? gt`Hides the group` : gt`Shows the group`}
         onPress={props.onToggle}
         hitSlop={8}
         className={cn(

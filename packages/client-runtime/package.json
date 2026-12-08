@@ -76,6 +76,10 @@
       "types": "./src/workflows.ts",
       "default": "./src/workflows.ts"
     },
+    "./gtFallback": {
+      "types": "./src/gtFallback.ts",
+      "default": "./src/gtFallback.ts"
+    },
     "./locales": {
       "types": "./src/locales.ts",
       "default": "./src/locales.ts"

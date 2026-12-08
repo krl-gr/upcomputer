@@ -77,6 +77,7 @@ interface CodexSetupSectionProps {
     options?: { readonly restore?: boolean },
   ) => void;
   readonly autoStart?: boolean;
+  readonly displayName?: string | undefined;
   readonly onAutoStartConsumed?: () => void;
   readonly onSignInCancelled?: (() => void) | undefined;
   /** Onboarding telemetry for the managed "Continue with ChatGPT" button. */
@@ -125,23 +126,23 @@ export function CodexSetupSection(props: CodexSetupSectionProps) {
                   Signed in as{" "}
                   <RedactedSensitiveText
                     value={props.provider.auth.email.trim()}
-                    ariaLabel={gt("Toggle account email visibility")}
-                    revealTooltip={gt("Click to reveal email")}
-                    hideTooltip={gt("Click to hide email")}
+                    ariaLabel={gt`Toggle account email visibility`}
+                    revealTooltip={gt`Click to reveal email`}
+                    hideTooltip={gt`Click to hide email`}
                     className="break-all"
                   />
                   .
                 </T>
               </>
             ) : (
-              gt("Connected with your Codex CLI.")
+              gt`Connected with your Codex CLI.`
             )
           ) : existingChecking ? (
-            gt("Checking your Codex CLI...")
+            gt`Checking your Codex CLI...`
           ) : props.provider?.installed ? (
             existingSummary.headline
           ) : (
-            gt("Code with your ChatGPT subscription.")
+            gt`Code with your ChatGPT subscription.`
           )
         }
         control={
@@ -210,7 +211,7 @@ export function CodexSetupSection(props: CodexSetupSectionProps) {
           }
         />
       ) : (
-        <SettingsRow title={gt("ChatGPT account")} description={gt("Preparing sign-in.")} />
+        <SettingsRow title={gt`ChatGPT account`} description={gt`Preparing sign-in.`} />
       )
     ) : (
       <ManagedCodexSetup
@@ -876,7 +877,7 @@ function ManagedCodexSetup({
       logoutWarning ??
       error ??
       (statusUnreadable
-        ? gt("Could not read setup status. Reconnect and try again.")
+        ? gt`Could not read setup status. Reconnect and try again.`
         : installation?.phase === "failed"
           ? installation.message
           : null);
@@ -895,16 +896,16 @@ function ManagedCodexSetup({
                     Signed in as{" "}
                     <RedactedSensitiveText
                       value={provider.auth.email.trim()}
-                      ariaLabel={gt("Toggle account email visibility")}
-                      revealTooltip={gt("Click to reveal email")}
-                      hideTooltip={gt("Click to hide email")}
+                      ariaLabel={gt`Toggle account email visibility`}
+                      revealTooltip={gt`Click to reveal email`}
+                      hideTooltip={gt`Click to hide email`}
                       className="break-all"
                     />
                     .
                   </T>
                 </>
               ) : (
-                gt("Connected to ChatGPT.")
+                gt`Connected to ChatGPT.`
               )
             ) : callbackCompletion && !needsManualCallback ? (
               <CodexSignInDescription
@@ -921,7 +922,7 @@ function ManagedCodexSetup({
             ) : authActive || auth?.phase === "failed" || auth?.phase === "cancelled" ? (
               accountDescription
             ) : (
-              gt("Code with your ChatGPT subscription.")
+              gt`Code with your ChatGPT subscription.`
             )
           }
           control={
@@ -949,10 +950,10 @@ function ManagedCodexSetup({
                 }}
               >
                 {installActive || pending
-                  ? gt("Setting up...")
+                  ? gt`Setting up...`
                   : hasSavedAccount
-                    ? gt("Reconnect account")
-                    : gt("Continue with ChatGPT")}
+                    ? gt`Reconnect account`
+                    : gt`Continue with ChatGPT`}
               </ChatGptConnectionButton>
             )
           }

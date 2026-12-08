@@ -1179,8 +1179,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const firstRunAgentPlaceholder =
     firstRunAgentStatus?.kind === "preparing"
       ? firstRunAgentStatus.slow
-        ? gt("Still starting your agent. The first start can take a minute or two.")
-        : gt("Setting up your agent. This takes a moment the first time.")
+        ? gt`Still starting your agent. The first start can take a minute or two.`
+        : gt`Setting up your agent. This takes a moment the first time.`
       : firstRunAgentStatus?.kind === "failed"
         ? firstRunAgentStatus.message
         : null;
@@ -1229,7 +1229,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const providerSendBlockReason =
     getAntigravitySendBlockReason(selectedProviderEntry?.snapshot, selectedModel, m) ??
     (selectedProviderEntry?.driverKind === "opencode" && selectedModel.trim().length === 0
-      ? gt("Choose an OpenCode model before sending.")
+      ? gt`Choose an OpenCode model before sending.`
       : null);
   const sendDisabledReason =
     externalSendDisabledReason ??
@@ -3029,12 +3029,10 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         className="shrink-0"
       >
         {firstRunAgentStatus.slow
-          ? gt("Still starting your agent…")
+          ? gt`Still starting your agent…`
           : firstRunAgentStatus.progress === null
-            ? gt("Setting up your agent…")
-            : gt("Setting up your agent… {percent}%", {
-                percent: Math.round(firstRunAgentStatus.progress * 100),
-              })}
+            ? gt`Setting up your agent…`
+            : gt`Setting up your agent… ${{ percent: Math.round(firstRunAgentStatus.progress * 100) }}%`}
       </ComposerControl>
     ) : firstRunAgentStatus?.kind === "failed" ? (
       <>
@@ -3046,7 +3044,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           className="shrink-0"
         >
           <RefreshCwIcon className="size-4" />
-          {firstRunAgent.retrying ? gt("Retrying…") : gt("Retry")}
+          {firstRunAgent.retrying ? gt`Retrying…` : gt`Retry`}
         </ComposerControl>
         <ComposerControl
           type="button"
@@ -3059,7 +3057,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           }}
           className="shrink-0"
         >
-          {gt("Connect another agent")}
+          {gt`Connect another agent`}
         </ComposerControl>
       </>
     ) : null;
@@ -3732,8 +3730,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const onComposerDropInsertRejected = () => {
     toastManager.add({
       type: "error",
-      title: gt("Unable to add to chat"),
-      description: gt("The composer is busy; try again once it is ready."),
+      title: gt`Unable to add to chat`,
+      description: gt`The composer is busy; try again once it is ready.`,
     });
   };
   const insertTaskQuotesAtEnd = (tasks: ReadonlyArray<ComposerTaskDragData>): boolean => {

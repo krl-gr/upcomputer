@@ -112,7 +112,7 @@ export function TaskMarkdown(props: {
       />
       <FilePreviewModal source={expandedFile} onRequestClose={() => setExpandedFile(null)} />
       {props.markdown.trim() === "" ? (
-        <Text className="text-sm text-foreground-muted">{gt("Nothing here yet.")}</Text>
+        <Text className="text-sm text-foreground-muted">{gt`Nothing here yet.`}</Text>
       ) : null}
     </>
   );

@@ -158,7 +158,7 @@ export function isProviderSettingsUpdateCandidate(
   );
 }
 
-function hasOneClickUpdateProviderCandidate(
+export function hasOneClickUpdateProviderCandidate(
   candidate: ProviderUpdateCandidate,
   providers: ReadonlyArray<ServerProvider>,
 ): boolean {

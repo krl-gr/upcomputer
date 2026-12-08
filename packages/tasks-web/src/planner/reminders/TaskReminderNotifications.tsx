@@ -1,4 +1,5 @@
-import { gtFallback, useGT, useLocale } from "gt-react";
+import { useGT, useLocale } from "gt-react";
+import { gtFallback } from "@t3tools/client-runtime/gtFallback";
 import { useEffect, useEffectEvent, useMemo } from "react";
 import { BellIcon } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
@@ -32,13 +33,13 @@ function reminderBody(
   locale?: string,
 ): string {
   const time = formatTime(reminder.startTime, locale);
-  if (reminder.date === todayKey()) return gt("Starts at {time}", { time });
+  if (reminder.date === todayKey()) return gt`Starts at ${{ time }}`;
   const day = dateOfKey(reminder.date).toLocaleDateString(locale, {
     weekday: "short",
     month: "short",
     day: "numeric",
   });
-  return gt("Starts {day} at {time}", { day, time });
+  return gt`Starts ${{ day }} at ${{ time }}`;
 }
 
 /**
@@ -65,7 +66,7 @@ function EnvironmentReminders(props: {
   // An effect event, so the translations are current without re-subscribing.
   const reminderText = useEffectEvent((reminder: TaskReminder) => ({
     body: reminderBody(reminder, gt, locale),
-    open: gt("Open", { $context: "button that opens the reminded task" }),
+    open: gt({ context: "button that opens the reminded task" })`Open`,
   }));
 
   useEffect(() => {

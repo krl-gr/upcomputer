@@ -59,12 +59,12 @@ export function BotsSection(props: {
   return (
     <View>
       <SidebarGroupHeader
-        title={gt("Bots", { $context: "list section with the computer's bots" })}
+        title={gt({ context: "list section with the computer's bots" })`Bots`}
         open={open}
         onToggle={() => toggleSidebarGroup("bots")}
         action={{
           icon: "plus",
-          label: gt("New bot"),
+          label: gt`New bot`,
           // A new bot goes to the first computer shown, as the desktop's goes to its own.
           onPress: () =>
             navigation.navigate("BotSettings", {
@@ -87,28 +87,26 @@ export function BotsSection(props: {
           {loading ? (
             <View className="flex-row items-center gap-2 px-5 py-2">
               <AppActivityIndicator size="small" colorClassName="accent-icon-muted" />
-              <Text className="text-sm text-foreground-muted">{gt("Loading bots…")}</Text>
+              <Text className="text-sm text-foreground-muted">{gt`Loading bots…`}</Text>
             </View>
           ) : null}
           {!loading && bots.length === 0 && failed.length === 0 ? (
             <Text className="px-5 py-2 text-sm text-foreground-muted">
-              {props.projectRefs ? gt("No bots in this project") : gt("No bots yet")}
+              {props.projectRefs ? gt`No bots in this project` : gt`No bots yet`}
             </Text>
           ) : null}
           {failed.map((section) => (
             <Pressable
               key={section.environmentId}
               accessibilityRole="button"
-              accessibilityHint={gt("Loads the bots again")}
+              accessibilityHint={gt`Loads the bots again`}
               onPress={botLists.refreshShown}
               className="gap-0.5 px-5 py-2 active:opacity-60"
             >
               <Text className="text-sm text-foreground">
-                {gt("Bots didn't load on {computer}", {
-                  computer: label(section.environmentId) ?? gt("this computer"),
-                })}
+                {gt`Bots didn't load on ${{ computer: label(section.environmentId) ?? gt`this computer` }}`}
               </Text>
-              <Text className="text-xs text-foreground-muted">{gt("Tap to try again.")}</Text>
+              <Text className="text-xs text-foreground-muted">{gt`Tap to try again.`}</Text>
             </Pressable>
           ))}
         </>
@@ -137,7 +135,7 @@ function BotRow(props: {
   const tone = status === null ? null : BOT_STATUS_TONES[status.kind];
   const statusText =
     tone === null
-      ? gt("Idle", { $context: "bot status, nothing running" })
+      ? gt({ context: "bot status, nothing running" })`Idle`
       : status?.detail
         ? messages(BOT_STATUS_DETAILS[status.detail])
         : messages(tone.label);
@@ -163,15 +161,15 @@ function BotRow(props: {
       fullSwipeWidth={width - 32}
       onDelete={() => undefined}
       primaryAction={{
-        accessibilityLabel: gt("Tasks for {name}", { name: bot.agent.name }),
+        accessibilityLabel: gt`Tasks for ${{ name: bot.agent.name }}`,
         icon: "up.circle-check",
-        label: gt("Tasks"),
+        label: gt`Tasks`,
         onPress: openTasks,
       }}
       secondaryAction={{
-        accessibilityLabel: gt("Settings for {name}", { name: bot.agent.name }),
+        accessibilityLabel: gt`Settings for ${{ name: bot.agent.name }}`,
         icon: "up.settings",
-        label: gt("Settings"),
+        label: gt`Settings`,
         onPress: openSettings,
       }}
       threadTitle={bot.agent.name}
@@ -181,8 +179,8 @@ function BotRow(props: {
           shouldOpenOnLongPress
           title={bot.agent.name}
           actions={[
-            { id: "tasks", title: gt("Tasks"), image: "checkmark.circle" },
-            { id: "settings", title: gt("Settings"), image: "gearshape" },
+            { id: "tasks", title: gt`Tasks`, image: "checkmark.circle" },
+            { id: "settings", title: gt`Settings`, image: "gearshape" },
           ]}
           onPressAction={({ nativeEvent }) => {
             if (nativeEvent.event === "tasks") openTasks();
@@ -197,14 +195,12 @@ function BotRow(props: {
               statusText,
               props.computer,
               runCounts.length > 0
-                ? gt("Runs: {counts}", {
-                    counts: runCounts.map((count) => `${count.label} ${count.count}`).join(", "),
-                  })
+                ? gt`Runs: ${{ counts: runCounts.map((count) => `${count.label} ${count.count}`).join(", ") }}`
                 : null,
             ]
               .filter(Boolean)
               .join(", ")}
-            accessibilityHint={gt("Opens the bot's chat")}
+            accessibilityHint={gt`Opens the bot's chat`}
             onPress={() => {
               close();
               openChat();

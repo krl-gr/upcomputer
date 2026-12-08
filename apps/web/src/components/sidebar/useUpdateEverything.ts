@@ -129,7 +129,7 @@ export function useUpdateEverything(
         label: server.serverLabel,
         reason: stillUpToDate(server)
           ? resolve(SERVER_UP_TO_DATE_NOTE)
-          : gt("Update it on that machine"),
+          : gt`Update it on that machine`,
       })),
   ];
   // Track-only hosts save a setting and restart nothing, so they are neither listed nor counted.

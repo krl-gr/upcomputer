@@ -33,7 +33,7 @@ export function useProductPanelSurfacePaletteItems(): CommandPaletteActionItem[]
       kind: "action",
       value: `action:open-panel-surface:${surface.id}`,
       searchTerms: [label, "panel", "side panel", "open"],
-      title: gt("Open {label} in the panel", { label }),
+      title: gt`Open ${{ label }} in the panel`,
       icon: <Icon className={ITEM_ICON_CLASS} />,
       run: async () => {
         const ref = chatRef(target);
