@@ -5621,6 +5621,58 @@ describe("OpenCodeAdapterV2", () => {
     }).pipe(Effect.provide(Layer.merge(IdAllocator.layer, McpProviderSessions.layer))),
   );
 
+  it.effect.each(["silent", "heartbeating"] as const)(
+    "fails a turn only when its event stream goes 45 seconds without a heartbeat (%s)",
+    (stream) =>
+      Effect.gen(function* () {
+        const nativeEvents = asyncEventStream();
+        const nativeSessionId = `native-opencode-${stream}-events`;
+        const harness = yield* makeOpenCodeRuntimeHarness(`${stream}-events`, nativeSessionId, {
+          event: {
+            subscribe: async (_input: unknown, options: { signal?: AbortSignal }) => {
+              options.signal?.addEventListener("abort", () => nativeEvents.close(), { once: true });
+              return { stream: nativeEvents.stream };
+            },
+          },
+          session: {
+            create: async () => ({
+              data: { id: nativeSessionId, time: { created: 1, updated: 1 } },
+            }),
+            promptAsync: async () => ({ data: true }),
+          },
+        });
+        const heartbeat = () =>
+          Effect.promise(() => nativeEvents.push({ type: "server.heartbeat", properties: {} }));
+        yield* harness.startTurn();
+        const terminal = yield* harness.events.pipe(
+          Stream.filter((event) => event.type === "turn.terminal"),
+          Stream.runHead,
+          Effect.forkScoped,
+        );
+        yield* heartbeat();
+
+        if (stream === "heartbeating") {
+          for (let tick = 0; tick < 30; tick += 1) {
+            yield* TestClock.adjust("10 seconds");
+            yield* heartbeat();
+          }
+          yield* TestClock.adjust("40 seconds");
+          assert.isUndefined(terminal.pollUnsafe(), "a long turn that heartbeats keeps running");
+          return;
+        }
+
+        yield* TestClock.adjust("44 seconds");
+        assert.isUndefined(terminal.pollUnsafe(), "silence under 45 seconds is not a failure");
+        yield* TestClock.adjust("1 second");
+        const ended = Option.getOrThrow(yield* Fiber.join(terminal));
+        assert.equal(ended.type, "turn.terminal");
+        if (ended.type !== "turn.terminal") return;
+        assert.equal(ended.status, "failed");
+        assert.equal(ended.threadDisposition, "broken");
+        assert.include(ended.failure?.message, "it stopped responding for 45 seconds");
+      }).pipe(Effect.provide(Layer.merge(IdAllocator.layer, McpProviderSessions.layer))),
+  );
+
   it.effect("fails compaction when its response races stream termination", () =>
     Effect.gen(function* () {
       const nativeEvents = asyncEventStream();

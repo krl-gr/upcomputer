@@ -1,4 +1,4 @@
-import type { ColorValue, StyleProp, ViewStyle } from "react-native";
+import { StyleSheet, View, type ColorValue, type StyleProp, type ViewStyle } from "react-native";
 import Svg, { Circle, Ellipse, G, Line, Path, Rect } from "react-native-svg";
 import { withUniwind } from "uniwind";
 
@@ -50,12 +50,15 @@ export function UpIconView(props: UpIconProps) {
   const size = props.size ?? 24;
   const color = props.tintColor ?? "black";
   const icon: UpIconData = UP_ICONS[props.name];
-  return (
+  // react-native-svg applies style.transform to its inner path around (0,0), so a
+  // rotated icon draws outside its box. Transform a wrapping View instead.
+  const transformed = StyleSheet.flatten(props.style)?.transform !== undefined;
+  const svg = (
     <Svg
       width={size}
       height={size}
       viewBox={`0 0 ${GRID} ${GRID}`}
-      style={props.style}
+      style={transformed ? undefined : props.style}
       accessibilityLabel={props.accessibilityLabel}
       accessible={props.accessibilityLabel !== undefined}
       testID={props.testID}
@@ -80,6 +83,7 @@ export function UpIconView(props: UpIconProps) {
       </G>
     </Svg>
   );
+  return transformed ? <View style={props.style}>{svg}</View> : svg;
 }
 
 /** `SymbolView`'s props an `up.*` symbol name keeps when it draws an `UpIcon`. */

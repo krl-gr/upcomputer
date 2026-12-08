@@ -420,6 +420,7 @@ function AutomationSettings(props: {
             ariaLabel={gt("Automation name")}
             onChange={(name) => setForm({ ...form, name })}
             onBlur={() => commitText("name")}
+            autoFocus={automation === null}
           />
           {automation ? (
             <Menu>

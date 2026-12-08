@@ -149,6 +149,7 @@ import { withUniwind } from "uniwind";
 import { UpIconView, upIconProps } from "../up-icons/UpIcon";
 import { IconFilterCircleFilled } from "./IconFilterCircleFilled.android";
 import { upIconOfSymbol, type UpSymbolName } from "../up-icons/upSymbol";
+import { upIconOfAndroidSymbol } from "../up-icons/upAndroidSymbol";
 
 const ANDROID_ICON_BY_SF_SYMBOL = {
   plusminus: IconPlusMinus,
@@ -381,7 +382,7 @@ export function isAppSymbolName(name: string): name is Extract<AppSymbolName, st
 function AppSymbolView(props: AppSymbolViewProps) {
   const materialName = typeof props.name === "string" ? undefined : props.name.android;
   const sfSymbol = typeof props.name === "string" ? props.name : props.name.ios;
-  const upIcon = upIconOfSymbol(sfSymbol);
+  const upIcon = upIconOfSymbol(sfSymbol) ?? upIconOfAndroidSymbol(sfSymbol);
   if (upIcon) return <UpIconView {...upIconProps(props)} name={upIcon} />;
   const AndroidIcon =
     (materialName ? ANDROID_ICON_BY_MATERIAL_NAME[materialName] : undefined) ??

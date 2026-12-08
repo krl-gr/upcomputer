@@ -231,10 +231,8 @@ function AppBarView(props: AppBarProps & { readonly searchState?: SearchState })
       }
       trailing={
         menuView?.length || props.trailing || props.confirm || closeInspector ? (
+          // The iPhone's order, which UIKit lays from the corner inward.
           <>
-            {menuView}
-            {props.trailing}
-            {confirmButton}
             {closeInspector ? (
               <AndroidHeaderIconButton
                 accessibilityLabel={gt("Close inspector")}
@@ -242,6 +240,9 @@ function AppBarView(props: AppBarProps & { readonly searchState?: SearchState })
                 onPress={closeInspector}
               />
             ) : null}
+            {confirmButton}
+            {props.trailing}
+            {menuView ? [...menuView].reverse() : null}
           </>
         ) : undefined
       }
@@ -292,8 +293,8 @@ function AppBarView(props: AppBarProps & { readonly searchState?: SearchState })
               />
             )}
             {searchField}
-            {inline ? menuView : null}
             {inline ? confirmButton : null}
+            {inline && menuView ? [...menuView].reverse() : null}
           </View>
         </View>
       ) : (

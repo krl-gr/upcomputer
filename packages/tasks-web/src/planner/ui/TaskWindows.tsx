@@ -401,6 +401,7 @@ export function CreateTaskWindow(
             value={draft.title ?? ""}
             placeholder={kind === "routine" ? gt("Enter routine title") : gt("Enter task title")}
             onChange={(value) => updateDraft({ title: value })}
+            autoFocus
           />
           <Menu>
             <MenuTrigger
