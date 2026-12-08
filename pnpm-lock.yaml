@@ -1006,8 +1006,8 @@ importers:
         specifier: 1.2.0-beta.15
         version: 1.2.0-beta.15(patch_hash=ff8117509663fe1d5a07ef2648c324e80a9349b7d90401a00a591702615b8b30)
       open-computer-use:
-        specifier: 0.3.5
-        version: 0.3.5
+        specifier: 1.1.6
+        version: 1.1.6
       playwright-core:
         specifier: 1.64.1
         version: 1.64.1
@@ -1703,8 +1703,8 @@ importers:
         specifier: 4.1.6
         version: 4.1.6(patch_hash=c13237f64561426c002130285a9832acc5bb6ab42fd81e020b306429757ddda1)
       open-computer-use:
-        specifier: 0.3.5
-        version: 0.3.5
+        specifier: 1.1.6
+        version: 1.1.6
       playwright-core:
         specifier: 1.64.1
         version: 1.64.1
@@ -11711,8 +11711,9 @@ packages:
   oniguruma-to-es@4.3.6:
     resolution: {integrity: sha512-csuQ9x3Yr0cEIs/Zgx/OEt9iBw9vqIunAPQkx19R/fiMq2oGVTgcMqO/V3Ybqefr1TBvosI6jU539ksaBULJyA==}
 
-  open-computer-use@0.3.5:
-    resolution: {integrity: sha512-KKRY42by3yR+XPJiu6tk9wCn6lp0Y/dh1i8ap2SpW45hNSTej/hTPy1uquOLn/E4wF9hvPgProxmrsNj2FdpjQ==}
+  open-computer-use@1.1.6:
+    resolution: {integrity: sha512-5pQI14WrEl9l3E1xl1rZwCx9Ub1f2zj9kbcAiwl+fjgsuI6xGY4NtQNuM45FKjBTL4qALDyaH5pkKL1aqthtlg==}
+    engines: {node: '>=18'}
     hasBin: true
 
   open@10.2.0:
@@ -22775,7 +22776,7 @@ snapshots:
       regex: 6.1.0
       regex-recursion: 6.0.2
 
-  open-computer-use@0.3.5: {}
+  open-computer-use@1.1.6: {}
 
   open@10.2.0:
     dependencies:

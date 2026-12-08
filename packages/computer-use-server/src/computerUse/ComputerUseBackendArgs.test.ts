@@ -5,6 +5,7 @@ import {
   normalizeComputerUseBackendArgs as normalize,
 } from "./ComputerUseBackendArgs.ts";
 import { COMPUTER_USE_TOOLS } from "./ComputerUseToolDefinitions.ts";
+import { COMPUTER_USE_SIDECAR_VERSION } from "./ManagedComputerUseSidecar.ts";
 
 const app = "com.github.cirruslabs.tart";
 
@@ -110,7 +111,9 @@ test("older or unknown backend fails closed instead of ignoring click_method", (
   for (const schema of [undefined, {}, { properties: { click_method: { enum: ["auto"] } } }]) {
     NodeAssert.throws(
       () => assertCoordinateClickSupported(schema, "app_post"),
-      /unsafe auto fallback is disabled/,
+      new RegExp(
+        `managed version ${COMPUTER_USE_SIDECAR_VERSION.replaceAll(".", "\\.")}\\).*unsafe auto fallback is disabled`,
+      ),
     );
   }
   NodeAssert.doesNotThrow(() =>

@@ -69,7 +69,7 @@
     "effect": "catalog:",
     "ffi-rs": "1.3.2",
     "node-pty": "1.2.0-beta.15",
-    "open-computer-use": "0.3.5",
+    "open-computer-use": "1.1.6",
     "playwright-core": "1.64.1",
     "proper-lockfile": "4.1.2",
     "saxes": "6.0.0",

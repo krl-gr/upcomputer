@@ -1,3 +1,5 @@
+import { COMPUTER_USE_SIDECAR_VERSION } from "./ManagedComputerUseSidecar.ts";
+
 // Browser key names to the xdotool names every sidecar accepts. The Windows sidecar has no
 // "PageUp" or "PageDown", only Page_Up and Page_Down.
 const KEY_ALIASES: Readonly<Record<string, string>> = {
@@ -143,7 +145,7 @@ export function assertCoordinateClickSupported(inputSchema: unknown, method: str
   const methods = schema?.properties?.click_method?.enum;
   if (!Array.isArray(methods) || !methods.includes(method)) {
     throw new Error(
-      `Coordinate clicks require a Computer Use backend supporting click_method=${method} (managed version 0.3.5). Update the backend; unsafe auto fallback is disabled.`,
+      `Coordinate clicks require a Computer Use backend supporting click_method=${method} (managed version ${COMPUTER_USE_SIDECAR_VERSION}). Update the backend; unsafe auto fallback is disabled.`,
     );
   }
 }
