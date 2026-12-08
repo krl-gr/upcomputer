@@ -243,7 +243,7 @@ function blockedResult(input: {
   };
 }
 
-function doctorStatus(result: {
+export function doctorStatus(result: {
   readonly exitCode?: number;
   readonly stdout: string;
   readonly stderr: string;
