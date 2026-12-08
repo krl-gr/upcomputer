@@ -1,4 +1,5 @@
 import { useGT, useMessages } from "gt-react-native";
+import { AndroidHomeFabLayout } from "../../home/AndroidHomeFab";
 import { useAndroidFloatingTabs } from "../../settings/appearance/AppearancePreferencesProvider";
 import { WorkspaceNoTabs } from "./WorkspaceNoTabs";
 import { WORKSPACE_TAB_LABELS, useEnabledNavigationTabs } from "./navigation-tabs";
@@ -111,8 +112,8 @@ function WorkspaceRoot() {
           embedded
           title={
             tab === "issues"
-              ? gt("Issues", { $context: "screen title, list of issues" })
-              : gt("Pull requests")
+              ? gt({ context: "screen title, list of issues" })`Issues`
+              : gt`Pull requests`
           }
         />
         <WorkspaceEmptyDetail tab={tab} />
@@ -155,7 +156,13 @@ function WorkspaceRoot() {
               renderTab={(tab) => (
                 <WorkspaceTabsContext value={panes[tab].context}>
                   <SafeAreaInsetsContext value={panes[tab].insets}>
-                    {renderPane(tab)}
+                    <AndroidHomeFabLayout
+                      disabled={layout.usesSplitView}
+                      reserveSafeAreaBottom={!workspaceUsesColumns(tab)}
+                      onStartNewTask={startNewTask}
+                    >
+                      {renderPane(tab)}
+                    </AndroidHomeFabLayout>
                   </SafeAreaInsetsContext>
                 </WorkspaceTabsContext>
               )}

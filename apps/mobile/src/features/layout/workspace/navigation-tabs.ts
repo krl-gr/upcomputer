@@ -3,10 +3,8 @@ import { msg } from "gt-react-native";
 import { AsyncResult } from "effect/reactivity";
 import {
   NAVIGATION_TAB_LABELS,
-  navigationCustomizationAvailable,
-  resolveHiddenNavigationTabs,
+  effectiveHiddenNavigationTabs,
   enabledNavigationTabs,
-  sharedSlotAbsentee,
   type NavigationTab,
 } from "./navigation-tab-order";
 import type { AppSymbolName } from "../../../components/ui/AppSymbol";
@@ -17,9 +15,9 @@ import { resolveWorkspaceTabOrder } from "./workspace-tabs-state";
 
 export const WORKSPACE_TAB_LABELS = {
   ...NAVIGATION_TAB_LABELS,
-  threads: msg("Chats", { $context: "navigation tab, list of chat threads" }),
-  pullRequests: msg("Pull requests", { $context: "navigation tab, pull requests" }),
-  usage: msg("Limits", { $context: "navigation tab, provider usage limits" }),
+  threads: msg({ context: "navigation tab, list of chat threads" })`Chats`,
+  pullRequests: msg({ context: "navigation tab, pull requests" })`Pull requests`,
+  usage: msg({ context: "navigation tab, provider usage limits" })`Limits`,
 };
 
 export const NAVIGATION_TAB_ICONS = {
@@ -45,12 +43,7 @@ export function useHiddenNavigationTabs() {
   const preferences = useAtomValue(mobilePreferencesAtom);
   const selected = useWorkspaceTabsSelector((state) => state.selectedTab) ?? "threads";
   const saved = AsyncResult.isSuccess(preferences) ? preferences.value : undefined;
-  return [
-    ...(navigationCustomizationAvailable()
-      ? resolveHiddenNavigationTabs(saved?.hiddenNavigationTabs)
-      : []),
-    sharedSlotAbsentee(selected, saved?.sharedSlotTab),
-  ];
+  return effectiveHiddenNavigationTabs(saved?.hiddenNavigationTabs, selected, saved?.sharedSlotTab);
 }
 
 export function useEnabledNavigationTabs() {

@@ -121,7 +121,7 @@ function expandableMarkdownImageProps(
     role: "button" as const,
     tabIndex: 0,
     "aria-label": previewName
-      ? resolve(msg("Preview {name}", { name: previewName }))
+      ? resolve(msg`Preview ${{ name: previewName }}`)
       : resolve(msg("Preview image")),
     onClick: expand,
     onKeyDown: (event: ReactKeyboardEvent) => {
@@ -138,10 +138,10 @@ function ChatMarkdownMediaUnavailableLabel(props: {
   const gt = useGT();
   const label =
     props.kind === "audio"
-      ? gt("Audio unavailable")
+      ? gt`Audio unavailable`
       : props.kind === "video"
-        ? gt("Video unavailable")
-        : gt("Image unavailable");
+        ? gt`Video unavailable`
+        : gt`Image unavailable`;
   return (
     <span data-thread-find-ignore className="inline-flex items-center gap-1.5">
       <TriangleAlertIcon aria-hidden className="size-3.5 shrink-0" />
@@ -246,7 +246,6 @@ export function ChatMarkdownImage(props: {
           data-markdown-copy={props.copyMarkdown}
           decoding="async"
           loading="lazy"
-          draggable={false}
           className={cn(
             CHAT_MARKDOWN_IMAGE_SIZE_CLASS_NAME,
             props.className,
@@ -272,7 +271,7 @@ export function ChatMarkdownImage(props: {
         id={props.imageProps?.id}
         data-markdown-copy={props.copyMarkdown}
         role="status"
-        aria-label={gt("Loading image")}
+        aria-label={gt`Loading image`}
         className={CHAT_MARKDOWN_MEDIA_LAYOUT_CLASS_NAME}
       />
     );
@@ -290,7 +289,7 @@ export function ChatMarkdownImage(props: {
         style={props.frameStyle ?? props.style}
         {...(failed
           ? { role: "alert" as const }
-          : { role: "status" as const, "aria-label": gt("Loading image") })}
+          : { role: "status" as const, "aria-label": gt`Loading image` })}
       >
         {failed ? (
           <span className="flex size-full items-center justify-center p-2 text-center text-xs text-muted-foreground">
@@ -356,6 +355,7 @@ type ChatMarkdownAssetResource = Extract<
     readonly _tag:
       | "attachment"
       | "workspace-file"
+      | "draft-workspace-file"
       | "media-file"
       | "draft-workspace-file"
       | typeof SOURCE_CONTROL_MEDIA_ASSET
@@ -441,7 +441,9 @@ export const ChatMarkdownAssetImage = memo(function ChatMarkdownAssetImage(props
     props.pending ? null : resource,
     workspaceMutationId !== undefined &&
       props.kind !== "video" &&
-      (resource._tag === "media-file" || resource._tag === "workspace-file")
+      (resource._tag === "media-file" ||
+        resource._tag === "workspace-file" ||
+        resource._tag === "draft-workspace-file")
       ? workspaceMutationId
       : undefined,
   );
@@ -456,7 +458,7 @@ export const ChatMarkdownAssetImage = memo(function ChatMarkdownAssetImage(props
     assetUrl.reason === "missing-file-access" &&
     fallbackSrc === undefined;
   const unavailableDetail = missingFileAccess
-    ? gt("This connection cannot read host files. Pair again with a new link to view it.")
+    ? gt`This connection cannot read host files. Pair again with a new link to view it.`
     : undefined;
   const src =
     assetUrl._tag === "Success"

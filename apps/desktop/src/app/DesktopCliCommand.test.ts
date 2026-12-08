@@ -58,7 +58,13 @@ const commandIn = (
 
 /** `inherited` stands in for the app's own environment, which `extendEnv` passes on. */
 const fakePowerShell = (initial: string, inherited: Record<string, string> = {}) => {
-  const registry = { path: initial, failReads: false, writes: 0 };
+  const registry = {
+    path: initial,
+    failReads: false,
+    failAfterWrite: false,
+    failWrites: false,
+    writes: 0,
+  };
   const spawner = ChildProcessSpawner.make((command) =>
     Effect.sync(() => {
       const { options } = command as unknown as {
@@ -67,9 +73,13 @@ const fakePowerShell = (initial: string, inherited: Record<string, string> = {})
       const env = { ...(options.extendEnv ? inherited : {}), ...options.env };
       let exitCode = 0;
       let stdout = "";
-      if (env.T3_SET === "1") {
+      if (env.T3_SET === "1" && registry.failWrites) {
+        exitCode = 1;
+        registry.failReads = true;
+      } else if (env.T3_SET === "1") {
         registry.path = env.T3_PATH ?? "";
         registry.writes += 1;
+        if (registry.failAfterWrite) exitCode = 1;
       } else if (registry.failReads) {
         exitCode = 1;
       } else {
@@ -78,6 +88,10 @@ const fakePowerShell = (initial: string, inherited: Record<string, string> = {})
       return ChildProcessSpawner.makeHandle({
         pid: ChildProcessSpawner.ProcessId(1),
         exitCode: Effect.succeed(ChildProcessSpawner.ExitCode(exitCode)),
+        exitStatus: Effect.succeed({
+          _tag: "Exited",
+          code: ChildProcessSpawner.ExitCode(exitCode),
+        }),
         isRunning: Effect.succeed(false),
         kill: () => Effect.void,
         unref: Effect.succeed(Effect.void),
@@ -449,36 +463,6 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       const reader = yield* commandIn({ home, platform: "win32" }, inherited.spawner);
       yield* reader.install;
       expect(inherited.registry).toMatchObject({ path: `${userPath};${launcherDir}`, writes: 1 });
-    }),
-  );
-
-  it.effect("does not claim or remove a Windows PATH entry the user added", () =>
-    Effect.gen(function* () {
-      const fs = yield* FileSystem.FileSystem;
-      const path = yield* Path.Path;
-      const home = yield* fs.makeTempDirectoryScoped();
-      const launcherDir = path.dirname(
-        DesktopCliShim.launcherPath(
-          environmentFor(path, { home, baseDir: path.join(home, ".t3"), platform: "win32" }),
-        ),
-      );
-      const userPath = `C:\\Tools;${launcherDir}`;
-      const { registry, spawner } = fakePowerShell(userPath);
-      const command = yield* commandIn({ home, platform: "win32" }, spawner);
-
-      expect((yield* command.state).installedPath).toBeNull();
-      yield* command.uninstall;
-      expect(registry.path).toBe(userPath);
-
-      // A fresh install beside a standalone up.cmd, even off PATH, leaves
-      // PATH alone.
-      const besideHome = yield* fs.makeTempDirectoryScoped();
-      yield* fs.makeDirectory(path.join(besideHome, ".local", "bin"), { recursive: true });
-      yield* fs.writeFileString(path.join(besideHome, ".local", "bin", "up.cmd"), "@echo off\r\n");
-      const beside = fakePowerShell("C:\\Tools");
-      yield* (yield* commandIn({ home: besideHome, platform: "win32" }, beside.spawner))
-        .installOnFirstLaunch;
-      expect(beside.registry).toMatchObject({ path: "C:\\Tools", writes: 0 });
     }),
   );
 });

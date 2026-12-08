@@ -33,9 +33,10 @@ vi.mock("./AndroidAnchoredMenu.android", () => ({
   }) => (typeof props.children === "function" ? props.children(() => {}) : props.children),
 }));
 vi.mock("./ScreenHeaderButton.android", () => ({
-  ScreenHeaderButton: (props: { readonly accessibilityLabel: string }) => (
-    <span>{props.accessibilityLabel}</span>
-  ),
+  ScreenHeaderButton: (props: {
+    readonly accessibilityLabel: string;
+    readonly disabled?: boolean;
+  }) => <button aria-label={props.accessibilityLabel} disabled={props.disabled} />,
 }));
 vi.mock("./SearchField", () => ({ SearchField: () => null }));
 vi.mock("./Button", () => ({ Button: () => null }));
@@ -52,8 +53,19 @@ vi.mock("../../features/settings/appearance/AppearancePreferencesProvider", () =
 }));
 
 import { AppBar } from "./AppBar.android";
+import { BottomSheetContext } from "./BottomSheetContext";
 
 const roots: Root[] = [];
+
+function render(node: ReactNode) {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  roots.push(root);
+  act(() => root.render(node));
+  return container;
+}
 
 afterEach(() => {
   for (const root of roots.splice(0)) act(() => root.unmount());
@@ -61,40 +73,26 @@ afterEach(() => {
 });
 
 it("renders a sheet bar without search outside a navigation container", () => {
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  const container = document.createElement("div");
-  document.body.append(container);
-  const root = createRoot(container);
-  roots.push(root);
-
-  act(() => root.render(<AppBar sheet title="Arrange threads" />));
+  const container = render(<AppBar sheet title="Arrange threads" />);
 
   expect(container.textContent).toBe("Arrange threads");
 });
 
-it("does not mount the hidden screen header while inline search is active", () => {
+it("keeps the refresh button while searching in a bottom sheet", () => {
   useIsFocusedMock.mockReturnValueOnce(true);
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  const container = document.createElement("div");
-  document.body.append(container);
-  const root = createRoot(container);
-  roots.push(root);
-
-  act(() =>
-    root.render(
+  const container = render(
+    <BottomSheetContext value>
       <AppBar
-        title="Archived threads"
-        search={{
-          mode: "inline",
-          value: "",
-          placeholder: "Search",
-          onChangeText: () => {},
-        }}
-      />,
-    ),
+        sheet
+        title="Branches"
+        search={{ mode: "inline", placeholder: "Search", value: "", onChangeText: () => {} }}
+        refresh={{ accessibilityLabel: "Refresh branches", disabled: true, onPress: () => {} }}
+      />
+    </BottomSheetContext>,
   );
 
-  expect(container.querySelector("h1")).toBeNull();
+  const refresh = container.querySelector<HTMLButtonElement>('[aria-label="Refresh branches"]');
+  expect(refresh?.disabled).toBe(true);
 });
 
 it("lays its menus out like the iPhone, the first in the corner", () => {

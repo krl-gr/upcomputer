@@ -79,10 +79,8 @@ export function useCloudLinkController(environmentId: EnvironmentId | null) {
     const message =
       thrownErrorMessage(cause, m) ?? m(msg("Could not update UpComputer Connect access."));
     const traceId = findErrorTraceId(cause);
-    console.error("[t3-connect] Could not update UpComputer Connect", { message, traceId, cause });
-    setOperationError(
-      traceId ? m(msg("{message} Trace ID: {traceId}", { message, traceId })) : message,
-    );
+    console.error("[t3-connect] Could not update T3 Connect", { message, traceId, cause });
+    setOperationError(traceId ? m(msg`${{ message }} Trace ID: ${{ traceId }}`) : message);
     toastManager.add(
       stackedThreadToast({
         type: "error",

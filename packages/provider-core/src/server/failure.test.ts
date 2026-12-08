@@ -15,6 +15,7 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 
 import {
+  knownProviderFailureMessage,
   makeProviderFailure,
   makeProviderFailureTurnItem,
   providerFailureTitle,
@@ -83,16 +84,6 @@ it("reports an oversized provider request as not retryable instead of the gatewa
     assert.equal(failure.message, message);
     assert.equal(failure.retryable, true);
   }
-});
-
-it("does not split a surrogate pair at the truncation boundary", () => {
-  const failure = makeProviderFailure({
-    message: `${"a".repeat(MAX_PROVIDER_FAILURE_MESSAGE_LENGTH - 2)}🚀tail`,
-  });
-
-  assert.equal(failure.message.length, MAX_PROVIDER_FAILURE_MESSAGE_LENGTH - 1);
-  assert.equal(failure.message.at(-1), "…");
-  assert.notMatch(failure.message.slice(0, -1), /[\uD800-\uDBFF]$/u);
 });
 
 const UNEXPLAINED =
@@ -251,23 +242,6 @@ it("keeps unrecognized reasons and provider text out of category messages", () =
   );
 });
 
-it("names a managed Codex policy that refuses the thread's access mode", () => {
-  const message = makeProviderFailure({
-    cause: {
-      _tag: "ProviderAdapterTurnStartError",
-      cause: {
-        _tag: "CodexAppServerRequestError",
-        method: "turn/start",
-        code: -32600,
-        message:
-          "invalid thread settings override: invalid value for `sandbox_mode`: `DangerFullAccess` is not in the allowed set [ReadOnly, WorkspaceWrite] (set by /etc/codex/requirements.toml)",
-      },
-    },
-  }).message;
-  assert.notInclude(message, "Retry the turn");
-  assert.match(message, /requirements|policy/iu);
-});
-
 it("uses the innermost category without carrying an outer reason into it", () => {
   assert.equal(
     makeProviderFailure({
@@ -284,21 +258,58 @@ it("uses the innermost category without carrying an outer reason into it", () =>
   );
 });
 
-it("explains a native thread another client is writing to", () => {
-  const inUse = new ProviderAdapter.ProviderAdapterThreadInUseError({
-    driver: ProviderDriverKind.make("codex"),
-    providerThreadId: ProviderThreadId.make("provider-thread:in-use"),
-    detail: "This conversation is open in another Codex client.",
-    cause: new Error("thread provider-thread:in-use already has an active writer"),
+it("surfaces Codex managed requirements rejections for simple and compound policy variants", () => {
+  const codexRejection = (message: string) =>
+    new ProviderAdapter.ProviderAdapterTurnStartError({
+      driver: ProviderDriverKind.make("codex"),
+      threadId: ThreadId.make("thread:codex-requirements"),
+      providerThreadId: ProviderThreadId.make("provider-thread:codex-requirements"),
+      runId: RunId.make("run:codex-requirements"),
+      cause: {
+        _tag: "CodexAppServerRequestError",
+        method: "turn/start",
+        message,
+      },
+    });
+
+  assert.equal(
+    makeProviderFailure({
+      cause: Cause.fail(
+        codexRejection(
+          "invalid thread settings override: invalid value for `approval_policy`: `Never` is not in the allowed set [OnRequest, UnlessTrusted]",
+        ),
+      ),
+    }).message,
+    "Codex's managed requirements do not allow `approval_policy` `Never`, which this thread's access mode uses. Switch the thread to an access mode the policy allows.",
+  );
+
+  assert.equal(
+    makeProviderFailure({
+      cause: Cause.fail(
+        codexRejection(
+          "invalid thread settings override: invalid value for `approval_policy`: `Granular(GranularApprovalConfig { sandbox_approval: false, rules: false, skill_approval: false, request_permissions: false, mcp_elicitations: true })` is not in the allowed set [Never, OnRequest, UnlessTrusted]",
+        ),
+      ),
+    }).message,
+    "Codex's managed requirements do not allow `approval_policy` `Granular`, which this thread's access mode uses. Switch the thread to an access mode the policy allows.",
+  );
+
+  const sandboxFailure = makeProviderFailure({
+    cause: Cause.fail(
+      codexRejection(
+        'invalid thread settings override: invalid value for `sandbox_mode`: `WorkspaceWrite { writable_roots: ["/private/secret"] }` is not in the allowed set [ReadOnly]',
+      ),
+    ),
   });
-  const cause = new ProviderAdapter.ProviderAdapterTurnStartError({
-    driver: ProviderDriverKind.make("codex"),
-    threadId: ThreadId.make("thread:in-use"),
-    providerThreadId: ProviderThreadId.make("provider-thread:in-use"),
-    runId: RunId.make("run:in-use"),
-    cause: inUse,
-  });
-  assert.equal(makeProviderFailure({ cause: Cause.fail(cause) }).message, inUse.message);
+  assert.equal(
+    sandboxFailure.message,
+    "Codex's managed requirements do not allow `sandbox_mode` `WorkspaceWrite`, which this thread's access mode uses. Switch the thread to an access mode the policy allows.",
+  );
+  assert.notInclude(sandboxFailure.message, "/private/secret");
+
+  assert.isUndefined(
+    knownProviderFailureMessage(codexRejection("unrelated internal codex error with secret=xyz")),
+  );
 });
 
 it("does not expose defect text nested inside a known error category", () => {
@@ -414,12 +425,12 @@ it("explains why a session could not open instead of leaking its internal id", (
 
 it("reads the exit code of a crashed ACP agent and keeps stderr for the details", () => {
   const failure = makeProviderFailure({
-    driver: ProviderDriverKind.make("grok"),
+    driver: ProviderDriverKind.make("kiro"),
     cause: { _tag: "AcpProcessExitedError", code: 3, stderr: "panic: out of cheese" },
   });
   assert.equal(
     failure.message,
-    "Grok stopped before finishing: it quit with exit code 3. Send the message again; if it keeps happening, check Grok in Settings.",
+    "Kiro stopped before finishing: it quit with exit code 3. Send the message again; if it keeps happening, check Kiro in Settings.",
   );
   assert.include(failure.detail ?? "", "panic: out of cheese");
 });

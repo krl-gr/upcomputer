@@ -5,11 +5,11 @@ import * as Option from "effect/Option";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import type { M } from "gt-i18n";
 
 import { type MarkedText, resolveMarkedText } from "../errors/translatable.ts";
 
-export const DPOP_CLOCK_HINT = msg(
+const DPOP_CLOCK_HINT = msg(
   "Hint: Check that automatic date and time is enabled on both devices, then try again.",
 );
 
@@ -19,7 +19,7 @@ export const DPOP_UNKNOWN_HINT = msg(
   "Hint: Try again. If it still fails, clock skew may be the cause; check that automatic date and time is enabled on both devices.",
 );
 
-export const DPOP_RETRY_HINT = msg("Hint: Try again. If the problem continues, copy the trace ID.");
+const DPOP_RETRY_HINT = msg("Hint: Try again. If the problem continues, copy the trace ID.");
 
 function dpopFailureHint(reason: DpopFailureReason | undefined): string {
   if (reason === "time_window") return DPOP_CLOCK_HINT;
@@ -119,7 +119,7 @@ function environmentLinkFailureText(
 export function environmentLinkFailureDetail(
   error: Parameters<typeof relayRequestFailureText>[0],
   link: { readonly challenge: string; readonly proof: string },
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string | null {
   const text = environmentLinkFailureText(error, link);
   return text === null ? null : resolveMarkedText(text, resolve);
@@ -242,6 +242,18 @@ export function relayProtectedErrorText(error: RelayProtectedError): MarkedText 
           "UpComputer Connect rejected this computer's activity updates. Turn UpComputer Connect off and on again.",
         ),
       ];
+    case "RelayAgentActivityPublishRateLimitedError":
+      return [msg("Relay is limiting agent activity updates from this environment.")];
+    case "RelayHostRequestInvalidError":
+      return error.reason === "key_mismatch"
+        ? [msg("This machine's key changed. Refresh and compare the code again.")]
+        : [msg`Relay rejected the machine request (${{ reason: error.reason }}).`];
+    case "RelayHostRequestNotFoundError":
+      return [msg("This machine request no longer exists.")];
+    case "RelayHostRequestConflictError":
+      return [msg("This machine request was already handled.")];
+    case "RelayHostRequestRateLimitedError":
+      return [msg("Too many machines are waiting for this address.")];
     case "RelayWebPushSubscriptionConflictError":
       return [
         msg(
@@ -251,13 +263,6 @@ export function relayProtectedErrorText(error: RelayProtectedError): MarkedText 
     case "RelayInternalError":
       return [RELAY_PROBLEM_MESSAGE];
   }
-}
-
-export function relayProtectedErrorMessage(
-  error: RelayProtectedError,
-  resolve: MFunctionType = mFallback,
-): string {
-  return resolveMarkedText(relayProtectedErrorText(error), resolve);
 }
 
 // The relay cuts off a request it cannot finish in time with a 504 that no
@@ -281,7 +286,7 @@ export function relayRequestFailureDetail(
     readonly relayError?: RelayProtectedError | undefined;
     readonly status?: number | undefined;
   },
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string | null {
   const text = relayRequestFailureText(error);
   return text === null ? null : resolveMarkedText(text, resolve);
@@ -289,7 +294,7 @@ export function relayRequestFailureDetail(
 
 export function relayOfflineReasonMessage(
   status: Pick<RelayEnvironmentStatusResponse, "offlineReason">,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string | null {
   switch (status.offlineReason) {
     case "tunnel_released":

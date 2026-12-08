@@ -64,7 +64,7 @@
 ## Agents
 
 - [Codex](./user/providers-codex.md) · [Claude](./user/providers-claude.md) ·
-  [Cursor](./user/cursor.md) · [Grok Build](./user/providers-grok.md) ·
+  [Grok Build](./user/providers-grok.md) (formerly Cursor) ·
   [OpenCode](./user/providers-opencode.md) · [Antigravity](./user/providers-antigravity.md) ·
   [Kiro](./user/providers-kiro.md) · [Pi](./user/providers-pi.md) ·
   [Muse Code](./user/providers-muse.md) · [fx](./user/providers-fx.md)

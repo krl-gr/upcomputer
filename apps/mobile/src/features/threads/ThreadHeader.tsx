@@ -1,4 +1,14 @@
 import { useGT, useMessages } from "gt-react-native";
+import { useAtomValue } from "@effect/atom-react";
+import { AuthOrchestrationOperateScope, EnvironmentId } from "@t3tools/contracts";
+import * as Cause from "effect/Cause";
+import { AsyncResult } from "effect/reactivity";
+
+import * as Dialog from "../../components/ui/Dialog";
+import { serverEnvironment } from "../../state/server";
+import { shellEnvironment } from "../../state/shell";
+import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
+import { useAtomCommand } from "../../state/use-atom-command";
 
 import { AppBar } from "../../components/ui/AppBar";
 import type { AppBarAction, AppBarMenu, AppBarTitlePill } from "../../components/ui/AppBar.types";
@@ -17,10 +27,12 @@ import {
 export function ThreadHeader(props: {
   readonly title: string;
   readonly subtitle: string;
+  readonly subtitleAccent?: boolean;
   readonly gitControls: ThreadGitControlsProps;
   readonly onReturnToThread?: () => void;
   readonly draft?: boolean;
   readonly hasThreadCwd: boolean;
+  readonly cwd: string | null;
   readonly inspectorMode: ThreadInspectorMode | null;
   readonly onOpenFilesInspector: () => void;
   /** A chat's bar has one button, the desktop's side panel, in place of files, git and terminal. */
@@ -32,17 +44,21 @@ export function ThreadHeader(props: {
   const gt = useGT();
   const m = useMessages();
   const goBack = useWorkspaceBackNavigation();
-  const { toggleAuxiliaryPane, startNewTask } = useAdaptiveWorkspaceLayout();
+  const { toggleAuxiliaryPane } = useAdaptiveWorkspaceLayout();
   const { panes } = useWorkspacePaneState();
   const gitMenu = useThreadGitMenuDefinition(props.gitControls);
   const terminalMenu = threadTerminalMenu(props.gitControls, m);
+  const environmentId = EnvironmentId.make(String(props.gitControls.environmentId));
+  const serverConfig = useAtomValue(serverEnvironment.configValueAtom(environmentId));
+  const canOperate = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope);
+  const openInEditor = useAtomCommand(shellEnvironment.openInEditor, { reportFailure: false });
   const filesVisible = props.inspectorMode === "files" && panes.auxiliaryPaneVisible;
   const panelVisible = props.inspectorMode === "panel" && panes.auxiliaryPaneVisible;
   const panelMenu = panelVisible ? undefined : props.panelMenu;
   const actions: AppBarAction[] = props.onOpenSidePanel
     ? [
         {
-          accessibilityLabel: gt("Toggle right panel"),
+          accessibilityLabel: gt`Toggle right panel`,
           icon: "up.panel-bottom",
           selected: panelVisible,
           onPress: panelVisible ? toggleAuxiliaryPane : props.onOpenSidePanel,
@@ -60,6 +76,26 @@ export function ThreadHeader(props: {
           },
         ]
       : [];
+  if (props.cwd && serverConfig?.availableEditors.includes("devin")) {
+    actions.push({
+      accessibilityLabel: gt`Open in ${{ editor: "Devin" }}`,
+      icon: "desktopcomputer",
+      subtitle: serverConfig.environment.label,
+      overflowOnly: true,
+      disabled: !canOperate,
+      onPress: async () => {
+        if (!props.cwd || !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope))
+          return;
+        const result = await openInEditor({
+          environmentId,
+          input: { cwd: props.cwd, editor: "devin" },
+        });
+        if (AsyncResult.isFailure(result)) {
+          Dialog.alert(gt`Open in ${{ editor: "Devin" }}`, String(Cause.squash(result.cause)));
+        }
+      },
+    });
+  }
   const menus = props.onOpenSidePanel
     ? []
     : [gitMenu, terminalMenu].filter((menu): menu is AppBarMenu => menu !== null);
@@ -70,12 +106,12 @@ export function ThreadHeader(props: {
       titleContent={props.bot?.icon}
       titlePill={props.bot}
       subtitle={props.bot ? null : props.subtitle}
+      subtitleAccent={props.subtitleAccent}
       onBackToList={goBack}
-      onCompose={props.draft ? undefined : startNewTask}
       backInSplitView={
         props.onReturnToThread
           ? {
-              accessibilityLabel: gt("Return to chat"),
+              accessibilityLabel: gt`Return to chat`,
               icon: "chevron.left",
               onPress: props.onReturnToThread,
             }

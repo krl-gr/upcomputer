@@ -27,7 +27,12 @@ import { useAdaptiveWorkspaceLayout } from "../adaptive-workspace-context";
 import { useAndroidWorkspaceRoot } from "./AndroidWorkspaceTabsProvider";
 import { useNavigationTabOrder, useHiddenNavigationTabs } from "./navigation-tabs";
 import { useWorkspaceTabs } from "./WorkspaceTabsContext";
-import { FLOATING_TABS, capsuleTabsMetrics, floatingTabsMetrics } from "./floating-workspace-tabs";
+import {
+  FLOATING_TABS,
+  capsuleTabsMetrics,
+  floatingTabsBarWidth,
+  floatingTabsMetrics,
+} from "./floating-workspace-tabs";
 import { MORE_TAB } from "./moreTab";
 import { useBottomBarItems } from "./useBottomBarItems";
 
@@ -62,6 +67,7 @@ interface NativeNavigationProps extends ViewProps {
   readonly onNewThread: () => void;
   readonly onOverlayChange: (event: NativeSyntheticEvent<{ readonly overlay: boolean }>) => void;
 }
+
 
 const NativeNavigation = requireNativeView<NativeNavigationProps>("T3WorkspaceNavigation");
 
@@ -109,9 +115,7 @@ export function AndroidWorkspaceNavigation(props: {
     hidden,
   );
   // FloatingWorkspaceTabs starts the bar at the left inset, so a cutout narrows the room.
-  const barWidth =
-    (props.paneWidth ?? window.width) -
-    (Math.max(insets.left, FLOATING_TABS.edge) - FLOATING_TABS.edge);
+  const barWidth = floatingTabsBarWidth(props.paneWidth ?? window.width, insets.left);
   const metrics = props.capsule
     ? capsuleTabsMetrics(window.width, insets, fabSize)
     : floatingTabsMetrics(tabs.length, scale, fabSize, barWidth);
@@ -134,7 +138,7 @@ export function AndroidWorkspaceNavigation(props: {
         floating={floating}
         tabs={tabs}
         {...items}
-        newThreadTitle={gt("New thread")}
+        newThreadTitle={gt`New thread`}
         selectedTab={selectedTab}
         dark={themeAppearance === "dark"}
         textScale={scale}

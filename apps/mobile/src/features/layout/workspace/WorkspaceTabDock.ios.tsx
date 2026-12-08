@@ -19,6 +19,7 @@ const NativeSidebarTabBar = requireNativeView<
     selectedColor: string;
     appearance: string;
     showsCompose: boolean;
+    composeLabel: string;
     compact?: boolean;
     itemLabels?: Readonly<Record<string, string>>;
     itemSymbols?: Readonly<Record<string, string>>;

@@ -1,17 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import {
-  NAVIGATION_TAB_ORDER,
-  navigationCustomizationAvailable,
-  moveNavigationTab,
-  overflowNavigationTabs,
-  enabledNavigationTabs,
-  sharedSlotAbsentee,
-  toggleNavigationTabVisibility,
-  resolveSelectedNavigationTab,
-  resolveNavigationTabOrder,
-  selectedNavigationTab,
-  visibleNavigationTabs,
-} from "./navigation-tab-order";
+import { effectiveHiddenNavigationTabs, visibleNavigationTabs } from "./navigation-tab-order";
 
 describe("navigation tab order", () => {
   it("enables customization only above four registered sections, excluding Settings", () => {
@@ -86,7 +74,7 @@ describe("navigation tab order", () => {
     expect(resolveSelectedNavigationTab(undefined, ["threads"], "threads")).toBe("tasks");
     expect(resolveSelectedNavigationTab(undefined, ["threads"], "usage")).toBe("usage");
     expect(
-      resolveSelectedNavigationTab(undefined, NAVIGATION_TAB_ORDER, "threads"),
-    ).toBeUndefined();
+      visibleNavigationTabs(undefined, effectiveHiddenNavigationTabs([], "threads", "issues")),
+    ).toEqual(["threads", "issues", "usage"]);
   });
 });
