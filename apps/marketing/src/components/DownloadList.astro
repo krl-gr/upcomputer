@@ -112,7 +112,6 @@ const groups = show === "all" ? [desktop, phone] : [phone];
       ))}
     </ul>
   ))}
-  <p class="hint">{ANDROID_HINT}</p>
 </div>
 
 <style>
@@ -167,15 +166,6 @@ const groups = show === "all" ? [desktop, phone] : [phone];
   a:hover .note,
   a:focus-visible .note {
     color: #fff;
-  }
-
-  /* A footnote to the Android line, so it sits closer to it than the groups do. */
-  .hint {
-    margin-top: -8px;
-    color: var(--fg-muted);
-    font-size: 13px;
-    line-height: 1.45;
-    text-wrap: balance;
   }
 
   @media (pointer: coarse) {
