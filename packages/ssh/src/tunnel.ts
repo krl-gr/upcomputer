@@ -1152,7 +1152,7 @@ if [ "$REMOTE_MANAGED" != "external" ] && managed_server_running "$REMOTE_PID"; 
     sleep 0.1
   done
   if managed_server_running "$REMOTE_PID"; then
-    printf 'Remote T3 server with PID %s did not stop within 2 seconds. Its ownership files were kept.\\n' "$REMOTE_PID" >&2
+    printf 'Remote Up.computer server with PID %s did not stop within 2 seconds. Its ownership files were kept.\\n' "$REMOTE_PID" >&2
     exit 1
   fi
 fi

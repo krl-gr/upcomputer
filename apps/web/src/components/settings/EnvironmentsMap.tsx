@@ -2131,7 +2131,7 @@ const FleetScene = memo(function FleetScene({
               {...focusProps(
                 target,
                 rect,
-                gt`${{ label: node.label }}, on your T3 Connect account, not added to this app. ${{ status: connectAvailabilityText(node.availability, gt) }}`,
+                gt`${{ label: node.label }}, on your UpComputer Connect account, not added to this app. ${{ status: connectAvailabilityText(node.availability, gt) }}`,
               )}
               className={cn(
                 nodeClass(node.id),

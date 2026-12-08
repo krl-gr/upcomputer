@@ -323,8 +323,8 @@ function FullDiskAccessStep({
         {!permission.isReady(["fullDiskAccess"]) ? (
           <p className="mt-3 text-xs text-muted-foreground">
             {stillRequired
-              ? gt`Access is still required. Quit and reopen T3 Code if you just allowed it, then retry the import.`
-              : gt`If access doesn't update after you allow it, quit and reopen T3 Code, then retry the import.`}
+              ? gt`Access is still required. Quit and reopen Up.computer if you just allowed it, then retry the import.`
+              : gt`If access doesn't update after you allow it, quit and reopen Up.computer, then retry the import.`}
           </p>
         ) : null}
       </DialogPanel>

@@ -926,7 +926,7 @@ function DiagnosticsSettingsBody() {
         toastManager.add({
           type: "info",
           title: gt`Process already exited`,
-          description: gt`The process is not a child of the T3 Server. It might already have exited.`,
+          description: gt`The process is not a child of the Up.computer server. It might already have exited.`,
         });
         return;
       }
@@ -1049,7 +1049,7 @@ function DiagnosticsSettingsBody() {
           <StatBlock
             label={gt`CPU Time`}
             value={resourceData ? formatCpuTime(resourceData.totalCpuSecondsApprox, m) : "..."}
-            tooltip={gt`Approximate active CPU time for the T3 server root process and its descendants during the selected window. It grows only while sampled processes use CPU and older samples leave as the window moves.`}
+            tooltip={gt`Approximate active CPU time for the Up.computer server root process and its descendants during the selected window. It grows only while sampled processes use CPU and older samples leave as the window moves.`}
           />
           <StatBlock
             label={gt`Samples`}

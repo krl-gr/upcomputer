@@ -246,7 +246,7 @@ export function CaptureShortcutConfig({
         <p role="status" className="text-muted-foreground">
           {state.shortcutPending
             ? gt`Connecting to your desktop…`
-            : gt`Restart T3 Code to finish connecting your shortcut.`}
+            : gt`Restart Up.computer to finish connecting your shortcut.`}
         </p>
       ) : null}
       <details className="text-xs text-muted-foreground">

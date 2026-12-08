@@ -231,7 +231,7 @@ export function T3ConnectUserProfilePage() {
       toastManager.add({
         type: "success",
         title: gt`Server deregistered`,
-        description: gt`T3 Connect access was revoked and a host space is now available.`,
+        description: gt`UpComputer Connect access was revoked and a host space is now available.`,
       });
       return;
     }
@@ -286,7 +286,7 @@ export function T3ConnectUserProfilePage() {
 
   return (
     <ClerkUserProfilePage
-      title="T3 Connect"
+      title="UpComputer Connect"
       description={gt`Environments registered to your account. Connections on this device are managed in Settings.`}
       action={
         <ClerkUserProfileRefreshButton

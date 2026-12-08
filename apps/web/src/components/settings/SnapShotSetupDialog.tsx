@@ -177,7 +177,7 @@ export function SnapShotSetupDialog({
                     helper?.status === "update-required"
                       ? gt`Update the capture helper`
                       : gt`Allow snapshots`,
-                  description: gt`T3 Code's capture helper lets you capture other apps and return to your draft. It's included with T3 Code.`,
+                  description: gt`Up.computer's capture helper lets you capture other apps and return to your draft. It's included with Up.computer.`,
                 }
           : backend === "niri"
             ? {

@@ -279,7 +279,7 @@ function ConfiguredSettingsNotificationsRouteScreen() {
       if (!agentAwarenessNotificationsReady()) {
         Dialog.alert(
           gt`Couldn't finish enabling notifications`,
-          gt`Notification access was granted, but this device could not be registered with ${{ product: "T3 Connect" }}. Notifications will start once registration succeeds.`,
+          gt`Notification access was granted, but this device could not be registered with ${{ product: "UpComputer Connect" }}. Notifications will start once registration succeeds.`,
         );
       }
       return;
@@ -309,8 +309,8 @@ function ConfiguredSettingsNotificationsRouteScreen() {
 
   const promptSignIn = () => {
     Dialog.alert(
-      gt`Sign in to ${{ product: "T3 Connect" }}`,
-      gt`Live Activity updates require ${{ product: "T3 Connect" }} so relay can deliver updates to this device.`,
+      gt`Sign in to ${{ product: "UpComputer Connect" }}`,
+      gt`Live Activity updates require ${{ product: "UpComputer Connect" }} so relay can deliver updates to this device.`,
       [
         { text: gt`Cancel`, style: "cancel" },
         {
@@ -429,7 +429,7 @@ function ConfiguredSettingsNotificationsRouteScreen() {
     } else {
       Dialog.alert(
         gt`Couldn't finish enabling activity updates`,
-        gt`This device could not be registered with ${{ product: "T3 Connect" }}, so activity updates won't appear yet. They'll start once registration succeeds.`,
+        gt`This device could not be registered with ${{ product: "UpComputer Connect" }}, so activity updates won't appear yet. They'll start once registration succeeds.`,
       );
     }
   };
@@ -611,7 +611,7 @@ function ConfiguredSettingsNotificationsRouteScreen() {
                 void openAndroidLiveUpdateSettings().catch(() => {
                   Dialog.alert(
                     gt`Couldn't open Settings`,
-                    gt`Open Android Settings, select ${{ product: "T3 Code" }}, then enable Live Updates in Notifications.`,
+                    gt`Open Android Settings, select ${{ product: "Up.computer" }}, then enable Live Updates in Notifications.`,
                   );
                 });
               }}

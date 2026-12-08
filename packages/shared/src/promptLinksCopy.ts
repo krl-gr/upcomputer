@@ -27,7 +27,7 @@ function promptLinkErrorMessage(
         ? PROMPT_LINK_MAX_PROMPT_LENGTH.toLocaleString(options.locale)
         : PROMPT_LINK_MAX_PROMPT_LENGTH.toLocaleString("en-US");
       return resolve(
-        msg`This prompt is longer than ${{ maxLength }} characters, so T3 Code did not open it.`,
+        msg`This prompt is longer than ${{ maxLength }} characters, so Up.computer did not open it.`,
       );
     }
     case "prompt-only-hidden":

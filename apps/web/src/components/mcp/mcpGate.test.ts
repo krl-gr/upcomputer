@@ -92,7 +92,7 @@ describe("resolveMcpGate", () => {
   });
 
   it.each([
-    ["no T3 Connect sign-in", { ...open, signedIn: false }, "sign-in"],
+    ["no UpComputer Connect sign-in", { ...open, signedIn: false }, "sign-in"],
     ["no tunnel", { ...open, linkState: { ...tunnel, managedTunnelActive: false } }, "turn-on"],
     [
       "an offline tunnel",

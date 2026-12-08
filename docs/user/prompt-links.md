@@ -34,9 +34,9 @@ Opening a link on `app.up.computer` asks whether to use the desktop/mobile app, 
 - **`pr`**: Opens the thread linked to that PR, or prepares a new worktree draft on the PR branch after you confirm checkout.
 - **Thread prompt link** (`https://app.up.computer/<environment>/<thread>?prompt=…`): Prefills that thread's composer (asks before overwriting an existing draft).
 
-`repo` and `pr` URLs work on any source control host T3 Code supports, such as GitLab or Bitbucket Cloud. Links to other hosts are refused, and a repository off GitHub is always shown with its host.
+`repo` and `pr` URLs work on any source control host Up.computer supports, such as GitLab or Bitbucket Cloud. Links to other hosts are refused, and a repository off GitHub is always shown with its host.
 
-T3 Code strips invisible characters (such as zero-width and hidden tag characters) and warns you if a prompt contained them.
+Up.computer strips invisible characters (such as zero-width and hidden tag characters) and warns you if a prompt contained them.
 
 ## Share a thread
 

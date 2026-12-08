@@ -97,7 +97,7 @@ describe("presentConnectionDiagnosis", () => {
     );
   });
 
-  it("stops at T3 Connect when this device cannot reach the relay", () => {
+  it("stops at UpComputer Connect when this device cannot reach the relay", () => {
     const failure = mapManagedRelayError(
       new ManagedRelayRequestFailedError({
         action: "connect relay environment",

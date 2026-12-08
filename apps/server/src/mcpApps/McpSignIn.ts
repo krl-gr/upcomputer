@@ -563,7 +563,7 @@ const make = Effect.gen(function* () {
       return yield* fail(name, "Turn on Labs → MCP gateway to sign servers in here.");
     }
     if (unavailable !== undefined || Option.isNone(oauth)) {
-      return yield* fail(name, `T3 Code can't sign ${name} in for the gateway.`);
+      return yield* fail(name, `Up.computer can't sign ${name} in for the gateway.`);
     }
     return { server, oauth: oauth.value };
   });
@@ -742,7 +742,7 @@ const make = Effect.gen(function* () {
           Effect.mapError((error) =>
             fail(
               input.name,
-              `Saved, but T3 Code couldn't sign out of the old address: ${error.detail}`,
+              `Saved, but Up.computer couldn't sign out of the old address: ${error.detail}`,
             ),
           ),
         );

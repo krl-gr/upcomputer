@@ -73,7 +73,7 @@ const ensureRelayClientAvailable = Effect.fn("linkEnvironment.ensureRelayClientA
     if (status.status === "unsupported") {
       return yield* new CloudEnvironmentLinkError({
         message: m(
-          msg`T3 Code cannot install the relay client automatically on ${{ platform: status.platform }}-${{ arch: status.arch }}.`,
+          msg`Up.computer cannot install the relay client automatically on ${{ platform: status.platform }}-${{ arch: status.arch }}.`,
         ),
       });
     }
@@ -306,9 +306,9 @@ export const checkCloudReachability: (input: {
         request: ({ client, headers }) => client.checkReachability({ headers }),
       },
       {
-        message: msg("Could not check T3 Connect."),
+        message: msg("Could not check UpComputer Connect."),
         withDetail: ({ detail }: { detail: string }) =>
-          msg`Could not check T3 Connect: ${{ detail }}`,
+          msg`Could not check UpComputer Connect: ${{ detail }}`,
       },
     );
   });

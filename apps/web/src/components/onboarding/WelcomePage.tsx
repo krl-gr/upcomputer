@@ -1261,7 +1261,7 @@ function PhoneSection({ environmentId }: { readonly environmentId: EnvironmentId
                 size={124}
                 level="M"
                 marginSize={2}
-                title={gt`T3 Code app for iPhone and Android`}
+                title={gt`Up.computer app for iPhone and Android`}
               />
             </div>
           </div>
@@ -1321,7 +1321,7 @@ function PhoneConnectLink({ environmentId }: { readonly environmentId: Environme
         <p className="text-sm text-foreground">
           <T>Could not check UpComputer Connect.</T>
         </p>
-        {settingsLink(gt`Check T3 Connect`)}
+        {settingsLink(gt`Check UpComputer Connect`)}
       </>
     );
   }
@@ -1346,10 +1346,10 @@ function PhoneConnectLink({ environmentId }: { readonly environmentId: Environme
       <>
         <p className="text-sm text-foreground">
           {shared
-            ? gt`T3 Connect is on, but the app cannot reach this computer.`
+            ? gt`UpComputer Connect is on, but the app cannot reach this computer.`
             : gt`Signed in. Share this computer so the app can reach it.`}
         </p>
-        {settingsLink(shared ? gt`Check T3 Connect` : gt`Set up T3 Connect`)}
+        {settingsLink(shared ? gt`Check UpComputer Connect` : gt`Set up UpComputer Connect`)}
       </>
     );
   }

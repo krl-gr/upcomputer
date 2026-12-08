@@ -539,7 +539,10 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
     requires: ['href="/apple-touch-icon.png"'],
   },
   { path: "apps/web/src/components/sidebar/SidebarChrome.tsx", requires: ["{APP_BASE_NAME}"] },
-  { path: "apps/web/src/components/onboarding/WelcomePage.tsx", requires: ["{APP_BASE_NAME}"] },
+  {
+    path: "apps/web/src/components/onboarding/WelcomePage.tsx",
+    requires: ["Use Up.computer on your phone"],
+  },
   {
     path: "apps/web/src/components/desktopUpdate.logic.ts",
     requires: ["UPCOMPUTER_UPDATE_REPOSITORY", '"core-v"'],

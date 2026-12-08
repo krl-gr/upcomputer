@@ -1296,7 +1296,7 @@ const layerMakeServer = Layer.unwrap(
               .startManagedTunnelIfOriginConfirmed(localOrigin)
               .pipe(
                 Effect.catch((cause) =>
-                  Effect.logWarning("Failed to start the confirmed T3 Connect tunnel", {
+                  Effect.logWarning("Failed to start the confirmed UpComputer Connect tunnel", {
                     cause,
                   }).pipe(Effect.as(false)),
                 ),
@@ -1351,7 +1351,7 @@ const layerMakeServer = Layer.unwrap(
                     Effect.tapError(() => registerAfterLink),
                     Effect.tap((linked) =>
                       linked
-                        ? Effect.logInfo("T3 Connect host request linked").pipe(
+                        ? Effect.logInfo("UpComputer Connect host request linked").pipe(
                             Effect.andThen(registerAfterLink),
                           )
                         : Effect.void,

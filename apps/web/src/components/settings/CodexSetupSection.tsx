@@ -682,8 +682,8 @@ function ManagedCodexSetup({
                 : gt`Managed by Up.computer · v${{ version: installation.installedVersion }}.`
               : installation?.source === "local"
                 ? gt`Using your installed Codex.`
-                : gt`Managed by T3 Code.`
-            : (installation?.message ?? gt`T3 Code downloads and manages Codex for you.`);
+                : gt`Managed by Up.computer.`
+            : (installation?.message ?? gt`Up.computer downloads and manages Codex for you.`);
   const accountDescription = finishingSignIn ? (
     gt`Finishing sign-in...`
   ) : installActive ? (
@@ -1160,7 +1160,7 @@ export function CodexManagedRuntimeFields({
     <>
       <SettingsRow
         title={gt`Binary path`}
-        description={gt`Selected by T3 Code.`}
+        description={gt`Selected by Up.computer.`}
         control={
           <div className="w-full sm:w-80">
             <Input

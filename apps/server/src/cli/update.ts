@@ -247,7 +247,7 @@ export const repointLauncher = Effect.fn("cli.update.repoint_launcher")(function
         .pipe(
           Effect.mapError(
             () =>
-              new CliUpdateError({ reason: `Could not rewrite the t3 launcher at ${shimPath}.` }),
+              new CliUpdateError({ reason: `Could not rewrite the up launcher at ${shimPath}.` }),
           ),
         );
       repointed.push(shimPath);
@@ -267,7 +267,7 @@ export const repointLauncher = Effect.fn("cli.update.repoint_launcher")(function
       Effect.mapError(
         (cause) =>
           new CliUpdateError({
-            reason: `Could not repoint the t3 launcher at ${launcher}.`,
+            reason: `Could not repoint the up launcher at ${launcher}.`,
             cause,
           }),
       ),

@@ -1846,7 +1846,7 @@ describe("CodexAdapterV2 post-settle continuation", () => {
   );
 
   it.effect.each(["default"] as const)(
-    "shows what T3 Code's own tool asks to the person in a Full access turn (%s mode)",
+    "shows what Up.computer's own tool asks to the person in a Full access turn (%s mode)",
     (interactionMode) =>
       Effect.gen(function* () {
         const nativeThreadId = "own-approval-full-access-thread";
@@ -13144,4 +13144,3 @@ describe("Codex MCP status", () => {
     assert.isUndefined(CodexAdapterV2.codexMcpRuntimeState(null));
   });
 });
-

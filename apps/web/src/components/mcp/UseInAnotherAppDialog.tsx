@@ -67,7 +67,7 @@ import { closeUseInAnotherApp } from "./useInAnotherAppDialogStore";
 export function UseInAnotherAppDialog({ requested }: { readonly requested: EnvironmentId | null }) {
   const { environment, label } = useAccessEnvironment(requested);
   const gt = useGT();
-  const title = `${gt`Use T3 Code in another app (MCP)`} · ${label ?? "T3 Code"}`;
+  const title = `${gt`Use Up.computer in another app (MCP)`} · ${label ?? "Up.computer"}`;
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : closeUseInAnotherApp())}>
       <WizardPopup>
@@ -81,7 +81,7 @@ export function UseInAnotherAppDialog({ requested }: { readonly requested: Envir
                 title={
                   environment === null
                     ? gt`Connect to an environment first.`
-                    : gt`T3 Connect is not available in this build.`
+                    : gt`UpComputer Connect is not available in this build.`
                 }
               />
             </WizardPanel>
@@ -392,7 +392,7 @@ function GateScreen({
     case "sign-in":
       return (
         <GateMessage
-          title={gt`Sign in to T3 Connect`}
+          title={gt`Sign in to UpComputer Connect`}
           lines={[
             gt`Apps like Poke and Claude run in the cloud. They need a public address to reach ${{ environment: name }}.`,
             gt`UpComputer Connect gives ${{ environment: name }} that address. Each app still needs your approval.`,
@@ -418,9 +418,7 @@ function GateScreen({
         </GateMessage>
       );
     case "update":
-      return (
-        <GateMessage title={gt`Update Up.computer on ${{ environment: name }}`} />
-      );
+      return <GateMessage title={gt`Update Up.computer on ${{ environment: name }}`} />;
     case "no-relay-read":
       return (
         <GateMessage
@@ -449,7 +447,7 @@ function GateScreen({
       }
       return (
         <GateMessage
-          title={gt`Turn on T3 Connect for ${{ environment: name }}`}
+          title={gt`Turn on UpComputer Connect for ${{ environment: name }}`}
           lines={[
             gt`${{ environment: name }} gets a public https address, with no router setup.`,
             gt`Only apps you approve can use it. You can turn it off in Settings.`,
@@ -581,8 +579,8 @@ function ConnectStep({
     access === null ? (
       <p className="text-sm text-muted-foreground">
         {app === null
-          ? gt`When the app opens the sign-in page, choose what it may do and approve with your T3 Connect account.`
-          : gt`When ${{ app: app.name }} opens the sign-in page, choose what it may do and approve with your T3 Connect account.`}
+          ? gt`When the app opens the sign-in page, choose what it may do and approve with your UpComputer Connect account.`
+          : gt`When ${{ app: app.name }} opens the sign-in page, choose what it may do and approve with your UpComputer Connect account.`}
       </p>
     ) : (
       <ApprovalCode

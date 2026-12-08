@@ -195,7 +195,8 @@ describe("preview stream downloads", () => {
         onUnavailable,
       });
       const socket = FakeSocket.current;
-      const reason = "T3 is installing its headless browser (unpacking). Try again in a minute.";
+      const reason =
+        "Up.computer is installing its headless browser (unpacking). Try again in a minute.";
       socket.message(JSON.stringify({ type: "unavailable", message: reason }));
       socket.dispatchEvent(
         Object.assign(new Event("close"), {

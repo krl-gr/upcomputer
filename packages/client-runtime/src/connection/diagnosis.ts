@@ -111,7 +111,7 @@ function headline(
     case "approval_pending":
       return resolve(msg`${{ host }} is waiting for someone to approve this device`);
     case "outdated":
-      return resolve(msg`${{ host }} runs an older T3 Code`);
+      return resolve(msg`${{ host }} runs an older Up.computer`);
     case "clock_skew":
       // The relay checked the host's signed times; other clock failures are this device's.
       return located.hop === "server"
@@ -120,20 +120,20 @@ function headline(
     case "key_mismatch":
       return resolve(msg`${{ host }} needs to reconnect to UpComputer Connect`);
     case "not_linked":
-      return resolve(msg`${{ host }} is not linked to your T3 Connect account`);
+      return resolve(msg`${{ host }} is not linked to your UpComputer Connect account`);
     case "relay_error":
       return resolve(msg("UpComputer Connect returned an error"));
     case "tunnel_pending":
       return resolve(msg`${{ host }}'s tunnel is still being set up`);
     case "tunnel_not_enabled":
-      return resolve(msg`T3 Connect is not turned on for ${{ host }}`);
+      return resolve(msg`UpComputer Connect is not turned on for ${{ host }}`);
     case "released":
     case "tunnel_down":
       return resolve(msg`${{ host }}'s tunnel is offline`);
     case "origin_unreachable":
-      return resolve(msg`Tunnel works, but T3 Code on ${{ host }} did not answer`);
+      return resolve(msg`Tunnel works, but Up.computer on ${{ host }} did not answer`);
     case "invalid_response":
-      return resolve(msg`T3 Code on ${{ host }} sent an unexpected answer`);
+      return resolve(msg`Up.computer on ${{ host }} sent an unexpected answer`);
     case "dns":
       return resolve(msg`${{ host }}'s tunnel address did not resolve`);
     case "tls":
@@ -159,11 +159,11 @@ function headline(
         failure?.reason === "transport" ||
         failure?.reason === "timeout"
         ? resolve(msg`This device can't reach ${{ host }}'s tunnel`)
-        : resolve(msg`T3 Connect could not reach ${{ host }}'s tunnel`);
+        : resolve(msg`UpComputer Connect could not reach ${{ host }}'s tunnel`);
     case "server":
       return failure?.reason === "authentication" || failure?.reason === "permission"
-        ? resolve(msg`T3 Code on ${{ host }} did not accept this device`)
-        : resolve(msg`T3 Code on ${{ host }} did not answer`);
+        ? resolve(msg`Up.computer on ${{ host }} did not accept this device`)
+        : resolve(msg`Up.computer on ${{ host }} did not answer`);
   }
 }
 
@@ -174,7 +174,7 @@ function steps(
   resolve: M,
 ): string[] {
   const checkHost = resolve(
-    msg`On ${{ host }}, check Settings > Sharing & access or run \`t3 connect status\`.`,
+    msg`On ${{ host }}, check Settings > Sharing & access or run \`up connect status\`.`,
   );
   switch (located.cause) {
     case "offline":
@@ -198,12 +198,12 @@ function steps(
               msg`On a device already connected to ${{ host }}, open Settings > Sharing & access and approve this device.`,
             ),
         resolve(
-          msg`Or run \`t3 auth connect-device approve ${{ code: code ?? "<code>" }}\` on ${{ host }}.`,
+          msg`Or run \`up auth connect-device approve ${{ code: code ?? "<code>" }}\` on ${{ host }}.`,
         ),
       ];
     }
     case "outdated":
-      return [resolve(msg`Update T3 Code on ${{ host }}.`)];
+      return [resolve(msg`Update Up.computer on ${{ host }}.`)];
     case "clock_skew":
       return [
         resolve(
@@ -226,7 +226,9 @@ function steps(
             "Check that this device is signed in to the same UpComputer Connect account as the host.",
           ),
         ),
-        resolve(msg`On ${{ host }}, open Settings > Sharing & access and turn T3 Connect on.`),
+        resolve(
+          msg`On ${{ host }}, open Settings > Sharing & access and turn UpComputer Connect on.`,
+        ),
       ];
     case "tunnel_pending":
       return [resolve(msg("Wait a minute. Up.computer retries on its own.")), checkHost];
@@ -237,12 +239,14 @@ function steps(
       ];
     case "tunnel_not_enabled":
       return [
-        resolve(msg`On ${{ host }}, open Settings > Sharing & access and turn T3 Connect on.`),
+        resolve(
+          msg`On ${{ host }}, open Settings > Sharing & access and turn UpComputer Connect on.`,
+        ),
       ];
     case "released":
     case "tunnel_down":
       return [
-        resolve(msg`Make sure ${{ host }} is awake and T3 Code is running on it.`),
+        resolve(msg`Make sure ${{ host }} is awake and Up.computer is running on it.`),
         checkHost,
         resolve(
           msg`A VPN or Tailscale exit node on ${{ host }} can block the tunnel (port 7844). Turn it off or allow the tunnel.`,
@@ -250,7 +254,7 @@ function steps(
       ];
     case "origin_unreachable":
     case "invalid_response":
-      return [resolve(msg`Open or restart T3 Code on ${{ host }}.`), checkHost];
+      return [resolve(msg`Open or restart Up.computer on ${{ host }}.`), checkHost];
     // The relay saw these on its way to the host, so the fix is on the host.
     case "dns":
     case "tls":
@@ -264,7 +268,7 @@ function steps(
   switch (located.hop) {
     case "device":
       return [
-        resolve(msg("Restart T3 Code on this device.")),
+        resolve(msg("Restart Up.computer on this device.")),
         resolve(msg`If it keeps failing, remove ${{ host }} from this device and add it again.`),
       ];
     case "relay":
@@ -293,7 +297,7 @@ function steps(
             ),
           ]
         : [
-            resolve(msg`Make sure T3 Code is running on ${{ host }}.`),
+            resolve(msg`Make sure Up.computer is running on ${{ host }}.`),
             resolve(msg("Retry. If it keeps failing, copy the diagnostics.")),
           ];
   }
@@ -370,7 +374,7 @@ function hopLabel(hop: ConnectionHop, host: string, resolve: M): string {
     case "tunnel":
       return resolve(msg`${{ host }} tunnel`);
     case "server":
-      return resolve(msg`T3 Code on ${{ host }}`);
+      return resolve(msg`Up.computer on ${{ host }}`);
   }
 }
 
@@ -427,7 +431,7 @@ export function presentConnectionDiagnosis(
   );
   add(
     resolve(msg({ context: "diagnostics field label" })`Route`),
-    relayPath ? "T3 Connect" : resolve(msg({ context: "connection route" })`Direct`),
+    relayPath ? "UpComputer Connect" : resolve(msg({ context: "connection route" })`Direct`),
   );
   add(resolve(msg("App version")), input.clientVersion);
   add(resolve(msg("Host version")), input.serverVersion);

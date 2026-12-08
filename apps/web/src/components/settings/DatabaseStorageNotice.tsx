@@ -156,7 +156,7 @@ function ReclaimRow({
       toastManager.add({
         type: "success",
         title: gt`Reclaiming ${{ amount }} on ${{ environment: label }}`,
-        description: gt`T3 Code there restarts and is back in about ${{ minutes }} min.`,
+        description: gt`Up.computer there restarts and is back in about ${{ minutes }} min.`,
       });
       return;
     }
