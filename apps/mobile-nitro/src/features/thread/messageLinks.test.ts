@@ -23,7 +23,8 @@ describe("messageLinkTarget", () => {
     expect(
       [
         "t3-thread://v2/env-there/thread-1",
-        "https://app.t3.codes/threads/env-there/thread-1",
+        // UpComputer: shared thread links use our hosted app, not app.t3.codes.
+        "https://app.up.computer/threads/env-there/thread-1",
         "https://github.com/pingdotgg/t3code/pull/49508",
         "//example.com/docs",
         "http://localhost:3000/page",

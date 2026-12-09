@@ -1,4 +1,5 @@
 import { EnvironmentId, ThreadId, TurnItemId } from "@t3tools/contracts";
+import { UPCOMPUTER_HOSTED_APP_URL } from "@t3tools/shared/upcomputerIdentity";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
@@ -190,7 +191,8 @@ describe("McpAppFrame", () => {
   });
 
   it("opens a same-environment thread link in T3 instead of a browser tab", async () => {
-    const target = "https://app.t3.codes/threads/environment/other-thread";
+    // UpComputer: thread links use our hosted app's origin.
+    const target = `${UPCOMPUTER_HOSTED_APP_URL}/threads/environment/other-thread`;
     setup(
       injectMcpAppDocumentBootstrap(
         `<script>

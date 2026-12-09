@@ -16,10 +16,12 @@ await vi.hoisted(async () => {
     pretendToBeVisual: true,
   });
   const source = window as unknown as Record<string, unknown>;
-  // Node's own event classes cannot be dispatched on jsdom nodes, and Node 26's
-  // own Web Storage globals are undefined without --localstorage-file.
+  // Node's own event classes and abort signals do not work on jsdom nodes, and
+  // Node 26's own Web Storage globals are undefined without --localstorage-file.
   const replaced = new Set([
     "navigator",
+    "AbortController",
+    "AbortSignal",
     "Event",
     "CustomEvent",
     "EventTarget",

@@ -15,6 +15,8 @@ vi.mock("../shortcutModifierState", async (importOriginal) => {
     useShortcutModifierState: () => actual.shortcutModifierStore.getSnapshot(),
   };
 });
+// Nor for upstream's formatting locale store.
+vi.mock("~/i18n/I18nProvider", () => ({ useFormattingLocale: () => undefined }));
 vi.mock("~/hooks/useSettings", () => ({
   useEnvironmentIdentificationMode: () => "none",
   useClientSettings: (select: (settings: Record<string, unknown>) => unknown) => select({}),

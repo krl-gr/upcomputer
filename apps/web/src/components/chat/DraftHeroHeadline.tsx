@@ -388,7 +388,12 @@ export function DraftHeroHeadline({
               onClick={() =>
                 void startScratch().then((started) => {
                   if (started) {
-                    document.querySelector<HTMLElement>("[data-draft-project-trigger]")?.focus();
+                    // UpComputer: our surface's line under the heading (`projectLine`) takes it.
+                    document
+                      .querySelector<HTMLElement>(
+                        "[data-draft-project-trigger], [data-draft-project-line]",
+                      )
+                      ?.focus();
                   }
                 })
               }
@@ -403,12 +408,20 @@ export function DraftHeroHeadline({
 
   const projectLine = !offersProjectLine ? null : menuEntries.length > 0 ? (
     projectPicker(
-      <ComboboxTrigger render={<InlineButton tone="muted" className="pointer-events-auto" />}>
+      <ComboboxTrigger
+        render={<InlineButton tone="muted" className="pointer-events-auto" />}
+        data-draft-project-line=""
+      >
         <T>or pick a project</T>
       </ComboboxTrigger>,
     )
   ) : (
-    <InlineButton tone="muted" className="pointer-events-auto" onClick={addProject}>
+    <InlineButton
+      tone="muted"
+      className="pointer-events-auto"
+      onClick={addProject}
+      data-draft-project-line=""
+    >
       <T>or add a project</T>
     </InlineButton>
   );

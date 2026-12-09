@@ -663,11 +663,9 @@ it("shows and accepts a suggested prompt on touch-only iPad and collapsed phone 
   });
 
   await expect.element(page.getByText(`Answer 0 for ${thread.id}.`)).toBeVisible();
-  // Collapsed phone composer surfaces the suggestion before expanding.
-  await expect
-    .element(page.getByRole("button", { name: "Expand composer" }))
-    .toHaveTextContent("Check the touch composer tests");
-  await page.getByRole("button", { name: "Expand composer" }).click();
+  // UpComputer: our phone composer never collapses (`isComposerCollapsedOnMobile`), so it
+  // shows the suggestion expanded, where upstream's collapsed row shows it first.
+  await expect.element(page.getByText(/Check the touch composer tests/)).toBeVisible();
   await page.getByRole("button", { name: "Use suggested prompt" }).click();
   const editor = page.getByTestId("composer-editor");
   await expect.element(editor).toHaveTextContent("Check the touch composer tests");

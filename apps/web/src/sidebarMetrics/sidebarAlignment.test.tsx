@@ -90,6 +90,8 @@ vi.mock("@tanstack/react-router", () => ({
   useRouterState: (options: {
     select: (state: { matches: ReadonlyArray<{ pathname: string }> }) => unknown;
   }) => options.select({ matches: [{ pathname: "/tasks" }] }),
+  useMatches: (options: { select: (matches: ReadonlyArray<{ pathname: string }>) => unknown }) =>
+    options.select([{ pathname: "/tasks" }]),
   Link: (props: { className?: string; children?: ReactNode; "aria-label"?: string }) => (
     <a aria-label={props["aria-label"]} className={props.className}>
       {props.children}

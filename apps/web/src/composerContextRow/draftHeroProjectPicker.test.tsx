@@ -90,6 +90,7 @@ vi.mock("../composerDraftStore", () => {
   const store = {
     setLogicalProjectDraftThreadId: vi.fn(),
     getComposerDraft: () => null,
+    getDraftSession: () => null,
     applyStickyState: vi.fn(),
     setModelSelection: vi.fn(),
   };

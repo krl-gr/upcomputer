@@ -303,10 +303,11 @@ export function createSidebarSortingStrategy(input: {
         item.kind === "marker" &&
         (item.marker === "pinned-header" || item.marker === "pinned-divider")
       ) {
-        // Upstream's drag boundaries cancel the list's 1px gap with a negative margin
-        // (height - 1). UpComputer's Pinned and Threads section headers have real height and
-        // no negative margin, so they take their measured height.
-        return rect?.height ?? 0;
+        // UpComputer: our Pinned and Threads headers have no negative margin. The next row shows which.
+        const next = index === undefined ? undefined : rects[index + 1];
+        if (rect && next) return Math.min(rect.height, next.top - rect.top - 1);
+        // Each boundary cancels the list's 1px gap with a negative margin.
+        return (rect?.height ?? 0) - 1;
       }
       return item.kind === "marker" && item.marker.endsWith("placeholder")
         ? slimHeight

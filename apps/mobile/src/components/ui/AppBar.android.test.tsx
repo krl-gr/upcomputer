@@ -115,9 +115,9 @@ it("lays its menus out like the iPhone, the first in the corner", () => {
     ),
   );
 
-  expect([...container.querySelectorAll("span")].map((node) => node.textContent)).toEqual([
-    "Trailing",
-    "Terminal",
-    "Git",
-  ]);
+  // UpComputer: upstream's ScreenHeaderButton mock renders a labelled button, not a span.
+  const trailing = [...container.querySelectorAll("span, button")].map(
+    (node) => node.getAttribute("aria-label") ?? node.textContent,
+  );
+  expect(trailing).toEqual(["Trailing", "Terminal", "Git"]);
 });

@@ -87,7 +87,11 @@ describe("navigation tab order", () => {
     expect(resolveSelectedNavigationTab(undefined, ["threads"], "threads")).toBe("tasks");
     expect(resolveSelectedNavigationTab(undefined, ["threads"], "usage")).toBe("usage");
     expect(
-      visibleNavigationTabs(undefined, effectiveHiddenNavigationTabs([], "threads", "issues")),
-    ).toEqual(["threads", "issues", "usage"]);
+      resolveSelectedNavigationTab(undefined, NAVIGATION_TAB_ORDER, "threads"),
+    ).toBeUndefined();
+    // UpComputer: our bar keeps four sections, so the shared slot sits behind More.
+    expect(
+      overflowNavigationTabs(undefined, effectiveHiddenNavigationTabs([], "threads", "issues")),
+    ).toEqual(["more", "issues"]);
   });
 });

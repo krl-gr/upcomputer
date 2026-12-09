@@ -199,6 +199,12 @@ vi.mock("./MoreScreen", () => ({ MoreScreen: () => null }));
 vi.mock("../../notifications/NotificationsScreen", () => ({ NotificationsScreen: () => null }));
 vi.mock("../../tasks/TasksScreen", () => ({ TasksScreen: () => null }));
 vi.mock("../../tasks/TasksHeader", () => ({ useTasksHeaderTitle: () => "Worker tasks" }));
+// UpComputer: the FAB opens our create menu (chat, bot, task), which loads the tasks and bots data.
+vi.mock("../../home/AndroidCreateMenu.android", () => ({
+  AndroidCreateMenu: (props: {
+    readonly children: (openMenu: () => void, menuOpen: boolean) => ReactNode;
+  }) => props.children(() => {}, false),
+}));
 vi.mock("./WorkspaceTabsContext", async () => {
   const { createContext, useContext } = await import("react");
   const Context = createContext<{
@@ -352,7 +358,8 @@ it("aligns split-view floating compose FAB with listPaneWidth and avoids doublin
   expect(fabContainer?.style.right).toBeUndefined();
   expect(mocks.renderedPressables).toContainEqual(
     expect.objectContaining({
-      accessibilityLabel: "New thread",
+      // UpComputer: our FAB opens a menu of a new chat, bot or task, so it reads "New".
+      accessibilityLabel: "New",
       style: expect.objectContaining({ right: 0, width: expectedMetrics.height }),
     }),
   );
