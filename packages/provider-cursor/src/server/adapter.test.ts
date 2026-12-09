@@ -334,7 +334,7 @@ describe("CursorAdapterV2", () => {
       failure: {
         class: "usage_limit",
         message:
-          "Cursor usage limit reached for claude-fable-5. Switch to another model or provider to keep working now.",
+          "Grok Build usage limit reached for claude-fable-5. Switch to another model or provider to keep working now.",
       },
     },
     {
@@ -352,7 +352,7 @@ describe("CursorAdapterV2", () => {
       failure: {
         class: "provider_error",
         message:
-          "Cursor reported an error: Model Blocked Please ask your admin to enable access to Claude Fable 5. Send the message again.",
+          "Grok Build reported an error: Model Blocked Please ask your admin to enable access to Claude Fable 5. Send the message again.",
       },
     },
     {
@@ -370,7 +370,7 @@ describe("CursorAdapterV2", () => {
         // Our reading of a 429 is the usage limit; the SDK's own text goes to the detail.
         class: "usage_limit",
         message:
-          "Cursor usage limit reached for claude-fable-5. Switch to another model or provider to keep working now.",
+          "Grok Build usage limit reached for claude-fable-5. Switch to another model or provider to keep working now.",
       },
     },
     {
@@ -390,7 +390,7 @@ describe("CursorAdapterV2", () => {
       failure: {
         class: "transport_error",
         message:
-          "Cursor's servers didn't respond (WritableIterable is closed). Check your connection and send again.",
+          "Grok Build's servers didn't respond (WritableIterable is closed). Check your connection and send again.",
       },
     },
     {
@@ -431,7 +431,7 @@ describe("CursorAdapterV2", () => {
       failure: {
         class: "provider_error",
         message:
-          "Cursor reported an error: Agent turn stopped after repeated resume attempts made no progress. Send the message again.",
+          "Grok Build reported an error: Agent turn stopped after repeated resume attempts made no progress. Send the message again.",
       },
     },
     {
@@ -481,7 +481,8 @@ describe("CursorAdapterV2", () => {
       // UpComputer: runFailure.ts turns Cursor's error into a plain sentence.
       failure: {
         class: "provider_error",
-        message: "Cursor reported an error: Connection failed repeatedly. Send the message again.",
+        message:
+          "Grok Build reported an error: Connection failed repeatedly. Send the message again.",
       },
     },
     {
@@ -502,7 +503,8 @@ describe("CursorAdapterV2", () => {
       // UpComputer: runFailure.ts turns Cursor's error into a plain sentence.
       failure: {
         class: "provider_error",
-        message: "Cursor reported an error: Connection failed repeatedly. Send the message again.",
+        message:
+          "Grok Build reported an error: Connection failed repeatedly. Send the message again.",
       },
     },
     {
@@ -782,7 +784,7 @@ describe("CursorAdapterV2", () => {
         assert.equal(first.value.failure?.class, "transport_error");
         assert.equal(
           first.value.failure?.message,
-          "Cursor's servers didn't respond (WritableIterable is closed). Check your connection and send again.",
+          "Grok Build's servers didn't respond (WritableIterable is closed). Check your connection and send again.",
         );
         assert.equal(
           first.value.failure?.detail,
@@ -1095,7 +1097,7 @@ describe("CursorAdapterV2", () => {
         assert.equal(terminal.value.failure?.class, "usage_limit");
         assert.equal(
           terminal.value.failure?.message,
-          "Cursor usage limit reached for claude-opus-5-5. Switch to another model or provider to keep working now.",
+          "Grok Build usage limit reached for claude-opus-5-5. Switch to another model or provider to keep working now.",
         );
       }
     }).pipe(
