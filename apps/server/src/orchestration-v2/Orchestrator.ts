@@ -1610,7 +1610,7 @@ function latestContextTransfer(
   }, undefined);
 }
 
-function shouldPrepareLegacyImportHandoff(input: {
+export function shouldPrepareLegacyImportHandoff(input: {
   readonly hasNativeHistory?: boolean;
   readonly hasCompletedRun: boolean;
   readonly historyOrigin: OrchestrationV2AppThread["historyOrigin"];
