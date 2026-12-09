@@ -211,7 +211,7 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
           style={{ height, paddingHorizontal: ACTION_END_INSET }}
         >
           <AndroidHeaderIconButton
-            accessibilityLabel={gt("Close search")}
+            accessibilityLabel={gt`Close search`}
             icon="arrow.left"
             onPress={search.onClose}
           />
@@ -227,7 +227,7 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
             navigationIcon={
               props.onBack ? (
                 <AndroidHeaderIconButton
-                  accessibilityLabel={gt("Navigate up")}
+                  accessibilityLabel={gt`Navigate up`}
                   icon="arrow.left"
                   onPress={props.onBack}
                 />

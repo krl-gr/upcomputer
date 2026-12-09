@@ -1,11 +1,10 @@
-import { gtFallback } from "gt-react-native";
+import { mFallback } from "gt-react-native";
 import { describe, expect, it } from "vite-plus/test";
 
 import type { MessageResolver } from "../../../i18n/messages";
 import { automationScheduleLine, describeAutomationSchedule } from "./automationPresentation";
 
-const english = ((message: string, variables?: Record<string, unknown>) =>
-  gtFallback(message, { ...variables, $locale: "en-US" })) as MessageResolver;
+const english: MessageResolver = mFallback;
 
 describe("automation schedule", () => {
   it("words the desktop's daily, weekly, monthly and custom schedules", () => {

@@ -139,7 +139,7 @@ export function UserSurveyDialogPopup({
                   </T>
                 </span>
                 <DialogPrimitive.Close
-                  aria-label={gt("Close", { $context: "button, closes the dialog" })}
+                  aria-label={gt({ context: "button, closes the dialog" })`Close`}
                   render={<Button size="icon" variant="ghost" />}
                 >
                   <XIcon />
@@ -231,8 +231,8 @@ export function UserSurveyDialogPopup({
                   disabled={!canLeave}
                 >
                   {stepAnswered || !block.question.optional
-                    ? gt("Continue")
-                    : gt("Skip", { $context: "button, skips an optional survey question" })}
+                    ? gt`Continue`
+                    : gt({ context: "button, skips an optional survey question" })`Skip`}
                 </SurveyAction>
               )}
             </>

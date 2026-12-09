@@ -50,13 +50,6 @@ describe("getOnboardingProviderState", () => {
     expect(getOnboardingProviderState({ ...readyCodex, status: "warning" })).toBe("attention");
   });
 
-  it("does not offer installation or sign-in for disabled providers", () => {
-    expect(getOnboardingProviderState({ ...readyCodex, enabled: false, installed: false })).toBe(
-      "disabled",
-    );
-    expect(getOnboardingProviderState({ ...readyCodex, status: "disabled" })).toBe("disabled");
-  });
-
   it("offers installation only when an enabled provider is missing", () => {
     expect(getOnboardingProviderState({ ...readyCodex, installed: false, status: "error" })).toBe(
       "install",

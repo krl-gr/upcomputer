@@ -1,11 +1,12 @@
-import type { SidebarThreadStatus, SidebarV2TopStatusKind } from "../components/Sidebar.logic";
+import type { SidebarV2TopStatusKind } from "../components/Sidebar.logic";
+import { type ThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
 
 /** Upstream's kinds, plus worktree setup, which upstream's detailed row labels on its own. */
 export type ThreadTopStatusKind = SidebarV2TopStatusKind | "preparing";
 
 /** The status a compact thread row or a bot row names, or null for none. */
 export function resolveSidebarV2TopStatus(input: {
-  readonly status: SidebarThreadStatus;
+  readonly status: ThreadListStatus;
   readonly isUnread: boolean;
   readonly isWoke: boolean;
 }): ThreadTopStatusKind | null {

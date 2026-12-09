@@ -5,7 +5,7 @@ Up.computer is built and maintained by one person: me. These are the questions I
 ## What is Up.computer?
 
 A free, open-source desktop app for coding agents. You bring the agents you already use, such as
-Claude Code, Codex, Cursor or OpenCode, and run them all from one place. You can chat with an agent
+Claude Code, Codex, Grok Build or OpenCode, and run them all from one place. You can chat with an agent
 directly, or turn an idea into a task that a worker agent picks up in the background.
 
 Up.computer is a fork of the open-source [pingdotgg/t3code](https://github.com/pingdotgg/t3code)

@@ -208,7 +208,7 @@ function HomeWaiting({
           {unreachable ? (
             <div className="mt-5 flex justify-center">
               <Button render={<Link to="/settings/connections" />} size="sm" variant="outline">
-                {gt("Check Connections")}
+                {gt`Check Connections`}
               </Button>
             </div>
           ) : null}
@@ -220,7 +220,7 @@ function HomeWaiting({
 
 function DraftStartError({ onRetry }: { readonly onRetry: () => void }) {
   const gt = useGT();
-  const contentArea = workspaceAreaProps("home", 1, gt("Home", { $context: "the home screen" }));
+  const contentArea = workspaceAreaProps("home", 1, gt({ context: "the home screen" })`Home`);
   return (
     <SidebarInset
       {...contentArea}

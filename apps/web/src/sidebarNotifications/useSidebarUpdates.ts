@@ -49,7 +49,7 @@ export async function confirmAndInstallLocalUpdate(
     );
     if (confirmed) await installLocalUpdate(bridge);
   } catch (error) {
-    toastError(gt("Could not confirm update"), plainErrorSentence(error));
+    toastError(gt`Could not confirm update`, plainErrorSentence(error));
   }
 }
 
@@ -71,7 +71,7 @@ function useProviderUpdateCards(): ReadonlyArray<ProviderUpdateCard> {
   const { environments } = useEnvironments();
   const providersByEnvironment = useEnvironmentProviders();
   const updateProvider = useAtomCommand(serverEnvironment.updateProvider, {
-    failureToast: gt("Could not update the provider"),
+    failureToast: gt`Could not update the provider`,
   });
   const machines = environments.flatMap((environment) => {
     if (environment.connection.phase !== "connected") return [];
@@ -137,11 +137,11 @@ export function useSidebarUpdates() {
       .then((result) => {
         if (result.checked) return;
         toastError(
-          gt("Could not check for updates"),
-          result.state.message ?? gt("Automatic updates are not available in this build."),
+          gt`Could not check for updates`,
+          result.state.message ?? gt`Automatic updates are not available in this build.`,
         );
       })
-      .catch((error) => toastError(gt("Could not check for updates"), plainErrorSentence(error)))
+      .catch((error) => toastError(gt`Could not check for updates`, plainErrorSentence(error)))
       .finally(() => setPending(false));
   };
 
@@ -176,7 +176,7 @@ export function useSidebarUpdates() {
     );
     if (result._tag === "Failure") {
       toastError(
-        gt("Could not update everything"),
+        gt`Could not update everything`,
         errorToastDescription(squashAtomCommandFailure(result)),
       );
     }

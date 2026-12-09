@@ -38,12 +38,12 @@ export function mcpStatusBannerItems(
           disabled={input.reconnecting || input.turnRunning}
           title={
             input.turnRunning
-              ? gt("Available when the agent finishes, or press Stop to reconnect now.")
+              ? gt`Available when the agent finishes, or press Stop to reconnect now.`
               : undefined
           }
           onClick={input.onReconnect}
         >
-          {input.reconnecting ? gt("Reconnecting...") : gt("Reconnect")}
+          {input.reconnecting ? gt`Reconnecting...` : gt`Reconnect`}
         </Button>
       ) : null,
     });
@@ -56,7 +56,7 @@ export function mcpStatusBannerItems(
       icon: <PlugIcon />,
       title: notices.userServers.title,
       description: notices.userServers.description,
-      dismissLabel: gt("Dismiss MCP server notice"),
+      dismissLabel: gt`Dismiss MCP server notice`,
       onDismiss: () => input.onDismissUserNotice(userNoticeKey),
     });
   }

@@ -97,7 +97,7 @@ function PlannerBody(props: {
             id: "planner:week",
             environmentId: props.environmentId,
             severity: "error",
-            title: msg("The planner didn't load on {computer}"),
+            title: (computer: string) => msg`The planner didn't load on ${{ computer }}`,
             message: msg("The week shows what it had before."),
             detail: snapshot.rangeError,
           },
@@ -576,7 +576,7 @@ export function PlannerView(props: {
           if (value) setStoredEnvironment(value);
         }}
       >
-        <SelectTrigger className="w-44 shrink-0" size="sm" aria-label={gt("Environment")}>
+        <SelectTrigger className="w-44 shrink-0" size="sm" aria-label={gt`Environment`}>
           <SelectValue>
             {environmentOptions.find((option) => option.id === environmentId)?.label}
           </SelectValue>
@@ -614,28 +614,24 @@ export function PlannerView(props: {
     >
       <div className="flex min-h-0 flex-1 flex-col">
         {gate === "none" ? (
-          <Notice>{gt("No connected environment serves Tasks.")}</Notice>
+          <Notice>{gt`No connected environment serves Tasks.`}</Notice>
         ) : gate === "loading" ? (
-          <Notice>{gt("Loading the planner…")}</Notice>
+          <Notice>{gt`Loading the planner…`}</Notice>
         ) : gate === "offline" || environmentId === null ? (
           <Notice>
-            {gt(
-              "The computer with your tasks isn't reachable right now. The planner opens when it connects.",
-            )}
+            {gt`The computer with your tasks isn't reachable right now. The planner opens when it connects.`}
           </Notice>
         ) : availability === "unavailable" ? (
           <Notice
             action={
               props.onShowTable ? (
                 <Button size="sm" variant="outline" onClick={props.onShowTable}>
-                  {gt("Open the table")}
+                  {gt`Open the table`}
                 </Button>
               ) : undefined
             }
           >
-            {gt(
-              "This environment runs an older server without the planner. The table shows its tasks.",
-            )}
+            {gt`This environment runs an older server without the planner. The table shows its tasks.`}
           </Notice>
         ) : (
           <div ref={setPlannerElement} className="relative min-h-0 flex-1">

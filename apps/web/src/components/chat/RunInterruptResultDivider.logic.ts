@@ -27,50 +27,50 @@ export function runInterruptResultPresentation(
     case null:
       return {
         kind: "interrupted",
-        label: gt("Run interrupted"),
+        label: gt`Run interrupted`,
         detail: input.resultMessage,
         tone: "danger",
       };
     case "completed":
       return {
         kind: "finished",
-        label: gt("Run finished"),
-        detail: gt("Task handed off"),
+        label: gt`Run finished`,
+        detail: gt`Task handed off`,
         tone: "neutral",
       };
     case "blocked":
       return {
         kind: "finished",
-        label: gt("Run finished"),
-        detail: gt("Blocker reported"),
+        label: gt`Run finished`,
+        detail: gt`Blocker reported`,
         tone: "neutral",
       };
     case "stopped":
       return {
         kind: "stopped",
-        label: gt("Run stopped"),
-        detail: gt("Stopped by a person or agent"),
+        label: gt`Run stopped`,
+        detail: gt`Stopped by a person or agent`,
         tone: "neutral",
       };
     case "failed":
       return {
         kind: "failed",
-        label: gt("Run failed"),
-        detail: gt("Worker run failed"),
+        label: gt`Run failed`,
+        detail: gt`Worker run failed`,
         tone: "danger",
       };
     case "interrupted":
       return {
         kind: "failed",
-        label: gt("Run interrupted"),
-        detail: gt("Worker run could not continue"),
+        label: gt`Run interrupted`,
+        detail: gt`Worker run could not continue`,
         tone: "danger",
       };
     default:
       return {
         kind: "stopped",
-        label: gt("Run ended"),
-        detail: gt("Worker run {status}", { status }),
+        label: gt`Run ended`,
+        detail: gt`Worker run ${{ status }}`,
         tone: "neutral",
       };
   }

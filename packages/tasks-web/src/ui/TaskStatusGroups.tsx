@@ -377,7 +377,7 @@ export function TaskGroupShowMore(props: {
       className="flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/70"
       onClick={props.onShowMore}
     >
-      {gt("Show more")}
+      {gt`Show more`}
       <span className={cn("tabular-nums", SIDEBAR_DIM_TEXT)}>{props.hidden}</span>
     </button>
   );

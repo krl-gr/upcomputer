@@ -2,7 +2,7 @@ import type { ServerConfig } from "@t3tools/contracts";
 import { isLocalLoopbackHost } from "@t3tools/shared/hostClassification";
 import * as Option from "effect/Option";
 import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import type { M } from "gt-i18n";
 
 import { type MarkedText, resolveMarkedText } from "../errors/translatable.ts";
 import type { ConnectionCatalogEntry } from "./catalog.ts";
@@ -97,7 +97,7 @@ export function presentConnectionState(
 /** The connection's error in the active language, or null when it has none. */
 export function connectionErrorText(
   connection: Pick<EnvironmentConnectionPresentation, "error" | "i18nError">,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string | null {
   if (connection.error === null) return null;
   return connection.i18nError !== undefined
@@ -107,16 +107,16 @@ export function connectionErrorText(
 
 export function connectionStatusText(
   connection: EnvironmentConnectionPresentation,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string {
   const error = connectionErrorText(connection, resolve);
   // The reason is embedded mid-sentence, where its own final period doubles up.
   const reason = error?.trim().replace(/[.\s]+$/u, "") || null;
   switch (connection.phase) {
     case "available":
-      return resolve(msg("Available", { $context: "connection status" }));
+      return resolve(msg({ context: "connection status" })`Available`);
     case "offline":
-      return resolve(msg("Offline", { $context: "connection status" }));
+      return resolve(msg({ context: "connection status" })`Offline`);
     case "connecting":
       return resolve(msg("Connecting..."));
     case "reconnecting":
@@ -125,25 +125,23 @@ export function connectionStatusText(
       }
       return reason
         ? resolve(
-            msg("Up.computer can't reach this computer right now ({reason}). It keeps trying.", {
-              reason,
-            }),
+            msg`Up.computer can't reach this computer right now (${{ reason }}). It keeps trying.`,
           )
         : resolve(msg("Reconnecting..."));
     case "connected":
-      return resolve(msg("Connected", { $context: "connection status" }));
+      return resolve(msg({ context: "connection status" })`Connected`);
     case "unsupported":
       return resolve(msg("Update needed"));
     case "error":
       return reason
-        ? resolve(msg("Can't connect to this computer: {reason}.", { reason }))
+        ? resolve(msg`Can't connect to this computer: ${{ reason }}.`)
         : resolve(msg("Can't connect to this computer"));
   }
 }
 
 export function connectionStatusTitle(
   connection: EnvironmentConnectionPresentation,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string {
   if (connection.awaitingApproval) {
     return resolve(msg("Waiting for approval"));

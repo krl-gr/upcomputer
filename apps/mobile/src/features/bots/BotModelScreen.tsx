@@ -50,7 +50,7 @@ export function BotModelScreen({ route }: StaticScreenProps<BotModelParams>) {
 
   return (
     <ThreadSettingsPickerScreen
-      title={gt("Model")}
+      title={gt`Model`}
       environmentId={environmentId}
       projectId={projectId}
       cwd={null}

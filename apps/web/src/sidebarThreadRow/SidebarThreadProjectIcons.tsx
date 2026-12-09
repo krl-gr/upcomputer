@@ -58,7 +58,7 @@ export const SidebarThreadProjectIcons = memo(function SidebarThreadProjectIcons
     return (
       <Tooltip>
         <TooltipTrigger
-          render={<span role="img" aria-label={gt("No project")} className="flex shrink-0" />}
+          render={<span role="img" aria-label={gt`No project`} className="flex shrink-0" />}
         >
           <NoProjectIcon />
         </TooltipTrigger>

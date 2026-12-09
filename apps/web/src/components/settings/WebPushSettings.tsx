@@ -50,20 +50,14 @@ function WebPushSettingsRow({ vapidPublicKey }: { readonly vapidPublicKey: strin
   const description =
     message ??
     (support === "needs-home-screen"
-      ? gt(
-          "Add Up.computer to your Home Screen, then open it from there to get notifications on this device.",
-        )
+      ? gt`Add Up.computer to your Home Screen, then open it from there to get notifications on this device.`
       : support !== "supported"
-        ? gt("This browser cannot receive push notifications. Use a current browser over HTTPS.")
+        ? gt`This browser cannot receive push notifications. Use a current browser over HTTPS.`
         : !session
-          ? gt(
-              "Sign in to UpComputer Connect in Connections to get agent alerts here while Up.computer is closed.",
-            )
+          ? gt`Sign in to UpComputer Connect in Connections to get agent alerts here while Up.computer is closed.`
           : enabled
-            ? gt("Agent alerts reach this device while Up.computer is closed.")
-            : gt(
-                "Get alerts when an agent finishes, fails, or needs input or approval, even while Up.computer is closed.",
-              ));
+            ? gt`Agent alerts reach this device while Up.computer is closed.`
+            : gt`Get alerts when an agent finishes, fails, or needs input or approval, even while Up.computer is closed.`);
 
   const toggle = async () => {
     if (!session) return;
@@ -81,9 +75,7 @@ function WebPushSettingsRow({ vapidPublicKey }: { readonly vapidPublicKey: strin
         });
         if (result === "denied") {
           setMessage(
-            gt(
-              "Allow notifications for Up.computer in your browser or system settings, then try again.",
-            ),
+            gt`Allow notifications for Up.computer in your browser or system settings, then try again.`,
           );
         }
         setEnabled(result === "enabled");
@@ -92,8 +84,8 @@ function WebPushSettingsRow({ vapidPublicKey }: { readonly vapidPublicKey: strin
       console.error("[web-push] Updating notifications on this device failed", error);
       setMessage(
         enabled
-          ? gt("Notifications are off on this device, but UpComputer Connect could not be updated.")
-          : gt("Could not turn on notifications on this device. Try again."),
+          ? gt`Notifications are off on this device, but UpComputer Connect could not be updated.`
+          : gt`Could not turn on notifications on this device. Try again.`,
       );
       setEnabled(enabled ? false : await readWebPushEnabled(session.accountId).catch(() => false));
     }
@@ -114,7 +106,7 @@ function WebPushSettingsRow({ vapidPublicKey }: { readonly vapidPublicKey: strin
             disabled={!session || busy || enabled === null}
             onClick={() => void toggle()}
           >
-            {enabled ? gt("Turn off on this device") : gt("Enable on this device")}
+            {enabled ? gt`Turn off on this device` : gt`Enable on this device`}
           </Button>
         ) : null
       }

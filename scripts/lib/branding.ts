@@ -84,6 +84,13 @@ const NATIVE_COPY_FILE = /^apps\/mobile\/modules\/.+\.(kt|swift)$/;
 const isMobileFile = (path: string): boolean =>
   path.startsWith("apps/mobile/") && !TRANSLATION_FILE.test(path) && !NATIVE_COPY_FILE.test(path);
 
+// After the phrase rules, which can leave "a Up.computer home". English only: "a" is a
+// word of its own in Spanish and Polish catalogs.
+const ENGLISH_ARTICLE_RULE: CopyRule = {
+  pattern: /\b(a|A) Up\.computer\b/g,
+  replacement: "$1n Up.computer",
+};
+
 export const COPY_RULES: ReadonlyArray<CopyRule> = [
   REMOTE_COMMAND_RULE,
   CLI_COMMAND_RULE,
@@ -99,8 +106,7 @@ export const COPY_RULES: ReadonlyArray<CopyRule> = [
   { pattern: /\bthe T3 team\b/g, replacement: "the Up.computer team" },
   // URL-encoded, as in links that prefill the name in another app.
   { pattern: /\bT3%20Code\b/g, replacement: "Up.computer" },
-  // After the phrase rules, which can leave "a Up.computer home".
-  { pattern: /\b(a|A) Up\.computer\b/g, replacement: "$1n Up.computer" },
+  ENGLISH_ARTICLE_RULE,
   // The HTML render tools and the device hosts' errors, which agents read and repeat to the user.
   {
     pattern:
@@ -122,6 +128,8 @@ const COPY_ROOTS = [
   "packages/",
   // The mobile app, iOS and Android.
   "apps/mobile/src/",
+  // Upstream's Nitro port shares the mobile catalogs, so its copy follows them.
+  "apps/mobile-nitro/src/",
   // Push notification and Live Activity text from the Connect relay. The rest
   // of infra/relay runs as upstream ships it.
   "infra/relay/src/agentActivity/",
@@ -182,6 +190,11 @@ const COMMENT_LINE = /^\s*(\/\/|\/\*|\*)/;
 
 /** Lines that carry protocol identity rather than copy. */
 const KEEP_LINES: ReadonlyArray<{ readonly path: RegExp; readonly line: RegExp }> = [
+  // A third-party license notice names its copyright holders as written.
+  {
+    path: /^apps\/mobile-nitro\/src\/features\/settings\/licenses\.ts$/,
+    line: /Software Mansion and T3 Code contributors/,
+  },
   // Codex app-server `clientInfo`; the Codex replay fixtures pin it.
   {
     path: /^apps\/server\/src\/provider\/CodexProvider\.ts$/,
@@ -268,8 +281,9 @@ export function rebrandLine(line: string, path = ""): string {
     );
   }
   if (COMMENT_LINE.test(line)) return line;
+  const localeCatalog = TRANSLATION_FILE.test(path) && !path.endsWith("/en.json");
   return [
-    ...COPY_RULES,
+    ...(localeCatalog ? COPY_RULES.filter((rule) => rule !== ENGLISH_ARTICLE_RULE) : COPY_RULES),
     ...(isCliFile(path) ? [CLI_PROSE_RULE, CLI_PRODUCT_RULE, CLI_ENV_ALIAS_RULE] : []),
     ...(isMobileFile(path) ? [MOBILE_PRODUCT_RULE, MOBILE_APP_ARGUMENT_RULE] : []),
   ].reduce((text, rule) => text.replace(rule.pattern, rule.replacement), line);
@@ -539,7 +553,11 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
     requires: ['href="/apple-touch-icon.png"'],
   },
   { path: "apps/web/src/components/sidebar/SidebarChrome.tsx", requires: ["{APP_BASE_NAME}"] },
-  { path: "apps/web/src/components/onboarding/WelcomePage.tsx", requires: ["{APP_BASE_NAME}"] },
+  {
+    path: "apps/web/src/components/onboarding/WelcomePage.tsx",
+    requires: ["Use Up.computer on your phone"],
+  },
+  { path: "apps/docs/blume.config.ts", forbids: ["t3.codes"] },
   {
     path: "apps/web/src/components/desktopUpdate.logic.ts",
     requires: ["UPCOMPUTER_UPDATE_REPOSITORY", '"core-v"'],

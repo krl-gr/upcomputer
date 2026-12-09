@@ -95,7 +95,7 @@ function TitleArea(props: {
     if (!active.current) return;
     const result = titleEditResult(ref.current?.textContent ?? "", props.title);
     if (result.kind === "empty") {
-      toastManager.add({ type: "warning", title: gt("Title cannot be empty") });
+      toastManager.add({ type: "warning", title: gt`Title cannot be empty` });
       return;
     }
     if (result.kind === "save") props.onSave(result.title);
@@ -113,7 +113,7 @@ function TitleArea(props: {
         ? {
             contentEditable: "plaintext-only" as const,
             role: "textbox",
-            "aria-label": gt("Task title"),
+            "aria-label": gt`Task title`,
           }
         : {})}
       onClick={(event) => {
@@ -220,7 +220,7 @@ export const TaskRow = memo(function TaskRow(props: TaskRowProps) {
           />
           {finished ? (
             <IconAction
-              label={gt("Restore", { $context: "button that unarchives the task" })}
+              label={gt({ context: "button that unarchives the task" })`Restore`}
               variant="outline"
               onClick={() => void store.restore([task.id])}
             >
@@ -229,14 +229,14 @@ export const TaskRow = memo(function TaskRow(props: TaskRowProps) {
           ) : (
             <>
               <IconAction
-                label={gt("Mark as done")}
+                label={gt`Mark as done`}
                 variant="outline"
                 onClick={() => void store.markDone([task.id])}
               >
                 <CircleCheckIcon />
               </IconAction>
               <IconAction
-                label={gt("Archive", { $context: "button that archives the task" })}
+                label={gt({ context: "button that archives the task" })`Archive`}
                 variant="outline"
                 onClick={() => void store.archive([task.id])}
               >
@@ -248,7 +248,7 @@ export const TaskRow = memo(function TaskRow(props: TaskRowProps) {
           <RunSummary task={task} />
           {props.queueDate && preferences.weekViewMode === "queue" ? (
             <IconAction
-              label={gt("Add to queue for {date}", { date: props.queueDate })}
+              label={gt`Add to queue for ${{ date: props.queueDate }}`}
               variant="outline"
               onClick={() =>
                 void store.addEntries({ taskIds: [task.id as never], date: props.queueDate! })
@@ -258,7 +258,7 @@ export const TaskRow = memo(function TaskRow(props: TaskRowProps) {
             </IconAction>
           ) : null}
           <IconAction
-            label={progress ? gt("Schedule ({progress})", { progress }) : gt("Schedule")}
+            label={progress ? gt`Schedule (${{ progress }})` : gt`Schedule`}
             variant="outline"
             size={preferences.showProgress && progress ? "xs" : "icon-xs"}
             onClick={() => windows.openDetail(task.id, "instances")}
@@ -268,7 +268,7 @@ export const TaskRow = memo(function TaskRow(props: TaskRowProps) {
           </IconAction>
           {props.selectMode ? (
             <IconAction
-              label={props.selected ? gt("Deselect") : gt("Select")}
+              label={props.selected ? gt`Deselect` : gt`Select`}
               variant="outline"
               pressed={props.selected}
               onClick={() => props.onToggleSelected(task.id)}
@@ -278,14 +278,14 @@ export const TaskRow = memo(function TaskRow(props: TaskRowProps) {
           ) : (
             <>
               <IconAction
-                label={gt("Open details")}
+                label={gt`Open details`}
                 variant="outline"
                 onClick={() => windows.openDetail(task.id)}
               >
                 <Maximize2Icon />
               </IconAction>
               <IconAction
-                label={gt("More actions")}
+                label={gt`More actions`}
                 variant="outline"
                 onClick={(event) => props.onMenu(task, pointBelow(event.currentTarget))}
               >

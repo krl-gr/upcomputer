@@ -16,8 +16,8 @@ export function useSendFeedbackPaletteItem(): CommandPaletteActionItem | null {
     kind: "action",
     value: "action:send-feedback",
     searchTerms: ["feedback", "bug", "idea", "report", "suggest", "contact", "problem"],
-    title: gt("Send feedback"),
-    description: gt("Report a bug or share an idea"),
+    title: gt`Send feedback`,
+    description: gt`Report a bug or share an idea`,
     icon: <MessageSquareTextIcon className={ITEM_ICON_CLASS} />,
     run: async () => {
       requestSendFeedback();

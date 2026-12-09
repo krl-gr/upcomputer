@@ -22,13 +22,13 @@ test("source thread is conditionally rendered once inside Details, with no Activ
   NodeAssert.equal(sidebar.match(/selectedTask\.sourceThreadId \? \(/g)?.length, 1);
   NodeAssert.doesNotMatch(sidebar, /<DetailSidebarSection title=\{gt\("Source thread"\)\}>/);
   NodeAssert.doesNotMatch(sidebar, /<DetailSidebarSection title=\{gt\("Active runs"\)\}/);
-  NodeAssert.doesNotMatch(sidebar, /<DetailSidebarRow[^>]*label=\{gt\("Title"\)\}/);
-  NodeAssert.doesNotMatch(sidebar, /<DetailSidebarRow[^>]*label=\{gt\("For"/);
-  NodeAssert.doesNotMatch(sidebar, /<DetailSidebarRow[^>]*label=\{gt\("ID"\)\}/);
+  NodeAssert.doesNotMatch(sidebar, /<DetailSidebarRow[^>]*label=\{gt`Title`\}/);
+  NodeAssert.doesNotMatch(sidebar, /<DetailSidebarRow[^>]*label=\{gt`For/);
+  NodeAssert.doesNotMatch(sidebar, /<DetailSidebarRow[^>]*label=\{gt`ID`\}/);
 
-  const detailsIndex = sidebar.indexOf('<DetailSidebarSection title={gt("Details")}>');
+  const detailsIndex = sidebar.indexOf("<DetailSidebarSection title={gt`Details`}>");
   const sourceThreadIndex = sidebar.indexOf("<DetailSourceThreadRow");
-  const runsIndex = sidebar.indexOf('title={gt("Runs"');
+  const runsIndex = sidebar.indexOf('title={gt({ context: "noun: a task\'s worker runs" })`Runs`}');
   NodeAssert.ok(detailsIndex >= 0 && detailsIndex < sourceThreadIndex);
   NodeAssert.ok(sourceThreadIndex < runsIndex);
 });
@@ -36,14 +36,14 @@ test("source thread is conditionally rendered once inside Details, with no Activ
 test("agent executions retain the canonical Runs label across task surfaces", () => {
   NodeAssert.match(
     sidebar,
-    /<DetailSidebarSection\s+title=\{gt\("Runs"[^)]*\)\}\s+count=\{detailRuns\.length\}\s*>/,
+    /<DetailSidebarSection\s+title=\{gt\([^)]*\)`Runs`\}\s+count=\{detailRuns\.length\}\s*>/,
   );
-  NodeAssert.doesNotMatch(sidebar, /<DetailSidebarSection title=\{gt\("Threads"/);
-  NodeAssert.match(source, /<th[^>]*>\s*\{gt\("Runs"[^)]*\)\}\s*<\/th>/);
+  NodeAssert.doesNotMatch(sidebar, /<DetailSidebarSection title=\{gt[^}]*`Threads`/);
+  NodeAssert.match(source, /<th[^>]*>\s*\{gt\([^)]*\)`Runs`\}\s*<\/th>/);
 });
 
 test("task rows expose isolated pointer and keyboard reorder controls", () => {
-  NodeAssert.match(source, /ariaLabel=\{gt\("Reorder \{title\}", \{ title: task\.title \}\)\}/);
+  NodeAssert.match(source, /ariaLabel=\{gt`Reorder \$\{\{ title: task\.title \}\}`\}/);
   NodeAssert.match(source, /draggable=\{props\.enabled\}/);
   NodeAssert.match(source, /event\.key !== "ArrowUp" && event\.key !== "ArrowDown"/);
   NodeAssert.match(source, /event\.stopPropagation\(\);[\s\S]*persistVisibleMove/);
@@ -369,7 +369,7 @@ test("source thread link preserves its target and open behavior", () => {
 
 test("task details caption tags as Tags, with no Labels left in tasks-web text", () => {
   NodeAssert.equal(
-    source.match(/<DetailSidebarRow\s+label=\{gt\("Tags"\)\}/g)?.length,
+    source.match(/<DetailSidebarRow\s+label=\{gt`Tags`\}/g)?.length,
     2,
     "detail and create",
   );

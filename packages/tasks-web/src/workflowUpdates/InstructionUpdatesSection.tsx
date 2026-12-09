@@ -5,7 +5,7 @@ import {
   type InstructionUpdatesMode,
   type InstructionUpdateStatus,
 } from "@t3tools/tasks-contracts/v1";
-import { useGT, useLocale } from "gt-react";
+import { part, plural, useGT, useLocale } from "gt-react";
 import { CheckIcon, ChevronRightIcon } from "lucide-react";
 import { useRef, useState } from "react";
 
@@ -56,17 +56,15 @@ function decisionNote(gt: GT, locale: string, status: InstructionUpdateStatus): 
   const date =
     at === null ? "" : new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(at);
   if (status.state === "kept")
-    return today ? gt("You kept your setup today") : gt("You kept your setup on {date}", { date });
+    return today ? gt`You kept your setup today` : gt`You kept your setup on ${{ date }}`;
   const by = status.decidedBy;
   if (by?.kind === "auto")
-    return today
-      ? gt("Applied automatically today")
-      : gt("Applied automatically on {date}", { date });
+    return today ? gt`Applied automatically today` : gt`Applied automatically on ${{ date }}`;
   if (by?.kind === "chat" && by.name !== null)
     return today
-      ? gt("Applied today with {bot}", { bot: by.name })
-      : gt("Applied on {date} with {bot}", { date, bot: by.name });
-  return today ? gt("Applied today in a chat") : gt("Applied on {date} in a chat", { date });
+      ? gt`Applied today with ${{ bot: by.name }}`
+      : gt`Applied on ${{ date }} with ${{ bot: by.name }}`;
+  return today ? gt`Applied today in a chat` : gt`Applied on ${{ date }} in a chat`;
 }
 
 function ChangeView({
@@ -87,8 +85,8 @@ function ChangeView({
     case "failedOnCrash": {
       const describe = (on: boolean) =>
         on
-          ? gt("The task moves to Failed. Continuing the run moves it back to In Progress.")
-          : gt("The task keeps its status.");
+          ? gt`The task moves to Failed. Continuing the run moves it back to In Progress.`
+          : gt`The task keeps its status.`;
       return <BeforeAfterText before={describe(change.before)} after={describe(change.after)} />;
     }
   }
@@ -140,7 +138,7 @@ function UpdateRow({
         focusReplacement.current = false;
         toastManager.add({
           type: "error",
-          title: gt("Couldn't save this change. Try again."),
+          title: gt`Couldn't save this change. Try again.`,
         });
       },
     );
@@ -182,42 +180,25 @@ function UpdateRow({
                 ? decisionNote(gt, locale, status)
                 : mode === "auto" && status.touchesEditedText
                   ? keptFrom !== undefined
-                    ? gt(
-                        "Up.computer {release} · Builds on “{update}”, which you kept, so it waits for you",
-                        {
-                          release: entry.release,
-                          update: instructionUpdateCopy(gt, keptFrom).title,
-                        },
-                      )
-                    : gt("Up.computer {release} · Changes text you edited, so it waits for you", {
-                        release: entry.release,
-                      })
+                    ? gt`Up.computer ${{ release: entry.release }} · Builds on “${{ update: instructionUpdateCopy(gt, keptFrom).title }}”, which you kept, so it waits for you`
+                    : gt`Up.computer ${{ release: entry.release }} · Changes text you edited, so it waits for you`
                   : mode === "auto" && waitsFor !== undefined
-                    ? gt(
-                        "Up.computer {release} · Applies automatically once “{update}” is applied",
-                        {
-                          release: entry.release,
-                          update: instructionUpdateCopy(gt, waitsFor).title,
-                        },
-                      )
-                    : gt(
-                        "Up.computer {release} · {count, plural, one {{count} change} other {{count} changes}} · Not applied",
-                        { release: entry.release, count: entry.changes.length },
-                      )}
+                    ? gt`Up.computer ${{ release: entry.release }} · Applies automatically once “${{ update: instructionUpdateCopy(gt, waitsFor).title }}” is applied`
+                    : gt`Up.computer ${{ release: entry.release }} · ${plural({ count: entry.changes.length }, { one: part`${{ count: entry.changes.length }} change`, other: part`${{ count: entry.changes.length }} changes` })} · Not applied`}
             </span>
           </span>
         </CollapsibleTrigger>
         {status.state === "applied" ? (
           <span className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
             <CheckIcon aria-hidden className="size-3.5 text-success-foreground" />
-            {gt("Applied", { $context: "state of an update whose changes were made" })}
+            {gt({ context: "state of an update whose changes were made" })`Applied`}
           </span>
         ) : status.state === "kept" ? (
           <span className="flex shrink-0 items-center gap-3 text-xs text-muted-foreground">
-            {gt("Kept yours", { $context: "state of an update closed without applying it" })}
+            {gt({ context: "state of an update closed without applying it" })`Kept yours`}
             {canMutate ? (
               <InlineButton ref={takeFocus} tone="muted" onClick={() => void setState("pending")}>
-                {gt("Reopen", { $context: "button that makes a kept update wait again" })}
+                {gt({ context: "button that makes a kept update wait again" })`Reopen`}
               </InlineButton>
             ) : null}
           </span>
@@ -232,7 +213,7 @@ function UpdateRow({
                 data-track="instruction-updates.keep-mine"
                 onClick={() => void setState("kept")}
               >
-                {gt("Keep mine")}
+                {gt`Keep mine`}
               </Button>
             ) : null}
             <DiscussUpdatesButton
@@ -263,8 +244,8 @@ function UpdateRow({
 }
 
 const MODE_LABELS = (gt: GT): Record<InstructionUpdatesMode, string> => ({
-  ask: gt("Ask me"),
-  auto: gt("Apply automatically"),
+  ask: gt`Ask me`,
+  auto: gt`Apply automatically`,
 });
 
 /**
@@ -282,17 +263,13 @@ export function InstructionUpdatesSection({
   const canMutate = useTasksWebAccess(environmentId).canMutateTasks;
   const labels = MODE_LABELS(gt);
   return (
-    <SettingsSection id={INSTRUCTION_UPDATES_ID} title={gt("Instruction updates")} hideTitle>
+    <SettingsSection id={INSTRUCTION_UPDATES_ID} title={gt`Instruction updates`} hideTitle>
       <SettingsRow
-        title={gt("Instruction updates")}
+        title={gt`Instruction updates`}
         description={
           mode === "ask"
-            ? gt(
-                "A new version of Up.computer can change its default instructions and task statuses. Nothing changes until you decide.",
-              )
-            : gt(
-                "A new version of Up.computer can change its default instructions and task statuses. Text you edited is never replaced: those updates still wait for you.",
-              )
+            ? gt`A new version of Up.computer can change its default instructions and task statuses. Nothing changes until you decide.`
+            : gt`A new version of Up.computer can change its default instructions and task statuses. Text you edited is never replaced: those updates still wait for you.`
         }
         control={
           <Select
@@ -303,7 +280,7 @@ export function InstructionUpdatesSection({
                 void updateInstructionUpdates(environmentId, { mode: value }).catch(() =>
                   toastManager.add({
                     type: "error",
-                    title: gt("Couldn't save this change. Try again."),
+                    title: gt`Couldn't save this change. Try again.`,
                   }),
                 );
             }}
@@ -311,7 +288,7 @@ export function InstructionUpdatesSection({
             <SelectTrigger
               size="sm"
               className="w-full sm:w-48"
-              aria-label={gt("Instruction updates")}
+              aria-label={gt`Instruction updates`}
             >
               <SelectValue>{(value: InstructionUpdatesMode) => labels[value]}</SelectValue>
             </SelectTrigger>

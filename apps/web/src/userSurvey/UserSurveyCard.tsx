@@ -83,7 +83,7 @@ export function UserSurveyCard({
         <Button
           size="icon-micro"
           variant="ghost-muted"
-          aria-label={gt("Dismiss")}
+          aria-label={gt`Dismiss`}
           onClick={onDismiss}
         >
           <XIcon />

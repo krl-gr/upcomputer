@@ -1,7 +1,7 @@
 import type { StaticScreenProps } from "@react-navigation/native";
 import { EnvironmentId } from "@t3tools/contracts";
 import { shortDateTime } from "@t3tools/tasks-client/automations/cronSchedule";
-import { useGT, useLocale, useMessages } from "gt-react-native";
+import { n, part, plural, useGT, useLocale, useMessages } from "gt-react-native";
 import { Alert, View } from "react-native";
 
 import { AppActivityIndicator } from "../../../components/ui/AppActivityIndicator";
@@ -62,48 +62,45 @@ export function AutomationRouteScreen({ route }: StaticScreenProps<AutomationRou
   const enabled = automation?.status === "enabled";
   const nextRun =
     enabled && automation?.nextRunAt
-      ? gt("Next {time}", { time: shortDateTime(automation.nextRunAt, locale) })
-      : gt("Not scheduled");
-  const subtitle = [project?.title, environment?.environmentLabel, connected ? null : gt("Offline")]
+      ? gt`Next ${{ time: shortDateTime(automation.nextRunAt, locale) }}`
+      : gt`Not scheduled`;
+  const subtitle = [project?.title, environment?.environmentLabel, connected ? null : gt`Offline`]
     .filter(Boolean)
     .join(" · ");
 
   return (
     <View className="flex-1 bg-screen">
       <AppBar
-        title={automation?.name ?? params.title ?? gt("Automation")}
+        title={automation?.name ?? params.title ?? gt`Automation`}
         subtitle={subtitle}
         onBack={layout.usesSplitView ? undefined : returnToList}
         menus={
           automation && canEdit
             ? [
                 {
-                  title: gt("More actions"),
+                  title: gt`More actions`,
                   icon: "up.more-horizontal",
                   items: [
                     {
                       id: "status",
-                      title: enabled ? gt("Disable") : gt("Enable"),
+                      title: enabled ? gt`Disable` : gt`Enable`,
                       icon: enabled ? "pause.circle" : "play.circle",
                       onPress: () =>
                         void store.setStatus(automation.id, enabled ? "disabled" : "enabled"),
                     },
                     {
                       id: "delete",
-                      title: gt("Delete automation"),
+                      title: gt`Delete automation`,
                       icon: "trash",
                       destructive: true,
                       onPress: () =>
                         Alert.alert(
-                          gt("Delete automation"),
-                          gt(
-                            '"{name}" stops creating tasks. The tasks it created stay in the table. This cannot be undone.',
-                            { name: automation.name },
-                          ),
+                          gt`Delete automation`,
+                          gt`"${{ name: automation.name }}" stops creating tasks. The tasks it created stay in the table. This cannot be undone.`,
                           [
-                            { text: gt("Cancel"), style: "cancel" },
+                            { text: gt`Cancel`, style: "cancel" },
                             {
-                              text: gt("Delete", { $context: "button that confirms deleting" }),
+                              text: gt({ context: "button that confirms deleting" })`Delete`,
                               style: "destructive",
                               onPress: () => void store.remove(automation.id),
                             },
@@ -125,19 +122,19 @@ export function AutomationRouteScreen({ route }: StaticScreenProps<AutomationRou
           {automation === undefined ? (
             !connected ? (
               <EmptyState
-                title={gt("Computer offline")}
-                detail={gt("Reconnect to load this automation.")}
+                title={gt`Computer offline`}
+                detail={gt`Reconnect to load this automation.`}
                 variant="plain"
               />
             ) : snapshot.status === "loading" || !ready ? (
               <AppActivityIndicator
                 className="my-12"
                 colorClassName="accent-icon"
-                accessibilityLabel={gt("Loading automations")}
+                accessibilityLabel={gt`Loading automations`}
               />
             ) : (
               <EmptyState
-                title={gt("This automation was deleted.")}
+                title={gt`This automation was deleted.`}
                 detail={snapshot.error ?? ""}
                 variant="plain"
               />
@@ -166,7 +163,7 @@ export function AutomationRouteScreen({ route }: StaticScreenProps<AutomationRou
               </View>
               <ListSection>
                 <ListToggleRow
-                  label={gt("Enabled", { $context: "automation status" })}
+                  label={gt({ context: "automation status" })`Enabled`}
                   value={enabled}
                   disabled={!canEdit}
                   onValueChange={(value) =>
@@ -176,53 +173,43 @@ export function AutomationRouteScreen({ route }: StaticScreenProps<AutomationRou
               </ListSection>
               <ListSection>
                 <InfoRow
-                  label={gt("Schedule")}
-                  value={gt("{schedule} · {timezone}", {
-                    schedule: describeAutomationSchedule(automation.schedule.cron, messages),
-                    timezone: automation.schedule.timezone,
-                  })}
+                  label={gt`Schedule`}
+                  value={gt`${{ schedule: describeAutomationSchedule(automation.schedule.cron, messages) }} · ${{ timezone: automation.schedule.timezone }}`}
                 />
                 <InfoRow
-                  label={gt("Runs", {
-                    $context: "label of the automation's next and last run times",
-                  })}
+                  label={gt({ context: "label of the automation's next and last run times" })`Runs`}
                   value={
                     automation.lastFiredAt
-                      ? gt("{runs} · last {time}", {
-                          runs: nextRun,
-                          time: shortDateTime(automation.lastFiredAt, locale),
-                        })
+                      ? gt`${{ runs: nextRun }} · last ${{ time: shortDateTime(automation.lastFiredAt, locale) }}`
                       : nextRun
                   }
                 />
                 <InfoRow
-                  label={gt("Missed run")}
+                  label={gt`Missed run`}
                   value={messages(CATCH_UP_POLICY_LABELS[automation.catchUpPolicy])}
                 />
                 <InfoRow
-                  label={gt("Skip if open")}
+                  label={gt`Skip if open`}
                   value={
                     automation.skipIfOpen
-                      ? gt("Skip while a task it created is not archived")
-                      : gt("Off", { $context: "a setting that is turned off" })
+                      ? gt`Skip while a task it created is not archived`
+                      : gt({ context: "a setting that is turned off" })`Off`
                   }
                 />
                 {automation.taskCount !== undefined ? (
                   <InfoRow
-                    label={gt("Tasks")}
-                    value={gt("{count, plural, one {# task} other {# tasks}}", {
-                      count: automation.taskCount,
-                    })}
+                    label={gt`Tasks`}
+                    value={gt`${plural({ count: automation.taskCount }, { one: part`${n} task`, other: part`${n} tasks` })}`}
                   />
                 ) : null}
               </ListSection>
               <View className="gap-2">
-                <PullRequestSectionHeading>{gt("Creates a task")}</PullRequestSectionHeading>
+                <PullRequestSectionHeading>{gt`Creates a task`}</PullRequestSectionHeading>
                 <ListSection>
-                  <InfoRow label={gt("Title")} value={automation.template.title} />
-                  <InfoRow label={gt("Status")} value={automation.template.status} />
+                  <InfoRow label={gt`Title`} value={automation.template.title} />
+                  <InfoRow label={gt`Status`} value={automation.template.status} />
                   {automation.template.tags.length > 0 ? (
-                    <InfoRow label={gt("Tags")} value={automation.template.tags.join(", ")} />
+                    <InfoRow label={gt`Tags`} value={automation.template.tags.join(", ")} />
                   ) : null}
                 </ListSection>
                 {automation.template.description.trim() ? (

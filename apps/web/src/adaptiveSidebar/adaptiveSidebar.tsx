@@ -307,11 +307,11 @@ export function SidebarCompactSearch() {
   const shortcutLabel = shortcutLabelForCommand(keybindings, "commandPalette.toggle");
   return (
     <SidebarCompactTooltip
-      label={shortcutLabel ? gt("Search ({shortcut})", { shortcut: shortcutLabel }) : gt("Search")}
+      label={shortcutLabel ? gt`Search (${{ shortcut: shortcutLabel }})` : gt`Search`}
     >
       <button
         type="button"
-        aria-label={gt("Search")}
+        aria-label={gt`Search`}
         data-sidebar-compact-search=""
         data-track="sidebar.search"
         onClick={() => openCommandPalette()}
@@ -337,7 +337,7 @@ export function SidebarCompactNewThread(props: {
     <SidebarCompactTooltip label={props.tooltip}>
       <button
         type="button"
-        aria-label={gt("New thread")}
+        aria-label={gt`New thread`}
         data-sidebar-compact-new-thread=""
         data-track="sidebar.new_thread"
         onClick={props.onClick}

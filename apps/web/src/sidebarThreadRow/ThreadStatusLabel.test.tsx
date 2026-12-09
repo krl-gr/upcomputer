@@ -38,7 +38,7 @@ vi.mock("../product/productFlags", async (importOriginal) => ({
   productSurface: () => surface.sidebarThreadRow,
 }));
 
-import type { SidebarThreadStatus } from "../components/Sidebar.logic";
+import type { ThreadListStatus as SidebarThreadStatus } from "@t3tools/client-runtime/state/thread-status";
 import { resolveSidebarV2TopStatus, type ThreadTopStatusKind } from "./topStatus";
 import { resolveThreadStatusLabel, THREAD_STATUS_LABELS } from "./ThreadStatusLabel";
 

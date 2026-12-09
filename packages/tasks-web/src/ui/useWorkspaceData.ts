@@ -306,7 +306,7 @@ export function useTasksWorkspaceData(loadLegacyTasks = true): TasksWorkspaceDat
               id: "workers:list",
               environmentId: environmentId as EnvironmentId,
               severity: "error" as const,
-              title: msg("Workers didn't load on {computer}"),
+              title: (computer: string) => msg`Workers didn't load on ${{ computer }}`,
               message: msg("The list shows what it had before."),
               detail: state.message,
             },

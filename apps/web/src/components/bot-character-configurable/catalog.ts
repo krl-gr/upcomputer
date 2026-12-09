@@ -10,7 +10,7 @@ export const botShapes = [
   {
     id: "drop",
     centerY: 73,
-    label: msg("Drop", { $context: "bot body shape" }),
+    label: msg({ context: "bot body shape" })`Drop`,
     hat: { x: 64, y: 42, tilt: 0 },
     path: "M64 34C72 34 79 48 90 61C103 76 104 88 96 99C83 117 46 117 32 99C19 82 26 65 39 52L54 37Q59 32 64 34Z",
   },
@@ -109,7 +109,7 @@ export const botColors = [
 ] as const;
 
 const botAccessories = [
-  { id: "none", label: msg("None", { $context: "no bot accessory" }) },
+  { id: "none", label: msg({ context: "no bot accessory" })`None` },
   { id: "bowtie", label: msg("Bow tie") },
   { id: "gentleman", label: msg("Gentleman") },
   { id: "detective", label: msg("Detective") },
@@ -140,7 +140,7 @@ export const botStates = [
   { id: "working", label: msg("Working") },
   { id: "waiting", label: msg("Waiting") },
   { id: "attention", label: msg("Needs your attention") },
-  { id: "done", label: msg("Done", { $context: "bot status" }) },
+  { id: "done", label: msg({ context: "bot status" })`Done` },
   { id: "failed", label: msg("Failed") },
   { id: "limited", label: msg("Provider limit") },
 ] as const;

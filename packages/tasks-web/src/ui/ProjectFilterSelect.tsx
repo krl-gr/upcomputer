@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { gtFallback, useGT } from "gt-react";
+import { useGT } from "gt-react";
+import { gtFallback } from "@t3tools/client-runtime/gtFallback";
 
 import {
   Select,
@@ -37,12 +38,12 @@ export function projectFilterOptions(
 ): ProjectOption[] {
   const { scratch } = input;
   return [
-    { value: ALL_FILTER, label: gt("All projects"), icon: <AllProjectsIcon /> },
+    { value: ALL_FILTER, label: gt`All projects`, icon: <AllProjectsIcon /> },
     ...(scratch
       ? [
           {
             value: scratch.projectKey,
-            label: gt("No project"),
+            label: gt`No project`,
             icon: <NoProjectIcon />,
           },
         ]
@@ -88,11 +89,7 @@ export function ProjectFilterSelect(props: {
       }}
     >
       {/* Shrinks toward its icon when the header runs short, so it stays in reach. */}
-      <SelectTrigger
-        className="w-44 min-w-16 shrink"
-        size="sm"
-        aria-label={gt("Filter by project")}
-      >
+      <SelectTrigger className="w-44 min-w-16 shrink" size="sm" aria-label={gt`Filter by project`}>
         <SelectValue>
           <OptionLabel option={selected} />
         </SelectValue>

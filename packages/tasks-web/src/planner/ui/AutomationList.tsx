@@ -42,13 +42,13 @@ export function AutomationList(props: {
         // Blank while the first page loads; it arrives within a moment.
         props.snapshot.status === "loading" ? null : props.snapshot.error ? (
           <ListEmptyState
-            title={gt("Automations didn't load")}
-            hint={gt("Notifications has the details.")}
+            title={gt`Automations didn't load`}
+            hint={gt`Notifications has the details.`}
           />
         ) : (
           <ListEmptyState
-            title={gt("No automations yet")}
-            hint={gt("An automation creates a task for workers on a schedule. Click + to add one.")}
+            title={gt`No automations yet`}
+            hint={gt`An automation creates a task for workers on a schedule. Click + to add one.`}
           />
         )
       ) : (
@@ -73,27 +73,22 @@ export function AutomationList(props: {
                 )
               }
             >
-              {menu.automation.status === "enabled" ? gt("Disable") : gt("Enable")}
+              {menu.automation.status === "enabled" ? gt`Disable` : gt`Enable`}
             </MenuItem>
             <MenuSeparator />
             <MenuItem variant="destructive" onClick={() => setDeleting(menu.automation)}>
-              {gt("Delete automation")}
+              {gt`Delete automation`}
             </MenuItem>
           </>
         ) : null}
       </PointMenu>
       <ConfirmDeleteDialog
         open={deleting !== null}
-        title={gt("Delete automation")}
+        title={gt`Delete automation`}
         description={
           deleting
-            ? gt(
-                '"{name}" stops creating tasks. The tasks it created stay in the table. This cannot be undone.',
-                { name: deleting.name },
-              )
-            : gt(
-                "This automation stops creating tasks. The tasks it created stay in the table. This cannot be undone.",
-              )
+            ? gt`"${{ name: deleting.name }}" stops creating tasks. The tasks it created stay in the table. This cannot be undone.`
+            : gt`This automation stops creating tasks. The tasks it created stay in the table. This cannot be undone.`
         }
         onOpenChange={(open) => {
           if (!open) setDeleting(null);

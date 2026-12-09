@@ -29,7 +29,7 @@ export function RunSummary(props: { readonly task: PlannerTask }) {
         <>
           <TablePill>
             <BotIcon className="size-3.5" aria-hidden />
-            {gt("Workers")}
+            {gt`Workers`}
           </TablePill>
           <TaskTagChips tags={task.tags} triggerTags={triggerTags} />
         </>

@@ -128,11 +128,7 @@ export function DetailAutocompleteInput({
         className="w-48 min-w-48 max-w-[calc(100vw-24px)]"
         padding="compact"
       >
-        <div
-          id={listboxId}
-          role="listbox"
-          aria-label={gt("{label} suggestions", { label: ariaLabel })}
-        >
+        <div id={listboxId} role="listbox" aria-label={gt`${{ label: ariaLabel }} suggestions`}>
           {suggestions.map((option, index) => (
             <button
               key={option}

@@ -1,4 +1,4 @@
-import { msg, useGT, useLocale, useMessages } from "gt-react";
+import { msg, useGT, useLocale, useMessages, type Msg } from "gt-react";
 import { useMemo, useState } from "react";
 import {
   CircleCheckIcon,
@@ -24,13 +24,13 @@ import { TimingForm } from "./TimeField.tsx";
 
 const STATUS_ITEMS: ReadonlyArray<{
   readonly status: TaskScheduleEntryStatus;
-  readonly label: string;
+  readonly label: string | Msg;
   readonly icon: React.ReactNode;
 }> = [
   { status: "open", label: msg("Not done"), icon: <CircleIcon /> },
   {
     status: "done",
-    label: msg("Done", { $context: "status of a planned day entry" }),
+    label: msg({ context: "status of a planned day entry" })`Done`,
     icon: <CircleCheckIcon />,
   },
   // Wande's "Archive" for an instance: planned, not done, not carried over.
@@ -81,7 +81,7 @@ export function EntryMenuHost(props: {
                 {m(item.label)}
                 {entry.status === item.status ? (
                   <MenuShortcut>
-                    {gt("Current", { $context: "marks the entry's current status" })}
+                    {gt({ context: "marks the entry's current status" })`Current`}
                   </MenuShortcut>
                 ) : null}
               </MenuItem>
@@ -97,7 +97,7 @@ export function EntryMenuHost(props: {
               }
             >
               <MoveRightIcon />
-              {gt("Move to next day")}
+              {gt`Move to next day`}
             </MenuItem>
             <MenuItem
               onClick={() =>
@@ -109,16 +109,16 @@ export function EntryMenuHost(props: {
               }
             >
               <CopyIcon />
-              {gt("Copy to next day")}
+              {gt`Copy to next day`}
             </MenuItem>
             <MenuItem onClick={() => setTiming(props.target)}>
               <ClockIcon />
-              {gt("Set time & duration")}
+              {gt`Set time & duration`}
               {label ? <MenuShortcut>{label}</MenuShortcut> : null}
             </MenuItem>
             <MenuSeparator />
             <MenuItem variant="destructive" onClick={() => void store.deleteEntries([entry.id])}>
-              {gt("Delete")}
+              {gt`Delete`}
             </MenuItem>
           </>
         ) : null}

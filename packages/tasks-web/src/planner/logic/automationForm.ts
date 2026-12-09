@@ -3,7 +3,7 @@
  * (moved from the former Automations page), and the upsert they save as.
  */
 import type { ProjectId } from "@t3tools/contracts";
-import { msg } from "gt-react";
+import { msg, type Msg } from "gt-react";
 import {
   DEFAULT_AUTOMATION_TASK_STATUS,
   type TaskAutomation,
@@ -29,23 +29,23 @@ export const CATCH_UP_POLICIES: ReadonlyArray<{
 
 export const SCHEDULE_MODES: ReadonlyArray<{
   readonly value: CalendarScheduleMode;
-  readonly label: string;
+  readonly label: string | Msg;
 }> = [
   { value: "daily", label: msg("Daily") },
   { value: "weekly", label: msg("Weekly") },
   { value: "monthly", label: msg("Monthly") },
   {
     value: "custom",
-    label: msg("Custom", { $context: "schedule mode: a custom cron expression" }),
+    label: msg({ context: "schedule mode: a custom cron expression" })`Custom`,
   },
 ];
 
 export const MONTH_DAYS = Array.from({ length: 31 }, (_, index) => index + 1);
 
-export const AUTOMATION_STATUS_LABELS: Record<TaskAutomationStatus, string> = {
-  draft: msg("Draft", { $context: "automation status" }),
-  enabled: msg("Enabled", { $context: "automation status" }),
-  disabled: msg("Disabled", { $context: "automation status" }),
+export const AUTOMATION_STATUS_LABELS: Record<TaskAutomationStatus, string | Msg> = {
+  draft: msg({ context: "automation status" })`Draft`,
+  enabled: msg({ context: "automation status" })`Enabled`,
+  disabled: msg({ context: "automation status" })`Disabled`,
 };
 
 export interface AutomationFormState {

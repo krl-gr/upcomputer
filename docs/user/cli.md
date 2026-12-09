@@ -12,7 +12,7 @@ See [Install Up.computer](./install.md#command-line) for installation (`curl -fs
 | `up serve`               | Start the server without opening a browser (`--lan`, `--tailscale-serve`, `--host`, `--port`, `--base-dir`).                             |
 | `up app [path]`          | Open a directory as a project/thread in the running desktop app.                                                                         |
 | `up remote`              | Interactive setup for remote access (UpComputer Connect and/or LAN) plus background service (`--connect`, `--lan`, `--no-lan`, `--yes`). |
-| `up connect`             | Manage UpComputer Connect (`up connect`, `status`, `login`, `logout`, `link`, `unlink`).                                                 |
+| `up connect`             | Manage UpComputer Connect (`up connect`, `--for <email>`, `request`, `status`, `login`, `logout`, `link`, `unlink`).                     |
 | `up status`              | Show how other devices can reach this host (`--json`).                                                                                   |
 | `up pair`                | Generate a one-time pairing URL / QR code (`--tailscale`, `--scope <scope>`).                                                            |
 
@@ -34,18 +34,18 @@ See [Install Up.computer](./install.md#command-line) for installation (`curl -fs
 
 ## Environments, auth, themes, and policy
 
-| Command          | Description                                                                                                                                                    |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `up environment` | Link or manage peer environments (`up environment link <addr> --pairing-code <code> --access <mode>`, `--from <file>`).                                        |
-| `up auth`        | Manage pairing codes, sessions, and UpComputer Connect device approvals (`pairing create`, `session list/revoke/issue`, `connect-device list/approve/revoke`). |
-| `up theme`       | Manage server-published themes (`set <id>`, `clear`, `show`). See [Appearance](./appearance.md#environment-themes).                                            |
-| `up policy`      | Validate, inspect, and generate MDM/GPO templates for [managed policies](./managed-policy.md) (`check`, `show`, `settings`, `templates`).                      |
+| Command          | Description                                                                                                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `up environment` | Name this environment on every device (`up environment name "Big Box"`, `--reset`), or link peer environments (`link <addr> --pairing-code <code> --access <mode>`, `--from <file>`). |
+| `up auth`        | Manage pairing codes, sessions, and UpComputer Connect device approvals (`pairing create`, `session list/revoke/issue`, `connect-device list/approve/revoke`).                        |
+| `up theme`       | Manage server-published themes (`set <id>`, `clear`, `show`). See [Appearance](./appearance.md#environment-themes).                                                                   |
+| `up policy`      | Validate, inspect, and generate MDM/GPO templates for [managed policies](./managed-policy.md) (`check`, `show`, `settings`, `templates`).                                             |
 
 ## Diagnostics and maintenance
 
 | Command            | Description                                                                                                |
 | ------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `up doctor`        | Inspect database size and reclaim disk space (`--dry-run`, `--fix`).                                       |
+| `up doctor`        | Inspect database size and reclaim disk space (`--dry-run`, `--fix`); names a settings file it cannot read. |
 | `up browser setup` | One-time Linux host setup (AppArmor sandbox profile, libraries, fonts) for the headless preview browser.   |
 | `up trace summary` | Summarize local server trace latency and errors (`--since 30m`, `--limit 50`).                             |
 | `up triage`        | Launch Claude Code, Codex, or Antigravity in your terminal with the Up.computer triage playbook.           |

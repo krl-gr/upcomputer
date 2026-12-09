@@ -216,12 +216,12 @@ function BeforeAfterColumns({
   return (
     <div className="grid gap-2 @min-[32rem]/updates:grid-cols-2">
       <Side
-        title={gt("Before", { $context: "column heading: the old version of a text" })}
+        title={gt({ context: "column heading: the old version of a text" })`Before`}
         lines={lines.before}
         tone="removed"
       />
       <Side
-        title={gt("After", { $context: "column heading: the new version of a text" })}
+        title={gt({ context: "column heading: the new version of a text" })`After`}
         lines={lines.after}
         tone="added"
       />

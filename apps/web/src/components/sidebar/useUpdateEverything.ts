@@ -2,12 +2,17 @@ import { msg, useGT, useMessages } from "gt-react";
 import { useAtomValue } from "@effect/atom-react";
 import { connectionErrorText } from "@t3tools/client-runtime/connection";
 import { PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts";
+import { cliReleaseChannelOf, desktopUpdateChannelOf } from "@t3tools/shared/cliRelease";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { Atom } from "effect/reactivity";
 
 import { APP_VERSION } from "~/branding";
 import { isDesktopLocalConnectionTarget } from "~/connection/desktopLocal";
 import { isElectron } from "~/env";
+import { isProductFeatureShown } from "~/product/productFlags";
 import { useEnvironments } from "~/state/environments";
 import { environmentIdsKey } from "~/state/environmentAtomList";
+import { npmReleaseAtom } from "~/state/npmRelease";
 import { environmentUpdateStatesAtom, serverEnvironment } from "~/state/server";
 import { environmentSessionStatesAtom } from "~/state/session";
 import { useAtomCommand } from "~/state/use-atom-command";
@@ -28,6 +33,7 @@ import {
   collectServerUpdateTargets,
   collectUpdateEverythingResult,
   describeUpdateEverything,
+  resolveFleetTargetVersion,
   runUpdateEverything,
   type SkippedMachine,
   type UpdateRunMachine,
@@ -57,13 +63,19 @@ export function isHostedByThisApp(
 
 export type ReportLocalUpdateError = (title: string, description: string) => void;
 
-/** `channelSwitch` makes the run move the fleet to that release's track instead of updating it. */
+const noRegistryLookupAtom = Atom.make(AsyncResult.initial<null>());
+
+/**
+ * `channelSwitch` makes the run move the fleet to that release's track instead of updating it.
+ * `lookUpNewest` asks the registry for the newest release while the confirm dialog is open, so
+ * servers get the build this app's download will resolve, not the one its last check found.
+ */
 export function useUpdateEverything(
   localUpdateVersion: string | null,
   channelSwitch?: ChannelSwitchRelease,
+  lookUpNewest = false,
 ) {
   const gt = useGT();
-  const targetVersion = localUpdateVersion ?? APP_VERSION;
   const { environments } = useEnvironments();
   const resolve = useMessages();
   const environmentIds = environmentIdsKey(environments.map(({ environmentId }) => environmentId));
@@ -80,6 +92,23 @@ export function useUpdateEverything(
     canMaintain: canUpdateServer(sessionStates[index]!),
     updateState: updateStates[index]!,
   }));
+  // Servers follow the registry only when this app updates in the same run, so they never move
+  // ahead of it. Preview builds have no registry track. A managed fleet can install from an update
+  // mirror that trails the registry, so it keeps the version this app found. Up.computer: the
+  // registry tracks upstream's npm package, so the lookup stays behind the fleet track switch flag.
+  const registry = useAtomValue(
+    isProductFeatureShown("fleetTrackSwitch") &&
+      lookUpNewest &&
+      localUpdateVersion !== null &&
+      cliReleaseChannelOf(APP_VERSION) !== "preview" &&
+      machines.every((machine) => machine.serverConfig?.managedPolicy === undefined)
+      ? npmReleaseAtom(desktopUpdateChannelOf(APP_VERSION))
+      : noRegistryLookupAtom,
+  );
+  const targetVersion = resolveFleetTargetVersion(
+    localUpdateVersion ?? APP_VERSION,
+    AsyncResult.isSuccess(registry) ? (registry.value?.version ?? null) : null,
+  );
   const { targets: candidateServers, skipped: unreachable } = channelSwitch
     ? collectChannelSwitchTargets(machines, channelSwitch, resolve)
     : collectServerUpdateTargets(machines, targetVersion, resolve);
@@ -100,7 +129,7 @@ export function useUpdateEverything(
         label: server.serverLabel,
         reason: stillUpToDate(server)
           ? resolve(SERVER_UP_TO_DATE_NOTE)
-          : gt("Update it on that machine"),
+          : gt`Update it on that machine`,
       })),
   ];
   // Track-only hosts save a setting and restart nothing, so they are neither listed nor counted.

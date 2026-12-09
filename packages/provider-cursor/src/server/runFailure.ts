@@ -71,20 +71,21 @@ export function cursorRunFailure(input: {
     return makeProviderFailure({
       class: "usage_limit",
       driver: CURSOR_DRIVER,
-      message: `Cursor usage limit reached${model}.${
+      message: `Grok Build usage limit reached${model}.${
         resetSentence === undefined ? "" : ` ${resetSentence}`
       } Switch to another model or provider to keep working now.`,
       code: code ?? null,
       detail: raw,
     });
   }
+  // UpComputer: users know this driver as Grok Build, as PROVIDER_DISPLAY_NAMES shows it.
   const reason = detail?.replace(/[.\s]+$/u, "");
   if (input.class === "transport_error") {
     return makeProviderFailure({
       cause: input.cause,
       class: input.class,
       driver: CURSOR_DRIVER,
-      message: `Cursor's servers didn't respond${reason === undefined ? "" : ` (${reason})`}. Check your connection and send again.`,
+      message: `Grok Build's servers didn't respond${reason === undefined ? "" : ` (${reason})`}. Check your connection and send again.`,
       code: code ?? null,
       detail: raw,
     });
@@ -96,7 +97,7 @@ export function cursorRunFailure(input: {
     message:
       reason === undefined
         ? undefined
-        : `Cursor reported an error: ${reason}. Send the message again.`,
+        : `Grok Build reported an error: ${reason}. Send the message again.`,
     code: code ?? null,
     detail: raw,
   });

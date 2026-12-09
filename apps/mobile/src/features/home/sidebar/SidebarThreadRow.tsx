@@ -144,7 +144,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
                 title: preset.label,
                 subtitle: preset.whenLabel,
               })),
-              { id: "snooze:custom", title: gt("Custom…", { $context: "custom snooze time" }) },
+              { id: "snooze:custom", title: gt({ context: "custom snooze time" })`Custom…` },
             ]
           : null,
       regenerateTitle: props.titleRegenerationSupported
@@ -200,7 +200,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
         m,
       );
       void copyThreadReference(target).then((copied) => {
-        if (!copied) Dialog.alert(target.failureTitle, gt("Try copying this thread again."));
+        if (!copied) Dialog.alert(target.failureTitle, gt`Try copying this thread again.`);
       });
     }
     if (event === "copy-thread-id") copyTextWithHaptic(thread.id, { target: "thread-id" });
@@ -220,8 +220,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
     if (selection._tag === "selected") actions.onSnooze(thread, selection.preset.snoozedUntil);
     else if (selection._tag === "expired")
       Dialog.alert(
-        gt("Could not snooze thread"),
-        gt("That snooze time has passed. Choose another time."),
+        gt`Could not snooze thread`,
+        gt`That snooze time has passed. Choose another time.`,
       );
   };
 
@@ -242,14 +242,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
         statusLabel,
         thread.title,
         runCounts.length > 0 && !props.snoozed
-          ? gt("Runs: {counts}", {
-              counts: runCounts.map((count) => `${count.label} ${count.count}`).join(", "),
-            })
+          ? gt`Runs: ${{ counts: runCounts.map((count) => `${count.label} ${count.count}`).join(", ") }}`
           : timeLabel,
       ]
         .filter(Boolean)
         .join(", ")}
-      accessibilityHint={canOperate ? gt("Opens the thread. Swipe left to archive.") : undefined}
+      accessibilityHint={canOperate ? gt`Opens the thread. Swipe left to archive.` : undefined}
       onPress={() => {
         close();
         actions.onSelect(thread);
@@ -323,9 +321,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
         onSwipeableClose={props.onSwipeableClose}
         onSwipeableWillOpen={props.onSwipeableWillOpen}
         primaryAction={{
-          accessibilityLabel: gt("Archive {title}", { title: thread.title }),
+          accessibilityLabel: gt`Archive ${{ title: thread.title }}`,
           icon: "up.archive",
-          label: gt("Archive", { $context: "verb, thread action" }),
+          label: gt({ context: "verb, thread action" })`Archive`,
           onPress: () => actions.onArchive(thread),
         }}
         resetKey={`${thread.environmentId}:${thread.id}:${thread.pinnedAt}:${thread.snoozedUntil}`}

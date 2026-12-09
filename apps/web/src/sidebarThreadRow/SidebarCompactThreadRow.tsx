@@ -18,11 +18,13 @@ import { makeWorkspaceFileDropHandlers } from "../components/chat/workspaceFileD
 import { useThreadHasUnsentDraft } from "../composerDraftStore";
 import { useNowMinute } from "../hooks/useNowMinute";
 import {
-  hasUnseenCompletion,
   resolveSidebarRowAccessibility,
-  resolveSidebarThreadStatus,
   resolveThreadLastVisitedAt,
 } from "../components/Sidebar.logic";
+import {
+  hasUnseenCompletion,
+  resolveThreadListStatus,
+} from "@t3tools/client-runtime/state/thread-status";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../components/ui/tooltip";
 import { contextMenuSourceOf } from "../contextMenuSource";
 import { cn } from "../lib/utils";
@@ -106,7 +108,7 @@ export function CompactRelativeTime(props: { readonly timestamp: string }) {
   const nowMinute = useNowMinute();
   const elapsedMs = relativeTimeElapsedMs(props.timestamp, Date.parse(`${nowMinute}:00.000Z`));
   if (elapsedMs === null) return "";
-  if (elapsedMs < 60_000) return gt("now", { $context: "compact relative time of a sidebar row" });
+  if (elapsedMs < 60_000) return gt({ context: "compact relative time of a sidebar row" })`now`;
   const [value, unit] =
     elapsedMs < 3_600_000
       ? [elapsedMs / 60_000, "minute"]
@@ -152,7 +154,7 @@ export const SidebarCompactThreadRow = memo(function SidebarCompactThreadRow(
   const isUnread = hasUnseenCompletion({ ...thread, lastVisitedAt });
   const hasUnsentDraft = useThreadHasUnsentDraft(threadRef) && !props.isRouteThread;
   const statusLabel = resolveThreadStatusLabel({
-    status: resolveSidebarThreadStatus(thread),
+    status: resolveThreadListStatus(thread),
     isUnread,
     isWoke: false,
     hasUnsentDraft,
@@ -319,7 +321,7 @@ export const SidebarCompactThreadRow = memo(function SidebarCompactThreadRow(
             <input
               autoFocus
               value={renamingTitle}
-              aria-label={gt("Thread title")}
+              aria-label={gt`Thread title`}
               onChange={(event) => onRenameTitleChange(event.target.value)}
               onFocus={(event) => event.currentTarget.select()}
               onKeyDown={handleRenameKeyDown}
@@ -350,7 +352,7 @@ export const SidebarCompactThreadRow = memo(function SidebarCompactThreadRow(
               <button
                 type="button"
                 data-thread-selection-safe
-                aria-label={gt("Thread actions for {title}", { title: thread.title })}
+                aria-label={gt`Thread actions for ${{ title: thread.title }}`}
                 className={sidebarListRowActionClassName(menuOpen)}
                 onPointerDown={(event) => event.stopPropagation()}
                 onClick={openMenu}

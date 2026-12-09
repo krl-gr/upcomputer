@@ -1,5 +1,6 @@
 import type { TaskAudience } from "@t3tools/tasks-contracts/v1";
-import { gtFallback, type useGT } from "gt-react";
+import { type useGT } from "gt-react";
+import { gtFallback } from "@t3tools/client-runtime/gtFallback";
 
 import { toastManager } from "../../../../../apps/web/src/components/ui/toast.tsx";
 
@@ -17,13 +18,13 @@ export function toastAudienceMoved(
 ) {
   const id = toastManager.add({
     type: "info",
-    title: audience === "agent" ? gt("Handed to workers") : gt("Taken back from workers"),
+    title: audience === "agent" ? gt`Handed to workers` : gt`Taken back from workers`,
     description:
       audience === "agent"
-        ? gt('"{title}" is in Workers now.', { title })
-        : gt('"{title}" is in your planner now. Runs already started keep running.', { title }),
+        ? gt`"${{ title }}" is in Workers now.`
+        : gt`"${{ title }}" is in your planner now. Runs already started keep running.`,
     actionProps: {
-      children: gt("Open", { $context: "button that opens the moved task" }),
+      children: gt({ context: "button that opens the moved task" })`Open`,
       onClick: () => {
         toastManager.close(id);
         open();

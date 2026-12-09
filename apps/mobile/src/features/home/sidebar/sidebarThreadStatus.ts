@@ -1,5 +1,5 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import { msg } from "gt-react-native";
+import { msg, type Msg } from "gt-react-native";
 
 import {
   resolveThreadListV2RowStatus,
@@ -8,44 +8,44 @@ import {
 } from "../../threads/threadListV2";
 
 export interface SidebarStatusWord {
-  readonly label: string;
+  readonly label: string | Msg;
   readonly className: string;
 }
 
 /** The desktop sidebar's status words (`THREAD_STATUS_LABELS`), in the phone's matching colors. */
 const STATUS_WORDS: Partial<Record<ThreadListV2Status, SidebarStatusWord>> = {
   working: {
-    label: msg("Working", { $context: "thread status" }),
+    label: msg({ context: "thread status" })`Working`,
     className: "text-adaptive-sky-600-400",
   },
   approval: {
-    label: msg("Pending Approval", { $context: "thread status" }),
+    label: msg({ context: "thread status" })`Pending Approval`,
     className: "text-warning-foreground",
   },
   input: {
-    label: msg("Awaiting Input", { $context: "thread status" }),
+    label: msg({ context: "thread status" })`Awaiting Input`,
     className: "text-adaptive-indigo-600-300",
   },
   request: {
-    label: msg("Guest Request", { $context: "thread status" }),
+    label: msg({ context: "thread status" })`Guest Request`,
     className: "text-adaptive-fuchsia-600-300",
   },
   limited: {
-    label: msg("Limited", { $context: "thread status, usage limit reached" }),
+    label: msg({ context: "thread status, usage limit reached" })`Limited`,
     className: "text-warning-foreground",
   },
   failed: {
-    label: msg("Failed", { $context: "thread status" }),
+    label: msg({ context: "thread status" })`Failed`,
     className: "text-danger-foreground",
   },
   waiting: {
-    label: msg("Waiting", { $context: "thread status" }),
+    label: msg({ context: "thread status" })`Waiting`,
     className: "text-foreground-muted",
   },
 };
 
 const COMPLETED: SidebarStatusWord = {
-  label: msg("Completed", { $context: "thread status" }),
+  label: msg({ context: "thread status" })`Completed`,
   className: "text-adaptive-emerald-700-300",
 };
 

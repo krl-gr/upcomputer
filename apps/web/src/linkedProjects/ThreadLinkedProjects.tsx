@@ -53,10 +53,8 @@ function ThreadLinkedProjectsMenu(props: ExperimentalWebThreadAccessoryProps) {
   const linkedProjects = candidates.filter((project) => linked.has(project.id));
   const label =
     linkedProjects.length === 0
-      ? gt("Link projects")
-      : gt("Linked projects: {projects}", {
-          projects: linkedProjects.map((project) => project.title).join(", "),
-        });
+      ? gt`Link projects`
+      : gt`Linked projects: ${{ projects: linkedProjects.map((project) => project.title).join(", ") }}`;
   return (
     <Menu>
       <MenuTrigger render={<Button variant="ghost" size="compact" aria-label={label} />}>

@@ -75,7 +75,7 @@ function AutomationsBody(props: {
             id: "automations:list",
             environmentId,
             severity: "error",
-            title: msg("Automations didn't load on {computer}"),
+            title: (computer: string) => msg`Automations didn't load on ${{ computer }}`,
             message: msg("The list shows what it had before."),
             detail: automations.error,
           },
@@ -221,7 +221,7 @@ export function AutomationsView(props: {
           if (value) setStoredEnvironment(value);
         }}
       >
-        <SelectTrigger className="w-44 shrink-0" size="sm" aria-label={gt("Environment")}>
+        <SelectTrigger className="w-44 shrink-0" size="sm" aria-label={gt`Environment`}>
           <SelectValue>
             {environmentOptions.find((option) => option.id === environmentId)?.label}
           </SelectValue>
@@ -243,7 +243,7 @@ export function AutomationsView(props: {
       action={
         ready && windows
           ? {
-              ariaLabel: gt("New automation"),
+              ariaLabel: gt`New automation`,
               track: "automations.create",
               onClick: () => windows.openCreateAutomation(),
             }
@@ -260,17 +260,15 @@ export function AutomationsView(props: {
     >
       <div className="flex min-h-0 flex-1 flex-col">
         {gate === "none" ? (
-          <Notice>{gt("No connected environment serves Tasks.")}</Notice>
+          <Notice>{gt`No connected environment serves Tasks.`}</Notice>
         ) : gate === "loading" ? (
-          <Notice>{gt("Loading the automations…")}</Notice>
+          <Notice>{gt`Loading the automations…`}</Notice>
         ) : gate === "offline" || environmentId === null || windows === null ? (
           <Notice>
-            {gt(
-              "The computer with your tasks isn't reachable right now. Automations open when it connects.",
-            )}
+            {gt`The computer with your tasks isn't reachable right now. Automations open when it connects.`}
           </Notice>
         ) : availability === "unavailable" ? (
-          <Notice>{gt("This environment runs an older server without automations here.")}</Notice>
+          <Notice>{gt`This environment runs an older server without automations here.`}</Notice>
         ) : (
           <AutomationsBody
             key={environmentId}

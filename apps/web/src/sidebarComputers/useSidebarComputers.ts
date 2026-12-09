@@ -41,9 +41,9 @@ export interface SidebarComputer {
 type Gt = ReturnType<typeof useGT>;
 
 function platformComputerName(platform: string, gt: Gt): string {
-  if (isMacPlatform(platform)) return gt("This Mac");
-  if (isWindowsPlatform(platform)) return gt("This PC");
-  return gt("This computer");
+  if (isMacPlatform(platform)) return gt`This Mac`;
+  if (isWindowsPlatform(platform)) return gt`This PC`;
+  return gt`This computer`;
 }
 
 /** The desktop app's own computer reads "This Mac"; a browser names every computer. */
@@ -84,17 +84,17 @@ function describeComputer(
   const version = presentation.serverConfig?.environment.serverVersion ?? null;
   switch (status) {
     case "online":
-      if (upToDate && version) return gt("Online, {version}, up to date on its track", { version });
-      return version ? gt("Online, {version}", { version }) : gt("Online");
+      if (upToDate && version) return gt`Online, ${{ version }}, up to date on its track`;
+      return version ? gt`Online, ${{ version }}` : gt`Online`;
     case "outdated":
-      if (presentation.connection.phase === "unsupported") return gt("Update needed");
-      return version ? gt("{version}, update available", { version }) : gt("Update available");
+      if (presentation.connection.phase === "unsupported") return gt`Update needed`;
+      return version ? gt`${{ version }}, update available` : gt`Update available`;
     case "connecting":
       return presentation.connection.phase === "reconnecting"
-        ? gt("Reconnecting...")
-        : gt("Connecting...");
+        ? gt`Reconnecting...`
+        : gt`Connecting...`;
     case "offline":
-      return gt("Offline");
+      return gt`Offline`;
   }
 }
 

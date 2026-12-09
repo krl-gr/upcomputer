@@ -38,9 +38,7 @@ export async function sendBotMention(input: {
     Dialog.alert(
       m(msg("Mention one bot per message")),
       m(
-        msg("This message mentions {names}. Send each its own message.", {
-          names: message.bots.map((bot) => `@${bot.agent.name}`).join(", "),
-        }),
+        msg`This message mentions ${{ names: message.bots.map((bot) => `@${bot.agent.name}`).join(", ") }}. Send each its own message.`,
       ),
     );
     return "refused";
@@ -48,20 +46,20 @@ export async function sendBotMention(input: {
   const mention = `@${message.bot.agent.name}`;
   if (message.kind === "ambiguous") {
     Dialog.alert(
-      m(msg("More than one bot is named {mention}", { mention })),
+      m(msg`More than one bot is named ${{ mention }}`),
       m(msg("Pick the bot from the @ menu, then send it again.")),
     );
     return "refused";
   }
   if (message.kind === "attachments") {
     Dialog.alert(
-      m(msg("Messages to {mention} take text only", { mention })),
+      m(msg`Messages to ${{ mention }} take text only`),
       m(msg("Remove the attachments, then send it again.")),
     );
     return "refused";
   }
   if (message.kind === "empty") {
-    Dialog.alert(m(msg("Write a message after {mention}", { mention })));
+    Dialog.alert(m(msg`Write a message after ${{ mention }}`));
     return "refused";
   }
   const key = `${input.environmentId}:${input.threadId}`;
@@ -76,14 +74,14 @@ export async function sendBotMention(input: {
       text: message.text,
     }));
   } catch (cause) {
-    Dialog.alert(m(msg("Couldn't send to {mention}", { mention })), errorText(cause));
+    Dialog.alert(m(msg`Couldn't send to ${{ mention }}`), errorText(cause));
     return "refused";
   } finally {
     sendingThreads.delete(key);
   }
   // This chat shows the message and, later, the reply.
   if (repliesHere) return "sent";
-  Dialog.alert(m(msg("Sent to {mention}", { mention })), m(msg("It answers in its own chat.")), [
+  Dialog.alert(m(msg`Sent to ${{ mention }}`), m(msg("It answers in its own chat.")), [
     { text: m(msg("OK")), style: "cancel" },
     { text: m(msg("Open chat")), onPress: () => input.openChat(message.bot) },
   ]);

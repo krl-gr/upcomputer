@@ -17,8 +17,8 @@ export function DescriptionField(props: {
     <LazyMarkdownEditor
       value={props.value}
       onChange={props.onChange}
-      ariaLabel={gt("Description")}
-      placeholder={gt("Description, / for blocks")}
+      ariaLabel={gt`Description`}
+      placeholder={gt`Description, / for blocks`}
       {...(props.autoFocus ? { autoFocus: true } : {})}
       className={props.className ?? "min-h-24 text-sm"}
     />

@@ -36,12 +36,12 @@ export function ErrorDetails({ detail }: { readonly detail: string | null | unde
           ) : (
             <ChevronDownIcon className="size-3.5 opacity-80" />
           )}
-          {open ? gt("Hide details") : gt("Details")}
+          {open ? gt`Hide details` : gt`Details`}
         </button>
         <Button
           size="icon-micro"
           variant="ghost-muted"
-          aria-label={isCopied ? gt("Copied details") : gt("Copy details")}
+          aria-label={isCopied ? gt`Copied details` : gt`Copy details`}
           onClick={() => copyToClipboard(text, undefined)}
         >
           {isCopied ? <CheckIcon /> : <CopyIcon />}

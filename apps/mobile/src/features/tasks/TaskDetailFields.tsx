@@ -36,7 +36,7 @@ export function TaskPageSection(props: {
           accessibilityLabel={
             props.count === undefined ? props.title : `${props.title}, ${props.count}`
           }
-          accessibilityHint={open ? gt("Hides the section") : gt("Shows the section")}
+          accessibilityHint={open ? gt`Hides the section` : gt`Shows the section`}
           disabled={props.forceOpen === true}
           onPress={() => setOpen(!open)}
           className="min-h-11 min-w-0 flex-1 flex-row items-center gap-2 active:opacity-60"
@@ -188,8 +188,8 @@ export function TaskTitleField(props: {
       multiline
       scrollEnabled={false}
       value={shown}
-      accessibilityLabel={gt("Task title")}
-      placeholder={gt("Task title…")}
+      accessibilityLabel={gt`Task title`}
+      placeholder={gt`Task title…`}
       placeholderTextColorClassName="accent-foreground-muted"
       maxLength={1024}
       returnKeyType="done"
@@ -236,14 +236,14 @@ export function TaskDescriptionField(props: {
   return (
     <>
       <TaskPageSection
-        title={gt("Description")}
+        title={gt`Description`}
         defaultOpen={props.defaultOpen}
         forceOpen={editing !== null}
         action={
           props.canEdit ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={editing ? gt("Done") : gt("Edit description")}
+              accessibilityLabel={editing ? gt`Done` : gt`Edit description`}
               disabled={saving}
               hitSlop={8}
               onPress={() => (editing ? done() : setEditing({ text: props.value }))}
@@ -253,8 +253,8 @@ export function TaskDescriptionField(props: {
                 className={cn("text-base", saving ? "text-foreground-muted" : "text-primary-text")}
               >
                 {editing
-                  ? gt("Done")
-                  : gt("Edit", { $context: "button that edits a task's description" })}
+                  ? gt`Done`
+                  : gt({ context: "button that edits a task's description" })`Edit`}
               </Text>
             </Pressable>
           ) : undefined
@@ -268,8 +268,8 @@ export function TaskDescriptionField(props: {
             autoFocus
             multiline
             editable={!saving}
-            accessibilityLabel={gt("Task description")}
-            placeholder={gt("Description…")}
+            accessibilityLabel={gt`Task description`}
+            placeholder={gt`Description…`}
             placeholderTextColorClassName="accent-foreground-muted"
             maxLength={65536}
             value={editing.text}
@@ -289,7 +289,7 @@ export function TaskDescriptionField(props: {
           </View>
         ) : (
           <Text className="px-1 text-base text-foreground-muted">
-            {gt("No description", { $context: "a task has no description" })}
+            {gt({ context: "a task has no description" })`No description`}
           </Text>
         )}
       </TaskPageSection>
@@ -299,7 +299,7 @@ export function TaskDescriptionField(props: {
         <InputAccessoryView nativeID={accessoryId}>
           <View className="flex-row justify-end border-t border-border bg-sheet px-4 py-2">
             <Pressable accessibilityRole="button" disabled={saving} hitSlop={8} onPress={done}>
-              <Text className="text-base font-t3-semibold text-primary-text">{gt("Done")}</Text>
+              <Text className="text-base font-t3-semibold text-primary-text">{gt`Done`}</Text>
             </Pressable>
           </View>
         </InputAccessoryView>

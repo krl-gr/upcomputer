@@ -4,7 +4,8 @@ import type {
   ProviderOptionSelection,
 } from "@t3tools/contracts";
 import { getProviderOptionCurrentLabel, getProviderOptionDescriptors } from "@t3tools/shared/model";
-import { gtFallback, type useGT } from "gt-react";
+import { type useGT } from "gt-react";
+import { gtFallback } from "@t3tools/client-runtime/gtFallback";
 
 import { getProviderModelCapabilities } from "../../../../apps/web/src/providerModels.ts";
 import type { ProviderInstanceEntry } from "../../../../apps/web/src/providerInstances.ts";
@@ -45,7 +46,7 @@ export function getTaskRunAgentPresentation(
     (candidate) => candidate.environmentId === run.environmentId && candidate.id === run.agentId,
   );
   return {
-    agentName: agent?.name ?? gt("Worker run"),
+    agentName: agent?.name ?? gt`Worker run`,
     modelLabel: getAgentModelLabel(entries, run.modelSelection),
   };
 }

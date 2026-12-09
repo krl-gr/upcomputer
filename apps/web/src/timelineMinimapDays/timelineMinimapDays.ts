@@ -1,4 +1,4 @@
-import { useGT, useLocale } from "gt-react";
+import { n, part, plural, useGT, useLocale } from "gt-react";
 import { useEffect, useSyncExternalStore } from "react";
 
 import type { MessagesTimelineRow } from "../components/chat/MessagesTimeline.logic";
@@ -49,16 +49,13 @@ export function groupTimelineMinimapItemsByDay(
       ? (day.date.getFullYear() === now.getFullYear() ? dayFormat : dayWithYearFormat).format(
           day.date,
         )
-      : gt("Earlier", { $context: "minimap tick for messages without a date" });
+      : gt({ context: "minimap tick for messages without a date" })`Earlier`;
     const count = day.items.length;
     return {
       id: first.id,
       rowIndex: first.rowIndex,
       lastRowIndex: next ? next.rowIndex - 1 : rows.length - 1,
-      userText: gt("{day} · {count, plural, one {# message} other {# messages}}", {
-        day: label,
-        count,
-      }),
+      userText: gt`${{ day: label }} · ${plural({ count }, { one: part`${n} message`, other: part`${n} messages` })}`,
       assistantText: first.userText,
     };
   });
