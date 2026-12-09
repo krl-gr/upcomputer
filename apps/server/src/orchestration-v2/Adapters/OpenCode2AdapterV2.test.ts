@@ -3860,7 +3860,7 @@ it.layer(McpProviderSessions.layer)("OpenCode2 adapter", (it) => {
               runtimeInstructions,
               ...(orchestrationInstructions ? [T3_CODE_ORCHESTRATION_INSTRUCTIONS] : []),
               OPENCODE_T3_TOOL_SEARCH_INSTRUCTIONS,
-              "To wait for a background shell you started (tests, a build), call `t3_background_wait` with its shell ID before you end your turn. Do not mark work you leave running, or PRs.",
+              'To wait for a background shell you started (tests, a build), call `t3_background_wait` with `taskIds: ["<shellId>"]` before you end your turn. If it ends only after the user acts, such as approving a sign-in link you sent, also pass `needsUserAction: true`. Do not mark work you leave running, or PRs.',
             ].join("\n\n"),
           }),
           reply("session.instructions.entry.put", null),

@@ -1331,6 +1331,7 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
           sessionId: "wire-benchmark",
           record: () => Effect.succeed(false),
           recordOwners: () => Effect.void,
+          recordMilestone: () => Effect.void,
         }),
         ErrorTelemetry.ErrorTelemetry.layerTest,
         Layer.mock(BackgroundNotices.BackgroundNotices)({
