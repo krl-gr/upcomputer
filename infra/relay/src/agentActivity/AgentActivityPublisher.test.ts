@@ -282,7 +282,10 @@ describe("AgentActivityPublisher", () => {
                 ),
                 Layer.succeed(
                   LiveActivities.LiveActivities,
-                  makeLiveActivities({ listTargets: () => Effect.succeed([web]) }),
+                  makeLiveActivities(
+                    { listTargets: () => Effect.succeed([web]) },
+                    { userId: web.user_id, notificationsEnabled, liveActivitiesEnabled: true },
+                  ),
                 ),
                 Layer.succeed(
                   ApnsDeliveries.ApnsDeliveries,
