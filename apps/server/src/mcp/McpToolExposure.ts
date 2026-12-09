@@ -55,6 +55,8 @@ const SEARCH_ONLY_TOOLS: ReadonlySet<string> = new Set([
   "delete_scheduled_task",
   "run_scheduled_task_now",
   "t3_thread_handoff",
+  "t3_thread_force_stop",
+  "t3_thread_group",
   // Called by a linked environment's server during a handoff, not by agents.
   "t3_thread_import",
 ]);
