@@ -73,7 +73,8 @@ describe("cursorRunFailure", () => {
       cursorRunFailure({ reason: undefined, model: "composer-2.5", class: "provider_error" })
         .message,
     ).toBe(
-      "Cursor stopped with an error it didn't explain. Send the message again; if it repeats, check Cursor in Settings.",
+      // Upstream shows the cursor driver as Grok Build.
+      "Grok Build stopped with an error it didn't explain. Send the message again; if it repeats, check Grok Build in Settings.",
     );
   });
 
