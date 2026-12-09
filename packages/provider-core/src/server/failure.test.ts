@@ -466,8 +466,8 @@ it("says attachments and compaction failures will not get better by retrying", (
 it("titles usage limits after the provider", () => {
   const failure = makeProviderFailure({ class: "usage_limit", message: "Limit reached." });
   assert.equal(
-    providerFailureTitle(failure, ProviderDriverKind.make("cursor")),
-    "Cursor usage limit reached",
+    providerFailureTitle(failure, ProviderDriverKind.make("claudeAgent")),
+    "Claude usage limit reached",
   );
   assert.equal(providerFailureTitle(failure, undefined), "Agent usage limit reached");
 });
