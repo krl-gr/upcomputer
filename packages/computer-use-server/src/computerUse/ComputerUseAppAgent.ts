@@ -10,7 +10,7 @@ const SOCKET_NAMESPACE_ENV = "OPEN_COMPUTER_USE_AGENT_SOCKET_NAMESPACE" as const
 const AGENT_REQUEST_TIMEOUT_MS = 1_000;
 
 /**
- * Where the macOS helper's app agent listens, as open-computer-use 0.3.5
+ * Where the macOS helper's app agent listens, as open-computer-use (0.3.5 through 1.1.6)
  * computes it (`openComputerUseAppAgentSocketFileName` in the helper).
  */
 export function computerUseAppAgentSocketPath(input?: {

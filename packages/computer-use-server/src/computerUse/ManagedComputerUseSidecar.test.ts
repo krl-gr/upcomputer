@@ -1,12 +1,31 @@
 // @effect-diagnostics nodeBuiltinImport:off
 import * as NodeAssert from "node:assert/strict";
+import * as NodeFS from "node:fs";
+import * as NodeModule from "node:module";
 import * as NodePath from "node:path";
 import { test } from "vite-plus/test";
 
 import {
+  COMPUTER_USE_SIDECAR_VERSION,
   computerUseSidecarExecutableRelativePath,
   resolveManagedComputerUseBinaryPath,
 } from "./ManagedComputerUseSidecar.ts";
+
+test("the installed package is the pinned version and ships every desktop target", () => {
+  const require = NodeModule.createRequire(import.meta.url);
+  const manifestPath = require.resolve("open-computer-use/package.json");
+  NodeAssert.equal(require("open-computer-use/package.json").version, COMPUTER_USE_SIDECAR_VERSION);
+  const packageRoot = NodePath.dirname(manifestPath);
+  for (const platform of ["darwin", "linux", "win32"] as const) {
+    for (const arch of ["arm64", "x64"] as const) {
+      const executable = computerUseSidecarExecutableRelativePath({ platform, arch });
+      NodeAssert.ok(
+        NodeFS.statSync(NodePath.join(packageRoot, executable)).isFile(),
+        `${platform}-${arch}: ${executable}`,
+      );
+    }
+  }
+});
 
 test("managed sidecar maps every supported desktop target", () => {
   NodeAssert.equal(

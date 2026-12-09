@@ -53,6 +53,11 @@ import {
 import { getDefaultBuildArch } from "./lib/build-target-arch.ts";
 import { verifyWindowsComputerUseSidecar } from "./lib/windows-computer-use-sidecar.ts";
 import {
+  COMPUTER_USE_LOCKED_USE_ASAR_IGNORE_GLOBS,
+  COMPUTER_USE_LOCKED_USE_FILE_EXCLUSIONS,
+  verifyComputerUseLockedUseExcluded,
+} from "./lib/computer-use-locked-use.ts";
+import {
   findInlinedExternalPackages,
   selectCliRuntimeExternalDependencies,
 } from "./lib/cli-external-packages.ts";
@@ -1025,6 +1030,7 @@ export const DESKTOP_FILE_EXCLUSIONS = [
   "!apps/desktop/prod-resources/wsl-runtime.tar.gz.sha256",
   "!apps/desktop/gnome-extension",
   "!apps/desktop/gnome-extension/**/*",
+  ...COMPUTER_USE_LOCKED_USE_FILE_EXCLUSIONS,
 ] as const;
 // Windows terminal helpers cannot run on macOS and slow signing and notarization.
 export const MAC_FILE_EXCLUSIONS = [
@@ -1068,6 +1074,7 @@ export const WINDOWS_SERVER_ASAR_IGNORE_GLOBS = [
   "**/node_modules/.bin",
   "**/node_modules/.bin/**",
   "**/*.map",
+  ...COMPUTER_USE_LOCKED_USE_ASAR_IGNORE_GLOBS,
 ] as const;
 
 export function resolveWindowsServerAsarIgnoreGlobs(arch: typeof BuildArch.Type) {
@@ -3783,6 +3790,7 @@ export const validateMacPackagedPayload = Effect.fn("desktopArtifact.validateMac
       return yield* new MacPackagedAppMissingError({ stageDistDir: input.stageDistDir });
     }
     for (const asarPath of asarPaths) {
+      yield* verifyComputerUseLockedUseExcluded(asarPath);
       yield* verifyPackagedBundleIsSelfContained({ asarPath, verbose: input.verbose ?? false });
     }
     yield* Effect.log(

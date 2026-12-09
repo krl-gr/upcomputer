@@ -5,7 +5,7 @@ import * as NodePath from "node:path";
 import { COMPUTER_USE_DEFAULT_BINARY_PATH } from "@t3tools/computer-use-contracts/settings";
 
 const COMPUTER_USE_SIDECAR_PACKAGE = "open-computer-use" as const;
-export const COMPUTER_USE_SIDECAR_VERSION = "0.3.5" as const;
+export const COMPUTER_USE_SIDECAR_VERSION = "1.1.6" as const;
 const COMPUTER_USE_SIDECAR_ENV = "UPCOMPUTER_COMPUTER_USE_BINARY_PATH" as const;
 
 export interface ComputerUseSidecarPlatform {

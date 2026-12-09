@@ -243,7 +243,7 @@ function blockedResult(input: {
   };
 }
 
-function doctorStatus(result: {
+export function doctorStatus(result: {
   readonly exitCode?: number;
   readonly stdout: string;
   readonly stderr: string;
@@ -251,8 +251,10 @@ function doctorStatus(result: {
   if (result.exitCode !== undefined && result.exitCode !== 0) {
     return "error";
   }
-  const combined = `${result.stdout}\n${result.stderr}`.toLowerCase();
-  return combined.includes("warning") || combined.includes("missing") ? "warning" : "ok";
+  // The macOS sidecar prints `Permissions: accessibility=granted, screenRecording=missing`, then
+  // Locked Use diagnostics that are not about the agent. Windows and Linux print no such line.
+  const permissions = /^Permissions:(.*)$/m.exec(`${result.stdout}\n${result.stderr}`)?.[1];
+  return permissions !== undefined && /=(?!granted\b)/.test(permissions) ? "warning" : "ok";
 }
 
 function toolSnapshots(backendToolNames: ReadonlySet<string>): ComputerUseToolSnapshot[] {
