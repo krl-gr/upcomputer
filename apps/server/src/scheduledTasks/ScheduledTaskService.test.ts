@@ -909,7 +909,11 @@ it.effect("a launch that fails because the project is gone records that reason",
       const { task } = yield* service.runNow({ id });
 
       assert.equal(task.lastRunStatus, "failed");
-      assert.equal(task.lastRunError, "Project no longer exists.");
+      // UpComputer: the reason reads as a sentence about the missed run.
+      assert.equal(
+        task.lastRunError,
+        "It didn't run: project no longer exists. It tries again at its next scheduled time.",
+      );
     }).pipe(Effect.provide(layer));
   }).pipe(Effect.provide(SqlitePersistence.layerMemory)),
 );
