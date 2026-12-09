@@ -1,26 +1,18 @@
 ---
-import DownloadLinks from "../components/DownloadLinks.astro";
+import DownloadList from "../components/DownloadList.astro";
 import Layout from "../layouts/Layout.astro";
-import { RELEASE_TAG, RELEASE_URL, RELEASE_VERSION, releaseAssetUrl } from "../lib/releases";
+import { RELEASE_URL, RELEASE_VERSION } from "../lib/releases";
 ---
 
 <Layout
   title="Download · Up.computer"
-  description="Download Up.computer for macOS, Windows, or Linux. Free and open source."
+  description="Download Up.computer for macOS, Windows, or Linux. Free and open source. The iPhone and Android apps are in beta."
 >
   <div class="download-page">
-    <DownloadLinks placement="download_page" />
+    <h1 class="title">Download Up.computer</h1>
+    <DownloadList placement="download_page" />
     <p class="release">
       Version {RELEASE_VERSION} ·{" "}
-      <a
-        href={releaseAssetUrl("x64.dmg")}
-        data-analytics-event="marketing_download_clicked"
-        data-analytics-platform="macos"
-        data-analytics-architecture="x64"
-        data-analytics-format="dmg"
-        data-analytics-release={RELEASE_TAG}
-        data-analytics-placement="download_page"
-      >Intel Mac</a>{" "}·{" "}
       <a
         href={RELEASE_URL}
         target="_blank"
@@ -40,12 +32,21 @@ import { RELEASE_TAG, RELEASE_URL, RELEASE_VERSION, releaseAssetUrl } from "../l
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 120px 24px 96px;
+    gap: 14px;
+    padding: 120px 16px 96px;
     animation: fade-in 0.8s ease-out both;
   }
 
-  /* Same type as the download line, muted. */
+  /* Same type as the links under it. */
+  .title {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.45;
+    letter-spacing: -0.005em;
+    text-align: center;
+  }
+
   .release {
     color: var(--fg-muted);
     font-size: 15px;
