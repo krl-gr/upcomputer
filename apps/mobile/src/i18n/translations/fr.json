@@ -139,7 +139,7 @@
   "e5d6452f7cc33d19": "Enregistrer l’image",
   "206e7ded56e57bd0": "Enregistré dans Photos",
   "5d9ec13a4496fad2": "Impossible d’enregistrer l’image",
-  "3b4425712658dc07": "Autorisez Up.computer à ajouter des photos dans Réglages.",
+  "638fe355a6f038bf": "Autorisez Up.computer à ajouter des photos dans Réglages.",
   "2d73953823ca7484": [["position"], " sur ", ["total"]],
   "222febaf80bd2401": "Obsolète",
   "8f29268b15b0a3c9": "En échec",
@@ -281,10 +281,10 @@
     ["reason"],
     " Tu peux toujours utiliser le navigateur diffusé pour cet onglet."
   ],
-  "dfeb121b3d5b58c6": ["Mettez à jour Up.computer sur ", ["environment"]],
+  "0244ca82d4e47681": ["Mettez à jour Up.computer sur ", ["environment"]],
   "75468727bc97f171": ["Non connecté à ", ["environment"]],
   "ef0966762e0bc8a2": ["Impossible d’atteindre ", ["host"]],
-  "af5b12bdf2165f3d": [
+  "a3971e755879097b": [
     ["environment"],
     " exécute une version de Up.computer qui ne peut pas ouvrir ses pages localhost sur cet appareil. Mettez-la à jour là-bas, puis réessayez."
   ],
@@ -343,13 +343,13 @@
       }
     ]
   ],
-  "dc169b011b0738a6": [
+  "90acea9cc8de974a": [
     ["device"],
     " s’est connecté via ",
     ["product"],
     ". Si ce n’était pas vous, supprimez-le dans Paramètres → Accès de Up.computer sur cet ordinateur."
   ],
-  "c8b9648b261cadc6": [
+  "c04576259900560b": [
     [
       "count",
       "plural",
@@ -362,13 +362,13 @@
     ["product"],
     ". Si ce n’était pas vous, supprimez-les dans Paramètres → Accès de Up.computer sur cet ordinateur."
   ],
-  "264a434905bff2fe": [
+  "b01b6625d1900048": [
     ["device"],
     " s’est connecté via ",
     ["product"],
-    ". Si ce n’était pas vous, supprimez-le dans Paramètres → Accès de Up.computer sur chaque ordinateur."
+    ". Si ce n’était pas vous, supprimez-le dans Paramètres → Accès dans Up.computer sur chaque ordinateur."
   ],
-  "6d9f3fb9c7f97392": [
+  "70ca80291f55c345": [
     [
       "count",
       "plural",
@@ -379,7 +379,7 @@
     ],
     " via ",
     ["product"],
-    ". Si ce n’était pas vous, supprimez-les dans Paramètres → Accès de Up.computer sur chaque ordinateur."
+    ". Si ce n’était pas vous, supprimez-les dans Paramètres → Accès dans Up.computer sur chaque ordinateur."
   ],
   "1b724aa461039271": "Refuser",
   "24cb27df6ff1c9fc": "Approuver",
@@ -635,7 +635,7 @@
   "20de429f218cecde": [["name"], " est surchargé"],
   "cc68f10e6c5a1150": "Les agents attendent sans cesse que le système libère de la mémoire, ils peuvent donc cesser de répondre. Arrêter le plus gros agent aide les autres.",
   "86bfd4007360f1b2": "Les agents échouent une fois le disque plein. Supprimez les worktrees dont vous n’avez plus besoin.",
-  "54088d2b7b56b87b": [
+  "a669fa1a2cf5151a": [
     "Il reste ",
     ["free"],
     " là où Up.computer conserve ses données et ses worktrees. Les agents échouent une fois l’espace plein. Supprimez les worktrees dont vous n’avez plus besoin."
@@ -1082,7 +1082,7 @@
   "06f372b474ad4cc7": "Environnement hors ligne",
   "d499607681259951": "Reconnectez-vous pour charger les tickets.",
   "9d4dd7d1d3c2c1bf": "Tickets indisponibles",
-  "129754340233135d": "Mettez à jour le serveur Up.computer de l’environnement pour parcourir les tickets.",
+  "6c578f6e63384904": "Mettez à jour le serveur Up.computer de l’environnement pour parcourir les tickets.",
   "a20baba0c6f9c47f": "Connecter un environnement",
   "6302509a41c43566": "Ajoutez un environnement dans Paramètres pour parcourir ses tickets.",
   "ee07a37a7d4fa36f": "Le chargement de la page suivante a échoué.",
@@ -2621,11 +2621,11 @@
   "27c4ea0622dd8d08": "Aucun environnement connecté pour l’instant.",
   "20fb17df3ae85930": "Touchez + pour en ajouter une.",
   "30744965b7824336": "Désactivé",
-  "a0027242afc82925": "Les agents n'envoient aucun retour à l'équipe T3.",
+  "a9205f1cb8617daf": "Les agents n'envoient aucun retour à l'équipe Up.computer.",
   "67b629d0f2dcabdb": "À ma demande",
   "0c642bfe7530bfda": "À votre demande, un court rapport vous est présenté et vous l'envoyez si vous l'approuvez.",
   "7649181bd2173f19": "Automatique",
-  "1c3550ca6f3e631a": "Les agents signalent aussi spontanément les problèmes qu'ils rencontrent dans Up.computer.",
+  "7ef31325af08e8e9": "Les agents signalent aussi spontanément les problèmes qu'ils rencontrent dans Up.computer.",
   "6274c9c302ffafc6": "Barre latérale",
   "305873990baf4738": "Regroupe les fils de la barre latérale dans des dossiers de projet. Les fils épinglés restent en haut, les fils reportés et clos restent sous les dossiers.",
   "ccc1e5c173b087a2": "Barre latérale classique (regrouper par projet)",
@@ -2635,8 +2635,8 @@
   "1c1929d5704758d3": "Environnements associés",
   "c7bf5f50c9f01bd4": "Permet aux agents d’une machine de travailler sur vos autres machines, et aux leurs de travailler sur celle-ci. Activez l’option sur chaque machine. Tant qu’elle est désactivée, rien de nouveau ne démarre via une association ; les tâches en cours se terminent.",
   "eaa192350a5a77de": "Checkout rapide des worktrees",
-  "852caba091be79ab": "Sur Mac, clone les nouveaux worktrees depuis une copie en cache dans le dossier Up.computer home au lieu d’écrire chaque fichier. Utilise le checkout Git normal quand ce n’est pas possible. La désactivation supprime le cache.",
-  "6bcab932555ed08c": "Les rapports sont envoyés à l'équipe T3. Un rapport demandé vous est d'abord présenté dans une carte, avec un résumé des derniers tours. Activez « Inclure la conversation » dans cette carte pour ajouter les messages des tours concernés par le rapport.",
+  "f65f59d8e9cfb2b2": "Sur Mac, clone les nouveaux worktrees depuis une copie en cache dans le dossier Up.computer home au lieu d’écrire chaque fichier. Utilise le checkout Git normal quand ce n’est pas possible. La désactivation supprime le cache.",
+  "65a6dba8fe56bc61": "Les rapports sont envoyés à l'équipe T3. Un rapport demandé vous est d'abord présenté dans une carte, avec un résumé des derniers tours. Activez « Inclure la conversation » dans cette carte pour ajouter les messages des tours concernés par le rapport.",
   "e16a9dad2a2b646f": "Connectez un environnement pour essayer ses bêtas.",
   "115808deb6cce3ae": "Bêta : Retours des agents",
   "0679c5c182b11ff5": ["Bêta : Retours des agents · ", ["label"]],
@@ -3696,8 +3696,8 @@
   "334d39ccc4da3883": "Saisir les valeurs de façon sécurisée",
   "60bdf5a1798475b3": "Saisir de façon sécurisée",
   "11635de46626cc0f": "Refuser",
-  "40a7e6fe2f6fce24": "Retour pour l'équipe T3",
-  "04c01f2b2fd9f85e": "Envoyer ce rapport à l'équipe T3 ?",
+  "afb868ed586df57d": "Retour pour l'équipe Up.computer",
+  "970f1f0e740e1262": "Envoyer ce rapport à l'équipe T3 ?",
   "b8cf226928423636": "Voici tout ce qui quitte votre machine. Rien n'est envoyé tant que vous n'appuyez pas sur Envoyer.",
   "840a2c62208b6191": "Inclure la conversation",
   "3edaf4f782a485b3": "Seule une personne autorisée à exécuter des agents sur cette machine peut l'envoyer ou le refuser.",
@@ -3885,7 +3885,7 @@
   "6d49600afc9dede2": "Aucun message en attente dans cette file.",
   "509a461bc24d0107": "Pièces jointes",
   "7ac271fd763812bc": "Message en file d’attente",
-  "202218c66cf95127": "Envoyé par Up.computer",
+  "8fd5066226fe3934": "Envoyé par Up.computer",
   "79dc8f0e03d92a29": "En cours de modification",
   "a4a5a4c55a65e00d": ["Actions pour le message en file d’attente ", ["number"]],
   "30acc752519ca54c": "Envoyer maintenant",
@@ -10371,7 +10371,6 @@
   "dd4c9171aa1932db": "Contexte transféré",
   "93518930036bf744": "Fil dupliqué",
   "680804065f42e3a9": "Fil créé",
-  "afb868ed586df57d": "Retour pour l'équipe Up.computer",
   "804788512db53b4b": ["Associer ", ["target"]],
   "3731506899160dae": "Appel d’outil",
   "91fd96002f12aebc": "Plan mis à jour",
@@ -11501,11 +11500,6 @@
   "f85063dff043ecce": ["Adresse ", ["url"], ". Afficher les commandes du navigateur"],
   "c2e9b932ea44799a": "Quitter l’image dans l’image",
   "ae2afe28c1d8d481": "Image dans l’image",
-  "0244ca82d4e47681": ["Mettez à jour Up.computer sur ", ["environment"]],
-  "a3971e755879097b": [
-    ["environment"],
-    " exécute une version de Up.computer qui ne peut pas ouvrir ses pages localhost sur cet appareil. Mettez-la à jour là-bas, puis réessayez."
-  ],
   "ca6caf15eddf0fb3": "L’envoi a été refusé.",
   "1e1462aa94650d01": "Impossible d’enregistrer le téléchargement",
   "e0dba26c06830eb7": "Choisir des fichiers",
@@ -11585,44 +11579,6 @@
   "607d719bf7cd6933": ["Activer ", ["environment"]],
   "a35685d9ad9de747": "Chargement des environnements cloud associés.",
   "91ca3ba7b2f9d6b6": "Aucun autre environnement cloud associé.",
-  "90acea9cc8de974a": [
-    ["device"],
-    " s’est connecté via ",
-    ["product"],
-    ". Si ce n’était pas vous, supprimez-le dans Paramètres → Accès de Up.computer sur cet ordinateur."
-  ],
-  "c04576259900560b": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " appareil s’est connecté"],
-        "other": [["count"], " appareils se sont connectés"]
-      }
-    ],
-    " via ",
-    ["product"],
-    ". Si ce n’était pas vous, supprimez-les dans Paramètres → Accès de Up.computer sur cet ordinateur."
-  ],
-  "b01b6625d1900048": [
-    ["device"],
-    " s’est connecté via ",
-    ["product"],
-    ". Si ce n’était pas vous, supprimez-le dans Paramètres → Accès dans Up.computer sur chaque ordinateur."
-  ],
-  "70ca80291f55c345": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " appareil s’est connecté"],
-        "other": [["count"], " appareils se sont connectés"]
-      }
-    ],
-    " via ",
-    ["product"],
-    ". Si ce n’était pas vous, supprimez-les dans Paramètres → Accès dans Up.computer sur chaque ordinateur."
-  ],
   "30da3cd3e5597bc9": "À essayer",
   "561f8e3097bf9636": ["Réduire les détails de ", ["environment"]],
   "e3bd74271920fc48": ["Développer les détails de ", ["environment"]],
@@ -11847,11 +11803,6 @@
   ],
   "5694e597fac64f05": "Nouveau",
   "da26d922c7e1895b": ["Forcer l’arrêt de ", ["name"]],
-  "a669fa1a2cf5151a": [
-    "Il reste ",
-    ["free"],
-    " là où Up.computer conserve ses données et ses worktrees. Les agents échouent une fois l’espace plein. Supprimez les worktrees dont vous n’avez plus besoin."
-  ],
   "c4664e872a13bbbb": "Filtrer les fils par environnement",
   "52df2c66071357de": "Filtrer les fils par projet",
   "e0b74d6b4e32d3af": "Réinitialiser les filtres de fils",
@@ -11909,7 +11860,6 @@
   "6fe4f3dc8564a2e4": "Chargement de tickets supplémentaires",
   "916ef61df1b2381a": "Réessayer de charger plus de tickets",
   "ceb3277ddbff1866": "Charger plus de tickets",
-  "6c578f6e63384904": "Mettez à jour le serveur Up.computer de l’environnement pour parcourir les tickets.",
   "c0a2d58ea50122a3": "Le gestionnaire de tickets l’a refusé.",
   "f101ed3586e8039c": "Fermer la palette de commandes",
   "fc080539514cc277": "Rechercher des commandes, des projets et des fils",
@@ -12834,9 +12784,6 @@
   "1c86fec6cd534e04": ["Déplacer ", ["item"], " plus tard"],
   "7a9aecbb0df4bf6b": ["Déplacer ", ["item"], " vers ", ["line"]],
   "2c1b72057929c0eb": ["Retirer ", ["item"]],
-  "f65f59d8e9cfb2b2": "Sur Mac, clone les nouveaux worktrees depuis une copie en cache dans le dossier Up.computer home au lieu d’écrire chaque fichier. Utilise le checkout Git normal quand ce n’est pas possible. La désactivation supprime le cache.",
-  "a9205f1cb8617daf": "Les agents n'envoient aucun retour à l'équipe Up.computer.",
-  "7ef31325af08e8e9": "Les agents signalent aussi spontanément les problèmes qu'ils rencontrent dans Up.computer.",
   "c8c52fccfab3ed12": "Jours d’inactivité",
   "bd1801b4c1402c9f": "Les valeurs par défaut de clôture automatique diffèrent",
   "a39859173ceced06": "Regroupe les fils en cours et en surveillance dans une section En cours. Ils reviennent en haut de la liste quand ils ont besoin de vous. Tant que l’option est activée, les fils actifs sont triés par date et ne peuvent pas être déplacés.",
@@ -13520,7 +13467,6 @@
   "c8b554791f39f200": [["title"], " ", ["before"], " → ", ["after"], " jetons"],
   "a2195e7a986c1341": "En attente",
   "c2cd1abeed1da46d": "Compactage du contexte",
-  "8fd5066226fe3934": "Envoyé par Up.computer",
   "c37f986818531665": "Modifier le message en attente",
   "de5331276861cb54": "Copier le message",
   "afe99176d9110617": "Créer un fork depuis cette réponse",

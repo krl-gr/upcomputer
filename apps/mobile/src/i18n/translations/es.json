@@ -135,7 +135,7 @@
   "e5d6452f7cc33d19": "Guardar imagen",
   "206e7ded56e57bd0": "Guardado en Fotos",
   "5d9ec13a4496fad2": "No se pudo guardar la imagen",
-  "3b4425712658dc07": "Permite que Up.computer añada fotos en Ajustes.",
+  "638fe355a6f038bf": "Permite que Up.computer añada fotos en Ajustes.",
   "2d73953823ca7484": [["position"], " de ", ["total"]],
   "222febaf80bd2401": "Desactualizado",
   "8f29268b15b0a3c9": "Con errores",
@@ -274,10 +274,10 @@
   "82bcca755b3375da": "El túnel de vista previa está desactivado allí, así que sus servidores locales solo se abren en el navegador transmitido.",
   "02149a5e94cf92b9": "Este dispositivo no puede abrir páginas de localhost",
   "01e9eeba94f16e47": [["reason"], " Aún puedes usar el navegador transmitido para esta pestaña."],
-  "dfeb121b3d5b58c6": ["Actualiza Up.computer en ", ["environment"]],
+  "0244ca82d4e47681": ["Actualiza Up.computer en ", ["environment"]],
   "75468727bc97f171": ["Sin conexión con ", ["environment"]],
   "ef0966762e0bc8a2": ["No se puede acceder a ", ["host"]],
-  "af5b12bdf2165f3d": [
+  "a3971e755879097b": [
     ["environment"],
     " ejecuta una versión de Up.computer que no puede abrir sus páginas de localhost en este dispositivo. Actualízala allí y vuelve a intentarlo."
   ],
@@ -336,13 +336,13 @@
       }
     ]
   ],
-  "dc169b011b0738a6": [
+  "90acea9cc8de974a": [
     ["device"],
     " se conectó a través de ",
     ["product"],
     ". Si no fuiste tú, quítalo en Ajustes → Acceso en Up.computer en ese ordenador."
   ],
-  "c8b9648b261cadc6": [
+  "c04576259900560b": [
     [
       "count",
       "plural",
@@ -355,13 +355,13 @@
     ["product"],
     ". Si no fuiste tú, quítalos en Ajustes → Acceso en Up.computer en ese ordenador."
   ],
-  "264a434905bff2fe": [
+  "b01b6625d1900048": [
     ["device"],
     " se conectó a través de ",
     ["product"],
-    ". Si no fuiste tú, quítalo en Ajustes → Acceso en Up.computer en cada ordenador."
+    ". Si no fuiste tú, elimínalo en Ajustes → Acceso en Up.computer en cada ordenador."
   ],
-  "6d9f3fb9c7f97392": [
+  "70ca80291f55c345": [
     [
       "count",
       "plural",
@@ -372,7 +372,7 @@
     ],
     " a través de ",
     ["product"],
-    ". Si no fuiste tú, quítalos en Ajustes → Acceso en Up.computer en cada ordenador."
+    ". Si no fuiste tú, elimínalos en Ajustes → Acceso en Up.computer en cada ordenador."
   ],
   "1b724aa461039271": "Denegar",
   "24cb27df6ff1c9fc": "Aprobar",
@@ -628,7 +628,7 @@
   "20de429f218cecde": [["name"], " está sobrecargado"],
   "cc68f10e6c5a1150": "Los agentes esperan una y otra vez mientras el sistema libera memoria, así que pueden dejar de responder. Detener el agente más grande ayuda al resto.",
   "86bfd4007360f1b2": "Los agentes fallan cuando el disco se llena. Elimina los worktrees que ya no necesites.",
-  "54088d2b7b56b87b": [
+  "a669fa1a2cf5151a": [
     "Quedan ",
     ["free"],
     " donde Up.computer guarda sus datos y worktrees. Los agentes fallan cuando se llena. Elimina los worktrees que ya no necesites."
@@ -1075,7 +1075,7 @@
   "06f372b474ad4cc7": "Entorno sin conexión",
   "d499607681259951": "Vuelve a conectarte para cargar issues.",
   "9d4dd7d1d3c2c1bf": "Issues no disponibles",
-  "129754340233135d": "Actualiza el servidor de Up.computer del entorno para explorar issues.",
+  "6c578f6e63384904": "Actualiza el servidor de Up.computer del entorno para explorar issues.",
   "a20baba0c6f9c47f": "Conectar un entorno",
   "6302509a41c43566": "Añade un entorno en Ajustes para explorar sus issues.",
   "ee07a37a7d4fa36f": "No se pudo cargar la página siguiente.",
@@ -2608,11 +2608,11 @@
   "27c4ea0622dd8d08": "Aún no hay entornos conectados.",
   "20fb17df3ae85930": "Toca + para añadir una.",
   "30744965b7824336": "Desactivado",
-  "a0027242afc82925": "Los agentes no envían comentarios al equipo de T3.",
+  "a9205f1cb8617daf": "Los agentes no envían comentarios al equipo de Up.computer.",
   "67b629d0f2dcabdb": "Cuando lo pida",
   "0c642bfe7530bfda": "Cuando lo pides, ves un breve informe y lo envías si lo apruebas.",
   "7649181bd2173f19": "Automático",
-  "1c3550ca6f3e631a": "Los agentes también informan por su cuenta de los problemas que encuentran en Up.computer.",
+  "7ef31325af08e8e9": "Los agentes también informan por su cuenta de los problemas que encuentran en Up.computer.",
   "6274c9c302ffafc6": "Barra lateral",
   "305873990baf4738": "Agrupa los hilos de la barra lateral en carpetas de proyecto. Los hilos fijados quedan arriba, y Pospuestos y Resueltos quedan debajo de las carpetas.",
   "ccc1e5c173b087a2": "Barra lateral simple (agrupar por proyecto)",
@@ -2622,8 +2622,8 @@
   "1c1929d5704758d3": "Entornos vinculados",
   "c7bf5f50c9f01bd4": "Permite que los agentes de una máquina trabajen en tus otras máquinas, y los de ellas en esta. Actívalo en cada máquina. Mientras esté desactivado, no se inicia nada nuevo a través de un vínculo; las tareas en curso terminan.",
   "eaa192350a5a77de": "Checkout rápido de worktrees",
-  "852caba091be79ab": "En un Mac, clona los nuevos worktrees desde un checkout en caché en la carpeta de inicio de T3 en lugar de escribir cada archivo. Usa el checkout normal de Git cuando no puede. Al desactivarlo se elimina la caché.",
-  "6bcab932555ed08c": "Los informes se envían al equipo de T3. Los que solicitas se te muestran primero en una tarjeta, con un resumen de los turnos recientes. Activa «Incluir la conversación» ahí para añadir los mensajes de los turnos de los que trata el informe.",
+  "f65f59d8e9cfb2b2": "En un Mac, clona los nuevos worktrees desde un checkout en caché en la carpeta de inicio de Up.computer en lugar de escribir cada archivo. Usa el checkout normal de Git cuando no puede. Al desactivarlo se elimina la caché.",
+  "65a6dba8fe56bc61": "Los informes se envían al equipo de T3. Los que solicitas se te muestran primero en una tarjeta, con un resumen de los turnos recientes. Activa «Incluir la conversación» ahí para añadir los mensajes de los turnos de los que trata el informe.",
   "e16a9dad2a2b646f": "Conecta un entorno para probar sus betas.",
   "115808deb6cce3ae": "Beta: Comentarios de agentes",
   "0679c5c182b11ff5": ["Beta: Comentarios de agentes · ", ["label"]],
@@ -3679,8 +3679,8 @@
   "334d39ccc4da3883": "Introducir valores de forma segura",
   "60bdf5a1798475b3": "Introducir de forma segura",
   "11635de46626cc0f": "Rechazar",
-  "40a7e6fe2f6fce24": "Comentarios para el equipo de T3",
-  "04c01f2b2fd9f85e": "¿Enviar este informe al equipo de T3?",
+  "afb868ed586df57d": "Comentarios para el equipo de Up.computer",
+  "970f1f0e740e1262": "¿Enviar este informe al equipo de T3?",
   "b8cf226928423636": "Esto es todo lo que sale de tu máquina. No se envía nada hasta que toques Enviar.",
   "840a2c62208b6191": "Incluir la conversación",
   "3edaf4f782a485b3": "Solo quien pueda ejecutar agentes en esta máquina puede enviarlo o rechazarlo.",
@@ -3868,7 +3868,7 @@
   "6d49600afc9dede2": "No hay mensajes esperando en esta cola.",
   "509a461bc24d0107": "Adjuntos",
   "7ac271fd763812bc": "Mensaje en cola",
-  "202218c66cf95127": "Enviado por Up.computer",
+  "8fd5066226fe3934": "Enviado por Up.computer",
   "79dc8f0e03d92a29": "Editando",
   "a4a5a4c55a65e00d": ["Acciones del mensaje en cola ", ["number"]],
   "30acc752519ca54c": "Enviar ahora",
@@ -10344,7 +10344,6 @@
   "dd4c9171aa1932db": "Contexto traspasado",
   "93518930036bf744": "Hilo bifurcado",
   "680804065f42e3a9": "Hilo creado",
-  "afb868ed586df57d": "Comentarios para el equipo de Up.computer",
   "804788512db53b4b": ["Vincular ", ["target"]],
   "3731506899160dae": "Llamada a herramienta",
   "91fd96002f12aebc": "Plan actualizado",
@@ -11470,11 +11469,6 @@
   "f85063dff043ecce": ["Dirección ", ["url"], ". Mostrar los controles del navegador"],
   "c2e9b932ea44799a": "Salir de imagen en imagen",
   "ae2afe28c1d8d481": "Imagen en imagen",
-  "0244ca82d4e47681": ["Actualiza Up.computer en ", ["environment"]],
-  "a3971e755879097b": [
-    ["environment"],
-    " ejecuta una versión de Up.computer que no puede abrir sus páginas de localhost en este dispositivo. Actualízala allí y vuelve a intentarlo."
-  ],
   "ca6caf15eddf0fb3": "Se rechazó la subida.",
   "1e1462aa94650d01": "No se pudo guardar la descarga",
   "e0dba26c06830eb7": "Elegir archivos",
@@ -11554,44 +11548,6 @@
   "607d719bf7cd6933": ["Activar ", ["environment"]],
   "a35685d9ad9de747": "Cargando entornos en la nube vinculados.",
   "91ca3ba7b2f9d6b6": "No hay más entornos en la nube vinculados.",
-  "90acea9cc8de974a": [
-    ["device"],
-    " se conectó a través de ",
-    ["product"],
-    ". Si no fuiste tú, quítalo en Ajustes → Acceso en Up.computer en ese ordenador."
-  ],
-  "c04576259900560b": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " dispositivo se conectó"],
-        "other": [["count"], " dispositivos se conectaron"]
-      }
-    ],
-    " a través de ",
-    ["product"],
-    ". Si no fuiste tú, quítalos en Ajustes → Acceso en Up.computer en ese ordenador."
-  ],
-  "b01b6625d1900048": [
-    ["device"],
-    " se conectó a través de ",
-    ["product"],
-    ". Si no fuiste tú, elimínalo en Ajustes → Acceso en Up.computer en cada ordenador."
-  ],
-  "70ca80291f55c345": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " dispositivo se conectó"],
-        "other": [["count"], " dispositivos se conectaron"]
-      }
-    ],
-    " a través de ",
-    ["product"],
-    ". Si no fuiste tú, elimínalos en Ajustes → Acceso en Up.computer en cada ordenador."
-  ],
   "30da3cd3e5597bc9": "Qué probar",
   "561f8e3097bf9636": ["Contraer los detalles de ", ["environment"]],
   "e3bd74271920fc48": ["Expandir los detalles de ", ["environment"]],
@@ -11817,11 +11773,6 @@
   ],
   "5694e597fac64f05": "Nuevo",
   "da26d922c7e1895b": ["Forzar detención de ", ["name"]],
-  "a669fa1a2cf5151a": [
-    "Quedan ",
-    ["free"],
-    " donde Up.computer guarda sus datos y worktrees. Los agentes fallan cuando se llena. Elimina los worktrees que ya no necesites."
-  ],
   "c4664e872a13bbbb": "Filtrar hilos por entorno",
   "52df2c66071357de": "Filtrar hilos por proyecto",
   "e0b74d6b4e32d3af": "Restablecer filtros de hilos",
@@ -11879,7 +11830,6 @@
   "6fe4f3dc8564a2e4": "Cargando más issues",
   "916ef61df1b2381a": "Reintentar cargar más issues",
   "ceb3277ddbff1866": "Cargar más issues",
-  "6c578f6e63384904": "Actualiza el servidor de Up.computer del entorno para explorar issues.",
   "c0a2d58ea50122a3": "El gestor de issues lo rechazó.",
   "f101ed3586e8039c": "Cerrar paleta de comandos",
   "fc080539514cc277": "Buscar comandos, proyectos e hilos",
@@ -12804,9 +12754,6 @@
   "1c86fec6cd534e04": ["Mover ", ["item"], " después"],
   "7a9aecbb0df4bf6b": ["Mover ", ["item"], " a ", ["line"]],
   "2c1b72057929c0eb": ["Quitar ", ["item"]],
-  "f65f59d8e9cfb2b2": "En un Mac, clona los nuevos worktrees desde un checkout en caché en la carpeta de inicio de Up.computer en lugar de escribir cada archivo. Usa el checkout normal de Git cuando no puede. Al desactivarlo se elimina la caché.",
-  "a9205f1cb8617daf": "Los agentes no envían comentarios al equipo de Up.computer.",
-  "7ef31325af08e8e9": "Los agentes también informan por su cuenta de los problemas que encuentran en Up.computer.",
   "c8c52fccfab3ed12": "Días de inactividad",
   "bd1801b4c1402c9f": "Los valores predeterminados de resolución automática difieren",
   "a39859173ceced06": "Agrupa los hilos activos y en seguimiento en la sección En curso. Vuelven arriba de la lista cuando te necesitan. Mientras esté activado, los hilos activos se ordenan por tiempo y no se pueden mover.",
@@ -13493,7 +13440,6 @@
   "c8b554791f39f200": [["title"], " ", ["before"], " → ", ["after"], " tokens"],
   "a2195e7a986c1341": "Pendiente",
   "c2cd1abeed1da46d": "Compactación del contexto",
-  "8fd5066226fe3934": "Enviado por Up.computer",
   "c37f986818531665": "Editar mensaje pendiente",
   "de5331276861cb54": "Copiar mensaje",
   "afe99176d9110617": "Bifurcar desde esta respuesta",

@@ -30,20 +30,19 @@ function sidebarFromReadme() {
 }
 
 export default defineConfig({
-  title: "T3 Code Docs",
-  description:
-    "How to install, use, and run T3 Code, the open-source control plane for coding agents.",
-  logo: { image: "/logo.svg", text: "Code", href: "https://t3.codes" },
-  github: { owner: "pingdotgg", repo: "t3code", dir: "apps/docs" },
+  title: "Up.computer Docs",
+  description: "How to install, use, and run Up.computer, a GUI for coding agents.",
+  logo: { image: "/logo.svg", text: "Up.computer", href: "https://up.computer" },
+  github: { owner: "krl-gr", repo: "upcomputer", dir: "apps/docs" },
   theme: { mode: "dark", toggle: false },
   content: { root: DOCS_ROOT },
   navigation: {
     sidebar: sidebarFromReadme(),
-    actions: [{ href: "https://t3.codes/download", label: "Download" }],
+    actions: [{ href: "https://up.computer/download", label: "Download" }],
   },
   feedback: false,
   // apps/marketing serves the site-wide robots.txt.
   seo: { robots: false },
-  // Served from apps/marketing's output at t3.codes/docs.
-  deployment: { site: "https://t3.codes", base: "/docs" },
+  // Up.computer never deploys this site; upstream serves it at their docs path.
+  deployment: { site: "https://up.computer", base: "/docs" },
 });

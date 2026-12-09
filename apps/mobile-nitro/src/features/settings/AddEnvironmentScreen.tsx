@@ -209,7 +209,7 @@ export function AddEnvironmentScreen() {
               )}
             </View>
             <Text fontSize={14} color={overlay} numberOfLines={0}>
-              {m(msg`Scan the code from ${{ command: "t3 pair" }} or desktop Connections settings`)}
+              {m(msg`Scan the code from ${{ command: "up pair" }} or desktop Connections settings`)}
             </Text>
           </View>
         </Pressable>
@@ -323,7 +323,7 @@ function T3ConnectSection() {
       ) : (
         <GroupedSection>
           <GroupedRow
-            title={m(msg`Sign in to ${{ product: "T3 Connect" }}`)}
+            title={m(msg`Sign in to ${{ product: "UpComputer Connect" }}`)}
             subtitle={m(msg("Reach your machines from anywhere, no network setup."))}
             {...(loaded ? { onPress: openAccount, chevron: true } : { tint: theme.tertiary })}
           />
