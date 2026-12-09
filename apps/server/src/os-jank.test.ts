@@ -230,9 +230,11 @@ effectIt.effect("waits longer for only one hung login shell", () =>
 
         const timeouts = probe.mock.calls.map(([, , options]) => options?.timeout);
         assert.equal(timeouts.filter((timeout) => (timeout ?? 0) > 5_000).length, 1);
-        assert.equal(
-          env.PATH,
-          `/usr/bin:/home/theo/.local/bin:/home/theo/.opencode/bin:/home/theo/.grok/bin`,
+        // Host CLI dirs that exist on this machine follow, as the last-resort fallback.
+        assert.isTrue(
+          env.PATH?.startsWith(
+            `/usr/bin:/home/theo/.local/bin:/home/theo/.opencode/bin:/home/theo/.grok/bin`,
+          ),
         );
       }),
     (probe) => Effect.sync(() => probe.mockRestore()),

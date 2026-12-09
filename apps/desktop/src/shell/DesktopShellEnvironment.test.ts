@@ -778,6 +778,8 @@ describe("DesktopShellEnvironment", () => {
     ({ platform, brewBin }) =>
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
+        // UpComputer: agent installers' own folders always come last.
+        const agentDirs = (home: string) => `:${home}/.opencode/bin:${home}/.grok/bin`;
         const cases = [
           {
             localBin: true,
@@ -785,25 +787,28 @@ describe("DesktopShellEnvironment", () => {
               `${home}/.nvm/bin:/usr/local/bin:/usr/bin:${brewBin}:/usr/bin`,
             probe: "",
             expected: (home: string) =>
-              `${home}/.nvm/bin:/usr/local/bin:/usr/bin:${brewBin}:${home}/.local/bin`,
+              `${home}/.nvm/bin:/usr/local/bin:/usr/bin:${brewBin}:${home}/.local/bin${agentDirs(home)}`,
           },
           {
             localBin: true,
             inherited: (home: string) => `${home}/.local/bin:/usr/local/bin:${brewBin}:/usr/bin`,
             probe: "",
-            expected: (home: string) => `${home}/.local/bin:/usr/local/bin:${brewBin}:/usr/bin`,
+            expected: (home: string) =>
+              `${home}/.local/bin:/usr/local/bin:${brewBin}:/usr/bin${agentDirs(home)}`,
           },
           {
             localBin: false,
             inherited: () => `/usr/local/bin:${brewBin}:/usr/bin`,
             probe: "",
-            expected: () => `/usr/local/bin:${brewBin}:/usr/bin`,
+            expected: (home: string) =>
+              `/usr/local/bin:${brewBin}:/usr/bin:${home}/.local/bin${agentDirs(home)}`,
           },
           {
             localBin: true,
             inherited: () => "/usr/bin",
             probe: envOutput({ PATH: "/opt/tools/bin:/usr/bin" }),
-            expected: () => "/opt/tools/bin:/usr/bin",
+            expected: (home: string) =>
+              `/opt/tools/bin:/usr/bin:${home}/.local/bin${agentDirs(home)}`,
           },
         ];
 

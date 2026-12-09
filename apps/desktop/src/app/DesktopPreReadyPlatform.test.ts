@@ -101,7 +101,7 @@ describe("DesktopPreReadyPlatform", () => {
     writeFileSyncMock.mockImplementation((path: string, contents: string | Buffer) => {
       if (path === "/xdg/applications/computer.up.upcomputer.desktop")
         desktopEntry = String(contents);
-      if (path === "/xdg/com.t3tools.T3Code/open-url") handler = String(contents);
+      if (path === "/xdg/computer.up.upcomputer/open-url") handler = String(contents);
       if (path === iconPath) iconInstalled = Buffer.compare(Buffer.from(contents), iconBytes) === 0;
     });
 
@@ -125,11 +125,11 @@ describe("DesktopPreReadyPlatform", () => {
           ),
         );
         const identity = yield* Effect.promise(() => portalIdentity);
-        assert.equal(identity.desktopName, "com.t3tools.T3Code.desktop");
-        assert.include(identity.desktopEntry ?? "", "Exec=/xdg/com.t3tools.T3Code/open-url %U");
+        assert.equal(identity.desktopName, "computer.up.upcomputer.desktop");
+        assert.include(identity.desktopEntry ?? "", "Exec=/xdg/computer.up.upcomputer/open-url %U");
         assert.include(identity.handler ?? "", "app='/Applications/current.AppImage'");
-        assert.include(identity.desktopEntry ?? "", "Name=Up.computer (Beta)");
-        assert.include(identity.desktopEntry ?? "", "MimeType=x-scheme-handler/t3code;");
+        assert.include(identity.desktopEntry ?? "", "Name=Up.computer (Alpha)");
+        assert.include(identity.desktopEntry ?? "", "MimeType=x-scheme-handler/upcomputer;");
         assert.include(
           identity.desktopEntry ?? "",
           "Icon=/xdg/icons/computer.up.upcomputer.desktop.png",
@@ -179,8 +179,8 @@ describe("DesktopPreReadyPlatform", () => {
               : [],
           );
           assert.include(
-            files.get("/xdg/com.t3tools.T3Code/open-url"),
-            "app='/Applications/T3-Code-x86_64.AppImage'",
+            files.get("/xdg/computer.up.upcomputer/open-url"),
+            "app='/Applications/Up.computer-x86_64.AppImage'",
           );
         }),
       ).pipe(Effect.ensuring(Effect.sync(() => vi.unstubAllEnvs())));

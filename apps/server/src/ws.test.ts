@@ -1622,7 +1622,17 @@ it.effect("shell snapshots omit idle children and older settled threads only on 
     });
     assert.deepEqual(
       withoutIdleHidden?.threads.map((thread) => thread.id),
-      ["parent", "live", ...recent, "remote-parent", "remote-child-parent", "worker-live"],
+      [
+        "parent",
+        "live",
+        ...recent,
+        "remote-parent",
+        "remote-child-parent",
+        "worker-live",
+        "chain-middle",
+        "chain-leaf",
+        "nested-root",
+      ],
     );
     // The flag only widens the older-settled trim.
     const hiddenWithoutOld = yield* firstSnapshot({

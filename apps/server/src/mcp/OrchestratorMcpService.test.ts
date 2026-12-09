@@ -2036,6 +2036,7 @@ describe("OrchestratorMcpService provider resolution", () => {
         }),
         Layer.mock(ProviderRegistry.ProviderRegistry)({
           getProviders: Effect.sync(() => providers),
+          refreshInstance: () => Effect.sync(() => providers),
         }),
         adapterRegistryLayer([claudeInstanceId, codexInstanceId, opencodeInstanceId]),
         Layer.mock(ProjectService.ProjectService)({ getById: () => Effect.succeedNone }),
