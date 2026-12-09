@@ -490,7 +490,10 @@ function SidebarUpdateControl() {
             "inline-flex size-8 items-center justify-center rounded-(--control-radius) outline-hidden ring-ring transition-colors focus-visible:ring-2 focus-visible:ring-inset",
             isInteractionDisabled ? "cursor-not-allowed" : "cursor-pointer",
             showUpdateIconState
-              ? cn("text-sidebar-foreground", !isInteractionDisabled && "hover:bg-sidebar-row-hover")
+              ? cn(
+                  "text-sidebar-foreground",
+                  !isInteractionDisabled && "hover:bg-sidebar-row-hover",
+                )
               : cn(
                   "text-(--sidebar-icon-color)",
                   !isInteractionDisabled &&

@@ -1,4 +1,4 @@
-import { msg, useGT, useMessages, select } from "gt-react-native";
+import { useGT, useMessages, select } from "gt-react-native";
 import { createContext, use } from "react";
 
 import * as Dialog from "../../components/ui/Dialog";

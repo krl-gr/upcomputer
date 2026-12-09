@@ -157,5 +157,4 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("telemetry identi
       assert.isFalse(yield* fileSystem.exists(pinnedPath));
     }).pipe(Effect.provide(layerIdentity("t3-telemetry-identify-legacy-pin-"))),
   );
-
 });

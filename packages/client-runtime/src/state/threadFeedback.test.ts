@@ -82,5 +82,4 @@ describe("submitCodexFeedback", () => {
       "Upload rejected. Try again, and if it keeps failing, check that your computer is connected.",
     );
   });
-
 });

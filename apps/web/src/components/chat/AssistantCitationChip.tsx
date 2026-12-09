@@ -166,9 +166,7 @@ export function AssistantCitationEmbed({
             : gt`Go to quoted response: ${{ label: assistantCitationLabel(quoted) }}`
       }
       title={
-        isTaskOutputCitation(citation)
-          ? gt`Task: ${{ title: citation.taskTitle }}`
-          : undefined
+        isTaskOutputCitation(citation) ? gt`Task: ${{ title: citation.taskTitle }}` : undefined
       }
       comment={comment}
       leading={leading}

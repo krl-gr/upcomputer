@@ -188,7 +188,9 @@ function WorkspaceRootContent() {
                   ? gt`Settings`
                   : enabled.length
                     ? m(TAB_TITLES[state.selectedTab])
-                    : gt({ context: "screen title when every navigation tab is hidden" })`Navigation`,
+                    : gt({
+                        context: "screen title when every navigation tab is hidden",
+                      })`Navigation`,
             headerShown: true,
             headerTransparent: NATIVE_LIQUID_GLASS_SUPPORTED,
             headerStyle: NATIVE_LIQUID_GLASS_SUPPORTED

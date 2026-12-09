@@ -1159,9 +1159,7 @@ function RightPanelTab(
             <button
               type="button"
               className="cursor-pointer flex size-5 shrink-0 items-center justify-center rounded-sm hover:bg-muted"
-              aria-label={
-                audio === "muted" ? gt`Unmute ${{ title }}` : gt`Mute ${{ title }}`
-              }
+              aria-label={audio === "muted" ? gt`Unmute ${{ title }}` : gt`Mute ${{ title }}`}
               onClick={(event) => {
                 event.stopPropagation();
                 void previewBridge
