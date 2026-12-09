@@ -3,18 +3,22 @@ import { page, userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
 import { render } from "../../../test/render";
+import { __setClientSettingsForTests, getClientSettings } from "../../hooks/useSettings";
 import { setPullRequestsOptedIn } from "../../pullRequestsSetting/pullRequestsOptIn";
 import { SidebarNavigationSettings } from "./SidebarNavigationSettings";
 
 const STORAGE_KEY = "t3code:hidden-navigation-entries:v1";
 
-function withCleanHiddenEntries(): Disposable {
+function withCleanHiddenEntries(optedIn = true): Disposable {
   localStorage.removeItem(STORAGE_KEY);
-  // UpComputer: pull requests are opt-in, and their switch shows only once they are on.
-  setPullRequestsOptedIn(true);
+  // UpComputer: pull requests and issues are opt-in, and their switches show only once they are on.
+  const previous = getClientSettings();
+  __setClientSettingsForTests({ ...previous, issuesEnabled: optedIn });
+  setPullRequestsOptedIn(optedIn);
   return {
     [Symbol.dispose]() {
       setPullRequestsOptedIn(false);
+      __setClientSettingsForTests(previous);
       localStorage.removeItem(STORAGE_KEY);
     },
   };
@@ -48,5 +52,22 @@ describe("SidebarNavigationSettings", () => {
       .element(screen.getByRole("button", { name: "Navigation entries: 3 of 3 on" }))
       .toBeVisible();
     await expect.element(resetButton).not.toBeInTheDocument();
+  });
+
+  it("leaves out the switches of hidden pull requests and issues", async () => {
+    using _cleanup = withCleanHiddenEntries(false);
+    await page.viewport(900, 600);
+    await using screen = await render(<SidebarNavigationSettings />);
+
+    const trigger = screen.getByRole("button", { name: "Navigation entries: 1 of 1 on" });
+    await expect.element(trigger).toBeVisible();
+    await userEvent.click(trigger);
+    await expect.element(page.getByRole("menuitemcheckbox", { name: "Usage" })).toBeVisible();
+    await expect
+      .element(page.getByRole("menuitemcheckbox", { name: "Issues" }))
+      .not.toBeInTheDocument();
+    await expect
+      .element(page.getByRole("menuitemcheckbox", { name: "Pull requests" }))
+      .not.toBeInTheDocument();
   });
 });

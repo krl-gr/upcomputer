@@ -17,6 +17,7 @@ import type { MessageResolver } from "../../i18n/messages";
 import { commandLabel } from "./KeybindingsSettings.logic";
 import type { ResolvedSettingsScope } from "./settingsScope";
 import { isProductFeatureShown } from "../../product/productFlags";
+import { areIssuesShown } from "../../issuesSetting/issuesShown";
 
 export type SettingsPath =
   | "/settings/projects"
@@ -561,11 +562,13 @@ export const SETTINGS_SEARCH_ITEMS = [
     id: "navigation-entries",
     title: msg("Navigation entries"),
     to: "/settings/general",
+    // UpComputer: hidden pull requests and issues leave no switch, so no search words either.
     get searchTerms() {
-      return pullRequestSearchTerms(
-        msg("hide show sidebar tabs pull requests issues usage"),
-        msg("hide show sidebar tabs issues usage"),
-      );
+      return [
+        msg("hide show sidebar tabs usage"),
+        ...(isProductFeatureShown("pullRequests") ? [msg("pull requests")] : []),
+        ...(areIssuesShown() ? [msg("issues")] : []),
+      ];
     },
   },
   {

@@ -5,6 +5,7 @@ import {
 import { T, useGT, useMessages, Var } from "gt-react";
 import { ChartNoAxesColumnIcon, ChevronDownIcon } from "lucide-react";
 import { useHiddenNavigationEntries } from "../../hooks/useHiddenNavigationEntries";
+import { useIssuesShown } from "../../issuesSetting/issuesShown";
 import { usePullRequestsShown } from "../../product/productFlags";
 import { IssueGlyph } from "../issue/issuePresentation";
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
@@ -24,10 +25,12 @@ export function SidebarNavigationSettings() {
   const m = useMessages();
   const setting = useSearchableSetting();
   const [hidden, setHidden] = useHiddenNavigationEntries();
-  // UpComputer: hidden pull requests leave no switch here.
+  // UpComputer: hidden pull requests and issues leave no switch here.
   const pullRequestsShown = usePullRequestsShown();
+  const issuesShown = useIssuesShown();
   const entries = OPTIONAL_NAVIGATION_ENTRIES.filter(
-    (entry) => pullRequestsShown || entry !== "pullRequests",
+    (entry) =>
+      (pullRequestsShown || entry !== "pullRequests") && (issuesShown || entry !== "issues"),
   );
   const visibleCount = entries.filter((entry) => !hidden.includes(entry)).length;
   return (
