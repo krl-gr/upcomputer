@@ -19,13 +19,12 @@ export default defineConfig({
     environment: "node",
     include: ["src/**/*.test.ts"],
     setupFiles: ["./src/testing/initializeI18n.ts"],
-    // gt-react's Node entry needs a GTProvider around every render; tests render without one,
-    // as the app's browser build does.
+    // Tests render without a GTProvider; gt-react's testing entry needs none.
     alias: [
       {
         find: /^gt-react$/,
         replacement: NodeURL.fileURLToPath(
-          new URL("./node_modules/gt-react/dist/index.client.mjs", import.meta.url),
+          new URL("./node_modules/gt-react/dist/testing.mjs", import.meta.url),
         ),
       },
     ],

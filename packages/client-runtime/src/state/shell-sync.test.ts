@@ -970,6 +970,7 @@ describe("environment shell cold start", () => {
       const first = yield* Queue.take(h.subscriptions);
       expect(first.input).toEqual({
         ...FAMILY_FLAGS,
+        omitIdleHidden: true, // UpComputer: sent with omitOlderSettled.
         ...SHELL_WIRE_FLAGS,
         requestCompletionMarker: true,
       });
@@ -1189,6 +1190,7 @@ describe("environment shell cold start", () => {
         const wrongSub = yield* Queue.take(wrong.subscriptions);
         expect(wrongSub.input).toEqual({
           ...FAMILY_FLAGS,
+          omitIdleHidden: true, // UpComputer: sent with omitOlderSettled.
           ...SHELL_WIRE_FLAGS,
           requestCompletionMarker: true,
         });
@@ -1248,6 +1250,7 @@ describe("environment shell cold start", () => {
         const firstSub = yield* Queue.take(lateMismatch.subscriptions);
         expect(firstSub.input).toEqual({
           ...FAMILY_FLAGS,
+          omitIdleHidden: true, // UpComputer: sent with omitOlderSettled.
           ...SHELL_WIRE_FLAGS,
           requestCompletionMarker: true,
         });

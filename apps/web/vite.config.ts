@@ -107,11 +107,11 @@ const unitTestProject = {
       "./test/i18nSetup.ts",
     ],
     alias: [
-      // gt-react's Node entry needs a GTProvider around every render; the app's browser build does not.
+      // Tests render without a GTProvider; gt-react's testing entry needs none.
       {
         find: /^gt-react$/,
         replacement: NodeURL.fileURLToPath(
-          new URL("./node_modules/gt-react/dist/index.client.mjs", import.meta.url),
+          new URL("./node_modules/gt-react/dist/testing.mjs", import.meta.url),
         ),
       },
       {
