@@ -1,5 +1,9 @@
+// @effect-diagnostics nodeBuiltinImport:off - Tests use Node's glob matcher to verify electron-builder exclusions.
+import * as NodeModule from "node:module";
+import * as NodePath from "node:path";
+
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { getRawHeader, type DirectoryRecord } from "@electron/asar";
+import { createPackage, getRawHeader, type DirectoryRecord } from "@electron/asar";
 import { assert, it } from "@effect/vitest";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Effect from "effect/Effect";
@@ -8,6 +12,10 @@ import * as Path from "effect/Path";
 
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { createBuildConfig, packWindowsServerAsar } from "./build-desktop-artifact.ts";
+import {
+  ComputerUseLockedUseShippedError,
+  verifyComputerUseLockedUseExcluded,
+} from "./lib/computer-use-locked-use.ts";
 import {
   verifyWindowsComputerUseSidecar,
   WindowsComputerUseSidecarMissingError,
@@ -116,6 +124,106 @@ it.layer(NodeServices.layer)("verifyWindowsComputerUseSidecar (Up.computer)", (i
           Effect.flip,
         );
         assert.instanceOf(error, WindowsComputerUseSidecarMissingError);
+      }),
+    ),
+  );
+});
+
+const SIDECAR_APP = "node_modules/open-computer-use/dist/Open Computer Use.app";
+const SIDECAR_EXECUTABLE = `${SIDECAR_APP}/Contents/MacOS/OpenComputerUse`;
+const LOCKED_USE = `${SIDECAR_APP}/Contents/Resources/LockedUse`;
+
+/** Every Locked Use file the installed open-computer-use ships, as the staged app names it. */
+const installedLockedUseFiles = Effect.fn("test.installedLockedUseFiles")(function* () {
+  const fs = yield* FileSystem.FileSystem;
+  const serverRequire = NodeModule.createRequire(
+    NodePath.join(import.meta.dirname, "../apps/server/package.json"),
+  );
+  const packageRoot = NodePath.dirname(serverRequire.resolve("open-computer-use/package.json"));
+  const source = NodePath.join(
+    packageRoot,
+    "dist/Open Computer Use.app/Contents/Resources/LockedUse",
+  );
+  const files: string[] = [];
+  for (const entry of yield* fs.readDirectory(source, { recursive: true })) {
+    if ((yield* fs.stat(NodePath.join(source, entry))).type === "File") {
+      files.push(`${LOCKED_USE}/${entry.replaceAll("\\", "/")}`);
+    }
+  }
+  return files;
+});
+
+const packAsar = Effect.fn("test.packAsar")(function* (files: ReadonlyArray<string>) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const tempDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-locked-use-test-" });
+  for (const file of files) {
+    yield* fs.makeDirectory(path.dirname(path.join(tempDir, "app", file)), { recursive: true });
+    yield* fs.writeFileString(path.join(tempDir, "app", file), "fixture");
+  }
+  const asarPath = path.join(tempDir, "app.asar");
+  yield* Effect.promise(() => createPackage(path.join(tempDir, "app"), asarPath));
+  return asarPath;
+});
+
+it.layer(NodeServices.layer)("open-computer-use Locked Use exclusion (Up.computer)", (it) => {
+  it.effect.each(["arm64", "x64", "universal"] as const)(
+    "the %s macOS build excludes every Locked Use file and keeps the sidecar",
+    (arch) =>
+      Effect.gen(function* () {
+        const config = yield* createBuildConfig(
+          "mac",
+          "dmg",
+          "1.2.3",
+          false,
+          false,
+          undefined,
+          undefined,
+          false,
+          arch,
+        );
+        const exclusions = (config.files as ReadonlyArray<string>).filter((glob) =>
+          glob.startsWith("!"),
+        );
+        const excluded = (file: string) =>
+          exclusions.some((glob) => NodePath.matchesGlob(file, glob.slice(1)));
+        const lockedUse = yield* installedLockedUseFiles();
+        assert.isNotEmpty(lockedUse);
+        for (const file of [LOCKED_USE, ...lockedUse]) assert.isTrue(excluded(file), file);
+        assert.isFalse(excluded(SIDECAR_EXECUTABLE));
+      }).pipe(
+        Effect.provideService(HostProcess.Platform, "darwin"),
+        Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env: {} }))),
+      ),
+  );
+
+  it.effect("the Windows server.asar leaves Locked Use out", () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const app = yield* makePackagedApp({
+          executables: [
+            windowsComputerUseSidecarEntry("x64"),
+            ...(yield* installedLockedUseFiles()),
+          ],
+        });
+        yield* verifyComputerUseLockedUseExcluded(
+          NodePath.join(app.packagedAppDir, "resources", "server.asar"),
+        );
+        yield* verifyWindowsComputerUseSidecar({ ...app, targetArch: "x64" });
+      }),
+    ),
+  );
+
+  it.effect("the packaged-app check rejects an app.asar that still holds Locked Use", () =>
+    Effect.scoped(
+      Effect.gen(function* () {
+        const clean = yield* packAsar([SIDECAR_EXECUTABLE]);
+        yield* verifyComputerUseLockedUseExcluded(clean);
+
+        const shipped = yield* packAsar([SIDECAR_EXECUTABLE, `${LOCKED_USE}/OCULockService`]);
+        const error = yield* verifyComputerUseLockedUseExcluded(shipped).pipe(Effect.flip);
+        assert.instanceOf(error, ComputerUseLockedUseShippedError);
+        assert.include(error.entry, "LockedUse");
       }),
     ),
   );
