@@ -3,14 +3,18 @@ import { page, userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
 import { render } from "../../../test/render";
+import { setPullRequestsOptedIn } from "../../pullRequestsSetting/pullRequestsOptIn";
 import { SidebarNavigationSettings } from "./SidebarNavigationSettings";
 
 const STORAGE_KEY = "t3code:hidden-navigation-entries:v1";
 
 function withCleanHiddenEntries(): Disposable {
   localStorage.removeItem(STORAGE_KEY);
+  // UpComputer: pull requests are opt-in, and their switch shows only once they are on.
+  setPullRequestsOptedIn(true);
   return {
     [Symbol.dispose]() {
+      setPullRequestsOptedIn(false);
       localStorage.removeItem(STORAGE_KEY);
     },
   };
