@@ -28,6 +28,7 @@ import * as Layer from "effect/Layer";
 import { AsyncResult, Atom } from "effect/reactivity";
 
 import { runtime } from "../lib/runtime";
+import { isProductFeatureShown } from "../product/productFlags";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { relayEnvironmentDiscovery } from "../state/relay";
 
@@ -226,7 +227,8 @@ export function useManagedTunnelUsage() {
   return {
     used,
     limit: cap?.limit ?? null,
-    upgrade: cap?.upgrade ?? null,
+    // UpComputer: no T3 Chat plans to link or upgrade while T3 Chat is hidden.
+    upgrade: isProductFeatureShown("t3Chat") ? (cap?.upgrade ?? null) : null,
     loading: firstLoad(environments) || firstLoad(t3Chat),
     refresh: refreshManagedTunnelUsage,
   };
