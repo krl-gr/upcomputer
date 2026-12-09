@@ -71,28 +71,46 @@ test("a backend started by a tool call that lacks required tools still reports t
   NodeAssert.ok(!snapshot.missingRequiredTools.includes("get_app_state"));
 });
 
-// open-computer-use 1.1.x appends Locked Use diagnostics to the macOS doctor output.
-const LOCKED_USE_DOCTOR_TAIL = `Locked Use: stage=not-installed, enabled=false, available=false, session=unlocked
+// Our build drops the app's Contents/Resources/LockedUse, so the doctor output reports no bundled
+// plugin, and `ocu locked-use enable` prints this line. Neither is about the agent's permissions.
+const LOCKED_USE_EXCLUDED_OUTPUT = `Permissions: accessibility=granted, screenRecording=granted
+Locked Use: stage=not-installed, enabled=false, available=false, session=unlocked
 Client approved: false, authentication policy intact: false
 Open Computer Use: Accessibility=true, Screen Recording=true
 Guardian: Accessibility=unknown, Input Monitoring=unknown
-Authorization plugin: installed=unknown, bundled=1.1.6
+Authorization plugin: installed=unknown, bundled=unknown
 Other authorization plugins: none detected
-Run ocu locked-use enable and complete permissions for Open Computer Use and OCU Guardian. Installation, client approval, signed components and authentication policy must be intact.`;
+Run ocu locked-use enable and complete permissions for Open Computer Use and OCU Guardian. Installation, client approval, signed components and authentication policy must be intact.
+`;
+const LOCKED_USE_COMPONENTS_MISSING =
+  "Signed Locked Use components are missing from this app. Build with OPEN_COMPUTER_USE_INCLUDE_LOCKED_USE=1.";
 
-test("the Locked Use part of the doctor output does not decide the permission status", () => {
+test("doctor status reads only the Permissions line", () => {
+  NodeAssert.equal(
+    doctorStatus({ stdout: LOCKED_USE_EXCLUDED_OUTPUT, stderr: LOCKED_USE_COMPONENTS_MISSING }),
+    "ok",
+  );
   NodeAssert.equal(
     doctorStatus({
-      stdout: `Permissions: accessibility=granted, screenRecording=granted\n${LOCKED_USE_DOCTOR_TAIL}\n`,
+      stdout: `${LOCKED_USE_EXCLUDED_OUTPUT}${LOCKED_USE_COMPONENTS_MISSING}\n`,
       stderr: "",
     }),
     "ok",
   );
   NodeAssert.equal(
     doctorStatus({
-      stdout: `Permissions: accessibility=granted, screenRecording=missing\n${LOCKED_USE_DOCTOR_TAIL}\n`,
-      stderr: "",
+      stdout: LOCKED_USE_EXCLUDED_OUTPUT.replace("accessibility=granted", "accessibility=missing"),
+      stderr: LOCKED_USE_COMPONENTS_MISSING,
     }),
     "warning",
+  );
+  // Windows and Linux print runtime notes without a Permissions line.
+  NodeAssert.equal(
+    doctorStatus({
+      stdout:
+        "Windows runtime: UI Automation and Win32 window-message bridge are available when this process runs in the signed-in desktop session.\n",
+      stderr: "",
+    }),
+    "ok",
   );
 });
