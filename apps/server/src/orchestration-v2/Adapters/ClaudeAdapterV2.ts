@@ -15681,9 +15681,7 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
                       reportedContextWindows.set(model, window);
                       resultsReportingNewContextWindow.add(message);
                     }
-                    return probeMcpStatus(querySession).pipe(
-                      Effect.andThen(handleSdkMessage({ query: querySession, message })),
-                    );
+                    yield* probeMcpStatus(querySession);
                   }
                   const isInit = message.type === "system" && message.subtype === "init";
                   const reportedCwd = turnInput.runtimePolicy.cwd;
