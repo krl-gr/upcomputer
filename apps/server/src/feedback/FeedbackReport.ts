@@ -242,6 +242,7 @@ export const resolveT3ToolName = (name: string, toolNames: ReadonlyArray<string>
  */
 export const resolveFeedbackSubject = (value: string, toolNames: ReadonlyArray<string>) => {
   const subject = value.trim();
-  if (T3_CLI_COMMANDS.includes(subject)) return subject;
+  // UpComputer: the CLI is `up`; the list keeps upstream's `t3` paths.
+  if (T3_CLI_COMMANDS.includes(subject.replace(/^up(?= |$)/, "t3"))) return subject;
   return resolveT3ToolName(subject, toolNames) ?? "general";
 };
