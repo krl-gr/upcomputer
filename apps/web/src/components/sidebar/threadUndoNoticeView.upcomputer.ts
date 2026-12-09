@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import { useGT } from "gt-react";
+import { n, part, plural, useGT } from "gt-react";
 import { AlarmClockIcon, ArchiveIcon, CircleCheckIcon, PinOffIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -26,17 +26,15 @@ function undoNoticeLabel(
 ): string {
   switch (action) {
     case "Archived":
-      return gt("{count, plural, =1 {Archived} one {Archived #} other {Archived #}}", { count });
+      return gt`${plural({ count }, { "=1": "Archived", one: part`Archived ${n}`, other: part`Archived ${n}` })}`;
     case "Snoozed":
-      return gt("{count, plural, =1 {Snoozed} one {Snoozed #} other {Snoozed #}}", { count });
+      return gt`${plural({ count }, { "=1": "Snoozed", one: part`Snoozed ${n}`, other: part`Snoozed ${n}` })}`;
     case "Settled":
-      return gt("{count, plural, =1 {Settled} one {Settled #} other {Settled #}}", { count });
+      return gt`${plural({ count }, { "=1": "Settled", one: part`Settled ${n}`, other: part`Settled ${n}` })}`;
     case "Unpinned":
-      return gt("{count, plural, =1 {Unpinned} one {Unpinned #} other {Unpinned #}}", { count });
+      return gt`${plural({ count }, { "=1": "Unpinned", one: part`Unpinned ${n}`, other: part`Unpinned ${n}` })}`;
     case "Discarded":
-      return gt("{count, plural, =1 {Discarded} one {Discarded #} other {Discarded #}}", {
-        count,
-      });
+      return gt`${plural({ count }, { "=1": "Discarded", one: part`Discarded ${n}`, other: part`Discarded ${n}` })}`;
   }
 }
 

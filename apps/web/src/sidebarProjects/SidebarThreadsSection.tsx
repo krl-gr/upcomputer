@@ -40,7 +40,7 @@ export function SidebarPinnedSectionHeader() {
   const [open, setOpen] = useSidebarPinnedOpen();
   return (
     <SidebarSectionHeader
-      title={gt("Pinned", { $context: "sidebar section of pinned threads" })}
+      title={gt({ context: "sidebar section of pinned threads" })`Pinned`}
       open={open}
       onToggle={() => setOpen(!open)}
       testId="sidebar-pinned-toggle"
@@ -119,19 +119,19 @@ export function SidebarThreadsSectionHeader(
   const [open, setOpen] = useSidebarThreadsOpen();
   const newThread = useNewThreadWithoutProject(props);
   const newThreadTooltip = newThreadShortcutLabel
-    ? gt("New thread ({shortcut})", { shortcut: newThreadShortcutLabel })
-    : gt("New thread");
+    ? gt`New thread (${{ shortcut: newThreadShortcutLabel }})`
+    : gt`New thread`;
   const newThreadShown = !(newThreadDisabled && !newThread.available);
   const header = (
     <SidebarSectionHeader
-      title={gt("Threads")}
+      title={gt`Threads`}
       open={open}
       onToggle={() => setOpen(!open)}
       testId="sidebar-threads-toggle"
       action={
         newThreadShown ? (
           <SidebarSectionHeaderAction
-            label={gt("New thread")}
+            label={gt`New thread`}
             track="sidebar.new_thread"
             tooltip={newThreadTooltip}
             onClick={newThread.start}
@@ -191,11 +191,7 @@ function NewThreadRow(
     <div className={SIDEBAR_MENU_SCOPE}>
       <SidebarMenu>
         <SidebarEmptyRow
-          label={
-            named
-              ? gt("New thread in {project}", { project: project.displayName })
-              : gt("New thread")
-          }
+          label={named ? gt`New thread in ${{ project: project.displayName }}` : gt`New thread`}
           onClick={() => {
             if (!project) return withoutProject.start();
             if (isMobile) setOpenMobile(false);

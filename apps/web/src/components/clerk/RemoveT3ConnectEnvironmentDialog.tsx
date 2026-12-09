@@ -51,7 +51,7 @@ export function RemoveT3ConnectEnvironmentDialog({
       <T>UpComputer Connect settings</T>
     </InlineButton>
   ) : (
-    gt("UpComputer Connect settings")
+    gt`UpComputer Connect settings`
   );
 
   return (
@@ -79,7 +79,7 @@ export function RemoveT3ConnectEnvironmentDialog({
                   it in <Var>{accountPageLink}</Var> to free it.
                 </T>
               ) : shown.registration === "unregistered" ? (
-                gt("It's no longer on your UpComputer Connect account.")
+                gt`It's no longer on your UpComputer Connect account.`
               ) : (
                 <T>
                   This doesn't change your UpComputer Connect account. To deregister it there, use{" "}

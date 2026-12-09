@@ -5,7 +5,7 @@ import type {
 } from "@t3tools/computer-use-contracts/rpc";
 import { CheckIcon, RotateCwIcon, XIcon } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
-import { msg, T, useGT, useMessages } from "gt-react";
+import { msg, n as gtN, part, plural, T, useGT, useMessages, type Msg } from "gt-react";
 
 import { Button } from "../../../../apps/web/src/components/ui/button.tsx";
 import { Switch } from "../../../../apps/web/src/components/ui/switch.tsx";
@@ -25,14 +25,17 @@ import { readLocalApi } from "../../../../apps/web/src/localApi.ts";
 import { parseLines, useComputerUseApi } from "./useComputerUseApi.ts";
 
 const PERMISSIONS: Readonly<
-  Record<string, { readonly label: string; readonly pane: "accessibility" | "screen-recording" }>
+  Record<
+    string,
+    { readonly label: string | Msg; readonly pane: "accessibility" | "screen-recording" }
+  >
 > = {
   accessibility: {
-    label: msg("Accessibility", { $context: "macOS privacy permission name" }),
+    label: msg({ context: "macOS privacy permission name" })`Accessibility`,
     pane: "accessibility",
   },
   screenRecording: {
-    label: msg("Screen Recording", { $context: "macOS privacy permission name" }),
+    label: msg({ context: "macOS privacy permission name" })`Screen Recording`,
     pane: "screen-recording",
   },
 };
@@ -49,7 +52,7 @@ function openPrivacySettings(pane: "accessibility" | "screen-recording") {
  * sidecar's doctor output; null when the output has another shape.
  */
 function parsePermissions(message: string | undefined): ReadonlyArray<{
-  readonly label: string;
+  readonly label: string | Msg;
   readonly pane: "accessibility" | "screen-recording";
   readonly granted: boolean;
 }> | null {
@@ -63,17 +66,17 @@ function parsePermissions(message: string | undefined): ReadonlyArray<{
 
 function statusSummary(computerUse: ComputerUseRuntimeSnapshot): {
   readonly tone: "muted" | "ok" | "busy" | "error";
-  readonly text: string;
+  readonly text: string | Msg;
 } {
   switch (computerUse.status) {
     case "disabled":
-      return { tone: "muted", text: msg("Off", { $context: "Computer Use status" }) };
+      return { tone: "muted", text: msg({ context: "Computer Use status" })`Off` };
     case "stopped":
       return { tone: "ok", text: msg("Ready, starts when an agent needs it") };
     case "starting":
       return { tone: "busy", text: msg("Starting…") };
     case "ready":
-      return { tone: "ok", text: msg("Running", { $context: "Computer Use status" }) };
+      return { tone: "ok", text: msg({ context: "Computer Use status" })`Running` };
     case "error":
       return { tone: "error", text: msg("Could not start") };
   }
@@ -166,8 +169,8 @@ function ComputerUseSettingsPage() {
   let status: ReactNode;
   if (!computerUse) {
     status = unavailable
-      ? gt("Connect to an environment to manage Computer Use.")
-      : gt("Loading Computer Use status…");
+      ? gt`Connect to an environment to manage Computer Use.`
+      : gt`Loading Computer Use status…`;
   } else {
     const summary = statusSummary(computerUse);
     const checking = busyAction === "doctor";
@@ -183,17 +186,12 @@ function ComputerUseSettingsPage() {
         </span>
         {computerUse.status === "error" && computerUse.lastError ? (
           <span className="break-words text-destructive">
-            {gt("{error} It starts again on the next request.", {
-              error: computerUse.lastError,
-            })}
+            {gt`${{ error: computerUse.lastError }} It starts again on the next request.`}
           </span>
         ) : null}
         {toolsMissing ? (
           <span className="text-orange-600 dark:text-orange-300">
-            {gt(
-              "This Open Computer Use version lacks {count, plural, one {# required tool} other {# required tools}}. Update Up.computer.",
-              { count: computerUse.missingRequiredTools.length },
-            )}
+            {gt`This Open Computer Use version lacks ${plural({ count: computerUse.missingRequiredTools.length }, { one: part`${gtN} required tool`, other: part`${gtN} required tools` })}. Update Up.computer.`}
           </span>
         ) : null}
         {computerUse.settings.enabled ? (
@@ -221,7 +219,7 @@ function ComputerUseSettingsPage() {
               ))
             ) : computerUse.doctorStatus && computerUse.doctorStatus !== "ok" ? (
               <span className="whitespace-pre-wrap text-orange-600 dark:text-orange-300">
-                {computerUse.doctorMessage ?? gt("The permission check did not pass.")}
+                {computerUse.doctorMessage ?? gt`The permission check did not pass.`}
               </span>
             ) : checking ? (
               <span>
@@ -243,7 +241,7 @@ function ComputerUseSettingsPage() {
                   render={
                     <button
                       type="button"
-                      aria-label={gt("Check permissions again")}
+                      aria-label={gt`Check permissions again`}
                       className="inline-flex size-5 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground disabled:opacity-50"
                       disabled={unavailable || busy}
                       onClick={checkPermissions}
@@ -265,23 +263,23 @@ function ComputerUseSettingsPage() {
 
   return (
     <SettingsPageContainer>
-      <SettingsSection title={gt("Computer Use")} hideTitle>
+      <SettingsSection title={gt`Computer Use`} hideTitle>
         <SettingsRow
-          title={gt("Native desktop access")}
+          title={gt`Native desktop access`}
           description={<T>Let agents see and use apps on this Mac.</T>}
           status={status}
           control={
             <Switch
               checked={settings?.enabled ?? false}
               disabled={unavailable || busy || !settings}
-              aria-label={gt("Enable Computer Use")}
+              aria-label={gt`Enable Computer Use`}
               onCheckedChange={(checked) => setEnabled(Boolean(checked))}
             />
           }
         />
 
         <SettingsRow
-          title={gt("Mode", { $context: "Computer Use mode: observe or control" })}
+          title={gt({ context: "Computer Use mode: observe or control" })`Mode`}
           description={
             <T>
               Observe reads application state and screenshots. Control additionally permits
@@ -304,8 +302,8 @@ function ComputerUseSettingsPage() {
                   onClick={() => updateSettings({ mode })}
                 >
                   {mode === "observe"
-                    ? gt("Observe", { $context: "Computer Use mode that only reads the screen" })
-                    : gt("Control", { $context: "Computer Use mode that can also click and type" })}
+                    ? gt({ context: "Computer Use mode that only reads the screen" })`Observe`
+                    : gt({ context: "Computer Use mode that can also click and type" })`Control`}
                 </button>
               ))}
             </div>
@@ -313,7 +311,7 @@ function ComputerUseSettingsPage() {
         />
 
         <SettingsRow
-          title={gt("Action approvals")}
+          title={gt`Action approvals`}
           description={
             <T>
               Always ask before native control actions execute, even when the thread otherwise has
@@ -325,7 +323,7 @@ function ComputerUseSettingsPage() {
             <Switch
               checked={settings?.requireActionApproval ?? false}
               disabled={unavailable || busy || !settings}
-              aria-label={gt("Require Computer Use approvals")}
+              aria-label={gt`Require Computer Use approvals`}
               onCheckedChange={(checked) =>
                 updateSettings({ requireActionApproval: Boolean(checked) })
               }
@@ -334,7 +332,7 @@ function ComputerUseSettingsPage() {
         />
 
         <SettingsRow
-          title={gt("Allowed applications")}
+          title={gt`Allowed applications`}
           description={
             <T>
               Only these apps, one per line, exactly as named. Leave empty to allow visible apps
@@ -365,7 +363,7 @@ function ComputerUseSettingsPage() {
         </SettingsRow>
 
         <SettingsRow
-          title={gt("Coordinate fallback")}
+          title={gt`Coordinate fallback`}
           description={
             <T>
               Allow raw x/y targeting when a stable element index is unavailable. Off by default
@@ -376,7 +374,7 @@ function ComputerUseSettingsPage() {
             <Switch
               checked={settings?.allowCoordinateFallback ?? false}
               disabled={unavailable || busy || !settings}
-              aria-label={gt("Allow coordinate fallback")}
+              aria-label={gt`Allow coordinate fallback`}
               onCheckedChange={(checked) =>
                 updateSettings({ allowCoordinateFallback: Boolean(checked) })
               }

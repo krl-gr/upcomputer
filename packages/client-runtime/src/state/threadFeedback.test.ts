@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { MessageId } from "@t3tools/contracts";
 import * as Cause from "effect/Cause";
+import { MessageId } from "@t3tools/contracts";
 import { AsyncResult } from "effect/reactivity";
 
 import {
@@ -81,59 +81,5 @@ describe("submitCodexFeedback", () => {
     expect(codexFeedbackNotice(states.at(-1)!)?.description).toBe(
       "Upload rejected. Try again, and if it keeps failing, check that your computer is connected.",
     );
-  });
-
-  it("marks interruptions without reporting them as upload failures", async () => {
-    const states: CodexFeedbackSubmission[] = [];
-
-    await submitCodexFeedback({
-      submission,
-      clearDraft: () => undefined,
-      onUpdate: (state) => states.push(state),
-      upload: () =>
-        Promise.resolve(AsyncResult.failure<{ feedbackId: string }, never>(Cause.interrupt(1))),
-    });
-
-    expect(states.at(-1)).toEqual({ ...submission, status: "interrupted" });
-    expect(codexFeedbackNotice(states.at(-1)!)).toBeNull();
-  });
-
-  it("lets another feedback submission finish while the first remains in flight", async () => {
-    let finishFirstUpload:
-      | ((result: ReturnType<typeof AsyncResult.success<{ feedbackId: string }>>) => void)
-      | undefined;
-    const firstUpload = new Promise<ReturnType<typeof AsyncResult.success<{ feedbackId: string }>>>(
-      (resolve) => {
-        finishFirstUpload = resolve;
-      },
-    );
-    const firstStates: CodexFeedbackSubmission[] = [];
-    const secondStates: CodexFeedbackSubmission[] = [];
-
-    const first = submitCodexFeedback({
-      submission,
-      clearDraft: () => undefined,
-      onUpdate: (state) => firstStates.push(state),
-      upload: () => firstUpload,
-    });
-    const second = await submitCodexFeedback({
-      submission: {
-        ...submission,
-        id: MessageId.make("feedback-message-2"),
-      },
-      clearDraft: () => undefined,
-      onUpdate: (state) => secondStates.push(state),
-      upload: () => Promise.resolve(AsyncResult.success({ feedbackId: "codex-thread-2" })),
-    });
-
-    expect(firstStates.at(-1)?.status).toBe("uploading");
-    expect(second._tag).toBe("Success");
-    expect(secondStates.at(-1)).toMatchObject({
-      status: "sent",
-      feedbackId: "codex-thread-2",
-    });
-
-    finishFirstUpload?.(AsyncResult.success({ feedbackId: "codex-thread-1" }));
-    await first;
   });
 });

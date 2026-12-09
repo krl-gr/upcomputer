@@ -19,6 +19,7 @@ const NativeSidebarTabBar = requireNativeView<
     selectedColor: string;
     appearance: string;
     showsCompose: boolean;
+    composeLabel: string;
     compact?: boolean;
     itemLabels?: Readonly<Record<string, string>>;
     itemSymbols?: Readonly<Record<string, string>>;
@@ -78,6 +79,7 @@ export function WorkspaceTabDock(props: { readonly placement: "column" | "window
         selectedColor={colors["--color-foreground"]}
         appearance={colorScheme}
         showsCompose={false}
+        composeLabel=""
         {...items}
         compact={compact}
         onCompose={() => {}}

@@ -1,13 +1,13 @@
 import { BotAppearance } from "@t3tools/tasks-contracts/v1";
-import { msg } from "gt-react-native";
+import { msg, type Msg } from "gt-react-native";
 
 // The desktop's picker labels for the character catalog
 // (apps/web/src/components/bot-character-configurable/catalog.ts), in its order.
 
-type Labels<K extends string> = { readonly [Key in K]: string };
+type Labels<K extends string> = { readonly [Key in K]: string | Msg };
 
 export const BOT_SHAPE_LABELS: Labels<BotAppearance["shape"]> = {
-  drop: msg("Drop", { $context: "bot body shape" }),
+  drop: msg({ context: "bot body shape" })`Drop`,
   triangle: msg("Triangle"),
   cloud: msg("Cloud"),
   circle: msg("Circle"),
@@ -37,7 +37,7 @@ export const BOT_COLOR_LABELS: Labels<BotAppearance["color"]> = {
 };
 
 export const BOT_ACCESSORY_LABELS: Labels<BotAppearance["accessory"]> = {
-  none: msg("None", { $context: "no bot accessory" }),
+  none: msg({ context: "no bot accessory" })`None`,
   bowtie: msg("Bow tie"),
   gentleman: msg("Gentleman"),
   detective: msg("Detective"),

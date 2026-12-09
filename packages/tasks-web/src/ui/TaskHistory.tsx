@@ -1,6 +1,7 @@
 import { taskHistoryRecords } from "@t3tools/tasks-client/taskHistory";
 import type { TaskActor, TaskEvent } from "@t3tools/tasks-contracts/v1";
-import { gtFallback, useGT } from "gt-react";
+import { useGT } from "gt-react";
+import { gtFallback } from "@t3tools/client-runtime/gtFallback";
 
 export interface TaskHistoryEntry {
   readonly id: string;
@@ -19,13 +20,13 @@ function actorLabel(
 ): string {
   switch (actor.type) {
     case "person":
-      return gt("Person");
+      return gt`Person`;
     case "agent-run":
-      return agentNameForRun(actor.agentRunId) ?? gt("Worker run");
+      return agentNameForRun(actor.agentRunId) ?? gt`Worker run`;
     case "thread":
-      return gt("Chat agent");
+      return gt`Chat agent`;
     case "server":
-      return gt("Server");
+      return gt`Server`;
   }
 }
 
@@ -55,8 +56,8 @@ export function taskHistoryEntries(
           ...base,
           title:
             record.kind === "archived"
-              ? gt("Archived", { $context: "history entry: the task was archived" })
-              : gt("Unarchived", { $context: "history entry: the task was unarchived" }),
+              ? gt({ context: "history entry: the task was archived" })`Archived`
+              : gt({ context: "history entry: the task was unarchived" })`Unarchived`,
           actor: actorLabel(record.actor, agentNameForRun, gt),
           reason: record.reason,
         };
@@ -65,10 +66,8 @@ export function taskHistoryEntries(
         return {
           ...base,
           title:
-            record.kind === "agentNotStarted"
-              ? gt("Didn't start")
-              : gt("No worker will pick this up"),
-          actor: record.agentName ?? gt("Server"),
+            record.kind === "agentNotStarted" ? gt`Didn't start` : gt`No worker will pick this up`,
+          actor: record.agentName ?? gt`Server`,
           reason: record.reason,
         };
     }
@@ -85,15 +84,15 @@ export function TaskHistory(props: {
     return (
       <p className="px-2 py-3 text-sm text-muted-foreground">
         {props.status === "loading"
-          ? gt("Loading history…")
+          ? gt`Loading history…`
           : props.status === "error"
-            ? gt("Could not load the history.")
-            : gt("No status changes recorded yet.")}
+            ? gt`Could not load the history.`
+            : gt`No status changes recorded yet.`}
       </p>
     );
   }
   return (
-    <ol className="flex min-w-0 flex-col gap-0.5" aria-label={gt("Task history")}>
+    <ol className="flex min-w-0 flex-col gap-0.5" aria-label={gt`Task history`}>
       {props.entries.map((entry) => (
         <li key={entry.id} className="flex min-w-0 flex-col px-2 py-1.5 text-sm">
           <div className="flex min-w-0 items-baseline gap-3">

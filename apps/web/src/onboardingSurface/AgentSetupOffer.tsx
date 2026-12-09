@@ -89,7 +89,7 @@ export function SwitchAgentAction({
     <div className="flex flex-wrap gap-2">
       <Button variant="outline" data-switch-agent onClick={onSwitch}>
         {icon}
-        {m(AGENT_SETUP_OFFER_COPY.switchChat, { agent })}
+        {m(AGENT_SETUP_OFFER_COPY.switchChat(agent))}
       </Button>
     </div>
   );

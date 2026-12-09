@@ -42,7 +42,7 @@ export function TaskRunMessageScreen({ route }: StaticScreenProps<TaskRunMessage
         () => true,
         (cause: unknown) => {
           Dialog.alert(
-            gt("Couldn't send the message"),
+            gt`Couldn't send the message`,
             cause instanceof Error ? cause.message : String(cause),
           );
           return false;
@@ -56,13 +56,13 @@ export function TaskRunMessageScreen({ route }: StaticScreenProps<TaskRunMessage
   return (
     <PullRequestSheetContent
       busy={busy}
-      title={gt("Message worker")}
+      title={gt`Message worker`}
       subtitle={params.worker}
       footer={
         <Button
           fullWidth
           tone="contrast"
-          label={busy ? gt("Sending…") : gt("Send", { $context: "button that sends a message" })}
+          label={busy ? gt`Sending…` : gt({ context: "button that sends a message" })`Send`}
           loading={busy}
           disabled={text.trim() === ""}
           onPress={() => void send()}
@@ -73,8 +73,8 @@ export function TaskRunMessageScreen({ route }: StaticScreenProps<TaskRunMessage
         autoFocus
         multiline
         editable={!busy}
-        accessibilityLabel={gt("Message")}
-        placeholder={gt("Message {worker}", { worker: params.worker })}
+        accessibilityLabel={gt`Message`}
+        placeholder={gt`Message ${{ worker: params.worker }}`}
         placeholderTextColorClassName="accent-foreground-muted"
         maxLength={65536}
         value={text}
@@ -84,8 +84,8 @@ export function TaskRunMessageScreen({ route }: StaticScreenProps<TaskRunMessage
       />
       <Text className="text-xs text-foreground-muted">
         {params.active
-          ? gt("{worker} gets this in its chat while it works.", { worker: params.worker })
-          : gt("The run ended, so this continues it as a new run in the same chat.")}
+          ? gt`${{ worker: params.worker }} gets this in its chat while it works.`
+          : gt`The run ended, so this continues it as a new run in the same chat.`}
       </Text>
     </PullRequestSheetContent>
   );

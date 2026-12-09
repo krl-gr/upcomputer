@@ -39,26 +39,26 @@ export function MoreScreen() {
         <ListSection>
           <SettingsRow
             icon="up.robot"
-            label={gt("Workers")}
+            label={gt`Workers`}
             onPress={() => navigation.navigate("Workers")}
           />
         </ListSection>
         <ListSection>
           <SettingsRow
             icon="up.git-pull-request"
-            label={gt("Pull requests")}
+            label={gt`Pull requests`}
             onPress={() => selectTab("pullRequests")}
           />
           <SettingsRow
             icon="up.issue-open"
-            label={gt("Issues")}
+            label={gt`Issues`}
             onPress={() => selectTab("issues")}
           />
         </ListSection>
         <ListSection>
           <SettingsRow
             icon="up.settings"
-            label={gt("Settings")}
+            label={gt`Settings`}
             onPress={() => selectTab("settings")}
           />
         </ListSection>
@@ -72,10 +72,10 @@ export function useBackToMoreHeaderItems(tab: NavigationTab, settingsOpen: boole
   const gt = useGT();
   const selectTab = useSelectWorkspaceTab();
   if (!openedFromMore(tab, settingsOpen)) return [];
-  const label = gt("More", { $context: "navigation tab, list of further sections" });
+  const label = gt({ context: "navigation tab, list of further sections" })`More`;
   return [
     withNativeGlassHeaderItem({
-      accessibilityLabel: gt("Back to {name}", { name: label }),
+      accessibilityLabel: gt`Back to ${{ name: label }}`,
       icon: upBarIcon("chevron-left"),
       identifier: "workspace-back-to-more",
       label,

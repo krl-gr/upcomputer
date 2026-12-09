@@ -41,25 +41,15 @@ export function describeServerUpToDate(
   const { serverVersion, targetVersion } = report;
   const trackLabel = (version: string) =>
     desktopUpdateChannelOf(version) === "nightly"
-      ? gt("Nightly", { $context: "desktop app update track" })
-      : gt("Stable", { $context: "desktop app update track" });
+      ? gt({ context: "desktop app update track" })`Nightly`
+      : gt({ context: "desktop app update track" })`Stable`;
   return onOtherTrack(serverVersion, targetVersion)
     ? {
-        title: gt("{label} is up to date", { label }),
-        description: gt(
-          "It is on {serverTrack} {serverVersion}, the newest build on that track. This app runs {targetTrack}.",
-          {
-            serverTrack: trackLabel(serverVersion),
-            serverVersion,
-            targetTrack: trackLabel(targetVersion),
-          },
-        ),
+        title: gt`${{ label }} is up to date`,
+        description: gt`It is on ${{ serverTrack: trackLabel(serverVersion) }} ${{ serverVersion }}, the newest build on that track. This app runs ${{ targetTrack: trackLabel(targetVersion) }}.`,
       }
     : {
-        title: gt("Nothing to install on {label} yet", { label }),
-        description: gt(
-          "Its update feed has nothing newer than {serverVersion} yet. Try again later.",
-          { serverVersion },
-        ),
+        title: gt`Nothing to install on ${{ label }} yet`,
+        description: gt`Its update feed has nothing newer than ${{ serverVersion }} yet. Try again later.`,
       };
 }

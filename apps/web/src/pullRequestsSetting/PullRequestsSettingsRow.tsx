@@ -26,7 +26,7 @@ export function PullRequestsSettingsRow() {
       resetAction={
         enabled !== DEFAULT_CLIENT_SETTINGS.pullRequestsEnabled ? (
           <SettingResetButton
-            ariaLabel={gt("Reset Pull requests to default")}
+            ariaLabel={gt`Reset Pull requests to default`}
             onClick={() => setEnabled(DEFAULT_CLIENT_SETTINGS.pullRequestsEnabled)}
           />
         ) : null
@@ -35,7 +35,7 @@ export function PullRequestsSettingsRow() {
         <Switch
           checked={enabled}
           onCheckedChange={(checked) => setEnabled(Boolean(checked))}
-          aria-label={gt("Pull requests")}
+          aria-label={gt`Pull requests`}
         />
       }
     />

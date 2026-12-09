@@ -16,10 +16,7 @@ export const NO_AGENT_COPY = {
       ),
       /** A client on another device: the agents belong to the named computer. */
       remote: (computer: string) =>
-        msg(
-          "We didn't find Claude Code, Codex or another coding agent on {computer}. Up.computer works with the agents you already have.",
-          { computer },
-        ),
+        msg`We didn't find Claude Code, Codex or another coding agent on ${{ computer }}. Up.computer works with the agents you already have.`,
     },
     installTitle: msg("Install a free agent"),
     installTag: msg("Easiest"),
@@ -36,7 +33,7 @@ export const NO_AGENT_COPY = {
   installing: {
     downloading: {
       title: msg("Installing OpenCode"),
-      line: (percent: number) => msg("Downloading… {percent}%", { percent }),
+      line: (percent: number) => msg`Downloading… ${{ percent }}%`,
     },
     starting: {
       title: msg("Starting OpenCode"),

@@ -47,9 +47,9 @@ export function UsageDataSettingRow({ environmentId }: { readonly environmentId:
 
   const lockedReason =
     preference?.lockedBy === "policy"
-      ? (policyOff ?? gt("Your organization turned off anonymous usage data."))
+      ? (policyOff ?? gt`Your organization turned off anonymous usage data.`)
       : preference?.lockedBy === "environment"
-        ? gt("Turned off by the UPCOMPUTER_TELEMETRY_ENABLED environment variable.")
+        ? gt`Turned off by the UPCOMPUTER_TELEMETRY_ENABLED environment variable.`
         : undefined;
 
   return (
@@ -75,7 +75,7 @@ export function UsageDataSettingRow({ environmentId }: { readonly environmentId:
         <Switch
           checked={preference?.enabled === true}
           disabled={preference === null || preference.lockedBy !== null || saving || !canEdit}
-          aria-label={gt("Share anonymous usage data")}
+          aria-label={gt`Share anonymous usage data`}
           onCheckedChange={(checked) => {
             setSaving(true);
             // The React Compiler skips components with try/finally.

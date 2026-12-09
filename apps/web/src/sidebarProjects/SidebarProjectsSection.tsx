@@ -84,8 +84,8 @@ function sidebarProjectsRowLabel(
   row: SidebarProjectsListRow,
   gt: ReturnType<typeof useGT>,
 ): string {
-  if (row.kind === "all") return gt("All projects");
-  return row.kind === "scratch" ? gt("No project") : row.project.displayName;
+  if (row.kind === "all") return gt`All projects`;
+  return row.kind === "scratch" ? gt`No project` : row.project.displayName;
 }
 
 /** The open thread, or the open draft's project, from the route. */
@@ -164,13 +164,13 @@ export function SidebarProjectsSection(props: {
   };
   const { copyToClipboard: copyPathToClipboard } = useCopyToClipboard<{ path: string }>({
     onCopy: ({ path }) => {
-      toastManager.add({ type: "success", title: gt("Path copied"), description: path });
+      toastManager.add({ type: "success", title: gt`Path copied`, description: path });
     },
     onError: (error) => {
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: gt("Failed to copy path"),
+          title: gt`Failed to copy path`,
           description: errorToastDescription(error),
         }),
       );
@@ -209,7 +209,7 @@ export function SidebarProjectsSection(props: {
     const isActive = selectedKey === row.key;
     if (row.kind === "all") {
       return (
-        <SidebarCompactTooltip label={gt("All projects")}>
+        <SidebarCompactTooltip label={gt`All projects`}>
           <SidebarMenuButton isActive={isActive} onClick={() => pick(row.key)}>
             <AllProjectsIcon />
             <span className="flex-1 truncate">
@@ -223,11 +223,11 @@ export function SidebarProjectsSection(props: {
     if (row.kind === "scratch") {
       return (
         <SidebarProjectRow
-          label={gt("No project")}
+          label={gt`No project`}
           icon={<NoProjectIcon />}
           isActive={isActive}
           onSelect={() => pick(row.key)}
-          newChatLabel={gt("New chat without a project")}
+          newChatLabel={gt`New chat without a project`}
           onNewChat={() => startNewThread(project)}
         />
       );
@@ -238,9 +238,9 @@ export function SidebarProjectsSection(props: {
         icon={<ProjectRowIcon project={project} />}
         isActive={isActive}
         onSelect={() => pick(row.key)}
-        newChatLabel={gt("New chat in {project}", { project: project.displayName })}
+        newChatLabel={gt`New chat in ${{ project: project.displayName }}`}
         onNewChat={() => startNewThread(project)}
-        menuLabel={gt("Project actions for {project}", { project: project.displayName })}
+        menuLabel={gt`Project actions for ${{ project: project.displayName }}`}
         menuItems={
           <>
             <MenuItem onClick={() => openProjectSettings(project)}>
@@ -260,7 +260,7 @@ export function SidebarProjectsSection(props: {
             {canPinProjectGroup(project) ? (
               <MenuItem onClick={() => setProjectGroupPinned(project, !project.pinned)}>
                 {project.pinned ? <PinOffIcon /> : <PinIcon />}
-                {project.pinned ? gt("Unpin project") : gt("Pin project")}
+                {project.pinned ? gt`Unpin project` : gt`Pin project`}
               </MenuItem>
             ) : null}
           </>
@@ -279,15 +279,15 @@ export function SidebarProjectsSection(props: {
         <SidebarSectionHeader
           title={
             open || selected === undefined
-              ? gt("Projects")
-              : gt("Projects · {name}", { name: sidebarProjectsRowLabel(selected, gt) })
+              ? gt`Projects`
+              : gt`Projects · ${{ name: sidebarProjectsRowLabel(selected, gt) }}`
           }
           open={open}
           onToggle={() => setOpen(!open)}
           testId="sidebar-projects-toggle"
           action={
             <SidebarSectionHeaderAction
-              label={gt("Add project")}
+              label={gt`Add project`}
               track="sidebar.add_project"
               onClick={onAddProject}
             >
@@ -329,7 +329,7 @@ export function SidebarProjectsSection(props: {
               ) : null}
               {/* "No project" alone is still an empty list of projects. */}
               {listedGroups.every(isScratchGroup) ? (
-                <SidebarEmptyRow label={gt("New project")} onClick={onAddProject} />
+                <SidebarEmptyRow label={gt`New project`} onClick={onAddProject} />
               ) : null}
             </SidebarMenu>
           </div>
@@ -408,7 +408,7 @@ function SidebarProjectsMore(props: {
         if (item) onSelect(item.value);
       }}
     >
-      <SidebarCompactTooltip label={gt("More projects")}>
+      <SidebarCompactTooltip label={gt`More projects`}>
         <ComboboxTrigger render={<SidebarMenuButton />}>
           <EllipsisIcon />
           <span className="flex-1 truncate">
@@ -421,8 +421,8 @@ function SidebarProjectsMore(props: {
         className="max-w-[min(18rem,var(--available-width))] overflow-hidden"
       >
         <ComboboxSearchInput
-          aria-label={gt("Search projects")}
-          placeholder={gt("Search projects...")}
+          aria-label={gt`Search projects`}
+          placeholder={gt`Search projects...`}
           value={menuState.query}
           onChange={(event) => dispatchMenu({ type: "query-changed", query: event.target.value })}
         />

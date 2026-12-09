@@ -61,39 +61,34 @@ export function BotMemoryScreen({ route }: StaticScreenProps<BotMemoryParams>) {
 
   return (
     <PullRequestSheetContent
-      title={gt("{name}'s memory", { name: route.params.name })}
+      title={gt`${{ name: route.params.name }}'s memory`}
       subtitle={environment?.environmentLabel ?? ""}
     >
       {bot?.memoryMode === "agent" ? (
         <Text className="text-sm text-foreground-muted">
-          {gt(
-            "{name}'s agent keeps its own memory, so new facts aren't saved here. These entries stay for a switch back.",
-            { name: route.params.name },
-          )}
+          {gt`${{ name: route.params.name }}'s agent keeps its own memory, so new facts aren't saved here. These entries stay for a switch back.`}
         </Text>
       ) : null}
       {!connected ? (
         <EmptyState
-          title={gt("Computer offline")}
-          detail={gt("Reconnect to see this bot's memory.")}
+          title={gt`Computer offline`}
+          detail={gt`Reconnect to see this bot's memory.`}
           variant="plain"
         />
       ) : load.state === "loading" ? (
         <AppActivityIndicator
           className="my-8"
           colorClassName="accent-icon"
-          accessibilityLabel={gt("Loading memory")}
+          accessibilityLabel={gt`Loading memory`}
         />
       ) : load.state === "error" ? (
-        <EmptyState title={gt("Couldn't load this memory")} detail={load.error} variant="plain" />
+        <EmptyState title={gt`Couldn't load this memory`} detail={load.error} variant="plain" />
       ) : load.entries.length === 0 ? (
         // An agent that keeps its own memory saves nothing here; the note above says so.
         bot?.memoryMode === "agent" ? null : (
           <EmptyState
-            title={gt("Nothing remembered yet")}
-            detail={gt("{name} saves what it learns from your chats here.", {
-              name: route.params.name,
-            })}
+            title={gt`Nothing remembered yet`}
+            detail={gt`${{ name: route.params.name }} saves what it learns from your chats here.`}
             variant="plain"
           />
         )
@@ -106,8 +101,8 @@ export function BotMemoryScreen({ route }: StaticScreenProps<BotMemoryParams>) {
               </Text>
               <Text className="text-xs text-foreground-muted">
                 {entry.owner === "user"
-                  ? gt("Saved by you", { $context: "who wrote a bot memory entry" })
-                  : gt("Saved by {name}", { name: route.params.name })}
+                  ? gt({ context: "who wrote a bot memory entry" })`Saved by you`
+                  : gt`Saved by ${{ name: route.params.name }}`}
                 {" · "}
                 <RelativeTime timestamp={entry.updatedAt} />
               </Text>

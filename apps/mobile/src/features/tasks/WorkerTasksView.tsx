@@ -161,7 +161,7 @@ export function WorkerTasksView(props: {
       .tasks.update({ id: task.id, status })
       .catch((cause: unknown) =>
         Dialog.alert(
-          gt("Couldn't change the status"),
+          gt`Couldn't change the status`,
           cause instanceof Error ? cause.message : String(cause),
         ),
       );
@@ -170,13 +170,13 @@ export function WorkerTasksView(props: {
   const statusOptions = workerStatusOptions(counts, workflowVersion, filters.status);
   const tagOptions = workerTagOptions(page?.tasks ?? [], filters.tags);
   const filterSections = (
-    <Toolbar.Menu inline title={gt("Filters")}>
-      <Toolbar.Menu title={gt("Project")}>
+    <Toolbar.Menu inline title={gt`Filters`}>
+      <Toolbar.Menu title={gt`Project`}>
         <Toolbar.MenuAction
           isOn={filters.projectId === null}
           onPress={() => setFilters({ ...filters, projectId: null })}
         >
-          {gt("All projects")}
+          {gt`All projects`}
         </Toolbar.MenuAction>
         {projects.map((project) => (
           <Toolbar.MenuAction
@@ -188,12 +188,12 @@ export function WorkerTasksView(props: {
           </Toolbar.MenuAction>
         ))}
       </Toolbar.Menu>
-      <Toolbar.Menu title={gt("Status")}>
+      <Toolbar.Menu title={gt`Status`}>
         <Toolbar.MenuAction
           isOn={filters.status === null}
           onPress={() => setFilters({ ...filters, status: null })}
         >
-          {gt("All statuses")}
+          {gt`All statuses`}
         </Toolbar.MenuAction>
         {statusOptions.map((status) => (
           <Toolbar.MenuAction
@@ -205,12 +205,12 @@ export function WorkerTasksView(props: {
           </Toolbar.MenuAction>
         ))}
       </Toolbar.Menu>
-      <Toolbar.Menu title={gt("Last run")}>
+      <Toolbar.Menu title={gt`Last run`}>
         <Toolbar.MenuAction
           isOn={filters.lastRun === null}
           onPress={() => setFilters({ ...filters, lastRun: null })}
         >
-          {gt("Any last run")}
+          {gt`Any last run`}
         </Toolbar.MenuAction>
         {LAST_RUN_OPTIONS.map((option) => (
           <Toolbar.MenuAction
@@ -222,12 +222,12 @@ export function WorkerTasksView(props: {
           </Toolbar.MenuAction>
         ))}
       </Toolbar.Menu>
-      <Toolbar.Menu title={gt("Tags")}>
+      <Toolbar.Menu title={gt`Tags`}>
         <Toolbar.MenuAction
           isOn={filters.tags.length === 0}
           onPress={() => setFilters({ ...filters, tags: [] })}
         >
-          {gt("All tags")}
+          {gt`All tags`}
         </Toolbar.MenuAction>
         {tagOptions.map((tag) => (
           <Toolbar.MenuAction
@@ -240,7 +240,7 @@ export function WorkerTasksView(props: {
         ))}
       </Toolbar.Menu>
       <Toolbar.Menu
-        title={gt("Show", { $context: "filter label: which tasks to show, active or archived" })}
+        title={gt({ context: "filter label: which tasks to show, active or archived" })`Show`}
       >
         {ARCHIVE_OPTIONS.map((option) => (
           <Toolbar.MenuAction
@@ -256,7 +256,7 @@ export function WorkerTasksView(props: {
         disabled={appliedCount === 0}
         onPress={() => setFilters(DEFAULT_WORKER_TASK_FILTERS)}
       >
-        {gt("Reset")}
+        {gt`Reset`}
       </Toolbar.MenuAction>
     </Toolbar.Menu>
   );
@@ -264,7 +264,7 @@ export function WorkerTasksView(props: {
   return (
     <View className={sidebar ? "flex-1 bg-drawer" : "flex-1 bg-screen"}>
       <TasksToolbar
-        createLabel={gt("New task")}
+        createLabel={gt`New task`}
         createDisabled={!canCreate}
         onCreate={() =>
           environmentId !== null &&
@@ -273,9 +273,7 @@ export function WorkerTasksView(props: {
             ...(overPage ? { overPage: true } : {}),
           })
         }
-        menuLabel={
-          appliedCount > 0 ? gt("Filters, {count} applied", { count: appliedCount }) : gt("Filters")
-        }
+        menuLabel={appliedCount > 0 ? gt`Filters, ${{ count: appliedCount }} applied` : gt`Filters`}
         applied={appliedCount > 0}
         sections={
           <>
@@ -354,12 +352,12 @@ export function WorkerTasksView(props: {
             <View className="items-center py-5">
               <AppActivityIndicator
                 colorClassName="accent-icon"
-                accessibilityLabel={gt("Loading more tasks")}
+                accessibilityLabel={gt`Loading more tasks`}
               />
             </View>
           ) : page?.nextCursor && entries.length > 0 ? (
             <View className="items-center py-4">
-              <Button label={gt("Load more")} onPress={list.loadMore} />
+              <Button label={gt`Load more`} onPress={list.loadMore} />
             </View>
           ) : undefined
         }
@@ -385,7 +383,7 @@ function StatusGroupHeader(props: {
       accessibilityRole="button"
       accessibilityState={{ expanded: props.open }}
       accessibilityLabel={`${props.title}, ${props.count}`}
-      accessibilityHint={props.open ? gt("Hides the group") : gt("Shows the group")}
+      accessibilityHint={props.open ? gt`Hides the group` : gt`Shows the group`}
       onPress={props.onToggle}
       className="min-h-[52px] flex-row items-center gap-2 px-5 pt-2 active:opacity-60"
     >
@@ -415,31 +413,28 @@ function TaskListEmpty(props: {
   if (props.state === "loading" || props.state === "checking") {
     return (
       <View className="items-center py-12">
-        <AppActivityIndicator
-          colorClassName="accent-icon"
-          accessibilityLabel={gt("Loading tasks")}
-        />
+        <AppActivityIndicator colorClassName="accent-icon" accessibilityLabel={gt`Loading tasks`} />
       </View>
     );
   }
   const copy = {
     noEnvironment: {
-      title: gt("Connect a computer"),
-      detail: gt("Add an environment in Settings to see its tasks."),
+      title: gt`Connect a computer`,
+      detail: gt`Add an environment in Settings to see its tasks.`,
     },
     offline: {
-      title: gt("Computer offline"),
-      detail: gt("Reconnect to load its tasks."),
+      title: gt`Computer offline`,
+      detail: gt`Reconnect to load its tasks.`,
     },
     unavailable: {
-      title: gt("Tasks unavailable"),
-      detail: gt("Update this computer's Up.computer to see its tasks here."),
+      title: gt`Tasks unavailable`,
+      detail: gt`Update this computer's Up.computer to see its tasks here.`,
     },
-    error: { title: gt("Couldn't load tasks"), detail: props.error ?? "" },
-    filtered: { title: gt("No tasks match the current filters"), detail: "" },
+    error: { title: gt`Couldn't load tasks`, detail: props.error ?? "" },
+    filtered: { title: gt`No tasks match the current filters`, detail: "" },
     empty: {
-      title: gt("No tasks yet"),
-      detail: gt("Tap + to add one, or ask any thread to plan the work for you."),
+      title: gt`No tasks yet`,
+      detail: gt`Tap + to add one, or ask any thread to plan the work for you.`,
     },
   }[props.state];
   return (

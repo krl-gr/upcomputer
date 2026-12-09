@@ -87,9 +87,9 @@ function ThreadTasksMenuItems({
       active = false;
     };
   }, [client, threadId]);
-  if (tasks === "loading") return <p className={MENU_NOTE_CLASS}>{gt("Loading tasks…")}</p>;
-  if (tasks === "error") return <p className={MENU_NOTE_CLASS}>{gt("Could not load tasks.")}</p>;
-  if (tasks.length === 0) return <p className={MENU_NOTE_CLASS}>{gt("No tasks.")}</p>;
+  if (tasks === "loading") return <p className={MENU_NOTE_CLASS}>{gt`Loading tasks…`}</p>;
+  if (tasks === "error") return <p className={MENU_NOTE_CLASS}>{gt`Could not load tasks.`}</p>;
+  if (tasks.length === 0) return <p className={MENU_NOTE_CLASS}>{gt`No tasks.`}</p>;
   return tasks.map((task) => (
     <MenuItem
       key={task.id}
@@ -164,9 +164,7 @@ function Counts({
   const m = useMessages();
   const groups = useThreadRunCountGroups(store, threadId);
   if (groups.length === 0) return fallback;
-  const summary = gt("Task runs · {counts}", {
-    counts: groups.map((group) => `${m(group.label)}: ${group.count}`).join(" · "),
-  });
+  const summary = gt`Task runs · ${{ counts: groups.map((group) => `${m(group.label)}: ${group.count}`).join(" · ") }}`;
   return (
     <ThreadTasksMenu
       client={client}
@@ -182,7 +180,7 @@ function Counts({
           aria-label={summary}
           title={[
             summary,
-            gt("Active runs, and finished runs since the thread was last opened"),
+            gt`Active runs, and finished runs since the thread was last opened`,
           ].join("\n")}
           onPointerDown={stopRowEvent}
           onClick={stopRowEvent}
@@ -292,7 +290,7 @@ export function TaskThreadTasksButton(props: {
           >
             <ListTodoIcon />
           </TooltipTrigger>
-          <TooltipPopup side="top">{gt("Tasks")}</TooltipPopup>
+          <TooltipPopup side="top">{gt`Tasks`}</TooltipPopup>
         </Tooltip>
       }
     />
@@ -342,7 +340,7 @@ function RunPill({
                       <button
                         type="button"
                         data-bot-run-pill={threadId}
-                        aria-label={gt("Tasks for {name}: {summary}", { name, summary })}
+                        aria-label={gt`Tasks for ${{ name }}: ${{ summary }}`}
                         className={`pointer-events-auto cursor-pointer outline-none hover:bg-neutral-300 focus-visible:ring-1 focus-visible:ring-ring dark:hover:bg-white ${RUN_COUNT_PILL}`}
                         onPointerDown={stopRowEvent}
                         onClick={stopRowEvent}
@@ -388,7 +386,7 @@ export function TaskThreadTasksSubmenu(props: {
     <MenuSub>
       <MenuSubTrigger>
         <ListTodoIcon />
-        {gt("Tasks")}
+        {gt`Tasks`}
       </MenuSubTrigger>
       <MenuSubPopup className="w-72">
         <ThreadTasksMenuItems

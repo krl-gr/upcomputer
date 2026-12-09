@@ -33,12 +33,12 @@ export function TasksScreen(props: { readonly sidebar?: boolean } = {}) {
   // The desktop's Environment choice, in the header menu when there is more than one computer.
   const environmentMenu =
     choices.length > 1 ? (
-      <Toolbar.Menu title={gt("Environment")} icon="desktopcomputer">
+      <Toolbar.Menu title={gt`Environment`} icon="desktopcomputer">
         {choices.map((choice) => (
           <Toolbar.MenuAction
             key={choice.environmentId}
             isOn={choice.environmentId === environmentId}
-            subtitle={choice.connectionState === "connected" ? undefined : gt("Offline")}
+            subtitle={choice.connectionState === "connected" ? undefined : gt`Offline`}
             onPress={() => updateTasksPreferences({ environmentId: choice.environmentId })}
           >
             {choice.environmentLabel}

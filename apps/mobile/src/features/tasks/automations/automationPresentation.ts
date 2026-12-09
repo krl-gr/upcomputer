@@ -7,14 +7,14 @@ import type {
   TaskAutomationCatchUpPolicy,
   TaskAutomationStatus,
 } from "@t3tools/tasks-contracts/v1";
-import { msg } from "gt-react-native";
+import { msg, n, ordinal, part, type Msg } from "gt-react-native";
 
 import type { MessageResolver } from "../../../i18n/messages";
 
-export const AUTOMATION_STATUS_LABELS: Record<TaskAutomationStatus, string> = {
-  draft: msg("Draft", { $context: "automation status" }),
-  enabled: msg("Enabled", { $context: "automation status" }),
-  disabled: msg("Disabled", { $context: "automation status" }),
+export const AUTOMATION_STATUS_LABELS: Record<TaskAutomationStatus, string | Msg> = {
+  draft: msg({ context: "automation status" })`Draft`,
+  enabled: msg({ context: "automation status" })`Enabled`,
+  disabled: msg({ context: "automation status" })`Disabled`,
 };
 
 export const CATCH_UP_POLICY_LABELS: Record<TaskAutomationCatchUpPolicy, string> = {
@@ -39,23 +39,20 @@ export function describeAutomationSchedule(cron: string, resolve: MessageResolve
   const { time } = schedule;
   switch (schedule.mode) {
     case "custom":
-      return resolve(msg("Custom schedule · {cron}"), { cron: schedule.customCron.trim() });
+      return resolve(msg`Custom schedule · ${{ cron: schedule.customCron.trim() }}`);
     case "daily":
-      return resolve(msg("Every day at {time}"), { time });
+      return resolve(msg`Every day at ${{ time }}`);
     case "monthly":
       return resolve(
-        msg(
-          "Monthly on the {day, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} at {time}",
-        ),
-        { day: schedule.monthDay, time },
+        msg`Monthly on the ${ordinal({ day: schedule.monthDay }, { one: part`${n}st`, two: part`${n}nd`, few: part`${n}rd`, other: part`${n}th` })} at ${{ time }}`,
       );
     case "weekly": {
       const days = WEEKDAYS.filter(([value]) => schedule.weekdays.includes(value)).map(
         ([, label]) => resolve(label),
       );
       return days.length === 7
-        ? resolve(msg("Every week on every day at {time}"), { time })
-        : resolve(msg("Every week on {days} at {time}"), { days: days.join(", "), time });
+        ? resolve(msg`Every week on every day at ${{ time }}`)
+        : resolve(msg`Every week on ${{ days: days.join(", ") }} at ${{ time }}`);
     }
   }
 }
@@ -69,9 +66,8 @@ export function automationScheduleLine(
 ): string {
   const schedule = describeAutomationSchedule(automation.schedule.cron, resolve);
   return automation.status === "enabled" && automation.nextRunAt
-    ? resolve(msg("{schedule} · next {time}"), {
-        schedule,
-        time: shortDateTime(automation.nextRunAt, locale, now),
-      })
+    ? resolve(
+        msg`${{ schedule }} · next ${{ time: shortDateTime(automation.nextRunAt, locale, now) }}`,
+      )
     : schedule;
 }

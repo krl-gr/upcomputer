@@ -35,7 +35,7 @@ export function useThreadTerminalActions(threadRef: ScopedThreadRef | null) {
   const gt = useGT();
   const openTerminalCommand = useAtomCommand(terminalEnvironment.open, {
     label: "terminal open",
-    failureToast: gt("Terminal didn't start"),
+    failureToast: gt`Terminal didn't start`,
   });
   const writeTerminal = useAtomCommand(terminalEnvironment.write, "terminal write");
   const closeTerminalCommand = useAtomCommand(terminalEnvironment.close, "terminal close");

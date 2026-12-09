@@ -202,6 +202,10 @@ export class DesktopTelemetryReceiver extends Context.Service<
     readonly cancelDesktopUpdate: (
       requestId: string,
     ) => Effect.Effect<void, DesktopTelemetryControlError>;
+    /** False when no desktop app hosts this server, so nothing was asked to reveal the item. */
+    readonly revealItemInFolder: (
+      path: string,
+    ) => Effect.Effect<boolean, DesktopTelemetryControlError>;
     readonly desktopUpdates: Effect.Effect<
       {
         readonly latest: Option.Option<DesktopUpdateStatusReport>;
@@ -390,7 +394,7 @@ export const writeAllToFileDescriptor = Effect.fn(
   }
 });
 
-export function requireDesktopTelemetryWriteProgress(
+function requireDesktopTelemetryWriteProgress(
   fd: number,
   remainingBytes: number,
   written: number,
@@ -780,6 +784,11 @@ export const make = Effect.fn("resourceTelemetry.desktopTelemetryReceiver.make")
         return sendControlMessage({ version: 1, type: "cancelDesktopUpdate", requestId });
       },
     ),
+    revealItemInFolder: Effect.fn("DesktopTelemetryReceiver.revealItemInFolder")(function* (path) {
+      if (config.desktopTelemetryControlFd === undefined) return false;
+      yield* sendControlMessage({ version: 1, type: "revealItemInFolder", path });
+      return true;
+    }),
     desktopUpdates: Effect.gen(function* () {
       const subscription = yield* PubSub.subscribe(updateReportChanges);
       const initial = yield* Ref.get(latestUpdateReport);
@@ -840,6 +849,9 @@ export const layerTest = (
       }),
       cancelDesktopUpdate: Effect.fn("DesktopTelemetryReceiver.cancelDesktopUpdate")(function () {
         return Effect.void;
+      }),
+      revealItemInFolder: Effect.fn("DesktopTelemetryReceiver.revealItemInFolder")(function () {
+        return Effect.succeed(false);
       }),
       desktopUpdates:
         overrides.desktopUpdates ??

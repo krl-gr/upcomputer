@@ -69,12 +69,12 @@ export function ProjectChip(props: {
       : (props.value ?? NEW_INBOX);
   const unknown = !props.mixed && selected === null && props.value !== null;
   const label = props.mixed
-    ? gt("Mixed", { $context: "a selection of tasks from several projects" })
+    ? gt({ context: "a selection of tasks from several projects" })`Mixed`
     : selected
       ? selected.name
       : unknown
-        ? gt("Unknown project")
-        : gt("Inbox");
+        ? gt`Unknown project`
+        : gt`Inbox`;
   return (
     <Select
       value={value}
@@ -87,7 +87,7 @@ export function ProjectChip(props: {
       <SelectTrigger
         size="xs"
         className="w-auto min-w-0 max-w-48"
-        aria-label={gt("Project")}
+        aria-label={gt`Project`}
         data-prevent-drag
       >
         <SelectValue>
@@ -104,14 +104,14 @@ export function ProjectChip(props: {
       <SelectPopup>
         {props.mixed ? (
           <SelectItem value={MIXED} disabled>
-            {gt("Mixed", { $context: "a selection of tasks from several projects" })}
+            {gt({ context: "a selection of tasks from several projects" })`Mixed`}
           </SelectItem>
         ) : null}
         {inbox || props.allowNewInbox ? (
           <SelectItem value={inbox?.id ?? NEW_INBOX}>
             <span className="flex min-w-0 items-center gap-2">
               <InboxIcon className="size-4" />
-              <span className="truncate">{gt("Inbox")}</span>
+              <span className="truncate">{gt`Inbox`}</span>
             </span>
           </SelectItem>
         ) : null}

@@ -26,7 +26,7 @@ export function IssuesSettingsRow() {
       resetAction={
         enabled !== DEFAULT_CLIENT_SETTINGS.issuesEnabled ? (
           <SettingResetButton
-            ariaLabel={gt("Reset Issues to default")}
+            ariaLabel={gt`Reset Issues to default`}
             onClick={() => setEnabled(DEFAULT_CLIENT_SETTINGS.issuesEnabled)}
           />
         ) : null
@@ -35,7 +35,7 @@ export function IssuesSettingsRow() {
         <Switch
           checked={enabled}
           onCheckedChange={(checked) => setEnabled(Boolean(checked))}
-          aria-label={gt("Issues")}
+          aria-label={gt`Issues`}
         />
       }
     />

@@ -188,7 +188,7 @@ const provideCloudLink =
         ConnectReachability.ConnectReachability,
         ConnectReachability.ConnectReachability.of({
           check: Effect.die("unused"),
-          latest: Effect.succeedNone,
+          latest: () => Effect.succeedNone,
         }),
       ),
       Effect.provideService(

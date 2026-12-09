@@ -130,18 +130,12 @@ function useBackgroundNotices() {
           id: `client:${environmentId}:computer:${stopped ? "blocked" : "unreachable"}`,
           area: "app",
           severity: stopped ? "error" : "warning",
-          title: stopped
-            ? gt("Can't connect to {computer}", { computer })
-            : gt("Can't reach {computer}", { computer }),
+          title: stopped ? gt`Can't connect to ${{ computer }}` : gt`Can't reach ${{ computer }}`,
           message: stopped
-            ? gt("{appName} stopped trying. Retry, or open Connections to see why.", {
-                appName: APP_BASE_NAME,
-              })
-            : gt("{appName} keeps trying. Its chats, bots and tasks show what they had.", {
-                appName: APP_BASE_NAME,
-              }),
+            ? gt`${{ appName: APP_BASE_NAME }} stopped trying. Retry, or open Connections to see why.`
+            : gt`${{ appName: APP_BASE_NAME }} keeps trying. Its chats, bots and tasks show what they had.`,
           ...(detail ? { detail } : {}),
-          link: { label: gt("Connections"), path: "/settings/connections" },
+          link: { label: gt`Connections`, path: "/settings/connections" },
           occurredAt: new Date(since).toISOString(),
           environmentId,
           retry: () => void retryEnvironment(environmentId),
@@ -157,8 +151,8 @@ function useBackgroundNotices() {
             id: `client:${notice.environmentId}:${notice.id}`,
             area: "app",
             severity: notice.severity,
-            title: m(notice.title, { computer }),
-            message: m(notice.message, { computer }),
+            title: m(typeof notice.title === "function" ? notice.title(computer) : notice.title),
+            message: m(notice.message),
             ...(notice.detail ? { detail: notice.detail } : {}),
             occurredAt: notice.occurredAt,
             environmentId: notice.environmentId,
@@ -458,7 +452,7 @@ function NotificationsPanel({
         action={
           notice.retry ? (
             <NotificationButton tone="secondary" onClick={notice.retry}>
-              {gt("Retry")}
+              {gt`Retry`}
             </NotificationButton>
           ) : null
         }
@@ -537,16 +531,14 @@ function NotificationsPanel({
                   onClick={runAction}
                 >
                   {app.kind === "failed"
-                    ? gt("Retry")
+                    ? gt`Retry`
                     : app.action === "install"
-                      ? gt("Restart")
-                      : gt("Download")}
+                      ? gt`Restart`
+                      : gt`Download`}
                 </NotificationButton>
               ) : null
             }
-            links={
-              app.action === "check" ? null : <ReleaseNotesLink state={state} title={app.title} />
-            }
+            links={app.action === "check" ? null : <ReleaseNotesLink state={state} />}
             below={
               app.kind === "downloading" ? (
                 <NotificationProgress percent={state.downloadPercent} />
@@ -580,37 +572,34 @@ function NotificationsPanel({
             }
             title={
               failed
-                ? gt("{provider} update failed", { provider: card.name })
+                ? gt`${{ provider: card.name }} update failed`
                 : `${card.name} ${provider.versionAdvisory.latestVersion}`
             }
             detail={
               failed
-                ? (provider.updateState?.message ?? gt("The update did not finish."))
+                ? (provider.updateState?.message ?? gt`The update did not finish.`)
                 : current
                   ? card.machineLabel
-                    ? gt("You have {version} on {machine}", {
-                        version: current,
-                        machine: card.machineLabel,
-                      })
-                    : gt("You have {version}", { version: current })
+                    ? gt`You have ${{ version: current }} on ${{ machine: card.machineLabel }}`
+                    : gt`You have ${{ version: current }}`
                   : card.machineLabel
-                    ? gt("Update available on {machine}", { machine: card.machineLabel })
-                    : gt("Update available")
+                    ? gt`Update available on ${{ machine: card.machineLabel }}`
+                    : gt`Update available`
             }
             details={failed ? provider.updateState?.output : null}
             action={
               status === "queued" ? (
-                <UpdateStatus label={gt("Waiting")} />
+                <UpdateStatus label={gt`Waiting`} />
               ) : status === "running" ? (
-                <UpdateStatus label={gt("Updating")} icon={<Spinner size="xs" />} />
+                <UpdateStatus label={gt`Updating`} icon={<Spinner size="xs" />} />
               ) : status === "succeeded" ? (
                 <UpdateStatus
-                  label={gt("Updated")}
+                  label={gt`Updated`}
                   icon={<CheckIcon className="size-3.5 text-success-foreground" />}
                 />
               ) : (
                 <NotificationButton tone="secondary" disabled={pending} onClick={card.update}>
-                  {failed ? gt("Retry") : gt("Update")}
+                  {failed ? gt`Retry` : gt`Update`}
                 </NotificationButton>
               )
             }
@@ -631,8 +620,8 @@ function NotificationsPanel({
             title={server.label}
             detail={
               server.version
-                ? gt("Server {version} is behind this app.", { version: server.version })
-                : gt("Its server is behind this app.")
+                ? gt`Server ${{ version: server.version }} is behind this app.`
+                : gt`Its server is behind this app.`
             }
             action={
               // Update everything is the one way to update a server from here.
@@ -727,13 +716,7 @@ function UpdateStatus({ label, icon }: { readonly label: string; readonly icon?:
   );
 }
 
-function ReleaseNotesLink({
-  state,
-  title,
-}: {
-  readonly state: DesktopUpdateState;
-  readonly title: string;
-}) {
+function ReleaseNotesLink({ state }: { readonly state: DesktopUpdateState }) {
   const gt = useGT();
   const shell = window.desktopBridge;
   if (hasNightlyReleaseNotes(state)) {
@@ -750,9 +733,9 @@ function ReleaseNotesLink({
           side="top"
           align="start"
           tooltipStyle
-          aria-label={gt("Nightly update release notes")}
+          aria-label={gt`Nightly update release notes`}
         >
-          <SidebarUpdateReleaseNotes shell={shell} state={state} tooltip={title} />
+          <SidebarUpdateReleaseNotes shell={shell} state={state} />
         </PopoverPopup>
       </Popover>
     );

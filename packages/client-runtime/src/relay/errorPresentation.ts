@@ -4,12 +4,12 @@ import * as Base64Url from "effect/encoding/Base64Url";
 import * as Option from "effect/Option";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
-import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import { mFallback, msg, part, plural } from "gt-i18n";
+import type { M } from "gt-i18n";
 
 import { type MarkedText, resolveMarkedText } from "../errors/translatable.ts";
 
-export const DPOP_CLOCK_HINT = msg(
+const DPOP_CLOCK_HINT = msg(
   "Hint: Check that automatic date and time is enabled on both devices, then try again.",
 );
 
@@ -19,7 +19,7 @@ export const DPOP_UNKNOWN_HINT = msg(
   "Hint: Try again. If it still fails, clock skew may be the cause; check that automatic date and time is enabled on both devices.",
 );
 
-export const DPOP_RETRY_HINT = msg("Hint: Try again. If the problem continues, copy the trace ID.");
+const DPOP_RETRY_HINT = msg("Hint: Try again. If the problem continues, copy the trace ID.");
 
 function dpopFailureHint(reason: DpopFailureReason | undefined): string {
   if (reason === "time_window") return DPOP_CLOCK_HINT;
@@ -84,14 +84,8 @@ function environmentClockSkewText(skewSeconds: number): MarkedText {
   const minutes = Math.max(1, Math.round(Math.abs(skewSeconds) / 60));
   return [
     skewSeconds < 0
-      ? msg(
-          "Relay rejected the environment link proof because the computer's clock is about {minutes, plural, one {{minutes} minute} other {{minutes} minutes}} behind.",
-          { minutes },
-        )
-      : msg(
-          "Relay rejected the environment link proof because the computer's clock is about {minutes, plural, one {{minutes} minute} other {{minutes} minutes}} ahead.",
-          { minutes },
-        ),
+      ? msg`Relay rejected the environment link proof because the computer's clock is about ${plural({ minutes }, { one: part`${{ minutes }} minute`, other: part`${{ minutes }} minutes` })} behind.`
+      : msg`Relay rejected the environment link proof because the computer's clock is about ${plural({ minutes }, { one: part`${{ minutes }} minute`, other: part`${{ minutes }} minutes` })} ahead.`,
     CLOCK_SYNC_HINT,
   ];
 }
@@ -119,7 +113,7 @@ function environmentLinkFailureText(
 export function environmentLinkFailureDetail(
   error: Parameters<typeof relayRequestFailureText>[0],
   link: { readonly challenge: string; readonly proof: string },
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string | null {
   const text = environmentLinkFailureText(error, link);
   return text === null ? null : resolveMarkedText(text, resolve);
@@ -212,10 +206,7 @@ export function relayProtectedErrorText(error: RelayProtectedError): MarkedText 
     case "RelayEnvironmentLinkUnavailableError":
       return error.provisioningStage
         ? [
-            msg(
-              "UpComputer Connect couldn't set up access for this computer right now (failed at {stage}). Try again in a few minutes.",
-              { stage: error.provisioningStage },
-            ),
+            msg`UpComputer Connect couldn't set up access for this computer right now (failed at ${{ stage: error.provisioningStage }}). Try again in a few minutes.`,
           ]
         : [
             msg(
@@ -224,10 +215,7 @@ export function relayProtectedErrorText(error: RelayProtectedError): MarkedText 
           ];
     case "RelayEnvironmentLinkLimitExceededError":
       return [
-        msg(
-          "Your account already has its maximum of {maxTunnels} computers on UpComputer Connect. Remove one you don't use, then try again.",
-          { maxTunnels: error.maxTunnels },
-        ),
+        msg`Your account already has its maximum of ${{ maxTunnels: error.maxTunnels }} computers on UpComputer Connect. Remove one you don't use, then try again.`,
       ];
     case "RelayAgentActivityPublishProofExpiredError":
       return [
@@ -242,6 +230,18 @@ export function relayProtectedErrorText(error: RelayProtectedError): MarkedText 
           "UpComputer Connect rejected this computer's activity updates. Turn UpComputer Connect off and on again.",
         ),
       ];
+    case "RelayAgentActivityPublishRateLimitedError":
+      return [msg("Relay is limiting agent activity updates from this environment.")];
+    case "RelayHostRequestInvalidError":
+      return error.reason === "key_mismatch"
+        ? [msg("This machine's key changed. Refresh and compare the code again.")]
+        : [msg`Relay rejected the machine request (${{ reason: error.reason }}).`];
+    case "RelayHostRequestNotFoundError":
+      return [msg("This machine request no longer exists.")];
+    case "RelayHostRequestConflictError":
+      return [msg("This machine request was already handled.")];
+    case "RelayHostRequestRateLimitedError":
+      return [msg("Too many machines are waiting for this address.")];
     case "RelayWebPushSubscriptionConflictError":
       return [
         msg(
@@ -253,16 +253,9 @@ export function relayProtectedErrorText(error: RelayProtectedError): MarkedText 
   }
 }
 
-export function relayProtectedErrorMessage(
-  error: RelayProtectedError,
-  resolve: MFunctionType = mFallback,
-): string {
-  return resolveMarkedText(relayProtectedErrorText(error), resolve);
-}
-
 // The relay cuts off a request it cannot finish in time with a 504 that no
 // endpoint declares, so the client sees only the status.
-export const RELAY_GATEWAY_TIMEOUT_MESSAGE = msg(
+const RELAY_GATEWAY_TIMEOUT_MESSAGE = msg(
   "UpComputer Connect took too long to answer. Try again in a few minutes, and if it keeps failing, copy the trace ID and contact us.",
 );
 
@@ -281,7 +274,7 @@ export function relayRequestFailureDetail(
     readonly relayError?: RelayProtectedError | undefined;
     readonly status?: number | undefined;
   },
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string | null {
   const text = relayRequestFailureText(error);
   return text === null ? null : resolveMarkedText(text, resolve);
@@ -289,7 +282,7 @@ export function relayRequestFailureDetail(
 
 export function relayOfflineReasonMessage(
   status: Pick<RelayEnvironmentStatusResponse, "offlineReason">,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string | null {
   switch (status.offlineReason) {
     case "tunnel_released":

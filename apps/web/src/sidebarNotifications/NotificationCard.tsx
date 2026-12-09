@@ -114,14 +114,14 @@ export function NotificationCard({
           {links}
           {detailText ? (
             <InlineButton tone="muted" aria-expanded={open} onClick={() => setOpen(!open)}>
-              {open ? gt("Hide details") : gt("Details")}
+              {open ? gt`Hide details` : gt`Details`}
             </InlineButton>
           ) : null}
           {detailText && open ? (
             <Button
               size="icon-micro"
               variant="ghost-muted"
-              aria-label={isCopied ? gt("Copied details") : gt("Copy details")}
+              aria-label={isCopied ? gt`Copied details` : gt`Copy details`}
               onClick={() => copyToClipboard(detailText, undefined)}
             >
               {isCopied ? <CheckIcon /> : <CopyIcon />}
@@ -139,7 +139,7 @@ export function NotificationCard({
           <Button
             size="icon-micro"
             variant="ghost-muted"
-            aria-label={gt("Dismiss")}
+            aria-label={gt`Dismiss`}
             onClick={onDismiss}
           >
             <XIcon />

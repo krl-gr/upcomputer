@@ -25,7 +25,7 @@ export function ScrollComposeButton(props: {
   readonly style?: StyleProp<ViewStyle>;
 }) {
   const gt = useGT();
-  const label = props.label ?? gt("New thread");
+  const label = props.label ?? gt`New thread`;
   const { appearance, themeVariables: colors } = useAppearancePreferences();
   const typography = resolveScaledTextRole("footnote", appearance.baseFontSize);
   const { iconSize, fabSize: scaledFabSize } = useAndroidControlSizing();
@@ -41,7 +41,7 @@ export function ScrollComposeButton(props: {
     <View
       pointerEvents="box-none"
       className={props.className}
-      style={[props.style, { left: 20, height: fabSize }]}
+      style={[{ left: 20 }, props.style, { height: fabSize }]}
     >
       <View
         pointerEvents="none"

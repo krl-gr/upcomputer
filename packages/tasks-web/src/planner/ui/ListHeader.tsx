@@ -125,7 +125,7 @@ export function ListActions(props: ListActionsProps) {
   const size = floating ? "icon-floating" : "icon-sm";
   const create = (
     <IconAction
-      label={kind === "routine" ? gt("New routine") : gt("New task")}
+      label={kind === "routine" ? gt`New routine` : gt`New task`}
       track={kind === "routine" ? "planner.create_routine" : "planner.create_task"}
       variant={variant}
       size={size}
@@ -136,27 +136,25 @@ export function ListActions(props: ListActionsProps) {
   );
   const menu = (
     <Menu>
-      <MenuTrigger
-        render={<Button size={size} variant={variant} aria-label={gt("List options")} />}
-      >
+      <MenuTrigger render={<Button size={size} variant={variant} aria-label={gt`List options`} />}>
         <MoreHorizontalIcon />
       </MenuTrigger>
       <MenuPopup align="end">
         <MenuItem onClick={() => props.onSelectModeChange(true)}>
-          {gt("Select", { $context: "menu item that turns on select mode" })}
+          {gt({ context: "menu item that turns on select mode" })`Select`}
         </MenuItem>
         <MenuCheckboxItem
           variant="switch"
           checked={props.showArchived}
           onCheckedChange={props.onToggleArchived}
         >
-          {gt("Show archive")}
+          {gt`Show archive`}
         </MenuCheckboxItem>
         {pickEnvironment ? (
           <>
             <MenuSeparator />
             <MenuGroup>
-              <MenuGroupLabel>{gt("Environment")}</MenuGroupLabel>
+              <MenuGroupLabel>{gt`Environment`}</MenuGroupLabel>
               <MenuRadioGroup
                 value={environmentId}
                 onValueChange={(value) => props.onEnvironmentChange(String(value))}
@@ -175,7 +173,7 @@ export function ListActions(props: ListActionsProps) {
   );
   const week = props.canHideWeek ? (
     <IconAction
-      label={props.weekHidden ? gt("Show the week") : gt("Hide the week")}
+      label={props.weekHidden ? gt`Show the week` : gt`Hide the week`}
       variant={variant}
       size={size}
       onClick={props.onToggleWeek}

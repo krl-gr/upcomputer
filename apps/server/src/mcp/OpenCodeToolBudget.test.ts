@@ -188,6 +188,8 @@ describe("OpenCode session tools", () => {
         ["handoff", "t3_thread_handoff"],
         ["mcp", "t3_mcp_server_update"],
         ["scheduled", "schedule_task"],
+        ["force_stop", "t3_thread_force_stop"],
+        ["group", "t3_thread_group"],
       ] as const) {
         expect(OPENCODE_T3_TOOL_SEARCH_INSTRUCTIONS).toContain(`\`${query}\``);
         expect((yield* exposureFor().search(SESSION, query)).map((found) => found.name)).toContain(

@@ -21,7 +21,7 @@ import {
   type BotMemoryMode,
   type BotWriteInput,
 } from "@t3tools/tasks-contracts/v1";
-import { useGT, useMessages } from "gt-react-native";
+import { n, part, plural, useGT, useMessages } from "gt-react-native";
 import { useEffect, useState, type ReactNode } from "react";
 import { Keyboard, Pressable, View } from "react-native";
 import Svg, { Circle, Defs, LinearGradient, Stop } from "react-native-svg";
@@ -185,7 +185,7 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
   const form = {
     id,
     ...(threadId && !bot ? { threadId } : {}),
-    name: changes.name ?? bot?.agent.name ?? source?.title ?? gt("New bot"),
+    name: changes.name ?? bot?.agent.name ?? source?.title ?? gt`New bot`,
     appearance: changes.appearance ?? bot?.appearance ?? defaultBotAppearance(id),
     instructions:
       changes.instructions ?? bot?.agent.config.instructions ?? DEFAULT_BOT_INSTRUCTIONS,
@@ -213,10 +213,7 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
       botLists.refreshShown();
     } catch (cause) {
       setError(
-        gt("Couldn't save {name}'s settings: {reason}. Try again.", {
-          name: input.name,
-          reason: errorMessage(cause),
-        }),
+        gt`Couldn't save ${{ name: input.name }}'s settings: ${{ reason: errorMessage(cause) }}. Try again.`,
       );
       throw cause;
     }
@@ -252,7 +249,7 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
     setError(null);
     const saved = await client.save(draft).catch((cause: unknown) => {
       if (errorCode(cause) === "bot_chat_unavailable")
-        Dialog.alert(gt("Can't use this chat"), errorMessage(cause));
+        Dialog.alert(gt`Can't use this chat`, errorMessage(cause));
       else setError(errorMessage(cause));
       return null;
     });
@@ -263,9 +260,7 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
     if (saved === null) return;
     if (!ready) {
       setError(
-        gt(
-          "The bot was saved, but its chat has not reached this client. Reconnect and open it from Bots.",
-        ),
+        gt`The bot was saved, but its chat has not reached this client. Reconnect and open it from Bots.`,
       );
       return;
     }
@@ -276,12 +271,9 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
     void client.memory({ agentId: id }).then(
       (entries) =>
         Dialog.confirm({
-          title: gt("Delete bot and its memory?"),
-          message: gt(
-            "{name} is a bot. Deleting it also deletes its {count, plural, one {# memory} other {# memories}}, and its chat becomes a normal chat.",
-            { name: bot.agent.name, count: entries.length },
-          ),
-          confirmText: gt("Delete"),
+          title: gt`Delete bot and its memory?`,
+          message: gt`${{ name: bot.agent.name }} is a bot. Deleting it also deletes its ${plural({ count: entries.length }, { one: part`${n} memory`, other: part`${n} memories` })}, and its chat becomes a normal chat.`,
+          confirmText: gt`Delete`,
           destructive: true,
           onConfirm: () => {
             // A save that lands after removal would recreate the bot.
@@ -331,14 +323,12 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
     RUNTIME_MODE_CHOICES[0]!;
   const memoryModes: Record<BotMemoryMode, { label: string; description: string }> = {
     upcomputer: {
-      label: gt("Up.computer memory"),
-      description: gt("Up.computer saves facts and gives them to the bot in every chat."),
+      label: gt`Up.computer memory`,
+      description: gt`Up.computer saves facts and gives them to the bot in every chat.`,
     },
     agent: {
-      label: gt("Managed by the agent"),
-      description: gt(
-        "For agents with a memory of their own. Up.computer doesn't save or send facts.",
-      ),
+      label: gt`Managed by the agent`,
+      description: gt`For agents with a memory of their own. Up.computer doesn't save or send facts.`,
     },
   };
 
@@ -350,7 +340,7 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
       contentContainerClassName="gap-6"
       header={
         <SheetHeader
-          title={bot ? bot.agent.name : threadId ? gt("Turn into bot") : gt("New bot")}
+          title={bot ? bot.agent.name : threadId ? gt`Turn into bot` : gt`New bot`}
           subtitle={environment?.environmentLabel ?? ""}
           onClose={() => navigation.goBack()}
           dismissDisabled={busy}
@@ -358,7 +348,7 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
             ? {}
             : {
                 confirm: {
-                  label: busy ? gt("Creating…") : gt("Create bot"),
+                  label: busy ? gt`Creating…` : gt`Create bot`,
                   onPress: () => void create(),
                   disabled: !editable || draft === null || waitingForBots,
                   loading: busy,
@@ -368,13 +358,13 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
       }
     >
       {missing ? (
-        <Text className="text-sm text-foreground-muted">{gt("This bot no longer exists.")}</Text>
+        <Text className="text-sm text-foreground-muted">{gt`This bot no longer exists.`}</Text>
       ) : null}
       {!canWrite && !missing ? (
         <Text className="text-sm text-foreground-muted">
           {connected
-            ? gt("This computer doesn't let this device change bots.")
-            : gt("Reconnect to this computer to change its bots.")}
+            ? gt`This computer doesn't let this device change bots.`
+            : gt`Reconnect to this computer to change its bots.`}
         </Text>
       ) : null}
       {error ? (
@@ -383,11 +373,11 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
         </Text>
       ) : null}
 
-      <ListSection title={gt("Appearance")}>
+      <ListSection title={gt`Appearance`}>
         <View className="items-center gap-2 px-4 pt-6 pb-4">
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={gt("Randomize appearance")}
+            accessibilityLabel={gt`Randomize appearance`}
             disabled={!editable}
             hitSlop={8}
             onPress={() => change({ appearance: randomBotAppearance() })}
@@ -397,8 +387,8 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
           </Pressable>
           <BotCharacter id={id} appearance={form.appearance} size={100} />
           <TextInput
-            accessibilityLabel={gt("Name")}
-            placeholder={gt("Name")}
+            accessibilityLabel={gt`Name`}
+            placeholder={gt`Name`}
             placeholderTextColorClassName="accent-foreground-muted"
             editable={editable}
             value={form.name}
@@ -407,7 +397,7 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
             className="min-h-11 w-full border-0 bg-transparent py-1 text-center text-xl font-t3-bold text-foreground"
           />
         </View>
-        <PickerRow title={gt("Shape")}>
+        <PickerRow title={gt`Shape`}>
           {botShapes.map((shape) => (
             <Tile
               key={shape.id}
@@ -424,7 +414,7 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
             </Tile>
           ))}
         </PickerRow>
-        <PickerRow title={gt("Color")}>
+        <PickerRow title={gt`Color`}>
           {botColors.map((color) => (
             <Tile
               key={color.id}
@@ -438,7 +428,7 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
             </Tile>
           ))}
         </PickerRow>
-        <PickerRow title={gt("Accessories")}>
+        <PickerRow title={gt`Accessories`}>
           {BOT_ACCESSORIES.map((accessory) => (
             <Tile
               key={accessory}
@@ -459,11 +449,11 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
 
       <ListSection>
         <View className="gap-1 px-4 pt-3 pb-2">
-          <Text className="text-base font-t3-medium text-foreground">{gt("Instructions")}</Text>
+          <Text className="text-base font-t3-medium text-foreground">{gt`Instructions`}</Text>
           <TextInput
             multiline
-            accessibilityLabel={gt("Instructions")}
-            placeholder={gt("What the bot does and how")}
+            accessibilityLabel={gt`Instructions`}
+            placeholder={gt`What the bot does and how`}
             placeholderTextColorClassName="accent-foreground-muted"
             editable={editable}
             value={form.instructions}
@@ -477,8 +467,8 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
 
       <ListSection>
         <SettingRow
-          title={gt("Model")}
-          value={modelLabel ?? gt("Configure a provider first")}
+          title={gt`Model`}
+          value={modelLabel ?? gt`Configure a provider first`}
           disabled={!editable || selection === undefined}
           onPress={() => {
             Keyboard.dismiss();
@@ -493,8 +483,8 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
         />
         <Divider />
         <MenuRow
-          title={gt("Permissions")}
-          description={gt("For the bot's chat and its background tasks.")}
+          title={gt`Permissions`}
+          description={gt`For the bot's chat and its background tasks.`}
           value={m(runtimeChoice.label)}
           icon={RUNTIME_MODE_ROW_ICONS[runtimeChoice.mode]}
           disabled={!editable}
@@ -511,11 +501,9 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
 
       <ListSection>
         <MenuRow
-          title={gt("Project")}
-          description={gt(
-            "Where the bot works. Its chat moves with it, and its memory stays the same.",
-          )}
-          value={project?.title ?? gt("Choose a project")}
+          title={gt`Project`}
+          description={gt`Where the bot works. Its chat moves with it, and its memory stays the same.`}
+          value={project?.title ?? gt`Choose a project`}
           disabled={!editable || projects.length === 0}
           options={projects.map((entry) => ({ id: String(entry.id), title: entry.title }))}
           selected={projectId === null ? "" : String(projectId)}
@@ -527,9 +515,9 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
 
       {bot ? (
         <>
-          <ListSection title={gt("Memory")}>
+          <ListSection title={gt`Memory`}>
             <MenuRow
-              title={gt("Who keeps memory")}
+              title={gt`Who keeps memory`}
               description={memoryModes[form.memoryMode].description}
               value={memoryModes[form.memoryMode].label}
               disabled={!editable}
@@ -543,7 +531,7 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
             />
             <Divider />
             <SettingRow
-              title={gt("Memory")}
+              title={gt`Memory`}
               value=""
               onPress={() =>
                 navigation.navigate("BotMemory", {
@@ -554,17 +542,17 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
               }
             />
           </ListSection>
-          <ListSection title={gt("Remove", { $context: "settings section that removes a bot" })}>
+          <ListSection title={gt({ context: "settings section that removes a bot" })`Remove`}>
             <Pressable
               accessibilityRole="button"
-              accessibilityHint={gt("Deletes its memory. Its chat returns to Threads.")}
+              accessibilityHint={gt`Deletes its memory. Its chat returns to Threads.`}
               disabled={!editable}
               onPress={remove}
               className="min-h-14 justify-center gap-0.5 px-4 py-3 active:bg-subtle disabled:opacity-45"
             >
-              <Text className="text-base text-danger-foreground">{gt("Remove bot")}</Text>
+              <Text className="text-base text-danger-foreground">{gt`Remove bot`}</Text>
               <Text className="text-sm text-foreground-muted">
-                {gt("Deletes its memory. Its chat returns to Threads.")}
+                {gt`Deletes its memory. Its chat returns to Threads.`}
               </Text>
             </Pressable>
           </ListSection>

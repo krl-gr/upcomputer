@@ -99,7 +99,7 @@ function ScheduleEditor(props: {
           setSchedule({ mode: (value ?? "weekly") as CalendarScheduleMode })
         }
       >
-        <SelectTrigger aria-label={gt("Frequency")}>
+        <SelectTrigger aria-label={gt`Frequency`}>
           <SelectValue>
             {m(SCHEDULE_MODES.find(({ value }) => value === form.schedule.mode)?.label)}
           </SelectValue>
@@ -142,8 +142,8 @@ function ScheduleEditor(props: {
           value={String(form.schedule.monthDay)}
           onValueChange={(value) => setSchedule({ monthDay: Number(value ?? 1) })}
         >
-          <SelectTrigger aria-label={gt("Day of month")}>
-            <SelectValue>{gt("Day {day}", { day: form.schedule.monthDay })}</SelectValue>
+          <SelectTrigger aria-label={gt`Day of month`}>
+            <SelectValue>{gt`Day ${{ day: form.schedule.monthDay }}`}</SelectValue>
           </SelectTrigger>
           <SelectPopup className="max-h-64">
             {MONTH_DAYS.map((day) => (
@@ -159,7 +159,7 @@ function ScheduleEditor(props: {
           aria-invalid={calendarScheduleToCron(form.schedule) === null}
           className={`${POPOVER_FIELD_CLASS} font-mono`}
           value={form.schedule.customCron}
-          aria-label={gt("Cron expression")}
+          aria-label={gt`Cron expression`}
           onChange={(event) => setSchedule({ customCron: event.target.value })}
         />
       ) : (
@@ -167,7 +167,7 @@ function ScheduleEditor(props: {
           type="time"
           className={POPOVER_FIELD_CLASS}
           value={form.schedule.time}
-          aria-label={gt("Schedule time")}
+          aria-label={gt`Schedule time`}
           onChange={(event) => setSchedule({ time: event.target.value })}
         />
       )}
@@ -175,7 +175,7 @@ function ScheduleEditor(props: {
         aria-invalid={!form.timezone.trim()}
         className={POPOVER_FIELD_CLASS}
         value={form.timezone}
-        aria-label={gt("Time zone")}
+        aria-label={gt`Time zone`}
         onChange={(event) => onChange({ ...form, timezone: event.target.value })}
       />
       {error ? (
@@ -222,11 +222,11 @@ function AutomationTasks(props: { readonly automationId: string }) {
   const tasks = state?.page?.tasks ?? [];
   return (
     <div className="flex flex-col gap-1">
-      <div className="text-sm font-medium text-foreground">{gt("Tasks")}</div>
+      <div className="text-sm font-medium text-foreground">{gt`Tasks`}</div>
       {state?.error ? <p className="text-sm text-destructive-foreground">{state.error}</p> : null}
       {tasks.length === 0 ? (
         <p className="py-2 text-sm text-muted-foreground">
-          {state === null || state.initialLoading ? gt("Loading…") : gt("No created tasks yet.")}
+          {state === null || state.initialLoading ? gt`Loading…` : gt`No created tasks yet.`}
         </p>
       ) : (
         <div className="-mx-2 flex flex-col">
@@ -248,7 +248,7 @@ function AutomationTasks(props: { readonly automationId: string }) {
               </span>
               <TablePill>
                 {task.archivedAt
-                  ? gt("Archived", { $context: "status of an archived task" })
+                  ? gt({ context: "status of an archived task" })`Archived`
                   : task.status}
               </TablePill>
               <span className="shrink-0 text-xs text-muted-foreground">
@@ -266,7 +266,7 @@ function AutomationTasks(props: { readonly automationId: string }) {
             disabled={state.loadingMore}
             onClick={() => loader.current?.loadMore()}
           >
-            {state.loadingMore ? gt("Loading…") : gt("Load more")}
+            {state.loadingMore ? gt`Loading…` : gt`Load more`}
           </Button>
         </div>
       ) : null}
@@ -329,13 +329,13 @@ function AutomationSettings(props: {
         field === "name"
           ? {
               type: "warning",
-              title: gt("The name can't be empty"),
-              description: gt("The previous name was kept."),
+              title: gt`The name can't be empty`,
+              description: gt`The previous name was kept.`,
             }
           : {
               type: "warning",
-              title: gt("The title can't be empty"),
-              description: gt("The previous title was kept."),
+              title: gt`The title can't be empty`,
+              description: gt`The previous title was kept.`,
             },
       );
       return;
@@ -357,12 +357,10 @@ function AutomationSettings(props: {
       setForm(before);
       toastManager.add({
         type: "warning",
-        title: gt("Schedule not changed"),
-        description: gt("That schedule isn't valid, so the previous one was kept. {problem}", {
-          problem: m(scheduleProblem),
-        }),
+        title: gt`Schedule not changed`,
+        description: gt`That schedule isn't valid, so the previous one was kept. ${{ problem: m(scheduleProblem) }}`,
         actionProps: {
-          children: gt("Edit again"),
+          children: gt`Edit again`,
           onClick: () => {
             scheduleBefore.current = before;
             setForm(edited);
@@ -390,8 +388,8 @@ function AutomationSettings(props: {
     if (!created) return;
     toastManager.add({
       type: "success",
-      title: gt("Automation created"),
-      description: gt("{name} stays disabled until you enable it.", { name: created.name }),
+      title: gt`Automation created`,
+      description: gt`${{ name: created.name }} stays disabled until you enable it.`,
     });
     windows.openAutomation(created.id, props.window.id);
   };
@@ -401,8 +399,8 @@ function AutomationSettings(props: {
   const scheduleError = automationScheduleError(form);
   const nextRunText =
     automation?.status === "enabled" && automation.nextRunAt
-      ? gt("Next {time}", { time: shortDateTime(automation.nextRunAt, locale) })
-      : gt("Not scheduled");
+      ? gt`Next ${{ time: shortDateTime(automation.nextRunAt, locale) }}`
+      : gt`Not scheduled`;
 
   return (
     <FloatingWindow
@@ -416,8 +414,8 @@ function AutomationSettings(props: {
         <>
           <TitleInput
             value={form.name}
-            placeholder={gt("Automation name")}
-            ariaLabel={gt("Automation name")}
+            placeholder={gt`Automation name`}
+            ariaLabel={gt`Automation name`}
             onChange={(name) => setForm({ ...form, name })}
             onBlur={() => commitText("name")}
             autoFocus={automation === null}
@@ -425,22 +423,22 @@ function AutomationSettings(props: {
           {automation ? (
             <Menu>
               <MenuTrigger
-                render={<Button size="icon-sm" variant="outline" aria-label={gt("More actions")} />}
+                render={<Button size="icon-sm" variant="outline" aria-label={gt`More actions`} />}
               >
                 <MoreHorizontalIcon />
               </MenuTrigger>
               <MenuPopup align="end">
                 <MenuItem onClick={() => setStatus(automation.status !== "enabled")}>
-                  {automation.status === "enabled" ? gt("Disable") : gt("Enable")}
+                  {automation.status === "enabled" ? gt`Disable` : gt`Enable`}
                 </MenuItem>
                 <MenuSeparator />
                 <MenuItem variant="destructive" onClick={() => setDeleting(true)}>
-                  {gt("Delete automation")}
+                  {gt`Delete automation`}
                 </MenuItem>
               </MenuPopup>
             </Menu>
           ) : null}
-          <IconAction label={gt("Close")} variant="outline" size="icon-sm" onClick={close}>
+          <IconAction label={gt`Close`} variant="outline" size="icon-sm" onClick={close}>
             <XIcon />
           </IconAction>
         </>
@@ -449,10 +447,10 @@ function AutomationSettings(props: {
         automation ? undefined : (
           <div className="flex gap-2">
             <Button className="flex-1" disabled={saving} onClick={() => void create()}>
-              {gt("Create")}
+              {gt`Create`}
             </Button>
             <Button className="flex-1" variant="outline" onClick={close}>
-              {gt("Cancel")}
+              {gt`Cancel`}
             </Button>
           </div>
         )
@@ -472,16 +470,16 @@ function AutomationSettings(props: {
               <TablePill>{m(AUTOMATION_STATUS_LABELS[automation.status])}</TablePill>
               <Switch
                 checked={automation.status === "enabled"}
-                aria-label={automation.status === "enabled" ? gt("Disable") : gt("Enable")}
+                aria-label={automation.status === "enabled" ? gt`Disable` : gt`Enable`}
                 onCheckedChange={(checked) => setStatus(Boolean(checked))}
               />
             </>
           ) : (
-            <span className="text-xs text-muted-foreground">{gt("Created disabled")}</span>
+            <span className="text-xs text-muted-foreground">{gt`Created disabled`}</span>
           )}
         </div>
         <div className="flex flex-col gap-2">
-          <Field label={gt("Schedule")}>
+          <Field label={gt`Schedule`}>
             <Popover open={scheduleOpen} onOpenChange={onScheduleOpenChange}>
               <PopoverTrigger
                 render={
@@ -489,17 +487,14 @@ function AutomationSettings(props: {
                     size="xs"
                     variant="outline"
                     className="max-w-full min-w-0"
-                    aria-label={gt("Edit schedule")}
+                    aria-label={gt`Edit schedule`}
                   />
                 }
               >
                 <span className="truncate">
                   {scheduleError
-                    ? gt("Complete schedule")
-                    : gt("{schedule} · {timezone}", {
-                        schedule: describeCalendarSchedule(form.schedule, gt, m),
-                        timezone: form.timezone,
-                      })}
+                    ? gt`Complete schedule`
+                    : gt`${{ schedule: describeCalendarSchedule(form.schedule, gt, m) }} · ${{ timezone: form.timezone }}`}
                 </span>
               </PopoverTrigger>
               <PopoverPopup
@@ -514,14 +509,11 @@ function AutomationSettings(props: {
           </Field>
           {automation ? (
             <Field
-              label={gt("Runs", { $context: "label of the automation's next and last run times" })}
+              label={gt({ context: "label of the automation's next and last run times" })`Runs`}
             >
               <span className="min-w-0 truncate text-muted-foreground">
                 {automation.lastFiredAt
-                  ? gt("{runs} · last {time}", {
-                      runs: nextRunText,
-                      time: shortDateTime(automation.lastFiredAt, locale),
-                    })
+                  ? gt`${{ runs: nextRunText }} · last ${{ time: shortDateTime(automation.lastFiredAt, locale) }}`
                   : nextRunText}
               </span>
             </Field>
@@ -529,7 +521,7 @@ function AutomationSettings(props: {
           {automation?.lastError ? (
             <p className="text-sm text-destructive-foreground">{automation.lastError}</p>
           ) : null}
-          <Field label={gt("Missed run")}>
+          <Field label={gt`Missed run`}>
             <Select
               value={form.catchUpPolicy}
               onValueChange={(value) =>
@@ -542,7 +534,7 @@ function AutomationSettings(props: {
               <SelectTrigger
                 size="xs"
                 className="w-auto min-w-0"
-                aria-label={gt("Missed run policy")}
+                aria-label={gt`Missed run policy`}
               >
                 <SelectValue>
                   {m(CATCH_UP_POLICIES.find(({ value }) => value === form.catchUpPolicy)?.label)}
@@ -557,22 +549,22 @@ function AutomationSettings(props: {
               </SelectPopup>
             </Select>
           </Field>
-          <Field label={gt("Skip if open")}>
+          <Field label={gt`Skip if open`}>
             <Switch
               checked={form.skipIfOpen}
-              aria-label={gt("Skip while a task it created is not archived")}
+              aria-label={gt`Skip while a task it created is not archived`}
               onCheckedChange={(checked) => commit({ ...form, skipIfOpen: Boolean(checked) })}
             />
           </Field>
         </div>
         <div className="flex flex-col gap-2 border-t pt-3">
-          <div className="text-sm font-medium text-foreground">{gt("Creates a task")}</div>
-          <Field label={gt("Title")}>
+          <div className="text-sm font-medium text-foreground">{gt`Creates a task`}</div>
+          <Field label={gt`Title`}>
             <input
               className={FIELD_CLASS}
               value={form.title}
-              placeholder={gt("Task title")}
-              aria-label={gt("Created task title")}
+              placeholder={gt`Task title`}
+              aria-label={gt`Created task title`}
               onChange={(event) => setForm({ ...form, title: event.target.value })}
               onBlur={() => commitText("title")}
               onKeyDown={(event) => {
@@ -580,11 +572,11 @@ function AutomationSettings(props: {
               }}
             />
           </Field>
-          <Field label={gt("Status")}>
+          <Field label={gt`Status`}>
             <input
               className={FIELD_CLASS}
               value={form.taskStatus}
-              aria-label={gt("Created task status")}
+              aria-label={gt`Created task status`}
               onChange={(event) => setForm({ ...form, taskStatus: event.target.value })}
               onBlur={() => commitText("taskStatus")}
               onKeyDown={(event) => {
@@ -612,16 +604,11 @@ function AutomationSettings(props: {
       </div>
       <ConfirmDeleteDialog
         open={deleting}
-        title={gt("Delete automation")}
+        title={gt`Delete automation`}
         description={
           automation
-            ? gt(
-                '"{name}" stops creating tasks. The tasks it created stay in the table. This cannot be undone.',
-                { name: automation.name },
-              )
-            : gt(
-                "This automation stops creating tasks. The tasks it created stay in the table. This cannot be undone.",
-              )
+            ? gt`"${{ name: automation.name }}" stops creating tasks. The tasks it created stay in the table. This cannot be undone.`
+            : gt`This automation stops creating tasks. The tasks it created stay in the table. This cannot be undone.`
         }
         onOpenChange={setDeleting}
         onConfirm={() => {
@@ -675,10 +662,10 @@ export function AutomationWindow(props: {
       header={
         <>
           <span className="min-w-0 flex-1 pt-1 text-lg font-semibold text-muted-foreground">
-            {gt("Automation")}
+            {gt`Automation`}
           </span>
           <IconAction
-            label={gt("Close")}
+            label={gt`Close`}
             variant="outline"
             size="icon-sm"
             onClick={() => windows.close(props.window.id)}
@@ -689,7 +676,7 @@ export function AutomationWindow(props: {
       }
     >
       <p className="py-8 text-center text-sm text-muted-foreground">
-        {snapshot.status === "loading" ? gt("Loading…") : gt("This automation was deleted.")}
+        {snapshot.status === "loading" ? gt`Loading…` : gt`This automation was deleted.`}
       </p>
     </FloatingWindow>
   );

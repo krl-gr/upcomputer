@@ -166,10 +166,8 @@ export function FirstRunGate({
   const warnSetupNotSaved = useEffectEvent(() =>
     toastManager.add({
       type: "warning",
-      title: gt("Setup wasn't saved"),
-      description: gt(
-        "Up.computer couldn't save that setup is finished, so you might see it again. Your projects are not affected.",
-      ),
+      title: gt`Setup wasn't saved`,
+      description: gt`Up.computer couldn't save that setup is finished, so you might see it again. Your projects are not affected.`,
     }),
   );
 
@@ -265,17 +263,13 @@ function FirstRunRecovery({
       <div className="flex max-w-sm flex-col items-center text-center">
         <h1 className="text-lg font-semibold">
           {settingsReadFailed
-            ? gt("Couldn't read your settings")
-            : gt("Up.computer is taking too long to start")}
+            ? gt`Couldn't read your settings`
+            : gt`Up.computer is taking too long to start`}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {settingsReadFailed
-            ? gt(
-                "Your saved settings couldn't be loaded. Try again, and restart the app if it keeps happening.",
-              )
-            : gt(
-                "Up.computer on this computer hasn't answered yet. Reload, and if it keeps happening, restart the app.",
-              )}
+            ? gt`Your saved settings couldn't be loaded. Try again, and restart the app if it keeps happening.`
+            : gt`Up.computer on this computer hasn't answered yet. Reload, and if it keeps happening, restart the app.`}
         </p>
         <Button
           className="mt-5"
@@ -291,7 +285,7 @@ function FirstRunRecovery({
           }}
         >
           <RefreshIcon refreshing={retrying} />
-          {settingsReadFailed ? gt("Retry") : gt("Reload")}
+          {settingsReadFailed ? gt`Retry` : gt`Reload`}
         </Button>
       </div>
     </main>

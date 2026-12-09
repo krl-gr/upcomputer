@@ -1,17 +1,18 @@
 import type { BackgroundNotice, EnvironmentId } from "@t3tools/contracts";
+import type { Msg } from "gt-react";
 import { useEffect, useSyncExternalStore } from "react";
 
 /**
  * A background problem this client found by itself, such as a list that didn't load. Its
- * title and message are `msg()` text, where `{computer}` takes the computer's name.
+ * title and message are `msg` text; a title that names the computer is a function of its name.
  */
 export interface ClientNoticeInput {
   /** One per problem on a computer, such as `bots:list`. */
   readonly id: string;
   readonly environmentId: EnvironmentId;
   readonly severity: "warning" | "error";
-  readonly title: string;
-  readonly message: string;
+  readonly title: string | Msg | ((computer: string) => string | Msg);
+  readonly message: string | Msg;
   /** The raw error, behind the card's Details. */
   readonly detail?: string;
 }

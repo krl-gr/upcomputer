@@ -291,10 +291,10 @@ function QuotableTaskOutput(props: {
 
   const reply =
     target.kind === "beside"
-      ? gt('Reply "ok" in chat')
+      ? gt`Reply "ok" in chat`
       : target.kind === "root"
-        ? gt('Reply "ok" in "{title}"', { title: target.title })
-        : gt('Reply "ok" in a new chat');
+        ? gt`Reply "ok" in "${{ title: target.title }}"`
+        : gt`Reply "ok" in a new chat`;
   const top =
     block && viewport && block.isConnected
       ? block.getBoundingClientRect().top - viewport.getBoundingClientRect().top

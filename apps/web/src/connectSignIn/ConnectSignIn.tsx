@@ -9,7 +9,7 @@ import {
 import { useNavigate } from "@tanstack/react-router";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { useEffect, useEffectEvent, useState } from "react";
-import { useGT } from "gt-react";
+import { n, part, plural, useGT } from "gt-react";
 
 import { hasCloudPublicConfig } from "../cloud/publicConfig";
 import { useCloudLinkController } from "../cloud/useCloudLinkController";
@@ -98,22 +98,18 @@ function DesktopConnectSignIn() {
     }
     toastManager.add({
       type: "success",
-      title: gt("UpComputer Connect is on"),
-      description: gt(
-        "Your other devices can reach this computer. Turn it off in Settings, Sharing & access.",
-      ),
+      title: gt`UpComputer Connect is on`,
+      description: gt`Your other devices can reach this computer. Turn it off in Settings, Sharing & access.`,
     });
   });
   const reportOtherAccount = useEffectEvent(() => {
     toastManager.add({
       type: "warning",
-      title: gt("This computer is on another UpComputer Connect account"),
-      description: gt(
-        "To move it to this account, turn UpComputer Connect off and on again in Settings, Sharing & access.",
-      ),
+      title: gt`This computer is on another UpComputer Connect account`,
+      description: gt`To move it to this account, turn UpComputer Connect off and on again in Settings, Sharing & access.`,
       timeout: 0,
       actionProps: {
-        children: gt("Open Sharing & access"),
+        children: gt`Open Sharing & access`,
         onClick: () => void navigate({ to: "/settings/access" }),
       },
       data: { actionLayout: "stacked-end" },
@@ -148,8 +144,8 @@ function DesktopConnectSignIn() {
     if (!ok) return;
     toastManager.add({
       type: "success",
-      title: gt("UpComputer Connect reconnected this computer"),
-      description: gt("Your other devices can reach it again."),
+      title: gt`UpComputer Connect reconnected this computer`,
+      description: gt`Your other devices can reach it again.`,
     });
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- relinks once when the host reports that the relay holds an older key for it
@@ -166,14 +162,11 @@ function DesktopConnectSignIn() {
     setPublishFailedFor(null);
     toastManager.add({
       type: "warning",
-      title: gt("This computer is not on UpComputer Connect"),
-      description: gt(
-        "Your account already has {limit, plural, one {# computer} other {# computers}} on UpComputer Connect, its limit. Remove one you no longer use, then turn it on in Settings, Sharing & access.",
-        { limit },
-      ),
+      title: gt`This computer is not on UpComputer Connect`,
+      description: gt`Your account already has ${plural({ limit }, { one: part`${n} computer`, other: part`${n} computers` })} on UpComputer Connect, its limit. Remove one you no longer use, then turn it on in Settings, Sharing & access.`,
       timeout: 0,
       actionProps: {
-        children: gt("Open Sharing & access"),
+        children: gt`Open Sharing & access`,
         onClick: () => void navigate({ to: "/settings/access" }),
       },
       data: { actionLayout: "stacked-end" },

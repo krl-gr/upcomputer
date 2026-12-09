@@ -89,10 +89,6 @@ export function AppBar(props: AppBarProps) {
       : props.guardBack && props.onBack
         ? props.onBack
         : null;
-  const compose =
-    layout.usesSplitView && !(usesNativeWorkspaceColumns && isDuoDevice(deviceType))
-      ? props.onCompose
-      : undefined;
   const { themeVariables } = useAppearancePreferences();
   const { colors } = useControlTheme();
   const usesNativeMailSearchToolbar = useNativeMailSearchToolbar();
@@ -127,7 +123,7 @@ export function AppBar(props: AppBarProps) {
   const visibleMenus: ReadonlyArray<AppBarMenu> = groupTrailing
     ? [
         {
-          title: gt("More actions"),
+          title: gt`More actions`,
           icon: "ellipsis",
           items: [
             ...(props.actions ?? []).map((action) => ({
@@ -174,6 +170,10 @@ export function AppBar(props: AppBarProps) {
           // The pill names the page, so the bar draws no title; `title` still names it for Back's menu.
           ...(props.titlePill || props.hideTitle ? { headerTitle: renderNoTitle } : undefined),
           unstable_headerSubtitle: props.hideTitle ? undefined : props.subtitle || undefined,
+          // Always set, so a header that drops the accent goes back to the system style.
+          headerSubtitleStyle: props.subtitleAccent
+            ? { color: colors["--color-primary-text"], fontSize: 13 }
+            : undefined,
           ...(props.matchSearchSurface
             ? { contentStyle: { backgroundColor: themeVariables["--color-sheet-solid"] } }
             : undefined),
@@ -217,6 +217,7 @@ export function AppBar(props: AppBarProps) {
                       ref: searchBarRef,
                       onChangeText: (event) => reportSearchText(event.nativeEvent.text),
                       onCancelButtonPress: () => reportSearchText(""),
+                      onSearchButtonPress: search.onSubmit,
                     },
               }
             : undefined),
@@ -226,15 +227,15 @@ export function AppBar(props: AppBarProps) {
         <Toolbar placement="left">
           <Toolbar.Button
             icon="xmark"
-            accessibilityLabel={props.closeAccessibilityLabel ?? gt("Close")}
+            accessibilityLabel={props.closeAccessibilityLabel ?? gt`Close`}
             onPress={props.onClose}
           />
         </Toolbar>
-      ) : rootBack || splitBack || sidebarToggle || compose || props.titlePill ? (
+      ) : rootBack || splitBack || sidebarToggle || props.titlePill ? (
         <Toolbar placement="left">
           {rootBack ? (
             <ScreenHeaderButton
-              accessibilityLabel={gt("Back")}
+              accessibilityLabel={gt`Back`}
               icon="chevron.left"
               onPress={rootBack}
               separateBackground
@@ -254,15 +255,6 @@ export function AppBar(props: AppBarProps) {
             <Toolbar.Custom>
               <HeaderTitlePill {...props.titlePill} />
             </Toolbar.Custom>
-          ) : null}
-          {compose ? (
-            <ScreenHeaderButton
-              accessibilityLabel={gt("New task")}
-              label={gt("New task")}
-              icon="square.and.pencil"
-              onPress={compose}
-              separateBackground
-            />
           ) : null}
         </Toolbar>
       ) : null}
@@ -317,7 +309,7 @@ export function AppBar(props: AppBarProps) {
           ) : null}
           {closeInspector ? (
             <ScreenHeaderButton
-              accessibilityLabel={gt("Close inspector")}
+              accessibilityLabel={gt`Close inspector`}
               icon="xmark"
               onPress={closeInspector}
               separateBackground

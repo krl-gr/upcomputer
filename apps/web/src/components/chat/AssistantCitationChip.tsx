@@ -160,15 +160,13 @@ export function AssistantCitationEmbed({
       cardCopyMarkdown={serializeAssistantCitation(quoted)}
       label={
         titleOnlyTask
-          ? gt("Go to quoted task: {label}", { label: assistantCitationLabel(quoted) })
+          ? gt`Go to quoted task: ${{ label: assistantCitationLabel(quoted) }}`
           : isTaskOutputCitation(citation)
-            ? gt("Go to quoted task output: {label}", { label: assistantCitationLabel(quoted) })
-            : gt("Go to quoted response: {label}", { label: assistantCitationLabel(quoted) })
+            ? gt`Go to quoted task output: ${{ label: assistantCitationLabel(quoted) }}`
+            : gt`Go to quoted response: ${{ label: assistantCitationLabel(quoted) }}`
       }
       title={
-        isTaskOutputCitation(citation)
-          ? gt("Task: {title}", { title: citation.taskTitle })
-          : undefined
+        isTaskOutputCitation(citation) ? gt`Task: ${{ title: citation.taskTitle }}` : undefined
       }
       comment={comment}
       leading={leading}
@@ -207,7 +205,7 @@ export function ResponseReplyCard({
     <ResponseCard
       citation={record.citation}
       copyMarkdown={copyMarkdown}
-      label={gt("Go to the response this replies to: {label}", { label: record.label })}
+      label={gt`Go to the response this replies to: ${{ label: record.label }}`}
       title={record.subagents?.map((subagent) => subagent.title).join(", ")}
       preview={flat(record.citation.text)}
       leading={leading}
@@ -307,10 +305,10 @@ export function AssistantCitationChip({
       className="inline-flex min-w-0 items-center gap-[0.2em] self-baseline text-inherit no-underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current rounded-sm"
       aria-label={
         isTitleOnlyTaskCitation(citation)
-          ? gt("View cited task: {label}", { label })
+          ? gt`View cited task: ${{ label }}`
           : isTaskOutputCitation(citation)
-            ? gt("View cited task output: {label}", { label })
-            : gt("View cited assistant text: {label}", { label })
+            ? gt`View cited task output: ${{ label }}`
+            : gt`View cited assistant text: ${{ label }}`
       }
     >
       <QuoteIcon aria-hidden="true" />
@@ -339,9 +337,7 @@ export function AssistantCitationChip({
           }}
         >
           <PopoverTrigger
-            aria-label={
-              citation.comment ? gt("Edit citation comment") : gt("Add comment to citation")
-            }
+            aria-label={citation.comment ? gt`Edit citation comment` : gt`Add comment to citation`}
             data-citation-comment-trigger="true"
             render={<ContextChipAction />}
           >
@@ -380,7 +376,7 @@ export function AssistantCitationChip({
                   : undefined
               }
               ref={commentPopupRef}
-              aria-label={gt("Edit citation comment")}
+              aria-label={gt`Edit citation comment`}
               width="md"
               padding="compact"
               onPointerDown={(event) => event.stopPropagation()}

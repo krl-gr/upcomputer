@@ -19,10 +19,10 @@ export function KindSwitch(props: {
   readonly onChange: (kind: PlannerKind) => void;
 }) {
   const gt = useGT();
-  const labels: Record<PlannerKind, string> = { task: gt("Tasks"), routine: gt("Routines") };
+  const labels: Record<PlannerKind, string> = { task: gt`Tasks`, routine: gt`Routines` };
   return (
     <ToggleGroup
-      aria-label={gt("Tasks or routines")}
+      aria-label={gt`Tasks or routines`}
       variant="segmented-outline"
       value={[props.value]}
       onValueChange={(value) => {

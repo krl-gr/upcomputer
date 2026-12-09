@@ -376,7 +376,7 @@ export function useTaskPages(
       id: "tasks:list",
       environmentId,
       severity: "error",
-      title: msg("Tasks didn't load on {computer}"),
+      title: (computer: string) => msg`Tasks didn't load on ${{ computer }}`,
       message: msg("The list shows what it had before."),
       detail,
     })),

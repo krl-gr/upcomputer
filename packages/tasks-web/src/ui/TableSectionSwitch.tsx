@@ -20,7 +20,7 @@ export function TableSectionSwitch(props: {
   const gt = useGT();
   return (
     <ToggleGroup
-      aria-label={gt("Worker tasks or automations")}
+      aria-label={gt`Worker tasks or automations`}
       variant="segmented-outline"
       value={[props.value]}
       onValueChange={(value) => {
@@ -28,17 +28,17 @@ export function TableSectionSwitch(props: {
         if (next === "tasks" || next === "automations") props.onChange(next);
       }}
     >
-      <ToggleGroupItem value="tasks" aria-label={gt("Tasks")} data-track="tasks.section.tasks">
-        <HeaderSwitchLabel icon={ListTodoIcon} label={gt("Tasks")} compactBelow="workersHeader" />
+      <ToggleGroupItem value="tasks" aria-label={gt`Tasks`} data-track="tasks.section.tasks">
+        <HeaderSwitchLabel icon={ListTodoIcon} label={gt`Tasks`} compactBelow="workersHeader" />
       </ToggleGroupItem>
       <ToggleGroupItem
         value="automations"
-        aria-label={gt("Automations")}
+        aria-label={gt`Automations`}
         data-track="tasks.section.automations"
       >
         <HeaderSwitchLabel
           icon={CalendarClockIcon}
-          label={gt("Automations")}
+          label={gt`Automations`}
           compactBelow="workersHeader"
         />
       </ToggleGroupItem>

@@ -83,7 +83,7 @@ export function TaskThreadLink(props: TaskThreadLinkProps) {
         ) : null}
       </span>
       <span className={cn("ml-auto shrink-0 pl-2 text-right", MUTED_TEXT_CLASS, LABEL_TEXT_CLASS)}>
-        {unavailable ? gt("Unavailable") : timeLabel}
+        {unavailable ? gt`Unavailable` : timeLabel}
       </span>
     </button>
   );

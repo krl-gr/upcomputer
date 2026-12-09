@@ -37,10 +37,10 @@ export function BotMentionNotificationCard(props: ExperimentalWebNotificationCar
   const openChat = (
     <InlineButton
       tone="muted"
-      aria-label={gt("Open {name}'s chat", { name: source.name })}
+      aria-label={gt`Open ${{ name: source.name }}'s chat`}
       onClick={() => props.onOpenThread(source.botThreadId)}
     >
-      {gt("Open chat")}
+      {gt`Open chat`}
     </InlineButton>
   );
   const time = (
@@ -53,9 +53,7 @@ export function BotMentionNotificationCard(props: ExperimentalWebNotificationCar
       <div data-v2-item-type="notification" className="flex flex-col gap-1 px-0.5 py-1">
         <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
           <BotFace environmentId={props.environmentId} agentId={source.agentId} size={16} />
-          <span className="min-w-0 flex-1 truncate">
-            {gt("You asked {name}", { name: source.name })}
-          </span>
+          <span className="min-w-0 flex-1 truncate">{gt`You asked ${{ name: source.name }}`}</span>
           {time}
         </div>
         {notification.detail ? (

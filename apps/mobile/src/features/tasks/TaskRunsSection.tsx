@@ -48,7 +48,7 @@ export function TaskRunsSection(props: {
   );
   return (
     <TaskPageSection
-      title={gt("Runs", { $context: "noun: a task's worker runs" })}
+      title={gt({ context: "noun: a task's worker runs" })`Runs`}
       count={data.runs.length}
     >
       <View className="gap-2">
@@ -56,26 +56,26 @@ export function TaskRunsSection(props: {
           <View className="flex-row items-center justify-between gap-3 px-1">
             <Text className="text-base text-foreground">{filterLabel}</Text>
             <Pressable accessibilityRole="button" hitSlop={8} onPress={props.onShowAll}>
-              <Text className="text-base text-primary-text">{gt("Show all runs")}</Text>
+              <Text className="text-base text-primary-text">{gt`Show all runs`}</Text>
             </Pressable>
           </View>
         ) : null}
         {data.status === "loading" && data.runs.length === 0 ? (
           <View className="flex-row items-center gap-2 px-1">
             <AppActivityIndicator size="small" colorClassName="accent-icon-muted" />
-            <Text className="text-base text-foreground-muted">{gt("Loading worker runs...")}</Text>
+            <Text className="text-base text-foreground-muted">{gt`Loading worker runs...`}</Text>
           </View>
         ) : data.status === "error" && data.runs.length === 0 ? (
-          note(gt("Could not refresh runs."))
+          note(gt`Could not refresh runs.`)
         ) : data.runs.length === 0 ? (
           note(
             props.filter === null
-              ? gt("No worker has worked on this task yet.")
-              : gt("No runs match this status."),
+              ? gt`No worker has worked on this task yet.`
+              : gt`No runs match this status.`,
           )
         ) : (
           <>
-            {data.status === "error" ? note(gt("Could not refresh runs.")) : null}
+            {data.status === "error" ? note(gt`Could not refresh runs.`) : null}
             <GroupedCard>
               {data.runs.map((run) => (
                 <TaskRunRow
@@ -97,7 +97,7 @@ export function TaskRunsSection(props: {
             className="min-h-11 justify-center self-start px-1 active:opacity-60"
             onPress={data.loadMore}
           >
-            <Text className="text-base text-primary-text">{gt("Load more runs")}</Text>
+            <Text className="text-base text-primary-text">{gt`Load more runs`}</Text>
           </Pressable>
         ) : null}
       </View>
@@ -120,14 +120,11 @@ function TaskRunRow(props: {
   const { run } = props;
   const state = taskRunPresentation(run.status, messages);
   const stateLabel = state?.label ?? run.status;
-  const worker = props.workerName ?? gt("Worker run");
+  const worker = props.workerName ?? gt`Worker run`;
   const model = modelSelectionLabel(providers, run.modelSelection);
   const times = run.completedAt
-    ? gt("Started {started}, ended {ended}", {
-        started: relativeTime(run.startedAt, undefined, messages),
-        ended: relativeTime(run.completedAt, undefined, messages),
-      })
-    : gt("Started {started}", { started: relativeTime(run.startedAt, undefined, messages) });
+    ? gt`Started ${{ started: relativeTime(run.startedAt, undefined, messages) }}, ended ${{ ended: relativeTime(run.completedAt, undefined, messages) }}`
+    : gt`Started ${{ started: relativeTime(run.startedAt, undefined, messages) }}`;
   const stoppable = props.canMutate && canStopRun(run);
 
   const openChat = () =>
@@ -148,15 +145,15 @@ function TaskRunRow(props: {
     );
   const stop = () =>
     Dialog.confirm({
-      title: gt("Stop this run?"),
-      message: gt("{worker} stops working on this task now.", { worker }),
-      confirmText: gt("Stop", { $context: "button that stops a worker run" }),
+      title: gt`Stop this run?`,
+      message: gt`${{ worker }} stops working on this task now.`,
+      confirmText: gt({ context: "button that stops a worker run" })`Stop`,
       destructive: true,
       onConfirm: () =>
         void readTasksClient(props.environmentId)
           .agents.stopRun({ id: run.id })
           .then(props.onChanged, (cause: unknown) =>
-            Dialog.alert(gt("Couldn't stop the run"), errorText(cause)),
+            Dialog.alert(gt`Couldn't stop the run`, errorText(cause)),
           ),
     });
 
@@ -165,7 +162,7 @@ function TaskRunRow(props: {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={[stateLabel, worker, model, times].join(", ")}
-        accessibilityHint={gt("Opens the worker's chat for this run")}
+        accessibilityHint={gt`Opens the worker's chat for this run`}
         onPress={openChat}
         android_ripple={{ color: ripple.backgroundColor }}
         className={cn(
@@ -199,17 +196,17 @@ function TaskRunRow(props: {
         <Menu
           title={worker}
           actions={[
-            { id: "open", title: gt("Open chat"), image: "text.bubble" },
+            { id: "open", title: gt`Open chat`, image: "text.bubble" },
             {
               id: "message",
-              title: gt("Message", { $context: "menu item: send a message to a worker run" }),
+              title: gt({ context: "menu item: send a message to a worker run" })`Message`,
               image: "paperplane",
             },
             ...(stoppable
               ? [
                   {
                     id: "stop",
-                    title: gt("Stop", { $context: "button that stops a worker run" }),
+                    title: gt({ context: "button that stops a worker run" })`Stop`,
                     image: "stop.circle",
                     attributes: { destructive: true },
                   },
@@ -224,7 +221,7 @@ function TaskRunRow(props: {
         >
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={gt("Run actions, {worker}", { worker })}
+            accessibilityLabel={gt`Run actions, ${{ worker }}`}
             className={cn(
               "items-center justify-center active:opacity-60",
               Platform.OS === "android" ? "size-12" : "size-11",

@@ -116,7 +116,7 @@ export function SidePanelHeaderRow(props: {
         <View className="min-w-0 flex-1 flex-row items-center">{props.leading}</View>
         {search ? (
           <BarButton
-            label={searchText === null ? search.placeholder : gt("Close search")}
+            label={searchText === null ? search.placeholder : gt`Close search`}
             icon={{
               type: "sfSymbol",
               name: searchText === null ? "magnifyingglass" : "xmark.circle",
@@ -135,7 +135,7 @@ export function SidePanelHeaderRow(props: {
           <SearchField
             inputRef={searchInput}
             accessibilityLabel={search.placeholder}
-            clearAccessibilityLabel={gt("Clear search")}
+            clearAccessibilityLabel={gt`Clear search`}
             placeholder={search.placeholder}
             value={searchText}
             onChangeText={setSearch}

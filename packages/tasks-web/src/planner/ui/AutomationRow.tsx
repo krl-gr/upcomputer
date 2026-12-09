@@ -1,4 +1,4 @@
-import { useGT, useLocale, useMessages } from "gt-react";
+import { n, part, plural, useGT, useLocale, useMessages } from "gt-react";
 import { memo, useCallback, type MouseEvent } from "react";
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { Maximize2Icon, MoreHorizontalIcon } from "lucide-react";
@@ -56,10 +56,7 @@ export const AutomationRow = memo(function AutomationRow(props: {
   const schedule = describeCron(automation.schedule.cron, gt, m);
   const scheduleLine =
     automation.status === "enabled" && automation.nextRunAt
-      ? gt("{schedule} · next {time}", {
-          schedule,
-          time: shortDateTime(automation.nextRunAt, locale),
-        })
+      ? gt`${{ schedule }} · next ${{ time: shortDateTime(automation.nextRunAt, locale) }}`
       : schedule;
   const count = automation.taskCount ?? null;
   return (
@@ -89,7 +86,7 @@ export const AutomationRow = memo(function AutomationRow(props: {
           <span
             role="img"
             className="flex shrink-0 items-center"
-            aria-label={project?.name ?? gt("Unknown project")}
+            aria-label={project?.name ?? gt`Unknown project`}
           >
             <ProjectIcon project={project} />
           </span>
@@ -97,11 +94,11 @@ export const AutomationRow = memo(function AutomationRow(props: {
           <span className="min-w-0 truncate">{scheduleLine}</span>
           {count !== null ? (
             <span className="shrink-0">
-              {gt("{count, plural, one {# task} other {# tasks}}", { count })}
+              {gt`${plural({ count }, { one: part`${n} task`, other: part`${n} tasks` })}`}
             </span>
           ) : null}
           <IconAction
-            label={gt("Open automation")}
+            label={gt`Open automation`}
             variant="outline"
             onClick={(event) => {
               event.stopPropagation();
@@ -111,7 +108,7 @@ export const AutomationRow = memo(function AutomationRow(props: {
             <Maximize2Icon />
           </IconAction>
           <IconAction
-            label={gt("More actions")}
+            label={gt`More actions`}
             variant="outline"
             onClick={(event) => {
               event.stopPropagation();

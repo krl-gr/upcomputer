@@ -148,13 +148,13 @@ export function TaskCreateScreen({ route }: StaticScreenProps<TaskCreateParams>)
   return (
     <PullRequestSheetContent
       busy={busy}
-      title={routine ? gt("New routine") : gt("New task")}
+      title={routine ? gt`New routine` : gt`New task`}
       subtitle={environment?.environmentLabel ?? ""}
       footer={
         <Button
           fullWidth
           tone="contrast"
-          label={busy ? gt("Creating…") : routine ? gt("Create routine") : gt("Create task")}
+          label={busy ? gt`Creating…` : routine ? gt`Create routine` : gt`Create task`}
           loading={busy}
           disabled={!allowed || !canCreateTask(draft)}
           onPress={() => void create()}
@@ -164,8 +164,8 @@ export function TaskCreateScreen({ route }: StaticScreenProps<TaskCreateParams>)
       <TextInput
         autoFocus
         editable={!busy}
-        accessibilityLabel={routine ? gt("Routine title") : gt("Task title")}
-        placeholder={gt("Title", { $context: "task title field" })}
+        accessibilityLabel={routine ? gt`Routine title` : gt`Task title`}
+        placeholder={gt({ context: "task title field" })`Title`}
         placeholderTextColorClassName="accent-foreground-muted"
         maxLength={1024}
         value={title}
@@ -176,7 +176,7 @@ export function TaskCreateScreen({ route }: StaticScreenProps<TaskCreateParams>)
       <View className="gap-3 rounded-[20px] bg-grouped-card px-4 py-3">
         {plannerKind !== undefined ? null : (
           <MenuField
-            label={gt("Status")}
+            label={gt`Status`}
             value={status}
             selected={status}
             options={
@@ -192,15 +192,13 @@ export function TaskCreateScreen({ route }: StaticScreenProps<TaskCreateParams>)
           />
         )}
         <MenuField
-          label={gt("Project")}
-          value={
-            project?.title ?? gt("Inbox", { $context: "the project a task goes to without one" })
-          }
+          label={gt`Project`}
+          value={project?.title ?? gt({ context: "the project a task goes to without one" })`Inbox`}
           selected={projectId}
           options={[
             {
               id: INBOX,
-              title: gt("Inbox", { $context: "the project a task goes to without one" }),
+              title: gt({ context: "the project a task goes to without one" })`Inbox`,
             },
             ...projects.map((entry) => ({ id: String(entry.id), title: entry.title })),
           ]}
@@ -211,8 +209,8 @@ export function TaskCreateScreen({ route }: StaticScreenProps<TaskCreateParams>)
       <TextInput
         multiline
         editable={!busy}
-        accessibilityLabel={gt("Task description")}
-        placeholder={gt("Description, in Markdown")}
+        accessibilityLabel={gt`Task description`}
+        placeholder={gt`Description, in Markdown`}
         placeholderTextColorClassName="accent-foreground-muted"
         maxLength={65536}
         value={description}
@@ -223,13 +221,13 @@ export function TaskCreateScreen({ route }: StaticScreenProps<TaskCreateParams>)
       {!allowed ? (
         <Text className="text-xs text-foreground-muted">
           {connected
-            ? gt("This computer doesn't let this device create tasks.")
-            : gt("Reconnect to this computer to create a task.")}
+            ? gt`This computer doesn't let this device create tasks.`
+            : gt`Reconnect to this computer to create a task.`}
         </Text>
       ) : null}
       {workflow.error && plannerKind === undefined ? (
         <Text selectable className="text-xs text-foreground-muted">
-          {gt("Couldn't load this computer's task statuses: {error}", { error: workflow.error })}
+          {gt`Couldn't load this computer's task statuses: ${{ error: workflow.error }}`}
         </Text>
       ) : null}
       {error ? (

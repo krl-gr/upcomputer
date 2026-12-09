@@ -60,11 +60,11 @@ function FeedbackCheck({
 function IncludedInfo({ info }: { readonly info: UserFeedbackSystemInfo }) {
   const gt = useGT();
   const rows = [
-    { label: gt("App version"), value: info.appVersion },
-    { label: gt("System"), value: info.system ?? gt("Unknown") },
+    { label: gt`App version`, value: info.appVersion },
+    { label: gt`System`, value: info.system ?? gt`Unknown` },
     {
-      label: gt("Providers"),
-      value: info.providers.length > 0 ? info.providers.join(", ") : gt("None connected"),
+      label: gt`Providers`,
+      value: info.providers.length > 0 ? info.providers.join(", ") : gt`None connected`,
     },
   ];
   return (
@@ -157,7 +157,7 @@ export function SendFeedbackForm({
         <Button
           size="icon-micro"
           variant="ghost-muted"
-          aria-label={gt("Back to notifications")}
+          aria-label={gt`Back to notifications`}
           disabled={submitting}
           onClick={onBack}
         >
@@ -173,8 +173,8 @@ export function SendFeedbackForm({
           lines={4}
           autoFocus
           maxLength={USER_FEEDBACK_MAX_LENGTH}
-          aria-label={gt("Your feedback")}
-          placeholder={gt("What happened, or what would you like to change?")}
+          aria-label={gt`Your feedback`}
+          placeholder={gt`What happened, or what would you like to change?`}
           value={draft.text}
           onChange={(event) => onDraftChange({ ...draft, text: event.target.value })}
         />
@@ -183,7 +183,7 @@ export function SendFeedbackForm({
             track="feedback.include-system-info"
             checked={draft.includeSystemInfo}
             onChange={(includeSystemInfo) => onDraftChange({ ...draft, includeSystemInfo })}
-            label={gt("Include app version and system info")}
+            label={gt`Include app version and system info`}
           >
             <span className="flex text-xs leading-4.5">
               <InlineButton
@@ -207,7 +207,7 @@ export function SendFeedbackForm({
             track="feedback.can-email"
             checked={draft.canEmail}
             onChange={(canEmail) => onDraftChange({ ...draft, canEmail })}
-            label={gt("You can email me about this")}
+            label={gt`You can email me about this`}
           >
             {draft.canEmail ? (
               <div className="pt-1.5 opacity-100 transition-opacity duration-200 ease-out starting:opacity-0 motion-reduce:transition-none">
@@ -217,8 +217,8 @@ export function SendFeedbackForm({
                   autoCapitalize="off"
                   spellCheck={false}
                   className={surveyFieldVariants({ size: "sm" })}
-                  aria-label={gt("Your email")}
-                  placeholder={gt("you@example.com")}
+                  aria-label={gt`Your email`}
+                  placeholder={gt`you@example.com`}
                   // Signed in, the address is already there: the caret stays in the text box.
                   autoFocus={accountEmail === null && draft.email === null}
                   value={feedbackEmail(draft, accountEmail)}

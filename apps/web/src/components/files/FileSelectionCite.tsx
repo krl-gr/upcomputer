@@ -7,12 +7,7 @@ import type { Editor } from "@pierre/diffs/edit";
 
 import { type DraftId, useComposerDraftStore } from "~/composerDraftStore";
 import { useStableCallback } from "~/hooks/useStableCallback";
-import {
-  isSelectionRectVisible,
-  observeSelectionActions,
-  resolveSelectionActionPosition,
-  type SelectionActionPoint,
-} from "~/lib/selectionActions";
+import { isSelectionRectVisible, observeSelectionActions } from "~/lib/selectionActions";
 import { buildFileReviewComment } from "~/reviewCommentContext";
 import { Button } from "../ui/button";
 import { nextFileCommentId } from "./fileCommentAnnotations";
@@ -23,6 +18,32 @@ import {
   quoteFromRenderedMarkdown,
 } from "./fileSelectionQuote";
 import type { SourceSelectionHandle } from "./ReadOnlySourcePreview";
+
+type SelectionActionPoint = { x: number; y: number };
+
+/** Near the pointer that ended the selection, else below its last line, inside `bounds` and the window. */
+function resolveSelectionActionPosition(options: {
+  bounds: { left: number; top: number; width: number; height: number };
+  selectionRect: { right: number; bottom: number } | null;
+  pointer: SelectionActionPoint | null;
+  viewport: { width: number; height: number };
+}): SelectionActionPoint {
+  const { bounds, selectionRect, pointer, viewport } = options;
+  const preferred = pointer ?? {
+    x: selectionRect?.right ?? bounds.left + bounds.width - 140,
+    y: selectionRect ? selectionRect.bottom + 4 : bounds.top + 12,
+  };
+  return {
+    x: Math.max(
+      8,
+      Math.min(Math.max(bounds.left, preferred.x), bounds.left + bounds.width, viewport.width - 8),
+    ),
+    y: Math.max(
+      8,
+      Math.min(Math.max(bounds.top, preferred.y), bounds.top + bounds.height, viewport.height - 8),
+    ),
+  };
+}
 
 /**
  * The document's selection as a live range, when it lies inside `viewport`. A file renders in a
@@ -166,7 +187,19 @@ export function FileSelectionCite({
   useEffect(() => {
     if (!viewport || !active || editing) return;
     const clear = () => setSelection(null);
-    const update = (pointer: SelectionActionPoint | null) => {
+    const view = viewport.ownerDocument.defaultView ?? window;
+    // A double or triple click anchors below the selection, clear of where the next click lands.
+    let pointer: SelectionActionPoint | null = null;
+    const onMouseUp = (event: MouseEvent) => {
+      pointer =
+        event.button === 0 && event.detail < 2 && viewport.contains(event.target as Node)
+          ? { x: event.clientX, y: event.clientY }
+          : null;
+    };
+    const forgetPointer = () => {
+      pointer = null;
+    };
+    const update = () => {
       const range = selectionRangeIn(viewport);
       const quote = range ? captureSelection(range) : null;
       if (!range || !quote) {
@@ -199,6 +232,8 @@ export function FileSelectionCite({
       onSelection: update,
       onDismiss: clear,
     });
+    view.addEventListener("mouseup", onMouseUp, true);
+    viewport.addEventListener("scroll", forgetPointer, true);
     actionsRef.current = actions;
     const onKeyDown = (event: KeyboardEvent) => {
       const toolbar = toolbarRef.current;
@@ -223,6 +258,8 @@ export function FileSelectionCite({
     document.addEventListener("keydown", onKeyDown, true);
     document.addEventListener("selectionchange", actions.selectionChanged);
     return () => {
+      view.removeEventListener("mouseup", onMouseUp, true);
+      viewport.removeEventListener("scroll", forgetPointer, true);
       document.removeEventListener("keydown", onKeyDown, true);
       document.removeEventListener("selectionchange", actions.selectionChanged);
       actions.dispose();
@@ -263,9 +300,7 @@ export function FileSelectionCite({
           size="xs"
           variant="glass"
           disabled={tooLong}
-          aria-label={
-            tooLong ? gt("Selection is too long to cite") : gt("Cite selection in composer")
-          }
+          aria-label={tooLong ? gt`Selection is too long to cite` : gt`Cite selection in composer`}
           className="fixed z-50 max-w-[calc(100vw-1rem)]"
           style={{ left: selection.position.x, top: selection.position.y }}
           onPointerDown={(event) => event.preventDefault()}
@@ -280,8 +315,8 @@ export function FileSelectionCite({
         >
           <QuoteIcon aria-hidden="true" className="size-3.5" />
           {tooLong
-            ? gt("Shorten selection")
-            : gt("Cite", { $context: "verb, button that quotes the selected text" })}
+            ? gt`Shorten selection`
+            : gt({ context: "verb, button that quotes the selected text" })`Cite`}
         </Button>,
         document.body,
       )

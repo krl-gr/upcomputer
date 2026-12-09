@@ -1,10 +1,11 @@
 import * as React from "react";
+import { Marked } from "@t3tools/client-runtime/errors";
 import * as Schema from "effect/Schema";
 import {
   COMPOSER_CONTEXT_CLIPBOARD_MIME,
   encodeComposerContextClipboardHtml,
 } from "@t3tools/shared/composerContextClipboard";
-import { msg } from "gt-react";
+import { msg, type Msg } from "gt-react";
 
 import { m } from "../i18n/messages";
 import { useStableCallback } from "./useStableCallback";
@@ -15,19 +16,17 @@ export interface ClipboardTarget {
   /** An English noun for logs. */
   readonly target: string;
   /** Shown when the clipboard API is missing. */
-  readonly unavailableMessage: string;
+  readonly unavailableMessage: string | Msg;
   /** Shown when the browser rejects the copy or read. */
-  readonly failureMessage: string;
+  readonly failureMessage: string | Msg;
 }
 
 /** Copying something the user named, such as a file: its name goes into the sentences as is. */
 export function namedClipboardTarget(name: string): ClipboardTarget {
   return {
     target: name,
-    unavailableMessage: msg("Clipboard API is unavailable while copying {target}.", {
-      target: name,
-    }),
-    failureMessage: msg("Failed to copy {target} to the clipboard.", { target: name }),
+    unavailableMessage: msg`Clipboard API is unavailable while copying ${{ target: name }}.`,
+    failureMessage: msg`Failed to copy ${{ target: name }} to the clipboard.`,
   };
 }
 
@@ -48,7 +47,7 @@ export class ClipboardApiUnavailableError extends Schema.TaggedError<ClipboardAp
   "ClipboardApiUnavailableError",
   {
     target: Schema.String,
-    displayMessage: Schema.optional(Schema.String),
+    displayMessage: Schema.optional(Marked),
   },
 ) {
   override get message(): string {
@@ -61,7 +60,7 @@ export class ClipboardWriteError extends Schema.TaggedError<ClipboardWriteError>
   "ClipboardWriteError",
   {
     target: Schema.String,
-    displayMessage: Schema.optional(Schema.String),
+    displayMessage: Schema.optional(Marked),
     cause: Schema.Defect(),
   },
 ) {
@@ -75,7 +74,7 @@ export class ClipboardReadUnavailableError extends Schema.TaggedError<ClipboardR
   "ClipboardReadUnavailableError",
   {
     target: Schema.String,
-    displayMessage: Schema.optional(Schema.String),
+    displayMessage: Schema.optional(Marked),
   },
 ) {
   override get message(): string {
@@ -88,7 +87,7 @@ export class ClipboardReadError extends Schema.TaggedError<ClipboardReadError>()
   "ClipboardReadError",
   {
     target: Schema.String,
-    displayMessage: Schema.optional(Schema.String),
+    displayMessage: Schema.optional(Marked),
     cause: Schema.Defect(),
   },
 ) {
@@ -263,10 +262,8 @@ function showCopyFailedToast(gt: ReturnType<typeof useGT>) {
   void import("~/components/ui/toast").then(({ toastManager }) =>
     toastManager.add({
       type: "error",
-      title: gt("Couldn't copy"),
-      description: gt(
-        "Up.computer couldn't copy to your clipboard. Select the text and copy it yourself.",
-      ),
+      title: gt`Couldn't copy`,
+      description: gt`Up.computer couldn't copy to your clipboard. Select the text and copy it yourself.`,
       data: { hideCopyButton: true },
     }),
   );

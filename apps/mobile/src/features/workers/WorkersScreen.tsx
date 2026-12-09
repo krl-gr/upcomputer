@@ -96,7 +96,7 @@ export function WorkersScreen() {
       setRevision((value) => value + 1);
     } catch (error) {
       Dialog.alert(
-        gt("Failed to update worker"),
+        gt`Failed to update worker`,
         error instanceof Error ? error.message : String(error),
       );
     }
@@ -118,7 +118,7 @@ export function WorkersScreen() {
 
   return (
     <View className="flex-1 bg-screen">
-      <AppBar title={gt("Workers")} onBack={layout.usesSplitView ? undefined : returnToList} />
+      <AppBar title={gt`Workers`} onBack={layout.usesSplitView ? undefined : returnToList} />
       <ScreenContent>
         <NativeScrollView
           className="flex-1"
@@ -134,7 +134,7 @@ export function WorkersScreen() {
             {connected.length > 1 && environment ? (
               <ListFilterMenu
                 label={environment.environmentLabel}
-                accessibilityLabel={gt("Computer")}
+                accessibilityLabel={gt`Computer`}
                 actions={connected.map((entry) => ({
                   id: entry.environmentId,
                   title: entry.environmentLabel,
@@ -148,11 +148,11 @@ export function WorkersScreen() {
               />
             ) : null}
             <ListFilterMenu
-              label={pickedProject?.title ?? gt("All projects")}
-              accessibilityLabel={gt("Project")}
+              label={pickedProject?.title ?? gt`All projects`}
+              accessibilityLabel={gt`Project`}
               active={pickedProject !== undefined}
               actions={[
-                { id: "all", title: gt("All projects"), state: projectId === null ? "on" : "off" },
+                { id: "all", title: gt`All projects`, state: projectId === null ? "on" : "off" },
                 ...projects.map((project) => ({
                   id: String(project.id),
                   title: project.title,
@@ -165,28 +165,28 @@ export function WorkersScreen() {
           {environment === null ? (
             <EmptyState
               variant="plain"
-              title={gt("Computer offline")}
-              detail={gt("Reconnect to load workers.")}
+              title={gt`Computer offline`}
+              detail={gt`Reconnect to load workers.`}
             />
           ) : !readable && access?.availability !== "loading" && access !== null ? (
             <EmptyState
               variant="plain"
-              title={gt("Workers unavailable")}
-              detail={gt("This computer doesn't share its workers with this device.")}
+              title={gt`Workers unavailable`}
+              detail={gt`This computer doesn't share its workers with this device.`}
             />
           ) : state.status === "loading" ? (
             <AppActivityIndicator
               className="my-12"
               colorClassName="accent-icon"
-              accessibilityLabel={gt("Loading workers")}
+              accessibilityLabel={gt`Loading workers`}
             />
           ) : state.status === "failed" ? (
-            <EmptyState variant="plain" title={gt("Workers didn't load")} detail={state.message} />
+            <EmptyState variant="plain" title={gt`Workers didn't load`} detail={state.message} />
           ) : workers.length === 0 ? (
             <EmptyState
               variant="plain"
-              title={gt("No workers yet")}
-              detail={gt("Create workers on the desktop app.")}
+              title={gt`No workers yet`}
+              detail={gt`Create workers on the desktop app.`}
             />
           ) : (
             <ListSection>
@@ -205,15 +205,15 @@ export function WorkersScreen() {
                     modelSelectionLabel(providers, agent.config.modelSelection),
                     agent.startStatuses.length > 0
                       ? agent.startStatuses.join(", ")
-                      : gt("Any status"),
-                    agent.startTags.length > 0 ? agent.startTags.join(", ") : gt("Any tag"),
+                      : gt`Any status`,
+                    agent.startTags.length > 0 ? agent.startTags.join(", ") : gt`Any tag`,
                   ].join(" · ")}
                   accessory={
                     <ThemedSwitch
                       accessibilityLabel={
                         agent.enabled
-                          ? gt("Pause {name}", { name: agent.name })
-                          : gt("Resume {name}", { name: agent.name })
+                          ? gt`Pause ${{ name: agent.name }}`
+                          : gt`Resume ${{ name: agent.name }}`
                       }
                       disabled={!editable || saving !== null}
                       value={agent.enabled}

@@ -127,14 +127,14 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
     if (item.type === "sidebar-group")
       return (
         <SidebarGroupHeader
-          title={item.group === "pinned" ? gt("Pinned") : gt("Threads")}
+          title={item.group === "pinned" ? gt`Pinned` : gt`Threads`}
           open={item.open}
           onToggle={() => toggleSidebarGroup(item.group)}
           action={
             item.group === "threads"
               ? {
                   icon: "compose-note",
-                  label: gt("New thread"),
+                  label: gt`New thread`,
                   onPress: () => void newThreadWithoutProject(),
                 }
               : undefined

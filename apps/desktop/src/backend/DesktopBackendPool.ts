@@ -2,6 +2,7 @@ import {
   DESKTOP_UPDATE_IN_PROGRESS_MARKER_FILE,
   DESKTOP_UPDATE_IN_PROGRESS_TTL_MS,
 } from "@t3tools/contracts";
+import * as NetService from "@t3tools/shared/Net";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";
@@ -117,6 +118,7 @@ export type BackendInstanceFactoryRequirements =
   | FileSystem.FileSystem
   | ChildProcessSpawner.ChildProcessSpawner
   | HttpClient.HttpClient
+  | NetService.NetService
   | DesktopObservability.DesktopBackendOutputLogFactory
   | DesktopTelemetryPublisher.DesktopTelemetryPublisher
   | DesktopBrowserHost.DesktopBrowserHost
@@ -222,10 +224,7 @@ export const layer = Layer.effect(
           yield* electronDialog.showErrorBox(
             m(msg("WSL isn't available")),
             m(
-              msg(
-                "Up.computer couldn't start in WSL ({reason}), so it's running on Windows for this launch. It tries WSL again the next time the app starts.",
-              ),
-              { reason },
+              msg`Up.computer couldn't start in WSL (${{ reason }}), so it's running on Windows for this launch. It tries WSL again the next time the app starts.`,
             ),
           );
           yield* appSettings.applyWslWindowsFallbackInMemory;
@@ -238,10 +237,7 @@ export const layer = Layer.effect(
         yield* electronDialog.showErrorBox(
           m(msg("WSL isn't available")),
           m(
-            msg(
-              "Up.computer couldn't start in WSL ({reason}), so it's running on Windows for now. Fix WSL, then turn it back on in Settings > Sharing & access.",
-            ),
-            { reason },
+            msg`Up.computer couldn't start in WSL (${{ reason }}), so it's running on Windows for now. Fix WSL, then turn it back on in Settings > Sharing & access.`,
           ),
         );
         // Clear wslOnly too so enabling WSL cannot restore a failed mode.

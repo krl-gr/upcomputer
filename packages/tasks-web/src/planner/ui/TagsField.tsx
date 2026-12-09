@@ -43,13 +43,13 @@ export function TagsField(props: {
         }
       }}
     >
-      <span className="shrink-0 text-muted-foreground">{gt("Tags")}</span>
+      <span className="shrink-0 text-muted-foreground">{gt`Tags`}</span>
       <div className="min-w-0 flex-1">
         <DetailAutocompleteInput
           value={value}
           options={options}
-          placeholder={gt("Add tags… a worker's tag hands it the task")}
-          ariaLabel={gt("Task tags")}
+          placeholder={gt`Add tags… a worker's tag hands it the task`}
+          ariaLabel={gt`Task tags`}
           className={INPUT_CLASS}
           onChange={setValue}
         />

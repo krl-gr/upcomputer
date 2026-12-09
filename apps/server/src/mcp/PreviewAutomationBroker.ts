@@ -241,6 +241,13 @@ const readRemoteReason = (detail: unknown): string | undefined =>
     : undefined;
 
 const MAX_REASON_CHARS = 500;
+
+const truncateReason = (reason: string): string => {
+  const last = reason.charCodeAt(MAX_REASON_CHARS - 1);
+  const next = reason.charCodeAt(MAX_REASON_CHARS);
+  const splitsPair = last >= 0xd800 && last <= 0xdbff && next >= 0xdc00 && next <= 0xdfff;
+  return reason.slice(0, splitsPair ? MAX_REASON_CHARS - 1 : MAX_REASON_CHARS);
+};
 const decodeTimeoutDetail = Schema.decodeUnknownOption(PreviewAutomationTimeoutDetail);
 
 const classifyResponseError = (
@@ -298,7 +305,7 @@ const classifyResponseError = (
         ...context,
         ...remoteDiagnostics,
         ...(serverSide && remoteReason !== undefined
-          ? { reason: remoteReason.slice(0, MAX_REASON_CHARS) }
+          ? { reason: truncateReason(remoteReason) }
           : {}),
         ...(remoteTimeoutMs === undefined
           ? {}
@@ -382,7 +389,7 @@ const classifyResponseError = (
       return new PreviewAutomationExecutionError({
         ...context,
         ...remoteDiagnostics,
-        ...(serverSide ? { reason: error.message.slice(0, MAX_REASON_CHARS) } : {}),
+        ...(serverSide ? { reason: truncateReason(error.message) } : {}),
       });
   }
 };

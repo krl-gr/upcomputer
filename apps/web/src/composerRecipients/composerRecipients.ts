@@ -153,8 +153,8 @@ export function useComposerRecipientBanner(
         id: "composer-recipient",
         variant: "warning",
         icon: createElement(BotIcon),
-        title: gt("Mention one bot per message"),
-        description: gt("This message mentions {names}. Send each its own message.", { names }),
+        title: gt`Mention one bot per message`,
+        description: gt`This message mentions ${{ names }}. Send each its own message.`,
       },
     ];
   }
@@ -164,10 +164,9 @@ export function useComposerRecipientBanner(
       id: "composer-recipient",
       variant: "info",
       icon: createElement(Icon),
-      title: gt("Goes to {name}", {
-        name: message.recipient.name,
-        $context: "composer notice: the message being written will be sent to this bot",
-      }),
+      title: gt({
+        context: "composer notice: the message being written will be sent to this bot",
+      })`Goes to ${{ name: message.recipient.name }}`,
     },
   ];
 }
@@ -218,7 +217,7 @@ async function sendComposerRecipientMessage(input: {
       stackedThreadToast({
         type: "warning",
         title: m(msg("Mention one bot per message")),
-        description: m(msg("This message mentions {names}. Send each its own message.", { names })),
+        description: m(msg`This message mentions ${{ names }}. Send each its own message.`),
       }),
     );
     return false;
@@ -229,7 +228,7 @@ async function sendComposerRecipientMessage(input: {
     toastManager.add(
       stackedThreadToast({
         type: "warning",
-        title: m(msg("Messages to {mention} take text only", { mention })),
+        title: m(msg`Messages to ${{ mention }} take text only`),
         description: m(msg("Remove the attachments and context, then send it again.")),
       }),
     );
@@ -239,7 +238,7 @@ async function sendComposerRecipientMessage(input: {
     toastManager.add(
       stackedThreadToast({
         type: "warning",
-        title: m(msg("Write a message after {mention}", { mention })),
+        title: m(msg`Write a message after ${{ mention }}`),
       }),
     );
     return false;
@@ -252,7 +251,7 @@ async function sendComposerRecipientMessage(input: {
     toastManager.add(
       stackedThreadToast({
         type: "error",
-        title: m(msg("Couldn't send to {mention}", { mention })),
+        title: m(msg`Couldn't send to ${{ mention }}`),
         description: errorToastDescription(error),
       }),
     );
@@ -265,7 +264,7 @@ async function sendComposerRecipientMessage(input: {
   toastManager.add(
     stackedThreadToast({
       type: "success",
-      title: m(msg("Sent to {mention}", { mention })),
+      title: m(msg`Sent to ${{ mention }}`),
       description: m(msg("It answers in its own chat.")),
       actionProps: {
         children: m(msg("Open chat")),

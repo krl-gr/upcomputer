@@ -74,7 +74,7 @@ export function BulkActions(props: {
         />
         {state !== "active" ? (
           <IconAction
-            label={gt("Restore", { $context: "button that unarchives the selected tasks" })}
+            label={gt({ context: "button that unarchives the selected tasks" })`Restore`}
             variant="outline"
             disabled={none}
             onClick={() => run(() => store.restore(ids))}
@@ -85,7 +85,7 @@ export function BulkActions(props: {
         {state !== "finished" ? (
           <>
             <IconAction
-              label={gt("Mark as done")}
+              label={gt`Mark as done`}
               variant="outline"
               disabled={none}
               onClick={() => run(() => store.markDone(ids))}
@@ -93,7 +93,7 @@ export function BulkActions(props: {
               <CircleCheckIcon />
             </IconAction>
             <IconAction
-              label={gt("Archive", { $context: "button that archives the selected tasks" })}
+              label={gt({ context: "button that archives the selected tasks" })`Archive`}
               variant="outline"
               disabled={none}
               onClick={() => run(() => store.archive(ids))}
@@ -104,7 +104,7 @@ export function BulkActions(props: {
         ) : null}
         {props.queueDate && preferences.weekViewMode === "queue" ? (
           <IconAction
-            label={gt("Add to queue for {date}", { date: props.queueDate })}
+            label={gt`Add to queue for ${{ date: props.queueDate }}`}
             variant="outline"
             disabled={none}
             onClick={() =>
@@ -116,26 +116,24 @@ export function BulkActions(props: {
         ) : null}
         <Menu>
           <MenuTrigger
-            render={
-              <Button size="icon-xs" variant="outline" aria-label={gt("More bulk actions")} />
-            }
+            render={<Button size="icon-xs" variant="outline" aria-label={gt`More bulk actions`} />}
           >
             <MoreHorizontalIcon />
           </MenuTrigger>
           <MenuPopup align="end">
             <MenuItem disabled={none} onClick={() => run(() => store.reorder(ids, {}))}>
-              {gt("Move tasks to top")}
+              {gt`Move tasks to top`}
             </MenuItem>
             <MenuItem disabled={none} onClick={props.onMoveUnder}>
-              {gt("Move tasks under…")}
+              {gt`Move tasks under…`}
             </MenuItem>
             <MenuSeparator />
             <MenuItem variant="destructive" disabled={none} onClick={props.onDelete}>
-              {gt("Delete tasks")}
+              {gt`Delete tasks`}
             </MenuItem>
           </MenuPopup>
         </Menu>
-        <IconAction label={gt("Exit select mode")} variant="outline" onClick={props.onExit}>
+        <IconAction label={gt`Exit select mode`} variant="outline" onClick={props.onExit}>
           <XIcon />
         </IconAction>
       </div>

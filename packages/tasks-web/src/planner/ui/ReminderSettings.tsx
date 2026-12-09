@@ -69,7 +69,7 @@ function useScheduleSettings(environmentId: string) {
         .then(setSettings, (error: unknown) =>
           toastManager.add({
             type: "error",
-            title: gt("Couldn't change the reminder settings"),
+            title: gt`Couldn't change the reminder settings`,
             description: errorMessage(error),
           }),
         );
@@ -100,20 +100,20 @@ export function ReminderSettings() {
       </p>
     );
   if (!settings)
-    return <p className="text-xs text-muted-foreground">{gt("Loading the reminder settings…")}</p>;
+    return <p className="text-xs text-muted-foreground">{gt`Loading the reminder settings…`}</p>;
   const zone = settings.scheduleTimeZone ?? settings.serverTimeZone;
   const browser = browserTimeZone();
   return (
     <div className="flex flex-col gap-4">
       <Label className="flex items-center justify-between gap-3">
-        {gt("Reminders")}
+        {gt`Reminders`}
         <Switch
           checked={settings.remindersEnabled}
           onCheckedChange={(checked) => update({ remindersEnabled: checked })}
         />
       </Label>
       <div className="flex flex-col gap-1.5">
-        <Label>{gt("Remind before")}</Label>
+        <Label>{gt`Remind before`}</Label>
         <Select
           disabled={!settings.remindersEnabled}
           value={String(settings.reminderLeadMinutes)}
@@ -136,7 +136,7 @@ export function ReminderSettings() {
         </Select>
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label>{gt("Time zone of the schedule")}</Label>
+        <Label>{gt`Time zone of the schedule`}</Label>
         <Select
           value={settings.scheduleTimeZone ?? SERVER_ZONE}
           onValueChange={(value) => {
@@ -145,13 +145,12 @@ export function ReminderSettings() {
         >
           <SelectTrigger size="sm">
             <SelectValue>
-              {settings.scheduleTimeZone ??
-                gt("Server's ({zone})", { zone: settings.serverTimeZone })}
+              {settings.scheduleTimeZone ?? gt`Server's (${{ zone: settings.serverTimeZone }})`}
             </SelectValue>
           </SelectTrigger>
           <SelectPopup>
             <SelectItem value={SERVER_ZONE}>
-              {gt("Server's ({zone})", { zone: settings.serverTimeZone })}
+              {gt`Server's (${{ zone: settings.serverTimeZone }})`}
             </SelectItem>
             {timeZones().map((name) => (
               <SelectItem key={name} value={name}>
@@ -162,10 +161,7 @@ export function ReminderSettings() {
         </Select>
         {zone !== browser ? (
           <p className="text-xs text-muted-foreground">
-            {gt("Times are reminded as {zone} time; this device is on {browser}.", {
-              zone,
-              browser,
-            })}
+            {gt`Times are reminded as ${{ zone }} time; this device is on ${{ browser }}.`}
           </p>
         ) : null}
       </div>
@@ -174,5 +170,5 @@ export function ReminderSettings() {
 }
 
 function leadLabel(minutes: number, gt: ReturnType<typeof useGT>): string {
-  return minutes === 0 ? gt("At the start") : formatDuration(minutes, gt);
+  return minutes === 0 ? gt`At the start` : formatDuration(minutes, gt);
 }

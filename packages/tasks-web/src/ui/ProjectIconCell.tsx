@@ -21,7 +21,7 @@ export function ProjectIconHeader() {
   const gt = useGT();
   return (
     <th className="w-9 py-3 pr-3 font-medium">
-      <span className="sr-only">{gt("Project")}</span>
+      <span className="sr-only">{gt`Project`}</span>
     </th>
   );
 }
@@ -38,7 +38,7 @@ export function ProjectIconCell(props: {
   readonly allProjects?: boolean;
 }) {
   const gt = useGT();
-  const label = props.allProjects ? gt("All projects") : (props.name ?? gt("Unknown project"));
+  const label = props.allProjects ? gt`All projects` : (props.name ?? gt`Unknown project`);
   return (
     <td className="py-4 pr-3 align-middle">
       <Tooltip>

@@ -1,4 +1,4 @@
-import { useGT } from "gt-react";
+import { n, part, plural, useGT } from "gt-react";
 import { useState } from "react";
 
 import { Button } from "../../../../../apps/web/src/components/ui/button.tsx";
@@ -45,7 +45,7 @@ export function ConfirmDeleteDialog(props: {
           <AlertDialogDescription>{props.description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogClose render={<Button variant="outline" />}>{gt("Cancel")}</AlertDialogClose>
+          <AlertDialogClose render={<Button variant="outline" />}>{gt`Cancel`}</AlertDialogClose>
           <Button
             variant="destructive"
             onClick={() => {
@@ -53,7 +53,7 @@ export function ConfirmDeleteDialog(props: {
               props.onOpenChange(false);
             }}
           >
-            {gt("Delete")}
+            {gt`Delete`}
           </Button>
         </AlertDialogFooter>
       </AlertDialogPopup>
@@ -78,27 +78,21 @@ function HandOffBody(props: {
   return (
     <>
       <AlertDialogHeader>
-        <AlertDialogTitle>{gt("Hand to a worker")}</AlertDialogTitle>
+        <AlertDialogTitle>{gt`Hand to a worker`}</AlertDialogTitle>
         <AlertDialogDescription>
           {agent
-            ? gt(
-                '"{title}" moves from your planner to Workers with {worker}\'s start tags, so {worker} starts on it. You can take it back from its details there.',
-                { title: props.title, worker: agent.name },
-              )
-            : gt(
-                '"{title}" becomes a worker task and moves from your planner to Workers. An enabled worker whose status, tags and project match starts on it now. You can take it back from its details there.',
-                { title: props.title },
-              )}
+            ? gt`"${{ title: props.title }}" moves from your planner to Workers with ${{ worker: agent.name }}'s start tags, so ${{ worker: agent.name }} starts on it. You can take it back from its details there.`
+            : gt`"${{ title: props.title }}" becomes a worker task and moves from your planner to Workers. An enabled worker whose status, tags and project match starts on it now. You can take it back from its details there.`}
         </AlertDialogDescription>
       </AlertDialogHeader>
       {props.agents.length > 0 ? (
         <div className="px-6 pb-6">
           <Select value={choice} onValueChange={setChoice}>
-            <SelectTrigger aria-label={gt("Worker")}>
+            <SelectTrigger aria-label={gt`Worker`}>
               <SelectValue>
                 {choice === ANY_AGENT
-                  ? gt("No particular worker")
-                  : (agent?.name ?? gt("Choose a worker"))}
+                  ? gt`No particular worker`
+                  : (agent?.name ?? gt`Choose a worker`)}
               </SelectValue>
             </SelectTrigger>
             <SelectPopup>
@@ -107,13 +101,13 @@ function HandOffBody(props: {
                   {name}
                 </SelectItem>
               ))}
-              <SelectItem value={ANY_AGENT}>{gt("No particular worker")}</SelectItem>
+              <SelectItem value={ANY_AGENT}>{gt`No particular worker`}</SelectItem>
             </SelectPopup>
           </Select>
         </div>
       ) : null}
       <AlertDialogFooter>
-        <AlertDialogClose render={<Button variant="outline" />}>{gt("Cancel")}</AlertDialogClose>
+        <AlertDialogClose render={<Button variant="outline" />}>{gt`Cancel`}</AlertDialogClose>
         <Button
           disabled={choice === null}
           onClick={() => {
@@ -121,7 +115,7 @@ function HandOffBody(props: {
             props.onClose();
           }}
         >
-          {agent ? gt("Hand to {worker}", { worker: agent.name }) : gt("Hand to workers")}
+          {agent ? gt`Hand to ${{ worker: agent.name }}` : gt`Hand to workers`}
         </Button>
       </AlertDialogFooter>
     </>
@@ -173,17 +167,15 @@ export function MoveBelowDialog(props: {
         <DialogHeader>
           <DialogTitle>
             {props.movingCount === 1
-              ? gt("Move below another task")
-              : gt("{count, plural, one {Move # task under…} other {Move # tasks under…}}", {
-                  count: props.movingCount,
-                })}
+              ? gt`Move below another task`
+              : gt`${plural({ count: props.movingCount }, { one: part`Move ${n} task under…`, other: part`Move ${n} tasks under…` })}`}
           </DialogTitle>
-          <DialogDescription>{gt("Pick the task they go under.")}</DialogDescription>
+          <DialogDescription>{gt`Pick the task they go under.`}</DialogDescription>
         </DialogHeader>
         <DialogPanel>
           {props.candidates.length === 0 ? (
             <p className="py-4 text-center text-sm text-muted-foreground">
-              {gt("No other tasks to move under.")}
+              {gt`No other tasks to move under.`}
             </p>
           ) : (
             <div className="flex flex-col">

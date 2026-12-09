@@ -8,7 +8,7 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from "react";
 import { ArchiveRestoreIcon, ArrowLeftIcon } from "lucide-react";
-import { msg, useGT, useMessages } from "gt-react";
+import { msg, n, part, plural, useGT, useMessages, type Msg } from "gt-react";
 import type {
   EnvironmentId,
   ProviderInteractionMode,
@@ -132,9 +132,9 @@ interface AgentFormState {
 }
 
 /** The interaction modes v2 providers support; Ask mode was dropped. */
-const INTERACTION_MODES: ReadonlyArray<{ id: ProviderInteractionMode; label: string }> = [
-  { id: "default", label: msg("Default", { $context: "interaction mode of a worker" }) },
-  { id: "plan", label: msg("Plan", { $context: "interaction mode of a worker" }) },
+const INTERACTION_MODES: ReadonlyArray<{ id: ProviderInteractionMode; label: string | Msg }> = [
+  { id: "default", label: msg({ context: "interaction mode of a worker" })`Default` },
+  { id: "plan", label: msg({ context: "interaction mode of a worker" })`Plan` },
 ];
 
 const RUN_TRIGGER_STATUSES: ReadonlyArray<TaskAgentRunTriggerStatus> = [
@@ -599,10 +599,10 @@ export function AgentsView(props: AgentsViewProps) {
           type: "error",
           title:
             !target || !baseModelSelection
-              ? gt("Select a project")
+              ? gt`Select a project`
               : !name
-                ? gt("Worker name is required")
-                : gt("Worker instructions are required"),
+                ? gt`Worker name is required`
+                : gt`Worker instructions are required`,
         });
         return;
       }
@@ -627,8 +627,8 @@ export function AgentsView(props: AgentsViewProps) {
       if (!selectedModelIsValid && !selectionMatchesAgent) {
         toastManager.add({
           type: "error",
-          title: gt("Select an available model"),
-          description: gt("The selected provider or model is unavailable in this environment."),
+          title: gt`Select an available model`,
+          description: gt`The selected provider or model is unavailable in this environment.`,
         });
         return;
       }
@@ -636,10 +636,8 @@ export function AgentsView(props: AgentsViewProps) {
       if (!client) {
         toastManager.add({
           type: "error",
-          title: gt("Couldn't save the worker"),
-          description: gt(
-            "The computer with your tasks isn't connected. Reconnect, then try again.",
-          ),
+          title: gt`Couldn't save the worker`,
+          description: gt`The computer with your tasks isn't connected. Reconnect, then try again.`,
         });
         return;
       }
@@ -669,7 +667,7 @@ export function AgentsView(props: AgentsViewProps) {
           });
         });
         if (!editingAgent) {
-          toastManager.add({ type: "success", title: gt("Worker created"), description: name });
+          toastManager.add({ type: "success", title: gt`Worker created`, description: name });
           setViewMode(null);
         }
         props.onReload();
@@ -677,7 +675,7 @@ export function AgentsView(props: AgentsViewProps) {
         toastManager.add(
           stackedThreadToast({
             type: "error",
-            title: editingAgent ? gt("Failed to update worker") : gt("Failed to create worker"),
+            title: editingAgent ? gt`Failed to update worker` : gt`Failed to create worker`,
             description: errorDescription(error),
           }),
         );
@@ -718,7 +716,7 @@ export function AgentsView(props: AgentsViewProps) {
         toastManager.add(
           stackedThreadToast({
             type: "error",
-            title: gt("Failed to update worker"),
+            title: gt`Failed to update worker`,
             description: errorDescription(error),
           }),
         );
@@ -738,13 +736,11 @@ export function AgentsView(props: AgentsViewProps) {
         });
         toastManager.add({
           type: "success",
-          title: archived ? gt("Worker archived") : gt("Worker unarchived"),
+          title: archived ? gt`Worker archived` : gt`Worker unarchived`,
           // An unarchived worker that is switched on starts on its matching tasks at once.
           description:
             !archived && saved.enabled
-              ? gt("{name} is switched on and may start on matching tasks right away.", {
-                  name: saved.name,
-                })
+              ? gt`${{ name: saved.name }} is switched on and may start on matching tasks right away.`
               : saved.name,
         });
         props.onReload();
@@ -752,7 +748,7 @@ export function AgentsView(props: AgentsViewProps) {
         toastManager.add(
           stackedThreadToast({
             type: "error",
-            title: archived ? gt("Failed to archive worker") : gt("Failed to unarchive worker"),
+            title: archived ? gt`Failed to archive worker` : gt`Failed to unarchive worker`,
             description: errorDescription(error),
           }),
         );
@@ -768,10 +764,10 @@ export function AgentsView(props: AgentsViewProps) {
       ? (iconProjectsByKey.get(`${agent.environmentId}:${agent.projectId}`) ?? null)
       : null;
     const triggerLabel = [
-      agent.startStatuses.length > 0 ? agent.startStatuses.join(", ") : gt("Any status"),
-      agent.startTags.length > 0 ? agent.startTags.join(", ") : gt("Any tag"),
+      agent.startStatuses.length > 0 ? agent.startStatuses.join(", ") : gt`Any status`,
+      agent.startTags.length > 0 ? agent.startTags.join(", ") : gt`Any tag`,
       ...(agent.startRunStatuses.length > 0
-        ? [gt("after {statuses} runs", { statuses: agent.startRunStatuses.join(", ") })]
+        ? [gt`after ${{ statuses: agent.startRunStatuses.join(", ") }} runs`]
         : []),
     ].join(" · ");
     return (
@@ -783,11 +779,9 @@ export function AgentsView(props: AgentsViewProps) {
         editable={editable}
         saving={savingKey !== null}
         triggerLabel={triggerLabel}
-        openLabel={gt("Open worker {name}", { name: agent.name })}
+        openLabel={gt`Open worker ${{ name: agent.name }}`}
         toggleLabel={
-          agent.enabled
-            ? gt("Pause {name}", { name: agent.name })
-            : gt("Resume {name}", { name: agent.name })
+          agent.enabled ? gt`Pause ${{ name: agent.name }}` : gt`Resume ${{ name: agent.name }}`
         }
         modelLabel={getAgentModelLabel(
           props.providerCatalogByEnvironment.get(agent.environmentId)?.entries,
@@ -800,7 +794,7 @@ export function AgentsView(props: AgentsViewProps) {
         {...(agent.archivedAt !== null
           ? {
               unarchive: {
-                label: gt("Unarchive", { $context: "button that unarchives a worker" }),
+                label: gt({ context: "button that unarchives a worker" })`Unarchive`,
                 onClick: () => {
                   void setArchived(agent, false);
                 },
@@ -813,18 +807,18 @@ export function AgentsView(props: AgentsViewProps) {
 
   return (
     <WorkspaceViewLayout
-      title={editingAgent ? "" : isCreateMode ? gt("New worker") : gt("Workers")}
+      title={editingAgent ? "" : isCreateMode ? gt`New worker` : gt`Workers`}
       action={
         editingAgent
           ? canEditAgent
             ? {
-                ariaLabel: editingAgentArchived ? gt("Unarchive worker") : gt("Archive worker"),
+                ariaLabel: editingAgentArchived ? gt`Unarchive worker` : gt`Archive worker`,
                 track: editingAgentArchived ? "agents.unarchive" : "agents.archive",
                 disabled: savingKey !== null,
                 hideIcon: true,
                 label: editingAgentArchived
-                  ? gt("Unarchive", { $context: "button that unarchives a worker" })
-                  : gt("Archive", { $context: "button that archives a worker" }),
+                  ? gt({ context: "button that unarchives a worker" })`Unarchive`
+                  : gt({ context: "button that archives a worker" })`Archive`,
                 onClick: () => {
                   void setArchived(editingAgent, !editingAgentArchived);
                 },
@@ -832,18 +826,18 @@ export function AgentsView(props: AgentsViewProps) {
             : undefined
           : isCreateMode
             ? {
-                ariaLabel: gt("Create worker"),
+                ariaLabel: gt`Create worker`,
                 track: "agents.create_save",
                 disabled: mutableProjects.length === 0 || savingKey !== null,
                 hideIcon: true,
-                label: gt("Create", { $context: "button that creates a worker" }),
+                label: gt({ context: "button that creates a worker" })`Create`,
                 onClick: () => {
                   void save();
                 },
               }
             : SHOW_MANUAL_CREATE_ACTIONS.agents
               ? {
-                  ariaLabel: gt("Create worker"),
+                  ariaLabel: gt`Create worker`,
                   track: "agents.create",
                   disabled: mutableProjects.length === 0 || savingKey !== null,
                   onClick: openCreate,
@@ -853,7 +847,7 @@ export function AgentsView(props: AgentsViewProps) {
       leadingAction={
         editingAgent || isCreateMode
           ? {
-              ariaLabel: editingAgent ? gt("Back to workers") : gt("Cancel worker creation"),
+              ariaLabel: editingAgent ? gt`Back to workers` : gt`Cancel worker creation`,
               track: editingAgent ? "agents.back" : "agents.create_cancel",
               disabled: isCreateMode && savingKey !== null,
               icon: <ArrowLeftIcon className="size-4" />,
@@ -874,7 +868,7 @@ export function AgentsView(props: AgentsViewProps) {
             {editingAgentArchived ? (
               // An archived worker never starts, so the Pause switch gives way to the label.
               <span className="shrink-0 text-sm text-muted-foreground">
-                {gt("Archived", { $context: "status of an archived worker" })}
+                {gt({ context: "status of an archived worker" })`Archived`}
               </span>
             ) : (
               // Base UI's Switch is a span, which the header's drag region would
@@ -885,8 +879,8 @@ export function AgentsView(props: AgentsViewProps) {
                   disabled={!canEditAgent}
                   aria-label={
                     form.enabled
-                      ? gt("Pause {name}", { name: editingAgent.name })
-                      : gt("Enable {name}", { name: editingAgent.name })
+                      ? gt`Pause ${{ name: editingAgent.name }}`
+                      : gt`Enable ${{ name: editingAgent.name }}`
                   }
                   onCheckedChange={(checked) => {
                     const enabled = Boolean(checked);
@@ -915,8 +909,8 @@ export function AgentsView(props: AgentsViewProps) {
               {canEditAgent ? (
                 <LazyMarkdownEditor
                   value={form.instructions}
-                  placeholder={gt("Instructions…")}
-                  ariaLabel={gt("Worker instructions")}
+                  placeholder={gt`Instructions…`}
+                  ariaLabel={gt`Worker instructions`}
                   className={INSTRUCTIONS_EDITOR_CLASS}
                   onChange={(instructions) => setForm((current) => ({ ...current, instructions }))}
                   onBlur={() => {
@@ -933,17 +927,17 @@ export function AgentsView(props: AgentsViewProps) {
               )}
             </main>
             <DetailColumn>
-              <DetailSidebarSection title={gt("Details")}>
+              <DetailSidebarSection title={gt`Details`}>
                 <dl className="flex min-w-0 flex-col gap-0.5">
                   <DetailSidebarRow
-                    label={gt("Name")}
+                    label={gt`Name`}
                     controlSelector={canEditAgent ? "input" : undefined}
                   >
                     {canEditAgent ? (
                       <input
                         className={DETAIL_INPUT_CLASS}
                         value={form.name}
-                        aria-label={gt("Worker name")}
+                        aria-label={gt`Worker name`}
                         onChange={(event) =>
                           setForm((current) => ({ ...current, name: event.target.value }))
                         }
@@ -965,7 +959,7 @@ export function AgentsView(props: AgentsViewProps) {
                       editingAgent.name
                     )}
                   </DetailSidebarRow>
-                  <DetailSidebarRow label={gt("Project")}>
+                  <DetailSidebarRow label={gt`Project`}>
                     <span className="flex min-w-0 items-center justify-end gap-2">
                       {editingAgentProject ? (
                         <ProjectFavicon
@@ -974,11 +968,11 @@ export function AgentsView(props: AgentsViewProps) {
                         />
                       ) : null}
                       <span className="truncate">
-                        {editingAgent.projectName ?? gt("All projects")}
+                        {editingAgent.projectName ?? gt`All projects`}
                       </span>
                     </span>
                   </DetailSidebarRow>
-                  <DetailSidebarRow label={gt("Model")}>
+                  <DetailSidebarRow label={gt`Model`}>
                     {canEditAgent && baseModelSelection ? (
                       <ProviderModelPicker
                         environmentId={selectedEnvironmentId ?? null}
@@ -1017,7 +1011,7 @@ export function AgentsView(props: AgentsViewProps) {
                   {canEditAgent &&
                   detailModelProvider &&
                   detailModelOptionDescriptors.length > 0 ? (
-                    <DetailSidebarRow label={gt("Model options")} controlSelector="button">
+                    <DetailSidebarRow label={gt`Model options`} controlSelector="button">
                       <TraitsPicker
                         provider={detailModelProvider.driverKind}
                         instanceId={detailModelProvider.instanceId}
@@ -1040,7 +1034,7 @@ export function AgentsView(props: AgentsViewProps) {
                       </DetailSidebarRow>
                     ))
                   ) : null}
-                  <DetailSidebarRow label={gt("Interaction")}>
+                  <DetailSidebarRow label={gt`Interaction`}>
                     {canEditAgent ? (
                       <Select
                         value={form.interactionMode}
@@ -1054,7 +1048,7 @@ export function AgentsView(props: AgentsViewProps) {
                         <SelectTrigger
                           className={DETAIL_SELECT_TRIGGER_CLASS}
                           variant="ghost"
-                          aria-label={gt("Interaction mode")}
+                          aria-label={gt`Interaction mode`}
                         >
                           <SelectValue>
                             {m(
@@ -1076,7 +1070,7 @@ export function AgentsView(props: AgentsViewProps) {
                       form.interactionMode)
                     )}
                   </DetailSidebarRow>
-                  <DetailSidebarRow label={gt("Runtime")}>
+                  <DetailSidebarRow label={gt`Runtime`}>
                     {canEditAgent ? (
                       <Select
                         value={form.runtimeMode}
@@ -1090,7 +1084,7 @@ export function AgentsView(props: AgentsViewProps) {
                         <SelectTrigger
                           className={DETAIL_SELECT_TRIGGER_CLASS}
                           variant="ghost"
-                          aria-label={gt("Runtime mode")}
+                          aria-label={gt`Runtime mode`}
                         >
                           <SelectValue>
                             {m(
@@ -1112,15 +1106,15 @@ export function AgentsView(props: AgentsViewProps) {
                   </DetailSidebarRow>
                 </dl>
               </DetailSidebarSection>
-              <DetailSidebarSection title={gt("Triggers")}>
+              <DetailSidebarSection title={gt`Triggers`}>
                 <dl className="flex min-w-0 flex-col gap-0.5">
-                  <DetailSidebarRow label={gt("Statuses")}>
+                  <DetailSidebarRow label={gt`Statuses`}>
                     {canEditAgent ? (
                       <input
                         className={DETAIL_INPUT_CLASS}
                         value={form.startStatuses}
-                        placeholder={gt("Any status")}
-                        aria-label={gt("Auto-run statuses")}
+                        placeholder={gt`Any status`}
+                        aria-label={gt`Auto-run statuses`}
                         onChange={(event) =>
                           setForm((current) => ({ ...current, startStatuses: event.target.value }))
                         }
@@ -1135,16 +1129,16 @@ export function AgentsView(props: AgentsViewProps) {
                     ) : editingAgent.startStatuses.length ? (
                       editingAgent.startStatuses.join(", ")
                     ) : (
-                      gt("Any status")
+                      gt`Any status`
                     )}
                   </DetailSidebarRow>
-                  <DetailSidebarRow label={gt("Required tags")}>
+                  <DetailSidebarRow label={gt`Required tags`}>
                     {canEditAgent ? (
                       <input
                         className={DETAIL_INPUT_CLASS}
                         value={form.startTags}
-                        placeholder={gt("Any tag")}
-                        aria-label={gt("Required tags")}
+                        placeholder={gt`Any tag`}
+                        aria-label={gt`Required tags`}
                         onChange={(event) =>
                           setForm((current) => ({ ...current, startTags: event.target.value }))
                         }
@@ -1159,19 +1153,17 @@ export function AgentsView(props: AgentsViewProps) {
                     ) : editingAgent.startTags.length ? (
                       editingAgent.startTags.join(", ")
                     ) : (
-                      gt("Any tag")
+                      gt`Any tag`
                     )}
                   </DetailSidebarRow>
-                  <DetailSidebarRow label={gt("After runs")}>
+                  <DetailSidebarRow label={gt`After runs`}>
                     {canEditAgent ? (
                       <input
                         className={DETAIL_INPUT_CLASS}
                         value={form.startRunStatuses}
-                        placeholder={gt("Task state")}
-                        title={gt(
-                          "Start when another worker's run on the task ends as failed, interrupted or blocked",
-                        )}
-                        aria-label={gt("Start after runs ending as")}
+                        placeholder={gt`Task state`}
+                        title={gt`Start when another worker's run on the task ends as failed, interrupted or blocked`}
+                        aria-label={gt`Start after runs ending as`}
                         onChange={(event) =>
                           setForm((current) => ({
                             ...current,
@@ -1189,24 +1181,22 @@ export function AgentsView(props: AgentsViewProps) {
                     ) : editingAgent.startRunStatuses.length ? (
                       editingAgent.startRunStatuses.join(", ")
                     ) : (
-                      gt("Task state")
+                      gt`Task state`
                     )}
                   </DetailSidebarRow>
                 </dl>
               </DetailSidebarSection>
-              <DetailSidebarSection title={gt("Tasks")} count={agentTasks.length}>
+              <DetailSidebarSection title={gt`Tasks`} count={agentTasks.length}>
                 <div className="flex flex-col gap-0.5">
                   {detailRunsStatus === "loading" && agentTasks.length === 0 ? (
-                    <p className="px-2 py-2 text-sm text-muted-foreground">
-                      {gt("Loading tasks…")}
-                    </p>
+                    <p className="px-2 py-2 text-sm text-muted-foreground">{gt`Loading tasks…`}</p>
                   ) : agentTasks.length === 0 ? (
-                    <p className="px-2 py-2 text-sm text-muted-foreground">{gt("No tasks yet.")}</p>
+                    <p className="px-2 py-2 text-sm text-muted-foreground">{gt`No tasks yet.`}</p>
                   ) : (
                     agentTasks.map(({ task, runs }) => (
                       <DetailSidebarRow
                         key={`${runs[0]?.environmentId}:${runs[0]?.taskId}`}
-                        label={task?.title ?? gt("Deleted task")}
+                        label={task?.title ?? gt`Deleted task`}
                         emphasizeLabel
                         interactive={task !== null}
                         onClick={
@@ -1214,24 +1204,22 @@ export function AgentsView(props: AgentsViewProps) {
                         }
                       >
                         <span className="shrink-0 text-sm text-muted-foreground">
-                          {gt("{count, plural, one {# run} other {# runs}}", {
-                            count: runs.length,
-                          })}
+                          {gt`${plural({ count: runs.length }, { one: part`${n} run`, other: part`${n} runs` })}`}
                         </span>
                       </DetailSidebarRow>
                     ))
                   )}
                 </div>
               </DetailSidebarSection>
-              <DetailSidebarSection title={gt("Threads")} count={agentThreads.length}>
+              <DetailSidebarSection title={gt`Threads`} count={agentThreads.length}>
                 <div className="flex flex-col gap-0.5">
                   {detailRunsStatus === "loading" && agentThreads.length === 0 ? (
                     <p className="px-2 py-2 text-sm text-muted-foreground">
-                      {gt("Loading threads…")}
+                      {gt`Loading threads…`}
                     </p>
                   ) : agentThreads.length === 0 ? (
                     <p className="px-2 py-2 text-sm text-muted-foreground">
-                      {gt("No execution threads yet.")}
+                      {gt`No execution threads yet.`}
                     </p>
                   ) : (
                     agentThreads.map((run) => {
@@ -1245,7 +1233,7 @@ export function AgentsView(props: AgentsViewProps) {
                           key={`${run.environmentId}:${run.threadId}`}
                           environmentId={run.environmentId}
                           threadId={run.threadId}
-                          title={task?.title ?? gt("Execution thread")}
+                          title={task?.title ?? gt`Execution thread`}
                           runStatus={run.status}
                           timestamp={run.startedAt}
                           onOpen={props.onOpenThread}
@@ -1264,28 +1252,28 @@ export function AgentsView(props: AgentsViewProps) {
             <main className="flex min-h-0 min-w-0 flex-1 flex-col">
               <LazyMarkdownEditor
                 value={form.instructions}
-                placeholder={gt("Instructions…")}
-                ariaLabel={gt("Worker instructions")}
+                placeholder={gt`Instructions…`}
+                ariaLabel={gt`Worker instructions`}
                 className={INSTRUCTIONS_EDITOR_CLASS}
                 onChange={(instructions) => setForm((current) => ({ ...current, instructions }))}
               />
             </main>
             <DetailColumn>
-              <DetailSidebarSection title={gt("Details")}>
+              <DetailSidebarSection title={gt`Details`}>
                 <dl className="flex min-w-0 flex-col gap-0.5">
-                  <DetailSidebarRow label={gt("Name")} controlSelector="input">
+                  <DetailSidebarRow label={gt`Name`} controlSelector="input">
                     <input
                       autoFocus
                       className={DETAIL_INPUT_CLASS}
                       value={form.name}
-                      placeholder={gt("Worker name…")}
-                      aria-label={gt("Worker name")}
+                      placeholder={gt`Worker name…`}
+                      aria-label={gt`Worker name`}
                       onChange={(event) =>
                         setForm((current) => ({ ...current, name: event.target.value }))
                       }
                     />
                   </DetailSidebarRow>
-                  <DetailSidebarRow label={gt("Project")} controlSelector="button">
+                  <DetailSidebarRow label={gt`Project`} controlSelector="button">
                     <Select
                       value={
                         selectedProjectOption
@@ -1311,7 +1299,7 @@ export function AgentsView(props: AgentsViewProps) {
                       <SelectTrigger
                         className={DETAIL_SELECT_TRIGGER_CLASS}
                         variant="ghost"
-                        aria-label={gt("Worker project")}
+                        aria-label={gt`Worker project`}
                       >
                         <SelectValue>
                           {selectedProject ? (
@@ -1323,7 +1311,7 @@ export function AgentsView(props: AgentsViewProps) {
                               <span className="truncate">{selectedProject.name}</span>
                             </span>
                           ) : (
-                            gt("Select project")
+                            gt`Select project`
                           )}
                         </SelectValue>
                       </SelectTrigger>
@@ -1337,7 +1325,7 @@ export function AgentsView(props: AgentsViewProps) {
                     </Select>
                   </DetailSidebarRow>
                   {baseModelSelection ? (
-                    <DetailSidebarRow label={gt("Model")}>
+                    <DetailSidebarRow label={gt`Model`}>
                       <ProviderModelPicker
                         environmentId={selectedEnvironmentId ?? null}
                         activeInstanceId={
@@ -1373,7 +1361,7 @@ export function AgentsView(props: AgentsViewProps) {
                     </DetailSidebarRow>
                   ) : null}
                   {detailModelProvider && detailModelOptionDescriptors.length > 0 ? (
-                    <DetailSidebarRow label={gt("Model options")} controlSelector="button">
+                    <DetailSidebarRow label={gt`Model options`} controlSelector="button">
                       <TraitsPicker
                         provider={detailModelProvider.driverKind}
                         instanceId={detailModelProvider.instanceId}
@@ -1393,7 +1381,7 @@ export function AgentsView(props: AgentsViewProps) {
                       />
                     </DetailSidebarRow>
                   ) : null}
-                  <DetailSidebarRow label={gt("Interaction")} controlSelector="button">
+                  <DetailSidebarRow label={gt`Interaction`} controlSelector="button">
                     <Select
                       value={form.interactionMode}
                       onValueChange={(value) =>
@@ -1406,7 +1394,7 @@ export function AgentsView(props: AgentsViewProps) {
                       <SelectTrigger
                         className={DETAIL_SELECT_TRIGGER_CLASS}
                         variant="ghost"
-                        aria-label={gt("Interaction mode")}
+                        aria-label={gt`Interaction mode`}
                       >
                         <SelectValue>
                           {m(
@@ -1423,7 +1411,7 @@ export function AgentsView(props: AgentsViewProps) {
                       </SelectPopup>
                     </Select>
                   </DetailSidebarRow>
-                  <DetailSidebarRow label={gt("Runtime")} controlSelector="button">
+                  <DetailSidebarRow label={gt`Runtime`} controlSelector="button">
                     <Select
                       value={form.runtimeMode}
                       onValueChange={(value) =>
@@ -1436,7 +1424,7 @@ export function AgentsView(props: AgentsViewProps) {
                       <SelectTrigger
                         className={DETAIL_SELECT_TRIGGER_CLASS}
                         variant="ghost"
-                        aria-label={gt("Runtime mode")}
+                        aria-label={gt`Runtime mode`}
                       >
                         <SelectValue>
                           {m(RUNTIME_MODES.find(({ value }) => value === form.runtimeMode)?.label)}
@@ -1451,10 +1439,10 @@ export function AgentsView(props: AgentsViewProps) {
                       </SelectPopup>
                     </Select>
                   </DetailSidebarRow>
-                  <DetailSidebarRow label={gt("Enabled")}>
+                  <DetailSidebarRow label={gt`Enabled`}>
                     <Switch
                       checked={form.enabled}
-                      aria-label={gt("Enable new worker")}
+                      aria-label={gt`Enable new worker`}
                       onCheckedChange={(checked) =>
                         setForm((current) => ({ ...current, enabled: Boolean(checked) }))
                       }
@@ -1462,28 +1450,28 @@ export function AgentsView(props: AgentsViewProps) {
                   </DetailSidebarRow>
                 </dl>
               </DetailSidebarSection>
-              <DetailSidebarSection title={gt("Triggers")}>
+              <DetailSidebarSection title={gt`Triggers`}>
                 <dl className="flex min-w-0 flex-col gap-0.5">
-                  <DetailSidebarRow label={gt("Statuses")} controlSelector="input">
+                  <DetailSidebarRow label={gt`Statuses`} controlSelector="input">
                     <DetailAutocompleteInput
-                      ariaLabel={gt("Auto-run statuses")}
+                      ariaLabel={gt`Auto-run statuses`}
                       className={DETAIL_INPUT_CLASS}
                       maxSuggestions={statusOptions.length}
                       onChange={(value) =>
                         setForm((current) => ({ ...current, startStatuses: value }))
                       }
                       options={statusOptions}
-                      placeholder={gt("Any status")}
+                      placeholder={gt`Any status`}
                       value={form.startStatuses}
                     />
                   </DetailSidebarRow>
-                  <DetailSidebarRow label={gt("Required tags")} controlSelector="input">
+                  <DetailSidebarRow label={gt`Required tags`} controlSelector="input">
                     <DetailAutocompleteInput
-                      ariaLabel={gt("Required tags")}
+                      ariaLabel={gt`Required tags`}
                       className={DETAIL_INPUT_CLASS}
                       onChange={(value) => setForm((current) => ({ ...current, startTags: value }))}
                       options={tagOptions}
-                      placeholder={gt("Any tag")}
+                      placeholder={gt`Any tag`}
                       value={form.startTags}
                     />
                   </DetailSidebarRow>
@@ -1499,22 +1487,18 @@ export function AgentsView(props: AgentsViewProps) {
             // and a loading text would only flash before it.
             props.status === "loading" ? null : props.status === "offline" ? (
               <ListEmptyState
-                title={gt("Workers unavailable")}
-                hint={gt(
-                  "The computer with your workers isn't reachable right now. Workers show when it connects.",
-                )}
+                title={gt`Workers unavailable`}
+                hint={gt`The computer with your workers isn't reachable right now. Workers show when it connects.`}
               />
             ) : props.status === "error" ? (
               <ListEmptyState
-                title={gt("Workers didn't load")}
-                hint={gt("Notifications has the details.")}
+                title={gt`Workers didn't load`}
+                hint={gt`Notifications has the details.`}
               />
             ) : (
               <ListEmptyState
-                title={gt("No workers yet")}
-                hint={gt(
-                  "You don't need to set them up by hand. Ask any thread for something big, and it creates the workers and tasks it needs.",
-                )}
+                title={gt`No workers yet`}
+                hint={gt`You don't need to set them up by hand. Ask any thread for something big, and it creates the workers and tasks it needs.`}
               />
             )
           ) : (
@@ -1524,10 +1508,10 @@ export function AgentsView(props: AgentsViewProps) {
                 <thead className="border-b border-border text-muted-foreground">
                   <tr>
                     <ProjectIconHeader />
-                    <th className="w-[22%] py-3 pr-4 font-medium">{gt("Name")}</th>
-                    <th className="w-[25%] px-4 py-3 font-medium">{gt("Model")}</th>
-                    <th className="px-4 py-3 font-medium">{gt("Triggers")}</th>
-                    <th className="w-28 px-4 py-3 text-center font-medium">{gt("Status")}</th>
+                    <th className="w-[22%] py-3 pr-4 font-medium">{gt`Name`}</th>
+                    <th className="w-[25%] px-4 py-3 font-medium">{gt`Model`}</th>
+                    <th className="px-4 py-3 font-medium">{gt`Triggers`}</th>
+                    <th className="w-28 px-4 py-3 text-center font-medium">{gt`Status`}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1535,7 +1519,7 @@ export function AgentsView(props: AgentsViewProps) {
                     <tr className="border-b border-border">
                       <td colSpan={5} className="py-4 text-muted-foreground">
                         <div className="sticky left-0 w-[100cqw]">
-                          {gt("No active workers. Unarchive one to put it back to work.")}
+                          {gt`No active workers. Unarchive one to put it back to work.`}
                         </div>
                       </td>
                     </tr>
@@ -1550,7 +1534,7 @@ export function AgentsView(props: AgentsViewProps) {
                         <div className="sticky left-0 w-[100cqw]">
                           <div className="-ms-2">
                             <SidebarSectionHeader
-                              title={gt("Archived", { $context: "group of archived workers" })}
+                              title={gt({ context: "group of archived workers" })`Archived`}
                               open={archivedOpen}
                               onToggle={() => setArchivedOpen((open) => !open)}
                               action={<GroupCount count={archivedAgents.length} />}

@@ -41,14 +41,14 @@ export function useThreadProjectMovePaletteItem(
   const targets = threadProjectMoveTargets(projects, thread);
   const unavailableReason = canOperate
     ? m(threadProjectMoveUnavailableReason(thread, targets))
-    : gt("This connection cannot change threads");
+    : gt`This connection cannot change threads`;
   const icon = <FolderInputIcon className={ITEM_ICON_CLASS} />;
   if (unavailableReason !== null) {
     return {
       kind: "action",
       value: "action:move-thread-to-project",
       searchTerms: SEARCH_TERMS,
-      title: gt("Move thread to project..."),
+      title: gt`Move thread to project...`,
       description: unavailableReason,
       icon,
       disabled: true,
@@ -59,13 +59,13 @@ export function useThreadProjectMovePaletteItem(
     kind: "submenu",
     value: "action:move-thread-to-project",
     searchTerms: SEARCH_TERMS,
-    title: gt("Move thread to project..."),
+    title: gt`Move thread to project...`,
     icon,
     addonIcon: <FolderInputIcon className={ADDON_ICON_CLASS} />,
     groups: [
       {
         value: "move-thread-to-project",
-        label: gt("Projects"),
+        label: gt`Projects`,
         items: targets.map((target) => ({
           kind: "action" as const,
           value: `move-thread-to-project:${target.id}`,

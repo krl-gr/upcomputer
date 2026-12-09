@@ -4,7 +4,7 @@ import {
   TASK_STATUSES,
   type InstructionUpdates,
 } from "@t3tools/tasks-contracts/v1";
-import { gtFallback } from "gt-react";
+import { gtFallback } from "@t3tools/client-runtime/gtFallback";
 import { assert, describe, test } from "vite-plus/test";
 
 import {

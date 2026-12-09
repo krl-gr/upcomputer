@@ -2,7 +2,8 @@ import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { describeError } from "@t3tools/client-runtime/errors";
 import { ThreadId, type EnvironmentId } from "@t3tools/contracts";
-import { gtFallback, msg, type useGT } from "gt-react";
+import { msg, type useGT } from "gt-react";
+import { gtFallback } from "@t3tools/client-runtime/gtFallback";
 import {
   defaultBotAppearance,
   type Bot,
@@ -109,13 +110,13 @@ type GT = ReturnType<typeof useGT>;
 export const errorText = (error: unknown, gt: GT = gtFallback) => {
   const { reason } = describeError(error);
   return reason === undefined
-    ? gt("Something went wrong. Try again.")
+    ? gt`Something went wrong. Try again.`
     : `${reason.charAt(0).toUpperCase()}${reason.slice(1)}.`;
 };
 
 /** The reason inside a sentence, such as "Couldn't save Nova's settings: <reason>." */
 export const errorReason = (error: unknown, gt: GT = gtFallback) =>
-  describeError(error).reason ?? gt("something went wrong");
+  describeError(error).reason ?? gt`something went wrong`;
 
 /** The server's code for a failed bot action, which picks its title and action. */
 export const errorCode = (error: unknown) =>
@@ -148,7 +149,7 @@ const botLists = createBotLists({
           id: "bots:list",
           environmentId,
           severity: "error",
-          title: msg("Bots didn't load on {computer}"),
+          title: (computer: string) => msg`Bots didn't load on ${{ computer }}`,
           message: msg("The list shows what it had before."),
           detail: describeError(cause).detail ?? String(cause),
         },

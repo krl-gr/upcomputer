@@ -40,7 +40,7 @@ export function ThreadListSettingsRow() {
       resetAction={
         threadList !== DEFAULT_CLIENT_SETTINGS.sidebarThreadList ? (
           <SettingResetButton
-            ariaLabel={gt("Reset thread list to default")}
+            ariaLabel={gt`Reset thread list to default`}
             onClick={() => setThreadList(DEFAULT_CLIENT_SETTINGS.sidebarThreadList)}
           />
         ) : null
@@ -53,7 +53,7 @@ export function ThreadListSettingsRow() {
               if (value === "compact" || value === "detailed") setThreadList(value);
             }}
           >
-            <SelectTrigger size="sm" className="w-full min-w-0" aria-label={gt("Thread list")}>
+            <SelectTrigger size="sm" className="w-full min-w-0" aria-label={gt`Thread list`}>
               <SelectValue>{m(THREAD_LIST_LABELS[threadList])}</SelectValue>
             </SelectTrigger>
             <SelectPopup align="end" alignItemWithTrigger={false}>

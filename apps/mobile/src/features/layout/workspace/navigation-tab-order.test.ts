@@ -1,15 +1,16 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
+  effectiveHiddenNavigationTabs,
+  enabledNavigationTabs,
+  moveNavigationTab,
   NAVIGATION_TAB_ORDER,
   navigationCustomizationAvailable,
-  moveNavigationTab,
   overflowNavigationTabs,
-  enabledNavigationTabs,
+  resolveNavigationTabOrder,
+  resolveSelectedNavigationTab,
+  selectedNavigationTab,
   sharedSlotAbsentee,
   toggleNavigationTabVisibility,
-  resolveSelectedNavigationTab,
-  resolveNavigationTabOrder,
-  selectedNavigationTab,
   visibleNavigationTabs,
 } from "./navigation-tab-order";
 
@@ -88,5 +89,9 @@ describe("navigation tab order", () => {
     expect(
       resolveSelectedNavigationTab(undefined, NAVIGATION_TAB_ORDER, "threads"),
     ).toBeUndefined();
+    // UpComputer: our bar keeps four sections, so the shared slot sits behind More.
+    expect(
+      overflowNavigationTabs(undefined, effectiveHiddenNavigationTabs([], "threads", "issues")),
+    ).toEqual(["more", "issues"]);
   });
 });

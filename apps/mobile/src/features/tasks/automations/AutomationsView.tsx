@@ -2,7 +2,7 @@ import { LegendList } from "@legendapp/list/react-native";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import type { EnvironmentId } from "@t3tools/contracts";
 import type { TaskAutomationListItem } from "@t3tools/tasks-contracts/v1";
-import { useGT, useLocale, useMessages } from "gt-react-native";
+import { n, part, plural, useGT, useLocale, useMessages } from "gt-react-native";
 import { memo, type ReactNode } from "react";
 import { Alert, Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -43,11 +43,11 @@ export function AutomationsView(props: {
   const ready = connected && access?.availability === "enabled" && environmentId !== null;
   const toolbar = (
     <TasksToolbar
-      createLabel={gt("New automation")}
+      createLabel={gt`New automation`}
       // Creating and editing an automation stays on the desktop for now.
       createDisabled
       onCreate={() => undefined}
-      menuLabel={gt("Views", { $context: "menu that switches the Tasks tab's view" })}
+      menuLabel={gt({ context: "menu that switches the Tasks tab's view" })`Views`}
       applied={false}
       sections={props.environmentMenu}
     />
@@ -106,15 +106,12 @@ function AutomationsList(props: {
     });
   const confirmDelete = (automation: TaskAutomationListItem) =>
     Alert.alert(
-      gt("Delete automation"),
-      gt(
-        '"{name}" stops creating tasks. The tasks it created stay in the table. This cannot be undone.',
-        { name: automation.name },
-      ),
+      gt`Delete automation`,
+      gt`"${{ name: automation.name }}" stops creating tasks. The tasks it created stay in the table. This cannot be undone.`,
       [
-        { text: gt("Cancel"), style: "cancel" },
+        { text: gt`Cancel`, style: "cancel" },
         {
-          text: gt("Delete", { $context: "button that confirms deleting" }),
+          text: gt({ context: "button that confirms deleting" })`Delete`,
           style: "destructive",
           onPress: () => void store.remove(automation.id),
         },
@@ -142,17 +139,13 @@ function AutomationsList(props: {
         <AutomationsGate state="loading" />
       ) : snapshot.error ? (
         <View className="px-8 py-12">
-          <EmptyState
-            title={gt("Automations didn't load")}
-            detail={snapshot.error}
-            variant="plain"
-          />
+          <EmptyState title={gt`Automations didn't load`} detail={snapshot.error} variant="plain" />
         </View>
       ) : (
         <View className="px-8 py-12">
           <EmptyState
-            title={gt("No automations yet")}
-            detail={gt("An automation creates a task for workers on a schedule.")}
+            title={gt`No automations yet`}
+            detail={gt`An automation creates a task for workers on a schedule.`}
             variant="plain"
           />
         </View>
@@ -209,19 +202,19 @@ function AutomationsGate(props: {
       <View className="items-center py-12">
         <AppActivityIndicator
           colorClassName="accent-icon"
-          accessibilityLabel={gt("Loading automations")}
+          accessibilityLabel={gt`Loading automations`}
         />
       </View>
     );
   const copy = {
     noEnvironment: {
-      title: gt("Connect a computer"),
-      detail: gt("Add an environment in Settings to see its automations."),
+      title: gt`Connect a computer`,
+      detail: gt`Add an environment in Settings to see its automations.`,
     },
-    offline: { title: gt("Computer offline"), detail: gt("Reconnect to load its automations.") },
+    offline: { title: gt`Computer offline`, detail: gt`Reconnect to load its automations.` },
     unavailable: {
-      title: gt("Tasks unavailable"),
-      detail: gt("Update this computer's Up.computer to see its tasks here."),
+      title: gt`Tasks unavailable`,
+      detail: gt`Update this computer's Up.computer to see its tasks here.`,
     },
   }[props.state];
   return (
@@ -255,7 +248,7 @@ const AutomationRow = memo(function AutomationRow(props: {
   const more = (
     <RowControl
       icon="more-horizontal"
-      accessibilityLabel={gt("More actions")}
+      accessibilityLabel={gt`More actions`}
       disabled={!props.canEdit}
     />
   );
@@ -287,11 +280,13 @@ const AutomationRow = memo(function AutomationRow(props: {
       </Pressable>
       <View className="mt-1.5 flex-row items-center gap-2">
         <Text className="min-w-0 flex-1 text-sm text-foreground-muted">
-          {count !== null ? gt("{count, plural, one {# task} other {# tasks}}", { count }) : ""}
+          {count !== null
+            ? gt`${plural({ count }, { one: part`${n} task`, other: part`${n} tasks` })}`
+            : ""}
         </Text>
         <RowControl
           icon="expand-diagonal"
-          accessibilityLabel={gt("Open automation")}
+          accessibilityLabel={gt`Open automation`}
           onPress={() => props.onOpen(automation)}
         />
         {props.canEdit ? (
@@ -300,12 +295,12 @@ const AutomationRow = memo(function AutomationRow(props: {
             actions={[
               {
                 id: "status",
-                title: enabled ? gt("Disable") : gt("Enable"),
+                title: enabled ? gt`Disable` : gt`Enable`,
                 image: enabled ? "pause.circle" : "play.circle",
               },
               {
                 id: "delete",
-                title: gt("Delete automation"),
+                title: gt`Delete automation`,
                 image: "trash",
                 attributes: { destructive: true },
               },

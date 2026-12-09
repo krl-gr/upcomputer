@@ -53,39 +53,35 @@ export function NotificationsScreen() {
           <View className="flex-1 justify-center">
             <EmptyState
               variant="plain"
-              title={gt("You're all caught up")}
-              detail={gt("Updates and alerts show here.")}
+              title={gt`You're all caught up`}
+              detail={gt`Updates and alerts show here.`}
             />
           </View>
         ) : null}
         {updates.length > 0 ? (
-          <ListSection title={gt("Updates", { $context: "notifications section" })}>
+          <ListSection title={gt({ context: "notifications section" })`Updates`}>
             {updates.map((update) => (
               <ProviderUpdateRow key={update.key} update={update} />
             ))}
           </ListSection>
         ) : null}
         {outages.length > 0 ? (
-          <ListSection title={gt("Notifications")}>
+          <ListSection title={gt`Notifications`}>
             {outages.map((outage) => (
               <ListRowLayout
                 key={outage.environmentId}
                 icon={outage.stopped ? "up.alert-circle" : "up.alert"}
                 label={
                   outage.stopped
-                    ? gt("Can't connect to {computer}", { computer: outage.label })
-                    : gt("Can't reach {computer}", { computer: outage.label })
+                    ? gt`Can't connect to ${{ computer: outage.label }}`
+                    : gt`Can't reach ${{ computer: outage.label }}`
                 }
                 description={
                   outage.stopped
-                    ? gt("{appName} stopped trying. Retry, or open Connections to see why.", {
-                        appName: "Up.computer",
-                      })
-                    : gt("{appName} keeps trying. Its chats, bots and tasks show what they had.", {
-                        appName: "Up.computer",
-                      })
+                    ? gt`${{ appName: "Up.computer" }} stopped trying. Retry, or open Connections to see why.`
+                    : gt`${{ appName: "Up.computer" }} keeps trying. Its chats, bots and tasks show what they had.`
                 }
-                accessory={<CardButton label={gt("Connections")} onPress={openConnections} />}
+                accessory={<CardButton label={gt`Connections`} onPress={openConnections} />}
               />
             ))}
           </ListSection>
@@ -109,7 +105,7 @@ function ProviderUpdateRow(props: { readonly update: ProviderUpdate }) {
     setUpdating(false);
     if (AsyncResult.isFailure(result))
       Dialog.alert(
-        gt("{provider} update failed", { provider: update.name }),
+        gt`${{ provider: update.name }} update failed`,
         plainErrorSentence(squashAtomCommandFailure(result)),
       );
   };
@@ -121,15 +117,12 @@ function ProviderUpdateRow(props: { readonly update: ProviderUpdate }) {
         update.version === null
           ? undefined
           : update.machineLabel
-            ? gt("You have {version} on {machine}", {
-                version: update.version,
-                machine: update.machineLabel,
-              })
-            : gt("You have {version}", { version: update.version })
+            ? gt`You have ${{ version: update.version }} on ${{ machine: update.machineLabel }}`
+            : gt`You have ${{ version: update.version }}`
       }
       accessory={
         <CardButton
-          label={updating ? gt("Updating") : gt("Update")}
+          label={updating ? gt`Updating` : gt`Update`}
           disabled={updating}
           onPress={() => void run()}
         />

@@ -1,6 +1,6 @@
 import { statusGroupKey } from "@t3tools/tasks-client/taskStatusGroups";
 import { taskRunState, type TaskRunKind } from "@t3tools/tasks-client/taskRunStatus";
-import { msg } from "gt-react-native";
+import { msg, type Msg } from "gt-react-native";
 
 import type { UpIconName } from "../../components/up-icons/UpIcon";
 import type { MessageResolver } from "../../i18n/messages";
@@ -78,16 +78,16 @@ export function taskStatusTone(status: string): TaskTone {
   return STATUS_TONES[statusGroupKey(status)] ?? NEUTRAL;
 }
 
-const RUN_LABELS: Readonly<Record<TaskRunKind, string>> = {
-  approval: msg("Approval", { $context: "worker run state: waits for an approval" }),
-  working: msg("Working", { $context: "worker run state" }),
-  awaitingInput: msg("Awaiting input", { $context: "worker run state" }),
-  finalizing: msg("Finalizing", { $context: "worker run state" }),
-  failed: msg("Failed", { $context: "worker run state" }),
-  interrupted: msg("Interrupted", { $context: "worker run state" }),
-  stopped: msg("Stopped", { $context: "worker run state" }),
-  blocked: msg("Blocked", { $context: "worker run state" }),
-  completed: msg("Completed", { $context: "worker run state" }),
+const RUN_LABELS: Readonly<Record<TaskRunKind, string | Msg>> = {
+  approval: msg({ context: "worker run state: waits for an approval" })`Approval`,
+  working: msg({ context: "worker run state" })`Working`,
+  awaitingInput: msg({ context: "worker run state" })`Awaiting input`,
+  finalizing: msg({ context: "worker run state" })`Finalizing`,
+  failed: msg({ context: "worker run state" })`Failed`,
+  interrupted: msg({ context: "worker run state" })`Interrupted`,
+  stopped: msg({ context: "worker run state" })`Stopped`,
+  blocked: msg({ context: "worker run state" })`Blocked`,
+  completed: msg({ context: "worker run state" })`Completed`,
 };
 
 const RUN_TONES: Readonly<Record<TaskRunKind, TaskTone>> = {
