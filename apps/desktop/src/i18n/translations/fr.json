@@ -1,7 +1,21 @@
 {
-  "eb8939d7f18bd058": "Échec du démarrage de T3 Code",
-  "eb7a98801da6a8d7": "Ce home T3 n’est pas disponible",
-  "64e0499bb84f2dbc": "Saisissez l’URL racine d’un serveur de développement T3 Code actif sur cet appareil, votre réseau local ou votre tailnet.",
+  "387fc76d5a69dd0f": "Impossible de démarrer Up.computer",
+  "5f78375b944120c7": [
+    "Impossible de démarrer Up.computer",
+    ["reason"],
+    ". Réinstallez la dernière version et, si cela ne suffit pas, envoyez-nous le journal situé dans ",
+    ["logDir"],
+    ".\n\nÉtape : ",
+    ["stage"]
+  ],
+  "79071b2dcf22fd93": [
+    "Impossible de démarrer Up.computer",
+    ["reason"],
+    ". Réinstallez la dernière version et, si cela ne suffit pas, envoyez-nous le journal.\n\nÉtape : ",
+    ["stage"]
+  ],
+  "6ef34e4975bbe3d8": "Ce home T3 n’est pas disponible",
+  "b229593917579f7e": "Saisissez l’URL racine d’un serveur de développement Up.computer en cours d’exécution sur cet appareil, votre réseau local ou votre tailnet.",
   "be9c862bf6362cf6": "Saisissez le chemin complet du dossier de compilation contenant index.html.",
   "2fcf62b16083c240": "Impossible d’enregistrer le choix de l’interface",
   "e65bbe9fcd576a10": "OK",
@@ -12,17 +26,17 @@
     " est disponible. Elle peut contenir un correctif."
   ],
   "72dea87608e4858d": ["Mettre à jour vers ", ["version"]],
-  "f5d6ce2d99bfd656": [
+  "682a0000ab89af51": [
     "Téléchargement de ",
     ["version"],
-    ". T3 Code redémarrera une fois le téléchargement terminé."
+    ". Up.computer redémarrera une fois le téléchargement terminé."
   ],
-  "0bd4046617777107": [
+  "b3db5f396a6b9fbb": [
     "Téléchargement de ",
     ["version"],
     " (",
     ["percent"],
-    " %). T3 Code redémarrera une fois le téléchargement terminé."
+    " %). Up.computer redémarrera une fois le téléchargement terminé."
   ],
   "bf2b26aeee1552f1": [
     "La version ",
@@ -32,74 +46,76 @@
   "518893f91e445430": ["Télécharger ", ["version"]],
   "60372d4553a730fd": "Obtenez une autre version depuis la page des versions.",
   "c53bda742e62e95f": "Ouvrir les versions",
-  "d9798df2bfdb7606": "La politique gérée de votre organisation a empêché T3 Code de démarrer. Envoyez les détails ci-dessous à votre administrateur informatique.",
-  "c92718b6fe31d19d": "T3 Code n’a pas pu démarrer",
+  "93c549f4843756b5": "La politique gérée de votre organisation a empêché Up.computer de démarrer. Envoyez les détails ci-dessous à votre administrateur informatique.",
+  "1aaa751d394564a6": "Up.computer n’a pas pu démarrer",
   "2a1bb6d6e945a5e9": "Copier les détails",
   "36376190a4b2e0fa": "Quitter",
   "8ac85f6f6b935f15": "Le serveur n’a écrit aucune sortie.",
-  "c7854618856ecd2f": [
+  "8066cd5c0881cbf7": [
     "Version ",
     ["version"],
-    ". T3 Code réessaie en arrière-plan. Journaux : ",
+    ". Up.computer réessaie en arrière-plan. Journaux : ",
     ["logDir"]
   ],
-  "4f12f349194f1c68": "Le backend WSL est toujours indisponible",
-  "1f0546c43b56fda7": "T3 Code utilisera le backend Windows pour ce lancement et réessaiera WSL au prochain démarrage de l’app.",
-  "1d2cdba7f33a334f": "Le backend WSL n’a pas pu démarrer",
-  "c3833e8fb4e7d79b": "Retour au backend Windows pour que T3 Code puisse s’ouvrir. Réactivez le backend WSL depuis Paramètres > Partage et accès une fois la distribution WSL réparée.",
-  "f2fcf18e12c0e62e": "Un autre serveur T3 Code, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `t3 update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `t3 service uninstall` puis, si besoin, réinstallez avec `t3 service install` depuis une CLI à jour. Utilisez `npx t3@latest` si `t3` est absent ou obsolète, et passez `--base-dir` avec le home T3 du service à chaque commande. Rouvrez ensuite T3 Code. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution.",
-  "f8a451b31416092a": [
-    "Le service en arrière-plan de T3 Code utilise ce home T3 (PID ",
+  "b3b32bfa7854fcce": "WSL n’est pas disponible",
+  "828925a7162b3b02": [
+    "Impossible de démarrer Up.computer dans WSL (",
+    ["reason"],
+    ") : il s’exécute donc sous Windows pour ce lancement. Il réessaiera WSL au prochain démarrage de l’app."
+  ],
+  "9eb32f42d444bf4e": [
+    "Impossible de démarrer Up.computer dans WSL (",
+    ["reason"],
+    ") : il s’exécute donc sous Windows pour l’instant. Corrigez WSL, puis réactivez-le dans Paramètres > Partage et accès."
+  ],
+  "c7f566784f6856e2": "Un autre serveur Up.computer, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `up update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `up service uninstall` puis, si besoin, réinstallez avec `up service install` depuis une CLI à jour. Utilisez `npx t3@latest` si `t3` est absent ou obsolète, et passez `--base-dir` avec le home T3 du service à chaque commande. Rouvrez ensuite Up.computer. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution.",
+  "6021973dd6f6f9cd": [
+    "Le service en arrière-plan de Up.computer utilise ce home T3 (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", version ",
     ["version"],
-    "). Arrêtez-le avec `t3 service uninstall` en passant `--base-dir` avec ce home T3, puis rouvrez T3 Code. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
+    "). Arrêtez-le avec `up service uninstall` en passant `--base-dir` avec ce home T3, puis rouvrez Up.computer. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
-  "d330689bf4d09b3c": [
-    "Le service en arrière-plan de T3 Code utilise ce home T3 (PID ",
+  "94b3ee73e0dc0c8d": [
+    "Le service en arrière-plan de Up.computer utilise ce home T3 (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Arrêtez-le avec `t3 service uninstall` en passant `--base-dir` avec ce home T3, puis rouvrez T3 Code. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
+    "). Arrêtez-le avec `up service uninstall` en passant `--base-dir` avec ce home T3, puis rouvrez Up.computer. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
-  "57a607f86f2e172e": [
-    "Un autre serveur T3 Code (par exemple `t3 serve`, ou un serveur démarré via SSH) utilise ce home T3 (PID ",
+  "844dfef7a6333852": [
+    "Un autre serveur Up.computer (par exemple `up serve`, ou un serveur démarré via SSH) utilise ce home T3 (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", version ",
     ["version"],
-    "). Si une app T3 Code sur une autre machine l’a démarré via SSH, cette app le redémarre : supprimez ou déconnectez-y cet environnement SSH, ou quittez cette app. Arrêtez ensuite le serveur et rouvrez T3 Code. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
+    "). Si une app Up.computer sur une autre machine l’a démarré via SSH, cette app le redémarre : supprimez ou déconnectez-y cet environnement SSH, ou quittez cette app. Arrêtez ensuite le serveur et rouvrez Up.computer. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
-  "ced465c680b76749": [
-    "Un autre serveur T3 Code (par exemple `t3 serve`, ou un serveur démarré via SSH) utilise ce home T3 (PID ",
+  "a8369cb8c20b17e9": [
+    "Un autre serveur Up.computer (par exemple `up serve`, ou un serveur démarré via SSH) utilise ce home T3 (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Si une app T3 Code sur une autre machine l’a démarré via SSH, cette app le redémarre : supprimez ou déconnectez-y cet environnement SSH, ou quittez cette app. Arrêtez ensuite le serveur et rouvrez T3 Code. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
+    "). Si une app Up.computer sur une autre machine l’a démarré via SSH, cette app le redémarre : supprimez ou déconnectez-y cet environnement SSH, ou quittez cette app. Arrêtez ensuite le serveur et rouvrez Up.computer. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
-  "8d0e24a49eef1cd1": "Vérifiez le serveur de développement et réessayez.",
-  "84da4a267b180590": "Compilez l’application web dans ce dossier. La fenêtre se recharge dès que index.html apparaît.",
-  "248cca9d2ff58753": "Frontend personnalisé indisponible",
-  "54aa046892677e0e": "Réessayer",
-  "986a47a9a75b3176": "Utiliser le frontend intégré",
   "90ccaf218f2b1927": "Configurer l’enregistrement de l’écran",
   "bec9cd92b8557fb9": "Configurer l’accessibilité",
   "b4083a48aa3b4572": "Configurer l’accès complet au disque",
   "399c67c8d01fcfa7": "Fermer l’assistant d’autorisations",
-  "66f4021184b218f3": "↑ Faites glisser T3 Code dans la liste ci-dessus",
-  "0ba0dfc92fae4ea6": "Faites glisser T3 Code vers Réglages Système, ou cliquez pour l’afficher dans le Finder",
+  "5aecbfaa61ca2daf": "↑ Faites glisser Up.computer dans la liste ci-dessus",
+  "8089c8acfc6ac411": "Faites glisser Up.computer vers Réglages Système, ou cliquez pour l’afficher dans le Finder",
   "8930286b4c6e67d8": "Aucune autorité de confiance n’a émis ce certificat.",
   "fafa28a9a0c86ad8": "Ce certificat ne correspond pas à cette adresse.",
   "534feb3050ddeb82": "Ce certificat a expiré ou n’est pas encore valide.",
   "b5c3a0e2519a5be0": [["origin"], " veut utiliser votre caméra et votre micro"],
   "b1ae3d5ae4066f18": [["origin"], " veut utiliser votre micro"],
   "fae6dfa023d0a4a4": [["origin"], " veut utiliser votre caméra"],
-  "30a8ef3bc97aaaae": "macOS a empêché T3 Code d’utiliser votre caméra et votre micro",
-  "124158efd50f261b": "macOS a empêché T3 Code d’utiliser votre micro",
-  "f000bce73720651f": "macOS a empêché T3 Code d’utiliser votre caméra",
+  "790b66548c56c6c9": "macOS a empêché Up.computer d’utiliser votre caméra et votre micro",
+  "8c370837196f91c6": "macOS a empêché Up.computer d’utiliser votre micro",
+  "ddbf31b43a3c3212": "macOS a empêché Up.computer d’utiliser votre caméra",
   "c345d00924a92be1": "Ouvrir",
   "744985ab3a0d1e4e": "Annuler",
   "7fbe6d61df6b59b8": ["Ouvrir ce lien ", ["protocol"], " ?"],
@@ -112,7 +128,7 @@
   "b6885e2f5a4dda1a": ["Empreinte : ", ["fingerprint"]],
   "adb80c5e0028772a": "Faites-lui confiance uniquement si vous savez que ce certificat appartient au site. Effacer les cookies de ce profil de navigateur l’oublie.",
   "08b5d738539b7463": ["Impossible de faire confiance au certificat de ", ["host"]],
-  "ee00a5e4bf95c9bf": "T3 Code n’a pas pu enregistrer cette approbation, la page reste donc bloquée. Vérifiez que le disque n’est pas plein et que son dossier de données est accessible en écriture, puis réessayez.",
+  "722a0f64b4219e6d": "Up.computer n’a pas pu enregistrer cette approbation, la page reste donc bloquée. Vérifiez que le disque n’est pas plein et que son dossier de données est accessible en écriture, puis réessayez.",
   "68efd8afc5acda41": "Autoriser",
   "b99b41c2bbd45a69": "Bloquer",
   "50f30c68d9047924": [["origin"], " souhaite connaître votre position"],
@@ -120,7 +136,7 @@
     ["origin"],
     " veut voir le texte et les images copiés dans le presse-papiers"
   ],
-  "3e5d36d1fd7f2bf4": "Autorisez T3 Code dans Réglages Système › Confidentialité et sécurité, puis redémarrez T3 Code.",
+  "bd46c47feaca32ee": "Autorisez Up.computer dans Réglages Système › Confidentialité et sécurité, puis redémarrez Up.computer.",
   "2605288cfd106cc8": ["Aperçu · ", ["title"]],
   "5fc83e63e028cfed": "Aperçu du navigateur",
   "9a977b37cce7d9ea": "Clé d’accès sans nom",
@@ -128,20 +144,24 @@
   "936b24e87270b744": "Nightly",
   "e0b83984bb26f730": "Stable",
   "401d077e95c45668": "Vous êtes à jour !",
-  "8fad8b3d58041567": ["T3 Code ", ["version"], " est actuellement la version la plus récente."],
+  "a291a5433e79f44e": [
+    "Up.computer ",
+    ["version"],
+    " est actuellement la version la plus récente."
+  ],
   "bc180ba81f137d59": "Mise à jour disponible",
-  "a26766a65f6111e3": "Une nouvelle version de T3 Code est disponible.",
-  "e63b9fa18a099b0c": ["T3 Code ", ["version"], " est disponible."],
-  "ea99dc48faea2f7d": ["Vous utilisez T3 Code ", ["version"], "."],
+  "6ead13cf41f2f9d7": "Une nouvelle version de Up.computer est disponible.",
+  "14287963b0d81c17": ["Up.computer ", ["version"], " est disponible."],
+  "d1a9f9d5760715c5": ["Vous utilisez Up.computer ", ["version"], "."],
   "716c7a6c7bba40ad": "Télécharger",
   "e821adbeb7085e2f": "Plus tard",
   "6b1b0f96f8c91702": "Téléchargement de la mise à jour",
-  "c9d7dc5db1cde9e3": "Une nouvelle version de T3 Code est déjà en cours de téléchargement.",
-  "5145d26d268fab9c": ["T3 Code ", ["version"], " est déjà en cours de téléchargement."],
+  "ed316aad09d85b21": "Une nouvelle version de Up.computer est déjà en cours de téléchargement.",
+  "0e015678aa38bde1": ["Up.computer ", ["version"], " est déjà en cours de téléchargement."],
   "e53efea34895f488": "Mise à jour prête",
-  "5565c71b971fc3dd": "Une nouvelle version de T3 Code est prête à être installée.",
-  "302750b9666e25e9": ["T3 Code ", ["version"], " est prêt à être installé."],
-  "20e91b9d22c2f46f": "T3 Code va redémarrer pour l’installer. Les tâches en cours seront interrompues.",
+  "fa448100f589eef5": "Une nouvelle version de Up.computer est prête à être installée.",
+  "73dcc00b9e30bb4d": ["Up.computer ", ["version"], " est prêt à être installé."],
+  "d675a0816a6dfc18": "Up.computer va redémarrer pour l’installer. Les tâches en cours seront interrompues.",
   "2a756fa33474e953": "Redémarrer",
   "ff98238d55935e08": "Échec de la recherche de mises à jour",
   "fd5639b545281ae6": "Impossible de rechercher des mises à jour.",
@@ -202,7 +222,7 @@
   "212f81a832f97856": "Tout ramener au premier plan",
   "b6cdad5a66a21f36": "Aide",
   "cfbdf75fdb0c8102": "Interface personnalisée",
-  "a2177e063575e325": "T3 Code chargera cette interface au démarrage. Revenez à l’originale via Affichage.",
+  "865ebed30481f475": "Up.computer chargera ce frontend au démarrage. Revenez en arrière à tout moment depuis Présentation.",
   "8186594f19285dea": "URL du serveur de développement ou dossier de compilation",
   "d0e24bc088b596e9": "Parcourir…",
   "823f1de841139edb": "N’utilisez que du code de confiance.",
@@ -211,10 +231,15 @@
   "5b9857a9cd0e7a6f": "Conditions d’utilisation",
   "da5fddb339325f89": "Guide des interfaces personnalisées",
   "cb27bf7770f47446": "Faire confiance et utiliser",
-  "0b5b18ce5695dd0c": "L’identité du serveur de l’interface a changé",
-  "15966797423d9820": "Faire confiance à ce serveur d’interface ?",
+  "248cca9d2ff58753": "Frontend personnalisé indisponible",
+  "8d0e24a49eef1cd1": "Vérifiez le serveur de développement et réessayez.",
+  "84da4a267b180590": "Compilez l’application web dans ce dossier. La fenêtre se recharge dès que index.html apparaît.",
+  "54aa046892677e0e": "Réessayer",
+  "986a47a9a75b3176": "Utiliser le frontend intégré",
   "b98a6454af6f04d4": "En HTTP non chiffré, votre code et le trafic de rechargement à chaud peuvent être visibles. Utilisez HTTPS ou Tailscale sur les réseaux partagés.",
   "4a406815f8830c75": "Comparez cette empreinte à celle du terminal du serveur. Continuez uniquement si elles correspondent et si vous faites confiance au réseau.",
+  "0b5b18ce5695dd0c": "L’identité du serveur de l’interface a changé",
+  "15966797423d9820": "Faire confiance à ce serveur d’interface ?",
   "45e4a6de6b15817b": "Aucune suggestion",
   "65f3b974446a77d7": "Copier le lien",
   "699e785bd8e7ccee": "Copier l’adresse e-mail",

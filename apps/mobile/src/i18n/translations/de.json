@@ -1,6 +1,4 @@
 {
-  "20bcb51b72f81d18": "Trotzdem laden",
-  "ff043b6f11a3c75e": "Diese Datei ist zu groß für die Vorschau.",
   "1cddd78588e82fc5": "Chats",
   "b6bcd5a674924f68": "Pull Requests",
   "fa6d4078ba835d1f": "Issues",
@@ -88,9 +86,10 @@
   "988da29897defaed": "Versuche es erneut.",
   "29a31520331dd309": "Einige Bilder konnten nicht gelesen werden.",
   "97275f1e88685cc7": "Eingefügter Text konnte nicht angehängt werden",
-  "6c268814a463830b": "Foto oder Video konnte nicht angehängt werden",
   "150c59747cd2f473": "Datei konnte nicht angehängt werden",
+  "6c268814a463830b": "Foto oder Video konnte nicht angehängt werden",
   "669bcd01847bdf30": "Die Fotomediathek konnte nicht geöffnet werden.",
+  "b3e9819921187846": "Die Kamera konnte nicht geöffnet werden.",
   "4e711a1f314ce9de": "Die Dateiauswahl konnte nicht geöffnet werden.",
   "dc7e5a6180d4c3c2": ["'", ["name"], "' konnte nicht gelesen werden."],
   "ae8491fba28c9fc7": "Videoanhänge sind hier nicht verfügbar.",
@@ -138,6 +137,13 @@
   "231ebd12f91c2ba1": "Jetzt erneut versuchen",
   "10da7d087cc8511f": "Schließen",
   "90affb45e8855742": ["Auf ", ["host"], " öffnen"],
+  "ee904ce2d9eb12e8": "Dieses Bild konnte nicht geladen werden.",
+  "0b069aa27d11360d": "Erneut versuchen",
+  "e5d6452f7cc33d19": "Bild speichern",
+  "206e7ded56e57bd0": "In Fotos gesichert",
+  "5d9ec13a4496fad2": "Bild konnte nicht gespeichert werden",
+  "3b4425712658dc07": "Erlaube Up.computer in den Einstellungen, Fotos hinzuzufügen.",
+  "2d73953823ca7484": [["position"], " von ", ["total"]],
   "222febaf80bd2401": "Veraltet",
   "8f29268b15b0a3c9": "Fehlgeschlagen",
   "23690dc2752c51ab": "Fertig",
@@ -450,11 +456,14 @@
   "e415d3fa370ee1ca": "Im Browser öffnen",
   "67e986f069cdaa44": "In Safari öffnen",
   "6a46665bf291e113": "Teilen",
-  "aaa8d2ef5b9ce1ab": "Video speichern",
-  "e5d6452f7cc33d19": "Bild speichern",
   "803b8be95bc84f86": ["In ", ["folder"], " gespeichert"],
   "adf5b34fa8c2558e": "Video konnte nicht gespeichert werden",
-  "5d9ec13a4496fad2": "Bild konnte nicht gespeichert werden",
+  "3ddbe29369a0f958": "Video ist zu groß, um es als Datei zu teilen",
+  "83eb023509d8d7e6": "Videos über 50 MB können nicht direkt geteilt werden. Sichere es stattdessen in Fotos oder teile einen temporären Link (Empfänger müssen diesen Server erreichen können).",
+  "9c628cb3fde9da73": "Videos über 50 MB können nicht direkt geteilt werden. Speichere es stattdessen auf deinem Gerät oder teile einen temporären Link (Empfänger müssen diesen Server erreichen können).",
+  "fac006738a9bb6b1": "Link teilen",
+  "155b5572ac312150": "Datei konnte nicht geteilt werden",
+  "aaa8d2ef5b9ce1ab": "Video speichern",
   "02a856cd05be1a3a": "Teilen",
   "a2abf7c762846f68": "Bild",
   "0b303b3ba7026e1f": "Dateien",
@@ -478,18 +487,23 @@
   "54b1dcb4f1e09e57": "PDF wird geladen...",
   "78f92f77b25e0470": "PDF konnte nicht geladen werden",
   "64419c6b039ed4f0": "Das PDF konnte nicht geladen werden.",
+  "3d7f0127e2fee356": "Wird gespeichert…",
+  "c8e72948aaef7156": "Gesichert",
+  "d7607321ec3bd1a8": "Sichern",
+  "4a9289e77a1b2b26": "Teilen-Menü wird geöffnet…",
   "0510d67033913b3f": "Diese ZIP-Datei konnte nicht durchsucht werden",
   "af8f2a96e9672196": [
     ["error"],
     " Speichere die ZIP-Datei, um sie in einer anderen App zu öffnen."
   ],
   "7fcd2323ff2d0db8": "Sie ist möglicherweise unvollständig oder beschädigt. Speichere die ZIP-Datei, um sie in einer anderen App zu öffnen.",
-  "c93f1b3dfbe58a92": "Zu groß zum Durchsuchen",
+  "ff043b6f11a3c75e": "Diese Datei ist zu groß für die Vorschau.",
   "b401dc3c2f7e61bb": "Diese ZIP-Datei konnte nicht heruntergeladen werden",
   "8c18fd07bd45995d": "Prüfe die Verbindung zu dieser Umgebung und versuch es erneut.",
   "da7046455e7d4ecb": "ZIP-Datei wird geöffnet...",
   "ea130b171ebcb8cd": "Download abgebrochen",
   "bde787813659d239": "Die ZIP-Datei wurde nicht heruntergeladen. Versuch es erneut, um ihre Dateien aufzulisten.",
+  "20bcb51b72f81d18": "Trotzdem laden",
   "fecb660d5f347ef9": "ZIP speichern",
   "1b3dad9b33723237": [
     [
@@ -516,6 +530,7 @@
     ]
   ],
   "dacf5e91681c0bf1": "Zurück",
+  "c93f1b3dfbe58a92": "Zu groß zum Durchsuchen",
   "e484739922d1e141": [
     "Vorschauen enden bei ",
     ["size"],
@@ -591,6 +606,7 @@
   "51bac5d7ec223674": "Alle Umgebungen",
   "e5680bbaf9f83c44": "Projekt",
   "b80b9f86f2172c46": "Alle Projekte",
+  "48be2e3b88eaa9d1": "Auswählen",
   "265b5694c307f960": "Thread-Nachrichten werden durchsucht…",
   "0a92a01bc45dbf9e": ["Suche nach „", ["query"], "“ in Nachrichten."],
   "4fb8f22ba6bb3b31": "Suche fehlgeschlagen",
@@ -608,6 +624,8 @@
   "2451a27fb2dd15e8": "Noch keine Threads",
   "d9f2653c30769c69": "Erstelle eine Aufgabe, um eine neue Coding-Sitzung zu starten.",
   "8b479a8cc85ec5d8": "Threads durchsuchen",
+  "3d7bbc303ccd2dd1": "Weitere Aktionen",
+  "eef86042b35e9374": "Threads auswählen",
   "151bdbc3fd1566aa": "Umgebung hinzufügen",
   "48fd5559566d388a": "Hinweis ausblenden",
   "0f504cbe523e5f00": "Bis es behoben ist",
@@ -685,6 +703,7 @@
       }
     ]
   ],
+  "a23adc330fb9a3a3": "Weniger anzeigen",
   "9b51a3499fc09585": "Benutzerdefiniert…",
   "9f6b439458af058c": "Wird verbunden",
   "6709f3d2bb833134": "Verbindung wird wiederhergestellt",
@@ -706,6 +725,8 @@
   "ac0e7f48d9a9bd7e": "Zurückstellen",
   "b457763e63509c34": ["Wählen, wann ", ["title"], " zurückgestellt wird"],
   "ec4f6e28432c3506": "Zurückstellen bis",
+  "e881e0167d419c25": [["title"], " (ausgewählt)"],
+  "d94129ffe0e9924e": [["title"], " (nicht ausgewählt)"],
   "d49a2e7210b8429e": "Archivieren",
   "b824dc7196e552ef": [["title"], " archivieren"],
   "9a51a5f0242574c1": "Aufwecken",
@@ -729,6 +750,30 @@
   "9d28d58651b90271": "Als ungelesen markieren",
   "be9c6f9e4e9bd781": "In Projekt umwandeln",
   "b4ed06cfd051c3f4": "Thread wecken",
+  "4155b76a259950e4": ["Erledigen (", ["count"], ")"],
+  "6b3182e820b112bf": ["Erledigt aufheben (", ["count"], ")"],
+  "9880288bddc83b5a": ["Archivieren (", ["count"], ")"],
+  "09c559484f1464e3": ["Zurückstellen (", ["count"], ")"],
+  "28fac855eaafbc19": ["Aufwecken (", ["count"], ")"],
+  "cf2eb95127c7b368": ["Anheften (", ["count"], ")"],
+  "b94750dcbef2bb4d": ["Loslösen (", ["count"], ")"],
+  "d5c00487eb087c4c": ["Titel neu erzeugen (", ["count"], ")"],
+  "d16419640330f989": "Titel neu erzeugen",
+  "0dd9c50df357f591": ["Als ungelesen markieren (", ["count"], ")"],
+  "fc5b2a4b55f5fcc0": ["Löschen (", ["count"], ")"],
+  "8738fbeb3a1cf5db": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ausgewählt"],
+        "other": [["count"], " ausgewählt"]
+      }
+    ]
+  ],
+  "6f083128b9828423": "Alle abwählen",
+  "9dd213c5175c8eca": "Alles auswählen",
+  "80573729671bc914": "Auswahl abbrechen",
   "3bcac46e6636e88c": [
     [
       "count",
@@ -750,9 +795,9 @@
   "e45dcf348dd8213e": "Diese Verbindung kann keine Threads ändern.",
   "00fd39155f15d018": "Der Server dieser Umgebung unterstützt das Erledigen noch nicht. Aktualisiere den Server, um „Erledigen“ zu nutzen.",
   "1bc98082547bea7b": "Dieser Thread arbeitet gerade. Unterbrich ihn zuerst und versuch es dann erneut.",
+  "d1d4186f433d5161": "Zurückstellen konnte nicht wiederhergestellt werden",
   "62665fcc9d0035d5": "Loslösen konnte nicht rückgängig gemacht werden",
   "462b43405ff77a6b": "Erledigen konnte nicht rückgängig gemacht werden",
-  "d1d4186f433d5161": "Zurückstellen konnte nicht wiederhergestellt werden",
   "94a3b12ed12fc440": "Der Thread konnte nicht zurückgestellt werden.",
   "094a9abda77d1989": "Thread-Aktion konnte nicht rückgängig gemacht werden",
   "c81f48a1488d2e78": "Thread löschen?",
@@ -800,6 +845,136 @@
   "97be0bc26acbaf9b": "Thread konnte nicht verschoben werden",
   "81e765a9d8205e0d": "Der Server dieser Umgebung unterstützt das Neuordnen dieser Threads nicht. Aktualisiere den Server, um sie anzuordnen.",
   "a43197fc01c3931b": "Der Thread konnte nicht verschoben werden.",
+  "f47d10ffa0b3695e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread konnte nicht erledigt werden"],
+        "other": [["count"], " Threads konnten nicht erledigt werden"]
+      }
+    ]
+  ],
+  "039627a71a320b43": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Erledigt-Status von ", ["count"], " Thread konnte nicht aufgehoben werden"],
+        "other": ["Erledigt-Status von ", ["count"], " Threads konnte nicht aufgehoben werden"]
+      }
+    ]
+  ],
+  "0d201fedf15c35be": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread konnte nicht zurückgestellt werden"],
+        "other": [["count"], " Threads konnten nicht zurückgestellt werden"]
+      }
+    ]
+  ],
+  "767a48d6d8f93ee5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread konnte nicht aufgeweckt werden"],
+        "other": [["count"], " Threads konnten nicht aufgeweckt werden"]
+      }
+    ]
+  ],
+  "589c51f650ba0b4d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread konnte nicht angeheftet werden"],
+        "other": [["count"], " Threads konnten nicht angeheftet werden"]
+      }
+    ]
+  ],
+  "0ed2ab439be022b6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread konnte nicht losgelöst werden"],
+        "other": [["count"], " Threads konnten nicht losgelöst werden"]
+      }
+    ]
+  ],
+  "a7d31a790bc73175": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Titel konnte nicht neu erzeugt werden"],
+        "other": [["count"], " Titel konnten nicht neu erzeugt werden"]
+      }
+    ]
+  ],
+  "892bb98d33e1ccf2": "Der Thread konnte nicht als ungelesen markiert werden.",
+  "4c0c891c91aca1dd": "Thread konnte nicht als ungelesen markiert werden",
+  "a34a4a636f193311": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread konnte nicht als ungelesen markiert werden"],
+        "other": [["count"], " Threads konnten nicht als ungelesen markiert werden"]
+      }
+    ]
+  ],
+  "34967004640915a5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread konnte nicht archiviert werden"],
+        "other": [["count"], " Threads konnten nicht archiviert werden"]
+      }
+    ]
+  ],
+  "67b15904fced4288": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread löschen?"],
+        "other": [["count"], " Threads löschen?"]
+      }
+    ]
+  ],
+  "46d17a7af9b7dd41": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          "Dieser ",
+          ["count"],
+          " Thread wird dauerhaft gelöscht, einschließlich des Terminalverlaufs."
+        ],
+        "other": [
+          "Diese ",
+          ["count"],
+          " Threads werden dauerhaft gelöscht, einschließlich ihres Terminalverlaufs."
+        ]
+      }
+    ]
+  ],
+  "5fb8231d1d42c797": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread konnte nicht gelöscht werden"],
+        "other": [["count"], " Threads konnten nicht gelöscht werden"]
+      }
+    ]
+  ],
   "2c48d0c6ee3cc9ec": "jetzt",
   "be0b1613de92e6ea": [["count"], " Min."],
   "2623428ac6566efa": [["count"], " Std."],
@@ -808,6 +983,36 @@
   "b4ccae094c938f64": "Erledigter Thread",
   "a8fc51f0b2663813": "Zurückgestellter Thread",
   "01d4c303ea0528cd": "Losgelöster Thread",
+  "2e7823c3a1ea0564": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread erledigt"],
+        "other": [["count"], " Threads erledigt"]
+      }
+    ]
+  ],
+  "665b0fefb5dad10b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread zurückgestellt"],
+        "other": [["count"], " Threads zurückgestellt"]
+      }
+    ]
+  ],
+  "30592e2c1fb19357": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Thread losgelöst"],
+        "other": [["count"], " Threads losgelöst"]
+      }
+    ]
+  ],
   "c9d86f68f5e2e61f": "Rückgängig",
   "dd633616606eb095": "Labels durchsuchen",
   "fc859072a76ba3d6": "Personen suchen",
@@ -824,7 +1029,6 @@
   "a08dc15d5a75f0af": "Titel",
   "9c14882e16c9eef8": "In Markdown schreiben…",
   "08e6731c7e71f01a": "Du kannst dieses Issue nicht bearbeiten.",
-  "3d7f0127e2fee356": "Wird gespeichert…",
   "f014b8c4f111a8d0": "Labels konnten nicht geändert werden",
   "ceb04aa7bec4922a": "Zum Ändern von Labels ist Triage-Zugriff auf diesen Tracker nötig.",
   "bc34dd4771eb7472": "Zugewiesene Personen konnten nicht geändert werden",
@@ -923,12 +1127,11 @@
   "4e5476e3ca5fb3ab": ["Neuer Thread · ", ["environment"]],
   "02158996aa76f7f1": "Wird gesucht…",
   "df1e5baf4cfc5d73": "Nachrichten konnten nicht durchsucht werden",
-  "12f9d264060c664a": "In messages",
-  "97d101d919c70e1e": "Searching messages…",
+  "12f9d264060c664a": "In Nachrichten",
+  "97d101d919c70e1e": "Nachrichten werden durchsucht…",
   "6e8122bde65de7f1": "Befehle, Projekte und Threads durchsuchen…",
-  "80cd3498537b75c5": "Command palette",
   "a480b18658a30b68": "Link öffnen",
-  "fac006738a9bb6b1": "Link teilen",
+  "f0f10661820bdfea": "Kopiert",
   "1d6d1bc6b624d711": "Als Markdown kopieren",
   "83d282f3430621a8": "Bild-URL kopieren",
   "63be85f17b77b3ff": "Bild-URLs kopieren",
@@ -967,6 +1170,8 @@
   "63017a5a1c6eb4e8": "Offline",
   "55393098bd856131": ["Nächster Verbindungsversuch um ", ["time"]],
   "25182e5ca205e3b4": "Jetzt neu verbinden",
+  "ef49c6f22f633457": "Angeheftet",
+  "aeb972e11dbabcdc": "Andere Umgebungen",
   "d485924edc843cf7": "Konnte nicht ohne Projekt starten",
   "e899c19bd86a5f78": "Der Ordner für Threads ohne Projekt konnte nicht erstellt werden.",
   "985e9f1dac7c604e": "Projekte durchsuchen",
@@ -991,7 +1196,6 @@
   "93d59b8f1587be26": "Dieses Projekt verfolgt keine Repositorys",
   "327bba2f0381e93b": "Wähle die Repositorys, an denen dieser Thread arbeitet.",
   "d8a076d180a42eeb": "Jedes erhält einen eigenen Worktree auf dem Branch des Threads.",
-  "9dd213c5175c8eca": "Alles auswählen",
   "7a06c344a44a1337": "Nichts auswählen",
   "92be104537cb5f65": "Thread wird gestartet…",
   "7787148f1b8bc2dd": "Warte, bis das Klonen des Projekts abgeschlossen ist.",
@@ -1017,7 +1221,7 @@
   "715bb3406a22f84d": "Jedes Repository startet von seinem eigenen Standard-Branch",
   "5f0a36b3db7db055": "Dateien öffnen",
   "265adff271fa10c4": "Verbinde in den Einstellungen eine Umgebung, um einen Thread zu starten.",
-  "428b15e099f9b590": "Choose a project to start a new thread.",
+  "428b15e099f9b590": "Wähle ein Projekt, um einen neuen Thread zu starten.",
   "3d7a303d3e2151e2": "Wird gestartet…",
   "10f33cd033e597a3": [["environment"], " hat noch keine Projekte."],
   "a74eb96e6aa6c0f0": "Woran sollen wir arbeiten?",
@@ -1507,7 +1711,6 @@
   "1aa5cbd1d8ce8285": "Merge-Optionen",
   "17f5121169a348db": "Stack-Abfrage wiederholen",
   "33bc2aeaf6694cf8": "Stack",
-  "2d73953823ca7484": [["position"], " von ", ["total"]],
   "aef142f9fb3c59c7": [["position"], " von ", ["total"], " · gespeichert"],
   "2966a0d97a92dcbe": "Aktuell",
   "0c3d9c3a59106e4d": [
@@ -1516,7 +1719,6 @@
     ". Öffne eine Ebene, um sie zu reviewen oder den Stack über diese Ebene zu mergen."
   ],
   "aab252b6f21fd9e3": "Bearbeiten",
-  "a23adc330fb9a3a3": "Weniger anzeigen",
   "c269e209043238c5": "Mehr anzeigen",
   "9ff8fea51677383d": "Checks abgeschlossen",
   "157fff4c984665e4": "Checks fehlgeschlagen",
@@ -2101,9 +2303,9 @@
   "2db0c95613f59c24": "App",
   "8e6c40ede6a0d64d": [
     ["product"],
-    " for Android, built on NitroUI. It shares ",
+    " für Android, gebaut mit NitroUI. Es teilt ",
     ["package"],
-    " with the other clients."
+    " mit den anderen Clients."
   ],
   "32aa10fee0fdcaeb": [
     ["product"],
@@ -2121,7 +2323,7 @@
   "db330a304b3c7a17": "Nicht verbunden",
   "f642a2c310cf519a": "Geleert.",
   "cb3de01825167957": "Der Cache konnte nicht geleert werden.",
-  "bb9c3e90a29d5145": "This device caches each environment's thread list, opened threads and server config in the app cache directory so threads paint before they load. Clearing it keeps your environments, sign-ins and settings; the cache refills as you use the app. Android may also clear it when storage runs low.",
+  "bb9c3e90a29d5145": "Dieses Gerät speichert die Thread-Liste, geöffnete Threads und die Serverkonfiguration jeder Umgebung im App-Cache-Verzeichnis, damit Threads angezeigt werden, bevor sie laden. Beim Leeren bleiben deine Umgebungen, Anmeldungen und Einstellungen erhalten; der Cache füllt sich bei der Nutzung wieder. Android kann ihn auch leeren, wenn der Speicher knapp wird.",
   "fc4c03fcf791c13d": [
     "Dieses Gerät speichert die Thread-Liste jeder Umgebung, geöffnete Threads und die Server-Konfiguration unter ",
     ["path"],
@@ -2134,33 +2336,31 @@
   "4b2bd36b3e5f58d9": "Alle Cache-Daten löschen",
   "811c1bfb99017709": "Erneut tippen, um den Cache aller Umgebungen zu leeren",
   "e6a12b29a5c2e085": "Pakete suchen",
-  "d284f7d1d22fd454": "This app's direct dependencies, bundled native libraries, and fonts. Select any package to read its license notice.",
-  "79c64e09a4ca4087": "No licenses match that search.",
-  "d9eefb80ec6ca9b2": "This license notice is unavailable.",
-  "4fa0e35cea153c02": "Project source",
+  "d284f7d1d22fd454": "Die direkten Abhängigkeiten, gebündelten nativen Bibliotheken und Schriften dieser App. Wähle ein Paket, um seinen Lizenzhinweis zu lesen.",
+  "79c64e09a4ca4087": "Keine Lizenzen entsprechen dieser Suche.",
+  "d9eefb80ec6ca9b2": "Dieser Lizenzhinweis ist nicht verfügbar.",
+  "4fa0e35cea153c02": "Projektquelle",
   "e2b627ac127b8f23": ["Der Server hat Status ", ["status"], " zurückgegeben."],
   "f1717c61ed32a017": "Die Seite konnte nicht geladen werden.",
   "c6b699978e3dfc11": "Die rechtlichen Dokumente konnten nicht geladen werden",
-  "0b069aa27d11360d": "Erneut versuchen",
   "ca49803f0ea85df9": "Verbindungsdiagnose",
   "529a904149d3529b": [
-    "When the app connects to a computer through ",
+    "Wenn sich die App über ",
     ["product"],
-    ", it records how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
+    " mit einem Computer verbindet, zeichnet sie auf, wie lange jeder Schritt gedauert hat, den Fehlertyp, eine ID für diese App-Sitzung und die App-Version. Traces enthalten nie deine Threads, Prompts oder deinen Code."
   ],
   "ae81653f020635c8": "Verbindungs-Traces senden",
   "16f7045d6e848fd9": "Abstürze beim Start",
-  "f10fcce752292110": "Reading crash log…",
+  "f10fcce752292110": "Absturzprotokoll wird gelesen…",
   "02a6498aa557646c": "Keine Abstürze beim Start",
   "551565c1486bab13": "In den letzten 7 Tagen ist die App beim Start nicht abgestürzt.",
   "21909c9df33e218b": "Aktionen",
-  "45ec6d84fb794278": "Paste or share the report into a GitHub issue. It contains the app version, the JavaScript error message, and the component stack. Error messages can quote values from the app, so read it over before sharing.",
-  "f0f10661820bdfea": "Kopiert",
+  "45ec6d84fb794278": "Füge den Bericht in ein GitHub-Issue ein oder teile ihn dorthin. Er enthält die App-Version, die JavaScript-Fehlermeldung und den Komponenten-Stack. Fehlermeldungen können Werte aus der App zitieren, also lies ihn vor dem Teilen durch.",
   "b2f86b4d505ef0ab": "Absturzbericht kopieren",
-  "6aadf8f63ee2f29a": "Share crash report",
-  "99f461386ef60b26": "Preparing report…",
-  "5fa7273019fa7f27": "Clear crash log",
-  "0bb9ca714b49888b": "Tap again to clear startup crashes",
+  "6aadf8f63ee2f29a": "Absturzbericht teilen",
+  "99f461386ef60b26": "Bericht wird vorbereitet…",
+  "5fa7273019fa7f27": "Absturzprotokoll löschen",
+  "0bb9ca714b49888b": "Erneut tippen, um Startabstürze zu löschen",
   "ce72ce4c1861d847": "Frame-Ruckler",
   "c1dbf43fec2363f8": "Zeichnet jeden Frame auf, der die Bildwiederholung des Displays verpasst, samt der dabei gebauten Listenzeilen. Hält den Bildschirm währenddessen auf 120 Hz, also schalte es danach aus.",
   "76a5f9b1743dffc2": "Frame-Ruckler aufzeichnen",
@@ -2202,15 +2402,15 @@
   "f2bd0a5c158efcdc": "DM Sans",
   "c62674929e46b540": "MesloLGS NF",
   "91505e58f9c298f2": "Enthält Nerd-Font-Symbole",
-  "ee87bc51004c46d0": "Text preview",
-  "af6e57d78920b33c": "Chat messages, headings, and prose scale with this size and typeface.",
+  "ee87bc51004c46d0": "Textvorschau",
+  "af6e57d78920b33c": "Chatnachrichten, Überschriften und Fließtext passen sich an diese Größe und Schriftart an.",
   "07b88f0e514ec75b": "Farbschema",
   "8892e553d5365d77": "Designs",
   "c6839141901ad51e": "Navigation",
   "f9881573052f2f43": "Schwebende Navigation mit separater Schaltfläche zum Verfassen.",
   "ca84d713416648b5": "Standard-Navigationsleiste und Seitenleiste von Android.",
   "9ef3a733ac26bb62": "Tool-Aufrufe im Chat",
-  "f81a46ae2bdf1781": "Hide the commands, edits, and searches agents run. Hide successful keeps failures. Zen shows only final answers. Approvals, questions, and errors always show.",
+  "f81a46ae2bdf1781": "Die Befehle, Bearbeitungen und Suchen ausblenden, die Agenten ausführen. „Erfolgreiche ausblenden“ behält Fehler. „Zen“ zeigt nur endgültige Antworten. Genehmigungen, Fragen und Fehler werden immer angezeigt.",
   "55aec29d7cfee3b8": "Text",
   "f4ae9e9654a0e0dc": "Textgröße",
   "0fd6203341cdd1b0": [["size"], " pt"],
@@ -2330,11 +2530,17 @@
   "7f5cfe1a85fac4f2": "Verbinde diese Umgebung, um sie zu verwalten.",
   "3506f333d9e42368": "Diese Verbindung hat keine Berechtigung, die Umgebung zu verwalten.",
   "4b600395ccdec9fc": "Verbindung",
+  "58781dc210c29b9b": "Anheften",
+  "7e5ae6b7615b70f6": "Angeheftete Umgebungen stehen in der Umgebungsauswahl oben.",
   "3bc87e304318762a": "Die Aktion konnte nicht abgeschlossen werden. Versuch es erneut.",
   "7f209eb6bb209579": "Routen",
   "f162c234def3ab67": "In dieser Reihenfolge versucht. Füge eine Route hinzu, indem du diese Umgebung erneut mit einem Link aus einem anderen Netzwerk koppelst.",
   "d6d44db75e57322b": "In Verwendung",
   "40f2237f3d34185f": "Anmeldung abgelehnt",
+  "e0714695efb14842": "automatisch gefunden",
+  "7277ba8fdbec9bf4": "direkt gekoppelt",
+  "ef47854ab3206640": "Wird gekoppelt…",
+  "38d7dab5d4d934bd": "Direkt koppeln",
   "56a8ce1ec65b9995": ["Auf ", ["version"], " aktualisiert."],
   "33568e1ec527ca9b": "Wird neu gestartet und neu verbunden…",
   "b87311431b699e09": "Update wird installiert…",
@@ -2377,7 +2583,12 @@
   "0c642bfe7530bfda": "Wenn du darum bittest, siehst du einen kurzen Bericht und sendest ihn, wenn du zustimmst.",
   "7649181bd2173f19": "Automatisch",
   "1c3550ca6f3e631a": "Agenten melden auch selbstständig Probleme mit Up.computer, auf die sie stoßen.",
+  "6274c9c302ffafc6": "Seitenleiste",
+  "305873990baf4738": "Threads in der Seitenleiste in Projektordnern gruppieren. Angeheftete Threads bleiben oben, Zurückgestellte und Erledigte bleiben unter den Ordnern.",
+  "ccc1e5c173b087a2": "Schlichte Seitenleiste (nach Projekt gruppieren)",
   "7f4410b72f4ab572": ["Beta: ", ["feature"]],
+  "2f50aa20dc2b1bf0": "Thread-Gruppen",
+  "af6b4f3907152a1f": "Hält zusammengehörige Threads eines Rechners in der Thread-Liste zusammen, auch mit Threads aus anderen Projekten und von anderen Rechnern. Seine Agenten können Gruppen lesen und ändern. Schalte es für jeden Rechner ein. Gruppen erstellst und bearbeitest du im Web oder auf dem Desktop.",
   "1c1929d5704758d3": "Verknüpfte Umgebungen",
   "c7bf5f50c9f01bd4": "Lass Agenten auf einem Rechner auf deinen anderen Rechnern arbeiten und deren Agenten auf ihm. Schalte es für jeden Rechner ein. Solange es aus ist, startet nichts Neues über eine Verknüpfung; laufende Aufgaben werden beendet.",
   "eaa192350a5a77de": "Schneller Worktree-Checkout",
@@ -2386,7 +2597,7 @@
   "e16a9dad2a2b646f": "Verbinde eine Umgebung, um ihre Betas auszuprobieren.",
   "115808deb6cce3ae": "Beta: Agenten-Feedback",
   "0679c5c182b11ff5": ["Beta: Agenten-Feedback · ", ["label"]],
-  "2e9a0d339c3466d9": "The bottom bar shows the first three enabled sections alongside Settings. Remaining sections appear at the top of Settings. Hidden sections appear only here. Settings always stays last. Saved on this device.",
+  "2e9a0d339c3466d9": "Die untere Leiste zeigt die ersten drei aktivierten Bereiche neben den Einstellungen. Weitere Bereiche erscheinen oben in den Einstellungen. Ausgeblendete Bereiche erscheinen nur hier. Einstellungen bleibt immer an letzter Stelle. Auf diesem Gerät gespeichert.",
   "55e1dbf06069a49a": "Tab-Reihenfolge",
   "2d1af586539c9b77": "Ausgeblendet",
   "4679260d9418bfce": ["Tab ", ["position"]],
@@ -2443,7 +2654,6 @@
   ],
   "63b1d0d5fac389c6": "Live-Aktivitäten nicht verfügbar",
   "afe11ecd36dac56f": "Updates zur Agentenaktivität konnten nicht aktiviert werden.",
-  "d54834c9ff78cc32": "Updates zur Agentenaktivität konnten nicht deaktiviert werden.",
   "8550992440d452e9": "Live-Updates der Agenten",
   "6d63f6013a39f986": "Laufende Agentenaktivität",
   "776b65760a83bf16": "Live-Aktivitäten-Updates",
@@ -2481,10 +2691,11 @@
   ],
   "10de548c96c85de5": "Eingabetaste",
   "de336a36ed3702e1": "Gilt für das Eingabefeld, wenn eine Hardware-Tastatur verbunden ist.",
-  "6fd8b0f580e69288": "Shortcuts",
-  "3dd3065dbcc29dd1": "Open command palette",
-  "3c5d787d0d7f483a": "Jump to thread",
-  "20651692094c6a10": "Next machine",
+  "6fd8b0f580e69288": "Tastenkürzel",
+  "3dd3065dbcc29dd1": "Befehlspalette öffnen",
+  "80cd3498537b75c5": "Befehlspalette",
+  "3c5d787d0d7f483a": "Zu Thread springen",
+  "20651692094c6a10": "Nächster Rechner",
   "e98b74aba820f414": "Nach Repository gruppieren",
   "ce4805a94237702f": "Gleiche Repositorys erscheinen als ein Projekt.",
   "fb8cee9666e6d0f8": "Nach Repository-Pfad gruppieren",
@@ -2495,8 +2706,7 @@
   "2d305326dda2e5da": "Systemstandard",
   "dc07aa37cbf0c321": "Projektgruppierung",
   "8350874538c8d96b": "Wird von Einstellungen → Projekte verwendet.",
-  "6274c9c302ffafc6": "Seitenleiste",
-  "b7b0662e634f2b0f": "Fold working and monitoring threads into a Working section. They return to the top of the list when they need you. While this is on, active threads are ordered by time and cannot be moved.",
+  "b7b0662e634f2b0f": "Laufende und überwachende Threads im Bereich „In Arbeit“ bündeln. Sie rücken in der Liste wieder nach oben, sobald sie dich brauchen. Solange das aktiv ist, werden aktive Threads nach Zeit sortiert und können nicht verschoben werden.",
   "557a6e22489fb58d": "Bereich „In Arbeit“",
   "bd96d1be6b0a3e4e": "Neue Threads",
   "9b342b6e545956b2": "Letztes Projekt verwenden",
@@ -2507,6 +2717,9 @@
   "4f45df35356752d3": "Deine Nachricht erreicht den Agenten sofort und ändert, woran er arbeitet.",
   "c6b68b5251170cac": "Während der Agent läuft",
   "d0d51de28c6c1199": "Langes Drücken auf Senden, das einmalig die andere Option verwendet, ist noch nicht verfügbar.",
+  "5963543c7c6a2c47": "Haptik",
+  "b5db608b982cf547": "Haptik beim Streaming",
+  "83b0225b2d79b155": "Vibrieren, während Antworten gestreamt werden.",
   "b752d257b98e76e8": "Git-Repository",
   "bf3283f05a785a2d": "Ordner",
   "e9e59cea46148bff": "Fehlt",
@@ -2582,14 +2795,14 @@
   "d2c60c72dce56502": "Anmelden",
   "e0aa6fd386bfdbbc": "Neuer Thread bei jeder Ausführung",
   "8ff45796457632f4": ["Thread ", ["id"]],
-  "5d6900d755d9f5f0": "Open a scheduled task form first.",
+  "5d6900d755d9f5f0": "Öffne zuerst ein Formular für eine geplante Aufgabe.",
   "d29e9f753448b92b": "Fetcht den Basis-Branch und startet den Worktree von dessen Remote.",
   "1d682d16a7fd7437": "Dieses Projekt ist nicht mehr verfügbar.",
-  "715e17fded39a77a": "No branches found",
+  "715e17fded39a77a": "Keine Branches gefunden",
   "1a1bbef01a4c2aaf": "Ziel",
   "e11ff5af2803aa84": "Threads durchsuchen, auch ältere",
-  "c86301c5839b837a": "Continue one thread",
-  "61e1c641d5d79afa": "Fresh session in one thread",
+  "c86301c5839b837a": "Einen Thread fortsetzen",
+  "61e1c641d5d79afa": "Neue Sitzung in einem Thread",
   "ef53234e7822c472": "Verbinde eine Umgebung, um geplante Aufgaben anzusehen und zu erstellen.",
   "fa68c8daf15dc314": [["schedule"], " · Pausiert"],
   "c7679da7fa17d936": [["schedule"], " · ", ["nextRun"]],
@@ -2635,7 +2848,7 @@
   "73c678900f43eb97": "Ausführungen teilen sich einen Thread, jeweils in einer neuen Sitzung ohne den Kontext früherer Ausführungen. Die erste Ausführung startet den Thread. Beim Löschen des Threads wird auch diese Aufgabe gelöscht.",
   "5e40373706a2f8cd": "Ausführungen teilen sich einen Thread, jeweils in einer neuen Sitzung ohne den Kontext früherer Ausführungen. Beim Löschen des Threads wird auch diese Aufgabe gelöscht.",
   "fddf6f29e93f6aaa": "Diese Verbindung kann geplante Aufgaben ansehen, aber nicht ändern.",
-  "dd1bbc8d91f28cf0": "This environment is disconnected. Reconnect before saving.",
+  "dd1bbc8d91f28cf0": "Diese Umgebung ist getrennt. Verbinde sie erneut, bevor du speicherst.",
   "54a91ff60df73f67": "Läuft auf",
   "d4edf5fdae30568c": "Aufgabe",
   "1381f649a54865d2": "Name",
@@ -2644,7 +2857,7 @@
   "386970de589b9a12": "Was soll der Agent jedes Mal tun?",
   "0311ab4e64a48fbf": "Kontext",
   "614cb7779d6932a5": "Keine Projekte verfügbar",
-  "77a5a402f217da4b": "Permissions",
+  "77a5a402f217da4b": "Berechtigungen",
   "77a5ed2fca169850": "Ausführungen gehen an",
   "cdb305d7c5065a39": "Thread",
   "9d1b5fc49478c312": "Wird bei der ersten Ausführung gestartet",
@@ -2756,15 +2969,15 @@
     ". Leer lassen für kein Präfix."
   ],
   "b61b6fd318d4cd4c": "Kein Präfix",
-  "ac0bb99e78eb6a77": "Save prefix",
-  "6694fc0d5c150db5": "Append instructions to the naming prompt.",
+  "ac0bb99e78eb6a77": "Präfix speichern",
+  "6694fc0d5c150db5": "Anweisungen an den Prompt für die Namensgebung anhängen.",
   "b8a24f3edd6bceda": "Gemischt. Gib Anweisungen für alle ausgewählten Ziele ein.",
   "44ee1be42114cad0": [
     "Verwende ",
     ["prefix"],
     ", gefolgt von der Issue-ID und einer kurzen Beschreibung."
   ],
-  "4852645639b5285a": "Save instructions",
+  "4852645639b5285a": "Anweisungen speichern",
   "2766377be360c044": "Einstellungen konnten nicht gespeichert werden",
   "1a4a8e845b1c3a17": "Wähle ein Projekt mit einem Checkout in einer verbundenen Umgebung.",
   "fcfd9931dae568c4": "Verbinde eine Umgebung, um ihre Einstellungen zu ändern.",
@@ -2775,9 +2988,9 @@
     " ansehen, aber nicht ändern."
   ],
   "139f2f9796aca470": [
-    "Some settings are managed by ",
+    "Einige Einstellungen werden von ",
     ["organizations"],
-    " and cannot be changed here."
+    " verwaltet und können hier nicht geändert werden."
   ],
   "3a062e698b951ddc": "Projekt nicht verfügbar",
   "7f82a2bdd249e4f9": "Standards verwenden",
@@ -2795,9 +3008,9 @@
   "c3f360650bc87130": "Automatisch erledigen",
   "b30df6c651944a20": "Gemergte Threads automatisch erledigen",
   "2cbe9321e5d8acd4": "Inaktive Threads automatisch erledigen",
-  "0aa9a814847ee5cd": "Inactive days",
+  "0aa9a814847ee5cd": "Inaktive Tage",
   "330452831840724c": "Umgebungsübergreifend",
-  "3a974b8cdd5bd597": "Auto-settle defaults differ",
+  "3a974b8cdd5bd597": "Standards für automatisches Erledigen unterscheiden sich",
   "5c596848e31e0797": "Standards für automatisches Erledigen anwenden",
   "e2c145d54ad3df58": "Agenten-Credits beim Mergen entfernen",
   "a3fb8ed4e97fd182": "Erkannte Agenten-Credits aus Merge- und Squash-Nachrichten entfernen, sofern der Host das unterstützt; menschliche Co-Autoren bleiben erhalten. Gilt auch für Auto-Merge. Ausgenommen sind Merge-Queues, Stack-Merges und bestehende Commits.",
@@ -2834,7 +3047,7 @@
   "2dbf1c7e4745f022": "verbindungen",
   "9689e15f797be904": "koppeln",
   "e1bd85c4f298dc02": "umgebung hinzufügen",
-  "b7fb5519c4fee282": "remote",
+  "b7fb5519c4fee282": "Remote",
   "09c824c2dfe2fb8c": "Benachrichtigungen",
   "5de16c52eebfced6": "push",
   "5cd5f0f321150acb": "benachrichtigungen",
@@ -2847,27 +3060,27 @@
   "4d9995da2f4bc2dc": "projekte gruppieren",
   "691d33ebe4725a4e": "organisation",
   "fd51645cde0e6cce": "bereich in arbeit",
-  "92d59673ade785d3": "use last project",
+  "92d59673ade785d3": "letztes projekt verwenden use last project",
   "f5de81fe9637381f": "neue threads",
   "188778c40233720d": "design",
   "43d902dbe42420e5": "dunkler modus",
   "5f26aef235acd5f7": "heller modus",
   "0103d4f8f8979b54": "farben",
-  "7b45dbcf50a8207a": "tool calls",
+  "7b45dbcf50a8207a": "tool-aufrufe werkzeugaufrufe tool calls",
   "721def379cf8e9e4": "zen",
-  "c4ee23c8024d9ba1": "font",
+  "c4ee23c8024d9ba1": "schriftart font",
   "97fee875c99d8eaf": "textgröße",
-  "11cb5459b77fda28": "code size",
+  "11cb5459b77fda28": "codegröße code size",
   "561e086ad1cd4960": "zeilenumbruch",
-  "77072a4b6cb262b4": "terminal size",
+  "77072a4b6cb262b4": "terminalgröße terminal size",
   "66e03177c1329f70": "Thread-Liste",
   "3e329da54aafd2e2": "anpassen",
   "0e1cd5ee92d5ed0c": "Layout",
-  "408d9b5a26f442ea": "row layout",
+  "408d9b5a26f442ea": "zeilenlayout row layout",
   "35434155d8f79898": "seitenleiste",
   "632bb9aa6f51568a": "Karte",
   "67a361bd7daa857e": "Branch",
-  "b2be01ab9cd39f49": "worktree",
+  "b2be01ab9cd39f49": "Worktree",
   "b3fbb70881591bcc": "Projektname",
   "e4a4479ddf39a081": "umgebung",
   "49e19ccac406b144": "Rechner",
@@ -2876,21 +3089,25 @@
   "951f03c1893551ea": "Anbieter",
   "b11b50911cfd025d": "Agenten",
   "517bce632fda3004": "Subagenten",
-  "362e364a5e90281f": "spacer",
+  "362e364a5e90281f": "abstand spacer",
   "543dbea675886ae9": "ausblenden",
   "4b115c9985529af1": "Zeilenhöhe",
-  "a767e7723bf50c59": "density",
+  "a767e7723bf50c59": "dichte density",
   "b8bb7c3bbe8631d1": "Tableiste",
-  "ee30bebc98b8ed97": "tab bar",
+  "ee30bebc98b8ed97": "tableiste tab bar",
   "caca33642c7a381d": "tab-reihenfolge",
-  "16527af12fd41976": "bottom tabs",
-  "c7b50f76847131da": "hide tab",
-  "7ed2027465e3ed51": "issues tab",
+  "16527af12fd41976": "untere tabs bottom tabs",
+  "c7b50f76847131da": "tab ausblenden hide tab",
+  "7ed2027465e3ed51": "issues-tab issues tab",
   "009cca2f3dd7fb4d": "Chat",
   "4089d455429d86eb": "folgenachrichten",
   "b20b211e83d282ce": "warteschlange",
   "70e10e8240b25752": "umlenken",
   "29af836a9813fd87": "während der agent läuft",
+  "d10ff70f121a7296": "Haptik",
+  "b81bb062c27f461b": "Haptik beim Streaming",
+  "a1c25237e923958d": "Vibration",
+  "0a118e17be80ac33": "vibrieren",
   "fabf341453338782": "Tastatur",
   "962bf4b27886035b": "eingabetaste",
   "2820e65c890f459c": "nachricht senden",
@@ -2936,6 +3153,9 @@
   "1c6dd8b2bd4bc368": "wach halten",
   "65be55ab7a5695a0": "Labs",
   "6200e29a6517a89e": "beta",
+  "d8869422c5aa73ba": "schlichte Seitenleiste",
+  "389e6062b31e2e28": "nach Projekt gruppieren",
+  "d9de4536f5f3e2f0": "Projektordner",
   "90e1ef609e516583": "verknüpfte umgebungen",
   "ff10e831e3611536": "schneller worktree-checkout",
   "fcac476519a8afec": "agenten-feedback",
@@ -2944,8 +3164,8 @@
   "6242a11a71a13faf": "client-speicher",
   "4f9fe492d32c6974": "cache",
   "1cccc8d7714fb9e6": "diagnose",
-  "165bf49ab838b0a0": "crash log",
-  "e0ab8426cc7201cd": "connection traces",
+  "165bf49ab838b0a0": "absturzprotokoll crash log",
+  "e0ab8426cc7201cd": "verbindungs-traces connection traces",
   "73672a131f583005": "rechtliches",
   "fcb54082db0cc3b1": "datenschutz",
   "d6707b91ee1c9dbe": "nutzungsbedingungen",
@@ -3045,6 +3265,26 @@
   "94faa9bf76c95da8": ["Verknüpft ", ["date"]],
   "d72c13c30407b66f": "Verwalteter Tunnel",
   "e05efae41456075d": "Nur Aktivitätsveröffentlichung",
+  "f86e7e678621647e": "Rechner konnte nicht hinzugefügt werden",
+  "8b883c038d6b98a6": "Rechner konnte nicht abgelehnt werden",
+  "c8b8bfa02ce2575d": "Rechner, die beitreten möchten",
+  "9a4c4e1a10272353": [
+    "Gemeldet: ",
+    ["platform"],
+    " ",
+    ["arch"],
+    ", ",
+    ["product"],
+    " ",
+    ["version"]
+  ],
+  "e126665a344fb619": ["Gesehen aus ", ["observed"]],
+  "ae12614ead202764": ["Angefragt ", ["time"]],
+  "7edc09b5a4d33940": "Füge ihn nur hinzu, wenn der Rechner diesen Code anzeigt.",
+  "e302302d2510a1fc": "Warten auf die Verbindung des Rechners",
+  "b62ac288a6997417": "Der Schlüssel dieser Anfrage passt nicht. Lehne sie ab.",
+  "f574e91662aef3a8": "Ablehnen",
+  "01a419e11bbdf6df": "Rechner hinzufügen",
   "899d14ca4313cbfc": "Der Server konnte nicht abgemeldet werden.",
   "c99e8d1021a90ea8": "Server konnte nicht abgemeldet werden",
   "6f56ff5d7cff7b06": [["message"], "\n\nTrace-ID: ", ["traceId"]],
@@ -3067,11 +3307,11 @@
   "531e92cd18322177": "Wird abgemeldet…",
   "ccea560ea29dcb76": "Registrierte Server",
   "42ab8bd084473b95": "Verbindungen auf diesem Gerät werden in den Einstellungen verwaltet.",
-  "a7a73f7a39f6790a": "One line",
-  "68a4c492229c25be": "Wrap to two lines",
+  "a7a73f7a39f6790a": "Eine Zeile",
+  "68a4c492229c25be": "Auf zwei Zeilen umbrechen",
   "410063bc7b926619": "Symbol und Name",
   "195f45e34fcbb18e": "Nur Symbol",
-  "b647f53a6b1b9128": "Icon",
+  "b647f53a6b1b9128": "Symbol",
   "75ade74292559f5e": "Oben",
   "0406a08168fb1f93": "Mitte",
   "a115c2a37255cde3": "Unten",
@@ -3079,22 +3319,22 @@
   "21a55baa48b25330": "Workstation",
   "13bd2f6aaa42b18b": "Studio-Mac",
   "a5a2854d7f3271de": "Zufällig",
-  "14860e8cd952d1ca": "Move left",
-  "fd3cae74f96bbb15": "Move right",
-  "5494c0c76b288c83": ["Move to ", ["line"]],
-  "a5c5e9a93731c110": "Remove spacer",
-  "6f46d1e4a4a928c3": "Hide",
+  "14860e8cd952d1ca": "Nach links",
+  "fd3cae74f96bbb15": "Nach rechts",
+  "5494c0c76b288c83": ["Nach ", ["line"], " verschieben"],
+  "a5c5e9a93731c110": "Abstand entfernen",
+  "6f46d1e4a4a928c3": "Ausblenden",
   "a13bc493a12e15a3": "Vorschau",
   "5ad5aa4104cfe16f": "Mehrere Umgebungen",
   "0d53796ea75b937d": "Eine Umgebung",
-  "c68cec0232ee1b47": "Layout",
-  "3148c58704cd8838": "Tap any item to move it between lines, reorder it, or change its style.",
-  "847b42ce4976b73a": "No hidden items",
-  "041fe556d6c3aed9": "Empty",
+  "c68cec0232ee1b47": "Anordnung",
+  "3148c58704cd8838": "Tippe auf ein Element, um es zwischen Zeilen zu verschieben, neu anzuordnen oder seinen Stil zu ändern.",
+  "847b42ce4976b73a": "Keine ausgeblendeten Elemente",
+  "041fe556d6c3aed9": "Leer",
   "fd31bcfde2acb452": "Abstand hinzufügen",
   "3d34e58fcc4397f3": "Zeilenhöhe",
   "51b6768e2444e508": "An jeden Thread anpassen",
-  "52d8225fa570dd7e": "Same height",
+  "52d8225fa570dd7e": "Gleiche Höhe",
   "1ae0f59f32d82ff4": "Auf Standard zurücksetzen",
   "808b3a9d2407bcf3": "Kabelgebunden",
   "d9c969ed5c516772": "Sonstige kabelgebundene",
@@ -3131,7 +3371,7 @@
     ["environment"],
     " hinzu"
   ],
-  "a30f97d7f85ecb99": "Selected",
+  "a30f97d7f85ecb99": "Ausgewählt",
   "de8c535b20542f32": "Vergessen",
   "c067130b3f0daf9d": [["title"], " vergessen"],
   "4c038f36c3acf7ca": ["Methode auf ", ["environment"]],
@@ -3142,8 +3382,8 @@
   "b9ae8ebd3b9b0fa2": "Audio bleibt auf diesem Gerät und wird hier transkribiert.",
   "c632156df451dfc8": "Zuvor ausgewählte Umgebung",
   "cf7b299d62d7e728": "Nicht mehr gekoppelt",
-  "98bc1a76b6820fb6": "On-device transcription is not available on this device. Choose a connected environment above to transcribe with a local server model or a cloud provider.",
-  "c02995cbae1365a0": "Dictation on this device needs iOS 26 or later, a supported device, and a supported language. Choose a connected environment above to transcribe on a server or cloud provider.",
+  "98bc1a76b6820fb6": "Transkription auf dem Gerät ist auf diesem Gerät nicht verfügbar. Wähle oben eine verbundene Umgebung, um mit einem lokalen Servermodell oder einem Cloud-Anbieter zu transkribieren.",
+  "c02995cbae1365a0": "Diktieren auf diesem Gerät erfordert iOS 26 oder neuer, ein unterstütztes Gerät und eine unterstützte Sprache. Wähle oben eine verbundene Umgebung, um auf einem Server oder bei einem Cloud-Anbieter zu transkribieren.",
   "52b49895273b823e": "Mikrofonzugriff",
   "73e8f5b4ef64f915": "Erlaube den Mikrofonzugriff, um aufzunehmen und deine Mikrofone zu sehen.",
   "1af77ca9175754fc": [
@@ -3153,8 +3393,8 @@
   ],
   "71ed2e273170fb9a": "Mikrofonzugriff erlauben",
   "8826d571202a4a94": "Bevorzugte Reihenfolge",
-  "62f9788402a6a6eb": "Voice input uses the first connected microphone in this list. Tap a row to reorder it. A wired or Bluetooth microphone is added by name when detected or used; swipe left on a named microphone to forget it.",
-  "4e85a11ace639888": "Detect connected microphones",
+  "62f9788402a6a6eb": "Die Spracheingabe nutzt das erste verbundene Mikrofon in dieser Liste. Tippe auf eine Zeile, um sie neu anzuordnen. Ein kabelgebundenes oder Bluetooth-Mikrofon wird mit Namen hinzugefügt, sobald es erkannt oder verwendet wird. Wische auf einem benannten Mikrofon nach links, um es zu vergessen.",
+  "4e85a11ace639888": "Verbundene Mikrofone erkennen",
   "9eb02ae37e08e478": [
     ["provider"],
     " listet ",
@@ -3162,7 +3402,7 @@
     " nicht mehr. Das Diktieren bleibt aus, bis du ein anderes Modell wählst."
   ],
   "3dd684fce2f7fd48": "Transkriptionsmodelle durchsuchen",
-  "03d9a1d805e28e75": "No transcription model matches.",
+  "03d9a1d805e28e75": "Kein Transkriptionsmodell passt.",
   "7a656abfe379ae42": [
     [
       "count",
@@ -3210,12 +3450,12 @@
   "34cee2928e7ad757": "Transkriptionsmodelle werden geladen…",
   "e1a304bf7c2b8eb1": "API-Schlüssel",
   "4e4c434d64935a3a": "Wert",
-  "428d92940f992eef": "API key entered · Tap to edit",
-  "d4865d642a47cb99": "Replace saved API key",
-  "3bb51add3e84fb82": "Enter API key",
+  "428d92940f992eef": "API-Schlüssel eingegeben · Zum Bearbeiten tippen",
+  "d4865d642a47cb99": "Gespeicherten API-Schlüssel ersetzen",
+  "3bb51add3e84fb82": "API-Schlüssel eingeben",
   "57625397fb49833e": [["provider"], "-API-Schlüssel"],
-  "5b10a3dbb23c1e15": "Use key",
-  "fc5c2fb72e2a45ce": "Secret reference",
+  "5b10a3dbb23c1e15": "Schlüssel verwenden",
+  "fc5c2fb72e2a45ce": "Secret-Referenz",
   "ce4909f67777a0e7": [
     "Bitte einen Administrator, einen ",
     ["provider"],
@@ -3258,10 +3498,10 @@
   "fc230b458d2e6847": ["Kein ", ["channel"], "-Release gefunden."],
   "eef2e73fa6620cea": "vom Markdown-Fork festgelegt",
   "5da8957fc626070a": ["in ", ["module"], " eingebunden"],
-  "eb98e651a49c646d": "bundled native library",
-  "ef54905141390481": "bundled on Android",
+  "eb98e651a49c646d": "mitgelieferte native Bibliothek",
+  "ef54905141390481": "unter Android mitgeliefert",
   "6ab64ac5ef3524e8": "Der gescannte QR-Code enthielt keine Kopplungs-URL.",
-  "7437bb452487e077": [["branch"], " · from origin"],
+  "7437bb452487e077": [["branch"], " · von origin"],
   "dacb40d170b2af7d": "Jeden Tag",
   "d1a4bc08377537c4": "Werktags",
   "3ee11581d8862b41": "Tage wählen",
@@ -3439,6 +3679,7 @@
   "a8073ccc0a20aa58": "Wähle eine Textstelle aus, die du in deiner Antwort zitieren möchtest.",
   "3f4b0e3156bf9719": "Kein zitierbarer Text in dieser Nachricht.",
   "dd49d96a064a7fc3": "In Antwort zitieren",
+  "56ef974c72b05473": "Foto aufnehmen",
   "9291d0f6e8eeb956": "Fotomediathek",
   "bff221736dc3a885": "Dateien auswählen",
   "cfa7bb72203c70a8": "Anhang hinzufügen",
@@ -3576,6 +3817,14 @@
   "46537f0d9f731ba8": "Die Anmeldeseite konnte nicht geöffnet werden.",
   "26b95e1b582381ed": "Erlaube den Zugriff in deinem Browser. Danach öffnet er eine Seite, die vielleicht nicht lädt: Kopiere die Adresse dieser Seite und füge sie hier ein.",
   "08ace06c89b1257e": "Anmeldung abschließen",
+  "da64789fe051c23a": "Datei",
+  "59663bc2895bd020": "Thread nicht gefunden",
+  "c7e754bdace59255": ["Er wurde vielleicht gelöscht oder ist nicht auf ", ["environment"], "."],
+  "9950fe1527269349": "Umgebung nicht hinzugefügt",
+  "1ff116090cdf42cb": "Füge sie hinzu, um diesen Thread zu öffnen.",
+  "3751256d2cd6d469": "Vollständigen Pfad kopieren",
+  "a8d56811af708de0": "Relativen Pfad kopieren",
+  "dc739255cb39d311": "Im Dateibetrachter öffnen",
   "9fe86c1eda93d28b": ["Bild nicht verfügbar. ", ["detail"]],
   "b0869ddd3f0cf8c2": "Diese Verbindung kann keine Dateien des Hosts lesen. Kopple erneut mit einem neuen Link, um sie anzuzeigen.",
   "bd07c6957afd1119": "Arbeit des Subagenten konnte nicht geladen werden.",
@@ -3836,6 +4085,7 @@
     ]
   ],
   "46215f972e430c49": "Gast",
+  "31bba4f1e8eedc76": "Nachrichten werden synchronisiert…",
   "6852a074969dc277": "Noch keine Unterhaltung",
   "6b6c65f2ed1d5b86": "Bitte den Agenten, das Repository zu untersuchen, einen Befehl auszuführen oder den aktiven Thread fortzusetzen.",
   "f3867dc4375508d8": "Nebenchats",
@@ -3848,14 +4098,16 @@
   "c2998382ff71411f": "Der Gesprächsverlauf bleibt im Thread. Die Dateien bleiben in ihrem aktuellen Ordner.",
   "e9500a8df9584e76": "Aktueller Ordner",
   "6984eaf8ef935d1e": "Thread verschieben",
+  "bb39394924cd6ba0": "Arbeit konnte nicht geladen werden. Tippe, um es erneut zu versuchen.",
   "db44555e00604086": ["Arbeitet seit ", ["duration"]],
   "946012c2d263ccd3": "Denkt nach",
-  "98766e54ad2d4470": "Keine Ausgabe.",
   "e49f3905197ce71b": "Ausgabe konnte nicht geladen werden.",
   "cebc83d08a9ca1ac": "Die Ausgabe ist nicht mehr verfügbar.",
   "2a114c4f5385d50d": "Ausgabe wird geladen…",
+  "98766e54ad2d4470": "Keine Ausgabe.",
   "6c7a46304d5a10a9": ["Nutzungslimit erreicht. Versuche es nach ", ["resetTime"], " erneut."],
   "1879b8ed43369156": "Nutzungslimit erreicht.",
+  "8657b4fbc05cc08e": "Google-Konto bestätigen",
   "6000c9d9d237a5f1": "Gib einen Arbeitsbereichspfad ein",
   "0cd7bc65f49511c7": "Plan im Arbeitsbereich gespeichert",
   "63dd1b5421a581ed": "Plan konnte nicht gespeichert werden",
@@ -3952,6 +4204,7 @@
   "9740d4ee4eb5763d": "Abgebrochen",
   "efb476970bebe324": "Unterbrochen",
   "9e54267112d61252": "Sonstige",
+  "47405be6479f2642": "Thread",
   "4c363d865e9f082e": "Projekt auswählen",
   "5d3ec9d6b326fe06": "Einordnung konnte nicht gestartet werden",
   "38f9abb166d8185b": [
@@ -4232,7 +4485,6 @@
     " −",
     ["deletions"]
   ],
-  "6f083128b9828423": "Alle abwählen",
   "cfcc3d020c77e1bb": "Alle auswählen",
   "04312581589c000a": "Keine geänderten Dateien zum Committen.",
   "17ba2250d62892e7": "Auf einem neuen Branch committen",
@@ -4419,8 +4671,8 @@
   "ece7c59acc26a52f": "Deltas werden aufgelöst",
   "72ff7998c0bc5796": "Dateien werden ausgecheckt",
   "f999afca00c8768e": "Stockt",
-  "1c0b60942485e277": [["organization"], " verwaltet die Updates von Up.computer."],
-  "3790963245580be2": [
+  "509dd405025c92fa": [["organization"], " verwaltet die Updates von Up.computer."],
+  "1474abba6aa0288e": [
     ["organization"],
     " verwaltet die Updates von Up.computer. Nur stabile Versionen können installiert werden."
   ],
@@ -4440,7 +4692,7 @@
     ["organization"],
     " erlaubt keine Verbindungen von anderen Geräten."
   ],
-  "9f63780fba436eaf": [
+  "18075f7bbe8fa1d3": [
     "Die Richtlinie von ",
     ["organization"],
     " erlaubt UpComputer Connect nicht."
@@ -4468,7 +4720,7 @@
   "173fdc5b4643db9d": "Auf diesem Rechner nicht installiert.",
   "844111bf06abda7b": "Benötigt Zugriff auf den Schlüsselbund, um die Cookies zu lesen.",
   "5200d1e06ba2b6af": "Kein Verschlüsselungsschlüssel in deinem Schlüsselbund. Melde dich einmal in diesem Browser an und versuche es dann erneut.",
-  "5ca851d41763ed6e": "Gib Up.computer in Systemeinstellungen → Datenschutz & Sicherheit den Festplattenvollzugriff und versuche es dann erneut.",
+  "6c56838979dc1838": "Gib Up.computer in Systemeinstellungen → Datenschutz & Sicherheit den Festplattenvollzugriff und versuche es dann erneut.",
   "0014fd338f658c7e": "Beende zuerst den Browser, damit seine Cookie-Datenbank gelesen werden kann.",
   "a9c9b92f663fa340": "Der Import aus diesem Browser ist auf dieser Plattform nicht möglich.",
   "d8429a8868b599d8": "Auf den System-Schlüsselbund konnte nicht zugegriffen werden. Stelle sicher, dass der Schlüsselbund deines Desktops läuft und entsperrt ist, und versuche es dann erneut.",
@@ -4839,6 +5091,8 @@
     ]
   ],
   "fdd298e5952bda51": "Beantworte die Frage, um Nachrichten in der Warteschlange zu bearbeiten",
+  "efe351f7ec99eea8": "Diese Antwort konnte nicht vorgelesen werden.",
+  "15dd6ee655517763": "Wiedergabe konnte nicht fortgesetzt werden.",
   "84207cfdd492fd97": "Kontext, kein Code",
   "ea21c65daf87e2cb": "Gib einen Namen für diese Ansicht ein.",
   "e904762129dd1de6": ["Verwende höchstens ", ["max"], " Zeichen."],
@@ -5742,6 +5996,26 @@
       {
         "one": ["Versucht, ", ["count"], " Nachricht zu senden"],
         "other": ["Versucht, ", ["count"], " Nachrichten zu senden"]
+      }
+    ]
+  ],
+  "209371b67b71a45f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Anmeldung ", ["count"], "-mal gestartet"],
+        "other": ["Anmeldung ", ["count"], "-mal gestartet"]
+      }
+    ]
+  ],
+  "2925966256eec475": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Versucht, ", ["count"], "-mal eine Anmeldung zu starten"],
+        "other": ["Versucht, ", ["count"], "-mal eine Anmeldung zu starten"]
       }
     ]
   ],
@@ -7063,9 +7337,9 @@
   "01072a167f10eb08": "Wird komprimiert…",
   "cd7b04b6cf312a8e": "Vor Ablauf des Caches automatisch komprimiert",
   "29996e99c60908c9": "Kontext vor dem Senden komprimiert",
-  "b4dc01021faf4127": "Verknüpfe diese Umgebung mit UpComputer Connect, um eine öffentliche URL zu erhalten.",
-  "c197c95f5ed66584": "Nur dieser Computer kann diese Adresse aufrufen. Verknüpfe UpComputer Connect für eine öffentliche URL.",
-  "656bc2938fa43ab7": "Funktioniert überall, wo die Adresse dieser Umgebung erreichbar ist, zum Beispiel über Tailscale oder deinen eigenen Proxy. Verknüpfe UpComputer Connect für eine öffentliche URL.",
+  "54b313d490bb5ef8": "Verknüpfe diese Umgebung mit UpComputer Connect, um eine öffentliche URL zu erhalten.",
+  "fdf217e0cb067874": "Nur dieser Computer kann diese Adresse aufrufen. Verknüpfe UpComputer Connect für eine öffentliche URL.",
+  "59b083b5606ddafb": "Funktioniert überall, wo die Adresse dieser Umgebung erreichbar ist, zum Beispiel über Tailscale oder deinen eigenen Proxy. Verknüpfe UpComputer Connect für eine öffentliche URL.",
   "50bf2c8a1914d74d": "Auf diesem Server nicht mehr registriert",
   "ff740b9a85183f7a": "Läuft als Teil anderer Workflows",
   "3a22d6e521b377c5": "Wird von Hand gestartet",
@@ -7101,7 +7375,7 @@
   ],
   "f2364cf2e915fb11": "Der Autorisierungsnachweis für die WebSocket-Verbindung konnte nicht erstellt werden.",
   "fa218ed09d743bea": "Deine Cloud-Anmeldung hat sich geändert. Melde dich erneut an, um die Umgebung zu autorisieren.",
-  "b333695edbedd54d": "Warte, bis die Anmeldung bei UpComputer Connect geladen ist.",
+  "bc998209cc31735a": "Warte, bis die Anmeldung bei UpComputer Connect geladen ist.",
   "84d2e00915e85ac4": "Der Autorisierungsnachweis für die Umgebung konnte nicht erstellt werden.",
   "bb92b468263bf828": "Der Autorisierungsschlüssel der Umgebung konnte nicht geladen werden.",
   "10a08bee0ec77b65": "Zeitüberschreitung beim Erneuern der Zugangsdaten der Umgebung.",
@@ -7110,46 +7384,48 @@
     ["host"],
     " zu verbinden."
   ],
-  "c74f5d4944999841": [
+  "9b27f440162cfff4": [
     "Dieser Client benötigt einen neueren Server. Aktualisiere Up.computer auf ",
     ["host"],
     ", um dich zu verbinden."
   ],
   "061db4286660c980": "Dieses Gerät ist offline",
-  "7ada273df5553bca": "Dieses Gerät lädt noch seine T3-Connect-Anmeldung",
+  "25bcdd32864f3bd3": "Dieses Gerät lädt noch seine T3-Connect-Anmeldung",
   "bc1e9f13486ec3a5": [["host"], " wartet darauf, dass jemand dieses Gerät genehmigt"],
-  "48914c27b7c236c1": [["host"], " verwendet eine ältere T3-Code-Version"],
+  "16e6da7ff23c6f81": [["host"], " verwendet eine ältere T3-Code-Version"],
+  "1f13acc2fbc68ab3": ["Die Uhr von ", ["host"], " geht falsch"],
   "1264a8595d7f54c0": "Die Uhr dieses Geräts geht falsch",
-  "7f1fbbeca06af652": [["host"], " ist nicht mit deinem T3-Connect-Konto verknüpft"],
-  "a74cb03733de05dd": "UpComputer Connect hat einen Fehler zurückgegeben",
+  "1b75fcb4bac43491": [["host"], " muss sich neu mit UpComputer Connect verbinden"],
+  "61e7501d47ce2c90": [["host"], " ist nicht mit deinem T3-Connect-Konto verknüpft"],
+  "f1d8b8dfad6ee14b": "UpComputer Connect hat einen Fehler zurückgegeben",
   "9cb566bb725d2984": ["Der Tunnel von ", ["host"], " wird noch eingerichtet"],
-  "57dea97fc7fb406f": ["UpComputer Connect ist für ", ["host"], " nicht aktiviert"],
+  "5a5abf027955a4f3": ["UpComputer Connect ist für ", ["host"], " nicht aktiviert"],
   "ec84381209552a7a": ["Der Tunnel von ", ["host"], " ist offline"],
-  "ff7dd3aab2eb7853": [
+  "f1b59f175a516abe": [
     "Der Tunnel funktioniert, aber Up.computer auf ",
     ["host"],
     " hat nicht geantwortet"
   ],
-  "d5e292bd317ce0f5": ["Up.computer auf ", ["host"], " hat eine unerwartete Antwort gesendet"],
+  "3cda64aa3a58c242": ["Up.computer auf ", ["host"], " hat eine unerwartete Antwort gesendet"],
   "1eaee247ae41504e": ["Die Tunneladresse von ", ["host"], " konnte nicht aufgelöst werden"],
   "e10f24b8aaffb6cc": ["Sichere Verbindung zum Tunnel von ", ["host"], " fehlgeschlagen"],
   "89afd6fd3f7e1da0": ["Der Tunnel von ", ["host"], " hat die Verbindung abgelehnt"],
   "b55a208cde6310e5": [["host"], " hat nicht rechtzeitig geantwortet"],
   "0e7c41f9168ff3d4": "Dieses Gerät konnte die Verbindung nicht vorbereiten",
-  "232d79ff914c910d": "UpComputer Connect hat die Anmeldung dieses Geräts nicht akzeptiert",
-  "c987a6d0235cc6c4": "Dieses Gerät kann UpComputer Connect nicht erreichen",
+  "4e11eb2b4b8e3daa": "UpComputer Connect hat die Anmeldung dieses Geräts nicht akzeptiert",
+  "361d2a4c1520ad03": "Dieses Gerät kann UpComputer Connect nicht erreichen",
   "8f820ec6dbabefd2": ["Dieses Gerät kann den Tunnel von ", ["host"], " nicht erreichen"],
-  "5ec39810fe974f5c": ["UpComputer Connect konnte den Tunnel von ", ["host"], " nicht erreichen"],
-  "51ae508ed80acee6": ["Up.computer auf ", ["host"], " hat dieses Gerät nicht akzeptiert"],
-  "0bdc021cb93821d7": ["Up.computer auf ", ["host"], " hat nicht geantwortet"],
-  "bb54c41bcdcd711b": [
+  "0c5b59efa14e6370": ["UpComputer Connect konnte den Tunnel von ", ["host"], " nicht erreichen"],
+  "2931e3cd3aea972d": ["Up.computer auf ", ["host"], " hat dieses Gerät nicht akzeptiert"],
+  "2549c1c7ba3e95db": ["Up.computer auf ", ["host"], " hat nicht geantwortet"],
+  "83e782f891d674d2": [
     "Prüfe auf ",
     ["host"],
     " Einstellungen > Freigabe & Zugriff oder führe `up connect status` aus."
   ],
-  "b3fb340aca1c3cf1": "Verbinde dieses Gerät mit dem Internet. Up.computer verbindet sich von selbst neu.",
-  "6c121f1343c70355": "Warte einen Moment. Up.computer versucht es von selbst erneut.",
-  "50aa3d832d08ed63": "Wenn es weiter wartet, lade Up.computer auf diesem Gerät neu oder starte es neu.",
+  "1c472158b9086ca1": "Verbinde dieses Gerät mit dem Internet. Up.computer verbindet sich von selbst neu.",
+  "b2f6ab6a427b6a08": "Warte einen Moment. Up.computer versucht es von selbst erneut.",
+  "6973ea36dfed3e30": "Wenn es weiter wartet, lade Up.computer auf diesem Gerät neu oder starte es neu.",
   "d8acbd125d2486c5": [
     "Öffne auf einem Gerät, das bereits mit ",
     ["host"],
@@ -7162,45 +7438,55 @@
     ["host"],
     " verbunden ist, Einstellungen > Freigabe & Zugriff und genehmige dieses Gerät."
   ],
-  "f3e316ff9ac84c8f": [
+  "c943248a2e9abe6c": [
     "Oder führe `up auth connect-device approve ",
     ["code"],
     "` auf ",
     ["host"],
     " aus."
   ],
-  "2cdb53a074eaf3e2": ["Aktualisiere Up.computer auf ", ["host"], "."],
+  "7da915a882ca542b": ["Aktualisiere Up.computer auf ", ["host"], "."],
   "1bac9f2b328d0f1a": [
     "Aktiviere automatisches Datum und Uhrzeit auf diesem Gerät und auf ",
     ["host"],
     " und versuche es dann erneut."
   ],
-  "959db46811a67482": "Prüfe, ob dieses Gerät beim selben T3-Connect-Konto angemeldet ist wie der Host.",
-  "08623649139481e8": [
+  "4fcf13d71de7520b": [
+    "Öffne Up.computer auf ",
+    ["host"],
+    ". Wenn es bei UpComputer Connect angemeldet ist, verbindet es sich von selbst neu."
+  ],
+  "7f42bca6dba2f59c": [
+    "Wenn es weiterhin fehlschlägt, öffne auf ",
+    ["host"],
+    " Einstellungen > Freigabe & Zugriff und schalte UpComputer Connect aus und wieder ein."
+  ],
+  "6294536e92aaf393": "Prüfe, ob dieses Gerät beim selben T3-Connect-Konto angemeldet ist wie der Host.",
+  "f8d2e7daf324b2e1": [
     "Öffne auf ",
     ["host"],
     " Einstellungen > Freigabe & Zugriff und aktiviere UpComputer Connect."
   ],
-  "5aa542d96a0586e4": "Warte eine Minute. Up.computer versucht es von selbst erneut.",
-  "da20a85d67fc4a71": "Warte ein paar Minuten. Up.computer versucht es von selbst erneut.",
+  "1958b1499ba01e0b": "Warte eine Minute. Up.computer versucht es von selbst erneut.",
+  "2039d280706a50d5": "Warte ein paar Minuten. Up.computer versucht es von selbst erneut.",
   "e3f82d69d5f4af68": "Wenn es weiter fehlschlägt, kopiere die Diagnosedaten und melde den Fehler.",
-  "22c061bbf746d551": ["Stelle sicher, dass ", ["host"], " wach ist und Up.computer darauf läuft."],
+  "72f738c0fea778f4": ["Stelle sicher, dass ", ["host"], " wach ist und Up.computer darauf läuft."],
   "39eb7a38b5f05efa": [
     "Ein VPN oder Tailscale-Exit-Node auf ",
     ["host"],
     " kann den Tunnel blockieren (Port 7844). Deaktiviere ihn oder lass den Tunnel zu."
   ],
-  "3819e28f9f4791d8": ["Öffne Up.computer auf ", ["host"], " oder starte es neu."],
+  "7e5a22a9344ee581": ["Öffne Up.computer auf ", ["host"], " oder starte es neu."],
   "9bf7e48e6694d2cf": ["Stelle sicher, dass ", ["host"], " wach und online ist."],
-  "66be29976146fa46": "Starte Up.computer auf diesem Gerät neu.",
+  "b5bd00336ed112e8": "Starte Up.computer auf diesem Gerät neu.",
   "a06bdd94d9a766d7": [
     "Wenn es weiter fehlschlägt, entferne ",
     ["host"],
     " von diesem Gerät und füge es erneut hinzu."
   ],
-  "a300aff809415eee": "Melde dich bei UpComputer Connect ab und wieder an.",
+  "9ff32371dbf28ca0": "Melde dich bei UpComputer Connect ab und wieder an.",
   "e074b845dd506894": "Prüfe die Internetverbindung dieses Geräts.",
-  "886730f4461ac81a": "Ein VPN, eine Firewall oder ein Werbeblocker auf diesem Gerät kann UpComputer Connect blockieren.",
+  "598cf14e9ad77fb7": "Ein VPN, eine Firewall oder ein Werbeblocker auf diesem Gerät kann UpComputer Connect blockieren.",
   "78e71c35396e1200": "Ein VPN, eine Firewall oder ein DNS-Filter auf diesem Gerät kann den Tunnel blockieren.",
   "1a91e028fcc66d25": "Versuche ein anderes Netzwerk oder füge eine direkte Route hinzu, etwa eine Tailscale-Adresse.",
   "a13e24621d73dee1": [
@@ -7210,10 +7496,10 @@
     ["host"],
     "."
   ],
-  "af6e26f55b8534f4": ["Stelle sicher, dass Up.computer auf ", ["host"], " läuft."],
+  "2f005f4e11a604ce": ["Stelle sicher, dass Up.computer auf ", ["host"], " läuft."],
   "908211dc25baaa25": "Versuche es erneut. Wenn es weiter fehlschlägt, kopiere die Diagnosedaten.",
   "febd60fc49e52e52": ["Tunnel von ", ["host"]],
-  "77cf0dd437e97fc8": ["Up.computer auf ", ["host"]],
+  "9791d508548dc2ef": ["Up.computer auf ", ["host"]],
   "19525502f7f9d83d": "Ursache",
   "142615b813f083e3": "HTTP-Status",
   "5097e97ca9105f0b": "Versuche",
@@ -7227,19 +7513,20 @@
   "1a0b465bc6ae14a6": [["host"], " hat auf keiner gespeicherten Route geantwortet."],
   "f5ab5f07f6647836": ["Verbindungsprofil ", ["connectionId"], " ist nicht verfügbar."],
   "1b71a62f4551088c": ["Zugangsdaten der Verbindung ", ["connectionId"], " sind nicht verfügbar."],
-  "14c3786a3f156c23": [
+  "ca660bdb6e4bffe2": [
     "Unter dieser Adresse läuft jetzt eine andere Up.computer-Installation (",
     ["actual"],
     ", nicht ",
     ["expected"],
     "). Entferne diese Verbindung und füge sie erneut hinzu."
   ],
-  "6a7eefcdebd51956": "Die Zugangsdaten der Umgebung sind ungültig.",
-  "0a923bdf389555ac": "Die Zugangsdaten der Umgebung gewähren nicht den erforderlichen Zugriff.",
-  "b554ce38015db36b": "Die Umgebung hat die Authentifizierungsanfrage abgelehnt.",
-  "db50d2b507e02eee": "Der Endpunkt der Umgebung wurde nicht gefunden.",
+  "017b6ca44f6379f3": "der Zugriff dieses Geräts wurde entfernt oder ist abgelaufen. Kopple dieses Gerät unter Einstellungen, Verbindungen erneut",
+  "3e2008f4ae35461c": "dieses Gerät hat nur Lesezugriff. Kopple es unter Einstellungen, Verbindungen erneut mit vollem Zugriff",
+  "a5e719ed5d2fcc91": "die Anmeldung dieses Geräts wurde abgelehnt. Kopple dieses Gerät unter Einstellungen, Verbindungen erneut",
+  "b7ac657f79300b19": "unter dieser Adresse antwortet nichts. Prüfe die Adresse und ob Up.computer dort läuft",
   "4ae4eca99dafb0dc": "Dieses Gerät wartet auf die Genehmigung auf dem Host.",
-  "c168c9fffdde7ad8": "Die Umgebung konnte die Verbindung nicht autorisieren.",
+  "6f5d5ac76c07f9ca": "beim Prüfen des Zugriffs dieses Geräts ist ein Problem aufgetreten. Versuch es gleich noch einmal",
+  "23744c5a2a003e3d": "Dieser Computer hat die Anmeldung dieses Geräts nicht akzeptiert.",
   "306dc7a7b3d1ea18": [["host"], " war ", ["seconds"], " s lang eingefroren"],
   "3fefb8cc98706b0e": [
     "Die CPU ist überlastet (Last ",
@@ -7255,35 +7542,48 @@
     ],
     ")."
   ],
-  "c8b5aa11f271a13f": ["Up.computer auf ", ["host"], " war zu beschäftigt, um zu antworten."],
+  "f22bbafb8611cef2": ["Up.computer auf ", ["host"], " war zu beschäftigt, um zu antworten."],
   "8abbb805af80b2a5": "Die Kopplungsdaten sind ungültig.",
   "f0d1a3ad1f6a872f": [
     "Diese Adresse führt zu ",
     ["host"],
     ", einem anderen Rechner. Füge sie stattdessen als eigene Umgebung hinzu."
   ],
+  "c1d6a98125c577bf": "Nur eine Adresse, die UpComputer Connect gefunden hat, kann direkt gekoppelt werden.",
+  "3706b4712aa54731": "Verbinde dich mit dieser Umgebung, bevor du direkt koppelst.",
+  "0bdad9694da5d98a": "Verbinde dich über UpComputer Connect mit dieser Umgebung, bevor du direkt koppelst.",
+  "88a0e08eb2ac0f1d": "Aktualisiere Up.computer in dieser Umgebung, um direkt zu koppeln.",
+  "2f27f3ecb9bf8c15": ["Die Umgebung konnte keinen Kopplungscode ausstellen: ", ["cause"]],
+  "fdf05ae83a79abfe": "Diese Umgebung ist nicht mehr gespeichert.",
+  "515cd49a93147b17": "Dieses Gerät konnte die Kopplungsanfrage nicht signieren.",
+  "b8a4c0b0ac05538b": "Du hast dich beim Koppeln von UpComputer Connect abgemeldet.",
   "9e0bfb0117e752dd": "Die URL der Umgebung ist ungültig.",
   "78b74c9039fcde9a": "Nur gespeicherte Bearer-Umgebungen können bearbeitet werden.",
   "3aebd53b885b54da": "Die gespeicherten Bearer-Zugangsdaten sind nicht verfügbar.",
-  "b621c5f18bf15dbe": [
+  "d069e5bd201fbce6": [
     "Aktualisiere Up.computer auf ",
     ["host"],
     " manuell; es kann sich nicht selbst aktualisieren."
   ],
-  "eb5348123c451d7e": [
+  "1126c8f579525d19": [
     ["host"],
     " ist nicht mit einer kompatiblen T3-Code-Version zurückgekommen."
   ],
   "967e098b5f1cd486": "Verfügbar",
   "e5178e2feb17b236": "Verbinde...",
   "fc6c336587b4276a": "Wartet auf Genehmigung durch den Host",
-  "ad23f0f364e5ddc1": ["Verbindung fehlgeschlagen. Verbinde neu... Grund: ", ["error"]],
+  "681175e2de6fe276": [
+    "Up.computer erreicht diesen Computer gerade nicht (",
+    ["reason"],
+    "). Es versucht es weiter."
+  ],
   "41fc7348cf720a15": "Verbinde neu...",
   "3f7a4f552eb9ee75": "Verbunden",
-  "783fe8721ae775b4": ["Verbindung fehlgeschlagen. Grund: ", ["error"]],
-  "9dbe8b76006179c9": "Verbindung fehlgeschlagen",
+  "e30216308218f01e": "Update erforderlich",
+  "d387faadb8d2766e": ["Keine Verbindung zu diesem Computer möglich: ", ["reason"], "."],
+  "b80359d3d48ebe13": "Keine Verbindung zu diesem Computer möglich",
   "d6cc08524015978e": "Wartet auf Genehmigung",
-  "1519e7e4a83d00bb": "Verbindung fehlgeschlagen. Verbinde neu...",
+  "563855bef3ea56a4": "Dieser Computer ist nicht erreichbar. Verbindung wird wiederhergestellt...",
   "279a88b41264b2ee": "Einstellungen für das Pull-Request-Routing sind auf diesem Client nicht verfügbar.",
   "6321741d2a855181": "Diese Umgebung hat keinen gespeicherten Verbindungsendpunkt.",
   "d1e6755c9ba29266": [
@@ -7291,6 +7591,7 @@
     ["host"],
     " aus, das bereits gespeichert ist. Füge sie stattdessen in den Einstellungen dieser Umgebung als Route hinzu."
   ],
+  "cf60d69dc03bf548": "Diese Route wurde während der Kopplung geändert oder entfernt.",
   "dbd54874f8c4c135": "Die Routenreihenfolge muss jede gespeicherte Route genau einmal enthalten.",
   "35ae3cbd471897be": ["Verbindungsprofil ", ["connectionId"], " ist keine Bearer-Verbindung."],
   "da5aa1c1c5cb3638": ["Verbindungsprofil ", ["connectionId"], " ist keine SSH-Verbindung."],
@@ -7336,8 +7637,23 @@
   "4f334daae8d6f5fd": "Dieser Browser kann den WebRTC-Stream des Geräts nicht empfangen.",
   "f1b60a28c714227b": "Dieser Browser kann den Android-Stream nicht decodieren (WebCodecs nicht verfügbar).",
   "65dacd78e64ee408": "Dieser Browser kann den Stream dieses Geräts nicht decodieren (WebCodecs nicht verfügbar).",
-  "d3136d981487784d": "Dein DNS oder deine Firewall blockiert möglicherweise UpComputer Connect. Versuche ein anderes Netzwerk, etwa ein anderes WLAN oder mobile Daten.",
+  "a215393b67030da0": "Dein DNS oder deine Firewall blockiert möglicherweise UpComputer Connect. Versuche ein anderes Netzwerk, etwa ein anderes WLAN oder mobile Daten.",
   "6fe2a1d2cdd2b639": "Er ist möglicherweise überlastet, im Ruhezustand oder nicht im Netzwerk.",
+  "57b57c6ee42c0ad1": [["lead"], ". Verbinde dich neu und versuch es dann erneut."],
+  "199f90c095a15ab6": [
+    ["lead"],
+    ". Kopple dieses Gerät unter Einstellungen, Verbindungen erneut mit vollem Zugriff."
+  ],
+  "f7f4d00376c94fa4": [
+    ["lead"],
+    ". Installiere sie, indem du ",
+    ["command"],
+    " im Terminal ausführst, und versuch es dann erneut."
+  ],
+  "b6e3bf60c237de59": [
+    ["lead"],
+    ". Versuch es erneut. Wenn es weiter fehlschlägt, prüfe, ob dein Computer verbunden ist."
+  ],
   "94bf1f38fc8b649e": [["host"], " hat die Nachricht nicht innerhalb von 60 Sekunden bestätigt."],
   "43f8b64a91308514": "Git-URL",
   "6e7f53f8debf9323": "URL",
@@ -7366,67 +7682,68 @@
   "bebb7714dd6b1312": "Tipp: Prüfe, ob auf beiden Geräten automatisches Datum und Uhrzeit aktiviert ist, und versuche es dann erneut.",
   "a0d101eb315155fe": "Tipp: Versuche es erneut. Wenn es weiter fehlschlägt, kann eine abweichende Uhrzeit die Ursache sein. Prüfe, ob auf beiden Geräten automatisches Datum und Uhrzeit aktiviert ist.",
   "60cda93de4503e9b": "Tipp: Versuche es erneut. Wenn das Problem bestehen bleibt, kopiere die Trace-ID.",
-  "4b158536bcdefb51": "Das Relay hat das Cloud-Sitzungstoken abgelehnt.",
-  "cf2d0f7908e7e145": "Das Relay hat den DPoP-Nachweis abgelehnt.",
-  "c0f95819f7b40c4a": "Das Relay hat die authentifizierte Anfrage abgelehnt.",
-  "d97bd3895f42af39": "Das Relay hat einen abgelaufenen Nachweis für die Umgebungsverknüpfung abgelehnt.",
-  "ef1c3cc4ca798ef0": [
-    "Das Relay hat den Nachweis für die Umgebungsverknüpfung abgelehnt (",
-    ["reason"],
-    ")."
+  "255244c8b3465fd5": "Synchronisiere Datum und Uhrzeit in den Systemeinstellungen und versuch es dann erneut.",
+  "b9bb8b426f1ec6b7": "Dieser Computer muss sich neu mit UpComputer Connect verbinden. Schalte UpComputer Connect auf diesem Computer unter Einstellungen, Freigabe & Zugriff aus und wieder ein.",
+  "f597cbdca9b70119": "UpComputer Connect hat die Verknüpfung dieses Computers abgelehnt, weil seine Uhr wahrscheinlich falsch geht.",
+  "226a73a6c39648fe": "Bei UpComputer Connect ist auf unserer Seite ein Problem aufgetreten. Versuch es in ein paar Minuten erneut. Wenn es weiter fehlschlägt, kopiere die Trace-ID und kontaktiere uns.",
+  "f632af52795668c0": [
+    "Das Relay hat den Verknüpfungsnachweis der Umgebung abgelehnt, weil die Uhr des Computers etwa ",
+    [
+      "minutes",
+      "plural",
+      {
+        "one": [["minutes"], " Minute"],
+        "other": [["minutes"], " Minuten"]
+      }
+    ],
+    " nachgeht."
   ],
-  "f1d9007e232392b0": "Das Relay hat keine aktive Verknüpfung für diese Umgebung. Falls sie bei UpComputer Connect abgemeldet wurde, verknüpfe sie auf diesem Rechner erneut.",
-  "8589743dd6d95593": "Der T3-Connect-Tunnel der Umgebung wird noch eingerichtet.",
-  "7ce2293d65777d54": "Diese Umgebung ist nur zum Veröffentlichen von Agentenaktivität verknüpft und kann daher keine Verbindungen annehmen. Öffne auf diesem Computer Einstellungen > Freigabe & Zugriff und aktiviere UpComputer Connect.",
-  "0185144978496216": [
-    "Das Relay hat die Verbindungsanfrage der Umgebung abgelehnt (",
-    ["reason"],
-    ")."
+  "3f35da8bd151b253": [
+    "Das Relay hat den Verknüpfungsnachweis der Umgebung abgelehnt, weil die Uhr des Computers etwa ",
+    [
+      "minutes",
+      "plural",
+      {
+        "one": [["minutes"], " Minute"],
+        "other": [["minutes"], " Minuten"]
+      }
+    ],
+    " vorgeht."
   ],
-  "7862e9408c2e2094": "Das Relay hat die Verbindungsanfrage der Umgebung abgelehnt.",
-  "a7ae4d73f8f95762": [
-    "Das Relay konnte den Endpunkt der Umgebung nicht erreichen (",
-    ["reason"],
-    ")."
-  ],
-  "7de1163e87f29054": "Zeitüberschreitung des Relays beim Kontaktieren des Endpunkts der Umgebung.",
-  "cb03dfc4be3fd1f0": ["Das Relay konnte die Umgebung nicht verknüpfen (", ["reason"], ")."],
-  "b476062918884875": [
-    "Das Relay kann den verwalteten Endpunkt nicht bereitstellen (",
-    ["reason"],
-    "). Fehlgeschlagener Schritt: ",
+  "04421002a96f2a3d": "Deine Anmeldung bei UpComputer Connect ist nicht mehr gültig. Melde dich erneut an und verbinde dich dann neu.",
+  "5b6d527f54c6fd59": "UpComputer Connect hat die Anmeldung dieses Geräts nicht akzeptiert.",
+  "9096f7b8e8112c50": "UpComputer Connect hat diese Anfrage nicht akzeptiert. Melde dich erneut an und verbinde dich dann neu.",
+  "61e896f3f461a9aa": "UpComputer Connect konnte die Verknüpfung dieses Computers nicht bestätigen. Schalte UpComputer Connect auf diesem Computer aus und wieder ein.",
+  "82326439ca011f87": "Dieser Computer ist nicht mehr mit UpComputer Connect verknüpft. Öffne auf diesem Computer Einstellungen, Verbindungen und schalte UpComputer Connect wieder ein.",
+  "1f880927dd303f9f": "Der UpComputer-Connect-Zugriff dieses Computers wird noch eingerichtet. Versuch es in einer Minute erneut.",
+  "a9fbebff95e1da49": "Diese Umgebung ist nur zum Veröffentlichen von Agentenaktivität verknüpft und kann daher keine Verbindungen annehmen. Öffne auf diesem Computer Einstellungen > Freigabe & Zugriff und aktiviere UpComputer Connect.",
+  "52baa8042a07152d": "UpComputer Connect hat keine Verbindung zu diesem Computer zugelassen. Prüfe, ob du auf beiden Geräten mit demselben Konto angemeldet bist.",
+  "ad07770b696b07b0": "UpComputer Connect hat die Antwort dieses Computers abgelehnt, weil seine Uhr wahrscheinlich falsch geht.",
+  "3eb942c67b8e4cdc": "UpComputer Connect konnte diesen Computer nicht erreichen. Stell sicher, dass er eingeschaltet und wach ist und Up.computer ausführt, und versuch es dann erneut.",
+  "5cbb8b41696761a1": "Dieser Computer hat nicht rechtzeitig geantwortet. Stell sicher, dass er eingeschaltet und wach ist und Up.computer ausführt, und versuch es dann erneut.",
+  "0ed9475e5bbc68f6": "UpComputer Connect konnte diesen Computer nicht verknüpfen. Versuch es in ein paar Minuten erneut.",
+  "3609e8c19122b9e3": [
+    "UpComputer Connect konnte den Zugriff für diesen Computer gerade nicht einrichten (Fehler bei ",
     ["stage"],
-    "."
+    "). Versuch es in ein paar Minuten erneut."
   ],
-  "0eb6b4d6d8d550e8": [
-    "Das Relay kann den verwalteten Endpunkt nicht bereitstellen (",
-    ["reason"],
-    ")."
-  ],
-  "9d908d3bc33e3492": [
-    "Das Relay hat die Verknüpfung abgelehnt: Dieses Konto hat bereits das Maximum von ",
+  "afe78fe428339fb9": "UpComputer Connect konnte den Zugriff für diesen Computer gerade nicht einrichten. Versuch es in ein paar Minuten erneut.",
+  "1070ed34556fe952": [
+    "Dein Konto hat bereits die maximale Anzahl von ",
     ["maxTunnels"],
-    " verwalteten Tunneln. Löse eine Umgebung oder verknüpfe ein kostenpflichtiges T3-Chat-Konto in deinen T3-Connect-Kontoeinstellungen im Web oder auf dem Desktop. Pro hebt das Standardlimit auf ",
-    ["pro"],
-    " an, Premier auf ",
-    ["premier"],
-    "."
+    " Computern in UpComputer Connect. Entferne einen, den du nicht nutzt, und versuch es dann erneut."
   ],
-  "393dd3ea657c1ffd": [
-    "Das Relay hat die Verknüpfung abgelehnt: Dieses Konto hat bereits das Maximum von ",
-    ["maxTunnels"],
-    " verwalteten Tunneln. Löse eine Umgebung, um einen freizugeben."
-  ],
-  "0711643f9d3fb731": "Das Relay hat einen abgelaufenen Nachweis zum Veröffentlichen von Agentenaktivität abgelehnt.",
-  "57a2b2f0a8bbe64e": [
-    "Das Relay hat den Nachweis zum Veröffentlichen von Agentenaktivität abgelehnt (",
-    ["reason"],
-    ")."
-  ],
-  "95690dfe04bff138": ["Im Relay ist ein interner Fehler aufgetreten (", ["reason"], ")."],
-  "451052f59781a678": "Zeitüberschreitung des Relays vor Abschluss der Anfrage (HTTP 504). Versuche es in ein paar Minuten erneut. Wenn es weiter fehlschlägt, kopiere beim Melden die Trace-ID.",
-  "cd1b7f7fe4209f60": ["Das Relay hat unerwartet HTTP ", ["status"], " zurückgegeben."],
-  "9aaa21da01497d8d": "Eine Weile offline, daher wurde der T3-Connect-Tunnel entfernt. Starte Up.computer auf diesem Computer und aktualisiere es auf die neueste Version, um die Verbindung wiederherzustellen.",
+  "efb991b5c06c8049": "UpComputer Connect hat die Aktivitätsupdates dieses Computers abgelehnt, weil seine Uhr wahrscheinlich falsch geht.",
+  "0bb5633182543a9f": "UpComputer Connect hat die Aktivitätsupdates dieses Computers abgelehnt. Schalte UpComputer Connect aus und wieder ein.",
+  "8aa9ad39cfb09049": "Das Relay begrenzt Agentenaktivitäts-Updates von dieser Umgebung.",
+  "60b223a4ed49fb07": "Der Schlüssel dieses Rechners hat sich geändert. Aktualisiere und vergleiche den Code erneut.",
+  "93cd1976850fed52": ["Relay hat die Rechneranfrage abgelehnt (", ["reason"], ")."],
+  "2bd26446508bc312": "Diese Rechneranfrage existiert nicht mehr.",
+  "c68e969fff89a16e": "Diese Rechneranfrage wurde bereits bearbeitet.",
+  "6fc38d4f0413a5d5": "Für diese Adresse warten zu viele Rechner.",
+  "747063a0aaeddef7": "Benachrichtigungen für dieses Gerät sind bei einem anderen UpComputer-Connect-Konto registriert. Melde dich mit diesem Konto an oder entferne das Gerät dort.",
+  "57cf5f570c07eba1": "UpComputer Connect hat zu lange für eine Antwort gebraucht. Versuch es in ein paar Minuten erneut. Wenn es weiter fehlschlägt, kopiere die Trace-ID und kontaktiere uns.",
+  "781164b7227405f5": "Eine Weile offline, daher wurde der T3-Connect-Tunnel entfernt. Starte Up.computer auf diesem Computer und aktualisiere es auf die neueste Version, um die Verbindung wiederherzustellen.",
   "2047a3b7ca77f365": "Der DPoP-Nachweisschlüssel des Relays konnte nicht geladen werden.",
   "9516251633488486": "Zeitüberschreitung beim Austausch des DPoP-Zugriffstokens des Relays.",
   "1860144bdea16f13": "Zeitüberschreitung beim Auflisten der Relay-Umgebungen.",
@@ -7443,6 +7760,9 @@
   "aac81e62cf8cd19b": "Zeitüberschreitung bei der Suche nach der T3-Chat-Verknüpfung über das Relay.",
   "fd16edb8e14be650": "Zeitüberschreitung bei der T3-Chat-Verknüpfungsanfrage über das Relay.",
   "3757a7e7e6614061": "Zeitüberschreitung beim Trennen von T3 Chat über das Relay.",
+  "ee5ae0984a30bebf": "Zeitüberschreitung beim Laden der Rechneranfragen.",
+  "d9496b9763a7f3b3": "Zeitüberschreitung beim Hinzufügen des Rechners.",
+  "54466884913fc9fd": "Zeitüberschreitung beim Ablehnen des Rechners.",
   "3972e190f347696f": "Die Relay-URL muss ein sicherer, absoluter HTTPS-Origin sein.",
   "ea5ada135b0ccf17": "Das DPoP-Zugriffstoken des Relays konnte nicht ausgetauscht werden.",
   "737d3906ffff5cc6": "Das DPoP-Zugriffstoken des Relays konnte nicht ausgetauscht werden:",
@@ -7474,17 +7794,24 @@
   "2a84feba2a5a0f50": "Die Verknüpfung mit T3 Chat konnte nicht gestartet werden:",
   "2574c185a04794cc": "Das T3-Chat-Konto konnte nicht getrennt werden.",
   "9aede2e3f482a399": "Das T3-Chat-Konto konnte nicht getrennt werden:",
+  "3fee85a44fb6e14e": "Rechneranfragen konnten nicht geladen werden.",
+  "56aab9a5adf8bd92": "Rechneranfragen konnten nicht geladen werden:",
+  "64d07c90396d11ae": "Der Rechner konnte nicht hinzugefügt werden.",
+  "d94081fe7365f85b": "Der Rechner konnte nicht hinzugefügt werden:",
+  "a91876ba6f77c9da": "Der Rechner konnte nicht abgelehnt werden.",
+  "9d4f6d521e23b390": "Der Rechner konnte nicht abgelehnt werden:",
   "732a89aba392f0e2": "Das Relay hat unerwartete Berechtigungen für das DPoP-Zugriffstoken gewährt.",
   "5f452876d6f22e93": "Der DPoP-Nachweis für das Relay-Token konnte nicht erstellt werden.",
   "5ccb5d6ac62fb4c4": "Der DPoP-Nachweis für die Relay-Anfrage konnte nicht erstellt werden.",
-  "6901989f53524711": "Das Sitzungstoken für UpComputer Connect konnte nicht abgerufen werden.",
-  "33a1468c910c1c59": "Zeitüberschreitung beim Abrufen des Sitzungstokens für UpComputer Connect.",
-  "8d8c6560ae7c6983": "Das Sitzungstoken für UpComputer Connect ist nicht verfügbar.",
-  "5dcd1920bf4390e5": "Melde dich bei UpComputer Connect an, bevor du eine Umgebung abmeldest.",
-  "90eecee7de5a621f": "Melde dich bei UpComputer Connect an, bevor du T3 Chat verknüpfst.",
-  "165d0f587b040a74": "Melde dich bei UpComputer Connect an, bevor du T3 Chat trennst.",
-  "4ab74e5b04bcbbdb": "Melde dich bei UpComputer Connect an, bevor du Relay-Daten lädst.",
-  "f50c2c167df8c59e": "T3-Connect-Daten konnten nicht geladen werden.",
+  "2371d93a6e2582c5": "Das Sitzungstoken für UpComputer Connect konnte nicht abgerufen werden.",
+  "c98394b3f739e42a": "Zeitüberschreitung beim Abrufen des Sitzungstokens für UpComputer Connect.",
+  "ffab78e896039acf": "Das Sitzungstoken für UpComputer Connect ist nicht verfügbar.",
+  "255258e24fbfbe1e": "Melde dich bei UpComputer Connect an, bevor du eine Umgebung abmeldest.",
+  "8a137638bdac48e9": "Melde dich bei UpComputer Connect an, bevor du T3 Chat verknüpfst.",
+  "03a83e90d314e28a": "Melde dich bei UpComputer Connect an, bevor du T3 Chat trennst.",
+  "84586072234bec64": "Melde dich bei UpComputer Connect an, bevor du einen Rechner hinzufügst oder ablehnst.",
+  "e9e8d8f8802bd345": "Melde dich bei UpComputer Connect an, bevor du Relay-Daten lädst.",
+  "86b2a4f0402a7809": "T3-Connect-Daten konnten nicht geladen werden.",
   "3d04fa76db44a4c8": ["Diese Verbindung erfordert ", ["scope"], "."],
   "849d98121b8e81c5": [["host"], " ist nicht verbunden."],
   "0521142bfed308ba": [
@@ -7539,7 +7866,7 @@
     ]
   ],
   "5906e2d9c2a37c35": ["„", ["name"], "“ überschreitet das Anhanglimit von ", ["size"], "."],
-  "7a852a806bf97a90": "Diese Umgebung war mit diesem Konto über UpComputer Connect nicht erreichbar.",
+  "d04136ed6bb950bc": "Diese Umgebung war mit diesem Konto über UpComputer Connect nicht erreichbar.",
   "2cab5cc58b8bf952": "Die Versionen der Geräte-Tools wurden nicht geprüft.",
   "faf9a54c3da0cfa0": "Geräte-Hub",
   "dd60f32ec278b01d": "Agenten-Tools",
@@ -7565,7 +7892,7 @@
   "805d4132c9755233": "Die Versionen wurden nicht geprüft. Verbinde den Host neu und prüfe die Versionen.",
   "ee8f10f9673d9aa2": "Update ausstehend. Die erforderlichen Tools werden bei der nächsten Verwendung automatisch installiert. Der Host braucht Netzwerkzugriff; eine ältere Installation wird nicht als Ersatz verwendet.",
   "97ecf466ac79272d": "Erforderliche Tools werden bei Bedarf automatisch installiert. Das Prüfen der Versionen installiert oder startet nichts.",
-  "6f99299bcc321604": "Der T3-Server dieser Umgebung wählt die Versionen der Geräte-Tools für sich und seine SSH-Hosts selbst. Aktualisiere diesen Server, um neuere Tool-Versionen zu erhalten; ein Update nur deines Browsers oder der mobilen App aktualisiert keinen Remote-Server.",
+  "1bf04511a9854d3f": "Der T3-Server dieser Umgebung wählt die Versionen der Geräte-Tools für sich und seine SSH-Hosts selbst. Aktualisiere diesen Server, um neuere Tool-Versionen zu erhalten; ein Update nur deines Browsers oder der mobilen App aktualisiert keinen Remote-Server.",
   "eb6ece736b73c30b": "Kein DPoP-Signierer verfügbar, um die Anfrage an die Umgebung zu autorisieren.",
   "1cc3606699b32265": "Der Autorisierungsnachweis für die Anfrage an die Umgebung konnte nicht erstellt werden.",
   "b99d23b1147d1483": "Kein Relay-Autorisierungsdienst für die Anfrage an die Umgebung verfügbar.",
@@ -7819,12 +8146,12 @@
   "94e485621988ab44": ["Pfad: ", ["path"]],
   "ff56417bdb195448": ["Umgebung: ", ["environment"]],
   "d4c2ae84e841347e": ["Dadurch werden ", ["count"], " gruppierte Projekteinträge entfernt."],
-  "883dcb0264d65bf1": "Diese Threads und alle archivierten Threads werden aus Up.computer gelöscht. Anbietersitzungen bleiben erhalten.",
-  "f8991a490732b907": "Alle archivierten Threads werden aus Up.computer gelöscht. Anbietersitzungen bleiben erhalten.",
+  "0eaef762776f47f0": "Diese Threads und alle archivierten Threads werden aus Up.computer gelöscht. Anbietersitzungen bleiben erhalten.",
+  "e834e17013d730d8": "Alle archivierten Threads werden aus Up.computer gelöscht. Anbietersitzungen bleiben erhalten.",
   "bebcd316dae945d9": "Dadurch werden nur die Projekteinträge entfernt, nicht die Dateien auf der Festplatte.",
   "35dbd4fa0d95b57e": "Andere Einträge in diesem gruppierten Projekt sind nicht betroffen.",
   "0e54bead1984a4c7": "Diese Aktion kann nicht rückgängig gemacht werden.",
-  "fc2ffe5f298d89fa": "Diese Umgebungssitzung ist nicht mehr gültig (invalid_credential). Lade die Seite neu oder beende Up.computer und öffne es erneut.",
+  "4ba4940cbdbc6193": "Diese Umgebungssitzung ist nicht mehr gültig (invalid_credential). Lade die Seite neu oder beende Up.computer und öffne es erneut.",
   "f35ed412353e4761": "Die Umgebung hat nicht auf die PR-Anfrage geantwortet.",
   "fbd8f6c6e68baa18": "Die Umgebung wurde entfernt.",
   "d08ccb18ce9f350f": "Die HTTP-Verbindung der Umgebung ist nicht bereit.",
@@ -7993,6 +8320,7 @@
     ]
   ],
   "e9f7bbee69f6ff6b": [["items"], " und ", ["last"]],
+  "9cbfb8fc9be6b579": ["Pull Requests ", ["references"], " werden beobachtet"],
   "6c9cb181dee397d3": ["Wartet · ", ["label"]],
   "d6e16bc660376879": ["Läuft · ", ["label"]],
   "82aeb2358dc16045": ["Wartet auf ", ["groups"]],
@@ -8055,7 +8383,7 @@
   "86fd5e56fce46f08": "Konfigurierter Hook",
   "983f531acc51c3c2": "Warum werde ich das gefragt?",
   "2f74dfe54d8347e3": "Vollzugriff überspringt Genehmigungen, aber eine Nachfrageregel in den Einstellungen des Agenten trifft auf diese Aktion zu, daher fragt er trotzdem. Entferne diese Regel oder schränke sie ein, um diese Nachfragen zu beenden.",
-  "ec72bcb7a2beb08b": "Vollzugriff überspringt Genehmigungen, aber der Agent hält trotzdem für einige eigene Sicherheitsprüfungen an, die keine Einstellung überspringen kann, etwa beim Löschen eines Pfads, den er nicht prüfen kann. Up.computer kann diese nicht abschalten. Prüfe also die Anfrage und genehmige sie, wenn sie deinen Erwartungen entspricht.",
+  "091ea741d15772dc": "Vollzugriff überspringt Genehmigungen, aber der Agent hält trotzdem für einige eigene Sicherheitsprüfungen an, die keine Einstellung überspringen kann, etwa beim Löschen eines Pfads, den er nicht prüfen kann. Up.computer kann diese nicht abschalten. Prüfe also die Anfrage und genehmige sie, wenn sie deinen Erwartungen entspricht.",
   "1c7d050a23500052": [
     [
       "count",
@@ -8856,87 +9184,87 @@
       }
     ]
   ],
-  "f07ed192005ff2e7": [
+  "2167ccedad9ce970": [
     [
       "status",
       "select",
       {
-        "completed": "T3-Threads erstellt",
-        "declined": "Erstellen von T3-Threads abgelehnt",
-        "failed": "T3-Threads konnten nicht erstellt werden",
         "inProgress": "T3-Threads werden erstellt",
-        "other": "T3-Threads werden erstellt",
-        "stopped": "Erstellen von T3-Threads abgebrochen"
+        "completed": "T3-Threads erstellt",
+        "failed": "T3-Threads konnten nicht erstellt werden",
+        "declined": "Erstellen von T3-Threads abgelehnt",
+        "stopped": "Erstellen von T3-Threads abgebrochen",
+        "other": "T3-Threads werden erstellt"
       }
     ]
   ],
-  "8cba2374c6af2325": [
+  "3a4a0841f256c900": [
     [
       "status",
       "select",
       {
-        "completed": "T3-Thread gestartet",
-        "declined": "Starten eines T3-Threads abgelehnt",
-        "failed": "T3-Thread konnte nicht gestartet werden",
         "inProgress": "T3-Thread wird gestartet",
-        "other": "T3-Thread wird gestartet",
-        "stopped": "Starten eines T3-Threads abgebrochen"
+        "completed": "T3-Thread gestartet",
+        "failed": "T3-Thread konnte nicht gestartet werden",
+        "declined": "Starten eines T3-Threads abgelehnt",
+        "stopped": "Starten eines T3-Threads abgebrochen",
+        "other": "T3-Thread wird gestartet"
       }
     ]
   ],
-  "7143e444132a8d5a": [
+  "7948951a95f61ab0": [
     [
       "status",
       "select",
       {
-        "completed": "T3-Threads aufgelistet",
-        "declined": "Auflisten von T3-Threads abgelehnt",
-        "failed": "T3-Threads konnten nicht aufgelistet werden",
         "inProgress": "T3-Threads werden aufgelistet",
-        "other": "T3-Threads werden aufgelistet",
-        "stopped": "Auflisten von T3-Threads abgebrochen"
+        "completed": "T3-Threads aufgelistet",
+        "failed": "T3-Threads konnten nicht aufgelistet werden",
+        "declined": "Auflisten von T3-Threads abgelehnt",
+        "stopped": "Auflisten von T3-Threads abgebrochen",
+        "other": "T3-Threads werden aufgelistet"
       }
     ]
   ],
-  "9361a5a94ab1a281": [
+  "793a09eebc1b38a9": [
     [
       "status",
       "select",
       {
-        "completed": "T3-Thread gelesen",
-        "declined": "Lesen eines T3-Threads abgelehnt",
-        "failed": "T3-Thread konnte nicht gelesen werden",
         "inProgress": "T3-Thread wird gelesen",
-        "other": "T3-Thread wird gelesen",
-        "stopped": "Lesen eines T3-Threads abgebrochen"
+        "completed": "T3-Thread gelesen",
+        "failed": "T3-Thread konnte nicht gelesen werden",
+        "declined": "Lesen eines T3-Threads abgelehnt",
+        "stopped": "Lesen eines T3-Threads abgebrochen",
+        "other": "T3-Thread wird gelesen"
       }
     ]
   ],
-  "6a0a61799496d235": [
+  "096cec5c63683079": [
     [
       "status",
       "select",
       {
-        "completed": "An einen T3-Thread gesendet",
-        "declined": "Senden an einen T3-Thread abgelehnt",
-        "failed": "Senden an einen T3-Thread fehlgeschlagen",
         "inProgress": "Wird an einen T3-Thread gesendet",
-        "other": "Wird an einen T3-Thread gesendet",
-        "stopped": "Senden an einen T3-Thread abgebrochen"
+        "completed": "An einen T3-Thread gesendet",
+        "failed": "Senden an einen T3-Thread fehlgeschlagen",
+        "declined": "Senden an einen T3-Thread abgelehnt",
+        "stopped": "Senden an einen T3-Thread abgebrochen",
+        "other": "Wird an einen T3-Thread gesendet"
       }
     ]
   ],
-  "3632732db1ce1416": [
+  "d42069556eafee81": [
     [
       "status",
       "select",
       {
-        "completed": "Auf einen T3-Thread gewartet",
-        "declined": "Warten auf einen T3-Thread abgelehnt",
-        "failed": "Warten auf einen T3-Thread fehlgeschlagen",
         "inProgress": "Wartet auf einen T3-Thread",
-        "other": "Wartet auf einen T3-Thread",
-        "stopped": "Warten auf einen T3-Thread abgebrochen"
+        "completed": "Auf einen T3-Thread gewartet",
+        "failed": "Warten auf einen T3-Thread fehlgeschlagen",
+        "declined": "Warten auf einen T3-Thread abgelehnt",
+        "stopped": "Warten auf einen T3-Thread abgebrochen",
+        "other": "Wartet auf einen T3-Thread"
       }
     ]
   ],
@@ -8968,17 +9296,17 @@
       }
     ]
   ],
-  "0f51af35ebc9e0b0": [
+  "c8fd5793a555967a": [
     [
       "status",
       "select",
       {
-        "completed": "Unterbrechung eines T3-Threads angefordert",
-        "declined": "Unterbrechen eines T3-Threads abgelehnt",
-        "failed": "T3-Thread konnte nicht unterbrochen werden",
         "inProgress": "T3-Thread wird unterbrochen",
-        "other": "T3-Thread wird unterbrochen",
-        "stopped": "Unterbrechen eines T3-Threads abgebrochen"
+        "completed": "Unterbrechung eines T3-Threads angefordert",
+        "failed": "T3-Thread konnte nicht unterbrochen werden",
+        "declined": "Unterbrechen eines T3-Threads abgelehnt",
+        "stopped": "Unterbrechen eines T3-Threads abgebrochen",
+        "other": "T3-Thread wird unterbrochen"
       }
     ]
   ],
@@ -9626,17 +9954,17 @@
       }
     ]
   ],
-  "8b317df13b514c87": [
+  "668dd824b84852da": [
     [
       "status",
       "select",
       {
-        "completed": "Metadaten des T3-Threads aktualisiert",
-        "declined": "Aktualisieren der Metadaten des T3-Threads abgelehnt",
-        "failed": "Metadaten des T3-Threads konnten nicht aktualisiert werden",
         "inProgress": "Metadaten des T3-Threads werden aktualisiert",
-        "other": "Metadaten des T3-Threads werden aktualisiert",
-        "stopped": "Aktualisieren der Metadaten des T3-Threads abgebrochen"
+        "completed": "Metadaten des T3-Threads aktualisiert",
+        "failed": "Metadaten des T3-Threads konnten nicht aktualisiert werden",
+        "declined": "Aktualisieren der Metadaten des T3-Threads abgelehnt",
+        "stopped": "Aktualisieren der Metadaten des T3-Threads abgebrochen",
+        "other": "Metadaten des T3-Threads werden aktualisiert"
       }
     ]
   ],
@@ -9819,6 +10147,20 @@
         "inProgress": "MCP-Server wird entfernt",
         "other": "MCP-Server wird entfernt",
         "stopped": "Entfernen des MCP-Servers abgebrochen"
+      }
+    ]
+  ],
+  "e20015d39b73d90a": [
+    [
+      "status",
+      "select",
+      {
+        "inProgress": "Anmeldung wird gestartet",
+        "completed": "Anmeldung gestartet",
+        "failed": "Anmeldung konnte nicht gestartet werden",
+        "declined": "Starten der Anmeldung abgelehnt",
+        "stopped": "Starten der Anmeldung abgebrochen",
+        "other": "Anmeldung wird gestartet"
       }
     ]
   ],
@@ -10021,6 +10363,7 @@
   "dd4c9171aa1932db": "Kontext übergeben",
   "93518930036bf744": "Thread geforkt",
   "680804065f42e3a9": "Thread erstellt",
+  "afb868ed586df57d": "Feedback für das T3-Team",
   "804788512db53b4b": [["target"], " verknüpfen"],
   "3731506899160dae": "Tool-Aufruf",
   "91fd96002f12aebc": "Plan aktualisiert",
@@ -10083,9 +10426,9 @@
   "db5c97ba37b447fc": "Relay ansehen",
   "ab1791be94df42b5": "Die Konnektivität des verwalteten Relays prüfen.",
   "c4753af3e09f2b90": "Relay verwalten",
-  "33b60e0f1fb5dd0a": "Relay-Einstellungen ändern oder UpComputer Connect trennen.",
+  "1c06e6d44ea83849": "Relay-Einstellungen ändern oder UpComputer Connect trennen.",
   "131302c65dab486f": "Relay konfigurieren (Admin)",
-  "e1b7c11173f4c01a": "UpComputer Connect einrichten oder ersetzen, einschließlich der vertrauenswürdigen Stelle, die Kopplungsdaten ausstellt.",
+  "d192ae44fa6d4dcc": "UpComputer Connect einrichten oder ersetzen, einschließlich der vertrauenswürdigen Stelle, die Kopplungsdaten ausstellt.",
   "b71c623f6b725126": "Verbinde dich mit dieser Umgebung, um die Berechtigungen dieser Sitzung zu sehen.",
   "e15223b5e89cdd51": "Diese Umgebung hat deine Sitzung nicht akzeptiert. Verbinde dich erneut, um es noch einmal zu versuchen.",
   "599f8a0035749616": "Deine Berechtigungen konnten nicht überprüft werden. Wird automatisch erneut versucht.",
@@ -10109,15 +10452,15 @@
   "b6696b946a92478c": [["name"], " (Setup, beim Erledigen)"],
   "28876a1af0f91aaf": [["name"], " (Setup)"],
   "88cabe9d3d76aa3c": [["name"], " (beim Erledigen)"],
-  "1d532ae8b2574e59": [
+  "b658d127088b101c": [
     "Dieser Prompt ist länger als ",
     ["maxLength"],
     " Zeichen, daher hat Up.computer ihn nicht geöffnet."
   ],
-  "6c259b0d84925fb1": "Dieser Prompt enthielt nur unsichtbare Zeichen und ist daher möglicherweise schädlich. Up.computer hat ihn nicht geöffnet.",
-  "5ce2e1997e265e92": "Dieser Link verweist auf einen Pull Request, den Up.computer nicht lesen kann.",
+  "2cd16c0e1851198b": "Dieser Prompt enthielt nur unsichtbare Zeichen und ist daher möglicherweise schädlich. Up.computer hat ihn nicht geöffnet.",
+  "fa8a7f67192f1cdd": "Dieser Link verweist auf einen Pull Request, den Up.computer nicht lesen kann.",
   "7e2a2a42f64ae9aa": "Dieser Link enthält keinen Prompt.",
-  "a1c2c8fb58478ef7": "Dieser Link verweist auf ein Repository, das Up.computer nicht lesen kann.",
+  "3efb4aed6bd9c92f": "Dieser Link verweist auf ein Repository, das Up.computer nicht lesen kann.",
   "f6dd82054d2c8b75": [
     "Wenn du stoppst, sendet ",
     ["environment"],
@@ -10166,15 +10509,15 @@
   "40c8e225eed10ca7": "Geplante Aufgabe aktualisieren",
   "0e50139ae52e8574": "Geplante Aufgabe löschen",
   "426e688beafeafb5": "Nach einem Geheimnis fragen",
-  "65c6ae1b8c479bd9": "T3-Threads erstellen",
-  "0bf893cf81f4d690": "T3-Thread starten",
-  "991645bf3b64de7e": "T3-Threads auflisten",
-  "fd3ad10da61be23e": "T3-Thread lesen",
-  "a4ec28193a956093": "An einen T3-Thread senden",
-  "aff5dac41c1f2c66": "Auf einen T3-Thread warten",
+  "e449f4f02ffc13d1": "T3-Threads erstellen",
+  "d12a9ccbfc2e15f6": "T3-Thread starten",
+  "08d8e58cc58c14b4": "T3-Threads auflisten",
+  "d7a42697beea8344": "T3-Thread lesen",
+  "180b79b9da4aa06e": "An einen T3-Thread senden",
+  "08abb5e060ad88e0": "Auf einen T3-Thread warten",
   "6c0f36e93d8e8707": "Workflow stoppen",
   "ad9eee7524568002": "Hintergrund-Wartevorgänge aktualisieren",
-  "19b48fcc52328f1a": "T3-Thread unterbrechen",
+  "c0731cbe49f59e5d": "T3-Thread unterbrechen",
   "c2df5bdda884d8bc": "Thread an einen Git-Worktree übergeben",
   "d27ed5407327d529": "Worktree-Status des Threads abrufen",
   "fc504215ae399b8d": "Status des Vorschaubrowsers abrufen",
@@ -10221,7 +10564,7 @@
   "b8f026420851a65e": "Thread-Inhalte durchsuchen",
   "5f92fd5ae0997594": "Thread-Übertragungen lesen",
   "51dba0dc3fafe4af": "Thread organisieren",
-  "aabc7679b1936396": "Metadaten des T3-Threads aktualisieren",
+  "85c32b1bc970c445": "Metadaten des T3-Threads aktualisieren",
   "bfe15d7f26aa7012": "Branches des Arbeitsbereichs auflisten",
   "509b376752a0aaac": "Vorschau-Tabs auflisten",
   "289a225a6b746ff3": "Vorschau-Tab schließen",
@@ -10372,7 +10715,7 @@
   "359a378d204fef31": "Dev",
   "5d4dcc8a1fbee6bf": "Vorschau",
   "72204cfcf2944f48": "Mobile Steuerung für deine laufenden Coding-Umgebungen",
-  "4dff75c6cde64b6e": "Up.computer, Threads",
+  "c4e5778e77a757a8": "Up.computer, Threads",
   "fef8fba3d31d6e90": ["Hochladen von ", ["name"], " wiederholen"],
   "c487d01b5d9e8bf4": [["name"], " wird hochgeladen, ", ["percent"], " %"],
   "b7fc3c8b11777d62": [["name"], " öffnen"],
@@ -10478,7 +10821,6 @@
   "8d312dd412580772": "Verbinde dich erneut mit dieser Umgebung und versuche es noch einmal.",
   "5cc512fd5cc02f57": "Die lokale Datei ist nicht verfügbar.",
   "42c2b330d1501e1d": "Der Anhang ist nicht verfügbar.",
-  "155b5572ac312150": "Datei konnte nicht geteilt werden",
   "6c987c36a20ce867": "Bitte versuche es erneut.",
   "fd9d2ae3840573a0": "Speichern und Teilen von Dateien ist auf diesem Gerät nicht verfügbar.",
   "5190febb53736f24": "Das Teilen-Menü konnte nicht geöffnet werden. Versuch es erneut.",
@@ -10557,6 +10899,7 @@
   "0ace4a65809cf492": "Modellreferenz kopieren",
   "9b718218125680d9": "Modellreferenz teilen",
   "a4551afb9f8ca5db": "Zitieren",
+  "a64fc1719e73c34e": "Ab hier vorlesen",
   "121f65863c7ba81c": "Kopieren",
   "7e1af7e45a4afe12": "Code kopieren",
   "d10c9348f818220f": "Der Diagramm-Renderer konnte nicht geladen werden.",
@@ -10596,15 +10939,10 @@
   ],
   "aa738d5fa6a52e05": "Diese Verbindung kann keine Anhänge ändern.",
   "887ada5ce3e05577": "Entferne Anhänge aus dem Eingabefeld, bevor du diese Nachricht bearbeitest.",
-  "47405be6479f2642": "Thread",
   "3326a14ee3ac5341": "Zum Chat hinzufügen",
-  "3751256d2cd6d469": "Vollständigen Pfad kopieren",
-  "a8d56811af708de0": "Relativen Pfad kopieren",
   "e3c66e03f487e479": "URL kopieren",
-  "dc739255cb39d311": "Im Dateibetrachter öffnen",
   "bfea4e1c08096661": "Video wird gespeichert…",
   "185e40f146327a75": "Bild wird gespeichert…",
-  "4a9289e77a1b2b26": "Teilen-Menü wird geöffnet…",
   "e08b80d1dd34d864": "Refs konnten nicht geladen werden.",
   "ee22957b5fbb641a": "Diese Verbindung kann keine Host-Dateien durchsuchen.",
   "7ecfc36e54bf413d": "Diese Nachricht wurde bereits gestartet. Deine Bearbeitung ist wieder im Eingabefeld.",
@@ -10940,6 +11278,7 @@
   "25ea9413fd563724": "Kopplung mit der Umgebung fehlgeschlagen.",
   "ba2b444c4aebc6ec": "Diese Verbindung kann den Branch des Threads nicht aktualisieren.",
   "9ca21d8f7622f31a": "Anhänge sind nicht bereit",
+  "42e35a6d1296e101": "Zu viele Anhänge",
   "e8e508394f9ae7ab": "Warte, bis die Uploads abgeschlossen sind, oder wiederhole fehlgeschlagene Uploads.",
   "7f900c33fec31cf9": [
     [
@@ -10964,7 +11303,6 @@
   "ee73f305272c8fa9": "Die eingereihte Nachricht konnte nicht gespeichert werden",
   "023ea5007bca3f66": "Warte, bis die Änderungen am Entwurf abgeschlossen sind, bevor du speicherst.",
   "452f59906fb9d03b": "Nachricht hinzufügen",
-  "42e35a6d1296e101": "Zu viele Anhänge",
   "84c79b5ed7054100": "Nachricht in der Warteschlange nicht aktualisiert",
   "d73ffe0a484114e2": [
     "Eine eingereihte Nachricht kann nicht in einen Nebenchat verschoben werden. Entferne ",
@@ -10983,7 +11321,6 @@
   "b5b36c15ab6a86c1": "Die eingereihte Nachricht konnte nicht gespeichert werden.",
   "dda9fdfd76d93cca": ["Läuft seit ", ["elapsed"], " s"],
   "1e9683e8ced34c3f": "Nach oben navigieren",
-  "3d7bbc303ccd2dd1": "Weitere Aktionen",
   "7396d44bd1e6a2d7": "Suche leeren",
   "bb48cde32e9806cb": "Inspektor schließen",
   "5f8a3e7eb86b1879": "Suche schließen",
@@ -11026,6 +11363,116 @@
   "28c0be74dd5fad3b": "Archivierte Threads aktualisieren",
   "ef5fd3138f95f318": "Nicht alle Archive konnten geladen werden",
   "26a8e439cedbce61": "Archiv wird geladen...",
+  "89572acaced4f62e": ["Gedächtnis von ", ["name"]],
+  "d45c72f9b001d6bd": [
+    "Der Agent von ",
+    ["name"],
+    " führt ein eigenes Gedächtnis, daher werden neue Fakten hier nicht gespeichert. Diese Einträge bleiben für einen Wechsel zurück erhalten."
+  ],
+  "56f63d134dba17f3": "Computer offline",
+  "89af13106e4324e1": "Verbinde dich erneut, um das Gedächtnis dieses Bots zu sehen.",
+  "1b29af36b89293db": "Gedächtnis wird geladen",
+  "60b8b32495bdf3d8": "Dieses Gedächtnis konnte nicht geladen werden",
+  "4bea43b3a56cf8c5": "Noch nichts gemerkt",
+  "3d33f40462905d01": [["name"], " speichert hier, was es aus deinen Chats lernt."],
+  "41060e876291708c": "Von dir gespeichert",
+  "bbe9ae22f83c1514": ["Von ", ["name"], " gespeichert"],
+  "22bce906cfb793b2": "Neuer Bot",
+  "f682c81a436217f1": [
+    "Die Einstellungen von ",
+    ["name"],
+    " konnten nicht gespeichert werden: ",
+    ["reason"],
+    ". Versuch es noch einmal."
+  ],
+  "1d61281fe0f0b342": "Dieser Chat kann nicht verwendet werden",
+  "f5ae99c6706e8070": "Der Bot wurde gespeichert, aber sein Chat ist noch nicht auf diesem Client angekommen. Verbinde dich neu und öffne ihn unter Bots.",
+  "da62223d7a35be33": "Bot und sein Gedächtnis löschen?",
+  "1609c42697257705": [
+    ["name"],
+    " ist ein Bot. Beim Löschen ",
+    [
+      "count",
+      "plural",
+      {
+        "one": ["wird auch sein ", 0, " Gedächtniseintrag"],
+        "other": ["werden auch seine ", 0, " Gedächtniseinträge"]
+      }
+    ],
+    " gelöscht, und sein Chat wird zu einem normalen Chat."
+  ],
+  "53317e0c3a95f657": "Up.computer-Gedächtnis",
+  "721b0d2602e3393a": "Up.computer speichert Fakten und gibt sie dem Bot in jedem Chat mit.",
+  "22b0329560df6443": "Vom Agenten verwaltet",
+  "fcdf4def1d574c01": "Für Agenten mit eigenem Gedächtnis. Up.computer speichert und sendet keine Fakten.",
+  "7ae7628f353590f5": "In Bot umwandeln",
+  "8866d9e772241d4d": "Bot erstellen",
+  "bccdf22bdb40394c": "Diesen Bot gibt es nicht mehr.",
+  "02f64b38ffb148fc": "Dieser Computer erlaubt diesem Gerät nicht, Bots zu ändern.",
+  "72aa8e99cf2183a5": "Verbinde dich erneut mit diesem Computer, um seine Bots zu ändern.",
+  "e95dde0aa126b94b": "Zufälliges Aussehen",
+  "d8331ab6b65b3c91": "Form",
+  "42c550438a206e01": "Farbe",
+  "731ce22ebe7b75c6": "Accessoires",
+  "0e41d5b23fff4d46": "Anweisungen",
+  "226b4655952f7853": "Was der Bot tut und wie",
+  "6f8c205c6a41e1a5": "Richte zuerst einen Anbieter ein",
+  "1ba4cee176c6e66f": "Für den Chat des Bots und seine Hintergrundaufgaben.",
+  "835a454213c2538d": "Wo der Bot arbeitet. Sein Chat zieht mit um, sein Gedächtnis bleibt gleich.",
+  "9a7160012020a576": "Arbeitsspeicher",
+  "6c7ee120b7ae6304": "Wer das Gedächtnis führt",
+  "674ebd5c53a27281": "Entfernen",
+  "12109d67008255cc": "Löscht sein Gedächtnis. Sein Chat kehrt zu Threads zurück.",
+  "f6de0286167d68d8": "Bot entfernen",
+  "5ceed99daf399941": "Bots",
+  "6b94d730384e9d1d": "Bots werden geladen…",
+  "06c1a04130f6efb3": "Keine Bots in diesem Projekt",
+  "7548c32017003410": "Noch keine Bots",
+  "1c9f7aafa05a2465": "Lädt die Bots erneut",
+  "e79f05065d60af3f": ["Bots wurden auf ", ["computer"], " nicht geladen"],
+  "5361d09fdf72c0cd": "dieser Computer",
+  "e53557d8fda0efdd": "Tippe, um es erneut zu versuchen.",
+  "39682b95cdda2b07": "Inaktiv",
+  "9d28d3f2d14a4e49": ["Aufgaben für ", ["name"]],
+  "923f23c203c37117": "Aufgaben",
+  "f1859cd7b0ab90e9": ["Einstellungen für ", ["name"]],
+  "b6e782111676efaf": ["Läufe: ", ["counts"]],
+  "6bf0bbc8a84e4c80": "Öffnet den Chat des Bots",
+  "e1655219e8e31652": "Diesen Bot hier fragen",
+  "7e2d6ea2c1af1e94": "Pro Nachricht nur einen Bot erwähnen",
+  "1e0cfb8c80d6e1ef": [
+    "Diese Nachricht erwähnt ",
+    ["names"],
+    ". Sende jedem eine eigene Nachricht."
+  ],
+  "dec648dad8c87079": ["Mehr als ein Bot heißt ", ["mention"]],
+  "4f12fbbde498539d": "Wähle den Bot im @-Menü aus und sende die Nachricht dann erneut.",
+  "ed17c94f721c1a29": ["Nachrichten an ", ["mention"], " akzeptieren nur Text"],
+  "9b40ac018610b8db": "Entferne die Anhänge und sende sie dann erneut.",
+  "31c7aded14d44349": ["Schreibe eine Nachricht nach ", ["mention"]],
+  "517d8f2cdf8c89b0": ["Konnte nicht an ", ["mention"], " gesendet werden"],
+  "48e587d8c6de7b31": ["An ", ["mention"], " gesendet"],
+  "3fa7bb723fd83114": "Er antwortet in seinem eigenen Chat.",
+  "ffcfc3d5389fdadb": "Chat öffnen",
+  "cb4003d22d2079e1": "Wird eingerichtet",
+  "e6c953ad5a740c75": "Arbeitet",
+  "006428124950d089": "Wartet",
+  "b3856c25374e6c6b": "Genehmigung ausstehend",
+  "134cc89091000239": "Wartet auf Eingabe",
+  "2a9ed7411da4e30d": "Gastanfrage",
+  "71c63c8b911cb2f6": "Abgeschlossen",
+  "64c1091200ac5687": "Fehlgeschlagen",
+  "79ac2adc601f0912": "Limitiert",
+  "6d9cc5dc17ec1e4c": "Plan bereit zur Prüfung",
+  "0d753002fe33e450": "Hintergrundaufgabe wartet auf Genehmigung",
+  "6b87b6b7e81fef0a": "Hintergrundaufgabe hat eine Frage",
+  "76a29936f8f16c5d": "Wartet auf seine Hintergrundaufgabe",
+  "4426669a9be58d83": "Hintergrundaufgabe ist blockiert",
+  "8fad958095bf18b4": "Hintergrundaufgabe wurde unterbrochen",
+  "ae723392915714b5": "Hintergrundaufgabe fehlgeschlagen",
+  "6583dc8f80d69d36": "Hintergrundaufgabe hat ein Anbieterlimit erreicht",
+  "18ccb14cde268548": "Eine Aufgabe aus diesem Chat wartet auf Genehmigung",
+  "e9ebc158cc687006": "Eine Aufgabe aus diesem Chat hat eine Frage",
   "b95d1b796e53bf8f": "Browser schließen",
   "08155183d8929aa3": "Zurück",
   "31e04598b19a2d2d": "Adresse",
@@ -11034,6 +11481,12 @@
   "f85063dff043ecce": ["Adresse ", ["url"], ". Browser-Steuerelemente anzeigen"],
   "c2e9b932ea44799a": "Bild-in-Bild beenden",
   "ae2afe28c1d8d481": "Bild-in-Bild",
+  "0244ca82d4e47681": ["Up.computer auf ", ["environment"], " aktualisieren"],
+  "a3971e755879097b": [
+    "Auf ",
+    ["environment"],
+    " läuft eine Up.computer-Version, die ihre localhost-Seiten nicht auf diesem Gerät öffnen kann. Aktualisiere sie dort und versuche es dann erneut."
+  ],
   "ca6caf15eddf0fb3": "Der Upload wurde abgelehnt.",
   "1e1462aa94650d01": "Der Download konnte nicht gespeichert werden",
   "e0dba26c06830eb7": "Dateien auswählen",
@@ -11062,7 +11515,11 @@
       "t": "s"
     }
   },
-  "bb42e5259b4a0da4": "Hilft dem Up.computer-Team, Verbindungsprobleme zu beheben. Traces enthalten Zeiten, Fehlertypen, eine ID für diese App-Sitzung und die App-Version, nie deine Threads, Prompts oder deinen Code. Du kannst das unter Einstellungen > Über Up.computer > Diagnose ändern.",
+  "d02a888f4c0b76b1": ["Melde dich bei deinem T3-Konto an, um ", ["product"], " einzurichten."],
+  "da44a5a721b1d84d": "Hilft dem Up.computer-Team, Verbindungsprobleme zu beheben. Traces enthalten Zeiten, Fehlertypen, eine ID für diese App-Sitzung und die App-Version, nie deine Threads, Prompts oder deinen Code. Du kannst das unter Einstellungen > Über Up.computer > Diagnose ändern.",
+  "53d86c6c1d6bd54c": "Füge ihn nur hinzu, wenn der Rechner diesen Code anzeigt.",
+  "ed5a32eddd489a9d": "Warten auf die Verbindung des Rechners",
+  "60886391b6fa0380": "Der Schlüssel dieser Anfrage passt nicht. Lehne sie ab.",
   "303f9e0e53a6ce33": ["Aktionen für ", ["environment"]],
   "380ac33a4ff9f22e": "Umgebungen werden geladen",
   "5db99c0d6e154509": "Verbindungen auf diesem Gerät werden in den Einstellungen verwaltet.",
@@ -11100,9 +11557,49 @@
   "4bd35765a78a3771": [["environment"], " verwalten"],
   "35d3aee0a3844ea9": [["environment"], " von diesem Gerät entfernen"],
   "6e83fbbb615c4c51": "Lange drücken, um von diesem Gerät zu entfernen",
+  "5ad6230195833b32": [["environment"], " loslösen"],
+  "d386d27d93fd803a": [["environment"], " anheften"],
   "607d719bf7cd6933": [["environment"], " aktivieren"],
   "a35685d9ad9de747": "Verknüpfte Cloud-Umgebungen werden geladen.",
   "91ca3ba7b2f9d6b6": "Keine weiteren verknüpften Cloud-Umgebungen.",
+  "90acea9cc8de974a": [
+    ["device"],
+    " hat sich über ",
+    ["product"],
+    " verbunden. Warst du das nicht, entferne es in Up.computer auf diesem Computer unter Einstellungen → Zugriff."
+  ],
+  "c04576259900560b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Gerät hat"],
+        "other": [["count"], " Geräte haben"]
+      }
+    ],
+    " sich über ",
+    ["product"],
+    " verbunden. Warst du das nicht, entferne sie in Up.computer auf diesem Computer unter Einstellungen → Zugriff."
+  ],
+  "b01b6625d1900048": [
+    ["device"],
+    " wurde über ",
+    ["product"],
+    " verbunden. Wenn du das nicht warst, entferne es auf jedem Computer in Up.computer unter Einstellungen → Zugriff."
+  ],
+  "70ca80291f55c345": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Gerät wurde"],
+        "other": [["count"], " Geräte wurden"]
+      }
+    ],
+    " über ",
+    ["product"],
+    " verbunden. Wenn du das nicht warst, entferne sie auf jedem Computer in Up.computer unter Einstellungen → Zugriff."
+  ],
   "30da3cd3e5597bc9": "Was du versuchen kannst",
   "561f8e3097bf9636": ["Details für ", ["environment"], " einklappen"],
   "e3bd74271920fc48": ["Details für ", ["environment"], " ausklappen"],
@@ -11113,7 +11610,7 @@
   "ce40c21be0818962": "Kopiert die Trace-ID",
   "c084c4ddc415080e": ["Trace-ID ", ["traceId"], " kopieren"],
   "5cfe84c84ebab779": ["Mit ", ["environment"], " verbinden"],
-  "063bcb497a48e505": [
+  "9542e53a21f82a83": [
     "Erstelle auf ",
     ["environment"],
     " einen Kopplungscode, in dessen Einstellungen → Freigabe & Zugriff oder mit `up auth pairing create`, und gib ihn hier ein."
@@ -11123,6 +11620,8 @@
   "5aecefdf7630f733": "Zum Scannen tippen",
   "230a7de3117292db": "Oder das verwaltete Relay verwenden",
   "5883004554464d02": "Umgebungen schließen",
+  "3f48a92617b7e6ce": "Angeheftet",
+  "f505b62311ba6476": "Andere Umgebungen",
   "83a931e05f64c696": ["Mehrere Rechner mit ", ["environment"], " verknüpfen…"],
   "613383a88d730855": "Mehrere Umgebungen verknüpfen",
   "9a39c49efb0558f8": [
@@ -11195,6 +11694,7 @@
   "db1e3734340dd332": "Berechtigung für Pull-Request-Routing konnte nicht gespeichert werden",
   "f7b7925a1f069786": "Versuch es erneut, bevor du diese Ansicht verlässt.",
   "126e9cbfa92cec84": "Wähle Umgebungen, denen du vertraust, um PR-Daten zu teilen und den Versionskontrollzugriff der jeweils anderen zu nutzen. Aktiviere es in beiden Umgebungen. Gilt nur für diesen Client.",
+  "9dbe8b76006179c9": "Verbindung fehlgeschlagen",
   "98ea6718b81be04d": ["Die Berechtigungen für ", ["environment"], " haben sich geändert"],
   "84e3d9146dd3e79f": "Diese Verbindung verwendet noch die alten Berechtigungen, daher sind einige Aktionen möglicherweise nicht mehr verfügbar. Kopple erneut über einen neuen Link mit den benötigten Berechtigungen.",
   "c3aeaa45820bf6e8": "Verstanden",
@@ -11226,14 +11726,14 @@
   "7464b878a45eda77": "Aufzeichnungen über Abstürze beim Start werden nur in Store- und TestFlight-Builds gespeichert.",
   "b769ecfb64585798": "Absturzberichte",
   "dc7bb245682702c3": "Absturzberichte senden",
-  "e98d7b1583b5057c": [
+  "f228966de0c85579": [
     "Wenn die App über ",
     ["product"],
     " eine Verbindung zu einem Computer herstellt, sendet sie dem Up.computer-Team, wie lange jeder Schritt gedauert hat, den Fehlertyp, eine ID für diese App-Sitzung und die App-Version. Traces enthalten nie deine Threads, Prompts oder deinen Code."
   ],
   "93eb8ae0bf209025": "Absturzprotokoll wird gelesen…",
   "4429ccae147b2b2f": "Füge den Bericht in ein GitHub-Issue ein. Er enthält die App-Version, die JavaScript-Fehlermeldung und den Komponenten-Stack. Fehlermeldungen können Werte aus der App zitieren, also lies ihn vor dem Teilen durch.",
-  "58df920ec2681250": "Wenn die App abstürzt oder auf einen Fehler stößt, sendet sie die Fehlermeldung, den Stacktrace, die App-Version sowie Gerätemodell und Betriebssystemversion an das T3-Code-Team. Jeder Start sendet außerdem Startzeiten. Berichte tragen eine zufällige ID für diese Installation.",
+  "e76d78db83664f9d": "Wenn die App abstürzt oder auf einen Fehler stößt, sendet sie die Fehlermeldung, den Stacktrace, die App-Version sowie Gerätemodell und Betriebssystemversion an das T3-Code-Team. Jeder Start sendet außerdem Startzeiten. Berichte tragen eine zufällige ID für diese Installation.",
   "1dd993097b000338": "Diff konnte nicht angezeigt werden",
   "9f5803fbf9c4c9f2": "Versuch, die Diff-Ansicht erneut zu laden.",
   "6303d25312581389": "Diff erneut laden",
@@ -11322,7 +11822,13 @@
       ]
     }
   ],
+  "5694e597fac64f05": "Neu",
   "da26d922c7e1895b": ["Stopp für ", ["name"], " erzwingen"],
+  "a669fa1a2cf5151a": [
+    "Noch ",
+    ["free"],
+    " frei, wo Up.computer seine Daten und Worktrees speichert. Agents schlagen fehl, sobald der Speicher voll ist. Entferne Worktrees, die du nicht mehr brauchst."
+  ],
   "c4664e872a13bbbb": "Threads nach Umgebung filtern",
   "52df2c66071357de": "Threads nach Projekt filtern",
   "e0b74d6b4e32d3af": "Thread-Filter zurücksetzen",
@@ -11384,6 +11890,7 @@
   "6fe4f3dc8564a2e4": "Weitere Issues werden geladen",
   "916ef61df1b2381a": "Laden weiterer Issues wiederholen",
   "ceb3277ddbff1866": "Weitere Issues laden",
+  "6c578f6e63384904": "Aktualisiere den T3-Code-Server der Umgebung, um Issues zu durchsuchen.",
   "c0a2d58ea50122a3": "Der Tracker hat es abgelehnt.",
   "f101ed3586e8039c": "Befehlspalette schließen",
   "fc080539514cc277": "Befehle, Projekte und Threads durchsuchen",
@@ -11401,6 +11908,24 @@
   "94085cbbb38a0351": "Bereich verbreitern",
   "d80ba0b64baf79e6": "Bereich verschmälern",
   "8451b629b604f32b": [["width"], " Punkte breit"],
+  "699225b94f8e4227": "Du bist auf dem neuesten Stand",
+  "8abe1d8aa8526ffc": "Updates und Hinweise erscheinen hier.",
+  "f86351e9a2e54fb4": "Updates",
+  "d0df802267987854": ["Keine Verbindung zu ", ["computer"]],
+  "b394de5cf095cc7e": [["computer"], " ist nicht erreichbar"],
+  "2593ad869689f79a": [
+    ["appName"],
+    " versucht es nicht mehr. Versuche es erneut oder öffne Verbindungen, um den Grund zu sehen."
+  ],
+  "aed045a75d61843f": [
+    ["appName"],
+    " versucht es weiter. Seine Chats, Bots und Aufgaben zeigen, was sie zuletzt hatten."
+  ],
+  "1482213d4e81a5b6": ["Update von ", ["provider"], " fehlgeschlagen"],
+  "bd921103ccd779d8": ["Du hast ", ["version"], " auf ", ["machine"]],
+  "d01480e4dbeeba9e": ["Du hast ", ["version"]],
+  "c47139011d99f0e2": "Wird aktualisiert",
+  "7c16da895b8f6c2a": "Aktualisieren",
   "f5e7433b460e2114": "Projekt nicht hinzugefügt",
   "3b89afbe41e33667": "Ordnerpfad",
   "d9d9a3d7a0cf8739": ["PR #", ["number"]],
@@ -11862,6 +12387,20 @@
   "f8b4193df470d2e8": "Angesehene Dateien konnten nicht aktualisiert werden.",
   "67f3bf55b1e3c2b9": "Review-Entwürfe konnten nicht wiederhergestellt werden. Öffne diese Ansicht erneut, um es noch einmal zu versuchen.",
   "c0b63ef11f7acaf9": ["Zu #", ["number"], " fragen"],
+  "96596a9c1cf43dcc": "Vorlesen fehlgeschlagen",
+  "728880184d08afe6": [["speed"], "×"],
+  "e8390228d598643b": "Vorlesen",
+  "968670dbddfefcad": "Sprache wird vorbereitet",
+  "945aec5c9eb93728": "Vorlesen pausieren",
+  "a5f0bcfda41e0b8c": "Vorlesen fortsetzen",
+  "ee5965c6551e270b": "Zur aktuellen Stelle",
+  "da71f3e542e592d1": "Vorlesen wird vorbereitet",
+  "93efe2d31392f93f": "Pausiert",
+  "1651b2b4470b3502": "Wird vorgelesen",
+  "49c5e715b09877f2": ["Wiedergabegeschwindigkeit: ", ["speed"], "×"],
+  "60170ec8d73e9796": "Wiedergabegeschwindigkeit",
+  "88e63f144acff25e": "Vorlesen beenden",
+  "912fdb97fe4427d7": "Sprachausgabe abbrechen",
   "875071cd22e01c61": "Bild konnte nicht eingefügt werden",
   "3b7c21201052446a": "Kommentar hinzufügen",
   "360ead52d7163dcc": "Bild hinzufügen",
@@ -11905,6 +12444,7 @@
   "b42f1e77c4462130": "Alle, die ihn zum Diktieren verwenden, verlieren den Zugriff.",
   "ecfde332cd778baf": "Schlüssel entfernen",
   "a2f4d7c36423bbe5": "Kein Transkriptionsmodell passt.",
+  "d26940b4c84bc412": "Direkte Kopplung fehlgeschlagen",
   "13ae98076a9970ef": [["route"], " entfernen?"],
   "78901263cee625c0": "Deine Berechtigungen",
   "d1df54e97a50d299": [["scope"], ": Erlaubt"],
@@ -11913,9 +12453,23 @@
   "9baafd679777cbfd": "Der Host hat die Anmeldung dieses Geräts abgelehnt. Kopple diese Adresse erneut über „Route hinzufügen“.",
   "7b7075fbefa09a51": ["Route ", ["route"], " entfernen"],
   "8b2c656056276495": "Automatisch gefunden",
+  "e5b172ccc7d67441": "Direkt gekoppelt",
+  "f0784e17492d2d65": "Wird entfernt, wenn du dich von UpComputer Connect abmeldest oder das Konto wechselst.",
   "3d4be11b053efa4a": ["Route ", ["position"], " von ", ["count"]],
   "ebecc712208e02ad": [["address"], " · automatisch gefunden"],
+  "5a6ecd53c23f1ef1": [["address"], " · direkt gekoppelt"],
   "369d06ab8037283f": "Gilt für die als „In Verwendung“ markierte Route. Andere Routen können andere Berechtigungen haben und wurden nicht geprüft.",
+  "09b131a81b2a523b": "Die Anmeldung bei OpenRouter konnte nicht gestartet werden. Versuche es erneut.",
+  "02157f2744ed96c4": "OpenRouter hat diese Anmeldung nicht akzeptiert. Melde dich erneut an.",
+  "293d38ac52586556": "OpenRouter ist nicht erreichbar. Versuche es erneut.",
+  "e395a22746810e5d": "Diese OpenRouter-Anmeldung ist abgelaufen. Melde dich erneut an.",
+  "f4abbd30baa9742f": "OpenRouter hat diesen Code nicht akzeptiert. Melde dich erneut an.",
+  "3b93e2367d454a12": "Code von OpenRouter",
+  "f7fb3d2fbe739eec": "Abschließen",
+  "efe494823426a7f9": "Erneut anmelden",
+  "fa06965dfd9ea0d0": "Mit OpenRouter anmelden",
+  "afbadb4e8f9cf280": "Schließe die Anmeldung bei OpenRouter ab und komm dann hierher zurück.",
+  "394673f8222519ae": "oder füge einen API-Schlüssel ein",
   "27466aeeff56956a": [["environment"], " aktualisieren?"],
   "c3e3275eb18a9258": [
     ["product"],
@@ -11929,6 +12483,89 @@
   "29ae57a173db626e": "Noch keine neuere Version verfügbar.",
   "4e75e24839ff0af8": [["name"], " aus dem Projekt entfernen"],
   "37e80263a4e725ab": "Entfernen",
+  "e26f668651d90a25": "Sprachmodelle konnten nicht geladen werden. Prüfen Sie die Verbindung zur Umgebung und die Einrichtung des Sprachservers.",
+  "d36051f565e7adbe": "Das Modell konnte nicht heruntergeladen werden. Prüfen Sie die Verbindung und den Speicherplatz der Umgebung.",
+  "0a75e07822f0a9dc": "Das Modell konnte nicht geändert werden. Versuchen Sie es erneut.",
+  "60558c23fb38674e": [
+    ["environment"],
+    " hat keinen ",
+    ["company"],
+    "-API-Schlüssel. Fügen Sie unter „Sprach-API-Schlüssel“ einen hinzu."
+  ],
+  "51193c00b6c7443c": "Diese Umgebung",
+  "8bdac2b9db9ce1c8": [
+    ["environment"],
+    " hat keinen ",
+    ["company"],
+    "-API-Schlüssel. Bitten Sie dort eine Administratorin oder einen Administrator, einen hinzuzufügen."
+  ],
+  "06b1ecea7b15828d": ["Antworten mit ", ["name"], " vorlesen?"],
+  "df21c22cb39ef294": [
+    "Antworten, die Sie abspielen, werden über ",
+    ["environment"],
+    " an ",
+    ["company"],
+    " gesendet, abgerechnet über dessen API-Schlüssel. Der Schlüssel wird mit dem Diktat geteilt."
+  ],
+  "2c4482a559531ded": "Der API-Schlüssel konnte nicht entfernt werden.",
+  "086ef2384b10a2f5": "Gehostete Anbieter erhalten den Antworttext über Ihre ausgewählte Umgebung, rechnen über die API ab und teilen Schlüssel mit dem Diktat. Ein lokales Modell läuft in dieser Umgebung. Die Wiedergabe endet, wenn Sie den Thread verlassen.",
+  "261386581f512a13": "Sprachanbieter",
+  "38a217dd7e45602f": "Nicht verfügbare Umgebung",
+  "dae732e30148d98c": "Aus",
+  "16686b85fec51704": "Systemstimmen",
+  "1b2183fa95a0b204": [["provider"], " über ", ["environment"]],
+  "53e6bb4bce806746": "nicht verfügbare Umgebung",
+  "b4ce3aedbbaf7da7": "Modell",
+  "0bd010593ad7eac7": "Modell auswählen",
+  "19e2a9ff13a49122": "Stimme",
+  "3a00471c7a24c9ca": "Standard",
+  "b971c34c2a6001c1": "Geschwindigkeit",
+  "ba2f91d150210d07": "Wiedergabe im Hintergrund",
+  "06159fe223ae0433": "Codeblöcke überspringen",
+  "95be9183d2878d55": "Vorschau beenden",
+  "92d17671e6a4dff8": "Vorschau abspielen",
+  "73200f610bf5812c": "Hier ist Up.computer. Die Antwort deines Agenten kann vorgelesen werden.",
+  "8ed56457c94b3078": "Läuft in der ausgewählten Umgebung, sodass Antworten vorgelesen werden, ohne sie zu verlassen.",
+  "635dac88b4f0e978": ["Download von ", ["name"], " abbrechen"],
+  "f3df412f1662e110": [["percent"], " % heruntergeladen"],
+  "693ea2b78c273b2a": "Installiert",
+  "61a3d1ef248832b0": [["name"], " herunterladen"],
+  "71c234bec79ffadf": "Wort-Timing",
+  "3c7e71927fd34fac": "Folgt jedem gesprochenen Wort genau und beginnt das Vorlesen direkt bei dem Wort, das du auswählst. Ohne Wort-Timing wird die Hervorhebung geschätzt. Das Modell ist nur für die nicht-kommerzielle Nutzung bestimmt.",
+  "6824eba4ad58e35a": "Download des Wort-Timings abbrechen",
+  "6914a3bab90407f8": "Wort-Timing-Modell löschen",
+  "b505803356e13d70": "Wort-Timing-Modell herunterladen",
+  "c35628263e6e2ba7": "Sprach-API-Schlüssel",
+  "c44bc64b55144f60": "Leer lassen, um den bereits für das Diktat gespeicherten Schlüssel weiter zu verwenden.",
+  "1aa522c85e766100": "API-Schlüssel zum Vorlesen",
+  "c15ce71d3ff93003": "Der API-Schlüssel konnte nicht gespeichert werden.",
+  "0f1e41a02b11074e": "Geteilten API-Schlüssel entfernen",
+  "822380c2ff0a8309": [["company"], "-Schlüssel entfernen?"],
+  "2f23198e53411826": [
+    "Alle, die ",
+    ["company"],
+    " auf ",
+    ["environment"],
+    " für Diktat oder Vorlesen nutzen, verlieren den Zugriff."
+  ],
+  "3676d2dcea905d5c": "In einer Umgebung",
+  "b41f90384de12038": ["Cloud über ", ["environment"]],
+  "5022f68899d7f68b": "Sprachmodelle suchen",
+  "191adbb054026bc0": "Vorlese-Stimme",
+  "95392c8b9041ca83": "Standardstimme",
+  "97f5396b2104de65": "Stimmen suchen",
+  "419f24b0e03a8fc0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Alle ", ["count"], " Stimmen anzeigen"],
+        "other": ["Alle ", ["count"], " Stimmen anzeigen"]
+      }
+    ]
+  ],
+  "172bd168010e1783": "Kein Sprachmodell passt.",
+  "15cf1e5f6faf65ee": "Keine Stimme passt.",
   "fb3e47fd490abb12": "Thread-Suche leeren",
   "73c444d8a301d049": "Öffne zuerst ein Formular für eine geplante Aufgabe.",
   "82d19e72f239570e": "Keine passenden Threads",
@@ -12006,6 +12643,7 @@
   "2e6a07a7d9171845": ["Benachrichtigungen erfordern ", ["product"], " in diesem App-Build."],
   "ef321515d35aa916": "Installiere einen neueren App-Build, um Benachrichtigungen zu aktivieren",
   "a4003c18149ab034": "Agenten-Benachrichtigungen sind auf dieser Plattform nicht verfügbar.",
+  "d54834c9ff78cc32": "Updates zur Agentenaktivität konnten nicht deaktiviert werden.",
   "5446e5374cd0f737": "Open-Source-Lizenzen durchsuchen",
   "4a80e125de9c47ab": "Paketsuche leeren",
   "3b9f6d1b64931317": "Öffnet die Projekt-Website",
@@ -12139,14 +12777,13 @@
   "c47dc3908b63dd1e": "Auf zwei Zeilen umbrechen",
   "e829707b333ba513": [["item"], " anzeigen als"],
   "7eb7d22f232d5a47": [["item"], " ausblenden"],
-  "51193c00b6c7443c": "Diese Umgebung",
   "8fad9df87dfc16db": "Modelle oder Sprachen suchen",
   "840f960ceb691cbb": "Transkriptionsmodelle schließen",
   "0a70d902051d79b2": "Modellsuche leeren",
-  "e72fc91d7b66d8a9": "Keine passenden Modelle",
-  "855412abbed9880e": "Keine Transkriptionsmodelle",
   "45ec8af7ad5160ba": "Transkriptionsmodelle konnten nicht geladen werden",
   "7ee572efc5170f66": [["environment"], " hat seine Modellliste nicht zurückgegeben."],
+  "e72fc91d7b66d8a9": "Keine passenden Modelle",
+  "855412abbed9880e": "Keine Transkriptionsmodelle",
   "bdd86981622f76e5": "Versuch einen anderen Namen oder eine andere Sprache.",
   "53a5d4ef64195bf9": [["environment"], " hat keine Modelle zum Auflisten."],
   "dc16fc958b82f0b8": [
@@ -12169,10 +12806,13 @@
   "1c86fec6cd534e04": [["item"], " nach hinten verschieben"],
   "7a9aecbb0df4bf6b": [["item"], " nach ", ["line"], " verschieben"],
   "2c1b72057929c0eb": [["item"], " entfernen"],
+  "f65f59d8e9cfb2b2": "Auf einem Mac neue Worktrees aus einem im T3-Home-Ordner zwischengespeicherten Checkout klonen, statt jede Datei zu schreiben. Verwendet den normalen Git-Checkout, wenn das nicht geht. Beim Ausschalten wird der Cache gelöscht.",
+  "a9205f1cb8617daf": "Agenten senden kein Feedback an das T3-Team.",
+  "7ef31325af08e8e9": "Agenten melden auch selbstständig Probleme mit Up.computer, auf die sie stoßen.",
   "c8c52fccfab3ed12": "Inaktive Tage",
   "bd1801b4c1402c9f": "Standards für automatisches Erledigen unterscheiden sich",
   "a39859173ceced06": "Laufende und überwachende Threads im Bereich „In Arbeit“ bündeln. Sie rücken in der Liste wieder nach oben, sobald sie dich brauchen. Solange das aktiv ist, werden aktive Threads nach Zeit sortiert und können nicht verschoben werden.",
-  "3a260203f2c67208": "Berichte gehen an das T3-Team. Ein von dir angeforderter Bericht wird dir zuerst in einer Karte mit einer Übersicht der letzten Runden angezeigt. Aktiviere dort „Unterhaltung mitsenden“, um die Nachrichten der Runden hinzuzufügen, um die es im Bericht geht.",
+  "89fadf38ce4f2bbd": "Berichte gehen an das T3-Team. Ein von dir angeforderter Bericht wird dir zuerst in einer Karte mit einer Übersicht der letzten Runden angezeigt. Aktiviere dort „Unterhaltung mitsenden“, um die Nachrichten der Runden hinzuzufügen, um die es im Bericht geht.",
   "dd96626316161779": [["model"], " herunterladen?"],
   "99efdf5c165f63db": [
     ["environment"],
@@ -12287,6 +12927,145 @@
   "349238065faa8a28": ["Die Größe von '", ["name"], "' konnte nicht ermittelt werden."],
   "bcf3678c7b69f65d": "Ein geteiltes Element war kein unterstütztes Bild.",
   "605b0c558dad1c54": ["'", ["name"], "' ist kein unterstützter Bildtyp."],
+  "9469d7f91b572ef5": "Ansicht öffnen",
+  "fb8d5772d739c218": "Ansicht schließen",
+  "0061499d571808bb": ["Ansicht: ", ["title"]],
+  "867cd06c54968cc5": "Verfügbar, wenn ein Projekt geöffnet ist.",
+  "4aade0e144617518": "Browser",
+  "90aa8221d09ff66d": "Verfügbar, wenn dieser Thread einen Browser-Tab hat.",
+  "40fbe6a49d8e0c2b": "Diff",
+  "087a6522627d7159": "Verfügbar für Git-Repositorys.",
+  "3b14d39c5094189f": "Verknüpfte Elemente",
+  "e319176249df9062": "Neue Routine",
+  "a611462c64947f66": "Routine erstellen",
+  "d11a7235fe18193e": "Titel der Routine",
+  "8b050c111e864441": "Aufgabentitel",
+  "3ad84edbaa11bfd3": "Titel",
+  "26f907f2d92adbbe": "Eingang",
+  "4ee743824757ffbf": "Aufgabenbeschreibung",
+  "7ef06c325326c6fb": "Beschreibung, in Markdown",
+  "8a9afc921f8b2328": "Dieser Computer erlaubt diesem Gerät nicht, Aufgaben zu erstellen.",
+  "4faf7d4165973106": "Verbinde dich erneut mit diesem Computer, um eine Aufgabe zu erstellen.",
+  "87120ae4d349cadf": [
+    "Die Aufgabenstatus dieses Computers konnten nicht geladen werden: ",
+    ["error"]
+  ],
+  "3f23c30369812910": "Blendet den Abschnitt aus",
+  "dd1814adc78628c7": "Zeigt den Abschnitt",
+  "87a80358adf7766e": "Aufgabentitel…",
+  "dda47d50e8da2cc3": "Bearbeiten",
+  "8311ec8c374e363e": "Beschreibung…",
+  "b98a1a31346051ac": "Keine Beschreibung",
+  "4d32905d34d4f202": ["Worker: ", ["state"]],
+  "badcadb0c3277e68": "Zeigt die Läufe dieser Aufgabe",
+  "e13121c85b52f04a": "Unbekanntes Projekt",
+  "4485dd8cebc1792a": "Archiviert",
+  "97210a58e2dd7845": "Gedrückt halten für Aktionen.",
+  "f3b2b9bf54362e2e": "Aufgaben-ID kopieren",
+  "febc17259a808d9b": "Läufe",
+  "d9bd537abf272535": "Alle Läufe anzeigen",
+  "e8c86200009ef4f0": "Hier ist noch nichts.",
+  "c9c0a6878bb89509": "Person",
+  "066726a3bfa943ab": "Worker-Lauf",
+  "4b2fa21d207a9119": "Chat-Agent",
+  "713090d7acb1644f": "Server",
+  "d2ec3b19d9f44de7": "Aufgabe konnte nicht gespeichert werden",
+  "3447924bc917a3b6": "Aufgabe konnte nicht archiviert werden",
+  "762b6f54d7170253": "Aufgabe konnte nicht wiederhergestellt werden",
+  "7bf80b0f25115d02": "Aufgabe",
+  "b7ce6a9f10035fc0": "Worker-Verlauf öffnen",
+  "fb89a1de74d83cba": "Wiederherstellen",
+  "f5de9962ff2eed28": "Archiv",
+  "062c76abb4f5a82f": "Aufgabe wird geladen",
+  "ecb26c94b7e8453a": "Verbinde dich erneut, um diese Aufgabe zu laden.",
+  "f2bc2292aa5c44ab": "Aufgabe nicht gefunden",
+  "f222872d03c02a85": "Diese Aufgabe konnte nicht geladen werden",
+  "114541712fd36f89": "Sie wurde vielleicht gelöscht oder archiviert.",
+  "75a3729276304b62": "Verbinde dich erneut mit diesem Computer, um diese Aufgabe zu ändern.",
+  "0d0ebe731397aaf5": "Ausgabe",
+  "a9c744b211a180ea": "Tags",
+  "2682929c851353ad": "Keine",
+  "4e2494529724c2b1": "Erstellt",
+  "9ce0ecea0d894b3e": "Aktualisiert",
+  "cf537e221433cb0c": "Archiviert",
+  "d1284c17725727ab": "Nicht vor",
+  "bb66d90299f058c1": ["Status, ", ["status"]],
+  "b6604b76efea89ac": "Ändert den Status der Aufgabe",
+  "b7e516bfb83821e4": "Verschieben nach",
+  "06833c1a3d034eac": "Ursprungs-Thread",
+  "297f415036fbc412": "Verlauf",
+  "6fdba1fbefda9fd0": "Der Verlauf konnte nicht geladen werden.",
+  "72227bef0b4fbb67": "Noch keine Statusänderungen erfasst.",
+  "0e5a2cab2189aa78": "Archiviert",
+  "e32ce97fc920e8ff": "Wiederhergestellt",
+  "ef6070a7ecaa4cfe": "Nicht gestartet",
+  "83b5931a546505f9": "Kein Worker wird das übernehmen",
+  "c009c34e4a74f706": "Die Nachricht konnte nicht gesendet werden",
+  "07cca10f338326cb": "Nachricht an Worker",
+  "d709f5b9ca38b7d9": "Wird gesendet…",
+  "dc96207f88f90f46": "Senden",
+  "239e02315a53e240": "Nachricht",
+  "72f68a99936b5f8c": ["Nachricht an ", ["worker"]],
+  "d182356e7ef1a3f7": [["worker"], " erhält das in seinem Chat, während er arbeitet."],
+  "5ec7e60d151cc6bb": "Der Lauf ist beendet, daher setzt dies ihn als neuen Lauf im selben Chat fort.",
+  "676b715ec53ce0fb": "Worker-Läufe werden geladen...",
+  "8f5af59f5fb7c5f2": "Läufe konnten nicht aktualisiert werden.",
+  "c3c1a4f94a214795": "Noch kein Worker hat an dieser Aufgabe gearbeitet.",
+  "8bf29997f044180f": "Keine Läufe mit diesem Status.",
+  "e26638a9e7b88ea3": "Weitere Läufe laden",
+  "ea27270b626373fc": ["Start: ", ["started"], ", Ende: ", ["ended"]],
+  "0c6eddef2671ef7b": ["Start: ", ["started"]],
+  "3525106837ff3336": "Diesen Lauf stoppen?",
+  "553ae3fbe46fb3ff": [["worker"], " hört jetzt auf, an dieser Aufgabe zu arbeiten."],
+  "0856261b39204871": "Stoppen",
+  "00fbf113decac49b": "Der Lauf konnte nicht gestoppt werden",
+  "a818502991cfb59a": "Öffnet den Chat des Workers für diesen Lauf",
+  "37d5493932969a3e": "Nachricht",
+  "268e2df2fd30fcc1": ["Laufaktionen, ", ["worker"]],
+  "d3bc43bafd409abe": "Aufgabe nicht gefunden.",
+  "c1fdf153780cfba3": ["Tag ", ["tag"], " entfernen"],
+  "2e4b3bd04932b653": "Tag hinzufügen",
+  "584ff7babdf4c796": "Tag…",
+  "b82b70cd4d6ce662": "Tag-Vorschläge",
+  "c63ef7750e18ae01": "Worker-Aufgaben",
+  "78807d2cfb173b59": "Automatisierungen",
+  "30d95166411ceb14": "Meine Aufgaben",
+  "834a40fc0cb8e6a9": "Meine Routinen",
+  "84796eaa4ffedff1": "Status konnte nicht geändert werden",
+  "d6aea0c65ecc78f6": "Alle Status",
+  "658e08b27c9e0eeb": "Letzte Ausführung",
+  "a75b55f28234cb98": "Beliebiger letzter Lauf",
+  "2a2714241a93ff0b": "Alle Tags",
+  "14322c8678eaea19": "Anzeigen",
+  "b35f3e01cce70c76": "Zurücksetzen",
+  "b3282a9d6c6a32d6": ["Filter, ", ["count"], " aktiv"],
+  "28ef95aeddb60234": "Weitere Aufgaben werden geladen",
+  "1a61fd04f2ece41f": "Blendet die Gruppe aus",
+  "c2b32dd4e41b8a38": "Zeigt die Gruppe",
+  "a68dfa6cd9a4d917": "Aufgaben werden geladen",
+  "d90f7321ee3d5756": "Verbinde einen Computer",
+  "846191f1aaa12d81": "Füge in den Einstellungen eine Umgebung hinzu, um ihre Aufgaben zu sehen.",
+  "58301da220c158b4": "Verbinde dich erneut, um die Aufgaben zu laden.",
+  "99567e9b3fbe68e2": "Aufgaben nicht verfügbar",
+  "edf8d999167eb4d6": "Aktualisiere Up.computer auf diesem Computer, um seine Aufgaben hier zu sehen.",
+  "913c908aa5d48572": "Aufgaben konnten nicht geladen werden",
+  "f3e50fa1426276e9": "Keine Aufgaben entsprechen den aktuellen Filtern",
+  "fcd9df5ef50dccf0": "Noch keine Aufgaben",
+  "bf1670c38715960c": "Tippe auf +, um eine hinzuzufügen, oder bitte einen beliebigen Thread, die Arbeit für dich zu planen.",
+  "e2409a74e480d0c1": "Blockiert",
+  "5769b508b01f34ac": "Keine Läufe",
+  "0325345a208bc875": "Aktiv",
+  "512c0fd8ae5f4b68": "Archiviert",
+  "e0d4e7346479df3b": "Aktiv und archiviert",
+  "6dd1b577361c686b": "Genehmigung",
+  "d8d303c922f348c4": "Arbeitet",
+  "f7761dc7ca4dd760": "Wartet auf Eingabe",
+  "bcf2a8600f78a2bc": "Wird abgeschlossen",
+  "38870108a770344c": "Fehlgeschlagen",
+  "24ce5e46a3677f8f": "Unterbrochen",
+  "1c6e88023222c1e1": "Gestoppt",
+  "b68dc1e921c4fc3d": "Blockiert",
+  "0bc458d62a706b63": "Abgeschlossen",
   "06714781700eb884": "Terminal-Ausgabe wird angezeigt.",
   "a2921f05005996dc": "Natives Terminal nicht verfügbar. Textansicht wird verwendet.",
   "44cf6b259a833938": "Öffne das Terminal, um eine Shell zu starten.",
@@ -12299,6 +13078,8 @@
   "06f2a471c549be90": "Diese Terminal-Route braucht einen aktiven Thread und Arbeitsbereich.",
   "92f2abd803e5398b": "Ausgabe anhängen",
   "1f0617ea7c1c6041": "Sichtbare Ausgabe anhängen",
+  "36e611becc48c0fc": "Keine Projektskripte",
+  "e4cc0c9d2dab4b7a": "Dieses Projekt hat noch keine gespeicherten Skripte",
   "d8253f319a36de54": "ChatGPT-Token-Freigabe ist aktiv",
   "38686ba99bc82e59": "ChatGPT-Freigabe ist an",
   "7aa72bb35c3ece19": "Berechtigte Nutzung läuft über deinen ChatGPT-Tarif. Guthabeneinstellungen und Limits werden in ChatGPT verwaltet.",
@@ -12341,7 +13122,7 @@
   ],
   "cd33167e7c49cac0": "Diese Aktion braucht einen gespeicherten Thread.",
   "bd011a70a5d3a000": "Pullen fehlgeschlagen",
-  "4e0710d19dfc2e7e": "Diesen Bericht an das T3-Team senden?",
+  "17c06b1e96362482": "Diesen Bericht an das T3-Team senden?",
   "bddfc683c21e1362": "Das ist alles, was deinen Rechner verlässt. Erst wenn du auf Senden tippst, wird etwas gesendet.",
   "bf19826f81484328": "Unterhaltung mitsenden",
   "ddb7e6f8ce99e657": "Nur wer auf diesem Rechner Agenten ausführen kann, kann den Bericht senden oder ablehnen.",
@@ -12407,7 +13188,6 @@
     ]
   ],
   "9f88f92f3dc304d1": "wird beobachtet",
-  "97210a58e2dd7845": "Gedrückt halten für Aktionen.",
   "d9154846aa52a7cf": [
     [
       "term",
@@ -12494,6 +13274,8 @@
   "292cccd1075abd6e": "Der Anbieter hat keine Aufzeichnung darüber, welche Subagenten dieser Aufruf gestartet hat.",
   "9c1ae7fa9c9b2d0d": "Frühere Schritte werden nicht angezeigt.",
   "19074843c7d134dc": "Noch kein Transkript.",
+  "3b4b7b3a42fdd919": [["title"], " loslösen"],
+  "d026e4c5624bd14c": [["title"], " anheften"],
   "49c9b8a07b7e7cf2": ["Verbindungsdetails für ", ["title"], " ausblenden"],
   "c13537d20c3ff6a9": ["Verbindungsdetails für ", ["title"], " anzeigen"],
   "dd4665158847ac53": "Branch-Suche leeren",
@@ -12733,13 +13515,12 @@
   "c8b554791f39f200": [["title"], " ", ["before"], " → ", ["after"], " Tokens"],
   "a2195e7a986c1341": "Ausstehend",
   "c2cd1abeed1da46d": "Kontextkomprimierung",
+  "8fd5066226fe3934": "Von Up.computer gesendet",
   "c37f986818531665": "Ausstehende Nachricht bearbeiten",
   "de5331276861cb54": "Nachricht kopieren",
   "afe99176d9110617": "Ab dieser Antwort forken",
   "5280dada1f877583": "Antwort teilen",
-  "da64789fe051c23a": "Datei",
   "bd1803359fc85c16": "Der Anhang konnte nicht geöffnet werden.",
-  "61a3d1ef248832b0": [["name"], " herunterladen"],
   "3b3e92c2b7d50036": "Vorlage verwenden",
   "e67d305ddecc3b56": ["Vorlage ", ["name"], " verwenden"],
   "de47f523169f904e": "Zitatquelle auswählen",
@@ -12751,7 +13532,6 @@
   "ea335a9d9bd63e36": ["Automatisierung: ", ["summary"]],
   "1594d4e86e1d316e": "Doppeltippen, um den Prompt auszublenden.",
   "11758500a6495dbb": "Doppeltippen, um den Prompt anzuzeigen.",
-  "bb39394924cd6ba0": "Arbeit konnte nicht geladen werden. Tippe, um es erneut zu versuchen.",
   "30bc625b0f991ee2": [["label"], " (nicht verfügbar)"],
   "513d92d3dc60aff7": "Kontext nicht verfügbar",
   "1ce4bd0145cb2a26": "Kontext öffnen",
@@ -12766,8 +13546,8 @@
   "ded43a280aed9f20": "Thread öffnen",
   "5097fdc4275cdf52": "Automatisierung",
   "7635dd64bbbe10ec": "Automatisierung öffnen",
-  "36e611becc48c0fc": "Keine Projektskripte",
-  "e4cc0c9d2dab4b7a": "Dieses Projekt hat noch keine gespeicherten Skripte",
+  "2a2fa55f8a6965af": "Zielvorgabe",
+  "a49ef781dc54ea85": "Ziel kopieren",
   "ff14af278ec777a8": ["Nachricht von ", ["guestName"], " verwerfen"],
   "8f08cbfce09b2162": ["Nachricht von ", ["guestName"], " senden"],
   "fc276e57fc0e5c99": "Link konnte nicht geteilt werden",
@@ -12778,6 +13558,7 @@
   "f174b5d3c91658f9": "Der Thread zieht mit seiner Unterhaltung und seinem Code um, einschließlich nicht gepushter Commits und nicht committeter Änderungen. Diese Kopie wird schreibgeschützt.",
   "a87c05459518cd4a": "Auf diesem Gerät wartet noch eine Nachricht auf den Versand. Sende oder verwirf sie zuerst.",
   "7fa8a4d836b4d075": "Dieser Rechner hat keine verknüpften Rechner. Verknüpfe einen in den Einstellungen der Desktop- oder Web-App.",
+  "b2ee4206eda4da66": "Rechtes Panel umschalten",
   "195408eb265c7db4": "Dateien schließen",
   "895fa5806e9d7771": ["Audio · ", ["size"]],
   "b25c8e5689b78802": "Audio",
@@ -12800,12 +13581,8 @@
   "62180f6d3648fd2f": "Keine wartenden Nachrichten in dieser Warteschlange.",
   "d506b798402041ab": "Jetzt senden",
   "93588122692ad0be": "Thread wird geöffnet…",
-  "9950fe1527269349": "Umgebung nicht hinzugefügt",
-  "1ff116090cdf42cb": "Füge sie hinzu, um diesen Thread zu öffnen.",
   "8f8642c009bcb299": [["environment"], " ist ausgeschaltet"],
-  "59663bc2895bd020": "Thread nicht gefunden",
   "25d88defe97b83fd": "Schalte sie ein, um diesen Thread zu öffnen.",
-  "c7e754bdace59255": ["Er wurde vielleicht gelöscht oder ist nicht auf ", ["environment"], "."],
   "3736b4f57bef5d72": "Einschalten",
   "867fcf71df86d4e0": ["Verbindung zu ", ["environment"], " wird hergestellt"],
   "004a7c346792b455": [["environment"], " nicht erreichbar"],
@@ -12919,6 +13696,7 @@
   ],
   "ae8b77333f48483d": "Öffnet eingereihte Nachrichten, um sie jetzt zu senden, zu bearbeiten oder zu entfernen",
   "17b875b68b15c9d7": "Zum Ende scrollen",
+  "8a4854e7c82b6069": "Zeigt die Zielvorgabe und die Nutzung an",
   "0670e7f30dbecd48": "Warte auf Gerätegenehmigung",
   "54749e4dbf685fcb": "Verbinde neu…",
   "20973d6691a119af": "Verbindung wird erneut versucht…",
@@ -12952,7 +13730,6 @@
   "3156e97be5954f86": "Aktueller Worktree",
   "f7f2709e6c390635": "Rechner konnte nicht gewechselt werden",
   "432b9348e3be0d06": "Der Server konnte die Triage nicht vorbereiten.",
-  "d709f5b9ca38b7d9": "Wird gesendet…",
   "55122b5dbc32e6d1": "Anbietererkennung fehlgeschlagen.",
   "346e42415ac6d374": "Frühere Ausgabe nicht angezeigt",
   "fcbb0fb807f28ffe": "Anbieterkonto anzeigen",
@@ -12996,6 +13773,10 @@
   "09c38219cc596953": "Klappt die erledigten Threads aus.",
   "e7de49df44a55333": "Verwerfen",
   "4eee0e126aaba815": "Aufgeweckt-Hinweis schließen",
+  "84efc629c189806a": [["project"], ", braucht dich"],
+  "0b27c2ea7684e0ce": [["project"], ", fehlgeschlagen"],
+  "14f5d6a341385b4b": [["project"], ", fertig"],
+  "330909a8f9f827e3": [["project"], ", arbeitet"],
   "2901319785f41e37": [["title"], " verwerfen"],
   "6ca37631ec036fbf": "Öffnet den Entwurf im Eingabefeld für neue Aufgaben. Nach links wischen zum Verwerfen.",
   "2e185af8a72e4ed3": "Wird gesendet, sobald die Umgebung wieder verbunden ist. Öffnet die Aufgabe zum Bearbeiten. Nach links wischen zum Löschen.",
@@ -13022,6 +13803,8 @@
   "612d4933262f05d8": "Öffnet den Thread. Nach links wischen zum Erledigen.",
   "b24786c2d168ef2b": "Öffnet den Thread. Nach links wischen für Erledigen und Zurückstellen.",
   "898d04352debc06e": "Öffnet den Thread",
+  "aee6ee218f9a6d73": "Hebt die Auswahl dieses Threads auf.",
+  "7e2ae05570ad9a39": "Wählt diesen Thread aus.",
   "a94f4f487f873c7c": "Entwurf",
   "79e1c2414afe8ab5": "Wird bei Verbindung gesendet",
   "b0ee53f27b5d15c8": ["Neuer Thread auf ", ["branch"]],
@@ -13030,7 +13813,6 @@
   "dcdf040dcbb09692": "Vorbereitung des Arbeitsbereichs wiederholen",
   "63023e9894d35df8": [["summary"], ": ", ["message"]],
   "7d74a624fd65f8a2": "Lange drücken zum Kopieren.",
-  "8657b4fbc05cc08e": "Google-Konto bestätigen",
   "5bc8a1e94c73fec7": [["preview"], ", Tool-Aufruf fehlgeschlagen"],
   "8c619cae0c6c6a08": [["preview"], ", angemeldet"],
   "366f45c9a43941f7": "Öffnet den Thread dieses Agenten. Lange drücken zum Kopieren.",
@@ -13068,7 +13850,6 @@
   "26e3b5867302b070": "Nachrichten nicht zwischengespeichert",
   "c090d9a671e29ce6": "Verbinde diese Umgebung erneut, um die Unterhaltung zu laden.",
   "b93a0fc300745519": "Nachrichten konnten nicht synchronisiert werden",
-  "31bba4f1e8eedc76": "Nachrichten werden synchronisiert…",
   "df4264a13829e7f0": "Nachrichten werden geladen…",
   "ed12ae36a17a12b7": [
     [
@@ -13142,7 +13923,7 @@
   ],
   "1f8486f9b5a75976": "Nutzungszugriff konnte nicht gespeichert werden",
   "411d9136c9e0dae3": "Agenten-Nutzung anzeigen?",
-  "b8621dc367f22530": "Up.computer liest das systemweit von jedem Agenten. Wähle, welche Agenten du erlaubst.",
+  "91bfaf0f99f48898": "Up.computer liest das systemweit von jedem Agenten. Wähle, welche Agenten du erlaubst.",
   "16d1331d666983ae": "Du kannst das für jeden Agenten in den Web- oder Desktop-Einstellungen unter Anbieter ändern.",
   "20b2af0ee024aed5": [["environment"], " · ", ["detail"]],
   "a4620bf76d66be52": "Erlauben",
@@ -13339,7 +14120,21 @@
   "c43ff42b3f7fabea": "Blendet die Diktiersteuerung aus",
   "6cd19936ba9f9f89": "Diktieren wiederholen",
   "136e886dfbe5951a": "Die Sprachaufnahme ist nicht bereit. Versuch es erneut.",
-  "8aa3e3ac3bbc5255": "Aktualisiere Up.computer, um in einer Umgebung zu transkribieren.",
+  "b15bf3c04eddb6da": "Aktualisiere Up.computer, um in einer Umgebung zu transkribieren.",
+  "166143eed9a80ac8": "Worker konnte nicht aktualisiert werden",
+  "5a42afbd6757501c": "Worker",
+  "bc6d7c6f8a892c2c": "Computer",
+  "e378d8d4b513e9b5": "Verbinde dich erneut, um die Worker zu laden.",
+  "2f232935c8afb0a6": "Worker nicht verfügbar",
+  "bf33eb03604f4738": "Dieser Computer teilt seine Worker nicht mit diesem Gerät.",
+  "194bfb82a375c346": "Worker werden geladen",
+  "8bfe1877df21cd31": "Worker wurden nicht geladen",
+  "c4ef8157d5733813": "Noch keine Worker",
+  "692cdb44f9cb8e95": "Erstelle Worker in der Desktop-App.",
+  "d438d38dea476cae": "Beliebiger Status",
+  "34a117efdb3b593f": "Beliebiger Tag",
+  "5a75006af1c51b0b": [["name"], " pausieren"],
+  "68cec01b30ee0122": [["name"], " fortsetzen"],
   "60fbd9ca94b40a70": ["Begründung für ", ["title"]],
   "5609160185fd6322": [
     "gefragt",
@@ -13398,8 +14193,80 @@
       "v": "v"
     }
   ],
+  "e667d276f1bc773c": "Tropfen",
+  "36973a02c5e26359": "Dreieck",
+  "dc2a6d999d0f1c18": "Wolke",
+  "626bb49b99ec3ab9": "Kreis",
+  "effbee288580dcc1": "Kapsel",
+  "ca9098265ed3ac10": "Erdnuss",
+  "1949c114495c4a8e": "Raute",
+  "ed749e8bbe279851": "Bohne",
+  "c9ad177bda82bfa8": "Kuppel",
+  "1854323b0bc2245b": "Squircle",
+  "be70f543a8ce23d6": "Stern",
+  "8f3765526c6e387e": "Klecks",
+  "05b37f84f4d90203": "Grau",
+  "1cc0f3ddca490b5f": "Blau",
+  "2df2a81364669977": "Orange",
+  "14396c427016cfc8": "Schwarz",
+  "4765c26f3c0df655": "Grün",
+  "772fb786777c983c": "Braun",
+  "5f4606866cf58b5f": "Lila",
+  "b32b65fa2a092bf0": "Rot",
+  "6fbe0780b2d1dc2e": "Petrol",
+  "111d23613508a6a3": "Gelb",
+  "f82b82ff1b8a6718": "Koralle",
+  "184584cd95947d00": "Marineblau",
+  "c3efe671f4bf16c5": "Keine",
+  "36ab7c4faab1aa7b": "Fliege",
+  "8b054f60089a0742": "Gentleman",
+  "480c02197c7e5086": "Detektiv",
+  "f1a98bf3e2b97c94": "Koch",
+  "1c218380789bcb33": "Bauarbeiter",
+  "fca234bdee2071f3": "Künstler",
+  "c546d1e795493a6d": "Absolvent",
+  "c079d7e0db8b05b2": "Cowboy",
+  "2246f00cd84fc60e": "Zauberer",
+  "bdb942906e861361": "Professor",
+  "ed7d01af4ed5909a": "Kopfhörer",
+  "7bde35d6f00a328c": "Krone",
+  "0bf8deb26f3e7683": "Pirat",
+  "0041a2a3213a1659": "Feuerwehr",
+  "0ac79dbfe5b653d6": "Polizei",
+  "83a07dd1bfbe90fa": "Pflegekraft",
+  "fd14a8ce8eeb8f92": "Wissenschaftler",
+  "537c5b9ad7d45f82": "Pilot",
+  "5c01dcbfdce05f98": "Weihnachtsmann",
+  "3bb6be3d30290b0a": "Winter",
+  "a6a191aca0703e91": "Sommer",
+  "6e10154d9a70851f": "Fotograf",
+  "a220e87ed583a608": "Häschen",
+  "542c426f19d70b10": "Computer",
+  "b41c331e472bbc3b": "Alle Computer",
+  "b700919b0b439148": "Online",
+  "3294fb42cc7adf03": ["Neuer Chat in ", ["project"]],
+  "48ac658eee08010e": "Projekteinstellungen",
+  "6df768015a79947c": "Projektaktionen",
+  "cbc8c349c33c0b8b": "Mehr",
+  "41a5d9a110ca3221": "Mehr",
+  "b57c98da94af259e": "Thread loslösen",
+  "2d8ddf92810b7fc5": "Thread anheften",
+  "c3f232dde5df8094": "Alle Projekte anzeigen",
+  "67e4f470a455ad23": ["Nach ", ["project"], " filtern"],
+  "05e88f48a459358b": "Kopieren",
+  "5e4172ced7f6928f": "Pfad",
+  "53f81ff92ff07943": "Thread-ID",
+  "875235e18aff9e7e": "Thread archivieren",
+  "5c802c73d3975873": "Genehmigung ausstehend",
+  "e27b8a32afb2febf": "Wartet auf Eingabe",
+  "49e5369c061894d9": "Gastanfrage",
+  "6161042f53498ea0": "Abgeschlossen",
+  "5d951bbad16901a1": "Angeheftet",
   "f86e230035fbc5eb": "Issues filtern",
   "34bb3200495d37ad": "Pull Requests filtern",
+  "77c0f975e83753fb": "Issues",
+  "e56a03384c9f94e7": "Mehr",
+  "b1b315bfbcb10f94": ["Zurück zu ", ["name"]],
   "51e4c77f8ed218f0": [
     [
       "list",
@@ -13431,8 +14298,13 @@
   "32dfb3ede9a2a65f": "Navigations-Tabs bearbeiten",
   "abea4309fea8f0d0": "Navigation",
   "a7d580b66c9dff55": [["product"], ", ", ["title"]],
+  "5ab64f8f5ef464a3": "Aufgaben durchsuchen",
   "d818bb7d6e141dec": "Threads",
+  "755e9dcffd209e1d": "Aufgaben",
   "266afba0a5935799": "Pulls",
+  "30a1a1677588955c": "Benachrichtigungen",
+  "23caf5bec45f6194": "Pull Requests",
+  "94c2ab21008018ab": "Limits",
   "d25bb6870d32fe56": [
     "Gestartet",
     " ",
@@ -13484,6 +14356,162 @@
     ["provider"],
     " beim Hinzufügen oder Veröffentlichen eines Projekts anbieten"
   ],
+  "f50798cf57b861e1": ["Nächster Lauf ", ["time"]],
+  "ee29435a561b86a5": "Nicht geplant",
+  "deac3ea8d60804a3": "Deaktivieren",
+  "4a28b56ab348075e": "Aktivieren",
+  "d090a6fdd95a725a": "Automatisierung löschen",
+  "3d60a1986e4ecb67": [
+    "„",
+    ["name"],
+    "“ erstellt keine Aufgaben mehr. Die bereits erstellten Aufgaben bleiben in der Tabelle. Das lässt sich nicht rückgängig machen."
+  ],
+  "32a3c2cf6be210b2": "Löschen",
+  "8624704d2b5fca51": "Verbinde dich erneut, um diese Automatisierung zu laden.",
+  "ddab998cb4720313": "Automatisierungen werden geladen",
+  "6c9de16c15be7c81": "Diese Automatisierung wurde gelöscht.",
+  "765915a70ed6ccf2": "Aktiviert",
+  "52e452daee895624": "Zeitplan",
+  "e71ac37e02437f2b": [["schedule"], " · ", ["timezone"]],
+  "8ce262d4a9a32672": "Läufe",
+  "9d1efe37a19342d4": [["runs"], " · zuletzt ", ["time"]],
+  "d6765011da1f546e": "Verpasster Lauf",
+  "309077c12754a65a": "Überspringen, wenn offen",
+  "c744a1cc05948a02": "Überspringen, solange eine von ihr erstellte Aufgabe nicht archiviert ist",
+  "53bd89a1aa816f74": "Aus",
+  "76a0e8110e87e608": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [0, " Aufgabe"],
+        "other": [0, " Aufgaben"]
+      }
+    ]
+  ],
+  "37f3f1d66901b377": "Erstellt eine Aufgabe",
+  "b8280dcc9dac7ca8": "Titel",
+  "71b21096ae0610c2": "Neue Automatisierung",
+  "a384589a356e3bb4": "Ansichten",
+  "cc4ffd30ba5a629e": "Automatisierungen wurden nicht geladen",
+  "46c8ce703f36e3d1": "Noch keine Automatisierungen",
+  "a50befd94a6ea93e": "Eine Automatisierung erstellt nach Zeitplan eine Aufgabe für Worker.",
+  "d1d1e3fb5df1e354": "Füge in den Einstellungen eine Umgebung hinzu, um ihre Automatisierungen zu sehen.",
+  "2ada455afab7b945": "Verbinde dich erneut, um seine Automatisierungen zu laden.",
+  "32f0cde520fa2f89": "Automatisierung öffnen",
+  "8d5fbec3fcc21cbe": "Automatisierung konnte nicht erstellt werden",
+  "38b1402bbfbf8bea": "Automatisierung konnte nicht gespeichert werden",
+  "3ea4a02fa881de98": "Automatisierung konnte nicht aktiviert werden",
+  "3b0f88e91b5812a7": "Automatisierung konnte nicht pausiert werden",
+  "fc102cb3f2ded0ff": "Automatisierung konnte nicht gelöscht werden",
+  "3c4a7b0577ef39b9": "Automatisierung konnte nicht verschoben werden",
+  "d07ee67d096a625d": "Entwurf",
+  "181102ad439db787": "Deaktiviert",
+  "a5bc051301aac550": "Nach einem verpassten Zeitfenster einmal ausführen",
+  "28a354134191ead6": "Verpasste Zeitfenster ganz überspringen",
+  "a699ef2ff02931f1": "Mo",
+  "d21576d5b48c7e28": "Di",
+  "4e725275b5c303a4": "Mi",
+  "d77d6025452f0aa8": "Do",
+  "6a25c1adc5fba2b5": "Fr",
+  "82744184a8e76f15": "Sa",
+  "438e9003a32487b3": "So",
+  "6fc5e1f877fe0f1e": ["Eigener Zeitplan · ", ["cron"]],
+  "eb08ecdb00b8a2eb": ["Täglich um ", ["time"]],
+  "931fc039e085d6ca": ["Monatlich am ", ["day"], ". um ", ["time"]],
+  "f506c8509dc830dc": ["Wöchentlich an allen Tagen um ", ["time"]],
+  "83b23bc1c3eff55a": ["Wöchentlich am ", ["days"], " um ", ["time"]],
+  "55e75aaffcfab45f": [["schedule"], " · nächster Lauf ", ["time"]],
+  "4d0bc1a07303735c": "Listenoptionen",
+  "a8c294567d93082c": "Auswählen",
+  "bb50451c80f14a75": "Archiv anzeigen",
+  "d788d3b37b495dc5": "Woche anzeigen",
+  "bee89e2b54b5f574": "Woche ausblenden",
+  "ae333e1e6cdaba34": "Routinen werden geladen",
+  "4d3d995b76192fd2": "Keine erledigten oder archivierten Routinen",
+  "49bb5a5839b8f292": "Keine erledigten oder archivierten Aufgaben",
+  "205bd30d7b7be454": "Noch keine Routinen",
+  "edfba59ba61248fe": "Tippe auf +, um eine Gewohnheit oder Aufgabe hinzuzufügen, die sich nach Plan wiederholt.",
+  "6486b1f8a1955553": "Höhe der Woche",
+  "38114872f844d5bc": ["Der Planer wurde nicht geladen: ", ["error"]],
+  "1eea211b7c1382e7": "Vorherige Woche",
+  "e75152b0dcd02d3e": "Vorheriger Tag",
+  "449d7c48b8113f6a": "Heute",
+  "5137a60a56319578": "Nächster Tag",
+  "01bf8abbf9409627": "Ansichtsoptionen",
+  "3b94a56b1c253292": "Angezeigte Tage",
+  "a46f72782365c3cf": "Markiert den Tag, zu dem „Zur Warteschlange hinzufügen“ hinzufügt",
+  "bf5914b842f2ac6d": "Tagesoptionen",
+  "bc89a5104ef5c333": "Unerledigte neu einplanen",
+  "6476f5de3b9ae3e1": "Nicht erledigt",
+  "51c5428bf9a5eb9a": "Fertig",
+  "3621b68bdaed7854": "Übersprungen",
+  "64c8feac50855905": "Weitere Optionen",
+  "61da8a6f0acc8f70": "Als nicht erledigt markieren",
+  "d7aa46775702ba07": "Als erledigt markieren",
+  "0031f257dd4f2e1b": "Auf den nächsten Tag verschieben",
+  "01383a193ceec7b2": "Auf den nächsten Tag kopieren",
+  "5c0dd14f7c74d4f1": "Wiederherstellen",
+  "3155674e509f6335": "Archiv",
+  "76f3a0e9c7959c3b": ["Zur Warteschlange für ", ["date"], " hinzufügen"],
+  "2af7777e6a887cde": "Weitere Sammelaktionen",
+  "f7e2254d442f8cf0": "Aufgaben nach oben verschieben",
+  "c8feaec56318cb97": "Aufgaben löschen",
+  "c68553053cb42846": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [0, " Aufgabe löschen"],
+        "other": [0, " Aufgaben löschen"]
+      }
+    ]
+  ],
+  "c041831f76b5cd91": "Die ausgewählten Aufgaben werden samt Zeitplänen gelöscht. Das lässt sich nicht rückgängig machen.",
+  "265b39018cb70566": "Fertig",
+  "d44521b295307cf4": ["Projekt, ", ["project"]],
+  "3e11a40337072e0c": "Öffnet die Aufgabe",
+  "f2e2d67579d4758f": "Wiederherstellen",
+  "80b3bec2c31146dc": "Archiv",
+  "8c731eb1ae13f894": ["Zeitplan (", ["progress"], ")"],
+  "f71513ce0a533aa9": "Auswahl aufheben",
+  "31b2ff2fd55d999b": "Auswählen",
+  "92fae56b9480d001": "Details öffnen",
+  "c91ec63c9409a518": "Nach oben verschieben",
+  "3c2cce9e984a12a8": "Unter eine andere Routine verschieben",
+  "cc328e5b71b9344d": "Unter eine andere Aufgabe verschieben",
+  "a4e7ceef70fc5949": "Routine löschen",
+  "a7c4adbccd99b157": "Aufgabe löschen",
+  "cb8edc33b5dfc09d": [
+    "„",
+    ["title"],
+    "“ wird samt Zeitplan gelöscht. Das lässt sich nicht rückgängig machen."
+  ],
+  "f2d7ce7c3f2017b6": "Planer wird geladen",
+  "bee786f97730090c": "Füge in den Einstellungen eine Umgebung hinzu, um deine Routinen zu sehen.",
+  "489d8418e8de89f9": "Füge in den Einstellungen eine Umgebung hinzu, um deine Aufgaben zu sehen.",
+  "4424c0b548c265c6": "Der Computer mit deinen Aufgaben ist gerade nicht erreichbar. Der Planer öffnet sich, sobald er sich verbindet.",
+  "dfabbc8beadffe47": "Planer nicht verfügbar",
+  "f274922a7dff207f": "Auf diesem Computer läuft eine ältere Version von Up.computer ohne Planer. Aktualisiere sie, um deine Woche hier zu planen.",
+  "bb8a46128d8fe8ce": [["minutes"], " Min."],
+  "9b263b6505369bd9": "Routine konnte nicht erstellt werden",
+  "373b61ae25f8c7e2": "Aufgabe konnte nicht erstellt werden",
+  "f4f43f80db453903": "Aufgabe konnte nicht aktualisiert werden",
+  "3ac99d22edc5c251": "Aufgabe konnte nicht archiviert werden",
+  "026ba5368322a54a": "Aufgaben konnten nicht archiviert werden",
+  "a5b5a54c95a69924": "Aufgabe konnte nicht wiederhergestellt werden",
+  "2c73eaa30f7930fc": "Aufgaben konnten nicht wiederhergestellt werden",
+  "53e03de8a4d01515": "Aufgabe konnte nicht gelöscht werden",
+  "7937da5f5ef1fa21": "Aufgabe konnte nicht verschoben werden",
+  "593db6c6f1898a06": "Aufgaben konnten nicht verschoben werden",
+  "2bb70ea2bdb0b39b": "Aufgabe konnte nicht eingeplant werden",
+  "e5f6c7538bb0c734": "Eintrag konnte nicht verschoben werden",
+  "33745c320e7ad769": "Einträge konnten nicht verschoben werden",
+  "f50ec174a5917851": "Eintrag konnte nicht aktualisiert werden",
+  "bd59665edebeeacc": "Eintrag konnte nicht gelöscht werden",
+  "c1c72196a1e695a0": "Einträge konnten nicht gelöscht werden",
+  "edb875ff56a01a04": "Einträge konnten nicht kopiert werden",
+  "8b3530a6d543b436": "Der Tag konnte nicht neu eingeplant werden",
   "7b43c9e41d7bb5eb": "Name des neuen Branches",
   "795d309da3ee9571": "Basis-Branch des Worktrees",
   "f85f86d550f7586e": "Branch-Name des Worktrees",
@@ -13575,400 +14603,5 @@
   "1ab119761e56e578": "Legt helle und dunkle Darstellung fest",
   "24acaf6376f08666": ["Design ", ["theme"]],
   "fc81bc22e1922b68": ["Darstellung ", ["mode"]],
-  "8d545d54c0a9e950": "Die Befehle, Bearbeitungen und Suchen ausblenden, die Agenten ausführen. „Erfolgreiche ausblenden“ behält Fehler. „Zen“ zeigt nur endgültige Antworten. Genehmigungen, Fragen und Fehler werden immer angezeigt.",
-  "206e7ded56e57bd0": "In Fotos gesichert",
-  "3ddbe29369a0f958": "Video ist zu groß, um es als Datei zu teilen",
-  "83eb023509d8d7e6": "Videos über 50 MB können nicht direkt geteilt werden. Sichere es stattdessen in Fotos oder teile einen temporären Link (Empfänger müssen diesen Server erreichen können).",
-  "9c628cb3fde9da73": "Videos über 50 MB können nicht direkt geteilt werden. Speichere es stattdessen auf deinem Gerät oder teile einen temporären Link (Empfänger müssen diesen Server erreichen können).",
-  "c8e72948aaef7156": "Gesichert",
-  "d7607321ec3bd1a8": "Sichern",
-  "5963543c7c6a2c47": "Haptik",
-  "b5db608b982cf547": "Haptik beim Streaming",
-  "83b0225b2d79b155": "Vibrieren, während Antworten gestreamt werden.",
-  "d10ff70f121a7296": "Haptik",
-  "b81bb062c27f461b": "Haptik beim Streaming",
-  "a1c25237e923958d": "Vibration",
-  "0a118e17be80ac33": "vibrieren",
-  "f86e7e678621647e": "Rechner konnte nicht hinzugefügt werden",
-  "8b883c038d6b98a6": "Rechner konnte nicht abgelehnt werden",
-  "c8b8bfa02ce2575d": "Rechner, die beitreten möchten",
-  "9a4c4e1a10272353": [
-    "Gemeldet: ",
-    ["platform"],
-    " ",
-    ["arch"],
-    ", ",
-    ["product"],
-    " ",
-    ["version"]
-  ],
-  "e126665a344fb619": ["Gesehen aus ", ["observed"]],
-  "ae12614ead202764": ["Angefragt ", ["time"]],
-  "7edc09b5a4d33940": "Füge ihn nur hinzu, wenn der Rechner diesen Code anzeigt.",
-  "e302302d2510a1fc": "Warten auf die Verbindung des Rechners",
-  "b62ac288a6997417": "Der Schlüssel dieser Anfrage passt nicht. Lehne sie ab.",
-  "f574e91662aef3a8": "Ablehnen",
-  "01a419e11bbdf6df": "Rechner hinzufügen",
-  "60b223a4ed49fb07": "Der Schlüssel dieses Rechners hat sich geändert. Aktualisiere und vergleiche den Code erneut.",
-  "93cd1976850fed52": ["Relay hat die Rechneranfrage abgelehnt (", ["reason"], ")."],
-  "2bd26446508bc312": "Diese Rechneranfrage existiert nicht mehr.",
-  "c68e969fff89a16e": "Diese Rechneranfrage wurde bereits bearbeitet.",
-  "6fc38d4f0413a5d5": "Für diese Adresse warten zu viele Rechner.",
-  "ee5ae0984a30bebf": "Zeitüberschreitung beim Laden der Rechneranfragen.",
-  "d9496b9763a7f3b3": "Zeitüberschreitung beim Hinzufügen des Rechners.",
-  "54466884913fc9fd": "Zeitüberschreitung beim Ablehnen des Rechners.",
-  "3fee85a44fb6e14e": "Rechneranfragen konnten nicht geladen werden.",
-  "56aab9a5adf8bd92": "Rechneranfragen konnten nicht geladen werden:",
-  "64d07c90396d11ae": "Der Rechner konnte nicht hinzugefügt werden.",
-  "d94081fe7365f85b": "Der Rechner konnte nicht hinzugefügt werden:",
-  "a91876ba6f77c9da": "Der Rechner konnte nicht abgelehnt werden.",
-  "9d4f6d521e23b390": "Der Rechner konnte nicht abgelehnt werden:",
-  "92ec6fee3f2afee1": "Melde dich bei UpComputer Connect an, bevor du einen Rechner hinzufügst oder ablehnst.",
-  "53d86c6c1d6bd54c": "Füge ihn nur hinzu, wenn der Rechner diesen Code anzeigt.",
-  "ed5a32eddd489a9d": "Warten auf die Verbindung des Rechners",
-  "60886391b6fa0380": "Der Schlüssel dieser Anfrage passt nicht. Lehne sie ab.",
-  "305873990baf4738": "Threads in der Seitenleiste in Projektordnern gruppieren. Angeheftete Threads bleiben oben, Zurückgestellte und Erledigte bleiben unter den Ordnern.",
-  "ccc1e5c173b087a2": "Schlichte Seitenleiste (nach Projekt gruppieren)",
-  "af6b4f3907152a1f": "Hält zusammengehörige Threads eines Rechners in der Thread-Liste zusammen, auch mit Threads aus anderen Projekten und von anderen Rechnern. Seine Agenten können Gruppen lesen und ändern. Schalte es für jeden Rechner ein. Gruppen erstellst und bearbeitest du im Web oder auf dem Desktop.",
-  "2f50aa20dc2b1bf0": "Thread-Gruppen",
-  "d8869422c5aa73ba": "schlichte Seitenleiste",
-  "389e6062b31e2e28": "nach Projekt gruppieren",
-  "d9de4536f5f3e2f0": "Projektordner",
-  "84efc629c189806a": [["project"], ", braucht dich"],
-  "0b27c2ea7684e0ce": [["project"], ", fehlgeschlagen"],
-  "14f5d6a341385b4b": [["project"], ", fertig"],
-  "330909a8f9f827e3": [["project"], ", arbeitet"],
-  "ef49c6f22f633457": "Angeheftet",
-  "aeb972e11dbabcdc": "Andere Umgebungen",
-  "58781dc210c29b9b": "Anheften",
-  "7e5ae6b7615b70f6": "Angeheftete Umgebungen stehen in der Umgebungsauswahl oben.",
-  "5ad6230195833b32": [["environment"], " loslösen"],
-  "d386d27d93fd803a": [["environment"], " anheften"],
-  "3f48a92617b7e6ce": "Angeheftet",
-  "f505b62311ba6476": "Andere Umgebungen",
-  "3b4b7b3a42fdd919": [["title"], " loslösen"],
-  "d026e4c5624bd14c": [["title"], " anheften"],
-  "efe351f7ec99eea8": "Diese Antwort konnte nicht vorgelesen werden.",
-  "15dd6ee655517763": "Wiedergabe konnte nicht fortgesetzt werden.",
-  "a64fc1719e73c34e": "Ab hier vorlesen",
-  "96596a9c1cf43dcc": "Vorlesen fehlgeschlagen",
-  "728880184d08afe6": [["speed"], "×"],
-  "e8390228d598643b": "Vorlesen",
-  "968670dbddfefcad": "Sprache wird vorbereitet",
-  "945aec5c9eb93728": "Vorlesen pausieren",
-  "a5f0bcfda41e0b8c": "Vorlesen fortsetzen",
-  "ee5965c6551e270b": "Zur aktuellen Stelle",
-  "da71f3e542e592d1": "Vorlesen wird vorbereitet",
-  "93efe2d31392f93f": "Pausiert",
-  "1651b2b4470b3502": "Wird vorgelesen",
-  "49c5e715b09877f2": ["Wiedergabegeschwindigkeit: ", ["speed"], "×"],
-  "60170ec8d73e9796": "Wiedergabegeschwindigkeit",
-  "88e63f144acff25e": "Vorlesen beenden",
-  "912fdb97fe4427d7": "Sprachausgabe abbrechen",
-  "09b131a81b2a523b": "Die Anmeldung bei OpenRouter konnte nicht gestartet werden. Versuche es erneut.",
-  "02157f2744ed96c4": "OpenRouter hat diese Anmeldung nicht akzeptiert. Melde dich erneut an.",
-  "293d38ac52586556": "OpenRouter ist nicht erreichbar. Versuche es erneut.",
-  "e395a22746810e5d": "Diese OpenRouter-Anmeldung ist abgelaufen. Melde dich erneut an.",
-  "f4abbd30baa9742f": "OpenRouter hat diesen Code nicht akzeptiert. Melde dich erneut an.",
-  "3b93e2367d454a12": "Code von OpenRouter",
-  "f7fb3d2fbe739eec": "Abschließen",
-  "efe494823426a7f9": "Erneut anmelden",
-  "fa06965dfd9ea0d0": "Mit OpenRouter anmelden",
-  "afbadb4e8f9cf280": "Schließe die Anmeldung bei OpenRouter ab und komm dann hierher zurück.",
-  "394673f8222519ae": "oder füge einen API-Schlüssel ein",
-  "e26f668651d90a25": "Sprachmodelle konnten nicht geladen werden. Prüfen Sie die Verbindung zur Umgebung und die Einrichtung des Sprachservers.",
-  "d36051f565e7adbe": "Das Modell konnte nicht heruntergeladen werden. Prüfen Sie die Verbindung und den Speicherplatz der Umgebung.",
-  "0a75e07822f0a9dc": "Das Modell konnte nicht geändert werden. Versuchen Sie es erneut.",
-  "60558c23fb38674e": [
-    ["environment"],
-    " hat keinen ",
-    ["company"],
-    "-API-Schlüssel. Fügen Sie unter „Sprach-API-Schlüssel“ einen hinzu."
-  ],
-  "8bdac2b9db9ce1c8": [
-    ["environment"],
-    " hat keinen ",
-    ["company"],
-    "-API-Schlüssel. Bitten Sie dort eine Administratorin oder einen Administrator, einen hinzuzufügen."
-  ],
-  "06b1ecea7b15828d": ["Antworten mit ", ["name"], " vorlesen?"],
-  "df21c22cb39ef294": [
-    "Antworten, die Sie abspielen, werden über ",
-    ["environment"],
-    " an ",
-    ["company"],
-    " gesendet, abgerechnet über dessen API-Schlüssel. Der Schlüssel wird mit dem Diktat geteilt."
-  ],
-  "2c4482a559531ded": "Der API-Schlüssel konnte nicht entfernt werden.",
-  "086ef2384b10a2f5": "Gehostete Anbieter erhalten den Antworttext über Ihre ausgewählte Umgebung, rechnen über die API ab und teilen Schlüssel mit dem Diktat. Ein lokales Modell läuft in dieser Umgebung. Die Wiedergabe endet, wenn Sie den Thread verlassen.",
-  "261386581f512a13": "Sprachanbieter",
-  "38a217dd7e45602f": "Nicht verfügbare Umgebung",
-  "dae732e30148d98c": "Aus",
-  "16686b85fec51704": "Systemstimmen",
-  "1b2183fa95a0b204": [["provider"], " über ", ["environment"]],
-  "53e6bb4bce806746": "nicht verfügbare Umgebung",
-  "b4ce3aedbbaf7da7": "Modell",
-  "0bd010593ad7eac7": "Modell auswählen",
-  "19e2a9ff13a49122": "Stimme",
-  "3a00471c7a24c9ca": "Standard",
-  "b971c34c2a6001c1": "Geschwindigkeit",
-  "ba2f91d150210d07": "Wiedergabe im Hintergrund",
-  "06159fe223ae0433": "Codeblöcke überspringen",
-  "95be9183d2878d55": "Vorschau beenden",
-  "92d17671e6a4dff8": "Vorschau abspielen",
-  "184c28e16922152d": "Das ist Up.computer. Die Antwort Ihres Agenten kann jetzt vorgelesen werden.",
-  "8ed56457c94b3078": "Läuft in der ausgewählten Umgebung, sodass Antworten vorgelesen werden, ohne sie zu verlassen.",
-  "635dac88b4f0e978": ["Download von ", ["name"], " abbrechen"],
-  "f3df412f1662e110": [["percent"], " % heruntergeladen"],
-  "693ea2b78c273b2a": "Installiert",
-  "71c234bec79ffadf": "Wort-Timing",
-  "3c7e71927fd34fac": "Folgt jedem gesprochenen Wort genau und beginnt das Vorlesen direkt bei dem Wort, das du auswählst. Ohne Wort-Timing wird die Hervorhebung geschätzt. Das Modell ist nur für die nicht-kommerzielle Nutzung bestimmt.",
-  "6824eba4ad58e35a": "Download des Wort-Timings abbrechen",
-  "6914a3bab90407f8": "Wort-Timing-Modell löschen",
-  "b505803356e13d70": "Wort-Timing-Modell herunterladen",
-  "c35628263e6e2ba7": "Sprach-API-Schlüssel",
-  "c44bc64b55144f60": "Leer lassen, um den bereits für das Diktat gespeicherten Schlüssel weiter zu verwenden.",
-  "1aa522c85e766100": "API-Schlüssel zum Vorlesen",
-  "c15ce71d3ff93003": "Der API-Schlüssel konnte nicht gespeichert werden.",
-  "0f1e41a02b11074e": "Geteilten API-Schlüssel entfernen",
-  "822380c2ff0a8309": [["company"], "-Schlüssel entfernen?"],
-  "2f23198e53411826": [
-    "Alle, die ",
-    ["company"],
-    " auf ",
-    ["environment"],
-    " für Diktat oder Vorlesen nutzen, verlieren den Zugriff."
-  ],
-  "3676d2dcea905d5c": "In einer Umgebung",
-  "b41f90384de12038": ["Cloud über ", ["environment"]],
-  "5022f68899d7f68b": "Sprachmodelle suchen",
-  "191adbb054026bc0": "Vorlese-Stimme",
-  "95392c8b9041ca83": "Standardstimme",
-  "97f5396b2104de65": "Stimmen suchen",
-  "419f24b0e03a8fc0": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Alle ", ["count"], " Stimmen anzeigen"],
-        "other": ["Alle ", ["count"], " Stimmen anzeigen"]
-      }
-    ]
-  ],
-  "172bd168010e1783": "Kein Sprachmodell passt.",
-  "15cf1e5f6faf65ee": "Keine Stimme passt.",
-  "2a2fa55f8a6965af": "Zielvorgabe",
-  "a49ef781dc54ea85": "Ziel kopieren",
-  "8a4854e7c82b6069": "Zeigt die Zielvorgabe und die Nutzung an",
-  "48be2e3b88eaa9d1": "Auswählen",
-  "eef86042b35e9374": "Threads auswählen",
-  "e881e0167d419c25": [["title"], " (ausgewählt)"],
-  "d94129ffe0e9924e": [["title"], " (nicht ausgewählt)"],
-  "4155b76a259950e4": ["Erledigen (", ["count"], ")"],
-  "6b3182e820b112bf": ["Erledigt aufheben (", ["count"], ")"],
-  "9880288bddc83b5a": ["Archivieren (", ["count"], ")"],
-  "09c559484f1464e3": ["Zurückstellen (", ["count"], ")"],
-  "28fac855eaafbc19": ["Aufwecken (", ["count"], ")"],
-  "cf2eb95127c7b368": ["Anheften (", ["count"], ")"],
-  "b94750dcbef2bb4d": ["Loslösen (", ["count"], ")"],
-  "d5c00487eb087c4c": ["Titel neu erzeugen (", ["count"], ")"],
-  "d16419640330f989": "Titel neu erzeugen",
-  "0dd9c50df357f591": ["Als ungelesen markieren (", ["count"], ")"],
-  "fc5b2a4b55f5fcc0": ["Löschen (", ["count"], ")"],
-  "8738fbeb3a1cf5db": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " ausgewählt"],
-        "other": [["count"], " ausgewählt"]
-      }
-    ]
-  ],
-  "80573729671bc914": "Auswahl abbrechen",
-  "f47d10ffa0b3695e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Thread konnte nicht erledigt werden"],
-        "other": [["count"], " Threads konnten nicht erledigt werden"]
-      }
-    ]
-  ],
-  "039627a71a320b43": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Erledigt-Status von ", ["count"], " Thread konnte nicht aufgehoben werden"],
-        "other": ["Erledigt-Status von ", ["count"], " Threads konnte nicht aufgehoben werden"]
-      }
-    ]
-  ],
-  "0d201fedf15c35be": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Thread konnte nicht zurückgestellt werden"],
-        "other": [["count"], " Threads konnten nicht zurückgestellt werden"]
-      }
-    ]
-  ],
-  "767a48d6d8f93ee5": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Thread konnte nicht aufgeweckt werden"],
-        "other": [["count"], " Threads konnten nicht aufgeweckt werden"]
-      }
-    ]
-  ],
-  "589c51f650ba0b4d": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Thread konnte nicht angeheftet werden"],
-        "other": [["count"], " Threads konnten nicht angeheftet werden"]
-      }
-    ]
-  ],
-  "0ed2ab439be022b6": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Thread konnte nicht losgelöst werden"],
-        "other": [["count"], " Threads konnten nicht losgelöst werden"]
-      }
-    ]
-  ],
-  "a7d31a790bc73175": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Titel konnte nicht neu erzeugt werden"],
-        "other": [["count"], " Titel konnten nicht neu erzeugt werden"]
-      }
-    ]
-  ],
-  "892bb98d33e1ccf2": "Der Thread konnte nicht als ungelesen markiert werden.",
-  "4c0c891c91aca1dd": "Thread konnte nicht als ungelesen markiert werden",
-  "a34a4a636f193311": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Thread konnte nicht als ungelesen markiert werden"],
-        "other": [["count"], " Threads konnten nicht als ungelesen markiert werden"]
-      }
-    ]
-  ],
-  "34967004640915a5": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Thread konnte nicht archiviert werden"],
-        "other": [["count"], " Threads konnten nicht archiviert werden"]
-      }
-    ]
-  ],
-  "67b15904fced4288": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Thread löschen?"],
-        "other": [["count"], " Threads löschen?"]
-      }
-    ]
-  ],
-  "46d17a7af9b7dd41": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "Dieser ",
-          ["count"],
-          " Thread wird dauerhaft gelöscht, einschließlich des Terminalverlaufs."
-        ],
-        "other": [
-          "Diese ",
-          ["count"],
-          " Threads werden dauerhaft gelöscht, einschließlich ihres Terminalverlaufs."
-        ]
-      }
-    ]
-  ],
-  "5fb8231d1d42c797": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Thread konnte nicht gelöscht werden"],
-        "other": [["count"], " Threads konnten nicht gelöscht werden"]
-      }
-    ]
-  ],
-  "2e7823c3a1ea0564": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Thread erledigt"],
-        "other": [["count"], " Threads erledigt"]
-      }
-    ]
-  ],
-  "665b0fefb5dad10b": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Thread zurückgestellt"],
-        "other": [["count"], " Threads zurückgestellt"]
-      }
-    ]
-  ],
-  "30592e2c1fb19357": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Thread losgelöst"],
-        "other": [["count"], " Threads losgelöst"]
-      }
-    ]
-  ],
-  "aee6ee218f9a6d73": "Hebt die Auswahl dieses Threads auf.",
-  "7e2ae05570ad9a39": "Wählt diesen Thread aus.",
-  "56ef974c72b05473": "Foto aufnehmen",
-  "b3e9819921187846": "Die Kamera konnte nicht geöffnet werden.",
-  "ee904ce2d9eb12e8": "Dieses Bild konnte nicht geladen werden.",
-  "3b4425712658dc07": "Erlaube Up.computer in den Einstellungen, Fotos hinzuzufügen.",
-  "9cbfb8fc9be6b579": ["Pull Requests ", ["references"], " werden beobachtet"],
-  "8aa9ad39cfb09049": "Das Relay begrenzt Agentenaktivitäts-Updates von dieser Umgebung.",
-  "a00650204a67f954": "Nur eine Adresse, die UpComputer Connect gefunden hat, kann direkt gekoppelt werden.",
-  "3706b4712aa54731": "Verbinde dich mit dieser Umgebung, bevor du direkt koppelst.",
-  "19ec7f443ee94399": "Aktualisiere Up.computer in dieser Umgebung, um direkt zu koppeln.",
-  "2f27f3ecb9bf8c15": ["Die Umgebung konnte keinen Kopplungscode ausstellen: ", ["cause"]],
-  "fdf05ae83a79abfe": "Diese Umgebung ist nicht mehr gespeichert.",
-  "515cd49a93147b17": "Dieses Gerät konnte die Kopplungsanfrage nicht signieren.",
-  "e0714695efb14842": "automatisch gefunden",
-  "ef47854ab3206640": "Wird gekoppelt…",
-  "38d7dab5d4d934bd": "Direkt koppeln",
-  "4d46008614db6682": "Verbinde dich über UpComputer Connect mit dieser Umgebung, bevor du direkt koppelst.",
-  "392aee0f679754d8": "Du hast dich während der Kopplung von UpComputer Connect abgemeldet.",
-  "7277ba8fdbec9bf4": "direkt gekoppelt",
-  "e5b172ccc7d67441": "Direkt gekoppelt",
-  "58e50732a57c3e94": "Wird entfernt, wenn du dich von UpComputer Connect abmeldest oder das Konto wechselst.",
-  "5a6ecd53c23f1ef1": [["address"], " · direkt gekoppelt"],
-  "d26940b4c84bc412": "Direkte Kopplung fehlgeschlagen",
-  "cf60d69dc03bf548": "Diese Route wurde während der Kopplung geändert oder entfernt."
+  "8d545d54c0a9e950": "Die Befehle, Bearbeitungen und Suchen ausblenden, die Agenten ausführen. „Erfolgreiche ausblenden“ behält Fehler. „Zen“ zeigt nur endgültige Antworten. Genehmigungen, Fragen und Fehler werden immer angezeigt."
 }

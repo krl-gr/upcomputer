@@ -6,33 +6,43 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "./locales";
 
-type Entry = string | ReadonlyArray<unknown>;
-type Catalog = Readonly<Record<string, Entry>>;
+type Catalog = Readonly<Record<string, unknown>>;
 
 const directory = NodePath.join(import.meta.dirname, "translations");
 const readCatalog = (locale: string): Catalog =>
   JSON.parse(NodeFS.readFileSync(NodePath.join(directory, `${locale}.json`), "utf8"));
 
-/** ICU argument names in a string entry, or `<T>` variable keys in a JSX entry. */
-function variables(entry: Entry): ReadonlyArray<string> {
-  if (typeof entry === "string") {
-    // A brace opens an argument in message text, and a nested message inside an argument
-    // (a plural or select option), so `{one {Archived}}` names no `Archived` argument.
-    const names = new Set<string>();
-    const inArgument: boolean[] = [false];
-    for (let index = 0; index < entry.length; index += 1) {
-      if (entry[index] === "{") {
-        const opensArgument = !inArgument.at(-1);
-        if (opensArgument) names.add(/^\{\s*([\w$]+)/.exec(entry.slice(index))?.[1] ?? "");
-        inArgument.push(opensArgument);
-      } else if (entry[index] === "}") {
-        inArgument.pop();
-      }
+/**
+ * Variables an entry shows: `["name"]`, a plural's `0` (its count), and each JSX or `<Var>`
+ * object's index. A plural or select only picks a case, and a locale may not need it.
+ */
+function variables(
+  entry: unknown,
+  names = new Set<string>(),
+  count?: string,
+): ReadonlyArray<string> {
+  if (entry === 0 && count !== undefined) {
+    names.add(count);
+  } else if (Array.isArray(entry)) {
+    const [head, kind, cases] = entry;
+    if (entry.length === 1 && typeof head === "string") {
+      names.add(head);
+    } else if (typeof head === "string" && ARGUMENT_KINDS.has(kind) && isRecord(cases)) {
+      for (const branch of Object.values(cases)) variables(branch, names, head);
+    } else {
+      for (const part of entry) variables(part, names, count);
     }
-    return [...names].toSorted();
+  } else if (isRecord(entry)) {
+    if (typeof entry.i === "number") names.add(`#${entry.i}`);
+    variables(entry.c, names, count);
+    variables(entry.d, names, count);
   }
-  return [...JSON.stringify(entry).matchAll(/"k":"([^"]+)"/g)].map((match) => match[1]!).toSorted();
+  return [...names].toSorted();
 }
+
+const ARGUMENT_KINDS = new Set<unknown>(["plural", "select", "selectordinal"]);
+const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
 const source = readCatalog(DEFAULT_LOCALE);
 const translated = SUPPORTED_LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
