@@ -11508,7 +11508,11 @@
       "t": "s"
     }
   },
-  "d02a888f4c0b76b1": ["Melde dich bei deinem T3-Konto an, um ", ["product"], " einzurichten."],
+  "d02a888f4c0b76b1": [
+    "Melde dich bei deinem Up.computer-Konto an, um ",
+    ["product"],
+    " einzurichten."
+  ],
   "da44a5a721b1d84d": "Hilft dem Up.computer-Team, Verbindungsprobleme zu beheben. Traces enthalten Zeiten, Fehlertypen, eine ID für diese App-Sitzung und die App-Version, nie deine Threads, Prompts oder deinen Code. Du kannst das unter Einstellungen > Über Up.computer > Diagnose ändern.",
   "53d86c6c1d6bd54c": "Füge ihn nur hinzu, wenn der Rechner diesen Code anzeigt.",
   "ed5a32eddd489a9d": "Warten auf die Verbindung des Rechners",
@@ -12656,6 +12660,7 @@
     " auf der Anmeldeseite ein."
   ],
   "b10ae6065e6c2f3f": "Auf dieser Plattform nicht verfügbar",
+  "09321a8ddb83df1d": "Up.computer-Konto",
   "2c4a1f91841daf05": "Ein Thread, gleiche Unterhaltung",
   "f6073c3a3b8a7b7a": "Ein Thread, neue Sitzung",
   "767c5d67fe1a1da5": [["label"], ", ", ["value"]],
