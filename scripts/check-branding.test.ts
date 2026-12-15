@@ -138,6 +138,15 @@ describe("apply-branding rules", () => {
     expect(isCopyFile("apps/mobile/src/widgets/SubscriptionUsage.android.tsx")).toBe(true);
   });
 
+  it("names the app at the start of the mobile app's GT messages, but not other templates", () => {
+    const path = "apps/mobile/src/features/settings/SettingsRouteScreen.tsx";
+    const source =
+      'const a = gt`T3 Account`; const b = msg({ context: "noun" })`T3 home`; const c = part`T3`; const d = `T3 ${x}`; const e = gt`T3 Chat`; const f = gt`T3CODE_HOME`;';
+    expect(rebrandText(source, path)).toBe(
+      'const a = gt`Up.computer Account`; const b = msg({ context: "noun" })`Up.computer home`; const c = part`Up.computer`; const d = `T3 ${x}`; const e = gt`T3 Chat`; const f = gt`T3CODE_HOME`;',
+    );
+  });
+
   it("rebrands the app's native strings but keeps T3 alone in native logs", () => {
     const kotlin = "apps/mobile/modules/t3-native-controls/android/src/main/java/A.kt";
     expect(isCopyFile(kotlin)).toBe(true);
