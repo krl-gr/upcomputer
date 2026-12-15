@@ -14,7 +14,7 @@
     ". 최신 버전을 다시 설치하고, 그래도 해결되지 않으면 로그를 보내 주세요.\n\n단계: ",
     ["stage"]
   ],
-  "6ef34e4975bbe3d8": "이 T3 홈을 사용할 수 없습니다",
+  "6ef34e4975bbe3d8": "이 Up.computer 홈을 사용할 수 없습니다",
   "b229593917579f7e": "이 기기, LAN 또는 tailnet에서 실행 중인 Up.computer 개발 서버의 루트 URL을 입력하세요.",
   "be9c862bf6362cf6": "index.html이 있는 빌드 폴더의 전체 경로를 입력하세요.",
   "2fcf62b16083c240": "프런트엔드 설정을 저장하지 못했습니다",
@@ -66,25 +66,25 @@
     ["reason"],
     ") 당분간 Windows에서 실행됩니다. WSL 문제를 해결한 다음 설정 > 공유 및 액세스에서 다시 켜세요."
   ],
-  "c7f566784f6856e2": "백그라운드 서비스 같은 다른 Up.computer 서버가 이 데이터 디렉터리를 사용 중이거나, 이 디렉터리에 이전 백그라운드 서비스가 설정되어 있습니다. 해당 서버를 중지하거나 `up update`를 실행해 보세요. 이전 실행기를 업데이트할 수 없으면 `up service uninstall`을 실행하고, 필요하면 최신 CLI에서 `up service install`로 다시 설치하세요. `t3`이 없거나 오래되었으면 `npx t3@latest`를 사용하고, 각 명령에 서비스의 T3 홈과 함께 `--base-dir`을 전달하세요. 그런 다음 Up.computer를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다.",
+  "c7f566784f6856e2": "백그라운드 서비스 같은 다른 Up.computer 서버가 이 데이터 디렉터리를 사용 중이거나, 이 디렉터리에 이전 백그라운드 서비스가 설정되어 있습니다. 해당 서버를 중지하거나 `up update`를 실행해 보세요. 이전 실행기를 업데이트할 수 없으면 `up service uninstall`을 실행하고, 필요하면 최신 CLI에서 `up service install`로 다시 설치하세요. `t3`이 없거나 오래되었으면 `npx t3@latest`를 사용하고, 각 명령에 서비스의 Up.computer 홈과 함께 `--base-dir`을 전달하세요. 그런 다음 Up.computer를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다.",
   "6021973dd6f6f9cd": [
-    "Up.computer 백그라운드 서비스가 이 T3 홈을 사용 중입니다(PID ",
+    "Up.computer 백그라운드 서비스가 이 Up.computer 홈을 사용 중입니다(PID ",
     ["pid"],
     ", 포트 ",
     ["port"],
     ", 버전 ",
     ["version"],
-    "). 이 T3 홈과 함께 `--base-dir`을 전달해 `up service uninstall`로 중지한 후 Up.computer를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."
+    "). 이 Up.computer 홈과 함께 `--base-dir`을 전달해 `up service uninstall`로 중지한 후 Up.computer를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."
   ],
   "94b3ee73e0dc0c8d": [
-    "Up.computer 백그라운드 서비스가 이 T3 홈을 사용 중입니다(PID ",
+    "Up.computer 백그라운드 서비스가 이 Up.computer 홈을 사용 중입니다(PID ",
     ["pid"],
     ", 포트 ",
     ["port"],
-    "). 이 T3 홈과 함께 `--base-dir`을 전달해 `up service uninstall`로 중지한 후 Up.computer를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."
+    "). 이 Up.computer 홈과 함께 `--base-dir`을 전달해 `up service uninstall`로 중지한 후 Up.computer를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."
   ],
   "844dfef7a6333852": [
-    "다른 Up.computer 서버(예: `up serve` 또는 SSH로 시작한 서버)가 이 T3 홈을 사용 중입니다(PID ",
+    "다른 Up.computer 서버(예: `up serve` 또는 SSH로 시작한 서버)가 이 Up.computer 홈을 사용 중입니다(PID ",
     ["pid"],
     ", 포트 ",
     ["port"],
@@ -93,7 +93,7 @@
     "). 다른 머신의 Up.computer 앱이 SSH로 시작했다면 그 앱이 서버를 다시 시작합니다. 그 앱에서 해당 SSH 환경을 제거하거나 연결을 끊거나, 앱을 종료하세요. 그런 다음 서버를 중지하고 Up.computer를 다시 여세요. 별도의 T3CODE_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."
   ],
   "a8369cb8c20b17e9": [
-    "다른 Up.computer 서버(예: `up serve` 또는 SSH로 시작한 서버)가 이 T3 홈을 사용 중입니다(PID ",
+    "다른 Up.computer 서버(예: `up serve` 또는 SSH로 시작한 서버)가 이 Up.computer 홈을 사용 중입니다(PID ",
     ["pid"],
     ", 포트 ",
     ["port"],

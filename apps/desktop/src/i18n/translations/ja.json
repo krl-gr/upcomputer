@@ -14,7 +14,7 @@
     "。最新バージョンを再インストールしてください。それでも解決しない場合は、ログをお送りください。\n\nステップ: ",
     ["stage"]
   ],
-  "6ef34e4975bbe3d8": "この T3 ホームは利用できません",
+  "6ef34e4975bbe3d8": "この Up.computer ホームは利用できません",
   "b229593917579f7e": "このデバイス、LAN、または tailnet で実行中の Up.computer 開発サーバーのルート URL を入力してください。",
   "be9c862bf6362cf6": "index.html を含むビルドフォルダーのフルパスを入力してください。",
   "2fcf62b16083c240": "フロントエンドの設定を保存できませんでした",
@@ -66,25 +66,25 @@
     ["reason"],
     ")、当面は Windows で実行しています。WSL を修正してから、[設定] > [共有とアクセス] でもう一度オンにしてください。"
   ],
-  "c7f566784f6856e2": "バックグラウンドサービスなどの別の Up.computer サーバーがこのデータディレクトリを使用しているか、古いバックグラウンドサービスがこのディレクトリ用に設定されています。そのサーバーを停止するか、`up update` を試してください。古いランチャーが更新できない場合は、`up service uninstall` を実行し、必要に応じて最新の CLI から `up service install` で再インストールしてください。`t3` がない、または古い場合は `npx t3@latest` を使い、各コマンドにサービスの T3 ホームを指定した `--base-dir` を渡してください。その後、Up.computer を開き直してください。別の T3CODE_HOME を設定して、実行中のサーバーとペアリングすることもできます。",
+  "c7f566784f6856e2": "バックグラウンドサービスなどの別の Up.computer サーバーがこのデータディレクトリを使用しているか、古いバックグラウンドサービスがこのディレクトリ用に設定されています。そのサーバーを停止するか、`up update` を試してください。古いランチャーが更新できない場合は、`up service uninstall` を実行し、必要に応じて最新の CLI から `up service install` で再インストールしてください。`t3` がない、または古い場合は `npx t3@latest` を使い、各コマンドにサービスの Up.computer ホームを指定した `--base-dir` を渡してください。その後、Up.computer を開き直してください。別の T3CODE_HOME を設定して、実行中のサーバーとペアリングすることもできます。",
   "6021973dd6f6f9cd": [
-    "Up.computer のバックグラウンドサービスがこの T3 ホームを使用しています (PID ",
+    "Up.computer のバックグラウンドサービスがこの Up.computer ホームを使用しています (PID ",
     ["pid"],
     "、ポート ",
     ["port"],
     "、バージョン ",
     ["version"],
-    ")。この T3 ホームを指定した `--base-dir` を付けて `up service uninstall` で停止し、Up.computer を開き直してください。別の T3CODE_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
+    ")。この Up.computer ホームを指定した `--base-dir` を付けて `up service uninstall` で停止し、Up.computer を開き直してください。別の T3CODE_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
   ],
   "94b3ee73e0dc0c8d": [
-    "Up.computer のバックグラウンドサービスがこの T3 ホームを使用しています (PID ",
+    "Up.computer のバックグラウンドサービスがこの Up.computer ホームを使用しています (PID ",
     ["pid"],
     "、ポート ",
     ["port"],
-    ")。この T3 ホームを指定した `--base-dir` を付けて `up service uninstall` で停止し、Up.computer を開き直してください。別の T3CODE_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
+    ")。この Up.computer ホームを指定した `--base-dir` を付けて `up service uninstall` で停止し、Up.computer を開き直してください。別の T3CODE_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
   ],
   "844dfef7a6333852": [
-    "別の Up.computer サーバー (`up serve` や SSH 経由で起動したものなど) がこの T3 ホームを使用しています (PID ",
+    "別の Up.computer サーバー (`up serve` や SSH 経由で起動したものなど) がこの Up.computer ホームを使用しています (PID ",
     ["pid"],
     "、ポート ",
     ["port"],
@@ -93,7 +93,7 @@
     ")。別のマシンの Up.computer アプリが SSH 経由で起動した場合、そのアプリが再起動します。そのアプリで SSH 環境を削除するか切断するか、アプリを終了してください。その後サーバーを停止し、Up.computer を開き直してください。別の T3CODE_HOME を設定して、実行中のサーバーとペアリングすることもできます。"
   ],
   "a8369cb8c20b17e9": [
-    "別の Up.computer サーバー (`up serve` や SSH 経由で起動したものなど) がこの T3 ホームを使用しています (PID ",
+    "別の Up.computer サーバー (`up serve` や SSH 経由で起動したものなど) がこの Up.computer ホームを使用しています (PID ",
     ["pid"],
     "、ポート ",
     ["port"],

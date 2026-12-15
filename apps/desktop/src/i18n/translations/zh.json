@@ -14,7 +14,7 @@
     "。请重新安装最新版本；如果仍无法解决，请将日志发送给我们。\n\n步骤：",
     ["stage"]
   ],
-  "6ef34e4975bbe3d8": "此 T3 主目录不可用",
+  "6ef34e4975bbe3d8": "此 Up.computer 主目录不可用",
   "b229593917579f7e": "输入在此设备、你的局域网或 tailnet 上运行的 Up.computer 开发服务器的根 URL。",
   "be9c862bf6362cf6": "请输入包含 index.html 的构建目录的完整路径。",
   "2fcf62b16083c240": "无法保存前端偏好设置",
@@ -51,25 +51,25 @@
     ["reason"],
     "），因此暂时在 Windows 上运行。请修复 WSL，然后在“设置 > 共享与访问”中重新开启。"
   ],
-  "c7f566784f6856e2": "另一个 Up.computer 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `up update`。如果旧版启动器无法更新，请运行 `up service uninstall`，并可使用当前 CLI 运行 `up service install` 重新安装。如果 `t3` 缺失或过旧，请使用 `npx t3@latest`，并在每条命令中通过 `--base-dir` 指定该服务的 T3 主目录。然后重新打开 Up.computer。你也可以设置单独的 T3CODE_HOME，并与正在运行的服务器配对。",
+  "c7f566784f6856e2": "另一个 Up.computer 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `up update`。如果旧版启动器无法更新，请运行 `up service uninstall`，并可使用当前 CLI 运行 `up service install` 重新安装。如果 `t3` 缺失或过旧，请使用 `npx t3@latest`，并在每条命令中通过 `--base-dir` 指定该服务的 Up.computer 主目录。然后重新打开 Up.computer。你也可以设置单独的 T3CODE_HOME，并与正在运行的服务器配对。",
   "6021973dd6f6f9cd": [
-    "Up.computer 后台服务正在使用此 T3 主目录（PID ",
+    "Up.computer 后台服务正在使用此 Up.computer 主目录（PID ",
     ["pid"],
     "，端口 ",
     ["port"],
     "，版本 ",
     ["version"],
-    "）。请使用 `up service uninstall` 停止它，并通过 `--base-dir` 传入此 T3 主目录，然后重新打开 Up.computer。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"
+    "）。请使用 `up service uninstall` 停止它，并通过 `--base-dir` 传入此 Up.computer 主目录，然后重新打开 Up.computer。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"
   ],
   "94b3ee73e0dc0c8d": [
-    "Up.computer 后台服务正在使用此 T3 主目录（PID ",
+    "Up.computer 后台服务正在使用此 Up.computer 主目录（PID ",
     ["pid"],
     "，端口 ",
     ["port"],
-    "）。请使用 `up service uninstall` 停止它，并通过 `--base-dir` 传入此 T3 主目录，然后重新打开 Up.computer。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"
+    "）。请使用 `up service uninstall` 停止它，并通过 `--base-dir` 传入此 Up.computer 主目录，然后重新打开 Up.computer。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"
   ],
   "844dfef7a6333852": [
-    "另一个 Up.computer 服务器（例如 `up serve`，或通过 SSH 启动的服务器）正在使用此 T3 主目录（PID ",
+    "另一个 Up.computer 服务器（例如 `up serve`，或通过 SSH 启动的服务器）正在使用此 Up.computer 主目录（PID ",
     ["pid"],
     "，端口 ",
     ["port"],
@@ -78,7 +78,7 @@
     "）。如果是另一台机器上的 Up.computer 应用通过 SSH 启动了它，该应用会重新启动它：请在那里移除或断开该 SSH 环境，或退出该应用。然后停止该服务器，并重新打开 Up.computer。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"
   ],
   "a8369cb8c20b17e9": [
-    "另一个 Up.computer 服务器（例如 `up serve`，或通过 SSH 启动的服务器）正在使用此 T3 主目录（PID ",
+    "另一个 Up.computer 服务器（例如 `up serve`，或通过 SSH 启动的服务器）正在使用此 Up.computer 主目录（PID ",
     ["pid"],
     "，端口 ",
     ["port"],
