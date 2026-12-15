@@ -98,6 +98,10 @@ push only from a build given our `google-services.json` through `T3CODE_ANDROID_
   `apps/desktop/src/app/DesktopEnvironment.ts` (window titles, about panel, menus), the sidebar and
   Welcome page (`SidebarChrome.tsx`, `WelcomePage.tsx`), `apps/web/index.html`,
   `apps/web/public/manifest.webmanifest`.
+- **Theme name:** upstream's "T3 Chat" color theme is called Berry (`label` in
+  `packages/shared/src/themePalettes.ts`, and the iPhone picker's translated name in
+  `ThemeAppearanceSection.tsx`). Its stored id stays `t3-chat`, so a saved choice survives.
+  check-branding pins both.
 - **Repository links:** the GitHub star prompt (`GitHubStarPrompt.tsx`), the startup error
   page's issue and reinstall links (`apps/web/src/lib/bootError.ts`), the UpComputer Connect
   troubleshooting link (`packages/contracts/src/environmentHttp.ts`) and that guide's "Report a

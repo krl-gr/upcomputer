@@ -563,6 +563,16 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
     requires: ["Use Up.computer on your phone"],
   },
   { path: "apps/docs/blume.config.ts", forbids: ["t3.codes"] },
+  // The theme stored as `t3-chat` is shown as Berry; the id stays so saved choices survive.
+  {
+    path: "packages/shared/src/themePalettes.ts",
+    requires: ['id: "t3-chat",\n  label: "Berry",'],
+    forbids: ['label: "T3 Chat"'],
+  },
+  {
+    path: "apps/mobile/src/features/settings/appearance/sections/ThemeAppearanceSection.tsx",
+    requires: ['"t3-chat": msg({ context: "color theme name" })`Berry`'],
+  },
   {
     path: "apps/web/src/components/desktopUpdate.logic.ts",
     requires: ["UPCOMPUTER_UPDATE_REPOSITORY", '"core-v"'],
