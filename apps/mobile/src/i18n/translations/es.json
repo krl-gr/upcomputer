@@ -2623,7 +2623,7 @@
   "c7bf5f50c9f01bd4": "Permite que los agentes de una máquina trabajen en tus otras máquinas, y los de ellas en esta. Actívalo en cada máquina. Mientras esté desactivado, no se inicia nada nuevo a través de un vínculo; las tareas en curso terminan.",
   "eaa192350a5a77de": "Checkout rápido de worktrees",
   "f65f59d8e9cfb2b2": "En un Mac, clona los nuevos worktrees desde un checkout en caché en la carpeta de inicio de Up.computer en lugar de escribir cada archivo. Usa el checkout normal de Git cuando no puede. Al desactivarlo se elimina la caché.",
-  "65a6dba8fe56bc61": "Los informes se envían al equipo de T3. Los que solicitas se te muestran primero en una tarjeta, con un resumen de los turnos recientes. Activa «Incluir la conversación» ahí para añadir los mensajes de los turnos de los que trata el informe.",
+  "65a6dba8fe56bc61": "Los informes se envían al equipo de Up.computer. Los que solicitas se te muestran primero en una tarjeta, con un resumen de los turnos recientes. Activa «Incluir la conversación» ahí para añadir los mensajes de los turnos de los que trata el informe.",
   "e16a9dad2a2b646f": "Conecta un entorno para probar sus betas.",
   "115808deb6cce3ae": "Beta: Comentarios de agentes",
   "0679c5c182b11ff5": ["Beta: Comentarios de agentes · ", ["label"]],
@@ -3680,7 +3680,7 @@
   "60bdf5a1798475b3": "Introducir de forma segura",
   "11635de46626cc0f": "Rechazar",
   "afb868ed586df57d": "Comentarios para el equipo de Up.computer",
-  "970f1f0e740e1262": "¿Enviar este informe al equipo de T3?",
+  "970f1f0e740e1262": "¿Enviar este informe al equipo de Up.computer?",
   "b8cf226928423636": "Esto es todo lo que sale de tu máquina. No se envía nada hasta que toques Enviar.",
   "840a2c62208b6191": "Incluir la conversación",
   "3edaf4f782a485b3": "Solo quien pueda ejecutar agentes en esta máquina puede enviarlo o rechazarlo.",
@@ -9170,12 +9170,12 @@
       "status",
       "select",
       {
-        "inProgress": "Creando hilos de T3",
-        "completed": "Creó hilos de T3",
-        "failed": "No se pudo crear hilos de T3",
-        "declined": "Se rechazó crear hilos de T3",
-        "stopped": "Se dejó de crear hilos de T3",
-        "other": "Creando hilos de T3"
+        "inProgress": "Creando hilos de Up.computer",
+        "completed": "Creó hilos de Up.computer",
+        "failed": "No se pudo crear hilos de Up.computer",
+        "declined": "Se rechazó crear hilos de Up.computer",
+        "stopped": "Se dejó de crear hilos de Up.computer",
+        "other": "Creando hilos de Up.computer"
       }
     ]
   ],
@@ -9184,12 +9184,12 @@
       "status",
       "select",
       {
-        "inProgress": "Iniciando un hilo de T3",
-        "completed": "Inició un hilo de T3",
-        "failed": "No se pudo iniciar un hilo de T3",
-        "declined": "Se rechazó iniciar un hilo de T3",
-        "stopped": "Se dejó de iniciar un hilo de T3",
-        "other": "Iniciando un hilo de T3"
+        "inProgress": "Iniciando un hilo de Up.computer",
+        "completed": "Inició un hilo de Up.computer",
+        "failed": "No se pudo iniciar un hilo de Up.computer",
+        "declined": "Se rechazó iniciar un hilo de Up.computer",
+        "stopped": "Se dejó de iniciar un hilo de Up.computer",
+        "other": "Iniciando un hilo de Up.computer"
       }
     ]
   ],
@@ -9198,12 +9198,12 @@
       "status",
       "select",
       {
-        "inProgress": "Listando hilos de T3",
-        "completed": "Listó hilos de T3",
-        "failed": "No se pudo listar hilos de T3",
-        "declined": "Se rechazó listar hilos de T3",
-        "stopped": "Se dejó de listar hilos de T3",
-        "other": "Listando hilos de T3"
+        "inProgress": "Listando hilos de Up.computer",
+        "completed": "Listó hilos de Up.computer",
+        "failed": "No se pudo listar hilos de Up.computer",
+        "declined": "Se rechazó listar hilos de Up.computer",
+        "stopped": "Se dejó de listar hilos de Up.computer",
+        "other": "Listando hilos de Up.computer"
       }
     ]
   ],
@@ -9212,12 +9212,12 @@
       "status",
       "select",
       {
-        "inProgress": "Leyendo un hilo de T3",
-        "completed": "Leyó un hilo de T3",
-        "failed": "No se pudo leer un hilo de T3",
-        "declined": "Se rechazó leer un hilo de T3",
-        "stopped": "Se dejó de leer un hilo de T3",
-        "other": "Leyendo un hilo de T3"
+        "inProgress": "Leyendo un hilo de Up.computer",
+        "completed": "Leyó un hilo de Up.computer",
+        "failed": "No se pudo leer un hilo de Up.computer",
+        "declined": "Se rechazó leer un hilo de Up.computer",
+        "stopped": "Se dejó de leer un hilo de Up.computer",
+        "other": "Leyendo un hilo de Up.computer"
       }
     ]
   ],
@@ -9226,12 +9226,12 @@
       "status",
       "select",
       {
-        "inProgress": "Enviando a un hilo de T3",
-        "completed": "Envió a un hilo de T3",
-        "failed": "No se pudo enviar a un hilo de T3",
-        "declined": "Se rechazó enviar a un hilo de T3",
-        "stopped": "Se dejó de enviar a un hilo de T3",
-        "other": "Enviando a un hilo de T3"
+        "inProgress": "Enviando a un hilo de Up.computer",
+        "completed": "Envió a un hilo de Up.computer",
+        "failed": "No se pudo enviar a un hilo de Up.computer",
+        "declined": "Se rechazó enviar a un hilo de Up.computer",
+        "stopped": "Se dejó de enviar a un hilo de Up.computer",
+        "other": "Enviando a un hilo de Up.computer"
       }
     ]
   ],
@@ -9240,12 +9240,12 @@
       "status",
       "select",
       {
-        "inProgress": "Esperando a un hilo de T3",
-        "completed": "Esperó a un hilo de T3",
-        "failed": "No se pudo esperar a un hilo de T3",
-        "declined": "Se rechazó esperar a un hilo de T3",
-        "stopped": "Se dejó de esperar a un hilo de T3",
-        "other": "Esperando a un hilo de T3"
+        "inProgress": "Esperando a un hilo de Up.computer",
+        "completed": "Esperó a un hilo de Up.computer",
+        "failed": "No se pudo esperar a un hilo de Up.computer",
+        "declined": "Se rechazó esperar a un hilo de Up.computer",
+        "stopped": "Se dejó de esperar a un hilo de Up.computer",
+        "other": "Esperando a un hilo de Up.computer"
       }
     ]
   ],
@@ -9282,12 +9282,12 @@
       "status",
       "select",
       {
-        "inProgress": "Interrumpiendo un hilo de T3",
-        "completed": "Solicitó interrumpir un hilo de T3",
-        "failed": "No se pudo interrumpir un hilo de T3",
-        "declined": "Se rechazó interrumpir un hilo de T3",
-        "stopped": "Se dejó de interrumpir un hilo de T3",
-        "other": "Interrumpiendo un hilo de T3"
+        "inProgress": "Interrumpiendo un hilo de Up.computer",
+        "completed": "Solicitó interrumpir un hilo de Up.computer",
+        "failed": "No se pudo interrumpir un hilo de Up.computer",
+        "declined": "Se rechazó interrumpir un hilo de Up.computer",
+        "stopped": "Se dejó de interrumpir un hilo de Up.computer",
+        "other": "Interrumpiendo un hilo de Up.computer"
       }
     ]
   ],
@@ -9940,12 +9940,12 @@
       "status",
       "select",
       {
-        "inProgress": "Actualizando los metadatos del hilo de T3",
-        "completed": "Actualizó los metadatos del hilo de T3",
-        "failed": "No se pudo actualizar los metadatos del hilo de T3",
-        "declined": "Se rechazó actualizar los metadatos del hilo de T3",
-        "stopped": "Se dejó de actualizar los metadatos del hilo de T3",
-        "other": "Actualizando los metadatos del hilo de T3"
+        "inProgress": "Actualizando los metadatos del hilo de Up.computer",
+        "completed": "Actualizó los metadatos del hilo de Up.computer",
+        "failed": "No se pudo actualizar los metadatos del hilo de Up.computer",
+        "declined": "Se rechazó actualizar los metadatos del hilo de Up.computer",
+        "stopped": "Se dejó de actualizar los metadatos del hilo de Up.computer",
+        "other": "Actualizando los metadatos del hilo de Up.computer"
       }
     ]
   ],

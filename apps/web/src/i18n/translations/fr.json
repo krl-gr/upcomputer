@@ -3243,7 +3243,7 @@
   "805d4132c9755233": "Les versions n’ont pas été vérifiées. Reconnectez l’hôte et vérifiez les versions.",
   "ee8f10f9673d9aa2": "Mise à jour en attente. Les outils requis s’installeront automatiquement à leur prochaine utilisation. L’hôte doit avoir accès au réseau ; une installation plus ancienne n’est pas utilisée en secours.",
   "97ecf466ac79272d": "Les outils requis s’installent automatiquement quand ils sont nécessaires. Vérifier les versions n’installe ni ne lance rien.",
-  "1bf04511a9854d3f": "Le serveur T3 de cet environnement choisit les versions des outils d’appareil pour lui-même et ses hôtes SSH. Mettez à jour ce serveur pour recevoir des versions plus récentes ; mettre à jour uniquement votre navigateur ou l’app mobile ne met pas à jour un serveur distant.",
+  "1bf04511a9854d3f": "Le serveur Up.computer de cet environnement choisit les versions des outils d’appareil pour lui-même et ses hôtes SSH. Mettez à jour ce serveur pour recevoir des versions plus récentes ; mettre à jour uniquement votre navigateur ou l’app mobile ne met pas à jour un serveur distant.",
   "eb6ece736b73c30b": "Aucun signataire DPoP n’est disponible pour autoriser la requête vers l’environnement.",
   "1cc3606699b32265": "Impossible de créer la preuve d’autorisation de la requête vers l’environnement.",
   "80f2e896f90df81a": "L’environnement n’est pas connecté.",
@@ -4552,12 +4552,12 @@
       "status",
       "select",
       {
-        "inProgress": "Création de fils T3",
-        "completed": "Fils T3 créés",
-        "failed": "Impossible de créer des fils T3",
-        "declined": "Refus de créer des fils T3",
-        "stopped": "Arrêt de la création de fils T3",
-        "other": "Création de fils T3"
+        "inProgress": "Création de fils Up.computer",
+        "completed": "Fils Up.computer créés",
+        "failed": "Impossible de créer des fils Up.computer",
+        "declined": "Refus de créer des fils Up.computer",
+        "stopped": "Arrêt de la création de fils Up.computer",
+        "other": "Création de fils Up.computer"
       }
     ]
   ],
@@ -4566,12 +4566,12 @@
       "status",
       "select",
       {
-        "inProgress": "Démarrage d’un fil T3",
-        "completed": "Fil T3 démarré",
-        "failed": "Impossible de démarrer un fil T3",
-        "declined": "Refus de démarrer un fil T3",
-        "stopped": "Arrêt du démarrage d’un fil T3",
-        "other": "Démarrage d’un fil T3"
+        "inProgress": "Démarrage d’un fil Up.computer",
+        "completed": "Fil Up.computer démarré",
+        "failed": "Impossible de démarrer un fil Up.computer",
+        "declined": "Refus de démarrer un fil Up.computer",
+        "stopped": "Arrêt du démarrage d’un fil Up.computer",
+        "other": "Démarrage d’un fil Up.computer"
       }
     ]
   ],
@@ -4580,12 +4580,12 @@
       "status",
       "select",
       {
-        "inProgress": "Liste des fils T3",
-        "completed": "Fils T3 listés",
-        "failed": "Impossible de lister les fils T3",
-        "declined": "Refus de lister les fils T3",
-        "stopped": "Arrêt de la liste des fils T3",
-        "other": "Liste des fils T3"
+        "inProgress": "Liste des fils Up.computer",
+        "completed": "Fils Up.computer listés",
+        "failed": "Impossible de lister les fils Up.computer",
+        "declined": "Refus de lister les fils Up.computer",
+        "stopped": "Arrêt de la liste des fils Up.computer",
+        "other": "Liste des fils Up.computer"
       }
     ]
   ],
@@ -4594,12 +4594,12 @@
       "status",
       "select",
       {
-        "inProgress": "Lecture d’un fil T3",
-        "completed": "Fil T3 lu",
-        "failed": "Impossible de lire un fil T3",
-        "declined": "Refus de lire un fil T3",
-        "stopped": "Arrêt de la lecture d’un fil T3",
-        "other": "Lecture d’un fil T3"
+        "inProgress": "Lecture d’un fil Up.computer",
+        "completed": "Fil Up.computer lu",
+        "failed": "Impossible de lire un fil Up.computer",
+        "declined": "Refus de lire un fil Up.computer",
+        "stopped": "Arrêt de la lecture d’un fil Up.computer",
+        "other": "Lecture d’un fil Up.computer"
       }
     ]
   ],
@@ -4608,12 +4608,12 @@
       "status",
       "select",
       {
-        "inProgress": "Envoi vers un fil T3",
-        "completed": "Envoyé vers un fil T3",
-        "failed": "Impossible d’envoyer vers un fil T3",
-        "declined": "Refus d’envoyer vers un fil T3",
-        "stopped": "Arrêt de l’envoi vers un fil T3",
-        "other": "Envoi vers un fil T3"
+        "inProgress": "Envoi vers un fil Up.computer",
+        "completed": "Envoyé vers un fil Up.computer",
+        "failed": "Impossible d’envoyer vers un fil Up.computer",
+        "declined": "Refus d’envoyer vers un fil Up.computer",
+        "stopped": "Arrêt de l’envoi vers un fil Up.computer",
+        "other": "Envoi vers un fil Up.computer"
       }
     ]
   ],
@@ -4622,12 +4622,12 @@
       "status",
       "select",
       {
-        "inProgress": "Attente d’un fil T3",
-        "completed": "Fil T3 attendu",
-        "failed": "Impossible d’attendre un fil T3",
-        "declined": "Refus d’attendre un fil T3",
-        "stopped": "Arrêt de l’attente d’un fil T3",
-        "other": "Attente d’un fil T3"
+        "inProgress": "Attente d’un fil Up.computer",
+        "completed": "Fil Up.computer attendu",
+        "failed": "Impossible d’attendre un fil Up.computer",
+        "declined": "Refus d’attendre un fil Up.computer",
+        "stopped": "Arrêt de l’attente d’un fil Up.computer",
+        "other": "Attente d’un fil Up.computer"
       }
     ]
   ],
@@ -4664,12 +4664,12 @@
       "status",
       "select",
       {
-        "inProgress": "Interruption d’un fil T3",
-        "completed": "Interruption d’un fil T3 demandée",
-        "failed": "Impossible d’interrompre un fil T3",
-        "declined": "Refus d’interrompre un fil T3",
-        "stopped": "Arrêt de l’interruption d’un fil T3",
-        "other": "Interruption d’un fil T3"
+        "inProgress": "Interruption d’un fil Up.computer",
+        "completed": "Interruption d’un fil Up.computer demandée",
+        "failed": "Impossible d’interrompre un fil Up.computer",
+        "declined": "Refus d’interrompre un fil Up.computer",
+        "stopped": "Arrêt de l’interruption d’un fil Up.computer",
+        "other": "Interruption d’un fil Up.computer"
       }
     ]
   ],
@@ -5322,12 +5322,12 @@
       "status",
       "select",
       {
-        "inProgress": "Mise à jour des métadonnées d’un fil T3",
-        "completed": "Métadonnées du fil T3 mises à jour",
-        "failed": "Impossible de mettre à jour les métadonnées d’un fil T3",
-        "declined": "Refus de mettre à jour les métadonnées d’un fil T3",
-        "stopped": "Arrêt de la mise à jour des métadonnées d’un fil T3",
-        "other": "Mise à jour des métadonnées d’un fil T3"
+        "inProgress": "Mise à jour des métadonnées d’un fil Up.computer",
+        "completed": "Métadonnées du fil Up.computer mises à jour",
+        "failed": "Impossible de mettre à jour les métadonnées d’un fil Up.computer",
+        "declined": "Refus de mettre à jour les métadonnées d’un fil Up.computer",
+        "stopped": "Arrêt de la mise à jour des métadonnées d’un fil Up.computer",
+        "other": "Mise à jour des métadonnées d’un fil Up.computer"
       }
     ]
   ],
@@ -5890,15 +5890,15 @@
   "40c8e225eed10ca7": "Mettre à jour une tâche planifiée",
   "0e50139ae52e8574": "Supprimer une tâche planifiée",
   "426e688beafeafb5": "Demander un secret",
-  "e449f4f02ffc13d1": "Créer des fils T3",
-  "d12a9ccbfc2e15f6": "Démarrer un fil T3",
-  "08d8e58cc58c14b4": "Lister les fils T3",
-  "d7a42697beea8344": "Lire un fil T3",
-  "180b79b9da4aa06e": "Envoyer vers un fil T3",
-  "08abb5e060ad88e0": "Attendre un fil T3",
+  "e449f4f02ffc13d1": "Créer des fils Up.computer",
+  "d12a9ccbfc2e15f6": "Démarrer un fil Up.computer",
+  "08d8e58cc58c14b4": "Lister les fils Up.computer",
+  "d7a42697beea8344": "Lire un fil Up.computer",
+  "180b79b9da4aa06e": "Envoyer vers un fil Up.computer",
+  "08abb5e060ad88e0": "Attendre un fil Up.computer",
   "6c0f36e93d8e8707": "Arrêter un workflow",
   "ad9eee7524568002": "Mettre à jour les attentes en arrière-plan",
-  "c0731cbe49f59e5d": "Interrompre un fil T3",
+  "c0731cbe49f59e5d": "Interrompre un fil Up.computer",
   "c2df5bdda884d8bc": "Transférer le fil vers un worktree git",
   "d27ed5407327d529": "Récupérer le statut du worktree du fil",
   "fc504215ae399b8d": "Récupérer le statut du navigateur d’aperçu",
@@ -5945,7 +5945,7 @@
   "b8f026420851a65e": "Rechercher dans le contenu des fils",
   "5f92fd5ae0997594": "Lire les transferts de fil",
   "51dba0dc3fafe4af": "Organiser un fil",
-  "85c32b1bc970c445": "Mettre à jour les métadonnées d’un fil T3",
+  "85c32b1bc970c445": "Mettre à jour les métadonnées d’un fil Up.computer",
   "bfe15d7f26aa7012": "Lister les branches de l’espace de travail",
   "509b376752a0aaac": "Lister les onglets d’aperçu",
   "289a225a6b746ff3": "Fermer un onglet d’aperçu",
@@ -9883,7 +9883,7 @@
     ["serverVersion"],
     ", mais cette app desktop est en ",
     ["appVersion"],
-    ", et ce serveur n’a pas pu accepter l’appairage. Redémarrez le serveur T3 sur ",
+    ", et ce serveur n’a pas pu accepter l’appairage. Redémarrez le serveur Up.computer sur ",
     ["label"],
     " pour qu’il exécute ",
     ["appVersion"],
@@ -17300,7 +17300,7 @@
   "20f3cb39c1f669d7": "Impossible de désactiver le fournisseur ACP",
   "47d6ece51d3ebbb2": "Impossible de se déconnecter de l’agent ACP",
   "d625821545e3ae43": "Sessions natives",
-  "5b54f640c4dd8110": "Reprenez les conversations gérées par l’agent sous forme de fils T3.",
+  "5b54f640c4dd8110": "Reprenez les conversations gérées par l’agent sous forme de fils Up.computer.",
   "e516960215bf709e": "Ajoutez un projet avant d’importer des sessions.",
   "8b3cdd5bc557db66": "Déconnexion",
   "5271f62a8c9e39ef": "Se déconnecter",
@@ -18429,7 +18429,7 @@
   "e2ac02a6e1c73828": ["Échec de l’envoi de ", ["signal"], "."],
   "ce6972cd8f367f64": ["Impossible d’envoyer ", ["signal"]],
   "ffdd21efa04271ce": "Le processus est déjà terminé",
-  "287c15e8d6e5a52e": "Le processus n’est pas un enfant du serveur T3. Il est peut-être déjà terminé.",
+  "287c15e8d6e5a52e": "Le processus n’est pas un enfant du serveur Up.computer. Il est peut-être déjà terminé.",
   "ed33043f6024489c": "Connectez un environnement pour voir les diagnostics.",
   "09dcfad3da6317c4": "Vérification de l’accès aux diagnostics…",
   "3eb589386105b027": "Processus actifs",
@@ -18443,7 +18443,7 @@
   "d489f6ab9a0ef0cd": "Historique des ressources",
   "2f19f17367b3ab23": "Actualiser l’historique des ressources",
   "cb4cf9fd738f6d4d": "Temps CPU",
-  "7a53718217a58fde": "Temps CPU actif approximatif du processus racine du serveur T3 et de ses descendants pendant la fenêtre choisie. Il n’augmente que lorsque les processus échantillonnés utilisent le CPU, et les anciens échantillons sortent à mesure que la fenêtre avance.",
+  "7a53718217a58fde": "Temps CPU actif approximatif du processus racine du serveur Up.computer et de ses descendants pendant la fenêtre choisie. Il n’augmente que lorsque les processus échantillonnés utilisent le CPU, et les anciens échantillons sortent à mesure que la fenêtre avance.",
   "683c45c1912cd9de": "Échantillons",
   "c3b9d0afcb711282": "Échantillons de processus conservés en mémoire par le serveur. Le serveur échantillonne seulement quand les diagnostics sont ouverts, et ils sont réinitialisés au redémarrage du serveur.",
   "6fc1033f8bf7f4ed": "Intervalle",
@@ -19170,7 +19170,7 @@
   "02731ece3dba1124": "Partagez un fil avec un invité qui le suit en direct dans un navigateur et envoie des messages que vous approuvez. Connectez-vous à UpComputer Connect pour utiliser les liens invités.",
   "8d64869059ad6f90": "Liens invités",
   "1c1929d5704758d3": "Environnements associés",
-  "c0cc3e808d25265e": "Exécutez des workflows en plusieurs étapes à partir des fichiers du dossier workflows du répertoire T3 de ce serveur. Ouvrez-les depuis la palette de commandes. Tant que c'est désactivé, rien dans ce dossier ne s'exécute ; les exécutions attendent sa réactivation.",
+  "c0cc3e808d25265e": "Exécutez des workflows en plusieurs étapes à partir des fichiers du dossier workflows du répertoire Up.computer de ce serveur. Ouvrez-les depuis la palette de commandes. Tant que c'est désactivé, rien dans ce dossier ne s'exécute ; les exécutions attendent sa réactivation.",
   "b43641ed4dc3539a": "Workflows",
   "1740c3938dd7faa9": "Nombre d’exécutions ignorées que chaque workflow conserve dans son historique. Les exécutions ignorées plus anciennes sont supprimées ; celles qui ont fait quelque chose sont toujours conservées.",
   "a8db80235fa5f820": "Rétablir la valeur par défaut des exécutions ignorées conservées",
@@ -20258,7 +20258,7 @@
   "400a0f9306c4cf67": "Renderer",
   "c087e1da0dc9378b": "Utilitaire Electron",
   "3cbac41eddac50a5": "Moniteur",
-  "3f6539accf0861f8": "Processus T3",
+  "3f6539accf0861f8": "Processus Up.computer",
   "addc78bb457301d6": "Octets de stockage",
   "dbcb24b060cb8669": "Octets logiques",
   "002cdca641ce0cb6": "Tous les octets d’E/S",
@@ -20391,7 +20391,7 @@
   "cd6fd6913adfa373": "Nombre",
   "4d05417a58dd4fc2": "Aucune E/S applicative instrumentée n’a encore été enregistrée.",
   "ca04162de1fbce83": "Actualiser l’instantané de télémétrie",
-  "b55506639d347e4e": "Empreinte système de T3",
+  "b55506639d347e4e": "Empreinte système de Up.computer",
   "68adbf70a881158a": "Compteurs natifs en direct pour le serveur, les fournisseurs, les terminaux, les processus de bureau et le moniteur lui-même.",
   "d8aa38c63052c605": "Relancer le moniteur",
   "1486685f8451aff4": "État de l’hôte",

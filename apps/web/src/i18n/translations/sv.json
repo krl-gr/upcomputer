@@ -3213,7 +3213,7 @@
   "805d4132c9755233": "Versionerna har inte kontrollerats. Återanslut värden och kontrollera versionerna.",
   "ee8f10f9673d9aa2": "Uppdatering väntar. Nödvändiga verktyg installeras automatiskt nästa gång de används. Värden behöver nätverksåtkomst; en äldre installation används inte som reserv.",
   "97ecf466ac79272d": "Nödvändiga verktyg installeras automatiskt när de behövs. Att kontrollera versioner installerar eller startar ingenting.",
-  "1bf04511a9854d3f": "Den här miljöns T3-server väljer versioner av enhetsverktygen för sig själv och sina SSH-värdar. Uppdatera den servern för att få nyare verktygsversioner; att bara uppdatera webbläsaren eller mobilappen uppdaterar inte en fjärrserver.",
+  "1bf04511a9854d3f": "Den här miljöns Up.computer-server väljer versioner av enhetsverktygen för sig själv och sina SSH-värdar. Uppdatera den servern för att få nyare verktygsversioner; att bara uppdatera webbläsaren eller mobilappen uppdaterar inte en fjärrserver.",
   "eb6ece736b73c30b": "Ingen DPoP-signerare finns för att auktorisera miljöbegäran.",
   "1cc3606699b32265": "Kunde inte skapa auktoriseringsbeviset för miljöbegäran.",
   "80f2e896f90df81a": "Miljön är inte ansluten.",
@@ -4510,12 +4510,12 @@
       "status",
       "select",
       {
-        "inProgress": "Skapar T3-trådar",
-        "completed": "Skapade T3-trådar",
-        "failed": "Kunde inte skapa T3-trådar",
-        "declined": "Avböjde att skapa T3-trådar",
-        "stopped": "Slutade skapa T3-trådar",
-        "other": "Skapar T3-trådar"
+        "inProgress": "Skapar Up.computer-trådar",
+        "completed": "Skapade Up.computer-trådar",
+        "failed": "Kunde inte skapa Up.computer-trådar",
+        "declined": "Avböjde att skapa Up.computer-trådar",
+        "stopped": "Slutade skapa Up.computer-trådar",
+        "other": "Skapar Up.computer-trådar"
       }
     ]
   ],
@@ -4524,12 +4524,12 @@
       "status",
       "select",
       {
-        "inProgress": "Startar en T3-tråd",
-        "completed": "Startade en T3-tråd",
-        "failed": "Kunde inte starta en T3-tråd",
-        "declined": "Avböjde att starta en T3-tråd",
-        "stopped": "Slutade starta en T3-tråd",
-        "other": "Startar en T3-tråd"
+        "inProgress": "Startar en Up.computer-tråd",
+        "completed": "Startade en Up.computer-tråd",
+        "failed": "Kunde inte starta en Up.computer-tråd",
+        "declined": "Avböjde att starta en Up.computer-tråd",
+        "stopped": "Slutade starta en Up.computer-tråd",
+        "other": "Startar en Up.computer-tråd"
       }
     ]
   ],
@@ -4538,12 +4538,12 @@
       "status",
       "select",
       {
-        "inProgress": "Listar T3-trådar",
-        "completed": "Listade T3-trådar",
-        "failed": "Kunde inte lista T3-trådar",
-        "declined": "Avböjde att lista T3-trådar",
-        "stopped": "Slutade lista T3-trådar",
-        "other": "Listar T3-trådar"
+        "inProgress": "Listar Up.computer-trådar",
+        "completed": "Listade Up.computer-trådar",
+        "failed": "Kunde inte lista Up.computer-trådar",
+        "declined": "Avböjde att lista Up.computer-trådar",
+        "stopped": "Slutade lista Up.computer-trådar",
+        "other": "Listar Up.computer-trådar"
       }
     ]
   ],
@@ -4552,12 +4552,12 @@
       "status",
       "select",
       {
-        "inProgress": "Läser en T3-tråd",
-        "completed": "Läste en T3-tråd",
-        "failed": "Kunde inte läsa en T3-tråd",
-        "declined": "Avböjde att läsa en T3-tråd",
-        "stopped": "Slutade läsa en T3-tråd",
-        "other": "Läser en T3-tråd"
+        "inProgress": "Läser en Up.computer-tråd",
+        "completed": "Läste en Up.computer-tråd",
+        "failed": "Kunde inte läsa en Up.computer-tråd",
+        "declined": "Avböjde att läsa en Up.computer-tråd",
+        "stopped": "Slutade läsa en Up.computer-tråd",
+        "other": "Läser en Up.computer-tråd"
       }
     ]
   ],
@@ -4566,12 +4566,12 @@
       "status",
       "select",
       {
-        "inProgress": "Skickar till en T3-tråd",
-        "completed": "Skickade till en T3-tråd",
-        "failed": "Kunde inte skicka till en T3-tråd",
-        "declined": "Avböjde att skicka till en T3-tråd",
-        "stopped": "Slutade skicka till en T3-tråd",
-        "other": "Skickar till en T3-tråd"
+        "inProgress": "Skickar till en Up.computer-tråd",
+        "completed": "Skickade till en Up.computer-tråd",
+        "failed": "Kunde inte skicka till en Up.computer-tråd",
+        "declined": "Avböjde att skicka till en Up.computer-tråd",
+        "stopped": "Slutade skicka till en Up.computer-tråd",
+        "other": "Skickar till en Up.computer-tråd"
       }
     ]
   ],
@@ -4580,12 +4580,12 @@
       "status",
       "select",
       {
-        "inProgress": "Väntar på en T3-tråd",
-        "completed": "Väntade på en T3-tråd",
-        "failed": "Kunde inte vänta på en T3-tråd",
-        "declined": "Avböjde att vänta på en T3-tråd",
-        "stopped": "Slutade vänta på en T3-tråd",
-        "other": "Väntar på en T3-tråd"
+        "inProgress": "Väntar på en Up.computer-tråd",
+        "completed": "Väntade på en Up.computer-tråd",
+        "failed": "Kunde inte vänta på en Up.computer-tråd",
+        "declined": "Avböjde att vänta på en Up.computer-tråd",
+        "stopped": "Slutade vänta på en Up.computer-tråd",
+        "other": "Väntar på en Up.computer-tråd"
       }
     ]
   ],
@@ -4622,12 +4622,12 @@
       "status",
       "select",
       {
-        "inProgress": "Avbryter en T3-tråd",
-        "completed": "Begärde avbrott av en T3-tråd",
-        "failed": "Kunde inte avbryta en T3-tråd",
-        "declined": "Avböjde att avbryta en T3-tråd",
-        "stopped": "Slutade försöka avbryta en T3-tråd",
-        "other": "Avbryter en T3-tråd"
+        "inProgress": "Avbryter en Up.computer-tråd",
+        "completed": "Begärde avbrott av en Up.computer-tråd",
+        "failed": "Kunde inte avbryta en Up.computer-tråd",
+        "declined": "Avböjde att avbryta en Up.computer-tråd",
+        "stopped": "Slutade försöka avbryta en Up.computer-tråd",
+        "other": "Avbryter en Up.computer-tråd"
       }
     ]
   ],
@@ -5280,12 +5280,12 @@
       "status",
       "select",
       {
-        "inProgress": "Uppdaterar T3-trådens metadata",
-        "completed": "Uppdaterade T3-trådens metadata",
-        "failed": "Kunde inte uppdatera T3-trådens metadata",
-        "declined": "Avböjde att uppdatera T3-trådens metadata",
-        "stopped": "Slutade uppdatera T3-trådens metadata",
-        "other": "Uppdaterar T3-trådens metadata"
+        "inProgress": "Uppdaterar Up.computer-trådens metadata",
+        "completed": "Uppdaterade Up.computer-trådens metadata",
+        "failed": "Kunde inte uppdatera Up.computer-trådens metadata",
+        "declined": "Avböjde att uppdatera Up.computer-trådens metadata",
+        "stopped": "Slutade uppdatera Up.computer-trådens metadata",
+        "other": "Uppdaterar Up.computer-trådens metadata"
       }
     ]
   ],
@@ -5848,15 +5848,15 @@
   "40c8e225eed10ca7": "Uppdatera en schemalagd uppgift",
   "0e50139ae52e8574": "Ta bort en schemalagd uppgift",
   "426e688beafeafb5": "Be om en hemlighet",
-  "e449f4f02ffc13d1": "Skapa T3-trådar",
-  "d12a9ccbfc2e15f6": "Starta en T3-tråd",
-  "08d8e58cc58c14b4": "Lista T3-trådar",
-  "d7a42697beea8344": "Läs en T3-tråd",
-  "180b79b9da4aa06e": "Skicka till en T3-tråd",
-  "08abb5e060ad88e0": "Vänta på en T3-tråd",
+  "e449f4f02ffc13d1": "Skapa Up.computer-trådar",
+  "d12a9ccbfc2e15f6": "Starta en Up.computer-tråd",
+  "08d8e58cc58c14b4": "Lista Up.computer-trådar",
+  "d7a42697beea8344": "Läs en Up.computer-tråd",
+  "180b79b9da4aa06e": "Skicka till en Up.computer-tråd",
+  "08abb5e060ad88e0": "Vänta på en Up.computer-tråd",
   "6c0f36e93d8e8707": "Stoppa ett arbetsflöde",
   "ad9eee7524568002": "Uppdatera bakgrundsväntan",
-  "c0731cbe49f59e5d": "Avbryt en T3-tråd",
+  "c0731cbe49f59e5d": "Avbryt en Up.computer-tråd",
   "c2df5bdda884d8bc": "Lämna över tråden till en git-worktree",
   "d27ed5407327d529": "Hämta trådens worktree-status",
   "fc504215ae399b8d": "Hämta förhandsvisningswebbläsarens status",
@@ -5903,7 +5903,7 @@
   "b8f026420851a65e": "Sök i trådinnehåll",
   "5f92fd5ae0997594": "Läs trådöverföringar",
   "51dba0dc3fafe4af": "Organisera en tråd",
-  "85c32b1bc970c445": "Uppdatera T3-trådens metadata",
+  "85c32b1bc970c445": "Uppdatera Up.computer-trådens metadata",
   "bfe15d7f26aa7012": "Lista arbetsytans grenar",
   "509b376752a0aaac": "Lista förhandsvisningsflikar",
   "289a225a6b746ff3": "Stäng en förhandsvisningsflik",
@@ -9770,7 +9770,7 @@
     ["serverVersion"],
     ", men den här skrivbordsappen är ",
     ["appVersion"],
-    ", och servern kunde inte ta emot parkopplingen. Starta om T3-servern på ",
+    ", och servern kunde inte ta emot parkopplingen. Starta om Up.computer-servern på ",
     ["label"],
     " så att den kör ",
     ["appVersion"],
@@ -12623,7 +12623,7 @@
   "75cdbffdefbbae3a": "Ultrasnabbt läge på",
   "79c3a186139f8c86": "Snabbläge på",
   "a772b49a38a3db40": "Vad gick fel?",
-  "16958deb442886bc": "Agenten läser T3 Codes loggar och källkod här och frågar innan den tillämpar en åtgärd eller publicerar något.",
+  "16958deb442886bc": "Agenten läser Up.computers loggar och källkod här och frågar innan den tillämpar en åtgärd eller publicerar något.",
   "b29e1856c4aab31f": "Den här datorn",
   "4824a38573416fab": "Kopiera kommandot, för en terminal. Om up inte hittas installerar du det i Inställningar, Om.",
   "e7588632064e0364": "Kopierat",
@@ -17145,7 +17145,7 @@
   "20f3cb39c1f669d7": "Kunde inte inaktivera ACP-leverantören",
   "47d6ece51d3ebbb2": "Kunde inte logga ut från ACP-agenten",
   "d625821545e3ae43": "Inbyggda sessioner",
-  "5b54f640c4dd8110": "Återuppta agentägda konversationer som T3-trådar.",
+  "5b54f640c4dd8110": "Återuppta agentägda konversationer som Up.computer-trådar.",
   "e516960215bf709e": "Lägg till ett projekt innan du importerar sessioner.",
   "8b3cdd5bc557db66": "Loggar ut",
   "5271f62a8c9e39ef": "Logga ut",
@@ -18262,7 +18262,7 @@
   "e2ac02a6e1c73828": ["Kunde inte skicka ", ["signal"], "."],
   "ce6972cd8f367f64": ["Kunde inte skicka ", ["signal"]],
   "ffdd21efa04271ce": "Processen har redan avslutats",
-  "287c15e8d6e5a52e": "Processen är inte en underprocess till T3-servern. Den kan redan ha avslutats.",
+  "287c15e8d6e5a52e": "Processen är inte en underprocess till Up.computer-servern. Den kan redan ha avslutats.",
   "ed33043f6024489c": "Anslut en miljö för att se diagnostik.",
   "09dcfad3da6317c4": "Kontrollerar åtkomst till diagnostik…",
   "3eb589386105b027": "Aktiva processer",
@@ -18276,7 +18276,7 @@
   "d489f6ab9a0ef0cd": "Resurshistorik",
   "2f19f17367b3ab23": "Uppdatera resurshistorik",
   "cb4cf9fd738f6d4d": "CPU-tid",
-  "7a53718217a58fde": "Ungefärlig aktiv CPU-tid för T3-serverns rotprocess och dess underordnade processer under det valda fönstret. Den växer bara medan de samplade processerna använder CPU, och äldre sampel försvinner när fönstret flyttas.",
+  "7a53718217a58fde": "Ungefärlig aktiv CPU-tid för Up.computer-serverns rotprocess och dess underordnade processer under det valda fönstret. Den växer bara medan de samplade processerna använder CPU, och äldre sampel försvinner när fönstret flyttas.",
   "683c45c1912cd9de": "Sampel",
   "c3b9d0afcb711282": "Processampel som servern håller i minnet. Servern samplar bara medan diagnostiken är öppen, och detta nollställs när servern startar om.",
   "6fc1033f8bf7f4ed": "Intervall",
@@ -18994,7 +18994,7 @@
   "02731ece3dba1124": "Dela en tråd med en gäst som följer den live i en webbläsare och skickar meddelanden som du godkänner. Logga in på UpComputer Connect för att använda gästlänkar.",
   "8d64869059ad6f90": "Gästlänkar",
   "1c1929d5704758d3": "Länkade miljöer",
-  "c0cc3e808d25265e": "Kör arbetsflöden i flera steg från filer i mappen workflows i serverns T3-hemkatalog. Öppna dem från kommandopaletten. När det är av körs inget i mappen; körningar väntar tills det slås på igen.",
+  "c0cc3e808d25265e": "Kör arbetsflöden i flera steg från filer i mappen workflows i serverns Up.computer-hemkatalog. Öppna dem från kommandopaletten. När det är av körs inget i mappen; körningar väntar tills det slås på igen.",
   "b43641ed4dc3539a": "Arbetsflöden",
   "1740c3938dd7faa9": "Hur många överhoppade körningar varje arbetsflöde behåller i sin historik. Äldre överhoppade körningar tas bort; körningar som gjorde något behålls alltid.",
   "a8db80235fa5f820": "Återställ antal sparade överhoppade körningar till standard",
@@ -19005,7 +19005,7 @@
   "e7d14d18ebe1f2af": "Agenter når HTTP MCP-servrar via Up.computer, som loggar in dem och håller inloggningen utanför agentens konfiguration. Servrar som är inloggade någon annanstans loggar in igen här. Öppna trådar byter över när deras agent startar om.",
   "889c35cc22f62748": "MCP-gateway",
   "a9a30551ce8c448f": "Simlock-enhetsvärdar",
-  "f65f59d8e9cfb2b2": "På en Mac klonas nya worktrees från en utcheckning som cachas i T3-hemmappen i stället för att varje fil skrivs. Använder Gits vanliga utcheckning när det inte går. Om du stänger av det tas cachen bort.",
+  "f65f59d8e9cfb2b2": "På en Mac klonas nya worktrees från en utcheckning som cachas i Up.computer-hemmappen i stället för att varje fil skrivs. Använder Gits vanliga utcheckning när det inte går. Om du stänger av det tas cachen bort.",
   "eaa192350a5a77de": "Snabb utcheckning av worktree",
   "c883c4e2a030429c": "De valda datorerna använder olika lägen för återkoppling från agenter.",
   "81db114dcfa23e26": "Återkoppling från agenter",
@@ -20056,7 +20056,7 @@
   "400a0f9306c4cf67": "Renderare",
   "c087e1da0dc9378b": "Electrons hjälpprocess",
   "3cbac41eddac50a5": "Övervakare",
-  "3f6539accf0861f8": "T3-process",
+  "3f6539accf0861f8": "Up.computer-process",
   "addc78bb457301d6": "Lagringsbyte",
   "dbcb24b060cb8669": "Logiska byte",
   "002cdca641ce0cb6": "Alla I/O-byte",
@@ -20185,7 +20185,7 @@
   "cd6fd6913adfa373": "Antal",
   "4d05417a58dd4fc2": "Ingen instrumenterad I/O i applikationen har registrerats än.",
   "ca04162de1fbce83": "Uppdatera telemetriögonblicksbild",
-  "b55506639d347e4e": "T3:s systemavtryck",
+  "b55506639d347e4e": "Up.computers systemavtryck",
   "68adbf70a881158a": "Aktiva inbyggda räknare för servern, leverantörer, terminaler, skrivbordsprocesser och själva övervakaren.",
   "d8aa38c63052c605": "Försök starta övervakaren igen",
   "1486685f8451aff4": "Värdens tillstånd",
@@ -21287,7 +21287,7 @@
   "0cc7fef8947a1735": "Försök installera om fångsthjälpen och kontrollera sedan igen.",
   "09b4a36d585552d2": "Uppdatera fångsthjälpen",
   "b360e6afc4560223": "Tillåt ögonblicksbilder",
-  "38fd6f24ec41dc31": "Med T3 Codes fångsthjälp kan du fånga andra appar och återgå till ditt utkast. Den ingår i Up.computer.",
+  "38fd6f24ec41dc31": "Med Up.computers fångsthjälp kan du fånga andra appar och återgå till ditt utkast. Den ingår i Up.computer.",
   "1c17416799e52ded": "Välj ett fönster varje gång",
   "83c414f0c86928ae": "Ditt skrivbord stöder inte automatisk fångst. Du väljer i stället vilket fönster som ska fångas.",
   "f23678ed61f02362": "Ditt skrivbord kan be om behörighet första gången du fångar.",
@@ -21734,7 +21734,7 @@
   "4d6851557ad60082": "Ej committade ändringar",
   "768b9a26068535b1": "Redigerade spårade filer",
   "80efb3b748eec039": [["counts"], " på alla datorer"],
-  "eca355e1dba70e5d": "Mapp där nya worktrees skapas, på valfri enhet, till exempel D:\\worktrees eller ~/worktrees. Befintliga worktrees ligger kvar där de är. Lämna tomt för att använda T3-hemmappen.",
+  "eca355e1dba70e5d": "Mapp där nya worktrees skapas, på valfri enhet, till exempel D:\\worktrees eller ~/worktrees. Befintliga worktrees ligger kvar där de är. Lämna tomt för att använda Up.computer-hemmappen.",
   "d8db23c37e3b4683": "Återställ plats för worktrees till standard",
   "06488e13efb35ebc": "Plats för worktrees",
   "95e2dbc011342486": ["Minska ", ["label"]],

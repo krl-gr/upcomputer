@@ -1090,7 +1090,7 @@
   "06f372b474ad4cc7": "Umgebung offline",
   "d499607681259951": "Verbinde dich erneut, um Issues zu laden.",
   "9d4dd7d1d3c2c1bf": "Issues nicht verfügbar",
-  "6c578f6e63384904": "Aktualisiere den T3-Code-Server der Umgebung, um Issues zu durchsuchen.",
+  "6c578f6e63384904": "Aktualisiere den Up.computer-Server der Umgebung, um Issues zu durchsuchen.",
   "a20baba0c6f9c47f": "Umgebung verbinden",
   "6302509a41c43566": "Füge in den Einstellungen eine Umgebung hinzu, um ihre Issues zu durchsuchen.",
   "ee07a37a7d4fa36f": "Die nächste Seite konnte nicht geladen werden.",
@@ -2578,7 +2578,7 @@
   "27c4ea0622dd8d08": "Noch keine Umgebungen verbunden.",
   "20fb17df3ae85930": "Tippe auf +, um eine hinzuzufügen.",
   "30744965b7824336": "Aus",
-  "a9205f1cb8617daf": "Agenten senden kein Feedback an das T3-Team.",
+  "a9205f1cb8617daf": "Agenten senden kein Feedback an das Up.computer-Team.",
   "67b629d0f2dcabdb": "Wenn ich darum bitte",
   "0c642bfe7530bfda": "Wenn du darum bittest, siehst du einen kurzen Bericht und sendest ihn, wenn du zustimmst.",
   "7649181bd2173f19": "Automatisch",
@@ -2592,8 +2592,8 @@
   "1c1929d5704758d3": "Verknüpfte Umgebungen",
   "c7bf5f50c9f01bd4": "Lass Agenten auf einem Rechner auf deinen anderen Rechnern arbeiten und deren Agenten auf ihm. Schalte es für jeden Rechner ein. Solange es aus ist, startet nichts Neues über eine Verknüpfung; laufende Aufgaben werden beendet.",
   "eaa192350a5a77de": "Schneller Worktree-Checkout",
-  "f65f59d8e9cfb2b2": "Auf einem Mac neue Worktrees aus einem im T3-Home-Ordner zwischengespeicherten Checkout klonen, statt jede Datei zu schreiben. Verwendet den normalen Git-Checkout, wenn das nicht geht. Beim Ausschalten wird der Cache gelöscht.",
-  "65a6dba8fe56bc61": "Berichte gehen an das T3-Team. Ein von dir angeforderter Bericht wird dir zuerst in einer Karte mit einer Übersicht der letzten Runden angezeigt. Aktiviere dort „Unterhaltung mitsenden“, um die Nachrichten der Runden hinzuzufügen, um die es im Bericht geht.",
+  "f65f59d8e9cfb2b2": "Auf einem Mac neue Worktrees aus einem im Up.computer-Home-Ordner zwischengespeicherten Checkout klonen, statt jede Datei zu schreiben. Verwendet den normalen Git-Checkout, wenn das nicht geht. Beim Ausschalten wird der Cache gelöscht.",
+  "65a6dba8fe56bc61": "Berichte gehen an das Up.computer-Team. Ein von dir angeforderter Bericht wird dir zuerst in einer Karte mit einer Übersicht der letzten Runden angezeigt. Aktiviere dort „Unterhaltung mitsenden“, um die Nachrichten der Runden hinzuzufügen, um die es im Bericht geht.",
   "e16a9dad2a2b646f": "Verbinde eine Umgebung, um ihre Betas auszuprobieren.",
   "115808deb6cce3ae": "Beta: Agenten-Feedback",
   "0679c5c182b11ff5": ["Beta: Agenten-Feedback · ", ["label"]],
@@ -3654,8 +3654,8 @@
   "334d39ccc4da3883": "Werte sicher eingeben",
   "60bdf5a1798475b3": "Sicher eingeben",
   "11635de46626cc0f": "Ablehnen",
-  "afb868ed586df57d": "Feedback für das T3-Team",
-  "970f1f0e740e1262": "Diesen Bericht an das T3-Team senden?",
+  "afb868ed586df57d": "Feedback für das Up.computer-Team",
+  "970f1f0e740e1262": "Diesen Bericht an das Up.computer-Team senden?",
   "b8cf226928423636": "Das ist alles, was deinen Rechner verlässt. Erst wenn du auf Senden tippst, wird etwas gesendet.",
   "840a2c62208b6191": "Unterhaltung mitsenden",
   "3edaf4f782a485b3": "Nur wer auf diesem Rechner Agenten ausführen kann, kann den Bericht senden oder ablehnen.",
@@ -7390,13 +7390,13 @@
     ", um dich zu verbinden."
   ],
   "061db4286660c980": "Dieses Gerät ist offline",
-  "25bcdd32864f3bd3": "Dieses Gerät lädt noch seine T3-Connect-Anmeldung",
+  "25bcdd32864f3bd3": "Dieses Gerät lädt noch seine UpComputer-Connect-Anmeldung",
   "bc1e9f13486ec3a5": [["host"], " wartet darauf, dass jemand dieses Gerät genehmigt"],
-  "16e6da7ff23c6f81": [["host"], " verwendet eine ältere T3-Code-Version"],
+  "16e6da7ff23c6f81": [["host"], " verwendet eine ältere Up.computer-Version"],
   "1f13acc2fbc68ab3": ["Die Uhr von ", ["host"], " geht falsch"],
   "1264a8595d7f54c0": "Die Uhr dieses Geräts geht falsch",
   "1b75fcb4bac43491": [["host"], " muss sich neu mit UpComputer Connect verbinden"],
-  "61e7501d47ce2c90": [["host"], " ist nicht mit deinem T3-Connect-Konto verknüpft"],
+  "61e7501d47ce2c90": [["host"], " ist nicht mit deinem UpComputer-Connect-Konto verknüpft"],
   "f1d8b8dfad6ee14b": "UpComputer Connect hat einen Fehler zurückgegeben",
   "9cb566bb725d2984": ["Der Tunnel von ", ["host"], " wird noch eingerichtet"],
   "5a5abf027955a4f3": ["UpComputer Connect ist für ", ["host"], " nicht aktiviert"],
@@ -7461,7 +7461,7 @@
     ["host"],
     " Einstellungen > Freigabe & Zugriff und schalte UpComputer Connect aus und wieder ein."
   ],
-  "6294536e92aaf393": "Prüfe, ob dieses Gerät beim selben T3-Connect-Konto angemeldet ist wie der Host.",
+  "6294536e92aaf393": "Prüfe, ob dieses Gerät beim selben UpComputer-Connect-Konto angemeldet ist wie der Host.",
   "f8d2e7daf324b2e1": [
     "Öffne auf ",
     ["host"],
@@ -7567,7 +7567,7 @@
   ],
   "1126c8f579525d19": [
     ["host"],
-    " ist nicht mit einer kompatiblen T3-Code-Version zurückgekommen."
+    " ist nicht mit einer kompatiblen Up.computer-Version zurückgekommen."
   ],
   "967e098b5f1cd486": "Verfügbar",
   "e5178e2feb17b236": "Verbinde...",
@@ -7743,7 +7743,7 @@
   "6fc38d4f0413a5d5": "Für diese Adresse warten zu viele Rechner.",
   "747063a0aaeddef7": "Benachrichtigungen für dieses Gerät sind bei einem anderen UpComputer-Connect-Konto registriert. Melde dich mit diesem Konto an oder entferne das Gerät dort.",
   "57cf5f570c07eba1": "UpComputer Connect hat zu lange für eine Antwort gebraucht. Versuch es in ein paar Minuten erneut. Wenn es weiter fehlschlägt, kopiere die Trace-ID und kontaktiere uns.",
-  "781164b7227405f5": "Eine Weile offline, daher wurde der T3-Connect-Tunnel entfernt. Starte Up.computer auf diesem Computer und aktualisiere es auf die neueste Version, um die Verbindung wiederherzustellen.",
+  "781164b7227405f5": "Eine Weile offline, daher wurde der UpComputer-Connect-Tunnel entfernt. Starte Up.computer auf diesem Computer und aktualisiere es auf die neueste Version, um die Verbindung wiederherzustellen.",
   "2047a3b7ca77f365": "Der DPoP-Nachweisschlüssel des Relays konnte nicht geladen werden.",
   "9516251633488486": "Zeitüberschreitung beim Austausch des DPoP-Zugriffstokens des Relays.",
   "1860144bdea16f13": "Zeitüberschreitung beim Auflisten der Relay-Umgebungen.",
@@ -7811,7 +7811,7 @@
   "03a83e90d314e28a": "Melde dich bei UpComputer Connect an, bevor du T3 Chat trennst.",
   "84586072234bec64": "Melde dich bei UpComputer Connect an, bevor du einen Rechner hinzufügst oder ablehnst.",
   "e9e8d8f8802bd345": "Melde dich bei UpComputer Connect an, bevor du Relay-Daten lädst.",
-  "86b2a4f0402a7809": "T3-Connect-Daten konnten nicht geladen werden.",
+  "86b2a4f0402a7809": "UpComputer-Connect-Daten konnten nicht geladen werden.",
   "3d04fa76db44a4c8": ["Diese Verbindung erfordert ", ["scope"], "."],
   "849d98121b8e81c5": [["host"], " ist nicht verbunden."],
   "0521142bfed308ba": [
@@ -7892,7 +7892,7 @@
   "805d4132c9755233": "Die Versionen wurden nicht geprüft. Verbinde den Host neu und prüfe die Versionen.",
   "ee8f10f9673d9aa2": "Update ausstehend. Die erforderlichen Tools werden bei der nächsten Verwendung automatisch installiert. Der Host braucht Netzwerkzugriff; eine ältere Installation wird nicht als Ersatz verwendet.",
   "97ecf466ac79272d": "Erforderliche Tools werden bei Bedarf automatisch installiert. Das Prüfen der Versionen installiert oder startet nichts.",
-  "1bf04511a9854d3f": "Der T3-Server dieser Umgebung wählt die Versionen der Geräte-Tools für sich und seine SSH-Hosts selbst. Aktualisiere diesen Server, um neuere Tool-Versionen zu erhalten; ein Update nur deines Browsers oder der mobilen App aktualisiert keinen Remote-Server.",
+  "1bf04511a9854d3f": "Der Up.computer-Server dieser Umgebung wählt die Versionen der Geräte-Tools für sich und seine SSH-Hosts selbst. Aktualisiere diesen Server, um neuere Tool-Versionen zu erhalten; ein Update nur deines Browsers oder der mobilen App aktualisiert keinen Remote-Server.",
   "eb6ece736b73c30b": "Kein DPoP-Signierer verfügbar, um die Anfrage an die Umgebung zu autorisieren.",
   "1cc3606699b32265": "Der Autorisierungsnachweis für die Anfrage an die Umgebung konnte nicht erstellt werden.",
   "b99d23b1147d1483": "Kein Relay-Autorisierungsdienst für die Anfrage an die Umgebung verfügbar.",
@@ -9189,12 +9189,12 @@
       "status",
       "select",
       {
-        "inProgress": "T3-Threads werden erstellt",
-        "completed": "T3-Threads erstellt",
-        "failed": "T3-Threads konnten nicht erstellt werden",
-        "declined": "Erstellen von T3-Threads abgelehnt",
-        "stopped": "Erstellen von T3-Threads abgebrochen",
-        "other": "T3-Threads werden erstellt"
+        "inProgress": "Up.computer-Threads werden erstellt",
+        "completed": "Up.computer-Threads erstellt",
+        "failed": "Up.computer-Threads konnten nicht erstellt werden",
+        "declined": "Erstellen von Up.computer-Threads abgelehnt",
+        "stopped": "Erstellen von Up.computer-Threads abgebrochen",
+        "other": "Up.computer-Threads werden erstellt"
       }
     ]
   ],
@@ -9203,12 +9203,12 @@
       "status",
       "select",
       {
-        "inProgress": "T3-Thread wird gestartet",
-        "completed": "T3-Thread gestartet",
-        "failed": "T3-Thread konnte nicht gestartet werden",
-        "declined": "Starten eines T3-Threads abgelehnt",
-        "stopped": "Starten eines T3-Threads abgebrochen",
-        "other": "T3-Thread wird gestartet"
+        "inProgress": "Up.computer-Thread wird gestartet",
+        "completed": "Up.computer-Thread gestartet",
+        "failed": "Up.computer-Thread konnte nicht gestartet werden",
+        "declined": "Starten eines Up.computer-Threads abgelehnt",
+        "stopped": "Starten eines Up.computer-Threads abgebrochen",
+        "other": "Up.computer-Thread wird gestartet"
       }
     ]
   ],
@@ -9217,12 +9217,12 @@
       "status",
       "select",
       {
-        "inProgress": "T3-Threads werden aufgelistet",
-        "completed": "T3-Threads aufgelistet",
-        "failed": "T3-Threads konnten nicht aufgelistet werden",
-        "declined": "Auflisten von T3-Threads abgelehnt",
-        "stopped": "Auflisten von T3-Threads abgebrochen",
-        "other": "T3-Threads werden aufgelistet"
+        "inProgress": "Up.computer-Threads werden aufgelistet",
+        "completed": "Up.computer-Threads aufgelistet",
+        "failed": "Up.computer-Threads konnten nicht aufgelistet werden",
+        "declined": "Auflisten von Up.computer-Threads abgelehnt",
+        "stopped": "Auflisten von Up.computer-Threads abgebrochen",
+        "other": "Up.computer-Threads werden aufgelistet"
       }
     ]
   ],
@@ -9231,12 +9231,12 @@
       "status",
       "select",
       {
-        "inProgress": "T3-Thread wird gelesen",
-        "completed": "T3-Thread gelesen",
-        "failed": "T3-Thread konnte nicht gelesen werden",
-        "declined": "Lesen eines T3-Threads abgelehnt",
-        "stopped": "Lesen eines T3-Threads abgebrochen",
-        "other": "T3-Thread wird gelesen"
+        "inProgress": "Up.computer-Thread wird gelesen",
+        "completed": "Up.computer-Thread gelesen",
+        "failed": "Up.computer-Thread konnte nicht gelesen werden",
+        "declined": "Lesen eines Up.computer-Threads abgelehnt",
+        "stopped": "Lesen eines Up.computer-Threads abgebrochen",
+        "other": "Up.computer-Thread wird gelesen"
       }
     ]
   ],
@@ -9245,12 +9245,12 @@
       "status",
       "select",
       {
-        "inProgress": "Wird an einen T3-Thread gesendet",
-        "completed": "An einen T3-Thread gesendet",
-        "failed": "Senden an einen T3-Thread fehlgeschlagen",
-        "declined": "Senden an einen T3-Thread abgelehnt",
-        "stopped": "Senden an einen T3-Thread abgebrochen",
-        "other": "Wird an einen T3-Thread gesendet"
+        "inProgress": "Wird an einen Up.computer-Thread gesendet",
+        "completed": "An einen Up.computer-Thread gesendet",
+        "failed": "Senden an einen Up.computer-Thread fehlgeschlagen",
+        "declined": "Senden an einen Up.computer-Thread abgelehnt",
+        "stopped": "Senden an einen Up.computer-Thread abgebrochen",
+        "other": "Wird an einen Up.computer-Thread gesendet"
       }
     ]
   ],
@@ -9259,12 +9259,12 @@
       "status",
       "select",
       {
-        "inProgress": "Wartet auf einen T3-Thread",
-        "completed": "Auf einen T3-Thread gewartet",
-        "failed": "Warten auf einen T3-Thread fehlgeschlagen",
-        "declined": "Warten auf einen T3-Thread abgelehnt",
-        "stopped": "Warten auf einen T3-Thread abgebrochen",
-        "other": "Wartet auf einen T3-Thread"
+        "inProgress": "Wartet auf einen Up.computer-Thread",
+        "completed": "Auf einen Up.computer-Thread gewartet",
+        "failed": "Warten auf einen Up.computer-Thread fehlgeschlagen",
+        "declined": "Warten auf einen Up.computer-Thread abgelehnt",
+        "stopped": "Warten auf einen Up.computer-Thread abgebrochen",
+        "other": "Wartet auf einen Up.computer-Thread"
       }
     ]
   ],
@@ -9301,12 +9301,12 @@
       "status",
       "select",
       {
-        "inProgress": "T3-Thread wird unterbrochen",
-        "completed": "Unterbrechung eines T3-Threads angefordert",
-        "failed": "T3-Thread konnte nicht unterbrochen werden",
-        "declined": "Unterbrechen eines T3-Threads abgelehnt",
-        "stopped": "Unterbrechen eines T3-Threads abgebrochen",
-        "other": "T3-Thread wird unterbrochen"
+        "inProgress": "Up.computer-Thread wird unterbrochen",
+        "completed": "Unterbrechung eines Up.computer-Threads angefordert",
+        "failed": "Up.computer-Thread konnte nicht unterbrochen werden",
+        "declined": "Unterbrechen eines Up.computer-Threads abgelehnt",
+        "stopped": "Unterbrechen eines Up.computer-Threads abgebrochen",
+        "other": "Up.computer-Thread wird unterbrochen"
       }
     ]
   ],
@@ -9959,12 +9959,12 @@
       "status",
       "select",
       {
-        "inProgress": "Metadaten des T3-Threads werden aktualisiert",
-        "completed": "Metadaten des T3-Threads aktualisiert",
-        "failed": "Metadaten des T3-Threads konnten nicht aktualisiert werden",
-        "declined": "Aktualisieren der Metadaten des T3-Threads abgelehnt",
-        "stopped": "Aktualisieren der Metadaten des T3-Threads abgebrochen",
-        "other": "Metadaten des T3-Threads werden aktualisiert"
+        "inProgress": "Metadaten des Up.computer-Threads werden aktualisiert",
+        "completed": "Metadaten des Up.computer-Threads aktualisiert",
+        "failed": "Metadaten des Up.computer-Threads konnten nicht aktualisiert werden",
+        "declined": "Aktualisieren der Metadaten des Up.computer-Threads abgelehnt",
+        "stopped": "Aktualisieren der Metadaten des Up.computer-Threads abgebrochen",
+        "other": "Metadaten des Up.computer-Threads werden aktualisiert"
       }
     ]
   ],
@@ -10508,15 +10508,15 @@
   "40c8e225eed10ca7": "Geplante Aufgabe aktualisieren",
   "0e50139ae52e8574": "Geplante Aufgabe löschen",
   "426e688beafeafb5": "Nach einem Geheimnis fragen",
-  "e449f4f02ffc13d1": "T3-Threads erstellen",
-  "d12a9ccbfc2e15f6": "T3-Thread starten",
-  "08d8e58cc58c14b4": "T3-Threads auflisten",
-  "d7a42697beea8344": "T3-Thread lesen",
-  "180b79b9da4aa06e": "An einen T3-Thread senden",
-  "08abb5e060ad88e0": "Auf einen T3-Thread warten",
+  "e449f4f02ffc13d1": "Up.computer-Threads erstellen",
+  "d12a9ccbfc2e15f6": "Up.computer-Thread starten",
+  "08d8e58cc58c14b4": "Up.computer-Threads auflisten",
+  "d7a42697beea8344": "Up.computer-Thread lesen",
+  "180b79b9da4aa06e": "An einen Up.computer-Thread senden",
+  "08abb5e060ad88e0": "Auf einen Up.computer-Thread warten",
   "6c0f36e93d8e8707": "Workflow stoppen",
   "ad9eee7524568002": "Hintergrund-Wartevorgänge aktualisieren",
-  "c0731cbe49f59e5d": "T3-Thread unterbrechen",
+  "c0731cbe49f59e5d": "Up.computer-Thread unterbrechen",
   "c2df5bdda884d8bc": "Thread an einen Git-Worktree übergeben",
   "d27ed5407327d529": "Worktree-Status des Threads abrufen",
   "fc504215ae399b8d": "Status des Vorschaubrowsers abrufen",
@@ -10563,7 +10563,7 @@
   "b8f026420851a65e": "Thread-Inhalte durchsuchen",
   "5f92fd5ae0997594": "Thread-Übertragungen lesen",
   "51dba0dc3fafe4af": "Thread organisieren",
-  "85c32b1bc970c445": "Metadaten des T3-Threads aktualisieren",
+  "85c32b1bc970c445": "Metadaten des Up.computer-Threads aktualisieren",
   "bfe15d7f26aa7012": "Branches des Arbeitsbereichs auflisten",
   "509b376752a0aaac": "Vorschau-Tabs auflisten",
   "289a225a6b746ff3": "Vorschau-Tab schließen",
@@ -11692,7 +11692,7 @@
   ],
   "93eb8ae0bf209025": "Absturzprotokoll wird gelesen…",
   "4429ccae147b2b2f": "Füge den Bericht in ein GitHub-Issue ein. Er enthält die App-Version, die JavaScript-Fehlermeldung und den Komponenten-Stack. Fehlermeldungen können Werte aus der App zitieren, also lies ihn vor dem Teilen durch.",
-  "e76d78db83664f9d": "Wenn die App abstürzt oder auf einen Fehler stößt, sendet sie die Fehlermeldung, den Stacktrace, die App-Version sowie Gerätemodell und Betriebssystemversion an das T3-Code-Team. Jeder Start sendet außerdem Startzeiten. Berichte tragen eine zufällige ID für diese Installation.",
+  "e76d78db83664f9d": "Wenn die App abstürzt oder auf einen Fehler stößt, sendet sie die Fehlermeldung, den Stacktrace, die App-Version sowie Gerätemodell und Betriebssystemversion an das Up.computer-Team. Jeder Start sendet außerdem Startzeiten. Berichte tragen eine zufällige ID für diese Installation.",
   "1dd993097b000338": "Diff konnte nicht angezeigt werden",
   "9f5803fbf9c4c9f2": "Versuch, die Diff-Ansicht erneut zu laden.",
   "6303d25312581389": "Diff erneut laden",
@@ -12763,7 +12763,7 @@
   "c8c52fccfab3ed12": "Inaktive Tage",
   "bd1801b4c1402c9f": "Standards für automatisches Erledigen unterscheiden sich",
   "a39859173ceced06": "Laufende und überwachende Threads im Bereich „In Arbeit“ bündeln. Sie rücken in der Liste wieder nach oben, sobald sie dich brauchen. Solange das aktiv ist, werden aktive Threads nach Zeit sortiert und können nicht verschoben werden.",
-  "89fadf38ce4f2bbd": "Berichte gehen an das T3-Team. Ein von dir angeforderter Bericht wird dir zuerst in einer Karte mit einer Übersicht der letzten Runden angezeigt. Aktiviere dort „Unterhaltung mitsenden“, um die Nachrichten der Runden hinzuzufügen, um die es im Bericht geht.",
+  "89fadf38ce4f2bbd": "Berichte gehen an das Up.computer-Team. Ein von dir angeforderter Bericht wird dir zuerst in einer Karte mit einer Übersicht der letzten Runden angezeigt. Aktiviere dort „Unterhaltung mitsenden“, um die Nachrichten der Runden hinzuzufügen, um die es im Bericht geht.",
   "dd96626316161779": [["model"], " herunterladen?"],
   "99efdf5c165f63db": [
     ["environment"],
@@ -13073,7 +13073,7 @@
   ],
   "cd33167e7c49cac0": "Diese Aktion braucht einen gespeicherten Thread.",
   "bd011a70a5d3a000": "Pullen fehlgeschlagen",
-  "17c06b1e96362482": "Diesen Bericht an das T3-Team senden?",
+  "17c06b1e96362482": "Diesen Bericht an das Up.computer-Team senden?",
   "bddfc683c21e1362": "Das ist alles, was deinen Rechner verlässt. Erst wenn du auf Senden tippst, wird etwas gesendet.",
   "bf19826f81484328": "Unterhaltung mitsenden",
   "ddb7e6f8ce99e657": "Nur wer auf diesem Rechner Agenten ausführen kann, kann den Bericht senden oder ablehnen.",

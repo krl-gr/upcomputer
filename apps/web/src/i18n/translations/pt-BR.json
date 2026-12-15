@@ -3220,7 +3220,7 @@
   "805d4132c9755233": "As versões não foram verificadas. Reconecte o host e verifique as versões.",
   "ee8f10f9673d9aa2": "Atualização pendente. As ferramentas necessárias serão instaladas automaticamente no próximo uso. O host precisa de acesso à rede; uma instalação antiga não é usada como alternativa.",
   "97ecf466ac79272d": "As ferramentas necessárias são instaladas automaticamente quando preciso. Verificar as versões não instala nem inicia nada.",
-  "1bf04511a9854d3f": "O servidor T3 deste ambiente escolhe as versões das ferramentas de dispositivo para si e para seus hosts SSH. Atualize esse servidor para receber versões mais novas; atualizar só o navegador ou o app móvel não atualiza um servidor remoto.",
+  "1bf04511a9854d3f": "O servidor do Up.computer deste ambiente escolhe as versões das ferramentas de dispositivo para si e para seus hosts SSH. Atualize esse servidor para receber versões mais novas; atualizar só o navegador ou o app móvel não atualiza um servidor remoto.",
   "eb6ece736b73c30b": "Não há um assinante DPoP disponível para autorizar a solicitação ao ambiente.",
   "1cc3606699b32265": "Não foi possível criar a prova de autorização da solicitação ao ambiente.",
   "80f2e896f90df81a": "O ambiente não está conectado.",
@@ -4541,12 +4541,12 @@
       "status",
       "select",
       {
-        "inProgress": "Criando threads do T3",
-        "completed": "Criou threads do T3",
-        "failed": "Falha ao criar threads do T3",
-        "declined": "Recusou-se a criar threads do T3",
-        "stopped": "Parou de criar threads do T3",
-        "other": "Criando threads do T3"
+        "inProgress": "Criando threads do Up.computer",
+        "completed": "Criou threads do Up.computer",
+        "failed": "Falha ao criar threads do Up.computer",
+        "declined": "Recusou-se a criar threads do Up.computer",
+        "stopped": "Parou de criar threads do Up.computer",
+        "other": "Criando threads do Up.computer"
       }
     ]
   ],
@@ -4555,12 +4555,12 @@
       "status",
       "select",
       {
-        "inProgress": "Iniciando uma thread do T3",
-        "completed": "Iniciou uma thread do T3",
-        "failed": "Falha ao iniciar uma thread do T3",
-        "declined": "Recusou-se a iniciar uma thread do T3",
-        "stopped": "Parou de iniciar uma thread do T3",
-        "other": "Iniciando uma thread do T3"
+        "inProgress": "Iniciando uma thread do Up.computer",
+        "completed": "Iniciou uma thread do Up.computer",
+        "failed": "Falha ao iniciar uma thread do Up.computer",
+        "declined": "Recusou-se a iniciar uma thread do Up.computer",
+        "stopped": "Parou de iniciar uma thread do Up.computer",
+        "other": "Iniciando uma thread do Up.computer"
       }
     ]
   ],
@@ -4569,12 +4569,12 @@
       "status",
       "select",
       {
-        "inProgress": "Listando threads do T3",
-        "completed": "Listou threads do T3",
-        "failed": "Falha ao listar threads do T3",
-        "declined": "Recusou-se a listar threads do T3",
-        "stopped": "Parou de listar threads do T3",
-        "other": "Listando threads do T3"
+        "inProgress": "Listando threads do Up.computer",
+        "completed": "Listou threads do Up.computer",
+        "failed": "Falha ao listar threads do Up.computer",
+        "declined": "Recusou-se a listar threads do Up.computer",
+        "stopped": "Parou de listar threads do Up.computer",
+        "other": "Listando threads do Up.computer"
       }
     ]
   ],
@@ -4583,12 +4583,12 @@
       "status",
       "select",
       {
-        "inProgress": "Lendo uma thread do T3",
-        "completed": "Leu uma thread do T3",
-        "failed": "Falha ao ler uma thread do T3",
-        "declined": "Recusou-se a ler uma thread do T3",
-        "stopped": "Parou de ler uma thread do T3",
-        "other": "Lendo uma thread do T3"
+        "inProgress": "Lendo uma thread do Up.computer",
+        "completed": "Leu uma thread do Up.computer",
+        "failed": "Falha ao ler uma thread do Up.computer",
+        "declined": "Recusou-se a ler uma thread do Up.computer",
+        "stopped": "Parou de ler uma thread do Up.computer",
+        "other": "Lendo uma thread do Up.computer"
       }
     ]
   ],
@@ -4597,12 +4597,12 @@
       "status",
       "select",
       {
-        "inProgress": "Enviando para uma thread do T3",
-        "completed": "Enviou para uma thread do T3",
-        "failed": "Falha ao enviar para uma thread do T3",
-        "declined": "Recusou-se a enviar para uma thread do T3",
-        "stopped": "Parou de enviar para uma thread do T3",
-        "other": "Enviando para uma thread do T3"
+        "inProgress": "Enviando para uma thread do Up.computer",
+        "completed": "Enviou para uma thread do Up.computer",
+        "failed": "Falha ao enviar para uma thread do Up.computer",
+        "declined": "Recusou-se a enviar para uma thread do Up.computer",
+        "stopped": "Parou de enviar para uma thread do Up.computer",
+        "other": "Enviando para uma thread do Up.computer"
       }
     ]
   ],
@@ -4611,12 +4611,12 @@
       "status",
       "select",
       {
-        "inProgress": "Aguardando uma thread do T3",
-        "completed": "Aguardou uma thread do T3",
-        "failed": "Falha ao aguardar uma thread do T3",
-        "declined": "Recusou-se a aguardar uma thread do T3",
-        "stopped": "Parou de aguardar uma thread do T3",
-        "other": "Aguardando uma thread do T3"
+        "inProgress": "Aguardando uma thread do Up.computer",
+        "completed": "Aguardou uma thread do Up.computer",
+        "failed": "Falha ao aguardar uma thread do Up.computer",
+        "declined": "Recusou-se a aguardar uma thread do Up.computer",
+        "stopped": "Parou de aguardar uma thread do Up.computer",
+        "other": "Aguardando uma thread do Up.computer"
       }
     ]
   ],
@@ -4653,12 +4653,12 @@
       "status",
       "select",
       {
-        "inProgress": "Interrompendo uma thread do T3",
-        "completed": "Pediu a interrupção de uma thread do T3",
-        "failed": "Falha ao interromper uma thread do T3",
-        "declined": "Recusou-se a interromper uma thread do T3",
-        "stopped": "Parou de interromper uma thread do T3",
-        "other": "Interrompendo uma thread do T3"
+        "inProgress": "Interrompendo uma thread do Up.computer",
+        "completed": "Pediu a interrupção de uma thread do Up.computer",
+        "failed": "Falha ao interromper uma thread do Up.computer",
+        "declined": "Recusou-se a interromper uma thread do Up.computer",
+        "stopped": "Parou de interromper uma thread do Up.computer",
+        "other": "Interrompendo uma thread do Up.computer"
       }
     ]
   ],
@@ -5311,12 +5311,12 @@
       "status",
       "select",
       {
-        "inProgress": "Atualizando os metadados da thread do T3",
-        "completed": "Atualizou os metadados da thread do T3",
-        "failed": "Falha ao atualizar os metadados da thread do T3",
-        "declined": "Recusou-se a atualizar os metadados da thread do T3",
-        "stopped": "Parou de atualizar os metadados da thread do T3",
-        "other": "Atualizando os metadados da thread do T3"
+        "inProgress": "Atualizando os metadados da thread do Up.computer",
+        "completed": "Atualizou os metadados da thread do Up.computer",
+        "failed": "Falha ao atualizar os metadados da thread do Up.computer",
+        "declined": "Recusou-se a atualizar os metadados da thread do Up.computer",
+        "stopped": "Parou de atualizar os metadados da thread do Up.computer",
+        "other": "Atualizando os metadados da thread do Up.computer"
       }
     ]
   ],
@@ -5879,15 +5879,15 @@
   "40c8e225eed10ca7": "Atualizar uma tarefa agendada",
   "0e50139ae52e8574": "Excluir uma tarefa agendada",
   "426e688beafeafb5": "Pedir um segredo",
-  "e449f4f02ffc13d1": "Criar threads do T3",
-  "d12a9ccbfc2e15f6": "Iniciar uma thread do T3",
-  "08d8e58cc58c14b4": "Listar threads do T3",
-  "d7a42697beea8344": "Ler uma thread do T3",
-  "180b79b9da4aa06e": "Enviar para uma thread do T3",
-  "08abb5e060ad88e0": "Aguardar uma thread do T3",
+  "e449f4f02ffc13d1": "Criar threads do Up.computer",
+  "d12a9ccbfc2e15f6": "Iniciar uma thread do Up.computer",
+  "08d8e58cc58c14b4": "Listar threads do Up.computer",
+  "d7a42697beea8344": "Ler uma thread do Up.computer",
+  "180b79b9da4aa06e": "Enviar para uma thread do Up.computer",
+  "08abb5e060ad88e0": "Aguardar uma thread do Up.computer",
   "6c0f36e93d8e8707": "Parar um workflow",
   "ad9eee7524568002": "Atualizar esperas em segundo plano",
-  "c0731cbe49f59e5d": "Interromper uma thread do T3",
+  "c0731cbe49f59e5d": "Interromper uma thread do Up.computer",
   "c2df5bdda884d8bc": "Transferir a thread para um worktree do git",
   "d27ed5407327d529": "Obter o status do worktree da thread",
   "fc504215ae399b8d": "Obter o status do navegador de pré-visualização",
@@ -5934,7 +5934,7 @@
   "b8f026420851a65e": "Pesquisar o conteúdo das threads",
   "5f92fd5ae0997594": "Ler transferências de threads",
   "51dba0dc3fafe4af": "Organizar uma thread",
-  "85c32b1bc970c445": "Atualizar os metadados da thread do T3",
+  "85c32b1bc970c445": "Atualizar os metadados da thread do Up.computer",
   "bfe15d7f26aa7012": "Listar os branches do workspace",
   "509b376752a0aaac": "Listar as abas de pré-visualização",
   "289a225a6b746ff3": "Fechar uma aba de pré-visualização",
@@ -9862,7 +9862,7 @@
     ["serverVersion"],
     ", mas este desktop está na versão ",
     ["appVersion"],
-    ", e aquele servidor não conseguiu aceitar o pareamento. Reinicie o servidor T3 em ",
+    ", e aquele servidor não conseguiu aceitar o pareamento. Reinicie o servidor do Up.computer em ",
     ["label"],
     " para que ele rode a ",
     ["appVersion"],
@@ -17267,7 +17267,7 @@
   "20f3cb39c1f669d7": "Não foi possível desativar o provedor ACP",
   "47d6ece51d3ebbb2": "Não foi possível sair do agente ACP",
   "d625821545e3ae43": "Sessões nativas",
-  "5b54f640c4dd8110": "Retome conversas do próprio agente como threads do T3.",
+  "5b54f640c4dd8110": "Retome conversas do próprio agente como threads do Up.computer.",
   "e516960215bf709e": "Adicione um projeto antes de importar sessões.",
   "8b3cdd5bc557db66": "Saindo",
   "5271f62a8c9e39ef": "Sair",
@@ -18402,7 +18402,7 @@
   "d489f6ab9a0ef0cd": "Histórico de recursos",
   "2f19f17367b3ab23": "Atualizar histórico de recursos",
   "cb4cf9fd738f6d4d": "Tempo de CPU",
-  "7a53718217a58fde": "Tempo aproximado de CPU ativa do processo raiz do servidor T3 e seus descendentes na janela selecionada. Ele só cresce enquanto os processos amostrados usam CPU, e amostras antigas saem conforme a janela avança.",
+  "7a53718217a58fde": "Tempo aproximado de CPU ativa do processo raiz do servidor do Up.computer e seus descendentes na janela selecionada. Ele só cresce enquanto os processos amostrados usam CPU, e amostras antigas saem conforme a janela avança.",
   "683c45c1912cd9de": "Amostras",
   "c3b9d0afcb711282": "Amostras de processos mantidas em memória pelo servidor. O servidor só coleta amostras enquanto o diagnóstico está aberto, e isso é zerado quando o servidor reinicia.",
   "6fc1033f8bf7f4ed": "Intervalo",
@@ -19125,7 +19125,7 @@
   "02731ece3dba1124": "Compartilhe uma thread com um convidado que a acompanha ao vivo no navegador e envia mensagens que você aprova. Entre no UpComputer Connect para usar links de convidado.",
   "8d64869059ad6f90": "Links de convidado",
   "1c1929d5704758d3": "Ambientes vinculados",
-  "c0cc3e808d25265e": "Execute workflows de várias etapas a partir de arquivos na pasta workflows da pasta T3 deste servidor. Abra-os pela paleta de comandos. Enquanto estiver desativado, nada dessa pasta é executado; as execuções aguardam até que seja ativado novamente.",
+  "c0cc3e808d25265e": "Execute workflows de várias etapas a partir de arquivos na pasta workflows da pasta do Up.computer deste servidor. Abra-os pela paleta de comandos. Enquanto estiver desativado, nada dessa pasta é executado; as execuções aguardam até que seja ativado novamente.",
   "b43641ed4dc3539a": "Workflows",
   "1740c3938dd7faa9": "Quantas execuções ignoradas cada workflow mantém no histórico. Execuções ignoradas mais antigas são excluídas; execuções que fizeram algo são sempre mantidas.",
   "a8db80235fa5f820": "Redefinir execuções ignoradas mantidas para o padrão",
@@ -20194,7 +20194,7 @@
   "400a0f9306c4cf67": "Renderer",
   "c087e1da0dc9378b": "Utilitário do Electron",
   "3cbac41eddac50a5": "Monitor",
-  "3f6539accf0861f8": "Processo do T3",
+  "3f6539accf0861f8": "Processo do Up.computer",
   "addc78bb457301d6": "Bytes de armazenamento",
   "dbcb24b060cb8669": "Bytes lógicos",
   "002cdca641ce0cb6": "Todos os bytes de E/S",
@@ -20327,7 +20327,7 @@
   "cd6fd6913adfa373": "Contagem",
   "4d05417a58dd4fc2": "Nenhuma E/S instrumentada do aplicativo foi registrada ainda.",
   "ca04162de1fbce83": "Atualizar snapshot de telemetria",
-  "b55506639d347e4e": "Consumo do sistema T3",
+  "b55506639d347e4e": "Consumo do sistema do Up.computer",
   "68adbf70a881158a": "Contadores nativos ao vivo do servidor, provedores, terminais, processos do desktop e do próprio monitor.",
   "d8aa38c63052c605": "Tentar o monitor novamente",
   "1486685f8451aff4": "Estado do host",

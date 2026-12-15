@@ -2636,7 +2636,7 @@
   "c7bf5f50c9f01bd4": "Permet aux agents d’une machine de travailler sur vos autres machines, et aux leurs de travailler sur celle-ci. Activez l’option sur chaque machine. Tant qu’elle est désactivée, rien de nouveau ne démarre via une association ; les tâches en cours se terminent.",
   "eaa192350a5a77de": "Checkout rapide des worktrees",
   "f65f59d8e9cfb2b2": "Sur Mac, clone les nouveaux worktrees depuis une copie en cache dans le dossier Up.computer home au lieu d’écrire chaque fichier. Utilise le checkout Git normal quand ce n’est pas possible. La désactivation supprime le cache.",
-  "65a6dba8fe56bc61": "Les rapports sont envoyés à l'équipe T3. Un rapport demandé vous est d'abord présenté dans une carte, avec un résumé des derniers tours. Activez « Inclure la conversation » dans cette carte pour ajouter les messages des tours concernés par le rapport.",
+  "65a6dba8fe56bc61": "Les rapports sont envoyés à l'équipe Up.computer. Un rapport demandé vous est d'abord présenté dans une carte, avec un résumé des derniers tours. Activez « Inclure la conversation » dans cette carte pour ajouter les messages des tours concernés par le rapport.",
   "e16a9dad2a2b646f": "Connectez un environnement pour essayer ses bêtas.",
   "115808deb6cce3ae": "Bêta : Retours des agents",
   "0679c5c182b11ff5": ["Bêta : Retours des agents · ", ["label"]],
@@ -3697,7 +3697,7 @@
   "60bdf5a1798475b3": "Saisir de façon sécurisée",
   "11635de46626cc0f": "Refuser",
   "afb868ed586df57d": "Retour pour l'équipe Up.computer",
-  "970f1f0e740e1262": "Envoyer ce rapport à l'équipe T3 ?",
+  "970f1f0e740e1262": "Envoyer ce rapport à l'équipe Up.computer ?",
   "b8cf226928423636": "Voici tout ce qui quitte votre machine. Rien n'est envoyé tant que vous n'appuyez pas sur Envoyer.",
   "840a2c62208b6191": "Inclure la conversation",
   "3edaf4f782a485b3": "Seule une personne autorisée à exécuter des agents sur cette machine peut l'envoyer ou le refuser.",
@@ -9197,12 +9197,12 @@
       "status",
       "select",
       {
-        "inProgress": "Création de fils T3",
+        "inProgress": "Création de fils Up.computer",
         "completed": "Fils Up.computer créés",
-        "failed": "Impossible de créer des fils T3",
-        "declined": "Refus de créer des fils T3",
-        "stopped": "Arrêt de la création de fils T3",
-        "other": "Création de fils T3"
+        "failed": "Impossible de créer des fils Up.computer",
+        "declined": "Refus de créer des fils Up.computer",
+        "stopped": "Arrêt de la création de fils Up.computer",
+        "other": "Création de fils Up.computer"
       }
     ]
   ],
@@ -9211,12 +9211,12 @@
       "status",
       "select",
       {
-        "inProgress": "Démarrage d’un fil T3",
+        "inProgress": "Démarrage d’un fil Up.computer",
         "completed": "Fil Up.computer démarré",
-        "failed": "Impossible de démarrer un fil T3",
-        "declined": "Refus de démarrer un fil T3",
-        "stopped": "Arrêt du démarrage d’un fil T3",
-        "other": "Démarrage d’un fil T3"
+        "failed": "Impossible de démarrer un fil Up.computer",
+        "declined": "Refus de démarrer un fil Up.computer",
+        "stopped": "Arrêt du démarrage d’un fil Up.computer",
+        "other": "Démarrage d’un fil Up.computer"
       }
     ]
   ],
@@ -9225,12 +9225,12 @@
       "status",
       "select",
       {
-        "inProgress": "Liste des fils T3",
+        "inProgress": "Liste des fils Up.computer",
         "completed": "Fils Up.computer listés",
-        "failed": "Impossible de lister les fils T3",
-        "declined": "Refus de lister les fils T3",
-        "stopped": "Arrêt de la liste des fils T3",
-        "other": "Liste des fils T3"
+        "failed": "Impossible de lister les fils Up.computer",
+        "declined": "Refus de lister les fils Up.computer",
+        "stopped": "Arrêt de la liste des fils Up.computer",
+        "other": "Liste des fils Up.computer"
       }
     ]
   ],
@@ -9239,12 +9239,12 @@
       "status",
       "select",
       {
-        "inProgress": "Lecture d’un fil T3",
+        "inProgress": "Lecture d’un fil Up.computer",
         "completed": "Fil Up.computer lu",
-        "failed": "Impossible de lire un fil T3",
-        "declined": "Refus de lire un fil T3",
-        "stopped": "Arrêt de la lecture d’un fil T3",
-        "other": "Lecture d’un fil T3"
+        "failed": "Impossible de lire un fil Up.computer",
+        "declined": "Refus de lire un fil Up.computer",
+        "stopped": "Arrêt de la lecture d’un fil Up.computer",
+        "other": "Lecture d’un fil Up.computer"
       }
     ]
   ],
@@ -9253,12 +9253,12 @@
       "status",
       "select",
       {
-        "inProgress": "Envoi vers un fil T3",
-        "completed": "Envoyé vers un fil T3",
-        "failed": "Impossible d’envoyer vers un fil T3",
-        "declined": "Refus d’envoyer vers un fil T3",
-        "stopped": "Arrêt de l’envoi vers un fil T3",
-        "other": "Envoi vers un fil T3"
+        "inProgress": "Envoi vers un fil Up.computer",
+        "completed": "Envoyé vers un fil Up.computer",
+        "failed": "Impossible d’envoyer vers un fil Up.computer",
+        "declined": "Refus d’envoyer vers un fil Up.computer",
+        "stopped": "Arrêt de l’envoi vers un fil Up.computer",
+        "other": "Envoi vers un fil Up.computer"
       }
     ]
   ],
@@ -9267,12 +9267,12 @@
       "status",
       "select",
       {
-        "inProgress": "Attente d’un fil T3",
+        "inProgress": "Attente d’un fil Up.computer",
         "completed": "Fil Up.computer attendu",
-        "failed": "Impossible d’attendre un fil T3",
-        "declined": "Refus d’attendre un fil T3",
-        "stopped": "Arrêt de l’attente d’un fil T3",
-        "other": "Attente d’un fil T3"
+        "failed": "Impossible d’attendre un fil Up.computer",
+        "declined": "Refus d’attendre un fil Up.computer",
+        "stopped": "Arrêt de l’attente d’un fil Up.computer",
+        "other": "Attente d’un fil Up.computer"
       }
     ]
   ],
@@ -9309,12 +9309,12 @@
       "status",
       "select",
       {
-        "inProgress": "Interruption d’un fil T3",
+        "inProgress": "Interruption d’un fil Up.computer",
         "completed": "Interruption d’un fil Up.computer demandée",
-        "failed": "Impossible d’interrompre un fil T3",
-        "declined": "Refus d’interrompre un fil T3",
-        "stopped": "Arrêt de l’interruption d’un fil T3",
-        "other": "Interruption d’un fil T3"
+        "failed": "Impossible d’interrompre un fil Up.computer",
+        "declined": "Refus d’interrompre un fil Up.computer",
+        "stopped": "Arrêt de l’interruption d’un fil Up.computer",
+        "other": "Interruption d’un fil Up.computer"
       }
     ]
   ],
@@ -9967,12 +9967,12 @@
       "status",
       "select",
       {
-        "inProgress": "Mise à jour des métadonnées d’un fil T3",
+        "inProgress": "Mise à jour des métadonnées d’un fil Up.computer",
         "completed": "Métadonnées du fil Up.computer mises à jour",
-        "failed": "Impossible de mettre à jour les métadonnées d’un fil T3",
-        "declined": "Refus de mettre à jour les métadonnées d’un fil T3",
-        "stopped": "Arrêt de la mise à jour des métadonnées d’un fil T3",
-        "other": "Mise à jour des métadonnées d’un fil T3"
+        "failed": "Impossible de mettre à jour les métadonnées d’un fil Up.computer",
+        "declined": "Refus de mettre à jour les métadonnées d’un fil Up.computer",
+        "stopped": "Arrêt de la mise à jour des métadonnées d’un fil Up.computer",
+        "other": "Mise à jour des métadonnées d’un fil Up.computer"
       }
     ]
   ],
