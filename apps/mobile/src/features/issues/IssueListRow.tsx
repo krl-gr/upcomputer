@@ -7,7 +7,7 @@ import { RelativeTime } from "../../components/RelativeTime";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 import { cn } from "../../lib/cn";
-import { useSidebarSurface } from "../home/sidebar/sidebarSurface";
+import { useSelectedRowColor } from "../home/sidebar/sidebarSurface";
 import { ListRowLabel } from "../pull-requests/PullRequestListRow";
 import { PullRequestAvatar } from "../pull-requests/PullRequestPresentation";
 import {
@@ -25,8 +25,8 @@ export const IssueListRow = memo(function IssueListRow(props: {
 }) {
   const gt = useGT();
   const { item } = props;
-  const sidebarSelected = useSidebarSurface()?.selectedColor;
-  const selectedColor = props.selected ? sidebarSelected : undefined;
+  const selectedRowColor = useSelectedRowColor();
+  const selectedColor = props.selected ? selectedRowColor : undefined;
   const foreground = props.selected
     ? selectedThreadRowColors.foregroundClassName
     : props.sidebar
@@ -67,7 +67,9 @@ export const IssueListRow = memo(function IssueListRow(props: {
             ? selectedColor
               ? { ...THREAD_LIST_V2_SIDEBAR_ROW_STYLE, backgroundColor: selectedColor }
               : THREAD_LIST_V2_SIDEBAR_ROW_STYLE
-            : undefined
+            : selectedColor
+              ? { backgroundColor: selectedColor }
+              : undefined
         }
         className={cn(
           "flex-row gap-3 overflow-hidden",

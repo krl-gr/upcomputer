@@ -8,7 +8,7 @@ import { SymbolView } from "../../components/ui/AppSymbol";
 import { Menu } from "../../components/ui/Menu";
 import type { MenuProps } from "../../components/ui/Menu.types";
 import { cn } from "../../lib/cn";
-import { useSidebarSurface } from "../home/sidebar/sidebarSurface";
+import { useSelectedRowColor } from "../home/sidebar/sidebarSurface";
 import { RelativeTime } from "../../components/RelativeTime";
 import {
   selectedThreadRowColors,
@@ -66,8 +66,8 @@ export const PullRequestListRow = memo(
     readonly onAction: (item: EnvironmentPullRequestListEntry, action: string) => void;
   }) {
     const { item } = props;
-    const sidebarSelected = useSidebarSurface()?.selectedColor;
-    const selectedColor = props.selected ? sidebarSelected : undefined;
+    const selectedRowColor = useSelectedRowColor();
+    const selectedColor = props.selected ? selectedRowColor : undefined;
     const foreground = props.selected
       ? selectedThreadRowColors.foregroundClassName
       : props.sidebar
@@ -150,7 +150,9 @@ export const PullRequestListRow = memo(
                 ? selectedColor
                   ? { ...THREAD_LIST_V2_SIDEBAR_ROW_STYLE, backgroundColor: selectedColor }
                   : THREAD_LIST_V2_SIDEBAR_ROW_STYLE
-                : undefined
+                : selectedColor
+                  ? { backgroundColor: selectedColor }
+                  : undefined
             }
             className={cn(
               "flex-row gap-3 overflow-hidden",

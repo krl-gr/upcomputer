@@ -18,7 +18,7 @@ import { useWorkspaceState } from "../../state/workspace";
 import { SidebarGroupHeader } from "../home/sidebar/SidebarGroupHeader";
 import { toggleSidebarGroup, useSidebarGroupsOpen } from "../home/sidebar/sidebarGroupsOpen";
 import { ThreadSwipeable } from "../home/thread-swipe-actions";
-import { useSidebarSurface } from "../home/sidebar/sidebarSurface";
+import { useSelectedRowColor, useSidebarSurface } from "../home/sidebar/sidebarSurface";
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
 import { useSelectWorkspaceTab } from "../layout/workspace/useSelectWorkspaceTab";
 import { ThreadRunCountNumbers, useThreadRunCounts } from "../tasks/ThreadRunCounts";
@@ -131,6 +131,7 @@ function BotRow(props: {
   const { width } = useWindowDimensions();
   const { colors } = useControlTheme();
   const sidebar = useSidebarSurface();
+  const selectedColor = useSelectedRowColor();
   const { bot } = props;
   const status = botStatusOf(bot, props.shell);
   const runCounts = useThreadRunCounts(props.environmentId, bot.threadId);
@@ -213,12 +214,12 @@ function BotRow(props: {
                 ? cn("mx-2 rounded-xl px-3", !props.selected && "bg-drawer active:bg-thread-hover")
                 : cn(
                     "px-5",
-                    props.selected ? "bg-thread-selected" : "bg-screen active:bg-row-hover",
+                    props.selected
+                      ? !selectedColor && "bg-thread-selected"
+                      : "bg-screen active:bg-row-hover",
                   ),
             )}
-            style={
-              sidebar && props.selected ? { backgroundColor: sidebar.selectedColor } : undefined
-            }
+            style={props.selected && selectedColor ? { backgroundColor: selectedColor } : undefined}
           >
             <View className="w-[22px] items-center justify-center">
               <BotCharacter
