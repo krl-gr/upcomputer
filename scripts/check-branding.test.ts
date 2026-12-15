@@ -48,6 +48,81 @@ describe("check-branding", () => {
       "apps/server/src/cli/service.ts:1: T3 copy; run node scripts/apply-branding.ts",
     );
   });
+
+  it("reports translations that say T3 where English says Up.computer, but not T3 Chat", () => {
+    const root = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "upc-branding-"));
+    temporaryDirectories.push(root);
+    const catalogs = NodePath.join(root, "apps/web/src/i18n/translations");
+    NodeFS.mkdirSync(catalogs, { recursive: true });
+    const write = (locale: string, messages: Record<string, unknown>) =>
+      NodeFS.writeFileSync(NodePath.join(catalogs, `${locale}.json`), JSON.stringify(messages));
+    write("en", {
+      team: "Send this report to the Up.computer team?",
+      chat: "Could not read linked T3 Chat account.",
+      tunnels: "Link a paid T3 Chat account for more UpComputer Connect tunnels.",
+      keywords: "remote tunnels limit t3 chat",
+      thread: [["status", "select", { completed: "Started an Up.computer thread" }]],
+      home: "Set T3CODE_HOME to move the Up.computer home.",
+    });
+    write("de", {
+      team: "Diesen Bericht an das T3-Team senden?",
+      chat: "Das verknüpfte T3-Chat-Konto konnte nicht gelesen werden.",
+      tunnels: "Verknüpfe ein T3-Chat-Konto für mehr T3-Connect-Tunnel.",
+      keywords: "Tunnel Limit T3 Chat",
+      thread: [["status", "select", { completed: "T3-Thread gestartet" }]],
+      home: "Setze T3CODE_HOME, um den Up.computer-Home-Ordner zu verschieben.",
+    });
+    write("fr", { team: "Envoyer ce rapport à l'équipe T3 ?", chat: "Compte T3 Chat illisible." });
+    write("ko", { team: "이 보고서를 T3 팀에 보낼까요?", keywords: "터널 한도 T3 Chat" });
+
+    const paths = ["en", "de", "fr", "ko"].map(
+      (locale) => `apps/web/src/i18n/translations/${locale}.json`,
+    );
+    const leftovers = findBrandingProblems(root, paths).filter((problem) =>
+      problem.startsWith("apps/web/src/i18n/"),
+    );
+    expect(leftovers).toEqual([
+      'apps/web/src/i18n/translations/de.json: "team" says T3 more often than English; translate it by hand',
+      'apps/web/src/i18n/translations/de.json: "tunnels" says T3 more often than English; translate it by hand',
+      'apps/web/src/i18n/translations/de.json: "thread" says T3 more often than English; translate it by hand',
+      'apps/web/src/i18n/translations/fr.json: "team" says T3 more often than English; translate it by hand',
+      'apps/web/src/i18n/translations/ko.json: "team" says T3 more often than English; translate it by hand',
+    ]);
+  });
+
+  it("reports desktop translations that say T3 more often than English, next to a t3 command", () => {
+    const root = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "upc-branding-"));
+    temporaryDirectories.push(root);
+    const catalogs = NodePath.join(root, "apps/desktop/src/i18n/translations");
+    NodeFS.mkdirSync(catalogs, { recursive: true });
+    const write = (locale: string, messages: Record<string, unknown>) =>
+      NodeFS.writeFileSync(NodePath.join(catalogs, `${locale}.json`), JSON.stringify(messages));
+    write("en", {
+      home: "This Up.computer home is unavailable",
+      command: "Use `npx t3@latest` with the service's Up.computer home.",
+      tools: "Use at your own risk. T3 Tools' liability is limited.",
+    });
+    write("de", {
+      home: "Dieses T3-Home ist nicht verfügbar",
+      command: "Verwende `npx t3@latest` mit dem T3-Home des Dienstes.",
+      tools: "Nutzung auf eigenes Risiko. Die Haftung von T3 Tools ist beschränkt.",
+    });
+    write("sv", {
+      home: "Den här Up.computer-hemkatalogen är inte tillgänglig",
+      command: "Använd `npx t3@latest` med tjänstens Up.computer-hemkatalog.",
+    });
+
+    const paths = ["en", "de", "sv"].map(
+      (locale) => `apps/desktop/src/i18n/translations/${locale}.json`,
+    );
+    const leftovers = findBrandingProblems(root, paths).filter((problem) =>
+      problem.startsWith("apps/desktop/src/i18n/"),
+    );
+    expect(leftovers).toEqual([
+      'apps/desktop/src/i18n/translations/de.json: "home" says T3 more often than English; translate it by hand',
+      'apps/desktop/src/i18n/translations/de.json: "command" says T3 more often than English; translate it by hand',
+    ]);
+  });
 });
 
 describe("apply-branding rules", () => {

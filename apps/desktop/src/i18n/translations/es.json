@@ -14,7 +14,7 @@
     ". Reinstala la última versión y, si eso no ayuda, envíanos el registro.\n\nPaso: ",
     ["stage"]
   ],
-  "6ef34e4975bbe3d8": "Este directorio de T3 no está disponible",
+  "6ef34e4975bbe3d8": "Este directorio de Up.computer no está disponible",
   "b229593917579f7e": "Introduce la URL raíz de un servidor de desarrollo de Up.computer en ejecución en este dispositivo, tu LAN o tu tailnet.",
   "be9c862bf6362cf6": "Introduce la ruta completa de una carpeta de compilación que contenga index.html.",
   "2fcf62b16083c240": "No se pudo guardar la preferencia de interfaz",
@@ -68,25 +68,25 @@
     ["reason"],
     "), así que por ahora se ejecuta en Windows. Soluciona el problema de WSL y vuelve a activarlo en Ajustes > Compartir y acceso."
   ],
-  "c7f566784f6856e2": "Otro servidor de Up.computer, como el servicio en segundo plano, está usando este directorio de datos, o hay configurado un servicio en segundo plano antiguo para él. Detén ese servidor o prueba `up update`. Si el lanzador antiguo no puede actualizarse, ejecuta `up service uninstall` y, si quieres, reinstálalo con `up service install` desde una CLI actual. Usa `npx t3@latest` si falta `t3` o está desactualizado, y pasa `--base-dir` con el directorio de T3 del servicio a cada comando. Después vuelve a abrir Up.computer. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución.",
+  "c7f566784f6856e2": "Otro servidor de Up.computer, como el servicio en segundo plano, está usando este directorio de datos, o hay configurado un servicio en segundo plano antiguo para él. Detén ese servidor o prueba `up update`. Si el lanzador antiguo no puede actualizarse, ejecuta `up service uninstall` y, si quieres, reinstálalo con `up service install` desde una CLI actual. Usa `npx t3@latest` si falta `t3` o está desactualizado, y pasa `--base-dir` con el directorio de Up.computer del servicio a cada comando. Después vuelve a abrir Up.computer. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución.",
   "6021973dd6f6f9cd": [
-    "El servicio en segundo plano de Up.computer está usando este directorio de T3 (PID ",
+    "El servicio en segundo plano de Up.computer está usando este directorio de Up.computer (PID ",
     ["pid"],
     ", puerto ",
     ["port"],
     ", versión ",
     ["version"],
-    "). Detenlo con `up service uninstall`, pasando `--base-dir` con este directorio de T3, y vuelve a abrir Up.computer. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
+    "). Detenlo con `up service uninstall`, pasando `--base-dir` con este directorio de Up.computer, y vuelve a abrir Up.computer. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
   ],
   "94b3ee73e0dc0c8d": [
-    "El servicio en segundo plano de Up.computer está usando este directorio de T3 (PID ",
+    "El servicio en segundo plano de Up.computer está usando este directorio de Up.computer (PID ",
     ["pid"],
     ", puerto ",
     ["port"],
-    "). Detenlo con `up service uninstall`, pasando `--base-dir` con este directorio de T3, y vuelve a abrir Up.computer. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
+    "). Detenlo con `up service uninstall`, pasando `--base-dir` con este directorio de Up.computer, y vuelve a abrir Up.computer. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
   ],
   "844dfef7a6333852": [
-    "Otro servidor de Up.computer (por ejemplo, `up serve` o uno iniciado por SSH) está usando este directorio de T3 (PID ",
+    "Otro servidor de Up.computer (por ejemplo, `up serve` o uno iniciado por SSH) está usando este directorio de Up.computer (PID ",
     ["pid"],
     ", puerto ",
     ["port"],
@@ -95,7 +95,7 @@
     "). Si lo inició por SSH una app de Up.computer en otra máquina, esa app lo reinicia: quita o desconecta allí ese entorno SSH, o cierra esa app. Después detén el servidor y vuelve a abrir Up.computer. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
   ],
   "a8369cb8c20b17e9": [
-    "Otro servidor de Up.computer (por ejemplo, `up serve` o uno iniciado por SSH) está usando este directorio de T3 (PID ",
+    "Otro servidor de Up.computer (por ejemplo, `up serve` o uno iniciado por SSH) está usando este directorio de Up.computer (PID ",
     ["pid"],
     ", puerto ",
     ["port"],

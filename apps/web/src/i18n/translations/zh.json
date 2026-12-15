@@ -2762,7 +2762,7 @@
   "805d4132c9755233": "尚未检查版本。请重新连接主机并检查版本。",
   "ee8f10f9673d9aa2": "有待处理的更新。所需工具将在下次使用时自动安装。主机需要网络访问；不会回退使用旧版安装。",
   "97ecf466ac79272d": "所需工具会在需要时自动安装。检查版本不会安装或启动任何内容。",
-  "1bf04511a9854d3f": "此环境的 T3 服务器为自身及其 SSH 主机选择设备工具版本。更新该服务器才能获得更新的工具版本；仅更新浏览器或移动应用不会更新远程服务器。",
+  "1bf04511a9854d3f": "此环境的 Up.computer 服务器为自身及其 SSH 主机选择设备工具版本。更新该服务器才能获得更新的工具版本；仅更新浏览器或移动应用不会更新远程服务器。",
   "eb6ece736b73c30b": "没有可用于授权环境请求的 DPoP 签名器。",
   "1cc3606699b32265": "无法创建环境请求授权证明。",
   "80f2e896f90df81a": "环境未连接。",
@@ -3995,12 +3995,12 @@
       "status",
       "select",
       {
-        "inProgress": "正在创建 T3 会话",
-        "completed": "已创建 T3 会话",
-        "failed": "创建 T3 会话失败",
-        "declined": "已拒绝创建 T3 会话",
-        "stopped": "已停止创建 T3 会话",
-        "other": "正在创建 T3 会话"
+        "inProgress": "正在创建 Up.computer 会话",
+        "completed": "已创建 Up.computer 会话",
+        "failed": "创建 Up.computer 会话失败",
+        "declined": "已拒绝创建 Up.computer 会话",
+        "stopped": "已停止创建 Up.computer 会话",
+        "other": "正在创建 Up.computer 会话"
       }
     ]
   ],
@@ -4009,12 +4009,12 @@
       "status",
       "select",
       {
-        "inProgress": "正在启动 T3 会话",
-        "completed": "已启动 T3 会话",
-        "failed": "启动 T3 会话失败",
-        "declined": "已拒绝启动 T3 会话",
-        "stopped": "已停止启动 T3 会话",
-        "other": "正在启动 T3 会话"
+        "inProgress": "正在启动 Up.computer 会话",
+        "completed": "已启动 Up.computer 会话",
+        "failed": "启动 Up.computer 会话失败",
+        "declined": "已拒绝启动 Up.computer 会话",
+        "stopped": "已停止启动 Up.computer 会话",
+        "other": "正在启动 Up.computer 会话"
       }
     ]
   ],
@@ -4023,12 +4023,12 @@
       "status",
       "select",
       {
-        "inProgress": "正在列出 T3 会话",
-        "completed": "已列出 T3 会话",
-        "failed": "列出 T3 会话失败",
-        "declined": "已拒绝列出 T3 会话",
-        "stopped": "已停止列出 T3 会话",
-        "other": "正在列出 T3 会话"
+        "inProgress": "正在列出 Up.computer 会话",
+        "completed": "已列出 Up.computer 会话",
+        "failed": "列出 Up.computer 会话失败",
+        "declined": "已拒绝列出 Up.computer 会话",
+        "stopped": "已停止列出 Up.computer 会话",
+        "other": "正在列出 Up.computer 会话"
       }
     ]
   ],
@@ -4037,12 +4037,12 @@
       "status",
       "select",
       {
-        "inProgress": "正在读取 T3 会话",
-        "completed": "已读取 T3 会话",
-        "failed": "读取 T3 会话失败",
-        "declined": "已拒绝读取 T3 会话",
-        "stopped": "已停止读取 T3 会话",
-        "other": "正在读取 T3 会话"
+        "inProgress": "正在读取 Up.computer 会话",
+        "completed": "已读取 Up.computer 会话",
+        "failed": "读取 Up.computer 会话失败",
+        "declined": "已拒绝读取 Up.computer 会话",
+        "stopped": "已停止读取 Up.computer 会话",
+        "other": "正在读取 Up.computer 会话"
       }
     ]
   ],
@@ -4051,12 +4051,12 @@
       "status",
       "select",
       {
-        "inProgress": "正在发送到 T3 会话",
-        "completed": "已发送到 T3 会话",
-        "failed": "发送到 T3 会话失败",
-        "declined": "已拒绝发送到 T3 会话",
-        "stopped": "已停止发送到 T3 会话",
-        "other": "正在发送到 T3 会话"
+        "inProgress": "正在发送到 Up.computer 会话",
+        "completed": "已发送到 Up.computer 会话",
+        "failed": "发送到 Up.computer 会话失败",
+        "declined": "已拒绝发送到 Up.computer 会话",
+        "stopped": "已停止发送到 Up.computer 会话",
+        "other": "正在发送到 Up.computer 会话"
       }
     ]
   ],
@@ -4065,12 +4065,12 @@
       "status",
       "select",
       {
-        "inProgress": "正在等待 T3 会话",
-        "completed": "已等待 T3 会话",
-        "failed": "等待 T3 会话失败",
-        "declined": "已拒绝等待 T3 会话",
-        "stopped": "已停止等待 T3 会话",
-        "other": "正在等待 T3 会话"
+        "inProgress": "正在等待 Up.computer 会话",
+        "completed": "已等待 Up.computer 会话",
+        "failed": "等待 Up.computer 会话失败",
+        "declined": "已拒绝等待 Up.computer 会话",
+        "stopped": "已停止等待 Up.computer 会话",
+        "other": "正在等待 Up.computer 会话"
       }
     ]
   ],
@@ -4107,12 +4107,12 @@
       "status",
       "select",
       {
-        "inProgress": "正在中断 T3 会话",
-        "completed": "已请求中断 T3 会话",
-        "failed": "中断 T3 会话失败",
-        "declined": "已拒绝中断 T3 会话",
-        "stopped": "已停止中断 T3 会话",
-        "other": "正在中断 T3 会话"
+        "inProgress": "正在中断 Up.computer 会话",
+        "completed": "已请求中断 Up.computer 会话",
+        "failed": "中断 Up.computer 会话失败",
+        "declined": "已拒绝中断 Up.computer 会话",
+        "stopped": "已停止中断 Up.computer 会话",
+        "other": "正在中断 Up.computer 会话"
       }
     ]
   ],
@@ -4765,12 +4765,12 @@
       "status",
       "select",
       {
-        "inProgress": "正在更新 T3 会话元数据",
-        "completed": "已更新 T3 会话元数据",
-        "failed": "更新 T3 会话元数据失败",
-        "declined": "已拒绝更新 T3 会话元数据",
-        "stopped": "已停止更新 T3 会话元数据",
-        "other": "正在更新 T3 会话元数据"
+        "inProgress": "正在更新 Up.computer 会话元数据",
+        "completed": "已更新 Up.computer 会话元数据",
+        "failed": "更新 Up.computer 会话元数据失败",
+        "declined": "已拒绝更新 Up.computer 会话元数据",
+        "stopped": "已停止更新 Up.computer 会话元数据",
+        "other": "正在更新 Up.computer 会话元数据"
       }
     ]
   ],
@@ -5328,15 +5328,15 @@
   "40c8e225eed10ca7": "更新定时任务",
   "0e50139ae52e8574": "删除定时任务",
   "426e688beafeafb5": "请求凭据",
-  "e449f4f02ffc13d1": "创建 T3 会话",
-  "d12a9ccbfc2e15f6": "启动 T3 会话",
-  "08d8e58cc58c14b4": "列出 T3 会话",
-  "d7a42697beea8344": "读取 T3 会话",
-  "180b79b9da4aa06e": "发送到 T3 会话",
-  "08abb5e060ad88e0": "等待 T3 会话",
+  "e449f4f02ffc13d1": "创建 Up.computer 会话",
+  "d12a9ccbfc2e15f6": "启动 Up.computer 会话",
+  "08d8e58cc58c14b4": "列出 Up.computer 会话",
+  "d7a42697beea8344": "读取 Up.computer 会话",
+  "180b79b9da4aa06e": "发送到 Up.computer 会话",
+  "08abb5e060ad88e0": "等待 Up.computer 会话",
   "6c0f36e93d8e8707": "停止工作流",
   "ad9eee7524568002": "更新后台等待",
-  "c0731cbe49f59e5d": "中断 T3 会话",
+  "c0731cbe49f59e5d": "中断 Up.computer 会话",
   "c2df5bdda884d8bc": "将会话移交给 Git 工作树",
   "d27ed5407327d529": "获取会话工作树状态",
   "fc504215ae399b8d": "获取预览浏览器状态",
@@ -5383,7 +5383,7 @@
   "b8f026420851a65e": "搜索会话内容",
   "5f92fd5ae0997594": "读取会话传输",
   "51dba0dc3fafe4af": "整理会话",
-  "85c32b1bc970c445": "更新 T3 会话元数据",
+  "85c32b1bc970c445": "更新 Up.computer 会话元数据",
   "bfe15d7f26aa7012": "列出工作区分支",
   "509b376752a0aaac": "列出预览标签页",
   "289a225a6b746ff3": "关闭预览标签页",
@@ -8987,7 +8987,7 @@
     ["appVersion"],
     "，该服务器无法接受其配对。请重启 ",
     ["label"],
-    " 上的 T3 服务器使其运行 ",
+    " 上的 Up.computer 服务器使其运行 ",
     ["appVersion"],
     "，然后重试。"
   ],
@@ -15950,7 +15950,7 @@
   "20f3cb39c1f669d7": "无法停用 ACP 提供方",
   "47d6ece51d3ebbb2": "无法退出 ACP 智能体登录",
   "d625821545e3ae43": "原生运行实例",
-  "5b54f640c4dd8110": "将智能体的原生运行实例导入 T3 会话并继续。",
+  "5b54f640c4dd8110": "将智能体的原生运行实例导入 Up.computer 会话并继续。",
   "e516960215bf709e": "请先添加项目，再导入运行实例。",
   "8b3cdd5bc557db66": "正在退出登录",
   "5271f62a8c9e39ef": "退出登录",
@@ -17035,7 +17035,7 @@
   "e2ac02a6e1c73828": ["发送 ", ["signal"], " 失败。"],
   "ce6972cd8f367f64": ["无法发送 ", ["signal"]],
   "ffdd21efa04271ce": "进程已退出",
-  "287c15e8d6e5a52e": "此进程不是 T3 服务器的子进程，可能已经退出。",
+  "287c15e8d6e5a52e": "此进程不是 Up.computer 服务器的子进程，可能已经退出。",
   "ed33043f6024489c": "连接一个环境以查看诊断。",
   "09dcfad3da6317c4": "正在检查诊断访问权限…",
   "3eb589386105b027": "运行中的进程",
@@ -17049,7 +17049,7 @@
   "d489f6ab9a0ef0cd": "资源历史",
   "2f19f17367b3ab23": "刷新资源历史",
   "cb4cf9fd738f6d4d": "CPU 时间",
-  "7a53718217a58fde": "所选时段内，T3 服务器根进程及其后代进程实际使用 CPU 的估算时长。仅在采样进程使用 CPU 时累加，旧样本会随时段移动而移出。",
+  "7a53718217a58fde": "所选时段内，Up.computer 服务器根进程及其后代进程实际使用 CPU 的估算时长。仅在采样进程使用 CPU 时累加，旧样本会随时段移动而移出。",
   "683c45c1912cd9de": "样本数",
   "c3b9d0afcb711282": "服务器保存在内存中的进程样本。仅在诊断页面打开时采样，服务器重启后清空。",
   "6fc1033f8bf7f4ed": "间隔",
@@ -17740,7 +17740,7 @@
   "02731ece3dba1124": "与访客共享会话，访客可在浏览器中实时查看，并发送需要你批准的消息。登录 UpComputer Connect 后即可使用访客链接。",
   "8d64869059ad6f90": "访客链接",
   "1c1929d5704758d3": "关联环境",
-  "c0cc3e808d25265e": "从此服务器 T3 主目录下 workflows 文件夹中的文件运行多步骤工作流。可从命令面板打开。关闭期间，该文件夹中的内容都不会运行；运行会等到重新开启后继续。",
+  "c0cc3e808d25265e": "从此服务器 Up.computer 主目录下 workflows 文件夹中的文件运行多步骤工作流。可从命令面板打开。关闭期间，该文件夹中的内容都不会运行；运行会等到重新开启后继续。",
   "b43641ed4dc3539a": "工作流",
   "1740c3938dd7faa9": "每个工作流在历史中保留的已跳过运行数量。较早的已跳过运行会被删除；执行过操作的运行始终保留。",
   "a8db80235fa5f820": "将保留的已跳过运行数重置为默认值",
@@ -17751,7 +17751,7 @@
   "e7d14d18ebe1f2af": "智能体通过 Up.computer 访问 HTTP MCP 服务器，由 Up.computer 为其登录，登录信息不会写入智能体的配置。在其他地方登录过的服务器需要在这里重新登录。打开的对话会在其智能体重启时切换。",
   "889c35cc22f62748": "MCP 网关",
   "a9a30551ce8c448f": "Simlock 设备主机",
-  "f65f59d8e9cfb2b2": "在 Mac 上，从缓存在 T3 主目录中的工作副本克隆新的工作树，无需逐个写入每个文件。无法使用时改为 Git 的常规检出。关闭后会删除缓存。",
+  "f65f59d8e9cfb2b2": "在 Mac 上，从缓存在 Up.computer 主目录中的工作副本克隆新的工作树，无需逐个写入每个文件。无法使用时改为 Git 的常规检出。关闭后会删除缓存。",
   "eaa192350a5a77de": "快速创建工作树",
   "c883c4e2a030429c": "所选机器使用的智能体反馈模式不同。",
   "81db114dcfa23e26": "智能体反馈",
@@ -18774,7 +18774,7 @@
   "400a0f9306c4cf67": "渲染进程",
   "c087e1da0dc9378b": "Electron 辅助进程",
   "3cbac41eddac50a5": "监测器",
-  "3f6539accf0861f8": "T3 进程",
+  "3f6539accf0861f8": "Up.computer 进程",
   "addc78bb457301d6": "存储字节数",
   "dbcb24b060cb8669": "逻辑字节数",
   "002cdca641ce0cb6": "全部 I/O 字节数",
@@ -18888,7 +18888,7 @@
   "cd6fd6913adfa373": "次数",
   "4d05417a58dd4fc2": "尚未记录应用的 I/O 统计。",
   "ca04162de1fbce83": "刷新遥测快照",
-  "b55506639d347e4e": "T3 系统资源占用",
+  "b55506639d347e4e": "Up.computer 系统资源占用",
   "68adbf70a881158a": "服务器、提供方、终端、桌面进程和监测器自身的实时原生统计。",
   "d8aa38c63052c605": "重试监测器",
   "1486685f8451aff4": "主机状态",
@@ -20419,7 +20419,7 @@
   "4d6851557ad60082": "未提交的改动",
   "768b9a26068535b1": "已编辑的跟踪文件",
   "80efb3b748eec039": ["每台机器均为 ", ["counts"]],
-  "eca355e1dba70e5d": "新工作树的创建位置，可选择任意磁盘，例如 D:\\worktrees 或 ~/worktrees。现有工作树的位置不变。留空时使用 T3 主目录。",
+  "eca355e1dba70e5d": "新工作树的创建位置，可选择任意磁盘，例如 D:\\worktrees 或 ~/worktrees。现有工作树的位置不变。留空时使用 Up.computer 主目录。",
   "d8db23c37e3b4683": "重置工作树位置为默认值",
   "06488e13efb35ebc": "工作树位置",
   "95e2dbc011342486": ["减少 ", ["label"]],

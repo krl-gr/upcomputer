@@ -81,6 +81,9 @@ push only from a build given our `google-services.json` through `T3CODE_ANDROID_
   the relay's push text, and the app's native Kotlin and Swift strings (phrases only: a bare "T3"
   in native logs stays). Rules, scope and the protocol lines it keeps are in
   `scripts/lib/branding.ts`. Comments are left as upstream wrote them.
+- **Translations:** the phrase rules only match English, so check-branding also compares each web,
+  desktop and mobile catalog entry with its English source. An entry that says T3 more often than
+  the English ("T3-Team", "équipe T3", "T3 팀") fails the check and is fixed by hand. T3 Chat stays.
 - **User docs:** the same pass rewrites `docs/user`, plus `~/.t3` to `~/.upcomputer`, app.t3.codes
   to app.up.computer and the `t3` command to `up`. Upstream's install scripts, package managers
   and release links are edited by hand after a sync; check-branding does not catch them.

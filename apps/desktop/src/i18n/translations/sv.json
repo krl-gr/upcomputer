@@ -14,7 +14,7 @@
     ". Installera om den senaste versionen, och om det inte hjälper skickar du loggen till oss.\n\nSteg: ",
     ["stage"]
   ],
-  "6ef34e4975bbe3d8": "Den här T3-hemkatalogen är inte tillgänglig",
+  "6ef34e4975bbe3d8": "Den här Up.computer-hemkatalogen är inte tillgänglig",
   "b229593917579f7e": "Ange rot-URL:en till en körande Up.computer-utvecklingsserver på den här enheten, ditt LAN eller ditt tailnet.",
   "be9c862bf6362cf6": "Ange hela sökvägen till en byggmapp med index.html.",
   "2fcf62b16083c240": "Det gick inte att spara valet av gränssnitt",
@@ -68,25 +68,25 @@
     ["reason"],
     "), så den körs i Windows tills vidare. Åtgärda WSL och slå sedan på det igen i Inställningar > Delning och åtkomst."
   ],
-  "c7f566784f6856e2": "En annan Up.computer-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `up update`. Om den äldre startaren inte kan uppdatera kör du `up service uninstall` och installerar eventuellt om med `up service install` från ett aktuellt CLI. Använd `npx t3@latest` om `t3` saknas eller är inaktuellt, och skicka med `--base-dir` med tjänstens T3-hemkatalog till varje kommando. Öppna sedan Up.computer igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs.",
+  "c7f566784f6856e2": "En annan Up.computer-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `up update`. Om den äldre startaren inte kan uppdatera kör du `up service uninstall` och installerar eventuellt om med `up service install` från ett aktuellt CLI. Använd `npx t3@latest` om `t3` saknas eller är inaktuellt, och skicka med `--base-dir` med tjänstens Up.computer-hemkatalog till varje kommando. Öppna sedan Up.computer igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs.",
   "6021973dd6f6f9cd": [
-    "T3 Codes bakgrundstjänst använder den här T3-hemkatalogen (PID ",
+    "Up.computers bakgrundstjänst använder den här Up.computer-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", version ",
     ["version"],
-    "). Stoppa den med `up service uninstall`, med `--base-dir` satt till den här T3-hemkatalogen, och öppna Up.computer igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
+    "). Stoppa den med `up service uninstall`, med `--base-dir` satt till den här Up.computer-hemkatalogen, och öppna Up.computer igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
   ],
   "94b3ee73e0dc0c8d": [
-    "T3 Codes bakgrundstjänst använder den här T3-hemkatalogen (PID ",
+    "Up.computers bakgrundstjänst använder den här Up.computer-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Stoppa den med `up service uninstall`, med `--base-dir` satt till den här T3-hemkatalogen, och öppna Up.computer igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
+    "). Stoppa den med `up service uninstall`, med `--base-dir` satt till den här Up.computer-hemkatalogen, och öppna Up.computer igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
   ],
   "844dfef7a6333852": [
-    "En annan Up.computer-server (till exempel `up serve` eller en som startats över SSH) använder den här T3-hemkatalogen (PID ",
+    "En annan Up.computer-server (till exempel `up serve` eller en som startats över SSH) använder den här Up.computer-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],
@@ -95,7 +95,7 @@
     "). Om en Up.computer-app på en annan dator startade den över SSH startar den appen om den: ta bort eller koppla från SSH-miljön där, eller avsluta appen. Stoppa sedan servern och öppna Up.computer igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
   ],
   "a8369cb8c20b17e9": [
-    "En annan Up.computer-server (till exempel `up serve` eller en som startats över SSH) använder den här T3-hemkatalogen (PID ",
+    "En annan Up.computer-server (till exempel `up serve` eller en som startats över SSH) använder den här Up.computer-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],

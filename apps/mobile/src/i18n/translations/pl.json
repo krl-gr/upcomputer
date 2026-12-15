@@ -2760,7 +2760,7 @@
   "c7bf5f50c9f01bd4": "Pozwól agentom na maszynie pracować na Twoich innych maszynach, a ich agentom na niej. Włącz to dla każdej maszyny. Gdy wyłączone, nic nowego nie startuje przez łącze; działające zadania się kończą.",
   "eaa192350a5a77de": "Szybki checkout worktree",
   "f65f59d8e9cfb2b2": "Na Macu klonuj nowe worktree z checkoutu zapisanego w pamięci podręcznej w folderze domowym Up.computer zamiast zapisywać każdy plik. Używa normalnego checkoutu Gita, gdy się nie da. Wyłączenie usuwa pamięć podręczną.",
-  "65a6dba8fe56bc61": "Raporty trafiają do zespołu T3. Raport, o który poprosisz, jest najpierw pokazywany Tobie w karcie, wraz ze zarysami ostatnich tur. Włącz tam Dołącz rozmowę, aby dodać wiadomości tur, których dotyczy raport.",
+  "65a6dba8fe56bc61": "Raporty trafiają do zespołu Up.computer. Raport, o który poprosisz, jest najpierw pokazywany Tobie w karcie, wraz ze zarysami ostatnich tur. Włącz tam Dołącz rozmowę, aby dodać wiadomości tur, których dotyczy raport.",
   "e16a9dad2a2b646f": "Connect an environment to try its betas.",
   "115808deb6cce3ae": "Beta: Feedback agentów",
   "0679c5c182b11ff5": ["Beta: Feedback agentów · ", ["label"]],
@@ -3823,7 +3823,7 @@
   "60bdf5a1798475b3": "Enter securely",
   "11635de46626cc0f": "Odrzuć",
   "afb868ed586df57d": "Informacja zwrotna dla zespołu Up.computer",
-  "970f1f0e740e1262": "Wysłać ten raport do zespołu T3?",
+  "970f1f0e740e1262": "Wysłać ten raport do zespołu Up.computer?",
   "b8cf226928423636": "To wszystko, co opuszcza Twoją maszynę. Nic nie zostanie wysłane, dopóki nie dotkniesz Wyślij.",
   "840a2c62208b6191": "Dołącz rozmowę",
   "3edaf4f782a485b3": "Tylko ktoś, kto może uruchamiać agentów na tej maszynie, może go wysłać lub odrzucić.",
@@ -9971,12 +9971,12 @@
       "status",
       "select",
       {
-        "inProgress": "Tworzenie wątków T3",
-        "completed": "Utworzono wątki T3",
-        "failed": "Nie udało się utworzyć wątków T3",
-        "declined": "Odmówiono utworzenia wątków T3",
-        "stopped": "Zatrzymano tworzenie wątków T3",
-        "other": "Tworzenie wątków T3"
+        "inProgress": "Tworzenie wątków Up.computer",
+        "completed": "Utworzono wątki Up.computer",
+        "failed": "Nie udało się utworzyć wątków Up.computer",
+        "declined": "Odmówiono utworzenia wątków Up.computer",
+        "stopped": "Zatrzymano tworzenie wątków Up.computer",
+        "other": "Tworzenie wątków Up.computer"
       }
     ]
   ],
@@ -9985,12 +9985,12 @@
       "status",
       "select",
       {
-        "inProgress": "Uruchamianie wątku T3",
-        "completed": "Uruchomiono wątek T3",
-        "failed": "Nie udało się uruchomić wątku T3",
-        "declined": "Odmówiono uruchomienia wątku T3",
-        "stopped": "Zatrzymano uruchamianie wątku T3",
-        "other": "Uruchamianie wątku T3"
+        "inProgress": "Uruchamianie wątku Up.computer",
+        "completed": "Uruchomiono wątek Up.computer",
+        "failed": "Nie udało się uruchomić wątku Up.computer",
+        "declined": "Odmówiono uruchomienia wątku Up.computer",
+        "stopped": "Zatrzymano uruchamianie wątku Up.computer",
+        "other": "Uruchamianie wątku Up.computer"
       }
     ]
   ],
@@ -9999,12 +9999,12 @@
       "status",
       "select",
       {
-        "inProgress": "Wyświetlanie listy wątków T3",
-        "completed": "Wyświetlono listę wątków T3",
-        "failed": "Nie udało się wyświetlić listy wątków T3",
-        "declined": "Odmówiono wyświetlenia listy wątków T3",
-        "stopped": "Zatrzymano wyświetlanie listy wątków T3",
-        "other": "Wyświetlanie listy wątków T3"
+        "inProgress": "Wyświetlanie listy wątków Up.computer",
+        "completed": "Wyświetlono listę wątków Up.computer",
+        "failed": "Nie udało się wyświetlić listy wątków Up.computer",
+        "declined": "Odmówiono wyświetlenia listy wątków Up.computer",
+        "stopped": "Zatrzymano wyświetlanie listy wątków Up.computer",
+        "other": "Wyświetlanie listy wątków Up.computer"
       }
     ]
   ],
@@ -10013,12 +10013,12 @@
       "status",
       "select",
       {
-        "inProgress": "Czytanie wątku T3",
-        "completed": "Przeczytano wątek T3",
-        "failed": "Nie udało się przeczytać wątku T3",
-        "declined": "Odmówiono przeczytania wątku T3",
-        "stopped": "Zatrzymano czytanie wątku T3",
-        "other": "Czytanie wątku T3"
+        "inProgress": "Czytanie wątku Up.computer",
+        "completed": "Przeczytano wątek Up.computer",
+        "failed": "Nie udało się przeczytać wątku Up.computer",
+        "declined": "Odmówiono przeczytania wątku Up.computer",
+        "stopped": "Zatrzymano czytanie wątku Up.computer",
+        "other": "Czytanie wątku Up.computer"
       }
     ]
   ],
@@ -10027,12 +10027,12 @@
       "status",
       "select",
       {
-        "inProgress": "Wysyłanie do wątku T3",
-        "completed": "Wysłano do wątku T3",
-        "failed": "Nie udało się wysłać do wątku T3",
-        "declined": "Odmówiono wysłania do wątku T3",
-        "stopped": "Zatrzymano wysyłanie do wątku T3",
-        "other": "Wysyłanie do wątku T3"
+        "inProgress": "Wysyłanie do wątku Up.computer",
+        "completed": "Wysłano do wątku Up.computer",
+        "failed": "Nie udało się wysłać do wątku Up.computer",
+        "declined": "Odmówiono wysłania do wątku Up.computer",
+        "stopped": "Zatrzymano wysyłanie do wątku Up.computer",
+        "other": "Wysyłanie do wątku Up.computer"
       }
     ]
   ],
@@ -10041,12 +10041,12 @@
       "status",
       "select",
       {
-        "inProgress": "Oczekiwanie na wątek T3",
-        "completed": "Oczekiwano na wątek T3",
-        "failed": "Nie udało się doczekać na wątek T3",
-        "declined": "Odmówiono oczekiwania na wątek T3",
-        "stopped": "Zatrzymano oczekiwanie na wątek T3",
-        "other": "Oczekiwanie na wątek T3"
+        "inProgress": "Oczekiwanie na wątek Up.computer",
+        "completed": "Oczekiwano na wątek Up.computer",
+        "failed": "Nie udało się doczekać na wątek Up.computer",
+        "declined": "Odmówiono oczekiwania na wątek Up.computer",
+        "stopped": "Zatrzymano oczekiwanie na wątek Up.computer",
+        "other": "Oczekiwanie na wątek Up.computer"
       }
     ]
   ],
@@ -10083,12 +10083,12 @@
       "status",
       "select",
       {
-        "inProgress": "Przerywanie wątku T3",
-        "completed": "Zażądano przerwania wątku T3",
-        "failed": "Nie udało się przerwać wątku T3",
-        "declined": "Odmówiono przerwania wątku T3",
-        "stopped": "Zatrzymano przerywanie wątku T3",
-        "other": "Przerywanie wątku T3"
+        "inProgress": "Przerywanie wątku Up.computer",
+        "completed": "Zażądano przerwania wątku Up.computer",
+        "failed": "Nie udało się przerwać wątku Up.computer",
+        "declined": "Odmówiono przerwania wątku Up.computer",
+        "stopped": "Zatrzymano przerywanie wątku Up.computer",
+        "other": "Przerywanie wątku Up.computer"
       }
     ]
   ],
@@ -10741,12 +10741,12 @@
       "status",
       "select",
       {
-        "inProgress": "Aktualizowanie metadanych wątku T3",
-        "completed": "Zaktualizowano metadane wątku T3",
-        "failed": "Nie udało się zaktualizować metadanych wątku T3",
-        "declined": "Odmówiono zaktualizowania metadanych wątku T3",
-        "stopped": "Zatrzymano aktualizowanie metadanych wątku T3",
-        "other": "Aktualizowanie metadanych wątku T3"
+        "inProgress": "Aktualizowanie metadanych wątku Up.computer",
+        "completed": "Zaktualizowano metadane wątku Up.computer",
+        "failed": "Nie udało się zaktualizować metadanych wątku Up.computer",
+        "declined": "Odmówiono zaktualizowania metadanych wątku Up.computer",
+        "stopped": "Zatrzymano aktualizowanie metadanych wątku Up.computer",
+        "other": "Aktualizowanie metadanych wątku Up.computer"
       }
     ]
   ],

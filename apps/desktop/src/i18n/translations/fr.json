@@ -14,7 +14,7 @@
     ". Réinstallez la dernière version et, si cela ne suffit pas, envoyez-nous le journal.\n\nÉtape : ",
     ["stage"]
   ],
-  "6ef34e4975bbe3d8": "Ce home T3 n’est pas disponible",
+  "6ef34e4975bbe3d8": "Ce home Up.computer n’est pas disponible",
   "b229593917579f7e": "Saisissez l’URL racine d’un serveur de développement Up.computer en cours d’exécution sur cet appareil, votre réseau local ou votre tailnet.",
   "be9c862bf6362cf6": "Saisissez le chemin complet du dossier de compilation contenant index.html.",
   "2fcf62b16083c240": "Impossible d’enregistrer le choix de l’interface",
@@ -68,25 +68,25 @@
     ["reason"],
     ") : il s’exécute donc sous Windows pour l’instant. Corrigez WSL, puis réactivez-le dans Paramètres > Partage et accès."
   ],
-  "c7f566784f6856e2": "Un autre serveur Up.computer, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `up update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `up service uninstall` puis, si besoin, réinstallez avec `up service install` depuis une CLI à jour. Utilisez `npx t3@latest` si `t3` est absent ou obsolète, et passez `--base-dir` avec le home T3 du service à chaque commande. Rouvrez ensuite Up.computer. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution.",
+  "c7f566784f6856e2": "Un autre serveur Up.computer, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `up update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `up service uninstall` puis, si besoin, réinstallez avec `up service install` depuis une CLI à jour. Utilisez `npx t3@latest` si `t3` est absent ou obsolète, et passez `--base-dir` avec le home Up.computer du service à chaque commande. Rouvrez ensuite Up.computer. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution.",
   "6021973dd6f6f9cd": [
-    "Le service en arrière-plan de Up.computer utilise ce home T3 (PID ",
+    "Le service en arrière-plan de Up.computer utilise ce home Up.computer (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", version ",
     ["version"],
-    "). Arrêtez-le avec `up service uninstall` en passant `--base-dir` avec ce home T3, puis rouvrez Up.computer. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
+    "). Arrêtez-le avec `up service uninstall` en passant `--base-dir` avec ce home Up.computer, puis rouvrez Up.computer. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
   "94b3ee73e0dc0c8d": [
-    "Le service en arrière-plan de Up.computer utilise ce home T3 (PID ",
+    "Le service en arrière-plan de Up.computer utilise ce home Up.computer (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Arrêtez-le avec `up service uninstall` en passant `--base-dir` avec ce home T3, puis rouvrez Up.computer. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
+    "). Arrêtez-le avec `up service uninstall` en passant `--base-dir` avec ce home Up.computer, puis rouvrez Up.computer. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
   "844dfef7a6333852": [
-    "Un autre serveur Up.computer (par exemple `up serve`, ou un serveur démarré via SSH) utilise ce home T3 (PID ",
+    "Un autre serveur Up.computer (par exemple `up serve`, ou un serveur démarré via SSH) utilise ce home Up.computer (PID ",
     ["pid"],
     ", port ",
     ["port"],
@@ -95,7 +95,7 @@
     "). Si une app Up.computer sur une autre machine l’a démarré via SSH, cette app le redémarre : supprimez ou déconnectez-y cet environnement SSH, ou quittez cette app. Arrêtez ensuite le serveur et rouvrez Up.computer. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
   "a8369cb8c20b17e9": [
-    "Un autre serveur Up.computer (par exemple `up serve`, ou un serveur démarré via SSH) utilise ce home T3 (PID ",
+    "Un autre serveur Up.computer (par exemple `up serve`, ou un serveur démarré via SSH) utilise ce home Up.computer (PID ",
     ["pid"],
     ", port ",
     ["port"],

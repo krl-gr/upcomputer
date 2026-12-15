@@ -3889,7 +3889,7 @@
   "805d4132c9755233": "Wersje nie zostały sprawdzone. Połącz hosta ponownie i sprawdź wersje.",
   "ee8f10f9673d9aa2": "Aktualizacja oczekuje. Wymagane narzędzia zainstalują się automatycznie przy następnym użyciu. Host musi mieć dostęp do sieci; starsza instalacja nie jest używana jako rozwiązanie zastępcze.",
   "97ecf466ac79272d": "Wymagane narzędzia instalują się automatycznie w razie potrzeby. Sprawdzanie wersji niczego nie instaluje ani nie uruchamia.",
-  "1bf04511a9854d3f": "Serwer T3 tego środowiska sam wybiera wersje narzędzi urządzenia dla siebie i swoich hostów SSH. Zaktualizuj ten serwer, aby otrzymać nowsze wersje narzędzi; aktualizacja samej przeglądarki lub aplikacji mobilnej nie aktualizuje zdalnego serwera.",
+  "1bf04511a9854d3f": "Serwer Up.computer tego środowiska sam wybiera wersje narzędzi urządzenia dla siebie i swoich hostów SSH. Zaktualizuj ten serwer, aby otrzymać nowsze wersje narzędzi; aktualizacja samej przeglądarki lub aplikacji mobilnej nie aktualizuje zdalnego serwera.",
   "eb6ece736b73c30b": "Brak podpisującego DPoP do autoryzacji żądania środowiska.",
   "1cc3606699b32265": "Nie udało się utworzyć dowodu autoryzacji żądania środowiska.",
   "80f2e896f90df81a": "Środowisko nie jest połączone.",
@@ -5252,12 +5252,12 @@
       "status",
       "select",
       {
-        "inProgress": "Tworzenie wątków T3",
-        "completed": "Utworzono wątki T3",
-        "failed": "Nie udało się utworzyć wątków T3",
-        "declined": "Odrzucono tworzenie wątków T3",
-        "stopped": "Zatrzymano tworzenie wątków T3",
-        "other": "Tworzenie wątków T3"
+        "inProgress": "Tworzenie wątków Up.computer",
+        "completed": "Utworzono wątki Up.computer",
+        "failed": "Nie udało się utworzyć wątków Up.computer",
+        "declined": "Odrzucono tworzenie wątków Up.computer",
+        "stopped": "Zatrzymano tworzenie wątków Up.computer",
+        "other": "Tworzenie wątków Up.computer"
       }
     ]
   ],
@@ -5266,12 +5266,12 @@
       "status",
       "select",
       {
-        "inProgress": "Uruchamianie wątku T3",
-        "completed": "Uruchomiono wątek T3",
-        "failed": "Nie udało się uruchomić wątku T3",
-        "declined": "Odrzucono uruchomienie wątku T3",
-        "stopped": "Zatrzymano uruchamianie wątku T3",
-        "other": "Uruchamianie wątku T3"
+        "inProgress": "Uruchamianie wątku Up.computer",
+        "completed": "Uruchomiono wątek Up.computer",
+        "failed": "Nie udało się uruchomić wątku Up.computer",
+        "declined": "Odrzucono uruchomienie wątku Up.computer",
+        "stopped": "Zatrzymano uruchamianie wątku Up.computer",
+        "other": "Uruchamianie wątku Up.computer"
       }
     ]
   ],
@@ -5280,12 +5280,12 @@
       "status",
       "select",
       {
-        "inProgress": "Wyświetlanie listy wątków T3",
-        "completed": "Wyświetlono listę wątków T3",
-        "failed": "Nie udało się wyświetlić listy wątków T3",
-        "declined": "Odrzucono wyświetlanie listy wątków T3",
-        "stopped": "Zatrzymano wyświetlanie listy wątków T3",
-        "other": "Wyświetlanie listy wątków T3"
+        "inProgress": "Wyświetlanie listy wątków Up.computer",
+        "completed": "Wyświetlono listę wątków Up.computer",
+        "failed": "Nie udało się wyświetlić listy wątków Up.computer",
+        "declined": "Odrzucono wyświetlanie listy wątków Up.computer",
+        "stopped": "Zatrzymano wyświetlanie listy wątków Up.computer",
+        "other": "Wyświetlanie listy wątków Up.computer"
       }
     ]
   ],
@@ -5294,12 +5294,12 @@
       "status",
       "select",
       {
-        "inProgress": "Czytanie wątku T3",
-        "completed": "Przeczytano wątek T3",
-        "failed": "Nie udało się przeczytać wątku T3",
-        "declined": "Odrzucono czytanie wątku T3",
-        "stopped": "Zatrzymano czytanie wątku T3",
-        "other": "Czytanie wątku T3"
+        "inProgress": "Czytanie wątku Up.computer",
+        "completed": "Przeczytano wątek Up.computer",
+        "failed": "Nie udało się przeczytać wątku Up.computer",
+        "declined": "Odrzucono czytanie wątku Up.computer",
+        "stopped": "Zatrzymano czytanie wątku Up.computer",
+        "other": "Czytanie wątku Up.computer"
       }
     ]
   ],
@@ -5308,12 +5308,12 @@
       "status",
       "select",
       {
-        "inProgress": "Wysyłanie do wątku T3",
-        "completed": "Wysłano do wątku T3",
-        "failed": "Nie udało się wysłać do wątku T3",
-        "declined": "Odrzucono wysyłanie do wątku T3",
-        "stopped": "Zatrzymano wysyłanie do wątku T3",
-        "other": "Wysyłanie do wątku T3"
+        "inProgress": "Wysyłanie do wątku Up.computer",
+        "completed": "Wysłano do wątku Up.computer",
+        "failed": "Nie udało się wysłać do wątku Up.computer",
+        "declined": "Odrzucono wysyłanie do wątku Up.computer",
+        "stopped": "Zatrzymano wysyłanie do wątku Up.computer",
+        "other": "Wysyłanie do wątku Up.computer"
       }
     ]
   ],
@@ -5322,12 +5322,12 @@
       "status",
       "select",
       {
-        "inProgress": "Oczekiwanie na wątek T3",
-        "completed": "Oczekiwano na wątek T3",
-        "failed": "Nie udało się doczekać na wątek T3",
-        "declined": "Odrzucono oczekiwanie na wątek T3",
-        "stopped": "Zatrzymano oczekiwanie na wątek T3",
-        "other": "Oczekiwanie na wątek T3"
+        "inProgress": "Oczekiwanie na wątek Up.computer",
+        "completed": "Oczekiwano na wątek Up.computer",
+        "failed": "Nie udało się doczekać na wątek Up.computer",
+        "declined": "Odrzucono oczekiwanie na wątek Up.computer",
+        "stopped": "Zatrzymano oczekiwanie na wątek Up.computer",
+        "other": "Oczekiwanie na wątek Up.computer"
       }
     ]
   ],
@@ -5364,12 +5364,12 @@
       "status",
       "select",
       {
-        "inProgress": "Przerywanie wątku T3",
-        "completed": "Zażądano przerwania wątku T3",
-        "failed": "Nie udało się przerwać wątku T3",
-        "declined": "Odrzucono przerywanie wątku T3",
-        "stopped": "Zatrzymano przerywanie wątku T3",
-        "other": "Przerywanie wątku T3"
+        "inProgress": "Przerywanie wątku Up.computer",
+        "completed": "Zażądano przerwania wątku Up.computer",
+        "failed": "Nie udało się przerwać wątku Up.computer",
+        "declined": "Odrzucono przerywanie wątku Up.computer",
+        "stopped": "Zatrzymano przerywanie wątku Up.computer",
+        "other": "Przerywanie wątku Up.computer"
       }
     ]
   ],
@@ -6022,12 +6022,12 @@
       "status",
       "select",
       {
-        "inProgress": "Aktualizowanie metadanych wątku T3",
-        "completed": "Zaktualizowano metadane wątku T3",
-        "failed": "Nie udało się zaktualizować metadanych wątku T3",
-        "declined": "Odrzucono aktualizowanie metadanych wątku T3",
-        "stopped": "Zatrzymano aktualizowanie metadanych wątku T3",
-        "other": "Aktualizowanie metadanych wątku T3"
+        "inProgress": "Aktualizowanie metadanych wątku Up.computer",
+        "completed": "Zaktualizowano metadane wątku Up.computer",
+        "failed": "Nie udało się zaktualizować metadanych wątku Up.computer",
+        "declined": "Odrzucono aktualizowanie metadanych wątku Up.computer",
+        "stopped": "Zatrzymano aktualizowanie metadanych wątku Up.computer",
+        "other": "Aktualizowanie metadanych wątku Up.computer"
       }
     ]
   ],
@@ -6592,15 +6592,15 @@
   "40c8e225eed10ca7": "Zaktualizuj zaplanowane zadanie",
   "0e50139ae52e8574": "Usuń zaplanowane zadanie",
   "426e688beafeafb5": "Poproś o sekret",
-  "e449f4f02ffc13d1": "Utwórz wątki T3",
-  "d12a9ccbfc2e15f6": "Uruchom wątek T3",
-  "08d8e58cc58c14b4": "Wyświetl listę wątków T3",
-  "d7a42697beea8344": "Przeczytaj wątek T3",
-  "180b79b9da4aa06e": "Wyślij do wątku T3",
-  "08abb5e060ad88e0": "Zaczekaj na wątek T3",
+  "e449f4f02ffc13d1": "Utwórz wątki Up.computer",
+  "d12a9ccbfc2e15f6": "Uruchom wątek Up.computer",
+  "08d8e58cc58c14b4": "Wyświetl listę wątków Up.computer",
+  "d7a42697beea8344": "Przeczytaj wątek Up.computer",
+  "180b79b9da4aa06e": "Wyślij do wątku Up.computer",
+  "08abb5e060ad88e0": "Zaczekaj na wątek Up.computer",
   "6c0f36e93d8e8707": "Zatrzymaj przepływ pracy",
   "ad9eee7524568002": "Zaktualizuj oczekiwania w tle",
-  "c0731cbe49f59e5d": "Przerwij wątek T3",
+  "c0731cbe49f59e5d": "Przerwij wątek Up.computer",
   "c2df5bdda884d8bc": "Przekaż wątek do worktree git",
   "d27ed5407327d529": "Pobierz stan worktree wątku",
   "fc504215ae399b8d": "Pobierz stan przeglądarki podglądu",
@@ -6647,7 +6647,7 @@
   "b8f026420851a65e": "Przeszukaj treść wątku",
   "5f92fd5ae0997594": "Przeczytaj transfery wątków",
   "51dba0dc3fafe4af": "Zorganizuj wątek",
-  "85c32b1bc970c445": "Zaktualizuj metadane wątku T3",
+  "85c32b1bc970c445": "Zaktualizuj metadane wątku Up.computer",
   "bfe15d7f26aa7012": "Wyświetl listę gałęzi workspace",
   "509b376752a0aaac": "Wyświetl listę kart podglądu",
   "289a225a6b746ff3": "Zamknij kartę podglądu",
@@ -10779,7 +10779,7 @@
     ["serverVersion"],
     ", ale ten desktop to ",
     ["appVersion"],
-    " i tamten serwer nie mógł przyjąć parowania. Uruchom ponownie serwer T3 na ",
+    " i tamten serwer nie mógł przyjąć parowania. Uruchom ponownie serwer Up.computer na ",
     ["label"],
     ", aby działał w wersji ",
     ["appVersion"],
@@ -18618,7 +18618,7 @@
   "20f3cb39c1f669d7": "Nie udało się wyłączyć dostawcy ACP",
   "47d6ece51d3ebbb2": "Nie udało się wylogować z agenta ACP",
   "d625821545e3ae43": "Sesje natywne",
-  "5b54f640c4dd8110": "Wznawiaj rozmowy agenta jako wątki T3.",
+  "5b54f640c4dd8110": "Wznawiaj rozmowy agenta jako wątki Up.computer.",
   "e516960215bf709e": "Dodaj projekt przed importowaniem sesji.",
   "8b3cdd5bc557db66": "Wylogowywanie",
   "5271f62a8c9e39ef": "Wyloguj się",
@@ -19796,7 +19796,7 @@
   "d489f6ab9a0ef0cd": "Historia zasobów",
   "2f19f17367b3ab23": "Odśwież historię zasobów",
   "cb4cf9fd738f6d4d": "Czas CPU",
-  "7a53718217a58fde": "Przybliżony aktywny czas CPU głównego procesu serwera T3 i jego procesów potomnych w wybranym oknie. Rośnie tylko wtedy, gdy próbkowane procesy używają CPU, a starsze próbki wychodzą wraz z przesuwaniem okna.",
+  "7a53718217a58fde": "Przybliżony aktywny czas CPU głównego procesu serwera Up.computer i jego procesów potomnych w wybranym oknie. Rośnie tylko wtedy, gdy próbkowane procesy używają CPU, a starsze próbki wychodzą wraz z przesuwaniem okna.",
   "683c45c1912cd9de": "Próbki",
   "c3b9d0afcb711282": "Próbki procesów trzymane w pamięci przez serwer. Serwer zbiera próbki tylko podczas otwartej diagnostyki, a dane resetują się po ponownym uruchomieniu serwera.",
   "6fc1033f8bf7f4ed": "Interwał",
@@ -20556,7 +20556,7 @@
   "02731ece3dba1124": "Udostępnij wątek gościowi, który ogląda go na żywo w przeglądarce i wysyła wiadomości przez Ciebie zatwierdzane. Zaloguj się do UpComputer Connect, aby korzystać z linków gości.",
   "8d64869059ad6f90": "Linki dla gości",
   "1c1929d5704758d3": "Powiązane środowiska",
-  "c0cc3e808d25265e": "Uruchamiaj wieloetapowe przepływy pracy z plików w folderze workflows w katalogu domowym T3 tego serwera. Otwieraj je z palety poleceń. Gdy wyłączone, nic w tym folderze się nie uruchamia; uruchomienia czekają, aż zostanie włączone ponownie.",
+  "c0cc3e808d25265e": "Uruchamiaj wieloetapowe przepływy pracy z plików w folderze workflows w katalogu domowym Up.computer tego serwera. Otwieraj je z palety poleceń. Gdy wyłączone, nic w tym folderze się nie uruchamia; uruchomienia czekają, aż zostanie włączone ponownie.",
   "b43641ed4dc3539a": "Przepływy pracy",
   "1740c3938dd7faa9": "Ile pominiętych uruchomień każdy workflow przechowuje w swojej historii. Starsze pominięte uruchomienia są usuwane, a uruchomienia, które coś zrobiły, są zawsze przechowywane.",
   "a8db80235fa5f820": "Przywróć domyślną liczbę przechowywanych pominiętych uruchomień",
@@ -20567,7 +20567,7 @@
   "e7d14d18ebe1f2af": "Agenci łączą się z serwerami HTTP MCP przez Up.computer, który ich loguje i nie umieszcza danych logowania w konfiguracji agenta. Serwery zalogowane gdzie indziej logują się tu ponownie. Otwarte wątki przełączą się po restarcie swojego agenta.",
   "889c35cc22f62748": "Brama MCP",
   "a9a30551ce8c448f": "Hosty urządzeń Simlock",
-  "f65f59d8e9cfb2b2": "Na Macu nowe worktree są klonowane z checkoutu przechowywanego w folderze katalogu domowego T3, zamiast zapisywać każdy plik po kolei. Gdy nie jest to możliwe, używany jest zwykły checkout gita. Wyłączenie usuwa ten cache.",
+  "f65f59d8e9cfb2b2": "Na Macu nowe worktree są klonowane z checkoutu przechowywanego w folderze katalogu domowego Up.computer, zamiast zapisywać każdy plik po kolei. Gdy nie jest to możliwe, używany jest zwykły checkout gita. Wyłączenie usuwa ten cache.",
   "eaa192350a5a77de": "Szybki checkout worktree",
   "c883c4e2a030429c": "Wybrane komputery używają różnych trybów informacji zwrotnej agentów.",
   "81db114dcfa23e26": "Informacje zwrotne agentów",
@@ -21638,7 +21638,7 @@
   "400a0f9306c4cf67": "Renderer",
   "c087e1da0dc9378b": "Electron utility",
   "3cbac41eddac50a5": "Monitor",
-  "3f6539accf0861f8": "Proces T3",
+  "3f6539accf0861f8": "Proces Up.computer",
   "addc78bb457301d6": "Bajty pamięci masowej",
   "dbcb24b060cb8669": "Bajty logiczne",
   "002cdca641ce0cb6": "Wszystkie bajty we/wy",
@@ -21779,7 +21779,7 @@
   "cd6fd6913adfa373": "Liczba",
   "4d05417a58dd4fc2": "Nie zarejestrowano jeszcze żadnego instrumentowanego we/wy aplikacji.",
   "ca04162de1fbce83": "Odśwież migawkę telemetrii",
-  "b55506639d347e4e": "Ślad systemu T3",
+  "b55506639d347e4e": "Ślad systemu Up.computer",
   "68adbf70a881158a": "Dynamiczne natywne liczniki dla serwera, dostawców, terminali, procesów aplikacji komputerowej i samego monitora.",
   "d8aa38c63052c605": "Ponów monitor",
   "1486685f8451aff4": "Stan hosta",
@@ -23351,7 +23351,7 @@
   "4d6851557ad60082": "Niezacommitowane zmiany",
   "768b9a26068535b1": "Edytowane pliki śledzone",
   "80efb3b748eec039": [["counts"], " na każdym komputerze"],
-  "eca355e1dba70e5d": "Folder, w którym tworzone są nowe worktree, na dowolnym dysku, np. D:\\worktrees lub ~/worktrees. Istniejące worktree zostają tam, gdzie są. Zostaw puste, aby użyć katalogu domowego T3.",
+  "eca355e1dba70e5d": "Folder, w którym tworzone są nowe worktree, na dowolnym dysku, np. D:\\worktrees lub ~/worktrees. Istniejące worktree zostają tam, gdzie są. Zostaw puste, aby użyć katalogu domowego Up.computer.",
   "d8db23c37e3b4683": "Zresetuj lokalizację worktree do domyślnej",
   "06488e13efb35ebc": "Lokalizacja worktree",
   "95e2dbc011342486": ["Zmniejsz ", ["label"]],

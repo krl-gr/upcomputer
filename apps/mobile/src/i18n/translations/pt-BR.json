@@ -2627,7 +2627,7 @@
   "c7bf5f50c9f01bd4": "Permite que os agentes de uma máquina trabalhem nas suas outras máquinas, e os delas nela. Ative em cada máquina. Enquanto desativado, nada novo começa por um vínculo; as tarefas em execução terminam.",
   "eaa192350a5a77de": "Checkout rápido de worktree",
   "f65f59d8e9cfb2b2": "No Mac, clona novos worktrees a partir de um checkout em cache na pasta Up.computer home em vez de gravar cada arquivo. Usa o checkout normal do Git quando não consegue. Desativar exclui o cache.",
-  "65a6dba8fe56bc61": "Os relatórios vão para a equipe do T3. Um relatório que você pede é mostrado primeiro para você em um cartão, com um resumo dos turnos recentes. Ative \"Incluir a conversa\" nele para adicionar as mensagens dos turnos de que o relatório trata.",
+  "65a6dba8fe56bc61": "Os relatórios vão para a equipe do Up.computer. Um relatório que você pede é mostrado primeiro para você em um cartão, com um resumo dos turnos recentes. Ative \"Incluir a conversa\" nele para adicionar as mensagens dos turnos de que o relatório trata.",
   "e16a9dad2a2b646f": "Conecte um ambiente para experimentar os betas dele.",
   "115808deb6cce3ae": "Beta: Feedback dos agentes",
   "0679c5c182b11ff5": ["Beta: Feedback dos agentes · ", ["label"]],
@@ -3674,7 +3674,7 @@
   "60bdf5a1798475b3": "Inserir com segurança",
   "11635de46626cc0f": "Recusar",
   "afb868ed586df57d": "Feedback para a equipe do Up.computer",
-  "970f1f0e740e1262": "Enviar este relatório para a equipe do T3?",
+  "970f1f0e740e1262": "Enviar este relatório para a equipe do Up.computer?",
   "b8cf226928423636": "Isto é tudo o que sai da sua máquina. Nada é enviado até você tocar em Enviar.",
   "840a2c62208b6191": "Incluir a conversa",
   "3edaf4f782a485b3": "Somente quem pode executar agentes nesta máquina pode enviar ou recusar o relatório.",
@@ -9158,12 +9158,12 @@
       "status",
       "select",
       {
-        "inProgress": "Criando threads do T3",
-        "completed": "Criou threads do T3",
-        "failed": "Falha ao criar threads do T3",
-        "declined": "Recusou-se a criar threads do T3",
-        "stopped": "Parou de criar threads do T3",
-        "other": "Criando threads do T3"
+        "inProgress": "Criando threads do Up.computer",
+        "completed": "Criou threads do Up.computer",
+        "failed": "Falha ao criar threads do Up.computer",
+        "declined": "Recusou-se a criar threads do Up.computer",
+        "stopped": "Parou de criar threads do Up.computer",
+        "other": "Criando threads do Up.computer"
       }
     ]
   ],
@@ -9172,12 +9172,12 @@
       "status",
       "select",
       {
-        "inProgress": "Iniciando uma thread do T3",
-        "completed": "Iniciou uma thread do T3",
-        "failed": "Falha ao iniciar uma thread do T3",
-        "declined": "Recusou-se a iniciar uma thread do T3",
-        "stopped": "Parou de iniciar uma thread do T3",
-        "other": "Iniciando uma thread do T3"
+        "inProgress": "Iniciando uma thread do Up.computer",
+        "completed": "Iniciou uma thread do Up.computer",
+        "failed": "Falha ao iniciar uma thread do Up.computer",
+        "declined": "Recusou-se a iniciar uma thread do Up.computer",
+        "stopped": "Parou de iniciar uma thread do Up.computer",
+        "other": "Iniciando uma thread do Up.computer"
       }
     ]
   ],
@@ -9186,12 +9186,12 @@
       "status",
       "select",
       {
-        "inProgress": "Listando threads do T3",
-        "completed": "Listou threads do T3",
-        "failed": "Falha ao listar threads do T3",
-        "declined": "Recusou-se a listar threads do T3",
-        "stopped": "Parou de listar threads do T3",
-        "other": "Listando threads do T3"
+        "inProgress": "Listando threads do Up.computer",
+        "completed": "Listou threads do Up.computer",
+        "failed": "Falha ao listar threads do Up.computer",
+        "declined": "Recusou-se a listar threads do Up.computer",
+        "stopped": "Parou de listar threads do Up.computer",
+        "other": "Listando threads do Up.computer"
       }
     ]
   ],
@@ -9200,12 +9200,12 @@
       "status",
       "select",
       {
-        "inProgress": "Lendo uma thread do T3",
-        "completed": "Leu uma thread do T3",
-        "failed": "Falha ao ler uma thread do T3",
-        "declined": "Recusou-se a ler uma thread do T3",
-        "stopped": "Parou de ler uma thread do T3",
-        "other": "Lendo uma thread do T3"
+        "inProgress": "Lendo uma thread do Up.computer",
+        "completed": "Leu uma thread do Up.computer",
+        "failed": "Falha ao ler uma thread do Up.computer",
+        "declined": "Recusou-se a ler uma thread do Up.computer",
+        "stopped": "Parou de ler uma thread do Up.computer",
+        "other": "Lendo uma thread do Up.computer"
       }
     ]
   ],
@@ -9214,12 +9214,12 @@
       "status",
       "select",
       {
-        "inProgress": "Enviando para uma thread do T3",
-        "completed": "Enviou para uma thread do T3",
-        "failed": "Falha ao enviar para uma thread do T3",
-        "declined": "Recusou-se a enviar para uma thread do T3",
-        "stopped": "Parou de enviar para uma thread do T3",
-        "other": "Enviando para uma thread do T3"
+        "inProgress": "Enviando para uma thread do Up.computer",
+        "completed": "Enviou para uma thread do Up.computer",
+        "failed": "Falha ao enviar para uma thread do Up.computer",
+        "declined": "Recusou-se a enviar para uma thread do Up.computer",
+        "stopped": "Parou de enviar para uma thread do Up.computer",
+        "other": "Enviando para uma thread do Up.computer"
       }
     ]
   ],
@@ -9228,12 +9228,12 @@
       "status",
       "select",
       {
-        "inProgress": "Aguardando uma thread do T3",
-        "completed": "Aguardou uma thread do T3",
-        "failed": "Falha ao aguardar uma thread do T3",
-        "declined": "Recusou-se a aguardar uma thread do T3",
-        "stopped": "Parou de aguardar uma thread do T3",
-        "other": "Aguardando uma thread do T3"
+        "inProgress": "Aguardando uma thread do Up.computer",
+        "completed": "Aguardou uma thread do Up.computer",
+        "failed": "Falha ao aguardar uma thread do Up.computer",
+        "declined": "Recusou-se a aguardar uma thread do Up.computer",
+        "stopped": "Parou de aguardar uma thread do Up.computer",
+        "other": "Aguardando uma thread do Up.computer"
       }
     ]
   ],
@@ -9270,12 +9270,12 @@
       "status",
       "select",
       {
-        "inProgress": "Interrompendo uma thread do T3",
-        "completed": "Pediu a interrupção de uma thread do T3",
-        "failed": "Falha ao interromper uma thread do T3",
-        "declined": "Recusou-se a interromper uma thread do T3",
-        "stopped": "Parou de interromper uma thread do T3",
-        "other": "Interrompendo uma thread do T3"
+        "inProgress": "Interrompendo uma thread do Up.computer",
+        "completed": "Pediu a interrupção de uma thread do Up.computer",
+        "failed": "Falha ao interromper uma thread do Up.computer",
+        "declined": "Recusou-se a interromper uma thread do Up.computer",
+        "stopped": "Parou de interromper uma thread do Up.computer",
+        "other": "Interrompendo uma thread do Up.computer"
       }
     ]
   ],
@@ -9928,12 +9928,12 @@
       "status",
       "select",
       {
-        "inProgress": "Atualizando os metadados da thread do T3",
-        "completed": "Atualizou os metadados da thread do T3",
-        "failed": "Falha ao atualizar os metadados da thread do T3",
-        "declined": "Recusou-se a atualizar os metadados da thread do T3",
-        "stopped": "Parou de atualizar os metadados da thread do T3",
-        "other": "Atualizando os metadados da thread do T3"
+        "inProgress": "Atualizando os metadados da thread do Up.computer",
+        "completed": "Atualizou os metadados da thread do Up.computer",
+        "failed": "Falha ao atualizar os metadados da thread do Up.computer",
+        "declined": "Recusou-se a atualizar os metadados da thread do Up.computer",
+        "stopped": "Parou de atualizar os metadados da thread do Up.computer",
+        "other": "Atualizando os metadados da thread do Up.computer"
       }
     ]
   ],

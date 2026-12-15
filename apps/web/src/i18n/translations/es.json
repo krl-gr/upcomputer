@@ -3234,7 +3234,7 @@
   "805d4132c9755233": "No se han comprobado las versiones. Vuelve a conectar el host y comprueba las versiones.",
   "ee8f10f9673d9aa2": "Actualización pendiente. Las herramientas requeridas se instalarán automáticamente la próxima vez que se usen. El host necesita acceso a la red; no se usa una instalación anterior como alternativa.",
   "97ecf466ac79272d": "Las herramientas requeridas se instalan automáticamente cuando hacen falta. Comprobar las versiones no instala ni inicia nada.",
-  "1bf04511a9854d3f": "El servidor T3 de este entorno elige las versiones de las herramientas del dispositivo para sí mismo y sus hosts SSH. Actualiza ese servidor para recibir versiones más recientes; actualizar solo el navegador o la app móvil no actualiza un servidor remoto.",
+  "1bf04511a9854d3f": "El servidor de Up.computer de este entorno elige las versiones de las herramientas del dispositivo para sí mismo y sus hosts SSH. Actualiza ese servidor para recibir versiones más recientes; actualizar solo el navegador o la app móvil no actualiza un servidor remoto.",
   "eb6ece736b73c30b": "No hay ningún firmante DPoP disponible para autorizar la solicitud al entorno.",
   "1cc3606699b32265": "No se pudo crear la prueba de autorización de la solicitud al entorno.",
   "80f2e896f90df81a": "El entorno no está conectado.",
@@ -4543,12 +4543,12 @@
       "status",
       "select",
       {
-        "inProgress": "Creando hilos de T3",
-        "completed": "Creó hilos de T3",
-        "failed": "No se pudo crear hilos de T3",
-        "declined": "Se rechazó crear hilos de T3",
-        "stopped": "Se dejó de crear hilos de T3",
-        "other": "Creando hilos de T3"
+        "inProgress": "Creando hilos de Up.computer",
+        "completed": "Creó hilos de Up.computer",
+        "failed": "No se pudo crear hilos de Up.computer",
+        "declined": "Se rechazó crear hilos de Up.computer",
+        "stopped": "Se dejó de crear hilos de Up.computer",
+        "other": "Creando hilos de Up.computer"
       }
     ]
   ],
@@ -4557,12 +4557,12 @@
       "status",
       "select",
       {
-        "inProgress": "Iniciando un hilo de T3",
-        "completed": "Inició un hilo de T3",
-        "failed": "No se pudo iniciar un hilo de T3",
-        "declined": "Se rechazó iniciar un hilo de T3",
-        "stopped": "Se dejó de iniciar un hilo de T3",
-        "other": "Iniciando un hilo de T3"
+        "inProgress": "Iniciando un hilo de Up.computer",
+        "completed": "Inició un hilo de Up.computer",
+        "failed": "No se pudo iniciar un hilo de Up.computer",
+        "declined": "Se rechazó iniciar un hilo de Up.computer",
+        "stopped": "Se dejó de iniciar un hilo de Up.computer",
+        "other": "Iniciando un hilo de Up.computer"
       }
     ]
   ],
@@ -4571,12 +4571,12 @@
       "status",
       "select",
       {
-        "inProgress": "Listando hilos de T3",
-        "completed": "Listó hilos de T3",
-        "failed": "No se pudo listar hilos de T3",
-        "declined": "Se rechazó listar hilos de T3",
-        "stopped": "Se dejó de listar hilos de T3",
-        "other": "Listando hilos de T3"
+        "inProgress": "Listando hilos de Up.computer",
+        "completed": "Listó hilos de Up.computer",
+        "failed": "No se pudo listar hilos de Up.computer",
+        "declined": "Se rechazó listar hilos de Up.computer",
+        "stopped": "Se dejó de listar hilos de Up.computer",
+        "other": "Listando hilos de Up.computer"
       }
     ]
   ],
@@ -4585,12 +4585,12 @@
       "status",
       "select",
       {
-        "inProgress": "Leyendo un hilo de T3",
-        "completed": "Leyó un hilo de T3",
-        "failed": "No se pudo leer un hilo de T3",
-        "declined": "Se rechazó leer un hilo de T3",
-        "stopped": "Se dejó de leer un hilo de T3",
-        "other": "Leyendo un hilo de T3"
+        "inProgress": "Leyendo un hilo de Up.computer",
+        "completed": "Leyó un hilo de Up.computer",
+        "failed": "No se pudo leer un hilo de Up.computer",
+        "declined": "Se rechazó leer un hilo de Up.computer",
+        "stopped": "Se dejó de leer un hilo de Up.computer",
+        "other": "Leyendo un hilo de Up.computer"
       }
     ]
   ],
@@ -4599,12 +4599,12 @@
       "status",
       "select",
       {
-        "inProgress": "Enviando a un hilo de T3",
-        "completed": "Envió a un hilo de T3",
-        "failed": "No se pudo enviar a un hilo de T3",
-        "declined": "Se rechazó enviar a un hilo de T3",
-        "stopped": "Se dejó de enviar a un hilo de T3",
-        "other": "Enviando a un hilo de T3"
+        "inProgress": "Enviando a un hilo de Up.computer",
+        "completed": "Envió a un hilo de Up.computer",
+        "failed": "No se pudo enviar a un hilo de Up.computer",
+        "declined": "Se rechazó enviar a un hilo de Up.computer",
+        "stopped": "Se dejó de enviar a un hilo de Up.computer",
+        "other": "Enviando a un hilo de Up.computer"
       }
     ]
   ],
@@ -4613,12 +4613,12 @@
       "status",
       "select",
       {
-        "inProgress": "Esperando a un hilo de T3",
-        "completed": "Esperó a un hilo de T3",
-        "failed": "No se pudo esperar a un hilo de T3",
-        "declined": "Se rechazó esperar a un hilo de T3",
-        "stopped": "Se dejó de esperar a un hilo de T3",
-        "other": "Esperando a un hilo de T3"
+        "inProgress": "Esperando a un hilo de Up.computer",
+        "completed": "Esperó a un hilo de Up.computer",
+        "failed": "No se pudo esperar a un hilo de Up.computer",
+        "declined": "Se rechazó esperar a un hilo de Up.computer",
+        "stopped": "Se dejó de esperar a un hilo de Up.computer",
+        "other": "Esperando a un hilo de Up.computer"
       }
     ]
   ],
@@ -4655,12 +4655,12 @@
       "status",
       "select",
       {
-        "inProgress": "Interrumpiendo un hilo de T3",
-        "completed": "Solicitó interrumpir un hilo de T3",
-        "failed": "No se pudo interrumpir un hilo de T3",
-        "declined": "Se rechazó interrumpir un hilo de T3",
-        "stopped": "Se dejó de interrumpir un hilo de T3",
-        "other": "Interrumpiendo un hilo de T3"
+        "inProgress": "Interrumpiendo un hilo de Up.computer",
+        "completed": "Solicitó interrumpir un hilo de Up.computer",
+        "failed": "No se pudo interrumpir un hilo de Up.computer",
+        "declined": "Se rechazó interrumpir un hilo de Up.computer",
+        "stopped": "Se dejó de interrumpir un hilo de Up.computer",
+        "other": "Interrumpiendo un hilo de Up.computer"
       }
     ]
   ],
@@ -5313,12 +5313,12 @@
       "status",
       "select",
       {
-        "inProgress": "Actualizando los metadatos del hilo de T3",
-        "completed": "Actualizó los metadatos del hilo de T3",
-        "failed": "No se pudo actualizar los metadatos del hilo de T3",
-        "declined": "Se rechazó actualizar los metadatos del hilo de T3",
-        "stopped": "Se dejó de actualizar los metadatos del hilo de T3",
-        "other": "Actualizando los metadatos del hilo de T3"
+        "inProgress": "Actualizando los metadatos del hilo de Up.computer",
+        "completed": "Actualizó los metadatos del hilo de Up.computer",
+        "failed": "No se pudo actualizar los metadatos del hilo de Up.computer",
+        "declined": "Se rechazó actualizar los metadatos del hilo de Up.computer",
+        "stopped": "Se dejó de actualizar los metadatos del hilo de Up.computer",
+        "other": "Actualizando los metadatos del hilo de Up.computer"
       }
     ]
   ],
@@ -5881,15 +5881,15 @@
   "40c8e225eed10ca7": "Actualizar una tarea programada",
   "0e50139ae52e8574": "Eliminar una tarea programada",
   "426e688beafeafb5": "Pedir un secreto",
-  "e449f4f02ffc13d1": "Crear hilos de T3",
-  "d12a9ccbfc2e15f6": "Iniciar un hilo de T3",
-  "08d8e58cc58c14b4": "Listar hilos de T3",
-  "d7a42697beea8344": "Leer un hilo de T3",
-  "180b79b9da4aa06e": "Enviar a un hilo de T3",
-  "08abb5e060ad88e0": "Esperar a un hilo de T3",
+  "e449f4f02ffc13d1": "Crear hilos de Up.computer",
+  "d12a9ccbfc2e15f6": "Iniciar un hilo de Up.computer",
+  "08d8e58cc58c14b4": "Listar hilos de Up.computer",
+  "d7a42697beea8344": "Leer un hilo de Up.computer",
+  "180b79b9da4aa06e": "Enviar a un hilo de Up.computer",
+  "08abb5e060ad88e0": "Esperar a un hilo de Up.computer",
   "6c0f36e93d8e8707": "Detener un flujo de trabajo",
   "ad9eee7524568002": "Actualizar esperas en segundo plano",
-  "c0731cbe49f59e5d": "Interrumpir un hilo de T3",
+  "c0731cbe49f59e5d": "Interrumpir un hilo de Up.computer",
   "c2df5bdda884d8bc": "Traspasar el hilo a un worktree de git",
   "d27ed5407327d529": "Obtener el estado del worktree del hilo",
   "fc504215ae399b8d": "Obtener el estado del navegador de vista previa",
@@ -5936,7 +5936,7 @@
   "b8f026420851a65e": "Buscar en el contenido de los hilos",
   "5f92fd5ae0997594": "Leer las transferencias de hilos",
   "51dba0dc3fafe4af": "Organizar un hilo",
-  "85c32b1bc970c445": "Actualizar los metadatos del hilo de T3",
+  "85c32b1bc970c445": "Actualizar los metadatos del hilo de Up.computer",
   "bfe15d7f26aa7012": "Listar ramas del espacio de trabajo",
   "509b376752a0aaac": "Listar pestañas de vista previa",
   "289a225a6b746ff3": "Cerrar una pestaña de vista previa",
@@ -9832,7 +9832,7 @@
     ["serverVersion"],
     ", pero este escritorio tiene la ",
     ["appVersion"],
-    ", y ese servidor no pudo aceptar su emparejamiento. Reinicia el servidor T3 en ",
+    ", y ese servidor no pudo aceptar su emparejamiento. Reinicia el servidor de Up.computer en ",
     ["label"],
     " para que ejecute la ",
     ["appVersion"],
@@ -17222,7 +17222,7 @@
   "20f3cb39c1f669d7": "No se pudo desactivar el proveedor ACP",
   "47d6ece51d3ebbb2": "No se pudo cerrar sesión en el agente ACP",
   "d625821545e3ae43": "Sesiones nativas",
-  "5b54f640c4dd8110": "Reanuda las conversaciones del agente como hilos de T3.",
+  "5b54f640c4dd8110": "Reanuda las conversaciones del agente como hilos de Up.computer.",
   "e516960215bf709e": "Añade un proyecto antes de importar sesiones.",
   "8b3cdd5bc557db66": "Cerrando sesión",
   "5271f62a8c9e39ef": "Cerrar sesión",
@@ -18339,7 +18339,7 @@
   "e2ac02a6e1c73828": ["No se pudo enviar ", ["signal"], "."],
   "ce6972cd8f367f64": ["No se pudo enviar ", ["signal"]],
   "ffdd21efa04271ce": "El proceso ya terminó",
-  "287c15e8d6e5a52e": "El proceso no es hijo del servidor de T3. Puede que ya haya terminado.",
+  "287c15e8d6e5a52e": "El proceso no es hijo del servidor de Up.computer. Puede que ya haya terminado.",
   "ed33043f6024489c": "Conecta un entorno para ver el diagnóstico.",
   "09dcfad3da6317c4": "Comprobando el acceso al diagnóstico…",
   "3eb589386105b027": "Procesos activos",
@@ -18353,7 +18353,7 @@
   "d489f6ab9a0ef0cd": "Historial de recursos",
   "2f19f17367b3ab23": "Actualizar historial de recursos",
   "cb4cf9fd738f6d4d": "Tiempo de CPU",
-  "7a53718217a58fde": "Tiempo de CPU activo aproximado del proceso raíz del servidor de T3 y sus descendientes en la ventana seleccionada. Solo aumenta mientras los procesos muestreados usan CPU, y las muestras antiguas salen a medida que avanza la ventana.",
+  "7a53718217a58fde": "Tiempo de CPU activo aproximado del proceso raíz del servidor de Up.computer y sus descendientes en la ventana seleccionada. Solo aumenta mientras los procesos muestreados usan CPU, y las muestras antiguas salen a medida que avanza la ventana.",
   "683c45c1912cd9de": "Muestras",
   "c3b9d0afcb711282": "Muestras de procesos que el servidor guarda en memoria. El servidor solo toma muestras mientras el diagnóstico está abierto, y se reinician cuando el servidor se reinicia.",
   "6fc1033f8bf7f4ed": "Intervalo",
@@ -19080,7 +19080,7 @@
   "02731ece3dba1124": "Comparte un hilo con un invitado que lo ve en directo en un navegador y envía mensajes que tú apruebas. Inicia sesión en UpComputer Connect para usar enlaces de invitado.",
   "8d64869059ad6f90": "Enlaces de invitado",
   "1c1929d5704758d3": "Entornos vinculados",
-  "c0cc3e808d25265e": "Ejecuta flujos de trabajo de varios pasos a partir de archivos en la carpeta workflows del directorio T3 de este servidor. Ábrelos desde la paleta de comandos. Mientras está desactivado, no se ejecuta nada de esa carpeta; las ejecuciones esperan hasta que se vuelva a activar.",
+  "c0cc3e808d25265e": "Ejecuta flujos de trabajo de varios pasos a partir de archivos en la carpeta workflows del directorio de Up.computer de este servidor. Ábrelos desde la paleta de comandos. Mientras está desactivado, no se ejecuta nada de esa carpeta; las ejecuciones esperan hasta que se vuelva a activar.",
   "b43641ed4dc3539a": "Flujos de trabajo",
   "1740c3938dd7faa9": "Cuántas ejecuciones omitidas conserva cada flujo de trabajo en su historial. Las ejecuciones omitidas más antiguas se eliminan; las que hicieron algo se conservan siempre.",
   "a8db80235fa5f820": "Restablecer las ejecuciones omitidas conservadas al valor predeterminado",
@@ -19091,7 +19091,7 @@
   "e7d14d18ebe1f2af": "Los agentes acceden a los servidores MCP HTTP a través de Up.computer, que inicia sesión por ellos y mantiene el inicio de sesión fuera de la configuración del agente. Los servidores con sesión iniciada en otro sitio vuelven a iniciarla aquí. Los hilos abiertos cambian cuando su agente se reinicia.",
   "889c35cc22f62748": "Pasarela MCP",
   "a9a30551ce8c448f": "Hosts de dispositivos Simlock",
-  "f65f59d8e9cfb2b2": "En un Mac, clona los nuevos worktrees desde un checkout en caché en la carpeta de inicio de T3 en lugar de escribir cada archivo. Usa el checkout normal de Git cuando no puede. Al desactivarlo se elimina la caché.",
+  "f65f59d8e9cfb2b2": "En un Mac, clona los nuevos worktrees desde un checkout en caché en la carpeta de inicio de Up.computer en lugar de escribir cada archivo. Usa el checkout normal de Git cuando no puede. Al desactivarlo se elimina la caché.",
   "eaa192350a5a77de": "Checkout rápido de worktrees",
   "c883c4e2a030429c": "Las máquinas seleccionadas usan distintos modos de comentarios de agentes.",
   "81db114dcfa23e26": "Comentarios de agentes",
@@ -20166,7 +20166,7 @@
   "400a0f9306c4cf67": "Renderizador",
   "c087e1da0dc9378b": "Utilidad de Electron",
   "3cbac41eddac50a5": "Monitor",
-  "3f6539accf0861f8": "Proceso de T3",
+  "3f6539accf0861f8": "Proceso de Up.computer",
   "addc78bb457301d6": "Bytes de almacenamiento",
   "dbcb24b060cb8669": "Bytes lógicos",
   "002cdca641ce0cb6": "Todos los bytes de E/S",
@@ -20299,7 +20299,7 @@
   "cd6fd6913adfa373": "Recuento",
   "4d05417a58dd4fc2": "Aún no se ha registrado E/S instrumentada de la aplicación.",
   "ca04162de1fbce83": "Actualizar instantánea de telemetría",
-  "b55506639d347e4e": "Huella del sistema de T3",
+  "b55506639d347e4e": "Huella del sistema de Up.computer",
   "68adbf70a881158a": "Contadores nativos en vivo del servidor, los proveedores, las terminales, los procesos de escritorio y el propio monitor.",
   "d8aa38c63052c605": "Reintentar monitor",
   "1486685f8451aff4": "Estado del host",
@@ -21845,7 +21845,7 @@
   "4d6851557ad60082": "Cambios sin commit",
   "768b9a26068535b1": "Archivos con seguimiento editados",
   "80efb3b748eec039": [["counts"], " en todas las máquinas"],
-  "eca355e1dba70e5d": "Carpeta donde se crean los nuevos worktrees, en cualquier unidad, como D:\\worktrees o ~/worktrees. Los worktrees existentes se quedan donde están. Déjalo vacío para usar la carpeta de inicio de T3.",
+  "eca355e1dba70e5d": "Carpeta donde se crean los nuevos worktrees, en cualquier unidad, como D:\\worktrees o ~/worktrees. Los worktrees existentes se quedan donde están. Déjalo vacío para usar la carpeta de inicio de Up.computer.",
   "d8db23c37e3b4683": "Restablecer la ubicación de los worktrees al valor predeterminado",
   "06488e13efb35ebc": "Ubicación de los worktrees",
   "95e2dbc011342486": ["Reducir ", ["label"]],
