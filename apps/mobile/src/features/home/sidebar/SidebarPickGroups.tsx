@@ -20,7 +20,7 @@ import { ThreadSwipeable } from "../thread-swipe-actions";
 import { SidebarGroupHeader } from "./SidebarGroupHeader";
 import { toggleSidebarGroup, useSidebarGroupsOpen } from "./sidebarGroupsOpen";
 import { previewProjects } from "./sidebarListItems";
-import { useSidebarSurface } from "./sidebarSurface";
+import { useSelectedRowColor, useSidebarSurface } from "./sidebarSurface";
 
 export interface SidebarComputer {
   readonly environmentId: EnvironmentId;
@@ -46,6 +46,7 @@ function PickRow(props: {
 }) {
   const ripple = useResolveClassNames("bg-subtle-strong");
   const sidebar = useSidebarSurface();
+  const selectedColor = useSelectedRowColor();
   return (
     <Pressable
       accessibilityRole="button"
@@ -61,12 +62,12 @@ function PickRow(props: {
         sidebar
           ? !props.selected && "bg-drawer active:bg-thread-hover"
           : props.selected
-            ? "bg-thread-selected"
+            ? !selectedColor && "bg-thread-selected"
             : Platform.OS === "android"
               ? "bg-screen"
               : "bg-screen active:bg-row-hover",
       )}
-      style={sidebar && props.selected ? { backgroundColor: sidebar.selectedColor } : undefined}
+      style={props.selected && selectedColor ? { backgroundColor: selectedColor } : undefined}
     >
       <View className="w-[22px] items-center">{props.leading}</View>
       <Text className="min-w-0 flex-1 text-base text-foreground" numberOfLines={1}>

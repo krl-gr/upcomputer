@@ -45,7 +45,7 @@ import { threadCanArchive } from "../threadArchive";
 import { NoProjectIcon } from "./NoProjectIcon";
 import { sidebarThreadMenuActions } from "./sidebarThreadMenu";
 import { sidebarThreadStatusWord } from "./sidebarThreadStatus";
-import { useSidebarSurface } from "./sidebarSurface";
+import { useSelectedRowColor, useSidebarSurface } from "./sidebarSurface";
 
 export interface SidebarThreadRowActions {
   readonly onSelect: (thread: EnvironmentThreadShell) => void;
@@ -100,6 +100,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
   const { width: windowWidth } = useWindowDimensions();
   const { colors } = useControlTheme();
   const sidebar = useSidebarSurface();
+  const selectedColor = useSelectedRowColor();
   const { thread, actions } = props;
   const runCounts = useThreadRunCounts(thread.environmentId, thread.id);
   const dormant = useSwipeRowDormant(props.activationKey);
@@ -241,10 +242,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
         sidebar
           ? cn("mx-2 rounded-xl", !props.selected && "bg-drawer")
           : props.selected
-            ? "bg-thread-selected"
+            ? cn(!selectedColor && "bg-thread-selected")
             : "bg-screen"
       }
-      style={sidebar && props.selected ? { backgroundColor: sidebar.selectedColor } : undefined}
+      style={props.selected && selectedColor ? { backgroundColor: selectedColor } : undefined}
       accessibilityRole="button"
       accessibilityState={{ selected: props.selected }}
       accessibilityLabel={[
