@@ -18,6 +18,7 @@ import { useWorkspaceState } from "../../state/workspace";
 import { SidebarGroupHeader } from "../home/sidebar/SidebarGroupHeader";
 import { toggleSidebarGroup, useSidebarGroupsOpen } from "../home/sidebar/sidebarGroupsOpen";
 import { ThreadSwipeable } from "../home/thread-swipe-actions";
+import { useSidebarSurface } from "../home/sidebar/sidebarSurface";
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
 import { useSelectWorkspaceTab } from "../layout/workspace/useSelectWorkspaceTab";
 import { ThreadRunCountNumbers, useThreadRunCounts } from "../tasks/ThreadRunCounts";
@@ -129,6 +130,7 @@ function BotRow(props: {
   const selectTab = useSelectWorkspaceTab();
   const { width } = useWindowDimensions();
   const { colors } = useControlTheme();
+  const sidebar = useSidebarSurface();
   const { bot } = props;
   const status = botStatusOf(bot, props.shell);
   const runCounts = useThreadRunCounts(props.environmentId, bot.threadId);
@@ -155,7 +157,7 @@ function BotRow(props: {
     <ThreadSwipeable
       dormant={false}
       threadKey={`bot:${props.environmentId}:${bot.agent.id}`}
-      backgroundColor={colors["--color-screen"]}
+      backgroundColor={colors[sidebar ? "--color-drawer" : "--color-screen"]}
       compactActions
       fullSwipeAction="primary"
       fullSwipeWidth={width - 32}
@@ -206,9 +208,17 @@ function BotRow(props: {
               openChat();
             }}
             className={cn(
-              "min-h-[48px] flex-row items-center gap-3 px-5 py-2",
-              props.selected ? "bg-thread-selected" : "bg-screen active:bg-row-hover",
+              "min-h-[48px] flex-row items-center gap-3 py-2",
+              sidebar
+                ? cn("mx-2 rounded-xl px-3", !props.selected && "bg-drawer active:bg-thread-hover")
+                : cn(
+                    "px-5",
+                    props.selected ? "bg-thread-selected" : "bg-screen active:bg-row-hover",
+                  ),
             )}
+            style={
+              sidebar && props.selected ? { backgroundColor: sidebar.selectedColor } : undefined
+            }
           >
             <View className="w-[22px] items-center justify-center">
               <BotCharacter

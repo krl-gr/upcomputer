@@ -45,6 +45,7 @@ import { threadCanArchive } from "../threadArchive";
 import { NoProjectIcon } from "./NoProjectIcon";
 import { sidebarThreadMenuActions } from "./sidebarThreadMenu";
 import { sidebarThreadStatusWord } from "./sidebarThreadStatus";
+import { useSidebarSurface } from "./sidebarSurface";
 
 export interface SidebarThreadRowActions {
   readonly onSelect: (thread: EnvironmentThreadShell) => void;
@@ -98,6 +99,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
   const navigation = useNavigation();
   const { width: windowWidth } = useWindowDimensions();
   const { colors } = useControlTheme();
+  const sidebar = useSidebarSurface();
   const { thread, actions } = props;
   const runCounts = useThreadRunCounts(thread.environmentId, thread.id);
   const dormant = useSwipeRowDormant(props.activationKey);
@@ -233,9 +235,16 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
     : "text-foreground-tertiary";
   const row = (close: () => void) => (
     <RowPressable
-      interactionClassName="bg-row-hover"
+      interactionClassName={sidebar ? "bg-thread-hover" : "bg-row-hover"}
       interactionOpacity={props.selected ? 0 : 1}
-      className={props.selected ? "bg-thread-selected" : "bg-screen"}
+      className={
+        sidebar
+          ? cn("mx-2 rounded-xl", !props.selected && "bg-drawer")
+          : props.selected
+            ? "bg-thread-selected"
+            : "bg-screen"
+      }
+      style={sidebar && props.selected ? { backgroundColor: sidebar.selectedColor } : undefined}
       accessibilityRole="button"
       accessibilityState={{ selected: props.selected }}
       accessibilityLabel={[
@@ -253,7 +262,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
         actions.onSelect(thread);
       }}
     >
-      <View className="min-h-[48px] flex-row items-center gap-3 px-5 py-2.5">
+      <View
+        className={cn("min-h-[48px] flex-row items-center gap-3 py-2.5", sidebar ? "px-3" : "px-5")}
+      >
         {projectIcons === null ? null : projectIcons.showScratchIcon ? (
           <NoProjectIcon size={PROJECT_ICON_SIZE} />
         ) : projectIcons.visibleProjects.length > 0 ? (
@@ -311,7 +322,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
       <ThreadSwipeable
         dormant={dormant}
         threadKey={`${thread.environmentId}:${thread.id}`}
-        backgroundColor={colors["--color-screen"]}
+        backgroundColor={colors[sidebar ? "--color-drawer" : "--color-screen"]}
         compactActions
         enableTrackpadSwipe
         fullSwipeAction="primary"

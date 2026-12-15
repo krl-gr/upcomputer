@@ -20,6 +20,7 @@ import { ThreadSwipeable } from "../thread-swipe-actions";
 import { SidebarGroupHeader } from "./SidebarGroupHeader";
 import { toggleSidebarGroup, useSidebarGroupsOpen } from "./sidebarGroupsOpen";
 import { previewProjects } from "./sidebarListItems";
+import { useSidebarSurface } from "./sidebarSurface";
 
 export interface SidebarComputer {
   readonly environmentId: EnvironmentId;
@@ -44,6 +45,7 @@ function PickRow(props: {
   readonly trailing?: ReactNode;
 }) {
   const ripple = useResolveClassNames("bg-subtle-strong");
+  const sidebar = useSidebarSurface();
   return (
     <Pressable
       accessibilityRole="button"
@@ -56,12 +58,15 @@ function PickRow(props: {
         // Material's navigation drawer marks the picked row with a full pill.
         "mx-2 min-h-[48px] flex-row items-center gap-3 px-3 py-2.5",
         Platform.OS === "android" ? "overflow-hidden rounded-full" : "rounded-xl",
-        props.selected
-          ? "bg-thread-selected"
-          : Platform.OS === "android"
-            ? "bg-screen"
-            : "bg-screen active:bg-row-hover",
+        sidebar
+          ? !props.selected && "bg-drawer active:bg-thread-hover"
+          : props.selected
+            ? "bg-thread-selected"
+            : Platform.OS === "android"
+              ? "bg-screen"
+              : "bg-screen active:bg-row-hover",
       )}
+      style={sidebar && props.selected ? { backgroundColor: sidebar.selectedColor } : undefined}
     >
       <View className="w-[22px] items-center">{props.leading}</View>
       <Text className="min-w-0 flex-1 text-base text-foreground" numberOfLines={1}>
@@ -149,6 +154,7 @@ export function SidebarProjectsGroup(props: {
   const navigation = useNavigation();
   const { width } = useWindowDimensions();
   const { colors } = useControlTheme();
+  const sidebar = useSidebarSurface();
   const open = useSidebarGroupsOpen().projects;
   const picked = props.projects.find((project) => project.key === props.selectedKey);
   const shown = previewProjects(props.projects, props.selectedKey);
@@ -220,7 +226,7 @@ export function SidebarProjectsGroup(props: {
                 key={key}
                 dormant={false}
                 threadKey={`project:${key}`}
-                backgroundColor={colors["--color-screen"]}
+                backgroundColor={colors[sidebar ? "--color-drawer" : "--color-screen"]}
                 compactActions
                 fullSwipeAction="primary"
                 fullSwipeWidth={width - 32}
