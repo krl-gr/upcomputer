@@ -15,7 +15,9 @@ import * as NodeURL from "node:url";
 
 import {
   BRANDING_REGISTRY,
+  findLocaleT3Leftovers,
   isCopyFile,
+  isLocaleCatalog,
   listTrackedFiles,
   rebrandLine,
   UPCOMPUTER_POSTHOG_PROJECT_KEY_SHA256,
@@ -79,6 +81,15 @@ export function findBrandingProblems(
         problems.push(`${path}:${index + 1}: T3 copy; run node scripts/apply-branding.ts`);
       }
     });
+  }
+
+  for (const path of trackedFiles.filter(isLocaleCatalog)) {
+    const text = read(path);
+    const english = read(NodePath.posix.join(NodePath.posix.dirname(path), "en.json"));
+    if (text === undefined || english === undefined) continue;
+    for (const key of findLocaleT3Leftovers(JSON.parse(text), JSON.parse(english))) {
+      problems.push(`${path}: "${key}" says T3 where English does not; translate it by hand`);
+    }
   }
 
   return problems;
