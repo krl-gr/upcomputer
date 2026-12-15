@@ -36,9 +36,13 @@ export function PullRequestReadStatus(props: {
   ) : null;
 }
 
-export function PullRequestConflictBadge(props: { readonly surfaceClassName: string }) {
+export function PullRequestConflictBadge(props: {
+  readonly surfaceClassName: string;
+  readonly surfaceColor?: string;
+}) {
   const { color } = useResolveClassNames("text-danger-foreground");
-  const { color: surface } = useResolveClassNames(props.surfaceClassName);
+  const resolvedSurface = useResolveClassNames(props.surfaceClassName).color;
+  const surface = props.surfaceColor ?? resolvedSurface;
   return (
     <View pointerEvents="none" className="absolute -right-1 -bottom-1">
       <IconAlertTriangle size={15} strokeWidth={2.5} color={surface} fill={surface} />

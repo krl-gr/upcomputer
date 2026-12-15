@@ -8,6 +8,7 @@ import { SymbolView } from "../../components/ui/AppSymbol";
 import { Menu } from "../../components/ui/Menu";
 import type { MenuProps } from "../../components/ui/Menu.types";
 import { cn } from "../../lib/cn";
+import { useSidebarSurface } from "../home/sidebar/sidebarSurface";
 import { RelativeTime } from "../../components/RelativeTime";
 import {
   selectedThreadRowColors,
@@ -65,6 +66,8 @@ export const PullRequestListRow = memo(
     readonly onAction: (item: EnvironmentPullRequestListEntry, action: string) => void;
   }) {
     const { item } = props;
+    const sidebarSelected = useSidebarSurface()?.selectedColor;
+    const selectedColor = props.selected ? sidebarSelected : undefined;
     const foreground = props.selected
       ? selectedThreadRowColors.foregroundClassName
       : props.sidebar
@@ -142,13 +145,19 @@ export const PullRequestListRow = memo(
             accessibilityHint={gt`Double tap to open. Touch and hold for quick actions.`}
             onPress={() => props.onSelect(item)}
             disabled={props.busy}
-            style={props.sidebar ? THREAD_LIST_V2_SIDEBAR_ROW_STYLE : undefined}
+            style={
+              props.sidebar
+                ? selectedColor
+                  ? { ...THREAD_LIST_V2_SIDEBAR_ROW_STYLE, backgroundColor: selectedColor }
+                  : THREAD_LIST_V2_SIDEBAR_ROW_STYLE
+                : undefined
+            }
             className={cn(
               "flex-row gap-3 overflow-hidden",
               !props.sidebar && "px-4 active:bg-row-hover",
-              props.sidebar && "bg-drawer",
+              props.sidebar && !selectedColor && "bg-drawer",
               props.sidebar && !props.selected && "active:bg-thread-hover",
-              props.selected && "bg-thread-selected",
+              props.selected && !selectedColor && "bg-thread-selected",
               props.busy && "opacity-50",
             )}
           >
@@ -156,6 +165,7 @@ export const PullRequestListRow = memo(
               <SymbolView name={status.icon} size={20} tintColorClassName={status.tint} />
               {conflict ? (
                 <PullRequestConflictBadge
+                  surfaceColor={selectedColor}
                   surfaceClassName={
                     props.selected
                       ? "text-thread-selected"
