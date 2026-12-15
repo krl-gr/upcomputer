@@ -116,6 +116,17 @@ describe("Up.computer theme", () => {
     expect(pinned.readAppearanceModePreference(UPCOMPUTER_THEME.id)).toBe("dark");
   });
 
+  it("shows upstream's T3 Chat theme as Berry and keeps saved t3-chat choices", async () => {
+    expect(T3_CHAT_THEME).toMatchObject({ id: "t3-chat", label: "Berry" });
+    for (const stored of ["t3-chat", "t3-chat-dark"]) {
+      vi.resetModules();
+      const hook = await loadThemeHook({ "t3code:theme": stored });
+      const theme = hook.readThemePreference();
+      expect(theme).toBe(stored);
+      expect(getThemeDefinition(theme)).toBe(T3_CHAT_THEME);
+    }
+  });
+
   it("defines every role in canonical OKLCH for light and dark", () => {
     expect(getThemeModes(UPCOMPUTER_THEME)).toEqual(["light", "dark"]);
     for (const mode of ["light", "dark"] as const) {
