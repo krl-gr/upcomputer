@@ -7,6 +7,7 @@ import { RelativeTime } from "../../components/RelativeTime";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 import { cn } from "../../lib/cn";
+import { useSidebarSurface } from "../home/sidebar/sidebarSurface";
 import { ListRowLabel } from "../pull-requests/PullRequestListRow";
 import { PullRequestAvatar } from "../pull-requests/PullRequestPresentation";
 import {
@@ -24,6 +25,8 @@ export const IssueListRow = memo(function IssueListRow(props: {
 }) {
   const gt = useGT();
   const { item } = props;
+  const sidebarSelected = useSidebarSurface()?.selectedColor;
+  const selectedColor = props.selected ? sidebarSelected : undefined;
   const foreground = props.selected
     ? selectedThreadRowColors.foregroundClassName
     : props.sidebar
@@ -59,13 +62,19 @@ export const IssueListRow = memo(function IssueListRow(props: {
           .filter(Boolean)
           .join(", ")}
         onPress={() => props.onSelect(item)}
-        style={props.sidebar ? THREAD_LIST_V2_SIDEBAR_ROW_STYLE : undefined}
+        style={
+          props.sidebar
+            ? selectedColor
+              ? { ...THREAD_LIST_V2_SIDEBAR_ROW_STYLE, backgroundColor: selectedColor }
+              : THREAD_LIST_V2_SIDEBAR_ROW_STYLE
+            : undefined
+        }
         className={cn(
           "flex-row gap-3 overflow-hidden",
           !props.sidebar && "px-4 active:bg-row-hover",
-          props.sidebar && "bg-drawer",
+          props.sidebar && !selectedColor && "bg-drawer",
           props.sidebar && !props.selected && "active:bg-thread-hover",
-          props.selected && "bg-thread-selected",
+          props.selected && !selectedColor && "bg-thread-selected",
         )}
       >
         <View className={cn("self-start", props.sidebar ? "pt-0.5" : "pt-2.5")}>
