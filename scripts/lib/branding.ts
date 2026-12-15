@@ -62,9 +62,14 @@ const CLI_ENV_ALIAS_RULE: CopyRule = {
 const isCliFile = (path: string): boolean =>
   path.startsWith("apps/server/src/cli/") && !path.endsWith(".test.ts");
 
-/** T3 standing alone for the app in the iPhone app's copy ("Open T3", "T3 Account"); T3 Chat is another product. */
+/**
+ * T3 standing alone for the app in the iPhone app's copy ("Open T3", "T3 Account"); T3 Chat is
+ * another product. A backtick counts only as the start of a GT message (`` gt`T3 Account` ``,
+ * `` msg({ context })`T3` ``, `` part`T3` ``); other template literals starting with T3 stay.
+ */
 const MOBILE_PRODUCT_RULE: CopyRule = {
-  pattern: /(?<![\w./@$'`-]|"(?=T3"))T3(?=[\s,;:!?"`]|'s\b|\.(?!\w)|$)(?! Chat\b)/g,
+  pattern:
+    /(?<![\w./@$'-]|(?<!\b(?:gt|msg|part)|\))`|"(?=T3"))T3(?=[\s,;:!?"`]|'s\b|\.(?!\w)|$)(?! Chat\b)/g,
   replacement: "Up.computer",
 };
 
