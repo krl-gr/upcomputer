@@ -142,8 +142,8 @@ const COPY_ROOTS = [
 
 const COPY_EXTENSIONS = /\.(ts|tsx|mjs|cjs|js|html|md)$/;
 
-/** The web and iPhone apps' UI translations (gt catalogs), in every language. */
-const TRANSLATION_FILE = /^apps\/(web|mobile)\/src\/i18n\/translations\/[\w-]+\.json$/;
+/** The web, desktop and iPhone apps' UI translations (gt catalogs), in every language. */
+const TRANSLATION_FILE = /^apps\/(web|mobile|desktop)\/src\/i18n\/translations\/[\w-]+\.json$/;
 
 /**
  * User docs, on top of the copy rules: the home directory, the hosted app, the
@@ -282,23 +282,26 @@ export function isLocaleCatalog(path: string): boolean {
 }
 
 // T3 as a word in any script ("T3-Team", "équipe T3", "T3 팀"), not inside T3CODE_HOME.
-const T3_WORD = /(?<![A-Za-z0-9])t3(?![A-Za-z0-9])/i;
+const T3_WORD = /(?<![A-Za-z0-9])t3(?![A-Za-z0-9])/gi;
 // T3 Chat is another product, linked by name in every language ("T3-Chat-Konto").
 const T3_CHAT = /(?<![A-Za-z0-9])t3[ -]?chat\b/gi;
 
-const saysT3 = (message: unknown): boolean =>
-  T3_WORD.test(JSON.stringify(message ?? "").replace(T3_CHAT, ""));
+// Counted, so "T3 home" next to a kept `npx t3` command still shows up.
+const countT3 = (message: unknown): number =>
+  JSON.stringify(message ?? "")
+    .replace(T3_CHAT, "")
+    .split(T3_WORD).length - 1;
 
 /**
- * Keys of a translated catalog that still say T3 where their English source does not. The
- * phrase rules only match English, so locale compounds need this check and a fix by hand.
+ * Keys of a translated catalog that say T3 more often than their English source. The phrase
+ * rules only match English, so locale compounds need this check and a fix by hand.
  */
 export function findLocaleT3Leftovers(
   catalog: Readonly<Record<string, unknown>>,
   english: Readonly<Record<string, unknown>>,
 ): ReadonlyArray<string> {
   return Object.entries(catalog)
-    .filter(([key, message]) => saysT3(message) && !saysT3(english[key]))
+    .filter(([key, message]) => countT3(message) > countT3(english[key]))
     .map(([key]) => key);
 }
 

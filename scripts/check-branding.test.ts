@@ -82,11 +82,45 @@ describe("check-branding", () => {
       problem.startsWith("apps/web/src/i18n/"),
     );
     expect(leftovers).toEqual([
-      'apps/web/src/i18n/translations/de.json: "team" says T3 where English does not; translate it by hand',
-      'apps/web/src/i18n/translations/de.json: "tunnels" says T3 where English does not; translate it by hand',
-      'apps/web/src/i18n/translations/de.json: "thread" says T3 where English does not; translate it by hand',
-      'apps/web/src/i18n/translations/fr.json: "team" says T3 where English does not; translate it by hand',
-      'apps/web/src/i18n/translations/ko.json: "team" says T3 where English does not; translate it by hand',
+      'apps/web/src/i18n/translations/de.json: "team" says T3 more often than English; translate it by hand',
+      'apps/web/src/i18n/translations/de.json: "tunnels" says T3 more often than English; translate it by hand',
+      'apps/web/src/i18n/translations/de.json: "thread" says T3 more often than English; translate it by hand',
+      'apps/web/src/i18n/translations/fr.json: "team" says T3 more often than English; translate it by hand',
+      'apps/web/src/i18n/translations/ko.json: "team" says T3 more often than English; translate it by hand',
+    ]);
+  });
+
+  it("reports desktop translations that say T3 more often than English, next to a t3 command", () => {
+    const root = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "upc-branding-"));
+    temporaryDirectories.push(root);
+    const catalogs = NodePath.join(root, "apps/desktop/src/i18n/translations");
+    NodeFS.mkdirSync(catalogs, { recursive: true });
+    const write = (locale: string, messages: Record<string, unknown>) =>
+      NodeFS.writeFileSync(NodePath.join(catalogs, `${locale}.json`), JSON.stringify(messages));
+    write("en", {
+      home: "This Up.computer home is unavailable",
+      command: "Use `npx t3@latest` with the service's Up.computer home.",
+      tools: "Use at your own risk. T3 Tools' liability is limited.",
+    });
+    write("de", {
+      home: "Dieses T3-Home ist nicht verfügbar",
+      command: "Verwende `npx t3@latest` mit dem T3-Home des Dienstes.",
+      tools: "Nutzung auf eigenes Risiko. Die Haftung von T3 Tools ist beschränkt.",
+    });
+    write("sv", {
+      home: "Den här Up.computer-hemkatalogen är inte tillgänglig",
+      command: "Använd `npx t3@latest` med tjänstens Up.computer-hemkatalog.",
+    });
+
+    const paths = ["en", "de", "sv"].map(
+      (locale) => `apps/desktop/src/i18n/translations/${locale}.json`,
+    );
+    const leftovers = findBrandingProblems(root, paths).filter((problem) =>
+      problem.startsWith("apps/desktop/src/i18n/"),
+    );
+    expect(leftovers).toEqual([
+      'apps/desktop/src/i18n/translations/de.json: "home" says T3 more often than English; translate it by hand',
+      'apps/desktop/src/i18n/translations/de.json: "command" says T3 more often than English; translate it by hand',
     ]);
   });
 });

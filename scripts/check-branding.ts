@@ -88,7 +88,7 @@ export function findBrandingProblems(
     const english = read(NodePath.posix.join(NodePath.posix.dirname(path), "en.json"));
     if (text === undefined || english === undefined) continue;
     for (const key of findLocaleT3Leftovers(JSON.parse(text), JSON.parse(english))) {
-      problems.push(`${path}: "${key}" says T3 where English does not; translate it by hand`);
+      problems.push(`${path}: "${key}" says T3 more often than English; translate it by hand`);
     }
   }
 
