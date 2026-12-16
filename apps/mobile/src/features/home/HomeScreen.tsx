@@ -120,6 +120,7 @@ import {
   useWorkspaceTabsSelector,
 } from "../layout/workspace/WorkspaceTabsContext";
 import { deriveHomeEmptyState } from "./home-empty-state";
+import { useOfflineHomeEmptyState } from "./useOfflineHomeEmptyState";
 import { useWithoutBotChats } from "../bots/botsData";
 import { sidebarListItemsAreEqual, type SidebarListItem } from "./sidebar/sidebarListItems";
 import { useChatsSidebarList } from "./sidebar/useChatsSidebarList";
@@ -881,7 +882,10 @@ export function HomeScreen(props: HomeScreenProps) {
     props.selectedEnvironmentId === null
       ? null
       : (environmentLabelsById.get(props.selectedEnvironmentId) ?? "this environment");
-  const emptyState = deriveHomeEmptyState(props.catalogState, props.projects.length, m);
+  const emptyState = useOfflineHomeEmptyState(
+    deriveHomeEmptyState(props.catalogState, props.projects.length, m),
+    props.catalogState,
+  );
   const bottomNotice = (
     <ThreadUndoNotice
       visible={props.visible}
@@ -892,7 +896,10 @@ export function HomeScreen(props: HomeScreenProps) {
   );
 
   // Without threads the groups still list projects and bots, so only a missing computer empties it.
-  if (!hasAnyThreads && (emptyState.showsAddEnvironment || emptyState.loading)) {
+  if (
+    !hasAnyThreads &&
+    (emptyState.showsAddEnvironment || emptyState.loading || emptyState.retry)
+  ) {
     return (
       <View className={containerClassName}>
         <ScreenContent surface={sidebarSurface ? "drawer" : "screen"}>
@@ -913,8 +920,17 @@ export function HomeScreen(props: HomeScreenProps) {
               <EmptyState
                 title={emptyState.title}
                 detail={emptyState.detail}
-                actionLabel={emptyState.showsAddEnvironment ? gt`Add environment` : undefined}
-                onAction={emptyState.showsAddEnvironment ? props.onAddConnection : undefined}
+                actionLabel={
+                  emptyState.retry
+                    ? gt`Retry`
+                    : emptyState.showsAddEnvironment
+                      ? gt`Add environment`
+                      : undefined
+                }
+                onAction={
+                  emptyState.retry ??
+                  (emptyState.showsAddEnvironment ? props.onAddConnection : undefined)
+                }
                 action={
                   Platform.OS === "android" && emptyState.showsAddEnvironment ? (
                     <FloatingActionButton

@@ -35,7 +35,7 @@ import { useCompactWorkspaceTabs, useSystemWorkspaceTabBar } from "./useSystemWo
 import { useControlTheme } from "../../../components/ui/useControlTheme";
 import { useDeviceType } from "../../../native/native-layout-metrics";
 import { WorkspaceTabDock } from "./WorkspaceTabDock";
-import { MORE_TAB } from "./moreTab";
+import { MORE_TAB, settingsSlotTab } from "./moreTab";
 import { useAdaptiveWorkspaceLayout, useWorkspacePaneState } from "../AdaptiveWorkspaceLayout";
 import { useSelectWorkspaceTab } from "./useSelectWorkspaceTab";
 
@@ -241,7 +241,9 @@ export function WorkspaceNativeTabs(props: {
         >
           {NATIVE_WORKSPACE_TAB_SLOTS.map((slot, index) => {
             const settings = slot === "settings";
-            const tab = settings ? (overflow ?? selectedTab) : primaryTabs[index];
+            const tab = settings
+              ? settingsSlotTab(primaryTabs, overflow, selectedTab, workspace.settingsOpen)
+              : primaryTabs[index];
             if (!tab) return null;
             return (
               <Tabs.Screen

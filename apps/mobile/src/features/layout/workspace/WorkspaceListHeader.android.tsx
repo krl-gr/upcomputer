@@ -7,6 +7,7 @@ import { AppBar } from "../../../components/ui/AppBar";
 import { UpcomputerLogo } from "../../../components/UpcomputerLogo";
 import { useWorkspaceConnectionState } from "../../../state/workspace";
 import { useHardwareKeyboardCommand } from "../../keyboard/hardwareKeyboardCommands";
+import { WorkspaceConnectionTitle } from "../../home/WorkspaceConnectionTitle";
 import { WorkspaceBrandTitle } from "./WorkspaceBrandTitle";
 import { useWorkspaceTabControls, useWorkspaceTabsSelector } from "./WorkspaceTabsContext";
 import { useThreadSearchHistory } from "../../home/useThreadSearchHistory";
@@ -73,14 +74,18 @@ export function WorkspaceListHeader(props: WorkspaceListHeaderProps) {
     <AppBar
       title="Up.computer"
       titleContent={
-        // The phone's Chats leads with the Up.computer mark only, as on iPhone.
+        // The phone's Chats leads with the Up.computer mark, or the connection status.
         sidebar ? (
           <WorkspaceBrandTitle
             accessibilityLabel={props.accessibilityLabel}
             onOpenEnvironments={props.onOpenEnvironments}
           />
         ) : (
-          <UpcomputerLogo size={32} />
+          <WorkspaceConnectionTitle
+            grow
+            brand={<UpcomputerLogo size={32} />}
+            onPress={props.onOpenEnvironments}
+          />
         )
       }
       search={{

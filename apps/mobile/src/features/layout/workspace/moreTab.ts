@@ -17,6 +17,21 @@ export function openedFromMore(tab: NavigationTab, settingsOpen: boolean) {
 }
 
 /**
+ * The tab the fifth (settings) slot shows. Upstream's slot shows the fifth enabled tab, which is
+ * always More here, so the sections More opens take the slot while they are selected.
+ */
+export function settingsSlotTab(
+  primaryTabs: readonly NavigationTab[],
+  overflow: NavigationTab | undefined,
+  selectedTab: NavigationTab,
+  settingsOpen: boolean,
+) {
+  return !settingsOpen && !primaryTabs.includes(selectedTab)
+    ? selectedTab
+    : (overflow ?? selectedTab);
+}
+
+/**
  * The bar's icons: iconmcp template images in the native module's T3NativeControlIcons bundle
  * (`modules/t3-native-controls/ios/Resources/Icons`). The settings slot is More.
  */
