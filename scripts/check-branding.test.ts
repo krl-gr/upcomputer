@@ -190,6 +190,19 @@ describe("check-branding strict scan", () => {
     ]);
   });
 
+  it("reports upstream's app URL schemes in user docs and copy, not in maintainer docs", () => {
+    expect(
+      scan({
+        "docs/user/frontends.md": "Desktop serves the files at its own `t3code://app` address.\n",
+        "apps/web/src/lib/links.ts": 'const dev = "t3code-dev://app";\n',
+        "docs/operations/clerk.md": "Add `t3code://app/` to the redirect allowlist.\n",
+      }),
+    ).toEqual([
+      'docs/user/frontends.md:1: T3 text "t3code://"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
+      'apps/web/src/lib/links.ts:1: T3 text "t3code-dev://"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
+    ]);
+  });
+
   it("lets an excepted path keep its T3 text, and reports an exception that excuses nothing", () => {
     expect(
       scan({

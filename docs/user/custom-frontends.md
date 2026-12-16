@@ -43,7 +43,7 @@ After the first build, choose **View → Use Custom Frontend…** and browse to 
 
 Keep these parts of the web app intact when customizing it.
 
-- Put `index.html` at the root of the build folder and keep asset URLs relative to the origin, such as `/assets/app.js`. Desktop serves the files at its own `t3code://app` address.
+- Put `index.html` at the root of the build folder and keep asset URLs relative to the origin, such as `/assets/app.js`. Desktop serves the files at its own `upcomputer://app` address.
 - Keep desktop hash routing so reloading a thread returns you to that thread.
 - Let the desktop bridge supply the backend address. Leave `VITE_HTTP_URL` and `VITE_WS_URL` unset. Check that the installed app supports any new bridge methods before calling them.
 
