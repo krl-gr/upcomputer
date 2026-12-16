@@ -17,6 +17,8 @@ export const ClientCacheKind = Schema.Literals([
   "vcs-refs",
   "project-favicon",
   "pull-request",
+  // Up.computer: each computer's saved bot list (features/bots/savedBotLists.ts).
+  "bot-list",
 ]);
 export type ClientCacheKind = typeof ClientCacheKind.Type;
 
