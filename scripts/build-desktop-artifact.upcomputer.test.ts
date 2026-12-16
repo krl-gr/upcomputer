@@ -3,7 +3,12 @@ import * as NodeModule from "node:module";
 import * as NodePath from "node:path";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { createPackage, getRawHeader, type DirectoryRecord } from "@electron/asar";
+import {
+  createPackage,
+  createPackageWithOptions,
+  getRawHeader,
+  type DirectoryRecord,
+} from "@electron/asar";
 import { assert, it } from "@effect/vitest";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Effect from "effect/Effect";
@@ -11,7 +16,14 @@ import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
 
 import * as HostProcess from "@t3tools/shared/HostProcess";
-import { createBuildConfig, packWindowsServerAsar } from "./build-desktop-artifact.ts";
+import {
+  createBuildConfig,
+  LINUX_REQUIRED_RESOURCE_EXECUTABLES,
+  LinuxPackagedPayloadValidationError,
+  packWindowsServerAsar,
+  resolveWindowsServerAsarIgnoreGlobs,
+  validateLinuxPackagedPayload,
+} from "./build-desktop-artifact.ts";
 import {
   ComputerUseLockedUseShippedError,
   verifyComputerUseLockedUseExcluded,
@@ -91,6 +103,7 @@ function unpackedEntries(directory: DirectoryRecord, parent = ""): string[] {
 /** Packs server.asar into resources/ the way the Windows build stages it. */
 const makePackagedApp = Effect.fn("test.makePackagedApp")(function* (input: {
   readonly executables: ReadonlyArray<string>;
+  readonly arch?: "x64" | "arm64";
 }) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -103,7 +116,7 @@ const makePackagedApp = Effect.fn("test.makePackagedApp")(function* (input: {
   const packagedAppDir = path.join(tempDir, "win-unpacked");
   const asarPath = path.join(packagedAppDir, "resources", "server.asar");
   yield* fs.makeDirectory(path.dirname(asarPath), { recursive: true });
-  yield* packWindowsServerAsar({ sourceDir, asarPath, arch: "x64" });
+  yield* packWindowsServerAsar({ sourceDir, asarPath, arch: input.arch ?? "x64" });
   return { packagedAppDir, unpackedFiles: unpackedEntries(getRawHeader(asarPath).header) };
 });
 
@@ -115,6 +128,7 @@ it.layer(NodeServices.layer)("verifyWindowsComputerUseSidecar (Up.computer)", (i
         Effect.gen(function* () {
           const app = yield* makePackagedApp({
             executables: [windowsComputerUseSidecarEntry(targetArch)],
+            arch: targetArch,
           });
           yield* verifyWindowsComputerUseSidecar({ ...app, targetArch });
         }),
@@ -125,7 +139,7 @@ it.layer(NodeServices.layer)("verifyWindowsComputerUseSidecar (Up.computer)", (i
     Effect.scoped(
       Effect.gen(function* () {
         const app = yield* makePackagedApp({
-          executables: [windowsComputerUseSidecarEntry("arm64")],
+          executables: ["node_modules/node-pty/build/Release/conpty.dll"],
         });
         const error = yield* verifyWindowsComputerUseSidecar({ ...app, targetArch: "x64" }).pipe(
           Effect.flip,
@@ -255,3 +269,163 @@ it.layer(NodeServices.layer)("open-computer-use Locked Use exclusion (Up.compute
     ),
   );
 });
+
+const SIDECAR_DIST = "node_modules/open-computer-use/dist";
+
+/** Every file under the installed open-computer-use's dist/, as the staged app names it. */
+const installedSidecarDistFiles = Effect.fn("test.installedSidecarDistFiles")(function* () {
+  const fs = yield* FileSystem.FileSystem;
+  const serverRequire = NodeModule.createRequire(
+    NodePath.join(import.meta.dirname, "../apps/server/package.json"),
+  );
+  const source = NodePath.join(
+    NodePath.dirname(serverRequire.resolve("open-computer-use/package.json")),
+    "dist",
+  );
+  const files: string[] = [];
+  for (const entry of yield* fs.readDirectory(source, { recursive: true })) {
+    if ((yield* fs.stat(NodePath.join(source, entry))).type === "File") {
+      files.push(`${SIDECAR_DIST}/${entry.replaceAll("\\", "/")}`);
+    }
+  }
+  return { source, files };
+});
+
+const SIDECAR_TARGETS = [
+  { platform: "mac", target: "dmg", arch: "arm64", kept: "Open Computer Use.app" },
+  { platform: "mac", target: "dmg", arch: "x64", kept: "Open Computer Use.app" },
+  { platform: "mac", target: "dmg", arch: "universal", kept: "Open Computer Use.app" },
+  { platform: "linux", target: "AppImage", arch: "x64", kept: "linux/amd64" },
+  { platform: "linux", target: "AppImage", arch: "arm64", kept: "linux/arm64" },
+  { platform: "win", target: "nsis", arch: "x64", kept: "windows/amd64" },
+  { platform: "win", target: "nsis", arch: "arm64", kept: "windows/arm64" },
+] as const;
+const HOST_PLATFORMS = { mac: "darwin", linux: "linux", win: "win32" } as const;
+
+it.layer(NodeServices.layer)("open-computer-use per-target executables (Up.computer)", (it) => {
+  it.effect.each(SIDECAR_TARGETS)(
+    "the $platform $arch build ships only $kept",
+    ({ platform, target, arch, kept }) =>
+      Effect.gen(function* () {
+        const config = yield* createBuildConfig(
+          platform,
+          target,
+          "1.2.3",
+          false,
+          false,
+          undefined,
+          undefined,
+          false,
+          arch,
+        );
+        const fileExclusions = (config.files as ReadonlyArray<string>)
+          .filter((glob) => glob.startsWith("!"))
+          .map((glob) => glob.slice(1));
+        // Windows packs the server, open-computer-use included, into server.asar.
+        const exclusions =
+          platform === "win"
+            ? [...fileExclusions, ...resolveWindowsServerAsarIgnoreGlobs(arch)]
+            : fileExclusions;
+        const excluded = (file: string) =>
+          exclusions.some((glob) => NodePath.matchesGlob(file, glob));
+        const { files } = yield* installedSidecarDistFiles();
+        const keptFiles = files.filter((file) => file.startsWith(`${SIDECAR_DIST}/${kept}/`));
+        assert.isNotEmpty(keptFiles);
+        for (const file of files) {
+          if (!keptFiles.includes(file)) assert.isTrue(excluded(file), file);
+        }
+        const executable = keptFiles.find((file) =>
+          /\/(OpenComputerUse|open-computer-use(\.exe)?)$/.test(file),
+        );
+        assert.isDefined(executable);
+        assert.isFalse(excluded(executable), executable);
+      }).pipe(
+        Effect.provideService(HostProcess.Platform, HOST_PLATFORMS[platform]),
+        Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env: {} }))),
+      ),
+  );
+
+  it.effect.each([
+    { arch: "x64", appDir: "linux-unpacked", machine: 0x3e, other: "linux/arm64" },
+    { arch: "arm64", appDir: "linux-arm64-unpacked", machine: 0xb7, other: "linux/amd64" },
+  ] as const)(
+    "the Linux $arch payload passes validation only without the other architecture's executable",
+    ({ arch, appDir, machine, other }) =>
+      Effect.scoped(
+        Effect.gen(function* () {
+          const fs = yield* FileSystem.FileSystem;
+          const path = yield* Path.Path;
+          const config = yield* createBuildConfig(
+            "linux",
+            "AppImage",
+            "1.2.3",
+            false,
+            false,
+            undefined,
+            undefined,
+            false,
+            arch,
+          );
+          const excluded = (file: string) =>
+            (config.files as ReadonlyArray<string>).some(
+              (glob) => glob.startsWith("!") && NodePath.matchesGlob(file, glob.slice(1)),
+            );
+          const installed = yield* installedSidecarDistFiles();
+          const linuxFiles = installed.files.filter((file) =>
+            file.startsWith(`${SIDECAR_DIST}/linux/`),
+          );
+          const tempDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-linux-sidecar-test-" });
+
+          const validate = Effect.fn(function* (name: string, files: ReadonlyArray<string>) {
+            const sourceDir = path.join(tempDir, name, "app");
+            for (const file of files) {
+              const target = path.join(sourceDir, file);
+              yield* fs.makeDirectory(path.dirname(target), { recursive: true });
+              yield* fs.copyFile(
+                path.join(installed.source, file.slice(`${SIDECAR_DIST}/`.length)),
+                target,
+              );
+            }
+            const resourcesDir = path.join(tempDir, name, "dist", appDir, "resources");
+            for (const helper of LINUX_REQUIRED_RESOURCE_EXECUTABLES) {
+              const helperPath = path.join(resourcesDir, helper);
+              yield* fs.makeDirectory(path.dirname(helperPath), { recursive: true });
+              yield* fs.writeFile(helperPath, linuxElfHeader(machine));
+            }
+            yield* Effect.promise(() =>
+              createPackageWithOptions(sourceDir, path.join(resourcesDir, "app.asar"), {
+                unpackDir: SIDECAR_DIST,
+              }),
+            );
+            return yield* validateLinuxPackagedPayload({
+              stageDistDir: path.join(tempDir, name, "dist"),
+            }).pipe(Effect.provideService(HostProcess.Architecture, "ppc64"), Effect.exit);
+          });
+
+          const unpruned = yield* validate("unpruned", linuxFiles);
+          assert.isTrue(unpruned._tag === "Failure");
+          if (unpruned._tag === "Failure") {
+            const error = unpruned.cause.reasons.find((reason) => reason._tag === "Fail")?.error;
+            assert.instanceOf(error, LinuxPackagedPayloadValidationError);
+            assert.include(error.wrongArchitectureFiles.join("\n"), `/dist/${other}/`);
+          }
+
+          const pruned = yield* validate(
+            "pruned",
+            linuxFiles.filter((file) => !excluded(file)),
+          );
+          assert.isTrue(pruned._tag === "Success");
+        }),
+      ).pipe(
+        Effect.provideService(HostProcess.Platform, "linux"),
+        Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env: {} }))),
+      ),
+  );
+});
+
+function linuxElfHeader(machine: number) {
+  const header = new Uint8Array(64);
+  header.set([0x7f, 0x45, 0x4c, 0x46, 2, 1, 1]);
+  header[18] = machine;
+  return header;
+}

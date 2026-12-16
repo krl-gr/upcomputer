@@ -53,6 +53,10 @@ import {
 import { getDefaultBuildArch } from "./lib/build-target-arch.ts";
 import { verifyWindowsComputerUseSidecar } from "./lib/windows-computer-use-sidecar.ts";
 import {
+  computerUseSidecarAsarIgnoreGlobs,
+  computerUseSidecarFileExclusions,
+} from "./lib/computer-use-sidecar-targets.ts";
+import {
   COMPUTER_USE_LOCKED_USE_ASAR_IGNORE_GLOBS,
   COMPUTER_USE_LOCKED_USE_FILE_EXCLUSIONS,
   verifyComputerUseLockedUseExcluded,
@@ -1084,6 +1088,7 @@ export function resolveWindowsServerAsarIgnoreGlobs(arch: typeof BuildArch.Type)
 
   return [
     ...WINDOWS_SERVER_ASAR_IGNORE_GLOBS,
+    ...computerUseSidecarAsarIgnoreGlobs(arch),
     unusedPrebuild,
     `${unusedPrebuild}/**`,
     unusedConpty,
@@ -2992,6 +2997,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
         : platform === "linux"
           ? LINUX_FILE_EXCLUSIONS
           : []),
+      ...computerUseSidecarFileExclusions(platform, arch),
     ],
     directories: {
       buildResources: "apps/desktop/resources",
