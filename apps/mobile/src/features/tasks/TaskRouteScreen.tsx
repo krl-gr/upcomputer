@@ -23,6 +23,7 @@ import { Menu } from "../../components/ui/Menu";
 import { RefreshControl } from "../../components/ui/RefreshControl";
 import { ScreenContent } from "../../components/ui/ScreenContent";
 import { UpIcon } from "../../components/up-icons/UpIcon";
+import { useFormattingLocale } from "../../i18n/formattingLocale";
 import type { MessageResolver } from "../../i18n/messages";
 import { cn } from "../../lib/cn";
 import { copyTextWithHaptic } from "../../lib/copyTextWithHaptic";
@@ -68,16 +69,16 @@ export function TaskRouteScreen({ route }: StaticScreenProps<TaskRouteParams>) {
   );
 }
 
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString(undefined, {
+function formatDate(iso: string, locale: string) {
+  return new Date(iso).toLocaleDateString(locale, {
     year: "numeric",
     month: "short",
     day: "numeric",
   });
 }
 
-function formatDateTime(iso: string) {
-  return new Date(iso).toLocaleString(undefined, {
+function formatDateTime(iso: string, locale: string) {
+  return new Date(iso).toLocaleString(locale, {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -96,6 +97,7 @@ function errorText(cause: unknown) {
  */
 function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
   const gt = useGT();
+  const locale = useFormattingLocale();
   const navigation = useNavigation();
   const returnToList = useAndroidWorkspaceBack();
   const { layout } = useAdaptiveWorkspaceLayout();
@@ -405,19 +407,19 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
                     />
                   ) : null}
                   <DetailRow label={gt({ context: "date a task was created" })`Created`}>
-                    <DetailValue>{formatDate(task.createdAt)}</DetailValue>
+                    <DetailValue>{formatDate(task.createdAt, locale)}</DetailValue>
                   </DetailRow>
                   <DetailRow label={gt({ context: "date a task was last updated" })`Updated`}>
-                    <DetailValue>{formatDate(task.updatedAt)}</DetailValue>
+                    <DetailValue>{formatDate(task.updatedAt, locale)}</DetailValue>
                   </DetailRow>
                   {task.archivedAt ? (
                     <DetailRow label={gt({ context: "date a task was archived" })`Archived`}>
-                      <DetailValue>{formatDateTime(task.archivedAt)}</DetailValue>
+                      <DetailValue>{formatDateTime(task.archivedAt, locale)}</DetailValue>
                     </DetailRow>
                   ) : null}
                   {task.notBefore ? (
                     <DetailRow label={gt`Not before`}>
-                      <DetailValue>{formatDateTime(task.notBefore)}</DetailValue>
+                      <DetailValue>{formatDateTime(task.notBefore, locale)}</DetailValue>
                     </DetailRow>
                   ) : null}
                 </GroupedCard>
