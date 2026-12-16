@@ -8,7 +8,7 @@ import { m } from "../../i18n/messages";
 import { uuidv4 } from "../../lib/uuid";
 import { getComposerDraftSnapshot } from "../../state/use-composer-drafts";
 import { readTasksClient } from "../tasks/tasksRpc";
-import { botLists } from "./botsData";
+import { readShownBots } from "./botsData";
 import { botMentionMessage } from "./botState";
 
 const sendingThreads = new Set<string>();
@@ -30,7 +30,7 @@ export async function sendBotMention(input: {
   const message = botMentionMessage({
     draft: input.draft,
     hasAttachments: input.hasAttachments,
-    bots: botLists.readShown(input.environmentId) ?? [],
+    bots: readShownBots(input.environmentId) ?? [],
     threadId: input.threadId,
   });
   if (message === null) return null;

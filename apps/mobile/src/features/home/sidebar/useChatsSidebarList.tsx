@@ -15,7 +15,7 @@ import { relativeTime } from "../../../lib/time";
 import { useServerConfigs } from "../../../state/entities";
 import { threadListEnvironmentsAtom } from "../../../state/presentation";
 import type { WorkspaceEnvironment } from "../../../state/workspaceModel";
-import { useBotSections } from "../../bots/botsData";
+import { chatsBotEnvironmentIds, useBotSections } from "../../bots/botsData";
 import type { ThreadListV2ListItem } from "../../threads/threadListV2";
 import type { HomeListFilterMenuEnvironment } from "../home-list-filter-menu";
 import { sortHomeProjectScopes, type HomeProjectScope } from "../homeThreadList";
@@ -58,8 +58,6 @@ export interface ChatsSidebarListInput {
   readonly projectScopes: ReadonlyArray<HomeProjectScope>;
   readonly projectByKey: ReadonlyMap<string, EnvironmentProject>;
   readonly scopedProjectGroup: HomeProjectScope | null;
-  /** The connected computers the list reads; their bots and bot chats. */
-  readonly searchEnvironmentIds: ReadonlyArray<EnvironmentId>;
   readonly selectedThreadKey: string | null;
   readonly onSelectThread: SidebarThreadRowActions["onSelect"];
   readonly swipe: Pick<
@@ -82,7 +80,8 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
   );
   const environmentsState = useAtomValue(threadListEnvironmentsAtom);
   const serverConfigs = useServerConfigs();
-  const botSections = useBotSections(input.searchEnvironmentIds);
+  const botEnvironmentIds = chatsBotEnvironmentIds(home.environments, home.selectedEnvironmentId);
+  const botSections = useBotSections(botEnvironmentIds);
   const botsByEnvironment = new Map<EnvironmentId, ReadonlyArray<Bot>>(
     botSections.flatMap((section) =>
       section.state === "ready" ? [[section.environmentId, section.bots] as const] : [],
@@ -196,7 +195,7 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
       selectedProjectKey={home.selectedProjectKey}
       onProjectChange={home.onProjectChange}
       onNewChat={home.onNewThreadInProject}
-      botEnvironmentIds={input.searchEnvironmentIds}
+      botEnvironmentIds={botEnvironmentIds}
       botProjectRefs={input.scopedProjectGroup?.projectRefs ?? null}
       query={home.searchQuery}
     />

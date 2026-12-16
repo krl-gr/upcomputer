@@ -25,7 +25,7 @@ import { ThreadRunCountNumbers, useThreadRunCounts } from "../tasks/ThreadRunCou
 import { BotCharacter } from "./character/BotCharacter";
 import { botLists, useBotSections } from "./botsData";
 import { BOT_CHARACTER_STATES, BOT_STATUS_DETAILS, BOT_STATUS_TONES } from "./botPresentation";
-import { botStatusOf, shownBots } from "./botState";
+import { botStatusOf, newBotEnvironmentId, shownBots } from "./botState";
 
 /**
  * The desktop sidebar's Bots group in the Chats list: its header with New bot, and the bots of
@@ -66,10 +66,10 @@ export function BotsSection(props: {
         action={{
           icon: "plus",
           label: gt`New bot`,
-          // A new bot goes to the first computer shown, as the desktop's goes to its own.
+          // A new bot goes to the first connected computer shown, as the desktop's goes to its own.
           onPress: () =>
             navigation.navigate("BotSettings", {
-              environmentId: String(sections[0]!.environmentId),
+              environmentId: String(newBotEnvironmentId(sections, environments)!),
             }),
         }}
       />
