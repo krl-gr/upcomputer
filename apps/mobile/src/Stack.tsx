@@ -68,6 +68,7 @@ import { LocalPreviewRouteScreen } from "./features/browser/LocalPreviewRouteScr
 import { GitBranchesSheet } from "./features/threads/git/GitBranchesSheet";
 import { GitCommitSheet } from "./features/threads/git/GitCommitSheet";
 import { GitConfirmSheet } from "./features/threads/git/GitConfirmSheet";
+import { AndroidUpdateSheet } from "./features/android-update/AndroidUpdateSheet";
 import { GitOverviewSheet } from "./features/threads/git/GitOverviewSheet";
 import { ThreadPullRequestsSheet } from "./features/threads/ThreadPullRequestsSheet";
 import { ThreadAgentsSheet } from "./features/threads/ThreadAgentsSheet";
@@ -863,6 +864,10 @@ const RootStackConfig = createWorkspaceStackNavigator({
       screen: GitBranchesSheet,
       linking: `${THREAD_LINKING_PREFIX}/git/branches`,
       options: sheetRoute({ detent: 0.55, androidFit: true }),
+    }),
+    AndroidUpdate: createNativeStackScreen({
+      screen: AndroidUpdateSheet,
+      options: sheetRoute({ header: "none", detent: 0.6, androidFit: true }),
     }),
     GitConfirm: createNativeStackScreen({
       screen: GitConfirmSheet,
