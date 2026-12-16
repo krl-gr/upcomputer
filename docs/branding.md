@@ -19,6 +19,33 @@ node scripts/check-branding.ts   # fails on any other regression; fix those by h
 Resolve merge conflicts in rebranded lines by taking upstream's side, then run the codemod. CI runs
 the check (`.github/workflows/branding.yml`), and so does the release preflight.
 
+## Strict by default
+
+check-branding reads every tracked text file, not only the copy pass's folders, and fails on
+upstream's names, domains and ids: `T3 Code`, `T3 Connect`, `T3 Chat`, `T3 Tools`, `t3.codes`,
+`t3.chat`, `t3.gg`, `t3.tools` (links and email addresses), `pingdotgg/t3code`, `T3CodeDev`,
+`com.t3tools`, `~/.t3` (and shadow homes like `~/.codex-t3`), `T3's`, "T3 shows" and "T3 wakes".
+In the web and mobile clients and `packages/client-runtime` it also fails on "T3" alone as JSX
+text or a whole string (a tag or a sample monogram).
+
+It does not read `.repos/`, `node_modules`, lockfiles, binary files or generated code. It skips
+tests (nothing ships from them, and a test that pins T3 copy mirrors a source line that is
+checked) and comment-only lines (they describe upstream code as upstream wrote it, which also
+keeps them out of merge conflicts; in a patch, the patched line's comment). Markdown and JSON have
+no comments, so every line counts there; HTML and SVG comments are skipped. The copy pass still
+runs over its folders' tests, so `apply-branding` keeps them in step with the source.
+
+Every place where T3 text may stay is in `scripts/lib/branding-exceptions.ts`: a file or folder,
+usually narrowed to a line pattern, with a one-line reason. A folder without a pattern is only
+for material Up.computer never ships (maintainer docs, evals, upstream's trial Nitro app), never
+a whole app or package. The copy pass honors the same list. Entries marked `todo` are user-facing
+T3 text that waits for a decision; the check counts them on success. An exception that no longer
+excuses anything fails the check, so the list stays current.
+
+When a sync brings a new hit, fix user-facing copy (by a copy rule in `scripts/lib/branding.ts`
+if it will come back, otherwise by hand) and add an exception only for what stays upstream's on
+purpose.
+
 ## Identity that must match V1
 
 Installed V1 apps auto-update into this build and keep their macOS permissions, keychain items and
@@ -77,17 +104,19 @@ push only from a build given our `google-services.json` through `T3CODE_ANDROID_
 
 - **Copy:** `scripts/apply-branding.ts` rewrites "T3 Code" to "Up.computer", "T3 Connect" to
   "UpComputer Connect", a few "T3 thread/server/home" phrases, and the bare "T3" in the HTML
-  render tools' descriptions and errors, in the web app, desktop shell, server, shared packages,
+  render tools' and other agent-facing descriptions and errors, and `~/.t3` to `~/.upcomputer`, in the web app, desktop shell, server, shared packages,
   the relay's push text and account deletion email, and the app's native Kotlin and Swift strings
   (phrases only: a bare "T3" in native logs stays). In the relay's copy it also points t3.codes and
-  t3.tools links at up.computer and their email addresses at support@up.computer. Rules, scope and the protocol lines it keeps are in
-  `scripts/lib/branding.ts`. Comments are left as upstream wrote them.
+  t3.tools links at up.computer and their email addresses at support@up.computer. Rules and scope
+  are in `scripts/lib/branding.ts`, the lines it keeps in `scripts/lib/branding-exceptions.ts`.
+  Comments are left as upstream wrote them.
 - **Translations:** the phrase rules only match English, so check-branding also compares each web,
   desktop and mobile catalog entry with its English source. An entry that says T3 more often than
   the English ("T3-Team", "équipe T3", "T3 팀") fails the check and is fixed by hand. T3 Chat stays.
-- **User docs:** the same pass rewrites `docs/user`, plus `~/.t3` to `~/.upcomputer`, app.t3.codes
-  to app.up.computer and the `t3` command to `up`. Upstream's install scripts, package managers
-  and release links are edited by hand after a sync; check-branding does not catch them.
+- **User docs:** the same pass rewrites `docs/user`, plus app.t3.codes to app.up.computer and the
+  `t3` command to `up`. "T3 Tools" is left alone, because the right fix is never a rename.
+  Upstream's install scripts, package managers, release links and images are edited by hand
+  after a sync; the strict check catches their text, but not words inside raster screenshots.
 - **CLI command:** the desktop app installs the CLI as `up`, so the CLI says `up` too. The
   root command name (`apps/server/src/binCli.ts`) and the PATH lookup behind printed commands
   (`apps/server/src/cli/invocation.ts`) are set by hand and pinned by check-branding. The copy
