@@ -5833,10 +5833,10 @@
   "fa8a7f67192f1cdd": "Este enlace apunta a una pull request que Up.computer no puede leer.",
   "7e2a2a42f64ae9aa": "Este enlace no tiene prompt.",
   "3efb4aed6bd9c92f": "Este enlace apunta a un repositorio que Up.computer no puede leer.",
-  "f6dd82054d2c8b75": [
+  "03136b0b3e540d0c": [
     "Cuando te detengas, ",
     ["environment"],
-    " envía la grabación a OpenRouter. OpenRouter elige quién ejecuta tu modelo. T3 solicita retención de datos cero; tu cuenta de OpenRouter puede permitir la retención por seguridad."
+    " envía la grabación a OpenRouter. OpenRouter elige quién ejecuta tu modelo. Up.computer solicita retención de datos cero; tu cuenta de OpenRouter puede permitir la retención por seguridad."
   ],
   "3dddfb8a85fbfab9": [
     "Cuando te detengas, ",

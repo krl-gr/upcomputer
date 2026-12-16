@@ -5842,10 +5842,10 @@
   "fa8a7f67192f1cdd": "Ce lien désigne une pull request que Up.computer ne peut pas lire.",
   "7e2a2a42f64ae9aa": "Ce lien ne contient aucun prompt.",
   "3efb4aed6bd9c92f": "Ce lien désigne un dépôt que Up.computer ne peut pas lire.",
-  "f6dd82054d2c8b75": [
+  "03136b0b3e540d0c": [
     "Une fois l’enregistrement arrêté, ",
     ["environment"],
-    " l’envoie à OpenRouter. OpenRouter choisit qui exécute votre modèle. T3 demande une conservation nulle des données ; votre compte OpenRouter peut autoriser une conservation à des fins de sécurité."
+    " l’envoie à OpenRouter. OpenRouter choisit qui exécute votre modèle. Up.computer demande une conservation nulle des données ; votre compte OpenRouter peut autoriser une conservation à des fins de sécurité."
   ],
   "3dddfb8a85fbfab9": [
     "Une fois l’enregistrement arrêté, ",

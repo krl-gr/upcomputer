@@ -6544,10 +6544,10 @@
   "fa8a7f67192f1cdd": "Ten link wskazuje pull request, którego Up.computer nie może odczytać.",
   "7e2a2a42f64ae9aa": "Ten link nie ma promptu.",
   "3efb4aed6bd9c92f": "Ten link wskazuje repozytorium, którego Up.computer nie może odczytać.",
-  "f6dd82054d2c8b75": [
+  "03136b0b3e540d0c": [
     "Po zatrzymaniu ",
     ["environment"],
-    " wysyła nagranie do OpenRouter. OpenRouter wybiera, kto uruchamia Twój model. T3 żąda zerowego przechowywania danych; Twoje konto OpenRouter może zezwalać na przechowywanie ze względów bezpieczeństwa."
+    " wysyła nagranie do OpenRouter. OpenRouter wybiera, kto uruchamia Twój model. Up.computer żąda zerowego przechowywania danych; Twoje konto OpenRouter może zezwalać na przechowywanie ze względów bezpieczeństwa."
   ],
   "3dddfb8a85fbfab9": [
     "Po zatrzymaniu ",

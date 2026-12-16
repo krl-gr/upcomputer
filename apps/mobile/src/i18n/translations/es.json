@@ -10441,10 +10441,10 @@
   "fa8a7f67192f1cdd": "Este enlace apunta a una pull request que Up.computer no puede leer.",
   "7e2a2a42f64ae9aa": "Este enlace no tiene prompt.",
   "3efb4aed6bd9c92f": "Este enlace apunta a un repositorio que Up.computer no puede leer.",
-  "f6dd82054d2c8b75": [
+  "03136b0b3e540d0c": [
     "Cuando te detengas, ",
     ["environment"],
-    " envía la grabación a OpenRouter. OpenRouter elige quién ejecuta tu modelo. T3 solicita retención de datos cero; tu cuenta de OpenRouter puede permitir la retención por seguridad."
+    " envía la grabación a OpenRouter. OpenRouter elige quién ejecuta tu modelo. Up.computer solicita retención de datos cero; tu cuenta de OpenRouter puede permitir la retención por seguridad."
   ],
   "3dddfb8a85fbfab9": [
     "Cuando te detengas, ",
@@ -13989,6 +13989,7 @@
   "76e9afff0ee7238b": "Actualizando el uso…",
   "ce252445ae0cc578": "Uso actualizado",
   "a271445be61b4592": "Filtrar entornos de uso",
+  "35c35f6c40364eb0": "Agrega un entorno en Ajustes para ver su uso y sus límites.",
   "f1c45cccbcfd7a51": "Coste por hora",
   "68fe54fc4a6d82fb": "Tokens procesados por hora",
   "49d64133cd934a93": "Coste por día",
@@ -14055,6 +14056,7 @@
   "166143eed9a80ac8": "Error al actualizar el trabajador",
   "5a42afbd6757501c": "Trabajadores",
   "bc6d7c6f8a892c2c": "Ordenador",
+  "83e2a1c6561e7ef5": "Agrega un entorno en Ajustes para ver sus trabajadores.",
   "e378d8d4b513e9b5": "Vuelve a conectarte para cargar los trabajadores.",
   "2f232935c8afb0a6": "Trabajadores no disponibles",
   "bf33eb03604f4738": "Este ordenador no comparte sus trabajadores con este dispositivo.",

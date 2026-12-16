@@ -152,6 +152,9 @@ describe("apply-branding rules", () => {
     expect(rebrandText('  name: "T3 Code",', "apps/server/src/mcp/McpHttpServer.ts")).toBe(
       '  name: "Up.computer",',
     );
+    expect(
+      rebrandText("msg`T3 requests zero data retention.`", "packages/shared/src/speechCopy.ts"),
+    ).toBe("msg`Up.computer requests zero data retention.`");
   });
 
   it("names the CLI `up` in command hints, but not upstream's package, MCP server or files", () => {

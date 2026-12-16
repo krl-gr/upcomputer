@@ -10468,10 +10468,10 @@
   "fa8a7f67192f1cdd": "Ce lien désigne une pull request que Up.computer ne peut pas lire.",
   "7e2a2a42f64ae9aa": "Ce lien ne contient aucun prompt.",
   "3efb4aed6bd9c92f": "Ce lien désigne un dépôt que Up.computer ne peut pas lire.",
-  "f6dd82054d2c8b75": [
+  "03136b0b3e540d0c": [
     "Une fois l’enregistrement arrêté, ",
     ["environment"],
-    " l’envoie à OpenRouter. OpenRouter choisit qui exécute votre modèle. T3 demande une conservation nulle des données ; votre compte OpenRouter peut autoriser une conservation à des fins de sécurité."
+    " l’envoie à OpenRouter. OpenRouter choisit qui exécute votre modèle. Up.computer demande une conservation nulle des données ; votre compte OpenRouter peut autoriser une conservation à des fins de sécurité."
   ],
   "3dddfb8a85fbfab9": [
     "Une fois l’enregistrement arrêté, ",
@@ -14010,6 +14010,7 @@
   "76e9afff0ee7238b": "Mise à jour de l’utilisation…",
   "ce252445ae0cc578": "Utilisation à jour",
   "a271445be61b4592": "Filtrer les environnements d’utilisation",
+  "35c35f6c40364eb0": "Ajoutez un environnement dans les Réglages pour voir son utilisation et ses limites.",
   "f1c45cccbcfd7a51": "Coût par heure",
   "68fe54fc4a6d82fb": "Tokens traités par heure",
   "49d64133cd934a93": "Coût par jour",
@@ -14076,6 +14077,7 @@
   "166143eed9a80ac8": "Échec de la mise à jour de l'exécutant",
   "5a42afbd6757501c": "Exécutants",
   "bc6d7c6f8a892c2c": "Ordinateur",
+  "83e2a1c6561e7ef5": "Ajoutez un environnement dans les Réglages pour voir ses exécutants.",
   "e378d8d4b513e9b5": "Reconnectez-vous pour charger les exécutants.",
   "2f232935c8afb0a6": "Exécutants indisponibles",
   "bf33eb03604f4738": "Cet ordinateur ne partage pas ses exécutants avec cet appareil.",

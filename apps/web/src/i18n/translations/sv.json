@@ -5800,10 +5800,10 @@
   "fa8a7f67192f1cdd": "Den här länken pekar på en pull request som Up.computer inte kan läsa.",
   "7e2a2a42f64ae9aa": "Den här länken har ingen prompt.",
   "3efb4aed6bd9c92f": "Den här länken pekar på ett repo som Up.computer inte kan läsa.",
-  "f6dd82054d2c8b75": [
+  "03136b0b3e540d0c": [
     "När du stoppar skickar ",
     ["environment"],
-    " inspelningen till OpenRouter. OpenRouter väljer vem som kör din modell. T3 begär att ingen data sparas; ditt OpenRouter-konto kan tillåta lagring av säkerhetsskäl."
+    " inspelningen till OpenRouter. OpenRouter väljer vem som kör din modell. Up.computer begär att ingen data sparas; ditt OpenRouter-konto kan tillåta lagring av säkerhetsskäl."
   ],
   "3dddfb8a85fbfab9": [
     "När du stoppar skickar ",

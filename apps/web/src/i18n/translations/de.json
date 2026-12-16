@@ -5878,10 +5878,10 @@
   "fa8a7f67192f1cdd": "Dieser Link verweist auf einen Pull Request, den Up.computer nicht lesen kann.",
   "7e2a2a42f64ae9aa": "Dieser Link enthält keinen Prompt.",
   "3efb4aed6bd9c92f": "Dieser Link verweist auf ein Repository, das Up.computer nicht lesen kann.",
-  "f6dd82054d2c8b75": [
+  "03136b0b3e540d0c": [
     "Wenn du stoppst, sendet ",
     ["environment"],
-    " die Aufnahme an OpenRouter. OpenRouter wählt aus, wer dein Modell ausführt. T3 fordert keine Datenspeicherung an; dein OpenRouter-Konto erlaubt möglicherweise eine Speicherung aus Sicherheitsgründen."
+    " die Aufnahme an OpenRouter. OpenRouter wählt aus, wer dein Modell ausführt. Up.computer fordert keine Datenspeicherung an; dein OpenRouter-Konto erlaubt möglicherweise eine Speicherung aus Sicherheitsgründen."
   ],
   "3dddfb8a85fbfab9": [
     "Wenn du stoppst, sendet ",
