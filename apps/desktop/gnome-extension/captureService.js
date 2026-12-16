@@ -1,6 +1,9 @@
 export const CLIENT_NAMES = [
   "com.t3tools.T3Code.SnapShot",
   "com.t3tools.T3Code.Development.SnapShot",
+  // Up.computer requests `${linuxDesktopEntryName}.SnapShot` (DesktopEarlyElectronStartup.ts).
+  "computer.up.upcomputer.SnapShot",
+  "computer.up.upcomputer.Development.SnapShot",
 ];
 
 export function isWaylandSession(meta) {

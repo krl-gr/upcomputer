@@ -51,6 +51,33 @@ it.layer(NodeServices.layer)("build-desktop-artifact (Up.computer)", (it) => {
       Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env: {} }))),
     ),
   );
+
+  it.effect("the .deb installs Up.computer's AppStream metadata, not T3 Code's", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const linux = yield* createBuildConfig(
+        "linux",
+        "AppImage",
+        "1.2.3",
+        false,
+        false,
+        undefined,
+        undefined,
+      );
+      const { fpm } = linux.deb as { fpm: ReadonlyArray<string> };
+      const metainfo = fpm.find((mapping) => mapping.includes("/usr/share/metainfo/"));
+      assert.isDefined(metainfo);
+      const [source, target] = metainfo.split("=");
+      assert.strictEqual(target, "/usr/share/metainfo/computer.up.upcomputer.metainfo.xml");
+      const xml = yield* fs.readFileString(source!);
+      assert.include(xml, "<id>computer.up.upcomputer</id>");
+      assert.include(xml, '<launchable type="desktop-id">upcomputer.desktop</launchable>');
+      assert.notMatch(xml, /T3|t3code|t3\.codes|pingdotgg/);
+    }).pipe(
+      Effect.provideService(HostProcess.Platform, "linux"),
+      Effect.provide(ConfigProvider.layer(ConfigProvider.fromEnv({ env: {} }))),
+    ),
+  );
 });
 
 function unpackedEntries(directory: DirectoryRecord, parent = ""): string[] {

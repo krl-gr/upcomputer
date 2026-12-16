@@ -69,9 +69,9 @@ it("installs exactly the bundled payload offline and leaves other extensions alo
 });
 
 it.each([
-  [{ state: 1, version: 3 }, "enabled"],
+  [{ state: 1, version: 4 }, "enabled"],
   [{ state: 1, version: 2, shell: "51.0" }, "update-required"],
-  [{ state: 2, version: 3, enabled: false }, "extensions-disabled"],
+  [{ state: 2, version: 4, enabled: false }, "extensions-disabled"],
   [{ shell: "52.0" }, "unsupported"],
 ] as const)("reports GNOME setup state %j", async (options, status) => {
   const { setup, call } = fixture(options);
@@ -90,7 +90,7 @@ it("requires login for local installs and updates until the new version is loade
     expect((await setup.state()).status).toBe("restart-required");
     setup.close();
   }
-  const { setup } = fixture({ state: 2, version: 3 });
+  const { setup } = fixture({ state: 2, version: 4 });
   expect((await setup.state()).status).toBe("disabled");
   setup.close();
 });

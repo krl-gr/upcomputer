@@ -26,7 +26,9 @@ upstream's names, domains and ids: `T3 Code`, `T3 Connect`, `T3 Chat`, `T3 Tools
 `t3.chat`, `t3.gg`, `t3.tools` (links and email addresses), `pingdotgg/t3code`, `T3CodeDev`,
 `com.t3tools`, `~/.t3` (and shadow homes like `~/.codex-t3`), `T3's`, "T3 shows" and "T3 wakes".
 In the web and mobile clients and `packages/client-runtime` it also fails on "T3" alone as JSX
-text or a whole string (a tag or a sample monogram).
+text or a whole string (a tag or a sample monogram). In user docs and copy files it fails on
+upstream's app URL schemes `t3code://`, `t3code-dev://` and `t3code-preview://`; ours are
+`upcomputer://` and `upcomputer-dev://`.
 
 It does not read `.repos/`, `node_modules`, lockfiles, binary files or generated code. It skips
 tests (nothing ships from them, and a test that pins T3 copy mirrors a source line that is
@@ -63,6 +65,7 @@ literals against it and against the electron-builder config.
 | Local test build        | `computer.up.upcomputer.localtest`, `UpComputer Local Test`, `~/.upcomputer-local-test`            | `apps/desktop/src/app/UpcomputerStartupEnvironment.ts`, `DesktopEnvironment.ts`, `DesktopUserData.ts`, build config                                                                               |
 | Demo build (`-demo.N`)  | `computer.up.upcomputer.demo`, `Up.computer Demo` (menu bar `Up.computer`), `~/.upcomputer-demo`   | `apps/desktop/src/app/UpcomputerStartupEnvironment.ts`, `DesktopEnvironment.ts`, `DesktopUserData.ts`, build config                                                                               |
 | Linux names             | executable and WM class `upcomputer`, entry `computer.up.upcomputer.desktop`                       | `apps/desktop/src/app/DesktopEarlyElectronStartup.ts`, build config                                                                                                                               |
+| Linux AppStream         | `.deb` metainfo `computer.up.upcomputer.metainfo.xml`, not upstream's `com.t3tools.t3code`         | `apps/desktop/resources/linux/`, `scripts/build-desktop-artifact.ts`                                                                                                                              |
 | Package name            | `upcomputer` (NSIS name, updater cache)                                                            | `scripts/build-desktop-artifact.ts`                                                                                                                                                               |
 | Update feed             | GitHub releases of `krl-gr/upcomputer`, stable tags `core-vX.Y.Z`, channels `latest` and `nightly` | `.github/workflows/release.yml`, `scripts/build-desktop-artifact.ts` (`GITHUB_REPOSITORY`), `scripts/resolve-previous-release-tag.ts`                                                             |
 | Signing                 | V1's Apple and Azure Trusted Signing secrets; passkey profile optional                             | `.github/workflows/release.yml`, `scripts/build-desktop-artifact.ts`                                                                                                                              |

@@ -241,10 +241,18 @@ export const T3_MARKER =
 const BARE_T3_FILE = /^(apps\/(web|mobile)\/src\/.+\.tsx?|packages\/client-runtime\/src\/.+\.ts)$/;
 const BARE_T3 = />\s*T3\s*<|(["'`])T3\1/;
 
+/**
+ * Upstream's app URL schemes in user docs and copy. Ours are `upcomputer://` and
+ * `upcomputer-dev://` (upcomputerIdentity.ts); code elsewhere may still name upstream's.
+ */
+const UPSTREAM_SCHEME = /(?<![\w-])t3code(?:-dev|-preview)?:\/\//;
+
 /** The first T3 marker on this line, if any. */
 export function findT3Marker(path: string, line: string): string | undefined {
   return (
-    T3_MARKER.exec(line)?.[0] ?? (BARE_T3_FILE.test(path) ? BARE_T3.exec(line)?.[0] : undefined)
+    T3_MARKER.exec(line)?.[0] ??
+    (BARE_T3_FILE.test(path) ? BARE_T3.exec(line)?.[0] : undefined) ??
+    (isCopyFile(path) ? UPSTREAM_SCHEME.exec(line)?.[0] : undefined)
   );
 }
 
@@ -462,8 +470,27 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
       "protocols: resolveDesktopProtocols(version)",
       "hasMacPasskeySigningConfiguration(releaseEnv)",
       "applyUpcomputerEnvAliases(process.env)",
+      "apps/desktop/resources/linux/${UPCOMPUTER_APP_ID}.metainfo.xml",
+      "=/usr/share/metainfo/${UPCOMPUTER_APP_ID}.metainfo.xml",
     ],
-    forbids: ['"com.t3tools.t3code"', '"T3-Code-', 'schemes: ["t3code"', '"T3 Tools"'],
+    forbids: [
+      '"com.t3tools.t3code"',
+      '"T3-Code-',
+      'schemes: ["t3code"',
+      '"T3 Tools"',
+      "com.t3tools.t3code.metainfo.xml",
+    ],
+  },
+  {
+    path: "apps/desktop/resources/linux/computer.up.upcomputer.metainfo.xml",
+    requires: [
+      "<id>computer.up.upcomputer</id>",
+      "<name>Up.computer</name>",
+      '<launchable type="desktop-id">upcomputer.desktop</launchable>',
+      "https://up.computer",
+      "https://github.com/krl-gr/upcomputer",
+    ],
+    forbids: ["T3 Code", "T3 Tools", "t3.codes", "pingdotgg", "t3code"],
   },
   {
     path: "scripts/lib/brand-assets.ts",

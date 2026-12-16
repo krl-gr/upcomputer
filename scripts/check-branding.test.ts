@@ -115,12 +115,10 @@ describe("check-branding", () => {
     write("en", {
       home: "This Up.computer home is unavailable",
       command: "Use `npx t3@latest` with the service's Up.computer home.",
-      tools: "Use at your own risk. T3 Tools' liability is limited.",
     });
     write("de", {
       home: "Dieses T3-Home ist nicht verfügbar",
       command: "Verwende `npx t3@latest` mit dem T3-Home des Dienstes.",
-      tools: "Nutzung auf eigenes Risiko. Die Haftung von T3 Tools ist beschränkt.",
     });
     write("sv", {
       home: "Den här Up.computer-hemkatalogen är inte tillgänglig",
@@ -189,6 +187,19 @@ describe("check-branding strict scan", () => {
     ).toEqual([
       'apps/web/src/components/DiskTag.tsx:1: T3 text ">T3<"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
       'apps/web/src/components/DiskTag.tsx:2: T3 text "\\"T3\\""; fix it or add an exception to scripts/lib/branding-exceptions.ts',
+    ]);
+  });
+
+  it("reports upstream's app URL schemes in user docs and copy, not in maintainer docs", () => {
+    expect(
+      scan({
+        "docs/user/frontends.md": "Desktop serves the files at its own `t3code://app` address.\n",
+        "apps/web/src/lib/links.ts": 'const dev = "t3code-dev://app";\n',
+        "docs/operations/clerk.md": "Add `t3code://app/` to the redirect allowlist.\n",
+      }),
+    ).toEqual([
+      'docs/user/frontends.md:1: T3 text "t3code://"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
+      'apps/web/src/lib/links.ts:1: T3 text "t3code-dev://"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
     ]);
   });
 

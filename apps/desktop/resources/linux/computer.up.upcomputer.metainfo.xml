@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>computer.up.upcomputer</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>Up.computer</name>
+  <summary>Desktop GUI for coding agents</summary>
+  <developer id="computer.up">
+    <name>Up.computer</name>
+  </developer>
+  <description>
+    <p>
+      Up.computer is an open-source desktop app for coding agents. Work with
+      your existing agent subscriptions, review code changes, and run commands
+      in your projects.
+    </p>
+    <p>
+      Connect from desktop, web, or mobile to continue working remotely.
+    </p>
+  </description>
+  <launchable type="desktop-id">upcomputer.desktop</launchable>
+  <icon type="stock">upcomputer</icon>
+  <provides>
+    <binary>upcomputer</binary>
+  </provides>
+  <categories>
+    <category>Development</category>
+  </categories>
+  <url type="homepage">https://up.computer</url>
+  <url type="bugtracker">https://github.com/krl-gr/upcomputer/issues</url>
+  <url type="vcs-browser">https://github.com/krl-gr/upcomputer</url>
+</component>
