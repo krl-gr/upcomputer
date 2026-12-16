@@ -10,6 +10,7 @@ import {
   botSectionOf,
   botStatusOf,
   matchMentionBots,
+  newBotEnvironmentId,
   shownBots,
   type BotSection,
 } from "./botState";
@@ -71,11 +72,11 @@ describe("Bots section", () => {
     // Saved on the phone, shown before Tasks access or the list is known.
     expect(
       botSectionOf(here, "loading", EMPTY_BOT_LIST, { saved: [nova], connected: true }),
-    ).toEqual({ environmentId: here, state: "ready", bots: [nova] });
+    ).toEqual({ environmentId: here, state: "ready", bots: [nova], saved: true });
     // Away: the saved list keeps the bot chats grouped; with none saved there is no section.
     expect(
       botSectionOf(here, "loading", EMPTY_BOT_LIST, { saved: [nova], connected: false }),
-    ).toEqual({ environmentId: here, state: "ready", bots: [nova] });
+    ).toEqual({ environmentId: here, state: "ready", bots: [nova], saved: true });
     expect(
       botSectionOf(here, "loading", EMPTY_BOT_LIST, { saved: null, connected: false }),
     ).toBeNull();
@@ -88,6 +89,24 @@ describe("Bots section", () => {
         { saved: [nova, release], connected: true },
       ),
     ).toEqual({ environmentId: here, state: "ready", bots: [release] });
+  });
+
+  it("sends New bot to the first connected computer shown", () => {
+    const sections: BotSection[] = [
+      { environmentId: here, state: "ready", bots: [nova], saved: true },
+      { environmentId: there, state: "ready", bots: [] },
+    ];
+    expect(
+      newBotEnvironmentId(sections, [
+        { environmentId: here, connectionState: "disconnected" },
+        { environmentId: there, connectionState: "connected" },
+      ]),
+    ).toBe(there);
+    // None connected: the first shown, whose form says to reconnect.
+    expect(
+      newBotEnvironmentId(sections, [{ environmentId: there, connectionState: "connecting" }]),
+    ).toBe(here);
+    expect(newBotEnvironmentId([], [])).toBeNull();
   });
 
   it("follows the Chats project filter and search", () => {

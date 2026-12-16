@@ -130,9 +130,12 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
             ? entry.agent.id === route.params.agentId
             : threadId !== undefined && entry.threadId === threadId,
         );
-  const missing = route.params.agentId !== undefined && section?.state === "ready" && !bot;
+  // Bots saved on the phone show until the computer's list loads, but a change saves the whole
+  // form, so only a loaded list may be edited.
+  const loaded = section?.state === "ready" && section.saved !== true;
+  const missing = route.params.agentId !== undefined && loaded && !bot;
   // Turn into bot waits for the list, which may show the chat is a bot already.
-  const waitingForBots = threadId !== undefined && section?.state !== "ready";
+  const waitingForBots = (threadId !== undefined || route.params.agentId !== undefined) && !loaded;
   const client = readTasksClient(environmentId).bots;
   const [newId] = useState(() =>
     TaskAgentId.make(route.params.agentId ?? `bot:${threadId ?? uuidv4()}`),
@@ -203,10 +206,10 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const canWrite = connected && access?.canMutateAgents === true;
-  const editable = canWrite && !busy && !missing;
+  const editable = canWrite && !busy && !missing && !waitingForBots;
 
   // A saved bot saves as it changes; a new one waits for Create bot.
-  const autosave = useAutosave(bot ? draft : null, async (input) => {
+  const autosave = useAutosave(bot && loaded ? draft : null, async (input) => {
     try {
       await client.save(input);
       setError(null);
@@ -366,6 +369,9 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
             ? gt`This computer doesn't let this device change bots.`
             : gt`Reconnect to this computer to change its bots.`}
         </Text>
+      ) : null}
+      {canWrite && waitingForBots ? (
+        <Text className="text-sm text-foreground-muted">{gt`Loading bots…`}</Text>
       ) : null}
       {error ? (
         <Text selectable accessibilityRole="alert" className="text-sm text-danger-foreground">
