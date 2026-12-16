@@ -9,7 +9,9 @@ import type { Bot } from "@t3tools/tasks-contracts/v1";
 import { useAtomValue } from "@effect/atom-react";
 import { useGT, useMessages } from "gt-react-native";
 import type { ComponentProps } from "react";
+import { View } from "react-native";
 
+import { AppText as Text } from "../../../components/ui/AppText";
 import { scopedProjectKey, scopedThreadKey } from "../../../lib/scopedEntities";
 import { relativeTime } from "../../../lib/time";
 import { useServerConfigs } from "../../../state/entities";
@@ -124,8 +126,8 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
   };
 
   const renderItem = (item: SidebarListItem) => {
-    if (item.type === "sidebar-group")
-      return (
+    if (item.type === "sidebar-group") {
+      const header = (
         <SidebarGroupHeader
           title={item.group === "pinned" ? gt`Pinned` : gt`Threads`}
           open={item.open}
@@ -141,6 +143,20 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
           }
         />
       );
+      if (!item.empty || !item.open) return header;
+      return (
+        <View>
+          {header}
+          <Text className="px-5 py-2 text-sm text-foreground-muted">
+            {home.searchQuery.trim()
+              ? gt`No matching threads`
+              : input.scopedProjectGroup
+                ? gt`No threads in ${{ name: input.scopedProjectGroup.title }}`
+                : gt`No threads yet`}
+          </Text>
+        </View>
+      );
+    }
     if (item.type !== "v2-thread") return null;
     const thread = item.item.thread;
     const bots = botsByEnvironment.get(thread.environmentId);

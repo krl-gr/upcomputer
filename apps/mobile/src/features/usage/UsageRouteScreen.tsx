@@ -45,6 +45,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SegmentedControl } from "../../components/ui/SegmentedControl";
 import { useReduceMotionEnabled } from "../../lib/appState";
 import { AppText as Text } from "../../components/ui/AppText";
+import { EmptyState } from "../../components/ui/EmptyState";
 import { useWorkspaceSettledContentWidth } from "../layout/workspace-content-width";
 import { cn } from "../../lib/cn";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
@@ -332,6 +333,12 @@ function UsageScreen(props: {
             >
               {accessPrompts.length > 0 ? (
                 <UsageAccessCard prompts={accessPrompts} />
+              ) : environments.length === 0 ? (
+                <EmptyState
+                  variant="plain"
+                  title={gt`Connect a computer`}
+                  detail={gt`Add an environment in Settings to see its usage and limits.`}
+                />
               ) : showingLimits ? (
                 <UsageLimitsSection
                   now={limits.now}

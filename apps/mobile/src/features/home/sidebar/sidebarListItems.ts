@@ -9,6 +9,8 @@ export interface SidebarGroupHeaderItem {
   readonly key: string;
   readonly group: "pinned" | "threads";
   readonly open: boolean;
+  /** No thread in any group or shelf, so the open Threads group says so. */
+  readonly empty: boolean;
 }
 
 export type SidebarListItem = ThreadListV2ListItem | SidebarGroupHeaderItem;
@@ -39,11 +41,18 @@ export function sidebarListItems(
             key: "group:pinned",
             group: "pinned",
             open: open.pinned,
+            empty: false,
           } as const,
           ...(open.pinned ? pinned : []),
         ]
       : []),
-    { type: "sidebar-group", key: "group:threads", group: "threads", open: open.threads } as const,
+    {
+      type: "sidebar-group",
+      key: "group:threads",
+      group: "threads",
+      open: open.threads,
+      empty: items.length === 0,
+    } as const,
     ...(open.threads ? threads : []),
     ...shelves,
   ];
@@ -52,7 +61,10 @@ export function sidebarListItems(
 export function sidebarListItemsAreEqual(previous: SidebarListItem, item: SidebarListItem) {
   if (item.type === "sidebar-group")
     return (
-      previous.type === "sidebar-group" && previous.key === item.key && previous.open === item.open
+      previous.type === "sidebar-group" &&
+      previous.key === item.key &&
+      previous.open === item.open &&
+      previous.empty === item.empty
     );
   return previous.type !== "sidebar-group" && threadListV2ListItemsAreEqual(previous, item);
 }

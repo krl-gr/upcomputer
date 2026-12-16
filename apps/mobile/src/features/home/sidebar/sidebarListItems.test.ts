@@ -33,6 +33,16 @@ describe("chats sidebar list", () => {
     ]);
   });
 
+  it("marks the Threads group empty only when no group or shelf has a thread", () => {
+    const threadsGroup = (items: ReadonlyArray<ThreadListV2ListItem>) =>
+      sidebarListItems(items, { pinned: true, threads: true }).find(
+        (item) => item.key === "group:threads",
+      );
+    expect(threadsGroup([])).toMatchObject({ empty: true });
+    expect(threadsGroup([thread("a", true)])).toMatchObject({ empty: false });
+    expect(threadsGroup([shelf, thread("snoozed")])).toMatchObject({ empty: false });
+  });
+
   it("lists three projects, the picked one taking the last place", () => {
     const projects = ["a", "b", "c", "d", "e"].map((key) => ({ key }));
     expect(keys(previewProjects(projects, null))).toEqual(["a", "b", "c"]);
