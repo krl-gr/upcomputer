@@ -6,6 +6,7 @@ import * as NodeURL from "node:url";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 
 import { findBrandingProblems } from "./check-branding.ts";
+import { BRANDING_EXCEPTIONS } from "./lib/branding-exceptions.ts";
 import { isCopyFile, rebrandText } from "./lib/branding.ts";
 
 const repoRoot = NodePath.dirname(NodePath.dirname(NodeURL.fileURLToPath(import.meta.url)));
@@ -139,6 +140,83 @@ describe("check-branding", () => {
   });
 });
 
+describe("check-branding strict scan", () => {
+  const writeTree = (files: Record<string, string>) => {
+    const root = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "upc-branding-"));
+    temporaryDirectories.push(root);
+    for (const [path, text] of Object.entries(files)) {
+      NodeFS.mkdirSync(NodePath.dirname(NodePath.join(root, path)), { recursive: true });
+      NodeFS.writeFileSync(NodePath.join(root, path), text);
+    }
+    return { root, paths: Object.keys(files) };
+  };
+  const scan = (files: Record<string, string>) => {
+    const { root, paths } = writeTree(files);
+    return findBrandingProblems(root, paths).filter((problem) =>
+      paths.some((path) => problem.startsWith(`${path}:`) || problem.startsWith(`${path} `)),
+    );
+  };
+
+  it("reports T3 text in any folder, but not in comments or tests", () => {
+    expect(
+      scan({
+        "tools/sync-helper/index.ts": [
+          "// T3 Code wrote this helper.",
+          'const download = "https://t3.codes/download";',
+          'const issues = "https://github.com/pingdotgg/t3code/issues";',
+          'const home = "~/.codex-t3/personal";',
+        ].join("\n"),
+        "tools/sync-helper/index.test.ts": 'expect(title).toBe("T3 Code");\n',
+        "tools/sync-helper/README.md": "Ask T3's MCP gateway.\n",
+      }),
+    ).toEqual([
+      'tools/sync-helper/index.ts:2: T3 text "t3.codes"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
+      'tools/sync-helper/index.ts:3: T3 text "pingdotgg/t3code"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
+      'tools/sync-helper/index.ts:4: T3 text "~/.codex-t3"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
+      'tools/sync-helper/README.md:1: T3 text "T3\'s"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
+    ]);
+  });
+
+  it("reports T3 alone as a tag or monogram in the clients, not in names", () => {
+    expect(
+      scan({
+        "apps/web/src/components/DiskTag.tsx": [
+          '<span className="tag">T3</span>',
+          'const icon = { kind: "monogram", text: "T3" };',
+          "const home = env.T3CODE_HOME;",
+        ].join("\n"),
+      }),
+    ).toEqual([
+      'apps/web/src/components/DiskTag.tsx:1: T3 text ">T3<"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
+      'apps/web/src/components/DiskTag.tsx:2: T3 text "\\"T3\\""; fix it or add an exception to scripts/lib/branding-exceptions.ts',
+    ]);
+  });
+
+  it("lets an excepted path keep its T3 text, and reports an exception that excuses nothing", () => {
+    expect(
+      scan({
+        LICENSE: "Copyright (c) 2026 T3 Tools Inc.\n",
+        "apps/web/src/components/clerk/LinkChat.tsx": "<T>Link T3 Chat</T>\n",
+        "apps/web/src/components/clerk/Other.tsx": "<T>Open T3 Code</T>\n",
+      }),
+    ).toEqual([
+      "apps/web/src/components/clerk/Other.tsx:1: T3 copy; run node scripts/apply-branding.ts",
+    ]);
+    expect(scan({ LICENSE: "Copyright (c) 2026 Up.computer\n" })).toEqual([
+      "LICENSE: the exception no longer matches anything; remove it from scripts/lib/branding-exceptions.ts",
+    ]);
+  });
+
+  it("keeps every exception explained and narrower than a whole app or package", () => {
+    for (const exception of BRANDING_EXCEPTIONS) {
+      expect(exception.reason.trim(), exception.path).not.toBe("");
+      if (exception.line === undefined) {
+        expect(exception.path, exception.reason).not.toMatch(/^(apps|packages|infra)\/[^/]+\/$/);
+      }
+    }
+  });
+});
+
 describe("apply-branding rules", () => {
   it("rewrites copy but keeps comments and protocol identity", () => {
     const source = [
@@ -260,6 +338,30 @@ describe("apply-branding rules", () => {
     ).toBe(
       'const text = "Up.computer fits the frame. Up.computer is still installing its browser in Up.computer\'s home directory. The gateway sent an answer Up.computer could not read.";',
     );
+  });
+
+  it("rewrites the home folder and the agent-facing tool text in code", () => {
+    expect(
+      rebrandText(
+        'const hint = "set it in userdata/settings.json in its Up.computer home (~/.t3 by default).";',
+        "apps/server/src/workflows/Workflows.ts",
+      ),
+    ).toBe(
+      'const hint = "set it in userdata/settings.json in its Up.computer home (~/.upcomputer by default).";',
+    );
+    expect(
+      rebrandText(
+        "const text = \"T3 shows its status, and T3 wakes you. It runs in T3's separate headless browser, through T3's MCP gateway and T3's pull request watch.\";",
+        "apps/server/src/mcp/tools.ts",
+      ),
+    ).toBe(
+      "const text = \"Up.computer shows its status, and Up.computer wakes you. It runs in Up.computer's separate headless browser, through Up.computer's MCP gateway and Up.computer's pull request watch.\";",
+    );
+  });
+
+  it("leaves T3 Tools in user docs for a hand fix", () => {
+    const line = "See the [limits on T3 Tools’ liability](https://t3.codes/terms-of-service).";
+    expect(rebrandText(line, "docs/user/custom-frontends.md")).toBe(line);
   });
 
   it("rewrites user docs: names, home, hosted app and the up command", () => {
