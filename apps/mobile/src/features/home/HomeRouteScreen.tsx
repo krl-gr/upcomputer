@@ -188,7 +188,7 @@ export function HomeRouteScreen() {
     return (
       <WorkspaceListEmptyDetail
         hasConnections={catalogState.hasConnections}
-        onAddConnection={() => openSettings(navigation, "SettingsEnvironmentNew")}
+        onAddConnection={() => navigation.navigate("SettingsEnvironmentNew")}
         onStartNewTask={startNewTask}
       />
     );
@@ -228,7 +228,7 @@ export function HomeRouteScreen() {
         bulkActions={threadListActions}
         catalogState={catalogState}
         environments={environments}
-        onAddConnection={() => openSettings(navigation, "SettingsEnvironmentNew")}
+        onAddConnection={() => navigation.navigate("SettingsEnvironmentNew")}
         onArchiveThread={archiveThread}
         onDeleteThread={confirmDeleteThread}
         onSettleThread={settleThread}
