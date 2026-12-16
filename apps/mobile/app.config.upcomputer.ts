@@ -1,14 +1,17 @@
 import type { ExpoConfig } from "expo/config";
-import { UPCOMPUTER_PROTOCOL_SCHEME } from "@t3tools/shared/upcomputerIdentity";
 
 import { rebrandLine } from "../../scripts/lib/branding.ts";
+import {
+  UPCOMPUTER_APP_SCHEMES,
+  type UpcomputerAppVariant,
+} from "./src/lib/upcomputerAppSchemes.ts";
 
 /**
  * Up.computer's identity on top of upstream's finished Expo config, so
  * app.config.ts keeps upstream's text. See docs/branding.md.
  */
 
-type AppVariant = "development" | "preview" | "production";
+type AppVariant = UpcomputerAppVariant;
 
 const UPSTREAM_BUNDLE_IDENTIFIER = "com.t3tools.t3code";
 // Proposed, not confirmed: an App Store or TestFlight record fixes it for good.
@@ -45,12 +48,6 @@ const ANDROID_VARIANT_ASSETS: Record<
     backgroundColor: "#322F2F",
     splashIcon: "./assets/upcomputer/android-splash-icon.png",
   },
-};
-
-const SCHEMES: Record<AppVariant, string> = {
-  development: `${UPCOMPUTER_PROTOCOL_SCHEME}-dev`,
-  preview: `${UPCOMPUTER_PROTOCOL_SCHEME}-preview`,
-  production: UPCOMPUTER_PROTOCOL_SCHEME,
 };
 
 function rebrand(value: unknown): unknown {
@@ -150,7 +147,7 @@ export function applyUpcomputerAppConfig(
 
   return {
     ...branded,
-    scheme: SCHEMES[variant],
+    scheme: UPCOMPUTER_APP_SCHEMES[variant],
     updates: { enabled: false },
     ios: {
       ...ios,
