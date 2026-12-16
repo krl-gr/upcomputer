@@ -49,6 +49,20 @@ describe("check-branding", () => {
     );
   });
 
+  it("reports upstream's addresses and links in the relay's account email", () => {
+    const root = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "upc-branding-"));
+    temporaryDirectories.push(root);
+    NodeFS.mkdirSync(NodePath.join(root, "infra/relay/src/accounts"), { recursive: true });
+    NodeFS.writeFileSync(
+      NodePath.join(root, "infra/relay/src/accounts/AccountEmails.ts"),
+      'export const ACCOUNT_EMAIL_REPLY_TO = "privacy@t3.tools";\n',
+    );
+
+    expect(findBrandingProblems(root, ["infra/relay/src/accounts/AccountEmails.ts"])).toContain(
+      "infra/relay/src/accounts/AccountEmails.ts:1: T3 copy; run node scripts/apply-branding.ts",
+    );
+  });
+
   it("reports translations that say T3 where English says Up.computer, but not T3 Chat", () => {
     const root = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "upc-branding-"));
     temporaryDirectories.push(root);
@@ -271,6 +285,21 @@ describe("apply-branding rules", () => {
       ].join("\n"),
     );
     expect(rebrandText(rebranded, "docs/user/example.md")).toBe(rebranded);
+  });
+
+  it("points the relay's copy at our inbox and site, but leaves the rest of the relay", () => {
+    const email = "infra/relay/src/accounts/AccountEmails.ts";
+    expect(isCopyFile(email)).toBe(true);
+    expect(isCopyFile("infra/relay/src/agentActivity/ApnsClient.ts")).toBe(true);
+    expect(isCopyFile("infra/relay/src/monitoring.ts")).toBe(false);
+    const line =
+      'Write to privacy@t3.tools. See https://t3.codes/privacy-policy, <img src="https://relay.t3.codes/icon.png" />';
+    const rebranded = rebrandText(line, email);
+    expect(rebranded).toBe(
+      'Write to support@up.computer. See https://up.computer/privacy-policy, <img src="https://relay.up.computer/icon.png" />',
+    );
+    expect(rebrandText(rebranded, email)).toBe(rebranded);
+    expect(rebrandText(line, "apps/server/src/example.ts")).toBe(line);
   });
 
   it("is idempotent", () => {
