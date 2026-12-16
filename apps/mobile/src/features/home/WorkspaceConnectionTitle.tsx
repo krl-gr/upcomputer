@@ -11,6 +11,8 @@ import { cn } from "../../lib/cn";
 import { useDeadlinePassed } from "../../lib/clock";
 import { syncingThreadsEnvironmentIdsAtom } from "../../state/threads";
 import { useWorkspaceState } from "../../state/workspace";
+import * as ComputerOffline from "./computerOffline";
+import { ComputerOfflineRetry } from "./ComputerOfflineRetry";
 import {
   workspaceConnectionStatusPresentation,
   type WorkspaceConnectionStatusPresentation,
@@ -37,7 +39,11 @@ export function WorkspaceConnectionStatusProvider(props: { readonly children: Re
   const m = useMessages();
   // The syncing set is already delayed, so it shows without the delay below.
   const syncingRows = useAtomValue(syncingThreadsEnvironmentIdsAtom).size > 0;
-  const presentation = workspaceConnectionStatusPresentation(state, m, syncingRows);
+  const offline = ComputerOffline.useComputerOfflineWait(state);
+  const presentation = ComputerOffline.withComputerOffline(
+    workspaceConnectionStatusPresentation(state, m, syncingRows),
+    offline,
+  );
   const hasStatus = presentation !== null;
   // When the current status run began; a gap in the status restarts the delay.
   const [statusSince, setStatusSince] = useState(() => (hasStatus ? Date.now() : null));
@@ -59,7 +65,11 @@ export function WorkspaceConnectionStatusProvider(props: { readonly children: Re
         : since === null || !fadeStarted
           ? null
           : { ...presentation, fadeIn: !fadeEnded };
-  return <ConnectionStatusContext value={status}>{props.children}</ConnectionStatusContext>;
+  return (
+    <ComputerOffline.ComputerOfflineContext value={offline}>
+      <ConnectionStatusContext value={status}>{props.children}</ConnectionStatusContext>
+    </ComputerOffline.ComputerOfflineContext>
+  );
 }
 
 /** Native-driver animation blanks views re-hosted in RNSScreenStackHeaderSubview; use the JS style path. */
@@ -172,6 +182,7 @@ export function WorkspaceConnectionTitle(props: {
           {status.label}
         </Text>
       </Pressable>
+      {status.syncing ? null : <ComputerOfflineRetry size={size} />}
     </StatusFadeIn>
   );
 }
