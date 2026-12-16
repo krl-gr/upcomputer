@@ -1,0 +1,520 @@
+/**
+ * Where T3 text may stay: the copy pass leaves these lines alone and check-branding's strict scan
+ * accepts them (docs/branding.md). `path` is a file, or a folder ending in "/"; `line` narrows it.
+ * `todo` marks user-facing T3 text that waits for a decision.
+ */
+export interface BrandingException {
+  readonly path: string;
+  readonly line?: RegExp;
+  readonly reason: string;
+  readonly todo?: true;
+}
+
+const T3_CHAT =
+  "T3 Chat account linking: another product, named as is. The t3Chat product flag hides it and our relay has no link secret.";
+const NITRO =
+  "Upstream's trial Nitro port of the mobile app; Up.computer neither builds nor ships it.";
+const MAINTAINER_DOC =
+  "Maintainer docs, which name upstream's code, services and folders as upstream does.";
+const UPSTREAM_GUARD = "Guards that run upstream's own jobs only in pingdotgg/t3code.";
+const MANAGED_POLICY =
+  "Managed policy keeps upstream's preference domain on purpose (docs/user/managed-policy.md).";
+const SCHEMA_URL =
+  "The t3.json JSON Schema id that editors fetch; upstream hosts it, up.computer serves only the older upcomputer.json.";
+const MOBILE_TOOLING = "Maintainer mobile tooling that drives upstream's dev builds; not shipped.";
+const CLI_INSTALLER =
+  "Upstream's CLI installer and npm launcher; Up.computer publishes neither yet (cliRelease fails closed).";
+const RELAY_STACK =
+  "Alert, dashboard and dataset names of upstream's relay stack, which Up.computer deploys as is (audit M8).";
+
+export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
+  // User-facing T3 text that waits for a decision: the 0.0.43 branding audit's blockers
+  // (research/branding-audit/2026-12-16-release-source/report.md), fixed in their own tasks.
+  {
+    path: "apps/desktop/src/window/DesktopFrontendPages.ts",
+    line: /t3\.codes|T3 Tools/,
+    reason:
+      "B1: the custom frontend page links T3's guide and terms and names T3 Tools' liability.",
+    todo: true,
+  },
+  {
+    path: "apps/desktop/src/i18n/translations/",
+    line: /T3 Tools/,
+    reason: "B1: the custom frontend page's liability line, in every desktop catalog.",
+    todo: true,
+  },
+  {
+    path: "docs/user/custom-frontends.md",
+    line: /t3\.codes|pingdotgg\/t3code/,
+    reason: "B1, B5: the guide links T3's terms and has forks track pingdotgg/t3code.",
+    todo: true,
+  },
+  {
+    path: "packages/client-runtime/src/threadRowPreviewThreads.ts",
+    line: /"T3"|pingdotgg\/t3code/,
+    reason: "B2: the thread row preview's sample project, monogram, PRs and issues are T3's.",
+    todo: true,
+  },
+  {
+    path: "apps/mobile/src/features/settings/SettingsThreadRowsRouteScreen.tsx",
+    line: /text: "T3"/,
+    reason: "B2: the iPhone thread row preview's sample monogram.",
+    todo: true,
+  },
+  {
+    path: "apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx",
+    line: />T3</,
+    reason: 'B3: the machine load disk breakdown tags the app\'s data disk "T3".',
+    todo: true,
+  },
+  {
+    path: "apps/web/src/components/workflows/WorkflowInbox.tsx",
+    line: /pingdotgg\/t3code/,
+    reason: "B4: the Workflows guide link opens upstream's repository.",
+    todo: true,
+  },
+  {
+    path: "docs/user/workflows.md",
+    line: /pingdotgg\/t3code/,
+    reason: "B4: the workflow skill link points at upstream's repository.",
+    todo: true,
+  },
+  {
+    path: "docs/user/images/how-it-works.svg",
+    reason: "B5: the user guide's diagram says T3 Code, app.t3.codes and T3 Connect.",
+    todo: true,
+  },
+  {
+    path: "apps/desktop/resources/linux/com.t3tools.t3code.metainfo.xml",
+    reason:
+      "B6: the .deb's AppStream listing is T3 Code's. Once ours exists, pin its fpm mapping in BRANDING_REGISTRY.",
+    todo: true,
+  },
+  {
+    path: "scripts/build-desktop-artifact.ts",
+    line: /com\.t3tools\.t3code\.metainfo\.xml/,
+    reason: "B6: the .deb installs upstream's AppStream metadata.",
+    todo: true,
+  },
+
+  // Protocol identity and internal ids.
+  {
+    path: "packages/contracts/src/relay.ts",
+    reason: "The relay contract follows upstream's relay, which Up.computer runs as is.",
+  },
+  {
+    path: "apps/mobile-nitro/src/features/settings/licenses.ts",
+    line: /Software Mansion and T3 Code contributors/,
+    reason: "A third-party license notice names its copyright holders as written.",
+  },
+  {
+    path: "apps/server/src/provider/CodexProvider.ts",
+    line: /^const CODEX_CLIENT_NAME = "T3 Code";$/,
+    reason: "Codex app-server `clientInfo`; the Codex replay fixtures pin it.",
+  },
+  {
+    path: "apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.test.ts",
+    line: /clientInfo: \{ name: "T3 Code"|userAgent: "T3 Code\//,
+    reason: "Codex app-server `clientInfo`; the Codex replay fixtures pin it.",
+  },
+  {
+    path: "packages/provider-muse/src/server/sdk.ts",
+    line: /clientInfo: \{ name: "t3_code", title: "T3 Code"/,
+    reason: "Muse MSP `initialize` clientInfo, which the Muse replay fixtures pin.",
+  },
+  {
+    path: "apps/server/src/orchestration-v2/testkit/ReplayRuntimeInstructions.ts",
+    line: /replaceAll\("T3 Code", UPCOMPUTER_PRODUCT_NAME\)/,
+    reason: "The replay helper that renames upstream's product in recorded fixtures.",
+  },
+  {
+    path: "apps/server/src/orchestration-v2/Adapters/AcpAdapterV2.test.ts",
+    line: /snippet: "T3 Code page"/,
+    reason: "Output of the ACP mock agent (apps/server/scripts), which is test data.",
+  },
+  {
+    path: "apps/server/src/cli/up.test.ts",
+    line: /^it\.layer\(.*\("t3 up", |^ {2}"t3 up with /,
+    reason: "Suite titles of upstream's `t3 up` tests; renaming them reflows the whole suite.",
+  },
+  {
+    path: "apps/server/src/cli/up.connect.test.ts",
+    line: /^it\.layer\(.*\("t3 up", |^ {2}"t3 up with /,
+    reason: "Suite titles of upstream's `t3 up` tests; renaming them reflows the whole suite.",
+  },
+  {
+    path: "apps/desktop/src/wsl/DesktopWslBackend.ts",
+    line: /npx t3@latest/,
+    reason: "A WSL distro has no `up` launcher; the hint names upstream's npm `t3` there.",
+  },
+  {
+    path: "packages/ssh/src/tunnel.ts",
+    line: /^#/,
+    reason: "Comments in the shell script the SSH tunnel runs on the remote host.",
+  },
+  {
+    path: "apps/server/src/mcp/OrchestratorMcpToolkit.integration.test.ts",
+    line: /^\s*"\[T3 Code: the agent in T3 thread ",$/,
+    reason: "The upstream recording's sender note, which the replay test rewrites to ours.",
+  },
+  {
+    path: "packages/ssh/src/tunnel.test.ts",
+    line: /"host t3 serve\\n"/,
+    reason: "What the remote host's own `t3` binary prints; it is upstream's command there.",
+  },
+  {
+    path: "docs/user/t3-connect-troubleshooting.md",
+    line: /^#{2,3} /,
+    reason:
+      "Headings are the anchors clients link to (T3_CONNECT_TROUBLESHOOTING_SECTIONS), so they keep upstream's wording.",
+  },
+  {
+    path: "packages/shared/src/t3McpToolPresentation.test.ts",
+    line: /^\s*"T3 Code( delegate_task)? ?",$/,
+    reason:
+      "Prefixes that providers put before the `t3` MCP tool names, which the presenter strips.",
+  },
+  {
+    path: "packages/shared/src/speech.test.ts",
+    line: /^\s*\{ term: "T3 Code", aliases: \[\] \},$|^\s*expect\(resolved\.speechHints\)\.toEqual\(\["T3 Code"\]\);$/,
+    reason: 'The normalized form of the test\'s "  T3   Code " vocabulary hint, not copy.',
+  },
+  {
+    path: "apps/server/src/speech/SpeechService.test.ts",
+    line: /^\s*\{ term: "T3 Code", aliases: \[\] \},$|^\s*"Open T3 Code and VSCode\. |"Bob", "T3 Code"\]/,
+    reason: 'Custom words the test dictates ("T 3 code") and passes as hints, not copy.',
+  },
+  {
+    path: "apps/server/src/feedback/FeedbackReport.ts",
+    line: /^ {2}"t3 [a-z0-9 -]+",$/,
+    reason: "Feedback subjects match the agent-facing schema's `t3` command paths, not CLI copy.",
+  },
+  {
+    path: "apps/server/src/feedback/FeedbackService.test.ts",
+    line: /subject: "t3 thread show"/,
+    reason: "Feedback subjects match the agent-facing schema's `t3` command paths, not CLI copy.",
+  },
+  {
+    path: "packages/contracts/src/t3ProjectFile.ts",
+    line: /T3_PROJECT_FILE_SCHEMA_URL = "https:\/\/t3\.codes\/schema\/t3\.json"/,
+    reason: SCHEMA_URL,
+  },
+  { path: "t3.json", line: /"https:\/\/t3\.codes\/schema\/t3\.json"/, reason: SCHEMA_URL },
+  {
+    path: "docs/user/t3-json.md",
+    line: /https:\/\/t3\.codes\/schema\/t3\.json/,
+    reason: SCHEMA_URL,
+  },
+  {
+    path: "apps/server/src/provider/ModelManifest.ts",
+    line: /raw\.githubusercontent\.com\/pingdotgg\/t3code\/main\//,
+    reason: "The model manifest comes from upstream on purpose (audit M7): it sends no user data.",
+  },
+  {
+    path: "apps/server/src/cloud/bootService.ts",
+    line: /BOOT_SERVICE_LAUNCHD_LABEL = "com\.t3tools\.t3code\.service"/,
+    reason: "The launchd label of installed background services; renaming it strands them.",
+  },
+  {
+    path: "docs/user/background-service.md",
+    line: /com\.t3tools\.t3code\.service\.plist/,
+    reason: "Names the real launchd plist (BOOT_SERVICE_LAUNCHD_LABEL).",
+  },
+  {
+    path: "apps/server/src/policy/policyTemplates.ts",
+    line: /com\.t3tools\.t3code/,
+    reason: MANAGED_POLICY,
+  },
+  {
+    path: "packages/shared/src/managedPolicyFile.ts",
+    line: /com\.t3tools\.t3code/,
+    reason: MANAGED_POLICY,
+  },
+  { path: "docs/user/managed-policy.md", line: /com\.t3tools\.t3code/, reason: MANAGED_POLICY },
+  {
+    path: "apps/desktop/src/snapShot/",
+    line: /"com\.t3tools\.[\w.]+"/,
+    reason: "D-Bus and desktop-file names shared with the native capture helpers.",
+  },
+  {
+    path: "native/kde-snap-shot/src/",
+    line: /com\.t3tools\.KdeCapture/,
+    reason: "D-Bus names shared with the desktop app.",
+  },
+  {
+    path: "apps/desktop/gnome-extension/",
+    line: /"snap-shot@t3\.codes"|"com\.t3tools\.T3Code\.(Development\.)?SnapShot"/,
+    reason:
+      "The extension's uuid and the D-Bus names it accepts; renaming them breaks installed extensions.",
+  },
+  {
+    path: "apps/mobile/modules/",
+    line: /^\s*s\.(summary|description|author)\s*=/,
+    reason: "CocoaPods metadata of upstream's native modules, never shown to users.",
+  },
+  {
+    path: "apps/mobile/modules/",
+    line: /^group = 'com\.t3tools\.\w+'$|"com\.t3tools\.[\w.-]+"/,
+    reason: "Gradle groups, dispatch queue labels and intent extras of the native modules.",
+  },
+  {
+    path: "apps/mobile/modules/t3-source-text/UPSTREAM.md",
+    reason: "The vendored module's provenance note.",
+  },
+  {
+    path: "apps/mobile/plugins/withAndroidFreshLaunchIntent.cjs",
+    line: /com\.t3tools\.t3code\.(STATE_)?LAUNCH_INTENT_CONSUMED/,
+    reason: "Intent extra keys shared with T3NativeControlsModule.kt.",
+  },
+  {
+    path: "apps/mobile/app.config.ts",
+    reason:
+      "Upstream's Expo config. applyUpcomputerAppConfig rebrands its output, and app.config.upcomputer.test.ts fails on a T3 id or name.",
+  },
+  {
+    path: "apps/mobile/app.config.upcomputer.ts",
+    line: /UPSTREAM_BUNDLE_IDENTIFIER = "com\.t3tools\.t3code"/,
+    reason: "Names upstream's bundle id in order to replace it.",
+  },
+  {
+    path: "apps/web/public/.well-known/",
+    line: /com\.t3tools\.t3code/,
+    reason:
+      "Upstream's app association files; ours wait for confirmed bundle ids (docs/branding.md).",
+  },
+  {
+    path: "apps/web/public/manifest.webmanifest",
+    line: /^ {2}"(short_)?name": "T3 Code",$/,
+    reason:
+      "Upstream's duplicate keys; the Up.computer pair after them wins and is pinned in the registry.",
+  },
+  {
+    path: "apps/desktop/resources/installer.nsh",
+    line: /T3 Code \((Alpha|Beta|Nightly)\)/,
+    reason:
+      "Matches upstream's executable names to word the close prompt; ours keep the default text.",
+  },
+  {
+    path: "apps/server/package.json",
+    line: /"url": "https:\/\/github\.com\/pingdotgg\/t3code"/,
+    reason: "The npm repository field of a package Up.computer does not publish.",
+  },
+  {
+    path: "oxlint-plugin-t3code/rules/no-untranslated-copy.ts",
+    line: /^\s*"T3 (Code|Connect|Chat)",$/,
+    reason: "Product names the copy lint lets through untranslated.",
+  },
+
+  // Hidden by a product flag.
+  { path: "apps/web/src/components/clerk/", line: /T3 Chat|t3\.chat/, reason: T3_CHAT },
+  {
+    path: "apps/web/src/components/cloud/TunnelUsage.tsx",
+    line: /T3 Chat|t3\.chat/,
+    reason: T3_CHAT,
+  },
+  { path: "apps/web/src/i18n/translations/", line: /T3 Chat|t3\.chat/, reason: T3_CHAT },
+  { path: "apps/mobile/src/i18n/translations/", line: /T3 Chat|t3\.chat/, reason: T3_CHAT },
+  { path: "packages/client-runtime/src/relay/", line: /T3 Chat/, reason: T3_CHAT },
+  { path: "infra/relay/src/t3chat/", line: /T3 Chat/, reason: T3_CHAT },
+  { path: "infra/relay/src/worker.ts", line: /"https:\/\/t3\.chat"/, reason: T3_CHAT },
+  {
+    path: "infra/relay/src/environments/ManagedTunnelLimits.ts",
+    line: /"T3 Chat plan check failed"/,
+    reason: T3_CHAT,
+  },
+  {
+    path: "apps/web/src/branding.ts",
+    line: /MOBILE_APP_URL = "https:\/\/t3\.codes\/mobile"/,
+    reason:
+      "Only the Welcome page's phone section uses it, which the mobileApp flag hides until our app ships.",
+  },
+  {
+    path: "apps/web/src/components/settings/MobileAppSettingsRow.tsx",
+    line: /com\.t3tools\.t3code/,
+    reason: "Upstream's store listing; the mobileApp product flag hides this row.",
+  },
+  {
+    path: "apps/web/src/components/InstallT3Commands.tsx",
+    line: /t3\.codes\/install\./,
+    reason:
+      "Upstream's installer; the standaloneCli product flag shows the desktop download instead.",
+  },
+
+  // Material Up.computer does not ship: contributor tooling, maintainer docs, upstream's own jobs.
+  {
+    path: "scripts/lib/branding.ts",
+    reason: "The branding rules name what they rewrite and forbid.",
+  },
+  { path: "scripts/lib/branding-exceptions.ts", reason: "This list." },
+  { path: "docs/branding.md", reason: "Explains the brand by naming upstream's values." },
+  { path: "AGENTS.md", reason: "The contributor guide names upstream and its folders." },
+  {
+    path: "README.md",
+    line: /T3 Code|T3 Tools/,
+    reason: "The fork's attribution and trademark disclaimer.",
+  },
+  { path: "LICENSE", reason: "Upstream's MIT license names its copyright holder." },
+  {
+    path: "TRADEMARK.md",
+    reason: "Upstream's trademark notice, which lists T3 Tools' marks on purpose.",
+  },
+  {
+    path: "SECURITY.md",
+    line: /T3 Code|T3 Connect|~\/\.t3\//,
+    reason: "The audit guide for maintainers and agents names upstream's code and services.",
+  },
+  {
+    path: "docs/user/faq.md",
+    line: /pingdotgg\/t3code/,
+    reason: "Names the project Up.computer is a fork of.",
+  },
+  {
+    path: "docs/user/install.md",
+    line: /pingdotgg\/t3code/,
+    reason: "Names upstream's project, whose clients can connect to Up.computer.",
+  },
+  {
+    path: "docs/user/README.md",
+    line: /^# Publishes this page at t3\.codes\/docs\.$/,
+    reason: "A front matter comment for upstream's docs site.",
+  },
+  { path: "docs/internals/", reason: MAINTAINER_DOC },
+  { path: "docs/operations/", reason: MAINTAINER_DOC },
+  { path: "apps/server/README.md", reason: MAINTAINER_DOC },
+  { path: "apps/mobile/README.md", reason: MAINTAINER_DOC },
+  { path: "apps/web/deps/README.md", reason: MAINTAINER_DOC },
+  { path: "infra/relay/README.md", reason: MAINTAINER_DOC },
+  { path: "scripts/mobile-behavior/README.md", reason: MAINTAINER_DOC },
+  { path: ".agents/skills/", reason: "Upstream's maintainer agent skills, used by contributors." },
+  {
+    path: "skills/t3-workflows/SKILL.md",
+    reason: "Upstream's workflow skill, kept for the workflow-authoring eval.",
+  },
+  {
+    path: "evals/",
+    reason: "Model evals that replay upstream's recorded runs; run by maintainers.",
+  },
+  { path: ".coderabbit.config.ts", reason: "Review bot configuration." },
+  { path: ".cursor/", reason: "Upstream's Cursor Cloud notes for contributors." },
+  { path: ".devcontainer/", reason: "Upstream's dev container for contributors." },
+  {
+    path: ".github/workflows/",
+    line: /github\.repository == 'pingdotgg\/t3code'/,
+    reason: UPSTREAM_GUARD,
+  },
+  {
+    path: ".github/actions/setup-ci-deps/action.yml",
+    line: /github\.repository == 'pingdotgg\/t3code'/,
+    reason: UPSTREAM_GUARD,
+  },
+  {
+    path: "infra/task-cache/scripts/install-ci.ts",
+    line: /GITHUB_REPOSITORY !== "pingdotgg\/t3code"/,
+    reason: UPSTREAM_GUARD,
+  },
+  {
+    path: ".github/workflows/mobile-android-apk.yml",
+    line: /com\.t3tools\.t3code/,
+    reason: "Upstream's Play mirror job, guarded to pingdotgg/t3code.",
+  },
+  {
+    path: ".github/workflows/mobile-nitro-cd.yml",
+    line: /com\.t3tools\.nitrotrial/,
+    reason: NITRO,
+  },
+  {
+    path: ".github/workflows/desktop-macos-preview-publish.yml",
+    line: /with T3 Connect enabled/,
+    reason: "Upstream's PR preview builds, guarded to pingdotgg/t3code.",
+  },
+  {
+    path: ".github/scripts/asc-next-build-number.mjs",
+    line: /com\.t3tools\.nitrotrial/,
+    reason: NITRO,
+  },
+  {
+    path: ".github/scripts/mirror-play-apk.cjs",
+    line: /T3 Code for Android beta/,
+    reason: "Upstream's Play mirror job, guarded to pingdotgg/t3code.",
+  },
+  {
+    path: ".github/scripts/test-delta.cjs",
+    line: /github\.com\/pingdotgg\/t3code\//,
+    reason: "A maintainer-facing CI comment that links upstream's testing guide.",
+  },
+  {
+    path: "packaging/aur/",
+    reason: "Upstream's AUR packages; Up.computer publishes none (publish-aur.yml is guarded).",
+  },
+  { path: "apps/mobile-nitro/Modules/", reason: NITRO },
+  { path: "apps/mobile-nitro/ios/", reason: NITRO },
+  { path: "apps/mobile-nitro/android/", reason: NITRO },
+  { path: "apps/mobile-nitro/README.md", reason: NITRO },
+  { path: "apps/mobile-nitro/src/cloud/config.ts", line: /relay\.t3\.codes/, reason: NITRO },
+  {
+    path: "apps/mobile-nitro/src/features/settings/AboutScreens.tsx",
+    line: /"https:\/\/t3\.codes\//,
+    reason: NITRO,
+  },
+  { path: "infra/relay/src/monitoring.ts", reason: RELAY_STACK },
+  { path: "infra/relay/src/mobileTelemetry/monitoring.ts", reason: RELAY_STACK },
+  { path: "infra/relay/src/observability.ts", reason: RELAY_STACK },
+  {
+    path: "infra/relay/scripts/android-push-smoke.ts",
+    line: /T3 Code Android push test/,
+    reason: "A maintainer's push smoke test.",
+  },
+  {
+    path: "apps/server/scripts/acp-mock-agent.ts",
+    reason: "The ACP mock agent's canned output, which is test data.",
+  },
+  {
+    path: "apps/server/scripts/migrate-dev-db.ts",
+    line: /~\/\.t3/,
+    reason:
+      "The dev database tool reads upstream's ~/.t3 seed data by design (AGENTS.md, Test data).",
+  },
+  {
+    path: "apps/server/scripts/t3-sqlite-state.ts",
+    line: /~\/\.t3/,
+    reason:
+      "The dev database tool reads upstream's ~/.t3 seed data by design (AGENTS.md, Test data).",
+  },
+  {
+    path: "scripts/seed-issue-21397.py",
+    line: /~\/\.t3/,
+    reason: "A maintainer repro script for upstream's data folder.",
+  },
+  {
+    path: "scripts/dev-runner.ts",
+    line: /T3 Code data directory|~\/\.t3/,
+    reason:
+      "Dev runner help for maintainers; it seeds from upstream's ~/.t3 (AGENTS.md, Test data).",
+  },
+  {
+    path: "apps/web/vite/desktopFrontend.ts",
+    line: /\[T3 Code\] Frontend fingerprint/,
+    reason: "A Vite dev server log line.",
+  },
+  {
+    path: "scripts/build-desktop-artifact.ts",
+    line: /Build a desktop artifact for T3 Code\./,
+    reason: "Maintainer CLI help.",
+  },
+  { path: "scripts/build-npm-launcher.ts", line: /T3 Code CLI\./, reason: CLI_INSTALLER },
+  { path: "scripts/npm-launcher/", reason: CLI_INSTALLER },
+  { path: "scripts/install.sh", reason: CLI_INSTALLER },
+  { path: "scripts/install.ps1", reason: CLI_INSTALLER },
+  {
+    path: "scripts/generate-release-notes.ts",
+    line: /T3 Code update popover/,
+    reason: "A maintainer tool that release.yml does not run.",
+  },
+  { path: "scripts/metrics/", reason: "Benchmarks; bench@t3.codes commits to throwaway repos." },
+  { path: "scripts/e2e.config.ts", line: /com\.t3tools\.t3code\.dev/, reason: MOBILE_TOOLING },
+  { path: "scripts/mobile-e2e/", reason: MOBILE_TOOLING },
+  { path: "scripts/mobile-native-client.ts", reason: MOBILE_TOOLING },
+  { path: "scripts/mobile-showcase.ts", reason: MOBILE_TOOLING },
+  { path: "scripts/mobile-showcase-environment.ts", reason: MOBILE_TOOLING },
+  { path: "scripts/scenarios/t3-mobile.ts", reason: MOBILE_TOOLING },
+];

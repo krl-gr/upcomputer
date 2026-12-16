@@ -1,6 +1,8 @@
 // @effect-diagnostics nodeBuiltinImport:off - Branding scripts are plain file passes run before and after upstream merges.
 import * as NodeChildProcess from "node:child_process";
 
+import { BRANDING_EXCEPTIONS, type BrandingException } from "./branding-exceptions.ts";
+
 /**
  * Up.computer's thin branding: user-visible copy says Up.computer, internal
  * names stay upstream's. `scripts/apply-branding.ts` rewrites the copy and
@@ -129,13 +131,16 @@ export const COPY_RULES: ReadonlyArray<CopyRule> = [
   { pattern: /\bthe T3 team\b/g, replacement: "the Up.computer team" },
   // Our server asks OpenRouter for zero data retention on cloud voice.
   { pattern: /\bT3 requests\b/g, replacement: "Up.computer requests" },
+  // The home folder, as messages and docs name it for users.
+  { pattern: /~\/\.t3(?=[/\s`)'"]|$)/g, replacement: "~/.upcomputer" },
   // URL-encoded, as in links that prefill the name in another app.
   { pattern: /\bT3%20Code\b/g, replacement: "Up.computer" },
   ENGLISH_ARTICLE_RULE,
-  // The HTML render tools and the device hosts' errors, which agents read and repeat to the user.
+  // Text agents read and repeat to the user: the HTML render tools, the device hosts' errors,
+  // the browser, MCP and pull request tools.
   {
     pattern:
-      /\bT3('s (?:headless browser|browser|home directory)| (?:is (?:still )?installing|could not (?:install|read)|fits the frame|injects its)\b)/g,
+      /\bT3('s (?:separate )?(?:headless browser|browser|home directory|MCP gateway|pull request watch)| (?:is (?:still )?installing|could not (?:install|read)|fits the frame|injects its|shows|wakes)\b)/g,
     replacement: "Up.computer$1",
   },
   // Markdown links to the site. Other t3.codes URLs are upstream's schemas,
@@ -174,11 +179,11 @@ const TRANSLATION_FILE = /^apps\/(web|mobile|desktop)\/src\/i18n\/translations\/
 const DOC_RULES: ReadonlyArray<CopyRule> = [
   REMOTE_COMMAND_RULE,
   {
-    // T3 Chat is another product; its account link stays hidden in ours.
-    pattern: /\bT3(?! Code\b| Connect\b| Chat\b)(?='s\b|-owned\b|-managed\b|\s|$)/g,
+    // T3 Chat is another product, whose account link stays hidden in ours, and
+    // T3 Tools is upstream's company.
+    pattern: /\bT3(?! Code\b| Connect\b| Chat\b| Tools\b)(?='s\b|-owned\b|-managed\b|\s|$)/g,
     replacement: "Up.computer",
   },
-  { pattern: /~\/\.t3(?=[/\s`)]|$)/g, replacement: "~/.upcomputer" },
   { pattern: /\bapp\.t3\.codes\b/g, replacement: "app.up.computer" },
   { pattern: /`t3(?=[ `])/g, replacement: "`up" },
   { pattern: /\$\(t3 /g, replacement: "$(up " },
@@ -190,15 +195,8 @@ const DOC_RULES: ReadonlyArray<CopyRule> = [
 
 const isDocFile = (path: string): boolean => path.endsWith(".md");
 
-/**
- * Files whose T3 text is not ours to rebrand: the relay contract follows
- * upstream's relay, which Up.computer runs as is.
- */
-const COPY_EXCLUDED = [
-  /^packages\/contracts\/src\/relay\.ts$/,
-  /\/fixtures\//,
-  /\/node_modules\//,
-] as const;
+// Test data and installed packages, which the copy pass leaves alone.
+const COPY_EXCLUDED = [/\/fixtures\//, /\/node_modules\//] as const;
 
 export function isCopyFile(path: string): boolean {
   if (TRANSLATION_FILE.test(path) || NATIVE_COPY_FILE.test(path)) return true;
@@ -209,93 +207,101 @@ export function isCopyFile(path: string): boolean {
   );
 }
 
-// Comments describe upstream code and stay as upstream wrote them, which also
-// keeps them out of merge conflicts.
-const COMMENT_LINE = /^\s*(\/\/|\/\*|\*)/;
+const coversPath = (exception: BrandingException, path: string): boolean =>
+  exception.path.endsWith("/") ? path.startsWith(exception.path) : path === exception.path;
 
-/** Lines that carry protocol identity rather than copy. */
-const KEEP_LINES: ReadonlyArray<{ readonly path: RegExp; readonly line: RegExp }> = [
-  // A third-party license notice names its copyright holders as written.
-  {
-    path: /^apps\/mobile-nitro\/src\/features\/settings\/licenses\.ts$/,
-    line: /Software Mansion and T3 Code contributors/,
-  },
-  // Codex app-server `clientInfo`; the Codex replay fixtures pin it.
-  {
-    path: /^apps\/server\/src\/provider\/CodexProvider\.ts$/,
-    line: /^const CODEX_CLIENT_NAME = "T3 Code";$/,
-  },
-  {
-    path: /^apps\/server\/src\/orchestration-v2\/Adapters\/CodexAdapterV2\.test\.ts$/,
-    line: /clientInfo: \{ name: "T3 Code"|userAgent: "T3 Code\//,
-  },
-  // `codex exec` sends the same name as its originator.
-  {
-    path: /^apps\/server\/src\/textGeneration\/CodexTextGeneration\.test\.ts$/,
-    line: /requireOriginator: "T3 Code"/,
-  },
-  // Muse MSP `initialize` clientInfo, which the Muse replay fixtures pin, and
-  // the replay helper that renames upstream's product in those fixtures.
-  {
-    path: /^packages\/provider-muse\/src\/server\/sdk\.ts$/,
-    line: /clientInfo: \{ name: "t3_code", title: "T3 Code"/,
-  },
-  {
-    path: /^apps\/server\/src\/orchestration-v2\/testkit\/ReplayRuntimeInstructions\.ts$/,
-    line: /replaceAll\("T3 Code", UPCOMPUTER_PRODUCT_NAME\)/,
-  },
-  // Output of the ACP mock agent (apps/server/scripts), which is test data.
-  {
-    path: /^apps\/server\/src\/orchestration-v2\/Adapters\/AcpAdapterV2\.test\.ts$/,
-    line: /snippet: "T3 Code page"/,
-  },
-  // Suite titles of upstream's `t3 up` tests; renaming them reflows the whole suite.
-  {
-    path: /^apps\/server\/src\/cli\/up(\.connect)?\.test\.ts$/,
-    line: /^it\.layer\(.*\("t3 up", |^  "t3 up with /,
-  },
-  // A WSL distro has no `up` launcher; the hint names upstream's npm `t3` there.
-  { path: /^apps\/desktop\/src\/wsl\/DesktopWslBackend\.ts$/, line: /npx t3@latest/ },
-  // Comments in the shell script the SSH tunnel runs on the remote host.
-  { path: /^packages\/ssh\/src\/tunnel\.ts$/, line: /^#/ },
-  // The upstream recording's sender note, which the replay test rewrites to ours.
-  {
-    path: /^apps\/server\/src\/mcp\/OrchestratorMcpToolkit\.integration\.test\.ts$/,
-    line: /^\s*"\[T3 Code: the agent in T3 thread ",$/,
-  },
-  // What the remote host's own `t3` binary prints in the tunnel tests; it is upstream's command there.
-  { path: /^packages\/ssh\/src\/tunnel\.test\.ts$/, line: /"host t3 serve\\n"/ },
-  // Its headings are the anchors clients link to (T3_CONNECT_TROUBLESHOOTING_SECTIONS in
-  // packages/contracts/src/environmentHttp.ts), so they keep upstream's wording.
-  { path: /^docs\/user\/t3-connect-troubleshooting\.md$/, line: /^#{2,3} / },
-  {
-    path: /^packages\/shared\/src\/t3McpToolPresentation\.test\.ts$/,
-    line: /^\s*"T3 Code( delegate_task)? ?",$/,
-  },
-  // The normalized form of the test's "  T3   Code " vocabulary hint, not copy.
-  {
-    path: /^packages\/shared\/src\/speech\.test\.ts$/,
-    line: /^\s*\{ term: "T3 Code", aliases: \[\] \},$/,
-  },
-  {
-    path: /^packages\/shared\/src\/speech\.test\.ts$/,
-    line: /^\s*expect\(resolved\.speechHints\)\.toEqual\(\["T3 Code"\]\);$/,
-  },
-  // Custom words the test dictates ("T 3 code") and passes as hints, not copy.
-  {
-    path: /^apps\/server\/src\/speech\/SpeechService\.test\.ts$/,
-    line: /^\s*\{ term: "T3 Code", aliases: \[\] \},$|^\s*"Open T3 Code and VSCode\. |"Bob", "T3 Code"\]/,
-  },
-  // Feedback subjects match the agent-facing schema's `t3` command paths, not CLI copy.
-  {
-    path: /^apps\/server\/src\/feedback\/FeedbackReport\.ts$/,
-    line: /^  "t3 [a-z0-9 -]+",$/,
-  },
-  {
-    path: /^apps\/server\/src\/feedback\/FeedbackService\.test\.ts$/,
-    line: /subject: "t3 thread show"/,
-  },
-];
+/** The exception that lets this line keep its T3 text, if any. */
+export function findBrandingException(path: string, line: string): BrandingException | undefined {
+  return BRANDING_EXCEPTIONS.find(
+    (exception) => coversPath(exception, path) && (exception.line?.test(line) ?? true),
+  );
+}
+
+/** Tracked files the strict scan reads: true for the exception's own path or folder. */
+export function exceptionCoversAnyOf(
+  exception: BrandingException,
+  paths: ReadonlyArray<string>,
+): boolean {
+  return paths.some((path) => coversPath(exception, path));
+}
+
+/**
+ * Upstream's names, domains, repository and ids. check-branding looks for them
+ * in every tracked text file, not only the copy pass's folders. `$HOME/.t3` in
+ * shell code is the runtime folder on a remote host, so only the `~/.t3` that
+ * docs and copy show users counts (and `~/.codex-t3` style shadow homes).
+ */
+export const T3_MARKER =
+  /\bT3 (?:Code|Connect|Chat|Tools)\b|(?<![\w-])t3\.(?:codes|chat|gg|tools)\b|\bpingdotgg\/t3code\b|\bT3CodeDev\b|\bcom\.t3tools\b|~\/\.(?:[\w-]*-)?t3(?![\w-])|\bT3's\b|\bT3 (?:shows|wakes)\b/;
+
+/**
+ * "T3" alone as JSX text or a whole string in the clients and their shared data:
+ * a tag, label or sample monogram the user sees.
+ */
+const BARE_T3_FILE = /^(apps\/(web|mobile)\/src\/.+\.tsx?|packages\/client-runtime\/src\/.+\.ts)$/;
+const BARE_T3 = />\s*T3\s*<|(["'`])T3\1/;
+
+/** The first T3 marker on this line, if any. */
+export function findT3Marker(path: string, line: string): string | undefined {
+  return (
+    T3_MARKER.exec(line)?.[0] ?? (BARE_T3_FILE.test(path) ? BARE_T3.exec(line)?.[0] : undefined)
+  );
+}
+
+/** Whether a file's text can hold a marker at all, to skip most files quickly. */
+export function mayHoldT3Marker(path: string, text: string): boolean {
+  return T3_MARKER.test(text) || (BARE_T3_FILE.test(path) && BARE_T3.test(text));
+}
+
+/** Vendored code, installed packages, lockfiles and generated output. */
+const NOT_SCANNED = [
+  /^\.repos\//,
+  /(^|\/)node_modules\//,
+  /(^|\/)(pnpm-lock\.yaml|package-lock\.json|yarn\.lock|bun\.lockb?|[\w.-]+\.lock)$/,
+  /(^|\/)_generated\//,
+  /\.gen\.[cm]?[jt]sx?$/,
+] as const;
+
+const BINARY_EXTENSION =
+  /\.(png|jpe?g|gif|webp|avif|ico|icns|bmp|tiff?|heic|mp4|mov|webm|mp3|m4a|wav|ogg|woff2?|ttf|otf|eot|zip|gz|tgz|xz|bz2|7z|pdf|wasm|node|dylib|so|dll|exe|jar|keystore|car|riv|lottie)$/i;
+
+export function isScannedFile(path: string): boolean {
+  return !NOT_SCANNED.some((pattern) => pattern.test(path)) && !BINARY_EXTENSION.test(path);
+}
+
+/**
+ * Tests are not scanned: nothing ships from them, and a test that pins T3 copy
+ * mirrors a source line that is scanned. Copy-pass folders still run the copy
+ * rules over their tests, so `apply-branding` keeps them in step with the source.
+ */
+const TEST_FILE =
+  /\.(test|spec|e2e|integration|browser)\.[cm]?[jt]sx?$|_tests?\.rs$|(^|\/)(__tests__|__snapshots__|__mocks__|fixtures|testkit|test|tests)\//;
+
+export const isTestFile = (path: string): boolean => TEST_FILE.test(path);
+
+const C_COMMENT = /^\s*(\/\/|\/\*|\*)/;
+const HASH_COMMENT = /^\s*#(?!!)/;
+const MARKUP_COMMENT = /^\s*<!--/;
+const C_LIKE =
+  /\.([cm]?[jt]sx?|swift|kt|kts|java|c|h|cc|cpp|m|mm|rs|go|css|scss|qml|gradle|jsonc)$/;
+const HASH_LIKE =
+  /(\.(sh|bash|zsh|ya?ml|toml|py|rb|ps1|nsh|nsi|env\w*|conf|cfg)|\/PKGBUILD|Dockerfile|\.gitignore)$/;
+const MARKUP_LIKE = /\.(html?|xml|svg|plist|vue|astro|mdx?)$/;
+
+/**
+ * Comment-only lines in code, which describe upstream code and stay as upstream
+ * wrote them; that also keeps them out of merge conflicts. In a patch, the comment is the patched line after its +/- marker.
+ */
+export function isCommentLine(path: string, line: string): boolean {
+  if (path.endsWith(".patch") || path.endsWith(".diff")) {
+    const patched = line.slice(1);
+    return C_COMMENT.test(patched) || HASH_COMMENT.test(patched);
+  }
+  if (C_LIKE.test(path)) return C_COMMENT.test(line);
+  if (HASH_LIKE.test(path)) return HASH_COMMENT.test(line);
+  if (MARKUP_LIKE.test(path)) return MARKUP_COMMENT.test(line);
+  return false;
+}
 
 export function isLocaleCatalog(path: string): boolean {
   return TRANSLATION_FILE.test(path) && !path.endsWith("/en.json");
@@ -326,14 +332,18 @@ export function findLocaleT3Leftovers(
 }
 
 export function rebrandLine(line: string, path = ""): string {
-  if (KEEP_LINES.some((keep) => keep.path.test(path) && keep.line.test(line))) return line;
+  return findBrandingException(path, line) ? line : applyCopyRules(line, path);
+}
+
+/** The copy rules alone, before exceptions. */
+export function applyCopyRules(line: string, path = ""): string {
   if (isDocFile(path)) {
     return [...DOC_RULES, ...COPY_RULES].reduce(
       (text, rule) => text.replace(rule.pattern, rule.replacement),
       line,
     );
   }
-  if (COMMENT_LINE.test(line)) return line;
+  if (C_COMMENT.test(line)) return line;
   return [
     ...(isLocaleCatalog(path)
       ? COPY_RULES.filter((rule) => rule !== ENGLISH_ARTICLE_RULE)
