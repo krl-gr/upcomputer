@@ -18,7 +18,10 @@ import {
   parseMcpApprovalCode,
   type RuntimeMode,
 } from "@t3tools/contracts";
-import { UPCOMPUTER_HOSTED_APP_URL } from "@t3tools/shared/upcomputerIdentity";
+import {
+  UPCOMPUTER_HOME_DIRECTORY_NAME,
+  UPCOMPUTER_HOSTED_APP_URL,
+} from "@t3tools/shared/upcomputerIdentity";
 import { encodeOAuthScope } from "@t3tools/shared/oauthScope";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
@@ -352,8 +355,7 @@ const make = Effect.gen(function* () {
       if (peerLink && !(yield* linksEnabled)) {
         return yield* new AuthMcpRegistrationError({
           error: "invalid_client_metadata",
-          error_description:
-            'Linked environments is off on that machine. Turn it on in its Settings → Labs, or without a desktop, set "linkedEnvironmentsEnabled": true in userdata/settings.json in its Up.computer home (~/.t3 by default).',
+          error_description: `Linked environments is off on that machine. Turn it on in its Settings → Labs, or without a desktop, set "linkedEnvironmentsEnabled": true in userdata/settings.json in its Up.computer home (~/${UPCOMPUTER_HOME_DIRECTORY_NAME} by default).`,
         });
       }
       const clientId = yield* signClientId(name, redirectUris, peerLink);
