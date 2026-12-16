@@ -77,9 +77,10 @@ push only from a build given our `google-services.json` through `T3CODE_ANDROID_
 
 - **Copy:** `scripts/apply-branding.ts` rewrites "T3 Code" to "Up.computer", "T3 Connect" to
   "UpComputer Connect", a few "T3 thread/server/home" phrases, and the bare "T3" in the HTML
-  render tools' descriptions and errors, in the web app, desktop shell, server, shared packages and
-  the relay's push text, and the app's native Kotlin and Swift strings (phrases only: a bare "T3"
-  in native logs stays). Rules, scope and the protocol lines it keeps are in
+  render tools' descriptions and errors, in the web app, desktop shell, server, shared packages,
+  the relay's push text and account deletion email, and the app's native Kotlin and Swift strings
+  (phrases only: a bare "T3" in native logs stays). In the relay's copy it also points t3.codes and
+  t3.tools links at up.computer and their email addresses at support@up.computer. Rules, scope and the protocol lines it keeps are in
   `scripts/lib/branding.ts`. Comments are left as upstream wrote them.
 - **Translations:** the phrase rules only match English, so check-branding also compares each web,
   desktop and mobile catalog entry with its English source. An entry that says T3 more often than

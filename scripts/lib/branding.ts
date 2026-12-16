@@ -59,6 +59,24 @@ const CLI_ENV_ALIAS_RULE: CopyRule = {
   replacement: "$1 UPCOMPUTER_",
 };
 
+/**
+ * Upstream's addresses and links in the relay's user copy (push text, the account deletion
+ * email): mail to upstream's inbox goes to ours, and t3.codes and t3.tools links to up.computer.
+ */
+const RELAY_EMAIL_RULE: CopyRule = {
+  pattern: /(?<![\w.+-])[\w.+-]+@(?:[\w-]+\.)*t3\.(?:codes|tools)(?![\w-])/g,
+  replacement: "support@up.computer",
+};
+const RELAY_DOMAIN_RULE: CopyRule = {
+  pattern: /(?<![\w@-])((?:[\w-]+\.)*)t3\.(?:codes|tools)(?![\w-])/g,
+  replacement: "$1up.computer",
+};
+
+const RELAY_COPY_ROOTS = ["infra/relay/src/agentActivity/", "infra/relay/src/accounts/"] as const;
+
+const isRelayCopyFile = (path: string): boolean =>
+  RELAY_COPY_ROOTS.some((root) => path.startsWith(root));
+
 const isCliFile = (path: string): boolean =>
   path.startsWith("apps/server/src/cli/") && !path.endsWith(".test.ts");
 
@@ -137,9 +155,9 @@ const COPY_ROOTS = [
   "apps/mobile/src/",
   // Upstream's Nitro port shares the mobile catalogs, so its copy follows them.
   "apps/mobile-nitro/src/",
-  // Push notification and Live Activity text from the Connect relay. The rest
-  // of infra/relay runs as upstream ships it.
-  "infra/relay/src/agentActivity/",
+  // Push notification and Live Activity text, and the account deletion email, from the
+  // Connect relay. The rest of infra/relay runs as upstream ships it.
+  ...RELAY_COPY_ROOTS,
 ] as const;
 
 const COPY_EXTENSIONS = /\.(ts|tsx|mjs|cjs|js|html|md)$/;
@@ -322,6 +340,7 @@ export function rebrandLine(line: string, path = ""): string {
       : COPY_RULES),
     ...(isCliFile(path) ? [CLI_PROSE_RULE, CLI_PRODUCT_RULE, CLI_ENV_ALIAS_RULE] : []),
     ...(isMobileFile(path) ? [MOBILE_PRODUCT_RULE, MOBILE_APP_ARGUMENT_RULE] : []),
+    ...(isRelayCopyFile(path) ? [RELAY_EMAIL_RULE, RELAY_DOMAIN_RULE] : []),
   ].reduce((text, rule) => text.replace(rule.pattern, rule.replacement), line);
 }
 
