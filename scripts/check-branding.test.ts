@@ -115,12 +115,10 @@ describe("check-branding", () => {
     write("en", {
       home: "This Up.computer home is unavailable",
       command: "Use `npx t3@latest` with the service's Up.computer home.",
-      tools: "Use at your own risk. T3 Tools' liability is limited.",
     });
     write("de", {
       home: "Dieses T3-Home ist nicht verfügbar",
       command: "Verwende `npx t3@latest` mit dem T3-Home des Dienstes.",
-      tools: "Nutzung auf eigenes Risiko. Die Haftung von T3 Tools ist beschränkt.",
     });
     write("sv", {
       home: "Den här Up.computer-hemkatalogen är inte tillgänglig",

@@ -28,73 +28,10 @@ const RELAY_STACK =
   "Alert, dashboard and dataset names of upstream's relay stack, which Up.computer deploys as is (audit M8).";
 
 export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
-  // User-facing T3 text that waits for a decision: the 0.0.43 branding audit's blockers
-  // (research/branding-audit/2026-12-16-release-source/report.md), fixed in their own tasks.
-  {
-    path: "apps/desktop/src/window/DesktopFrontendPages.ts",
-    line: /t3\.codes|T3 Tools/,
-    reason:
-      "B1: the custom frontend page links T3's guide and terms and names T3 Tools' liability.",
-    todo: true,
-  },
-  {
-    path: "apps/desktop/src/i18n/translations/",
-    line: /T3 Tools/,
-    reason: "B1: the custom frontend page's liability line, in every desktop catalog.",
-    todo: true,
-  },
-  {
-    path: "docs/user/custom-frontends.md",
-    line: /t3\.codes|pingdotgg\/t3code/,
-    reason: "B1, B5: the guide links T3's terms and has forks track pingdotgg/t3code.",
-    todo: true,
-  },
-  {
-    path: "packages/client-runtime/src/threadRowPreviewThreads.ts",
-    line: /"T3"|pingdotgg\/t3code/,
-    reason: "B2: the thread row preview's sample project, monogram, PRs and issues are T3's.",
-    todo: true,
-  },
-  {
-    path: "apps/mobile/src/features/settings/SettingsThreadRowsRouteScreen.tsx",
-    line: /text: "T3"/,
-    reason: "B2: the iPhone thread row preview's sample monogram.",
-    todo: true,
-  },
-  {
-    path: "apps/web/src/components/chat/ThreadDetailsMachineLoad.tsx",
-    line: />T3</,
-    reason: 'B3: the machine load disk breakdown tags the app\'s data disk "T3".',
-    todo: true,
-  },
-  {
-    path: "apps/web/src/components/workflows/WorkflowInbox.tsx",
-    line: /pingdotgg\/t3code/,
-    reason: "B4: the Workflows guide link opens upstream's repository.",
-    todo: true,
-  },
-  {
-    path: "docs/user/workflows.md",
-    line: /pingdotgg\/t3code/,
-    reason: "B4: the workflow skill link points at upstream's repository.",
-    todo: true,
-  },
-  {
-    path: "docs/user/images/how-it-works.svg",
-    reason: "B5: the user guide's diagram says T3 Code, app.t3.codes and T3 Connect.",
-    todo: true,
-  },
   {
     path: "apps/desktop/resources/linux/com.t3tools.t3code.metainfo.xml",
     reason:
-      "B6: the .deb's AppStream listing is T3 Code's. Once ours exists, pin its fpm mapping in BRANDING_REGISTRY.",
-    todo: true,
-  },
-  {
-    path: "scripts/build-desktop-artifact.ts",
-    line: /com\.t3tools\.t3code\.metainfo\.xml/,
-    reason: "B6: the .deb installs upstream's AppStream metadata.",
-    todo: true,
+      "Upstream's AppStream listing, kept for cheap syncs and never installed: the .deb maps computer.up.upcomputer.metainfo.xml (BRANDING_REGISTRY).",
   },
 
   // Protocol identity and internal ids.

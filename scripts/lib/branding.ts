@@ -462,8 +462,27 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
       "protocols: resolveDesktopProtocols(version)",
       "hasMacPasskeySigningConfiguration(releaseEnv)",
       "applyUpcomputerEnvAliases(process.env)",
+      "apps/desktop/resources/linux/${UPCOMPUTER_APP_ID}.metainfo.xml",
+      "=/usr/share/metainfo/${UPCOMPUTER_APP_ID}.metainfo.xml",
     ],
-    forbids: ['"com.t3tools.t3code"', '"T3-Code-', 'schemes: ["t3code"', '"T3 Tools"'],
+    forbids: [
+      '"com.t3tools.t3code"',
+      '"T3-Code-',
+      'schemes: ["t3code"',
+      '"T3 Tools"',
+      "com.t3tools.t3code.metainfo.xml",
+    ],
+  },
+  {
+    path: "apps/desktop/resources/linux/computer.up.upcomputer.metainfo.xml",
+    requires: [
+      "<id>computer.up.upcomputer</id>",
+      "<name>Up.computer</name>",
+      '<launchable type="desktop-id">upcomputer.desktop</launchable>',
+      "https://up.computer",
+      "https://github.com/krl-gr/upcomputer",
+    ],
+    forbids: ["T3 Code", "T3 Tools", "t3.codes", "pingdotgg", "t3code"],
   },
   {
     path: "scripts/lib/brand-assets.ts",
