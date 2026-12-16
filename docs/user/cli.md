@@ -2,7 +2,7 @@
 
 The `up` command runs and manages Up.computer servers, background services, remote access, threads, workflows, and diagnostics. Run `up --help` or `up <command> --help` for full flags.
 
-See [Install Up.computer](./install.md#command-line) for installation (`curl -fsSL https://t3.codes/install.sh | sh`, `irm https://t3.codes/install.ps1 | iex`, or `npx t3@latest`).
+See [Install Up.computer](./install.md#command-line) for installation.
 
 ## Running and connecting
 
