@@ -29,18 +29,6 @@ const RELAY_STACK =
 
 export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
   {
-    path: "apps/mobile/src/App.tsx",
-    line: /^\s*"t3code(?:-dev|-preview)?:\/\/",$/,
-    reason:
-      "Upstream's link prefixes, kept for links made by upstream builds; Linking.createURL adds the build's own upcomputer scheme.",
-  },
-  {
-    path: "apps/mobile/src/widgets/",
-    line: /\? `t3code:\/\/\$\{/,
-    reason:
-      "Upstream's widget and Live Activity tap links, in self-contained widget code. Our iPhone build registers upcomputer://, so these taps need a device-tested fix before the iPhone app ships.",
-  },
-  {
     path: "apps/desktop/resources/linux/com.t3tools.t3code.metainfo.xml",
     reason:
       "Upstream's AppStream listing, kept for cheap syncs and never installed: the .deb maps computer.up.upcomputer.metainfo.xml (BRANDING_REGISTRY).",
