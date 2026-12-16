@@ -3,6 +3,6 @@
   "name": "Up.computer SnapShots",
   "description": "Allows Up.computer to capture the focused window, identify it for optional accessibility text, and animate it into Up.computer. Disable this extension to revoke access.",
   "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
-  "version": 3,
+  "version": 4,
   "url": "https://github.com/krl-gr/upcomputer"
 }
