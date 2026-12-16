@@ -57,6 +57,8 @@ export interface ChatsSidebarHomeProps {
 export interface ChatsSidebarListInput {
   /** The upstream thread list, regrouped into the desktop sidebar's groups. */
   readonly items: ReadonlyArray<ThreadListV2ListItem>;
+  /** HomeScreen's empty-list title, for the open Threads group when nothing is listed. */
+  readonly emptyThreadsHint: string;
   readonly projectScopes: ReadonlyArray<HomeProjectScope>;
   readonly projectByKey: ReadonlyMap<string, EnvironmentProject>;
   readonly scopedProjectGroup: HomeProjectScope | null;
@@ -90,7 +92,11 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
       section.state === "ready" ? [[section.environmentId, section.bots] as const] : [],
     ),
   );
-  const listData: ReadonlyArray<SidebarListItem> = sidebarListItems(input.items, groupsOpen);
+  const listData: ReadonlyArray<SidebarListItem> = sidebarListItems(
+    input.items,
+    groupsOpen,
+    input.emptyThreadsHint,
+  );
   const pickableProjects = pickableProjectGroups(
     sortHomeProjectScopes({
       scopes: input.projectScopes,
@@ -143,17 +149,11 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
           }
         />
       );
-      if (!item.empty || !item.open) return header;
+      if (item.emptyHint === null || !item.open) return header;
       return (
         <View>
           {header}
-          <Text className="px-5 py-2 text-sm text-foreground-muted">
-            {home.searchQuery.trim()
-              ? gt`No matching threads`
-              : input.scopedProjectGroup
-                ? gt`No threads in ${{ name: input.scopedProjectGroup.title }}`
-                : gt`No threads yet`}
-          </Text>
+          <Text className="px-5 py-2 text-sm text-foreground-muted">{item.emptyHint}</Text>
         </View>
       );
     }

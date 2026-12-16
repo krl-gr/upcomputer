@@ -9,8 +9,8 @@ export interface SidebarGroupHeaderItem {
   readonly key: string;
   readonly group: "pinned" | "threads";
   readonly open: boolean;
-  /** No thread in any group or shelf, so the open Threads group says so. */
-  readonly empty: boolean;
+  /** Shown under the open Threads group when no group or shelf has a thread. */
+  readonly emptyHint: string | null;
 }
 
 export type SidebarListItem = ThreadListV2ListItem | SidebarGroupHeaderItem;
@@ -27,6 +27,7 @@ const isShelf = (item: ThreadListV2ListItem) =>
 export function sidebarListItems(
   items: ReadonlyArray<ThreadListV2ListItem>,
   open: { readonly pinned: boolean; readonly threads: boolean },
+  emptyHint: string,
 ): ReadonlyArray<SidebarListItem> {
   const shelvesAt = items.findIndex(isShelf);
   const active = shelvesAt < 0 ? items : items.slice(0, shelvesAt);
@@ -41,7 +42,7 @@ export function sidebarListItems(
             key: "group:pinned",
             group: "pinned",
             open: open.pinned,
-            empty: false,
+            emptyHint: null,
           } as const,
           ...(open.pinned ? pinned : []),
         ]
@@ -51,7 +52,7 @@ export function sidebarListItems(
       key: "group:threads",
       group: "threads",
       open: open.threads,
-      empty: items.length === 0,
+      emptyHint: items.length === 0 ? emptyHint : null,
     } as const,
     ...(open.threads ? threads : []),
     ...shelves,
@@ -64,7 +65,7 @@ export function sidebarListItemsAreEqual(previous: SidebarListItem, item: Sideba
       previous.type === "sidebar-group" &&
       previous.key === item.key &&
       previous.open === item.open &&
-      previous.empty === item.empty
+      previous.emptyHint === item.emptyHint
     );
   return previous.type !== "sidebar-group" && threadListV2ListItemsAreEqual(previous, item);
 }
