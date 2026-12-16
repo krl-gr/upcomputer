@@ -9,6 +9,8 @@ import { AppText as Text } from "../../components/ui/AppText";
 import { Menu } from "../../components/ui/Menu";
 import { copyTextWithHaptic } from "../../lib/copyTextWithHaptic";
 import { cn } from "../../lib/cn";
+import { useSelectedRowColor } from "../home/sidebar/sidebarSurface";
+import { selectedThreadRowColors } from "../threads/thread-list-v2-row-appearance";
 import { TaskProjectBadge } from "./TaskProjectBadge";
 import { taskRunCounts, taskRunPresentation, type TaskRunCount } from "./taskPresentation";
 import { TaskTagChip } from "./TaskTagChip";
@@ -45,6 +47,8 @@ export const TaskListRow = memo(function TaskListRow(props: {
   const archived = task.archivedAt !== null;
   const countsLabel = gt`Runs: ${{ counts: runCounts.map((count) => `${count.label} ${count.count}`).join(", ") }}`;
   const [pressed, setPressed] = useState(false);
+  const selectedRowColor = useSelectedRowColor();
+  const selectedColor = props.selected ? selectedRowColor : undefined;
   // Beside the row's button, not in it: a menu nested in the row's button never gets the tap.
   const counts =
     runCounts.length > 0 ? (
@@ -97,9 +101,11 @@ export const TaskListRow = memo(function TaskListRow(props: {
             "min-w-0 flex-1 text-base leading-[21px]",
             archived
               ? "text-foreground-muted"
-              : props.sidebar
-                ? "text-drawer-foreground"
-                : "text-foreground",
+              : props.selected
+                ? selectedThreadRowColors.foregroundClassName
+                : props.sidebar
+                  ? "text-drawer-foreground"
+                  : "text-foreground",
           )}
           numberOfLines={3}
         >
@@ -144,9 +150,14 @@ export const TaskListRow = memo(function TaskListRow(props: {
   ];
   return (
     <View
+      style={selectedColor ? { backgroundColor: selectedColor } : undefined}
       className={cn(
         "mx-2 my-px flex-row items-start rounded-xl border-continuous",
-        props.selected ? "bg-foreground/8" : pressed ? "bg-foreground/5" : null,
+        props.selected
+          ? !selectedColor && "bg-thread-selected"
+          : pressed
+            ? "bg-foreground/5"
+            : null,
       )}
     >
       <Menu
