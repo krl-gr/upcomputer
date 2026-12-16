@@ -69,6 +69,8 @@ const CHATS_BRAND_ITEM = {
 function WorkspaceRootTitle(props: {
   readonly columnWidth: number;
   readonly onOpenEnvironments: () => void;
+  /** The phone's Chats: the connection status alone, beside the mark in the leading items. */
+  readonly statusOnly?: boolean;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -84,7 +86,7 @@ function WorkspaceRootTitle(props: {
     <View style={{ width: maxWidth, minHeight: 32, justifyContent: "center" }}>
       <WorkspaceConnectionTitle
         brand={
-          !settingsOpen && isSharedSlotTab(state.selectedTab) ? (
+          props.statusOnly ? null : !settingsOpen && isSharedSlotTab(state.selectedTab) ? (
             <SharedSlotTitle tab={state.selectedTab} />
           ) : (
             <CompactBrandTitle
@@ -129,10 +131,11 @@ function WorkspaceRootContent() {
   // Settings is a workspace tab too; its list takes the place of the selected tab's.
   const settingsOpen = workspace.settingsOpen;
   const headerOnly = use(NativeWorkspaceTabActivityContext)?.headerOnly === true;
-  const renderHeaderTitle = () => (
+  const renderHeaderTitle = (statusOnly?: boolean) => (
     <WorkspaceRootTitle
       columnWidth={width}
       onOpenEnvironments={() => openSettings(navigation, "SettingsEnvironments")}
+      statusOnly={statusOnly}
     />
   );
   const tab = state.tabs[settingsOpen ? "settings" : state.selectedTab];
@@ -203,7 +206,11 @@ function WorkspaceRootContent() {
             unstable_headerLeftItems: () => (phoneChats ? [CHATS_BRAND_ITEM] : backToMore),
             // Beside a detail column the tab bar names the tab and the detail header the page,
             // so the sidebar keeps the brand.
-            headerTitle: sidebarNavigation ? renderHeaderTitle : undefined,
+            headerTitle: sidebarNavigation
+              ? () => renderHeaderTitle()
+              : phoneChats
+                ? () => renderHeaderTitle(true)
+                : undefined,
           }}
         />
         <SafeAreaInsetsContext value={compactTabs ? { ...insets, bottom: 0 } : insets}>
