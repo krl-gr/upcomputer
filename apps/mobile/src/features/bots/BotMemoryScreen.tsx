@@ -12,7 +12,7 @@ import { EmptyState } from "../../components/ui/EmptyState";
 import { useWorkspaceState } from "../../state/workspace";
 import { PullRequestSheetContent } from "../pull-requests/PullRequestSheetContent";
 import { readTasksClient, useTasksAccess } from "../tasks/tasksRpc";
-import { botLists } from "./botsData";
+import { readShownBots } from "./botsData";
 import { orderedBotMemory } from "./botState";
 
 export type BotMemoryParams = {
@@ -37,7 +37,7 @@ export function BotMemoryScreen({ route }: StaticScreenProps<BotMemoryParams>) {
   const access = useTasksAccess(connected ? environmentId : null);
   const readable = access?.canReadAgents === true;
   const [load, setLoad] = useState<MemoryLoad>({ state: "loading" });
-  const bot = botLists.readShown(environmentId)?.find((entry) => entry.agent.id === agentId);
+  const bot = readShownBots(environmentId)?.find((entry) => entry.agent.id === agentId);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reads the bot's memory from its computer once access allows it
   useEffect(() => {
     if (!readable) return;

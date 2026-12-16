@@ -32,15 +32,20 @@ export type BotSection =
 
 /**
  * A computer's part of the Bots section. A computer without Tasks, or whose server predates
- * bots, has none; a list that loaded once keeps showing through a later failure.
+ * bots, has none; a list that loaded once keeps showing through a later failure. Until the list
+ * loads, and while the computer is away, the bots saved on the phone stand in for it; a computer
+ * away with none saved has no section.
  */
 export function botSectionOf(
   environmentId: EnvironmentId,
   availability: "loading" | "unavailable" | "enabled",
   list: BotList,
+  known: { readonly saved?: ReadonlyArray<Bot> | null; readonly connected?: boolean } = {},
 ): BotSection | null {
   if (availability === "unavailable" || list.unsupported) return null;
   if (list.loaded) return { environmentId, state: "ready", bots: list.bots };
+  if (known.saved) return { environmentId, state: "ready", bots: known.saved };
+  if (known.connected === false) return null;
   if (availability === "enabled" && list.failed) return { environmentId, state: "failed" };
   return { environmentId, state: "loading" };
 }

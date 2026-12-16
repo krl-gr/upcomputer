@@ -67,6 +67,29 @@ describe("Bots section", () => {
     ).toEqual({ environmentId: here, state: "ready", bots: [nova] });
   });
 
+  it("shows the saved bots until the list loads and while the computer is away", () => {
+    // Saved on the phone, shown before Tasks access or the list is known.
+    expect(
+      botSectionOf(here, "loading", EMPTY_BOT_LIST, { saved: [nova], connected: true }),
+    ).toEqual({ environmentId: here, state: "ready", bots: [nova] });
+    // Away: the saved list keeps the bot chats grouped; with none saved there is no section.
+    expect(
+      botSectionOf(here, "loading", EMPTY_BOT_LIST, { saved: [nova], connected: false }),
+    ).toEqual({ environmentId: here, state: "ready", bots: [nova] });
+    expect(
+      botSectionOf(here, "loading", EMPTY_BOT_LIST, { saved: null, connected: false }),
+    ).toBeNull();
+    // A loaded list wins over the saved one, so a removed bot is gone.
+    expect(
+      botSectionOf(
+        here,
+        "enabled",
+        { bots: [release], loaded: true, failed: false, unsupported: false },
+        { saved: [nova, release], connected: true },
+      ),
+    ).toEqual({ environmentId: here, state: "ready", bots: [release] });
+  });
+
   it("follows the Chats project filter and search", () => {
     const sections: BotSection[] = [
       { environmentId: here, state: "ready", bots: [nova, release] },

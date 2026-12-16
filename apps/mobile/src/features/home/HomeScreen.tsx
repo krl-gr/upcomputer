@@ -121,7 +121,7 @@ import {
 } from "../layout/workspace/WorkspaceTabsContext";
 import { deriveHomeEmptyState } from "./home-empty-state";
 import { useOfflineHomeEmptyState } from "./useOfflineHomeEmptyState";
-import { useWithoutBotChats } from "../bots/botsData";
+import { chatsBotEnvironmentIds, useWithoutBotChats } from "../bots/botsData";
 import { sidebarListItemsAreEqual, type SidebarListItem } from "./sidebar/sidebarListItems";
 import { useChatsSidebarList } from "./sidebar/useChatsSidebarList";
 import type { OpenThread } from "./HostPressurePill";
@@ -522,7 +522,10 @@ export function HomeScreen(props: HomeScreenProps) {
     contentOnlyThreadKeys,
     olderSettledShelf,
   } = useThreadListV2({
-    threads: useWithoutBotChats(props.threads, searchEnvironmentIds),
+    threads: useWithoutBotChats(
+      props.threads,
+      chatsBotEnvironmentIds(props.environments, props.selectedEnvironmentId),
+    ),
     pendingTasks: props.pendingTasks,
     environmentId: props.selectedEnvironmentId,
     projectRefs: v2ScopedProjectGroup === null ? null : v2ScopedProjectGroup.projectRefs,
@@ -591,7 +594,6 @@ export function HomeScreen(props: HomeScreenProps) {
     projectScopes,
     projectByKey,
     scopedProjectGroup: v2ScopedProjectGroup,
-    searchEnvironmentIds,
     selectedThreadKey,
     onSelectThread: selectThread,
     swipe: {
