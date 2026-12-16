@@ -589,8 +589,43 @@ export function HomeScreen(props: HomeScreenProps) {
       actions: props.bulkActions,
       onBeforeEnterSelection: () => openSwipeableRef.current?.close(),
     });
+  const selectedEnvironmentLabel =
+    props.selectedEnvironmentId === null
+      ? null
+      : (environmentLabelsById.get(props.selectedEnvironmentId) ?? "this environment");
+  const v2EmptyCopy =
+    hasSearchQuery && threadSearch.isPending
+      ? {
+          title: gt`Searching thread messages…`,
+          detail: gt`Looking for "${{ query: props.searchQuery }}" in messages.`,
+        }
+      : hasSearchQuery && threadSearch.failed
+        ? {
+            title: gt`Search failed`,
+            detail: gt`Couldn't search messages for "${{ query: props.searchQuery }}". Change the search to try again.`,
+          }
+        : hasSearchQuery
+          ? {
+              title: gt`No results`,
+              detail: gt`No threads matching "${{ query: props.searchQuery }}".`,
+            }
+          : v2ScopedProjectGroup !== null
+            ? {
+                title: gt`No threads in ${{ name: v2ScopedProjectGroup.title }}`,
+                detail: gt`Choose another project or create a new task.`,
+              }
+            : selectedEnvironmentLabel
+              ? {
+                  title: gt`No threads in ${{ name: selectedEnvironmentLabel }}`,
+                  detail: gt`Choose another environment or create a new task.`,
+                }
+              : {
+                  title: gt`No threads yet`,
+                  detail: gt`Create a task to start a new coding session.`,
+                };
   const sidebar = useChatsSidebarList(props, {
     items: threadListV2Items,
+    emptyThreadsHint: v2EmptyCopy.title,
     projectScopes,
     projectByKey,
     scopedProjectGroup: v2ScopedProjectGroup,
@@ -880,10 +915,6 @@ export function HomeScreen(props: HomeScreenProps) {
   useLayoutEffect(() => {
     return hasRowsToLayOut ? holdLaunchSplashForHomeRows() : undefined;
   }, [hasRowsToLayOut]);
-  const selectedEnvironmentLabel =
-    props.selectedEnvironmentId === null
-      ? null
-      : (environmentLabelsById.get(props.selectedEnvironmentId) ?? "this environment");
   const emptyState = useOfflineHomeEmptyState(
     deriveHomeEmptyState(props.catalogState, props.projects.length, m),
     props.catalogState,
@@ -968,44 +999,13 @@ export function HomeScreen(props: HomeScreenProps) {
     </>
   );
 
-  const v2ListEmpty =
-    hasSearchQuery && threadSearch.isPending ? (
-      <EmptyState
-        title={gt`Searching thread messages…`}
-        detail={gt`Looking for "${{ query: props.searchQuery }}" in messages.`}
-        variant={Platform.OS === "android" ? "plain" : undefined}
-      />
-    ) : hasSearchQuery && threadSearch.failed ? (
-      <EmptyState
-        title={gt`Search failed`}
-        detail={gt`Couldn't search messages for "${{ query: props.searchQuery }}". Change the search to try again.`}
-        variant={Platform.OS === "android" ? "plain" : undefined}
-      />
-    ) : hasSearchQuery ? (
-      <EmptyState
-        title={gt`No results`}
-        detail={gt`No threads matching "${{ query: props.searchQuery }}".`}
-        variant={Platform.OS === "android" ? "plain" : undefined}
-      />
-    ) : v2ScopedProjectGroup !== null ? (
-      <EmptyState
-        title={gt`No threads in ${{ name: v2ScopedProjectGroup.title }}`}
-        detail={gt`Choose another project or create a new task.`}
-        variant={Platform.OS === "android" ? "plain" : undefined}
-      />
-    ) : selectedEnvironmentLabel ? (
-      <EmptyState
-        title={gt`No threads in ${{ name: selectedEnvironmentLabel }}`}
-        detail={gt`Choose another environment or create a new task.`}
-        variant={Platform.OS === "android" ? "plain" : undefined}
-      />
-    ) : (
-      <EmptyState
-        title={gt`No threads yet`}
-        detail={gt`Create a task to start a new coding session.`}
-        variant={Platform.OS === "android" ? "plain" : undefined}
-      />
-    );
+  const v2ListEmpty = (
+    <EmptyState
+      title={v2EmptyCopy.title}
+      detail={v2EmptyCopy.detail}
+      variant={Platform.OS === "android" ? "plain" : undefined}
+    />
+  );
 
   return (
     <View className={containerClassName}>

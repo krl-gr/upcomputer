@@ -5734,10 +5734,10 @@
   "fa8a7f67192f1cdd": "This link names a pull request Up.computer cannot read.",
   "7e2a2a42f64ae9aa": "This link has no prompt.",
   "3efb4aed6bd9c92f": "This link names a repository Up.computer cannot read.",
-  "f6dd82054d2c8b75": [
+  "03136b0b3e540d0c": [
     "After you stop, ",
     ["environment"],
-    " sends the recording to OpenRouter. OpenRouter chooses who runs your model. T3 requests zero data retention; your OpenRouter account may allow safety retention."
+    " sends the recording to OpenRouter. OpenRouter chooses who runs your model. Up.computer requests zero data retention; your OpenRouter account may allow safety retention."
   ],
   "3dddfb8a85fbfab9": [
     "After you stop, ",

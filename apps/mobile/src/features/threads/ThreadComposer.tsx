@@ -879,6 +879,11 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
               </Text>
             </View>
           ) : null}
+          {hasContent &&
+          sendBlockedReason !== null &&
+          sendBlockedReason !== attachmentBlockReason ? (
+            <Text className="px-4 py-1.5 text-xs text-foreground-muted">{sendBlockedReason}</Text>
+          ) : null}
           <View
             onLayout={(event) => {
               compactEditor.onRowLayout(event);

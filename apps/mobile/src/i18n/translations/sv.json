@@ -10364,10 +10364,10 @@
   "fa8a7f67192f1cdd": "Den här länken pekar på en pull request som Up.computer inte kan läsa.",
   "7e2a2a42f64ae9aa": "Den här länken har ingen prompt.",
   "3efb4aed6bd9c92f": "Den här länken pekar på ett repo som Up.computer inte kan läsa.",
-  "f6dd82054d2c8b75": [
+  "03136b0b3e540d0c": [
     "När du stoppar skickar ",
     ["environment"],
-    " inspelningen till OpenRouter. OpenRouter väljer vem som kör din modell. T3 begär att ingen data sparas; ditt OpenRouter-konto kan tillåta lagring av säkerhetsskäl."
+    " inspelningen till OpenRouter. OpenRouter väljer vem som kör din modell. Up.computer begär att ingen data sparas; ditt OpenRouter-konto kan tillåta lagring av säkerhetsskäl."
   ],
   "3dddfb8a85fbfab9": [
     "När du stoppar skickar ",
@@ -13853,6 +13853,7 @@
   "76e9afff0ee7238b": "Uppdaterar användning…",
   "ce252445ae0cc578": "Användningen är aktuell",
   "a271445be61b4592": "Filtrera användningsmiljöer",
+  "35c35f6c40364eb0": "Lägg till en miljö i Inställningar för att se dess användning och gränser.",
   "f1c45cccbcfd7a51": "Kostnad per timme",
   "68fe54fc4a6d82fb": "Bearbetade token per timme",
   "49d64133cd934a93": "Kostnad per dag",
@@ -13894,6 +13895,7 @@
   "166143eed9a80ac8": "Kunde inte uppdatera arbetaren",
   "5a42afbd6757501c": "Arbetare",
   "bc6d7c6f8a892c2c": "Dator",
+  "83e2a1c6561e7ef5": "Lägg till en miljö i Inställningar för att se dess arbetare.",
   "e378d8d4b513e9b5": "Anslut igen för att läsa in arbetare.",
   "2f232935c8afb0a6": "Arbetare otillgängliga",
   "bf33eb03604f4738": "Den här datorn delar inte sina arbetare med den här enheten.",

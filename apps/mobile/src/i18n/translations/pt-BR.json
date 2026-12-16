@@ -10429,10 +10429,10 @@
   "fa8a7f67192f1cdd": "Este link aponta para um pull request que o Up.computer não consegue ler.",
   "7e2a2a42f64ae9aa": "Este link não tem prompt.",
   "3efb4aed6bd9c92f": "Este link aponta para um repositório que o Up.computer não consegue ler.",
-  "f6dd82054d2c8b75": [
+  "03136b0b3e540d0c": [
     "Depois que você parar, ",
     ["environment"],
-    " envia a gravação para o OpenRouter. O OpenRouter escolhe quem executa seu modelo. O T3 solicita retenção zero de dados; sua conta do OpenRouter pode permitir retenção por segurança."
+    " envia a gravação para o OpenRouter. O OpenRouter escolhe quem executa seu modelo. O Up.computer solicita retenção zero de dados; sua conta do OpenRouter pode permitir retenção por segurança."
   ],
   "3dddfb8a85fbfab9": [
     "Depois que você parar, ",
@@ -13968,6 +13968,7 @@
   "76e9afff0ee7238b": "Atualizando uso…",
   "ce252445ae0cc578": "Uso atualizado",
   "a271445be61b4592": "Filtrar ambientes do uso",
+  "35c35f6c40364eb0": "Adicione um ambiente em Ajustes para ver o uso e os limites dele.",
   "f1c45cccbcfd7a51": "Custo por hora",
   "68fe54fc4a6d82fb": "Tokens processados por hora",
   "49d64133cd934a93": "Custo por dia",
@@ -14034,6 +14035,7 @@
   "166143eed9a80ac8": "Falha ao atualizar o worker",
   "5a42afbd6757501c": "Workers",
   "bc6d7c6f8a892c2c": "Computador",
+  "83e2a1c6561e7ef5": "Adicione um ambiente em Ajustes para ver os workers dele.",
   "e378d8d4b513e9b5": "Reconecte para carregar os workers.",
   "2f232935c8afb0a6": "Workers indisponíveis",
   "bf33eb03604f4738": "Este computador não compartilha os workers com este dispositivo.",

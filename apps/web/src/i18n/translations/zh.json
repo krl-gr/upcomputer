@@ -5280,10 +5280,10 @@
   "fa8a7f67192f1cdd": "此链接指向 Up.computer 无法读取的 pull request。",
   "7e2a2a42f64ae9aa": "此链接不包含提示词。",
   "3efb4aed6bd9c92f": "此链接指向 Up.computer 无法读取的仓库。",
-  "f6dd82054d2c8b75": [
+  "03136b0b3e540d0c": [
     "停止录音后，",
     ["environment"],
-    " 会将录音发送至 OpenRouter。OpenRouter 决定由谁运行模型。T3 会请求不保留数据；你的 OpenRouter 账户可能允许出于安全目的保留数据。"
+    " 会将录音发送至 OpenRouter。OpenRouter 决定由谁运行模型。Up.computer 会请求不保留数据；你的 OpenRouter 账户可能允许出于安全目的保留数据。"
   ],
   "3dddfb8a85fbfab9": [
     "停止后，",

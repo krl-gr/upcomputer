@@ -9,7 +9,9 @@ import type { Bot } from "@t3tools/tasks-contracts/v1";
 import { useAtomValue } from "@effect/atom-react";
 import { useGT, useMessages } from "gt-react-native";
 import type { ComponentProps } from "react";
+import { View } from "react-native";
 
+import { AppText as Text } from "../../../components/ui/AppText";
 import { scopedProjectKey, scopedThreadKey } from "../../../lib/scopedEntities";
 import { relativeTime } from "../../../lib/time";
 import { useServerConfigs } from "../../../state/entities";
@@ -55,6 +57,8 @@ export interface ChatsSidebarHomeProps {
 export interface ChatsSidebarListInput {
   /** The upstream thread list, regrouped into the desktop sidebar's groups. */
   readonly items: ReadonlyArray<ThreadListV2ListItem>;
+  /** HomeScreen's empty-list title, for the open Threads group when nothing is listed. */
+  readonly emptyThreadsHint: string;
   readonly projectScopes: ReadonlyArray<HomeProjectScope>;
   readonly projectByKey: ReadonlyMap<string, EnvironmentProject>;
   readonly scopedProjectGroup: HomeProjectScope | null;
@@ -87,7 +91,11 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
       section.state === "ready" ? [[section.environmentId, section.bots] as const] : [],
     ),
   );
-  const listData: ReadonlyArray<SidebarListItem> = sidebarListItems(input.items, groupsOpen);
+  const listData: ReadonlyArray<SidebarListItem> = sidebarListItems(
+    input.items,
+    groupsOpen,
+    input.emptyThreadsHint,
+  );
   const pickableProjects = pickableProjectGroups(
     sortHomeProjectScopes({
       scopes: input.projectScopes,
@@ -123,8 +131,8 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
   };
 
   const renderItem = (item: SidebarListItem) => {
-    if (item.type === "sidebar-group")
-      return (
+    if (item.type === "sidebar-group") {
+      const header = (
         <SidebarGroupHeader
           title={item.group === "pinned" ? gt`Pinned` : gt`Threads`}
           open={item.open}
@@ -140,6 +148,14 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
           }
         />
       );
+      if (item.emptyHint === null || !item.open) return header;
+      return (
+        <View>
+          {header}
+          <Text className="px-5 py-2 text-sm text-foreground-muted">{item.emptyHint}</Text>
+        </View>
+      );
+    }
     if (item.type !== "v2-thread") return null;
     const thread = item.item.thread;
     const bots = botsByEnvironment.get(thread.environmentId);

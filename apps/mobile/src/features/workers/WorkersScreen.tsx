@@ -162,7 +162,13 @@ export function WorkersScreen() {
               onSelect={(id) => setProjectId(id === "all" ? null : id)}
             />
           </ScrollView>
-          {environment === null ? (
+          {environments.length === 0 ? (
+            <EmptyState
+              variant="plain"
+              title={gt`Connect a computer`}
+              detail={gt`Add an environment in Settings to see its workers.`}
+            />
+          ) : environment === null ? (
             <EmptyState
               variant="plain"
               title={gt`Computer offline`}

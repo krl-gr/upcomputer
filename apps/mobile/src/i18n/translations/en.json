@@ -10278,10 +10278,10 @@
   "fa8a7f67192f1cdd": "This link names a pull request Up.computer cannot read.",
   "7e2a2a42f64ae9aa": "This link has no prompt.",
   "3efb4aed6bd9c92f": "This link names a repository Up.computer cannot read.",
-  "f6dd82054d2c8b75": [
+  "03136b0b3e540d0c": [
     "After you stop, ",
     ["environment"],
-    " sends the recording to OpenRouter. OpenRouter chooses who runs your model. T3 requests zero data retention; your OpenRouter account may allow safety retention."
+    " sends the recording to OpenRouter. OpenRouter chooses who runs your model. Up.computer requests zero data retention; your OpenRouter account may allow safety retention."
   ],
   "3dddfb8a85fbfab9": [
     "After you stop, ",
@@ -13751,6 +13751,7 @@
   "76e9afff0ee7238b": "Updating usage…",
   "ce252445ae0cc578": "Usage up to date",
   "a271445be61b4592": "Filter usage environments",
+  "35c35f6c40364eb0": "Add an environment in Settings to see its usage and limits.",
   "f1c45cccbcfd7a51": "Hourly cost",
   "68fe54fc4a6d82fb": "Hourly processed tokens",
   "49d64133cd934a93": "Daily cost",
@@ -13817,6 +13818,7 @@
   "166143eed9a80ac8": "Failed to update worker",
   "5a42afbd6757501c": "Workers",
   "bc6d7c6f8a892c2c": "Computer",
+  "83e2a1c6561e7ef5": "Add an environment in Settings to see its workers.",
   "e378d8d4b513e9b5": "Reconnect to load workers.",
   "2f232935c8afb0a6": "Workers unavailable",
   "bf33eb03604f4738": "This computer doesn't share its workers with this device.",

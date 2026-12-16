@@ -10460,10 +10460,10 @@
   "fa8a7f67192f1cdd": "Dieser Link verweist auf einen Pull Request, den Up.computer nicht lesen kann.",
   "7e2a2a42f64ae9aa": "Dieser Link enthält keinen Prompt.",
   "3efb4aed6bd9c92f": "Dieser Link verweist auf ein Repository, das Up.computer nicht lesen kann.",
-  "f6dd82054d2c8b75": [
+  "03136b0b3e540d0c": [
     "Wenn du stoppst, sendet ",
     ["environment"],
-    " die Aufnahme an OpenRouter. OpenRouter wählt aus, wer dein Modell ausführt. T3 fordert keine Datenspeicherung an; dein OpenRouter-Konto erlaubt möglicherweise eine Speicherung aus Sicherheitsgründen."
+    " die Aufnahme an OpenRouter. OpenRouter wählt aus, wer dein Modell ausführt. Up.computer fordert keine Datenspeicherung an; dein OpenRouter-Konto erlaubt möglicherweise eine Speicherung aus Sicherheitsgründen."
   ],
   "3dddfb8a85fbfab9": [
     "Wenn du stoppst, sendet ",
@@ -14009,6 +14009,7 @@
   "76e9afff0ee7238b": "Nutzung wird aktualisiert…",
   "ce252445ae0cc578": "Nutzung ist aktuell",
   "a271445be61b4592": "Nutzungsumgebungen filtern",
+  "35c35f6c40364eb0": "Füge in den Einstellungen eine Umgebung hinzu, um ihre Nutzung und Limits zu sehen.",
   "f1c45cccbcfd7a51": "Kosten pro Stunde",
   "68fe54fc4a6d82fb": "Verarbeitete Tokens pro Stunde",
   "49d64133cd934a93": "Kosten pro Tag",
@@ -14075,6 +14076,7 @@
   "166143eed9a80ac8": "Worker konnte nicht aktualisiert werden",
   "5a42afbd6757501c": "Worker",
   "bc6d7c6f8a892c2c": "Computer",
+  "83e2a1c6561e7ef5": "Füge in den Einstellungen eine Umgebung hinzu, um ihre Worker zu sehen.",
   "e378d8d4b513e9b5": "Verbinde dich erneut, um die Worker zu laden.",
   "2f232935c8afb0a6": "Worker nicht verfügbar",
   "bf33eb03604f4738": "Dieser Computer teilt seine Worker nicht mit diesem Gerät.",
