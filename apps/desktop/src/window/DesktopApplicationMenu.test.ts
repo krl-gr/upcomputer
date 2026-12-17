@@ -444,4 +444,18 @@ describe("DesktopApplicationMenu", () => {
       assert.include(`${dialog.title ?? ""} ${dialog.message} ${dialog.detail ?? ""}`, "0.1.7");
     }),
   );
+  it.effect("points a build off its saved track to a download, not to a missing Review", () =>
+    Effect.gen(function* () {
+      const dialog = yield* checkForUpdatesFromMacMenu({
+        status: "error",
+        channel: "nightly",
+        message: "unused English fallback",
+        trackMismatch: { buildChannel: "latest" },
+      });
+      assert.equal(dialog.message, "Nightly needs a manual install.");
+      assert.include(dialog.detail ?? "", "download the latest Nightly build from GitHub Releases");
+      assert.notInclude(dialog.detail ?? "", "Review");
+      assert.deepEqual(dialog.buttons, ["Open Download Page", "OK"]);
+    }),
+  );
 });

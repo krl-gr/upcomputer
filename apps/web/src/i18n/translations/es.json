@@ -3517,45 +3517,6 @@
   "94a4108f41bb9fa7": ["La actualización a t3@", ["version"], " se revirtió."],
   "b0e78051d0f50f7d": ["La actualización a t3@", ["version"], " falló."],
   "271334d88b8554f9": "Falló la actualización del servidor.",
-  "65a0c52354e19a48": [
-    "Esta compilación ",
-    [
-      "build",
-      "select",
-      {
-        "nightly": "Nightly",
-        "other": "Estable"
-      }
-    ],
-    " no puede actualizarse por sí sola desde el canal ",
-    [
-      "saved",
-      "select",
-      {
-        "nightly": "Nightly",
-        "other": "Estable"
-      }
-    ],
-    ". Vuelve a poner el canal de actualizaciones en ",
-    [
-      "build",
-      "select",
-      {
-        "nightly": "Nightly",
-        "other": "Estable"
-      }
-    ],
-    " o usa Revisar junto a Canal de actualizaciones para reintentar el cambio a ",
-    [
-      "saved",
-      "select",
-      {
-        "nightly": "Nightly",
-        "other": "Estable"
-      }
-    ],
-    "."
-  ],
   "bea831d808c58a30": "Falló la actualización del servidor:",
   "7d58eea9b7b3617b": "No se pudieron sincronizar los datos del entorno.",
   "1f18ce565b54190e": [
@@ -3897,6 +3858,8 @@
   "45fefda8ed839d5d": "No se pudo sincronizar el hilo.",
   "da591440b6b0d949": "No se pudo cargar la actividad anterior.",
   "716d2957c562c136": "El historial de trabajo cambió. Vuelve a cargarlo.",
+  "3878a27a2b97252c": "Esta build Nightly no puede cambiarse sola a Estable. Para usar Estable, espera una versión estable más reciente que esta build, descárgala desde up.computer/download e instálala en lugar de esta app. O vuelve a poner el canal de actualizaciones en Nightly.",
+  "5ec09f61bc3454ee": "Esta build estable no puede cambiarse sola a Nightly. Para usar Nightly, descarga la build Nightly más reciente desde GitHub Releases e instálala en lugar de esta app. O vuelve a poner el canal de actualizaciones en Estable.",
   "97041f24cb34b781": "No se pudo usar el crédito de restablecimiento.",
   "581c0a331106a4b4": "No se pudo comprobar el acceso de esta conexión al diagnóstico y al uso.",
   "89e943b7b71b1bef": "Esta conexión no tiene acceso al diagnóstico ni al uso.",
@@ -10441,6 +10404,8 @@
     " sigue intentándolo. Sus chats, bots y tareas muestran lo que tenían."
   ],
   "b35682794f0edef1": "Conexiones",
+  "2da7a9cdb1bc730d": "Descargar",
+  "f62ec45aaf2465c6": "Descargas de Estable",
   "9f7e11e10f43ec0f": "Reiniciar",
   "a2574f8f3909bcee": "Descargar",
   "79d59b0d0dfe6044": "La actualización no terminó.",
@@ -10468,6 +10433,8 @@
   "a3020516688a75f6": "Reinicia para terminar la actualización.",
   "340d92a0e67a069d": ["No se pudo descargar ", ["version"]],
   "85f6be871080eb56": ["Tienes ", ["currentVersion"]],
+  "00bde571b54bd090": "Nightly requiere instalación manual",
+  "51324a77910db667": "Estable requiere instalación manual",
   "3ef224a6d1edb064": "No se pudo buscar actualizaciones",
   "cf211ea4bfd56b51": [
     [
@@ -10643,6 +10610,9 @@
       }
     ]
   ],
+  "0a61b77a726840a2": "Descargar Nightly",
+  "60c8101b26bea52b": "Descargas de Estable",
+  "f5da7072fbcc6a5f": "No se pudo abrir la página de descarga",
   "01641db3b21324b9": "No se pudo cambiar el canal de actualizaciones",
   "fe8181c8427b867b": "Error al cambiar el canal de actualizaciones.",
   "d1e37949be64f38d": "Cerrar",
@@ -20784,7 +20754,7 @@
     ]
   ],
   "f6e315143348a1ff": "Cambia esta app y todas las máquinas conectadas cuya base de datos admita la versión de destino.",
-  "4f286df7ee69b2a6": "Usa versiones estables o builds nightly. Puedes volver cuando quieras.",
+  "182af8aeaa6c071e": "Usa versiones estables o builds nightly. Cambiar de canal requiere instalar la app de ese canal.",
   "22ebda96e6e5d30b": "Canal de actualizaciones",
   "8e331bd08e2e005e": "Cambia el canal de versiones de la app alojada.",
   "36c7621ada1896ee": "Elementos de navegación",

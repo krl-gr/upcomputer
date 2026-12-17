@@ -139,6 +139,7 @@ import { AdvancedSettings } from "./AdvancedSettings";
 import { PullRequestLinksOpenInAppSetting } from "./IntegrationsSettings";
 import { StorageCleanupSections } from "./StorageSettings";
 import { UpdateTrackSwitchDialog } from "./UpdateTrackSwitchDialog";
+import { UpdateTrackDownloadHint } from "../../updateTrack/UpdateTrackDownloadHint";
 import { switchDesktopUpdateChannel } from "../../updateTrack/switchDesktopUpdateChannel";
 import { environmentIdsKey } from "~/state/environmentAtomList";
 import { environmentSessionStatesAtom } from "~/state/session";
@@ -392,6 +393,8 @@ function AboutVersionSection() {
               ) : (
                 gt`${{ policy: managedUpdatesMessage(nightlyDeniedBy, messages) }} Nightly builds are not available.`
               )
+            ) : appOffTrack && !fleetTrackSwitch ? (
+              <UpdateTrackDownloadHint savedChannel={selectedUpdateChannel} />
             ) : unswitchedMachines > 0 && fleetTrackSwitch ? (
               <>
                 {gt`${plural(
@@ -424,7 +427,7 @@ function AboutVersionSection() {
             ) : fleetTrackSwitch ? (
               gt`Switches this app and every connected machine whose database the target release supports.`
             ) : (
-              gt`Use stable releases or nightly builds. Switch back anytime.`
+              gt`Use stable releases or nightly builds. Changing the track means installing that track's app.`
             )
           }
           managed={updatesDenial}

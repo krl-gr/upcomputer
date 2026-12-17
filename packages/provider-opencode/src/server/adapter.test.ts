@@ -5107,6 +5107,97 @@ describe("OpenCodeAdapterV2", () => {
     }).pipe(Effect.provide(Layer.merge(IdAllocator.layer, McpProviderSessions.layer))),
   );
 
+  it.effect("ends a command still running when the OpenCode server goes away", () =>
+    Effect.gen(function* () {
+      const nativeEvents = asyncEventStream();
+      const nativeSessionId = "native-opencode-lost-command";
+      const harness = yield* makeOpenCodeRuntimeHarness("lost-command", nativeSessionId, {
+        event: {
+          subscribe: async (_input: unknown, options: { signal?: AbortSignal }) => {
+            options.signal?.addEventListener("abort", () => nativeEvents.close(), { once: true });
+            return { stream: nativeEvents.stream };
+          },
+        },
+        mcp: { status: async () => ({ data: {} }) },
+        session: {
+          create: async () => ({
+            data: { id: nativeSessionId, time: { created: 1, updated: 1 } },
+          }),
+          promptAsync: async () => ({ data: true }),
+        },
+      });
+      yield* harness.startTurn();
+      const received = yield* harness.events.pipe(Stream.runCollect, Effect.forkScoped);
+      const toolPart = (id: string, callID: string, state: Record<string, unknown>) =>
+        Effect.promise(() =>
+          nativeEvents.push({
+            type: "message.part.updated",
+            properties: {
+              sessionID: nativeSessionId,
+              part: {
+                id,
+                sessionID: nativeSessionId,
+                messageID: "assistant-install",
+                type: "tool",
+                callID,
+                tool: "bash",
+                state,
+              },
+            },
+          }),
+        );
+      const install = "curl -fsSL https://claude.ai/install.sh | bash";
+      yield* toolPart("part-done", "call-done", {
+        status: "completed",
+        input: { command: "uname -m" },
+        output: "arm64",
+        title: "uname -m",
+        metadata: { exit: 0 },
+        time: { start: 1, end: 2 },
+      });
+      yield* toolPart("part-install", "call-install", {
+        status: "running",
+        input: { command: install },
+        title: install,
+        metadata: { output: "Downloading..." },
+        time: { start: 3 },
+      });
+
+      nativeEvents.close();
+      const events = Array.from(yield* Fiber.join(received));
+      const terminalIndex = events.findIndex((event) => event.type === "turn.terminal");
+      const terminal = events[terminalIndex];
+      assert.equal(
+        terminal?.type === "turn.terminal" ? terminal.threadDisposition : null,
+        "broken",
+      );
+      const installItems = events.flatMap((event, index) =>
+        event.type === "turn_item.updated" &&
+        event.turnItem.nativeItemRef?.nativeId === "part-install"
+          ? [{ index, item: event.turnItem }]
+          : [],
+      );
+      const last = installItems.at(-1);
+      assert.equal(installItems[0]?.item.status, "running");
+      assert.equal(last?.item.status, "interrupted");
+      assert.isNotNull(last?.item.completedAt);
+      assert.equal(last?.item.title, installItems[0]?.item.title);
+      assert.isBelow(last?.index ?? Infinity, terminalIndex);
+      const installNodes = events.filter(
+        (event) =>
+          event.type === "node.updated" && event.node.nativeItemRef?.nativeId === "part-install",
+      );
+      const lastNode = installNodes.at(-1);
+      assert.equal(lastNode?.type === "node.updated" ? lastNode.node.status : null, "interrupted");
+      const doneItems = events.filter(
+        (event) =>
+          event.type === "turn_item.updated" &&
+          event.turnItem.nativeItemRef?.nativeId === "part-done",
+      );
+      assert.equal(doneItems.length, 1, "a finished command is not re-emitted");
+    }).pipe(Effect.provide(Layer.merge(IdAllocator.layer, McpProviderSessions.layer))),
+  );
+
   it.effect.each(["silent", "heartbeating"] as const)(
     "fails a turn only when its event stream goes 45 seconds without a heartbeat (%s)",
     (stream) =>

@@ -324,6 +324,8 @@ interface ActiveOpenCodeTurn {
   readonly partIdsByMessage: Map<string, Set<string>>;
   readonly toolNamesByCallId: Map<string, string>;
   readonly toolInputsByCallId: Map<string, unknown>;
+  /** Tool parts last seen pending or running; finalizeTurn settles them, since later updates are dropped. */
+  readonly openToolParts: Map<string, ToolPart>;
   mcpServerNames?: ReadonlyArray<string>;
   readonly providerTurn: OrchestrationV2ProviderTurn;
   nextItemOrdinal: number;
@@ -1948,6 +1950,8 @@ export const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function
           state: OpenCodeThreadState,
           turn: ActiveOpenCodeTurn,
           part: ToolPart,
+          /** Ends a part OpenCode will never report again (its turn is over) as interrupted. */
+          settledAt?: DateTime.Utc,
         ) {
           const normalizedTool = part.tool.toLowerCase();
           if (normalizedTool === "task") {
@@ -1956,9 +1960,15 @@ export const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function
           }
           if (normalizedTool === "question") return;
           const now = yield* DateTime.now;
-          const status = toolStatus(part);
+          const status =
+            settledAt === undefined
+              ? toolStatus(part)
+              : ({ node: "interrupted", item: "interrupted" } as const);
+          if (status.item === "pending" || status.item === "running") {
+            turn.openToolParts.set(part.id, part);
+          } else turn.openToolParts.delete(part.id);
           const startedAt = toolStartedAt(part, now);
-          const completedAt = toolCompletedAt(part, now);
+          const completedAt = settledAt ?? toolCompletedAt(part, now);
           const nativeItemRef = providerRef(part.id);
           const nodeId = idAllocator.derive.nodeFromProviderItem({
             driver: OPENCODE_PROVIDER,
@@ -2003,7 +2013,12 @@ export const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function
           const input = toolInput(part);
           const output = toolOutput(part);
           const isNativeTool = part.tool === "code_search" || part.tool === "apply_patch";
-          if (!isNativeTool && part.tool.includes("_") && turn.mcpServerNames === undefined) {
+          if (
+            settledAt === undefined &&
+            !isNativeTool &&
+            part.tool.includes("_") &&
+            turn.mcpServerNames === undefined
+          ) {
             const serverNames = yield* OpenCodeRuntime.runOpenCodeSdk("mcp.status", (signal) =>
               client.mcp.status(undefined, { signal, throwOnError: true }),
             ).pipe(
@@ -2579,6 +2594,11 @@ export const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function
                   yield* emitTextPart(state, turn, part, true);
                 }
               }
+              // Part updates after this point are dropped, so a tool still running here (the
+              // server died, hung, or was stopped mid-command) would show as running forever.
+              for (const part of Array.from(turn.openToolParts.values())) {
+                yield* emitToolPart(state, turn, part, completedAt).pipe(Effect.ignore);
+              }
               for (const pending of Array.from(pendingRequests.values())) {
                 if (
                   pending.turn.providerTurnId === turn.providerTurnId ||
@@ -2822,6 +2842,7 @@ export const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function
             partIdsByMessage: new Map(),
             toolNamesByCallId: new Map(),
             toolInputsByCallId: new Map(),
+            openToolParts: new Map(),
             providerTurn,
             nextItemOrdinal: 1,
             nativeUserMessageId: message.id,
@@ -4254,6 +4275,7 @@ export const makeOpenCodeAdapterV2 = Effect.fn("makeOpenCodeAdapterV2")(function
                 partIdsByMessage: new Map(),
                 toolNamesByCallId: new Map(),
                 toolInputsByCallId: new Map(),
+                openToolParts: new Map(),
                 providerTurn,
                 nextItemOrdinal: turnInput.providerTurnOrdinal * 100 + 1,
                 nativeUserMessageId: null,

@@ -36,6 +36,7 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import { signalProcessGroup } from "@t3tools/provider-core/server/processGroup";
 import { isWindowsCommandNotFound } from "@t3tools/provider-core/server/snapshotProbe";
 import * as OpenCodeServerLedger from "./OpenCodeServerLedger.ts";
+import { makeOpenCodeConfigDependencies } from "./OpenCodeConfigDependencies.ts";
 import { collectStreamAsString } from "@t3tools/provider-core/server/snapshotProbe";
 import * as NetService from "@t3tools/shared/Net";
 import { AgentScope } from "@t3tools/shared/AgentScope";
@@ -607,6 +608,9 @@ const makeOpenCodeRuntime = Effect.gen(function* () {
       ),
   );
 
+  // UpComputer: keeps OpenCode 1.x from running its own memory-hungry first-run install.
+  const configDependencies = yield* makeOpenCodeConfigDependencies(runOpenCodeCommand);
+
   const createOpenCodeSdkClient: OpenCodeRuntime["Service"]["createOpenCodeSdkClient"] = (input) =>
     createOpencodeClient({
       baseUrl: input.baseUrl,
@@ -840,6 +844,7 @@ const makeOpenCodeRuntime = Effect.gen(function* () {
   const startOpenCodeServerProcess: OpenCodeRuntime["Service"]["startOpenCodeServerProcess"] =
     Effect.fn("OpenCodeRuntime.startOpenCodeServerProcess")(function* (input) {
       const ownerScope = yield* Scope.Scope;
+      yield* configDependencies.prepare(input);
       const attempt = Effect.gen(function* () {
         const attemptScope = yield* Scope.fork(ownerScope);
         return yield* startServerAttempt(input).pipe(
@@ -942,7 +947,7 @@ const makeOpenCodeRuntime = Effect.gen(function* () {
   return {
     startOpenCodeServerProcess,
     connectToOpenCodeServer,
-    runOpenCodeCommand,
+    runOpenCodeCommand: configDependencies.runOpenCodeCommand,
     createOpenCodeSdkClient,
     loadOpenCodeInventory,
     loadOpenCodeSkills,

@@ -8162,45 +8162,6 @@
   "94a4108f41bb9fa7": ["A atualização t3@", ["version"], " foi revertida."],
   "b0e78051d0f50f7d": ["A atualização t3@", ["version"], " falhou."],
   "271334d88b8554f9": "Falha ao atualizar o servidor.",
-  "65a0c52354e19a48": [
-    "Esta build ",
-    [
-      "build",
-      "select",
-      {
-        "nightly": "Nightly",
-        "other": "Estável"
-      }
-    ],
-    " não consegue se atualizar sozinha pelo canal ",
-    [
-      "saved",
-      "select",
-      {
-        "nightly": "Nightly",
-        "other": "Estável"
-      }
-    ],
-    ". Volte o canal de atualização para ",
-    [
-      "build",
-      "select",
-      {
-        "nightly": "Nightly",
-        "other": "Estável"
-      }
-    ],
-    " ou use Revisar ao lado de Canal de atualização para tentar de novo a mudança para ",
-    [
-      "saved",
-      "select",
-      {
-        "nightly": "Nightly",
-        "other": "Estável"
-      }
-    ],
-    "."
-  ],
   "bea831d808c58a30": "Falha ao atualizar o servidor:",
   "7d58eea9b7b3617b": "Não foi possível sincronizar os dados do ambiente.",
   "1f18ce565b54190e": [
@@ -8520,6 +8481,8 @@
   "45fefda8ed839d5d": "Não foi possível sincronizar a thread.",
   "da591440b6b0d949": "Não foi possível carregar a atividade anterior.",
   "716d2957c562c136": "O histórico de trabalho mudou. Tente carregá-lo novamente.",
+  "3878a27a2b97252c": "Esta build Nightly não consegue mudar sozinha para Estável. Para usar Estável, aguarde uma versão estável mais nova que esta build, baixe-a em up.computer/download e instale-a no lugar deste app. Ou volte o canal de atualização para Nightly.",
+  "5ec09f61bc3454ee": "Esta build estável não consegue mudar sozinha para Nightly. Para usar Nightly, baixe a build Nightly mais recente no GitHub Releases e instale-a no lugar deste app. Ou volte o canal de atualização para Estável.",
   "97041f24cb34b781": "Não foi possível usar o crédito de redefinição.",
   "581c0a331106a4b4": "Não foi possível verificar o acesso desta conexão ao diagnóstico e ao uso.",
   "89e943b7b71b1bef": "Esta conexão não tem acesso ao diagnóstico e ao uso.",
@@ -11374,6 +11337,7 @@
   "bccdf22bdb40394c": "Este bot não existe mais.",
   "02f64b38ffb148fc": "Este computador não permite que este dispositivo altere bots.",
   "72aa8e99cf2183a5": "Reconecte-se a este computador para alterar os bots dele.",
+  "6b94d730384e9d1d": "Carregando bots…",
   "e95dde0aa126b94b": "Aparência aleatória",
   "d8331ab6b65b3c91": "Forma",
   "42c550438a206e01": "Cor",
@@ -11389,7 +11353,6 @@
   "12109d67008255cc": "Apaga a memória dele. O chat volta para Conversas.",
   "f6de0286167d68d8": "Remover bot",
   "5ceed99daf399941": "Bots",
-  "6b94d730384e9d1d": "Carregando bots…",
   "06c1a04130f6efb3": "Nenhum bot neste projeto",
   "7548c32017003410": "Nenhum bot ainda",
   "1c9f7aafa05a2465": "Carrega os bots novamente",

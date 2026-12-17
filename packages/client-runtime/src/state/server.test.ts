@@ -185,7 +185,7 @@ describe("accepted server update recovery", () => {
       const method = "method" in scenario ? scenario.method : "boot-service";
       const trackMismatch = new ServerSelfUpdateError({
         reason:
-          "This Stable build can't update from the Nightly track on its own. Switch the update track back to Stable, or use Review beside Update track to retry the switch to Nightly.",
+          "This Stable build can't switch itself to Nightly. To get Nightly, download the latest Nightly build from GitHub Releases and install it in place of this app. Or switch the update track back to Stable.",
         trackMismatch: { buildChannel: "latest", savedChannel: "nightly" },
       });
       const observing = yield* Deferred.make<void>();
