@@ -106,6 +106,7 @@ export interface ExperimentalWebComposerRecipient {
    * picked from the `@` menu.
    */
   readonly name: string;
+  /** English, from `msg()`; shown through `useMessages()`. */
   readonly description: string;
   readonly icon?: ComponentType<{ readonly className?: string }>;
   /** The recipient's own chat, which `@` then offers only as the recipient, not as a thread. */

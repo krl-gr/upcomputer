@@ -1,5 +1,5 @@
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
-import type { AssistantCitation, ScopedThreadRef } from "@t3tools/contracts";
+import type { AssistantMessageCitation, ScopedThreadRef } from "@t3tools/contracts";
 import { isMacPlatform } from "@t3tools/shared/keybindings";
 import { create } from "zustand";
 
@@ -40,7 +40,7 @@ export const useThreadPopoutStore = create<{
 }>(() => ({ popouts: [], citations: {}, workingKey: null }));
 
 export interface ThreadPopoutCitation {
-  readonly citation: AssistantCitation;
+  readonly citation: AssistantMessageCitation;
   /** Changes on every click, so the same quote can be revealed again. */
   readonly activation: string;
 }

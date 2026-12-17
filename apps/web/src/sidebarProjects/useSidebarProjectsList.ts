@@ -11,7 +11,6 @@ import {
   ALL_PROJECTS_ROW_KEY,
   buildSidebarProjectsRows,
   manualAllProjectsIndex,
-  sidebarProjectsDragOrder,
   type SidebarProjectsRow,
 } from "./sidebarProjects.logic";
 
@@ -20,11 +19,13 @@ const SIDEBAR_SURFACES = "[data-sidebar='sidebar']";
 
 export type SidebarProjectsListRow = SidebarProjectsRow<SidebarProjectSnapshot>;
 
-/** A row's keys in the manual project order: All projects' own, or its project's members'. */
-function rowOrderKeys(row: SidebarProjectsListRow): ReadonlyArray<string> {
-  return row.kind === "all"
-    ? [ALL_PROJECTS_ROW_KEY]
-    : row.project.memberProjects.map((member) => member.physicalProjectKey);
+// All projects holds its own key in the manual project order, beside its projects' members.
+const ALL_PROJECTS_ORDER_GROUP = {
+  memberProjects: [{ physicalProjectKey: ALL_PROJECTS_ROW_KEY, workspaceRoot: "" }],
+};
+
+function rowOrderGroup(row: SidebarProjectsListRow) {
+  return row.kind === "all" ? ALL_PROJECTS_ORDER_GROUP : row.project;
 }
 
 function sameKeys(left: ReadonlyArray<string> | null, right: ReadonlyArray<string>) {
@@ -106,9 +107,9 @@ export function useSidebarProjectsList(allProjectGroups: ReadonlyArray<SidebarPr
     const over = shownRows.find((row) => row.key === overKey);
     if (!active || !over || active === over) return;
     reorderProjects(
-      sidebarProjectsDragOrder({ rowOrderKeys: shownRows.map(rowOrderKeys), projectOrder }),
-      rowOrderKeys(active),
-      rowOrderKeys(over),
+      shownRows.map(rowOrderGroup),
+      shownRows.indexOf(active),
+      shownRows.indexOf(over),
     );
     // The dropped row stays where the pointer left it.
     const keys = shownKeys.filter((key) => key !== activeKey);

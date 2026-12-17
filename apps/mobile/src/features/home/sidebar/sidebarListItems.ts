@@ -1,7 +1,4 @@
-import {
-  threadListV2ListItemsAreEqual,
-  type ThreadListV2ListItem,
-} from "../../threads/threadListV2";
+import { threadListRowsAreEqual, type ThreadListRowItem } from "../../threads/threadList";
 
 /** The header of the desktop sidebar's Pinned or Threads group, as a row of the chats list. */
 export interface SidebarGroupHeaderItem {
@@ -13,27 +10,27 @@ export interface SidebarGroupHeaderItem {
   readonly emptyHint: string | null;
 }
 
-export type SidebarListItem = ThreadListV2ListItem | SidebarGroupHeaderItem;
+export type SidebarListItem = ThreadListRowItem | SidebarGroupHeaderItem;
 
-const isShelf = (item: ThreadListV2ListItem) =>
-  item.type === "v2-working-shelf" ||
-  item.type === "v2-snoozed-shelf" ||
-  item.type === "v2-settled-shelf";
+const isShelf = (item: ThreadListRowItem) =>
+  item.type === "list-working-shelf" ||
+  item.type === "list-snoozed-shelf" ||
+  item.type === "list-settled-shelf";
 
 /**
  * The thread list in the desktop sidebar's groups: Pinned (only with a pinned thread), then
  * Threads, each closing to its header. The shelves after them keep their own headers.
  */
 export function sidebarListItems(
-  items: ReadonlyArray<ThreadListV2ListItem>,
+  items: ReadonlyArray<ThreadListRowItem>,
   open: { readonly pinned: boolean; readonly threads: boolean },
   emptyHint: string,
 ): ReadonlyArray<SidebarListItem> {
   const shelvesAt = items.findIndex(isShelf);
   const active = shelvesAt < 0 ? items : items.slice(0, shelvesAt);
   const shelves = shelvesAt < 0 ? [] : items.slice(shelvesAt);
-  const pinned = active.filter((item) => item.type === "v2-thread" && item.item.pinned);
-  const threads = active.filter((item) => !(item.type === "v2-thread" && item.item.pinned));
+  const pinned = active.filter((item) => item.type === "list-thread" && item.item.pinned);
+  const threads = active.filter((item) => !(item.type === "list-thread" && item.item.pinned));
   return [
     ...(pinned.length > 0
       ? [
@@ -67,7 +64,7 @@ export function sidebarListItemsAreEqual(previous: SidebarListItem, item: Sideba
       previous.open === item.open &&
       previous.emptyHint === item.emptyHint
     );
-  return previous.type !== "sidebar-group" && threadListV2ListItemsAreEqual(previous, item);
+  return previous.type !== "sidebar-group" && threadListRowsAreEqual(previous, item);
 }
 
 /** As on the desktop: three projects, the picked one taking the last place, then More. */

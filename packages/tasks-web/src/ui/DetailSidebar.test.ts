@@ -48,6 +48,7 @@ test("DetailSidebarSection falls back to opening after 300ms if contentReady nev
           defaultOpen: false,
           contentReady: false,
           onWarm,
+          // oxlint-disable-next-line react/no-children-prop -- a .ts test without JSX; the section's props require children.
           children: createElement("span", { "data-body": "true" }, "Body"),
         }),
       );

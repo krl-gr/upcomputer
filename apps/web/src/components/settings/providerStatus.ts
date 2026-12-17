@@ -293,7 +293,7 @@ export function providerRowCanUpdateAll(
 export function providerCompatibilityRowHint(
   compatibility: ServerProviderCompatibilityAdvisory,
   canUpdateAll: boolean,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): string {
   const latestIsIncompatible =
     compatibility.latestVersionStatus === "broken" ||

@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
+import type { EnvironmentId, ScopedThreadRef, ServerConfig } from "@t3tools/contracts";
+import { Atom } from "effect/reactivity";
 import { classifyMarkdownImageSource } from "@t3tools/client-runtime/markdown-images";
 import { LegendList, type LegendListRef } from "@legendapp/list/react";
 import type { Nodes } from "hast";
@@ -23,6 +24,8 @@ import {
   resolveMarkdownFileLinkMeta,
 } from "~/markdown-links";
 import { FileMarkdownPreview, fileMarkdownBaseDir } from "./FileMarkdownPreview";
+
+const NO_SERVER_CONFIG_ATOM = Atom.make<ServerConfig | null>(null);
 import { RenderedMarkdownFind } from "./RenderedMarkdownFind";
 import { selectRenderedContentOnSelectAll } from "./fileSurfaceChrome";
 import { createPositionMemory, previewPositionKey } from "./previewPosition";
@@ -477,7 +480,12 @@ export function ChunkedMarkdown(props: {
   const selectedRows = useSelectedRowIndices(container);
   const listRef = useRef<LegendListRef | null>(null);
   const math = useClientSettings((settings) => settings.mathRenderingEnabled);
-  const config = useAtomValue(serverEnvironment.configValueAtom(props.threadRef.environmentId));
+  const configEnvironmentId = props.threadRef?.environmentId ?? props.environmentId;
+  const config = useAtomValue(
+    configEnvironmentId === undefined
+      ? NO_SERVER_CONFIG_ATOM
+      : serverEnvironment.configValueAtom(configEnvironmentId),
+  );
   const positionKey = previewPositionKey(
     props.threadRef?.environmentId ?? props.environmentId ?? "",
     props.threadRef?.threadId ?? "",

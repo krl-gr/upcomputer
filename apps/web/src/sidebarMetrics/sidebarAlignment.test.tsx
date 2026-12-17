@@ -213,7 +213,7 @@ function threadRow(title: string, index: number): SidebarCompactThreadRowProps {
     } as unknown as SidebarCompactThreadRowProps["thread"],
     variantAction: "settle",
     sweepAction: null,
-    snoozeWakeLabelText: null,
+    snoozedUntil: null,
     isActive: index === 0,
     jumpLabel: null,
     project: { id: "upcomputer" } as unknown as SidebarCompactThreadRowProps["project"],

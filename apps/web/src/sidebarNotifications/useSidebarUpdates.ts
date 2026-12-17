@@ -6,7 +6,7 @@ import {
 } from "@t3tools/contracts";
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { type ReactNode, useState } from "react";
-import { useGT } from "gt-react";
+import { getMessages, useGT } from "gt-react";
 
 import {
   getDesktopUpdateDownloadedVersion,
@@ -43,14 +43,19 @@ export async function confirmAndInstallLocalUpdate(
   state: DesktopUpdateState,
   gt: ReturnType<typeof useGT>,
 ) {
+  const version = state.downloadedVersion;
+  if (!version) return;
   try {
     const confirmed = await ensureLocalApi().dialogs.confirm(
-      getDesktopUpdateInstallConfirmationMessage(state),
+      getDesktopUpdateInstallConfirmationMessage(state, await getMessages()),
+      { initialFocus: "confirm" },
     );
-    if (confirmed) await installLocalUpdate(bridge);
+    if (!confirmed) return;
   } catch (error) {
     toastError(gt`Could not confirm update`, plainErrorSentence(error));
+    return;
   }
+  await installLocalUpdate(bridge, version);
 }
 
 export interface ProviderUpdateCard {
@@ -170,7 +175,10 @@ export function useSidebarUpdates() {
             }
           : {}),
         ...(bridge && action !== "none"
-          ? { installLocal: (reportError) => installLocalUpdate(bridge, reportError) }
+          ? {
+              installLocal: (reportError, version) =>
+                installLocalUpdate(bridge, version, reportError),
+            }
           : {}),
       }),
     );

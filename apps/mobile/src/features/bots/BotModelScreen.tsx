@@ -5,10 +5,8 @@ import {
   type ModelSelection,
   type RuntimeMode,
 } from "@t3tools/contracts";
-import { useGT } from "gt-react-native";
 
 import { buildModelOptions, groupByProvider } from "../../lib/modelOptions";
-import { resolveProviderOptionDescriptors } from "../../lib/providerOptions";
 import { useEnvironmentServerConfig } from "../../state/entities";
 import {
   rememberModelOptions,
@@ -29,7 +27,6 @@ export type BotModelParams = {
 
 /** The bot's Model row: the thread model picker, editing the open bot settings sheet. */
 export function BotModelScreen({ route }: StaticScreenProps<BotModelParams>) {
-  const gt = useGT();
   const navigation = useNavigation();
   const { formKey } = route.params;
   const changes = useBotFormChanges(formKey);
@@ -40,21 +37,12 @@ export function BotModelScreen({ route }: StaticScreenProps<BotModelParams>) {
   const selection = changes.selection ?? route.params.selection ?? null;
   const serverConfig = useEnvironmentServerConfig(environmentId);
   const modelOptions = buildModelOptions(serverConfig, selection, undefined, projectId);
-  const current = selection
-    ? modelOptions.find(
-        (option) =>
-          option.selection.instanceId === selection.instanceId &&
-          option.selection.model === selection.model,
-      )
-    : undefined;
 
   return (
     <ThreadSettingsPickerScreen
-      title={gt`Model`}
       environmentId={environmentId}
       projectId={projectId}
       cwd={null}
-      {...(selection ? { providerInstanceId: selection.instanceId } : {})}
       providerGroups={groupByProvider(modelOptions)}
       selectedModel={selection}
       // Bots take no prompt-controlled traits, as on the desktop.
@@ -64,10 +52,6 @@ export function BotModelScreen({ route }: StaticScreenProps<BotModelParams>) {
         changeBotForm(formKey, { selection: withRememberedModelOptions(option.selection) })
       }
       restoreSelection={withRememberedModelOptions}
-      optionDescriptors={resolveProviderOptionDescriptors({
-        capabilities: current?.capabilities,
-        selections: selection?.options,
-      })}
       onUpdateOptionSelections={(options) => {
         if (!selection) return;
         rememberModelOptions(selection.instanceId, selection.model, options ?? []);

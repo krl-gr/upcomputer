@@ -18,6 +18,7 @@ import { SidebarChromeFooter } from "../components/sidebar/SidebarChrome";
 import type { UpdateEverythingRun } from "../components/sidebar/updateEverything.logic";
 import { setUpdateEverythingRun } from "../components/sidebar/updateEverythingRun";
 import { SidebarProvider } from "../components/ui/sidebar";
+import { isElectron } from "../env";
 import { showThreadUndoNotice, undoLatestThreadAction } from "../hooks/showThreadUndoNotice";
 import { cn } from "../lib/utils";
 import { AppAtomRegistryProvider } from "../rpc/atomRegistry";
@@ -143,7 +144,7 @@ function Footer() {
           )}
           style={compact ? { width: SIDEBAR_COMPACT_WIDTH } : undefined}
         >
-          <SidebarChromeFooter />
+          <SidebarChromeFooter isElectron={isElectron} />
         </div>
         {/* The page beside the sidebar, so a sheet shows where the column ends. */}
         {page ? (

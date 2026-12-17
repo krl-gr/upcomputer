@@ -11,7 +11,6 @@ import { AsyncResult, type AtomRegistry } from "effect/reactivity";
 import { type M, mSource, useMessages } from "gt-react";
 import { useContext } from "react";
 
-import { configuredHostedAppUrl } from "../hostedPairing";
 import { selectThreadDiffPanelSelection, useDiffPanelStore } from "../diffPanelStore";
 import type { MessageResolver } from "../i18n/messages";
 import {
@@ -35,6 +34,7 @@ import { issueEnvironment } from "../state/issues";
 import { useEnvironmentQuery } from "../state/query";
 import { environmentServerConfigsAtom } from "../state/server";
 import { environmentThreadShells } from "../state/threads";
+import { threadLinkOrigin } from "../threadLinks/threadLinkOrigin";
 import {
   readOpenPanelPullRequestUrl,
   useOpenPanelPullRequestUrl,
@@ -164,7 +164,7 @@ function readActiveCopyReferenceTarget(
       sideThreadTitle,
       panelEnvironmentId,
       thread,
-      hostedAppUrl: configuredHostedAppUrl(),
+      hostedAppUrl: threadLinkOrigin(),
     },
     resolve,
   );
@@ -262,7 +262,7 @@ export function useActiveCopyReferenceTarget(
       sideThreadTitle: sideThreadShell?.title ?? null,
       panelEnvironmentId,
       thread,
-      hostedAppUrl: configuredHostedAppUrl(),
+      hostedAppUrl: threadLinkOrigin(),
     },
     messages,
   );

@@ -103,6 +103,7 @@ import { Link } from "@tanstack/react-router";
 import { AssistantCitationEmbed } from "./chat/AssistantCitationChip";
 import { MarkdownThreadLink } from "./chat/MarkdownThreadLink";
 import { configuredHostedAppUrl } from "../hostedPairing";
+import { threadLinkOrigin } from "../threadLinks/threadLinkOrigin";
 import { artifactTemplateFromHastProperties } from "@t3tools/shared/codexArtifactTemplates";
 import {
   decodeMarkdownLinkEscapes,
@@ -476,6 +477,7 @@ const parseChatThreadLinkHref = (href: string, environmentId: EnvironmentId | nu
   parseThreadLinkHref(href, [
     window.location.origin,
     configuredHostedAppUrl(),
+    threadLinkOrigin(),
     ...(environmentId ? [readPreparedConnection(environmentId)?.httpBaseUrl ?? ""] : []),
   ]);
 

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { EnvironmentId, type BackgroundNotice, type DesktopUpdateState } from "@t3tools/contracts";
 
-import { m } from "../i18n/messages";
+import { mSource as m } from "gt-react";
 import {
   backgroundNoticeHref,
   describeAppUpdateCard,

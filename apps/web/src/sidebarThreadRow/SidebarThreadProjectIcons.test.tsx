@@ -103,7 +103,7 @@ function rowProps(
     } as unknown as SidebarCompactThreadRowProps["thread"],
     variantAction: "settle",
     sweepAction: null,
-    snoozeWakeLabelText: null,
+    snoozedUntil: null,
     isActive: false,
     jumpLabel: null,
     project: (PROJECTS.find((entry) => entry.id === projectId) ??

@@ -18,7 +18,7 @@ import {
 import { botMemoryContext, type Bot, type BotMemory } from "@t3tools/tasks-contracts/v1";
 
 import { scopedThreadKey } from "../../lib/scopedEntities";
-import { resolveThreadListV2RowStatus, threadHasUnseenCompletion } from "../threads/threadListV2";
+import { resolveThreadListRowStatus, threadHasUnseenCompletion } from "../threads/threadList";
 
 /** One computer's bots, or where its list stands. */
 export type BotSection =
@@ -118,13 +118,13 @@ export function botChatKeys(sections: ReadonlyArray<BotSection>): ReadonlySet<st
   );
 }
 
-type BotChatShell = Parameters<typeof resolveThreadListV2RowStatus>[0] &
+type BotChatShell = Parameters<typeof resolveThreadListRowStatus>[0] &
   Pick<EnvironmentThreadShell, "interactionMode" | "hasActionableProposedPlan">;
 
 /** The bot chat's status as its thread row shows it; a reply reads Completed until it is opened. */
 export function botChatStatus(chat: BotChatShell | null): BotStatusCandidate | null {
   if (!chat) return null;
-  const status = resolveThreadListV2RowStatus(chat);
+  const status = resolveThreadListRowStatus(chat);
   // A connection state is the environment's, not the bot's.
   if (status === "connecting" || status === "reconnecting" || status === "offline") return null;
   if (status !== "ready") return { kind: status, detail: null };

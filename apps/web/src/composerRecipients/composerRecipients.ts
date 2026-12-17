@@ -1,6 +1,6 @@
 import type { NavigateOptions } from "@tanstack/react-router";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
-import { msg, useGT } from "gt-react";
+import { getMessages, type M, msg, useGT, useMessages } from "gt-react";
 import { BotIcon } from "lucide-react";
 import { createElement, useSyncExternalStore } from "react";
 
@@ -11,7 +11,6 @@ import { errorToastDescription } from "../components/errors/ErrorDetails";
 import { toastManager } from "../components/ui/toast";
 import { stackedThreadToast } from "../components/ui/toastHelpers";
 import { type ComposerThreadTarget, useComposerDraftStore } from "../composerDraftStore";
-import { m } from "../i18n/messages";
 import { filterTerminalContextsWithText } from "../lib/terminalContext";
 import { WEB_PRODUCT } from "../product/productEntry";
 import type { ExperimentalWebComposerRecipient } from "../product/WebFeature";
@@ -102,6 +101,7 @@ const composerRecipientsAt = (
 function composerRecipientItems(
   recipients: ReadonlyArray<ExperimentalWebComposerRecipient>,
   query: string,
+  m: M,
 ): ComposerCommandItem[] {
   return matchComposerRecipients(recipients, query).map((recipient) => ({
     id: `recipient:${recipient.id}`,
@@ -110,7 +110,7 @@ function composerRecipientItems(
     name: recipient.name,
     icon: recipient.icon,
     label: recipient.name,
-    description: recipient.description,
+    description: m(recipient.description),
   }));
 }
 
@@ -120,9 +120,10 @@ export function useComposerRecipientMenu(
   activeThreadId: ThreadId | null,
 ) {
   const recipients = useProductComposerRecipients(environmentId, activeThreadId);
+  const m = useMessages();
   return {
     items: (query: string, enabled: boolean): ComposerCommandItem[] =>
-      enabled ? composerRecipientItems(recipients, query) : [],
+      enabled ? composerRecipientItems(recipients, query, m) : [],
     filterThreads: <S extends { readonly environmentId: string; readonly id: string }>(
       shells: ReadonlyArray<S>,
     ) => withoutComposerRecipientChats(shells, environmentId, recipients),
@@ -201,6 +202,8 @@ async function sendComposerRecipientMessage(input: {
   readonly draftTarget: ComposerThreadTarget;
   readonly navigate: (options: NavigateOptions) => Promise<void>;
 }): Promise<boolean> {
+  // The guard below runs after this await, and nothing awaits again before it claims the key.
+  const m = await getMessages();
   if (sendingThreads.has(input.sendKey)) {
     toastManager.add(
       stackedThreadToast({

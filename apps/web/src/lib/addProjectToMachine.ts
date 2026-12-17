@@ -60,7 +60,7 @@ export interface AddProjectToMachineInput {
 
 function failureMessage(result: Parameters<typeof squashAtomCommandFailure>[0], m: M): string {
   const error = squashAtomCommandFailure(result);
-  return plainErrorSentence(error);
+  return plainErrorSentence(error, undefined, m);
 }
 
 /**

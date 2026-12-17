@@ -12,7 +12,7 @@ import {
   SquareCodeIcon,
   Table2Icon,
 } from "lucide-react";
-import { type M, mFallback, msg, type Msg } from "gt-react";
+import { type M, mSource, msg, type Msg } from "gt-react";
 
 import type { SlashCommandId } from "./markdownEditorCore.ts";
 
@@ -59,7 +59,7 @@ export function slashCommandsFor(query: string, translate: M) {
   const needle = query.toLowerCase();
   return SLASH_COMMANDS.flatMap((command) => {
     const label = translate(command.label);
-    const names = `${label} ${mFallback(command.label)} ${command.id} ${command.keywords}`;
+    const names = `${label} ${mSource(command.label)} ${command.id} ${command.keywords}`;
     return names.toLowerCase().includes(needle) ? [{ ...command, label }] : [];
   });
 }

@@ -1,7 +1,7 @@
 import type { MenuAction } from "@react-native-menu/menu";
-import { msg } from "gt-react-native";
+import { mSource, msg } from "gt-react-native";
 
-import { m, type MessageResolver } from "../../../i18n/messages";
+import type { MessageResolver } from "../../../i18n/messages";
 
 export interface SidebarThreadMenuInput {
   readonly branch: string | null;
@@ -32,7 +32,7 @@ const inline = (id: string, subactions: MenuAction[]): MenuAction => ({
  */
 export function sidebarThreadMenuActions(
   input: SidebarThreadMenuInput,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): MenuAction[] {
   const top: MenuAction[] = [
     ...(input.branch

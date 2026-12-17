@@ -6,7 +6,7 @@ import type {
 } from "@t3tools/contracts";
 import { encodeThreadHistoryCursorBeforeRow } from "@t3tools/shared/threadHistoryCursor";
 
-import type { ThreadHistoryMeta } from "./threadHistoryMerge.ts";
+import { oldestHistorySeam, type ThreadHistoryMeta } from "./threadHistoryMerge.ts";
 
 export interface ThreadWindowBudget {
   readonly maxRows: number;
@@ -152,6 +152,11 @@ export function trimThreadWindow(
 
   const cutRow = rows[cut]!;
   const cutOrdinal = cutRow.item.ordinal;
+  const keptRows = rows.slice(cut);
+  // A gap before the cut lies in dropped turns; the moved cursor pages those back in.
+  const { gaps, ...historyWithoutGaps } = history;
+  const keptGaps = (gaps ?? []).filter((gap) => gap.afterOrdinal >= cutOrdinal);
+  const topSeam = oldestHistorySeam(keptRows);
   const keptItems: OrchestrationV2TurnItem[] = [];
   const keptRunIds = new Set<string>();
   const droppedRunIds = new Set<string>();
@@ -178,12 +183,14 @@ export function trimThreadWindow(
           message.workflowScript === true,
       ),
       turnItems: keptItems,
-      visibleTurnItems: rows
-        .slice(cut)
-        .map((row, position) => (row.position === position ? row : { ...row, position })),
+      visibleTurnItems: keptRows.map((row, position) =>
+        row.position === position ? row : { ...row, position },
+      ),
     },
     history: {
-      ...history,
+      ...historyWithoutGaps,
+      ...(topSeam === undefined ? {} : { topSeam }),
+      ...(keptGaps.length > 0 ? { gaps: keptGaps } : {}),
       historyCursor: encodeThreadHistoryCursorBeforeRow({
         sourceThreadId: cutRow.sourceThreadId,
         sourceItemId: cutRow.sourceItemId,
