@@ -55,7 +55,7 @@ describe("OpenCode config dependencies", () => {
     );
   });
 
-  it.effect("installs once with the binary's Bun before a fresh home's first server", () =>
+  it.effect("installs once with the binary's Bun, and does not retry a failed install", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
@@ -63,28 +63,33 @@ describe("OpenCode config dependencies", () => {
       const configDir = path.join(home, ".config", "opencode");
       const calls: Array<{ args: ReadonlyArray<string>; bunBeBun: string | undefined }> = [];
       let exitCode = 1;
-      const configDependencies = yield* makeOpenCodeConfigDependencies;
-      const prepare = () =>
-        configDependencies.prepare({
-          binaryPath: path.join(home, ".upcomputer", "tools", "opencode", "1.19.3", "opencode"),
-          environment: { HOME: home },
-          homeDirectory: "/unused",
-          runCommand: (input) =>
-            Effect.gen(function* () {
-              calls.push({ args: input.args, bunBeBun: input.environment.BUN_BE_BUN });
-              assert.equal(input.cwd, configDir);
-              yield* fs.writeFileString(path.join(configDir, "bun.lock"), "{}");
-              if (exitCode === 0) yield* fs.makeDirectory(path.join(configDir, "node_modules"));
-              return { stdout: "", stderr: "offline", code: exitCode };
-            }).pipe(Effect.orDie),
-        });
+      const makePrepare = Effect.gen(function* () {
+        const configDependencies = yield* makeOpenCodeConfigDependencies((input) =>
+          Effect.gen(function* () {
+            calls.push({ args: input.args, bunBeBun: input.environment?.BUN_BE_BUN });
+            assert.equal(input.cwd, configDir);
+            yield* fs.writeFileString(path.join(configDir, "bun.lock"), "{}");
+            if (exitCode === 0) yield* fs.makeDirectory(path.join(configDir, "node_modules"));
+            return { stdout: "", stderr: "offline", code: exitCode };
+          }).pipe(Effect.orDie),
+        );
+        return () =>
+          configDependencies.prepare({
+            binaryPath: path.join(home, ".upcomputer", "tools", "opencode", "1.19.3", "opencode"),
+            environment: { HOME: home },
+          });
+      });
 
-      yield* prepare();
+      const failingServer = yield* makePrepare;
+      yield* failingServer();
       assert.lengthOf(calls, 1);
       assert.isFalse(yield* fs.exists(path.join(configDir, "package-lock.json")));
       assert.isFalse(yield* fs.exists(path.join(configDir, "bun.lock")));
+      yield* failingServer();
+      assert.lengthOf(calls, 1, "a failed install is not retried by the same server");
 
       exitCode = 0;
+      const prepare = yield* makePrepare;
       yield* prepare();
       assert.deepEqual(calls[1], {
         args: ["install", "--no-save", "--ignore-scripts", "--no-progress"],
@@ -94,7 +99,7 @@ describe("OpenCode config dependencies", () => {
       assert.deepEqual(lock.packages[""].dependencies, { "@opencode-ai/plugin": "1.19.3" });
       assert.isFalse(yield* fs.exists(path.join(configDir, "bun.lock")));
 
-      yield* prepare();
+      yield* (yield* makePrepare)();
       assert.lengthOf(calls, 2, "a satisfied directory is not installed again");
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   );

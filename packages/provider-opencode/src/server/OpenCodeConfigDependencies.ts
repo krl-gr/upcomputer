@@ -2,6 +2,8 @@
 // in-process npm Arborist that took 2 to 4.5 GB and a full core for over a minute, so the server
 // stopped answering mid-turn. Installing first with the binary's own Bun (about 3 s) leaves it
 // nothing to do; any failure is logged and the server then behaves as it did before.
+import * as NodeOS from "node:os";
+
 import { parseSemver } from "@t3tools/shared/semver";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
@@ -11,7 +13,7 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 
-import type { OpenCodeCommandResult, OpenCodeRuntimeError } from "./OpenCodeRuntime.ts";
+import type { OpenCodeRuntime } from "./OpenCodeRuntime.ts";
 
 const OPENCODE_PLUGIN_PACKAGE = "@opencode-ai/plugin";
 const DEPENDENCY_KEYS = [
@@ -20,7 +22,8 @@ const DEPENDENCY_KEYS = [
   "peerDependencies",
   "optionalDependencies",
 ] as const;
-const INSTALL_TIMEOUT = "90 seconds";
+// A registry that drops packets never fails Bun; one capped try per directory keeps starts fast.
+const INSTALL_TIMEOUT = "20 seconds";
 // The copy OpenCodeInstallation puts at `<home>/tools/opencode/<version>/opencode`.
 const MANAGED_BINARY = /[\\/]tools[\\/]opencode[\\/]([^\\/]+)[\\/]opencode(?:\.exe)?$/u;
 
@@ -34,6 +37,7 @@ const decodeJson = Schema.decodeUnknownOption(JsonText);
 const encodeJson = Schema.encodeUnknownOption(JsonText);
 
 type Environment = Readonly<Record<string, string | undefined>>;
+type RunOpenCodeCommand = OpenCodeRuntime["Service"]["runOpenCodeCommand"];
 type JsonObject = Record<string, unknown>;
 
 const isObject = (value: unknown): value is JsonObject =>
@@ -96,21 +100,19 @@ export function withLockedDependencies(packageLock: unknown, packageJson: JsonOb
 
 export interface PrepareOpenCodeConfigDependenciesInput {
   readonly binaryPath: string;
-  readonly environment: Environment;
-  readonly homeDirectory: string;
-  readonly runCommand: (input: {
-    readonly binaryPath: string;
-    readonly args: ReadonlyArray<string>;
-    readonly environment: NodeJS.ProcessEnv;
-    readonly cwd?: string;
-  }) => Effect.Effect<OpenCodeCommandResult, OpenCodeRuntimeError>;
+  readonly environment?: Environment;
 }
 
-export const makeOpenCodeConfigDependencies = Effect.gen(function* () {
+/** Wraps OpenCodeRuntime's command runner; `prepare` runs before a managed 1.x server starts. */
+export const makeOpenCodeConfigDependencies = Effect.fnUntraced(function* (
+  runCommand: RunOpenCodeCommand,
+) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   // One install at a time, so a status probe and a session starting together do not race.
   const lock = yield* Semaphore.make(1);
+  // Directories already tried; a failed or interrupted try is not repeated while the server runs.
+  const attempted = new Set<string>();
 
   const exists = (file: string) => fs.exists(file).pipe(Effect.orElseSucceed(() => false));
   const readJson = (file: string) =>
@@ -130,19 +132,19 @@ export const makeOpenCodeConfigDependencies = Effect.gen(function* () {
   });
 
   /** The directories OpenCode 1.x installs into, leaving out project `.opencode` folders. */
-  const configDirectories = (input: PrepareOpenCodeConfigDependenciesInput) => {
-    const home = input.environment.HOME || input.environment.USERPROFILE || input.homeDirectory;
-    const configRoot = input.environment.XDG_CONFIG_HOME || path.join(home, ".config");
+  const configDirectories = (environment: Environment) => {
+    const home = environment.HOME || environment.USERPROFILE || NodeOS.homedir();
+    const configRoot = environment.XDG_CONFIG_HOME || path.join(home, ".config");
     const directories = [
       path.join(configRoot, "opencode"),
       path.join(home, ".opencode"),
-      ...(input.environment.OPENCODE_CONFIG_DIR ? [input.environment.OPENCODE_CONFIG_DIR] : []),
+      ...(environment.OPENCODE_CONFIG_DIR ? [environment.OPENCODE_CONFIG_DIR] : []),
     ].map((directory) => path.resolve(directory));
     return { home, directories: Array.from(new Set(directories)) };
   };
 
   const install = Effect.fnUntraced(function* (
-    input: PrepareOpenCodeConfigDependenciesInput,
+    input: { readonly binaryPath: string; readonly environment: Environment },
     home: string,
     directory: string,
     version: string,
@@ -154,25 +156,27 @@ export const makeOpenCodeConfigDependencies = Effect.gen(function* () {
     const packageJson = withOpenCodePlugin(yield* readJson(packageJsonPath), version);
     yield* writeJson(packageJsonPath, packageJson);
     const startedAt = yield* Clock.currentTimeMillis;
-    const result = yield* input
-      .runCommand({
-        binaryPath: input.binaryPath,
-        args: ["install", "--no-save", "--ignore-scripts", "--no-progress"],
-        cwd: directory,
-        environment: {
-          ...input.environment,
-          BUN_BE_BUN: "1",
-          // Keep Bun's download cache with OpenCode's own rather than in a new ~/.bun.
-          BUN_INSTALL_CACHE_DIR: path.join(
-            input.environment.XDG_CACHE_HOME || path.join(home, ".cache"),
-            "opencode",
-            "bun-install",
-          ),
-        },
-      })
-      .pipe(Effect.timeout(INSTALL_TIMEOUT));
-    // Bun migrates package-lock.json into a bun.lock even with --no-save; OpenCode never reads it.
-    if (!hadBunLock) yield* fs.remove(bunLockPath, { force: true });
+    const result = yield* runCommand({
+      binaryPath: input.binaryPath,
+      args: ["install", "--no-save", "--ignore-scripts", "--no-progress"],
+      cwd: directory,
+      environment: {
+        ...input.environment,
+        BUN_BE_BUN: "1",
+        // Keep Bun's download cache with OpenCode's own rather than in a new ~/.bun.
+        BUN_INSTALL_CACHE_DIR: path.join(
+          input.environment.XDG_CACHE_HOME || path.join(home, ".cache"),
+          "opencode",
+          "bun-install",
+        ),
+      },
+    }).pipe(
+      Effect.timeout(INSTALL_TIMEOUT),
+      // Bun migrates package-lock.json into a bun.lock even with --no-save; OpenCode never reads it.
+      Effect.ensuring(
+        hadBunLock ? Effect.void : fs.remove(bunLockPath, { force: true }).pipe(Effect.ignore),
+      ),
+    );
     if (result.code !== 0) {
       return yield* new OpenCodeConfigInstallError({
         exitCode: result.code,
@@ -192,18 +196,21 @@ export const makeOpenCodeConfigDependencies = Effect.gen(function* () {
   ) {
     const version = managedOpenCodeV1Version(input.binaryPath);
     if (version === null) return;
-    const { home, directories } = configDirectories(input);
+    const environment = input.environment ?? process.env;
+    const { home, directories } = configDirectories(environment);
     const [globalDirectory] = directories;
     // OpenCode creates its global config directory itself; the others count only if they exist.
     if (globalDirectory !== undefined) {
       yield* fs.makeDirectory(globalDirectory, { recursive: true }).pipe(Effect.ignore);
     }
     for (const directory of directories) {
-      if (!(yield* exists(directory)) || (yield* isSatisfied(directory))) continue;
+      if (attempted.has(directory) || !(yield* exists(directory))) continue;
+      if (yield* isSatisfied(directory)) continue;
       yield* lock.withPermit(
         Effect.gen(function* () {
-          if (yield* isSatisfied(directory)) return;
-          yield* install(input, home, directory, version);
+          if (attempted.has(directory) || (yield* isSatisfied(directory))) return;
+          attempted.add(directory);
+          yield* install({ binaryPath: input.binaryPath, environment }, home, directory, version);
         }).pipe(
           Effect.catchCause((cause) =>
             Effect.logWarning(
@@ -216,5 +223,10 @@ export const makeOpenCodeConfigDependencies = Effect.gen(function* () {
     }
   });
 
-  return { prepare } as const;
+  const runOpenCodeCommand: RunOpenCodeCommand = (input) =>
+    (input.args[0] === "--version" ? Effect.void : prepare(input)).pipe(
+      Effect.andThen(runCommand(input)),
+    );
+
+  return { prepare, runOpenCodeCommand } as const;
 });
