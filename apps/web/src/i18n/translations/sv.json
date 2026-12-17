@@ -10353,6 +10353,7 @@
   ],
   "b35682794f0edef1": "Anslutningar",
   "2da7a9cdb1bc730d": "Ladda ned",
+  "f62ec45aaf2465c6": "Nedladdningar av Stabil",
   "9f7e11e10f43ec0f": "Starta om",
   "a2574f8f3909bcee": "Ladda ned",
   "79d59b0d0dfe6044": "Uppdateringen slutfördes inte.",
@@ -10557,6 +10558,8 @@
       }
     ]
   ],
+  "0a61b77a726840a2": "Ladda ned Nightly",
+  "60c8101b26bea52b": "Nedladdningar av Stabil",
   "f5da7072fbcc6a5f": "Det gick inte att öppna nedladdningssidan",
   "01641db3b21324b9": "Kunde inte byta uppdateringsspår",
   "fe8181c8427b867b": "Det gick inte att byta uppdateringsspår.",
@@ -20831,8 +20834,6 @@
   "4caaafb5bd6e5556": "Juridiskt",
   "cf8056c2bcd2b5ac": "Vad Up.computer samlar in: grundläggande användningsstatistik, aldrig dina chattar, filer eller lösenord.",
   "fbd15412a68b6065": "Meddelanden för beroenden, resurser och valfria verktyg som Up.computer använder.",
-  "0a61b77a726840a2": "Ladda ned Nightly",
-  "d7e02a1a1effc32d": "Ladda ned Stabil",
   "e39a57514be028e9": "Granska",
   "7c0512387c3a42ea": "Stabil",
   "3476687eaa175b32": "Nightly",

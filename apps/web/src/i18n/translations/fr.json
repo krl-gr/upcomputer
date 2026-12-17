@@ -10471,6 +10471,7 @@
   ],
   "b35682794f0edef1": "Connexions",
   "2da7a9cdb1bc730d": "Télécharger",
+  "f62ec45aaf2465c6": "Téléchargements Stable",
   "9f7e11e10f43ec0f": "Redémarrer",
   "a2574f8f3909bcee": "Télécharger",
   "79d59b0d0dfe6044": "La mise à jour n'a pas abouti.",
@@ -10671,6 +10672,8 @@
       }
     ]
   ],
+  "0a61b77a726840a2": "Télécharger Nightly",
+  "60c8101b26bea52b": "Téléchargements Stable",
   "f5da7072fbcc6a5f": "Impossible d'ouvrir la page de téléchargement",
   "01641db3b21324b9": "Impossible de changer de canal de mise à jour",
   "fe8181c8427b867b": "Échec du changement de canal de mise à jour.",
@@ -21040,8 +21043,6 @@
   "4caaafb5bd6e5556": "Mentions légales",
   "cf8056c2bcd2b5ac": "Ce que collecte Up.computer : des statistiques d'utilisation de base, jamais vos discussions, fichiers ou mots de passe.",
   "fbd15412a68b6065": "Mentions relatives aux dépendances, ressources et outils facultatifs utilisés par Up.computer.",
-  "0a61b77a726840a2": "Télécharger Nightly",
-  "d7e02a1a1effc32d": "Télécharger Stable",
   "e39a57514be028e9": "Consulter",
   "7c0512387c3a42ea": "Stable",
   "3476687eaa175b32": "Nightly",

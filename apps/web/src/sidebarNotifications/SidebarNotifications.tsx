@@ -538,7 +538,9 @@ function NotificationsPanel({
                   onClick={runAction}
                 >
                   {app.action === "trackDownload"
-                    ? gt({ context: "button, opens a download page" })`Download`
+                    ? state.channel === "nightly"
+                      ? gt({ context: "button, opens a download page" })`Download`
+                      : gt`Stable downloads`
                     : app.kind === "failed"
                       ? gt`Retry`
                       : app.action === "install"

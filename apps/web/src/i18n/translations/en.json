@@ -10235,6 +10235,7 @@
   "aed045a75d61843f": [["appName"], " keeps trying. Its chats, bots and tasks show what they had."],
   "b35682794f0edef1": "Connections",
   "2da7a9cdb1bc730d": "Download",
+  "f62ec45aaf2465c6": "Stable downloads",
   "9f7e11e10f43ec0f": "Restart",
   "a2574f8f3909bcee": "Download",
   "79d59b0d0dfe6044": "The update did not finish.",
@@ -10435,6 +10436,8 @@
       }
     ]
   ],
+  "0a61b77a726840a2": "Download Nightly",
+  "60c8101b26bea52b": "Stable downloads",
   "f5da7072fbcc6a5f": "Unable to open the download page",
   "01641db3b21324b9": "Could not change update track",
   "fe8181c8427b867b": "Update track change failed.",
@@ -20694,8 +20697,6 @@
   "4caaafb5bd6e5556": "Legal",
   "cf8056c2bcd2b5ac": "What Up.computer collects: basic usage stats, never your chats, files or passwords.",
   "fbd15412a68b6065": "Notices for dependencies, assets, and optional tools used by Up.computer.",
-  "0a61b77a726840a2": "Download Nightly",
-  "d7e02a1a1effc32d": "Download Stable",
   "e39a57514be028e9": "Review",
   "7c0512387c3a42ea": "Stable",
   "3476687eaa175b32": "Nightly",

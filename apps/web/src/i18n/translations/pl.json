@@ -11390,6 +11390,7 @@
   ],
   "b35682794f0edef1": "Połączenia",
   "2da7a9cdb1bc730d": "Pobierz",
+  "f62ec45aaf2465c6": "Pobieranie wersji stabilnej",
   "9f7e11e10f43ec0f": "Uruchom ponownie",
   "a2574f8f3909bcee": "Pobierz",
   "79d59b0d0dfe6044": "Aktualizacja nie została dokończona.",
@@ -11606,6 +11607,8 @@
       }
     ]
   ],
+  "0a61b77a726840a2": "Pobierz wersję nocną",
+  "60c8101b26bea52b": "Pobieranie wersji stabilnej",
   "f5da7072fbcc6a5f": "Nie można otworzyć strony pobierania",
   "01641db3b21324b9": "Nie udało się zmienić toru aktualizacji",
   "fe8181c8427b867b": "Zmiana toru aktualizacji nie powiodła się.",
@@ -22443,8 +22446,6 @@
   "4caaafb5bd6e5556": "Informacje prawne",
   "cf8056c2bcd2b5ac": "Co zbiera Up.computer: podstawowe statystyki użycia, nigdy Twoich czatów, plików ani haseł.",
   "fbd15412a68b6065": "Uwagi o zależnościach, zasobach i opcjonalnych narzędziach używanych przez Up.computer.",
-  "0a61b77a726840a2": "Pobierz wersję nocną",
-  "d7e02a1a1effc32d": "Pobierz wersję stabilną",
   "e39a57514be028e9": "Przegląd",
   "7c0512387c3a42ea": "Stabilna",
   "3476687eaa175b32": "Nocna",

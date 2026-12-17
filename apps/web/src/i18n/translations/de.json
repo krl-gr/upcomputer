@@ -10489,6 +10489,7 @@
   ],
   "b35682794f0edef1": "Verbindungen",
   "2da7a9cdb1bc730d": "Herunterladen",
+  "f62ec45aaf2465c6": "Downloads der stabilen Version",
   "9f7e11e10f43ec0f": "Neu starten",
   "a2574f8f3909bcee": "Herunterladen",
   "79d59b0d0dfe6044": "Das Update wurde nicht abgeschlossen.",
@@ -10693,6 +10694,8 @@
       }
     ]
   ],
+  "0a61b77a726840a2": "Nightly herunterladen",
+  "60c8101b26bea52b": "Downloads der stabilen Version",
   "f5da7072fbcc6a5f": "Download-Seite konnte nicht geöffnet werden",
   "01641db3b21324b9": "Update-Kanal konnte nicht geändert werden",
   "fe8181c8427b867b": "Änderung des Update-Kanals fehlgeschlagen.",
@@ -21002,8 +21005,6 @@
   "4caaafb5bd6e5556": "Rechtliches",
   "cf8056c2bcd2b5ac": "Was Up.computer erfasst: einfache Nutzungsstatistiken, niemals deine Chats, Dateien oder Passwörter.",
   "fbd15412a68b6065": "Hinweise zu Abhängigkeiten, Assets und optionalen Tools, die Up.computer verwendet.",
-  "0a61b77a726840a2": "Nightly herunterladen",
-  "d7e02a1a1effc32d": "Stabile Version herunterladen",
   "e39a57514be028e9": "Prüfen",
   "7c0512387c3a42ea": "Stabil",
   "3476687eaa175b32": "Nightly",

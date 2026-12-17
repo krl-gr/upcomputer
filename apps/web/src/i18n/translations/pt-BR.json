@@ -10449,6 +10449,7 @@
   ],
   "b35682794f0edef1": "Conexões",
   "2da7a9cdb1bc730d": "Baixar",
+  "f62ec45aaf2465c6": "Downloads do Estável",
   "9f7e11e10f43ec0f": "Reiniciar",
   "a2574f8f3909bcee": "Baixar",
   "79d59b0d0dfe6044": "A atualização não terminou.",
@@ -10653,6 +10654,8 @@
       }
     ]
   ],
+  "0a61b77a726840a2": "Baixar Nightly",
+  "60c8101b26bea52b": "Downloads do Estável",
   "f5da7072fbcc6a5f": "Não foi possível abrir a página de download",
   "01641db3b21324b9": "Não foi possível alterar o canal de atualização",
   "fe8181c8427b867b": "Falha ao alterar o canal de atualização.",
@@ -20973,8 +20976,6 @@
   "4caaafb5bd6e5556": "Jurídico",
   "cf8056c2bcd2b5ac": "O que o Up.computer coleta: estatísticas básicas de uso, nunca seus chats, arquivos ou senhas.",
   "fbd15412a68b6065": "Avisos de dependências, recursos e ferramentas opcionais usados pelo Up.computer.",
-  "0a61b77a726840a2": "Baixar Nightly",
-  "d7e02a1a1effc32d": "Baixar Estável",
   "e39a57514be028e9": "Revisar",
   "7c0512387c3a42ea": "Estável",
   "3476687eaa175b32": "Nightly",
