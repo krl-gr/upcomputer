@@ -21,6 +21,7 @@ import {
   type OrchestrationV2ProviderTurn,
   type ProviderReplayEntry,
 } from "@t3tools/contracts";
+import { usageLimitMessage } from "@t3tools/provider-core/server/failure";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import * as ProviderContinuationRequests from "@t3tools/provider-core/server/ProviderContinuationRequests";
@@ -904,6 +905,12 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
     }),
   );
 
+  // UpComputer: runFailure.ts's plain sentences; OpenCode's own text moves to the detail.
+  const openCodeFailureMessage = (failureClass: string, text: string) =>
+    failureClass === "usage_limit"
+      ? usageLimitMessage("OpenCode", text)
+      : `OpenCode reported an error: ${text.replace(/^./u, (first) => first.toLowerCase()).replace(/\.$/u, "")}. Send the message again.`;
+
   // OpenCode types an empty balance as provider.quota (HTTP 402); usage windows arrive as 429.
   it.effect.each([
     [
@@ -956,7 +963,8 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
       assert.equal(terminal.status, "failed");
       assert.deepInclude(terminal.failure, {
         class: failureClass,
-        message: error.message,
+        message: openCodeFailureMessage(failureClass, error.message),
+        detail: error.message,
         code: error.type,
       });
       assert.equal(terminal.failure?.resetAt, resetAt);
@@ -977,7 +985,8 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
       assert.deepEqual((yield* thread.turn("hi")).terminal.failure, {
         class: "usage_limit",
         code: "provider.unknown",
-        message: weekly,
+        message: openCodeFailureMessage("usage_limit", weekly),
+        detail: weekly,
         retryable: null,
         resetAt: "2026-11-02T20:00:00.000Z",
       });
@@ -1680,7 +1689,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
       );
       gate.release("late-end");
       assert.equal((yield* t1.awaitTerminal()).status, "interrupted");
-      assert.equal((yield* thread.turn("hi")).terminal.failure?.message, "second turn failed");
+      assert.equal((yield* thread.turn("hi")).terminal.failure?.detail, "second turn failed");
     }),
   );
 
@@ -3560,7 +3569,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
         assert.deepEqual(summary, [
           [rows[0]!.id, "running", "Provider retry", true, 1, 2_000],
           [rows[0]!.id, "running", "Provider retry", true, 2, 4_000],
-          [rows[0]!.id, "failed", "Usage limit reached", null, 2, 4_000],
+          [rows[0]!.id, "failed", "OpenCode usage limit reached", null, 2, 4_000],
         ]);
         const { startedAt, ordinal } = rows[0]!;
         assert.ok(startedAt);
@@ -3571,7 +3580,12 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
         );
         assert.deepInclude(term, {
           status: "failed",
-          failure: { ...retrying, retryable: null },
+          failure: {
+            ...retrying,
+            message: openCodeFailureMessage("usage_limit", rl.message),
+            detail: rl.message,
+            retryable: null,
+          },
           failureItemOrdinal: ordinal,
           retry: lastRetry,
           retryStartedAt: startedAt,
@@ -3836,7 +3850,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
         );
         const ft2 = (yield* thread.turn("hi")).terminal;
         assert.equal((yield* ft1.awaitTerminal()).status, "interrupted");
-        assert.equal(ft2.failure?.message, "second turn failed");
+        assert.equal(ft2.failure?.detail, "second turn failed");
       }),
   );
 

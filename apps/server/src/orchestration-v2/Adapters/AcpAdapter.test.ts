@@ -896,7 +896,7 @@ describe("AcpAdapter", () => {
       assert.notInclude(running[0]!.failure.message, "private-key");
       assert.equal(t1.terminal.status, "failed");
       assert.equal(t1.terminal.failure?.class, "usage_limit");
-      assert.include(t1.terminal.failure?.message ?? "", "Rate limit exceeded for mistral");
+      assert.include(t1.terminal.failure?.message ?? "", "rate limit exceeded for mistral");
       if (t1.terminal.status === "failed") assert.equal(t1.terminal.retry?.attempt, 2);
     }).pipe(Effect.provide(layerTest)),
   );

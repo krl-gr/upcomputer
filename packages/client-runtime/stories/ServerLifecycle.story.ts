@@ -24,6 +24,7 @@ import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
+import { upcomputerTrackDownloadText } from "../src/state/upcomputerTrackDownload.ts";
 import * as Story from "../testkit/story/Story.ts";
 
 const { Server } = Story;
@@ -34,6 +35,9 @@ const TRACK_MISMATCH = new ServerSelfUpdateError({
     "This Stable build can't update from the Nightly track on its own. Switch the update track back to Stable, or use Review beside Update track to retry the switch to Nightly.",
   trackMismatch: { buildChannel: "latest", savedChannel: "nightly" },
 });
+
+// UpComputer: the client says where to download a build of the saved track.
+const TRACK_MISMATCH_MESSAGE = `Server update failed: ${upcomputerTrackDownloadText("latest")}`;
 
 const UNCOMMITTED_RESUME = {
   status: "failed",
@@ -327,7 +331,7 @@ describe("Spec: Server Self-Update Recovery", () => {
         Server.releaseUpdateLoss(host),
         Server.expectUpdateFailed(host, {
           assertNotObserving: true,
-          trackMismatchMessage: TRACK_MISMATCH.message,
+          trackMismatchMessage: TRACK_MISMATCH_MESSAGE,
         }),
       );
     },
@@ -347,7 +351,7 @@ describe("Spec: Server Self-Update Recovery", () => {
         }),
         Server.expectUpdateFailed(host, {
           assertNotObserving: true,
-          trackMismatchMessage: TRACK_MISMATCH.message,
+          trackMismatchMessage: TRACK_MISMATCH_MESSAGE,
         }),
       );
     },

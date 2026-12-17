@@ -144,6 +144,7 @@ function makeTaskAgentAdapter(
   sessions: Ref.Ref<SessionLog>,
   perThreadSessions: boolean,
   background: Ref.Ref<boolean>,
+  idleTimeoutMs: number | undefined,
 ): ProviderAdapter.ProviderAdapter["Service"] {
   const capabilities = perThreadSessions ? perThreadCapabilities : CodexProviderCapabilities;
   return {
@@ -197,6 +198,8 @@ function makeTaskAgentAdapter(
             lastError: null,
           },
           events: Stream.fromQueue(events),
+          // The session manager's idle timeout; its default when omitted.
+          ...(idleTimeoutMs === undefined ? {} : { idleTimeoutMs }),
           // Native background work only the provider knows about, like Claude's background Bash.
           hasPendingBackgroundWork: Ref.get(background),
           hasPendingBackgroundWorkForThread: () => Ref.get(background),
@@ -489,13 +492,18 @@ function makeLayer(
   const runtime = ProviderReplayHarness.layerWithRegistry(
     { name, runtimePolicyOverride: { cwd } },
     ProviderAdapterRegistry.layerSingle(
-      makeTaskAgentAdapter(started, sessions, options.perThreadSessions ?? false, background),
+      makeTaskAgentAdapter(
+        started,
+        sessions,
+        options.perThreadSessions ?? false,
+        background,
+        options.providerSessionIdleTimeoutMs,
+      ),
     ),
     {
       databaseLayer: db,
-      ...(options.providerSessionIdleTimeoutMs === undefined
-        ? {}
-        : { providerSessionIdleTimeoutMs: options.providerSessionIdleTimeoutMs }),
+      // The runtime's own services, such as restart continuations, read this instance too.
+      settings: { providerInstances: { [instanceId]: { driver } } },
     },
   );
   const core = Layer.mergeAll(ThreadManagementService.layer, ProjectStore.layer).pipe(

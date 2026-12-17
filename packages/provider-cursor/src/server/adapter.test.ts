@@ -339,14 +339,7 @@ describe("CursorAdapter", () => {
         { type: "text-delta", text: "Done." },
         { type: "turn-ended" },
       ] satisfies ReadonlyArray<InteractionUpdate>,
-      wait: Effect.succeed({
-        id: "native-cursor-run",
-        requestId: "native-request",
-        status: "error" as const,
-        error: { message: "Connection failed repeatedly" },
-        model: { id: "claude-fable-5" },
-        durationMs: 1,
-      }),
+      runError: { message: "Connection failed repeatedly" },
       failure: null,
     },
     {
@@ -354,14 +347,7 @@ describe("CursorAdapter", () => {
       updates: [
         { type: "text-delta", text: "Working." },
       ] satisfies ReadonlyArray<InteractionUpdate>,
-      wait: Effect.succeed({
-        id: "native-cursor-run",
-        requestId: "native-request",
-        status: "error" as const,
-        error: { message: "Connection failed repeatedly" },
-        model: { id: "claude-fable-5" },
-        durationMs: 1,
-      }),
+      runError: { message: "Connection failed repeatedly" },
       // UpComputer: runFailure.ts turns Cursor's error into a plain sentence.
       failure: {
         class: "provider_error",
@@ -376,14 +362,7 @@ describe("CursorAdapter", () => {
         { type: "turn-ended" },
         { type: "step-started", stepId: 2 },
       ] satisfies ReadonlyArray<InteractionUpdate>,
-      wait: Effect.succeed({
-        id: "native-cursor-run",
-        requestId: "native-request",
-        status: "error" as const,
-        error: { message: "Connection failed repeatedly" },
-        model: { id: "claude-fable-5" },
-        durationMs: 1,
-      }),
+      runError: { message: "Connection failed repeatedly" },
       // UpComputer: runFailure.ts turns Cursor's error into a plain sentence.
       failure: {
         class: "provider_error",

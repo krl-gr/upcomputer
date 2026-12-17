@@ -64,9 +64,7 @@ it("the empty thread the server made on Codex uses the agent that is set up", as
   });
 
   await expect.element(page.getByRole("button", { name: /Opus 4\.6/ })).toBeVisible();
-  await expect
-    .element(page.getByRole("button", { name: "GPT-5.4", exact: true }))
-    .not.toBeInTheDocument();
+  await expect.element(page.getByRole("button", { name: /GPT-5\.4/ })).not.toBeInTheDocument();
   await expect.element(page.getByText(/Codex is not set up/)).not.toBeInTheDocument();
 
   // The first message goes to the agent the composer shows.
@@ -93,7 +91,9 @@ it("keeps Codex while it is still being checked", async () => {
     version: null,
     status: "warning",
     auth: { status: "unknown" },
+    // UpComputer: our server flags the unchecked snapshot, and the composer keeps a flagged agent.
+    statusPending: true,
   });
 
-  await expect.element(page.getByRole("button", { name: "GPT-5.4", exact: true })).toBeVisible();
+  await expect.element(page.getByRole("button", { name: /GPT-5\.4/ })).toBeVisible();
 });

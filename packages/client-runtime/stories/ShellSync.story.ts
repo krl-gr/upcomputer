@@ -523,7 +523,12 @@ describe("Spec: Environment Shell Synchronization", () => {
         Shell.awaitHttpStarted(relay),
         Story.advance("30 millis"),
         Shell.acceptSub(relay, {
-          exact: { ...FAMILY_FLAGS, ...SHELL_WIRE_FLAGS, requestCompletionMarker: true },
+          exact: {
+            ...FAMILY_FLAGS,
+            omitIdleHidden: true, // UpComputer: sent with omitOlderSettled.
+            ...SHELL_WIRE_FLAGS,
+            requestCompletionMarker: true,
+          },
         }),
         Shell.push(relay, Shell.snapshot(HTTP_SEQUENCE + 1), Shell.synced()),
         Shell.expectLive(relay, { sequence: HTTP_SEQUENCE + 1 }),
@@ -683,7 +688,12 @@ describe("Spec: Environment Shell Synchronization", () => {
       return Story.make({ name: "shell-opening-wrong-env-discarded", hosts: [box] })(
         Shell.open(box, { wrongEnvId: "environment-other" }),
         Shell.acceptSub(box, {
-          exact: { ...FAMILY_FLAGS, ...SHELL_WIRE_FLAGS, requestCompletionMarker: true },
+          exact: {
+            ...FAMILY_FLAGS,
+            omitIdleHidden: true, // UpComputer: sent with omitOlderSettled.
+            ...SHELL_WIRE_FLAGS,
+            requestCompletionMarker: true,
+          },
         }),
         Shell.push(box, Shell.snapshot(99), Shell.synced()),
         Story.advance("1 millis"),
@@ -728,7 +738,12 @@ describe("Spec: Environment Shell Synchronization", () => {
 
         Shell.open(lateMismatchBox, { holdConfig: true }),
         Shell.acceptSub(lateMismatchBox, {
-          exact: { ...FAMILY_FLAGS, ...SHELL_WIRE_FLAGS, requestCompletionMarker: true },
+          exact: {
+            ...FAMILY_FLAGS,
+            omitIdleHidden: true, // UpComputer: sent with omitOlderSettled.
+            ...SHELL_WIRE_FLAGS,
+            requestCompletionMarker: true,
+          },
         }),
         Shell.push(lateMismatchBox, Shell.snapshot(55), Shell.synced()),
         Story.advance("1 millis"),
@@ -1049,6 +1064,7 @@ describe("Spec: Environment Shell Synchronization", () => {
             afterSequence: 12_000,
             knownProjectIdentities: "identities-reload",
             ...FAMILY_FLAGS,
+            omitIdleHidden: true, // UpComputer: sent with omitOlderSettled.
             ...SHELL_WIRE_FLAGS,
             requestCompletionMarker: true,
           },

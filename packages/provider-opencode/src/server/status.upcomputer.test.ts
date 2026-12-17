@@ -77,10 +77,7 @@ const runtimeDouble = (fixture: Fixture): OpenCodeRuntime.OpenCodeRuntime["Servi
       external: Boolean(serverUrl),
     }),
   runOpenCodeCommand: () => Effect.succeed({ stdout: "", stderr: "", code: 0 }),
-  createOpenCodeSdkClient: () =>
-    ({}) as unknown as ReturnType<
-      OpenCodeRuntime.OpenCodeRuntime["Service"]["createOpenCodeSdkClient"]
-    >,
+  createOpenCodeSdkClient: () => Effect.succeed({} as never),
   loadOpenCodeInventory: () => fixture.inventory?.() ?? Effect.succeed(READY_INVENTORY),
   loadOpenCodeSkills: () => Effect.succeed([]),
 });

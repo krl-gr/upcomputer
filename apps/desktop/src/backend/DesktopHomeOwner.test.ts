@@ -202,7 +202,7 @@ describe("DesktopHomeOwner.homeOwnedMessage", () => {
       Option.some({ pid: 24684, port: 3773, serviceManaged: true, serverVersion: "0.1.16" }),
       "C:\\Users\\me\\.t3",
     );
-    assert.match(message, /t3 service uninstall --base-dir \S+/);
+    assert.match(message, /up service uninstall --base-dir \S+/);
     assert.include(message, 'up service uninstall --base-dir "C:\\Users\\me\\.t3"');
   });
 

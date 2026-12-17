@@ -2645,7 +2645,11 @@ describe("CodexAdapter compaction, hooks, audio, effort & thread resume", () => 
         );
         assert.equal(terminal.status, outcome === "Stop" ? "interrupted" : outcome);
         if (outcome === "failed" && terminal.status === "failed") {
-          assert.equal(terminal.failure.message, error.message);
+          // UpComputer: runFailure.ts's plain sentence around Codex's text.
+          assert.equal(
+            terminal.failure.message,
+            "Codex reported an error: remote item stream disconnected. Send the message again.",
+          );
         }
       }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
   );
@@ -4042,7 +4046,8 @@ describe("CodexAdapter retries, failure classification, reasoning & media", () =
         codexErrorInfo: { responseTooManyFailedAttempts: { httpStatusCode: null } },
       },
       expectedClass: "usage_limit" as const,
-      expectedMessage: "429 detail",
+      // UpComputer: the plain usage-limit sentence, without the status code.
+      expectedMessage: "Codex usage limit reached (detail).",
     },
     {
       name: "exhausted-500",
@@ -4244,7 +4249,12 @@ describe("CodexAdapter retries, failure classification, reasoning & media", () =
       });
       const { terminal } = yield* thread.turn("say hi");
       assert.equal(terminal.status, "failed");
-      if (terminal.status === "failed") assert.equal(terminal.failure.message, message);
+      // UpComputer: the plain model-unavailable sentence.
+      if (terminal.status === "failed")
+        assert.equal(
+          terminal.failure.message,
+          "gpt-5-codex isn't available with your ChatGPT account. Pick another model and send again.",
+        );
     }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
   );
 

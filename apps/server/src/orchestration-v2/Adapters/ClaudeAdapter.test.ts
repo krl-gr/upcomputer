@@ -747,6 +747,7 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
         ...ClaudeAdapter.CLAUDE_READ_ONLY_T3_MCP_ALLOWED_TOOLS,
       ],
       mcpServers: T3_MCP_SERVERS,
+      orchestrationInstructions: true,
     });
     assert.isFalse(overrides.allowedTools?.includes(ClaudeAdapter.CLAUDE_T3_MCP_TOOL_WILDCARD));
 
@@ -871,6 +872,7 @@ describe("ClaudeAdapter query policy, launch args, MCP config & redaction", () =
         },
         ...T3_MCP_SERVERS,
       },
+      orchestrationInstructions: true,
       sdkSettings: {
         skillOverrides: { "grill-me": "off" },
         deniedMcpServers: [{ serverName: "figma" }],
@@ -5567,6 +5569,10 @@ describe("ClaudeAdapter streaming, thinking, tool outputs, errors, usage & compa
       }).pipe(Effect.provide(layerAdapterTest)),
   );
 
+  // UpComputer: runFailure.ts gives plain sentences; the provider's text moves to the detail.
+  const REJECTED_400 =
+    "Anthropic rejected this request (400). Change the message or its attachments, then send it again.";
+
   it.effect.each([
     {
       name: "secret crossing truncation boundary",
@@ -5574,7 +5580,8 @@ describe("ClaudeAdapter streaming, thinking, tool outputs, errors, usage & compa
       result: `API Error: 400 ${"x".repeat(440)} {"token":"${"synthetic-secret".repeat(100)}"} ${"y".repeat(100)}`,
       apiErrorStatus: 400,
       terminalReason: "api_error" as const,
-      expected: `API Error: 400 ${"x".repeat(440)} {"token":"[REDACTED]"} `.padEnd(500, "y"),
+      expected: REJECTED_400,
+      detail: '{"token":"[REDACTED]"}',
       expectedClass: "provider_error" as const,
       expectedCode: "api_error_400",
     },
@@ -5585,7 +5592,8 @@ describe("ClaudeAdapter streaming, thinking, tool outputs, errors, usage & compa
       errors: ["[ede_diagnostic] internal detail", "Tool execution failed: EACCES"],
       apiErrorStatus: 400,
       terminalReason: "api_error" as const,
-      expected: "Tool execution failed: EACCES",
+      expected: REJECTED_400,
+      detail: "Tool execution failed: EACCES",
       expectedClass: "provider_error" as const,
       expectedCode: "api_error_400",
     },
@@ -5595,7 +5603,9 @@ describe("ClaudeAdapter streaming, thinking, tool outputs, errors, usage & compa
       result: "API Error: 429 Specific rate limit detail.",
       apiErrorStatus: 429,
       terminalReason: "api_error" as const,
-      expected: "Claude API rate limit reached. Try again later.",
+      expected:
+        "Claude usage limit reached. Switch to another model or provider to keep working now.",
+      detail: "Specific rate limit detail.",
       expectedClass: "usage_limit" as const,
       expectedCode: "api_error_429",
     },
@@ -5605,8 +5615,8 @@ describe("ClaudeAdapter streaming, thinking, tool outputs, errors, usage & compa
       result: "API Error: 400 Request rejected.",
       apiErrorStatus: 400,
       terminalReason: "prompt_too_long" as const,
-      expected:
-        "Claude stopped: the prompt exceeds the model's context window. Run /compact or start a new thread.",
+      expected: "This conversation is too long for the model. Run /compact or start a new thread.",
+      detail: "Request rejected.",
       expectedClass: "provider_error" as const,
       expectedCode: "api_error_400",
     },
@@ -5672,6 +5682,10 @@ describe("ClaudeAdapter streaming, thinking, tool outputs, errors, usage & compa
       assert.equal(terminal.failure.code, row.expectedCode);
       if (row.expected !== undefined) assert.equal(terminal.failure.message, row.expected);
       else assert.isNotEmpty(terminal.failure.message);
+      // The provider's own text stays readable in the details, redacted.
+      if ("detail" in row) assert.include(terminal.failure.detail ?? "", row.detail);
+      assert.notInclude(terminal.failure.detail ?? "", "synthetic-secret");
+      assert.notInclude(terminal.failure.detail ?? "", "[ede_diagnostic]");
     }).pipe(Effect.provide(layerAdapterTest)),
   );
 
@@ -5691,10 +5705,14 @@ describe("ClaudeAdapter streaming, thinking, tool outputs, errors, usage & compa
       const terminal = yield* h.awaitTerminal(1);
       assert.equal(terminal.status, "failed");
       if (terminal.status !== "failed") return;
-      assert.include(terminal.failure.message, "run `claude auth login`");
-      assert.include(terminal.failure.message, configDir);
-      assert.include(terminal.failure.message, encodeJsonString(cwd));
-      assert.notInclude(terminal.failure.message, "repeated API errors");
+      // UpComputer: a plain sentence; the terminal fallback with its paths stays in the details.
+      assert.equal(
+        terminal.failure.message,
+        "Claude Code isn't signed in. Sign in from Settings → Providers → Connect your agents, then send the message again.",
+      );
+      assert.include(terminal.failure.detail ?? "", "run `claude auth login`");
+      assert.include(terminal.failure.detail ?? "", configDir);
+      assert.include(terminal.failure.detail ?? "", encodeJsonString(cwd));
     }).pipe(Effect.provide(layerAdapterTest)),
   );
 
@@ -6740,12 +6758,13 @@ describe("ClaudeAdapter streaming, thinking, tool outputs, errors, usage & compa
     {
       windowStatus: "allowed",
       expectedClass: "provider_error" as const,
-      expectedMessage: "Claude stopped: the prompt exceeds the model's context window.",
+      // UpComputer: runFailure.ts's plain sentences.
+      expectedMessage: "This conversation is too long for the model.",
     },
     {
       windowStatus: "rejected",
       expectedClass: "usage_limit" as const,
-      expectedMessage: "Claude usage limit reached. Send the message again once the limit resets.",
+      expectedMessage: "Claude usage limit reached.",
     },
   ])(
     "classifies blocking_limit by rate-limit evidence ($windowStatus)",
@@ -8331,7 +8350,7 @@ describe("ClaudeAdapter background tasks, wakes, ScheduleWakeup, Monitor, Stop &
             assert.equal(terminal.status, "failed");
             if (terminal.status !== "failed") return;
             assert.equal(terminal.threadDisposition, "reusable");
-            assert.include(terminal.failure.message, "never started a turn");
+            assert.include(terminal.failure.message, "received this message but didn't reply");
           }),
         );
 
