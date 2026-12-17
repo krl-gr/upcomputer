@@ -1,5 +1,6 @@
 package expo.modules.t3apkupdater
 
+import android.app.ActivityManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -54,10 +55,13 @@ class InstallStatusReceiver : BroadcastReceiver() {
     if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
       // Android still wants a tap (no toggle yet, or a second update within its 30 s throttle).
       @Suppress("DEPRECATION")
-      val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
-      confirm?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)?.let(context::startActivity)
+      val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
+      confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      // Android 14+ silently drops an activity start from the background; keep it for showPending.
+      if (isForeground()) context.startActivity(confirm) else pendingConfirm = confirm
       return
     }
+    pendingConfirm = null
     // On success Android kills the app right away, so this rarely runs; PackageReplacedReceiver follows.
     val promise = pending.remove(sessionId) ?: return
     when (status) {
@@ -75,6 +79,22 @@ class InstallStatusReceiver : BroadcastReceiver() {
 
   companion object {
     private val pending = ConcurrentHashMap<Int, Promise>()
+
+    @Volatile private var pendingConfirm: Intent? = null
+
+    private fun isForeground(): Boolean {
+      val info = ActivityManager.RunningAppProcessInfo()
+      ActivityManager.getMyMemoryState(info)
+      return info.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+    }
+
+    /** Shows Android's install confirmation that arrived while the app was in the background. */
+    internal fun showPending(context: Context): Boolean {
+      val confirm = pendingConfirm ?: return false
+      pendingConfirm = null
+      context.startActivity(confirm)
+      return true
+    }
 
     internal fun await(sessionId: Int, promise: Promise) {
       pending[sessionId] = promise

@@ -1,7 +1,7 @@
 import { requireOptionalNativeModule } from "expo";
 import { AppState, Platform } from "react-native";
 
-import type { AndroidUpdateRelease } from "./android-update-version";
+import type { AndroidApkRelease } from "./android-update-version";
 
 /** modules/t3-apk-updater. Absent on iOS; unsupported in a Google Play build. */
 interface T3ApkUpdaterNative {
@@ -9,6 +9,7 @@ interface T3ApkUpdaterNative {
   canRequestInstalls(): boolean;
   openInstallSettings(): boolean;
   installedVersionCode(): number;
+  showPendingInstall(): boolean;
   install(path: string, labels: ApkUpdatedNotificationLabels | null): Promise<string>;
 }
 
@@ -37,6 +38,14 @@ export function supportsApkSelfUpdate(): boolean {
 
 export function installedApkVersionCode(): number | null {
   return native ? native.installedVersionCode() : null;
+}
+
+/**
+ * When Android asks for a tap while the app is in the background it cannot show its screen, so
+ * the install waits until this is called once the app is back in front.
+ */
+export function showPendingApkInstall(): void {
+  native?.showPendingInstall();
 }
 
 function nextActive(): Promise<void> {
@@ -71,6 +80,8 @@ export interface ApkDownloadOptions {
   readonly onProgress?: (fraction: number) => void;
   readonly signal?: AbortSignal;
   readonly labels?: ApkUpdatedNotificationLabels;
+  /** The download is complete and Android takes over. */
+  readonly onInstalling?: () => void;
 }
 
 /**
@@ -79,7 +90,7 @@ export interface ApkDownloadOptions {
  * the app survives the install, and rejects with an ApkInstallErrorCode as `code` on failure.
  */
 export async function downloadAndInstallApk(
-  release: AndroidUpdateRelease,
+  release: AndroidApkRelease,
   options: ApkDownloadOptions = {},
 ): Promise<void> {
   if (!native?.isSupported()) {
@@ -101,6 +112,7 @@ export async function downloadAndInstallApk(
   try {
     const file = await task.downloadAsync();
     if (file === null) throw new Error("The download stopped");
+    options.onInstalling?.();
     await native.install(file.uri, options.labels ?? null);
   } catch (error) {
     if (directory.exists) directory.delete();

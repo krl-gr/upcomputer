@@ -47,6 +47,8 @@ class T3ApkUpdaterModule : Module() {
       }
     }
 
+    Function("showPendingInstall") { InstallStatusReceiver.showPending(context) }
+
     Function("installedVersionCode") { ApkUpdater.versionCode(ApkUpdater.installedInfo(context)).toDouble() }
 
     AsyncFunction("install") { path: String, labels: Map<String, String>?, promise: Promise ->
