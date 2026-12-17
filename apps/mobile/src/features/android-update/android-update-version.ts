@@ -16,7 +16,7 @@ export interface AndroidUpdateTarget {
   readonly track: AndroidUpdateTrack;
 }
 
-export interface AndroidUpdateRelease {
+export interface AndroidApkRelease {
   readonly version: string;
   readonly tag: string;
   readonly url: string;
@@ -126,7 +126,7 @@ export function chooseAndroidRelease(
   releases: ReadonlyArray<GitHubRelease>,
   target: AndroidUpdateTarget,
   installed: InstalledAndroidApp,
-): AndroidUpdateRelease | null {
+): AndroidApkRelease | null {
   const candidates = releases.flatMap((release) => {
     const version = release.draft ? null : versionOfReleaseTag(release.tag_name);
     const asset = release.assets.find((item) => item.name === ANDROID_APK_ASSET_NAME);
@@ -155,7 +155,7 @@ export async function findAndroidUpdateRelease(
   target: AndroidUpdateTarget,
   installed: InstalledAndroidApp,
   fetchImpl: typeof fetch = fetch,
-): Promise<AndroidUpdateRelease | null> {
+): Promise<AndroidApkRelease | null> {
   const tag = androidReleaseTag(target.version);
   const headers = { Accept: "application/vnd.github+json" };
   if (tag !== null) {

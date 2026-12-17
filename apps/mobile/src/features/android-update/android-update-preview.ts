@@ -7,7 +7,7 @@ import { type AndroidUpdatePhase, resetAndroidUpdate } from "./android-update-st
 /** The host of the dev-only link that sets the update UI to a state, with fake data. */
 export const ANDROID_UPDATE_PREVIEW_HOST = "android-update-preview";
 
-const PREVIEW_RELEASE = { version: "0.0.43", sizeMb: 48 };
+const PREVIEW_RELEASE = { version: "0.0.43", sizeMb: 48, apk: null };
 
 const PHASES: ReadonlyArray<AndroidUpdatePhase> = [
   "idle",

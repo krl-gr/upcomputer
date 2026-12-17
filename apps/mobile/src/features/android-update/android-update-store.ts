@@ -1,9 +1,15 @@
+import * as SecureStore from "expo-secure-store";
+import { msg } from "gt-react-native";
 import { useSyncExternalStore } from "react";
 
+import { m } from "../../i18n/messages";
+import { rootNavigationRef, whenRootNavigationReady } from "../../lib/rootNavigation";
+import { downloadAndInstallApk, ensureApkInstallPermission } from "./apk-updater";
+import type { AndroidApkRelease } from "./android-update-version";
+
 /**
- * What every Android update surface reads. Design phase: nothing checks, downloads or installs
- * yet. Only the dev preview (android-update-preview.ts) sets the state, and the actions below
- * walk the same states with a timer so the flow can be tapped through on a device.
+ * What every Android update surface reads. android-update-check.ts fills it from the computers'
+ * versions in release builds; the dev preview (android-update-preview.ts) sets it by hand.
  */
 export type AndroidUpdatePhase =
   | "idle"
@@ -19,6 +25,8 @@ export type AndroidUpdatePhase =
 export interface AndroidUpdateRelease {
   readonly version: string;
   readonly sizeMb: number;
+  /** The APK to install. Null in the dev preview, whose actions only walk the states. */
+  readonly apk: AndroidApkRelease | null;
 }
 
 export interface AndroidUpdateState {
@@ -46,10 +54,17 @@ const INITIAL_STATE: AndroidUpdateState = {
   installedVersion: null,
 };
 
+// Task-cb6766f6 D1 B: after "Later" the optional sheet stays away this long, then shows at launch.
+const POSTPONE_MS = 3 * 24 * 60 * 60 * 1000;
+const POSTPONED_UNTIL_KEY = "upcomputer.android-update.postponed-until.v1";
+
 let state = INITIAL_STATE;
 const listeners = new Set<() => void>();
 let downloadTimer: ReturnType<typeof setInterval> | undefined;
 let settleTimer: ReturnType<typeof setTimeout> | undefined;
+let activeDownload: AbortController | null = null;
+/** Looks the update up again; resolves with whether one is available. Null in the dev preview. */
+let checker: (() => Promise<boolean>) | null = null;
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
@@ -87,21 +102,121 @@ export function downloadedMb(update: AndroidUpdateState): number {
   return Math.round((update.release?.sizeMb ?? 0) * update.progress);
 }
 
-export function checkForAndroidUpdate(): void {
-  if (!state.enabled || state.phase === "checking" || state.phase === "downloading") return;
-  stopTimers();
-  setAndroidUpdate({ phase: "checking" });
-  settleTimer = setTimeout(() => {
-    setAndroidUpdate({ phase: state.release ? "available" : "current", postponed: false });
-  }, 1400);
+function isBusy(): boolean {
+  return state.phase === "downloading" || state.phase === "installing" || activeDownload !== null;
 }
 
-/**
- * Downloads, then installs with no further tap. The stand-in stops at "installing", where the
- * real app is replaced and restarts.
- */
+export function setAndroidUpdateChecker(next: () => Promise<boolean>): () => void {
+  checker = next;
+  return () => {
+    if (checker === next) checker = null;
+  };
+}
+
+/** What the latest check found. A download or install in progress keeps its own release. */
+export function offerAndroidUpdate(release: AndroidUpdateRelease | null, required: boolean): void {
+  if (isBusy()) return;
+  const keepsPhase = state.phase === "checking" || state.phase === "current";
+  setAndroidUpdate({
+    release,
+    required: release !== null && required,
+    phase: release
+      ? state.phase === "checking"
+        ? "checking"
+        : "available"
+      : keepsPhase
+        ? state.phase
+        : "idle",
+    postponed: isAndroidUpdatePostponed(),
+  });
+}
+
+export function isAndroidUpdatePostponed(now = Date.now()): boolean {
+  try {
+    return Number(SecureStore.getItem(POSTPONED_UNTIL_KEY) ?? 0) > now;
+  } catch {
+    return false;
+  }
+}
+
+/** The optional update sheet, over whatever screen is open. */
+export function presentAndroidUpdateSheet(): void {
+  whenRootNavigationReady(() => {
+    if (rootNavigationRef.getCurrentRoute()?.name !== "AndroidUpdate") {
+      rootNavigationRef.navigate("AndroidUpdate");
+    }
+  });
+}
+
+export function checkForAndroidUpdate(): void {
+  if (!state.enabled || state.phase === "checking" || isBusy()) return;
+  stopTimers();
+  setAndroidUpdate({ phase: "checking" });
+  if (checker === null) {
+    settleTimer = setTimeout(() => {
+      setAndroidUpdate({ phase: state.release ? "available" : "current", postponed: false });
+    }, 1400);
+    return;
+  }
+  checker().then(
+    (found) => setAndroidUpdate({ phase: found ? "available" : "current" }),
+    () => setAndroidUpdate({ phase: "offline" }),
+  );
+}
+
+/** Downloads, then installs with no further tap; Android replaces the app and closes it. */
 export function startAndroidUpdateDownload(): void {
-  if (!state.enabled || !state.release) return;
+  const release = state.release;
+  if (!state.enabled || release === null || isBusy()) return;
+  if (release.apk === null) {
+    walkPreviewDownload();
+    return;
+  }
+  void downloadAndInstall(release.apk);
+}
+
+async function downloadAndInstall(apk: AndroidApkRelease): Promise<void> {
+  const download = new AbortController();
+  activeDownload = download;
+  try {
+    // D4: the first update opens Android's "Allow from this source"; it goes on once that is on.
+    if (!(await ensureApkInstallPermission())) return;
+    setAndroidUpdate({ phase: "downloading", progress: 0, postponed: false });
+    await downloadAndInstallApk(apk, {
+      signal: download.signal,
+      labels: {
+        title: m(msg`${{ product: "Up.computer" }} updated`),
+        body: m(msg`Tap to open`),
+        channel: m(msg`App updates`),
+      },
+      onProgress: (progress) => {
+        if (!download.signal.aborted) setAndroidUpdate({ progress });
+      },
+      onInstalling: () => {
+        setAndroidUpdate({ phase: "installing", progress: 1 });
+        // Task-cb6766f6 D2 B: a download swiped away goes on unseen; the sheet returns for the restart.
+        if (!state.required) presentAndroidUpdateSheet();
+      },
+    });
+    // Android normally closes the app as it replaces it, so this is the rare case it did not.
+    setAndroidUpdate({ phase: "current", release: null, required: false, progress: 0 });
+  } catch (error) {
+    const code = (error as { readonly code?: unknown } | null)?.code;
+    if (download.signal.aborted || code === "ABORTED") {
+      setAndroidUpdate({ phase: "available", progress: 0 });
+    } else if (code === "NOT_NEWER") {
+      // The release is older than what is installed after all, so there is nothing to install.
+      setAndroidUpdate({ phase: "current", release: null, required: false, progress: 0 });
+    } else {
+      setAndroidUpdate({ phase: "failed", progress: 0 });
+    }
+  } finally {
+    if (activeDownload === download) activeDownload = null;
+  }
+}
+
+/** The dev preview has no APK, so its download only walks the states. */
+function walkPreviewDownload(): void {
   stopTimers();
   setAndroidUpdate({ phase: "downloading", progress: 0, postponed: false });
   downloadTimer = setInterval(() => {
@@ -117,10 +232,20 @@ export function startAndroidUpdateDownload(): void {
 
 export function cancelAndroidUpdateDownload(): void {
   stopTimers();
+  if (activeDownload !== null) {
+    activeDownload.abort();
+    return;
+  }
   setAndroidUpdate({ phase: "available", progress: 0 });
 }
 
 export function postponeAndroidUpdate(): void {
   if (state.required) return;
   setAndroidUpdate({ postponed: true });
+  if (state.release?.apk == null) return;
+  try {
+    SecureStore.setItem(POSTPONED_UNTIL_KEY, String(Date.now() + POSTPONE_MS));
+  } catch {
+    // Without storage the sheet comes back at the next launch instead.
+  }
 }
