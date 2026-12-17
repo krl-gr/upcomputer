@@ -12,11 +12,9 @@ const step = workflow.match(
 assert.ok(step, "Could not find the relay state workflow step");
 const script = step[1].replace(/^          /gm, "");
 const config = {
-  input: {
-    clientTracingUrl: "https://example.invalid/traces",
-    clientTracingDataset: "fixture-dataset",
-    clientTracingToken: "fixture-token",
-  },
+  clientTracingUrl: "https://example.invalid/traces",
+  clientTracingDataset: "fixture-dataset",
+  clientTracingToken: { __redacted__: "fixture-token" },
 };
 const json = JSON.stringify(config, null, 2);
 
