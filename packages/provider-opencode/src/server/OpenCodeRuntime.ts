@@ -1,4 +1,5 @@
 import { resolveProviderProbeTimeoutMs } from "@t3tools/provider-core/server/snapshotProbe";
+import * as NodeOS from "node:os";
 import * as NodeURL from "node:url";
 
 import type { ChatAttachment, ModelSelection, ProviderApprovalDecision } from "@t3tools/contracts";
@@ -36,6 +37,7 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import { signalProcessGroup } from "@t3tools/provider-core/server/processGroup";
 import { isWindowsCommandNotFound } from "@t3tools/provider-core/server/snapshotProbe";
 import * as OpenCodeServerLedger from "./OpenCodeServerLedger.ts";
+import { makeOpenCodeConfigDependencies } from "./OpenCodeConfigDependencies.ts";
 import { collectStreamAsString } from "@t3tools/provider-core/server/snapshotProbe";
 import * as NetService from "@t3tools/shared/Net";
 import { AgentScope } from "@t3tools/shared/AgentScope";
@@ -551,11 +553,12 @@ const makeOpenCodeRuntime = Effect.gen(function* () {
   const serverLedger = yield* OpenCodeServerLedger.OpenCodeServerLedger;
   const agentScope = yield* AgentScope;
   const random = yield* SecureRandom.SecureRandom;
+  const configDependencies = yield* makeOpenCodeConfigDependencies;
   // npm's Windows shim lets the child escape libuv kill-on-close; run its executable directly.
   const resolveCommand = (command: string, args: ReadonlyArray<string>, env?: NodeJS.ProcessEnv) =>
     resolveSpawnCommand(command, args, { ...(env ? { env } : {}), bypassNpmShim: true });
 
-  const runOpenCodeCommand: OpenCodeRuntime["Service"]["runOpenCodeCommand"] = Effect.fn(
+  const runCommandDirect: OpenCodeRuntime["Service"]["runOpenCodeCommand"] = Effect.fn(
     "OpenCodeRuntime.runOpenCodeCommand",
   )(
     function* (input) {
@@ -606,6 +609,23 @@ const makeOpenCodeRuntime = Effect.gen(function* () {
         ),
       ),
   );
+
+  // UpComputer: keeps OpenCode 1.x from running its own memory-hungry first-run install.
+  const prepareConfigDependencies = (input: {
+    readonly binaryPath: string;
+    readonly environment?: NodeJS.ProcessEnv;
+  }) =>
+    configDependencies.prepare({
+      binaryPath: input.binaryPath,
+      environment: input.environment ?? process.env,
+      homeDirectory: NodeOS.homedir(),
+      runCommand: runCommandDirect,
+    });
+
+  const runOpenCodeCommand: OpenCodeRuntime["Service"]["runOpenCodeCommand"] = (input) =>
+    (input.args[0] === "--version" ? Effect.void : prepareConfigDependencies(input)).pipe(
+      Effect.andThen(runCommandDirect(input)),
+    );
 
   const createOpenCodeSdkClient: OpenCodeRuntime["Service"]["createOpenCodeSdkClient"] = (input) =>
     createOpencodeClient({
@@ -840,6 +860,7 @@ const makeOpenCodeRuntime = Effect.gen(function* () {
   const startOpenCodeServerProcess: OpenCodeRuntime["Service"]["startOpenCodeServerProcess"] =
     Effect.fn("OpenCodeRuntime.startOpenCodeServerProcess")(function* (input) {
       const ownerScope = yield* Scope.Scope;
+      yield* prepareConfigDependencies(input);
       const attempt = Effect.gen(function* () {
         const attemptScope = yield* Scope.fork(ownerScope);
         return yield* startServerAttempt(input).pipe(
