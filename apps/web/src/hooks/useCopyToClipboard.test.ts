@@ -110,7 +110,7 @@ describe("resolveActiveReferenceCopyTarget", () => {
       }),
     ).toMatchObject({
       kind: "thread",
-      value: "https://app.t3.codes/threads/env-1/thread-1",
+      value: "https://app.up.computer/threads/env-1/thread-1",
       paletteTitle: "Copy thread",
       successTitle: "Thread copied",
     });
@@ -281,7 +281,7 @@ describe("resolveActiveReferenceCopyTarget", () => {
       }),
     ).toMatchObject({
       kind: "thread",
-      value: "https://app.t3.codes/threads/env-1/side-1",
+      value: "https://app.up.computer/threads/env-1/side-1",
       description: "Side investigation",
       successTitle: "Thread copied",
     });
@@ -301,7 +301,7 @@ describe("resolveActiveReferenceCopyTarget", () => {
       }),
     ).toMatchObject({
       kind: "thread",
-      value: "https://app.t3.codes/threads/env-2/remote-1",
+      value: "https://app.up.computer/threads/env-2/remote-1",
       description: "Remote thread",
       successTitle: "Thread copied",
     });
@@ -315,7 +315,7 @@ describe("resolveActiveReferenceCopyTarget", () => {
       }),
     ).toMatchObject({
       kind: "thread",
-      value: "https://app.t3.codes/threads/env-1/thread-1",
+      value: "https://app.up.computer/threads/env-1/thread-1",
     });
 
     expect(

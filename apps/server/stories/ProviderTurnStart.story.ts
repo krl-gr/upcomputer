@@ -203,7 +203,7 @@ describe("Spec: Provider turn startup", () => {
         assert.equal(nodes.find((node) => node.id === runs.at(-1)?.rootNodeId)?.status, "failed");
         assert.equal(
           turnItems.findLast((item) => item.type === "error")?.title,
-          "Provider session failed to open",
+          "Couldn't start Codex",
         );
       }),
     );
@@ -285,7 +285,7 @@ describe("Regressions: Provider turn startup", () => {
         Story.call(Provider.openSession, { threadId: thread }),
         openError(true),
         Story.advance("2 seconds"),
-        assertStartupFailure(thread, "Provider session failed to open"),
+        assertStartupFailure(thread, "Couldn't start Codex"),
       );
     },
   );

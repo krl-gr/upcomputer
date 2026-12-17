@@ -623,6 +623,8 @@ it("runs a custom Cmd+E binding in the composer when Find is closed", async () =
 });
 
 it("steps an open find before the branch picker even after focus leaves the input", async () => {
+  // Ctrl+G steps Find only off a Mac; a macOS host's Chromium reports MacIntel.
+  using _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
   const branchOpens: string[] = [];
   const steps: number[] = [];
   await using screen = await render(

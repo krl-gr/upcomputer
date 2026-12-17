@@ -10735,8 +10735,8 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
         ];
         for (const error of failures) {
           assert.deepInclude(error, { reason: "push_hook_failed" });
-          assert.include(error.message, "pre-push hook exited with status 1");
-          assert.notInclude(error.message, "script");
+          assert.include(error.detail, "pre-push hook exited with status 1");
+          assert.notInclude(error.detail, "script");
         }
       }),
     );
@@ -10774,7 +10774,7 @@ it.layer(layerTest)("GitVcsDriver core integration", (it) => {
           .pushCurrentBranch(repo.cwd, null)
           .pipe(wrappedGit, Effect.flip);
         assert.deepInclude(error, { reason: "push_hook_failed" });
-        assert.include(error.message, "pre-push hook exited with status 1");
+        assert.include(error.detail, "pre-push hook exited with status 1");
       }),
     );
 

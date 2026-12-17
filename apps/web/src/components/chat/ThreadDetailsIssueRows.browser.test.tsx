@@ -10,9 +10,14 @@ import { expect, it } from "vite-plus/test";
 import "~/index.css";
 
 import { render } from "../../../test/render";
+import { __setClientSettingsForTests, getClientSettings } from "~/hooks/useSettings";
 import { ThreadDetailsIssueRows } from "./ThreadDetailsIssueRows";
 
 it("lays a right-to-left linked issue title out right to left", async () => {
+  // UpComputer: Issues is opt-in, and the rows render only once it is on.
+  const previousSettings = getClientSettings();
+  __setClientSettingsForTests({ ...previousSettings, issuesEnabled: true });
+  using _issues = { [Symbol.dispose]: () => __setClientSettingsForTests(previousSettings) };
   const title = "إصلاح تحميل الصور في صفحة الإعدادات (v2)";
   const link = {
     tracker: IssueTrackerKind.make("github"),

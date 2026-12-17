@@ -19,6 +19,11 @@ import {
 } from "../../test/fakeEnvironment";
 import { render } from "../../test/render";
 
+// Upstream's header icon buttons; the UpComputer surface moves them into its sidebar sections,
+// where our Tasks entry sits under them. Upstream's search is the same on both surfaces.
+vi.mock(import("../product/productEntry"), async () => ({
+  WEB_PRODUCT: (await import("../product/WebProduct")).composeExperimentalWebFeatures([]),
+}));
 vi.mock("~/environments/primary/auth", { spy: true });
 vi.mock("~/components/ThreadRouteView", () => ({ ThreadRouteView: () => null }));
 

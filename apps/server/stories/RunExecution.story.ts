@@ -532,7 +532,7 @@ describe("Regressions: Run Execution", () => {
         Story.projection(t1, (p) => {
           assert.isTrue(
             errorText(p).some((message) =>
-              message.includes("provider event stream closed unexpectedly"),
+              message.includes("The connection to Codex dropped while it was working"),
             ),
           );
           assert.notEqual(p.turnItems.find((item) => item.id === "cmd:tests")?.status, "running");

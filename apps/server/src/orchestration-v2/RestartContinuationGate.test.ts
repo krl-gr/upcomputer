@@ -80,7 +80,7 @@ const continueWithGate = (admit: boolean) =>
             dispatch: (command) =>
               Effect.sync(() => {
                 dispatched.push(command.type);
-                return {} as never;
+                return { storedEvents: [], replayed: false } as never;
               }),
           }),
           ServerSettings.layerTest({ continueThreadsAfterServerUpdate: true }),

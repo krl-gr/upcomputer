@@ -28,7 +28,6 @@ import {
 import * as ScheduledTaskService from "./ScheduledTaskService.ts";
 import { UPCOMPUTER_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
 import { ServerProduct, composeExperimentalServerFeatures } from "../product/ServerProduct.ts";
-import { renderWebhookPrompt } from "./webhookTemplate.ts";
 
 const decodeUpsertInput = Schema.decodeUnknownEffect(ScheduledTaskUpsertInput);
 
@@ -1021,13 +1020,12 @@ it.effect("removes a window with a render defect and dispatches the task's next 
             headers: { "delivery-id": id, group: id },
             relayDeliveryId: id,
           });
-        const bad = request(
-          "bad-render",
-          '{"deep":' + "[".repeat(20000) + "0" + "]".repeat(20000) + "}",
-        );
-        assert.throws(() => renderWebhookPrompt(task.prompt, bad, "frame"), RangeError);
+        // A body too deep to parse now reads as a missing placeholder, so an
+        // unreadable saved window stands in for the defect.
+        const bad = request("bad-render", '{"deep":"first window"}');
         const accepted = yield* service.triggerWebhook(bad);
         assert.equal(accepted._tag, "accepted");
+        yield* sql`UPDATE scheduled_task_webhook_pending SET request_json = 'not json' WHERE delivery_id = 'delivery:relay:bad-render'`;
         yield* service.triggerWebhook(request("good-render", '{"deep":"next window"}'));
         yield* TestClock.adjust("10 seconds");
         yield* drainPendingDispatch(workers);
