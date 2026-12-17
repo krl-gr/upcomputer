@@ -6,6 +6,7 @@ import { expect, it, vi } from "vite-plus/test";
 import { act, render } from "../../../test/render";
 import { formatAssistantCitationForComposer } from "../../composer-logic";
 import { DraftId, useComposerDraftStore } from "../../composerDraftStore";
+import { __setClientSettingsForTests, getClientSettings } from "../../hooks/useSettings";
 import { SidebarDraftBlock, useSidebarDrafts } from "./SidebarDraftBlock";
 import { DEFAULT_SIDEBAR_ROW_LAYOUT } from "./sidebarRowLayout";
 
@@ -106,6 +107,10 @@ it("keeps draft previews current through edits, promotion and removal", async ()
 });
 
 it("lays a right-to-left project name out right to left above the draft preview", async () => {
+  // UpComputer: only the detailed thread list writes the project name above the draft.
+  const previousSettings = getClientSettings();
+  __setClientSettingsForTests({ ...previousSettings, sidebarThreadList: "detailed" });
+  using _detailed = { [Symbol.dispose]: () => __setClientSettingsForTests(previousSettings) };
   const initial = useComposerDraftStore.getState();
   using _store = {
     [Symbol.dispose]: () => useComposerDraftStore.setState(initial, true),
