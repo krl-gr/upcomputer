@@ -250,10 +250,10 @@ it.layer(NodeServices.layer)("up update under a managed policy", (it) => {
   );
 });
 
-it.layer(NodeServices.layer)("t3 update launcher", (it) => {
+it.layer(NodeServices.layer)("up update launcher", (it) => {
   it.effect.each([
-    { home: "the physical T3 home", symlinked: false },
-    { home: "a symlink to the T3 home", symlinked: true },
+    { home: "the physical Up.computer home", symlinked: false },
+    { home: "a symlink to the Up.computer home", symlinked: true },
   ])("updates the version a legacy symlink runs using $home", ({ symlinked }) =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;

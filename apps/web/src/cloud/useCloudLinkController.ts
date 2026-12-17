@@ -85,7 +85,7 @@ export function useCloudLinkController(environmentId: EnvironmentId | null) {
     toastManager.add(
       stackedThreadToast({
         type: "error",
-        title: m(msg("Could not update T3 Connect")),
+        title: m(msg("Could not update UpComputer Connect")),
         description: reason ?? relayFailureReason(cause, m) ?? message,
         ...(traceId
           ? {

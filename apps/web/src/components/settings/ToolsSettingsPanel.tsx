@@ -689,7 +689,7 @@ function RemoveMcpServer({
         variant={compact ? "ghost" : "outline"}
         size={compact ? "icon-sm" : "sm"}
         disabled={disabled}
-        aria-label={gt`Remove ${{ server: name }} from T3 Code`}
+        aria-label={gt`Remove ${{ server: name }} from Up.computer`}
         onClick={() => setRemoving("confirm")}
       >
         <Trash2Icon aria-hidden />
@@ -710,13 +710,13 @@ function RemoveMcpServer({
               ) : null}
               {source === "agent" ? (
                 <T>
-                  Agents in T3 Code will stop loading this server. The original config stays in
+                  Agents in Up.computer will stop loading this server. The original config stays in
                   place. You can turn it back on under Found in your agents.
                 </T>
               ) : source.transport.type === "http" ? (
-                <T>T3 Code signs out unless another configuration uses this sign-in.</T>
+                <T>Up.computer signs out unless another configuration uses this sign-in.</T>
               ) : (
-                <T>Agents stop getting it from T3 Code.</T>
+                <T>Agents stop getting it from Up.computer.</T>
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -879,7 +879,7 @@ function McpGatewayServerRow({
               size="sm"
               variant="outline"
               disabled={!canEdit}
-              aria-label={gt`Turn ${{ server: server.name }} back on for agents in T3 Code`}
+              aria-label={gt`Turn ${{ server: server.name }} back on for agents in Up.computer`}
               onClick={() =>
                 void save({
                   environmentId,
@@ -1174,7 +1174,7 @@ function AgentMcpServerRows({
       <Button
         size="sm"
         variant="outline"
-        aria-label={gt`Turn ${{ server: name }} back on for agents in T3 Code`}
+        aria-label={gt`Turn ${{ server: name }} back on for agents in Up.computer`}
         disabled={!canSwitch}
         onClick={() => {
           if (perServerUpdates) {

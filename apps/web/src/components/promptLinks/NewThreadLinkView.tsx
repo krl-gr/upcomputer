@@ -150,7 +150,7 @@ export function NewThreadLinkView({ link }: { readonly link: NewThreadLink }) {
     }).catch(() => null);
     if (opened === null) {
       openedLinkKeys.delete(locationKey);
-      setState({ status: "failed", message: gt`T3 Code could not open a new thread.` });
+      setState({ status: "failed", message: gt`Up.computer could not open a new thread.` });
       return;
     }
     setState({ status: "opened" });

@@ -59,6 +59,6 @@ Turn on **Automatically update provider CLIs** in **Settings → Providers → A
 ## Troubleshooting
 
 - **Version mismatch**: Update whichever side (app or server) the connection notice names.
-- **Failed update**: Retry once; confirm you updated the host machine (not just the client) and that only one server owns the T3 home directory.
-- **macOS Alpha → Beta**: Open `/Applications/T3 Code (Beta).app` manually and re-pin it to the Dock.
+- **Failed update**: Retry once; confirm you updated the host machine (not just the client) and that only one server owns the Up.computer home directory.
+- **macOS Alpha → Beta**: Open `/Applications/Up.computer (Beta).app` manually and re-pin it to the Dock.
 - **Desktop won't start?** If the recovery window reports an incompatible migration history, use the build that last wrote to the database or install a compatible update. Select **Update** if available or **Copy details** for a bug report.

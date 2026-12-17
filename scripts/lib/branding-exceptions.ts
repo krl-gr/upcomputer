@@ -70,11 +70,6 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     reason: "Output of the ACP mock agent (apps/server/scripts), which is test data.",
   },
   {
-    path: "apps/server/src/cli/up.test.ts",
-    line: /^it\.layer\(.*\("t3 up", |^ {2}"t3 up with /,
-    reason: "Suite titles of upstream's `t3 up` tests; renaming them reflows the whole suite.",
-  },
-  {
     path: "apps/server/src/cli/up.connect.test.ts",
     line: /^it\.layer\(.*\("t3 up", |^ {2}"t3 up with /,
     reason: "Suite titles of upstream's `t3 up` tests; renaming them reflows the whole suite.",
@@ -382,6 +377,12 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
   {
     path: "packaging/aur/",
     reason: "Upstream's AUR packages; Up.computer publishes none (publish-aur.yml is guarded).",
+  },
+  { path: ".github/actions/build-nitro-android/", reason: NITRO },
+  {
+    path: "infra/state-key/",
+    reason:
+      "Upstream's AWS KMS key for its relay's Alchemy state; our relay keeps plain Cloudflare state and never deploys this stack.",
   },
   { path: "apps/mobile-nitro/Modules/", reason: NITRO },
   { path: "apps/mobile-nitro/ios/", reason: NITRO },

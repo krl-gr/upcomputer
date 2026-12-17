@@ -22,27 +22,27 @@
   --t3-frame-inset: max(1.125rem, calc((100% - var(--t3-frame)) / 2 + 1.125rem));
 }
 
-/* Header: the t3.codes nav, lined up with the sidebar text below it. */
+/* Header: the up.computer nav, lined up with the sidebar text below it. */
 [data-blume-header] {
   border-bottom: 1px solid var(--blume-border);
 }
-[data-blume-header] a[href="https://t3.codes"] {
+[data-blume-header] a[href="https://up.computer"] {
   align-items: baseline;
   gap: 4px;
   font-weight: 500;
   letter-spacing: -0.025em;
 }
-[data-blume-header] a[href="https://t3.codes"] > span:first-child {
+[data-blume-header] a[href="https://up.computer"] > span:first-child {
   height: auto;
   align-self: baseline;
 }
-[data-blume-header] a[href="https://t3.codes"] svg {
+[data-blume-header] a[href="https://up.computer"] svg {
   height: 1cap;
 }
-[data-blume-header] a[href="https://t3.codes"] > span:last-child {
+[data-blume-header] a[href="https://up.computer"] > span:last-child {
   color: var(--blume-muted-foreground);
 }
-[data-blume-header] a[href="https://t3.codes/download"] {
+[data-blume-header] a[href="https://up.computer/download"] {
   font-weight: 400;
 }
 

@@ -175,10 +175,7 @@ export async function downloadLocalUpdate(
     return result.completed ? getDesktopUpdateDownloadedVersion(result.state) : null;
   } catch (error) {
     const m = await getMessages();
-    reportError(
-      m(msg("Could not start update download")),
-      plainErrorSentence(error, undefined, m),
-    );
+    reportError(m(msg("Could not start update download")), plainErrorSentence(error, undefined, m));
     return null;
   }
 }
@@ -200,10 +197,7 @@ export async function installLocalUpdate(
     return result.accepted;
   } catch (error) {
     const m = await getMessages();
-    reportError(
-      m(msg("Could not install update")),
-      plainErrorSentence(error, undefined, m),
-    );
+    reportError(m(msg("Could not install update")), plainErrorSentence(error, undefined, m));
     return false;
   }
 }
@@ -504,7 +498,7 @@ function SidebarUpdateControl() {
       rows={everything.rows}
       notes={
         manualVersion
-          ? [gt`Update T3 Code to ${{ version: manualVersion }} manually on this machine.`]
+          ? [gt`Update Up.computer to ${{ version: manualVersion }} manually on this machine.`]
           : []
       }
       restarts={everything.restarts}

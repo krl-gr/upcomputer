@@ -42,24 +42,12 @@ export default defineConfig({
     // The footer lists GitHub as a text link, like up.computer.
     repo: false,
   },
-  // Mirrors the t3.codes footer in apps/marketing/src/layouts/Layout.astro.
   footer: {
-    copyright: `© ${new Date().getFullYear()} T3 Tools Inc · MIT licensed`,
+    copyright: "Up.computer · MIT licensed",
     links: [
-      { label: "GitHub", href: "https://github.com/pingdotgg/t3code" },
-      { label: "Discord", href: "https://discord.gg/jn4EGJjrvv" },
-      { label: "Download", href: "https://t3.codes/download" },
-      {
-        label: "iOS app",
-        href: "https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824",
-      },
-      {
-        label: "Android app",
-        href: "https://play.google.com/store/apps/details?id=com.t3tools.t3code",
-      },
-      { label: "Terms", href: "https://t3.codes/terms-of-service" },
-      { label: "Privacy", href: "https://t3.codes/privacy-policy" },
-      { label: "Security", href: "https://t3.codes/security-policy" },
+      { label: "GitHub", href: "https://github.com/krl-gr/upcomputer" },
+      { label: "Download", href: "https://up.computer/download" },
+      { label: "Privacy", href: "https://up.computer/privacy" },
     ],
   },
   ai: { openInChat: false },

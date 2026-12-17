@@ -95,9 +95,11 @@ const checkForUpdatesFromMenu = Effect.gen(function* () {
       title: m(msg("Update ready")),
       message:
         version === null
-          ? m(msg("A new version of T3 Code is ready to install."))
-          : m(msg`T3 Code ${{ version }} is ready to install.`),
-      detail: m(msg("T3 Code will restart to install it. Any running tasks will be interrupted.")),
+          ? m(msg("A new version of Up.computer is ready to install."))
+          : m(msg`Up.computer ${{ version }} is ready to install.`),
+      detail: m(
+        msg("Up.computer will restart to install it. Any running tasks will be interrupted."),
+      ),
       buttons: [m(msg({ context: "button, restarts the app" })`Restart`), m(msg("Later"))],
       defaultId: 0,
       cancelId: 1,
@@ -122,7 +124,7 @@ const checkForUpdatesFromMenu = Effect.gen(function* () {
     const { response } = yield* electronDialog.showMessageBox({
       type: "info",
       title: m(msg("Manual update required")),
-      message: m(msg`T3 Code ${{ version: updateState.availableVersion }} is available.`),
+      message: m(msg`Up.computer ${{ version: updateState.availableVersion }} is available.`),
       detail: m(
         msg(
           "This copy can’t install updates. Run the AppImage directly or install the .deb on Ubuntu or Debian.",

@@ -283,7 +283,7 @@ export function isScannedFile(path: string): boolean {
  * rules over their tests, so `apply-branding` keeps them in step with the source.
  */
 const TEST_FILE =
-  /\.(test|spec|e2e|integration|browser)\.[cm]?[jt]sx?$|_tests?\.rs$|(^|\/)(__tests__|__snapshots__|__mocks__|fixtures|testkit|test|tests)\//;
+  /\.(test|spec|e2e|integration|browser|story|testkit)\.[cm]?[jt]sx?$|_tests?\.rs$|(^|\/)(__tests__|__snapshots__|__mocks__|fixtures|testkit|test|tests|stories)\//;
 
 export const isTestFile = (path: string): boolean => TEST_FILE.test(path);
 

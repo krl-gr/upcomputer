@@ -126,11 +126,11 @@ function headline(
     case "session_revoked":
       return resolve(msg`This device's access to ${{ host }} was revoked`);
     case "missing_credential":
-      return resolve(msg`T3 Code on ${{ host }} did not receive this device's sign-in`);
+      return resolve(msg`Up.computer on ${{ host }} did not receive this device's sign-in`);
     case "dpop_proof_rejected":
       return located.hop === "relay"
-        ? resolve(msg("T3 Connect rejected this device's sign-in proof"))
-        : resolve(msg`T3 Code on ${{ host }} rejected this device's sign-in proof`);
+        ? resolve(msg("UpComputer Connect rejected this device's sign-in proof"))
+        : resolve(msg`Up.computer on ${{ host }} rejected this device's sign-in proof`);
     case "not_linked":
       return resolve(msg`${{ host }} is not linked to your UpComputer Connect account`);
     case "relay_error":
@@ -177,8 +177,8 @@ function headline(
         return resolve(msg`This device does not have permission to access ${{ host }}`);
       }
       return failure?.reason === "authentication"
-        ? resolve(msg`T3 Code on ${{ host }} did not accept this device`)
-        : resolve(msg`T3 Code on ${{ host }} did not answer`);
+        ? resolve(msg`Up.computer on ${{ host }} did not accept this device`)
+        : resolve(msg`Up.computer on ${{ host }} did not answer`);
   }
 }
 
@@ -239,7 +239,7 @@ function steps(
       return [
         relayPath
           ? resolve(
-              msg`This device's session on ${{ host }} expired. Retry, or sign out of T3 Connect and sign in again.`,
+              msg`This device's session on ${{ host }} expired. Retry, or sign out of UpComputer Connect and sign in again.`,
             )
           : resolve(
               msg`This device's session on ${{ host }} expired. Pair it again with a new pairing link from ${{ host }}.`,
@@ -258,7 +258,9 @@ function steps(
     case "missing_credential":
       return [
         relayPath
-          ? resolve(msg("Retry. If it keeps failing, sign out of T3 Connect and sign in again."))
+          ? resolve(
+              msg("Retry. If it keeps failing, sign out of UpComputer Connect and sign in again."),
+            )
           : resolve(
               msg`Check whether a reverse proxy in front of ${{ host }} is stripping the Authorization header, or pair this device again with a new pairing link from ${{ host }}.`,
             ),
@@ -266,7 +268,9 @@ function steps(
     case "dpop_proof_rejected":
       return [
         relayPath
-          ? resolve(msg("Retry. If it keeps failing, sign out of T3 Connect and sign in again."))
+          ? resolve(
+              msg("Retry. If it keeps failing, sign out of UpComputer Connect and sign in again."),
+            )
           : resolve(
               msg`Retry. If it keeps failing, check any proxy between this device and ${{ host }}, or pair this device again.`,
             ),
@@ -346,7 +350,7 @@ function steps(
         return [
           relayPath
             ? resolve(
-                msg`This device's sign-in to ${{ host }} does not grant the required access. Retry, or sign out of T3 Connect and sign in again.`,
+                msg`This device's sign-in to ${{ host }} does not grant the required access. Retry, or sign out of UpComputer Connect and sign in again.`,
               )
             : resolve(
                 msg`This device's sign-in to ${{ host }} does not grant the required access. Pair it again with a pairing link from ${{ host }} that grants the needed permissions.`,
@@ -357,7 +361,7 @@ function steps(
         ? [
             relayPath
               ? resolve(
-                  msg`T3 Code on ${{ host }} did not accept this device's sign-in. Retry, or sign out of T3 Connect and sign in again.`,
+                  msg`Up.computer on ${{ host }} did not accept this device's sign-in. Retry, or sign out of UpComputer Connect and sign in again.`,
                 )
               : resolve(
                   msg`This device's sign-in to ${{ host }} expired or was revoked. Pair it again with a new pairing link from ${{ host }}.`,

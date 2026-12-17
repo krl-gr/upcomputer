@@ -325,7 +325,7 @@ function ConfiguredSettingsNotificationsRouteScreen() {
       if (Exit.isFailure(registered) && !Cause.hasInterruptsOnly(registered.cause)) {
         Dialog.alert(
           gt`Couldn't update notifications`,
-          gt`Your choice is saved, but this device could not reach ${{ product: "T3 Connect" }}. It will apply the next time you open the app.`,
+          gt`Your choice is saved, but this device could not reach ${{ product: "UpComputer Connect" }}. It will apply the next time you open the app.`,
         );
       }
     }

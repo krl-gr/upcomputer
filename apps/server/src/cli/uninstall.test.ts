@@ -40,7 +40,7 @@ const makeSystemdProcessRunner = () =>
       }),
   });
 
-it.layer(layerTest)("t3 uninstall command", (it) => {
+it.layer(layerTest)("up uninstall command", (it) => {
   it.effect("names another home's service it leaves installed", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;

@@ -1134,7 +1134,8 @@ export const makeBackendInstance = Effect.fn("makeBackendInstance")(function* (
                         onSome: (startedAt) => Math.max(0, now - startedAt),
                       }),
                       wasReady,
-                      restarted: nextState.desiredRunning && !stateDirOwned && !incompatibleDatabase,
+                      restarted:
+                        nextState.desiredRunning && !stateDirOwned && !incompatibleDatabase,
                     });
                   }
                 }
@@ -1154,7 +1155,7 @@ export const makeBackendInstance = Effect.fn("makeBackendInstance")(function* (
                       yield* reportStartupFailure(
                         m(
                           msg(
-                            "This version of T3 Code does not support the database’s migration history. Use the build that last wrote to the database or install a compatible update.",
+                            "This version of Up.computer does not support the database’s migration history. Use the build that last wrote to the database or install a compatible update.",
                           ),
                         ),
                         "incompatible-database",

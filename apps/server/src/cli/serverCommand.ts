@@ -52,7 +52,7 @@ const runServerCommand = Effect.fnUntraced(function* (
   if (config.autoBootstrapProjectFromCwd && config.cwd !== config.cwd.trimEnd()) {
     return yield* new CliError.UserError({
       cause:
-        "Project paths cannot end in whitespace. Rename the folder or start T3 Code from another directory.",
+        "Project paths cannot end in whitespace. Rename the folder or start Up.computer from another directory.",
     });
   }
   const run = Effect.raceFirst(
