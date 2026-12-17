@@ -13,6 +13,7 @@ import {
   useCanNavigateHistory,
   type HistoryDirection,
 } from "../../navigationHistory";
+import { hasMcpFailuresAtom } from "../../state/presentation";
 import { primaryServerKeybindingsAtom } from "../../state/server";
 import { cn } from "../../lib/utils";
 import { productSurface } from "../../product/productFlags";
@@ -257,6 +258,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   // this sidebar, rather than a path whose page is still loading.
   const locationPathname = useLocation({ select: (location) => location.pathname });
   const isOnUtilityPage = isSidebarUtilityPage(useShownPathname() ?? locationPathname);
+  const hasMcpFailures = useAtomValue(hasMcpFailuresAtom);
   const pullRequestsSupported = usePullRequestsSupported();
   const issuesShown = useIssuesShown();
   const issuesSupported = useIssuesSupported() && issuesShown;
@@ -295,7 +297,8 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   };
 
   return (
-    <SidebarMenu className="flex-row items-center">
+    // Keep room for undo and updates at the minimum sidebar width.
+    <SidebarMenu className="flex-row items-center @max-[14.5rem]:has-[[data-host-pressure]]:[&_[data-size=icon]]:max-w-6">
       {isOnUtilityPage ? (
         <SidebarMenuItem className="min-w-0 flex-1">
           <SidebarMenuButton data-track="sidebar.back" onClick={handleBackClick}>
@@ -308,7 +311,17 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
       ) : (
         <>
           <SidebarUtilityItem
-            icon={<SettingsIcon />}
+            icon={
+              <>
+                <SettingsIcon />
+                {hasMcpFailures ? (
+                  <span
+                    aria-hidden
+                    className="absolute right-1 top-1 size-2 rounded-full bg-warning ring-2 ring-sidebar"
+                  />
+                ) : null}
+              </>
+            }
             label={gt`Settings`}
             track="sidebar.settings"
             onClick={handleSettingsClick}
@@ -349,16 +362,20 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
           <SidebarUpdatePill />
         </>
       )}
+      <SidebarHostPressureWarning />
     </SidebarMenu>
   );
 });
 
-export const SidebarChromeFooter = memo(function SidebarChromeFooter() {
+export const SidebarChromeFooter = memo(function SidebarChromeFooter({
+  isElectron,
+}: {
+  isElectron: boolean;
+}) {
   return (
-    <SidebarFooter ref={observeSidebarFooterHeight}>
+    <SidebarFooter ref={observeSidebarFooterHeight} className="@container">
       {/* Half the footer's gap: the icon buttons below already have space above their icons. */}
       <div className="-mb-1 flex flex-col gap-2 empty:hidden">
-        <SidebarHostPressureWarning />
         <SidebarProviderUpdatePill />
         {productSurface("sidebarNotifications") === "upcomputer" ? (
           <SidebarFooterNotices />
@@ -366,7 +383,9 @@ export const SidebarChromeFooter = memo(function SidebarChromeFooter() {
           <SidebarUpdateArchitectureWarning />
         )}
       </div>
-      <SidebarUtilityMenu />
+      <div className={cn(isElectron && "drag-region")}>
+        <SidebarUtilityMenu />
+      </div>
     </SidebarFooter>
   );
 });

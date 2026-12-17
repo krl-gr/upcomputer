@@ -259,49 +259,55 @@ export const layer = Layer.effect(
     // A forced quit can leave this app's own server running, holding the data
     // folder. Offer to stop exactly that process; anything else (the background
     // service, another copy) only gets an explanation.
-    const handlePrimaryStateDirOwned = Effect.gen(function* () {
-      const environment = yield* Effect.serviceOption(DesktopEnvironment.DesktopEnvironment);
-      const orphanPid = Option.isNone(environment)
-        ? null
-        : yield* DesktopOrphanedBackend.findOrphanedBackend(
-            environment.value.stateDir,
-            process.execPath,
+    const handlePrimaryStateDirOwned = Effect.fn("DesktopBackendPool.handlePrimaryStateDirOwned")(
+      function* (
+        run: Pick<DesktopBackendManager.DesktopBackendStartConfig, "runningDistro" | "wslT3Home">,
+      ) {
+        // A WSL primary owns the distro's home: neither the desktop home's owner record nor a
+        // local leftover process says anything about it.
+        const orphanPid =
+          run.runningDistro !== undefined
+            ? null
+            : yield* DesktopOrphanedBackend.findOrphanedBackend(environment.stateDir, process.execPath);
+        if (orphanPid === null) {
+          const message =
+            run.runningDistro === undefined
+              ? DesktopHomeOwner.homeOwnedMessage(
+                  yield* DesktopHomeOwner.readLiveHomeOwner().pipe(
+                    Effect.provideContext(homeOwnerContext),
+                  ),
+                  environment.baseDir,
+                )
+              : DesktopHomeOwner.unknownHomeOwnerMessage(run.wslT3Home ?? null);
+          yield* electronDialog.showErrorBox(m(msg("This Up.computer home is unavailable")), message);
+          return yield* electronApp.quit;
+        }
+        const { response } = yield* electronDialog
+          .showMessageBox({
+            type: "warning",
+            title: "Up.computer is still running in the background",
+            message: "Up.computer is still running in the background",
+            detail:
+              "A previous Up.computer session did not shut down and is still using your data. Choose Quit it and reopen to stop it and start normally.",
+            buttons: ["Quit it and reopen", "Quit"],
+            defaultId: 0,
+            cancelId: 1,
+          })
+          .pipe(Effect.orElseSucceed(() => ({ response: 1, checkboxChecked: false })));
+        if (response !== 0) return yield* electronApp.quit;
+        const stopped = yield* DesktopOrphanedBackend.stopOrphanedBackend(orphanPid);
+        if (!stopped) {
+          yield* logBackendPoolWarning("leftover backend did not stop", { pid: orphanPid });
+          yield* electronDialog.showErrorBox(
+            "Up.computer couldn't stop the previous session",
+            `The previous session (process ${orphanPid}) is still running. Restart your computer, then open Up.computer again.`,
           );
-      if (orphanPid === null) {
-        const owner = yield* DesktopHomeOwner.readLiveHomeOwner().pipe(
-          Effect.provideContext(homeOwnerContext),
-        );
-        yield* electronDialog.showErrorBox(
-          m(msg("This Up.computer home is unavailable")),
-          DesktopHomeOwner.homeOwnedMessage(owner),
-        );
-        return yield* electronApp.quit;
-      }
-      const { response } = yield* electronDialog
-        .showMessageBox({
-          type: "warning",
-          title: "Up.computer is still running in the background",
-          message: "Up.computer is still running in the background",
-          detail:
-            "A previous Up.computer session did not shut down and is still using your data. Choose Quit it and reopen to stop it and start normally.",
-          buttons: ["Quit it and reopen", "Quit"],
-          defaultId: 0,
-          cancelId: 1,
-        })
-        .pipe(Effect.orElseSucceed(() => ({ response: 1, checkboxChecked: false })));
-      if (response !== 0) return yield* electronApp.quit;
-      const stopped = yield* DesktopOrphanedBackend.stopOrphanedBackend(orphanPid);
-      if (!stopped) {
-        yield* logBackendPoolWarning("leftover backend did not stop", { pid: orphanPid });
-        yield* electronDialog.showErrorBox(
-          "Up.computer couldn't stop the previous session",
-          `The previous session (process ${orphanPid}) is still running. Restart your computer, then open Up.computer again.`,
-        );
-        return yield* electronApp.quit;
-      }
-      yield* electronApp.relaunch({});
-      yield* electronApp.exit(0);
-    });
+          return yield* electronApp.quit;
+        }
+        yield* electronApp.relaunch({});
+        yield* electronApp.exit(0);
+      },
+    );
 
     // While the server is down the window can't show anything, so a crash loop
     // is reported natively, once per loop.
@@ -380,7 +386,7 @@ export const layer = Layer.effect(
           Effect.andThen(desktopWindow.handleBackendNotReady),
         ),
       onPreflightFailed: handlePrimaryPreflightFailure,
-      onStateDirOwned: () => handlePrimaryStateDirOwned,
+      onStateDirOwned: handlePrimaryStateDirOwned,
       onRestartLoop: handlePrimaryRestartLoop,
     });
 

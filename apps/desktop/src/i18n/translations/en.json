@@ -1,187 +1,304 @@
 {
-  "387fc76d5a69dd0f": "Up.computer couldn't start",
-  "5f78375b944120c7": [
-    "Up.computer couldn't start",
-    ["reason"],
-    ". Reinstall the latest version, and if that doesn't help, send us the log at ",
-    ["logDir"],
-    ".\n\nStep: ",
-    ["stage"]
+  "a296e790f9a214aa": [
+    "Switch to ",
+    [
+      "requestedApp"
+    ],
+    "?"
   ],
-  "79071b2dcf22fd93": [
-    "Up.computer couldn't start",
-    ["reason"],
-    ". Reinstall the latest version, and if that doesn't help, send us the log.\n\nStep: ",
-    ["stage"]
+  "0ce4afa127b42905": [
+    "Switching will close ",
+    [
+      "runningApp"
+    ],
+    ". Commands in local terminals will stop, and running agents may be interrupted."
   ],
-  "6ef34e4975bbe3d8": "This Up.computer home is unavailable",
-  "b229593917579f7e": "Enter the root URL of a running Up.computer development server on this device, your LAN or your tailnet.",
+  "ca6445ddae9080f7": [
+    "Switch to ",
+    [
+      "requestedApp"
+    ]
+  ],
+  "a1f25b9eb19f653d": [
+    "Can't switch to ",
+    [
+      "requestedApp"
+    ]
+  ],
+  "e596d72661bcd5cc": "Check that the app is still installed and you have permission to open it.",
+  "bc6141a0927f0417": [
+    [
+      "runningApp"
+    ],
+    " will close after this message. Open ",
+    [
+      "requestedApp"
+    ],
+    " yourself to continue."
+  ],
   "be9c862bf6362cf6": "Enter the full path to a build folder containing index.html.",
   "2fcf62b16083c240": "Could not save the frontend preference",
   "e65bbe9fcd576a10": "OK",
   "0d4569fb5cff90e0": "Checking for a newer version…",
-  "be924a534cb8ecc5": ["Version ", ["version"], " is available. It can contain a fix."],
-  "72dea87608e4858d": ["Update to ", ["version"]],
-  "682a0000ab89af51": [
-    "Downloading ",
-    ["version"],
-    ". Up.computer restarts when the download is done."
-  ],
-  "b3db5f396a6b9fbb": [
-    "Downloading ",
-    ["version"],
-    " (",
-    ["percent"],
-    "%). Up.computer restarts when the download is done."
-  ],
-  "bf2b26aeee1552f1": [
+  "be924a534cb8ecc5": [
     "Version ",
-    ["version"],
-    " started correctly on this computer. Download it and install it to go back."
+    [
+      "version"
+    ],
+    " is available. It can contain a fix."
   ],
-  "518893f91e445430": ["Download ", ["version"]],
-  "60372d4553a730fd": "Get a different version from the releases page.",
+  "72dea87608e4858d": [
+    "Update to ",
+    [
+      "version"
+    ]
+  ],
+  "6c20f0e321c37953": [
+    "Downloading ",
+    [
+      "version"
+    ],
+    "."
+  ],
+  "c94fd55a1205c79a": [
+    "Downloading ",
+    [
+      "version"
+    ],
+    " (",
+    [
+      "percent"
+    ],
+    "%)."
+  ],
+  "542df728e6d87def": "Check the releases page for updates.",
   "c53bda742e62e95f": "Open releases",
-  "93c549f4843756b5": "Your organization's managed policy stopped Up.computer from starting. Send the details below to your IT administrator.",
-  "1aaa751d394564a6": "Up.computer could not start",
+  "1b72f23fba113a64": "This version of T3 Code does not support the database’s migration history. Use the build that last wrote to the database or install a compatible update.",
   "2a1bb6d6e945a5e9": "Copy details",
   "36376190a4b2e0fa": "Quit",
   "8ac85f6f6b935f15": "The server wrote no output.",
-  "8066cd5c0881cbf7": [
+  "4b99117c06a10209": [
     "Version ",
-    ["version"],
-    ". Up.computer tries again in the background. Logs: ",
-    ["logDir"]
+    [
+      "version"
+    ],
+    ". Logs: ",
+    [
+      "logDir"
+    ]
   ],
-  "b3b32bfa7854fcce": "WSL isn't available",
-  "828925a7162b3b02": [
-    "Up.computer couldn't start in WSL (",
-    ["reason"],
-    "), so it's running on Windows for this launch. It tries WSL again the next time the app starts."
+  "f0c0472d40ded9c8": [
+    "Another T3 Code server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `",
+    [
+      "flag"
+    ],
+    "` to each command. Then reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
-  "9eb32f42d444bf4e": [
-    "Up.computer couldn't start in WSL (",
-    ["reason"],
-    "), so it's running on Windows for now. Fix WSL, then turn it back on in Settings > Sharing & access."
-  ],
-  "c7f566784f6856e2": "Another Up.computer server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `up update`. If the older launcher cannot update, run `up service uninstall` and optionally reinstall with `up service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `--base-dir` with the service's Up.computer home to each command. Then reopen Up.computer. You can also set a separate T3CODE_HOME and pair with the running server.",
-  "6021973dd6f6f9cd": [
-    "The Up.computer background service is using this Up.computer home (PID ",
-    ["pid"],
+  "da633553704329ef": [
+    "The T3 Code background service is using this T3 home (PID ",
+    [
+      "pid"
+    ],
     ", port ",
-    ["port"],
+    [
+      "port"
+    ],
     ", version ",
-    ["version"],
-    "). Stop it with `up service uninstall`, passing `--base-dir` with this Up.computer home, and reopen Up.computer. You can also set a separate T3CODE_HOME and pair with the running server."
+    [
+      "version"
+    ],
+    "). Stop it with `",
+    [
+      "command"
+    ],
+    "` and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
-  "94b3ee73e0dc0c8d": [
-    "The Up.computer background service is using this Up.computer home (PID ",
-    ["pid"],
+  "8d2a42527fff502b": [
+    "The T3 Code background service is using this T3 home (PID ",
+    [
+      "pid"
+    ],
     ", port ",
-    ["port"],
-    "). Stop it with `up service uninstall`, passing `--base-dir` with this Up.computer home, and reopen Up.computer. You can also set a separate T3CODE_HOME and pair with the running server."
+    [
+      "port"
+    ],
+    "). Stop it with `",
+    [
+      "command"
+    ],
+    "` and reopen T3 Code. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
-  "844dfef7a6333852": [
-    "Another Up.computer server (for example `up serve`, or one started over SSH) is using this Up.computer home (PID ",
-    ["pid"],
-    ", port ",
-    ["port"],
-    ", version ",
-    ["version"],
-    "). If an Up.computer app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Up.computer. You can also set a separate T3CODE_HOME and pair with the running server."
-  ],
-  "a8369cb8c20b17e9": [
-    "Another Up.computer server (for example `up serve`, or one started over SSH) is using this Up.computer home (PID ",
-    ["pid"],
-    ", port ",
-    ["port"],
-    "). If an Up.computer app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Up.computer. You can also set a separate T3CODE_HOME and pair with the running server."
-  ],
+  "8d0e24a49eef1cd1": "Check the dev server, then try again.",
+  "84da4a267b180590": "Build the web app into this folder. The window reloads when index.html appears.",
+  "248cca9d2ff58753": "Custom frontend unavailable",
+  "54aa046892677e0e": "Try again",
+  "986a47a9a75b3176": "Use bundled frontend",
   "90ccaf218f2b1927": "Set up Screen Recording",
   "bec9cd92b8557fb9": "Set up Accessibility",
   "b4083a48aa3b4572": "Set up Full Disk Access",
   "399c67c8d01fcfa7": "Close permission helper",
-  "5aecbfaa61ca2daf": "↑ Drag Up.computer into the list above",
-  "8089c8acfc6ac411": "Drag Up.computer to System Settings, or click to reveal in Finder",
   "8930286b4c6e67d8": "No trusted authority issued this certificate.",
   "fafa28a9a0c86ad8": "This certificate is not for this address.",
   "534feb3050ddeb82": "This certificate has expired or is not valid yet.",
-  "b5c3a0e2519a5be0": [["origin"], " wants to use your camera and microphone"],
-  "b1ae3d5ae4066f18": [["origin"], " wants to use your microphone"],
-  "fae6dfa023d0a4a4": [["origin"], " wants to use your camera"],
-  "790b66548c56c6c9": "macOS blocked Up.computer from using your camera and microphone",
-  "8c370837196f91c6": "macOS blocked Up.computer from using your microphone",
-  "ddbf31b43a3c3212": "macOS blocked Up.computer from using your camera",
+  "b5c3a0e2519a5be0": [
+    [
+      "origin"
+    ],
+    " wants to use your camera and microphone"
+  ],
+  "b1ae3d5ae4066f18": [
+    [
+      "origin"
+    ],
+    " wants to use your microphone"
+  ],
+  "fae6dfa023d0a4a4": [
+    [
+      "origin"
+    ],
+    " wants to use your camera"
+  ],
   "c345d00924a92be1": "Open",
   "744985ab3a0d1e4e": "Cancel",
-  "7fbe6d61df6b59b8": ["Open this ", ["protocol"], " link?"],
-  "e2bde7802b0fb8b2": ["A page in the browser wants to open another application:\n\n", ["url"]],
+  "7fbe6d61df6b59b8": [
+    "Open this ",
+    [
+      "protocol"
+    ],
+    " link?"
+  ],
+  "e2bde7802b0fb8b2": [
+    "A page in the browser wants to open another application:\n\n",
+    [
+      "url"
+    ]
+  ],
   "c4e4ae0b8fe1b147": "Trust and Remember",
-  "1c99bdb4ea717497": [["host"], " has an untrusted certificate"],
-  "cf80c5ce72c27154": ["Issued to: ", ["name"]],
-  "b6276c40af82225c": ["Issued by: ", ["name"]],
-  "d6aea91e5a2a33c0": ["Valid: ", ["start"], " – ", ["end"]],
-  "b6885e2f5a4dda1a": ["Fingerprint: ", ["fingerprint"]],
+  "1c99bdb4ea717497": [
+    [
+      "host"
+    ],
+    " has an untrusted certificate"
+  ],
+  "cf80c5ce72c27154": [
+    "Issued to: ",
+    [
+      "name"
+    ]
+  ],
+  "b6276c40af82225c": [
+    "Issued by: ",
+    [
+      "name"
+    ]
+  ],
+  "d6aea91e5a2a33c0": [
+    "Valid: ",
+    [
+      "start"
+    ],
+    " – ",
+    [
+      "end"
+    ]
+  ],
+  "b6885e2f5a4dda1a": [
+    "Fingerprint: ",
+    [
+      "fingerprint"
+    ]
+  ],
   "adb80c5e0028772a": "Trust it only if you know this certificate belongs to the site. Clearing this browser profile's cookies forgets it.",
-  "08b5d738539b7463": ["Could not trust the certificate for ", ["host"]],
-  "722a0f64b4219e6d": "Up.computer could not save this approval, so the page stays blocked. Check that the disk is not full and its data folder is writable, then try again.",
+  "08b5d738539b7463": [
+    "Could not trust the certificate for ",
+    [
+      "host"
+    ]
+  ],
   "68efd8afc5acda41": "Allow",
   "b99b41c2bbd45a69": "Block",
-  "50f30c68d9047924": [["origin"], " wants to know your location"],
-  "d2531b5fc19c58b3": [["origin"], " wants to see text and images copied to the clipboard"],
-  "bd46c47feaca32ee": "Allow Up.computer in System Settings › Privacy & Security, then restart Up.computer.",
-  "2605288cfd106cc8": ["Preview · ", ["title"]],
+  "50f30c68d9047924": [
+    [
+      "origin"
+    ],
+    " wants to know your location"
+  ],
+  "d2531b5fc19c58b3": [
+    [
+      "origin"
+    ],
+    " wants to see text and images copied to the clipboard"
+  ],
+  "3dc72d36f773ee32": "Leave",
+  "21da1557b49dac2b": "Stay",
+  "91e43e48467582a4": "Leave this page?",
+  "024cc23f99870bbd": "Changes you made may not be saved.",
+  "2605288cfd106cc8": [
+    "Preview · ",
+    [
+      "title"
+    ]
+  ],
   "5fc83e63e028cfed": "Browser preview",
   "9a977b37cce7d9ea": "Unnamed passkey",
   "8cfcc2b2943aae3e": "Choose a passkey",
-  "22ebda96e6e5d30b": "Update track",
-  "46b970c9496d3d4c": "Nightly needs a manual install.",
-  "3a2003ac0bdfd97c": "Stable needs a manual install.",
-  "3878a27a2b97252c": "This Nightly build can't switch itself to Stable. To get Stable, wait for a Stable release newer than this build, download it from up.computer/download and install it in place of this app. Or switch the update track back to Nightly.",
-  "5ec09f61bc3454ee": "This Stable build can't switch itself to Nightly. To get Nightly, download the latest Nightly build from GitHub Releases and install it in place of this app. Or switch the update track back to Stable.",
-  "b674dfdf26f87242": "Open Download Page",
+  "1cf3eda3c00343a1": "If you extracted an AppImage, point your shortcut to the original AppImage or install the .deb on Ubuntu or Debian. If you used a package manager, update through it.",
   "936b24e87270b744": "Nightly",
   "e0b83984bb26f730": "Stable",
   "401d077e95c45668": "You're up to date!",
-  "a291a5433e79f44e": ["Up.computer ", ["version"], " is currently the newest version available."],
   "bc180ba81f137d59": "Update available",
-  "6ead13cf41f2f9d7": "A new version of Up.computer is available.",
-  "14287963b0d81c17": ["Up.computer ", ["version"], " is available."],
-  "d1a9f9d5760715c5": ["You're running Up.computer ", ["version"], "."],
   "716c7a6c7bba40ad": "Download",
   "e821adbeb7085e2f": "Later",
   "6b1b0f96f8c91702": "Update downloading",
-  "ed316aad09d85b21": "A new version of Up.computer is already downloading.",
-  "0e015678aa38bde1": ["Up.computer ", ["version"], " is already downloading."],
   "e53efea34895f488": "Update ready",
-  "fa448100f589eef5": "A new version of Up.computer is ready to install.",
-  "73dcc00b9e30bb4d": ["Up.computer ", ["version"], " is ready to install."],
-  "d675a0816a6dfc18": "Up.computer will restart to install it. Any running tasks will be interrupted.",
   "2a756fa33474e953": "Restart",
   "ff98238d55935e08": "Update check failed",
   "fd5639b545281ae6": "Could not check for updates.",
   "e370358afa225f8f": [
     "This ",
-    ["build"],
+    [
+      "build"
+    ],
     " build can't update from the ",
-    ["saved"],
+    [
+      "saved"
+    ],
     " track on its own. Switch the update track back to ",
-    ["build"],
+    [
+      "build"
+    ],
     ", or use Review beside Update track to retry the switch to ",
-    ["saved"],
+    [
+      "saved"
+    ],
     "."
   ],
   "1f5f812f6dfbddce": "An unknown error occurred. Please try again later.",
   "21f3082feec7a4a3": "Updates unavailable",
   "f50c240922fc42a6": "Automatic updates are not available right now.",
-  "461d2709ee66419a": ["About ", ["appName"]],
+  "461d2709ee66419a": [
+    "About ",
+    [
+      "appName"
+    ]
+  ],
   "7899be6b2ab267c9": "Check for Updates...",
   "87111169e6f002e4": "Settings...",
   "4a68edd86ac8138e": "Services",
-  "ea5807311cde5ccb": ["Hide ", ["appName"]],
+  "ea5807311cde5ccb": [
+    "Hide ",
+    [
+      "appName"
+    ]
+  ],
   "ed6261c81e85b1be": "Hide Others",
   "683ee862a8f20cb3": "Show All",
-  "3b81d07d6c446645": ["Quit ", ["appName"]],
+  "3b81d07d6c446645": [
+    "Quit ",
+    [
+      "appName"
+    ]
+  ],
   "0d91c5bf1f88e860": "File",
   "3d4f5cfdfbc1ee83": "Close Developer Tools",
   "2fc9e196cf9b50a6": "Close Window",
@@ -217,26 +334,201 @@
   "212f81a832f97856": "Bring All to Front",
   "b6cdad5a66a21f36": "Help",
   "cfbdf75fdb0c8102": "Custom frontend",
-  "865ebed30481f475": "Up.computer will load this frontend at startup. Switch back anytime from View.",
   "8186594f19285dea": "Development server URL or build folder",
   "d0e24bc088b596e9": "Browse…",
   "823f1de841139edb": "Only use code you trust.",
   "bcc8af7701664bbc": "This frontend and future edits can access your connected environments and run commands with your permissions.",
   "da5fddb339325f89": "Custom frontend guide",
   "cb27bf7770f47446": "Trust and Use",
-  "248cca9d2ff58753": "Custom frontend unavailable",
-  "8d0e24a49eef1cd1": "Check the dev server, then try again.",
-  "84da4a267b180590": "Build the web app into this folder. The window reloads when index.html appears.",
-  "54aa046892677e0e": "Try again",
-  "986a47a9a75b3176": "Use bundled frontend",
-  "b98a6454af6f04d4": "Plain HTTP can expose your code and hot reload traffic. Use HTTPS or Tailscale on shared networks.",
-  "4a406815f8830c75": "Compare this fingerprint with the one printed in the server terminal. Only continue if they match and you trust the network.",
   "0b5b18ce5695dd0c": "The frontend server identity has changed",
   "15966797423d9820": "Trust this frontend server?",
+  "b98a6454af6f04d4": "Plain HTTP can expose your code and hot reload traffic. Use HTTPS or Tailscale on shared networks.",
+  "4a406815f8830c75": "Compare this fingerprint with the one printed in the server terminal. Only continue if they match and you trust the network.",
   "45e4a6de6b15817b": "No suggestions",
   "65f3b974446a77d7": "Copy Link",
   "699e785bd8e7ccee": "Copy Email Address",
   "7b82ecc522028dbb": "Copy Image",
   "a99041bf11de0677": "Desktop config",
-  "4188ef53a7b02ef1": "Images"
+  "4188ef53a7b02ef1": "Images",
+  "c38ec1ad5100c82e": "Manual update required",
+  "50423d47fe8e463f": "This copy can’t install updates. Run the AppImage directly or install the .deb on Ubuntu or Debian.",
+  "9836bb67559ddebc": "Open downloads",
+  "387fc76d5a69dd0f": "Up.computer couldn't start",
+  "5f78375b944120c7": [
+    "Up.computer couldn't start",
+    [
+      "reason"
+    ],
+    ". Reinstall the latest version, and if that doesn't help, send us the log at ",
+    [
+      "logDir"
+    ],
+    ".\n\nStep: ",
+    [
+      "stage"
+    ]
+  ],
+  "79071b2dcf22fd93": [
+    "Up.computer couldn't start",
+    [
+      "reason"
+    ],
+    ". Reinstall the latest version, and if that doesn't help, send us the log.\n\nStep: ",
+    [
+      "stage"
+    ]
+  ],
+  "6ef34e4975bbe3d8": "This Up.computer home is unavailable",
+  "b229593917579f7e": "Enter the root URL of a running Up.computer development server on this device, your LAN or your tailnet.",
+  "682a0000ab89af51": [
+    "Downloading ",
+    [
+      "version"
+    ],
+    ". Up.computer restarts when the download is done."
+  ],
+  "b3db5f396a6b9fbb": [
+    "Downloading ",
+    [
+      "version"
+    ],
+    " (",
+    [
+      "percent"
+    ],
+    "%). Up.computer restarts when the download is done."
+  ],
+  "93c549f4843756b5": "Your organization's managed policy stopped Up.computer from starting. Send the details below to your IT administrator.",
+  "1aaa751d394564a6": "Up.computer could not start",
+  "8066cd5c0881cbf7": [
+    "Version ",
+    [
+      "version"
+    ],
+    ". Up.computer tries again in the background. Logs: ",
+    [
+      "logDir"
+    ]
+  ],
+  "b3b32bfa7854fcce": "WSL isn't available",
+  "828925a7162b3b02": [
+    "Up.computer couldn't start in WSL (",
+    [
+      "reason"
+    ],
+    "), so it's running on Windows for this launch. It tries WSL again the next time the app starts."
+  ],
+  "9eb32f42d444bf4e": [
+    "Up.computer couldn't start in WSL (",
+    [
+      "reason"
+    ],
+    "), so it's running on Windows for now. Fix WSL, then turn it back on in Settings > Sharing & access."
+  ],
+  "c7f566784f6856e2": "Another Up.computer server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `up update`. If the older launcher cannot update, run `up service uninstall` and optionally reinstall with `up service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `--base-dir` with the service's Up.computer home to each command. Then reopen Up.computer. You can also set a separate T3CODE_HOME and pair with the running server.",
+  "6021973dd6f6f9cd": [
+    "The Up.computer background service is using this Up.computer home (PID ",
+    [
+      "pid"
+    ],
+    ", port ",
+    [
+      "port"
+    ],
+    ", version ",
+    [
+      "version"
+    ],
+    "). Stop it with `up service uninstall`, passing `--base-dir` with this Up.computer home, and reopen Up.computer. You can also set a separate T3CODE_HOME and pair with the running server."
+  ],
+  "94b3ee73e0dc0c8d": [
+    "The Up.computer background service is using this Up.computer home (PID ",
+    [
+      "pid"
+    ],
+    ", port ",
+    [
+      "port"
+    ],
+    "). Stop it with `up service uninstall`, passing `--base-dir` with this Up.computer home, and reopen Up.computer. You can also set a separate T3CODE_HOME and pair with the running server."
+  ],
+  "844dfef7a6333852": [
+    "Another Up.computer server (for example `up serve`, or one started over SSH) is using this Up.computer home (PID ",
+    [
+      "pid"
+    ],
+    ", port ",
+    [
+      "port"
+    ],
+    ", version ",
+    [
+      "version"
+    ],
+    "). If an Up.computer app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Up.computer. You can also set a separate T3CODE_HOME and pair with the running server."
+  ],
+  "a8369cb8c20b17e9": [
+    "Another Up.computer server (for example `up serve`, or one started over SSH) is using this Up.computer home (PID ",
+    [
+      "pid"
+    ],
+    ", port ",
+    [
+      "port"
+    ],
+    "). If an Up.computer app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Up.computer. You can also set a separate T3CODE_HOME and pair with the running server."
+  ],
+  "5aecbfaa61ca2daf": "↑ Drag Up.computer into the list above",
+  "8089c8acfc6ac411": "Drag Up.computer to System Settings, or click to reveal in Finder",
+  "790b66548c56c6c9": "macOS blocked Up.computer from using your camera and microphone",
+  "8c370837196f91c6": "macOS blocked Up.computer from using your microphone",
+  "ddbf31b43a3c3212": "macOS blocked Up.computer from using your camera",
+  "722a0f64b4219e6d": "Up.computer could not save this approval, so the page stays blocked. Check that the disk is not full and its data folder is writable, then try again.",
+  "bd46c47feaca32ee": "Allow Up.computer in System Settings › Privacy & Security, then restart Up.computer.",
+  "22ebda96e6e5d30b": "Update track",
+  "46b970c9496d3d4c": "Nightly needs a manual install.",
+  "3a2003ac0bdfd97c": "Stable needs a manual install.",
+  "3878a27a2b97252c": "This Nightly build can't switch itself to Stable. To get Stable, wait for a Stable release newer than this build, download it from up.computer/download and install it in place of this app. Or switch the update track back to Nightly.",
+  "5ec09f61bc3454ee": "This Stable build can't switch itself to Nightly. To get Nightly, download the latest Nightly build from GitHub Releases and install it in place of this app. Or switch the update track back to Stable.",
+  "b674dfdf26f87242": "Open Download Page",
+  "a291a5433e79f44e": [
+    "Up.computer ",
+    [
+      "version"
+    ],
+    " is currently the newest version available."
+  ],
+  "6ead13cf41f2f9d7": "A new version of Up.computer is available.",
+  "14287963b0d81c17": [
+    "Up.computer ",
+    [
+      "version"
+    ],
+    " is available."
+  ],
+  "d1a9f9d5760715c5": [
+    "You're running Up.computer ",
+    [
+      "version"
+    ],
+    "."
+  ],
+  "ed316aad09d85b21": "A new version of Up.computer is already downloading.",
+  "0e015678aa38bde1": [
+    "Up.computer ",
+    [
+      "version"
+    ],
+    " is already downloading."
+  ],
+  "fa448100f589eef5": "A new version of Up.computer is ready to install.",
+  "73dcc00b9e30bb4d": [
+    "Up.computer ",
+    [
+      "version"
+    ],
+    " is ready to install."
+  ],
+  "d675a0816a6dfc18": "Up.computer will restart to install it. Any running tasks will be interrupted.",
+  "865ebed30481f475": "Up.computer will load this frontend at startup. Switch back anytime from View."
 }

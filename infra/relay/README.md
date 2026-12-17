@@ -56,20 +56,37 @@ Install dependencies from the repository root, then run relay-focused checks fro
 vp install
 cd infra/relay
 vp test run
-vp run typecheck
 ```
 
 To run a smaller test set while iterating:
 
 ```sh
-vp test run src/environments/EnvironmentLinker.test.ts
+vp test run stories/AuthAndLinking.story.ts
 ```
+
+Story suites (`stories/*.story.ts`) boot the real relay runtime (`src/runtime.ts`) via
+`testkit/story/Story.ts` against migrated in-memory Postgres (`PGlite`) and real SQLite
+`HookInboxStore`, faking only external boundaries (`IdentityProvider`, Cloudflare,
+APNs/FCM/T3 Chat/Axiom HTTP).
+
+To run the opt-in live E2E suite against a real deployed personal/preview stage (Cloudflare +
+PlanetScale + Clerk, hard-guarded against `prod`):
+
+```sh
+RELAY_LIVE_URL=https://relay-dev-$USER.<your-zone> CLERK_SECRET_KEY=sk_test_... \
+  vp run --filter t3code-relay test:live
+```
+
+Pass `RELAY_LIVE_CLERK_USER_ID` (required when `CLERK_SECRET_KEY` is a `sk_live_*` key, so live
+Clerk never receives ephemeral user create/delete webhooks) or `RELAY_LIVE_CLERK_TOKEN`. With a
+`sk_test_*` key, omitting both mints and deletes an ephemeral Clerk user. Set `RELAY_LIVE_DEPLOY=1`
+(with Alchemy stage env configured) to run a full Alchemy deploy → verify → destroy cycle
+(`NO_DESTROY=1` keeps the stage for debugging).
 
 Before considering a change complete, run the repository-wide checks from the root:
 
 ```sh
-vp check
-vp run typecheck
+vp run check
 ```
 
 Backend changes should include tests. Prefer testing the real business logic with external
@@ -93,6 +110,11 @@ adopts the configured API and tunnel DNS zones as retained Cloudflare resources.
 reference the production-owned zones. Up.computer serves the relay at `relay.up.computer` (API zone
 `up.computer`) and managed endpoints below `upconnect.dev`; see
 [UpComputer Connect setup](../../docs/operations/upcomputer-connect-setup.md).
+
+Secrets in the stack's Alchemy state are sealed with the KMS key from
+[`infra/state-key`](../state-key/README.md), so deploying or reading them needs AWS credentials
+allowed to use it: your AWS SSO session locally, and in CI the role named by each GitHub
+environment's `ALCHEMY_STATE_ROLE_ARN` variable.
 
 The `prod` Alchemy stage owns the retained PlanetScale database and is the shared hosted relay for
 stable and nightly clients. Up.computer runs it as `upcomputerrelay`, a single `PS_5` node on AWS

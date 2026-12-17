@@ -8,24 +8,12 @@ export type NativeHeaderScrollEdgeEffects = {
   readonly right: "hidden";
 };
 
-function nativeTopScrollEdgeEffect(
-  os: string,
-  _version: number | string,
-): NativeTopScrollEdgeEffect {
-  if (os !== "ios") {
-    return "automatic";
-  }
-
-  // Headers draw no background, so content fades softly under the glass items, never a hard bar.
-  return "soft";
-}
-
 export function nativeHeaderScrollEdgeEffects(
   os: string,
   version: number | string,
 ): NativeHeaderScrollEdgeEffects {
   return {
-    top: nativeTopScrollEdgeEffect(os, version),
+    top: os === "ios" && Number.parseInt(String(version), 10) >= 26 ? "soft" : "automatic",
     bottom: "hidden",
     left: "hidden",
     right: "hidden",
