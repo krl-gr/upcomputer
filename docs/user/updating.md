@@ -12,10 +12,10 @@ Choose **Update everything** under Updates in the sidebar's bell (web or desktop
 
 ## Switch between Stable and Nightly
 
-In the desktop app, change **Settings → About → Update track** to switch connected machines together.
+The desktop app does not move itself to the other track. To switch, pick the track in **Settings → About → Update track**, then install that track's app in place of this one: Nightly from the [Nightly releases](https://github.com/krl-gr/upcomputer/releases?q=nightly), Stable from [up.computer/download](https://up.computer/download/). The **Download** button beside the track opens the right page. Your threads and settings carry over.
 
+- Going from Nightly to Stable, wait for a Stable release newer than your Nightly build. An older Stable may not support the database the Nightly build already updated.
 - Moving a background service to an older Stable release requires running `up update --channel stable --allow-downgrade` on that host.
-- A switch is blocked if the machine's database has schema changes the target track doesn't support yet. macOS desktop apps must switch on that Mac.
 
 ## Continue threads after restarts
 
