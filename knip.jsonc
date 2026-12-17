@@ -131,6 +131,8 @@
         "test/fixtures/**/*.mjs",
         "src/extensionApi.ts!",
         "public/push-sw.js",
+        // Upstream's startup chunk budget. Our CI leaves it out until our build fits it.
+        "scripts/verify-eager-chunks.ts",
       ],
       // UI component modules are copied and adapted as cohesive sets. Keep their
       // named subcomponents even before they have callers; the file audit still

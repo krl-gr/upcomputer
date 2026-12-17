@@ -456,12 +456,7 @@ it.effect("times a turn's first model output and claims the first completed turn
       layer.pipe(
         Layer.provide(
           ProviderUsageAnalytics.layer.pipe(
-            Layer.provide(
-              Layer.mergeAll(
-                layerAnalyticsService,
-                ProviderRegistry.layerEmpty,
-              ),
-            ),
+            Layer.provide(Layer.mergeAll(layerAnalyticsService, ProviderRegistry.layerEmpty)),
           ),
         ),
       ),

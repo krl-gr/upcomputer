@@ -124,9 +124,7 @@ function IndexDraftLanding() {
       connected.includes(project.environmentId) ||
       (starting && project.environmentId === primary?.environmentId),
   );
-  const mostRecentProject = primaryPending
-    ? null
-    : (availableProject ?? recentProjects[0] ?? null);
+  const mostRecentProject = primaryPending ? null : (availableProject ?? recentProjects[0] ?? null);
   // UpComputer: with no projects yet, home is a chat without a project, the
   // draft New thread opens, instead of upstream's "add a project" hero.
   const scratchTarget =

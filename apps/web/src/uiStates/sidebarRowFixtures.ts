@@ -28,7 +28,6 @@ export const HOUR = 60 * MINUTE;
 const NOW = Date.now();
 export const at = (offsetMs: number) => DateTime.makeUnsafe(NOW + offsetMs);
 export const iso = (offsetMs: number) => new Date(NOW + offsetMs).toISOString();
-export const NOW_ISO = iso(0);
 
 const SCRATCH_ROOT = "/Users/me/.upcomputer/scratch";
 

@@ -1019,7 +1019,9 @@ export const SETTINGS_SEARCH_ITEMS = [
         msg(
           "proactive automatically open subagents agents diff pull request pr right panel agent completion",
         ),
-        msg("proactive automatically open subagents agents diff changes right panel agent completion"),
+        msg(
+          "proactive automatically open subagents agents diff changes right panel agent completion",
+        ),
       );
     },
   },

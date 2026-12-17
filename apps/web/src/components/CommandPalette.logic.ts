@@ -541,11 +541,7 @@ export function buildThreadActionItems<TThread extends BuildThreadActionItemsThr
         searchTerms: [thread.title],
         // The shell itself keys the subject cache, so a copy would rebuild it every time.
         threadSearch: withoutHiddenPullRequests(
-          threadSearchSubject(
-            thread,
-            searchableProjectTitle,
-            input.environmentLabelOf?.(thread),
-          ),
+          threadSearchSubject(thread, searchableProjectTitle, input.environmentLabelOf?.(thread)),
         ),
         title: thread.title,
         description,

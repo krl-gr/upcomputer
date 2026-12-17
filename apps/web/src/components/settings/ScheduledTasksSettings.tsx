@@ -787,7 +787,10 @@ function ScheduledTaskEnvironmentSection({
             description={gt`Reconnect ${{ environment: environment.label }} to view its scheduled prompts.`}
           />
         ) : tasksQuery.error ? (
-          <SettingsRow title={gt`Could not load scheduled prompts`} description={tasksQuery.error} />
+          <SettingsRow
+            title={gt`Could not load scheduled prompts`}
+            description={tasksQuery.error}
+          />
         ) : !tasks ? (
           <ScheduledTaskRowsSkeleton />
         ) : (

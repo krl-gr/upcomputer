@@ -268,7 +268,10 @@ export const layer = Layer.effect(
         const orphanPid =
           run.runningDistro !== undefined
             ? null
-            : yield* DesktopOrphanedBackend.findOrphanedBackend(environment.stateDir, process.execPath);
+            : yield* DesktopOrphanedBackend.findOrphanedBackend(
+                environment.stateDir,
+                process.execPath,
+              );
         if (orphanPid === null) {
           const message =
             run.runningDistro === undefined
@@ -279,7 +282,10 @@ export const layer = Layer.effect(
                   environment.baseDir,
                 )
               : DesktopHomeOwner.unknownHomeOwnerMessage(run.wslT3Home ?? null);
-          yield* electronDialog.showErrorBox(m(msg("This Up.computer home is unavailable")), message);
+          yield* electronDialog.showErrorBox(
+            m(msg("This Up.computer home is unavailable")),
+            message,
+          );
           return yield* electronApp.quit;
         }
         const { response } = yield* electronDialog
