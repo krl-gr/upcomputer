@@ -1,0 +1,16 @@
+<!--
+  The install permissions are not declared here: app.config.upcomputer.ts adds them to the
+  GitHub APK only. A Google Play build leaves them out (Play forbids self-updates), and then
+  isSupported() is false and the app must use Play's In-App Updates instead.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <receiver android:name=".InstallStatusReceiver" android:exported="false" />
+    <!-- Exported so the system delivers MY_PACKAGE_REPLACED; only the system may send that action. -->
+    <receiver android:name=".PackageReplacedReceiver" android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+      </intent-filter>
+    </receiver>
+  </application>
+</manifest>

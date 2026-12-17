@@ -11,6 +11,9 @@ vi.mock("../../scripts/lib/public-config.ts", () => ({
     ...(process.env.T3CODE_MOBILE_BUILD_NUMBER
       ? { T3CODE_MOBILE_BUILD_NUMBER: process.env.T3CODE_MOBILE_BUILD_NUMBER }
       : {}),
+    ...(process.env.T3CODE_ANDROID_DISTRIBUTION
+      ? { T3CODE_ANDROID_DISTRIBUTION: process.env.T3CODE_ANDROID_DISTRIBUTION }
+      : {}),
     ...(process.env.T3CODE_ANDROID_GOOGLE_SERVICES_FILE
       ? { T3CODE_ANDROID_GOOGLE_SERVICES_FILE: process.env.T3CODE_ANDROID_GOOGLE_SERVICES_FILE }
       : {}),
@@ -119,4 +122,21 @@ it("numbers iPhone and Android builds from T3CODE_MOBILE_BUILD_NUMBER", async ()
   expect([numbered.ios?.buildNumber, numbered.android?.versionCode]).toEqual(["482970", 482970]);
   vi.stubEnv("T3CODE_MOBILE_BUILD_NUMBER", "48.2");
   await expect(loadConfig("production")).rejects.toThrow(/positive integer/);
+});
+
+// Google Play forbids self-updates, so a Play build must not declare the install permissions.
+it("declares the APK self-update permissions except in a Play build", async () => {
+  const permissions = [
+    "android.permission.REQUEST_INSTALL_PACKAGES",
+    "android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION",
+  ];
+  const github = await loadConfig("production");
+  expect(github.android?.permissions).toEqual(expect.arrayContaining(permissions));
+  expect(github.android?.blockedPermissions).not.toEqual(expect.arrayContaining(permissions));
+  vi.stubEnv("T3CODE_ANDROID_DISTRIBUTION", "play");
+  const play = await loadConfig("production");
+  expect(play.android?.permissions ?? []).not.toEqual(expect.arrayContaining(permissions));
+  expect(play.android?.blockedPermissions).toEqual(expect.arrayContaining(permissions));
+  vi.stubEnv("T3CODE_ANDROID_DISTRIBUTION", "fdroid");
+  await expect(loadConfig("production")).rejects.toThrow(/github or play/);
 });
