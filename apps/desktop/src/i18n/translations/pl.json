@@ -1,134 +1,35 @@
 {
-  "a296e790f9a214aa": [
-    "Przełączyć na ",
-    [
-      "requestedApp"
-    ],
-    "?"
-  ],
+  "a296e790f9a214aa": ["Przełączyć na ", ["requestedApp"], "?"],
   "0ce4afa127b42905": [
     "Przełączenie zamknie ",
-    [
-      "runningApp"
-    ],
+    ["runningApp"],
     ". Polecenia w lokalnych terminalach zostaną zatrzymane, a uruchomieni agenci mogą zostać przerwani."
   ],
-  "ca6445ddae9080f7": [
-    "Przełącz na ",
-    [
-      "requestedApp"
-    ]
-  ],
-  "a1f25b9eb19f653d": [
-    "Nie można przełączyć na ",
-    [
-      "requestedApp"
-    ]
-  ],
+  "ca6445ddae9080f7": ["Przełącz na ", ["requestedApp"]],
+  "a1f25b9eb19f653d": ["Nie można przełączyć na ", ["requestedApp"]],
   "e596d72661bcd5cc": "Sprawdź, czy aplikacja jest nadal zainstalowana i czy masz uprawnienia do jej otwarcia.",
   "bc6141a0927f0417": [
     "Po tym komunikacie nastąpi zamknięcie ",
-    [
-      "runningApp"
-    ],
+    ["runningApp"],
     ". Aby kontynuować, otwórz ",
-    [
-      "requestedApp"
-    ],
+    ["requestedApp"],
     " samodzielnie."
   ],
   "be9c862bf6362cf6": "Podaj pełną ścieżkę do folderu kompilacji z plikiem index.html.",
   "2fcf62b16083c240": "Nie udało się zapisać wyboru interfejsu",
   "e65bbe9fcd576a10": "OK",
   "0d4569fb5cff90e0": "Sprawdzanie, czy jest nowsza wersja…",
-  "be924a534cb8ecc5": [
-    "Wersja ",
-    [
-      "version"
-    ],
-    " jest dostępna. Może zawierać poprawkę."
-  ],
-  "72dea87608e4858d": [
-    "Zaktualizuj do wersji ",
-    [
-      "version"
-    ]
-  ],
-  "6c20f0e321c37953": [
-    "Pobieranie wersji ",
-    [
-      "version"
-    ],
-    "."
-  ],
-  "c94fd55a1205c79a": [
-    "Pobieranie wersji ",
-    [
-      "version"
-    ],
-    " (",
-    [
-      "percent"
-    ],
-    "%)."
-  ],
+  "be924a534cb8ecc5": ["Wersja ", ["version"], " jest dostępna. Może zawierać poprawkę."],
+  "72dea87608e4858d": ["Zaktualizuj do wersji ", ["version"]],
+  "6c20f0e321c37953": ["Pobieranie wersji ", ["version"], "."],
+  "c94fd55a1205c79a": ["Pobieranie wersji ", ["version"], " (", ["percent"], "%)."],
   "542df728e6d87def": "Sprawdź dostępne aktualizacje na stronie wydań.",
   "c53bda742e62e95f": "Otwórz stronę wydań",
-  "1b72f23fba113a64": "Ta wersja T3 Code nie obsługuje historii migracji bazy danych. Użyj wersji, która ostatnio zapisała dane w tej bazie, lub zainstaluj zgodną aktualizację.",
   "2a1bb6d6e945a5e9": "Skopiuj szczegóły",
   "36376190a4b2e0fa": "Zakończ",
   "8ac85f6f6b935f15": "Serwer nie zwrócił żadnych komunikatów.",
-  "4b99117c06a10209": [
-    "Wersja ",
-    [
-      "version"
-    ],
-    ". Dzienniki: ",
-    [
-      "logDir"
-    ]
-  ],
-  "f0c0472d40ded9c8": [
-    "Inny serwer T3 Code, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `t3 update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `t3 service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `t3 service install` z aktualnego interfejsu CLI. Użyj `npx t3@latest`, jeśli polecenie `t3` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `",
-    [
-      "flag"
-    ],
-    "`. Następnie otwórz T3 Code ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
-  ],
-  "da633553704329ef": [
-    "Usługa w tle T3 Code korzysta z tego katalogu domowego T3 (PID ",
-    [
-      "pid"
-    ],
-    ", port ",
-    [
-      "port"
-    ],
-    ", wersja ",
-    [
-      "version"
-    ],
-    "). Zatrzymaj ją poleceniem `",
-    [
-      "command"
-    ],
-    "`, a następnie otwórz T3 Code ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
-  ],
-  "8d2a42527fff502b": [
-    "Usługa w tle T3 Code korzysta z tego katalogu domowego T3 (PID ",
-    [
-      "pid"
-    ],
-    ", port ",
-    [
-      "port"
-    ],
-    "). Zatrzymaj ją poleceniem `",
-    [
-      "command"
-    ],
-    "`, a następnie otwórz T3 Code ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
-  ],
+  "1487e91b42c0be12": "Ta wersja Up.computer nie obsługuje historii migracji bazy danych. Użyj wersji, która ostatnio zapisała dane w tej bazie, lub zainstaluj zgodną aktualizację.",
+  "4b99117c06a10209": ["Wersja ", ["version"], ". Dzienniki: ", ["logDir"]],
   "8d0e24a49eef1cd1": "Sprawdź serwer deweloperski i spróbuj ponownie.",
   "84da4a267b180590": "Zbuduj aplikację webową do tego folderu. Okno przeładuje się, gdy pojawi się index.html.",
   "248cca9d2ff58753": "Własny frontend jest niedostępny",
@@ -141,111 +42,35 @@
   "8930286b4c6e67d8": "Tego certyfikatu nie wydał żaden zaufany urząd.",
   "fafa28a9a0c86ad8": "Ten certyfikat nie jest przeznaczony dla tego adresu.",
   "534feb3050ddeb82": "Ten certyfikat wygasł albo jeszcze nie obowiązuje.",
-  "b5c3a0e2519a5be0": [
-    [
-      "origin"
-    ],
-    " chce korzystać z Twojej kamery i mikrofonu"
-  ],
-  "b1ae3d5ae4066f18": [
-    [
-      "origin"
-    ],
-    " chce korzystać z Twojego mikrofonu"
-  ],
-  "fae6dfa023d0a4a4": [
-    [
-      "origin"
-    ],
-    " chce korzystać z Twojej kamery"
-  ],
+  "b5c3a0e2519a5be0": [["origin"], " chce korzystać z Twojej kamery i mikrofonu"],
+  "b1ae3d5ae4066f18": [["origin"], " chce korzystać z Twojego mikrofonu"],
+  "fae6dfa023d0a4a4": [["origin"], " chce korzystać z Twojej kamery"],
   "c345d00924a92be1": "Otwórz",
   "744985ab3a0d1e4e": "Anuluj",
-  "7fbe6d61df6b59b8": [
-    "Otworzyć ten link ",
-    [
-      "protocol"
-    ],
-    "?"
-  ],
-  "e2bde7802b0fb8b2": [
-    "Strona w przeglądarce chce otworzyć inną aplikację:\n\n",
-    [
-      "url"
-    ]
-  ],
+  "7fbe6d61df6b59b8": ["Otworzyć ten link ", ["protocol"], "?"],
+  "e2bde7802b0fb8b2": ["Strona w przeglądarce chce otworzyć inną aplikację:\n\n", ["url"]],
   "c4e4ae0b8fe1b147": "Zaufaj i zapamiętaj",
-  "1c99bdb4ea717497": [
-    [
-      "host"
-    ],
-    " używa niezaufanego certyfikatu"
-  ],
-  "cf80c5ce72c27154": [
-    "Wydany dla: ",
-    [
-      "name"
-    ]
-  ],
-  "b6276c40af82225c": [
-    "Wydany przez: ",
-    [
-      "name"
-    ]
-  ],
-  "d6aea91e5a2a33c0": [
-    "Ważność: ",
-    [
-      "start"
-    ],
-    " – ",
-    [
-      "end"
-    ]
-  ],
-  "b6885e2f5a4dda1a": [
-    "Odcisk: ",
-    [
-      "fingerprint"
-    ]
-  ],
+  "1c99bdb4ea717497": [["host"], " używa niezaufanego certyfikatu"],
+  "cf80c5ce72c27154": ["Wydany dla: ", ["name"]],
+  "b6276c40af82225c": ["Wydany przez: ", ["name"]],
+  "d6aea91e5a2a33c0": ["Ważność: ", ["start"], " – ", ["end"]],
+  "b6885e2f5a4dda1a": ["Odcisk: ", ["fingerprint"]],
   "adb80c5e0028772a": "Zaufaj, tylko jeśli wiesz, że ten certyfikat należy do tej witryny. Wyczyszczenie plików cookie tego profilu przeglądarki spowoduje utratę zaufania.",
-  "08b5d738539b7463": [
-    "Nie udało się oznaczyć certyfikatu dla ",
-    [
-      "host"
-    ],
-    " jako zaufanego"
-  ],
+  "08b5d738539b7463": ["Nie udało się oznaczyć certyfikatu dla ", ["host"], " jako zaufanego"],
   "68efd8afc5acda41": "Zezwól",
   "b99b41c2bbd45a69": "Zablokuj",
-  "50f30c68d9047924": [
-    [
-      "origin"
-    ],
-    " chce poznać Twoją lokalizację"
-  ],
-  "d2531b5fc19c58b3": [
-    [
-      "origin"
-    ],
-    " chce zobaczyć tekst i obrazy skopiowane do schowka"
-  ],
+  "50f30c68d9047924": [["origin"], " chce poznać Twoją lokalizację"],
+  "d2531b5fc19c58b3": [["origin"], " chce zobaczyć tekst i obrazy skopiowane do schowka"],
   "3dc72d36f773ee32": "Opuść",
   "21da1557b49dac2b": "Zostań",
   "91e43e48467582a4": "Opuścić tę stronę?",
   "024cc23f99870bbd": "Wprowadzone zmiany mogą nie zostać zapisane.",
-  "2605288cfd106cc8": [
-    "Podgląd · ",
-    [
-      "title"
-    ]
-  ],
+  "2605288cfd106cc8": ["Podgląd · ", ["title"]],
   "5fc83e63e028cfed": "Podgląd w przeglądarce",
   "9a977b37cce7d9ea": "Klucz dostępu bez nazwy",
   "8cfcc2b2943aae3e": "Wybierz klucz dostępu",
   "1cf3eda3c00343a1": "Jeśli plik AppImage został rozpakowany, zmień cel skrótu na oryginalny plik AppImage lub zainstaluj pakiet .deb w Ubuntu lub Debianie. Jeśli do instalacji użyto menedżera pakietów, użyj go też do aktualizacji.",
-  "936b24e87270b744": "Nightly",
+  "936b24e87270b744": "Nocna",
   "e0b83984bb26f730": "Stabilna",
   "401d077e95c45668": "Masz najnowszą wersję!",
   "bc180ba81f137d59": "Dostępna aktualizacja",
@@ -258,49 +83,26 @@
   "fd5639b545281ae6": "Nie można sprawdzić aktualizacji.",
   "e370358afa225f8f": [
     "Ta kompilacja ",
-    [
-      "build"
-    ],
+    ["build"],
     " nie może samodzielnie zaktualizować się z kanału ",
-    [
-      "saved"
-    ],
+    ["saved"],
     ". Przełącz kanał aktualizacji z powrotem na ",
-    [
-      "build"
-    ],
+    ["build"],
     " albo użyj opcji Przejrzyj obok ustawienia Kanał aktualizacji, aby ponowić przełączenie na ",
-    [
-      "saved"
-    ],
+    ["saved"],
     "."
   ],
   "1f5f812f6dfbddce": "Wystąpił nieznany błąd. Spróbuj ponownie później.",
   "21f3082feec7a4a3": "Aktualizacje niedostępne",
   "f50c240922fc42a6": "Automatyczne aktualizacje są obecnie niedostępne.",
-  "461d2709ee66419a": [
-    "O aplikacji ",
-    [
-      "appName"
-    ]
-  ],
+  "461d2709ee66419a": ["O aplikacji ", ["appName"]],
   "7899be6b2ab267c9": "Sprawdź aktualizacje...",
   "87111169e6f002e4": "Ustawienia...",
   "4a68edd86ac8138e": "Usługi",
-  "ea5807311cde5ccb": [
-    "Ukryj ",
-    [
-      "appName"
-    ]
-  ],
+  "ea5807311cde5ccb": ["Ukryj ", ["appName"]],
   "ed6261c81e85b1be": "Ukryj pozostałe",
   "683ee862a8f20cb3": "Pokaż wszystkie",
-  "3b81d07d6c446645": [
-    "Zakończ ",
-    [
-      "appName"
-    ]
-  ],
+  "3b81d07d6c446645": ["Zakończ ", ["appName"]],
   "0d91c5bf1f88e860": "Plik",
   "3d4f5cfdfbc1ee83": "Zamknij narzędzia deweloperskie",
   "2fc9e196cf9b50a6": "Zamknij okno",
@@ -358,126 +160,79 @@
   "387fc76d5a69dd0f": "Nie udało się uruchomić Up.computer",
   "5f78375b944120c7": [
     "Nie udało się uruchomić Up.computer",
-    [
-      "reason"
-    ],
+    ["reason"],
     ". Zainstaluj ponownie najnowszą wersję, a jeśli to nie pomoże, wyślij nam dziennik z folderu ",
-    [
-      "logDir"
-    ],
+    ["logDir"],
     ".\n\nKrok: ",
-    [
-      "stage"
-    ]
+    ["stage"]
   ],
   "79071b2dcf22fd93": [
     "Nie udało się uruchomić Up.computer",
-    [
-      "reason"
-    ],
+    ["reason"],
     ". Zainstaluj ponownie najnowszą wersję, a jeśli to nie pomoże, wyślij nam dziennik.\n\nKrok: ",
-    [
-      "stage"
-    ]
+    ["stage"]
   ],
   "6ef34e4975bbe3d8": "Ten katalog domowy Up.computer jest niedostępny",
   "b229593917579f7e": "Wpisz główny URL działającego serwera deweloperskiego Up.computer na tym urządzeniu, w sieci LAN lub w twoim tailnecie.",
-  "682a0000ab89af51": [
-    "Pobieranie wersji ",
-    [
-      "version"
-    ],
-    ". Up.computer uruchomi się ponownie po zakończeniu pobierania."
-  ],
-  "b3db5f396a6b9fbb": [
-    "Pobieranie wersji ",
-    [
-      "version"
-    ],
-    " (",
-    [
-      "percent"
-    ],
-    "%). Up.computer uruchomi się ponownie po zakończeniu pobierania."
-  ],
   "93c549f4843756b5": "Zarządzana zasada Twojej organizacji zablokowała uruchomienie Up.computer. Przekaż poniższe szczegóły administratorowi IT.",
   "1aaa751d394564a6": "Nie udało się uruchomić Up.computer",
   "8066cd5c0881cbf7": [
     "Wersja ",
-    [
-      "version"
-    ],
+    ["version"],
     ". Up.computer spróbuje ponownie w tle. Dzienniki: ",
-    [
-      "logDir"
-    ]
+    ["logDir"]
   ],
   "b3b32bfa7854fcce": "WSL jest niedostępny",
   "828925a7162b3b02": [
     "Nie udało się uruchomić Up.computer w WSL (",
-    [
-      "reason"
-    ],
+    ["reason"],
     "), więc przy tym uruchomieniu działa w systemie Windows. Przy następnym starcie aplikacji ponownie spróbuje użyć WSL."
   ],
   "9eb32f42d444bf4e": [
     "Nie udało się uruchomić Up.computer w WSL (",
-    [
-      "reason"
-    ],
+    ["reason"],
     "), więc na razie działa w systemie Windows. Napraw WSL, a potem włącz go ponownie w Ustawienia > Udostępnianie i dostęp."
   ],
   "c7f566784f6856e2": "Inny serwer Up.computer, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `up update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `up service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `up service install` z aktualnego interfejsu CLI. Użyj `npx t3@latest`, jeśli polecenie `t3` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `--base-dir` z katalogiem domowym Up.computer usługi. Następnie otwórz Up.computer ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem.",
-  "6021973dd6f6f9cd": [
-    "Usługa w tle Up.computer korzysta z tego katalogu domowego Up.computer (PID ",
-    [
-      "pid"
-    ],
-    ", port ",
-    [
-      "port"
-    ],
-    ", wersja ",
-    [
-      "version"
-    ],
-    "). Zatrzymaj ją poleceniem `up service uninstall`, przekazując `--base-dir` z tym katalogiem domowym Up.computer, a następnie otwórz Up.computer ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
+  "b8433025363fd0c9": [
+    "Inny serwer Up.computer, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `up update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `up service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `up service install` z aktualnego interfejsu CLI. Użyj `npx t3@latest`, jeśli polecenie `t3` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `",
+    ["flag"],
+    "`. Następnie otwórz Up.computer ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
   ],
-  "94b3ee73e0dc0c8d": [
+  "dc351e2f4c4cba1d": [
     "Usługa w tle Up.computer korzysta z tego katalogu domowego Up.computer (PID ",
-    [
-      "pid"
-    ],
+    ["pid"],
     ", port ",
-    [
-      "port"
-    ],
-    "). Zatrzymaj ją poleceniem `up service uninstall`, przekazując `--base-dir` z tym katalogiem domowym Up.computer, a następnie otwórz Up.computer ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
+    ["port"],
+    ", wersja ",
+    ["version"],
+    "). Zatrzymaj ją poleceniem `",
+    ["command"],
+    "`, a następnie otwórz Up.computer ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
+  ],
+  "f49bf5f39079a9a5": [
+    "Usługa w tle Up.computer korzysta z tego katalogu domowego Up.computer (PID ",
+    ["pid"],
+    ", port ",
+    ["port"],
+    "). Zatrzymaj ją poleceniem `",
+    ["command"],
+    "`, a następnie otwórz Up.computer ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
   ],
   "844dfef7a6333852": [
     "Inny serwer Up.computer (na przykład `up serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego Up.computer (PID ",
-    [
-      "pid"
-    ],
+    ["pid"],
     ", port ",
-    [
-      "port"
-    ],
+    ["port"],
     ", wersja ",
-    [
-      "version"
-    ],
+    ["version"],
     "). Jeśli aplikacja Up.computer na innym komputerze uruchomiła go przez SSH, ta aplikacja zrestartuje go ponownie: usuń lub rozłącz tam to środowisko SSH albo zamknij tę aplikację. Następnie zatrzymaj serwer i otwórz Up.computer ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
   ],
   "a8369cb8c20b17e9": [
     "Inny serwer Up.computer (na przykład `up serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego Up.computer (PID ",
-    [
-      "pid"
-    ],
+    ["pid"],
     ", port ",
-    [
-      "port"
-    ],
+    ["port"],
     "). Jeśli aplikacja Up.computer na innym komputerze uruchomiła go przez SSH, ta aplikacja zrestartuje go ponownie: usuń lub rozłącz tam to środowisko SSH albo zamknij tę aplikację. Następnie zatrzymaj serwer i otwórz Up.computer ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
   ],
   "5aecbfaa61ca2daf": "↑ Przeciągnij Up.computer na powyższą listę",
@@ -493,44 +248,14 @@
   "3878a27a2b97252c": "Ta nocna kompilacja nie może sama przejść na kanał stabilny. Aby korzystać z wersji stabilnej, poczekaj na stabilne wydanie nowsze niż ta kompilacja, pobierz je z up.computer/download i zainstaluj zamiast tej aplikacji. Możesz też przełączyć kanał aktualizacji z powrotem na Nocna.",
   "5ec09f61bc3454ee": "Ta stabilna kompilacja nie może sama przejść na kanał nocny. Aby korzystać z wersji nocnej, pobierz najnowszą kompilację nocną z GitHub Releases i zainstaluj ją zamiast tej aplikacji. Możesz też przełączyć kanał aktualizacji z powrotem na Stabilna.",
   "b674dfdf26f87242": "Otwórz stronę pobierania",
-  "a291a5433e79f44e": [
-    "Up.computer ",
-    [
-      "version"
-    ],
-    " to obecnie najnowsza dostępna wersja."
-  ],
+  "a291a5433e79f44e": ["Up.computer ", ["version"], " to obecnie najnowsza dostępna wersja."],
   "6ead13cf41f2f9d7": "Dostępna jest nowa wersja Up.computer.",
-  "14287963b0d81c17": [
-    "Dostępny jest Up.computer ",
-    [
-      "version"
-    ],
-    "."
-  ],
-  "d1a9f9d5760715c5": [
-    "Korzystasz z Up.computer ",
-    [
-      "version"
-    ],
-    "."
-  ],
+  "14287963b0d81c17": ["Dostępny jest Up.computer ", ["version"], "."],
+  "d1a9f9d5760715c5": ["Korzystasz z Up.computer ", ["version"], "."],
   "ed316aad09d85b21": "Nowa wersja Up.computer już się pobiera.",
-  "0e015678aa38bde1": [
-    "Up.computer ",
-    [
-      "version"
-    ],
-    " już się pobiera."
-  ],
+  "0e015678aa38bde1": ["Up.computer ", ["version"], " już się pobiera."],
   "fa448100f589eef5": "Nowa wersja Up.computer jest gotowa do instalacji.",
-  "73dcc00b9e30bb4d": [
-    "Up.computer ",
-    [
-      "version"
-    ],
-    " jest gotowy do instalacji."
-  ],
+  "73dcc00b9e30bb4d": ["Up.computer ", ["version"], " jest gotowy do instalacji."],
   "d675a0816a6dfc18": "Up.computer uruchomi się ponownie, aby ją zainstalować. Wszystkie uruchomione zadania zostaną przerwane.",
   "865ebed30481f475": "Up.computer wczyta ten frontend przy uruchomieniu. W każdej chwili możesz wrócić z menu Widok."
 }
