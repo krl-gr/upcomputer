@@ -58,7 +58,7 @@ import * as Option from "effect/Option";
 import { BackgroundNotices } from "../../../../apps/server/src/extensionApi.ts";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
-import { SqlError } from "effect/sql/SqlError";
+import * as SqlError from "effect/sql/SqlError";
 import * as SqlSchema from "effect/sql/SqlSchema";
 
 import {
@@ -473,7 +473,7 @@ const makeTaskRepository = Effect.gen(function* () {
       return result;
     },
     Effect.mapError((cause) =>
-      cause instanceof SqlError
+      SqlError.isSqlError(cause)
         ? toTaskPersistenceSqlError("TaskRepository.transaction")(cause)
         : cause,
     ),

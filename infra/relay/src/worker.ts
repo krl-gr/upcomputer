@@ -28,9 +28,6 @@ import {
   MANAGED_ENDPOINT_ZONE_OWNER_STAGE,
   RELAY_WORKER_OBSERVABILITY,
 } from "./deploymentConfig.ts";
-import * as WebCrypto from "./WebCrypto.ts";
-import * as WebPushClient from "./agentActivity/WebPushClient.ts";
-import * as WebPushDeliveries from "./agentActivity/WebPushDeliveries.ts";
 import * as WebPushDeliveryQueueConsumer from "./agentActivity/WebPushDeliveryQueueConsumer.ts";
 import * as WebPushDeliveryQueueSender from "./agentActivity/WebPushDeliveryQueueSender.ts";
 import * as HostRequests from "./environments/HostRequests.ts";
@@ -373,28 +370,14 @@ export const layer = Api.make(
           layerApnsQueueSender,
           layerFcmQueueSender,
           layerTunnelReleaseQueueSender,
-        ),
-      ),
-      // Browsers (web push) get their deliveries through their own queue.
-      Layer.provideMerge(
-        WebPushDeliveries.layer.pipe(
-          Layer.provide(
-            Layer.succeed(WebPushDeliveryQueueSender.WebPushDeliveryQueueSender, {
-              send: Effect.fn("WebPushDeliveryQueueSender.send")(
-                function* (body) {
-                  return yield* webPushDeliveryQueueSender.send(body);
-                },
-                Effect.provideService(Alchemy.RuntimeContext, alchemyRuntimeContext),
-              ),
-            }),
-          ),
-          Layer.provideMerge(
-            WebPushClient.layer.pipe(
-              Layer.provide(
-                Layer.succeed(WebCrypto.WebCrypto, { subtle: globalThis.crypto.subtle }),
-              ),
+          Layer.succeed(WebPushDeliveryQueueSender.WebPushDeliveryQueueSender, {
+            send: Effect.fn("WebPushDeliveryQueueSender.send")(
+              function* (body) {
+                return yield* webPushDeliveryQueueSender.send(body);
+              },
+              Effect.provideService(Alchemy.RuntimeContext, alchemyRuntimeContext),
             ),
-          ),
+          }),
         ),
       ),
       Layer.provideMerge(IdentityProvider.layerClerk),

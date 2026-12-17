@@ -587,8 +587,8 @@ function fakeThreads() {
   return { service, calls, endRun, seedRun };
 }
 
-async function withScheduler(
-  use: (harness: Harness) => Effect.Effect<void, unknown, SqlClient.SqlClient | TaskRepository>,
+async function withScheduler<E>(
+  use: (harness: Harness) => Effect.Effect<void, E, SqlClient.SqlClient | TaskRepository>,
   legacy?: (db: NodeSqlite.DatabaseSync) => void,
   /** Wraps the scheduler's repository, e.g. to pause a call and force an interleaving. */
   wrapRepository?: (repository: TaskRepositoryShape) => TaskRepositoryShape,
@@ -637,11 +637,7 @@ async function withScheduler(
   );
 }
 
-const waitFor = <A>(
-  label: string,
-  probe: Effect.Effect<A | undefined, unknown>,
-  timeoutMs = 4_000,
-) =>
+const waitFor = <A, E>(label: string, probe: Effect.Effect<A | undefined, E>, timeoutMs = 4_000) =>
   Effect.gen(function* () {
     const deadline = Date.now() + timeoutMs;
     while (Date.now() < deadline) {

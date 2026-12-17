@@ -180,7 +180,7 @@ const handoffFrom = <A, E>(
     Layer.provide(
       BackgroundPolicy.layer.pipe(
         Layer.provide(HostPowerMonitor.layer),
-        Layer.provide(DesktopTelemetryReceiver.layer),
+        Layer.provide(DesktopTelemetryReceiver.layerTest()),
       ),
     ),
     Layer.provide(layerWithSetupRecorder),

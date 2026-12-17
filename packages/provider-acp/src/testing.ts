@@ -209,7 +209,10 @@ function promptTextOf(payload: Omit<EffectAcpSchema.PromptRequest, "sessionId">)
   return payload.prompt.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("\n");
 }
 
-export interface FakeAcpRuntimeAttachment extends Partial<AcpAdapterRuntimeInput> {
+// Our adapter input's linked folders are optional without `undefined`; the fake also takes undefined.
+export interface FakeAcpRuntimeAttachment extends Partial<
+  Omit<AcpAdapterRuntimeInput, "additionalDirectories">
+> {
   readonly additionalDirectories?: ReadonlyArray<string> | undefined;
   readonly resumeMethod?: "load" | "resume" | undefined;
 }

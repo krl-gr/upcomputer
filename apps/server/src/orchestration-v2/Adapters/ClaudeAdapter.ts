@@ -132,7 +132,6 @@ import {
   type OrchestrationV2ExecutionNode,
   type OrchestrationV2ProviderFailure,
   OrchestrationV2ProviderGoal,
-  type OrchestrationV2ProviderMcpFailureReason,
   type OrchestrationV2ProviderMcpStatus,
   providerMcpStatusEqual,
   type OrchestrationV2PlanArtifact,
@@ -319,6 +318,7 @@ import {
   type ClaudeFlagSettings,
   type ClaudePermissionRule,
   type ClaudeQueryRunnerLayerEnv,
+  type ClaudeT3McpRegistration,
 } from "./ClaudeAdapterSupport.ts";
 import {
   ClaudeBypassSettings,
@@ -345,6 +345,7 @@ export {
   type ClaudeAgentSdkSessionForkInput,
   type ClaudeAgentSdkSubagentLookupInput,
   type ClaudePermissionRule,
+  type ClaudeT3McpRegistration,
 };
 
 const CLAUDE_AGENT_SDK_QUERY_PROTOCOL = "claude-agent-sdk.query" as const;
@@ -875,11 +876,6 @@ function isClaudeAgentSdkQueryToolList(
   tools: ClaudeAgentSdkQueryTools,
 ): tools is ClaudeAgentSdkQueryToolList {
   return Array.isArray(tools);
-}
-
-export interface ClaudeT3McpRegistration {
-  readonly outcome: "attached" | "failed" | "timeout";
-  readonly reason?: OrchestrationV2ProviderMcpFailureReason;
 }
 
 /** One entry of init's `mcp_servers` or of `mcpServerStatus()`. */
@@ -7929,7 +7925,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
 
         // A server that drops mid-turn shows in the next init only after the user
         // has sent another message, so each turn's result asks for the list too.
-        const probeMcpStatus = Effect.fn("ClaudeAdapterV2.probeMcpStatus")(function* (
+        const probeMcpStatus = Effect.fn("ClaudeAdapter.probeMcpStatus")(function* (
           querySession: ClaudeAgentSdkQuerySession,
         ) {
           if ((yield* Ref.get(mcpStatus))?.t3 === undefined) return;

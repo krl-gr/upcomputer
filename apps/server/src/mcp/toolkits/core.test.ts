@@ -34,7 +34,6 @@ import { McpSchema, McpServer } from "effect/ai";
 
 import * as McpToolkitSupport from "../../../testkit/McpToolkitSupport.ts";
 import * as AssetSigner from "../../assets/AssetSigner.ts";
-import * as ServerSecretStore from "../../auth/ServerSecretStore.ts";
 import * as ServerConfig from "../../config.ts";
 import { CodexProviderCapabilities } from "../../orchestration-v2/Adapters/CodexAdapterSupport.ts";
 import * as EffectWorker from "../../orchestration-v2/EffectWorker.ts";
@@ -1315,7 +1314,10 @@ it.effect.each([
         arguments: { threadId: sendTargetId, message: "See the file.", attachments: [stored] },
       })
       .pipe(
-        Effect.provideService(McpInvocationContext.McpInvocationContext, scope),
+        Effect.provideService(
+          McpInvocationContext.McpInvocationContext,
+          clientScope("full-access"),
+        ),
         Effect.provideService(McpSchema.McpServerClient, client),
       );
     expect(declaredFailure(result)).toEqual(reply);
@@ -1323,27 +1325,22 @@ it.effect.each([
     Effect.provide(
       McpHttpServer.layerAttachmentToolkit.pipe(
         Layer.provideMerge(McpHttpServer.layerInProcessMcpServer),
-        Layer.provide(
-          Layer.mock(ThreadManagement.ThreadManagementService)({
-            getThreadShell: (id) => Effect.succeed(McpToolAccessTestkit.liveThreadShell(id)),
-            getProjectThreadRecords: () =>
-              Effect.succeed({
-                ...McpToolAccessTestkit.idleThreadProjection(
-                  McpToolAccessTestkit.liveThreadShell(sendTargetId),
-                ),
-                messages: [{ attachments: [stored] }],
-              } as never),
-            sendToThread: () => Effect.fail(refusal),
+        Layer.provide(AssetSigner.layer),
+        Layer.provideMerge(
+          layerCoreSupport({
+            seedThreads: [McpToolAccessTestkit.liveThreadShell(sendTargetId)],
+            wrapThreads: () => ({
+              getProjectThreadRecords: () =>
+                Effect.succeed({
+                  ...McpToolAccessTestkit.idleThreadProjection(
+                    McpToolAccessTestkit.liveThreadShell(sendTargetId),
+                  ),
+                  messages: [{ attachments: [stored] }],
+                } as never),
+              sendToThread: () => Effect.fail(refusal),
+            }),
           }),
         ),
-        Layer.provide(AssetSigner.layer.pipe(Layer.provideMerge(ServerSecretStore.layer))),
-        Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "t3-mcp-attachment-" })),
-        Layer.provide(
-          DocumentText.layer.pipe(
-            Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
-          ),
-        ),
-        Layer.provide(NodeCrypto.layer),
       ),
     ),
   );

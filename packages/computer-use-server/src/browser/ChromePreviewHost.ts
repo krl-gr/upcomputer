@@ -1,6 +1,6 @@
-// @effect-diagnostics nodeBuiltinImport:off
-// @effect-diagnostics globalDate:off
-// @effect-diagnostics globalTimers:off
+// oxlint-disable effecttsgo/node-builtin-import -- Suppressed before the Effect rules moved to Oxlint; kept as it was.
+// oxlint-disable effecttsgo/global-date -- Suppressed before the Effect rules moved to Oxlint; kept as it was.
+// oxlint-disable effecttsgo/global-timers -- Suppressed before the Effect rules moved to Oxlint; kept as it was.
 import * as NodeCrypto from "node:crypto";
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
@@ -8,6 +8,7 @@ import * as NodePath from "node:path";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schedule from "effect/Schedule";
+import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import {
   errors,
@@ -121,8 +122,10 @@ interface ChromeTab {
   usedAt: number;
 }
 
+const isServerBrowserOperationError = Schema.is(ServerBrowserPage.ServerBrowserOperationError);
+
 /** A failure reported to agents with the same tags desktop hosts use. */
-// @effect-diagnostics-next-line extendsNativeError:off - thrown in Playwright promise code; the tryPromise catch unwraps it.
+// oxlint-disable-next-line effecttsgo/extends-native-error -- thrown in Playwright promise code; the tryPromise catch unwraps it.
 export class ChromePreviewHostError extends Error {
   readonly remote: PreviewAutomationRemoteError;
 
@@ -142,7 +145,7 @@ const errorMessage = (cause: unknown): string =>
 export const toPreviewAutomationRemoteError = (cause: unknown): PreviewAutomationRemoteError => {
   if (cause instanceof ChromePreviewHostError) return cause.remote;
   // The built-in browser's page actions, which this host shares, fail with their own tags.
-  if (cause instanceof ServerBrowserPage.ServerBrowserOperationError) {
+  if (isServerBrowserOperationError(cause)) {
     const { tag, message, detail } = cause;
     return { _tag: tag, message, ...(detail === undefined ? {} : { detail }) };
   }
@@ -178,7 +181,7 @@ const selectorDiagnostics = (
 
 const locatorFailure = (cause: unknown, input: LocatorInput): Error => {
   if (cause instanceof ChromePreviewHostError) return cause;
-  if (cause instanceof ServerBrowserPage.ServerBrowserOperationError) return cause;
+  if (isServerBrowserOperationError(cause)) return cause;
   const message = errorMessage(cause);
   if (INVALID_SELECTOR_PATTERN.test(message)) {
     return hostError("PreviewAutomationInvalidSelectorError", message, selectorDiagnostics(input));

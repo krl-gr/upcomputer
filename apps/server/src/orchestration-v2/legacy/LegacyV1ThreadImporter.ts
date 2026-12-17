@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - one existence check per imported Pi session file
+// oxlint-disable effecttsgo/node-builtin-import -- one existence check per imported Pi session file
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 
@@ -39,7 +39,7 @@ import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 
 import * as EventSink from "../EventSink.ts";
-import { deriveProviderThread } from "@t3tools/provider-core/server/IdAllocator";
+import { derive as deriveIds } from "@t3tools/provider-core/server/IdAllocator";
 import { randomUuidV4 } from "@t3tools/provider-core/server/randomUuid";
 
 const IMPORT_EVENT_PREFIX = "migration:v1";
@@ -244,7 +244,7 @@ function importedPiProviderThread(
   sessionFile: string,
 ): OrchestrationV2ProviderThread {
   return {
-    id: deriveProviderThread({ driver: PI_DRIVER, nativeThreadId: sessionFile }),
+    id: deriveIds.providerThread({ driver: PI_DRIVER, nativeThreadId: sessionFile }),
     driver: PI_DRIVER,
     providerInstanceId: thread.providerInstanceId,
     providerSessionId: null,

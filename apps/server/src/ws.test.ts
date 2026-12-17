@@ -1390,6 +1390,7 @@ it.live.each(["events", "changes", "live", "live-compact-deltas"] as const)(
                 ...row,
                 mayBeLive: row.activityRunStatus !== null,
                 hasRemoteTasks: false,
+                sidebarHidden: row.sidebarHidden === true,
               })),
             ),
           readShellSnapshot: (options) =>

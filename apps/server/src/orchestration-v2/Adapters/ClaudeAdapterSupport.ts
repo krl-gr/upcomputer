@@ -14,6 +14,7 @@ import {
   ProviderDriverKind,
   type ClaudeSettings,
   type OrchestrationV2ProviderCapabilities,
+  type OrchestrationV2ProviderMcpFailureReason,
   type OrchestrationV2ProviderSession,
   type ThreadId,
 } from "@t3tools/contracts";
@@ -186,6 +187,11 @@ export interface ClaudeAgentSdkQueryOpenInput {
   readonly onStartupPhase?: (phase: string | undefined) => Effect.Effect<void>;
 }
 
+export interface ClaudeT3McpRegistration {
+  readonly outcome: "attached" | "failed" | "timeout";
+  readonly reason?: OrchestrationV2ProviderMcpFailureReason;
+}
+
 export interface ClaudeAgentSdkQuerySession {
   readonly messages: Stream.Stream<SDKMessage, ClaudeAgentSdkQueryRunnerError>;
   readonly offer: (
@@ -235,6 +241,8 @@ export interface ClaudeAgentSdkQuerySession {
   /** Where Claude auto-compacts this session, or undefined with auto-compaction off. */
   readonly autoCompactThreshold?: Effect.Effect<number | undefined, ClaudeAgentSdkQueryRunnerError>;
   readonly claimBackgroundCompaction?: Effect.Effect<boolean>;
+  /** How the t3-code MCP server registered when this session opened. */
+  readonly t3McpRegistration?: ClaudeT3McpRegistration;
   readonly listPermissionRules: Effect.Effect<
     ReadonlyArray<ClaudePermissionRule>,
     ClaudeAgentSdkQueryRunnerError

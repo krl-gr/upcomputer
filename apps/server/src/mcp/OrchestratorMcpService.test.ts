@@ -1354,37 +1354,34 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
           providerTurns: [],
           runtimeRequests: [],
         } as unknown as OrchestrationV2ThreadProjection;
-        const layerDependencies = Layer.mergeAll(
-          NodeServices.layer,
-          NodeCrypto.layer,
-          Layer.mock(ThreadManagementService.ThreadManagementService)({
-            getThreadRecords: (threadId) =>
-              Effect.succeed(threadId === parentThreadId ? parentProjection : childProjection),
-            getThreadShell: (threadId) => Effect.succeed(liveThreadShell(threadId)),
-            listAppOwnedChildThreadIds: () => Effect.succeed([]),
-            stopDelegatedTasks: () => Effect.void,
-            cancelDelegatedTask: () => Effect.void,
-            dispatch: (command) =>
-              command.type === "delegated_task.completion-delivery.dispose"
-                ? Effect.fail(
-                    new OrchestratorDispatchError({
-                      commandId: command.commandId,
-                      commandType: command.type,
-                      cause: new Error("refused by the orchestrator"),
-                    }) as never,
-                  )
-                : Effect.succeed({} as never),
-          }),
-          ServerSettings.layerTest(),
-          Layer.mock(ProviderRegistry.ProviderRegistry)({ getProviders: Effect.succeed([]) }),
-          Layer.mock(ProviderAdapterRegistry.ProviderAdapterRegistryV2)({
-            list: () => Effect.succeed([]),
-          }),
-          Layer.mock(ProjectService.ProjectService)({ getById: () => Effect.succeedNone }),
-          Layer.mock(SecretRequests.SecretRequests)({}),
-          Layer.mock(RemoteDelegation.RemoteDelegation)({}),
-          Layer.mock(ScheduledTaskService.ScheduledTaskService)({}),
-        );
+        const layerService = layerOrchestratorMcp({
+          wrapThreads: (real) =>
+            ThreadManagementService.ThreadManagementService.of({
+              ...real,
+              getThreadRecords: (threadId) =>
+                Effect.succeed(threadId === parentThreadId ? parentProjection : childProjection),
+              getThreadShell: (threadId) => Effect.succeed(liveThreadShell(threadId)),
+              listAppOwnedChildThreadIds: () => Effect.succeed([]),
+              stopDelegatedTasks: () => Effect.void,
+              cancelDelegatedTask: () => Effect.void,
+              dispatch: (command) =>
+                command.type === "delegated_task.completion-delivery.dispose"
+                  ? Effect.fail(
+                      new OrchestratorDispatchError({
+                        commandId: command.commandId,
+                        commandType: command.type,
+                        cause: new Error("refused by the orchestrator"),
+                      }) as never,
+                    )
+                  : Effect.succeed({} as never),
+            }),
+          wrapProviderRegistry: (real) =>
+            ProviderRegistry.ProviderRegistry.of({
+              ...real,
+              getProviders: Effect.succeed([]),
+            }),
+          adapterInstanceIds: [],
+        });
         const scope: McpInvocationScope = {
           environmentId: EnvironmentId.make("environment:mcp-cancel-dispose-cause"),
           requestNamespace: "provider-session:mcp-cancel-dispose-cause",
@@ -1402,7 +1399,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
           return yield* service
             .cancelTask(scope, { taskId, clientRequestId: "cancel-dispose-dispatch-cause" })
             .pipe(Effect.flip);
-        }).pipe(Effect.provide(layerOrchestratorService.pipe(Layer.provide(layerDependencies))));
+        }).pipe(Effect.provide(layerService));
         assert.equal(error.code, "orchestration_error");
         assert.equal(
           error.message,
@@ -2410,28 +2407,26 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
           model: "opencode/glm-5.3-flash-free",
         }),
       ];
-      const layerDependencies = Layer.mergeAll(
-        NodeServices.layer,
-        NodeCrypto.layer,
-        Layer.mock(ThreadManagementService.ThreadManagementService)({
-          getThreadRecords: () => Effect.succeed(parentProjection([])),
-        }),
-        ServerSettings.layerTest({
+      const layerService = layerOrchestratorMcp({
+        wrapThreads: (real) =>
+          ThreadManagementService.ThreadManagementService.of({
+            ...real,
+            getThreadRecords: () => Effect.succeed(parentProjection([])),
+          }),
+        settings: {
           // OpenCode is off until configured.
           providerInstances: {
             [opencodeInstanceId]: { driver: ProviderDriverKind.make("opencode"), enabled: true },
           },
-        }),
-        Layer.mock(ProviderRegistry.ProviderRegistry)({
-          getProviders: Effect.sync(() => providers),
-          refreshInstance: () => Effect.sync(() => providers),
-        }),
-        adapterRegistryLayer([claudeInstanceId, codexInstanceId, opencodeInstanceId]),
-        Layer.mock(ProjectService.ProjectService)({ getById: () => Effect.succeedNone }),
-        Layer.mock(SecretRequests.SecretRequests)({}),
-        Layer.mock(ScheduledTaskService.ScheduledTaskService)({}),
-        Layer.mock(RemoteDelegation.RemoteDelegation)({}),
-      );
+        },
+        wrapProviderRegistry: (real) =>
+          ProviderRegistry.ProviderRegistry.of({
+            ...real,
+            getProviders: Effect.sync(() => providers),
+            refreshInstance: () => Effect.sync(() => providers),
+          }),
+        adapterInstanceIds: [claudeInstanceId, codexInstanceId, opencodeInstanceId],
+      });
 
       yield* Effect.gen(function* () {
         const service = yield* OrchestratorMcpService.OrchestratorMcpService;
@@ -2484,7 +2479,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
           codex: [false, []],
           opencode: [true, ["opencode/glm-5.3-flash-free"]],
         });
-      }).pipe(Effect.provide(layerOrchestratorService.pipe(Layer.provide(layerDependencies))));
+      }).pipe(Effect.provide(layerService));
     }),
   );
 
@@ -2512,33 +2507,26 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
       ...scope,
       thread: { ...scope.thread!, providerInstanceId: claudeInstanceId },
     };
-    const claudeParent = (subagents: ReadonlyArray<unknown>): OrchestrationV2ThreadProjection => {
+    const claudeParent = (
+      subagents: ReadonlyArray<OrchestrationV2Subagent>,
+    ): OrchestrationV2ThreadProjection => {
       const projection = parentProjection(subagents, claudeSelection);
       return {
         ...projection,
         runs: projection.runs.map((run) => ({ ...run, providerInstanceId: claudeInstanceId })),
       };
     };
-    const task = {
+    const task = makeSubagent({
       id: taskId,
       threadId: parentThreadId,
       runId: parentRunId,
       parentNodeId,
-      origin: "app_owned",
-      createdBy: "agent",
       driver: claudeDriver,
       providerInstanceId: claudeInstanceId,
-      providerThreadId: null,
       childThreadId,
-      nativeTaskRef: null,
       prompt: "Review the diff.",
-      title: null,
       model: "claude-opus-5-5",
-      status: "running",
-      result: null,
-      startedAt: null,
-      completedAt: null,
-    };
+    });
 
     const run = <A, E>(
       body: (input: {
@@ -2551,58 +2539,55 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
         const dispatched = yield* Ref.make<ReadonlyArray<{ readonly type: string }>>([]);
         const probes = yield* Ref.make(0);
         let delegated = false;
-        const layerDependencies = Layer.mergeAll(
-          NodeServices.layer,
-          NodeCrypto.layer,
-          Layer.mock(ThreadManagementService.ThreadManagementService)({
-            hasReceipt: () => Effect.succeed(false),
-            assertProviderInstanceEnabled: () => Effect.void,
-            isProviderInstanceEnabledForProject: () => Effect.succeed(true),
-            getThreadRecords: (threadId) =>
-              Effect.succeed(
-                threadId === parentThreadId
-                  ? claudeParent(delegated ? [task] : [])
-                  : ({
-                      ...childProjection,
-                      // create_threads reads the committed thread's selection back.
-                      thread: { ...childProjection.thread, modelSelection: claudeSelection },
-                    } as OrchestrationV2ThreadProjection),
-              ),
-            dispatch: (command) =>
-              Ref.update(dispatched, (commands) => [...commands, command]).pipe(
-                Effect.andThen(
-                  Effect.sync(() => {
-                    delegated = true;
-                  }),
+        const layerService = layerOrchestratorMcp({
+          wrapThreads: (real) =>
+            ThreadManagementService.ThreadManagementService.of({
+              ...real,
+              hasReceipt: () => Effect.succeed(false),
+              assertProviderInstanceEnabled: () => Effect.void,
+              isProviderInstanceEnabledForProject: () => Effect.succeed(true),
+              getThreadRecords: (threadId) =>
+                Effect.succeed(
+                  threadId === parentThreadId
+                    ? claudeParent(delegated ? [task] : [])
+                    : ({
+                        ...childProjection,
+                        // create_threads reads the committed thread's selection back.
+                        thread: { ...childProjection.thread, modelSelection: claudeSelection },
+                      } as OrchestrationV2ThreadProjection),
                 ),
-                Effect.as({
-                  sequence: 1,
-                  storedEvents: [
-                    {
-                      sequence: 1,
-                      commandId: null,
-                      event: { type: "subagent.updated", payload: task },
-                    },
-                  ],
-                } as never),
-              ),
-          }),
-          ServerSettings.layerTest(),
-          Layer.mock(ProviderRegistry.ProviderRegistry)({
-            getProviders: Effect.succeed([codex, claudeWarning]),
-            refreshInstance: () =>
-              Ref.update(probes, (count) => count + 1).pipe(Effect.as([codex, claudeWarning])),
-          }),
-          adapterRegistryLayer([codexInstanceId, claudeInstanceId]),
-          Layer.mock(ProjectService.ProjectService)({ getById: () => Effect.succeedNone }),
-          Layer.mock(SecretRequests.SecretRequests)({}),
-          Layer.mock(ScheduledTaskService.ScheduledTaskService)({}),
-          Layer.mock(RemoteDelegation.RemoteDelegation)({}),
-        );
+              dispatch: (command) =>
+                Ref.update(dispatched, (commands) => [...commands, command]).pipe(
+                  Effect.andThen(
+                    Effect.sync(() => {
+                      delegated = true;
+                    }),
+                  ),
+                  Effect.as({
+                    sequence: 1,
+                    storedEvents: [
+                      {
+                        sequence: 1,
+                        commandId: null,
+                        event: { type: "subagent.updated", payload: task },
+                      },
+                    ],
+                  } as never),
+                ),
+            }),
+          wrapProviderRegistry: (real) =>
+            ProviderRegistry.ProviderRegistry.of({
+              ...real,
+              getProviders: Effect.succeed([codex, claudeWarning]),
+              refreshInstance: () =>
+                Ref.update(probes, (count) => count + 1).pipe(Effect.as([codex, claudeWarning])),
+            }),
+          adapterInstanceIds: [codexInstanceId, claudeInstanceId],
+        });
         return yield* Effect.gen(function* () {
           const service = yield* OrchestratorMcpService.OrchestratorMcpService;
           return yield* body({ service, dispatched, probes });
-        }).pipe(Effect.provide(layerOrchestratorService.pipe(Layer.provide(layerDependencies))));
+        }).pipe(Effect.provide(layerService));
       });
 
     it.effect("accepts child tasks in capabilities but lists none of its models", () =>
@@ -3275,28 +3260,23 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
         reason: "Driver 'forkOnly' is not registered in this build.",
         checkedAt: "2026-09-13T00:00:00.000Z",
       });
-      const layerDependencies = Layer.mergeAll(
-        NodeServices.layer,
-        NodeCrypto.layer,
-        Layer.mock(ThreadManagementService.ThreadManagementService)({
-          hasReceipt: () => Effect.succeed(false),
-          getThreadRecords: () => Effect.succeed(parentProjection([])),
-        }),
-        ServerSettings.layerTest(),
-        providerRegistryLayer([
+      const layerService = layerOrchestratorMcp({
+        wrapThreads: (real) =>
+          ThreadManagementService.ThreadManagementService.of({
+            ...real,
+            hasReceipt: () => Effect.succeed(false),
+            getThreadRecords: () => Effect.succeed(parentProjection([])),
+          }),
+        providers: [
           providerSnapshot({
             instanceId: codexInstanceId,
             driver: ProviderDriverKind.make("codex"),
             model: "gpt-5.4",
           }),
           forkShadow,
-        ]),
-        adapterRegistryLayer([codexInstanceId]),
-        Layer.mock(ProjectService.ProjectService)({ getById: () => Effect.succeedNone }),
-        Layer.mock(SecretRequests.SecretRequests)({}),
-        Layer.mock(RemoteDelegation.RemoteDelegation)({}),
-        Layer.mock(ScheduledTaskService.ScheduledTaskService)({}),
-      );
+        ],
+        adapterInstanceIds: [codexInstanceId],
+      });
 
       yield* Effect.gen(function* () {
         const service = yield* OrchestratorMcpService.OrchestratorMcpService;
@@ -3323,41 +3303,36 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
         assert.isTrue(
           byDriver.message.includes("Can't hand this to forkOnly: it can't run as a helper"),
         );
-      }).pipe(Effect.provide(layerOrchestratorService.pipe(Layer.provide(layerDependencies))));
+      }).pipe(Effect.provide(layerService));
     }),
   );
 
   it.effect("reports the dispatch cause instead of the generic wrapper when delegating fails", () =>
     Effect.gen(function* () {
-      const layerDependencies = Layer.mergeAll(
-        NodeServices.layer,
-        NodeCrypto.layer,
-        Layer.mock(ThreadManagementService.ThreadManagementService)({
-          hasReceipt: () => Effect.succeed(false),
-          getThreadRecords: () => Effect.succeed(parentProjection([])),
-          dispatch: (command) =>
-            Effect.fail(
-              new OrchestratorDispatchError({
-                commandId: command.commandId,
-                commandType: command.type,
-                cause: new Error("refused by the orchestrator"),
-              }) as never,
-            ),
-        }),
-        ServerSettings.layerTest(),
-        providerRegistryLayer([
+      const layerService = layerOrchestratorMcp({
+        wrapThreads: (real) =>
+          ThreadManagementService.ThreadManagementService.of({
+            ...real,
+            hasReceipt: () => Effect.succeed(false),
+            getThreadRecords: () => Effect.succeed(parentProjection([])),
+            dispatch: (command) =>
+              Effect.fail(
+                new OrchestratorDispatchError({
+                  commandId: command.commandId,
+                  commandType: command.type,
+                  cause: new Error("refused by the orchestrator"),
+                }) as never,
+              ),
+          }),
+        providers: [
           providerSnapshot({
             instanceId: codexInstanceId,
             driver: ProviderDriverKind.make("codex"),
             model: "gpt-5.4",
           }),
-        ]),
-        adapterRegistryLayer([codexInstanceId]),
-        Layer.mock(ProjectService.ProjectService)({ getById: () => Effect.succeedNone }),
-        Layer.mock(SecretRequests.SecretRequests)({}),
-        Layer.mock(RemoteDelegation.RemoteDelegation)({}),
-        Layer.mock(ScheduledTaskService.ScheduledTaskService)({}),
-      );
+        ],
+        adapterInstanceIds: [codexInstanceId],
+      });
       const error = yield* Effect.gen(function* () {
         const service = yield* OrchestratorMcpService.OrchestratorMcpService;
         return yield* service
@@ -3367,7 +3342,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
             clientRequestId: "delegate-dispatch-cause",
           })
           .pipe(Effect.flip);
-      }).pipe(Effect.provide(layerOrchestratorService.pipe(Layer.provide(layerDependencies))));
+      }).pipe(Effect.provide(layerService));
       assert.equal(error.code, "orchestration_error");
       assert.equal(
         error.message,
@@ -3396,39 +3371,34 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
           },
           runs: [],
         } as unknown as OrchestrationV2ThreadProjection;
-        const layerDependencies = Layer.mergeAll(
-          NodeServices.layer,
-          NodeCrypto.layer,
-          Layer.mock(ThreadManagementService.ThreadManagementService)({
-            hasReceipt: () => Effect.succeed(false),
-            assertProviderInstanceEnabled: () => Effect.void,
-            getThreadRecords: (threadId) =>
-              Effect.succeed(threadId === parentThreadId ? parentProjection([]) : childShell),
-            dispatch: (command) =>
-              command.type === failingType
-                ? Effect.fail(
-                    new OrchestratorDispatchError({
-                      commandId: command.commandId,
-                      commandType: command.type,
-                      cause: new Error("refused by the orchestrator"),
-                    }) as never,
-                  )
-                : Effect.succeed({ storedEvents: [] } as never),
-          }),
-          ServerSettings.layerTest(),
-          providerRegistryLayer([
+        const layerService = layerOrchestratorMcp({
+          wrapThreads: (real) =>
+            ThreadManagementService.ThreadManagementService.of({
+              ...real,
+              hasReceipt: () => Effect.succeed(false),
+              assertProviderInstanceEnabled: () => Effect.void,
+              getThreadRecords: (threadId) =>
+                Effect.succeed(threadId === parentThreadId ? parentProjection([]) : childShell),
+              dispatch: (command) =>
+                command.type === failingType
+                  ? Effect.fail(
+                      new OrchestratorDispatchError({
+                        commandId: command.commandId,
+                        commandType: command.type,
+                        cause: new Error("refused by the orchestrator"),
+                      }) as never,
+                    )
+                  : Effect.succeed({ storedEvents: [] } as never),
+            }),
+          providers: [
             providerSnapshot({
               instanceId: codexInstanceId,
               driver: ProviderDriverKind.make("codex"),
               model: "gpt-5.4",
             }),
-          ]),
-          adapterRegistryLayer([codexInstanceId]),
-          Layer.mock(ProjectService.ProjectService)({ getById: () => Effect.succeedNone }),
-          Layer.mock(SecretRequests.SecretRequests)({}),
-          Layer.mock(RemoteDelegation.RemoteDelegation)({}),
-          Layer.mock(ScheduledTaskService.ScheduledTaskService)({}),
-        );
+          ],
+          adapterInstanceIds: [codexInstanceId],
+        });
         const error = yield* Effect.gen(function* () {
           const service = yield* OrchestratorMcpService.OrchestratorMcpService;
           return yield* service
@@ -3437,7 +3407,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
               clientRequestId: `create-threads-dispatch-cause-${failingType}`,
             })
             .pipe(Effect.flip);
-        }).pipe(Effect.provide(layerOrchestratorService.pipe(Layer.provide(layerDependencies))));
+        }).pipe(Effect.provide(layerService));
         assert.equal(error.code, "orchestration_error");
         // Up.computer adds what to do next after the cause.
         assert.include(error.message, `${prefix}refused by the orchestrator`);
@@ -3450,15 +3420,14 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
         instanceId: codexInstanceId,
         driver: ProviderDriverKind.make("codex"),
       });
-      const layerDependencies = Layer.mergeAll(
-        NodeServices.layer,
-        NodeCrypto.layer,
-        Layer.mock(ThreadManagementService.ThreadManagementService)({
-          hasReceipt: () => Effect.succeed(false),
-          getThreadRecords: () => Effect.succeed(parentProjection([])),
-        }),
-        ServerSettings.layerTest(),
-        providerRegistryLayer([
+      const layerService = layerOrchestratorMcp({
+        wrapThreads: (real) =>
+          ThreadManagementService.ThreadManagementService.of({
+            ...real,
+            hasReceipt: () => Effect.succeed(false),
+            getThreadRecords: () => Effect.succeed(parentProjection([])),
+          }),
+        providers: [
           {
             ...codex,
             models: [
@@ -3470,13 +3439,9 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
               { slug: "claude-fable-5-2", name: "Claude Fable 5.2", minVersion: "2.1.321" },
             ],
           },
-        ]),
-        adapterRegistryLayer([codexInstanceId]),
-        Layer.mock(ProjectService.ProjectService)({ getById: () => Effect.succeedNone }),
-        Layer.mock(SecretRequests.SecretRequests)({}),
-        Layer.mock(RemoteDelegation.RemoteDelegation)({}),
-        Layer.mock(ScheduledTaskService.ScheduledTaskService)({}),
-      );
+        ],
+        adapterInstanceIds: [codexInstanceId],
+      });
 
       yield* Effect.gen(function* () {
         const service = yield* OrchestratorMcpService.OrchestratorMcpService;
@@ -3513,7 +3478,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
         assert.equal(updateRequired.code, "model_unavailable");
         assert.include(updateRequired.message, "v2.1.302");
         assert.include(updateRequired.message, "2.1.321");
-      }).pipe(Effect.provide(layerOrchestratorService.pipe(Layer.provide(layerDependencies))));
+      }).pipe(Effect.provide(layerService));
     }),
   );
 

@@ -1,5 +1,6 @@
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- Exercise HTTP authentication with the real SDK.
 import * as NodeHttp from "node:http";
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import type { ToolPart } from "@opencode-ai/sdk/v2";
@@ -800,9 +801,10 @@ it.layer(testLayer)("OpenCodeAdapter", (it) => {
   );
 
   it.effect.each([
+    // Up.computer wraps OpenCode's sanitized reason in a plain sentence.
     [
       { message: "provider says no", statusCode: 503, responseBody: "<title>Unavailable</title>" },
-      "provider says no",
+      "OpenCode reported an error: provider says no. Send the message again.",
       undefined,
     ],
     [
@@ -811,12 +813,12 @@ it.layer(testLayer)("OpenCodeAdapter", (it) => {
         statusCode: 503,
         responseBody: "<title>https://user:secret@example.com/error?token=secret</title>",
       },
-      "https://example.com/error (HTTP 503).",
+      "OpenCode reported an error: https://example.com/error (HTTP 503). Send the message again.",
       undefined,
     ],
     [
       { message: "Provider rejected request", statusCode: 429, isRetryable: true },
-      "Provider rejected request",
+      "OpenCode usage limit reached (provider rejected request). Switch to another model or provider to keep working now.",
       "usage_limit",
     ],
   ] as const)(
@@ -3145,8 +3147,6 @@ it.live.each([true, false])("opens an authenticated OpenCode session (external=%
 );
 
 // Up.computer cases still run on the runtime harness that predates AdapterHarness.
-const encodeUnknownJson = Schema.encodeUnknownSync(Schema.fromJsonString(Schema.Unknown));
-const decodeOpenCodeSettings = Schema.decodeEffect(OpenCodeSettings);
 const OPEN_CODE_TEST_SETTINGS = Schema.decodeSync(OpenCodeSettings)({
   serverUrl: "http://test.invalid",
 });
@@ -3159,8 +3159,6 @@ function promiseGate<A>() {
   return { promise, resolve };
 }
 
-const OPENCODE_TEST_SETTINGS = Schema.decodeSync(OpenCodeSettings)({});
-
 function runtimePolicy(
   runtimeMode: ProviderAdapter.ProviderAdapterRuntimePolicy["runtimeMode"],
   override: Partial<ProviderAdapter.ProviderAdapterRuntimePolicy> = {},
@@ -3171,32 +3169,6 @@ function runtimePolicy(
     cwd: null,
     ...override,
   });
-}
-
-function permissionAction(rules: ReturnType<typeof openCodePermissionRules>, permission: string) {
-  return rules.findLast((rule) => rule.permission === "*" || rule.permission === permission)
-    ?.action;
-}
-
-function providerTurn(input: {
-  readonly id: string;
-  readonly ordinal: number;
-  readonly nativeId: string | null;
-}): OrchestrationV2ProviderTurn {
-  return {
-    id: ProviderTurnId.make(input.id),
-    providerThreadId: ProviderThreadId.make("provider-thread:opencode-test"),
-    nodeId: NodeId.make(`node:${input.id}`),
-    runAttemptId: null,
-    nativeTurnRef:
-      input.nativeId === null
-        ? null
-        : { driver: OPENCODE_PROVIDER, nativeId: input.nativeId, strength: "weak" },
-    ordinal: input.ordinal,
-    status: "completed",
-    startedAt: null,
-    completedAt: null,
-  };
 }
 
 // Turns reach orchestration only as `provider_turn.updated` events, so tests read them there.
@@ -3272,7 +3244,7 @@ const makeOpenCodeRuntimeHarness = Effect.fn("makeOpenCodeRuntimeHarness")(funct
           external: turnSettings.external ?? turnSettings.exitCode === undefined,
           exitCode: turnSettings.exitCode ?? null,
         }),
-      createOpenCodeSdkClient: () => client,
+      createOpenCodeSdkClient: () => Effect.succeed(client),
     } as unknown as OpenCodeRuntime.OpenCodeRuntime["Service"]),
     Effect.provideService(ProviderHost.ProviderHost, {
       paths: { cwd: "/workspace" },
@@ -3280,7 +3252,7 @@ const makeOpenCodeRuntimeHarness = Effect.fn("makeOpenCodeRuntimeHarness")(funct
       compatibility: () => Effect.undefined,
       ...host,
     } as unknown as ProviderHost.ProviderHost["Service"]),
-    Effect.provide(NodeServices.layer),
+    Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
   );
   const runtime = yield* adapter.openSession({
     threadId,
@@ -3357,7 +3329,13 @@ const makeOpenCodeRuntimeHarness = Effect.fn("makeOpenCodeRuntimeHarness")(funct
   };
 });
 
-describe("OpenCodeAdapter (Up.computer)", () => {
+it.layer(NodeCrypto.layer)("OpenCodeAdapter (Up.computer)", (it) => {
+  const zenModel = (id: string, cost = 0, status?: "deprecated") => ({
+    id,
+    variants: {},
+    cost: { input: cost, output: cost },
+    ...(status === undefined ? {} : { status }),
+  });
   it.effect.each([
     [
       "the next preferred free model",

@@ -25,6 +25,7 @@ import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import * as Option from "effect/Option";
 import * as Result from "effect/Result";
+import * as Schema from "effect/Schema";
 
 import { defineNamespacedRpcContribution } from "../../../../apps/server/src/extensionApi.ts";
 import {
@@ -45,6 +46,8 @@ import { TaskScheduleService } from "../schedule/TaskScheduleService.ts";
 import { TaskPromptSettingsStore } from "../persistence/TaskPromptSettingsStore.ts";
 import { setTasksArchived } from "../taskArchive.ts";
 
+const isTaskError = Schema.is(TaskError);
+
 const OWNER_ID = "upcomputer.tasks" as const;
 const now = Effect.map(DateTime.now, DateTime.formatIso);
 
@@ -58,7 +61,7 @@ const operate = AuthOrchestrationOperateScope;
 function asTaskRpc<A, E, R>(effect: Effect.Effect<A, E, R>) {
   return effect.pipe(
     Effect.mapError((cause) =>
-      cause instanceof TaskError
+      isTaskError(cause)
         ? cause
         : taskError("Up.computer couldn't save this change to your tasks. Try again.", cause),
     ),

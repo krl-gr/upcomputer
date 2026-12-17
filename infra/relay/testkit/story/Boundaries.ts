@@ -40,6 +40,7 @@ import * as ApnsDeliveryQueue from "../../src/agentActivity/ApnsDeliveryQueue.ts
 import * as ApnsProviderTokens from "../../src/agentActivity/ApnsProviderTokens.ts";
 import * as FcmDeliveryQueueConsumer from "../../src/agentActivity/FcmDeliveryQueueConsumer.ts";
 import * as FcmDeliveryQueueSender from "../../src/agentActivity/FcmDeliveryQueueSender.ts";
+import * as WebPushDeliveryQueueSender from "../../src/agentActivity/WebPushDeliveryQueueSender.ts";
 import * as IdentityProvider from "../../src/auth/IdentityProvider.ts";
 import * as RelayConfiguration from "../../src/Config.ts";
 import * as CloudflareApiPause from "../../src/environments/CloudflareApiPause.ts";
@@ -910,6 +911,7 @@ export const makeRelayTestContext = Effect.fn("RelayStory.makeContext")(function
 
   const apnsJobs: Array<unknown> = [];
   const fcmJobs: Array<unknown> = [];
+  const webPushJobs: Array<unknown> = [];
   const tunnelReleaseJobs: Array<unknown> = [];
   const sentEmails: Array<AccountEmails.AccountEmailMessage> = [];
   let emailFailNext: Error | null = null;
@@ -962,6 +964,15 @@ export const makeRelayTestContext = Effect.fn("RelayStory.makeContext")(function
         send: (body) =>
           Effect.sync(() => {
             fcmJobs.push(body);
+          }),
+      }),
+    ),
+    Layer.succeed(
+      WebPushDeliveryQueueSender.WebPushDeliveryQueueSender,
+      WebPushDeliveryQueueSender.WebPushDeliveryQueueSender.of({
+        send: (body) =>
+          Effect.sync(() => {
+            webPushJobs.push(body);
           }),
       }),
     ),
@@ -1142,7 +1153,7 @@ export const makeRelayTestContext = Effect.fn("RelayStory.makeContext")(function
     cloudflare: cloudflare.state,
     http,
     hookInbox,
-    queues: { apnsJobs, fcmJobs, tunnelReleaseJobs },
+    queues: { apnsJobs, fcmJobs, webPushJobs, tunnelReleaseJobs },
     emails: {
       sent: sentEmails,
       failNext: (error: Error) => {

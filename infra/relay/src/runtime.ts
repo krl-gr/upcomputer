@@ -28,6 +28,8 @@ import * as FcmClient from "./agentActivity/FcmClient.ts";
 import * as FcmDeliveries from "./agentActivity/FcmDeliveries.ts";
 import * as LiveActivities from "./agentActivity/LiveActivities.ts";
 import * as MobileRegistrations from "./agentActivity/MobileRegistrations.ts";
+import * as WebPushClient from "./agentActivity/WebPushClient.ts";
+import * as WebPushDeliveries from "./agentActivity/WebPushDeliveries.ts";
 import * as CloudMintSigner from "./auth/CloudMintSigner.ts";
 import * as DpopProofs from "./auth/DpopProofs.ts";
 import * as RelayTokens from "./auth/RelayTokens.ts";
@@ -83,10 +85,10 @@ const layerRelayApi = Layer.mergeAll(
 );
 
 /**
- * Full relay domain runtime composed from only its external boundaries
- * (`RelayDb`, `RelayConfiguration`, `IdentityProvider`, `HttpClient`,
- * `ManagedEndpointTunnelClient`, `ManagedEndpointDnsClient`, `HookInbox`,
- * `AccountEmails`, `ApnsDeliveryQueueSender`, `FcmDeliveryQueueSender`).
+ * Full relay domain runtime composed from only its external boundaries (`RelayDb`,
+ * `RelayConfiguration`, `IdentityProvider`, `HttpClient`, `ManagedEndpointTunnelClient`,
+ * `ManagedEndpointDnsClient`, `HookInbox`, `AccountEmails`, and the APNs, FCM and web
+ * push queue senders).
  */
 export const layerRelayRuntime = Layer.empty.pipe(
   Layer.provideMerge(MobileRegistrations.layer),
@@ -111,6 +113,16 @@ export const layerRelayRuntime = Layer.empty.pipe(
   Layer.provideMerge(ManagedEndpointProvider.layer),
   Layer.provideMerge(DpopProofs.layer),
   Layer.provideMerge(ApnsDeliveries.layer),
+  // Browsers (web push) get their deliveries through their own queue.
+  Layer.provideMerge(
+    WebPushDeliveries.layer.pipe(
+      Layer.provideMerge(
+        WebPushClient.layer.pipe(
+          Layer.provide(Layer.succeed(WebCrypto.WebCrypto, { subtle: globalThis.crypto.subtle })),
+        ),
+      ),
+    ),
+  ),
   Layer.provideMerge(
     FcmDeliveries.layer.pipe(
       Layer.provideMerge(

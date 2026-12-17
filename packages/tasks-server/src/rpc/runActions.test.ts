@@ -81,14 +81,17 @@ it.effect("a person stops and messages a worker run over RPC", () =>
       input: { id: run.id, text: "Use the staging database." },
     });
   }).pipe(
-    Effect.provide(handlers),
-    // The group's other handlers need these; the run actions reach only TaskAgentService.
     Effect.provide(
-      Layer.mergeAll(
-        taskAgents,
-        Layer.succeed(TaskRepository, {} as never),
-        Layer.succeed(BotService, {} as never),
-        Layer.succeed(SecureRandom.SecureRandom, {} as never),
+      handlers.pipe(
+        // The group's other handlers need these; the run actions reach only TaskAgentService.
+        Layer.provideMerge(
+          Layer.mergeAll(
+            taskAgents,
+            Layer.succeed(TaskRepository, {} as never),
+            Layer.succeed(BotService, {} as never),
+            Layer.succeed(SecureRandom.SecureRandom, {} as never),
+          ),
+        ),
       ),
     ),
     Effect.scoped,

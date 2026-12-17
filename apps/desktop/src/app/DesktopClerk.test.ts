@@ -440,6 +440,7 @@ describe("DesktopClerk", () => {
           undefined,
           undefined,
           listeners,
+          undefined,
           clerkStateDir,
           NodePathLayer.layer,
         ),

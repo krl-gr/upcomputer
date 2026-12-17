@@ -608,8 +608,7 @@ export const verifyEnvironmentTunnelRecoveryProof = Effect.fn(
                 new RelayEnvironmentKeyMismatchError({ code: "environment_key_mismatch", traceId }),
               ),
             )
-          : // oxlint-disable-next-line t3code/require-error-cause -- auth failure; the response must not say why the proof was rejected
-            Effect.fail(new HttpApiError.Unauthorized({})),
+          : Effect.fail(new HttpApiError.Unauthorized({})),
     ),
   );
 

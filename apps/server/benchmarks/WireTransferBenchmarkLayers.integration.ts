@@ -46,6 +46,7 @@ import * as EnvironmentAuth from "../src/auth/EnvironmentAuth.ts";
 import * as PairingGrantStore from "../src/auth/PairingGrantStore.ts";
 import * as ServerSecretStore from "../src/auth/ServerSecretStore.ts";
 import * as SessionStore from "../src/auth/SessionStore.ts";
+import * as BackgroundNotices from "../src/background/BackgroundNotices.ts";
 import * as BackgroundPolicy from "../src/background/BackgroundPolicy.ts";
 import * as HostPowerMonitor from "../src/background/HostPowerMonitor.ts";
 import * as CheckpointStore from "../src/checkpointing/CheckpointStore.ts";
@@ -274,12 +275,25 @@ export function makeWireBenchmarkServicesLayer(input: WireBenchmarkServicesInput
       readHistory: () => Effect.succeed(input.telemetrySnapshots),
     }),
     ResourceAttribution.layer,
+    BackgroundNotices.layer,
     Layer.succeed(
       AnalyticsService.AnalyticsService,
       AnalyticsService.AnalyticsService.of({
         record: Effect.fn("wireBench.AnalyticsService.record")(() => Effect.succeed(false)),
+        recordMilestone: Effect.fn("wireBench.AnalyticsService.recordMilestone")(() => Effect.void),
         flush: Effect.void,
         recordOwners: Effect.fn("wireBench.AnalyticsService.recordOwners")(() => Effect.void),
+        sendNow: Effect.fn("wireBench.AnalyticsService.sendNow")(() => Effect.succeed(false)),
+        enabled: false,
+        preference: Effect.succeed({ enabled: false, lockedBy: null }),
+        setUserEnabled: Effect.fn("wireBench.AnalyticsService.setUserEnabled")(() =>
+          Effect.succeed({ enabled: false, lockedBy: null }),
+        ),
+        sessionId: undefined,
+        internalDevice: Effect.succeed(false),
+        setInternalDevice: Effect.fn("wireBench.AnalyticsService.setInternalDevice")(() =>
+          Effect.succeed(false),
+        ),
       }),
     ),
     Layer.effect(

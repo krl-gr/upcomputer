@@ -2,6 +2,7 @@
 import * as NodeHttp from "node:http";
 
 import { Agent, type InteractionUpdate } from "@cursor/sdk";
+import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import {
@@ -23,6 +24,7 @@ import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderS
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import type * as ProviderContinuationRequests from "@t3tools/provider-core/server/ProviderContinuationRequests";
 import { spawnAndCollect } from "@t3tools/provider-core/server/snapshotProbe";
+import * as TestProviderHost from "@t3tools/provider-testing/TestProviderHost";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { symlinksSupported } from "@t3tools/shared/testing/symlinks";
 import { toolOutputImages } from "@t3tools/shared/toolOutput";
@@ -495,7 +497,10 @@ describe("CursorAdapter", () => {
         first.terminal.failure?.message,
         "Grok Build's servers didn't respond (WritableIterable is closed). Check your connection and send again.",
       );
-      assert.equal(first.terminal.failure?.detail, "Error: RetriableError: WritableIterable is closed");
+      assert.equal(
+        first.terminal.failure?.detail,
+        "Error: RetriableError: WritableIterable is closed",
+      );
 
       const beforeCompact = harness.events().length;
       yield* (yield* thread.compact("ignored by compactThread")).awaitTerminal();
@@ -652,7 +657,9 @@ describe("CursorAdapter", () => {
     }).pipe(
       Effect.scoped,
       Effect.provide(
-        Layer.mergeAll(NodeServices.layer, IdAllocator.layer, McpProviderSessions.layer),
+        Layer.mergeAll(IdAllocator.layer, McpProviderSessions.layer).pipe(
+          Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+        ),
       ),
     ),
   );
@@ -784,7 +791,9 @@ describe("CursorAdapter", () => {
     }).pipe(
       Effect.scoped,
       Effect.provide(
-        Layer.mergeAll(NodeServices.layer, IdAllocator.layer, McpProviderSessions.layer),
+        Layer.mergeAll(IdAllocator.layer, McpProviderSessions.layer).pipe(
+          Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+        ),
       ),
     ),
   );
@@ -918,7 +927,9 @@ describe("CursorAdapter", () => {
       }).pipe(
         Effect.scoped,
         Effect.provide(
-          Layer.mergeAll(NodeServices.layer, IdAllocator.layer, McpProviderSessions.layer),
+          Layer.mergeAll(IdAllocator.layer, McpProviderSessions.layer).pipe(
+            Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+          ),
         ),
       ),
   );

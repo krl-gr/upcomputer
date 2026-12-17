@@ -481,18 +481,11 @@ it.layer(layerBase, { excludeTestServices: true })("PullRequestReviewGuideServic
       Effect.gen(function* () {
         const repositories = yield* makeRepositories;
         const stored = yield* Deferred.make<void>();
-        const context = yield* Layer.build(
-          makeLayer({
-            ...repositories,
-            stored,
-            generate: () =>
-              Effect.die("a guide must not be written while pull requests are hidden"),
-          }),
-        );
-        const service = Context.get(
-          context,
-          PullRequestReviewGuideService.PullRequestReviewGuideService,
-        );
+        const service = yield* makeService({
+          ...repositories,
+          stored,
+          generate: () => Effect.die("a guide must not be written while pull requests are hidden"),
+        });
         const result = yield* Effect.flip(service.generate(reference)).pipe(
           Effect.provideService(
             ServerProduct,

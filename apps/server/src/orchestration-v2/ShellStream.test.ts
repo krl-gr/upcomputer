@@ -484,6 +484,7 @@ describe("omitOlderSettledShells", () => {
               snoozedUntil: null,
               mayBeLive: false,
               hasRemoteTasks: thread.id.startsWith("remote-"),
+              sidebarHidden: thread.sidebarHidden === true,
             })),
           ),
           readThreads: (threadIds) =>
@@ -497,7 +498,7 @@ describe("omitOlderSettledShells", () => {
             ),
           listProjects: Effect.succeed([]),
           latestSequence: Effect.succeed(0),
-          options: { omitIdleSubagents: true, omitOlderSettled: true },
+          options: { omitIdleSubagents: true, omitOlderSettled: true, omitIdleHidden: false },
         });
         expect(snapshot.threads.map((thread) => thread.id)).toEqual([
           ...newest.map((thread) => thread.id),

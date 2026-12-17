@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off
+// oxlint-disable effecttsgo/node-builtin-import -- Suppressed before the Effect rules moved to Oxlint; kept as it was.
 import * as NodePath from "node:path";
 
 import { type OrchestrationV2TurnItem, ProjectId, ThreadId, TurnItemId } from "@t3tools/contracts";

@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - a one-off offline command: backups, session files and a restore script
+// oxlint-disable effecttsgo/node-builtin-import -- a one-off offline command: backups, session files and a restore script
 /**
  * The one-time move of an UpComputer V1 home onto v2. The server runs it on
  * its first start on a V1 home, before anything opens the v2 database, and
@@ -667,9 +667,11 @@ function settingsFileAllChats(settingsPath: string) {
         const text = readJsonObject(settingsPath).customInstructions;
         return typeof text === "string" ? text : "";
       }),
-      set: Effect.fn("AllChatsInstructions.set")(function* (text) {
-        pending = text;
-      }),
+      set: Effect.fn("AllChatsInstructions.set")((text) =>
+        Effect.sync(() => {
+          pending = text;
+        }),
+      ),
     }),
     write: () => {
       if (pending === undefined) return;

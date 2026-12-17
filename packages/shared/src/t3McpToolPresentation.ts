@@ -125,9 +125,6 @@ const T3_MCP_SERVER_ALIASES = new Set([
   "t3_code_direct",
 ]);
 
-export const isT3McpServerName = (server: string): boolean =>
-  T3_MCP_SERVER_ALIASES.has(server.toLowerCase());
-
 // `server: null` removes the server, so that call reads as a removal.
 const MCP_SERVER_REMOVE = tool(
   ["Remove", "Removing", "Removed", "an MCP server"],

@@ -75,8 +75,11 @@ it.effect("over RPC a person task is To Do or Done, and a task handed back reope
     });
     assert.equal(toAgents.status, "To Do");
   }).pipe(
-    Effect.provide(TASKS_RPC_CONTRIBUTION.handlers({ currentSessionId: "test" as never })),
-    Effect.provide(layer),
+    Effect.provide(
+      TASKS_RPC_CONTRIBUTION.handlers({ currentSessionId: "test" as never }).pipe(
+        Layer.provideMerge(layer),
+      ),
+    ),
     Effect.scoped,
   ),
 );

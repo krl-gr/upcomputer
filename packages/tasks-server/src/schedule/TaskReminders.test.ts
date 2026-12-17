@@ -276,7 +276,11 @@ it.effect("the sweeper sends due reminders on its own", () =>
       [TaskId.make("a")],
     );
   }).pipe(
-    Effect.provide(TaskReminderSweeperLive.pipe(Layer.provideMerge(memoryStore))),
-    Effect.provide(Layer.effectDiscard(setTime("2026-10-07T06:00:00.000Z"))),
+    Effect.provide(
+      TaskReminderSweeperLive.pipe(
+        Layer.provideMerge(memoryStore),
+        Layer.provideMerge(Layer.effectDiscard(setTime("2026-10-07T06:00:00.000Z"))),
+      ),
+    ),
   ),
 );

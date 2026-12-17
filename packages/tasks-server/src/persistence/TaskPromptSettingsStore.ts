@@ -17,7 +17,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
-import { SqlError } from "effect/sql/SqlError";
+import * as SqlError from "effect/sql/SqlError";
 
 import { AllChatsInstructions, type AllChatsInstructionsError } from "./AllChatsInstructions.ts";
 import type { TaskRepositoryError } from "./Errors.ts";
@@ -132,7 +132,7 @@ export interface TaskPromptSettingsStoreShape {
 export class TaskPromptSettingsStore extends Context.Service<
   TaskPromptSettingsStore,
   TaskPromptSettingsStoreShape
->()("upcomputer.tasks/TaskPromptSettingsStore") {}
+>()("@t3tools/tasks-server/persistence/TaskPromptSettingsStore") {}
 
 const SETTINGS_PAGE_ORIGIN: TaskPromptChangeOrigin = {
   source: "settings-page",
@@ -385,7 +385,7 @@ const make = Effect.gen(function* () {
       .withTransaction(effect)
       .pipe(
         Effect.mapError((cause) =>
-          cause instanceof SqlError
+          SqlError.isSqlError(cause)
             ? toTaskPersistenceSqlError("task prompt settings transaction")(cause)
             : cause,
         ),

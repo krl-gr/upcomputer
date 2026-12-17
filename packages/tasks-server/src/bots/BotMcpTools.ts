@@ -3,6 +3,7 @@ import { TaskError } from "@t3tools/tasks-contracts/v1";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 // oxlint-disable-next-line t3code/no-raw-mcp-registration -- registers nothing: only hides memory tools and sends tools/list_changed
 import { McpSchema, McpServer } from "effect/ai";
@@ -17,6 +18,8 @@ import { agentRunModes, broaderRunMode } from "../agents/runModes.ts";
 import { BotService } from "./BotService.ts";
 import { BotToolkit } from "./BotToolDefinitions.ts";
 import { TaskRepository } from "../persistence/TaskRepository.ts";
+
+const isTaskError = Schema.is(TaskError);
 
 const handlers = McpToolAccess.toLayer(
   BotToolkit,
@@ -52,10 +55,9 @@ const handlers = McpToolAccess.toLayer(
                 {
                   type: "text",
                   // Agents read the plain sentence first, then the exact reason.
-                  text:
-                    cause instanceof TaskError
-                      ? cause.message
-                      : `Up.computer couldn't read or save the bot's data. Try again.${cause instanceof Error ? `\nDetails: ${cause.message}` : ""}`,
+                  text: isTaskError(cause)
+                    ? cause.message
+                    : `Up.computer couldn't read or save the bot's data. Try again.${cause instanceof Error ? `\nDetails: ${cause.message}` : ""}`,
                 },
               ],
             }),

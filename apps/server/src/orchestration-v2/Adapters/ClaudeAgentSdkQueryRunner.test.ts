@@ -464,19 +464,31 @@ it.effect("times out a CLI that never boots", () =>
 
 it.effect("reports whether Claude took the t3-code MCP server", () =>
   Effect.gen(function* () {
-    const setMcpServers = vi.fn(async (_servers: Record<string, unknown>) => ({
-      added: [],
-      removed: [],
-      errors: {} as Record<string, string>,
-    }));
-    const query = vi.spyOn(ClaudeSdk, "query").mockReturnValue({
-      // Upstream's boot deadline waits for initialization first.
-      initializationResult: async () => undefined,
-      setMcpServers,
-    } as unknown as ClaudeSdk.Query);
-    yield* Effect.addFinalizer(() => Effect.sync(() => query.mockRestore()));
+    const replies: Array<() => Promise<ClaudeSdk.McpSetServersResult>> = [
+      async () => ({ added: [], removed: [], errors: {} }),
+      async () => ({ added: [], removed: [], errors: { "t3-code": "connect ECONNREFUSED" } }),
+      async () => {
+        throw new Error("control request failed");
+      },
+    ];
+    let call = 0;
+    const runner = yield* ClaudeAgentSdkQueryRunner.pipe(
+      Effect.provide(
+        makeTestQueryRunner({
+          query: () => {
+            const reply = replies[call++]!;
+            return {
+              // Upstream's boot deadline waits for initialization first.
+              initializationResult: async () => ({}),
+              setMcpServers: () => reply(),
+              close: () => {},
+              [Symbol.asyncDispose]: async () => {},
+            } as unknown as ClaudeSdk.Query;
+          },
+        }),
+      ),
+    );
     const open = Effect.gen(function* () {
-      const runner = yield* ClaudeAgentSdkQueryRunner;
       const session = yield* runner.open({
         threadId: ThreadId.make("thread-mcp"),
         providerSessionId: ProviderSessionId.make("session-mcp"),
@@ -488,17 +500,12 @@ it.effect("reports whether Claude took the t3-code MCP server", () =>
           mcpServers: { "t3-code": { type: "http", url: "http://127.0.0.1:1/mcp" } },
         },
       });
+      yield* Effect.addFinalizer(() => session.close.pipe(Effect.orDie));
       return session.t3McpRegistration;
-    }).pipe(Effect.provide(realQueryRunner));
+    });
 
     assert.deepEqual(yield* open, { outcome: "attached" });
-    setMcpServers.mockResolvedValueOnce({
-      added: [],
-      removed: [],
-      errors: { "t3-code": "connect ECONNREFUSED" },
-    });
     assert.deepEqual(yield* open, { outcome: "failed", reason: "rejected" });
-    setMcpServers.mockRejectedValueOnce(new Error("control request failed"));
     assert.deepEqual(yield* open, { outcome: "failed", reason: "request_failed" });
   }),
 );
