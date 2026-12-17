@@ -35,6 +35,16 @@ export const UPCOMPUTER_HOME_DIRECTORY_NAME = ".upcomputer";
 /** GitHub repository whose releases carry the desktop update feed. */
 export const UPCOMPUTER_UPDATE_REPOSITORY = "krl-gr/upcomputer";
 export const UPCOMPUTER_SITE_URL = "https://up.computer";
+/**
+ * Where a person installs a build of an update track by hand. A build never switches its own
+ * track, so the update track setting points here. The Nightly link lists nightly prereleases only.
+ */
+const UPCOMPUTER_STABLE_DOWNLOAD_URL = `${UPCOMPUTER_SITE_URL}/download/`;
+const UPCOMPUTER_NIGHTLY_DOWNLOAD_URL = `https://github.com/${UPCOMPUTER_UPDATE_REPOSITORY}/releases?q=nightly`;
+
+export function upcomputerTrackDownloadUrl(channel: "latest" | "nightly"): string {
+  return channel === "nightly" ? UPCOMPUTER_NIGHTLY_DOWNLOAD_URL : UPCOMPUTER_STABLE_DOWNLOAD_URL;
+}
 /** The hosted web app; prompt links point here so any browser can open them. */
 export const UPCOMPUTER_HOSTED_APP_URL = "https://app.up.computer";
 export const UPCOMPUTER_SUPPORT_EMAIL = "support@up.computer";

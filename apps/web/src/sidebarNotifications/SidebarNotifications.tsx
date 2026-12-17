@@ -75,6 +75,7 @@ import { WithConnectAccountEmail } from "../sendFeedback/ConnectAccountEmail";
 import { SendFeedbackForm } from "../sendFeedback/SendFeedbackForm";
 import { onSendFeedbackRequest } from "../sendFeedback/sendFeedbackStore";
 import { useSendFeedback, useSendFeedbackForm } from "../sendFeedback/useSendFeedback";
+import { openUpdateTrackDownload } from "../updateTrack/openUpdateTrackDownload";
 import { SurveyAction, SurveyAutoHeight, useSurveyForm } from "../userSurvey/surveyParts";
 import { UserSurveyCard } from "../userSurvey/UserSurveyCard";
 import { UserSurveyDialog } from "../userSurvey/UserSurveyDialog";
@@ -183,6 +184,7 @@ function useBackgroundNotices() {
  */
 export const SidebarNotifications = memo(function SidebarNotifications() {
   const gt = useGT();
+  const messages = useMessages();
   const updates = useSidebarUpdates();
   const { notices, dismiss } = useBackgroundNotices();
   const userSurvey = useUserSurvey();
@@ -218,7 +220,9 @@ export const SidebarNotifications = memo(function SidebarNotifications() {
       instructionUpdates,
       update: updates.signal,
       updateFailed: hasFailedUpdate({
-        app: updates.state ? describeAppUpdateCard(updates.state, updates.action, gt) : null,
+        app: updates.state
+          ? describeAppUpdateCard(updates.state, updates.action, gt, messages)
+          : null,
         providerStatuses: updates.providers.map((card) => card.provider.updateState?.status),
         run: updates.run,
       }),
@@ -429,6 +433,7 @@ function NotificationsPanel({
   readonly onSendFeedback: (() => void) | null;
 }) {
   const gt = useGT();
+  const messages = useMessages();
   const navigate = useNavigate();
   const { state, action, run, pending } = updates;
   const updateEverything = () => {
@@ -499,7 +504,7 @@ function NotificationsPanel({
       ),
     });
   } else {
-    const app = state ? describeAppUpdateCard(state, action, gt) : null;
+    const app = state ? describeAppUpdateCard(state, action, gt, messages) : null;
     if (state && app) {
       if (action !== "none") pendingUpdates += 1;
       const runAction =
@@ -512,7 +517,9 @@ function NotificationsPanel({
               }
             : app.action === "check"
               ? updates.checkForUpdate
-              : null;
+              : app.action === "trackDownload"
+                ? () => void openUpdateTrackDownload(state.channel)
+                : null;
       cards.push({
         key: "app-update",
         rank: app.kind === "failed" ? "error" : "update",
@@ -530,15 +537,21 @@ function NotificationsPanel({
                   disabled={pending}
                   onClick={runAction}
                 >
-                  {app.kind === "failed"
-                    ? gt`Retry`
-                    : app.action === "install"
-                      ? gt`Restart`
-                      : gt`Download`}
+                  {app.action === "trackDownload"
+                    ? gt({ context: "button, opens a download page" })`Download`
+                    : app.kind === "failed"
+                      ? gt`Retry`
+                      : app.action === "install"
+                        ? gt`Restart`
+                        : gt`Download`}
                 </NotificationButton>
               ) : null
             }
-            links={app.action === "check" ? null : <ReleaseNotesLink state={state} />}
+            links={
+              app.action === "check" || app.action === "trackDownload" ? null : (
+                <ReleaseNotesLink state={state} />
+              )
+            }
             below={
               app.kind === "downloading" ? (
                 <NotificationProgress percent={state.downloadPercent} />

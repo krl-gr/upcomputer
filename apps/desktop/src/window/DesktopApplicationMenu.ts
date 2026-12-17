@@ -4,7 +4,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-import type { DesktopUpdateChannel } from "@t3tools/contracts";
+import { upcomputerTrackDownloadUrl } from "@t3tools/shared/upcomputerIdentity";
 import * as Electron from "electron";
 import { msg } from "gt-i18n";
 
@@ -77,11 +77,6 @@ const runMainContentsCommand = Effect.fn("desktop.menu.runMainContentsCommand")(
   yield* desktopWindow.runMainContentsCommand(command);
 });
 
-const trackLabel = (channel: DesktopUpdateChannel) =>
-  channel === "nightly"
-    ? m(msg({ context: "release track" })`Nightly`)
-    : m(msg({ context: "release track" })`Stable`);
-
 const checkForUpdatesFromMenu = Effect.gen(function* () {
   const updates = yield* DesktopUpdates.DesktopUpdates;
   const electronDialog = yield* ElectronDialog.ElectronDialog;
@@ -140,17 +135,41 @@ const checkForUpdatesFromMenu = Effect.gen(function* () {
       cancelId: 1,
     });
     if (response === 0) yield* updates.install;
+  } else if (updateState.status === "error" && updateState.trackMismatch !== undefined) {
+    // Up.computer has no Review switch: the saved track's build is installed by hand.
+    const { response } = yield* electronDialog.showMessageBox({
+      type: "info",
+      title: m(msg("Update track")),
+      message:
+        updateState.channel === "nightly"
+          ? m(msg("Nightly needs a manual install."))
+          : m(msg("Stable needs a manual install.")),
+      detail:
+        updateState.trackMismatch.buildChannel === "nightly"
+          ? m(
+              msg(
+                "This Nightly build can't switch itself to Stable. To get Stable, wait for a Stable release newer than this build, download it from up.computer/download and install it in place of this app. Or switch the update track back to Nightly.",
+              ),
+            )
+          : m(
+              msg(
+                "This Stable build can't switch itself to Nightly. To get Nightly, download the latest Nightly build from GitHub Releases and install it in place of this app. Or switch the update track back to Stable.",
+              ),
+            ),
+      buttons: [m(msg("Open Download Page")), m(msg("OK"))],
+      defaultId: 0,
+      cancelId: 1,
+    });
+    if (response === 0) {
+      const electronShell = yield* ElectronShell.ElectronShell;
+      yield* electronShell.openExternal(upcomputerTrackDownloadUrl(updateState.channel));
+    }
   } else if (updateState.status === "error") {
     yield* electronDialog.showMessageBox({
       type: "warning",
       title: m(msg("Update check failed")),
       message: m(msg("Could not check for updates.")),
-      detail:
-        updateState.trackMismatch !== undefined
-          ? m(
-              msg`This ${{ build: trackLabel(updateState.trackMismatch.buildChannel) }} build can't update from the ${{ saved: trackLabel(updateState.channel) }} track on its own. Switch the update track back to ${{ build: trackLabel(updateState.trackMismatch.buildChannel) }}, or use Review beside Update track to retry the switch to ${{ saved: trackLabel(updateState.channel) }}.`,
-            )
-          : (updateState.message ?? m(msg("An unknown error occurred. Please try again later."))),
+      detail: updateState.message ?? m(msg("An unknown error occurred. Please try again later.")),
       buttons: [m(msg("OK"))],
     });
   }

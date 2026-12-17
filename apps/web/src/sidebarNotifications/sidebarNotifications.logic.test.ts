@@ -2,10 +2,12 @@ import { gtFallback } from "@t3tools/client-runtime/gtFallback";
 import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import { describe, expect, it } from "vite-plus/test";
 
-import { EnvironmentId, type BackgroundNotice } from "@t3tools/contracts";
+import { EnvironmentId, type BackgroundNotice, type DesktopUpdateState } from "@t3tools/contracts";
 
+import { m } from "../i18n/messages";
 import {
   backgroundNoticeHref,
+  describeAppUpdateCard,
   describeSidebarNotificationsButton,
   hasFailedUpdate,
   orderNotificationCards,
@@ -285,5 +287,49 @@ describe("orderNotificationCards", () => {
       "provider",
       "info",
     ]);
+  });
+});
+
+describe("describeAppUpdateCard", () => {
+  const offTrack = (currentVersion: string, channel: "latest" | "nightly"): DesktopUpdateState => ({
+    enabled: true,
+    status: "error",
+    channel,
+    currentVersion,
+    hostArch: "arm64",
+    appArch: "arm64",
+    runningUnderArm64Translation: false,
+    availableVersion: null,
+    downloadedVersion: null,
+    releaseNotes: [],
+    omittedReleaseCount: 0,
+    downloadPercent: null,
+    checkedAt: null,
+    message: "English text from the desktop",
+    errorContext: "check",
+    canRetry: false,
+    trackMismatch: { buildChannel: channel === "nightly" ? "latest" : "nightly" },
+  });
+
+  it("offers the Nightly download to a Stable build saved on the Nightly track", () => {
+    const card = describeAppUpdateCard(offTrack("0.0.42", "nightly"), "none", gtFallback, m);
+    expect(card).toMatchObject({
+      kind: "failed",
+      title: "Nightly needs a manual install",
+      action: "trackDownload",
+    });
+    expect(card?.detail).toContain("download the latest Nightly build from GitHub Releases");
+    expect(card?.detail).not.toContain("Review");
+  });
+
+  it("tells a Nightly build saved on the Stable track to wait for a newer Stable", () => {
+    const card = describeAppUpdateCard(
+      offTrack("0.0.43-nightly.20261216.788", "latest"),
+      "none",
+      gtFallback,
+      m,
+    );
+    expect(card).toMatchObject({ title: "Stable needs a manual install", action: "trackDownload" });
+    expect(card?.detail).toContain("wait for a Stable release newer than this build");
   });
 });

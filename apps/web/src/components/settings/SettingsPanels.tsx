@@ -132,6 +132,7 @@ import {
 } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 import { nativeLanguageName, SYSTEM_LANGUAGE } from "@t3tools/client-runtime/locales";
+import { desktopTrackMismatchText } from "@t3tools/client-runtime/state/server";
 import { SUPPORTED_LOCALES } from "../../i18n/locales";
 import { isProductFeatureShown } from "../../product/productFlags";
 import { BackgroundActivitySettingsRow } from "./BackgroundActivitySettings";
@@ -139,6 +140,7 @@ import { AdvancedSettings } from "./AdvancedSettings";
 import { PullRequestLinksOpenInAppSetting } from "./IntegrationsSettings";
 import { StorageCleanupSections } from "./StorageSettings";
 import { UpdateTrackSwitchDialog } from "./UpdateTrackSwitchDialog";
+import { openUpdateTrackDownload } from "../../updateTrack/openUpdateTrackDownload";
 import { switchDesktopUpdateChannel } from "../../updateTrack/switchDesktopUpdateChannel";
 import { environmentIdsKey } from "~/state/environmentAtomList";
 import { environmentSessionStatesAtom } from "~/state/session";
@@ -392,6 +394,26 @@ function AboutVersionSection() {
               ) : (
                 gt`${{ policy: managedUpdatesMessage(nightlyDeniedBy, messages) }} Nightly builds are not available.`
               )
+            ) : appOffTrack && !fleetTrackSwitch ? (
+              <>
+                {messages(
+                  desktopTrackMismatchText({
+                    buildChannel: desktopUpdateChannelOf(APP_VERSION),
+                    savedChannel: selectedUpdateChannel,
+                  }),
+                )}{" "}
+                <Button
+                  size="xs"
+                  variant="link"
+                  onClick={() => void openUpdateTrackDownload(selectedUpdateChannel)}
+                >
+                  {selectedUpdateChannel === "nightly" ? (
+                    <T>Download Nightly</T>
+                  ) : (
+                    <T>Download Stable</T>
+                  )}
+                </Button>
+              </>
             ) : unswitchedMachines > 0 && fleetTrackSwitch ? (
               <>
                 {gt`${plural(
@@ -424,7 +446,7 @@ function AboutVersionSection() {
             ) : fleetTrackSwitch ? (
               gt`Switches this app and every connected machine whose database the target release supports.`
             ) : (
-              gt`Use stable releases or nightly builds. Switch back anytime.`
+              gt`Use stable releases or nightly builds. Changing the track means installing that track's app.`
             )
           }
           managed={updatesDenial}

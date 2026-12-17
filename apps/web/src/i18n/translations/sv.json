@@ -3488,45 +3488,6 @@
   "94a4108f41bb9fa7": ["Uppdateringen till t3@", ["version"], " återställdes."],
   "b0e78051d0f50f7d": ["Uppdateringen till t3@", ["version"], " misslyckades."],
   "271334d88b8554f9": "Serveruppdateringen misslyckades.",
-  "65a0c52354e19a48": [
-    "Den här ",
-    [
-      "build",
-      "select",
-      {
-        "nightly": "Nightly",
-        "other": "Stable"
-      }
-    ],
-    "-versionen kan inte uppdatera sig själv från spåret ",
-    [
-      "saved",
-      "select",
-      {
-        "nightly": "Nightly",
-        "other": "Stable"
-      }
-    ],
-    ". Byt tillbaka uppdateringsspåret till ",
-    [
-      "build",
-      "select",
-      {
-        "nightly": "Nightly",
-        "other": "Stable"
-      }
-    ],
-    ", eller använd Granska bredvid Uppdateringsspår för att försöka byta till ",
-    [
-      "saved",
-      "select",
-      {
-        "nightly": "Nightly",
-        "other": "Stable"
-      }
-    ],
-    " igen."
-  ],
   "bea831d808c58a30": "Serveruppdateringen misslyckades:",
   "7d58eea9b7b3617b": "Kunde inte synkronisera miljöns data.",
   "1f18ce565b54190e": [
@@ -3868,6 +3829,8 @@
   "45fefda8ed839d5d": "Kunde inte synkronisera tråden.",
   "da591440b6b0d949": "Kunde inte läsa in tidigare aktivitet.",
   "716d2957c562c136": "Arbetshistoriken ändrades. Försök läsa in den igen.",
+  "3878a27a2b97252c": "Det här Nightly-bygget kan inte byta till Stabil på egen hand. För att få Stabil väntar du på en stabil version som är nyare än det här bygget, laddar ned den från up.computer/download och installerar den i stället för den här appen. Eller byt tillbaka uppdateringsspåret till Nightly.",
+  "5ec09f61bc3454ee": "Det här stabila bygget kan inte byta till Nightly på egen hand. För att få Nightly laddar du ned det senaste Nightly-bygget från GitHub Releases och installerar det i stället för den här appen. Eller byt tillbaka uppdateringsspåret till Stabil.",
   "97041f24cb34b781": "Kunde inte använda återställningskrediten.",
   "581c0a331106a4b4": "Kunde inte kontrollera den här anslutningens åtkomst till diagnostik och användning.",
   "89e943b7b71b1bef": "Den här anslutningen har inte åtkomst till diagnostik och användning.",
@@ -10389,6 +10352,7 @@
     " fortsätter försöka. Dess chattar, bots och uppgifter visar det de hade."
   ],
   "b35682794f0edef1": "Anslutningar",
+  "2da7a9cdb1bc730d": "Ladda ned",
   "9f7e11e10f43ec0f": "Starta om",
   "a2574f8f3909bcee": "Ladda ned",
   "79d59b0d0dfe6044": "Uppdateringen slutfördes inte.",
@@ -10416,6 +10380,8 @@
   "a3020516688a75f6": "Starta om för att slutföra uppdateringen.",
   "340d92a0e67a069d": ["Kunde inte ladda ned ", ["version"]],
   "85f6be871080eb56": ["Du har ", ["currentVersion"]],
+  "00bde571b54bd090": "Nightly måste installeras manuellt",
+  "51324a77910db667": "Stabil måste installeras manuellt",
   "3ef224a6d1edb064": "Kunde inte söka efter uppdateringar",
   "cf211ea4bfd56b51": [
     [
@@ -10591,6 +10557,7 @@
       }
     ]
   ],
+  "f5da7072fbcc6a5f": "Det gick inte att öppna nedladdningssidan",
   "01641db3b21324b9": "Kunde inte byta uppdateringsspår",
   "fe8181c8427b867b": "Det gick inte att byta uppdateringsspår.",
   "d1e37949be64f38d": "Stäng",
@@ -20670,7 +20637,7 @@
     ]
   ],
   "f6e315143348a1ff": "Byter den här appen och varje ansluten dator vars databas målversionen stöder.",
-  "4f286df7ee69b2a6": "Använd stabila versioner eller nightly-byggen. Byt tillbaka när som helst.",
+  "182af8aeaa6c071e": "Använd stabila versioner eller nightly-byggen. Att byta spår innebär att installera det spårets app.",
   "22ebda96e6e5d30b": "Uppdateringsspår",
   "8e331bd08e2e005e": "Byter releasekanal för den webbaserade appen.",
   "36c7621ada1896ee": "Navigeringsposter",
@@ -20864,6 +20831,8 @@
   "4caaafb5bd6e5556": "Juridiskt",
   "cf8056c2bcd2b5ac": "Vad Up.computer samlar in: grundläggande användningsstatistik, aldrig dina chattar, filer eller lösenord.",
   "fbd15412a68b6065": "Meddelanden för beroenden, resurser och valfria verktyg som Up.computer använder.",
+  "0a61b77a726840a2": "Ladda ned Nightly",
+  "d7e02a1a1effc32d": "Ladda ned Stabil",
   "e39a57514be028e9": "Granska",
   "7c0512387c3a42ea": "Stabil",
   "3476687eaa175b32": "Nightly",
