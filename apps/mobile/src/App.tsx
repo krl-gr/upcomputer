@@ -29,6 +29,7 @@ import * as Dialog from "./components/ui/Dialog";
 import { CloudAuthProvider } from "./features/cloud/CloudAuthProvider";
 import { prepareNativeShowcaseCapture } from "./features/showcase/nativeShowcaseScene";
 import { installAndroidUpdatePreview } from "./features/android-update/android-update-preview";
+import { AndroidUpdateRequiredScreen } from "./features/android-update/AndroidUpdateRequiredScreen";
 import { installShowcaseCapture } from "./features/showcase/ShowcaseCaptureCoordinator";
 import {
   presentPendingIncomingShare,
@@ -359,6 +360,7 @@ function AppContent() {
               </NativeLayoutMetricsProvider>
             </GlobalVoiceInputControl>
             <OverlayPortalHost />
+            <AndroidUpdateRequiredScreen />
           </SafeAreaProvider>
         </KeyboardProvider>
       </GestureHandlerRootView>

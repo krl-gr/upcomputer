@@ -11,33 +11,27 @@ export type AndroidUpdatePhase =
   | "current"
   | "available"
   | "downloading"
-  | "ready"
-  /** The one-time explanation before Android's "Allow from this source" screen. */
-  | "permission"
+  /** The download is done and Android is installing it; the app restarts on the new version. */
+  | "installing"
   | "offline"
   | "failed";
-
-/** How the app tells the user at launch: a card in the chats list, or a bottom sheet. */
-export type AndroidUpdateLaunchSurface = "card" | "sheet";
 
 export interface AndroidUpdateRelease {
   readonly version: string;
   readonly sizeMb: number;
-  /** One or two short lines of what is new. */
-  readonly notes: ReadonlyArray<string>;
 }
 
 export interface AndroidUpdateState {
   /** False until a source of updates is wired in; every surface renders nothing while false. */
   readonly enabled: boolean;
   readonly phase: AndroidUpdatePhase;
-  readonly launchSurface: AndroidUpdateLaunchSurface;
+  /** The app is too old for the computer it talks to, so the update screen blocks the app. */
+  readonly required: boolean;
   readonly release: AndroidUpdateRelease | null;
   /** 0 to 1 while downloading. */
   readonly progress: number;
   /** "Later" hides the launch prompt; Settings still offers the update. */
   readonly postponed: boolean;
-  readonly canInstallPackages: boolean;
   /** Stands in for the installed version in previews, so mockups read as a real release. */
   readonly installedVersion: string | null;
 }
@@ -45,11 +39,10 @@ export interface AndroidUpdateState {
 const INITIAL_STATE: AndroidUpdateState = {
   enabled: false,
   phase: "idle",
-  launchSurface: "card",
+  required: false,
   release: null,
   progress: 0,
   postponed: false,
-  canInstallPackages: false,
   installedVersion: null,
 };
 
@@ -103,6 +96,10 @@ export function checkForAndroidUpdate(): void {
   }, 1400);
 }
 
+/**
+ * Downloads, then installs with no further tap. The stand-in stops at "installing", where the
+ * real app is replaced and restarts.
+ */
 export function startAndroidUpdateDownload(): void {
   if (!state.enabled || !state.release) return;
   stopTimers();
@@ -114,7 +111,7 @@ export function startAndroidUpdateDownload(): void {
       return;
     }
     stopTimers();
-    setAndroidUpdate({ phase: "ready", progress: 1 });
+    setAndroidUpdate({ phase: "installing", progress: 1 });
   }, 220);
 }
 
@@ -123,19 +120,7 @@ export function cancelAndroidUpdateDownload(): void {
   setAndroidUpdate({ phase: "available", progress: 0 });
 }
 
-/** Hands the downloaded APK to Android. The first time, the permission is explained first. */
-export function installAndroidUpdate(): void {
-  if (state.phase !== "ready") return;
-  if (!state.canInstallPackages) setAndroidUpdate({ phase: "permission" });
-}
-
-export function continueAndroidUpdatePermission(): void {
-  setAndroidUpdate({ phase: "ready", canInstallPackages: true });
-}
-
 export function postponeAndroidUpdate(): void {
-  setAndroidUpdate({
-    postponed: true,
-    phase: state.phase === "permission" ? "ready" : state.phase,
-  });
+  if (state.required) return;
+  setAndroidUpdate({ postponed: true });
 }

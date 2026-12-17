@@ -24,7 +24,7 @@ export function UpdateProgressBar(props: { readonly progress: number; readonly l
       accessibilityRole="progressbar"
       accessibilityLabel={props.label}
       accessibilityValue={{ min: 0, max: 100, now: Math.round(fraction * 100) }}
-      className="h-2 overflow-hidden rounded-full bg-primary/15"
+      className="h-2 overflow-hidden rounded-full bg-foreground/12"
     >
       <Animated.View className="h-2 rounded-full bg-primary" style={fillStyle} />
     </View>

@@ -126,7 +126,6 @@ import { sidebarListItemsAreEqual, type SidebarListItem } from "./sidebar/sideba
 import { useChatsSidebarList } from "./sidebar/useChatsSidebarList";
 import type { OpenThread } from "./HostPressurePill";
 import { ThreadUndoNotice } from "./ThreadUndoNotice";
-import { AndroidUpdateCard } from "../android-update/AndroidUpdateCard";
 import {
   useThreadListSelection,
   type BulkThreadListHandlers,
@@ -996,7 +995,6 @@ export function HomeScreen(props: HomeScreenProps) {
   const v2ListHeader = (
     <>
       {listHeader}
-      <AndroidUpdateCard />
       {sidebar.header}
     </>
   );
