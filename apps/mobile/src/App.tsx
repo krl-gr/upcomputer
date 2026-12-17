@@ -28,6 +28,9 @@ import { ThreadArrangementHost } from "./features/threads/ThreadArrangementSheet
 import * as Dialog from "./components/ui/Dialog";
 import { CloudAuthProvider } from "./features/cloud/CloudAuthProvider";
 import { prepareNativeShowcaseCapture } from "./features/showcase/nativeShowcaseScene";
+import { installAndroidUpdates } from "./features/android-update/android-update-check";
+import { installAndroidUpdatePreview } from "./features/android-update/android-update-preview";
+import { AndroidUpdateRequiredScreen } from "./features/android-update/AndroidUpdateRequiredScreen";
 import { installShowcaseCapture } from "./features/showcase/ShowcaseCaptureCoordinator";
 import {
   presentPendingIncomingShare,
@@ -121,6 +124,8 @@ import "../global.css";
 if (process.env.EXPO_PUBLIC_SHOWCASE === "1") {
   prepareNativeShowcaseCapture();
 }
+
+installAndroidUpdatePreview();
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 void hydrateWorkspaceSelections();
@@ -244,6 +249,7 @@ const appServiceDisposers = [
   installAgentNotificationNavigation(linkToAppPath),
   installAppShortcuts(linkToAppPath),
   installAppUpdateChecks(),
+  installAndroidUpdates(),
   installShowcaseCapture(rootPathnameFromState),
 ];
 disposeOnFoundationReplace(typeof module === "undefined" ? undefined : module.hot, () => {
@@ -356,6 +362,7 @@ function AppContent() {
               </NativeLayoutMetricsProvider>
             </GlobalVoiceInputControl>
             <OverlayPortalHost />
+            <AndroidUpdateRequiredScreen />
           </SafeAreaProvider>
         </KeyboardProvider>
       </GestureHandlerRootView>

@@ -64,6 +64,30 @@ function rebrand(value: unknown): unknown {
   return value;
 }
 
+// The GitHub APK updates itself through modules/t3-apk-updater. Google Play forbids that and the
+// REQUEST_INSTALL_PACKAGES permission for it: a Play build sets T3CODE_ANDROID_DISTRIBUTION=play,
+// which strips both permissions (the module then reports itself unsupported) and should use
+// Play's In-App Updates instead.
+const APK_SELF_UPDATE_PERMISSIONS = [
+  "android.permission.REQUEST_INSTALL_PACKAGES",
+  "android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION",
+];
+
+function androidSelfUpdatePermissions(
+  android: NonNullable<ExpoConfig["android"]>,
+  env: Readonly<Record<string, string | undefined>>,
+): Pick<NonNullable<ExpoConfig["android"]>, "permissions" | "blockedPermissions"> {
+  const distribution = env.T3CODE_ANDROID_DISTRIBUTION?.trim() || "github";
+  if (distribution !== "github" && distribution !== "play") {
+    throw new Error("T3CODE_ANDROID_DISTRIBUTION must be github or play.");
+  }
+  return distribution === "play"
+    ? {
+        blockedPermissions: [...(android.blockedPermissions ?? []), ...APK_SELF_UPDATE_PERMISSIONS],
+      }
+    : { permissions: [...(android.permissions ?? []), ...APK_SELF_UPDATE_PERMISSIONS] };
+}
+
 type Plugin = NonNullable<ExpoConfig["plugins"]>[number];
 
 // Our Clerk instance has no Apple sign-in.
@@ -157,6 +181,7 @@ export function applyUpcomputerAppConfig(
     android: {
       ...android,
       ...(buildNumber ? { versionCode: Number(buildNumber) } : {}),
+      ...androidSelfUpdatePermissions(android, env),
       adaptiveIcon: {
         foregroundImage: ANDROID_SHARED_ASSETS.adaptiveForeground,
         backgroundImage: ANDROID_VARIANT_ASSETS[variant].background,

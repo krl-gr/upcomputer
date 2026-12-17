@@ -17,6 +17,8 @@ import {
   registerHiddenUpdateTap,
   runAppUpdateCheck,
 } from "../updates/app-updates";
+import { AndroidUpdateAboutSection } from "../android-update/AndroidUpdateAboutSection";
+import { useAndroidUpdate } from "../android-update/android-update-store";
 import { SettingsRow } from "./components/SettingsRow";
 import { SettingsSection } from "./components/SettingsSection";
 import { SettingsScreen } from "./components/SettingsScreen";
@@ -50,6 +52,7 @@ function AppSettingsSection() {
   const confirmationExpired = useDeadlinePassed(checkState.settledUntil);
   const updateState =
     checkState.state === "current" && confirmationExpired ? "idle" : checkState.state;
+  const androidUpdate = useAndroidUpdate();
   const updateInFlight = useRef(false);
   const hiddenUpdateTapCount = useRef(0);
 
@@ -127,8 +130,8 @@ function AppSettingsSection() {
     </View>
   );
 
-  return (
-    <SettingsSection title={gt({ context: "settings section about this mobile app" })`App`}>
+  const appRows = (
+    <>
       <SettingsRow icon="internaldrive" label={gt`Client Storage`} target="SettingsClientStorage" />
       <SettingsRow icon="stethoscope" label={gt`Diagnostics`} target="SettingsDiagnostics" />
       <SettingsRow
@@ -137,6 +140,27 @@ function AppSettingsSection() {
         target="SettingsOpenSourceLicenses"
       />
       <SettingsRow icon="doc.text" label={gt`Legal`} fullScreenTarget="SettingsLegal" />
+    </>
+  );
+
+  // The Android update block leads with the version, so the plain version row steps aside.
+  if (androidUpdate.enabled) {
+    return (
+      <>
+        <AndroidUpdateAboutSection
+          versionLabel={versionLabel}
+          onVersionPress={updateCheckAvailable ? handleVersionPress : undefined}
+        />
+        <SettingsSection title={gt({ context: "settings section about this mobile app" })`App`}>
+          {appRows}
+        </SettingsSection>
+      </>
+    );
+  }
+
+  return (
+    <SettingsSection title={gt({ context: "settings section about this mobile app" })`App`}>
+      {appRows}
       {updateCheckAvailable ? (
         <Pressable
           accessibilityLabel={gt`Version ${{ version: versionLabel }}`}
