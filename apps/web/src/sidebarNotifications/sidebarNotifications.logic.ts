@@ -1,4 +1,5 @@
 import type { EnvironmentConnectionPresentation } from "@t3tools/client-runtime/connection";
+import { desktopTrackMismatchText } from "@t3tools/client-runtime/state/server";
 import type { BackgroundNotice, DesktopUpdateState, EnvironmentId } from "@t3tools/contracts";
 import type { useGT } from "gt-react";
 import { n, part as gtPart, plural } from "gt-react";
@@ -10,6 +11,7 @@ import {
   getDesktopUpdateDownloadedVersion,
   type DesktopUpdateButtonAction,
 } from "../components/desktopUpdate.logic";
+import type { MessageResolver } from "../i18n/messages";
 
 /** A repeat of the same problem shows again, so dismissal is per occurrence. */
 export function backgroundNoticeDismissalKey(notice: BackgroundNotice): string {
@@ -196,13 +198,15 @@ export interface AppUpdateCard {
   readonly kind: "available" | "downloading" | "ready" | "failed";
   readonly title: string;
   readonly detail: string;
-  readonly action: "download" | "install" | "check" | null;
+  /** `trackDownload` opens the download of the saved track, which this build cannot switch to. */
+  readonly action: "download" | "install" | "check" | "trackDownload" | null;
 }
 
 export function describeAppUpdateCard(
   state: DesktopUpdateState,
   action: DesktopUpdateButtonAction,
   gt: ReturnType<typeof useGT>,
+  resolve: MessageResolver,
 ): AppUpdateCard | null {
   if (getDesktopUpdateDisabledReason(state)) return null;
   const downloadedVersion = getDesktopUpdateDownloadedVersion(state);
@@ -253,6 +257,23 @@ export function describeAppUpdateCard(
       title: `${APP_BASE_NAME} ${version}`,
       detail: gt`You have ${{ currentVersion: state.currentVersion }}`,
       action: "download",
+    };
+  }
+  if (state.status === "error" && state.trackMismatch !== undefined) {
+    // Retrying cannot help: a build of the saved track is installed by hand.
+    return {
+      kind: "failed",
+      title:
+        state.channel === "nightly"
+          ? gt`Nightly needs a manual install`
+          : gt`Stable needs a manual install`,
+      detail: resolve(
+        desktopTrackMismatchText({
+          buildChannel: state.trackMismatch.buildChannel,
+          savedChannel: state.channel,
+        }),
+      ),
+      action: "trackDownload",
     };
   }
   if (state.status === "error") return failed(gt`Could not check for updates`, "check");

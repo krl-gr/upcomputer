@@ -20,6 +20,7 @@ import { applyLanguage, m, onLocaleChange } from "../i18n/messages.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopClientSettings from "../settings/DesktopClientSettings.ts";
 import * as DesktopUpdates from "../updates/DesktopUpdates.ts";
+import { showUpcomputerTrackDownloadDialog } from "../updates/upcomputerTrackDownloadDialog.ts";
 import { pickCustomFrontend } from "./DesktopFrontendPicker.ts";
 import * as DesktopWindow from "./DesktopWindow.ts";
 
@@ -140,6 +141,11 @@ const checkForUpdatesFromMenu = Effect.gen(function* () {
       cancelId: 1,
     });
     if (response === 0) yield* updates.install;
+  } else if (updateState.status === "error" && updateState.trackMismatch !== undefined) {
+    yield* showUpcomputerTrackDownloadDialog(
+      updateState.channel,
+      updateState.trackMismatch.buildChannel,
+    );
   } else if (updateState.status === "error") {
     yield* electronDialog.showMessageBox({
       type: "warning",

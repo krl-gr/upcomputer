@@ -8101,45 +8101,6 @@
   "94a4108f41bb9fa7": ["Uppdateringen till t3@", ["version"], " återställdes."],
   "b0e78051d0f50f7d": ["Uppdateringen till t3@", ["version"], " misslyckades."],
   "271334d88b8554f9": "Serveruppdateringen misslyckades.",
-  "65a0c52354e19a48": [
-    "Den här ",
-    [
-      "build",
-      "select",
-      {
-        "nightly": "Nightly",
-        "other": "Stable"
-      }
-    ],
-    "-versionen kan inte uppdatera sig själv från spåret ",
-    [
-      "saved",
-      "select",
-      {
-        "nightly": "Nightly",
-        "other": "Stable"
-      }
-    ],
-    ". Byt tillbaka uppdateringsspåret till ",
-    [
-      "build",
-      "select",
-      {
-        "nightly": "Nightly",
-        "other": "Stable"
-      }
-    ],
-    ", eller använd Granska bredvid Uppdateringsspår för att försöka byta till ",
-    [
-      "saved",
-      "select",
-      {
-        "nightly": "Nightly",
-        "other": "Stable"
-      }
-    ],
-    " igen."
-  ],
   "bea831d808c58a30": "Serveruppdateringen misslyckades:",
   "7d58eea9b7b3617b": "Kunde inte synkronisera miljöns data.",
   "1f18ce565b54190e": [
@@ -8459,6 +8420,8 @@
   "45fefda8ed839d5d": "Kunde inte synkronisera tråden.",
   "da591440b6b0d949": "Kunde inte läsa in tidigare aktivitet.",
   "716d2957c562c136": "Arbetshistoriken ändrades. Försök läsa in den igen.",
+  "3878a27a2b97252c": "Det här Nightly-bygget kan inte byta till Stabil på egen hand. För att få Stabil väntar du på en stabil version som är nyare än det här bygget, laddar ned den från up.computer/download och installerar den i stället för den här appen. Eller byt tillbaka uppdateringsspåret till Nightly.",
+  "5ec09f61bc3454ee": "Det här stabila bygget kan inte byta till Nightly på egen hand. För att få Nightly laddar du ned det senaste Nightly-bygget från GitHub Releases och installerar det i stället för den här appen. Eller byt tillbaka uppdateringsspåret till Stabil.",
   "97041f24cb34b781": "Kunde inte använda återställningskrediten.",
   "581c0a331106a4b4": "Kunde inte kontrollera den här anslutningens åtkomst till diagnostik och användning.",
   "89e943b7b71b1bef": "Den här anslutningen har inte åtkomst till diagnostik och användning.",
@@ -11304,6 +11267,7 @@
   "bccdf22bdb40394c": "Den här boten finns inte längre.",
   "02f64b38ffb148fc": "Den här datorn låter inte den här enheten ändra bottar.",
   "72aa8e99cf2183a5": "Anslut till den här datorn igen för att ändra dess bottar.",
+  "6b94d730384e9d1d": "Läser in botar…",
   "e95dde0aa126b94b": "Slumpa utseende",
   "d8331ab6b65b3c91": "Form",
   "42c550438a206e01": "Färg",
@@ -11319,7 +11283,6 @@
   "12109d67008255cc": "Raderar dess minne. Dess chatt flyttas tillbaka till Trådar.",
   "f6de0286167d68d8": "Ta bort bot",
   "5ceed99daf399941": "Botar",
-  "6b94d730384e9d1d": "Läser in botar…",
   "06c1a04130f6efb3": "Inga bots i det här projektet",
   "7548c32017003410": "Inga botar än",
   "1c9f7aafa05a2465": "Läser in botarna igen",
