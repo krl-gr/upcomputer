@@ -2851,7 +2851,8 @@ export default function ChatView(props: ChatViewProps) {
   const rememberedWorktreeRepositories = useRememberedWorktreeRepositories(activeProject ?? null);
   const sendEnvMode = resolveSendEnvMode({
     requestedEnvMode: envMode,
-    isGitRepo,
+    // UpComputer: our pending-status guess only hides Git controls; a New worktree send still launches one.
+    isGitRepo: knownIsGitRepo ?? true,
     tracksGitRepositories: worktreeRepositoryChoices.tracksGitRepositories,
   });
   // Only a new thread's draft holds a choice; anything else leaves it to the server's default.

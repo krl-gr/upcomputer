@@ -76,7 +76,14 @@ const makeUnfocusedGuest = ({
   const debuggee = {
     sendCommand: async (method: string, params: { expression: string }) => {
       if (method !== "Runtime.evaluate") throw new Error(`${method} needs focus`);
-      return { result: { value: await NodeVM.runInContext(params.expression, context) } };
+      const value: unknown = await NodeVM.runInContext(params.expression, context);
+      // As DevTools describes a value: focus walks read a null as an object with subtype null.
+      return {
+        result:
+          value === null
+            ? { type: "object", subtype: "null", value }
+            : { type: typeof value, value },
+      };
     },
   };
   return {

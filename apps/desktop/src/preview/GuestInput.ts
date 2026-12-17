@@ -508,7 +508,12 @@ const sendKeyCommand = async (
   const current = previous
     .catch(() => {})
     .then(async () => {
-      const watched = await watchKeyEffect(debuggee, FOCUSED_DOCUMENT, params);
+      // UpComputer: the watch takes an expression; FOCUSED_DOCUMENT is now a function on a document.
+      const watched = await watchKeyEffect(
+        debuggee,
+        `(${FOCUSED_DOCUMENT}).call(document)`,
+        params,
+      );
       // The window's capture listener sees the keydown before any page listener can stop it.
       if (commands.length > 0) {
         const focus = await walkFocus(debuggee);

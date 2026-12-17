@@ -71,7 +71,8 @@ it.each(STATES.map((state) => [state.name, state] as const))(
       await using screen = await render(state.render());
       await state.settle?.(screen.container);
       const footer = screen.container.querySelector('[data-sidebar="footer"]')!;
-      const row = footer.querySelector(':scope > [data-sidebar="menu"]')!;
+      // Upstream wraps the row in a window drag region.
+      const row = footer.querySelector(':scope > div > [data-sidebar="menu"]')!;
 
       // The Back button is the row's one labelled button; everything else is an icon.
       const buttons = [...row.querySelectorAll('[data-sidebar="menu-button"]')];
@@ -93,7 +94,7 @@ it.each(STATES.map((state) => [state.name, state] as const))(
       // The icon column's undo tile portals out of the footer and leaves a hidden anchor.
       // Upstream stacks the notices in one wrapper above the row.
       const notices = [...footer.children]
-        .flatMap((child) => (child === row ? [] : [...child.children]))
+        .flatMap((child) => (child === row.parentElement ? [] : [...child.children]))
         .filter((child) => !(child as HTMLElement).hidden);
       const leaving = notices.filter((notice) => notice.hasAttribute("inert"));
       expect(leaving.length).toBeLessThanOrEqual(state.options.undo === "fading" ? 1 : 0);

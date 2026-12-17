@@ -237,10 +237,11 @@
   flex-direction: column-reverse;
   align-items: center;
 }
+/* Upstream wraps the buttons in a window drag region; that wrapper stays. */
 [data-sidebar-compact="true"]
   [data-app-sidebar]
   [data-sidebar="footer"]
-  > :not([data-sidebar="menu"]) {
+  > :not([data-sidebar="menu"], :has(> [data-sidebar="menu"])) {
   display: none;
 }
 /* The column's own undo notice; the full sidebar and the phone sheet keep the pill. */

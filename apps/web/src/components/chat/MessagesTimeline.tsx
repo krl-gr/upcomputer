@@ -605,7 +605,11 @@ const ConversationTimeline = memo(function ConversationTimeline({
   const normalizedFindQuery = findQuery.trim();
   const findActive = findExpanded;
 
+  // UpComputer: the layout after a toggle is read at once, not behind the growth throttle,
+  // so a thread switch right after it still remembers the disclosure.
+  const disclosureToggledRef = useRef(false);
   const preserveDisclosurePosition = (anchorKey: string, pauseLiveFollow = false) => {
+    disclosureToggledRef.current = true;
     const list = listRef.current;
     if (!list || (!pauseLiveFollow && isWorking && list.getState().isFollowingEnd)) return;
     list.cancelScroll();
@@ -1446,7 +1450,11 @@ const ConversationTimeline = memo(function ConversationTimeline({
         dispatchHistoryAutoLoad("layout-settled");
       }
     }
-    growthReads.run();
+    if (disclosureToggledRef.current) {
+      disclosureToggledRef.current = false;
+      growthReads.cancel();
+      handleScroll();
+    } else growthReads.run();
   });
   const maintainScrollAtEnd =
     citationPositioning ||

@@ -751,7 +751,8 @@ it("returns focus to the pop-out composer when one of its menus closes", async (
   const popoutWindow = threadPopoutWindow(threadRef)!;
   const popout = popoutWindow.document;
   const trigger = await vi.waitFor(() => {
-    const button = popout.querySelector<HTMLButtonElement>('button[aria-label="GPT-5.4"]');
+    // UpComputer's trigger also names the provider: "Codex · GPT-5.4".
+    const button = popout.querySelector<HTMLButtonElement>('button[aria-label$="GPT-5.4"]');
     expect(button).not.toBeNull();
     return button!;
   });
@@ -1217,8 +1218,9 @@ it("clicking the open thread's sidebar row again keeps the composer ready to typ
   const betaKey = scopedThreadKey(scopeThreadRef(ENVIRONMENT_ID, beta.id));
   const betaRow = page.elementLocator(
     await vi.waitFor(() => {
+      // UpComputer's compact rows carry the key on their list item, as upstream's rows also do.
       const row = document.querySelector<HTMLElement>(
-        `[role="button"][data-sidebar-row="${betaKey}"]`,
+        `[data-thread-item="${betaKey}"] [role="button"]`,
       );
       expect(row).not.toBeNull();
       return row!;
@@ -1255,8 +1257,9 @@ it("F2 right after clicking the open thread's sidebar row still starts its renam
   const betaKey = scopedThreadKey(scopeThreadRef(ENVIRONMENT_ID, beta.id));
   const betaRow = page.elementLocator(
     await vi.waitFor(() => {
+      // UpComputer's compact rows carry the key on their list item, as upstream's rows also do.
       const row = document.querySelector<HTMLElement>(
-        `[role="button"][data-sidebar-row="${betaKey}"]`,
+        `[data-thread-item="${betaKey}"] [role="button"]`,
       );
       expect(row).not.toBeNull();
       return row!;
@@ -1275,7 +1278,7 @@ it("F2 right after clicking the open thread's sidebar row still starts its renam
   await userEvent.keyboard("{F2}");
   editor.element().removeEventListener("keydown", recordKey);
   await vi.waitFor(() =>
-    expect(document.querySelector(`[data-sidebar-row="${betaKey}"] input`)).toHaveFocus(),
+    expect(document.querySelector(`[data-thread-item="${betaKey}"] input`)).toHaveFocus(),
   );
   // The focused surface (a terminal, when one has focus) must not also receive the F2.
   expect(focusedKeys).toEqual([]);

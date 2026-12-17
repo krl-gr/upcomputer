@@ -34,7 +34,8 @@ function CompactNoticeLayer(props: { readonly children: ReactNode }) {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reads the utility buttons' height, which only the DOM knows
   useLayoutEffect(() => {
     const footer = anchor?.closest<HTMLElement>('[data-sidebar="footer"]');
-    const menu = footer?.querySelector<HTMLElement>(':scope > [data-sidebar="menu"]');
+    // Upstream wraps the utility row in a window drag region.
+    const menu = footer?.querySelector<HTMLElement>(':scope > div > [data-sidebar="menu"]');
     if (!footer || !menu) return;
     const measure = () => {
       if (menu.offsetHeight === 0) return;
