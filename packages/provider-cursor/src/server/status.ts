@@ -289,7 +289,8 @@ export const checkCursorProviderStatus = Effect.fn("checkCursorProviderStatus")(
         version: null,
         status: "error",
         auth: { status: "unauthenticated" },
-        message: "Sign in with Grok Build or add CURSOR_API_KEY in provider settings.",
+        message:
+          "Sign in with Grok Build, or paste a Grok Build API key in this provider's settings.",
       },
     });
   }

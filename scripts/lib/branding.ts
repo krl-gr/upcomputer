@@ -121,6 +121,11 @@ export const COPY_RULES: ReadonlyArray<CopyRule> = [
   CLI_COMMAND_RULE,
   { pattern: /\bT3 Code\b/g, replacement: "Up.computer" },
   { pattern: /\ba T3 thread\b/g, replacement: "an Up.computer thread" },
+  // Plain words for where a provider's CLI runs, as in "run `muse login` on this T3 server host".
+  {
+    pattern: /\bthis (?:T3|Up\.computer) server host\b/g,
+    replacement: "the computer that runs Up.computer",
+  },
   {
     pattern: /\bT3 (thread|threads|server|home|process|system footprint)\b/g,
     replacement: "Up.computer $1",

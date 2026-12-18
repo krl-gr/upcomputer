@@ -386,6 +386,17 @@ describe("apply-branding rules", () => {
     );
   });
 
+  it("says where a provider's CLI runs in plain words", () => {
+    expect(
+      rebrandText(
+        'const text = "Run `muse login` on this T3 server host. Check its path on this Up.computer server host.";',
+        "packages/provider-muse/src/server/status.ts",
+      ),
+    ).toBe(
+      'const text = "Run `muse login` on the computer that runs Up.computer. Check its path on the computer that runs Up.computer.";',
+    );
+  });
+
   it("leaves T3 Tools in user docs for a hand fix", () => {
     const line = "See the [limits on T3 Tools’ liability](https://t3.codes/terms-of-service).";
     expect(rebrandText(line, "docs/user/custom-frontends.md")).toBe(line);
