@@ -55,6 +55,24 @@ export function offsetOfPosition(text: string, line: number, character: number):
   return Math.min(lineStart + Math.max(0, character), lineEnd);
 }
 
+/** Whether any editor selection holds more than line breaks and spaces, so it has something to quote. */
+export function hasQuotableEditorSelection(
+  text: string,
+  selections: ReadonlyArray<{
+    readonly start: { readonly line: number; readonly character: number };
+    readonly end: { readonly line: number; readonly character: number };
+  }>,
+): boolean {
+  return selections.some(
+    (selection) =>
+      quoteFromOffsets(
+        text,
+        offsetOfPosition(text, selection.start.line, selection.start.character),
+        offsetOfPosition(text, selection.end.line, selection.end.character),
+      ) !== null,
+  );
+}
+
 // A soft-wrapped source paragraph renders as one line, so a long probe can span a source line break.
 const PROBE_LENGTHS = [32, 16, 8];
 
