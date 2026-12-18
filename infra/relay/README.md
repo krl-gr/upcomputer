@@ -114,7 +114,8 @@ reference the production-owned zones. Up.computer serves the relay at `relay.up.
 Secrets in the stack's Alchemy state are sealed with the KMS key from
 [`infra/state-key`](../state-key/README.md), so deploying or reading them needs AWS credentials
 allowed to use it: your AWS SSO session locally, and in CI the role named by each GitHub
-environment's `ALCHEMY_STATE_ROLE_ARN` variable.
+environment's `ALCHEMY_STATE_ROLE_ARN` variable. Up.computer does not seal it: our relay keeps plain
+Cloudflare state (`alchemy.run.ts`), so its deploy needs no AWS account.
 
 The `prod` Alchemy stage owns the retained PlanetScale database and is the shared hosted relay for
 stable and nightly clients. Up.computer runs it as `upcomputerrelay`, a single `PS_5` node on AWS
