@@ -6,4 +6,6 @@ export type MenuProps = Omit<ComponentProps<typeof MenuView>, "children" | "them
   Pick<AccessibilityProps, "accessible" | "accessibilityLabel" | "accessibilityRole"> & {
     readonly children: ReactNode;
     readonly className?: string;
+    /** A code-shaped name, such as `thread.actions`, that tap analytics reports for each choice. */
+    readonly track?: string;
   };

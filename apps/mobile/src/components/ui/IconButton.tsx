@@ -1,5 +1,6 @@
 import type { IconButtonProps } from "./IconButton.types";
 import { cn } from "../../lib/cn";
+import { trackedPress } from "../../features/observability/uiAnalytics";
 import { Pressable } from "react-native";
 
 import { SymbolView } from "./AppSymbol";
@@ -16,7 +17,7 @@ export function IconButton(props: IconButtonProps) {
   const [containerClassName, iconTintClassName] = VARIANT_CLASS_NAMES[variant];
   return (
     <Pressable
-      onPress={props.onPress}
+      onPress={trackedPress("button", props.track, props.onPress)}
       disabled={props.disabled}
       accessibilityLabel={props.accessibilityLabel}
       accessibilityRole="button"

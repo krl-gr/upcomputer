@@ -2,8 +2,10 @@ import * as Haptics from "expo-haptics";
 import { cloneElement, isValidElement, type ReactElement } from "react";
 import { AndroidAnchoredMenu } from "./AndroidAnchoredMenu.android";
 import type { MenuProps } from "./Menu.types";
+import { trackedPress } from "../../features/observability/uiAnalytics";
 
 export function Menu(props: MenuProps) {
+  const onPressAction = trackedPress("menuitem", props.track, props.onPressAction);
   if (props.shouldOpenOnLongPress && isValidElement(props.children)) {
     const child = props.children as ReactElement<{ onLongPress?: () => void }>;
     return (
@@ -12,7 +14,7 @@ export function Menu(props: MenuProps) {
         className={props.className}
         title={props.title}
         style={props.style}
-        onPressAction={props.onPressAction}
+        onPressAction={onPressAction}
       >
         {(open) =>
           cloneElement(child, {
@@ -32,7 +34,7 @@ export function Menu(props: MenuProps) {
       className={props.className}
       title={props.title}
       style={props.style}
-      onPressAction={props.onPressAction}
+      onPressAction={onPressAction}
     >
       {props.children}
     </AndroidAnchoredMenu>
