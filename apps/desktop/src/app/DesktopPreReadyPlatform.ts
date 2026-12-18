@@ -20,6 +20,7 @@ import {
   renderUrlHandlerDesktopEntry,
   replacedVersionedAppImagePath,
 } from "./DesktopLinuxUrlHandler.ts";
+import { enableLinuxAccessibilityForComputerUse } from "./UpcomputerLinuxAccessibility.ts";
 import { resolveWindowsDisableFeaturesSwitch } from "./UpcomputerWindowsOcclusion.ts";
 import * as ElectronProtocol from "../electron/ElectronProtocol.ts";
 
@@ -190,6 +191,13 @@ export const make = Effect.gen(function* () {
       } catch {}
       // Chromium caches portal identity; set it before any asynchronous initialization.
       Electron.app.setDesktopName(linux.linuxDesktopEntryName);
+      enableLinuxAccessibilityForComputerUse({
+        env: process.env,
+        homeDirectory,
+        joinPath: NodePath.posix.join,
+        readFileString: (path) => NodeFS.readFileSync(path, "utf8"),
+        appendSwitch: (name) => Electron.app.commandLine.appendSwitch(name),
+      });
       if (linux.passwordStore !== null && linuxPasswordStoreCommandLine === null) {
         Electron.app.commandLine.appendSwitch("password-store", linux.passwordStore);
       }
