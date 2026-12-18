@@ -365,7 +365,7 @@ describe("the Tasks surface in the right panel", () => {
     const onAddFeatureSurface = vi.fn();
     renderPanel([], onAddFeatureSurface);
 
-    expect(launcherKeys()).toBe("BTFDMKYWAR");
+    expect(launcherKeys()).toBe("BTFDMKYWUR");
     expect(document.querySelector("[data-surface-launcher-keys]")?.textContent).toContain("Tasks");
 
     pressKey(document.body, "k");
@@ -395,7 +395,7 @@ describe("the Tasks surface in the right panel", () => {
       "TasksK",
       "My tasksY",
       "Worker tasksW",
-      "AutomationsA",
+      "AutomationsU",
       "My routinesR",
     ]);
 
@@ -456,7 +456,7 @@ describe("the Tasks surface in the right panel", () => {
 
     const onAddFeatureSurface = vi.fn();
     renderPanel([], onAddFeatureSurface);
-    expect(launcherKeys()).toBe("BTFDMYWA");
+    expect(launcherKeys()).toBe("BTFDMYWU");
     pressKey(document.body, "k");
     pressKey(document.body, "r");
     expect(onAddFeatureSurface).not.toHaveBeenCalled();
@@ -469,7 +469,7 @@ describe("the Tasks surface in the right panel", () => {
     act(() => root?.unmount());
     container.remove();
     renderPanel([], onAddFeatureSurface);
-    expect(launcherKeys()).toBe("BTFDMKYWA");
+    expect(launcherKeys()).toBe("BTFDMKYWU");
   });
 
   it("leaves Tasks out of a build without the feature and of panels not beside a thread", () => {
