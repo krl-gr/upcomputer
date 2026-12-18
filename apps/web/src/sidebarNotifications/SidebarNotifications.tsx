@@ -76,6 +76,7 @@ import { SendFeedbackForm } from "../sendFeedback/SendFeedbackForm";
 import { onSendFeedbackRequest } from "../sendFeedback/sendFeedbackStore";
 import { useSendFeedback, useSendFeedbackForm } from "../sendFeedback/useSendFeedback";
 import { openUpdateTrackDownload } from "../updateTrack/openUpdateTrackDownload";
+import { UpdateTrackDownloadLabel } from "../updateTrack/UpdateTrackDownloadHint";
 import { SurveyAction, SurveyAutoHeight, useSurveyForm } from "../userSurvey/surveyParts";
 import { UserSurveyCard } from "../userSurvey/UserSurveyCard";
 import { UserSurveyDialog } from "../userSurvey/UserSurveyDialog";
@@ -213,16 +214,21 @@ export const SidebarNotifications = memo(function SidebarNotifications() {
     setView("list");
     if (feedback.status.kind === "sent") feedback.reset();
   };
+  const appUpdateCard = updates.state
+    ? describeAppUpdateCard(updates.state, updates.action, gt, messages)
+    : null;
   const { dot, label } = describeSidebarNotificationsButton(
     {
-      severities: notices.map((notice) => notice.severity),
+      severities: [
+        ...notices.map((notice) => notice.severity),
+        // UpComputer: the manual-install note counts as information, not a failed update.
+        ...(appUpdateCard?.kind === "manual" ? (["info"] as const) : []),
+      ],
       survey: userSurvey !== null,
       instructionUpdates,
       update: updates.signal,
       updateFailed: hasFailedUpdate({
-        app: updates.state
-          ? describeAppUpdateCard(updates.state, updates.action, gt, messages)
-          : null,
+        app: appUpdateCard,
         providerStatuses: updates.providers.map((card) => card.provider.updateState?.status),
         run: updates.run,
       }),
@@ -410,6 +416,7 @@ const APP_UPDATE_ICON: Record<AppUpdateCard["kind"], ReactNode> = {
   downloading: <ArrowDownIcon />,
   ready: <RotateCcwIcon />,
   failed: <CircleAlertIcon />,
+  manual: <InfoIcon />,
 };
 
 function NotificationsPanel({
@@ -507,6 +514,7 @@ function NotificationsPanel({
     const app = state ? describeAppUpdateCard(state, action, gt, messages) : null;
     if (state && app) {
       if (action !== "none") pendingUpdates += 1;
+      const manual = app.kind === "manual";
       const runAction =
         app.action === "download"
           ? updates.download
@@ -520,37 +528,39 @@ function NotificationsPanel({
               : app.action === "trackDownload"
                 ? () => void openUpdateTrackDownload(state.channel)
                 : null;
+      const appButton = runAction ? (
+        <NotificationButton
+          tone={app.kind === "failed" || manual ? "secondary" : "primary"}
+          disabled={pending}
+          onClick={runAction}
+        >
+          {app.action === "trackDownload" ? (
+            <UpdateTrackDownloadLabel channel={state.channel} />
+          ) : app.kind === "failed" ? (
+            gt`Retry`
+          ) : app.action === "install" ? (
+            gt`Restart`
+          ) : (
+            gt`Download`
+          )}
+        </NotificationButton>
+      ) : null;
       cards.push({
         key: "app-update",
-        rank: app.kind === "failed" ? "error" : "update",
+        rank: app.kind === "failed" ? "error" : manual ? "info" : "update",
         occurredAt: null,
         node: (
           <NotificationCard
-            tone={app.kind === "failed" ? "error" : "info"}
+            tone={app.kind === "failed" ? "error" : manual ? "neutral" : "info"}
             icon={APP_UPDATE_ICON[app.kind]}
             title={app.title}
             detail={app.detail}
-            action={
-              runAction ? (
-                <NotificationButton
-                  tone={app.kind === "failed" ? "secondary" : "primary"}
-                  disabled={pending}
-                  onClick={runAction}
-                >
-                  {app.action === "trackDownload"
-                    ? state.channel === "nightly"
-                      ? gt({ context: "button, opens a download page" })`Download`
-                      : gt`Stable downloads`
-                    : app.kind === "failed"
-                      ? gt`Retry`
-                      : app.action === "install"
-                        ? gt`Restart`
-                        : gt`Download`}
-                </NotificationButton>
-              ) : null
-            }
+            // The manual-install note is long; its button goes below so the text keeps the width.
+            action={manual ? null : appButton}
             links={
-              app.action === "check" || app.action === "trackDownload" ? null : (
+              manual ? (
+                appButton
+              ) : app.action === "check" ? null : (
                 <ReleaseNotesLink state={state} />
               )
             }

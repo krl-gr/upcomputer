@@ -24099,8 +24099,6 @@
   "b394de5cf095cc7e": ["Can't reach ", ["computer"]],
   "2593ad869689f79a": [["appName"], " stopped trying. Retry, or open Connections to see why."],
   "aed045a75d61843f": [["appName"], " keeps trying. Its chats, bots and tasks show what they had."],
-  "2da7a9cdb1bc730d": "Download",
-  "f62ec45aaf2465c6": "Stable downloads",
   "9f7e11e10f43ec0f": "Restart",
   "79d59b0d0dfe6044": "The update did not finish.",
   "bd921103ccd779d8": ["You have ", ["version"], " on ", ["machine"]],
