@@ -42,7 +42,8 @@ export function providerAuthLabel(
   resolve: MessageResolver = mSource,
 ): string | undefined {
   if (auth.type === "customEndpoint") return resolve(msg("Custom API endpoint"));
-  return auth.label ?? auth.type;
+  // UpComputer: a bare type is an internal id ("opencode", "apiKey"), not words for people.
+  return auth.label;
 }
 
 // Antigravity's local health check verifies installation, not Google sign-in.

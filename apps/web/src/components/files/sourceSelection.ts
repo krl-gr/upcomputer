@@ -294,16 +294,6 @@ export class SourceSelection {
     this.#draw(root, mounted);
   }
 
-  /** UpComputer: the selection as ordered offsets into the text, past the mounted rows too. */
-  selected(root: ShadowRoot, text: string) {
-    this.#use(text);
-    this.#read(root, false);
-    if (!this.#ends) return undefined;
-    const start = Math.min(this.#ends.anchor, this.#ends.focus);
-    const end = Math.max(this.#ends.anchor, this.#ends.focus);
-    return start === end ? undefined : { start, end };
-  }
-
   /** The 1-based inclusive line range of the current non-collapsed selection, or `null`. */
   selectedLineRange(
     root: ShadowRoot,
@@ -315,6 +305,8 @@ export class SourceSelection {
     const start = Math.min(this.#ends.anchor, this.#ends.focus);
     const end = Math.max(this.#ends.anchor, this.#ends.focus);
     if (start === end) return null;
+    // UpComputer: a selection of only line breaks or spaces has nothing to quote.
+    if (!text.slice(start, end).trim()) return null;
     const startLineIndex = this.#lineAt(start);
     let endLineIndex = this.#lineAt(end);
     // Ending right at column 0 of a later line covers up through the previous line's break.

@@ -26,7 +26,7 @@ const RESERVED_ROUTE_PATHS = new Set([
   "/welcome",
 ]);
 // Letters core's right-panel launcher already uses (`RightPanelTabs.tsx`).
-const CORE_RIGHT_PANEL_SHORTCUTS = new Set(["B", "T", "F", "D", "P", "L", "M"]);
+const CORE_RIGHT_PANEL_SHORTCUTS = new Set(["B", "T", "F", "D", "P", "L", "M", "A", "S"]);
 
 export interface ExperimentalWebPageModule {
   readonly default: ComponentType;

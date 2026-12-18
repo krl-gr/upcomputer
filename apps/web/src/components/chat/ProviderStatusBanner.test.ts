@@ -87,7 +87,7 @@ describe("pending provider status", () => {
       false,
       "OpenCode provider status has not been checked in this session yet.",
     ),
-    checking("cursor", true, "Checking Cursor SDK availability..."),
+    checking("cursor", true, "Checking Grok Build availability..."),
     checking("grok", true, "Checking Grok CLI availability..."),
     checking("pi", true, "Checking Pi CLI availability..."),
     checking("muse", true, "Checking Muse Code CLI availability..."),
