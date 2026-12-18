@@ -28,7 +28,7 @@
     "build:desktop": "vp run --filter @t3tools/desktop --filter t3 build",
     "build:desktop:bundle": "vp run --filter @t3tools/desktop build:bundle",
     "build:resource-monitor": "cargo build --locked --release --manifest-path native/resource-monitor/Cargo.toml",
-    "check": "vp run --filter @t3tools/marketing typecheck && effect-tsgo vp check",
+    "check": "vp run --filter @upcomputer/marketing typecheck && effect-tsgo vp check",
     "check:changed": "node scripts/check-changed.ts",
     "ui-states": "node scripts/ui-states.ts",
     "report:server": "node scripts/metrics/server/server-metrics.ts",
