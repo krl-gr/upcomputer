@@ -1,3 +1,4 @@
+import { providerStatusText } from "@t3tools/client-runtime/provider-status-text";
 import { useAuth } from "@clerk/react";
 import { useAtomValue } from "@effect/atom-react";
 import type {
@@ -1441,7 +1442,7 @@ function AgentRow({
       : state === "attention"
         ? (provider.unavailableReason ??
           brokenMessage ??
-          provider.message ??
+          (provider.message && providerStatusText(provider.message)) ??
           getProviderSummary(provider, messages).headline)
         : (brokenMessage ?? getProviderSummary(provider, messages).headline);
   return (

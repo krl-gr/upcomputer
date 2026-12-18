@@ -1,3 +1,4 @@
+import { providerStatusText } from "@t3tools/client-runtime/provider-status-text";
 import { Toolbar } from "@base-ui/react/toolbar";
 import { type ProviderInstanceId } from "@t3tools/contracts";
 import { memo, type Dispatch, type SetStateAction, useLayoutEffect, useRef, useState } from "react";
@@ -30,7 +31,7 @@ function describeUnavailableInstance(
   if (entry.snapshot.statusPending === true) {
     return resolve(msg`${{ label }}: Checking…`);
   }
-  const message = entry.snapshot.message?.trim();
+  const message = entry.snapshot.message && providerStatusText(entry.snapshot.message).trim();
   if (message) {
     return resolve(
       entry.status === "error"

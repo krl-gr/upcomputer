@@ -118,7 +118,7 @@ import { ProviderSetupSection, readAntigravityAuthMethod } from "./ProviderSetup
 import { ProviderAuthenticationSection } from "./ProviderAuthenticationSection";
 import { CodexSetupSection, CodexManagedRuntimeFields } from "./CodexSetupSection";
 import { readCodexSetupMode } from "./CodexSetupSection.logic";
-import { getProviderReinstallCommand } from "./providerStatus";
+import { getProviderReinstallCommand, getProviderStatusKey } from "./providerStatus";
 import { providerClients } from "./providerDriverMeta";
 import { useSearchableSetting } from "./settingsSearch";
 import { CompactIdleThreadsRow } from "./SettingsPanels";
@@ -839,9 +839,20 @@ export function EnvironmentProviderSettings({
     targetInstanceId !== undefined &&
     selectedInstanceId === targetInstanceId &&
     !rows.some((row) => row.instanceId === targetInstanceId);
+  // UpComputer: until the user picks one, open an agent that works, not the first one listed.
+  const rowProvider = (row: InstanceRow) =>
+    serverProviders.find((candidate) => candidate.instanceId === row.instanceId);
   const selectedRow =
     rows.find((row) => row.instanceId === selectedInstanceId) ??
-    (targetInstanceMissing ? null : (rows[0] ?? null));
+    (targetInstanceMissing
+      ? null
+      : (rows.find((row) => {
+          const provider = rowProvider(row);
+          return provider !== undefined && getProviderStatusKey(provider) === "ready";
+        }) ??
+        rows.find((row) => rowProvider(row)?.installed === true) ??
+        rows[0] ??
+        null));
 
   const persistInstance = async (
     instanceId: ProviderInstanceId,

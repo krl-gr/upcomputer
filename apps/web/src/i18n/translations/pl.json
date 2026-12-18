@@ -21787,7 +21787,6 @@
   "d0e96f3fe761fab8": "Niestandardowy punkt końcowy API",
   "8666717172688da8": "Sprawdzanie statusu dostawcy",
   "e855a298a345f695": "Oczekiwanie, aż serwer zgłosi szczegóły instalacji i uwierzytelnienia.",
-  "0e32cc7d63961210": "Nie znaleziono",
   "f07b905ec4f8c3cb": "Nie wykryto CLI w PATH.",
   "08edaeb8f59af541": ["Brak uwierzytelnienia · ", ["method"]],
   "95ed222ecd6d69b3": "Zainstalowano · logowanie niesprawdzone",
@@ -26960,6 +26959,7 @@
   "dc7713373bb01ace": "Wyłącz na tym urządzeniu",
   "221bf33286c8fa14": "Włącz na tym urządzeniu",
   "a519f278ce352a59": "Ten dostawca jest zainstalowany, ale wyłączony dla nowych sesji w Up.computer.",
+  "c8cfa32e19504622": "Nie zainstalowano",
   "69afcc84a0994a03": [
     "Zaktualizuj do ",
     ["version"],
