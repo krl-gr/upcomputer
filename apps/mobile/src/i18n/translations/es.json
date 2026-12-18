@@ -9743,6 +9743,34 @@
       }
     ]
   ],
+  "00292e5432d04211": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Redactó comentarios de Up.computer",
+        "declined": "Se rechazó redactar comentarios de Up.computer",
+        "failed": "No se pudieron redactar comentarios de Up.computer",
+        "inProgress": "Redactando comentarios de Up.computer",
+        "other": "Redactando comentarios de Up.computer",
+        "stopped": "Se dejó de redactar comentarios de Up.computer"
+      }
+    ]
+  ],
+  "04394e86586e11f5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Buscó herramientas de Up.computer",
+        "declined": "Se rechazó buscar herramientas de Up.computer",
+        "failed": "No se pudieron buscar herramientas de Up.computer",
+        "inProgress": "Buscando herramientas de Up.computer",
+        "other": "Buscando herramientas de Up.computer",
+        "stopped": "Se dejó de buscar herramientas de Up.computer"
+      }
+    ]
+  ],
   "e9425ec49c42b470": "Razonamiento",
   "547f96861c267f10": "Archivo leído",
   "7e2c9d593ebbeb07": [["path"], " y ", ["count"], " más"],
@@ -13862,74 +13890,6 @@
   "025dcc42eb22e58a": "Abrir los hilos en tu último mensaje",
   "3b2d9ef9d4799c03": "Abrir hilos",
   "a4b4399b75cd2179": "Muestra tu último mensaje arriba con la respuesta debajo, en lugar de saltar al final.",
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Redactó ", ["count"], " informe de comentarios de T3"],
-        "other": ["Redactó ", ["count"], " informes de comentarios de T3"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Intentó redactar ", ["count"], " informe de comentarios de T3"],
-        "other": ["Intentó redactar ", ["count"], " informes de comentarios de T3"]
-      }
-    ]
-  ],
-  "99d5c1ebf7b55fa5": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Redactó comentarios de T3",
-        "declined": "Se rechazó redactar comentarios de T3",
-        "failed": "No se pudieron redactar comentarios de T3",
-        "inProgress": "Redactando comentarios de T3",
-        "other": "Redactando comentarios de T3",
-        "stopped": "Se dejó de redactar comentarios de T3"
-      }
-    ]
-  ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Buscó herramientas de T3 ", ["count"], " vez"],
-        "other": ["Buscó herramientas de T3 ", ["count"], " veces"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Intentó buscar herramientas de T3 ", ["count"], " vez"],
-        "other": ["Intentó buscar herramientas de T3 ", ["count"], " veces"]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Buscó herramientas de T3",
-        "declined": "Se rechazó buscar herramientas de T3",
-        "failed": "No se pudieron buscar herramientas de T3",
-        "inProgress": "Buscando herramientas de T3",
-        "other": "Buscando herramientas de T3",
-        "stopped": "Se dejó de buscar herramientas de T3"
-      }
-    ]
-  ],
   "16c8e9fab922a117": "Este widget se eliminó",
   "78ec8705c8d14b46": "Actualizado {time}",
   "90edb9eecfedfd91": "Widgets de la pantalla de inicio",
@@ -14118,6 +14078,46 @@
       {
         "one": ["Intentó empezar a iniciar sesión ", ["count"], " vez"],
         "other": ["Intentó empezar a iniciar sesión ", ["count"], " veces"]
+      }
+    ]
+  ],
+  "6dffb39fc5ceb1d0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Redactó ", ["count"], " informe de comentarios de Up.computer"],
+        "other": ["Redactó ", ["count"], " informes de comentarios de Up.computer"]
+      }
+    ]
+  ],
+  "aba8fea333c5766a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Intentó redactar ", ["count"], " informe de comentarios de Up.computer"],
+        "other": ["Intentó redactar ", ["count"], " informes de comentarios de Up.computer"]
+      }
+    ]
+  ],
+  "4b8817bc30c9d4dd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Buscó herramientas de Up.computer ", ["count"], " vez"],
+        "other": ["Buscó herramientas de Up.computer ", ["count"], " veces"]
+      }
+    ]
+  ],
+  "1c2c487616ce4066": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Intentó buscar herramientas de Up.computer ", ["count"], " vez"],
+        "other": ["Intentó buscar herramientas de Up.computer ", ["count"], " veces"]
       }
     ]
   ],

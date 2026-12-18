@@ -9589,6 +9589,34 @@
       }
     ]
   ],
+  "00292e5432d04211": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Wrote Up.computer feedback",
+        "declined": "Declined to write Up.computer feedback",
+        "failed": "Failed to write Up.computer feedback",
+        "inProgress": "Writing Up.computer feedback",
+        "other": "Writing Up.computer feedback",
+        "stopped": "Stopped writing Up.computer feedback"
+      }
+    ]
+  ],
+  "04394e86586e11f5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Searched Up.computer tools",
+        "declined": "Declined to search Up.computer tools",
+        "failed": "Failed to search Up.computer tools",
+        "inProgress": "Searching Up.computer tools",
+        "other": "Searching Up.computer tools",
+        "stopped": "Stopped searching Up.computer tools"
+      }
+    ]
+  ],
   "e9425ec49c42b470": "Thought",
   "547f96861c267f10": "Read file",
   "7e2c9d593ebbeb07": [["path"], " +", ["count"], " more"],
@@ -13644,74 +13672,6 @@
   "025dcc42eb22e58a": "Open threads at your last message",
   "3b2d9ef9d4799c03": "Opening threads",
   "a4b4399b75cd2179": "Show your last message at the top with the reply below it, instead of jumping to the end.",
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Wrote ", ["count"], " T3 feedback report"],
-        "other": ["Wrote ", ["count"], " T3 feedback reports"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to write ", ["count"], " T3 feedback report"],
-        "other": ["Tried to write ", ["count"], " T3 feedback reports"]
-      }
-    ]
-  ],
-  "99d5c1ebf7b55fa5": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Wrote T3 feedback",
-        "declined": "Declined to write T3 feedback",
-        "failed": "Failed to write T3 feedback",
-        "inProgress": "Writing T3 feedback",
-        "other": "Writing T3 feedback",
-        "stopped": "Stopped writing T3 feedback"
-      }
-    ]
-  ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Searched T3 tools ", ["count"], " time"],
-        "other": ["Searched T3 tools ", ["count"], " times"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to search T3 tools ", ["count"], " time"],
-        "other": ["Tried to search T3 tools ", ["count"], " times"]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Searched T3 tools",
-        "declined": "Declined to search T3 tools",
-        "failed": "Failed to search T3 tools",
-        "inProgress": "Searching T3 tools",
-        "other": "Searching T3 tools",
-        "stopped": "Stopped searching T3 tools"
-      }
-    ]
-  ],
   "16c8e9fab922a117": "This widget was deleted",
   "78ec8705c8d14b46": "Updated {time}",
   "90edb9eecfedfd91": "Home Screen widgets",
@@ -13899,6 +13859,46 @@
       {
         "one": ["Tried to start a sign-in ", ["count"], " time"],
         "other": ["Tried to start a sign-in ", ["count"], " times"]
+      }
+    ]
+  ],
+  "6dffb39fc5ceb1d0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Wrote ", ["count"], " Up.computer feedback report"],
+        "other": ["Wrote ", ["count"], " Up.computer feedback reports"]
+      }
+    ]
+  ],
+  "aba8fea333c5766a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to write ", ["count"], " Up.computer feedback report"],
+        "other": ["Tried to write ", ["count"], " Up.computer feedback reports"]
+      }
+    ]
+  ],
+  "4b8817bc30c9d4dd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Searched Up.computer tools ", ["count"], " time"],
+        "other": ["Searched Up.computer tools ", ["count"], " times"]
+      }
+    ]
+  ],
+  "1c2c487616ce4066": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to search Up.computer tools ", ["count"], " time"],
+        "other": ["Tried to search Up.computer tools ", ["count"], " times"]
       }
     ]
   ],

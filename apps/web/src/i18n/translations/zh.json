@@ -4834,6 +4834,34 @@
       }
     ]
   ],
+  "00292e5432d04211": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "已撰写 Up.computer 反馈",
+        "declined": "已拒绝撰写 Up.computer 反馈",
+        "failed": "撰写 Up.computer 反馈失败",
+        "inProgress": "正在撰写 Up.computer 反馈",
+        "other": "正在撰写 Up.computer 反馈",
+        "stopped": "已停止撰写 Up.computer 反馈"
+      }
+    ]
+  ],
+  "04394e86586e11f5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "已搜索 Up.computer 工具",
+        "declined": "已拒绝搜索 Up.computer 工具",
+        "failed": "搜索 Up.computer 工具失败",
+        "inProgress": "正在搜索 Up.computer 工具",
+        "other": "正在搜索 Up.computer 工具",
+        "stopped": "已停止搜索 Up.computer 工具"
+      }
+    ]
+  ],
   "946012c2d263ccd3": "正在思考",
   "e9425ec49c42b470": "已思考",
   "547f96861c267f10": "已读取文件",
@@ -14641,7 +14669,7 @@
   "90f46dbf8782cfde": "连接",
   "2c2103f711ffceb5": "尝试在浏览器中登录",
   "f2400365e53495c3": "其他连接方式",
-  "90ad13e5c4703e22": "使用 T3 桌面版自动返回",
+  "b7ad5d549a679a3a": "使用 Up.computer 桌面版自动返回",
   "ee07cdc25d1562d0": "更新 Codex",
   "c4e68ca143d1cb28": "切换账户",
   "d356add77d113720": "断开连接",
@@ -16601,7 +16629,7 @@
     }
   ],
   "e3f32bcf2e8f7f4e": "按操作统计的逻辑字节数",
-  "1f9cf5bf4b81c465": "原生统计显示正在读写的进程。应用层统计标记已知的 T3 操作，帮助你找出进程占用骤增与哪些数据保存和日志写入操作有关。",
+  "45fe703527f94d35": "原生统计显示正在读写的进程。应用层统计标记已知的 Up.computer 操作，帮助你找出进程占用骤增与哪些数据保存和日志写入操作有关。",
   "080160002915c666": "新设备连接需要审批",
   "73dd0f86f5363431": "设备必须在此获批后才能重新连接。",
   "7df42b68a7c35187": ["正在重新连接：", ["error"]],
@@ -21128,70 +21156,6 @@
   "f98a3eced4876b0c": "娱乐与生活",
   "99787fcc8906b220": "表情",
   "9f218771174cc38d": "字母图标",
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已撰写 ", ["count"], " 份 T3 反馈"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试撰写 ", ["count"], " 份 T3 反馈"]
-      }
-    ]
-  ],
-  "99d5c1ebf7b55fa5": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "已撰写 T3 反馈",
-        "declined": "已拒绝撰写 T3 反馈",
-        "failed": "撰写 T3 反馈失败",
-        "inProgress": "正在撰写 T3 反馈",
-        "other": "正在撰写 T3 反馈",
-        "stopped": "已停止撰写 T3 反馈"
-      }
-    ]
-  ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已搜索 T3 工具 ", ["count"], " 次"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试搜索 T3 工具 ", ["count"], " 次"]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "已搜索 T3 工具",
-        "declined": "已拒绝搜索 T3 工具",
-        "failed": "搜索 T3 工具失败",
-        "inProgress": "正在搜索 T3 工具",
-        "other": "正在搜索 T3 工具",
-        "stopped": "已停止搜索 T3 工具"
-      }
-    ]
-  ],
   "b4ed5e8267765416": [
     [
       "count",
@@ -21290,6 +21254,42 @@
       "plural",
       {
         "other": ["尝试开始登录 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "6dffb39fc5ceb1d0": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已撰写 ", ["count"], " 份 Up.computer 反馈"]
+      }
+    ]
+  ],
+  "aba8fea333c5766a": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["尝试撰写 ", ["count"], " 份 Up.computer 反馈"]
+      }
+    ]
+  ],
+  "4b8817bc30c9d4dd": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已搜索 Up.computer 工具 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "1c2c487616ce4066": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["尝试搜索 Up.computer 工具 ", ["count"], " 次"]
       }
     ]
   ],
@@ -23331,7 +23331,7 @@
   "b9f9b97c58eeef6d": "Up.computer 尚不识别此条件。仍可保存，但只有运行时提供该条件时才可能匹配。",
   "a9205f1cb8617daf": "智能体不会向 Up.computer 团队发送反馈。",
   "3a6fd46309255ee4": "当你要求时，智能体会向你展示一份关于 Up.computer 的简短报告，经你批准后发送给 Up.computer 团队。",
-  "9710c7f3b7947ab6": "智能体还会主动报告自己遇到的 Up.computer 问题，例如 T3 工具运行失败。",
+  "7795a910fe0df8d6": "智能体还会主动报告自己遇到的 Up.computer 问题，例如 Up.computer 工具运行失败。",
   "02731ece3dba1124": "与访客共享会话，访客可在浏览器中实时查看，并发送需要你批准的消息。登录 UpComputer Connect 后即可使用访客链接。",
   "c0cc3e808d25265e": "从此服务器 Up.computer 主目录下 workflows 文件夹中的文件运行多步骤工作流。可从命令面板打开。关闭期间，该文件夹中的内容都不会运行；运行会等到重新开启后继续。",
   "e7d14d18ebe1f2af": "智能体通过 Up.computer 访问 HTTP MCP 服务器，由 Up.computer 为其登录，登录信息不会写入智能体的配置。在其他地方登录过的服务器需要在这里重新登录。打开的对话会在其智能体重启时切换。",

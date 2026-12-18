@@ -537,7 +537,7 @@ const AGENT_FEEDBACK_MODE_DESCRIPTIONS: Record<AgentFeedbackMode, string> = {
     "When you ask, agents show you a short report about Up.computer and send it to the Up.computer team if you approve.",
   ),
   auto: msg(
-    "Agents also report Up.computer problems they hit on their own, such as a T3 tool that failed.",
+    "Agents also report Up.computer problems they hit on their own, such as an Up.computer tool that failed.",
   ),
 };
 

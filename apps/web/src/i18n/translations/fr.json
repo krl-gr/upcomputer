@@ -5361,6 +5361,34 @@
       }
     ]
   ],
+  "00292e5432d04211": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Retour Up.computer rédigé",
+        "declined": "Refus de rédiger un retour Up.computer",
+        "failed": "Impossible de rédiger un retour Up.computer",
+        "inProgress": "Rédaction d’un retour Up.computer",
+        "other": "Rédaction d’un retour Up.computer",
+        "stopped": "Arrêt de la rédaction d’un retour Up.computer"
+      }
+    ]
+  ],
+  "04394e86586e11f5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Outils Up.computer recherchés",
+        "declined": "Refus de rechercher des outils Up.computer",
+        "failed": "Impossible de rechercher des outils Up.computer",
+        "inProgress": "Recherche d’outils Up.computer",
+        "other": "Recherche d’outils Up.computer",
+        "stopped": "Arrêt de la recherche d’outils Up.computer"
+      }
+    ]
+  ],
   "946012c2d263ccd3": "Réflexion",
   "e9425ec49c42b470": "Réflexion",
   "547f96861c267f10": "Fichier lu",
@@ -15832,7 +15860,7 @@
   "90f46dbf8782cfde": "Se connecter",
   "2c2103f711ffceb5": "Essayer la connexion dans votre navigateur",
   "f2400365e53495c3": "Autres moyens de connexion",
-  "90ad13e5c4703e22": "Utilisez T3 desktop pour un retour automatique",
+  "b7ad5d549a679a3a": "Utilisez Up.computer desktop pour un retour automatique",
   "ee07cdc25d1562d0": "Mettre à jour Codex",
   "c4e68ca143d1cb28": "Changer de compte",
   "d356add77d113720": "Déconnecter",
@@ -17904,7 +17932,7 @@
     }
   ],
   "e3f32bcf2e8f7f4e": "Octets logiques par opération",
-  "1f9cf5bf4b81c465": "Les compteurs natifs indiquent quel processus lit ou écrit. Ces compteurs applicatifs identifient des opérations T3 connues, pour relier les pics des processus à des chemins de persistance et de journalisation précis.",
+  "45fe703527f94d35": "Les compteurs natifs indiquent quel processus lit ou écrit. Ces compteurs applicatifs identifient des opérations Up.computer connues, pour relier les pics des processus à des chemins de persistance et de journalisation précis.",
   "080160002915c666": "Exiger l’approbation des nouveaux appareils",
   "73dd0f86f5363431": "L’appareil doit être approuvé ici avant de pouvoir se reconnecter.",
   "7df42b68a7c35187": ["Reconnexion : ", ["error"]],
@@ -22732,74 +22760,6 @@
   "f98a3eced4876b0c": "Loisirs et vie",
   "99787fcc8906b220": "Emoji",
   "9f218771174cc38d": "Monogramme",
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " rapport de retour T3 rédigé"],
-        "other": [["count"], " rapports de retour T3 rédigés"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tentative de rédaction de ", ["count"], " rapport de retour T3"],
-        "other": ["Tentative de rédaction de ", ["count"], " rapports de retour T3"]
-      }
-    ]
-  ],
-  "99d5c1ebf7b55fa5": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Retour T3 rédigé",
-        "declined": "Refus de rédiger un retour T3",
-        "failed": "Impossible de rédiger un retour T3",
-        "inProgress": "Rédaction d’un retour T3",
-        "other": "Rédaction d’un retour T3",
-        "stopped": "Arrêt de la rédaction d’un retour T3"
-      }
-    ]
-  ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Outils T3 recherchés ", ["count"], " fois"],
-        "other": ["Outils T3 recherchés ", ["count"], " fois"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tentative de recherche d’outils T3 ", ["count"], " fois"],
-        "other": ["Tentative de recherche d’outils T3 ", ["count"], " fois"]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Outils T3 recherchés",
-        "declined": "Refus de rechercher des outils T3",
-        "failed": "Impossible de rechercher des outils T3",
-        "inProgress": "Recherche d’outils T3",
-        "other": "Recherche d’outils T3",
-        "stopped": "Arrêt de la recherche d’outils T3"
-      }
-    ]
-  ],
   "b4ed5e8267765416": [
     [
       "count",
@@ -22908,6 +22868,46 @@
       {
         "one": ["Tentative de lancer une connexion ", ["count"], " fois"],
         "other": ["Tentative de lancer une connexion ", ["count"], " fois"]
+      }
+    ]
+  ],
+  "6dffb39fc5ceb1d0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " rapport de retour Up.computer rédigé"],
+        "other": [["count"], " rapports de retour Up.computer rédigés"]
+      }
+    ]
+  ],
+  "aba8fea333c5766a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentative de rédaction de ", ["count"], " rapport de retour Up.computer"],
+        "other": ["Tentative de rédaction de ", ["count"], " rapports de retour Up.computer"]
+      }
+    ]
+  ],
+  "4b8817bc30c9d4dd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Outils Up.computer recherchés ", ["count"], " fois"],
+        "other": ["Outils Up.computer recherchés ", ["count"], " fois"]
+      }
+    ]
+  ],
+  "1c2c487616ce4066": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentative de recherche d’outils Up.computer ", ["count"], " fois"],
+        "other": ["Tentative de recherche d’outils Up.computer ", ["count"], " fois"]
       }
     ]
   ],
@@ -25132,7 +25132,7 @@
   "b9f9b97c58eeef6d": "Up.computer ne reconnaît pas encore cette condition. Vous pouvez l’enregistrer, mais elle ne correspondra peut-être pas, sauf si l’environnement d’exécution la fournit.",
   "a9205f1cb8617daf": "Les agents n'envoient aucun retour à l'équipe Up.computer.",
   "3a6fd46309255ee4": "À votre demande, les agents vous présentent un court rapport sur Up.computer et l'envoient à l'équipe Up.computer si vous l'approuvez.",
-  "9710c7f3b7947ab6": "Les agents signalent aussi spontanément les problèmes qu'ils rencontrent dans Up.computer, comme un outil T3 qui échoue.",
+  "7795a910fe0df8d6": "Les agents signalent aussi spontanément les problèmes qu'ils rencontrent dans Up.computer, comme un outil Up.computer qui échoue.",
   "02731ece3dba1124": "Partagez un fil avec un invité qui le suit en direct dans un navigateur et envoie des messages que vous approuvez. Connectez-vous à UpComputer Connect pour utiliser les liens invités.",
   "c0cc3e808d25265e": "Exécutez des workflows en plusieurs étapes à partir des fichiers du dossier workflows du répertoire Up.computer de ce serveur. Ouvrez-les depuis la palette de commandes. Tant que c'est désactivé, rien dans ce dossier ne s'exécute ; les exécutions attendent sa réactivation.",
   "e7d14d18ebe1f2af": "Les agents accèdent aux serveurs MCP HTTP via Up.computer, qui les connecte et garde la connexion hors de la configuration de l’agent. Les serveurs connectés ailleurs se reconnectent ici. Les fils ouverts basculent au redémarrage de leur agent.",

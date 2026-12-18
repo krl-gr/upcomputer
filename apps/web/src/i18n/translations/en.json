@@ -5263,6 +5263,34 @@
       }
     ]
   ],
+  "00292e5432d04211": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Wrote Up.computer feedback",
+        "declined": "Declined to write Up.computer feedback",
+        "failed": "Failed to write Up.computer feedback",
+        "inProgress": "Writing Up.computer feedback",
+        "other": "Writing Up.computer feedback",
+        "stopped": "Stopped writing Up.computer feedback"
+      }
+    ]
+  ],
+  "04394e86586e11f5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Searched Up.computer tools",
+        "declined": "Declined to search Up.computer tools",
+        "failed": "Failed to search Up.computer tools",
+        "inProgress": "Searching Up.computer tools",
+        "other": "Searching Up.computer tools",
+        "stopped": "Stopped searching Up.computer tools"
+      }
+    ]
+  ],
   "946012c2d263ccd3": "Thinking",
   "e9425ec49c42b470": "Thought",
   "547f96861c267f10": "Read file",
@@ -15590,7 +15618,7 @@
   "90f46dbf8782cfde": "Connect",
   "2c2103f711ffceb5": "Try sign-in in your browser",
   "f2400365e53495c3": "Other ways to connect",
-  "90ad13e5c4703e22": "Use T3 desktop for automatic return",
+  "b7ad5d549a679a3a": "Use Up.computer desktop for automatic return",
   "ee07cdc25d1562d0": "Update Codex",
   "c4e68ca143d1cb28": "Change account",
   "d356add77d113720": "Disconnect",
@@ -17624,7 +17652,7 @@
     }
   ],
   "e3f32bcf2e8f7f4e": "Logical bytes by operation",
-  "1f9cf5bf4b81c465": "Native counters identify which process is reading or writing. These application-level counters identify known T3 operations so process spikes can be correlated with specific persistence and logging paths.",
+  "45fe703527f94d35": "Native counters identify which process is reading or writing. These application-level counters identify known Up.computer operations so process spikes can be correlated with specific persistence and logging paths.",
   "080160002915c666": "Require approval for new devices",
   "73dd0f86f5363431": "The device has to be approved here before it can connect again.",
   "7df42b68a7c35187": ["Reconnecting: ", ["error"]],
@@ -22357,74 +22385,6 @@
   "f98a3eced4876b0c": "Fun and life",
   "99787fcc8906b220": "Emoji",
   "9f218771174cc38d": "Monogram",
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Wrote ", ["count"], " T3 feedback report"],
-        "other": ["Wrote ", ["count"], " T3 feedback reports"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to write ", ["count"], " T3 feedback report"],
-        "other": ["Tried to write ", ["count"], " T3 feedback reports"]
-      }
-    ]
-  ],
-  "99d5c1ebf7b55fa5": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Wrote T3 feedback",
-        "declined": "Declined to write T3 feedback",
-        "failed": "Failed to write T3 feedback",
-        "inProgress": "Writing T3 feedback",
-        "other": "Writing T3 feedback",
-        "stopped": "Stopped writing T3 feedback"
-      }
-    ]
-  ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Searched T3 tools ", ["count"], " time"],
-        "other": ["Searched T3 tools ", ["count"], " times"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to search T3 tools ", ["count"], " time"],
-        "other": ["Tried to search T3 tools ", ["count"], " times"]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Searched T3 tools",
-        "declined": "Declined to search T3 tools",
-        "failed": "Failed to search T3 tools",
-        "inProgress": "Searching T3 tools",
-        "other": "Searching T3 tools",
-        "stopped": "Stopped searching T3 tools"
-      }
-    ]
-  ],
   "b4ed5e8267765416": [
     [
       "count",
@@ -22535,6 +22495,46 @@
       {
         "one": ["Tried to start a sign-in ", ["count"], " time"],
         "other": ["Tried to start a sign-in ", ["count"], " times"]
+      }
+    ]
+  ],
+  "6dffb39fc5ceb1d0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Wrote ", ["count"], " Up.computer feedback report"],
+        "other": ["Wrote ", ["count"], " Up.computer feedback reports"]
+      }
+    ]
+  ],
+  "aba8fea333c5766a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to write ", ["count"], " Up.computer feedback report"],
+        "other": ["Tried to write ", ["count"], " Up.computer feedback reports"]
+      }
+    ]
+  ],
+  "4b8817bc30c9d4dd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Searched Up.computer tools ", ["count"], " time"],
+        "other": ["Searched Up.computer tools ", ["count"], " times"]
+      }
+    ]
+  ],
+  "1c2c487616ce4066": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to search Up.computer tools ", ["count"], " time"],
+        "other": ["Tried to search Up.computer tools ", ["count"], " times"]
       }
     ]
   ],
@@ -24696,7 +24696,7 @@
   "b9f9b97c58eeef6d": "Up.computer does not recognize this condition yet. It can still be saved, but it may not match unless the runtime provides it.",
   "a9205f1cb8617daf": "Agents send no feedback to the Up.computer team.",
   "3a6fd46309255ee4": "When you ask, agents show you a short report about Up.computer and send it to the Up.computer team if you approve.",
-  "9710c7f3b7947ab6": "Agents also report Up.computer problems they hit on their own, such as a T3 tool that failed.",
+  "7795a910fe0df8d6": "Agents also report Up.computer problems they hit on their own, such as an Up.computer tool that failed.",
   "02731ece3dba1124": "Share a thread with a guest who watches it live in a browser and sends messages you approve. Sign in to UpComputer Connect to use guest links.",
   "c0cc3e808d25265e": "Run multi-step workflows from files in the workflows folder of this server's Up.computer home. Open them from the command palette. While off, nothing in that folder runs; runs wait until it is on again.",
   "e7d14d18ebe1f2af": "Agents reach HTTP MCP servers through Up.computer, which signs them in and keeps the sign-in out of the agent's config. Servers signed in elsewhere sign in again here. Open threads switch over when their agent restarts.",

@@ -9757,6 +9757,34 @@
       }
     ]
   ],
+  "00292e5432d04211": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Up.computer-Feedback verfasst",
+        "declined": "Verfassen von Up.computer-Feedback abgelehnt",
+        "failed": "Up.computer-Feedback konnte nicht verfasst werden",
+        "inProgress": "Up.computer-Feedback wird verfasst",
+        "other": "Up.computer-Feedback wird verfasst",
+        "stopped": "Verfassen von Up.computer-Feedback abgebrochen"
+      }
+    ]
+  ],
+  "04394e86586e11f5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Up.computer-Tools durchsucht",
+        "declined": "Durchsuchen von Up.computer-Tools abgelehnt",
+        "failed": "Up.computer-Tools konnten nicht durchsucht werden",
+        "inProgress": "Up.computer-Tools werden durchsucht",
+        "other": "Up.computer-Tools werden durchsucht",
+        "stopped": "Durchsuchen von Up.computer-Tools abgebrochen"
+      }
+    ]
+  ],
   "e9425ec49c42b470": "Gedanke",
   "547f96861c267f10": "Datei gelesen",
   "7e2c9d593ebbeb07": [["path"], " +", ["count"], " weitere"],
@@ -13879,74 +13907,6 @@
   "025dcc42eb22e58a": "Threads bei deiner letzten Nachricht öffnen",
   "3b2d9ef9d4799c03": "Threads öffnen",
   "a4b4399b75cd2179": "Zeigt deine letzte Nachricht oben und die Antwort darunter, statt ans Ende zu springen.",
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " T3-Feedbackbericht verfasst"],
-        "other": [["count"], " T3-Feedbackberichte verfasst"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Versucht, ", ["count"], " T3-Feedbackbericht zu verfassen"],
-        "other": ["Versucht, ", ["count"], " T3-Feedbackberichte zu verfassen"]
-      }
-    ]
-  ],
-  "99d5c1ebf7b55fa5": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "T3-Feedback verfasst",
-        "declined": "Verfassen von T3-Feedback abgelehnt",
-        "failed": "T3-Feedback konnte nicht verfasst werden",
-        "inProgress": "T3-Feedback wird verfasst",
-        "other": "T3-Feedback wird verfasst",
-        "stopped": "Verfassen von T3-Feedback abgebrochen"
-      }
-    ]
-  ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["T3-Tools ", ["count"], "-mal durchsucht"],
-        "other": ["T3-Tools ", ["count"], "-mal durchsucht"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Versucht, T3-Tools ", ["count"], "-mal zu durchsuchen"],
-        "other": ["Versucht, T3-Tools ", ["count"], "-mal zu durchsuchen"]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "T3-Tools durchsucht",
-        "declined": "Durchsuchen von T3-Tools abgelehnt",
-        "failed": "T3-Tools konnten nicht durchsucht werden",
-        "inProgress": "T3-Tools werden durchsucht",
-        "other": "T3-Tools werden durchsucht",
-        "stopped": "Durchsuchen von T3-Tools abgebrochen"
-      }
-    ]
-  ],
   "16c8e9fab922a117": "Dieses Widget wurde gelöscht",
   "78ec8705c8d14b46": "Aktualisiert {time}",
   "90edb9eecfedfd91": "Home-Bildschirm-Widgets",
@@ -14140,6 +14100,46 @@
       {
         "one": ["Versucht, ", ["count"], "-mal eine Anmeldung zu starten"],
         "other": ["Versucht, ", ["count"], "-mal eine Anmeldung zu starten"]
+      }
+    ]
+  ],
+  "6dffb39fc5ceb1d0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Up.computer-Feedbackbericht verfasst"],
+        "other": [["count"], " Up.computer-Feedbackberichte verfasst"]
+      }
+    ]
+  ],
+  "aba8fea333c5766a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Versucht, ", ["count"], " Up.computer-Feedbackbericht zu verfassen"],
+        "other": ["Versucht, ", ["count"], " Up.computer-Feedbackberichte zu verfassen"]
+      }
+    ]
+  ],
+  "4b8817bc30c9d4dd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Up.computer-Tools ", ["count"], "-mal durchsucht"],
+        "other": ["Up.computer-Tools ", ["count"], "-mal durchsucht"]
+      }
+    ]
+  ],
+  "1c2c487616ce4066": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Versucht, Up.computer-Tools ", ["count"], "-mal zu durchsuchen"],
+        "other": ["Versucht, Up.computer-Tools ", ["count"], "-mal zu durchsuchen"]
       }
     ]
   ],

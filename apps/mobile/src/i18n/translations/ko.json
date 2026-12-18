@@ -9208,6 +9208,34 @@
       }
     ]
   ],
+  "00292e5432d04211": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Up.computer 피드백 작성 완료",
+        "declined": "Up.computer 피드백 작성 거부됨",
+        "failed": "Up.computer 피드백 작성 실패",
+        "inProgress": "Up.computer 피드백 작성 중",
+        "other": "Up.computer 피드백 작성 중",
+        "stopped": "Up.computer 피드백 작성 중지됨"
+      }
+    ]
+  ],
+  "04394e86586e11f5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Up.computer 도구 검색 완료",
+        "declined": "Up.computer 도구 검색 거부됨",
+        "failed": "Up.computer 도구 검색 실패",
+        "inProgress": "Up.computer 도구 검색 중",
+        "other": "Up.computer 도구 검색 중",
+        "stopped": "Up.computer 도구 검색 중지됨"
+      }
+    ]
+  ],
   "e9425ec49c42b470": "생각",
   "547f96861c267f10": "파일 읽음",
   "7e2c9d593ebbeb07": [["path"], " 외 ", ["count"], "개"],
@@ -13043,70 +13071,6 @@
   "025dcc42eb22e58a": "마지막 메시지에서 스레드 열기",
   "3b2d9ef9d4799c03": "스레드 열기",
   "a4b4399b75cd2179": "끝으로 이동하는 대신 마지막으로 보낸 메시지를 맨 위에, 답변을 그 아래에 표시합니다.",
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["T3 피드백 ", ["count"], "건을 작성함"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["T3 피드백 ", ["count"], "건 작성 시도"]
-      }
-    ]
-  ],
-  "99d5c1ebf7b55fa5": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "T3 피드백 작성 완료",
-        "declined": "T3 피드백 작성 거부됨",
-        "failed": "T3 피드백 작성 실패",
-        "inProgress": "T3 피드백 작성 중",
-        "other": "T3 피드백 작성 중",
-        "stopped": "T3 피드백 작성 중지됨"
-      }
-    ]
-  ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["T3 도구 ", ["count"], "회 검색함"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["T3 도구 검색 ", ["count"], "회 시도"]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "T3 도구 검색 완료",
-        "declined": "T3 도구 검색 거부됨",
-        "failed": "T3 도구 검색 실패",
-        "inProgress": "T3 도구 검색 중",
-        "other": "T3 도구 검색 중",
-        "stopped": "T3 도구 검색 중지됨"
-      }
-    ]
-  ],
   "16c8e9fab922a117": "이 위젯은 삭제되었습니다",
   "78ec8705c8d14b46": "업데이트: {time}",
   "90edb9eecfedfd91": "홈 화면 위젯",
@@ -13281,6 +13245,42 @@
       "plural",
       {
         "other": ["로그인 ", ["count"], "회 시작 시도함"]
+      }
+    ]
+  ],
+  "6dffb39fc5ceb1d0": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Up.computer 피드백 ", ["count"], "건을 작성함"]
+      }
+    ]
+  ],
+  "aba8fea333c5766a": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Up.computer 피드백 ", ["count"], "건 작성 시도"]
+      }
+    ]
+  ],
+  "4b8817bc30c9d4dd": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Up.computer 도구 ", ["count"], "회 검색함"]
+      }
+    ]
+  ],
+  "1c2c487616ce4066": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Up.computer 도구 검색 ", ["count"], "회 시도"]
       }
     ]
   ],

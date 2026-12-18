@@ -6055,6 +6055,34 @@
       }
     ]
   ],
+  "00292e5432d04211": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Napisano opinię Up.computer",
+        "declined": "Odrzucono pisanie opinii Up.computer",
+        "failed": "Nie udało się napisać opinii Up.computer",
+        "inProgress": "Pisanie opinii Up.computer",
+        "other": "Pisanie opinii Up.computer",
+        "stopped": "Zatrzymano pisanie opinii Up.computer"
+      }
+    ]
+  ],
+  "04394e86586e11f5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Przeszukano narzędzia Up.computer",
+        "declined": "Odrzucono przeszukiwanie narzędzi Up.computer",
+        "failed": "Nie udało się przeszukać narzędzi Up.computer",
+        "inProgress": "Przeszukiwanie narzędzi Up.computer",
+        "other": "Przeszukiwanie narzędzi Up.computer",
+        "stopped": "Zatrzymano przeszukiwanie narzędzi Up.computer"
+      }
+    ]
+  ],
   "946012c2d263ccd3": "Myślenie",
   "e9425ec49c42b470": "Myśl",
   "547f96861c267f10": "Odczytano plik",
@@ -17169,7 +17197,7 @@
   "90f46dbf8782cfde": "Połącz",
   "2c2103f711ffceb5": "Wypróbuj logowanie w przeglądarce",
   "f2400365e53495c3": "Inne sposoby połączenia",
-  "90ad13e5c4703e22": "Użyj T3 na komputerze do automatycznego powrotu",
+  "b7ad5d549a679a3a": "Użyj Up.computer na komputerze do automatycznego powrotu",
   "ee07cdc25d1562d0": "Zaktualizuj Codex",
   "c4e68ca143d1cb28": "Zmień konto",
   "d356add77d113720": "Rozłącz",
@@ -19279,7 +19307,7 @@
     }
   ],
   "e3f32bcf2e8f7f4e": "Bajty logiczne według operacji",
-  "1f9cf5bf4b81c465": "Natywne liczniki wskazują, który proces odczytuje lub zapisuje. Te liczniki na poziomie aplikacji wskazują znane operacje T3, dzięki czemu skoki procesów można powiązać z konkretnymi ścieżkami trwałości i logowania.",
+  "45fe703527f94d35": "Natywne liczniki wskazują, który proces odczytuje lub zapisuje. Te liczniki na poziomie aplikacji wskazują znane operacje Up.computer, dzięki czemu skoki procesów można powiązać z konkretnymi ścieżkami trwałości i logowania.",
   "080160002915c666": "Wymagaj zatwierdzenia nowych urządzeń",
   "73dd0f86f5363431": "Urządzenie musi zostać tu zatwierdzone, zanim będzie mogło połączyć się ponownie.",
   "7df42b68a7c35187": ["Ponowne łączenie: ", ["error"]],
@@ -24304,82 +24332,6 @@
   "f98a3eced4876b0c": "Rozrywka i życie",
   "99787fcc8906b220": "Emoji",
   "9f218771174cc38d": "Monogram",
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Napisano ", ["count"], " raport opinii Up.computer"],
-        "few": ["Napisano ", ["count"], " raporty opinii Up.computer"],
-        "many": ["Napisano ", ["count"], " raportów opinii Up.computer"],
-        "other": ["Napisano ", ["count"], " raportu opinii Up.computer"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Próbowano napisać ", ["count"], " raport opinii Up.computer"],
-        "few": ["Próbowano napisać ", ["count"], " raporty opinii Up.computer"],
-        "many": ["Próbowano napisać ", ["count"], " raportów opinii Up.computer"],
-        "other": ["Próbowano napisać ", ["count"], " raportu opinii Up.computer"]
-      }
-    ]
-  ],
-  "99d5c1ebf7b55fa5": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Napisano opinię T3",
-        "declined": "Odrzucono pisanie opinii T3",
-        "failed": "Nie udało się napisać opinii T3",
-        "inProgress": "Pisanie opinii T3",
-        "other": "Pisanie opinii T3",
-        "stopped": "Zatrzymano pisanie opinii T3"
-      }
-    ]
-  ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Przeszukano narzędzia Up.computer ", ["count"], " raz"],
-        "few": ["Przeszukano narzędzia Up.computer ", ["count"], " razy"],
-        "many": ["Przeszukano narzędzia Up.computer ", ["count"], " razy"],
-        "other": ["Przeszukano narzędzia Up.computer ", ["count"], " razy"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Próbowano przeszukać narzędzia Up.computer ", ["count"], " raz"],
-        "few": ["Próbowano przeszukać narzędzia Up.computer ", ["count"], " razy"],
-        "many": ["Próbowano przeszukać narzędzia Up.computer ", ["count"], " razy"],
-        "other": ["Próbowano przeszukać narzędzia Up.computer ", ["count"], " razy"]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Przeszukano narzędzia T3",
-        "declined": "Odrzucono przeszukiwanie narzędzi T3",
-        "failed": "Nie udało się przeszukać narzędzi T3",
-        "inProgress": "Przeszukiwanie narzędzi T3",
-        "other": "Przeszukiwanie narzędzi T3",
-        "stopped": "Zatrzymano przeszukiwanie narzędzi T3"
-      }
-    ]
-  ],
   "b4ed5e8267765416": [
     [
       "count",
@@ -24504,6 +24456,54 @@
         "few": ["Próbowano rozpocząć logowanie ", ["count"], " razy"],
         "many": ["Próbowano rozpocząć logowanie ", ["count"], " razy"],
         "other": ["Próbowano rozpocząć logowanie ", ["count"], " razy"]
+      }
+    ]
+  ],
+  "6dffb39fc5ceb1d0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Napisano ", ["count"], " raport opinii Up.computer"],
+        "few": ["Napisano ", ["count"], " raporty opinii Up.computer"],
+        "many": ["Napisano ", ["count"], " raportów opinii Up.computer"],
+        "other": ["Napisano ", ["count"], " raportu opinii Up.computer"]
+      }
+    ]
+  ],
+  "aba8fea333c5766a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Próbowano napisać ", ["count"], " raport opinii Up.computer"],
+        "few": ["Próbowano napisać ", ["count"], " raporty opinii Up.computer"],
+        "many": ["Próbowano napisać ", ["count"], " raportów opinii Up.computer"],
+        "other": ["Próbowano napisać ", ["count"], " raportu opinii Up.computer"]
+      }
+    ]
+  ],
+  "4b8817bc30c9d4dd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Przeszukano narzędzia Up.computer ", ["count"], " raz"],
+        "few": ["Przeszukano narzędzia Up.computer ", ["count"], " razy"],
+        "many": ["Przeszukano narzędzia Up.computer ", ["count"], " razy"],
+        "other": ["Przeszukano narzędzia Up.computer ", ["count"], " razy"]
+      }
+    ]
+  ],
+  "1c2c487616ce4066": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Próbowano przeszukać narzędzia Up.computer ", ["count"], " raz"],
+        "few": ["Próbowano przeszukać narzędzia Up.computer ", ["count"], " razy"],
+        "many": ["Próbowano przeszukać narzędzia Up.computer ", ["count"], " razy"],
+        "other": ["Próbowano przeszukać narzędzia Up.computer ", ["count"], " razy"]
       }
     ]
   ],
@@ -26770,7 +26770,7 @@
   "b9f9b97c58eeef6d": "Up.computer nie rozpoznaje jeszcze tego warunku. Da się go zapisać, ale może nie pasować, dopóki nie zapewni go środowisko uruchomieniowe.",
   "a9205f1cb8617daf": "Agenci nie wysyłają zespołowi Up.computer żadnych informacji zwrotnych.",
   "3a6fd46309255ee4": "Gdy o to poprosisz, agenci pokazują Ci krótki raport o Up.computer i wysyłają go zespołowi Up.computer, jeśli wyrazisz zgodę.",
-  "9710c7f3b7947ab6": "Agenci zgłaszają też samodzielnie napotkane problemy z Up.computer, na przykład narzędzie T3, które zawiodło.",
+  "7795a910fe0df8d6": "Agenci zgłaszają też samodzielnie napotkane problemy z Up.computer, na przykład narzędzie Up.computer, które zawiodło.",
   "02731ece3dba1124": "Udostępnij wątek gościowi, który ogląda go na żywo w przeglądarce i wysyła wiadomości przez Ciebie zatwierdzane. Zaloguj się do UpComputer Connect, aby korzystać z linków gości.",
   "c0cc3e808d25265e": "Uruchamiaj wieloetapowe przepływy pracy z plików w folderze workflows w katalogu domowym Up.computer tego serwera. Otwieraj je z palety poleceń. Gdy wyłączone, nic w tym folderze się nie uruchamia; uruchomienia czekają, aż zostanie włączone ponownie.",
   "e7d14d18ebe1f2af": "Agenci łączą się z serwerami HTTP MCP przez Up.computer, który ich loguje i nie umieszcza danych logowania w konfiguracji agenta. Serwery zalogowane gdzie indziej logują się tu ponownie. Otwarte wątki przełączą się po restarcie swojego agenta.",

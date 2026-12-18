@@ -4948,6 +4948,34 @@
       }
     ]
   ],
+  "00292e5432d04211": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Up.computer 피드백 작성 완료",
+        "declined": "Up.computer 피드백 작성 거부됨",
+        "failed": "Up.computer 피드백 작성 실패",
+        "inProgress": "Up.computer 피드백 작성 중",
+        "other": "Up.computer 피드백 작성 중",
+        "stopped": "Up.computer 피드백 작성 중지됨"
+      }
+    ]
+  ],
+  "04394e86586e11f5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Up.computer 도구 검색 완료",
+        "declined": "Up.computer 도구 검색 거부됨",
+        "failed": "Up.computer 도구 검색 실패",
+        "inProgress": "Up.computer 도구 검색 중",
+        "other": "Up.computer 도구 검색 중",
+        "stopped": "Up.computer 도구 검색 중지됨"
+      }
+    ]
+  ],
   "946012c2d263ccd3": "생각 중",
   "e9425ec49c42b470": "생각",
   "547f96861c267f10": "파일 읽음",
@@ -14881,7 +14909,7 @@
   "90f46dbf8782cfde": "연결",
   "2c2103f711ffceb5": "브라우저에서 로그인 시도",
   "f2400365e53495c3": "다른 연결 방법",
-  "90ad13e5c4703e22": "자동으로 돌아오려면 T3 데스크톱을 사용하세요",
+  "b7ad5d549a679a3a": "자동으로 돌아오려면 Up.computer 데스크톱을 사용하세요",
   "ee07cdc25d1562d0": "Codex 업데이트",
   "c4e68ca143d1cb28": "계정 변경",
   "d356add77d113720": "연결 끊기",
@@ -16867,7 +16895,7 @@
     }
   ],
   "e3f32bcf2e8f7f4e": "작업별 논리 바이트",
-  "1f9cf5bf4b81c465": "네이티브 카운터는 어떤 프로세스가 읽거나 쓰는지 식별합니다. 이 애플리케이션 수준 카운터는 알려진 T3 작업을 식별하므로 프로세스 급증을 특정 저장 및 로깅 경로와 연관 지을 수 있습니다.",
+  "45fe703527f94d35": "네이티브 카운터는 어떤 프로세스가 읽거나 쓰는지 식별합니다. 이 애플리케이션 수준 카운터는 알려진 Up.computer 작업을 식별하므로 프로세스 급증을 특정 저장 및 로깅 경로와 연관 지을 수 있습니다.",
   "080160002915c666": "새 기기 승인 필요",
   "73dd0f86f5363431": "기기가 다시 연결하려면 여기에서 승인을 받아야 합니다.",
   "7df42b68a7c35187": ["다시 연결 중: ", ["error"]],
@@ -21472,70 +21500,6 @@
   "f98a3eced4876b0c": "취미와 생활",
   "99787fcc8906b220": "이모지",
   "9f218771174cc38d": "모노그램",
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["T3 피드백 ", ["count"], "건을 작성함"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["T3 피드백 ", ["count"], "건 작성 시도"]
-      }
-    ]
-  ],
-  "99d5c1ebf7b55fa5": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "T3 피드백 작성 완료",
-        "declined": "T3 피드백 작성 거부됨",
-        "failed": "T3 피드백 작성 실패",
-        "inProgress": "T3 피드백 작성 중",
-        "other": "T3 피드백 작성 중",
-        "stopped": "T3 피드백 작성 중지됨"
-      }
-    ]
-  ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["T3 도구 ", ["count"], "회 검색함"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["T3 도구 검색 ", ["count"], "회 시도"]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "T3 도구 검색 완료",
-        "declined": "T3 도구 검색 거부됨",
-        "failed": "T3 도구 검색 실패",
-        "inProgress": "T3 도구 검색 중",
-        "other": "T3 도구 검색 중",
-        "stopped": "T3 도구 검색 중지됨"
-      }
-    ]
-  ],
   "b4ed5e8267765416": [
     [
       "count",
@@ -21636,6 +21600,42 @@
       "plural",
       {
         "other": ["로그인 ", ["count"], "회 시작 시도함"]
+      }
+    ]
+  ],
+  "6dffb39fc5ceb1d0": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Up.computer 피드백 ", ["count"], "건을 작성함"]
+      }
+    ]
+  ],
+  "aba8fea333c5766a": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Up.computer 피드백 ", ["count"], "건 작성 시도"]
+      }
+    ]
+  ],
+  "4b8817bc30c9d4dd": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Up.computer 도구 ", ["count"], "회 검색함"]
+      }
+    ]
+  ],
+  "1c2c487616ce4066": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["Up.computer 도구 검색 ", ["count"], "회 시도"]
       }
     ]
   ],
@@ -23763,7 +23763,7 @@
   "b9f9b97c58eeef6d": "Up.computer가 아직 이 조건을 인식하지 못합니다. 저장할 수는 있지만 런타임이 제공하지 않으면 일치하지 않을 수 있습니다.",
   "a9205f1cb8617daf": "에이전트가 Up.computer 팀에 피드백을 보내지 않습니다.",
   "3a6fd46309255ee4": "요청하면 에이전트가 Up.computer에 관한 짧은 보고서를 보여주고, 승인하면 Up.computer 팀에 보냅니다.",
-  "9710c7f3b7947ab6": "에이전트가 직접 겪은 Up.computer 문제도 보고합니다. 예를 들어 T3 도구가 실패한 경우입니다.",
+  "7795a910fe0df8d6": "에이전트가 직접 겪은 Up.computer 문제도 보고합니다. 예를 들어 Up.computer 도구가 실패한 경우입니다.",
   "02731ece3dba1124": "브라우저에서 실시간으로 지켜보고 승인한 메시지를 보낼 수 있는 게스트와 스레드를 공유합니다. 게스트 링크를 사용하려면 UpComputer Connect에 로그인하세요.",
   "c0cc3e808d25265e": "이 서버 Up.computer 홈의 workflows 폴더에 있는 파일로 여러 단계의 워크플로를 실행합니다. 명령 팔레트에서 엽니다. 꺼져 있는 동안에는 그 폴더의 어떤 것도 실행되지 않으며, 실행은 다시 켤 때까지 기다립니다.",
   "e7d14d18ebe1f2af": "에이전트는 Up.computer를 통해 HTTP MCP 서버에 연결합니다. Up.computer가 로그인을 처리하고 로그인 정보를 에이전트 설정에 넣지 않습니다. 다른 곳에서 로그인한 서버는 여기서 다시 로그인합니다. 열려 있는 스레드는 에이전트가 다시 시작될 때 전환됩니다.",

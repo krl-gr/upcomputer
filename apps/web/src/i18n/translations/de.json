@@ -5386,6 +5386,34 @@
       }
     ]
   ],
+  "00292e5432d04211": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Up.computer-Feedback verfasst",
+        "declined": "Verfassen von Up.computer-Feedback abgelehnt",
+        "failed": "Up.computer-Feedback konnte nicht verfasst werden",
+        "inProgress": "Up.computer-Feedback wird verfasst",
+        "other": "Up.computer-Feedback wird verfasst",
+        "stopped": "Verfassen von Up.computer-Feedback abgebrochen"
+      }
+    ]
+  ],
+  "04394e86586e11f5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Up.computer-Tools durchsucht",
+        "declined": "Durchsuchen von Up.computer-Tools abgelehnt",
+        "failed": "Up.computer-Tools konnten nicht durchsucht werden",
+        "inProgress": "Up.computer-Tools werden durchsucht",
+        "other": "Up.computer-Tools werden durchsucht",
+        "stopped": "Durchsuchen von Up.computer-Tools abgebrochen"
+      }
+    ]
+  ],
   "946012c2d263ccd3": "Denkt nach",
   "e9425ec49c42b470": "Gedanke",
   "547f96861c267f10": "Datei gelesen",
@@ -15816,7 +15844,7 @@
   "90f46dbf8782cfde": "Verbinden",
   "2c2103f711ffceb5": "Anmeldung im Browser versuchen",
   "f2400365e53495c3": "Andere Verbindungswege",
-  "90ad13e5c4703e22": "T3 Desktop für automatische Rückkehr verwenden",
+  "b7ad5d549a679a3a": "Up.computer Desktop für automatische Rückkehr verwenden",
   "ee07cdc25d1562d0": "Codex aktualisieren",
   "c4e68ca143d1cb28": "Konto wechseln",
   "d356add77d113720": "Trennen",
@@ -17863,7 +17891,7 @@
     }
   ],
   "e3f32bcf2e8f7f4e": "Logische Bytes nach Vorgang",
-  "1f9cf5bf4b81c465": "Native Zähler zeigen, welcher Prozess liest oder schreibt. Diese Zähler auf Anwendungsebene identifizieren bekannte T3-Vorgänge, sodass sich Prozessspitzen bestimmten Persistenz- und Logging-Pfaden zuordnen lassen.",
+  "45fe703527f94d35": "Native Zähler zeigen, welcher Prozess liest oder schreibt. Diese Zähler auf Anwendungsebene identifizieren bekannte Up.computer-Vorgänge, sodass sich Prozessspitzen bestimmten Persistenz- und Logging-Pfaden zuordnen lassen.",
   "080160002915c666": "Genehmigung für neue Geräte verlangen",
   "73dd0f86f5363431": "Das Gerät muss hier genehmigt werden, bevor es sich erneut verbinden kann.",
   "7df42b68a7c35187": ["Verbindung wird wiederhergestellt: ", ["error"]],
@@ -22689,74 +22717,6 @@
   "f98a3eced4876b0c": "Freizeit und Leben",
   "99787fcc8906b220": "Emoji",
   "9f218771174cc38d": "Monogramm",
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " T3-Feedbackbericht verfasst"],
-        "other": [["count"], " T3-Feedbackberichte verfasst"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Versucht, ", ["count"], " T3-Feedbackbericht zu verfassen"],
-        "other": ["Versucht, ", ["count"], " T3-Feedbackberichte zu verfassen"]
-      }
-    ]
-  ],
-  "99d5c1ebf7b55fa5": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "T3-Feedback verfasst",
-        "declined": "Verfassen von T3-Feedback abgelehnt",
-        "failed": "T3-Feedback konnte nicht verfasst werden",
-        "inProgress": "T3-Feedback wird verfasst",
-        "other": "T3-Feedback wird verfasst",
-        "stopped": "Verfassen von T3-Feedback abgebrochen"
-      }
-    ]
-  ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["T3-Tools ", ["count"], "-mal durchsucht"],
-        "other": ["T3-Tools ", ["count"], "-mal durchsucht"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Versucht, T3-Tools ", ["count"], "-mal zu durchsuchen"],
-        "other": ["Versucht, T3-Tools ", ["count"], "-mal zu durchsuchen"]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "T3-Tools durchsucht",
-        "declined": "Durchsuchen von T3-Tools abgelehnt",
-        "failed": "T3-Tools konnten nicht durchsucht werden",
-        "inProgress": "T3-Tools werden durchsucht",
-        "other": "T3-Tools werden durchsucht",
-        "stopped": "Durchsuchen von T3-Tools abgebrochen"
-      }
-    ]
-  ],
   "b4ed5e8267765416": [
     [
       "count",
@@ -22869,6 +22829,46 @@
       {
         "one": ["Versucht, ", ["count"], "-mal eine Anmeldung zu starten"],
         "other": ["Versucht, ", ["count"], "-mal eine Anmeldung zu starten"]
+      }
+    ]
+  ],
+  "6dffb39fc5ceb1d0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Up.computer-Feedbackbericht verfasst"],
+        "other": [["count"], " Up.computer-Feedbackberichte verfasst"]
+      }
+    ]
+  ],
+  "aba8fea333c5766a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Versucht, ", ["count"], " Up.computer-Feedbackbericht zu verfassen"],
+        "other": ["Versucht, ", ["count"], " Up.computer-Feedbackberichte zu verfassen"]
+      }
+    ]
+  ],
+  "4b8817bc30c9d4dd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Up.computer-Tools ", ["count"], "-mal durchsucht"],
+        "other": ["Up.computer-Tools ", ["count"], "-mal durchsucht"]
+      }
+    ]
+  ],
+  "1c2c487616ce4066": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Versucht, Up.computer-Tools ", ["count"], "-mal zu durchsuchen"],
+        "other": ["Versucht, Up.computer-Tools ", ["count"], "-mal zu durchsuchen"]
       }
     ]
   ],
@@ -25091,7 +25091,7 @@
   "b9f9b97c58eeef6d": "Up.computer erkennt diese Bedingung noch nicht. Sie kann trotzdem gespeichert werden, greift aber möglicherweise nicht, sofern die Laufzeit sie nicht bereitstellt.",
   "a9205f1cb8617daf": "Agenten senden kein Feedback an das Up.computer-Team.",
   "3a6fd46309255ee4": "Wenn du darum bittest, zeigen Agenten dir einen kurzen Bericht über Up.computer und senden ihn mit deiner Zustimmung an das Up.computer-Team.",
-  "9710c7f3b7947ab6": "Agenten melden auch selbstständig Probleme mit Up.computer, auf die sie stoßen, etwa ein fehlgeschlagenes T3-Tool.",
+  "7795a910fe0df8d6": "Agenten melden auch selbstständig Probleme mit Up.computer, auf die sie stoßen, etwa ein fehlgeschlagenes Up.computer-Tool.",
   "02731ece3dba1124": "Teile einen Thread mit einem Gast, der ihn live im Browser verfolgt und Nachrichten sendet, die du genehmigst. Melde dich bei UpComputer Connect an, um Gastlinks zu nutzen.",
   "c0cc3e808d25265e": "Führe mehrstufige Workflows aus Dateien im Ordner workflows des Up.computer-Home dieses Servers aus. Öffne sie über die Befehlspalette. Solange es aus ist, läuft nichts aus diesem Ordner; Läufe warten, bis es wieder an ist.",
   "e7d14d18ebe1f2af": "Agenten erreichen HTTP-MCP-Server über Up.computer, das sie anmeldet und die Anmeldung aus der Konfiguration des Agenten heraushält. Server, die anderswo angemeldet sind, melden sich hier erneut an. Offene Threads wechseln, sobald ihr Agent neu startet.",

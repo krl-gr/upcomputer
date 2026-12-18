@@ -2009,35 +2009,35 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
-    "Write\nWriting\nWrote\nT3 feedback",
+    "Write\nWriting\nWrote\nUp.computer feedback",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Writing T3 feedback",
-            completed: "Wrote T3 feedback",
-            failed: "Failed to write T3 feedback",
-            declined: "Declined to write T3 feedback",
-            stopped: "Stopped writing T3 feedback",
-            other: "Writing T3 feedback",
+            inProgress: "Writing Up.computer feedback",
+            completed: "Wrote Up.computer feedback",
+            failed: "Failed to write Up.computer feedback",
+            declined: "Declined to write Up.computer feedback",
+            stopped: "Stopped writing Up.computer feedback",
+            other: "Writing Up.computer feedback",
           },
         )}`,
     },
   ],
   [
-    "Search\nSearching\nSearched\nT3 tools",
+    "Search\nSearching\nSearched\nUp.computer tools",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Searching T3 tools",
-            completed: "Searched T3 tools",
-            failed: "Failed to search T3 tools",
-            declined: "Declined to search T3 tools",
-            stopped: "Stopped searching T3 tools",
-            other: "Searching T3 tools",
+            inProgress: "Searching Up.computer tools",
+            completed: "Searched Up.computer tools",
+            failed: "Failed to search Up.computer tools",
+            declined: "Declined to search Up.computer tools",
+            stopped: "Stopped searching Up.computer tools",
+            other: "Searching Up.computer tools",
           },
         )}`,
     },

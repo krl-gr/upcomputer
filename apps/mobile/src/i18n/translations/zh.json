@@ -8967,6 +8967,34 @@
       }
     ]
   ],
+  "00292e5432d04211": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "已撰写 Up.computer 反馈",
+        "declined": "已拒绝撰写 Up.computer 反馈",
+        "failed": "撰写 Up.computer 反馈失败",
+        "inProgress": "正在撰写 Up.computer 反馈",
+        "other": "正在撰写 Up.computer 反馈",
+        "stopped": "已停止撰写 Up.computer 反馈"
+      }
+    ]
+  ],
+  "04394e86586e11f5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "已搜索 Up.computer 工具",
+        "declined": "已拒绝搜索 Up.computer 工具",
+        "failed": "搜索 Up.computer 工具失败",
+        "inProgress": "正在搜索 Up.computer 工具",
+        "other": "正在搜索 Up.computer 工具",
+        "stopped": "已停止搜索 Up.computer 工具"
+      }
+    ]
+  ],
   "e9425ec49c42b470": "已思考",
   "547f96861c267f10": "已读取文件",
   "7e2c9d593ebbeb07": [["path"], " 及另外 ", ["count"], " 个"],
@@ -12736,70 +12764,6 @@
   "025dcc42eb22e58a": "在你的最后一条消息处打开线程",
   "3b2d9ef9d4799c03": "打开线程",
   "a4b4399b75cd2179": "将你最后发送的消息显示在顶部、回复显示在其下方，而不是跳到末尾。",
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已撰写 ", ["count"], " 份 T3 反馈"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试撰写 ", ["count"], " 份 T3 反馈"]
-      }
-    ]
-  ],
-  "99d5c1ebf7b55fa5": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "已撰写 T3 反馈",
-        "declined": "已拒绝撰写 T3 反馈",
-        "failed": "撰写 T3 反馈失败",
-        "inProgress": "正在撰写 T3 反馈",
-        "other": "正在撰写 T3 反馈",
-        "stopped": "已停止撰写 T3 反馈"
-      }
-    ]
-  ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已搜索 T3 工具 ", ["count"], " 次"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试搜索 T3 工具 ", ["count"], " 次"]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "已搜索 T3 工具",
-        "declined": "已拒绝搜索 T3 工具",
-        "failed": "搜索 T3 工具失败",
-        "inProgress": "正在搜索 T3 工具",
-        "other": "正在搜索 T3 工具",
-        "stopped": "已停止搜索 T3 工具"
-      }
-    ]
-  ],
   "16c8e9fab922a117": "此小组件已被删除",
   "78ec8705c8d14b46": "更新于 {time}",
   "90edb9eecfedfd91": "主屏幕小组件",
@@ -12971,6 +12935,42 @@
       "plural",
       {
         "other": ["尝试开始登录 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "6dffb39fc5ceb1d0": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已撰写 ", ["count"], " 份 Up.computer 反馈"]
+      }
+    ]
+  ],
+  "aba8fea333c5766a": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["尝试撰写 ", ["count"], " 份 Up.computer 反馈"]
+      }
+    ]
+  ],
+  "4b8817bc30c9d4dd": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["已搜索 Up.computer 工具 ", ["count"], " 次"]
+      }
+    ]
+  ],
+  "1c2c487616ce4066": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["尝试搜索 Up.computer 工具 ", ["count"], " 次"]
       }
     ]
   ],
