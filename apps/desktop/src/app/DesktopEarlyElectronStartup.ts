@@ -49,7 +49,7 @@ const decodeEarlyDesktopSettingsJson = Schema.decodeSync(EarlyDesktopSettingsJso
 const isDevelopmentEnvironment = (env: NodeJS.ProcessEnv): boolean =>
   trimNonEmpty(env.VITE_DEV_SERVER_URL) !== null;
 
-function resolveEarlyDesktopSettingsPath(input: {
+function resolveEarlyStateDir(input: {
   readonly env: NodeJS.ProcessEnv;
   readonly homeDirectory: string;
   readonly joinPath: JoinPath;
@@ -60,14 +60,16 @@ function resolveEarlyDesktopSettingsPath(input: {
     joinPath: input.joinPath,
     t3Home,
   });
-  const stateDir = resolveDesktopStateDir({
+  return resolveDesktopStateDir({
     baseDir,
     isDevelopment: isDevelopmentEnvironment(input.env),
     joinPath: input.joinPath,
     t3Home,
   });
-  return input.joinPath(stateDir, "desktop-settings.json");
 }
+
+const resolveEarlyDesktopSettingsPath = (input: EarlyDesktopSettingsInput): string =>
+  input.joinPath(resolveEarlyStateDir(input), "desktop-settings.json");
 
 export function resolveEarlyLinuxPasswordStorePreference(
   input: EarlyDesktopSettingsInput,
@@ -78,6 +80,36 @@ export function resolveEarlyLinuxPasswordStorePreference(
     return normalizeLinuxPasswordStorePreference(parsed.linuxPasswordStore);
   } catch {
     return DEFAULT_LINUX_PASSWORD_STORE;
+  }
+}
+
+const EarlyComputerUseSettingsJson = fromLenientJson(
+  Schema.Struct({
+    computerUse: Schema.optionalKey(Schema.Struct({ enabled: Schema.optionalKey(Schema.Unknown) })),
+  }),
+);
+const decodeEarlyComputerUseSettingsJson = Schema.decodeSync(EarlyComputerUseSettingsJson);
+
+/**
+ * Whether the local server's Computer Use is on (it defaults to on). The server keeps it in
+ * computer-use.json next to settings.json, whose copy older homes still hold.
+ */
+export function resolveEarlyComputerUseEnabled(input: EarlyDesktopSettingsInput): boolean {
+  const stateDir = resolveEarlyStateDir(input);
+  const read = (name: string): string | undefined => {
+    try {
+      return input.readFileString(input.joinPath(stateDir, name));
+    } catch {
+      return undefined;
+    }
+  };
+  const raw = read("computer-use.json") ?? read("settings.json");
+  try {
+    return (
+      raw === undefined || decodeEarlyComputerUseSettingsJson(raw).computerUse?.enabled !== false
+    );
+  } catch {
+    return true;
   }
 }
 

@@ -464,6 +464,10 @@ const startup = Effect.gen(function* () {
   );
   yield* logStartupInfo("app ready");
   if (environment.platform === "linux") {
+    // Chromium sets this while starting GTK, and GTK apps that our processes start would
+    // inherit it and stay invisible to AT-SPI, so Computer Use could not find them.
+    const hostEnvironment = yield* HostProcess.Environment;
+    delete hostEnvironment.NO_AT_BRIDGE;
     const selectedBackend = yield* safeStorage.selectedStorageBackend;
     yield* logStartupInfo("safe storage ready", {
       backend: Option.getOrElse(selectedBackend, () => "unknown"),

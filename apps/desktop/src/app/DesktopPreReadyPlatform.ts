@@ -72,6 +72,7 @@ export const make = Effect.gen(function* () {
   const platform = yield* HostProcess.Platform;
   const homeDirectory = yield* HostProcess.HomeDirectory;
   const linuxDesktopEntryConfig = yield* LinuxDesktopEntryConfig;
+  const hostEnvironment = yield* HostProcess.Environment;
   return yield* Effect.sync((): DesktopPreReadyElectronOptions["Service"] => {
     const linuxPasswordStoreCommandLine =
       platform === "linux"
@@ -190,6 +191,22 @@ export const make = Effect.gen(function* () {
       } catch {}
       // Chromium caches portal identity; set it before any asynchronous initialization.
       Electron.app.setDesktopName(linux.linuxDesktopEntryName);
+      // Computer Use reads apps through AT-SPI. Chromium registers there once, at its first
+      // window, and only if this variable or the session's a11y bus says so; the switch then
+      // builds the web content tree. Child processes inherit the variable, so Chromium-based
+      // apps they start register too.
+      if (
+        hostEnvironment.ACCESSIBILITY_ENABLED !== "0" &&
+        DesktopEarlyElectronStartup.resolveEarlyComputerUseEnabled({
+          env: hostEnvironment,
+          homeDirectory,
+          joinPath: NodePath.posix.join,
+          readFileString: (path) => NodeFS.readFileSync(path, "utf8"),
+        })
+      ) {
+        hostEnvironment.ACCESSIBILITY_ENABLED = "1";
+        Electron.app.commandLine.appendSwitch("force-renderer-accessibility");
+      }
       if (linux.passwordStore !== null && linuxPasswordStoreCommandLine === null) {
         Electron.app.commandLine.appendSwitch("password-store", linux.passwordStore);
       }

@@ -3,6 +3,7 @@ import * as NodePath from "node:path";
 import { assert, describe, it } from "@effect/vitest";
 
 import {
+  resolveEarlyComputerUseEnabled,
   restoreEarlyLinuxDeviceScaleFactor,
   resolveEarlyLinuxPasswordStorePreference,
   resolveLinuxDisableFeaturesSwitch,
@@ -53,6 +54,33 @@ describe("DesktopEarlyElectronStartup", () => {
 
     assert.equal(preference, "kwallet");
   });
+  describe("resolveEarlyComputerUseEnabled", () => {
+    const resolve = (files: Record<string, string>) =>
+      resolveEarlyComputerUseEnabled({
+        env: { T3CODE_HOME: "/home/user/.t3-test" },
+        homeDirectory: "/home/user",
+        joinPath,
+        readFileString: (path) => {
+          const contents = files[path];
+          if (contents === undefined) throw new Error("missing");
+          return contents;
+        },
+      });
+    const ownFile = "/home/user/.t3-test/userdata/computer-use.json";
+    const legacyFile = "/home/user/.t3-test/userdata/settings.json";
+    const disabled = JSON.stringify({ computerUse: { enabled: false } });
+
+    it("is on by default, as on the server", () => {
+      assert.isTrue(resolve({}));
+      assert.isTrue(resolve({ [ownFile]: "{}", [legacyFile]: disabled }));
+    });
+
+    it("follows the server's file, falling back to the copy in settings.json", () => {
+      assert.isFalse(resolve({ [ownFile]: disabled }));
+      assert.isFalse(resolve({ [legacyFile]: disabled }));
+    });
+  });
+
   describe("resolveLinuxDisableFeaturesSwitch", () => {
     const hyprland = { XDG_CURRENT_DESKTOP: "Hyprland", XDG_SESSION_TYPE: "wayland" };
     const releaseCommits: Record<string, string> = {
