@@ -241,6 +241,10 @@ export const T3_MARKER =
 const BARE_T3_FILE = /^(apps\/(web|mobile)\/src\/.+\.tsx?|packages\/client-runtime\/src\/.+\.ts)$/;
 const BARE_T3 = />\s*T3\s*<|(["'`])T3\1/;
 
+/** "T3" as a word anywhere in the clients' English catalogs ("Searched T3 tools"): all of it is UI copy. */
+const ENGLISH_CATALOG = /^apps\/(web|mobile|desktop)\/src\/i18n\/translations\/en\.json$/;
+const T3_IN_COPY = /(?<![A-Za-z0-9])T3(?![A-Za-z0-9_])/;
+
 /**
  * Upstream's app URL schemes in user docs and copy. Ours are `upcomputer://` and
  * `upcomputer-dev://` (upcomputerIdentity.ts); code elsewhere may still name upstream's.
@@ -252,6 +256,7 @@ export function findT3Marker(path: string, line: string): string | undefined {
   return (
     T3_MARKER.exec(line)?.[0] ??
     (BARE_T3_FILE.test(path) ? BARE_T3.exec(line)?.[0] : undefined) ??
+    (ENGLISH_CATALOG.test(path) ? T3_IN_COPY.exec(line)?.[0] : undefined) ??
     (isCopyFile(path) ? UPSTREAM_SCHEME.exec(line)?.[0] : undefined)
   );
 }

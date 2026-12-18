@@ -386,6 +386,11 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
   { path: "apps/mobile-nitro/ios/", reason: NITRO },
   { path: "apps/mobile-nitro/android/", reason: NITRO },
   { path: "apps/mobile-nitro/README.md", reason: NITRO },
+  {
+    path: "apps/mobile/src/i18n/translations/",
+    line: /"T3 Account"|your T3 account to set up/,
+    reason: NITRO,
+  },
   { path: "apps/mobile-nitro/src/cloud/config.ts", line: /relay\.t3\.codes/, reason: NITRO },
   {
     path: "apps/mobile-nitro/src/features/settings/AboutScreens.tsx",
