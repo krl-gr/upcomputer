@@ -517,10 +517,8 @@ export const make = Effect.gen(function* () {
     }),
   );
 
+  // A first launch has neither file; it must not reach the OS keyring, whose first use can prompt.
   const migrateLegacyCatalog = Effect.gen(function* () {
-    if (!(yield* encryptionAvailable)) {
-      return Option.none<string>();
-    }
     const records = yield* savedEnvironments.getRegistry.pipe(
       Effect.mapError(
         (cause) =>
@@ -531,7 +529,7 @@ export const make = Effect.gen(function* () {
           }),
       ),
     );
-    if (records.length === 0) {
+    if (records.length === 0 || !(yield* encryptionAvailable)) {
       return Option.none<string>();
     }
     const catalog = yield* migrateSavedEnvironmentRecords(records, savedEnvironments, catalogPath);
