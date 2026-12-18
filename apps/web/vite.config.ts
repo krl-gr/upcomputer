@@ -91,6 +91,13 @@ const buildSourcemap: boolean | "hidden" =
       ? "hidden"
       : true;
 
+// The app installs its product from main.tsx (src/product/activeWebProduct.ts); tests read
+// `productEntry` directly, so mocking or aliasing the entry still sets the product.
+const activeWebProductTestAlias = {
+  find: /^(?:\.\.\/product|\.)\/activeWebProduct$/,
+  replacement: NodeURL.fileURLToPath(new URL("./test/activeWebProduct.ts", import.meta.url)),
+};
+
 const unitTestProject = {
   extends: true,
   resolve: { alias: [{ find: /^gt-react$/, replacement: "gt-react/testing" }] },
@@ -116,9 +123,10 @@ const unitTestProject = {
         ),
       },
       {
-        find: /^(?:\.\.\/product|\.)\/productEntry$/,
+        find: /^(?:\.\.\/(?:src\/)?product|\.)\/productEntry$/,
         replacement: NodeURL.fileURLToPath(new URL("./test/coreProductEntry.ts", import.meta.url)),
       },
+      activeWebProductTestAlias,
     ],
   },
 } satisfies TestProjectInlineConfiguration;
@@ -171,6 +179,7 @@ const browserTestProject = {
   test: {
     name: "browser",
     include: ["src/**/*.browser.test.{ts,tsx}"],
+    alias: [activeWebProductTestAlias],
     hookTimeout: 15_000,
     testTimeout: 15_000,
     setupFiles: ["./test/browserSetup.ts"],

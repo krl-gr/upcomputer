@@ -27,7 +27,7 @@ The terminal and device services stay: worktree setup scripts run in a server te
 
 ## Web hooks
 
-The web composition carries the flags too. Upstream files call `apps/web/src/product/productFlags.ts`, which reads them lazily because upstream state modules import it:
+The web composition carries the flags too. Upstream files call `apps/web/src/product/productFlags.ts`, which reads them lazily because upstream state modules import it. It reads the composition through `activeWebProduct.ts`, which `main.tsx` fills from `productEntry`, and so does the connection runtime: the EPUB preview entry bundles both, and `productEntry` there would bring every feature's `import()` along and split the app's startup into dozens of chunks (`apps/web/scripts/verify-eager-chunks.ts` fails CI past its budget). Code only the app reaches imports `productEntry` directly. The hooks:
 
 - The resolved keybindings (`state/server.ts`, the Keybindings settings page) drop the drawer toggle, project script, pull request and settle commands, so their shortcuts, labels and rows go with them. Without `terminalSurface` every `terminal.*` command goes.
 - Settings search filters the hidden rows; the rows themselves are gated where they render (terminal font and its preview, behind `terminalSurface`; device settings, PR merge method and agent credit removal, GitHub routing, review guides).
@@ -50,7 +50,7 @@ The web composition carries the flags too. Upstream files call `apps/web/src/pro
 - `triage`: no "Triage an issue" in the command palette. Its playbook files issues against upstream's repository, so the server's `triage` capability is off.
 - Terminal metadata (`state/terminalSessions.ts`): `useKnownTerminalSessions` subscribes with `terminalSurface`, since the panel tab takes its labels and working directories from it and ChatView allocates terminal ids from it; `useThreadRunningTerminalIds`, the thread rows' running-terminal badge, needs `terminal` too.
 
-Web unit tests alias `product/productEntry` to `apps/web/test/coreProductEntry.ts`, so upstream's tests run with upstream's flags. Tests for a hidden feature mock the entry, as `product/productFlags.test.tsx` does.
+Web unit tests alias `product/productEntry` to `apps/web/test/coreProductEntry.ts`, so upstream's tests run with upstream's flags. Tests for a hidden feature mock the entry, as `product/productFlags.test.tsx` does; web tests alias `activeWebProduct` to `apps/web/test/activeWebProduct.ts`, which reads the entry, so the mock reaches the flags.
 
 ## Surfaces
 
