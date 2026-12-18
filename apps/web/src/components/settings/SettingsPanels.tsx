@@ -43,7 +43,12 @@ import { createModelSelection, pickModelSelection } from "@t3tools/shared/model"
 import { resolvePastedPath } from "@t3tools/shared/path";
 import * as Equal from "effect/Equal";
 import * as Schema from "effect/Schema";
-import { APP_VERSION, HOSTED_APP_CHANNEL, HOSTED_APP_CHANNEL_LABEL } from "../../branding";
+import {
+  APP_BASE_NAME,
+  APP_VERSION,
+  HOSTED_APP_CHANNEL,
+  HOSTED_APP_CHANNEL_LABEL,
+} from "../../branding";
 import { AboutVersionTitle } from "./AboutVersionTitle";
 import { CliCommandSettingsRow } from "./CliCommandSettingsRow";
 import { MobileAppSettingsRow } from "./MobileAppSettingsRow";
@@ -51,6 +56,7 @@ import {
   canCheckForUpdate,
   getDesktopUpdateButtonTooltip,
   getDesktopUpdateDisabledReason,
+  getDesktopUpdateDownloadedVersion,
   isDesktopUpdateButtonDisabled,
   manualUpdateGuidance,
   resolveDesktopUpdateButtonAction,
@@ -308,12 +314,16 @@ function AboutVersionSection() {
   const actionLabel: Record<string, string> = { download: gt`Download`, install: gt`Install` };
   const statusLabel: Record<string, string> = {
     checking: gt`Checking…`,
-    downloading: gt`Downloading…`,
+    downloading:
+      typeof updateState?.downloadPercent === "number"
+        ? gt`Downloading ${{ percent: Math.floor(updateState.downloadPercent) }}%`
+        : gt`Downloading…`,
     // Off its track, "up to date" only means no switch is pending; Review moves it.
     ...(appOffTrack ? {} : { "up-to-date": gt`Up to Date` }),
   };
   const buttonLabel =
     actionLabel[action] ?? statusLabel[updateState?.status ?? ""] ?? gt`Check for Updates`;
+  const updateVersion = updateState ? getDesktopUpdateDownloadedVersion(updateState) : null;
   const description =
     updateState?.status === "manual" && updateState.availableVersion && !updatesDenial ? (
       <>
@@ -331,6 +341,15 @@ function AboutVersionSection() {
       </>
     ) : updateState?.enabled === false && disabledReason === null ? (
       messages(manualUpdateGuidance)
+    ) : updateVersion !== null && updateState?.status === "downloading" ? (
+      <>{gt`Downloading update ${{ version: updateVersion }}`}.</>
+    ) : updateVersion !== null && action === "install" ? (
+      <>
+        {gt`${{ appName: APP_BASE_NAME }} ${{ version: updateVersion }} is ready`}.{" "}
+        {gt`Restart to finish updating.`}
+      </>
+    ) : updateVersion !== null && action === "download" ? (
+      <>{gt`Update ${{ version: updateVersion }} available`}.</>
     ) : action === "download" || action === "install" ? (
       gt`Update available.`
     ) : (
