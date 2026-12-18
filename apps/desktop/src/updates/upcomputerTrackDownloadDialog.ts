@@ -36,7 +36,11 @@ export const showUpcomputerTrackDownloadDialog = Effect.fn(
               "This Stable build can't switch itself to Nightly. To get Nightly, download the latest Nightly build from GitHub Releases and install it in place of this app. Or switch the update track back to Stable.",
             ),
           ),
-    buttons: [m(msg("Open Download Page")), m(msg("OK"))],
+    // The same button name as Settings and the bell.
+    buttons: [
+      savedChannel === "nightly" ? m(msg("Download Nightly")) : m(msg("Stable downloads")),
+      m(msg("OK")),
+    ],
     defaultId: 0,
     cancelId: 1,
   });

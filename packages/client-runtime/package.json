@@ -823,6 +823,10 @@
     "./pull-request-references": {
       "types": "./src/pullRequestReferences.ts",
       "default": "./src/pullRequestReferences.ts"
+    },
+    "./provider-status-text": {
+      "types": "./src/providerStatusText.ts",
+      "default": "./src/providerStatusText.ts"
     }
   },
   "scripts": {

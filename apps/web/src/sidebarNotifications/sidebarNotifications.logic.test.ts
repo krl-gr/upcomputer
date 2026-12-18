@@ -250,6 +250,8 @@ describe("hasFailedUpdate", () => {
   });
   it.each([
     [{ app: { ...app, kind: "failed" }, providerStatuses: [], run: null }, true],
+    // The note that the saved track's build is installed by hand is not a failure.
+    [{ app: { ...app, kind: "manual" }, providerStatuses: [], run: null }, false],
     [{ app: { ...app, kind: "available" }, providerStatuses: ["failed"], run: null }, true],
     [
       { app: { ...app, kind: "available" }, providerStatuses: ["running", undefined], run: null },
@@ -314,7 +316,7 @@ describe("describeAppUpdateCard", () => {
   it("offers the Nightly download to a Stable build saved on the Nightly track", () => {
     const card = describeAppUpdateCard(offTrack("0.0.42", "nightly"), "none", gtFallback, m);
     expect(card).toMatchObject({
-      kind: "failed",
+      kind: "manual",
       title: "Nightly needs a manual install",
       action: "trackDownload",
     });

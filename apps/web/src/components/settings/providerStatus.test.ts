@@ -40,7 +40,7 @@ describe("getProviderSummary", () => {
     expect(getProviderStatusKey(pending, true)).toBe("checking");
     expect(getProviderStatusKey(undefined, true)).toBe("checking");
     expect(getProviderStatusKey(pending, false)).toBe("disabled");
-    expect(getProviderStatusKey({ ...pending, statusPending: false }, true)).toBe("warning");
+    expect(getProviderStatusKey({ ...pending, statusPending: false }, true)).toBe("notInstalled");
   });
   it("does not hide a provider error behind a previous authenticated state", () => {
     expect(

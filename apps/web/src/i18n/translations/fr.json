@@ -20354,7 +20354,6 @@
   "d0e96f3fe761fab8": "API personnalisée",
   "8666717172688da8": "Vérification du statut du fournisseur",
   "e855a298a345f695": "En attente des détails d’installation et d’authentification du serveur.",
-  "0e32cc7d63961210": "Introuvable",
   "f07b905ec4f8c3cb": "CLI non détectée dans le PATH.",
   "08edaeb8f59af541": ["Non authentifié · ", ["method"]],
   "95ed222ecd6d69b3": "Installé · Connexion non vérifiée",
@@ -24533,8 +24532,6 @@
     ["appName"],
     " continue d’essayer. Ses chats, bots et tâches affichent ce qu’ils avaient."
   ],
-  "2da7a9cdb1bc730d": "Télécharger",
-  "f62ec45aaf2465c6": "Téléchargements Stable",
   "9f7e11e10f43ec0f": "Redémarrer",
   "79d59b0d0dfe6044": "La mise à jour n'a pas abouti.",
   "bd921103ccd779d8": ["Vous avez ", ["version"], " sur ", ["machine"]],
@@ -25321,6 +25318,7 @@
   "dc7713373bb01ace": "Désactiver sur cet appareil",
   "221bf33286c8fa14": "Activer sur cet appareil",
   "a519f278ce352a59": "Ce fournisseur est installé mais désactivé pour les nouvelles sessions dans Up.computer.",
+  "c8cfa32e19504622": "Non installé",
   "69afcc84a0994a03": [
     "Mettez à jour vers ",
     ["version"],

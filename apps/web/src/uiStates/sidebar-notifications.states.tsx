@@ -433,6 +433,16 @@ const APP_UPDATE_STATES_2: ReadonlyArray<UiState> = [
   bell("nightly ready to install", {
     update: { ...NIGHTLY, status: "downloaded", downloadedVersion: NIGHTLY.availableVersion },
   }),
+  bell("a Nightly build on the Stable track: info note, Stable downloads below", {
+    update: {
+      ...IDLE,
+      currentVersion: "0.0.43-nightly.20261217.789",
+      status: "error",
+      errorContext: "check",
+      message: "English text from the desktop",
+      trackMismatch: { buildChannel: "nightly" },
+    },
+  }),
 ];
 
 const EVERYTHING_STATES: ReadonlyArray<UiState> = [

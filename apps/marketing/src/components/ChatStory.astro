@@ -688,8 +688,7 @@ const providers = [
     name: "Antigravity",
     icon: "/harnesses/antigravity.png",
     on: false,
-    status:
-      "Not found · Antigravity isn’t installed on this computer, or Up.computer can’t find it. Install it, or set its path in Settings.",
+    status: "Not installed",
     missing: true,
   },
 ];
@@ -5152,7 +5151,9 @@ const runCounts = `<span class="run-counts" data-run-counts hidden><span class="
     margin-right: 7px;
     display: inline-block;
     border-radius: 50%;
-    background: #ef4444;
+    /* The app shows a missing agent as a normal state: a grey dot, not a red one. */
+    background: currentColor;
+    opacity: 0.5;
     vertical-align: 1px;
   }
 

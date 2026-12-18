@@ -195,7 +195,8 @@ export function describeSidebarNotificationsButton(
 
 /** The app's own update as a popover card, or null when it has nothing to say. */
 export interface AppUpdateCard {
-  readonly kind: "available" | "downloading" | "ready" | "failed";
+  /** UpComputer: `manual` is the normal note that the saved track's build is installed by hand. */
+  readonly kind: "available" | "downloading" | "ready" | "failed" | "manual";
   readonly title: string;
   readonly detail: string;
   /** `trackDownload` opens the download of the saved track, which this build cannot switch to. */
@@ -262,7 +263,7 @@ export function describeAppUpdateCard(
   if (state.status === "error" && state.trackMismatch !== undefined) {
     // Retrying cannot help: a build of the saved track is installed by hand.
     return {
-      kind: "failed",
+      kind: "manual",
       title:
         state.channel === "nightly"
           ? gt`Nightly needs a manual install`

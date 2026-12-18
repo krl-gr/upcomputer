@@ -490,7 +490,7 @@ describe("DesktopApplicationMenu", () => {
       assert.equal(dialog.message, "Nightly needs a manual install.");
       assert.include(dialog.detail ?? "", "download the latest Nightly build from GitHub Releases");
       assert.notInclude(dialog.detail ?? "", "Review");
-      assert.deepEqual(dialog.buttons, ["Open Download Page", "OK"]);
+      assert.deepEqual(dialog.buttons, ["Download Nightly", "OK"]);
     }),
   );
 });
