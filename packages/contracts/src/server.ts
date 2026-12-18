@@ -1782,6 +1782,17 @@ export const AppView = Schema.Literals([
   "projects",
   "pull_requests",
   "onboarding",
+  // Phone screens desktop shows inside another view.
+  "issues",
+  "workflows",
+  "notifications",
+  "more",
+  "connections",
+  "thread_terminal",
+  "thread_files",
+  "thread_git",
+  "thread_preview",
+  "thread_review",
   "other",
 ]);
 export type AppView = typeof AppView.Type;
