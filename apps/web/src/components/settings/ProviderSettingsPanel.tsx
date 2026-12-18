@@ -1530,7 +1530,7 @@ function ProviderInstanceRow({
           liveProvider?.setup?.canAuthenticate === false ? (
           <SettingsRow
             title={gt`Grok Build account`}
-            description={gt`Using CURSOR_API_KEY. Remove it from this provider's environment to use browser sign-in.`}
+            description={gt`Using a Grok Build API key from this provider's settings or environment. Remove it to use browser sign-in.`}
           />
         ) : mode === "editor" &&
           driver === "opencode" &&

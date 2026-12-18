@@ -17650,7 +17650,7 @@
   "a36126c542953a4f": "Intervalo de verificação dos provedores em segundos",
   "0992fd545f355637": "Aumentar o intervalo de verificação dos provedores",
   "dafdcff7a36c60ef": "Conta do Grok Build",
-  "5c1087e4c251fd0e": "Usando CURSOR_API_KEY. Remova-a do ambiente deste provedor para entrar pelo navegador.",
+  "fd6848676a8f80a7": "Usando uma chave de API do Grok Build das configurações ou do ambiente deste provedor. Remova-a para entrar pelo navegador.",
   "8692642720160391": ["Redefinir as configurações do provedor ", ["provider"], " para o padrão"],
   "1a0c999db1e9896a": "Adicionar provedor",
   "5f4280344b1853ea": "Atualizar status do provedor",

@@ -17702,7 +17702,7 @@
   "a36126c542953a4f": "Intervalle de vérification de l’état des fournisseurs en secondes",
   "0992fd545f355637": "Augmenter l’intervalle de vérification de l’état des fournisseurs",
   "dafdcff7a36c60ef": "Compte Grok Build",
-  "5c1087e4c251fd0e": "Utilise CURSOR_API_KEY. Retirez-la de l’environnement de ce fournisseur pour vous connecter via le navigateur.",
+  "fd6848676a8f80a7": "Utilise une clé d’API Grok Build des réglages ou de l’environnement de ce fournisseur. Retirez-la pour vous connecter via le navigateur.",
   "8692642720160391": [
     "Réinitialiser les paramètres du fournisseur ",
     ["provider"],

@@ -19071,7 +19071,7 @@
   "a36126c542953a4f": "Interwał sprawdzania kondycji dostawcy w sekundach",
   "0992fd545f355637": "Zwiększ interwał sprawdzania kondycji dostawcy",
   "dafdcff7a36c60ef": "Konto Grok Build",
-  "5c1087e4c251fd0e": "Używa CURSOR_API_KEY. Usuń go ze środowiska tego dostawcy, aby użyć logowania przez przeglądarkę.",
+  "fd6848676a8f80a7": "Używa klucza API Grok Build z ustawień lub środowiska tego dostawcy. Usuń go, aby użyć logowania przez przeglądarkę.",
   "8692642720160391": ["Przywróć domyślne ustawienia dostawcy ", ["provider"]],
   "1a0c999db1e9896a": "Dodaj dostawcę",
   "5f4280344b1853ea": "Odśwież status dostawcy",

@@ -72,7 +72,7 @@ export const buildInitialCursorProviderSnapshot = Effect.fn(
       version: null,
       status: "warning",
       auth: { status: "unknown" },
-      message: "Checking Cursor SDK availability...",
+      message: "Checking Grok Build availability...",
     },
   });
 });
@@ -315,17 +315,17 @@ export const checkCursorProviderStatus = Effect.fn("checkCursorProviderStatus")(
       cause: catalogResult.failure.cause,
     });
     const failure = catalogResult.failure;
-    let message = "Cursor SDK catalog request failed. Check server logs for details.";
+    let message = "Could not load Grok Build models. Check server logs for details.";
     if (failure.authenticationFailure) {
       message =
         authenticationType === "browser"
           ? "Grok Build sign-in expired or was rejected. Sign in again in provider settings."
-          : "Cursor SDK authentication failed. Check CURSOR_API_KEY.";
+          : "Grok Build rejected the API key. Check the Grok Build API key in this provider's settings or environment.";
     } else if (failure.planRequired) {
       message =
         authenticationType === "browser"
           ? "Grok Build needs a paid plan to run in Up.computer. Upgrade this account or sign in with a different one."
-          : "Grok Build needs a paid plan to run in Up.computer. Upgrade the account that owns CURSOR_API_KEY or use a key from a paid account.";
+          : "Grok Build needs a paid plan to run in Up.computer. Upgrade the account that owns the Grok Build API key, or use a key from a paid account.";
     }
     return buildServerProvider({
       presentation: CURSOR_PRESENTATION,
@@ -353,7 +353,7 @@ export const checkCursorProviderStatus = Effect.fn("checkCursorProviderStatus")(
         version: null,
         status: "error",
         auth: { status: "unknown" },
-        message: `Cursor SDK catalog request timed out after ${timeoutMs}ms.`,
+        message: `Grok Build did not list its models within ${timeoutMs}ms.`,
       },
     });
   }
@@ -370,7 +370,7 @@ export const checkCursorProviderStatus = Effect.fn("checkCursorProviderStatus")(
     },
     discoveredModels,
     ...(discoveredModels.length === 0
-      ? { discoveryWarning: "Cursor SDK model discovery returned no built-in models." }
+      ? { discoveryWarning: "Grok Build listed no built-in models." }
       : {}),
   });
 });

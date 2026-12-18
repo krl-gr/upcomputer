@@ -17628,7 +17628,7 @@
   "a36126c542953a4f": "Intervalo de comprobación de estado de proveedores en segundos",
   "0992fd545f355637": "Aumentar el intervalo de comprobación de estado de proveedores",
   "dafdcff7a36c60ef": "Cuenta de Grok Build",
-  "5c1087e4c251fd0e": "Usando CURSOR_API_KEY. Quítala del entorno de este proveedor para iniciar sesión en el navegador.",
+  "fd6848676a8f80a7": "Usando una clave de API de Grok Build de los ajustes o del entorno de este proveedor. Quítala para iniciar sesión en el navegador.",
   "8692642720160391": [
     "Restablecer los ajustes del proveedor ",
     ["provider"],
