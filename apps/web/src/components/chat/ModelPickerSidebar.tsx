@@ -4,6 +4,7 @@ import { memo, type Dispatch, type SetStateAction, useLayoutEffect, useRef, useS
 import { msg, T, useMessages } from "gt-react";
 import { PlusIcon, StarIcon } from "lucide-react";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
+import { ScrollArea } from "../ui/scroll-area";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { cn } from "~/lib/utils";
 import type { MessageResolver } from "../../i18n/messages";
@@ -198,7 +199,8 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
         }
       }}
     >
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* UpComputer: a fade shows the rail scrolls when more agents than fit are on. */}
+      <ScrollArea className="flex-1" scrollFade hideScrollbars focusRing={false}>
         <div ref={sidebarContentRef} className="relative flex min-h-full flex-col gap-1 p-1">
           {selectedIndicatorTop !== null ? (
             <div
@@ -254,7 +256,7 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
             />
           ))}
         </div>
-      </div>
+      </ScrollArea>
       {props.onAddProvider ? (
         <div className="shrink-0 p-1 pt-0">
           <Tooltip>
