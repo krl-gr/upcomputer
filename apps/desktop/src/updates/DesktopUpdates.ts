@@ -1114,7 +1114,9 @@ export const make = Effect.gen(function* () {
             return { accepted: true, completed: false, failed: true };
           }
           yield* electronUpdater.quitAndInstall({
-            isSilent: true,
+            // UpComputer: a silent NSIS run shows nothing for the ~30 s it spends closing,
+            // uninstalling and extracting; the one-click installer's own progress window covers it.
+            isSilent: environment.platform !== "win32",
             isForceRunAfter: true,
           });
           return { accepted: true, completed: false, failed: false };
