@@ -53,6 +53,10 @@ export interface UpdatesHarnessOptions {
 export function makeHarness(options: UpdatesHarnessOptions = {}) {
   let checkCount = 0;
   let quitAndInstallCount = 0;
+  const quitAndInstallOptions: Array<{
+    readonly isSilent: boolean;
+    readonly isForceRunAfter: boolean;
+  }> = [];
   let downloadCount = 0;
   let allowDowngrade = false;
   const checkAllowedDowngrade: boolean[] = [];
@@ -107,9 +111,10 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
       downloadCount += 1;
     }).pipe(Effect.andThen(options.downloadUpdate ?? Effect.void)),
     prepareInstall: options.prepareInstall ?? Effect.void,
-    quitAndInstall: () =>
+    quitAndInstall: (installOptions) =>
       Effect.sync(() => {
         quitAndInstallCount += 1;
+        quitAndInstallOptions.push(installOptions);
         installSteps.push("quitAndInstall");
       }).pipe(Effect.andThen(options.quitAndInstall ?? Effect.void)),
     on: (eventName, listener) =>
@@ -348,6 +353,7 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
     layer,
     checkCount: () => checkCount,
     quitAndInstalls: () => quitAndInstallCount,
+    quitAndInstallOptions,
     installSteps,
     updateRestartMarkers,
     updateInProgressMarker: () =>
