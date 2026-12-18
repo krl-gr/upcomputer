@@ -41,7 +41,7 @@ const TestLayer = RuntimeLayer.layerProjectService.pipe(
   Layer.provideMerge(ServerSettings.layerTest()),
   Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "project-links-test-" })),
   Layer.provide(NodeServices.layer),
-  Layer.provide(NodeCrypto.layerDigest),
+  Layer.provide(NodeCrypto.layer),
 );
 
 const home = ProjectId.make("project:links-home");

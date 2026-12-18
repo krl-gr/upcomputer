@@ -1,5 +1,5 @@
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import { m as resolveMessage } from "~/i18n/messages";
+
 import { useAtomValue } from "@effect/atom-react";
 import * as Option from "effect/Option";
 import { AuthProvidersManageScope, ProviderDriverKind } from "@t3tools/contracts";
@@ -59,6 +59,7 @@ import {
   settleHandoffAuthorizationPage,
   settleProviderInstall,
 } from "./CodexSetupSection.logic";
+import { useFormattingLocale } from "~/i18n/I18nProvider";
 
 const noop = () => undefined;
 
@@ -293,7 +294,12 @@ function ManagedCodexSetup({
   readonly allowExistingCli?: boolean;
   readonly willRestoreOnCancel?: boolean;
 }) {
+  const resolveMessage = useMessages();
   const gt = useGT();
+  const megabytes = new Intl.NumberFormat(useFormattingLocale(), {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
   const target = { environmentId, input: { instanceId } };
   const authQuery = useEnvironmentQuery(serverEnvironment.providerAuthState(target), useMessages());
   const installQuery = useEnvironmentQuery(
@@ -669,8 +675,8 @@ function ManagedCodexSetup({
   const runtimeDescription =
     installation?.phase === "downloading"
       ? installation.totalBytes === null
-        ? gt`Downloading ${{ downloaded: (installation.downloadedBytes / 1_000_000).toFixed(1) }} MB.`
-        : gt`Downloading ${{ downloaded: (installation.downloadedBytes / 1_000_000).toFixed(1) }} of ${{ total: (installation.totalBytes / 1_000_000).toFixed(1) }} MB.`
+        ? gt`Downloading ${{ downloaded: megabytes.format(installation.downloadedBytes / 1_000_000) }} MB.`
+        : gt`Downloading ${{ downloaded: megabytes.format(installation.downloadedBytes / 1_000_000) }} of ${{ total: megabytes.format(installation.totalBytes / 1_000_000) }} MB.`
       : installation?.phase === "extracting"
         ? gt`Installing Codex.`
         : installation?.phase === "verifying"
@@ -821,7 +827,7 @@ function ManagedCodexSetup({
               <T>Other ways to connect</T>
             </summary>
             <Button className="mt-2" size="sm" variant="outline" render={<a href={handoffUrl} />}>
-              <T>Use T3 desktop for automatic return</T>
+              <T>Use Up.computer desktop for automatic return</T>
             </Button>
           </details>
         ) : null}

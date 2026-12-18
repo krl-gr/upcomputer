@@ -331,7 +331,12 @@ function QuotableTaskOutput(props: {
           <TooltipPopup>{reply}</TooltipPopup>
         </Tooltip>
       ) : null}
-      <AssistantSelectionToolbar viewport={viewport} taskSource={taskSource} onCite={cite} />
+      <AssistantSelectionToolbar
+        viewport={viewport}
+        taskSource={taskSource}
+        isWorking={false}
+        onCite={cite}
+      />
     </div>
   );
 }

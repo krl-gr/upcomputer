@@ -1,4 +1,4 @@
-// @effect-diagnostics-next-line nodeBuiltinImport:off -- Effect's crypto has no generateKeyPairSync.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Effect's crypto has no generateKeyPairSync.
 import * as NodeCrypto from "node:crypto";
 import * as NodeCryptoLayer from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -188,6 +188,7 @@ const provideCloudLink =
         ConnectReachability.ConnectReachability,
         ConnectReachability.ConnectReachability.of({
           check: Effect.die("unused"),
+          tunnelChanges: Stream.empty,
           latest: () => Effect.succeedNone,
         }),
       ),

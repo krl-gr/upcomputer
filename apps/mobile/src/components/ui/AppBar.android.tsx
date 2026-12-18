@@ -12,6 +12,8 @@ import { InspectorCloseContext } from "../../features/layout/inspector-bar-store
 import { useAppearancePreferences } from "../../features/settings/appearance/AppearancePreferencesProvider";
 import { AndroidHeaderIconButton, AndroidScreenHeader } from "./AndroidScreenHeader.android";
 import { AndroidAnchoredMenu } from "./AndroidAnchoredMenu.android";
+import { SymbolView } from "./AppSymbol";
+import { AppText } from "./AppText";
 import { ScreenHeaderButton } from "./ScreenHeaderButton.android";
 import { HeaderTitlePill } from "./HeaderTitlePill.android";
 import { Button } from "./Button";
@@ -19,6 +21,8 @@ import { SearchField } from "./SearchField";
 import { findAppBarMenuItem, menuActionsFromAppBarItems } from "./menuActionItems";
 import type { AppBarMenuItem, AppBarProps, AppBarSearch } from "./AppBar.types";
 import { useHasWorkspaceAppBar, WorkspaceAppBar } from "./WorkspaceAppBar.android";
+
+export const listSearchMode = "collapsible";
 
 function selectMenuItem(items: ReadonlyArray<AppBarMenuItem>, id: string) {
   const action = findAppBarMenuItem(items, id);
@@ -99,7 +103,7 @@ function AppBarView(props: AppBarProps & { readonly searchState?: SearchState })
     : props.actions;
   const openSearch = () => searchState?.open();
   const closeSearch = () => searchState?.close();
-  const titleContent = props.titlePill ? (
+  const pillOrTitleContent = props.titlePill ? (
     <HeaderTitlePill {...props.titlePill} />
   ) : (
     props.titleContent
@@ -131,7 +135,7 @@ function AppBarView(props: AppBarProps & { readonly searchState?: SearchState })
     return (
       <WorkspaceAppBar
         title={props.title}
-        titleContent={titleContent}
+        titleContent={pillOrTitleContent}
         onBack={props.onBack}
         search={
           search
@@ -158,6 +162,38 @@ function AppBarView(props: AppBarProps & { readonly searchState?: SearchState })
     );
   }
 
+  const titleMenu = props.titleMenu?.items;
+  const titleContent = titleMenu?.length ? (
+    <AndroidAnchoredMenu
+      // The popup retains its submenu until the available actions or their date change.
+      key={titleMenu
+        .flatMap((item) =>
+          "items" in item ? [item.id, ...item.items.map((choice) => choice.id)] : item.id,
+        )
+        .join("/")}
+      accessibilityLabel={[props.title, props.subtitle].filter(Boolean).join(", ")}
+      actions={menuActionsFromAppBarItems(titleMenu)}
+      onPressAction={({ nativeEvent }) => selectMenuItem(titleMenu, nativeEvent.event)}
+    >
+      <View className="flex-row items-center gap-1.5">
+        <AppText textRole="title" numberOfLines={1} className="shrink text-header-foreground">
+          {props.title}
+        </AppText>
+        <SymbolView name="chevron.down" size={12} tintColorClassName="accent-icon-muted" />
+      </View>
+      {props.subtitle ? (
+        <AppText
+          textRole="label"
+          numberOfLines={1}
+          className={props.subtitleAccent ? "text-primary-text" : "text-foreground-muted"}
+        >
+          {props.subtitle}
+        </AppText>
+      ) : null}
+    </AndroidAnchoredMenu>
+  ) : (
+    pillOrTitleContent
+  );
   const menuView = props.menus?.map((menu) => (
     <AndroidAnchoredMenu
       key={menu.title}
@@ -260,17 +296,22 @@ function AppBarView(props: AppBarProps & { readonly searchState?: SearchState })
       </>
     );
   }
+  const hasLeadingSearchControl = Boolean(!inline || props.onClose || props.onBack);
+  const hasTrailingSearchControl = Boolean(
+    (inBottomSheet && props.refresh) || menuView?.length || (inline && confirmButton),
+  );
   return (
     <>
       {options}
       {searching ? (
         <View
           className="border-b border-header-border bg-header"
-          // Match Material TopAppBar's 4dp icon inset so buttons stay where the bar drew them.
+          // Match Material TopAppBar's 4dp icon inset on sides with an action button; pad bare field sides to 16dp.
           style={{
             paddingTop,
             paddingBottom,
-            paddingHorizontal: 4,
+            paddingStart: hasLeadingSearchControl ? 4 : 16,
+            paddingEnd: hasTrailingSearchControl ? 4 : 16,
             borderBottomWidth: props.hideBottomBorder ? 0 : undefined,
           }}
         >
@@ -306,7 +347,7 @@ function AppBarView(props: AppBarProps & { readonly searchState?: SearchState })
               />
             ) : null}
             {inline ? confirmButton : null}
-            {inline && menuView ? [...menuView].reverse() : null}
+            {menuView ? [...menuView].reverse() : null}
           </View>
         </View>
       ) : (

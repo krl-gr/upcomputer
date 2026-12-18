@@ -24,10 +24,7 @@ import { CopyIcon, EllipsisIcon, PinIcon, PinOffIcon, PlusIcon, SettingsIcon } f
 import { useReducer, useRef, type ReactNode } from "react";
 
 import { ProjectFavicon } from "../components/ProjectFavicon";
-import {
-  filterSidebarProjectScopeItems,
-  reduceSidebarProjectScopeMenuState,
-} from "../components/Sidebar.logic";
+import { reduceSidebarProjectScopeMenuState } from "../components/Sidebar.logic";
 import { Collapsible, CollapsiblePanel } from "../components/ui/collapsible";
 import {
   Combobox,
@@ -389,11 +386,11 @@ function SidebarProjectsMore(props: {
   const filter = useComboboxFilter();
   const items = rows.map((row) => ({ value: row.key, label: sidebarProjectsRowLabel(row, gt) }));
   const rowByKey = new Map(rows.map((row) => [row.key, row] as const));
-  const filteredItems = filterSidebarProjectScopeItems({
-    items,
-    query: menuState.query,
-    matches: (item, query) => filter.contains(item, query, (candidate) => candidate.label),
-  });
+  const query = menuState.query.trim();
+  const filteredItems =
+    query.length === 0
+      ? items
+      : items.filter((item) => filter.contains(item, query, (candidate) => candidate.label));
   return (
     <Combobox<ProjectItem>
       items={items}

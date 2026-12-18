@@ -2008,4 +2008,38 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
         )}`,
     },
   ],
+  [
+    "Write\nWriting\nWrote\nUp.computer feedback",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Writing Up.computer feedback",
+            completed: "Wrote Up.computer feedback",
+            failed: "Failed to write Up.computer feedback",
+            declined: "Declined to write Up.computer feedback",
+            stopped: "Stopped writing Up.computer feedback",
+            other: "Writing Up.computer feedback",
+          },
+        )}`,
+    },
+  ],
+  [
+    "Search\nSearching\nSearched\nUp.computer tools",
+    {
+      detail: ({ status }: { status: string }) =>
+        msg`${select(
+          { status },
+          {
+            inProgress: "Searching Up.computer tools",
+            completed: "Searched Up.computer tools",
+            failed: "Failed to search Up.computer tools",
+            declined: "Declined to search Up.computer tools",
+            stopped: "Stopped searching Up.computer tools",
+            other: "Searching Up.computer tools",
+          },
+        )}`,
+    },
+  ],
 ]);

@@ -19,6 +19,7 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as Stream from "effect/Stream";
@@ -49,8 +50,10 @@ const clip = (text: string, length: number) =>
   text.length > length
     ? `${text.slice(0, length)}\n[Up.computer shortened this message for the excerpt: ${text.length - length} more characters not shown. The original message is complete.]`
     : text;
+const isTaskError = Schema.is(TaskError);
+
 const asError = (cause: unknown) =>
-  cause instanceof TaskError
+  isTaskError(cause)
     ? cause
     : new TaskError({ message: "Up.computer couldn't send the message to the bot.", cause });
 
@@ -99,7 +102,7 @@ export class BotMentions extends Context.Service<
     /** Relays replies of runs that ended while the server was not running. */
     readonly recover: Effect.Effect<void, TaskError>;
   }
->()("upcomputer/BotMentions") {}
+>()("@t3tools/tasks-server/bots/BotMentions") {}
 
 const make = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;

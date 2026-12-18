@@ -1,10 +1,9 @@
 import { StackActions } from "@react-navigation/native";
 import { MessageId, type EnvironmentId, type ThreadId } from "@t3tools/contracts";
 import type { Bot } from "@t3tools/tasks-contracts/v1";
-import { msg } from "gt-react-native";
+import { getMessages, msg } from "gt-react-native";
 
 import * as Dialog from "../../components/ui/Dialog";
-import { m } from "../../i18n/messages";
 import { uuidv4 } from "../../lib/uuid";
 import { getComposerDraftSnapshot } from "../../state/use-composer-drafts";
 import { readTasksClient } from "../tasks/tasksRpc";
@@ -27,6 +26,7 @@ export async function sendBotMention(input: {
   readonly hasAttachments: boolean;
   readonly openChat: (bot: Bot) => void;
 }): Promise<"sent" | "refused" | null> {
+  const m = await getMessages();
   const message = botMentionMessage({
     draft: input.draft,
     hasAttachments: input.hasAttachments,
@@ -99,7 +99,7 @@ export async function routeBotMention(input: {
   readonly threadId: ThreadId;
   readonly draftKey: string;
   /** Lets an autocorrection the send tap accepted reach the draft before it is read. */
-  readonly flushInput: () => Promise<void> | undefined;
+  readonly flushInput: () => Promise<unknown> | undefined;
   readonly hasAttachments: boolean;
   readonly navigation: {
     readonly dispatch: (action: ReturnType<typeof StackActions.push>) => void;

@@ -89,9 +89,11 @@ const encodeMarker = Schema.encodeSync(MemoryMarker);
 const decodeMemoryWrite = Schema.decodeUnknownEffect(BotMemoryWriteInput);
 const fail = (message: string, code?: string) =>
   new TaskError({ message, ...(code === undefined ? {} : { code }) });
+const isTaskError = Schema.is(TaskError);
+const isTurnContextRefusal = Schema.is(TurnContextRefusal);
 // The message is what people and agents read; the raw cause stays for Details and logs.
 const asError = (cause: unknown) =>
-  cause instanceof TaskError
+  isTaskError(cause)
     ? cause
     : Schema.isSchemaError(cause)
       ? new TaskError({ message: "Some of the bot's settings aren't valid.", cause })
@@ -230,7 +232,7 @@ export class BotService extends Context.Service<
     }) => Effect.Effect<Task, TaskError>;
     readonly extract: (agentId: TaskAgentId, requestId: string) => Effect.Effect<void, TaskError>;
   }
->()("upcomputer/BotService") {}
+>()("@t3tools/tasks-server/bots/BotService") {}
 
 export interface MemoryPage {
   readonly total: number;
@@ -1222,9 +1224,7 @@ const make = Effect.gen(function* () {
                 ? Effect.succeed<TurnContext>({ text: "" })
                 : context(row, input).pipe(memoryLock.withPermits(1)),
           }),
-          Effect.mapError((cause) =>
-            cause instanceof TurnContextRefusal ? cause : asError(cause),
-          ),
+          Effect.mapError((cause) => (isTurnContextRefusal(cause) ? cause : asError(cause))),
         ),
     ),
     removal: Effect.fn("BotService.removal")(function* (agentId) {

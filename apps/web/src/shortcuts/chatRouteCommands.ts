@@ -2,17 +2,19 @@ import { AuthPreviewOperateScope, type EnvironmentId } from "@t3tools/contracts"
 import { newThreadStartsWithoutProject } from "../sidebarProjects/SidebarThreadsSection";
 import { sidebarComputerScratchTarget } from "../sidebarComputers/sidebarComputerSelection";
 import type { AnyRouter } from "@tanstack/react-router";
-import { msg } from "gt-react";
+import { msg, mSource, type M } from "gt-react";
 
 import { stackedThreadToast, toastManager } from "~/components/ui/toast";
-import { m } from "~/i18n/messages";
 import { isPreviewAvailableFor } from "../browser/previewRuntime";
 import { isCommandPaletteOpen, openCommandPalette } from "../commandPaletteBus";
 import { useComposerDraftStore } from "../composerDraftStore";
 import { dispatchPreviewAction, type PreviewAction } from "../components/preview/previewActionBus";
 import { isAppModalPage } from "../components/sidebar/mainAppLocation";
 import { isBrowserSurfaceFocused, isPanelFindAvailable } from "../lib/previewFocus";
-import { shouldCreateNewThreadInCurrentProject } from "../components/Sidebar.logic";
+import {
+  resolveScopedNewThreadProjectRef,
+  shouldCreateNewThreadInCurrentProject,
+} from "../components/Sidebar.logic";
 import {
   createNewThreadHandler,
   readLastUsedProjectKey,
@@ -21,10 +23,16 @@ import {
 import { createScratchProjectActions } from "../hooks/useScratchProject";
 import { getClientSettings } from "../hooks/useSettings";
 import { startNewThreadFromContext } from "../lib/chatThreadActions";
-import { selectProjectGroupingSettings } from "@t3tools/client-runtime/state/project-grouping";
+import {
+  pickableProjectGroups,
+  selectProjectGroupingSettings,
+} from "@t3tools/client-runtime/state/project-grouping";
 import { isRightPanelOpen, selectActiveRightPanel, useRightPanelStore } from "../rightPanelStore";
 import { appAtomRegistry } from "../rpc/atomRegistry";
-import { buildSidebarProjectSnapshots } from "../sidebarProjectGrouping";
+import {
+  buildSidebarProjectSnapshots,
+  resolveSidebarProjectScopeKeys,
+} from "../sidebarProjectGrouping";
 import { readProjects, readThreadShell } from "../state/entities";
 import { defaultProjectFallbackReadyAtom } from "../state/projects";
 import { environmentPresentations } from "../state/presentation";
@@ -43,7 +51,7 @@ const CHAT_ROUTE_ID = "/_chat";
  * modal page (Settings, Usage) covers it. Everything is read at event time, so
  * the scope is registered once instead of re-registering on every store change.
  */
-export function installChatRouteCommands(router: AnyRouter): () => void {
+export function installChatRouteCommands(router: AnyRouter, m: M = mSource): () => void {
   const handleNewThread = createNewThreadHandler(router);
   const scratch = createScratchProjectActions({
     environments: () =>
@@ -100,13 +108,16 @@ export function installChatRouteCommands(router: AnyRouter): () => void {
   };
   // Grouped like the sidebar, so the shortcut and the New thread button agree.
   const readProjectGroups = () =>
-    buildSidebarProjectSnapshots({
-      projects: readProjects(),
-      groupScratchProjects: true,
-      settings: selectProjectGroupingSettings(getClientSettings()),
-      primaryEnvironmentId: appAtomRegistry.get(primaryEnvironmentIdAtom),
-      resolveEnvironmentLabel: () => null,
-    });
+    buildSidebarProjectSnapshots(
+      {
+        projects: readProjects(),
+        groupScratchProjects: true,
+        settings: selectProjectGroupingSettings(getClientSettings()),
+        primaryEnvironmentId: appAtomRegistry.get(primaryEnvironmentIdAtom),
+        resolveEnvironmentLabel: () => null,
+      },
+      m,
+    );
   const canOperatePreview = (environmentId: EnvironmentId) =>
     readEnvironmentScope(environmentId, AuthPreviewOperateScope);
 
@@ -161,6 +172,26 @@ export function installChatRouteCommands(router: AnyRouter): () => void {
           }
         }
         const groups = readProjectGroups();
+        const settings = getClientSettings();
+        const scopeKeys = resolveSidebarProjectScopeKeys({
+          groups,
+          keys: useUiStateStore.getState().sidebarProjectScopeKeys,
+          settings: selectProjectGroupingSettings(settings),
+        });
+        const { activeThread, activeDraftThread } = readThreadContext();
+        const scopedProjectRef = resolveScopedNewThreadProjectRef({
+          shiftKey: false,
+          // The folder sidebar's header button always opens the picker.
+          scopedProjectGroups: settings.boringSidebarEnabled
+            ? []
+            : pickableProjectGroups(groups).filter((group) => scopeKeys.includes(group.projectKey)),
+          viewed: activeThread ?? activeDraftThread,
+        });
+        if (scopedProjectRef) {
+          claim(event);
+          void handleNewThread(scopedProjectRef);
+          return;
+        }
         if (
           !shouldCreateNewThreadInCurrentProject(
             false,
@@ -221,6 +252,7 @@ export function installChatRouteCommands(router: AnyRouter): () => void {
             : false,
           rightPanelOpen: isRightPanelOpen(threadRef),
           previewOpen: readPreviewOpen(),
+          draftThreadRoute: readRouteTarget()?.kind === "draft",
         };
       },
       onKeyDown: (event) => {

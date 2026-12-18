@@ -10,7 +10,7 @@ import { Menu } from "../../components/ui/Menu";
 import { copyTextWithHaptic } from "../../lib/copyTextWithHaptic";
 import { cn } from "../../lib/cn";
 import { useSelectedRowColor } from "../home/sidebar/sidebarSurface";
-import { selectedThreadRowColors } from "../threads/thread-list-v2-row-appearance";
+import { selectedThreadRowColors } from "../threads/thread-list-row-appearance";
 import { TaskProjectBadge } from "./TaskProjectBadge";
 import { taskRunCounts, taskRunPresentation, type TaskRunCount } from "./taskPresentation";
 import { TaskTagChip } from "./TaskTagChip";

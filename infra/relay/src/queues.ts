@@ -20,3 +20,9 @@ export const RelayWebPushDeliveryQueue = Cloudflare.Queues.Queue("RelayWebPushDe
 export const RelayWebPushDeliveryDeadLetterQueue = Cloudflare.Queues.Queue(
   "RelayWebPushDeliveryDeadLetterQueue",
 );
+
+// Release jobs carry only ids, so their dead letters can stay for the default retention.
+export const RelayTunnelReleaseQueue = Cloudflare.Queues.Queue("RelayTunnelReleaseQueue");
+export const RelayTunnelReleaseDeadLetterQueue = Cloudflare.Queues.Queue(
+  "RelayTunnelReleaseDeadLetterQueue",
+);

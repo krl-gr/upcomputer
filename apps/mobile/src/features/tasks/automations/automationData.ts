@@ -5,11 +5,10 @@ import {
   type AutomationWriteFailure,
 } from "@t3tools/tasks-client/automations/automationStore";
 import { errorMessage } from "@t3tools/tasks-client/planner/plannerStore";
-import { msg } from "gt-react-native";
+import { getMessages, msg } from "gt-react-native";
 import { useEffect, useSyncExternalStore } from "react";
 import { Alert } from "react-native";
 
-import { m } from "../../../i18n/messages";
 import { readTasksClient } from "../tasksRpc";
 
 /** The automation store's failures, in the desktop's words. */
@@ -29,7 +28,10 @@ export function automationStoreFor(environmentId: EnvironmentId): AutomationStor
   let store = stores.get(environmentId);
   if (!store) {
     store = new AutomationStore(readTasksClient(environmentId), {
-      onError: (failure, error) => Alert.alert(m(FAILURE_TITLES[failure]), errorMessage(error)),
+      onError: (failure, error) =>
+        void getMessages().then((m) =>
+          Alert.alert(m(FAILURE_TITLES[failure]), errorMessage(error)),
+        ),
     });
     stores.set(environmentId, store);
   }

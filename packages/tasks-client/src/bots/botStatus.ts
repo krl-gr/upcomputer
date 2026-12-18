@@ -5,6 +5,7 @@ export type BotStatusKind =
   | "waiting"
   | "approval"
   | "input"
+  | "action"
   | "request"
   | "done"
   | "failed"
@@ -33,6 +34,7 @@ export interface BotStatusCandidate {
 const PRIORITY: ReadonlyArray<BotStatusKind> = [
   "approval",
   "input",
+  "action",
   "request",
   "preparing",
   "working",

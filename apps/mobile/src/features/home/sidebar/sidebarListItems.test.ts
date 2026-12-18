@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import type { ThreadListV2ListItem } from "../../threads/threadListV2";
+import type { ThreadListRowItem } from "../../threads/threadList";
 import { previewProjects, sidebarListItems } from "./sidebarListItems";
 
 const thread = (key: string, pinned = false) =>
-  ({ type: "v2-thread", key, item: { pinned } }) as unknown as ThreadListV2ListItem;
-const shelf = { type: "v2-snoozed-shelf", key: "v2-snoozed-shelf" } as ThreadListV2ListItem;
+  ({ type: "list-thread", key, item: { pinned } }) as unknown as ThreadListRowItem;
+const shelf = { type: "list-snoozed-shelf", key: "list-snoozed-shelf" } as ThreadListRowItem;
 const keys = (items: ReadonlyArray<{ readonly key: string }>) => items.map((item) => item.key);
 
 describe("chats sidebar list", () => {
@@ -13,7 +13,7 @@ describe("chats sidebar list", () => {
     const items = [thread("a", true), thread("b"), shelf, thread("snoozed")];
     expect(
       keys(sidebarListItems(items, { pinned: true, threads: true }, "No threads yet")),
-    ).toEqual(["group:pinned", "a", "group:threads", "b", "v2-snoozed-shelf", "snoozed"]);
+    ).toEqual(["group:pinned", "a", "group:threads", "b", "list-snoozed-shelf", "snoozed"]);
   });
 
   it("keeps a closed group's header, and shows Pinned only with a pinned thread", () => {
@@ -27,7 +27,7 @@ describe("chats sidebar list", () => {
   });
 
   it("gives the Threads group its empty hint only when no group or shelf has a thread", () => {
-    const threadsGroup = (items: ReadonlyArray<ThreadListV2ListItem>) =>
+    const threadsGroup = (items: ReadonlyArray<ThreadListRowItem>) =>
       sidebarListItems(items, { pinned: true, threads: true }, "No threads yet").find(
         (item) => item.key === "group:threads",
       );

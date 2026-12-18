@@ -44,6 +44,14 @@ export const BOT_STATUS_TONES: { readonly [Kind in BotStatusKind]: BotStatusTone
     tint: "accent-adaptive-indigo-600-300",
     text: "text-adaptive-indigo-600-300",
   },
+  action: {
+    label: msg({
+      context: "bot status, waits until the user does something outside the chat",
+    })`Needs you`,
+    icon: "message-question",
+    tint: "accent-adaptive-indigo-600-300",
+    text: "text-adaptive-indigo-600-300",
+  },
   request: {
     label: msg({ context: "bot status" })`Guest request`,
     icon: "user-circle",
@@ -77,6 +85,7 @@ export const BOT_CHARACTER_STATES: { readonly [Kind in BotStatusKind]: BotCharac
   waiting: "waiting",
   approval: "attention",
   input: "attention",
+  action: "attention",
   request: "attention",
   done: "done",
   failed: "failed",

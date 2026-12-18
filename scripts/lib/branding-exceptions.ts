@@ -12,6 +12,8 @@ export interface BrandingException {
 
 const T3_CHAT =
   "T3 Chat account linking: another product, named as is. The t3Chat product flag hides it and our relay has no link secret.";
+const STATE_KEY =
+  "Upstream's AWS KMS key for its relay's Alchemy state; our relay keeps plain Cloudflare state and never deploys this stack.";
 const NITRO =
   "Upstream's trial Nitro port of the mobile app; Up.computer neither builds nor ships it.";
 const MAINTAINER_DOC =
@@ -68,11 +70,6 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     path: "apps/server/src/orchestration-v2/Adapters/AcpAdapterV2.test.ts",
     line: /snippet: "T3 Code page"/,
     reason: "Output of the ACP mock agent (apps/server/scripts), which is test data.",
-  },
-  {
-    path: "apps/server/src/cli/up.test.ts",
-    line: /^it\.layer\(.*\("t3 up", |^ {2}"t3 up with /,
-    reason: "Suite titles of upstream's `t3 up` tests; renaming them reflows the whole suite.",
   },
   {
     path: "apps/server/src/cli/up.connect.test.ts",
@@ -383,10 +380,17 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     path: "packaging/aur/",
     reason: "Upstream's AUR packages; Up.computer publishes none (publish-aur.yml is guarded).",
   },
+  { path: ".github/actions/build-nitro-android/", reason: NITRO },
+  { path: "infra/state-key/alchemy.run.ts", reason: STATE_KEY },
   { path: "apps/mobile-nitro/Modules/", reason: NITRO },
   { path: "apps/mobile-nitro/ios/", reason: NITRO },
   { path: "apps/mobile-nitro/android/", reason: NITRO },
   { path: "apps/mobile-nitro/README.md", reason: NITRO },
+  {
+    path: "apps/mobile/src/i18n/translations/",
+    line: /"T3 Account"|your T3 account to set up/,
+    reason: NITRO,
+  },
   { path: "apps/mobile-nitro/src/cloud/config.ts", line: /relay\.t3\.codes/, reason: NITRO },
   {
     path: "apps/mobile-nitro/src/features/settings/AboutScreens.tsx",

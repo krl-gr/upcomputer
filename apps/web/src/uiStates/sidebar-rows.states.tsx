@@ -1,5 +1,4 @@
 import { DEFAULT_RESOLVED_KEYBINDINGS } from "@t3tools/shared/keybindings";
-import { snoozeWakeLabel } from "@t3tools/client-runtime/state/thread-settled";
 import { DEFAULT_SIDEBAR_ROW_LAYOUT } from "@t3tools/client-runtime/thread-row-layout";
 import { ChatAttachmentId } from "@t3tools/contracts";
 import { expect, it, vi } from "vite-plus/test";
@@ -25,7 +24,6 @@ import {
   HOUR,
   LINKED_PROJECT_IDS,
   MINUTE,
-  NOW_ISO,
   PROJECT,
   SCRATCH,
   STATUS_WIRE,
@@ -170,6 +168,7 @@ function draftState(
           layout={DEFAULT_SIDEBAR_ROW_LAYOUT}
           onNavigateToDraft={noop}
           onDraftContextMenu={noop}
+          onFileDropDraft={noop}
         />
       </ul>
     ),
@@ -263,7 +262,7 @@ const THREAD_STATES: ReadonlyArray<UiState> = [
         }),
         {
           variantAction: "unsnooze",
-          snoozeWakeLabelText: snoozeWakeLabel(snoozedUntil, { now: NOW_ISO }),
+          snoozedUntil,
         },
       ),
     ),

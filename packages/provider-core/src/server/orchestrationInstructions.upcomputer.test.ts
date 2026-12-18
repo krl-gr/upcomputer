@@ -16,7 +16,7 @@ describe("T3 orchestration provider instructions", () => {
   it("distinguishes delegated subagents from ordinary top-level threads", () => {
     assert.include(
       T3_CODE_ORCHESTRATION_INSTRUCTIONS,
-      "Use \`delegate_task\` for another provider's model",
+      "Use `delegate_task` for another provider's model",
     );
     assert.include(
       T3_CODE_ORCHESTRATION_INSTRUCTIONS,

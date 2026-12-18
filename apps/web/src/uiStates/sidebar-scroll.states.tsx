@@ -142,7 +142,7 @@ function threadRow(thread: SidebarCompactThreadRowProps["thread"], isActive = fa
       thread={thread}
       variantAction="settle"
       sweepAction={null}
-      snoozeWakeLabelText={null}
+      snoozedUntil={null}
       isActive={isActive}
       jumpLabel={null}
       project={PROJECTS[0]!}
@@ -284,7 +284,7 @@ function WholeSidebar(props: {
               </DndContext>
             </SidebarGroup>
           </SidebarContent>
-          <SidebarChromeFooter />
+          <SidebarChromeFooter isElectron={false} />
         </div>
         <TrafficLights />
       </div>

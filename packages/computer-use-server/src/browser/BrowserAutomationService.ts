@@ -1,7 +1,7 @@
-// @effect-diagnostics nodeBuiltinImport:off
-// @effect-diagnostics globalDate:off
-// @effect-diagnostics globalFetch:off
-// @effect-diagnostics globalTimers:off
+// oxlint-disable effecttsgo/node-builtin-import -- Suppressed before the Effect rules moved to Oxlint; kept as it was.
+// oxlint-disable effecttsgo/global-date -- Suppressed before the Effect rules moved to Oxlint; kept as it was.
+// oxlint-disable effecttsgo/global-fetch -- Suppressed before the Effect rules moved to Oxlint; kept as it was.
+// oxlint-disable effecttsgo/global-timers -- Suppressed before the Effect rules moved to Oxlint; kept as it was.
 import * as NodeChildProcess from "node:child_process";
 import * as NodeFSP from "node:fs/promises";
 import * as NodeNet from "node:net";

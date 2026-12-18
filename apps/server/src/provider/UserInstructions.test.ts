@@ -15,7 +15,7 @@ const HEADING = `# ${USER_INSTRUCTIONS_HEADING}`;
 
 // Pi's channel is covered in packages/provider-pi/src/server/mcpInjection.test.ts.
 it.effect("every adapter channel carries the all-chats setting, and nothing once it is empty", () =>
-  Effect.gen(function* () {
+  Effect.sync(() => {
     assert.include(buildRuntimeInstructions({ harness: "Claude Code" }), `${HEADING}\n\nBe brief.`);
     assert.include(buildRuntimeInstructions({ harness: "OpenCode" }), `${HEADING}\n\nBe brief.`);
     const codex = buildCodexAdditionalContext({ model: "gpt", reasoningEffort: "medium" });

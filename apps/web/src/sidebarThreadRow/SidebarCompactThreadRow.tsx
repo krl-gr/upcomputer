@@ -15,6 +15,7 @@ import {
 } from "react";
 
 import { makeWorkspaceFileDropHandlers } from "../components/chat/workspaceFileDrop";
+import { snoozeWakeLabel } from "../components/Sidebar.snooze";
 import { useThreadHasUnsentDraft } from "../composerDraftStore";
 import { useNowMinute } from "../hooks/useNowMinute";
 import {
@@ -66,7 +67,7 @@ export interface SidebarCompactThreadRowProps {
       >
     | undefined;
   readonly sweepAction: SweepAction | null;
-  readonly snoozeWakeLabelText: string | null;
+  readonly snoozedUntil: string | null;
   readonly isActive: boolean;
   /** The thread the route shows, open or not: its unsent message is the composer's. */
   readonly isRouteThread?: boolean | undefined;
@@ -97,6 +98,12 @@ export interface SidebarCompactThreadRowProps {
 }
 
 const MENU_CLOSING_KEYS = new Set(["Escape", "Enter", " ", "Tab"]);
+
+function SnoozeWakeLabel(props: { readonly snoozedUntil: string }) {
+  const nowMinute = useNowMinute();
+  const m = useMessages();
+  return snoozeWakeLabel(props.snoozedUntil, { now: `${nowMinute}:00.000Z` }, m);
+}
 
 /**
  * Upstream's compact relative time ("3h", "now"), in the UI locale. It
@@ -250,7 +257,7 @@ export const SidebarCompactThreadRow = memo(function SidebarCompactThreadRow(
         ...sortable.listeners,
       }
     : {};
-  const isSnoozedRow = props.variantAction === "unsnooze" && props.snoozeWakeLabelText !== null;
+  const snoozedUntil = props.variantAction === "unsnooze" ? props.snoozedUntil : null;
 
   return (
     <li
@@ -366,12 +373,12 @@ export const SidebarCompactThreadRow = memo(function SidebarCompactThreadRow(
               <span data-fading-label className={sidebarListRowFadingLabelClassName(menuOpen)}>
                 {props.jumpLabel}
               </span>
-            ) : isSnoozedRow ? (
+            ) : snoozedUntil !== null ? (
               <span
                 data-fading-label
                 className={cn("text-info-foreground", sidebarListRowFadingLabelClassName(menuOpen))}
               >
-                {props.snoozeWakeLabelText}
+                <SnoozeWakeLabel snoozedUntil={snoozedUntil} />
               </span>
             ) : (
               <ProductThreadRowAccessory

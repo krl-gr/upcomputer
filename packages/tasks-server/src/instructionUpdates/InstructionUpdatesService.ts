@@ -82,7 +82,7 @@ export interface InstructionUpdatesServiceShape {
 export class InstructionUpdatesService extends Context.Service<
   InstructionUpdatesService,
   InstructionUpdatesServiceShape
->()("upcomputer.tasks/InstructionUpdatesService") {}
+>()("@t3tools/tasks-server/instructionUpdates/InstructionUpdatesService") {}
 
 const Row = Schema.Struct({
   id: Schema.String,

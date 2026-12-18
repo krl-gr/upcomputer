@@ -62,13 +62,13 @@ import * as ServerSettings from "../../../../apps/server/src/serverSettings.ts";
 import { ServerConfig } from "../../../../apps/server/src/config.ts";
 import { ProjectService } from "../../../../apps/server/src/project/ProjectService.ts";
 import * as SqlitePersistence from "../../../../apps/server/src/persistence/Sqlite.ts";
-import { CodexProviderCapabilitiesV2 } from "../../../../apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts";
+import { CodexProviderCapabilities } from "../../../../apps/server/src/orchestration-v2/Adapters/CodexAdapterSupport.ts";
 import type * as ProviderAdapter from "../../../provider-core/src/server/ProviderAdapter.ts";
 import * as ProviderAdapterRegistry from "../../../../apps/server/src/orchestration-v2/ProviderAdapterRegistry.ts";
 import * as ProjectStore from "../../../../apps/server/src/orchestration-v2/ProjectStore.ts";
 import * as CommandReceiptStore from "../../../../apps/server/src/orchestration-v2/CommandReceiptStore.ts";
 import * as ThreadManagementService from "../../../../apps/server/src/orchestration-v2/ThreadManagementService.ts";
-import * as ProviderReplayHarness from "../../../../apps/server/src/orchestration-v2/testkit/ProviderReplayHarness.ts";
+import * as ProviderReplayHarness from "../../../../apps/server/testkit/ProviderReplayHarness.ts";
 import * as EffectOutbox from "../../../../apps/server/src/orchestration-v2/EffectOutbox.ts";
 import * as EventSink from "../../../../apps/server/src/orchestration-v2/EventSink.ts";
 import * as ProjectionStore from "../../../../apps/server/src/orchestration-v2/ProjectionStore.ts";
@@ -78,7 +78,7 @@ import {
   restartContinuationRun,
 } from "../../../../apps/server/src/orchestration-v2/RestartContinuation.ts";
 import * as IdAllocator from "../../../provider-core/src/server/IdAllocator.ts";
-import { limitRecoveryCommand } from "../../../../apps/server/src/orchestration-v2/UsageLimitRecoveryWorker.ts";
+import { limitRecoveryCommand } from "../../../../apps/server/src/orchestration-v2/usageLimitRecovery.ts";
 import { checkpointWorkspace } from "../../../provider-testing/src/replayWorkspace.ts";
 import {
   composeExperimentalServerFeatures,
@@ -121,9 +121,9 @@ interface SessionLog {
 
 /** One provider process per thread, like OpenCode 1.x: detaching its thread stops it. */
 const perThreadCapabilities = {
-  ...CodexProviderCapabilitiesV2,
+  ...CodexProviderCapabilities,
   sessions: {
-    ...CodexProviderCapabilitiesV2.sessions,
+    ...CodexProviderCapabilities.sessions,
     supportsMultipleProviderThreadsPerSession: false,
   },
 };
@@ -144,8 +144,9 @@ function makeTaskAgentAdapter(
   sessions: Ref.Ref<SessionLog>,
   perThreadSessions: boolean,
   background: Ref.Ref<boolean>,
-): ProviderAdapter.ProviderAdapterV2["Service"] {
-  const capabilities = perThreadSessions ? perThreadCapabilities : CodexProviderCapabilitiesV2;
+  idleTimeoutMs: number | undefined,
+): ProviderAdapter.ProviderAdapter["Service"] {
+  const capabilities = perThreadSessions ? perThreadCapabilities : CodexProviderCapabilities;
   return {
     instanceId,
     driver,
@@ -157,15 +158,15 @@ function makeTaskAgentAdapter(
         yield* Effect.addFinalizer(() =>
           Ref.update(sessions, (log) => ({ ...log, closed: log.closed + 1 })),
         );
-        const events = yield* Queue.unbounded<ProviderAdapter.ProviderAdapterV2Event>();
-        const held = new Map<ProviderTurnId, ProviderAdapter.ProviderAdapterV2TurnInput>();
+        const events = yield* Queue.unbounded<ProviderAdapter.ProviderAdapterEvent>();
+        const held = new Map<ProviderTurnId, ProviderAdapter.ProviderAdapterTurnInput>();
         const now = yield* DateTime.now;
         const providerTurn = (
-          input: ProviderAdapter.ProviderAdapterV2TurnInput,
+          input: ProviderAdapter.ProviderAdapterTurnInput,
           id: ProviderTurnId,
           status: "running" | "completed" | "interrupted" | "failed",
           at: DateTime.Utc,
-        ): ProviderAdapter.ProviderAdapterV2Event => ({
+        ): ProviderAdapter.ProviderAdapterEvent => ({
           type: "provider_turn.updated",
           driver,
           providerTurn: {
@@ -197,6 +198,8 @@ function makeTaskAgentAdapter(
             lastError: null,
           },
           events: Stream.fromQueue(events),
+          // The session manager's idle timeout; its default when omitted.
+          ...(idleTimeoutMs === undefined ? {} : { idleTimeoutMs }),
           // Native background work only the provider knows about, like Claude's background Bash.
           hasPendingBackgroundWork: Ref.get(background),
           hasPendingBackgroundWorkForThread: () => Ref.get(background),
@@ -489,13 +492,18 @@ function makeLayer(
   const runtime = ProviderReplayHarness.layerWithRegistry(
     { name, runtimePolicyOverride: { cwd } },
     ProviderAdapterRegistry.layerSingle(
-      makeTaskAgentAdapter(started, sessions, options.perThreadSessions ?? false, background),
+      makeTaskAgentAdapter(
+        started,
+        sessions,
+        options.perThreadSessions ?? false,
+        background,
+        options.providerSessionIdleTimeoutMs,
+      ),
     ),
     {
       databaseLayer: db,
-      ...(options.providerSessionIdleTimeoutMs === undefined
-        ? {}
-        : { providerSessionIdleTimeoutMs: options.providerSessionIdleTimeoutMs }),
+      // The runtime's own services, such as restart continuations, read this instance too.
+      settings: { providerInstances: { [instanceId]: { driver } } },
     },
   );
   const core = Layer.mergeAll(ThreadManagementService.layer, ProjectStore.layer).pipe(
@@ -1585,7 +1593,7 @@ const recoverAfterRestart = Effect.gen(function* () {
   Effect.provide(
     ProviderRuntimeRecovery.layer.pipe(
       Layer.provide(Layer.mergeAll(ProjectionStore.layer, EffectOutbox.layer, IdAllocator.layer)),
-      Layer.provide(NodeCrypto.layerDigest),
+      Layer.provide(NodeCrypto.layer),
     ),
   ),
 );
@@ -1614,7 +1622,7 @@ it.live(
           // Recovery would pick the completed v2 run for its open native subagent.
           const before = yield* ProjectionStore.ProjectionStoreV2.use((projections) =>
             projections.getRuntimeRecoveryProjection(first.threadId),
-          ).pipe(Effect.provide(ProjectionStore.layer.pipe(Layer.provide(NodeCrypto.layerDigest))));
+          ).pipe(Effect.provide(ProjectionStore.layer.pipe(Layer.provide(NodeCrypto.layer))));
           const source = restartContinuationRun(before, yield* DateTime.now);
           assert.strictEqual(source?.status, "completed");
           const turnsBefore = (yield* Ref.get(started)).length;

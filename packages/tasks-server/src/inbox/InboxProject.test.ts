@@ -200,8 +200,11 @@ it.effect("a task created over RPC without a project goes to the Inbox, at its p
     });
     assert.deepStrictEqual([moved.projectId, moved.audience], [mine.projectId, "person"]);
   }).pipe(
-    Effect.provide(TASKS_RPC_CONTRIBUTION.handlers({ currentSessionId: "test" as never })),
-    Effect.provide(Layer.merge(layer, services)),
+    Effect.provide(
+      TASKS_RPC_CONTRIBUTION.handlers({ currentSessionId: "test" as never }).pipe(
+        Layer.provideMerge(Layer.merge(layer, services)),
+      ),
+    ),
     Effect.scoped,
   );
 });

@@ -12,9 +12,9 @@ import { ListRowLabel } from "../pull-requests/PullRequestListRow";
 import { PullRequestAvatar } from "../pull-requests/PullRequestPresentation";
 import {
   selectedThreadRowColors,
-  THREAD_LIST_V2_SIDEBAR_ROW_CONTAINER_STYLE,
-  THREAD_LIST_V2_SIDEBAR_ROW_STYLE,
-} from "../threads/thread-list-v2-row-appearance";
+  THREAD_LIST_SIDEBAR_ROW_CONTAINER_STYLE,
+  THREAD_LIST_SIDEBAR_ROW_STYLE,
+} from "../threads/thread-list-row-appearance";
 import { issueStatus } from "./issuePresentation";
 
 export const IssueListRow = memo(function IssueListRow(props: {
@@ -39,7 +39,7 @@ export const IssueListRow = memo(function IssueListRow(props: {
       : "text-foreground-muted";
   const status = issueStatus(item.state);
   return (
-    <View style={props.sidebar ? THREAD_LIST_V2_SIDEBAR_ROW_CONTAINER_STYLE : undefined}>
+    <View style={props.sidebar ? THREAD_LIST_SIDEBAR_ROW_CONTAINER_STYLE : undefined}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected: props.selected }}
@@ -65,8 +65,8 @@ export const IssueListRow = memo(function IssueListRow(props: {
         style={
           props.sidebar
             ? selectedColor
-              ? { ...THREAD_LIST_V2_SIDEBAR_ROW_STYLE, backgroundColor: selectedColor }
-              : THREAD_LIST_V2_SIDEBAR_ROW_STYLE
+              ? { ...THREAD_LIST_SIDEBAR_ROW_STYLE, backgroundColor: selectedColor }
+              : THREAD_LIST_SIDEBAR_ROW_STYLE
             : selectedColor
               ? { backgroundColor: selectedColor }
               : undefined

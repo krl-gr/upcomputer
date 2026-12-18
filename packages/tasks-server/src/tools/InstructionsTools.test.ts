@@ -160,8 +160,11 @@ async function harness(options: { readonly allChats?: string } = {}) {
           ? yield* client[TASKS_RPC_METHODS.updatePromptSettings](save)
           : yield* client[TASKS_RPC_METHODS.getPromptSettings](scope);
       }).pipe(
-        Effect.provide(TASKS_RPC_CONTRIBUTION.handlers({ currentSessionId: "test" as never })),
-        Effect.provide(layer),
+        Effect.provide(
+          TASKS_RPC_CONTRIBUTION.handlers({ currentSessionId: "test" as never }).pipe(
+            Layer.provideMerge(layer),
+          ),
+        ),
         Effect.scoped,
       ),
     );

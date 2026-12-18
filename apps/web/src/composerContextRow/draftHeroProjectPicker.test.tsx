@@ -47,6 +47,17 @@ vi.mock("../components/ui/tooltip", async (importOriginal) => ({
     children === undefined ? render : cloneElement(render, undefined, children),
   TooltipPopup: () => null,
 }));
+// jsdom has no layout, so upstream's virtualized picker list would render no rows.
+vi.mock("../components/VirtualizedComboboxList", async (importOriginal) => {
+  const { ComboboxListVirtualized } = await import("../components/ui/combobox");
+  return {
+    ...(await importOriginal<typeof import("../components/VirtualizedComboboxList")>()),
+    VirtualizedComboboxList: (props: {
+      items: readonly string[];
+      renderItem: (item: string, index: number) => ReactNode;
+    }) => <ComboboxListVirtualized>{props.items.map(props.renderItem)}</ComboboxListVirtualized>,
+  };
+});
 vi.mock("../components/ProjectFavicon", () => ({
   ProjectFavicon: () => <span data-testid="favicon" />,
 }));

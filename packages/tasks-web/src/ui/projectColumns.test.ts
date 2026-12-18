@@ -17,6 +17,8 @@ async function loadModules(context: { onTestFinished: (fn: () => Promise<void>) 
     resolve: {
       dedupe: ["react", "react-dom"],
       alias: {
+        // gt-react 12 serves Node its server entry, which has no setLocale or getLocale.
+        "gt-react": "gt-react/testing",
         "@t3tools/contracts": NodeURL.fileURLToPath(
           new URL("../../../../packages/contracts/src/index.ts", import.meta.url),
         ),

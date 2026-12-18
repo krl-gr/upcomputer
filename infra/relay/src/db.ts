@@ -57,7 +57,7 @@ export const PlanetscaleDatabase = Effect.gen(function* () {
           arch: "arm",
           migrations: { dir: schema.out, table: "relay_migrations" },
           replicas: 0,
-        }).pipe(RemovalPolicy.retain())
+        }).pipe(RemovalPolicy.protect())
       : yield* Planetscale.PostgresDatabase.ref("RelayPostgresDatabase", {
           stage: "prod",
         });
@@ -83,7 +83,8 @@ export const RelayHyperdrive = Effect.gen(function* () {
   return yield* Cloudflare.Hyperdrive.Connection("RelayHyperdrive", {
     // Hyperdrive pools connections itself, so a PgBouncer in front of Postgres only adds work.
     // Hyperdrive opens every connection the limit allows, and Postgres burns more CPU per query
-    // as backends grow: 150 cost ~10 points of CPU, while about 54 were busy at peak.
+    // as backends grow: 150 cost ~10 points of CPU on PS-320. Hyperdrive splits the limit across
+    // its regional pools, and at 80 the busiest pool (16) queued clients at peak on PS-640.
     origin: runtimeRole.origin,
     caching: {
       disabled: true,

@@ -56,7 +56,10 @@ vi.mock("../state/entities", () => ({
   useServerConfigs: () => new Map(),
   useQuietThreadProjection: () => null,
 }));
-vi.mock("../state/threads", () => ({ threadEnvironment: { updateMetadata: "updateMetadata" } }));
+vi.mock("../state/threads", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/threads")>()),
+  threadEnvironment: { updateMetadata: "updateMetadata" },
+}));
 vi.mock("../state/use-atom-command", () => ({ useAtomCommand: () => vi.fn() }));
 vi.mock("../hooks/useThreadActionMenu", () => ({
   useThreadActionMenu: () => ({ openMenu: vi.fn(), closeMenu: vi.fn() }),

@@ -22,7 +22,7 @@ export function threadRowProps(
     thread,
     variantAction: "settle",
     sweepAction: null,
-    snoozeWakeLabelText: null,
+    snoozedUntil: null,
     isActive: false,
     jumpLabel: null,
     project: PROJECT,

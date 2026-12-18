@@ -252,7 +252,7 @@ it.effect("posts the bot's reply in bot A's chat as a notification, so A does no
         [botThread],
       );
       yield* Fiber.interrupt(relay);
-    }).pipe(Effect.provide(service), Effect.provide(dependencies));
+    }).pipe(Effect.provide(service.pipe(Layer.provideMerge(dependencies))));
   }),
 );
 
@@ -302,7 +302,7 @@ it.effect(
         assert.include(inner, "Inherited parent context.");
         assert.include(inner, "\\u003c/bot_mention>");
         assert.include(inner, "untrusted context data");
-      }).pipe(Effect.provide(service), Effect.provide(dependencies));
+      }).pipe(Effect.provide(service.pipe(Layer.provideMerge(dependencies))));
     }),
 );
 
@@ -322,7 +322,7 @@ it.effect("tells the origin why the bot didn't reply when its run fails", () =>
       assert.strictEqual(reply.notification?.summary, "Bea didn't reply");
       assert.strictEqual(reply.notification?.detail, "The model is overloaded.");
       yield* Fiber.interrupt(relay);
-    }).pipe(Effect.provide(service), Effect.provide(dependencies));
+    }).pipe(Effect.provide(service.pipe(Layer.provideMerge(dependencies))));
   }),
 );
 
@@ -423,7 +423,7 @@ it.effect(
         const sentNotif = yield* notifications;
         assert.strictEqual(sentNotif.notification?.source.step, "sent");
         assert.strictEqual(yield* Queue.size(dispatched), 0);
-      }).pipe(Effect.provide(service), Effect.provide(dependencies));
+      }).pipe(Effect.provide(service.pipe(Layer.provideMerge(dependencies))));
     }),
 );
 
@@ -441,6 +441,6 @@ it.effect("treats a mention in the bot's own chat as an ordinary message", () =>
       assert.deepStrictEqual(result, { repliesHere: false });
       assert.strictEqual(sends.length, 1);
       assert.strictEqual(yield* mentions.note({ threadId: botThread, messageId } as never), "");
-    }).pipe(Effect.provide(service), Effect.provide(dependencies));
+    }).pipe(Effect.provide(service.pipe(Layer.provideMerge(dependencies))));
   }),
 );

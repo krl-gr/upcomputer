@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Tests run the file check against real and temporary trees.
+// oxlint-disable effecttsgo/node-builtin-import -- Tests run the file check against real and temporary trees.
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
@@ -187,6 +187,22 @@ describe("check-branding strict scan", () => {
     ).toEqual([
       'apps/web/src/components/DiskTag.tsx:1: T3 text ">T3<"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
       'apps/web/src/components/DiskTag.tsx:2: T3 text "\\"T3\\""; fix it or add an exception to scripts/lib/branding-exceptions.ts',
+    ]);
+  });
+
+  it("reports T3 as a word in the clients' English catalogs, not in names or variables", () => {
+    expect(
+      scan({
+        "apps/web/src/i18n/translations/en.json": [
+          "{",
+          '  "a": ["Searched T3 tools ", ["count"], " times"],',
+          '  "b": "Set a separate T3CODE_HOME.",',
+          '  "c": "Up.computer tools"',
+          "}",
+        ].join("\n"),
+      }),
+    ).toEqual([
+      'apps/web/src/i18n/translations/en.json:2: T3 text "T3"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
     ]);
   });
 

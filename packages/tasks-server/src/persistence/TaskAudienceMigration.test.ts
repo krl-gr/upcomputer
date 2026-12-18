@@ -7,6 +7,7 @@ import { assert, it } from "@effect/vitest";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import { TaskId } from "@t3tools/tasks-contracts/v1";
 import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import { afterEach } from "vite-plus/test";
 
@@ -48,7 +49,7 @@ it.effect("existing tasks become agent tasks, and routines must stay person task
       const old = Option.getOrThrow(yield* repository.getById({ id: TaskId.make("old") }));
       assert.deepStrictEqual([old.audience, old.kind], ["agent", "task"]);
       assert.equal(old.triggerChangedAt, timestamp, "the upgrade is not a trigger change");
-    }).pipe(Effect.provide(TaskRepositoryLive), Effect.provide(sql));
+    }).pipe(Effect.provide(TaskRepositoryLive.pipe(Layer.provideMerge(sql))));
 
     const db = new NodeSqlite.DatabaseSync(filename);
     try {

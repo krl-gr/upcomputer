@@ -36,6 +36,8 @@ vi.mock("../../state/server", async (importOriginal) => {
       chatGptHandoffState: () => "handoff",
       // Upstream's remove-sign-in action asks for its permission while rendering.
       removeProviderAuthMethod: { permissionAtom: () => Atom.make(false) },
+      // Upstream's managed policy reads the environment's config.
+      configValueAtom: () => Atom.make(undefined),
     },
   };
 });
