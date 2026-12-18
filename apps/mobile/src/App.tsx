@@ -118,6 +118,8 @@ import {
 } from "./features/layout/workspace/workspace-selection-store";
 import { workspaceDetailLinkAction } from "./features/layout/workspace/workspace-detail-selection";
 import { NativeLayoutMetricsProvider } from "./native/native-layout-metrics";
+import { setAnalyticsNavigationState } from "./features/observability/uiAnalytics";
+import { installUiAnalytics } from "./features/observability/uiAnalyticsRuntime";
 import {
   attachRootNavigation,
   flushRootNavigationQueue,
@@ -202,6 +204,7 @@ function linkToAppPath(href: string): void {
 const Navigation = createStaticNavigation(RootStack);
 
 function handleNavigationStateChange(state: NavigationState | undefined): void {
+  setAnalyticsNavigationState(state);
   recordWorkspaceSelections(state);
   presentPendingIncomingShare();
   resolvePendingNewTaskPromptLink(state);
@@ -257,6 +260,7 @@ const appServiceDisposers = [
   installAppUpdateChecks(),
   installAndroidUpdates(),
   installShowcaseCapture(rootPathnameFromState),
+  installUiAnalytics(),
 ];
 disposeOnFoundationReplace(typeof module === "undefined" ? undefined : module.hot, () => {
   for (const dispose of appServiceDisposers) dispose();

@@ -29,7 +29,8 @@ export function errorClassOf(error: unknown): AppErrorClass {
 
 /** The file name of a frame's location, without its directory, query or position. */
 function moduleOf(location: string): string | undefined {
-  const trimmed = location.trim();
+  // Hermes release builds write "address at index.android.bundle:1:2345".
+  const trimmed = location.trim().replace(/^address at /, "");
   if (trimmed.startsWith("node:") || trimmed === "native") return "node";
   const withoutPosition = trimmed.replace(LINE_AND_COLUMN, "");
   const withoutQuery = withoutPosition.replace(/[?#].*$/, "");

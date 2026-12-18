@@ -13,6 +13,7 @@ import { useAppearancePreferences } from "../../features/settings/appearance/App
 import { withMenuActionIconColors } from "../../lib/menu-action-colors";
 import { perfProbe } from "../../features/development/perf-probe-hooks";
 import type { MenuProps } from "./Menu.types";
+import { trackedPress } from "../../features/observability/uiAnalytics";
 
 const ThemedMenuView = withUniwind(
   function NativeMenuView({
@@ -48,7 +49,7 @@ export function Menu(props: MenuProps) {
   const menuPress = useRef({ isPreparing: false, isOpen: false, suppressPress: false });
   const pendingPress = useRef<(() => void) | null>(null);
 
-  const { className: _className, ...menuProps } = props;
+  const { className: _className, track, ...menuProps } = props;
   let children = menuProps.children;
   if (props.shouldOpenOnLongPress && isValidElement(children)) {
     const child = children as ReactElement<Pick<PressableProps, "onTouchStart" | "onPress">>;
@@ -100,13 +101,15 @@ export function Menu(props: MenuProps) {
       }
     };
   }
-  const { onPressAction } = props;
+  const onPressAction = trackedPress("menuitem", track, props.onPressAction);
   const probe = perfProbe;
-  if (probe && onPressAction)
-    menuProps.onPressAction = (event) => {
-      probe.menuAction();
-      onPressAction(event);
-    };
+  menuProps.onPressAction =
+    probe && onPressAction
+      ? (event) => {
+          probe.menuAction();
+          onPressAction(event);
+        }
+      : onPressAction;
   return (
     <ThemedMenuView
       {...menuProps}

@@ -354,6 +354,14 @@ itself with `useAnalyticsView`, as `/tasks` does for the planner and automations
 are counted only while the primary environment is connected, folded when the same
 control is clicked again within a second, and capped per minute.
 
+The phone app reports the same events to its first connected computer, whose server
+applies that install's opt-out and adds the phone's `surface` and `clientOs`, as it does
+for every client event; `app.error` from a phone has `where: "mobile"`. A screen's view
+comes from its route name, never its params ([mapping](../../apps/mobile/src/features/observability/uiAnalytics.ts)).
+React Native has no document to listen on, so taps are counted by the shared controls
+(`Button`, `IconButton`, `RowPressable`, `Menu`) and the tab bars, and a control is named
+with its `track` prop. A raw `Pressable` is not counted.
+
 ## Delivery
 
 The server sends batches to the ingest endpoint at `ingest.t3.codes`, which archives

@@ -60,6 +60,16 @@ describe("fingerprintError", () => {
     expect(fingerprint).toMatchObject({ errorClass: "RangeError", module: "ChatView-Ab12Cd34.js" });
   });
 
+  it("reads Hermes release stacks", () => {
+    const fingerprint = fingerprintError(
+      withStack(
+        new TypeError("x"),
+        "TypeError: x\n    at render (address at index.android.bundle:1:123456)\n    at anonymous (native)",
+      ),
+    );
+    expect(fingerprint).toMatchObject({ errorClass: "TypeError", module: "index.android.bundle" });
+  });
+
   it("never takes a module or hash input from the message", () => {
     const fromMessage = fingerprintError(
       withStack(

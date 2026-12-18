@@ -50,7 +50,8 @@ export const AppErrorKind = Schema.Literals([
 ]);
 export type AppErrorKind = typeof AppErrorKind.Type;
 
-export const AppErrorWhere = Schema.Literals(["server", "web", "desktop"]);
+/** `web` and `mobile` are connected clients; `desktop` is the desktop app's main process. */
+export const AppErrorWhere = Schema.Literals(["server", "web", "desktop", "mobile"]);
 export type AppErrorWhere = typeof AppErrorWhere.Type;
 
 /** A bundle or source file name, never a path. `node` stands for Node's own modules. */

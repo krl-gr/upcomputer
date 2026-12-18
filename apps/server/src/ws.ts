@@ -4403,7 +4403,8 @@ const layerWsRpc = (
           [WS_METHODS.serverRecordClientEvent]: (input) => {
             if (input.event === "app.error") {
               const { event: _event, ...report } = input;
-              return errorTelemetry.reportError("web", report).pipe(Effect.as({}));
+              const where = originProps.surface === "mobile" ? "mobile" : "web";
+              return errorTelemetry.reportError(where, report, originProps).pipe(Effect.as({}));
             }
             const { event, ...properties } = input;
             return analytics
