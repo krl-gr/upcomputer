@@ -30,6 +30,7 @@ import {
   BotChatBottomFade,
   BotChatTopFade,
 } from "../bots/chat/BotChatEdgeFade";
+import { BOT_CHAT_ANDROID_GAP } from "../bots/chat/botChatChrome";
 import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
 import { ContentUnderBarsContext } from "../bots/chat/contentUnderBars";
 import { TaskRouteScreen } from "../tasks/TaskRouteScreen";
@@ -443,8 +444,9 @@ function PaneInsets(props: {
   );
 }
 
-const FLOATING_BAR_GAP = 8;
-const FLOATING_BAR_CLEARANCE = SIDE_PANEL_FLOATING_BAR_HEIGHT + FLOATING_BAR_GAP * 2;
+// Above the composer's own 6dp top padding. On Android the two make the bot chat's one gap.
+const FLOATING_BAR_GAP = Platform.OS === "android" ? BOT_CHAT_ANDROID_GAP - 6 : 8;
+const FLOATING_BAR_CLEARANCE = SIDE_PANEL_FLOATING_BAR_HEIGHT + FLOATING_BAR_GAP + 8;
 
 /** No view open yet: the views to open, each its own card. Views the chat can't show are dimmed. */
 function SurfaceLauncher(props: {

@@ -66,8 +66,8 @@ function Bar(props: { readonly threadKey: string }) {
         pointerEvents="box-none"
         className={
           Platform.OS === "android"
-            ? // Spread across the width, as Android's navigation bar.
-              "absolute right-0 left-0 flex-row items-center px-6"
+            ? // One close group in the middle, a gap apart as the composer above it.
+              "absolute right-0 left-0 flex-row items-center justify-center gap-2"
             : "absolute right-0 left-0 flex-row items-center justify-center gap-4"
         }
         style={[
@@ -156,7 +156,7 @@ function BarButton(props: {
   );
 }
 
-/** A third of the bar's width, the icon centered on its pill. */
+/** The icon centered on its pill, which only the current button shows. */
 function AndroidBarButton(props: {
   readonly icon: UpIconName;
   readonly label: string;
@@ -165,25 +165,24 @@ function AndroidBarButton(props: {
 }) {
   const surface = useBotChatSurface();
   return (
-    <View className="flex-1 items-center">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={props.label}
-        accessibilityState={{ selected: props.selected === true }}
-        onPress={props.onPress}
-        hitSlop={{ top: 4, bottom: 8, left: 8, right: 8 }}
-        className="active:opacity-60"
-        style={[
-          ANDROID_BUTTON_SHAPE,
-          props.selected ? { backgroundColor: surface.screenWell } : undefined,
-        ]}
-      >
-        <UpIcon
-          name={props.icon}
-          size={26}
-          tintColorClassName={props.selected ? "accent-icon" : "accent-icon-muted"}
-        />
-      </Pressable>
-    </View>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={props.label}
+      accessibilityState={{ selected: props.selected === true }}
+      onPress={props.onPress}
+      // Half the gap to the next button and to the composer, so no two targets overlap.
+      hitSlop={{ top: 4, bottom: 8, left: 4, right: 4 }}
+      className="active:opacity-60"
+      style={[
+        ANDROID_BUTTON_SHAPE,
+        props.selected ? { backgroundColor: surface.screenWell } : undefined,
+      ]}
+    >
+      <UpIcon
+        name={props.icon}
+        size={26}
+        tintColorClassName={props.selected ? "accent-icon" : "accent-icon-muted"}
+      />
+    </Pressable>
   );
 }

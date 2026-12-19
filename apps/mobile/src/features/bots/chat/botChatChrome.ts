@@ -3,6 +3,7 @@ import { useGT } from "gt-react-native";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { Platform } from "react-native";
 
+import { COMPOSER_BOTTOM_GUTTER } from "../../../components/ComposerSurface";
 import { useDeviceType } from "../../../native/native-layout-metrics";
 import { useAdaptiveWorkspaceLayout } from "../../layout/adaptive-workspace-context";
 import { useThreadBot } from "../botsData";
@@ -10,15 +11,20 @@ import { useThreadBot } from "../botsData";
 /** The bar's row of three buttons under the composer: on Android, roomier, as its composer. */
 export const BOT_CHAT_BAR_HEIGHT = Platform.OS === "android" ? 52 : 44;
 /**
- * The bar sits this far into the bottom safe area, toward the home indicator. Not on Android:
- * its gesture handle sits higher in a shorter inset, and the bar's current button would cover it.
+ * The gap between an Android bot chat's bottom controls: the capsule over the composer, the
+ * composer, the bar's buttons and the gesture handle. The gap between the side panel's tabs.
  */
-export const BOT_CHAT_BAR_DROP = Platform.OS === "android" ? 0 : 12;
+export const BOT_CHAT_ANDROID_GAP = 8;
+/**
+ * The bar sits this far into the bottom safe area, toward the home indicator. On Android only as
+ * far as leaves the gap above the gesture handle, which sits 10 to 14dp up in a 24dp inset.
+ */
+export const BOT_CHAT_BAR_DROP = Platform.OS === "android" ? 2 : 12;
 /** The room the composer leaves for the bar, on top of its usual bottom inset. */
 export const BOT_CHAT_BAR_INSET =
   Platform.OS === "android"
-    ? // The composer's own 6dp gutter and this make a 20dp gap above the bar.
-      BOT_CHAT_BAR_HEIGHT + 14
+    ? // With the composer's own gutter, the gap above the bar.
+      BOT_CHAT_BAR_HEIGHT - BOT_CHAT_BAR_DROP + BOT_CHAT_ANDROID_GAP - COMPOSER_BOTTOM_GUTTER
     : 34 + 12 - BOT_CHAT_BAR_DROP;
 /** Android's row for the bot pill under the status bar, which iOS's navigation bar lays out. */
 export const BOT_CHAT_TOP_BAR_HEIGHT = 64;
