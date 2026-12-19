@@ -90,6 +90,8 @@ function androidSelfUpdatePermissions(
 
 type Plugin = NonNullable<ExpoConfig["plugins"]>[number];
 
+const IOS_SPLASH_IMAGE = "./assets/upcomputer/ios-splash.png";
+
 // Our Clerk instance has no Apple sign-in.
 // Secure store's default Face ID text names the Xcode target, "Upcomputer".
 // The Android notification, shortcut and splash artwork replaces upstream's.
@@ -114,11 +116,19 @@ function pluginOptions(variant: AppVariant): Record<string, Record<string, unkno
       faceIDPermission: "Allow Up.computer to access your Face ID biometric data.",
     },
     // Android 12+ masks the middle two thirds of the 288dp canvas, like a launcher icon.
+    // On iOS the Welcome animation starts from the launch image, so ours keeps upstream's
+    // 640 x 380 frame with the disc where Welcome draws its mark, on a plain background.
     "expo-splash-screen": {
       android: {
         image: android.splashIcon,
         imageWidth: 288,
         dark: { image: android.splashIcon },
+      },
+      ios: {
+        image: IOS_SPLASH_IMAGE,
+        resizeMode: "contain",
+        enableFullScreenImage_legacy: true,
+        dark: { image: IOS_SPLASH_IMAGE, backgroundColor: "#000000" },
       },
     },
   };

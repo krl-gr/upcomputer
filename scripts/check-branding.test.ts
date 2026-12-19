@@ -175,6 +175,21 @@ describe("check-branding strict scan", () => {
     ]);
   });
 
+  it("reports upstream's GitHub org in shipped source, also apart from its repo", () => {
+    expect(
+      scan({
+        "apps/desktop/src/updates/feed.ts": [
+          "// Upstream's feed is pingdotgg/t3code.",
+          'const official = feed.owner === "pingdotgg" && feed.repo === "t3code";',
+        ].join("\n"),
+        "apps/desktop/src/updates/feed.test.ts": 'const owner = "pingdotgg";\n',
+        "scripts/sync-upstream.ts": 'const remote = "pingdotgg";\n',
+      }),
+    ).toEqual([
+      'apps/desktop/src/updates/feed.ts:2: T3 text "pingdotgg"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
+    ]);
+  });
+
   it("reports T3 alone as a tag or monogram in the clients, not in names", () => {
     expect(
       scan({
@@ -323,6 +338,29 @@ describe("apply-branding rules", () => {
     ).toBe(
       'const text = "Start Up.computer, then sign in with your Up.computer account for Up.computer\'s browser. Link T3 Chat with T3CODE_HOME."; const home = resolveWorktreeT3Home(); const env = "T3_UNINSTALL_RUNTIME";',
     );
+  });
+
+  it("names the `up` command in the web app's Settings copy, but not upstream's other commands", () => {
+    const source = [
+      'const titles = [msg("Could not install t3"), msg("Could not remove t3"), msg("Could not add t3 to PATH")];',
+      'const errors = [msg("The t3 command is unavailable."), msg("Failed to load the t3 command state.")];',
+      "const hint = msg`Add its folder to your PATH to run \\`t3\\`.`;",
+      'const label = msg({ context: "verb, installs the t3 command" })`Install`;',
+      'const kept = "Use npx t3@latest, codex mcp add t3, or update an installed t3 command.";',
+    ].join("\n");
+    expect(rebrandText(source, "apps/web/src/components/settings/CliCommandSettingsRow.tsx")).toBe(
+      [
+        'const titles = [msg("Could not install up"), msg("Could not remove up"), msg("Could not add up to PATH")];',
+        'const errors = [msg("The up command is unavailable."), msg("Failed to load the up command state.")];',
+        "const hint = msg`Add its folder to your PATH to run \\`up\\`.`;",
+        'const label = msg({ context: "verb, installs the up command" })`Install`;',
+        'const kept = "Use npx t3@latest, codex mcp add t3, or update an installed t3 command.";',
+      ].join("\n"),
+    );
+    // Catalogs follow the source through i18n:generate.
+    expect(
+      rebrandText('"a": "Could not install t3",', "apps/web/src/i18n/translations/en.json"),
+    ).toBe('"a": "Could not install t3",');
   });
 
   it("names the app where the mobile app says T3 alone, but not monograms", () => {

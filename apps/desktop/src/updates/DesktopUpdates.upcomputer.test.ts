@@ -26,3 +26,25 @@ describe("DesktopUpdates install window", () => {
     ).pipe(Effect.provide(Layer.merge(TestClock.layer(), harness.layer)));
   });
 });
+
+// Upstream offers the manual path only to its own feed; ours must get it too.
+describe("DesktopUpdates extracted AppImage", () => {
+  it.effect.each([
+    ["krl-gr", "upcomputer", true],
+    ["pingdotgg", "t3code", false],
+  ] as const)("with the %s/%s feed checks for updates: %s", ([owner, repo, checks]) => {
+    const harness = makeHarness({
+      platform: "linux",
+      extractedAppImage: true,
+      env: { T3CODE_DESKTOP_MOCK_UPDATES: "false" },
+      appUpdateYml: `provider: github\nowner: ${owner}\nrepo: ${repo}\n`,
+    });
+    return Effect.scoped(
+      Effect.gen(function* () {
+        const updates = yield* DesktopUpdates.DesktopUpdates;
+        yield* updates.configure;
+        assert.equal((yield* updates.check("menu")).checked, checks);
+      }),
+    ).pipe(Effect.provide(harness.layer));
+  });
+});

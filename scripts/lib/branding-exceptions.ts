@@ -26,6 +26,8 @@ const SCHEMA_URL =
 const MOBILE_TOOLING = "Maintainer mobile tooling that drives upstream's dev builds; not shipped.";
 const CLI_INSTALLER =
   "Upstream's CLI installer and npm launcher; Up.computer publishes neither yet (cliRelease fails closed).";
+const AUDIO_CPP =
+  "Voice runtime and voice downloads from upstream's audio.cpp releases, accepted in audit M1: no user data.";
 const RELAY_STACK =
   "Alert, dashboard and dataset names of upstream's relay stack, which Up.computer deploys as is (audit M8).";
 
@@ -138,6 +140,16 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     path: "docs/user/t3-json.md",
     line: /https:\/\/t3\.codes\/schema\/t3\.json/,
     reason: SCHEMA_URL,
+  },
+  {
+    path: "packages/audio-cpp/src/runtime.ts",
+    line: /github\.com\/pingdotgg\/audio\.cpp\/releases\/download\//,
+    reason: AUDIO_CPP,
+  },
+  {
+    path: "apps/server/src/speech/LocalSpeechSynthesis.ts",
+    line: /"pingdotgg\/audio\.cpp"|github\.com\/pingdotgg\/audio\.cpp\/releases\/download\//,
+    reason: AUDIO_CPP,
   },
   {
     path: "apps/server/src/provider/ModelManifest.ts",
@@ -255,17 +267,6 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     path: "infra/relay/src/environments/ManagedTunnelLimits.ts",
     line: /"T3 Chat plan check failed"/,
     reason: T3_CHAT,
-  },
-  {
-    path: "apps/web/src/branding.ts",
-    line: /MOBILE_APP_URL = "https:\/\/t3\.codes\/mobile"/,
-    reason:
-      "Only the Welcome page's phone section uses it, which the mobileApp flag hides until our app ships.",
-  },
-  {
-    path: "apps/web/src/components/settings/MobileAppSettingsRow.tsx",
-    line: /com\.t3tools\.t3code/,
-    reason: "Upstream's store listing; the mobileApp product flag hides this row.",
   },
   {
     path: "apps/web/src/components/InstallT3Commands.tsx",
