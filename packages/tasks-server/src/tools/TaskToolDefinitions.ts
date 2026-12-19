@@ -549,7 +549,20 @@ export const TASK_TOOL_SPECS: ReadonlyArray<TaskToolSpec> = [
     mutation: "write",
     name: "bot_update",
     description: `Change a bot's settings, as its settings page does. Fields left out stay as they are. A change of working project or provider waits until the bot is idle. ${INSTRUCTIONS_WRITE_ACCESS}`,
-    inputSchema: object({ id, name: id, instructions: id, ...botFields }, ["id"]),
+    inputSchema: object(
+      {
+        id,
+        name: id,
+        instructions: id,
+        ...botFields,
+        archived: {
+          type: "boolean",
+          description:
+            "true archives the bot: it leaves Bots and @ and starts no new work, and its open tasks wait. Its chat still answers, and its memory and tasks stay. false unarchives it and its waiting tasks start. Only when the user asks.",
+        },
+      },
+      ["id"],
+    ),
   },
   {
     type: "function",

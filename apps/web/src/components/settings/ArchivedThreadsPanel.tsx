@@ -36,6 +36,7 @@ import {
 import { useSearchableSetting } from "./settingsSearch";
 import { PageEmptyState, PageEmptyTile, PageEmptyTiles } from "../PageEmptyState";
 import { ProjectFavicon } from "../ProjectFavicon";
+import { PRODUCT_ARCHIVE_SECTIONS, ProductArchiveSections } from "../../product/ProductSlots";
 
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { type ReactNode, useRef, useState } from "react";
@@ -385,7 +386,8 @@ export function ArchivedThreadsPanel() {
   const empty = archivedGroups.length === 0 && !isLoadingArchive && !archiveError;
   return (
     <SettingsPageContainer className={empty ? "min-h-full" : ""}>
-      {empty ? (
+      <ProductArchiveSections threadsEmpty={empty} />
+      {empty && PRODUCT_ARCHIVE_SECTIONS ? null : empty ? (
         <SettingsSection
           id={searchableSetting("archive").id}
           title={searchableSetting("archive").title}

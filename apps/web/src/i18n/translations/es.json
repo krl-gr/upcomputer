@@ -6330,6 +6330,11 @@
   "c3d067503b300cdb": "Sugerencias",
   "ecba5df38e97ffdd": "Proyectos",
   "5c9546c1890c92e4": "Ajustes",
+  "3a737573f19c82a0": "Archivar",
+  "6cdeb7257ddd7500": [["name"], " vuelve a estar en Bots"],
+  "84e37cd299352f05": "No se pudo desarchivar el bot",
+  "c530e9d76c865f65": [["name"], " archivado"],
+  "f51bc8958b6e9487": "Lo encontrarás en Ajustes, Archivados.",
   "12f9d264060c664a": "En los mensajes",
   "f201ccf0028e4ba8": "Directorios",
   "21909c9df33e218b": "Acciones",
@@ -8491,6 +8496,32 @@
   ],
   "5c08b15651d839e7": [["shortcut"], " para deshacer"],
   "c9d86f68f5e2e61f": "Deshacer",
+  "7a0c249a538b8bf9": "No se pudo archivar el bot",
+  "22543822718d44fa": ["¿Archivar ", ["name"], "?"],
+  "edc2796b8e657e4b": [
+    ["name"],
+    " tiene ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [0, " tarea abierta. Esperará"],
+        "other": [0, " tareas abiertas. Esperarán"]
+      }
+    ],
+    " hasta que desarchives el bot."
+  ],
+  "58055ee149530ee7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [0, " tarea abierta en espera"],
+        "other": [0, " tareas abiertas en espera"]
+      }
+    ]
+  ],
+  "83676f698f25d60f": ["Desarchivar ", ["name"]],
   "5516c7d05e9e9565": [["summary"], ", ", ["label"]],
   "1cb8a5dbdef2d085": ["La API del portapapeles no está disponible al copiar ", ["target"], "."],
   "7ee89f8b69b18700": ["No se pudo copiar ", ["target"], " al portapapeles."],
@@ -9418,6 +9449,12 @@
   "6df4c22a9ae17336": "Gestionar uso",
   "afdcf9a76edcdcff": [["additions"], " adiciones, ", ["deletions"], " eliminaciones"],
   "4c363d865e9f082e": "Elige un proyecto",
+  "4db4a079b85ec56c": "Archivar y eliminar",
+  "cbf2598196f8629e": "Desarchivar bot",
+  "acec669c9e577c7a": "Lo devuelve a Bots tal como estaba. Sus tareas en espera vuelven a empezar.",
+  "bc55ac26b7b282bf": "Archivar bot",
+  "6856bcddeba85584": "Lo oculta de Bots, de los selectores de bots y de @. Su chat, memoria y tareas se conservan, y puedes recuperarlo desde Ajustes, Archivados.",
+  "29d7a61e2e11efdc": "Archivar",
   "348af08b0abfeedd": "Añade un proyecto",
   "1bbfd30a652f7e0f": "o empieza sin proyecto",
   "f003a9f95602d5f5": [
@@ -15300,6 +15337,11 @@
   "f0e943bdf993c7da": "Desde su menú en la barra lateral.",
   "96e36e0333af5535": "Hilos resueltos",
   "ce399c8daf2eb57c": "Quitado de Resueltos.",
+  "7d0d9cf7792e851a": "Archiva un bot",
+  "c751304e0d1b2540": "Desde su menú o sus ajustes.",
+  "170ec56b36691f3a": "No se pudo eliminar el bot",
+  "01fb3507bca7ba69": [["name"], " está archivado"],
+  "8eee3ff951a09b48": "No empieza trabajo nuevo y sus tareas esperan.",
   "5792186af998d39a": [
     "Archivado ",
     {
@@ -20044,6 +20086,9 @@
     "; el archivo se queda en el disco"
   ],
   "d810ec7c6078968a": ["Eliminar ", ["name"]],
+  "3e69ed8dbf96136f": "Eliminar",
+  "2ead7fb0632afe31": "No hay nada archivado",
+  "912304b1a824b7b7": "Los hilos y bots archivados se quedan aquí hasta que los recuperes.",
   "929573e3cfc82ae9": "Solo se puede descargar o cambiar un modelo a la vez. Espera a que termine el actual y vuelve a intentarlo.",
   "07eef13e9bd59a25": "Añade palabras separadas por comas",
   "79bd76f73cb78738": ["Añadir una palabra o frase a ", ["label"]],
@@ -20539,6 +20584,8 @@
   "f1d6eafab620f7a8": "nueva bóveda de 1password op cli cuenta",
   "3ef2f40a87c9dfca": "Hilos archivados",
   "bdf0ae3b21ae39bf": "restaurar reabrir historial eliminado proyectos",
+  "1844d356119506c4": "Bots archivados",
+  "a0dc606b14a9ea28": "desarchivar restaurar ocultos bots asistentes",
   "848e3a957d60d93d": "Ponle una etiqueta al host.",
   "86b5603ea9b67297": "Introduce el origen del gateway, como https://gateway.example.ts.net:4700.",
   "95cd621651262be3": "Mantén los límites dentro de los rangos indicados.",
@@ -23205,7 +23252,6 @@
   "6f8c205c6a41e1a5": "Primero configura un proveedor",
   "1ba4cee176c6e66f": "Para el chat del bot y sus tareas en segundo plano.",
   "835a454213c2538d": "Dónde trabaja el bot. Su chat se mueve con él y su memoria no cambia.",
-  "674ebd5c53a27281": "Eliminar",
   "f6de0286167d68d8": "Eliminar bot",
   "12109d67008255cc": "Borra su memoria. Su chat vuelve a Hilos.",
   "de06c8dfafd17b7b": "Eliminar",
@@ -23570,6 +23616,8 @@
   "5769b508b01f34ac": "Sin ejecuciones",
   "0325345a208bc875": "Activas",
   "512c0fd8ae5f4b68": "Archivada",
+  "9a1382501c426f5e": "Este bot está archivado",
+  "0388e73052e0eecd": "Está oculto en Bots y no empieza trabajo nuevo. Su chat, memoria y tareas siguen como están.",
   "e0d4e7346479df3b": "Activas y archivadas",
   "a400c4040bb2a105": "Aprobación",
   "40f9d6c3ac8b2998": "Finalizando",

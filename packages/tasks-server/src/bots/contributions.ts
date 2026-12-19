@@ -52,6 +52,7 @@ export const BOTS_RPC_CONTRIBUTION = defineNamespacedRpcContribution({
     [M.memory]: AuthOrchestrationReadScope,
     [M.save]: AuthOrchestrationOperateScope,
     [M.remove]: AuthOrchestrationOperateScope,
+    [M.setArchived]: AuthOrchestrationOperateScope,
     [M.remember]: AuthOrchestrationOperateScope,
     [M.forget]: AuthOrchestrationOperateScope,
     [M.proposals]: AuthOrchestrationReadScope,
@@ -67,6 +68,8 @@ export const BOTS_RPC_CONTRIBUTION = defineNamespacedRpcContribution({
         [M.list]: () => Effect.flatMap(BotService, (bots) => bots.list),
         [M.save]: (input) => Effect.flatMap(BotService, (bots) => bots.save(input)),
         [M.remove]: (input) => Effect.flatMap(BotService, (bots) => bots.remove(input.agentId)),
+        [M.setArchived]: (input) =>
+          Effect.flatMap(BotService, (bots) => bots.setArchived(input.agentId, input.archived)),
         [M.memory]: (input) => Effect.flatMap(BotService, (bots) => bots.memory(input.agentId)),
         [M.remember]: (input) =>
           Effect.flatMap(BotService, (bots) =>

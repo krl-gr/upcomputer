@@ -33,7 +33,7 @@ vi.mock("../environmentApi.ts", () => ({
 }));
 
 const novaBot = {
-  agent: { id: TaskAgentId.make("bot:nova"), name: "Nova" },
+  agent: { id: TaskAgentId.make("bot:nova"), name: "Nova", archivedAt: null },
   threadId: ThreadId.make("thread-nova"),
 };
 
@@ -45,8 +45,9 @@ vi.mock("./botData.tsx", () => ({
 import { addressableBots, botComposerRecipients, subscribeBotRecipients } from "./botRecipients.ts";
 
 const env = EnvironmentId.make("env-1");
-const nova = { name: "Nova", threadId: ThreadId.make("thread-nova") };
-const release = { name: "Release helper", threadId: ThreadId.make("thread-release") };
+const shown = { archivedAt: null };
+const nova = { agent: shown, threadId: ThreadId.make("thread-nova") };
+const release = { agent: shown, threadId: ThreadId.make("thread-release") };
 
 describe("bots a chat can address with @", () => {
   it("offers every bot in an ordinary chat", () => {
@@ -55,6 +56,11 @@ describe("bots a chat can address with @", () => {
 
   it("leaves out the bot whose chat it is, so its own name sends there once", () => {
     expect(addressableBots([nova, release], nova.threadId)).toEqual([release]);
+  });
+
+  it("leaves out archived bots", () => {
+    const archived = { ...release, agent: { archivedAt: "2026-12-19T00:00:00.000Z" } };
+    expect(addressableBots([nova, archived], ThreadId.make("thread-chat"))).toEqual([nova]);
   });
 
   it("gates recipients with the mention command permission and reacts when it settles", () => {

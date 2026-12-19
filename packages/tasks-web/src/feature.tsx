@@ -14,6 +14,7 @@ import { msg } from "gt-react";
 // may reach web state at module load. The UI below loads on first render.
 import {
   defineExperimentalWebFeature,
+  type ExperimentalWebArchiveSectionProps,
   type ExperimentalWebNotificationCardProps,
   type ExperimentalWebThreadAccessoryProps,
   type ExperimentalWebThreadRowAccessoryProps,
@@ -96,6 +97,19 @@ function BotMentionNotificationCardSlot(props: ExperimentalWebNotificationCardPr
   );
 }
 
+const LazyArchivedBots = lazy(() =>
+  import("./bots/botArchive.tsx").then((module) => ({ default: module.ArchivedBotsSection })),
+);
+
+/** Archived bots in Settings, Archive, and the page's empty state. */
+function ArchivedBots(props: ExperimentalWebArchiveSectionProps) {
+  return (
+    <Suspense fallback={null}>
+      <LazyArchivedBots {...props} />
+    </Suspense>
+  );
+}
+
 function SidebarBots() {
   return (
     <Suspense fallback={<RememberedBotChatsHold />}>
@@ -161,6 +175,7 @@ export const TASKS_WEB_FEATURE = defineExperimentalWebFeature({
     component: BotMentionNotificationCardSlot,
   },
   sidebarSection: SidebarBots,
+  archiveSection: ArchivedBots,
   coordinator: TaskReminders,
   settings: [
     {

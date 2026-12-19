@@ -14,6 +14,7 @@ import { cn } from "../lib/utils";
 import { WEB_PRODUCT } from "./productEntry";
 import { useHiddenRightPanelSurfaces } from "./rightPanelSurfaceVisibility";
 import type {
+  ExperimentalWebArchiveSectionProps,
   ExperimentalWebRightPanelSurfaceContribution,
   ExperimentalWebRightPanelSurfaceProps,
   ExperimentalWebThreadAccessoryProps,
@@ -161,6 +162,20 @@ export function ProductSettingsNavItems(props: { readonly pathname: string }) {
 
 export function ProductThreadRowAccessory(props: ExperimentalWebThreadRowAccessoryProps) {
   return threadRowAccessoryElement(WEB_PRODUCT, props);
+}
+
+/** Whether a feature lists archived items in Settings, Archive; it then draws the empty page. */
+export const PRODUCT_ARCHIVE_SECTIONS = WEB_PRODUCT.features.some(
+  (feature) => feature.archiveSection,
+);
+
+/** Each feature's archived items, above the archived threads. */
+export function ProductArchiveSections(props: ExperimentalWebArchiveSectionProps) {
+  return WEB_PRODUCT.features.flatMap((feature) =>
+    feature.archiveSection
+      ? [createElement(feature.archiveSection, { ...props, key: feature.id })]
+      : [],
+  );
 }
 
 export function ProductChatHeaderAccessory(props: ExperimentalWebThreadAccessoryProps) {

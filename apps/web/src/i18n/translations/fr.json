@@ -6362,6 +6362,11 @@
   "c3d067503b300cdb": "Suggestions",
   "ecba5df38e97ffdd": "Projets",
   "5c9546c1890c92e4": "Paramètres",
+  "3a737573f19c82a0": "Archiver",
+  "6cdeb7257ddd7500": [["name"], " est de retour dans Bots"],
+  "84e37cd299352f05": "Impossible de désarchiver le bot",
+  "c530e9d76c865f65": [["name"], " archivé"],
+  "f51bc8958b6e9487": "Retrouvez-le dans Paramètres, Archives.",
   "12f9d264060c664a": "Dans les messages",
   "f201ccf0028e4ba8": "Dossiers",
   "21909c9df33e218b": "Actions",
@@ -8530,6 +8535,32 @@
   ],
   "5c08b15651d839e7": [["shortcut"], " pour annuler"],
   "c9d86f68f5e2e61f": "Annuler",
+  "7a0c249a538b8bf9": "Impossible d'archiver le bot",
+  "22543822718d44fa": ["Archiver ", ["name"], " ?"],
+  "edc2796b8e657e4b": [
+    ["name"],
+    " a ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [0, " tâche ouverte. Elle attendra"],
+        "other": [0, " tâches ouvertes. Elles attendront"]
+      }
+    ],
+    " que vous désarchiviez le bot."
+  ],
+  "58055ee149530ee7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [0, " tâche ouverte en attente"],
+        "other": [0, " tâches ouvertes en attente"]
+      }
+    ]
+  ],
+  "83676f698f25d60f": ["Désarchiver ", ["name"]],
   "5516c7d05e9e9565": [["summary"], ", ", ["label"]],
   "1cb8a5dbdef2d085": ["L’API Presse-papiers n’est pas disponible pour copier ", ["target"], "."],
   "7ee89f8b69b18700": ["Échec de la copie de ", ["target"], " dans le presse-papiers."],
@@ -9472,6 +9503,12 @@
   "6df4c22a9ae17336": "Gérer l’utilisation",
   "afdcf9a76edcdcff": [["additions"], " ajouts, ", ["deletions"], " suppressions"],
   "4c363d865e9f082e": "Choisir un projet",
+  "4db4a079b85ec56c": "Archiver et supprimer",
+  "cbf2598196f8629e": "Désarchiver le bot",
+  "acec669c9e577c7a": "Le remet dans Bots tel qu'il était. Ses tâches en attente reprennent.",
+  "bc55ac26b7b282bf": "Archiver le bot",
+  "6856bcddeba85584": "Le masque dans Bots, les sélecteurs de bots et @. Sa discussion, sa mémoire et ses tâches restent, et vous pouvez le récupérer dans Paramètres, Archives.",
+  "29d7a61e2e11efdc": "Archiver",
   "348af08b0abfeedd": "Ajouter un projet",
   "1bbfd30a652f7e0f": "ou commencer sans projet",
   "f003a9f95602d5f5": [
@@ -15361,6 +15398,11 @@
   "f0e943bdf993c7da": "Depuis son menu dans la barre latérale.",
   "96e36e0333af5535": "Fils clos",
   "ce399c8daf2eb57c": "Retiré de Clos.",
+  "7d0d9cf7792e851a": "Archiver un bot",
+  "c751304e0d1b2540": "Depuis son menu ou ses paramètres.",
+  "170ec56b36691f3a": "Impossible de supprimer le bot",
+  "01fb3507bca7ba69": [["name"], " est archivé"],
+  "8eee3ff951a09b48": "Il ne commence aucun nouveau travail, et ses tâches attendent.",
   "5792186af998d39a": [
     "Archivé ",
     {
@@ -20144,6 +20186,9 @@
     " ; le fichier reste sur le disque"
   ],
   "d810ec7c6078968a": ["Supprimer ", ["name"]],
+  "3e69ed8dbf96136f": "Supprimer",
+  "2ead7fb0632afe31": "Rien d'archivé",
+  "912304b1a824b7b7": "Les fils et bots archivés restent ici jusqu'à ce que vous les récupériez.",
   "929573e3cfc82ae9": "Un seul modèle peut être téléchargé ou modifié à la fois. Attendez la fin de l’opération en cours, puis réessayez.",
   "07eef13e9bd59a25": "Ajoutez des mots, séparés par des virgules",
   "79bd76f73cb78738": ["Ajouter un mot ou une expression au ", ["label"]],
@@ -20646,6 +20691,8 @@
   "f1d6eafab620f7a8": "nouveau coffre 1password op cli compte",
   "3ef2f40a87c9dfca": "Fils archivés",
   "bdf0ae3b21ae39bf": "restaurer rouvrir supprimés historique projets",
+  "1844d356119506c4": "Bots archivés",
+  "a0dc606b14a9ea28": "désarchiver restaurer masqués bots assistants",
   "848e3a957d60d93d": "Donnez un libellé à l’hôte.",
   "86b5603ea9b67297": "Saisissez l’origine de la passerelle, comme https://gateway.example.ts.net:4700.",
   "95cd621651262be3": "Gardez les limites dans les plages indiquées.",
@@ -23285,7 +23332,6 @@
   "6f8c205c6a41e1a5": "Configurez d'abord un fournisseur",
   "1ba4cee176c6e66f": "Pour la discussion du bot et ses tâches en arrière-plan.",
   "835a454213c2538d": "Là où le bot travaille. Sa discussion le suit et sa mémoire reste la même.",
-  "674ebd5c53a27281": "Supprimer",
   "f6de0286167d68d8": "Supprimer le bot",
   "12109d67008255cc": "Supprime sa mémoire. Sa discussion retourne dans Fils.",
   "de06c8dfafd17b7b": "Supprimer",
@@ -23654,6 +23700,8 @@
   "5769b508b01f34ac": "Aucune exécution",
   "0325345a208bc875": "Actives",
   "512c0fd8ae5f4b68": "Archivée",
+  "9a1382501c426f5e": "Ce bot est archivé",
+  "0388e73052e0eecd": "Il est masqué dans Bots et ne commence aucun nouveau travail. Sa discussion, sa mémoire et ses tâches restent telles quelles.",
   "e0d4e7346479df3b": "Actives et archivées",
   "a400c4040bb2a105": "Approbation",
   "40f9d6c3ac8b2998": "Finalisation",

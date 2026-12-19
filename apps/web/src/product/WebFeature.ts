@@ -140,6 +140,11 @@ export interface ExperimentalWebThreadRowAccessoryProps extends ExperimentalWebT
   readonly fallback: ReactNode;
 }
 
+export interface ExperimentalWebArchiveSectionProps {
+  /** No thread is archived in the page's scope, so the page shows the section's own empty state. */
+  readonly threadsEmpty: boolean;
+}
+
 export interface ExperimentalWebRightPanelSurfaceProps {
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
@@ -205,6 +210,11 @@ export interface ExperimentalWebFeatureContribution {
   /** Renders timeline cards for the declared notification source kinds. */
   readonly notificationCard?: ExperimentalWebNotificationCardContribution;
   readonly sidebarSection?: ComponentType;
+  /**
+   * What the feature archives, listed in Settings, Archive above the archived threads. With no
+   * thread archived it also draws the page's empty state, since only it knows what else is there.
+   */
+  readonly archiveSection?: ComponentType<ExperimentalWebArchiveSectionProps>;
   /**
    * Mounted once in the app shell while the primary environment is signed in,
    * next to core's notification coordinators. It shows nothing of its own;
