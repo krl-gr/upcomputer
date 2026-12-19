@@ -19,9 +19,9 @@ const UPSTREAM_BUNDLE_IDENTIFIER = "com.t3tools.t3code";
 // on a Mac never shares the desktop app's bundle id, keychain or URL scheme.
 export const UPCOMPUTER_MOBILE_BUNDLE_IDENTIFIER = "computer.up.upcomputer.mobile";
 
-// On Android the whole launcher icon is the send button of the iOS icon
-// (assets/prod/upcomputer-ios-1024.png): the background layer is the button's face, full bleed, so
-// the launcher's mask is the button, and the foreground is its arrow. Dev and preview builds are
+// On Android the whole launcher icon is the send button: the background layer is the button's face,
+// full bleed, so the launcher's mask is the button, and the foreground is its arrow. Production is
+// near white, not the iOS button's grey, which vanished on a light app drawer. Dev and preview are
 // a blue and a violet button with a white arrow, so they stand apart on a phone.
 const ANDROID_SHARED_ASSETS = {
   monochrome: "./assets/upcomputer/android-icon-monochrome.png",
@@ -53,7 +53,7 @@ const ANDROID_VARIANT_ASSETS: Record<
   production: {
     foreground: "./assets/upcomputer/android-icon-foreground.png",
     background: "./assets/upcomputer/android-icon-background.png",
-    backgroundColor: "#D9D9D9",
+    backgroundColor: "#F7F7F7",
     splashIcon: "./assets/upcomputer/android-splash-icon.png",
   },
 };
