@@ -5,6 +5,7 @@ import {
   ListTodoIcon,
   MessageSquareTextIcon,
   RepeatIcon,
+  SquareCheckIcon,
   UserIcon,
 } from "lucide-react";
 import { msg } from "gt-react";
@@ -244,7 +245,7 @@ export const TASKS_WEB_FEATURE = defineExperimentalWebFeature({
       id: TASK_TAB_FAMILY,
       label: msg("Task"),
       title: taskTabTitle,
-      icon: ListTodoIcon,
+      icon: SquareCheckIcon,
       load: () =>
         import("./ui/TasksPanel.tsx").then((module) => ({ default: module.TaskTabPanel })),
     },

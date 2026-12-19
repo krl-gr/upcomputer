@@ -253,7 +253,9 @@ type TitleDraftState =
 /**
  * Full wrapping task title at the top of the detail main column, editable in
  * place. Holds the draft while focused so remote refreshes cannot clobber
- * active typing, and drops a failed save cleanly.
+ * active typing, and drops a failed save cleanly. One step above the largest
+ * heading a task's output can hold (the markdown h1), so the title stays the
+ * biggest text of the task.
  */
 function DetailTitleHeading(props: {
   readonly value: string;
@@ -275,7 +277,7 @@ function DetailTitleHeading(props: {
 
   if (!props.canEdit) {
     return (
-      <h2 className="mb-2 break-words px-2 py-0.5 text-lg font-semibold leading-snug text-foreground">
+      <h2 className="mb-2 break-words px-2 py-0.5 text-2xl font-semibold leading-snug text-foreground">
         {props.value}
       </h2>
     );
@@ -311,7 +313,7 @@ function DetailTitleHeading(props: {
       disabled={props.disabled}
       aria-label={gt`Task title`}
       placeholder={gt`Task title…`}
-      className="field-sizing-content mb-2 block w-full resize-none overflow-hidden rounded-md bg-transparent px-2 py-0.5 text-lg font-semibold leading-snug text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:bg-accent/50 focus:bg-accent/50 focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-60"
+      className="field-sizing-content mb-2 block w-full resize-none overflow-hidden rounded-md bg-transparent px-2 py-0.5 text-2xl font-semibold leading-snug text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:bg-accent/50 focus:bg-accent/50 focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-60"
       onFocus={() => {
         cancelledRef.current = false;
         setDraft({ kind: "editing", text: value, dirty: false });
