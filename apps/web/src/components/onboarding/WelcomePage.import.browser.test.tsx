@@ -179,15 +179,6 @@ vi.mock(import("../ThreadTerminalDrawer"), async (original) => ({
   ...(await original()),
   TerminalViewport: () => <div />,
 }));
-// These cases cover the phone section (`mobileApp`) whatever the product's flags say.
-vi.mock(import("../../product/productFlags"), async (original) => {
-  const actual = await original();
-  return {
-    ...actual,
-    isProductFeatureShown: ((flag: Parameters<typeof actual.isProductFeatureShown>[0]) =>
-      flag === "mobileApp" || actual.isProductFeatureShown(flag)) as never,
-  };
-});
 vi.mock(import("../../state/use-atom-command"), async (original) => ({
   ...(await original()),
   useAtomCommand: ((
