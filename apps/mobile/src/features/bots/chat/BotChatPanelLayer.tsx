@@ -14,8 +14,9 @@ import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area
 
 import { InspectorCloseContext } from "../../layout/inspector-bar-store";
 import { BOT_CHAT_EDGE_FADE, BotChatBottomFade } from "./BotChatEdgeFade";
+import { BotChatPanelContext } from "./botChatPanelContext";
+import { ContentUnderBarsContext } from "./contentUnderBars";
 import {
-  BotChatPanelContext,
   botChatKey,
   publishBotChatPanel,
   setBotChatPanelOpen,
@@ -117,7 +118,8 @@ function Layer(props: {
             <InspectorCloseContext value={close}>
               {/* The panel pads its own content clear of the composer. */}
               <SafeAreaInsetsContext value={{ ...insets, bottom: 0 }}>
-                {render()}
+                {/* Not the chat's insets: each of the panel's views gets its own. */}
+                <ContentUnderBarsContext value={null}>{render()}</ContentUnderBarsContext>
               </SafeAreaInsetsContext>
             </InspectorCloseContext>
           </BotChatPanelContext>

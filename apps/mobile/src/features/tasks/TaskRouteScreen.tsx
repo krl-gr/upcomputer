@@ -278,7 +278,12 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
               }}
             />
           }
-          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 40 }}
+          // Android has no content inset: a tab pads clear of the panel's controls instead.
+          contentContainerStyle={{
+            paddingHorizontal: 16,
+            paddingTop: 12 + (Platform.OS === "android" ? (tabInsets?.top ?? 0) : 0),
+            paddingBottom: 40 + (Platform.OS === "android" ? (tabInsets?.bottom ?? 0) : 0),
+          }}
         >
           {task === null ? (
             detail.status === "loading" || (!connected && detail.status !== "error") ? (

@@ -22,6 +22,8 @@ import { findAppBarMenuItem, menuActionsFromAppBarItems } from "./menuActionItem
 import type { AppBarMenuItem, AppBarProps, AppBarSearch } from "./AppBar.types";
 import { useHasWorkspaceAppBar, WorkspaceAppBar } from "./WorkspaceAppBar.android";
 import { withTrackedAppBarMenus } from "./appBarAnalytics";
+import { BotChatPanelContext } from "../../features/bots/chat/botChatPanelContext";
+import { BotChatPanelAppBar } from "../../features/bots/chat/BotChatPanelAppBar";
 
 export const listSearchMode = "collapsible";
 
@@ -39,6 +41,8 @@ interface SearchState {
 
 export function AppBar(barProps: AppBarProps) {
   const { layout } = useAdaptiveWorkspaceLayout();
+  // Up.computer: in a phone bot chat's side panel the panel's tabs stand in for a view's bar.
+  if (use(BotChatPanelContext)) return <BotChatPanelAppBar {...barProps} />;
   const props = {
     ...withTrackedAppBarMenus(barProps),
     onBack:

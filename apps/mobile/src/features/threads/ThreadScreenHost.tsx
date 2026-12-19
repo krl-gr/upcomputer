@@ -8,7 +8,7 @@ import {
 } from "react";
 import { View } from "react-native";
 
-import { ScreenContent } from "../../components/ui/ScreenContent";
+import { BotChatScreenBody } from "../bots/chat/BotChatScreenBody";
 import { ThreadDetailScreen, type ThreadDetailScreenProps } from "./ThreadDetailScreen";
 
 type ThreadScreenContent =
@@ -120,9 +120,12 @@ function ThreadScreenOutlet() {
   return (
     <>
       {content.header}
-      <ScreenContent surface="canvas">
+      <BotChatScreenBody
+        environmentId={screenProps?.environmentId ?? null}
+        threadId={screenProps?.selectedThread.id ?? null}
+      >
         {screenProps === null ? fallback : <ThreadDetailScreen {...screenProps} />}
-      </ScreenContent>
+      </BotChatScreenBody>
     </>
   );
 }

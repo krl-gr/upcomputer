@@ -1,5 +1,4 @@
 import type { MenuAction } from "@react-native-menu/menu";
-import { GlassView, isGlassEffectAPIAvailable } from "expo-glass-effect";
 import { useGT } from "gt-react-native";
 import { useEffect, useEffectEvent, useRef } from "react";
 import {
@@ -14,6 +13,7 @@ import {
 import { AppText as Text } from "../../components/ui/AppText";
 import { Menu } from "../../components/ui/Menu";
 import { UpIcon, type UpIconName } from "../../components/up-icons/UpIcon";
+import { ChromeCapsule } from "../bots/chat/ChromeCapsule";
 
 export interface SidePanelStripTab {
   readonly id: string;
@@ -122,15 +122,9 @@ export function SidePanelTabStrip(props: {
           actions={props.addActions}
           onPressAction={({ nativeEvent }) => props.onAdd(nativeEvent.event)}
         >
-          {isGlassEffectAPIAvailable() ? (
-            <GlassView glassEffectStyle="regular" style={ADD_SHAPE}>
-              <UpIcon name="plus" size={20} tintColorClassName="accent-icon" />
-            </GlassView>
-          ) : (
-            <View className="bg-subtle" style={ADD_SHAPE}>
-              <UpIcon name="plus" size={20} tintColorClassName="accent-icon" />
-            </View>
-          )}
+          <ChromeCapsule style={ADD_SHAPE} fallbackClassName="bg-subtle">
+            <UpIcon name="plus" size={20} tintColorClassName="accent-icon" />
+          </ChromeCapsule>
         </Menu>
       </ScrollView>
     </View>
@@ -187,14 +181,12 @@ function StripTab(props: {
   );
   return (
     <View onLayout={(event) => props.onFrame(event.nativeEvent.layout)}>
-      {active && isGlassEffectAPIAvailable() ? (
-        <GlassView glassEffectStyle="regular" style={TAB_SHAPE}>
+      {active ? (
+        <ChromeCapsule style={TAB_SHAPE} fallbackClassName="bg-subtle-strong">
           {content}
-        </GlassView>
+        </ChromeCapsule>
       ) : (
-        <View className={active ? "bg-subtle-strong" : undefined} style={TAB_SHAPE}>
-          {content}
-        </View>
+        <View style={TAB_SHAPE}>{content}</View>
       )}
     </View>
   );

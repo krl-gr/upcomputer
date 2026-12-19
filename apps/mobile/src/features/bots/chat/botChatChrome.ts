@@ -1,8 +1,6 @@
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { useGT } from "gt-react-native";
-import { createContext, useSyncExternalStore, type ReactNode } from "react";
-import { Platform } from "react-native";
-import type { SharedValue } from "react-native-reanimated";
+import { useSyncExternalStore, type ReactNode } from "react";
 
 import { useDeviceType } from "../../../native/native-layout-metrics";
 import { useAdaptiveWorkspaceLayout } from "../../layout/adaptive-workspace-context";
@@ -14,16 +12,8 @@ export const BOT_CHAT_BAR_HEIGHT = 44;
 export const BOT_CHAT_BAR_DROP = 12;
 /** The room the composer leaves for the bar, on top of its usual bottom inset. */
 export const BOT_CHAT_BAR_INSET = 34;
-
-/**
- * Set inside the phone's bot chat panel layer, which fills the screen: the composer and the bar
- * float over its bottom edge, and cover this much of it.
- */
-export const BotChatPanelContext = createContext<{
-  readonly composerHeight: SharedValue<number>;
-  /** The same height for layout, such as a list's bottom inset. */
-  readonly composerInset: number;
-} | null>(null);
+/** Android's row for the bot pill under the status bar, which iOS's navigation bar lays out. */
+export const BOT_CHAT_TOP_BAR_HEIGHT = 56;
 
 // Whether a bot chat shows its side panel, by chat. Leaving the chat resets it to the chat.
 const openPanels = new Set<string>();
@@ -82,8 +72,9 @@ export function takeBotChatLeaving(threadKey: string) {
 
 /**
  * A bot's chat on the phone: Back, chat and side panel sit under the composer, and the panel
- * opens over the chat with the composer still below it. Null everywhere else (regular threads,
- * iPad, the Duo, Android), which keep the top bar's buttons and the panel sheet.
+ * opens over the chat with the composer still below it. iPhone and Android phones alike. Null
+ * everywhere else (regular threads, iPad, the Duo, split view), which keep the top bar's buttons
+ * and the panel sheet.
  */
 export function useBotChatChrome(environmentId: EnvironmentId | null, threadId: ThreadId | null) {
   const gt = useGT();
@@ -97,7 +88,6 @@ export function useBotChatChrome(environmentId: EnvironmentId | null, threadId: 
     bot === null ||
     environmentId === null ||
     threadId === null ||
-    Platform.OS !== "ios" ||
     deviceType !== "phone" ||
     layout.usesSplitView
   ) {

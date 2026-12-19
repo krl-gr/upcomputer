@@ -1,4 +1,5 @@
 import { HeaderHeightContext } from "@react-navigation/elements";
+import { ContentUnderBarsContext } from "../../features/bots/chat/contentUnderBars";
 import { use } from "react";
 import { Platform } from "react-native";
 
@@ -34,6 +35,9 @@ export function useBarInset(): number {
  */
 export function useBarOverlap(): number {
   const barInset = useBarInset();
+  // Up.computer: Android content under a phone bot chat's floating controls.
+  const underBars = use(ContentUnderBarsContext);
+  if (Platform.OS === "android" && underBars) return underBars.top;
   return Platform.OS === "android" ? 0 : barInset;
 }
 
@@ -45,6 +49,9 @@ export function useBarOverlap(): number {
 export function useContentTopInset(): number {
   const insets = useSafeAreaInsets();
   const columnMetrics = useNativeColumnLayoutMetrics();
+  // Up.computer: Android content under a phone bot chat's floating controls.
+  const underBars = use(ContentUnderBarsContext);
+  if (Platform.OS === "android" && underBars) return underBars.top;
   return Platform.OS === "ios" ? (columnMetrics?.safeArea.top ?? insets.top) : 0;
 }
 
@@ -52,6 +59,8 @@ export function useContentTopInset(): number {
 export function useContentBottomInset(): number {
   const insets = useSafeAreaInsets();
   const columnMetrics = useNativeColumnLayoutMetrics();
+  const underBars = use(ContentUnderBarsContext);
+  if (Platform.OS === "android" && underBars) return underBars.bottom;
   return Platform.OS === "ios" ? (columnMetrics?.safeArea.bottom ?? insets.bottom) : 0;
 }
 

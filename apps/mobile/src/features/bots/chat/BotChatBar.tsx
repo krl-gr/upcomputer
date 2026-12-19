@@ -1,8 +1,7 @@
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
-import { GlassView, isGlassEffectAPIAvailable } from "expo-glass-effect";
 import { useGT } from "gt-react-native";
 import { useEffectEvent, useState } from "react";
-import { Pressable, View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
 import Animated, { interpolate, runOnJS, useAnimatedStyle } from "react-native-reanimated";
@@ -18,6 +17,7 @@ import {
   useBotChatChrome,
   useBotChatPanelOpen,
 } from "./botChatChrome";
+import { ChromeCapsule } from "./ChromeCapsule";
 
 /**
  * A bot chat's three buttons under the composer on the phone: Back to the list, the chat and the
@@ -55,9 +55,12 @@ function Bar(props: { readonly threadKey: string }) {
   }));
   return (
     <>
-      <GestureDetector gesture={edgeSwipe}>
-        <View className="absolute top-0 bottom-0 left-0" style={{ width: EDGE_SWIPE_WIDTH }} />
-      </GestureDetector>
+      {/* Android's own back gesture and button do the same: close the panel, then the list. */}
+      {Platform.OS === "ios" ? (
+        <GestureDetector gesture={edgeSwipe}>
+          <View className="absolute top-0 bottom-0 left-0" style={{ width: EDGE_SWIPE_WIDTH }} />
+        </GestureDetector>
+      ) : null}
       <Animated.View
         pointerEvents="box-none"
         className="absolute right-0 left-0 flex-row items-center justify-center gap-4"
@@ -127,14 +130,12 @@ function BarButton(props: {
       hitSlop={{ top: 6, bottom: 10, left: 6, right: 6 }}
       className="active:opacity-60"
     >
-      {props.selected && isGlassEffectAPIAvailable() ? (
-        <GlassView glassEffectStyle="regular" style={BUTTON_SHAPE}>
+      {props.selected ? (
+        <ChromeCapsule style={BUTTON_SHAPE} fallbackClassName="bg-subtle">
           {icon}
-        </GlassView>
+        </ChromeCapsule>
       ) : (
-        <View className={props.selected ? "bg-subtle" : undefined} style={BUTTON_SHAPE}>
-          {icon}
-        </View>
+        <View style={BUTTON_SHAPE}>{icon}</View>
       )}
     </Pressable>
   );

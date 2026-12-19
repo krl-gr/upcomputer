@@ -3,7 +3,7 @@ import { NavigationContext } from "@react-navigation/native";
 import { useGT } from "gt-react-native";
 import type { MenuAction } from "@react-native-menu/menu";
 import { use, useState, type ReactNode } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Platform, Pressable, ScrollView, View } from "react-native";
 import Animated, { useAnimatedStyle, type SharedValue } from "react-native-reanimated";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -30,7 +30,8 @@ import {
   BotChatBottomFade,
   BotChatTopFade,
 } from "../bots/chat/BotChatEdgeFade";
-import { BotChatPanelContext } from "../bots/chat/botChatChrome";
+import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
+import { ContentUnderBarsContext } from "../bots/chat/contentUnderBars";
 import { TaskRouteScreen } from "../tasks/TaskRouteScreen";
 import { TasksScreen } from "../tasks/TasksScreen";
 import { TaskTabContext, TaskTabsContext } from "../tasks/taskTabs";
@@ -184,7 +185,7 @@ export function ThreadSidePanel(props: {
                       : null
                   }
                 >
-                  <PaneInsets insets={paneInsets(tab.id === "tasks")}>
+                  <PaneInsets insets={paneInsets(tab.id === "tasks")} padded={tab.id !== "tasks"}>
                     <SurfaceScreen
                       surface={tab.id}
                       terminalId={tab.terminalId}
@@ -407,21 +408,36 @@ function ComposerEdge(props: {
 
 type PaneInsetsValue = { readonly top: number; readonly bottom: number } | null;
 
+const NO_INSETS = { top: 0, bottom: 0 };
+
 /**
  * A view under the panel's floating controls: its lists read these as their safe area, so they
- * start below the tabs, end above the composer and scroll under both.
+ * start below the tabs, end above the composer and scroll under both. On Android a `padded` view,
+ * whose lists have no content inset there, sits between the tabs and the composer instead.
  */
-function PaneInsets(props: { readonly insets: PaneInsetsValue; readonly children: ReactNode }) {
+function PaneInsets(props: {
+  readonly insets: PaneInsetsValue;
+  readonly padded?: boolean;
+  readonly children: ReactNode;
+}) {
   const safeArea = useSafeAreaInsets();
   const column = useNativeColumnLayoutMetrics();
   const { insets } = props;
   if (insets === null) return props.children;
+  if (Platform.OS === "android" && props.padded)
+    return (
+      <View className="flex-1" style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
+        <SafeAreaInsetsContext value={{ ...safeArea, top: 0 }}>
+          <ContentUnderBarsContext value={NO_INSETS}>{props.children}</ContentUnderBarsContext>
+        </SafeAreaInsetsContext>
+      </View>
+    );
   return (
     <SafeAreaInsetsContext value={{ ...safeArea, ...insets }}>
       <NativeColumnLayoutMetricsContext
         value={column && { ...column, safeArea: { ...column.safeArea, ...insets } }}
       >
-        {props.children}
+        <ContentUnderBarsContext value={insets}>{props.children}</ContentUnderBarsContext>
       </NativeColumnLayoutMetricsContext>
     </SafeAreaInsetsContext>
   );

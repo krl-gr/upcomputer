@@ -3,10 +3,10 @@ import type {
   NativeStackHeaderItem,
   NativeStackHeaderItemMenu,
 } from "@react-navigation/native-stack";
-import { GlassView, isGlassEffectAPIAvailable } from "expo-glass-effect";
 import { useGT } from "gt-react-native";
 import { useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
+  Platform,
   Pressable,
   View,
   type StyleProp,
@@ -21,6 +21,7 @@ import { SearchField } from "../../components/ui/SearchField";
 import { UpIcon, type UpIconName } from "../../components/up-icons/UpIcon";
 import { upBarIcon } from "../../components/up-icons/upBarIcons";
 import { GlassCapsule } from "./GlassBarButton";
+import { ChromeCapsule } from "../bots/chat/ChromeCapsule";
 import { WorkspaceSlotOptionsContext } from "../../native/v5-workspace-context";
 
 type HeaderIcon = Extract<NativeStackHeaderItem, { type: "button" }>["icon"];
@@ -166,18 +167,18 @@ export function SidePanelFloatingBar(props: {
     // oxlint-disable-next-line react/no-array-index-key -- header items carry no id; a view's bar lists them in a fixed order
     <BarItem key={`${item.type}:${index}`} item={item} itemKey={String(index)} bare />
   ));
-  return isGlassEffectAPIAvailable() ? (
-    <GlassView glassEffectStyle="regular" style={FLOATING_BAR_SHAPE}>
+  return (
+    <ChromeCapsule
+      style={FLOATING_BAR_SHAPE}
+      fallbackClassName="border border-border bg-sheet-solid"
+    >
       {buttons}
-    </GlassView>
-  ) : (
-    <View className="border border-border bg-sheet-solid" style={FLOATING_BAR_SHAPE}>
-      {buttons}
-    </View>
+    </ChromeCapsule>
   );
 }
 
-export const SIDE_PANEL_FLOATING_BAR_HEIGHT = 44;
+// Android's Material icon buttons are 48dp.
+export const SIDE_PANEL_FLOATING_BAR_HEIGHT = Platform.OS === "android" ? 48 : 44;
 
 const FLOATING_BAR_SHAPE = {
   height: SIDE_PANEL_FLOATING_BAR_HEIGHT,

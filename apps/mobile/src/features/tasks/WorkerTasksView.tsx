@@ -360,7 +360,8 @@ export function WorkerTasksView(props: {
           initialScrollOffset > 0 ? initialScrollOffset - contentTopInset : undefined
         }
         contentContainerStyle={{
-          paddingTop: 4,
+          // Android has no content inset; 0 there unless the list runs under floating controls.
+          paddingTop: 4 + (Platform.OS === "android" ? contentTopInset : 0),
           paddingBottom: Math.max(bottomSafeArea, workspace?.bottomClearance ?? 0),
         }}
         onScroll={(event) => {
