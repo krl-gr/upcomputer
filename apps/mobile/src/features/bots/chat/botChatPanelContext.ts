@@ -25,6 +25,11 @@ export const BotChatScreenContext = createContext<{ readonly panelOpen: boolean 
 export function useBotChatFloatingControls() {
   const botChat = use(BotChatScreenContext);
   return botChat
-    ? { hidden: botChat.panelOpen, height: "h-13", circle: "h-13 w-13 android:h-13 android:w-13" }
+    ? // Android takes 52 in dp: Metro's rem polyfill (14) makes a spacing step 3.5, so h-13 is 45.5.
+      {
+        hidden: botChat.panelOpen,
+        height: "h-13 android:h-[52px]",
+        circle: "h-13 w-13 android:h-[52px] android:w-[52px]",
+      }
     : { hidden: false, height: "h-11", circle: "h-11 w-11 android:h-11 android:w-11" };
 }
