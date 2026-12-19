@@ -179,7 +179,7 @@ vi.mock(import("../ThreadTerminalDrawer"), async (original) => ({
   ...(await original()),
   TerminalViewport: () => <div />,
 }));
-// UpComputer hides the phone section (`mobileApp`); these cases cover upstream's page.
+// These cases cover the phone section (`mobileApp`) whatever the product's flags say.
 vi.mock(import("../../product/productFlags"), async (original) => {
   const actual = await original();
   return {
