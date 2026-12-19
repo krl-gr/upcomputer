@@ -191,16 +191,14 @@ export function HomeRouteScreen() {
     setSelection(effectiveSelection);
   }
 
-  // The first step of pairing a computer, from Home's empty state.
-  const addConnection = trackedPress("button", "connections.add", () =>
-    navigation.navigate("SettingsEnvironmentNew"),
-  );
-
   if (layout.usesSplitView && !nativePrimaryColumn) {
     return (
       <WorkspaceListEmptyDetail
         hasConnections={catalogState.hasConnections}
-        onAddConnection={addConnection}
+        // Only a floating button shows it there, which reports no tap of its own.
+        onAddConnection={trackedPress("button", "connections.add", () =>
+          navigation.navigate("SettingsEnvironmentNew"),
+        )}
         onStartNewTask={startNewTask}
       />
     );
@@ -240,7 +238,7 @@ export function HomeRouteScreen() {
         bulkActions={threadListActions}
         catalogState={catalogState}
         environments={environments}
-        onAddConnection={addConnection}
+        onAddConnection={() => navigation.navigate("SettingsEnvironmentNew")}
         onArchiveThread={archiveThread}
         onDeleteThread={confirmDeleteThread}
         onSettleThread={settleThread}
