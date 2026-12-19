@@ -143,6 +143,9 @@ function BarButton(props: {
         </ChromeCapsule>
       ) : (
         <View
+          // A fresh view when the well comes or goes: Android drops the corner radius of a
+          // background that changes after mount, and the pill turns into a square.
+          key={props.selected ? "well" : "plain"}
           style={[
             BUTTON_SHAPE,
             props.selected ? { backgroundColor: surface.screenWell } : undefined,
