@@ -265,7 +265,11 @@ export function ThreadSidePanel(props: {
                 {
                   key: "new",
                   render: () => (
-                    <SurfaceLauncher entries={entries} onOpen={open} insets={paneInsets(false)} />
+                    <SurfaceLauncher
+                      entries={entries}
+                      onOpen={open}
+                      insets={chatLayer && { top: insets.top, bottom: chatLayer.composerInset }}
+                    />
                   ),
                 },
               ]),
@@ -280,36 +284,39 @@ export function ThreadSidePanel(props: {
     return (
       <View className="flex-1 bg-sheet">
         {panes}
-        <View
-          className="absolute top-0 right-0 left-0"
-          onLayout={(event) => setTopChrome(event.nativeEvent.layout.height)}
-        >
-          <BotChatTopFade cover={topChrome} />
-          <SidePanelTabStrip
-            style={{ paddingTop: insets.top }}
-            tabs={panel.tabs.map((tab) => {
-              const entry = isSurfaceTabId(tab.id) ? entryOf(tab.id) : undefined;
-              return tab.task
-                ? { id: tab.id, title: tab.task.title ?? gt`Task`, icon: "circle-check" as const }
-                : { id: tab.id, title: entry?.label ?? tab.id, icon: entry?.icon ?? "plus" };
-            })}
-            activeId={current?.id ?? null}
-            onSelect={(id) => update((state) => ({ ...state, active: id as SidePanelTabId }))}
-            onClose={(id) => closeTab(id as SidePanelTabId)}
-            addActions={openActions}
-            onAdd={onSelect}
-          />
-          {/* A view's own actions, under the tabs. Tasks float theirs over the list instead. */}
-          {current && isSurfaceTabId(current.id) && current.id !== "tasks" ? (
-            <SidePanelHeaderRow
-              store={barStore}
-              viewKey={current.id}
-              hideEmpty
-              leading={null}
-              trailing={null}
+        {/* When no tab is open, the launcher cards already offer every view, so hide the lone "+". */}
+        {panel.tabs.length > 0 ? (
+          <View
+            className="absolute top-0 right-0 left-0"
+            onLayout={(event) => setTopChrome(event.nativeEvent.layout.height)}
+          >
+            <BotChatTopFade cover={topChrome} />
+            <SidePanelTabStrip
+              style={{ paddingTop: insets.top }}
+              tabs={panel.tabs.map((tab) => {
+                const entry = isSurfaceTabId(tab.id) ? entryOf(tab.id) : undefined;
+                return tab.task
+                  ? { id: tab.id, title: tab.task.title ?? gt`Task`, icon: "circle-check" as const }
+                  : { id: tab.id, title: entry?.label ?? tab.id, icon: entry?.icon ?? "plus" };
+              })}
+              activeId={current?.id ?? null}
+              onSelect={(id) => update((state) => ({ ...state, active: id as SidePanelTabId }))}
+              onClose={(id) => closeTab(id as SidePanelTabId)}
+              addActions={openActions}
+              onAdd={onSelect}
             />
-          ) : null}
-        </View>
+            {/* A view's own actions, under the tabs. Tasks float theirs over the list instead. */}
+            {current && isSurfaceTabId(current.id) && current.id !== "tasks" ? (
+              <SidePanelHeaderRow
+                store={barStore}
+                viewKey={current.id}
+                hideEmpty
+                leading={null}
+                trailing={null}
+              />
+            ) : null}
+          </View>
+        ) : null}
         <ComposerEdge composerHeight={chatLayer.composerHeight}>
           {current?.id === "tasks" ? (
             <SidePanelFloatingBar store={barStore} viewKey={current.id} />
@@ -435,13 +442,21 @@ function SurfaceLauncher(props: {
   return (
     <ScrollView
       className="flex-1 bg-sheet"
+      alwaysBounceVertical
       contentInsetAdjustmentBehavior="never"
-      contentInset={floating ?? undefined}
-      contentOffset={floating ? { x: 0, y: -floating.top } : undefined}
       scrollIndicatorInsets={floating ?? undefined}
       automaticallyAdjustsScrollIndicatorInsets={floating === null}
-      contentContainerClassName="gap-2 px-5 pt-5"
-      contentContainerStyle={{ paddingBottom: floating ? 18 : Math.max(insets.bottom, 18) + 18 }}
+      contentContainerClassName={floating ? "gap-2 px-5" : "gap-2 px-5 pt-5"}
+      contentContainerStyle={
+        floating
+          ? {
+              flexGrow: 1,
+              justifyContent: "flex-end",
+              paddingTop: floating.top + 16,
+              paddingBottom: floating.bottom + 16,
+            }
+          : { paddingBottom: Math.max(insets.bottom, 18) + 18 }
+      }
     >
       {props.entries.map((entry) => (
         <View key={entry.surface} className="overflow-hidden rounded-2xl border-continuous">
