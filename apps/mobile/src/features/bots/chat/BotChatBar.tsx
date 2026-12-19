@@ -1,0 +1,132 @@
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { GlassView, isGlassEffectAPIAvailable } from "expo-glass-effect";
+import { useGT } from "gt-react-native";
+import { useEffectEvent, useState } from "react";
+import { Pressable, View } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { runOnJS } from "react-native-reanimated";
+
+import { useComposerBottomInset } from "../../../components/ComposerSurface";
+import { UpIcon, type UpIconName } from "../../../components/up-icons/UpIcon";
+import { useWorkspaceBackNavigation } from "../../layout/workspace/useAndroidWorkspaceNavigation";
+import {
+  BOT_CHAT_BAR_HEIGHT,
+  BOT_CHAT_BAR_DROP,
+  markBotChatLeaving,
+  setBotChatPanelOpen,
+  useBotChatChrome,
+  useBotChatPanelOpen,
+} from "./botChatChrome";
+
+/**
+ * A bot chat's three buttons under the composer on the phone: Back to the list, the chat and the
+ * side panel, with the one on screen highlighted. Fixed to the bottom edge, so the keyboard
+ * covers it while the composer rides above.
+ */
+export function BotChatBar(props: {
+  readonly environmentId: EnvironmentId;
+  readonly threadId: ThreadId;
+}) {
+  const chrome = useBotChatChrome(props.environmentId, props.threadId);
+  return chrome ? <Bar threadKey={chrome.threadKey} /> : null;
+}
+
+function Bar(props: { readonly threadKey: string }) {
+  const gt = useGT();
+  const bottomInset = useComposerBottomInset();
+  const goBack = useWorkspaceBackNavigation();
+  const panelOpen = useBotChatPanelOpen(props.threadKey);
+  // With no Back button in the top bar, UIKit turns its own swipe back off. This one keeps the
+  // swipe's meaning: it closes the open panel, and from the chat it goes to the list.
+  const swipeBack = useEffectEvent(() => goBack());
+  const [edgeSwipe] = useState(() =>
+    Gesture.Pan()
+      .activeOffsetX(12)
+      .failOffsetY([-16, 16])
+      .onEnd((event) => {
+        if (event.translationX > 48 || event.velocityX > 600) runOnJS(swipeBack)();
+      }),
+  );
+  return (
+    <>
+      <GestureDetector gesture={edgeSwipe}>
+        <View className="absolute top-0 bottom-0 left-0" style={{ width: EDGE_SWIPE_WIDTH }} />
+      </GestureDetector>
+      <View
+        pointerEvents="box-none"
+        className="absolute right-0 left-0 flex-row items-center justify-center gap-4"
+        style={{
+          bottom: Math.max(bottomInset - BOT_CHAT_BAR_DROP, 8),
+          height: BOT_CHAT_BAR_HEIGHT,
+        }}
+      >
+        <BarButton
+          icon="align-left"
+          label={gt`Back to the list`}
+          onPress={() => {
+            // The open panel guards the route's removal; this tells it to let Back through.
+            if (panelOpen) markBotChatLeaving(props.threadKey);
+            goBack();
+          }}
+        />
+        <BarButton
+          icon="message-text"
+          label={gt`Chat`}
+          selected={!panelOpen}
+          onPress={() => setBotChatPanelOpen(props.threadKey, false)}
+        />
+        <BarButton
+          icon="panel-bottom"
+          label={gt`Side panel`}
+          selected={panelOpen}
+          onPress={() => setBotChatPanelOpen(props.threadKey, true)}
+        />
+      </View>
+    </>
+  );
+}
+
+const EDGE_SWIPE_WIDTH = 16;
+
+const BUTTON_SHAPE = {
+  width: 76,
+  height: 40,
+  borderRadius: 20,
+  alignItems: "center",
+  justifyContent: "center",
+} as const;
+
+function BarButton(props: {
+  readonly icon: UpIconName;
+  readonly label: string;
+  readonly selected?: boolean;
+  readonly onPress: () => void;
+}) {
+  const icon = (
+    <UpIcon
+      name={props.icon}
+      size={24}
+      tintColorClassName={props.selected ? "accent-icon" : "accent-icon-muted"}
+    />
+  );
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={props.label}
+      accessibilityState={{ selected: props.selected === true }}
+      onPress={props.onPress}
+      hitSlop={{ top: 6, bottom: 10, left: 6, right: 6 }}
+      className="active:opacity-60"
+    >
+      {props.selected && isGlassEffectAPIAvailable() ? (
+        <GlassView glassEffectStyle="regular" style={BUTTON_SHAPE}>
+          {icon}
+        </GlassView>
+      ) : (
+        <View className={props.selected ? "bg-subtle" : undefined} style={BUTTON_SHAPE}>
+          {icon}
+        </View>
+      )}
+    </Pressable>
+  );
+}

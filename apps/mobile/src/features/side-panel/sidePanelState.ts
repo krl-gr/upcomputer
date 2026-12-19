@@ -15,6 +15,16 @@ export interface SidePanelTab {
   readonly id: SidePanelSurface;
   /** The shell a Terminal tab shows; none means the chat's running one. */
   readonly terminalId?: string;
+  /** The task a Tasks tab shows in place of its list, where the panel keeps pages inside it. */
+  readonly task?: SidePanelTask;
+}
+
+/** The Task route's params. */
+export interface SidePanelTask {
+  readonly environmentId: string;
+  readonly taskId: string;
+  readonly title?: string;
+  readonly runStatus?: string;
 }
 
 export interface SidePanelState {
@@ -47,6 +57,21 @@ export function setSidePanelTerminal(state: SidePanelState, terminalId: string):
   return {
     ...state,
     tabs: state.tabs.map((tab) => (tab.id === "terminal" ? { ...tab, terminalId } : tab)),
+  };
+}
+
+/** Shows a task's details in the Tasks tab, or its list again with null. */
+export function setSidePanelTask(
+  state: SidePanelState,
+  task: SidePanelTask | null,
+): SidePanelState {
+  return {
+    ...state,
+    tabs: state.tabs.map((tab) => {
+      if (tab.id !== "tasks") return tab;
+      const { task: _shown, ...rest } = tab;
+      return task === null ? rest : { ...rest, task };
+    }),
   };
 }
 

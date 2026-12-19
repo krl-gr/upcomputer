@@ -153,6 +153,7 @@ import {
 } from "./thread-route-hydration";
 import { resumeThread } from "@t3tools/client-runtime/state/resume-thread";
 import { ChatThreadHeader } from "../side-panel/ChatThreadHeader";
+import { BotChatPanelSource } from "../bots/chat/BotChatPanelLayer";
 import {
   useAndroidWorkspaceBack,
   useWorkspaceBackNavigation,
@@ -1650,6 +1651,11 @@ function ThreadRouteContent(
           content={inspectorContent}
         />
       ) : null}
+      <BotChatPanelSource
+        environmentId={selectedThread.environmentId}
+        threadId={selectedThread.id}
+        render={renderSidePanel}
+      />
       <GitActionProgressOverlay
         progress={gitActionProgress}
         onDismiss={() => dismissGitActionResult(gitActionThreadRef)}

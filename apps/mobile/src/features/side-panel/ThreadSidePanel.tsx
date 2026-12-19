@@ -20,6 +20,8 @@ import { InspectorPanes } from "../layout/inspector-host";
 import { InspectorSheetContext } from "../layout/workspace-inspector-sheet";
 import { SelectsDetailOverPageContext } from "../layout/workspace/useSelectWorkspaceDetail";
 import { ReviewSheet } from "../review/ReviewSheet";
+import { BotChatPanelContext } from "../bots/chat/botChatChrome";
+import { TaskRouteScreen } from "../tasks/TaskRouteScreen";
 import { TasksScreen } from "../tasks/TasksScreen";
 import { ThreadTerminalRouteScreen } from "../terminal/ThreadTerminalRouteScreen";
 import { ThreadMergeBackContext } from "../threads/ThreadGitControls";
@@ -30,11 +32,13 @@ import { useSidePanelEntries, type SurfaceEntry } from "./useSidePanelEntries";
 import {
   closeSidePanelTab,
   openSidePanelSurface,
+  setSidePanelTask,
   setSidePanelTerminal,
   updateSidePanel,
   useSidePanel,
   type SidePanelSurface,
   type SidePanelTab,
+  type SidePanelTask,
 } from "./sidePanelState";
 
 /**
@@ -63,6 +67,9 @@ export function ThreadSidePanel(props: {
   const navigation = use(NavigationContext);
   const closePanel = use(InspectorCloseContext);
   const closeSheet = use(InspectorSheetContext);
+  // The phone's bot chat layer: the composer stays under the panel, so pages open inside it and
+  // the bar under the composer closes it.
+  const inChatLayer = use(BotChatPanelContext);
   const insets = useSafeAreaInsets();
   const leave = (then: () => void) => {
     if (!closeSheet) return then();
@@ -91,19 +98,29 @@ export function ThreadSidePanel(props: {
   const closeTab = (id: SidePanelSurface) => {
     const last = panel.tabs.length === 1 && panel.tabs[0]?.id === id;
     update((state) => closeSidePanelTab(state, id));
-    if (last) closePanel?.();
+    if (last && !inChatLayer) closePanel?.();
   };
 
   const [barStore] = useState(createSidePanelBarStore);
   const current = panel.tabs.find((tab) => tab.id === panel.active) ?? null;
   const currentEntry = current ? entryOf(current.id) : undefined;
 
+  const shownTask = inChatLayer && current?.id === "tasks" ? (current.task ?? null) : null;
+  const showTask = (task: SidePanelTask | null) => update((state) => setSidePanelTask(state, task));
+
   const renderTab = (tab: SidePanelTab) => {
+    const task = inChatLayer && tab.id === "tasks" ? (tab.task ?? null) : null;
     const scoped =
       navigation &&
       sidePanelNavigation(navigation, {
-        close: () => closeTab(tab.id),
+        // Back on a task's details shows the list again.
+        close: () => (task ? showTask(null) : closeTab(tab.id)),
         leave,
+        open: (name, params) => {
+          if (!inChatLayer || tab.id !== "tasks" || name !== "Task") return false;
+          showTask(params as SidePanelTask);
+          return true;
+        },
         replace: (name, params) => {
           if (tab.id !== "terminal" || name !== "ThreadTerminal") return false;
           const terminalId = (params as { readonly terminalId?: string } | undefined)?.terminalId;
@@ -117,6 +134,13 @@ export function ThreadSidePanel(props: {
         <SelectsDetailOverPageContext value>
           {/* The header row closes the panel, so a screen's bar keeps no close button of its own. */}
           <InspectorCloseContext value={null}>
+            {task ? (
+              <View className="absolute inset-0 z-10 bg-sheet-solid">
+                <SidePanelBarSlot store={barStore} viewKey={TASK_BAR_KEY}>
+                  <TaskRouteScreen route={{ params: task }} />
+                </SidePanelBarSlot>
+              </View>
+            ) : null}
             <SidePanelBarSlot store={barStore} viewKey={tab.id}>
               <SurfaceScreen
                 tab={tab}
@@ -186,32 +210,50 @@ export function ThreadSidePanel(props: {
     <View className="flex-1 bg-sheet">
       <SidePanelHeaderRow
         store={barStore}
-        viewKey={current?.id ?? null}
+        viewKey={shownTask ? TASK_BAR_KEY : (current?.id ?? null)}
         style={{ paddingTop: closeSheet ? 14 : insets.top + 8 }}
         leading={
-          <Menu
-            accessible
-            accessibilityRole="button"
-            accessibilityLabel={gt`View: ${{ title: selectTitle }}`}
-            actions={selectActions}
-            onPressAction={({ nativeEvent }) => onSelect(nativeEvent.event)}
-            style={{ flexShrink: 1 }}
-          >
-            <GlassCapsule wide>
-              <UpIcon
-                name={currentEntry?.icon ?? "plus"}
-                size={18}
-                tintColorClassName="accent-icon"
-              />
-              <Text numberOfLines={1} className="shrink text-[17px] font-t3-medium text-foreground">
-                {selectTitle}
-              </Text>
-              <UpIcon name="chevron-down" size={14} tintColorClassName="accent-icon-muted" />
-            </GlassCapsule>
-          </Menu>
+          <>
+            {shownTask ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={gt`Back to tasks`}
+                onPress={() => showTask(null)}
+                hitSlop={4}
+                className="mr-2 active:opacity-60"
+              >
+                <GlassCapsule>
+                  <UpIcon name="chevron-left" size={20} tintColorClassName="accent-icon" />
+                </GlassCapsule>
+              </Pressable>
+            ) : null}
+            <Menu
+              accessible
+              accessibilityRole="button"
+              accessibilityLabel={gt`View: ${{ title: selectTitle }}`}
+              actions={selectActions}
+              onPressAction={({ nativeEvent }) => onSelect(nativeEvent.event)}
+              style={{ flexShrink: 1 }}
+            >
+              <GlassCapsule wide>
+                <UpIcon
+                  name={currentEntry?.icon ?? "plus"}
+                  size={18}
+                  tintColorClassName="accent-icon"
+                />
+                <Text
+                  numberOfLines={1}
+                  className="shrink text-[17px] font-t3-medium text-foreground"
+                >
+                  {selectTitle}
+                </Text>
+                <UpIcon name="chevron-down" size={14} tintColorClassName="accent-icon-muted" />
+              </GlassCapsule>
+            </Menu>
+          </>
         }
         trailing={
-          closePanel ? (
+          closePanel && !inChatLayer ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={gt`Close`}
@@ -250,6 +292,9 @@ export function ThreadSidePanel(props: {
     </View>
   );
 }
+
+/** The bar of a task shown inside the Tasks tab, apart from the list's own. */
+const TASK_BAR_KEY = "tasks:task";
 
 /** No view open yet: the views to open, each its own card. Views the chat can't show are dimmed. */
 function SurfaceLauncher(props: {
