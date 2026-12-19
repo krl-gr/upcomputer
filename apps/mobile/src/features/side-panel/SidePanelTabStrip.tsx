@@ -1,0 +1,188 @@
+import type { MenuAction } from "@react-native-menu/menu";
+import { GlassView, isGlassEffectAPIAvailable } from "expo-glass-effect";
+import { useGT } from "gt-react-native";
+import { useEffect, useEffectEvent, useRef } from "react";
+import {
+  Pressable,
+  ScrollView,
+  View,
+  type ScrollViewInstance,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
+
+import { AppText as Text } from "../../components/ui/AppText";
+import { Menu } from "../../components/ui/Menu";
+import { UpIcon, type UpIconName } from "../../components/up-icons/UpIcon";
+
+export interface SidePanelStripTab {
+  readonly id: string;
+  readonly title: string;
+  readonly icon: UpIconName;
+}
+
+interface TabFrame {
+  readonly x: number;
+  readonly width: number;
+}
+
+const TAB_HEIGHT = 40;
+const TAB_SHAPE = {
+  height: TAB_HEIGHT,
+  borderRadius: TAB_HEIGHT / 2,
+  flexDirection: "row",
+  alignItems: "center",
+  maxWidth: 220,
+} as const;
+
+/**
+ * The side panel's tabs, as the desktop's strip: one per open view and per opened task, the one
+ * on screen raised and closable, and "+" at the end to add a view. Scrolls sideways when the
+ * tabs outgrow the screen.
+ */
+export function SidePanelTabStrip(props: {
+  readonly tabs: ReadonlyArray<SidePanelStripTab>;
+  readonly activeId: string | null;
+  readonly onSelect: (id: string) => void;
+  readonly onClose: (id: string) => void;
+  /** The views "+" offers, and what picking one does. */
+  readonly addActions: MenuAction[];
+  readonly onAdd: (actionId: string) => void;
+  readonly style?: StyleProp<ViewStyle>;
+}) {
+  const gt = useGT();
+  const scroll = useRef<ScrollViewInstance>(null);
+  const viewport = useRef(0);
+  const offset = useRef(0);
+  const frames = useRef(new Map<string, TabFrame>());
+  // The tab on screen is scrolled into view, such as a task's tab opened past the edge.
+  const reveal = (frame: TabFrame | undefined) => {
+    if (!frame) return;
+    if (frame.x < offset.current)
+      scroll.current?.scrollTo({ x: Math.max(0, frame.x - 16), animated: true });
+    else if (frame.x + frame.width > offset.current + viewport.current)
+      scroll.current?.scrollTo({
+        x: frame.x + frame.width - viewport.current + 16,
+        animated: true,
+      });
+  };
+  const { activeId } = props;
+  const revealActive = useEffectEvent(() =>
+    reveal(activeId ? frames.current.get(activeId) : undefined),
+  );
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- scrolls the strip, a native scroll view, to the tab that became the one on screen
+  useEffect(() => {
+    if (activeId !== null) revealActive();
+  }, [activeId]);
+  return (
+    <View className="flex-row items-center pr-2" style={props.style}>
+      <ScrollView
+        ref={scroll}
+        horizontal
+        style={{ flexGrow: 0, flexShrink: 1 }}
+        showsHorizontalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        accessibilityRole="tablist"
+        contentContainerClassName="items-center gap-1.5 py-1.5 pl-4 pr-1.5"
+        scrollEventThrottle={64}
+        onLayout={(event) => {
+          viewport.current = event.nativeEvent.layout.width;
+        }}
+        onScroll={(event) => {
+          offset.current = event.nativeEvent.contentOffset.x;
+        }}
+      >
+        {props.tabs.map((tab) => (
+          <StripTab
+            key={tab.id}
+            tab={tab}
+            active={tab.id === props.activeId}
+            onSelect={() => props.onSelect(tab.id)}
+            onClose={() => props.onClose(tab.id)}
+            onFrame={(frame) => {
+              frames.current.set(tab.id, frame);
+              if (tab.id === activeId) reveal(frame);
+            }}
+          />
+        ))}
+      </ScrollView>
+      <Menu
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel={gt`Add a view`}
+        actions={props.addActions}
+        onPressAction={({ nativeEvent }) => props.onAdd(nativeEvent.event)}
+      >
+        <View
+          className="items-center justify-center"
+          style={{ width: TAB_HEIGHT, height: TAB_HEIGHT }}
+        >
+          <UpIcon name="plus" size={20} tintColorClassName="accent-icon" />
+        </View>
+      </Menu>
+    </View>
+  );
+}
+
+function StripTab(props: {
+  readonly tab: SidePanelStripTab;
+  readonly active: boolean;
+  readonly onSelect: () => void;
+  readonly onClose: () => void;
+  readonly onFrame: (frame: TabFrame) => void;
+}) {
+  const gt = useGT();
+  const { tab, active } = props;
+  const content = (
+    <>
+      <Pressable
+        accessibilityRole="tab"
+        accessibilityLabel={tab.title}
+        accessibilityState={{ selected: active }}
+        onPress={props.onSelect}
+        className="h-full shrink flex-row items-center gap-1.5 pl-3 active:opacity-70"
+        style={active ? undefined : { paddingRight: 14 }}
+      >
+        <UpIcon
+          name={tab.icon}
+          size={17}
+          tintColorClassName={active ? "accent-icon" : "accent-icon-muted"}
+        />
+        <Text
+          numberOfLines={1}
+          className={
+            active
+              ? "shrink text-base font-t3-medium text-foreground"
+              : "shrink text-base text-foreground-muted"
+          }
+        >
+          {tab.title}
+        </Text>
+      </Pressable>
+      {active ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={gt`Close ${{ title: tab.title }}`}
+          onPress={props.onClose}
+          hitSlop={{ top: 10, bottom: 10, right: 8 }}
+          className="h-full items-center justify-center pl-1.5 pr-3 active:opacity-60"
+        >
+          <UpIcon name="close" size={15} tintColorClassName="accent-icon-muted" />
+        </Pressable>
+      ) : null}
+    </>
+  );
+  return (
+    <View onLayout={(event) => props.onFrame(event.nativeEvent.layout)}>
+      {active && isGlassEffectAPIAvailable() ? (
+        <GlassView glassEffectStyle="regular" style={TAB_SHAPE}>
+          {content}
+        </GlassView>
+      ) : (
+        <View className={active ? "bg-subtle-strong" : "bg-subtle"} style={TAB_SHAPE}>
+          {content}
+        </View>
+      )}
+    </View>
+  );
+}

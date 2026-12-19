@@ -61,7 +61,7 @@ function Bar(props: { readonly threadKey: string }) {
         }}
       >
         <BarButton
-          icon="align-left"
+          icon="menu"
           label={gt`Back to the list`}
           onPress={() => {
             // The open panel guards the route's removal; this tells it to let Back through.
@@ -70,13 +70,13 @@ function Bar(props: { readonly threadKey: string }) {
           }}
         />
         <BarButton
-          icon="message-text"
+          icon="message"
           label={gt`Chat`}
           selected={!panelOpen}
           onPress={() => setBotChatPanelOpen(props.threadKey, false)}
         />
         <BarButton
-          icon="panel-bottom"
+          icon="layers"
           label={gt`Side panel`}
           selected={panelOpen}
           onPress={() => setBotChatPanelOpen(props.threadKey, true)}

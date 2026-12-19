@@ -1889,7 +1889,6 @@ function ThreadDetailBody(
         <BotChatPanelLayer
           environmentId={props.environmentId}
           threadId={props.selectedThread.id}
-          top={navigationHeaderHeight}
           composerHeight={contentInsetEndAdjustment}
           keyboardOffset={composerKeyboardOffset}
         />

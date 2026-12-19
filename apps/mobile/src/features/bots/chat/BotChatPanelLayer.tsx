@@ -1,12 +1,10 @@
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { useNavigation, usePreventRemove } from "@react-navigation/native";
 import { useEffect, useLayoutEffect, type ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
 import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
 import Animated, {
-  Easing,
-  SlideInDown,
-  SlideOutDown,
+  FadeIn,
+  FadeOut,
   useAnimatedStyle,
   type SharedValue,
 } from "react-native-reanimated";
@@ -51,15 +49,13 @@ export function BotChatPanelSource(props: {
 }
 
 /**
- * A bot chat's side panel on the phone: a layer over the chat, from under the bot's pill down to
- * the composer. Not a sheet, so the composer and the bar under it stay on screen and the panel
- * gets shorter while the keyboard is up.
+ * A bot chat's side panel on the phone: a layer over the chat that takes the whole screen above
+ * the composer (the chat's bar goes while it is open). Not a sheet, so the composer and the bar
+ * under it stay on screen and the panel gets shorter while the keyboard is up.
  */
 export function BotChatPanelLayer(props: {
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
-  /** The bar's height: the layer starts under it. */
-  readonly top: number;
   /** The composer's height above the screen's bottom edge, keyboard closed. */
   readonly composerHeight: SharedValue<number>;
   /** How much of that height slides under the keyboard. */
@@ -71,7 +67,6 @@ export function BotChatPanelLayer(props: {
 
 function Layer(props: {
   readonly threadKey: string;
-  readonly top: number;
   readonly composerHeight: SharedValue<number>;
   readonly keyboardOffset: number;
 }) {
@@ -94,44 +89,17 @@ function Layer(props: {
   if (!open || render === null) return null;
   return (
     <Animated.View
-      entering={SlideInDown.duration(260).easing(Easing.out(Easing.cubic))}
-      exiting={SlideOutDown.duration(200).easing(Easing.in(Easing.cubic))}
-      className="absolute border-border bg-sheet-solid"
-      style={[
-        // The hairline shows the panel's edge in the dark theme; only its top is on screen.
-        { top: props.top + 6, bottom: -1, left: -1, right: -1 },
-        {
-          borderWidth: StyleSheet.hairlineWidth,
-          borderTopLeftRadius: 26,
-          borderTopRightRadius: 26,
-        },
-        {
-          borderCurve: "continuous",
-          shadowColor: "#000",
-          shadowOpacity: 0.12,
-          shadowRadius: 18,
-          shadowOffset: { width: 0, height: -2 },
-        },
-      ]}
+      entering={FadeIn.duration(140)}
+      exiting={FadeOut.duration(120)}
+      className="absolute inset-0 bg-sheet-solid"
+      style={contentStyle}
     >
-      <Animated.View
-        className="flex-1 overflow-hidden"
-        style={[
-          { borderTopLeftRadius: 26, borderTopRightRadius: 26, borderCurve: "continuous" },
-          contentStyle,
-        ]}
-      >
-        <View className="flex-1">
-          <BotChatPanelContext value>
-            <InspectorCloseContext value={close}>
-              {/* The layer starts under the bar and ends at the composer. */}
-              <SafeAreaInsetsContext value={{ ...insets, top: 4, bottom: 0 }}>
-                {render()}
-              </SafeAreaInsetsContext>
-            </InspectorCloseContext>
-          </BotChatPanelContext>
-        </View>
-      </Animated.View>
+      <BotChatPanelContext value>
+        <InspectorCloseContext value={close}>
+          {/* The layer ends at the composer, which keeps the bottom safe area. */}
+          <SafeAreaInsetsContext value={{ ...insets, bottom: 0 }}>{render()}</SafeAreaInsetsContext>
+        </InspectorCloseContext>
+      </BotChatPanelContext>
     </Animated.View>
   );
 }

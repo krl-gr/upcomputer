@@ -3,9 +3,10 @@ import { useNavigation } from "@react-navigation/native";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import type { EnvironmentId } from "@t3tools/contracts";
 import type { ScopedTaskListItem } from "@t3tools/tasks-client/state/taskPages";
+import { OPEN_ALL_CONFIRM_ABOVE, openAllOfGroup } from "@t3tools/tasks-client/taskStatusGroups";
 import { CURRENT_TASK_WORKFLOW_VERSION } from "@t3tools/tasks-contracts/v1";
 import { useGT, useMessages } from "gt-react-native";
-import { useRef, useState, type ReactNode } from "react";
+import { use, useRef, useState, type ReactNode } from "react";
 import { Keyboard, Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -45,6 +46,7 @@ import {
 import { TasksToolbar } from "./TasksHeader";
 import { updateTasksPreferences, useTasksPreferences } from "./tasksPreferences";
 import { readTasksClient, useTasksAccess } from "./tasksRpc";
+import { TaskTabsContext, type TaskTabTarget } from "./taskTabs";
 import { useTaskList, useTaskListSettings } from "./useTasks";
 
 type TaskListEntry =
@@ -54,6 +56,7 @@ type TaskListEntry =
       readonly title: string;
       readonly count: number;
       readonly open: boolean;
+      readonly tasks: readonly ScopedTaskListItem[];
     }
   | { readonly type: "task"; readonly key: string; readonly task: ScopedTaskListItem };
 
@@ -123,6 +126,7 @@ export function WorkerTasksView(props: {
             title: section.title,
             count: section.count,
             open: section.open,
+            tasks: section.tasks,
           },
         ]
       : []),
@@ -137,6 +141,45 @@ export function WorkerTasksView(props: {
     error,
     filtered: appliedCount > 0,
   });
+
+  // The chat's side panel, where a task opens as a tab: "Open all" on a group's header.
+  const taskTabs = use(TaskTabsContext);
+  const openGroup = (group: {
+    readonly title: string;
+    readonly count: number;
+    readonly tasks: readonly ScopedTaskListItem[];
+  }) => {
+    if (!taskTabs) return;
+    const { total, ask } = openAllOfGroup(group);
+    const tasks: readonly TaskTabTarget[] = group.tasks.map((task) => ({
+      environmentId: String(task.environmentId),
+      taskId: String(task.id),
+      title: task.title,
+    }));
+    if (!ask) return taskTabs.openBehind(tasks);
+    const loaded = tasks.length;
+    Dialog.alert(
+      gt`Open ${{ count: loaded }} tasks?`,
+      loaded < total
+        ? gt`The list has loaded ${{ count: loaded }} of the ${{ total }} tasks in ${{ title: group.title }}. Each of them opens in its own tab. You stay on the list.`
+        : gt`Each task in ${{ title: group.title }} opens in its own tab. You stay on the list.`,
+      [
+        { text: gt`Cancel`, style: "cancel" },
+        ...(loaded > OPEN_ALL_CONFIRM_ABOVE
+          ? [
+              {
+                text: gt`Open the first ${{ count: OPEN_ALL_CONFIRM_ABOVE }}`,
+                onPress: () => taskTabs.openBehind(tasks.slice(0, OPEN_ALL_CONFIRM_ABOVE)),
+              },
+            ]
+          : []),
+        {
+          text: loaded < total ? gt`Open ${{ count: loaded }}` : gt`Open all ${{ count: loaded }}`,
+          onPress: () => taskTabs.openBehind(tasks),
+        },
+      ],
+    );
+  };
 
   const selectDetail = useSelectWorkspaceDetail();
   const overPage = useSelectsDetailOverPage();
@@ -328,6 +371,7 @@ export function WorkerTasksView(props: {
               count={item.count}
               open={item.open}
               onToggle={() => listSettings.setGroupOpen(item.key.slice(2), !item.open)}
+              onOpenAll={taskTabs && item.tasks.length > 0 ? () => openGroup(item) : undefined}
             />
           ) : (
             <TaskListRow
@@ -336,7 +380,7 @@ export function WorkerTasksView(props: {
               onSelect={selectTask}
               statusChoices={canCreate ? taskStatusChoices(workflowVersion, item.task.status) : []}
               onMoveStatus={moveStatus}
-              selected={selectedKey === item.key}
+              selected={taskTabs === null && selectedKey === item.key}
               sidebar={sidebar}
             />
           )
@@ -377,16 +421,18 @@ function StatusGroupHeader(props: {
   readonly count: number;
   readonly open: boolean;
   readonly onToggle: () => void;
+  /** Where tasks open as tabs: "Open all" stands in place of the count, as on the desktop. */
+  readonly onOpenAll?: (() => void) | undefined;
 }) {
   const gt = useGT();
-  return (
+  const toggle = (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ expanded: props.open }}
       accessibilityLabel={`${props.title}, ${props.count}`}
       accessibilityHint={props.open ? gt`Hides the group` : gt`Shows the group`}
       onPress={props.onToggle}
-      className="min-h-[52px] flex-row items-center gap-2 px-5 pt-2 active:opacity-60"
+      className="min-h-[52px] min-w-0 flex-1 flex-row items-center gap-2 pt-2 active:opacity-60"
     >
       <View className="min-w-0 flex-1 flex-row items-center gap-1.5 py-2">
         <Text
@@ -401,8 +447,28 @@ function StatusGroupHeader(props: {
           tintColorClassName="accent-icon-muted"
         />
       </View>
-      <Text className="text-base tabular-nums text-foreground-tertiary">{props.count}</Text>
+      {props.onOpenAll ? null : (
+        <Text className="text-base tabular-nums text-foreground-tertiary">{props.count}</Text>
+      )}
     </Pressable>
+  );
+  return (
+    <View className="flex-row items-stretch gap-2 px-5">
+      {toggle}
+      {props.onOpenAll ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={gt`Open all tasks in ${{ title: props.title }}`}
+          onPress={props.onOpenAll}
+          hitSlop={{ left: 12, right: 8 }}
+          className="justify-center pt-2 active:opacity-60"
+        >
+          <Text className="text-base text-foreground-tertiary">
+            {gt({ context: "opens every task of a group, each in a tab of its own" })`Open all`}
+          </Text>
+        </Pressable>
+      ) : null}
+    </View>
   );
 }
 

@@ -22,22 +22,29 @@ import { SelectsDetailOverPageContext } from "../layout/workspace/useSelectWorks
 import { ReviewSheet } from "../review/ReviewSheet";
 import { BotChatPanelContext } from "../bots/chat/botChatChrome";
 import { TaskRouteScreen } from "../tasks/TaskRouteScreen";
+import { useTasksHeaderTitle } from "../tasks/TasksHeader";
 import { TasksScreen } from "../tasks/TasksScreen";
+import { TaskTabContext, TaskTabsContext } from "../tasks/taskTabs";
 import { ThreadTerminalRouteScreen } from "../terminal/ThreadTerminalRouteScreen";
 import { ThreadMergeBackContext } from "../threads/ThreadGitControls";
 import { ThreadPullRequestsSheet } from "../threads/ThreadPullRequestsSheet";
 import { createSidePanelBarStore, SidePanelBarSlot, SidePanelHeaderRow } from "./sidePanelBar";
 import { sidePanelNavigation } from "./sidePanelNavigation";
+import { SidePanelTabStrip } from "./SidePanelTabStrip";
 import { useSidePanelEntries, type SurfaceEntry } from "./useSidePanelEntries";
 import {
   closeSidePanelTab,
+  isSurfaceTabId,
   openSidePanelSurface,
-  setSidePanelTask,
+  openSidePanelTaskTab,
+  openSidePanelTaskTabsBehind,
+  setSidePanelTaskTitle,
   setSidePanelTerminal,
   updateSidePanel,
   useSidePanel,
   type SidePanelSurface,
   type SidePanelTab,
+  type SidePanelTabId,
   type SidePanelTask,
 } from "./sidePanelState";
 
@@ -67,9 +74,10 @@ export function ThreadSidePanel(props: {
   const navigation = use(NavigationContext);
   const closePanel = use(InspectorCloseContext);
   const closeSheet = use(InspectorSheetContext);
-  // The phone's bot chat layer: the composer stays under the panel, so pages open inside it and
-  // the bar under the composer closes it.
+  // The phone's bot chat layer: the composer stays under the panel, so it has the desktop's tabs
+  // (a task opens as a tab of its own) and the bar under the composer closes it.
   const inChatLayer = use(BotChatPanelContext);
+  const tasksTitle = useTasksHeaderTitle();
   const insets = useSafeAreaInsets();
   const leave = (then: () => void) => {
     if (!closeSheet) return then();
@@ -95,7 +103,7 @@ export function ThreadSidePanel(props: {
     update((state) => openSidePanelSurface(state, surface));
   };
   // Closing the last view closes the panel too: an empty panel only repeats the bar's menu.
-  const closeTab = (id: SidePanelSurface) => {
+  const closeTab = (id: SidePanelTabId) => {
     const last = panel.tabs.length === 1 && panel.tabs[0]?.id === id;
     update((state) => closeSidePanelTab(state, id));
     if (last && !inChatLayer) closePanel?.();
@@ -103,22 +111,18 @@ export function ThreadSidePanel(props: {
 
   const [barStore] = useState(createSidePanelBarStore);
   const current = panel.tabs.find((tab) => tab.id === panel.active) ?? null;
-  const currentEntry = current ? entryOf(current.id) : undefined;
-
-  const shownTask = inChatLayer && current?.id === "tasks" ? (current.task ?? null) : null;
-  const showTask = (task: SidePanelTask | null) => update((state) => setSidePanelTask(state, task));
+  const currentEntry = current && isSurfaceTabId(current.id) ? entryOf(current.id) : undefined;
 
   const renderTab = (tab: SidePanelTab) => {
-    const task = inChatLayer && tab.id === "tasks" ? (tab.task ?? null) : null;
     const scoped =
       navigation &&
       sidePanelNavigation(navigation, {
-        // Back on a task's details shows the list again.
-        close: () => (task ? showTask(null) : closeTab(tab.id)),
+        close: () => closeTab(tab.id),
         leave,
+        // A task opens as a tab of its own; one that has a tab gets that tab.
         open: (name, params) => {
-          if (!inChatLayer || tab.id !== "tasks" || name !== "Task") return false;
-          showTask(params as SidePanelTask);
+          if (!inChatLayer || name !== "Task") return false;
+          update((state) => openSidePanelTaskTab(state, params as SidePanelTask));
           return true;
         },
         replace: (name, params) => {
@@ -134,24 +138,40 @@ export function ThreadSidePanel(props: {
         <SelectsDetailOverPageContext value>
           {/* The header row closes the panel, so a screen's bar keeps no close button of its own. */}
           <InspectorCloseContext value={null}>
-            {task ? (
-              <View className="absolute inset-0 z-10 bg-sheet-solid">
-                <SidePanelBarSlot store={barStore} viewKey={TASK_BAR_KEY}>
-                  <TaskRouteScreen route={{ params: task }} />
-                </SidePanelBarSlot>
-              </View>
-            ) : null}
             <SidePanelBarSlot store={barStore} viewKey={tab.id}>
-              <SurfaceScreen
-                tab={tab}
-                thread={thread}
-                cwd={props.cwd}
-                projectTitle={props.projectTitle}
-                onMergeBack={props.onMergeBack}
-                onSelectFile={(path) => leave(() => props.onSelectFile(path))}
-                onClose={() => closeTab(tab.id)}
-                renderSideChat={props.renderSideChat}
-              />
+              {tab.task ? (
+                <TaskTabContext
+                  value={{
+                    onTitle: (title) =>
+                      update((state) => setSidePanelTaskTitle(state, tab.id, title)),
+                  }}
+                >
+                  <TaskRouteScreen route={{ params: tab.task }} />
+                </TaskTabContext>
+              ) : isSurfaceTabId(tab.id) ? (
+                <TaskTabsContext
+                  value={
+                    inChatLayer
+                      ? {
+                          openBehind: (tasks) =>
+                            update((state) => openSidePanelTaskTabsBehind(state, tasks)),
+                        }
+                      : null
+                  }
+                >
+                  <SurfaceScreen
+                    surface={tab.id}
+                    terminalId={tab.terminalId}
+                    thread={thread}
+                    cwd={props.cwd}
+                    projectTitle={props.projectTitle}
+                    onMergeBack={props.onMergeBack}
+                    onSelectFile={(path) => leave(() => props.onSelectFile(path))}
+                    onClose={() => closeTab(tab.id)}
+                    renderSideChat={props.renderSideChat}
+                  />
+                </TaskTabsContext>
+              ) : null}
             </SidePanelBarSlot>
           </InspectorCloseContext>
         </SelectsDetailOverPageContext>
@@ -174,7 +194,7 @@ export function ThreadSidePanel(props: {
             title: "",
             displayInline: true,
             subactions: panel.tabs.map((tab) => {
-              const entry = entryOf(tab.id);
+              const entry = isSurfaceTabId(tab.id) ? entryOf(tab.id) : undefined;
               return {
                 id: `show:${tab.id}`,
                 title: entry?.label ?? tab.id,
@@ -208,25 +228,48 @@ export function ThreadSidePanel(props: {
 
   return (
     <View className="flex-1 bg-sheet">
-      <SidePanelHeaderRow
-        store={barStore}
-        viewKey={shownTask ? TASK_BAR_KEY : (current?.id ?? null)}
-        style={{ paddingTop: closeSheet ? 14 : insets.top + 8 }}
-        leading={
-          <>
-            {shownTask ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={gt`Back to tasks`}
-                onPress={() => showTask(null)}
-                hitSlop={4}
-                className="mr-2 active:opacity-60"
-              >
-                <GlassCapsule>
-                  <UpIcon name="chevron-left" size={20} tintColorClassName="accent-icon" />
-                </GlassCapsule>
-              </Pressable>
-            ) : null}
+      {inChatLayer ? (
+        <>
+          <SidePanelTabStrip
+            style={{ paddingTop: insets.top }}
+            tabs={panel.tabs.map((tab) => {
+              const entry = isSurfaceTabId(tab.id) ? entryOf(tab.id) : undefined;
+              return tab.task
+                ? { id: tab.id, title: tab.task.title ?? gt`Task`, icon: "circle-check" as const }
+                : { id: tab.id, title: entry?.label ?? tab.id, icon: entry?.icon ?? "plus" };
+            })}
+            activeId={current?.id ?? null}
+            onSelect={(id) => update((state) => ({ ...state, active: id as SidePanelTabId }))}
+            onClose={(id) => closeTab(id as SidePanelTabId)}
+            addActions={openActions}
+            onAdd={onSelect}
+          />
+          {/* A view's own actions, under the tabs. A task's tab has no bar. */}
+          {current && isSurfaceTabId(current.id) ? (
+            <SidePanelHeaderRow
+              store={barStore}
+              viewKey={current.id}
+              hideEmpty
+              leading={
+                current.id === "tasks" ? (
+                  <Text
+                    numberOfLines={1}
+                    className="shrink pl-1 text-[20px] font-t3-bold text-foreground"
+                  >
+                    {tasksTitle}
+                  </Text>
+                ) : null
+              }
+              trailing={null}
+            />
+          ) : null}
+        </>
+      ) : (
+        <SidePanelHeaderRow
+          store={barStore}
+          viewKey={current?.id ?? null}
+          style={{ paddingTop: closeSheet ? 14 : insets.top + 8 }}
+          leading={
             <Menu
               accessible
               accessibilityRole="button"
@@ -250,25 +293,25 @@ export function ThreadSidePanel(props: {
                 <UpIcon name="chevron-down" size={14} tintColorClassName="accent-icon-muted" />
               </GlassCapsule>
             </Menu>
-          </>
-        }
-        trailing={
-          closePanel && !inChatLayer ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={gt`Close`}
-              onPress={closePanel}
-              hitSlop={4}
-              android_ripple={{ borderless: true, radius: 24 }}
-              className="active:opacity-60"
-            >
-              <GlassCapsule>
-                <UpIcon name="close" size={18} tintColorClassName="accent-icon" />
-              </GlassCapsule>
-            </Pressable>
-          ) : null
-        }
-      />
+          }
+          trailing={
+            closePanel ? (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={gt`Close`}
+                onPress={closePanel}
+                hitSlop={4}
+                android_ripple={{ borderless: true, radius: 24 }}
+                className="active:opacity-60"
+              >
+                <GlassCapsule>
+                  <UpIcon name="close" size={18} tintColorClassName="accent-icon" />
+                </GlassCapsule>
+              </Pressable>
+            ) : null
+          }
+        />
+      )}
       <View className="flex-1">
         <InspectorPanes
           content={{
@@ -292,9 +335,6 @@ export function ThreadSidePanel(props: {
     </View>
   );
 }
-
-/** The bar of a task shown inside the Tasks tab, apart from the list's own. */
-const TASK_BAR_KEY = "tasks:task";
 
 /** No view open yet: the views to open, each its own card. Views the chat can't show are dimmed. */
 function SurfaceLauncher(props: {
@@ -324,7 +364,8 @@ function SurfaceLauncher(props: {
 }
 
 function SurfaceScreen(props: {
-  readonly tab: SidePanelTab;
+  readonly surface: SidePanelSurface;
+  readonly terminalId?: string | undefined;
   readonly thread: EnvironmentThreadShell;
   readonly cwd: string | null;
   readonly projectTitle: string;
@@ -336,7 +377,7 @@ function SurfaceScreen(props: {
   const { thread } = props;
   const sideChats = useSideChats({ environmentId: thread.environmentId, threadId: thread.id });
   const routeParams = { environmentId: String(thread.environmentId), threadId: String(thread.id) };
-  switch (props.tab.id) {
+  switch (props.surface) {
     case "files":
       return props.cwd === null ? null : (
         <ThreadFileNavigatorPane
@@ -361,7 +402,7 @@ function SurfaceScreen(props: {
           route={{
             params: {
               ...routeParams,
-              ...(props.tab.terminalId ? { terminalId: props.tab.terminalId } : {}),
+              ...(props.terminalId ? { terminalId: props.terminalId } : {}),
             },
           }}
         />

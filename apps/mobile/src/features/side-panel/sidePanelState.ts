@@ -10,12 +10,17 @@ export type SidePanelSurface =
   | "linkedItems"
   | "sideChat";
 
+/** The desktop's tab family of a task's own tab: its tabs are `tasks.task:<environment>:<task>`. */
+const TASK_TAB_FAMILY = "tasks.task";
+
+/** One tab per view, so a view's id is its tab's; a task's own tab is named after the task. */
+export type SidePanelTabId = SidePanelSurface | `${typeof TASK_TAB_FAMILY}:${string}`;
+
 export interface SidePanelTab {
-  /** One tab per view, so a view's id is its tab's. */
-  readonly id: SidePanelSurface;
+  readonly id: SidePanelTabId;
   /** The shell a Terminal tab shows; none means the chat's running one. */
   readonly terminalId?: string;
-  /** The task a Tasks tab shows in place of its list, where the panel keeps pages inside it. */
+  /** The task a task's own tab shows. */
   readonly task?: SidePanelTask;
 }
 
@@ -30,7 +35,16 @@ export interface SidePanelTask {
 export interface SidePanelState {
   readonly tabs: ReadonlyArray<SidePanelTab>;
   /** The tab on screen; null is the new tab, which lists the views. */
-  readonly active: SidePanelSurface | null;
+  readonly active: SidePanelTabId | null;
+}
+
+export function taskTabId(task: Pick<SidePanelTask, "environmentId" | "taskId">): SidePanelTabId {
+  return `${TASK_TAB_FAMILY}:${task.environmentId}:${task.taskId}`;
+}
+
+/** A view's tab, as opposed to a task's own. */
+export function isSurfaceTabId(id: SidePanelTabId): id is SidePanelSurface {
+  return !id.startsWith(`${TASK_TAB_FAMILY}:`);
 }
 
 export const EMPTY_SIDE_PANEL: SidePanelState = { tabs: [], active: null };
@@ -45,7 +59,7 @@ export function openSidePanelSurface(
 }
 
 /** Closes a tab. Closing the one on screen shows its right neighbour, else its left one. */
-export function closeSidePanelTab(state: SidePanelState, id: SidePanelSurface): SidePanelState {
+export function closeSidePanelTab(state: SidePanelState, id: SidePanelTabId): SidePanelState {
   const index = state.tabs.findIndex((tab) => tab.id === id);
   if (index === -1) return state;
   const tabs = state.tabs.filter((tab) => tab.id !== id);
@@ -60,18 +74,38 @@ export function setSidePanelTerminal(state: SidePanelState, terminalId: string):
   };
 }
 
-/** Shows a task's details in the Tasks tab, or its list again with null. */
-export function setSidePanelTask(
+/** Opens a task as a tab of its own and shows it. A task that has a tab keeps it. */
+export function openSidePanelTaskTab(state: SidePanelState, task: SidePanelTask): SidePanelState {
+  const id = taskTabId(task);
+  const tabs = state.tabs.some((tab) => tab.id === id)
+    ? state.tabs.map((tab) => (tab.id === id ? { ...tab, task } : tab))
+    : [...state.tabs, { id, task }];
+  return { tabs, active: id };
+}
+
+/** Opens each task as a tab of its own, behind the tab on screen. */
+export function openSidePanelTaskTabsBehind(
   state: SidePanelState,
-  task: SidePanelTask | null,
+  tasks: ReadonlyArray<SidePanelTask>,
 ): SidePanelState {
+  const opened = tasks.reduce(openSidePanelTaskTab, state);
+  return opened.tabs === state.tabs ? state : { tabs: opened.tabs, active: state.active };
+}
+
+/** A task's tab follows the task's title once it loads, or is renamed. */
+export function setSidePanelTaskTitle(
+  state: SidePanelState,
+  id: SidePanelTabId,
+  title: string,
+): SidePanelState {
+  const tab = state.tabs.find((candidate) => candidate.id === id);
+  const task = tab?.task;
+  if (!task || task.title === title) return state;
   return {
     ...state,
-    tabs: state.tabs.map((tab) => {
-      if (tab.id !== "tasks") return tab;
-      const { task: _shown, ...rest } = tab;
-      return task === null ? rest : { ...rest, task };
-    }),
+    tabs: state.tabs.map((candidate) =>
+      candidate === tab ? { ...candidate, task: { ...task, title } } : candidate,
+    ),
   };
 }
 

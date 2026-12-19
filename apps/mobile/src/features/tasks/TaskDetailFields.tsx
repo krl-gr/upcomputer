@@ -135,6 +135,8 @@ export function DetailValue(props: { readonly children: ReactNode; readonly clas
 }
 
 const TITLE_CLASS = "text-[22px] font-t3-bold leading-7 text-foreground";
+// A task's own tab, as on the desktop: 20 px, still the biggest text of the task.
+const TAB_TITLE_CLASS = "text-[20px] font-t3-bold leading-[26px] text-foreground";
 
 type TitleDraft =
   | { readonly kind: "editing"; readonly text: string }
@@ -147,10 +149,13 @@ type TitleDraft =
  */
 export function TaskTitleField(props: {
   readonly value: string;
+  /** The title of a task's own tab, a step smaller than the page's. */
+  readonly tab?: boolean;
   readonly canEdit: boolean;
   readonly onSave: (title: string) => Promise<boolean>;
 }) {
   const gt = useGT();
+  const titleClass = props.tab ? TAB_TITLE_CLASS : TITLE_CLASS;
   const [draft, setDraft] = useState<TitleDraft | null>(null);
   const shown =
     draft === null
@@ -160,7 +165,7 @@ export function TaskTitleField(props: {
         : props.value;
   if (!props.canEdit) {
     return (
-      <Text selectable className={TITLE_CLASS}>
+      <Text selectable className={titleClass}>
         {props.value}
       </Text>
     );
@@ -197,7 +202,7 @@ export function TaskTitleField(props: {
       onFocus={() => setDraft({ kind: "editing", text: shown })}
       onChangeText={(text) => setDraft({ kind: "editing", text: singleLineTitle(text) })}
       onBlur={commit}
-      className={cn("-mx-1 min-h-0 rounded-lg border-0 bg-transparent px-1 py-0", TITLE_CLASS)}
+      className={cn("-mx-1 min-h-0 rounded-lg border-0 bg-transparent px-1 py-0", titleClass)}
     />
   );
 }

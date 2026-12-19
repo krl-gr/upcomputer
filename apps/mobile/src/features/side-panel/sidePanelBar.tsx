@@ -90,6 +90,8 @@ export function SidePanelHeaderRow(props: {
   readonly viewKey: string | null;
   readonly leading: ReactNode;
   readonly trailing: ReactNode;
+  /** Draws nothing for a view without actions, where the row is not the panel's header. */
+  readonly hideEmpty?: boolean;
   readonly style?: StyleProp<ViewStyle>;
 }) {
   const gt = useGT();
@@ -110,6 +112,7 @@ export function SidePanelHeaderRow(props: {
     search.onChange(text ?? "");
   };
 
+  if (props.hideEmpty && items.length === 0 && search === null) return null;
   return (
     <View className="pb-2 pl-4 pr-4" style={props.style}>
       <View className="flex-row items-center gap-2">
