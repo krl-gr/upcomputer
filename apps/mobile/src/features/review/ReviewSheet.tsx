@@ -17,23 +17,13 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  Platform,
-  Pressable,
-  ScrollView,
-  type NativeSyntheticEvent,
-  StyleSheet,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, type NativeSyntheticEvent, StyleSheet, View } from "react-native";
 import { RefreshControl } from "../../components/ui/RefreshControl";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useReduceMotionEnabled } from "../../lib/appState";
-import {
-  useContentBottomInset,
-  useContentTopInset,
-  useSheetContentBottomInset,
-} from "../../components/ui/useBarInset";
+import { useContentTopInset, useSheetContentBottomInset } from "../../components/ui/useBarInset";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
+import { useAndroidContentUnderBarsPadding } from "../bots/chat/contentUnderBarsPadding";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";
@@ -516,7 +506,7 @@ export function ReviewSheet(props: ReviewSheetProps) {
   const { selectedThreadCwd } = useSelectedThreadWorktree();
   const topContentInset = useContentTopInset();
   const bottomContentInset = useSheetContentBottomInset();
-  const underBarsBottomInset = useContentBottomInset();
+  const androidPadding = useAndroidContentUnderBarsPadding(); // Up.computer
 
   const {
     error,
@@ -936,10 +926,7 @@ export function ReviewSheet(props: ReviewSheetProps) {
                 parsedDiff.kind === "empty" || !selectedSection
                   ? contentStatusContainerStyle
                   : undefined,
-                // Up.computer: Android has no content inset; 0 there unless under floating controls.
-                Platform.OS === "android"
-                  ? { paddingTop: topContentInset, paddingBottom: underBarsBottomInset }
-                  : undefined,
+                androidPadding,
               ]}
               contentInsetAdjustmentBehavior="never"
               contentInset={{ top: topContentInset, bottom: effectiveBottomContentInset }}

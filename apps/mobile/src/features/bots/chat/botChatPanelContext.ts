@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext, use } from "react";
 import type { SharedValue } from "react-native-reanimated";
 
 /**
@@ -17,3 +17,14 @@ export const BotChatPanelContext = createContext<{
  * Null everywhere else, and inside the panel.
  */
 export const BotChatScreenContext = createContext<{ readonly panelOpen: boolean } | null>(null);
+
+/**
+ * The size classes of the chat's floating controls: as tall as the bot chat's bar on the phone,
+ * upstream's 44pt elsewhere. `hidden` while the side panel is open over them.
+ */
+export function useBotChatFloatingControls() {
+  const botChat = use(BotChatScreenContext);
+  return botChat
+    ? { hidden: botChat.panelOpen, height: "h-13", circle: "h-13 w-13 android:h-13 android:w-13" }
+    : { hidden: false, height: "h-11", circle: "h-11 w-11 android:h-11 android:w-11" };
+}

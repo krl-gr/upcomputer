@@ -1,10 +1,11 @@
 import type { MenuAction } from "@react-native-menu/menu";
 import { msg, useGT, useMessages } from "gt-react-native";
 import type { ReactNode } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable } from "react-native";
 
 import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
 import { SymbolView } from "../../components/ui/AppSymbol";
+import { BotChatAttachmentIcon } from "../bots/chat/BotChatAttachmentIcon";
 import { Menu } from "../../components/ui/Menu";
 import type { ComposerMediaSource } from "../../lib/composerImages";
 import { useComposerCamera } from "./ComposerCamera";
@@ -17,8 +18,7 @@ const FILES_MENU_ACTION: MenuAction = { id: "files", title: msg("Choose Files"),
 
 export function ComposerAttachmentButton(props: {
   readonly disabled?: boolean;
-  /** Up.computer: "roomy" is a phone bot chat's, the desktop's paperclip in a filled 40pt circle. */
-  readonly size?: "regular" | "large" | "roomy";
+  readonly size?: "regular" | "large" | "roomy"; // Up.computer: "roomy" is a phone bot chat's
   readonly supportsFiles?: boolean;
   readonly children?: ReactNode;
   readonly onPickMedia: (source: ComposerMediaSource) => Promise<void>;
@@ -29,35 +29,25 @@ export function ComposerAttachmentButton(props: {
   const { scale } = useAndroidControlSizing();
   const { camera, captureMedia } = useComposerCamera();
   const label = props.children ? gt`Add image` : gt`Add attachment`;
-  const roomy = props.size === "roomy";
-  const glyph = (
-    <SymbolView
-      name={roomy ? "up.paperclip" : "plus"}
-      size={Math.round((props.size === "large" ? 26 : roomy ? 22 : 20) * scale)}
-      weight="regular"
-      tintColorClassName="accent-icon"
-      type="monochrome"
-    />
-  );
   const button = props.children ?? (
     <Pressable
       accessibilityLabel={label}
       accessibilityRole="button"
       accessibilityState={{ disabled: props.disabled }}
       className="size-[44px] shrink-0 items-center justify-center rounded-full active:opacity-70 disabled:opacity-50"
-      // Room between the circle and the draft.
-      style={roomy ? { marginRight: 6 } : undefined}
+      style={props.size === "roomy" ? { marginRight: 6 } : undefined}
       disabled={props.disabled}
     >
-      {roomy ? (
-        <View
-          className="items-center justify-center rounded-full bg-foreground/7"
-          style={{ width: Math.round(40 * scale), height: Math.round(40 * scale) }}
-        >
-          {glyph}
-        </View>
+      {props.size === "roomy" ? (
+        <BotChatAttachmentIcon />
       ) : (
-        glyph
+        <SymbolView
+          name="plus"
+          size={Math.round((props.size === "large" ? 26 : 20) * scale)}
+          weight="regular"
+          tintColorClassName="accent-icon"
+          type="monochrome"
+        />
       )}
     </Pressable>
   );
