@@ -387,6 +387,7 @@ export function PendingUserInputCard(props: PendingUserInputCardProps) {
             fullWidth
             tone={props.answers ? "primary" : "secondary"}
             disabled={!props.canOperateThread || responseDisabled || props.answers === null}
+            track="composer.answer"
             onPress={() => void props.onSubmit()}
           />
         </View>

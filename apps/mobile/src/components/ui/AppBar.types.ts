@@ -48,6 +48,8 @@ export interface AppBarMenu {
   readonly status?: string;
   readonly separateBackground?: boolean;
   readonly items: ReadonlyArray<AppBarMenuItem>;
+  /** A code-shaped name that tap analytics reports for each choice. */
+  readonly track?: string;
 }
 
 export interface AppBarConfirm {
@@ -89,6 +91,8 @@ export interface AppBarProps {
   readonly titleMenu?: {
     readonly items: ReadonlyArray<AppBarMenuItem>;
     readonly paneWidth: number;
+    /** A code-shaped name that tap analytics reports for each choice. */
+    readonly track?: string;
   };
   /** Android: replaces the title text, such as the brand title or a bot's character. */
   readonly titleContent?: ReactNode;

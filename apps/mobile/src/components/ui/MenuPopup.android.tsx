@@ -4,12 +4,13 @@ import {
   Column,
   DropdownMenu,
   DropdownMenuItem,
+  HorizontalDivider,
   RNHostView,
   Text,
 } from "@expo/ui/jetpack-compose";
 import { defaultMinSize, padding, size, width } from "@expo/ui/jetpack-compose/modifiers";
 import type { MenuAction } from "@react-native-menu/menu";
-import { Pressable } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
 import { resolveScaledTextRole } from "../../lib/appearancePreferences";
 
 import { useAndroidControlSizing } from "./useAndroidControlSizing";
@@ -55,6 +56,30 @@ function MenuIcon(props: {
   );
 }
 
+/**
+ * Compose's menu has no inline sections, so an inline section's items join this level, set off
+ * by a divider. Drawn as its own row, a section showed an empty title and a submenu arrow.
+ */
+export function menuPopupRows(
+  actions: readonly MenuAction[],
+): ReadonlyArray<{ readonly action: MenuAction; readonly divider: boolean }> {
+  const rows: Array<{ action: MenuAction; divider: boolean }> = [];
+  let inSection = false;
+  for (const action of actions) {
+    if (action.displayInline && (action.subactions?.length ?? 0) > 0) {
+      const items = (action.subactions ?? []).filter((item) => !item.attributes?.hidden);
+      items.forEach((item, index) =>
+        rows.push({ action: item, divider: index === 0 && rows.length > 0 }),
+      );
+      inSection = items.length > 0 || inSection;
+    } else {
+      rows.push({ action, divider: inSection });
+      inSection = false;
+    }
+  }
+  return rows;
+}
+
 export function MenuPopupItems(
   props: Pick<MenuPopupProps, "menuWidth" | "actions" | "title" | "parent" | "onPress" | "onBack">,
 ) {
@@ -88,7 +113,15 @@ export function MenuPopupItems(
           {props.title}
         </Text>
       ) : null}
-      {props.actions.map((action, index) => (
+      {menuPopupRows(props.actions).map(({ action, divider }, index) => [
+        divider ? (
+          <HorizontalDivider
+            key={`divider-${action.id ?? action.title}`}
+            thickness={StyleSheet.hairlineWidth}
+            color={colors["--color-border"]}
+            modifiers={[padding(0, 4 * scale, 0, 4 * scale)]}
+          />
+        ) : null,
         <DropdownMenuItem
           key={action.id ?? `${index}-${action.title}`}
           enabled={!action.attributes?.disabled}
@@ -146,8 +179,8 @@ export function MenuPopupItems(
               />
             </DropdownMenuItem.TrailingIcon>
           ) : null}
-        </DropdownMenuItem>
-      ))}
+        </DropdownMenuItem>,
+      ])}
     </>
   );
 }

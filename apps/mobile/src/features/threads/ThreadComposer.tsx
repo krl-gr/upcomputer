@@ -251,6 +251,8 @@ function SendActionButton(props: {
   readonly accessibilityLabel: string;
   readonly presentation: ComposerSendPresentation;
   readonly disabled: boolean;
+  /** `composer.send`, or `composer.send_collapsed` from the one-line composer, as on desktop. */
+  readonly track: string;
   readonly onSend: (followUp?: ActiveTurnComposerAction) => void;
 }) {
   const { presentation } = props;
@@ -263,6 +265,7 @@ function SendActionButton(props: {
       icon={presentation.icon}
       variant="primary"
       disabled={props.disabled}
+      track={props.track}
       onPress={() => props.onSend()}
     />
   );
@@ -276,6 +279,7 @@ function SendActionButton(props: {
     <Menu
       accessibilityLabel={gt`Choose how to send this message`}
       shouldOpenOnLongPress
+      track="composer.send_choice"
       actions={actions.map((action) => ({
         id: action,
         title: m(FOLLOW_UP_ACTION_LABEL[action]),
@@ -1018,6 +1022,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
           <Button
             label={gt`Model unavailable. Open model settings.`}
             tone="text"
+            track="model_picker.open"
             onPress={openSettings}
           />
         ) : null}
@@ -1290,6 +1295,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                     icon="stop.fill"
                     variant="danger"
                     disabled={!props.canOperateThread}
+                    track="composer.stop"
                     onPress={props.onStopThread}
                   />
                 ) : showResumeAction && !dictationOwnsSend ? (
@@ -1298,6 +1304,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                     accessibilityLabel={gt`Resume thread`}
                     icon="play"
                     disabled={!props.canOperateThread || resumingQueue}
+                    track="composer.resume"
                     onPress={() => void handleResumeQueue()}
                   />
                 ) : (
@@ -1306,6 +1313,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                     accessibilityLabel={sendBlockedReason ?? sendLabel}
                     presentation={sendPresentation}
                     disabled={!canTapSend}
+                    track={compactEditor.isExpanded ? "composer.send" : "composer.send_collapsed"}
                     onSend={submitDraft}
                   />
                 )}

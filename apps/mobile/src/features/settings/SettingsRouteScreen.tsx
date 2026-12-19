@@ -36,6 +36,7 @@ import { filterSettingsSections } from "./settings-search";
 import { usePaneRole } from "../../components/ui/Pane";
 import { useGT, useMessages } from "gt-react-native";
 import { openAccount } from "../layout/account-presentation";
+import { workspaceTabTrack } from "../observability/uiAnalytics";
 
 export function SettingsRouteScreen() {
   const list = useSettingsListPlacement();
@@ -133,6 +134,7 @@ function ConfiguredSettingsRouteScreen() {
           value: accountLabel,
           disabled: !isLoaded,
           onPress: openAccount,
+          track: "settings.account",
         },
         environmentsRow(gt`Environments`, Object.keys(savedConnectionsById).length),
         {
@@ -315,5 +317,6 @@ function useOverflowRows(): SettingsListRow[] {
     icon: NAVIGATION_TAB_ICONS[tab],
     label: m(WORKSPACE_TAB_LABELS[tab]),
     onPress: () => selectTab(tab),
+    track: workspaceTabTrack(tab),
   }));
 }

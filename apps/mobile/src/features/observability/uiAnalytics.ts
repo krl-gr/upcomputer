@@ -32,6 +32,10 @@ const ROUTE_VIEWS: Readonly<Record<string, AppView>> = {
   ThreadMcpApp: "threads",
   ThreadQueue: "threads",
   ThreadSettingsSheet: "threads",
+  // The thread and new-thread settings sheets push it.
+  ThreadSettingsModels: "model_picker",
+  BotModel: "model_picker",
+  SettingsScheduledTaskModel: "model_picker",
   ThreadTerminal: "thread_terminal",
   ThreadFiles: "thread_files",
   ThreadFile: "thread_files",
@@ -53,6 +57,8 @@ const ROUTE_VIEWS: Readonly<Record<string, AppView>> = {
   ConnectionsNew: "connections",
   SettingsUsage: "usage",
   SettingsUsageAccount: "usage",
+  // Android's update screen opens from Settings.
+  AndroidUpdate: "settings",
 };
 
 // Route families, matched by name prefix after the exact names above.

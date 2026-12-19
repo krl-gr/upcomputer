@@ -359,8 +359,10 @@ applies that install's opt-out and adds the phone's `surface` and `clientOs`, as
 for every client event; `app.error` from a phone has `where: "mobile"`. A screen's view
 comes from its route name, never its params ([mapping](../../apps/mobile/src/features/observability/uiAnalytics.ts)).
 React Native has no document to listen on, so taps are counted by the shared controls
-(`Button`, `IconButton`, `RowPressable`, `Menu`) and the tab bars, and a control is named
-with its `track` prop. A raw `Pressable` is not counted.
+(`Button`, `IconButton`, `RowPressable`, `Menu`, the app bar's menus) and the tab bars, and a
+control is named with its `track` prop. A raw `Pressable` counts only when its handler goes
+through `trackedPress`. A phone control with a desktop twin uses the desktop's `data-track`
+name, so the two funnels line up.
 
 ## Delivery
 

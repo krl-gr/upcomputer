@@ -1793,6 +1793,8 @@ export const AppView = Schema.Literals([
   "thread_git",
   "thread_preview",
   "thread_review",
+  // The phone's model picker is its own screen; desktop's is a popover.
+  "model_picker",
   "other",
 ]);
 export type AppView = typeof AppView.Type;

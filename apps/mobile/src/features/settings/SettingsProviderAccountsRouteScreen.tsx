@@ -39,6 +39,7 @@ import { SettingsSection } from "./components/SettingsSection";
 import { AddClaudeAccount, ClaudeAccount } from "./ClaudeAccounts";
 import { CLAUDE_DRIVER } from "./claude-accounts";
 import { useSettingsEnvironmentFilter, type SettingsTarget } from "./settings-environment-filter";
+import { uiTapReporter } from "../observability/uiAnalytics";
 
 export function SettingsProviderAccountsRouteScreen() {
   const gt = useGT();
@@ -409,6 +410,7 @@ function ProviderAccount({
       accessibilityRole="button"
       accessibilityLabel={gt`Sign in to ${{ provider: name }}`}
       title={gt`Sign in with`}
+      track="settings.providers.sign_in"
       actions={[...methodActions, ...removeActions]}
       onPressAction={({ nativeEvent }) => onMenuAction(nativeEvent.event)}
     >
@@ -428,7 +430,10 @@ function ProviderAccount({
           : gt`Sign in to ${{ provider: name }}`
       }
       disabled={signInDisabled}
-      onPress={() => startSignIn()}
+      onPress={() => {
+        uiTapReporter.report("button", "settings.providers.sign_in");
+        startSignIn();
+      }}
     />
   ) : null;
   return (

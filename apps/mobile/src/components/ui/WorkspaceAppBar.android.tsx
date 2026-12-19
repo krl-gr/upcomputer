@@ -19,6 +19,7 @@ import { AppText } from "./AppText";
 import { NativeAppBar } from "./NativeAppBar.android";
 import { useControlTheme } from "./useControlTheme";
 import { useToolbarLayout } from "./useToolbarLayout";
+import { trackedPress } from "../../features/observability/uiAnalytics";
 
 const SEARCH_ICON = require("../../../assets/icons/search.xml");
 const FILTER_ICON = require("../../../assets/icons/filter.xml");
@@ -284,7 +285,10 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
               accessibilityState={{ disabled: search === undefined && create?.disabled === true }}
               disabled={search === undefined && create?.disabled === true}
               android_ripple={{ borderless: true, radius: 20 }}
-              onPress={search?.onOpen ?? create?.onPress}
+              // Create reports its own tap; search is the desktop sidebar's search.
+              onPress={
+                search ? trackedPress("button", "sidebar.search", search.onOpen) : create?.onPress
+              }
               className="absolute"
               // Search, or else create, sits in the corner.
               style={{

@@ -47,6 +47,7 @@ export function AutomationsView(props: {
       // Creating and editing an automation stays on the desktop for now.
       createDisabled
       onCreate={() => undefined}
+      createTrack="automations.create"
       menuLabel={gt({ context: "menu that switches the Tasks tab's view" })`Views`}
       applied={false}
       sections={props.environmentMenu}

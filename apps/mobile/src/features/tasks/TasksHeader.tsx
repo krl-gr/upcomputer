@@ -7,6 +7,7 @@ import { Toolbar } from "../../components/ui/Toolbar";
 import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
 import { useControlTheme } from "../../components/ui/useControlTheme";
 import { TasksAppBar } from "./TasksAppBar";
+import { trackedPress } from "../observability/uiAnalytics";
 import {
   HIDDEN_TASKS_VIEWS,
   updateTasksPreferences,
@@ -65,6 +66,8 @@ export function TasksToolbar(props: {
   readonly createLabel: string;
   readonly createDisabled: boolean;
   readonly onCreate: () => void;
+  /** The + button's tap name, desktop's: `tasks.create` or `automations.create`. */
+  readonly createTrack: string;
   readonly menuLabel: string;
   /** Filters differ from their defaults: the button shows it, as the desktop's count does. */
   readonly applied: boolean;
@@ -74,6 +77,7 @@ export function TasksToolbar(props: {
   const { view } = useTasksPreferences();
   const tint = useControlTheme().colors["--color-primary"];
   const title = useTasksHeaderTitle();
+  const onCreate = trackedPress("button", props.createTrack, props.onCreate);
   const views = (
     <Toolbar.Menu inline title="">
       {TASKS_VIEWS.map((entry) => (
@@ -94,7 +98,7 @@ export function TasksToolbar(props: {
         create={{
           accessibilityLabel: props.createLabel,
           disabled: props.createDisabled,
-          onPress: props.onCreate,
+          onPress: onCreate,
         }}
         menu={{
           accessibilityLabel: props.menuLabel,
@@ -120,7 +124,7 @@ export function TasksToolbar(props: {
         accessibilityLabel={props.createLabel}
         icon="up.plus"
         disabled={props.createDisabled}
-        onPress={props.onCreate}
+        onPress={onCreate}
       />
     </Toolbar>
   );

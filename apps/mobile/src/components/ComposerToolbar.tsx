@@ -16,6 +16,7 @@ import {
 import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
 
 import { cn } from "../lib/cn";
+import { trackedPress } from "../features/observability/uiAnalytics";
 import { AppText as Text } from "./ui/AppText";
 import { SymbolView } from "./ui/AppSymbol";
 import { useAndroidControlSizing } from "./ui/useAndroidControlSizing";
@@ -46,6 +47,8 @@ export function ComposerInlineControl(props: {
   readonly static?: boolean;
   readonly chevronDirection?: "down" | "right";
   readonly showChevron?: boolean;
+  /** A code-shaped name that tap analytics reports, such as `model_picker.open`. */
+  readonly track?: string;
 }) {
   const { scale, smallIconSize } = useAndroidControlSizing();
   const reducedMotion = useReducedMotion();
@@ -68,7 +71,7 @@ export function ComposerInlineControl(props: {
         }
         className="h-[44px] flex-row items-center gap-2 rounded-xl px-2 active:bg-subtle"
         disabled={props.disabled || props.static}
-        onPress={props.onPress}
+        onPress={trackedPress("button", props.track, props.onPress)}
         style={{ opacity: props.disabled ? 0.45 : 1 }}
       >
         {props.renderIcon ? (
@@ -291,6 +294,8 @@ export function ComposerActionButton(props: {
   readonly icon: ComponentProps<typeof SymbolView>["name"];
   readonly onPress: () => void;
   readonly variant?: "primary" | "danger";
+  /** A code-shaped name that tap analytics reports, such as `composer.send`. */
+  readonly track?: string;
   // Menu injects onLongPress on Android and onTouchStart/onPress on iOS.
   readonly onLongPress?: PressableProps["onLongPress"];
   readonly onTouchStart?: PressableProps["onTouchStart"];
@@ -306,7 +311,7 @@ export function ComposerActionButton(props: {
       className="size-[44px] shrink-0 items-center justify-center active:opacity-70"
       style={props.size === "large" ? { width: 62 } : undefined}
       disabled={props.disabled}
-      onPress={props.onPress}
+      onPress={trackedPress("button", props.track, props.onPress)}
       onLongPress={props.onLongPress}
       onTouchStart={props.onTouchStart}
     >

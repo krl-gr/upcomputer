@@ -117,6 +117,7 @@ export function ComposerModelControl(props: {
       }
       maxWidth="100%"
       onPress={props.onPress}
+      track="model_picker.open"
     />
   );
 }

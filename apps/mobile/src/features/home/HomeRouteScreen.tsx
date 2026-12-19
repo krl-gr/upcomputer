@@ -54,6 +54,7 @@ import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspace
 import { WorkspaceListEmptyDetail } from "../layout/workspace/WorkspaceListEmptyDetail";
 import { WorkspaceListHeader } from "../layout/workspace/WorkspaceListHeader";
 import { buildHomeListFilterMenuItems, homeListFilterEnvironments } from "./home-list-filter-menu";
+import { trackedPress } from "../observability/uiAnalytics";
 
 export function HomeRouteScreen() {
   const gt = useGT();
@@ -190,11 +191,16 @@ export function HomeRouteScreen() {
     setSelection(effectiveSelection);
   }
 
+  // The first step of pairing a computer, from Home's empty state.
+  const addConnection = trackedPress("button", "connections.add", () =>
+    navigation.navigate("SettingsEnvironmentNew"),
+  );
+
   if (layout.usesSplitView && !nativePrimaryColumn) {
     return (
       <WorkspaceListEmptyDetail
         hasConnections={catalogState.hasConnections}
-        onAddConnection={() => navigation.navigate("SettingsEnvironmentNew")}
+        onAddConnection={addConnection}
         onStartNewTask={startNewTask}
       />
     );
@@ -234,7 +240,7 @@ export function HomeRouteScreen() {
         bulkActions={threadListActions}
         catalogState={catalogState}
         environments={environments}
-        onAddConnection={() => navigation.navigate("SettingsEnvironmentNew")}
+        onAddConnection={addConnection}
         onArchiveThread={archiveThread}
         onDeleteThread={confirmDeleteThread}
         onSettleThread={settleThread}

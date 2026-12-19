@@ -153,6 +153,7 @@ export function PlannerView(props: {
   const toolbar = (
     <TasksToolbar
       createLabel={routines ? gt`New routine` : gt`New task`}
+      createTrack="tasks.create"
       createDisabled={!canEdit}
       onCreate={() =>
         props.environmentId !== null &&
