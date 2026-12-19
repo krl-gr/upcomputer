@@ -292,17 +292,15 @@ export function ConnectionEnvironmentRow(props: {
                 icon="arrow.clockwise"
                 variant="tonal"
                 disabled={!enabled}
-                onPress={trackedPress("button", "connections.reconnect", () =>
-                  props.onReconnect(props.environment.environmentId),
-                )}
+                track="connections.reconnect"
+                onPress={() => props.onReconnect(props.environment.environmentId)}
               />
               <IconButton
                 accessibilityLabel={gt`Remove environment`}
                 icon="trash"
                 variant="danger"
-                onPress={trackedPress("button", "connections.remove", () =>
-                  props.onRemove(props.environment.environmentId),
-                )}
+                track="connections.remove"
+                onPress={() => props.onRemove(props.environment.environmentId)}
               />
             </View>
           ) : (
