@@ -13,6 +13,7 @@ import { useScaledTextRole } from "../../features/settings/appearance/useScaledT
 import { useToolbarLayout } from "./useToolbarLayout";
 import { useControlTheme } from "./useControlTheme";
 import { RoutedFormSheetContext } from "./RoutedFormSheetContext";
+import { trackedPress } from "../../features/observability/uiAnalytics";
 
 export interface AndroidHeaderAction {
   readonly accessibilityLabel: string;
@@ -186,9 +187,10 @@ export function AndroidScreenHeader(props: {
                       destructive: action.destructive,
                     },
                   }))}
-                  onPressAction={({ nativeEvent }) =>
-                    overflowActions[Number(nativeEvent.event)]?.onPress()
-                  }
+                  onPressAction={({ nativeEvent }) => {
+                    const action = overflowActions[Number(nativeEvent.event)];
+                    if (action) trackedPress("menuitem", action.track, action.onPress)();
+                  }}
                 >
                   {(open) => (
                     <IconButton
