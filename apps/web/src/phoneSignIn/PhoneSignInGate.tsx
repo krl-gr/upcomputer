@@ -172,19 +172,24 @@ function SignInPage({
   // One sign-in at a time: the desktop OAuth transport keeps one attempt id per window, so a
   // second method started before the first opens its browser makes both callbacks fail.
   const [pending, setPending] = useState<PhoneSignInMethod | null>(null);
+  // Cancel frees the methods, so it shows only once the pending OAuth attempt's browser is open.
+  const [browserOpen, setBrowserOpen] = useState(false);
   const [failed, setFailed] = useState(false);
 
+  // While Clerk loads, this page may still give way to agent setup (signed in, or no methods),
+  // so the step counts as viewed only once its choices show.
+  const loading = methods === undefined && !signedIn;
   const viewed = useRef(false);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- records a telemetry event once the step has rendered
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- records a telemetry event once the step's choices show
   useEffect(() => {
-    if (viewed.current || environmentId === undefined) return;
+    if (viewed.current || loading || environmentId === undefined) return;
     viewed.current = true;
     recordClientEvent(environmentId, {
       event: "onboarding.step.viewed",
       step: "connection",
       flow: "welcome",
     });
-  }, [environmentId, recordClientEvent]);
+  }, [environmentId, loading, recordClientEvent]);
 
   const leave = (outcome: Outcome) => {
     attemptRef.current += 1;
@@ -207,6 +212,7 @@ function SignInPage({
     const current = ++attemptRef.current;
     const isCurrent = () => current === attemptRef.current;
     setFailed(false);
+    setBrowserOpen(false);
     setPending(method);
     try {
       await signIn(isCurrent);
@@ -227,23 +233,42 @@ function SignInPage({
       clerk.openSignIn(signInModalProps());
       return;
     }
-    // The transport opens the system browser and replaces both URLs with its own callback.
-    // Backing out of the browser sends no callback and the SDK waits minutes for one, so the
-    // step offers Cancel while it waits.
-    await signIn.authenticateWithRedirect({
-      strategy,
-      redirectUrl: window.location.href,
-      redirectUrlComplete: window.location.href,
-      __internal_callbackParams: {
-        // Stay here once signed in: the step shows the phone app's code next.
-        __internal_navigateOnSetActive: async () => {},
-        // A second factor or missing sign-up fields need Clerk's own screens, unless the
-        // person has since skipped, cancelled or started another method.
-        __internal_navigate: async () => {
-          if (isCurrent()) clerk.openSignIn(signInModalProps());
-        },
+    // Backing out of the browser sends no callback and the SDK waits minutes for one, so focus
+    // offers Cancel once the browser has opened, as upstream's step frees its buttons. The
+    // transport opens it in the same task that this attempt's new sign-in gets its redirect URL,
+    // so a fresh id with a URL means the browser is open. Before then Cancel stays hidden.
+    const previousId = signIn.id;
+    const listener = new AbortController();
+    window.addEventListener(
+      "focus",
+      () => {
+        if (!isCurrent()) listener.abort();
+        else if (
+          signIn.id !== previousId &&
+          signIn.firstFactorVerification.externalVerificationRedirectURL
+        ) {
+          setBrowserOpen(true);
+        }
       },
-    });
+      { signal: listener.signal },
+    );
+    // The transport opens the system browser and replaces both URLs with its own callback.
+    await signIn
+      .authenticateWithRedirect({
+        strategy,
+        redirectUrl: window.location.href,
+        redirectUrlComplete: window.location.href,
+        __internal_callbackParams: {
+          // Stay here once signed in: the step shows the phone app's code next.
+          __internal_navigateOnSetActive: async () => {},
+          // A second factor or missing sign-up fields need Clerk's own screens, unless the
+          // person has since skipped, cancelled or started another method.
+          __internal_navigate: async () => {
+            if (isCurrent()) clerk.openSignIn(signInModalProps());
+          },
+        },
+      })
+      .finally(() => listener.abort());
   };
 
   const signInWithPasskey = async (isCurrent: () => boolean) => {
@@ -293,10 +318,15 @@ function SignInPage({
       view={view}
       place={phoneSignInPlace(navigator.platform)}
       onSignIn={signInWith}
-      onCancel={() => {
-        attemptRef.current += 1;
-        setPending(null);
-      }}
+      onCancel={
+        browserOpen
+          ? () => {
+              attemptRef.current += 1;
+              setPending(null);
+              setBrowserOpen(false);
+            }
+          : undefined
+      }
       onSkip={() => leave("skipped")}
       onContinue={() => leave("continued")}
     />

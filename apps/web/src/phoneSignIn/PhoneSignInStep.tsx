@@ -24,8 +24,11 @@ export function PhoneSignInStep({
   readonly view: PhoneSignInView;
   readonly place: PhoneSignInPlace;
   readonly onSignIn: (method: PhoneSignInMethod) => void;
-  /** Gives up on the sign-in the browser holds. */
-  readonly onCancel: () => void;
+  /**
+   * Gives up on the sign-in the browser holds. Undefined until the browser has opened: a second
+   * method started before then makes both sign-ins fail.
+   */
+  readonly onCancel: (() => void) | undefined;
   readonly onSkip: () => void;
   readonly onContinue: () => void;
 }) {
@@ -88,9 +91,11 @@ export function PhoneSignInStep({
                 {view.kind === "waiting" && view.method !== "passkey" ? (
                   <>
                     {m(copy.waiting)}
-                    <InlineButton tone="muted" onClick={onCancel}>
-                      {m(copy.cancel)}
-                    </InlineButton>
+                    {onCancel ? (
+                      <InlineButton tone="muted" onClick={onCancel}>
+                        {m(copy.cancel)}
+                      </InlineButton>
+                    ) : null}
                   </>
                 ) : view.kind === "failed" ? (
                   <span className="text-destructive">{m(copy.failed)}</span>
