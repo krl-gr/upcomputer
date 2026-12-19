@@ -6381,6 +6381,11 @@
   "c3d067503b300cdb": "Vorschläge",
   "ecba5df38e97ffdd": "Projekte",
   "5c9546c1890c92e4": "Einstellungen",
+  "3a737573f19c82a0": "Archivieren",
+  "6cdeb7257ddd7500": [["name"], " ist wieder in Bots"],
+  "84e37cd299352f05": "Der Bot konnte nicht aus dem Archiv geholt werden",
+  "c530e9d76c865f65": [["name"], " archiviert"],
+  "f51bc8958b6e9487": "Du findest ihn unter Einstellungen, Archiv.",
   "12f9d264060c664a": "In Nachrichten",
   "f201ccf0028e4ba8": "Verzeichnisse",
   "21909c9df33e218b": "Aktionen",
@@ -8548,6 +8553,32 @@
   ],
   "5c08b15651d839e7": [["shortcut"], " zum Rückgängigmachen"],
   "c9d86f68f5e2e61f": "Rückgängig",
+  "7a0c249a538b8bf9": "Der Bot konnte nicht archiviert werden",
+  "22543822718d44fa": [["name"], " archivieren?"],
+  "edc2796b8e657e4b": [
+    ["name"],
+    " hat ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [0, " offene Aufgabe. Sie wartet"],
+        "other": [0, " offene Aufgaben. Sie warten"]
+      }
+    ],
+    ", bis du den Bot aus dem Archiv holst."
+  ],
+  "58055ee149530ee7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [0, " offene Aufgabe wartet"],
+        "other": [0, " offene Aufgaben warten"]
+      }
+    ]
+  ],
+  "83676f698f25d60f": [["name"], " aus dem Archiv holen"],
   "5516c7d05e9e9565": [["summary"], ", ", ["label"]],
   "1cb8a5dbdef2d085": [
     "Die Zwischenablage-API ist beim Kopieren von ",
@@ -9486,6 +9517,12 @@
   "6df4c22a9ae17336": "Nutzung verwalten",
   "afdcf9a76edcdcff": [["additions"], " Hinzufügungen, ", ["deletions"], " Löschungen"],
   "4c363d865e9f082e": "Projekt wählen",
+  "4db4a079b85ec56c": "Archivieren und entfernen",
+  "cbf2598196f8629e": "Bot aus dem Archiv holen",
+  "acec669c9e577c7a": "Holt ihn unverändert zurück in Bots. Seine wartenden Aufgaben starten wieder.",
+  "bc55ac26b7b282bf": "Bot archivieren",
+  "6856bcddeba85584": "Blendet ihn in Bots, in Bot-Auswahlen und bei @ aus. Chat, Gedächtnis und Aufgaben bleiben, und du kannst ihn unter Einstellungen, Archiv zurückholen.",
+  "29d7a61e2e11efdc": "Archivieren",
   "348af08b0abfeedd": "Projekt hinzufügen",
   "1bbfd30a652f7e0f": "oder ohne Projekt starten",
   "f003a9f95602d5f5": [
@@ -15340,6 +15377,11 @@
   "f0e943bdf993c7da": "Über sein Menü in der Seitenleiste.",
   "96e36e0333af5535": "Erledigte Threads",
   "ce399c8daf2eb57c": "Aus „Erledigt“ entfernt.",
+  "7d0d9cf7792e851a": "Einen Bot archivieren",
+  "c751304e0d1b2540": "Über sein Menü oder seine Einstellungen.",
+  "170ec56b36691f3a": "Der Bot konnte nicht gelöscht werden",
+  "01fb3507bca7ba69": [["name"], " ist archiviert"],
+  "8eee3ff951a09b48": "Er beginnt keine neue Arbeit, und seine Aufgaben warten.",
   "5792186af998d39a": [
     "Archiviert ",
     {
@@ -20095,6 +20137,9 @@
     " nicht mehr verwenden; die Datei bleibt auf der Festplatte"
   ],
   "d810ec7c6078968a": [["name"], " löschen"],
+  "3e69ed8dbf96136f": "Löschen",
+  "2ead7fb0632afe31": "Nichts archiviert",
+  "912304b1a824b7b7": "Archivierte Threads und Bots bleiben hier, bis du sie zurückholst.",
   "929573e3cfc82ae9": "Es kann immer nur ein Modell gleichzeitig heruntergeladen oder geändert werden. Warten Sie, bis der aktuelle Vorgang abgeschlossen ist, und versuchen Sie es dann erneut.",
   "07eef13e9bd59a25": "Wörter hinzufügen, durch Kommas getrennt",
   "79bd76f73cb78738": ["Ein Wort oder eine Phrase zu ", ["label"], " hinzufügen"],
@@ -20594,6 +20639,8 @@
   "f1d6eafab620f7a8": "neu 1password tresor op cli konto",
   "3ef2f40a87c9dfca": "Archivierte Threads",
   "bdf0ae3b21ae39bf": "wiederherstellen wieder öffnen gelöscht verlauf projekte",
+  "1844d356119506c4": "Archivierte Bots",
+  "a0dc606b14a9ea28": "aus dem archiv holen wiederherstellen ausgeblendet bots assistenten",
   "848e3a957d60d93d": "Gib dem Host eine Bezeichnung.",
   "86b5603ea9b67297": "Gib den Origin des Gateways ein, etwa https://gateway.example.ts.net:4700.",
   "95cd621651262be3": "Halte die Limits innerhalb der angezeigten Bereiche.",
@@ -23253,7 +23300,6 @@
   "6f8c205c6a41e1a5": "Richte zuerst einen Anbieter ein",
   "1ba4cee176c6e66f": "Für den Chat des Bots und seine Hintergrundaufgaben.",
   "835a454213c2538d": "Wo der Bot arbeitet. Sein Chat zieht mit um, sein Gedächtnis bleibt gleich.",
-  "674ebd5c53a27281": "Entfernen",
   "f6de0286167d68d8": "Bot entfernen",
   "12109d67008255cc": "Löscht sein Gedächtnis. Sein Chat kehrt zu Threads zurück.",
   "de06c8dfafd17b7b": "Entfernen",
@@ -23618,6 +23664,8 @@
   "5769b508b01f34ac": "Keine Läufe",
   "0325345a208bc875": "Aktiv",
   "512c0fd8ae5f4b68": "Archiviert",
+  "9a1382501c426f5e": "Dieser Bot ist archiviert",
+  "0388e73052e0eecd": "Er ist in Bots ausgeblendet und beginnt keine neue Arbeit. Chat, Gedächtnis und Aufgaben bleiben, wie sie sind.",
   "e0d4e7346479df3b": "Aktiv und archiviert",
   "a400c4040bb2a105": "Genehmigung",
   "40f9d6c3ac8b2998": "Wird abgeschlossen",
