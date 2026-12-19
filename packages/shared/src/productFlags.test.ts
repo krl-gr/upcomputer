@@ -71,9 +71,10 @@ describe("product flags", () => {
 
   it("filters settings search items and right-panel launchers by flag", () => {
     expect(isProductSettingsSearchItemShown(UPCOMPUTER_PRODUCT_FLAGS, "terminal-font")).toBe(true);
-    for (const id of ["mobile-app", "keep-threads-with-pull-requests"]) {
-      expect(isProductSettingsSearchItemShown(UPCOMPUTER_PRODUCT_FLAGS, id)).toBe(false);
-    }
+    expect(
+      isProductSettingsSearchItemShown(UPCOMPUTER_PRODUCT_FLAGS, "keep-threads-with-pull-requests"),
+    ).toBe(false);
+    expect(isProductSettingsSearchItemShown(UPCOMPUTER_PRODUCT_FLAGS, "mobile-app")).toBe(true);
     expect(isProductSettingsSearchItemShown(UPCOMPUTER_PRODUCT_FLAGS, "device-hub")).toBe(true);
     expect(
       isProductSettingsSearchItemShown(UPCOMPUTER_PRODUCT_FLAGS, "keybinding-terminal.toggle"),
