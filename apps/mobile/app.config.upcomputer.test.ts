@@ -1,3 +1,5 @@
+import * as NodeFS from "node:fs";
+
 import { afterEach, expect, it, vi } from "vite-plus/test";
 
 // Keep config parsing independent of local env files and build credentials.
@@ -101,9 +103,26 @@ it.each([
     expect(pluginOptions("expo-notifications")?.icon).toBe(
       "./assets/upcomputer/android-notification-icon.png",
     );
+    // The Android splash is the arrow in the variant's colour, and the name as the branding image.
     expect(pluginOptions("expo-splash-screen")?.android).toMatchObject({
+      backgroundColor: "#FCFCFC",
       image: `./assets/upcomputer/android-splash-icon${art}.png`,
+      dark: {
+        backgroundColor: "#0A0A0A",
+        image: `./assets/upcomputer/android-splash-icon${art || "-dark"}.png`,
+      },
     });
+    const pluginNames = config.plugins?.map((plugin) =>
+      Array.isArray(plugin) ? plugin[0] : plugin,
+    );
+    // It must come before expo-splash-screen, which rewrites the splash style.
+    expect(pluginNames?.indexOf("./plugins/withUpcomputerAndroidSplashBranding.cjs")).toBe(
+      (pluginNames?.indexOf("expo-splash-screen") ?? 0) - 1,
+    );
+    const ourAssets = JSON.stringify(config).match(/\.\/assets\/upcomputer\/[^"]+/g) ?? [];
+    expect(
+      ourAssets.filter((asset) => !NodeFS.existsSync(new URL(asset, import.meta.url))),
+    ).toEqual([]);
     expect(pluginOptions("expo-splash-screen")?.ios).toMatchObject({
       image: "./assets/upcomputer/ios-splash.png",
       dark: { image: "./assets/upcomputer/ios-splash.png" },

@@ -36,6 +36,7 @@ const ANDROID_VARIANT_ASSETS: Record<
     readonly background: string;
     readonly backgroundColor: string;
     readonly splashIcon: string;
+    readonly splashIconDark: string;
   }
 > = {
   development: {
@@ -43,18 +44,21 @@ const ANDROID_VARIANT_ASSETS: Record<
     background: "./assets/upcomputer/android-icon-background-dev.png",
     backgroundColor: "#347FF8",
     splashIcon: "./assets/upcomputer/android-splash-icon-dev.png",
+    splashIconDark: "./assets/upcomputer/android-splash-icon-dev.png",
   },
   preview: {
     foreground: "./assets/upcomputer/android-icon-foreground-white.png",
     background: "./assets/upcomputer/android-icon-background-preview.png",
     backgroundColor: "#6E5BD3",
     splashIcon: "./assets/upcomputer/android-splash-icon-preview.png",
+    splashIconDark: "./assets/upcomputer/android-splash-icon-preview.png",
   },
   production: {
     foreground: "./assets/upcomputer/android-icon-foreground.png",
     background: "./assets/upcomputer/android-icon-background.png",
     backgroundColor: "#F7F7F7",
     splashIcon: "./assets/upcomputer/android-splash-icon.png",
+    splashIconDark: "./assets/upcomputer/android-splash-icon-dark.png",
   },
 };
 
@@ -98,6 +102,17 @@ function androidSelfUpdatePermissions(
 
 type Plugin = NonNullable<ExpoConfig["plugins"]>[number];
 
+// The Android launch splash: the app's page colour, the icon's arrow alone, and the name at the
+// bottom. The name is Android's branding image, which our own plugin adds.
+const ANDROID_SPLASH_BACKGROUND = { light: "#FCFCFC", dark: "#0A0A0A" } as const;
+const ANDROID_SPLASH_BRANDING_PLUGIN: Plugin = [
+  "./plugins/withUpcomputerAndroidSplashBranding.cjs",
+  {
+    image: "./assets/upcomputer/android-splash-branding.png",
+    darkImage: "./assets/upcomputer/android-splash-branding-dark.png",
+  },
+];
+
 const IOS_SPLASH_IMAGE = "./assets/upcomputer/ios-splash.png";
 
 // Our Clerk instance has no Apple sign-in.
@@ -123,14 +138,15 @@ function pluginOptions(variant: AppVariant): Record<string, Record<string, unkno
     "expo-secure-store": {
       faceIDPermission: "Allow Up.computer to access your Face ID biometric data.",
     },
-    // Android 12+ masks the middle two thirds of the 288dp canvas, like a launcher icon.
+    // The Android images are the full 288dp canvas, with the arrow at 64dp in the middle.
     // On iOS the Welcome animation starts from the launch image, so ours keeps upstream's
     // 640 x 380 frame with the disc where Welcome draws its mark, on a plain background.
     "expo-splash-screen": {
       android: {
+        backgroundColor: ANDROID_SPLASH_BACKGROUND.light,
         image: android.splashIcon,
         imageWidth: 288,
-        dark: { image: android.splashIcon },
+        dark: { backgroundColor: ANDROID_SPLASH_BACKGROUND.dark, image: android.splashIconDark },
       },
       ios: {
         image: IOS_SPLASH_IMAGE,
@@ -142,16 +158,21 @@ function pluginOptions(variant: AppVariant): Record<string, Record<string, unkno
   };
 }
 
+// Mods run in reverse plugin order, and expo-splash-screen rewrites the whole splash style, so
+// the branding plugin sits right before it.
 function withPluginOptions(
   plugin: Plugin,
   options: Record<string, Record<string, unknown>>,
-): Plugin {
+): ReadonlyArray<Plugin> {
   const [name, upstream] = (Array.isArray(plugin) ? plugin : [plugin]) as [
     string,
     Record<string, unknown> | undefined,
   ];
   const overrides = options[name];
-  return overrides ? [name, { ...upstream, ...overrides }] : plugin;
+  const configured: Plugin = overrides ? [name, { ...upstream, ...overrides }] : plugin;
+  return name === "expo-splash-screen"
+    ? [ANDROID_SPLASH_BRANDING_PLUGIN, configured]
+    : [configured];
 }
 
 export function applyUpcomputerAppConfig(
@@ -207,7 +228,7 @@ export function applyUpcomputerAppConfig(
         monochromeImage: ANDROID_SHARED_ASSETS.monochrome,
       },
     },
-    plugins: branded.plugins?.map((plugin) => withPluginOptions(plugin, options)),
+    plugins: branded.plugins?.flatMap((plugin) => withPluginOptions(plugin, options)),
     extra: { ...branded.extra, eas },
   };
 }
