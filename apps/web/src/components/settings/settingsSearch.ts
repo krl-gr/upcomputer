@@ -1864,6 +1864,12 @@ export const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/archived",
     searchTerms: [msg("restore reopen deleted history projects")],
   },
+  {
+    id: "archived-bots",
+    title: msg("Archived bots"),
+    to: "/settings/archived",
+    searchTerms: [msg("unarchive restore hidden bots assistants")],
+  },
 ] as const satisfies ReadonlyArray<SettingsSearchItem>;
 
 export type SettingsSearchItemId = (typeof SETTINGS_SEARCH_ITEMS)[number]["id"];

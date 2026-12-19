@@ -19,10 +19,6 @@ import {
 } from "../environmentApi.ts";
 import { readShownBots, subscribeBots } from "./botData.tsx";
 
-// Not from botArchive.tsx: the composer loads this module without the bots UI.
-const notArchived = (bot: { readonly agent: { readonly archivedAt: string | null } }) =>
-  bot.agent.archivedAt === null;
-
 export { addressableBots };
 
 /**
@@ -70,10 +66,7 @@ export function botComposerRecipients({
   ) {
     return [];
   }
-  return addressableBots(
-    (readShownBots(environmentId) ?? []).filter(notArchived),
-    threadId,
-  ).map((bot) => ({
+  return addressableBots(readShownBots(environmentId) ?? [], threadId).map((bot) => ({
     id: bot.agent.id,
     name: bot.agent.name,
     description: msg("Ask this bot here"),

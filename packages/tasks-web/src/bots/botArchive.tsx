@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ArchiveIcon, ArchiveX, BotIcon, Trash2Icon } from "lucide-react";
+import { ArchiveIcon, ArchiveX, BotIcon, CheckCheckIcon, Trash2Icon } from "lucide-react";
 import { n as gtN, part, plural, useGT } from "gt-react";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { EnvironmentId } from "@t3tools/contracts";
+import { isBotArchived } from "@t3tools/tasks-client/bots/bots";
 import { BOTS_RPC_METHODS, type Bot } from "@t3tools/tasks-contracts/v1";
-import { statusGroupKey } from "@t3tools/tasks-client/taskStatusGroups";
 import {
   AlertDialog,
   AlertDialogClose,
@@ -24,17 +24,18 @@ import {
   SettingsSection,
 } from "../../../../apps/web/src/components/settings/settingsLayout.tsx";
 import { useSearchableSetting } from "../../../../apps/web/src/components/settings/settingsSearch.ts";
+import { useSettingsScope } from "../../../../apps/web/src/components/settings/SettingsScopeContext.tsx";
 import {
   PageEmptyState,
   PageEmptyTile,
   PageEmptyTiles,
 } from "../../../../apps/web/src/components/PageEmptyState.tsx";
 import { useExperimentalFeatureRpcPermission } from "../../../../apps/web/src/extensionApi.ts";
-import { useThreadComposerNotice } from "../../../../apps/web/src/threadComposerNotices/threadComposerNotices.ts";
+import type { ExperimentalWebArchiveSectionProps } from "../../../../apps/web/src/product/WebFeature.ts";
+import { showThreadComposerNotices } from "../../../../apps/web/src/threadComposerNotices/threadComposerNotices.ts";
 import { useComputerName } from "../../../../apps/web/src/sidebarComputers/useSidebarComputers.ts";
-import { readTasksWebAccess, readTasksWebClient } from "../environmentApi.ts";
-import { setAgentArchived } from "../ui/agentUpsert.ts";
-import { BotAvatar, botsChanged, useBotSectionLists } from "./botData.tsx";
+import { readTasksWebClient } from "../environmentApi.ts";
+import { BotAvatar, botsChanged, useBotSectionLists, useBots } from "./botData.tsx";
 
 /*
  * Archiving a bot: it leaves the Bots section, the bot pickers and the composer's `@`, and
@@ -42,28 +43,14 @@ import { BotAvatar, botsChanged, useBotSectionLists } from "./botData.tsx";
  * Settings, Archive, next to archived threads.
  */
 
-export const isBotArchived = (bot: Pick<Bot, "agent">) => bot.agent.archivedAt !== null;
-
-/** The bots a list offers: every bot that is not archived. */
-export const activeBots = <B extends Pick<Bot, "agent">>(bots: ReadonlyArray<B>) =>
-  bots.filter((bot) => !isBotArchived(bot));
-
-const CLOSED_STATUSES = new Set(["done", "cancelled"]);
-
-/** How many of the bot's own tasks are still open: they wait while it is archived. */
-export async function openBotTaskCount(environmentId: EnvironmentId, bot: Pick<Bot, "agent">) {
-  if (!readTasksWebAccess(environmentId).canReadTasks) return 0;
-  const { counts } = await readTasksWebClient(environmentId).tasks.statusCounts({
-    tags: [`bot:${bot.agent.id}`],
-  });
-  return counts.reduce(
-    (sum, { status, count }) => (CLOSED_STATUSES.has(statusGroupKey(status)) ? sum : sum + count),
-    0,
-  );
+/** How many of the bot's open tasks would wait, read fresh: task edits do not refresh bot lists. */
+async function openBotTaskCount(environmentId: EnvironmentId, bot: Bot) {
+  const bots = await readTasksWebClient(environmentId).bots.list({});
+  return bots.find((item) => item.agent.id === bot.agent.id)?.openTaskCount ?? 0;
 }
 
 async function setBotArchived(environmentId: EnvironmentId, bot: Bot, archived: boolean) {
-  await setAgentArchived(readTasksWebClient(environmentId), bot.agent, archived);
+  await readTasksWebClient(environmentId).bots.setArchived({ agentId: bot.agent.id, archived });
   botsChanged();
 }
 
@@ -129,7 +116,7 @@ export function useBotArchive() {
 }
 
 /** Asks before archiving a bot that has open tasks; `openTasks` null keeps it closed. */
-export function ArchiveBotDialog({
+function ArchiveBotDialog({
   name,
   openTasks,
   onCancel,
@@ -157,7 +144,9 @@ export function ArchiveBotDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogClose render={<Button variant="outline" />}>{gt`Cancel`}</AlertDialogClose>
-          <Button onClick={onArchive}>{gt({ context: "button that archives a bot" })`Archive`}</Button>
+          <Button onClick={onArchive}>{gt({
+            context: "button that archives a bot",
+          })`Archive`}</Button>
         </AlertDialogFooter>
       </AlertDialogPopup>
     </AlertDialog>
@@ -203,10 +192,9 @@ function DeleteBotDialog({
 }
 
 /** One archived bot in Settings, Archive: its face and name, and the two actions a thread row has. */
-export function ArchivedBotRow({
+function ArchivedBotRow({
   environmentId,
   bot,
-  openTasks,
   showComputer,
   disabled,
   onUnarchive,
@@ -214,8 +202,6 @@ export function ArchivedBotRow({
 }: {
   readonly environmentId: EnvironmentId;
   readonly bot: Bot;
-  /** Null until counted. */
-  readonly openTasks: number | null;
   readonly showComputer: boolean;
   readonly disabled: boolean;
   readonly onUnarchive: () => void;
@@ -233,7 +219,8 @@ export function ArchivedBotRow({
       </span>,
     );
   }
-  if (openTasks !== null && openTasks > 0) {
+  const openTasks = bot.openTaskCount ?? 0;
+  if (openTasks > 0) {
     details.push(
       gt`${plural({ count: openTasks }, { one: part`${gtN} open task waiting`, other: part`${gtN} open tasks waiting` })}`,
     );
@@ -306,41 +293,31 @@ interface ArchivedBot {
 
 const botKey = ({ environmentId, bot }: ArchivedBot) => `${environmentId}\t${bot.agent.id}`;
 
-/** The newest archive first, as the archived threads below it are ordered. */
-function archivedBotsOf(lists: ReturnType<typeof useBotSectionLists>): ReadonlyArray<ArchivedBot> {
+/** The archived bots in the page's scope, newest archive first, as the threads below them. */
+function useArchivedBots(): ReadonlyArray<ArchivedBot> {
+  const { scope } = useSettingsScope();
+  const lists = useBotSectionLists(scope.environmentIds);
+  const projects =
+    scope.kind === "project" || scope.kind === "checkout"
+      ? new Set(scope.members.map((member) => `${member.environmentId}:${member.id}`))
+      : null;
   return lists
     .flatMap(({ environmentId, bots }) =>
-      bots.filter(isBotArchived).map((bot) => ({ environmentId, bot })),
+      bots
+        .filter(
+          (bot) =>
+            isBotArchived(bot) &&
+            (projects === null || projects.has(`${environmentId}:${bot.projectId}`)),
+        )
+        .map((bot) => ({ environmentId, bot })),
     )
     .toSorted((left, right) =>
       (right.bot.agent.archivedAt ?? "").localeCompare(left.bot.agent.archivedAt ?? ""),
     );
 }
 
-/** Each archived bot's open task count, counted once per bot while the page is open. */
-function useOpenTaskCounts(bots: ReadonlyArray<ArchivedBot>) {
-  const [counts, setCounts] = useState<Readonly<Record<string, number>>>({});
-  const keys = bots.map(botKey).join("\n");
-  useEffect(() => {
-    let disposed = false;
-    for (const entry of bots) {
-      void openBotTaskCount(entry.environmentId, entry.bot).then(
-        (count) => {
-          if (!disposed) setCounts((current) => ({ ...current, [botKey(entry)]: count }));
-        },
-        () => {},
-      );
-    }
-    return () => {
-      disposed = true;
-    };
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- the keys stand for the bots listed
-  }, [keys]);
-  return counts;
-}
-
-/** The Archive page with nothing in it: threads and bots, each with where to archive one. */
-export function ArchiveEmptyState() {
+/** The Archive page with nothing in it: where threads and bots come from. */
+function ArchiveEmptyState() {
   const gt = useGT();
   const searchableSetting = useSearchableSetting();
   return (
@@ -356,11 +333,16 @@ export function ArchiveEmptyState() {
         title={gt`Nothing archived`}
         description={gt`Archived threads and bots stay here until you bring them back.`}
       >
-        <PageEmptyTiles>
+        <PageEmptyTiles wide>
           <PageEmptyTile
             icon={<ArchiveIcon />}
             title={gt`Archive a thread`}
             description={gt`From its menu in the sidebar.`}
+          />
+          <PageEmptyTile
+            icon={<CheckCheckIcon />}
+            title={gt`Settled threads`}
+            description={gt`Cleared from Settled.`}
           />
           <PageEmptyTile
             icon={<BotIcon />}
@@ -374,37 +356,35 @@ export function ArchiveEmptyState() {
 }
 
 /**
- * Settings, Archive: the archived bots of the scope's computers, above the archived threads.
- * `fallback` is the page's own empty state, given when no thread is archived; with no bot
- * archived either, the page shows the empty state that names both.
+ * Settings, Archive: the archived bots in the page's scope, above the archived threads. With
+ * no thread archived either, the page's empty state.
  */
-export function ArchivedBotsSection({
-  environmentIds,
-  fallback = null,
-}: {
-  readonly environmentIds: ReadonlyArray<EnvironmentId>;
-  readonly fallback?: ReactNode;
-}) {
+export function ArchivedBotsSection({ threadsEmpty }: ExperimentalWebArchiveSectionProps) {
   const gt = useGT();
-  const bots = archivedBotsOf(useBotSectionLists(environmentIds));
-  const counts = useOpenTaskCounts(bots);
+  const searchableSetting = useSearchableSetting();
+  const bots = useArchivedBots();
   const { unarchive } = useBotArchive();
   const [removal, setRemoval] = useState<(ArchivedBot & { readonly memories: number }) | null>(
     null,
   );
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- task edits do not refresh bot lists, so the open task counts are read again when the page opens
+  useEffect(() => botsChanged(), []);
   const fail = (title: string, error: unknown) =>
     toastManager.add({ type: "error", title, description: errorToastDescription(error) });
-  if (bots.length === 0) return fallback === null ? null : <ArchiveEmptyState />;
+  if (bots.length === 0) return threadsEmpty ? <ArchiveEmptyState /> : null;
   const showComputer = new Set(bots.map((entry) => entry.environmentId)).size > 1;
   return (
     <>
-      <SettingsSection title={gt`Bots`} data-archived-bots="">
+      <SettingsSection
+        id={searchableSetting("archived-bots").id}
+        title={gt`Bots`}
+        data-archived-bots=""
+      >
         <div className="*:not-first:border-t *:not-first:border-border/50">
           {bots.map((entry) => (
             <ArchivedBotControls
               key={botKey(entry)}
               entry={entry}
-              openTasks={counts[botKey(entry)] ?? null}
               showComputer={showComputer}
               onUnarchive={() => unarchive(entry.environmentId, entry.bot)}
               onDelete={() => {
@@ -441,12 +421,14 @@ function ArchivedBotControls({
   ...row
 }: {
   readonly entry: ArchivedBot;
-  readonly openTasks: number | null;
   readonly showComputer: boolean;
   readonly onUnarchive: () => void;
   readonly onDelete: () => void;
 }) {
-  const canWrite = useExperimentalFeatureRpcPermission(entry.environmentId, BOTS_RPC_METHODS.save);
+  const canWrite = useExperimentalFeatureRpcPermission(
+    entry.environmentId,
+    BOTS_RPC_METHODS.setArchived,
+  );
   return (
     <ArchivedBotRow
       environmentId={entry.environmentId}
@@ -457,36 +439,65 @@ function ArchivedBotControls({
   );
 }
 
-/**
- * Over the composer of an archived bot's chat, which a link or search can still open: says
- * so and offers the way back. Publishes nothing for any other chat.
- */
-export function useArchivedBotChatNotice(environmentId: EnvironmentId, bot: Bot | undefined) {
+/** The archived bot's name in its chat's notice, read live so a rename shows. */
+function ArchivedBotNoticeTitle(props: {
+  readonly environmentId: EnvironmentId;
+  readonly agentId: string;
+}) {
+  const gt = useGT();
+  const name = useBots(props.environmentId).bots.find((bot) => bot.agent.id === props.agentId)
+    ?.agent.name;
+  return name === undefined ? gt`This bot is archived` : gt`${{ name }} is archived`;
+}
+
+function ArchivedBotNoticeText() {
+  const gt = useGT();
+  return gt`It starts no new work, and its tasks wait.`;
+}
+
+function ArchivedBotNoticeUnarchive(props: {
+  readonly environmentId: EnvironmentId;
+  readonly agentId: string;
+}) {
   const gt = useGT();
   const { unarchive } = useBotArchive();
-  const canWrite = useExperimentalFeatureRpcPermission(environmentId, BOTS_RPC_METHODS.save);
-  const archived = bot !== undefined && isBotArchived(bot);
-  useThreadComposerNotice(
-    archived ? scopedThreadKey(scopeThreadRef(environmentId, bot.threadId)) : null,
-    archived
-      ? {
-          id: `bot-archived:${bot.agent.id}`,
-          variant: "default",
-          icon: <ArchiveIcon />,
-          title: gt`${{ name: bot.agent.name }} is archived`,
-          description: gt`It starts no new work, and its tasks wait.`,
-          actions: (
-            <Button
-              size="xs"
-              variant="outline"
-              disabled={!canWrite}
-              onClick={() => unarchive(environmentId, bot)}
-            >
-              {gt`Unarchive`}
-            </Button>
-          ),
-        }
-      : null,
-    archived ? `${bot.agent.name}\n${canWrite}` : "",
+  const canWrite = useExperimentalFeatureRpcPermission(
+    props.environmentId,
+    BOTS_RPC_METHODS.setArchived,
   );
+  const bot = useBots(props.environmentId).bots.find((item) => item.agent.id === props.agentId);
+  return (
+    <Button
+      size="xs"
+      variant="outline"
+      disabled={!canWrite || bot === undefined}
+      onClick={() => bot && unarchive(props.environmentId, bot)}
+    >
+      {gt`Unarchive`}
+    </Button>
+  );
+}
+
+/**
+ * Over the composer of an archived bot's chat, which a link or search can still open: says
+ * so and offers the way back. The chat still answers what is typed there.
+ */
+export function useArchivedBotChatNotice(environmentId: EnvironmentId, bot: Bot | undefined) {
+  const archived = bot !== undefined && isBotArchived(bot);
+  const threadKey = archived ? scopedThreadKey(scopeThreadRef(environmentId, bot.threadId)) : null;
+  const agentId = bot?.agent.id ?? null;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- holds the notice in the store the chat's composer reads while this chat is open
+  useEffect(() => {
+    if (threadKey === null || agentId === null) return;
+    return showThreadComposerNotices(threadKey, [
+      {
+        id: `bot-archived:${agentId}`,
+        variant: "default",
+        icon: <ArchiveIcon />,
+        title: <ArchivedBotNoticeTitle environmentId={environmentId} agentId={agentId} />,
+        description: <ArchivedBotNoticeText />,
+        actions: <ArchivedBotNoticeUnarchive environmentId={environmentId} agentId={agentId} />,
+      },
+    ]);
+  }, [threadKey, environmentId, agentId]);
 }

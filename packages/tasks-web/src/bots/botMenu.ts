@@ -42,7 +42,7 @@ export type BotRowMenuEntry = "settings" | "tasks" | "archive";
  */
 export function botRowMenuEntries(
   canReadTasks: boolean,
-  canArchive = false,
+  canArchive: boolean,
 ): ReadonlyArray<BotRowMenuEntry> {
   return [
     ...(canReadTasks ? (["tasks"] as const) : []),

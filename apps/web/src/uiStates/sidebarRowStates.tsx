@@ -69,6 +69,7 @@ export function botState(
               active={options.active ?? false}
               onOpen={noop}
               onSettings={noop}
+              onArchive={noop}
             />
           </SidebarMenuItem>
         </SidebarMenu>

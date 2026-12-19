@@ -106,7 +106,8 @@ import {
   DEFAULT_BOT_INSTRUCTIONS,
   randomBotAppearance,
 } from "@t3tools/tasks-client/bots/botForm";
-import { isBotArchived, useBotArchive } from "./botArchive.tsx";
+import { isBotArchived } from "@t3tools/tasks-client/bots/bots";
+import { useBotArchive } from "./botArchive.tsx";
 import { useAutosave } from "./botAutosave.ts";
 import {
   botsChanged,
@@ -657,7 +658,9 @@ function BotForm({
               onMemoryModeChange={setMemoryMode}
             />
             <SettingsSection
-              title={gt({ context: "settings section that archives or removes a bot" })`Archive and remove`}
+              title={gt({
+                context: "settings section that archives or removes a bot",
+              })`Archive and remove`}
               data-bot-archive-section=""
             >
               {archived ? (

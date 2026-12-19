@@ -164,14 +164,17 @@ export function ProductThreadRowAccessory(props: ExperimentalWebThreadRowAccesso
   return threadRowAccessoryElement(WEB_PRODUCT, props);
 }
 
-/** Each feature's archived items above the archived threads; the last one renders the fallback. */
+/** Whether a feature lists archived items in Settings, Archive; it then draws the empty page. */
+export const PRODUCT_ARCHIVE_SECTIONS = WEB_PRODUCT.features.some(
+  (feature) => feature.archiveSection,
+);
+
+/** Each feature's archived items, above the archived threads. */
 export function ProductArchiveSections(props: ExperimentalWebArchiveSectionProps) {
-  return WEB_PRODUCT.features.reduceRight<ReactNode>(
-    (fallback, feature) =>
-      feature.archiveSection
-        ? createElement(feature.archiveSection, { ...props, fallback, key: feature.id })
-        : fallback,
-    props.fallback,
+  return WEB_PRODUCT.features.flatMap((feature) =>
+    feature.archiveSection
+      ? [createElement(feature.archiveSection, { ...props, key: feature.id })]
+      : [],
   );
 }
 

@@ -101,10 +101,10 @@ const LazyArchivedBots = lazy(() =>
   import("./bots/botArchive.tsx").then((module) => ({ default: module.ArchivedBotsSection })),
 );
 
-/** Archived bots in Settings, Archive; the page's empty state shows until they have loaded. */
+/** Archived bots in Settings, Archive, and the page's empty state. */
 function ArchivedBots(props: ExperimentalWebArchiveSectionProps) {
   return (
-    <Suspense fallback={props.fallback}>
+    <Suspense fallback={null}>
       <LazyArchivedBots {...props} />
     </Suspense>
   );

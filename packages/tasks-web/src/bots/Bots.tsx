@@ -108,7 +108,8 @@ import {
   TaskThreadTasksButton,
   TaskThreadTasksSubmenu,
 } from "../ui/TaskThreadRunCounts.tsx";
-import { activeBots, useArchivedBotChatNotice, useBotArchive } from "./botArchive.tsx";
+import { activeBots } from "@t3tools/tasks-client/bots/bots";
+import { useArchivedBotChatNotice, useBotArchive } from "./botArchive.tsx";
 import { botRowMenuEntries } from "./botMenu.ts";
 import { BOTS_ORDER_STORAGE_KEY, botOrderKey, moveBotInOrder, orderBots } from "./botOrder.ts";
 import { botsInProjectScope } from "./botProjectScope.ts";
@@ -127,7 +128,6 @@ import {
 } from "./botData.tsx";
 
 export { BOTS_ORDER_STORAGE_KEY, botOrderKey };
-export { ArchiveBotDialog, ArchivedBotRow, ArchivedBotsSection } from "./botArchive.tsx";
 
 /**
  * The bot lists the one Bots section merges: this computer first, then each connected one, as
@@ -449,8 +449,7 @@ function SortableBotItem(props: { readonly id: string; readonly children: ReactN
  * A bot's sidebar row from the compact thread row's parts: face (its state, which the name's
  * tooltip says), name, run counts, and settings where a thread row has "…". A chat with tasks
  * but no counts offers its tasks menu from an icon next to settings. Double-click renames it.
- * A right-click offers tasks, settings and archive, which the compact sidebar shows no button
- * for.
+ * Right-click offers tasks, settings and Archive, which the compact sidebar has no buttons for.
  */
 export function BotRow({
   environmentId,
@@ -480,11 +479,11 @@ export function BotRow({
   const [renaming, setRenaming] = useState<string | null>(null);
   const [tasksMenuOpen, setTasksMenuOpen] = useState(false);
   useTasksWebAccessRevision();
-  const canArchive = useExperimentalFeatureRpcPermission(environmentId, BOTS_RPC_METHODS.save);
-  const menuEntries = botRowMenuEntries(
-    readTasksWebAccess(environmentId).canReadTasks,
-    canArchive,
+  const canArchive = useExperimentalFeatureRpcPermission(
+    environmentId,
+    BOTS_RPC_METHODS.setArchived,
   );
+  const menuEntries = botRowMenuEntries(readTasksWebAccess(environmentId).canReadTasks, canArchive);
   const renameDone = useRef(false);
   const commitRename = (title: string) => {
     renameDone.current = true;

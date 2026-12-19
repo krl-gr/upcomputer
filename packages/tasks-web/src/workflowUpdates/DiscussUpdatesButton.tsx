@@ -1,5 +1,6 @@
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentId } from "@t3tools/contracts";
+import { activeBots } from "@t3tools/tasks-client/bots/bots";
 import {
   instructionUpdatesBrief,
   instructionUpdatesBriefName,
@@ -78,7 +79,7 @@ export function DiscussUpdatesButton({
   const gt = useGT();
   const navigate = useNavigate();
   const [list] = useBotSectionLists([environmentId]);
-  const bots = list?.bots ?? [];
+  const bots = activeBots(list?.bots ?? []);
   const projects = useProjects();
   const { defaultProjectRef, handleNewThread } = useHandleNewThread();
   const ask =

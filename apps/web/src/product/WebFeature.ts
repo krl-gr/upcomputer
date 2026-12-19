@@ -141,10 +141,8 @@ export interface ExperimentalWebThreadRowAccessoryProps extends ExperimentalWebT
 }
 
 export interface ExperimentalWebArchiveSectionProps {
-  /** The computers the Archive page's scope covers. */
-  readonly environmentIds: ReadonlyArray<EnvironmentId>;
-  /** The page's empty state when no thread is archived. Render it when there is nothing to list. */
-  readonly fallback: ReactNode;
+  /** No thread is archived in the page's scope, so the page shows the section's own empty state. */
+  readonly threadsEmpty: boolean;
 }
 
 export interface ExperimentalWebRightPanelSurfaceProps {
@@ -212,7 +210,10 @@ export interface ExperimentalWebFeatureContribution {
   /** Renders timeline cards for the declared notification source kinds. */
   readonly notificationCard?: ExperimentalWebNotificationCardContribution;
   readonly sidebarSection?: ComponentType;
-  /** What the feature archives, listed in Settings, Archive above the archived threads. */
+  /**
+   * What the feature archives, listed in Settings, Archive above the archived threads. With no
+   * thread archived it also draws the page's empty state, since only it knows what else is there.
+   */
   readonly archiveSection?: ComponentType<ExperimentalWebArchiveSectionProps>;
   /**
    * Mounted once in the app shell while the primary environment is signed in,
