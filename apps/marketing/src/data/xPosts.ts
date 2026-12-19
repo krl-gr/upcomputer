@@ -43,28 +43,12 @@ export const xPosts: XPost[] = [
     avatar: "/x-avatars/maxkaikaikai.webp",
   },
   {
-    text: "@krl_grn up.computer is my favorite harness. It’s perfect… but no iOS app. I started building one, and then I’ll be unstoppable",
-    name: "Kars3n",
-    handle: "Kars3nJ",
-    date: "2026-12-03",
-    url: "https://x.com/Kars3nJ/status/2128623646986097139",
-    avatar: "/x-avatars/kars3nj.webp",
-  },
-  {
     text: "good way dude, this is pretty great - started using it last night",
     name: "Jackson",
     handle: "jacksystems_",
     date: "2026-11-12",
     url: "https://x.com/jacksystems_/status/2120891434555347036",
     avatar: "/x-avatars/jacksystems_.webp",
-  },
-  {
-    text: "This looks very cool.  A lot cleaner and less cluttered UI than T3 Code! How well does it work cross machines, it is all the same?",
-    name: "Ziga",
-    handle: "zigadotsh",
-    date: "2026-11-27",
-    url: "https://x.com/zigadotsh/status/2126280808633602417",
-    avatar: "/x-avatars/zigadotsh.webp",
   },
   {
     text: "I really like the addition of the calendar to the right!",
@@ -89,14 +73,6 @@ export const xPosts: XPost[] = [
     date: "2026-11-27",
     url: "https://x.com/anand_bongir/status/2126239372458738124",
     avatar: "/x-avatars/anand_bongir.webp",
-  },
-  {
-    text: "Excellent, it combines the smoothness of T3's cross-platform experience with the monos features of monocode that I like. I hope the iOS version comes out soon.",
-    name: "Oooooo",
-    handle: "oooo0ooooo10",
-    date: "2026-11-12",
-    url: "https://x.com/oooo0ooooo10/status/2120729899153625287",
-    avatar: "/x-avatars/oooo0ooooo10.webp",
   },
   {
     text: "Not gonna lie, this looks really nice",
