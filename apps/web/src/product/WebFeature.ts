@@ -170,6 +170,34 @@ export interface ExperimentalWebRightPanelSurfaceContribution {
   }>;
 }
 
+/** What a tab of a family shows in the panel's tab strip. */
+export interface ExperimentalWebRightPanelTabState {
+  readonly title: string;
+  /** Free for the feature: the host puts it on the tab as `data-feature-tab`, for the feature's CSS. */
+  readonly state?: string;
+}
+
+/**
+ * A family of right-panel tabs the feature opens itself, one per instance (a task, say):
+ * no launcher entry and no shortcut. Its surfaces are `<id>:<instanceId>`.
+ */
+export interface ExperimentalWebRightPanelTabFamilyContribution {
+  readonly id: string;
+  /** The tab's title until `tab.read` has one. */
+  readonly label: string;
+  readonly icon: ComponentType<{ readonly className?: string; readonly instanceId: string }>;
+  /** `read` answers the same value until `subscribe` reports a change. */
+  readonly tab: {
+    readonly subscribe: (instanceId: string, onChange: () => void) => () => void;
+    readonly read: (instanceId: string) => ExperimentalWebRightPanelTabState | null;
+  };
+  readonly load: () => Promise<{
+    readonly default: ComponentType<
+      ExperimentalWebRightPanelSurfaceProps & { readonly instanceId: string }
+    >;
+  }>;
+}
+
 /**
  * Trusted, build-time web feature. Each slot is optional; the host owns
  * placement and layout, the feature owns content.
@@ -222,6 +250,7 @@ export interface ExperimentalWebFeatureContribution {
    */
   readonly coordinator?: ComponentType;
   readonly rightPanelSurfaces?: ReadonlyArray<ExperimentalWebRightPanelSurfaceContribution>;
+  readonly rightPanelTabFamilies?: ReadonlyArray<ExperimentalWebRightPanelTabFamilyContribution>;
   /** RPC groups the feature's server counterpart adds to the WebSocket transport. */
   readonly rpcGroups?: ReadonlyArray<RpcGroup.Any>;
 }
@@ -318,6 +347,10 @@ export function defineExperimentalWebFeature<
     assertStableId(surface.id, `Right-panel surface id for '${feature.id}'`);
     assertLabel(surface.label, `Right-panel surface '${surface.id}'`);
     assertShortcut(surface.shortcut, `Right-panel surface '${surface.id}'`);
+  }
+  for (const family of feature.rightPanelTabFamilies ?? []) {
+    assertStableId(family.id, `Right-panel tab family id for '${feature.id}'`);
+    assertLabel(family.label, `Right-panel tab family '${family.id}'`);
   }
   return feature;
 }

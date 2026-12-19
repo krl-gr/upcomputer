@@ -206,6 +206,28 @@ export interface TasksViewProps {
   readonly floatingControls?: boolean;
   /** The thread beside a right-panel surface, whose panel opens the output's file links. */
   readonly filePanelRef?: ScopedThreadRef;
+  /** In the side panel a task opens as a tab of its own, not over the list. */
+  readonly onOpenTaskTab?: (task: {
+    readonly key: string;
+    readonly title?: string;
+    readonly status?: string;
+  }) => void;
+  /** "Open all" on a status group's header: the group's loaded tasks as tabs behind the list. */
+  readonly onOpenGroup?: (group: TaskStatusGroup<ScopedTaskListItem>) => void;
+  /**
+   * The view is one task's own tab: no list and no Back, and the tab's header (the status
+   * and the way to the other open tasks) in place of the title, which the tab itself shows.
+   */
+  readonly renderTabHeader?: (detail: {
+    readonly task: Pick<
+      ScopedTaskListItem,
+      "environmentId" | "id" | "title" | "status" | "archivedAt"
+    >;
+    readonly statusOptions: readonly string[];
+    readonly canMutate: boolean;
+    readonly saving: boolean;
+    readonly onStatusChange: (status: string) => void;
+  }) => ReactNode;
 }
 
 function emptyForm(project?: TasksWebProject): TaskFormState {
@@ -563,11 +585,16 @@ export function TasksView(props: TasksViewProps) {
     if (props.initialSelectedTaskKey) setCreateModeOpen(false);
   }, [props.initialSelectedTaskKey]);
   const selectTaskKey = useCallback(
-    (taskKey: string | null) => {
-      setSelectedTaskKey(taskKey);
-      props.onSelectedTaskKeyChange?.(taskKey);
+    (key: string | null) => {
+      if (key !== null && props.onOpenTaskTab && !props.renderTabHeader) {
+        const task = props.tasks.find((entry) => taskKey(entry) === key);
+        props.onOpenTaskTab(task ? { key, title: task.title, status: task.status } : { key });
+        return;
+      }
+      setSelectedTaskKey(key);
+      props.onSelectedTaskKeyChange?.(key);
     },
-    [props.onSelectedTaskKeyChange],
+    [props.onSelectedTaskKeyChange, props.onOpenTaskTab, props.renderTabHeader, props.tasks],
   );
   const selectedProject = props.projects.find(
     (project) => projectKey(project) === selectedProjectKey(form),
@@ -880,11 +907,13 @@ export function TasksView(props: TasksViewProps) {
 
   const openTask = useCallback(
     (task: ScopedTaskRow, status = ALL_FILTER) => {
-      setFetchedTask(scopedTaskWithText(task));
-      setRunFilter(status);
+      if (!props.onOpenTaskTab || props.renderTabHeader) {
+        setFetchedTask(scopedTaskWithText(task));
+        setRunFilter(status);
+      }
       selectTaskKey(taskKey(task));
     },
-    [selectTaskKey],
+    [selectTaskKey, props.onOpenTaskTab, props.renderTabHeader],
   );
 
   useEffect(() => {
@@ -1306,26 +1335,39 @@ export function TasksView(props: TasksViewProps) {
               : undefined
       }
       leadingAction={
-        selectedTask || createModeOpen
-          ? {
-              ariaLabel: selectedTask ? gt`Back to tasks` : gt`Cancel task creation`,
-              track: selectedTask ? "tasks.back" : "tasks.create_cancel",
-              disabled: createModeOpen && saving,
-              icon: <ArrowLeftIcon className="size-4" />,
-              onClick: selectedTask
-                ? props.onNavigateBack
-                : () => {
-                    if (!createInFlightRef.current) setCreateModeOpen(false);
-                  },
-            }
-          : undefined
+        props.renderTabHeader
+          ? undefined
+          : selectedTask || createModeOpen
+            ? {
+                ariaLabel: selectedTask ? gt`Back to tasks` : gt`Cancel task creation`,
+                track: selectedTask ? "tasks.back" : "tasks.create_cancel",
+                disabled: createModeOpen && saving,
+                icon: <ArrowLeftIcon className="size-4" />,
+                onClick: selectedTask
+                  ? props.onNavigateBack
+                  : () => {
+                      if (!createInFlightRef.current) setCreateModeOpen(false);
+                    },
+              }
+            : undefined
       }
       toolbar={
         selectedTask ? (
           <>
-            <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
-              {selectedTask.title}
-            </span>
+            {props.renderTabHeader ? (
+              props.renderTabHeader({
+                task: selectedTask,
+                statusOptions,
+                canMutate: props.canMutateEnvironment(selectedTask.environmentId),
+                saving: updatingField === "status",
+                onStatusChange: (status) =>
+                  void updateTaskInline(selectedTask, "status", { status }),
+              })
+            ) : (
+              <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+                {selectedTask.title}
+              </span>
+            )}
             {selectedTask.archivedAt ? (
               <span className="shrink-0 text-sm text-muted-foreground">
                 {gt({ context: "status of an archived task" })`Archived`}
@@ -1355,6 +1397,19 @@ export function TasksView(props: TasksViewProps) {
                 >
                   {gt`Copy task ID`}
                 </MenuItem>
+                {props.renderTabHeader && props.canMutateEnvironment(selectedTask.environmentId) ? (
+                  <MenuItem
+                    data-task-tab-archive-item=""
+                    disabled={updatingField === "archive"}
+                    onClick={() =>
+                      void setTaskArchived(selectedTask, selectedTask.archivedAt === null)
+                    }
+                  >
+                    {selectedTask.archivedAt
+                      ? gt({ context: "button that unarchives a task" })`Unarchive`
+                      : gt({ context: "button that archives a task" })`Archive`}
+                  </MenuItem>
+                ) : null}
                 {selectedTask.kind !== "routine" &&
                 props.canMutateEnvironment(selectedTask.environmentId) ? (
                   <MenuItem
@@ -1729,6 +1784,10 @@ export function TasksView(props: TasksViewProps) {
             </DetailColumn>
           </div>
         </div>
+      ) : props.renderTabHeader ? (
+        <p className="py-6 text-center text-sm text-muted-foreground" data-task-tab-loading="">
+          {m(detailError) ?? gt`Loading task…`}
+        </p>
       ) : createModeOpen ? (
         <div className={detailOuterClass}>
           <div className={detailInnerClass}>
@@ -1921,6 +1980,9 @@ export function TasksView(props: TasksViewProps) {
                           key={group.key}
                           group={group}
                           onOpenChange={(open) => setGroupOpen(group, open)}
+                          onOpenAll={
+                            props.onOpenGroup ? () => props.onOpenGroup?.(group) : undefined
+                          }
                         >
                           {groupRows(group).map(renderCard)}
                           {groupShowMore(group, false)}

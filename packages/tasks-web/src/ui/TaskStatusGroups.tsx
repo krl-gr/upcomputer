@@ -20,6 +20,7 @@ import {
   type Modifier,
 } from "@dnd-kit/core";
 import { useGT } from "gt-react";
+import { GalleryHorizontalEndIcon } from "lucide-react";
 
 import { cn } from "../../../../apps/web/src/lib/utils.ts";
 import {
@@ -226,6 +227,41 @@ export function GroupCount(props: { readonly count: number }) {
   );
 }
 
+/**
+ * The count as a button that opens every task of the group in a tab of its own. At rest it
+ * is the count alone; over the header the button grows around it, so the number never moves.
+ */
+function GroupOpenAll(props: { readonly count: number; readonly onOpenAll: () => void }) {
+  const gt = useGT();
+  return (
+    <button
+      type="button"
+      data-group-open-all=""
+      data-track="tasks.group_open_all"
+      aria-label={gt`Open all ${{ count: props.count }} tasks in tabs`}
+      className={cn(
+        "flex h-6 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-transparent px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/70",
+        SIDEBAR_DIM_TEXT,
+      )}
+      onPointerDown={(event) => event.stopPropagation()}
+      onClick={(event) => {
+        event.stopPropagation();
+        props.onOpenAll();
+      }}
+    >
+      <span data-group-open-all-label="">
+        <span className="flex items-center gap-1.5">
+          <GalleryHorizontalEndIcon className="size-3.5 shrink-0" aria-hidden />
+          {gt`Open all`}
+        </span>
+      </span>
+      <span className="tabular-nums" data-group-count="">
+        {props.count}
+      </span>
+    </button>
+  );
+}
+
 function useGroupDrag(key: string) {
   const drag = useContext(GroupDragContext);
   return { ...drag, dragging: drag.activeKey === key };
@@ -239,6 +275,7 @@ function useGroupDrag(key: string) {
 function GroupHeader(props: {
   readonly group: TaskStatusGroup<unknown>;
   readonly onOpenChange: (open: boolean) => void;
+  readonly onOpenAll?: (() => void) | undefined;
   readonly className?: string;
 }) {
   const { group } = props;
@@ -268,7 +305,13 @@ function GroupHeader(props: {
         title={group.title}
         open={group.open}
         onToggle={() => props.onOpenChange(!group.open)}
-        action={<GroupCount count={group.count} />}
+        action={
+          props.onOpenAll && group.count > 0 ? (
+            <GroupOpenAll count={group.count} onOpenAll={props.onOpenAll} />
+          ) : (
+            <GroupCount count={group.count} />
+          )
+        }
       />
     </div>
   );
@@ -289,6 +332,8 @@ const STICKY_HEADER_CLASS = "sticky top-0 z-10 bg-background";
 export function TaskStatusCardGroup(props: {
   readonly group: TaskStatusGroup<unknown>;
   readonly onOpenChange: (open: boolean) => void;
+  /** In the side panel: opens every task of the group as a tab behind the list. */
+  readonly onOpenAll?: (() => void) | undefined;
   readonly children: ReactNode;
 }) {
   const { group } = props;
@@ -305,6 +350,7 @@ export function TaskStatusCardGroup(props: {
       <GroupHeader
         group={group}
         onOpenChange={props.onOpenChange}
+        onOpenAll={props.onOpenAll}
         className={cn("px-3", STICKY_HEADER_CLASS)}
       />
       <div

@@ -1,4 +1,11 @@
-import { createElement, lazy, Suspense, type ComponentType, type ReactNode } from "react";
+import {
+  createElement,
+  lazy,
+  Suspense,
+  useSyncExternalStore,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useMessages } from "gt-react";
 
@@ -17,6 +24,8 @@ import type {
   ExperimentalWebArchiveSectionProps,
   ExperimentalWebRightPanelSurfaceContribution,
   ExperimentalWebRightPanelSurfaceProps,
+  ExperimentalWebRightPanelTabFamilyContribution,
+  ExperimentalWebRightPanelTabState,
   ExperimentalWebThreadAccessoryProps,
   ExperimentalWebThreadRowAccessoryProps,
 } from "./WebFeature";
@@ -252,16 +261,91 @@ export function useShownProductRightPanelSurfaces(): ReadonlyArray<ExperimentalW
   return WEB_PRODUCT.rightPanelSurfaces.filter((surface) => !hidden.includes(surface.id));
 }
 
+const tabFamilies = new Map(
+  WEB_PRODUCT.rightPanelTabFamilies.map((family) => [
+    family.id,
+    { family, component: lazy(family.load) },
+  ]),
+);
+
+/** The family and instance a surface id of the form `<family>:<instance>` names. */
+function tabFamilyInstance(featureSurfaceId: string) {
+  const separator = featureSurfaceId.indexOf(":");
+  if (separator < 1) return undefined;
+  const entry = tabFamilies.get(featureSurfaceId.slice(0, separator));
+  return entry && { ...entry, instanceId: featureSurfaceId.slice(separator + 1) };
+}
+
+// One contribution per instance, so the tab strip's icon keeps its identity between renders.
+const tabFamilySurfaces = new Map<string, ExperimentalWebRightPanelSurfaceContribution>();
+function tabFamilySurface(
+  featureSurfaceId: string,
+  family: ExperimentalWebRightPanelTabFamilyContribution,
+  instanceId: string,
+): ExperimentalWebRightPanelSurfaceContribution {
+  let surface = tabFamilySurfaces.get(featureSurfaceId);
+  if (surface === undefined) {
+    const Icon = family.icon;
+    surface = {
+      id: featureSurfaceId,
+      get label() {
+        return family.tab.read(instanceId)?.title ?? family.label;
+      },
+      shortcut: "",
+      icon: (props) => <Icon {...props} instanceId={instanceId} />,
+      load: () => Promise.reject(new Error("A tab family's surface loads through its family.")),
+    };
+    tabFamilySurfaces.set(featureSurfaceId, surface);
+  }
+  return surface;
+}
+
 export function productRightPanelSurface(
   id: string,
 ): ExperimentalWebRightPanelSurfaceContribution | undefined {
+  const instance = tabFamilyInstance(id);
+  if (instance) return tabFamilySurface(id, instance.family, instance.instanceId);
   return findExperimentalWebRightPanelSurface(WEB_PRODUCT, id);
+}
+
+const NO_TAB_SUBSCRIPTION = () => () => undefined;
+const NO_TAB_STATE = () => null;
+
+/** A family tab's live title and state; null for every other surface. */
+export function useProductRightPanelTab(surface: {
+  readonly kind: string;
+  readonly featureSurfaceId?: string;
+}): ExperimentalWebRightPanelTabState | null {
+  const instance =
+    surface.kind === "feature" && surface.featureSurfaceId !== undefined
+      ? tabFamilyInstance(surface.featureSurfaceId)
+      : undefined;
+  const instanceId = instance?.instanceId ?? "";
+  const tab = instance?.family.tab;
+  return useSyncExternalStore(
+    tab ? (onChange) => tab.subscribe(instanceId, onChange) : NO_TAB_SUBSCRIPTION,
+    tab ? () => tab.read(instanceId) : NO_TAB_STATE,
+  );
 }
 
 /** A feature surface's content; nothing for a surface this build does not have. */
 export function ProductRightPanelSurface(
   props: ExperimentalWebRightPanelSurfaceProps & { readonly featureSurfaceId: string },
 ) {
+  const instance = tabFamilyInstance(props.featureSurfaceId);
+  if (instance) {
+    return (
+      <Suspense fallback={null}>
+        {createElement(instance.component, {
+          key: instance.instanceId,
+          environmentId: props.environmentId,
+          threadId: props.threadId,
+          projectId: props.projectId,
+          instanceId: instance.instanceId,
+        })}
+      </Suspense>
+    );
+  }
   const surface = rightPanelSurfaces.get(props.featureSurfaceId);
   if (surface === undefined) return null;
   return (

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
@@ -19,7 +19,13 @@ import { AutomationsView } from "../planner/ui/AutomationsView.tsx";
 import { PlannerView } from "../planner/ui/PlannerView.tsx";
 import { TasksViewSwitch } from "../planner/ui/TasksViewSwitch.tsx";
 import { windowStoreFor } from "../planner/windows/windowStore.ts";
-import { setPanelTaskKey, usePanelTaskKey } from "./openTask.ts";
+import { openTaskTab } from "./taskTabs.ts";
+import {
+  TaskTabHeader,
+  TaskTabNextBar,
+  useCloseFinishedTaskTabs,
+  useOpenTaskGroup,
+} from "./TaskTabViews.tsx";
 import { taskKey } from "./shared.ts";
 import { TableSectionSwitch } from "./TableSectionSwitch.tsx";
 import { useTaskList } from "./useTaskList.ts";
@@ -43,26 +49,21 @@ export default function TasksPanel(props: ExperimentalWebRightPanelSurfaceProps)
     () => scopeThreadRef(props.environmentId, props.threadId),
     [props.environmentId, props.threadId],
   );
-  const selectedTaskKey = usePanelTaskKey(panelRef);
-  const setSelectedTaskKey = useCallback(
-    (key: string | undefined) => setPanelTaskKey(panelRef, key),
-    [panelRef],
-  );
-  const view = selectedTaskKey === undefined ? storedView : "table";
-  const section = selectedTaskKey === undefined ? storedSection : "tasks";
+  const view = storedView;
+  const section = storedSection;
+  // A task opens as a tab of its own, beside this one.
   const openTask = useCallback(
     (environmentId: EnvironmentId, taskId: string) =>
-      setSelectedTaskKey(taskKey({ environmentId, id: taskId })),
-    [setSelectedTaskKey],
+      openTaskTab(panelRef, { key: taskKey({ environmentId, id: taskId }) }),
+    [panelRef],
   );
   const openInPlanner = useCallback(
     (environmentId: EnvironmentId, taskId: string) => {
       setPlannerEnvironment(environmentId);
       windowStoreFor(environmentId, "panel").openDetail(taskId);
-      setSelectedTaskKey(undefined);
       setStoredView("planner");
     },
-    [setPlannerEnvironment, setSelectedTaskKey, setStoredView],
+    [setPlannerEnvironment, setStoredView],
   );
 
   if (view === "planner")
@@ -86,13 +87,7 @@ export default function TasksPanel(props: ExperimentalWebRightPanelSurfaceProps)
       onOpenInPlanner={openInPlanner}
     />
   ) : (
-    <TablePanel
-      viewSwitch={viewSwitch}
-      filePanelRef={panelRef}
-      selectedTaskKey={selectedTaskKey}
-      onSelectedTaskKeyChange={setSelectedTaskKey}
-      onOpenInPlanner={openInPlanner}
-    />
+    <TablePanel viewSwitch={viewSwitch} filePanelRef={panelRef} onOpenInPlanner={openInPlanner} />
   );
 }
 
@@ -111,50 +106,23 @@ const TASKS_SURFACE_ID = "tasks";
 function TasksEntryPanel(
   props: ExperimentalWebRightPanelSurfaceProps & { readonly entry: TasksPanelEntry },
 ) {
-  const [selectedTaskKey, setSelectedTaskKey] = useState<string | undefined>(undefined);
-  const openTask = useCallback(
-    (environmentId: EnvironmentId, taskId: string) =>
-      setSelectedTaskKey(taskKey({ environmentId, id: taskId })),
-    [],
-  );
-  const [, setPlannerEnvironment] = useStoredPlannerEnvironment();
-  const [, setStoredView] = useStoredTasksView();
-  const { hidden } = useHiddenRightPanelSurfaces();
   const panelRef = useMemo(
     () => scopeThreadRef(props.environmentId, props.threadId),
     [props.environmentId, props.threadId],
   );
-  const { entry } = props;
-  // The task's window opens in the panel's planner: here in My tasks or My routines, or in
-  // the My tasks tab, which opens beside this one, from Worker tasks or Automations. With
-  // My tasks switched off in Settings, the combined Tasks tab takes it, on its planner.
-  const plannerSurfaceId =
-    hidden.includes(MY_TASKS_SURFACE_ID) && !hidden.includes(TASKS_SURFACE_ID)
-      ? TASKS_SURFACE_ID
-      : MY_TASKS_SURFACE_ID;
-  const openInPlanner = useCallback(
-    (environmentId: EnvironmentId, taskId: string) => {
-      setPlannerEnvironment(environmentId);
-      windowStoreFor(environmentId, "panel").openDetail(taskId);
-      setSelectedTaskKey(undefined);
-      if (entry !== "worker-tasks" && entry !== "automations") return;
-      if (plannerSurfaceId === TASKS_SURFACE_ID) {
-        setPanelTaskKey(panelRef, undefined);
-        setStoredView("planner");
-      }
-      useRightPanelStore.getState().openFeature(panelRef, plannerSurfaceId);
-    },
-    [entry, panelRef, plannerSurfaceId, setPlannerEnvironment, setStoredView],
+  const openTask = useCallback(
+    (environmentId: EnvironmentId, taskId: string) =>
+      openTaskTab(panelRef, { key: taskKey({ environmentId, id: taskId }) }),
+    [panelRef],
   );
-  if (props.entry === "worker-tasks" || selectedTaskKey !== undefined)
+  const openInPlanner = useOpenInPlannerTab(panelRef, props.entry);
+  if (props.entry === "worker-tasks")
     return (
       <TablePanel
         viewSwitch={null}
         floatingControls
         filtersScope="panel.workers"
         filePanelRef={panelRef}
-        selectedTaskKey={selectedTaskKey}
-        onSelectedTaskKeyChange={setSelectedTaskKey}
         onOpenInPlanner={openInPlanner}
       />
     );
@@ -173,6 +141,55 @@ function TasksEntryPanel(
       fixedKind={props.entry === "routines" ? "routine" : "task"}
       onOpenTask={openTask}
     />
+  );
+}
+
+/**
+ * One task as a tab of its own in the side panel: its details, a header with the status and
+ * the way to the other open tasks, and "Next task" once its status changed.
+ */
+export function TaskTabPanel(
+  props: ExperimentalWebRightPanelSurfaceProps & { readonly instanceId: string },
+) {
+  const panelRef = useMemo(
+    () => scopeThreadRef(props.environmentId, props.threadId),
+    [props.environmentId, props.threadId],
+  );
+  const openInPlanner = useOpenInPlannerTab(panelRef, "worker-tasks");
+  return (
+    <div className="relative flex min-h-0 min-w-0 flex-1 flex-col" data-task-tab-panel="">
+      <TablePanel
+        viewSwitch={null}
+        filtersScope="panel.workers"
+        filePanelRef={panelRef}
+        tabTaskKey={props.instanceId}
+        onOpenInPlanner={openInPlanner}
+      />
+      <TaskTabNextBar panelRef={panelRef} taskKey={props.instanceId} />
+    </div>
+  );
+}
+
+function useOpenInPlannerTab(panelRef: ScopedThreadRef, entry: TasksPanelEntry) {
+  const [, setPlannerEnvironment] = useStoredPlannerEnvironment();
+  const [, setStoredView] = useStoredTasksView();
+  const { hidden } = useHiddenRightPanelSurfaces();
+  // The task's window opens in the panel's planner: here in My tasks or My routines, or in
+  // the My tasks tab, which opens beside this one, from Worker tasks or Automations. With
+  // My tasks switched off in Settings, the combined Tasks tab takes it, on its planner.
+  const plannerSurfaceId =
+    hidden.includes(MY_TASKS_SURFACE_ID) && !hidden.includes(TASKS_SURFACE_ID)
+      ? TASKS_SURFACE_ID
+      : MY_TASKS_SURFACE_ID;
+  return useCallback(
+    (environmentId: EnvironmentId, taskId: string) => {
+      setPlannerEnvironment(environmentId);
+      windowStoreFor(environmentId, "panel").openDetail(taskId);
+      if (entry !== "worker-tasks" && entry !== "automations") return;
+      if (plannerSurfaceId === TASKS_SURFACE_ID) setStoredView("planner");
+      useRightPanelStore.getState().openFeature(panelRef, plannerSurfaceId);
+    },
+    [entry, panelRef, plannerSurfaceId, setPlannerEnvironment, setStoredView],
   );
 }
 
@@ -242,10 +259,13 @@ function TablePanel(props: {
   /** Filters of the panel entry's own, apart from the Tasks page's. */
   readonly filtersScope?: TaskFiltersScope;
   readonly filePanelRef: ScopedThreadRef;
-  readonly selectedTaskKey: string | undefined;
-  readonly onSelectedTaskKeyChange: (taskKey: string | undefined) => void;
+  /** Set in a task's own tab: the view is that task's details and nothing else. */
+  readonly tabTaskKey?: string;
   readonly onOpenInPlanner: (environmentId: EnvironmentId, taskId: string) => void;
 }) {
+  const panelRef = props.filePanelRef;
+  const { openGroup, dialog } = useOpenTaskGroup(panelRef);
+  useCloseFinishedTaskTabs(panelRef);
   const navigate = useNavigate();
   const data = useTasksWorkspaceData(false);
   const providersByEnvironment = useEnvironmentProviders();
@@ -264,49 +284,57 @@ function TablePanel(props: {
   );
 
   return (
-    <TasksView
-      layout="panel"
-      floatingControls={props.floatingControls === true}
-      filePanelRef={props.filePanelRef}
-      projects={data.projects}
-      tasks={pages.tasks}
-      statuses={pages.statuses}
-      projectFilter={projectFilter}
-      viewSwitch={props.viewSwitch}
-      projectSelect={
-        <ProjectFilterSelect
-          projectGroups={projectGroups}
-          value={projectFilter?.key ?? null}
-          onChange={setProjectKey}
-        />
-      }
-      onProjectFilterReset={() => setProjectKey(null)}
-      filters={filters}
-      onFiltersChange={setFilters}
-      hasMore={pages.hasMore}
-      loadingMore={pages.loadingMore}
-      onLoadMore={pages.loadMore}
-      grouping={grouping}
-      agents={data.agents.agents}
-      runs={data.agents.runs}
-      providerEntriesByEnvironment={providerEntriesByEnvironment}
-      status={pages.status}
-      offlineEnvironmentIds={pages.offlineEnvironmentIds}
-      {...(props.selectedTaskKey === undefined
-        ? {}
-        : { initialSelectedTaskKey: props.selectedTaskKey })}
-      canMutateEnvironment={data.canMutateTasks}
-      getClient={data.getClient}
-      onReload={pages.reload}
-      onNavigateBack={() => props.onSelectedTaskKeyChange(undefined)}
-      onSelectedTaskKeyChange={(taskKey) => props.onSelectedTaskKeyChange(taskKey ?? undefined)}
-      onOpenThread={(environmentId, threadId) => {
-        void navigate({
-          to: "/$environmentId/$threadId",
-          params: { environmentId, threadId },
-        });
-      }}
-      onOpenInPlanner={props.onOpenInPlanner}
-    />
+    <>
+      <TasksView
+        layout="panel"
+        floatingControls={props.floatingControls === true}
+        filePanelRef={props.filePanelRef}
+        projects={data.projects}
+        tasks={pages.tasks}
+        statuses={pages.statuses}
+        projectFilter={projectFilter}
+        viewSwitch={props.viewSwitch}
+        projectSelect={
+          <ProjectFilterSelect
+            projectGroups={projectGroups}
+            value={projectFilter?.key ?? null}
+            onChange={setProjectKey}
+          />
+        }
+        onProjectFilterReset={() => setProjectKey(null)}
+        filters={filters}
+        onFiltersChange={setFilters}
+        hasMore={pages.hasMore}
+        loadingMore={pages.loadingMore}
+        onLoadMore={pages.loadMore}
+        grouping={grouping}
+        agents={data.agents.agents}
+        runs={data.agents.runs}
+        providerEntriesByEnvironment={providerEntriesByEnvironment}
+        status={pages.status}
+        offlineEnvironmentIds={pages.offlineEnvironmentIds}
+        {...(props.tabTaskKey === undefined
+          ? {
+              onOpenTaskTab: (task) => openTaskTab(panelRef, task),
+              onOpenGroup: openGroup,
+            }
+          : {
+              initialSelectedTaskKey: props.tabTaskKey,
+              renderTabHeader: (detail) => <TaskTabHeader panelRef={panelRef} {...detail} />,
+            })}
+        canMutateEnvironment={data.canMutateTasks}
+        getClient={data.getClient}
+        onReload={pages.reload}
+        onNavigateBack={() => undefined}
+        onOpenThread={(environmentId, threadId) => {
+          void navigate({
+            to: "/$environmentId/$threadId",
+            params: { environmentId, threadId },
+          });
+        }}
+        onOpenInPlanner={props.onOpenInPlanner}
+      />
+      {dialog}
+    </>
   );
 }

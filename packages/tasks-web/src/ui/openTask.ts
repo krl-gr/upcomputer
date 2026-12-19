@@ -4,9 +4,10 @@ import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useSyncExternalStore, type MouseEvent } from "react";
 
 import { useComposerDraftStore } from "../../../../apps/web/src/composerDraftStore.ts";
-import { rightPanelHostRef, useRightPanelStore } from "../../../../apps/web/src/rightPanelStore.ts";
+import { rightPanelHostRef } from "../../../../apps/web/src/rightPanelStore.ts";
 import { resolveThreadRouteTarget } from "../../../../apps/web/src/threadRoutes.ts";
 import { taskKey } from "./shared.ts";
+import { openTaskTab } from "./taskTabs.ts";
 
 // The task each chat's Tasks panel shows, by the panel's thread key. Module state, so a task
 // opened from the chat reaches a panel that is not mounted yet.
@@ -33,14 +34,13 @@ export function usePanelTaskKey(panelRef: ScopedThreadRef) {
   return useSyncExternalStore(subscribe, read, read);
 }
 
-/** Opens a task in `chatRef`'s Tasks panel, which a side chat shares with its parent. */
+/** Opens a task as a tab of `chatRef`'s panel, which a side chat shares with its parent. */
 export function openTaskInPanel(
   chatRef: ScopedThreadRef,
   environmentId: EnvironmentId,
   taskId: string,
 ) {
-  setPanelTaskKey(rightPanelHostRef(chatRef), taskKey({ environmentId, id: taskId }));
-  useRightPanelStore.getState().openFeature(chatRef, "tasks");
+  openTaskTab(rightPanelHostRef(chatRef), { key: taskKey({ environmentId, id: taskId }) });
 }
 
 /**
