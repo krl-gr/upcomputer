@@ -1039,7 +1039,7 @@ const make = Effect.gen(function* () {
             const [open] = yield* sql<{ readonly count: number }>`SELECT COUNT(*) AS count
             FROM tasks t JOIN task_tags g ON g.task_id = t.id
             WHERE g.tag = ${`bot:${bot.agent.id}`} AND t.archived_at IS NULL
-              AND lower(trim(t.status)) NOT IN ('done', 'cancelled')`;
+              AND lower(trim(t.status)) NOT IN ('done', 'cancelled', 'canceled')`;
             return {
               ...bot,
               activeTaskRunThreadIds: active.map((row) => ThreadId.make(row.threadId)),
