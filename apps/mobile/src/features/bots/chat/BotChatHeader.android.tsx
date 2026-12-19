@@ -11,7 +11,7 @@ import {
 import { NativeStackScreenOptions } from "../../../native/StackHeader";
 import { BOT_CHAT_EDGE_FADE, BotChatTopFade } from "./BotChatEdgeFade";
 import { BotChatPill } from "./BotChatPill";
-import { BOT_CHAT_TOP_BAR_HEIGHT } from "./botChatChrome";
+import { BOT_CHAT_TOP_BAR_HEIGHT, BOT_CHAT_TOP_CONTROL_HEIGHT } from "./botChatChrome";
 import { ChromeCapsule } from "./ChromeCapsule";
 
 /**
@@ -58,7 +58,7 @@ export function BotChatHeader(props: {
   );
 }
 
-const CONTROL_SIZE = 44;
+const CONTROL_SIZE = BOT_CHAT_TOP_CONTROL_HEIGHT;
 const CONTROL_TOP = (BOT_CHAT_TOP_BAR_HEIGHT - CONTROL_SIZE) / 2;
 const ROUND_SHAPE = {
   width: CONTROL_SIZE,
@@ -89,7 +89,7 @@ function ActivityMenuButton(props: { readonly menu: AppBarMenu }) {
           className="active:opacity-60"
         >
           <ChromeCapsule style={ROUND_SHAPE}>
-            <SymbolView name={menu.icon} size={20} tintColorClassName="accent-icon" />
+            <SymbolView name={menu.icon} size={22} tintColorClassName="accent-icon" />
           </ChromeCapsule>
         </Pressable>
       )}

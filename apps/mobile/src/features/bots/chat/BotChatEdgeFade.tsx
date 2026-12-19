@@ -1,4 +1,4 @@
-import { View, type ViewStyle } from "react-native";
+import { Platform, View, type ViewStyle } from "react-native";
 import Animated, { type AnimatedStyle } from "react-native-reanimated";
 
 import { themeColorWithAlpha } from "../../../lib/mobileTheme";
@@ -19,16 +19,30 @@ function useScreenFade(stops: ReadonlyArray<Stop>): ViewStyle {
   };
 }
 
-const BOTTOM_STOPS: ReadonlyArray<Stop> = [
-  [0, 0],
-  [0.08, 0.06],
-  [0.16, 0.24],
-  [0.24, 0.52],
-  [0.38, 0.84],
-  [0.54, 0.96],
-  [0.72, 0.99],
-  [1, 1],
-];
+const BOTTOM_STOPS: ReadonlyArray<Stop> =
+  Platform.OS === "android"
+    ? // Android's taller composer and bar: solid by the composer's middle, so nothing shows
+      // between the composer and the bar.
+      [
+        [0, 0],
+        [0.06, 0.06],
+        [0.12, 0.26],
+        [0.18, 0.56],
+        [0.26, 0.84],
+        [0.36, 0.97],
+        [0.46, 1],
+        [1, 1],
+      ]
+    : [
+        [0, 0],
+        [0.08, 0.06],
+        [0.16, 0.24],
+        [0.24, 0.52],
+        [0.38, 0.84],
+        [0.54, 0.96],
+        [0.72, 0.99],
+        [1, 1],
+      ];
 
 /**
  * The soft edge content scrolls into under the composer and the bar, which float over it: clear

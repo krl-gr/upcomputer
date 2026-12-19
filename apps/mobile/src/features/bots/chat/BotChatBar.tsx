@@ -17,6 +17,7 @@ import {
   useBotChatChrome,
   useBotChatPanelOpen,
 } from "./botChatChrome";
+import { useBotChatSurface } from "./botChatSurface";
 import { ChromeCapsule } from "./ChromeCapsule";
 
 /**
@@ -63,7 +64,12 @@ function Bar(props: { readonly threadKey: string }) {
       ) : null}
       <Animated.View
         pointerEvents="box-none"
-        className="absolute right-0 left-0 flex-row items-center justify-center gap-4"
+        className={
+          Platform.OS === "android"
+            ? // Spread across the width, as Android's navigation bar.
+              "absolute right-0 left-0 flex-row items-center px-6"
+            : "absolute right-0 left-0 flex-row items-center justify-center gap-4"
+        }
         style={[
           {
             bottom: Math.max(bottomInset - BOT_CHAT_BAR_DROP, 8),
@@ -107,6 +113,14 @@ const BUTTON_SHAPE = {
   alignItems: "center",
   justifyContent: "center",
 } as const;
+// Android's current button is a wide, flat, soft pill under the icon, not a raised capsule.
+const ANDROID_BUTTON_SHAPE = {
+  width: 84,
+  height: BOT_CHAT_BAR_HEIGHT,
+  borderRadius: BOT_CHAT_BAR_HEIGHT / 2,
+  alignItems: "center",
+  justifyContent: "center",
+} as const;
 
 function BarButton(props: {
   readonly icon: UpIconName;
@@ -114,6 +128,7 @@ function BarButton(props: {
   readonly selected?: boolean;
   readonly onPress: () => void;
 }) {
+  if (Platform.OS === "android") return <AndroidBarButton {...props} />;
   const icon = (
     <UpIcon
       name={props.icon}
@@ -138,5 +153,37 @@ function BarButton(props: {
         <View style={BUTTON_SHAPE}>{icon}</View>
       )}
     </Pressable>
+  );
+}
+
+/** A third of the bar's width, the icon centered on its pill. */
+function AndroidBarButton(props: {
+  readonly icon: UpIconName;
+  readonly label: string;
+  readonly selected?: boolean;
+  readonly onPress: () => void;
+}) {
+  const surface = useBotChatSurface();
+  return (
+    <View className="flex-1 items-center">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={props.label}
+        accessibilityState={{ selected: props.selected === true }}
+        onPress={props.onPress}
+        hitSlop={{ top: 4, bottom: 8, left: 8, right: 8 }}
+        className="active:opacity-60"
+        style={[
+          ANDROID_BUTTON_SHAPE,
+          props.selected ? { backgroundColor: surface.screenWell } : undefined,
+        ]}
+      >
+        <UpIcon
+          name={props.icon}
+          size={26}
+          tintColorClassName={props.selected ? "accent-icon" : "accent-icon-muted"}
+        />
+      </Pressable>
+    </View>
   );
 }

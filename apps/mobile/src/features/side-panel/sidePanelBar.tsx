@@ -177,15 +177,15 @@ export function SidePanelFloatingBar(props: {
   );
 }
 
-// Android's Material icon buttons are 48dp.
-export const SIDE_PANEL_FLOATING_BAR_HEIGHT = Platform.OS === "android" ? 48 : 44;
+// On Android, the bar under the bot chat's composer's height.
+export const SIDE_PANEL_FLOATING_BAR_HEIGHT = Platform.OS === "android" ? 52 : 44;
 
 const FLOATING_BAR_SHAPE = {
   height: SIDE_PANEL_FLOATING_BAR_HEIGHT,
   borderRadius: SIDE_PANEL_FLOATING_BAR_HEIGHT / 2,
   flexDirection: "row",
   alignItems: "center",
-  paddingHorizontal: 6,
+  paddingHorizontal: Platform.OS === "android" ? 8 : 6,
 } as const;
 
 /** A view's search: the bar's search field or, in compact width, the mail search toolbar. */
@@ -282,7 +282,15 @@ function BarButton(props: {
 
 function BarShape(props: { readonly bare?: boolean | undefined; readonly children: ReactNode }) {
   return props.bare ? (
-    <View className="h-11 w-[52px] items-center justify-center">{props.children}</View>
+    <View
+      className={
+        Platform.OS === "android"
+          ? "h-12 w-14 items-center justify-center"
+          : "h-11 w-[52px] items-center justify-center"
+      }
+    >
+      {props.children}
+    </View>
   ) : (
     <GlassCapsule>{props.children}</GlassCapsule>
   );

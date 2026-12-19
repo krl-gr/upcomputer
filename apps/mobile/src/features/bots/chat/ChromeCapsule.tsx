@@ -2,11 +2,13 @@ import { GlassView, isGlassEffectAPIAvailable } from "expo-glass-effect";
 import type { ReactNode } from "react";
 import { Platform, View, type StyleProp, type ViewStyle } from "react-native";
 
+import { useBotChatRaisedStyle } from "./botChatSurface";
+
 /**
  * The surface of the bot chat's floating controls: the pill, the bar's current button, the
- * panel's active tab, "+" and the Tasks capsule. Liquid glass on iOS. On Android, the app's
- * floating control surface (as the chat's scroll-to-bottom button): a translucent tonal fill
- * with a hairline edge and a soft shadow, which reads over content the way glass does.
+ * panel's active tab, "+" and the Tasks capsule. Liquid glass on iOS. On Android, the raised
+ * surface the chat's composer shares: near white (a step above the screen in dark) with a
+ * hairline edge and a soft shadow, which reads over content the way glass does.
  */
 export function ChromeCapsule(props: {
   readonly style: StyleProp<ViewStyle>;
@@ -22,14 +24,18 @@ export function ChromeCapsule(props: {
       </GlassView>
     );
   }
+  if (Platform.OS === "android") return <RaisedCapsule {...props} />;
   return (
-    <View
-      className={Platform.OS === "android" ? ANDROID_SURFACE : props.fallbackClassName}
-      style={props.style}
-    >
+    <View className={props.fallbackClassName} style={props.style}>
       {props.children}
     </View>
   );
 }
 
-const ANDROID_SURFACE = "border border-border bg-glass-fallback shadow-md shadow-black/10";
+function RaisedCapsule(props: {
+  readonly style: StyleProp<ViewStyle>;
+  readonly children: ReactNode;
+}) {
+  const raised = useBotChatRaisedStyle();
+  return <View style={[raised, props.style]}>{props.children}</View>;
+}

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { I18nManager, Platform, type ViewStyle } from "react-native";
+import { I18nManager, Platform, View, type ViewStyle } from "react-native";
 import Animated, {
   FadeIn,
   type LayoutAnimationFunction,
@@ -194,6 +194,8 @@ export function ComposerSurface(props: {
   readonly style: ViewStyle;
   readonly animateLayout?: boolean;
   readonly tone?: "warning";
+  /** Up.computer: the fill, edge and shadow that replace the surface's own, as a bot chat's. */
+  readonly raisedStyle?: ViewStyle;
 }) {
   const colors = useUniwindTheme();
   const targetBorderRadius =
@@ -215,7 +217,7 @@ export function ComposerSurface(props: {
   const layoutTransition = shouldAnimate ? COMPOSER_LAYOUT_TRANSITION : undefined;
 
   // Animate every native frame or glass and content jump to final height inside the clip.
-  return (
+  const surface = (
     <Animated.View
       className={
         Platform.OS === "android" ? undefined : "shadow-[0_6px_28px] shadow-adaptive-black-a15-a35"
@@ -230,8 +232,8 @@ export function ComposerSurface(props: {
     >
       <AnimatedGlassSurface
         chrome="none"
-        fallbackColor={colors["--color-composer-surface"]}
-        fallbackClassName="border border-composer-border"
+        fallbackColor={props.raisedStyle ? "transparent" : colors["--color-composer-surface"]}
+        fallbackClassName={props.raisedStyle ? undefined : "border border-composer-border"}
         glassEffectStyle="regular"
         pointerEvents="none"
         tintColor="transparent"
@@ -249,6 +251,12 @@ export function ComposerSurface(props: {
         {props.children}
       </Animated.View>
     </Animated.View>
+  );
+  // Outside the clip, which would cut off the shadow.
+  return props.raisedStyle ? (
+    <View style={[props.raisedStyle, { borderRadius: targetBorderRadius }]}>{surface}</View>
+  ) : (
+    surface
   );
 }
 

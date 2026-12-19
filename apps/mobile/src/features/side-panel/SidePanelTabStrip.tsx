@@ -2,6 +2,7 @@ import type { MenuAction } from "@react-native-menu/menu";
 import { useGT } from "gt-react-native";
 import { useEffect, useEffectEvent, useRef } from "react";
 import {
+  Platform,
   Pressable,
   ScrollView,
   View,
@@ -26,8 +27,11 @@ interface TabFrame {
   readonly width: number;
 }
 
-const TAB_HEIGHT = 40;
-const STRIP_GAP = 6;
+// Android's floating controls share the roomier scale of its bot chat's composer.
+const ANDROID = Platform.OS === "android";
+const TAB_HEIGHT = ANDROID ? 48 : 40;
+const STRIP_GAP = ANDROID ? 8 : 6;
+const TAB_ICON = ANDROID ? 20 : 17;
 /** The strip's own height, without the safe area a caller pads above it. */
 export const SIDE_PANEL_TAB_STRIP_HEIGHT = TAB_HEIGHT + STRIP_GAP * 2;
 const TAB_SHAPE = {
@@ -35,7 +39,7 @@ const TAB_SHAPE = {
   borderRadius: TAB_HEIGHT / 2,
   flexDirection: "row",
   alignItems: "center",
-  maxWidth: 220,
+  maxWidth: ANDROID ? 240 : 220,
 } as const;
 
 const ADD_SHAPE = {
@@ -93,7 +97,9 @@ export function SidePanelTabStrip(props: {
         showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         accessibilityRole="tablist"
-        contentContainerClassName="items-center gap-1.5 px-4 py-1.5"
+        contentContainerClassName={
+          ANDROID ? "items-center gap-2 px-4 py-2" : "items-center gap-1.5 px-4 py-1.5"
+        }
         scrollEventThrottle={64}
         onLayout={(event) => {
           viewport.current = event.nativeEvent.layout.width;
@@ -123,7 +129,7 @@ export function SidePanelTabStrip(props: {
           onPressAction={({ nativeEvent }) => props.onAdd(nativeEvent.event)}
         >
           <ChromeCapsule style={ADD_SHAPE} fallbackClassName="bg-subtle">
-            <UpIcon name="plus" size={20} tintColorClassName="accent-icon" />
+            <UpIcon name="plus" size={ANDROID ? 22 : 20} tintColorClassName="accent-icon" />
           </ChromeCapsule>
         </Menu>
       </ScrollView>
@@ -147,12 +153,16 @@ function StripTab(props: {
         accessibilityLabel={tab.title}
         accessibilityState={{ selected: active }}
         onPress={props.onSelect}
-        className="h-full shrink flex-row items-center gap-1.5 pl-3 active:opacity-70"
-        style={active ? undefined : { paddingRight: 14 }}
+        className={
+          ANDROID
+            ? "h-full shrink flex-row items-center gap-2 pl-4 active:opacity-70"
+            : "h-full shrink flex-row items-center gap-1.5 pl-3 active:opacity-70"
+        }
+        style={active ? undefined : { paddingRight: ANDROID ? 16 : 14 }}
       >
         <UpIcon
           name={tab.icon}
-          size={17}
+          size={TAB_ICON}
           tintColorClassName={active ? "accent-icon" : "accent-icon-muted"}
         />
         <Text
@@ -172,9 +182,13 @@ function StripTab(props: {
           accessibilityLabel={gt`Close ${{ title: tab.title }}`}
           onPress={props.onClose}
           hitSlop={{ top: 10, bottom: 10, right: 8 }}
-          className="h-full items-center justify-center pl-1.5 pr-3 active:opacity-60"
+          className={
+            ANDROID
+              ? "h-full items-center justify-center pl-2 pr-4 active:opacity-60"
+              : "h-full items-center justify-center pl-1.5 pr-3 active:opacity-60"
+          }
         >
-          <UpIcon name="close" size={15} tintColorClassName="accent-icon-muted" />
+          <UpIcon name="close" size={ANDROID ? 17 : 15} tintColorClassName="accent-icon-muted" />
         </Pressable>
       ) : null}
     </>

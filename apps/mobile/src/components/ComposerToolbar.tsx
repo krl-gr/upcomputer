@@ -288,7 +288,8 @@ export function ComposerToolbarScroller(props: {
 }
 
 export function ComposerActionButton(props: {
-  readonly size?: "regular" | "large";
+  /** Up.computer: "roomy" is an Android bot chat's: a 40dp circle, solid as the theme's prominent action. */
+  readonly size?: "regular" | "large" | "roomy";
   readonly accessibilityLabel: string;
   readonly disabled?: boolean;
   readonly icon: ComponentProps<typeof SymbolView>["name"];
@@ -301,8 +302,10 @@ export function ComposerActionButton(props: {
   readonly onTouchStart?: PressableProps["onTouchStart"];
 }) {
   const { scale, smallIconSize } = useAndroidControlSizing();
-  const circleSize = Math.round((props.size === "large" ? 44 : 30) * scale);
-  const fadeIcon = props.disabled === true && props.variant !== "danger";
+  const roomy = props.size === "roomy";
+  const circleSize = Math.round((props.size === "large" ? 44 : roomy ? 40 : 30) * scale);
+  // A roomy button fades as a whole instead, still the dark circle.
+  const fadeIcon = props.disabled === true && props.variant !== "danger" && !roomy;
   return (
     <Pressable
       accessibilityLabel={props.accessibilityLabel}
@@ -316,14 +319,20 @@ export function ComposerActionButton(props: {
       onTouchStart={props.onTouchStart}
     >
       <View
-        style={{ width: circleSize, height: circleSize }}
+        style={{
+          width: circleSize,
+          height: circleSize,
+          opacity: roomy && props.disabled ? 0.28 : 1,
+        }}
         className={cn(
           "items-center justify-center rounded-full",
           props.variant === "danger"
             ? "bg-danger"
-            : props.disabled
-              ? "bg-foreground/12"
-              : "bg-primary",
+            : roomy
+              ? "bg-prominent-action"
+              : props.disabled
+                ? "bg-foreground/12"
+                : "bg-primary",
         )}
       >
         {/* Fade the icon as one layer: a translucent tint, or opacity on a Tabler icon (which
@@ -334,14 +343,16 @@ export function ComposerActionButton(props: {
         >
           <SymbolView
             name={props.icon}
-            size={props.size === "large" ? Math.round(20 * scale) : smallIconSize}
+            size={props.size === "large" || roomy ? Math.round(20 * scale) : smallIconSize}
             weight="semibold"
             tintColorClassName={
               props.variant === "danger"
                 ? "accent-danger-foreground"
-                : props.disabled
-                  ? "accent-foreground"
-                  : "accent-primary-foreground"
+                : roomy
+                  ? "accent-prominent-action-foreground"
+                  : props.disabled
+                    ? "accent-foreground"
+                    : "accent-primary-foreground"
             }
             type="monochrome"
           />

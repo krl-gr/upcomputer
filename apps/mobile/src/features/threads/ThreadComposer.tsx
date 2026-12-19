@@ -139,6 +139,7 @@ import { routeBotMention } from "../bots/botMention";
 import { useBotComposerItems } from "../bots/botComposer";
 import { useThreadBot } from "../bots/botsData";
 import { useAndroidContentUnderBars } from "../bots/chat/contentUnderBars";
+import { useRoomyBotComposer } from "../bots/chat/botChatComposer";
 import type { ComposerEnvironmentCandidate } from "@t3tools/client-runtime/composerThreadItems";
 import { offersLinkedEnvironments } from "@t3tools/client-runtime/link-request";
 import {
@@ -248,7 +249,7 @@ const FOLLOW_UP_ACTION_SUBTITLE = {
 } as const;
 
 function SendActionButton(props: {
-  readonly size?: "regular" | "large";
+  readonly size?: "regular" | "large" | "roomy";
   readonly accessibilityLabel: string;
   readonly presentation: ComposerSendPresentation;
   readonly disabled: boolean;
@@ -306,7 +307,9 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
   const underBars = useAndroidContentUnderBars();
   const navigation = useNavigation();
   const foregroundColor = useUniwindTheme()["--color-foreground"];
-  const bodyText = useComposerTextRole();
+  // Up.computer: a bot chat's composer on an Android phone is roomier, as its bar below.
+  const roomy = useRoomyBotComposer(underBars, useComposerTextRole());
+  const bodyText = roomy.text;
   const fallbackInputRef = useRef<ComposerEditorHandle>(null);
   const inputRef = props.editorRef ?? fallbackInputRef;
   const { rowRef, rowHeight } = props;
@@ -1034,11 +1037,13 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
 
         <ComposerSurface
           animateLayout={false}
+          raisedStyle={roomy.raisedStyle}
           style={{
             borderRadius: usesLargeControls ? 31 : 27,
             borderCurve: "circular",
             overflow: "hidden",
             paddingVertical: surfacePaddingVertical,
+            ...roomy.surfaceStyle,
           }}
         >
           {showsCommandMenu ? dictationError : null}
@@ -1072,7 +1077,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
           >
             <View className="flex-row items-end">
               <ComposerAttachmentButton
-                size={usesLargeControls ? "large" : "regular"}
+                size={roomy.controlSize ?? (usesLargeControls ? "large" : "regular")}
                 disabled={isEditorLocked}
                 supportsFiles={
                   props.serverConfig?.environment.capabilities.fileAttachments !== undefined
@@ -1295,7 +1300,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                 />
                 {showStopAction && !dictationOwnsSend ? (
                   <ComposerActionButton
-                    size={usesLargeControls ? "large" : "regular"}
+                    size={roomy.controlSize ?? (usesLargeControls ? "large" : "regular")}
                     accessibilityLabel={gt`Stop agent`}
                     icon="stop.fill"
                     variant="danger"
@@ -1305,7 +1310,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                   />
                 ) : showResumeAction && !dictationOwnsSend ? (
                   <ComposerActionButton
-                    size={usesLargeControls ? "large" : "regular"}
+                    size={roomy.controlSize ?? (usesLargeControls ? "large" : "regular")}
                     accessibilityLabel={gt`Resume thread`}
                     icon="play"
                     disabled={!props.canOperateThread || resumingQueue}
@@ -1314,7 +1319,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                   />
                 ) : (
                   <SendActionButton
-                    size={usesLargeControls ? "large" : "regular"}
+                    size={roomy.controlSize ?? (usesLargeControls ? "large" : "regular")}
                     accessibilityLabel={sendBlockedReason ?? sendLabel}
                     presentation={sendPresentation}
                     disabled={!canTapSend}

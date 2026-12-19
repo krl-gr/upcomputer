@@ -7,17 +7,23 @@ import { useDeviceType } from "../../../native/native-layout-metrics";
 import { useAdaptiveWorkspaceLayout } from "../../layout/adaptive-workspace-context";
 import { useThreadBot } from "../botsData";
 
-/** The bar's row of three buttons under the composer. */
-export const BOT_CHAT_BAR_HEIGHT = 44;
+/** The bar's row of three buttons under the composer: on Android, roomier, as its composer. */
+export const BOT_CHAT_BAR_HEIGHT = Platform.OS === "android" ? 52 : 44;
 /**
  * The bar sits this far into the bottom safe area, toward the home indicator. Not on Android:
  * its gesture handle sits higher in a shorter inset, and the bar's current button would cover it.
  */
 export const BOT_CHAT_BAR_DROP = Platform.OS === "android" ? 0 : 12;
 /** The room the composer leaves for the bar, on top of its usual bottom inset. */
-export const BOT_CHAT_BAR_INSET = 34 + 12 - BOT_CHAT_BAR_DROP;
+export const BOT_CHAT_BAR_INSET =
+  Platform.OS === "android"
+    ? // The composer's own 6dp gutter and this make a 20dp gap above the bar.
+      BOT_CHAT_BAR_HEIGHT + 14
+    : 34 + 12 - BOT_CHAT_BAR_DROP;
 /** Android's row for the bot pill under the status bar, which iOS's navigation bar lays out. */
-export const BOT_CHAT_TOP_BAR_HEIGHT = 56;
+export const BOT_CHAT_TOP_BAR_HEIGHT = 64;
+/** Android's floating controls at the top: the bot pill, the panel's tabs and "+". */
+export const BOT_CHAT_TOP_CONTROL_HEIGHT = 48;
 
 // Whether a bot chat shows its side panel, by chat. Leaving the chat resets it to the chat.
 const openPanels = new Set<string>();

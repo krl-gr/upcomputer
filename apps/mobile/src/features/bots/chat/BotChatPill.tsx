@@ -1,4 +1,4 @@
-import { Pressable, View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
 
 import type { AppBarTitlePill } from "../../../components/ui/AppBar.types";
 import { AppText as Text } from "../../../components/ui/AppText";
@@ -14,6 +14,16 @@ const PILL_SHAPE = {
   paddingRight: 18,
   maxWidth: 240,
 } as const;
+// Android's floating controls share the roomier scale of its composer.
+const ANDROID_PILL_SHAPE = {
+  ...PILL_SHAPE,
+  height: 48,
+  borderRadius: 24,
+  gap: 10,
+  paddingLeft: 14,
+  paddingRight: 20,
+  maxWidth: 260,
+} as const;
 
 /** The bot's pill at the top of its chat on the phone: its face and name, opening its menu. */
 export function BotChatPill(props: AppBarTitlePill) {
@@ -25,7 +35,11 @@ export function BotChatPill(props: AppBarTitlePill) {
       onPress={props.onPress}
       className="active:opacity-60"
     >
-      <ChromeCapsule style={PILL_SHAPE} fallbackClassName="bg-subtle" isInteractive>
+      <ChromeCapsule
+        style={Platform.OS === "android" ? ANDROID_PILL_SHAPE : PILL_SHAPE}
+        fallbackClassName="bg-subtle"
+        isInteractive
+      >
         <View className="shrink-0">{props.icon}</View>
         <Text
           numberOfLines={1}
