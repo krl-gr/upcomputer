@@ -257,17 +257,6 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     reason: T3_CHAT,
   },
   {
-    path: "apps/web/src/branding.ts",
-    line: /MOBILE_APP_URL = "https:\/\/t3\.codes\/mobile"/,
-    reason:
-      "Only the Welcome page's phone section uses it, which the mobileApp flag hides until our app ships.",
-  },
-  {
-    path: "apps/web/src/components/settings/MobileAppSettingsRow.tsx",
-    line: /com\.t3tools\.t3code/,
-    reason: "Upstream's store listing; the mobileApp product flag hides this row.",
-  },
-  {
     path: "apps/web/src/components/InstallT3Commands.tsx",
     line: /t3\.codes\/install\./,
     reason:

@@ -659,6 +659,16 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
     path: "apps/web/src/components/onboarding/WelcomePage.tsx",
     requires: ["Use Up.computer on your phone"],
   },
+  // The phone app links: our download page and TestFlight, not upstream's store listings.
+  {
+    path: "apps/web/src/branding.ts",
+    requires: ["MOBILE_APP_URL = `${UPCOMPUTER_SITE_URL}/download/`"],
+  },
+  {
+    path: "apps/web/src/components/settings/MobileAppSettingsRow.tsx",
+    requires: ["url: UPCOMPUTER_IOS_TESTFLIGHT_URL", "url: MOBILE_APP_URL"],
+    forbids: ["apps.apple.com/us/app/t3-code", "id6787819824"],
+  },
   { path: "apps/docs/blume.config.ts", forbids: ["t3.codes"] },
   // The theme stored as `t3-chat` is shown as Berry; the id stays so saved choices survive.
   {
