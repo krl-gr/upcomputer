@@ -33,6 +33,7 @@ import type {
   AppBarMenuItem,
   AppBarTitlePill,
 } from "../../components/ui/AppBar.types";
+import { namedAppBarMenus } from "../../components/ui/appBarAnalytics";
 import {
   useAdaptiveWorkspaceLayout,
   useWorkspacePaneState,
@@ -184,14 +185,14 @@ export function ThreadHeader(props: {
       ? { ...gitMenu, items: [...props.activityMenu.items, ...gitMenu.items] }
       : (gitMenu ?? props.activityMenu);
   // The side panel holds git and the terminal; the activity menu stays in the bar.
-  const menus = (
-    (props.onOpenSidePanel
-      ? [props.activityMenu && { ...props.activityMenu, track: "thread.actions_menu" }]
+  const menus = namedAppBarMenus(
+    props.onOpenSidePanel
+      ? [[props.activityMenu, "thread.actions_menu"]]
       : [
-          threadMenu && { ...threadMenu, track: "thread.actions_menu" },
-          terminalMenu && { ...terminalMenu, track: "thread.terminal_menu" },
-        ]) as ReadonlyArray<AppBarMenu | null | undefined>
-  ).filter((menu): menu is AppBarMenu => menu != null);
+          [threadMenu, "thread.actions_menu"],
+          [terminalMenu, "thread.terminal_menu"],
+        ],
+  );
 
   const bar = (
     <AppBar

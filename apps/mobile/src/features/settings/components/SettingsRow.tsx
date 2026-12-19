@@ -7,13 +7,10 @@ import { ListRowLayout } from "../../../components/ui/ListRowLayout";
 import { RowPressable } from "../../../components/ui/RowPressable";
 import { cn } from "../../../lib/cn";
 import { useSelectedRowColor } from "../../home/sidebar/sidebarSurface";
-import {
-  settingsNavTrack,
-  type SettingsLegalDocumentTarget,
-  type SettingsPageTarget,
-} from "./settings-page-targets";
+import type { SettingsLegalDocumentTarget, SettingsPageTarget } from "./settings-page-targets";
 import { SettingsSidebarContext } from "./SettingsSection";
 import { openSettings } from "../settings-navigation";
+import { settingsNavTrack } from "../../observability/settingsNavTrack";
 
 export function SettingsRow(props: {
   readonly disabled?: boolean;

@@ -1,5 +1,5 @@
 import { trackedPress } from "../../features/observability/uiAnalytics";
-import type { AppBarMenuItem, AppBarProps } from "./AppBar.types";
+import type { AppBarMenu, AppBarMenuItem, AppBarProps } from "./AppBar.types";
 
 function trackedMenuItems(
   items: ReadonlyArray<AppBarMenuItem>,
@@ -38,4 +38,11 @@ export function withTrackedAppBarMenus<Props extends AppBarProps>(
       items: trackedMenuItems(menu.items, menu.track),
     })),
   };
+}
+
+/** The bar's menus that exist, each with the name tap analytics reports for its choices. */
+export function namedAppBarMenus(
+  menus: ReadonlyArray<readonly [menu: AppBarMenu | null | undefined, track: string]>,
+): AppBarMenu[] {
+  return menus.flatMap(([menu, track]) => (menu ? [{ ...menu, track }] : []));
 }
