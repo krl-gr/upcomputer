@@ -62,6 +62,9 @@ export function BotChatBottomFade(props: { readonly style: AnimatedStyle<ViewSty
   );
 }
 
+/** Android's top edge is its bottom edge upside down: solid to the controls' middle, then the same ramp. */
+const ANDROID_TOP_STOPS = [...BOTTOM_STOPS].reverse().map(([at, alpha]): Stop => [1 - at, alpha]);
+
 /**
  * The same edge under controls that float over the content's top, such as the panel's tabs:
  * `cover` points of the screen's colour the controls stay readable on, then the fade.
@@ -69,16 +72,20 @@ export function BotChatBottomFade(props: { readonly style: AnimatedStyle<ViewSty
 export function BotChatTopFade(props: { readonly cover: number }) {
   const height = props.cover + BOT_CHAT_EDGE_FADE;
   const edge = props.cover / height;
-  const fade = useScreenFade([
-    [0, 1],
-    [edge * 0.52, 0.99],
-    [edge * 0.88, 0.97],
-    [edge, 0.88],
-    [edge + (1 - edge) * 0.26, 0.56],
-    [edge + (1 - edge) * 0.54, 0.24],
-    [edge + (1 - edge) * 0.82, 0.06],
-    [1, 0],
-  ]);
+  const fade = useScreenFade(
+    Platform.OS === "android"
+      ? ANDROID_TOP_STOPS
+      : [
+          [0, 1],
+          [edge * 0.52, 0.99],
+          [edge * 0.88, 0.97],
+          [edge, 0.88],
+          [edge + (1 - edge) * 0.26, 0.56],
+          [edge + (1 - edge) * 0.54, 0.24],
+          [edge + (1 - edge) * 0.82, 0.06],
+          [1, 0],
+        ],
+  );
   return (
     <View
       pointerEvents="none"

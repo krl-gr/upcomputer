@@ -17,7 +17,7 @@ const FILES_MENU_ACTION: MenuAction = { id: "files", title: msg("Choose Files"),
 
 export function ComposerAttachmentButton(props: {
   readonly disabled?: boolean;
-  /** Up.computer: "roomy" is an Android bot chat's, the "+" in a filled 40dp circle. */
+  /** Up.computer: "roomy" is an Android bot chat's, the desktop's paperclip in a filled 40dp circle. */
   readonly size?: "regular" | "large" | "roomy";
   readonly supportsFiles?: boolean;
   readonly children?: ReactNode;
@@ -30,9 +30,9 @@ export function ComposerAttachmentButton(props: {
   const { camera, captureMedia } = useComposerCamera();
   const label = props.children ? gt`Add image` : gt`Add attachment`;
   const roomy = props.size === "roomy";
-  const plus = (
+  const glyph = (
     <SymbolView
-      name="plus"
+      name={roomy ? "up.paperclip" : "plus"}
       size={Math.round((props.size === "large" ? 26 : roomy ? 22 : 20) * scale)}
       weight="regular"
       tintColorClassName="accent-icon"
@@ -54,10 +54,10 @@ export function ComposerAttachmentButton(props: {
           className="items-center justify-center rounded-full bg-foreground/7"
           style={{ width: Math.round(40 * scale), height: Math.round(40 * scale) }}
         >
-          {plus}
+          {glyph}
         </View>
       ) : (
-        plus
+        glyph
       )}
     </Pressable>
   );

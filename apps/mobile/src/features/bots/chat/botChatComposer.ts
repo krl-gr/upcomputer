@@ -13,7 +13,7 @@ const ROOMY_SURFACE: ViewStyle = {
 
 /**
  * The composer of a bot chat on an Android phone, where it floats over the messages: one tall
- * pill on the raised surface, its "+" and Send in 40dp circles, and larger text. `roomy` is
+ * pill on the raised surface, its paperclip and Send in 40dp circles, and larger text. `roomy` is
  * false everywhere else, which keeps the composer's own look.
  */
 export function useRoomyBotComposer(roomy: boolean, text: ScaledTextRole) {

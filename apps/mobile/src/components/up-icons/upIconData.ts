@@ -3,6 +3,7 @@
  * 16-unit grid. Generated from the library's SVGs; add an icon by fetching it with get_icon.
  * `*-fill`, `*-inset` and `filter-lines` are drawn here: filled variants and the three narrowing
  * lines, for the SF Symbols Android shows in their place.
+ * `paperclip` is Tabler's (MIT, already in the app), scaled to this grid.
  */
 export type UpIconElement =
   | { readonly kind: "path"; readonly d: string; readonly fill?: true }
@@ -945,6 +946,15 @@ export const UP_ICONS = {
     elements: [
       { kind: "rect", x: 2.25, y: 2.75, width: 11.5, height: 10.5, rx: 2 },
       { kind: "line", x1: 2.25, y1: 10, x2: 13.75, y2: 10 },
+    ],
+  },
+  // Tabler's paperclip on this grid, close to the desktop composer's lucide one.
+  paperclip: {
+    elements: [
+      {
+        kind: "path",
+        d: "M10 4.667l-4.333 4.333a1 1 0 0 0 2 2l4.333 -4.333a2 2 0 0 0 -4 -4l-4.333 4.333a3 3 0 0 0 6 6l4.333 -4.333",
+      },
     ],
   },
   paste: {

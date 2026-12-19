@@ -288,7 +288,7 @@ export function ComposerToolbarScroller(props: {
 }
 
 export function ComposerActionButton(props: {
-  /** Up.computer: "roomy" is an Android bot chat's: a 40dp circle, solid as the theme's prominent action. */
+  /** Up.computer: "roomy" is an Android bot chat's: a 40dp circle in the desktop Send's colours. */
   readonly size?: "regular" | "large" | "roomy";
   readonly accessibilityLabel: string;
   readonly disabled?: boolean;
@@ -304,7 +304,7 @@ export function ComposerActionButton(props: {
   const { scale, smallIconSize } = useAndroidControlSizing();
   const roomy = props.size === "roomy";
   const circleSize = Math.round((props.size === "large" ? 44 : roomy ? 40 : 30) * scale);
-  // A roomy button fades as a whole instead, still the dark circle.
+  // A roomy button's disabled arrow is the muted grey, as on desktop, not a faded foreground.
   const fadeIcon = props.disabled === true && props.variant !== "danger" && !roomy;
   return (
     <Pressable
@@ -319,20 +319,14 @@ export function ComposerActionButton(props: {
       onTouchStart={props.onTouchStart}
     >
       <View
-        style={{
-          width: circleSize,
-          height: circleSize,
-          opacity: roomy && props.disabled ? 0.28 : 1,
-        }}
+        style={{ width: circleSize, height: circleSize }}
         className={cn(
           "items-center justify-center rounded-full",
           props.variant === "danger"
             ? "bg-danger"
-            : roomy
-              ? "bg-prominent-action"
-              : props.disabled
-                ? "bg-foreground/12"
-                : "bg-primary",
+            : props.disabled
+              ? "bg-foreground/12"
+              : "bg-primary",
         )}
       >
         {/* Fade the icon as one layer: a translucent tint, or opacity on a Tabler icon (which
@@ -348,11 +342,11 @@ export function ComposerActionButton(props: {
             tintColorClassName={
               props.variant === "danger"
                 ? "accent-danger-foreground"
-                : roomy
-                  ? "accent-prominent-action-foreground"
-                  : props.disabled
-                    ? "accent-foreground"
-                    : "accent-primary-foreground"
+                : props.disabled
+                  ? roomy
+                    ? "accent-foreground-muted"
+                    : "accent-foreground"
+                  : "accent-primary-foreground"
             }
             type="monochrome"
           />

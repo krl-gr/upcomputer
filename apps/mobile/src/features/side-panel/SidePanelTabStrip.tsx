@@ -42,6 +42,8 @@ const TAB_SHAPE = {
   maxWidth: ANDROID ? 240 : 220,
 } as const;
 
+const STRIP_UNCLIPPED = { overflow: "visible" } as const;
+
 const ADD_SHAPE = {
   width: TAB_HEIGHT,
   height: TAB_HEIGHT,
@@ -97,6 +99,8 @@ export function SidePanelTabStrip(props: {
         showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         accessibilityRole="tablist"
+        // Android's scroll view would cut the raised tabs' shadows off at its own edges.
+        style={ANDROID ? STRIP_UNCLIPPED : undefined}
         contentContainerClassName={
           ANDROID ? "items-center gap-2 px-4 py-2" : "items-center gap-1.5 px-4 py-1.5"
         }
