@@ -10,8 +10,8 @@ import { PhoneAppCode, PhoneSignInArt, PhoneSignInMethods } from "./PhoneSignInP
 /**
  * The optional phone step of first-run setup, before agent setup: what the
  * account is for, the sign-in methods, and a skip as easy to find as they are.
- * Once signed in it shows where to get the phone app. Presentational: the
- * caller owns the sign-in.
+ * Once signed in it shows where to get the phone app. Presentational:
+ * `PhoneSignInGate` owns the sign-in.
  */
 export function PhoneSignInStep({
   view,
@@ -51,7 +51,7 @@ export function PhoneSignInStep({
                 className="flex items-center justify-center gap-2 text-2xl font-semibold tracking-tight [@container(max-height:34rem)]:text-xl"
               >
                 <CheckIcon className="size-5 shrink-0 text-success-foreground" aria-hidden />
-                {m(copy.step.doneTitle[place])}
+                {m(copy.doneTitle[place])}
               </h1>
               <div className="mt-6 flex items-center gap-5 rounded-xl border border-border p-4 text-left [@container(max-height:34rem)]:mt-3 [@container(max-height:34rem)]:p-3">
                 <PhoneAppCode size={96} />
@@ -60,7 +60,7 @@ export function PhoneSignInStep({
                 </p>
               </div>
               <Button className="mt-5 w-full" size="lg" onClick={onContinue}>
-                {m(copy.step.continue)}
+                {m(copy.continue)}
               </Button>
             </>
           ) : (
@@ -69,17 +69,14 @@ export function PhoneSignInStep({
                 id="phone-sign-in-title"
                 className="text-2xl font-semibold tracking-tight text-balance [@container(max-height:34rem)]:text-xl"
               >
-                {m(copy.step.headline)}{" "}
-                <span className="text-muted-foreground">{m(copy.optional)}</span>
+                {m(copy.headline)} <span className="text-muted-foreground">{m(copy.optional)}</span>
               </h1>
               {/* The smallest window drops the intro, so every button fits. */}
               <p className="mt-3 text-base leading-relaxed text-pretty text-muted-foreground [@container(max-height:34rem)]:hidden">
-                {m(copy.step.intro[place])}
+                {m(copy.intro[place])}
               </p>
               <PhoneSignInMethods
                 view={view}
-                size="lg"
-                labels="fitted"
                 className="mt-7 grid-cols-2 text-left [@container(max-height:34rem)]:mt-3 [@container(max-height:34rem)]:gap-1.5"
                 onSignIn={onSignIn}
               />
@@ -88,7 +85,7 @@ export function PhoneSignInStep({
                 className="mt-3 flex min-h-5 items-center justify-center gap-2 text-sm text-muted-foreground [@container(max-height:34rem)]:mt-1.5"
                 role={view.kind === "failed" ? "alert" : "status"}
               >
-                {view.kind === "waiting" ? (
+                {view.kind === "waiting" && view.method !== "passkey" ? (
                   <>
                     {m(copy.waiting)}
                     <InlineButton tone="muted" onClick={onCancel}>
@@ -98,9 +95,7 @@ export function PhoneSignInStep({
                 ) : view.kind === "failed" ? (
                   <span className="text-destructive">{m(copy.failed)}</span>
                 ) : (
-                  <span className="[@container(max-height:26rem)]:hidden">
-                    {m(copy.step.later)}
-                  </span>
+                  <span className="[@container(max-height:26rem)]:hidden">{m(copy.later)}</span>
                 )}
               </p>
               {/* As easy to hit as a sign-in button, in a tone no shared Button variant has. */}
@@ -111,7 +106,7 @@ export function PhoneSignInStep({
                 data-phone-sign-in-action="skip"
                 data-track="onboarding.phone_sign_in.skip"
               >
-                {m(copy.step.skip)}
+                {m(copy.skip)}
               </button>
             </>
           )}

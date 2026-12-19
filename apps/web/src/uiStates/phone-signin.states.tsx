@@ -1,21 +1,7 @@
 import "../index.css";
 
 import { ProviderDriverKind } from "@t3tools/contracts";
-import {
-  BarChart3Icon,
-  BellIcon,
-  BotIcon,
-  ChevronDownIcon,
-  ListChecksIcon,
-  LockIcon,
-  MicIcon,
-  PanelRightIcon,
-  PaperclipIcon,
-  PlusIcon,
-  SearchIcon,
-  SettingsIcon,
-  ArrowUpIcon,
-} from "lucide-react";
+import { ChevronDownIcon, PlusIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { it } from "vite-plus/test";
@@ -26,24 +12,24 @@ import { ProviderPackageIcon } from "../components/chat/ProviderPackageIcon";
 import { AntigravityIcon, ClaudeAI, OpenAI } from "../components/Icons";
 import { providerClients } from "../components/settings/providerDriverMeta";
 import { Button, InlineButton } from "../components/ui/button";
-import { COMPOSER_CARD_CLASS } from "../composerFooter/composerLookStyles";
-import { cn } from "../lib/utils";
-import { PhoneSignInCard } from "../phoneSignIn/PhoneSignInCard";
-import { PhoneSignInRow } from "../phoneSignIn/PhoneSignInRow";
 import { PhoneSignInStep } from "../phoneSignIn/PhoneSignInStep";
-import type { PhoneSignInMethod, PhoneSignInView } from "../phoneSignIn/phoneSignIn.logic";
+import type {
+  PhoneSignInMethod,
+  PhoneSignInPlace,
+  PhoneSignInView,
+} from "../phoneSignIn/phoneSignIn.logic";
 import { DEFAULT_THEME_PREFERENCE, applyThemePalette } from "../themePalette";
 import "./uiStateSheet";
 
 /*
- * The phone sign-in offer in its three placements, every state of each. Each frame is
- * an iframe, so media queries see the window's size. The pages around the sidebar card
- * and the setup row are stand-ins drawn here. Writes a PNG per frame and per variant.
+ * The phone sign-in step of first-run setup, every state. Each frame is an iframe, so
+ * media queries see the window's size. The agent setup page behind "skipped" is a
+ * stand-in drawn here. Writes a PNG per frame and an overview.
  */
 
 const METHODS: ReadonlyArray<PhoneSignInMethod> = ["github", "google", "email", "passkey"];
 const OFFER: PhoneSignInView = { kind: "offer", methods: METHODS };
-const LOADING: PhoneSignInView = { kind: "offer", methods: undefined };
+const LOADING: PhoneSignInView = { kind: "loading", methods: METHODS };
 const WAITING: PhoneSignInView = { kind: "waiting", methods: METHODS, method: "google" };
 const FAILED: PhoneSignInView = { kind: "failed", methods: METHODS };
 const DONE: PhoneSignInView = { kind: "done" };
@@ -134,7 +120,7 @@ function SetupAgentRow({
 }
 
 /** A stand-in for the agent setup page (`WelcomePage`) with no agent ready. */
-function AgentSetupPage({ phone }: { readonly phone?: ReactNode }) {
+function AgentSetupPage() {
   return (
     <div className="flex h-dvh min-h-0 min-w-0 flex-col bg-background text-foreground">
       <div className="min-h-0 flex-1 overflow-y-auto scrollbar-gutter-both">
@@ -176,7 +162,6 @@ function AgentSetupPage({ phone }: { readonly phone?: ReactNode }) {
                 </div>
               </div>
             </section>
-            {phone}
           </div>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
             <span className="text-sm text-muted-foreground/60">
@@ -193,120 +178,6 @@ function AgentSetupPage({ phone }: { readonly phone?: ReactNode }) {
   );
 }
 
-function SidebarRow({
-  icon,
-  label,
-  selected = false,
-}: {
-  readonly icon: ReactNode;
-  readonly label: string;
-  readonly selected?: boolean;
-}) {
-  return (
-    <div
-      className={cn(
-        "flex h-8 items-center gap-2.5 rounded-lg px-2 text-sm text-sidebar-foreground",
-        selected && "bg-foreground/6",
-      )}
-    >
-      <span className="flex size-[18px] shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-[18px]">
-        {icon}
-      </span>
-      <span className="truncate">{label}</span>
-    </div>
-  );
-}
-
-function SidebarHeading({ label }: { readonly label: string }) {
-  return (
-    <div className="mt-4 flex h-8 items-center gap-1 px-2 text-sm text-muted-foreground">
-      {label}
-      <ChevronDownIcon className="size-3.5" />
-    </div>
-  );
-}
-
-const TILE = <span className="size-4 rounded-sm bg-foreground/10" />;
-
-/** A stand-in for the app after setup: sidebar, and a chat whose agent has answered. */
-function AppPage({
-  card,
-  sidebarOnly = false,
-}: {
-  readonly card?: ReactNode;
-  readonly sidebarOnly?: boolean;
-}) {
-  return (
-    <div className="flex h-dvh min-h-0 bg-background text-foreground">
-      <div
-        className={cn(
-          "flex min-h-0 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-2 pt-13 pb-2",
-          sidebarOnly ? "w-full" : "w-64",
-        )}
-      >
-        <div className="min-h-0 flex-1 overflow-hidden">
-          <SidebarRow icon={<SearchIcon />} label="Search" />
-          <SidebarRow icon={<ListChecksIcon />} label="Tasks" />
-          <SidebarHeading label="Projects" />
-          <SidebarRow icon={TILE} label="All projects" selected />
-          <SidebarRow icon={TILE} label="No project" />
-          <SidebarRow icon={<PlusIcon />} label="New project" />
-          <SidebarHeading label="Bots" />
-          <SidebarRow icon={<PlusIcon />} label="New bot" />
-          <SidebarHeading label="Threads" />
-          <SidebarRow icon={<PlusIcon />} label="New thread" />
-          <SidebarRow icon={TILE} label="Set up your agents" selected />
-        </div>
-        {card ? <div className="pb-2">{card}</div> : null}
-        <div className="flex h-9 items-center justify-between px-2 text-muted-foreground [&_svg]:size-[18px]">
-          <SettingsIcon />
-          <BotIcon />
-          <BarChart3Icon />
-          <BellIcon />
-        </div>
-      </div>
-      {sidebarOnly ? null : (
-        <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex h-13 shrink-0 items-center gap-2.5 px-5 text-sm">
-            {TILE}
-            <span className="text-muted-foreground">/</span>
-            <span className="font-medium">Set up your agents</span>
-            <PanelRightIcon className="ml-auto size-[18px] text-muted-foreground" />
-          </div>
-          <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col gap-5 px-8 pt-4 text-sm leading-relaxed">
-            <p>
-              I&apos;m ready to help you set up your agents. Which one do you want to start with?
-            </p>
-            <p className="max-w-[75%] self-end rounded-2xl bg-secondary px-3.5 py-2">Claude Code</p>
-            <p>
-              Claude Code is installed and signed in with your Claude subscription. You can pick it
-              in the model menu under the message box.
-            </p>
-          </div>
-          <div className="mx-auto w-full max-w-3xl px-6 pb-4">
-            <div className={COMPOSER_CARD_CLASS}>
-              <div className="px-4 pt-4 text-sm text-muted-foreground/35">
-                Ask anything, @tag files/folders, $use skills, or / for commands
-              </div>
-              <div className="flex items-center gap-3 px-3.5 pt-5 pb-3 text-sm text-(--composer-muted)">
-                <PaperclipIcon className="size-4" />
-                <span className="h-3 w-px bg-(--composer-separator)" />
-                <span>Claude · Opus 5.5</span>
-                <span>Default</span>
-                <LockIcon className="size-3.5" />
-                <MicIcon className="ml-auto size-4" />
-                <span className="flex size-8 items-center justify-center rounded-full bg-(--composer-send-idle) text-(--composer-send-foreground)">
-                  <ArrowUpIcon className="size-4" />
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
 interface Shot {
   readonly id: string;
   readonly caption: string;
@@ -314,31 +185,18 @@ interface Shot {
   readonly render: () => ReactNode;
 }
 
-const step = (view: PhoneSignInView) => () => (
-  <PhoneSignInStep
-    view={view}
-    place="mac"
-    onSignIn={noop}
-    onCancel={noop}
-    onSkip={noop}
-    onContinue={noop}
-  />
-);
-
-const card = (view: PhoneSignInView, choosing = false) => (
-  <PhoneSignInCard
-    view={view}
-    place="mac"
-    defaultChoosing={choosing}
-    onSignIn={noop}
-    onCancel={noop}
-    onDismiss={noop}
-  />
-);
-
-const row = (view: PhoneSignInView, open = false) => (
-  <PhoneSignInRow view={view} place="mac" defaultOpen={open} onSignIn={noop} onCancel={noop} />
-);
+const step =
+  (view: PhoneSignInView, place: PhoneSignInPlace = "mac") =>
+  () => (
+    <PhoneSignInStep
+      view={view}
+      place={place}
+      onSignIn={noop}
+      onCancel={noop}
+      onSkip={noop}
+      onContinue={noop}
+    />
+  );
 
 const VARIANTS: ReadonlyArray<{
   readonly id: string;
@@ -347,7 +205,7 @@ const VARIANTS: ReadonlyArray<{
 }> = [
   {
     id: "a",
-    title: "A · A step before agent setup",
+    title: "The phone sign-in step before agent setup",
     shots: [
       { id: "1-default", caption: "Default", size: "wide", render: step(OFFER) },
       {
@@ -366,147 +224,33 @@ const VARIANTS: ReadonlyArray<{
       { id: "5-done", caption: "Signed in", size: "wide", render: step(DONE) },
       {
         id: "6-skipped",
-        caption: "Skipped, or after Continue: agent setup as today",
+        caption: "Skipped, or after Continue: agent setup (stand-in)",
         size: "wide",
         render: () => <AgentSetupPage />,
       },
       {
-        id: "7-narrow-default",
+        id: "7-windows-linux",
+        caption: "Windows and Linux: this computer",
+        size: "wide",
+        render: step(OFFER, "computer"),
+      },
+      {
+        id: "8-narrow-default",
         caption: "Smallest window: default",
         size: "narrow",
         render: step(OFFER),
       },
       {
-        id: "8-narrow-error",
+        id: "9-narrow-error",
         caption: "Smallest window: error",
         size: "narrow",
         render: step(FAILED),
       },
       {
-        id: "9-narrow-done",
+        id: "10-narrow-done",
         caption: "Smallest window: signed in",
         size: "narrow",
         render: step(DONE),
-      },
-    ],
-  },
-  {
-    id: "b",
-    title: "B · A sidebar card after the first agent answers",
-    shots: [
-      {
-        id: "1-default",
-        caption: "Default",
-        size: "wide",
-        render: () => <AppPage card={card(OFFER)} />,
-      },
-      {
-        id: "2-methods",
-        caption: "After Sign in: pick a method",
-        size: "wide",
-        render: () => <AppPage card={card(OFFER, true)} />,
-      },
-      {
-        id: "3-loading",
-        caption: "Loading: sign-in service not ready",
-        size: "wide",
-        render: () => <AppPage card={card(LOADING, true)} />,
-      },
-      {
-        id: "4-waiting",
-        caption: "Waiting for the browser sign-in",
-        size: "wide",
-        render: () => <AppPage card={card(WAITING, true)} />,
-      },
-      {
-        id: "5-error",
-        caption: "Error",
-        size: "wide",
-        render: () => <AppPage card={card(FAILED)} />,
-      },
-      {
-        id: "6-done",
-        caption: "Signed in",
-        size: "wide",
-        render: () => <AppPage card={card(DONE)} />,
-      },
-      {
-        id: "7-skipped",
-        caption: "Not now, or Done: the card is gone",
-        size: "wide",
-        render: () => <AppPage />,
-      },
-      {
-        id: "8-narrow-default",
-        caption: "Smallest window: the sidebar, opened",
-        size: "narrow",
-        render: () => <AppPage sidebarOnly card={card(OFFER)} />,
-      },
-      {
-        id: "9-narrow-done",
-        caption: "Smallest window: signed in",
-        size: "narrow",
-        render: () => <AppPage sidebarOnly card={card(DONE)} />,
-      },
-    ],
-  },
-  {
-    id: "c",
-    title: "C · A row on the agent setup page",
-    shots: [
-      {
-        id: "1-default",
-        caption: "Default",
-        size: "wide",
-        render: () => <AgentSetupPage phone={row(OFFER)} />,
-      },
-      {
-        id: "2-methods",
-        caption: "After Sign in: pick a method",
-        size: "wide",
-        render: () => <AgentSetupPage phone={row(OFFER, true)} />,
-      },
-      {
-        id: "3-loading",
-        caption: "Loading: sign-in service not ready",
-        size: "wide",
-        render: () => <AgentSetupPage phone={row(LOADING, true)} />,
-      },
-      {
-        id: "4-waiting",
-        caption: "Waiting for the browser sign-in",
-        size: "wide",
-        render: () => <AgentSetupPage phone={row(WAITING)} />,
-      },
-      {
-        id: "5-error",
-        caption: "Error",
-        size: "wide",
-        render: () => <AgentSetupPage phone={row(FAILED)} />,
-      },
-      {
-        id: "6-done",
-        caption: "Signed in",
-        size: "wide",
-        render: () => <AgentSetupPage phone={row(DONE)} />,
-      },
-      {
-        id: "7-done-app",
-        caption: "Signed in, Get the app opened",
-        size: "wide",
-        render: () => <AgentSetupPage phone={row(DONE, true)} />,
-      },
-      {
-        id: "8-narrow-default",
-        caption: "Smallest window: default (scrolled to the row)",
-        size: "narrow",
-        render: () => <AgentSetupPage phone={row(OFFER)} />,
-      },
-      {
-        id: "9-narrow-methods",
-        caption: "Smallest window: pick a method",
-        size: "narrow",
-        render: () => <AgentSetupPage phone={row(OFFER, true)} />,
       },
     ],
   },
@@ -521,10 +265,6 @@ async function settle(host: HTMLElement) {
   await document.fonts.ready;
   for (const frame of host.querySelectorAll("iframe")) {
     await frame.contentDocument?.fonts.ready;
-    // The narrow setup page is taller than its window: show the offer, not the headline.
-    frame.contentDocument
-      ?.querySelector("[data-phone-sign-in-row]")
-      ?.scrollIntoView({ block: "end" });
   }
   await new Promise((resolve) => setTimeout(resolve, 80));
 }

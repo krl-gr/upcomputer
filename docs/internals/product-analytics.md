@@ -175,7 +175,7 @@ come from upstream's wizard (builds before the agent table): `step` is `connecti
 Welcome page, which replaced both: one step, `agents`, viewed when the page opens and
 completed by **Start** (`continued`) or **Start without an agent** (`skipped`), with
 project import on the same page; `onboarding.completed` follows once setup is saved,
-with what it imported. Funnels comparing the flows should stop at `agents`.
+with what it imported. From 0.0.44 the optional phone sign-in step before it sends `step: "connection"` in the same flow, to the people who would see it (a signed-out desktop install with UpComputer Connect): viewed when it opens, completed by **Continue to agent setup** after a sign-in (`continued`) or **Skip for now** (`skipped`). Funnels comparing the flows should stop at `agents`.
 `flow: "first_run"` is no screen at all: the desktop app opens a new user's
 workspace directly and installs OpenCode, sending `onboarding.first_run_agent` with
 `outcome` `started`, then `ready` (followed by `onboarding.completed`) or `failed`, and

@@ -2,17 +2,13 @@ import { useMessages } from "gt-react";
 import { CheckIcon, FingerprintPatternIcon, MailIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { MOBILE_APP_URL } from "../branding";
 import { ClaudeAI, GitHubIcon, GoogleIcon, OpenAI } from "../components/Icons";
-import { Button, type ButtonSize } from "../components/ui/button";
+import { Button } from "../components/ui/button";
 import { QRCodeSvg } from "../components/ui/qr-code";
 import { Spinner } from "../components/ui/spinner";
 import { cn } from "../lib/utils";
-import {
-  LIKELY_PHONE_SIGN_IN_METHODS,
-  PHONE_APP_URL,
-  type PhoneSignInMethod,
-  type PhoneSignInView,
-} from "./phoneSignIn.logic";
+import type { PhoneSignInMethod, PhoneSignInView } from "./phoneSignIn.logic";
 import { PHONE_SIGN_IN_COPY } from "./phoneSignInCopy";
 
 const METHOD_ICONS = {
@@ -23,35 +19,31 @@ const METHOD_ICONS = {
 } satisfies Record<PhoneSignInMethod, unknown>;
 
 /**
- * One button per sign-in method. While the service loads they show disabled, and
- * while the browser holds a sign-in only its own button spins.
+ * One button per sign-in method, with the long label where the window is wide
+ * enough. While the service loads they show disabled, and while a sign-in runs
+ * only its own button spins.
  */
 export function PhoneSignInMethods({
   view,
-  size,
-  labels,
   className,
   onSignIn,
 }: {
   readonly view: Exclude<PhoneSignInView, { readonly kind: "done" }>;
-  readonly size: ButtonSize;
-  /** `fitted` shows the long label where its size container is wide enough for it. */
-  readonly labels: "long" | "short" | "fitted";
   readonly className?: string;
   readonly onSignIn: (method: PhoneSignInMethod) => void;
 }) {
   const m = useMessages();
   const waitingFor = view.kind === "waiting" ? view.method : null;
-  const disabled = view.methods === undefined || waitingFor !== null;
+  const disabled = view.kind === "loading" || waitingFor !== null;
   return (
     <div className={cn("grid gap-2", className)} aria-busy={disabled}>
-      {(view.methods ?? LIKELY_PHONE_SIGN_IN_METHODS).map((method) => {
+      {view.methods.map((method) => {
         const Icon = METHOD_ICONS[method];
         return (
           <Button
             key={method}
             variant="outline"
-            size={size}
+            size="lg"
             disabled={disabled}
             onClick={() => onSignIn(method)}
             data-phone-sign-in-method={method}
@@ -59,18 +51,12 @@ export function PhoneSignInMethods({
           >
             {waitingFor === method ? <Spinner /> : <Icon aria-hidden />}
             <span className="min-w-0 flex-1 truncate text-start">
-              {labels === "fitted" ? (
-                <>
-                  <span className="[@container(max-width:30rem)]:hidden">
-                    {m(PHONE_SIGN_IN_COPY.methods[method].long)}
-                  </span>
-                  <span className="hidden [@container(max-width:30rem)]:inline" aria-hidden>
-                    {m(PHONE_SIGN_IN_COPY.methods[method].short)}
-                  </span>
-                </>
-              ) : (
-                m(PHONE_SIGN_IN_COPY.methods[method][labels])
-              )}
+              <span className="[@container(max-width:30rem)]:hidden">
+                {m(PHONE_SIGN_IN_COPY.methods[method].long)}
+              </span>
+              <span className="hidden [@container(max-width:30rem)]:inline" aria-hidden>
+                {m(PHONE_SIGN_IN_COPY.methods[method].short)}
+              </span>
             </span>
           </Button>
         );
@@ -79,13 +65,13 @@ export function PhoneSignInMethods({
   );
 }
 
-/** The phone app's code on a white tile, so it scans in both themes. */
+/** The code for the phone apps' download page, on a white tile so it scans in both themes. */
 export function PhoneAppCode({ size }: { readonly size: number }) {
   const m = useMessages();
   return (
     <div className="shrink-0 rounded-lg bg-white p-1.5 shadow-xs ring-1 ring-black/6">
       <QRCodeSvg
-        value={PHONE_APP_URL}
+        value={MOBILE_APP_URL}
         size={size}
         level="M"
         marginSize={1}
