@@ -101,7 +101,9 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
   const gt = useGT();
   const locale = useFormattingLocale();
   const navigation = useNavigation();
-  const returnToList = useAndroidWorkspaceBack();
+  const tab = use(TaskTabContext);
+  // Up.computer: in the bot chat's side panel, system Back closes the panel, not this tab.
+  const returnToList = useAndroidWorkspaceBack({ enabled: tab === null });
   const { layout } = useAdaptiveWorkspaceLayout();
   const environmentId = EnvironmentId.make(params.environmentId);
   const taskId = TaskId.make(params.taskId);
@@ -120,7 +122,6 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
   const [refreshing, setRefreshing] = useState(false);
   const [busyField, setBusyField] = useState<string | null>(null);
   // A task's own tab in the side panel: no bar, and the tab shows the title.
-  const tab = use(TaskTabContext);
   const contentTopInset = useContentTopInset();
   const contentBottomInset = useContentBottomInset();
   const tabInsets = tab ? { top: contentTopInset, bottom: contentBottomInset } : undefined;

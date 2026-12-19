@@ -138,6 +138,7 @@ import { useComposerCommandMenu } from "./use-composer-command-menu";
 import { routeBotMention } from "../bots/botMention";
 import { useBotComposerItems } from "../bots/botComposer";
 import { useThreadBot } from "../bots/botsData";
+import { useAndroidContentUnderBars } from "../bots/chat/contentUnderBars";
 import type { ComposerEnvironmentCandidate } from "@t3tools/client-runtime/composerThreadItems";
 import { offersLinkedEnvironments } from "@t3tools/client-runtime/link-request";
 import {
@@ -302,6 +303,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
   const projects = useProjects();
   const { themeVariables: materialTheme } = useAppearancePreferences();
   const composerPanel = materialTheme["--color-composer-panel"];
+  const underBars = useAndroidContentUnderBars();
   const navigation = useNavigation();
   const foregroundColor = useUniwindTheme()["--color-foreground"];
   const bodyText = useComposerTextRole();
@@ -934,8 +936,11 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
       style={{
         paddingTop: 6,
         paddingBottom: (props.bottomInset ?? 0) + THREAD_COMPOSER_BOTTOM_GUTTER,
+        // Up.computer: under a bot chat's floating controls the messages scroll on beneath it.
         backgroundColor:
-          Platform.OS === "android" ? themeColorWithAlpha(composerPanel, 1) : undefined,
+          Platform.OS === "android" && !underBars
+            ? themeColorWithAlpha(composerPanel, 1)
+            : undefined,
       }}
     >
       {/* Use a plain View: Reanimated Animated.View drops experimental_backgroundImage on Android. */}

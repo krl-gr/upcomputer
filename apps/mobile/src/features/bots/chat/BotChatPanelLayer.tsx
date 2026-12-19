@@ -12,6 +12,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useHardwareBack } from "../../../lib/backHandler";
 import { InspectorCloseContext } from "../../layout/inspector-bar-store";
 import { BOT_CHAT_EDGE_FADE, BotChatBottomFade } from "./BotChatEdgeFade";
 import { BotChatPanelContext } from "./botChatPanelContext";
@@ -86,6 +87,12 @@ function Layer(props: {
     const toList = takeBotChatLeaving(threadKey);
     close();
     if (toList) navigation.dispatch(data.action);
+  });
+  // Android's Back resets the stack to the list rather than removing this route, which the guard
+  // above does not see; while the panel is open, Back closes it first.
+  useHardwareBack(open, () => {
+    close();
+    return true;
   });
   const { height: keyboard } = useReanimatedKeyboardAnimation();
   // The keyboard lifts the composer; the panel ends where the lifted composer's own bottom is.

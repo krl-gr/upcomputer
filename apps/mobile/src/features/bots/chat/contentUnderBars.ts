@@ -1,4 +1,5 @@
-import { createContext } from "react";
+import { createContext, use } from "react";
+import { Platform } from "react-native";
 
 /**
  * Android content that runs full bleed under floating controls, as a phone bot chat and its side
@@ -10,3 +11,9 @@ export const ContentUnderBarsContext = createContext<{
   readonly top: number;
   readonly bottom: number;
 } | null>(null);
+
+/** Whether this Android content runs under a phone bot chat's floating controls. */
+export function useAndroidContentUnderBars() {
+  const underBars = use(ContentUnderBarsContext) !== null;
+  return Platform.OS === "android" && underBars;
+}

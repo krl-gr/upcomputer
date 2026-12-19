@@ -10,6 +10,7 @@ import {
   findAppBarMenuItem,
   menuActionsFromAppBarItems,
 } from "../../components/ui/menuActionItems";
+import { useAndroidContentUnderBars } from "../bots/chat/contentUnderBars";
 import { NativeStackScreenOptions } from "../../native/StackHeader";
 import { WorkspaceSlotOptionsContext } from "../../native/v5-workspace-context";
 import { TasksOwnsAppBarContext } from "./tasksAppBarContext";
@@ -25,6 +26,7 @@ const TOOLBAR_MENU_TYPES = { menu: Toolbar.Menu, action: Toolbar.MenuAction };
 export function TasksAppBar(props: TasksAppBarProps) {
   const ownsBar = use(TasksOwnsAppBarContext);
   const inPanel = use(WorkspaceSlotOptionsContext) !== null;
+  const floating = useAndroidContentUnderBars();
   const items = appBarMenuItemsFromToolbar(props.menu.sections, TOOLBAR_MENU_TYPES);
   const filter = {
     accessibilityLabel: props.menu.accessibilityLabel,
@@ -35,28 +37,35 @@ export function TasksAppBar(props: TasksAppBarProps) {
   };
   if (ownsBar) return <WorkspaceAppBar title={props.title} create={props.create} filter={filter} />;
   if (!inPanel) return null;
-  // The iPhone's order: the menu in the corner, + inward.
+  const create = (
+    <AndroidHeaderIconButton
+      accessibilityLabel={props.create.accessibilityLabel}
+      icon="plus"
+      disabled={props.create.disabled}
+      onPress={props.create.onPress}
+    />
+  );
+  const menu = (
+    <AndroidAnchoredMenu
+      actions={filter.actions}
+      onPressAction={({ nativeEvent }) => filter.onSelect(nativeEvent.event)}
+    >
+      {(open) => (
+        <AndroidHeaderIconButton
+          accessibilityLabel={filter.accessibilityLabel}
+          icon="up.sliders"
+          tinted={filter.customized}
+          onPress={open}
+        />
+      )}
+    </AndroidAnchoredMenu>
+  );
+  // The iPhone's order: in a header row the menu in the corner, + inward; in the bot chat's
+  // floating capsule the menu first, then +.
   const actions = (
     <View className="flex-row items-center">
-      <AndroidHeaderIconButton
-        accessibilityLabel={props.create.accessibilityLabel}
-        icon="plus"
-        disabled={props.create.disabled}
-        onPress={props.create.onPress}
-      />
-      <AndroidAnchoredMenu
-        actions={filter.actions}
-        onPressAction={({ nativeEvent }) => filter.onSelect(nativeEvent.event)}
-      >
-        {(open) => (
-          <AndroidHeaderIconButton
-            accessibilityLabel={filter.accessibilityLabel}
-            icon="up.sliders"
-            tinted={filter.customized}
-            onPress={open}
-          />
-        )}
-      </AndroidAnchoredMenu>
+      {floating ? menu : create}
+      {floating ? create : menu}
     </View>
   );
   return (

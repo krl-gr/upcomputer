@@ -1,6 +1,7 @@
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { useGT } from "gt-react-native";
 import { useSyncExternalStore, type ReactNode } from "react";
+import { Platform } from "react-native";
 
 import { useDeviceType } from "../../../native/native-layout-metrics";
 import { useAdaptiveWorkspaceLayout } from "../../layout/adaptive-workspace-context";
@@ -8,10 +9,13 @@ import { useThreadBot } from "../botsData";
 
 /** The bar's row of three buttons under the composer. */
 export const BOT_CHAT_BAR_HEIGHT = 44;
-/** The bar sits this far into the bottom safe area, toward the home indicator. */
-export const BOT_CHAT_BAR_DROP = 12;
+/**
+ * The bar sits this far into the bottom safe area, toward the home indicator. Not on Android:
+ * its gesture handle sits higher in a shorter inset, and the bar's current button would cover it.
+ */
+export const BOT_CHAT_BAR_DROP = Platform.OS === "android" ? 0 : 12;
 /** The room the composer leaves for the bar, on top of its usual bottom inset. */
-export const BOT_CHAT_BAR_INSET = 34;
+export const BOT_CHAT_BAR_INSET = 34 + 12 - BOT_CHAT_BAR_DROP;
 /** Android's row for the bot pill under the status bar, which iOS's navigation bar lays out. */
 export const BOT_CHAT_TOP_BAR_HEIGHT = 56;
 
