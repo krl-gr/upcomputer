@@ -90,6 +90,7 @@ the config.
 | Bundle id (proposed)     | `computer.up.upcomputer.mobile`, `.dev`, `.preview`; not the desktop's id                       |
 | Android package          | the same as the bundle id per variant                                                           |
 | Android artwork          | `apps/mobile/assets/upcomputer/`: the iOS disc, centred; dev and preview on other backgrounds   |
+| iOS launch, Welcome mark | `ios-splash.png`, `welcome-mark.png` there: the disc where upstream's 3D "T3" sits              |
 | Extensions and app group | `<bundle id>.widgets` (widgets and Live Activities), `<bundle id>.sharing`, `group.<bundle id>` |
 | Display name             | `Up.computer`, `Up.computer Dev`, `Up.computer Preview`                                         |
 | URL schemes              | `upcomputer`, `upcomputer-dev`, `upcomputer-preview`                                            |
@@ -127,7 +128,8 @@ push only from a build given our `google-services.json` through `T3CODE_ANDROID_
   pass rewrites `t3` before a subcommand, `--help` or a path everywhere in its scope, and the
   program's name in the CLI's own prose (`apps/server/src/cli/`, not its tests). `npx t3`,
   `t3@channel`, the `t3` MCP server and file names stay. A WSL distro has no `up` launcher, so
-  its hint keeps `t3`.
+  its hint keeps `t3`. The web app's Settings row for the command (`CliCommandSettingsRow.tsx`,
+  `desktopCliCommand.ts`) says `up` in its toasts, PATH hint and errors, kept by a web copy rule.
 - **Remote access command:** upstream's `t3 up` is `remote` here (`up remote` for the user). The
   subcommand name is set by hand in `apps/server/src/cli/up.ts` and pinned by check-branding; the
   copy pass rewrites `t3 up` in code and docs. There is no `up` alias: no release shipped it.
@@ -152,7 +154,10 @@ push only from a build given our `google-services.json` through `T3CODE_ANDROID_
   `.github/ISSUE_TEMPLATE/via-triage.yml`. The suggested command is `up triage` (`bootError.ts`,
   `useStartTriage.ts`), and the stale service launcher hint (`apps/server/src/cloud/servicePreflight.ts`)
   says to update the desktop app instead of running T3 Code's installer. check-branding pins all of
-  these; upstream's versions use pingdotgg/t3code, `v<version>` tags and `npx t3`. The phone app links (`MOBILE_APP_URL` for the Welcome page's QR
+  these; upstream's versions use pingdotgg/t3code, `v<version>` tags and `npx t3`. The strict
+  scan also fails on `pingdotgg` alone in the apps' and packages' `src` (upstream's org split from
+  its repo, as the extracted AppImage update check in `DesktopUpdates.ts` once had it); only the
+  audio.cpp downloads are excepted. The phone app links (`MOBILE_APP_URL` for the Welcome page's QR
   code, the Settings phone row) point at up.computer/download and our TestFlight.
 - **Artwork from V1:** `assets/prod/upcomputer-*` and `assets/dev/upcomputer-blueprint-*` (nightly
   uses the blueprint too), wired in `scripts/lib/brand-assets.ts`, `DesktopAssets.ts` and the dev

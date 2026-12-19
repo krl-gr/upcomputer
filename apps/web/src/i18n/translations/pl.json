@@ -9773,8 +9773,8 @@
   "1b97c33e42a717f1": "Środowisko szkicu jest niedostępne do czyszczenia transkrypcji.",
   "1db011556ef33d67": "Oryginalna transkrypcja została dodana.",
   "6efe47ed9a984825": "Czyszczenie transkrypcji nie powiodło się",
-  "148bdf408bc16284": "Polecenie t3 jest niedostępne.",
-  "1fd1fd941607f813": "Nie udało się wczytać stanu polecenia t3.",
+  "764c29ff0543f125": "Polecenie up jest niedostępne.",
+  "68aaa286cec178f7": "Nie udało się wczytać stanu polecenia up.",
   "9b0bc9933df21dd0": "Dostęp sieciowy desktopa jest niedostępny.",
   "cd762e21e23327b2": "Nie udało się wczytać stanu eksponowania serwera desktopa.",
   "fdc822182cb2f080": "Nie udało się wczytać rozgłaszanych punktów końcowych desktopa.",
@@ -17033,9 +17033,9 @@
       "v": "v"
     }
   ],
-  "e2965944edd98775": "Nie udało się zainstalować t3",
-  "53d25c6a8148e181": "Nie udało się usunąć t3",
-  "c5e4d388ae5d901d": "Nie udało się dodać t3 do PATH",
+  "c5d7163ff3817ae2": "Nie udało się zainstalować up",
+  "9da33b185c5a1ae5": "Nie udało się usunąć up",
+  "eb2998df8bec116d": "Nie udało się dodać up do PATH",
   "497204e7b2dfae2d": [
     "Zainstalowano w ",
     ["path"],
@@ -17053,13 +17053,13 @@
     ["path"],
     ", ale ten katalog nie jest jeszcze w Twoim PATH."
   ],
-  "06d1d1d6663b2bf2": [
+  "7500e899687b18fa": [
     "Zainstalowano w ",
     ["path"],
-    ", ale ten katalog nie jest jeszcze w Twoim PATH. Dodaj jego folder do PATH, aby uruchamiać `t3`."
+    ", ale ten katalog nie jest jeszcze w Twoim PATH. Dodaj jego folder do PATH, aby uruchamiać `up`."
   ],
-  "9fcba6ab75be131d": "Usuń",
-  "5a7141d30e272792": "Zainstaluj",
+  "1b8ef96153e19a3a": "Usuń",
+  "5f0d128d83b1df0c": "Zainstaluj",
   "73076e4b1abe7154": "Model OpenRouter",
   "3dd684fce2f7fd48": "Wyszukaj modele transkrypcji",
   "d6a83a50104ff552": "Nie udało się zapisać tej zmiany. Sprawdź połączenie i spróbuj ponownie.",

@@ -8672,8 +8672,8 @@
   "1b97c33e42a717f1": "The draft's environment is unavailable for transcript cleanup.",
   "1db011556ef33d67": "The original transcript was added.",
   "6efe47ed9a984825": "Transcript cleanup failed",
-  "148bdf408bc16284": "The t3 command is unavailable.",
-  "1fd1fd941607f813": "Failed to load the t3 command state.",
+  "764c29ff0543f125": "The up command is unavailable.",
+  "68aaa286cec178f7": "Failed to load the up command state.",
   "9b0bc9933df21dd0": "Desktop network access is unavailable.",
   "cd762e21e23327b2": "Failed to load desktop server exposure state.",
   "fdc822182cb2f080": "Failed to load advertised desktop endpoints.",
@@ -15462,9 +15462,9 @@
       "v": "v"
     }
   ],
-  "e2965944edd98775": "Could not install t3",
-  "53d25c6a8148e181": "Could not remove t3",
-  "c5e4d388ae5d901d": "Could not add t3 to PATH",
+  "c5d7163ff3817ae2": "Could not install up",
+  "9da33b185c5a1ae5": "Could not remove up",
+  "eb2998df8bec116d": "Could not add up to PATH",
   "497204e7b2dfae2d": ["Installed at ", ["path"], ". Open a new terminal to use it."],
   "08a21c563e58a6e1": [
     "Installed at ",
@@ -15474,13 +15474,13 @@
     ". Open a new terminal to use it."
   ],
   "0f4950bf5da43e32": ["Installed at ", ["path"], ", which is not on your PATH yet."],
-  "06d1d1d6663b2bf2": [
+  "7500e899687b18fa": [
     "Installed at ",
     ["path"],
-    ", which is not on your PATH yet. Add its folder to your PATH to run `t3`."
+    ", which is not on your PATH yet. Add its folder to your PATH to run `up`."
   ],
-  "9fcba6ab75be131d": "Remove",
-  "5a7141d30e272792": "Install",
+  "1b8ef96153e19a3a": "Remove",
+  "5f0d128d83b1df0c": "Install",
   "73076e4b1abe7154": "OpenRouter model",
   "3dd684fce2f7fd48": "Search transcription models",
   "d6a83a50104ff552": "Couldn’t save this change. Check your connection and try again.",
