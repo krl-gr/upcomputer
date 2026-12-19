@@ -145,7 +145,8 @@ export function createUiTapReporter(options: {
   readonly view: () => AppView;
   readonly now?: () => number;
 }) {
-  const admit = createUiClickGate(options.now);
+  // Read on every tap, never captured, so a test's fake clock reaches the shared reporter.
+  const admit = createUiClickGate(options.now ?? (() => Date.now()));
   let send: ((event: UiClickEvent) => void) | null = null;
   return {
     report(role: UiClickEvent["role"], track: string | undefined) {
