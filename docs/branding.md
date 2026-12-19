@@ -89,7 +89,7 @@ the config.
 | ------------------------ | ----------------------------------------------------------------------------------------------- |
 | Bundle id (proposed)     | `computer.up.upcomputer.mobile`, `.dev`, `.preview`; not the desktop's id                       |
 | Android package          | the same as the bundle id per variant                                                           |
-| Android artwork          | `apps/mobile/assets/upcomputer/`: the iOS disc, centred; dev and preview on other backgrounds   |
+| Android artwork          | `apps/mobile/assets/upcomputer/`: launcher icon is the send button; dev blue, preview violet    |
 | iOS launch, Welcome mark | `ios-splash.png`, `welcome-mark.png` there: the disc where upstream's 3D "T3" sits              |
 | Extensions and app group | `<bundle id>.widgets` (widgets and Live Activities), `<bundle id>.sharing`, `group.<bundle id>` |
 | Display name             | `Up.computer`, `Up.computer Dev`, `Up.computer Preview`                                         |

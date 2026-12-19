@@ -19,11 +19,11 @@ const UPSTREAM_BUNDLE_IDENTIFIER = "com.t3tools.t3code";
 // on a Mac never shares the desktop app's bundle id, keychain or URL scheme.
 export const UPCOMPUTER_MOBILE_BUNDLE_IDENTIFIER = "computer.up.upcomputer.mobile";
 
-// Cut from the iOS icon (assets/prod/upcomputer-ios-1024.png): its body gradient is the background,
-// its disc the foreground, centred so round launcher masks keep it whole. Dev and preview builds
-// keep the disc on upstream's blueprint and nightly backgrounds, so they stand apart on a phone.
+// On Android the whole launcher icon is the send button of the iOS icon
+// (assets/prod/upcomputer-ios-1024.png): the background layer is the button's face, full bleed, so
+// the launcher's mask is the button, and the foreground is its arrow. Dev and preview builds are
+// a blue and a violet button with a white arrow, so they stand apart on a phone.
 const ANDROID_SHARED_ASSETS = {
-  adaptiveForeground: "./assets/upcomputer/android-icon-foreground.png",
   monochrome: "./assets/upcomputer/android-icon-monochrome.png",
   notificationIcon: "./assets/upcomputer/android-notification-icon.png",
   notificationColor: "#322F2F",
@@ -31,21 +31,29 @@ const ANDROID_SHARED_ASSETS = {
 
 const ANDROID_VARIANT_ASSETS: Record<
   AppVariant,
-  { readonly background: string; readonly backgroundColor: string; readonly splashIcon: string }
+  {
+    readonly foreground: string;
+    readonly background: string;
+    readonly backgroundColor: string;
+    readonly splashIcon: string;
+  }
 > = {
   development: {
+    foreground: "./assets/upcomputer/android-icon-foreground-white.png",
     background: "./assets/upcomputer/android-icon-background-dev.png",
     backgroundColor: "#347FF8",
     splashIcon: "./assets/upcomputer/android-splash-icon-dev.png",
   },
   preview: {
+    foreground: "./assets/upcomputer/android-icon-foreground-white.png",
     background: "./assets/upcomputer/android-icon-background-preview.png",
-    backgroundColor: "#111533",
+    backgroundColor: "#6E5BD3",
     splashIcon: "./assets/upcomputer/android-splash-icon-preview.png",
   },
   production: {
+    foreground: "./assets/upcomputer/android-icon-foreground.png",
     background: "./assets/upcomputer/android-icon-background.png",
-    backgroundColor: "#322F2F",
+    backgroundColor: "#D9D9D9",
     splashIcon: "./assets/upcomputer/android-splash-icon.png",
   },
 };
@@ -106,7 +114,7 @@ function pluginOptions(variant: AppVariant): Record<string, Record<string, unkno
     "expo-quick-actions": {
       androidIcons: {
         shortcut_icon: {
-          foregroundImage: ANDROID_SHARED_ASSETS.adaptiveForeground,
+          foregroundImage: android.foreground,
           backgroundImage: android.background,
           backgroundColor: android.backgroundColor,
         },
@@ -193,7 +201,7 @@ export function applyUpcomputerAppConfig(
       ...(buildNumber ? { versionCode: Number(buildNumber) } : {}),
       ...androidSelfUpdatePermissions(android, env),
       adaptiveIcon: {
-        foregroundImage: ANDROID_SHARED_ASSETS.adaptiveForeground,
+        foregroundImage: ANDROID_VARIANT_ASSETS[variant].foreground,
         backgroundImage: ANDROID_VARIANT_ASSETS[variant].background,
         backgroundColor: ANDROID_VARIANT_ASSETS[variant].backgroundColor,
         monochromeImage: ANDROID_SHARED_ASSETS.monochrome,

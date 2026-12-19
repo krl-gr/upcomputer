@@ -31,21 +31,29 @@ async function loadConfig(variant: string | undefined) {
 }
 
 // iOS and Android both carry Up.computer's identity; the Android package matches the iOS bundle id.
-// Dev and preview builds keep the disc on their own background, so they stand apart on a phone.
+// Dev and preview builds are a coloured send button with a white arrow, so they stand apart on a phone.
 it.each([
-  [undefined, "computer.up.upcomputer.mobile", "upcomputer", "Up.computer", ""],
-  ["development", "computer.up.upcomputer.mobile.dev", "upcomputer-dev", "Up.computer Dev", "-dev"],
+  [undefined, "computer.up.upcomputer.mobile", "upcomputer", "Up.computer", "", ""],
+  [
+    "development",
+    "computer.up.upcomputer.mobile.dev",
+    "upcomputer-dev",
+    "Up.computer Dev",
+    "-dev",
+    "-white",
+  ],
   [
     "preview",
     "computer.up.upcomputer.mobile.preview",
     "upcomputer-preview",
     "Up.computer Preview",
     "-preview",
+    "-white",
   ],
-  ["production", "computer.up.upcomputer.mobile", "upcomputer", "Up.computer", ""],
+  ["production", "computer.up.upcomputer.mobile", "upcomputer", "Up.computer", "", ""],
 ])(
   "uses the Up.computer identity for APP_VARIANT=%j",
-  async (value, identifier, scheme, name, art) => {
+  async (value, identifier, scheme, name, art, arrow) => {
     const config = await loadConfig(value);
     expect(config.ios?.bundleIdentifier).toBe(identifier);
     expect(config.scheme).toBe(scheme);
@@ -79,10 +87,16 @@ it.each([
     expect(config.android?.package).toBe(identifier);
     // App links wait for our domain's assetlinks.json.
     expect(config.android?.intentFilters).toBeUndefined();
-    expect(config.android?.adaptiveIcon).toMatchObject({
-      foregroundImage: "./assets/upcomputer/android-icon-foreground.png",
+    const launcherLayers = {
+      foregroundImage: `./assets/upcomputer/android-icon-foreground${arrow}.png`,
       backgroundImage: `./assets/upcomputer/android-icon-background${art}.png`,
+    };
+    expect(config.android?.adaptiveIcon).toMatchObject({
+      ...launcherLayers,
       monochromeImage: "./assets/upcomputer/android-icon-monochrome.png",
+    });
+    expect(pluginOptions("expo-quick-actions")?.androidIcons).toMatchObject({
+      shortcut_icon: launcherLayers,
     });
     expect(pluginOptions("expo-notifications")?.icon).toBe(
       "./assets/upcomputer/android-notification-icon.png",
