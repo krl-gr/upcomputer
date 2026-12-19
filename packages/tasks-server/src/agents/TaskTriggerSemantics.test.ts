@@ -15,6 +15,7 @@ import {
   TaskAgentId,
   TaskAgentRunId,
   TaskId,
+  TaskTag,
   type Task,
   type TaskAgent,
   type TaskAgentRun,
@@ -1253,26 +1254,40 @@ test("no agent starts on an archived task, and unarchiving lets a matching agent
   );
 });
 
-test("an archived agent never starts on a matching task, and unarchiving it lets it start", async () => {
-  await withScheduler((harness) =>
-    Effect.gen(function* () {
-      const { repository, service } = harness;
-      // Archived regardless of enabled: the agent keeps enabled for when it comes back.
-      yield* repository.upsertAgent({ ...agentInput("dev"), archivedAt: isoNow() });
-      const task = yield* repository.upsert(taskInput("t"));
-      yield* service.scheduleTaskChanged({ task, reason: "created" });
-      yield* service.recover;
-      yield* Effect.sleep("300 millis");
-      NodeAssert.equal((yield* runsOf(repository, "t")).length, 0);
-      const unarchived = yield* repository.upsertAgent({ ...agentInput("dev"), archivedAt: null });
-      yield* service.scheduleAgentChanged({ agent: unarchived, reason: "upserted" });
-      yield* waitFor(
-        "run after the agent's unarchive",
-        runsOf(repository, "t").pipe(Effect.map((runs) => runs[0])),
-      );
+// A bot's agent starts on its own tag; its tasks wait the same way while it is archived.
+test.each([
+  { kind: "agent", agent: agentInput("dev"), tags: [] },
+  {
+    kind: "bot",
+    agent: agentInput("bot:writer", {
+      projectId: null,
+      startTags: [TaskTag.make("bot:bot:writer")],
     }),
-  );
-});
+    tags: [TaskTag.make("bot:bot:writer")],
+  },
+])(
+  "an archived $kind never starts on a matching task, and unarchiving it lets it start",
+  async ({ agent, tags }) => {
+    await withScheduler((harness) =>
+      Effect.gen(function* () {
+        const { repository, service } = harness;
+        // Archived regardless of enabled: the agent keeps enabled for when it comes back.
+        yield* repository.upsertAgent({ ...agent, archivedAt: isoNow() });
+        const task = yield* repository.upsert(taskInput("t", { tags }));
+        yield* service.scheduleTaskChanged({ task, reason: "created" });
+        yield* service.recover;
+        yield* Effect.sleep("300 millis");
+        NodeAssert.equal((yield* runsOf(repository, "t")).length, 0);
+        const unarchived = yield* repository.upsertAgent({ ...agent, archivedAt: null });
+        yield* service.scheduleAgentChanged({ agent: unarchived, reason: "upserted" });
+        yield* waitFor(
+          "run after the agent's unarchive",
+          runsOf(repository, "t").pipe(Effect.map((runs) => runs[0])),
+        );
+      }),
+    );
+  },
+);
 
 test("an unarchive keeps its caller's ceiling until the agent starts", async () => {
   await withScheduler((harness) =>

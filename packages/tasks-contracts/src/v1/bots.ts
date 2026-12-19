@@ -166,6 +166,11 @@ export const Bot = Schema.Struct({
    * sidebar can offer that menu once no run counts show. Absent from older servers.
    */
   chatHasTasks: Schema.optional(Schema.Boolean),
+  /**
+   * The bot's open tasks: those with its tag that are not archived, Done or Cancelled. They
+   * wait while the bot is archived. Absent from older servers.
+   */
+  openTaskCount: Schema.optional(Schema.Number),
 });
 export type Bot = typeof Bot.Type;
 
@@ -209,6 +214,7 @@ export const BotUpdateInput = Schema.Struct({
   name: Schema.optional(TrimmedNonEmptyString),
   instructions: Schema.optional(TrimmedNonEmptyString),
   ...BotToolFields,
+  archived: Schema.optional(Schema.Boolean),
 });
 export type BotUpdateInput = typeof BotUpdateInput.Type;
 
@@ -308,6 +314,7 @@ export const BOTS_RPC_METHODS = {
   assign: `${BOTS_RPC_NAMESPACE}.assign`,
   extract: `${BOTS_RPC_NAMESPACE}.extract`,
   mention: `${BOTS_RPC_NAMESPACE}.mention`,
+  setArchived: `${BOTS_RPC_NAMESPACE}.setArchived`,
 } as const;
 const agentInput = Schema.Struct({ agentId: TaskAgentId });
 const entryInput = Schema.Struct({ ...agentInput.fields, id: TrimmedNonEmptyString });
@@ -323,6 +330,11 @@ export const BotsRpcGroup = RpcGroup.make(
   }),
   Rpc.make(BOTS_RPC_METHODS.save, { payload: BotWriteInput, success: Bot, error: TaskError }),
   Rpc.make(BOTS_RPC_METHODS.remove, { payload: agentInput, error: TaskError }),
+  Rpc.make(BOTS_RPC_METHODS.setArchived, {
+    payload: Schema.Struct({ ...agentInput.fields, archived: Schema.Boolean }),
+    success: Bot,
+    error: TaskError,
+  }),
   Rpc.make(BOTS_RPC_METHODS.memory, {
     payload: agentInput,
     success: Schema.Array(BotMemory),

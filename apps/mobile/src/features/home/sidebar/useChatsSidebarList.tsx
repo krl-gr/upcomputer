@@ -143,6 +143,7 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
                   icon: "compose-note",
                   label: gt`New thread`,
                   onPress: () => void newThreadWithoutProject(),
+                  track: "new_thread",
                 }
               : undefined
           }

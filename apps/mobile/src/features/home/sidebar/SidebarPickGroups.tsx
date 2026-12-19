@@ -192,6 +192,7 @@ export function SidebarProjectsGroup(props: {
           icon: "plus",
           label: gt`Add project`,
           onPress: () => navigation.navigate("AddProject"),
+          track: "sidebar.add_project",
         }}
       />
       {open ? (

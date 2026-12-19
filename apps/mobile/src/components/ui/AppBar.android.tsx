@@ -21,6 +21,7 @@ import { SearchField } from "./SearchField";
 import { findAppBarMenuItem, menuActionsFromAppBarItems } from "./menuActionItems";
 import type { AppBarMenuItem, AppBarProps, AppBarSearch } from "./AppBar.types";
 import { useHasWorkspaceAppBar, WorkspaceAppBar } from "./WorkspaceAppBar.android";
+import { withTrackedAppBarMenus } from "./appBarAnalytics";
 
 export const listSearchMode = "collapsible";
 
@@ -39,7 +40,7 @@ interface SearchState {
 export function AppBar(barProps: AppBarProps) {
   const { layout } = useAdaptiveWorkspaceLayout();
   const props = {
-    ...barProps,
+    ...withTrackedAppBarMenus(barProps),
     onBack:
       barProps.onBack ??
       (layout.usesSplitView ? barProps.backInSplitView?.onPress : barProps.onBackToList),

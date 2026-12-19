@@ -39,6 +39,7 @@ import { SettingsSection } from "./components/SettingsSection";
 import { AddClaudeAccount, ClaudeAccount } from "./ClaudeAccounts";
 import { CLAUDE_DRIVER } from "./claude-accounts";
 import { useSettingsEnvironmentFilter, type SettingsTarget } from "./settings-environment-filter";
+import { trackedPress } from "../observability/uiAnalytics";
 
 export function SettingsProviderAccountsRouteScreen() {
   const gt = useGT();
@@ -409,8 +410,18 @@ function ProviderAccount({
       accessibilityRole="button"
       accessibilityLabel={gt`Sign in to ${{ provider: name }}`}
       title={gt`Sign in with`}
+      // A sign-in method or the removal of one: each choice reports its own name.
+      track={null}
       actions={[...methodActions, ...removeActions]}
-      onPressAction={({ nativeEvent }) => onMenuAction(nativeEvent.event)}
+      onPressAction={({ nativeEvent }) =>
+        trackedPress(
+          "menuitem",
+          nativeEvent.event.startsWith("remove:")
+            ? "settings.providers.remove"
+            : "settings.providers.sign_in",
+          onMenuAction,
+        )(nativeEvent.event)
+      }
     >
       <ControlPill
         variant="primary"
@@ -428,7 +439,8 @@ function ProviderAccount({
           : gt`Sign in to ${{ provider: name }}`
       }
       disabled={signInDisabled}
-      onPress={() => startSignIn()}
+      // Wrapped on press: sign-in reads refs, which render must not touch.
+      onPress={() => trackedPress("button", "settings.providers.sign_in", startSignIn)()}
     />
   ) : null;
   return (

@@ -1,6 +1,13 @@
-import { createElement, lazy, Suspense, type ComponentType, type ReactNode } from "react";
+import {
+  createElement,
+  lazy,
+  Suspense,
+  useSyncExternalStore,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { useMessages } from "gt-react";
+import { useMessages, type M } from "gt-react";
 
 import { BlankWorkspacePage } from "../components/BlankWorkspacePage";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "../components/ui/sidebar";
@@ -14,6 +21,7 @@ import { cn } from "../lib/utils";
 import { WEB_PRODUCT } from "./productEntry";
 import { useHiddenRightPanelSurfaces } from "./rightPanelSurfaceVisibility";
 import type {
+  ExperimentalWebArchiveSectionProps,
   ExperimentalWebRightPanelSurfaceContribution,
   ExperimentalWebRightPanelSurfaceProps,
   ExperimentalWebThreadAccessoryProps,
@@ -163,6 +171,20 @@ export function ProductThreadRowAccessory(props: ExperimentalWebThreadRowAccesso
   return threadRowAccessoryElement(WEB_PRODUCT, props);
 }
 
+/** Whether a feature lists archived items in Settings, Archive; it then draws the empty page. */
+export const PRODUCT_ARCHIVE_SECTIONS = WEB_PRODUCT.features.some(
+  (feature) => feature.archiveSection,
+);
+
+/** Each feature's archived items, above the archived threads. */
+export function ProductArchiveSections(props: ExperimentalWebArchiveSectionProps) {
+  return WEB_PRODUCT.features.flatMap((feature) =>
+    feature.archiveSection
+      ? [createElement(feature.archiveSection, { ...props, key: feature.id })]
+      : [],
+  );
+}
+
 export function ProductChatHeaderAccessory(props: ExperimentalWebThreadAccessoryProps) {
   return chatHeaderAccessoryElements(WEB_PRODUCT, props);
 }
@@ -237,16 +259,93 @@ export function useShownProductRightPanelSurfaces(): ReadonlyArray<ExperimentalW
   return WEB_PRODUCT.rightPanelSurfaces.filter((surface) => !hidden.includes(surface.id));
 }
 
+const tabFamilies = new Map(
+  WEB_PRODUCT.rightPanelTabFamilies.map((family) => [
+    family.id,
+    { family, component: lazy(family.load) },
+  ]),
+);
+
+/** The family and instance a surface id of the form `<family>:<instance>` names. */
+function tabFamilyInstance(featureSurfaceId: string) {
+  const separator = featureSurfaceId.indexOf(":");
+  if (separator < 1) return undefined;
+  const entry = tabFamilies.get(featureSurfaceId.slice(0, separator));
+  return entry && { ...entry, instanceId: featureSurfaceId.slice(separator + 1) };
+}
+
 export function productRightPanelSurface(
   id: string,
 ): ExperimentalWebRightPanelSurfaceContribution | undefined {
-  return findExperimentalWebRightPanelSurface(WEB_PRODUCT, id);
+  const instance = tabFamilyInstance(id);
+  if (instance === undefined) return findExperimentalWebRightPanelSurface(WEB_PRODUCT, id);
+  const { family, instanceId } = instance;
+  return {
+    id,
+    label: family.title(instanceId) ?? family.label,
+    shortcut: "",
+    icon: family.icon,
+    load: () => Promise.reject(new Error("A tab family's surface loads through its family.")),
+  };
+}
+
+// Counts title changes of every tab family, for the tab strip below.
+let tabTitlesRevision = 0;
+const subscribeTabTitles = (listener: () => void) => {
+  const unsubscribes = WEB_PRODUCT.rightPanelTabFamilies.map((family) =>
+    family.subscribeTitles(() => {
+      tabTitlesRevision += 1;
+      listener();
+    }),
+  );
+  return () => {
+    for (const unsubscribe of unsubscribes) unsubscribe();
+  };
+};
+const readTabTitlesRevision = () => tabTitlesRevision;
+
+const renewedResolvers = new WeakMap<M, { readonly revision: number; readonly resolver: M }>();
+
+/**
+ * The tab strip's message resolver, renewed when a tab family's title changes (a task renamed
+ * while its tab is open). The strip's memoized tab titles depend on the resolver, so they follow.
+ */
+export function useProductTabTitleMessages(resolve: M): M {
+  const revision = useSyncExternalStore(
+    subscribeTabTitles,
+    readTabTitlesRevision,
+    readTabTitlesRevision,
+  );
+  return renewResolver(resolve, revision);
+}
+
+function renewResolver(resolve: M, revision: number): M {
+  if (revision === 0) return resolve;
+  const renewed = renewedResolvers.get(resolve);
+  if (renewed?.revision === revision) return renewed.resolver;
+  const resolver: M = (message, values) => resolve(message, values);
+  renewedResolvers.set(resolve, { revision, resolver });
+  return resolver;
 }
 
 /** A feature surface's content; nothing for a surface this build does not have. */
 export function ProductRightPanelSurface(
   props: ExperimentalWebRightPanelSurfaceProps & { readonly featureSurfaceId: string },
 ) {
+  const instance = tabFamilyInstance(props.featureSurfaceId);
+  if (instance) {
+    return (
+      <Suspense fallback={null}>
+        {createElement(instance.component, {
+          key: instance.instanceId,
+          environmentId: props.environmentId,
+          threadId: props.threadId,
+          projectId: props.projectId,
+          instanceId: instance.instanceId,
+        })}
+      </Suspense>
+    );
+  }
   const surface = rightPanelSurfaces.get(props.featureSurfaceId);
   if (surface === undefined) return null;
   return (

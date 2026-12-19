@@ -18,6 +18,7 @@ import { Button } from "../../components/ui/Button";
 import { IconButton } from "../../components/ui/IconButton";
 import { ThemedSwitch } from "../../components/ui/ThemedSwitch";
 import { cn } from "../../lib/cn";
+import { trackedPress } from "../observability/uiAnalytics";
 import type { ConnectedEnvironmentSummary } from "../../state/remote-runtime-types";
 import { serverEnvironment } from "../../state/server";
 import { environmentPresentations } from "../../state/presentation";
@@ -124,7 +125,7 @@ export function ConnectionEnvironmentRow(props: {
           className="min-w-0 flex-1 gap-0.5 active:opacity-70"
           accessibilityRole="button"
           accessibilityLabel={toggleLabel}
-          onPress={props.onToggle}
+          onPress={trackedPress("button", "connections.environment", props.onToggle)}
         >
           <View className="flex-row items-center gap-1.5">
             <ConnectionStatusDot
@@ -217,7 +218,9 @@ export function ConnectionEnvironmentRow(props: {
           accessibilityLabel={gt`Enable ${{ environment: props.environment.environmentLabel }}`}
           style={{ alignSelf: "center" }}
           disabled={unsupported && !canRetry}
-          onValueChange={(next) => props.onSetEnabled(props.environment.environmentId, next)}
+          onValueChange={trackedPress("button", "connections.enable", (next: boolean) =>
+            props.onSetEnabled(props.environment.environmentId, next),
+          )}
           value={enabled}
         />
         {!props.opensDetails ? (
@@ -225,7 +228,7 @@ export function ConnectionEnvironmentRow(props: {
             accessible={false}
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
-            onPress={props.onToggle}
+            onPress={trackedPress("button", "connections.environment", props.onToggle)}
             style={{
               minWidth: 44,
               minHeight: 44,
@@ -289,12 +292,14 @@ export function ConnectionEnvironmentRow(props: {
                 icon="arrow.clockwise"
                 variant="tonal"
                 disabled={!enabled}
+                track="connections.reconnect"
                 onPress={() => props.onReconnect(props.environment.environmentId)}
               />
               <IconButton
                 accessibilityLabel={gt`Remove environment`}
                 icon="trash"
                 variant="danger"
+                track="connections.remove"
                 onPress={() => props.onRemove(props.environment.environmentId)}
               />
             </View>
@@ -323,7 +328,9 @@ export function ConnectionEnvironmentRow(props: {
                 accessibilityState={{ disabled: !enabled }}
                 className="h-[42px] w-[42px] items-center justify-center rounded-[14px] border border-input-border bg-input active:opacity-70 disabled:opacity-40"
                 disabled={!enabled}
-                onPress={() => props.onReconnect(props.environment.environmentId)}
+                onPress={trackedPress("button", "connections.reconnect", () =>
+                  props.onReconnect(props.environment.environmentId),
+                )}
               >
                 <SymbolView
                   name="arrow.clockwise"
@@ -337,7 +344,9 @@ export function ConnectionEnvironmentRow(props: {
                 accessibilityRole="button"
                 accessibilityLabel={gt`Remove environment`}
                 className="h-[42px] w-[42px] items-center justify-center rounded-[14px] border border-danger-border bg-danger active:opacity-70"
-                onPress={() => props.onRemove(props.environment.environmentId)}
+                onPress={trackedPress("button", "connections.remove", () =>
+                  props.onRemove(props.environment.environmentId),
+                )}
               >
                 <SymbolView
                   name="trash"

@@ -61,6 +61,7 @@ export function ComposerAttachmentButton(props: {
           accessible
           accessibilityLabel={label}
           accessibilityRole="button"
+          track="composer.attach"
           actions={actions.map((action) => ({
             ...action,
             title: m(

@@ -22,7 +22,7 @@ const site = ProjectId.make("project-site");
 
 const bot = (name: string, patch: Partial<Bot> = {}) =>
   ({
-    agent: { id: TaskAgentId.make(`bot-${name.toLowerCase()}`), name },
+    agent: { id: TaskAgentId.make(`bot-${name.toLowerCase()}`), name, archivedAt: null },
     threadId: ThreadId.make(`chat-${name.toLowerCase()}`),
     projectId: app,
     allowedProjectIds: [],
@@ -109,9 +109,12 @@ describe("Bots section", () => {
     expect(newBotEnvironmentId([], [])).toBeNull();
   });
 
-  it("follows the Chats project filter and search", () => {
+  it("follows the Chats project filter and search, and leaves out archived bots", () => {
+    const archived = bot("Old", {
+      agent: { archivedAt: "2026-12-19T00:00:00.000Z" },
+    } as Partial<Bot>);
     const sections: BotSection[] = [
-      { environmentId: here, state: "ready", bots: [nova, release] },
+      { environmentId: here, state: "ready", bots: [nova, release, archived] },
       { environmentId: there, state: "ready", bots: [bot("Nova", { projectId: site })] },
       { environmentId: EnvironmentId.make("env-loading"), state: "loading" },
     ];
@@ -185,6 +188,20 @@ describe("bot mentions", () => {
     expect(matchMentionBots([nova, release], thread, "")).toEqual([nova, release]);
     expect(matchMentionBots([nova, release], nova.threadId, "")).toEqual([release]);
     expect(matchMentionBots([nova, release], thread, "rel")).toEqual([release]);
+    const archived = {
+      ...release,
+      agent: { ...release.agent, archivedAt: "2026-12-19T00:00:00.000Z" },
+    };
+    expect(matchMentionBots([nova, archived], thread, "")).toEqual([nova]);
+    // Typed out, an archived bot's name is ordinary text, sent to this chat.
+    expect(
+      botMentionMessage({
+        draft: '@"Release helper" ship it',
+        hasAttachments: false,
+        bots: [nova, archived],
+        threadId: thread,
+      }),
+    ).toBeNull();
   });
 
   it("sends a message that opens with one bot's name to that bot, as text only", () => {
@@ -203,7 +220,7 @@ describe("bot mentions", () => {
 
   it("picks a bot that shares its name by id, and refuses the typed name", () => {
     const twin = bot("Nova", {
-      agent: { id: TaskAgentId.make("bot-nova-site"), name: "Nova" },
+      agent: { id: TaskAgentId.make("bot-nova-site"), name: "Nova", archivedAt: null },
       threadId: ThreadId.make("chat-nova-site"),
       projectId: site,
     } as Partial<Bot>);

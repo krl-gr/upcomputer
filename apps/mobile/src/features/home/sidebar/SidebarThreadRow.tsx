@@ -261,6 +261,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
         .filter(Boolean)
         .join(", ")}
       accessibilityHint={canOperate ? gt`Opens the thread. Swipe left to archive.` : undefined}
+      track="sidebar.thread"
       onPress={() => {
         close();
         actions.onSelect(thread);
@@ -351,6 +352,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
             actions={menuActions}
             onPressAction={handleMenu}
             shouldOpenOnLongPress
+            track="sidebar.thread_menu"
           >
             {row(close)}
           </Menu>

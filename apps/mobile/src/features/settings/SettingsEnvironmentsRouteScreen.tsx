@@ -123,6 +123,7 @@ export function SettingsEnvironmentsRouteScreen() {
           icon: "plus",
           tintColor: headerIconColor,
           onPress: () => navigation.navigate("SettingsEnvironmentNew"),
+          track: "connections.add",
         },
       ]}
     >

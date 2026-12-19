@@ -10,6 +10,7 @@ import { useSelectedRowColor } from "../../home/sidebar/sidebarSurface";
 import type { SettingsLegalDocumentTarget, SettingsPageTarget } from "./settings-page-targets";
 import { SettingsSidebarContext } from "./SettingsSection";
 import { openSettings } from "../settings-navigation";
+import { settingsNavTrack } from "../../observability/settingsNavTrack";
 
 export function SettingsRow(props: {
   readonly disabled?: boolean;
@@ -20,6 +21,8 @@ export function SettingsRow(props: {
   readonly target?: SettingsPageTarget;
   readonly fullScreenTarget?: SettingsLegalDocumentTarget;
   readonly onPress?: () => void;
+  /** A code-shaped name that tap analytics reports for this row, such as `settings.nav.voice`. */
+  readonly track?: string;
 }) {
   const navigation = useNavigation();
   const sidebar = use(SettingsSidebarContext);
@@ -36,6 +39,7 @@ export function SettingsRow(props: {
     detail: valueBelow ? undefined : props.value,
     disabled: props.disabled,
   };
+  const track = props.track ?? (props.target ? settingsNavTrack(props.target) : undefined);
   const onPress = () => {
     if (props.target) {
       if (inList) openSettings(navigation, props.target);
@@ -55,6 +59,7 @@ export function SettingsRow(props: {
         accessibilityState={{ disabled: Boolean(props.disabled), selected }}
         disabled={props.disabled}
         onPress={onPress}
+        track={track}
         className={cn("rounded-2xl", selected && !selectedColor && "bg-thread-selected")}
         style={selected && selectedColor ? { backgroundColor: selectedColor } : undefined}
       >
@@ -62,5 +67,5 @@ export function SettingsRow(props: {
       </RowPressable>
     );
   }
-  return <ListRow {...content} onPress={onPress} />;
+  return <ListRow {...content} onPress={onPress} track={track} />;
 }

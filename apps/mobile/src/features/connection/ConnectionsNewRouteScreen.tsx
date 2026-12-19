@@ -40,6 +40,7 @@ import { splitEnvironmentSections } from "./environmentSections";
 import { leaveSettingsPage } from "../settings/settings-navigation";
 import { workspaceHasColumns } from "../layout/workspace/workspace-selection-store";
 import { openAccount } from "../layout/account-presentation";
+import { trackedPress } from "../observability/uiAnalytics";
 
 type ConnectionsNewRouteParams = {
   readonly mode?: string;
@@ -234,6 +235,7 @@ function PairingForm({
         tone="primary"
         label={gt`Sign in to ${{ product: "UpComputer Connect" }}`}
         disabled={account === "loading"}
+        track="connections.sign_in"
         onPress={openAccount}
       />
       <Text className="px-2 text-center text-sm leading-normal text-foreground-muted">
@@ -254,6 +256,7 @@ function PairingForm({
           icon: "checkmark",
           tintColor: headerIconColor,
           disabled: connectDisabled,
+          track: "connections.pair",
           onPress: () => {
             void handleSubmit();
           },
@@ -355,6 +358,7 @@ function PairingScanCard(props: {
           icon="qrcode.viewfinder"
           label={gt`Scan QR code`}
           description={hint}
+          track="connections.scan_qr"
           onPress={props.onScanPress}
         />
       </View>
@@ -365,7 +369,7 @@ function PairingScanCard(props: {
       accessibilityRole={props.cameraActive ? undefined : "button"}
       accessibilityLabel={props.cameraActive ? undefined : gt`Scan QR code`}
       disabled={props.cameraActive}
-      onPress={props.onScanPress}
+      onPress={trackedPress("button", "connections.scan_qr", props.onScanPress)}
       className={cn(
         "overflow-hidden rounded-[26px] border-continuous",
         light ? "bg-white" : "bg-black",

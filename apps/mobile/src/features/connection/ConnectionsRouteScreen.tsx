@@ -57,6 +57,7 @@ export function ConnectionsRouteScreen() {
             accessibilityLabel: gt`Add environment`,
             icon: "plus",
             onPress: () => navigation.navigate("ConnectionsNew"),
+            track: "connections.add",
           },
         ]}
       />

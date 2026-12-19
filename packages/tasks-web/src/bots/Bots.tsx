@@ -1,5 +1,6 @@
 import {
   createContext,
+  Fragment,
   useContext,
   useEffect,
   useRef,
@@ -20,7 +21,7 @@ import { restrictToParentElement, restrictToVerticalAxis } from "@dnd-kit/modifi
 import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useLocation, useNavigate, useParams } from "@tanstack/react-router";
-import { PlusIcon, SettingsIcon } from "lucide-react";
+import { ArchiveIcon, PlusIcon, SettingsIcon } from "lucide-react";
 import { useGT, useMessages } from "gt-react";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import {
@@ -43,7 +44,11 @@ import {
   Collapsible,
   CollapsiblePanel,
 } from "../../../../apps/web/src/components/ui/collapsible.tsx";
-import { MenuItem, MenuPopup } from "../../../../apps/web/src/components/ui/menu.tsx";
+import {
+  MenuItem,
+  MenuPopup,
+  MenuSeparator,
+} from "../../../../apps/web/src/components/ui/menu.tsx";
 import {
   SidebarRowContextMenu,
   SidebarRowContextMenuTrigger,
@@ -103,6 +108,8 @@ import {
   TaskThreadTasksButton,
   TaskThreadTasksSubmenu,
 } from "../ui/TaskThreadRunCounts.tsx";
+import { activeBots } from "@t3tools/tasks-client/bots/bots";
+import { useArchivedBotChatNotice, useBotArchive } from "./botArchive.tsx";
 import { botRowMenuEntries } from "./botMenu.ts";
 import { BOTS_ORDER_STORAGE_KEY, botOrderKey, moveBotInOrder, orderBots } from "./botOrder.ts";
 import { botsInProjectScope } from "./botProjectScope.ts";
@@ -149,7 +156,10 @@ function useBotLists() {
 function useShownBots(lists: ReadonlyArray<BotSectionList>) {
   const scope = useSidebarProjectScope();
   return lists.flatMap(({ environmentId, bots }) =>
-    botsInProjectScope(environmentId, bots, scope).map((bot) => ({ environmentId, bot })),
+    botsInProjectScope(environmentId, activeBots(bots), scope).map((bot) => ({
+      environmentId,
+      bot,
+    })),
   );
 }
 
@@ -264,7 +274,7 @@ function UnavailableComputerBots({ environmentId }: { readonly environmentId: En
   const lastBots = connected
     ? []
     : orderBots(
-        (readShownBots(environmentId) ?? []).map((bot) => ({ environmentId, bot })),
+        activeBots(readShownBots(environmentId) ?? []).map((bot) => ({ environmentId, bot })),
         order,
       ).map(({ bot }) => bot);
   if (!connected && lastBots.length === 0) return null;
@@ -331,8 +341,9 @@ export function BotsSection({ lists }: { readonly lists: ReadonlyArray<BotSectio
   const navigate = useNavigate();
   const isActive = useIsBotActive();
   const [open, setOpen] = useLocalStorage(BOTS_OPEN_STORAGE_KEY, true, Schema.Boolean);
-  // Each bot's chat belongs here, so Threads leaves it out, even while the
-  // Projects filter hides its bot; a removed bot's chat returns there with the next list.
+  const botArchive = useBotArchive();
+  // Each bot's chat belongs here, so Threads leaves it out, even while the Projects filter
+  // hides its bot or the bot is archived; a removed bot's chat returns there with the next list.
   const chatKeys = lists
     .flatMap(({ environmentId, bots }) =>
       bots.map((bot) => scopedThreadKey(scopeThreadRef(environmentId, bot.threadId))),
@@ -384,13 +395,14 @@ export function BotsSection({ lists }: { readonly lists: ReadonlyArray<BotSectio
                       onSettings={() => {
                         void navigate(botPage(environmentId, { bot: bot.agent.id }));
                       }}
+                      onArchive={() => botArchive.archive(environmentId, bot)}
                     />
                   </SortableBotItem>
                 ))}
               </SortableContext>
             </DndContext>
             {/* The section always shows; the Projects filter only picks its rows. */}
-            {shown.length > 0 ? null : lists.some((list) => list.bots.length > 0) ? (
+            {shown.length > 0 ? null : lists.some((list) => activeBots(list.bots).length > 0) ? (
               <li className="px-3 py-1 text-xs text-sidebar-muted-foreground [[data-sidebar-compact=true]_&]:hidden">
                 {gt`No bots in this project`}
               </li>
@@ -400,6 +412,7 @@ export function BotsSection({ lists }: { readonly lists: ReadonlyArray<BotSectio
           </SidebarMenu>
         </div>
       </CollapsiblePanel>
+      {botArchive.dialog}
     </Collapsible>
   );
 }
@@ -436,7 +449,7 @@ function SortableBotItem(props: { readonly id: string; readonly children: ReactN
  * A bot's sidebar row from the compact thread row's parts: face (its state, which the name's
  * tooltip says), name, run counts, and settings where a thread row has "…". A chat with tasks
  * but no counts offers its tasks menu from an icon next to settings. Double-click renames it.
- * A right-click offers settings and tasks, which the compact sidebar shows no button for.
+ * Right-click offers tasks, settings and Archive, which the compact sidebar has no buttons for.
  */
 export function BotRow({
   environmentId,
@@ -444,12 +457,14 @@ export function BotRow({
   active,
   onOpen,
   onSettings,
+  onArchive,
 }: {
   readonly environmentId: EnvironmentId;
   readonly bot: Bot;
   readonly active: boolean;
   readonly onOpen: () => void;
   readonly onSettings: () => void;
+  readonly onArchive: () => void;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -464,7 +479,11 @@ export function BotRow({
   const [renaming, setRenaming] = useState<string | null>(null);
   const [tasksMenuOpen, setTasksMenuOpen] = useState(false);
   useTasksWebAccessRevision();
-  const menuEntries = botRowMenuEntries(readTasksWebAccess(environmentId).canReadTasks);
+  const canArchive = useExperimentalFeatureRpcPermission(
+    environmentId,
+    BOTS_RPC_METHODS.setArchived,
+  );
+  const menuEntries = botRowMenuEntries(readTasksWebAccess(environmentId).canReadTasks, canArchive);
   const renameDone = useRef(false);
   const commitRename = (title: string) => {
     renameDone.current = true;
@@ -618,6 +637,14 @@ export function BotRow({
                 <SettingsIcon />
                 {gt`Settings`}
               </MenuItem>
+            ) : entry === "archive" ? (
+              <Fragment key={entry}>
+                <MenuSeparator />
+                <MenuItem data-bot-archive="" onClick={onArchive}>
+                  <ArchiveIcon />
+                  {gt({ context: "verb, archives a bot" })`Archive`}
+                </MenuItem>
+              </Fragment>
             ) : (
               <TaskThreadTasksSubmenu
                 key={entry}
@@ -651,7 +678,9 @@ export function BotHeader({
   readonly threadId: ThreadId;
 }) {
   const { bots, loaded, enabled } = useBots(environmentId);
-  const isBotChat = enabled && loaded && bots.some((bot) => bot.threadId === threadId);
+  const bot = enabled && loaded ? bots.find((item) => item.threadId === threadId) : undefined;
+  const isBotChat = bot !== undefined;
+  useArchivedBotChatNotice(environmentId, bot);
   const chatKey = isBotChat ? scopedThreadKey(scopeThreadRef(environmentId, threadId)) : null;
   // A bot chat runs for days: its minimap shows one tick per day.
   useTimelineMinimapByDay(chatKey);

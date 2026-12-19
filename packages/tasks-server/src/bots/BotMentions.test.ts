@@ -94,6 +94,7 @@ const harness = Effect.gen(function* () {
       readonly release: Deferred.Deferred<void>;
     } | null,
     failNextSend: false,
+    botArchivedAt: null as string | null,
   };
   const threads = Layer.mock(ThreadManagementService)({
     streamDomainEvents: Stream.fromQueue(domainEvents),
@@ -154,7 +155,14 @@ const harness = Effect.gen(function* () {
       }),
   });
   const bots = Layer.mock(BotService)({
-    get: () => Effect.succeed({ agent: { id: botId, name: "Bea" }, threadId: botThread } as never),
+    get: () =>
+      Effect.sync(
+        () =>
+          ({
+            agent: { id: botId, name: "Bea", archivedAt: chat.botArchivedAt },
+            threadId: botThread,
+          }) as never,
+      ),
   });
   const database = Layer.effectDiscard(
     runExperimentalFeatureMigrations([TASK_MIGRATION_CONTRIBUTION]),
@@ -441,6 +449,24 @@ it.effect("treats a mention in the bot's own chat as an ordinary message", () =>
       assert.deepStrictEqual(result, { repliesHere: false });
       assert.strictEqual(sends.length, 1);
       assert.strictEqual(yield* mentions.note({ threadId: botThread, messageId } as never), "");
+    }).pipe(Effect.provide(service.pipe(Layer.provideMerge(dependencies))));
+  }),
+);
+
+it.effect("an archived bot answers in its own chat, but a mention from elsewhere is refused", () =>
+  Effect.gen(function* () {
+    const { sends, chat, dependencies, service } = yield* harness;
+    chat.botArchivedAt = "2026-11-22T09:00:00.000Z";
+    yield* Effect.gen(function* () {
+      const mentions = yield* BotMentions;
+      const refused = yield* Effect.flip(
+        mentions.mention({ agentId: botId, threadId: botAThread, messageId, text: "Hi" }),
+      );
+      assert.strictEqual(refused.code, "bot_archived");
+      assert.include(refused.message, "Bea is archived");
+      assert.strictEqual(sends.length, 0);
+      yield* mentions.mention({ agentId: botId, threadId: botThread, messageId, text: "Hi" });
+      assert.strictEqual(sends.length, 1);
     }).pipe(Effect.provide(service.pipe(Layer.provideMerge(dependencies))));
   }),
 );

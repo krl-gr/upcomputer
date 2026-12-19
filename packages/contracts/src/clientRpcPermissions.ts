@@ -125,6 +125,7 @@ export type ClientGuardedRpcTag = keyof typeof CLIENT_GUARDED_RPC_SCOPES;
 const CLIENT_GUARDED_FEATURE_RPC_SCOPES = {
   "upcomputer.bots.v1.save": AuthOrchestrationOperateScope,
   "upcomputer.bots.v1.remove": AuthOrchestrationOperateScope,
+  "upcomputer.bots.v1.setArchived": AuthOrchestrationOperateScope,
   "upcomputer.bots.v1.remember": AuthOrchestrationOperateScope,
   "upcomputer.bots.v1.forget": AuthOrchestrationOperateScope,
   "upcomputer.bots.v1.acceptProposal": AuthOrchestrationOperateScope,

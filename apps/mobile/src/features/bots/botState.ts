@@ -1,7 +1,7 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import type { EnvironmentId, ScopedProjectRef, ThreadId } from "@t3tools/contracts";
 import type { BotList } from "@t3tools/tasks-client/bots/botList";
-import { addressableBots } from "@t3tools/tasks-client/bots/bots";
+import { activeBots, addressableBots } from "@t3tools/tasks-client/bots/bots";
 import {
   botTaskRunRequest,
   botTaskRunRequestStatus,
@@ -79,8 +79,8 @@ export interface ShownBot {
 }
 
 /**
- * The bots the Chats list shows: those in the chosen project, when one is chosen, whose name
- * matches the search.
+ * The bots the Chats list shows: those not archived, in the chosen project when one is chosen,
+ * whose name matches the search.
  */
 export function shownBots(
   sections: ReadonlyArray<BotSection>,
@@ -93,7 +93,7 @@ export function shownBots(
   return sections.flatMap((section) =>
     section.state !== "ready"
       ? []
-      : section.bots
+      : activeBots(section.bots)
           .filter(
             (bot) =>
               (filter.projectRefs === null ||

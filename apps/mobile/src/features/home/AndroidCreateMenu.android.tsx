@@ -13,12 +13,15 @@ import { useBotSections } from "../bots/botsData";
 import { chooseTasksEnvironment, tasksEnvironments } from "../tasks/taskListState";
 import { useTasksAccess } from "../tasks/tasksRpc";
 import { useTasksPreferences } from "../tasks/tasksPreferences";
+import { trackedPress } from "../observability/uiAnalytics";
 
 interface CreateChoice {
   readonly id: string;
   readonly label: string;
   readonly icon: UpIconName;
   readonly disabled: boolean;
+  /** The choice's tap name: desktop's for a bot or a task. */
+  readonly track: string;
   readonly onPress: () => void;
 }
 
@@ -45,12 +48,20 @@ function useCreateChoices(onNewChat: () => void): ReadonlyArray<CreateChoice> {
     connected.includes(taskEnvironmentId) &&
     taskAccess?.canMutateTasks === true;
   return [
-    { id: "chat", label: gt`New chat`, icon: "message", disabled: false, onPress: onNewChat },
+    {
+      id: "chat",
+      label: gt`New chat`,
+      icon: "message",
+      disabled: false,
+      track: "fab.new_thread",
+      onPress: onNewChat,
+    },
     {
       id: "bot",
       label: gt`New bot`,
       icon: "robot",
       disabled: botEnvironmentId === null,
+      track: "bots.create",
       onPress: () =>
         botEnvironmentId !== null &&
         navigation.navigate("BotSettings", { environmentId: String(botEnvironmentId) }),
@@ -60,6 +71,7 @@ function useCreateChoices(onNewChat: () => void): ReadonlyArray<CreateChoice> {
       label: gt`New task`,
       icon: "circle-check",
       disabled: !canCreateTask,
+      track: "tasks.create",
       onPress: () =>
         taskEnvironmentId !== null &&
         navigation.navigate("TaskCreate", { environmentId: String(taskEnvironmentId) }),
@@ -94,15 +106,16 @@ export function AndroidCreateMenu(props: {
     setContainer(null);
     setHost(null);
   };
-  const open = () =>
-    containerNode?.measureInWindow((x, y, width, height) => setContainer({ x, y, width, height }));
+  const open = trackedPress("button", "fab.create", () =>
+    containerNode?.measureInWindow((x, y, width, height) => setContainer({ x, y, width, height })),
+  );
   useHardwareBack(container !== null, () => {
     close();
     return true;
   });
   const choose = (choice: CreateChoice) => {
     close();
-    choice.onPress();
+    trackedPress("menuitem", choice.track, choice.onPress)();
   };
   // The FAB's frame in the overlay host's coordinates.
   const fab =

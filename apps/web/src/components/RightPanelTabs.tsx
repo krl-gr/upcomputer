@@ -132,6 +132,7 @@ import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { withoutHiddenProductSurfaces } from "~/product/productFlags";
 import {
   productRightPanelSurface,
+  useProductTabTitleMessages,
   useShownProductRightPanelSurfaces,
 } from "~/product/ProductSlots";
 import { observeResize } from "~/lib/observeResize";
@@ -1335,7 +1336,7 @@ function RightPanelTab(
 
 export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
   const gt = useGT();
-  const messages = useMessages();
+  const messages = useProductTabTitleMessages(useMessages());
   const focusedSurface = props.surfaces.find((surface) => surface.id === props.activeSurfaceId);
   const ownsDesktopTitleBar = isElectron && props.mode === "inline";
   const browserProfiles = useBrowserDefaults().profiles;

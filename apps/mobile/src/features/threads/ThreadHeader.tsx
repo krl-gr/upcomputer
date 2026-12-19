@@ -33,6 +33,7 @@ import type {
   AppBarMenuItem,
   AppBarTitlePill,
 } from "../../components/ui/AppBar.types";
+import { namedAppBarMenus } from "../../components/ui/appBarAnalytics";
 import {
   useAdaptiveWorkspaceLayout,
   useWorkspacePaneState,
@@ -184,8 +185,13 @@ export function ThreadHeader(props: {
       ? { ...gitMenu, items: [...props.activityMenu.items, ...gitMenu.items] }
       : (gitMenu ?? props.activityMenu);
   // The side panel holds git and the terminal; the activity menu stays in the bar.
-  const menus = (props.onOpenSidePanel ? [props.activityMenu] : [threadMenu, terminalMenu]).filter(
-    (menu): menu is AppBarMenu => menu != null,
+  const menus = namedAppBarMenus(
+    props.onOpenSidePanel
+      ? [[props.activityMenu, "thread.actions_menu"]]
+      : [
+          [threadMenu, "thread.actions_menu"],
+          [terminalMenu, "thread.terminal_menu"],
+        ],
   );
 
   const bar = (
@@ -194,7 +200,11 @@ export function ThreadHeader(props: {
       titleContent={props.bot?.icon}
       titlePill={props.bot}
       // A bot's pill stands in for the title, so its chat keeps no title menu.
-      titleMenu={props.bot ? undefined : { items: titleMenu, paneWidth: panes.contentPaneWidth }}
+      titleMenu={
+        props.bot
+          ? undefined
+          : { items: titleMenu, paneWidth: panes.contentPaneWidth, track: "thread.title_menu" }
+      }
       subtitle={props.bot ? null : props.subtitle}
       subtitleAccent={props.subtitleAccent}
       onBackToList={goBack}

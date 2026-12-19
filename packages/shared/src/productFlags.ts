@@ -61,8 +61,8 @@ export interface ProductFlags {
    */
   readonly fleetTrackSwitch: boolean;
   /**
-   * Offers of upstream's phone app (the Welcome page's phone section, Settings'
-   * Mobile app row). It signs in to upstream's Connect, not this product's relay.
+   * Offers of the phone app: the Welcome page's phone section and Settings,
+   * About's Mobile app row. Each product points them at its own app's links.
    */
   readonly mobileApp: boolean;
   /** Upstream's standalone `t3` installer (t3.codes/install.sh), offered where a computer needs the CLI. */
@@ -114,7 +114,7 @@ export const UPCOMPUTER_PRODUCT_FLAGS: ProductFlags = Object.freeze({
   t3Chat: false,
   triage: false,
   fleetTrackSwitch: false,
-  mobileApp: false,
+  mobileApp: true,
   standaloneCli: false,
   issues: false,
 });

@@ -6,11 +6,25 @@ import type { Bot, TaskAgent } from "@t3tools/tasks-contracts/v1";
 export const isBotAgent = (agent: Pick<TaskAgent, "id" | "startTags">) =>
   agent.startTags.length === 1 && agent.startTags[0] === `bot:${agent.id}`;
 
-/** The bots a chat's `@` offers: all of them but the chat's own bot, which is written to as is. */
-export const addressableBots = <B extends Pick<Bot, "threadId">>(
+/** An archived bot leaves the lists that offer bots and starts no new work; its chat still answers. */
+export const isBotArchived = (bot: { readonly agent: Pick<TaskAgent, "archivedAt"> }) =>
+  bot.agent.archivedAt !== null;
+
+/** The bots a list offers: every one that is not archived. */
+export const activeBots = <B extends { readonly agent: Pick<TaskAgent, "archivedAt"> }>(
+  bots: ReadonlyArray<B>,
+) => bots.filter((bot) => !isBotArchived(bot));
+
+/**
+ * The bots a chat's `@` offers: all but archived ones and the chat's own bot, which is written
+ * to as is.
+ */
+export const addressableBots = <
+  B extends Pick<Bot, "threadId"> & { readonly agent: Pick<TaskAgent, "archivedAt"> },
+>(
   bots: ReadonlyArray<B>,
   threadId: ThreadId | null,
-) => bots.filter((bot) => bot.threadId !== threadId);
+) => activeBots(bots).filter((bot) => bot.threadId !== threadId);
 
 /**
  * Whether a thread may be offered as a bot's chat. This leaves out what the server always
