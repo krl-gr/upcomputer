@@ -167,23 +167,26 @@ export function createUiTapReporter(options: {
 
 export const uiTapReporter = createUiTapReporter({ view: currentAnalyticsView });
 
-/** Wraps a shared control's press handler so the tap is counted before it runs. */
+/**
+ * Wraps a shared control's press handler so the tap is counted before it runs. A `null` track
+ * counts nothing: the control's parent counts the tap, as a long-press `Menu` does for its trigger.
+ */
 export function trackedPress<Args extends unknown[]>(
   role: UiClickEvent["role"],
-  track: string | undefined,
+  track: string | null | undefined,
   onPress: (...args: Args) => void,
 ): (...args: Args) => void;
 export function trackedPress<Args extends unknown[]>(
   role: UiClickEvent["role"],
-  track: string | undefined,
+  track: string | null | undefined,
   onPress: ((...args: Args) => void) | undefined,
 ): ((...args: Args) => void) | undefined;
 export function trackedPress<Args extends unknown[]>(
   role: UiClickEvent["role"],
-  track: string | undefined,
+  track: string | null | undefined,
   onPress: ((...args: Args) => void) | undefined,
 ): ((...args: Args) => void) | undefined {
-  if (onPress === undefined) return undefined;
+  if (onPress === undefined || track === null) return onPress;
   return (...args) => {
     uiTapReporter.report(role, track);
     onPress(...args);
