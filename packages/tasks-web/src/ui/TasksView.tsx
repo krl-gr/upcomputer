@@ -206,28 +206,12 @@ export interface TasksViewProps {
   readonly floatingControls?: boolean;
   /** The thread beside a right-panel surface, whose panel opens the output's file links. */
   readonly filePanelRef?: ScopedThreadRef;
-  /** In the side panel a task opens as a tab of its own, not over the list. */
-  readonly onOpenTaskTab?: (task: {
-    readonly key: string;
-    readonly title?: string;
-    readonly status?: string;
-  }) => void;
-  /** "Open all" on a status group's header: the group's loaded tasks as tabs behind the list. */
+  /** A task opens as a side-panel tab of its own, not over the list. */
+  readonly onOpenTaskTab?: (task: { readonly key: string; readonly title?: string }) => void;
+  /** "Open all" on a status group's header. */
   readonly onOpenGroup?: (group: TaskStatusGroup<ScopedTaskListItem>) => void;
-  /**
-   * The view is one task's own tab: no list and no Back, and the tab's header (the status
-   * and the way to the other open tasks) in place of the title, which the tab itself shows.
-   */
-  readonly renderTabHeader?: (detail: {
-    readonly task: Pick<
-      ScopedTaskListItem,
-      "environmentId" | "id" | "title" | "status" | "archivedAt"
-    >;
-    readonly statusOptions: readonly string[];
-    readonly canMutate: boolean;
-    readonly saving: boolean;
-    readonly onStatusChange: (status: string) => void;
-  }) => ReactNode;
+  /** The view is one task's own tab: no list and no Back. Told the task's title, for the tab. */
+  readonly onTaskTabTitle?: (title: string) => void;
 }
 
 function emptyForm(project?: TasksWebProject): TaskFormState {
@@ -586,15 +570,15 @@ export function TasksView(props: TasksViewProps) {
   }, [props.initialSelectedTaskKey]);
   const selectTaskKey = useCallback(
     (key: string | null) => {
-      if (key !== null && props.onOpenTaskTab && !props.renderTabHeader) {
-        const task = props.tasks.find((entry) => taskKey(entry) === key);
-        props.onOpenTaskTab(task ? { key, title: task.title, status: task.status } : { key });
+      if (key !== null && props.onOpenTaskTab) {
+        const title = props.tasks.find((task) => taskKey(task) === key)?.title;
+        props.onOpenTaskTab(title === undefined ? { key } : { key, title });
         return;
       }
       setSelectedTaskKey(key);
       props.onSelectedTaskKeyChange?.(key);
     },
-    [props.onSelectedTaskKeyChange, props.onOpenTaskTab, props.renderTabHeader, props.tasks],
+    [props.onSelectedTaskKeyChange, props.onOpenTaskTab, props.tasks],
   );
   const selectedProject = props.projects.find(
     (project) => projectKey(project) === selectedProjectKey(form),
@@ -604,6 +588,12 @@ export function TasksView(props: TasksViewProps) {
       props.tasks.find((task) => taskKey(task) === selectedTaskKey) ??
       null)
     : null;
+  const selectedTaskTitle = selectedTask?.title;
+  const { onTaskTabTitle } = props;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the tab strip reads a task tab's title from the tab titles store, outside React
+  useEffect(() => {
+    if (selectedTaskTitle !== undefined) onTaskTabTitle?.(selectedTaskTitle);
+  }, [selectedTaskTitle, onTaskTabTitle]);
   // List rows can leave out the text; details show it once their own read has it.
   const selectedTaskText = selectedTask === null ? null : scopedTaskWithText(selectedTask);
   const hasSelectedTaskOutput = Boolean(selectedTaskText?.output?.trim());
@@ -907,13 +897,13 @@ export function TasksView(props: TasksViewProps) {
 
   const openTask = useCallback(
     (task: ScopedTaskRow, status = ALL_FILTER) => {
-      if (!props.onOpenTaskTab || props.renderTabHeader) {
+      if (!props.onOpenTaskTab) {
         setFetchedTask(scopedTaskWithText(task));
         setRunFilter(status);
       }
       selectTaskKey(taskKey(task));
     },
-    [selectTaskKey, props.onOpenTaskTab, props.renderTabHeader],
+    [selectTaskKey, props.onOpenTaskTab],
   );
 
   useEffect(() => {
@@ -1335,39 +1325,26 @@ export function TasksView(props: TasksViewProps) {
               : undefined
       }
       leadingAction={
-        props.renderTabHeader
-          ? undefined
-          : selectedTask || createModeOpen
-            ? {
-                ariaLabel: selectedTask ? gt`Back to tasks` : gt`Cancel task creation`,
-                track: selectedTask ? "tasks.back" : "tasks.create_cancel",
-                disabled: createModeOpen && saving,
-                icon: <ArrowLeftIcon className="size-4" />,
-                onClick: selectedTask
-                  ? props.onNavigateBack
-                  : () => {
-                      if (!createInFlightRef.current) setCreateModeOpen(false);
-                    },
-              }
-            : undefined
+        (selectedTask && !props.onTaskTabTitle) || createModeOpen
+          ? {
+              ariaLabel: selectedTask ? gt`Back to tasks` : gt`Cancel task creation`,
+              track: selectedTask ? "tasks.back" : "tasks.create_cancel",
+              disabled: createModeOpen && saving,
+              icon: <ArrowLeftIcon className="size-4" />,
+              onClick: selectedTask
+                ? props.onNavigateBack
+                : () => {
+                    if (!createInFlightRef.current) setCreateModeOpen(false);
+                  },
+            }
+          : undefined
       }
       toolbar={
         selectedTask ? (
           <>
-            {props.renderTabHeader ? (
-              props.renderTabHeader({
-                task: selectedTask,
-                statusOptions,
-                canMutate: props.canMutateEnvironment(selectedTask.environmentId),
-                saving: updatingField === "status",
-                onStatusChange: (status) =>
-                  void updateTaskInline(selectedTask, "status", { status }),
-              })
-            ) : (
-              <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
-                {selectedTask.title}
-              </span>
-            )}
+            <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
+              {selectedTask.title}
+            </span>
             {selectedTask.archivedAt ? (
               <span className="shrink-0 text-sm text-muted-foreground">
                 {gt({ context: "status of an archived task" })`Archived`}
@@ -1397,19 +1374,6 @@ export function TasksView(props: TasksViewProps) {
                 >
                   {gt`Copy task ID`}
                 </MenuItem>
-                {props.renderTabHeader && props.canMutateEnvironment(selectedTask.environmentId) ? (
-                  <MenuItem
-                    data-task-tab-archive-item=""
-                    disabled={updatingField === "archive"}
-                    onClick={() =>
-                      void setTaskArchived(selectedTask, selectedTask.archivedAt === null)
-                    }
-                  >
-                    {selectedTask.archivedAt
-                      ? gt({ context: "button that unarchives a task" })`Unarchive`
-                      : gt({ context: "button that archives a task" })`Archive`}
-                  </MenuItem>
-                ) : null}
                 {selectedTask.kind !== "routine" &&
                 props.canMutateEnvironment(selectedTask.environmentId) ? (
                   <MenuItem
@@ -1784,8 +1748,8 @@ export function TasksView(props: TasksViewProps) {
             </DetailColumn>
           </div>
         </div>
-      ) : props.renderTabHeader ? (
-        <p className="py-6 text-center text-sm text-muted-foreground" data-task-tab-loading="">
+      ) : props.onTaskTabTitle ? (
+        <p className="py-6 text-center text-sm text-muted-foreground">
           {m(detailError) ?? gt`Loading task…`}
         </p>
       ) : createModeOpen ? (

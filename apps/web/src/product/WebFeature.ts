@@ -170,27 +170,16 @@ export interface ExperimentalWebRightPanelSurfaceContribution {
   }>;
 }
 
-/** What a tab of a family shows in the panel's tab strip. */
-export interface ExperimentalWebRightPanelTabState {
-  readonly title: string;
-  /** Free for the feature: the host puts it on the tab as `data-feature-tab`, for the feature's CSS. */
-  readonly state?: string;
-}
-
 /**
- * A family of right-panel tabs the feature opens itself, one per instance (a task, say):
- * no launcher entry and no shortcut. Its surfaces are `<id>:<instanceId>`.
+ * A kind of right-panel tab the feature opens itself, one per instance (a task, say): no
+ * launcher entry and no shortcut. Its surfaces are `<id>:<instanceId>`.
  */
 export interface ExperimentalWebRightPanelTabFamilyContribution {
   readonly id: string;
-  /** The tab's title until `tab.read` has one. */
+  /** The tab's title while `title` has none. */
   readonly label: string;
-  readonly icon: ComponentType<{ readonly className?: string; readonly instanceId: string }>;
-  /** `read` answers the same value until `subscribe` reports a change. */
-  readonly tab: {
-    readonly subscribe: (instanceId: string, onChange: () => void) => () => void;
-    readonly read: (instanceId: string) => ExperimentalWebRightPanelTabState | null;
-  };
+  readonly title: (instanceId: string) => string | undefined;
+  readonly icon: ComponentType<{ readonly className?: string }>;
   readonly load: () => Promise<{
     readonly default: ComponentType<
       ExperimentalWebRightPanelSurfaceProps & { readonly instanceId: string }

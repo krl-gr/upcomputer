@@ -21,6 +21,7 @@ import {
 } from "../../../apps/web/src/product/WebFeature.ts";
 import { TasksWebRpcGroup } from "@t3tools/tasks-client/rpc";
 import { RememberedBotChatsHold } from "./bots/rememberedBotChats.ts";
+import { TASK_TAB_FAMILY, taskTabTitle } from "./ui/taskTabTitles.ts";
 
 const LazyNavigationRunCounts = lazy(() =>
   import("./ui/TaskNavigationRunCounts.tsx").then((module) => ({
@@ -79,34 +80,6 @@ function subscribeBotRecipients(
  */
 export const isBotChatThread = (thread: ExperimentalWebThreadAccessoryProps) =>
   botMenu?.isBotChat(thread) ?? false;
-// The tab strip asks for a task tab's title synchronously; its store loads with the first tab.
-let taskTabs: typeof import("./ui/taskTabs.ts") | undefined;
-function subscribeTaskTab(instanceId: string, onChange: () => void) {
-  if (taskTabs !== undefined) return taskTabs.subscribeTaskTabState(instanceId, onChange);
-  let stop: (() => void) | undefined;
-  let stopped = false;
-  void import("./ui/taskTabs.ts").then((module) => {
-    taskTabs = module;
-    if (stopped) return;
-    stop = module.subscribeTaskTabState(instanceId, onChange);
-    onChange();
-  });
-  return () => {
-    stopped = true;
-    stop?.();
-  };
-}
-const LazyTaskTabIcon = lazy(() =>
-  import("./ui/TaskTabViews.tsx").then((module) => ({ default: module.TaskTabIcon })),
-);
-function TaskTabIcon(props: { readonly className?: string; readonly instanceId: string }) {
-  return (
-    <Suspense fallback={<ListTodoIcon className={props.className} />}>
-      <LazyTaskTabIcon {...props} />
-    </Suspense>
-  );
-}
-
 const LazyBotHeader = lazy(() =>
   import("./bots/Bots.tsx").then((module) => ({ default: module.BotHeader })),
 );
@@ -265,16 +238,13 @@ export const TASKS_WEB_FEATURE = defineExperimentalWebFeature({
         import("./ui/TasksPanel.tsx").then((module) => ({ default: module.RoutinesPanel })),
     },
   ],
-  // A task as a tab of its own: opened from a list or a link, never from the launcher.
+  // A task as a tab of its own, opened from Worker tasks.
   rightPanelTabFamilies: [
     {
-      id: "tasks.task",
+      id: TASK_TAB_FAMILY,
       label: msg("Task"),
-      icon: TaskTabIcon,
-      tab: {
-        subscribe: subscribeTaskTab,
-        read: (instanceId) => taskTabs?.readTaskTabState(instanceId) ?? null,
-      },
+      title: taskTabTitle,
+      icon: ListTodoIcon,
       load: () =>
         import("./ui/TasksPanel.tsx").then((module) => ({ default: module.TaskTabPanel })),
     },

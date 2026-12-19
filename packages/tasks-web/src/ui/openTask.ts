@@ -4,10 +4,14 @@ import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useSyncExternalStore, type MouseEvent } from "react";
 
 import { useComposerDraftStore } from "../../../../apps/web/src/composerDraftStore.ts";
-import { rightPanelHostRef } from "../../../../apps/web/src/rightPanelStore.ts";
+import {
+  rightPanelHostRef,
+  selectThreadRightPanelState,
+  useRightPanelStore,
+} from "../../../../apps/web/src/rightPanelStore.ts";
 import { resolveThreadRouteTarget } from "../../../../apps/web/src/threadRoutes.ts";
 import { taskKey } from "./shared.ts";
-import { openTaskTab } from "./taskTabs.ts";
+import { rememberTaskTabTitle, TASK_TAB_FAMILY } from "./taskTabTitles.ts";
 
 // The task each chat's Tasks panel shows, by the panel's thread key. Module state, so a task
 // opened from the chat reaches a panel that is not mounted yet.
@@ -34,13 +38,39 @@ export function usePanelTaskKey(panelRef: ScopedThreadRef) {
   return useSyncExternalStore(subscribe, read, read);
 }
 
-/** Opens a task as a tab of `chatRef`'s panel, which a side chat shares with its parent. */
+/** Opens a task in `chatRef`'s Tasks panel, which a side chat shares with its parent. */
 export function openTaskInPanel(
   chatRef: ScopedThreadRef,
   environmentId: EnvironmentId,
   taskId: string,
 ) {
-  openTaskTab(rightPanelHostRef(chatRef), { key: taskKey({ environmentId, id: taskId }) });
+  setPanelTaskKey(rightPanelHostRef(chatRef), taskKey({ environmentId, id: taskId }));
+  useRightPanelStore.getState().openFeature(chatRef, "tasks");
+}
+
+export interface TaskTabTarget {
+  readonly key: string;
+  readonly title?: string;
+}
+
+const taskTabSurface = (key: string) => `${TASK_TAB_FAMILY}:${key}`;
+
+/** Opens a task as a side-panel tab of its own and shows it. A task that has a tab keeps it. */
+export function openTaskTab(panelRef: ScopedThreadRef, task: TaskTabTarget) {
+  if (task.title !== undefined) rememberTaskTabTitle(task.key, task.title);
+  useRightPanelStore.getState().openFeature(panelRef, taskTabSurface(task.key));
+}
+
+/** Opens each task as a tab of its own, behind the tab on screen. */
+export function openTaskTabsBehind(panelRef: ScopedThreadRef, tasks: readonly TaskTabTarget[]) {
+  const store = useRightPanelStore.getState();
+  const shown = selectThreadRightPanelState(store.byThreadKey, panelRef).activeSurfaceId;
+  for (const task of tasks) openTaskTab(panelRef, task);
+  if (shown !== null) store.activateSurface(panelRef, shown);
+}
+
+export function closeTaskTab(panelRef: ScopedThreadRef, key: string) {
+  useRightPanelStore.getState().closeSurface(panelRef, `feature:${taskTabSurface(key)}`);
 }
 
 /**

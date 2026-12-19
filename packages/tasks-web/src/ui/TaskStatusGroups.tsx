@@ -20,7 +20,6 @@ import {
   type Modifier,
 } from "@dnd-kit/core";
 import { useGT } from "gt-react";
-import { GalleryHorizontalEndIcon } from "lucide-react";
 
 import { cn } from "../../../../apps/web/src/lib/utils.ts";
 import {
@@ -228,37 +227,33 @@ export function GroupCount(props: { readonly count: number }) {
 }
 
 /**
- * The count as a button that opens every task of the group in a tab of its own. At rest it
- * is the count alone; over the header the button grows around it, so the number never moves.
+ * The count, and over the header "Open all" in its place: every task of the group opens in a
+ * tab of its own.
  */
 function GroupOpenAll(props: { readonly count: number; readonly onOpenAll: () => void }) {
   const gt = useGT();
   return (
-    <button
-      type="button"
-      data-group-open-all=""
-      data-track="tasks.group_open_all"
-      aria-label={gt`Open all ${{ count: props.count }} tasks in tabs`}
-      className={cn(
-        "flex h-6 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-transparent px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/70",
-        SIDEBAR_DIM_TEXT,
-      )}
-      onPointerDown={(event) => event.stopPropagation()}
-      onClick={(event) => {
-        event.stopPropagation();
-        props.onOpenAll();
-      }}
-    >
-      <span data-group-open-all-label="">
-        <span className="flex items-center gap-1.5">
-          <GalleryHorizontalEndIcon className="size-3.5 shrink-0" aria-hidden />
-          {gt`Open all`}
-        </span>
+    <>
+      <span className="shrink-0 group-hover/task-group-header:hidden group-has-[:focus-visible]/task-group-header:hidden">
+        <GroupCount count={props.count} />
       </span>
-      <span className="tabular-nums" data-group-count="">
-        {props.count}
-      </span>
-    </button>
+      <button
+        type="button"
+        data-group-open-all=""
+        data-track="tasks.group_open_all"
+        className={cn(
+          "hidden shrink-0 cursor-pointer rounded-md text-sm outline-none group-hover/task-group-header:inline group-has-[:focus-visible]/task-group-header:inline hover:text-sidebar-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/70",
+          SIDEBAR_DIM_TEXT,
+        )}
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={(event) => {
+          event.stopPropagation();
+          props.onOpenAll();
+        }}
+      >
+        {gt({ context: "opens every task of a group, each in a tab of its own" })`Open all`}
+      </button>
+    </>
   );
 }
 
@@ -284,7 +279,7 @@ function GroupHeader(props: {
   return (
     <div
       ref={setNodeRef}
-      className={props.className}
+      className={cn("group/task-group-header", props.className)}
       data-task-status-group-header={group.key}
       {...listeners}
       onPointerDownCapture={() => {
@@ -306,7 +301,7 @@ function GroupHeader(props: {
         open={group.open}
         onToggle={() => props.onOpenChange(!group.open)}
         action={
-          props.onOpenAll && group.count > 0 ? (
+          props.onOpenAll && group.tasks.length > 0 ? (
             <GroupOpenAll count={group.count} onOpenAll={props.onOpenAll} />
           ) : (
             <GroupCount count={group.count} />
@@ -332,7 +327,7 @@ const STICKY_HEADER_CLASS = "sticky top-0 z-10 bg-background";
 export function TaskStatusCardGroup(props: {
   readonly group: TaskStatusGroup<unknown>;
   readonly onOpenChange: (open: boolean) => void;
-  /** In the side panel: opens every task of the group as a tab behind the list. */
+  /** Worker tasks in the side panel: opens every task of the group as a tab behind the list. */
   readonly onOpenAll?: (() => void) | undefined;
   readonly children: ReactNode;
 }) {

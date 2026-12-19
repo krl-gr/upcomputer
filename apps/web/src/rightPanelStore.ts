@@ -237,8 +237,7 @@ interface RightPanelStoreState {
       | "workflow-run"
     >,
   ) => void;
-  /** `activate: false` adds the tab behind the active one. */
-  openFeature: (ref: ScopedThreadRef, featureSurfaceId: string, activate?: boolean) => void;
+  openFeature: (ref: ScopedThreadRef, featureSurfaceId: string) => void;
   /** Opens a side chat or subagent of `ref`'s environment as a tab; `ref` itself has no tab. */
   openThread: (ref: ScopedThreadRef, threadId: ThreadId) => void;
   openLinkedThread: (ref: ScopedThreadRef, target: LinkedThreadTarget) => void;
@@ -1167,14 +1166,14 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
             return upsertSurface(current, singletonSurface(kind));
           }),
         ),
-      openFeature: (ref, featureSurfaceId, activate) =>
+      openFeature: (ref, featureSurfaceId) =>
         set((state) =>
           userAction(state, scopedThreadKey(ref), (current) =>
-            upsertSurface(
-              current,
-              { id: `feature:${featureSurfaceId}`, kind: "feature", featureSurfaceId },
-              activate,
-            ),
+            upsertSurface(current, {
+              id: `feature:${featureSurfaceId}`,
+              kind: "feature",
+              featureSurfaceId,
+            }),
           ),
         ),
       openDevice: (ref, target, automatic = false) =>

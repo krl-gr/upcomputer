@@ -132,7 +132,6 @@ import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { withoutHiddenProductSurfaces } from "~/product/productFlags";
 import {
   productRightPanelSurface,
-  useProductRightPanelTab,
   useShownProductRightPanelSurfaces,
 } from "~/product/ProductSlots";
 import { observeResize } from "~/lib/observeResize";
@@ -1168,8 +1167,7 @@ function RightPanelTab(
         )
       : NO_THREAD_SHELL;
   const sideChatTitle = useAtomValue(sideChatShellAtom, selectSideChatTabTitle);
-  const featureTab = useProductRightPanelTab(surface);
-  const title = sideChatTitle ?? featureTab?.title ?? props.title;
+  const title = sideChatTitle ?? props.title;
   const sideChatState = useAtomValue(sideChatShellAtom, sideChatTabState);
   const subagentsTabState =
     surface.kind !== "subagents" ||
@@ -1303,7 +1301,6 @@ function RightPanelTab(
   return (
     <div
       data-active-tab={props.active}
-      data-feature-tab={featureTab?.state}
       data-selected-tab={props.selected || undefined}
       onClick={(event) => {
         if (event.target === event.currentTarget) onActivate(surface, event.shiftKey);
