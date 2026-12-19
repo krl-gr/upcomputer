@@ -71,7 +71,7 @@ function mailMenuItems(items: ReadonlyArray<AppBarMenuItem>): MailMenu["items"] 
 }
 
 export function AppBar(props: AppBarProps) {
-  return <AppBarView {...withTrackedAppBarMenus(props)} />;
+  return <AppBarView {...withTrackedAppBarMenus(props, { actions: true })} />;
 }
 
 function AppBarView(props: AppBarProps) {

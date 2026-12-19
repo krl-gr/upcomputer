@@ -14,7 +14,6 @@ import { LocalEnvironmentList } from "./LocalEnvironmentList";
 import { PullRequestRoutingSettings } from "./PullRequestRoutingSettings";
 import { LinkedEnvironmentsSection } from "./LinkedEnvironmentsSection";
 import { LinkSeveralEnvironmentsAction } from "./LinkSeveralEnvironments";
-import { trackedPress } from "../observability/uiAnalytics";
 
 export function ConnectionsRouteScreen() {
   const gt = useGT();
@@ -57,9 +56,8 @@ export function ConnectionsRouteScreen() {
           {
             accessibilityLabel: gt`Add environment`,
             icon: "plus",
-            onPress: trackedPress("button", "connections.add", () =>
-              navigation.navigate("ConnectionsNew"),
-            ),
+            onPress: () => navigation.navigate("ConnectionsNew"),
+            track: "connections.add",
           },
         ]}
       />

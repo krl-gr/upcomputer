@@ -25,6 +25,7 @@ export interface AndroidHeaderAction {
   readonly destructive?: boolean;
   readonly iconScale?: number;
   readonly overflowOnly?: boolean;
+  readonly track?: string;
 }
 
 export function AndroidHeaderIconButton(props: {
@@ -36,6 +37,7 @@ export function AndroidHeaderIconButton(props: {
   readonly iconScale?: number;
   /** In the primary color, such as a menu whose filters are applied. */
   readonly tinted?: boolean;
+  readonly track?: string;
 }) {
   const { tinted, ...button } = props;
   return (
@@ -167,6 +169,7 @@ export function AndroidScreenHeader(props: {
                     selected={action.selected}
                     icon={action.icon}
                     iconScale={action.iconScale}
+                    track={action.track}
                     onPress={action.onPress}
                   />
                 ),

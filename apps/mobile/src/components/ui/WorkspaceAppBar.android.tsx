@@ -290,9 +290,9 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
                 search ? trackedPress("button", "sidebar.search", search.onOpen) : create?.onPress
               }
               className="absolute"
-              // Search, or else create, sits in the corner.
+              // Search sits in the corner; create sits inside the filter's corner slot, as its glyph does.
               style={{
-                right: ACTION_END_INSET,
+                right: ACTION_END_INSET + (search ? 0 : ACTION_SIZE),
                 top: (height - ACTION_SIZE) / 2,
                 width: ACTION_SIZE,
                 height: ACTION_SIZE,

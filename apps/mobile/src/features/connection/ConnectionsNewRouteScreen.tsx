@@ -40,7 +40,7 @@ import { splitEnvironmentSections } from "./environmentSections";
 import { leaveSettingsPage } from "../settings/settings-navigation";
 import { workspaceHasColumns } from "../layout/workspace/workspace-selection-store";
 import { openAccount } from "../layout/account-presentation";
-import { trackedPress, uiTapReporter } from "../observability/uiAnalytics";
+import { trackedPress } from "../observability/uiAnalytics";
 
 type ConnectionsNewRouteParams = {
   readonly mode?: string;
@@ -256,8 +256,8 @@ function PairingForm({
           icon: "checkmark",
           tintColor: headerIconColor,
           disabled: connectDisabled,
+          track: "connections.pair",
           onPress: () => {
-            uiTapReporter.report("button", "connections.pair");
             void handleSubmit();
           },
         },

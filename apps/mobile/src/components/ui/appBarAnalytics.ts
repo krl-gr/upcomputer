@@ -14,11 +14,21 @@ function trackedMenuItems(
 
 /**
  * The bar's title menu and header menus report each choice as a `menuitem` tap, named by the
- * menu's `track`, as `Menu` does. Both platforms' bars draw their menus without `Menu`.
+ * menu's `track`, as `Menu` does. Both platforms' bars draw their menus without `Menu`. iOS
+ * also wraps its header buttons here; Android's are `IconButton`s, which report their own.
  */
-export function withTrackedAppBarMenus<Props extends AppBarProps>(props: Props): Props {
+export function withTrackedAppBarMenus<Props extends AppBarProps>(
+  props: Props,
+  options?: { readonly actions: boolean },
+): Props {
   return {
     ...props,
+    actions: options?.actions
+      ? props.actions?.map((action) => ({
+          ...action,
+          onPress: trackedPress("button", action.track, action.onPress),
+        }))
+      : props.actions,
     titleMenu: props.titleMenu && {
       ...props.titleMenu,
       items: trackedMenuItems(props.titleMenu.items, props.titleMenu.track),

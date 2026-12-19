@@ -19,6 +19,8 @@ export interface AppBarAction {
   readonly overflowOnly?: boolean;
   /** iOS: false shares one glass capsule with neighbouring items. Defaults to true. */
   readonly separateBackground?: boolean;
+  /** A code-shaped name that tap analytics reports for this button. */
+  readonly track?: string;
 }
 
 export type AppBarMenuItem =
