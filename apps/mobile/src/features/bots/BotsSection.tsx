@@ -66,6 +66,7 @@ export function BotsSection(props: {
         action={{
           icon: "plus",
           label: gt`New bot`,
+          track: "bots.create",
           // A new bot goes to the first connected computer shown, as the desktop's goes to its own.
           onPress: () =>
             navigation.navigate("BotSettings", {

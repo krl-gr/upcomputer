@@ -135,6 +135,7 @@ import {
   useThreadListSelection,
   type BulkThreadListHandlers,
 } from "../threads/ThreadListSelectionBar";
+import { trackedPress } from "../observability/uiAnalytics";
 
 interface HomeScreenProps {
   /** Whether this list is the one on screen; see `useHomeRouteVisible`. */
@@ -1006,6 +1007,7 @@ export function HomeScreen(props: HomeScreenProps) {
                   emptyState.retry ??
                   (emptyState.showsAddEnvironment ? props.onAddConnection : undefined)
                 }
+                actionTrack={emptyState.retry ? undefined : "connections.add"}
                 action={
                   Platform.OS === "android" && emptyState.showsAddEnvironment ? (
                     <FloatingActionButton
@@ -1013,7 +1015,7 @@ export function HomeScreen(props: HomeScreenProps) {
                       icon="plus"
                       variant="extended"
                       tone="primary"
-                      onPress={props.onAddConnection}
+                      onPress={trackedPress("button", "connections.add", props.onAddConnection)}
                     />
                   ) : undefined
                 }

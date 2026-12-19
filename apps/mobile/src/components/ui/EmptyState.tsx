@@ -9,6 +9,8 @@ export function EmptyState(props: {
   readonly detail: string;
   readonly actionLabel?: string;
   readonly onAction?: () => void;
+  /** The action button's tap name, such as `connections.add`. */
+  readonly actionTrack?: string;
   readonly action?: ReactNode;
   readonly variant?: "card" | "plain";
 }) {
@@ -28,7 +30,12 @@ export function EmptyState(props: {
           <View className="mt-5">{props.action}</View>
         ) : props.actionLabel && props.onAction ? (
           <View className="mt-5">
-            <Button tone="primary" label={props.actionLabel} onPress={props.onAction} />
+            <Button
+              tone="primary"
+              label={props.actionLabel}
+              track={props.actionTrack}
+              onPress={props.onAction}
+            />
           </View>
         ) : null}
       </View>
@@ -47,7 +54,12 @@ export function EmptyState(props: {
         <View className="mt-4 self-start">{props.action}</View>
       ) : props.actionLabel && props.onAction ? (
         <View className="mt-4 self-start">
-          <Button tone="primary" label={props.actionLabel} onPress={props.onAction} />
+          <Button
+            tone="primary"
+            label={props.actionLabel}
+            track={props.actionTrack}
+            onPress={props.onAction}
+          />
         </View>
       ) : null}
     </View>

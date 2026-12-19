@@ -41,6 +41,7 @@ export function MoreScreen() {
             icon="up.robot"
             label={gt`Workers`}
             onPress={() => navigation.navigate("Workers")}
+            track="nav.agents"
           />
         </ListSection>
         <ListSection>
@@ -48,11 +49,13 @@ export function MoreScreen() {
             icon="up.git-pull-request"
             label={gt`Pull requests`}
             onPress={() => selectTab("pullRequests")}
+            track="sidebar.pull_requests"
           />
           <SettingsRow
             icon="up.issue-open"
             label={gt`Issues`}
             onPress={() => selectTab("issues")}
+            track="sidebar.issues"
           />
         </ListSection>
         <ListSection>
@@ -60,6 +63,7 @@ export function MoreScreen() {
             icon="up.settings"
             label={gt`Settings`}
             onPress={() => selectTab("settings")}
+            track="sidebar.settings"
           />
         </ListSection>
       </ScrollView>

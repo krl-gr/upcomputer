@@ -157,6 +157,7 @@ export function TaskCreateScreen({ route }: StaticScreenProps<TaskCreateParams>)
           label={busy ? gt`Creating…` : routine ? gt`Create routine` : gt`Create task`}
           loading={busy}
           disabled={!allowed || !canCreateTask(draft)}
+          track="tasks.create_save"
           onPress={() => void create()}
         />
       }

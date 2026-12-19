@@ -13,6 +13,7 @@ import { useScaledTextRole } from "../../features/settings/appearance/useScaledT
 import { useToolbarLayout } from "./useToolbarLayout";
 import { useControlTheme } from "./useControlTheme";
 import { RoutedFormSheetContext } from "./RoutedFormSheetContext";
+import { trackedPress } from "../../features/observability/uiAnalytics";
 
 export interface AndroidHeaderAction {
   readonly accessibilityLabel: string;
@@ -25,6 +26,7 @@ export interface AndroidHeaderAction {
   readonly destructive?: boolean;
   readonly iconScale?: number;
   readonly overflowOnly?: boolean;
+  readonly track?: string;
 }
 
 export function AndroidHeaderIconButton(props: {
@@ -36,6 +38,7 @@ export function AndroidHeaderIconButton(props: {
   readonly iconScale?: number;
   /** In the primary color, such as a menu whose filters are applied. */
   readonly tinted?: boolean;
+  readonly track?: string;
 }) {
   const { tinted, ...button } = props;
   return (
@@ -167,6 +170,7 @@ export function AndroidScreenHeader(props: {
                     selected={action.selected}
                     icon={action.icon}
                     iconScale={action.iconScale}
+                    track={action.track}
                     onPress={action.onPress}
                   />
                 ),
@@ -183,9 +187,10 @@ export function AndroidScreenHeader(props: {
                       destructive: action.destructive,
                     },
                   }))}
-                  onPressAction={({ nativeEvent }) =>
-                    overflowActions[Number(nativeEvent.event)]?.onPress()
-                  }
+                  onPressAction={({ nativeEvent }) => {
+                    const action = overflowActions[Number(nativeEvent.event)];
+                    if (action) trackedPress("menuitem", action.track, action.onPress)();
+                  }}
                 >
                   {(open) => (
                     <IconButton

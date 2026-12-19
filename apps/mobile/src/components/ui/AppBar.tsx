@@ -27,6 +27,7 @@ import {
 } from "../../features/layout/native-mail-search-toolbar";
 import { useAppearancePreferences } from "../../features/settings/appearance/AppearancePreferencesProvider";
 import type { AppBarMenu, AppBarMenuItem, AppBarProps } from "./AppBar.types";
+import { withTrackedAppBarMenus } from "./appBarAnalytics";
 import type { AppSymbolName } from "./AppSymbol";
 import { useNativeMailSearchToolbar } from "../../native/use-native-mail-search-toolbar";
 import { useControlTheme } from "./useControlTheme";
@@ -70,6 +71,10 @@ function mailMenuItems(items: ReadonlyArray<AppBarMenuItem>): MailMenu["items"] 
 }
 
 export function AppBar(props: AppBarProps) {
+  return <AppBarView {...withTrackedAppBarMenus(props, { actions: true })} />;
+}
+
+function AppBarView(props: AppBarProps) {
   const gt = useGT();
   const m = useMessages();
   const locale = useLocale();

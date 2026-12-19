@@ -44,8 +44,9 @@ describe("appViewForRoute", () => {
       GitCommit: "thread_git",
       ThreadBrowserPreview: "thread_preview",
       ThreadReviewComment: "thread_review",
+      ThreadSettingsModels: "model_picker",
+      AndroidUpdate: "settings",
       NotFound: "other",
-      AndroidUpdate: "other",
     } as const;
     for (const [name, view] of Object.entries(cases)) {
       expect([name, appViewForRoute({ name }, "threads")]).toEqual([name, view]);

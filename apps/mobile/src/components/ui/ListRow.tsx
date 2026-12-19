@@ -11,6 +11,8 @@ export function ListRow(
     readonly onPress: () => void;
     /** Marks the row as the chosen option while it still navigates. */
     readonly selected?: boolean;
+    /** A code-shaped name that tap analytics reports for this row. */
+    readonly track?: string;
   },
 ) {
   const rippleStyle = useResolveClassNames("bg-subtle-strong");
@@ -24,6 +26,7 @@ export function ListRow(
       }}
       disabled={props.disabled}
       onPress={props.onPress}
+      track={props.track}
       android_ripple={{ color: rippleStyle.backgroundColor }}
       unstable_pressDelay={Platform.OS === "android" ? 50 : undefined}
       className="bg-grouped-card"

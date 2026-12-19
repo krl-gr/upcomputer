@@ -265,6 +265,7 @@ export function WorkerTasksView(props: {
     <View className={sidebar ? "flex-1 bg-drawer" : "flex-1 bg-screen"}>
       <TasksToolbar
         createLabel={gt`New task`}
+        createTrack="tasks.create"
         createDisabled={!canCreate}
         onCreate={() =>
           environmentId !== null &&
