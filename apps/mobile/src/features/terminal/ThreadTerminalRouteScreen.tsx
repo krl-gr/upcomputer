@@ -24,7 +24,7 @@ import { useContentTopInset } from "../../components/ui/useBarInset";
 import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/native";
 import { useAtomMount } from "@effect/atom-react";
 import { type M, msg, T, useGT, useMessages } from "gt-react-native";
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { use, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppText as Text } from "../../components/ui/AppText";
@@ -66,6 +66,7 @@ import {
   stepTerminalFontSize,
 } from "../../lib/appearancePreferences";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
+import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
 import {
   useAttachedTerminalSession,
   useKnownTerminalSessions,
@@ -626,6 +627,9 @@ function ThreadTerminal(props: {
     ];
   }, [hostPlatform]);
   const isKeyboardVisible = useKeyboardState((state) => state.isVisible);
+  // Up.computer: a phone bot chat's panel is the screen's colour, which in dark is not card-alt:
+  // a card-alt body and footer drew a hard line above the composer.
+  const inBotChatPanel = use(BotChatPanelContext) !== null;
   const keyboardHeight = useKeyboardState((state) => state.height);
   const keyboardShowEpoch = useSyncExternalStore(subscribeKeyboardShowing, getKeyboardShowEpoch);
   // The accessory follows the keyboard, except that the dismiss and show
@@ -921,7 +925,7 @@ function ThreadTerminal(props: {
           className="flex-1"
           style={{
             backgroundColor:
-              Platform.OS === "android"
+              Platform.OS === "android" && !inBotChatPanel
                 ? themeVariables["--color-card-alt"]
                 : terminalTheme.background,
             // Measured top reservation is zero when UIKit already inset the body or moved the bar.
@@ -1032,7 +1036,9 @@ function ThreadTerminal(props: {
               </View>
 
               {Platform.OS === "android" && !isKeyboardVisible ? (
-                <View className="min-h-14 flex-row items-center gap-2 bg-card-alt px-2">
+                <View
+                  className={`min-h-14 flex-row items-center gap-2 px-2 ${inBotChatPanel ? "" : "bg-card-alt"}`}
+                >
                   {hasNativeTerminalSurface() ? (
                     <Button label={gt`Attach output`} tone="text" onPress={requestCapture} />
                   ) : null}
