@@ -1,6 +1,13 @@
-import { createElement, lazy, Suspense, type ComponentType, type ReactNode } from "react";
+import {
+  createElement,
+  lazy,
+  Suspense,
+  useSyncExternalStore,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { useMessages } from "gt-react";
+import { useMessages, type M } from "gt-react";
 
 import { BlankWorkspacePage } from "../components/BlankWorkspacePage";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "../components/ui/sidebar";
@@ -280,6 +287,45 @@ export function productRightPanelSurface(
     icon: family.icon,
     load: () => Promise.reject(new Error("A tab family's surface loads through its family.")),
   };
+}
+
+// Counts title changes of every tab family, for the tab strip below.
+let tabTitlesRevision = 0;
+const subscribeTabTitles = (listener: () => void) => {
+  const unsubscribes = WEB_PRODUCT.rightPanelTabFamilies.map((family) =>
+    family.subscribeTitles(() => {
+      tabTitlesRevision += 1;
+      listener();
+    }),
+  );
+  return () => {
+    for (const unsubscribe of unsubscribes) unsubscribe();
+  };
+};
+const readTabTitlesRevision = () => tabTitlesRevision;
+
+const renewedResolvers = new WeakMap<M, { readonly revision: number; readonly resolver: M }>();
+
+/**
+ * The tab strip's message resolver, renewed when a tab family's title changes (a task renamed
+ * while its tab is open). The strip's memoized tab titles depend on the resolver, so they follow.
+ */
+export function useProductTabTitleMessages(resolve: M): M {
+  const revision = useSyncExternalStore(
+    subscribeTabTitles,
+    readTabTitlesRevision,
+    readTabTitlesRevision,
+  );
+  return renewResolver(resolve, revision);
+}
+
+function renewResolver(resolve: M, revision: number): M {
+  if (revision === 0) return resolve;
+  const renewed = renewedResolvers.get(resolve);
+  if (renewed?.revision === revision) return renewed.resolver;
+  const resolver: M = (message, values) => resolve(message, values);
+  renewedResolvers.set(resolve, { revision, resolver });
+  return resolver;
 }
 
 /** A feature surface's content; nothing for a surface this build does not have. */

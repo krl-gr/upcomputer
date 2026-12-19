@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
@@ -21,7 +21,7 @@ import { TasksViewSwitch } from "../planner/ui/TasksViewSwitch.tsx";
 import { windowStoreFor } from "../planner/windows/windowStore.ts";
 import { openTaskTab, setPanelTaskKey, usePanelTaskKey } from "./openTask.ts";
 import { useOpenTaskGroup } from "./OpenTaskGroup.tsx";
-import { rememberTaskTabTitle } from "./taskTabTitles.ts";
+import { refreshTaskTabTitles, rememberTaskTabTitle } from "./taskTabTitles.ts";
 import { taskKey } from "./shared.ts";
 import { TableSectionSwitch } from "./TableSectionSwitch.tsx";
 import { useTaskList } from "./useTaskList.ts";
@@ -298,6 +298,13 @@ function TablePanel(props: {
   const { projectFilter, projectGroups, setProjectKey } = usePagesProjectFilter(props.filtersScope);
   const [filters, setFilters] = useTasksPageFilters(props.filtersScope);
   const { pages, grouping } = useTaskList(data.taskTargets, projectFilter, filters);
+  const listTasks = pages.tasks;
+  const withTaskTabs = props.taskTabs !== undefined;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the tab strip reads task tab titles from the tab titles store, outside React
+  useEffect(() => {
+    if (withTaskTabs)
+      refreshTaskTabTitles(listTasks.map((task) => ({ key: taskKey(task), title: task.title })));
+  }, [listTasks, withTaskTabs]);
   const providerEntriesByEnvironment = useMemo(
     () =>
       new Map(

@@ -7,6 +7,7 @@ const MAX_TITLES = 200;
 export const TASK_TAB_FAMILY = "tasks.task";
 
 let titles: Map<string, string> | undefined;
+const listeners = new Set<() => void>();
 
 function loadTitles(): Map<string, string> {
   if (titles !== undefined) return titles;
@@ -26,6 +27,14 @@ function loadTitles(): Map<string, string> {
 
 export const taskTabTitle = (taskKey: string) => loadTitles().get(taskKey);
 
+/** Called when a tab's title changes, so an open tab follows a renamed task. */
+export function subscribeTaskTabTitles(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 export function rememberTaskTabTitle(taskKey: string, title: string) {
   const all = loadTitles();
   if (all.get(taskKey) === title) return;
@@ -39,5 +48,17 @@ export function rememberTaskTabTitle(taskKey: string, title: string) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.fromEntries(all)));
   } catch {
     // The titles still hold for this session.
+  }
+  for (const listener of listeners) listener();
+}
+
+/** A task with a tab that is renamed elsewhere gives its tab the new title. */
+export function refreshTaskTabTitles(
+  tasks: Iterable<{ readonly key: string; readonly title: string }>,
+) {
+  const all = loadTitles();
+  for (const task of tasks) {
+    const current = all.get(task.key);
+    if (current !== undefined && current !== task.title) rememberTaskTabTitle(task.key, task.title);
   }
 }

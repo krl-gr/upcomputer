@@ -179,6 +179,8 @@ export interface ExperimentalWebRightPanelTabFamilyContribution {
   /** The tab's title while `title` has none. */
   readonly label: string;
   readonly title: (instanceId: string) => string | undefined;
+  /** Called back when a title changes, so an open tab shows the new one. */
+  readonly subscribeTitles: (listener: () => void) => () => void;
   readonly icon: ComponentType<{ readonly className?: string }>;
   readonly load: () => Promise<{
     readonly default: ComponentType<
