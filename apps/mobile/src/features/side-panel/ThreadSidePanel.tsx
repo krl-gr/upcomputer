@@ -4,7 +4,7 @@ import { useGT } from "gt-react-native";
 import type { MenuAction } from "@react-native-menu/menu";
 import { use, useState, type ReactNode } from "react";
 import { Pressable, ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { UpIcon } from "../../components/up-icons/UpIcon";
@@ -12,6 +12,10 @@ import { upSymbol } from "../../components/up-icons/upSymbol";
 import { ListRow } from "../../components/ui/ListRow";
 import { GlassCapsule } from "./GlassBarButton";
 import { Menu } from "../../components/ui/Menu";
+import {
+  NativeColumnLayoutMetricsContext,
+  useNativeColumnLayoutMetrics,
+} from "../../native/native-layout-metrics";
 import { useSideChats } from "../../state/entities";
 import { BrowserPreviewScreen } from "../browser/BrowserPreviewRouteScreen";
 import { ThreadFileNavigatorPane } from "../files/thread-file-navigator-pane";
@@ -22,13 +26,18 @@ import { SelectsDetailOverPageContext } from "../layout/workspace/useSelectWorks
 import { ReviewSheet } from "../review/ReviewSheet";
 import { BotChatPanelContext } from "../bots/chat/botChatChrome";
 import { TaskRouteScreen } from "../tasks/TaskRouteScreen";
-import { useTasksHeaderTitle } from "../tasks/TasksHeader";
 import { TasksScreen } from "../tasks/TasksScreen";
 import { TaskTabContext, TaskTabsContext } from "../tasks/taskTabs";
 import { ThreadTerminalRouteScreen } from "../terminal/ThreadTerminalRouteScreen";
 import { ThreadMergeBackContext } from "../threads/ThreadGitControls";
 import { ThreadPullRequestsSheet } from "../threads/ThreadPullRequestsSheet";
-import { createSidePanelBarStore, SidePanelBarSlot, SidePanelHeaderRow } from "./sidePanelBar";
+import {
+  createSidePanelBarStore,
+  SIDE_PANEL_FLOATING_BAR_HEIGHT,
+  SidePanelBarSlot,
+  SidePanelFloatingBar,
+  SidePanelHeaderRow,
+} from "./sidePanelBar";
 import { sidePanelNavigation } from "./sidePanelNavigation";
 import { SidePanelTabStrip } from "./SidePanelTabStrip";
 import { useSidePanelEntries, type SurfaceEntry } from "./useSidePanelEntries";
@@ -77,7 +86,6 @@ export function ThreadSidePanel(props: {
   // The phone's bot chat layer: the composer stays under the panel, so it has the desktop's tabs
   // (a task opens as a tab of its own) and the bar under the composer closes it.
   const inChatLayer = use(BotChatPanelContext);
-  const tasksTitle = useTasksHeaderTitle();
   const insets = useSafeAreaInsets();
   const leave = (then: () => void) => {
     if (!closeSheet) return then();
@@ -159,17 +167,21 @@ export function ThreadSidePanel(props: {
                       : null
                   }
                 >
-                  <SurfaceScreen
-                    surface={tab.id}
-                    terminalId={tab.terminalId}
-                    thread={thread}
-                    cwd={props.cwd}
-                    projectTitle={props.projectTitle}
-                    onMergeBack={props.onMergeBack}
-                    onSelectFile={(path) => leave(() => props.onSelectFile(path))}
-                    onClose={() => closeTab(tab.id)}
-                    renderSideChat={props.renderSideChat}
-                  />
+                  <BottomClearance
+                    height={inChatLayer && tab.id === "tasks" ? FLOATING_BAR_CLEARANCE : 0}
+                  >
+                    <SurfaceScreen
+                      surface={tab.id}
+                      terminalId={tab.terminalId}
+                      thread={thread}
+                      cwd={props.cwd}
+                      projectTitle={props.projectTitle}
+                      onMergeBack={props.onMergeBack}
+                      onSelectFile={(path) => leave(() => props.onSelectFile(path))}
+                      onClose={() => closeTab(tab.id)}
+                      renderSideChat={props.renderSideChat}
+                    />
+                  </BottomClearance>
                 </TaskTabsContext>
               ) : null}
             </SidePanelBarSlot>
@@ -244,22 +256,13 @@ export function ThreadSidePanel(props: {
             addActions={openActions}
             onAdd={onSelect}
           />
-          {/* A view's own actions, under the tabs. A task's tab has no bar. */}
-          {current && isSurfaceTabId(current.id) ? (
+          {/* A view's own actions, under the tabs. Tasks float theirs over the list instead. */}
+          {current && isSurfaceTabId(current.id) && current.id !== "tasks" ? (
             <SidePanelHeaderRow
               store={barStore}
               viewKey={current.id}
               hideEmpty
-              leading={
-                current.id === "tasks" ? (
-                  <Text
-                    numberOfLines={1}
-                    className="shrink pl-1 text-[20px] font-t3-bold text-foreground"
-                  >
-                    {tasksTitle}
-                  </Text>
-                ) : null
-              }
+              leading={null}
               trailing={null}
             />
           ) : null}
@@ -331,10 +334,43 @@ export function ThreadSidePanel(props: {
           }}
           onClose={() => closePanel?.()}
         />
+        {inChatLayer && current?.id === "tasks" ? (
+          <View
+            pointerEvents="box-none"
+            className="absolute right-0 left-0 items-center"
+            style={{ bottom: FLOATING_BAR_GAP }}
+          >
+            <SidePanelFloatingBar store={barStore} viewKey={current.id} />
+          </View>
+        ) : null}
       </View>
     </View>
   );
 }
+
+/** A view under something that floats over its bottom edge: its lists end clear of that. */
+function BottomClearance(props: { readonly height: number; readonly children: ReactNode }) {
+  const insets = useSafeAreaInsets();
+  const column = useNativeColumnLayoutMetrics();
+  const { height } = props;
+  return (
+    <SafeAreaInsetsContext value={{ ...insets, bottom: insets.bottom + height }}>
+      <NativeColumnLayoutMetricsContext
+        value={
+          column && {
+            ...column,
+            safeArea: { ...column.safeArea, bottom: column.safeArea.bottom + height },
+          }
+        }
+      >
+        {props.children}
+      </NativeColumnLayoutMetricsContext>
+    </SafeAreaInsetsContext>
+  );
+}
+
+const FLOATING_BAR_GAP = 8;
+const FLOATING_BAR_CLEARANCE = SIDE_PANEL_FLOATING_BAR_HEIGHT + FLOATING_BAR_GAP * 2;
 
 /** No view open yet: the views to open, each its own card. Views the chat can't show are dimmed. */
 function SurfaceLauncher(props: {

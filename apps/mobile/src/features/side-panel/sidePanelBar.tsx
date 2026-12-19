@@ -3,6 +3,7 @@ import type {
   NativeStackHeaderItem,
   NativeStackHeaderItemMenu,
 } from "@react-navigation/native-stack";
+import { GlassView, isGlassEffectAPIAvailable } from "expo-glass-effect";
 import { useGT } from "gt-react-native";
 import { useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
@@ -149,6 +150,43 @@ export function SidePanelHeaderRow(props: {
   );
 }
 
+/**
+ * A view's actions as one glass capsule that floats over the view's content, for a panel
+ * that has no header row: the bot chat's layer on the phone, where tabs take the top.
+ */
+export function SidePanelFloatingBar(props: {
+  readonly store: SidePanelBarStore;
+  readonly viewKey: string;
+}) {
+  const bars = useSyncExternalStore(props.store.subscribe, props.store.getSnapshot);
+  const options = bars.get(props.viewKey) as ViewBarOptions | undefined;
+  const items = options?.unstable_headerRightItems?.({ canGoBack: false }) ?? [];
+  if (items.length === 0) return null;
+  const buttons = items.map((item, index) => (
+    // oxlint-disable-next-line react/no-array-index-key -- header items carry no id; a view's bar lists them in a fixed order
+    <BarItem key={`${item.type}:${index}`} item={item} itemKey={String(index)} bare />
+  ));
+  return isGlassEffectAPIAvailable() ? (
+    <GlassView glassEffectStyle="regular" style={FLOATING_BAR_SHAPE}>
+      {buttons}
+    </GlassView>
+  ) : (
+    <View className="border border-border bg-sheet-solid" style={FLOATING_BAR_SHAPE}>
+      {buttons}
+    </View>
+  );
+}
+
+export const SIDE_PANEL_FLOATING_BAR_HEIGHT = 44;
+
+const FLOATING_BAR_SHAPE = {
+  height: SIDE_PANEL_FLOATING_BAR_HEIGHT,
+  borderRadius: SIDE_PANEL_FLOATING_BAR_HEIGHT / 2,
+  flexDirection: "row",
+  alignItems: "center",
+  paddingHorizontal: 6,
+} as const;
+
 /** A view's search: the bar's search field or, in compact width, the mail search toolbar. */
 function searchOf(options: ViewBarOptions | undefined) {
   const field = options?.headerSearchBarOptions;
@@ -168,8 +206,13 @@ function searchOf(options: ViewBarOptions | undefined) {
   return null;
 }
 
-function BarItem(props: { readonly item: NativeStackHeaderItem; readonly itemKey: string }) {
-  const { item } = props;
+function BarItem(props: {
+  readonly item: NativeStackHeaderItem;
+  readonly itemKey: string;
+  /** Inside a capsule shared with other items: no glass of its own. */
+  readonly bare?: boolean;
+}) {
+  const { item, bare } = props;
   switch (item.type) {
     case "button":
       return (
@@ -179,11 +222,12 @@ function BarItem(props: { readonly item: NativeStackHeaderItem; readonly itemKey
           tintColor={item.tintColor}
           disabled={item.disabled}
           onPress={item.onPress}
+          bare={bare}
         />
       );
     case "menu": {
       const label = item.accessibilityLabel ?? item.label ?? item.menu.title ?? "";
-      if (item.disabled) return <BarButton label={label} icon={item.icon} disabled />;
+      if (item.disabled) return <BarButton label={label} icon={item.icon} disabled bare={bare} />;
       const handlers = new Map<string, () => void>();
       const actions = menuActions(item.menu.items, props.itemKey, handlers);
       return (
@@ -195,9 +239,9 @@ function BarItem(props: { readonly item: NativeStackHeaderItem; readonly itemKey
           actions={actions}
           onPressAction={({ nativeEvent }) => handlers.get(nativeEvent.event)?.()}
         >
-          <GlassCapsule>
+          <BarShape bare={bare}>
             <BarIcon icon={item.icon} label={label} tintColor={item.tintColor} />
-          </GlassCapsule>
+          </BarShape>
         </Menu>
       );
     }
@@ -214,6 +258,7 @@ function BarButton(props: {
   readonly tintColor?: unknown;
   readonly disabled?: boolean;
   readonly onPress?: () => void;
+  readonly bare?: boolean | undefined;
 }) {
   return (
     <Pressable
@@ -227,10 +272,18 @@ function BarButton(props: {
       className="active:opacity-60"
       style={props.disabled ? { opacity: 0.4 } : undefined}
     >
-      <GlassCapsule>
+      <BarShape bare={props.bare}>
         <BarIcon icon={props.icon} label={props.label} tintColor={props.tintColor} />
-      </GlassCapsule>
+      </BarShape>
     </Pressable>
+  );
+}
+
+function BarShape(props: { readonly bare?: boolean | undefined; readonly children: ReactNode }) {
+  return props.bare ? (
+    <View className="h-11 w-[52px] items-center justify-center">{props.children}</View>
+  ) : (
+    <GlassCapsule>{props.children}</GlassCapsule>
   );
 }
 

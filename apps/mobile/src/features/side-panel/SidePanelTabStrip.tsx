@@ -35,6 +35,14 @@ const TAB_SHAPE = {
   maxWidth: 220,
 } as const;
 
+const ADD_SHAPE = {
+  width: TAB_HEIGHT,
+  height: TAB_HEIGHT,
+  borderRadius: TAB_HEIGHT / 2,
+  alignItems: "center",
+  justifyContent: "center",
+} as const;
+
 /**
  * The side panel's tabs, as the desktop's strip: one per open view and per opened task, the one
  * on screen raised and closable, and "+" at the end to add a view. Scrolls sideways when the
@@ -75,15 +83,14 @@ export function SidePanelTabStrip(props: {
     if (activeId !== null) revealActive();
   }, [activeId]);
   return (
-    <View className="flex-row items-center pr-2" style={props.style}>
+    <View style={props.style}>
       <ScrollView
         ref={scroll}
         horizontal
-        style={{ flexGrow: 0, flexShrink: 1 }}
         showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         accessibilityRole="tablist"
-        contentContainerClassName="items-center gap-1.5 py-1.5 pl-4 pr-1.5"
+        contentContainerClassName="items-center gap-1.5 px-4 py-1.5"
         scrollEventThrottle={64}
         onLayout={(event) => {
           viewport.current = event.nativeEvent.layout.width;
@@ -105,21 +112,24 @@ export function SidePanelTabStrip(props: {
             }}
           />
         ))}
-      </ScrollView>
-      <Menu
-        accessible
-        accessibilityRole="button"
-        accessibilityLabel={gt`Add a view`}
-        actions={props.addActions}
-        onPressAction={({ nativeEvent }) => props.onAdd(nativeEvent.event)}
-      >
-        <View
-          className="items-center justify-center"
-          style={{ width: TAB_HEIGHT, height: TAB_HEIGHT }}
+        <Menu
+          accessible
+          accessibilityRole="button"
+          accessibilityLabel={gt`Add a view`}
+          actions={props.addActions}
+          onPressAction={({ nativeEvent }) => props.onAdd(nativeEvent.event)}
         >
-          <UpIcon name="plus" size={20} tintColorClassName="accent-icon" />
-        </View>
-      </Menu>
+          {isGlassEffectAPIAvailable() ? (
+            <GlassView glassEffectStyle="regular" style={ADD_SHAPE}>
+              <UpIcon name="plus" size={20} tintColorClassName="accent-icon" />
+            </GlassView>
+          ) : (
+            <View className="bg-subtle" style={ADD_SHAPE}>
+              <UpIcon name="plus" size={20} tintColorClassName="accent-icon" />
+            </View>
+          )}
+        </Menu>
+      </ScrollView>
     </View>
   );
 }
