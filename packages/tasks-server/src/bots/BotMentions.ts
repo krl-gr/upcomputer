@@ -28,7 +28,7 @@ import type {
   TurnContext,
   TurnContextInput,
 } from "../../../../apps/server/src/orchestration-v2/TurnContext.ts";
-import { BotService } from "./BotService.ts";
+import { archivedBotRefusal, BotService } from "./BotService.ts";
 
 /** The origin's latest messages the bot reads with the mention, and how much of each. */
 const EXCERPT_ITEMS = 8;
@@ -186,6 +186,8 @@ const make = Effect.gen(function* () {
 
   const mention = Effect.fn("BotMentions.mention")(function* (input: BotMentionInput) {
     const bot = yield* bots.get(input.agentId);
+    if (bot.agent.archivedAt !== null && input.threadId !== bot.threadId)
+      return yield* archivedBotRefusal(bot.agent.name);
     const chat = yield* threads.getThreadRecords(bot.threadId, []);
     // A message in the bot's own chat is an ordinary one; it answers there already.
     const origin =

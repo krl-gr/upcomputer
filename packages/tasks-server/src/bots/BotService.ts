@@ -45,7 +45,7 @@ import {
   TurnContextRefusal,
 } from "../../../../apps/server/src/extensionApi.ts";
 import { TaskRepository } from "../persistence/TaskRepository.ts";
-import { TaskAgentService } from "../agents/TaskAgentService.ts";
+import { nextAgentArchivedAt, TaskAgentService } from "../agents/TaskAgentService.ts";
 import type {
   TurnContext,
   TurnContextInput,
@@ -90,6 +90,12 @@ const decodeMemoryWrite = Schema.decodeUnknownEffect(BotMemoryWriteInput);
 const fail = (message: string, code?: string) =>
   new TaskError({ message, ...(code === undefined ? {} : { code }) });
 const isTaskError = Schema.is(TaskError);
+/** An archived bot's chat still answers; work asked from anywhere else waits for Unarchive. */
+export const archivedBotRefusal = (name: string) =>
+  fail(
+    `${name} is archived, so it starts no new work. Unarchive it in Settings, Archive first.`,
+    "bot_archived",
+  );
 const isTurnContextRefusal = Schema.is(TurnContextRefusal);
 // The message is what people and agents read; the raw cause stays for Details and logs.
 const asError = (cause: unknown) =>
@@ -176,6 +182,14 @@ export class BotService extends Context.Service<
      */
     readonly followChatRenames: Effect.Effect<void, TaskError>;
     readonly remove: (agentId: TaskAgentId) => Effect.Effect<void, TaskError>;
+    /**
+     * Archived, the bot leaves lists and starts no task runs; its chat, memory and tasks stay,
+     * and its open tasks wait. Unarchived, they start again.
+     */
+    readonly setArchived: (
+      agentId: TaskAgentId,
+      archived: boolean,
+    ) => Effect.Effect<Bot, TaskError>;
     readonly memory: (agentId: TaskAgentId) => Effect.Effect<ReadonlyArray<BotMemory>, TaskError>;
     /** One bounded page of the memories a turn sees, in selection order. */
     readonly memoryPage: (
@@ -975,6 +989,7 @@ const make = Effect.gen(function* () {
       const id = TaskId.make(`bot-task:${input.agentId}:${input.requestId}`);
       const existing = yield* repository.getById({ id });
       if (Option.isSome(existing)) return existing.value;
+      if (bot.agent.archivedAt !== null) return yield* archivedBotRefusal(bot.agent.name);
       const at = yield* now;
       const task = yield* repository.upsert({
         id,
@@ -1021,10 +1036,15 @@ const make = Effect.gen(function* () {
             const [tasks] = yield* sql<{ readonly found: number }>`SELECT EXISTS (
               SELECT 1 FROM tasks WHERE root_thread_id = ${bot.threadId} AND archived_at IS NULL
             ) AS found`;
+            const [open] = yield* sql<{ readonly count: number }>`SELECT COUNT(*) AS count
+            FROM tasks t JOIN task_tags g ON g.task_id = t.id
+            WHERE g.tag = ${`bot:${bot.agent.id}`} AND t.archived_at IS NULL
+              AND lower(trim(t.status)) NOT IN ('done', 'cancelled')`;
             return {
               ...bot,
               activeTaskRunThreadIds: active.map((row) => ThreadId.make(row.threadId)),
               chatHasTasks: tasks?.found === 1,
+              openTaskCount: open?.count ?? 0,
               ...(run === undefined
                 ? {}
                 : {
@@ -1085,6 +1105,19 @@ const make = Effect.gen(function* () {
     save: Effect.fn("BotService.save")(
       function* (input) {
         return yield* save(input);
+      },
+      lock.withPermits(1),
+      Effect.mapError(asError),
+    ),
+    setArchived: Effect.fn("BotService.setArchived")(
+      function* (agentId, archived) {
+        const bot = yield* get(agentId);
+        const at = yield* now;
+        const archivedAt = nextAgentArchivedAt(bot.agent.archivedAt, archived, at);
+        if (archivedAt === bot.agent.archivedAt) return bot;
+        const agent = yield* repository.upsertAgent({ ...bot.agent, archivedAt, updatedAt: at });
+        yield* taskAgents.scheduleAgentChanged({ agent, reason: "upserted" });
+        return { ...bot, agent };
       },
       lock.withPermits(1),
       Effect.mapError(asError),

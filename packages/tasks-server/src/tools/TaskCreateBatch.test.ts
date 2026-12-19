@@ -942,6 +942,16 @@ it.effect(
         ),
       );
 
+      // A bot archives through bot_update; agent_update points there.
+      const viaAgent = yield* call("agent_update", { id: bot.agent.id, archived: true });
+      assert.isTrue(viaAgent.isError);
+      assert.include(viaAgent.text, "bot_update and archived: true");
+      const archived = yield* call("bot_update", { id: bot.agent.id, archived: true });
+      assert.isFalse(archived.isError, archived.text);
+      assert.isString(JSON.parse(archived.text).bot.agent.archivedAt);
+      const unarchived = yield* call("bot_update", { id: bot.agent.id, archived: false });
+      assert.isNull(JSON.parse(unarchived.text).bot.agent.archivedAt);
+
       // A supervised bot whose permanent chat thread was switched to full-access cannot be edited by a supervised caller.
       const supervisedBotRes = yield* call(
         "bot_create",
@@ -1179,7 +1189,7 @@ it.effect("an archived agent leaves agent_search and agent_get, and unarchives a
     assert.isFalse(unarchived.agent.enabled, "comes back paused, as it was archived");
     assert.deepStrictEqual(yield* searched({}), [id]);
 
-    // A bot's agent has no Unarchive in the app, so the tool refuses to archive it.
+    // A bot agent without its bot shows in no list, so the tool refuses to archive it.
     yield* call("agent_update", { id, startTags: [`bot:${id}`] });
     const bot = yield* call("agent_update", { id, archived: true });
     assert.isTrue(bot.isError);
