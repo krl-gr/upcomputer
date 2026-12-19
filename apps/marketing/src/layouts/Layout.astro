@@ -1,5 +1,6 @@
 ---
 import HorizonBackdrop from "../components/HorizonBackdrop.astro";
+import SeoHead from "../components/SeoHead.astro";
 import { getBlogPosts } from "../lib/blog";
 import { GITHUB_REPOSITORY_URL } from "../lib/site";
 
@@ -10,9 +11,9 @@ interface Props {
   /**
    * The horizon image behind the top of the page: `full` behind short intro
    * copy, `dim` (default) behind long text, `raised` with the horizon right under
-   * the nav so text can start just below it, `none` where the page draws its own.
+   * the nav so text can start just below it.
    */
-  backdrop?: "full" | "dim" | "raised" | "none";
+  backdrop?: "full" | "dim" | "raised";
   /** Open Graph type; articles also pass their publish date. */
   ogType?: "website" | "article";
   publishedTime?: Date;
@@ -28,8 +29,6 @@ const {
   publishedTime,
   modifiedTime,
 } = Astro.props;
-const canonicalUrl = new URL(Astro.url.pathname, "https://up.computer");
-const socialImageUrl = new URL("/og-image.jpg", canonicalUrl);
 // Link to the blog only once it has a post to show (drafts count in `astro dev`).
 const showBlogLink = (await getBlogPosts()).length > 0;
 ---
@@ -41,53 +40,32 @@ const showBlogLink = (await getBlogPosts()).length > 0;
     <script is:inline>
       document.documentElement.classList.add("js");
     </script>
-    <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
-    <meta property="og:type" content={ogType} />
-    {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
-    {modifiedTime && <meta property="article:modified_time" content={modifiedTime.toISOString()} />}
-    <meta property="og:site_name" content="Up.computer" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:image" content={socialImageUrl} />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="The Up.computer app over a horizon at dusk" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={socialImageUrl} />
-    <meta name="twitter:image:alt" content="The Up.computer app over a horizon at dusk" />
+    <SeoHead
+      title={title}
+      description={description}
+      structuredData={structuredData}
+      ogType={ogType}
+      publishedTime={publishedTime}
+      modifiedTime={modifiedTime}
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32" />
-    <link rel="icon" type="image/png" href="/favicon-16x16.png" sizes="16x16" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    {structuredData && (
-      <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)}></script>
-    )}
-    <title>{title}</title>
   </head>
   <body>
     <div class="page">
-      {backdrop !== "none" && (
-        <div
-          class:list={[
-            "page-backdrop",
-            { "is-dim": backdrop === "dim", "is-raised": backdrop === "raised" },
-          ]}
-          aria-hidden="true"
-        >
-          <HorizonBackdrop />
-        </div>
-      )}
+      <div
+        class:list={[
+          "page-backdrop",
+          { "is-dim": backdrop === "dim", "is-raised": backdrop === "raised" },
+        ]}
+        aria-hidden="true"
+      >
+        <HorizonBackdrop />
+      </div>
       <nav class="nav">
         <div class="nav-inner">
           <a href="/" class="nav-brand" aria-label="Up.computer home">
@@ -322,10 +300,6 @@ const showBlogLink = (await getBlogPosts()).length > 0;
     }
   }
 
-  @keyframes pulse {
-    50% { opacity: 0.4; }
-  }
-
   @keyframes spin {
     to { transform: rotate(360deg); }
   }
@@ -335,9 +309,6 @@ const showBlogLink = (await getBlogPosts()).length > 0;
     50%      { translate: 0 -10px; }
   }
 
-  @keyframes blink {
-    50% { opacity: 0; }
-  }
 </style>
 
 <style>

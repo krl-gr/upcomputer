@@ -1,0 +1,47 @@
+---
+/**
+ * The title, description, canonical link, social card and structured data of a
+ * page. Both layouts put it in their <head>.
+ */
+interface Props {
+  title: string;
+  description: string;
+  structuredData?: Readonly<Record<string, unknown>> | undefined;
+  /** Open Graph type; articles also pass their publish date. */
+  ogType?: "website" | "article";
+  publishedTime?: Date | undefined;
+  modifiedTime?: Date | undefined;
+}
+
+const { title, description, structuredData, ogType = "website", publishedTime, modifiedTime } = Astro.props;
+const canonicalUrl = new URL(Astro.url.pathname, "https://up.computer");
+const socialImageUrl = new URL("/og-image.jpg", canonicalUrl);
+---
+
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalUrl} />
+<meta property="og:type" content={ogType} />
+{publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
+{modifiedTime && <meta property="article:modified_time" content={modifiedTime.toISOString()} />}
+<meta property="og:site_name" content="Up.computer" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={socialImageUrl} />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="The Up.computer app over a horizon at dusk" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={socialImageUrl} />
+<meta name="twitter:image:alt" content="The Up.computer app over a horizon at dusk" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32" />
+<link rel="icon" type="image/png" href="/favicon-16x16.png" sizes="16x16" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+{structuredData && (
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)}></script>
+)}
+<title>{title}</title>

@@ -1,25 +1,108 @@
 ---
-import ChatStory from "../components/ChatStory.astro";
-import DownloadLinks from "../components/DownloadLinks.astro";
-import Layout from "../layouts/Layout.astro";
+/**
+ * The home page: a white page with the headline in the middle, the app playing
+ * in a window that floats over the meadow painting, then what the app does,
+ * posts from X and the downloads.
+ */
+import AppDemo from "../components/home/AppDemo.astro";
+import Bento from "../components/home/Bento.astro";
+import Closing from "../components/home/Closing.astro";
+import Harnesses from "../components/home/Harnesses.astro";
+import HeroCopy from "../components/home/HeroCopy.astro";
+import HowItWorks from "../components/home/HowItWorks.astro";
+import Meadow from "../components/home/Meadow.astro";
+import XPosts from "../components/home/XPosts.astro";
+import HomeLayout from "../layouts/HomeLayout.astro";
 import { SOFTWARE_APPLICATION_STRUCTURED_DATA } from "../lib/site";
 ---
 
-<Layout
+<HomeLayout
   title="Up.computer · The self-orchestrating control plane for coding agents"
   description="A self-orchestrating control plane for the agent CLIs you already use. It turns your ideas into tasks and hands them to your agents. Free and open source, any provider, every chat on your computer."
   structuredData={SOFTWARE_APPLICATION_STRUCTURED_DATA}
-  backdrop="none"
 >
-  <ChatStory />
+  <section class="hero">
+    <div class="home-container">
+      <HeroCopy />
+      <div class="stage">
+        <Meadow eager sizes="(max-width: 1316px) 100vw, 1252px" />
+        <div class="stage-inner"><AppDemo /></div>
+      </div>
+    </div>
+  </section>
 
-  <div class="closing">
-    <DownloadLinks placement="homepage_final_cta" />
-  </div>
-</Layout>
+  <section class="home-section is-tight">
+    <div class="home-container"><Harnesses /></div>
+  </section>
+
+  <section class="home-section">
+    <div class="home-container">
+      <header class="head">
+        <h2 class="home-h2">Stop treating threads as tasks.</h2>
+        <p class="home-lead">Your job is a clear vision of what to build. Every task takes the same path.</p>
+      </header>
+      <HowItWorks />
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="home-container">
+      <header class="head">
+        <h2 class="home-h2">More than a chat window.</h2>
+      </header>
+      <Bento />
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="home-container">
+      <header class="head">
+        <h2 class="home-h2">What people say on X.</h2>
+      </header>
+      <XPosts />
+    </div>
+  </section>
+
+  <Closing />
+</HomeLayout>
 
 <style>
-  .closing {
-    padding: 56px 24px;
+  .hero {
+    padding-top: clamp(40px, 7vw, 88px);
+  }
+
+  .stage {
+    position: relative;
+    margin-top: clamp(36px, 5vw, 60px);
+    border-radius: 24px;
+    overflow: hidden;
+  }
+
+  .stage-inner {
+    position: relative;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: clamp(20px, 5vw, 64px) clamp(12px, 4vw, 48px) clamp(56px, 6vw, 72px);
+  }
+
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: clamp(28px, 4vw, 48px);
+  }
+
+  .head .home-lead {
+    max-width: 560px;
+  }
+
+  .is-tight {
+    padding-top: clamp(48px, 6vw, 80px);
+  }
+
+  @media (max-width: 720px) {
+    .stage {
+      border-radius: 18px;
+    }
   }
 </style>

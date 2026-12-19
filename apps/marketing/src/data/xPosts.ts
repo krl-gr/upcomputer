@@ -15,8 +15,6 @@ export interface XPost {
   url: string;
   /** A local file under public/, never a link to X. */
   avatar: string;
-  /** Shown in the "few large cards" layout. */
-  featured?: boolean;
 }
 
 export const xPosts: XPost[] = [
@@ -27,7 +25,6 @@ export const xPosts: XPost[] = [
     date: "2026-10-06",
     url: "https://x.com/JE4NVRG/status/2107499498263990387",
     avatar: "/x-avatars/je4nvrg.webp",
-    featured: true,
   },
   {
     text: "oh heck this is really good.",
@@ -36,7 +33,6 @@ export const xPosts: XPost[] = [
     date: "2026-11-12",
     url: "https://x.com/micahbrich/status/2120916970501771702",
     avatar: "/x-avatars/micahbrich.webp",
-    featured: true,
   },
   {
     text: "You're designing an OS mate, not just a software.",
@@ -45,7 +41,6 @@ export const xPosts: XPost[] = [
     date: "2026-11-12",
     url: "https://x.com/MaxKaiKaiKai/status/2120774434453958812",
     avatar: "/x-avatars/maxkaikaikai.webp",
-    featured: true,
   },
   {
     text: "@krl_grn up.computer is my favorite harness. It’s perfect… but no iOS app. I started building one, and then I’ll be unstoppable",

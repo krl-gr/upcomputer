@@ -1,0 +1,81 @@
+---
+/** The last block: what it costs and the downloads, on a rounded meadow card. */
+import { GITHUB_REPOSITORY_URL } from "../../lib/site";
+import DownloadButtons from "./DownloadButtons.astro";
+import Meadow from "./Meadow.astro";
+---
+
+<section class="closing">
+  <div class="home-container">
+    <div class="box">
+      <Meadow position="50% 100%" sizes="(max-width: 1316px) 100vw, 1252px" />
+      <div class="inner">
+        <h2 class="home-h1">Free and open source.</h2>
+        <p class="home-lead">
+          You keep paying your providers what you pay them today. Up.computer doesn't resell models or add a markup.
+        </p>
+        <DownloadButtons placement="homepage_final_cta" layout="all" tone="onImage" />
+        <p class="small">
+          <a href="/download" data-analytics-event="marketing_download_cta_clicked" data-analytics-placement="homepage_final_cta">iPhone and Android betas</a>
+          <span aria-hidden="true">·</span>
+          <a href={GITHUB_REPOSITORY_URL} target="_blank" rel="noopener noreferrer" data-analytics-event="marketing_github_clicked" data-analytics-placement="homepage_final_cta">Source on GitHub</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .closing {
+    padding-top: clamp(64px, 9vw, 128px);
+  }
+
+  /* Over the meadow: white text on the sky, the daisies below. */
+  .box {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    color: #fff;
+  }
+
+  /* A blue wash at the top keeps white text readable over the clouds. */
+  .box::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 45%;
+    background: linear-gradient(to bottom, rgba(34, 112, 204, 0.62), rgba(34, 112, 204, 0));
+    pointer-events: none;
+  }
+
+  .inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    padding: clamp(56px, 8vw, 104px) var(--gutter) clamp(200px, 30vw, 420px);
+    text-align: center;
+    text-shadow: 0 1px 24px rgba(20, 70, 140, 0.35);
+  }
+
+  .inner .home-lead {
+    max-width: 560px;
+    color: rgba(255, 255, 255, 0.94);
+  }
+
+  .small {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 10px;
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.94);
+  }
+
+  .small a {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 3px;
+  }
+</style>

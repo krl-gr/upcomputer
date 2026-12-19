@@ -20,7 +20,7 @@ const timed = (from: number, until?: number) => ({
 const bot = (shapeId: string, colorId: string, key: string) => {
   const shape = botShapes.find((item) => item.id === shapeId)!;
   const color = botColors.find((item) => item.id === colorId)!;
-  const id = `v2-bot-${key}`;
+  const id = `demo-bot-${key}`;
   return `<svg class="bot" viewBox="0 ${shape.centerY - 64} 128 128" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="${color.fill}"/><stop offset="1" stop-color="${color.shade}"/></linearGradient></defs><path d="${shape.path}" fill="url(#${id})"/><rect x="49" y="61" width="11" height="24" rx="5" fill="#fff"/><rect x="70" y="61" width="11" height="24" rx="5" fill="#fff"/></svg>`;
 };
 
@@ -267,7 +267,7 @@ const others: Record<string, { title: string; mark: string; tone: string; projec
   </button>
 </div>
 
-<script src="../../scripts/v2/app-demo.ts"></script>
+<script src="../../scripts/app-demo.ts"></script>
 
 <style>
   /* The window always shows the app's light theme, whatever the page theme. */
@@ -286,7 +286,7 @@ const others: Record<string, { title: string; mark: string; tone: string; projec
   }
 
   .win {
-    height: var(--demo-height, 600px);
+    height: 600px;
     border-radius: 12px;
     color: var(--ink);
     font-size: 13px;
@@ -296,7 +296,7 @@ const others: Record<string, { title: string; mark: string; tone: string; projec
     box-shadow:
       0 0 0 1px rgba(0, 0, 0, 0.1),
       0 2px 6px rgba(0, 0, 0, 0.06),
-      0 36px 70px -24px var(--demo-shadow, rgba(20, 45, 30, 0.5));
+      0 36px 70px -24px rgba(20, 45, 30, 0.5);
   }
 
   .win-inner {
@@ -889,7 +889,7 @@ const others: Record<string, { title: string; mark: string; tone: string; projec
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: var(--demo-toggle-bg, rgba(255, 255, 255, 0.85));
+    background: rgba(255, 255, 255, 0.85);
     color: #1b1b1a;
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
   }
@@ -928,7 +928,7 @@ const others: Record<string, { title: string; mark: string; tone: string; projec
   /* No room for the Tasks panel either: the strip under the header takes over. */
   @container (max-width: 640px) {
     .win {
-      height: var(--demo-height-narrow, 520px);
+      height: 520px;
       font-size: 12.5px;
     }
 

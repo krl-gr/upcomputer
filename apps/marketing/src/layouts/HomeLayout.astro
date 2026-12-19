@@ -1,21 +1,20 @@
 ---
 /**
- * Draft layout for the home page redesign (pages under /v2). Light by default,
- * dark with the system setting. The pages are drafts: noindex, not in the sitemap.
+ * The home page's layout: light by default, dark with the system setting. The
+ * other pages use Layout.astro; both share SeoHead and the nav and footer links.
  */
+import SeoHead from "../components/SeoHead.astro";
 import { getBlogPosts } from "../lib/blog";
 import { GITHUB_REPOSITORY_URL } from "../lib/site";
 
 interface Props {
   title: string;
   description: string;
-  /** `overlay`: the nav sits on top of a full-bleed picture, with white text. */
-  nav?: "solid" | "overlay";
-  /** Page background: plain, or a warm paper tone. */
-  tone?: "plain" | "paper";
+  structuredData?: Readonly<Record<string, unknown>>;
 }
 
-const { title, description, nav = "solid", tone = "plain" } = Astro.props;
+const { title, description, structuredData } = Astro.props;
+// Link to the blog only once it has a post to show (drafts count in `astro dev`).
 const showBlogLink = (await getBlogPosts()).length > 0;
 ---
 
@@ -23,32 +22,27 @@ const showBlogLink = (await getBlogPosts()).length > 0;
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="robots" content="noindex" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="description" content={description} />
+    <SeoHead title={title} description={description} structuredData={structuredData} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap"
       rel="stylesheet"
     />
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" type="image/png" href="/favicon-32x32.png" sizes="32x32" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <title>{title}</title>
   </head>
-  <body class:list={["v2", `v2-tone-${tone}`]}>
-    <header class:list={["v2-nav", `is-${nav}`]}>
-      <div class="v2-nav-inner">
-        <a href="/" class="v2-brand" aria-label="Up.computer home">
+  <body class="home">
+    <header class="home-nav">
+      <div class="home-nav-inner">
+        <a href="/" class="home-brand" aria-label="Up.computer home">
           <img src="/icon.webp" alt="" width="28" height="28" />
           <span>Up.computer</span>
         </a>
-        <nav class="v2-nav-links" aria-label="Main">
-          <a class="v2-nav-link is-optional" href="/atlas">Atlas</a>
-          {showBlogLink && <a class="v2-nav-link is-optional" href="/blog">Blog</a>}
+        <nav class="home-nav-links" aria-label="Main">
+          <a class="home-nav-link is-optional" href="/atlas">Atlas</a>
+          {showBlogLink && <a class="home-nav-link is-optional" href="/blog">Blog</a>}
           <a
-            class="v2-nav-link"
+            class="home-nav-link"
             href={GITHUB_REPOSITORY_URL}
             target="_blank"
             rel="noopener noreferrer"
@@ -56,7 +50,7 @@ const showBlogLink = (await getBlogPosts()).length > 0;
             data-analytics-placement="header"
           >GitHub</a>
           <a
-            class="v2-btn v2-btn-primary v2-btn-sm"
+            class="home-btn home-btn-primary home-btn-sm"
             href="/download"
             data-analytics-event="marketing_download_cta_clicked"
             data-analytics-placement="header"
@@ -69,13 +63,13 @@ const showBlogLink = (await getBlogPosts()).length > 0;
       <slot />
     </main>
 
-    <footer class="v2-footer">
-      <div class="v2-container v2-footer-inner">
-        <div class="v2-footer-brand">
+    <footer class="home-footer">
+      <div class="home-container home-footer-inner">
+        <div class="home-footer-brand">
           <img src="/icon.webp" alt="" width="20" height="20" />
           <span>&copy; {new Date().getFullYear()} Up.computer</span>
         </div>
-        <div class="v2-footer-links">
+        <div class="home-footer-links">
           <a
             href={GITHUB_REPOSITORY_URL}
             target="_blank"
@@ -100,10 +94,9 @@ const showBlogLink = (await getBlogPosts()).length > 0;
 </html>
 
 <style is:global>
-  .v2 {
+  .home {
     --bg: #ffffff;
     --bg-soft: #f6f5f4;
-    --bg-softer: #fbfaf9;
     --fg: #141413;
     --fg-muted: #66645f;
     --fg-faint: #9a9892;
@@ -114,7 +107,6 @@ const showBlogLink = (await getBlogPosts()).length > 0;
     --btn-soft-bg: #f1f0ee;
     --btn-soft-fg: #141413;
     --sky: #2f86dd;
-    --card-shadow: 0 1px 2px rgba(20, 20, 19, 0.04), 0 8px 24px -12px rgba(20, 20, 19, 0.12);
     --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
     --gutter: 32px;
     --radius: 16px;
@@ -130,18 +122,10 @@ const showBlogLink = (await getBlogPosts()).length > 0;
     overflow-x: clip;
   }
 
-  .v2.v2-tone-paper {
-    --bg: #faf9f6;
-    --bg-soft: #f1efeb;
-    --bg-softer: #f5f3ef;
-  }
-
   @media (prefers-color-scheme: dark) {
-    .v2,
-    .v2.v2-tone-paper {
+    .home {
       --bg: #121211;
       --bg-soft: #1c1c1a;
-      --bg-softer: #171716;
       --fg: #f3f2ee;
       --fg-muted: #a8a6a0;
       --fg-faint: #75736e;
@@ -152,42 +136,41 @@ const showBlogLink = (await getBlogPosts()).length > 0;
       --btn-soft-bg: #262624;
       --btn-soft-fg: #f3f2ee;
       --sky: #6db3f5;
-      --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
     }
   }
 
   @media (max-width: 720px) {
-    .v2 {
+    .home {
       --gutter: 16px;
     }
   }
 
-  :where(.v2) *,
-  :where(.v2) *::before,
-  :where(.v2) *::after {
+  :where(.home) *,
+  :where(.home) *::before,
+  :where(.home) *::after {
     box-sizing: border-box;
   }
 
-  :where(.v2) :is(h1, h2, h3, p, ul, ol, figure) {
+  :where(.home) :is(h1, h2, h3, p, ul, ol, figure) {
     margin: 0;
     padding: 0;
   }
 
-  :where(.v2) :is(ul, ol) {
+  :where(.home) :is(ul, ol) {
     list-style: none;
   }
 
-  :where(.v2) a {
+  :where(.home) a {
     color: inherit;
     text-decoration: none;
   }
 
-  :where(.v2) :is(img, svg) {
+  :where(.home) :is(img, svg) {
     display: block;
     max-width: 100%;
   }
 
-  :where(.v2) button {
+  :where(.home) button {
     font: inherit;
     color: inherit;
     background: none;
@@ -196,20 +179,20 @@ const showBlogLink = (await getBlogPosts()).length > 0;
     cursor: pointer;
   }
 
-  .v2 :focus-visible {
+  .home :focus-visible {
     outline: 2px solid var(--sky);
     outline-offset: 3px;
     border-radius: 6px;
   }
 
-  .v2-container {
+  .home-container {
     width: 100%;
     max-width: calc(1252px + var(--gutter) * 2);
     margin: 0 auto;
     padding: 0 var(--gutter);
   }
 
-  .v2-h1 {
+  .home-h1 {
     font-size: clamp(40px, 6.6vw, 80px);
     font-weight: 500;
     line-height: 1;
@@ -217,7 +200,7 @@ const showBlogLink = (await getBlogPosts()).length > 0;
     text-wrap: balance;
   }
 
-  .v2-h2 {
+  .home-h2 {
     font-size: clamp(30px, 4.4vw, 54px);
     font-weight: 500;
     line-height: 1.04;
@@ -225,18 +208,18 @@ const showBlogLink = (await getBlogPosts()).length > 0;
     text-wrap: balance;
   }
 
-  .v2-lead {
+  .home-lead {
     font-size: clamp(17px, 1.5vw, 19px);
     line-height: 1.5;
     color: var(--fg-muted);
     text-wrap: pretty;
   }
 
-  .v2-section {
+  .home-section {
     padding: clamp(64px, 9vw, 128px) 0 0;
   }
 
-  .v2-btn {
+  .home-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -253,35 +236,35 @@ const showBlogLink = (await getBlogPosts()).length > 0;
       transform 0.15s ease;
   }
 
-  .v2-btn:active {
+  .home-btn:active {
     transform: scale(0.98);
   }
 
-  .v2-btn-primary {
+  .home-btn-primary {
     background: var(--btn-bg);
     color: var(--btn-fg);
   }
 
-  .v2-btn-primary:hover {
+  .home-btn-primary:hover {
     background: color-mix(in srgb, var(--btn-bg) 86%, var(--btn-fg));
   }
 
-  .v2-btn-soft {
+  .home-btn-soft {
     background: var(--btn-soft-bg);
     color: var(--btn-soft-fg);
   }
 
-  .v2-btn-soft:hover {
+  .home-btn-soft:hover {
     background: color-mix(in srgb, var(--btn-soft-bg) 90%, var(--btn-soft-fg));
   }
 
-  .v2-btn-sm {
+  .home-btn-sm {
     min-height: 34px;
     padding: 0 14px;
     font-size: 14px;
   }
 
-  .v2-btn svg {
+  .home-btn svg {
     width: 17px;
     height: 17px;
     flex: none;
@@ -289,7 +272,7 @@ const showBlogLink = (await getBlogPosts()).length > 0;
 </style>
 
 <style>
-  .v2-nav {
+  .home-nav {
     position: sticky;
     top: 0;
     z-index: 40;
@@ -298,16 +281,7 @@ const showBlogLink = (await getBlogPosts()).length > 0;
     -webkit-backdrop-filter: saturate(1.6) blur(14px);
   }
 
-  .v2-nav.is-overlay {
-    position: absolute;
-    inset: 0 0 auto;
-    background: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    color: #fff;
-  }
-
-  .v2-nav-inner {
+  .home-nav-inner {
     max-width: calc(1252px + var(--gutter) * 2);
     margin: 0 auto;
     padding: 0 var(--gutter);
@@ -318,7 +292,7 @@ const showBlogLink = (await getBlogPosts()).length > 0;
     gap: 16px;
   }
 
-  .v2-brand {
+  .home-brand {
     display: inline-flex;
     align-items: center;
     gap: 10px;
@@ -327,19 +301,19 @@ const showBlogLink = (await getBlogPosts()).length > 0;
     letter-spacing: -0.02em;
   }
 
-  .v2-brand img {
+  .home-brand img {
     width: 28px;
     height: 28px;
     border-radius: 7px;
   }
 
-  .v2-nav-links {
+  .home-nav-links {
     display: flex;
     align-items: center;
     gap: 4px;
   }
 
-  .v2-nav-link {
+  .home-nav-link {
     padding: 8px 12px;
     border-radius: 999px;
     font-size: 15px;
@@ -348,26 +322,21 @@ const showBlogLink = (await getBlogPosts()).length > 0;
     transition: background-color 0.15s ease;
   }
 
-  .v2-nav-link:hover {
+  .home-nav-link:hover {
     background: color-mix(in srgb, currentColor 8%, transparent);
   }
 
-  .v2-nav-links .v2-btn {
+  .home-nav-links .home-btn {
     margin-left: 8px;
   }
 
-  .is-overlay .v2-btn-primary {
-    background: #141413;
-    color: #fff;
-  }
-
-  .v2-footer {
+  .home-footer {
     margin-top: clamp(64px, 9vw, 120px);
     border-top: 1px solid var(--line);
     padding: 32px 0 40px;
   }
 
-  .v2-footer-inner {
+  .home-footer-inner {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -377,28 +346,28 @@ const showBlogLink = (await getBlogPosts()).length > 0;
     color: var(--fg-muted);
   }
 
-  .v2-footer-brand {
+  .home-footer-brand {
     display: flex;
     align-items: center;
     gap: 10px;
   }
 
-  .v2-footer-brand img {
+  .home-footer-brand img {
     border-radius: 5px;
   }
 
-  .v2-footer-links {
+  .home-footer-links {
     display: flex;
     flex-wrap: wrap;
     gap: 8px 22px;
   }
 
-  .v2-footer-links a:hover {
+  .home-footer-links a:hover {
     color: var(--fg);
   }
 
   @media (max-width: 560px) {
-    .v2-nav-link.is-optional {
+    .home-nav-link.is-optional {
       display: none;
     }
   }

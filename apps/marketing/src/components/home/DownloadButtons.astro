@@ -2,19 +2,18 @@
 /**
  * Download buttons. `hero`: one main button for macOS and a link to the rest.
  * `all`: one button per desktop platform. The links and analytics attributes
- * match DownloadLinks.astro.
+ * match DownloadList.astro.
  */
 import { RELEASE_TAG, releaseAssetUrl } from "../../lib/releases";
 
 interface Props {
   placement: string;
   layout?: "hero" | "all";
-  /** `onImage`: white main button, for use over the meadow. */
+  /** `onImage`: the light theme's colors in both themes, for use over the meadow. */
   tone?: "default" | "onImage";
-  align?: "center" | "start";
 }
 
-const { placement, layout = "hero", tone = "default", align = "center" } = Astro.props;
+const { placement, layout = "hero", tone = "default" } = Astro.props;
 
 const platforms = [
   { name: "macOS", platform: "macos", architecture: "arm64", format: "dmg", asset: "arm64.dmg" },
@@ -25,10 +24,10 @@ const shownPlatforms = layout === "hero" ? platforms.slice(0, 1) : platforms;
 const ARROW = '<path d="M12 4v12"/><path d="m6 11 6 6 6-6"/><path d="M5 20h14"/>';
 ---
 
-<div class:list={["dl", `is-${tone}`, `is-${align}`]}>
+<div class:list={["dl", `is-${tone}`]}>
   {shownPlatforms.map((item, index) => (
     <a
-      class:list={["v2-btn", index === 0 ? "v2-btn-primary" : "v2-btn-soft"]}
+      class:list={["home-btn", index === 0 ? "home-btn-primary" : "home-btn-soft"]}
       href={releaseAssetUrl(item.asset)}
       data-analytics-event="marketing_download_clicked"
       data-analytics-platform={item.platform}
@@ -43,7 +42,7 @@ const ARROW = '<path d="M12 4v12"/><path d="m6 11 6 6 6-6"/><path d="M5 20h14"/>
   ))}
   {layout === "hero" && (
     <a
-      class="v2-btn v2-btn-soft"
+      class="home-btn home-btn-soft"
       href="/download"
       data-analytics-event="marketing_download_cta_clicked"
       data-analytics-placement={placement}
@@ -59,10 +58,6 @@ const ARROW = '<path d="M12 4v12"/><path d="m6 11 6 6 6-6"/><path d="M5 20h14"/>
     gap: 8px;
   }
 
-  .dl.is-start {
-    justify-content: flex-start;
-  }
-
   .dl svg {
     fill: none;
     stroke: currentColor;
@@ -72,21 +67,21 @@ const ARROW = '<path d="M12 4v12"/><path d="m6 11 6 6 6-6"/><path d="M5 20h14"/>
   }
 
   /* Over the meadow the buttons keep their light-theme colors in both themes. */
-  .is-onImage .v2-btn-primary {
+  .is-onImage .home-btn-primary {
     background: #141413;
     color: #fff;
   }
 
-  .is-onImage .v2-btn-primary:hover {
+  .is-onImage .home-btn-primary:hover {
     background: #2c2c2a;
   }
 
-  .is-onImage .v2-btn-soft {
+  .is-onImage .home-btn-soft {
     background: rgba(255, 255, 255, 0.92);
     color: #141413;
   }
 
-  .is-onImage .v2-btn-soft:hover {
+  .is-onImage .home-btn-soft:hover {
     background: #fff;
   }
 </style>
