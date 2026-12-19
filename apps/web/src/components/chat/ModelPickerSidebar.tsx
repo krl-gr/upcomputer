@@ -1,9 +1,11 @@
+import { providerStatusText } from "@t3tools/client-runtime/provider-status-text";
 import { Toolbar } from "@base-ui/react/toolbar";
 import { type ProviderInstanceId } from "@t3tools/contracts";
 import { memo, type Dispatch, type SetStateAction, useLayoutEffect, useRef, useState } from "react";
 import { msg, T, useMessages } from "gt-react";
 import { PlusIcon, StarIcon } from "lucide-react";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
+import { ScrollArea } from "../ui/scroll-area";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { cn } from "~/lib/utils";
 import type { MessageResolver } from "../../i18n/messages";
@@ -29,7 +31,7 @@ function describeUnavailableInstance(
   if (entry.snapshot.statusPending === true) {
     return resolve(msg`${{ label }}: Checking…`);
   }
-  const message = entry.snapshot.message?.trim();
+  const message = entry.snapshot.message && providerStatusText(entry.snapshot.message).trim();
   if (message) {
     return resolve(
       entry.status === "error"
@@ -56,6 +58,7 @@ const RAIL_BUTTON_CLASS_NAME =
 const ModelPickerSidebarItem = memo(function ModelPickerSidebarItem(props: {
   entry: ProviderInstanceEntry;
   instanceEntries: ReadonlyArray<ProviderInstanceEntry>;
+  badgeText: string | undefined;
   selected: boolean;
   hovered: boolean;
   disabledInstanceIds: ReadonlySet<ProviderInstanceId> | undefined;
@@ -110,6 +113,7 @@ const ModelPickerSidebarItem = memo(function ModelPickerSidebarItem(props: {
         acpRegistryAgentId={props.entry.acpRegistryAgentId}
         acpRegistryIconUrl={props.entry.acpRegistryIconUrl}
         showBadge={showInstanceBadge}
+        badgeText={props.badgeText}
         className="size-6 z-30"
         iconClassName="size-5"
         indicatorBackground={
@@ -119,7 +123,6 @@ const ModelPickerSidebarItem = memo(function ModelPickerSidebarItem(props: {
               ? "var(--background)"
               : "color-mix(in oklab, var(--muted) 30%, transparent)"
         }
-        {...(props.entry.accentColor ? { badgeClassName: "h-3 min-w-3 px-0.5 text-5xs" } : {})}
       />
     </Toolbar.Button>
   );
@@ -147,6 +150,8 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
   onSelectInstance: (instanceId: ProviderInstanceId | "favorites") => void;
   onFocusSearch: () => void;
   instanceEntries: ReadonlyArray<ProviderInstanceEntry>;
+  /** Resolved over the picker's full instance list, so the rail matches the rows and trigger. */
+  badgeTextByInstanceId: ReadonlyMap<ProviderInstanceId, string>;
   showFavorites?: boolean;
   disabledInstanceIds?: ReadonlySet<ProviderInstanceId>;
   selectableUnavailableInstanceIds?: ReadonlySet<ProviderInstanceId>;
@@ -195,12 +200,13 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
         }
       }}
     >
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* UpComputer: a fade shows the rail scrolls when more agents than fit are on. */}
+      <ScrollArea className="flex-1" scrollFade hideScrollbars focusRing={false}>
         <div ref={sidebarContentRef} className="relative flex min-h-full flex-col gap-1 p-1">
           {selectedIndicatorTop !== null ? (
             <div
               data-model-picker-selected-indicator="true"
-              className="pointer-events-none absolute right-1 z-10 h-5 w-0.75 rounded-full bg-primary transition-[top] duration-200 ease-out"
+              className="pointer-events-none absolute right-1 z-10 h-5 w-0.75 rounded-full bg-primary transition-[top] duration-200 ease-out forced-colors:bg-[Highlight] motion-reduce:transition-none"
               style={{ top: selectedIndicatorTop }}
             />
           ) : null}
@@ -239,6 +245,7 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
               key={entry.instanceId}
               entry={entry}
               instanceEntries={props.instanceEntries}
+              badgeText={props.badgeTextByInstanceId.get(entry.instanceId)}
               selected={props.selectedInstanceId === entry.instanceId}
               hovered={hoveredInstanceId === entry.instanceId}
               disabledInstanceIds={props.disabledInstanceIds}
@@ -250,7 +257,7 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
             />
           ))}
         </div>
-      </div>
+      </ScrollArea>
       {props.onAddProvider ? (
         <div className="shrink-0 p-1 pt-0">
           <Tooltip>

@@ -44,8 +44,8 @@ import { Link } from "@tanstack/react-router";
 import { productSurface } from "../../product/productFlags";
 import { BotIcon, PlusIcon } from "lucide-react";
 import { useContext, useRef, useState, type ReactNode } from "react";
-import { msg, T, useGT, useMessages, Var } from "gt-react";
-import { m as resolveNow, type MessageResolver } from "../../i18n/messages";
+import { getMessages, msg, plural, T, useGT, useMessages, Var } from "gt-react";
+import { type MessageResolver } from "../../i18n/messages";
 
 import { isDesktopLocalConnectionTarget } from "../../connection/desktopLocal";
 import {
@@ -103,6 +103,7 @@ import {
   EmptyTitle,
 } from "../ui/empty";
 import { ScrollArea } from "../ui/scroll-area";
+import { Switch } from "../ui/switch";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { AddProviderInstanceDialog } from "./AddProviderInstanceDialog";
@@ -117,7 +118,7 @@ import { ProviderSetupSection, readAntigravityAuthMethod } from "./ProviderSetup
 import { ProviderAuthenticationSection } from "./ProviderAuthenticationSection";
 import { CodexSetupSection, CodexManagedRuntimeFields } from "./CodexSetupSection";
 import { readCodexSetupMode } from "./CodexSetupSection.logic";
-import { getProviderReinstallCommand } from "./providerStatus";
+import { getProviderReinstallCommand, getProviderStatusKey } from "./providerStatus";
 import { providerClients } from "./providerDriverMeta";
 import { useSearchableSetting } from "./settingsSearch";
 import { CompactIdleThreadsRow } from "./SettingsPanels";
@@ -161,7 +162,7 @@ async function confirmProviderInstanceRemoval(
   question: string,
   consequence = "",
 ): Promise<boolean> {
-  const message = `${question}\n${resolveNow(msg("Its saved settings, including any custom binary path, will be removed."))}${consequence}`;
+  const message = `${question}\n${(await getMessages())(msg("Its saved settings, including any custom binary path, will be removed."))}${consequence}`;
   const confirmed = await settlePromise(() =>
     ensureLocalApi().dialogs.confirm(message, { variant: "destructive" }),
   );
@@ -392,6 +393,7 @@ function ProviderSettingsPanelContent(target: ProviderSettingsTarget) {
     if (
       !target.scoped &&
       (searchTargetId === searchableSetting("provider-health-check-interval").id ||
+        searchTargetId === searchableSetting("provider-auto-update").id ||
         searchTargetId === searchableSetting("usage-providers").id) &&
       !selectedEnvironmentCanRenderSettings &&
       searchableEnvironmentId !== undefined
@@ -583,6 +585,7 @@ export function EnvironmentProviderSettings({
   readonly projectIds?: readonly ProjectId[];
   readonly readOnly?: boolean;
 }) {
+  const resolveNow = useMessages();
   const searchableSetting = useSearchableSetting();
   const gt = useGT();
   const registry = useContext(RegistryContext);
@@ -599,6 +602,7 @@ export function EnvironmentProviderSettings({
     !readOnly &&
     environmentId === primaryEnvironmentId &&
     productSurface("onboarding") === "upcomputer";
+  const canManageProviders = useEnvironmentScope(environmentId, AuthProvidersManageScope);
   const canRefreshProviders = useEnvironmentScope(environmentId, AuthOrchestrationReadScope);
   const updateSettings = useUpdateEnvironmentSettings(environmentId);
   const updateModelPreferences = useUpdateEnvironmentModelPreferences(environmentId);
@@ -778,12 +782,6 @@ export function EnvironmentProviderSettings({
     instancesByDriver.set(driver, list);
   }
 
-  const defaultSlotIdsBySource = new Set<string>(
-    visibleProviderSettings.map((providerSettings) =>
-      String(defaultInstanceIdForDriver(providerSettings.provider)),
-    ),
-  );
-
   const rows: InstanceRow[] = [];
   const visibleDriverKinds = new Set<ProviderDriverKind>(
     visibleProviderSettings.map((providerSettings) => providerSettings.provider),
@@ -793,10 +791,14 @@ export function EnvironmentProviderSettings({
     const driver = providerSettings.provider;
     const defaultInstanceId = defaultInstanceIdForDriver(driver);
     const explicitInstance = settings.providerInstances?.[defaultInstanceId];
+    // An instance of another driver can own this id; it is listed under its own driver.
+    const slotTakenByOtherDriver =
+      explicitInstance !== undefined && explicitInstance.driver !== driver;
     const isDirty = explicitInstance !== undefined;
     const hasDefaultSlot = providerSettings.hasDefaultInstance || explicitInstance !== undefined;
     if (
       hasDefaultSlot &&
+      !slotTakenByOtherDriver &&
       (driver === "codex" ||
         driver === "claudeAgent" ||
         isDirty ||
@@ -828,7 +830,7 @@ export function EnvironmentProviderSettings({
         instanceId: id,
         explicitInstance: instance,
         driver: instance.driver,
-        isDefault: defaultSlotIdsBySource.has(String(id)),
+        isDefault: false,
       });
     }
   }
@@ -837,9 +839,20 @@ export function EnvironmentProviderSettings({
     targetInstanceId !== undefined &&
     selectedInstanceId === targetInstanceId &&
     !rows.some((row) => row.instanceId === targetInstanceId);
+  // UpComputer: until the user picks one, open an agent that works, not the first one listed.
+  const rowProvider = (row: InstanceRow) =>
+    serverProviders.find((candidate) => candidate.instanceId === row.instanceId);
   const selectedRow =
     rows.find((row) => row.instanceId === selectedInstanceId) ??
-    (targetInstanceMissing ? null : (rows[0] ?? null));
+    (targetInstanceMissing
+      ? null
+      : (rows.find((row) => {
+          const provider = rowProvider(row);
+          return provider !== undefined && getProviderStatusKey(provider) === "ready";
+        }) ??
+        rows.find((row) => rowProvider(row)?.installed === true) ??
+        rows[0] ??
+        null));
 
   const persistInstance = async (
     instanceId: ProviderInstanceId,
@@ -1213,6 +1226,21 @@ export function EnvironmentProviderSettings({
 
       <SettingsSection title={gt`Advanced`}>
         <SettingsRow
+          {...searchableSetting("provider-auto-update")}
+          settingKeys={["autoUpdateProviders"]}
+          description={gt`Install newer provider CLIs when no agent is working. Needs provider update checks; pinned or manually installed CLIs are left alone.`}
+          control={
+            <Switch
+              checked={settings.autoUpdateProviders}
+              disabled={readOnly || !canManageProviders}
+              onCheckedChange={(checked) =>
+                updateSettings({ autoUpdateProviders: Boolean(checked) })
+              }
+              aria-label={gt`Automatically update provider CLIs`}
+            />
+          }
+        />
+        <SettingsRow
           id={searchableSetting("provider-health-check-interval").id}
           title={
             <span className="inline-flex items-center gap-1.5">
@@ -1274,7 +1302,10 @@ export function EnvironmentProviderSettings({
                 }
               />
               <span className="text-xs text-muted-foreground">
-                <T>seconds</T>
+                {gt`${plural(
+                  { count: providerHealthRefreshIntervalSeconds },
+                  { one: "second", other: "seconds" },
+                )}`}
               </span>
             </div>
           }
@@ -1510,7 +1541,7 @@ function ProviderInstanceRow({
           liveProvider?.setup?.canAuthenticate === false ? (
           <SettingsRow
             title={gt`Grok Build account`}
-            description={gt`Using CURSOR_API_KEY. Remove it from this provider's environment to use browser sign-in.`}
+            description={gt`Using a Grok Build API key from this provider's settings or environment. Remove it to use browser sign-in.`}
           />
         ) : mode === "editor" &&
           driver === "opencode" &&

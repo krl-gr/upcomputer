@@ -13,6 +13,7 @@ import {
   TaskAgentId,
   TaskAgentRunId,
   TaskId,
+  TaskTag,
   type TaskChange,
 } from "@t3tools/tasks-contracts/v1";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -120,7 +121,12 @@ const harness = Effect.gen(function* () {
     Layer.provideMerge(database),
     Layer.provide(threads),
     Layer.provide(Layer.mock(ProjectStoreV2)({ getShell: () => Effect.succeedSome({} as never) })),
-    Layer.provide(Layer.mock(TaskAgentService)({ scheduleTaskChanged: () => Effect.void })),
+    Layer.provide(
+      Layer.mock(TaskAgentService)({
+        scheduleTaskChanged: () => Effect.void,
+        scheduleAgentChanged: () => Effect.void,
+      }),
+    ),
     Layer.provide(
       Layer.succeed(
         SecureRandom.SecureRandom,
@@ -742,6 +748,68 @@ it.effect("bot_assign tasks report to the bot chat and count in its run counts",
       });
       const counts = yield* repository.threadRunCounts({ threadIds: [botThread] });
       assert.deepStrictEqual(counts.threads[0]?.runCounts, [{ status: "running", count: 1 }]);
+    }),
+  ),
+);
+
+it.effect("an archived bot counts its open tasks and takes no new work until unarchived", () =>
+  run(
+    Effect.gen(function* () {
+      const bots = yield* BotService;
+      const repository = yield* TaskRepository;
+      yield* seedBot;
+      const tagged = (id: string, status: string, archivedAt: string | null = null) =>
+        repository.upsert({
+          id: TaskId.make(id),
+          projectId: project,
+          title: id,
+          description: "",
+          output: null,
+          status,
+          priority: null,
+          createdBy: "agent",
+          assigneeAgentRunId: null,
+          sourceThreadId: null,
+          sourceRunId: null,
+          metadata: null,
+          tags: [TaskTag.make(`bot:${botId}`)],
+          createdAt: timestamp,
+          updatedAt: timestamp,
+          archivedAt,
+        });
+      yield* tagged("waiting", "To Do");
+      yield* tagged("to-verify", "To Verify");
+      yield* tagged("needs-you", "Needs You");
+      yield* tagged("done", "Done");
+      yield* tagged("cancelled", "cancelled");
+      yield* tagged("archived", "To Do", timestamp);
+      const listed = Effect.map(bots.list, ([bot]) => bot!);
+      assert.strictEqual((yield* listed).openTaskCount, 3);
+
+      const archived = yield* bots.setArchived(botId, true);
+      assert.isNotNull(archived.agent.archivedAt);
+      assert.strictEqual((yield* listed).agent.archivedAt, archived.agent.archivedAt);
+      const again = yield* bots.setArchived(botId, true);
+      assert.strictEqual(again.agent.archivedAt, archived.agent.archivedAt, "keeps the first time");
+      const refused = yield* Effect.flip(
+        bots.assign({
+          agentId: botId,
+          requestId: "while-archived",
+          title: "Work",
+          description: "",
+        }),
+      );
+      assert.strictEqual(refused.code, "bot_archived");
+      assert.isTrue(
+        Option.isNone(
+          yield* repository.getById({ id: TaskId.make(`bot-task:${botId}:while-archived`) }),
+        ),
+      );
+
+      const back = yield* bots.setArchived(botId, false);
+      assert.isNull(back.agent.archivedAt);
+      yield* bots.assign({ agentId: botId, requestId: "back", title: "Work", description: "" });
+      assert.strictEqual((yield* listed).openTaskCount, 4);
     }),
   ),
 );

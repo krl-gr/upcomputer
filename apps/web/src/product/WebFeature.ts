@@ -26,7 +26,7 @@ const RESERVED_ROUTE_PATHS = new Set([
   "/welcome",
 ]);
 // Letters core's right-panel launcher already uses (`RightPanelTabs.tsx`).
-const CORE_RIGHT_PANEL_SHORTCUTS = new Set(["B", "T", "F", "D", "P", "L", "M"]);
+const CORE_RIGHT_PANEL_SHORTCUTS = new Set(["B", "T", "F", "D", "P", "L", "M", "A", "S"]);
 
 export interface ExperimentalWebPageModule {
   readonly default: ComponentType;
@@ -106,6 +106,7 @@ export interface ExperimentalWebComposerRecipient {
    * picked from the `@` menu.
    */
   readonly name: string;
+  /** English, from `msg()`; shown through `useMessages()`. */
   readonly description: string;
   readonly icon?: ComponentType<{ readonly className?: string }>;
   /** The recipient's own chat, which `@` then offers only as the recipient, not as a thread. */
@@ -139,6 +140,11 @@ export interface ExperimentalWebThreadRowAccessoryProps extends ExperimentalWebT
   readonly fallback: ReactNode;
 }
 
+export interface ExperimentalWebArchiveSectionProps {
+  /** No thread is archived in the page's scope, so the page shows the section's own empty state. */
+  readonly threadsEmpty: boolean;
+}
+
 export interface ExperimentalWebRightPanelSurfaceProps {
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
@@ -161,6 +167,25 @@ export interface ExperimentalWebRightPanelSurfaceContribution {
   readonly icon: ComponentType<{ readonly className?: string }>;
   readonly load: () => Promise<{
     readonly default: ComponentType<ExperimentalWebRightPanelSurfaceProps>;
+  }>;
+}
+
+/**
+ * A kind of right-panel tab the feature opens itself, one per instance (a task, say): no
+ * launcher entry and no shortcut. Its surfaces are `<id>:<instanceId>`.
+ */
+export interface ExperimentalWebRightPanelTabFamilyContribution {
+  readonly id: string;
+  /** The tab's title while `title` has none. */
+  readonly label: string;
+  readonly title: (instanceId: string) => string | undefined;
+  /** Called back when a title changes, so an open tab shows the new one. */
+  readonly subscribeTitles: (listener: () => void) => () => void;
+  readonly icon: ComponentType<{ readonly className?: string }>;
+  readonly load: () => Promise<{
+    readonly default: ComponentType<
+      ExperimentalWebRightPanelSurfaceProps & { readonly instanceId: string }
+    >;
   }>;
 }
 
@@ -205,12 +230,18 @@ export interface ExperimentalWebFeatureContribution {
   readonly notificationCard?: ExperimentalWebNotificationCardContribution;
   readonly sidebarSection?: ComponentType;
   /**
+   * What the feature archives, listed in Settings, Archive above the archived threads. With no
+   * thread archived it also draws the page's empty state, since only it knows what else is there.
+   */
+  readonly archiveSection?: ComponentType<ExperimentalWebArchiveSectionProps>;
+  /**
    * Mounted once in the app shell while the primary environment is signed in,
    * next to core's notification coordinators. It shows nothing of its own;
    * use it for toasts and notifications the feature raises from anywhere.
    */
   readonly coordinator?: ComponentType;
   readonly rightPanelSurfaces?: ReadonlyArray<ExperimentalWebRightPanelSurfaceContribution>;
+  readonly rightPanelTabFamilies?: ReadonlyArray<ExperimentalWebRightPanelTabFamilyContribution>;
   /** RPC groups the feature's server counterpart adds to the WebSocket transport. */
   readonly rpcGroups?: ReadonlyArray<RpcGroup.Any>;
 }
@@ -307,6 +338,10 @@ export function defineExperimentalWebFeature<
     assertStableId(surface.id, `Right-panel surface id for '${feature.id}'`);
     assertLabel(surface.label, `Right-panel surface '${surface.id}'`);
     assertShortcut(surface.shortcut, `Right-panel surface '${surface.id}'`);
+  }
+  for (const family of feature.rightPanelTabFamilies ?? []) {
+    assertStableId(family.id, `Right-panel tab family id for '${feature.id}'`);
+    assertLabel(family.label, `Right-panel tab family '${family.id}'`);
   }
   return feature;
 }

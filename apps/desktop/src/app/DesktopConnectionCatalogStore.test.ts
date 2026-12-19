@@ -29,12 +29,14 @@ const encodeLegacySavedEnvironments = Schema.encodeEffect(
   ),
 );
 // `key` models Electron's os_crypt key: replacing it orphans everything encrypted before.
-function layerSafeStorageFor(available: boolean, key: Ref.Ref<string> | null = null) {
+// `available: null` models a keyring that must not be touched.
+function layerSafeStorageFor(available: boolean | null, key: Ref.Ref<string> | null = null) {
   const prefix = Effect.gen(function* () {
     return key === null ? "encrypted:" : `encrypted:${yield* Ref.get(key)}:`;
   });
   return Layer.succeed(ElectronSafeStorage.ElectronSafeStorage, {
-    isEncryptionAvailable: Effect.succeed(available),
+    isEncryptionAvailable:
+      available === null ? Effect.die("the OS keyring was touched") : Effect.succeed(available),
     encryptString: (value) =>
       prefix.pipe(Effect.map((current) => textEncoder.encode(`${current}${value}`))),
     decryptString: (value) => {
@@ -55,7 +57,7 @@ function layerSafeStorageFor(available: boolean, key: Ref.Ref<string> | null = n
 
 function layerFor(
   baseDir: string,
-  encryptionAvailable = true,
+  encryptionAvailable: boolean | null = true,
   key: Ref.Ref<string> | null = null,
   fileSystemLayer: Layer.Layer<FileSystem.FileSystem> = NodeServices.layer,
 ) {
@@ -94,7 +96,7 @@ function layerFor(
 
 const withStore = <A, E, R>(
   effect: Effect.Effect<A, E, R | DesktopConnectionCatalogStore.DesktopConnectionCatalogStore>,
-  encryptionAvailable = true,
+  encryptionAvailable: boolean | null = true,
 ) =>
   Effect.gen(function* () {
     const fileSystem = yield* FileSystem.FileSystem;
@@ -128,6 +130,16 @@ describe("DesktopConnectionCatalogStore", () => {
         assert.deepStrictEqual(yield* store.get, Option.none());
       }),
       false,
+    ),
+  );
+
+  it.effect("reads nothing on a first launch without touching the OS keyring", () =>
+    withStore(
+      Effect.gen(function* () {
+        const store = yield* DesktopConnectionCatalogStore.DesktopConnectionCatalogStore;
+        assert.deepStrictEqual(yield* store.get, Option.none());
+      }),
+      null,
     ),
   );
 

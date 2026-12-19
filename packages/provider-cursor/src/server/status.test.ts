@@ -155,6 +155,29 @@ describe("checkCursorProviderStatus", () => {
     }),
   );
 
+  it.effect("reports the bundled Cursor SDK version once the SDK answers", () =>
+    Effect.gen(function* () {
+      const provider = yield* checkCursorProviderStatus(baseCursorSettings, {
+        CURSOR_API_KEY: "test-cursor-key",
+      }).pipe(
+        Effect.provide(
+          CursorSdkCatalog.layerTest(() =>
+            Effect.succeed({
+              user: {
+                apiKeyName: "test-key",
+                createdAt: "2026-01-01T00:00:00.000Z",
+              },
+              models: [sdkParameterizedModel],
+            }),
+          ),
+        ),
+      );
+
+      expect(provider.status).toBe("ready");
+      expect(provider.version).toMatch(/^\d+\.\d+\.\d+/);
+    }),
+  );
+
   it.effect("surfaces SDK authentication failures", () =>
     Effect.gen(function* () {
       const provider = yield* checkCursorProviderStatus(baseCursorSettings, {
@@ -175,7 +198,8 @@ describe("checkCursorProviderStatus", () => {
       expect(provider).toMatchObject({
         status: "error",
         auth: { status: "unauthenticated" },
-        message: "Cursor SDK authentication failed. Check CURSOR_API_KEY.",
+        message:
+          "Grok Build rejected the API key. Check the Grok Build API key in this provider's settings or environment.",
       });
     }),
   );
@@ -203,7 +227,7 @@ describe("checkCursorProviderStatus", () => {
         status: "error",
         auth: { status: "unknown" },
         message:
-          "Grok Build needs a paid plan to run in Up.computer. Upgrade the account that owns CURSOR_API_KEY or use a key from a paid account.",
+          "Grok Build needs a paid plan to run in Up.computer. Upgrade the account that owns the Grok Build API key, or use a key from a paid account.",
       },
     },
     {
@@ -215,7 +239,7 @@ describe("checkCursorProviderStatus", () => {
       expected: {
         status: "error",
         auth: { status: "unknown" },
-        message: "Cursor SDK catalog request failed. Check server logs for details.",
+        message: "Could not load Grok Build models. Check server logs for details.",
       },
     },
   ])("$name", ({ meFailure, expected }) =>
@@ -284,7 +308,8 @@ describe("checkCursorProviderStatus", () => {
         installed: true,
         status: "error",
         auth: { status: "unauthenticated" },
-        message: "Sign in with Grok Build or add CURSOR_API_KEY in provider settings.",
+        message:
+          "Sign in with Grok Build, or paste a Grok Build API key in this provider's settings.",
       });
     }),
   );

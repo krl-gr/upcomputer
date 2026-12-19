@@ -12,9 +12,9 @@ import { useSelectedRowColor } from "../home/sidebar/sidebarSurface";
 import { RelativeTime } from "../../components/RelativeTime";
 import {
   selectedThreadRowColors,
-  THREAD_LIST_V2_SIDEBAR_ROW_STYLE,
-  THREAD_LIST_V2_SIDEBAR_ROW_CONTAINER_STYLE,
-} from "../threads/thread-list-v2-row-appearance";
+  THREAD_LIST_SIDEBAR_ROW_STYLE,
+  THREAD_LIST_SIDEBAR_ROW_CONTAINER_STYLE,
+} from "../threads/thread-list-row-appearance";
 import {
   PullRequestAvatar,
   PullRequestConflictBadge,
@@ -104,7 +104,7 @@ export const PullRequestListRow = memo(
       : undefined;
     const checks = item.checksState ? pullRequestChecksStatus(item.checksState) : null;
     return (
-      <View style={props.sidebar ? THREAD_LIST_V2_SIDEBAR_ROW_CONTAINER_STYLE : undefined}>
+      <View style={props.sidebar ? THREAD_LIST_SIDEBAR_ROW_CONTAINER_STYLE : undefined}>
         <Menu
           shouldOpenOnLongPress
           title={`#${item.number} · ${item.repository}`}
@@ -148,8 +148,8 @@ export const PullRequestListRow = memo(
             style={
               props.sidebar
                 ? selectedColor
-                  ? { ...THREAD_LIST_V2_SIDEBAR_ROW_STYLE, backgroundColor: selectedColor }
-                  : THREAD_LIST_V2_SIDEBAR_ROW_STYLE
+                  ? { ...THREAD_LIST_SIDEBAR_ROW_STYLE, backgroundColor: selectedColor }
+                  : THREAD_LIST_SIDEBAR_ROW_STYLE
                 : selectedColor
                   ? { backgroundColor: selectedColor }
                   : undefined
@@ -229,7 +229,7 @@ export const PullRequestListRow = memo(
               >
                 {item.title}
               </Text>
-              <View className="flex-row items-center gap-1.5">
+              <View className="min-h-[20px] flex-row items-center gap-1.5">
                 <View className="min-w-0 flex-1 flex-row items-center gap-1">
                   {item.labels.slice(0, 2).map((label) => (
                     <ListRowLabel key={label.name} label={label} textClassName={mutedForeground} />

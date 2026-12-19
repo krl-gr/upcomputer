@@ -12,6 +12,8 @@ export interface BrandingException {
 
 const T3_CHAT =
   "T3 Chat account linking: another product, named as is. The t3Chat product flag hides it and our relay has no link secret.";
+const STATE_KEY =
+  "Upstream's AWS KMS key for its relay's Alchemy state; our relay keeps plain Cloudflare state and never deploys this stack.";
 const NITRO =
   "Upstream's trial Nitro port of the mobile app; Up.computer neither builds nor ships it.";
 const MAINTAINER_DOC =
@@ -24,6 +26,8 @@ const SCHEMA_URL =
 const MOBILE_TOOLING = "Maintainer mobile tooling that drives upstream's dev builds; not shipped.";
 const CLI_INSTALLER =
   "Upstream's CLI installer and npm launcher; Up.computer publishes neither yet (cliRelease fails closed).";
+const AUDIO_CPP =
+  "Voice runtime and voice downloads from upstream's audio.cpp releases, accepted in audit M1: no user data.";
 const RELAY_STACK =
   "Alert, dashboard and dataset names of upstream's relay stack, which Up.computer deploys as is (audit M8).";
 
@@ -68,11 +72,6 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     path: "apps/server/src/orchestration-v2/Adapters/AcpAdapterV2.test.ts",
     line: /snippet: "T3 Code page"/,
     reason: "Output of the ACP mock agent (apps/server/scripts), which is test data.",
-  },
-  {
-    path: "apps/server/src/cli/up.test.ts",
-    line: /^it\.layer\(.*\("t3 up", |^ {2}"t3 up with /,
-    reason: "Suite titles of upstream's `t3 up` tests; renaming them reflows the whole suite.",
   },
   {
     path: "apps/server/src/cli/up.connect.test.ts",
@@ -141,6 +140,16 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     path: "docs/user/t3-json.md",
     line: /https:\/\/t3\.codes\/schema\/t3\.json/,
     reason: SCHEMA_URL,
+  },
+  {
+    path: "packages/audio-cpp/src/runtime.ts",
+    line: /github\.com\/pingdotgg\/audio\.cpp\/releases\/download\//,
+    reason: AUDIO_CPP,
+  },
+  {
+    path: "apps/server/src/speech/LocalSpeechSynthesis.ts",
+    line: /"pingdotgg\/audio\.cpp"|github\.com\/pingdotgg\/audio\.cpp\/releases\/download\//,
+    reason: AUDIO_CPP,
   },
   {
     path: "apps/server/src/provider/ModelManifest.ts",
@@ -260,17 +269,6 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     reason: T3_CHAT,
   },
   {
-    path: "apps/web/src/branding.ts",
-    line: /MOBILE_APP_URL = "https:\/\/t3\.codes\/mobile"/,
-    reason:
-      "Only the Welcome page's phone section uses it, which the mobileApp flag hides until our app ships.",
-  },
-  {
-    path: "apps/web/src/components/settings/MobileAppSettingsRow.tsx",
-    line: /com\.t3tools\.t3code/,
-    reason: "Upstream's store listing; the mobileApp product flag hides this row.",
-  },
-  {
     path: "apps/web/src/components/InstallT3Commands.tsx",
     line: /t3\.codes\/install\./,
     reason:
@@ -383,10 +381,17 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     path: "packaging/aur/",
     reason: "Upstream's AUR packages; Up.computer publishes none (publish-aur.yml is guarded).",
   },
+  { path: ".github/actions/build-nitro-android/", reason: NITRO },
+  { path: "infra/state-key/alchemy.run.ts", reason: STATE_KEY },
   { path: "apps/mobile-nitro/Modules/", reason: NITRO },
   { path: "apps/mobile-nitro/ios/", reason: NITRO },
   { path: "apps/mobile-nitro/android/", reason: NITRO },
   { path: "apps/mobile-nitro/README.md", reason: NITRO },
+  {
+    path: "apps/mobile/src/i18n/translations/",
+    line: /"T3 Account"|your T3 account to set up/,
+    reason: NITRO,
+  },
   { path: "apps/mobile-nitro/src/cloud/config.ts", line: /relay\.t3\.codes/, reason: NITRO },
   {
     path: "apps/mobile-nitro/src/features/settings/AboutScreens.tsx",

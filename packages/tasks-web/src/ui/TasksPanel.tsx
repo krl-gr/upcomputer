@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
@@ -19,7 +19,9 @@ import { AutomationsView } from "../planner/ui/AutomationsView.tsx";
 import { PlannerView } from "../planner/ui/PlannerView.tsx";
 import { TasksViewSwitch } from "../planner/ui/TasksViewSwitch.tsx";
 import { windowStoreFor } from "../planner/windows/windowStore.ts";
-import { setPanelTaskKey, usePanelTaskKey } from "./openTask.ts";
+import { openTaskTab, setPanelTaskKey, usePanelTaskKey } from "./openTask.ts";
+import { useOpenTaskGroup } from "./OpenTaskGroup.tsx";
+import { refreshTaskTabTitles, rememberTaskTabTitle } from "./taskTabTitles.ts";
 import { taskKey } from "./shared.ts";
 import { TableSectionSwitch } from "./TableSectionSwitch.tsx";
 import { useTaskList } from "./useTaskList.ts";
@@ -109,7 +111,11 @@ const TASKS_SURFACE_ID = "tasks";
  * person's lists or from an automation shows its details here, with Back.
  */
 function TasksEntryPanel(
-  props: ExperimentalWebRightPanelSurfaceProps & { readonly entry: TasksPanelEntry },
+  props: ExperimentalWebRightPanelSurfaceProps & {
+    readonly entry: TasksPanelEntry;
+    /** The panel is this task's own tab, opened from Worker tasks. */
+    readonly tabTaskKey?: string;
+  },
 ) {
   const [selectedTaskKey, setSelectedTaskKey] = useState<string | undefined>(undefined);
   const openTask = useCallback(
@@ -146,6 +152,20 @@ function TasksEntryPanel(
     },
     [entry, panelRef, plannerSurfaceId, setPlannerEnvironment, setStoredView],
   );
+  if (props.tabTaskKey !== undefined) {
+    return (
+      <TablePanel
+        viewSwitch={null}
+        filtersScope="panel.workers"
+        filePanelRef={panelRef}
+        selectedTaskKey={props.tabTaskKey}
+        // A tab has no Back: Escape and the like leave it as it is.
+        onSelectedTaskKeyChange={() => undefined}
+        onOpenInPlanner={openInPlanner}
+        taskTabs="task"
+      />
+    );
+  }
   if (props.entry === "worker-tasks" || selectedTaskKey !== undefined)
     return (
       <TablePanel
@@ -156,6 +176,7 @@ function TasksEntryPanel(
         selectedTaskKey={selectedTaskKey}
         onSelectedTaskKeyChange={setSelectedTaskKey}
         onOpenInPlanner={openInPlanner}
+        {...(props.entry === "worker-tasks" ? { taskTabs: "list" as const } : {})}
       />
     );
   if (props.entry === "automations")
@@ -182,6 +203,13 @@ export function MyTasksPanel(props: ExperimentalWebRightPanelSurfaceProps) {
 
 export function WorkerTasksPanel(props: ExperimentalWebRightPanelSurfaceProps) {
   return <TasksEntryPanel {...props} entry="worker-tasks" />;
+}
+
+/** One task as a side-panel tab of its own: its details, as Worker tasks shows them. */
+export function TaskTabPanel(
+  props: ExperimentalWebRightPanelSurfaceProps & { readonly instanceId: string },
+) {
+  return <TasksEntryPanel {...props} entry="worker-tasks" tabTaskKey={props.instanceId} />;
 }
 
 export function AutomationsEntryPanel(props: ExperimentalWebRightPanelSurfaceProps) {
@@ -245,13 +273,38 @@ function TablePanel(props: {
   readonly selectedTaskKey: string | undefined;
   readonly onSelectedTaskKeyChange: (taskKey: string | undefined) => void;
   readonly onOpenInPlanner: (environmentId: EnvironmentId, taskId: string) => void;
+  /**
+   * Worker tasks. "list": a task opens as a tab of its own, and a group's header opens all of
+   * its tasks. "task": the panel is one task's tab.
+   */
+  readonly taskTabs?: "list" | "task";
 }) {
   const navigate = useNavigate();
+  const panelRef = props.filePanelRef;
+  const { openGroup, dialog } = useOpenTaskGroup(panelRef);
+  const { selectedTaskKey } = props;
+  const rememberTitle = useCallback(
+    (title: string) => {
+      if (selectedTaskKey !== undefined) rememberTaskTabTitle(selectedTaskKey, title);
+    },
+    [selectedTaskKey],
+  );
+  const openTab = useCallback(
+    (task: { readonly key: string; readonly title?: string }) => openTaskTab(panelRef, task),
+    [panelRef],
+  );
   const data = useTasksWorkspaceData(false);
   const providersByEnvironment = useEnvironmentProviders();
   const { projectFilter, projectGroups, setProjectKey } = usePagesProjectFilter(props.filtersScope);
   const [filters, setFilters] = useTasksPageFilters(props.filtersScope);
   const { pages, grouping } = useTaskList(data.taskTargets, projectFilter, filters);
+  const listTasks = pages.tasks;
+  const withTaskTabs = props.taskTabs !== undefined;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the tab strip reads task tab titles from the tab titles store, outside React
+  useEffect(() => {
+    if (withTaskTabs)
+      refreshTaskTabTitles(listTasks.map((task) => ({ key: taskKey(task), title: task.title })));
+  }, [listTasks, withTaskTabs]);
   const providerEntriesByEnvironment = useMemo(
     () =>
       new Map(
@@ -264,49 +317,55 @@ function TablePanel(props: {
   );
 
   return (
-    <TasksView
-      layout="panel"
-      floatingControls={props.floatingControls === true}
-      filePanelRef={props.filePanelRef}
-      projects={data.projects}
-      tasks={pages.tasks}
-      statuses={pages.statuses}
-      projectFilter={projectFilter}
-      viewSwitch={props.viewSwitch}
-      projectSelect={
-        <ProjectFilterSelect
-          projectGroups={projectGroups}
-          value={projectFilter?.key ?? null}
-          onChange={setProjectKey}
-        />
-      }
-      onProjectFilterReset={() => setProjectKey(null)}
-      filters={filters}
-      onFiltersChange={setFilters}
-      hasMore={pages.hasMore}
-      loadingMore={pages.loadingMore}
-      onLoadMore={pages.loadMore}
-      grouping={grouping}
-      agents={data.agents.agents}
-      runs={data.agents.runs}
-      providerEntriesByEnvironment={providerEntriesByEnvironment}
-      status={pages.status}
-      offlineEnvironmentIds={pages.offlineEnvironmentIds}
-      {...(props.selectedTaskKey === undefined
-        ? {}
-        : { initialSelectedTaskKey: props.selectedTaskKey })}
-      canMutateEnvironment={data.canMutateTasks}
-      getClient={data.getClient}
-      onReload={pages.reload}
-      onNavigateBack={() => props.onSelectedTaskKeyChange(undefined)}
-      onSelectedTaskKeyChange={(taskKey) => props.onSelectedTaskKeyChange(taskKey ?? undefined)}
-      onOpenThread={(environmentId, threadId) => {
-        void navigate({
-          to: "/$environmentId/$threadId",
-          params: { environmentId, threadId },
-        });
-      }}
-      onOpenInPlanner={props.onOpenInPlanner}
-    />
+    <>
+      {dialog}
+      <TasksView
+        {...(props.taskTabs === undefined ? {} : { onOpenTaskTab: openTab })}
+        {...(props.taskTabs === "list" ? { onOpenGroup: openGroup } : {})}
+        {...(props.taskTabs === "task" ? { onTaskTabTitle: rememberTitle } : {})}
+        layout="panel"
+        floatingControls={props.floatingControls === true}
+        filePanelRef={props.filePanelRef}
+        projects={data.projects}
+        tasks={pages.tasks}
+        statuses={pages.statuses}
+        projectFilter={projectFilter}
+        viewSwitch={props.viewSwitch}
+        projectSelect={
+          <ProjectFilterSelect
+            projectGroups={projectGroups}
+            value={projectFilter?.key ?? null}
+            onChange={setProjectKey}
+          />
+        }
+        onProjectFilterReset={() => setProjectKey(null)}
+        filters={filters}
+        onFiltersChange={setFilters}
+        hasMore={pages.hasMore}
+        loadingMore={pages.loadingMore}
+        onLoadMore={pages.loadMore}
+        grouping={grouping}
+        agents={data.agents.agents}
+        runs={data.agents.runs}
+        providerEntriesByEnvironment={providerEntriesByEnvironment}
+        status={pages.status}
+        offlineEnvironmentIds={pages.offlineEnvironmentIds}
+        {...(props.selectedTaskKey === undefined
+          ? {}
+          : { initialSelectedTaskKey: props.selectedTaskKey })}
+        canMutateEnvironment={data.canMutateTasks}
+        getClient={data.getClient}
+        onReload={pages.reload}
+        onNavigateBack={() => props.onSelectedTaskKeyChange(undefined)}
+        onSelectedTaskKeyChange={(taskKey) => props.onSelectedTaskKeyChange(taskKey ?? undefined)}
+        onOpenThread={(environmentId, threadId) => {
+          void navigate({
+            to: "/$environmentId/$threadId",
+            params: { environmentId, threadId },
+          });
+        }}
+        onOpenInPlanner={props.onOpenInPlanner}
+      />
+    </>
   );
 }

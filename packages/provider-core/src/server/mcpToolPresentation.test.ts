@@ -16,13 +16,13 @@ describe("mcpToolPresentation", () => {
     });
   });
 
+  // The app's own server is never shown as an integration; upstream replaced our
+  // "Used Up.computer integration" label, so only the tool's title remains.
   it.each(["t3-code", "t3_code_direct"])(
-    "names the app's own %s server by product",
+    "never shows the app's own %s server as an integration",
     (serverName) => {
-      expect(mcpToolPresentation({ serverName, toolName: "task_update" }).toolSource).toEqual({
-        key: `mcp:${serverName}`,
-        name: "Up.computer",
-        kind: "integration",
+      expect(mcpToolPresentation({ serverName, toolName: "task_update" })).toEqual({
+        title: "task update",
       });
     },
   );

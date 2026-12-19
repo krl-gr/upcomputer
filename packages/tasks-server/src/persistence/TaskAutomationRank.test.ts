@@ -8,6 +8,7 @@ import { ProjectId } from "@t3tools/contracts";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import { TaskAutomationId, type TaskAutomation } from "@t3tools/tasks-contracts/v1";
 import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
 import { afterEach } from "vite-plus/test";
 
 import { runExperimentalFeatureMigrations } from "../../../../apps/server/src/extensionApi.ts";
@@ -158,7 +159,7 @@ it.effect(
           });
         }
         assert.equal(new Set(yield* order()).size, 5);
-      }).pipe(Effect.provide(TaskRepositoryLive), Effect.provide(sql));
+      }).pipe(Effect.provide(TaskRepositoryLive.pipe(Layer.provideMerge(sql))));
 
       // A build from before migration 024 (a rollback) inserts automations without a rank.
       const db = new NodeSqlite.DatabaseSync(filename);
@@ -184,6 +185,6 @@ it.effect(
           ["after-rollback", "unranked"],
         );
         assert.ok(ranked.every(({ rank }) => rank !== undefined));
-      }).pipe(Effect.provide(TaskRepositoryLive), Effect.provide(sql));
+      }).pipe(Effect.provide(TaskRepositoryLive.pipe(Layer.provideMerge(sql))));
     }),
 );

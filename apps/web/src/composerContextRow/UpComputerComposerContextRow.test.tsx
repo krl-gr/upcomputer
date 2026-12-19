@@ -100,7 +100,10 @@ vi.mock("../composerDraftStore", () => {
 vi.mock("../hooks/useScratchProject", () => ({
   useScratchProject: () => ({ scratchWorkspaceRootFor: () => state.scratchRoot }),
 }));
-vi.mock("../state/threads", () => ({ threadEnvironment: { updateMetadata: "updateMetadata" } }));
+vi.mock("../state/threads", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../state/threads")>()),
+  threadEnvironment: { updateMetadata: "updateMetadata" },
+}));
 vi.mock("../state/use-atom-command", () => ({ useAtomCommand: () => state.updateMetadata }));
 vi.mock("./useRetargetDraftToProject", () => ({
   useRetargetDraftToProject: () => state.retargetDraft,

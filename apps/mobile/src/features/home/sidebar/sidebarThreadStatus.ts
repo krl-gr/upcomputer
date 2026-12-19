@@ -2,10 +2,10 @@ import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell
 import { msg, type Msg } from "gt-react-native";
 
 import {
-  resolveThreadListV2RowStatus,
+  resolveThreadListRowStatus,
   threadHasUnseenCompletion,
-  type ThreadListV2Status,
-} from "../../threads/threadListV2";
+  type ThreadListStatus,
+} from "../../threads/threadList";
 
 export interface SidebarStatusWord {
   readonly label: string | Msg;
@@ -13,7 +13,7 @@ export interface SidebarStatusWord {
 }
 
 /** The desktop sidebar's status words (`THREAD_STATUS_LABELS`), in the phone's matching colors. */
-const STATUS_WORDS: Partial<Record<ThreadListV2Status, SidebarStatusWord>> = {
+const STATUS_WORDS: Partial<Record<ThreadListStatus, SidebarStatusWord>> = {
   working: {
     label: msg({ context: "thread status" })`Working`,
     className: "text-adaptive-sky-600-400",
@@ -24,6 +24,12 @@ const STATUS_WORDS: Partial<Record<ThreadListV2Status, SidebarStatusWord>> = {
   },
   input: {
     label: msg({ context: "thread status" })`Awaiting Input`,
+    className: "text-adaptive-indigo-600-300",
+  },
+  action: {
+    label: msg({
+      context: "thread status: the agent waits until the user does something outside the thread",
+    })`Needs you`,
     className: "text-adaptive-indigo-600-300",
   },
   request: {
@@ -51,7 +57,7 @@ const COMPLETED: SidebarStatusWord = {
 
 /** The word before a thread's title, as marked text: none for a quiet one, Completed only unread. */
 export function sidebarThreadStatusWord(thread: EnvironmentThreadShell): SidebarStatusWord | null {
-  const status = resolveThreadListV2RowStatus(thread);
+  const status = resolveThreadListRowStatus(thread);
   if (status === "ready") return threadHasUnseenCompletion(thread) ? COMPLETED : null;
   return STATUS_WORDS[status] ?? null;
 }

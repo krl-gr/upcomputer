@@ -3,7 +3,7 @@
  * whitelisted class, a file name and a stack hash before they leave the
  * process that saw them; no message or stack text is ever recorded.
  */
-// @effect-diagnostics-next-line nodeBuiltinImport:off - A process that is dying runs no more fibers; the crash is written synchronously.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- A process that is dying runs no more fibers; the crash is written synchronously.
 import * as NodeFS from "node:fs";
 
 import {
@@ -36,7 +36,8 @@ const MAX_PENDING_ERRORS = 5;
 const MAX_EVENTS_PER_PROCESS = 50;
 // Connected clients get their own budget: a misbehaving browser tab must not
 // use up the one the server and desktop app report their crashes from.
-const budgetOf = (where: AppErrorWhere) => (where === "web" ? "client" : "host");
+const budgetOf = (where: AppErrorWhere) =>
+  where === "web" || where === "mobile" ? "client" : "host";
 
 const PendingError = Schema.Struct({
   ...AppErrorReport.fields,
@@ -50,9 +51,11 @@ const encodePendingError = Schema.encodeSync(Schema.fromJsonString(PendingError)
 export class ErrorTelemetry extends Context.Service<
   ErrorTelemetry,
   {
+    /** `client` is the reporting connection's own dimensions, such as its surface and OS. */
     readonly reportError: (
       where: AppErrorWhere,
       report: AppErrorReportValue,
+      client?: Readonly<Record<string, unknown>>,
     ) => Effect.Effect<void>;
     /** A defect that reached a fiber's top: a request handler's or the server's own. */
     readonly reportDefect: (defect: unknown) => Effect.Effect<void>;
@@ -105,15 +108,18 @@ export const make = Effect.gen(function* () {
     where: AppErrorWhere,
     report: AppErrorReportValue,
     options?: { readonly sessionId?: string; readonly capturedAtMs?: number },
+    client?: Readonly<Record<string, unknown>>,
   ) =>
     admit(where, `${where}:${report.stackHash}`).pipe(
       Effect.flatMap((admitted) =>
-        admitted ? analytics.record("app.error", { where, ...report }, options) : Effect.void,
+        admitted
+          ? analytics.record("app.error", { ...client, where, ...report }, options)
+          : Effect.void,
       ),
     );
 
-  const reportError: ErrorTelemetry["Service"]["reportError"] = (where, report) =>
-    recordError(where, report);
+  const reportError: ErrorTelemetry["Service"]["reportError"] = (where, report, client) =>
+    recordError(where, report, undefined, client);
 
   const reportDefect: ErrorTelemetry["Service"]["reportDefect"] = (defect) =>
     reportError("server", { kind: "defect", ...fingerprintError(defect) });

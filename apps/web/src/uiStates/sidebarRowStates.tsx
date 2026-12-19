@@ -22,7 +22,7 @@ export function threadRowProps(
     thread,
     variantAction: "settle",
     sweepAction: null,
-    snoozeWakeLabelText: null,
+    snoozedUntil: null,
     isActive: false,
     jumpLabel: null,
     project: PROJECT,
@@ -69,6 +69,7 @@ export function botState(
               active={options.active ?? false}
               onOpen={noop}
               onSettings={noop}
+              onArchive={noop}
             />
           </SidebarMenuItem>
         </SidebarMenu>

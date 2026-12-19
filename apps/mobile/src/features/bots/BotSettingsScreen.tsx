@@ -10,6 +10,7 @@ import {
 } from "@t3tools/contracts";
 import { buildTraitsTriggerDisplay } from "@t3tools/client-runtime/model-traits";
 import { createAutosave } from "@t3tools/tasks-client/bots/botAutosave";
+import { isBotArchived } from "@t3tools/tasks-client/bots/bots";
 import {
   botWriteInput,
   DEFAULT_BOT_INSTRUCTIONS,
@@ -301,6 +302,21 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
     );
   };
 
+  const unarchive = () => {
+    if (!bot) return;
+    setBusy(true);
+    void client
+      .setArchived({ agentId: id, archived: false })
+      .then(
+        () => {
+          setError(null);
+          botLists.refreshShown();
+        },
+        (cause: unknown) => setError(errorMessage(cause)),
+      )
+      .finally(() => setBusy(false));
+  };
+
   // As the composer's model control: the model, then its traits, such as the effort.
   const traits = selectedOption
     ? buildTraitsTriggerDisplay(
@@ -377,6 +393,27 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
         <Text selectable accessibilityRole="alert" className="text-sm text-danger-foreground">
           {error}
         </Text>
+      ) : null}
+      {bot && isBotArchived(bot) ? (
+        <ListSection>
+          <View className="gap-0.5 px-4 pt-3 pb-2">
+            <Text className="text-base font-t3-medium text-foreground">
+              {gt`${{ name: bot.agent.name }} is archived`}
+            </Text>
+            <Text className="text-sm text-foreground-muted">
+              {gt`It starts no new work, and its tasks wait.`}
+            </Text>
+          </View>
+          <Divider />
+          <Pressable
+            accessibilityRole="button"
+            disabled={!editable}
+            onPress={unarchive}
+            className="min-h-12 justify-center px-4 py-3 active:bg-subtle disabled:opacity-45"
+          >
+            <Text className="text-base text-primary-text">{gt`Unarchive`}</Text>
+          </Pressable>
+        </ListSection>
       ) : null}
 
       <ListSection title={gt`Appearance`}>

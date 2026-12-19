@@ -44,6 +44,7 @@ export class ProviderSignInError extends Schema.TaggedError<ProviderSignInError>
   {
     reason: Schema.Literals(["unknown_provider", "not_installed", "no_window", "terminal_failed"]),
     message: Schema.String,
+    cause: Schema.optional(Schema.Defect()),
   },
 ) {}
 
@@ -143,10 +144,11 @@ const make = Effect.gen(function* () {
       const base = { provider: name, instanceId: provider.instanceId };
       const settings = yield* settingsService.getSettings.pipe(
         Effect.mapError(
-          () =>
+          (cause) =>
             new ProviderSignInError({
               reason: "terminal_failed",
               message: "Could not read this environment's settings. Try again.",
+              cause,
             }),
         ),
       );

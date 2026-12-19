@@ -60,6 +60,16 @@ describe("fingerprintError", () => {
     expect(fingerprint).toMatchObject({ errorClass: "RangeError", module: "ChatView-Ab12Cd34.js" });
   });
 
+  it("reads Hermes release stacks", () => {
+    const fingerprint = fingerprintError(
+      withStack(
+        new TypeError("x"),
+        "TypeError: x\n    at render (address at index.android.bundle:1:123456)\n    at anonymous (native)",
+      ),
+    );
+    expect(fingerprint).toMatchObject({ errorClass: "TypeError", module: "index.android.bundle" });
+  });
+
   it("never takes a module or hash input from the message", () => {
     const fromMessage = fingerprintError(
       withStack(
@@ -101,7 +111,7 @@ describe("errorClassOf", () => {
   });
 
   it("sends anything else as other", () => {
-    // @effect-diagnostics-next-line extendsNativeError:off - an arbitrary native class is the input under test.
+    // oxlint-disable-next-line effecttsgo/extends-native-error -- an arbitrary native class is the input under test.
     class CustomerAcmeError extends Error {}
     expect(errorClassOf(new CustomerAcmeError("x"))).toBe("other");
     expect(errorClassOf({ _tag: "acme/secret-project" })).toBe("other");

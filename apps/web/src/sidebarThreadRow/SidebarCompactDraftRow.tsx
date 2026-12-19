@@ -12,7 +12,8 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from "react";
 
-import { resolveSidebarRowAccessibility } from "../components/Sidebar.logic";
+import { resolveSidebarRowAccessibility, setFileDragActive } from "../components/Sidebar.logic";
+import { makeWorkspaceFileDropHandlers } from "../components/chat/workspaceFileDrop";
 import type { ComposerThreadDraftState, DraftId, DraftSessionState } from "../composerDraftStore";
 import { contextMenuSourceOf } from "../contextMenuSource";
 import { cn } from "../lib/utils";
@@ -81,8 +82,10 @@ export const SidebarCompactDraftRow = memo(function SidebarCompactDraftRow(props
     position: { x: number; y: number },
     source: ContextMenuSource,
   ) => void;
+  /** Files dropped on the row attach to the draft, as on upstream's draft card. */
+  readonly onFileDrop: (draftId: DraftId, files: File[]) => void;
 }) {
-  const { draftId, onContextMenu, onNavigate } = props;
+  const { draftId, onContextMenu, onFileDrop, onNavigate } = props;
   const gt = useGT();
   const preview = draftPreview(props.composer, props.terminalLabel, gt);
   const accessibility = resolveSidebarRowAccessibility({
@@ -127,6 +130,13 @@ export const SidebarCompactDraftRow = memo(function SidebarCompactDraftRow(props
     }
   };
 
+  const [isFileDragOver, setIsFileDragOver] = useState(false);
+  const fileDropHandlers = makeWorkspaceFileDropHandlers({
+    setDragActive: (active) => setFileDragActive(setIsFileDragOver, active),
+    addFiles: (files) => onFileDrop(draftId, files),
+    addFolders: () => {},
+  });
+
   return (
     <li className={cn("list-none", SIDEBAR_LIST_ROW_SPACING)}>
       <div
@@ -140,10 +150,12 @@ export const SidebarCompactDraftRow = memo(function SidebarCompactDraftRow(props
           SIDEBAR_LIST_ROW,
           props.isActive
             ? SIDEBAR_LIST_ROW_ACTIVE
-            : menuOpen
+            : menuOpen || isFileDragOver
               ? "bg-sidebar-row-hover text-sidebar-foreground"
               : SIDEBAR_LIST_ROW_REST,
+          isFileDragOver && "ring-1 ring-inset ring-primary/70",
         )}
+        {...fileDropHandlers}
         onClick={() => onNavigate(draftId)}
         onContextMenu={(event) => {
           event.preventDefault();

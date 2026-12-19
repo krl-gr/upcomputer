@@ -1,7 +1,7 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import type { EnvironmentId, ScopedProjectRef, ThreadId } from "@t3tools/contracts";
 import type { BotList } from "@t3tools/tasks-client/bots/botList";
-import { addressableBots } from "@t3tools/tasks-client/bots/bots";
+import { activeBots, addressableBots } from "@t3tools/tasks-client/bots/bots";
 import {
   botTaskRunRequest,
   botTaskRunRequestStatus,
@@ -18,7 +18,7 @@ import {
 import { botMemoryContext, type Bot, type BotMemory } from "@t3tools/tasks-contracts/v1";
 
 import { scopedThreadKey } from "../../lib/scopedEntities";
-import { resolveThreadListV2RowStatus, threadHasUnseenCompletion } from "../threads/threadListV2";
+import { resolveThreadListRowStatus, threadHasUnseenCompletion } from "../threads/threadList";
 
 /** One computer's bots, or where its list stands. */
 export type BotSection =
@@ -79,8 +79,8 @@ export interface ShownBot {
 }
 
 /**
- * The bots the Chats list shows: those in the chosen project, when one is chosen, whose name
- * matches the search.
+ * The bots the Chats list shows: those not archived, in the chosen project when one is chosen,
+ * whose name matches the search.
  */
 export function shownBots(
   sections: ReadonlyArray<BotSection>,
@@ -93,7 +93,7 @@ export function shownBots(
   return sections.flatMap((section) =>
     section.state !== "ready"
       ? []
-      : section.bots
+      : activeBots(section.bots)
           .filter(
             (bot) =>
               (filter.projectRefs === null ||
@@ -118,13 +118,13 @@ export function botChatKeys(sections: ReadonlyArray<BotSection>): ReadonlySet<st
   );
 }
 
-type BotChatShell = Parameters<typeof resolveThreadListV2RowStatus>[0] &
+type BotChatShell = Parameters<typeof resolveThreadListRowStatus>[0] &
   Pick<EnvironmentThreadShell, "interactionMode" | "hasActionableProposedPlan">;
 
 /** The bot chat's status as its thread row shows it; a reply reads Completed until it is opened. */
 export function botChatStatus(chat: BotChatShell | null): BotStatusCandidate | null {
   if (!chat) return null;
-  const status = resolveThreadListV2RowStatus(chat);
+  const status = resolveThreadListRowStatus(chat);
   // A connection state is the environment's, not the bot's.
   if (status === "connecting" || status === "reconnecting" || status === "offline") return null;
   if (status !== "ready") return { kind: status, detail: null };

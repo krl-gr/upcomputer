@@ -145,6 +145,38 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("ErrorTelemetry",
     }),
   );
 
+  it.effect("tags a client error with the reporting connection's surface and OS", () =>
+    Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem;
+      const baseDir = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-error-client-" });
+      const events: Array<SentEvent> = [];
+      const report = { errorClass: "TypeError", stackHash: "0123456789abcdef" } as const;
+
+      yield* runServer(baseDir, events, (telemetry) =>
+        Effect.gen(function* () {
+          yield* telemetry.reportError(
+            "mobile",
+            { ...report, kind: "boundary" },
+            { surface: "mobile", clientOs: "Android", os: "Android" },
+          );
+          yield* telemetry.reportError(
+            "web",
+            { ...report, kind: "boundary" },
+            { surface: "desktop", clientOs: "macOS" },
+          );
+        }),
+      );
+
+      assert.deepEqual(
+        errorsOf(events).map(({ where, surface, clientOs }) => ({ where, surface, clientOs })),
+        [
+          { where: "mobile", surface: "mobile", clientOs: "Android" },
+          { where: "web", surface: "desktop", clientOs: "macOS" },
+        ],
+      );
+    }),
+  );
+
   it.effect("caps how many errors one process sends", () =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;

@@ -4,18 +4,20 @@ import {
   Column,
   DropdownMenu,
   DropdownMenuItem,
+  HorizontalDivider,
   RNHostView,
   Text,
 } from "@expo/ui/jetpack-compose";
 import { defaultMinSize, padding, size, width } from "@expo/ui/jetpack-compose/modifiers";
 import type { MenuAction } from "@react-native-menu/menu";
-import { Pressable } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
 import { resolveScaledTextRole } from "../../lib/appearancePreferences";
 
 import { useAndroidControlSizing } from "./useAndroidControlSizing";
 import { useAppearancePreferences } from "../../features/settings/appearance/AppearancePreferencesProvider";
 import type { MenuPopupProps } from "./MenuPopup";
 import { isAppSymbolName, SymbolView, type AppSymbolName } from "./AppSymbol.android";
+import { menuPopupRows } from "./menuPopupRows";
 
 // The Compose glyph host consumes touches; run the action here and keep accessibility on the row.
 function MenuIcon(props: {
@@ -88,7 +90,26 @@ export function MenuPopupItems(
           {props.title}
         </Text>
       ) : null}
-      {props.actions.map((action, index) => (
+      {menuPopupRows(props.actions).map(({ action, divider, captions }, index) => [
+        divider ? (
+          <HorizontalDivider
+            key={`divider-${action.id ?? action.title}`}
+            thickness={StyleSheet.hairlineWidth}
+            color={colors["--color-border"]}
+            modifiers={[padding(0, 4 * scale, 0, 4 * scale)]}
+          />
+        ) : null,
+        // A titled section's caption, in the menu title's style.
+        ...captions.map((sectionTitle) => (
+          <Text
+            key={`caption-${sectionTitle}-${action.id ?? action.title}`}
+            color={muted}
+            style={{ typography: "bodySmall", ...caption }}
+            modifiers={[padding(16 * scale, 8 * scale, 16 * scale, 8 * scale)]}
+          >
+            {sectionTitle}
+          </Text>
+        )),
         <DropdownMenuItem
           key={action.id ?? `${index}-${action.title}`}
           enabled={!action.attributes?.disabled}
@@ -110,6 +131,8 @@ export function MenuPopupItems(
             <Column>
               <Text
                 style={{ typography: "bodyLarge", ...body }}
+                maxLines={action.title.includes("…") ? 1 : undefined}
+                overflow={action.title.includes("…") ? "ellipsis" : undefined}
                 color={
                   action.attributes?.disabled
                     ? muted
@@ -144,8 +167,8 @@ export function MenuPopupItems(
               />
             </DropdownMenuItem.TrailingIcon>
           ) : null}
-        </DropdownMenuItem>
-      ))}
+        </DropdownMenuItem>,
+      ])}
     </>
   );
 }

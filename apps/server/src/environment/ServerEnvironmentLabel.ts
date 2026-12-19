@@ -56,10 +56,11 @@ function parseMachineInfoValue(raw: string, key: string): string | null {
       continue;
     }
     const value = trimmed.slice(key.length + 1).trim();
-    if (
-      (value.startsWith('"') && value.endsWith('"')) ||
-      (value.startsWith("'") && value.endsWith("'"))
-    ) {
+    if (value.startsWith('"') && value.endsWith('"')) {
+      // systemd writes double-quoted values with \", \\, \` and \$ escaped.
+      return normalizeLabel(value.slice(1, -1).replace(/\\(["\\`$])/g, "$1"));
+    }
+    if (value.startsWith("'") && value.endsWith("'")) {
       return normalizeLabel(value.slice(1, -1));
     }
     return normalizeLabel(value);
@@ -199,6 +200,13 @@ const labelOverride = Config.String("T3CODE_ENVIRONMENT_LABEL").pipe(
   Config.map(Option.flatMap((label) => Option.fromNullishOr(normalizeLabel(label)))),
 );
 
+const GUID_HOSTNAME = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const PLATFORM_LABELS: Partial<Record<string, string>> = {
+  darwin: "Mac",
+  linux: "Linux computer",
+  win32: "Windows PC",
+};
+
 export const resolveServerEnvironmentLabel = Effect.fn("resolveServerEnvironmentLabel")(function* (
   input: ResolveServerEnvironmentLabelInput,
 ) {
@@ -213,6 +221,10 @@ export const resolveServerEnvironmentLabel = Effect.fn("resolveServerEnvironment
   }
 
   const hostname = normalizeLabel(yield* HostProcess.Hostname);
+  // UpComputer: Windows Sandbox and some cloud VMs name the machine with a GUID, which reads as an id.
+  if (hostname && GUID_HOSTNAME.test(hostname)) {
+    return PLATFORM_LABELS[yield* HostProcess.Platform] ?? hostname;
+  }
   if (hostname) {
     // WSL inherits the Windows hostname, so qualify it to tell the two environments apart.
     if (yield* isWsl()) {

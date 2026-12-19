@@ -18,7 +18,7 @@ import { useServerConfigs } from "../../../state/entities";
 import { threadListEnvironmentsAtom } from "../../../state/presentation";
 import type { WorkspaceEnvironment } from "../../../state/workspaceModel";
 import { chatsBotEnvironmentIds, useBotSections } from "../../bots/botsData";
-import type { ThreadListV2ListItem } from "../../threads/threadListV2";
+import type { ThreadListRowItem } from "../../threads/threadList";
 import type { HomeListFilterMenuEnvironment } from "../home-list-filter-menu";
 import { sortHomeProjectScopes, type HomeProjectScope } from "../homeThreadList";
 import { ChatsSidebarGroups } from "./ChatsSidebarGroups";
@@ -56,7 +56,7 @@ export interface ChatsSidebarHomeProps {
 
 export interface ChatsSidebarListInput {
   /** The upstream thread list, regrouped into the desktop sidebar's groups. */
-  readonly items: ReadonlyArray<ThreadListV2ListItem>;
+  readonly items: ReadonlyArray<ThreadListRowItem>;
   /** HomeScreen's empty-list title, for the open Threads group when nothing is listed. */
   readonly emptyThreadsHint: string;
   readonly projectScopes: ReadonlyArray<HomeProjectScope>;
@@ -143,6 +143,7 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
                   icon: "compose-note",
                   label: gt`New thread`,
                   onPress: () => void newThreadWithoutProject(),
+                  track: "new_thread",
                 }
               : undefined
           }
@@ -156,7 +157,7 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
         </View>
       );
     }
-    if (item.type !== "v2-thread") return null;
+    if (item.type !== "list-thread") return null;
     const thread = item.item.thread;
     const bots = botsByEnvironment.get(thread.environmentId);
     return (

@@ -2,7 +2,6 @@ import {
   type BackgroundNotice,
   type DesktopUpdateState,
   EnvironmentId,
-  PROVIDER_DISPLAY_NAMES,
   ProviderDriverKind,
   ProviderInstanceId,
   type ServerProvider,
@@ -100,9 +99,7 @@ vi.mock("../components/sidebar/useUpdateEverything", async (importOriginal) => {
                 {
                   environmentId: "environment-ui-states" as EnvironmentId,
                   label: "This Mac",
-                  providers: source.providers.map(
-                    (provider) => PROVIDER_DISPLAY_NAMES[provider.driver] ?? provider.driver,
-                  ),
+                  candidates: source.providers.map((provider) => ({ driver: provider.driver })),
                 },
               ],
         skipped: [],
@@ -435,6 +432,16 @@ const APP_UPDATE_STATES_2: ReadonlyArray<UiState> = [
   bell("nightly: Release notes opens the notes", { update: NIGHTLY }),
   bell("nightly ready to install", {
     update: { ...NIGHTLY, status: "downloaded", downloadedVersion: NIGHTLY.availableVersion },
+  }),
+  bell("a Nightly build on the Stable track: info note, Stable downloads below", {
+    update: {
+      ...IDLE,
+      currentVersion: "0.0.43-nightly.20261217.789",
+      status: "error",
+      errorContext: "check",
+      message: "English text from the desktop",
+      trackMismatch: { buildChannel: "nightly" },
+    },
   }),
 ];
 

@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off globalConsole:off - A plain file check that CI and upstream syncs run.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-console -- A plain file check that CI and upstream syncs run.
 /**
  * Fails when the Up.computer identity or copy regressed to upstream's T3 values, typically after a
  * merge from upstream. After every sync run `node scripts/apply-branding.ts`, then this check, and

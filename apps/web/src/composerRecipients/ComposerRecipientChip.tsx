@@ -1,4 +1,5 @@
 import { NodeViewWrapper } from "@tiptap/react";
+import { useMessages } from "gt-react";
 import { use } from "react";
 
 import { ComposerContextActionsContext } from "../components/composerContextActions";
@@ -13,6 +14,7 @@ import { findComposerRecipientChip } from "@t3tools/tasks-client/composerRecipie
  */
 export function useComposerRecipientChipNode(path: string, className: string) {
   const actions = use(ComposerContextActionsContext);
+  const m = useMessages();
   const recipients = useProductComposerRecipients(actions.environmentId, actions.threadId ?? null);
   const recipient = findComposerRecipientChip(recipients, path);
   if (recipient === undefined) return null;
@@ -23,7 +25,7 @@ export function useComposerRecipientChipNode(path: string, className: string) {
         kind="neutral"
         icon={Icon ? <Icon className="size-[1em] shrink-0" /> : null}
         label={recipient.name}
-        tooltip={recipient.description}
+        tooltip={m(recipient.description)}
         contentEditable={false}
         spellCheck={false}
       />

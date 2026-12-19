@@ -1,5 +1,6 @@
 import * as Cause from "effect/Cause";
 import * as Config from "effect/Config";
+import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Option from "effect/Option";
@@ -262,7 +263,7 @@ const startLocalBackend = Effect.gen(function* () {
   // A backend started while another server holds this home's lock can only exit with code 78.
   if (
     !(settings.wslOnly && settings.wslBackendEnabled) &&
-    !(yield* DesktopHomeOwner.awaitHomeOwnershipRelease())
+    !(yield* DesktopHomeOwner.awaitHomeAvailable())
   ) {
     const owner = yield* DesktopHomeOwner.readLiveHomeOwner();
     yield* logBootstrapWarning("bootstrap found another server owning the Up.computer home", {
@@ -270,7 +271,7 @@ const startLocalBackend = Effect.gen(function* () {
     });
     yield* (yield* ElectronDialog.ElectronDialog).showErrorBox(
       m(msg("This Up.computer home is unavailable")),
-      DesktopHomeOwner.homeOwnedMessage(owner),
+      DesktopHomeOwner.homeOwnedMessage(owner, environment.baseDir),
     );
     yield* (yield* ElectronApp.ElectronApp).quit;
     return false;
@@ -446,7 +447,16 @@ const startup = Effect.gen(function* () {
 
   yield* appIdentity.configure;
   yield* lifecycle.register;
-  yield* clerk.configure;
+  const languageReady = yield* Deferred.make<void>();
+  const lifecycleContext =
+    yield* Effect.context<DesktopLifecycle.DesktopLifecycleRuntimeServices>();
+  yield* clerk.configure({
+    relaunch: (reason, execPath, reportFailure) =>
+      lifecycle
+        .relaunch(reason, { execPath, reportFailure })
+        .pipe(Effect.provideContext(lifecycleContext)),
+    awaitLanguageReady: Deferred.await(languageReady),
+  });
 
   yield* electronApp.whenReady.pipe(
     Effect.withSpan("desktop.electron.whenReady"),
@@ -454,6 +464,10 @@ const startup = Effect.gen(function* () {
   );
   yield* logStartupInfo("app ready");
   if (environment.platform === "linux") {
+    // Chromium sets this while starting GTK, and GTK apps that our processes start would
+    // inherit it and stay invisible to AT-SPI, so Computer Use could not find them.
+    const hostEnvironment = yield* HostProcess.Environment;
+    delete hostEnvironment.NO_AT_BRIDGE;
     const selectedBackend = yield* safeStorage.selectedStorageBackend;
     yield* logStartupInfo("safe storage ready", {
       backend: Option.getOrElse(selectedBackend, () => "unknown"),
@@ -474,7 +488,9 @@ const startup = Effect.gen(function* () {
   );
   yield* previewPasskeys.configure;
   yield* Fiber.join(frontendStarted);
-  yield* applicationMenu.configure;
+  yield* applicationMenu.configure.pipe(
+    Effect.ensuring(Deferred.succeed(languageReady, undefined)),
+  );
   // Portal identity is prepared pre-ready; MIME helpers must not gate the backend or window.
   yield* linuxUrlHandler.register.pipe(Effect.forkScoped);
   yield* bootstrap(backendStarted).pipe(

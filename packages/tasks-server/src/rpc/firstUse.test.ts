@@ -88,8 +88,9 @@ it.effect("a task or agent made in the app is a first use; editing an agent is n
       { event: "app.first_agent_created", properties: { via: "app" } },
     ]);
   }).pipe(
-    Effect.provide(Layer.mergeAll(rpcHandlers[0]!, ...rpcHandlers.slice(1))),
-    Effect.provide(layer),
+    Effect.provide(
+      Layer.mergeAll(rpcHandlers[0]!, ...rpcHandlers.slice(1)).pipe(Layer.provideMerge(layer)),
+    ),
     Effect.scoped,
   ),
 );

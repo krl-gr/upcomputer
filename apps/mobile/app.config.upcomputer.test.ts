@@ -1,3 +1,5 @@
+import * as NodeFS from "node:fs";
+
 import { afterEach, expect, it, vi } from "vite-plus/test";
 
 // Keep config parsing independent of local env files and build credentials.
@@ -31,21 +33,29 @@ async function loadConfig(variant: string | undefined) {
 }
 
 // iOS and Android both carry Up.computer's identity; the Android package matches the iOS bundle id.
-// Dev and preview builds keep the disc on their own background, so they stand apart on a phone.
+// Dev and preview builds are a coloured send button with a white arrow, so they stand apart on a phone.
 it.each([
-  [undefined, "computer.up.upcomputer.mobile", "upcomputer", "Up.computer", ""],
-  ["development", "computer.up.upcomputer.mobile.dev", "upcomputer-dev", "Up.computer Dev", "-dev"],
+  [undefined, "computer.up.upcomputer.mobile", "upcomputer", "Up.computer", "", ""],
+  [
+    "development",
+    "computer.up.upcomputer.mobile.dev",
+    "upcomputer-dev",
+    "Up.computer Dev",
+    "-dev",
+    "-white",
+  ],
   [
     "preview",
     "computer.up.upcomputer.mobile.preview",
     "upcomputer-preview",
     "Up.computer Preview",
     "-preview",
+    "-white",
   ],
-  ["production", "computer.up.upcomputer.mobile", "upcomputer", "Up.computer", ""],
+  ["production", "computer.up.upcomputer.mobile", "upcomputer", "Up.computer", "", ""],
 ])(
   "uses the Up.computer identity for APP_VARIANT=%j",
-  async (value, identifier, scheme, name, art) => {
+  async (value, identifier, scheme, name, art, arrow) => {
     const config = await loadConfig(value);
     expect(config.ios?.bundleIdentifier).toBe(identifier);
     expect(config.scheme).toBe(scheme);
@@ -79,20 +89,48 @@ it.each([
     expect(config.android?.package).toBe(identifier);
     // App links wait for our domain's assetlinks.json.
     expect(config.android?.intentFilters).toBeUndefined();
-    expect(config.android?.adaptiveIcon).toMatchObject({
-      foregroundImage: "./assets/upcomputer/android-icon-foreground.png",
+    const launcherLayers = {
+      foregroundImage: `./assets/upcomputer/android-icon-foreground${arrow}.png`,
       backgroundImage: `./assets/upcomputer/android-icon-background${art}.png`,
+    };
+    expect(config.android?.adaptiveIcon).toMatchObject({
+      ...launcherLayers,
       monochromeImage: "./assets/upcomputer/android-icon-monochrome.png",
+    });
+    expect(pluginOptions("expo-quick-actions")?.androidIcons).toMatchObject({
+      shortcut_icon: launcherLayers,
     });
     expect(pluginOptions("expo-notifications")?.icon).toBe(
       "./assets/upcomputer/android-notification-icon.png",
     );
+    // The Android splash is the arrow in the variant's colour, and the name as the branding image.
     expect(pluginOptions("expo-splash-screen")?.android).toMatchObject({
+      backgroundColor: "#FCFCFC",
       image: `./assets/upcomputer/android-splash-icon${art}.png`,
+      dark: {
+        backgroundColor: "#0A0A0A",
+        image: `./assets/upcomputer/android-splash-icon${art || "-dark"}.png`,
+      },
     });
-    // Upstream's artwork lives in assets/android-*; ours in assets/upcomputer/.
+    const pluginNames = config.plugins?.map((plugin) =>
+      Array.isArray(plugin) ? plugin[0] : plugin,
+    );
+    // It must come before expo-splash-screen, which rewrites the splash style.
+    expect(pluginNames?.indexOf("./plugins/withUpcomputerAndroidSplashBranding.cjs")).toBe(
+      (pluginNames?.indexOf("expo-splash-screen") ?? 0) - 1,
+    );
+    const ourAssets = JSON.stringify(config).match(/\.\/assets\/upcomputer\/[^"]+/g) ?? [];
+    expect(
+      ourAssets.filter((asset) => !NodeFS.existsSync(new URL(asset, import.meta.url))),
+    ).toEqual([]);
+    expect(pluginOptions("expo-splash-screen")?.ios).toMatchObject({
+      image: "./assets/upcomputer/ios-splash.png",
+      dark: { image: "./assets/upcomputer/ios-splash.png" },
+    });
+    // Upstream's artwork lives in assets/android-*, assets/splash/ (the 3D "T3" launch image)
+    // and assets/welcome-motion/; ours in assets/upcomputer/.
     expect(JSON.stringify(config)).not.toMatch(
-      /t3\.codes|t3tools|pingdotgg|u\.expo\.dev|ARK85ZXQ4Z|T3 Code|\.icon"|assets\/android-/,
+      /t3\.codes|t3tools|pingdotgg|u\.expo\.dev|ARK85ZXQ4Z|T3 Code|\.icon"|assets\/(?:android-|splash\/|welcome)/,
     );
   },
 );

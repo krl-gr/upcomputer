@@ -29,6 +29,7 @@ describe("LazyMarkdownEditor chunk failure handling", () => {
         title: "Description",
         defaultOpen: false,
         contentReady: ready,
+        // oxlint-disable-next-line react/no-children-prop -- a .ts test without JSX; the section's props require children.
         children: createElement(LazyMarkdownEditor, {
           value: "Existing markdown",
           ariaLabel: "Task description",

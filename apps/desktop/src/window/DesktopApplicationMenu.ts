@@ -4,7 +4,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
-import type { DesktopUpdateChannel } from "@t3tools/contracts";
+import { desktopDownloadPage } from "@t3tools/shared/cliRelease";
 import * as Electron from "electron";
 import { msg } from "gt-i18n";
 
@@ -78,16 +78,32 @@ const runMainContentsCommand = Effect.fn("desktop.menu.runMainContentsCommand")(
   yield* desktopWindow.runMainContentsCommand(command);
 });
 
-const trackLabel = (channel: DesktopUpdateChannel) =>
-  channel === "nightly"
-    ? m(msg({ context: "release track" })`Nightly`)
-    : m(msg({ context: "release track" })`Stable`);
-
 const checkForUpdatesFromMenu = Effect.gen(function* () {
   const updates = yield* DesktopUpdates.DesktopUpdates;
   const electronDialog = yield* ElectronDialog.ElectronDialog;
-  const result = yield* updates.check("menu");
-  const updateState = result.state;
+  let updateState = (yield* updates.check("menu")).state;
+  while (updateState.status === "downloaded") {
+    const version = updateState.downloadedVersion ?? updateState.availableVersion;
+    const { response } = yield* electronDialog.showMessageBox({
+      type: "info",
+      title: m(msg("Update ready")),
+      message:
+        version === null
+          ? m(msg("A new version of Up.computer is ready to install."))
+          : m(msg`Up.computer ${{ version }} is ready to install.`),
+      detail: m(
+        msg("Up.computer will restart to install it. Any running tasks will be interrupted."),
+      ),
+      buttons: [m(msg({ context: "button, restarts the app" })`Restart`), m(msg("Later"))],
+      defaultId: 0,
+      cancelId: 1,
+    });
+    if (response !== 0) return;
+    if (version === null) return yield* updates.install.pipe(Effect.asVoid);
+    const result = yield* updates.installPrepared(version);
+    if (result.accepted || result.state.downloadedVersion === version) return;
+    updateState = result.state;
+  }
 
   if (updateState.status === "up-to-date") {
     yield* electronDialog.showMessageBox({
@@ -98,6 +114,24 @@ const checkForUpdatesFromMenu = Effect.gen(function* () {
       ),
       buttons: [m(msg("OK"))],
     });
+  } else if (updateState.status === "manual" && updateState.availableVersion) {
+    const { response } = yield* electronDialog.showMessageBox({
+      type: "info",
+      title: m(msg("Manual update required")),
+      message: m(msg`Up.computer ${{ version: updateState.availableVersion }} is available.`),
+      detail: m(
+        msg(
+          "This copy can’t install updates. Run the AppImage directly or install the .deb on Ubuntu or Debian.",
+        ),
+      ),
+      buttons: [m(msg("Open downloads")), m(msg("Later"))],
+      defaultId: 0,
+      cancelId: 1,
+    });
+    if (response === 0) {
+      const shell = yield* ElectronShell.ElectronShell;
+      yield* shell.openExternal(desktopDownloadPage(updateState.channel));
+    }
   } else if (updateState.status === "available") {
     const { response } = yield* electronDialog.showMessageBox({
       type: "info",
@@ -124,23 +158,6 @@ const checkForUpdatesFromMenu = Effect.gen(function* () {
             ),
       buttons: [m(msg("OK"))],
     });
-  } else if (updateState.status === "downloaded") {
-    const version = updateState.downloadedVersion ?? updateState.availableVersion;
-    const { response } = yield* electronDialog.showMessageBox({
-      type: "info",
-      title: m(msg("Update ready")),
-      message:
-        version === null
-          ? m(msg("A new version of Up.computer is ready to install."))
-          : m(msg`Up.computer ${{ version }} is ready to install.`),
-      detail: m(
-        msg("Up.computer will restart to install it. Any running tasks will be interrupted."),
-      ),
-      buttons: [m(msg({ context: "button, restarts the app" })`Restart`), m(msg("Later"))],
-      defaultId: 0,
-      cancelId: 1,
-    });
-    if (response === 0) yield* updates.install;
   } else if (updateState.status === "error" && updateState.trackMismatch !== undefined) {
     yield* showUpcomputerTrackDownloadDialog(
       updateState.channel,
@@ -151,12 +168,7 @@ const checkForUpdatesFromMenu = Effect.gen(function* () {
       type: "warning",
       title: m(msg("Update check failed")),
       message: m(msg("Could not check for updates.")),
-      detail:
-        updateState.trackMismatch !== undefined
-          ? m(
-              msg`This ${{ build: trackLabel(updateState.trackMismatch.buildChannel) }} build can't update from the ${{ saved: trackLabel(updateState.channel) }} track on its own. Switch the update track back to ${{ build: trackLabel(updateState.trackMismatch.buildChannel) }}, or use Review beside Update track to retry the switch to ${{ saved: trackLabel(updateState.channel) }}.`,
-            )
-          : (updateState.message ?? m(msg("An unknown error occurred. Please try again later."))),
+      detail: updateState.message ?? m(msg("An unknown error occurred. Please try again later.")),
       buttons: [m(msg("OK"))],
     });
   }
@@ -452,13 +464,20 @@ export const make = Effect.gen(function* () {
         role: "windowMenu",
         label: m(msg({ context: "menu bar title" })`Window`),
         submenu: [
-          { role: "minimize", label: m(msg({ context: "Window menu item" })`Minimize`) },
-          {
-            role: "zoom",
-            label: m(msg({ context: "Window menu item, resizes the window" })`Zoom`),
-          },
+          // The minimize role registers Ctrl+M off macOS, taking it from user keybindings.
+          environment.platform === "darwin"
+            ? { role: "minimize", label: m(msg({ context: "Window menu item" })`Minimize`) }
+            : {
+                label: m(msg({ context: "Window menu item" })`Minimize`),
+                click: (_item, window) => window?.minimize(),
+              },
+          // Electron's zoom role does nothing off macOS.
           ...(environment.platform === "darwin"
             ? [
+                {
+                  role: "zoom" as const,
+                  label: m(msg({ context: "Window menu item, resizes the window" })`Zoom`),
+                },
                 { type: "separator" as const },
                 { role: "front" as const, label: m(msg("Bring All to Front")) },
               ]

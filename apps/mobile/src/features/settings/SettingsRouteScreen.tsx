@@ -16,7 +16,7 @@ import {
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { useAuth, useUser } from "@clerk/expo";
-import { useNavigation, useNavigationState } from "@react-navigation/native";
+import { useNavigationState } from "@react-navigation/native";
 import { use, type ComponentProps } from "react";
 import { Platform, View } from "react-native";
 import { useNativeColumnLayoutMetrics } from "../../native/native-layout-metrics";
@@ -35,6 +35,8 @@ import { useSettingsEnvironmentFilter } from "./settings-environment-filter";
 import { filterSettingsSections } from "./settings-search";
 import { usePaneRole } from "../../components/ui/Pane";
 import { useGT, useMessages } from "gt-react-native";
+import { openAccount } from "../layout/account-presentation";
+import { workspaceTabTrack } from "../observability/uiAnalytics";
 
 export function SettingsRouteScreen() {
   const list = useSettingsListPlacement();
@@ -113,7 +115,6 @@ interface SettingsListSection {
 
 function ConfiguredSettingsRouteScreen() {
   const gt = useGT();
-  const navigation = useNavigation();
   const { isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
   const { user } = useUser();
   const { savedConnectionsById } = useSavedRemoteConnections();
@@ -132,7 +133,8 @@ function ConfiguredSettingsRouteScreen() {
           label: gt`Up.computer account`,
           value: accountLabel,
           disabled: !isLoaded,
-          onPress: () => navigation.navigate("SettingsAuth"),
+          onPress: openAccount,
+          track: "settings.account",
         },
         environmentsRow(gt`Environments`, Object.keys(savedConnectionsById).length),
         {
@@ -315,5 +317,6 @@ function useOverflowRows(): SettingsListRow[] {
     icon: NAVIGATION_TAB_ICONS[tab],
     label: m(WORKSPACE_TAB_LABELS[tab]),
     onPress: () => selectTab(tab),
+    track: workspaceTabTrack(tab),
   }));
 }

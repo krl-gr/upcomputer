@@ -206,6 +206,12 @@ export interface TasksViewProps {
   readonly floatingControls?: boolean;
   /** The thread beside a right-panel surface, whose panel opens the output's file links. */
   readonly filePanelRef?: ScopedThreadRef;
+  /** A task opens as a side-panel tab of its own, not over the list. */
+  readonly onOpenTaskTab?: (task: { readonly key: string; readonly title?: string }) => void;
+  /** "Open all" on a status group's header. */
+  readonly onOpenGroup?: (group: TaskStatusGroup<ScopedTaskListItem>) => void;
+  /** The view is one task's own tab: no list and no Back. Told the task's title, for the tab. */
+  readonly onTaskTabTitle?: (title: string) => void;
 }
 
 function emptyForm(project?: TasksWebProject): TaskFormState {
@@ -247,7 +253,8 @@ type TitleDraftState =
 /**
  * Full wrapping task title at the top of the detail main column, editable in
  * place. Holds the draft while focused so remote refreshes cannot clobber
- * active typing, and drops a failed save cleanly.
+ * active typing, and drops a failed save cleanly. 20 px: one step above the
+ * "##" heading task outputs use, so the title stays the biggest text of a task.
  */
 function DetailTitleHeading(props: {
   readonly value: string;
@@ -269,7 +276,7 @@ function DetailTitleHeading(props: {
 
   if (!props.canEdit) {
     return (
-      <h2 className="mb-2 break-words px-2 py-0.5 text-lg font-semibold leading-snug text-foreground">
+      <h2 className="mb-2 break-words px-2 py-0.5 text-xl font-semibold leading-snug text-foreground">
         {props.value}
       </h2>
     );
@@ -305,7 +312,7 @@ function DetailTitleHeading(props: {
       disabled={props.disabled}
       aria-label={gt`Task title`}
       placeholder={gt`Task title…`}
-      className="field-sizing-content mb-2 block w-full resize-none overflow-hidden rounded-md bg-transparent px-2 py-0.5 text-lg font-semibold leading-snug text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:bg-accent/50 focus:bg-accent/50 focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-60"
+      className="field-sizing-content mb-2 block w-full resize-none overflow-hidden rounded-md bg-transparent px-2 py-0.5 text-xl font-semibold leading-snug text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:bg-accent/50 focus:bg-accent/50 focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-60"
       onFocus={() => {
         cancelledRef.current = false;
         setDraft({ kind: "editing", text: value, dirty: false });
@@ -563,11 +570,16 @@ export function TasksView(props: TasksViewProps) {
     if (props.initialSelectedTaskKey) setCreateModeOpen(false);
   }, [props.initialSelectedTaskKey]);
   const selectTaskKey = useCallback(
-    (taskKey: string | null) => {
-      setSelectedTaskKey(taskKey);
-      props.onSelectedTaskKeyChange?.(taskKey);
+    (key: string | null) => {
+      if (key !== null && props.onOpenTaskTab) {
+        const title = props.tasks.find((task) => taskKey(task) === key)?.title;
+        props.onOpenTaskTab(title === undefined ? { key } : { key, title });
+        return;
+      }
+      setSelectedTaskKey(key);
+      props.onSelectedTaskKeyChange?.(key);
     },
-    [props.onSelectedTaskKeyChange],
+    [props.onSelectedTaskKeyChange, props.onOpenTaskTab, props.tasks],
   );
   const selectedProject = props.projects.find(
     (project) => projectKey(project) === selectedProjectKey(form),
@@ -577,6 +589,12 @@ export function TasksView(props: TasksViewProps) {
       props.tasks.find((task) => taskKey(task) === selectedTaskKey) ??
       null)
     : null;
+  const selectedTaskTitle = selectedTask?.title;
+  const { onTaskTabTitle } = props;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the tab strip reads a task tab's title from the tab titles store, outside React
+  useEffect(() => {
+    if (selectedTaskTitle !== undefined) onTaskTabTitle?.(selectedTaskTitle);
+  }, [selectedTaskTitle, onTaskTabTitle]);
   // List rows can leave out the text; details show it once their own read has it.
   const selectedTaskText = selectedTask === null ? null : scopedTaskWithText(selectedTask);
   const hasSelectedTaskOutput = Boolean(selectedTaskText?.output?.trim());
@@ -880,11 +898,13 @@ export function TasksView(props: TasksViewProps) {
 
   const openTask = useCallback(
     (task: ScopedTaskRow, status = ALL_FILTER) => {
-      setFetchedTask(scopedTaskWithText(task));
-      setRunFilter(status);
+      if (!props.onOpenTaskTab) {
+        setFetchedTask(scopedTaskWithText(task));
+        setRunFilter(status);
+      }
       selectTaskKey(taskKey(task));
     },
-    [selectTaskKey],
+    [selectTaskKey, props.onOpenTaskTab],
   );
 
   useEffect(() => {
@@ -1260,6 +1280,66 @@ export function TasksView(props: TasksViewProps) {
     ? "flex min-w-0 flex-1 flex-col"
     : "flex min-h-0 min-w-0 flex-1 gap-5";
 
+  // A task's own tab has no header: the tab shows the title, and the actions sit under Details.
+  const taskTab = props.onTaskTabTitle !== undefined;
+  const taskActionsMenu = selectedTask ? (
+    <Menu>
+      <MenuTrigger
+        render={
+          taskTab ? (
+            <Button size="icon-xs" variant="ghost-muted" aria-label={gt`More actions`} />
+          ) : (
+            <Button size="icon-sm" variant="outline" aria-label={gt`More actions`} />
+          )
+        }
+      >
+        <MoreHorizontalIcon />
+      </MenuTrigger>
+      <MenuPopup align="end">
+        <MenuItem
+          onClick={() => {
+            void writeTextToClipboard(selectedTask.id).then(
+              (copied) => {
+                if (copied) toastManager.add({ type: "success", title: gt`Task ID copied` });
+              },
+              () =>
+                toastManager.add({
+                  type: "error",
+                  title: gt`Could not copy task ID`,
+                }),
+            );
+          }}
+        >
+          {gt`Copy task ID`}
+        </MenuItem>
+        {selectedTask.kind !== "routine" &&
+        props.canMutateEnvironment(selectedTask.environmentId) ? (
+          <MenuItem
+            disabled={updatingField === "audience"}
+            onClick={() => {
+              const task = selectedTask;
+              const audience = task.audience === "agent" ? "person" : "agent";
+              void updateTaskInline(task, "audience", { audience }).then((moved) => {
+                if (!moved) return;
+                toastAudienceMoved(
+                  audience,
+                  task.title,
+                  () =>
+                    audience === "person"
+                      ? props.onOpenInPlanner?.(task.environmentId, task.id)
+                      : selectTaskKey(taskKey(task)),
+                  gt,
+                );
+              });
+            }}
+          >
+            {selectedTask.audience === "agent" ? gt`Move to my planner` : gt`Move to workers`}
+          </MenuItem>
+        ) : null}
+      </MenuPopup>
+    </Menu>
+  ) : null;
+
   return (
     <WorkspaceViewLayout
       variant={props.layout}
@@ -1271,7 +1351,7 @@ export function TasksView(props: TasksViewProps) {
           : { switches: props.viewSwitch })}
       action={
         selectedTask
-          ? props.canMutateEnvironment(selectedTask.environmentId)
+          ? !taskTab && props.canMutateEnvironment(selectedTask.environmentId)
             ? {
                 ariaLabel: selectedTask.archivedAt ? gt`Unarchive task` : gt`Archive task`,
                 track: selectedTask.archivedAt ? "tasks.unarchive" : "tasks.archive",
@@ -1306,7 +1386,7 @@ export function TasksView(props: TasksViewProps) {
               : undefined
       }
       leadingAction={
-        selectedTask || createModeOpen
+        (selectedTask && !taskTab) || createModeOpen
           ? {
               ariaLabel: selectedTask ? gt`Back to tasks` : gt`Cancel task creation`,
               track: selectedTask ? "tasks.back" : "tasks.create_cancel",
@@ -1321,7 +1401,7 @@ export function TasksView(props: TasksViewProps) {
           : undefined
       }
       toolbar={
-        selectedTask ? (
+        selectedTask && taskTab ? undefined : selectedTask ? (
           <>
             <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
               {selectedTask.title}
@@ -1331,58 +1411,7 @@ export function TasksView(props: TasksViewProps) {
                 {gt({ context: "status of an archived task" })`Archived`}
               </span>
             ) : null}
-            <Menu>
-              <MenuTrigger
-                render={<Button size="icon-sm" variant="outline" aria-label={gt`More actions`} />}
-              >
-                <MoreHorizontalIcon />
-              </MenuTrigger>
-              <MenuPopup align="end">
-                <MenuItem
-                  onClick={() => {
-                    void writeTextToClipboard(selectedTask.id).then(
-                      (copied) => {
-                        if (copied)
-                          toastManager.add({ type: "success", title: gt`Task ID copied` });
-                      },
-                      () =>
-                        toastManager.add({
-                          type: "error",
-                          title: gt`Could not copy task ID`,
-                        }),
-                    );
-                  }}
-                >
-                  {gt`Copy task ID`}
-                </MenuItem>
-                {selectedTask.kind !== "routine" &&
-                props.canMutateEnvironment(selectedTask.environmentId) ? (
-                  <MenuItem
-                    disabled={updatingField === "audience"}
-                    onClick={() => {
-                      const task = selectedTask;
-                      const audience = task.audience === "agent" ? "person" : "agent";
-                      void updateTaskInline(task, "audience", { audience }).then((moved) => {
-                        if (!moved) return;
-                        toastAudienceMoved(
-                          audience,
-                          task.title,
-                          () =>
-                            audience === "person"
-                              ? props.onOpenInPlanner?.(task.environmentId, task.id)
-                              : selectTaskKey(taskKey(task)),
-                          gt,
-                        );
-                      });
-                    }}
-                  >
-                    {selectedTask.audience === "agent"
-                      ? gt`Move to my planner`
-                      : gt`Move to workers`}
-                  </MenuItem>
-                ) : null}
-              </MenuPopup>
-            </Menu>
+            {taskActionsMenu}
           </>
         ) : createModeOpen ? undefined : (
           <>
@@ -1646,6 +1675,29 @@ export function TasksView(props: TasksViewProps) {
                     </DetailSidebarRow>
                   ) : null}
                 </dl>
+                {taskTab ? (
+                  <div
+                    className="flex min-h-8 items-center justify-end gap-1 px-px"
+                    data-task-tab-actions=""
+                  >
+                    {taskActionsMenu}
+                    {props.canMutateEnvironment(selectedTask.environmentId) ? (
+                      <Button
+                        size="xs"
+                        variant="ghost-muted"
+                        data-track={selectedTask.archivedAt ? "tasks.unarchive" : "tasks.archive"}
+                        disabled={updatingField === "archive"}
+                        onClick={() =>
+                          void setTaskArchived(selectedTask, selectedTask.archivedAt === null)
+                        }
+                      >
+                        {selectedTask.archivedAt
+                          ? gt({ context: "button that unarchives a task" })`Unarchive`
+                          : gt({ context: "button that archives a task" })`Archive`}
+                      </Button>
+                    ) : null}
+                  </div>
+                ) : null}
               </DetailSidebarSection>
               <DetailSidebarSection
                 title={gt({ context: "noun: a task's worker runs" })`Runs`}
@@ -1729,6 +1781,10 @@ export function TasksView(props: TasksViewProps) {
             </DetailColumn>
           </div>
         </div>
+      ) : props.onTaskTabTitle ? (
+        <p className="py-6 text-center text-sm text-muted-foreground">
+          {m(detailError) ?? gt`Loading task…`}
+        </p>
       ) : createModeOpen ? (
         <div className={detailOuterClass}>
           <div className={detailInnerClass}>
@@ -1921,6 +1977,9 @@ export function TasksView(props: TasksViewProps) {
                           key={group.key}
                           group={group}
                           onOpenChange={(open) => setGroupOpen(group, open)}
+                          onOpenAll={
+                            props.onOpenGroup ? () => props.onOpenGroup?.(group) : undefined
+                          }
                         >
                           {groupRows(group).map(renderCard)}
                           {groupShowMore(group, false)}

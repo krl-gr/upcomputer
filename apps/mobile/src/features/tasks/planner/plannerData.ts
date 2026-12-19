@@ -8,11 +8,10 @@ import {
   type PlannerWriteFailure,
 } from "@t3tools/tasks-client/planner/plannerStore";
 import type { TasksWebAvailability } from "@t3tools/tasks-client/rpc";
-import { msg } from "gt-react-native";
+import { getMessages, msg } from "gt-react-native";
 import { useEffect, useSyncExternalStore } from "react";
 import { Alert } from "react-native";
 
-import { m } from "../../../i18n/messages";
 import {
   readTasksAccess,
   readTasksClient,
@@ -55,7 +54,10 @@ export function plannerStoreFor(environmentId: EnvironmentId): PlannerStore {
         access: readTasksAccess(environmentId),
       },
       {
-        onError: (failure, error) => Alert.alert(m(FAILURE_TITLES[failure]), errorMessage(error)),
+        onError: (failure, error) =>
+          void getMessages().then((m) =>
+            Alert.alert(m(FAILURE_TITLES[failure]), errorMessage(error)),
+          ),
       },
     );
     stores.set(environmentId, store);

@@ -5,6 +5,7 @@ import {
   ListTodoIcon,
   MessageSquareTextIcon,
   RepeatIcon,
+  SquareCheckIcon,
   UserIcon,
 } from "lucide-react";
 import { msg } from "gt-react";
@@ -14,12 +15,14 @@ import { msg } from "gt-react";
 // may reach web state at module load. The UI below loads on first render.
 import {
   defineExperimentalWebFeature,
+  type ExperimentalWebArchiveSectionProps,
   type ExperimentalWebNotificationCardProps,
   type ExperimentalWebThreadAccessoryProps,
   type ExperimentalWebThreadRowAccessoryProps,
 } from "../../../apps/web/src/product/WebFeature.ts";
 import { TasksWebRpcGroup } from "@t3tools/tasks-client/rpc";
 import { RememberedBotChatsHold } from "./bots/rememberedBotChats.ts";
+import { subscribeTaskTabTitles, TASK_TAB_FAMILY, taskTabTitle } from "./ui/taskTabTitles.ts";
 
 const LazyNavigationRunCounts = lazy(() =>
   import("./ui/TaskNavigationRunCounts.tsx").then((module) => ({
@@ -96,6 +99,19 @@ function BotMentionNotificationCardSlot(props: ExperimentalWebNotificationCardPr
   );
 }
 
+const LazyArchivedBots = lazy(() =>
+  import("./bots/botArchive.tsx").then((module) => ({ default: module.ArchivedBotsSection })),
+);
+
+/** Archived bots in Settings, Archive, and the page's empty state. */
+function ArchivedBots(props: ExperimentalWebArchiveSectionProps) {
+  return (
+    <Suspense fallback={null}>
+      <LazyArchivedBots {...props} />
+    </Suspense>
+  );
+}
+
 function SidebarBots() {
   return (
     <Suspense fallback={<RememberedBotChatsHold />}>
@@ -161,6 +177,7 @@ export const TASKS_WEB_FEATURE = defineExperimentalWebFeature({
     component: BotMentionNotificationCardSlot,
   },
   sidebarSection: SidebarBots,
+  archiveSection: ArchivedBots,
   coordinator: TaskReminders,
   settings: [
     {
@@ -204,7 +221,8 @@ export const TASKS_WEB_FEATURE = defineExperimentalWebFeature({
       id: "tasks.automations",
       label: msg("Automations"),
       description: msg("Work your workers start on a schedule."),
-      shortcut: "A",
+      // A is core's Subagents.
+      shortcut: "U",
       icon: CalendarClockIcon,
       load: () =>
         import("./ui/TasksPanel.tsx").then((module) => ({
@@ -219,6 +237,18 @@ export const TASKS_WEB_FEATURE = defineExperimentalWebFeature({
       icon: RepeatIcon,
       load: () =>
         import("./ui/TasksPanel.tsx").then((module) => ({ default: module.RoutinesPanel })),
+    },
+  ],
+  // A task as a tab of its own, opened from Worker tasks.
+  rightPanelTabFamilies: [
+    {
+      id: TASK_TAB_FAMILY,
+      label: msg("Task"),
+      title: taskTabTitle,
+      subscribeTitles: subscribeTaskTabTitles,
+      icon: SquareCheckIcon,
+      load: () =>
+        import("./ui/TasksPanel.tsx").then((module) => ({ default: module.TaskTabPanel })),
     },
   ],
   routes: [

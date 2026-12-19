@@ -39,7 +39,18 @@ export default defineConfig({
   navigation: {
     sidebar: sidebarFromReadme(),
     actions: [{ href: "https://up.computer/download", label: "Download" }],
+    // The footer lists GitHub as a text link, like up.computer.
+    repo: false,
   },
+  footer: {
+    copyright: "Up.computer · MIT licensed",
+    links: [
+      { label: "GitHub", href: "https://github.com/krl-gr/upcomputer" },
+      { label: "Download", href: "https://up.computer/download" },
+      { label: "Privacy", href: "https://up.computer/privacy" },
+    ],
+  },
+  ai: { openInChat: false },
   feedback: false,
   // apps/marketing serves the site-wide robots.txt.
   seo: { robots: false },

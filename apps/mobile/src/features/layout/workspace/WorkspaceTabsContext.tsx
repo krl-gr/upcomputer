@@ -1,8 +1,17 @@
 import { RegistryContext, useAtomMount, useAtomValue } from "@effect/atom-react";
 import { AsyncResult, Atom } from "effect/reactivity";
-import { createContext, use, useMemo, useState, type Dispatch, type ReactNode } from "react";
+import {
+  createContext,
+  use,
+  useEffect,
+  useMemo,
+  useState,
+  type Dispatch,
+  type ReactNode,
+} from "react";
 
 import { mobilePreferencesAtom, saveMobilePreferences } from "../../../state/preferences";
+import { setAnalyticsWorkspaceTab } from "../../observability/uiAnalytics";
 import { useAtomCommand } from "../../../state/use-atom-command";
 import {
   isSharedSlotTab,
@@ -112,6 +121,14 @@ export function WorkspaceTabsProvider(props: {
   const [model] = useState(() => createWorkspaceTabsModel(props.initialTab));
   // Keeps the tab state alive without re-rendering this provider on each change.
   useAtomMount(model.resolved);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes analytics, which names Home by its tab, to this tab atom while mounted
+  useEffect(
+    () =>
+      registry.subscribe(model.resolved, (state) => setAnalyticsWorkspaceTab(state.selectedTab), {
+        immediate: true,
+      }),
+    [registry, model],
+  );
   const savePreferences = useAtomCommand(saveMobilePreferences);
   const dispatch = (action: WorkspaceTabsAction) => {
     registry.set(model.stored, workspaceTabsReducer(registry.get(model.resolved), action));

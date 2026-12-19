@@ -1322,10 +1322,16 @@ const make = Effect.gen(function* () {
             if (writeRefusal !== null) return { isError: true, text: writeRefusal };
           }
           const { startTags } = existing.value;
+          if (input.archived === true && existingBot !== undefined)
+            return {
+              isError: true,
+              text: `Agent '${input.id}' is the bot ${existingBot.agent.name}. Archive it with bot_update and archived: true.`,
+            };
+          // A bot agent without its bot shows in no list, so it could never be unarchived.
           if (
             input.archived === true &&
-            (existingBot !== undefined ||
-              (startTags.length === 1 && startTags[0] === `bot:${input.id}`))
+            startTags.length === 1 &&
+            startTags[0] === `bot:${input.id}`
           )
             return {
               isError: true,
@@ -1579,7 +1585,15 @@ const make = Effect.gen(function* () {
             ...(input.appearance !== undefined ? { appearance: input.appearance } : {}),
             ...(input.memoryMode !== undefined ? { memoryMode: input.memoryMode } : {}),
           };
-          if (isDryRun) return { isError: false, text: json({ dryRun: true, bot }) };
+          if (isDryRun)
+            return {
+              isError: false,
+              text: json({
+                dryRun: true,
+                bot,
+                ...(input.archived === undefined ? {} : { archived: input.archived }),
+              }),
+            };
           const refusal = yield* botEditRefusal(
             context,
             existing,
@@ -1587,7 +1601,16 @@ const make = Effect.gen(function* () {
             bot.config,
           );
           if (refusal !== null) return { isError: true, text: refusal };
-          return { isError: false, text: json({ bot: yield* bots.save(bot) }) };
+          const saved = yield* bots.save(bot);
+          return {
+            isError: false,
+            text: json({
+              bot:
+                input.archived === undefined
+                  ? saved
+                  : yield* bots.setArchived(saved.agent.id, input.archived),
+            }),
+          };
         }
         case "agent_run_get": {
           const input = yield* decoders.agent_run_get(args);

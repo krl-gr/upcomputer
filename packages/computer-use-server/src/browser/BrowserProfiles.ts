@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off
+// oxlint-disable effecttsgo/node-builtin-import -- Suppressed before the Effect rules moved to Oxlint; kept as it was.
 import * as NodePath from "node:path";
 
 const DEFAULT_BROWSER_PROFILE_ID = "default" as const;

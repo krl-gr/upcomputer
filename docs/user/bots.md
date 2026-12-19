@@ -106,6 +106,12 @@ A bot's row shows the same statuses as a thread row, and also counts its backgro
 fails, until you open the bot's chat. It shows **Pending Approval** or **Awaiting Input** while any
 task started from its chat waits for you. Hover the bot's name to see why.
 
+## Archive a bot
+
+Archive a bot from its right-click menu or the bottom of its page. It leaves **Bots** and `@` and
+starts no new work, so its open tasks wait until you **Unarchive** it in **Settings → Archive**. You
+can still write in its chat, and it answers.
+
 ## Remove a bot
 
 Click **Remove bot** at the bottom of the bot's page. This deletes its memory. Its chat goes back

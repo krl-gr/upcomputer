@@ -4,6 +4,7 @@ import { Pressable } from "react-native";
 import { AppActivityIndicator } from "./AppActivityIndicator";
 import { AppText } from "./AppText";
 import { cn } from "../../lib/cn";
+import { trackedPress } from "../../features/observability/uiAnalytics";
 
 export interface ButtonProps {
   readonly label: string;
@@ -18,6 +19,8 @@ export interface ButtonProps {
   readonly tone?: "primary" | "secondary" | "danger" | "text" | "contrast";
   readonly fullWidth?: boolean;
   readonly size?: "default" | "compact";
+  /** A code-shaped name, such as `composer.send`, that tap analytics reports for this control. */
+  readonly track?: string;
 }
 
 const TONE_CLASS_NAMES = {
@@ -38,12 +41,13 @@ export function Button(props: ButtonProps) {
       accessibilityHint={props.accessibilityHint}
       accessibilityState={{ disabled, busy: Boolean(props.loading) }}
       disabled={disabled}
-      onPress={props.onPress}
+      onPress={trackedPress("button", props.track, props.onPress)}
       className={cn(
         "flex-row items-center justify-center gap-2 rounded-full active:opacity-70",
         props.size === "compact" ? "min-h-10 px-5" : "min-h-[44px] px-6 android:min-h-[48px]",
         props.fullWidth ? "w-full" : "self-start",
         disabled ? "bg-subtle-strong" : containerClassName,
+        props.disabled && "opacity-50",
       )}
     >
       {props.loading ? (

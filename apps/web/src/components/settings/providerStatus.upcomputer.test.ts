@@ -2,7 +2,11 @@ import { describe, expect, it } from "vite-plus/test";
 
 import type { ServerProvider } from "@t3tools/contracts";
 
-import { providerCompatibilityRowHint, providerRowCanUpdateAll } from "./providerStatus";
+import {
+  providerAuthLabel,
+  providerCompatibilityRowHint,
+  providerRowCanUpdateAll,
+} from "./providerStatus";
 
 describe("an old provider version's row", () => {
   // QA .771 saw a 4-month-old Codex 0.145.0 as "Incompatible", with no way forward named.
@@ -52,5 +56,16 @@ describe("whether an old provider's row may point at Update all", () => {
     expect(providerRowCanUpdateAll(codex(true), [codex(true)])).toBe(true);
     expect(providerRowCanUpdateAll(codex(false), [codex(false)])).toBe(false);
     expect(providerRowCanUpdateAll(undefined, [])).toBe(false);
+  });
+});
+
+describe("a provider's sign-in method", () => {
+  // The app check saw "Authenticated · opencode": the bare type is the driver's internal id.
+  it("shows the provider's own label, never its bare type", () => {
+    expect(providerAuthLabel({ type: "opencode" })).toBeUndefined();
+    expect(providerAuthLabel({ type: "api-key", label: "Grok Build API key" })).toBe(
+      "Grok Build API key",
+    );
+    expect(providerAuthLabel({ type: "customEndpoint" })).toBe("Custom API endpoint");
   });
 });

@@ -4,11 +4,14 @@ import { Platform, Pressable, View } from "react-native";
 import { AppText as Text } from "../../../components/ui/AppText";
 import { UpIcon, type UpIconName } from "../../../components/up-icons/UpIcon";
 import { cn } from "../../../lib/cn";
+import { trackedPress } from "../../observability/uiAnalytics";
 
 export interface SidebarGroupAction {
   readonly icon: UpIconName;
   readonly label: string;
   readonly onPress: () => void;
+  /** A code-shaped name that tap analytics reports for the button. */
+  readonly track: string;
 }
 
 /**
@@ -54,7 +57,7 @@ export function SidebarGroupHeader(props: {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={props.action.label}
-          onPress={props.action.onPress}
+          onPress={trackedPress("button", props.action.track, props.action.onPress)}
           hitSlop={6}
           android_ripple={{ borderless: true, radius: 22 }}
           className={cn(

@@ -1,4 +1,5 @@
 import { AsyncResult } from "effect/reactivity";
+import { getMessages } from "gt-react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { toastManager } from "../components/ui/toast";
@@ -59,12 +60,14 @@ describe("thread undo notice", () => {
     expect(threadUndoClaimsShortcut()).toBe(true);
   });
 
-  it("announces a plain Undo on a touch screen, which has no key to press", () => {
+  it("announces a plain Undo on a touch screen, which has no key to press", async () => {
     const { options } = setup();
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)" }));
     using _touch = { [Symbol.dispose]: () => vi.unstubAllGlobals() };
     vi.mocked(announce).mockClear();
     showThreadUndoNotice(options);
+    // The announcement waits for the message catalog.
+    await getMessages();
     expect(announce).toHaveBeenCalledExactlyOnceWith(
       "Unpinned 1 thread, Undo",
       "thread-undo-notice",

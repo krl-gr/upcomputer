@@ -95,7 +95,7 @@ function rowProps(
     thread: thread("plain"),
     variantAction: "settle",
     sweepAction: null,
-    snoozeWakeLabelText: null,
+    snoozedUntil: null,
     isActive: false,
     jumpLabel: null,
     project: {
@@ -294,7 +294,8 @@ describe("SidebarCompactThreadRow", () => {
       rowProps({
         thread: thread("snoozed"),
         variantAction: "unsnooze",
-        snoozeWakeLabelText: "2h",
+        // Wakes in 90 minutes, which the row rounds up to 2h.
+        snoozedUntil: new Date(Date.now() + 90 * 60_000).toISOString(),
       }),
       rowProps({ thread: thread("working", { runtime: { status: "running" } }) }),
     ]);

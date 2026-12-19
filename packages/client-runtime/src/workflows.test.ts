@@ -158,6 +158,25 @@ describe("the list of runs", () => {
     );
   });
 
+  it("says a run needs you while a run it invoked asks, whatever else it is at", () => {
+    const told = (fields: Partial<WorkflowRun>) => {
+      const groups = groupWorkflowRuns(
+        [],
+        [
+          run("parent", fields),
+          run("child", { workflow: "check", status: "waiting", parentRunId: "parent" }),
+        ],
+        [question("child")],
+      );
+      const parent = groups.needsYou[0]!;
+      return `${workflowRunState(parent).word}: ${workflowRunNow(parent)}`;
+    };
+    for (const detail of ["agent review", "sleep night", "queue builders"]) {
+      expect(told({ status: "waiting", detail })).toBe("Needs you: child: Asks: Ship?");
+    }
+    expect(told({ status: "running" })).toBe("Needs you: child: Asks: Ship?");
+  });
+
   it("sorts runs into what waits on a person, what is under way, and everything", () => {
     const groups = groupWorkflowRuns(
       [],
@@ -268,6 +287,11 @@ describe("workflowSaidStart", () => {
     expect(workflowSaidStart(`${first}\n\n${rest}`, 30)).toBe(first);
     expect(workflowSaidStart(`${first}\r\n\r\n${rest}`, 30)).toBe(first);
     expect(workflowSaidStart(`${first}\r\r${rest}`, 30)).toBe(first);
+  });
+
+  it("keeps a skin tone just past the limit with its emoji", () => {
+    const said = `${"字".repeat(8)}👍🏽${"字".repeat(40)}`;
+    expect(workflowSaidStart(said, 10)).toBe(`${"字".repeat(8)}…`);
   });
 });
 
@@ -452,5 +476,8 @@ describe("workflowOneLine", () => {
     expect(workflowOneLine('I set the flag to "on." Tests pass.')).toBe('I set the flag to "on."');
     expect(workflowOneLine("He asked “Why?” She smiled.")).toBe("He asked “Why?”");
     expect(workflowOneLine("Renamed it to ‘draft.’ Tests pass.")).toBe("Renamed it to ‘draft.’");
+    expect(workflowOneLine('Split on "." and "?" only. Tests pass.')).toBe(
+      'Split on "." and "?" only.',
+    );
   });
 });

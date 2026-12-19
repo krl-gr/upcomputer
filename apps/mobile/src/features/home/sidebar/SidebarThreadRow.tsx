@@ -27,11 +27,11 @@ import { threadEnvironment } from "../../../state/threads";
 import { useAtomCommand } from "../../../state/use-atom-command";
 import { openSettings } from "../../settings/settings-navigation";
 import { CustomSnoozeSheet } from "../../threads/CustomSnoozeSheet";
-import { selectedThreadRowColors } from "../../threads/thread-list-v2-row-appearance";
+import { selectedThreadRowColors } from "../../threads/thread-list-row-appearance";
 import {
-  resolveThreadListV2SnoozeMenuSelection,
-  resolveThreadListV2SnoozePresets,
-} from "../../threads/threadListV2";
+  resolveThreadListSnoozeMenuSelection,
+  resolveThreadListSnoozePresets,
+} from "../../threads/threadList";
 import {
   canTurnThreadIntoProject,
   turnThreadIntoProject,
@@ -125,7 +125,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
 
   // The list puts its minute on a row only while the thread can snooze.
   const now = props.snoozePresetMinute;
-  const snoozePresets = resolveThreadListV2SnoozePresets(
+  const snoozePresets = resolveThreadListSnoozePresets(
     {
       secondary: props.snoozeSupported && now !== "" ? "snooze" : null,
       now,
@@ -214,12 +214,15 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
       setCustomSnoozeOpen(true);
       return;
     }
-    const selection = resolveThreadListV2SnoozeMenuSelection({
-      event,
-      displayedPresets: snoozePresets,
-      now: new Date(),
-      presets: props.snoozePresets,
-    });
+    const selection = resolveThreadListSnoozeMenuSelection(
+      {
+        event,
+        displayedPresets: snoozePresets,
+        now: new Date(),
+        presets: props.snoozePresets,
+      },
+      m,
+    );
     if (selection._tag === "selected") actions.onSnooze(thread, selection.preset.snoozedUntil);
     else if (selection._tag === "expired")
       Dialog.alert(
@@ -258,6 +261,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
         .filter(Boolean)
         .join(", ")}
       accessibilityHint={canOperate ? gt`Opens the thread. Swipe left to archive.` : undefined}
+      track="sidebar.thread"
       onPress={() => {
         close();
         actions.onSelect(thread);
@@ -348,6 +352,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
             actions={menuActions}
             onPressAction={handleMenu}
             shouldOpenOnLongPress
+            track="sidebar.thread_menu"
           >
             {row(close)}
           </Menu>

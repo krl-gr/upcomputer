@@ -1,0 +1,374 @@
+---
+/**
+ * The home page's layout: light by default, dark with the system setting. The
+ * other pages use Layout.astro; both share SeoHead and the nav and footer links.
+ */
+import SeoHead from "../components/SeoHead.astro";
+import { getBlogPosts } from "../lib/blog";
+import { GITHUB_REPOSITORY_URL } from "../lib/site";
+
+interface Props {
+  title: string;
+  description: string;
+  structuredData?: Readonly<Record<string, unknown>>;
+}
+
+const { title, description, structuredData } = Astro.props;
+// Link to the blog only once it has a post to show (drafts count in `astro dev`).
+const showBlogLink = (await getBlogPosts()).length > 0;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <SeoHead title={title} description={description} structuredData={structuredData} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="home">
+    <header class="home-nav">
+      <div class="home-nav-inner">
+        <a href="/" class="home-brand" aria-label="Up.computer home">
+          <img src="/icon.webp" alt="" width="28" height="28" />
+          <span>Up.computer</span>
+        </a>
+        <nav class="home-nav-links" aria-label="Main">
+          <a class="home-nav-link is-optional" href="/atlas">Atlas</a>
+          {showBlogLink && <a class="home-nav-link is-optional" href="/blog">Blog</a>}
+          <a
+            class="home-nav-link"
+            href={GITHUB_REPOSITORY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-analytics-event="marketing_github_clicked"
+            data-analytics-placement="header"
+          >GitHub</a>
+          <a
+            class="home-btn home-btn-primary home-btn-sm"
+            href="/download"
+            data-analytics-event="marketing_download_cta_clicked"
+            data-analytics-placement="header"
+          >Download</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="home-footer">
+      <div class="home-container home-footer-inner">
+        <div class="home-footer-brand">
+          <img src="/icon.webp" alt="" width="20" height="20" />
+          <span>&copy; {new Date().getFullYear()} Up.computer</span>
+        </div>
+        <div class="home-footer-links">
+          <a
+            href={GITHUB_REPOSITORY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-analytics-event="marketing_github_clicked"
+            data-analytics-placement="footer"
+          >GitHub</a>
+          <a
+            href="/download"
+            data-analytics-event="marketing_download_cta_clicked"
+            data-analytics-placement="footer"
+          >Download</a>
+          <a href="/atlas">Atlas</a>
+          {showBlogLink && <a href="/blog">Blog</a>}
+          <a href="/privacy">Privacy</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="../scripts/site.ts"></script>
+  </body>
+</html>
+
+<style is:global>
+  .home {
+    --bg: #ffffff;
+    --bg-soft: #f6f5f4;
+    --fg: #141413;
+    --fg-muted: #66645f;
+    --fg-faint: #9a9892;
+    --line: rgba(20, 20, 19, 0.1);
+    --line-strong: rgba(20, 20, 19, 0.18);
+    --btn-bg: #141413;
+    --btn-fg: #ffffff;
+    --btn-soft-bg: #f1f0ee;
+    --btn-soft-fg: #141413;
+    --sky: #2f86dd;
+    --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --gutter: 32px;
+    --radius: 16px;
+
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .home {
+      --bg: #121211;
+      --bg-soft: #1c1c1a;
+      --fg: #f3f2ee;
+      --fg-muted: #a8a6a0;
+      --fg-faint: #75736e;
+      --line: rgba(255, 255, 255, 0.1);
+      --line-strong: rgba(255, 255, 255, 0.2);
+      --btn-bg: #f3f2ee;
+      --btn-fg: #141413;
+      --btn-soft-bg: #262624;
+      --btn-soft-fg: #f3f2ee;
+      --sky: #6db3f5;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .home {
+      --gutter: 16px;
+    }
+  }
+
+  :where(.home) *,
+  :where(.home) *::before,
+  :where(.home) *::after {
+    box-sizing: border-box;
+  }
+
+  :where(.home) :is(h1, h2, h3, p, ul, ol, figure) {
+    margin: 0;
+    padding: 0;
+  }
+
+  :where(.home) :is(ul, ol) {
+    list-style: none;
+  }
+
+  :where(.home) a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  :where(.home) :is(img, svg) {
+    display: block;
+    max-width: 100%;
+  }
+
+  :where(.home) button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .home :focus-visible {
+    outline: 2px solid var(--sky);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  .home-container {
+    width: 100%;
+    max-width: calc(1252px + var(--gutter) * 2);
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+  }
+
+  .home-h1 {
+    font-size: clamp(40px, 6.6vw, 80px);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  .home-h2 {
+    font-size: clamp(30px, 4.4vw, 54px);
+    font-weight: 500;
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .home-lead {
+    font-size: clamp(17px, 1.5vw, 19px);
+    line-height: 1.5;
+    color: var(--fg-muted);
+    text-wrap: pretty;
+  }
+
+  .home-section {
+    padding: clamp(64px, 9vw, 128px) 0 0;
+  }
+
+  .home-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 22px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transition:
+      background-color 0.15s ease,
+      transform 0.15s ease;
+  }
+
+  .home-btn:active {
+    transform: scale(0.98);
+  }
+
+  .home-btn-primary {
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+  }
+
+  .home-btn-primary:hover {
+    background: color-mix(in srgb, var(--btn-bg) 86%, var(--btn-fg));
+  }
+
+  .home-btn-soft {
+    background: var(--btn-soft-bg);
+    color: var(--btn-soft-fg);
+  }
+
+  .home-btn-soft:hover {
+    background: color-mix(in srgb, var(--btn-soft-bg) 90%, var(--btn-soft-fg));
+  }
+
+  .home-btn-sm {
+    min-height: 34px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+
+  .home-btn svg {
+    width: 17px;
+    height: 17px;
+    flex: none;
+  }
+</style>
+
+<style>
+  .home-nav {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(1.6) blur(14px);
+    -webkit-backdrop-filter: saturate(1.6) blur(14px);
+  }
+
+  .home-nav-inner {
+    max-width: calc(1252px + var(--gutter) * 2);
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .home-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .home-brand img {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+  }
+
+  .home-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .home-nav-link {
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    transition: background-color 0.15s ease;
+  }
+
+  .home-nav-link:hover {
+    background: color-mix(in srgb, currentColor 8%, transparent);
+  }
+
+  .home-nav-links .home-btn {
+    margin-left: 8px;
+  }
+
+  .home-footer {
+    margin-top: clamp(64px, 9vw, 120px);
+    border-top: 1px solid var(--line);
+    padding: 32px 0 40px;
+  }
+
+  .home-footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    font-size: 14px;
+    color: var(--fg-muted);
+  }
+
+  .home-footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .home-footer-brand img {
+    border-radius: 5px;
+  }
+
+  .home-footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+  }
+
+  .home-footer-links a:hover {
+    color: var(--fg);
+  }
+
+  @media (max-width: 560px) {
+    .home-nav-link.is-optional {
+      display: none;
+    }
+  }
+</style>

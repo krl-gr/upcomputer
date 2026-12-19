@@ -2,6 +2,7 @@ import { T, useGT } from "gt-react-native";
 import { Pressable, type StyleProp, type ViewStyle } from "react-native";
 
 import { cn } from "../lib/cn";
+import { trackedPress } from "../features/observability/uiAnalytics";
 import { AppText } from "./ui/AppText";
 import { SymbolView } from "./ui/AppSymbol";
 
@@ -17,7 +18,7 @@ export function NewThreadButton(props: {
     <Pressable
       accessibilityLabel={gt`New thread`}
       accessibilityRole="button"
-      onPress={props.onPress}
+      onPress={trackedPress("button", "new_thread", props.onPress)}
       className={cn(
         "items-center justify-center bg-primary shadow-lg active:opacity-70",
         props.extended

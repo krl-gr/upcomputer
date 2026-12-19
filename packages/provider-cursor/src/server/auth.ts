@@ -27,7 +27,7 @@ const AUTH_TIMEOUT_MS = 300_000;
 const loginFailureDetail = (cause: unknown) => {
   if (isCursorSdkError(cause, "CursorSdkError")) {
     if (cause.message.startsWith("Login succeeded, but creating an SDK API key failed")) {
-      return "Grok Build signed you in but could not create an API key. Your team's settings may restrict API keys: ask a team admin, or add CURSOR_API_KEY in provider settings.";
+      return "Grok Build signed you in but could not create an API key. Your team's settings may restrict API keys: ask a team admin, or paste a Grok Build API key in this provider's settings.";
     }
     if (cause.message.startsWith("Login failed or timed out")) {
       return "Grok Build sign-in failed or timed out. Check that this machine can reach Grok Build, then start sign-in again.";
@@ -119,7 +119,8 @@ export const makeCursorAuth = Effect.fn("makeCursorAuth")(function* (options: Cu
       return yield* new ProviderSetupError({
         instanceId: options.instanceId,
         operation: "credentials",
-        detail: "Sign in with Grok Build or add CURSOR_API_KEY in provider settings.",
+        detail:
+          "Sign in with Grok Build, or paste a Grok Build API key in this provider's settings.",
       });
     }
     return apiKey;
@@ -157,9 +158,7 @@ export const makeCursorAuth = Effect.fn("makeCursorAuth")(function* (options: Cu
         );
         return yield* restore(Fiber.await(fiber)).pipe(
           Effect.flatten,
-          Effect.onExit((result) =>
-            Exit.isFailure(result) ? Scope.close(child, Exit.void) : Effect.void,
-          ),
+          Effect.onError(() => Scope.close(child, Exit.void)),
         );
       }),
     );
@@ -345,7 +344,7 @@ export const makeCursorAuth = Effect.fn("makeCursorAuth")(function* (options: Cu
                 instanceId: options.instanceId,
                 operation: "start",
                 detail:
-                  "Remove CURSOR_API_KEY from this provider's environment before using browser sign-in.",
+                  "Remove the Grok Build API key (CURSOR_API_KEY) from this provider's settings or environment before using browser sign-in.",
               });
             if (active?.owner === owner && operation === "login") return snapshot.value.state;
             if (operation !== "idle")
@@ -427,7 +426,7 @@ export const makeCursorAuth = Effect.fn("makeCursorAuth")(function* (options: Cu
                   instanceId: options.instanceId,
                   operation: "logout",
                   detail:
-                    "Remove CURSOR_API_KEY from this provider's environment to disconnect it.",
+                    "Remove the Grok Build API key (CURSOR_API_KEY) from this provider's settings or environment to disconnect it.",
                 });
               if (operation !== "idle" && operation !== "login")
                 return yield* new ProviderSetupError({

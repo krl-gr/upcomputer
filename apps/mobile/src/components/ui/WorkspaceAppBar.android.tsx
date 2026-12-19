@@ -1,6 +1,6 @@
 import { useGT } from "gt-react-native";
-import { Box, Icon, IconButton, RNHostView } from "@expo/ui/jetpack-compose";
-import { semantics, size } from "@expo/ui/jetpack-compose/modifiers";
+import { Box, Icon, RNHostView } from "@expo/ui/jetpack-compose";
+import { size } from "@expo/ui/jetpack-compose/modifiers";
 import type { MenuAction } from "@react-native-menu/menu";
 import {
   createContext,
@@ -19,6 +19,7 @@ import { AppText } from "./AppText";
 import { NativeAppBar } from "./NativeAppBar.android";
 import { useControlTheme } from "./useControlTheme";
 import { useToolbarLayout } from "./useToolbarLayout";
+import { trackedPress } from "../../features/observability/uiAnalytics";
 
 const SEARCH_ICON = require("../../../assets/icons/search.xml");
 const FILTER_ICON = require("../../../assets/icons/filter.xml");
@@ -208,7 +209,11 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
       {searching ? (
         <View
           className="flex-row items-center gap-1"
-          style={{ height, paddingHorizontal: ACTION_END_INSET }}
+          style={{
+            height,
+            paddingStart: ACTION_END_INSET,
+            paddingEnd: filterMenu ? ACTION_END_INSET : 16,
+          }}
         >
           <AndroidHeaderIconButton
             accessibilityLabel={gt`Close search`}
@@ -253,18 +258,8 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
             nativeActions={
               <>
                 {filterGlyph(search !== undefined)}
-                <IconButton
-                  enabled={search !== undefined || create?.disabled === false}
-                  onClick={search?.onOpen ?? create?.onPress}
-                  modifiers={[
-                    size(ACTION_SIZE, ACTION_SIZE),
-                    ...(search
-                      ? [semantics({ contentDescription: search.accessibilityLabel })]
-                      : create
-                        ? [semantics({ contentDescription: create.accessibilityLabel })]
-                        : []),
-                  ]}
-                >
+                {/* Not a Compose button: a disabled one would stay in the accessibility tree unnamed. */}
+                <Box contentAlignment="center" modifiers={[size(ACTION_SIZE, ACTION_SIZE)]}>
                   <Icon
                     source={create ? PLUS_ICON : SEARCH_ICON}
                     size={24}
@@ -278,11 +273,32 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
                           : "transparent"
                     }
                   />
-                </IconButton>
+                </Box>
                 {filterGlyph(search === undefined)}
               </>
             }
           />
+          {search || create ? (
+            <Pressable
+              accessibilityLabel={(search ?? create)?.accessibilityLabel}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: search === undefined && create?.disabled === true }}
+              disabled={search === undefined && create?.disabled === true}
+              android_ripple={{ borderless: true, radius: 20 }}
+              // Create reports its own tap; search is the desktop sidebar's search.
+              onPress={
+                search ? trackedPress("button", "sidebar.search", search.onOpen) : create?.onPress
+              }
+              className="absolute"
+              // Search sits in the corner; create sits inside the filter's corner slot, as its glyph does.
+              style={{
+                right: ACTION_END_INSET + (search ? 0 : ACTION_SIZE),
+                top: (height - ACTION_SIZE) / 2,
+                width: ACTION_SIZE,
+                height: ACTION_SIZE,
+              }}
+            />
+          ) : null}
           {filter ? (
             <View
               className="absolute"

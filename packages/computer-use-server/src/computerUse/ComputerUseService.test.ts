@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off
+// oxlint-disable effecttsgo/node-builtin-import -- Suppressed before the Effect rules moved to Oxlint; kept as it was.
 import * as NodeAssert from "node:assert/strict";
 import * as NodeFS from "node:fs";
 import * as NodeOS from "node:os";
@@ -9,11 +9,20 @@ import type { ServerConfig } from "../../../../apps/server/src/config.ts";
 import { computerUseSettingsPath } from "../settings/ComputerUseSettingsFile.ts";
 import { createComputerUseService, doctorStatus } from "./ComputerUseService.ts";
 import { COMPUTER_USE_TOOLS } from "./ComputerUseToolDefinitions.ts";
+import { isScreenLockedInIoreg, SCREEN_LOCKED_MESSAGE } from "./MacScreenLock.ts";
 
 const ALL_BACKEND_TOOLS = [...new Set(COMPUTER_USE_TOOLS.map((tool) => tool.backendName))];
 
 // A stand-in for the sidecar that offers the given tools and never touches the desktop.
-function makeService(backendTools: ReadonlyArray<string>) {
+// Tools named in `failing` answer with an error result; `crashing` ones end the backend mid-call.
+function makeService(
+  backendTools: ReadonlyArray<string>,
+  options: {
+    readonly failing?: ReadonlyArray<string>;
+    readonly crashing?: ReadonlyArray<string>;
+    readonly locked?: () => boolean;
+  } = {},
+) {
   const directory = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "computer-use-service-"));
   const serverModule = import.meta.resolve("@modelcontextprotocol/sdk/server/mcp.js");
   const stdioModule = import.meta.resolve("@modelcontextprotocol/sdk/server/stdio.js");
@@ -24,7 +33,13 @@ function makeService(backendTools: ReadonlyArray<string>) {
 import { StdioServerTransport } from ${JSON.stringify(stdioModule)};
 const server = new McpServer({ name: "fixture", version: "0.0.0" });
 for (const name of ${JSON.stringify(backendTools)}) {
-  server.tool(name, async () => ({ content: [{ type: "text", text: name + " ok" }] }));
+  server.tool(name, async () =>
+    ${JSON.stringify(options.crashing ?? [])}.includes(name)
+      ? process.exit(1)
+      : ${JSON.stringify(options.failing ?? [])}.includes(name)
+      ? { isError: true, content: [{ type: "text", text: "unapproved" }] }
+      : { content: [{ type: "text", text: name + " ok" }] },
+  );
 }
 await server.connect(new StdioServerTransport());
 `,
@@ -38,7 +53,11 @@ await server.connect(new StdioServerTransport());
   );
   const service = createComputerUseService(
     { stateDir: directory, settingsPath } as ServerConfig["Service"],
-    { childProcessSpawner: {} as never, stopAppAgent: async () => undefined },
+    {
+      childProcessSpawner: {} as never,
+      stopAppAgent: async () => undefined,
+      isScreenLocked: async () => options.locked?.() ?? false,
+    },
   );
   onTestFinished(async () => {
     await service.stop();
@@ -69,6 +88,74 @@ test("a backend started by a tool call that lacks required tools still reports t
   NodeAssert.ok(snapshot.missingRequiredTools.includes("click"));
   NodeAssert.ok(!snapshot.missingRequiredTools.includes("list_apps"));
   NodeAssert.ok(!snapshot.missingRequiredTools.includes("get_app_state"));
+});
+
+const textOf = (result: { readonly content: ReadonlyArray<{ readonly type: string }> }) =>
+  result.content.map((item) => ("text" in item ? item.text : "")).join("\n");
+
+test("a call that fails on a locked Mac says the screen is locked", async () => {
+  let locked = true;
+  const service = makeService(["list_apps", "get_app_state", "click"], {
+    failing: ["get_app_state"],
+    crashing: ["click"],
+    locked: () => locked,
+  });
+
+  const refused = await service.callTool({
+    toolName: "computer_get_app_state",
+    args: { app: "Notes" },
+  });
+  NodeAssert.equal(refused.isError, true);
+  NodeAssert.equal(textOf(refused), SCREEN_LOCKED_MESSAGE);
+  const thrown = await service.callTool({
+    toolName: "computer_click",
+    args: { app: "Notes", elementIndex: 1 },
+  });
+  NodeAssert.equal(textOf(thrown), SCREEN_LOCKED_MESSAGE);
+  NodeAssert.equal(
+    (await service.callTool({ toolName: "computer_list_apps", args: {} })).isError,
+    false,
+  );
+
+  locked = false;
+  const unlocked = await service.callTool({
+    toolName: "computer_get_app_state",
+    args: { app: "Notes" },
+  });
+  NodeAssert.equal(textOf(unlocked), "unapproved");
+  const crashed = await service.callTool({
+    toolName: "computer_click",
+    args: { app: "Notes", elementIndex: 1 },
+  });
+  NodeAssert.doesNotMatch(textOf(crashed), /locked/u);
+  NodeAssert.equal(crashed.details.blocked, true);
+});
+
+test("the lock check reads this user's console session from ioreg", () => {
+  const session = (fields: string) =>
+    `{"kCGSSessionOnConsoleKey"=Yes,"kCGSSessionUserNameKey"="a{b}c",${fields}}`;
+  const ioreg = (...sessions: string[]) =>
+    `+-o Root  <class IORegistryEntry>\n    {\n      "IOConsoleUsers" = (${sessions.join(",")})\n    }\n`;
+
+  NodeAssert.equal(
+    isScreenLockedInIoreg(
+      ioreg(session('"CGSSessionScreenIsLocked"=Yes,"kCGSSessionUserIDKey"=501')),
+      501,
+    ),
+    true,
+  );
+  NodeAssert.equal(isScreenLockedInIoreg(ioreg(session('"kCGSSessionUserIDKey"=501')), 501), false);
+  NodeAssert.equal(
+    isScreenLockedInIoreg(
+      ioreg(
+        session('"kCGSSessionUserIDKey"=501'),
+        session('"CGSSessionScreenIsLocked"=Yes,"kCGSSessionUserIDKey"=5012'),
+      ),
+      501,
+    ),
+    false,
+  );
+  NodeAssert.equal(isScreenLockedInIoreg("", 501), false);
 });
 
 // Our build drops the app's Contents/Resources/LockedUse, so the doctor output reports no bundled

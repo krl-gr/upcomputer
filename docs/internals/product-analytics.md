@@ -175,7 +175,7 @@ come from upstream's wizard (builds before the agent table): `step` is `connecti
 Welcome page, which replaced both: one step, `agents`, viewed when the page opens and
 completed by **Start** (`continued`) or **Start without an agent** (`skipped`), with
 project import on the same page; `onboarding.completed` follows once setup is saved,
-with what it imported. Funnels comparing the flows should stop at `agents`.
+with what it imported. From 0.0.44 the optional phone sign-in step before it sends `step: "connection"` in the same flow, to the people who would see it (a signed-out desktop install with UpComputer Connect): viewed when it opens, completed by **Continue to agent setup** after a sign-in (`continued`) or **Skip for now** (`skipped`). Funnels comparing the flows should stop at `agents`.
 `flow: "first_run"` is no screen at all: the desktop app opens a new user's
 workspace directly and installs OpenCode, sending `onboarding.first_run_agent` with
 `outcome` `started`, then `ready` (followed by `onboarding.completed`) or `failed`, and
@@ -353,6 +353,24 @@ the route's shape, never its params; a section the URL does not tell apart names
 itself with `useAnalyticsView`, as `/tasks` does for the planner and automations. Clicks
 are counted only while the primary environment is connected, folded when the same
 control is clicked again within a second, and capped per minute.
+
+The phone app reports the same events to its first connected computer, whose server
+applies that install's opt-out and adds the phone's `surface` and `clientOs`, as it does
+for every client event; `app.error` from a phone has `where: "mobile"`. A screen's view
+comes from its route name, never its params ([mapping](../../apps/mobile/src/features/observability/uiAnalytics.ts)).
+React Native has no document to listen on, so taps are counted by the shared controls
+(`Button`, `IconButton`, `RowPressable`, `Menu`, the app bar's menus) and the tab bars, and a
+control is named with its `track` prop. A raw `Pressable` counts only when its handler goes
+through `trackedPress`. A phone control with a desktop twin uses the desktop's `data-track`
+name, so the two funnels line up.
+
+A menu has one name, and each choice in it counts as a `menuitem` tap under that name. Two
+kinds of menu name their choices instead, always with fixed strings written in our code. The
+Android create menu (Home's + button) gives each create choice its own name, `fab.new_thread`,
+`bots.create` or `tasks.create`, because each is the first step of its own funnel. A menu
+whose choices do different things, such as a provider's "Sign in with" menu with its sign-in
+methods and removals, passes `track={null}` and names each choice in its handler
+(`settings.providers.sign_in`, `settings.providers.remove`).
 
 ## Delivery
 

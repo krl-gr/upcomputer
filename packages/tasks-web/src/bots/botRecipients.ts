@@ -3,7 +3,6 @@ import { BOTS_RPC_METHODS } from "@t3tools/tasks-contracts/v1";
 import { addressableBots } from "@t3tools/tasks-client/bots/bots";
 import { msg } from "gt-react";
 import { BotIcon } from "lucide-react";
-import { m } from "../../../../apps/web/src/i18n/messages.ts";
 import { newMessageId } from "../../../../apps/web/src/lib/utils.ts";
 import {
   readExperimentalFeatureRpcPermission,
@@ -70,7 +69,7 @@ export function botComposerRecipients({
   return addressableBots(readShownBots(environmentId) ?? [], threadId).map((bot) => ({
     id: bot.agent.id,
     name: bot.agent.name,
-    description: m(msg("Ask this bot here")),
+    description: msg("Ask this bot here"),
     icon: BotIcon,
     chatThreadId: bot.threadId,
     send: (text) =>

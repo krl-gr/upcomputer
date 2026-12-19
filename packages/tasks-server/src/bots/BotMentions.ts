@@ -19,6 +19,7 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as Stream from "effect/Stream";
@@ -27,7 +28,7 @@ import type {
   TurnContext,
   TurnContextInput,
 } from "../../../../apps/server/src/orchestration-v2/TurnContext.ts";
-import { BotService } from "./BotService.ts";
+import { archivedBotRefusal, BotService } from "./BotService.ts";
 
 /** The origin's latest messages the bot reads with the mention, and how much of each. */
 const EXCERPT_ITEMS = 8;
@@ -49,8 +50,10 @@ const clip = (text: string, length: number) =>
   text.length > length
     ? `${text.slice(0, length)}\n[Up.computer shortened this message for the excerpt: ${text.length - length} more characters not shown. The original message is complete.]`
     : text;
+const isTaskError = Schema.is(TaskError);
+
 const asError = (cause: unknown) =>
-  cause instanceof TaskError
+  isTaskError(cause)
     ? cause
     : new TaskError({ message: "Up.computer couldn't send the message to the bot.", cause });
 
@@ -99,7 +102,7 @@ export class BotMentions extends Context.Service<
     /** Relays replies of runs that ended while the server was not running. */
     readonly recover: Effect.Effect<void, TaskError>;
   }
->()("upcomputer/BotMentions") {}
+>()("@t3tools/tasks-server/bots/BotMentions") {}
 
 const make = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
@@ -183,6 +186,8 @@ const make = Effect.gen(function* () {
 
   const mention = Effect.fn("BotMentions.mention")(function* (input: BotMentionInput) {
     const bot = yield* bots.get(input.agentId);
+    if (bot.agent.archivedAt !== null && input.threadId !== bot.threadId)
+      return yield* archivedBotRefusal(bot.agent.name);
     const chat = yield* threads.getThreadRecords(bot.threadId, []);
     // A message in the bot's own chat is an ordinary one; it answers there already.
     const origin =

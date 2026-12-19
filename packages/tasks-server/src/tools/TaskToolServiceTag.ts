@@ -12,5 +12,5 @@ export interface TaskToolServiceShape {
 }
 
 export class TaskToolService extends Context.Service<TaskToolService, TaskToolServiceShape>()(
-  "@t3tools/tasks-server/tools/TaskToolService",
+  "@t3tools/tasks-server/tools/TaskToolServiceTag/TaskToolService",
 ) {}

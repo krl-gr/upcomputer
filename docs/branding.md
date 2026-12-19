@@ -26,7 +26,8 @@ upstream's names, domains and ids: `T3 Code`, `T3 Connect`, `T3 Chat`, `T3 Tools
 `t3.chat`, `t3.gg`, `t3.tools` (links and email addresses), `pingdotgg/t3code`, `T3CodeDev`,
 `com.t3tools`, `~/.t3` (and shadow homes like `~/.codex-t3`), `T3's`, "T3 shows" and "T3 wakes".
 In the web and mobile clients and `packages/client-runtime` it also fails on "T3" alone as JSX
-text or a whole string (a tag or a sample monogram). In user docs and copy files it fails on
+text or a whole string (a tag or a sample monogram), and on "T3" as a word anywhere in the web,
+mobile and desktop English catalogs ("Searched T3 tools"), which are all UI copy. In user docs and copy files it fails on
 upstream's app URL schemes `t3code://`, `t3code-dev://` and `t3code-preview://`; ours are
 `upcomputer://` and `upcomputer-dev://`.
 
@@ -88,7 +89,9 @@ the config.
 | ------------------------ | ----------------------------------------------------------------------------------------------- |
 | Bundle id (proposed)     | `computer.up.upcomputer.mobile`, `.dev`, `.preview`; not the desktop's id                       |
 | Android package          | the same as the bundle id per variant                                                           |
-| Android artwork          | `apps/mobile/assets/upcomputer/`: the iOS disc, centred; dev and preview on other backgrounds   |
+| Android artwork          | `apps/mobile/assets/upcomputer/`: launcher icon is the send button; dev blue, preview violet    |
+| Android launch splash    | the arrow, and the name from `plugins/withUpcomputerAndroidSplashBranding.cjs`                  |
+| iOS launch, Welcome mark | `ios-splash.png`, `welcome-mark.png` there: the disc where upstream's 3D "T3" sits              |
 | Extensions and app group | `<bundle id>.widgets` (widgets and Live Activities), `<bundle id>.sharing`, `group.<bundle id>` |
 | Display name             | `Up.computer`, `Up.computer Dev`, `Up.computer Preview`                                         |
 | URL schemes              | `upcomputer`, `upcomputer-dev`, `upcomputer-preview`                                            |
@@ -126,7 +129,8 @@ push only from a build given our `google-services.json` through `T3CODE_ANDROID_
   pass rewrites `t3` before a subcommand, `--help` or a path everywhere in its scope, and the
   program's name in the CLI's own prose (`apps/server/src/cli/`, not its tests). `npx t3`,
   `t3@channel`, the `t3` MCP server and file names stay. A WSL distro has no `up` launcher, so
-  its hint keeps `t3`.
+  its hint keeps `t3`. The web app's Settings row for the command (`CliCommandSettingsRow.tsx`,
+  `desktopCliCommand.ts`) says `up` in its toasts, PATH hint and errors, kept by a web copy rule.
 - **Remote access command:** upstream's `t3 up` is `remote` here (`up remote` for the user). The
   subcommand name is set by hand in `apps/server/src/cli/up.ts` and pinned by check-branding; the
   copy pass rewrites `t3 up` in code and docs. There is no `up` alias: no release shipped it.
@@ -151,7 +155,11 @@ push only from a build given our `google-services.json` through `T3CODE_ANDROID_
   `.github/ISSUE_TEMPLATE/via-triage.yml`. The suggested command is `up triage` (`bootError.ts`,
   `useStartTriage.ts`), and the stale service launcher hint (`apps/server/src/cloud/servicePreflight.ts`)
   says to update the desktop app instead of running T3 Code's installer. check-branding pins all of
-  these; upstream's versions use pingdotgg/t3code, `v<version>` tags and `npx t3`.
+  these; upstream's versions use pingdotgg/t3code, `v<version>` tags and `npx t3`. The strict
+  scan also fails on `pingdotgg` alone in the apps' and packages' `src` (upstream's org split from
+  its repo, as the extracted AppImage update check in `DesktopUpdates.ts` once had it); only the
+  audio.cpp downloads are excepted. The phone app links (`MOBILE_APP_URL` for the Welcome page's QR
+  code, the Settings phone row) point at up.computer/download and our TestFlight.
 - **Artwork from V1:** `assets/prod/upcomputer-*` and `assets/dev/upcomputer-blueprint-*` (nightly
   uses the blueprint too), wired in `scripts/lib/brand-assets.ts`, `DesktopAssets.ts` and the dev
   launcher; `apps/web/public` favicons; the app icon replaces the T3 wordmark in `T3Wordmark.tsx`;

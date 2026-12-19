@@ -1,4 +1,5 @@
 import { selectedNavigationTab, visibleNavigationTabs } from "./navigation-tab-order";
+import { uiTapReporter, workspaceTabTrack } from "../../observability/uiAnalytics";
 import { requireNativeView } from "expo";
 import { View, useWindowDimensions, type NativeSyntheticEvent, type ViewProps } from "react-native";
 import { useControlTheme } from "../../../components/ui/useControlTheme";
@@ -86,8 +87,10 @@ export function WorkspaceTabDock(props: { readonly placement: "column" | "window
         onSelectionChange={({ nativeEvent }) => {
           const tab = tabs.find((candidate) => candidate === nativeEvent.tab);
           // Up.computer's fifth slot is More, which lists Settings.
-          if (tab === "settings") selectTab(MORE_TAB);
-          else if (tab) selectTab(tab);
+          const selected = tab === "settings" ? MORE_TAB : tab;
+          if (selected === undefined) return;
+          uiTapReporter.report("tab", workspaceTabTrack(selected));
+          selectTab(selected);
         }}
         // Keep the host stable while UIKit updates the bars' intrinsic size and safe area together.
         style={{

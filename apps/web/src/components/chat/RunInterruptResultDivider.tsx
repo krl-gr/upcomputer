@@ -50,10 +50,10 @@ function RunInterruptResultDividerView(props: {
   return (
     <TimelineSystemDivider
       label={presentation.label}
-      detail={presentation.detail}
+      // A string detail truncates; the request message is read whole.
+      detail={<span className="wrap-anywhere whitespace-pre-wrap">{presentation.detail}</span>}
       tone={presentation.tone}
       icon={ICONS[presentation.kind]}
-      wrapDetail
     />
   );
 }

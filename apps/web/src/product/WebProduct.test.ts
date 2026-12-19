@@ -259,8 +259,8 @@ describe("web product composition", () => {
     ).toBe(NotesPage);
     expect(findExperimentalWebRightPanelSurface(product, "pins")).toBeUndefined();
 
-    // Core's launcher owns B, T, F, D, P, L and M; a shortcut is one letter.
-    for (const shortcut of ["B", "M", "n", "NO"]) {
+    // Core's launcher owns B, T, F, D, P, L, M, A and S; a shortcut is one letter.
+    for (const shortcut of ["B", "M", "A", "S", "n", "NO"]) {
       expect(() =>
         defineExperimentalWebFeature({
           id: "test.notes",

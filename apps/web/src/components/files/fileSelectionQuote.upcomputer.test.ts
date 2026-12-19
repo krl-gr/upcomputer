@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  hasQuotableEditorSelection,
   offsetOfPosition,
   quoteFromOffsets,
   quoteFromRenderedMarkdown,
@@ -131,5 +132,32 @@ describe("quoteFromRenderedMarkdown", () => {
 
   it("cites nothing for a blank selection", () => {
     expect(quoteFromRenderedMarkdown(markdown, 0, markdown.length, "\n \n")).toBeNull();
+  });
+});
+
+describe("hasQuotableEditorSelection", () => {
+  const span = (
+    startLine: number,
+    startCharacter: number,
+    endLine: number,
+    endCharacter: number,
+  ) => ({
+    start: { line: startLine, character: startCharacter },
+    end: { line: endLine, character: endCharacter },
+  });
+
+  // The app check showed Quote / Comment for a selection holding only the break after line 1.
+  it("has nothing to quote in a line break or spaces alone", () => {
+    expect(hasQuotableEditorSelection(code, [span(0, "const a = 1;".length, 1, 0)])).toBe(false);
+    expect(hasQuotableEditorSelection(code, [span(2, 0, 2, 2)])).toBe(false);
+    expect(hasQuotableEditorSelection(code, [])).toBe(false);
+  });
+
+  it("quotes any selection with text, in either direction", () => {
+    expect(hasQuotableEditorSelection(code, [span(0, "const a = 1;".length, 1, 3)])).toBe(true);
+    expect(hasQuotableEditorSelection(code, [span(1, 3, 0, 0)])).toBe(true);
+    expect(
+      hasQuotableEditorSelection(code, [span(0, "const a = 1;".length, 1, 0), span(2, 2, 2, 8)]),
+    ).toBe(true);
   });
 });

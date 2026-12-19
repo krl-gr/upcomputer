@@ -1,8 +1,7 @@
 import * as SecureStore from "expo-secure-store";
-import { msg } from "gt-react-native";
+import { getMessages, msg } from "gt-react-native";
 import { useSyncExternalStore } from "react";
 
-import { m } from "../../i18n/messages";
 import { rootNavigationRef, whenRootNavigationReady } from "../../lib/rootNavigation";
 import { downloadAndInstallApk, ensureApkInstallPermission } from "./apk-updater";
 import type { AndroidApkRelease } from "./android-update-version";
@@ -182,6 +181,7 @@ async function downloadAndInstall(apk: AndroidApkRelease): Promise<void> {
     // D4: the first update opens Android's "Allow from this source"; it goes on once that is on.
     if (!(await ensureApkInstallPermission())) return;
     setAndroidUpdate({ phase: "downloading", progress: 0, postponed: false });
+    const m = await getMessages();
     await downloadAndInstallApk(apk, {
       signal: download.signal,
       labels: {

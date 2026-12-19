@@ -1,4 +1,5 @@
 import { selectedNavigationTab, visibleNavigationTabs } from "./navigation-tab-order";
+import { uiTapReporter, workspaceTabTrack } from "../../observability/uiAnalytics";
 import { requireNativeView } from "expo";
 import { useGT } from "gt-react-native";
 import { CommonActions, useNavigation } from "@react-navigation/native";
@@ -156,6 +157,7 @@ export function AndroidWorkspaceNavigation(props: {
           Keyboard.dismiss();
           const slot = event.nativeEvent.tab;
           const tab = slot === "settings" ? MORE_TAB : slot;
+          uiTapReporter.report("tab", workspaceTabTrack(tab));
           workspace.dispatch({ type: "select", tab });
           // Reset the root stack even when a nested settings navigator has focus.
           // The provider renders inside the root stack's layout, so the container's root state is
@@ -176,6 +178,7 @@ export function AndroidWorkspaceNavigation(props: {
           props.onSelect?.();
         }}
         onNewThread={() => {
+          uiTapReporter.report("button", "new_thread");
           Keyboard.dismiss();
           props.onNewThread();
         }}

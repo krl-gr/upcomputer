@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { RightPanelTabs } from "../components/RightPanelTabs";
 import { SidebarThreadHeader } from "../components/sidebar/SidebarThreadHeader";
 import { SidebarProvider } from "../components/ui/sidebar";
+import { OwnerWindowContext } from "../lib/ownerWindow";
 import {
   filterAvailableSettingsSearchItems,
   searchSettings,
@@ -56,50 +57,53 @@ afterEach(() => {
 });
 
 function renderLauncher() {
+  // Static markup runs no effects; the launcher only keeps its owner window for key handling.
   return renderToStaticMarkup(
-    <RightPanelTabs
-      mode="inline"
-      keybindings={DEFAULT_RESOLVED_KEYBINDINGS}
-      getShortcutContext={() => ({
-        terminalFocus: false,
-        terminalOpen: false,
-        previewFocus: false,
-        previewOpen: false,
-        isWeb: true,
-        isDesktop: false,
-      })}
-      surfaces={[]}
-      environmentId={null}
-      activeSurfaceId={null}
-      pendingSurfaceIds={new Set()}
-      previewSessions={{}}
-      desktopByTabId={{}}
-      terminalLabelsById={new Map()}
-      onActivate={() => undefined}
-      onCloseSurface={() => undefined}
-      onCloseOtherSurfaces={() => undefined}
-      onCloseSurfacesToRight={() => undefined}
-      onCloseAllSurfaces={() => undefined}
-      onCloseSelectedSurfaces={() => undefined}
-      onCopyFilePath={() => undefined}
-      onAddBrowser={() => undefined}
-      onAddBrowserInProfile={() => undefined}
-      onAddTerminal={() => undefined}
-      onAddPullRequest={() => undefined}
-      onAddPullRequests={() => undefined}
-      onAddDiff={() => undefined}
-      onAddFiles={() => undefined}
-      onAddDevice={() => undefined}
-      browserAvailable
-      terminalAvailable
-      diffAvailable
-      filesAvailable
-      pullRequestAvailable
-      pullRequestsAvailable
-      deviceAvailable
-    >
-      <div>content</div>
-    </RightPanelTabs>,
+    <OwnerWindowContext value={{} as Window}>
+      <RightPanelTabs
+        mode="inline"
+        keybindings={DEFAULT_RESOLVED_KEYBINDINGS}
+        getShortcutContext={() => ({
+          terminalFocus: false,
+          terminalOpen: false,
+          previewFocus: false,
+          previewOpen: false,
+          isWeb: true,
+          isDesktop: false,
+        })}
+        surfaces={[]}
+        environmentId={null}
+        activeSurfaceId={null}
+        pendingSurfaceIds={new Set()}
+        previewSessions={{}}
+        desktopByTabId={{}}
+        terminalLabelsById={new Map()}
+        onActivate={() => undefined}
+        onCloseSurface={() => undefined}
+        onCloseOtherSurfaces={() => undefined}
+        onCloseSurfacesToRight={() => undefined}
+        onCloseAllSurfaces={() => undefined}
+        onCloseSelectedSurfaces={() => undefined}
+        onCopyFilePath={() => undefined}
+        onAddBrowser={() => undefined}
+        onAddBrowserInProfile={() => undefined}
+        onAddTerminal={() => undefined}
+        onAddPullRequest={() => undefined}
+        onAddPullRequests={() => undefined}
+        onAddDiff={() => undefined}
+        onAddFiles={() => undefined}
+        onAddDevice={() => undefined}
+        browserAvailable
+        terminalAvailable
+        diffAvailable
+        filesAvailable
+        pullRequestAvailable
+        pullRequestsAvailable
+        deviceAvailable
+      >
+        <div>content</div>
+      </RightPanelTabs>
+    </OwnerWindowContext>,
   );
 }
 
@@ -166,10 +170,9 @@ describe("hidden upstream features in the web app", () => {
         "review-guide-instructions",
         "pull-request-links-open-in-app",
         "keep-threads-with-pull-requests",
-        "mobile-app",
       ]),
     );
-    expect(hidden.filter((id) => !id.startsWith("keybinding-"))).toHaveLength(12);
+    expect(hidden.filter((id) => !id.startsWith("keybinding-"))).toHaveLength(11);
     expect(all.find((item) => item.id === "code-font")).toBeDefined();
     expect(isProductSettingsSearchItemVisible({ id: "code-font" })).toBe(true);
   });
@@ -195,23 +198,25 @@ describe("hidden upstream features in the web app", () => {
         "thread-details-items",
         "boring-sidebar-multiline",
         "follow-change-request-templates",
-        "keybinding-thread.copyReference",
       ]),
     );
+    // Upstream names it after the right panel, not pull requests.
     expect(
-      search("pull").find((item) => item.id === "keybinding-thread.copyReference")?.title,
-    ).toBe("Pull Request: Copy Link or Thread");
+      search("copy link").find((item) => item.id === "keybinding-thread.copyReference")?.title,
+    ).toBe("Copy Link: Right Panel or Thread");
 
     expect(search("pr titles").map((item) => item.id)).toContain("source-control-writer-model");
 
     product.hidden = true;
     // Automatically pull is git pull; commit writing and PR templates are git text, not PR screens.
-    // The one pull request row left is the switch that turns them on.
+    // The one pull request row left is the switch that turns them on. The writer model matches
+    // its "Commits & pull requests" section heading.
     expect(search("pull")).toEqual([
       { id: "pull-requests-page", title: "Pull requests" },
       { id: "automatic-pull", title: "Automatically pull" },
       { id: "source-control-writing-style", title: "Commit and pull request writing" },
       { id: "follow-change-request-templates", title: "Follow pull request templates" },
+      { id: "source-control-writer-model", title: "Source control writer model" },
     ]);
     expect(search("copy thread link")).toEqual([
       { id: "keybinding-thread.copyReference", title: "Copy Thread Link" },

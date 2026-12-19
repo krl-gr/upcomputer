@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - Branding scripts are plain file passes run before and after upstream merges.
+// oxlint-disable effecttsgo/node-builtin-import -- Branding scripts are plain file passes run before and after upstream merges.
 import * as NodeChildProcess from "node:child_process";
 
 import { BRANDING_EXCEPTIONS, type BrandingException } from "./branding-exceptions.ts";
@@ -109,6 +109,19 @@ const NATIVE_COPY_FILE = /^apps\/mobile\/modules\/.+\.(kt|swift)$/;
 const isMobileFile = (path: string): boolean =>
   path.startsWith("apps/mobile/") && !TRANSLATION_FILE.test(path) && !NATIVE_COPY_FILE.test(path);
 
+/**
+ * The desktop app's command is `up` where the web app's Settings row names it: its failure
+ * toasts, PATH hint and errors ("Could not install t3", "The t3 command is unavailable").
+ */
+const WEB_CLI_COMMAND_RULE: CopyRule = {
+  pattern:
+    /(?<=\bCould not (?:install|remove|add) |\bto run \\?`)t3(?![\w.@/-])|(?<=\b[Tt]he )t3(?= command\b)/g,
+  replacement: "up",
+};
+
+const isWebFile = (path: string): boolean =>
+  path.startsWith("apps/web/src/") && !TRANSLATION_FILE.test(path);
+
 // After the phrase rules, which can leave "a Up.computer home". English only: "a" is a
 // word of its own in Spanish and Polish catalogs.
 const ENGLISH_ARTICLE_RULE: CopyRule = {
@@ -121,6 +134,11 @@ export const COPY_RULES: ReadonlyArray<CopyRule> = [
   CLI_COMMAND_RULE,
   { pattern: /\bT3 Code\b/g, replacement: "Up.computer" },
   { pattern: /\ba T3 thread\b/g, replacement: "an Up.computer thread" },
+  // Plain words for where a provider's CLI runs, as in "run `muse login` on this T3 server host".
+  {
+    pattern: /\bthis (?:T3|Up\.computer) server host\b/g,
+    replacement: "the computer that runs Up.computer",
+  },
   {
     pattern: /\bT3 (thread|threads|server|home|process|system footprint)\b/g,
     replacement: "Up.computer $1",
@@ -241,24 +259,41 @@ export const T3_MARKER =
 const BARE_T3_FILE = /^(apps\/(web|mobile)\/src\/.+\.tsx?|packages\/client-runtime\/src\/.+\.ts)$/;
 const BARE_T3 = />\s*T3\s*<|(["'`])T3\1/;
 
+/** "T3" as a word anywhere in the clients' English catalogs ("Searched T3 tools"): all of it is UI copy. */
+const ENGLISH_CATALOG = /^apps\/(web|mobile|desktop)\/src\/i18n\/translations\/en\.json$/;
+const T3_IN_COPY = /(?<![A-Za-z0-9])T3(?![A-Za-z0-9_])/;
+
 /**
  * Upstream's app URL schemes in user docs and copy. Ours are `upcomputer://` and
  * `upcomputer-dev://` (upcomputerIdentity.ts); code elsewhere may still name upstream's.
  */
 const UPSTREAM_SCHEME = /(?<![\w-])t3code(?:-dev|-preview)?:\/\//;
 
+/**
+ * Upstream's GitHub org in the apps' and packages' source, also apart from its repo name
+ * (`feed.owner === "pingdotgg"`), where `pingdotgg/t3code` alone would miss it.
+ */
+const SHIPPED_SOURCE = /^(apps|packages)\/[\w-]+\/src\/.+\.[cm]?[jt]sx?$/;
+const UPSTREAM_ORG = /\bpingdotgg\b/;
+
 /** The first T3 marker on this line, if any. */
 export function findT3Marker(path: string, line: string): string | undefined {
   return (
     T3_MARKER.exec(line)?.[0] ??
+    (SHIPPED_SOURCE.test(path) ? UPSTREAM_ORG.exec(line)?.[0] : undefined) ??
     (BARE_T3_FILE.test(path) ? BARE_T3.exec(line)?.[0] : undefined) ??
+    (ENGLISH_CATALOG.test(path) ? T3_IN_COPY.exec(line)?.[0] : undefined) ??
     (isCopyFile(path) ? UPSTREAM_SCHEME.exec(line)?.[0] : undefined)
   );
 }
 
 /** Whether a file's text can hold a marker at all, to skip most files quickly. */
 export function mayHoldT3Marker(path: string, text: string): boolean {
-  return T3_MARKER.test(text) || (BARE_T3_FILE.test(path) && BARE_T3.test(text));
+  return (
+    T3_MARKER.test(text) ||
+    (BARE_T3_FILE.test(path) && BARE_T3.test(text)) ||
+    (SHIPPED_SOURCE.test(path) && UPSTREAM_ORG.test(text))
+  );
 }
 
 /** Vendored code, installed packages, lockfiles and generated output. */
@@ -283,7 +318,7 @@ export function isScannedFile(path: string): boolean {
  * rules over their tests, so `apply-branding` keeps them in step with the source.
  */
 const TEST_FILE =
-  /\.(test|spec|e2e|integration|browser)\.[cm]?[jt]sx?$|_tests?\.rs$|(^|\/)(__tests__|__snapshots__|__mocks__|fixtures|testkit|test|tests)\//;
+  /\.(test|spec|e2e|integration|browser|story|testkit)\.[cm]?[jt]sx?$|_tests?\.rs$|(^|\/)(__tests__|__snapshots__|__mocks__|fixtures|testkit|test|tests|stories)\//;
 
 export const isTestFile = (path: string): boolean => TEST_FILE.test(path);
 
@@ -358,6 +393,7 @@ export function applyCopyRules(line: string, path = ""): string {
       : COPY_RULES),
     ...(isCliFile(path) ? [CLI_PROSE_RULE, CLI_PRODUCT_RULE, CLI_ENV_ALIAS_RULE] : []),
     ...(isMobileFile(path) ? [MOBILE_PRODUCT_RULE, MOBILE_APP_ARGUMENT_RULE] : []),
+    ...(isWebFile(path) ? [WEB_CLI_COMMAND_RULE] : []),
     ...(isRelayCopyFile(path) ? [RELAY_EMAIL_RULE, RELAY_DOMAIN_RULE] : []),
   ].reduce((text, rule) => text.replace(rule.pattern, rule.replacement), line);
 }
@@ -649,6 +685,21 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
     path: "apps/web/src/components/onboarding/WelcomePage.tsx",
     requires: ["Use Up.computer on your phone"],
   },
+  // The phone app links: our download page and TestFlight, not upstream's store listings.
+  {
+    path: "apps/web/src/branding.ts",
+    requires: ["MOBILE_APP_URL = `${UPCOMPUTER_SITE_URL}/download/`"],
+  },
+  {
+    path: "apps/web/src/components/settings/MobileAppSettingsRow.tsx",
+    requires: ["url: UPCOMPUTER_IOS_TESTFLIGHT_URL", "url: MOBILE_APP_URL"],
+    forbids: ["apps.apple.com/us/app/t3-code", "id6787819824"],
+  },
+  // An extracted AppImage gets the manual update path only from our own release feed.
+  {
+    path: "apps/desktop/src/updates/DesktopUpdates.ts",
+    requires: ["`${feed.owner}/${feed.repo}` === UPCOMPUTER_UPDATE_REPOSITORY"],
+  },
   { path: "apps/docs/blume.config.ts", forbids: ["t3.codes"] },
   // The theme stored as `t3-chat` is shown as Berry; the id stays so saved choices survive.
   {
@@ -691,6 +742,12 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
     requires: ["agentAwarenessPushEnabled !== false"],
   },
   { path: "apps/mobile/src/components/T3Wordmark.tsx", forbids: ["M33.4509"] },
+  // The Welcome animation's mark layer is our disc; upstream's layer is the 3D "T3".
+  {
+    path: "apps/mobile/src/components/ui/WelcomeIntro.tsx",
+    requires: ['mark: require("../../../assets/upcomputer/welcome-mark.png")'],
+    forbids: ["welcome-motion/mark.png", "welcome-motion/light/mark.png"],
+  },
   {
     path: "apps/mobile/modules/t3-agent-notifications/android/src/main/res/drawable/agent_activity_mark.xml",
     forbids: ["M33.4509"],
