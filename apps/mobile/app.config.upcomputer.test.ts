@@ -90,9 +90,14 @@ it.each([
     expect(pluginOptions("expo-splash-screen")?.android).toMatchObject({
       image: `./assets/upcomputer/android-splash-icon${art}.png`,
     });
-    // Upstream's artwork lives in assets/android-*; ours in assets/upcomputer/.
+    expect(pluginOptions("expo-splash-screen")?.ios).toMatchObject({
+      image: "./assets/upcomputer/ios-splash.png",
+      dark: { image: "./assets/upcomputer/ios-splash.png" },
+    });
+    // Upstream's artwork lives in assets/android-*, assets/splash/ (the 3D "T3" launch image)
+    // and assets/welcome-motion/; ours in assets/upcomputer/.
     expect(JSON.stringify(config)).not.toMatch(
-      /t3\.codes|t3tools|pingdotgg|u\.expo\.dev|ARK85ZXQ4Z|T3 Code|\.icon"|assets\/android-/,
+      /t3\.codes|t3tools|pingdotgg|u\.expo\.dev|ARK85ZXQ4Z|T3 Code|\.icon"|assets\/(?:android-|splash\/|welcome)/,
     );
   },
 );

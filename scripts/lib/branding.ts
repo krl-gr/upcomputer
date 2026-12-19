@@ -701,6 +701,12 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
     requires: ["agentAwarenessPushEnabled !== false"],
   },
   { path: "apps/mobile/src/components/T3Wordmark.tsx", forbids: ["M33.4509"] },
+  // The Welcome animation's mark layer is our disc; upstream's layer is the 3D "T3".
+  {
+    path: "apps/mobile/src/components/ui/WelcomeIntro.tsx",
+    requires: ['mark: require("../../../assets/upcomputer/welcome-mark.png")'],
+    forbids: ["welcome-motion/mark.png", "welcome-motion/light/mark.png"],
+  },
   {
     path: "apps/mobile/modules/t3-agent-notifications/android/src/main/res/drawable/agent_activity_mark.xml",
     forbids: ["M33.4509"],
