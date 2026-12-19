@@ -1,0 +1,1011 @@
+---
+/**
+ * The app window in its light theme, playing by itself (app-demo.ts steps it).
+ * Without JS or with reduced motion it stays on STATIC_STEP. A timed element
+ * carries data-from and data-until: the steps in which it is shown.
+ */
+import { botColors, botShapes } from "../../data/botCatalog";
+
+const STATIC_STEP = 6;
+const TASK = "Fix the download button on small phones";
+
+const shown = (from: number, until = Infinity) => STATIC_STEP >= from && STATIC_STEP < until;
+/** The attributes and start class of a timed element. */
+const timed = (from: number, until?: number) => ({
+  "data-from": from,
+  "data-until": until,
+  class: shown(from, until) ? "on" : undefined,
+});
+
+const bot = (shapeId: string, colorId: string, key: string) => {
+  const shape = botShapes.find((item) => item.id === shapeId)!;
+  const color = botColors.find((item) => item.id === colorId)!;
+  const id = `v2-bot-${key}`;
+  return `<svg class="bot" viewBox="0 ${shape.centerY - 64} 128 128" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="${color.fill}"/><stop offset="1" stop-color="${color.shade}"/></linearGradient></defs><path d="${shape.path}" fill="url(#${id})"/><rect x="49" y="61" width="11" height="24" rx="5" fill="#fff"/><rect x="70" y="61" width="11" height="24" rx="5" fill="#fff"/></svg>`;
+};
+
+const icons = {
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  tasks:
+    '<rect x="3" y="5" width="6" height="6" rx="1"/><path d="m3 17 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+  more: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+  chevron: '<path d="m6 9 6 6 6-6"/>',
+  chevronRight: '<path d="m9 18 6-6-6-6"/>',
+  settings:
+    '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+  bot: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
+  usage: '<path d="M5 21v-6"/><path d="M12 21V3"/><path d="M19 21V9"/>',
+  bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  paperclip:
+    '<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/>',
+  arrowUp: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+  panelRight: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/>',
+  squareMenu:
+    '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 8h10"/><path d="M7 12h10"/><path d="M7 16h10"/>',
+  expand: '<path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  pause: '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
+  play: '<path d="M7 4.5v15a.5.5 0 0 0 .76.43l12.5-7.5a.5.5 0 0 0 0-.86L7.76 4.07A.5.5 0 0 0 7 4.5Z"/>',
+};
+const svg = (name: keyof typeof icons) =>
+  `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
+
+const sideBots = [
+  { name: "Lead Engineer", shape: "cloud", color: "orange", active: true },
+  { name: "Product Designer", shape: "peanut", color: "purple" },
+  { name: "Content Maker", shape: "triangle", color: "coral" },
+  { name: "Career Coach", shape: "capsule", color: "black" },
+  { name: "Health Assistant", shape: "circle", color: "blue" },
+];
+
+const threads = [
+  { title: "Command bar ranking", mark: "KI", tone: "blue", when: "3h" },
+  { title: "Pricing page copy", mark: "KS", tone: "pink", when: "1d" },
+  { title: "Half marathon plan", mark: "HE", tone: "green", when: "2d" },
+];
+
+// The task's path. `from`/`until` are the steps in which it has this status.
+const statuses = [
+  { id: "todo", label: "To Do", from: 3, until: 4, who: "Queued for Developer" },
+  { id: "progress", label: "In Progress", from: 4, until: 5, who: "Developer" },
+  { id: "review", label: "In Review", from: 5, until: 6, who: "Reviewer" },
+  { id: "verify", label: "To Verify", from: 6, until: 8, who: "Waits for you" },
+  { id: "done", label: "Done", from: 8, until: undefined, who: "Developer · Reviewer" },
+];
+
+// Tasks that were in the list before the demo's own.
+const others: Record<string, { title: string; mark: string; tone: string; project: string; who: string }[]> = {
+  todo: [{ title: "Remember window size per display", mark: "KI", tone: "blue", project: "Kite", who: "Queued" }],
+  progress: [{ title: "Speed up cold start", mark: "KI", tone: "blue", project: "Kite", who: "Developer" }],
+  review: [],
+  verify: [{ title: "Changelog page", mark: "KS", tone: "pink", project: "Kite Site", who: "Waits for you" }],
+  done: [{ title: "Keyboard navigation in search results", mark: "KI", tone: "blue", project: "Kite", who: "Developer · Reviewer" }],
+};
+---
+
+<div class="demo" data-app-demo data-step={STATIC_STEP}>
+  <div
+    class="win"
+    role="img"
+    aria-label={`The Up.computer window. In a chat, a bot turns a request into the task "${TASK}". In the Tasks panel the task moves from To Do to In Progress, In Review, To Verify and Done.`}
+  >
+    <div class="win-inner" aria-hidden="true">
+      <aside class="side">
+        <div class="lights"><i></i><i></i><i></i></div>
+        <div class="side-scroll">
+          <div class="row"><Fragment set:html={svg("search")} /><span>Search</span></div>
+          <div class="row"><Fragment set:html={svg("tasks")} /><span>Tasks</span></div>
+          <div class="side-label">Projects<Fragment set:html={svg("chevron")} /></div>
+          <div class="row"><Fragment set:html={svg("grid")} /><span>All projects</span></div>
+          <div class="row"><i class="mark tone-blue">KI</i><span>Kite</span></div>
+          <div class="row"><i class="mark tone-pink">KS</i><span>Kite Site</span></div>
+          <div class="row"><Fragment set:html={svg("more")} /><span>More</span></div>
+          <div class="side-label">Bots<Fragment set:html={svg("chevron")} /></div>
+          {sideBots.map((item, index) => (
+            <div class:list={["row", { "is-active": item.active }]}>
+              <Fragment set:html={bot(item.shape, item.color, `side-${index}`)} />
+              <span>{item.name}</span>
+              {item.active && <b {...timed(4, 6)}>1</b>}
+            </div>
+          ))}
+          <div class="side-label">Threads<Fragment set:html={svg("chevron")} /></div>
+          {threads.map((item) => (
+            <div class="row">
+              <i class={`mark tone-${item.tone}`}>{item.mark}</i>
+              <span>{item.title}</span>
+              <small>{item.when}</small>
+            </div>
+          ))}
+        </div>
+        <div class="side-foot">
+          <Fragment set:html={svg("settings")} />
+          <Fragment set:html={svg("bot")} />
+          <Fragment set:html={svg("usage")} />
+          <Fragment set:html={svg("bell")} />
+        </div>
+      </aside>
+
+      <section class="chat">
+        <header class="chat-head">
+          <Fragment set:html={bot("cloud", "orange", "head")} />
+          <strong>Lead Engineer</strong>
+          <span class="head-icons">
+            <Fragment set:html={svg("squareMenu")} />
+            <Fragment set:html={svg("panelRight")} />
+          </span>
+        </header>
+
+        <!-- Narrow windows have no Tasks panel: this strip shows the status instead. -->
+        <div class="strip">
+          <span class="strip-title">{TASK}</span>
+          <ol class="strip-steps">
+            {statuses.map((status) => (
+              <li {...timed(status.from, status.until)}>{status.label}</li>
+            ))}
+          </ol>
+        </div>
+
+        <div class="msgs">
+          <div class="msgs-inner">
+            <div {...timed(1)} data-m>
+              <div><p class="bubble">The download button wraps on small phones. Can you fix it?</p></div>
+            </div>
+            <div {...timed(2)} data-m>
+              <div>
+                <p class="worked">
+                  <span {...timed(2, 3)}>Working…</span>
+                  <span {...timed(3)}>Worked for 6s<Fragment set:html={svg("chevronRight")} /></span>
+                </p>
+              </div>
+            </div>
+            <div {...timed(3)} data-m>
+              <div>
+                <p class="agent">I opened the page at 360px and saw it wrap. I created a task for the Developer. The Reviewer checks the pull request after.</p>
+              </div>
+            </div>
+            <div {...timed(3)} data-m>
+              <div>
+                <p class="taskrow">
+                  <Fragment set:html={svg("bot")} />
+                  <span class="taskrow-title">Task "{TASK}"</span>
+                  <span class="badges">
+                    {statuses.map((status) => (
+                      <i {...timed(status.from, status.until)} data-status={status.id}>{status.label}</i>
+                    ))}
+                  </span>
+                </p>
+              </div>
+            </div>
+            <div {...timed(6)} data-m>
+              <div>
+                <p class="agent">Developer finished <strong>{TASK}</strong>. The review passed. Status: To Verify.</p>
+              </div>
+            </div>
+            <div {...timed(8)} data-m>
+              <div><p class="bubble">Looks good.</p></div>
+            </div>
+            <div {...timed(8)} data-m data-late>
+              <div><p class="agent">Marked as Done. Before and after screenshots are in the task.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer">
+          <div class="composer-box">
+            <p class="composer-text">
+              <span {...timed(0, 1)} data-typed>The download button wraps on small phones. Can you fix it?</span>
+              <span {...timed(7, 8)} data-typed>Looks good.</span>
+              <span class="placeholder">Ask for follow-up changes or attach images</span>
+            </p>
+            <div class="composer-row">
+              <Fragment set:html={svg("paperclip")} />
+              <span>Claude · Fable 5.2 Medium</span>
+              <span class="sep"></span>
+              <span>Full access</span>
+              <i class="send"><Fragment set:html={svg("arrowUp")} /></i>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <header class="panel-head">
+          <span class="tab"><Fragment set:html={svg("tasks")} />Tasks</span>
+          <Fragment set:html={svg("plus")} />
+          <span class="head-icons">
+            <Fragment set:html={svg("expand")} />
+            <Fragment set:html={svg("panelRight")} />
+          </span>
+        </header>
+        <div class="panel-bar">
+          <span class="seg">
+            <i><Fragment set:html={svg("user")} /></i>
+            <i class="is-on"><Fragment set:html={svg("bot")} /></i>
+          </span>
+          <span class="seg seg-text"><i class="is-on">Tasks</i><i>Automations</i></span>
+        </div>
+        <div class="groups">
+          {statuses.map((status) => (
+            <div class="group" data-group>
+              <div class="group-head">
+                <span class="dot" data-status={status.id}></span>
+                {status.label}
+                <small data-count>{others[status.id]!.length + (shown(status.from, status.until) ? 1 : 0)}</small>
+              </div>
+              <div {...timed(status.from, status.until)} data-slot>
+                <div>
+                  <div class="card is-story">
+                    <div class="card-title">{TASK}</div>
+                    <div class="card-meta">
+                      <span class="proj"><i class="mark tone-pink">KS</i>Kite Site</span>
+                      <span class="who">{status.who}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              {others[status.id]!.map((task) => (
+                <div class="card" data-other>
+                  <div class="card-title">{task.title}</div>
+                  <div class="card-meta">
+                    <span class="proj"><i class={`mark tone-${task.tone}`}>{task.mark}</i>{task.project}</span>
+                    <span class="who">{task.who}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <button type="button" class="toggle" data-demo-toggle aria-label="Pause the demo" hidden>
+    <span data-icon="pause"><Fragment set:html={svg("pause")} /></span>
+    <span data-icon="play"><Fragment set:html={svg("play")} /></span>
+  </button>
+</div>
+
+<script src="../../scripts/v2/app-demo.ts"></script>
+
+<style>
+  /* The window always shows the app's light theme, whatever the page theme. */
+  .demo {
+    --ink: #1b1b1a;
+    --ink-2: #6f6e6a;
+    --ink-3: #a3a29d;
+    --rule: rgba(0, 0, 0, 0.08);
+    --fill: rgba(0, 0, 0, 0.05);
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+    position: relative;
+    container-type: inline-size;
+    width: 100%;
+    color-scheme: light;
+  }
+
+  .win {
+    height: var(--demo-height, 600px);
+    border-radius: 12px;
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.45;
+    letter-spacing: -0.005em;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.1),
+      0 2px 6px rgba(0, 0, 0, 0.06),
+      0 36px 70px -24px var(--demo-shadow, rgba(20, 45, 30, 0.5));
+  }
+
+  .win-inner {
+    display: grid;
+    grid-template-columns: 208px minmax(0, 1fr) 292px;
+    height: 100%;
+    text-align: left;
+  }
+
+  .demo :global(.ico) {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .demo :global(.bot) {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+
+  .mark {
+    display: inline-grid;
+    place-items: center;
+    width: 17px;
+    height: 17px;
+    flex: none;
+    border-radius: 5px;
+    font-size: 8px;
+    font-weight: 600;
+    font-style: normal;
+    letter-spacing: 0.02em;
+  }
+
+  .tone-blue {
+    background: #dbe8ff;
+    color: #2b62c9;
+  }
+
+  .tone-pink {
+    background: #ffdfe9;
+    color: #c2356a;
+  }
+
+  .tone-green {
+    background: #d6f3e4;
+    color: #1d7a50;
+  }
+
+  /* Sidebar */
+  .side {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 14px 8px 10px;
+    /* Frosted, as in the app: what is behind the window tints the sidebar. */
+    background: rgba(246, 246, 244, 0.8);
+    backdrop-filter: blur(28px) saturate(1.5);
+    -webkit-backdrop-filter: blur(28px) saturate(1.5);
+    border-right: 1px solid var(--rule);
+  }
+
+  .lights {
+    display: flex;
+    gap: 7px;
+    padding: 2px 8px 14px;
+  }
+
+  .lights i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #fe5f57;
+  }
+
+  .lights i:nth-child(2) {
+    background: #febc2e;
+  }
+
+  .lights i:nth-child(3) {
+    background: #28c840;
+  }
+
+  .side-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+
+  .row span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .row small {
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+
+  .row :global(.ico) {
+    color: var(--ink-2);
+  }
+
+  .row.is-active {
+    background: rgba(0, 0, 0, 0.06);
+  }
+
+  .row b {
+    font-size: 12px;
+    font-weight: 500;
+    color: #16a34a;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .row b.on {
+    opacity: 1;
+  }
+
+  .side-label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 12px 8px 5px;
+    font-size: 12.5px;
+    color: var(--ink-2);
+  }
+
+  .side-label :global(.ico) {
+    width: 12px;
+    height: 12px;
+  }
+
+  .side-foot {
+    display: flex;
+    gap: 22px;
+    padding: 8px 10px 2px;
+    color: var(--ink-2);
+  }
+
+  /* Chat */
+  .chat {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: #fff;
+  }
+
+  .chat-head,
+  .panel-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 46px;
+    flex: none;
+    padding: 0 14px;
+  }
+
+  .chat-head strong {
+    font-weight: 500;
+  }
+
+  .head-icons {
+    display: flex;
+    gap: 12px;
+    margin-left: auto;
+    color: var(--ink-2);
+  }
+
+  .strip {
+    display: none;
+  }
+
+  .msgs {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    /* Reversed, so a chat longer than the pane keeps its newest message in
+       view, while a short one still starts at the top (the auto margin). */
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 0 22px;
+  }
+
+  .msgs-inner {
+    width: 100%;
+    max-width: 560px;
+    margin: 0 auto auto;
+    padding-top: 10px;
+  }
+
+  /* A message takes no room until its step, then opens and fades in. */
+  [data-m],
+  [data-slot] {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 0.45s var(--ease),
+      opacity 0.35s ease 0.1s;
+  }
+
+  [data-m] > div,
+  [data-slot] > div {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  [data-m].on,
+  [data-slot].on {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+
+  [data-m][data-late] {
+    transition-delay: 0.9s;
+  }
+
+  .is-resetting [data-m],
+  .is-resetting [data-slot],
+  .is-resetting .badges i,
+  .is-resetting .strip-steps li {
+    transition: none;
+  }
+
+  .msgs-inner,
+  .groups {
+    transition: opacity 0.35s ease;
+  }
+
+  .is-resetting .msgs-inner,
+  .is-resetting .groups {
+    opacity: 0;
+  }
+
+  .bubble {
+    width: fit-content;
+    max-width: 86%;
+    margin: 0 0 16px auto;
+    padding: 9px 14px;
+    border-radius: 16px;
+    background: #f3f3f1;
+  }
+
+  .worked {
+    display: grid;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink-2);
+  }
+
+  .worked span {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .worked span.on {
+    opacity: 1;
+  }
+
+  .worked :global(.ico) {
+    width: 13px;
+    height: 13px;
+  }
+
+  .agent {
+    margin-bottom: 14px;
+  }
+
+  .agent strong {
+    font-weight: 600;
+  }
+
+  .taskrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    color: var(--ink-2);
+  }
+
+  .taskrow-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+
+  .badges {
+    display: grid;
+    flex: none;
+    justify-items: end;
+  }
+
+  .badges i {
+    grid-area: 1 / 1;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-style: normal;
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(4px);
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s var(--ease);
+  }
+
+  .badges i.on {
+    opacity: 1;
+    transform: none;
+  }
+
+  [data-status="todo"] {
+    --status: #8b8a85;
+    --status-bg: #efeeeb;
+    --status-ink: #55544f;
+  }
+
+  [data-status="progress"] {
+    --status: #2f7fe0;
+    --status-bg: #e1edfd;
+    --status-ink: #1f5fb3;
+  }
+
+  [data-status="review"] {
+    --status: #9a6bdc;
+    --status-bg: #efe6fc;
+    --status-ink: #6b3fb5;
+  }
+
+  [data-status="verify"] {
+    --status: #e39a1c;
+    --status-bg: #fdf0d5;
+    --status-ink: #94600a;
+  }
+
+  [data-status="done"] {
+    --status: #22a565;
+    --status-bg: #dcf4e7;
+    --status-ink: #17734a;
+  }
+
+  .badges i {
+    background: var(--status-bg);
+    color: var(--status-ink);
+  }
+
+  .composer {
+    flex: none;
+    padding: 6px 22px 18px;
+  }
+
+  .composer-box {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 12px 12px 10px 14px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 18px;
+    box-shadow: 0 2px 10px -4px rgba(0, 0, 0, 0.1);
+  }
+
+  .composer-text {
+    display: grid;
+    min-height: 20px;
+    margin-bottom: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .composer-text span {
+    grid-area: 1 / 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .composer-text [data-typed] {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+
+  .composer-text [data-typed].on {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 1.2s steps(28, end);
+  }
+
+  .placeholder {
+    color: var(--ink-3);
+    transition: opacity 0.2s ease;
+  }
+
+  .composer-text [data-typed].on ~ .placeholder {
+    opacity: 0;
+  }
+
+  .composer-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .sep {
+    width: 1px;
+    height: 13px;
+    background: var(--rule);
+  }
+
+  .send {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    margin-left: auto;
+    flex: none;
+    border-radius: 50%;
+    background: #1b1b1a;
+    color: #fff;
+  }
+
+  /* Tasks panel */
+  .panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: #fff;
+    border-left: 1px solid var(--rule);
+  }
+
+  .panel-head {
+    padding: 0 12px;
+    color: var(--ink-2);
+  }
+
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: var(--fill);
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .panel-bar {
+    display: flex;
+    gap: 8px;
+    padding: 2px 12px 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .seg {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 8px;
+    background: var(--fill);
+    color: var(--ink-2);
+  }
+
+  .seg i {
+    display: grid;
+    place-items: center;
+    min-width: 26px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: 6px;
+    font-style: normal;
+  }
+
+  .seg-text i {
+    padding: 0 9px;
+  }
+
+  .seg i.is-on {
+    background: #fff;
+    color: var(--ink);
+    font-weight: 500;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  }
+
+  .groups {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    padding: 4px 12px 12px;
+  }
+
+  .group-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 2px 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  .group-head small {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--ink-3);
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--status);
+  }
+
+  .card {
+    margin-bottom: 6px;
+    padding: 9px 11px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: #fff;
+  }
+
+  .card.is-story {
+    border-color: rgba(47, 127, 224, 0.55);
+    box-shadow: 0 0 0 3px rgba(47, 127, 224, 0.12);
+    margin: 3px 3px 9px;
+  }
+
+  .card-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 5px;
+    font-size: 12px;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .proj {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .who {
+    margin-left: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--ink-3);
+  }
+
+  .toggle {
+    position: absolute;
+    right: 0;
+    bottom: -44px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--demo-toggle-bg, rgba(255, 255, 255, 0.85));
+    color: #1b1b1a;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  }
+
+  .toggle[hidden] {
+    display: none;
+  }
+
+  .toggle :global(.ico) {
+    width: 13px;
+    height: 13px;
+    fill: currentColor;
+    stroke: none;
+  }
+
+  .toggle [data-icon="play"],
+  .demo.is-paused .toggle [data-icon="pause"] {
+    display: none;
+  }
+
+  .demo.is-paused .toggle [data-icon="play"] {
+    display: block;
+  }
+
+  /* No room for the sidebar. */
+  @container (max-width: 940px) {
+    .win-inner {
+      grid-template-columns: minmax(0, 1fr) 280px;
+    }
+
+    .side {
+      display: none;
+    }
+  }
+
+  /* No room for the Tasks panel either: the strip under the header takes over. */
+  @container (max-width: 640px) {
+    .win {
+      height: var(--demo-height-narrow, 520px);
+      font-size: 12.5px;
+    }
+
+    .win-inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .strip {
+      display: block;
+      flex: none;
+      margin: 0 12px 8px;
+      padding: 10px 12px 11px;
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      background: #fafaf9;
+    }
+
+    .strip-title {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    .strip-steps {
+      display: flex;
+      gap: 4px;
+      margin-top: 9px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .strip-steps li {
+      flex: 1 1 auto;
+      white-space: nowrap;
+      padding-top: 7px;
+      border-top: 3px solid rgba(0, 0, 0, 0.1);
+      font-size: 10.5px;
+      line-height: 1.2;
+      color: var(--ink-3);
+      transition:
+        color 0.3s ease,
+        border-color 0.3s ease;
+    }
+
+    .strip-steps li.on {
+      border-color: #2f7fe0;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .msgs {
+      padding: 0 14px;
+    }
+
+    .composer {
+      padding: 6px 12px 12px;
+    }
+
+    .badges {
+      display: none;
+    }
+
+    .composer-row span:nth-of-type(3),
+    .composer-row .sep {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .demo * {
+      transition: none !important;
+    }
+  }
+</style>

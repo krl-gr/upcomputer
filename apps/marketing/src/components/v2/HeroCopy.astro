@@ -1,0 +1,56 @@
+---
+/** The headline, one line of text and the download buttons. */
+import DownloadButtons from "./DownloadButtons.astro";
+
+interface Props {
+  align?: "center" | "start";
+  /** `onImage`: white text, for use over the meadow sky. */
+  tone?: "default" | "onImage";
+}
+
+const { align = "center", tone = "default" } = Astro.props;
+---
+
+<div class:list={["hero-copy", `is-${align}`, `is-${tone}`]}>
+  <h1 class="v2-h1">Your ideas become tasks. Your agents do the work.</h1>
+  <p class="v2-lead">
+    Up.computer is a free, open-source app for the agent CLIs you already use. Talk an idea through, and workers pick it up in the background.
+  </p>
+  <DownloadButtons placement="homepage_hero" tone={tone} align={align} />
+</div>
+
+<style>
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    text-align: center;
+  }
+
+  .hero-copy h1 {
+    max-width: 13.5em;
+  }
+
+  .hero-copy .v2-lead {
+    max-width: 580px;
+  }
+
+  .is-start {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .is-onImage {
+    color: #fff;
+    text-shadow: 0 1px 28px rgba(20, 70, 140, 0.4);
+  }
+
+  .is-onImage .v2-lead {
+    color: rgba(255, 255, 255, 0.95);
+  }
+
+  .is-onImage :global(.v2-btn) {
+    text-shadow: none;
+  }
+</style>

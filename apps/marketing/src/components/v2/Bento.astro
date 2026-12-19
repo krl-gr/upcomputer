@@ -1,0 +1,222 @@
+---
+/** What else is in the app, as cards with a small sketch each. */
+import { botColors, botShapes } from "../../data/botCatalog";
+
+const bot = (shapeId: string, colorId: string, key: string) => {
+  const shape = botShapes.find((item) => item.id === shapeId)!;
+  const color = botColors.find((item) => item.id === colorId)!;
+  const id = `v2-bento-bot-${key}`;
+  return `<svg class="bot" viewBox="0 ${shape.centerY - 64} 128 128" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="${color.fill}"/><stop offset="1" stop-color="${color.shade}"/></linearGradient></defs><path d="${shape.path}" fill="url(#${id})"/><rect x="49" y="61" width="11" height="24" rx="5" fill="#fff"/><rect x="70" y="61" width="11" height="24" rx="5" fill="#fff"/></svg>`;
+};
+
+const bots = [
+  { name: "Developer", shape: "cloud", color: "orange", memory: "Run the checks before every pull request." },
+  { name: "Inbox Manager", shape: "capsule", color: "teal", memory: "Never send an email without asking first." },
+  { name: "News Hunter", shape: "diamond", color: "yellow", memory: "Skip funding news." },
+  { name: "Content Manager", shape: "triangle", color: "coral", memory: "Posts go out on Tuesdays." },
+];
+
+const planner = [
+  { title: "Gym", time: "7:00 AM · 60m", tone: "green" },
+  { title: "Team standup", time: "9:30 AM · 45m", tone: "blue" },
+  { title: "Deep work: onboarding", time: "1:30 PM · 120m", tone: "blue" },
+  { title: "Spanish practice", time: "9:30 PM · 20m", tone: "purple" },
+];
+---
+
+<div class="bento">
+  <article class="card is-wide">
+    <div class="copy">
+      <h3>Bots with their own chat and memory</h3>
+      <p>Give a bot a job: your code, your inbox, the news. Tell it what to remember and it keeps it.</p>
+    </div>
+    <ul class="sketch bots" aria-hidden="true">
+      {bots.map((item, index) => (
+        <li>
+          <Fragment set:html={bot(item.shape, item.color, String(index))} />
+          <strong>{item.name}</strong>
+          <span>{item.memory}</span>
+        </li>
+      ))}
+    </ul>
+  </article>
+
+  <article class="card">
+    <div class="copy">
+      <h3>A planner for your own day</h3>
+      <p>Your tasks and routines sit next to the agents' work, in the same window.</p>
+    </div>
+    <ul class="sketch planner" aria-hidden="true">
+      {planner.map((block) => (
+        <li data-tone={block.tone}><strong>{block.title}</strong><span>{block.time}</span></li>
+      ))}
+    </ul>
+  </article>
+
+  <article class="card">
+    <div class="copy">
+      <h3>Every chat stays on your computer</h3>
+      <p>One local database, not tied to any provider. Any agent you connect can search it, summarize it, or turn it into something new.</p>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="copy">
+      <h3>Any agent, your subscription</h3>
+      <p>Each agent runs on the plan you already pay for. No new plan, no lock-in.</p>
+    </div>
+  </article>
+
+  <article class="card">
+    <div class="copy">
+      <h3>Phone apps in beta</h3>
+      <p>The iPhone and Android apps are in beta. <a href="/download">See all downloads</a></p>
+    </div>
+  </article>
+</div>
+
+<style>
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .card {
+    grid-column: span 2;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: clamp(22px, 2.6vw, 32px);
+    border-radius: 20px;
+    background: var(--bg-soft);
+    overflow: hidden;
+  }
+
+  .card.is-wide {
+    grid-column: span 4;
+  }
+
+  .card:nth-child(2) {
+    grid-column: span 2;
+  }
+
+  h3 {
+    font-size: clamp(20px, 2vw, 24px);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .copy p {
+    margin-top: 10px;
+    max-width: 46ch;
+    color: var(--fg-muted);
+    text-wrap: pretty;
+  }
+
+  .copy a {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+  }
+
+  .sketch {
+    margin-top: auto;
+    display: grid;
+    gap: 8px;
+  }
+
+  .bots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bots li {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 2px 14px;
+    align-items: center;
+    padding: 18px;
+    border-radius: 12px;
+    background: var(--bg);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  .bots :global(.bot) {
+    grid-row: span 2;
+    width: 40px;
+    height: 40px;
+  }
+
+  .bots strong {
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .bots span {
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--fg-muted);
+  }
+
+  .planner li {
+    display: flex;
+    flex-direction: column;
+    padding: 7px 12px;
+    border-left: 3px solid var(--tone);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--tone) 14%, var(--bg));
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .planner strong {
+    font-weight: 500;
+  }
+
+  .planner span {
+    color: var(--fg-muted);
+  }
+
+  [data-tone="green"] {
+    --tone: #16a37b;
+  }
+
+  [data-tone="blue"] {
+    --tone: #3b6ff0;
+  }
+
+  [data-tone="purple"] {
+    --tone: #9353e0;
+  }
+
+  @media (max-width: 980px) {
+    .card,
+    .card:nth-child(2) {
+      grid-column: span 3;
+    }
+
+    .card.is-wide {
+      grid-column: span 6;
+    }
+
+    .card:last-child {
+      grid-column: span 6;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .card,
+    .card:nth-child(2),
+    .card.is-wide,
+    .card:last-child {
+      grid-column: span 6;
+    }
+
+    .bots {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
