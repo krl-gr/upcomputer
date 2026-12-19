@@ -64,12 +64,8 @@ function Bar(props: { readonly threadKey: string }) {
       ) : null}
       <Animated.View
         pointerEvents="box-none"
-        className={
-          Platform.OS === "android"
-            ? // One close group in the middle, a gap apart as the composer above it.
-              "absolute right-0 left-0 flex-row items-center justify-center gap-2"
-            : "absolute right-0 left-0 flex-row items-center justify-center gap-4"
-        }
+        // One close group in the middle, a gap apart as the composer above it.
+        className="absolute right-0 left-0 flex-row items-center justify-center gap-2"
         style={[
           {
             bottom: Math.max(bottomInset - BOT_CHAT_BAR_DROP, 8),
@@ -106,15 +102,8 @@ function Bar(props: { readonly threadKey: string }) {
 
 const EDGE_SWIPE_WIDTH = 16;
 
+// The current button is a wide pill under the icon: glass on iOS, a flat soft well on Android.
 const BUTTON_SHAPE = {
-  width: 76,
-  height: 40,
-  borderRadius: 20,
-  alignItems: "center",
-  justifyContent: "center",
-} as const;
-// Android's current button is a wide, flat, soft pill under the icon, not a raised capsule.
-const ANDROID_BUTTON_SHAPE = {
   width: 84,
   height: BOT_CHAT_BAR_HEIGHT,
   borderRadius: BOT_CHAT_BAR_HEIGHT / 2,
@@ -128,11 +117,11 @@ function BarButton(props: {
   readonly selected?: boolean;
   readonly onPress: () => void;
 }) {
-  if (Platform.OS === "android") return <AndroidBarButton {...props} />;
+  const surface = useBotChatSurface();
   const icon = (
     <UpIcon
       name={props.icon}
-      size={24}
+      size={26}
       tintColorClassName={props.selected ? "accent-icon" : "accent-icon-muted"}
     />
   );
@@ -142,47 +131,24 @@ function BarButton(props: {
       accessibilityLabel={props.label}
       accessibilityState={{ selected: props.selected === true }}
       onPress={props.onPress}
-      hitSlop={{ top: 6, bottom: 10, left: 6, right: 6 }}
+      // Half the gap to the next button and to the composer, so no two targets overlap.
+      hitSlop={{ top: 4, bottom: 8, left: 4, right: 4 }}
       className="active:opacity-60"
     >
-      {props.selected ? (
+      {props.selected && Platform.OS === "ios" ? (
         <ChromeCapsule style={BUTTON_SHAPE} fallbackClassName="bg-subtle">
           {icon}
         </ChromeCapsule>
       ) : (
-        <View style={BUTTON_SHAPE}>{icon}</View>
+        <View
+          style={[
+            BUTTON_SHAPE,
+            props.selected ? { backgroundColor: surface.screenWell } : undefined,
+          ]}
+        >
+          {icon}
+        </View>
       )}
-    </Pressable>
-  );
-}
-
-/** The icon centered on its pill, which only the current button shows. */
-function AndroidBarButton(props: {
-  readonly icon: UpIconName;
-  readonly label: string;
-  readonly selected?: boolean;
-  readonly onPress: () => void;
-}) {
-  const surface = useBotChatSurface();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={props.label}
-      accessibilityState={{ selected: props.selected === true }}
-      onPress={props.onPress}
-      // Half the gap to the next button and to the composer, so no two targets overlap.
-      hitSlop={{ top: 4, bottom: 8, left: 4, right: 4 }}
-      className="active:opacity-60"
-      style={[
-        ANDROID_BUTTON_SHAPE,
-        props.selected ? { backgroundColor: surface.screenWell } : undefined,
-      ]}
-    >
-      <UpIcon
-        name={props.icon}
-        size={26}
-        tintColorClassName={props.selected ? "accent-icon" : "accent-icon-muted"}
-      />
     </Pressable>
   );
 }

@@ -10,3 +10,10 @@ export const BotChatPanelContext = createContext<{
   /** The same height for layout, such as a list's bottom inset. */
   readonly composerInset: number;
 } | null>(null);
+
+/**
+ * Set around a phone bot chat's screen, where the chat's floating controls (the working pill and
+ * Scroll to end) are as roomy as its composer and hide while the side panel is open over them.
+ * Null everywhere else, and inside the panel.
+ */
+export const BotChatScreenContext = createContext<{ readonly panelOpen: boolean } | null>(null);

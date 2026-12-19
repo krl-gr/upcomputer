@@ -138,7 +138,6 @@ import { useComposerCommandMenu } from "./use-composer-command-menu";
 import { routeBotMention } from "../bots/botMention";
 import { useBotComposerItems } from "../bots/botComposer";
 import { useThreadBot } from "../bots/botsData";
-import { useAndroidContentUnderBars } from "../bots/chat/contentUnderBars";
 import { useRoomyBotComposer } from "../bots/chat/botChatComposer";
 import type { ComposerEnvironmentCandidate } from "@t3tools/client-runtime/composerThreadItems";
 import { offersLinkedEnvironments } from "@t3tools/client-runtime/link-request";
@@ -304,11 +303,14 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
   const projects = useProjects();
   const { themeVariables: materialTheme } = useAppearancePreferences();
   const composerPanel = materialTheme["--color-composer-panel"];
-  const underBars = useAndroidContentUnderBars();
   const navigation = useNavigation();
   const foregroundColor = useUniwindTheme()["--color-foreground"];
-  // Up.computer: a bot chat's composer on an Android phone is roomier, as its bar below.
-  const roomy = useRoomyBotComposer(underBars, useComposerTextRole());
+  // Up.computer: a bot chat's composer on a phone is roomier, as its bar below.
+  const roomy = useRoomyBotComposer(
+    props.environmentId,
+    props.selectedThread.id,
+    useComposerTextRole(),
+  );
   const bodyText = roomy.text;
   const fallbackInputRef = useRef<ComposerEditorHandle>(null);
   const inputRef = props.editorRef ?? fallbackInputRef;
@@ -932,6 +934,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
       />
     ) : null;
 
+  if (roomy.hidden) return null;
   return (
     <Animated.View
       onLayout={(event) => props.onHeightChange?.(event.nativeEvent.layout.height)}
@@ -941,7 +944,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
         paddingBottom: (props.bottomInset ?? 0) + THREAD_COMPOSER_BOTTOM_GUTTER,
         // Up.computer: under a bot chat's floating controls the messages scroll on beneath it.
         backgroundColor:
-          Platform.OS === "android" && !underBars
+          Platform.OS === "android" && !roomy.floats
             ? themeColorWithAlpha(composerPanel, 1)
             : undefined,
       }}

@@ -288,7 +288,7 @@ export function ComposerToolbarScroller(props: {
 }
 
 export function ComposerActionButton(props: {
-  /** Up.computer: "roomy" is an Android bot chat's: a 40dp circle in the desktop Send's colours. */
+  /** Up.computer: "roomy" is a phone bot chat's: a 40pt circle in the desktop Send's colours. */
   readonly size?: "regular" | "large" | "roomy";
   readonly accessibilityLabel: string;
   readonly disabled?: boolean;

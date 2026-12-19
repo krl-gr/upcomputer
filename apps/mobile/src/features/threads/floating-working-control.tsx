@@ -1,7 +1,7 @@
 import type { SubagentPillSegment } from "@t3tools/client-runtime/state/thread-subagents";
 import { GlassContainer, GlassView } from "expo-glass-effect";
 import { useGT, plural, part } from "gt-react-native";
-import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
+import { Fragment, type ReactNode, use, useEffect, useRef, useState } from "react";
 import { type LayoutChangeEvent, Pressable, useWindowDimensions, View } from "react-native";
 import Animated, {
   Easing,
@@ -21,6 +21,7 @@ import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { ControlPill } from "../../components/ui/ControlPill";
 import { NATIVE_LIQUID_GLASS_SUPPORTED } from "../../native/native-glass";
+import { BotChatScreenContext } from "../bots/chat/botChatPanelContext";
 import { BrowserPreviewButton } from "../browser/browser-preview-button";
 import { DevicePreviewButton } from "../devices/device-preview-button";
 import type { FloatingStatusAction, FloatingWorkingStatus } from "./floating-working-status";
@@ -75,6 +76,11 @@ export function FloatingWorkingControl(props: {
   readonly lift?: SharedValue<number>;
 }) {
   const gt = useGT();
+  // Up.computer: a phone bot chat's are as tall as its bar, and hide under its side panel.
+  const botChat = use(BotChatScreenContext);
+  const size = botChat
+    ? "h-13 w-13 android:h-13 android:w-13"
+    : "h-11 w-11 android:h-11 android:w-11";
   const { width: windowWidth } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
   const [overlayWidth, setOverlayWidth] = useState(windowWidth);
@@ -159,7 +165,7 @@ export function FloatingWorkingControl(props: {
 
   // Pressing "Scroll to end" hides it, so it must act on release, not press-in: React Native's
   // responder stays on a view removed mid-touch, and the next tap (often Send) is lost.
-  if (!hasCapsule && !props.showScrollToEnd) {
+  if ((!hasCapsule && !props.showScrollToEnd) || botChat?.panelOpen) {
     return null;
   }
 
@@ -332,7 +338,7 @@ export function FloatingWorkingControl(props: {
             glassEffectStyle="regular"
             isInteractive={capsuleInteractive}
             pointerEvents={capsuleInteractive ? "box-none" : "none"}
-            className="h-11 items-center justify-center rounded-full"
+            className={`${botChat ? "h-13" : "h-11"} items-center justify-center rounded-full`}
             style={capsuleStyle}
           >
             {capsuleContent}
@@ -345,11 +351,15 @@ export function FloatingWorkingControl(props: {
             pointerEvents={props.showScrollToEnd ? "auto" : "none"}
             accessibilityElementsHidden={!props.showScrollToEnd}
             importantForAccessibility={props.showScrollToEnd ? "auto" : "no-hide-descendants"}
-            className="h-11 w-11 items-center justify-center rounded-full"
+            className={`${size} items-center justify-center rounded-full`}
             style={arrowTransformStyle}
           >
             <Animated.View style={arrowContentStyle}>
-              <ScrollToEndButton disabled={!props.showScrollToEnd} onPress={props.onScrollToEnd} />
+              <ScrollToEndButton
+                size={size}
+                disabled={!props.showScrollToEnd}
+                onPress={props.onScrollToEnd}
+              />
             </Animated.View>
           </AnimatedGlassView>
         </UniwindGlassContainer>
@@ -357,7 +367,7 @@ export function FloatingWorkingControl(props: {
         <View pointerEvents="box-none" className="flex-row items-center gap-4">
           <Animated.View
             pointerEvents={capsuleInteractive ? "box-none" : "none"}
-            className="h-11 items-center justify-center overflow-hidden rounded-full border border-border bg-glass-fallback shadow-md shadow-black/10"
+            className={`${botChat ? "h-13" : "h-11"} items-center justify-center overflow-hidden rounded-full border border-border bg-glass-fallback shadow-md shadow-black/10`}
             style={capsuleStyle}
           >
             {capsuleContent}
@@ -371,7 +381,7 @@ export function FloatingWorkingControl(props: {
           >
             <ControlPill
               accessibilityLabel={gt`Scroll to end`}
-              className="h-11 w-11 android:h-11 android:w-11 border border-border bg-glass-fallback shadow-md shadow-black/10"
+              className={`${size} border border-border bg-glass-fallback shadow-md shadow-black/10`}
               disabled={!props.showScrollToEnd}
               icon={{ ios: "chevron.down", android: "keyboard_arrow_down" }}
               onPress={props.onScrollToEnd}
@@ -383,14 +393,14 @@ export function FloatingWorkingControl(props: {
           colorScheme={props.colorScheme}
           glassEffectStyle="regular"
           isInteractive
-          className="h-11 w-11 items-center justify-center rounded-full"
+          className={`${size} items-center justify-center rounded-full`}
         >
-          <ScrollToEndButton onPress={props.onScrollToEnd} />
+          <ScrollToEndButton size={size} onPress={props.onScrollToEnd} />
         </UniwindGlassView>
       ) : (
         <ControlPill
           accessibilityLabel={gt`Scroll to end`}
-          className="h-11 w-11 android:h-11 android:w-11 border border-border bg-glass-fallback shadow-md shadow-black/10"
+          className={`${size} border border-border bg-glass-fallback shadow-md shadow-black/10`}
           icon={{ ios: "chevron.down", android: "keyboard_arrow_down" }}
           onPress={props.onScrollToEnd}
         />
@@ -583,12 +593,16 @@ function StatusLabelRow(props: {
   );
 }
 
-function ScrollToEndButton(props: { readonly disabled?: boolean; readonly onPress: () => void }) {
+function ScrollToEndButton(props: {
+  readonly size: string;
+  readonly disabled?: boolean;
+  readonly onPress: () => void;
+}) {
   const gt = useGT();
   return (
     <ControlPill
       accessibilityLabel={gt`Scroll to end`}
-      className="h-11 w-11 bg-transparent"
+      className={`${props.size} bg-transparent`}
       disabled={props.disabled}
       icon={{ ios: "chevron.down", android: "keyboard_arrow_down" }}
       onPress={props.onPress}

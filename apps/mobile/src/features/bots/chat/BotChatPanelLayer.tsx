@@ -1,6 +1,7 @@
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { useNavigation, usePreventRemove } from "@react-navigation/native";
 import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import { Platform } from "react-native";
 import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
 import Animated, {
   FadeIn,
@@ -15,7 +16,7 @@ import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area
 import { useHardwareBack } from "../../../lib/backHandler";
 import { InspectorCloseContext } from "../../layout/inspector-bar-store";
 import { BOT_CHAT_EDGE_FADE, BotChatBottomFade } from "./BotChatEdgeFade";
-import { BotChatPanelContext } from "./botChatPanelContext";
+import { BotChatPanelContext, BotChatScreenContext } from "./botChatPanelContext";
 import { ContentUnderBarsContext } from "./contentUnderBars";
 import {
   botChatKey,
@@ -52,6 +53,12 @@ export function BotChatPanelSource(props: {
   );
   return null;
 }
+
+/**
+ * Android's layout animations can stop part way through, which once left the panel half
+ * see-through until it was closed and opened again; there it opens and closes at once.
+ */
+const PANEL_FADES = Platform.OS === "ios";
 
 /**
  * What sits between a bot chat's messages and its composer on the phone. Always the soft edge
@@ -116,8 +123,8 @@ function Layer(props: {
       <BotChatBottomFade style={fadeStyle} />
       {open && render !== null ? (
         <Animated.View
-          entering={FadeIn.duration(140)}
-          exiting={FadeOut.duration(120)}
+          entering={PANEL_FADES ? FadeIn.duration(140) : undefined}
+          exiting={PANEL_FADES ? FadeOut.duration(120) : undefined}
           className="absolute inset-0 bg-sheet-solid"
           style={panelStyle}
         >
@@ -126,7 +133,9 @@ function Layer(props: {
               {/* The panel pads its own content clear of the composer. */}
               <SafeAreaInsetsContext value={{ ...insets, bottom: 0 }}>
                 {/* Not the chat's insets: each of the panel's views gets its own. */}
-                <ContentUnderBarsContext value={null}>{render()}</ContentUnderBarsContext>
+                <ContentUnderBarsContext value={null}>
+                  <BotChatScreenContext value={null}>{render()}</BotChatScreenContext>
+                </ContentUnderBarsContext>
               </SafeAreaInsetsContext>
             </InspectorCloseContext>
           </BotChatPanelContext>

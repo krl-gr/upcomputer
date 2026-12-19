@@ -17,11 +17,22 @@ import {
   useRef,
   useState,
 } from "react";
-import { Pressable, ScrollView, type NativeSyntheticEvent, StyleSheet, View } from "react-native";
+import {
+  Platform,
+  Pressable,
+  ScrollView,
+  type NativeSyntheticEvent,
+  StyleSheet,
+  View,
+} from "react-native";
 import { RefreshControl } from "../../components/ui/RefreshControl";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useReduceMotionEnabled } from "../../lib/appState";
-import { useContentTopInset, useSheetContentBottomInset } from "../../components/ui/useBarInset";
+import {
+  useContentBottomInset,
+  useContentTopInset,
+  useSheetContentBottomInset,
+} from "../../components/ui/useBarInset";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 
 import { AppText as Text } from "../../components/ui/AppText";
@@ -505,6 +516,7 @@ export function ReviewSheet(props: ReviewSheetProps) {
   const { selectedThreadCwd } = useSelectedThreadWorktree();
   const topContentInset = useContentTopInset();
   const bottomContentInset = useSheetContentBottomInset();
+  const underBarsBottomInset = useContentBottomInset();
 
   const {
     error,
@@ -920,11 +932,15 @@ export function ReviewSheet(props: ReviewSheetProps) {
           ) : (
             <ScrollView
               key={fallbackScrollViewKey}
-              contentContainerStyle={
+              contentContainerStyle={[
                 parsedDiff.kind === "empty" || !selectedSection
                   ? contentStatusContainerStyle
-                  : undefined
-              }
+                  : undefined,
+                // Up.computer: Android has no content inset; 0 there unless under floating controls.
+                Platform.OS === "android"
+                  ? { paddingTop: topContentInset, paddingBottom: underBarsBottomInset }
+                  : undefined,
+              ]}
               contentInsetAdjustmentBehavior="never"
               contentInset={{ top: topContentInset, bottom: effectiveBottomContentInset }}
               contentOffset={{ x: 0, y: -topContentInset }}

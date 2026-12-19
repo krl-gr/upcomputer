@@ -30,7 +30,7 @@ import {
   BotChatBottomFade,
   BotChatTopFade,
 } from "../bots/chat/BotChatEdgeFade";
-import { BOT_CHAT_ANDROID_GAP } from "../bots/chat/botChatChrome";
+import { BOT_CHAT_GAP } from "../bots/chat/botChatChrome";
 import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
 import { ContentUnderBarsContext } from "../bots/chat/contentUnderBars";
 import { TaskRouteScreen } from "../tasks/TaskRouteScreen";
@@ -186,7 +186,14 @@ export function ThreadSidePanel(props: {
                       : null
                   }
                 >
-                  <PaneInsets insets={paneInsets(tab.id === "tasks")} padded={tab.id !== "tasks"}>
+                  <PaneInsets
+                    insets={paneInsets(tab.id === "tasks")}
+                    padded={
+                      Platform.OS === "android"
+                        ? !SCROLLS_UNDER_CONTROLS.has(tab.id)
+                        : PADDED_ON_IOS.has(tab.id)
+                    }
+                  >
                     <SurfaceScreen
                       surface={tab.id}
                       terminalId={tab.terminalId}
@@ -407,14 +414,19 @@ function ComposerEdge(props: {
   );
 }
 
+/** Views whose lists inset themselves on Android too, so they scroll under the controls there. */
+const SCROLLS_UNDER_CONTROLS = new Set<SidePanelTabId>(["tasks", "files", "diff", "terminal"]);
+/** iOS views whose lists leave their insets to UIKit's header, which the panel has none of. */
+const PADDED_ON_IOS = new Set<SidePanelTabId>(["linkedItems"]);
+
 type PaneInsetsValue = { readonly top: number; readonly bottom: number } | null;
 
 const NO_INSETS = { top: 0, bottom: 0 };
 
 /**
  * A view under the panel's floating controls: its lists read these as their safe area, so they
- * start below the tabs, end above the composer and scroll under both. On Android a `padded` view,
- * whose lists have no content inset there, sits between the tabs and the composer instead.
+ * start below the tabs, end above the composer and scroll under both. A `padded` view, whose
+ * lists don't inset themselves, sits between the tabs and the composer instead.
  */
 function PaneInsets(props: {
   readonly insets: PaneInsetsValue;
@@ -425,7 +437,7 @@ function PaneInsets(props: {
   const column = useNativeColumnLayoutMetrics();
   const { insets } = props;
   if (insets === null) return props.children;
-  if (Platform.OS === "android" && props.padded)
+  if (props.padded)
     return (
       <View className="flex-1" style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
         <SafeAreaInsetsContext value={{ ...safeArea, top: 0 }}>
@@ -444,8 +456,8 @@ function PaneInsets(props: {
   );
 }
 
-// Above the composer's own 6dp top padding. On Android the two make the bot chat's one gap.
-const FLOATING_BAR_GAP = Platform.OS === "android" ? BOT_CHAT_ANDROID_GAP - 6 : 8;
+// Above the composer's own 6pt top padding: the two make the bot chat's one gap.
+const FLOATING_BAR_GAP = BOT_CHAT_GAP - 6;
 const FLOATING_BAR_CLEARANCE = SIDE_PANEL_FLOATING_BAR_HEIGHT + FLOATING_BAR_GAP + 8;
 
 /** No view open yet: the views to open, each its own card. Views the chat can't show are dimmed. */

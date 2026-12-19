@@ -8,24 +8,23 @@ import { useDeviceType } from "../../../native/native-layout-metrics";
 import { useAdaptiveWorkspaceLayout } from "../../layout/adaptive-workspace-context";
 import { useThreadBot } from "../botsData";
 
-/** The bar's row of three buttons under the composer: on Android, roomier, as its composer. */
-export const BOT_CHAT_BAR_HEIGHT = Platform.OS === "android" ? 52 : 44;
+/** The bar's row of three buttons under the composer, as roomy as the composer above it. */
+export const BOT_CHAT_BAR_HEIGHT = 52;
 /**
- * The gap between an Android bot chat's bottom controls: the capsule over the composer, the
- * composer, the bar's buttons and the gesture handle. The gap between the side panel's tabs.
+ * The gap between a phone bot chat's bottom controls: the capsule over the composer, the
+ * composer, the bar's buttons and the home indicator or gesture handle. The gap between the side
+ * panel's tabs.
  */
-export const BOT_CHAT_ANDROID_GAP = 8;
+export const BOT_CHAT_GAP = 8;
 /**
- * The bar sits this far into the bottom safe area, toward the home indicator. On Android only as
- * far as leaves the gap above the gesture handle, which sits 10 to 14dp up in a 24dp inset.
+ * The bar sits this far into the bottom safe area, as far as leaves the gap above the home
+ * indicator (its top 13pt up in the iPhone's 34pt inset) or Android's gesture handle (10 to 14dp
+ * up in a 24dp inset).
  */
-export const BOT_CHAT_BAR_DROP = Platform.OS === "android" ? 2 : 12;
-/** The room the composer leaves for the bar, on top of its usual bottom inset. */
+export const BOT_CHAT_BAR_DROP = Platform.OS === "android" ? 2 : 13;
+/** The room the composer leaves for the bar, on top of its usual bottom inset and gutter. */
 export const BOT_CHAT_BAR_INSET =
-  Platform.OS === "android"
-    ? // With the composer's own gutter, the gap above the bar.
-      BOT_CHAT_BAR_HEIGHT - BOT_CHAT_BAR_DROP + BOT_CHAT_ANDROID_GAP - COMPOSER_BOTTOM_GUTTER
-    : 34 + 12 - BOT_CHAT_BAR_DROP;
+  BOT_CHAT_BAR_HEIGHT - BOT_CHAT_BAR_DROP + BOT_CHAT_GAP - COMPOSER_BOTTOM_GUTTER;
 /** Android's row for the bot pill under the status bar, which iOS's navigation bar lays out. */
 export const BOT_CHAT_TOP_BAR_HEIGHT = 64;
 /** Android's floating controls at the top: the bot pill, the panel's tabs and "+". */

@@ -239,9 +239,7 @@ import {
   USER_INPUT_TOGGLE_DURATION_MS,
 } from "./pendingUserInputLayout";
 import { useComposerBottomInset } from "../../components/ComposerSurface";
-import { BotChatBar } from "../bots/chat/BotChatBar";
-import { useBotChatChrome } from "../bots/chat/botChatChrome";
-import { BotChatPanelLayer } from "../bots/chat/BotChatPanelLayer";
+import { BotChatBar, BotChatPanelLayer, useBotChatChrome } from "../bots/chat/threadDetail";
 import {
   COMPOSER_COLLAPSED_CHROME,
   ThreadComposer,
@@ -1957,50 +1955,48 @@ function ThreadDetailBody(
                 className="w-full"
               >
                 <View className="w-full self-center" style={{ maxWidth: contentMaxWidth }}>
-                  {botChat?.panelOpen ? null : (
-                    <FloatingWorkingControl
-                      colorScheme={isDarkMode ? "dark" : "light"}
-                      status={floatingStatus}
-                      extensionStatus={
-                        floatingStatus !== null && floatingStatus.kind === "goal"
-                          ? extensionStatus
-                          : null
+                  <FloatingWorkingControl
+                    colorScheme={isDarkMode ? "dark" : "light"}
+                    status={floatingStatus}
+                    extensionStatus={
+                      floatingStatus !== null && floatingStatus.kind === "goal"
+                        ? extensionStatus
+                        : null
+                    }
+                    lift={floatingControlLift}
+                    devicePreview={
+                      devicePreviewCount > 0
+                        ? { count: devicePreviewCount, onPress: openDevicePreview }
+                        : null
+                    }
+                    browserPreview={
+                      browserTabCount > 0
+                        ? { count: browserTabCount, onPress: () => openBrowserPreview() }
+                        : null
+                    }
+                    showScrollToEnd={showScrollToEndButton}
+                    onScrollToEnd={handleScrollToEnd}
+                    agents={agentsSegment}
+                    onOpenAgents={() => {
+                      Keyboard.dismiss();
+                      if (props.onOpenAgentsInspector) {
+                        props.onOpenAgentsInspector();
+                        return;
                       }
-                      lift={floatingControlLift}
-                      devicePreview={
-                        devicePreviewCount > 0
-                          ? { count: devicePreviewCount, onPress: openDevicePreview }
-                          : null
-                      }
-                      browserPreview={
-                        browserTabCount > 0
-                          ? { count: browserTabCount, onPress: () => openBrowserPreview() }
-                          : null
-                      }
-                      showScrollToEnd={showScrollToEndButton}
-                      onScrollToEnd={handleScrollToEnd}
-                      agents={agentsSegment}
-                      onOpenAgents={() => {
-                        Keyboard.dismiss();
-                        if (props.onOpenAgentsInspector) {
-                          props.onOpenAgentsInspector();
-                          return;
-                        }
-                        navigation.navigate("ThreadAgents", {
-                          environmentId: props.environmentId,
-                          threadId: props.selectedThread.id,
-                        });
-                      }}
-                      queuedCount={queuedCount}
-                      onOpenQueue={() => {
-                        Keyboard.dismiss();
-                        navigation.navigate("ThreadQueue", {
-                          environmentId: props.environmentId,
-                          threadId: props.selectedThread.id,
-                        });
-                      }}
-                    />
-                  )}
+                      navigation.navigate("ThreadAgents", {
+                        environmentId: props.environmentId,
+                        threadId: props.selectedThread.id,
+                      });
+                    }}
+                    queuedCount={queuedCount}
+                    onOpenQueue={() => {
+                      Keyboard.dismiss();
+                      navigation.navigate("ThreadQueue", {
+                        environmentId: props.environmentId,
+                        threadId: props.selectedThread.id,
+                      });
+                    }}
+                  />
                   <ComposerPanels
                     className="w-full"
                     style={Platform.OS === "android" ? composerPanelsHeightStyle : undefined}

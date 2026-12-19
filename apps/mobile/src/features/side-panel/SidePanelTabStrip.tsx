@@ -1,6 +1,6 @@
 import type { MenuAction } from "@react-native-menu/menu";
 import { useGT } from "gt-react-native";
-import { useEffect, useEffectEvent, useRef } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   Platform,
   Pressable,
@@ -30,7 +30,13 @@ interface TabFrame {
 // Android's floating controls share the roomier scale of its bot chat's composer.
 const ANDROID = Platform.OS === "android";
 const TAB_HEIGHT = ANDROID ? 48 : 40;
+// Also the space between tabs (gap-2, gap-1.5).
 const STRIP_GAP = ANDROID ? 8 : 6;
+// The strip's ends (px-4).
+const STRIP_PADDING = 16;
+const TAB_MAX_WIDTH = ANDROID ? 240 : 220;
+// Narrower than this, a title says too little.
+const TAB_MIN_WIDTH = 132;
 const TAB_ICON = ANDROID ? 20 : 17;
 /** The strip's own height, without the safe area a caller pads above it. */
 export const SIDE_PANEL_TAB_STRIP_HEIGHT = TAB_HEIGHT + STRIP_GAP * 2;
@@ -39,7 +45,6 @@ const TAB_SHAPE = {
   borderRadius: TAB_HEIGHT / 2,
   flexDirection: "row",
   alignItems: "center",
-  maxWidth: ANDROID ? 240 : 220,
 } as const;
 
 const STRIP_UNCLIPPED = { overflow: "visible" } as const;
@@ -70,12 +75,24 @@ export function SidePanelTabStrip(props: {
   const gt = useGT();
   const scroll = useRef<ScrollViewInstance>(null);
   const viewport = useRef(0);
+  const [viewportWidth, setViewportWidth] = useState(0);
+  // Tabs shrink to share the strip's width, so a few fit whole with "+" after them. When even
+  // shrunk they would not fit, they keep their width and the strip scrolls.
+  const count = props.tabs.length;
+  const fit =
+    viewportWidth > 0 && count > 0
+      ? Math.floor((viewportWidth - STRIP_PADDING * 2 - TAB_HEIGHT - STRIP_GAP * count) / count)
+      : TAB_MAX_WIDTH;
+  const tabMaxWidth = fit >= TAB_MIN_WIDTH ? Math.min(TAB_MAX_WIDTH, fit) : TAB_MAX_WIDTH;
+  const lastId = props.tabs.at(-1)?.id ?? null;
   const offset = useRef(0);
   const frames = useRef(new Map<string, TabFrame>());
   // The tab on screen is scrolled into view, such as a task's tab opened past the edge.
-  const reveal = (frame: TabFrame | undefined) => {
+  const reveal = (frame: TabFrame | undefined, id: string | null) => {
     if (!frame) return;
-    if (frame.x < offset.current)
+    // The last tab brings "+" after it into view too.
+    if (id !== null && id === lastId) scroll.current?.scrollToEnd({ animated: true });
+    else if (frame.x < offset.current)
       scroll.current?.scrollTo({ x: Math.max(0, frame.x - 16), animated: true });
     else if (frame.x + frame.width > offset.current + viewport.current)
       scroll.current?.scrollTo({
@@ -85,7 +102,7 @@ export function SidePanelTabStrip(props: {
   };
   const { activeId } = props;
   const revealActive = useEffectEvent(() =>
-    reveal(activeId ? frames.current.get(activeId) : undefined),
+    reveal(activeId ? frames.current.get(activeId) : undefined, activeId),
   );
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- scrolls the strip, a native scroll view, to the tab that became the one on screen
   useEffect(() => {
@@ -107,6 +124,7 @@ export function SidePanelTabStrip(props: {
         scrollEventThrottle={64}
         onLayout={(event) => {
           viewport.current = event.nativeEvent.layout.width;
+          setViewportWidth(event.nativeEvent.layout.width);
         }}
         onScroll={(event) => {
           offset.current = event.nativeEvent.contentOffset.x;
@@ -117,11 +135,12 @@ export function SidePanelTabStrip(props: {
             key={tab.id}
             tab={tab}
             active={tab.id === props.activeId}
+            maxWidth={tabMaxWidth}
             onSelect={() => props.onSelect(tab.id)}
             onClose={() => props.onClose(tab.id)}
             onFrame={(frame) => {
               frames.current.set(tab.id, frame);
-              if (tab.id === activeId) reveal(frame);
+              if (tab.id === activeId) reveal(frame, tab.id);
             }}
           />
         ))}
@@ -144,12 +163,13 @@ export function SidePanelTabStrip(props: {
 function StripTab(props: {
   readonly tab: SidePanelStripTab;
   readonly active: boolean;
+  readonly maxWidth: number;
   readonly onSelect: () => void;
   readonly onClose: () => void;
   readonly onFrame: (frame: TabFrame) => void;
 }) {
   const gt = useGT();
-  const { tab, active } = props;
+  const { tab, active, maxWidth } = props;
   const content = (
     <>
       <Pressable
@@ -200,11 +220,11 @@ function StripTab(props: {
   return (
     <View onLayout={(event) => props.onFrame(event.nativeEvent.layout)}>
       {active ? (
-        <ChromeCapsule style={TAB_SHAPE} fallbackClassName="bg-subtle-strong">
+        <ChromeCapsule style={[TAB_SHAPE, { maxWidth }]} fallbackClassName="bg-subtle-strong">
           {content}
         </ChromeCapsule>
       ) : (
-        <View style={TAB_SHAPE}>{content}</View>
+        <View style={[TAB_SHAPE, { maxWidth }]}>{content}</View>
       )}
     </View>
   );
