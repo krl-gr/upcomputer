@@ -16,6 +16,7 @@ import {
   type ExperimentalWebFeatureContribution,
   type ExperimentalWebNavigationContribution,
   type ExperimentalWebRightPanelSurfaceContribution,
+  type ExperimentalWebRightPanelTabFamilyContribution,
   type ExperimentalWebRouteContribution,
   type ExperimentalWebSettingsPageContribution,
   type ExperimentalWebThreadAccessoryProps,
@@ -32,6 +33,7 @@ export interface ExperimentalWebProductComposition {
   readonly settings: ReadonlyArray<ExperimentalWebSettingsPageContribution>;
   /** Launched after core's surfaces, in feature order. */
   readonly rightPanelSurfaces: ReadonlyArray<ExperimentalWebRightPanelSurfaceContribution>;
+  readonly rightPanelTabFamilies: ReadonlyArray<ExperimentalWebRightPanelTabFamilyContribution>;
   /** The core group merged with every feature group, as the server serves them. */
   readonly rpcGroup: typeof WsRpcGroup;
   /** The session client factory; core's own when no feature adds RPC groups. */
@@ -137,6 +139,7 @@ export function composeExperimentalWebFeatures(
     routes,
     settings: [...settings].sort(byOrder),
     rightPanelSurfaces,
+    rightPanelTabFamilies: features.flatMap((feature) => feature.rightPanelTabFamilies ?? []),
     rpcGroup,
     makeRpcClient: rpcGroup === WsRpcGroup ? makeWsRpcProtocolClient : RpcClient.make(rpcGroup),
     flags: Object.freeze({ ...(options.flags ?? UPSTREAM_PRODUCT_FLAGS) }),

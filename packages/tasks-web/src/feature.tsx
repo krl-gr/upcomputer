@@ -5,6 +5,7 @@ import {
   ListTodoIcon,
   MessageSquareTextIcon,
   RepeatIcon,
+  SquareCheckIcon,
   UserIcon,
 } from "lucide-react";
 import { msg } from "gt-react";
@@ -21,6 +22,7 @@ import {
 } from "../../../apps/web/src/product/WebFeature.ts";
 import { TasksWebRpcGroup } from "@t3tools/tasks-client/rpc";
 import { RememberedBotChatsHold } from "./bots/rememberedBotChats.ts";
+import { subscribeTaskTabTitles, TASK_TAB_FAMILY, taskTabTitle } from "./ui/taskTabTitles.ts";
 
 const LazyNavigationRunCounts = lazy(() =>
   import("./ui/TaskNavigationRunCounts.tsx").then((module) => ({
@@ -235,6 +237,18 @@ export const TASKS_WEB_FEATURE = defineExperimentalWebFeature({
       icon: RepeatIcon,
       load: () =>
         import("./ui/TasksPanel.tsx").then((module) => ({ default: module.RoutinesPanel })),
+    },
+  ],
+  // A task as a tab of its own, opened from Worker tasks.
+  rightPanelTabFamilies: [
+    {
+      id: TASK_TAB_FAMILY,
+      label: msg("Task"),
+      title: taskTabTitle,
+      subscribeTitles: subscribeTaskTabTitles,
+      icon: SquareCheckIcon,
+      load: () =>
+        import("./ui/TasksPanel.tsx").then((module) => ({ default: module.TaskTabPanel })),
     },
   ],
   routes: [

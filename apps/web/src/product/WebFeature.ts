@@ -171,6 +171,25 @@ export interface ExperimentalWebRightPanelSurfaceContribution {
 }
 
 /**
+ * A kind of right-panel tab the feature opens itself, one per instance (a task, say): no
+ * launcher entry and no shortcut. Its surfaces are `<id>:<instanceId>`.
+ */
+export interface ExperimentalWebRightPanelTabFamilyContribution {
+  readonly id: string;
+  /** The tab's title while `title` has none. */
+  readonly label: string;
+  readonly title: (instanceId: string) => string | undefined;
+  /** Called back when a title changes, so an open tab shows the new one. */
+  readonly subscribeTitles: (listener: () => void) => () => void;
+  readonly icon: ComponentType<{ readonly className?: string }>;
+  readonly load: () => Promise<{
+    readonly default: ComponentType<
+      ExperimentalWebRightPanelSurfaceProps & { readonly instanceId: string }
+    >;
+  }>;
+}
+
+/**
  * Trusted, build-time web feature. Each slot is optional; the host owns
  * placement and layout, the feature owns content.
  */
@@ -222,6 +241,7 @@ export interface ExperimentalWebFeatureContribution {
    */
   readonly coordinator?: ComponentType;
   readonly rightPanelSurfaces?: ReadonlyArray<ExperimentalWebRightPanelSurfaceContribution>;
+  readonly rightPanelTabFamilies?: ReadonlyArray<ExperimentalWebRightPanelTabFamilyContribution>;
   /** RPC groups the feature's server counterpart adds to the WebSocket transport. */
   readonly rpcGroups?: ReadonlyArray<RpcGroup.Any>;
 }
@@ -318,6 +338,10 @@ export function defineExperimentalWebFeature<
     assertStableId(surface.id, `Right-panel surface id for '${feature.id}'`);
     assertLabel(surface.label, `Right-panel surface '${surface.id}'`);
     assertShortcut(surface.shortcut, `Right-panel surface '${surface.id}'`);
+  }
+  for (const family of feature.rightPanelTabFamilies ?? []) {
+    assertStableId(family.id, `Right-panel tab family id for '${feature.id}'`);
+    assertLabel(family.label, `Right-panel tab family '${family.id}'`);
   }
   return feature;
 }
