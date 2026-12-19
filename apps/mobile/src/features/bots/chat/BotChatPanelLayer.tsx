@@ -48,6 +48,7 @@ export function BotChatPanelSource(props: {
     () => () => {
       publishBotChatPanel(threadKey, null);
       setBotChatPanelOpen(threadKey, false);
+      takeBotChatLeaving(threadKey);
     },
     [threadKey],
   );
@@ -89,11 +90,12 @@ function Layer(props: {
   const open = useBotChatPanelOpen(threadKey);
   const render = useBotChatPanelSource(threadKey);
   const close = () => setBotChatPanelOpen(threadKey, false);
-  // System Back and the edge swipe close the panel; the bar's Back leaves for the list.
+  // A native swipe back closes the panel; the bar's Back leaves for the list. Any other way off
+  // the chat, such as a link popping to its parent thread, closes the panel and goes on.
   usePreventRemove(open, ({ data }) => {
     const toList = takeBotChatLeaving(threadKey);
     close();
-    if (toList) navigation.dispatch(data.action);
+    if (toList || data.action.type !== "GO_BACK") navigation.dispatch(data.action);
   });
   // Android's Back resets the stack to the list rather than removing this route, which the guard
   // above does not see; while the panel is open, Back closes it first.

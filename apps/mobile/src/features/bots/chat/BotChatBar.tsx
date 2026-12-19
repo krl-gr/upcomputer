@@ -40,7 +40,9 @@ function Bar(props: { readonly threadKey: string }) {
   const panelOpen = useBotChatPanelOpen(props.threadKey);
   // With no Back button in the top bar, UIKit turns its own swipe back off. This one keeps the
   // swipe's meaning: it closes the open panel, and from the chat it goes to the list.
-  const swipeBack = useEffectEvent(() => goBack());
+  const swipeBack = useEffectEvent(() =>
+    panelOpen ? setBotChatPanelOpen(props.threadKey, false) : goBack(),
+  );
   const [edgeSwipe] = useState(() =>
     Gesture.Pan()
       .activeOffsetX(12)

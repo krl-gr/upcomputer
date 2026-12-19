@@ -154,6 +154,7 @@ import {
 import { resumeThread } from "@t3tools/client-runtime/state/resume-thread";
 import { ChatThreadHeader } from "../side-panel/ChatThreadHeader";
 import { BotChatPanelSource } from "../bots/chat/BotChatPanelLayer";
+import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
 import {
   useAndroidWorkspaceBack,
   useWorkspaceBackNavigation,
@@ -487,7 +488,7 @@ export function ThreadRouteScreen(props: ThreadRouteScreenProps) {
 
 function LiveThreadRouteController(props: ThreadRouteScreenProps) {
   const gt = useGT();
-  useAndroidWorkspaceBack();
+  useAndroidWorkspaceBack({ enabled: use(BotChatPanelContext) === null });
   const connectionsReady = useConnectionsReady();
   const { selectedThread, selectedThreadListed } = useThreadSelection();
   const params = props.route.params ?? {};
