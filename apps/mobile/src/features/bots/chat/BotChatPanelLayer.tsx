@@ -1,16 +1,19 @@
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { useNavigation, usePreventRemove } from "@react-navigation/native";
-import { useEffect, useLayoutEffect, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
 import Animated, {
   FadeIn,
   FadeOut,
+  runOnJS,
+  useAnimatedReaction,
   useAnimatedStyle,
   type SharedValue,
 } from "react-native-reanimated";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { InspectorCloseContext } from "../../layout/inspector-bar-store";
+import { BOT_CHAT_EDGE_FADE, BotChatBottomFade } from "./BotChatEdgeFade";
 import {
   BotChatPanelContext,
   botChatKey,
@@ -49,9 +52,10 @@ export function BotChatPanelSource(props: {
 }
 
 /**
- * A bot chat's side panel on the phone: a layer over the chat that takes the whole screen above
- * the composer (the chat's bar goes while it is open). Not a sheet, so the composer and the bar
- * under it stay on screen and the panel gets shorter while the keyboard is up.
+ * What sits between a bot chat's messages and its composer on the phone. Always the soft edge
+ * the messages scroll into under the composer and the bar. With the side panel open, the panel
+ * too: a layer over the whole chat, not a sheet, so the composer and the bar stay on screen and
+ * float over the panel's content as they do over the chat's.
  */
 export function BotChatPanelLayer(props: {
   readonly environmentId: EnvironmentId;
@@ -83,23 +87,42 @@ function Layer(props: {
     if (toList) navigation.dispatch(data.action);
   });
   const { height: keyboard } = useReanimatedKeyboardAnimation();
-  const contentStyle = useAnimatedStyle(() => ({
-    paddingBottom: composerHeight.value + Math.max(0, -keyboard.value - keyboardOffset),
+  // The keyboard lifts the composer; the panel ends where the lifted composer's own bottom is.
+  const panelStyle = useAnimatedStyle(() => ({
+    paddingBottom: Math.max(0, -keyboard.value - keyboardOffset),
   }));
-  if (!open || render === null) return null;
+  const fadeStyle = useAnimatedStyle(() => ({
+    bottom: Math.max(0, -keyboard.value - keyboardOffset),
+    height: composerHeight.value + BOT_CHAT_EDGE_FADE,
+  }));
+  const [composerInset, setComposerInset] = useState(0);
+  useAnimatedReaction(
+    () => composerHeight.value,
+    (height, previous) => {
+      if (height !== previous) runOnJS(setComposerInset)(height);
+    },
+  );
+  const panel = useMemo(() => ({ composerHeight, composerInset }), [composerHeight, composerInset]);
   return (
-    <Animated.View
-      entering={FadeIn.duration(140)}
-      exiting={FadeOut.duration(120)}
-      className="absolute inset-0 bg-sheet-solid"
-      style={contentStyle}
-    >
-      <BotChatPanelContext value>
-        <InspectorCloseContext value={close}>
-          {/* The layer ends at the composer, which keeps the bottom safe area. */}
-          <SafeAreaInsetsContext value={{ ...insets, bottom: 0 }}>{render()}</SafeAreaInsetsContext>
-        </InspectorCloseContext>
-      </BotChatPanelContext>
-    </Animated.View>
+    <>
+      <BotChatBottomFade style={fadeStyle} />
+      {open && render !== null ? (
+        <Animated.View
+          entering={FadeIn.duration(140)}
+          exiting={FadeOut.duration(120)}
+          className="absolute inset-0 bg-sheet-solid"
+          style={panelStyle}
+        >
+          <BotChatPanelContext value={panel}>
+            <InspectorCloseContext value={close}>
+              {/* The panel pads its own content clear of the composer. */}
+              <SafeAreaInsetsContext value={{ ...insets, bottom: 0 }}>
+                {render()}
+              </SafeAreaInsetsContext>
+            </InspectorCloseContext>
+          </BotChatPanelContext>
+        </Animated.View>
+      ) : null}
+    </>
   );
 }

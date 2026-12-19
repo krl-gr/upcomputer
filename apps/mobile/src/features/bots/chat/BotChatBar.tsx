@@ -4,7 +4,8 @@ import { useGT } from "gt-react-native";
 import { useEffectEvent, useState } from "react";
 import { Pressable, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import { runOnJS } from "react-native-reanimated";
+import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
+import Animated, { interpolate, runOnJS, useAnimatedStyle } from "react-native-reanimated";
 
 import { useComposerBottomInset } from "../../../components/ComposerSurface";
 import { UpIcon, type UpIconName } from "../../../components/up-icons/UpIcon";
@@ -47,18 +48,26 @@ function Bar(props: { readonly threadKey: string }) {
         if (event.translationX > 48 || event.velocityX > 600) runOnJS(swipeBack)();
       }),
   );
+  const { progress: keyboardProgress } = useReanimatedKeyboardAnimation();
+  // Hide under the translucent iOS keyboard so the icons do not show through its bottom row.
+  const barVisibilityStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(keyboardProgress.value, [0, 0.35], [1, 0], "clamp"),
+  }));
   return (
     <>
       <GestureDetector gesture={edgeSwipe}>
         <View className="absolute top-0 bottom-0 left-0" style={{ width: EDGE_SWIPE_WIDTH }} />
       </GestureDetector>
-      <View
+      <Animated.View
         pointerEvents="box-none"
         className="absolute right-0 left-0 flex-row items-center justify-center gap-4"
-        style={{
-          bottom: Math.max(bottomInset - BOT_CHAT_BAR_DROP, 8),
-          height: BOT_CHAT_BAR_HEIGHT,
-        }}
+        style={[
+          {
+            bottom: Math.max(bottomInset - BOT_CHAT_BAR_DROP, 8),
+            height: BOT_CHAT_BAR_HEIGHT,
+          },
+          barVisibilityStyle,
+        ]}
       >
         <BarButton
           icon="menu"
@@ -81,7 +90,7 @@ function Bar(props: { readonly threadKey: string }) {
           selected={panelOpen}
           onPress={() => setBotChatPanelOpen(props.threadKey, true)}
         />
-      </View>
+      </Animated.View>
     </>
   );
 }

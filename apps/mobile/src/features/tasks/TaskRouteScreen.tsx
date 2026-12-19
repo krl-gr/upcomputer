@@ -22,6 +22,7 @@ import { EmptyState } from "../../components/ui/EmptyState";
 import { Menu } from "../../components/ui/Menu";
 import { RefreshControl } from "../../components/ui/RefreshControl";
 import { ScreenContent } from "../../components/ui/ScreenContent";
+import { useContentBottomInset, useContentTopInset } from "../../components/ui/useBarInset";
 import { UpIcon } from "../../components/up-icons/UpIcon";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
 import type { MessageResolver } from "../../i18n/messages";
@@ -120,6 +121,9 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
   const [busyField, setBusyField] = useState<string | null>(null);
   // A task's own tab in the side panel: no bar, and the tab shows the title.
   const tab = use(TaskTabContext);
+  const contentTopInset = useContentTopInset();
+  const contentBottomInset = useContentBottomInset();
+  const tabInsets = tab ? { top: contentTopInset, bottom: contentBottomInset } : undefined;
   const tabTitle = task?.title;
   const reportTabTitle = useEffectEvent((title: string) => tab?.onTitle(title));
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the tab strip reads a task tab's title from the side panel's store, outside this page
@@ -248,7 +252,12 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
         <NativeScrollView
           ref={scrollRef}
           className="flex-1"
-          contentInsetAdjustmentBehavior="automatic"
+          // A tab's insets are the panel's floating controls, which UIKit's safe area doesn't know.
+          contentInsetAdjustmentBehavior={tabInsets ? "never" : "automatic"}
+          contentInset={tabInsets}
+          contentOffset={tabInsets && { x: 0, y: -tabInsets.top }}
+          scrollIndicatorInsets={tabInsets}
+          automaticallyAdjustsScrollIndicatorInsets={tabInsets === undefined}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets
           scrollEventThrottle={Platform.OS === "android" ? 32 : undefined}

@@ -4,6 +4,7 @@ import { useGT } from "gt-react-native";
 import type { MenuAction } from "@react-native-menu/menu";
 import { use, useState, type ReactNode } from "react";
 import { Pressable, ScrollView, View } from "react-native";
+import Animated, { useAnimatedStyle, type SharedValue } from "react-native-reanimated";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText as Text } from "../../components/ui/AppText";
@@ -24,6 +25,11 @@ import { InspectorPanes } from "../layout/inspector-host";
 import { InspectorSheetContext } from "../layout/workspace-inspector-sheet";
 import { SelectsDetailOverPageContext } from "../layout/workspace/useSelectWorkspaceDetail";
 import { ReviewSheet } from "../review/ReviewSheet";
+import {
+  BOT_CHAT_EDGE_FADE,
+  BotChatBottomFade,
+  BotChatTopFade,
+} from "../bots/chat/BotChatEdgeFade";
 import { BotChatPanelContext } from "../bots/chat/botChatChrome";
 import { TaskRouteScreen } from "../tasks/TaskRouteScreen";
 import { TasksScreen } from "../tasks/TasksScreen";
@@ -39,7 +45,7 @@ import {
   SidePanelHeaderRow,
 } from "./sidePanelBar";
 import { sidePanelNavigation } from "./sidePanelNavigation";
-import { SidePanelTabStrip } from "./SidePanelTabStrip";
+import { SIDE_PANEL_TAB_STRIP_HEIGHT, SidePanelTabStrip } from "./SidePanelTabStrip";
 import { useSidePanelEntries, type SurfaceEntry } from "./useSidePanelEntries";
 import {
   closeSidePanelTab,
@@ -83,10 +89,19 @@ export function ThreadSidePanel(props: {
   const navigation = use(NavigationContext);
   const closePanel = use(InspectorCloseContext);
   const closeSheet = use(InspectorSheetContext);
-  // The phone's bot chat layer: the composer stays under the panel, so it has the desktop's tabs
-  // (a task opens as a tab of its own) and the bar under the composer closes it.
-  const inChatLayer = use(BotChatPanelContext);
+  // The phone's bot chat layer: the panel fills the screen under the composer, so it has the
+  // desktop's tabs (a task opens as a tab of its own) and the bar under the composer closes it.
+  const chatLayer = use(BotChatPanelContext);
+  const inChatLayer = chatLayer !== null;
   const insets = useSafeAreaInsets();
+  // The tabs, and a view's actions under them, float over the views: this is how much they cover.
+  const [topChrome, setTopChrome] = useState(insets.top + SIDE_PANEL_TAB_STRIP_HEIGHT);
+  // What a view must keep clear of: null outside the chat layer, where nothing floats over it.
+  const paneInsets = (tasks: boolean) =>
+    chatLayer && {
+      top: topChrome,
+      bottom: chatLayer.composerInset + (tasks ? FLOATING_BAR_CLEARANCE : 0),
+    };
   const leave = (then: () => void) => {
     if (!closeSheet) return then();
     props.onLeaveSheet?.();
@@ -154,7 +169,9 @@ export function ThreadSidePanel(props: {
                       update((state) => setSidePanelTaskTitle(state, tab.id, title)),
                   }}
                 >
-                  <TaskRouteScreen route={{ params: tab.task }} />
+                  <PaneInsets insets={paneInsets(false)}>
+                    <TaskRouteScreen route={{ params: tab.task }} />
+                  </PaneInsets>
                 </TaskTabContext>
               ) : isSurfaceTabId(tab.id) ? (
                 <TaskTabsContext
@@ -167,9 +184,7 @@ export function ThreadSidePanel(props: {
                       : null
                   }
                 >
-                  <BottomClearance
-                    height={inChatLayer && tab.id === "tasks" ? FLOATING_BAR_CLEARANCE : 0}
-                  >
+                  <PaneInsets insets={paneInsets(tab.id === "tasks")}>
                     <SurfaceScreen
                       surface={tab.id}
                       terminalId={tab.terminalId}
@@ -181,7 +196,7 @@ export function ThreadSidePanel(props: {
                       onClose={() => closeTab(tab.id)}
                       renderSideChat={props.renderSideChat}
                     />
-                  </BottomClearance>
+                  </PaneInsets>
                 </TaskTabsContext>
               ) : null}
             </SidePanelBarSlot>
@@ -238,10 +253,38 @@ export function ThreadSidePanel(props: {
   };
   const selectTitle = currentEntry?.label ?? current?.id ?? gt`Open view`;
 
-  return (
-    <View className="flex-1 bg-sheet">
-      {inChatLayer ? (
-        <>
+  const panes = (
+    <InspectorPanes
+      content={{
+        active: current?.id ?? "new",
+        resetKeys: [threadKey, props.cwd],
+        panes: [
+          ...(current
+            ? []
+            : [
+                {
+                  key: "new",
+                  render: () => (
+                    <SurfaceLauncher entries={entries} onOpen={open} insets={paneInsets(false)} />
+                  ),
+                },
+              ]),
+          ...panel.tabs.map((tab) => ({ key: tab.id, render: () => renderTab(tab) })),
+        ],
+      }}
+      onClose={() => closePanel?.()}
+    />
+  );
+
+  if (chatLayer)
+    return (
+      <View className="flex-1 bg-sheet">
+        {panes}
+        <View
+          className="absolute top-0 right-0 left-0"
+          onLayout={(event) => setTopChrome(event.nativeEvent.layout.height)}
+        >
+          <BotChatTopFade cover={topChrome} />
           <SidePanelTabStrip
             style={{ paddingTop: insets.top }}
             tabs={panel.tabs.map((tab) => {
@@ -266,102 +309,110 @@ export function ThreadSidePanel(props: {
               trailing={null}
             />
           ) : null}
-        </>
-      ) : (
-        <SidePanelHeaderRow
-          store={barStore}
-          viewKey={current?.id ?? null}
-          style={{ paddingTop: closeSheet ? 14 : insets.top + 8 }}
-          leading={
-            <Menu
-              accessible
-              accessibilityRole="button"
-              accessibilityLabel={gt`View: ${{ title: selectTitle }}`}
-              actions={selectActions}
-              onPressAction={({ nativeEvent }) => onSelect(nativeEvent.event)}
-              style={{ flexShrink: 1 }}
-            >
-              <GlassCapsule wide>
-                <UpIcon
-                  name={currentEntry?.icon ?? "plus"}
-                  size={18}
-                  tintColorClassName="accent-icon"
-                />
-                <Text
-                  numberOfLines={1}
-                  className="shrink text-[17px] font-t3-medium text-foreground"
-                >
-                  {selectTitle}
-                </Text>
-                <UpIcon name="chevron-down" size={14} tintColorClassName="accent-icon-muted" />
-              </GlassCapsule>
-            </Menu>
-          }
-          trailing={
-            closePanel ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={gt`Close`}
-                onPress={closePanel}
-                hitSlop={4}
-                android_ripple={{ borderless: true, radius: 24 }}
-                className="active:opacity-60"
-              >
-                <GlassCapsule>
-                  <UpIcon name="close" size={18} tintColorClassName="accent-icon" />
-                </GlassCapsule>
-              </Pressable>
-            ) : null
-          }
-        />
-      )}
-      <View className="flex-1">
-        <InspectorPanes
-          content={{
-            active: current?.id ?? "new",
-            resetKeys: [threadKey, props.cwd],
-            panes: [
-              ...(current
-                ? []
-                : [
-                    {
-                      key: "new",
-                      render: () => <SurfaceLauncher entries={entries} onOpen={open} />,
-                    },
-                  ]),
-              ...panel.tabs.map((tab) => ({ key: tab.id, render: () => renderTab(tab) })),
-            ],
-          }}
-          onClose={() => closePanel?.()}
-        />
-        {inChatLayer && current?.id === "tasks" ? (
-          <View
-            pointerEvents="box-none"
-            className="absolute right-0 left-0 items-center"
-            style={{ bottom: FLOATING_BAR_GAP }}
-          >
+        </View>
+        <ComposerEdge composerHeight={chatLayer.composerHeight}>
+          {current?.id === "tasks" ? (
             <SidePanelFloatingBar store={barStore} viewKey={current.id} />
-          </View>
-        ) : null}
+          ) : null}
+        </ComposerEdge>
       </View>
+    );
+
+  return (
+    <View className="flex-1 bg-sheet">
+      <SidePanelHeaderRow
+        store={barStore}
+        viewKey={current?.id ?? null}
+        style={{ paddingTop: closeSheet ? 14 : insets.top + 8 }}
+        leading={
+          <Menu
+            accessible
+            accessibilityRole="button"
+            accessibilityLabel={gt`View: ${{ title: selectTitle }}`}
+            actions={selectActions}
+            onPressAction={({ nativeEvent }) => onSelect(nativeEvent.event)}
+            style={{ flexShrink: 1 }}
+          >
+            <GlassCapsule wide>
+              <UpIcon
+                name={currentEntry?.icon ?? "plus"}
+                size={18}
+                tintColorClassName="accent-icon"
+              />
+              <Text numberOfLines={1} className="shrink text-[17px] font-t3-medium text-foreground">
+                {selectTitle}
+              </Text>
+              <UpIcon name="chevron-down" size={14} tintColorClassName="accent-icon-muted" />
+            </GlassCapsule>
+          </Menu>
+        }
+        trailing={
+          closePanel ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={gt`Close`}
+              onPress={closePanel}
+              hitSlop={4}
+              android_ripple={{ borderless: true, radius: 24 }}
+              className="active:opacity-60"
+            >
+              <GlassCapsule>
+                <UpIcon name="close" size={18} tintColorClassName="accent-icon" />
+              </GlassCapsule>
+            </Pressable>
+          ) : null
+        }
+      />
+      <View className="flex-1">{panes}</View>
     </View>
   );
 }
 
-/** A view under something that floats over its bottom edge: its lists end clear of that. */
-function BottomClearance(props: { readonly height: number; readonly children: ReactNode }) {
-  const insets = useSafeAreaInsets();
-  const column = useNativeColumnLayoutMetrics();
-  const { height } = props;
+/**
+ * The panel's bottom edge in the chat layer, where the composer and the bar float over the view:
+ * the soft edge the view scrolls into, and the view's own floating actions just above the composer.
+ */
+function ComposerEdge(props: {
+  readonly composerHeight: SharedValue<number>;
+  readonly children: ReactNode;
+}) {
+  const { composerHeight } = props;
+  const floats = props.children !== null;
+  const fadeStyle = useAnimatedStyle(() => ({
+    height: composerHeight.value + BOT_CHAT_EDGE_FADE,
+  }));
+  const barStyle = useAnimatedStyle(() => ({ bottom: composerHeight.value + FLOATING_BAR_GAP }));
   return (
-    <SafeAreaInsetsContext value={{ ...insets, bottom: insets.bottom + height }}>
+    <>
+      <BotChatBottomFade style={fadeStyle} />
+      {floats ? (
+        <Animated.View
+          pointerEvents="box-none"
+          className="absolute right-0 left-0 items-center"
+          style={barStyle}
+        >
+          {props.children}
+        </Animated.View>
+      ) : null}
+    </>
+  );
+}
+
+type PaneInsetsValue = { readonly top: number; readonly bottom: number } | null;
+
+/**
+ * A view under the panel's floating controls: its lists read these as their safe area, so they
+ * start below the tabs, end above the composer and scroll under both.
+ */
+function PaneInsets(props: { readonly insets: PaneInsetsValue; readonly children: ReactNode }) {
+  const safeArea = useSafeAreaInsets();
+  const column = useNativeColumnLayoutMetrics();
+  const { insets } = props;
+  if (insets === null) return props.children;
+  return (
+    <SafeAreaInsetsContext value={{ ...safeArea, ...insets }}>
       <NativeColumnLayoutMetricsContext
-        value={
-          column && {
-            ...column,
-            safeArea: { ...column.safeArea, bottom: column.safeArea.bottom + height },
-          }
-        }
+        value={column && { ...column, safeArea: { ...column.safeArea, ...insets } }}
       >
         {props.children}
       </NativeColumnLayoutMetricsContext>
@@ -376,13 +427,21 @@ const FLOATING_BAR_CLEARANCE = SIDE_PANEL_FLOATING_BAR_HEIGHT + FLOATING_BAR_GAP
 function SurfaceLauncher(props: {
   readonly entries: ReadonlyArray<SurfaceEntry>;
   readonly onOpen: (surface: SurfaceEntry["surface"]) => void;
+  /** What floats over the list, which it scrolls under. */
+  readonly insets: PaneInsetsValue;
 }) {
   const insets = useSafeAreaInsets();
+  const floating = props.insets;
   return (
     <ScrollView
       className="flex-1 bg-sheet"
+      contentInsetAdjustmentBehavior="never"
+      contentInset={floating ?? undefined}
+      contentOffset={floating ? { x: 0, y: -floating.top } : undefined}
+      scrollIndicatorInsets={floating ?? undefined}
+      automaticallyAdjustsScrollIndicatorInsets={floating === null}
       contentContainerClassName="gap-2 px-5 pt-5"
-      contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 18) + 18 }}
+      contentContainerStyle={{ paddingBottom: floating ? 18 : Math.max(insets.bottom, 18) + 18 }}
     >
       {props.entries.map((entry) => (
         <View key={entry.surface} className="overflow-hidden rounded-2xl border-continuous">

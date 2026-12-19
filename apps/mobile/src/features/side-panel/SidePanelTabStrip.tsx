@@ -27,6 +27,9 @@ interface TabFrame {
 }
 
 const TAB_HEIGHT = 40;
+const STRIP_GAP = 6;
+/** The strip's own height, without the safe area a caller pads above it. */
+export const SIDE_PANEL_TAB_STRIP_HEIGHT = TAB_HEIGHT + STRIP_GAP * 2;
 const TAB_SHAPE = {
   height: TAB_HEIGHT,
   borderRadius: TAB_HEIGHT / 2,
@@ -189,7 +192,7 @@ function StripTab(props: {
           {content}
         </GlassView>
       ) : (
-        <View className={active ? "bg-subtle-strong" : "bg-subtle"} style={TAB_SHAPE}>
+        <View className={active ? "bg-subtle-strong" : undefined} style={TAB_SHAPE}>
           {content}
         </View>
       )}

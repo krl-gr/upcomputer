@@ -2,6 +2,7 @@ import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { useGT } from "gt-react-native";
 import { createContext, useSyncExternalStore, type ReactNode } from "react";
 import { Platform } from "react-native";
+import type { SharedValue } from "react-native-reanimated";
 
 import { useDeviceType } from "../../../native/native-layout-metrics";
 import { useAdaptiveWorkspaceLayout } from "../../layout/adaptive-workspace-context";
@@ -14,8 +15,15 @@ export const BOT_CHAT_BAR_DROP = 12;
 /** The room the composer leaves for the bar, on top of its usual bottom inset. */
 export const BOT_CHAT_BAR_INSET = 34;
 
-/** True inside the phone's bot chat panel layer, where the composer stays below the panel. */
-export const BotChatPanelContext = createContext(false);
+/**
+ * Set inside the phone's bot chat panel layer, which fills the screen: the composer and the bar
+ * float over its bottom edge, and cover this much of it.
+ */
+export const BotChatPanelContext = createContext<{
+  readonly composerHeight: SharedValue<number>;
+  /** The same height for layout, such as a list's bottom inset. */
+  readonly composerInset: number;
+} | null>(null);
 
 // Whether a bot chat shows its side panel, by chat. Leaving the chat resets it to the chat.
 const openPanels = new Set<string>();
@@ -82,6 +90,9 @@ export function useBotChatChrome(environmentId: EnvironmentId | null, threadId: 
   const bot = useThreadBot(environmentId, threadId);
   const deviceType = useDeviceType();
   const { layout } = useAdaptiveWorkspaceLayout();
+  const threadKey =
+    environmentId !== null && threadId !== null ? botChatKey(environmentId, threadId) : "";
+  const panelOpen = useBotChatPanelOpen(threadKey);
   if (
     bot === null ||
     environmentId === null ||
@@ -94,7 +105,8 @@ export function useBotChatChrome(environmentId: EnvironmentId | null, threadId: 
   }
   return {
     bot,
-    threadKey: botChatKey(environmentId, threadId),
+    threadKey,
+    panelOpen,
     barInset: BOT_CHAT_BAR_INSET,
     placeholder: gt`Ask ${{ name: bot.agent.name }}`,
   };

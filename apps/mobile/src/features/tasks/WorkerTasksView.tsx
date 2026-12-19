@@ -351,6 +351,11 @@ export function WorkerTasksView(props: {
         renderScrollComponent={Platform.OS === "ios" ? NativeScrollView : undefined}
         contentInsetAdjustmentBehavior="never"
         contentInset={Platform.OS === "ios" ? { top: contentTopInset } : undefined}
+        // In the side panel's tabs the list runs under floating controls on both edges.
+        scrollIndicatorInsets={
+          taskTabs ? { top: contentTopInset, bottom: bottomSafeArea } : undefined
+        }
+        automaticallyAdjustsScrollIndicatorInsets={taskTabs === null}
         initialScrollOffset={
           initialScrollOffset > 0 ? initialScrollOffset - contentTopInset : undefined
         }
