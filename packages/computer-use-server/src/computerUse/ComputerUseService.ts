@@ -31,6 +31,7 @@ import {
 } from "./McpComputerUseClient.ts";
 import { stopComputerUseAppAgent } from "./ComputerUseAppAgent.ts";
 import { resolveManagedComputerUseBinaryPath } from "./ManagedComputerUseSidecar.ts";
+import { isMacScreenLocked, SCREEN_LOCKED_MESSAGE } from "./MacScreenLock.ts";
 
 const decodeSettings = Schema.decodeUnknownSync(ComputerUseSettingsSchema);
 const DOCTOR_TIMEOUT = "20 seconds" as const;
@@ -43,6 +44,7 @@ type ComputerUseContent =
 interface ComputerUseServiceDependencies {
   readonly childProcessSpawner: ChildProcessSpawner.ChildProcessSpawner["Service"];
   readonly stopAppAgent?: (executablePath: string) => Promise<unknown>;
+  readonly isScreenLocked?: () => Promise<boolean>;
 }
 
 export interface ComputerUseToolResult {
@@ -290,6 +292,8 @@ export function createComputerUseService(
   const stopAppAgent =
     dependencies.stopAppAgent ??
     ((executablePath: string) => stopComputerUseAppAgent({ executablePath }));
+  const isScreenLocked =
+    dependencies.isScreenLocked ?? (() => isMacScreenLocked(dependencies.childProcessSpawner));
 
   const snapshotFor = async (settings: ComputerUseSettings): Promise<ComputerUseSnapshot> => {
     const effectiveStatus: ComputerUseSnapshot["status"] = settings.enabled ? status : "disabled";
@@ -417,6 +421,15 @@ export function createComputerUseService(
         });
         status = "ready";
         lastError = undefined;
+        // On a locked Mac the helper fails with its own Locked Use errors, such as a bare
+        // "unapproved", which read like a missing approval setting.
+        if (result.isError === true && (await isScreenLocked())) {
+          return blockedResult({
+            toolName: input.toolName,
+            reason: SCREEN_LOCKED_MESSAGE,
+            args: decision.sanitizedArgs,
+          });
+        }
         if (lastBackendToolNames.size === 0) {
           // A call can be what starts the backend, so record its tools once here.
           // A failed listing must not fail a call that already ran.
@@ -433,7 +446,11 @@ export function createComputerUseService(
         });
       } catch (error) {
         status = "error";
-        lastError = error instanceof Error ? error.message : String(error);
+        lastError = (await isScreenLocked())
+          ? SCREEN_LOCKED_MESSAGE
+          : error instanceof Error
+            ? error.message
+            : String(error);
         return blockedResult({
           toolName: input.toolName,
           reason: lastError,
