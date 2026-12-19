@@ -26,7 +26,8 @@ upstream's names, domains and ids: `T3 Code`, `T3 Connect`, `T3 Chat`, `T3 Tools
 `t3.chat`, `t3.gg`, `t3.tools` (links and email addresses), `pingdotgg/t3code`, `T3CodeDev`,
 `com.t3tools`, `~/.t3` (and shadow homes like `~/.codex-t3`), `T3's`, "T3 shows" and "T3 wakes".
 In the web and mobile clients and `packages/client-runtime` it also fails on "T3" alone as JSX
-text or a whole string (a tag or a sample monogram). In user docs and copy files it fails on
+text or a whole string (a tag or a sample monogram), and on "T3" as a word anywhere in the web,
+mobile and desktop English catalogs ("Searched T3 tools"), which are all UI copy. In user docs and copy files it fails on
 upstream's app URL schemes `t3code://`, `t3code-dev://` and `t3code-preview://`; ours are
 `upcomputer://` and `upcomputer-dev://`.
 

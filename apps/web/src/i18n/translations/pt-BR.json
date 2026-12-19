@@ -5350,6 +5350,34 @@
       }
     ]
   ],
+  "00292e5432d04211": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Escreveu feedback do Up.computer",
+        "declined": "Recusou-se a escrever feedback do Up.computer",
+        "failed": "Falha ao escrever feedback do Up.computer",
+        "inProgress": "Escrevendo feedback do Up.computer",
+        "other": "Escrevendo feedback do Up.computer",
+        "stopped": "Parou de escrever feedback do Up.computer"
+      }
+    ]
+  ],
+  "04394e86586e11f5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Pesquisou ferramentas do Up.computer",
+        "declined": "Recusou-se a pesquisar ferramentas do Up.computer",
+        "failed": "Falha ao pesquisar ferramentas do Up.computer",
+        "inProgress": "Pesquisando ferramentas do Up.computer",
+        "other": "Pesquisando ferramentas do Up.computer",
+        "stopped": "Parou de pesquisar ferramentas do Up.computer"
+      }
+    ]
+  ],
   "946012c2d263ccd3": "Pensando",
   "e9425ec49c42b470": "Raciocínio",
   "547f96861c267f10": "Leu o arquivo",
@@ -15449,7 +15477,7 @@
   "5247ed94e26abd56": "Redefinir a nomenclatura de branches para o padrão",
   "9a835a956650e76e": "Nomes de branch dos worktrees",
   "74676ac4a7cd9524": "Prefixo do branch",
-  "19d337d9daa26d6c": "Por exemplo, t3 ou t3/ gera t3/add-search. Deixe vazio para não usar prefixo.",
+  "faeaee8c01e5fbc1": "Por exemplo, dev ou dev/ gera dev/add-search. Deixe vazio para não usar prefixo.",
   "d6f4fc131b68cf58": "Redefinir o prefixo de branch para o padrão",
   "b61b6fd318d4cd4c": "Sem prefixo",
   "ea59a37d51ad7dd7": "Instruções para nomear branches",
@@ -15799,7 +15827,7 @@
   "90f46dbf8782cfde": "Conectar",
   "2c2103f711ffceb5": "Tente entrar pelo navegador",
   "f2400365e53495c3": "Outras formas de conectar",
-  "90ad13e5c4703e22": "Use o T3 para desktop para voltar automaticamente",
+  "b7ad5d549a679a3a": "Use o Up.computer para desktop para voltar automaticamente",
   "ee07cdc25d1562d0": "Atualizar o Codex",
   "c4e68ca143d1cb28": "Trocar de conta",
   "d356add77d113720": "Desconectar",
@@ -17162,7 +17190,7 @@
   "0f9de8001f153304": "Automático (misto)",
   "3ce0179b0a9e5c69": "Nenhum provedor disponível",
   "aee9e20e0eff89be": "Onde as novas threads deste projeto começam.",
-  "fe36b9c792852ca1": "Onde as novas threads começam. Os projetos e o t3.json deles podem substituir isso.",
+  "0161d105655367e8": "Onde as novas threads começam. As configurações de um projeto ou o arquivo de projeto no repositório dele podem substituir isso.",
   "7e8a1d4610743a59": "Redefinir o workspace padrão para o padrão",
   "8a0d63098b57730b": "Workspace padrão",
   "8c7ad7f810c97e18": "Indisponível",
@@ -17193,7 +17221,7 @@
   "2d16a9e7dc76fa4f": "Método de merge padrão de pull requests",
   "6654edf7c3238f59": "Último selecionado",
   "79f4de2e5f7f5a95": "Como os novos worktrees deste projeto preenchem os submódulos git.",
-  "f57d3bd76279358a": "Como os novos worktrees preenchem os submódulos git. Os projetos e o t3.json deles podem substituir isso.",
+  "2759bb465b45ffe2": "Como os novos worktrees preenchem os submódulos git. As configurações de um projeto ou o arquivo de projeto no repositório dele podem substituir isso.",
   "cd0d6666e9f8a577": "Redefinir os submódulos de worktrees para o padrão",
   "c6cf90f7bf8cd51f": "Submódulos do worktree",
   "2c2b437431e4cd1d": "Nenhum provedor disponível",
@@ -17622,7 +17650,7 @@
   "a36126c542953a4f": "Intervalo de verificação dos provedores em segundos",
   "0992fd545f355637": "Aumentar o intervalo de verificação dos provedores",
   "dafdcff7a36c60ef": "Conta do Grok Build",
-  "5c1087e4c251fd0e": "Usando CURSOR_API_KEY. Remova-a do ambiente deste provedor para entrar pelo navegador.",
+  "fd6848676a8f80a7": "Usando uma chave de API do Grok Build das configurações ou do ambiente deste provedor. Remova-a para entrar pelo navegador.",
   "8692642720160391": ["Redefinir as configurações do provedor ", ["provider"], " para o padrão"],
   "1a0c999db1e9896a": "Adicionar provedor",
   "5f4280344b1853ea": "Atualizar status do provedor",
@@ -17848,7 +17876,7 @@
     }
   ],
   "e3f32bcf2e8f7f4e": "Bytes lógicos por operação",
-  "1f9cf5bf4b81c465": "Os contadores nativos identificam qual processo está lendo ou gravando. Estes contadores no nível do aplicativo identificam operações conhecidas do T3 para que picos de processos possam ser correlacionados com caminhos específicos de persistência e log.",
+  "45fe703527f94d35": "Os contadores nativos identificam qual processo está lendo ou gravando. Estes contadores no nível do aplicativo identificam operações conhecidas do Up.computer para que picos de processos possam ser correlacionados com caminhos específicos de persistência e log.",
   "080160002915c666": "Exigir aprovação para novos dispositivos",
   "73dd0f86f5363431": "O dispositivo precisa ser aprovado aqui antes de poder se conectar novamente.",
   "7df42b68a7c35187": ["Reconectando: ", ["error"]],
@@ -20249,7 +20277,6 @@
   "d0e96f3fe761fab8": "Endpoint de API personalizado",
   "8666717172688da8": "Verificando o status do provedor",
   "e855a298a345f695": "Aguardando o servidor informar os detalhes de instalação e autenticação.",
-  "0e32cc7d63961210": "Não encontrado",
   "f07b905ec4f8c3cb": "CLI não detectado no PATH.",
   "08edaeb8f59af541": ["Não autenticado · ", ["method"]],
   "95ed222ecd6d69b3": "Instalado · Login não verificado",
@@ -22648,74 +22675,6 @@
   "f98a3eced4876b0c": "Lazer e vida",
   "99787fcc8906b220": "Emoji",
   "9f218771174cc38d": "Monograma",
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Escreveu ", ["count"], " relatório de feedback do T3"],
-        "other": ["Escreveu ", ["count"], " relatórios de feedback do T3"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tentou escrever ", ["count"], " relatório de feedback do T3"],
-        "other": ["Tentou escrever ", ["count"], " relatórios de feedback do T3"]
-      }
-    ]
-  ],
-  "99d5c1ebf7b55fa5": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Escreveu feedback do T3",
-        "declined": "Recusou-se a escrever feedback do T3",
-        "failed": "Falha ao escrever feedback do T3",
-        "inProgress": "Escrevendo feedback do T3",
-        "other": "Escrevendo feedback do T3",
-        "stopped": "Parou de escrever feedback do T3"
-      }
-    ]
-  ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Pesquisou ferramentas do T3 ", ["count"], " vez"],
-        "other": ["Pesquisou ferramentas do T3 ", ["count"], " vezes"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tentou pesquisar ferramentas do T3 ", ["count"], " vez"],
-        "other": ["Tentou pesquisar ferramentas do T3 ", ["count"], " vezes"]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Pesquisou ferramentas do T3",
-        "declined": "Recusou-se a pesquisar ferramentas do T3",
-        "failed": "Falha ao pesquisar ferramentas do T3",
-        "inProgress": "Pesquisando ferramentas do T3",
-        "other": "Pesquisando ferramentas do T3",
-        "stopped": "Parou de pesquisar ferramentas do T3"
-      }
-    ]
-  ],
   "b4ed5e8267765416": [
     [
       "count",
@@ -22824,6 +22783,46 @@
       {
         "one": ["Tentou iniciar um login ", ["count"], " vez"],
         "other": ["Tentou iniciar um login ", ["count"], " vezes"]
+      }
+    ]
+  ],
+  "6dffb39fc5ceb1d0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Escreveu ", ["count"], " relatório de feedback do Up.computer"],
+        "other": ["Escreveu ", ["count"], " relatórios de feedback do Up.computer"]
+      }
+    ]
+  ],
+  "aba8fea333c5766a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentou escrever ", ["count"], " relatório de feedback do Up.computer"],
+        "other": ["Tentou escrever ", ["count"], " relatórios de feedback do Up.computer"]
+      }
+    ]
+  ],
+  "4b8817bc30c9d4dd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Pesquisou ferramentas do Up.computer ", ["count"], " vez"],
+        "other": ["Pesquisou ferramentas do Up.computer ", ["count"], " vezes"]
+      }
+    ]
+  ],
+  "1c2c487616ce4066": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentou pesquisar ferramentas do Up.computer ", ["count"], " vez"],
+        "other": ["Tentou pesquisar ferramentas do Up.computer ", ["count"], " vezes"]
       }
     ]
   ],
@@ -24437,8 +24436,6 @@
     ["appName"],
     " continua tentando. Os chats, bots e tarefas dele mostram o que tinham."
   ],
-  "2da7a9cdb1bc730d": "Baixar",
-  "f62ec45aaf2465c6": "Downloads do Estável",
   "9f7e11e10f43ec0f": "Reiniciar",
   "79d59b0d0dfe6044": "A atualização não terminou.",
   "bd921103ccd779d8": ["Você está com ", ["version"], " em ", ["machine"]],
@@ -25044,7 +25041,7 @@
   "b9f9b97c58eeef6d": "O Up.computer ainda não reconhece esta condição. Ela pode ser salva, mas talvez não corresponda a menos que o runtime a forneça.",
   "a9205f1cb8617daf": "Os agentes não enviam feedback para a equipe do Up.computer.",
   "3a6fd46309255ee4": "Quando você pede, os agentes mostram um breve relatório sobre o Up.computer e o enviam para a equipe do Up.computer se você aprovar.",
-  "9710c7f3b7947ab6": "Os agentes também relatam por conta própria os problemas que encontram no Up.computer, como uma ferramenta do T3 que falhou.",
+  "7795a910fe0df8d6": "Os agentes também relatam por conta própria os problemas que encontram no Up.computer, como uma ferramenta do Up.computer que falhou.",
   "02731ece3dba1124": "Compartilhe uma thread com um convidado que a acompanha ao vivo no navegador e envia mensagens que você aprova. Entre no UpComputer Connect para usar links de convidado.",
   "c0cc3e808d25265e": "Execute workflows de várias etapas a partir de arquivos na pasta workflows da pasta do Up.computer deste servidor. Abra-os pela paleta de comandos. Enquanto estiver desativado, nada dessa pasta é executado; as execuções aguardam até que seja ativado novamente.",
   "e7d14d18ebe1f2af": "Os agentes acessam servidores MCP HTTP pelo Up.computer, que faz o login por eles e mantém o login fora da configuração do agente. Servidores com login feito em outro lugar fazem login de novo aqui. Conversas abertas mudam quando o agente delas reinicia.",
@@ -25233,6 +25230,7 @@
   "dc7713373bb01ace": "Desativar neste dispositivo",
   "221bf33286c8fa14": "Ativar neste dispositivo",
   "a519f278ce352a59": "Este provedor está instalado, mas desativado para novas sessões no Up.computer.",
+  "c8cfa32e19504622": "Não instalado",
   "69afcc84a0994a03": ["Atualize para ", ["version"], " ou mais recente com “Atualizar tudo”"],
   "78f1f24903196530": ["Atualize para ", ["version"], " ou mais recente"],
   "7d7c52ade575f826": ["Suporte limitado. ", ["update"]],

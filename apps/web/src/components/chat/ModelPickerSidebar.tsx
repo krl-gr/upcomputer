@@ -1,9 +1,11 @@
+import { providerStatusText } from "@t3tools/client-runtime/provider-status-text";
 import { Toolbar } from "@base-ui/react/toolbar";
 import { type ProviderInstanceId } from "@t3tools/contracts";
 import { memo, type Dispatch, type SetStateAction, useLayoutEffect, useRef, useState } from "react";
 import { msg, T, useMessages } from "gt-react";
 import { PlusIcon, StarIcon } from "lucide-react";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
+import { ScrollArea } from "../ui/scroll-area";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { cn } from "~/lib/utils";
 import type { MessageResolver } from "../../i18n/messages";
@@ -29,7 +31,7 @@ function describeUnavailableInstance(
   if (entry.snapshot.statusPending === true) {
     return resolve(msg`${{ label }}: Checking…`);
   }
-  const message = entry.snapshot.message?.trim();
+  const message = entry.snapshot.message && providerStatusText(entry.snapshot.message).trim();
   if (message) {
     return resolve(
       entry.status === "error"
@@ -198,7 +200,8 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
         }
       }}
     >
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* UpComputer: a fade shows the rail scrolls when more agents than fit are on. */}
+      <ScrollArea className="flex-1" scrollFade hideScrollbars focusRing={false}>
         <div ref={sidebarContentRef} className="relative flex min-h-full flex-col gap-1 p-1">
           {selectedIndicatorTop !== null ? (
             <div
@@ -254,7 +257,7 @@ export const ModelPickerSidebar = memo(function ModelPickerSidebar(props: {
             />
           ))}
         </div>
-      </div>
+      </ScrollArea>
       {props.onAddProvider ? (
         <div className="shrink-0 p-1 pt-0">
           <Tooltip>

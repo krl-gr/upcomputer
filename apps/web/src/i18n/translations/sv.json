@@ -5319,6 +5319,34 @@
       }
     ]
   ],
+  "00292e5432d04211": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Skrev Up.computer-feedback",
+        "declined": "Avböjde att skriva Up.computer-feedback",
+        "failed": "Kunde inte skriva Up.computer-feedback",
+        "inProgress": "Skriver Up.computer-feedback",
+        "other": "Skriver Up.computer-feedback",
+        "stopped": "Slutade skriva Up.computer-feedback"
+      }
+    ]
+  ],
+  "04394e86586e11f5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Sökte bland Up.computer-verktyg",
+        "declined": "Avböjde att söka bland Up.computer-verktyg",
+        "failed": "Kunde inte söka bland Up.computer-verktyg",
+        "inProgress": "Söker bland Up.computer-verktyg",
+        "other": "Söker bland Up.computer-verktyg",
+        "stopped": "Slutade söka bland Up.computer-verktyg"
+      }
+    ]
+  ],
   "946012c2d263ccd3": "Tänker",
   "e9425ec49c42b470": "Tanke",
   "547f96861c267f10": "Läste fil",
@@ -15342,7 +15370,7 @@
   "5247ed94e26abd56": "Återställ namngivning av grenar till standard",
   "9a835a956650e76e": "Namngivning av worktree-grenar",
   "74676ac4a7cd9524": "Grenprefix",
-  "19d337d9daa26d6c": "Till exempel ger t3 eller t3/ resultatet t3/add-search. Lämna tomt för inget prefix.",
+  "faeaee8c01e5fbc1": "Till exempel ger dev eller dev/ resultatet dev/add-search. Lämna tomt för inget prefix.",
   "d6f4fc131b68cf58": "Återställ grenprefix till standard",
   "b61b6fd318d4cd4c": "Inget prefix",
   "ea59a37d51ad7dd7": "Instruktioner för grennamngivning",
@@ -15692,7 +15720,7 @@
   "90f46dbf8782cfde": "Anslut",
   "2c2103f711ffceb5": "Prova att logga in i webbläsaren",
   "f2400365e53495c3": "Andra sätt att ansluta",
-  "90ad13e5c4703e22": "Använd T3-skrivbordsappen för automatisk återgång",
+  "b7ad5d549a679a3a": "Använd Up.computer-skrivbordsappen för automatisk återgång",
   "ee07cdc25d1562d0": "Uppdatera Codex",
   "c4e68ca143d1cb28": "Byt konto",
   "d356add77d113720": "Koppla från",
@@ -17041,7 +17069,7 @@
   "0f9de8001f153304": "Automatisk (blandad)",
   "3ce0179b0a9e5c69": "Inga leverantörer tillgängliga",
   "aee9e20e0eff89be": "Var nya trådar i det här projektet startar.",
-  "fe36b9c792852ca1": "Var nya trådar startar. Projekt och deras t3.json kan åsidosätta det.",
+  "0161d105655367e8": "Var nya trådar startar. Ett projekts inställningar eller projektfilen i dess repository kan åsidosätta det.",
   "7e8a1d4610743a59": "Återställ standardarbetsyta till standard",
   "8a0d63098b57730b": "Standardarbetsyta",
   "8c7ad7f810c97e18": "Inte tillgänglig",
@@ -17072,7 +17100,7 @@
   "2d16a9e7dc76fa4f": "Standardmetod för merge av pull requests",
   "6654edf7c3238f59": "Senast vald",
   "79f4de2e5f7f5a95": "Hur nya worktrees i det här projektet fyller i Git-submoduler.",
-  "f57d3bd76279358a": "Hur nya worktrees fyller i Git-submoduler. Projekt och deras t3.json kan åsidosätta det.",
+  "2759bb465b45ffe2": "Hur nya worktrees fyller i Git-submoduler. Ett projekts inställningar eller projektfilen i dess repository kan åsidosätta det.",
   "cd0d6666e9f8a577": "Återställ submoduler i worktrees till standard",
   "c6cf90f7bf8cd51f": "Worktree-submoduler",
   "2c2b437431e4cd1d": "Inga leverantörer tillgängliga",
@@ -17504,7 +17532,7 @@
   "a36126c542953a4f": "Intervall för leverantörens hälsokontroll i sekunder",
   "0992fd545f355637": "Öka intervall för leverantörens hälsokontroll",
   "dafdcff7a36c60ef": "Grok Build-konto",
-  "5c1087e4c251fd0e": "Använder CURSOR_API_KEY. Ta bort den från leverantörens miljö för att logga in via webbläsaren.",
+  "fd6848676a8f80a7": "Använder en API-nyckel för Grok Build från leverantörens inställningar eller miljö. Ta bort den för att logga in via webbläsaren.",
   "8692642720160391": ["Återställ leverantörsinställningar för ", ["provider"], " till standard"],
   "1a0c999db1e9896a": "Lägg till leverantör",
   "5f4280344b1853ea": "Uppdatera leverantörsstatus",
@@ -17726,7 +17754,7 @@
     }
   ],
   "e3f32bcf2e8f7f4e": "Logiska byte per åtgärd",
-  "1f9cf5bf4b81c465": "Inbyggda räknare visar vilken process som läser eller skriver. De här räknarna på applikationsnivå identifierar kända T3-åtgärder så att processtoppar kan kopplas till specifika lagrings- och loggningsvägar.",
+  "45fe703527f94d35": "Inbyggda räknare visar vilken process som läser eller skriver. De här räknarna på applikationsnivå identifierar kända Up.computer-åtgärder så att processtoppar kan kopplas till specifika lagrings- och loggningsvägar.",
   "080160002915c666": "Kräv godkännande för nya enheter",
   "73dd0f86f5363431": "Enheten måste godkännas här innan den kan ansluta igen.",
   "7df42b68a7c35187": ["Återansluter: ", ["error"]],
@@ -20129,7 +20157,6 @@
   "d0e96f3fe761fab8": "Anpassad API-slutpunkt",
   "8666717172688da8": "Kontrollerar leverantörsstatus",
   "e855a298a345f695": "Väntar på att servern rapporterar detaljer om installation och autentisering.",
-  "0e32cc7d63961210": "Hittades inte",
   "f07b905ec4f8c3cb": "CLI:t hittades inte i PATH.",
   "08edaeb8f59af541": ["Inte autentiserad · ", ["method"]],
   "95ed222ecd6d69b3": "Installerad · Inloggning inte kontrollerad",
@@ -22487,74 +22514,6 @@
   "f98a3eced4876b0c": "Fritid och liv",
   "99787fcc8906b220": "Emoji",
   "9f218771174cc38d": "Monogram",
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Skrev ", ["count"], " T3-feedbackrapport"],
-        "other": ["Skrev ", ["count"], " T3-feedbackrapporter"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Försökte skriva ", ["count"], " T3-feedbackrapport"],
-        "other": ["Försökte skriva ", ["count"], " T3-feedbackrapporter"]
-      }
-    ]
-  ],
-  "99d5c1ebf7b55fa5": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Skrev T3-feedback",
-        "declined": "Avböjde att skriva T3-feedback",
-        "failed": "Kunde inte skriva T3-feedback",
-        "inProgress": "Skriver T3-feedback",
-        "other": "Skriver T3-feedback",
-        "stopped": "Slutade skriva T3-feedback"
-      }
-    ]
-  ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Sökte bland T3-verktyg ", ["count"], " gång"],
-        "other": ["Sökte bland T3-verktyg ", ["count"], " gånger"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Försökte söka bland T3-verktyg ", ["count"], " gång"],
-        "other": ["Försökte söka bland T3-verktyg ", ["count"], " gånger"]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Sökte bland T3-verktyg",
-        "declined": "Avböjde att söka bland T3-verktyg",
-        "failed": "Kunde inte söka bland T3-verktyg",
-        "inProgress": "Söker bland T3-verktyg",
-        "other": "Söker bland T3-verktyg",
-        "stopped": "Slutade söka bland T3-verktyg"
-      }
-    ]
-  ],
   "b4ed5e8267765416": [
     [
       "count",
@@ -22663,6 +22622,46 @@
       {
         "one": ["Försökte starta en inloggning ", ["count"], " gång"],
         "other": ["Försökte starta en inloggning ", ["count"], " gånger"]
+      }
+    ]
+  ],
+  "6dffb39fc5ceb1d0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Skrev ", ["count"], " Up.computer-feedbackrapport"],
+        "other": ["Skrev ", ["count"], " Up.computer-feedbackrapporter"]
+      }
+    ]
+  ],
+  "aba8fea333c5766a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte skriva ", ["count"], " Up.computer-feedbackrapport"],
+        "other": ["Försökte skriva ", ["count"], " Up.computer-feedbackrapporter"]
+      }
+    ]
+  ],
+  "4b8817bc30c9d4dd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Sökte bland Up.computer-verktyg ", ["count"], " gång"],
+        "other": ["Sökte bland Up.computer-verktyg ", ["count"], " gånger"]
+      }
+    ]
+  ],
+  "1c2c487616ce4066": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte söka bland Up.computer-verktyg ", ["count"], " gång"],
+        "other": ["Försökte söka bland Up.computer-verktyg ", ["count"], " gånger"]
       }
     ]
   ],
@@ -24260,8 +24259,6 @@
     ["appName"],
     " fortsätter försöka. Dess chattar, bots och uppgifter visar det de hade."
   ],
-  "2da7a9cdb1bc730d": "Ladda ned",
-  "f62ec45aaf2465c6": "Nedladdningar av Stabil",
   "9f7e11e10f43ec0f": "Starta om",
   "79d59b0d0dfe6044": "Uppdateringen slutfördes inte.",
   "bd921103ccd779d8": ["Du har ", ["version"], " på ", ["machine"]],
@@ -24863,7 +24860,7 @@
   "b9f9b97c58eeef6d": "Up.computer känner inte igen det här villkoret än. Det kan ändå sparas, men det kanske inte matchar om inte körmiljön tillhandahåller det.",
   "a9205f1cb8617daf": "Agenter skickar ingen återkoppling till Up.computer-teamet.",
   "3a6fd46309255ee4": "När du ber om det visar agenter en kort rapport om Up.computer och skickar den till Up.computer-teamet om du godkänner den.",
-  "9710c7f3b7947ab6": "Agenter rapporterar även problem med Up.computer som de själva stöter på, till exempel ett T3-verktyg som misslyckats.",
+  "7795a910fe0df8d6": "Agenter rapporterar även problem med Up.computer som de själva stöter på, till exempel ett Up.computer-verktyg som misslyckats.",
   "02731ece3dba1124": "Dela en tråd med en gäst som följer den live i en webbläsare och skickar meddelanden som du godkänner. Logga in på UpComputer Connect för att använda gästlänkar.",
   "c0cc3e808d25265e": "Kör arbetsflöden i flera steg från filer i mappen workflows i serverns Up.computer-hemkatalog. Öppna dem från kommandopaletten. När det är av körs inget i mappen; körningar väntar tills det slås på igen.",
   "e7d14d18ebe1f2af": "Agenter når HTTP MCP-servrar via Up.computer, som loggar in dem och håller inloggningen utanför agentens konfiguration. Servrar som är inloggade någon annanstans loggar in igen här. Öppna trådar byter över när deras agent startar om.",
@@ -25051,6 +25048,7 @@
   "dc7713373bb01ace": "Stäng av på den här enheten",
   "221bf33286c8fa14": "Aktivera på den här enheten",
   "a519f278ce352a59": "Leverantören är installerad men inaktiverad för nya sessioner i Up.computer.",
+  "c8cfa32e19504622": "Inte installerad",
   "69afcc84a0994a03": ["Uppdatera till ", ["version"], " eller senare med ”Uppdatera alla”"],
   "78f1f24903196530": ["Uppdatera till ", ["version"], " eller senare"],
   "7d7c52ade575f826": ["Begränsat stöd. ", ["update"]],

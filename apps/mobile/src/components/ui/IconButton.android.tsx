@@ -11,8 +11,10 @@ import { View } from "react-native";
 import { useControlTheme } from "./useControlTheme";
 import { useAndroidControlSizing } from "./useAndroidControlSizing";
 import { SymbolView } from "./AppSymbol";
+import { trackedPress } from "../../features/observability/uiAnalytics";
 
 export function IconButton(props: IconButtonProps) {
+  const onPress = trackedPress("button", props.track, props.onPress);
   const { colors } = useControlTheme();
   const { iconSize, buttonSize } = useAndroidControlSizing();
   const variant = props.variant ?? "standard";
@@ -49,7 +51,7 @@ export function IconButton(props: IconButtonProps) {
         accessibilityState: { disabled: Boolean(props.disabled), selected: props.selected },
         accessibilityActions: [{ name: "activate" }],
         onAccessibilityAction: () => {
-          if (!props.disabled) props.onPress?.();
+          if (!props.disabled) onPress?.();
         },
       })}
       style={{ width: buttonSize, height: buttonSize }}
@@ -60,7 +62,7 @@ export function IconButton(props: IconButtonProps) {
           style={{ width: buttonSize, height: buttonSize }}
         >
           <Component
-            onClick={props.onPress}
+            onClick={onPress}
             enabled={!props.disabled}
             modifiers={
               toggle

@@ -190,6 +190,22 @@ describe("check-branding strict scan", () => {
     ]);
   });
 
+  it("reports T3 as a word in the clients' English catalogs, not in names or variables", () => {
+    expect(
+      scan({
+        "apps/web/src/i18n/translations/en.json": [
+          "{",
+          '  "a": ["Searched T3 tools ", ["count"], " times"],',
+          '  "b": "Set a separate T3CODE_HOME.",',
+          '  "c": "Up.computer tools"',
+          "}",
+        ].join("\n"),
+      }),
+    ).toEqual([
+      'apps/web/src/i18n/translations/en.json:2: T3 text "T3"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
+    ]);
+  });
+
   it("reports upstream's app URL schemes in user docs and copy, not in maintainer docs", () => {
     expect(
       scan({
@@ -367,6 +383,17 @@ describe("apply-branding rules", () => {
       ),
     ).toBe(
       "const text = \"Up.computer shows its status, and Up.computer wakes you. It runs in Up.computer's separate headless browser, through Up.computer's MCP gateway and Up.computer's pull request watch.\";",
+    );
+  });
+
+  it("says where a provider's CLI runs in plain words", () => {
+    expect(
+      rebrandText(
+        'const text = "Run `muse login` on this T3 server host. Check its path on this Up.computer server host.";',
+        "packages/provider-muse/src/server/status.ts",
+      ),
+    ).toBe(
+      'const text = "Run `muse login` on the computer that runs Up.computer. Check its path on the computer that runs Up.computer.";',
     );
   });
 

@@ -5361,6 +5361,34 @@
       }
     ]
   ],
+  "00292e5432d04211": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Retour Up.computer rédigé",
+        "declined": "Refus de rédiger un retour Up.computer",
+        "failed": "Impossible de rédiger un retour Up.computer",
+        "inProgress": "Rédaction d’un retour Up.computer",
+        "other": "Rédaction d’un retour Up.computer",
+        "stopped": "Arrêt de la rédaction d’un retour Up.computer"
+      }
+    ]
+  ],
+  "04394e86586e11f5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Outils Up.computer recherchés",
+        "declined": "Refus de rechercher des outils Up.computer",
+        "failed": "Impossible de rechercher des outils Up.computer",
+        "inProgress": "Recherche d’outils Up.computer",
+        "other": "Recherche d’outils Up.computer",
+        "stopped": "Arrêt de la recherche d’outils Up.computer"
+      }
+    ]
+  ],
   "946012c2d263ccd3": "Réflexion",
   "e9425ec49c42b470": "Réflexion",
   "547f96861c267f10": "Fichier lu",
@@ -15478,7 +15506,7 @@
   "5247ed94e26abd56": "Réinitialiser le nommage des branches à la valeur par défaut",
   "9a835a956650e76e": "Nommage des branches de worktree",
   "74676ac4a7cd9524": "Préfixe de branche",
-  "19d337d9daa26d6c": "Par exemple, t3 ou t3/ donne t3/add-search. Laissez vide pour ne pas utiliser de préfixe.",
+  "faeaee8c01e5fbc1": "Par exemple, dev ou dev/ donne dev/add-search. Laissez vide pour ne pas utiliser de préfixe.",
   "d6f4fc131b68cf58": "Réinitialiser le préfixe des branches à la valeur par défaut",
   "b61b6fd318d4cd4c": "Aucun préfixe",
   "ea59a37d51ad7dd7": "Instructions de nommage des branches",
@@ -15832,7 +15860,7 @@
   "90f46dbf8782cfde": "Se connecter",
   "2c2103f711ffceb5": "Essayer la connexion dans votre navigateur",
   "f2400365e53495c3": "Autres moyens de connexion",
-  "90ad13e5c4703e22": "Utilisez T3 desktop pour un retour automatique",
+  "b7ad5d549a679a3a": "Utilisez Up.computer desktop pour un retour automatique",
   "ee07cdc25d1562d0": "Mettre à jour Codex",
   "c4e68ca143d1cb28": "Changer de compte",
   "d356add77d113720": "Déconnecter",
@@ -17207,7 +17235,7 @@
   "0f9de8001f153304": "Automatique (mixte)",
   "3ce0179b0a9e5c69": "Aucun fournisseur disponible",
   "aee9e20e0eff89be": "Où démarrent les nouveaux fils de ce projet.",
-  "fe36b9c792852ca1": "Où démarrent les nouveaux fils. Les projets et leur t3.json peuvent le remplacer.",
+  "0161d105655367e8": "Où démarrent les nouveaux fils. Les réglages d’un projet ou le fichier de projet de son dépôt peuvent le remplacer.",
   "7e8a1d4610743a59": "Réinitialiser l’espace de travail par défaut à la valeur par défaut",
   "8a0d63098b57730b": "Espace de travail par défaut",
   "8c7ad7f810c97e18": "Indisponible",
@@ -17238,7 +17266,7 @@
   "2d16a9e7dc76fa4f": "Méthode de fusion par défaut des pull requests",
   "6654edf7c3238f59": "Dernière sélection",
   "79f4de2e5f7f5a95": "Comment les nouveaux worktrees de ce projet remplissent les sous-modules git.",
-  "f57d3bd76279358a": "Comment les nouveaux worktrees remplissent les sous-modules git. Les projets et leur t3.json peuvent le remplacer.",
+  "2759bb465b45ffe2": "Comment les nouveaux worktrees remplissent les sous-modules git. Les réglages d’un projet ou le fichier de projet de son dépôt peuvent le remplacer.",
   "cd0d6666e9f8a577": "Réinitialiser les sous-modules des worktrees à la valeur par défaut",
   "c6cf90f7bf8cd51f": "Sous-modules des worktrees",
   "2c2b437431e4cd1d": "Aucun fournisseur disponible",
@@ -17674,7 +17702,7 @@
   "a36126c542953a4f": "Intervalle de vérification de l’état des fournisseurs en secondes",
   "0992fd545f355637": "Augmenter l’intervalle de vérification de l’état des fournisseurs",
   "dafdcff7a36c60ef": "Compte Grok Build",
-  "5c1087e4c251fd0e": "Utilise CURSOR_API_KEY. Retirez-la de l’environnement de ce fournisseur pour vous connecter via le navigateur.",
+  "fd6848676a8f80a7": "Utilise une clé d’API Grok Build des réglages ou de l’environnement de ce fournisseur. Retirez-la pour vous connecter via le navigateur.",
   "8692642720160391": [
     "Réinitialiser les paramètres du fournisseur ",
     ["provider"],
@@ -17904,7 +17932,7 @@
     }
   ],
   "e3f32bcf2e8f7f4e": "Octets logiques par opération",
-  "1f9cf5bf4b81c465": "Les compteurs natifs indiquent quel processus lit ou écrit. Ces compteurs applicatifs identifient des opérations T3 connues, pour relier les pics des processus à des chemins de persistance et de journalisation précis.",
+  "45fe703527f94d35": "Les compteurs natifs indiquent quel processus lit ou écrit. Ces compteurs applicatifs identifient des opérations Up.computer connues, pour relier les pics des processus à des chemins de persistance et de journalisation précis.",
   "080160002915c666": "Exiger l’approbation des nouveaux appareils",
   "73dd0f86f5363431": "L’appareil doit être approuvé ici avant de pouvoir se reconnecter.",
   "7df42b68a7c35187": ["Reconnexion : ", ["error"]],
@@ -20326,7 +20354,6 @@
   "d0e96f3fe761fab8": "API personnalisée",
   "8666717172688da8": "Vérification du statut du fournisseur",
   "e855a298a345f695": "En attente des détails d’installation et d’authentification du serveur.",
-  "0e32cc7d63961210": "Introuvable",
   "f07b905ec4f8c3cb": "CLI non détectée dans le PATH.",
   "08edaeb8f59af541": ["Non authentifié · ", ["method"]],
   "95ed222ecd6d69b3": "Installé · Connexion non vérifiée",
@@ -22732,74 +22759,6 @@
   "f98a3eced4876b0c": "Loisirs et vie",
   "99787fcc8906b220": "Emoji",
   "9f218771174cc38d": "Monogramme",
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " rapport de retour T3 rédigé"],
-        "other": [["count"], " rapports de retour T3 rédigés"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tentative de rédaction de ", ["count"], " rapport de retour T3"],
-        "other": ["Tentative de rédaction de ", ["count"], " rapports de retour T3"]
-      }
-    ]
-  ],
-  "99d5c1ebf7b55fa5": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Retour T3 rédigé",
-        "declined": "Refus de rédiger un retour T3",
-        "failed": "Impossible de rédiger un retour T3",
-        "inProgress": "Rédaction d’un retour T3",
-        "other": "Rédaction d’un retour T3",
-        "stopped": "Arrêt de la rédaction d’un retour T3"
-      }
-    ]
-  ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Outils T3 recherchés ", ["count"], " fois"],
-        "other": ["Outils T3 recherchés ", ["count"], " fois"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tentative de recherche d’outils T3 ", ["count"], " fois"],
-        "other": ["Tentative de recherche d’outils T3 ", ["count"], " fois"]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Outils T3 recherchés",
-        "declined": "Refus de rechercher des outils T3",
-        "failed": "Impossible de rechercher des outils T3",
-        "inProgress": "Recherche d’outils T3",
-        "other": "Recherche d’outils T3",
-        "stopped": "Arrêt de la recherche d’outils T3"
-      }
-    ]
-  ],
   "b4ed5e8267765416": [
     [
       "count",
@@ -22908,6 +22867,46 @@
       {
         "one": ["Tentative de lancer une connexion ", ["count"], " fois"],
         "other": ["Tentative de lancer une connexion ", ["count"], " fois"]
+      }
+    ]
+  ],
+  "6dffb39fc5ceb1d0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " rapport de retour Up.computer rédigé"],
+        "other": [["count"], " rapports de retour Up.computer rédigés"]
+      }
+    ]
+  ],
+  "aba8fea333c5766a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentative de rédaction de ", ["count"], " rapport de retour Up.computer"],
+        "other": ["Tentative de rédaction de ", ["count"], " rapports de retour Up.computer"]
+      }
+    ]
+  ],
+  "4b8817bc30c9d4dd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Outils Up.computer recherchés ", ["count"], " fois"],
+        "other": ["Outils Up.computer recherchés ", ["count"], " fois"]
+      }
+    ]
+  ],
+  "1c2c487616ce4066": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentative de recherche d’outils Up.computer ", ["count"], " fois"],
+        "other": ["Tentative de recherche d’outils Up.computer ", ["count"], " fois"]
       }
     ]
   ],
@@ -24533,8 +24532,6 @@
     ["appName"],
     " continue d’essayer. Ses chats, bots et tâches affichent ce qu’ils avaient."
   ],
-  "2da7a9cdb1bc730d": "Télécharger",
-  "f62ec45aaf2465c6": "Téléchargements Stable",
   "9f7e11e10f43ec0f": "Redémarrer",
   "79d59b0d0dfe6044": "La mise à jour n'a pas abouti.",
   "bd921103ccd779d8": ["Vous avez ", ["version"], " sur ", ["machine"]],
@@ -25132,7 +25129,7 @@
   "b9f9b97c58eeef6d": "Up.computer ne reconnaît pas encore cette condition. Vous pouvez l’enregistrer, mais elle ne correspondra peut-être pas, sauf si l’environnement d’exécution la fournit.",
   "a9205f1cb8617daf": "Les agents n'envoient aucun retour à l'équipe Up.computer.",
   "3a6fd46309255ee4": "À votre demande, les agents vous présentent un court rapport sur Up.computer et l'envoient à l'équipe Up.computer si vous l'approuvez.",
-  "9710c7f3b7947ab6": "Les agents signalent aussi spontanément les problèmes qu'ils rencontrent dans Up.computer, comme un outil T3 qui échoue.",
+  "7795a910fe0df8d6": "Les agents signalent aussi spontanément les problèmes qu'ils rencontrent dans Up.computer, comme un outil Up.computer qui échoue.",
   "02731ece3dba1124": "Partagez un fil avec un invité qui le suit en direct dans un navigateur et envoie des messages que vous approuvez. Connectez-vous à UpComputer Connect pour utiliser les liens invités.",
   "c0cc3e808d25265e": "Exécutez des workflows en plusieurs étapes à partir des fichiers du dossier workflows du répertoire Up.computer de ce serveur. Ouvrez-les depuis la palette de commandes. Tant que c'est désactivé, rien dans ce dossier ne s'exécute ; les exécutions attendent sa réactivation.",
   "e7d14d18ebe1f2af": "Les agents accèdent aux serveurs MCP HTTP via Up.computer, qui les connecte et garde la connexion hors de la configuration de l’agent. Les serveurs connectés ailleurs se reconnectent ici. Les fils ouverts basculent au redémarrage de leur agent.",
@@ -25321,6 +25318,7 @@
   "dc7713373bb01ace": "Désactiver sur cet appareil",
   "221bf33286c8fa14": "Activer sur cet appareil",
   "a519f278ce352a59": "Ce fournisseur est installé mais désactivé pour les nouvelles sessions dans Up.computer.",
+  "c8cfa32e19504622": "Non installé",
   "69afcc84a0994a03": [
     "Mettez à jour vers ",
     ["version"],

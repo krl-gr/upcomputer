@@ -200,6 +200,13 @@ const labelOverride = Config.String("T3CODE_ENVIRONMENT_LABEL").pipe(
   Config.map(Option.flatMap((label) => Option.fromNullishOr(normalizeLabel(label)))),
 );
 
+const GUID_HOSTNAME = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const PLATFORM_LABELS: Partial<Record<string, string>> = {
+  darwin: "Mac",
+  linux: "Linux computer",
+  win32: "Windows PC",
+};
+
 export const resolveServerEnvironmentLabel = Effect.fn("resolveServerEnvironmentLabel")(function* (
   input: ResolveServerEnvironmentLabelInput,
 ) {
@@ -214,6 +221,10 @@ export const resolveServerEnvironmentLabel = Effect.fn("resolveServerEnvironment
   }
 
   const hostname = normalizeLabel(yield* HostProcess.Hostname);
+  // UpComputer: Windows Sandbox and some cloud VMs name the machine with a GUID, which reads as an id.
+  if (hostname && GUID_HOSTNAME.test(hostname)) {
+    return PLATFORM_LABELS[yield* HostProcess.Platform] ?? hostname;
+  }
   if (hostname) {
     // WSL inherits the Windows hostname, so qualify it to tell the two environments apart.
     if (yield* isWsl()) {

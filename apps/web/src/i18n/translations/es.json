@@ -5348,6 +5348,34 @@
       }
     ]
   ],
+  "00292e5432d04211": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Redactó comentarios de Up.computer",
+        "declined": "Se rechazó redactar comentarios de Up.computer",
+        "failed": "No se pudieron redactar comentarios de Up.computer",
+        "inProgress": "Redactando comentarios de Up.computer",
+        "other": "Redactando comentarios de Up.computer",
+        "stopped": "Se dejó de redactar comentarios de Up.computer"
+      }
+    ]
+  ],
+  "04394e86586e11f5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Buscó herramientas de Up.computer",
+        "declined": "Se rechazó buscar herramientas de Up.computer",
+        "failed": "No se pudieron buscar herramientas de Up.computer",
+        "inProgress": "Buscando herramientas de Up.computer",
+        "other": "Buscando herramientas de Up.computer",
+        "stopped": "Se dejó de buscar herramientas de Up.computer"
+      }
+    ]
+  ],
   "946012c2d263ccd3": "Pensando",
   "e9425ec49c42b470": "Razonamiento",
   "547f96861c267f10": "Archivo leído",
@@ -15413,7 +15441,7 @@
   "5247ed94e26abd56": "Restablecer la nomenclatura de ramas al valor predeterminado",
   "9a835a956650e76e": "Nombres de ramas de los worktrees",
   "74676ac4a7cd9524": "Prefijo de rama",
-  "19d337d9daa26d6c": "Por ejemplo, t3 o t3/ produce t3/add-search. Déjalo vacío para no usar prefijo.",
+  "faeaee8c01e5fbc1": "Por ejemplo, dev o dev/ produce dev/add-search. Déjalo vacío para no usar prefijo.",
   "d6f4fc131b68cf58": "Restablecer el prefijo de ramas al valor predeterminado",
   "b61b6fd318d4cd4c": "Sin prefijo",
   "ea59a37d51ad7dd7": "Instrucciones para nombrar ramas",
@@ -15763,7 +15791,7 @@
   "90f46dbf8782cfde": "Conectar",
   "2c2103f711ffceb5": "Prueba a iniciar sesión en tu navegador",
   "f2400365e53495c3": "Otras formas de conectarse",
-  "90ad13e5c4703e22": "Usa T3 para escritorio para volver automáticamente",
+  "b7ad5d549a679a3a": "Usa Up.computer para escritorio para volver automáticamente",
   "ee07cdc25d1562d0": "Actualizar Codex",
   "c4e68ca143d1cb28": "Cambiar de cuenta",
   "d356add77d113720": "Desconectar",
@@ -17137,7 +17165,7 @@
   "0f9de8001f153304": "Automático (mixto)",
   "3ce0179b0a9e5c69": "No hay proveedores disponibles",
   "aee9e20e0eff89be": "Dónde empiezan los nuevos hilos de este proyecto.",
-  "fe36b9c792852ca1": "Dónde empiezan los nuevos hilos. Los proyectos y su t3.json pueden anularlo.",
+  "0161d105655367e8": "Dónde empiezan los nuevos hilos. La configuración de un proyecto o el archivo de proyecto de su repositorio pueden anularlo.",
   "7e8a1d4610743a59": "Restablecer el espacio de trabajo predeterminado al valor predeterminado",
   "8a0d63098b57730b": "Espacio de trabajo predeterminado",
   "8c7ad7f810c97e18": "No disponible",
@@ -17168,7 +17196,7 @@
   "2d16a9e7dc76fa4f": "Método de merge predeterminado de las pull requests",
   "6654edf7c3238f59": "Última selección",
   "79f4de2e5f7f5a95": "Cómo rellenan los submódulos de git los nuevos worktrees de este proyecto.",
-  "f57d3bd76279358a": "Cómo rellenan los submódulos de git los nuevos worktrees. Los proyectos y su t3.json pueden anularlo.",
+  "2759bb465b45ffe2": "Cómo rellenan los submódulos de git los nuevos worktrees. La configuración de un proyecto o el archivo de proyecto de su repositorio pueden anularlo.",
   "cd0d6666e9f8a577": "Restablecer los submódulos del worktree al valor predeterminado",
   "c6cf90f7bf8cd51f": "Submódulos de worktrees",
   "2c2b437431e4cd1d": "No hay proveedores disponibles",
@@ -17600,7 +17628,7 @@
   "a36126c542953a4f": "Intervalo de comprobación de estado de proveedores en segundos",
   "0992fd545f355637": "Aumentar el intervalo de comprobación de estado de proveedores",
   "dafdcff7a36c60ef": "Cuenta de Grok Build",
-  "5c1087e4c251fd0e": "Usando CURSOR_API_KEY. Quítala del entorno de este proveedor para iniciar sesión en el navegador.",
+  "fd6848676a8f80a7": "Usando una clave de API de Grok Build de los ajustes o del entorno de este proveedor. Quítala para iniciar sesión en el navegador.",
   "8692642720160391": [
     "Restablecer los ajustes del proveedor ",
     ["provider"],
@@ -17830,7 +17858,7 @@
     }
   ],
   "e3f32bcf2e8f7f4e": "Bytes lógicos por operación",
-  "1f9cf5bf4b81c465": "Los contadores nativos identifican qué proceso lee o escribe. Estos contadores de nivel de aplicación identifican operaciones conocidas de T3 para poder relacionar los picos de procesos con rutas concretas de persistencia y registro.",
+  "45fe703527f94d35": "Los contadores nativos identifican qué proceso lee o escribe. Estos contadores de nivel de aplicación identifican operaciones conocidas de Up.computer para poder relacionar los picos de procesos con rutas concretas de persistencia y registro.",
   "080160002915c666": "Requerir aprobación para dispositivos nuevos",
   "73dd0f86f5363431": "El dispositivo tiene que aprobarse aquí antes de poder volver a conectarse.",
   "7df42b68a7c35187": ["Reconectando: ", ["error"]],
@@ -20223,7 +20251,6 @@
   "d0e96f3fe761fab8": "Endpoint de API personalizado",
   "8666717172688da8": "Comprobando el estado del proveedor",
   "e855a298a345f695": "Esperando a que el servidor informe de los detalles de instalación y autenticación.",
-  "0e32cc7d63961210": "No encontrado",
   "f07b905ec4f8c3cb": "No se detectó la CLI en el PATH.",
   "08edaeb8f59af541": ["No autenticado · ", ["method"]],
   "95ed222ecd6d69b3": "Instalado · Inicio de sesión sin comprobar",
@@ -22648,74 +22675,6 @@
   "f98a3eced4876b0c": "Ocio y vida",
   "99787fcc8906b220": "Emoji",
   "9f218771174cc38d": "Monograma",
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Redactó ", ["count"], " informe de comentarios de T3"],
-        "other": ["Redactó ", ["count"], " informes de comentarios de T3"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Intentó redactar ", ["count"], " informe de comentarios de T3"],
-        "other": ["Intentó redactar ", ["count"], " informes de comentarios de T3"]
-      }
-    ]
-  ],
-  "99d5c1ebf7b55fa5": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Redactó comentarios de T3",
-        "declined": "Se rechazó redactar comentarios de T3",
-        "failed": "No se pudieron redactar comentarios de T3",
-        "inProgress": "Redactando comentarios de T3",
-        "other": "Redactando comentarios de T3",
-        "stopped": "Se dejó de redactar comentarios de T3"
-      }
-    ]
-  ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Buscó herramientas de T3 ", ["count"], " vez"],
-        "other": ["Buscó herramientas de T3 ", ["count"], " veces"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Intentó buscar herramientas de T3 ", ["count"], " vez"],
-        "other": ["Intentó buscar herramientas de T3 ", ["count"], " veces"]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Buscó herramientas de T3",
-        "declined": "Se rechazó buscar herramientas de T3",
-        "failed": "No se pudieron buscar herramientas de T3",
-        "inProgress": "Buscando herramientas de T3",
-        "other": "Buscando herramientas de T3",
-        "stopped": "Se dejó de buscar herramientas de T3"
-      }
-    ]
-  ],
   "b4ed5e8267765416": [
     [
       "count",
@@ -22824,6 +22783,46 @@
       {
         "one": ["Intentó empezar a iniciar sesión ", ["count"], " vez"],
         "other": ["Intentó empezar a iniciar sesión ", ["count"], " veces"]
+      }
+    ]
+  ],
+  "6dffb39fc5ceb1d0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Redactó ", ["count"], " informe de comentarios de Up.computer"],
+        "other": ["Redactó ", ["count"], " informes de comentarios de Up.computer"]
+      }
+    ]
+  ],
+  "aba8fea333c5766a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Intentó redactar ", ["count"], " informe de comentarios de Up.computer"],
+        "other": ["Intentó redactar ", ["count"], " informes de comentarios de Up.computer"]
+      }
+    ]
+  ],
+  "4b8817bc30c9d4dd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Buscó herramientas de Up.computer ", ["count"], " vez"],
+        "other": ["Buscó herramientas de Up.computer ", ["count"], " veces"]
+      }
+    ]
+  ],
+  "1c2c487616ce4066": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Intentó buscar herramientas de Up.computer ", ["count"], " vez"],
+        "other": ["Intentó buscar herramientas de Up.computer ", ["count"], " veces"]
       }
     ]
   ],
@@ -24429,8 +24428,6 @@
     ["appName"],
     " sigue intentándolo. Sus chats, bots y tareas muestran lo que tenían."
   ],
-  "2da7a9cdb1bc730d": "Descargar",
-  "f62ec45aaf2465c6": "Descargas de Estable",
   "9f7e11e10f43ec0f": "Reiniciar",
   "79d59b0d0dfe6044": "La actualización no terminó.",
   "bd921103ccd779d8": ["Tienes ", ["version"], " en ", ["machine"]],
@@ -25030,7 +25027,7 @@
   "b9f9b97c58eeef6d": "Up.computer aún no reconoce esta condición. Se puede guardar, pero puede que no coincida a menos que el runtime la proporcione.",
   "a9205f1cb8617daf": "Los agentes no envían comentarios al equipo de Up.computer.",
   "3a6fd46309255ee4": "Cuando lo pides, los agentes te muestran un breve informe sobre Up.computer y lo envían al equipo de Up.computer si lo apruebas.",
-  "9710c7f3b7947ab6": "Los agentes también informan por su cuenta de los problemas que encuentran en Up.computer, como una herramienta de T3 que falla.",
+  "7795a910fe0df8d6": "Los agentes también informan por su cuenta de los problemas que encuentran en Up.computer, como una herramienta de Up.computer que falla.",
   "02731ece3dba1124": "Comparte un hilo con un invitado que lo ve en directo en un navegador y envía mensajes que tú apruebas. Inicia sesión en UpComputer Connect para usar enlaces de invitado.",
   "c0cc3e808d25265e": "Ejecuta flujos de trabajo de varios pasos a partir de archivos en la carpeta workflows del directorio de Up.computer de este servidor. Ábrelos desde la paleta de comandos. Mientras está desactivado, no se ejecuta nada de esa carpeta; las ejecuciones esperan hasta que se vuelva a activar.",
   "e7d14d18ebe1f2af": "Los agentes acceden a los servidores MCP HTTP a través de Up.computer, que inicia sesión por ellos y mantiene el inicio de sesión fuera de la configuración del agente. Los servidores con sesión iniciada en otro sitio vuelven a iniciarla aquí. Los hilos abiertos cambian cuando su agente se reinicia.",
@@ -25218,6 +25215,7 @@
   "dc7713373bb01ace": "Desactivar en este dispositivo",
   "221bf33286c8fa14": "Activar en este dispositivo",
   "a519f278ce352a59": "Este proveedor está instalado, pero desactivado para las nuevas sesiones de Up.computer.",
+  "c8cfa32e19504622": "No instalado",
   "69afcc84a0994a03": ["Actualiza a ", ["version"], " o posterior con «Actualizar todo»"],
   "78f1f24903196530": ["Actualiza a ", ["version"], " o posterior"],
   "7d7c52ade575f826": ["Compatibilidad limitada. ", ["update"]],

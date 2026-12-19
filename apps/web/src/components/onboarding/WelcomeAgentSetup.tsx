@@ -1,3 +1,4 @@
+import { providerStatusText } from "@t3tools/client-runtime/provider-status-text";
 import type {
   EnvironmentId,
   ProviderAuthState,
@@ -586,7 +587,7 @@ export function SetupAgentRow({
       ) : phase === "done" ? (
         (provider.compatibilityAdvisory?.message ??
         provider.unavailableReason ??
-        provider.message ??
+        (provider.message && providerStatusText(provider.message)) ??
         null)
       ) : phase === "wait" ? (
         gt`Checking…`

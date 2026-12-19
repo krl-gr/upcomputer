@@ -17,8 +17,10 @@ import { useControlTheme } from "./useControlTheme";
 import { useScaledTextRole } from "../../features/settings/appearance/useScaledTextRole";
 import type { ButtonProps } from "./Button";
 import { useAndroidControlSizing } from "./useAndroidControlSizing";
+import { trackedPress } from "../../features/observability/uiAnalytics";
 
 export function Button(props: ButtonProps) {
+  const onPress = trackedPress("button", props.track, props.onPress);
   const { colors } = useControlTheme();
   const typography = useScaledTextRole("footnote");
   const { scale, mediumIconSize } = useAndroidControlSizing();
@@ -57,7 +59,7 @@ export function Button(props: ButtonProps) {
       }}
       accessibilityActions={[{ name: "activate" }]}
       onAccessibilityAction={() => {
-        if (!props.disabled && !props.loading) props.onPress();
+        if (!props.disabled && !props.loading) onPress();
       }}
       style={[
         props.fullWidth ? { width: "100%" } : { alignSelf: "flex-start" },
@@ -72,7 +74,7 @@ export function Button(props: ButtonProps) {
         >
           <Component
             enabled={!props.disabled && !props.loading}
-            onClick={props.onPress}
+            onClick={onPress}
             modifiers={[
               defaultMinSize({ minHeight: 48 }),
               ...(props.fullWidth ? [fillMaxWidth()] : []),

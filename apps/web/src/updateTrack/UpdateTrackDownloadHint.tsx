@@ -22,9 +22,14 @@ export function UpdateTrackDownloadHint({ savedChannel }: { savedChannel: Deskto
         }),
       )}{" "}
       <Button size="xs" variant="link" onClick={() => void openUpdateTrackDownload(savedChannel)}>
-        {/* A Nightly build may be newer than every Stable, so this one names a page, not an install. */}
-        {savedChannel === "nightly" ? <T>Download Nightly</T> : <T>Stable downloads</T>}
+        <UpdateTrackDownloadLabel channel={savedChannel} />
       </Button>
     </>
   );
+}
+
+/** The saved track's download button, named alike in Settings, the bell and the app menu. */
+export function UpdateTrackDownloadLabel({ channel }: { channel: DesktopUpdateChannel }) {
+  // A Nightly build may be newer than every Stable, so this one names a page, not an install.
+  return channel === "nightly" ? <T>Download Nightly</T> : <T>Stable downloads</T>;
 }

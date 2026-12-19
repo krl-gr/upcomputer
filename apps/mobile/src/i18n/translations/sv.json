@@ -9673,6 +9673,34 @@
       }
     ]
   ],
+  "00292e5432d04211": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Skrev Up.computer-feedback",
+        "declined": "Avböjde att skriva Up.computer-feedback",
+        "failed": "Kunde inte skriva Up.computer-feedback",
+        "inProgress": "Skriver Up.computer-feedback",
+        "other": "Skriver Up.computer-feedback",
+        "stopped": "Slutade skriva Up.computer-feedback"
+      }
+    ]
+  ],
+  "04394e86586e11f5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Sökte bland Up.computer-verktyg",
+        "declined": "Avböjde att söka bland Up.computer-verktyg",
+        "failed": "Kunde inte söka bland Up.computer-verktyg",
+        "inProgress": "Söker bland Up.computer-verktyg",
+        "other": "Söker bland Up.computer-verktyg",
+        "stopped": "Slutade söka bland Up.computer-verktyg"
+      }
+    ]
+  ],
   "e9425ec49c42b470": "Tanke",
   "547f96861c267f10": "Läste fil",
   "7e2c9d593ebbeb07": [["path"], " +", ["count"], " till"],
@@ -13720,74 +13748,6 @@
   "025dcc42eb22e58a": "Öppna trådar vid ditt senaste meddelande",
   "3b2d9ef9d4799c03": "Öppna trådar",
   "a4b4399b75cd2179": "Visar ditt senaste meddelande överst med svaret under, i stället för att hoppa till slutet.",
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Skrev ", ["count"], " T3-feedbackrapport"],
-        "other": ["Skrev ", ["count"], " T3-feedbackrapporter"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Försökte skriva ", ["count"], " T3-feedbackrapport"],
-        "other": ["Försökte skriva ", ["count"], " T3-feedbackrapporter"]
-      }
-    ]
-  ],
-  "99d5c1ebf7b55fa5": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Skrev T3-feedback",
-        "declined": "Avböjde att skriva T3-feedback",
-        "failed": "Kunde inte skriva T3-feedback",
-        "inProgress": "Skriver T3-feedback",
-        "other": "Skriver T3-feedback",
-        "stopped": "Slutade skriva T3-feedback"
-      }
-    ]
-  ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Sökte bland T3-verktyg ", ["count"], " gång"],
-        "other": ["Sökte bland T3-verktyg ", ["count"], " gånger"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Försökte söka bland T3-verktyg ", ["count"], " gång"],
-        "other": ["Försökte söka bland T3-verktyg ", ["count"], " gånger"]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Sökte bland T3-verktyg",
-        "declined": "Avböjde att söka bland T3-verktyg",
-        "failed": "Kunde inte söka bland T3-verktyg",
-        "inProgress": "Söker bland T3-verktyg",
-        "other": "Söker bland T3-verktyg",
-        "stopped": "Slutade söka bland T3-verktyg"
-      }
-    ]
-  ],
   "16c8e9fab922a117": "Den här widgeten har tagits bort",
   "78ec8705c8d14b46": "Uppdaterad {time}",
   "90edb9eecfedfd91": "Widgetar på hemskärmen",
@@ -13971,6 +13931,46 @@
       {
         "one": ["Försökte starta en inloggning ", ["count"], " gång"],
         "other": ["Försökte starta en inloggning ", ["count"], " gånger"]
+      }
+    ]
+  ],
+  "6dffb39fc5ceb1d0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Skrev ", ["count"], " Up.computer-feedbackrapport"],
+        "other": ["Skrev ", ["count"], " Up.computer-feedbackrapporter"]
+      }
+    ]
+  ],
+  "aba8fea333c5766a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte skriva ", ["count"], " Up.computer-feedbackrapport"],
+        "other": ["Försökte skriva ", ["count"], " Up.computer-feedbackrapporter"]
+      }
+    ]
+  ],
+  "4b8817bc30c9d4dd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Sökte bland Up.computer-verktyg ", ["count"], " gång"],
+        "other": ["Sökte bland Up.computer-verktyg ", ["count"], " gånger"]
+      }
+    ]
+  ],
+  "1c2c487616ce4066": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Försökte söka bland Up.computer-verktyg ", ["count"], " gång"],
+        "other": ["Försökte söka bland Up.computer-verktyg ", ["count"], " gånger"]
       }
     ]
   ],

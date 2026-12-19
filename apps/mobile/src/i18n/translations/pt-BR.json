@@ -9739,6 +9739,34 @@
       }
     ]
   ],
+  "00292e5432d04211": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Escreveu feedback do Up.computer",
+        "declined": "Recusou-se a escrever feedback do Up.computer",
+        "failed": "Falha ao escrever feedback do Up.computer",
+        "inProgress": "Escrevendo feedback do Up.computer",
+        "other": "Escrevendo feedback do Up.computer",
+        "stopped": "Parou de escrever feedback do Up.computer"
+      }
+    ]
+  ],
+  "04394e86586e11f5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Pesquisou ferramentas do Up.computer",
+        "declined": "Recusou-se a pesquisar ferramentas do Up.computer",
+        "failed": "Falha ao pesquisar ferramentas do Up.computer",
+        "inProgress": "Pesquisando ferramentas do Up.computer",
+        "other": "Pesquisando ferramentas do Up.computer",
+        "stopped": "Parou de pesquisar ferramentas do Up.computer"
+      }
+    ]
+  ],
   "e9425ec49c42b470": "Raciocínio",
   "547f96861c267f10": "Leu o arquivo",
   "7e2c9d593ebbeb07": [["path"], " e mais ", ["count"]],
@@ -13846,74 +13874,6 @@
   "025dcc42eb22e58a": "Abrir conversas na sua última mensagem",
   "3b2d9ef9d4799c03": "Abrir conversas",
   "a4b4399b75cd2179": "Mostra sua última mensagem no topo com a resposta abaixo, em vez de pular para o fim.",
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Escreveu ", ["count"], " relatório de feedback do T3"],
-        "other": ["Escreveu ", ["count"], " relatórios de feedback do T3"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tentou escrever ", ["count"], " relatório de feedback do T3"],
-        "other": ["Tentou escrever ", ["count"], " relatórios de feedback do T3"]
-      }
-    ]
-  ],
-  "99d5c1ebf7b55fa5": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Escreveu feedback do T3",
-        "declined": "Recusou-se a escrever feedback do T3",
-        "failed": "Falha ao escrever feedback do T3",
-        "inProgress": "Escrevendo feedback do T3",
-        "other": "Escrevendo feedback do T3",
-        "stopped": "Parou de escrever feedback do T3"
-      }
-    ]
-  ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Pesquisou ferramentas do T3 ", ["count"], " vez"],
-        "other": ["Pesquisou ferramentas do T3 ", ["count"], " vezes"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tentou pesquisar ferramentas do T3 ", ["count"], " vez"],
-        "other": ["Tentou pesquisar ferramentas do T3 ", ["count"], " vezes"]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Pesquisou ferramentas do T3",
-        "declined": "Recusou-se a pesquisar ferramentas do T3",
-        "failed": "Falha ao pesquisar ferramentas do T3",
-        "inProgress": "Pesquisando ferramentas do T3",
-        "other": "Pesquisando ferramentas do T3",
-        "stopped": "Parou de pesquisar ferramentas do T3"
-      }
-    ]
-  ],
   "16c8e9fab922a117": "Este widget foi excluído",
   "78ec8705c8d14b46": "Atualizado {time}",
   "90edb9eecfedfd91": "Widgets da Tela de Início",
@@ -14102,6 +14062,46 @@
       {
         "one": ["Tentou iniciar um login ", ["count"], " vez"],
         "other": ["Tentou iniciar um login ", ["count"], " vezes"]
+      }
+    ]
+  ],
+  "6dffb39fc5ceb1d0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Escreveu ", ["count"], " relatório de feedback do Up.computer"],
+        "other": ["Escreveu ", ["count"], " relatórios de feedback do Up.computer"]
+      }
+    ]
+  ],
+  "aba8fea333c5766a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentou escrever ", ["count"], " relatório de feedback do Up.computer"],
+        "other": ["Tentou escrever ", ["count"], " relatórios de feedback do Up.computer"]
+      }
+    ]
+  ],
+  "4b8817bc30c9d4dd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Pesquisou ferramentas do Up.computer ", ["count"], " vez"],
+        "other": ["Pesquisou ferramentas do Up.computer ", ["count"], " vezes"]
+      }
+    ]
+  ],
+  "1c2c487616ce4066": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tentou pesquisar ferramentas do Up.computer ", ["count"], " vez"],
+        "other": ["Tentou pesquisar ferramentas do Up.computer ", ["count"], " vezes"]
       }
     ]
   ],

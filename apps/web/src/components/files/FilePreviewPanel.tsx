@@ -139,11 +139,9 @@ import {
   FileSurfaceFailure,
   FileSurfaceLoading,
 } from "./fileSurfaceChrome";
-import SourceFilePreview, {
-  type ReadOnlySourceQuoteSelection,
-  type SourceSelectionHandle,
-} from "./ReadOnlySourcePreview";
+import SourceFilePreview, { type ReadOnlySourceQuoteSelection } from "./ReadOnlySourcePreview";
 import { FileSelectionCite } from "./FileSelectionCite";
+import { hasQuotableEditorSelection } from "./fileSelectionQuote";
 import {
   type FileLineSelectionRange,
   FileSelectionToolbar,
@@ -1261,6 +1259,8 @@ function EditableFileSurface({
     const selections = editor.getViewState().selections;
     if (!hasNonCollapsedEditorSelection(selections)) return null;
     const text = currentContents();
+    // UpComputer: a selection of only a line break has nothing to quote.
+    if (!hasQuotableEditorSelection(text, selections ?? [])) return null;
     const lineCount = countLineBreaks(text) + 1;
     const range = resolveEditorSelectedLineRange(selections, lineCount);
     if (!range) return null;
@@ -1744,9 +1744,7 @@ function FilePreviewPanelContent({
   const isCopied = hasCopied && copiedPath === previewPath;
   const contentFocusRef = useRef<HTMLDivElement>(null);
   const fileEditorRef = useRef<FileEditor | null>(null);
-  const [citeEditor, setCiteEditor] = useState<FileEditor | null>(null);
   const [citeViewport, setCiteViewport] = useState<HTMLDivElement | null>(null);
-  const sourceSelectionRef = useRef<SourceSelectionHandle>(null);
   const focusEditorFromContent = () => {
     const editor = fileEditorRef.current;
     const content = contentFocusRef.current;
@@ -1762,7 +1760,6 @@ function FilePreviewPanelContent({
   };
   const handleEditorChange = (editor: FileEditor | null) => {
     fileEditorRef.current = editor;
-    setCiteEditor(editor);
     focusEditorFromContent();
   };
   const handleEditorChangeStable = useStableCallback(handleEditorChange);
@@ -2279,8 +2276,12 @@ function FilePreviewPanelContent({
                 text={file.data.contents}
                 onPostRender={fileLineReveal("codeView")}
                 wordWrap={wordWrap}
-                // UpComputer: our Cite reads this selection; upstream's quote toolbar would repeat it.
-                selectionRef={sourceSelectionRef}
+                {...(composerDraftTarget === undefined
+                  ? {}
+                  : {
+                      onQuoteSelection: (selection: ReadOnlySourceQuoteSelection) =>
+                        quoteReadOnlySelection(relativePath, selection),
+                    })}
               />
             ) : (
               <DiffWorkerPoolProvider>
@@ -2306,9 +2307,10 @@ function FilePreviewPanelContent({
             viewport={citeViewport}
             composerDraftTarget={composerDraftTarget}
             filePath={relativePath}
-            contents={showsLargeText ? undefined : file.data?.contents}
-            editor={citeEditor}
-            sourceSelection={sourceSelectionRef}
+            // Code views quote through upstream's selection toolbar; rendered Markdown has none.
+            contents={
+              isMarkdown && renderMarkdown && !showsLargeText ? file.data?.contents : undefined
+            }
           />
         </div>
         {showExplorer ? (

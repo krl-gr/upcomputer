@@ -5263,6 +5263,34 @@
       }
     ]
   ],
+  "00292e5432d04211": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Wrote Up.computer feedback",
+        "declined": "Declined to write Up.computer feedback",
+        "failed": "Failed to write Up.computer feedback",
+        "inProgress": "Writing Up.computer feedback",
+        "other": "Writing Up.computer feedback",
+        "stopped": "Stopped writing Up.computer feedback"
+      }
+    ]
+  ],
+  "04394e86586e11f5": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Searched Up.computer tools",
+        "declined": "Declined to search Up.computer tools",
+        "failed": "Failed to search Up.computer tools",
+        "inProgress": "Searching Up.computer tools",
+        "other": "Searching Up.computer tools",
+        "stopped": "Stopped searching Up.computer tools"
+      }
+    ]
+  ],
   "946012c2d263ccd3": "Thinking",
   "e9425ec49c42b470": "Thought",
   "547f96861c267f10": "Read file",
@@ -15240,7 +15268,7 @@
   "5247ed94e26abd56": "Reset branch naming to default",
   "9a835a956650e76e": "Worktree branch naming",
   "74676ac4a7cd9524": "Branch prefix",
-  "19d337d9daa26d6c": "For example, t3 or t3/ produces t3/add-search. Leave empty for no prefix.",
+  "faeaee8c01e5fbc1": "For example, dev or dev/ produces dev/add-search. Leave empty for no prefix.",
   "d6f4fc131b68cf58": "Reset branch prefix to default",
   "b61b6fd318d4cd4c": "No prefix",
   "ea59a37d51ad7dd7": "Branch naming instructions",
@@ -15590,7 +15618,7 @@
   "90f46dbf8782cfde": "Connect",
   "2c2103f711ffceb5": "Try sign-in in your browser",
   "f2400365e53495c3": "Other ways to connect",
-  "90ad13e5c4703e22": "Use T3 desktop for automatic return",
+  "b7ad5d549a679a3a": "Use Up.computer desktop for automatic return",
   "ee07cdc25d1562d0": "Update Codex",
   "c4e68ca143d1cb28": "Change account",
   "d356add77d113720": "Disconnect",
@@ -16939,7 +16967,7 @@
   "0f9de8001f153304": "Automatic (mixed)",
   "3ce0179b0a9e5c69": "No providers available",
   "aee9e20e0eff89be": "Where new threads in this project start.",
-  "fe36b9c792852ca1": "Where new threads start. Projects and their t3.json can override it.",
+  "0161d105655367e8": "Where new threads start. A project's settings or the project file in its repository can override it.",
   "7e8a1d4610743a59": "Reset default workspace to default",
   "8a0d63098b57730b": "Default workspace",
   "8c7ad7f810c97e18": "Unavailable",
@@ -16970,7 +16998,7 @@
   "2d16a9e7dc76fa4f": "Default pull request merge method",
   "6654edf7c3238f59": "Last selected",
   "79f4de2e5f7f5a95": "How new worktrees in this project populate git submodules.",
-  "f57d3bd76279358a": "How new worktrees populate git submodules. Projects and their t3.json can override it.",
+  "2759bb465b45ffe2": "How new worktrees populate git submodules. A project's settings or the project file in its repository can override it.",
   "cd0d6666e9f8a577": "Reset worktree submodules to default",
   "c6cf90f7bf8cd51f": "Worktree submodules",
   "2c2b437431e4cd1d": "No providers available",
@@ -17396,7 +17424,7 @@
   "a36126c542953a4f": "Provider health check interval in seconds",
   "0992fd545f355637": "Increase provider health check interval",
   "dafdcff7a36c60ef": "Grok Build account",
-  "5c1087e4c251fd0e": "Using CURSOR_API_KEY. Remove it from this provider's environment to use browser sign-in.",
+  "fd6848676a8f80a7": "Using a Grok Build API key from this provider's settings or environment. Remove it to use browser sign-in.",
   "8692642720160391": ["Reset ", ["provider"], " provider settings to default"],
   "1a0c999db1e9896a": "Add provider",
   "5f4280344b1853ea": "Refresh provider status",
@@ -17624,7 +17652,7 @@
     }
   ],
   "e3f32bcf2e8f7f4e": "Logical bytes by operation",
-  "1f9cf5bf4b81c465": "Native counters identify which process is reading or writing. These application-level counters identify known T3 operations so process spikes can be correlated with specific persistence and logging paths.",
+  "45fe703527f94d35": "Native counters identify which process is reading or writing. These application-level counters identify known Up.computer operations so process spikes can be correlated with specific persistence and logging paths.",
   "080160002915c666": "Require approval for new devices",
   "73dd0f86f5363431": "The device has to be approved here before it can connect again.",
   "7df42b68a7c35187": ["Reconnecting: ", ["error"]],
@@ -19991,7 +20019,6 @@
   "d0e96f3fe761fab8": "Custom API endpoint",
   "8666717172688da8": "Checking provider status",
   "e855a298a345f695": "Waiting for the server to report installation and authentication details.",
-  "0e32cc7d63961210": "Not found",
   "f07b905ec4f8c3cb": "CLI not detected on PATH.",
   "08edaeb8f59af541": ["Not authenticated · ", ["method"]],
   "95ed222ecd6d69b3": "Installed · Sign-in not checked",
@@ -22357,74 +22384,6 @@
   "f98a3eced4876b0c": "Fun and life",
   "99787fcc8906b220": "Emoji",
   "9f218771174cc38d": "Monogram",
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Wrote ", ["count"], " T3 feedback report"],
-        "other": ["Wrote ", ["count"], " T3 feedback reports"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to write ", ["count"], " T3 feedback report"],
-        "other": ["Tried to write ", ["count"], " T3 feedback reports"]
-      }
-    ]
-  ],
-  "99d5c1ebf7b55fa5": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Wrote T3 feedback",
-        "declined": "Declined to write T3 feedback",
-        "failed": "Failed to write T3 feedback",
-        "inProgress": "Writing T3 feedback",
-        "other": "Writing T3 feedback",
-        "stopped": "Stopped writing T3 feedback"
-      }
-    ]
-  ],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Searched T3 tools ", ["count"], " time"],
-        "other": ["Searched T3 tools ", ["count"], " times"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to search T3 tools ", ["count"], " time"],
-        "other": ["Tried to search T3 tools ", ["count"], " times"]
-      }
-    ]
-  ],
-  "0bbbf11cb77ddc50": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Searched T3 tools",
-        "declined": "Declined to search T3 tools",
-        "failed": "Failed to search T3 tools",
-        "inProgress": "Searching T3 tools",
-        "other": "Searching T3 tools",
-        "stopped": "Stopped searching T3 tools"
-      }
-    ]
-  ],
   "b4ed5e8267765416": [
     [
       "count",
@@ -22535,6 +22494,46 @@
       {
         "one": ["Tried to start a sign-in ", ["count"], " time"],
         "other": ["Tried to start a sign-in ", ["count"], " times"]
+      }
+    ]
+  ],
+  "6dffb39fc5ceb1d0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Wrote ", ["count"], " Up.computer feedback report"],
+        "other": ["Wrote ", ["count"], " Up.computer feedback reports"]
+      }
+    ]
+  ],
+  "aba8fea333c5766a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to write ", ["count"], " Up.computer feedback report"],
+        "other": ["Tried to write ", ["count"], " Up.computer feedback reports"]
+      }
+    ]
+  ],
+  "4b8817bc30c9d4dd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Searched Up.computer tools ", ["count"], " time"],
+        "other": ["Searched Up.computer tools ", ["count"], " times"]
+      }
+    ]
+  ],
+  "1c2c487616ce4066": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to search Up.computer tools ", ["count"], " time"],
+        "other": ["Tried to search Up.computer tools ", ["count"], " times"]
       }
     ]
   ],
@@ -24099,8 +24098,6 @@
   "b394de5cf095cc7e": ["Can't reach ", ["computer"]],
   "2593ad869689f79a": [["appName"], " stopped trying. Retry, or open Connections to see why."],
   "aed045a75d61843f": [["appName"], " keeps trying. Its chats, bots and tasks show what they had."],
-  "2da7a9cdb1bc730d": "Download",
-  "f62ec45aaf2465c6": "Stable downloads",
   "9f7e11e10f43ec0f": "Restart",
   "79d59b0d0dfe6044": "The update did not finish.",
   "bd921103ccd779d8": ["You have ", ["version"], " on ", ["machine"]],
@@ -24696,7 +24693,7 @@
   "b9f9b97c58eeef6d": "Up.computer does not recognize this condition yet. It can still be saved, but it may not match unless the runtime provides it.",
   "a9205f1cb8617daf": "Agents send no feedback to the Up.computer team.",
   "3a6fd46309255ee4": "When you ask, agents show you a short report about Up.computer and send it to the Up.computer team if you approve.",
-  "9710c7f3b7947ab6": "Agents also report Up.computer problems they hit on their own, such as a T3 tool that failed.",
+  "7795a910fe0df8d6": "Agents also report Up.computer problems they hit on their own, such as an Up.computer tool that failed.",
   "02731ece3dba1124": "Share a thread with a guest who watches it live in a browser and sends messages you approve. Sign in to UpComputer Connect to use guest links.",
   "c0cc3e808d25265e": "Run multi-step workflows from files in the workflows folder of this server's Up.computer home. Open them from the command palette. While off, nothing in that folder runs; runs wait until it is on again.",
   "e7d14d18ebe1f2af": "Agents reach HTTP MCP servers through Up.computer, which signs them in and keeps the sign-in out of the agent's config. Servers signed in elsewhere sign in again here. Open threads switch over when their agent restarts.",
@@ -24884,6 +24881,7 @@
   "dc7713373bb01ace": "Turn off on this device",
   "221bf33286c8fa14": "Enable on this device",
   "a519f278ce352a59": "This provider is installed but disabled for new sessions in Up.computer.",
+  "c8cfa32e19504622": "Not installed",
   "69afcc84a0994a03": ["Update to ", ["version"], " or newer with Update all"],
   "78f1f24903196530": ["Update to ", ["version"], " or newer"],
   "7d7c52ade575f826": ["Limited support. ", ["update"]],

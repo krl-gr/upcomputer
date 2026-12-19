@@ -1,3 +1,4 @@
+import { providerStatusText } from "@t3tools/client-runtime/provider-status-text";
 import {
   defaultInstanceIdForDriver,
   type EnvironmentId,
@@ -272,7 +273,8 @@ function resolveInstalledAgentStatus(
   if (answered && (state === "attention" || state === "install" || state === "signIn")) {
     return {
       kind: "failed",
-      message: provider?.message ?? FIRST_RUN_SETUP_FAILED,
+      message:
+        provider?.message != null ? providerStatusText(provider.message) : FIRST_RUN_SETUP_FAILED,
       reason: providerFailureReason(provider),
     };
   }

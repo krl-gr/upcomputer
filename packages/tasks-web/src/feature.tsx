@@ -204,7 +204,8 @@ export const TASKS_WEB_FEATURE = defineExperimentalWebFeature({
       id: "tasks.automations",
       label: msg("Automations"),
       description: msg("Work your workers start on a schedule."),
-      shortcut: "A",
+      // A is core's Subagents.
+      shortcut: "U",
       icon: CalendarClockIcon,
       load: () =>
         import("./ui/TasksPanel.tsx").then((module) => ({

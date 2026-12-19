@@ -8,6 +8,8 @@ export interface IconButtonProps {
   readonly selected?: boolean;
   readonly variant?: "standard" | "primary" | "tonal" | "danger";
   readonly tintColorClassName?: string;
+  /** A code-shaped name, such as `composer.send`, that tap analytics reports for this control. */
+  readonly track?: string;
   /** Android only. */
   readonly iconScale?: number;
 }

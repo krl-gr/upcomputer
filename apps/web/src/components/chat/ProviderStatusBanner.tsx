@@ -1,3 +1,4 @@
+import { providerStatusText } from "@t3tools/client-runtime/provider-status-text";
 import {
   AuthProvidersManageScope,
   type EnvironmentId,
@@ -131,7 +132,7 @@ export function getProviderStatusMessage(
   ) {
     return status.compatibilityAdvisory.message;
   }
-  if (status.message) return status.message;
+  if (status.message) return providerStatusText(status.message);
   const providerName = status.displayName?.trim() || formatProviderDriverKindLabel(status.driver);
   if (!status.installed && hasProviderSetup(status)) {
     return resolve(

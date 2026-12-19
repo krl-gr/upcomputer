@@ -1,6 +1,12 @@
 import Constants from "expo-constants";
 import { Observe } from "expo-observe";
 
+import {
+  appErrorReporter,
+  installUncaughtErrorTelemetry,
+  type ErrorUtilsLike,
+} from "./uiAnalytics";
+
 // Importing expo-observe installs its global JS error handler; reports leave only through the relay.
 const relayUrl: unknown = Constants.expoConfig?.extra?.relay?.url;
 const appVariant: unknown = Constants.expoConfig?.extra?.appVariant;
@@ -19,9 +25,16 @@ if (!__DEV__) {
   const hermes: PromiseRejectionTracker | undefined = Reflect.get(globalThis, "HermesInternal");
   hermes?.enablePromiseRejectionTracker?.({
     allRejections: true,
-    onUnhandled: (_id, rejection) => Observe.reportError(rejection),
+    onUnhandled: (_id, rejection) => {
+      Observe.reportError(rejection);
+      appErrorReporter.report(rejection, "unhandled_rejection");
+    },
   });
 }
+
+// Wraps the handler Observe installed on import, which still receives every error.
+const errorUtils: ErrorUtilsLike | undefined = Reflect.get(globalThis, "ErrorUtils");
+installUncaughtErrorTelemetry(errorUtils);
 
 let latestConfiguration = 0;
 

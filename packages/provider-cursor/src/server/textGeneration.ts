@@ -220,7 +220,8 @@ export const makeCursorTextGeneration = Effect.fn("makeCursorTextGeneration")(fu
     if (!apiKey) {
       return yield* new TextGenerationError({
         operation,
-        detail: "Sign in with Grok Build or add CURSOR_API_KEY in provider settings.",
+        detail:
+          "Sign in with Grok Build, or paste a Grok Build API key in this provider's settings.",
       });
     }
 

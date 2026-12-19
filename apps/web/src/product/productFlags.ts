@@ -15,7 +15,7 @@ import {
   isPullRequestsOptedIn,
   subscribePullRequestsOptIn,
 } from "../pullRequestsSetting/pullRequestsOptIn";
-import { WEB_PRODUCT } from "./productEntry";
+import { activeWebProduct } from "./activeWebProduct";
 
 /*
  * Hooks for upstream UI behind a product flag (`@t3tools/shared/productFlags`).
@@ -25,7 +25,7 @@ import { WEB_PRODUCT } from "./productEntry";
 
 /** The build's flags, with pull requests on once the user turns them on in Settings, General. */
 function webProductFlags(): ProductFlags {
-  const flags = WEB_PRODUCT.flags;
+  const flags = activeWebProduct().flags;
   return flags.pullRequests || !isPullRequestsOptedIn() ? flags : { ...flags, pullRequests: true };
 }
 
@@ -40,12 +40,12 @@ export function usePullRequestsShown(): boolean {
     isPullRequestsOptedIn,
     isPullRequestsOptedIn,
   );
-  return WEB_PRODUCT.flags.pullRequests || optedIn;
+  return activeWebProduct().flags.pullRequests || optedIn;
 }
 
 /** Whether this build offers the "Pull requests" switch: only where the flag leaves them opt-in. */
 export function isPullRequestsSettingShown(): boolean {
-  return !WEB_PRODUCT.flags.pullRequests;
+  return !activeWebProduct().flags.pullRequests;
 }
 
 /**
@@ -53,7 +53,7 @@ export function isPullRequestsSettingShown(): boolean {
  * pull requests, so the user's "Pull requests" switch leaves them off.
  */
 export function areReviewGuidesShown(): boolean {
-  return WEB_PRODUCT.flags.pullRequests;
+  return activeWebProduct().flags.pullRequests;
 }
 
 const REVIEW_GUIDE_SETTINGS_SEARCH_IDS = new Set([
@@ -88,7 +88,7 @@ export function resolveProductThreadReferenceCopyTarget(
 export function terminalCommandTarget(
   focusOwner: "drawer" | "right-panel" | null,
 ): "drawer" | "right-panel" | null {
-  const { terminal, terminalSurface } = WEB_PRODUCT.flags;
+  const { terminal, terminalSurface } = activeWebProduct().flags;
   if (focusOwner === "right-panel" && terminalSurface) return "right-panel";
   if (terminal) return "drawer";
   return terminalSurface ? "right-panel" : null;
@@ -96,12 +96,12 @@ export function terminalCommandTarget(
 
 /** Whether a Settings page belongs to a feature this build shows; a hidden one leaves the nav. */
 export function isSettingsPathShown(path: string): boolean {
-  return path !== "/settings/devices" || WEB_PRODUCT.flags.devices;
+  return path !== "/settings/devices" || activeWebProduct().flags.devices;
 }
 
 /** Which version of a replaceable UI surface this build shows. */
 export function productSurface(surface: ProductSurface): ProductSurfaceVariant {
-  return WEB_PRODUCT.surfaces[surface];
+  return activeWebProduct().surfaces[surface];
 }
 
 /** Drops the keybindings of hidden features, so their shortcuts, labels and settings rows go too. */
@@ -128,9 +128,9 @@ const SURFACE_SETTINGS_SEARCH_IDS: Partial<
 
 export function isProductSettingsSearchItemVisible(item: { readonly id: string }): boolean {
   const owner = SURFACE_SETTINGS_SEARCH_IDS[item.id];
-  if (owner && WEB_PRODUCT.surfaces[owner[0]] !== owner[1]) return false;
+  if (owner && activeWebProduct().surfaces[owner[0]] !== owner[1]) return false;
   // The Issues switch exists only where the `issues` flag leaves Issues opt-in.
-  if (item.id === "issues-page" && WEB_PRODUCT.flags.issues) return false;
+  if (item.id === "issues-page" && activeWebProduct().flags.issues) return false;
   if (item.id === "pull-requests-page" && !isPullRequestsSettingShown()) return false;
   if (REVIEW_GUIDE_SETTINGS_SEARCH_IDS.has(item.id) && !areReviewGuidesShown()) return false;
   return isProductSettingsSearchItemShown(webProductFlags(), item.id);

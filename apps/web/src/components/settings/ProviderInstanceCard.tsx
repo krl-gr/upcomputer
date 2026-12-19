@@ -1099,7 +1099,7 @@ export function ProviderInstanceCard({
   ) : null;
 
   const statusDotNode =
-    statusKey === "warning" || statusKey === "error" ? (
+    statusKey === "warning" || statusKey === "error" || statusKey === "notInstalled" ? (
       <span className={cn("size-1.5 shrink-0 rounded-full", statusStyle.dot)} aria-hidden />
     ) : null;
   const needsAttention = statusKey === "warning" || statusKey === "error";

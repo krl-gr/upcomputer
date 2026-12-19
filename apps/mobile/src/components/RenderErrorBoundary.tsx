@@ -7,6 +7,7 @@ import { AppText as Text } from "./ui/AppText";
 import { Button } from "./ui/Button";
 import { copyTextWithHaptic } from "../lib/copyTextWithHaptic";
 import { errorDetailsPreview } from "./RenderErrorBoundary.logic";
+import { appErrorReporter } from "../features/observability/uiAnalytics";
 
 interface RenderErrorBoundaryProps {
   readonly children: ReactNode;
@@ -70,6 +71,7 @@ export class RenderErrorBoundary extends Component<
   override componentDidCatch(error: unknown, info: { componentStack?: string }) {
     // A caught render error never reaches Observe's global handler.
     Observe.reportError(error);
+    appErrorReporter.report(error, "boundary");
     this.setState({ componentStack: info.componentStack });
   }
 

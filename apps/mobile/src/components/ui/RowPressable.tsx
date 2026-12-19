@@ -4,6 +4,7 @@ import { GestureDetector } from "react-native-gesture-handler";
 
 import { cn } from "../../lib/cn";
 import { useHoverGesture } from "../../lib/useHoverGesture";
+import { trackedPress } from "../../features/observability/uiAnalytics";
 
 // iPhones do not emit pointer hover events; skipping Gesture.Hover() avoids mounting a native
 // gesture recognizer and overlay View on every touch list row.
@@ -44,12 +45,17 @@ export function RowPressable({
   className,
   interactionClassName = "bg-row-hover",
   interactionOpacity = 1,
-  ...props
+  track,
+  onPress,
+  ...rest
 }: Omit<ComponentProps<typeof Pressable>, "children"> & {
   readonly children: ReactNode;
   readonly interactionClassName?: string;
   readonly interactionOpacity?: number;
+  /** A code-shaped name, such as `thread.open`, that tap analytics reports for this row. */
+  readonly track?: string;
 }) {
+  const props = { ...rest, onPress: trackedPress("button", track, onPress ?? undefined) };
   if (!SUPPORTS_POINTER_HOVER) {
     return (
       <Pressable {...props} className={cn("relative overflow-hidden", className)}>

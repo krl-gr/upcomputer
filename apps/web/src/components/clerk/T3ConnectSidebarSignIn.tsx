@@ -74,11 +74,12 @@ function ConfiguredT3ConnectSidebarSignIn() {
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        <SidebarMenuButton onClick={openAuthPrompt}>
+        {/* UpComputer: the product name does not fit one line of the narrow sidebar, so it wraps. */}
+        <SidebarMenuButton className="h-auto min-h-8" onClick={openAuthPrompt}>
           <LogInIcon />
-          <span>
+          <div className="min-w-0 leading-snug">
             <T>Sign in to UpComputer Connect</T>
-          </span>
+          </div>
         </SidebarMenuButton>
       </SidebarMenuItem>
     </SidebarMenu>
