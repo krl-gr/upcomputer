@@ -364,6 +364,14 @@ control is named with its `track` prop. A raw `Pressable` counts only when its h
 through `trackedPress`. A phone control with a desktop twin uses the desktop's `data-track`
 name, so the two funnels line up.
 
+A menu has one name, and each choice in it counts as a `menuitem` tap under that name. Two
+kinds of menu name their choices instead, always with fixed strings written in our code. The
+Android create menu (Home's + button) gives each create choice its own name, `fab.new_thread`,
+`bots.create` or `tasks.create`, because each is the first step of its own funnel. A menu
+whose choices do different things, such as a provider's "Sign in with" menu with its sign-in
+methods and removals, passes `track={null}` and names each choice in its handler
+(`settings.providers.sign_in`, `settings.providers.remove`).
+
 ## Delivery
 
 The server sends batches to the ingest endpoint at `ingest.t3.codes`, which archives
