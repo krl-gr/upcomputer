@@ -35,6 +35,8 @@ export const UPCOMPUTER_HOME_DIRECTORY_NAME = ".upcomputer";
 /** GitHub repository whose releases carry the desktop update feed. */
 export const UPCOMPUTER_UPDATE_REPOSITORY = "krl-gr/upcomputer";
 export const UPCOMPUTER_SITE_URL = "https://up.computer";
+/** The iPhone app's public beta, also linked from the download page. */
+export const UPCOMPUTER_IOS_TESTFLIGHT_URL = "https://testflight.apple.com/join/By1SEnwf";
 /**
  * Where a person installs a build of an update track by hand. A build never switches its own
  * track, so the update track setting points here. The Nightly link lists nightly prereleases only.
