@@ -1,0 +1,83 @@
+---
+/** The agent CLIs the app runs, as a quiet row of names. */
+const harnesses = [
+  { name: "Claude Code", icon: "/harnesses/claude-ai-icon.svg" },
+  { name: "Codex", icon: "/harnesses/openai_dark.svg" },
+  { name: "Cursor", icon: "/harnesses/cursor_light.svg" },
+  { name: "Grok Build", icon: "/harnesses/grok-dark.svg" },
+  { name: "OpenCode", icon: "/harnesses/opencode-dark.svg" },
+  { name: "Antigravity", icon: "/harnesses/antigravity.png" },
+  { name: "Pi", icon: "/harnesses/pi.svg" },
+];
+---
+
+<div class="harnesses">
+  <p class="harnesses-label">One home for the agent CLIs you already have</p>
+  <ul>
+    {harnesses.map((item) => (
+      <li><span class="tile"><img src={item.icon} alt="" width="16" height="16" loading="lazy" /></span>{item.name}</li>
+    ))}
+  </ul>
+  <p class="harnesses-more">Also Kiro, Muse Code, fx, or any agent that speaks ACP.</p>
+</div>
+
+<style>
+  .harnesses {
+    text-align: center;
+  }
+
+  .harnesses-label,
+  .harnesses-more {
+    font-size: 15px;
+    color: var(--fg-muted);
+  }
+
+  .harnesses ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 28px;
+    margin: 20px 0 18px;
+  }
+
+  .harnesses li {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+
+  .tile {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: #1b1b1a;
+  }
+
+  .tile img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .tile {
+      background: #2a2a28;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .harnesses ul {
+      gap: 10px 18px;
+    }
+
+    .harnesses li {
+      font-size: 15px;
+    }
+  }
+</style>

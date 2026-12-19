@@ -1,0 +1,53 @@
+---
+/**
+ * The meadow painting as a cover image. The parent sets the box; `position`
+ * picks the part of the painting that stays in view when the box crops it.
+ */
+interface Props {
+  /** CSS object-position, e.g. "50% 80%" to keep the daisies. */
+  position?: string;
+  /** The `sizes` hint: how wide the picture is on screen. */
+  sizes?: string;
+  /** The first picture on a page loads eagerly. */
+  eager?: boolean;
+}
+
+const { position = "50% 50%", sizes = "100vw", eager = false } = Astro.props;
+const srcset = (format: string) =>
+  [960, 1600, 2560].map((width) => `/meadow/meadow-${width}.${format} ${width}w`).join(", ");
+---
+
+<picture class="meadow" aria-hidden="true">
+  <source type="image/avif" srcset={srcset("avif")} sizes={sizes} />
+  <source type="image/webp" srcset={srcset("webp")} sizes={sizes} />
+  <img
+    src="/meadow/meadow-1600.jpg"
+    alt=""
+    width="2560"
+    height="1664"
+    loading={eager ? "eager" : "lazy"}
+    fetchpriority={eager ? "high" : undefined}
+    decoding="async"
+    style={`object-position:${position}`}
+  />
+</picture>
+
+<style>
+  .meadow,
+  .meadow img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .meadow img {
+    object-fit: cover;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .meadow img {
+      filter: brightness(0.86) saturate(0.95);
+    }
+  }
+</style>

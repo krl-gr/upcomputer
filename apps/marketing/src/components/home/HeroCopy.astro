@@ -1,0 +1,30 @@
+---
+/** The headline, one line of text and the download buttons. */
+import DownloadButtons from "./DownloadButtons.astro";
+---
+
+<div class="hero-copy">
+  <h1 class="home-h1">Your ideas become tasks. Your agents do the work.</h1>
+  <p class="home-lead">
+    Up.computer is a free, open-source app for the agent CLIs you already use. Talk an idea through, and workers pick it up in the background.
+  </p>
+  <DownloadButtons placement="homepage_hero" />
+</div>
+
+<style>
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    text-align: center;
+  }
+
+  .hero-copy h1 {
+    max-width: 13.5em;
+  }
+
+  .hero-copy .home-lead {
+    max-width: 580px;
+  }
+</style>
