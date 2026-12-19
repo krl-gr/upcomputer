@@ -24,7 +24,6 @@ const X_ICON =
         href={post.url}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`Post by ${post.name} on X, opens in a new tab`}
         data-analytics-event="marketing_x_post_clicked"
         data-analytics-placement="homepage_x_posts"
       >
@@ -35,6 +34,7 @@ const X_ICON =
         </div>
         <p class="xp-text">{post.text}</p>
         <time class="xp-date" datetime={post.date}>{dateFormat.format(new Date(`${post.date}T00:00:00Z`))}</time>
+        <span class="xp-sr">Opens on X in a new tab</span>
       </a>
     </li>
   ))}
@@ -129,7 +129,16 @@ const X_ICON =
 
   .xp-date {
     font-size: 13px;
-    color: var(--fg-faint);
+    color: var(--fg-muted);
+  }
+
+  .xp-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   @media (max-width: 980px) {

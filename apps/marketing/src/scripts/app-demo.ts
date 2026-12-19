@@ -111,7 +111,7 @@ function setup(root: HTMLElement) {
 
   new IntersectionObserver(
     (entries) => {
-      onScreen = entries.some((entry) => entry.isIntersecting);
+      onScreen = entries.some((entry) => entry.intersectionRatio >= 0.25);
       schedule();
     },
     { threshold: 0.25 },
