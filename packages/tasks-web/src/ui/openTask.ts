@@ -69,10 +69,6 @@ export function openTaskTabsBehind(panelRef: ScopedThreadRef, tasks: readonly Ta
   if (shown !== null) store.activateSurface(panelRef, shown);
 }
 
-export function closeTaskTab(panelRef: ScopedThreadRef, key: string) {
-  useRightPanelStore.getState().closeSurface(panelRef, `feature:${taskTabSurface(key)}`);
-}
-
 /**
  * Opens a task beside the chat on screen, or on the Tasks page where there is none. The link
  * still goes to the Tasks page, so a modified or middle click opens it there.

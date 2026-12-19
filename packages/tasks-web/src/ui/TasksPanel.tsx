@@ -19,7 +19,7 @@ import { AutomationsView } from "../planner/ui/AutomationsView.tsx";
 import { PlannerView } from "../planner/ui/PlannerView.tsx";
 import { TasksViewSwitch } from "../planner/ui/TasksViewSwitch.tsx";
 import { windowStoreFor } from "../planner/windows/windowStore.ts";
-import { closeTaskTab, openTaskTab, setPanelTaskKey, usePanelTaskKey } from "./openTask.ts";
+import { openTaskTab, setPanelTaskKey, usePanelTaskKey } from "./openTask.ts";
 import { useOpenTaskGroup } from "./OpenTaskGroup.tsx";
 import { rememberTaskTabTitle } from "./taskTabTitles.ts";
 import { taskKey } from "./shared.ts";
@@ -153,17 +153,14 @@ function TasksEntryPanel(
     [entry, panelRef, plannerSurfaceId, setPlannerEnvironment, setStoredView],
   );
   if (props.tabTaskKey !== undefined) {
-    const { tabTaskKey } = props;
     return (
       <TablePanel
         viewSwitch={null}
         filtersScope="panel.workers"
         filePanelRef={panelRef}
-        selectedTaskKey={tabTaskKey}
-        // The task is gone, deleted say: so is its tab.
-        onSelectedTaskKeyChange={(key) => {
-          if (key === undefined) closeTaskTab(panelRef, tabTaskKey);
-        }}
+        selectedTaskKey={props.tabTaskKey}
+        // A tab has no Back: Escape and the like leave it as it is.
+        onSelectedTaskKeyChange={() => undefined}
         onOpenInPlanner={openInPlanner}
         taskTabs="task"
       />

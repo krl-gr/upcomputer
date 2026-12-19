@@ -1279,6 +1279,66 @@ export function TasksView(props: TasksViewProps) {
     ? "flex min-w-0 flex-1 flex-col"
     : "flex min-h-0 min-w-0 flex-1 gap-5";
 
+  // A task's own tab has no header: the tab shows the title, and the actions sit under Details.
+  const taskTab = props.onTaskTabTitle !== undefined;
+  const taskActionsMenu = selectedTask ? (
+    <Menu>
+      <MenuTrigger
+        render={
+          taskTab ? (
+            <Button size="icon-xs" variant="ghost-muted" aria-label={gt`More actions`} />
+          ) : (
+            <Button size="icon-sm" variant="outline" aria-label={gt`More actions`} />
+          )
+        }
+      >
+        <MoreHorizontalIcon />
+      </MenuTrigger>
+      <MenuPopup align="end">
+        <MenuItem
+          onClick={() => {
+            void writeTextToClipboard(selectedTask.id).then(
+              (copied) => {
+                if (copied) toastManager.add({ type: "success", title: gt`Task ID copied` });
+              },
+              () =>
+                toastManager.add({
+                  type: "error",
+                  title: gt`Could not copy task ID`,
+                }),
+            );
+          }}
+        >
+          {gt`Copy task ID`}
+        </MenuItem>
+        {selectedTask.kind !== "routine" &&
+        props.canMutateEnvironment(selectedTask.environmentId) ? (
+          <MenuItem
+            disabled={updatingField === "audience"}
+            onClick={() => {
+              const task = selectedTask;
+              const audience = task.audience === "agent" ? "person" : "agent";
+              void updateTaskInline(task, "audience", { audience }).then((moved) => {
+                if (!moved) return;
+                toastAudienceMoved(
+                  audience,
+                  task.title,
+                  () =>
+                    audience === "person"
+                      ? props.onOpenInPlanner?.(task.environmentId, task.id)
+                      : selectTaskKey(taskKey(task)),
+                  gt,
+                );
+              });
+            }}
+          >
+            {selectedTask.audience === "agent" ? gt`Move to my planner` : gt`Move to workers`}
+          </MenuItem>
+        ) : null}
+      </MenuPopup>
+    </Menu>
+  ) : null;
+
   return (
     <WorkspaceViewLayout
       variant={props.layout}
@@ -1290,7 +1350,7 @@ export function TasksView(props: TasksViewProps) {
           : { switches: props.viewSwitch })}
       action={
         selectedTask
-          ? props.canMutateEnvironment(selectedTask.environmentId)
+          ? !taskTab && props.canMutateEnvironment(selectedTask.environmentId)
             ? {
                 ariaLabel: selectedTask.archivedAt ? gt`Unarchive task` : gt`Archive task`,
                 track: selectedTask.archivedAt ? "tasks.unarchive" : "tasks.archive",
@@ -1325,7 +1385,7 @@ export function TasksView(props: TasksViewProps) {
               : undefined
       }
       leadingAction={
-        (selectedTask && !props.onTaskTabTitle) || createModeOpen
+        (selectedTask && !taskTab) || createModeOpen
           ? {
               ariaLabel: selectedTask ? gt`Back to tasks` : gt`Cancel task creation`,
               track: selectedTask ? "tasks.back" : "tasks.create_cancel",
@@ -1340,7 +1400,7 @@ export function TasksView(props: TasksViewProps) {
           : undefined
       }
       toolbar={
-        selectedTask ? (
+        selectedTask && taskTab ? undefined : selectedTask ? (
           <>
             <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">
               {selectedTask.title}
@@ -1350,58 +1410,7 @@ export function TasksView(props: TasksViewProps) {
                 {gt({ context: "status of an archived task" })`Archived`}
               </span>
             ) : null}
-            <Menu>
-              <MenuTrigger
-                render={<Button size="icon-sm" variant="outline" aria-label={gt`More actions`} />}
-              >
-                <MoreHorizontalIcon />
-              </MenuTrigger>
-              <MenuPopup align="end">
-                <MenuItem
-                  onClick={() => {
-                    void writeTextToClipboard(selectedTask.id).then(
-                      (copied) => {
-                        if (copied)
-                          toastManager.add({ type: "success", title: gt`Task ID copied` });
-                      },
-                      () =>
-                        toastManager.add({
-                          type: "error",
-                          title: gt`Could not copy task ID`,
-                        }),
-                    );
-                  }}
-                >
-                  {gt`Copy task ID`}
-                </MenuItem>
-                {selectedTask.kind !== "routine" &&
-                props.canMutateEnvironment(selectedTask.environmentId) ? (
-                  <MenuItem
-                    disabled={updatingField === "audience"}
-                    onClick={() => {
-                      const task = selectedTask;
-                      const audience = task.audience === "agent" ? "person" : "agent";
-                      void updateTaskInline(task, "audience", { audience }).then((moved) => {
-                        if (!moved) return;
-                        toastAudienceMoved(
-                          audience,
-                          task.title,
-                          () =>
-                            audience === "person"
-                              ? props.onOpenInPlanner?.(task.environmentId, task.id)
-                              : selectTaskKey(taskKey(task)),
-                          gt,
-                        );
-                      });
-                    }}
-                  >
-                    {selectedTask.audience === "agent"
-                      ? gt`Move to my planner`
-                      : gt`Move to workers`}
-                  </MenuItem>
-                ) : null}
-              </MenuPopup>
-            </Menu>
+            {taskActionsMenu}
           </>
         ) : createModeOpen ? undefined : (
           <>
@@ -1665,6 +1674,29 @@ export function TasksView(props: TasksViewProps) {
                     </DetailSidebarRow>
                   ) : null}
                 </dl>
+                {taskTab ? (
+                  <div
+                    className="flex min-h-8 items-center justify-end gap-1 px-px"
+                    data-task-tab-actions=""
+                  >
+                    {taskActionsMenu}
+                    {props.canMutateEnvironment(selectedTask.environmentId) ? (
+                      <Button
+                        size="xs"
+                        variant="ghost-muted"
+                        data-track={selectedTask.archivedAt ? "tasks.unarchive" : "tasks.archive"}
+                        disabled={updatingField === "archive"}
+                        onClick={() =>
+                          void setTaskArchived(selectedTask, selectedTask.archivedAt === null)
+                        }
+                      >
+                        {selectedTask.archivedAt
+                          ? gt({ context: "button that unarchives a task" })`Unarchive`
+                          : gt({ context: "button that archives a task" })`Archive`}
+                      </Button>
+                    ) : null}
+                  </div>
+                ) : null}
               </DetailSidebarSection>
               <DetailSidebarSection
                 title={gt({ context: "noun: a task's worker runs" })`Runs`}
