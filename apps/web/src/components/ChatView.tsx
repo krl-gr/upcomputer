@@ -440,6 +440,7 @@ import { useProactivePanels } from "../hooks/useProactivePanels";
 import { useIncrementalTimelineEntries } from "../hooks/useIncrementalTimelineEntries";
 import { useRightPanelSurfaceClose } from "../hooks/useRightPanelSurfaceClose";
 import { ComposerBannerStack, type ComposerBannerStackItem } from "./chat/ComposerBannerStack";
+import { useThreadComposerNotices } from "../threadComposerNotices/threadComposerNotices";
 import { modelFallbackBannerItem } from "./chat/ComposerUsageLimits";
 import { ComposerSurface } from "./chat/ComposerSurface";
 import { resolveThreadSyncPhase } from "../threadSync";
@@ -3266,8 +3267,12 @@ export default function ChatView(props: ChatViewProps) {
     gt,
   );
   const threadHandoffBannerItem = useThreadHandoffBannerItem(activeThreadShell);
+  const productComposerNotices = useThreadComposerNotices(routeThreadKey);
   const composerBannerItems = (() => {
-    const handoffItems = threadHandoffBannerItem === null ? [] : [threadHandoffBannerItem];
+    const handoffItems = [
+      ...productComposerNotices,
+      ...(threadHandoffBannerItem === null ? [] : [threadHandoffBannerItem]),
+    ];
     const fallbackSelection = draftFallback?.selection;
     const defaultSelection =
       draftDefaultModelSelection ??

@@ -14,6 +14,7 @@ import { cn } from "../lib/utils";
 import { WEB_PRODUCT } from "./productEntry";
 import { useHiddenRightPanelSurfaces } from "./rightPanelSurfaceVisibility";
 import type {
+  ExperimentalWebArchiveSectionProps,
   ExperimentalWebRightPanelSurfaceContribution,
   ExperimentalWebRightPanelSurfaceProps,
   ExperimentalWebThreadAccessoryProps,
@@ -161,6 +162,17 @@ export function ProductSettingsNavItems(props: { readonly pathname: string }) {
 
 export function ProductThreadRowAccessory(props: ExperimentalWebThreadRowAccessoryProps) {
   return threadRowAccessoryElement(WEB_PRODUCT, props);
+}
+
+/** Each feature's archived items above the archived threads; the last one renders the fallback. */
+export function ProductArchiveSections(props: ExperimentalWebArchiveSectionProps) {
+  return WEB_PRODUCT.features.reduceRight<ReactNode>(
+    (fallback, feature) =>
+      feature.archiveSection
+        ? createElement(feature.archiveSection, { ...props, fallback, key: feature.id })
+        : fallback,
+    props.fallback,
+  );
 }
 
 export function ProductChatHeaderAccessory(props: ExperimentalWebThreadAccessoryProps) {

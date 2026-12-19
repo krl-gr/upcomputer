@@ -36,6 +36,7 @@ import {
 import { useSearchableSetting } from "./settingsSearch";
 import { PageEmptyState, PageEmptyTile, PageEmptyTiles } from "../PageEmptyState";
 import { ProjectFavicon } from "../ProjectFavicon";
+import { ProductArchiveSections } from "../../product/ProductSlots";
 
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { type ReactNode, useRef, useState } from "react";
@@ -383,9 +384,15 @@ export function ArchivedThreadsPanel() {
   };
 
   const empty = archivedGroups.length === 0 && !isLoadingArchive && !archiveError;
+  // What product features archive, such as bots; with no thread archived either, the empty state.
+  const productSections = (fallback: ReactNode) => (
+    <ProductArchiveSections environmentIds={scope.environmentIds} fallback={fallback} />
+  );
   return (
     <SettingsPageContainer className={empty ? "min-h-full" : ""}>
+      {empty ? null : productSections(null)}
       {empty ? (
+        productSections(
         <SettingsSection
           id={searchableSetting("archive").id}
           title={searchableSetting("archive").title}
@@ -411,7 +418,8 @@ export function ArchivedThreadsPanel() {
               />
             </PageEmptyTiles>
           </PageEmptyState>
-        </SettingsSection>
+        </SettingsSection>,
+        )
       ) : archivedGroups.length === 0 ? (
         <SettingsSection
           id={isLoadingArchive ? undefined : searchableSetting("archive").id}

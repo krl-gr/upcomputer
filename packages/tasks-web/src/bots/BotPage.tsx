@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { useCanGoBack, useLocation, useNavigate } from "@tanstack/react-router";
-import { ArrowLeftIcon, BanIcon, DicesIcon, InfoIcon, XIcon } from "lucide-react";
+import { ArchiveIcon, ArrowLeftIcon, BanIcon, DicesIcon, InfoIcon, XIcon } from "lucide-react";
 import { n as gtN, part, plural, useGT, useMessages } from "gt-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { describeError } from "@t3tools/client-runtime/errors";
@@ -106,6 +106,7 @@ import {
   DEFAULT_BOT_INSTRUCTIONS,
   randomBotAppearance,
 } from "@t3tools/tasks-client/bots/botForm";
+import { isBotArchived, useBotArchive } from "./botArchive.tsx";
 import { useAutosave } from "./botAutosave.ts";
 import {
   botsChanged,
@@ -257,6 +258,8 @@ function BotForm({
   const [adoptRefusal, setAdoptRefusal] = useState<string | null>(null);
   const [removal, setRemoval] = useState<number | null>(null);
   const canWrite = useExperimentalFeatureRpcPermission(environmentId, BOTS_RPC_METHODS.save);
+  const botArchive = useBotArchive();
+  const archived = bot !== undefined && isBotArchived(bot);
   const providersByEnvironment = useEnvironmentProviders();
   const configs = useServerConfigs();
   const settings = usePrimarySettings();
@@ -419,6 +422,29 @@ function BotForm({
     >
       <WorkspacePageContainer>
         <BotError error={error} className="px-3 sm:px-4" />
+        {bot && archived ? (
+          <SettingsSection title={gt`Archived`} hideTitle data-bot-archived-notice="">
+            <SettingsRow
+              title={
+                <span className="inline-flex items-center gap-2">
+                  <ArchiveIcon className="size-3.5 text-muted-foreground" />
+                  {gt`This bot is archived`}
+                </span>
+              }
+              description={gt`It is hidden from Bots and starts no new work. Its chat, memory and tasks stay as they are.`}
+              control={
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!editable}
+                  onClick={() => botArchive.unarchive(environmentId, bot)}
+                >
+                  {gt`Unarchive`}
+                </Button>
+              }
+            />
+          </SettingsSection>
+        ) : null}
         {bot && restoreNotices.length > 0 ? (
           <SettingsSection title={gt`Problems`} hideTitle>
             {restoreNotices.map((notice) => (
@@ -630,7 +656,41 @@ function BotForm({
               editable={editable}
               onMemoryModeChange={setMemoryMode}
             />
-            <SettingsSection title={gt({ context: "settings section that removes a bot" })`Remove`}>
+            <SettingsSection
+              title={gt({ context: "settings section that archives or removes a bot" })`Archive and remove`}
+              data-bot-archive-section=""
+            >
+              {archived ? (
+                <SettingsRow
+                  title={gt`Unarchive bot`}
+                  description={gt`Brings it back to Bots as it was. Its waiting tasks start again.`}
+                  control={
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={!editable}
+                      onClick={() => botArchive.unarchive(environmentId, bot)}
+                    >
+                      {gt`Unarchive`}
+                    </Button>
+                  }
+                />
+              ) : (
+                <SettingsRow
+                  title={gt`Archive bot`}
+                  description={gt`Hides it from Bots, bot pickers and @. Its chat, memory and tasks stay, and you can bring it back from Settings, Archive.`}
+                  control={
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={!editable}
+                      onClick={() => botArchive.archive(environmentId, bot)}
+                    >
+                      {gt({ context: "button that archives a bot" })`Archive`}
+                    </Button>
+                  }
+                />
+              )}
               <SettingsRow
                 title={gt`Remove bot`}
                 description={gt`Deletes its memory. Its chat returns to Threads.`}
@@ -654,6 +714,7 @@ function BotForm({
           </>
         ) : null}
       </WorkspacePageContainer>
+      {botArchive.dialog}
       <AlertDialog
         open={removal !== null}
         onOpenChange={(open) => {
