@@ -340,6 +340,29 @@ describe("apply-branding rules", () => {
     );
   });
 
+  it("names the `up` command in the web app's Settings copy, but not upstream's other commands", () => {
+    const source = [
+      'const titles = [msg("Could not install t3"), msg("Could not remove t3"), msg("Could not add t3 to PATH")];',
+      'const errors = [msg("The t3 command is unavailable."), msg("Failed to load the t3 command state.")];',
+      "const hint = msg`Add its folder to your PATH to run \\`t3\\`.`;",
+      'const label = msg({ context: "verb, installs the t3 command" })`Install`;',
+      'const kept = "Use npx t3@latest, codex mcp add t3, or update an installed t3 command.";',
+    ].join("\n");
+    expect(rebrandText(source, "apps/web/src/components/settings/CliCommandSettingsRow.tsx")).toBe(
+      [
+        'const titles = [msg("Could not install up"), msg("Could not remove up"), msg("Could not add up to PATH")];',
+        'const errors = [msg("The up command is unavailable."), msg("Failed to load the up command state.")];',
+        "const hint = msg`Add its folder to your PATH to run \\`up\\`.`;",
+        'const label = msg({ context: "verb, installs the up command" })`Install`;',
+        'const kept = "Use npx t3@latest, codex mcp add t3, or update an installed t3 command.";',
+      ].join("\n"),
+    );
+    // Catalogs follow the source through i18n:generate.
+    expect(
+      rebrandText('"a": "Could not install t3",', "apps/web/src/i18n/translations/en.json"),
+    ).toBe('"a": "Could not install t3",');
+  });
+
   it("names the app where the mobile app says T3 alone, but not monograms", () => {
     const source =
       'const a = gt("T3 Account"); const b = "Open T3 to refresh"; const c = `${n} more in T3`; const d = ["t3code", "T3", "teal"]; const e = "Link T3 Chat"; const f = msg("Open {app}", { app: "T3" });';

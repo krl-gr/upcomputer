@@ -128,7 +128,8 @@ push only from a build given our `google-services.json` through `T3CODE_ANDROID_
   pass rewrites `t3` before a subcommand, `--help` or a path everywhere in its scope, and the
   program's name in the CLI's own prose (`apps/server/src/cli/`, not its tests). `npx t3`,
   `t3@channel`, the `t3` MCP server and file names stay. A WSL distro has no `up` launcher, so
-  its hint keeps `t3`.
+  its hint keeps `t3`. The web app's Settings row for the command (`CliCommandSettingsRow.tsx`,
+  `desktopCliCommand.ts`) says `up` in its toasts, PATH hint and errors, kept by a web copy rule.
 - **Remote access command:** upstream's `t3 up` is `remote` here (`up remote` for the user). The
   subcommand name is set by hand in `apps/server/src/cli/up.ts` and pinned by check-branding; the
   copy pass rewrites `t3 up` in code and docs. There is no `up` alias: no release shipped it.

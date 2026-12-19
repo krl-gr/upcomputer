@@ -15,12 +15,12 @@ import { SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 
 const FAILURE_TITLES = {
-  install: msg("Could not install t3"),
-  uninstall: msg("Could not remove t3"),
-  addToPath: msg("Could not add t3 to PATH"),
+  install: msg("Could not install up"),
+  uninstall: msg("Could not remove up"),
+  addToPath: msg("Could not add up to PATH"),
 } as const;
 
-/** The desktop `t3` command's state, and its actions with a toast on failure. */
+/** The desktop `up` command's state, and its actions with a toast on failure. */
 export function useDesktopCliCommand() {
   const m = useMessages();
   const bridge = getDesktopCliCommandBridge();
@@ -84,7 +84,7 @@ export function CliCommandSettingsRow() {
                 msg`Installed at ${{ path: state.installedPath }}, which is not on your PATH yet.`,
               )
             : resolve(
-                msg`Installed at ${{ path: state.installedPath }}, which is not on your PATH yet. Add its folder to your PATH to run \`t3\`.`,
+                msg`Installed at ${{ path: state.installedPath }}, which is not on your PATH yet. Add its folder to your PATH to run \`up\`.`,
               );
 
   return (
@@ -105,8 +105,8 @@ export function CliCommandSettingsRow() {
             onClick={() => run(installed ? "uninstall" : "install")}
           >
             {installed
-              ? resolve(msg({ context: "verb, uninstalls the t3 command" })`Remove`)
-              : resolve(msg({ context: "verb, installs the t3 command" })`Install`)}
+              ? resolve(msg({ context: "verb, uninstalls the up command" })`Remove`)
+              : resolve(msg({ context: "verb, installs the up command" })`Install`)}
           </Button>
         </div>
       }

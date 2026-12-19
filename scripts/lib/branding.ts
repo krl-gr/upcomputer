@@ -109,6 +109,19 @@ const NATIVE_COPY_FILE = /^apps\/mobile\/modules\/.+\.(kt|swift)$/;
 const isMobileFile = (path: string): boolean =>
   path.startsWith("apps/mobile/") && !TRANSLATION_FILE.test(path) && !NATIVE_COPY_FILE.test(path);
 
+/**
+ * The desktop app's command is `up` where the web app's Settings row names it: its failure
+ * toasts, PATH hint and errors ("Could not install t3", "The t3 command is unavailable").
+ */
+const WEB_CLI_COMMAND_RULE: CopyRule = {
+  pattern:
+    /(?<=\bCould not (?:install|remove|add) |\bto run \\?`)t3(?![\w.@/-])|(?<=\b[Tt]he )t3(?= command\b)/g,
+  replacement: "up",
+};
+
+const isWebFile = (path: string): boolean =>
+  path.startsWith("apps/web/src/") && !TRANSLATION_FILE.test(path);
+
 // After the phrase rules, which can leave "a Up.computer home". English only: "a" is a
 // word of its own in Spanish and Polish catalogs.
 const ENGLISH_ARTICLE_RULE: CopyRule = {
@@ -380,6 +393,7 @@ export function applyCopyRules(line: string, path = ""): string {
       : COPY_RULES),
     ...(isCliFile(path) ? [CLI_PROSE_RULE, CLI_PRODUCT_RULE, CLI_ENV_ALIAS_RULE] : []),
     ...(isMobileFile(path) ? [MOBILE_PRODUCT_RULE, MOBILE_APP_ARGUMENT_RULE] : []),
+    ...(isWebFile(path) ? [WEB_CLI_COMMAND_RULE] : []),
     ...(isRelayCopyFile(path) ? [RELAY_EMAIL_RULE, RELAY_DOMAIN_RULE] : []),
   ].reduce((text, rule) => text.replace(rule.pattern, rule.replacement), line);
 }
