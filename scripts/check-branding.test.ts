@@ -175,6 +175,21 @@ describe("check-branding strict scan", () => {
     ]);
   });
 
+  it("reports upstream's GitHub org in shipped source, also apart from its repo", () => {
+    expect(
+      scan({
+        "apps/desktop/src/updates/feed.ts": [
+          "// Upstream's feed is pingdotgg/t3code.",
+          'const official = feed.owner === "pingdotgg" && feed.repo === "t3code";',
+        ].join("\n"),
+        "apps/desktop/src/updates/feed.test.ts": 'const owner = "pingdotgg";\n',
+        "scripts/sync-upstream.ts": 'const remote = "pingdotgg";\n',
+      }),
+    ).toEqual([
+      'apps/desktop/src/updates/feed.ts:2: T3 text "pingdotgg"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
+    ]);
+  });
+
   it("reports T3 alone as a tag or monogram in the clients, not in names", () => {
     expect(
       scan({

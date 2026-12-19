@@ -256,10 +256,18 @@ const T3_IN_COPY = /(?<![A-Za-z0-9])T3(?![A-Za-z0-9_])/;
  */
 const UPSTREAM_SCHEME = /(?<![\w-])t3code(?:-dev|-preview)?:\/\//;
 
+/**
+ * Upstream's GitHub org in the apps' and packages' source, also apart from its repo name
+ * (`feed.owner === "pingdotgg"`), where `pingdotgg/t3code` alone would miss it.
+ */
+const SHIPPED_SOURCE = /^(apps|packages)\/[\w-]+\/src\/.+\.[cm]?[jt]sx?$/;
+const UPSTREAM_ORG = /\bpingdotgg\b/;
+
 /** The first T3 marker on this line, if any. */
 export function findT3Marker(path: string, line: string): string | undefined {
   return (
     T3_MARKER.exec(line)?.[0] ??
+    (SHIPPED_SOURCE.test(path) ? UPSTREAM_ORG.exec(line)?.[0] : undefined) ??
     (BARE_T3_FILE.test(path) ? BARE_T3.exec(line)?.[0] : undefined) ??
     (ENGLISH_CATALOG.test(path) ? T3_IN_COPY.exec(line)?.[0] : undefined) ??
     (isCopyFile(path) ? UPSTREAM_SCHEME.exec(line)?.[0] : undefined)
@@ -268,7 +276,11 @@ export function findT3Marker(path: string, line: string): string | undefined {
 
 /** Whether a file's text can hold a marker at all, to skip most files quickly. */
 export function mayHoldT3Marker(path: string, text: string): boolean {
-  return T3_MARKER.test(text) || (BARE_T3_FILE.test(path) && BARE_T3.test(text));
+  return (
+    T3_MARKER.test(text) ||
+    (BARE_T3_FILE.test(path) && BARE_T3.test(text)) ||
+    (SHIPPED_SOURCE.test(path) && UPSTREAM_ORG.test(text))
+  );
 }
 
 /** Vendored code, installed packages, lockfiles and generated output. */
@@ -668,6 +680,11 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
     path: "apps/web/src/components/settings/MobileAppSettingsRow.tsx",
     requires: ["url: UPCOMPUTER_IOS_TESTFLIGHT_URL", "url: MOBILE_APP_URL"],
     forbids: ["apps.apple.com/us/app/t3-code", "id6787819824"],
+  },
+  // An extracted AppImage gets the manual update path only from our own release feed.
+  {
+    path: "apps/desktop/src/updates/DesktopUpdates.ts",
+    requires: ["`${feed.owner}/${feed.repo}` === UPCOMPUTER_UPDATE_REPOSITORY"],
   },
   { path: "apps/docs/blume.config.ts", forbids: ["t3.codes"] },
   // The theme stored as `t3-chat` is shown as Berry; the id stays so saved choices survive.

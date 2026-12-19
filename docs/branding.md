@@ -153,7 +153,10 @@ push only from a build given our `google-services.json` through `T3CODE_ANDROID_
   `.github/ISSUE_TEMPLATE/via-triage.yml`. The suggested command is `up triage` (`bootError.ts`,
   `useStartTriage.ts`), and the stale service launcher hint (`apps/server/src/cloud/servicePreflight.ts`)
   says to update the desktop app instead of running T3 Code's installer. check-branding pins all of
-  these; upstream's versions use pingdotgg/t3code, `v<version>` tags and `npx t3`. The phone app links (`MOBILE_APP_URL` for the Welcome page's QR
+  these; upstream's versions use pingdotgg/t3code, `v<version>` tags and `npx t3`. The strict
+  scan also fails on `pingdotgg` alone in the apps' and packages' `src` (upstream's org split from
+  its repo, as the extracted AppImage update check in `DesktopUpdates.ts` once had it); only the
+  audio.cpp downloads are excepted. The phone app links (`MOBILE_APP_URL` for the Welcome page's QR
   code, the Settings phone row) point at up.computer/download and our TestFlight.
 - **Artwork from V1:** `assets/prod/upcomputer-*` and `assets/dev/upcomputer-blueprint-*` (nightly
   uses the blueprint too), wired in `scripts/lib/brand-assets.ts`, `DesktopAssets.ts` and the dev
