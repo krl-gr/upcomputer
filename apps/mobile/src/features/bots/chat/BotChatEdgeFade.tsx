@@ -1,13 +1,19 @@
 import { use } from "react";
-import { Platform, View, type ViewStyle } from "react-native";
+import { View, type ViewStyle } from "react-native";
 import Animated, { type AnimatedStyle } from "react-native-reanimated";
 
 import { themeColorWithAlpha } from "../../../lib/mobileTheme";
 import { useAppearancePreferences } from "../../settings/appearance/AppearancePreferencesProvider";
 import { BotChatPanelContext } from "./botChatPanelContext";
 
-/** How far past a floating control its fade reaches into the content. */
+/** How far an inset view's soft edge reaches in from the panel's chrome. */
 export const BOT_CHAT_EDGE_FADE = 36;
+
+/**
+ * How much of the floating controls' height the fade under them covers, from the screen's edge.
+ * Content is fully clear again past it.
+ */
+export const BOT_CHAT_FADE_SHARE = 0.7;
 
 type Stop = readonly [at: number, alpha: number];
 
@@ -21,34 +27,25 @@ function useScreenFade(stops: ReadonlyArray<Stop>): ViewStyle {
   };
 }
 
-const BOTTOM_STOPS: ReadonlyArray<Stop> =
-  Platform.OS === "android"
-    ? // Android's taller composer and bar: solid by the composer's middle, so nothing shows
-      // between the composer and the bar.
-      [
-        [0, 0],
-        [0.06, 0.06],
-        [0.12, 0.26],
-        [0.18, 0.56],
-        [0.26, 0.84],
-        [0.36, 0.97],
-        [0.46, 1],
-        [1, 1],
-      ]
-    : [
-        [0, 0],
-        [0.08, 0.06],
-        [0.16, 0.24],
-        [0.24, 0.52],
-        [0.38, 0.84],
-        [0.54, 0.96],
-        [0.72, 0.99],
-        [1, 1],
-      ];
+/**
+ * From the screen's edge inward. Never solid: content stays faintly visible even right behind
+ * the controls, and the edge under the status bar is no darker than the rest.
+ */
+const EDGE_STOPS: ReadonlyArray<Stop> = [
+  [0, 0.88],
+  [0.35, 0.84],
+  [0.55, 0.7],
+  [0.75, 0.4],
+  [0.9, 0.15],
+  [1, 0],
+];
+
+const BOTTOM_STOPS = [...EDGE_STOPS].reverse().map(([at, alpha]): Stop => [1 - at, alpha]);
 
 /**
  * The soft edge content scrolls into under the composer and the bar, which float over it: clear
- * where the content is, the screen's colour by the bar. The caller animates its height and bottom.
+ * where the content is, softened toward the bottom edge. The caller animates its bottom and its
+ * height, `BOT_CHAT_FADE_SHARE` of the composer's.
  */
 export function BotChatBottomFade(props: { readonly style: AnimatedStyle<ViewStyle> }) {
   const fade = useScreenFade(BOTTOM_STOPS);
@@ -64,35 +61,17 @@ export function BotChatBottomFade(props: { readonly style: AnimatedStyle<ViewSty
   );
 }
 
-/** Android's top edge is its bottom edge upside down: solid to the controls' middle, then the same ramp. */
-const ANDROID_TOP_STOPS = [...BOTTOM_STOPS].reverse().map(([at, alpha]): Stop => [1 - at, alpha]);
-
 /**
- * The same edge under controls that float over the content's top, such as the panel's tabs:
- * `cover` points of the screen's colour the controls stay readable on, then the fade.
+ * The same edge under controls that float over the content's top, such as the chat's bot pill
+ * or the panel's tabs, which cover `cover` points of the screen's top.
  */
 export function BotChatTopFade(props: { readonly cover: number }) {
-  const height = props.cover + BOT_CHAT_EDGE_FADE;
-  const edge = props.cover / height;
-  const fade = useScreenFade(
-    Platform.OS === "android"
-      ? ANDROID_TOP_STOPS
-      : [
-          [0, 1],
-          [edge * 0.52, 0.99],
-          [edge * 0.88, 0.97],
-          [edge, 0.88],
-          [edge + (1 - edge) * 0.26, 0.56],
-          [edge + (1 - edge) * 0.54, 0.24],
-          [edge + (1 - edge) * 0.82, 0.06],
-          [1, 0],
-        ],
-  );
+  const fade = useScreenFade(EDGE_STOPS);
   return (
     <View
       pointerEvents="none"
       className="absolute top-0 right-0 left-0"
-      style={[{ height }, fade]}
+      style={[{ height: props.cover * BOT_CHAT_FADE_SHARE }, fade]}
     />
   );
 }

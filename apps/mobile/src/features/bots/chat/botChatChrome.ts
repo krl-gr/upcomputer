@@ -20,10 +20,11 @@ export const BOT_CHAT_BAR_HEIGHT = 52;
 export const BOT_CHAT_GAP = 8;
 /**
  * The bar sits this far into the bottom safe area, as far as leaves the gap above the home
- * indicator (its top 13pt up in the iPhone's 34pt inset) or Android's gesture handle (10 to 14dp
- * up in a 24dp inset).
+ * indicator (its top 13pt up in the iPhone's 34pt inset). Android's gesture handle sits at a
+ * different height on each phone, so there the bar keeps a fixed 4dp above the system inset:
+ * about the composer's gap above the bar over a gesture handle, 4dp over the 3-button bar.
  */
-export const BOT_CHAT_BAR_DROP = Platform.OS === "android" ? 2 : 13;
+export const BOT_CHAT_BAR_DROP = Platform.OS === "android" ? -4 : 13;
 /** The room the composer leaves for the bar, on top of its usual bottom inset and gutter. */
 export const BOT_CHAT_BAR_INSET =
   BOT_CHAT_BAR_HEIGHT - BOT_CHAT_BAR_DROP + BOT_CHAT_GAP - COMPOSER_BOTTOM_GUTTER;
@@ -51,6 +52,8 @@ export interface BotChatTabs {
   readonly onAdd: (id: string) => void;
   readonly onSelect: (id: string) => void;
   readonly onClose: (id: string) => void;
+  /** Puts a tab at this place among the panel's tabs, from dragging it along the row. */
+  readonly onMove: (id: string, index: number) => void;
 }
 
 /** "+"'s menu, or the menu of the tab with this id, open above the composer. */

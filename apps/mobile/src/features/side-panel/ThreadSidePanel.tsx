@@ -26,7 +26,7 @@ import { InspectorSheetContext } from "../layout/workspace-inspector-sheet";
 import { SelectsDetailOverPageContext } from "../layout/workspace/useSelectWorkspaceDetail";
 import { ReviewSheet } from "../review/ReviewSheet";
 import {
-  BOT_CHAT_EDGE_FADE,
+  BOT_CHAT_FADE_SHARE,
   BotChatBottomFade,
   BotChatTopFade,
 } from "../bots/chat/BotChatEdgeFade";
@@ -50,6 +50,7 @@ import { useSidePanelEntries, type SurfaceEntry } from "./useSidePanelEntries";
 import {
   closeSidePanelTab,
   isSurfaceTabId,
+  moveSidePanelTab,
   openSidePanelSurface,
   openSidePanelTaskTab,
   openSidePanelTaskTabsBehind,
@@ -97,10 +98,11 @@ export function ThreadSidePanel(props: {
   // The view's title and actions float over the views at the top: this is how much they cover.
   const [topChrome, setTopChrome] = useState(insets.top + TOP_ROW_HEIGHT);
   // What a view must keep clear of: null outside the chat layer, where nothing floats over it.
-  // The browser's own address bar is its top row.
+  // The browser's own address bar is its top row; a task's page starts with its own title.
   const paneInsets = (id: SidePanelTabId) =>
     chatLayer && {
-      top: id === "browser" ? insets.top : topChrome,
+      top:
+        id === "browser" ? insets.top : isSurfaceTabId(id) ? topChrome : insets.top + TASK_TOP_GAP,
       bottom: chatLayer.composerInset,
     };
   const leave = (then: () => void) => {
@@ -141,15 +143,17 @@ export function ThreadSidePanel(props: {
   const currentEntry = current && isSurfaceTabId(current.id) ? entryOf(current.id) : undefined;
 
   const renderTab = (tab: SidePanelTab) => {
+    const taskOpener = tab.id === "tasks" ? tab.id : undefined;
     const scoped =
       navigation &&
       sidePanelNavigation(navigation, {
         close: () => closeTab(tab.id),
         leave,
-        // A task opens as a tab of its own; one that has a tab gets that tab.
+        // A task opens as a tab of its own; one that has a tab gets that tab. From the Tasks
+        // list it goes after that list's tab.
         open: (name, params) => {
           if (!inChatLayer || name !== "Task") return false;
-          update((state) => openSidePanelTaskTab(state, params as SidePanelTask));
+          update((state) => openSidePanelTaskTab(state, params as SidePanelTask, taskOpener));
           return true;
         },
         replace: (name, params) => {
@@ -188,7 +192,9 @@ export function ThreadSidePanel(props: {
                       inChatLayer
                         ? {
                             openBehind: (tasks) =>
-                              update((state) => openSidePanelTaskTabsBehind(state, tasks)),
+                              update((state) =>
+                                openSidePanelTaskTabsBehind(state, tasks, taskOpener),
+                              ),
                           }
                         : null
                     }
@@ -330,6 +336,7 @@ export function ThreadSidePanel(props: {
       setBotChatPanelOpen(threadKey, true);
     },
     onClose: (id) => closeTab(id as SidePanelTabId),
+    onMove: (id, index) => update((state) => moveSidePanelTab(state, id as SidePanelTabId, index)),
   };
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hands the tabs to the row under the composer, which the chat screen draws
   useLayoutEffect(() => {
@@ -342,7 +349,7 @@ export function ThreadSidePanel(props: {
   );
 
   if (chatLayer) {
-    const topRow = current !== null && current.id !== "browser";
+    const topRow = current !== null && current.id !== "browser" && !current.task;
     return (
       <View className="flex-1 bg-sheet">
         {/* The views mount once the chat has settled, not with it. */}
@@ -357,17 +364,15 @@ export function ThreadSidePanel(props: {
             <SidePanelHeaderRow
               store={barStore}
               viewKey={TOP_ROW_ACTIONS.has(current.id) ? current.id : null}
-              // A task's own page heads it with its full title, so the row only names the kind.
-              title={
-                current.task
-                  ? gt`Task`
-                  : (botChatTabs.tabs.find((tab) => tab.id === current.id)?.title ?? "")
-              }
+              title={botChatTabs.tabs.find((tab) => tab.id === current.id)?.title ?? ""}
               leading={null}
               trailing={null}
               style={{ paddingTop: insets.top + TOP_ROW_GAP, paddingHorizontal: TOP_ROW_EDGE }}
             />
           </View>
+        ) : current?.task ? (
+          // A task's page has no title row: its own title scrolls under the status bar.
+          <BotChatTopFade cover={insets.top} />
         ) : null}
         <ComposerEdge composerHeight={chatLayer.composerHeight} />
       </View>
@@ -428,7 +433,7 @@ export function ThreadSidePanel(props: {
 function ComposerEdge(props: { readonly composerHeight: SharedValue<number> }) {
   const { composerHeight } = props;
   const fadeStyle = useAnimatedStyle(() => ({
-    height: composerHeight.value + BOT_CHAT_EDGE_FADE,
+    height: composerHeight.value * BOT_CHAT_FADE_SHARE,
   }));
   return <BotChatBottomFade style={fadeStyle} />;
 }
@@ -445,6 +450,8 @@ const TOP_ROW_ACTIONS = new Set<SidePanelTabId>([
 const TOP_ROW_GAP = Platform.OS === "android" ? 8 : 0;
 const TOP_ROW_EDGE = 16;
 const TOP_ROW_HEIGHT = (Platform.OS === "android" ? 48 : 44) + TOP_ROW_GAP + 8;
+/** A task's page below the status bar, where the other views' title row is. */
+const TASK_TOP_GAP = 8;
 
 /** Views whose lists inset themselves on Android too, so they scroll under the controls there. */
 const SCROLLS_UNDER_CONTROLS = new Set<SidePanelTabId>(["tasks", "files", "diff", "terminal"]);

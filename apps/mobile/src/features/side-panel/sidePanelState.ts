@@ -22,6 +22,8 @@ export interface SidePanelTab {
   readonly terminalId?: string;
   /** The task a task's own tab shows. */
   readonly task?: SidePanelTask;
+  /** The tab this one was opened from, which it was placed after, as a browser does. */
+  readonly opener?: SidePanelTabId;
 }
 
 /** The Task route's params. */
@@ -74,22 +76,57 @@ export function setSidePanelTerminal(state: SidePanelState, terminalId: string):
   };
 }
 
-/** Opens a task as a tab of its own and shows it. A task that has a tab keeps it. */
-export function openSidePanelTaskTab(state: SidePanelState, task: SidePanelTask): SidePanelState {
+/**
+ * Opens a task as a tab of its own and shows it. A task that has a tab keeps it, in its place.
+ * Opened from the Tasks list (`opener`), it goes after that tab and the tabs already opened from
+ * it, so they stay in the order they were opened; otherwise at the end.
+ */
+export function openSidePanelTaskTab(
+  state: SidePanelState,
+  task: SidePanelTask,
+  opener?: SidePanelTabId,
+): SidePanelState {
   const id = taskTabId(task);
-  const tabs = state.tabs.some((tab) => tab.id === id)
-    ? state.tabs.map((tab) => (tab.id === id ? { ...tab, task } : tab))
-    : [...state.tabs, { id, task }];
-  return { tabs, active: id };
+  if (state.tabs.some((tab) => tab.id === id))
+    return {
+      tabs: state.tabs.map((tab) => (tab.id === id ? { ...tab, task } : tab)),
+      active: id,
+    };
+  const openerIndex = opener === undefined ? -1 : state.tabs.findIndex((tab) => tab.id === opener);
+  if (openerIndex === -1) return { tabs: [...state.tabs, { id, task }], active: id };
+  let at = openerIndex + 1;
+  while (state.tabs[at]?.opener === opener) at += 1;
+  return {
+    tabs: [...state.tabs.slice(0, at), { id, task, opener }, ...state.tabs.slice(at)],
+    active: id,
+  };
 }
 
 /** Opens each task as a tab of its own, behind the tab on screen. */
 export function openSidePanelTaskTabsBehind(
   state: SidePanelState,
   tasks: ReadonlyArray<SidePanelTask>,
+  opener?: SidePanelTabId,
 ): SidePanelState {
-  const opened = tasks.reduce(openSidePanelTaskTab, state);
+  const opened = tasks.reduce(
+    (current: SidePanelState, task) => openSidePanelTaskTab(current, task, opener),
+    state,
+  );
   return opened.tabs === state.tabs ? state : { tabs: opened.tabs, active: state.active };
+}
+
+/** Moves a tab to `index` among the tabs, as dragged in the row under a bot chat's composer. */
+export function moveSidePanelTab(
+  state: SidePanelState,
+  id: SidePanelTabId,
+  index: number,
+): SidePanelState {
+  const from = state.tabs.findIndex((tab) => tab.id === id);
+  const to = Math.max(0, Math.min(index, state.tabs.length - 1));
+  if (from === -1 || from === to) return state;
+  const tabs = state.tabs.filter((tab) => tab.id !== id);
+  tabs.splice(to, 0, state.tabs[from]!);
+  return { ...state, tabs };
 }
 
 /** A task's tab follows the task's title once it loads, or is renamed. */
