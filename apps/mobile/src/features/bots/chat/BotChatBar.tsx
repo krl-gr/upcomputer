@@ -358,12 +358,19 @@ function TabButton(props: {
           {content}
         </ChromeCapsule>
       ) : (
-        <View
-          // A fresh view when the well comes or goes: Android drops the corner radius of a
-          // background that changes after mount, and the pill turns into a square.
-          key={pill ? "well" : "plain"}
-          style={[shape, pill ? { backgroundColor: surface.screenWell } : undefined]}
-        >
+        <View style={shape}>
+          {/* The well stays mounted and only shows or hides: Android drops the corner radius of a
+              background that changes after mount, and a fresh view under a long press loses the
+              touch's end, so the next tap only finishes it. */}
+          <View
+            pointerEvents="none"
+            className="absolute top-0 right-0 bottom-0 left-0"
+            style={{
+              borderRadius: shape.borderRadius,
+              backgroundColor: surface.screenWell,
+              opacity: pill ? 1 : 0,
+            }}
+          />
           {content}
         </View>
       )}
