@@ -8,7 +8,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { ScreenContent } from "../../components/ui/ScreenContent";
-import { SheetHeader } from "../../components/ui/SheetHeader";
+// Up.computer: in the phone bot chat panel the actions go to the panel's title row.
+import { BotChatSheetHeader as SheetHeader } from "../bots/chat/BotChatSheetHeader";
 import { useOpenPullRequest } from "../../native/useOpenPullRequest";
 import { useThreadSelection } from "../../state/use-thread-selection";
 import {
