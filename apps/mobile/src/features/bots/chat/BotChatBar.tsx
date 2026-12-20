@@ -37,9 +37,9 @@ import {
   useBotChatTabActions,
   useBotChatTabs,
   type BotChatMenu,
-  type BotChatMenuRow,
   type BotChatTabs,
 } from "./botChatChrome";
+import type { BotChatMenuRow } from "./botChatPanelContext";
 import { useBotChatRaisedStyle, useBotChatSurface } from "./botChatSurface";
 import { ChromeCapsule } from "./ChromeCapsule";
 

@@ -1,6 +1,5 @@
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { useGT } from "gt-react-native";
-import type { MenuAction } from "@react-native-menu/menu";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { Platform } from "react-native";
 
@@ -9,6 +8,7 @@ import type { UpIconName } from "../../../components/up-icons/UpIcon";
 import { useDeviceType } from "../../../native/native-layout-metrics";
 import { useAdaptiveWorkspaceLayout } from "../../layout/adaptive-workspace-context";
 import { useThreadBot } from "../botsData";
+import type { BotChatMenuRow } from "./botChatPanelContext";
 
 /** The row of tabs under the composer, as roomy as the composer above it. */
 export const BOT_CHAT_BAR_HEIGHT = 52;
@@ -39,22 +39,6 @@ export interface BotChatTab {
   readonly icon: UpIconName;
   /** A task's own tab, which shows its title beside the icon. */
   readonly task: boolean;
-}
-
-/** A row of the menu above the composer. */
-export interface BotChatMenuRow {
-  readonly id: string;
-  readonly title: string;
-  readonly icon: UpIconName;
-  readonly disabled?: boolean;
-  /** Why a disabled row can't be picked. */
-  readonly hint?: string;
-  readonly onPress?: () => void;
-  /** A row that opens a menu of its own, such as the Tasks filter. */
-  readonly menu?: {
-    readonly actions: MenuAction[];
-    readonly onAction: (id: string) => void;
-  };
 }
 
 /** What the side panel tells the row under the composer: its tabs and what each can do. */
