@@ -10,6 +10,9 @@ import {
   findAppBarMenuItem,
   menuActionsFromAppBarItems,
 } from "../../components/ui/menuActionItems";
+import { BOT_CHAT_PANEL_CAPSULE } from "../bots/chat/BotChatPanelAppBar";
+import { useInBotChatPanel } from "../bots/chat/botChatPanelContext";
+import { ChromeCapsule } from "../bots/chat/ChromeCapsule";
 import { NativeStackScreenOptions } from "../../native/StackHeader";
 import { WorkspaceSlotOptionsContext } from "../../native/v5-workspace-context";
 import { TasksOwnsAppBarContext } from "./tasksAppBarContext";
@@ -25,6 +28,7 @@ const TOOLBAR_MENU_TYPES = { menu: Toolbar.Menu, action: Toolbar.MenuAction };
 export function TasksAppBar(props: TasksAppBarProps) {
   const ownsBar = use(TasksOwnsAppBarContext);
   const inPanel = use(WorkspaceSlotOptionsContext) !== null;
+  const inBotChat = useInBotChatPanel();
   const items = appBarMenuItemsFromToolbar(props.menu.sections, TOOLBAR_MENU_TYPES);
   const filter = {
     accessibilityLabel: props.menu.accessibilityLabel,
@@ -35,9 +39,10 @@ export function TasksAppBar(props: TasksAppBarProps) {
   };
   if (ownsBar) return <WorkspaceAppBar title={props.title} create={props.create} filter={filter} />;
   if (!inPanel) return null;
-  // The iPhone's order: the menu in the corner, + inward.
-  const actions = (
-    <View className="flex-row items-center">
+  // The iPhone's order: the menu in the corner, + inward. In the bot chat, in the capsule the
+  // other views' buttons sit in.
+  const buttons = (
+    <>
       <AndroidHeaderIconButton
         accessibilityLabel={props.create.accessibilityLabel}
         icon="plus"
@@ -57,7 +62,14 @@ export function TasksAppBar(props: TasksAppBarProps) {
           />
         )}
       </AndroidAnchoredMenu>
+    </>
+  );
+  const actions = inBotChat ? (
+    <View>
+      <ChromeCapsule style={BOT_CHAT_PANEL_CAPSULE}>{buttons}</ChromeCapsule>
     </View>
+  ) : (
+    <View className="flex-row items-center">{buttons}</View>
   );
   return (
     <NativeStackScreenOptions

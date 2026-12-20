@@ -25,7 +25,7 @@ export function BotChatPanelAppBar(props: AppBarProps) {
   const hasItems = actions.length > 0 || menus.length > 0 || props.trailing !== undefined;
   const { search } = props;
   const element = (
-    <ChromeCapsule style={CAPSULE_SHAPE}>
+    <ChromeCapsule style={BOT_CHAT_PANEL_CAPSULE}>
       {props.trailing}
       {actions.map((action) => (
         <AndroidHeaderIconButton
@@ -90,7 +90,8 @@ export function BotChatPanelAppBar(props: AppBarProps) {
   );
 }
 
-const CAPSULE_SHAPE = {
+/** The capsule that holds a view's buttons in the bot chat panel's title row. */
+export const BOT_CHAT_PANEL_CAPSULE = {
   borderRadius: 24,
   flexDirection: "row",
   alignItems: "center",
