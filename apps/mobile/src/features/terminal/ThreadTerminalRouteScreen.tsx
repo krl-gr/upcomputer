@@ -899,7 +899,8 @@ function ThreadTerminal(props: {
           onClose={() => setCapturedOutput(null)}
           onAttach={() => {
             setCapturedOutput(null);
-            if (navigation.canGoBack()) navigation.goBack();
+            // Up.computer: a phone bot chat's panel keeps its composer in view, so stay on the tab.
+            if (!inBotChatPanel && navigation.canGoBack()) navigation.goBack();
           }}
         />
       ) : null}
@@ -1055,6 +1056,10 @@ function ThreadTerminal(props: {
                     icon="keyboard"
                     onPress={handleShowKeyboard}
                   />
+                </SidePanelLeading>
+              ) : inBotChatPanel && !isKeyboardVisible && hasNativeTerminalSurface() ? (
+                <SidePanelLeading>
+                  <Button label={gt`Attach output`} tone="text" onPress={requestCapture} />
                 </SidePanelLeading>
               ) : Platform.OS !== "android" && !isKeyboardVisible && hasNativeTerminalSurface() ? (
                 // Under the keyboard this row is unreachable, and the surface's keyboard inset
