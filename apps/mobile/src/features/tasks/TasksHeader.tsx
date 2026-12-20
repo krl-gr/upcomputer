@@ -99,7 +99,7 @@ export function TasksToolbar(props: {
       ))}
     </Toolbar.Menu>
   );
-  // A phone bot chat's panel tab: + and the menu are rows of the tab's menu instead.
+  // A phone bot chat's panel tab: + and the menu are rows of the tab's menu too.
   const toTabMenu = use(BotChatTabActionsContext);
   const menuItems = appBarMenuItemsFromToolbar([views, props.sections], TOOLBAR_MENU_TYPES);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hands this render's rows to the tab's menu, which the row under the composer draws
@@ -128,7 +128,6 @@ export function TasksToolbar(props: {
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- takes the rows back out of the tab's menu
   useLayoutEffect(() => (toTabMenu ? () => toTabMenu(null) : undefined), [toTabMenu]);
-  if (toTabMenu) return null;
   if (Platform.OS === "android")
     return (
       <TasksAppBar

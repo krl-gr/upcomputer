@@ -80,8 +80,6 @@ const tabActions = new Map<string, ReadonlyArray<BotChatMenuRow>>();
 const menus = new Map<string, BotChatMenu>();
 // The chat route's side panel, which only the route can build, for the layer inside the screen.
 const panelSources = new Map<string, () => ReactNode>();
-// Set by the bar's Back while the panel guards removal, so that Back leaves instead of closing.
-const leaving = new Set<string>();
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
@@ -104,10 +102,6 @@ export function setBotChatPanelOpen(threadKey: string, open: boolean) {
   if (open) openPanels.add(threadKey);
   else openPanels.delete(threadKey);
   notify();
-}
-
-export function readBotChatPanelOpen(threadKey: string) {
-  return openPanels.has(threadKey);
 }
 
 export function useBotChatPanelOpen(threadKey: string) {
@@ -166,14 +160,6 @@ export function setBotChatMenu(threadKey: string, menu: BotChatMenu | null) {
 export function useBotChatMenu(threadKey: string) {
   const read = () => menus.get(threadKey) ?? null;
   return useSyncExternalStore(subscribe, read, read);
-}
-
-export function markBotChatLeaving(threadKey: string) {
-  leaving.add(threadKey);
-}
-
-export function takeBotChatLeaving(threadKey: string) {
-  return leaving.delete(threadKey);
 }
 
 /**

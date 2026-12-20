@@ -26,19 +26,13 @@ import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area
 import { useHardwareBack } from "../../../lib/backHandler";
 import { InspectorCloseContext } from "../../layout/inspector-bar-store";
 import { BOT_CHAT_EDGE_FADE, BotChatBottomFade } from "./BotChatEdgeFade";
-import { BotChatBackButton, useBotChatLeave } from "./BotChatBackButton";
-import {
-  BotChatPanelBackContext,
-  BotChatPanelContext,
-  BotChatScreenContext,
-} from "./botChatPanelContext";
+import { BotChatPanelContext, BotChatScreenContext } from "./botChatPanelContext";
 import { ContentUnderBarsContext } from "./contentUnderBars";
 import {
   botChatKey,
   publishBotChatPanel,
   setBotChatMenu,
   setBotChatPanelOpen,
-  takeBotChatLeaving,
   useBotChatChrome,
   useBotChatPanelOpen,
   useBotChatPanelSource,
@@ -65,7 +59,6 @@ export function BotChatPanelSource(props: {
       publishBotChatPanel(threadKey, null);
       setBotChatPanelOpen(threadKey, false);
       setBotChatMenu(threadKey, null);
-      takeBotChatLeaving(threadKey);
     },
     [threadKey],
   );
@@ -106,7 +99,6 @@ function Layer(props: {
   const open = useBotChatPanelOpen(threadKey);
   const render = useBotChatPanelSource(threadKey);
   const close = () => setBotChatPanelOpen(threadKey, false);
-  const leave = useBotChatLeave(threadKey);
   // The panel's views mount once the chat has settled, or on opening, and stay: opening a tab
   // then shows a view that has already loaded, never a blank one that fills in.
   const [warm, setWarm] = useState(false);
@@ -118,15 +110,14 @@ function Layer(props: {
     const idle = requestIdleCallback(() => setWarm(true), { timeout: 2_000 });
     return () => cancelIdleCallback(idle);
   }, [hasPanel]);
-  // A native swipe back closes the panel; Back leaves for the list. Any other way off the chat,
-  // such as a link popping to its parent thread, closes the panel and goes on.
+  // A native swipe back on a panel tab goes to the Chat tab. Any other way off the chat, such as
+  // a link popping to its parent thread, closes the panel and goes on.
   usePreventRemove(open, ({ data }) => {
-    const toList = takeBotChatLeaving(threadKey);
     close();
-    if (toList || data.action.type !== "GO_BACK") navigation.dispatch(data.action);
+    if (data.action.type !== "GO_BACK") navigation.dispatch(data.action);
   });
   // Android's Back resets the stack to the list rather than removing this route, which the guard
-  // above does not see; while the panel is open, Back closes it first.
+  // above does not see; on a panel tab, Back goes to the Chat tab.
   useHardwareBack(open, () => {
     close();
     return true;
@@ -155,7 +146,6 @@ function Layer(props: {
     () => ({ composerHeight, composerInset, shown: open, warm }),
     [composerHeight, composerInset, open, warm],
   );
-  const back = <BotChatBackButton onPress={leave} />;
   return (
     <>
       <BotChatBottomFade style={fadeStyle} />
@@ -168,21 +158,19 @@ function Layer(props: {
           importantForAccessibility={open ? "auto" : "no-hide-descendants"}
         >
           <BotChatPanelContext value={panel}>
-            <BotChatPanelBackContext value={back}>
-              <InspectorCloseContext value={close}>
-                {/* The panel pads its own content clear of the composer. */}
-                <SafeAreaInsetsContext value={{ ...insets, bottom: 0 }}>
-                  {/* Not the chat's insets: each of the panel's views gets its own. */}
-                  <ContentUnderBarsContext value={null}>
-                    <BotChatScreenContext value={null}>
-                      <PanelFocus shown={open}>
-                        <StillKeyboard>{render()}</StillKeyboard>
-                      </PanelFocus>
-                    </BotChatScreenContext>
-                  </ContentUnderBarsContext>
-                </SafeAreaInsetsContext>
-              </InspectorCloseContext>
-            </BotChatPanelBackContext>
+            <InspectorCloseContext value={close}>
+              {/* The panel pads its own content clear of the composer. */}
+              <SafeAreaInsetsContext value={{ ...insets, bottom: 0 }}>
+                {/* Not the chat's insets: each of the panel's views gets its own. */}
+                <ContentUnderBarsContext value={null}>
+                  <BotChatScreenContext value={null}>
+                    <PanelFocus shown={open}>
+                      <StillKeyboard>{render()}</StillKeyboard>
+                    </PanelFocus>
+                  </BotChatScreenContext>
+                </ContentUnderBarsContext>
+              </SafeAreaInsetsContext>
+            </InspectorCloseContext>
           </BotChatPanelContext>
         </Animated.View>
       ) : null}

@@ -36,11 +36,7 @@ import {
   setBotChatPanelOpen,
   type BotChatTabs,
 } from "../bots/chat/botChatChrome";
-import {
-  BotChatPanelBackContext,
-  BotChatPanelContext,
-  BotChatTabActionsContext,
-} from "../bots/chat/botChatPanelContext";
+import { BotChatPanelContext, BotChatTabActionsContext } from "../bots/chat/botChatPanelContext";
 import { ContentUnderBarsContext } from "../bots/chat/contentUnderBars";
 import { TaskRouteScreen } from "../tasks/TaskRouteScreen";
 import { TasksScreen } from "../tasks/TasksScreen";
@@ -97,9 +93,8 @@ export function ThreadSidePanel(props: {
   // desktop's tabs (a task opens as a tab of its own), which the row under the composer shows.
   const chatLayer = use(BotChatPanelContext);
   const inChatLayer = chatLayer !== null;
-  const back = use(BotChatPanelBackContext);
   const insets = useSafeAreaInsets();
-  // Back and a view's actions float over the views at the top: this is how much they cover.
+  // The view's title and actions float over the views at the top: this is how much they cover.
   const [topChrome, setTopChrome] = useState(insets.top + TOP_ROW_HEIGHT);
   // What a view must keep clear of: null outside the chat layer, where nothing floats over it.
   // The browser's own address bar is its top row.
@@ -348,11 +343,11 @@ export function ThreadSidePanel(props: {
             onLayout={(event) => setTopChrome(event.nativeEvent.layout.height)}
           >
             <BotChatTopFade cover={topChrome} />
-            {/* Back, then the view's own actions. Tasks keep theirs in the tab's menu. */}
+            {/* The view's name, then its own actions. Tasks' are in the tab's menu too. */}
             <SidePanelHeaderRow
               store={barStore}
               viewKey={TOP_ROW_ACTIONS.has(current.id) ? current.id : null}
-              back={back}
+              title={botChatTabs.tabs.find((tab) => tab.id === current.id)?.title ?? ""}
               leading={null}
               trailing={null}
               style={{ paddingTop: insets.top + TOP_ROW_GAP, paddingHorizontal: TOP_ROW_EDGE }}
@@ -423,8 +418,14 @@ function ComposerEdge(props: { readonly composerHeight: SharedValue<number> }) {
   return <BotChatBottomFade style={fadeStyle} />;
 }
 
-/** The views whose own actions sit in the top row beside Back. */
-const TOP_ROW_ACTIONS = new Set<SidePanelTabId>(["terminal", "files", "diff", "linkedItems"]);
+/** The views whose own actions sit in the top row beside their title. */
+const TOP_ROW_ACTIONS = new Set<SidePanelTabId>([
+  "tasks",
+  "terminal",
+  "files",
+  "diff",
+  "linkedItems",
+]);
 // The top row as the chat's bar: its controls this far below the status bar and the screen's sides.
 const TOP_ROW_GAP = Platform.OS === "android" ? 8 : 0;
 const TOP_ROW_EDGE = 16;

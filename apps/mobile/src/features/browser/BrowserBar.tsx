@@ -23,7 +23,7 @@ import { WorkspaceColumnMetricsContext } from "../../native/v5-workspace-context
 import { isDuoDevice } from "../../lib/device-type";
 import { useDeviceType, useNativeColumnLayoutMetrics } from "../../native/native-layout-metrics";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
-import { useBotChatPanelBack } from "../bots/chat/botChatPanelContext"; // Up.computer
+import { useInBotChatPanel } from "../bots/chat/botChatPanelContext"; // Up.computer
 
 type BrowserBarProps = {
   readonly url: string;
@@ -118,7 +118,7 @@ function BrowserBar(
   const gt = useGT();
   const [draft, setDraft] = useState<string | null>(null);
   const layout = useBrowserBarLayout(props.inPane);
-  const botChatBack = useBotChatPanelBack();
+  const inBotChatPanel = useInBotChatPanel();
   const reduceMotion = useReducedMotion();
   const { themeVariables } = useAppearancePreferences();
   const surface = props.pageColor || themeVariables["--color-sheet-solid"];
@@ -182,7 +182,7 @@ function BrowserBar(
               : "flex-row items-center gap-2 px-3"
           }
         >
-          {botChatBack ?? ( // Up.computer: a phone bot chat's panel leads with Back.
+          {inBotChatPanel ? null : ( // Up.computer: a phone bot chat's tab closes from its menu.
             <RoundButton icon="xmark" label={gt`Close browser`} ink={ink} onPress={props.onClose} />
           )}
           {props.canGoBack ? (

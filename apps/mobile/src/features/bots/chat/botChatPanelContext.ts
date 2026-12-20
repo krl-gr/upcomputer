@@ -1,4 +1,4 @@
-import { createContext, use, type ReactNode } from "react";
+import { createContext, use } from "react";
 import type { SharedValue } from "react-native-reanimated";
 
 import type { BotChatMenuRow } from "./botChatChrome";
@@ -16,17 +16,6 @@ export const BotChatPanelContext = createContext<{
   /** The panel's views may mount: it is shown, or the chat has settled since it opened. */
   readonly warm: boolean;
 } | null>(null);
-
-/**
- * The panel's Back button, for a view that draws its own top row in the panel, such as the
- * browser's address bar: it leads that row with Back instead of its own close button.
- */
-export const BotChatPanelBackContext = createContext<ReactNode>(null);
-
-/** Back for the browser bar to lead with, inside the phone bot chat's panel; null elsewhere. */
-export function useBotChatPanelBack() {
-  return use(BotChatPanelBackContext);
-}
 
 /**
  * Inside the phone bot chat's panel, which Android keeps mounted, hidden and out of focus while

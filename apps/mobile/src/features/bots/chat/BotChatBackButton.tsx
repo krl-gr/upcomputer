@@ -2,12 +2,7 @@ import { useGT } from "gt-react-native";
 import { Platform, Pressable } from "react-native";
 
 import { UpIcon } from "../../../components/up-icons/UpIcon";
-import { useWorkspaceBackNavigation } from "../../layout/workspace/useAndroidWorkspaceNavigation";
-import {
-  BOT_CHAT_TOP_CONTROL_HEIGHT,
-  markBotChatLeaving,
-  readBotChatPanelOpen,
-} from "./botChatChrome";
+import { BOT_CHAT_TOP_CONTROL_HEIGHT } from "./botChatChrome";
 import { ChromeCapsule } from "./ChromeCapsule";
 
 const SIZE = Platform.OS === "android" ? BOT_CHAT_TOP_CONTROL_HEIGHT : 44;
@@ -20,8 +15,9 @@ const ROUND_SHAPE = {
 } as const;
 
 /**
- * Back to the list, in the top left corner of a phone bot chat's every tab: a chevron on the
- * iPhone, an arrow on Android, each the platform's own Back.
+ * Back to the list, in the top left corner of a phone bot chat's Chat tab: a chevron on the
+ * iPhone, an arrow on Android, each the platform's own Back. A panel tab has none: the edge
+ * swipe and Android's Back take it to the Chat tab.
  */
 export function BotChatBackButton(props: { readonly onPress: () => void }) {
   const gt = useGT();
@@ -42,14 +38,4 @@ export function BotChatBackButton(props: { readonly onPress: () => void }) {
       </ChromeCapsule>
     </Pressable>
   );
-}
-
-/** Back's action: to the list from any tab, the open panel's too. */
-export function useBotChatLeave(threadKey: string) {
-  const goBack = useWorkspaceBackNavigation();
-  return () => {
-    // The open panel guards the route's removal; this tells it to let Back through.
-    if (readBotChatPanelOpen(threadKey)) markBotChatLeaving(threadKey);
-    goBack();
-  };
 }

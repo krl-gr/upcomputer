@@ -15,6 +15,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  Platform,
   Pressable,
   View,
   type StyleProp,
@@ -54,6 +55,9 @@ interface ViewBarOptions {
 }
 
 const NO_ROUTES: ReadonlyMap<string, object> = new Map();
+
+/** A title-only row (Side chat, a task) stays as tall as one with the bar's round buttons. */
+const TITLE_HEIGHT = Platform.OS === "android" ? 48 : 44;
 
 /** The bar options each open view sets, by view, so the panel's header shows the current one's. */
 export function createSidePanelBarStore() {
@@ -108,8 +112,8 @@ const LeadingContext = createContext<((leading: ReactNode) => void) | null>(null
 
 /**
  * A view's own toolbar row, such as the terminal's Attach output and keyboard buttons, which in
- * the phone bot chat's panel moves into the top row beside Back: the view's content then
- * reaches down to the composer's edge instead of stopping above a row of its own. In place
+ * the phone bot chat's panel moves into the top row beside the view's title: the view's content
+ * then reaches down to the composer's edge instead of stopping above a row of its own. In place
  * everywhere else.
  */
 export function SidePanelLeading(props: {
@@ -131,13 +135,13 @@ export function SidePanelLeading(props: {
 }
 
 /**
- * The panel's one header row: `back` (the phone bot chat's Back), `leading` (the view select),
- * the view's actions, `trailing`.
+ * The panel's one header row: `title` (the phone bot chat's view name) or `leading` (the view
+ * select), the view's actions, `trailing`. Beside a title, the view's lifted row joins its actions.
  */
 export function SidePanelHeaderRow(props: {
   readonly store: SidePanelBarStore;
   readonly viewKey: string | null;
-  readonly back?: ReactNode;
+  readonly title?: string;
   readonly leading: ReactNode;
   readonly trailing: ReactNode;
   readonly style?: StyleProp<ViewStyle>;
@@ -146,7 +150,11 @@ export function SidePanelHeaderRow(props: {
   const bars = useSyncExternalStore(props.store.subscribe, props.store.getSnapshot);
   const options =
     props.viewKey === null ? undefined : (bars.get(props.viewKey) as ViewBarOptions | undefined);
-  const items = options?.unstable_headerRightItems?.({ canGoBack: false }) ?? [];
+  const declared = options?.unstable_headerRightItems?.({ canGoBack: false }) ?? [];
+  // UIKit lists trailing items from the edge inward: the bot chat's row keeps the iPhone's order,
+  // such as Tasks' menu in the corner and + inward.
+  const items =
+    Platform.OS === "ios" && props.title !== undefined ? [...declared].reverse() : declared;
   const leading = props.leading ?? options?.leading ?? null;
   const search = searchOf(options);
   const [searching, setSearching] = useState<{
@@ -164,8 +172,22 @@ export function SidePanelHeaderRow(props: {
   return (
     <View className="pb-2 pl-4 pr-4" style={props.style}>
       <View className="flex-row items-center gap-2">
-        {props.back}
-        <View className="min-w-0 flex-1 flex-row items-center">{leading}</View>
+        {props.title === undefined ? (
+          <View className="min-w-0 flex-1 flex-row items-center">{leading}</View>
+        ) : (
+          <>
+            <View className="min-w-0 flex-1 justify-center" style={{ minHeight: TITLE_HEIGHT }}>
+              <Text
+                accessibilityRole="header"
+                numberOfLines={1}
+                className="pl-1 text-[17px] font-t3-bold text-foreground"
+              >
+                {props.title}
+              </Text>
+            </View>
+            {leading ? <View className="flex-row items-center">{leading}</View> : null}
+          </>
+        )}
         {search ? (
           <BarButton
             label={searchText === null ? search.placeholder : gt`Close search`}
