@@ -12,6 +12,15 @@ export const BotChatPanelContext = createContext<{
 } | null>(null);
 
 /**
+ * Inside the phone bot chat's panel, which Android keeps mounted, hidden and out of focus while
+ * closed: a view there stays mounted out of focus, as on a screen the navigator covers, so it
+ * opens again as it was instead of loading from blank.
+ */
+export function useInBotChatPanel() {
+  return use(BotChatPanelContext) !== null;
+}
+
+/**
  * Set around a phone bot chat's screen, where the chat's floating controls (the working pill and
  * Scroll to end) are as roomy as its composer and hide while the side panel is open over them.
  * Null everywhere else, and inside the panel.
