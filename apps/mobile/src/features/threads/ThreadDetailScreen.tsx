@@ -2338,7 +2338,11 @@ function ThreadDetailBody(
           </ComposerPopoverHost>
         </KeyboardStickyView>
       ) : null}
-      <BotChatBar environmentId={props.environmentId} threadId={props.selectedThread.id} />
+      <BotChatBar
+        environmentId={props.environmentId}
+        threadId={props.selectedThread.id}
+        composerHeight={contentInsetEndAdjustment}
+      />
       {goalSheetOpen ? (
         <ThreadGoalSheet
           presentation={goalPresentation}

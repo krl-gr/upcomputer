@@ -13,12 +13,12 @@ import {
   useReanimatedKeyboardAnimation,
 } from "react-native-keyboard-controller";
 import Animated, {
-  FadeIn,
-  FadeOut,
   runOnJS,
   useAnimatedReaction,
   useAnimatedStyle,
+  useDerivedValue,
   useSharedValue,
+  withTiming,
   type SharedValue,
 } from "react-native-reanimated";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -26,7 +26,12 @@ import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area
 import { useHardwareBack } from "../../../lib/backHandler";
 import { InspectorCloseContext } from "../../layout/inspector-bar-store";
 import { BOT_CHAT_EDGE_FADE, BotChatBottomFade } from "./BotChatEdgeFade";
-import { BotChatPanelContext, BotChatScreenContext } from "./botChatPanelContext";
+import { BotChatBackButton, useBotChatLeave } from "./BotChatBackButton";
+import {
+  BotChatPanelBackContext,
+  BotChatPanelContext,
+  BotChatScreenContext,
+} from "./botChatPanelContext";
 import { ContentUnderBarsContext } from "./contentUnderBars";
 import {
   botChatKey,
@@ -67,15 +72,14 @@ export function BotChatPanelSource(props: {
 
 /**
  * Android's layout animations can stop part way through, which once left the panel half
- * see-through until it was closed and opened again; there it opens and closes at once.
+ * see-through until it was closed and opened again; there it shows and hides at once.
  */
 const PANEL_FADES = Platform.OS === "ios";
 
 /**
- * What sits between a bot chat's messages and its composer on the phone. Always the soft edge
- * the messages scroll into under the composer and the bar. With the side panel open, the panel
- * too: a layer over the whole chat, not a sheet, so the composer and the bar stay on screen and
- * float over the panel's content as they do over the chat's.
+ * Between a phone bot chat's messages and its composer: the soft edge under the composer, then
+ * the side panel as a layer over the chat, not a sheet, so the composer and the tab row stay on
+ * screen. Hidden, not unmounted, on the chat tab: the panel tells the tab row its tabs.
  */
 export function BotChatPanelLayer(props: {
   readonly environmentId: EnvironmentId;
@@ -100,21 +104,20 @@ function Layer(props: {
   const open = useBotChatPanelOpen(threadKey);
   const render = useBotChatPanelSource(threadKey);
   const close = () => setBotChatPanelOpen(threadKey, false);
-  // Android keeps the panel once it is mounted, hidden while closed, and mounts it once the chat has
-  // settled: opening it then shows views that have already loaded, never a blank panel that fills
-  // in. iOS mounts it on opening, behind its fade.
-  const [kept, setKept] = useState(false);
-  if (open && !kept && !PANEL_FADES) setKept(true);
+  const leave = useBotChatLeave(threadKey);
+  // The panel's views mount once the chat has settled, or on opening, and stay: opening a tab
+  // then shows a view that has already loaded, never a blank one that fills in.
+  const [warm, setWarm] = useState(false);
+  if (open && !warm) setWarm(true);
   const hasPanel = render !== null;
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- mounts the closed panel once the chat is idle, so the first opening is not a blank panel either
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- mounts the closed panel's views once the chat is idle, so the first opening is not a blank panel either
   useEffect(() => {
-    if (PANEL_FADES || !hasPanel) return;
-    const idle = requestIdleCallback(() => setKept(true), { timeout: 2_000 });
+    if (!hasPanel) return;
+    const idle = requestIdleCallback(() => setWarm(true), { timeout: 2_000 });
     return () => cancelIdleCallback(idle);
   }, [hasPanel]);
-  const mounted = render !== null && (open || kept);
-  // A native swipe back closes the panel; the bar's Back leaves for the list. Any other way off
-  // the chat, such as a link popping to its parent thread, closes the panel and goes on.
+  // A native swipe back closes the panel; Back leaves for the list. Any other way off the chat,
+  // such as a link popping to its parent thread, closes the panel and goes on.
   usePreventRemove(open, ({ data }) => {
     const toList = takeBotChatLeaving(threadKey);
     close();
@@ -127,9 +130,13 @@ function Layer(props: {
     return true;
   });
   const { height: keyboard } = useReanimatedKeyboardAnimation();
+  const shown = useDerivedValue(() =>
+    PANEL_FADES ? withTiming(open ? 1 : 0, { duration: open ? 140 : 120 }) : open ? 1 : 0,
+  );
   // The keyboard lifts the composer; the panel ends where the lifted composer's own bottom is.
   const panelStyle = useAnimatedStyle(() => ({
     paddingBottom: Math.max(0, -keyboard.value - keyboardOffset),
+    opacity: shown.value,
   }));
   const fadeStyle = useAnimatedStyle(() => ({
     bottom: Math.max(0, -keyboard.value - keyboardOffset),
@@ -142,42 +149,44 @@ function Layer(props: {
       if (height !== previous) runOnJS(setComposerInset)(height);
     },
   );
-  const panel = useMemo(() => ({ composerHeight, composerInset }), [composerHeight, composerInset]);
+  const panel = useMemo(
+    () => ({ composerHeight, composerInset, shown: open, warm }),
+    [composerHeight, composerInset, open, warm],
+  );
+  const back = <BotChatBackButton onPress={leave} />;
   return (
     <>
       <BotChatBottomFade style={fadeStyle} />
-      {mounted ? (
+      {render ? (
         <Animated.View
-          entering={PANEL_FADES ? FadeIn.duration(140) : undefined}
-          exiting={PANEL_FADES ? FadeOut.duration(120) : undefined}
           className="absolute inset-0 bg-sheet-solid"
-          style={[panelStyle, open ? null : HIDDEN]}
+          style={panelStyle}
           pointerEvents={open ? "auto" : "none"}
+          accessibilityElementsHidden={!open}
           importantForAccessibility={open ? "auto" : "no-hide-descendants"}
         >
           <BotChatPanelContext value={panel}>
-            <InspectorCloseContext value={close}>
-              {/* The panel pads its own content clear of the composer. */}
-              <SafeAreaInsetsContext value={{ ...insets, bottom: 0 }}>
-                {/* Not the chat's insets: each of the panel's views gets its own. */}
-                <ContentUnderBarsContext value={null}>
-                  <BotChatScreenContext value={null}>
-                    <PanelFocus shown={open}>
-                      <StillKeyboard>{render()}</StillKeyboard>
-                    </PanelFocus>
-                  </BotChatScreenContext>
-                </ContentUnderBarsContext>
-              </SafeAreaInsetsContext>
-            </InspectorCloseContext>
+            <BotChatPanelBackContext value={back}>
+              <InspectorCloseContext value={close}>
+                {/* The panel pads its own content clear of the composer. */}
+                <SafeAreaInsetsContext value={{ ...insets, bottom: 0 }}>
+                  {/* Not the chat's insets: each of the panel's views gets its own. */}
+                  <ContentUnderBarsContext value={null}>
+                    <BotChatScreenContext value={null}>
+                      <PanelFocus shown={open}>
+                        <StillKeyboard>{render()}</StillKeyboard>
+                      </PanelFocus>
+                    </BotChatScreenContext>
+                  </ContentUnderBarsContext>
+                </SafeAreaInsetsContext>
+              </InspectorCloseContext>
+            </BotChatPanelBackContext>
           </BotChatPanelContext>
         </Animated.View>
       ) : null}
     </>
   );
 }
-
-/** Not `display: none`, which would drop the views' native state (a terminal, a page). */
-const HIDDEN = { opacity: 0 };
 
 /**
  * The closed panel's views count as off screen: a page stops streaming, a side chat stops reading

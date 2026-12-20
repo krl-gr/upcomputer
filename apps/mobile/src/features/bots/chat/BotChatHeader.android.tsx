@@ -9,22 +9,24 @@ import {
   menuActionsFromAppBarItems,
 } from "../../../components/ui/menuActionItems";
 import { NativeStackScreenOptions } from "../../../native/StackHeader";
+import { BotChatBackButton } from "./BotChatBackButton";
 import { BOT_CHAT_EDGE_FADE, BotChatTopFade } from "./BotChatEdgeFade";
 import { BotChatPill } from "./BotChatPill";
 import { BOT_CHAT_TOP_BAR_HEIGHT, BOT_CHAT_TOP_CONTROL_HEIGHT } from "./botChatChrome";
 import { ChromeCapsule } from "./ChromeCapsule";
 
 /**
- * A bot chat's top on an Android phone, as on the iPhone: no bar, only the bot's pill, centered,
- * floating over the messages, which scroll under it into a soft fade. Back and the side panel
- * button sit under the composer (BotChatBar). The open side panel has its own tabs up here, so
- * the pill goes while it is open.
+ * A bot chat's top on an Android phone, on its chat tab, as on the iPhone: no bar, only Back at
+ * the top left, the bot's pill centered and the chat's menu, floating over the messages, which
+ * scroll under them into a soft fade. A panel tab draws its own top row, so these go while one
+ * is open.
  */
 export function BotChatHeader(props: {
   readonly title: string;
   readonly hidden: boolean;
   readonly pill: AppBarTitlePill;
   readonly activityMenu?: AppBarMenu | null;
+  readonly onBack: () => void;
 }) {
   const insets = useSafeAreaInsets();
   const cover = insets.top + BOT_CHAT_TOP_BAR_HEIGHT;
@@ -45,6 +47,9 @@ export function BotChatHeader(props: {
             className="flex-row items-center justify-center"
             style={{ paddingTop: insets.top, height: cover, paddingHorizontal: EDGE }}
           >
+            <View className="absolute" style={{ top: insets.top + CONTROL_TOP, left: EDGE }}>
+              <BotChatBackButton onPress={props.onBack} />
+            </View>
             <BotChatPill {...props.pill} />
             {menu ? (
               <View className="absolute" style={{ top: insets.top + CONTROL_TOP, right: EDGE }}>
@@ -59,7 +64,7 @@ export function BotChatHeader(props: {
 }
 
 const CONTROL_SIZE = BOT_CHAT_TOP_CONTROL_HEIGHT;
-/** The controls' distance from the screen's sides, as the panel's tab strip's ends. */
+/** The controls' distance from the screen's sides, as the panel's top row's ends. */
 const EDGE = 16;
 const CONTROL_TOP = (BOT_CHAT_TOP_BAR_HEIGHT - CONTROL_SIZE) / 2;
 const ROUND_SHAPE = {

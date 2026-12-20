@@ -1,3 +1,5 @@
+import { useGT } from "gt-react-native";
+
 import type { AppBarMenu, AppBarTitlePill } from "../../../components/ui/AppBar.types";
 import { createNativeHeaderMenu } from "../../../components/ui/nativeHeaderMenu.ios";
 import { Toolbar } from "../../../components/ui/Toolbar";
@@ -5,16 +7,18 @@ import { NativeStackScreenOptions } from "../../../native/StackHeader";
 import { BotChatPill } from "./BotChatPill";
 
 /**
- * A bot chat's bar on the phone: only the bot's pill, centered. Back and the side panel button
- * sit under the composer (BotChatBar), where a thumb reaches them. The open side panel takes the
- * whole screen above the composer, so the bar goes while it is open.
+ * A bot chat's bar on the phone, on its chat tab: Back to the list at the top left, the bot's
+ * pill centered and the chat's menu. A panel tab draws its own top row, so the bar goes while
+ * one is open.
  */
 export function BotChatHeader(props: {
   readonly title: string;
   readonly hidden: boolean;
   readonly pill: AppBarTitlePill;
   readonly activityMenu?: AppBarMenu | null;
+  readonly onBack: () => void;
 }) {
+  const gt = useGT();
   const { pill } = props;
   const title = <BotChatPill {...pill} />;
   return (
@@ -30,6 +34,16 @@ export function BotChatHeader(props: {
           headerTitle: () => title,
         }}
       />
+      {props.hidden ? null : (
+        <Toolbar placement="left">
+          <Toolbar.Button
+            accessibilityLabel={gt`Back to the list`}
+            icon="chevron.left"
+            onPress={props.onBack}
+            separateBackground
+          />
+        </Toolbar>
+      )}
       {props.activityMenu && !props.hidden ? (
         <Toolbar placement="right">{createNativeHeaderMenu(props.activityMenu)}</Toolbar>
       ) : null}

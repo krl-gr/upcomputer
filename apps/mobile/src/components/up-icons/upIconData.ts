@@ -4,6 +4,7 @@
  * `*-fill`, `*-inset` and `filter-lines` are drawn here: filled variants and the three narrowing
  * lines, for the SF Symbols Android shows in their place.
  * `paperclip` is Tabler's (MIT, already in the app), scaled to this grid.
+ * `square-check` is drawn here too: `circle-check`'s mark in a square, a task's own tab.
  */
 export type UpIconElement =
   | { readonly kind: "path"; readonly d: string; readonly fill?: true }
@@ -1202,6 +1203,12 @@ export const UP_ICONS = {
       { kind: "circle", cx: 6, cy: 6.5, r: 0.66, fill: true },
       { kind: "circle", cx: 10, cy: 6.5, r: 0.66, fill: true },
       { kind: "path", d: "M5.25 9.5 C6 10.75 7 11.25 8 11.25 C9 11.25 10 10.75 10.75 9.5" },
+    ],
+  },
+  "square-check": {
+    elements: [
+      { kind: "rect", x: 2.25, y: 2.25, width: 11.5, height: 11.5, rx: 2.5 },
+      { kind: "path", d: "M5.25 8.25 L7.25 10.25 L10.75 6.25" },
     ],
   },
   star: {

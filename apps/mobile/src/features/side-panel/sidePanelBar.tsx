@@ -15,7 +15,6 @@ import {
   type ReactNode,
 } from "react";
 import {
-  Platform,
   Pressable,
   View,
   type StyleProp,
@@ -30,7 +29,6 @@ import { SearchField } from "../../components/ui/SearchField";
 import { UpIcon, type UpIconName } from "../../components/up-icons/UpIcon";
 import { upBarIcon } from "../../components/up-icons/upBarIcons";
 import { GlassCapsule } from "./GlassBarButton";
-import { ChromeCapsule } from "../bots/chat/ChromeCapsule";
 import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
 import { WorkspaceSlotOptionsContext } from "../../native/v5-workspace-context";
 
@@ -110,7 +108,7 @@ const LeadingContext = createContext<((leading: ReactNode) => void) | null>(null
 
 /**
  * A view's own toolbar row, such as the terminal's Attach output and keyboard buttons, which in
- * the phone bot chat's panel moves into the header row under the tabs: the view's content then
+ * the phone bot chat's panel moves into the top row beside Back: the view's content then
  * reaches down to the composer's edge instead of stopping above a row of its own. In place
  * everywhere else.
  */
@@ -132,14 +130,16 @@ export function SidePanelLeading(props: {
   return <View className={props.className}>{props.children}</View>;
 }
 
-/** The panel's one header row: `leading` (the view select), the view's actions, `trailing`. */
+/**
+ * The panel's one header row: `back` (the phone bot chat's Back), `leading` (the view select),
+ * the view's actions, `trailing`.
+ */
 export function SidePanelHeaderRow(props: {
   readonly store: SidePanelBarStore;
   readonly viewKey: string | null;
+  readonly back?: ReactNode;
   readonly leading: ReactNode;
   readonly trailing: ReactNode;
-  /** Draws nothing for a view without actions, where the row is not the panel's header. */
-  readonly hideEmpty?: boolean;
   readonly style?: StyleProp<ViewStyle>;
 }) {
   const gt = useGT();
@@ -161,10 +161,10 @@ export function SidePanelHeaderRow(props: {
     search.onChange(text ?? "");
   };
 
-  if (props.hideEmpty && items.length === 0 && search === null && leading === null) return null;
   return (
     <View className="pb-2 pl-4 pr-4" style={props.style}>
       <View className="flex-row items-center gap-2">
+        {props.back}
         <View className="min-w-0 flex-1 flex-row items-center">{leading}</View>
         {search ? (
           <BarButton
@@ -198,43 +198,6 @@ export function SidePanelHeaderRow(props: {
   );
 }
 
-/**
- * A view's actions as one glass capsule that floats over the view's content, for a panel
- * that has no header row: the bot chat's layer on the phone, where tabs take the top.
- */
-export function SidePanelFloatingBar(props: {
-  readonly store: SidePanelBarStore;
-  readonly viewKey: string;
-}) {
-  const bars = useSyncExternalStore(props.store.subscribe, props.store.getSnapshot);
-  const options = bars.get(props.viewKey) as ViewBarOptions | undefined;
-  const items = options?.unstable_headerRightItems?.({ canGoBack: false }) ?? [];
-  if (items.length === 0) return null;
-  const buttons = items.map((item, index) => (
-    // oxlint-disable-next-line react/no-array-index-key -- header items carry no id; a view's bar lists them in a fixed order
-    <BarItem key={`${item.type}:${index}`} item={item} itemKey={String(index)} bare />
-  ));
-  return (
-    <ChromeCapsule
-      style={FLOATING_BAR_SHAPE}
-      fallbackClassName="border border-border bg-sheet-solid"
-    >
-      {buttons}
-    </ChromeCapsule>
-  );
-}
-
-// On Android, the bar under the bot chat's composer's height.
-export const SIDE_PANEL_FLOATING_BAR_HEIGHT = Platform.OS === "android" ? 52 : 44;
-
-const FLOATING_BAR_SHAPE = {
-  height: SIDE_PANEL_FLOATING_BAR_HEIGHT,
-  borderRadius: SIDE_PANEL_FLOATING_BAR_HEIGHT / 2,
-  flexDirection: "row",
-  alignItems: "center",
-  paddingHorizontal: Platform.OS === "android" ? 8 : 6,
-} as const;
-
 /** A view's search: the bar's search field or, in compact width, the mail search toolbar. */
 function searchOf(options: ViewBarOptions | undefined) {
   const field = options?.headerSearchBarOptions;
@@ -254,13 +217,8 @@ function searchOf(options: ViewBarOptions | undefined) {
   return null;
 }
 
-function BarItem(props: {
-  readonly item: NativeStackHeaderItem;
-  readonly itemKey: string;
-  /** Inside a capsule shared with other items: no glass of its own. */
-  readonly bare?: boolean;
-}) {
-  const { item, bare } = props;
+function BarItem(props: { readonly item: NativeStackHeaderItem; readonly itemKey: string }) {
+  const { item } = props;
   switch (item.type) {
     case "button":
       return (
@@ -270,12 +228,11 @@ function BarItem(props: {
           tintColor={item.tintColor}
           disabled={item.disabled}
           onPress={item.onPress}
-          bare={bare}
         />
       );
     case "menu": {
       const label = item.accessibilityLabel ?? item.label ?? item.menu.title ?? "";
-      if (item.disabled) return <BarButton label={label} icon={item.icon} disabled bare={bare} />;
+      if (item.disabled) return <BarButton label={label} icon={item.icon} disabled />;
       const handlers = new Map<string, () => void>();
       const actions = menuActions(item.menu.items, props.itemKey, handlers);
       return (
@@ -287,9 +244,9 @@ function BarItem(props: {
           actions={actions}
           onPressAction={({ nativeEvent }) => handlers.get(nativeEvent.event)?.()}
         >
-          <BarShape bare={bare}>
+          <GlassCapsule>
             <BarIcon icon={item.icon} label={label} tintColor={item.tintColor} />
-          </BarShape>
+          </GlassCapsule>
         </Menu>
       );
     }
@@ -306,7 +263,6 @@ function BarButton(props: {
   readonly tintColor?: unknown;
   readonly disabled?: boolean;
   readonly onPress?: () => void;
-  readonly bare?: boolean | undefined;
 }) {
   return (
     <Pressable
@@ -320,24 +276,10 @@ function BarButton(props: {
       className="active:opacity-60"
       style={props.disabled ? { opacity: 0.4 } : undefined}
     >
-      <BarShape bare={props.bare}>
+      <GlassCapsule>
         <BarIcon icon={props.icon} label={props.label} tintColor={props.tintColor} />
-      </BarShape>
+      </GlassCapsule>
     </Pressable>
-  );
-}
-
-// In points: Android's 48dp touch target, iOS's 44pt, each a little wider in the capsule.
-const BARE_SHAPE =
-  Platform.OS === "android" ? { height: 48, width: 56 } : { height: 44, width: 52 };
-
-function BarShape(props: { readonly bare?: boolean | undefined; readonly children: ReactNode }) {
-  return props.bare ? (
-    <View className="items-center justify-center" style={BARE_SHAPE}>
-      {props.children}
-    </View>
-  ) : (
-    <GlassCapsule>{props.children}</GlassCapsule>
   );
 }
 

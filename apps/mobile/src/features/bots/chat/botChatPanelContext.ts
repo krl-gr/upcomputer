@@ -1,15 +1,32 @@
-import { createContext, use } from "react";
+import { createContext, use, type ReactNode } from "react";
 import type { SharedValue } from "react-native-reanimated";
 
+import type { BotChatMenuRow } from "./botChatChrome";
+
 /**
- * Set inside the phone's bot chat panel layer, which fills the screen: the composer and the bar
- * float over its bottom edge, and cover this much of it.
+ * Set inside the phone's bot chat panel layer, which fills the screen: the composer and the tab
+ * row float over its bottom edge, and cover this much of it.
  */
 export const BotChatPanelContext = createContext<{
   readonly composerHeight: SharedValue<number>;
   /** The same height for layout, such as a list's bottom inset. */
   readonly composerInset: number;
+  /** A panel tab is on screen; false while the chat is. */
+  readonly shown: boolean;
+  /** The panel's views may mount: it is shown, or the chat has settled since it opened. */
+  readonly warm: boolean;
 } | null>(null);
+
+/**
+ * The panel's Back button, for a view that draws its own top row in the panel, such as the
+ * browser's address bar: it leads that row with Back instead of its own close button.
+ */
+export const BotChatPanelBackContext = createContext<ReactNode>(null);
+
+/** Back for the browser bar to lead with, inside the phone bot chat's panel; null elsewhere. */
+export function useBotChatPanelBack() {
+  return use(BotChatPanelBackContext);
+}
 
 /**
  * Inside the phone bot chat's panel, which Android keeps mounted, hidden and out of focus while
@@ -46,3 +63,11 @@ export function useBotChatFloatingControls() {
       }
     : { hiddenStyle: undefined, height: "h-11", circle: "h-11 w-11 android:h-11 android:w-11" };
 }
+
+/**
+ * Set around each of the phone bot chat panel's tabs: a view hands it the rows its tab's menu
+ * shows before Close, such as the Tasks list's New task and Filter, instead of drawing them.
+ */
+export const BotChatTabActionsContext = createContext<
+  ((rows: ReadonlyArray<BotChatMenuRow> | null) => void) | null
+>(null);
