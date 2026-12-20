@@ -1056,7 +1056,8 @@ function ThreadTerminal(props: {
                   {hasNativeTerminalSurface() ? (
                     <Button label={gt`Attach output`} tone="text" onPress={requestCapture} />
                   ) : null}
-                  <View className="flex-1" />
+                  {/* Up.computer: in the bot chat's header row a spacer would push out the title. */}
+                  {inBotChatPanel ? null : <View className="flex-1" />}
                   <IconButton
                     accessibilityLabel={gt`Show keyboard`}
                     disabled={!canOperateTerminal}
