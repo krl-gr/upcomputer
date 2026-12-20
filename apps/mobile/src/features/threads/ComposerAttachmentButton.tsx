@@ -5,6 +5,7 @@ import { Pressable } from "react-native";
 
 import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
 import { SymbolView } from "../../components/ui/AppSymbol";
+import { BotChatAttachmentIcon } from "../bots/chat/BotChatAttachmentIcon";
 import { Menu } from "../../components/ui/Menu";
 import type { ComposerMediaSource } from "../../lib/composerImages";
 import { useComposerCamera } from "./ComposerCamera";
@@ -17,7 +18,7 @@ const FILES_MENU_ACTION: MenuAction = { id: "files", title: msg("Choose Files"),
 
 export function ComposerAttachmentButton(props: {
   readonly disabled?: boolean;
-  readonly size?: "regular" | "large";
+  readonly size?: "regular" | "large" | "roomy"; // Up.computer: "roomy" is a phone bot chat's
   readonly supportsFiles?: boolean;
   readonly children?: ReactNode;
   readonly onPickMedia: (source: ComposerMediaSource) => Promise<void>;
@@ -34,15 +35,20 @@ export function ComposerAttachmentButton(props: {
       accessibilityRole="button"
       accessibilityState={{ disabled: props.disabled }}
       className="size-[44px] shrink-0 items-center justify-center rounded-full active:opacity-70 disabled:opacity-50"
+      style={props.size === "roomy" ? { marginRight: 6 } : undefined}
       disabled={props.disabled}
     >
-      <SymbolView
-        name="plus"
-        size={Math.round((props.size === "large" ? 26 : 20) * scale)}
-        weight="regular"
-        tintColorClassName="accent-icon"
-        type="monochrome"
-      />
+      {props.size === "roomy" ? (
+        <BotChatAttachmentIcon />
+      ) : (
+        <SymbolView
+          name="plus"
+          size={Math.round((props.size === "large" ? 26 : 20) * scale)}
+          weight="regular"
+          tintColorClassName="accent-icon"
+          type="monochrome"
+        />
+      )}
     </Pressable>
   );
 

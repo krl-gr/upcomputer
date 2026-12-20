@@ -9,6 +9,8 @@ export interface SidePanelNavigationHandlers {
   readonly leave: (then: () => void) => void;
   /** A screen replacing itself, such as Terminal switching shells. True when the tab took it. */
   readonly replace?: (name: string, params: unknown) => boolean;
+  /** A row opening a page the tab shows in place, such as a task's details. True when it did. */
+  readonly open?: (name: string, params: unknown) => boolean;
 }
 
 interface NavigationAction {
@@ -17,6 +19,7 @@ interface NavigationAction {
 }
 
 const BACK_ACTIONS = new Set(["GO_BACK", "POP", "POP_TO_TOP"]);
+const OPEN_ACTIONS = new Set(["PUSH", "NAVIGATE"]);
 
 function isNavigationAction(value: unknown): value is NavigationAction {
   return typeof value === "object" && value !== null && "type" in value;
@@ -49,6 +52,10 @@ export function sidePanelNavigation<Navigation extends object>(
           return () => undefined;
         case "navigate":
         case "push":
+          return (name: unknown, params?: unknown) => {
+            if (typeof name === "string" && handlers.open?.(name, params)) return;
+            forward(key)(name, params);
+          };
         case "popTo":
         case "navigateDeprecated":
           return forward(key);
@@ -61,6 +68,12 @@ export function sidePanelNavigation<Navigation extends object>(
           return (action: unknown) => {
             if (isNavigationAction(action)) {
               if (BACK_ACTIONS.has(action.type)) return handlers.close();
+              if (
+                OPEN_ACTIONS.has(action.type) &&
+                action.payload?.name !== undefined &&
+                handlers.open?.(action.payload.name, action.payload.params)
+              )
+                return;
               if (
                 action.type === "REPLACE" &&
                 action.payload?.name !== undefined &&

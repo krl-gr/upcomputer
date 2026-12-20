@@ -16,6 +16,9 @@ vi.mock("react-native", () => ({
 vi.mock("../../components/ui/ScreenContent", () => ({
   ScreenContent: ({ children }: { children: ReactNode }) => children,
 }));
+vi.mock("../bots/chat/BotChatScreenBody", () => ({
+  BotChatScreenBody: ({ children }: { children: ReactNode }) => children,
+}));
 vi.mock("./ThreadDetailScreen", () => ({
   ThreadDetailScreen: (props: Record<string, unknown>) => {
     screen.renders += 1;

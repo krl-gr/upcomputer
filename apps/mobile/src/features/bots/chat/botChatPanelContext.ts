@@ -1,0 +1,62 @@
+import { createContext, use } from "react";
+import type { SharedValue } from "react-native-reanimated";
+
+import type { BotChatMenuRow } from "./botChatChrome";
+
+/**
+ * Set inside the phone's bot chat panel layer, which fills the screen: the composer and the tab
+ * row float over its bottom edge, and cover this much of it.
+ */
+export const BotChatPanelContext = createContext<{
+  readonly composerHeight: SharedValue<number>;
+  /** The same height for layout, such as a list's bottom inset. */
+  readonly composerInset: number;
+  /** A panel tab is on screen; false while the chat is. */
+  readonly shown: boolean;
+  /** The panel's views may mount: it is shown, or the chat has settled since it opened. */
+  readonly warm: boolean;
+} | null>(null);
+
+/**
+ * Inside the phone bot chat's panel, which Android keeps mounted, hidden and out of focus while
+ * closed: a view there stays mounted out of focus, as on a screen the navigator covers, so it
+ * opens again as it was instead of loading from blank.
+ */
+export function useInBotChatPanel() {
+  return use(BotChatPanelContext) !== null;
+}
+
+/**
+ * Set around a phone bot chat's screen, where the chat's floating controls (the working pill and
+ * Scroll to end) are as roomy as its composer and hide while the side panel is open over them.
+ * Null everywhere else, and inside the panel.
+ */
+export const BotChatScreenContext = createContext<{ readonly panelOpen: boolean } | null>(null);
+
+/** Hides the chat's floating controls in the frame the panel opens, without their fade out. */
+const HIDDEN_CONTROLS = { display: "none" } as const;
+
+/**
+ * The size classes of the chat's floating controls: as tall as the bot chat's bar on the phone,
+ * upstream's 44pt elsewhere. `hiddenStyle` while the side panel is open over them: they stay
+ * mounted, as unmounting them would play their fade out over the opening panel.
+ */
+export function useBotChatFloatingControls() {
+  const botChat = use(BotChatScreenContext);
+  return botChat
+    ? // 52 exactly: Metro's rem polyfill (14) makes a spacing step 3.5, so h-13 would be 45.5.
+      {
+        hiddenStyle: botChat.panelOpen ? HIDDEN_CONTROLS : undefined,
+        height: "h-[52px]",
+        circle: "h-[52px] w-[52px]",
+      }
+    : { hiddenStyle: undefined, height: "h-11", circle: "h-11 w-11 android:h-11 android:w-11" };
+}
+
+/**
+ * Set around each of the phone bot chat panel's tabs: a view hands it the rows its tab's menu
+ * shows before Close, such as the Tasks list's New task and Filter, instead of drawing them.
+ */
+export const BotChatTabActionsContext = createContext<
+  ((rows: ReadonlyArray<BotChatMenuRow> | null) => void) | null
+>(null);

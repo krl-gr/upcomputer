@@ -288,7 +288,8 @@ export function ComposerToolbarScroller(props: {
 }
 
 export function ComposerActionButton(props: {
-  readonly size?: "regular" | "large";
+  /** Up.computer: "roomy" is a phone bot chat's: a 40pt circle in the desktop Send's colours. */
+  readonly size?: "regular" | "large" | "roomy";
   readonly accessibilityLabel: string;
   readonly disabled?: boolean;
   readonly icon: ComponentProps<typeof SymbolView>["name"];
@@ -301,8 +302,10 @@ export function ComposerActionButton(props: {
   readonly onTouchStart?: PressableProps["onTouchStart"];
 }) {
   const { scale, smallIconSize } = useAndroidControlSizing();
-  const circleSize = Math.round((props.size === "large" ? 44 : 30) * scale);
-  const fadeIcon = props.disabled === true && props.variant !== "danger";
+  const roomy = props.size === "roomy";
+  const circleSize = Math.round((props.size === "large" ? 44 : roomy ? 40 : 30) * scale);
+  // A roomy button's disabled arrow is the muted grey, as on desktop, not a faded foreground.
+  const fadeIcon = props.disabled === true && props.variant !== "danger" && !roomy;
   return (
     <Pressable
       accessibilityLabel={props.accessibilityLabel}
@@ -334,13 +337,15 @@ export function ComposerActionButton(props: {
         >
           <SymbolView
             name={props.icon}
-            size={props.size === "large" ? Math.round(20 * scale) : smallIconSize}
+            size={props.size === "large" || roomy ? Math.round(20 * scale) : smallIconSize}
             weight="semibold"
             tintColorClassName={
               props.variant === "danger"
                 ? "accent-danger-foreground"
                 : props.disabled
-                  ? "accent-foreground"
+                  ? roomy
+                    ? "accent-foreground-muted"
+                    : "accent-foreground"
                   : "accent-primary-foreground"
             }
             type="monochrome"

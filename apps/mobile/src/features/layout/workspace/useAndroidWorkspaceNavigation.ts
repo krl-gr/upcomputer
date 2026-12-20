@@ -12,18 +12,20 @@ export function useWorkspaceBackNavigation() {
   };
 }
 
-export function useAndroidWorkspaceBack() {
+/** `enabled: false` leaves system Back to an outer handler, such as the bot chat's side panel. */
+export function useAndroidWorkspaceBack(options?: { readonly enabled?: boolean }) {
   const goBack = useWorkspaceBackNavigation();
+  const enabled = options?.enabled ?? true;
   useFocusEffect(
     useCallback(() => {
-      if (Platform.OS !== "android") return;
+      if (Platform.OS !== "android" || !enabled) return;
       const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
         if (Keyboard.isVisible()) Keyboard.dismiss();
         else goBack();
         return true;
       });
       return () => subscription.remove();
-    }, [goBack]),
+    }, [enabled, goBack]),
   );
   return goBack;
 }

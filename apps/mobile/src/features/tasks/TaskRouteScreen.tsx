@@ -10,7 +10,7 @@ import {
   type TaskUpdateInput,
 } from "@t3tools/tasks-contracts/v1";
 import { msg, useGT, useMessages, type Msg } from "gt-react-native";
-import { useRef, useState } from "react";
+import { use, useEffect, useEffectEvent, useRef, useState } from "react";
 import { Platform, Pressable, View, type ScrollViewInstance } from "react-native";
 
 import { ProjectFavicon } from "../../components/ProjectFavicon";
@@ -22,6 +22,7 @@ import { EmptyState } from "../../components/ui/EmptyState";
 import { Menu } from "../../components/ui/Menu";
 import { RefreshControl } from "../../components/ui/RefreshControl";
 import { ScreenContent } from "../../components/ui/ScreenContent";
+import { useContentBottomInset, useContentTopInset } from "../../components/ui/useBarInset";
 import { UpIcon } from "../../components/up-icons/UpIcon";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
 import type { MessageResolver } from "../../i18n/messages";
@@ -47,6 +48,7 @@ import { taskStatusChoices } from "./taskListState";
 import { taskStatusTone } from "./taskPresentation";
 import { TaskTagChip } from "./TaskTagChip";
 import { readTasksClient, useTasksAccess } from "./tasksRpc";
+import { TaskTabContext } from "./taskTabs";
 import { useTaskRuns } from "./useTaskRuns";
 import { useTaskDetail, useTaskWorkflow } from "./useTasks";
 
@@ -99,7 +101,9 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
   const gt = useGT();
   const locale = useFormattingLocale();
   const navigation = useNavigation();
-  const returnToList = useAndroidWorkspaceBack();
+  const tab = use(TaskTabContext);
+  // Up.computer: in the bot chat's side panel, system Back closes the panel, not this tab.
+  const returnToList = useAndroidWorkspaceBack({ enabled: tab === null });
   const { layout } = useAdaptiveWorkspaceLayout();
   const environmentId = EnvironmentId.make(params.environmentId);
   const taskId = TaskId.make(params.taskId);
@@ -117,6 +121,16 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
   );
   const [refreshing, setRefreshing] = useState(false);
   const [busyField, setBusyField] = useState<string | null>(null);
+  // A task's own tab in the side panel: no bar, and the tab shows the title.
+  const contentTopInset = useContentTopInset();
+  const contentBottomInset = useContentBottomInset();
+  const tabInsets = tab ? { top: contentTopInset, bottom: contentBottomInset } : undefined;
+  const tabTitle = task?.title;
+  const reportTabTitle = useEffectEvent((title: string) => tab?.onTitle(title));
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the tab strip reads a task tab's title from the side panel's store, outside this page
+  useEffect(() => {
+    if (tabTitle !== undefined) reportTabTitle(tabTitle);
+  }, [tabTitle]);
   const canEdit = connected && access?.canMutateTasks === true && task !== null;
   const archived = task?.archivedAt != null;
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -184,62 +198,67 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
         ? taskStatusChoices(workflow.version, task.status)
         : [];
 
+  const archiveLabel = archived
+    ? gt({ context: "button that unarchives a task" })`Unarchive`
+    : gt({ context: "button that archives a task" })`Archive`;
+  const moreItems = [
+    ...(latestRun
+      ? [
+          {
+            id: "transcript",
+            title: gt`Open worker transcript`,
+            icon: "text.bubble",
+            onPress: () => openThread(latestRun.threadId),
+          },
+        ]
+      : []),
+    // The desktop's header action: Archive, or Unarchive for an archived task. A task's own
+    // tab has it as a button beside the menu.
+    ...(canEdit && !tab
+      ? [
+          {
+            id: "archive",
+            title: archiveLabel,
+            icon: archived ? "tray.and.arrow.up" : "archivebox",
+            disabled: busyField !== null,
+            onPress: () => void setArchived(!archived),
+          },
+        ]
+      : []),
+    {
+      id: "copy-id",
+      title: gt`Copy task ID`,
+      icon: "doc.on.doc",
+      onPress: () => copyTextWithHaptic(String(taskId)),
+    },
+    {
+      id: "refresh",
+      title: gt`Refresh`,
+      icon: "arrow.clockwise",
+      onPress: () => void refresh(),
+    },
+  ];
+
   return (
     <View className="flex-1 bg-screen">
-      <AppBar
-        title={task?.title ?? params.title ?? gt`Task`}
-        hideTitle={Platform.OS !== "android" || !titleUnderBar}
-        onBack={layout.usesSplitView ? undefined : returnToList}
-        menus={[
-          {
-            title: gt`More actions`,
-            icon: "up.more-horizontal",
-            items: [
-              ...(latestRun
-                ? [
-                    {
-                      id: "transcript",
-                      title: gt`Open worker transcript`,
-                      icon: "text.bubble",
-                      onPress: () => openThread(latestRun.threadId),
-                    },
-                  ]
-                : []),
-              // The desktop's header action: Archive, or Unarchive for an archived task.
-              ...(canEdit
-                ? [
-                    {
-                      id: "archive",
-                      title: archived
-                        ? gt({ context: "button that unarchives a task" })`Unarchive`
-                        : gt({ context: "button that archives a task" })`Archive`,
-                      icon: archived ? "tray.and.arrow.up" : "archivebox",
-                      disabled: busyField !== null,
-                      onPress: () => void setArchived(!archived),
-                    },
-                  ]
-                : []),
-              {
-                id: "copy-id",
-                title: gt`Copy task ID`,
-                icon: "doc.on.doc",
-                onPress: () => copyTextWithHaptic(String(taskId)),
-              },
-              {
-                id: "refresh",
-                title: gt`Refresh`,
-                icon: "arrow.clockwise",
-                onPress: () => void refresh(),
-              },
-            ],
-          },
-        ]}
-      />
+      {tab ? null : (
+        <AppBar
+          title={task?.title ?? params.title ?? gt`Task`}
+          hideTitle={Platform.OS !== "android" || !titleUnderBar}
+          onBack={layout.usesSplitView ? undefined : returnToList}
+          menus={[{ title: gt`More actions`, icon: "up.more-horizontal", items: moreItems }]}
+        />
+      )}
       <ScreenContent>
         <NativeScrollView
           ref={scrollRef}
           className="flex-1"
-          contentInsetAdjustmentBehavior="automatic"
+          // A tab's insets are the panel's floating controls, which UIKit's safe area doesn't know.
+          contentInsetAdjustmentBehavior={tabInsets ? "never" : "automatic"}
+          contentInset={tabInsets}
+          contentOffset={tabInsets && { x: 0, y: -tabInsets.top }}
+          scrollIndicatorInsets={tabInsets}
+          automaticallyAdjustsScrollIndicatorInsets={tabInsets === undefined}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets
           scrollEventThrottle={Platform.OS === "android" ? 32 : undefined}
@@ -260,7 +279,12 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
               }}
             />
           }
-          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 40 }}
+          // Android has no content inset: a tab pads clear of the panel's controls instead.
+          contentContainerStyle={{
+            paddingHorizontal: 16,
+            paddingTop: 12 + (Platform.OS === "android" ? (tabInsets?.top ?? 0) : 0),
+            paddingBottom: 40 + (Platform.OS === "android" ? (tabInsets?.bottom ?? 0) : 0),
+          }}
         >
           {task === null ? (
             detail.status === "loading" || (!connected && detail.status !== "error") ? (
@@ -306,6 +330,7 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
                 <TaskTitleField
                   key={`${task.id}:title`}
                   value={task.title}
+                  tab={tab !== null}
                   canEdit={canEdit}
                   onSave={(title) => updateTask("title", { title })}
                 />
@@ -422,6 +447,14 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
                       <DetailValue>{formatDateTime(task.notBefore, locale)}</DetailValue>
                     </DetailRow>
                   ) : null}
+                  {tab ? (
+                    <TaskTabActionsRow
+                      items={moreItems}
+                      archiveLabel={canEdit ? archiveLabel : null}
+                      archiveDisabled={busyField !== null}
+                      onArchive={() => void setArchived(!archived)}
+                    />
+                  ) : null}
                 </GroupedCard>
                 {workflow.error && task.audience !== "person" ? (
                   <Text selectable className="px-4 pt-2 text-xs text-foreground-muted">
@@ -456,6 +489,52 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
           )}
         </NativeScrollView>
       </ScreenContent>
+    </View>
+  );
+}
+
+/**
+ * The last Details row of a task's own tab, which has no bar: the "..." menu, then Archive.
+ */
+function TaskTabActionsRow(props: {
+  readonly items: ReadonlyArray<{
+    readonly id: string;
+    readonly title: string;
+    readonly icon: string;
+    readonly onPress: () => void;
+  }>;
+  /** Null where the task can't be changed. */
+  readonly archiveLabel: string | null;
+  readonly archiveDisabled: boolean;
+  readonly onArchive: () => void;
+}) {
+  const gt = useGT();
+  return (
+    <View className="min-h-11 flex-row items-center justify-end gap-1 px-2">
+      <Menu
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel={gt`More actions`}
+        actions={props.items.map((item) => ({ id: item.id, title: item.title, image: item.icon }))}
+        onPressAction={({ nativeEvent }) =>
+          props.items.find((item) => item.id === nativeEvent.event)?.onPress()
+        }
+      >
+        <View className="h-11 w-11 items-center justify-center">
+          <UpIcon name="more-horizontal" size={20} tintColorClassName="accent-icon-muted" />
+        </View>
+      </Menu>
+      {props.archiveLabel === null ? null : (
+        <Pressable
+          accessibilityRole="button"
+          disabled={props.archiveDisabled}
+          onPress={props.onArchive}
+          hitSlop={4}
+          className="h-11 justify-center px-2 active:opacity-60"
+        >
+          <Text className="text-base text-foreground-muted">{props.archiveLabel}</Text>
+        </Pressable>
+      )}
     </View>
   );
 }

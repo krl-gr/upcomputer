@@ -23,6 +23,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useReduceMotionEnabled } from "../../lib/appState";
 import { useContentTopInset, useSheetContentBottomInset } from "../../components/ui/useBarInset";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
+import { useAndroidContentUnderBarsPadding } from "../bots/chat/contentUnderBarsPadding";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";
@@ -505,6 +506,7 @@ export function ReviewSheet(props: ReviewSheetProps) {
   const { selectedThreadCwd } = useSelectedThreadWorktree();
   const topContentInset = useContentTopInset();
   const bottomContentInset = useSheetContentBottomInset();
+  const androidPadding = useAndroidContentUnderBarsPadding(); // Up.computer
 
   const {
     error,
@@ -920,11 +922,12 @@ export function ReviewSheet(props: ReviewSheetProps) {
           ) : (
             <ScrollView
               key={fallbackScrollViewKey}
-              contentContainerStyle={
+              contentContainerStyle={[
                 parsedDiff.kind === "empty" || !selectedSection
                   ? contentStatusContainerStyle
-                  : undefined
-              }
+                  : undefined,
+                androidPadding,
+              ]}
               contentInsetAdjustmentBehavior="never"
               contentInset={{ top: topContentInset, bottom: effectiveBottomContentInset }}
               contentOffset={{ x: 0, y: -topContentInset }}

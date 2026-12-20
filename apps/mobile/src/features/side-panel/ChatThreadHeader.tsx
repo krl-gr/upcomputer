@@ -5,8 +5,11 @@ import { Platform } from "react-native";
 
 import type { AppBarMenu, AppBarTitlePill } from "../../components/ui/AppBar.types";
 import { useThreadBot } from "../bots/botsData";
+import { BotChatHeader } from "../bots/chat/BotChatHeader";
+import { useBotChatChrome, useBotChatPanelOpen } from "../bots/chat/botChatChrome";
 import { BotCharacter } from "../bots/character/BotCharacter";
 import { ThreadHeader } from "../threads/ThreadHeader";
+import { useWorkspaceBackNavigation } from "../layout/workspace/useAndroidWorkspaceNavigation";
 import { openSidePanelSurface, updateSidePanel, useSidePanel } from "./sidePanelState";
 import {
   useSidePanelEntries,
@@ -26,6 +29,21 @@ export function ChatThreadHeader(
   const { sidePanel, ...headerProps } = props;
   const bot = useThreadBotPill(sidePanel.thread);
   const panelMenu = useSidePanelMenu(sidePanel, props.onOpenSidePanel);
+  // On the phone a bot chat keeps its tabs under its composer.
+  const underComposer = useBotChatChrome(sidePanel.thread.environmentId, sidePanel.thread.id);
+  const panelOpen = useBotChatPanelOpen(underComposer?.threadKey ?? "");
+  const leave = useWorkspaceBackNavigation();
+  if (bot && underComposer) {
+    return (
+      <BotChatHeader
+        title={props.title}
+        pill={bot}
+        hidden={panelOpen}
+        activityMenu={props.activityMenu}
+        onBack={leave}
+      />
+    );
+  }
   return <ThreadHeader {...headerProps} bot={bot} panelMenu={panelMenu} />;
 }
 

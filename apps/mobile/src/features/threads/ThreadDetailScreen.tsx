@@ -239,6 +239,7 @@ import {
   USER_INPUT_TOGGLE_DURATION_MS,
 } from "./pendingUserInputLayout";
 import { useComposerBottomInset } from "../../components/ComposerSurface";
+import { BotChatBar, BotChatPanelLayer, useBotChatChrome } from "../bots/chat/threadDetail";
 import {
   COMPOSER_COLLAPSED_CHROME,
   ThreadComposer,
@@ -692,7 +693,9 @@ function ThreadDetailBody(
   const [sendingWithKeyboard, setSendingWithKeyboard] = useState(false);
   if (sendingWithKeyboard && !isKeyboardVisible) setSendingWithKeyboard(false);
   const hasSidebarTabBar = useSidebarWorkspaceTabs() === "picker";
-  const composerBottomInset = useComposerBottomInset();
+  // Up.computer: a bot chat on the phone keeps Back, chat and side panel under its composer.
+  const botChat = useBotChatChrome(props.environmentId, props.selectedThread.id);
+  const composerBottomInset = useComposerBottomInset() + (botChat?.barInset ?? 0);
   const composerKeyboardOffset = composerBottomInset;
   const contentPresentationKind = props.contentPresentation.kind;
   const interruptThreadTurn = useAtomCommand(threadEnvironment.interruptTurn, {
@@ -1876,10 +1879,19 @@ function ThreadDetailBody(
           threadId={props.selectedThread.id}
           enabled={serverBrowserEnabled}
           top={navigationHeaderHeight + 8}
+          hidden={botChat?.panelOpen === true}
           onOpen={openBrowserPreview}
         />
       ) : null}
 
+      {showContent ? (
+        <BotChatPanelLayer
+          environmentId={props.environmentId}
+          threadId={props.selectedThread.id}
+          composerHeight={contentInsetEndAdjustment}
+          keyboardOffset={composerKeyboardOffset}
+        />
+      ) : null}
       {showContent ? (
         <KeyboardStickyView
           enabled={keyboardStickyEnabled}
@@ -2238,7 +2250,7 @@ function ThreadDetailBody(
                             ? props.activePendingApproval.supportsFeedback
                               ? gt`Send feedback to decline this request`
                               : gt`Send a message to decline and redirect the agent`
-                            : gt`Ask anything`
+                            : (botChat?.placeholder ?? gt`Ask anything`)
                         }
                         contentMaxWidth={contentMaxWidth}
                         draftControls={props.draftMode?.controls(draftViewportHeight)}
@@ -2327,6 +2339,11 @@ function ThreadDetailBody(
           </ComposerPopoverHost>
         </KeyboardStickyView>
       ) : null}
+      <BotChatBar
+        environmentId={props.environmentId}
+        threadId={props.selectedThread.id}
+        composerHeight={contentInsetEndAdjustment}
+      />
       {goalSheetOpen ? (
         <ThreadGoalSheet
           presentation={goalPresentation}

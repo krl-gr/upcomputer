@@ -237,7 +237,12 @@ export function FileTreeBrowser(props: {
       recycleItems
       maintainVisibleContentPosition
       extraData={extraData}
-      contentContainerStyle={{ paddingTop: 8, paddingBottom: 8 + (props.bottomPadding ?? 0) }}
+      // Up.computer: Android has no content inset; these are 0 there unless under floating controls.
+      contentContainerStyle={{
+        paddingTop: 8 + (Platform.OS === "android" ? headerInset : 0),
+        paddingBottom:
+          8 + (props.bottomPadding ?? 0) + (Platform.OS === "android" ? bottomInset : 0),
+      }}
       refreshControl={
         <RefreshControl refreshing={props.isRefreshing} onRefresh={props.onRefresh} />
       }

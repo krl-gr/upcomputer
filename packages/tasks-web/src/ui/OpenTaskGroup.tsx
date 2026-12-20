@@ -1,7 +1,11 @@
 import { useState, type ReactNode } from "react";
 import { useGT } from "gt-react";
 import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
-import type { TaskStatusGroup } from "@t3tools/tasks-client/taskStatusGroups";
+import {
+  OPEN_ALL_CONFIRM_ABOVE as CONFIRM_ABOVE,
+  openAllOfGroup,
+  type TaskStatusGroup,
+} from "@t3tools/tasks-client/taskStatusGroups";
 
 import {
   AlertDialog,
@@ -22,9 +26,6 @@ type GroupTask = {
   readonly title: string;
 };
 
-/** A group with more tasks than this asks before it opens them all. */
-const CONFIRM_ABOVE = 10;
-
 /**
  * "Open all" on a status group in Worker tasks: each of the group's loaded tasks opens as a tab
  * behind the list. A group of more than ten asks first, and so does one whose list has not loaded
@@ -41,9 +42,9 @@ export function useOpenTaskGroup(panelRef: ScopedThreadRef): {
     readonly tasks: readonly TaskTabTarget[];
   } | null>(null);
   const openGroup = (group: TaskStatusGroup<GroupTask>) => {
+    const { total, ask } = openAllOfGroup(group);
     const tasks = group.tasks.map((task) => ({ key: taskKey(task), title: task.title }));
-    const total = Math.max(group.count, tasks.length);
-    if (total > CONFIRM_ABOVE) setAsking({ title: group.title, total, tasks });
+    if (ask) setAsking({ title: group.title, total, tasks });
     else openTaskTabsBehind(panelRef, tasks);
   };
   const confirm = (count: number) => {

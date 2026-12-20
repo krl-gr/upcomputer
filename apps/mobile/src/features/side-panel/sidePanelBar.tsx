@@ -4,8 +4,18 @@ import type {
   NativeStackHeaderItemMenu,
 } from "@react-navigation/native-stack";
 import { useGT } from "gt-react-native";
-import { useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import {
+  createContext,
+  use,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+import {
+  Platform,
   Pressable,
   View,
   type StyleProp,
@@ -20,6 +30,8 @@ import { SearchField } from "../../components/ui/SearchField";
 import { UpIcon, type UpIconName } from "../../components/up-icons/UpIcon";
 import { upBarIcon } from "../../components/up-icons/upBarIcons";
 import { GlassCapsule } from "./GlassBarButton";
+import { SidePanelSearchContext } from "./sidePanelSearch";
+import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
 import { WorkspaceSlotOptionsContext } from "../../native/v5-workspace-context";
 
 type HeaderIcon = Extract<NativeStackHeaderItem, { type: "button" }>["icon"];
@@ -39,9 +51,14 @@ interface ViewBarOptions {
     readonly placeholder?: string;
     readonly onSearchTextChange?: (text: string) => void;
   }>;
+  /** What `SidePanelLeading` lifted out of the view, on the row's left. */
+  readonly leading?: ReactNode;
 }
 
 const NO_ROUTES: ReadonlyMap<string, object> = new Map();
+
+/** A title-only row (Side chat, a task) stays as tall as one with the bar's round buttons. */
+const TITLE_HEIGHT = Platform.OS === "android" ? 48 : 44;
 
 /** The bar options each open view sets, by view, so the panel's header shows the current one's. */
 export function createSidePanelBarStore() {
@@ -81,13 +98,51 @@ export function SidePanelBarSlot(props: {
     }),
     [store, viewKey],
   );
-  return <WorkspaceSlotOptionsContext value={slot}>{props.children}</WorkspaceSlotOptionsContext>;
+  const lift = useMemo(
+    () => (leading: ReactNode) => store.set(viewKey, { leading }),
+    [store, viewKey],
+  );
+  return (
+    <WorkspaceSlotOptionsContext value={slot}>
+      <LeadingContext value={lift}>{props.children}</LeadingContext>
+    </WorkspaceSlotOptionsContext>
+  );
 }
 
-/** The panel's one header row: `leading` (the view select), the view's actions, `trailing`. */
+const LeadingContext = createContext<((leading: ReactNode) => void) | null>(null);
+
+/**
+ * A view's own toolbar row, such as the terminal's Attach output and keyboard buttons, which in
+ * the phone bot chat's panel moves into the top row beside the view's title: the view's content
+ * then reaches down to the composer's edge instead of stopping above a row of its own. In place
+ * everywhere else.
+ */
+export function SidePanelLeading(props: {
+  readonly className?: string;
+  readonly children: ReactNode;
+}) {
+  // The regular panel's header row leads with its view select, so the row stays in place there.
+  const inBotChat = use(BotChatPanelContext) !== null;
+  const slot = use(LeadingContext);
+  const lift = inBotChat ? slot : null;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hands this render's buttons to the panel's header row, which another subtree draws
+  useLayoutEffect(() => {
+    lift?.(props.children);
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- takes the buttons back out of the header row when the view drops them
+  useLayoutEffect(() => (lift ? () => lift(undefined) : undefined), [lift]);
+  if (lift) return null;
+  return <View className={props.className}>{props.children}</View>;
+}
+
+/**
+ * The panel's one header row: `title` (the phone bot chat's view name) or `leading` (the view
+ * select), the view's actions, `trailing`. Beside a title, the view's lifted row joins its actions.
+ */
 export function SidePanelHeaderRow(props: {
   readonly store: SidePanelBarStore;
   readonly viewKey: string | null;
+  readonly title?: string;
   readonly leading: ReactNode;
   readonly trailing: ReactNode;
   readonly style?: StyleProp<ViewStyle>;
@@ -96,7 +151,12 @@ export function SidePanelHeaderRow(props: {
   const bars = useSyncExternalStore(props.store.subscribe, props.store.getSnapshot);
   const options =
     props.viewKey === null ? undefined : (bars.get(props.viewKey) as ViewBarOptions | undefined);
-  const items = options?.unstable_headerRightItems?.({ canGoBack: false }) ?? [];
+  const declared = options?.unstable_headerRightItems?.({ canGoBack: false }) ?? [];
+  // UIKit lists trailing items from the edge inward: the bot chat's row keeps the iPhone's order,
+  // such as Tasks' menu in the corner and + inward.
+  const items =
+    Platform.OS === "ios" && props.title !== undefined ? [...declared].reverse() : declared;
+  const leading = props.leading ?? options?.leading ?? null;
   const search = searchOf(options);
   const [searching, setSearching] = useState<{
     readonly key: string;
@@ -110,24 +170,49 @@ export function SidePanelHeaderRow(props: {
     search.onChange(text ?? "");
   };
 
+  // Android's bot chat row: the view's capsule draws the search button with its own.
+  const searchInCapsule = Platform.OS === "android" && props.title !== undefined;
+  const searchButton = search && {
+    label: searchText === null ? search.placeholder : gt`Close search`,
+    open: searchText !== null,
+    toggle: () => setSearch(searchText === null ? "" : null),
+  };
+
   return (
     <View className="pb-2 pl-4 pr-4" style={props.style}>
       <View className="flex-row items-center gap-2">
-        <View className="min-w-0 flex-1 flex-row items-center">{props.leading}</View>
-        {search ? (
+        {props.title === undefined ? (
+          <View className="min-w-0 flex-1 flex-row items-center">{leading}</View>
+        ) : (
+          <>
+            <View className="min-w-0 flex-1 justify-center" style={{ minHeight: TITLE_HEIGHT }}>
+              <Text
+                accessibilityRole="header"
+                numberOfLines={1}
+                className="pl-1 text-[17px] font-t3-bold text-foreground"
+              >
+                {props.title}
+              </Text>
+            </View>
+            {leading ? <View className="flex-row items-center">{leading}</View> : null}
+          </>
+        )}
+        {searchButton && !searchInCapsule ? (
           <BarButton
-            label={searchText === null ? search.placeholder : gt`Close search`}
+            label={searchButton.label}
             icon={{
               type: "sfSymbol",
-              name: searchText === null ? "magnifyingglass" : "xmark.circle",
+              name: searchButton.open ? "xmark.circle" : "magnifyingglass",
             }}
-            onPress={() => setSearch(searchText === null ? "" : null)}
+            onPress={searchButton.toggle}
           />
         ) : null}
-        {items.map((item, index) => (
-          // oxlint-disable-next-line react/no-array-index-key -- header items carry no id; a view's bar lists them in a fixed order
-          <BarItem key={`${item.type}:${index}`} item={item} itemKey={String(index)} />
-        ))}
+        <SidePanelSearchContext value={searchInCapsule ? searchButton : null}>
+          {items.map((item, index) => (
+            // oxlint-disable-next-line react/no-array-index-key -- header items carry no id; a view's bar lists them in a fixed order
+            <BarItem key={`${item.type}:${index}`} item={item} itemKey={String(index)} />
+          ))}
+        </SidePanelSearchContext>
         {props.trailing}
       </View>
       {searchText !== null && search ? (

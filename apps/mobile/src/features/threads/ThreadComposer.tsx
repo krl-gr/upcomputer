@@ -138,6 +138,7 @@ import { useComposerCommandMenu } from "./use-composer-command-menu";
 import { routeBotMention } from "../bots/botMention";
 import { useBotComposerItems } from "../bots/botComposer";
 import { useThreadBot } from "../bots/botsData";
+import { useRoomyBotComposer } from "../bots/chat/botChatComposer";
 import type { ComposerEnvironmentCandidate } from "@t3tools/client-runtime/composerThreadItems";
 import { offersLinkedEnvironments } from "@t3tools/client-runtime/link-request";
 import {
@@ -247,7 +248,7 @@ const FOLLOW_UP_ACTION_SUBTITLE = {
 } as const;
 
 function SendActionButton(props: {
-  readonly size?: "regular" | "large";
+  readonly size?: "regular" | "large" | "roomy";
   readonly accessibilityLabel: string;
   readonly presentation: ComposerSendPresentation;
   readonly disabled: boolean;
@@ -304,7 +305,13 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
   const composerPanel = materialTheme["--color-composer-panel"];
   const navigation = useNavigation();
   const foregroundColor = useUniwindTheme()["--color-foreground"];
-  const bodyText = useComposerTextRole();
+  // Up.computer: a bot chat's composer on a phone is roomier, as its bar below.
+  const roomy = useRoomyBotComposer(
+    props.environmentId,
+    props.selectedThread.id,
+    useComposerTextRole(),
+  );
+  const bodyText = roomy.text;
   const fallbackInputRef = useRef<ComposerEditorHandle>(null);
   const inputRef = props.editorRef ?? fallbackInputRef;
   const { rowRef, rowHeight } = props;
@@ -927,6 +934,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
       />
     ) : null;
 
+  if (roomy.hidden) return null;
   return (
     <Animated.View
       onLayout={(event) => props.onHeightChange?.(event.nativeEvent.layout.height)}
@@ -934,8 +942,11 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
       style={{
         paddingTop: 6,
         paddingBottom: (props.bottomInset ?? 0) + THREAD_COMPOSER_BOTTOM_GUTTER,
+        // Up.computer: under a bot chat's floating controls the messages scroll on beneath it.
         backgroundColor:
-          Platform.OS === "android" ? themeColorWithAlpha(composerPanel, 1) : undefined,
+          Platform.OS === "android" && !roomy.floats
+            ? themeColorWithAlpha(composerPanel, 1)
+            : undefined,
       }}
     >
       {/* Use a plain View: Reanimated Animated.View drops experimental_backgroundImage on Android. */}
@@ -1029,11 +1040,13 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
 
         <ComposerSurface
           animateLayout={false}
+          raisedStyle={roomy.raisedStyle}
           style={{
             borderRadius: usesLargeControls ? 31 : 27,
             borderCurve: "circular",
             overflow: "hidden",
             paddingVertical: surfacePaddingVertical,
+            ...roomy.surfaceStyle,
           }}
         >
           {showsCommandMenu ? dictationError : null}
@@ -1067,7 +1080,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
           >
             <View className="flex-row items-end">
               <ComposerAttachmentButton
-                size={usesLargeControls ? "large" : "regular"}
+                size={roomy.controlSize ?? (usesLargeControls ? "large" : "regular")}
                 disabled={isEditorLocked}
                 supportsFiles={
                   props.serverConfig?.environment.capabilities.fileAttachments !== undefined
@@ -1290,7 +1303,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                 />
                 {showStopAction && !dictationOwnsSend ? (
                   <ComposerActionButton
-                    size={usesLargeControls ? "large" : "regular"}
+                    size={roomy.controlSize ?? (usesLargeControls ? "large" : "regular")}
                     accessibilityLabel={gt`Stop agent`}
                     icon="stop.fill"
                     variant="danger"
@@ -1300,7 +1313,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                   />
                 ) : showResumeAction && !dictationOwnsSend ? (
                   <ComposerActionButton
-                    size={usesLargeControls ? "large" : "regular"}
+                    size={roomy.controlSize ?? (usesLargeControls ? "large" : "regular")}
                     accessibilityLabel={gt`Resume thread`}
                     icon="play"
                     disabled={!props.canOperateThread || resumingQueue}
@@ -1309,7 +1322,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                   />
                 ) : (
                   <SendActionButton
-                    size={usesLargeControls ? "large" : "regular"}
+                    size={roomy.controlSize ?? (usesLargeControls ? "large" : "regular")}
                     accessibilityLabel={sendBlockedReason ?? sendLabel}
                     presentation={sendPresentation}
                     disabled={!canTapSend}

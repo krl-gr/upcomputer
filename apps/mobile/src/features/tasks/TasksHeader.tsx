@@ -1,11 +1,17 @@
 import { msg, useMessages } from "gt-react-native";
-import type { ReactNode } from "react";
+import { use, useLayoutEffect, type ReactNode } from "react";
 import { Platform } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
+import {
+  appBarMenuItemsFromToolbar,
+  findAppBarMenuItem,
+  menuActionsFromAppBarItems,
+} from "../../components/ui/menuActionItems";
 import { Toolbar } from "../../components/ui/Toolbar";
 import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
 import { useControlTheme } from "../../components/ui/useControlTheme";
+import { BotChatTabActionsContext } from "../bots/chat/botChatPanelContext";
 import { TasksAppBar } from "./TasksAppBar";
 import { trackedPress } from "../observability/uiAnalytics";
 import {
@@ -14,6 +20,8 @@ import {
   useTasksPreferences,
   type TasksView,
 } from "./tasksPreferences";
+
+const TOOLBAR_MENU_TYPES = { menu: Toolbar.Menu, action: Toolbar.MenuAction };
 
 /** The four views, in the desktop's names. */
 const ALL_TASKS_VIEWS: ReadonlyArray<{ readonly view: TasksView; readonly title: string }> = [
@@ -91,6 +99,35 @@ export function TasksToolbar(props: {
       ))}
     </Toolbar.Menu>
   );
+  // A phone bot chat's panel tab: + and the menu are rows of the tab's menu too.
+  const toTabMenu = use(BotChatTabActionsContext);
+  const menuItems = appBarMenuItemsFromToolbar([views, props.sections], TOOLBAR_MENU_TYPES);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hands this render's rows to the tab's menu, which the row under the composer draws
+  useLayoutEffect(() => {
+    toTabMenu?.([
+      {
+        id: "create",
+        title: props.createLabel,
+        icon: "plus",
+        disabled: props.createDisabled,
+        onPress: onCreate,
+      },
+      {
+        id: "menu",
+        title: props.menuLabel,
+        icon: "sliders",
+        menu: {
+          actions: menuActionsFromAppBarItems(menuItems),
+          onAction: (id) => {
+            const item = findAppBarMenuItem(menuItems, id);
+            if (item && !item.disabled) item.onPress();
+          },
+        },
+      },
+    ]);
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- takes the rows back out of the tab's menu
+  useLayoutEffect(() => (toTabMenu ? () => toTabMenu(null) : undefined), [toTabMenu]);
   if (Platform.OS === "android")
     return (
       <TasksAppBar

@@ -84,6 +84,22 @@ export interface TaskStatusGroup<T> {
   readonly open: boolean;
 }
 
+/** A group with more tasks than this asks before "Open all" opens them. */
+export const OPEN_ALL_CONFIRM_ABOVE = 10;
+
+/**
+ * "Open all" on a status group: the loaded tasks it opens, each in a tab of its own, how many
+ * tasks the group has, and whether to ask first.
+ */
+export function openAllOfGroup<T>(group: Pick<TaskStatusGroup<T>, "count" | "tasks">): {
+  readonly tasks: readonly T[];
+  readonly total: number;
+  readonly ask: boolean;
+} {
+  const total = Math.max(group.count, group.tasks.length);
+  return { tasks: group.tasks, total, ask: total > OPEN_ALL_CONFIRM_ABOVE };
+}
+
 /**
  * One group per status with tasks (counted, or loaded before its count
  * arrives), in the user's order. A status without tasks keeps its place in

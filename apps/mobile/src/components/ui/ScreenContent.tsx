@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import { use, type ReactNode } from "react";
 import { Platform, View, type LayoutChangeEvent } from "react-native";
 
+import { ContentUnderBarsContext } from "../../features/bots/chat/contentUnderBars";
 import { useAdaptiveWorkspaceLayout } from "../../features/layout/adaptive-workspace-context";
 
 const SURFACE_CLASS_NAMES = {
@@ -29,6 +30,16 @@ export function ScreenContent({
   readonly onLayout?: (event: LayoutChangeEvent) => void;
 }) {
   const { layout } = useAdaptiveWorkspaceLayout();
+  // Up.computer: under a phone bot chat's floating controls the body runs full bleed, as on iOS.
+  const fullBleed = use(ContentUnderBarsContext) !== null;
+  if (Platform.OS === "android" && fullBleed) {
+    const size = fitToContents ? "shrink" : "flex-1";
+    return (
+      <View className={`${size} ${SURFACE_CLASS_NAMES[surface]}`} onLayout={onLayout}>
+        {children}
+      </View>
+    );
+  }
   if (Platform.OS !== "android") {
     return onLayout ? (
       <View className="flex-1" onLayout={onLayout}>

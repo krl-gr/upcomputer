@@ -1,0 +1,227 @@
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import {
+  NavigationProvider,
+  useNavigation,
+  usePreventRemove,
+  useRoute,
+} from "@react-navigation/native";
+import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import { Animated as RNAnimated, Platform } from "react-native";
+import {
+  KeyboardContext,
+  KeyboardController,
+  useKeyboardContext,
+  useReanimatedKeyboardAnimation,
+} from "react-native-keyboard-controller";
+import Animated, {
+  runOnJS,
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useDerivedValue,
+  useSharedValue,
+  withTiming,
+  type SharedValue,
+} from "react-native-reanimated";
+import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { useHardwareBack } from "../../../lib/backHandler";
+import { InspectorCloseContext } from "../../layout/inspector-bar-store";
+import { BOT_CHAT_EDGE_FADE, BotChatBottomFade } from "./BotChatEdgeFade";
+import { BotChatPanelContext, BotChatScreenContext } from "./botChatPanelContext";
+import { ContentUnderBarsContext } from "./contentUnderBars";
+import {
+  botChatKey,
+  publishBotChatPanel,
+  setBotChatMenu,
+  setBotChatPanelOpen,
+  useBotChatChrome,
+  useBotChatPanelOpen,
+  useBotChatPanelSource,
+} from "./botChatChrome";
+
+/**
+ * Hands the chat route's side panel to the layer inside the chat screen. The route builds the
+ * panel (it owns the thread's git and terminal state); the screen knows where the composer is.
+ */
+export function BotChatPanelSource(props: {
+  readonly environmentId: EnvironmentId;
+  readonly threadId: ThreadId;
+  readonly render: () => ReactNode;
+}) {
+  const threadKey = botChatKey(props.environmentId, props.threadId);
+  const { render } = props;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes the route's side panel to the store the chat screen's layer reads
+  useLayoutEffect(() => {
+    publishBotChatPanel(threadKey, render);
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a chat that is left opens on the chat again, not on its panel
+  useEffect(
+    () => () => {
+      publishBotChatPanel(threadKey, null);
+      setBotChatPanelOpen(threadKey, false);
+      setBotChatMenu(threadKey, null);
+    },
+    [threadKey],
+  );
+  return null;
+}
+
+/**
+ * Android's layout animations can stop part way through, which once left the panel half
+ * see-through until it was closed and opened again; there it shows and hides at once.
+ */
+const PANEL_FADES = Platform.OS === "ios";
+
+/**
+ * Between a phone bot chat's messages and its composer: the soft edge under the composer, then
+ * the side panel as a layer over the chat, not a sheet, so the composer and the tab row stay on
+ * screen. Hidden, not unmounted, on the chat tab: the panel tells the tab row its tabs.
+ */
+export function BotChatPanelLayer(props: {
+  readonly environmentId: EnvironmentId;
+  readonly threadId: ThreadId;
+  /** The composer's height above the screen's bottom edge, keyboard closed. */
+  readonly composerHeight: SharedValue<number>;
+  /** How much of that height slides under the keyboard. */
+  readonly keyboardOffset: number;
+}) {
+  const chrome = useBotChatChrome(props.environmentId, props.threadId);
+  return chrome ? <Layer {...props} threadKey={chrome.threadKey} /> : null;
+}
+
+function Layer(props: {
+  readonly threadKey: string;
+  readonly composerHeight: SharedValue<number>;
+  readonly keyboardOffset: number;
+}) {
+  const { threadKey, composerHeight, keyboardOffset } = props;
+  const navigation = useNavigation();
+  const insets = useSafeAreaInsets();
+  const open = useBotChatPanelOpen(threadKey);
+  const render = useBotChatPanelSource(threadKey);
+  const close = () => setBotChatPanelOpen(threadKey, false);
+  // The panel's views mount once the chat has settled, or on opening, and stay: opening a tab
+  // then shows a view that has already loaded, never a blank one that fills in.
+  const [warm, setWarm] = useState(false);
+  if (open && !warm) setWarm(true);
+  const hasPanel = render !== null;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- mounts the closed panel's views once the chat is idle, so the first opening is not a blank panel either
+  useEffect(() => {
+    if (!hasPanel) return;
+    const idle = requestIdleCallback(() => setWarm(true), { timeout: 2_000 });
+    return () => cancelIdleCallback(idle);
+  }, [hasPanel]);
+  // A native swipe back on a panel tab goes to the Chat tab. Any other way off the chat, such as
+  // a link popping to its parent thread, closes the panel and goes on.
+  usePreventRemove(open, ({ data }) => {
+    close();
+    if (data.action.type !== "GO_BACK") navigation.dispatch(data.action);
+  });
+  // Android's Back resets the stack to the list rather than removing this route, which the guard
+  // above does not see; on a panel tab, Back goes to the Chat tab.
+  useHardwareBack(open, () => {
+    // With the keyboard up, Back closes only the keyboard.
+    if (KeyboardController.isVisible()) void KeyboardController.dismiss();
+    else close();
+    return true;
+  });
+  const { height: keyboard } = useReanimatedKeyboardAnimation();
+  const shown = useDerivedValue(() =>
+    PANEL_FADES ? withTiming(open ? 1 : 0, { duration: open ? 140 : 120 }) : open ? 1 : 0,
+  );
+  // The keyboard lifts the composer; the panel ends where the lifted composer's own bottom is.
+  const panelStyle = useAnimatedStyle(() => ({
+    paddingBottom: Math.max(0, -keyboard.value - keyboardOffset),
+    opacity: shown.value,
+  }));
+  const fadeStyle = useAnimatedStyle(() => ({
+    bottom: Math.max(0, -keyboard.value - keyboardOffset),
+    height: composerHeight.value + BOT_CHAT_EDGE_FADE,
+  }));
+  const [composerInset, setComposerInset] = useState(0);
+  useAnimatedReaction(
+    () => composerHeight.value,
+    (height, previous) => {
+      if (height !== previous) runOnJS(setComposerInset)(height);
+    },
+  );
+  const panel = useMemo(
+    () => ({ composerHeight, composerInset, shown: open, warm }),
+    [composerHeight, composerInset, open, warm],
+  );
+  return (
+    <>
+      <BotChatBottomFade style={fadeStyle} />
+      {render ? (
+        <Animated.View
+          className="absolute inset-0 bg-sheet-solid"
+          style={panelStyle}
+          pointerEvents={open ? "auto" : "none"}
+          accessibilityElementsHidden={!open}
+          importantForAccessibility={open ? "auto" : "no-hide-descendants"}
+        >
+          <BotChatPanelContext value={panel}>
+            <InspectorCloseContext value={close}>
+              {/* The panel pads its own content clear of the composer. */}
+              <SafeAreaInsetsContext value={{ ...insets, bottom: 0 }}>
+                {/* Not the chat's insets: each of the panel's views gets its own. */}
+                <ContentUnderBarsContext value={null}>
+                  <BotChatScreenContext value={null}>
+                    <PanelFocus shown={open}>
+                      <StillKeyboard>{render()}</StillKeyboard>
+                    </PanelFocus>
+                  </BotChatScreenContext>
+                </ContentUnderBarsContext>
+              </SafeAreaInsetsContext>
+            </InspectorCloseContext>
+          </BotChatPanelContext>
+        </Animated.View>
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * The closed panel's views count as off screen: a page stops streaming, a side chat stops reading
+ * its messages, as on a screen the navigator has left.
+ */
+function PanelFocus(props: { readonly shown: boolean; readonly children: ReactNode }) {
+  const navigation = useNavigation();
+  const route = useRoute();
+  // The navigator counts a screen as focused when its route is the focused one, so a route with a
+  // key of its own reads as not.
+  const hidden = useMemo(() => ({ ...route, key: `${route.key}:closed-panel` }), [route]);
+  return (
+    <NavigationProvider route={props.shown ? route : hidden} navigation={navigation as never}>
+      {props.children}
+    </NavigationProvider>
+  );
+}
+
+const NO_KEYBOARD_HANDLERS = () => () => {};
+
+/**
+ * The panel already ends above the keyboard, so its views must not lift for it again: a side chat
+ * is a whole chat screen, whose feed and controls would add the keyboard a second time (a gap above
+ * the composer, Scroll to end under the tabs, and a feed scrolled off into blank). Inside, the
+ * keyboard reads as closed and never moves; its focused input and the library's switch stay real.
+ */
+function StillKeyboard(props: { readonly children: ReactNode }) {
+  const keyboard = useKeyboardContext();
+  const progress = useSharedValue(0);
+  const height = useSharedValue(0);
+  const [still] = useState(() => ({
+    progress: new RNAnimated.Value(0),
+    height: new RNAnimated.Value(0),
+  }));
+  const value = useMemo(
+    () => ({
+      ...keyboard,
+      animated: { progress: still.progress, height: RNAnimated.multiply(still.height, 1) },
+      reanimated: { progress, height },
+      setKeyboardHandlers: NO_KEYBOARD_HANDLERS,
+    }),
+    [keyboard, still, progress, height],
+  );
+  return <KeyboardContext value={value}>{props.children}</KeyboardContext>;
+}
