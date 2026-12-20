@@ -4,7 +4,16 @@ import type {
   NativeStackHeaderItemMenu,
 } from "@react-navigation/native-stack";
 import { useGT } from "gt-react-native";
-import { useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import {
+  createContext,
+  use,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import {
   Platform,
   Pressable,
@@ -22,6 +31,7 @@ import { UpIcon, type UpIconName } from "../../components/up-icons/UpIcon";
 import { upBarIcon } from "../../components/up-icons/upBarIcons";
 import { GlassCapsule } from "./GlassBarButton";
 import { ChromeCapsule } from "../bots/chat/ChromeCapsule";
+import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
 import { WorkspaceSlotOptionsContext } from "../../native/v5-workspace-context";
 
 type HeaderIcon = Extract<NativeStackHeaderItem, { type: "button" }>["icon"];
@@ -41,6 +51,8 @@ interface ViewBarOptions {
     readonly placeholder?: string;
     readonly onSearchTextChange?: (text: string) => void;
   }>;
+  /** What `SidePanelLeading` lifted out of the view, on the row's left. */
+  readonly leading?: ReactNode;
 }
 
 const NO_ROUTES: ReadonlyMap<string, object> = new Map();
@@ -83,7 +95,41 @@ export function SidePanelBarSlot(props: {
     }),
     [store, viewKey],
   );
-  return <WorkspaceSlotOptionsContext value={slot}>{props.children}</WorkspaceSlotOptionsContext>;
+  const lift = useMemo(
+    () => (leading: ReactNode) => store.set(viewKey, { leading }),
+    [store, viewKey],
+  );
+  return (
+    <WorkspaceSlotOptionsContext value={slot}>
+      <LeadingContext value={lift}>{props.children}</LeadingContext>
+    </WorkspaceSlotOptionsContext>
+  );
+}
+
+const LeadingContext = createContext<((leading: ReactNode) => void) | null>(null);
+
+/**
+ * A view's own toolbar row, such as the terminal's Attach output and keyboard buttons, which in
+ * the phone bot chat's panel moves into the header row under the tabs: the view's content then
+ * reaches down to the composer's edge instead of stopping above a row of its own. In place
+ * everywhere else.
+ */
+export function SidePanelLeading(props: {
+  readonly className?: string;
+  readonly children: ReactNode;
+}) {
+  // The regular panel's header row leads with its view select, so the row stays in place there.
+  const inBotChat = use(BotChatPanelContext) !== null;
+  const slot = use(LeadingContext);
+  const lift = inBotChat ? slot : null;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hands this render's buttons to the panel's header row, which another subtree draws
+  useLayoutEffect(() => {
+    lift?.(props.children);
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- takes the buttons back out of the header row when the view drops them
+  useLayoutEffect(() => (lift ? () => lift(undefined) : undefined), [lift]);
+  if (lift) return null;
+  return <View className={props.className}>{props.children}</View>;
 }
 
 /** The panel's one header row: `leading` (the view select), the view's actions, `trailing`. */
@@ -101,6 +147,7 @@ export function SidePanelHeaderRow(props: {
   const options =
     props.viewKey === null ? undefined : (bars.get(props.viewKey) as ViewBarOptions | undefined);
   const items = options?.unstable_headerRightItems?.({ canGoBack: false }) ?? [];
+  const leading = props.leading ?? options?.leading ?? null;
   const search = searchOf(options);
   const [searching, setSearching] = useState<{
     readonly key: string;
@@ -114,11 +161,11 @@ export function SidePanelHeaderRow(props: {
     search.onChange(text ?? "");
   };
 
-  if (props.hideEmpty && items.length === 0 && search === null) return null;
+  if (props.hideEmpty && items.length === 0 && search === null && leading === null) return null;
   return (
     <View className="pb-2 pl-4 pr-4" style={props.style}>
       <View className="flex-row items-center gap-2">
-        <View className="min-w-0 flex-1 flex-row items-center">{props.leading}</View>
+        <View className="min-w-0 flex-1 flex-row items-center">{leading}</View>
         {search ? (
           <BarButton
             label={searchText === null ? search.placeholder : gt`Close search`}

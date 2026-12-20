@@ -67,6 +67,7 @@ import {
 } from "../../lib/appearancePreferences";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
+import { SidePanelLeading } from "../side-panel/sidePanelBar"; // Up.computer
 import {
   useAttachedTerminalSession,
   useKnownTerminalSessions,
@@ -628,7 +629,8 @@ function ThreadTerminal(props: {
   }, [hostPlatform]);
   const isKeyboardVisible = useKeyboardState((state) => state.isVisible);
   // Up.computer: a phone bot chat's panel is the screen's colour, which in dark is not card-alt:
-  // a card-alt body and footer drew a hard line above the composer.
+  // a card-alt body and footer drew a hard line above the composer. The panel also shrinks for
+  // the keyboard itself, so the terminal keeps the composer's inset and adds no keyboard height.
   const inBotChatPanel = use(BotChatPanelContext) !== null;
   const keyboardHeight = useKeyboardState((state) => state.height);
   const keyboardShowEpoch = useSyncExternalStore(subscribeKeyboardShowing, getKeyboardShowEpoch);
@@ -647,7 +649,8 @@ function ThreadTerminal(props: {
         (!SHOWCASE_ENABLED || keyboardFocusRequest > 0 || isKeyboardVisible)
       : !SHOWCASE_ENABLED;
   const terminalBottomInset =
-    (isKeyboardVisible ? keyboardHeight : 0) + (isAccessoryVisible ? TERMINAL_ACCESSORY_HEIGHT : 0);
+    (isKeyboardVisible && !inBotChatPanel ? keyboardHeight : 0) +
+    (isAccessoryVisible ? TERMINAL_ACCESSORY_HEIGHT : 0);
 
   const terminalMenuSessions: ReadonlyArray<TerminalMenuSession> = buildTerminalMenuSessions(
     {
@@ -930,7 +933,10 @@ function ThreadTerminal(props: {
                 : terminalTheme.background,
             // Measured top reservation is zero when UIKit already inset the body or moved the bar.
             paddingTop: contentTopInset,
-            paddingBottom: Platform.OS === "android" && !isKeyboardVisible ? insets.bottom : 0,
+            paddingBottom:
+              Platform.OS === "android" && (!isKeyboardVisible || inBotChatPanel)
+                ? insets.bottom
+                : 0,
           }}
         >
           {!isEnvironmentReady ? (
@@ -1036,7 +1042,7 @@ function ThreadTerminal(props: {
               </View>
 
               {Platform.OS === "android" && !isKeyboardVisible ? (
-                <View
+                <SidePanelLeading // Up.computer: a phone bot chat's panel shows it in its header row.
                   className={`min-h-14 flex-row items-center gap-2 px-2 ${inBotChatPanel ? "" : "bg-card-alt"}`}
                 >
                   {hasNativeTerminalSurface() ? (
@@ -1049,7 +1055,7 @@ function ThreadTerminal(props: {
                     icon="keyboard"
                     onPress={handleShowKeyboard}
                   />
-                </View>
+                </SidePanelLeading>
               ) : Platform.OS !== "android" && !isKeyboardVisible && hasNativeTerminalSurface() ? (
                 // Under the keyboard this row is unreachable, and the surface's keyboard inset
                 // already reserves that space, so keeping it would leave a gap above the toolbar.
@@ -1071,7 +1077,12 @@ function ThreadTerminal(props: {
               ) : null}
               {isAccessoryVisible ? (
                 <KeyboardStickyView
-                  style={{ position: "absolute", bottom: 0, left: 0, right: 0 }}
+                  style={{
+                    position: "absolute",
+                    bottom: inBotChatPanel ? insets.bottom : 0,
+                    left: 0,
+                    right: 0,
+                  }}
                   offset={{ closed: 0, opened: 0 }}
                 >
                   <View
