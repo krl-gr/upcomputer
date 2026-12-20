@@ -1,5 +1,10 @@
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
-import { useNavigation, usePreventRemove } from "@react-navigation/native";
+import {
+  NavigationProvider,
+  useNavigation,
+  usePreventRemove,
+  useRoute,
+} from "@react-navigation/native";
 import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
 import { Animated as RNAnimated, Platform } from "react-native";
 import {
@@ -95,6 +100,19 @@ function Layer(props: {
   const open = useBotChatPanelOpen(threadKey);
   const render = useBotChatPanelSource(threadKey);
   const close = () => setBotChatPanelOpen(threadKey, false);
+  // Android keeps the panel once it is mounted, hidden while closed, and mounts it once the chat has
+  // settled: opening it then shows views that have already loaded, never a blank panel that fills
+  // in. iOS mounts it on opening, behind its fade.
+  const [kept, setKept] = useState(false);
+  if (open && !kept && !PANEL_FADES) setKept(true);
+  const hasPanel = render !== null;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- mounts the closed panel once the chat is idle, so the first opening is not a blank panel either
+  useEffect(() => {
+    if (PANEL_FADES || !hasPanel) return;
+    const idle = requestIdleCallback(() => setKept(true), { timeout: 2_000 });
+    return () => cancelIdleCallback(idle);
+  }, [hasPanel]);
+  const mounted = render !== null && (open || kept);
   // A native swipe back closes the panel; the bar's Back leaves for the list. Any other way off
   // the chat, such as a link popping to its parent thread, closes the panel and goes on.
   usePreventRemove(open, ({ data }) => {
@@ -128,12 +146,14 @@ function Layer(props: {
   return (
     <>
       <BotChatBottomFade style={fadeStyle} />
-      {open && render !== null ? (
+      {mounted ? (
         <Animated.View
           entering={PANEL_FADES ? FadeIn.duration(140) : undefined}
           exiting={PANEL_FADES ? FadeOut.duration(120) : undefined}
           className="absolute inset-0 bg-sheet-solid"
-          style={panelStyle}
+          style={[panelStyle, open ? null : HIDDEN]}
+          pointerEvents={open ? "auto" : "none"}
+          importantForAccessibility={open ? "auto" : "no-hide-descendants"}
         >
           <BotChatPanelContext value={panel}>
             <InspectorCloseContext value={close}>
@@ -142,7 +162,9 @@ function Layer(props: {
                 {/* Not the chat's insets: each of the panel's views gets its own. */}
                 <ContentUnderBarsContext value={null}>
                   <BotChatScreenContext value={null}>
-                    <StillKeyboard>{render()}</StillKeyboard>
+                    <PanelFocus shown={open}>
+                      <StillKeyboard>{render()}</StillKeyboard>
+                    </PanelFocus>
                   </BotChatScreenContext>
                 </ContentUnderBarsContext>
               </SafeAreaInsetsContext>
@@ -151,6 +173,26 @@ function Layer(props: {
         </Animated.View>
       ) : null}
     </>
+  );
+}
+
+/** Not `display: none`, which would drop the views' native state (a terminal, a page). */
+const HIDDEN = { opacity: 0 };
+
+/**
+ * The closed panel's views count as off screen: a page stops streaming, a side chat stops reading
+ * its messages, as on a screen the navigator has left.
+ */
+function PanelFocus(props: { readonly shown: boolean; readonly children: ReactNode }) {
+  const navigation = useNavigation();
+  const route = useRoute();
+  // The navigator counts a screen as focused when its route is the focused one, so a route with a
+  // key of its own reads as not.
+  const hidden = useMemo(() => ({ ...route, key: `${route.key}:closed-panel` }), [route]);
+  return (
+    <NavigationProvider route={props.shown ? route : hidden} navigation={navigation as never}>
+      {props.children}
+    </NavigationProvider>
   );
 }
 
