@@ -241,7 +241,11 @@ function TabRow(props: {
           latest.current.width = width;
           setView((current) => ({ ...current, width }));
         }}
-        onContentSizeChange={(content) => setView((current) => ({ ...current, content }))}
+        onContentSizeChange={(content) => {
+          setView((current) => ({ ...current, content }));
+          // A tab just added to a full row is laid out before the row can scroll that far.
+          reveal(frames.current.get(selected));
+        }}
         onScroll={(event) => {
           const offset = event.nativeEvent.contentOffset.x;
           latest.current.offset = offset;
