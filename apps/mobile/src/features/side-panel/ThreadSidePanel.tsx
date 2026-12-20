@@ -159,7 +159,7 @@ export function ThreadSidePanel(props: {
           return true;
         },
       });
-    return (
+    const pane = (
       <NavigationContext.Provider value={scoped}>
         {/* A row's page opens over the chat through `scoped`, not in place of it. */}
         <SelectsDetailOverPageContext value>
@@ -220,6 +220,16 @@ export function ThreadSidePanel(props: {
           </InspectorCloseContext>
         </SelectsDetailOverPageContext>
       </NavigationContext.Provider>
+    );
+    // A hidden tab's view stays mounted and focused in its own navigator: `shown` tells it apart.
+    return chatLayer ? (
+      <BotChatPanelContext
+        value={{ ...chatLayer, shown: chatLayer.shown && tab.id === current?.id }}
+      >
+        {pane}
+      </BotChatPanelContext>
+    ) : (
+      pane
     );
   };
 

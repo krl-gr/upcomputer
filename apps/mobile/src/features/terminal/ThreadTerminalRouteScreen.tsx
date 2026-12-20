@@ -21,12 +21,7 @@ import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppBar } from "../../components/ui/AppBar";
 import { useNativeColumnLayoutMetrics } from "../../native/native-layout-metrics";
 import { useContentTopInset } from "../../components/ui/useBarInset";
-import {
-  StackActions,
-  useIsFocused,
-  useNavigation,
-  type StaticScreenProps,
-} from "@react-navigation/native";
+import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/native";
 import { useAtomMount } from "@effect/atom-react";
 import { type M, msg, T, useGT, useMessages } from "gt-react-native";
 import { use, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -636,8 +631,8 @@ function ThreadTerminal(props: {
   // Up.computer: a phone bot chat's panel is the screen's colour, which in dark is not card-alt:
   // a card-alt body and footer drew a hard line above the composer. The panel also shrinks for
   // the keyboard itself, so the terminal keeps the composer's inset and adds no keyboard height.
-  const inBotChatPanel = use(BotChatPanelContext) !== null;
-  const shown = useIsFocused();
+  const botChatPanel = use(BotChatPanelContext);
+  const inBotChatPanel = botChatPanel !== null;
   const keyboardHeight = useKeyboardState((state) => state.height);
   const keyboardShowEpoch = useSyncExternalStore(subscribeKeyboardShowing, getKeyboardShowEpoch);
   // The accessory follows the keyboard, except that the dismiss and show
@@ -1022,7 +1017,9 @@ function ThreadTerminal(props: {
                 <TerminalSurface
                   ref={surfaceRef}
                   // Up.computer: the bot chat's hidden panel must not take the keyboard.
-                  autoFocus={canOperateTerminal && terminalAutoFocus && (!inBotChatPanel || shown)}
+                  autoFocus={
+                    canOperateTerminal && terminalAutoFocus && (botChatPanel?.shown ?? true)
+                  }
                   readOnly={!canOperateTerminal}
                   buffer={terminal.version === 0 ? null : terminal.buffer}
                   output={terminal.version === 0 ? null : terminal.output}
