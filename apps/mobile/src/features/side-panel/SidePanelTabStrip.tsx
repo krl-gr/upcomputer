@@ -30,10 +30,23 @@ interface TabFrame {
 // Android's floating controls share the roomier scale of its bot chat's composer.
 const ANDROID = Platform.OS === "android";
 const TAB_HEIGHT = ANDROID ? 48 : 40;
-// Also the space between tabs (gap-2, gap-1.5).
+// Also the space between tabs.
 const STRIP_GAP = ANDROID ? 8 : 6;
-// The strip's ends (px-4).
+// The strip's ends.
 const STRIP_PADDING = 16;
+// In points, not spacing classes: Metro's rem polyfill (14) makes a spacing step 3.5, not 4.
+const STRIP_CONTENT = {
+  alignItems: "center",
+  gap: STRIP_GAP,
+  paddingHorizontal: STRIP_PADDING,
+  paddingVertical: STRIP_GAP,
+} as const;
+// A tab's title: its icon's lead, the gap after it, and its end without or with the close button.
+const TAB_LEAD = ANDROID ? 16 : 12;
+const TAB_ICON_GAP = ANDROID ? 8 : 6;
+const TAB_END = ANDROID ? 16 : 14;
+const CLOSE_LEAD = ANDROID ? 8 : 6;
+const CLOSE_END = ANDROID ? 16 : 12;
 const TAB_MAX_WIDTH = ANDROID ? 240 : 220;
 // Narrower than this, a title says too little.
 const TAB_MIN_WIDTH = 132;
@@ -118,9 +131,7 @@ export function SidePanelTabStrip(props: {
         accessibilityRole="tablist"
         // Android's scroll view would cut the raised tabs' shadows off at its own edges.
         style={ANDROID ? STRIP_UNCLIPPED : undefined}
-        contentContainerClassName={
-          ANDROID ? "items-center gap-2 px-4 py-2" : "items-center gap-1.5 px-4 py-1.5"
-        }
+        contentContainerStyle={STRIP_CONTENT}
         scrollEventThrottle={64}
         onLayout={(event) => {
           viewport.current = event.nativeEvent.layout.width;
@@ -177,12 +188,12 @@ function StripTab(props: {
         accessibilityLabel={tab.title}
         accessibilityState={{ selected: active }}
         onPress={props.onSelect}
-        className={
-          ANDROID
-            ? "h-full shrink flex-row items-center gap-2 pl-4 active:opacity-70"
-            : "h-full shrink flex-row items-center gap-1.5 pl-3 active:opacity-70"
-        }
-        style={active ? undefined : { paddingRight: ANDROID ? 16 : 14 }}
+        className="h-full shrink flex-row items-center active:opacity-70"
+        style={{
+          gap: TAB_ICON_GAP,
+          paddingLeft: TAB_LEAD,
+          paddingRight: active ? 0 : TAB_END,
+        }}
       >
         <UpIcon
           name={tab.icon}
@@ -206,11 +217,8 @@ function StripTab(props: {
           accessibilityLabel={gt`Close ${{ title: tab.title }}`}
           onPress={props.onClose}
           hitSlop={{ top: 10, bottom: 10, right: 8 }}
-          className={
-            ANDROID
-              ? "h-full items-center justify-center pl-2 pr-4 active:opacity-60"
-              : "h-full items-center justify-center pl-1.5 pr-3 active:opacity-60"
-          }
+          className="h-full items-center justify-center active:opacity-60"
+          style={{ paddingLeft: CLOSE_LEAD, paddingRight: CLOSE_END }}
         >
           <UpIcon name="close" size={ANDROID ? 17 : 15} tintColorClassName="accent-icon-muted" />
         </Pressable>

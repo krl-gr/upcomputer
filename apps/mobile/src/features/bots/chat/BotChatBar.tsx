@@ -12,6 +12,7 @@ import { useWorkspaceBackNavigation } from "../../layout/workspace/useAndroidWor
 import {
   BOT_CHAT_BAR_HEIGHT,
   BOT_CHAT_BAR_DROP,
+  BOT_CHAT_GAP,
   markBotChatLeaving,
   setBotChatPanelOpen,
   useBotChatChrome,
@@ -67,9 +68,10 @@ function Bar(props: { readonly threadKey: string }) {
       <Animated.View
         pointerEvents="box-none"
         // One close group in the middle, a gap apart as the composer above it.
-        className="absolute right-0 left-0 flex-row items-center justify-center gap-2"
+        className="absolute right-0 left-0 flex-row items-center justify-center"
         style={[
           {
+            gap: BOT_CHAT_GAP,
             bottom: Math.max(bottomInset - BOT_CHAT_BAR_DROP, 8),
             height: BOT_CHAT_BAR_HEIGHT,
           },

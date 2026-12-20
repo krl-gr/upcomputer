@@ -42,12 +42,12 @@ export function BotChatHeader(props: {
           <BotChatTopFade cover={cover} />
           <View
             pointerEvents="box-none"
-            className="flex-row items-center justify-center px-4"
-            style={{ paddingTop: insets.top, height: cover }}
+            className="flex-row items-center justify-center"
+            style={{ paddingTop: insets.top, height: cover, paddingHorizontal: EDGE }}
           >
             <BotChatPill {...props.pill} />
             {menu ? (
-              <View className="absolute right-4" style={{ top: insets.top + CONTROL_TOP }}>
+              <View className="absolute" style={{ top: insets.top + CONTROL_TOP, right: EDGE }}>
                 <ActivityMenuButton menu={menu} />
               </View>
             ) : null}
@@ -59,6 +59,8 @@ export function BotChatHeader(props: {
 }
 
 const CONTROL_SIZE = BOT_CHAT_TOP_CONTROL_HEIGHT;
+/** The controls' distance from the screen's sides, as the panel's tab strip's ends. */
+const EDGE = 16;
 const CONTROL_TOP = (BOT_CHAT_TOP_BAR_HEIGHT - CONTROL_SIZE) / 2;
 const ROUND_SHAPE = {
   width: CONTROL_SIZE,

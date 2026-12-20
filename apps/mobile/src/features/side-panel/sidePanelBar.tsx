@@ -280,15 +280,13 @@ function BarButton(props: {
   );
 }
 
+// In points: Android's 48dp touch target, iOS's 44pt, each a little wider in the capsule.
+const BARE_SHAPE =
+  Platform.OS === "android" ? { height: 48, width: 56 } : { height: 44, width: 52 };
+
 function BarShape(props: { readonly bare?: boolean | undefined; readonly children: ReactNode }) {
   return props.bare ? (
-    <View
-      className={
-        Platform.OS === "android"
-          ? "h-12 w-14 items-center justify-center"
-          : "h-11 w-[52px] items-center justify-center"
-      }
-    >
+    <View className="items-center justify-center" style={BARE_SHAPE}>
       {props.children}
     </View>
   ) : (

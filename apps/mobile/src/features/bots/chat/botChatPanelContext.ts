@@ -29,11 +29,11 @@ const HIDDEN_CONTROLS = { display: "none" } as const;
 export function useBotChatFloatingControls() {
   const botChat = use(BotChatScreenContext);
   return botChat
-    ? // Android takes 52 in dp: Metro's rem polyfill (14) makes a spacing step 3.5, so h-13 is 45.5.
+    ? // 52 exactly: Metro's rem polyfill (14) makes a spacing step 3.5, so h-13 would be 45.5.
       {
         hiddenStyle: botChat.panelOpen ? HIDDEN_CONTROLS : undefined,
-        height: "h-13 android:h-[52px]",
-        circle: "h-13 w-13 android:h-[52px] android:w-[52px]",
+        height: "h-[52px]",
+        circle: "h-[52px] w-[52px]",
       }
     : { hiddenStyle: undefined, height: "h-11", circle: "h-11 w-11 android:h-11 android:w-11" };
 }
