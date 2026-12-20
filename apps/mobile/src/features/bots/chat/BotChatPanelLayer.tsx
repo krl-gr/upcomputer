@@ -36,6 +36,7 @@ import { ContentUnderBarsContext } from "./contentUnderBars";
 import {
   botChatKey,
   publishBotChatPanel,
+  setBotChatMenu,
   setBotChatPanelOpen,
   takeBotChatLeaving,
   useBotChatChrome,
@@ -63,6 +64,7 @@ export function BotChatPanelSource(props: {
     () => () => {
       publishBotChatPanel(threadKey, null);
       setBotChatPanelOpen(threadKey, false);
+      setBotChatMenu(threadKey, null);
       takeBotChatLeaving(threadKey);
     },
     [threadKey],

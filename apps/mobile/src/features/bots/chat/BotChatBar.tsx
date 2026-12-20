@@ -9,6 +9,7 @@ import Animated, {
   FadeOut,
   interpolate,
   runOnJS,
+  useAnimatedReaction,
   useAnimatedStyle,
   type SharedValue,
 } from "react-native-reanimated";
@@ -85,6 +86,13 @@ function Bar(props: { readonly threadKey: string; readonly composerHeight: Share
     return true;
   });
   const { progress: keyboardProgress } = useReanimatedKeyboardAnimation();
+  // The composer stays tappable under an open menu; its keyboard would ride it up over the menu.
+  useAnimatedReaction(
+    () => keyboardProgress.value > 0,
+    (shown, wasShown) => {
+      if (shown && wasShown === false) runOnJS(setBotChatMenu)(threadKey, null);
+    },
+  );
   // Hide under the translucent iOS keyboard so the icons do not show through its bottom row.
   const rowVisibilityStyle = useAnimatedStyle(() => ({
     opacity: interpolate(keyboardProgress.value, [0, 0.35], [1, 0], "clamp"),
