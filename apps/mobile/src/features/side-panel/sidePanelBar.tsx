@@ -30,6 +30,7 @@ import { SearchField } from "../../components/ui/SearchField";
 import { UpIcon, type UpIconName } from "../../components/up-icons/UpIcon";
 import { upBarIcon } from "../../components/up-icons/upBarIcons";
 import { GlassCapsule } from "./GlassBarButton";
+import { SidePanelSearchContext } from "./sidePanelSearch";
 import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
 import { WorkspaceSlotOptionsContext } from "../../native/v5-workspace-context";
 
@@ -169,6 +170,14 @@ export function SidePanelHeaderRow(props: {
     search.onChange(text ?? "");
   };
 
+  // Android's bot chat row: the view's capsule draws the search button with its own.
+  const searchInCapsule = Platform.OS === "android" && props.title !== undefined;
+  const searchButton = search && {
+    label: searchText === null ? search.placeholder : gt`Close search`,
+    open: searchText !== null,
+    toggle: () => setSearch(searchText === null ? "" : null),
+  };
+
   return (
     <View className="pb-2 pl-4 pr-4" style={props.style}>
       <View className="flex-row items-center gap-2">
@@ -188,20 +197,22 @@ export function SidePanelHeaderRow(props: {
             {leading ? <View className="flex-row items-center">{leading}</View> : null}
           </>
         )}
-        {search ? (
+        {searchButton && !searchInCapsule ? (
           <BarButton
-            label={searchText === null ? search.placeholder : gt`Close search`}
+            label={searchButton.label}
             icon={{
               type: "sfSymbol",
-              name: searchText === null ? "magnifyingglass" : "xmark.circle",
+              name: searchButton.open ? "xmark.circle" : "magnifyingglass",
             }}
-            onPress={() => setSearch(searchText === null ? "" : null)}
+            onPress={searchButton.toggle}
           />
         ) : null}
-        {items.map((item, index) => (
-          // oxlint-disable-next-line react/no-array-index-key -- header items carry no id; a view's bar lists them in a fixed order
-          <BarItem key={`${item.type}:${index}`} item={item} itemKey={String(index)} />
-        ))}
+        <SidePanelSearchContext value={searchInCapsule ? searchButton : null}>
+          {items.map((item, index) => (
+            // oxlint-disable-next-line react/no-array-index-key -- header items carry no id; a view's bar lists them in a fixed order
+            <BarItem key={`${item.type}:${index}`} item={item} itemKey={String(index)} />
+          ))}
+        </SidePanelSearchContext>
         {props.trailing}
       </View>
       {searchText !== null && search ? (

@@ -1,3 +1,4 @@
+import { use } from "react";
 import { View } from "react-native";
 
 import { AndroidAnchoredMenu } from "../../../components/ui/AndroidAnchoredMenu.android";
@@ -8,6 +9,7 @@ import {
   menuActionsFromAppBarItems,
 } from "../../../components/ui/menuActionItems";
 import { NativeStackScreenOptions } from "../../../native/StackHeader";
+import { SidePanelSearchContext } from "../../side-panel/sidePanelSearch";
 import { ChromeCapsule } from "./ChromeCapsule";
 
 /**
@@ -22,10 +24,12 @@ export function BotChatPanelAppBar(props: AppBarProps) {
     ...(props.refresh ? [{ ...props.refresh, icon: "arrow.clockwise" as const }] : []),
   ];
   const menus = props.menus ?? [];
-  const hasItems = actions.length > 0 || menus.length > 0 || props.trailing !== undefined;
   const { search } = props;
+  const hasItems =
+    actions.length > 0 || menus.length > 0 || props.trailing !== undefined || Boolean(search);
   const element = (
     <ChromeCapsule style={BOT_CHAT_PANEL_CAPSULE}>
+      {search ? <SearchButton /> : null}
       {props.trailing}
       {actions.map((action) => (
         <AndroidHeaderIconButton
@@ -86,6 +90,19 @@ export function BotChatPanelAppBar(props: AppBarProps) {
         ]),
         menus.map((menu) => [menu.icon, menu.status, menuActionsFromAppBarItems(menu.items)]),
       ]}
+    />
+  );
+}
+
+/** The title row's search toggle, which the row hands down while it draws this capsule. */
+function SearchButton() {
+  const search = use(SidePanelSearchContext);
+  if (!search) return null;
+  return (
+    <AndroidHeaderIconButton
+      accessibilityLabel={search.label}
+      icon={search.open ? "xmark.circle" : "magnifyingglass"}
+      onPress={search.toggle}
     />
   );
 }
