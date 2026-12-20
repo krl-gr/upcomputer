@@ -20,7 +20,8 @@ import { NativeAppBar } from "./NativeAppBar.android";
 import { useControlTheme } from "./useControlTheme";
 import { useToolbarLayout } from "./useToolbarLayout";
 import { trackedPress } from "../../features/observability/uiAnalytics";
-import { useFlatWorkspaceChrome } from "../../features/layout/workspace/flatWorkspaceChrome";
+import { useAdaptiveWorkspaceLayout } from "../../features/layout/adaptive-workspace-context";
+import { BottomSheetContext } from "./BottomSheetContext";
 
 const SEARCH_ICON = require("../../../assets/icons/search.xml");
 const FILTER_ICON = require("../../../assets/icons/filter.xml");
@@ -120,6 +121,17 @@ function WorkspaceAppBarHost() {
 
 export function useHasWorkspaceAppBar() {
   return use(WorkspaceAppBarStoreContext) !== null;
+}
+
+/**
+ * Up.computer: on an Android phone's main tabs the bar and body share the screen's colour, as on
+ * iOS, instead of a header band over a rounded card. Not in split view or a sheet over a tab.
+ */
+export function useFlatWorkspaceChrome() {
+  const hasBar = useHasWorkspaceAppBar();
+  const { layout } = useAdaptiveWorkspaceLayout();
+  const inSheet = use(BottomSheetContext);
+  return hasBar && !layout.usesSplitView && !inSheet;
 }
 
 /** Shows a tab's header in the enclosing scope's bar, or inline outside one. */

@@ -1,16 +1,5 @@
-import { createContext, use } from "react";
-
-import { BottomSheetContext } from "../../../components/ui/BottomSheetContext";
-
-/**
- * Up.computer: true on an Android phone's main tabs. Their bar and body share the screen's colour,
- * as on the iPhone, instead of a header band over a rounded card.
- */
-export const FlatWorkspaceChromeContext = createContext(false);
-
-/** Whether this bar or body is on a flat main tab, and not in a sheet opened over one. */
+/** Up.computer: only Android phones draw a header band over a rounded card, so iOS is never flat. */
+// oxlint-disable-next-line t3code/no-hookless-use-function -- Non-Android stub of a hook; the .android.ts file calls hooks.
 export function useFlatWorkspaceChrome() {
-  const flat = use(FlatWorkspaceChromeContext);
-  const inSheet = use(BottomSheetContext);
-  return flat && !inSheet;
+  return false;
 }

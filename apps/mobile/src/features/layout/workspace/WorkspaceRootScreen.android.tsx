@@ -28,7 +28,6 @@ import {
 } from "./WorkspaceTabsContext";
 import { WorkspaceTabPanes } from "./WorkspaceTabPanes";
 import { WorkspaceAppBarScope } from "../../../components/ui/WorkspaceAppBar.android";
-import { FlatWorkspaceChromeContext } from "./flatWorkspaceChrome";
 import { usePaneRole } from "../../../components/ui/Pane";
 import { AndroidWorkspaceSidebar } from "./AndroidWorkspaceSidebar.android";
 import { workspaceUsesColumns, type WorkspaceTab } from "./workspace-tabs-state";
@@ -150,27 +149,25 @@ function WorkspaceRoot() {
             {layout.usesSplitView ? <View className="flex-1 bg-screen" /> : <WorkspaceNoTabs />}
           </SafeAreaInsetsContext>
         ) : (
-          <FlatWorkspaceChromeContext value={!layout.usesSplitView}>
-            <WorkspaceAppBarScope enabled={!layout.usesSplitView}>
-              <WorkspaceTabPanes
-                tabs={TABS}
-                selected={tab}
-                renderTab={(tab) => (
-                  <WorkspaceTabsContext value={panes[tab].context}>
-                    <SafeAreaInsetsContext value={panes[tab].insets}>
-                      <AndroidHomeFabLayout
-                        disabled={layout.usesSplitView}
-                        reserveSafeAreaBottom={!workspaceUsesColumns(tab)}
-                        onStartNewTask={startNewTask}
-                      >
-                        {renderPane(tab)}
-                      </AndroidHomeFabLayout>
-                    </SafeAreaInsetsContext>
-                  </WorkspaceTabsContext>
-                )}
-              />
-            </WorkspaceAppBarScope>
-          </FlatWorkspaceChromeContext>
+          <WorkspaceAppBarScope enabled={!layout.usesSplitView}>
+            <WorkspaceTabPanes
+              tabs={TABS}
+              selected={tab}
+              renderTab={(tab) => (
+                <WorkspaceTabsContext value={panes[tab].context}>
+                  <SafeAreaInsetsContext value={panes[tab].insets}>
+                    <AndroidHomeFabLayout
+                      disabled={layout.usesSplitView}
+                      reserveSafeAreaBottom={!workspaceUsesColumns(tab)}
+                      onStartNewTask={startNewTask}
+                    >
+                      {renderPane(tab)}
+                    </AndroidHomeFabLayout>
+                  </SafeAreaInsetsContext>
+                </WorkspaceTabsContext>
+              )}
+            />
+          </WorkspaceAppBarScope>
         )}
         {layout.usesSplitView ? null : floatingTabsEnabled ? (
           <FloatingWorkspaceTabs capsule onNewThread={startNewTask} />
