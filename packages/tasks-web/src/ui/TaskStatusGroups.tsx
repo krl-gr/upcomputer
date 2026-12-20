@@ -327,7 +327,7 @@ const STICKY_HEADER_CLASS = "sticky top-0 z-10 bg-background";
 export function TaskStatusCardGroup(props: {
   readonly group: TaskStatusGroup<unknown>;
   readonly onOpenChange: (open: boolean) => void;
-  /** Worker tasks in the side panel: opens every task of the group as a tab behind the list. */
+  /** Tasks in the side panel: opens every task of the group as a tab behind the list. */
   readonly onOpenAll?: (() => void) | undefined;
   readonly children: ReactNode;
 }) {

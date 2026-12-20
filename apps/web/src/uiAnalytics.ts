@@ -45,7 +45,7 @@ function setViewOverrides(next: ReadonlyArray<{ readonly view: AppView }>) {
 
 /**
  * Names the view for a section the URL does not tell apart, such as the
- * planner and automations inside `/tasks`. The latest mounted caller wins.
+ * automations inside `/tasks` or the planner. The latest mounted caller wins.
  */
 export function useAnalyticsView(view: AppView) {
   useEffect(() => {

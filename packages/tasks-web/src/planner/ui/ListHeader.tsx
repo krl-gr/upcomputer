@@ -1,5 +1,4 @@
 import { useGT } from "gt-react";
-import type { ReactNode } from "react";
 import {
   MoreHorizontalIcon,
   PanelRightCloseIcon,
@@ -38,12 +37,11 @@ export interface PlannerEnvironmentOption {
 
 /**
  * The list column's header, beside the week header in the planner's title
- * bar row, or stacked on the list: Me / Workers, Tasks / Routines, then New, the list menu
+ * bar row, or stacked on the list: Tasks / Routines, then New, the list menu
  * (Select, Show archive, environment) and hide the week. In select mode it
  * holds the bulk controls instead.
  */
 export function ListHeader(props: {
-  readonly viewSwitch: ReactNode;
   readonly onKindChange: (kind: PlannerKind) => void;
   /** Listed in the menu only when there is more than one. */
   readonly environments: readonly PlannerEnvironmentOption[];
@@ -86,7 +84,6 @@ export function ListHeader(props: {
       ) : (
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            {props.viewSwitch}
             <KindSwitch value={kind} onChange={props.onKindChange} />
             <div className="ml-auto flex items-center gap-1">
               <ListActions {...props} />

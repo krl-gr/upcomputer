@@ -361,18 +361,20 @@ function pressKey(target: EventTarget, key: string) {
 }
 
 describe("the Tasks surface in the right panel", () => {
-  it("lists Tasks and its four views after core's surfaces in the launcher, and K opens Tasks", () => {
+  it("lists Planner and its four lists after core's surfaces in the launcher, and K opens Planner", () => {
     const onAddFeatureSurface = vi.fn();
     renderPanel([], onAddFeatureSurface);
 
     expect(launcherKeys()).toBe("BTFDMKYWUR");
-    expect(document.querySelector("[data-surface-launcher-keys]")?.textContent).toContain("Tasks");
+    expect(document.querySelector("[data-surface-launcher-keys]")?.textContent).toContain(
+      "Planner",
+    );
 
     pressKey(document.body, "k");
     expect(onAddFeatureSurface).toHaveBeenCalledExactlyOnceWith("tasks");
   });
 
-  it("offers Tasks and its four views last in the + menu, where K opens Tasks too", async () => {
+  it("offers Planner and its four lists last in the + menu, where K opens Planner too", async () => {
     const onAddFeatureSurface = vi.fn();
     renderPanel([previewSurface], onAddFeatureSurface);
 
@@ -392,9 +394,9 @@ describe("the Tasks surface in the right panel", () => {
       "FilesF",
       "DiffD",
       "DeviceM",
-      "TasksK",
+      "PlannerK",
       "My tasksY",
-      "Worker tasksW",
+      "TasksW",
       "AutomationsU",
       "My routinesR",
     ]);
@@ -403,11 +405,11 @@ describe("the Tasks surface in the right panel", () => {
     expect(onAddFeatureSurface).toHaveBeenCalledExactlyOnceWith("tasks");
   });
 
-  it("titles the open surface's tab Tasks", () => {
+  it("titles the open surface's tab Planner", () => {
     renderPanel([tasksSurface], vi.fn());
     const tabBar = document.querySelector("[data-right-panel-tab-list]");
-    expect(tabBar?.textContent).toContain("Tasks");
-    expect(document.querySelector('[aria-label="Close Tasks"]')).not.toBeNull();
+    expect(tabBar?.textContent).toContain("Planner");
+    expect(document.querySelector('[aria-label="Close Planner"]')).not.toBeNull();
   });
 
   it("leaves the entries switched off in Settings out of the panel menu and the palette", () => {
@@ -436,19 +438,19 @@ describe("the Tasks surface in the right panel", () => {
     const panelSwitch = (label: string) =>
       document.querySelector<HTMLElement>(`[aria-label="Show ${label} in the panel menu"]`)!;
     expect(paletteTitles()).toEqual([
-      "Open Tasks in the panel",
+      "Open Planner in the panel",
       "Open My tasks in the panel",
-      "Open Worker tasks in the panel",
+      "Open Tasks in the panel",
       "Open Automations in the panel",
       "Open My routines in the panel",
     ]);
 
-    act(() => panelSwitch("Tasks").click());
+    act(() => panelSwitch("Planner").click());
     act(() => panelSwitch("My routines").click());
-    expect(panelSwitch("Tasks").getAttribute("aria-checked")).toBe("false");
+    expect(panelSwitch("Planner").getAttribute("aria-checked")).toBe("false");
     expect(paletteTitles()).toEqual([
       "Open My tasks in the panel",
-      "Open Worker tasks in the panel",
+      "Open Tasks in the panel",
       "Open Automations in the panel",
     ]);
     act(() => root?.unmount());
@@ -465,7 +467,7 @@ describe("the Tasks surface in the right panel", () => {
 
     // Switched back on, an entry returns.
     renderSettings();
-    act(() => panelSwitch("Tasks").click());
+    act(() => panelSwitch("Planner").click());
     act(() => root?.unmount());
     container.remove();
     renderPanel([], onAddFeatureSurface);
@@ -520,7 +522,7 @@ describe("the Tasks surface's content", () => {
     document.querySelector(`[data-tasks-floating-actions] ${selector}`);
 
   it("lists the planner's routines in every project, not only the thread's", async () => {
-    renderTasks({ "tasks.view": "planner", "tasks.planner.kind": "routine" });
+    renderTasks({ "tasks.planner.kind": "routine" });
 
     await vi.waitFor(() => expect(shows("Health routine")).toBe(true), { timeout: 5000 });
     expect(shows("Life OS routine")).toBe(true);
@@ -535,7 +537,7 @@ describe("the Tasks surface's content", () => {
       .spyOn(window.HTMLElement.prototype, "getBoundingClientRect")
       .mockReturnValue({ width: 1250 } as DOMRect);
     try {
-      renderTasks({ "tasks.view": "planner" });
+      renderTasks({});
       await vi.waitFor(() => expect(listBesideWeek()).not.toBeNull(), { timeout: 5000 });
       expect(stacked()).toBeNull();
 
@@ -549,7 +551,7 @@ describe("the Tasks surface's content", () => {
       container?.remove();
 
       measure.mockReturnValue({ width: 400 } as DOMRect);
-      renderTasks({ "tasks.view": "planner" });
+      renderTasks({});
       await vi.waitFor(() => expect(stacked()).not.toBeNull(), { timeout: 5000 });
       expect(listBesideWeek()).toBeNull();
     } finally {
@@ -557,37 +559,46 @@ describe("the Tasks surface's content", () => {
     }
   });
 
-  it("opens each entry on its own view, whatever the Tasks tab last showed, with no switches", async () => {
+  it("shows the planner in the Planner tab, even where the old Tasks tab last showed the table", async () => {
+    const kindSwitch = () => document.querySelector('[aria-label="Tasks or routines"]');
+    renderTasks({ "tasks.view": "table", "tasks.planner.kind": "task" });
+
+    await vi.waitFor(() => expect(shows("Life OS task")).toBe(true), { timeout: 5000 });
+    expect(kindSwitch()).not.toBeNull();
+    expect(document.querySelector("[data-task-filters-button]")).toBeNull();
+  });
+
+  it("opens each entry on its own view, whatever the Planner tab last showed, with no switches", async () => {
     const floating = () => document.querySelector("[data-tasks-floating-actions]");
-    const switches = () => document.querySelector('[aria-label="Whose tasks"]');
-    // The combined tab's last choice: the table, and routines in the planner.
-    const tasksTab = { "tasks.view": "table", "tasks.planner.kind": "routine" };
+    const switches = () => document.querySelector('[aria-label="Tasks or routines"]');
+    // The Planner tab's last choice: routines.
+    const plannerTab = { "tasks.planner.kind": "routine" };
     const remount = () => {
       act(() => root?.unmount());
       container?.remove();
     };
 
-    renderTasks(tasksTab, "tasks.mine");
+    renderTasks(plannerTab, "tasks.mine");
     await vi.waitFor(() => expect(shows("Life OS task")).toBe(true), { timeout: 5000 });
     expect(shows("Health routine")).toBe(false);
     expect(floatingControl('[aria-label="New task"]')).not.toBeNull();
     expect(switches()).toBeNull();
     remount();
 
-    renderTasks({ "tasks.view": "table", "tasks.planner.kind": "task" }, "tasks.routines");
+    renderTasks({ "tasks.planner.kind": "task" }, "tasks.routines");
     await vi.waitFor(() => expect(shows("Life OS routine")).toBe(true), { timeout: 5000 });
     expect(shows("Life OS task")).toBe(false);
     expect(floatingControl('[aria-label="New routine"]')).not.toBeNull();
     expect(switches()).toBeNull();
     remount();
 
-    renderTasks({ "tasks.view": "planner" }, "tasks.workers");
+    renderTasks({}, "tasks.workers");
     await vi.waitFor(() => expect(shows("Health task")).toBe(true), { timeout: 5000 });
     expect(floatingControl("[data-task-filters-button]")).not.toBeNull();
     expect(switches()).toBeNull();
     remount();
 
-    renderTasks({ "tasks.view": "planner" }, "tasks.automations");
+    renderTasks({}, "tasks.automations");
     await vi.waitFor(() => expect(floating()).not.toBeNull(), { timeout: 5000 });
     expect(floatingControl('[aria-label="New automation"]')).not.toBeNull();
     expect(switches()).toBeNull();
@@ -603,7 +614,7 @@ describe("the Tasks surface's content", () => {
     expect(floatingControl('[aria-label="Environment"]')).not.toBeNull();
   });
 
-  it("keeps the Worker tasks entry's filters apart from the Tasks page's", async () => {
+  it("keeps the Tasks entry's filters apart from the Tasks page's", async () => {
     renderTasks({ "upcomputer:pages:project": "health" }, "tasks.workers");
     await vi.waitFor(() => expect(shows("Health task")).toBe(true), { timeout: 5000 });
     expect(shows("Life OS task")).toBe(true);
@@ -611,18 +622,6 @@ describe("the Tasks surface's content", () => {
     container?.remove();
 
     renderTasks({ "upcomputer:pages:project:panel.workers": "health" }, "tasks.workers");
-    await vi.waitFor(() => expect(shows("Health task")).toBe(true), { timeout: 5000 });
-    expect(shows("Life OS task")).toBe(false);
-  });
-
-  it("filters the table by the page's project, not the thread's", async () => {
-    renderTasks({ "tasks.view": "table" });
-    await vi.waitFor(() => expect(shows("Health task")).toBe(true), { timeout: 5000 });
-    expect(shows("Life OS task")).toBe(true);
-    act(() => root?.unmount());
-    container?.remove();
-
-    renderTasks({ "tasks.view": "table", "upcomputer:pages:project": "health" });
     await vi.waitFor(() => expect(shows("Health task")).toBe(true), { timeout: 5000 });
     expect(shows("Life OS task")).toBe(false);
   });

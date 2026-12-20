@@ -439,10 +439,10 @@ export const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "panel-menu-tasks",
-    title: msg("Tasks in the panel menu"),
+    title: msg("Planner and Tasks in the panel menu"),
     to: "/settings/appearance",
     searchTerms: [
-      msg("right panel menu tasks my tasks worker tasks automations my routines show hide"),
+      msg("right panel menu planner tasks my tasks worker tasks automations my routines show hide"),
     ],
   },
   {

@@ -25,7 +25,7 @@ const COMPACT_CLASSES = {
 
 /**
  * A text switch item's content: the name, or on a header too narrow for it (a
- * phone) its icon, as the Me / Workers switch shows, so the header row fits
+ * phone) its icon, so the header row fits
  * with its filter and actions. The item carries the name as its aria-label.
  */
 export function HeaderSwitchLabel(props: {

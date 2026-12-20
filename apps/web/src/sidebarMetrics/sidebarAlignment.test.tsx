@@ -459,7 +459,7 @@ function measureHeader(): MeasuredHeader {
   };
 }
 
-const NAV = ["Tasks", "Workers"];
+const NAV = ["Planner", "Tasks", "Workers"];
 const PROJECT_ROWS = ["All projects", "UpComputer", "No project", "More"];
 const ROWS = ["Search", ...NAV, "Projects", ...PROJECT_ROWS, "Threads", ...THREAD_TITLES];
 
@@ -526,7 +526,7 @@ describe.skipIf(browser === null)("sidebar alignment (real layout in Chromium)",
   });
 
   it("continues the Search row into the nav rows at the row gap", () => {
-    expect(gapsBetween([row("Search"), row("Tasks")])).toEqual(
+    expect(gapsBetween([row("Search"), row(NAV[0]!)])).toEqual(
       gapsBetween(NAV.map(row)).slice(0, 1),
     );
   });
@@ -776,7 +776,7 @@ function measureText(input: { readonly names: ReadonlyArray<string>; readonly in
 }
 
 // Inactive rows of each kind; "Tasks", "All projects" and the first thread are active.
-const RESTING_ROWS = ["Workers", "UpComputer", "No project", "More"];
+const RESTING_ROWS = ["Planner", "Workers", "UpComputer", "No project", "More"];
 const RESTING_THREADS = THREAD_TITLES.slice(1);
 
 describe.skipIf(browser === null)("sidebar text under the Up.computer theme (Chromium)", () => {

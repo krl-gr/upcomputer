@@ -5,7 +5,6 @@ export { usePlannerDnd } from "./ui/usePlannerDnd.ts";
 export { AutomationsView } from "./ui/AutomationsView.tsx";
 export { ListHeader } from "./ui/ListHeader.tsx";
 export { PlannerView } from "./ui/PlannerView.tsx";
-export { TasksViewSwitch } from "./ui/TasksViewSwitch.tsx";
 export { PlannerWindows } from "./ui/TaskWindows.tsx";
 export { usePlannerWindows, windowStoreFor } from "./windows/windowStore.ts";
 export { TableSectionSwitch } from "../ui/TableSectionSwitch.tsx";

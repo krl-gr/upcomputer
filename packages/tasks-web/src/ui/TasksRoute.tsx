@@ -1,4 +1,4 @@
-import { useCallback, useMemo, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, type ReactNode } from "react";
 import { useCanGoBack, useLocation, useNavigate } from "@tanstack/react-router";
 import type { EnvironmentId } from "@t3tools/contracts";
 
@@ -6,15 +6,8 @@ import { deriveProviderInstanceEntries } from "../../../../apps/web/src/provider
 import { useEnvironmentProviders } from "../../../../apps/web/src/state/environments.ts";
 import { useAnalyticsView } from "../../../../apps/web/src/uiAnalytics.ts";
 
-import {
-  useStoredPlannerEnvironment,
-  useStoredTableSection,
-  useStoredTasksView,
-  type TasksViewMode,
-} from "../planner/data/preferences.ts";
+import { useStoredPlannerEnvironment, useStoredTableSection } from "../planner/data/preferences.ts";
 import { AutomationsView } from "../planner/ui/AutomationsView.tsx";
-import { PlannerView } from "../planner/ui/PlannerView.tsx";
-import { TasksViewSwitch } from "../planner/ui/TasksViewSwitch.tsx";
 import { windowStoreFor } from "../planner/windows/windowStore.ts";
 import { taskKey } from "./shared.ts";
 import { TableSectionSwitch } from "./TableSectionSwitch.tsx";
@@ -26,24 +19,16 @@ import { ProjectFilterSelect } from "./ProjectFilterSelect.tsx";
 import { useTasksPageFilters } from "./pageFilters.ts";
 
 /**
- * /tasks has two sides, one switch: Me is the planner (person tasks and
- * routines, wande's layout, one environment), Agents is the table (agent
- * tasks of every environment, or the automations). The URL's `view` wins,
- * then the last choice; a `task` link always opens the table's task details,
- * whatever the task's audience. Only the table filters by project; the
- * planner leaves the stored choice (shared with Agents) as it is and lists
- * every project.
+ * /tasks lists the workers' tasks of every environment, or the automations that create them.
+ * A `task` link opens that task's details, whatever its audience. The person's own tasks and
+ * routines are the planner's, at /planner, and an old `?view=planner` link goes there.
  */
 export default function TasksRoute() {
   const navigate = useNavigate();
-  const [storedView, setStoredView] = useStoredTasksView();
   const [storedSection, setSection] = useStoredTableSection();
   const [, setPlannerEnvironment] = useStoredPlannerEnvironment();
-  const urlView = useLocation({
-    select: (location) => {
-      const view = (location.search as Record<string, unknown>).view;
-      return view === "planner" || view === "table" ? view : null;
-    },
+  const oldPlannerLink = useLocation({
+    select: (location) => (location.search as Record<string, unknown>).view === "planner",
   });
   const hasTask = useLocation({
     select: (location) => {
@@ -51,40 +36,23 @@ export default function TasksRoute() {
       return typeof task === "string" && task.length > 0;
     },
   });
-  const view: TasksViewMode = hasTask ? "table" : (urlView ?? storedView);
   const section = hasTask ? "tasks" : storedSection;
-  useAnalyticsView(
-    view === "planner" ? "planner" : section === "automations" ? "automations" : "tasks",
-  );
-  const setView = useCallback(
-    (next: TasksViewMode) => {
-      setStoredView(next);
-      void navigate({ to: "/tasks", search: { view: next }, replace: true } as never);
-    },
-    [navigate, setStoredView],
-  );
-  // A task taken back from agents: its window in the planner, in its environment.
+  useAnalyticsView(section === "automations" ? "automations" : "tasks");
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- an old planner link is a URL to replace, not state
+  useEffect(() => {
+    if (oldPlannerLink && !hasTask) void navigate({ to: "/planner", replace: true } as never);
+  }, [hasTask, navigate, oldPlannerLink]);
+  // A task taken back from workers: its window in the planner, in its environment.
   const openInPlanner = useCallback(
     (environmentId: EnvironmentId, taskId: string) => {
       setPlannerEnvironment(environmentId);
       windowStoreFor(environmentId).openDetail(taskId);
-      setView("planner");
+      void navigate({ to: "/planner" } as never);
     },
-    [setPlannerEnvironment, setView],
+    [navigate, setPlannerEnvironment],
   );
-  if (view === "planner")
-    return (
-      <PlannerRoute
-        viewSwitch={<TasksViewSwitch value={view} onChange={setView} />}
-        onShowTable={() => setView("table")}
-      />
-    );
-  const viewSwitch = (
-    <>
-      <TasksViewSwitch value={view} onChange={setView} />
-      <TableSectionSwitch value={section} onChange={setSection} />
-    </>
-  );
+  if (oldPlannerLink && !hasTask) return null;
+  const viewSwitch = <TableSectionSwitch value={section} onChange={setSection} />;
   return section === "automations" ? (
     <AutomationsRoute viewSwitch={viewSwitch} onOpenInPlanner={openInPlanner} />
   ) : (
@@ -121,28 +89,6 @@ function AutomationsRoute(props: {
         } as never);
       }}
       onOpenInPlanner={props.onOpenInPlanner}
-      onNavigateBack={navigateBack}
-    />
-  );
-}
-
-function PlannerRoute(props: { readonly viewSwitch: ReactNode; readonly onShowTable: () => void }) {
-  const navigate = useNavigate();
-  const data = useTasksWorkspaceData(false);
-  const navigateBack = useNavigateBack();
-  return (
-    <PlannerView
-      viewSwitch={props.viewSwitch}
-      projects={data.projects}
-      taskTargets={data.taskTargets}
-      agents={data.agents.agents}
-      onShowTable={props.onShowTable}
-      onOpenTask={(environmentId, taskId) => {
-        void navigate({
-          to: "/tasks",
-          search: { task: taskKey({ environmentId, id: taskId }) },
-        } as never);
-      }}
       onNavigateBack={navigateBack}
     />
   );
@@ -220,7 +166,7 @@ function TasksTableRoute(props: {
       onSelectedTaskKeyChange={(taskKey) => {
         void navigate({
           to: "/tasks",
-          search: taskKey ? { task: taskKey } : { view: "table" },
+          search: taskKey ? { task: taskKey } : {},
           ...(taskKey ? {} : { replace: true }),
         } as never);
       }}

@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import {
   BotIcon,
   CalendarClockIcon,
+  CalendarDaysIcon,
   ListTodoIcon,
   MessageSquareTextIcon,
   RepeatIcon,
@@ -190,15 +191,16 @@ export const TASKS_WEB_FEATURE = defineExperimentalWebFeature({
     },
   ],
   rightPanelSurfaces: [
+    // The id stays "tasks" so open tabs, hidden choices and the K shortcut carry over.
     {
       id: "tasks",
-      label: msg("Tasks"),
-      description: msg("Every view in one tab, with its switches on top."),
+      label: msg("Planner"),
+      description: msg("Your tasks and routines, with the week on top."),
       shortcut: "K",
-      icon: ListTodoIcon,
+      icon: CalendarDaysIcon,
       load: () => import("./ui/TasksPanel.tsx"),
     },
-    // One entry per Tasks view, each without the switches' header. Letters free of core's.
+    // One entry per list, each without the planner's header. Letters free of core's.
     {
       id: "tasks.mine",
       label: msg("My tasks"),
@@ -210,7 +212,7 @@ export const TASKS_WEB_FEATURE = defineExperimentalWebFeature({
     },
     {
       id: "tasks.workers",
-      label: msg("Worker tasks"),
+      label: msg("Tasks"),
       description: msg("The tasks your workers do."),
       shortcut: "W",
       icon: BotIcon,
@@ -239,7 +241,7 @@ export const TASKS_WEB_FEATURE = defineExperimentalWebFeature({
         import("./ui/TasksPanel.tsx").then((module) => ({ default: module.RoutinesPanel })),
     },
   ],
-  // A task as a tab of its own, opened from Worker tasks.
+  // A task as a tab of its own, opened from Tasks.
   rightPanelTabFamilies: [
     {
       id: TASK_TAB_FAMILY,
@@ -252,14 +254,22 @@ export const TASKS_WEB_FEATURE = defineExperimentalWebFeature({
     },
   ],
   routes: [
+    { id: "planner", path: "/planner", load: () => import("./ui/PlannerRoute.tsx") },
     { id: "tasks", path: "/tasks", load: () => import("./ui/TasksRoute.tsx") },
     { id: "workers", path: "/workers", load: () => import("./ui/AgentsRoute.tsx") },
     { id: "agents", path: "/agents", load: () => import("./ui/AgentsRedirectRoute.tsx") },
     { id: "bots", path: "/bots", load: () => import("./bots/BotPage.tsx") },
-    // Automations live on the Workers side of Tasks; old links redirect there.
+    // Automations are a section of Tasks; old links redirect there.
     { id: "automations", path: "/automations", load: () => import("./ui/AutomationsRoute.tsx") },
   ],
   navigation: [
+    {
+      id: "planner",
+      label: msg("Planner"),
+      path: "/planner",
+      order: 19,
+      icon: CalendarDaysIcon,
+    },
     {
       id: "tasks",
       label: msg("Tasks"),

@@ -68,8 +68,8 @@ function FloatingMainAction(props: { readonly action: WorkspaceViewAction }) {
 const WORKSPACE_CONTENT_GUTTER_CLASS = "pl-(--workspace-gutter-start) pr-(--workspace-gutter-end)";
 
 /**
- * What leads the header: the Tasks workspace's switches (Me / Workers and the
- * section switch), or a title for a view without them, such as a create mode.
+ * What leads the header: the Tasks workspace's switches (the section switch),
+ * or a title for a view without them, such as a create mode.
  * Never both, so a view with the switches cannot add a page title beside them.
  */
 type WorkspaceViewHeading =

@@ -58,8 +58,7 @@ background chat, so your chat stays free.
 
 - The chat's sidebar row and header show run counts while its tasks run. Click them to see the
   tasks and open a run.
-- Open **Tasks** in the sidebar, then **Workers** in the Me / Workers switch, to see every task,
-  its status and its runs.
+- Open **Tasks** in the sidebar to see every task, its status and its runs.
 - When the run ends, the chat that created the task replies with the result. To save tokens, turn
   off **Settings → Threads → Wake chat when tasks complete**. Blocked or failed runs still wake the
   chat.

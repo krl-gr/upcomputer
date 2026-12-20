@@ -61,7 +61,7 @@ function EnvironmentReminders(props: {
   const open = useEffectEvent((reminder: TaskReminder) => {
     setPlannerEnvironment(environmentId);
     windowStoreFor(environmentId).openDetail(reminder.taskId);
-    void navigate({ to: "/tasks", search: { view: "planner" } } as never);
+    void navigate({ to: "/planner" } as never);
   });
   // An effect event, so the translations are current without re-subscribing.
   const reminderText = useEffectEvent((reminder: TaskReminder) => ({

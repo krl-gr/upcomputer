@@ -4,7 +4,7 @@ import { it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
 import { TasksView, type TasksViewProps } from "@t3tools/tasks-web";
-import { TableSectionSwitch, TasksViewSwitch } from "@t3tools/tasks-web/planner";
+import { TableSectionSwitch } from "@t3tools/tasks-web/planner";
 
 import { SidebarProvider } from "../components/ui/sidebar";
 import { captureUiStateSheet, type UiState } from "./uiStateSheet";
@@ -110,12 +110,7 @@ function TaskCards() {
           tasks={TASKS}
           statuses={["Backlog", "To Do", "In Progress", "Needs Review", "Done"]}
           projectFilter={null}
-          viewSwitch={
-            <>
-              <TasksViewSwitch value="table" onChange={noop} />
-              <TableSectionSwitch value="tasks" onChange={noop} />
-            </>
-          }
+          viewSwitch={<TableSectionSwitch value="tasks" onChange={noop} />}
           filters={{ status: "__all__", lastRun: "__all__", tags: [], archive: "active" }}
           onFiltersChange={noop}
           hasMore={false}

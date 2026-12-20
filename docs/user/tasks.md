@@ -3,18 +3,16 @@
 A task is a piece of work with a title, a description, a status and tags. Workers do tasks for
 you in the background. You can also keep your own tasks and plan your days in the planner.
 
-Open **Tasks** in the sidebar. The page has two sides, switched with the Me / Workers buttons at
-the top:
+The sidebar has two entries:
 
-- **Me** is the planner: your own tasks and routines, and your days.
-- **Workers** is a table of the tasks for workers, and their automations.
+- **Planner** is yours: your own tasks and routines, and your days.
+- **Tasks** is a table of the tasks for workers, and their automations.
 
-The **Tasks** panel on the right of a chat (shortcut `K`) shows the same tasks next to your work.
-The panel menu also opens one view at a time, without the switches: **My tasks** (`Y`), **Worker
-tasks** (`W`), **Automations** (`U`) and **My routines** (`R`). Worker tasks keeps its own
-filters, and opens each task you click in a panel tab of its own; **Open all** on a status group
-opens every task of the group in tabs behind the list. Turn any of these five entries off in
-**Settings > Appearance > Tasks in the panel menu**.
+The panel on the right of a chat opens the same views next to your work: **Planner** (`K`),
+**Tasks** (`W`), **My tasks** (`Y`), **Automations** (`U`) and **My routines** (`R`). Tasks keeps
+its own filters, and opens each task you click in a panel tab of its own; **Open all** on a status
+group opens every task of the group in tabs behind the list. Turn any of these five entries off in
+**Settings > Appearance > Planner and Tasks in the panel menu**.
 
 ## Create a task
 
@@ -24,8 +22,8 @@ the tags of the worker that should do it. See [Getting started](./getting-starte
 
 To create one by hand:
 
-- On the **Workers** side, click **+** and fill in the title, project, status and tags.
-- On the **Me** side, click **+** above the list, or right-click a task and choose **Create task
+- In **Tasks**, click **+** and fill in the title, project, status and tags.
+- In the **Planner**, click **+** above the list, or right-click a task and choose **Create task
   above** or **Create task below**.
 
 ## Statuses
@@ -63,8 +61,8 @@ status to retry.
 ## Tags and projects
 
 Tags group tasks and decide which worker picks them up. A worker's required tags work like an
-address: a task with the tag `docs` goes to the worker that requires `docs`. Use the tag filter on
-the Workers side to see one worker's queue.
+address: a task with the tag `docs` goes to the worker that requires `docs`. Use the tag filter in
+**Tasks** to see one worker's queue.
 
 Each task can belong to a project. A worker set to one project only starts on that project's
 tasks. Your own tasks without a project go to an **Inbox** project that Up.computer creates for
@@ -77,7 +75,7 @@ Every task is either for you or for workers. The **For** field in a task's detai
 
 - Tasks for **Me** show in the planner. Their status is either To Do or Done. A worker does not
   start on them, unless the task carries every tag a worker requires.
-- Tasks for **Workers** show in the table, and workers start on them by their triggers.
+- Tasks for **Workers** show in **Tasks**, and workers start on them by their triggers.
 
 To hand one of your tasks to workers, open it in the planner, open **More actions** and choose
 **Hand to a worker…**. Pick a worker, or **No particular worker**. Picking a worker adds its tags
@@ -98,12 +96,12 @@ bring one back. Archiving is separate from the status, so a task keeps its statu
 
 ## Order and queues
 
-Drag a task's handle on the Workers side to reorder it. New tasks appear at the top. Workers take
+Drag a task's handle in **Tasks** to reorder it. New tasks appear at the top. Workers take
 their next task from the bottom, so a lower task runs sooner.
 
 ## Plan your days
 
-The **Me** side has two parts: your list of tasks and routines, and your days above it.
+The **Planner** has two parts: your list of tasks and routines, and your days above it.
 
 - Choose **View** for **Queue** (a list per day) or **Calendar** (a timeline), and **Days shown**
   for 1, 2, 3 or 7 days.
