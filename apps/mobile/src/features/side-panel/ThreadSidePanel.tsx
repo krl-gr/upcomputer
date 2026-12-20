@@ -357,7 +357,12 @@ export function ThreadSidePanel(props: {
             <SidePanelHeaderRow
               store={barStore}
               viewKey={TOP_ROW_ACTIONS.has(current.id) ? current.id : null}
-              title={botChatTabs.tabs.find((tab) => tab.id === current.id)?.title ?? ""}
+              // A task's own page heads it with its full title, so the row only names the kind.
+              title={
+                current.task
+                  ? gt`Task`
+                  : (botChatTabs.tabs.find((tab) => tab.id === current.id)?.title ?? "")
+              }
               leading={null}
               trailing={null}
               style={{ paddingTop: insets.top + TOP_ROW_GAP, paddingHorizontal: TOP_ROW_EDGE }}
