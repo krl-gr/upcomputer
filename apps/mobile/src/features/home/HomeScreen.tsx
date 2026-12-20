@@ -639,6 +639,7 @@ export function HomeScreen(props: HomeScreenProps) {
     projectByKey,
     scopedProjectGroup: scopedProjectGroup,
     selectedThreadKey,
+    selectedPendingKey: activeNewTask?.pendingKey ?? null,
     onSelectThread: selectThread,
     swipe: {
       fullSwipeWidth,
