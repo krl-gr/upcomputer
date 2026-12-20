@@ -12,6 +12,8 @@ export function NativeAppBar(props: {
   readonly actions?: ReactElement;
   /** Compose nodes laid out by the bar itself, so they never wait on a React Native measure. */
   readonly nativeActions?: ReactElement;
+  /** Up.computer: the bar's colour where it is not the header's. */
+  readonly containerColor?: string;
 }) {
   const { colors } = useControlTheme();
   const layout = useToolbarLayout();
@@ -24,7 +26,7 @@ export function NativeAppBar(props: {
         // Every header shares the list toolbar's height, so titles line up across panes.
         modifiers={[fillMaxWidth(), height(layout.height)]}
         colors={{
-          containerColor: colors["--color-header"],
+          containerColor: props.containerColor ?? colors["--color-header"],
           titleContentColor: colors["--color-header-foreground"],
           navigationIconContentColor: colors["--color-header-foreground"],
           actionIconContentColor: colors["--color-header-foreground"],

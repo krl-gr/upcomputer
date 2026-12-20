@@ -20,6 +20,7 @@ import { NativeAppBar } from "./NativeAppBar.android";
 import { useControlTheme } from "./useControlTheme";
 import { useToolbarLayout } from "./useToolbarLayout";
 import { trackedPress } from "../../features/observability/uiAnalytics";
+import { useFlatWorkspaceChrome } from "../../features/layout/workspace/flatWorkspaceChrome";
 
 const SEARCH_ICON = require("../../../assets/icons/search.xml");
 const FILTER_ICON = require("../../../assets/icons/filter.xml");
@@ -151,6 +152,7 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
   const searching = search?.active === true;
   const { colors } = useControlTheme();
   const tint = colors["--color-header-foreground"];
+  const flat = useFlatWorkspaceChrome();
   const sliders = filter?.icon === "sliders";
   const { height, paddingTop, paddingBottom } = useToolbarLayout();
   const filterMenu = filter ? (
@@ -205,7 +207,7 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
     </Box>
   );
   return (
-    <View className="bg-header" style={{ paddingTop, paddingBottom }}>
+    <View className={flat ? "bg-screen" : "bg-header"} style={{ paddingTop, paddingBottom }}>
       {searching ? (
         <View
           className="flex-row items-center gap-1"
@@ -229,6 +231,7 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
             // Compose ignores a navigation slot added after the bar first composes, so Up gets a
             // fresh bar. Only More's sections have it, so tab switches elsewhere keep one bar.
             key={props.onBack ? "up" : "top"}
+            containerColor={flat ? colors["--color-screen"] : undefined}
             navigationIcon={
               props.onBack ? (
                 <AndroidHeaderIconButton
