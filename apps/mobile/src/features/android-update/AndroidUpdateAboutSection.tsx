@@ -13,7 +13,9 @@ import {
   startAndroidUpdateDownload,
   useAndroidUpdate,
 } from "./android-update-store";
+import { isSamsungDevice } from "./apk-updater";
 import { UpdateAppIcon } from "./UpdateAppIcon";
+import { DownloadInBrowserButton } from "./UpdatePromptParts";
 import { UpdateProgressBar } from "./UpdateProgressBar";
 
 /**
@@ -85,7 +87,18 @@ export function AndroidUpdateAboutSection(props: {
         </View>
       </>
     );
-  } else if (phase === "offline" || phase === "failed") {
+  } else if (phase === "offline" || phase === "failed" || phase === "blocked") {
+    let title = gt`Download didn't finish`;
+    let detail = gt`Something interrupted the download. Try again.`;
+    if (phase === "offline") {
+      title = gt`Couldn't check for updates`;
+      detail = gt`You're offline. Connect to the internet, then try again.`;
+    } else if (phase === "blocked") {
+      title = gt`Android stopped the update`;
+      detail = isSamsungDevice()
+        ? gt`If you didn't cancel it, turn off Auto Blocker in Settings, Security and privacy, then try again.`
+        : gt`It was cancelled or blocked. Try again, or download it in your browser.`;
+    }
     status = (
       <>
         <View className="flex-row items-start gap-3">
@@ -102,12 +115,10 @@ export function AndroidUpdateAboutSection(props: {
               accessibilityRole="alert"
               className="font-t3-bold text-foreground"
             >
-              {phase === "offline" ? gt`Couldn't check for updates` : gt`Download didn't finish`}
+              {title}
             </Text>
             <Text textRole="footnote" className="text-foreground-muted">
-              {phase === "offline"
-                ? gt`You're offline. Connect to the internet, then try again.`
-                : gt`Something interrupted the download. Try again.`}
+              {detail}
             </Text>
           </View>
         </View>
@@ -116,9 +127,10 @@ export function AndroidUpdateAboutSection(props: {
           tone="secondary"
           fullWidth
           onPress={
-            phase === "failed" && release ? startAndroidUpdateDownload : checkForAndroidUpdate
+            phase !== "offline" && release ? startAndroidUpdateDownload : checkForAndroidUpdate
           }
         />
+        {phase === "blocked" ? <DownloadInBrowserButton update={update} /> : null}
       </>
     );
   } else {
