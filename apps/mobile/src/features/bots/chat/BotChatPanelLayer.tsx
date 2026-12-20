@@ -1,14 +1,19 @@
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { useNavigation, usePreventRemove } from "@react-navigation/native";
 import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
-import { Platform } from "react-native";
-import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
+import { Animated as RNAnimated, Platform } from "react-native";
+import {
+  KeyboardContext,
+  useKeyboardContext,
+  useReanimatedKeyboardAnimation,
+} from "react-native-keyboard-controller";
 import Animated, {
   FadeIn,
   FadeOut,
   runOnJS,
   useAnimatedReaction,
   useAnimatedStyle,
+  useSharedValue,
   type SharedValue,
 } from "react-native-reanimated";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -136,7 +141,9 @@ function Layer(props: {
               <SafeAreaInsetsContext value={{ ...insets, bottom: 0 }}>
                 {/* Not the chat's insets: each of the panel's views gets its own. */}
                 <ContentUnderBarsContext value={null}>
-                  <BotChatScreenContext value={null}>{render()}</BotChatScreenContext>
+                  <BotChatScreenContext value={null}>
+                    <StillKeyboard>{render()}</StillKeyboard>
+                  </BotChatScreenContext>
                 </ContentUnderBarsContext>
               </SafeAreaInsetsContext>
             </InspectorCloseContext>
@@ -145,4 +152,32 @@ function Layer(props: {
       ) : null}
     </>
   );
+}
+
+const NO_KEYBOARD_HANDLERS = () => () => {};
+
+/**
+ * The panel already ends above the keyboard, so its views must not lift for it again: a side chat
+ * is a whole chat screen, whose feed and controls would add the keyboard a second time (a gap above
+ * the composer, Scroll to end under the tabs, and a feed scrolled off into blank). Inside, the
+ * keyboard reads as closed and never moves; its focused input and the library's switch stay real.
+ */
+function StillKeyboard(props: { readonly children: ReactNode }) {
+  const keyboard = useKeyboardContext();
+  const progress = useSharedValue(0);
+  const height = useSharedValue(0);
+  const [still] = useState(() => ({
+    progress: new RNAnimated.Value(0),
+    height: new RNAnimated.Value(0),
+  }));
+  const value = useMemo(
+    () => ({
+      ...keyboard,
+      animated: { progress: still.progress, height: RNAnimated.multiply(still.height, 1) },
+      reanimated: { progress, height },
+      setKeyboardHandlers: NO_KEYBOARD_HANDLERS,
+    }),
+    [keyboard, still, progress, height],
+  );
+  return <KeyboardContext value={value}>{props.children}</KeyboardContext>;
 }
