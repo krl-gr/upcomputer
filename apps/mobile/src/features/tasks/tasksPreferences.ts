@@ -14,7 +14,7 @@ const PlannerDaysShown = Schema.Literals(PLANNER_DAYS_SHOWN);
 export type PlannerDaysShown = typeof PlannerDaysShown.Type;
 
 /**
- * What the Tasks tab remembers on this phone: the view, the computer, the Worker tasks filters
+ * What the Tasks tab remembers on this phone: the view, the computer, the worker tasks filters
  * (as the desktop keeps its own) and the planner's week.
  */
 const TasksPreferences = Schema.Struct({
@@ -92,7 +92,7 @@ export function updateTasksPreferences(patch: Partial<TasksPreferences>) {
   void SecureStore.setItemAsync(STORAGE_KEY, JSON.stringify(current)).catch(() => undefined);
 }
 
-/** Views left out of the phone's first version; a saved choice of one falls back to Worker tasks. */
+/** Views left out of the phone's first version; a saved choice of one falls back to Tasks. */
 export const HIDDEN_TASKS_VIEWS: ReadonlyArray<TasksView> = ["mine", "routines"];
 
 export function useTasksPreferences(): TasksPreferences {

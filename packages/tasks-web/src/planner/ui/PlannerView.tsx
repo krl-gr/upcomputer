@@ -76,7 +76,6 @@ function PlannerBody(props: {
   readonly wide: boolean;
   readonly plannerRoot: HTMLElement | null;
   readonly projects: readonly PlannerProject[];
-  readonly viewSwitch: ReactNode;
   readonly environments: readonly PlannerEnvironmentOption[];
   readonly onEnvironmentChange: (environmentId: string) => void;
   readonly kind: PlannerKind;
@@ -339,7 +338,6 @@ function PlannerBody(props: {
           listHeader={
             props.headerless && !listSelect.active ? null : (
               <ListHeader
-                viewSwitch={props.viewSwitch}
                 onKindChange={props.onKindChange}
                 environments={props.environments}
                 onEnvironmentChange={props.onEnvironmentChange}
@@ -480,13 +478,12 @@ export function Notice(props: { readonly children: ReactNode; readonly action?: 
 }
 
 /**
- * The Me side of /tasks, the person's tasks and routines: wande's tasks
+ * The planner (/planner and the Planner tab), the person's tasks and routines: wande's tasks
  * screen for one environment at a time (its schedule order lives in that
  * environment's database). It has no page header: the list and week headers
  * are the title bar row.
  */
 export function PlannerView(props: {
-  readonly viewSwitch: ReactNode;
   readonly projects: readonly TasksWebProject[];
   readonly taskTargets: readonly TasksStateTarget[];
   /** Every environment's agents; the planner suggests and marks their trigger tags. */
@@ -593,8 +590,8 @@ export function PlannerView(props: {
   return (
     <WorkspaceViewLayout
       variant={props.panel ? "panel" : "page"}
-      switches={props.viewSwitch}
-      // Until the planner shows, the page header keeps the title bar and the view switch.
+      {...(props.panel ? {} : { title: gt`Planner` })}
+      // Until the planner shows, the page header keeps the title bar and the title.
       header={!ready && !headerless}
       // A headerless entry has no header, so its environment choice floats until then.
       floatingControls={headerless && !ready}
@@ -644,7 +641,6 @@ export function PlannerView(props: {
                 wide={plannerIsWide(plannerWidth)}
                 plannerRoot={plannerElement}
                 projects={plannerProjects}
-                viewSwitch={props.viewSwitch}
                 environments={environmentOptions}
                 onEnvironmentChange={setStoredEnvironment}
                 kind={kind}

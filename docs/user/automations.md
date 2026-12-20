@@ -4,7 +4,7 @@ An automation creates a task on a schedule, such as every weekday at 9:00. The t
 worker like any other task. Use automations for recurring work: a daily dependency check, a weekly
 report, a monthly cleanup.
 
-Open **Tasks**, choose **Workers** in the Me / Workers switch, then **Automations**.
+Open **Tasks** in the sidebar, then **Automations** at the top.
 
 ## How automations and tasks fit together
 

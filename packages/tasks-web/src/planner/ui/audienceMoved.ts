@@ -5,8 +5,8 @@ import { gtFallback } from "@t3tools/client-runtime/gtFallback";
 import { toastManager } from "../../../../../apps/web/src/components/ui/toast.tsx";
 
 /**
- * A task whose audience changed moves to the other side of Tasks: Me (the
- * planner) lists person tasks, Workers (the table) agent tasks. The toast says
+ * A task whose audience changed moves between the planner, which lists person
+ * tasks, and Tasks, which lists agent tasks. The toast says
  * where it went, and Open shows it there, so it never disappears silently.
  * Components pass their `useGT()`; without it the text stays English.
  */
@@ -21,7 +21,7 @@ export function toastAudienceMoved(
     title: audience === "agent" ? gt`Handed to workers` : gt`Taken back from workers`,
     description:
       audience === "agent"
-        ? gt`"${{ title }}" is in Workers now.`
+        ? gt`"${{ title }}" is in Tasks now.`
         : gt`"${{ title }}" is in your planner now. Runs already started keep running.`,
     actionProps: {
       children: gt({ context: "button that opens the moved task" })`Open`,

@@ -13,7 +13,7 @@ export const PAGES_PROJECT_STORAGE_KEY = "upcomputer:pages:project";
 const PagesProjectKey = Schema.NullOr(Schema.String);
 
 /**
- * A list with filters of its own, such as the right panel's Worker tasks entry,
+ * A list with filters of its own, such as the right panel's Tasks entry,
  * which keeps them apart from the Tasks page's. Part of storage keys: never rename one.
  */
 export type TaskFiltersScope = "panel.workers";

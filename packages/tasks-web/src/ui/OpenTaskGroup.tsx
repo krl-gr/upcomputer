@@ -27,7 +27,7 @@ type GroupTask = {
 };
 
 /**
- * "Open all" on a status group in Worker tasks: each of the group's loaded tasks opens as a tab
+ * "Open all" on a status group in Tasks: each of the group's loaded tasks opens as a tab
  * behind the list. A group of more than ten asks first, and so does one whose list has not loaded
  * all of its tasks: the question says how many of them open.
  */

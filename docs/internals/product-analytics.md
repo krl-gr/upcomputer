@@ -350,7 +350,7 @@ capture, PostHog autocapture or session replay would leak them. A control withou
 valid name counts as `untracked`, which still shows click volume per view; name a
 control by adding `data-track="area.action"` where it is rendered. The view comes from
 the route's shape, never its params; a section the URL does not tell apart names
-itself with `useAnalyticsView`, as `/tasks` does for the planner and automations. Clicks
+itself with `useAnalyticsView`, as `/tasks` does for automations. Clicks
 are counted only while the primary environment is connected, folded when the same
 control is clicked again within a second, and capped per minute.
 

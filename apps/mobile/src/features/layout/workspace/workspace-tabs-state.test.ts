@@ -198,7 +198,7 @@ vi.mock("./navigation-tabs", () => ({
 vi.mock("./MoreScreen", () => ({ MoreScreen: () => null }));
 vi.mock("../../notifications/NotificationsScreen", () => ({ NotificationsScreen: () => null }));
 vi.mock("../../tasks/TasksScreen", () => ({ TasksScreen: () => null }));
-vi.mock("../../tasks/TasksHeader", () => ({ useTasksHeaderTitle: () => "Worker tasks" }));
+vi.mock("../../tasks/TasksHeader", () => ({ useTasksHeaderTitle: () => "Tasks" }));
 // UpComputer: the FAB opens our create menu (chat, bot, task), which loads the tasks and bots data.
 vi.mock("../../home/AndroidCreateMenu.android", () => ({
   AndroidCreateMenu: (props: {

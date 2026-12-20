@@ -81,8 +81,8 @@ function HandOffBody(props: {
         <AlertDialogTitle>{gt`Hand to a worker`}</AlertDialogTitle>
         <AlertDialogDescription>
           {agent
-            ? gt`"${{ title: props.title }}" moves from your planner to Workers with ${{ worker: agent.name }}'s start tags, so ${{ worker: agent.name }} starts on it. You can take it back from its details there.`
-            : gt`"${{ title: props.title }}" becomes a worker task and moves from your planner to Workers. An enabled worker whose status, tags and project match starts on it now. You can take it back from its details there.`}
+            ? gt`"${{ title: props.title }}" moves from your planner to Tasks with ${{ worker: agent.name }}'s start tags, so ${{ worker: agent.name }} starts on it. You can take it back from its details there.`
+            : gt`"${{ title: props.title }}" becomes a worker task and moves from your planner to Tasks. An enabled worker whose status, tags and project match starts on it now. You can take it back from its details there.`}
         </AlertDialogDescription>
       </AlertDialogHeader>
       {props.agents.length > 0 ? (

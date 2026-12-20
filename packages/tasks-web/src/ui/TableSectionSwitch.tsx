@@ -9,8 +9,7 @@ import { useGT } from "gt-react";
 import { HeaderSwitchLabel } from "../planner/ui/HeaderSwitchLabel.tsx";
 
 /**
- * Tasks / Automations: what the Workers side lists, beside the Me / Workers
- * switch. Automations are the agents' routines: each creates agent tasks on
+ * Tasks / Automations: what the Tasks page lists. Automations are the agents' routines: each creates agent tasks on
  * a schedule, and those tasks show under Tasks.
  */
 export function TableSectionSwitch(props: {
@@ -20,7 +19,7 @@ export function TableSectionSwitch(props: {
   const gt = useGT();
   return (
     <ToggleGroup
-      aria-label={gt`Worker tasks or automations`}
+      aria-label={gt`Tasks or automations`}
       variant="segmented-outline"
       value={[props.value]}
       onValueChange={(value) => {

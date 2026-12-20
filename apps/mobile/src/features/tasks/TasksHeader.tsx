@@ -25,7 +25,7 @@ const TOOLBAR_MENU_TYPES = { menu: Toolbar.Menu, action: Toolbar.MenuAction };
 
 /** The four views, in the desktop's names. */
 const ALL_TASKS_VIEWS: ReadonlyArray<{ readonly view: TasksView; readonly title: string }> = [
-  { view: "workers", title: msg("Worker tasks") },
+  { view: "workers", title: msg("Tasks") },
   { view: "automations", title: msg("Automations") },
   { view: "mine", title: msg("My tasks") },
   { view: "routines", title: msg("My routines") },

@@ -9,7 +9,6 @@ import {
   PlannerContext,
   PlannerView,
   TableSectionSwitch,
-  TasksViewSwitch,
   windowStoreFor,
   type PlannerContextValue,
 } from "@t3tools/tasks-web/planner";
@@ -18,7 +17,7 @@ import { SidebarProvider } from "../components/ui/sidebar";
 import { captureUiStateSheet, type UiState } from "./uiStateSheet";
 
 /*
- * The Tasks workspace header on every tab: Me (Tasks, Routines) and Workers
+ * The Planner and Tasks headers on every tab: Planner (Tasks, Routines) and Tasks
  * (Tasks, Automations), a create mode and a selected task, on the page at a
  * wide and a narrow width and two phone widths, and in the right panel.
  */
@@ -122,10 +121,7 @@ function Frame(props: { readonly frame: Frame; readonly children: ReactNode }) {
 const noop = () => undefined;
 
 const workersSwitch = (section: "tasks" | "automations") => (
-  <>
-    <TasksViewSwitch value="table" onChange={noop} />
-    <TableSectionSwitch value={section} onChange={noop} />
-  </>
+  <TableSectionSwitch value={section} onChange={noop} />
 );
 
 function TasksTable(props: {
@@ -169,7 +165,7 @@ function TasksTable(props: {
   );
 }
 
-/** The planner's list header, the Me side's header once the planner shows. */
+/** The planner's list header, once the planner shows. */
 function PlannerListHeader(props: { readonly frame: Frame; readonly kind: "task" | "routine" }) {
   // ListHeader reads only the environment, its windows and the kind.
   const context = {
@@ -180,7 +176,6 @@ function PlannerListHeader(props: { readonly frame: Frame; readonly kind: "task"
   return (
     <PlannerContext value={context}>
       <ListHeader
-        viewSwitch={<TasksViewSwitch value="planner" onChange={noop} />}
         onKindChange={noop}
         environments={[]}
         onEnvironmentChange={noop}
@@ -216,12 +211,11 @@ function states(frame: Frame): ReadonlyArray<UiState> {
     ...(settle ? { settle } : {}),
   });
   return [
-    framed("Me · Tasks (planner)", () => <PlannerListHeader frame={frame} kind="task" />),
-    framed("Me · Routines (planner)", () => <PlannerListHeader frame={frame} kind="routine" />),
-    framed("Me · before the planner shows", () => (
+    framed("Planner · Tasks", () => <PlannerListHeader frame={frame} kind="task" />),
+    framed("Planner · Routines", () => <PlannerListHeader frame={frame} kind="routine" />),
+    framed("Planner · before the planner shows", () => (
       <PlannerView
         panel={panel}
-        viewSwitch={<TasksViewSwitch value="planner" onChange={noop} />}
         projects={[PROJECT]}
         taskTargets={[]}
         agents={[]}
@@ -230,14 +224,14 @@ function states(frame: Frame): ReadonlyArray<UiState> {
         onNavigateBack={noop}
       />
     )),
-    framed("Workers · Tasks", () => <TasksTable frame={frame} />),
-    framed("Workers · Tasks · two filters applied", () => <TasksTable frame={frame} filtered />),
-    framed("Workers · Tasks · New task", () => <TasksTable frame={frame} />, openCreateTask),
-    framed("Workers · Tasks · a selected task", () => <TasksTable frame={frame} selected />),
-    framed("Workers · Tasks · another computer asleep: a quiet note, no error", () => (
+    framed("Tasks · Tasks", () => <TasksTable frame={frame} />),
+    framed("Tasks · Tasks · two filters applied", () => <TasksTable frame={frame} filtered />),
+    framed("Tasks · Tasks · New task", () => <TasksTable frame={frame} />, openCreateTask),
+    framed("Tasks · Tasks · a selected task", () => <TasksTable frame={frame} selected />),
+    framed("Tasks · Tasks · another computer asleep: a quiet note, no error", () => (
       <TasksTable frame={frame} asleep />
     )),
-    framed("Workers · Automations", () => (
+    framed("Tasks · Automations", () => (
       <AutomationsView
         panel={panel}
         viewSwitch={workersSwitch("automations")}
@@ -297,7 +291,7 @@ function CollapsedListColumn(props: {
 it("tasks-header-planner-list", async () => {
   const column = (macos: boolean) =>
     (["task", "routine"] as const).map((kind): UiState => ({
-      name: `Me · ${kind === "task" ? "Tasks" : "Routines"} (planner)`,
+      name: `Planner · ${kind === "task" ? "Tasks" : "Routines"}`,
       render: () => <CollapsedListColumn macos={macos} kind={kind} />,
     }));
   await captureUiStateSheet(
