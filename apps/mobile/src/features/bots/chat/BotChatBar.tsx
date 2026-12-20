@@ -206,8 +206,11 @@ function TabRow(props: {
   const [view, setView] = useState({ offset: 0, width: 0, content: 0 });
   // The same, for scrolling from layout and effects without waiting for a render.
   const latest = useRef({ offset: 0, width: 0 });
-  const reveal = (frame: TabFrame | undefined) => {
-    if (!frame) return;
+  // Where the tabs start in the scroll view: its edge while they overflow, as they then do.
+  const tabsX = useRef(ROW_EDGE);
+  const reveal = (tab: TabFrame | undefined) => {
+    if (!tab) return;
+    const frame = { x: tab.x + tabsX.current, width: tab.width };
     const { offset, width } = latest.current;
     if (frame.x < offset) scroll.current?.scrollTo({ x: Math.max(0, frame.x - ROW_EDGE) });
     else if (frame.x + frame.width > offset + width)
@@ -247,18 +250,27 @@ function TabRow(props: {
           );
         }}
       >
-        {props.tabs.map((tab) => (
-          <View
-            key={tab.id}
-            onLayout={(event) => {
-              const frame = event.nativeEvent.layout;
-              frames.current.set(tab.id, frame);
-              if (tab.id === selected) reveal(frame);
-            }}
-          >
-            {tab.node}
-          </View>
-        ))}
+        {/* Centered by its auto margins, which take no room once the tabs overflow: centering
+            the content instead pushes an overflowing row's ends out of the scroll range. */}
+        <View
+          style={ROW_TABS}
+          onLayout={(event) => {
+            tabsX.current = event.nativeEvent.layout.x;
+          }}
+        >
+          {props.tabs.map((tab) => (
+            <View
+              key={tab.id}
+              onLayout={(event) => {
+                const frame = event.nativeEvent.layout;
+                frames.current.set(tab.id, frame);
+                if (tab.id === selected) reveal(frame);
+              }}
+            >
+              {tab.node}
+            </View>
+          ))}
+        </View>
       </ScrollView>
       {fadeStart ? <EdgeFade side="start" /> : null}
       {fadeEnd ? <EdgeFade side="end" /> : null}
@@ -270,10 +282,10 @@ const UNCLIPPED = { overflow: "visible" } as const;
 // In points, not spacing classes: Metro's rem polyfill (14) makes a spacing step 3.5, not 4.
 const ROW_CONTENT = {
   flexGrow: 1,
-  justifyContent: "center",
   alignItems: "center",
   paddingHorizontal: ROW_EDGE,
 } as const;
+const ROW_TABS = { flexDirection: "row", alignItems: "center", marginHorizontal: "auto" } as const;
 
 /** The screen's colour over the row's cut edge, clear inward. */
 function EdgeFade(props: { readonly side: "start" | "end" }) {
