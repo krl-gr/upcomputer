@@ -265,6 +265,10 @@ jobs:
         working-directory: infra/relay
         run: |
           set -euo pipefail
+          # An Alchemy update can need a newer state store format, and `state read`
+          # refuses an outdated store in CI. Bootstrap adopts the existing store and
+          # upgrades it when needed; on an up-to-date store it changes nothing.
+          npx alchemy state bootstrap --backend cloudflare --log-level error --no-input
           output="$(npx alchemy state read T3CodeRelay/prod/output --backend cloudflare --log-level error --no-input | sed -n '/^{/,$p')"
           field() {
             jq -er --arg key "$1" '.[$key] | if type == "object" then .__redacted__ else . end | select(. != null and . != "")' <<<"$output" \
