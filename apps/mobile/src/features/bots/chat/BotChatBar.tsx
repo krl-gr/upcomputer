@@ -3,7 +3,10 @@ import { useGT } from "gt-react-native";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import { Platform, Pressable, ScrollView, View, type ScrollViewInstance } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
+import {
+  KeyboardController,
+  useReanimatedKeyboardAnimation,
+} from "react-native-keyboard-controller";
 import Animated, {
   FadeIn,
   FadeOut,
@@ -69,10 +72,13 @@ function Bar(props: { readonly threadKey: string; readonly composerHeight: Share
   const menu = useBotChatMenu(threadKey);
   const closeMenu = () => setBotChatMenu(threadKey, null);
   // With no Back button in the top bar, UIKit turns its own swipe back off. This one keeps the
-  // swipe's meaning: from a panel tab it goes to the chat, and from the chat to the list.
-  const swipeBack = useEffectEvent(() =>
-    panelOpen ? setBotChatPanelOpen(threadKey, false) : goBack(),
-  );
+  // swipe's meaning: from a panel tab it goes to the chat, and from the chat to the list. With
+  // the keyboard up it only closes the keyboard, so typing is never lost to a stray swipe.
+  const swipeBack = useEffectEvent(() => {
+    if (KeyboardController.isVisible()) void KeyboardController.dismiss();
+    else if (panelOpen) setBotChatPanelOpen(threadKey, false);
+    else goBack();
+  });
   const [edgeSwipe] = useState(() =>
     Gesture.Pan()
       .activeOffsetX(12)

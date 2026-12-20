@@ -9,6 +9,7 @@ import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "r
 import { Animated as RNAnimated, Platform } from "react-native";
 import {
   KeyboardContext,
+  KeyboardController,
   useKeyboardContext,
   useReanimatedKeyboardAnimation,
 } from "react-native-keyboard-controller";
@@ -119,7 +120,9 @@ function Layer(props: {
   // Android's Back resets the stack to the list rather than removing this route, which the guard
   // above does not see; on a panel tab, Back goes to the Chat tab.
   useHardwareBack(open, () => {
-    close();
+    // With the keyboard up, Back closes only the keyboard.
+    if (KeyboardController.isVisible()) void KeyboardController.dismiss();
+    else close();
     return true;
   });
   const { height: keyboard } = useReanimatedKeyboardAnimation();
