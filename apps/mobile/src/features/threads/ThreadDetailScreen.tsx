@@ -1879,6 +1879,7 @@ function ThreadDetailBody(
           threadId={props.selectedThread.id}
           enabled={serverBrowserEnabled}
           top={navigationHeaderHeight + 8}
+          hidden={botChat?.panelOpen === true}
           onOpen={openBrowserPreview}
         />
       ) : null}

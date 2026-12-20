@@ -25,6 +25,8 @@ export function ThreadBrowserFloat(props: {
   /** Whether the environment serves browser tabs. */
   readonly enabled: boolean;
   readonly top: number;
+  /** Hides the player but keeps its tab, e.g. under a bot chat panel. */
+  readonly hidden?: boolean;
   readonly onOpen: (tabId: string) => void;
 }) {
   // Read here rather than by the thread screen, so a list read re-renders only the float.
@@ -64,7 +66,7 @@ export function ThreadBrowserFloat(props: {
     onOpen(tabId);
   };
   const close = () => setTabId(null);
-  if (!tab || !focused) return null;
+  if (!tab || !focused || props.hidden) return null;
   return (
     <FloatingBrowserPlayer
       environmentId={props.environmentId}
