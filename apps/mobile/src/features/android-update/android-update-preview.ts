@@ -18,6 +18,7 @@ const PHASES: ReadonlyArray<AndroidUpdatePhase> = [
   "installing",
   "offline",
   "failed",
+  "blocked",
 ];
 
 /**

@@ -36,6 +36,11 @@ export function supportsApkSelfUpdate(): boolean {
   return native?.isSupported() === true;
 }
 
+/** Samsung's Auto Blocker can refuse updates from outside its stores, so we name it there. */
+export function isSamsungDevice(): boolean {
+  return Platform.OS === "android" && /samsung/i.test(Platform.constants.Manufacturer ?? "");
+}
+
 export function installedApkVersionCode(): number | null {
   return native ? native.installedVersionCode() : null;
 }

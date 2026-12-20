@@ -19,7 +19,12 @@ export type AndroidUpdatePhase =
   /** The download is done and Android is installing it; the app restarts on the new version. */
   | "installing"
   | "offline"
-  | "failed";
+  | "failed"
+  /**
+   * Android cancelled the install without installing: the user dismissed its confirmation, or
+   * something on the phone (Samsung's Auto Blocker) refused it. Android does not say which.
+   */
+  | "blocked";
 
 export interface AndroidUpdateRelease {
   readonly version: string;
@@ -202,8 +207,11 @@ async function downloadAndInstall(apk: AndroidApkRelease): Promise<void> {
     setAndroidUpdate({ phase: "current", release: null, required: false, progress: 0 });
   } catch (error) {
     const code = (error as { readonly code?: unknown } | null)?.code;
-    if (download.signal.aborted || code === "ABORTED") {
+    if (download.signal.aborted) {
       setAndroidUpdate({ phase: "available", progress: 0 });
+    } else if (code === "ABORTED") {
+      // Task-b173c0de D1 A: going back to "Update" here looped silently when Auto Blocker was on.
+      setAndroidUpdate({ phase: "blocked", progress: 0 });
     } else if (code === "NOT_NEWER") {
       // The release is older than what is installed after all, so there is nothing to install.
       setAndroidUpdate({ phase: "current", release: null, required: false, progress: 0 });

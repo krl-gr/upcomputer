@@ -101,6 +101,20 @@ it("returns to Update after a cancel or a denied permission, and unblocks on a r
   expect(readAndroidUpdate()).toMatchObject({ phase: "current", required: false, release: null });
 });
 
+it("says Android stopped the install instead of offering Update again, and retries from there", async () => {
+  offerAndroidUpdate(RELEASE, true);
+  mocks.install.mockRejectedValueOnce(Object.assign(new Error("Blocked"), { code: "ABORTED" }));
+  startAndroidUpdateDownload();
+  await settle();
+  expect(readAndroidUpdate()).toMatchObject({ phase: "blocked", required: true, progress: 0 });
+  expect(readAndroidUpdate().release).toBe(RELEASE);
+
+  startAndroidUpdateDownload();
+  await settle();
+  expect(mocks.install).toHaveBeenCalledTimes(2);
+  expect(readAndroidUpdate()).toMatchObject({ phase: "current", required: false });
+});
+
 it("keeps the optional sheet away for three days after Later", () => {
   const laterAt = Date.UTC(2026, 11, 17);
   vi.useFakeTimers({ now: laterAt });
