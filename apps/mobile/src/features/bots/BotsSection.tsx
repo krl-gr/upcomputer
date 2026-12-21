@@ -120,6 +120,7 @@ export function BotsSection(props: {
 function BotRow(props: {
   readonly environmentId: EnvironmentId;
   readonly bot: Bot;
+  /** Read out to screen readers only: the row itself shows no computer name. */
   readonly computer: string | null;
   readonly shell: (threadId: ThreadId) => EnvironmentThreadShell | null;
   readonly selected: boolean;
@@ -233,11 +234,6 @@ function BotRow(props: {
             <Text className="min-w-0 flex-1 text-base text-foreground" numberOfLines={1}>
               {bot.agent.name}
             </Text>
-            {props.computer ? (
-              <Text className="shrink-0 text-base text-foreground-tertiary" numberOfLines={1}>
-                {props.computer}
-              </Text>
-            ) : null}
             {runCounts.length > 0 ? <ThreadRunCountNumbers counts={runCounts} /> : null}
           </Pressable>
         </Menu>

@@ -1,7 +1,7 @@
 import type { ClientSettings, SidebarThreadList } from "@t3tools/contracts";
 import type { ProductSurfaceVariant } from "@t3tools/shared/productFlags";
 
-import { useClientSettings } from "../hooks/useSettings";
+import { getClientSettings, useClientSettings } from "../hooks/useSettings";
 import { productSurface } from "../product/productFlags";
 
 const selectThreadList = (settings: ClientSettings) => settings.sidebarThreadList;
@@ -24,4 +24,11 @@ export function isThreadListSettingShown(): boolean {
 export function useSidebarThreadRowSurface(): ProductSurfaceVariant {
   const threadList = useClientSettings(selectThreadList);
   return isThreadListSettingShown() ? threadListSurface(threadList) : "upstream";
+}
+
+/** `useSidebarThreadRowSurface` read once, outside React (a save handler). */
+export function readSidebarThreadRowSurface(): ProductSurfaceVariant {
+  return isThreadListSettingShown()
+    ? threadListSurface(getClientSettings().sidebarThreadList)
+    : "upstream";
 }

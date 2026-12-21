@@ -21,6 +21,12 @@ change a lot at once (a test purge, a comment rewrite), one merge commit per sta
 - Re-check the product hooks: `git grep -n -e productFlags -e whenProductFeature -e
   isProductFeatureShown -e productSurface` ([product flags](../internals/product-flags.md)). A new
   upstream entry point to a hidden feature gets the same gate.
+- Re-check the settings the sync adds or changes (`packages/contracts/src/settings.ts`,
+  `apps/web/src/components/settings`, `apps/mobile/src/features/settings`,
+  `apps/mobile/src/persistence/mobile-preferences.ts`). Each one must still change something users
+  see in our UI on web, desktop and mobile. When a setting drives a screen we replaced, wire our
+  version into it with our look as the default, or hide the setting. A setting that does nothing is
+  a bug, not a leftover.
 - Before landing, merge current `origin/main` into the sync branch.
 
 ## Conflict policy

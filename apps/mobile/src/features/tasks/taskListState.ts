@@ -50,7 +50,7 @@ export const ARCHIVE_OPTIONS: ReadonlyArray<{
 ];
 
 /**
- * The desktop's Worker tasks filters for one computer: project, status, last run, tags and
+ * The desktop's Tasks filters for one computer: project, status, last run, tags and
  * archive. Null means no restriction (All projects, All statuses, Any last run).
  */
 export const WorkerTaskFilters = Schema.Struct({

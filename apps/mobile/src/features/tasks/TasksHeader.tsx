@@ -20,7 +20,7 @@ const TOOLBAR_MENU_TYPES = { menu: Toolbar.Menu, action: Toolbar.MenuAction };
 
 /** The views, in the desktop's names. The person's own tasks and routines are the Planner. */
 export const TASKS_VIEWS: ReadonlyArray<{ readonly view: TasksView; readonly title: string }> = [
-  { view: "workers", title: msg("Worker tasks") },
+  { view: "workers", title: msg("Tasks") },
   { view: "automations", title: msg("Automations") },
 ];
 

@@ -94,6 +94,7 @@ import {
 import { useTextGenerationTargets } from "../../textGenerators";
 import { ensureLocalApi, readLocalApi } from "../../localApi";
 import { isDefaultSidebarRowLayout, resolveSidebarRowLayout } from "../sidebar/sidebarRowLayout";
+import { useSidebarRowLayoutDefaults } from "../../sidebarThreadRow/compactRowLayout";
 import {
   isDefaultThreadDetailsOrder,
   isDefaultThreadDetailsVisibility,
@@ -515,6 +516,7 @@ export function useSettingsRestore(onRestored?: () => void) {
   } = useTheme();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
+  const rowLayoutDefaults = useSidebarRowLayoutDefaults();
 
   const isTextGenerationModelDirty = !Equal.equals(
     settings.textGenerationModelSelection ?? null,
@@ -606,7 +608,10 @@ export function useSettingsRestore(onRestored?: () => void) {
       ? [gt`Thread details button`]
       : []),
     ...getChangedTypographySettingLabels(settings, messages),
-    ...(!isDefaultSidebarRowLayout(resolveSidebarRowLayout(settings.sidebarRowLayout))
+    ...(!isDefaultSidebarRowLayout(
+      resolveSidebarRowLayout(settings.sidebarRowLayout, rowLayoutDefaults),
+      rowLayoutDefaults,
+    )
       ? [gt`Sidebar thread rows`]
       : []),
     ...(!isDefaultThreadDetailsVisibility(resolveThreadDetailsVisibility(settings)) ||

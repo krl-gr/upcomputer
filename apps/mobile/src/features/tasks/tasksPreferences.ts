@@ -17,7 +17,7 @@ export type PlannerDaysShown = typeof PlannerDaysShown.Type;
 const PlannerKind = Schema.Literals(["task", "routine"]);
 
 /**
- * What the Tasks tab and the Planner remember on this phone: the view, the computer, the Worker
+ * What the Tasks tab and the Planner remember on this phone: the view, the computer, the worker
  * tasks filters (as the desktop keeps its own), the planner's list and its week.
  */
 const TasksPreferences = Schema.Struct({

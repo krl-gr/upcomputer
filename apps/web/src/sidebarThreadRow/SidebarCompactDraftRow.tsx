@@ -1,3 +1,4 @@
+import type { SidebarRowLayout, SidebarRowToken } from "@t3tools/client-runtime/thread-row-layout";
 import type { ContextMenuSource } from "@t3tools/contracts";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import { assistantCitationsToPlainText } from "@t3tools/shared/assistantCitations";
@@ -17,7 +18,11 @@ import { makeWorkspaceFileDropHandlers } from "../components/chat/workspaceFileD
 import type { ComposerThreadDraftState, DraftId, DraftSessionState } from "../composerDraftStore";
 import { contextMenuSourceOf } from "../contextMenuSource";
 import { cn } from "../lib/utils";
+import { sidebarRowItemFlexClassName } from "../components/sidebar/sidebarRowLayout";
 import { SIDEBAR_LIST_ROW_SPACING } from "../sidebarMetrics/sidebarMetrics";
+import { textDirection } from "../textDirection";
+import { COMPACT_DEFAULT_LAYOUT, compactRowShape, isMultilineCompactRow } from "./compactRowLayout";
+import { CompactRowBody, compactRowSurfaceClassName } from "./SidebarCompactRowItems";
 import {
   SIDEBAR_LIST_ROW,
   SIDEBAR_LIST_ROW_ACTIVE,
@@ -62,9 +67,18 @@ function draftPreview(
   return gt`${plural({ count }, { one: part`${gtN} attachment`, other: part`${gtN} attachments` })}`;
 }
 
+// A draft has no checkout, links, terminals or provider yet, so those items show nothing.
+const DRAFT_ITEMS = new Set<SidebarRowToken["id"]>([
+  "projectIcon",
+  "projectName",
+  "title",
+  "time",
+  "spacer",
+]);
+
 /**
- * A new chat's unsent draft as a compact thread row: project icons, a quiet
- * "Draft" label, the draft's text and when it was started. The "…" button and
+ * A new chat's unsent draft as a compact thread row, laid out like the thread rows: project
+ * icons, a quiet "Draft" label, the draft's text and when it was started. The "…" button and
  * right-click open the draft's menu, which discards it.
  */
 export const SidebarCompactDraftRow = memo(function SidebarCompactDraftRow(props: {
@@ -84,6 +98,8 @@ export const SidebarCompactDraftRow = memo(function SidebarCompactDraftRow(props
   ) => void;
   /** Files dropped on the row attach to the draft, as on upstream's draft card. */
   readonly onFileDrop: (draftId: DraftId, files: File[]) => void;
+  /** Settings › Sidebar thread rows; our compact layout when left out. */
+  readonly layout?: SidebarRowLayout | undefined;
 }) {
   const { draftId, onContextMenu, onFileDrop, onNavigate } = props;
   const gt = useGT();
@@ -131,6 +147,56 @@ export const SidebarCompactDraftRow = memo(function SidebarCompactDraftRow(props
   };
 
   const [isFileDragOver, setIsFileDragOver] = useState(false);
+  const shape = compactRowShape({
+    layout: props.layout ?? COMPACT_DEFAULT_LAYOUT,
+    variant: "slim",
+    hasContent: (token) =>
+      DRAFT_ITEMS.has(token.id) &&
+      (token.id !== "projectName" || props.projectDisplayName !== null),
+  });
+  const multiline = isMultilineCompactRow(shape);
+  const time = (className: string) => (
+    <span data-fading-label className={className}>
+      <CompactRelativeTime timestamp={props.session.createdAt} />
+    </span>
+  );
+  const item = (token: SidebarRowToken) => {
+    switch (token.id) {
+      case "projectIcon":
+        return (
+          <SidebarThreadProjectIcons
+            thread={{
+              environmentId: props.session.environmentId,
+              linkedProjectIds: NO_LINKED_PROJECTS,
+            }}
+            project={props.project}
+          />
+        );
+      case "projectName":
+        return props.projectDisplayName === null ? null : (
+          <span
+            className={cn(
+              "truncate text-secondary-label text-xs",
+              sidebarRowItemFlexClassName(token, shape.titleStretches),
+            )}
+            dir={textDirection(props.projectDisplayName)}
+          >
+            {props.projectDisplayName}
+          </span>
+        );
+      case "time":
+        return (
+          <span className="inline-flex shrink-0 items-center tabular-nums text-secondary-label">
+            {time("")}
+          </span>
+        );
+      case "spacer":
+        return <span className={sidebarRowItemFlexClassName(token, shape.titleStretches)} />;
+      default:
+        return null;
+    }
+  };
+
   const fileDropHandlers = makeWorkspaceFileDropHandlers({
     setDragActive: (active) => setFileDragActive(setIsFileDragOver, active),
     addFiles: (files) => onFileDrop(draftId, files),
@@ -154,6 +220,7 @@ export const SidebarCompactDraftRow = memo(function SidebarCompactDraftRow(props
               ? "bg-sidebar-row-hover text-sidebar-foreground"
               : SIDEBAR_LIST_ROW_REST,
           isFileDragOver && "ring-1 ring-inset ring-primary/70",
+          compactRowSurfaceClassName(multiline),
         )}
         {...fileDropHandlers}
         onClick={() => onNavigate(draftId)}
@@ -167,35 +234,43 @@ export const SidebarCompactDraftRow = memo(function SidebarCompactDraftRow(props
         }}
         onKeyDown={handleKeyDown}
       >
-        <SidebarThreadProjectIcons
-          thread={{
-            environmentId: props.session.environmentId,
-            linkedProjectIds: NO_LINKED_PROJECTS,
-          }}
-          project={props.project}
-        />
-        <ThreadStatusLabel status={DRAFT_STATUS_LABEL} />
-        <span aria-hidden className={sidebarListRowTitleClassName(props.isActive)}>
-          {preview}
-        </span>
-        <SidebarListRowEnd
-          pinned={menuOpen}
-          action={
-            <button
-              type="button"
-              aria-label={gt`Draft actions for ${{ draft: preview }}`}
-              className={sidebarListRowActionClassName(menuOpen)}
-              onPointerDown={(event) => event.stopPropagation()}
-              onClick={openMenu}
-            >
-              <EllipsisIcon />
-            </button>
+        <CompactRowBody
+          shape={shape}
+          multiline={multiline}
+          item={item}
+          title={
+            <>
+              <ThreadStatusLabel status={DRAFT_STATUS_LABEL} />
+              <span
+                aria-hidden
+                className={sidebarListRowTitleClassName(props.isActive, {
+                  stretches: shape.titleStretches,
+                  wraps: shape.titleWraps,
+                })}
+              >
+                {preview}
+              </span>
+            </>
           }
-        >
-          <span data-fading-label className={sidebarListRowFadingLabelClassName(menuOpen)}>
-            <CompactRelativeTime timestamp={props.session.createdAt} />
-          </span>
-        </SidebarListRowEnd>
+          end={
+            <SidebarListRowEnd
+              pinned={menuOpen}
+              action={
+                <button
+                  type="button"
+                  aria-label={gt`Draft actions for ${{ draft: preview }}`}
+                  className={sidebarListRowActionClassName(menuOpen)}
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onClick={openMenu}
+                >
+                  <EllipsisIcon />
+                </button>
+              }
+            >
+              {shape.timeAtEnd ? time(sidebarListRowFadingLabelClassName(menuOpen)) : null}
+            </SidebarListRowEnd>
+          }
+        />
       </div>
     </li>
   );

@@ -26,7 +26,7 @@ import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area
 
 import { useHardwareBack } from "../../../lib/backHandler";
 import { InspectorCloseContext } from "../../layout/inspector-bar-store";
-import { BOT_CHAT_EDGE_FADE, BotChatBottomFade } from "./BotChatEdgeFade";
+import { BOT_CHAT_FADE_SHARE, BotChatBottomFade } from "./BotChatEdgeFade";
 import { BotChatPanelContext, BotChatScreenContext } from "./botChatPanelContext";
 import { ContentUnderBarsContext } from "./contentUnderBars";
 import {
@@ -136,7 +136,7 @@ function Layer(props: {
   }));
   const fadeStyle = useAnimatedStyle(() => ({
     bottom: Math.max(0, -keyboard.value - keyboardOffset),
-    height: composerHeight.value + BOT_CHAT_EDGE_FADE,
+    height: composerHeight.value * BOT_CHAT_FADE_SHARE,
   }));
   const [composerInset, setComposerInset] = useState(0);
   useAnimatedReaction(

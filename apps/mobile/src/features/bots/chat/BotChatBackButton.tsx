@@ -2,10 +2,10 @@ import { useGT } from "gt-react-native";
 import { Platform, Pressable } from "react-native";
 
 import { UpIcon } from "../../../components/up-icons/UpIcon";
-import { BOT_CHAT_TOP_CONTROL_HEIGHT } from "./botChatChrome";
+import { BOT_CHAT_CONTROL_HEIGHT } from "./botChatChrome";
 import { ChromeCapsule } from "./ChromeCapsule";
 
-const SIZE = Platform.OS === "android" ? BOT_CHAT_TOP_CONTROL_HEIGHT : 44;
+const SIZE = BOT_CHAT_CONTROL_HEIGHT;
 const ROUND_SHAPE = {
   width: SIZE,
   height: SIZE,

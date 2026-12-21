@@ -1,5 +1,4 @@
 import { DEFAULT_RESOLVED_KEYBINDINGS } from "@t3tools/shared/keybindings";
-import { DEFAULT_SIDEBAR_ROW_LAYOUT } from "@t3tools/client-runtime/thread-row-layout";
 import { ChatAttachmentId } from "@t3tools/contracts";
 import { expect, it, vi } from "vite-plus/test";
 
@@ -15,6 +14,7 @@ import { cn } from "../lib/utils";
 import { SIDEBAR_LIST_ROW_SPACING, SIDEBAR_SECTION_GAP } from "../sidebarMetrics/sidebarMetrics";
 import { SidebarSectionHeader } from "../sidebarProjects/SidebarSectionHeader";
 import { SidebarPinnedSectionHeader } from "../sidebarProjects/SidebarThreadsSection";
+import { COMPACT_DEFAULT_LAYOUT } from "../sidebarThreadRow/compactRowLayout";
 import { SidebarCompactThreadRow } from "../sidebarThreadRow/SidebarCompactThreadRow";
 import { useThreadSelectionStore } from "../threadSelectionStore";
 import { useUiStateStore } from "../uiStateStore";
@@ -165,7 +165,8 @@ function draftState(
           projectByKey={new Map([[projectKey, project]])}
           projectDisplayNameByKey={new Map([[projectKey, project.title]])}
           routeDraftId={options.active ? DRAFT_ID : null}
-          layout={DEFAULT_SIDEBAR_ROW_LAYOUT}
+          // What the sidebar passes with untouched settings.
+          layout={COMPACT_DEFAULT_LAYOUT}
           onNavigateToDraft={noop}
           onDraftContextMenu={noop}
           onFileDropDraft={noop}

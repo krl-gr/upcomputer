@@ -32,9 +32,17 @@ const { createRoot } = await import("react-dom/client");
 type Root = import("react-dom/client").Root;
 
 const surface = vi.hoisted(() => ({ sidebarThreadRow: "upcomputer" as "upstream" | "upcomputer" }));
-vi.mock("../product/productFlags", () => ({
-  productSurface: () => surface.sidebarThreadRow,
-}));
+// Product features the build leaves off, so their layout items show nothing.
+const featuresOff = vi.hoisted(() => new Set<string>());
+vi.mock("../product/productFlags", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../product/productFlags")>();
+  return {
+    ...original,
+    productSurface: () => surface.sidebarThreadRow,
+    isProductFeatureShown: (flag: Parameters<typeof original.isProductFeatureShown>[0]) =>
+      !featuresOff.has(flag) && original.isProductFeatureShown(flag),
+  };
+});
 // Stands in for the Tasks feature's run badge: it replaces the time on one thread.
 vi.mock("../product/ProductSlots", () => ({
   ProductThreadRowAccessory: (props: { threadId: string; fallback: unknown }) =>
@@ -48,12 +56,14 @@ vi.mock("../state/entities", () => ({
   useServerConfigs: () => new Map(),
 }));
 
+import { resolveSidebarRowLayout } from "@t3tools/client-runtime/thread-row-layout";
 import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts";
 import type { SidebarCompactThreadRowProps } from "./SidebarCompactThreadRow";
 
 const { __setClientSettingsForTests, persistClientSettingsPatch } =
   await import("../hooks/useSettings");
 const { SidebarCompactThreadRow } = await import("./SidebarCompactThreadRow");
+const { COMPACT_DEFAULT_STORED_LAYOUT } = await import("./compactRowLayout");
 const { useSidebarThreadRowSurface } = await import("./threadListSetting");
 
 const environmentId = "env-local";
@@ -151,6 +161,7 @@ const compactRows = () => [
 
 beforeEach(() => {
   surface.sidebarThreadRow = "upcomputer";
+  featuresOff.clear();
   __setClientSettingsForTests(DEFAULT_CLIENT_SETTINGS);
   for (const spy of Object.values(spies)) spy.mockReset();
   container = document.createElement("div");
@@ -388,5 +399,108 @@ describe("SidebarCompactThreadRow", () => {
       "Renamed",
       "Thread plain",
     );
+  });
+});
+
+const layoutOf = (stored: Record<string, ReadonlyArray<string>>) =>
+  resolveSidebarRowLayout(stored, COMPACT_DEFAULT_STORED_LAYOUT);
+/** The title's line comes first in a multi-line row; other lines are its siblings. */
+const rowLines = (row: HTMLElement | undefined) =>
+  [...(row?.children ?? [])].map((line) => line.textContent);
+
+describe("SidebarCompactThreadRow layout", () => {
+  it("draws the same one-line row for the default layout as without one", async () => {
+    await render([rowProps()]);
+    const withoutLayout = compactRows()[0]?.outerHTML;
+    await render([rowProps({ layout: layoutOf({}) })]);
+    expect(compactRows()[0]?.outerHTML).toBe(withoutLayout);
+  });
+
+  it("moves items between lines as the layout says", async () => {
+    await render([
+      rowProps({
+        layout: layoutOf({
+          top: ["title"],
+          bottom: ["projectIcon", "projectName", "spacer", "time"],
+          hidden: ["environment", "branch", "terminals", "subagents", "pullRequest", "issues"],
+        }),
+      }),
+    ]);
+    const [row] = compactRows();
+    expect(rowLines(row)).toEqual(["Thread plain", "UpComputer3h"]);
+    expect(row?.children[1]?.querySelector("[data-testid='project-favicon']")).not.toBeNull();
+    expect(row?.className).toContain("flex-col");
+    const item = row?.closest("li");
+    expect(item?.style.containIntrinsicSize).toBe("auto 3.125rem");
+  });
+
+  it("leaves out hidden items", async () => {
+    await render([
+      rowProps({
+        layout: layoutOf({
+          top: ["title"],
+          hidden: ["projectIcon", "time"],
+        }),
+      }),
+    ]);
+    const [row] = compactRows();
+    expect(row?.querySelector("[data-testid='project-favicon']")).toBeNull();
+    expect(row?.textContent).not.toContain("3h");
+    // The … button keeps its place at the row's end.
+    expect(row?.querySelector("button[aria-label^='Thread actions']")).not.toBeNull();
+  });
+
+  it("adds a second line to two-line folder rows, without the project", async () => {
+    const layout = layoutOf({
+      top: ["projectIcon", "title"],
+      bottom: ["projectName", "time"],
+      hidden: ["environment", "branch", "terminals", "subagents", "pullRequest", "issues"],
+    });
+    await render([
+      rowProps({ variant: "folder", layout }),
+      rowProps({ thread: thread("second"), variant: "folder-multiline", layout }),
+    ]);
+    const [folder, multiline] = compactRows();
+    expect(folder?.className).not.toContain("flex-col");
+    expect(folder?.textContent).not.toContain("3h");
+    expect(rowLines(multiline)).toEqual(["Thread second", "3h"]);
+  });
+
+  it("draws nothing for an item whose feature is off", async () => {
+    featuresOff.add("pullRequests");
+    await render([
+      rowProps({
+        thread: thread("linked", { linkedPullRequest: { number: 7 }, branchPullRequest: null }),
+        layout: layoutOf({
+          top: ["projectIcon", "title", "time"],
+          bottom: ["pullRequest"],
+          hidden: ["projectName", "environment", "branch", "terminals", "subagents", "issues"],
+        }),
+      }),
+    ]);
+    const [row] = compactRows();
+    expect(row?.className).not.toContain("flex-col");
+    expect(row?.textContent).toContain("3h");
+  });
+
+  it("tints a row in a tinted thread group like its heading, until it is dragged out", async () => {
+    await render([
+      rowProps({ variant: "outline", groupTint: "red", lastInGroup: true }),
+      rowProps({ thread: thread("second"), variant: "outline", groupTint: "red" }),
+      rowProps({
+        thread: thread("third"),
+        variant: "outline",
+        groupTint: "red",
+        dragInGroup: false,
+      }),
+      rowProps({ thread: thread("fourth"), variant: "outline" }),
+    ]);
+    const [last, member, dragged, untinted] = compactRows().map((row) => row.closest("li"));
+    expect(last?.className).toContain("before:bg-red-500/8");
+    expect(last?.className).toContain("before:rounded-b-md");
+    expect(member?.className).toContain("before:bg-red-500/8");
+    expect(member?.className).not.toContain("before:rounded-b-md");
+    expect(dragged?.className).not.toContain("before:bg-");
+    expect(untinted?.className).not.toContain("before:bg-");
   });
 });

@@ -5,7 +5,7 @@ vi.mock("expo-secure-store", () => ({}));
 import { DEFAULT_TASKS_PREFERENCES, decodeTasksPreferences } from "./tasksPreferences";
 
 describe("tasks tab preferences", () => {
-  it("starts on Worker tasks with two days in the week", () => {
+  it("starts on Tasks with two days in the week", () => {
     expect(decodeTasksPreferences(null)).toEqual(DEFAULT_TASKS_PREFERENCES);
     expect(DEFAULT_TASKS_PREFERENCES.view).toBe("workers");
     expect(DEFAULT_TASKS_PREFERENCES.daysShown).toBe(2);

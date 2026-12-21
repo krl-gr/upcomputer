@@ -14,7 +14,7 @@ import { ConfirmDeleteDialog } from "./TaskDialogs.tsx";
 import type { ListDropIndicator } from "./TaskList.tsx";
 
 /**
- * The environment's automations in the person's order, in the Workers side's
+ * The environment's automations in the person's order, in the Tasks page's
  * Automations section. A row drags among automations; its menu enables,
  * disables or deletes it.
  */

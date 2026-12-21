@@ -4,6 +4,7 @@ import type {
 } from "@t3tools/client-runtime/state/shell";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
 import { canBecomeBotChat } from "@t3tools/tasks-client/bots/bots";
+import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { pickableProjectGroups } from "@t3tools/client-runtime/state/project-grouping";
 import type { Bot } from "@t3tools/tasks-contracts/v1";
 import { useAtomValue } from "@effect/atom-react";
@@ -14,6 +15,7 @@ import { View } from "react-native";
 import { AppText as Text } from "../../../components/ui/AppText";
 import { scopedProjectKey, scopedThreadKey } from "../../../lib/scopedEntities";
 import { relativeTime } from "../../../lib/time";
+import type { PendingNewTask } from "../../../state/pending-new-tasks-model";
 import { useServerConfigs } from "../../../state/entities";
 import { threadListEnvironmentsAtom } from "../../../state/presentation";
 import type { WorkspaceEnvironment } from "../../../state/workspaceModel";
@@ -22,6 +24,7 @@ import type { ThreadListRowItem } from "../../threads/threadList";
 import type { HomeListFilterMenuEnvironment } from "../home-list-filter-menu";
 import { sortHomeProjectScopes, type HomeProjectScope } from "../homeThreadList";
 import { ChatsSidebarGroups } from "./ChatsSidebarGroups";
+import { SidebarDraftRow } from "./SidebarDraftRow";
 import { SidebarGroupHeader } from "./SidebarGroupHeader";
 import { SidebarThreadRow, type SidebarThreadRowActions } from "./SidebarThreadRow";
 import { toggleSidebarGroup, useSidebarGroupsOpen } from "./sidebarGroupsOpen";
@@ -52,6 +55,8 @@ export interface ChatsSidebarHomeProps {
   readonly onSnoozeThread: SidebarThreadRowActions["onSnooze"];
   readonly onUnsnoozeThread: SidebarThreadRowActions["onUnsnooze"];
   readonly onNewThreadOnBranch: SidebarThreadRowActions["onNewThreadOnBranch"];
+  readonly onSelectPendingTask: (pendingTask: PendingNewTask) => void;
+  readonly onDeletePendingTask: (pendingTask: PendingNewTask) => void;
 }
 
 export interface ChatsSidebarListInput {
@@ -63,6 +68,8 @@ export interface ChatsSidebarListInput {
   readonly projectByKey: ReadonlyMap<string, EnvironmentProject>;
   readonly scopedProjectGroup: HomeProjectScope | null;
   readonly selectedThreadKey: string | null;
+  /** The pending task open in the new task composer, as Home's pending rows mark it. */
+  readonly selectedPendingKey: string | null;
   readonly onSelectThread: SidebarThreadRowActions["onSelect"];
   readonly swipe: Pick<
     RowProps,
@@ -155,6 +162,27 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
           {header}
           <Text className="px-5 py-2 text-sm text-foreground-muted">{item.emptyHint}</Text>
         </View>
+      );
+    }
+    if (item.type === "list-pending" && item.pendingTask.kind === "draft") {
+      const draft = item.pendingTask;
+      const project = projectOf(draft.environmentId, draft.projectId);
+      return (
+        <SidebarDraftRow
+          draft={draft}
+          project={project}
+          scratch={
+            project !== null &&
+            isScratchProject(project, serverConfigs.get(draft.environmentId)?.scratchWorkspaceRoot)
+          }
+          timeLabel={relativeTime(draft.createdAt, undefined, messages)}
+          projectFiltered={input.scopedProjectGroup !== null}
+          selected={draft.key === input.selectedPendingKey}
+          onSelect={home.onSelectPendingTask}
+          onDiscard={home.onDeletePendingTask}
+          {...input.swipe}
+          activationKey={item.key}
+        />
       );
     }
     if (item.type !== "list-thread") return null;

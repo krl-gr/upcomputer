@@ -24,6 +24,7 @@ import { useDebouncedValue, usePaginatedBranches, useThreadSearch } from "../../
 import { BranchPickerScreen } from "../threads/NewTaskContextPickerScreens";
 import { ThreadSettingsPickerScreen } from "../threads/ThreadSettingsSheet";
 import { SettingsScreen } from "./components/SettingsScreen";
+import { FloatingTopBarSpacer } from "../layout/workspace/FloatingTopBar";
 import { useScheduledTaskDestinationLabel, useScheduledTaskEditor } from "./scheduled-task-editor";
 
 function MissingTaskDraft() {
@@ -223,6 +224,7 @@ export function ScheduledTaskThreadPickerRouteScreen() {
         renderScrollComponent={NativeScrollView}
         data={rows}
         keyExtractor={(row) => row.id}
+        ListHeaderComponent={<FloatingTopBarSpacer />}
         extraData={threadId}
         estimatedItemSize={56}
         recycleItems

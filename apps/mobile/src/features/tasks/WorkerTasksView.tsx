@@ -61,7 +61,7 @@ type TaskListEntry =
   | { readonly type: "task"; readonly key: string; readonly task: ScopedTaskListItem };
 
 /**
- * Worker tasks: one computer's worker tasks in the desktop's narrow table, grouped by status in
+ * Tasks: one computer's worker tasks in the desktop's narrow table, grouped by status in
  * the user's order, with the desktop's filters in the header menu.
  */
 export function WorkerTasksView(props: {

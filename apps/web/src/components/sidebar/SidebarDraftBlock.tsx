@@ -414,6 +414,7 @@ export const SidebarDraftBlock = memo(function SidebarDraftBlock(props: {
               onNavigate={props.onNavigateToDraft}
               onContextMenu={props.onDraftContextMenu}
               onFileDrop={props.onFileDropDraft}
+              layout={props.layout}
             />
           );
         }

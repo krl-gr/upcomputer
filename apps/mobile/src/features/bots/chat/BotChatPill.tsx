@@ -2,11 +2,12 @@ import { Platform, Pressable, View } from "react-native";
 
 import type { AppBarTitlePill } from "../../../components/ui/AppBar.types";
 import { AppText as Text } from "../../../components/ui/AppText";
+import { BOT_CHAT_CONTROL_HEIGHT } from "./botChatChrome";
 import { ChromeCapsule } from "./ChromeCapsule";
 
 const PILL_SHAPE = {
-  height: 44,
-  borderRadius: 22,
+  height: BOT_CHAT_CONTROL_HEIGHT,
+  borderRadius: BOT_CHAT_CONTROL_HEIGHT / 2,
   flexDirection: "row",
   alignItems: "center",
   gap: 8,
@@ -17,8 +18,6 @@ const PILL_SHAPE = {
 // Android's floating controls share the roomier scale of its composer.
 const ANDROID_PILL_SHAPE = {
   ...PILL_SHAPE,
-  height: 48,
-  borderRadius: 24,
   gap: 10,
   paddingLeft: 14,
   paddingRight: 20,

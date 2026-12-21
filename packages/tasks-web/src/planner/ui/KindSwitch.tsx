@@ -11,8 +11,8 @@ import { HeaderSwitchLabel } from "./HeaderSwitchLabel.tsx";
 const kindOf = (value: unknown) => (value === "task" || value === "routine" ? value : null);
 
 /**
- * Tasks / Routines: wande's two tabs, what the planner lists. Sits in the
- * list header right of the Me / Workers switch.
+ * Tasks / Routines: wande's two tabs, what the planner lists. Leads the
+ * list header.
  */
 export function KindSwitch(props: {
   readonly value: PlannerKind;

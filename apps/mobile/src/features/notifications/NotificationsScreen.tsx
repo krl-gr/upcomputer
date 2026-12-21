@@ -66,7 +66,7 @@ export function NotificationsScreen() {
           </ListSection>
         ) : null}
         {outages.length > 0 ? (
-          <ListSection title={gt`Notifications`}>
+          <ListSection>
             {outages.map((outage) => (
               <ListRowLayout
                 key={outage.environmentId}

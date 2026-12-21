@@ -1,7 +1,15 @@
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import * as Haptics from "expo-haptics";
 import { useGT } from "gt-react-native";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
-import { Platform, Pressable, ScrollView, View, type ScrollViewInstance } from "react-native";
+import {
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+  type LayoutChangeEvent,
+  type ScrollViewInstance,
+} from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import {
   KeyboardController,
@@ -14,6 +22,7 @@ import Animated, {
   runOnJS,
   useAnimatedReaction,
   useAnimatedStyle,
+  withTiming,
   type SharedValue,
 } from "react-native-reanimated";
 
@@ -28,6 +37,7 @@ import { useWorkspaceBackNavigation } from "../../layout/workspace/useAndroidWor
 import {
   BOT_CHAT_BAR_DROP,
   BOT_CHAT_BAR_HEIGHT,
+  BOT_CHAT_CONTROL_HEIGHT,
   BOT_CHAT_GAP,
   setBotChatMenu,
   setBotChatPanelOpen,
@@ -47,9 +57,8 @@ const CHAT_TAB = "chat";
 const ADD_TAB = "add";
 
 /**
- * A bot chat's tabs on the phone, in one row under the composer: the chat, the side panel's
- * views and tasks, then "+". The one on screen sits in a pill. "+" opens the views to add in a
- * menu above the composer; a long press opens a tab's own menu there, which ends with Close.
+ * A bot chat's tabs on the phone, in one row under the composer: chat, the panel's tabs, "+".
+ * A long press opens a tab's menu above the composer; moving on from it drags the tab instead.
  * Fixed to the bottom edge, so the keyboard covers it while the composer rides above.
  */
 export function BotChatBar(props: {
@@ -103,9 +112,11 @@ function Bar(props: { readonly threadKey: string; readonly composerHeight: Share
   const rowVisibilityStyle = useAnimatedStyle(() => ({
     opacity: interpolate(keyboardProgress.value, [0, 0.35], [1, 0], "clamp"),
   }));
+  const [dragged, setDragged] = useState<string | null>(null);
   const selected = panelOpen && model?.active ? model.active : CHAT_TAB;
-  // The tab whose menu is open takes the pill while it is, as "+" does for its own.
-  const pill = menu === null ? selected : menu.kind === "add" ? ADD_TAB : menu.id;
+  // The tab whose menu is open takes the pill while it is, as "+" does for its own, and so does
+  // a tab being dragged.
+  const pill = dragged ?? (menu === null ? selected : menu.kind === "add" ? ADD_TAB : menu.id);
   return (
     <>
       {/* Android's own back gesture and button do the same: close the panel, then the list. */}
@@ -133,6 +144,14 @@ function Bar(props: { readonly threadKey: string; readonly composerHeight: Share
       >
         <TabRow
           selected={selected}
+          onDragStart={(id) => {
+            closeMenu();
+            setDragged(id);
+          }}
+          onDrop={(id, index) => {
+            setDragged(null);
+            if (index !== null) model?.onMove(id, index);
+          }}
           tabs={[
             {
               id: CHAT_TAB,
@@ -158,13 +177,17 @@ function Bar(props: { readonly threadKey: string; readonly composerHeight: Share
                   title={tab.task ? tab.title : undefined}
                   pill={pill === tab.id}
                   selected={selected === tab.id}
-                  onPress={() => {
-                    closeMenu();
-                    model?.onSelect(tab.id);
-                  }}
-                  onLongPress={() => setBotChatMenu(threadKey, { kind: "tab", id: tab.id })}
                 />
               ),
+              drag: {
+                label: tab.title,
+                selected: selected === tab.id,
+                onPress: () => {
+                  closeMenu();
+                  model?.onSelect(tab.id);
+                },
+                onHold: () => setBotChatMenu(threadKey, { kind: "tab", id: tab.id }),
+              },
             })),
             {
               id: ADD_TAB,
@@ -199,21 +222,50 @@ interface TabFrame {
   readonly width: number;
 }
 
+/** A panel's tab: a long press opens its menu, and moving on from there drags it. */
+interface DragTab {
+  readonly label: string;
+  readonly selected: boolean;
+  readonly onPress: () => void;
+  readonly onHold: () => void;
+}
+
+interface Drag {
+  readonly id: string;
+  /** The finger's travel, and the row's scroll when the tab was picked up and now. */
+  readonly dx: number;
+  readonly from: number;
+  readonly scroll: number;
+  /** Where the tab would land among the panel's tabs, and its width the others make room by. */
+  readonly target: number;
+  readonly width: number;
+  /** -1 or 1 while the tab is held at that end of a row that scrolls further. */
+  readonly edge: number;
+}
+
 /**
  * The row's scroller: centered while the tabs fit, then from the left edge, scrolling sideways
  * with a soft fade at each edge it continues past. Keeps the tab on screen scrolled into view.
  */
 function TabRow(props: {
   readonly selected: string;
-  readonly tabs: ReadonlyArray<{ readonly id: string; readonly node: ReactNode }>;
+  readonly tabs: ReadonlyArray<{
+    readonly id: string;
+    readonly node: ReactNode;
+    readonly drag?: DragTab;
+  }>;
+  readonly onDragStart: (id: string) => void;
+  /** Ends a drag, with the tab's new place among the panel's tabs, or null when cancelled. */
+  readonly onDrop: (id: string, index: number | null) => void;
 }) {
   const scroll = useRef<ScrollViewInstance>(null);
   const frames = useRef(new Map<string, TabFrame>());
   const [view, setView] = useState({ offset: 0, width: 0, content: 0 });
   // The same, for scrolling from layout and effects without waiting for a render.
-  const latest = useRef({ offset: 0, width: 0 });
+  const latest = useRef({ offset: 0, width: 0, content: 0 });
   // Where the tabs start in the scroll view: its edge while they overflow, as they then do.
   const tabsX = useRef(ROW_EDGE);
+  const [drag, setDrag] = useState<Drag | null>(null);
   const reveal = (tab: TabFrame | undefined) => {
     if (!tab) return;
     const frame = { x: tab.x + tabsX.current, width: tab.width };
@@ -228,6 +280,53 @@ function TabRow(props: {
   useEffect(() => {
     revealTab(selected);
   }, [selected]);
+
+  const movable = props.tabs.flatMap((tab) => (tab.drag ? [tab.id] : []));
+  // Where the dragged tab lands, and whether it is held at an end of the row that scrolls on.
+  const aim = (id: string, dx: number, from: number, scrolled: number): Drag | null => {
+    const frame = frames.current.get(id);
+    if (!frame) return null;
+    const moved = dx + scrolled - from;
+    const center = frame.x + frame.width / 2 + moved;
+    const target = movable.filter((other) => {
+      const at = frames.current.get(other);
+      return other !== id && at !== undefined && at.x + at.width / 2 < center;
+    }).length;
+    const { width, content } = latest.current;
+    const left = frame.x + tabsX.current + moved - scrolled;
+    const edge =
+      left < AUTO_SCROLL_EDGE && scrolled > 0
+        ? -1
+        : left + frame.width > width - AUTO_SCROLL_EDGE && scrolled < content - width
+          ? 1
+          : 0;
+    return { id, dx, from, scroll: scrolled, target, width: frame.width, edge };
+  };
+  const autoScroll = useEffectEvent(() => {
+    if (!drag || drag.edge === 0) return;
+    const { width, content } = latest.current;
+    const next = Math.max(0, Math.min(content - width, drag.scroll + drag.edge * AUTO_SCROLL_STEP));
+    latest.current.offset = next;
+    scroll.current?.scrollTo({ x: next, animated: false });
+    setDrag(aim(drag.id, drag.dx, drag.from, next));
+  });
+  const edge = drag?.edge ?? 0;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- scrolls the row, a native scroll view, while a dragged tab is held at its end
+  useEffect(() => {
+    if (edge === 0) return;
+    const timer = setInterval(autoScroll, 16);
+    return () => clearInterval(timer);
+  }, [edge]);
+
+  const dragIndex = drag ? movable.indexOf(drag.id) : -1;
+  const shiftOf = (id: string) => {
+    if (!drag || id === drag.id) return 0;
+    const index = movable.indexOf(id);
+    if (index === -1) return 0;
+    if (dragIndex < index && index <= drag.target) return -drag.width;
+    if (drag.target <= index && index < dragIndex) return drag.width;
+    return 0;
+  };
   const fadeStart = view.offset > 1;
   const fadeEnd = view.offset + view.width < view.content - 1;
   return (
@@ -235,6 +334,7 @@ function TabRow(props: {
       <ScrollView
         ref={scroll}
         horizontal
+        scrollEnabled={drag === null}
         showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         accessibilityRole="tablist"
@@ -248,6 +348,7 @@ function TabRow(props: {
           setView((current) => ({ ...current, width }));
         }}
         onContentSizeChange={(content) => {
+          latest.current.content = content;
           setView((current) => ({ ...current, content }));
           // A tab just added to a full row is laid out before the row can scroll that far.
           reveal(frames.current.get(selected));
@@ -268,18 +369,48 @@ function TabRow(props: {
             tabsX.current = event.nativeEvent.layout.x;
           }}
         >
-          {props.tabs.map((tab) => (
-            <View
-              key={tab.id}
-              onLayout={(event) => {
-                const frame = event.nativeEvent.layout;
-                frames.current.set(tab.id, frame);
-                if (tab.id === selected) reveal(frame);
-              }}
-            >
-              {tab.node}
-            </View>
-          ))}
+          {props.tabs.map((tab) => {
+            const onLayout = (event: LayoutChangeEvent) => {
+              const frame = event.nativeEvent.layout;
+              frames.current.set(tab.id, frame);
+              if (tab.id === selected) reveal(frame);
+            };
+            const { drag: dragTab } = tab;
+            if (!dragTab)
+              return (
+                <View key={tab.id} onLayout={onLayout}>
+                  {tab.node}
+                </View>
+              );
+            const lifted = drag?.id === tab.id;
+            return (
+              <DraggableTab
+                key={tab.id}
+                tab={dragTab}
+                lifted={lifted}
+                shift={drag && lifted ? drag.dx + drag.scroll - drag.from : shiftOf(tab.id)}
+                dragging={drag !== null}
+                onLayout={onLayout}
+                onDragStart={() => {
+                  const offset = latest.current.offset;
+                  setDrag(aim(tab.id, 0, offset, offset));
+                  props.onDragStart(tab.id);
+                }}
+                onDragMove={(dx) =>
+                  setDrag((current) =>
+                    current ? aim(tab.id, dx, current.from, current.scroll) : current,
+                  )
+                }
+                onDragEnd={(cancelled) => {
+                  const target = drag?.target ?? null;
+                  setDrag(null);
+                  props.onDrop(tab.id, cancelled ? null : target);
+                }}
+              >
+                {tab.node}
+              </DraggableTab>
+            );
+          })}
         </View>
       </ScrollView>
       {fadeStart ? <EdgeFade side="start" /> : null}
@@ -287,6 +418,103 @@ function TabRow(props: {
     </View>
   );
 }
+
+/** How near an end of the row a dragged tab scrolls it, and how far each frame. */
+const AUTO_SCROLL_EDGE = 32;
+const AUTO_SCROLL_STEP = 6;
+/** How far the finger moves after the long press before it drags rather than opens the menu. */
+const DRAG_SLOP = 10;
+
+/**
+ * A panel tab's touch: a tap selects it; a long press opens its menu, and moving on from there
+ * picks it up, the menu closing, to follow the finger along the row until it is let go.
+ */
+function DraggableTab(props: {
+  readonly tab: DragTab;
+  readonly lifted: boolean;
+  /** How far it sits from its place: the finger's travel while lifted, else room made. */
+  readonly shift: number;
+  readonly dragging: boolean;
+  readonly onLayout: (event: LayoutChangeEvent) => void;
+  readonly onDragStart: () => void;
+  readonly onDragMove: (dx: number) => void;
+  readonly onDragEnd: (cancelled: boolean) => void;
+  readonly children: ReactNode;
+}) {
+  const { tab, lifted, shift, dragging } = props;
+  const [pressed, setPressed] = useState(false);
+  const moving = useRef(false);
+  const onTap = useEffectEvent(() => tab.onPress());
+  const onHold = useEffectEvent(() => {
+    moving.current = false;
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    tab.onHold();
+  });
+  const onMove = useEffectEvent((dx: number) => {
+    if (!moving.current) {
+      if (Math.abs(dx) < DRAG_SLOP) return;
+      moving.current = true;
+      props.onDragStart();
+    }
+    props.onDragMove(dx);
+  });
+  const onEnd = useEffectEvent((cancelled: boolean) => {
+    setPressed(false);
+    if (!moving.current) return;
+    moving.current = false;
+    if (!cancelled) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    props.onDragEnd(cancelled);
+  });
+  const onPressed = useEffectEvent((down: boolean) => setPressed(down));
+  // The worklets plugin copies the values these callbacks close over when the gesture is built,
+  // so they reach the tab's current props through effect events.
+  const [gesture] = useState(() =>
+    Gesture.Exclusive(
+      Gesture.Pan()
+        .activateAfterLongPress(LONG_PRESS)
+        .shouldCancelWhenOutside(false)
+        .runOnJS(true)
+        .onBegin(() => onPressed(true))
+        .onStart(() => onHold())
+        .onUpdate((event) => onMove(event.translationX))
+        .onFinalize((_event, success) => onEnd(!success)),
+      Gesture.Tap()
+        .runOnJS(true)
+        .onEnd(() => onTap()),
+    ),
+  );
+  // Room made for the dragged tab slides; the lifted one follows the finger, and once it is let
+  // go everything takes its new place at once.
+  const style = useAnimatedStyle(() => ({
+    transform: [{ translateX: dragging && !lifted ? withTiming(shift, { duration: 150 }) : shift }],
+  }));
+  return (
+    <GestureDetector gesture={gesture}>
+      <Animated.View
+        collapsable={false}
+        onLayout={props.onLayout}
+        accessible
+        accessibilityRole="tab"
+        accessibilityLabel={tab.label}
+        accessibilityState={{ selected: tab.selected }}
+        accessibilityActions={TAB_ACTIONS}
+        onAccessibilityAction={({ nativeEvent }) => {
+          if (nativeEvent.actionName === "activate") tab.onPress();
+          else if (nativeEvent.actionName === "longpress") tab.onHold();
+        }}
+        // Half the gap to the composer above, so no two targets overlap.
+        hitSlop={TAB_HIT_SLOP}
+        style={[style, { zIndex: lifted ? 1 : 0, opacity: pressed && !lifted ? 0.6 : 1 }]}
+      >
+        {props.children}
+      </Animated.View>
+    </GestureDetector>
+  );
+}
+
+const LONG_PRESS = 350;
+const TAB_HIT_SLOP = { top: 4, bottom: 8 } as const;
+const TAB_ACTIONS = [{ name: "activate" }, { name: "longpress" }] as const;
 
 const UNCLIPPED = { overflow: "visible" } as const;
 // In points, not spacing classes: Metro's rem polyfill (14) makes a spacing step 3.5, not 4.
@@ -318,10 +546,11 @@ function EdgeFade(props: { readonly side: "start" | "end" }) {
 
 const EDGE_FADE = 40;
 
-// The tab on screen sits in a pill: glass on iOS, a flat soft well on Android.
+// The tab on screen sits in a capsule like the controls at the top: glass on iOS, their raised
+// surface on Android.
 const PILL_SHAPE = {
-  height: BOT_CHAT_BAR_HEIGHT,
-  borderRadius: BOT_CHAT_BAR_HEIGHT / 2,
+  height: BOT_CHAT_CONTROL_HEIGHT,
+  borderRadius: BOT_CHAT_CONTROL_HEIGHT / 2,
   flexDirection: "row",
   alignItems: "center",
   justifyContent: "center",
@@ -334,10 +563,10 @@ function TabButton(props: {
   readonly title?: string | undefined;
   readonly pill: boolean;
   readonly selected: boolean;
-  readonly onPress: () => void;
-  readonly onLongPress?: () => void;
+  /** Left out when a draggable wrapper takes the touches. */
+  readonly onPress?: () => void;
 }) {
-  const surface = useBotChatSurface();
+  const raised = useBotChatRaisedStyle();
   const { title, pill } = props;
   const shape = title
     ? { ...PILL_SHAPE, maxWidth: TASK_TAB_MAX_WIDTH, gap: 8, paddingHorizontal: 16 }
@@ -363,39 +592,35 @@ function TabButton(props: {
       ) : null}
     </>
   );
+  const look =
+    pill && Platform.OS === "ios" ? (
+      <ChromeCapsule style={shape} fallbackClassName="bg-subtle">
+        {content}
+      </ChromeCapsule>
+    ) : (
+      <View style={shape}>
+        {/* The surface stays mounted and only shows or hides: Android drops the corner radius
+              of a background that changes after mount, and a fresh view under a long press loses
+              the touch's end, so the next tap only finishes it. */}
+        <View
+          pointerEvents="none"
+          className="absolute top-0 right-0 bottom-0 left-0"
+          style={[raised, { borderRadius: shape.borderRadius, opacity: pill ? 1 : 0 }]}
+        />
+        {content}
+      </View>
+    );
+  if (!props.onPress) return look;
   return (
     <Pressable
       accessibilityRole="tab"
       accessibilityLabel={props.label}
       accessibilityState={{ selected: props.selected }}
       onPress={props.onPress}
-      onLongPress={props.onLongPress}
-      delayLongPress={350}
-      // Half the gap to the composer above, so no two targets overlap.
-      hitSlop={{ top: 4, bottom: 8 }}
+      hitSlop={TAB_HIT_SLOP}
       className="active:opacity-60"
     >
-      {pill && Platform.OS === "ios" ? (
-        <ChromeCapsule style={shape} fallbackClassName="bg-subtle">
-          {content}
-        </ChromeCapsule>
-      ) : (
-        <View style={shape}>
-          {/* The well stays mounted and only shows or hides: Android drops the corner radius of a
-              background that changes after mount, and a fresh view under a long press loses the
-              touch's end, so the next tap only finishes it. */}
-          <View
-            pointerEvents="none"
-            className="absolute top-0 right-0 bottom-0 left-0"
-            style={{
-              borderRadius: shape.borderRadius,
-              backgroundColor: surface.screenWell,
-              opacity: pill ? 1 : 0,
-            }}
-          />
-          {content}
-        </View>
-      )}
+      {look}
     </Pressable>
   );
 }

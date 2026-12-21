@@ -20,6 +20,9 @@ import { NativeAppBar } from "./NativeAppBar.android";
 import { useControlTheme } from "./useControlTheme";
 import { useToolbarLayout } from "./useToolbarLayout";
 import { trackedPress } from "../../features/observability/uiAnalytics";
+import { useAdaptiveWorkspaceLayout } from "../../features/layout/adaptive-workspace-context";
+import { BottomSheetContext } from "./BottomSheetContext";
+import { FloatingTopBar } from "../../features/layout/workspace/FloatingTopBar";
 
 const SEARCH_ICON = require("../../../assets/icons/search.xml");
 const FILTER_ICON = require("../../../assets/icons/filter.xml");
@@ -103,10 +106,14 @@ export function WorkspaceAppBarScope(props: {
 }) {
   const [store] = useState(createWorkspaceAppBarStore);
   const enabled = props.enabled ?? true;
+  // Up.computer: on a phone's flat main tabs the bar floats over the panes.
+  const { layout } = useAdaptiveWorkspaceLayout();
+  const floating = enabled && !layout.usesSplitView && !use(BottomSheetContext);
   return (
     <WorkspaceAppBarStoreContext value={enabled ? store : null}>
-      {enabled ? <WorkspaceAppBarHost /> : null}
-      {props.children}
+      <FloatingTopBar floating={floating} bar={enabled ? <WorkspaceAppBarHost /> : null}>
+        {props.children}
+      </FloatingTopBar>
     </WorkspaceAppBarStoreContext>
   );
 }
@@ -119,6 +126,17 @@ function WorkspaceAppBarHost() {
 
 export function useHasWorkspaceAppBar() {
   return use(WorkspaceAppBarStoreContext) !== null;
+}
+
+/**
+ * Up.computer: on an Android phone's main tabs the bar and body share the screen's colour, as on
+ * iOS, instead of a header band over a rounded card. Not in split view or a sheet over a tab.
+ */
+export function useFlatWorkspaceChrome() {
+  const hasBar = useHasWorkspaceAppBar();
+  const { layout } = useAdaptiveWorkspaceLayout();
+  const inSheet = use(BottomSheetContext);
+  return hasBar && !layout.usesSplitView && !inSheet;
 }
 
 /** Shows a tab's header in the enclosing scope's bar, or inline outside one. */
@@ -151,6 +169,7 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
   const searching = search?.active === true;
   const { colors } = useControlTheme();
   const tint = colors["--color-header-foreground"];
+  const flat = useFlatWorkspaceChrome();
   const sliders = filter?.icon === "sliders";
   const { height, paddingTop, paddingBottom } = useToolbarLayout();
   const filterMenu = filter ? (
@@ -205,7 +224,7 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
     </Box>
   );
   return (
-    <View className="bg-header" style={{ paddingTop, paddingBottom }}>
+    <View className={flat ? undefined : "bg-header"} style={{ paddingTop, paddingBottom }}>
       {searching ? (
         <View
           className="flex-row items-center gap-1"
@@ -229,6 +248,7 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
             // Compose ignores a navigation slot added after the bar first composes, so Up gets a
             // fresh bar. Only More's sections have it, so tab switches elsewhere keep one bar.
             key={props.onBack ? "up" : "top"}
+            containerColor={flat ? "transparent" : undefined}
             navigationIcon={
               props.onBack ? (
                 <AndroidHeaderIconButton

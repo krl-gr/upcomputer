@@ -4,6 +4,7 @@ import { RefreshControl as NativeRefreshControl } from "react-native";
 import { View, type RefreshControlProps } from "react-native";
 
 import { BottomSheetContext } from "./BottomSheetContext";
+import { useFloatingTopBarInset } from "../../features/layout/workspace/flatScreenChrome";
 
 /**
  * A bottom sheet takes the pull at the top, and Material reads the swipe-refresh layout as unable
@@ -11,6 +12,8 @@ import { BottomSheetContext } from "./BottomSheetContext";
  * keeps the layout style the scroll view hands its refresh control.
  */
 export function RefreshControl(props: RefreshControlProps) {
+  // Up.computer: the spinner comes down from under a floating top bar, not from behind it.
+  const underBar = useFloatingTopBarInset();
   if (use(BottomSheetContext)) {
     return (
       <View collapsable={false} style={props.style}>
@@ -18,5 +21,10 @@ export function RefreshControl(props: RefreshControlProps) {
       </View>
     );
   }
-  return <NativeRefreshControl {...props} />;
+  return (
+    <NativeRefreshControl
+      {...props}
+      progressViewOffset={props.progressViewOffset ?? (underBar || undefined)}
+    />
+  );
 }

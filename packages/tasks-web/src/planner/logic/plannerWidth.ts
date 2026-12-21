@@ -1,7 +1,7 @@
 /**
- * The list header's controls between its gutters, as measured: Me / Workers
- * (74px), Tasks / Routines (145px), New, the list menu and hide the week
- * (92px), and their gaps.
+ * The list header's controls between its gutters, as measured when a 74px
+ * Me / Workers switch led them: Tasks / Routines (145px), New, the list menu
+ * and hide the week (92px), and their gaps. The spare room stays.
  */
 export const LIST_HEADER_WIDTH = 324;
 /** The list column's least width: its header between 20px gutters, and room for rows. */

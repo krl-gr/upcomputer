@@ -2,7 +2,6 @@ import type { PreparedConnection } from "@t3tools/client-runtime/connection";
 import { EnvironmentId, ProjectId, ThreadId, type AssetResource } from "@t3tools/contracts";
 import { collectAssistantCitations } from "@t3tools/shared/assistantCitations";
 import { TaskOutput } from "@t3tools/tasks-web";
-import { readPanelTaskKey, setPanelTaskKey } from "@t3tools/tasks-web/openTask";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -289,7 +288,7 @@ describe("task output", () => {
     const chatRef = { environmentId, threadId: ThreadId.make("quoting-chat") };
     await using _panel = {
       [Symbol.asyncDispose]: async () => {
-        setPanelTaskKey(chatRef, undefined);
+        useRightPanelStore.getState().closeAllSurfaces(chatRef);
         useRightPanelStore.getState().close(chatRef);
         localStorage.removeItem("t3code:right-panel-state:v2");
       },
@@ -318,8 +317,12 @@ describe("task output", () => {
     expect(chat.router.state.location.pathname).toBe(`/${environmentId}/${chatRef.threadId}`);
     expect(
       selectActiveRightPanelSurface(useRightPanelStore.getState().byThreadKey, chatRef),
-    ).toEqual(expect.objectContaining({ kind: "feature", featureSurfaceId: "tasks" }));
-    expect(readPanelTaskKey(chatRef)).toBe(`${environmentId}:task-1`);
+    ).toEqual(
+      expect.objectContaining({
+        kind: "feature",
+        featureSurfaceId: `tasks.task:${environmentId}:task-1`,
+      }),
+    );
 
     await using settings = await renderRouted(quote, "/settings");
     await userEvent.click(settings.screen.getByRole("link", quoteLink));

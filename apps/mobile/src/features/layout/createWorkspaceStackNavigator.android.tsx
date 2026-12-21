@@ -31,6 +31,7 @@ import {
   WorkspacePresentationHostContext,
   WorkspaceVisibleRouteContext,
 } from "./workspace-presentation-context";
+import { SheetOverPage } from "./workspace/sheetOverPage";
 
 type ViewProps = ComponentProps<typeof NativeStackView>;
 type Descriptor = ViewProps["descriptors"][string];
@@ -138,7 +139,7 @@ function WorkspaceStackNavigator({
                       render: () => (
                         <BottomSheetContext value>
                           <RoutedFormSheetContext value>
-                            {descriptor.render()}
+                            <SheetOverPage>{descriptor.render()}</SheetOverPage>
                           </RoutedFormSheetContext>
                         </BottomSheetContext>
                       ),

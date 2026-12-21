@@ -212,11 +212,11 @@ const ANDROID_LIST_TOP_SPACER_HEIGHT = 16;
 function createListScrollAnchor() {
   let anchor: { readonly key: string; readonly viewOffset: number } | null = null;
   return {
-    record: (state: LegendListState | undefined) => {
+    record: (state: LegendListState | undefined, underBar: number) => {
       const row = state?.data[state.start] as { readonly key: string } | undefined;
       if (!state || !row) return;
       // Row positions exclude the list header (the spacer below); the scroll offset includes it.
-      const top = state.positionAtIndex(state.start) + ANDROID_LIST_TOP_SPACER_HEIGHT;
+      const top = state.positionAtIndex(state.start) + ANDROID_LIST_TOP_SPACER_HEIGHT + underBar;
       anchor = { key: row.key, viewOffset: top - state.scroll };
     },
     resolve: (rows: ReadonlyArray<{ readonly key: string }>): ListScrollTarget | undefined => {
@@ -229,7 +229,9 @@ function createListScrollAnchor() {
 }
 
 function HomeTopContentSpacer() {
-  return <View style={{ height: ANDROID_LIST_TOP_SPACER_HEIGHT }} />;
+  // Up.computer: below the phone's floating bar, which the rows scroll under.
+  const underBar = useContentTopInset();
+  return <View style={{ height: ANDROID_LIST_TOP_SPACER_HEIGHT + underBar }} />;
 }
 
 function HomeScrollView(props: ComponentProps<typeof ScrollView>) {
@@ -372,7 +374,8 @@ export function HomeScreen(props: HomeScreenProps) {
         "threads",
         Math.max(0, event.nativeEvent.contentOffset.y + contentTopInset),
       );
-      if (Platform.OS === "android") scrollAnchor.record(listRef.current?.getState());
+      if (Platform.OS === "android")
+        scrollAnchor.record(listRef.current?.getState(), contentTopInset);
     }
     clearTimeout(activationTimerRef.current);
     activationTimerRef.current = setTimeout(
@@ -639,6 +642,7 @@ export function HomeScreen(props: HomeScreenProps) {
     projectByKey,
     scopedProjectGroup: scopedProjectGroup,
     selectedThreadKey,
+    selectedPendingKey: activeNewTask?.pendingKey ?? null,
     onSelectThread: selectThread,
     swipe: {
       fullSwipeWidth,

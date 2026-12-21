@@ -171,7 +171,7 @@ export interface TasksViewProps {
   readonly projectSelect?: ReactNode;
   /** Sets the shared project choice back to All projects, for the filters' Reset. */
   readonly onProjectFilterReset?: () => void;
-  /** The Me / Workers switch and the Tasks / Automations switch, at the left of the header. */
+  /** The Tasks / Automations switch, at the left of the header. */
   readonly viewSwitch?: ReactNode;
   /** Task status, last run, tags (all required) and archive, all applied by the server. */
   readonly filters: TasksPageFilters;
@@ -202,7 +202,7 @@ export interface TasksViewProps {
   readonly onOpenInPlanner?: (environmentId: EnvironmentId, taskId: string) => void;
   /** `panel` fits a right-panel surface: cards, filters behind a button, stacked details. */
   readonly layout?: "page" | "panel";
-  /** The panel's Worker tasks entry: no list header, the filter and + float over the list. */
+  /** The panel's Tasks entry: no list header, the filter and + float over the list. */
   readonly floatingControls?: boolean;
   /** The thread beside a right-panel surface, whose panel opens the output's file links. */
   readonly filePanelRef?: ScopedThreadRef;
@@ -312,7 +312,7 @@ function DetailTitleHeading(props: {
       disabled={props.disabled}
       aria-label={gt`Task title`}
       placeholder={gt`Task title…`}
-      className="field-sizing-content mb-2 block w-full resize-none overflow-hidden rounded-md bg-transparent px-2 py-0.5 text-xl font-semibold leading-snug text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:bg-accent/50 focus:bg-accent/50 focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-60"
+      className="field-sizing-content mb-2 block w-full resize-none overflow-hidden border-0 bg-transparent px-2 py-0.5 text-xl font-semibold leading-snug text-foreground shadow-none outline-none placeholder:text-muted-foreground disabled:opacity-60"
       onFocus={() => {
         cancelledRef.current = false;
         setDraft({ kind: "editing", text: value, dirty: false });

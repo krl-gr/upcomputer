@@ -7,6 +7,7 @@ import { BottomSheetContext } from "./BottomSheetContext";
 import { RoutedFormSheetContext } from "./RoutedFormSheetContext";
 import { ScreenContent } from "./ScreenContent";
 import { SheetOpenContext } from "./SheetOpenContext";
+import { SheetOverPage } from "../../features/layout/workspace/sheetOverPage";
 import type { SheetProps } from "./Sheet.types";
 export type { SheetProps } from "./Sheet.types";
 
@@ -33,9 +34,12 @@ export function Sheet(props: SheetProps) {
               onBack={props.dismissDisabled ? undefined : () => setIsOpen(false)}
               hideBottomBorder
             />
-            <ScreenContent>
-              <SheetOpenContext value={isOpen}>{props.children}</SheetOpenContext>
-            </ScreenContent>
+            {/* Up.computer: drawn over the window, not under the page's floating bars. */}
+            <SheetOverPage>
+              <ScreenContent>
+                <SheetOpenContext value={isOpen}>{props.children}</SheetOpenContext>
+              </ScreenContent>
+            </SheetOverPage>
             <View
               pointerEvents="none"
               className="absolute top-1 h-1 w-8 self-center rounded-full bg-header-foreground/40"

@@ -10,8 +10,13 @@ import { useAdaptiveWorkspaceLayout } from "../../layout/adaptive-workspace-cont
 import { useThreadBot } from "../botsData";
 import type { BotChatMenuRow } from "./botChatPanelContext";
 
-/** The row of tabs under the composer, as roomy as the composer above it. */
-export const BOT_CHAT_BAR_HEIGHT = 52;
+/**
+ * The bot chat's floating controls, each platform's own size: Back, the bot pill and the menu at
+ * the top, and the current tab under the composer, which wears their look.
+ */
+export const BOT_CHAT_CONTROL_HEIGHT = Platform.OS === "android" ? 48 : 44;
+/** The row of tabs under the composer, as tall as its current tab. */
+export const BOT_CHAT_BAR_HEIGHT = BOT_CHAT_CONTROL_HEIGHT;
 /**
  * The gap between a phone bot chat's bottom controls: the capsule over the composer, the
  * composer, the bar's buttons and the home indicator or gesture handle. The gap between the side
@@ -20,17 +25,16 @@ export const BOT_CHAT_BAR_HEIGHT = 52;
 export const BOT_CHAT_GAP = 8;
 /**
  * The bar sits this far into the bottom safe area, as far as leaves the gap above the home
- * indicator (its top 13pt up in the iPhone's 34pt inset) or Android's gesture handle (10 to 14dp
- * up in a 24dp inset).
+ * indicator (its top 13pt up in the iPhone's 34pt inset). Android's gesture handle sits at a
+ * different height on each phone, so there the bar keeps a fixed 4dp above the system inset:
+ * about the composer's gap above the bar over a gesture handle, 4dp over the 3-button bar.
  */
-export const BOT_CHAT_BAR_DROP = Platform.OS === "android" ? 2 : 13;
+export const BOT_CHAT_BAR_DROP = Platform.OS === "android" ? -4 : 13;
 /** The room the composer leaves for the bar, on top of its usual bottom inset and gutter. */
 export const BOT_CHAT_BAR_INSET =
   BOT_CHAT_BAR_HEIGHT - BOT_CHAT_BAR_DROP + BOT_CHAT_GAP - COMPOSER_BOTTOM_GUTTER;
 /** Android's row for the bot pill under the status bar, which iOS's navigation bar lays out. */
 export const BOT_CHAT_TOP_BAR_HEIGHT = 64;
-/** Android's floating controls at the top: Back, the bot pill and the chat's menu. */
-export const BOT_CHAT_TOP_CONTROL_HEIGHT = 48;
 
 /** One of the side panel's tabs in the row under the composer, after the chat's own. */
 export interface BotChatTab {
@@ -51,6 +55,8 @@ export interface BotChatTabs {
   readonly onAdd: (id: string) => void;
   readonly onSelect: (id: string) => void;
   readonly onClose: (id: string) => void;
+  /** Puts a tab at this place among the panel's tabs, from dragging it along the row. */
+  readonly onMove: (id: string, index: number) => void;
 }
 
 /** "+"'s menu, or the menu of the tab with this id, open above the composer. */

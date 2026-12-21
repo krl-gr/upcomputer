@@ -18,7 +18,7 @@ describe("appBarMenuItemsFromToolbar", () => {
       createElement(
         Menu,
         { key: "views", inline: true, title: "" },
-        createElement(Action, { isOn: true, onPress: pickView }, "Worker tasks"),
+        createElement(Action, { isOn: true, onPress: pickView }, "Tasks"),
       ),
       createElement(
         Fragment,
@@ -36,7 +36,7 @@ describe("appBarMenuItemsFromToolbar", () => {
     const items = appBarMenuItemsFromToolbar(children, { menu: Menu, action: Action });
 
     expect(menuActionsFromAppBarItems(items)).toMatchObject([
-      { title: "Worker tasks", state: "on" },
+      { title: "Tasks", state: "on" },
       { title: "Project", subactions: [{ title: "Site v2", state: undefined }] },
       { title: "Reset", attributes: { disabled: true } },
     ]);
