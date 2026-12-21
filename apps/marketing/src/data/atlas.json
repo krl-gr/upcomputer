@@ -3213,7 +3213,7 @@
       "names": ["review --uncommitted"],
       "route": "unspecified",
       "surface": "CLI",
-      "note": "Can't be combined with `--base`, `--commit`, or a custom prompt — pick exactly one review target.",
+      "note": "Can't be combined with `--base`, `--commit`, or a custom prompt. Pick exactly one review target.",
       "freshness": "stale",
       "checked_at": "2026-09-20",
       "sources": [
@@ -3228,7 +3228,7 @@
       "names": ["review --base"],
       "route": "unspecified",
       "surface": "CLI",
-      "note": "Can't be combined with `--uncommitted`, `--commit`, or a custom prompt — pick exactly one review target.",
+      "note": "Can't be combined with `--uncommitted`, `--commit`, or a custom prompt. Pick exactly one review target.",
       "freshness": "stale",
       "checked_at": "2026-09-20",
       "sources": [
@@ -3258,7 +3258,7 @@
       "names": ["review PROMPT"],
       "route": "unspecified",
       "surface": "CLI",
-      "note": "Exactly one of `--uncommitted`, `--base`, `--commit`, or a custom prompt is accepted — they're mutually exclusive.",
+      "note": "Exactly one of `--uncommitted`, `--base`, `--commit`, or a custom prompt is accepted. They're mutually exclusive.",
       "freshness": "stale",
       "checked_at": "2026-09-20",
       "sources": [
@@ -3321,7 +3321,7 @@
       "names": ["apply_patch"],
       "route": "unspecified",
       "surface": "CLI",
-      "note": "File-edit permissions come from sandbox mode, approval policy, and writable-roots config — there's no separate `apply_patch` permission setting.",
+      "note": "File-edit permissions come from sandbox mode, approval policy, and writable-roots config. There's no separate `apply_patch` permission setting.",
       "freshness": "stale",
       "checked_at": "2026-09-20",
       "sources": [
@@ -3647,7 +3647,7 @@
       "names": ["/ps"],
       "route": "unspecified",
       "surface": "CLI",
-      "note": "Shows each background terminal's command plus up to three recent output lines. Only populated when `unified_exec` is in use — otherwise the list is empty.",
+      "note": "Shows each background terminal's command plus up to three recent output lines. Only populated when `unified_exec` is in use. Otherwise the list is empty.",
       "freshness": "stale",
       "checked_at": "2026-09-20",
       "sources": [
@@ -4039,7 +4039,7 @@
       "names": ["/rollback"],
       "route": "unspecified",
       "surface": "CLI",
-      "note": "Lists or restores filesystem checkpoints (`/rollback [number]`, `/rollback diff <N>`). Checkpointing is off by default — enable with `checkpoints.enabled: true`.",
+      "note": "Lists or restores filesystem checkpoints (`/rollback [number]`, `/rollback diff <N>`). Checkpointing is off by default. Enable it with `checkpoints.enabled: true`.",
       "freshness": "stale",
       "checked_at": "2026-09-21",
       "sources": [
@@ -4354,7 +4354,7 @@
       "names": ["features.memories"],
       "route": "unspecified",
       "surface": "CLI",
-      "note": "Off by default; enable with `[features] memories = true` in `config.toml`. Generates memories in the background, respecting rate limits — avoid storing secrets in them.",
+      "note": "Off by default; enable with `[features] memories = true` in `config.toml`. Generates memories in the background, respecting rate limits. Avoid storing secrets in them.",
       "freshness": "stale",
       "checked_at": "2026-09-20",
       "sources": [
@@ -4696,7 +4696,7 @@
       "names": ["kanban_create"],
       "route": "unspecified",
       "surface": "CLI",
-      "note": "Fans out child tasks from the current task. Requires the `HERMES_KANBAN_TASK` env var or the kanban toolset — not enabled by the `all`/`*` toolset wildcard.",
+      "note": "Fans out child tasks from the current task. Requires the `HERMES_KANBAN_TASK` env var or the kanban toolset, which is not enabled by the `all`/`*` toolset wildcard.",
       "freshness": "stale",
       "checked_at": "2026-09-21",
       "sources": [
@@ -4845,7 +4845,7 @@
       "names": ["model_providers.<id>"],
       "route": "unspecified",
       "surface": "CLI",
-      "note": "Defines a custom provider's base URL, wire API, and auth/headers. Can't reuse built-in IDs `openai`, `ollama`, or `lmstudio` — use `openai_base_url` to retarget the built-in OpenAI provider.",
+      "note": "Defines a custom provider's base URL, wire API, and auth/headers. Can't reuse built-in IDs `openai`, `ollama`, or `lmstudio`. Use `openai_base_url` to retarget the built-in OpenAI provider.",
       "freshness": "stale",
       "checked_at": "2026-09-20",
       "sources": [
@@ -5634,7 +5634,7 @@
       "names": ["/trust"],
       "route": "unspecified",
       "surface": "CLI",
-      "note": "`/trust` saves a trust decision to `~/.pi/agent/trust.json` for future sessions. It doesn't apply to the current session — restart Pi for it to take effect.",
+      "note": "`/trust` saves a trust decision to `~/.pi/agent/trust.json` for future sessions. It doesn't apply to the current session. Restart Pi for it to take effect.",
       "freshness": "stale",
       "checked_at": "2026-09-21",
       "sources": [
@@ -5957,7 +5957,7 @@
       "names": ["/browser connect"],
       "route": "unspecified",
       "surface": "CLI",
-      "note": "Auto-launches or attaches to a local Chromium-family browser via CDP. Interactive-CLI only — not usable from messaging gateways. Exposes your logged-in browser session to the agent.",
+      "note": "Auto-launches or attaches to a local Chromium-family browser via CDP. Interactive CLI only, not usable from messaging gateways. Exposes your logged-in browser session to the agent.",
       "freshness": "stale",
       "checked_at": "2026-09-21",
       "sources": [
@@ -6085,7 +6085,7 @@
       "names": ["browser_vision"],
       "route": "unspecified",
       "surface": "CLI",
-      "note": "Screenshots the page and analyzes it with a vision model — useful for CAPTCHAs or layouts a text snapshot misses. Adds extra inference cost; screenshots are cached for 24 hours.",
+      "note": "Screenshots the page and analyzes it with a vision model. Useful for CAPTCHAs or layouts a text snapshot misses. Adds extra inference cost; screenshots are cached for 24 hours.",
       "freshness": "stale",
       "checked_at": "2026-09-21",
       "sources": [
@@ -6178,7 +6178,7 @@
       "names": ["video_analyze"],
       "route": "unspecified",
       "surface": "CLI",
-      "note": "Opt-in — not loaded by default. Enable with `--toolsets video` or add `video` to your toolsets config.",
+      "note": "Opt-in, not loaded by default. Enable with `--toolsets video` or add `video` to your toolsets config.",
       "freshness": "stale",
       "checked_at": "2026-09-21",
       "sources": [
@@ -6194,7 +6194,7 @@
       "names": ["Image generation"],
       "route": "unspecified",
       "surface": "CLI",
-      "note": "Uses `gpt-image-2` and counts toward usage limits — consumes included limits about 3–5x faster than plain turns. For larger batches, set `OPENAI_API_KEY` to route through the API.",
+      "note": "Uses `gpt-image-2` and counts toward usage limits. It consumes included limits about 3–5x faster than plain turns. For larger batches, set `OPENAI_API_KEY` to route through the API.",
       "freshness": "stale",
       "checked_at": "2026-09-20",
       "sources": [
@@ -6211,7 +6211,7 @@
       "names": ["image_generate"],
       "route": "unspecified",
       "surface": "CLI",
-      "note": "Generates or edits images via a backend you configure (FAL.ai, OpenAI, xAI, Krea), needing the matching API key/OAuth — unless you're a paid Nous Portal subscriber, which needs no separate key.",
+      "note": "Generates or edits images via a backend you configure (FAL.ai, OpenAI, xAI, Krea), needing the matching API key/OAuth, unless you're a paid Nous Portal subscriber, which needs no separate key.",
       "freshness": "stale",
       "checked_at": "2026-09-21",
       "sources": [
@@ -6814,7 +6814,7 @@
       "names": ["--safe-mode"],
       "route": "unspecified",
       "surface": "CLI",
-      "note": "Disables all customizations for troubleshooting — user config, memory/rules injection, plugins, shell hooks, and MCP servers. Different from `--toolsets safe` (read-only tools); both can be combined.",
+      "note": "Disables all customizations for troubleshooting: user config, memory/rules injection, plugins, shell hooks, and MCP servers. Different from `--toolsets safe` (read-only tools); both can be combined.",
       "freshness": "stale",
       "checked_at": "2026-09-21",
       "sources": [
@@ -6928,7 +6928,7 @@
       "names": ["otel.exporter"],
       "route": "unspecified",
       "surface": "CLI",
-      "note": "Defaults to `none` — events are recorded but nothing is sent until you set `otlp-http` or `otlp-grpc`. Trace and metrics exporters are configured separately (metrics defaults to `statsig`).",
+      "note": "Defaults to `none`: events are recorded but nothing is sent until you set `otlp-http` or `otlp-grpc`. Trace and metrics exporters are configured separately (metrics defaults to `statsig`).",
       "freshness": "stale",
       "checked_at": "2026-09-20",
       "sources": [
@@ -6971,7 +6971,7 @@
       "names": ["privacy.redact_pii"],
       "route": "unspecified",
       "surface": "Gateway",
-      "note": "Off by default; gateway-only. When enabled, hashes identifiers (phone numbers, user/chat IDs) in the model-visible context on supported platforms — display names stay visible.",
+      "note": "Off by default; gateway-only. When enabled, hashes identifiers (phone numbers, user/chat IDs) in the model-visible context on supported platforms. Display names stay visible.",
       "freshness": "stale",
       "checked_at": "2026-09-21",
       "sources": [
@@ -7019,7 +7019,7 @@
       "names": ["Multiline text paste"],
       "route": "cli",
       "surface": "Interactive CLI",
-      "note": "Pasting a multiline block sends the full text once you press Enter — the compact preview line only summarizes size, it doesn't replace what's sent.",
+      "note": "Pasting a multiline block sends the full text once you press Enter. The compact preview line only summarizes size, it doesn't replace what's sent.",
       "freshness": "stale",
       "checked_at": "2026-09-21",
       "sources": [
@@ -7286,7 +7286,7 @@
       "names": ["/busy interrupt"],
       "route": "cli",
       "surface": "Interactive CLI",
-      "note": "Default behavior when you message while Hermes is working — stops the current turn immediately and starts on your new message.",
+      "note": "Default behavior when you message while Hermes is working: it stops the current turn immediately and starts on your new message.",
       "freshness": "stale",
       "checked_at": "2026-09-21",
       "sources": [
@@ -7504,7 +7504,7 @@
       "names": ["/bg"],
       "route": "cli",
       "surface": "Interactive CLI",
-      "note": "Spawns a completely separate agent session with its own history — it does not see your current conversation's context, though it inherits your model, provider, and toolsets.",
+      "note": "Spawns a completely separate agent session with its own history. It does not see your current conversation's context, though it inherits your model, provider, and toolsets.",
       "freshness": "stale",
       "checked_at": "2026-09-21",
       "sources": [
@@ -8972,7 +8972,7 @@
       "names": ["-c", "--continue"],
       "route": "unspecified",
       "surface": "CLI",
-      "note": "Startup flags (`-c` is the short form); continue the most recent session without a picker — `pi -r` opens the interactive session picker instead.",
+      "note": "Startup flags (`-c` is the short form); continue the most recent session without a picker. `pi -r` opens the interactive session picker instead.",
       "freshness": "stale",
       "checked_at": "2026-09-21",
       "sources": [
@@ -14193,7 +14193,7 @@
       "names": ["PreCompact"],
       "route": "unspecified",
       "surface": "CLI",
-      "note": "A `PreCompact` hook can cancel compaction (exit code 2 or `{\"decision\":\"block\"}`); it cannot supply a replacement summary — Claude Code discards the hook's `systemMessage`/`continue` fields on this event.",
+      "note": "A `PreCompact` hook can cancel compaction (exit code 2 or `{\"decision\":\"block\"}`); it cannot supply a replacement summary: Claude Code discards the hook's `systemMessage`/`continue` fields on this event.",
       "freshness": "stale",
       "checked_at": "2026-09-21",
       "sources": [],
@@ -14614,7 +14614,7 @@
       "names": ["on_session_start"],
       "route": "unspecified",
       "surface": "CLI",
-      "note": "`on_session_start` only fires for a brand-new session, not when continuing or resuming an existing one — there is no separate resume event.",
+      "note": "`on_session_start` only fires for a brand-new session, not when continuing or resuming an existing one. There is no separate resume event.",
       "freshness": "stale",
       "checked_at": "2026-09-27",
       "sources": [],

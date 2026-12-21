@@ -171,15 +171,15 @@ window.addEventListener("popstate", () => {
 });
 render(false);
 
-// The nav is see-through. While the table header is stuck under it, give the nav a solid
-// background so scrolled rows don't show through it.
+// The nav fades out at its bottom edge. While the table header is stuck under it, the nav
+// turns solid, so scrolled rows don't show above their own header.
 const nav = document.querySelector<HTMLElement>(".home-nav");
 const table = document.querySelector<HTMLTableElement>(".capability-table");
 if (nav && table) {
   const updateNav = () => {
     const navBottom = nav.getBoundingClientRect().bottom;
     const rect = table.getBoundingClientRect();
-    nav.classList.toggle("is-over-table", rect.top < navBottom && rect.bottom > navBottom);
+    nav.classList.toggle("is-solid", rect.top < navBottom && rect.bottom > navBottom);
   };
   window.addEventListener("scroll", updateNav, { passive: true });
   window.addEventListener("resize", updateNav);

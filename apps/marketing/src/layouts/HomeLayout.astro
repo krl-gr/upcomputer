@@ -64,7 +64,7 @@ const showBlogLink = (await getBlogPosts()).length > 0;
             <a class="home-nav-link is-optional" href="/blog" aria-current={isCurrent("/blog")}>Blog</a>
           )}
           <a
-            class="home-nav-link"
+            class="home-nav-link is-optional"
             href={GITHUB_REPOSITORY_URL}
             target="_blank"
             rel="noopener noreferrer"
@@ -77,6 +77,23 @@ const showBlogLink = (await getBlogPosts()).length > 0;
             data-analytics-event="marketing_download_cta_clicked"
             data-analytics-placement="header"
           >Download</a>
+          <!-- Phones: the links that do not fit the bar. -->
+          <details class="home-menu" data-nav-menu>
+            <summary aria-label="Menu">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14" /><path d="M5 15h14" /></svg>
+            </summary>
+            <div class="home-menu-panel">
+              <a href="/atlas" aria-current={isCurrent("/atlas")}>Atlas</a>
+              {showBlogLink && <a href="/blog" aria-current={isCurrent("/blog")}>Blog</a>}
+              <a
+                href={GITHUB_REPOSITORY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-analytics-event="marketing_github_clicked"
+                data-analytics-placement="header"
+              >GitHub<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8" /><path d="M9 8h7v7" /></svg></a>
+            </div>
+          </details>
         </nav>
       </div>
     </header>
@@ -189,6 +206,7 @@ const showBlogLink = (await getBlogPosts()).length > 0;
   :where(.home) a {
     color: inherit;
     text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   :where(.home) :is(img, svg) {
@@ -205,10 +223,14 @@ const showBlogLink = (await getBlogPosts()).length > 0;
     cursor: pointer;
   }
 
+  /* The ring follows the element's own corners; a plain text link gets soft ones. */
+  :where(.home) a {
+    border-radius: 4px;
+  }
+
   .home :focus-visible {
     outline: 2px solid var(--sky);
     outline-offset: 3px;
-    border-radius: 6px;
   }
 
   .home-container {
@@ -298,13 +320,60 @@ const showBlogLink = (await getBlogPosts()).length > 0;
 </style>
 
 <style>
+  /* The bar has no fill of its own. A thin veil of the page color sits behind it
+     and ends just past its bottom edge. It is never solid: the page stays faintly
+     visible right behind the links, as it does under the floating controls in the
+     phone app (BotChatEdgeFade). */
   .home-nav {
+    --nav-fade: 10px;
     position: sticky;
     top: 0;
     z-index: 40;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: saturate(1.6) blur(14px);
-    -webkit-backdrop-filter: saturate(1.6) blur(14px);
+    isolation: isolate;
+    transition: background-color 0.2s ease;
+  }
+
+  .home-nav::before,
+  .home-nav::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 calc(var(--nav-fade) * -1);
+    z-index: -1;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  /* A very light blur behind the links only, gone before the bar ends, so text
+     passing under them softens instead of clashing with them. */
+  .home-nav::before {
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    mask-image: linear-gradient(to bottom, #000 0, #000 38%, transparent 78%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 38%, transparent 78%);
+  }
+
+  .home-nav::after {
+    --veil: var(--bg);
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--veil) 84%, transparent) 0,
+      color-mix(in srgb, var(--veil) 80%, transparent) 30%,
+      color-mix(in srgb, var(--veil) 66%, transparent) 52%,
+      color-mix(in srgb, var(--veil) 38%, transparent) 72%,
+      color-mix(in srgb, var(--veil) 14%, transparent) 88%,
+      color-mix(in srgb, var(--veil) 4%, transparent) 96%,
+      transparent 100%
+    );
+  }
+
+  /* A page can ask for a plain solid bar (the Atlas does, while its table header is stuck under it). */
+  .home-nav.is-solid {
+    background-color: var(--bg);
+  }
+
+  .home-nav.is-solid::before,
+  .home-nav.is-solid::after {
+    opacity: 0;
   }
 
   .home-nav-inner {
@@ -322,9 +391,14 @@ const showBlogLink = (await getBlogPosts()).length > 0;
     display: inline-flex;
     align-items: center;
     gap: 10px;
+    /* Room for the focus ring around the mark and the name. */
+    margin: -4px -6px;
+    padding: 4px 6px;
+    border-radius: 10px;
     font-size: 16px;
     font-weight: 600;
     letter-spacing: -0.02em;
+    white-space: nowrap;
   }
 
   .home-brand img {
@@ -336,25 +410,151 @@ const showBlogLink = (await getBlogPosts()).length > 0;
   .home-nav-links {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
   }
 
   .home-nav-link {
-    padding: 8px 12px;
+    padding: 7px 12px;
     border-radius: 999px;
     font-size: 15px;
     font-weight: 500;
+    line-height: 20px;
     letter-spacing: -0.01em;
-    transition: background-color 0.15s ease;
+    color: color-mix(in srgb, var(--fg) 82%, var(--bg));
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
   }
 
   .home-nav-link:hover,
   .home-nav-link[aria-current="page"] {
-    background: color-mix(in srgb, currentColor 8%, transparent);
+    background: color-mix(in srgb, var(--fg) 7%, transparent);
+    color: var(--fg);
   }
 
   .home-nav-links .home-btn {
-    margin-left: 8px;
+    margin-left: 10px;
+  }
+
+  /* The menu for phones: a round button, and a sheet that drops from the bar. */
+  .home-menu {
+    display: none;
+    margin-left: 6px;
+  }
+
+  .home-menu summary {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--btn-soft-bg);
+    color: var(--btn-soft-fg);
+    list-style: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.15s ease;
+  }
+
+  .home-menu summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .home-menu summary:hover {
+    background: color-mix(in srgb, var(--btn-soft-bg) 90%, var(--btn-soft-fg));
+  }
+
+  .home-menu svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Open: the two lines cross. */
+  .home-menu summary path {
+    transform-origin: 12px 12px;
+    transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .home-menu[open] summary path:first-child {
+    transform: translateY(3px) rotate(45deg);
+  }
+
+  .home-menu[open] summary path:last-child {
+    transform: translateY(-3px) rotate(-45deg);
+  }
+
+  .home-menu-panel {
+    position: absolute;
+    top: 58px;
+    left: var(--gutter);
+    right: var(--gutter);
+    display: flex;
+    flex-direction: column;
+    padding: 6px;
+    border-radius: 18px;
+    background: var(--bg);
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 18px 40px -12px rgba(20, 20, 19, 0.22),
+      0 4px 10px -4px rgba(20, 20, 19, 0.08);
+    animation: home-menu-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  @keyframes home-menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+  }
+
+  .home-menu-panel a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+
+  .home-menu-panel a:hover,
+  .home-menu-panel a:active,
+  .home-menu-panel a[aria-current="page"] {
+    background: var(--bg-soft);
+  }
+
+  .home-menu-panel a svg {
+    width: 16px;
+    height: 16px;
+    color: var(--fg-faint);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .home-menu-panel {
+      background: var(--bg-soft);
+      box-shadow:
+        0 0 0 1px var(--line),
+        0 18px 40px -12px rgba(0, 0, 0, 0.6);
+    }
+
+    .home-menu-panel a:hover,
+    .home-menu-panel a:active,
+    .home-menu-panel a[aria-current="page"] {
+      background: color-mix(in srgb, var(--fg) 7%, transparent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .home-menu-panel {
+      animation: none;
+    }
   }
 
   main {
@@ -397,9 +597,18 @@ const showBlogLink = (await getBlogPosts()).length > 0;
     color: var(--fg);
   }
 
-  @media (max-width: 560px) {
+  /* Below this the three links do not fit next to the name: they move into the menu. */
+  @media (max-width: 600px) {
     .home-nav-link.is-optional {
       display: none;
+    }
+
+    .home-menu {
+      display: block;
+    }
+
+    .home-nav-links .home-btn {
+      margin-left: 0;
     }
   }
 </style>
