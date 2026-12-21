@@ -55,6 +55,7 @@ import { Label } from "./ui/label";
 import { Popover, PopoverPopup, PopoverTrigger } from "./ui/popover";
 import { Switch } from "./ui/switch";
 import { Textarea } from "./ui/textarea";
+import { SetupActionEditorHeader } from "../projectSetupActions/SetupActionEditorHeader";
 
 const SCRIPT_ICONS: Array<{ id: ProjectScriptIcon; label: string | Msg }> = [
   { id: "play", label: msg({ context: "icon name, play symbol" })`Play` },
@@ -154,6 +155,7 @@ export function ProjectScriptEditorDialog({
   editScope = AuthOrchestrationOperateScope,
   request,
   scripts,
+  setupOnly = false,
   onSubmit,
   onDelete,
   onClose,
@@ -162,6 +164,8 @@ export function ProjectScriptEditorDialog({
   editScope?: typeof AuthOrchestrationOperateScope | typeof AuthSettingsWriteScope;
   request: ProjectScriptEditorRequest | null;
   scripts: ReadonlyArray<ProjectScript>;
+  /** Edits a worktree setup action: name, command and wait show, other fields keep their saved values. */
+  setupOnly?: boolean;
   onSubmit: ProjectScriptSubmit;
   onDelete: (scriptId: string) => void;
   onClose: () => void;
@@ -216,6 +220,7 @@ export function ProjectScriptEditorDialog({
               editScope={editScope}
               request={shown.request}
               scripts={scripts}
+              setupOnly={setupOnly}
               validationError={validationError}
               onValidationError={setValidationError}
               onSubmit={onSubmit}
@@ -273,6 +278,7 @@ function ProjectScriptEditorForm({
   editScope,
   request,
   scripts,
+  setupOnly,
   validationError,
   onValidationError: setValidationError,
   onSubmit,
@@ -284,6 +290,7 @@ function ProjectScriptEditorForm({
   editScope: typeof AuthOrchestrationOperateScope | typeof AuthSettingsWriteScope;
   request: ProjectScriptEditorRequest;
   scripts: ReadonlyArray<ProjectScript>;
+  setupOnly: boolean;
   validationError: string | null;
   onValidationError: (error: string | null) => void;
   onSubmit: ProjectScriptSubmit;
@@ -459,10 +466,18 @@ function ProjectScriptEditorForm({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{isEditing ? <T>Edit Action</T> : <T>Add Action</T>}</DialogTitle>
-        <DialogDescription>
-          <T>Actions are project-scoped commands you can run from the top bar or keybindings.</T>
-        </DialogDescription>
+        {setupOnly ? (
+          <SetupActionEditorHeader isEditing={isEditing} />
+        ) : (
+          <>
+            <DialogTitle>{isEditing ? <T>Edit Action</T> : <T>Add Action</T>}</DialogTitle>
+            <DialogDescription>
+              <T>
+                Actions are project-scoped commands you can run from the top bar or keybindings.
+              </T>
+            </DialogDescription>
+          </>
+        )}
       </DialogHeader>
       <DialogPanel>
         <form id={formId} onSubmit={submit}>
@@ -479,6 +494,7 @@ function ProjectScriptEditorForm({
                         type="button"
                         variant="outline"
                         className="size-9 shrink-0"
+                        hidden={setupOnly}
                         aria-label={gt`Choose icon`}
                       />
                     }
@@ -522,7 +538,7 @@ function ProjectScriptEditorForm({
                 />
               </div>
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-1.5" hidden={setupOnly}>
               <Label htmlFor="script-keybinding">
                 <T>Keybinding</T>
               </Label>
@@ -555,7 +571,7 @@ function ProjectScriptEditorForm({
                 onChange={(event) => setCommand(event.target.value)}
               />
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-1.5" hidden={setupOnly}>
               <Label htmlFor="script-preview-url">
                 <T>Preview URL (optional)</T>
               </Label>
@@ -569,7 +585,10 @@ function ProjectScriptEditorForm({
                 <T>Open this URL in the in-app preview when this action runs.</T>
               </p>
             </div>
-            <label className="flex items-center justify-between gap-3 rounded-md border border-border/70 px-3 py-2 text-sm dark:border-transparent dark:bg-white/[0.035]">
+            <label
+              hidden={setupOnly}
+              className="flex items-center justify-between gap-3 rounded-md border border-border/70 px-3 py-2 text-sm dark:border-transparent dark:bg-white/[0.035]"
+            >
               <span>
                 <T>Run automatically on worktree creation</T>
               </span>
@@ -592,7 +611,10 @@ function ProjectScriptEditorForm({
                 onCheckedChange={(checked) => setWaitForSetup(Boolean(checked))}
               />
             </label>
-            <label className="flex items-center justify-between gap-3 rounded-md border border-border/70 px-3 py-2 text-sm dark:border-transparent dark:bg-white/[0.035]">
+            <label
+              hidden={setupOnly}
+              className="flex items-center justify-between gap-3 rounded-md border border-border/70 px-3 py-2 text-sm dark:border-transparent dark:bg-white/[0.035]"
+            >
               <span>
                 <T>Run in the thread's worktree when the thread settles</T>
               </span>
@@ -601,7 +623,10 @@ function ProjectScriptEditorForm({
                 onCheckedChange={(checked) => setRunOnSettle(Boolean(checked))}
               />
             </label>
-            <label className="flex items-center justify-between gap-3 rounded-md border border-border/70 px-3 py-2 text-sm dark:border-transparent dark:bg-white/[0.035]">
+            <label
+              hidden={setupOnly}
+              className="flex items-center justify-between gap-3 rounded-md border border-border/70 px-3 py-2 text-sm dark:border-transparent dark:bg-white/[0.035]"
+            >
               <span>
                 <T>Stop this action when the thread settles</T>
               </span>
@@ -611,6 +636,7 @@ function ProjectScriptEditorForm({
               />
             </label>
             <label
+              hidden={setupOnly}
               className={`flex items-center justify-between gap-3 rounded-md border border-border/70 px-3 py-2 text-sm dark:border-transparent dark:bg-white/[0.035] ${
                 previewUrl.trim().length === 0 ? "opacity-60" : ""
               }`}

@@ -42,6 +42,10 @@ import {
   useSettingsControlLock,
 } from "./settingsLayout";
 import { useSettingsScope } from "./SettingsScopeContext";
+import {
+  listedProjectActions,
+  showsSetupActionsOnly,
+} from "../../projectSetupActions/setupActionsOnly";
 
 const ACTION_SETTING_KEYS = ["defaultProjectScripts"] as const;
 
@@ -55,6 +59,10 @@ export function ProjectActionsSettings() {
         ?.serverConfig
     : undefined;
   const scripts = target?.settings.defaultProjectScripts ?? [];
+  const setupOnly = showsSetupActionsOnly();
+  const listedScripts = listedProjectActions(scripts, setupOnly);
+  // Only one setup action runs; saving another would quietly turn this one into a hidden manual action.
+  const hasSetupActionOnly = setupOnly && listedScripts.length > 0;
   const keybindings = representativeConfig?.keybindings ?? DEFAULT_RESOLVED_KEYBINDINGS;
   const mixed = targets.some(
     (candidate) =>
@@ -87,6 +95,7 @@ export function ProjectActionsSettings() {
   );
   const importableScripts = t3File.scripts.filter(
     (fileScript) =>
+      (!setupOnly || (fileScript.runOnWorktreeCreate === true && !hasSetupActionOnly)) &&
       !scripts.some(
         (script) =>
           script.command === fileScript.command ||
@@ -182,9 +191,13 @@ export function ProjectActionsSettings() {
       id="project-actions"
       title={isEnvironmentScope ? gt`Default actions` : gt`Actions`}
       description={
-        isEnvironmentScope
-          ? gt`Inherited by every project on this environment unless overridden.`
-          : undefined
+        setupOnly
+          ? isEnvironmentScope
+            ? gt`A setup action runs in each new worktree when it is created. Every project on this environment inherits it unless overridden.`
+            : gt`A setup action runs in each new worktree of this project when it is created.`
+          : isEnvironmentScope
+            ? gt`Inherited by every project on this environment unless overridden.`
+            : undefined
       }
       headerAction={
         importMenu && actionsLock.reason !== undefined ? (
@@ -201,7 +214,8 @@ export function ProjectActionsSettings() {
         />
       ) : (
         <ProjectActionsList
-          scripts={scripts}
+          scripts={listedScripts}
+          setupOnly={setupOnly}
           keybindings={keybindings}
           disabled={saving || !canWriteSettings}
           onEdit={(script) => setRequest(editorRequestForScript(script, keybindings))}
@@ -214,21 +228,30 @@ export function ProjectActionsSettings() {
         title={
           <span className="inline-flex items-center gap-2">
             <PlusIcon className="size-3.5 text-muted-foreground" />
-            {gt`Add action`}
+            {setupOnly ? gt`Add setup action` : gt`Add action`}
           </span>
         }
         description={
-          isEnvironmentScope
-            ? gt`Runs in each project's checkout or worktree, with an optional shortcut.`
-            : gt`Runs in this checkout or its worktree, with an optional shortcut.`
+          setupOnly
+            ? hasSetupActionOnly
+              ? gt`Only one setup action runs. Edit the one above to change it.`
+              : gt`Runs in each new worktree when it is created.`
+            : isEnvironmentScope
+              ? gt`Runs in each project's checkout or worktree, with an optional shortcut.`
+              : gt`Runs in this checkout or its worktree, with an optional shortcut.`
         }
         onResetOverride={() => void persist(() => null)}
         control={
           <Button
             size="sm"
             variant="outline"
-            disabled={saving || !canWriteSettings || targets.length === 0}
-            onClick={() => setRequest({ scriptId: null, initial: EMPTY_PROJECT_SCRIPT_INPUT })}
+            disabled={saving || !canWriteSettings || targets.length === 0 || hasSetupActionOnly}
+            onClick={() =>
+              setRequest({
+                scriptId: null,
+                initial: { ...EMPTY_PROJECT_SCRIPT_INPUT, runOnWorktreeCreate: setupOnly },
+              })
+            }
           >
             <PlusIcon className="size-3.5" />
             {gt({ context: "verb, adds a project action" })`Add`}
@@ -248,6 +271,7 @@ export function ProjectActionsSettings() {
           editScope={AuthSettingsWriteScope}
           request={request}
           scripts={scripts}
+          setupOnly={setupOnly}
           onSubmit={submit}
           onDelete={(id) =>
             void persist((current) => current.filter((script) => script.id !== id), id, null)

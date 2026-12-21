@@ -12,9 +12,12 @@ export function ProjectActionsList({
   scripts,
   keybindings,
   disabled,
+  setupOnly = false,
   onEdit,
 }: {
   scripts: readonly ProjectScript[];
+  /** Every listed action is the setup action, so icons, badges and shortcuts say nothing. */
+  setupOnly?: boolean;
   keybindings: ResolvedKeybindingsConfig;
   disabled: boolean;
   onEdit: (script: ProjectScript) => void;
@@ -23,32 +26,36 @@ export function ProjectActionsList({
   if (scripts.length === 0)
     return (
       <p className="px-3 py-2 text-base text-muted-foreground sm:px-4 sm:text-sm">
-        <T>No actions configured.</T>
+        {setupOnly ? <T>No setup action configured.</T> : <T>No actions configured.</T>}
       </p>
     );
   return scripts.map((script) => {
-    const shortcutLabel = shortcutLabelForCommand(keybindings, commandForProjectScript(script.id));
+    const shortcutLabel = setupOnly
+      ? null
+      : shortcutLabelForCommand(keybindings, commandForProjectScript(script.id));
     return (
       <SettingsRow
         key={script.id}
         className="group py-2"
         title={
           <span className="flex min-w-0 items-center gap-2">
-            <ScriptIcon icon={script.icon} className="size-4 shrink-0 text-muted-foreground" />
+            {setupOnly ? null : (
+              <ScriptIcon icon={script.icon} className="size-4 shrink-0 text-muted-foreground" />
+            )}
             <span dir={textDirection(script.name)} className="min-w-0 truncate">
               {script.name}
             </span>
-            {script.runOnWorktreeCreate ? (
+            {setupOnly ? null : script.runOnWorktreeCreate ? (
               <span className="shrink-0 rounded-sm border border-border/60 px-1.5 py-px text-2xs font-normal text-muted-foreground">
                 {gt({ context: "badge, action runs when a worktree is created" })`setup`}
               </span>
             ) : null}
-            {script.runOnSettle ? (
+            {!setupOnly && script.runOnSettle ? (
               <span className="shrink-0 rounded-sm border border-border/60 px-1.5 py-px text-2xs font-normal text-muted-foreground">
                 <T>on settle</T>
               </span>
             ) : null}
-            {script.previewUrl ? (
+            {!setupOnly && script.previewUrl ? (
               <span className="shrink-0 rounded-sm border border-border/60 px-1.5 py-px text-2xs font-normal text-muted-foreground max-sm:hidden">
                 <T>preview · desktop only</T>
               </span>

@@ -41,7 +41,13 @@ import { ThreadListSettingsRow } from "../../sidebarThreadRow/ThreadListSettings
 import { ThreadDetailsItemsRow } from "./ThreadDetailsItemsRow";
 import { RightPanelSurfacesSettingsSection } from "../../product/RightPanelSurfacesSettingsSection";
 import { SidebarRowLayoutRow } from "./SidebarRowLayoutRow";
+import { showsUpComputerComposerContextRow } from "../../composerContextRow/composerContextRowSurface";
 import { showsUpComputerComposerFooter } from "../../composerFooter/composerFooterSurface";
+import {
+  displayedEnvironmentIdentificationMode,
+  showsEnvironmentVersionPill,
+  withoutHiddenVersionPill,
+} from "../../sidebarHeader/environmentIdentification";
 
 const ENVIRONMENT_IDENTIFICATION_LABELS: Record<EnvironmentIdentificationMode, string> = {
   artwork: msg("Artwork"),
@@ -116,12 +122,16 @@ export function AppearanceSettingsPanel() {
   const updateSettings = useUpdateScopedSettings();
   const environmentStageLabel = useEnvironmentStageLabel();
   const environmentStageVariant = resolveSidebarStageBackdropVariant(environmentStageLabel);
-  const environmentIdentificationOptionList =
-    environmentIdentificationOptions(environmentStageVariant);
+  const environmentIdentificationOptionList = withoutHiddenVersionPill(
+    environmentIdentificationOptions(environmentStageVariant),
+  );
+  const environmentIdentificationMode = displayedEnvironmentIdentificationMode(
+    settings.environmentIdentificationMode,
+  );
   const environmentIdentificationLabel = m(
     environmentIdentificationOptionList.find(
-      ([value]) => value === settings.environmentIdentificationMode,
-    )?.[1] ?? ENVIRONMENT_IDENTIFICATION_LABELS[settings.environmentIdentificationMode],
+      ([value]) => value === environmentIdentificationMode,
+    )?.[1] ?? ENVIRONMENT_IDENTIFICATION_LABELS[environmentIdentificationMode],
   );
   const effectiveEnvironmentIdentificationMode = useEnvironmentIdentificationMode();
   const themeHidesEnvironmentArtwork =
@@ -131,7 +141,7 @@ export function AppearanceSettingsPanel() {
       settings.environmentIdentificationMode,
     ) !== null;
   const environmentIdentificationDescription = themeHidesEnvironmentArtwork
-    ? environmentStageVariant
+    ? environmentStageVariant && showsEnvironmentVersionPill()
       ? gt`Only built-in themes show artwork, so this theme shows the version pill.`
       : gt`Only built-in themes show artwork.`
     : environmentStageVariant
@@ -511,7 +521,7 @@ export function AppearanceSettingsPanel() {
             }
             control={
               <Select
-                value={settings.environmentIdentificationMode}
+                value={environmentIdentificationMode}
                 onValueChange={(value) => {
                   const option = environmentIdentificationOptionList.find(
                     ([optionValue]) => optionValue === value,
@@ -536,33 +546,35 @@ export function AppearanceSettingsPanel() {
               </Select>
             }
           />
-          <SettingsRow
-            {...searchableSetting("composer-context")}
-            description={gt`Keep branch and worktree controls below the composer after a thread starts.`}
-            resetAction={
-              settings.persistComposerContextStrip !==
-              DEFAULT_UNIFIED_SETTINGS.persistComposerContextStrip ? (
-                <SettingResetButton
-                  ariaLabel={gt`Reset composer context to default`}
-                  onClick={() =>
-                    updateSettings({
-                      persistComposerContextStrip:
-                        DEFAULT_UNIFIED_SETTINGS.persistComposerContextStrip,
-                    })
+          {showsUpComputerComposerContextRow() ? null : (
+            <SettingsRow
+              {...searchableSetting("composer-context")}
+              description={gt`Keep branch and worktree controls below the composer after a thread starts.`}
+              resetAction={
+                settings.persistComposerContextStrip !==
+                DEFAULT_UNIFIED_SETTINGS.persistComposerContextStrip ? (
+                  <SettingResetButton
+                    ariaLabel={gt`Reset composer context to default`}
+                    onClick={() =>
+                      updateSettings({
+                        persistComposerContextStrip:
+                          DEFAULT_UNIFIED_SETTINGS.persistComposerContextStrip,
+                      })
+                    }
+                  />
+                ) : null
+              }
+              control={
+                <Switch
+                  checked={settings.persistComposerContextStrip}
+                  onCheckedChange={(checked) =>
+                    updateSettings({ persistComposerContextStrip: Boolean(checked) })
                   }
+                  aria-label={gt`Keep composer context visible in active threads`}
                 />
-              ) : null
-            }
-            control={
-              <Switch
-                checked={settings.persistComposerContextStrip}
-                onCheckedChange={(checked) =>
-                  updateSettings({ persistComposerContextStrip: Boolean(checked) })
-                }
-                aria-label={gt`Keep composer context visible in active threads`}
-              />
-            }
-          />
+              }
+            />
+          )}
         </AdvancedSettings>
       </SettingsSection>
 

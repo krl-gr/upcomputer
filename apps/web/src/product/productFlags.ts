@@ -124,6 +124,7 @@ const SURFACE_SETTINGS_SEARCH_IDS: Partial<
 > = {
   "thread-list": ["sidebarThreadRow", "upcomputer"],
   "composer-compact": ["composerFooter", "upcomputer"],
+  "composer-context": ["composerContextRow", "upstream"],
 };
 
 export function isProductSettingsSearchItemVisible(item: { readonly id: string }): boolean {
