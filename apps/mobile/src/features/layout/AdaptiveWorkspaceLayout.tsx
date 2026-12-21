@@ -80,7 +80,7 @@ import {
 import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
 import { useEnabledNavigationTabs } from "./workspace/navigation-tabs";
 import { navigationBarSlotCount } from "./workspace/navigation-tab-order";
-import { floatingTabsMetrics } from "./workspace/floating-workspace-tabs";
+import { floatingTabsClearance, floatingTabsMetrics } from "./workspace/floating-workspace-tabs";
 import {
   AndroidWorkspaceNavigation,
   FloatingWorkspaceTabs,
@@ -1123,7 +1123,13 @@ function AdaptiveWorkspaceLayoutContent(
                 value={
                   compactAndroidSettings && !floatingTabsEnabled
                     ? { ...safeAreaInsets, bottom: 0 }
-                    : safeAreaInsets
+                    : compactAndroidSettings
+                      ? // Up.computer: its pages end above the floating tabs, as the main tabs do.
+                        {
+                          ...safeAreaInsets,
+                          bottom: floatingTabsClearance(safeAreaInsets, fabSize),
+                        }
+                      : safeAreaInsets
                 }
               >
                 <AndroidHomeFabLayout

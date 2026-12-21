@@ -1,6 +1,16 @@
 // Keep the native drawing inset out of the visible size and edge margins.
 export const FLOATING_TABS = { edge: 16, bottom: 6, gap: 12, shadow: 8 };
 
+/** How far the phone's floating tabs cover the screen's bottom edge: the system inset, the gap and the bar. */
+export function floatingTabsCover(insets: { readonly bottom: number }, fabSize: number) {
+  return insets.bottom + FLOATING_TABS.bottom + fabSize;
+}
+
+/** Where content above the phone's floating tabs ends, an edge's room above them, as on the main tabs. */
+export function floatingTabsClearance(insets: { readonly bottom: number }, fabSize: number) {
+  return floatingTabsCover(insets, fabSize) + FLOATING_TABS.edge;
+}
+
 export function floatingTabsBarWidth(paneWidth: number, leftInset: number) {
   return paneWidth - (Math.max(leftInset, FLOATING_TABS.edge) - FLOATING_TABS.edge);
 }

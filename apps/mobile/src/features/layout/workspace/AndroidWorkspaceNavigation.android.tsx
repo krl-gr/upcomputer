@@ -31,11 +31,13 @@ import { useWorkspaceTabs } from "./WorkspaceTabsContext";
 import {
   FLOATING_TABS,
   capsuleTabsMetrics,
+  floatingTabsCover,
   floatingTabsBarWidth,
   floatingTabsMetrics,
 } from "./floating-workspace-tabs";
 import { MORE_TAB } from "./moreTab";
 import { useBottomBarItems } from "./useBottomBarItems";
+import { BOT_CHAT_FADE_SHARE, BotChatBottomFade } from "../../bots/chat/BotChatEdgeFade";
 
 // Matches RAIL_WIDTH in the native rail.
 export const ANDROID_WORKSPACE_RAIL_WIDTH = 72;
@@ -205,20 +207,32 @@ export function FloatingWorkspaceTabs(props: {
   readonly onSelect?: () => void;
 }) {
   const insets = useSafeAreaInsets();
+  // Up.computer: the phone's capsule floats over content that scrolls under it into a light fade.
+  const { fabSize } = useAndroidControlSizing();
+  const keyboardVisible = useSoftKeyboardShowing();
+  const fade =
+    props.capsule && !keyboardVisible ? (
+      <BotChatBottomFade
+        style={{ height: BOT_CHAT_FADE_SHARE * floatingTabsCover(insets, fabSize) }}
+      />
+    ) : null;
   return (
-    <View
-      pointerEvents="box-none"
-      style={{
-        position: "absolute",
-        left: Math.max(insets.left, FLOATING_TABS.edge) - FLOATING_TABS.shadow,
-        right: props.capsule
-          ? Math.max(insets.right, FLOATING_TABS.edge) - FLOATING_TABS.shadow
-          : 0,
-        bottom: insets.bottom + FLOATING_TABS.bottom - FLOATING_TABS.shadow,
-        alignItems: "flex-start",
-      }}
-    >
-      <AndroidWorkspaceNavigation {...props} floating />
-    </View>
+    <>
+      {fade}
+      <View
+        pointerEvents="box-none"
+        style={{
+          position: "absolute",
+          left: Math.max(insets.left, FLOATING_TABS.edge) - FLOATING_TABS.shadow,
+          right: props.capsule
+            ? Math.max(insets.right, FLOATING_TABS.edge) - FLOATING_TABS.shadow
+            : 0,
+          bottom: insets.bottom + FLOATING_TABS.bottom - FLOATING_TABS.shadow,
+          alignItems: "flex-start",
+        }}
+      >
+        <AndroidWorkspaceNavigation {...props} floating />
+      </View>
+    </>
   );
 }
