@@ -229,7 +229,9 @@ function createListScrollAnchor() {
 }
 
 function HomeTopContentSpacer() {
-  return <View style={{ height: ANDROID_LIST_TOP_SPACER_HEIGHT }} />;
+  // Up.computer: below the phone's floating bar, which the rows scroll under.
+  const underBar = useContentTopInset();
+  return <View style={{ height: ANDROID_LIST_TOP_SPACER_HEIGHT + underBar }} />;
 }
 
 function HomeScrollView(props: ComponentProps<typeof ScrollView>) {

@@ -423,6 +423,7 @@ export function IssuesScreen(
           initialScrollOffset > 0 ? initialScrollOffset - contentTopInset : undefined
         }
         contentContainerStyle={{
+          paddingTop: Platform.OS === "android" ? contentTopInset : 0, // Up.computer
           paddingBottom: Math.max(bottomSafeArea, workspace.bottomClearance),
         }}
         onScroll={(event) => {

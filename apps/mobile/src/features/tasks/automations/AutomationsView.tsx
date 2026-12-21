@@ -184,7 +184,7 @@ function AutomationsShell(props: {
         contentInsetAdjustmentBehavior="never"
         contentInset={Platform.OS === "ios" ? { top: contentTopInset } : undefined}
         contentContainerStyle={{
-          paddingTop: 4,
+          paddingTop: 4 + (Platform.OS === "android" ? contentTopInset : 0),
           paddingBottom: Math.max(bottomSafeArea, workspace?.bottomClearance ?? 0),
         }}
         renderItem={({ item }) => <>{props.renderRow?.(item)}</>}
