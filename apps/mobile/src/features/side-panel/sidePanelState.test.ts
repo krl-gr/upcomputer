@@ -86,4 +86,25 @@ describe("side panel tabs", () => {
     ]);
     expect(moveSidePanelTab(three, "diff", 1)).toBe(three);
   });
+
+  it("keeps the Limits tab like any view: opened once, moved, closed and kept per chat", () => {
+    const ids = (state: typeof EMPTY_SIDE_PANEL) => state.tabs.map((tab) => tab.id);
+    const views = ["tasks", "planner"].reduce(
+      (state, surface) => openSidePanelSurface(state, surface as "tasks"),
+      EMPTY_SIDE_PANEL,
+    );
+    const limits = openSidePanelSurface(views, "limits");
+    expect(ids(limits)).toEqual(["tasks", "planner", "limits"]);
+    expect(limits.active).toBe("limits");
+    expect(openSidePanelSurface({ ...limits, active: "tasks" }, "limits")).toEqual(limits);
+    const moved = moveSidePanelTab(limits, "limits", 0);
+    expect(ids(moved)).toEqual(["limits", "tasks", "planner"]);
+    expect(closeSidePanelTab(moved, "limits")).toEqual({
+      tabs: [{ id: "tasks" }, { id: "planner" }],
+      active: "tasks",
+    });
+    updateSidePanel("env:limits", () => moved);
+    expect(readSidePanel("env:limits")).toBe(moved);
+    expect(readSidePanel("env:other").tabs).not.toContainEqual({ id: "limits" });
+  });
 });
