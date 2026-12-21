@@ -130,6 +130,9 @@ vi.mock("../lib/attachmentUpload", async () => {
   };
 });
 vi.mock("../lib/uuid", () => ({ uuidv4: () => "uuid" }));
+vi.mock("../features/threads/promptSuggestionsShown", () => ({
+  usePromptSuggestionsShown: () => true,
+}));
 vi.mock("../lib/composerAttachmentPreviewRetention", () => ({
   retainComposerAttachmentFileForPreview: (attachment: { readonly fileUri: string }) => {
     state.fileHolds.push(attachment.fileUri);
