@@ -3,6 +3,8 @@ import { Platform, View, type LayoutChangeEvent } from "react-native";
 
 import { ContentUnderBarsContext } from "../../features/bots/chat/contentUnderBars";
 import { useAdaptiveWorkspaceLayout } from "../../features/layout/adaptive-workspace-context";
+import { useFlatWorkspaceChrome } from "../../features/layout/workspace/flatWorkspaceChrome";
+import { FlatScreenChromeContext } from "../../features/layout/workspace/flatScreenChrome";
 
 const SURFACE_CLASS_NAMES = {
   sheet: "bg-sheet-solid",
@@ -30,8 +32,10 @@ export function ScreenContent({
   readonly onLayout?: (event: LayoutChangeEvent) => void;
 }) {
   const { layout } = useAdaptiveWorkspaceLayout();
-  // Up.computer: under a phone bot chat's floating controls the body runs full bleed, as on iOS.
-  const fullBleed = use(ContentUnderBarsContext) !== null;
+  // Up.computer: under a phone bot chat's floating controls, and on a phone's main tabs, the body
+  // runs full bleed, as on iOS. So do Settings' pages there.
+  const underBars = use(ContentUnderBarsContext) !== null;
+  const fullBleed = useFlatWorkspaceChrome() || use(FlatScreenChromeContext) || underBars;
   if (Platform.OS === "android" && fullBleed) {
     const size = fitToContents ? "shrink" : "flex-1";
     return (

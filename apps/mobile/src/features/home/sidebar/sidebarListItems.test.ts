@@ -36,6 +36,33 @@ describe("chats sidebar list", () => {
     expect(threadsGroup([shelf, thread("snoozed")])).toMatchObject({ emptyHint: null });
   });
 
+  it("gives the Unsent divider to the first queued send after the drafts", () => {
+    const pending = (key: string, kind: "draft" | "pending", showPendingDivider: boolean) =>
+      ({
+        type: "list-pending",
+        key,
+        pendingTask: { kind },
+        showPendingDivider,
+      }) as unknown as ThreadListRowItem;
+    const dividers = (items: ReadonlyArray<ThreadListRowItem>) =>
+      sidebarListItems(items, { pinned: true, threads: true }, "No threads yet").flatMap((item) =>
+        item.type === "list-pending" ? [[item.key, item.showPendingDivider]] : [],
+      );
+    expect(
+      dividers([
+        pending("draft", "draft", true),
+        pending("queued-1", "pending", false),
+        pending("queued-2", "pending", false),
+        thread("a"),
+      ]),
+    ).toEqual([
+      ["draft", true],
+      ["queued-1", true],
+      ["queued-2", false],
+    ]);
+    expect(dividers([pending("queued", "pending", true), thread("a")])).toEqual([["queued", true]]);
+  });
+
   it("lists three projects, the picked one taking the last place", () => {
     const projects = ["a", "b", "c", "d", "e"].map((key) => ({ key }));
     expect(keys(previewProjects(projects, null))).toEqual(["a", "b", "c"]);

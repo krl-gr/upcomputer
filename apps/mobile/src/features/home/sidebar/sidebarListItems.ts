@@ -22,10 +22,11 @@ const isShelf = (item: ThreadListRowItem) =>
  * Threads, each closing to its header. The shelves after them keep their own headers.
  */
 export function sidebarListItems(
-  items: ReadonlyArray<ThreadListRowItem>,
+  rows: ReadonlyArray<ThreadListRowItem>,
   open: { readonly pinned: boolean; readonly threads: boolean },
   emptyHint: string,
 ): ReadonlyArray<SidebarListItem> {
+  const items = unsentDividerAfterDrafts(rows);
   const shelvesAt = items.findIndex(isShelf);
   const active = shelvesAt < 0 ? items : items.slice(0, shelvesAt);
   const shelves = shelvesAt < 0 ? [] : items.slice(shelvesAt);
@@ -54,6 +55,31 @@ export function sidebarListItems(
     ...(open.threads ? threads : []),
     ...shelves,
   ];
+}
+
+/**
+ * Draft rows here are plain thread rows without the "Unsent" divider, and drafts sort before
+ * queued sends, so the divider the first pending row carries moves to the first queued send.
+ */
+function unsentDividerAfterDrafts(
+  items: ReadonlyArray<ThreadListRowItem>,
+): ReadonlyArray<ThreadListRowItem> {
+  const queuedAt = items.findIndex(
+    (item) => item.type === "list-pending" && item.pendingTask.kind !== "draft",
+  );
+  const queued = items[queuedAt];
+  const previous = items[queuedAt - 1];
+  if (
+    queued?.type !== "list-pending" ||
+    queued.showPendingDivider ||
+    previous?.type !== "list-pending" ||
+    previous.pendingTask.kind !== "draft"
+  ) {
+    return items;
+  }
+  return items.map((item, index) =>
+    index === queuedAt ? { ...queued, showPendingDivider: true } : item,
+  );
 }
 
 export function sidebarListItemsAreEqual(previous: SidebarListItem, item: SidebarListItem) {

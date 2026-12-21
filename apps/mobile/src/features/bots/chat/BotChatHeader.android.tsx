@@ -10,7 +10,7 @@ import {
 } from "../../../components/ui/menuActionItems";
 import { NativeStackScreenOptions } from "../../../native/StackHeader";
 import { BotChatBackButton } from "./BotChatBackButton";
-import { BOT_CHAT_EDGE_FADE, BotChatTopFade } from "./BotChatEdgeFade";
+import { BotChatTopFade } from "./BotChatEdgeFade";
 import { BotChatPill } from "./BotChatPill";
 import { BOT_CHAT_TOP_BAR_HEIGHT, BOT_CHAT_TOP_CONTROL_HEIGHT } from "./botChatChrome";
 import { ChromeCapsule } from "./ChromeCapsule";
@@ -39,7 +39,7 @@ export function BotChatHeader(props: {
         <View
           pointerEvents="box-none"
           className="absolute top-0 right-0 left-0"
-          style={{ height: cover + BOT_CHAT_EDGE_FADE, zIndex: 1 }}
+          style={{ height: cover, zIndex: 1 }}
         >
           <BotChatTopFade cover={cover} />
           <View

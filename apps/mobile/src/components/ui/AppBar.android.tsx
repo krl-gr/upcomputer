@@ -24,6 +24,7 @@ import { useHasWorkspaceAppBar, WorkspaceAppBar } from "./WorkspaceAppBar.androi
 import { withTrackedAppBarMenus } from "./appBarAnalytics";
 import { BotChatPanelContext } from "../../features/bots/chat/botChatPanelContext";
 import { BotChatPanelAppBar } from "../../features/bots/chat/BotChatPanelAppBar";
+import { FlatScreenChromeContext } from "../../features/layout/workspace/flatScreenChrome";
 
 export const listSearchMode = "collapsible";
 
@@ -94,6 +95,7 @@ function AppBarView(props: AppBarProps & { readonly searchState?: SearchState })
   const { search, searchState } = props;
   const inFormSheet = use(RoutedFormSheetContext);
   const { height, paddingTop, paddingBottom } = useToolbarLayout(props.sheet || inFormSheet);
+  const flat = use(FlatScreenChromeContext);
   const { themeVariables } = useAppearancePreferences();
   const inWorkspace = useHasWorkspaceAppBar();
   const sidebarToggle = useSidebarToggle();
@@ -312,7 +314,7 @@ function AppBarView(props: AppBarProps & { readonly searchState?: SearchState })
       {options}
       {searching ? (
         <View
-          className="border-b border-header-border bg-header"
+          className={flat ? "bg-screen" : "border-b border-header-border bg-header"}
           // Match Material TopAppBar's 4dp icon inset on sides with an action button; pad bare field sides to 16dp.
           style={{
             paddingTop,

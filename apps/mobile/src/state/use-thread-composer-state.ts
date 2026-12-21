@@ -118,6 +118,7 @@ import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime
 import { prepareTurnAttachments } from "../lib/attachmentUpload";
 import { DEFAULT_FOLLOW_UP_BEHAVIOR } from "../lib/followUpBehavior";
 import { mobilePreferencesAtom } from "./preferences";
+import { usePromptSuggestionsShown } from "../features/threads/promptSuggestionsShown";
 import { environmentThreadDetails } from "./threads";
 import {
   endQueuedRunEdit,
@@ -473,8 +474,12 @@ export function useThreadComposerState(input: {
       : null;
   // Older servers decode the missing setting as false, so true also proves the method exists.
   const latestRun = selectedThread?.latestRun ?? null;
+  const promptSuggestionsShown = usePromptSuggestionsShown();
   const promptSuggestionQuery = useEnvironmentQuery(
-    selectedThread && latestRun !== null && serverConfig?.settings.promptSuggestionsEnabled === true
+    selectedThread &&
+      latestRun !== null &&
+      serverConfig?.settings.promptSuggestionsEnabled === true &&
+      promptSuggestionsShown
       ? orchestrationEnvironment.v2.promptSuggestion({
           environmentId: selectedThread.environmentId,
           input: { threadId: selectedThread.id },
