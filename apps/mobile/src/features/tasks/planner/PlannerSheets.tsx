@@ -27,6 +27,7 @@ import { PlannerDurationField } from "./PlannerDurationField";
 import { PlannerTimeField } from "./PlannerTimeField";
 import { PlannerTimeZonePicker } from "./PlannerTimeZonePicker";
 import { timeZoneLabel, type DayEntry } from "./plannerState";
+import { IANA_TIME_ZONES } from "./timeZoneNames";
 import { formatDuration } from "./plannerText";
 
 function SheetBody(props: { readonly compact?: boolean; readonly children: ReactNode }) {
@@ -95,16 +96,11 @@ export function AddEntrySheet(props: {
           selected={date === null ? [] : [date]}
           onPress={setDate}
         />
-        <ListSection>
-          <SettingRow first label={gt`Start time`}>
-            <PlannerTimeField value={time} onChange={setTime} locale={props.locale} />
-          </SettingRow>
-          <SettingRow label={gt`Duration`}>
-            <PlannerDurationField value={duration} onChange={setDuration} />
-          </SettingRow>
-        </ListSection>
-        <View className="flex-row items-center justify-end gap-2">
-          <Button size="compact" label={gt`Cancel`} onPress={props.onClose} />
+        {/* One row under the calendar, so Add shows without scrolling at the sheet's first height. */}
+        <View className="flex-row items-center gap-2">
+          <PlannerTimeField value={time} onChange={setTime} locale={props.locale} />
+          <PlannerDurationField value={duration} onChange={setDuration} />
+          <View className="flex-1" />
           <Button
             size="compact"
             tone="primary"
@@ -232,9 +228,9 @@ function deviceTimeZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 }
 
-/** Every zone this device knows, with its own: older engines list none. */
-function timeZones(): string[] {
-  let zones: string[] = [];
+/** Every zone the engine knows, else the built-in list, with this device's and the saved one. */
+function timeZones(saved: string | null): string[] {
+  let zones: readonly string[] = [];
   try {
     zones =
       (Intl as typeof Intl & { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf?.(
@@ -243,7 +239,8 @@ function timeZones(): string[] {
   } catch {
     zones = [];
   }
-  return [...new Set([...zones, deviceTimeZone()])].sort();
+  if (zones.length === 0) zones = IANA_TIME_ZONES;
+  return [...new Set([...zones, deviceTimeZone(), ...(saved ? [saved] : [])])].sort();
 }
 
 function DurationSetting(props: {
@@ -301,7 +298,7 @@ export function SettingsSheet(props: {
           value={settings.scheduleTimeZone}
           serverZone={settings.serverTimeZone}
           deviceZone={deviceTimeZone()}
-          zones={timeZones()}
+          zones={timeZones(settings.scheduleTimeZone)}
           onPick={(scheduleTimeZone) => {
             setPickingZone(false);
             if (scheduleTimeZone !== settings.scheduleTimeZone)
