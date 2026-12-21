@@ -344,7 +344,7 @@ export function NewThreadSettingsSection() {
       <SettingsSwitchRow
         icon="square.and.pencil"
         label={gt`Use last project`}
-        subtitle={gt`Start new threads in the last project you used on this device.`}
+        subtitle={gt`New threads from the toolbar and composer start in the last project you used on this device. The pencil next to Threads in the Chats list starts a thread without a project.`}
         value={useLastProject}
         onValueChange={(value) => {
           void savePreferences({ useLastProjectForNewThreads: value });

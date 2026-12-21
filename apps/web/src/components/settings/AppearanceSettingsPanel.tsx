@@ -41,6 +41,7 @@ import { ThreadListSettingsRow } from "../../sidebarThreadRow/ThreadListSettings
 import { ThreadDetailsItemsRow } from "./ThreadDetailsItemsRow";
 import { RightPanelSurfacesSettingsSection } from "../../product/RightPanelSurfacesSettingsSection";
 import { SidebarRowLayoutRow } from "./SidebarRowLayoutRow";
+import { showsUpComputerComposerFooter } from "../../composerFooter/composerFooterSurface";
 
 const ENVIRONMENT_IDENTIFICATION_LABELS: Record<EnvironmentIdentificationMode, string> = {
   artwork: msg("Artwork"),
@@ -228,7 +229,11 @@ export function AppearanceSettingsPanel() {
 
         <SettingsRow
           {...searchableSetting("setting-glass-opacity")}
-          description={gt`Higher values make menus, dialogs, and the composer more solid.`}
+          description={
+            showsUpComputerComposerFooter()
+              ? gt`Higher values make menus, dialogs, and alerts more solid.`
+              : gt`Higher values make menus, dialogs, and the composer more solid.`
+          }
           resetAction={
             settings.glassOpacity !== DEFAULT_UNIFIED_SETTINGS.glassOpacity ? (
               <SettingResetButton
