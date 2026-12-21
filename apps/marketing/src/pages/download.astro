@@ -4,8 +4,8 @@ import DownloadFeatured from "../components/download/DownloadFeatured.astro";
 import DownloadPoster from "../components/download/DownloadPoster.astro";
 import Layout from "../layouts/Layout.astro";
 
-// Three drafts of this page. PUBLIC_DOWNLOAD_CONCEPT=a|b|c picks one at build time.
-const concept = (import.meta.env.PUBLIC_DOWNLOAD_CONCEPT ?? "a").toLowerCase();
+// Three drafts of this page. PUBLIC_DOWNLOAD_CONCEPT=a|b|c picks one at build time; c is the default.
+const concept = (import.meta.env.PUBLIC_DOWNLOAD_CONCEPT ?? "c").toLowerCase();
 const placement = "download_page";
 ---
 
@@ -14,12 +14,12 @@ const placement = "download_page";
   description="Download Up.computer for macOS, Windows, or Linux. Free and open source. The iPhone and Android apps are in beta."
 >
   {
-    concept === "b" ? (
-      <DownloadBento placement={placement} />
-    ) : concept === "c" ? (
-      <DownloadPoster placement={placement} />
-    ) : (
+    concept === "a" ? (
       <DownloadFeatured placement={placement} />
+    ) : concept === "b" ? (
+      <DownloadBento placement={placement} />
+    ) : (
+      <DownloadPoster placement={placement} />
     )
   }
 </Layout>
