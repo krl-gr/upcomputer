@@ -12,14 +12,11 @@ import {
   SIDEBAR_ROW_ITEMS,
   findSidebarRowToken,
   insertSidebarRowSpacer,
-  isDefaultSidebarRowLayout,
   moveSidebarRowToken,
-  resolveSidebarRowLayout,
   setSidebarRowLineKept,
   setSidebarRowTokenForm,
   sidebarRowItemForms,
   sidebarRowLayoutEditedAt,
-  storedSidebarRowLayout,
   type SidebarRowItemForm,
   type SidebarRowLayout,
   type SidebarRowToken,
@@ -54,13 +51,8 @@ import {
   type ThreadRowItemContent,
 } from "../threads/thread-list-items";
 import { resolveThreadProviderInstance } from "../threads/thread-provider-instance";
-import { PHONE_DEFAULT_STORED_LAYOUT } from "../home/sidebar/sidebarRowLayout";
-import {
-  usePhoneSidebarRowItemsOff,
-  withSidebarRowItemsRestored,
-  withoutSidebarRowItems,
-} from "../home/sidebar/sidebarRowLayoutFeatures";
 import { SidebarThreadRowPreview } from "../home/sidebar/SidebarThreadRowPreview";
+import { usePhoneRowLayoutEditor } from "../home/sidebar/usePhoneRowLayout";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { SettingsSection } from "./components/SettingsSection";
 import { ThreadRowLayoutLanes } from "./ThreadRowLayoutLanes";
@@ -90,8 +82,8 @@ function useSampleChipContent(): ThreadRowItemContent {
     title,
     titleClassName: "text-base font-t3-medium text-foreground",
     project: {
-      title: "acme-app",
-      projectIcon: { kind: "monogram", text: "AC", color: "blue" },
+      title: "t3code",
+      projectIcon: { kind: "monogram", text: "T3", color: "blue" },
       workspaceRoot: null,
       faviconPath: null,
     },
@@ -271,29 +263,16 @@ export function SettingsThreadRowsRouteScreen() {
       choices: THREAD_SWIPE_ACTIONS.filter((id) => id !== swipes.full),
     },
   ] as const;
-  const itemsOff = usePhoneSidebarRowItemsOff();
-  const savedLayout = resolveSidebarRowLayout(
+  const { layout, isDefault, toStored } = usePhoneRowLayoutEditor(
     AsyncResult.isSuccess(preferences) ? (preferences.value.threadRowLayout ?? {}) : {},
-    PHONE_DEFAULT_STORED_LAYOUT,
   );
-  const layout = withoutSidebarRowItems(savedLayout, itemsOff);
   // Each edit reads the newest saved layout, so quick changes never undo one another.
   const edit = (change: (current: SidebarRowLayout) => SidebarRowLayout) => {
     void save({
-      transform: (current) => {
-        const saved = resolveSidebarRowLayout(
-          current.threadRowLayout ?? {},
-          PHONE_DEFAULT_STORED_LAYOUT,
-        );
-        const visible = withoutSidebarRowItems(saved, itemsOff);
-        return {
-          threadRowLayout: storedSidebarRowLayout(
-            withSidebarRowItemsRestored(change(visible), saved),
-            PHONE_DEFAULT_STORED_LAYOUT,
-          ),
-          threadRowLayoutSetAt: editedAt(current),
-        };
-      },
+      transform: (current) => ({
+        threadRowLayout: toStored(change, current.threadRowLayout),
+        threadRowLayoutSetAt: editedAt(current),
+      }),
     });
   };
   const sameHeight = layout.keepLines.length > 0;
@@ -465,7 +444,7 @@ export function SettingsThreadRowsRouteScreen() {
             label={gt`Reset to default`}
             tone="text"
             fullWidth
-            disabled={!ready || isDefaultSidebarRowLayout(savedLayout, PHONE_DEFAULT_STORED_LAYOUT)}
+            disabled={!ready || isDefault}
             onPress={() => {
               void save({
                 transform: (current) => ({

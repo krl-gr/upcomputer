@@ -1,8 +1,12 @@
-import type {
-  SidebarRowItemId,
-  SidebarRowLayout,
-  SidebarRowLine,
-  SidebarRowToken,
+import {
+  isDefaultSidebarRowLayout,
+  resolveSidebarRowLayout,
+  storedSidebarRowLayout,
+  type SidebarRowItemId,
+  type SidebarRowLayout,
+  type SidebarRowLine,
+  type SidebarRowToken,
+  type StoredSidebarRowLayout,
 } from "@t3tools/client-runtime/thread-row-layout";
 import type { DefaultStoredSidebarRowLayout } from "@t3tools/shared/sidebarRowLayout";
 
@@ -28,6 +32,37 @@ export const PHONE_DEFAULT_STORED_LAYOUT: DefaultStoredSidebarRowLayout = {
     "agents",
   ],
 };
+
+/** A saved layout as our cards and the editor see it: phone defaults, items in `off` left out. */
+export function phoneRowLayout(
+  stored: StoredSidebarRowLayout,
+  off: ReadonlySet<SidebarRowItemId>,
+): SidebarRowLayout {
+  return withoutSidebarRowItems(resolveSidebarRowLayout(stored, PHONE_DEFAULT_STORED_LAYOUT), off);
+}
+
+export function isDefaultPhoneRowLayout(stored: StoredSidebarRowLayout): boolean {
+  return isDefaultSidebarRowLayout(
+    resolveSidebarRowLayout(stored, PHONE_DEFAULT_STORED_LAYOUT),
+    PHONE_DEFAULT_STORED_LAYOUT,
+  );
+}
+
+/**
+ * Saves `change` made to the visible layout: items left out because their feature is off go
+ * back to where `current` had them, and a layout equal to the phone default saves as `{}`.
+ */
+export function storedPhoneRowLayoutAfterEdit(
+  change: (visible: SidebarRowLayout) => SidebarRowLayout,
+  current: StoredSidebarRowLayout,
+  off: ReadonlySet<SidebarRowItemId>,
+): StoredSidebarRowLayout {
+  const saved = resolveSidebarRowLayout(current, PHONE_DEFAULT_STORED_LAYOUT);
+  return storedSidebarRowLayout(
+    withSidebarRowItemsRestored(change(withoutSidebarRowItems(saved, off)), saved),
+    PHONE_DEFAULT_STORED_LAYOUT,
+  );
+}
 
 /** True when `id` sits on any visible line (`top`, `middle`, or `bottom`). */
 export function sidebarRowLayoutHasItem(layout: SidebarRowLayout, id: SidebarRowItemId): boolean {
@@ -72,7 +107,7 @@ export function phoneSidebarRowItemsOff(input: {
 }
 
 /** The layout as the editor and cards see it: every line without items of features that are off. */
-export function withoutSidebarRowItems(
+function withoutSidebarRowItems(
   layout: SidebarRowLayout,
   ids: ReadonlySet<SidebarRowItemId>,
 ): SidebarRowLayout {
@@ -93,7 +128,7 @@ export function withoutSidebarRowItems(
  * after the item they followed there, so turning a feature back on shows its item where it was.
  * Spacers are never restored, since the editor removes a spacer moved to Hidden.
  */
-export function withSidebarRowItemsRestored(
+function withSidebarRowItemsRestored(
   edited: SidebarRowLayout,
   saved: SidebarRowLayout,
 ): SidebarRowLayout {
