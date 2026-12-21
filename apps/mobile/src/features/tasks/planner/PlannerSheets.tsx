@@ -25,7 +25,8 @@ import { readTasksClient } from "../tasksRpc";
 import { MonthCalendar } from "./MonthCalendar";
 import { PlannerDurationField } from "./PlannerDurationField";
 import { PlannerTimeField } from "./PlannerTimeField";
-import type { DayEntry } from "./plannerState";
+import { PlannerTimeZonePicker } from "./PlannerTimeZonePicker";
+import { timeZoneLabel, type DayEntry } from "./plannerState";
 import { formatDuration } from "./plannerText";
 
 function SheetBody(props: { readonly compact?: boolean; readonly children: ReactNode }) {
@@ -167,22 +168,23 @@ function SettingRow(props: {
 const DEFAULT_DURATIONS = [15, 20, 30, 45, 60, 90, 120];
 const LEAD_MINUTES = [0, 5, 10, 15, 30, 60];
 const SLOT_HEIGHTS = [10, 15, 20, 30] as const;
-const SERVER_ZONE = "server";
 
 function deviceTimeZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 }
 
+/** Every zone this device knows, with its own: older engines list none. */
 function timeZones(): string[] {
+  let zones: string[] = [];
   try {
-    return (
+    zones =
       (Intl as typeof Intl & { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf?.(
         "timeZone",
-      ) ?? []
-    );
+      ) ?? [];
   } catch {
-    return [];
+    zones = [];
   }
+  return [...new Set([...zones, deviceTimeZone()])].sort();
 }
 
 function DurationSetting(props: {
@@ -227,9 +229,30 @@ export function SettingsSheet(props: {
 }) {
   const gt = useGT();
   const preferences = useTasksPreferences();
+  const schedule = useScheduleSettings(props.environmentId);
+  const [pickingZone, setPickingZone] = useState(false);
   const weekStartDay = preferences.weekStartDay ?? localeWeekStart(props.locale);
   const weekday = (index: number) =>
     new Date(2024, 0, 7 + index).toLocaleDateString(props.locale, { weekday: "long" });
+  if (pickingZone && schedule.settings) {
+    const settings = schedule.settings;
+    return (
+      <Sheet title={gt`Time zone of the schedule`} onClose={props.onClose}>
+        <PlannerTimeZonePicker
+          value={settings.scheduleTimeZone}
+          serverZone={settings.serverTimeZone}
+          deviceZone={deviceTimeZone()}
+          zones={timeZones()}
+          onPick={(scheduleTimeZone) => {
+            setPickingZone(false);
+            if (scheduleTimeZone !== settings.scheduleTimeZone)
+              schedule.update({ scheduleTimeZone });
+          }}
+          onCancel={() => setPickingZone(false)}
+        />
+      </Sheet>
+    );
+  }
   return (
     <Sheet title={gt`Settings`} onClose={props.onClose}>
       <SheetBody>
@@ -298,20 +321,25 @@ export function SettingsSheet(props: {
             />
           </SettingRow>
         </ListSection>
-        <ReminderSettings environmentId={props.environmentId} canEdit={props.canEdit} />
+        <ReminderSettings
+          schedule={schedule}
+          canEdit={props.canEdit}
+          onPickZone={() => setPickingZone(true)}
+        />
       </SheetBody>
     </Sheet>
   );
 }
 
-/**
- * Reminders and the schedule's time zone, kept by the computer: on or off, how long before a
- * timed entry, and the zone its dates and times are in.
- */
-function ReminderSettings(props: {
-  readonly environmentId: EnvironmentId;
-  readonly canEdit: boolean;
-}) {
+interface ScheduleSettingsState {
+  readonly settings: TaskScheduleSettings | null;
+  readonly loadFailed: boolean;
+  readonly retry: () => void;
+  readonly update: (patch: TaskScheduleSettingsUpdateInput) => void;
+}
+
+/** The computer's reminder settings, read when the sheet opens and again on Retry. */
+function useScheduleSettings(environmentId: EnvironmentId): ScheduleSettingsState {
   const gt = useGT();
   const [settings, setSettings] = useState<TaskScheduleSettings | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -319,7 +347,7 @@ function ReminderSettings(props: {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reads the computer's reminder settings when the sheet opens, and again on Retry
   useEffect(() => {
     let live = true;
-    readTasksClient(props.environmentId)
+    readTasksClient(environmentId)
       .tasks.getScheduleSettings({})
       .then(
         (result) => {
@@ -333,27 +361,41 @@ function ReminderSettings(props: {
       live = false;
     };
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- attempt re-runs the load on Retry
-  }, [props.environmentId, attempt]);
-  const update = (patch: TaskScheduleSettingsUpdateInput) =>
-    void readTasksClient(props.environmentId)
-      .tasks.updateScheduleSettings(patch)
-      .then(setSettings, (error: unknown) =>
-        Alert.alert(gt`Couldn't change the reminder settings`, errorMessage(error)),
-      );
-  if (!settings && loadFailed)
+  }, [environmentId, attempt]);
+  return {
+    settings,
+    loadFailed,
+    retry: () => {
+      setLoadFailed(false);
+      setAttempt(attempt + 1);
+    },
+    update: (patch) =>
+      void readTasksClient(environmentId)
+        .tasks.updateScheduleSettings(patch)
+        .then(setSettings, (error: unknown) =>
+          Alert.alert(gt`Couldn't change the reminder settings`, errorMessage(error)),
+        ),
+  };
+}
+
+/**
+ * Reminders and the schedule's time zone, kept by the computer: on or off, how long before a
+ * timed entry, and the zone its dates and times are in.
+ */
+function ReminderSettings(props: {
+  readonly schedule: ScheduleSettingsState;
+  readonly canEdit: boolean;
+  readonly onPickZone: () => void;
+}) {
+  const gt = useGT();
+  const { settings, update } = props.schedule;
+  if (!settings && props.schedule.loadFailed)
     return (
       <View className="items-start gap-2 px-2">
         <Text textRole="footnote" className="text-foreground-muted">
           {gt`Up.computer couldn't load your reminder settings from this computer.`}
         </Text>
-        <Button
-          size="compact"
-          label={gt`Retry`}
-          onPress={() => {
-            setLoadFailed(false);
-            setAttempt(attempt + 1);
-          }}
-        />
+        <Button size="compact" label={gt`Retry`} onPress={props.schedule.retry} />
       </View>
     );
   if (!settings)
@@ -367,7 +409,6 @@ function ReminderSettings(props: {
   const serverZone = gt`Server's (${{ zone: settings.serverTimeZone }})`;
   const zone = settings.scheduleTimeZone ?? settings.serverTimeZone;
   const device = deviceTimeZone();
-  const zones = [...new Set([...timeZones(), device, zone])].sort();
   return (
     <ListSection
       footer={
@@ -409,35 +450,17 @@ function ReminderSettings(props: {
       </SettingRow>
       <SettingRow stacked label={gt`Time zone of the schedule`}>
         <View className="flex-row">
-          <Menu
-            title={gt`Time zone of the schedule`}
-            actions={[
-              {
-                id: SERVER_ZONE,
-                title: serverZone,
-                state: settings.scheduleTimeZone === null ? "on" : "off",
-              },
-              ...zones.map((name) => ({
-                id: name,
-                title: name,
-                state: name === settings.scheduleTimeZone ? ("on" as const) : ("off" as const),
-              })),
-            ]}
-            onPressAction={({ nativeEvent }) =>
-              update({
-                scheduleTimeZone: nativeEvent.event === SERVER_ZONE ? null : nativeEvent.event,
-              })
+          <RowControl
+            outlined
+            picker
+            wide
+            label={
+              settings.scheduleTimeZone ? timeZoneLabel(settings.scheduleTimeZone) : serverZone
             }
-          >
-            <RowControl
-              outlined
-              picker
-              wide
-              label={settings.scheduleTimeZone ?? serverZone}
-              accessibilityLabel={gt`Time zone of the schedule, ${{ zone }}`}
-              disabled={!props.canEdit}
-            />
-          </Menu>
+            accessibilityLabel={gt`Time zone of the schedule, ${{ zone }}`}
+            disabled={!props.canEdit}
+            onPress={props.onPickZone}
+          />
         </View>
       </SettingRow>
     </ListSection>

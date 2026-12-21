@@ -97,3 +97,21 @@ export function plannerGate(input: {
   if (input.access !== "enabled" || input.planner !== "enabled") return "checking";
   return "ready";
 }
+
+/** An IANA zone as people read it: "America/New_York" is "America/New York". */
+export function timeZoneLabel(zone: string): string {
+  return zone.replaceAll("_", " ");
+}
+
+/** The zones whose name holds every word of the query, in any order and case. */
+export function matchingTimeZones(zones: readonly string[], query: string): readonly string[] {
+  const words = query
+    .toLowerCase()
+    .split(/[\s/_]+/)
+    .filter(Boolean);
+  if (words.length === 0) return zones;
+  return zones.filter((zone) => {
+    const name = timeZoneLabel(zone).toLowerCase();
+    return words.every((word) => name.includes(word));
+  });
+}
