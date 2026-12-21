@@ -33,6 +33,7 @@ import { UpIcon, type UpIconName } from "../../../components/up-icons/UpIcon";
 import { useHardwareBack } from "../../../lib/backHandler";
 import { themeColorWithAlpha } from "../../../lib/mobileTheme";
 import { useAppearancePreferences } from "../../settings/appearance/AppearancePreferencesProvider";
+import { LimitsTabMeter } from "../../usage/LimitsMeter";
 import { useWorkspaceBackNavigation } from "../../layout/workspace/useAndroidWorkspaceNavigation";
 import {
   BOT_CHAT_BAR_DROP,
@@ -175,6 +176,7 @@ function Bar(props: { readonly threadKey: string; readonly composerHeight: Share
                   icon={tab.icon}
                   label={tab.title}
                   title={tab.task ? tab.title : undefined}
+                  meter={tab.meter}
                   pill={pill === tab.id}
                   selected={selected === tab.id}
                 />
@@ -216,6 +218,8 @@ const ROW_EDGE = 16;
 const ICON_TAB_WIDTH = 64;
 const TASK_TAB_MAX_WIDTH = 200;
 const TAB_ICON = 26;
+/** A meter tab's sides: its bars sit as far from the capsule's ends as a task tab's icon. */
+const METER_TAB_EDGE = 18;
 
 interface TabFrame {
   readonly x: number;
@@ -561,23 +565,28 @@ function TabButton(props: {
   readonly label: string;
   /** A task's own tab shows its title beside the icon. */
   readonly title?: string | undefined;
+  /** A live meter in place of the icon, as wide as it needs: the Limits tab's subscriptions. */
+  readonly meter?: "limits" | undefined;
   readonly pill: boolean;
   readonly selected: boolean;
   /** Left out when a draggable wrapper takes the touches. */
   readonly onPress?: () => void;
 }) {
   const raised = useBotChatRaisedStyle();
-  const { title, pill } = props;
+  const { title, pill, meter } = props;
   const shape = title
     ? { ...PILL_SHAPE, maxWidth: TASK_TAB_MAX_WIDTH, gap: 8, paddingHorizontal: 16 }
-    : { ...PILL_SHAPE, width: ICON_TAB_WIDTH };
+    : meter
+      ? { ...PILL_SHAPE, minWidth: ICON_TAB_WIDTH, paddingHorizontal: METER_TAB_EDGE }
+      : { ...PILL_SHAPE, width: ICON_TAB_WIDTH };
+  const iconTint = pill ? "accent-icon" : "accent-icon-muted";
   const content = (
     <>
-      <UpIcon
-        name={props.icon}
-        size={title ? 22 : TAB_ICON}
-        tintColorClassName={pill ? "accent-icon" : "accent-icon-muted"}
-      />
+      {meter ? (
+        <LimitsTabMeter iconSize={TAB_ICON} iconTintClassName={iconTint} />
+      ) : (
+        <UpIcon name={props.icon} size={title ? 22 : TAB_ICON} tintColorClassName={iconTint} />
+      )}
       {title ? (
         <Text
           numberOfLines={1}

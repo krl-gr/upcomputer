@@ -43,6 +43,8 @@ export interface BotChatTab {
   readonly icon: UpIconName;
   /** A task's own tab, which shows its title beside the icon. */
   readonly task: boolean;
+  /** A tab that shows a live meter in place of its icon: the Limits view's subscriptions. */
+  readonly meter?: "limits";
 }
 
 /** What the side panel tells the row under the composer: its tabs and what each can do. */

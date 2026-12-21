@@ -46,6 +46,7 @@ import { TaskTabContext, TaskTabsContext } from "../tasks/taskTabs";
 import { ThreadTerminalRouteScreen } from "../terminal/ThreadTerminalRouteScreen";
 import { ThreadMergeBackContext } from "../threads/ThreadGitControls";
 import { ThreadPullRequestsSheet } from "../threads/ThreadPullRequestsSheet";
+import { LimitsPanelView } from "../usage/LimitsPanelView";
 import { createSidePanelBarStore, SidePanelBarSlot, SidePanelHeaderRow } from "./sidePanelBar";
 import { sidePanelNavigation } from "./sidePanelNavigation";
 import { useSidePanelEntries, type SurfaceEntry } from "./useSidePanelEntries";
@@ -319,14 +320,20 @@ export function ThreadSidePanel(props: {
       const entry = isSurfaceTabId(tab.id) ? entryOf(tab.id) : undefined;
       return tab.task
         ? { id: tab.id, title: tab.task.title ?? gt`Task`, icon: "square-check", task: true }
-        : { id: tab.id, title: entry?.label ?? tab.id, icon: entry?.icon ?? "plus", task: false };
+        : {
+            id: tab.id,
+            title: entry?.label ?? tab.id,
+            icon: entry?.icon ?? "plus",
+            task: false,
+            ...(tab.id === "limits" ? { meter: "limits" as const } : {}),
+          };
     }),
     active: current?.id ?? null,
-    // Tasks first: the bot's own work, the view a bot chat opens most. Then the person's plan.
+    // Tasks first: the bot's own work, the view a bot chat opens most. Then the person's plan,
+    // then what the subscriptions have left for both.
     addRows: [
-      ...entries.filter((entry) => entry.surface === "tasks"),
-      ...entries.filter((entry) => entry.surface === "planner"),
-      ...entries.filter((entry) => entry.surface !== "tasks" && entry.surface !== "planner"),
+      ...ADD_FIRST.flatMap((surface) => entries.filter((entry) => entry.surface === surface)),
+      ...entries.filter((entry) => !ADD_FIRST.includes(entry.surface)),
     ].map((entry) => ({
       id: entry.surface,
       title: entry.label,
@@ -446,6 +453,8 @@ function ComposerEdge(props: { readonly composerHeight: SharedValue<number> }) {
   return <BotChatBottomFade style={fadeStyle} />;
 }
 
+/** The views "+" lists first in a bot chat, in this order. */
+const ADD_FIRST: ReadonlyArray<SurfaceEntry["surface"]> = ["tasks", "planner", "limits"];
 /** The views that draw their own first row: the browser's address bar, the planner's week header. */
 const OWN_TOP_ROW = new Set<SidePanelTabId>(["browser", "planner"]);
 /** The views whose own actions sit in the top row beside their title. */
@@ -472,6 +481,7 @@ const SCROLLS_UNDER_CONTROLS = new Set<SidePanelTabId>([
   "files",
   "diff",
   "terminal",
+  "limits",
 ]);
 /** iOS views whose lists leave their insets to UIKit's header, which the panel has none of. */
 const PADDED_ON_IOS = new Set<SidePanelTabId>(["linkedItems"]);
@@ -597,6 +607,8 @@ function SurfaceScreen(props: {
       return <TasksScreen />;
     case "planner":
       return <PlannerView />;
+    case "limits":
+      return <LimitsPanelView />;
     case "linkedItems":
       return <ThreadPullRequestsSheet route={{ params: routeParams }} />;
     case "sideChat": {

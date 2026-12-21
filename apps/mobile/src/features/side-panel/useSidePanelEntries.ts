@@ -129,6 +129,13 @@ export function useSidePanelEntries(input: SidePanelEntriesInput) {
       symbol: "calendar",
       available: true,
     },
+    {
+      surface: "limits",
+      label: gt({ context: "side panel view, subscription limits" })`Limits`,
+      icon: "bar-chart",
+      symbol: "chart.bar.xaxis",
+      available: true,
+    },
   ];
   const openPullRequest = () => {
     if (pr !== null) openThreadPullRequests(thread, pr);
