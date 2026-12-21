@@ -1,0 +1,66 @@
+---
+/** The phone app's planner in a light device frame. The parent crops the bottom. */
+interface Props {
+  /** Which screenshot: the planner or the tasks list. */
+  screen?: "planner" | "tasks";
+}
+
+const { screen = "planner" } = Astro.props;
+---
+
+<picture class="device">
+  <source srcset={`/phone/${screen}-dark.webp`} media="(prefers-color-scheme: dark)" />
+  <img src={`/phone/${screen}-light.webp`} alt="" width="640" height={screen === "planner" ? 955 : 796} loading="lazy" />
+</picture>
+
+<style>
+  .device {
+    position: relative;
+    display: block;
+    width: min(100%, 272px);
+    padding: 4px 4px 0;
+    border-radius: 46px 46px 0 0;
+    background: linear-gradient(150deg, #fdfcfa, #dcd9d3 55%, #efede9);
+    box-shadow:
+      0 0 0 1px rgba(20, 20, 19, 0.12),
+      0 28px 56px -24px rgba(70, 56, 30, 0.3),
+      0 10px 20px -12px rgba(70, 56, 30, 0.16);
+  }
+
+  /* The camera island, at its real size. */
+  .device::after {
+    content: "";
+    position: absolute;
+    top: 15px;
+    left: 50%;
+    width: 27%;
+    height: 21px;
+    border-radius: 999px;
+    background: #1b1b1a;
+    transform: translateX(-50%);
+  }
+
+  .device img {
+    width: 100%;
+    height: auto;
+    border-radius: 42px 42px 0 0;
+    box-shadow: 0 0 0 1px rgba(20, 20, 19, 0.08);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .device {
+      background: linear-gradient(150deg, #5b5a55, #2f2e2b 55%, #45443f);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.1),
+        0 28px 56px -24px rgba(0, 0, 0, 0.6);
+    }
+
+    .device::after {
+      background: #000;
+    }
+
+    .device img {
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+  }
+</style>

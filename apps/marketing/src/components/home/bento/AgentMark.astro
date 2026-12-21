@@ -1,0 +1,12 @@
+---
+/** One agent's mark as an inline SVG, sized by its parent. */
+import { agentById } from "../../../data/agents";
+
+interface Props {
+  id: string;
+}
+
+const agent = agentById(Astro.props.id);
+---
+
+<svg class="agent-mark" viewBox={agent.box} aria-hidden="true" set:html={agent.mark} />

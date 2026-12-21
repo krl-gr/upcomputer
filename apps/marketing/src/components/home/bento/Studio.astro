@@ -1,0 +1,326 @@
+---
+/**
+ * A soft isometric tabletop, one scene per card: the machines around a stack of
+ * chats, the agents as keys, the two phones. No outlines: shapes are told apart
+ * by tone and by blurred shadows. Shapes are laid out in desk units; each face
+ * gets the matrix of its plane, so a face is an ordinary rect.
+ */
+import { agents } from "../../../data/agents";
+
+interface Props {
+  scene: "local" | "agents" | "phone";
+}
+
+type Vec = readonly [number, number, number];
+
+const { scene } = Astro.props;
+const uid = `studio-${scene}`;
+
+const UNIT = 10;
+const ORIGIN = { local: [124, 46], agents: [96, 22], phone: [152, 30] }[scene];
+const BOX = { local: "0 2 284 208", agents: "12 8 234 152", phone: "28 14 280 184" }[scene];
+
+const round = (value: number) => Number(value.toFixed(2));
+const lin = ([x, y, z]: Vec) => [(x - y) * 0.866 * UNIT, (x + y) * 0.5 * UNIT - z * UNIT];
+const matrix = (origin: Vec, u: Vec, v: Vec) => {
+  const [ox, oy] = lin(origin);
+  return `matrix(${[...lin(u), ...lin(v), ORIGIN[0]! + ox!, ORIGIN[1]! + oy!].map(round).join(" ")})`;
+};
+/** The desk plane at a height; x runs down right, y runs down left. */
+const ground = (z = 0) => matrix([0, 0, z], [1, 0, 0], [0, 1, 0]);
+/** Heights one pixel apart: copies of a shape stacked at them make its rounded edge. */
+const layers = (from: number, to: number) =>
+  Array.from({ length: Math.round((to - from) * UNIT) + 1 }, (_, index) => round(from + index / UNIT));
+
+const rect = (cls: string, x: number, y: number, w: number, d: number, r: number, extra = "") =>
+  `<rect class="${cls}" x="${round(x)}" y="${round(y)}" width="${round(w)}" height="${round(d)}" rx="${r}" ${extra}/>`;
+
+/** A rounded slab from z0 up to z1, with a blurred shadow on the surface below it. */
+const slab = (
+  x: number,
+  y: number,
+  w: number,
+  d: number,
+  r: number,
+  z0: number,
+  z1: number,
+  top = "top",
+  floor = 0,
+) => {
+  const lift = z0 - floor;
+  const shade = `<g transform="${ground(floor + 0.01)}" filter="url(#${uid}-blur)">${rect("shade", x + 0.5 + lift * 0.9, y + 0.5 + lift * 0.9, w, d, r)}</g>`;
+  const sides = layers(z0, z1 - 0.1)
+    .map((z) => `<g transform="${ground(z)}">${rect("side", x, y, w, d, r, `fill="url(#${uid}-side)"`)}</g>`)
+    .join("");
+  return `${shade}${sides}<g transform="${ground(z1)}">${rect(top, x, y, w, d, r)}</g>`;
+};
+
+/** Shapes drawn on the desk plane at a height. */
+const on = (z: number, inner: string) => `<g transform="${ground(z)}">${inner}</g>`;
+
+let art = "";
+
+if (scene === "local") {
+  // The plate, then back to front: laptop, small computer, the chats, phone.
+  art += slab(0, 0, 17, 13.4, 2.2, -0.6, 0, "plate", -0.6);
+  art += on(
+    0.02,
+    `<path class="trace" d="M9.6 10.2V7.2M9.6 10.2H4.6M9.6 10.2H14.4V5.6"/>` +
+      [
+        [9.6, 7.5],
+        [4.9, 10.2],
+        [14.4, 5.9],
+      ]
+        .map(([x, y]) => `<circle class="node" cx="${x}" cy="${y}" r="0.2"/>`)
+        .join(""),
+  );
+
+  const laptop = { x: 3, y: 1.5, w: 8.2, d: 5.5, h: 0.34 };
+  const lid = (back: number) =>
+    matrix([laptop.x, laptop.y + 0.32 - back, laptop.h], [1, 0, 0], [0, -0.2, 0.98]);
+  art +=
+    `<g transform="${ground(0.01)}" filter="url(#${uid}-blur)">${rect("shade", laptop.x + 0.3, laptop.y - 0.6, laptop.w, 2.4, 0.4)}</g>` +
+    layers(0.04, 0.24)
+      .map((back) => `<g transform="${lid(back)}">${rect("side-flat", 0, 0, laptop.w, 5.5, 0.42)}</g>`)
+      .join("") +
+    `<g transform="${lid(0)}">` +
+    rect("top", 0, 0, laptop.w, 5.5, 0.42) +
+    rect("screen", 0.3, 0.32, laptop.w - 0.6, 4.88, 0.2) +
+    rect("pane", 0.3, 0.32, 2.1, 4.88, 0.2) +
+    [4.42, 3.86, 3.3, 2.74].map((v, i) => rect(i === 1 ? "bar is-orange" : "bar", 0.62, v, [1.3, 1.1, 1.4, 0.9][i]!, 0.26, 0.13)).join("") +
+    rect("bubble", 4.9, 4.08, 2.7, 0.66, 0.33) +
+    [3.34, 2.82, 2.3].map((v, i) => rect("bar", 2.8, v, [3.5, 2.7, 3.1][i]!, 0.26, 0.13)).join("") +
+    rect("field", 2.8, 0.64, 4.8, 0.8, 0.4) +
+    `</g>` +
+    slab(laptop.x, laptop.y, laptop.w, laptop.d, 0.45, 0, laptop.h) +
+    on(
+      laptop.h + 0.01,
+      rect("inset", laptop.x + 0.6, laptop.y + 0.8, laptop.w - 1.2, 2.45, 0.22) +
+        rect("inset", laptop.x + 2.9, laptop.y + 3.75, 2.4, 1.3, 0.22),
+    );
+
+  // A small computer that stays on.
+  art += slab(13, 2.4, 3, 3, 0.85, 0, 1.45) + on(1.46, `<circle class="light" cx="13.75" cy="4.65" r="0.17"/>`);
+
+  // The chats: a stack of cards in the bots' colors.
+  const cards = ["is-coral", "is-yellow", "is-teal", "top"];
+  cards.forEach((tone, index) => {
+    const z = index * 0.42;
+    const x = 8 + [0.12, -0.1, 0.08, 0][index]!;
+    const y = 9 + [-0.08, 0.1, -0.06, 0][index]!;
+    art += slab(x, y, 3.3, 2.4, 0.42, z, z + 0.2, tone, z === 0 ? 0 : z - 0.22);
+  });
+  art += on(
+    cards.length * 0.42 - 0.21,
+    rect("bar is-orange", 8.4, 9.45, 0.5, 0.5, 0.25) + rect("bar", 9.15, 9.57, 1.6, 0.26, 0.13) + rect("bar", 8.4, 10.3, 2.4, 0.26, 0.13),
+  );
+
+  // The phone lies in front.
+  const phone = { x: 1.5, y: 7.6, w: 2.6, d: 5 };
+  art +=
+    slab(phone.x, phone.y, phone.w, phone.d, 0.6, 0, 0.24) +
+    on(
+      0.25,
+      rect("screen", phone.x + 0.14, phone.y + 0.14, phone.w - 0.28, phone.d - 0.28, 0.48) +
+        rect("bar", phone.x + 0.5, phone.y + 0.75, 0.9, 0.26, 0.13) +
+        [1.5, 2.25, 3, 3.75]
+          .map(
+            (offset, i) =>
+              rect(["bar is-teal", "bar is-orange", "bar is-teal", "bar"][i]!, phone.x + 0.5, phone.y + offset, 0.32, 0.32, 0.1) +
+              rect("bar", phone.x + 1.02, phone.y + offset + 0.03, [1.1, 0.8, 1, 0.7][i]!, 0.26, 0.13),
+          )
+          .join(""),
+    );
+}
+
+if (scene === "agents") {
+  // Eight keys, four by two, each with an agent's mark on top.
+  const size = 3.1;
+  const step = 3.75;
+  art += slab(0, 0, 4 * step + 1.05, 2 * step + 1.05, 2, -0.6, 0, "plate", -0.6);
+  agents.forEach((agent, index) => {
+    const x = 0.85 + (index % 4) * step;
+    const y = 0.85 + Math.floor(index / 4) * step;
+    const height = index === 0 ? 0.95 : 0.6;
+    art +=
+      slab(x, y, size, size, 0.8, 0, height, "top key") +
+      on(
+        height + 0.01,
+        `<svg class="mark" x="${round(x + 0.72)}" y="${round(y + 0.72)}" width="${round(size - 1.44)}" height="${round(size - 1.44)}" viewBox="${agent.box}">${agent.mark}</svg>`,
+      );
+  });
+}
+
+if (scene === "phone") {
+  // Two phones, floating a little above the plate, with real screens.
+  art += slab(0, 0, 17, 13.4, 2.2, -0.6, 0, "plate", -0.6);
+  const phones = [
+    { x: 1.3, y: 0.9, w: 6.2, d: 12.2, z: 1.3, shot: "android-tasks", ratio: 1067 / 480 },
+    { x: 9, y: 1.8, w: 6.2, d: 12.6, z: 0.7, shot: "planner-full", ratio: 1044 / 480 },
+  ];
+  for (const phone of phones) {
+    const inset = 0.22;
+    const width = phone.w - inset * 2;
+    const height = phone.d - inset * 2;
+    const clip = `${uid}-${phone.shot}`;
+    art +=
+      slab(phone.x, phone.y, phone.w, phone.d, 1.15, phone.z, phone.z + 0.36, "frame") +
+      on(
+        phone.z + 0.37,
+        `<clipPath id="${clip}">${rect("", phone.x + inset, phone.y + inset, width, height, 0.95)}</clipPath>` +
+          ["light", "dark"]
+            .map(
+              (tone) =>
+                `<image class="only-${tone}" href="/phone/${phone.shot}-${tone}.webp" x="${round(phone.x + inset)}" y="${round(phone.y + inset)}" width="${round(width)}" height="${round(width * phone.ratio)}" preserveAspectRatio="xMidYMin slice" clip-path="url(#${clip})"/>`,
+            )
+            .join(""),
+      );
+  }
+}
+---
+
+<svg class="studio" viewBox={BOX} aria-hidden="true">
+  <defs>
+    <linearGradient id={`${uid}-side`} x1="0" y1="1" x2="1" y2="0">
+      <stop class="side-from" offset="0.2" />
+      <stop class="side-to" offset="0.8" />
+    </linearGradient>
+    <filter id={`${uid}-blur`} x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="0.42" />
+    </filter>
+  </defs>
+  <Fragment set:html={art} />
+</svg>
+
+<style>
+  .studio {
+    --plate: #fffefb;
+    --top: #ffffff;
+    --side-from: #f0ebe1;
+    --side-to: #d7cfc0;
+    --screen: #f6f3ee;
+    --pane: #ece7df;
+    --bar: #d5cfc4;
+    --inset: #f1ede6;
+    --shade: rgba(96, 74, 38, 0.26);
+    --trace: rgba(96, 74, 38, 0.2);
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    color: #141413;
+  }
+
+  .studio :global(.side-from) {
+    stop-color: var(--side-from);
+  }
+
+  .studio :global(.side-to) {
+    stop-color: var(--side-to);
+  }
+
+  .studio :global(.side-flat) {
+    fill: var(--side-to);
+  }
+
+  .studio :global(.plate) {
+    fill: var(--plate);
+  }
+
+  .studio :global(.top) {
+    fill: var(--top);
+  }
+
+  .studio :global(.frame) {
+    fill: #fbfaf8;
+  }
+
+  .studio :global(.shade) {
+    fill: var(--shade);
+  }
+
+  .studio :global(.screen) {
+    fill: var(--screen);
+  }
+
+  .studio :global(.pane) {
+    fill: var(--pane);
+  }
+
+  .studio :global(.inset) {
+    fill: var(--inset);
+  }
+
+  .studio :global(.bar) {
+    fill: var(--bar);
+  }
+
+  .studio :global(.field) {
+    fill: var(--top);
+  }
+
+  .studio :global(.bubble),
+  .studio :global(.is-orange) {
+    fill: #f89a4e;
+  }
+
+  .studio :global(.is-coral) {
+    fill: #f9a79b;
+  }
+
+  .studio :global(.is-yellow) {
+    fill: #f3cf6a;
+  }
+
+  .studio :global(.is-teal) {
+    fill: #7fcfc6;
+  }
+
+  .studio :global(.light) {
+    fill: #35b88a;
+  }
+
+  .studio :global(.trace) {
+    fill: none;
+    stroke: var(--trace);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .studio :global(.node) {
+    fill: var(--trace);
+  }
+
+  .studio :global(.only-dark) {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .studio {
+      --plate: #2c2b28;
+      --top: #403f3a;
+      --side-from: #34332f;
+      --side-to: #1f1e1c;
+      --screen: #2a2927;
+      --pane: #33322e;
+      --bar: #55534d;
+      --inset: #36352f;
+      --shade: rgba(0, 0, 0, 0.5);
+      --trace: rgba(255, 255, 255, 0.16);
+      color: #f3f2ee;
+    }
+
+    .studio :global(.frame) {
+      fill: #55534d;
+    }
+
+    .studio :global(.only-light) {
+      display: none;
+    }
+
+    .studio :global(.only-dark) {
+      display: inline;
+    }
+  }
+</style>

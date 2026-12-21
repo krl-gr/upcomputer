@@ -1,0 +1,52 @@
+---
+/** The agents' marks as white chips, loose over the sky like the butterflies. */
+import { agents } from "../../../data/agents";
+import AgentMark from "./AgentMark.astro";
+
+/** Left, top (percent of the scene) and size (px) of each chip, in the order of the agents. */
+const places = [
+  [15, 50, 60],
+  [38, 33, 50],
+  [61, 49, 56],
+  [84, 34, 48],
+  [26, 80, 46],
+  [48, 76, 54],
+  [72, 82, 46],
+  [90, 64, 42],
+];
+---
+
+<ul class="chips" aria-hidden="true">
+  {agents.map((agent, index) => (
+    <li style={`left:${places[index]![0]}%;top:${places[index]![1]}%;--size:${places[index]![2]}px`}>
+      <AgentMark id={agent.id} />
+    </li>
+  ))}
+</ul>
+
+<style>
+  .chips {
+    position: absolute;
+    inset: 0;
+  }
+
+  li {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: #fff;
+    color: #141413;
+    box-shadow:
+      0 0 0 1px rgba(20, 30, 50, 0.05),
+      0 10px 22px -10px rgba(20, 50, 90, 0.5);
+    transform: translate(-50%, -50%);
+  }
+
+  li :global(.agent-mark) {
+    width: 46%;
+    height: 46%;
+  }
+</style>

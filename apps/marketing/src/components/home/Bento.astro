@@ -1,7 +1,23 @@
 ---
 /** What else is in the app, as cards with a small sketch each. */
 import { botColors, botShapes } from "../../data/botCatalog";
-import LocalMachines from "./LocalMachines.astro";
+import { agents } from "../../data/agents";
+import AgentChips from "./bento/AgentChips.astro";
+import AgentPicker from "./bento/AgentPicker.astro";
+import LocalSearch from "./bento/LocalSearch.astro";
+import LocalThreads from "./bento/LocalThreads.astro";
+import PhoneShot from "./bento/PhoneShot.astro";
+import Studio from "./bento/Studio.astro";
+
+/**
+ * Three drafts of the bottom row, picked at build time while one is chosen:
+ * "a" app vignettes on paper, "b" a soft isometric studio, "c" one meadow
+ * running across the three cards. "mix" is "a" with the phone over the meadow.
+ */
+const picked = (import.meta.env.PUBLIC_BENTO_DIRECTION as "a" | "b" | "c" | "mix" | undefined) ?? "a";
+const direction = picked === "mix" ? "a" : picked;
+const phoneOnMeadow = picked === "c" || picked === "mix";
+const agentNames = `${agents.map((agent) => agent.name).join(", ")}, Muse Code, fx, or any agent that speaks ACP.`;
 
 const bot = (shapeId: string, colorId: string, key: string) => {
   const shape = botShapes.find((item) => item.id === shapeId)!;
@@ -22,17 +38,6 @@ const planner = [
   { title: "Team standup", time: "9:30 AM · 45m", tone: "blue" },
   { title: "Deep work: onboarding", time: "1:30 PM · 120m", tone: "blue" },
   { title: "Spanish practice", time: "9:30 PM · 20m", tone: "purple" },
-];
-
-const agents = [
-  { name: "Claude Code", icon: "/harnesses/claude-ai-icon.svg" },
-  { name: "Codex", icon: "/harnesses/openai_dark.svg" },
-  { name: "Cursor", icon: "/harnesses/cursor_light.svg" },
-  { name: "Antigravity", icon: "/harnesses/antigravity.png" },
-  { name: "OpenCode", icon: "/harnesses/opencode-dark.svg" },
-  { name: "Kiro", icon: "/harnesses/kiro.svg" },
-  { name: "Grok Build", icon: "/harnesses/grok-dark.svg" },
-  { name: "Pi", icon: "/harnesses/pi.svg" },
 ];
 ---
 
@@ -64,28 +69,25 @@ const agents = [
       ))}
     </ul>
   </article>
-
   <article class="card">
     <div class="copy">
       <h3>Every chat stays on your computer</h3>
       <p>One local database, not tied to any provider. Any agent you connect can search it, summarize it, or turn it into something new.</p>
     </div>
-    <div class="sketch machines"><LocalMachines /></div>
+    {direction === "a" && <div class="sketch"><LocalSearch /></div>}
+    {direction === "b" && <div class="sketch"><Studio scene="local" /></div>}
+    {direction === "c" && <div class="scene" style="--slice: 0%"><LocalThreads /></div>}
   </article>
 
   <article class="card">
     <div class="copy">
       <h3>Any agent, your subscription</h3>
       <p>Each agent runs on the plan you already pay for. No new plan, no lock-in.</p>
+      {direction === "c" && <p class="more">{agentNames}</p>}
     </div>
-    <div class="sketch">
-      <ul class="agents">
-        {agents.map((item) => (
-          <li><span class="tile"><img src={item.icon} alt="" width="26" height="26" loading="lazy" /></span>{item.name}</li>
-        ))}
-      </ul>
-      <p class="agents-more">Also Muse Code, fx, or any agent that speaks ACP.</p>
-    </div>
+    {direction === "a" && <div class="sketch"><AgentPicker /><p class="more">{agentNames}</p></div>}
+    {direction === "b" && <div class="sketch"><Studio scene="agents" /><p class="more">{agentNames}</p></div>}
+    {direction === "c" && <div class="scene" style="--slice: 50%"><AgentChips /></div>}
   </article>
 
   <article class="card">
@@ -93,14 +95,12 @@ const agents = [
       <h3>Phone apps in beta</h3>
       <p>The iPhone and Android apps are in beta. <a href="/download">See all downloads</a></p>
     </div>
-    <div class="sketch phone" aria-hidden="true">
-      <picture>
-        <source srcset="/phone/tasks-dark.webp" media="(prefers-color-scheme: dark)" />
-        <img src="/phone/tasks-light.webp" alt="" width="640" height="796" loading="lazy" />
-      </picture>
-    </div>
+    {direction === "a" && !phoneOnMeadow && <div class="sketch stand" aria-hidden="true"><PhoneShot /></div>}
+    {direction === "b" && <div class="sketch"><Studio scene="phone" /></div>}
+    {phoneOnMeadow && <div class="scene stand" style="--slice: 100%" aria-hidden="true"><PhoneShot /></div>}
   </article>
 </div>
+
 
 <style>
   .bento {
@@ -114,7 +114,8 @@ const agents = [
     display: flex;
     flex-direction: column;
     gap: 24px;
-    padding: clamp(22px, 2.6vw, 32px);
+    --pad: clamp(22px, 2.6vw, 32px);
+    padding: var(--pad);
     border-radius: 20px;
     background: var(--bg-soft);
     overflow: hidden;
@@ -153,6 +154,7 @@ const agents = [
   .sketch {
     margin-top: auto;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
 
@@ -207,101 +209,65 @@ const agents = [
     color: var(--fg-muted);
   }
 
-  .machines {
-    padding-top: 4px;
+  .copy .more {
+    max-width: none;
+    margin-top: 10px;
+    color: var(--fg-faint);
   }
 
-  .agents {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 20px 6px;
-  }
-
-  .agents li {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 9px;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: -0.01em;
-    text-align: center;
-    white-space: nowrap;
-  }
-
-  .tile {
-    display: grid;
-    place-items: center;
-    width: 52px;
-    height: 52px;
-    border-radius: 15px;
-    background: #1b1b1a;
-  }
-
-  .tile img {
-    width: 26px;
-    height: 26px;
-    object-fit: contain;
-  }
-
-  .agents-more {
+  .more {
     margin-top: 6px;
     font-size: 13px;
-    color: var(--fg-muted);
-    text-align: center;
+    line-height: 1.45;
+    color: var(--fg-faint);
+    text-wrap: pretty;
   }
 
   /* The phone stands on the card's bottom edge, which crops it. */
-  .phone {
+  .stand {
     justify-items: center;
-    margin-bottom: calc(clamp(22px, 2.6vw, 32px) * -1);
-  }
-
-  .phone picture {
-    position: relative;
-    width: min(100%, 268px);
     height: 300px;
-    padding: 7px 7px 0;
-    border-radius: 42px 42px 0 0;
-    background: #1b1b1a;
-    box-shadow:
-      0 0 0 1px var(--line-strong),
-      0 18px 40px -18px rgba(20, 20, 19, 0.35);
-    overflow: hidden;
+    margin-bottom: calc(var(--pad) * -1);
   }
 
-  .phone picture::after {
+  /* One painting runs across the three cards: each shows its third of it. */
+  .scene {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 270px;
+    margin: auto calc(var(--pad) * -1) calc(var(--pad) * -1);
+    padding: 0 var(--pad);
+  }
+
+  /* The painting fades in from the paper above it. */
+  .scene::before {
     content: "";
     position: absolute;
-    top: 16px;
-    left: 50%;
-    width: 74px;
-    height: 21px;
-    border-radius: 999px;
-    background: #1b1b1a;
-    transform: translateX(-50%);
+    inset: 0;
+    background-image: image-set(
+      url("/meadow/meadow-1600.avif") type("image/avif") 1x,
+      url("/meadow/meadow-2560.avif") type("image/avif") 2x,
+      url("/meadow/meadow-1600.webp") type("image/webp") 1x,
+      url("/meadow/meadow-2560.webp") type("image/webp") 2x
+    );
+    background-size: calc(300% + 32px) auto;
+    background-position: var(--slice) 58%;
+    -webkit-mask-image: linear-gradient(transparent, #000 38%);
+    mask-image: linear-gradient(transparent, #000 38%);
   }
 
-  .phone img {
-    width: 100%;
-    height: auto;
-    border-radius: 35px 35px 0 0;
+  .scene.stand {
+    place-items: end center;
+    padding-top: 26px;
   }
 
   @media (prefers-color-scheme: dark) {
-    .tile {
-      background: #2a2a28;
-    }
-
-    .phone picture {
-      background: #2e2e2b;
-    }
-
-    .phone picture::after {
-      background: #000;
+    .scene::before {
+      filter: brightness(0.86) saturate(0.95);
     }
   }
+
 
   [data-tone="green"] {
     --tone: #16a37b;
@@ -315,12 +281,6 @@ const agents = [
     --tone: #9353e0;
   }
 
-  /* Three narrow cards in a row: keep the agent names apart. */
-  @media (min-width: 981px) and (max-width: 1180px) {
-    .agents li {
-      font-size: 12px;
-    }
-  }
 
   @media (max-width: 980px) {
     .card,
