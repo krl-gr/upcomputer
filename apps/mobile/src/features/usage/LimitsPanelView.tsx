@@ -23,7 +23,9 @@ export function LimitsPanelView() {
   const contentTopInset = useContentTopInset();
   const contentBottomInset = useContentBottomInset();
   // The chat layer's floating controls, which UIKit's safe area doesn't know.
-  const layerInsets = inChatLayer ? { top: contentTopInset, bottom: contentBottomInset } : undefined;
+  const layerInsets = inChatLayer
+    ? { top: contentTopInset, bottom: contentBottomInset }
+    : undefined;
   const limits = useRefreshLimits(null, useIsFocused());
   const refresh = () => void limits.refresh();
   const toTabMenu = use(BotChatTabActionsContext);
