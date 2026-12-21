@@ -320,11 +320,12 @@ const showBlogLink = (await getBlogPosts()).length > 0;
 </style>
 
 <style>
-  /* The bar has no fill of its own. A veil of the page color sits behind it and
-     runs past its bottom edge, fading out, so the page dissolves under the bar
-     instead of meeting a hard line. */
+  /* The bar has no fill of its own. A thin veil of the page color sits behind it
+     and ends just past its bottom edge. It is never solid: the page stays faintly
+     visible right behind the links, as it does under the floating controls in the
+     phone app (BotChatEdgeFade). */
   .home-nav {
-    --nav-fade: 36px;
+    --nav-fade: 10px;
     position: sticky;
     top: 0;
     z-index: 40;
@@ -342,30 +343,25 @@ const showBlogLink = (await getBlogPosts()).length > 0;
     transition: opacity 0.2s ease;
   }
 
-  /* A light blur, which also fades out: what little shows through the links stays soft. */
+  /* A very light blur behind the links only, gone before the bar ends, so text
+     passing under them softens instead of clashing with them. */
   .home-nav::before {
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    mask-image: linear-gradient(to bottom, #000 0, #000 62%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 62%, transparent 100%);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    mask-image: linear-gradient(to bottom, #000 0, #000 38%, transparent 78%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 38%, transparent 78%);
   }
 
-  /* Solid behind the links, so nothing ever shows through their text, then an
-     eased falloff below them: many stops, so no band shows. */
   .home-nav::after {
     --veil: var(--bg);
     background: linear-gradient(
       to bottom,
-      var(--veil) 0,
-      var(--veil) 44%,
-      color-mix(in srgb, var(--veil) 96%, transparent) 52%,
-      color-mix(in srgb, var(--veil) 87%, transparent) 60%,
-      color-mix(in srgb, var(--veil) 74%, transparent) 67%,
-      color-mix(in srgb, var(--veil) 58%, transparent) 74%,
-      color-mix(in srgb, var(--veil) 42%, transparent) 80%,
-      color-mix(in srgb, var(--veil) 27%, transparent) 86%,
-      color-mix(in srgb, var(--veil) 14%, transparent) 91%,
-      color-mix(in srgb, var(--veil) 5%, transparent) 96%,
+      color-mix(in srgb, var(--veil) 84%, transparent) 0,
+      color-mix(in srgb, var(--veil) 80%, transparent) 30%,
+      color-mix(in srgb, var(--veil) 66%, transparent) 52%,
+      color-mix(in srgb, var(--veil) 38%, transparent) 72%,
+      color-mix(in srgb, var(--veil) 14%, transparent) 88%,
+      color-mix(in srgb, var(--veil) 4%, transparent) 96%,
       transparent 100%
     );
   }
