@@ -7,8 +7,6 @@ import {
 } from "./releases";
 
 export interface DownloadItem {
-  /** File name in public/platforms, without the extension. */
-  icon: "apple" | "windows" | "linux" | "android";
   name: string;
   note?: string;
   href: string;
@@ -20,7 +18,6 @@ export interface DownloadItem {
 
 export const DESKTOP_DOWNLOADS: DownloadItem[] = [
   {
-    icon: "apple",
     name: "macOS",
     note: "Apple silicon",
     href: releaseAssetUrl("arm64.dmg"),
@@ -29,7 +26,6 @@ export const DESKTOP_DOWNLOADS: DownloadItem[] = [
     format: "dmg",
   },
   {
-    icon: "apple",
     name: "macOS",
     note: "Intel",
     href: releaseAssetUrl("x64.dmg"),
@@ -38,7 +34,6 @@ export const DESKTOP_DOWNLOADS: DownloadItem[] = [
     format: "dmg",
   },
   {
-    icon: "windows",
     name: "Windows",
     href: releaseAssetUrl("x64.exe"),
     platform: "windows",
@@ -46,7 +41,6 @@ export const DESKTOP_DOWNLOADS: DownloadItem[] = [
     format: "exe",
   },
   {
-    icon: "linux",
     name: "Linux",
     href: releaseAssetUrl("x86_64.AppImage"),
     platform: "linux",
@@ -57,7 +51,6 @@ export const DESKTOP_DOWNLOADS: DownloadItem[] = [
 
 export const PHONE_DOWNLOADS: DownloadItem[] = [
   {
-    icon: "apple",
     name: "iPhone",
     note: "beta, TestFlight",
     href: IOS_TESTFLIGHT_URL,
@@ -66,7 +59,6 @@ export const PHONE_DOWNLOADS: DownloadItem[] = [
     external: true,
   },
   {
-    icon: "android",
     name: "Android",
     note: "beta, APK",
     href: ANDROID_APK_URL,
