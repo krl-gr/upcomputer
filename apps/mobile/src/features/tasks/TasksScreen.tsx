@@ -7,13 +7,12 @@ import { Toolbar } from "../../components/ui/Toolbar";
 import { NativePrimaryColumnContext } from "../../native/v5-workspace-context";
 import { useWorkspaceState } from "../../state/workspace";
 import { AutomationsView } from "./automations/AutomationsView";
-import { PlannerView } from "./planner/PlannerView";
 import { chooseTasksEnvironment, tasksEnvironments } from "./taskListState";
 import { updateTasksPreferences, useTasksPreferences } from "./tasksPreferences";
 import { WorkerTasksView } from "./WorkerTasksView";
 
 /**
- * The Tasks tab: the desktop's four Tasks views for one computer. The header's menu picks the
+ * The Tasks tab: the desktop's Worker tasks and Automations for one computer. The header's menu picks the
  * view and holds its filters or list options; the phone remembers the choice.
  */
 export function TasksScreen(props: { readonly sidebar?: boolean } = {}) {
@@ -50,9 +49,6 @@ export function TasksScreen(props: { readonly sidebar?: boolean } = {}) {
   switch (preferences.view) {
     case "automations":
       return <AutomationsView {...shared} environment={environment} />;
-    case "mine":
-    case "routines":
-      return <PlannerView {...shared} view={preferences.view} />;
     case "workers":
       return <WorkerTasksView {...shared} environment={environment} />;
   }

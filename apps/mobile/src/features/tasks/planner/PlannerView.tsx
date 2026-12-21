@@ -23,7 +23,8 @@ import {
   type TaskScheduleEntryStatus,
 } from "@t3tools/tasks-contracts/v1";
 import { n, part as gtPart, plural, useGT, useLocale } from "gt-react-native";
-import { memo, useMemo, useState, type ReactNode } from "react";
+import type { MenuAction } from "@react-native-menu/menu";
+import { memo, useMemo, useState } from "react";
 import {
   Alert,
   Keyboard,
@@ -42,18 +43,19 @@ import { AppText as Text } from "../../../components/ui/AppText";
 import { Button } from "../../../components/ui/Button";
 import { EmptyState } from "../../../components/ui/EmptyState";
 import { Menu } from "../../../components/ui/Menu";
-import { Toolbar } from "../../../components/ui/Toolbar";
+import { SegmentedControl } from "../../../components/ui/SegmentedControl";
 import { useContentTopInset } from "../../../components/ui/useBarInset";
 import { cn } from "../../../lib/cn";
 import { projectIconColorClassNames } from "../../../lib/projectIcon";
 import { NativeScrollView } from "../../../native/NativeScrollViewMarker";
 import { useNativeColumnLayoutMetrics } from "../../../native/native-layout-metrics";
 import { useProjects } from "../../../state/entities";
+import { useWorkspaceState } from "../../../state/workspace";
 import { useSelectWorkspaceDetail } from "../../layout/workspace/useSelectWorkspaceDetail";
-import { useWorkspaceTabs } from "../../layout/workspace/WorkspaceTabsContext";
+import { trackedPress } from "../../observability/uiAnalytics";
 import { RowControl } from "../RowControl";
 import { TaskProjectBadge } from "../TaskProjectBadge";
-import { TasksToolbar } from "../TasksHeader";
+import { chooseTasksEnvironment, tasksEnvironments } from "../taskListState";
 import { updateTasksPreferences, useTasksPreferences } from "../tasksPreferences";
 import { useTasksAccess } from "../tasksRpc";
 import { plannerStoreFor, usePlanner, usePlannerAvailability } from "./plannerData";
@@ -62,10 +64,11 @@ import {
   isFinishedTask,
   plannerDays,
   plannerGate,
-  plannerKindOf,
   plannerProjectColor,
+  snapStackedWeek,
   steppedWeekStart,
   toggledEntryStatus,
+  type StackedWeek,
   type WeekStep,
 } from "./plannerState";
 
@@ -91,126 +94,91 @@ const STRIPE_CLASSES: Record<ProjectIconColor, string> = {
   rose: "bg-rose-500",
 };
 
-const DEFAULT_WEEK_HEIGHT = 300;
-const MIN_WEEK_HEIGHT = 140;
+/** The bar row's height, as the panel's own top row beside it in the other views. */
+const BAR_ROW_HEIGHT = Platform.OS === "android" ? 48 : 44;
+/** The desktop hides the day steps when the week header is narrower than this (22rem). */
+const DAY_STEPS_MIN_WIDTH = 352;
+const LIST_HEADER_HEIGHT = 48;
+const HANDLE_HEIGHT = 20;
 
 /**
- * My tasks and My routines: the desktop planner at narrow width, the week on top, the handle,
- * then the list. One computer at a time, as the desktop's planner.
+ * The Planner, a view of a chat's side panel: the desktop planner at the panel's narrow width.
+ * The week header, the day columns, the handle, then the person's list with its Tasks and
+ * Routines switch. One computer at a time, as the desktop's planner.
  */
-export function PlannerView(props: {
-  readonly view: "mine" | "routines";
-  readonly environmentId: EnvironmentId | null;
-  readonly connected: boolean;
-  readonly sidebar: boolean;
-  readonly environmentMenu: ReactNode;
-}) {
+export function PlannerView() {
   const gt = useGT();
   const locale = useLocale();
-  const navigation = useNavigation();
-  const kind = plannerKindOf(props.view);
-  const routines = kind === "routine";
-  const access = useTasksAccess(props.connected ? props.environmentId : null);
+  const { environments } = useWorkspaceState();
+  const preferences = useTasksPreferences();
+  const choices = tasksEnvironments(environments);
+  const environmentId = chooseTasksEnvironment(
+    choices,
+    preferences.environmentId as EnvironmentId | null,
+  );
+  const environment = choices.find((choice) => choice.environmentId === environmentId) ?? null;
+  const connected = environment?.connectionState === "connected";
+  const access = useTasksAccess(connected ? environmentId : null);
   const planner = usePlannerAvailability(
-    props.connected && access?.availability === "enabled" ? props.environmentId : null,
+    connected && access?.availability === "enabled" ? environmentId : null,
   );
   const gate = plannerGate({
-    hasEnvironment: props.environmentId !== null,
-    connected: props.connected,
+    hasEnvironment: environmentId !== null,
+    connected,
     access: access?.availability ?? null,
     planner,
   });
-  const canEdit = gate === "ready" && access?.canMutateTasks === true;
-  const preferences = useTasksPreferences();
-  const [showArchive, setShowArchive] = useState(false);
-  const [selectMode, setSelectMode] = useState(false);
-  const listOptions = (
-    <Toolbar.Menu inline title={gt`List options`}>
-      <Toolbar.MenuAction
-        icon="checkmark.circle"
-        disabled={gate !== "ready"}
-        isOn={selectMode}
-        onPress={() => setSelectMode(!selectMode)}
-      >
-        {gt({ context: "menu item that turns on select mode" })`Select`}
-      </Toolbar.MenuAction>
-      <Toolbar.MenuAction
-        icon="archivebox"
-        isOn={showArchive}
-        onPress={() => setShowArchive(!showArchive)}
-      >
-        {gt`Show archive`}
-      </Toolbar.MenuAction>
-      <Toolbar.MenuAction
-        icon="rectangle.topthird.inset.filled"
-        onPress={() => updateTasksPreferences({ weekHidden: !preferences.weekHidden })}
-      >
-        {preferences.weekHidden ? gt`Show the week` : gt`Hide the week`}
-      </Toolbar.MenuAction>
-      {props.environmentMenu}
-    </Toolbar.Menu>
-  );
-  const toolbar = (
-    <TasksToolbar
-      createLabel={routines ? gt`New routine` : gt`New task`}
-      createTrack="tasks.create"
-      createDisabled={!canEdit}
-      onCreate={() =>
-        props.environmentId !== null &&
-        navigation.navigate("TaskCreate", {
-          environmentId: String(props.environmentId),
-          plannerKind: kind,
-        })
-      }
-      menuLabel={gt`List options`}
-      applied={showArchive}
-      sections={listOptions}
-    />
-  );
-  if (gate !== "ready" || props.environmentId === null)
+  const contentTopInset = useContentTopInset();
+  const routines = preferences.plannerKind === "routine";
+  if (gate !== "ready" || environmentId === null)
     return (
-      <View className={props.sidebar ? "flex-1 bg-drawer" : "flex-1 bg-screen"}>
-        {toolbar}
+      <View className="flex-1" style={{ paddingTop: contentTopInset }}>
+        <View className="justify-center px-5" style={{ minHeight: BAR_ROW_HEIGHT }}>
+          <Text accessibilityRole="header" className="text-[17px] font-t3-bold text-foreground">
+            {gt`Planner`}
+          </Text>
+        </View>
         <GateNotice gate={gate} routines={routines} />
       </View>
     );
   return (
     <PlannerBody
-      key={`${props.environmentId}:${kind}`}
-      environmentId={props.environmentId}
+      key={environmentId}
+      environmentId={environmentId}
+      environments={choices.map((choice) => ({
+        id: choice.environmentId,
+        label: choice.environmentLabel,
+        offline: choice.connectionState !== "connected",
+      }))}
       routines={routines}
-      canEdit={canEdit}
-      sidebar={props.sidebar}
-      toolbar={toolbar}
+      canEdit={access?.canMutateTasks === true}
       locale={locale}
-      showArchive={showArchive}
-      selectMode={selectMode}
-      onSelectModeChange={setSelectMode}
     />
   );
 }
 
+interface PlannerEnvironmentOption {
+  readonly id: string;
+  readonly label: string;
+  readonly offline: boolean;
+}
+
 function PlannerBody(props: {
   readonly environmentId: EnvironmentId;
+  readonly environments: readonly PlannerEnvironmentOption[];
   readonly routines: boolean;
   readonly canEdit: boolean;
-  readonly sidebar: boolean;
-  readonly toolbar: ReactNode;
   readonly locale: string;
-  readonly showArchive: boolean;
-  readonly selectMode: boolean;
-  readonly onSelectModeChange: (selectMode: boolean) => void;
 }) {
   const gt = useGT();
+  const navigation = useNavigation();
   const selectDetail = useSelectWorkspaceDetail();
-  // Absent in the chat's side panel, which shows these views outside the workspace tabs.
-  const workspace = useWorkspaceTabs();
   const insets = useSafeAreaInsets();
   const contentTopInset = useContentTopInset();
   const columnSafeBottom = useNativeColumnLayoutMetrics()?.safeArea.bottom;
-  const bottomSafeArea =
-    Platform.OS === "ios" ? (columnSafeBottom ?? insets.bottom) : insets.bottom;
-  const { height: windowHeight } = useWindowDimensions();
+  // In a bot chat's panel this is the composer and the tab row, which float over the list's end.
+  const bottomInset = Platform.OS === "ios" ? (columnSafeBottom ?? insets.bottom) : insets.bottom;
+  const window = useWindowDimensions();
   const preferences = useTasksPreferences();
   const kind = props.routines ? "routine" : "task";
   const store = plannerStoreFor(props.environmentId);
@@ -219,12 +187,19 @@ function PlannerBody(props: {
   const dayCount = preferences.daysShown;
   const [start, setStart] = useState<DateKey>(() => viewStartFor(today, dayCount, weekStartDay));
   const [markedDate, setMarkedDate] = useState<DateKey>(today);
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [showArchive, setShowArchive] = useState(false);
+  // A selection belongs to one list: switching Tasks / Routines leaves select mode.
+  const [selection, setSelection] = useState<{
+    readonly kind: string;
+    readonly ids: ReadonlySet<string>;
+  } | null>(null);
+  const selectMode = selection !== null && selection.kind === kind;
+  const selected = selectMode ? selection.ids : NO_IDS;
   const days = plannerDays(start, dayCount);
   const snapshot = usePlanner({
     store,
     kind,
-    archiveVisible: props.showArchive,
+    archiveVisible: showArchive,
     weekFrom: days[0]!,
     weekTo: days.at(-1)!,
     progressWindow: props.routines ? weekRangeOf(today, weekStartDay) : null,
@@ -233,7 +208,7 @@ function PlannerBody(props: {
   const projectById = new Map<string, EnvironmentProject>(
     projects.map((project) => [project.id, project]),
   );
-  const list = props.showArchive ? snapshot.archive : snapshot.active;
+  const list = showArchive ? snapshot.archive : snapshot.active;
   const tasks = list.ids.flatMap((id) => {
     const task = snapshot.view.tasks.get(id);
     return task ? [task] : [];
@@ -254,33 +229,45 @@ function PlannerBody(props: {
       day: "numeric",
     });
   const selectedTasks = tasks.filter((task) => selected.has(task.id));
-  const exitSelect = () => {
-    setSelected(new Set());
-    props.onSelectModeChange(false);
-  };
+  const exitSelect = () => setSelection(null);
 
-  // The handle resizes the week; the height is remembered when the drag ends.
-  const maxWeekHeight = Math.max(MIN_WEEK_HEIGHT, windowHeight * 0.6);
-  const weekHeight = Math.min(
-    maxWeekHeight,
-    Math.max(MIN_WEEK_HEIGHT, preferences.weekHeight ?? DEFAULT_WEEK_HEIGHT),
-  );
+  // The desktop's stacked layout: the week with its header is hidden, takes 40% of the room under
+  // the header, or all of it down to the list header. The handle drags it and it snaps on release.
+  const [paneHeight, setPaneHeight] = useState(window.height);
+  const [stacked, setStacked] = useState<StackedWeek>("split");
   const [dragHeight, setDragHeight] = useState<number | null>(null);
-  const clampHeight = (height: number) =>
-    Math.min(maxWeekHeight, Math.max(MIN_WEEK_HEIGHT, height));
+  const weekHeaderHeight = BAR_ROW_HEIGHT + 8;
+  const room = Math.max(0, paneHeight - contentTopInset - bottomInset - LIST_HEADER_HEIGHT);
+  const stackedHeight = {
+    hidden: 0,
+    split: weekHeaderHeight + (room + LIST_HEADER_HEIGHT - weekHeaderHeight) * 0.4,
+    full: room,
+  }[stacked];
   // The week's height holds still during a drag, so one responder serves the whole gesture.
   const handle = useMemo(() => {
-    const clamp = (height: number) => Math.min(maxWeekHeight, Math.max(MIN_WEEK_HEIGHT, height));
+    const clamp = (height: number) => Math.max(0, Math.min(room, height));
     return PanResponder.create({
       onStartShouldSetPanResponder: () => true,
-      onPanResponderMove: (_event, gesture) => setDragHeight(clamp(weekHeight + gesture.dy)),
+      onPanResponderMove: (_event, gesture) => setDragHeight(clamp(stackedHeight + gesture.dy)),
       onPanResponderRelease: (_event, gesture) => {
         setDragHeight(null);
-        updateTasksPreferences({ weekHeight: clamp(weekHeight + gesture.dy) });
+        setStacked(snapStackedWeek(clamp(stackedHeight + gesture.dy), room));
       },
       onPanResponderTerminate: () => setDragHeight(null),
     });
-  }, [weekHeight, maxWeekHeight]);
+  }, [stackedHeight, room]);
+  const weekGone = stacked === "hidden" && dragHeight === null;
+  const listGone = stacked === "full" && dragHeight === null;
+
+  const create = trackedPress(
+    "button",
+    props.routines ? "planner.create_routine" : "planner.create_task",
+    () =>
+      navigation.navigate("TaskCreate", {
+        environmentId: String(props.environmentId),
+        plannerKind: kind,
+      }),
+  );
 
   const listEmpty =
     list.status === "LoadingFirstPage" ? (
@@ -291,13 +278,13 @@ function PlannerBody(props: {
         />
       </View>
     ) : (
-      <View className="px-8 py-10">
+      <View className="px-8 py-6">
         <EmptyState
           variant="plain"
           title={
             list.error
               ? gt`Couldn't load tasks`
-              : props.showArchive
+              : showArchive
                 ? props.routines
                   ? gt`No done or archived routines`
                   : gt`No done or archived tasks`
@@ -307,7 +294,7 @@ function PlannerBody(props: {
           }
           detail={
             list.error ??
-            (props.showArchive
+            (showArchive
               ? ""
               : props.routines
                 ? gt`Tap + to add a habit or chore that repeats on a schedule.`
@@ -319,182 +306,208 @@ function PlannerBody(props: {
 
   return (
     <View
-      className={props.sidebar ? "flex-1 bg-drawer" : "flex-1 bg-screen"}
+      className="flex-1"
       style={{ paddingTop: contentTopInset }}
+      onLayout={(event) => setPaneHeight(event.nativeEvent.layout.height)}
     >
-      {props.toolbar}
-      {preferences.weekHidden ? null : (
-        <>
-          <WeekHeader
-            start={start}
-            days={days}
-            locale={props.locale}
-            dayCount={dayCount}
-            onStep={step}
-            onDayCount={(count) => {
-              updateTasksPreferences({ daysShown: count });
-              setStart(viewStartFor(start, count, weekStartDay));
-            }}
-          />
-          <View
-            style={{ height: dragHeight ?? weekHeight }}
-            className="flex-row border-y border-border-subtle"
-          >
-            {days.map((date, index) => (
-              <DayColumn
-                key={date}
-                date={date}
-                first={index === 0}
-                today={date === today}
-                marked={date === markedDate}
-                locale={props.locale}
-                entries={dayEntries(snapshot.view.days.get(date), snapshot.view.tasks)}
-                projectById={projectById}
-                canEdit={props.canEdit}
-                onMark={() => setMarkedDate(date)}
-                onRescheduleIncomplete={() => void store.moveOpen(date, addDays(today, 1))}
-                onOpen={(entry, title) => openTask(entry.taskId, title)}
-                onToggle={(entry) =>
-                  void store.updateEntry({
-                    id: entry.id as TaskScheduleEntryId,
-                    status: toggledEntryStatus(entry.status),
-                  })
-                }
-                onStatus={(entry, status) =>
-                  void store.updateEntry({ id: entry.id as TaskScheduleEntryId, status })
-                }
-                onMoveNext={(entry) =>
-                  void store.moveEntries({
-                    ids: [entry.id as TaskScheduleEntryId],
-                    date: addDays(entry.date, 1),
-                    placement: { at: "bottom" },
-                  })
-                }
-                onCopyNext={(entry) =>
-                  void store.copyEntries({
-                    ids: [entry.id as TaskScheduleEntryId],
-                    dates: [addDays(entry.date, 1)],
-                    placement: { at: "bottom" },
-                  })
-                }
-                onDelete={(entry) => void store.deleteEntries([entry.id])}
-              />
-            ))}
-          </View>
-          <View
-            {...handle.panHandlers}
-            accessible
-            accessibilityRole="adjustable"
-            accessibilityLabel={gt`Week height`}
-            accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
-            onAccessibilityAction={(event) =>
-              updateTasksPreferences({
-                weekHeight: clampHeight(
-                  weekHeight + (event.nativeEvent.actionName === "increment" ? 60 : -60),
-                ),
-              })
-            }
-            className="-mt-2.5 h-5 items-center justify-center"
-          >
-            <View className="h-1.5 w-10 rounded-full bg-foreground-muted opacity-40" />
-          </View>
-        </>
-      )}
-      {snapshot.rangeError ? (
-        <Text selectable className="px-4 pb-1 text-sm text-foreground-muted">
-          {gt`The planner didn't load: ${{ error: snapshot.rangeError }}`}
-        </Text>
-      ) : null}
-      {props.selectMode ? (
-        <BulkBar
-          selected={selectedTasks}
-          routines={props.routines}
-          queueDate={props.showArchive ? null : markedDate}
-          queueDateLabel={dayName(markedDate)}
-          onExit={exitSelect}
-          onRun={(action) => {
-            exitSelect();
-            void action(
-              store,
-              selectedTasks.map((task) => task.id),
-            );
+      <View style={{ height: dragHeight ?? stackedHeight }} className="overflow-hidden">
+        <WeekHeader
+          start={start}
+          days={days}
+          locale={props.locale}
+          dayCount={dayCount}
+          width={window.width}
+          onStep={step}
+          onDayCount={(count) => {
+            updateTasksPreferences({ daysShown: count });
+            setStart(viewStartFor(start, count, weekStartDay));
           }}
         />
-      ) : null}
-      <LegendList
-        data={tasks}
-        extraData={[selected, props.selectMode, snapshot.progress, markedDate]}
-        keyExtractor={(task) => task.id}
-        estimatedItemSize={92}
-        drawDistance={800}
-        recycleItems
-        showsVerticalScrollIndicator={Platform.OS !== "android"}
-        renderScrollComponent={Platform.OS === "ios" ? NativeScrollView : undefined}
-        style={{ flex: 1 }}
-        contentContainerStyle={{
-          paddingTop: 4,
-          paddingBottom: Math.max(bottomSafeArea, workspace?.bottomClearance ?? 0),
-        }}
-        onEndReached={() => {
-          if (list.status === "CanLoadMore")
-            store.loadMore(props.showArchive ? "archive" : "active");
-        }}
-        onEndReachedThreshold={0.5}
-        renderItem={({ item }) => (
-          <PlannerTaskRow
-            task={item}
+        <View className="flex-1 flex-row border-t border-border-subtle">
+          {days.map((date, index) => (
+            <DayColumn
+              key={date}
+              date={date}
+              first={index === 0}
+              today={date === today}
+              marked={date === markedDate}
+              locale={props.locale}
+              entries={dayEntries(snapshot.view.days.get(date), snapshot.view.tasks)}
+              projectById={projectById}
+              canEdit={props.canEdit}
+              onMark={() => setMarkedDate(date)}
+              onRescheduleIncomplete={() => void store.moveOpen(date, addDays(today, 1))}
+              onOpen={(entry, title) => openTask(entry.taskId, title)}
+              onToggle={(entry) =>
+                void store.updateEntry({
+                  id: entry.id as TaskScheduleEntryId,
+                  status: toggledEntryStatus(entry.status),
+                })
+              }
+              onStatus={(entry, status) =>
+                void store.updateEntry({ id: entry.id as TaskScheduleEntryId, status })
+              }
+              onMoveNext={(entry) =>
+                void store.moveEntries({
+                  ids: [entry.id as TaskScheduleEntryId],
+                  date: addDays(entry.date, 1),
+                  placement: { at: "bottom" },
+                })
+              }
+              onCopyNext={(entry) =>
+                void store.copyEntries({
+                  ids: [entry.id as TaskScheduleEntryId],
+                  dates: [addDays(entry.date, 1)],
+                  placement: { at: "bottom" },
+                })
+              }
+              onDelete={(entry) => void store.deleteEntries([entry.id])}
+            />
+          ))}
+        </View>
+      </View>
+      <View className="z-10 h-0 items-center">
+        <View
+          {...handle.panHandlers}
+          accessible
+          accessibilityRole="adjustable"
+          accessibilityLabel={gt`Resize the week`}
+          accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
+          onAccessibilityAction={(event) => {
+            const order: readonly StackedWeek[] = ["hidden", "split", "full"];
+            const next =
+              order.indexOf(stacked) + (event.nativeEvent.actionName === "increment" ? 1 : -1);
+            setStacked(order[Math.max(0, Math.min(order.length - 1, next))]!);
+          }}
+          hitSlop={{ top: 12, bottom: 12, left: 24, right: 24 }}
+          className="rounded-full border border-border bg-card shadow-sm"
+          style={{
+            width: 48,
+            height: HANDLE_HEIGHT,
+            marginTop: weekGone ? 4 : -HANDLE_HEIGHT / 2,
+          }}
+        />
+      </View>
+      <View
+        className={cn("flex-1", !weekGone && "border-t border-border-subtle")}
+        // With the week hidden the handle sits at the top, clear of the list header's buttons.
+        style={weekGone ? { paddingTop: HANDLE_HEIGHT } : undefined}
+      >
+        {selectMode ? (
+          <BulkBar
+            selected={selectedTasks}
+            routines={props.routines}
+            queueDate={showArchive ? null : markedDate}
+            queueDateLabel={dayName(markedDate)}
+            onExit={exitSelect}
+            onRun={(action) => {
+              exitSelect();
+              void action(
+                store,
+                selectedTasks.map((task) => task.id),
+              );
+            }}
+          />
+        ) : (
+          <ListHeader
             routines={props.routines}
             canEdit={props.canEdit}
+            showArchive={showArchive}
             environmentId={props.environmentId}
-            projects={projects}
-            project={projectById.get(item.projectId) ?? null}
-            progress={progressLabel(snapshot.progress.get(item.id))}
-            queueDate={props.showArchive ? null : markedDate}
-            queueDateLabel={dayName(markedDate)}
-            moveTargets={snapshot.active.ids.flatMap((id) => {
-              const task = snapshot.view.tasks.get(id);
-              return task && task.id !== item.id ? [task] : [];
-            })}
-            selectMode={props.selectMode}
-            selected={selected.has(item.id)}
-            onToggleSelected={() => {
-              const next = new Set(selected);
-              if (!next.delete(item.id)) next.add(item.id);
-              setSelected(next);
+            environments={props.environments}
+            onKind={(next) => updateTasksPreferences({ plannerKind: next })}
+            onCreate={create}
+            onSelect={() => setSelection({ kind, ids: NO_IDS })}
+            onToggleArchive={() => {
+              setShowArchive(!showArchive);
+              setSelection(null);
             }}
-            store={store}
-            onOpen={() => openTask(item.id, item.title)}
           />
         )}
-        ListFooterComponent={
-          list.status === "LoadingMore" ? (
-            <View className="items-center py-4">
-              <AppActivityIndicator
-                colorClassName="accent-icon"
-                accessibilityLabel={gt`Loading…`}
+        {snapshot.rangeError ? (
+          <Text selectable className="px-4 pt-2 text-sm text-foreground-muted">
+            {gt`The planner didn't load: ${{ error: snapshot.rangeError }}`}
+          </Text>
+        ) : null}
+        {listGone ? null : (
+          <LegendList
+            data={tasks}
+            extraData={[selected, selectMode, snapshot.progress, markedDate]}
+            keyExtractor={(task) => task.id}
+            estimatedItemSize={92}
+            drawDistance={800}
+            recycleItems
+            showsVerticalScrollIndicator={Platform.OS !== "android"}
+            renderScrollComponent={Platform.OS === "ios" ? NativeScrollView : undefined}
+            style={{ flex: 1 }}
+            contentContainerStyle={{ paddingTop: 8, paddingBottom: bottomInset + 8 }}
+            onEndReached={() => {
+              if (list.status === "CanLoadMore") store.loadMore(showArchive ? "archive" : "active");
+            }}
+            onEndReachedThreshold={0.5}
+            renderItem={({ item }) => (
+              <PlannerTaskRow
+                task={item}
+                routines={props.routines}
+                canEdit={props.canEdit}
+                environmentId={props.environmentId}
+                projects={projects}
+                project={projectById.get(item.projectId) ?? null}
+                progress={progressLabel(snapshot.progress.get(item.id))}
+                queueDate={showArchive ? null : markedDate}
+                queueDateLabel={dayName(markedDate)}
+                moveTargets={snapshot.active.ids.flatMap((id) => {
+                  const task = snapshot.view.tasks.get(id);
+                  return task && task.id !== item.id ? [task] : [];
+                })}
+                selectMode={selectMode}
+                selected={selected.has(item.id)}
+                onToggleSelected={() => {
+                  const next = new Set(selected);
+                  if (!next.delete(item.id)) next.add(item.id);
+                  setSelection({ kind, ids: next });
+                }}
+                store={store}
+                onOpen={() => openTask(item.id, item.title)}
               />
-            </View>
-          ) : list.status === "CanLoadMore" ? (
-            <View className="items-center py-4">
-              <Button
-                label={gt`Load more`}
-                onPress={() => store.loadMore(props.showArchive ? "archive" : "active")}
-              />
-            </View>
-          ) : undefined
-        }
-        ListEmptyComponent={listEmpty}
-      />
+            )}
+            ListFooterComponent={
+              list.status === "LoadingMore" ? (
+                <View className="items-center py-4">
+                  <AppActivityIndicator
+                    colorClassName="accent-icon"
+                    accessibilityLabel={gt`Loading…`}
+                  />
+                </View>
+              ) : list.status === "CanLoadMore" ? (
+                <View className="items-center py-4">
+                  <Button
+                    label={gt`Load more`}
+                    onPress={() => store.loadMore(showArchive ? "archive" : "active")}
+                  />
+                </View>
+              ) : undefined
+            }
+            ListEmptyComponent={listEmpty}
+          />
+        )}
+      </View>
     </View>
   );
 }
 
-/** The desktop's week header: the month, back and forward a week or a day, Today, and its menu. */
+const NO_IDS: ReadonlySet<string> = new Set();
+
+/**
+ * The desktop's week header: the month and year, back and forward a week or a day, Today, and
+ * its menu. The first row of the view, where the panel's other views show their name.
+ */
 function WeekHeader(props: {
   readonly start: DateKey;
   readonly days: readonly DateKey[];
   readonly locale: string;
   readonly dayCount: number;
+  readonly width: number;
   readonly onStep: (step: WeekStep) => void;
   readonly onDayCount: (count: (typeof DAY_COUNT_OPTIONS)[number]) => void;
 }) {
@@ -502,33 +515,51 @@ function WeekHeader(props: {
   const first = dateOfKey(props.days[0] ?? props.start);
   const month = first.toLocaleDateString(props.locale, { month: "long" });
   const year = first.getFullYear();
+  const daySteps = props.width - 32 >= DAY_STEPS_MIN_WIDTH;
   return (
-    <View className="flex-row items-center gap-1.5 px-4 pb-2 pt-1">
-      <Text className="min-w-0 flex-1 text-base text-foreground" numberOfLines={1}>
-        <Text className="font-t3-bold">{month}</Text>
-        <Text className="text-foreground-muted"> {year}</Text>
-      </Text>
+    <View className="flex-row items-center gap-[3px] pb-2 pl-5 pr-4">
+      <View className="mr-1 min-w-0 flex-1 justify-center" style={{ minHeight: BAR_ROW_HEIGHT }}>
+        <Text
+          accessibilityRole="header"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          className="text-[17px] text-foreground"
+        >
+          <Text className="font-t3-bold">{month}</Text>
+          <Text className="font-t3-bold text-foreground-muted"> {year}</Text>
+        </Text>
+      </View>
       <RowControl
+        outlined
         icon="chevrons-left"
         accessibilityLabel={gt`Previous week`}
         onPress={() => props.onStep("previous-week")}
       />
+      {daySteps ? (
+        <RowControl
+          outlined
+          icon="chevron-left"
+          accessibilityLabel={gt`Previous day`}
+          onPress={() => props.onStep("previous-day")}
+        />
+      ) : null}
       <RowControl
-        icon="chevron-left"
-        accessibilityLabel={gt`Previous day`}
-        onPress={() => props.onStep("previous-day")}
-      />
-      <RowControl
+        outlined
         label={gt`Today`}
         accessibilityLabel={gt`Today`}
         onPress={() => props.onStep("today")}
       />
+      {daySteps ? (
+        <RowControl
+          outlined
+          icon="chevron-right"
+          accessibilityLabel={gt`Next day`}
+          onPress={() => props.onStep("next-day")}
+        />
+      ) : null}
       <RowControl
-        icon="chevron-right"
-        accessibilityLabel={gt`Next day`}
-        onPress={() => props.onStep("next-day")}
-      />
-      <RowControl
+        outlined
         icon="chevrons-right"
         accessibilityLabel={gt`Next week`}
         onPress={() => props.onStep("next-week")}
@@ -552,15 +583,90 @@ function WeekHeader(props: {
           if (count !== undefined) props.onDayCount(count);
         }}
       >
-        <RowControl icon="more-horizontal" accessibilityLabel={gt`View options`} />
+        <RowControl outlined icon="more-horizontal" accessibilityLabel={gt`View options`} />
       </Menu>
     </View>
   );
 }
 
 /**
- * A day column: the weekday and date (today in a blue badge), the day's menu, and its entry
- * cards in queue order. Tapping the header marks the day "Add to queue" adds to.
+ * The desktop's list header: Tasks or Routines, then New and the list's menu (Select, Show
+ * archive, and the computer when there is more than one).
+ */
+function ListHeader(props: {
+  readonly routines: boolean;
+  readonly canEdit: boolean;
+  readonly showArchive: boolean;
+  readonly environmentId: EnvironmentId;
+  readonly environments: readonly PlannerEnvironmentOption[];
+  readonly onKind: (kind: "task" | "routine") => void;
+  readonly onCreate: () => void;
+  readonly onSelect: () => void;
+  readonly onToggleArchive: () => void;
+}) {
+  const gt = useGT();
+  const actions: MenuAction[] = [
+    { id: "select", title: gt({ context: "menu item that turns on select mode" })`Select` },
+    { id: "archive", title: gt`Show archive`, state: props.showArchive ? "on" : "off" },
+    ...(props.environments.length > 1
+      ? [
+          {
+            id: "environment",
+            title: gt`Environment`,
+            displayInline: true,
+            subactions: props.environments.map((environment) => ({
+              id: `environment:${environment.id}`,
+              title: environment.label,
+              subtitle: environment.offline ? gt`Offline` : undefined,
+              state: environment.id === props.environmentId ? ("on" as const) : ("off" as const),
+            })),
+          },
+        ]
+      : []),
+  ];
+  return (
+    <View
+      className="flex-row items-center gap-1 border-b border-border-subtle pl-4 pr-4"
+      style={{ height: LIST_HEADER_HEIGHT }}
+    >
+      <SegmentedControl
+        size="compact"
+        className="w-44"
+        options={[
+          { value: "task" as const, label: gt`Tasks` },
+          { value: "routine" as const, label: gt`Routines` },
+        ]}
+        selected={props.routines ? "routine" : "task"}
+        onSelect={props.onKind}
+      />
+      <View className="flex-1" />
+      <RowControl
+        outlined
+        icon="plus"
+        accessibilityLabel={props.routines ? gt`New routine` : gt`New task`}
+        disabled={!props.canEdit}
+        onPress={props.onCreate}
+      />
+      <Menu
+        title={gt`List options`}
+        actions={actions}
+        onPressAction={({ nativeEvent }) => {
+          const id = nativeEvent.event;
+          if (id === "select") props.onSelect();
+          else if (id === "archive") props.onToggleArchive();
+          else if (id.startsWith("environment:"))
+            updateTasksPreferences({ environmentId: id.slice("environment:".length) });
+        }}
+      >
+        <RowControl outlined icon="more-horizontal" accessibilityLabel={gt`List options`} />
+      </Menu>
+    </View>
+  );
+}
+
+/**
+ * A day column: the weekday and date (the marked day's in a filled badge), the day's menu, and
+ * its entry cards in queue order. Tapping the header marks the day "Add to queue" adds to.
  */
 const DayColumn = memo(function DayColumn(props: {
   readonly date: DateKey;
@@ -586,7 +692,10 @@ const DayColumn = memo(function DayColumn(props: {
   const hasOpen = props.entries.some(({ entry }) => entry.status === "open");
   return (
     <View className={cn("min-w-0 flex-1", !props.first && "border-l border-border-subtle")}>
-      <View className={cn("flex-row items-center gap-1 px-2 py-1.5", props.marked && "bg-subtle")}>
+      {/* The desktop's columns: today's on the plain surface, the other days a shade darker. */}
+      {props.today ? null : <View className="absolute inset-0 bg-border opacity-20" />}
+      <View className="flex-row items-center border-b border-border-subtle px-1 py-1.5">
+        <View className="w-6" />
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ selected: props.marked }}
@@ -597,19 +706,16 @@ const DayColumn = memo(function DayColumn(props: {
           })}
           accessibilityHint={gt`Marks the day that Add to queue adds to`}
           onPress={props.onMark}
-          className="min-w-0 flex-1 flex-row items-center justify-center gap-1.5"
+          className="min-w-0 flex-1 flex-row flex-wrap items-center justify-center gap-1"
         >
-          <Text className="text-sm font-t3-bold text-foreground">{weekday}</Text>
+          <Text className="text-[13px] font-t3-bold text-foreground">{weekday}</Text>
           <View
-            className={cn(
-              "min-w-6 items-center rounded-full px-1.5 py-px",
-              props.today && "bg-adaptive-sky-600-400",
-            )}
+            className={cn("min-w-6 items-center rounded-full px-1.5", props.marked && "bg-primary")}
           >
             <Text
               className={cn(
-                "text-sm tabular-nums",
-                props.today ? "font-t3-bold text-screen" : "text-foreground-muted",
+                "text-[13px] font-t3-bold tabular-nums",
+                props.marked ? "text-primary-foreground" : "text-foreground-muted",
               )}
             >
               {day.getDate()}
@@ -623,7 +729,6 @@ const DayColumn = memo(function DayColumn(props: {
               {
                 id: "reschedule",
                 title: gt`Reschedule incomplete`,
-                image: "arrow.uturn.forward",
                 attributes: hasOpen ? undefined : { disabled: true },
               },
             ]}
@@ -640,10 +745,12 @@ const DayColumn = memo(function DayColumn(props: {
               <UpIcon name="more-horizontal" size={17} tintColorClassName="accent-icon-muted" />
             </Pressable>
           </Menu>
-        ) : null}
+        ) : (
+          <View className="w-6" />
+        )}
       </View>
       <ScrollView
-        contentContainerStyle={{ padding: 6, gap: 6 }}
+        contentContainerStyle={{ padding: 6, gap: 4 }}
         showsVerticalScrollIndicator={false}
       >
         {props.entries.map(({ entry, task }) => (
@@ -690,7 +797,7 @@ function entryTiming(entry: TaskScheduleEntry, locale: string, gt: ReturnType<ty
 
 /**
  * The desktop's entry card: a stripe and tint in the project's color, the title, time and
- * duration, the check-off and the entry's menu. A handled entry turns gray.
+ * duration, then the check-off and the entry's menu side by side. A handled entry turns gray.
  */
 const EntryCard = memo(function EntryCard(props: {
   readonly entry: TaskScheduleEntry;
@@ -734,7 +841,7 @@ const EntryCard = memo(function EntryCard(props: {
       accessibilityRole="button"
       accessibilityLabel={gt`More options`}
       disabled={!editable}
-      hitSlop={8}
+      hitSlop={{ top: 8, bottom: 8, right: 6 }}
       className={cn("h-6 w-6 items-center justify-center", !editable && "opacity-40")}
     >
       <UpIcon name="more-horizontal" size={17} tintColorClassName="accent-icon-muted" />
@@ -743,26 +850,25 @@ const EntryCard = memo(function EntryCard(props: {
   return (
     <View
       className={cn(
-        "flex-row overflow-hidden rounded-lg",
-        color ? projectIconColorClassNames(color).background : "bg-subtle",
+        "flex-row items-center overflow-hidden rounded-lg py-1 pr-1",
+        color ? projectIconColorClassNames(color).background : "bg-border-subtle",
       )}
     >
       <View
         className={cn(
-          "my-1 ml-1 w-1 rounded-full",
-          color ? STRIPE_CLASSES[color] : "bg-subtle-strong",
+          "ml-1 w-1 self-stretch rounded-full",
+          color ? STRIPE_CLASSES[color] : "bg-foreground-muted opacity-30",
         )}
       />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={[title, timing].filter(Boolean).join(", ")}
         onPress={props.onOpen}
-        className="min-w-0 flex-1 gap-0.5 py-1.5 pl-2 active:opacity-70"
+        className="min-w-0 flex-1 gap-0.5 py-1 pl-2 active:opacity-70"
       >
         <Text
-          numberOfLines={3}
           className={cn(
-            "text-sm font-t3-medium leading-tight",
+            "text-[13px] font-t3-medium leading-[17px]",
             muted ? "text-foreground-muted" : "text-foreground",
             finished && "line-through",
           )}
@@ -770,59 +876,69 @@ const EntryCard = memo(function EntryCard(props: {
           {title}
         </Text>
         {timing ? (
-          <Text className="text-xs tabular-nums text-foreground-muted">{timing}</Text>
+          <Text className="text-[12px] tabular-nums text-foreground-muted">{timing}</Text>
         ) : null}
       </Pressable>
-      <View className="items-center justify-between py-1 pr-1">
-        <Pressable
-          accessibilityRole="checkbox"
-          accessibilityLabel={entry.status === "done" ? gt`Mark as not done` : gt`Mark as done`}
-          accessibilityState={{ checked: entry.status === "done", disabled: !editable }}
-          disabled={!editable}
-          onPress={props.onToggle}
-          hitSlop={8}
-          className="h-6 w-6 items-center justify-center"
-        >
-          <UpIcon
-            name={entry.status === "done" ? "circle-check" : "circle"}
-            size={20}
-            tintColorClassName="accent-icon-muted"
-          />
-        </Pressable>
-        {editable ? (
-          <Menu
-            title={title}
-            actions={[
-              ...statusItems.map((item) => ({
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityLabel={entry.status === "done" ? gt`Mark as not done` : gt`Mark as done`}
+        accessibilityState={{ checked: entry.status === "done", disabled: !editable }}
+        disabled={!editable}
+        onPress={props.onToggle}
+        hitSlop={{ top: 8, bottom: 8, left: 6 }}
+        className="h-6 w-6 items-center justify-center"
+      >
+        <UpIcon
+          name={entry.status === "done" ? "circle-check" : "circle"}
+          size={18}
+          tintColorClassName="accent-icon-muted"
+        />
+      </Pressable>
+      {editable ? (
+        <Menu
+          title={title}
+          actions={[
+            {
+              id: "status",
+              title: "",
+              displayInline: true,
+              subactions: statusItems.map((item) => ({
                 id: item.id,
                 title: item.title,
                 image: item.image,
                 state: entry.status === item.status ? ("on" as const) : ("off" as const),
               })),
-              { id: "next", title: gt`Move to next day`, image: "arrow.right" },
-              { id: "copy", title: gt`Copy to next day`, image: "doc.on.doc" },
-              {
-                id: "delete",
-                title: gt`Delete`,
-                image: "trash",
-                attributes: { destructive: true },
-              },
-            ]}
-            onPressAction={({ nativeEvent }) => {
-              const id = nativeEvent.event;
-              const status = statusItems.find((item) => item.id === id)?.status;
-              if (status) props.onStatus(status);
-              else if (id === "next") props.onMoveNext();
-              else if (id === "copy") props.onCopyNext();
-              else if (id === "delete") props.onDelete();
-            }}
-          >
-            {more}
-          </Menu>
-        ) : (
-          more
-        )}
-      </View>
+            },
+            {
+              id: "days",
+              title: "",
+              displayInline: true,
+              subactions: [
+                { id: "next", title: gt`Move to next day`, image: "arrow.right" },
+                { id: "copy", title: gt`Copy to next day`, image: "doc.on.doc" },
+              ],
+            },
+            {
+              id: "delete",
+              title: gt`Delete`,
+              image: "trash",
+              attributes: { destructive: true },
+            },
+          ]}
+          onPressAction={({ nativeEvent }) => {
+            const id = nativeEvent.event;
+            const status = statusItems.find((item) => item.id === id)?.status;
+            if (status) props.onStatus(status);
+            else if (id === "next") props.onMoveNext();
+            else if (id === "copy") props.onCopyNext();
+            else if (id === "delete") props.onDelete();
+          }}
+        >
+          {more}
+        </Menu>
+      ) : (
+        more
+      )}
     </View>
   );
 });
@@ -844,12 +960,16 @@ function BulkBar(props: {
   const state =
     finished === 0 ? "active" : finished === props.selected.length ? "finished" : "mixed";
   return (
-    <View className="flex-row flex-wrap items-center gap-1.5 border-b border-border-subtle px-4 py-2">
-      <Text className="mr-1 text-base font-t3-bold tabular-nums text-foreground">
+    <View
+      className="flex-row items-center gap-1 border-b border-border-subtle px-4"
+      style={{ height: LIST_HEADER_HEIGHT }}
+    >
+      <Text className="ml-1 flex-1 text-[16px] font-t3-bold tabular-nums text-foreground">
         {props.selected.length}
       </Text>
       {state !== "active" ? (
         <RowControl
+          outlined
           icon="undo"
           accessibilityLabel={gt({ context: "button that unarchives the selected tasks" })`Restore`}
           disabled={none}
@@ -859,12 +979,14 @@ function BulkBar(props: {
       {state !== "finished" ? (
         <>
           <RowControl
+            outlined
             icon="circle-check"
             accessibilityLabel={gt`Mark as done`}
             disabled={none}
             onPress={() => props.onRun((store, ids) => store.markDone(ids))}
           />
           <RowControl
+            outlined
             icon="archive"
             accessibilityLabel={gt({ context: "button that archives the selected tasks" })`Archive`}
             disabled={none}
@@ -874,6 +996,7 @@ function BulkBar(props: {
       ) : null}
       {props.queueDate !== null ? (
         <RowControl
+          outlined
           icon="list-plus"
           accessibilityLabel={gt`Add to queue for ${{ date: props.queueDateLabel }}`}
           disabled={none}
@@ -914,16 +1037,16 @@ function BulkBar(props: {
         }}
       >
         <RowControl
+          outlined
           icon="more-horizontal"
           accessibilityLabel={gt`More bulk actions`}
           disabled={none}
         />
       </Menu>
-      <View className="flex-1" />
-      <Button
-        label={gt({ context: "button that leaves select mode" })`Done`}
-        size="compact"
-        tone="text"
+      <RowControl
+        outlined
+        icon="close"
+        accessibilityLabel={gt`Exit select mode`}
         onPress={props.onExit}
       />
     </View>
@@ -961,6 +1084,7 @@ const PlannerTaskRow = memo(function PlannerTaskRow(props: {
     task.status !== PERSON_OPEN_STATUS && task.status !== PERSON_DONE_STATUS ? task.status : null;
   const projectChip = (
     <RowControl
+      outlined
       accessibilityLabel={gt`Project, ${{ project: props.project?.title ?? gt`Unknown project` }}`}
       disabled={!edit}
       picker
@@ -971,10 +1095,15 @@ const PlannerTaskRow = memo(function PlannerTaskRow(props: {
     />
   );
   const more = (
-    <RowControl icon="more-horizontal" accessibilityLabel={gt`More actions`} disabled={!edit} />
+    <RowControl
+      outlined
+      icon="more-horizontal"
+      accessibilityLabel={gt`More actions`}
+      disabled={!edit}
+    />
   );
   return (
-    <View className="gap-2 px-4 py-2.5">
+    <View className="gap-2 px-5 py-3">
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={task.title}
@@ -984,14 +1113,14 @@ const PlannerTaskRow = memo(function PlannerTaskRow(props: {
       >
         <Text
           className={cn(
-            "text-base leading-5",
+            "text-[16px] font-t3-medium leading-[21px]",
             finished ? "text-foreground-muted line-through" : "text-foreground",
           )}
         >
           {task.title}
         </Text>
       </Pressable>
-      <View className="flex-row flex-wrap items-center gap-1.5">
+      <View className="-ml-1 flex-row flex-wrap items-center gap-1">
         {edit ? (
           <Menu
             title={gt`Project`}
@@ -1012,6 +1141,7 @@ const PlannerTaskRow = memo(function PlannerTaskRow(props: {
         )}
         {finished ? (
           <RowControl
+            outlined
             icon="undo"
             accessibilityLabel={gt({ context: "button that unarchives the task" })`Restore`}
             disabled={!edit}
@@ -1020,12 +1150,14 @@ const PlannerTaskRow = memo(function PlannerTaskRow(props: {
         ) : (
           <>
             <RowControl
+              outlined
               icon="circle-check"
               accessibilityLabel={gt`Mark as done`}
               disabled={!edit}
               onPress={() => void store.markDone([task.id])}
             />
             <RowControl
+              outlined
               icon="archive"
               accessibilityLabel={gt({ context: "button that archives the task" })`Archive`}
               disabled={!edit}
@@ -1040,6 +1172,7 @@ const PlannerTaskRow = memo(function PlannerTaskRow(props: {
         ) : null}
         {props.queueDate !== null ? (
           <RowControl
+            outlined
             icon="list-plus"
             accessibilityLabel={gt`Add to queue for ${{ date: props.queueDateLabel }}`}
             disabled={!edit}
@@ -1049,6 +1182,7 @@ const PlannerTaskRow = memo(function PlannerTaskRow(props: {
           />
         ) : null}
         <RowControl
+          outlined
           icon="calendar"
           label={props.progress ?? undefined}
           accessibilityLabel={
@@ -1058,6 +1192,7 @@ const PlannerTaskRow = memo(function PlannerTaskRow(props: {
         />
         {props.selectMode ? (
           <RowControl
+            outlined
             icon={props.selected ? "circle-check" : "circle"}
             tintClassName={props.selected ? "accent-primary" : undefined}
             accessibilityLabel={props.selected ? gt`Deselect` : gt`Select`}
@@ -1067,6 +1202,7 @@ const PlannerTaskRow = memo(function PlannerTaskRow(props: {
         ) : (
           <>
             <RowControl
+              outlined
               icon="expand-diagonal"
               accessibilityLabel={gt`Open details`}
               onPress={props.onOpen}
@@ -1075,28 +1211,49 @@ const PlannerTaskRow = memo(function PlannerTaskRow(props: {
               <Menu
                 title={task.title}
                 actions={[
-                  { id: "top", title: gt`Move to top`, image: "arrow.up.to.line" },
                   {
-                    id: "below",
-                    title: props.routines
-                      ? gt`Move below another routine`
-                      : gt`Move below another task`,
-                    image: "arrow.down.to.line",
-                    subactions: props.moveTargets.map((target) => ({
-                      id: `below:${target.id}`,
-                      title: target.title,
-                    })),
+                    id: "order",
+                    title: "",
+                    displayInline: true,
+                    subactions: [
+                      {
+                        id: "above",
+                        title: props.routines ? gt`Create routine above` : gt`Create task above`,
+                      },
+                      {
+                        id: "under",
+                        title: props.routines ? gt`Create routine below` : gt`Create task below`,
+                      },
+                      { id: "top", title: gt`Move to top` },
+                      {
+                        id: "below",
+                        title: props.routines
+                          ? gt`Move below another routine`
+                          : gt`Move below another task`,
+                        subactions: props.moveTargets.map((target) => ({
+                          id: `below:${target.id}`,
+                          title: target.title,
+                        })),
+                      },
+                    ],
                   },
                   {
                     id: "delete",
                     title: props.routines ? gt`Delete routine` : gt`Delete task`,
-                    image: "trash",
                     attributes: { destructive: true },
                   },
                 ]}
                 onPressAction={({ nativeEvent }) => {
                   const id = nativeEvent.event;
-                  if (id === "top") void store.reorder([task.id], {});
+                  if (id === "above" || id === "under")
+                    void store.createTask({
+                      title: props.routines ? gt`New routine` : gt`New task`,
+                      description: "",
+                      projectId: task.projectId,
+                      kind: props.routines ? "routine" : "task",
+                      ...(id === "above" ? { beforeTaskId: task.id } : { afterTaskId: task.id }),
+                    });
+                  else if (id === "top") void store.reorder([task.id], {});
                   else if (id.startsWith("below:"))
                     void store.reorder([task.id], { afterTaskId: id.slice(6) });
                   else if (id === "delete")
@@ -1131,10 +1288,9 @@ function GateNotice(props: {
   readonly routines: boolean;
 }) {
   const gt = useGT();
-  const contentTopInset = useContentTopInset();
   if (props.gate === "checking" || props.gate === "ready")
     return (
-      <View className="items-center py-12" style={{ paddingTop: contentTopInset + 48 }}>
+      <View className="items-center py-12">
         <AppActivityIndicator
           colorClassName="accent-icon"
           accessibilityLabel={gt`Loading the planner`}
@@ -1158,7 +1314,7 @@ function GateNotice(props: {
     },
   }[props.gate];
   return (
-    <View className="px-8 py-12" style={{ paddingTop: contentTopInset + 48 }}>
+    <View className="px-8 py-12">
       <EmptyState title={copy.title} detail={copy.detail} variant="plain" />
     </View>
   );

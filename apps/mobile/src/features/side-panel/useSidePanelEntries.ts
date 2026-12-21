@@ -122,6 +122,13 @@ export function useSidePanelEntries(input: SidePanelEntriesInput) {
       symbol: "checklist",
       available: true,
     },
+    {
+      surface: "planner",
+      label: gt`Planner`,
+      icon: "calendar",
+      symbol: "calendar",
+      available: true,
+    },
   ];
   const openPullRequest = () => {
     if (pr !== null) openThreadPullRequests(thread, pr);

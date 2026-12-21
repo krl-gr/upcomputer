@@ -14,14 +14,18 @@ describe("tasks tab preferences", () => {
   it("keeps each readable field and defaults the rest, so one bad value resets nothing else", () => {
     const stored = decodeTasksPreferences(
       JSON.stringify({
-        view: "routines",
+        view: "automations",
         daysShown: 5,
-        weekHidden: true,
+        plannerKind: "routine",
         workerFilters: { status: "Done" },
         unknown: 1,
       }),
     );
-    expect(stored).toEqual({ ...DEFAULT_TASKS_PREFERENCES, view: "routines", weekHidden: true });
+    expect(stored).toEqual({
+      ...DEFAULT_TASKS_PREFERENCES,
+      view: "automations",
+      plannerKind: "routine",
+    });
     expect(decodeTasksPreferences("not json")).toEqual(DEFAULT_TASKS_PREFERENCES);
   });
 });

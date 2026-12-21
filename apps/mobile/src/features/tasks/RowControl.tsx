@@ -14,6 +14,7 @@ export function RowControl({
   label,
   leading,
   picker,
+  outlined,
   tintClassName,
   ...props
 }: Omit<PressableProps, "children"> & {
@@ -23,6 +24,8 @@ export function RowControl({
   readonly leading?: ReactNode;
   /** A chevron after the label, for a control that opens a picker. */
   readonly picker?: boolean;
+  /** The desktop's outline button, where the gray capsule would not show on the surface. */
+  readonly outlined?: boolean;
   readonly tintClassName?: string;
 }) {
   return (
@@ -31,7 +34,8 @@ export function RowControl({
       hitSlop={{ top: 6, bottom: 6, left: 2, right: 2 }}
       {...props}
       className={cn(
-        "h-8 min-w-8 flex-row items-center justify-center gap-1.5 rounded-full bg-subtle",
+        "h-8 min-w-8 flex-row items-center justify-center gap-1.5 rounded-full",
+        outlined ? "border border-border bg-card" : "bg-subtle",
         label !== undefined || leading !== undefined ? "px-2.5" : "px-2",
         props.disabled ? "opacity-40" : "active:opacity-60",
       )}

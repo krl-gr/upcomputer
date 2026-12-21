@@ -7,6 +7,7 @@ export type SidePanelSurface =
   | "files"
   | "diff"
   | "tasks"
+  | "planner"
   | "linkedItems"
   | "sideChat";
 

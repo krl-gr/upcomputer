@@ -1,11 +1,11 @@
 import * as Schema from "effect/Schema";
 import * as SecureStore from "expo-secure-store";
-import { useMemo, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
 import { DEFAULT_WORKER_TASK_FILTERS, WorkerTaskFilters } from "./taskListState";
 
 /** The Tasks tab's views, as the desktop names them. */
-export const TasksView = Schema.Literals(["workers", "automations", "mine", "routines"]);
+export const TasksView = Schema.Literals(["workers", "automations"]);
 export type TasksView = typeof TasksView.Type;
 
 /** The desktop's "Days shown" choices for the planner's week. */
@@ -13,9 +13,12 @@ export const PLANNER_DAYS_SHOWN = [1, 2, 3, 7] as const;
 const PlannerDaysShown = Schema.Literals(PLANNER_DAYS_SHOWN);
 export type PlannerDaysShown = typeof PlannerDaysShown.Type;
 
+/** The Planner's list: the person's tasks or their routines. */
+const PlannerKind = Schema.Literals(["task", "routine"]);
+
 /**
- * What the Tasks tab remembers on this phone: the view, the computer, the Worker tasks filters
- * (as the desktop keeps its own) and the planner's week.
+ * What the Tasks tab and the Planner remember on this phone: the view, the computer, the Worker
+ * tasks filters (as the desktop keeps its own), the planner's list and its week.
  */
 const TasksPreferences = Schema.Struct({
   view: TasksView,
@@ -23,9 +26,7 @@ const TasksPreferences = Schema.Struct({
   workerFilters: WorkerTaskFilters,
   /** Two on the phone, where the desktop's seven are unreadable. */
   daysShown: PlannerDaysShown,
-  weekHidden: Schema.Boolean,
-  /** The week's height after the handle moved it; null for the default. */
-  weekHeight: Schema.NullOr(Schema.Number),
+  plannerKind: PlannerKind,
 });
 export type TasksPreferences = typeof TasksPreferences.Type;
 
@@ -34,8 +35,7 @@ export const DEFAULT_TASKS_PREFERENCES: TasksPreferences = {
   environmentId: null,
   workerFilters: DEFAULT_WORKER_TASK_FILTERS,
   daysShown: 2,
-  weekHidden: false,
-  weekHeight: null,
+  plannerKind: "task",
 };
 
 const decode = Schema.decodeUnknownSync(Schema.fromJsonString(Schema.Unknown));
@@ -92,13 +92,6 @@ export function updateTasksPreferences(patch: Partial<TasksPreferences>) {
   void SecureStore.setItemAsync(STORAGE_KEY, JSON.stringify(current)).catch(() => undefined);
 }
 
-/** Views left out of the phone's first version; a saved choice of one falls back to Worker tasks. */
-export const HIDDEN_TASKS_VIEWS: ReadonlyArray<TasksView> = ["mine", "routines"];
-
 export function useTasksPreferences(): TasksPreferences {
-  const stored = useSyncExternalStore(subscribe, read, read);
-  return useMemo(
-    () => (HIDDEN_TASKS_VIEWS.includes(stored.view) ? { ...stored, view: "workers" } : stored),
-    [stored],
-  );
+  return useSyncExternalStore(subscribe, read, read);
 }

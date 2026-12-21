@@ -6,7 +6,6 @@ import {
   type DateKey,
 } from "@t3tools/tasks-client/planner/dates";
 import type { PlannerTask } from "@t3tools/tasks-client/planner/pendingOps";
-import type { PlannerKind } from "@t3tools/tasks-client/planner/plannerStore";
 import {
   PERSON_DONE_STATUS,
   type TaskScheduleEntry,
@@ -15,8 +14,16 @@ import {
 
 import { projectAutoMonogram } from "../../../lib/projectIcon";
 
-export function plannerKindOf(view: "mine" | "routines"): PlannerKind {
-  return view === "routines" ? "routine" : "task";
+/** The desktop's stacked week: hidden, split with the list, or full down to the list header. */
+export type StackedWeek = "hidden" | "split" | "full";
+
+/**
+ * Where a dragged week settles, from its height and `room`, the height it can take. The
+ * desktop's rule (`packages/tasks-web/src/planner/logic/stackedWeek.ts`).
+ */
+export function snapStackedWeek(height: number, room: number): StackedWeek {
+  const share = room > 0 ? height / room : 0;
+  return share < 0.2 ? "hidden" : share < 0.6 ? "split" : "full";
 }
 
 /** The days the week shows from its first one. */
