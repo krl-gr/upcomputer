@@ -157,12 +157,6 @@ const machines = [
     font-style: normal;
   }
 
-  /* In a narrow card the chat title matters more than its project. */
-  @container (max-width: 300px) {
-    .meta i {
-      display: none;
-    }
-  }
 
   .machines {
     display: flex;
@@ -186,5 +180,29 @@ const machines = [
   .machines .ico {
     width: 14px;
     height: 14px;
+  }
+
+  /* In a narrow card the chat title matters more than its project, and the machines keep to one line. */
+  @container (max-width: 300px) {
+    .meta i {
+      display: none;
+    }
+
+    .machines {
+      gap: 4px;
+    }
+
+    .machines li {
+      flex: 1 1 auto;
+      justify-content: center;
+      gap: 5px;
+      padding: 5px 7px;
+      font-size: 12px;
+    }
+
+    .machines .ico {
+      width: 12px;
+      height: 12px;
+    }
   }
 </style>

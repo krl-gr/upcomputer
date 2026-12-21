@@ -6,6 +6,7 @@ import AgentChips from "./bento/AgentChips.astro";
 import AgentPicker from "./bento/AgentPicker.astro";
 import LocalSearch from "./bento/LocalSearch.astro";
 import LocalThreads from "./bento/LocalThreads.astro";
+import PhoneChat from "./bento/PhoneChat.astro";
 import PhoneShot from "./bento/PhoneShot.astro";
 import Studio from "./bento/Studio.astro";
 
@@ -95,7 +96,7 @@ const planner = [
       <h3>Phone apps in beta</h3>
       <p>The iPhone and Android apps are in beta. <a href="/download">See all downloads</a></p>
     </div>
-    {direction === "a" && !phoneOnMeadow && <div class="sketch stand" aria-hidden="true"><PhoneShot /></div>}
+    {direction === "a" && !phoneOnMeadow && <div class="sketch foot" aria-hidden="true"><PhoneChat /></div>}
     {direction === "b" && <div class="sketch"><Studio scene="phone" /></div>}
     {phoneOnMeadow && <div class="scene stand" style="--slice: 100%" aria-hidden="true"><PhoneShot /></div>}
   </article>
@@ -221,6 +222,12 @@ const planner = [
     line-height: 1.45;
     color: var(--fg-faint);
     text-wrap: pretty;
+  }
+
+  /* The phone chat ends at the card's bottom edge. */
+  .foot {
+    justify-items: center;
+    margin-bottom: calc(var(--pad) * -1);
   }
 
   /* The phone stands on the card's bottom edge, which crops it. */
