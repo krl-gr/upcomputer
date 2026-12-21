@@ -10,8 +10,13 @@ import { useAdaptiveWorkspaceLayout } from "../../layout/adaptive-workspace-cont
 import { useThreadBot } from "../botsData";
 import type { BotChatMenuRow } from "./botChatPanelContext";
 
-/** The row of tabs under the composer, as roomy as the composer above it. */
-export const BOT_CHAT_BAR_HEIGHT = 52;
+/**
+ * The bot chat's floating controls, each platform's own size: Back, the bot pill and the menu at
+ * the top, and the current tab under the composer, which wears their look.
+ */
+export const BOT_CHAT_CONTROL_HEIGHT = Platform.OS === "android" ? 48 : 44;
+/** The row of tabs under the composer, as tall as its current tab. */
+export const BOT_CHAT_BAR_HEIGHT = BOT_CHAT_CONTROL_HEIGHT;
 /**
  * The gap between a phone bot chat's bottom controls: the capsule over the composer, the
  * composer, the bar's buttons and the home indicator or gesture handle. The gap between the side
@@ -30,8 +35,6 @@ export const BOT_CHAT_BAR_INSET =
   BOT_CHAT_BAR_HEIGHT - BOT_CHAT_BAR_DROP + BOT_CHAT_GAP - COMPOSER_BOTTOM_GUTTER;
 /** Android's row for the bot pill under the status bar, which iOS's navigation bar lays out. */
 export const BOT_CHAT_TOP_BAR_HEIGHT = 64;
-/** Android's floating controls at the top: Back, the bot pill and the chat's menu. */
-export const BOT_CHAT_TOP_CONTROL_HEIGHT = 48;
 
 /** One of the side panel's tabs in the row under the composer, after the chat's own. */
 export interface BotChatTab {

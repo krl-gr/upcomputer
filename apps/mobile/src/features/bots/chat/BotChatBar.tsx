@@ -37,6 +37,7 @@ import { useWorkspaceBackNavigation } from "../../layout/workspace/useAndroidWor
 import {
   BOT_CHAT_BAR_DROP,
   BOT_CHAT_BAR_HEIGHT,
+  BOT_CHAT_CONTROL_HEIGHT,
   BOT_CHAT_GAP,
   setBotChatMenu,
   setBotChatPanelOpen,
@@ -545,10 +546,11 @@ function EdgeFade(props: { readonly side: "start" | "end" }) {
 
 const EDGE_FADE = 40;
 
-// The tab on screen sits in a pill: glass on iOS, a flat soft well on Android.
+// The tab on screen sits in a capsule like the controls at the top: glass on iOS, their raised
+// surface on Android.
 const PILL_SHAPE = {
-  height: BOT_CHAT_BAR_HEIGHT,
-  borderRadius: BOT_CHAT_BAR_HEIGHT / 2,
+  height: BOT_CHAT_CONTROL_HEIGHT,
+  borderRadius: BOT_CHAT_CONTROL_HEIGHT / 2,
   flexDirection: "row",
   alignItems: "center",
   justifyContent: "center",
@@ -564,7 +566,7 @@ function TabButton(props: {
   /** Left out when a draggable wrapper takes the touches. */
   readonly onPress?: () => void;
 }) {
-  const surface = useBotChatSurface();
+  const raised = useBotChatRaisedStyle();
   const { title, pill } = props;
   const shape = title
     ? { ...PILL_SHAPE, maxWidth: TASK_TAB_MAX_WIDTH, gap: 8, paddingHorizontal: 16 }
@@ -597,17 +599,13 @@ function TabButton(props: {
       </ChromeCapsule>
     ) : (
       <View style={shape}>
-        {/* The well stays mounted and only shows or hides: Android drops the corner radius of a
-              background that changes after mount, and a fresh view under a long press loses the
-              touch's end, so the next tap only finishes it. */}
+        {/* The surface stays mounted and only shows or hides: Android drops the corner radius
+              of a background that changes after mount, and a fresh view under a long press loses
+              the touch's end, so the next tap only finishes it. */}
         <View
           pointerEvents="none"
           className="absolute top-0 right-0 bottom-0 left-0"
-          style={{
-            borderRadius: shape.borderRadius,
-            backgroundColor: surface.screenWell,
-            opacity: pill ? 1 : 0,
-          }}
+          style={[raised, { borderRadius: shape.borderRadius, opacity: pill ? 1 : 0 }]}
         />
         {content}
       </View>

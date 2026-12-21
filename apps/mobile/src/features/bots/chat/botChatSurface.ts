@@ -6,8 +6,7 @@ import { useAppearancePreferences } from "../../settings/appearance/AppearancePr
 /**
  * The colours of an Android phone bot chat's controls, from the theme: the raised surface the
  * composer and the floating controls share (near white in light, a step above the screen in
- * dark, with a hairline edge and a soft shadow), and the flat, soft well of the bar's current
- * button.
+ * dark, with a hairline edge and a soft shadow).
  */
 export function useBotChatSurface() {
   const { themeVariables: theme, themeAppearance } = useAppearancePreferences();
@@ -20,8 +19,6 @@ export function useBotChatSurface() {
   return {
     fill,
     edge: themeColorWithAlpha(foreground, dark ? 0.09 : 0.1),
-    /** A well straight on the screen, as the bar's current button. */
-    screenWell: flattenThemeColor(themeColorWithAlpha(foreground, dark ? 0.11 : 0.055), screen),
     shadow: [
       {
         offsetX: 0,
