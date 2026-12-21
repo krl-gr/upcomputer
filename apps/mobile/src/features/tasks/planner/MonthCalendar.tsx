@@ -134,7 +134,7 @@ export function MonthCalendar(props: {
                   onPress={() => props.onPress(date)}
                   className={cn(
                     "flex-1 items-center justify-center active:opacity-60",
-                    props.compact ? "h-8" : "h-11",
+                    props.compact ? "h-[30px]" : "h-11",
                   )}
                 >
                   <View

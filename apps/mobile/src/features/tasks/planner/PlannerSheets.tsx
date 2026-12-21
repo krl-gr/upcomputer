@@ -36,7 +36,7 @@ function SheetBody(props: { readonly compact?: boolean; readonly children: React
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
-      contentContainerClassName={props.compact ? "gap-3 px-5 pt-1 pb-6" : "gap-4 px-5 pt-2 pb-10"}
+      contentContainerClassName={props.compact ? "gap-2 px-5 pt-1 pb-6" : "gap-4 px-5 pt-2 pb-10"}
     >
       {props.children}
     </ScrollView>
@@ -96,25 +96,29 @@ export function AddEntrySheet(props: {
           selected={date === null ? [] : [date]}
           onPress={setDate}
         />
-        {/* One row under the calendar, so Add shows without scrolling at the sheet's first height. */}
+        {/* Add stays beside the fields, which wrap on a narrow phone, so it shows at half height. */}
         <View className="flex-row items-center gap-2">
-          <PlannerTimeField value={time} onChange={setTime} locale={props.locale} />
-          <PlannerDurationField value={duration} onChange={setDuration} />
-          <View className="flex-1" />
-          <Button
-            size="compact"
-            tone="primary"
-            label={gt({ context: "button that adds the entry to the schedule" })`Add`}
-            disabled={date === null}
-            onPress={() => {
-              if (date === null) return;
-              props.onAdd({
-                date,
-                ...(time !== null ? { startTime: time } : {}),
-                ...(duration !== null ? { durationMinutes: duration } : {}),
-              });
-            }}
-          />
+          <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-2">
+            <PlannerTimeField value={time} onChange={setTime} locale={props.locale} />
+            <PlannerDurationField value={duration} onChange={setDuration} />
+          </View>
+          {/* A plain view, which the row centers: Android's button aligns itself to the top. */}
+          <View>
+            <Button
+              size="compact"
+              tone="primary"
+              label={gt({ context: "button that adds the entry to the schedule" })`Add`}
+              disabled={date === null}
+              onPress={() => {
+                if (date === null) return;
+                props.onAdd({
+                  date,
+                  ...(time !== null ? { startTime: time } : {}),
+                  ...(duration !== null ? { durationMinutes: duration } : {}),
+                });
+              }}
+            />
+          </View>
         </View>
       </SheetBody>
     </Sheet>
@@ -150,7 +154,8 @@ export function CopySheet(props: {
             )
           }
         />
-        <View className="flex-row">
+        {/* One row, so Clear and Copy show without scrolling at the sheet's first height. */}
+        <View className="flex-row flex-wrap items-center gap-2">
           <Menu
             title={gt`Position`}
             actions={[
@@ -164,31 +169,25 @@ export function CopySheet(props: {
             <RowControl
               outlined
               picker
-              label={at === "top" ? gt`Position: At top` : gt`Position: At bottom`}
+              label={at === "top" ? gt`At top` : gt`At bottom`}
               accessibilityLabel={at === "top" ? gt`Position: At top` : gt`Position: At bottom`}
             />
           </Menu>
-        </View>
-        <View className="flex-row gap-2">
-          <View className="flex-1">
-            <Button
-              fullWidth
-              size="compact"
-              label={gt`Clear`}
-              disabled={dates.length === 0}
-              onPress={() => setDates([])}
-            />
-          </View>
-          <View className="flex-1">
-            <Button
-              fullWidth
-              size="compact"
-              tone="primary"
-              label={gt({ context: "button that copies the selected entries to dates" })`Copy`}
-              disabled={dates.length === 0}
-              onPress={() => props.onCopy(dates, at)}
-            />
-          </View>
+          <View className="flex-1" />
+          <Button
+            size="compact"
+            tone="text"
+            label={gt`Clear`}
+            disabled={dates.length === 0}
+            onPress={() => setDates([])}
+          />
+          <Button
+            size="compact"
+            tone="primary"
+            label={gt({ context: "button that copies the selected entries to dates" })`Copy`}
+            disabled={dates.length === 0}
+            onPress={() => props.onCopy(dates, at)}
+          />
         </View>
       </SheetBody>
     </Sheet>
