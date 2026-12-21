@@ -98,7 +98,7 @@ export function AddEntrySheet(props: {
         />
         {/* Add stays beside the fields, which wrap on a narrow phone, so it shows at half height. */}
         <View className="flex-row items-center gap-2">
-          <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-2">
+          <View className="min-w-0 flex-1 flex-row flex-wrap items-center gap-x-2 gap-y-1.5">
             <PlannerTimeField value={time} onChange={setTime} locale={props.locale} />
             <PlannerDurationField value={duration} onChange={setDuration} />
           </View>

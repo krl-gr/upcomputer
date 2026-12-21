@@ -51,7 +51,7 @@ export function MonthCalendar(props: {
   if (!years.includes(month.year)) years.push(month.year);
   years.sort((a, b) => a - b);
   return (
-    <View className="gap-2">
+    <View className={props.compact ? "gap-1" : "gap-2"}>
       <View className="flex-row items-center gap-1">
         <Menu
           title={gt`Month`}
@@ -134,7 +134,7 @@ export function MonthCalendar(props: {
                   onPress={() => props.onPress(date)}
                   className={cn(
                     "flex-1 items-center justify-center active:opacity-60",
-                    props.compact ? "h-[30px]" : "h-11",
+                    props.compact ? "h-[27px]" : "h-11",
                   )}
                 >
                   <View
