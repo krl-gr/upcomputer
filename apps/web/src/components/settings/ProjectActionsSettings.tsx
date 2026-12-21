@@ -43,7 +43,9 @@ import {
 } from "./settingsLayout";
 import { useSettingsScope } from "./SettingsScopeContext";
 import {
+  blocksAnotherSetupAction,
   listedProjectActions,
+  listedProjectActionsDiffer,
   showsSetupActionsOnly,
 } from "../../projectSetupActions/setupActionsOnly";
 
@@ -61,13 +63,10 @@ export function ProjectActionsSettings() {
   const scripts = target?.settings.defaultProjectScripts ?? [];
   const setupOnly = showsSetupActionsOnly();
   const listedScripts = listedProjectActions(scripts, setupOnly);
-  // Only one setup action runs; saving another would quietly turn this one into a hidden manual action.
-  const hasSetupActionOnly = setupOnly && listedScripts.length > 0;
+  const targetScripts = targets.map((candidate) => candidate.settings.defaultProjectScripts);
+  const hasSetupActionOnly = blocksAnotherSetupAction(targetScripts, setupOnly);
   const keybindings = representativeConfig?.keybindings ?? DEFAULT_RESOLVED_KEYBINDINGS;
-  const mixed = targets.some(
-    (candidate) =>
-      JSON.stringify(candidate.settings.defaultProjectScripts) !== JSON.stringify(scripts),
-  );
+  const mixed = listedProjectActionsDiffer(targetScripts, scripts, setupOnly);
   const canWriteSettings = useScopedSettingsWriteAllowed();
   const [request, setRequest] = useState<ProjectScriptEditorRequest | null>(null);
   const { saving, persist, submit } = useProjectScriptSettings(
@@ -210,7 +209,11 @@ export function ProjectActionsSettings() {
       {mixed ? (
         <SettingsRow
           title={gt`Different actions across checkouts`}
-          description={gt`Narrow the selection above to one checkout to edit its list. Adding an action here adds it to every selected checkout.`}
+          description={
+            setupOnly
+              ? gt`Narrow the selection above to one checkout to edit its setup action.`
+              : gt`Narrow the selection above to one checkout to edit its list. Adding an action here adds it to every selected checkout.`
+          }
         />
       ) : (
         <ProjectActionsList
@@ -234,7 +237,9 @@ export function ProjectActionsSettings() {
         description={
           setupOnly
             ? hasSetupActionOnly
-              ? gt`Only one setup action runs. Edit the one above to change it.`
+              ? mixed
+                ? gt`Only one setup action runs.`
+                : gt`Only one setup action runs. Edit the one above to change it.`
               : gt`Runs in each new worktree when it is created.`
             : isEnvironmentScope
               ? gt`Runs in each project's checkout or worktree, with an optional shortcut.`

@@ -1,7 +1,11 @@
 import type { ProjectScript } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { listedProjectActions } from "../projectSetupActions/setupActionsOnly";
+import {
+  blocksAnotherSetupAction,
+  listedProjectActions,
+  listedProjectActionsDiffer,
+} from "../projectSetupActions/setupActionsOnly";
 import {
   displayedEnvironmentIdentificationMode,
   withoutHiddenVersionPill,
@@ -49,5 +53,27 @@ describe("settings rows our product cannot act on", () => {
     const manual = script("dev", false);
     expect(listedProjectActions([manual, setup], true)).toEqual([setup]);
     expect(listedProjectActions([manual, setup], false)).toEqual([manual, setup]);
+  });
+
+  it("blocks a second setup action and compares only setup actions across checkouts", () => {
+    const script = (id: string, runOnWorktreeCreate: boolean): ProjectScript => ({
+      id,
+      name: id,
+      command: id,
+      icon: "play",
+      runOnWorktreeCreate,
+    });
+    const setup = script("install", true);
+    const manual = script("dev", false);
+    // Checkout A has the setup action, checkout B (the representative) has none.
+    const withSetup = [setup];
+    const without: ProjectScript[] = [];
+    expect(blocksAnotherSetupAction([without, withSetup], true)).toBe(true);
+    expect(blocksAnotherSetupAction([without, without], true)).toBe(false);
+    expect(blocksAnotherSetupAction([withSetup], false)).toBe(false);
+    expect(listedProjectActionsDiffer([without, withSetup], without, true)).toBe(true);
+    // Checkouts that differ only in hidden manual actions share their setup action.
+    expect(listedProjectActionsDiffer([[setup, manual], withSetup], withSetup, true)).toBe(false);
+    expect(listedProjectActionsDiffer([[setup, manual], withSetup], withSetup, false)).toBe(true);
   });
 });

@@ -18,3 +18,29 @@ export function listedProjectActions(
 ): ReadonlyArray<ProjectScript> {
   return setupOnly ? scripts.filter((script) => script.runOnWorktreeCreate) : scripts;
 }
+
+/** Whether the selected checkouts list different actions. Hidden manual actions do not count. */
+export function listedProjectActionsDiffer(
+  targetScripts: ReadonlyArray<ReadonlyArray<ProjectScript>>,
+  scripts: ReadonlyArray<ProjectScript>,
+  setupOnly: boolean,
+): boolean {
+  const listed = JSON.stringify(listedProjectActions(scripts, setupOnly));
+  return targetScripts.some(
+    (candidate) => JSON.stringify(listedProjectActions(candidate, setupOnly)) !== listed,
+  );
+}
+
+/*
+ * The server runs only the first setup action, and saving another demotes every
+ * existing one to a hidden manual action in each selected checkout. So adding is
+ * blocked while any selected checkout already has one.
+ */
+export function blocksAnotherSetupAction(
+  targetScripts: ReadonlyArray<ReadonlyArray<ProjectScript>>,
+  setupOnly: boolean,
+): boolean {
+  return (
+    setupOnly && targetScripts.some((candidate) => listedProjectActions(candidate, true).length > 0)
+  );
+}
