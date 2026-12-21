@@ -1,6 +1,12 @@
 ---
 /** What else is in the app, as cards with a small sketch each. */
 import { botColors, botShapes } from "../../data/botCatalog";
+import { agents } from "../../data/agents";
+import AgentPicker from "./bento/AgentPicker.astro";
+import LocalSearch from "./bento/LocalSearch.astro";
+import PhoneCapture from "./bento/PhoneCapture.astro";
+
+const agentNames = `${agents.map((agent) => agent.name).join(", ")}, Muse Code, fx, or any agent that speaks ACP.`;
 
 const bot = (shapeId: string, colorId: string, key: string) => {
   const shape = botShapes.find((item) => item.id === shapeId)!;
@@ -52,12 +58,12 @@ const planner = [
       ))}
     </ul>
   </article>
-
   <article class="card">
     <div class="copy">
       <h3>Every chat stays on your computer</h3>
       <p>One local database, not tied to any provider. Any agent you connect can search it, summarize it, or turn it into something new.</p>
     </div>
+    <div class="sketch"><LocalSearch /></div>
   </article>
 
   <article class="card">
@@ -65,6 +71,7 @@ const planner = [
       <h3>Any agent, your subscription</h3>
       <p>Each agent runs on the plan you already pay for. No new plan, no lock-in.</p>
     </div>
+    <div class="sketch"><AgentPicker /><p class="more">{agentNames}</p></div>
   </article>
 
   <article class="card">
@@ -72,8 +79,10 @@ const planner = [
       <h3>Phone apps in beta</h3>
       <p>The iPhone and Android apps are in beta. <a href="/download">See all downloads</a></p>
     </div>
+    <div class="sketch foot" aria-hidden="true"><PhoneCapture /></div>
   </article>
 </div>
+
 
 <style>
   .bento {
@@ -87,7 +96,8 @@ const planner = [
     display: flex;
     flex-direction: column;
     gap: 24px;
-    padding: clamp(22px, 2.6vw, 32px);
+    --pad: clamp(22px, 2.6vw, 32px);
+    padding: var(--pad);
     border-radius: 20px;
     background: var(--bg-soft);
     overflow: hidden;
@@ -126,6 +136,7 @@ const planner = [
   .sketch {
     margin-top: auto;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
 
@@ -180,6 +191,20 @@ const planner = [
     color: var(--fg-muted);
   }
 
+  .more {
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--fg-faint);
+    text-wrap: pretty;
+  }
+
+  /* The phone runs past the card's bottom edge, which cuts it. */
+  .foot {
+    justify-items: center;
+    margin-bottom: calc(var(--pad) * -1);
+  }
+
   [data-tone="green"] {
     --tone: #16a37b;
   }
@@ -192,6 +217,7 @@ const planner = [
     --tone: #9353e0;
   }
 
+
   @media (max-width: 980px) {
     .card,
     .card:nth-child(2) {
@@ -201,17 +227,12 @@ const planner = [
     .card.is-wide {
       grid-column: span 6;
     }
-
-    .card:last-child {
-      grid-column: span 6;
-    }
   }
 
   @media (max-width: 640px) {
     .card,
     .card:nth-child(2),
-    .card.is-wide,
-    .card:last-child {
+    .card.is-wide {
       grid-column: span 6;
     }
 

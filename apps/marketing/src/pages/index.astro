@@ -7,9 +7,7 @@
 import AppDemo from "../components/home/AppDemo.astro";
 import Bento from "../components/home/Bento.astro";
 import Closing from "../components/home/Closing.astro";
-import Harnesses from "../components/home/Harnesses.astro";
 import HeroCopy from "../components/home/HeroCopy.astro";
-import HowItWorks from "../components/home/HowItWorks.astro";
 import Meadow from "../components/home/Meadow.astro";
 import XPosts from "../components/home/XPosts.astro";
 import HomeLayout from "../layouts/HomeLayout.astro";
@@ -28,20 +26,6 @@ import { SOFTWARE_APPLICATION_STRUCTURED_DATA } from "../lib/site";
         <Meadow eager sizes="(max-width: 1316px) 100vw, 1252px" />
         <div class="stage-inner"><AppDemo /></div>
       </div>
-    </div>
-  </section>
-
-  <section class="home-section is-tight">
-    <div class="home-container"><Harnesses /></div>
-  </section>
-
-  <section class="home-section">
-    <div class="home-container">
-      <header class="head">
-        <h2 class="home-h2">Stop treating threads as tasks.</h2>
-        <p class="home-lead">Your job is a clear vision of what to build. Every task takes the same path.</p>
-      </header>
-      <HowItWorks />
     </div>
   </section>
 
@@ -90,14 +74,6 @@ import { SOFTWARE_APPLICATION_STRUCTURED_DATA } from "../lib/site";
     flex-direction: column;
     gap: 14px;
     margin-bottom: clamp(28px, 4vw, 48px);
-  }
-
-  .head .home-lead {
-    max-width: 560px;
-  }
-
-  .is-tight {
-    padding-top: clamp(48px, 6vw, 80px);
   }
 
   @media (max-width: 720px) {
