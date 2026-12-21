@@ -33,6 +33,7 @@ import {
 import {
   publishBotChatTabActions,
   publishBotChatTabs,
+  BOT_CHAT_TOP_BAR_HEIGHT,
   setBotChatPanelOpen,
   type BotChatTabs,
 } from "../bots/chat/botChatChrome";
@@ -371,8 +372,9 @@ export function ThreadSidePanel(props: {
             />
           </View>
         ) : current?.task ? (
-          // A task's page has no title row: its own title scrolls under the status bar.
-          <BotChatTopFade cover={insets.top} />
+          // A task's page has no title row: its own title scrolls under the status bar, into the
+          // chat's own fade on Android, which its title sits just below at rest.
+          <BotChatTopFade cover={insets.top + TASK_FADE_EXTRA} />
         ) : null}
         <ComposerEdge composerHeight={chatLayer.composerHeight} />
       </View>
@@ -452,6 +454,8 @@ const TOP_ROW_EDGE = 16;
 const TOP_ROW_HEIGHT = (Platform.OS === "android" ? 48 : 44) + TOP_ROW_GAP + 8;
 /** A task's page below the status bar, where the other views' title row is. */
 const TASK_TOP_GAP = 8;
+/** How much further than the status bar a task's top fade reaches: the chat's bot pill row. */
+const TASK_FADE_EXTRA = Platform.OS === "android" ? BOT_CHAT_TOP_BAR_HEIGHT : 0;
 
 /** Views whose lists inset themselves on Android too, so they scroll under the controls there. */
 const SCROLLS_UNDER_CONTROLS = new Set<SidePanelTabId>(["tasks", "files", "diff", "terminal"]);

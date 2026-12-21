@@ -1,5 +1,5 @@
 import { use } from "react";
-import { View, type ViewStyle } from "react-native";
+import { Platform, View, type ViewStyle } from "react-native";
 import Animated, { type AnimatedStyle } from "react-native-reanimated";
 
 import { themeColorWithAlpha } from "../../../lib/mobileTheme";
@@ -43,12 +43,23 @@ const EDGE_STOPS: ReadonlyArray<Stop> = [
 const BOTTOM_STOPS = [...EDGE_STOPS].reverse().map(([at, alpha]): Stop => [1 - at, alpha]);
 
 /**
+ * Light text through a dark fade reads far brighter than dark text through a light one at the
+ * same alpha, so on Android's dark screens the edge under the composer and the tab row leaves
+ * about half as much of the content showing, still never solid.
+ */
+const DARK_BOTTOM_STOPS = BOTTOM_STOPS.map(([at, alpha]): Stop => [
+  at,
+  Math.min(0.93, Math.round((1 - (1 - alpha) ** 2) * 100) / 100),
+]);
+
+/**
  * The soft edge content scrolls into under the composer and the bar, which float over it: clear
  * where the content is, softened toward the bottom edge. The caller animates its bottom and its
  * height, `BOT_CHAT_FADE_SHARE` of the composer's.
  */
 export function BotChatBottomFade(props: { readonly style: AnimatedStyle<ViewStyle> }) {
-  const fade = useScreenFade(BOTTOM_STOPS);
+  const dark = useAppearancePreferences().themeAppearance === "dark";
+  const fade = useScreenFade(Platform.OS === "android" && dark ? DARK_BOTTOM_STOPS : BOTTOM_STOPS);
   return (
     <Animated.View
       pointerEvents="none"
