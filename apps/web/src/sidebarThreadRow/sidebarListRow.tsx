@@ -24,10 +24,18 @@ export const SIDEBAR_LIST_ROW = cn(
 export const SIDEBAR_LIST_ROW_ACTIVE = "bg-sidebar-row-active text-sidebar-foreground";
 export const SIDEBAR_LIST_ROW_REST = "text-sidebar-foreground hover:bg-sidebar-row-hover";
 
-/** The title: one tone for every row, as V1; statuses show only through the status label. */
-export function sidebarListRowTitleClassName(isActive: boolean) {
+/**
+ * The title: one tone for every row, as V1; statuses show only through the status label. A title
+ * beside a spacer keeps its natural width, and a wrapping one takes up to two lines.
+ */
+export function sidebarListRowTitleClassName(
+  isActive: boolean,
+  options: { readonly stretches?: boolean; readonly wraps?: boolean } = {},
+) {
   return cn(
-    "min-w-0 flex-1 truncate text-sm",
+    "min-w-0 text-sm",
+    options.stretches === false ? "max-w-max min-w-12 basis-0 grow-[100]" : "flex-1",
+    options.wraps ? "line-clamp-2 break-words whitespace-normal" : "truncate",
     isActive ? "text-foreground" : cn(SIDEBAR_ROW_TEXT, "group-hover/sidebar-row:text-foreground"),
   );
 }

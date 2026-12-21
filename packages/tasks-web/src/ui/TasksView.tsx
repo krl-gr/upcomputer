@@ -312,7 +312,7 @@ function DetailTitleHeading(props: {
       disabled={props.disabled}
       aria-label={gt`Task title`}
       placeholder={gt`Task title…`}
-      className="field-sizing-content mb-2 block w-full resize-none overflow-hidden rounded-md bg-transparent px-2 py-0.5 text-xl font-semibold leading-snug text-foreground outline-none transition-colors placeholder:text-muted-foreground hover:bg-accent/50 focus:bg-accent/50 focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-60"
+      className="field-sizing-content mb-2 block w-full resize-none overflow-hidden border-0 bg-transparent px-2 py-0.5 text-xl font-semibold leading-snug text-foreground shadow-none outline-none placeholder:text-muted-foreground disabled:opacity-60"
       onFocus={() => {
         cancelledRef.current = false;
         setDraft({ kind: "editing", text: value, dirty: false });

@@ -1,4 +1,5 @@
 import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts";
+import { DEFAULT_STORED_SIDEBAR_ROW_LAYOUT } from "@t3tools/shared/sidebarRowLayout";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
@@ -27,6 +28,32 @@ const lineKeys = (root: Element, line: string) =>
   );
 
 describe("SidebarRowLayoutRow with pull requests and Issues off", () => {
+  it("starts the compact list from its one-line row", async () => {
+    await page.viewport(1280, 900);
+    await using screen = await render(<SidebarRowLayoutRow />);
+    await userEvent.click(screen.getByRole("button", { name: "Customize" }));
+    const dialog = page.getByRole("dialog", { name: "Sidebar thread rows" });
+    await expect.element(dialog).toBeVisible();
+    expect(lineKeys(dialog.element(), "top")).toEqual(["projectIcon", "title", "time"]);
+    expect(lineKeys(dialog.element(), "bottom")).toEqual([]);
+    expect(lineKeys(dialog.element(), "hidden")).toEqual([
+      "projectName",
+      "environment",
+      "branch",
+      "terminals",
+      "subagents",
+      "agents",
+    ]);
+    await expect
+      .element(
+        dialog.getByText("A thread's status, such as Working or Done, shows before its title."),
+      )
+      .toBeVisible();
+    expect(
+      screen.getByRole("button", { name: "Reset sidebar thread rows to default" }).query(),
+    ).toBeNull();
+  });
+
   it("leaves their items out, keeps their saved place, and shows them once turned on", async () => {
     await page.viewport(1280, 900);
     await using _restore = {
@@ -38,6 +65,8 @@ describe("SidebarRowLayoutRow with pull requests and Issues off", () => {
         });
       },
     };
+    // Upstream's card, saved: its bottom line holds the items of both features.
+    await updateClientSettings({ sidebarRowLayout: { ...DEFAULT_STORED_SIDEBAR_ROW_LAYOUT } });
     await using screen = await render(<SidebarRowLayoutRow />);
     await userEvent.click(screen.getByRole("button", { name: "Customize" }));
     const dialog = page.getByRole("dialog", { name: "Sidebar thread rows" });
