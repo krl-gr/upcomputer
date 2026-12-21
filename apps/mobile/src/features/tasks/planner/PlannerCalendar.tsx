@@ -12,15 +12,7 @@ import {
 } from "@t3tools/tasks-client/planner/time";
 import type { TaskScheduleEntry } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react-native";
-import {
-  memo,
-  useEffect,
-  useEffectEvent,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentRef,
-} from "react";
+import { memo, useEffect, useEffectEvent, useRef, useState, type ComponentRef } from "react";
 import { Animated, Pressable, View } from "react-native";
 import { Gesture, GestureDetector, ScrollView } from "react-native-gesture-handler";
 
@@ -42,6 +34,11 @@ const LIFT_MS = 300;
 export interface CalendarDropTarget {
   readonly date: DateKey;
   readonly startTime: string;
+}
+
+function sameTarget(a: CalendarDropTarget | null, b: CalendarDropTarget | null) {
+  if (a === null || b === null) return a === b;
+  return a.date === b.date && a.startTime === b.startTime;
 }
 
 function minuteOfDay() {
@@ -141,9 +138,7 @@ export function WeekCalendar(props: {
   };
   const show = (target: CalendarDropTarget | null) => {
     if (drag.current) drag.current.target = target;
-    setPreview((current) =>
-      current?.date === target?.date && current?.startTime === target?.startTime ? current : target,
-    );
+    setPreview((current) => (sameTarget(current, target) ? current : target));
   };
   const follow = () => {
     const current = drag.current;
@@ -513,21 +508,19 @@ const CalendarEntry = memo(function CalendarEntry(props: {
     if (!cancelled && from && from.duration !== item.duration)
       props.onResizeEntry(entry, from.duration);
   });
-  // The worklets plugin copies what these callbacks close over when the gesture is built, so
-  // they read the live props through the effect events above.
-  const dragGesture = useMemo(
-    () =>
-      // oxlint-disable-next-line react/capitalized-calls -- Gesture.Pan is a gesture factory, not a React component.
-      Gesture.Pan()
-        .enabled(movable)
-        .activateAfterLongPress(LIFT_MS)
-        .shouldCancelWhenOutside(false)
-        .runOnJS(true)
-        .onStart((event) => start(event))
-        .onUpdate((event) => move(event.absoluteX, event.absoluteY))
-        .onFinalize((_event, success) => end(!success)),
-    [movable],
-  );
+  // Built once, so a re-render mid-drag never swaps the gesture under the finger. The worklets
+  // plugin copies what the callbacks close over, so they read live props through effect events.
+  const [dragGestures] = useState(() => ({
+    movable: Gesture.Pan()
+      .activateAfterLongPress(LIFT_MS)
+      .shouldCancelWhenOutside(false)
+      .runOnJS(true)
+      .onStart((event) => start(event))
+      .onUpdate((event) => move(event.absoluteX, event.absoluteY))
+      .onFinalize((_event, success) => end(!success)),
+    fixed: Gesture.Pan().enabled(false),
+  }));
+  const dragGesture = movable ? dragGestures.movable : dragGestures.fixed;
   const [resizeGesture] = useState(() =>
     Gesture.Pan()
       .activeOffsetY([-3, 3])
