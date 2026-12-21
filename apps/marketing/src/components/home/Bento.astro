@@ -1,6 +1,7 @@
 ---
 /** What else is in the app, as cards with a small sketch each. */
 import { botColors, botShapes } from "../../data/botCatalog";
+import LocalMachines from "./LocalMachines.astro";
 
 const bot = (shapeId: string, colorId: string, key: string) => {
   const shape = botShapes.find((item) => item.id === shapeId)!;
@@ -21,6 +22,17 @@ const planner = [
   { title: "Team standup", time: "9:30 AM · 45m", tone: "blue" },
   { title: "Deep work: onboarding", time: "1:30 PM · 120m", tone: "blue" },
   { title: "Spanish practice", time: "9:30 PM · 20m", tone: "purple" },
+];
+
+const agents = [
+  { name: "Claude Code", icon: "/harnesses/claude-ai-icon.svg" },
+  { name: "Codex", icon: "/harnesses/openai_dark.svg" },
+  { name: "Cursor", icon: "/harnesses/cursor_light.svg" },
+  { name: "Antigravity", icon: "/harnesses/antigravity.png" },
+  { name: "OpenCode", icon: "/harnesses/opencode-dark.svg" },
+  { name: "Kiro", icon: "/harnesses/kiro.svg" },
+  { name: "Grok Build", icon: "/harnesses/grok-dark.svg" },
+  { name: "Pi", icon: "/harnesses/pi.svg" },
 ];
 ---
 
@@ -58,6 +70,7 @@ const planner = [
       <h3>Every chat stays on your computer</h3>
       <p>One local database, not tied to any provider. Any agent you connect can search it, summarize it, or turn it into something new.</p>
     </div>
+    <div class="sketch machines"><LocalMachines /></div>
   </article>
 
   <article class="card">
@@ -65,12 +78,26 @@ const planner = [
       <h3>Any agent, your subscription</h3>
       <p>Each agent runs on the plan you already pay for. No new plan, no lock-in.</p>
     </div>
+    <div class="sketch">
+      <ul class="agents">
+        {agents.map((item) => (
+          <li><span class="tile"><img src={item.icon} alt="" width="26" height="26" loading="lazy" /></span>{item.name}</li>
+        ))}
+      </ul>
+      <p class="agents-more">Also Muse Code, fx, or any agent that speaks ACP.</p>
+    </div>
   </article>
 
   <article class="card">
     <div class="copy">
       <h3>Phone apps in beta</h3>
       <p>The iPhone and Android apps are in beta. <a href="/download">See all downloads</a></p>
+    </div>
+    <div class="sketch phone" aria-hidden="true">
+      <picture>
+        <source srcset="/phone/tasks-dark.webp" media="(prefers-color-scheme: dark)" />
+        <img src="/phone/tasks-light.webp" alt="" width="640" height="796" loading="lazy" />
+      </picture>
     </div>
   </article>
 </div>
@@ -180,6 +207,102 @@ const planner = [
     color: var(--fg-muted);
   }
 
+  .machines {
+    padding-top: 4px;
+  }
+
+  .agents {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px 6px;
+  }
+
+  .agents li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .tile {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 15px;
+    background: #1b1b1a;
+  }
+
+  .tile img {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+  }
+
+  .agents-more {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--fg-muted);
+    text-align: center;
+  }
+
+  /* The phone stands on the card's bottom edge, which crops it. */
+  .phone {
+    justify-items: center;
+    margin-bottom: calc(clamp(22px, 2.6vw, 32px) * -1);
+  }
+
+  .phone picture {
+    position: relative;
+    width: min(100%, 268px);
+    height: 300px;
+    padding: 7px 7px 0;
+    border-radius: 42px 42px 0 0;
+    background: #1b1b1a;
+    box-shadow:
+      0 0 0 1px var(--line-strong),
+      0 18px 40px -18px rgba(20, 20, 19, 0.35);
+    overflow: hidden;
+  }
+
+  .phone picture::after {
+    content: "";
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    width: 74px;
+    height: 21px;
+    border-radius: 999px;
+    background: #1b1b1a;
+    transform: translateX(-50%);
+  }
+
+  .phone img {
+    width: 100%;
+    height: auto;
+    border-radius: 35px 35px 0 0;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .tile {
+      background: #2a2a28;
+    }
+
+    .phone picture {
+      background: #2e2e2b;
+    }
+
+    .phone picture::after {
+      background: #000;
+    }
+  }
+
   [data-tone="green"] {
     --tone: #16a37b;
   }
@@ -192,6 +315,13 @@ const planner = [
     --tone: #9353e0;
   }
 
+  /* Three narrow cards in a row: keep the agent names apart. */
+  @media (min-width: 981px) and (max-width: 1180px) {
+    .agents li {
+      font-size: 12px;
+    }
+  }
+
   @media (max-width: 980px) {
     .card,
     .card:nth-child(2) {
@@ -201,17 +331,12 @@ const planner = [
     .card.is-wide {
       grid-column: span 6;
     }
-
-    .card:last-child {
-      grid-column: span 6;
-    }
   }
 
   @media (max-width: 640px) {
     .card,
     .card:nth-child(2),
-    .card.is-wide,
-    .card:last-child {
+    .card.is-wide {
       grid-column: span 6;
     }
 
