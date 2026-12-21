@@ -103,6 +103,15 @@ export function PlannerTaskSchedule(props: {
               const editable = props.canEdit && !entry.id.startsWith("pending-entry-");
               const timing = entryTimingLabel(entry, locale, gt);
               const date = formatEntryDate(entry.date, locale);
+              const statusControl = (
+                <RowControl
+                  outlined
+                  picker
+                  label={statusTitles[entry.status]}
+                  accessibilityLabel={gt`Status, ${{ status: statusTitles[entry.status] }}`}
+                  disabled={!editable}
+                />
+              );
               return (
                 <View key={entry.id} className="gap-2 px-4 py-3">
                   <View className="flex-row items-center gap-2">
@@ -119,27 +128,26 @@ export function PlannerTaskSchedule(props: {
                         onPress={() => setSheet({ kind: "date", entry })}
                       />
                     </View>
-                    <Menu
-                      title={gt`Status`}
-                      actions={(["open", "done", "skipped"] as const).map((status) => ({
-                        id: status,
-                        title: statusTitles[status],
-                        state: status === entry.status ? ("on" as const) : ("off" as const),
-                      }))}
-                      onPressAction={({ nativeEvent }) => {
-                        const status = nativeEvent.event as TaskScheduleEntryStatus;
-                        if (status !== entry.status)
-                          void store.updateEntry({ id: entry.id as TaskScheduleEntryId, status });
-                      }}
-                    >
-                      <RowControl
-                        outlined
-                        picker
-                        label={statusTitles[entry.status]}
-                        accessibilityLabel={gt`Status, ${{ status: statusTitles[entry.status] }}`}
-                        disabled={!editable}
-                      />
-                    </Menu>
+                    {/* iOS opens a native menu even over a disabled trigger, so a read-only one has none. */}
+                    {editable ? (
+                      <Menu
+                        title={gt`Status`}
+                        actions={(["open", "done", "skipped"] as const).map((status) => ({
+                          id: status,
+                          title: statusTitles[status],
+                          state: status === entry.status ? ("on" as const) : ("off" as const),
+                        }))}
+                        onPressAction={({ nativeEvent }) => {
+                          const status = nativeEvent.event as TaskScheduleEntryStatus;
+                          if (status !== entry.status)
+                            void store.updateEntry({ id: entry.id as TaskScheduleEntryId, status });
+                        }}
+                      >
+                        {statusControl}
+                      </Menu>
+                    ) : (
+                      statusControl
+                    )}
                   </View>
                   <View className="flex-row items-center gap-2">
                     <View className="min-w-0 flex-1 flex-row">
