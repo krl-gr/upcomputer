@@ -4,31 +4,48 @@ import type {
 } from "@t3tools/client-runtime/state/shell";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { resolveThreadProjectIconStack } from "@t3tools/client-runtime/thread-project-icons";
+import type { SidebarRowLayout } from "@t3tools/client-runtime/thread-row-layout";
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
-import { AuthOrchestrationOperateScope, type ProjectId } from "@t3tools/contracts";
+import {
+  AuthOrchestrationOperateScope,
+  type EnvironmentMachineKind,
+  type ProjectId,
+} from "@t3tools/contracts";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
-import { useNavigation } from "@react-navigation/native";
-import { useGT, useMessages } from "gt-react-native";
+import { StackActions, useNavigation } from "@react-navigation/native";
+import { part, plural, useGT, useMessages } from "gt-react-native";
 import { memo, useState, type ComponentProps } from "react";
 import { useWindowDimensions, View } from "react-native";
 import type { SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable";
 
-import * as Dialog from "../../../components/ui/Dialog";
+import { ProjectFavicon } from "../../../components/ProjectFavicon";
+import { providerInstanceNameLabel } from "../../../components/ProviderIcon";
 import { AppText as Text } from "../../../components/ui/AppText";
+import * as Dialog from "../../../components/ui/Dialog";
 import { Menu } from "../../../components/ui/Menu";
 import { RowPressable } from "../../../components/ui/RowPressable";
+import { useControlTheme } from "../../../components/ui/useControlTheme";
 import { cn } from "../../../lib/cn";
-import { scopedProjectKey } from "../../../lib/scopedEntities";
 import { copyTextWithHaptic } from "../../../lib/copyTextWithHaptic";
 import { copyThreadReference } from "../../../lib/copyThreadReference";
-import { useControlTheme } from "../../../components/ui/useControlTheme";
+import { scopedProjectKey } from "../../../lib/scopedEntities";
 import { useEnvironmentScope } from "../../../state/session";
+import type { ThreadListProvider } from "../../../state/thread-list-environments";
+import {
+  resolveThreadPrBadgeAction,
+  type ThreadPrPresentation,
+} from "../../../state/thread-pr-presentation";
 import { threadEnvironment } from "../../../state/threads";
 import { useAtomCommand } from "../../../state/use-atom-command";
+import { useThreadPr } from "../../../state/use-thread-pr";
 import { openSettings } from "../../settings/settings-navigation";
+import { ThreadRunCountNumbers, useThreadRunCounts } from "../../tasks/ThreadRunCounts";
 import { CustomSnoozeSheet } from "../../threads/CustomSnoozeSheet";
+import { useThreadRowMetrics, type ThreadRowItemContent } from "../../threads/thread-list-items";
 import { selectedThreadRowColors } from "../../threads/thread-list-row-appearance";
+import type { ThreadRowProviderInstance } from "../../threads/thread-provider-instance";
 import {
+  resolveThreadListProviderStack,
   resolveThreadListSnoozeMenuSelection,
   resolveThreadListSnoozePresets,
 } from "../../threads/threadList";
@@ -37,15 +54,15 @@ import {
   turnThreadIntoProject,
 } from "../../threads/turnThreadIntoProject";
 import { useCanShareWithGuest } from "../../threads/useCanShareWithGuest";
-import { ProjectFavicon } from "../../../components/ProjectFavicon";
-import { ThreadRunCountNumbers, useThreadRunCounts } from "../../tasks/ThreadRunCounts";
 import { useSwipeRowDormant } from "../swipe-row-activation";
 import { ThreadSwipeable } from "../thread-swipe-actions";
 import { threadCanArchive } from "../threadArchive";
 import { NoProjectIcon } from "./NoProjectIcon";
+import { SidebarRowLines } from "./SidebarRowLines";
+import { sidebarRowLayoutHasItem } from "./sidebarRowLayout";
+import { useSelectedRowColor, useSidebarSurface } from "./sidebarSurface";
 import { sidebarThreadMenuActions } from "./sidebarThreadMenu";
 import { sidebarThreadStatusWord } from "./sidebarThreadStatus";
-import { useSelectedRowColor, useSidebarSurface } from "./sidebarSurface";
 
 export interface SidebarThreadRowActions {
   readonly onSelect: (thread: EnvironmentThreadShell) => void;
@@ -62,19 +79,274 @@ export interface SidebarThreadRowActions {
   readonly onFilterProject: (thread: EnvironmentThreadShell | null) => void;
 }
 
-const PROJECT_ICON_SIZE = 22;
+export interface SidebarThreadRowSurfaceProps {
+  readonly thread: EnvironmentThreadShell;
+  readonly project: EnvironmentProject | null;
+  readonly projectByKey: ReadonlyMap<string, EnvironmentProject>;
+  readonly projectIconFallbacks?: ReadonlyArray<EnvironmentProject> | undefined;
+  readonly scratchWorkspaceRoot: string | undefined;
+  readonly rowLayout: SidebarRowLayout;
+  readonly timeLabel: string;
+  readonly runCounts: ReturnType<typeof useThreadRunCounts>;
+  readonly snoozed: boolean;
+  readonly projectFiltered: boolean;
+  readonly selected: boolean;
+  readonly providers: ReadonlyArray<ThreadListProvider> | undefined;
+  readonly providerInstance: ThreadRowProviderInstance | null;
+  readonly environmentLabel: string | null;
+  readonly environmentMachine: EnvironmentMachineKind | undefined;
+  readonly pr: ThreadPrPresentation | null;
+  readonly onOpenPullRequests?: (() => void) | undefined;
+  readonly onOpenIssues?: (() => void) | undefined;
+  readonly accessibilityHint?: string | undefined;
+  readonly track?: ComponentProps<typeof RowPressable>["track"];
+  readonly onPress: () => void;
+}
 
 /**
- * A thread as one line of the desktop sidebar: its project icons, the status word, the title,
- * and its run counts or the time. Swiping shows Archive and Delete; a long press opens the
- * desktop's thread menu.
+ * The visual card of a phone thread row, shared by the live Chats list (`SidebarThreadRow`) and
+ * Settings › Thread rows (`SidebarThreadRowPreview`) so the preview can never drift from real rows.
+ */
+export function SidebarThreadRowSurface(props: SidebarThreadRowSurfaceProps) {
+  const gt = useGT();
+  const m = useMessages();
+  const metrics = useThreadRowMetrics();
+  const { colors } = useControlTheme();
+  const sidebar = useSidebarSurface();
+  const selectedColor = useSelectedRowColor();
+  const { thread } = props;
+
+  const status = sidebarThreadStatusWord(thread);
+  const statusLabel = status ? m(status.label) : null;
+  const projectIcons = props.projectFiltered
+    ? null
+    : resolveThreadProjectIconStack({
+        thread,
+        ownProject: props.project,
+        projectById: (projectId) =>
+          props.projectByKey.get(scopedProjectKey(thread.environmentId, projectId as ProjectId)),
+        isScratchProject: (candidate) => isScratchProject(candidate, props.scratchWorkspaceRoot),
+      });
+  const hasProjectIcon =
+    projectIcons !== null &&
+    (projectIcons.showScratchIcon || projectIcons.visibleProjects.length > 0);
+  const projectName =
+    props.project && !isScratchProject(props.project, props.scratchWorkspaceRoot)
+      ? props.project.title
+      : null;
+
+  const provider = props.providers?.find(
+    (candidate) =>
+      candidate.instanceId ===
+      (thread.runtime?.providerInstanceId ?? thread.modelSelection.instanceId),
+  );
+  const providerStack = resolveThreadListProviderStack(thread, props.providers);
+  const providerIconUrl = provider?.iconUrl;
+  const providerNameLabel = props.providerInstance
+    ? providerInstanceNameLabel({
+        provider: props.providerInstance.driverKind,
+        iconUrl: providerIconUrl,
+        displayName: props.providerInstance.displayName,
+        showBadge: props.providerInstance.showBadge,
+      })
+    : null;
+
+  const firstIssue = thread.issues?.[0];
+  const issueCount = thread.issues?.length ?? 0;
+  const issueBadgeLabel =
+    issueCount === 1 && firstIssue
+      ? gt`Open issue ${{ key: firstIssue.displayKey }}`
+      : issueCount > 1
+        ? gt`${plural(
+            { count: issueCount },
+            {
+              one: part`${{ count: issueCount }} linked issue`,
+              other: part`${{ count: issueCount }} linked issues`,
+            },
+          )}`
+        : null;
+  const prBadgeLabel = props.pr ? resolveThreadPrBadgeAction(props.pr, m).accessibilityLabel : null;
+
+  const foreground = props.selected
+    ? selectedThreadRowColors.foregroundClassName
+    : "text-foreground";
+  const muted = props.selected
+    ? selectedThreadRowColors.mutedForegroundClassName
+    : "text-foreground-tertiary";
+  const iconTone = props.selected
+    ? selectedThreadRowColors.mutedIconTintClassName
+    : "accent-foreground-tertiary";
+  const providerSurfaceColor = props.selected
+    ? (selectedColor ?? colors["--color-thread-selected"])
+    : colors[sidebar ? "--color-drawer" : "--color-screen"];
+
+  const itemContent: ThreadRowItemContent = {
+    environmentId: thread.environmentId,
+    title: thread.title,
+    titleClassName: cn("text-base", foreground),
+    project: props.project,
+    projectIconFallbacks: props.projectIconFallbacks,
+    branch: thread.branch,
+    isWorktree: Boolean(thread.worktreePath?.trim()),
+    issues: thread.issues,
+    issueAction:
+      props.onOpenIssues && issueBadgeLabel
+        ? { label: issueBadgeLabel, onPress: props.onOpenIssues }
+        : null,
+    pr: props.pr,
+    pullRequestAction:
+      props.onOpenPullRequests && prBadgeLabel
+        ? { label: prBadgeLabel, onPress: props.onOpenPullRequests }
+        : null,
+    environmentLabel: props.environmentLabel,
+    environmentMachine: props.environmentMachine,
+    agents: props.providerInstance
+      ? {
+          instance: props.providerInstance,
+          iconUrl: providerIconUrl,
+          nameLabel: providerNameLabel,
+          earlier: providerStack.slice(0, -1),
+        }
+      : null,
+    subagents: thread.runningSubagentCount ?? 0,
+    timeLabel: props.timeLabel,
+    metrics,
+    tone: {
+      text: muted,
+      icon: iconTone,
+      mutedIcon: "accent-foreground-muted",
+      time: muted,
+      providerSurfaceColor,
+    },
+  };
+
+  const hasRunCounts = props.runCounts.length > 0 && !props.snoozed;
+  const accessibilityActions = [
+    ...(props.onOpenPullRequests && prBadgeLabel
+      ? [{ name: "openPullRequests", label: prBadgeLabel }]
+      : []),
+    ...(props.onOpenIssues && issueBadgeLabel
+      ? [{ name: "openIssues", label: issueBadgeLabel }]
+      : []),
+  ];
+
+  return (
+    <RowPressable
+      interactionClassName={sidebar ? "bg-thread-hover" : "bg-row-hover"}
+      interactionOpacity={props.selected ? 0 : 1}
+      className={
+        sidebar
+          ? cn("mx-2 rounded-xl", !props.selected && "bg-drawer")
+          : props.selected
+            ? cn(!selectedColor && "bg-thread-selected")
+            : "bg-screen"
+      }
+      style={props.selected && selectedColor ? { backgroundColor: selectedColor } : undefined}
+      accessibilityRole="button"
+      accessibilityState={{ selected: props.selected }}
+      accessibilityLabel={[
+        statusLabel,
+        thread.title,
+        hasRunCounts
+          ? gt`Runs: ${{ counts: props.runCounts.map((count) => `${count.label} ${count.count}`).join(", ") }}`
+          : props.timeLabel,
+      ]
+        .filter(Boolean)
+        .join(", ")}
+      accessibilityHint={props.accessibilityHint}
+      accessibilityActions={accessibilityActions.length > 0 ? accessibilityActions : undefined}
+      onAccessibilityAction={
+        accessibilityActions.length > 0
+          ? (event) => {
+              if (event.nativeEvent.actionName === "openPullRequests") {
+                props.onOpenPullRequests?.();
+              }
+              if (event.nativeEvent.actionName === "openIssues") {
+                props.onOpenIssues?.();
+              }
+            }
+          : undefined
+      }
+      track={props.track}
+      onPress={props.onPress}
+    >
+      <SidebarRowLines
+        layout={props.rowLayout}
+        sidebar={Boolean(sidebar)}
+        selected={props.selected}
+        foregroundClassName={foreground}
+        mutedClassName={muted}
+        title={thread.title}
+        titleDimmed={thread.titleRegeneration != null}
+        statusWord={
+          status && statusLabel ? { label: statusLabel, className: status.className } : null
+        }
+        hasProjectIcon={hasProjectIcon}
+        projectIconCount={
+          projectIcons === null || projectIcons.showScratchIcon
+            ? 1
+            : projectIcons.visibleProjects.length
+        }
+        renderProjectIcon={(size) =>
+          projectIcons === null ? null : projectIcons.showScratchIcon ? (
+            <NoProjectIcon size={size} />
+          ) : projectIcons.visibleProjects.length > 0 ? (
+            <View className="flex-row items-center gap-0.5" accessibilityElementsHidden>
+              {projectIcons.visibleProjects.map((project) => (
+                <ProjectFavicon
+                  key={project.id}
+                  environmentId={project.environmentId}
+                  faviconPath={project.faviconPath}
+                  projectIcon={project.projectIcon}
+                  size={size}
+                  projectTitle={project.title}
+                  workspaceRoot={project.workspaceRoot}
+                  fallbackProjects={
+                    project.id === props.project?.id ? (props.projectIconFallbacks ?? []) : []
+                  }
+                />
+              ))}
+            </View>
+          ) : null
+        }
+        projectName={projectName}
+        hasTime={hasRunCounts || props.timeLabel.length > 0}
+        renderTime={(onTitleLine) =>
+          hasRunCounts ? (
+            <ThreadRunCountNumbers
+              counts={props.runCounts}
+              colorClassName={props.selected ? foreground : undefined}
+              textClassName={onTitleLine ? "text-base" : "text-xs"}
+            />
+          ) : (
+            <Text className={cn(onTitleLine ? "text-base" : "text-xs", "tabular-nums", muted)}>
+              {props.timeLabel}
+            </Text>
+          )
+        }
+        itemContent={itemContent}
+      />
+    </RowPressable>
+  );
+}
+
+/**
+ * A thread row of the Chats list: rendered from `rowLayout` (by default one clean line with
+ * project icons, inline status word, title, and run counts or time). Swiping shows Archive and
+ * Delete; a long press opens the desktop's thread menu.
  */
 export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
   readonly thread: EnvironmentThreadShell;
   readonly project: EnvironmentProject | null;
   /** Resolves the desktop's leading icons: the thread's own project, then those it links. */
   readonly projectByKey: ReadonlyMap<string, EnvironmentProject>;
+  readonly projectIconFallbacks?: ReadonlyArray<EnvironmentProject> | undefined;
   readonly scratchWorkspaceRoot: string | undefined;
+  readonly rowLayout: SidebarRowLayout;
+  readonly providers: ReadonlyArray<ThreadListProvider> | undefined;
+  readonly providerInstance: ThreadRowProviderInstance | null;
+  readonly environmentLabel: string | null;
+  readonly environmentMachine?: EnvironmentMachineKind | undefined;
   readonly timeLabel: string;
   readonly snoozed: boolean;
   readonly snoozeWakeLabel: string | undefined;
@@ -89,6 +361,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
   readonly selected: boolean;
   readonly fullSwipeWidth: number | undefined;
   readonly actions: SidebarThreadRowActions;
+  readonly onOpenPullRequests: (thread: EnvironmentThreadShell, pr: ThreadPrPresentation) => void;
   readonly onSwipeableWillOpen: (methods: SwipeableMethods) => void;
   readonly onSwipeableClose: (methods: SwipeableMethods) => void;
   readonly simultaneousSwipeGesture?: ComponentProps<typeof ThreadSwipeable>["simultaneousWith"];
@@ -100,28 +373,36 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
   const { width: windowWidth } = useWindowDimensions();
   const { colors } = useControlTheme();
   const sidebar = useSidebarSurface();
-  const selectedColor = useSelectedRowColor();
   const { thread, actions } = props;
   const runCounts = useThreadRunCounts(thread.environmentId, thread.id);
+  const showsPr = sidebarRowLayoutHasItem(props.rowLayout, "pullRequest");
+  const pr = useThreadPr(showsPr ? thread : null);
   const dormant = useSwipeRowDormant(props.activationKey);
   const canOperate = useEnvironmentScope(thread.environmentId, AuthOrchestrationOperateScope);
   const canShareWithGuest = useCanShareWithGuest(thread.environmentId);
   const markUnread = useAtomCommand(threadEnvironment.markUnread, { reportFailure: false });
   const [customSnoozeOpen, setCustomSnoozeOpen] = useState(false);
-  const status = sidebarThreadStatusWord(thread);
-  // Resolved here, not by the list, so the memo above still skips rows whose inputs are unchanged.
-  const projectIcons = props.projectFiltered
-    ? null
-    : resolveThreadProjectIconStack({
-        thread,
-        ownProject: props.project,
-        projectById: (projectId) =>
-          props.projectByKey.get(scopedProjectKey(thread.environmentId, projectId as ProjectId)),
-        isScratchProject: (candidate) => isScratchProject(candidate, props.scratchWorkspaceRoot),
-      });
-  const statusLabel = status ? m(status.label) : null;
   const timeLabel =
     props.snoozed && props.snoozeWakeLabel ? m(props.snoozeWakeLabel) : m(props.timeLabel);
+
+  const firstIssue = thread.issues?.[0];
+  const issueCount = thread.issues?.length ?? 0;
+  const handleOpenIssues = () => {
+    if (issueCount === 1 && firstIssue) {
+      navigation.dispatch(
+        StackActions.push("Issue", {
+          environmentId: String(thread.environmentId),
+          projectId: String(firstIssue.projectId),
+          tracker: firstIssue.tracker,
+          host: firstIssue.host,
+          scope: firstIssue.scope,
+          issueKey: firstIssue.key,
+        }),
+      );
+      return;
+    }
+    actions.onSelect(thread);
+  };
 
   // The list puts its minute on a row only while the thread can snooze.
   const now = props.snoozePresetMinute;
@@ -231,88 +512,33 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
       );
   };
 
-  const foreground = props.selected
-    ? selectedThreadRowColors.foregroundClassName
-    : "text-foreground";
-  const muted = props.selected
-    ? selectedThreadRowColors.mutedForegroundClassName
-    : "text-foreground-tertiary";
   const row = (close: () => void) => (
-    <RowPressable
-      interactionClassName={sidebar ? "bg-thread-hover" : "bg-row-hover"}
-      interactionOpacity={props.selected ? 0 : 1}
-      className={
-        sidebar
-          ? cn("mx-2 rounded-xl", !props.selected && "bg-drawer")
-          : props.selected
-            ? cn(!selectedColor && "bg-thread-selected")
-            : "bg-screen"
-      }
-      style={props.selected && selectedColor ? { backgroundColor: selectedColor } : undefined}
-      accessibilityRole="button"
-      accessibilityState={{ selected: props.selected }}
-      accessibilityLabel={[
-        statusLabel,
-        thread.title,
-        runCounts.length > 0 && !props.snoozed
-          ? gt`Runs: ${{ counts: runCounts.map((count) => `${count.label} ${count.count}`).join(", ") }}`
-          : timeLabel,
-      ]
-        .filter(Boolean)
-        .join(", ")}
+    <SidebarThreadRowSurface
+      thread={thread}
+      project={props.project}
+      projectByKey={props.projectByKey}
+      projectIconFallbacks={props.projectIconFallbacks}
+      scratchWorkspaceRoot={props.scratchWorkspaceRoot}
+      rowLayout={props.rowLayout}
+      timeLabel={timeLabel}
+      runCounts={runCounts}
+      snoozed={props.snoozed}
+      projectFiltered={props.projectFiltered}
+      selected={props.selected}
+      providers={props.providers}
+      providerInstance={props.providerInstance}
+      environmentLabel={props.environmentLabel}
+      environmentMachine={props.environmentMachine}
+      pr={pr}
+      onOpenPullRequests={pr ? () => props.onOpenPullRequests(thread, pr) : undefined}
+      onOpenIssues={issueCount > 0 ? handleOpenIssues : undefined}
       accessibilityHint={canOperate ? gt`Opens the thread. Swipe left to archive.` : undefined}
       track="sidebar.thread"
       onPress={() => {
         close();
         actions.onSelect(thread);
       }}
-    >
-      <View
-        className={cn("min-h-[48px] flex-row items-center gap-3 py-2.5", sidebar ? "px-3" : "px-5")}
-      >
-        {projectIcons === null ? null : projectIcons.showScratchIcon ? (
-          <NoProjectIcon size={PROJECT_ICON_SIZE} />
-        ) : projectIcons.visibleProjects.length > 0 ? (
-          <View className="flex-row items-center gap-0.5" accessibilityElementsHidden>
-            {projectIcons.visibleProjects.map((project) => (
-              <ProjectFavicon
-                key={project.id}
-                environmentId={project.environmentId}
-                faviconPath={project.faviconPath}
-                projectIcon={project.projectIcon}
-                size={PROJECT_ICON_SIZE}
-                projectTitle={project.title}
-                workspaceRoot={project.workspaceRoot}
-              />
-            ))}
-          </View>
-        ) : null}
-        <Text className="min-w-0 flex-1 text-base" numberOfLines={1}>
-          {statusLabel ? (
-            <Text className={cn("text-base", props.selected ? foreground : status?.className)}>
-              {`${statusLabel}  `}
-            </Text>
-          ) : null}
-          <Text
-            className={cn(
-              "text-base",
-              foreground,
-              thread.titleRegeneration != null && "opacity-55",
-            )}
-          >
-            {thread.title}
-          </Text>
-        </Text>
-        {runCounts.length > 0 && !props.snoozed ? (
-          <ThreadRunCountNumbers
-            counts={runCounts}
-            colorClassName={props.selected ? foreground : undefined}
-          />
-        ) : (
-          <Text className={cn("text-base tabular-nums", muted)}>{timeLabel}</Text>
-        )}
-      </View>
-    </RowPressable>
+    />
   );
 
   if (!canOperate) return row(() => undefined);

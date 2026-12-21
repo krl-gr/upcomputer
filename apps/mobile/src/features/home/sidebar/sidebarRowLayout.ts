@@ -1,0 +1,122 @@
+import type {
+  SidebarRowItemId,
+  SidebarRowLayout,
+  SidebarRowLine,
+  SidebarRowToken,
+} from "@t3tools/client-runtime/thread-row-layout";
+import type { DefaultStoredSidebarRowLayout } from "@t3tools/shared/sidebarRowLayout";
+
+const LINES: ReadonlyArray<SidebarRowLine> = ["top", "middle", "bottom", "hidden"];
+const VISIBLE_LINES = ["top", "middle", "bottom"] as const;
+
+/**
+ * Up.computer's phone card layout: one clean row with project icon, truncated title (with inline
+ * status word), and time or run counts. Every other item starts hidden until the user drags it in.
+ */
+export const PHONE_DEFAULT_STORED_LAYOUT: DefaultStoredSidebarRowLayout = {
+  top: ["projectIcon", "title:truncate", "time"],
+  middle: [],
+  bottom: [],
+  hidden: [
+    "projectName",
+    "environment:wide",
+    "branch:wide",
+    "terminals",
+    "subagents",
+    "pullRequest",
+    "issues",
+    "agents",
+  ],
+};
+
+/** True when `id` sits on any visible line (`top`, `middle`, or `bottom`). */
+export function sidebarRowLayoutHasItem(layout: SidebarRowLayout, id: SidebarRowItemId): boolean {
+  return VISIBLE_LINES.some((line) => layout[line].some((token) => token.id === id));
+}
+
+export interface EnvironmentCapabilitiesSnapshot {
+  readonly environment: {
+    readonly capabilities: {
+      readonly pullRequests?: boolean;
+      readonly issues?: boolean;
+    };
+  };
+}
+
+/**
+ * Row items whose feature is off on the phone, so the layout editor and cards leave them out.
+ * Running terminals are never tracked on mobile; Pull requests and Linked issues drop out when
+ * hidden in Navigation tabs or unsupported by every connected computer.
+ */
+export function phoneSidebarRowItemsOff(input: {
+  readonly hiddenNavigationTabs: ReadonlyArray<string>;
+  readonly serverConfigs: Iterable<EnvironmentCapabilitiesSnapshot>;
+}): ReadonlySet<SidebarRowItemId> {
+  const off = new Set<SidebarRowItemId>(["terminals"]);
+  const configs = [...input.serverConfigs];
+  const hasConnected = configs.length > 0;
+  if (
+    input.hiddenNavigationTabs.includes("pullRequests") ||
+    (hasConnected &&
+      configs.every((config) => config.environment.capabilities.pullRequests !== true))
+  ) {
+    off.add("pullRequest");
+  }
+  if (
+    input.hiddenNavigationTabs.includes("issues") ||
+    (hasConnected && configs.every((config) => config.environment.capabilities.issues !== true))
+  ) {
+    off.add("issues");
+  }
+  return off;
+}
+
+/** The layout as the editor and cards see it: every line without items of features that are off. */
+export function withoutSidebarRowItems(
+  layout: SidebarRowLayout,
+  ids: ReadonlySet<SidebarRowItemId>,
+): SidebarRowLayout {
+  if (ids.size === 0) return layout;
+  const keep = (tokens: ReadonlyArray<SidebarRowToken>) =>
+    tokens.filter((token) => !ids.has(token.id));
+  return {
+    top: keep(layout.top),
+    middle: keep(layout.middle),
+    bottom: keep(layout.bottom),
+    hidden: keep(layout.hidden),
+    keepLines: layout.keepLines,
+  };
+}
+
+/**
+ * Puts the items an edited view left out back where `saved` had them: on their saved line, right
+ * after the item they followed there, so turning a feature back on shows its item where it was.
+ * Spacers are never restored, since the editor removes a spacer moved to Hidden.
+ */
+export function withSidebarRowItemsRestored(
+  edited: SidebarRowLayout,
+  saved: SidebarRowLayout,
+): SidebarRowLayout {
+  const present = new Set(LINES.flatMap((line) => edited[line].map((token) => token.key)));
+  const missing = (token: SidebarRowToken) => token.id !== "spacer" && !present.has(token.key);
+  if (!LINES.some((line) => saved[line].some(missing))) return edited;
+  const restoreLine = (line: SidebarRowLine) => {
+    const tokens = [...edited[line]];
+    saved[line].forEach((token, index) => {
+      if (!missing(token)) return;
+      const before = saved[line]
+        .slice(0, index)
+        .findLast((candidate) => tokens.some((placed) => placed.key === candidate.key));
+      const at = before ? tokens.findIndex((placed) => placed.key === before.key) + 1 : 0;
+      tokens.splice(at, 0, token);
+    });
+    return tokens;
+  };
+  return {
+    top: restoreLine("top"),
+    middle: restoreLine("middle"),
+    bottom: restoreLine("bottom"),
+    hidden: restoreLine("hidden"),
+    keepLines: edited.keepLines,
+  };
+}

@@ -2,6 +2,7 @@ import type {
   EnvironmentProject,
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
+import type { SidebarRowLayout } from "@t3tools/client-runtime/thread-row-layout";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
 import { canBecomeBotChat } from "@t3tools/tasks-client/bots/bots";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
@@ -18,14 +19,17 @@ import { relativeTime } from "../../../lib/time";
 import type { PendingNewTask } from "../../../state/pending-new-tasks-model";
 import { useServerConfigs } from "../../../state/entities";
 import { threadListEnvironmentsAtom } from "../../../state/presentation";
+import type { ThreadPrPresentation } from "../../../state/thread-pr-presentation";
 import type { WorkspaceEnvironment } from "../../../state/workspaceModel";
 import { chatsBotEnvironmentIds, useBotSections } from "../../bots/botsData";
+import type { ThreadRowProviderInstance } from "../../threads/thread-provider-instance";
 import type { ThreadListRowItem } from "../../threads/threadList";
 import type { HomeListFilterMenuEnvironment } from "../home-list-filter-menu";
 import { sortHomeProjectScopes, type HomeProjectScope } from "../homeThreadList";
 import { ChatsSidebarGroups } from "./ChatsSidebarGroups";
 import { SidebarDraftRow } from "./SidebarDraftRow";
 import { SidebarGroupHeader } from "./SidebarGroupHeader";
+import { SidebarPendingRow } from "./SidebarPendingRow";
 import { SidebarThreadRow, type SidebarThreadRowActions } from "./SidebarThreadRow";
 import { toggleSidebarGroup, useSidebarGroupsOpen } from "./sidebarGroupsOpen";
 import { sidebarListItems, type SidebarListItem } from "./sidebarListItems";
@@ -64,13 +68,23 @@ export interface ChatsSidebarListInput {
   readonly items: ReadonlyArray<ThreadListRowItem>;
   /** HomeScreen's empty-list title, for the open Threads group when nothing is listed. */
   readonly emptyThreadsHint: string;
+  readonly rowLayout: SidebarRowLayout;
   readonly projectScopes: ReadonlyArray<HomeProjectScope>;
   readonly projectByKey: ReadonlyMap<string, EnvironmentProject>;
+  readonly projectIconFallbacksByKey: ReadonlyMap<string, ReadonlyArray<EnvironmentProject>>;
+  readonly environmentLabelsById: ReadonlyMap<EnvironmentId, string>;
+  readonly resolveProviderInstance: (
+    thread: EnvironmentThreadShell,
+  ) => ThreadRowProviderInstance | null;
   readonly scopedProjectGroup: HomeProjectScope | null;
   readonly selectedThreadKey: string | null;
   /** The pending task open in the new task composer, as Home's pending rows mark it. */
   readonly selectedPendingKey: string | null;
   readonly onSelectThread: SidebarThreadRowActions["onSelect"];
+  readonly onOpenThreadPullRequests: (
+    thread: EnvironmentThreadShell,
+    pr: ThreadPrPresentation,
+  ) => void;
   readonly swipe: Pick<
     RowProps,
     "fullSwipeWidth" | "onSwipeableClose" | "onSwipeableWillOpen" | "simultaneousSwipeGesture"
@@ -164,22 +178,62 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
         </View>
       );
     }
-    if (item.type === "list-pending" && item.pendingTask.kind === "draft") {
-      const draft = item.pendingTask;
-      const project = projectOf(draft.environmentId, draft.projectId);
+    if (item.type === "list-pending") {
+      const pendingTask = item.pendingTask;
+      const scopeKey = scopedProjectKey(pendingTask.environmentId, pendingTask.projectId);
+      const project = projectOf(pendingTask.environmentId, pendingTask.projectId);
+      const scratch =
+        project !== null &&
+        isScratchProject(
+          project,
+          serverConfigs.get(pendingTask.environmentId)?.scratchWorkspaceRoot,
+        );
+      const environmentLabel =
+        input.environmentLabelsById.size > 1
+          ? (input.environmentLabelsById.get(pendingTask.environmentId) ?? null)
+          : null;
+      const environmentMachine = environmentsState.machineByEnvironmentId.get(
+        pendingTask.environmentId,
+      );
+      if (pendingTask.kind === "draft") {
+        return (
+          <SidebarDraftRow
+            draft={pendingTask}
+            rowLayout={input.rowLayout}
+            project={project}
+            projectIconFallbacks={input.projectIconFallbacksByKey.get(scopeKey)}
+            scratch={scratch}
+            environmentLabel={environmentLabel}
+            environmentMachine={environmentMachine}
+            timeLabel={relativeTime(pendingTask.createdAt, undefined, messages)}
+            projectFiltered={input.scopedProjectGroup !== null}
+            selected={pendingTask.key === input.selectedPendingKey}
+            onSelect={home.onSelectPendingTask}
+            onDiscard={home.onDeletePendingTask}
+            {...input.swipe}
+            activationKey={item.key}
+          />
+        );
+      }
       return (
-        <SidebarDraftRow
-          draft={draft}
+        <SidebarPendingRow
+          pendingTask={pendingTask}
+          rowLayout={input.rowLayout}
           project={project}
-          scratch={
-            project !== null &&
-            isScratchProject(project, serverConfigs.get(draft.environmentId)?.scratchWorkspaceRoot)
-          }
-          timeLabel={relativeTime(draft.createdAt, undefined, messages)}
+          projectIconFallbacks={input.projectIconFallbacksByKey.get(scopeKey)}
+          scratch={scratch}
+          environmentLabel={environmentLabel}
+          environmentMachine={environmentMachine}
+          timeLabel={relativeTime(pendingTask.createdAt, undefined, messages)}
           projectFiltered={input.scopedProjectGroup !== null}
-          selected={draft.key === input.selectedPendingKey}
+          selected={
+            pendingTask.key === input.selectedPendingKey ||
+            scopedThreadKey(pendingTask.environmentId, pendingTask.message.threadId) ===
+              input.selectedThreadKey
+          }
+          showPendingDivider={item.showPendingDivider}
           onSelect={home.onSelectPendingTask}
-          onDiscard={home.onDeletePendingTask}
+          onDelete={home.onDeletePendingTask}
           {...input.swipe}
           activationKey={item.key}
         />
@@ -187,13 +241,24 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
     }
     if (item.type !== "list-thread") return null;
     const thread = item.item.thread;
+    const scopeKey = scopedProjectKey(thread.environmentId, thread.projectId);
     const bots = botsByEnvironment.get(thread.environmentId);
     return (
       <SidebarThreadRow
         thread={thread}
         project={projectOf(thread.environmentId, thread.projectId)}
         projectByKey={input.projectByKey}
+        projectIconFallbacks={input.projectIconFallbacksByKey.get(scopeKey)}
         scratchWorkspaceRoot={serverConfigs.get(thread.environmentId)?.scratchWorkspaceRoot}
+        rowLayout={input.rowLayout}
+        providers={environmentsState.providersByEnvironmentId.get(thread.environmentId)}
+        providerInstance={input.resolveProviderInstance(thread)}
+        environmentLabel={
+          input.environmentLabelsById.size > 1
+            ? (input.environmentLabelsById.get(thread.environmentId) ?? null)
+            : null
+        }
+        environmentMachine={environmentsState.machineByEnvironmentId.get(thread.environmentId)}
         // The desktop's row always shows the time, even beside a status word.
         timeLabel={relativeTime(
           thread.latestUserMessageAt ?? thread.updatedAt,
@@ -213,6 +278,7 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
         projectFiltered={input.scopedProjectGroup !== null}
         selected={scopedThreadKey(thread.environmentId, thread.id) === input.selectedThreadKey}
         actions={actions}
+        onOpenPullRequests={input.onOpenThreadPullRequests}
         {...input.swipe}
         activationKey={item.key}
       />

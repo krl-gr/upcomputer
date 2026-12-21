@@ -40,6 +40,8 @@ export function ThreadRunCountNumbers(props: {
   readonly counts: ReturnType<typeof useThreadRunCounts>;
   /** One colour for every number, such as a selected row's. */
   readonly colorClassName?: string;
+  /** Defaults to `text-base` on the title line; metadata lines pass `text-xs`. */
+  readonly textClassName?: string;
 }) {
   return (
     <View className="shrink-0 flex-row items-center gap-1.5">
@@ -47,7 +49,8 @@ export function ThreadRunCountNumbers(props: {
         <Text
           key={count.label}
           className={cn(
-            "text-base font-t3-medium tabular-nums",
+            props.textClassName ?? "text-base",
+            "font-t3-medium tabular-nums",
             props.colorClassName ?? count.text,
           )}
         >

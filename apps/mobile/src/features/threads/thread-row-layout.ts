@@ -1,14 +1,15 @@
 import { useAtomValue } from "@effect/atom-react";
-import {
-  MOBILE_DEFAULT_STORED_LAYOUT,
-  resolveSidebarRowLayout,
-  withoutSidebarRowItem,
-} from "@t3tools/client-runtime/thread-row-layout";
+import { resolveSidebarRowLayout } from "@t3tools/client-runtime/thread-row-layout";
 import { DEFAULT_THREAD_SWIPES } from "@t3tools/client-runtime/state/thread-list";
 import { AsyncResult } from "effect/reactivity";
 import { useMemo } from "react";
 
 import { mobilePreferencesAtom } from "../../state/preferences";
+import { PHONE_DEFAULT_STORED_LAYOUT } from "../home/sidebar/sidebarRowLayout";
+import {
+  usePhoneSidebarRowItemsOff,
+  withoutSidebarRowItems,
+} from "../home/sidebar/sidebarRowLayoutFeatures";
 
 const EMPTY_LAYOUT = {};
 
@@ -19,14 +20,14 @@ export function useThreadRowLayout() {
       ? (preferences.value.threadRowLayout ?? EMPTY_LAYOUT)
       : EMPTY_LAYOUT,
   );
-  // The thread list does not track terminals, so the item never takes a line here.
+  const itemsOff = usePhoneSidebarRowItemsOff();
   return useMemo(
     () =>
-      withoutSidebarRowItem(
-        resolveSidebarRowLayout(stored, MOBILE_DEFAULT_STORED_LAYOUT),
-        "terminals",
+      withoutSidebarRowItems(
+        resolveSidebarRowLayout(stored, PHONE_DEFAULT_STORED_LAYOUT),
+        itemsOff,
       ),
-    [stored],
+    [stored, itemsOff],
   );
 }
 

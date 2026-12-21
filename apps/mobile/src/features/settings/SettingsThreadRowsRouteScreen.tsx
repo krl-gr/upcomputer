@@ -9,7 +9,6 @@ import { SettingsRow } from "./components/SettingsRow";
 import { useAtomValue } from "@effect/atom-react";
 import { resolveThreadActivityTimestamp } from "@t3tools/client-runtime/state/thread-sort";
 import {
-  MOBILE_DEFAULT_STORED_LAYOUT,
   SIDEBAR_ROW_ITEMS,
   findSidebarRowToken,
   insertSidebarRowSpacer,
@@ -21,7 +20,6 @@ import {
   sidebarRowItemForms,
   sidebarRowLayoutEditedAt,
   storedSidebarRowLayout,
-  withoutSidebarRowItem,
   type SidebarRowItemForm,
   type SidebarRowLayout,
   type SidebarRowToken,
@@ -51,12 +49,18 @@ import type { ThreadListProvider } from "../../state/thread-list-environments";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useSavedRemoteConnections } from "../../state/use-remote-environment-registry";
 import {
-  ThreadListRow,
   threadRowItemNode,
   useThreadRowMetrics,
   type ThreadRowItemContent,
 } from "../threads/thread-list-items";
 import { resolveThreadProviderInstance } from "../threads/thread-provider-instance";
+import { PHONE_DEFAULT_STORED_LAYOUT } from "../home/sidebar/sidebarRowLayout";
+import {
+  usePhoneSidebarRowItemsOff,
+  withSidebarRowItemsRestored,
+  withoutSidebarRowItems,
+} from "../home/sidebar/sidebarRowLayoutFeatures";
+import { SidebarThreadRowPreview } from "../home/sidebar/SidebarThreadRowPreview";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { SettingsSection } from "./components/SettingsSection";
 import { ThreadRowLayoutLanes } from "./ThreadRowLayoutLanes";
@@ -74,9 +78,6 @@ const FALLBACK_PROVIDER: ThreadListProvider = {
   iconUrl: undefined,
 };
 const FALLBACK_PROVIDERS: ReadonlyArray<ThreadListProvider> = [FALLBACK_PROVIDER];
-
-const noop = () => {};
-const noopAsync = async () => false;
 
 /** Sample item content for the lane chips and the item-form sheet. */
 function useSampleChipContent(): ThreadRowItemContent {
@@ -270,24 +271,29 @@ export function SettingsThreadRowsRouteScreen() {
       choices: THREAD_SWIPE_ACTIONS.filter((id) => id !== swipes.full),
     },
   ] as const;
-  const layout = resolveSidebarRowLayout(
+  const itemsOff = usePhoneSidebarRowItemsOff();
+  const savedLayout = resolveSidebarRowLayout(
     AsyncResult.isSuccess(preferences) ? (preferences.value.threadRowLayout ?? {}) : {},
-    MOBILE_DEFAULT_STORED_LAYOUT,
+    PHONE_DEFAULT_STORED_LAYOUT,
   );
-  // The thread list does not track terminals, so the preview leaves them out as the list does.
-  const rowLayout = withoutSidebarRowItem(layout, "terminals");
+  const layout = withoutSidebarRowItems(savedLayout, itemsOff);
   // Each edit reads the newest saved layout, so quick changes never undo one another.
   const edit = (change: (current: SidebarRowLayout) => SidebarRowLayout) => {
     void save({
-      transform: (current) => ({
-        threadRowLayout: storedSidebarRowLayout(
-          change(
-            resolveSidebarRowLayout(current.threadRowLayout ?? {}, MOBILE_DEFAULT_STORED_LAYOUT),
+      transform: (current) => {
+        const saved = resolveSidebarRowLayout(
+          current.threadRowLayout ?? {},
+          PHONE_DEFAULT_STORED_LAYOUT,
+        );
+        const visible = withoutSidebarRowItems(saved, itemsOff);
+        return {
+          threadRowLayout: storedSidebarRowLayout(
+            withSidebarRowItemsRestored(change(visible), saved),
+            PHONE_DEFAULT_STORED_LAYOUT,
           ),
-          MOBILE_DEFAULT_STORED_LAYOUT,
-        ),
-        threadRowLayoutSetAt: editedAt(current),
-      }),
+          threadRowLayoutSetAt: editedAt(current),
+        };
+      },
     });
   };
   const sameHeight = layout.keepLines.length > 0;
@@ -370,62 +376,31 @@ export function SettingsThreadRowsRouteScreen() {
               style={{ maxHeight: 320 }}
               showsVerticalScrollIndicator
             >
-              {samples.map((sample, index) => (
-                <ThreadListRow
+              {samples.map((sample) => (
+                <SidebarThreadRowPreview
                   key={sample.thread.id}
-                  preview
                   thread={sample.thread}
-                  variant="card"
-                  pinned={sample.pinned}
-                  wokeAt={sample.wokeAt}
+                  project={sample.project}
+                  rowLayout={layout}
                   timeLabel={relativeTime(
-                    resolveThreadActivityTimestamp(sample.thread) ?? sample.thread.createdAt,
+                    sample.thread.latestUserMessageAt ??
+                      resolveThreadActivityTimestamp(sample.thread) ??
+                      sample.thread.createdAt,
                     previewNow,
                     m,
                   )}
-                  snoozePresetMinute={undefined}
-                  resolvedSnoozePresets={undefined}
-                  project={sample.project}
-                  projectIconFallbacks={undefined}
                   providers={previewProviders}
                   providerInstance={resolveThreadProviderInstance(previewProviders, sample.thread)}
                   environmentLabel={
                     showsEnvironments ? (sample.remote ? remoteLabel : localLabel) : null
                   }
                   environmentMachine={showsEnvironments && sample.remote ? "laptop" : localMachine}
-                  rowLayout={rowLayout}
                   selected={sample.thread.id === selectedId}
-                  showTrailingDivider={index < samples.length - 1}
-                  onSelectThread={(selectedThread) =>
+                  onPress={() =>
                     setSelectedId((current) =>
-                      current === selectedThread.id ? null : selectedThread.id,
+                      current === sample.thread.id ? null : sample.thread.id,
                     )
                   }
-                  onOpenThreadPullRequests={noop}
-                  onDeleteThread={noop}
-                  onNewThreadOnBranch={noop}
-                  onRenameThread={noop}
-                  onRegenerateThreadTitle={noop}
-                  onSettleThread={noopAsync}
-                  onSnoozeThread={noop}
-                  onUnsnoozeThread={noop}
-                  onUnsettleThread={noop}
-                  onArchiveThread={noop}
-                  onPinThread={noop}
-                  onUnpinThread={noop}
-                  onSetThreadAutoSettle={noop}
-                  settlementSupported={false}
-                  snoozeSupported={false}
-                  snoozePresets={undefined}
-                  pinningSupported={false}
-                  autoSettleOptOutSupported={false}
-                  titleRegenerationSupported={false}
-                  canOperateThread={false}
-                  triageOnly={false}
-                  canShareWithGuest={false}
-                  canMoveThreads={false}
-                  onSwipeableWillOpen={noop}
-                  onSwipeableClose={noop}
                 />
               ))}
             </ScrollView>
@@ -453,7 +428,7 @@ export function SettingsThreadRowsRouteScreen() {
               </Text>
             </Pressable>
           }
-          footer={gt`Touch and hold an item to drag it to another line, or to Hidden to hide it. Tap the title, Branch or Environment to change how it shows. A thread's status, such as Working or Done, shows in place of its time. With the time hidden, the status stays at the end of the top line.`}
+          footer={gt`Touch and hold an item to drag it to another line, or to Hidden to hide it. Tap the title, Branch or Environment to change how it shows.`}
         >
           <ThreadRowLayoutLanes
             layout={layout}
@@ -490,7 +465,7 @@ export function SettingsThreadRowsRouteScreen() {
             label={gt`Reset to default`}
             tone="text"
             fullWidth
-            disabled={!ready || isDefaultSidebarRowLayout(layout, MOBILE_DEFAULT_STORED_LAYOUT)}
+            disabled={!ready || isDefaultSidebarRowLayout(savedLayout, PHONE_DEFAULT_STORED_LAYOUT)}
             onPress={() => {
               void save({
                 transform: (current) => ({
