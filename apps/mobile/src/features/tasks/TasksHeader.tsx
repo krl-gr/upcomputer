@@ -14,25 +14,15 @@ import { useControlTheme } from "../../components/ui/useControlTheme";
 import { BotChatTabActionsContext } from "../bots/chat/botChatPanelContext";
 import { TasksAppBar } from "./TasksAppBar";
 import { trackedPress } from "../observability/uiAnalytics";
-import {
-  HIDDEN_TASKS_VIEWS,
-  updateTasksPreferences,
-  useTasksPreferences,
-  type TasksView,
-} from "./tasksPreferences";
+import { updateTasksPreferences, useTasksPreferences, type TasksView } from "./tasksPreferences";
 
 const TOOLBAR_MENU_TYPES = { menu: Toolbar.Menu, action: Toolbar.MenuAction };
 
-/** The four views, in the desktop's names. */
-const ALL_TASKS_VIEWS: ReadonlyArray<{ readonly view: TasksView; readonly title: string }> = [
+/** The views, in the desktop's names. The person's own tasks and routines are the Planner. */
+export const TASKS_VIEWS: ReadonlyArray<{ readonly view: TasksView; readonly title: string }> = [
   { view: "workers", title: msg("Tasks") },
   { view: "automations", title: msg("Automations") },
-  { view: "mine", title: msg("My tasks") },
-  { view: "routines", title: msg("My routines") },
 ];
-export const TASKS_VIEWS = ALL_TASKS_VIEWS.filter(
-  (entry) => !HIDDEN_TASKS_VIEWS.includes(entry.view),
-);
 
 /** The chosen view's name, for the native header title like every other tab's. */
 export function useTasksHeaderTitle() {

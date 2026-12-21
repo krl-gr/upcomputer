@@ -6,7 +6,6 @@ import {
   type DateKey,
 } from "@t3tools/tasks-client/planner/dates";
 import type { PlannerTask } from "@t3tools/tasks-client/planner/pendingOps";
-import type { PlannerKind } from "@t3tools/tasks-client/planner/plannerStore";
 import {
   PERSON_DONE_STATUS,
   type TaskScheduleEntry,
@@ -15,9 +14,7 @@ import {
 
 import { projectAutoMonogram } from "../../../lib/projectIcon";
 
-export function plannerKindOf(view: "mine" | "routines"): PlannerKind {
-  return view === "routines" ? "routine" : "task";
-}
+export { snapStackedWeek, type StackedWeek } from "@t3tools/tasks-client/planner/stackedWeek";
 
 /** The days the week shows from its first one. */
 export function plannerDays(start: DateKey, dayCount: number): readonly DateKey[] {
@@ -99,4 +96,22 @@ export function plannerGate(input: {
   if (input.access === "unavailable" || input.planner === "unavailable") return "unavailable";
   if (input.access !== "enabled" || input.planner !== "enabled") return "checking";
   return "ready";
+}
+
+/** An IANA zone as people read it: "America/New_York" is "America/New York". */
+export function timeZoneLabel(zone: string): string {
+  return zone.replaceAll("_", " ");
+}
+
+/** The zones whose name holds every word of the query, in any order and case. */
+export function matchingTimeZones(zones: readonly string[], query: string): readonly string[] {
+  const words = query
+    .toLowerCase()
+    .split(/[\s/_]+/)
+    .filter(Boolean);
+  if (words.length === 0) return zones;
+  return zones.filter((zone) => {
+    const name = timeZoneLabel(zone).toLowerCase();
+    return words.every((word) => name.includes(word));
+  });
 }

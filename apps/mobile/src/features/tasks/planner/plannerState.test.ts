@@ -4,6 +4,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   dayEntries,
+  matchingTimeZones,
   plannerGate,
   plannerProjectColor,
   steppedWeekStart,
@@ -88,5 +89,17 @@ describe("planner gate", () => {
     expect(gate({ planner: "unavailable" })).toBe("unavailable");
     expect(gate({ access: "loading", planner: null })).toBe("checking");
     expect(gate({})).toBe("ready");
+  });
+});
+
+describe("planner time zone search", () => {
+  const zones = ["America/New_York", "America/Los_Angeles", "Asia/Dubai", "Europe/London"];
+
+  it("matches every word of the query in the zone's name, in any case and order", () => {
+    expect(matchingTimeZones(zones, "")).toEqual(zones);
+    expect(matchingTimeZones(zones, "new york")).toEqual(["America/New_York"]);
+    expect(matchingTimeZones(zones, "YORK america")).toEqual(["America/New_York"]);
+    expect(matchingTimeZones(zones, "america/los_")).toEqual(["America/Los_Angeles"]);
+    expect(matchingTimeZones(zones, "paris")).toEqual([]);
   });
 });

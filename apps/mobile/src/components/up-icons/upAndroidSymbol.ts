@@ -46,6 +46,7 @@ const UP_ICON_BY_SF_SYMBOL = {
   "circle.dashed": "circle-dashed",
   "circle.inset.filled": "circle-inset",
   "circle.dashed.inset.filled": "circle-dashed-inset",
+  calendar: "calendar",
   "calendar.badge.clock": "calendar-clock",
   alarm: "alarm-clock",
   clock: "clock",

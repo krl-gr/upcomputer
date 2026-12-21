@@ -39,6 +39,7 @@ import {
 } from "../bots/chat/botChatChrome";
 import { BotChatPanelContext, BotChatTabActionsContext } from "../bots/chat/botChatPanelContext";
 import { ContentUnderBarsContext } from "../bots/chat/contentUnderBars";
+import { PlannerView } from "../tasks/planner/PlannerView";
 import { TaskRouteScreen } from "../tasks/TaskRouteScreen";
 import { TasksScreen } from "../tasks/TasksScreen";
 import { TaskTabContext, TaskTabsContext } from "../tasks/taskTabs";
@@ -99,11 +100,15 @@ export function ThreadSidePanel(props: {
   // The view's title and actions float over the views at the top: this is how much they cover.
   const [topChrome, setTopChrome] = useState(insets.top + TOP_ROW_HEIGHT);
   // What a view must keep clear of: null outside the chat layer, where nothing floats over it.
-  // The browser's own address bar is its top row; a task's page starts with its own title.
+  // The browser's own address bar is its top row, and the planner's week header is its own; a
+  // task's page starts with its own title.
   const paneInsets = (id: SidePanelTabId) =>
     chatLayer && {
-      top:
-        id === "browser" ? insets.top : isSurfaceTabId(id) ? topChrome : insets.top + TASK_TOP_GAP,
+      top: OWN_TOP_ROW.has(id)
+        ? insets.top + (id === "planner" ? TOP_ROW_GAP : 0)
+        : isSurfaceTabId(id)
+          ? topChrome
+          : insets.top + TASK_TOP_GAP,
       bottom: chatLayer.composerInset,
     };
   const leave = (then: () => void) => {
@@ -317,10 +322,11 @@ export function ThreadSidePanel(props: {
         : { id: tab.id, title: entry?.label ?? tab.id, icon: entry?.icon ?? "plus", task: false };
     }),
     active: current?.id ?? null,
-    // Tasks first: the bot's own work, the view a bot chat opens most.
+    // Tasks first: the bot's own work, the view a bot chat opens most. Then the person's plan.
     addRows: [
       ...entries.filter((entry) => entry.surface === "tasks"),
-      ...entries.filter((entry) => entry.surface !== "tasks"),
+      ...entries.filter((entry) => entry.surface === "planner"),
+      ...entries.filter((entry) => entry.surface !== "tasks" && entry.surface !== "planner"),
     ].map((entry) => ({
       id: entry.surface,
       title: entry.label,
@@ -350,7 +356,7 @@ export function ThreadSidePanel(props: {
   );
 
   if (chatLayer) {
-    const topRow = current !== null && current.id !== "browser" && !current.task;
+    const topRow = current !== null && !OWN_TOP_ROW.has(current.id) && !current.task;
     return (
       <View className="flex-1 bg-sheet">
         {/* The views mount once the chat has settled, not with it. */}
@@ -440,6 +446,8 @@ function ComposerEdge(props: { readonly composerHeight: SharedValue<number> }) {
   return <BotChatBottomFade style={fadeStyle} />;
 }
 
+/** The views that draw their own first row: the browser's address bar, the planner's week header. */
+const OWN_TOP_ROW = new Set<SidePanelTabId>(["browser", "planner"]);
 /** The views whose own actions sit in the top row beside their title. */
 const TOP_ROW_ACTIONS = new Set<SidePanelTabId>([
   "tasks",
@@ -458,7 +466,13 @@ const TASK_TOP_GAP = 8;
 const TASK_FADE_EXTRA = Platform.OS === "android" ? BOT_CHAT_TOP_BAR_HEIGHT : 0;
 
 /** Views whose lists inset themselves on Android too, so they scroll under the controls there. */
-const SCROLLS_UNDER_CONTROLS = new Set<SidePanelTabId>(["tasks", "files", "diff", "terminal"]);
+const SCROLLS_UNDER_CONTROLS = new Set<SidePanelTabId>([
+  "tasks",
+  "planner",
+  "files",
+  "diff",
+  "terminal",
+]);
 /** iOS views whose lists leave their insets to UIKit's header, which the panel has none of. */
 const PADDED_ON_IOS = new Set<SidePanelTabId>(["linkedItems"]);
 
@@ -581,6 +595,8 @@ function SurfaceScreen(props: {
       );
     case "tasks":
       return <TasksScreen />;
+    case "planner":
+      return <PlannerView />;
     case "linkedItems":
       return <ThreadPullRequestsSheet route={{ params: routeParams }} />;
     case "sideChat": {
