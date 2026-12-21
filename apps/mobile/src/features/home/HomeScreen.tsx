@@ -638,12 +638,17 @@ export function HomeScreen(props: HomeScreenProps) {
   const sidebar = useChatsSidebarList(props, {
     items: threadListItems,
     emptyThreadsHint: emptyCopy.title,
+    rowLayout,
     projectScopes,
     projectByKey,
+    projectIconFallbacksByKey,
+    environmentLabelsById,
+    resolveProviderInstance,
     scopedProjectGroup: scopedProjectGroup,
     selectedThreadKey,
     selectedPendingKey: activeNewTask?.pendingKey ?? null,
     onSelectThread: selectThread,
+    onOpenThreadPullRequests: handleOpenThreadPullRequests,
     swipe: {
       fullSwipeWidth,
       onSwipeableClose: handleSwipeableClose,
