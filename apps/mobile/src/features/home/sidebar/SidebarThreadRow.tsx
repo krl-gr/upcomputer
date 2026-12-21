@@ -91,6 +91,8 @@ export interface SidebarThreadRowSurfaceProps {
   readonly snoozed: boolean;
   readonly projectFiltered: boolean;
   readonly selected: boolean;
+  /** Paint the grouped-card color instead of the screen, for rows inside a Settings card. */
+  readonly onGroupedCard?: boolean | undefined;
   readonly providers: ReadonlyArray<ThreadListProvider> | undefined;
   readonly providerInstance: ThreadRowProviderInstance | null;
   readonly environmentLabel: string | null;
@@ -178,7 +180,9 @@ export function SidebarThreadRowSurface(props: SidebarThreadRowSurfaceProps) {
     : "accent-foreground-tertiary";
   const providerSurfaceColor = props.selected
     ? (selectedColor ?? colors["--color-thread-selected"])
-    : colors[sidebar ? "--color-drawer" : "--color-screen"];
+    : colors[
+        sidebar ? "--color-drawer" : props.onGroupedCard ? "--color-grouped-card" : "--color-screen"
+      ];
 
   const itemContent: ThreadRowItemContent = {
     environmentId: thread.environmentId,
@@ -239,7 +243,9 @@ export function SidebarThreadRowSurface(props: SidebarThreadRowSurfaceProps) {
           ? cn("mx-2 rounded-xl", !props.selected && "bg-drawer")
           : props.selected
             ? cn(!selectedColor && "bg-thread-selected")
-            : "bg-screen"
+            : props.onGroupedCard
+              ? "bg-grouped-card"
+              : "bg-screen"
       }
       style={props.selected && selectedColor ? { backgroundColor: selectedColor } : undefined}
       accessibilityRole="button"

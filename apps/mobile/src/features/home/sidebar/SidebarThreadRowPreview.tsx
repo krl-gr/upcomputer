@@ -44,6 +44,7 @@ export function SidebarThreadRowPreview(props: {
       snoozed={false}
       projectFiltered={false}
       selected={props.selected}
+      onGroupedCard
       providers={props.providers}
       providerInstance={props.providerInstance}
       environmentLabel={props.environmentLabel}
