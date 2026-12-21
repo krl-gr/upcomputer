@@ -23,17 +23,17 @@ import {
 } from "@t3tools/tasks-contracts/v1";
 import { n, part as gtPart, plural, useGT, useLocale } from "gt-react-native";
 import type { MenuAction } from "@react-native-menu/menu";
-import { memo, useMemo, useState } from "react";
+import { memo, useEffectEvent, useMemo, useState } from "react";
 import {
   Alert,
   Keyboard,
-  PanResponder,
   Platform,
   Pressable,
   ScrollView,
   View,
   useWindowDimensions,
 } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppActivityIndicator } from "../../../components/ui/AppActivityIndicator";
@@ -84,6 +84,9 @@ const BAR_ROW_HEIGHT = Platform.OS === "android" ? 48 : 44;
 const DAY_STEPS_MIN_WIDTH = 352;
 const LIST_HEADER_HEIGHT = 48;
 const HANDLE_HEIGHT = 20;
+const HANDLE_HIT_SLOP = { top: 12, bottom: 12, left: 24, right: 24 };
+/** A queue column narrower than this stacks its cards' buttons under the title. */
+const NARROW_DAY_COLUMN = 150;
 
 /**
  * The Planner, a view of a chat's side panel: the desktop planner at the panel's narrow width.
@@ -286,21 +289,25 @@ function PlannerBody(props: {
     split: weekHeaderHeight + (room + LIST_HEADER_HEIGHT - weekHeaderHeight) * 0.4,
     full: room,
   }[stacked];
-  // The week's height holds still during a drag, so one responder serves the whole gesture.
-  const handle = useMemo(() => {
-    const clamp = (height: number) => Math.max(0, Math.min(room, height));
-    return PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onPanResponderMove: (_event, gesture) => setDragHeight(clamp(stackedHeight + gesture.dy)),
-      onPanResponderRelease: (_event, gesture) => {
-        setDragHeight(null);
-        updateTasksPreferences({
-          weekStacked: snapStackedWeek(clamp(stackedHeight + gesture.dy), room),
-        });
-      },
-      onPanResponderTerminate: () => setDragHeight(null),
-    });
-  }, [stackedHeight, room]);
+  const clampWeek = (height: number) => Math.max(0, Math.min(room, height));
+  const dragWeek = useEffectEvent((dy: number) => setDragHeight(clampWeek(stackedHeight + dy)));
+  const dropWeek = useEffectEvent((dy: number) =>
+    updateTasksPreferences({ weekStacked: snapStackedWeek(clampWeek(stackedHeight + dy), room) }),
+  );
+  const endWeekDrag = useEffectEvent(() => setDragHeight(null));
+  // A gesture-handler pan, not a PanResponder: on Android the calendar's scroll view took the
+  // touch from the handle's hit slop. Built once, so a re-render never swaps it mid-drag.
+  const [handleGesture] = useState(() =>
+    Gesture.Pan()
+      .hitSlop(HANDLE_HIT_SLOP)
+      .shouldCancelWhenOutside(false)
+      .runOnJS(true)
+      .onUpdate((event) => dragWeek(event.translationY))
+      .onEnd((event, success) => {
+        if (success) dropWeek(event.translationY);
+      })
+      .onFinalize(() => endWeekDrag()),
+  );
   const weekGone = stacked === "hidden" && dragHeight === null;
   const listGone = stacked === "full" && dragHeight === null;
 
@@ -445,36 +452,40 @@ function PlannerBody(props: {
                 onMark={() => setMarkedDate(day.date)}
                 onRescheduleIncomplete={() => void store.moveOpen(day.date, addDays(today, 1))}
                 onTiming={() => setSheet({ kind: "dayTiming", date: day.date })}
+                narrow={window.width / dayCount < NARROW_DAY_COLUMN}
               />
             ))}
           </View>
         )}
       </View>
       <View className="z-10 h-0 items-center">
-        <View
-          {...handle.panHandlers}
-          accessible
-          accessibilityRole="adjustable"
-          accessibilityLabel={gt`Resize the week`}
-          accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
-          onAccessibilityAction={(event) => {
-            const order: readonly StackedWeek[] = ["hidden", "split", "full"];
-            const next =
-              order.indexOf(stacked) + (event.nativeEvent.actionName === "increment" ? 1 : -1);
-            updateTasksPreferences({
-              weekStacked: order[Math.max(0, Math.min(order.length - 1, next))]!,
-            });
-          }}
-          hitSlop={{ top: 12, bottom: 12, left: 24, right: 24 }}
-          className="items-center justify-center rounded-full border border-border bg-card shadow-sm"
-          style={{
-            width: 48,
-            height: HANDLE_HEIGHT,
-            marginTop: weekGone ? 4 : -HANDLE_HEIGHT / 2,
-          }}
-        >
-          <View className="h-[3px] w-6 rounded-full bg-foreground-muted opacity-50" />
-        </View>
+        <GestureDetector gesture={handleGesture}>
+          <View
+            collapsable={false}
+            accessible
+            accessibilityRole="adjustable"
+            accessibilityLabel={gt`Resize the week`}
+            accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
+            onAccessibilityAction={(event) => {
+              const order: readonly StackedWeek[] = ["hidden", "split", "full"];
+              const next =
+                order.indexOf(stacked) + (event.nativeEvent.actionName === "increment" ? 1 : -1);
+              updateTasksPreferences({
+                weekStacked: order[Math.max(0, Math.min(order.length - 1, next))]!,
+              });
+            }}
+            // iOS hit-tests the view's slop; Android's gesture handler uses the gesture's.
+            hitSlop={HANDLE_HIT_SLOP}
+            className="items-center justify-center rounded-full border border-border bg-card shadow-sm"
+            style={{
+              width: 48,
+              height: HANDLE_HEIGHT,
+              marginTop: weekGone ? 4 : -HANDLE_HEIGHT / 2,
+            }}
+          >
+            <View className="h-[3px] w-6 rounded-full bg-foreground-muted opacity-50" />
+          </View>
+        </GestureDetector>
       </View>
       <View
         className={cn("flex-1", !weekGone && "border-t border-border-subtle")}
@@ -963,6 +974,8 @@ const DayColumn = memo(function DayColumn(props: {
   readonly onMark: () => void;
   readonly onRescheduleIncomplete: () => void;
   readonly onTiming: () => void;
+  /** Too narrow for a title beside the card's buttons. */
+  readonly narrow: boolean;
 }) {
   const gt = useGT();
   const { locale } = props.look;
@@ -1047,6 +1060,7 @@ const DayColumn = memo(function DayColumn(props: {
             look={props.look}
             selected={props.selectedIds.has(entry.id)}
             handlers={props.handlers}
+            stacked={props.narrow}
           />
         ))}
       </ScrollView>

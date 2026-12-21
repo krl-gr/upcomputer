@@ -91,6 +91,8 @@ export const EntryCard = memo(function EntryCard(props: {
   readonly boxWidth?: number;
   /** Lifted for a drag: the card stays in place, dimmed, as on the desktop. */
   readonly lifted?: boolean;
+  /** In a narrow queue column: the buttons go under the title, so its words are not split. */
+  readonly stacked?: boolean;
 }) {
   const gt = useGT();
   const { entry, task, handlers, look } = props;
@@ -138,6 +140,141 @@ export const EntryCard = memo(function EntryCard(props: {
       <UpIcon name="more-horizontal" size={iconSize} tintColorClassName="accent-icon-muted" />
     </Pressable>
   );
+  const content = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={[title, timing].filter(Boolean).join(", ")}
+      accessibilityState={look.selectMode ? { selected: props.selected } : undefined}
+      onPress={() =>
+        look.selectMode ? handlers.onToggleSelected(entry.id) : handlers.onOpen(entry, title)
+      }
+      className={cn(
+        "min-w-0 gap-0.5 active:opacity-70",
+        !props.stacked && "flex-1",
+        classic ? "pl-2.5" : "pl-2",
+        inCalendar ? (singleLine ? "py-0" : "py-1") : "py-1",
+      )}
+    >
+      <Text
+        numberOfLines={titleLines}
+        className={cn(
+          "font-t3-medium",
+          tiny
+            ? "text-[11px] leading-[14px]"
+            : inCalendar
+              ? "text-[13px] leading-[16px]"
+              : "text-[13px] leading-[17px]",
+          muted ? "text-foreground-muted" : "text-foreground",
+          (finished || (classic && handled)) && "line-through",
+        )}
+      >
+        {title}
+      </Text>
+      {timing && !singleLine ? (
+        <Text
+          numberOfLines={1}
+          className={cn(
+            "tabular-nums text-foreground-muted",
+            inCalendar ? "text-[11px] leading-[14px]" : "text-[12px]",
+          )}
+        >
+          {timing}
+        </Text>
+      ) : null}
+    </Pressable>
+  );
+  const controls = look.selectMode ? (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityLabel={props.selected ? gt`Deselect` : gt`Select`}
+      accessibilityState={{ checked: props.selected }}
+      onPress={() => handlers.onToggleSelected(entry.id)}
+      hitSlop={8}
+      className={cn(
+        buttonSize,
+        "items-center justify-center",
+        inCalendar && !singleLine && "mt-0.5",
+      )}
+    >
+      <UpIcon
+        name={props.selected ? "circle-check" : "circle"}
+        size={tiny ? 14 : 18}
+        tintColorClassName={props.selected ? "accent-primary" : "accent-icon-muted"}
+      />
+    </Pressable>
+  ) : ultraNarrow ? null : (
+    <View className={cn("flex-row items-center", inCalendar && !singleLine && "mt-0.5")}>
+      {narrow ? null : (
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityLabel={entry.status === "done" ? gt`Mark as not done` : gt`Mark as done`}
+          accessibilityState={{ checked: entry.status === "done", disabled: !editable }}
+          disabled={!editable}
+          onPress={() => handlers.onToggle(entry)}
+          hitSlop={{ top: 8, bottom: 8, left: 6 }}
+          className={cn(buttonSize, "items-center justify-center")}
+        >
+          <UpIcon
+            name={entry.status === "done" ? "circle-check" : "circle"}
+            size={tiny ? 14 : 18}
+            tintColorClassName="accent-icon-muted"
+          />
+        </Pressable>
+      )}
+      {editable ? (
+        <Menu
+          title={title}
+          actions={[
+            {
+              id: "status",
+              title: "",
+              displayInline: true,
+              subactions: statusItems.map((item) => ({
+                id: item.id,
+                title: item.title,
+                image: item.image,
+                state: entry.status === item.status ? ("on" as const) : ("off" as const),
+              })),
+            },
+            {
+              id: "days",
+              title: "",
+              displayInline: true,
+              subactions: [
+                { id: "next", title: gt`Move to next day`, image: "arrow.right" },
+                { id: "copy", title: gt`Copy to next day`, image: "doc.on.doc" },
+                {
+                  id: "timing",
+                  title: gt`Set time & duration`,
+                  subtitle: timing || undefined,
+                  image: "clock",
+                },
+              ],
+            },
+            {
+              id: "delete",
+              title: gt`Delete`,
+              image: "trash",
+              attributes: { destructive: true },
+            },
+          ]}
+          onPressAction={({ nativeEvent }) => {
+            const id = nativeEvent.event;
+            const status = statusItems.find((item) => item.id === id)?.status;
+            if (status) handlers.onStatus(entry, status);
+            else if (id === "next") handlers.onMoveNext(entry);
+            else if (id === "copy") handlers.onCopyNext(entry);
+            else if (id === "timing") handlers.onTiming(entry);
+            else if (id === "delete") handlers.onDelete(entry);
+          }}
+        >
+          {more}
+        </Menu>
+      ) : (
+        more
+      )}
+    </View>
+  );
   return (
     <View
       className={cn(
@@ -157,137 +294,16 @@ export const EntryCard = memo(function EntryCard(props: {
           )}
         />
       )}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={[title, timing].filter(Boolean).join(", ")}
-        accessibilityState={look.selectMode ? { selected: props.selected } : undefined}
-        onPress={() =>
-          look.selectMode ? handlers.onToggleSelected(entry.id) : handlers.onOpen(entry, title)
-        }
-        className={cn(
-          "min-w-0 flex-1 gap-0.5 active:opacity-70",
-          classic ? "pl-2.5" : "pl-2",
-          inCalendar ? (singleLine ? "py-0" : "py-1") : "py-1",
-        )}
-      >
-        <Text
-          numberOfLines={titleLines}
-          className={cn(
-            "font-t3-medium",
-            tiny
-              ? "text-[11px] leading-[14px]"
-              : inCalendar
-                ? "text-[13px] leading-[16px]"
-                : "text-[13px] leading-[17px]",
-            muted ? "text-foreground-muted" : "text-foreground",
-            (finished || (classic && handled)) && "line-through",
-          )}
-        >
-          {title}
-        </Text>
-        {timing && !singleLine ? (
-          <Text
-            numberOfLines={1}
-            className={cn(
-              "tabular-nums text-foreground-muted",
-              inCalendar ? "text-[11px] leading-[14px]" : "text-[12px]",
-            )}
-          >
-            {timing}
-          </Text>
-        ) : null}
-      </Pressable>
-      {look.selectMode ? (
-        <Pressable
-          accessibilityRole="checkbox"
-          accessibilityLabel={props.selected ? gt`Deselect` : gt`Select`}
-          accessibilityState={{ checked: props.selected }}
-          onPress={() => handlers.onToggleSelected(entry.id)}
-          hitSlop={8}
-          className={cn(
-            buttonSize,
-            "items-center justify-center",
-            inCalendar && !singleLine && "mt-0.5",
-          )}
-        >
-          <UpIcon
-            name={props.selected ? "circle-check" : "circle"}
-            size={tiny ? 14 : 18}
-            tintColorClassName={props.selected ? "accent-primary" : "accent-icon-muted"}
-          />
-        </Pressable>
-      ) : ultraNarrow ? null : (
-        <View className={cn("flex-row items-center", inCalendar && !singleLine && "mt-0.5")}>
-          {narrow ? null : (
-            <Pressable
-              accessibilityRole="checkbox"
-              accessibilityLabel={entry.status === "done" ? gt`Mark as not done` : gt`Mark as done`}
-              accessibilityState={{ checked: entry.status === "done", disabled: !editable }}
-              disabled={!editable}
-              onPress={() => handlers.onToggle(entry)}
-              hitSlop={{ top: 8, bottom: 8, left: 6 }}
-              className={cn(buttonSize, "items-center justify-center")}
-            >
-              <UpIcon
-                name={entry.status === "done" ? "circle-check" : "circle"}
-                size={tiny ? 14 : 18}
-                tintColorClassName="accent-icon-muted"
-              />
-            </Pressable>
-          )}
-          {editable ? (
-            <Menu
-              title={title}
-              actions={[
-                {
-                  id: "status",
-                  title: "",
-                  displayInline: true,
-                  subactions: statusItems.map((item) => ({
-                    id: item.id,
-                    title: item.title,
-                    image: item.image,
-                    state: entry.status === item.status ? ("on" as const) : ("off" as const),
-                  })),
-                },
-                {
-                  id: "days",
-                  title: "",
-                  displayInline: true,
-                  subactions: [
-                    { id: "next", title: gt`Move to next day`, image: "arrow.right" },
-                    { id: "copy", title: gt`Copy to next day`, image: "doc.on.doc" },
-                    {
-                      id: "timing",
-                      title: gt`Set time & duration`,
-                      subtitle: timing || undefined,
-                      image: "clock",
-                    },
-                  ],
-                },
-                {
-                  id: "delete",
-                  title: gt`Delete`,
-                  image: "trash",
-                  attributes: { destructive: true },
-                },
-              ]}
-              onPressAction={({ nativeEvent }) => {
-                const id = nativeEvent.event;
-                const status = statusItems.find((item) => item.id === id)?.status;
-                if (status) handlers.onStatus(entry, status);
-                else if (id === "next") handlers.onMoveNext(entry);
-                else if (id === "copy") handlers.onCopyNext(entry);
-                else if (id === "timing") handlers.onTiming(entry);
-                else if (id === "delete") handlers.onDelete(entry);
-              }}
-            >
-              {more}
-            </Menu>
-          ) : (
-            more
-          )}
+      {props.stacked ? (
+        <View className="min-w-0 flex-1">
+          {content}
+          {controls ? <View className="self-end">{controls}</View> : null}
         </View>
+      ) : (
+        <>
+          {content}
+          {controls}
+        </>
       )}
     </View>
   );
