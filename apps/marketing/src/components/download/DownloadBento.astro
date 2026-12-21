@@ -1,0 +1,252 @@
+---
+/**
+ * Download page, draft B: two tiles side by side. Desktop downloads on paper,
+ * phone betas on the meadow.
+ */
+import {
+  ANDROID_HINT,
+  DESKTOP_DOWNLOADS,
+  DOWNLOAD_ARROW,
+  EXTERNAL_ARROW,
+  PHONE_DOWNLOADS,
+  changelogLinkAttrs,
+  downloadLinkAttrs,
+} from "../../lib/downloads";
+import { RELEASE_VERSION } from "../../lib/releases";
+import Meadow from "../home/Meadow.astro";
+
+interface Props {
+  /** `data-analytics-placement` of the links. */
+  placement: string;
+}
+
+const { placement } = Astro.props;
+const groups = [
+  { id: "desktop", label: "Desktop", items: DESKTOP_DOWNLOADS, hint: undefined },
+  { id: "phone", label: "Phone", items: PHONE_DOWNLOADS, hint: ANDROID_HINT },
+];
+---
+
+<section class="page">
+  <div class="home-container">
+    <header class="head">
+      <h1 class="page-title">Download Up.computer</h1>
+      <p class="release">
+        Version {RELEASE_VERSION} ·{" "}
+        <a class="page-link" {...changelogLinkAttrs(placement)}>View changelog<span aria-hidden="true"> ↗</span></a>
+      </p>
+    </header>
+
+    <div class="bento">
+      {groups.map((group) => (
+        <section class:list={["tile", `is-${group.id}`]}>
+          {group.id === "phone" && <Meadow eager position="50% 30%" sizes="(max-width: 860px) 100vw, 520px" />}
+          <h2>{group.label}</h2>
+          {group.hint && <p class="hint">{group.hint}</p>}
+          <ul>
+            {group.items.map((item) => (
+              <li>
+                <a {...downloadLinkAttrs(item, placement)}>
+                  <span class="os" style={`--icon:url(/platforms/${item.icon}.svg)`} aria-hidden="true"></span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" set:html={item.external ? EXTERNAL_ARROW : DOWNLOAD_ARROW} />
+                  <span class="name">{item.name}</span>
+                  <span class="note">{item.note}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 32px;
+  }
+
+  .release {
+    padding-bottom: 6px;
+    font-size: 15px;
+    color: var(--fg-muted);
+  }
+
+  .bento {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 16px;
+    margin-top: clamp(28px, 4vw, 48px);
+  }
+
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: clamp(18px, 2.2vw, 28px);
+    border-radius: 24px;
+    background: var(--bg-soft);
+    overflow: hidden;
+  }
+
+  h2 {
+    position: relative;
+    font-size: clamp(20px, 2vw, 24px);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+  }
+
+  ul {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: auto;
+  }
+
+  /* One download: its logo and a mark on top, its name and note below. */
+  li a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: space-between;
+    gap: 26px 8px;
+    height: 100%;
+    min-height: 136px;
+    padding: 18px;
+    border-radius: 16px;
+    background: var(--bg);
+    box-shadow: 0 0 0 1px var(--line);
+    transition:
+      box-shadow 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  li a:hover {
+    box-shadow:
+      0 0 0 1px var(--line-strong),
+      0 14px 28px -16px rgba(20, 45, 30, 0.35);
+    transform: translateY(-2px);
+  }
+
+  /* The platform's logo, painted in the text color. */
+  .os {
+    width: 26px;
+    height: 26px;
+    background: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--fg-faint);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 0.15s ease;
+  }
+
+  li a:hover svg {
+    stroke: currentColor;
+  }
+
+  .name,
+  .note {
+    grid-column: 1 / -1;
+  }
+
+  .name {
+    align-self: end;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .note {
+    min-height: 1.4em;
+    margin-top: -24px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--fg-muted);
+  }
+
+  /* On the meadow: white text on the sky, and tiles in their light colors in both themes. */
+  .is-phone {
+    color: #fff;
+  }
+
+  .is-phone::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 50%;
+    background: linear-gradient(to bottom, rgba(34, 112, 204, 0.5), rgba(34, 112, 204, 0));
+    pointer-events: none;
+  }
+
+  .is-phone :is(h2, .hint) {
+    z-index: 1;
+    text-shadow: 0 1px 20px rgba(20, 70, 140, 0.35);
+  }
+
+  .hint {
+    position: relative;
+    max-width: 30ch;
+    margin-top: -16px;
+    font-size: 15px;
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  .is-phone a {
+    background: rgba(255, 255, 255, 0.94);
+    color: #141413;
+    box-shadow: 0 10px 30px -14px rgba(20, 45, 30, 0.5);
+  }
+
+  .is-phone a:hover {
+    background: #fff;
+    box-shadow: 0 16px 34px -14px rgba(20, 45, 30, 0.55);
+  }
+
+  .is-phone svg {
+    stroke: #9a9892;
+  }
+
+  .is-phone .note {
+    color: #66645f;
+  }
+
+  @media (max-width: 860px) {
+    .bento {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .is-phone ul {
+      margin-top: 56px;
+    }
+
+    li a {
+      min-height: 118px;
+      padding: 14px;
+      gap: 20px 8px;
+    }
+
+    .name {
+      font-size: 18px;
+    }
+
+    .note {
+      margin-top: -18px;
+      font-size: 14px;
+    }
+  }
+</style>

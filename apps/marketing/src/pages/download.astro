@@ -1,89 +1,25 @@
 ---
-import DownloadList from "../components/DownloadList.astro";
-import Meadow from "../components/home/Meadow.astro";
+import DownloadBento from "../components/download/DownloadBento.astro";
+import DownloadFeatured from "../components/download/DownloadFeatured.astro";
+import DownloadPoster from "../components/download/DownloadPoster.astro";
 import Layout from "../layouts/Layout.astro";
-import { RELEASE_URL, RELEASE_VERSION } from "../lib/releases";
+
+// Three drafts of this page. PUBLIC_DOWNLOAD_CONCEPT=a|b|c picks one at build time.
+const concept = (import.meta.env.PUBLIC_DOWNLOAD_CONCEPT ?? "a").toLowerCase();
+const placement = "download_page";
 ---
 
 <Layout
   title="Download · Up.computer"
   description="Download Up.computer for macOS, Windows, or Linux. Free and open source. The iPhone and Android apps are in beta."
 >
-  <section class="page">
-    <div class="home-container">
-      <header class="page-head is-centered">
-        <h1 class="page-title">Download Up.computer</h1>
-        <p class="home-lead">Free and open source. The iPhone and Android apps are in beta.</p>
-      </header>
-
-      <!-- The downloads on a sheet over the meadow, like the app window on the home page. -->
-      <div class="stage">
-        <Meadow eager position="50% 72%" sizes="(max-width: 1316px) 100vw, 1252px" />
-        <div class="sheet">
-          <DownloadList placement="download_page" />
-          <p class="release">
-            Version {RELEASE_VERSION} ·{" "}
-            <a
-              href={RELEASE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-analytics-event="marketing_changelog_clicked"
-              data-analytics-placement="download_page"
-            >View changelog<span aria-hidden="true"> ↗</span></a>
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
+  {
+    concept === "b" ? (
+      <DownloadBento placement={placement} />
+    ) : concept === "c" ? (
+      <DownloadPoster placement={placement} />
+    ) : (
+      <DownloadFeatured placement={placement} />
+    )
+  }
 </Layout>
-
-<style>
-  .stage {
-    position: relative;
-    margin-top: clamp(32px, 5vw, 56px);
-    padding: clamp(12px, 6vw, 80px) clamp(12px, 4vw, 48px) clamp(96px, 14vw, 200px);
-    border-radius: 24px;
-    overflow: hidden;
-  }
-
-  .sheet {
-    position: relative;
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 10px;
-    border-radius: 20px;
-    background: var(--bg);
-    box-shadow:
-      0 0 0 1px rgba(0, 0, 0, 0.1),
-      0 2px 6px rgba(0, 0, 0, 0.06),
-      0 36px 70px -24px rgba(20, 45, 30, 0.5);
-  }
-
-  .release {
-    margin-top: 10px;
-    padding: 14px 12px 8px;
-    border-top: 1px solid var(--line);
-    font-size: 14px;
-    color: var(--fg-muted);
-    text-align: center;
-  }
-
-  .release a {
-    color: var(--fg);
-    text-decoration: underline;
-    text-decoration-color: var(--line-strong);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-    transition: text-decoration-color 0.15s ease;
-  }
-
-  .release a:hover {
-    text-decoration-color: currentColor;
-  }
-
-  @media (max-width: 720px) {
-    .stage {
-      border-radius: 18px;
-    }
-  }
-</style>

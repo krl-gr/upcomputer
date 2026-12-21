@@ -98,6 +98,20 @@ interface Props {
     color: var(--fg);
   }
 
+  /* A text link outside long-form text. */
+  .page-link {
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.15s ease;
+  }
+
+  .page-link:hover {
+    text-decoration-color: currentColor;
+  }
+
   /* Long-form text: blog articles and legal pages. */
   .prose {
     font-size: 18px;

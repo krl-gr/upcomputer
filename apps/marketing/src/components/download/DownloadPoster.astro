@@ -1,0 +1,148 @@
+---
+/**
+ * Download page, draft C: a poster. The title is painted with the meadow and
+ * each download is one large line of type.
+ */
+import {
+  ANDROID_HINT,
+  DESKTOP_DOWNLOADS,
+  DOWNLOAD_ARROW,
+  EXTERNAL_ARROW,
+  PHONE_DOWNLOADS,
+  changelogLinkAttrs,
+  downloadLinkAttrs,
+} from "../../lib/downloads";
+import { RELEASE_VERSION } from "../../lib/releases";
+
+interface Props {
+  /** `data-analytics-placement` of the links. */
+  placement: string;
+}
+
+const { placement } = Astro.props;
+const items = [...DESKTOP_DOWNLOADS, ...PHONE_DOWNLOADS];
+---
+
+<section class="page">
+  <div class="home-container">
+    <h1>Download Up.computer</h1>
+
+    <ul>
+      {items.map((item) => (
+        <li>
+          <a {...downloadLinkAttrs(item, placement)}>
+            <span class="name">{item.name}</span>
+            {item.note && <span class="note">{item.note}</span>}
+            <svg viewBox="0 0 24 24" aria-hidden="true" set:html={item.external ? EXTERNAL_ARROW : DOWNLOAD_ARROW} />
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="foot">
+      <p>
+        Version {RELEASE_VERSION} ·{" "}
+        <a class="page-link" {...changelogLinkAttrs(placement)}>View changelog<span aria-hidden="true"> ↗</span></a>
+      </p>
+      <p>{ANDROID_HINT}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* The letters are a window onto the meadow painting. On paper a blue wash
+     keeps the clouds from fading into the page. */
+  h1 {
+    --wash: rgba(47, 134, 221, 0.42);
+
+    width: fit-content;
+    margin-left: -0.04em;
+    padding-bottom: 0.08em;
+    background:
+      linear-gradient(var(--wash), var(--wash)),
+      url("/meadow/meadow-1600.webp") 0% 14% / 135% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-size: clamp(58px, 8.5vw, 124px);
+    font-weight: 600;
+    line-height: 0.96;
+    letter-spacing: -0.05em;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    h1 {
+      --wash: transparent;
+    }
+  }
+
+  ul {
+    margin-top: clamp(28px, 4vw, 52px);
+    border-top: 1px solid var(--line);
+  }
+
+  li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  li a {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4em;
+    padding: clamp(12px, 1.4vw, 18px) 0;
+    font-size: clamp(26px, 3.3vw, 44px);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+    transition: padding 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  li a:hover {
+    padding-left: 14px;
+  }
+
+  .note {
+    color: var(--fg-faint);
+  }
+
+  svg {
+    width: 0.62em;
+    height: 0.62em;
+    margin-left: auto;
+    align-self: center;
+    flex: none;
+    fill: none;
+    stroke: var(--fg-faint);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 0.15s ease;
+  }
+
+  li a:hover svg {
+    stroke: currentColor;
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 32px;
+    margin-top: 20px;
+    font-size: 15px;
+    color: var(--fg-muted);
+  }
+
+  @media (max-width: 720px) {
+    /* Two lines here: keep to the open sky, away from the daisies. */
+    h1 {
+      background-position: 55% 6%;
+      background-size: 260% auto;
+    }
+
+    li a {
+      flex-wrap: wrap;
+      gap: 0 0.4em;
+    }
+  }
+</style>
