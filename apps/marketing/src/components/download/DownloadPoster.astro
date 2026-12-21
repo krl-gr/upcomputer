@@ -1,0 +1,213 @@
+---
+/**
+ * Download page as a poster: a very large title, then each download as
+ * one large line of type between rules.
+ */
+import {
+  ANDROID_HINT,
+  DESKTOP_DOWNLOADS,
+  DOWNLOAD_ARROW,
+  EXTERNAL_ARROW,
+  PHONE_DOWNLOADS,
+  changelogLinkAttrs,
+  downloadLinkAttrs,
+} from "../../lib/downloads";
+import { RELEASE_VERSION } from "../../lib/releases";
+
+interface Props {
+  /** `data-analytics-placement` of the links. */
+  placement: string;
+}
+
+const { placement } = Astro.props;
+const items = [...DESKTOP_DOWNLOADS, ...PHONE_DOWNLOADS];
+---
+
+<section class="page">
+  <div class="home-container">
+    <h1>Download Up.computer</h1>
+
+    <ul>
+      {items.map((item) => (
+        <li>
+          <a {...downloadLinkAttrs(item, placement)}>
+            <span class="name">{item.name}</span>
+            {item.note && <span class="note">{item.note}</span>}
+            <svg
+              class:list={["go", item.external && "is-out"]}
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              set:html={item.external ? EXTERNAL_ARROW : DOWNLOAD_ARROW}
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="foot">
+      <p>
+        Version {RELEASE_VERSION} ·{" "}
+        <a class="page-link" {...changelogLinkAttrs(placement)}>View changelog<span aria-hidden="true"> ↗</span></a>
+      </p>
+      <p>{ANDROID_HINT}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  h1 {
+    /* Pulls the D's stem onto the left edge of the rules below. */
+    margin-left: -0.04em;
+    font-size: clamp(56px, 8.6vw, 124px);
+    font-weight: 500;
+    line-height: 0.94;
+    letter-spacing: -0.045em;
+  }
+
+  /* One ink rule under the title, hairlines between the rows. */
+  ul {
+    margin-top: clamp(28px, 3.4vw, 48px);
+    border-top: 1px solid var(--fg);
+  }
+
+  li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  li a {
+    --bleed: 16px;
+    --icon: clamp(20px, 0.7em, 28px);
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: clamp(13px, 1.25vw, 17px) 0;
+    font-size: clamp(26px, 3vw, 40px);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+    transition: opacity 0.2s ease;
+  }
+
+  /* The whole row is the link, so the whole row lights up: a surface a little
+     wider than the rules, laid over the hairlines above and below. */
+  li a::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -1px calc(var(--bleed) * -1);
+    border-radius: 14px;
+    background: var(--bg-soft);
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  /* The ink rule under the title stays whole. */
+  li:first-child a::before {
+    top: 0;
+  }
+
+  .name {
+    margin-right: -0.1em;
+  }
+
+  /* Between muted and faint: quiet next to the name, still easy to read at this size. */
+  .note {
+    flex: 1;
+    min-width: 0;
+    color: color-mix(in srgb, var(--fg-muted), var(--fg-faint));
+  }
+
+  /* A bare arrow. The glyph sits inside its 24px grid, so the box is pulled
+     right until the strokes end on the rule. */
+  .go {
+    width: var(--icon);
+    height: var(--icon);
+    margin-left: auto;
+    margin-right: calc(var(--icon) * -0.16);
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: color-mix(in srgb, var(--fg-muted), var(--fg-faint));
+    transition:
+      color 0.2s ease,
+      transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .go.is-out {
+    margin-right: calc(var(--icon) * -0.245);
+  }
+
+  .go :global(path) {
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  li a:focus-visible::before,
+  li a:active::before {
+    opacity: 1;
+  }
+
+  /* The keyboard ring takes the shape of the row's surface. */
+  li a:focus-visible {
+    outline: none;
+  }
+
+  li a:focus-visible::before {
+    outline: 2px solid var(--sky);
+    outline-offset: -2px;
+  }
+
+  li a:focus-visible .go,
+  li a:active .go {
+    color: var(--fg);
+  }
+
+  @media (hover: hover) {
+    li a:hover::before {
+      opacity: 1;
+    }
+
+    li a:hover .go {
+      color: var(--fg);
+    }
+
+    /* The arrow drops toward its tray; the outbound one leans out. */
+    li a:hover .go:not(.is-out) :global(path:not(:last-child)) {
+      transform: translateY(1.5px);
+    }
+
+    li a:hover .go.is-out {
+      transform: translate(2px, -2px);
+    }
+
+    /* The other rows step back. */
+    ul:hover li a:not(:hover) {
+      opacity: 0.6;
+    }
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 32px;
+    margin-top: 18px;
+    font-size: 15px;
+    color: var(--fg-muted);
+  }
+
+  @media (max-width: 720px) {
+    h1 {
+      font-size: clamp(44px, 15.4vw, 72px);
+    }
+
+    li a {
+      --bleed: 10px;
+      gap: 12px;
+    }
+  }
+</style>

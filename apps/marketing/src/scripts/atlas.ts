@@ -171,9 +171,9 @@ window.addEventListener("popstate", () => {
 });
 render(false);
 
-// The nav is transparent. While the table header is stuck under it, give the nav a solid
+// The nav is see-through. While the table header is stuck under it, give the nav a solid
 // background so scrolled rows don't show through it.
-const nav = document.querySelector<HTMLElement>(".nav");
+const nav = document.querySelector<HTMLElement>(".home-nav");
 const table = document.querySelector<HTMLTableElement>(".capability-table");
 if (nav && table) {
   const updateNav = () => {
