@@ -143,6 +143,7 @@ import { useSearchableSetting } from "./settingsSearch";
 import { nativeLanguageName, SYSTEM_LANGUAGE } from "@t3tools/client-runtime/locales";
 import { SUPPORTED_LOCALES } from "../../i18n/locales";
 import { isProductFeatureShown } from "../../product/productFlags";
+import { showsAutoSettleSettings } from "../../product/autoSettleSettings";
 import { BackgroundActivitySettingsRow } from "./BackgroundActivitySettings";
 import { AdvancedSettings } from "./AdvancedSettings";
 import { PullRequestLinksOpenInAppSetting } from "./IntegrationsSettings";
@@ -2152,6 +2153,7 @@ export function ThreadsSettingsPanel() {
   const supportsAutoSettlementScope = connectedEnvironments.every(
     (target) => target.serverConfig?.environment.capabilities.threadAutoSettlementScope === true,
   );
+  const showsAutoSettle = showsAutoSettleSettings(connectedEnvironments);
 
   const textGenerationTargets = useTextGenerationTargets({
     environmentId,
@@ -2331,7 +2333,7 @@ export function ThreadsSettingsPanel() {
         />
       </SettingsSection>
 
-      {hasServerTargets ? (
+      {hasServerTargets && showsAutoSettle ? (
         <SettingsSection id="auto-settle" title={gt`Auto-settle`}>
           <SettingsRow
             serverScoped

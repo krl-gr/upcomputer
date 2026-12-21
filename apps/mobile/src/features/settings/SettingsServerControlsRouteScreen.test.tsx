@@ -227,6 +227,20 @@ describe("SettingsServerControlsRouteScreen", () => {
     expect(autoSettle.disabled).toBe(true);
   });
 
+  it("hides Auto-settle when no selected server settles threads, keeping usage limits", () => {
+    const local = environment("local", "Local");
+    local.serverConfig.environment.capabilities.threadAutoSettlement = false;
+    mocks.targets = [local];
+    act(() => root.render(<SettingsThreadsRouteScreen />));
+
+    const switches = [...container.querySelectorAll('[role="switch"]')].map(
+      (button) => button.textContent,
+    );
+    expect(switches).toContain("Resume after usage limits");
+    expect(switches).not.toContain("Auto-settle merged threads");
+    expect(switches).not.toContain("Auto-settle inactive threads");
+  });
+
   it("distinguishes approvals for the same tool in two checkouts on one environment", async () => {
     const remote = environment("remote", "Remote");
     const approval = {

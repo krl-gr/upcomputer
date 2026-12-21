@@ -226,6 +226,12 @@ export function AutoSettleSettingsRows(props: {
   const disabledFor = (...keys: string[]) =>
     disabled || managedSettingReason(displayTargets, keys, m) !== undefined;
   const afterDays = referenceSettings.sidebarAutoSettleAfterDays;
+  // A server that does not settle threads (Up.computer's) drops this capability, so its switches would do nothing.
+  const showsAutoSettle = displayTargets.some(
+    (target) =>
+      target.environment.serverConfig.environment.capabilities.threadAutoSettlement === true,
+  );
+  if (projectSelected && !showsAutoSettle) return null;
 
   return (
     <View className="gap-6">
@@ -249,38 +255,40 @@ export function AutoSettleSettingsRows(props: {
           />
         </SettingsSection>
       ) : null}
-      <SettingsSection title={gt`Auto-settle`}>
-        <SettingsSwitchRow
-          icon="arrow.triangle.branch"
-          label={gt`Auto-settle merged threads`}
-          value={referenceSettings.sidebarAutoSettleOnMerge}
-          disabled={disabledFor("sidebarAutoSettleOnMerge")}
-          onValueChange={(value) => writeToAll({ sidebarAutoSettleOnMerge: value })}
-        />
-        <SettingsSwitchRow
-          icon="clock"
-          label={gt`Auto-settle inactive threads`}
-          value={afterDays !== null}
-          disabled={disabledFor("sidebarAutoSettleAfterDays")}
-          onValueChange={(value) =>
-            writeToAll({ sidebarAutoSettleAfterDays: value ? AUTO_SETTLE_DEFAULT_DAYS : null })
-          }
-        />
-        {afterDays !== null ? (
-          <View className="flex-row items-center gap-4 px-4 py-4 android:min-h-14 android:py-3">
-            <View className="w-[22px] android:w-6" />
-            <Text className="flex-1 text-foreground text-lg android:text-base">
-              <T>Inactive days</T>
-            </Text>
-            <AutoSettleDaysField
-              value={afterDays}
-              disabled={disabledFor("sidebarAutoSettleAfterDays")}
-              onValueChange={(value) => writeToAll({ sidebarAutoSettleAfterDays: value })}
-            />
-          </View>
-        ) : null}
-      </SettingsSection>
-      {!props.pending && mismatches.length > 0 ? (
+      {showsAutoSettle ? (
+        <SettingsSection title={gt`Auto-settle`}>
+          <SettingsSwitchRow
+            icon="arrow.triangle.branch"
+            label={gt`Auto-settle merged threads`}
+            value={referenceSettings.sidebarAutoSettleOnMerge}
+            disabled={disabledFor("sidebarAutoSettleOnMerge")}
+            onValueChange={(value) => writeToAll({ sidebarAutoSettleOnMerge: value })}
+          />
+          <SettingsSwitchRow
+            icon="clock"
+            label={gt`Auto-settle inactive threads`}
+            value={afterDays !== null}
+            disabled={disabledFor("sidebarAutoSettleAfterDays")}
+            onValueChange={(value) =>
+              writeToAll({ sidebarAutoSettleAfterDays: value ? AUTO_SETTLE_DEFAULT_DAYS : null })
+            }
+          />
+          {afterDays !== null ? (
+            <View className="flex-row items-center gap-4 px-4 py-4 android:min-h-14 android:py-3">
+              <View className="w-[22px] android:w-6" />
+              <Text className="flex-1 text-foreground text-lg android:text-base">
+                <T>Inactive days</T>
+              </Text>
+              <AutoSettleDaysField
+                value={afterDays}
+                disabled={disabledFor("sidebarAutoSettleAfterDays")}
+                onValueChange={(value) => writeToAll({ sidebarAutoSettleAfterDays: value })}
+              />
+            </View>
+          ) : null}
+        </SettingsSection>
+      ) : null}
+      {showsAutoSettle && !props.pending && mismatches.length > 0 ? (
         <SettingsSection title={gt`Across environments`}>
           <View className="gap-3 p-4">
             <Text className="text-base text-foreground">
