@@ -14,6 +14,7 @@ import { useToolbarLayout } from "./useToolbarLayout";
 import { useControlTheme } from "./useControlTheme";
 import { RoutedFormSheetContext } from "./RoutedFormSheetContext";
 import { trackedPress } from "../../features/observability/uiAnalytics";
+import { FlatScreenChromeContext } from "../../features/layout/workspace/flatScreenChrome";
 
 export interface AndroidHeaderAction {
   readonly accessibilityLabel: string;
@@ -68,6 +69,7 @@ export function AndroidScreenHeader(props: {
   const titleTypography = useScaledTextRole("title");
   const subtitleTypography = useScaledTextRole("label");
   const inFormSheet = use(RoutedFormSheetContext);
+  const flat = use(FlatScreenChromeContext);
   const { paddingTop, paddingBottom } = useToolbarLayout(props.embedded || inFormSheet);
   const [headerWidth, setHeaderWidth] = useState(0);
   const { visibleActions, overflowActions } = splitAndroidHeaderActions(
@@ -78,7 +80,7 @@ export function AndroidScreenHeader(props: {
   return (
     <View
       onLayout={(event) => setHeaderWidth(event.nativeEvent.layout.width)}
-      className="border-b border-header-border bg-header"
+      className={flat ? "bg-screen" : "border-b border-header-border bg-header"}
       style={{
         paddingTop,
         paddingBottom,
@@ -92,6 +94,7 @@ export function AndroidScreenHeader(props: {
         />
       ) : null}
       <NativeAppBar
+        containerColor={flat ? colors["--color-screen"] : undefined}
         navigationIcon={
           props.onBack || props.leading ? (
             <View collapsable={false} className="flex-row items-center">

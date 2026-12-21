@@ -11,6 +11,7 @@ import { useCompactWorkspaceTabs } from "../../layout/workspace/useSystemWorkspa
 import { useSelectWorkspaceTab } from "../../layout/workspace/useSelectWorkspaceTab";
 import { MORE_TAB } from "../../layout/workspace/moreTab";
 import { useSettingsPageBack } from "../useSettingsPageBack";
+import { FlatSettingsChrome } from "../../layout/workspace/flatScreenChrome";
 import {
   ScreenScrollViewBottomInset,
   ScreenScrollViewSurface,
@@ -18,7 +19,17 @@ import {
 
 export { SettingsScreenContent };
 
-export function SettingsScreen(
+type SettingsScreenProps = Parameters<typeof SettingsScreenView>[0];
+
+export function SettingsScreen(props: SettingsScreenProps) {
+  return (
+    <FlatSettingsChrome>
+      <SettingsScreenView {...props} />
+    </FlatSettingsChrome>
+  );
+}
+
+function SettingsScreenView(
   props: Pick<
     AppBarProps,
     "title" | "actions" | "refresh" | "trailing" | "search" | "menus" | "guardBack" | "onClose"
