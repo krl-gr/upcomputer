@@ -2,22 +2,10 @@
 /** What else is in the app, as cards with a small sketch each. */
 import { botColors, botShapes } from "../../data/botCatalog";
 import { agents } from "../../data/agents";
-import AgentChips from "./bento/AgentChips.astro";
 import AgentPicker from "./bento/AgentPicker.astro";
 import LocalSearch from "./bento/LocalSearch.astro";
-import LocalThreads from "./bento/LocalThreads.astro";
 import PhoneCapture from "./bento/PhoneCapture.astro";
-import PhoneShot from "./bento/PhoneShot.astro";
-import Studio from "./bento/Studio.astro";
 
-/**
- * Three drafts of the bottom row, picked at build time while one is chosen:
- * "a" app vignettes on paper, "b" a soft isometric studio, "c" one meadow
- * running across the three cards. "mix" is "a" with the phone over the meadow.
- */
-const picked = (import.meta.env.PUBLIC_BENTO_DIRECTION as "a" | "b" | "c" | "mix" | undefined) ?? "a";
-const direction = picked === "mix" ? "a" : picked;
-const phoneOnMeadow = picked === "c" || picked === "mix";
 const agentNames = `${agents.map((agent) => agent.name).join(", ")}, Muse Code, fx, or any agent that speaks ACP.`;
 
 const bot = (shapeId: string, colorId: string, key: string) => {
@@ -75,20 +63,15 @@ const planner = [
       <h3>Every chat stays on your computer</h3>
       <p>One local database, not tied to any provider. Any agent you connect can search it, summarize it, or turn it into something new.</p>
     </div>
-    {direction === "a" && <div class="sketch"><LocalSearch /></div>}
-    {direction === "b" && <div class="sketch"><Studio scene="local" /></div>}
-    {direction === "c" && <div class="scene" style="--slice: 0%"><LocalThreads /></div>}
+    <div class="sketch"><LocalSearch /></div>
   </article>
 
   <article class="card">
     <div class="copy">
       <h3>Any agent, your subscription</h3>
       <p>Each agent runs on the plan you already pay for. No new plan, no lock-in.</p>
-      {direction === "c" && <p class="more">{agentNames}</p>}
     </div>
-    {direction === "a" && <div class="sketch"><AgentPicker /><p class="more">{agentNames}</p></div>}
-    {direction === "b" && <div class="sketch"><Studio scene="agents" /><p class="more">{agentNames}</p></div>}
-    {direction === "c" && <div class="scene" style="--slice: 50%"><AgentChips /></div>}
+    <div class="sketch"><AgentPicker /><p class="more">{agentNames}</p></div>
   </article>
 
   <article class="card">
@@ -96,9 +79,7 @@ const planner = [
       <h3>Phone apps in beta</h3>
       <p>The iPhone and Android apps are in beta. <a href="/download">See all downloads</a></p>
     </div>
-    {direction === "a" && !phoneOnMeadow && <div class="sketch foot" aria-hidden="true"><PhoneCapture /></div>}
-    {direction === "b" && <div class="sketch"><Studio scene="phone" /></div>}
-    {phoneOnMeadow && <div class="scene stand" style="--slice: 100%" aria-hidden="true"><PhoneShot /></div>}
+    <div class="sketch foot" aria-hidden="true"><PhoneCapture /></div>
   </article>
 </div>
 
@@ -210,12 +191,6 @@ const planner = [
     color: var(--fg-muted);
   }
 
-  .copy .more {
-    max-width: none;
-    margin-top: 10px;
-    color: var(--fg-faint);
-  }
-
   .more {
     margin-top: 6px;
     font-size: 13px;
@@ -229,52 +204,6 @@ const planner = [
     justify-items: center;
     margin-bottom: calc(var(--pad) * -1);
   }
-
-  /* The phone stands on the card's bottom edge, which crops it. */
-  .stand {
-    justify-items: center;
-    height: 300px;
-    margin-bottom: calc(var(--pad) * -1);
-  }
-
-  /* One painting runs across the three cards: each shows its third of it. */
-  .scene {
-    position: relative;
-    display: grid;
-    place-items: center;
-    height: 270px;
-    margin: auto calc(var(--pad) * -1) calc(var(--pad) * -1);
-    padding: 0 var(--pad);
-  }
-
-  /* The painting fades in from the paper above it. */
-  .scene::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: image-set(
-      url("/meadow/meadow-1600.avif") type("image/avif") 1x,
-      url("/meadow/meadow-2560.avif") type("image/avif") 2x,
-      url("/meadow/meadow-1600.webp") type("image/webp") 1x,
-      url("/meadow/meadow-2560.webp") type("image/webp") 2x
-    );
-    background-size: calc(300% + 32px) auto;
-    background-position: var(--slice) 58%;
-    -webkit-mask-image: linear-gradient(transparent, #000 38%);
-    mask-image: linear-gradient(transparent, #000 38%);
-  }
-
-  .scene.stand {
-    place-items: end center;
-    padding-top: 26px;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .scene::before {
-      filter: brightness(0.86) saturate(0.95);
-    }
-  }
-
 
   [data-tone="green"] {
     --tone: #16a37b;
