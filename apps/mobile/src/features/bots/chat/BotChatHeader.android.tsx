@@ -12,7 +12,7 @@ import { NativeStackScreenOptions } from "../../../native/StackHeader";
 import { BotChatBackButton } from "./BotChatBackButton";
 import { BotChatTopFade } from "./BotChatEdgeFade";
 import { BotChatPill } from "./BotChatPill";
-import { BOT_CHAT_TOP_BAR_HEIGHT, BOT_CHAT_TOP_CONTROL_HEIGHT } from "./botChatChrome";
+import { BOT_CHAT_CONTROL_HEIGHT, BOT_CHAT_TOP_BAR_HEIGHT } from "./botChatChrome";
 import { ChromeCapsule } from "./ChromeCapsule";
 
 /**
@@ -63,7 +63,7 @@ export function BotChatHeader(props: {
   );
 }
 
-const CONTROL_SIZE = BOT_CHAT_TOP_CONTROL_HEIGHT;
+const CONTROL_SIZE = BOT_CHAT_CONTROL_HEIGHT;
 /** The controls' distance from the screen's sides, as the panel's top row's ends. */
 const EDGE = 16;
 const CONTROL_TOP = (BOT_CHAT_TOP_BAR_HEIGHT - CONTROL_SIZE) / 2;
