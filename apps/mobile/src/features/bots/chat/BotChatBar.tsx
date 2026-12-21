@@ -33,7 +33,7 @@ import { UpIcon, type UpIconName } from "../../../components/up-icons/UpIcon";
 import { useHardwareBack } from "../../../lib/backHandler";
 import { themeColorWithAlpha } from "../../../lib/mobileTheme";
 import { useAppearancePreferences } from "../../settings/appearance/AppearancePreferencesProvider";
-import { LimitsTabMeter } from "../../usage/LimitsMeter";
+import { LimitsTabMeter, useLimitsMeterSummary } from "../../usage/LimitsMeter";
 import { useWorkspaceBackNavigation } from "../../layout/workspace/useAndroidWorkspaceNavigation";
 import {
   BOT_CHAT_BAR_DROP,
@@ -183,6 +183,7 @@ function Bar(props: { readonly threadKey: string; readonly composerHeight: Share
               ),
               drag: {
                 label: tab.title,
+                meter: tab.meter,
                 selected: selected === tab.id,
                 onPress: () => {
                   closeMenu();
@@ -229,6 +230,8 @@ interface TabFrame {
 /** A panel's tab: a long press opens its menu, and moving on from there drags it. */
 interface DragTab {
   readonly label: string;
+  /** The Limits tab, whose meter a screen reader hears as each subscription's shares. */
+  readonly meter?: "limits" | undefined;
   readonly selected: boolean;
   readonly onPress: () => void;
   readonly onHold: () => void;
@@ -446,6 +449,7 @@ function DraggableTab(props: {
   readonly children: ReactNode;
 }) {
   const { tab, lifted, shift, dragging } = props;
+  const meterSummary = useLimitsMeterSummary(tab.meter === "limits");
   const [pressed, setPressed] = useState(false);
   const moving = useRef(false);
   const onTap = useEffectEvent(() => tab.onPress());
@@ -500,6 +504,7 @@ function DraggableTab(props: {
         accessible
         accessibilityRole="tab"
         accessibilityLabel={tab.label}
+        accessibilityValue={meterSummary === undefined ? undefined : { text: meterSummary }}
         accessibilityState={{ selected: tab.selected }}
         accessibilityActions={TAB_ACTIONS}
         onAccessibilityAction={({ nativeEvent }) => {

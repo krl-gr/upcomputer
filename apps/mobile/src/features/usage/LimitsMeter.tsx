@@ -1,63 +1,50 @@
 import { useAtomValue } from "@effect/atom-react";
-import { providerClients } from "@t3tools/client-runtime/provider-clients";
-import { normalizeProviderAccentColor } from "@t3tools/client-runtime/state/provider-instance-display";
-import {
-  collectLimitAccounts,
-  collectLimitPools,
-  displayLimitWindows,
-  usageLimitDisplayPercent,
-} from "@t3tools/shared/usageLimits";
+import { collectLimitAccounts, collectLimitPools } from "@t3tools/shared/usageLimits";
+import { useMessages } from "gt-react-native";
 import { Fragment } from "react";
 import { View } from "react-native";
 
 import { UpIcon } from "../../components/up-icons/UpIcon";
+import { useNowMinuteMs } from "../../lib/clock";
 import { themeColorWithAlpha } from "../../lib/mobileTheme";
 import { usageLimitsShowUsedAtom } from "../../state/preferences";
 import { environmentPresentations } from "../../state/presentation";
+import { useAtomValueWhileVisible } from "../home/home-route-visibility";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
+import {
+  LIMITS_METER_BAR_WIDTH as BAR_WIDTH,
+  LIMITS_METER_HEIGHT,
+  limitsMeterBarHeight,
+  limitsMeterGroups,
+  limitsMeterSummary,
+  type LimitsMeterGroup,
+} from "./limitsMeterModel";
 import { useRefreshLimits } from "./UsageLimitsSection";
 import { usageProviderKind, useProviderColors } from "./usageProviders";
 
-/** One subscription in the meter: a provider's pooled accounts, one bar per quota window. */
-export interface LimitsMeterGroup {
-  readonly key: string;
-  readonly label: string;
-  readonly color: string;
-  readonly bars: ReadonlyArray<{
-    readonly key: string;
-    readonly label: string;
-    readonly remainingPercent: number;
-  }>;
-}
-
-/** The Limits page's pools as meter groups, in the page's order. */
-export function useLimitsMeterGroups(now: number): ReadonlyArray<LimitsMeterGroup> {
-  const presentations = useAtomValue(environmentPresentations.presentationsWithProvidersAtom);
+/** The Limits page's pools as meter groups, in the page's order; none while not `live`. */
+export function useLimitsMeterGroups(now: number, live = true): ReadonlyArray<LimitsMeterGroup> {
+  const presentations = useAtomValueWhileVisible(
+    environmentPresentations.presentationsWithProvidersAtom,
+    live,
+  );
   const colors = useProviderColors();
-  return collectLimitPools(collectLimitAccounts(presentations), now).flatMap((pool) => {
-    const windows = displayLimitWindows(pool);
-    if (windows.length === 0) return [];
-    const single = pool.accounts.length === 1 ? pool.accounts[0] : undefined;
-    return [
-      {
-        key: pool.driver,
-        label: providerClients.get(pool.driver)?.label ?? pool.driver,
-        color:
-          normalizeProviderAccentColor(single?.accentColor) ??
-          colors[usageProviderKind(pool.driver) ?? "codex"],
-        bars: windows.map((window) => ({
-          key: `${window.kind}:${window.id}`,
-          label: window.label,
-          remainingPercent: window.remainingPercent,
-        })),
-      },
-    ];
-  });
+  if (!live) return [];
+  return limitsMeterGroups(
+    collectLimitPools(collectLimitAccounts(presentations), now),
+    (driver) => colors[usageProviderKind(driver) ?? "codex"],
+  );
 }
 
-/** The meter's box: as tall as a tab's icon, so it sits on the row's centre line like one. */
-export const LIMITS_METER_HEIGHT = 22;
-const BAR_WIDTH = 5;
+/** What a screen reader says after the Limits tab's name; nothing while no subscription reports. */
+export function useLimitsMeterSummary(live: boolean): string | undefined {
+  const now = useNowMinuteMs(live);
+  const groups = useLimitsMeterGroups(now, live);
+  const showUsed = useAtomValue(usageLimitsShowUsedAtom) === true;
+  const m = useMessages();
+  return limitsMeterSummary(groups, showUsed, m) ?? undefined;
+}
+
 const BAR_GAP = 3;
 const GROUP_GAP = 8;
 const DIVIDER_HEIGHT = 14;
@@ -97,7 +84,6 @@ export function LimitsMeter(props: {
           ) : null}
           <View style={{ flexDirection: "row", alignItems: "flex-end", gap: BAR_GAP }}>
             {group.bars.map((bar) => {
-              const share = usageLimitDisplayPercent(bar.remainingPercent, showUsed) / 100;
               return (
                 <View
                   key={bar.key}
@@ -123,8 +109,7 @@ export function LimitsMeter(props: {
                   ) : null}
                   <View
                     style={{
-                      // Never shorter than wide: a spent window stays a dot, not nothing.
-                      height: Math.max(BAR_WIDTH, Math.round(LIMITS_METER_HEIGHT * share)),
+                      height: limitsMeterBarHeight(bar.remainingPercent, showUsed),
                       borderRadius: BAR_WIDTH / 2,
                       backgroundColor: group.color,
                     }}
