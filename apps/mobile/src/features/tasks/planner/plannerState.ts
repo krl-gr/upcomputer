@@ -14,17 +14,7 @@ import {
 
 import { projectAutoMonogram } from "../../../lib/projectIcon";
 
-/** The desktop's stacked week: hidden, split with the list, or full down to the list header. */
-export type StackedWeek = "hidden" | "split" | "full";
-
-/**
- * Where a dragged week settles, from its height and `room`, the height it can take. The
- * desktop's rule (`packages/tasks-web/src/planner/logic/stackedWeek.ts`).
- */
-export function snapStackedWeek(height: number, room: number): StackedWeek {
-  const share = room > 0 ? height / room : 0;
-  return share < 0.2 ? "hidden" : share < 0.6 ? "split" : "full";
-}
+export { snapStackedWeek, type StackedWeek } from "@t3tools/tasks-client/planner/stackedWeek";
 
 /** The days the week shows from its first one. */
 export function plannerDays(start: DateKey, dayCount: number): readonly DateKey[] {

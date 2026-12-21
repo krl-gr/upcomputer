@@ -1,7 +1,7 @@
 import { LegendList } from "@legendapp/list/react-native";
 import { useNavigation } from "@react-navigation/native";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
-import type { EnvironmentId, ProjectIconColor, ProjectId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
 import {
   addDays,
   DAY_COUNT_OPTIONS,
@@ -20,7 +20,6 @@ import {
   type TaskId,
   type TaskScheduleEntry,
   type TaskScheduleEntryId,
-  type TaskScheduleEntryStatus,
 } from "@t3tools/tasks-contracts/v1";
 import { n, part as gtPart, plural, useGT, useLocale } from "gt-react-native";
 import type { MenuAction } from "@react-native-menu/menu";
@@ -46,7 +45,6 @@ import { Menu } from "../../../components/ui/Menu";
 import { SegmentedControl } from "../../../components/ui/SegmentedControl";
 import { useContentTopInset } from "../../../components/ui/useBarInset";
 import { cn } from "../../../lib/cn";
-import { projectIconColorClassNames } from "../../../lib/projectIcon";
 import { NativeScrollView } from "../../../native/NativeScrollViewMarker";
 import { useNativeColumnLayoutMetrics } from "../../../native/native-layout-metrics";
 import { useProjects } from "../../../state/entities";
@@ -58,41 +56,27 @@ import { TaskProjectBadge } from "../TaskProjectBadge";
 import { chooseTasksEnvironment, tasksEnvironments } from "../taskListState";
 import { updateTasksPreferences, useTasksPreferences } from "../tasksPreferences";
 import { useTasksAccess } from "../tasksRpc";
+import { WeekCalendar } from "./PlannerCalendar";
 import { plannerStoreFor, usePlanner, usePlannerAvailability } from "./plannerData";
+import { EntryCard, type EntryCardLook, type EntryHandlers } from "./PlannerEntryCard";
+import {
+  CopySheet,
+  DateSheet,
+  DayTimingSheet,
+  EntryTimingSheet,
+  SettingsSheet,
+} from "./PlannerSheets";
 import {
   dayEntries,
   isFinishedTask,
   plannerDays,
   plannerGate,
-  plannerProjectColor,
   snapStackedWeek,
   steppedWeekStart,
   toggledEntryStatus,
   type StackedWeek,
   type WeekStep,
 } from "./plannerState";
-
-/** A card's stripe in its project's badge color; classes stay literal for the style compiler. */
-const STRIPE_CLASSES: Record<ProjectIconColor, string> = {
-  gray: "bg-gray-500",
-  red: "bg-red-500",
-  orange: "bg-orange-500",
-  amber: "bg-amber-500",
-  yellow: "bg-yellow-500",
-  lime: "bg-lime-500",
-  green: "bg-green-500",
-  emerald: "bg-emerald-500",
-  teal: "bg-teal-500",
-  cyan: "bg-cyan-500",
-  sky: "bg-sky-500",
-  blue: "bg-blue-500",
-  indigo: "bg-indigo-500",
-  violet: "bg-violet-500",
-  purple: "bg-purple-500",
-  fuchsia: "bg-fuchsia-500",
-  pink: "bg-pink-500",
-  rose: "bg-rose-500",
-};
 
 /** The bar row's height, as the panel's own top row beside it in the other views. */
 const BAR_ROW_HEIGHT = Platform.OS === "android" ? 48 : 44;
@@ -182,7 +166,8 @@ function PlannerBody(props: {
   const preferences = useTasksPreferences();
   const kind = props.routines ? "routine" : "task";
   const store = plannerStoreFor(props.environmentId);
-  const weekStartDay = useMemo(() => localeWeekStart(props.locale), [props.locale]);
+  const weekStartDay = preferences.weekStartDay ?? localeWeekStart(props.locale);
+  const calendarView = preferences.weekView === "calendar";
   const today = todayKey();
   const dayCount = preferences.daysShown;
   const [start, setStart] = useState<DateKey>(() => viewStartFor(today, dayCount, weekStartDay));
@@ -195,6 +180,14 @@ function PlannerBody(props: {
   } | null>(null);
   const selectMode = selection !== null && selection.kind === kind;
   const selected = selectMode ? selection.ids : NO_IDS;
+  // The desktop's "Select items": entries of the week, moved, copied or deleted together.
+  const [weekSelection, setWeekSelection] = useState<ReadonlySet<string> | null>(null);
+  const [sheet, setSheet] = useState<
+    | { readonly kind: "goto" | "move" | "copy" | "settings" }
+    | { readonly kind: "entryTiming"; readonly entry: TaskScheduleEntry }
+    | { readonly kind: "dayTiming"; readonly date: DateKey }
+    | null
+  >(null);
   const days = plannerDays(start, dayCount);
   const snapshot = usePlanner({
     store,
@@ -230,6 +223,55 @@ function PlannerBody(props: {
     });
   const selectedTasks = tasks.filter((task) => selected.has(task.id));
   const exitSelect = () => setSelection(null);
+  const selectedEntryIds = useMemo(() => {
+    if (!weekSelection || weekSelection.size === 0) return [];
+    const ordered: string[] = [];
+    for (const date of [...snapshot.view.days.keys()].sort()) {
+      for (const entry of snapshot.view.days.get(date) ?? []) {
+        if (weekSelection.has(entry.id)) ordered.push(entry.id);
+      }
+    }
+    return ordered.length > 0 ? ordered : [...weekSelection];
+  }, [weekSelection, snapshot.view.days]);
+  const handlers: EntryHandlers = {
+    onOpen: (entry, title) => openTask(entry.taskId, title),
+    onToggle: (entry) =>
+      void store.updateEntry({
+        id: entry.id as TaskScheduleEntryId,
+        status: toggledEntryStatus(entry.status),
+      }),
+    onStatus: (entry, status) =>
+      void store.updateEntry({ id: entry.id as TaskScheduleEntryId, status }),
+    onMoveNext: (entry) =>
+      void store.moveEntries({
+        ids: [entry.id as TaskScheduleEntryId],
+        date: addDays(entry.date, 1),
+        placement: { at: "bottom" },
+      }),
+    onCopyNext: (entry) =>
+      void store.copyEntries({
+        ids: [entry.id as TaskScheduleEntryId],
+        dates: [addDays(entry.date, 1)],
+        placement: { at: "bottom" },
+      }),
+    onTiming: (entry) => setSheet({ kind: "entryTiming", entry }),
+    onDelete: (entry) => void store.deleteEntries([entry.id]),
+    onToggleSelected: (entryId) => {
+      const next = new Set(weekSelection ?? NO_IDS);
+      if (!next.delete(entryId)) next.add(entryId);
+      setWeekSelection(next);
+    },
+  };
+  const look: EntryCardLook = {
+    cardStyle: preferences.cardStyle,
+    locale: props.locale,
+    canEdit: props.canEdit,
+    selectMode: weekSelection !== null,
+  };
+  const weekDays = days.map((date) => ({
+    date,
+    entries: dayEntries(snapshot.view.days.get(date), snapshot.view.tasks),
+  }));
 
   // The desktop's stacked layout: the week with its header is hidden, takes 40% of the room under
   // the header, or all of it down to the list header. The handle drags it and it snaps on release.
@@ -311,60 +353,99 @@ function PlannerBody(props: {
       onLayout={(event) => setPaneHeight(event.nativeEvent.layout.height)}
     >
       <View style={{ height: dragHeight ?? stackedHeight }} className="overflow-hidden">
-        <WeekHeader
-          start={start}
-          days={days}
-          locale={props.locale}
-          dayCount={dayCount}
-          width={window.width}
-          onStep={step}
-          onDayCount={(count) => {
-            updateTasksPreferences({ daysShown: count });
-            setStart(viewStartFor(start, count, weekStartDay));
-          }}
-        />
-        <View className="flex-1 flex-row border-t border-border-subtle">
-          {days.map((date, index) => (
-            <DayColumn
-              key={date}
-              date={date}
-              first={index === 0}
-              today={date === today}
-              marked={date === markedDate}
-              locale={props.locale}
-              entries={dayEntries(snapshot.view.days.get(date), snapshot.view.tasks)}
+        {weekSelection !== null ? (
+          <WeekSelectionHeader
+            count={weekSelection.size}
+            onMove={() => setSheet({ kind: "move" })}
+            onCopy={() => setSheet({ kind: "copy" })}
+            onDelete={() =>
+              Alert.alert(
+                gt`Delete selected entries`,
+                gt`${plural({ count: weekSelection.size }, { one: gtPart`${n} entry is taken off the schedule. The tasks stay.`, other: gtPart`${n} entries are taken off the schedule. The tasks stay.` })}`,
+                [
+                  { text: gt`Cancel`, style: "cancel" },
+                  {
+                    text: gt({ context: "button that confirms deleting" })`Delete`,
+                    style: "destructive",
+                    onPress: () => {
+                      void store.deleteEntries(selectedEntryIds);
+                      setWeekSelection(null);
+                    },
+                  },
+                ],
+              )
+            }
+            onCancel={() => setWeekSelection(null)}
+          />
+        ) : (
+          <WeekHeader
+            start={start}
+            days={days}
+            locale={props.locale}
+            dayCount={dayCount}
+            calendarView={calendarView}
+            width={window.width}
+            onStep={step}
+            onGoToDate={() => setSheet({ kind: "goto" })}
+            onSelectItems={() => setWeekSelection(NO_IDS)}
+            onSettings={() => setSheet({ kind: "settings" })}
+            onView={(weekView) => updateTasksPreferences({ weekView })}
+            onDayCount={(count) => {
+              updateTasksPreferences({ daysShown: count });
+              setStart(viewStartFor(start, count, weekStartDay));
+            }}
+          />
+        )}
+        {calendarView ? (
+          <View className="flex-1 border-t border-border-subtle">
+            <WeekCalendar
+              days={weekDays}
+              today={today}
+              markedDate={markedDate}
+              onMark={setMarkedDate}
               projectById={projectById}
-              canEdit={props.canEdit}
-              onMark={() => setMarkedDate(date)}
-              onRescheduleIncomplete={() => void store.moveOpen(date, addDays(today, 1))}
-              onOpen={(entry, title) => openTask(entry.taskId, title)}
-              onToggle={(entry) =>
-                void store.updateEntry({
-                  id: entry.id as TaskScheduleEntryId,
-                  status: toggledEntryStatus(entry.status),
-                })
-              }
-              onStatus={(entry, status) =>
-                void store.updateEntry({ id: entry.id as TaskScheduleEntryId, status })
-              }
-              onMoveNext={(entry) =>
+              look={look}
+              slotHeight={preferences.slotHeight}
+              defaultTaskDuration={preferences.defaultTaskDuration}
+              defaultRoutineDuration={preferences.defaultRoutineDuration}
+              selectedIds={weekSelection ?? NO_IDS}
+              handlers={handlers}
+              onMoveEntry={(entry, target) => {
+                const movingBlock = weekSelection !== null && weekSelection.has(entry.id);
+                const ids = movingBlock ? selectedEntryIds : [entry.id];
                 void store.moveEntries({
-                  ids: [entry.id as TaskScheduleEntryId],
-                  date: addDays(entry.date, 1),
-                  placement: { at: "bottom" },
-                })
+                  ids: ids as TaskScheduleEntryId[],
+                  date: target.date,
+                  startTime: target.startTime,
+                });
+                if (movingBlock) setWeekSelection(null);
+              }}
+              onResizeEntry={(entry, durationMinutes) =>
+                void store.updateEntry({ id: entry.id as TaskScheduleEntryId, durationMinutes })
               }
-              onCopyNext={(entry) =>
-                void store.copyEntries({
-                  ids: [entry.id as TaskScheduleEntryId],
-                  dates: [addDays(entry.date, 1)],
-                  placement: { at: "bottom" },
-                })
-              }
-              onDelete={(entry) => void store.deleteEntries([entry.id])}
             />
-          ))}
-        </View>
+          </View>
+        ) : (
+          <View className="flex-1 flex-row border-t border-border-subtle">
+            {weekDays.map((day, index) => (
+              <DayColumn
+                key={day.date}
+                date={day.date}
+                first={index === 0}
+                today={day.date === today}
+                marked={day.date === markedDate}
+                entries={day.entries}
+                projectById={projectById}
+                look={look}
+                selectedIds={weekSelection ?? NO_IDS}
+                handlers={handlers}
+                onMark={() => setMarkedDate(day.date)}
+                onRescheduleIncomplete={() => void store.moveOpen(day.date, addDays(today, 1))}
+                onTiming={() => setSheet({ kind: "dayTiming", date: day.date })}
+              />
+            ))}
+          </View>
+        )}
       </View>
       <View className="z-10 h-0 items-center">
         <View
@@ -380,13 +461,15 @@ function PlannerBody(props: {
             setStacked(order[Math.max(0, Math.min(order.length - 1, next))]!);
           }}
           hitSlop={{ top: 12, bottom: 12, left: 24, right: 24 }}
-          className="rounded-full border border-border bg-card shadow-sm"
+          className="items-center justify-center rounded-full border border-border bg-card shadow-sm"
           style={{
             width: 48,
             height: HANDLE_HEIGHT,
             marginTop: weekGone ? 4 : -HANDLE_HEIGHT / 2,
           }}
-        />
+        >
+          <View className="h-[3px] w-6 rounded-full bg-foreground-muted opacity-50" />
+        </View>
       </View>
       <View
         className={cn("flex-1", !weekGone && "border-t border-border-subtle")}
@@ -397,8 +480,20 @@ function PlannerBody(props: {
           <BulkBar
             selected={selectedTasks}
             routines={props.routines}
-            queueDate={showArchive ? null : markedDate}
+            queueDate={showArchive || calendarView ? null : markedDate}
             queueDateLabel={dayName(markedDate)}
+            environmentId={props.environmentId}
+            projects={projects}
+            moveTargets={
+              showArchive
+                ? []
+                : tasks.filter(
+                    (task, index) =>
+                      !selected.has(task.id) &&
+                      // "Under the last loaded row" would land among rows not loaded yet.
+                      (list.status === "Exhausted" || index < tasks.length - 1),
+                  )
+            }
             onExit={exitSelect}
             onRun={(action) => {
               exitSelect();
@@ -432,7 +527,14 @@ function PlannerBody(props: {
         {listGone ? null : (
           <LegendList
             data={tasks}
-            extraData={[selected, selectMode, snapshot.progress, markedDate]}
+            extraData={[
+              selected,
+              selectMode,
+              snapshot.progress,
+              markedDate,
+              calendarView,
+              preferences.showProgress,
+            ]}
             keyExtractor={(task) => task.id}
             estimatedItemSize={92}
             drawDistance={800}
@@ -453,8 +555,10 @@ function PlannerBody(props: {
                 environmentId={props.environmentId}
                 projects={projects}
                 project={projectById.get(item.projectId) ?? null}
-                progress={progressLabel(snapshot.progress.get(item.id))}
-                queueDate={showArchive ? null : markedDate}
+                progress={
+                  preferences.showProgress ? progressLabel(snapshot.progress.get(item.id)) : null
+                }
+                queueDate={showArchive || calendarView ? null : markedDate}
                 queueDateLabel={dayName(markedDate)}
                 moveTargets={snapshot.active.ids.flatMap((id) => {
                   const task = snapshot.view.tasks.get(id);
@@ -492,6 +596,76 @@ function PlannerBody(props: {
           />
         )}
       </View>
+      {sheet?.kind === "goto" ? (
+        <DateSheet
+          title={gt`Go to date`}
+          locale={props.locale}
+          weekStartDay={weekStartDay}
+          initialMonth={start}
+          onPick={(date) => {
+            setSheet(null);
+            setStart(viewStartFor(date, dayCount, weekStartDay));
+          }}
+          onClose={() => setSheet(null)}
+        />
+      ) : sheet?.kind === "move" ? (
+        <DateSheet
+          title={gt({ context: "button that moves the selected entries to a date" })`Move`}
+          locale={props.locale}
+          weekStartDay={weekStartDay}
+          initialMonth={start}
+          onPick={(date) => {
+            setSheet(null);
+            void store.moveEntries({
+              ids: selectedEntryIds as TaskScheduleEntryId[],
+              date,
+              placement: { at: "bottom" },
+            });
+            setWeekSelection(null);
+          }}
+          onClose={() => setSheet(null)}
+        />
+      ) : sheet?.kind === "copy" ? (
+        <CopySheet
+          locale={props.locale}
+          weekStartDay={weekStartDay}
+          initialMonth={start}
+          onCopy={(dates, at) => {
+            setSheet(null);
+            void store.copyEntries({
+              ids: selectedEntryIds as TaskScheduleEntryId[],
+              dates: [...dates],
+              placement: { at },
+            });
+            setWeekSelection(null);
+          }}
+          onClose={() => setSheet(null)}
+        />
+      ) : sheet?.kind === "settings" ? (
+        <SettingsSheet
+          environmentId={props.environmentId}
+          locale={props.locale}
+          canEdit={props.canEdit}
+          onClose={() => setSheet(null)}
+        />
+      ) : sheet?.kind === "entryTiming" ? (
+        <EntryTimingSheet
+          entry={sheet.entry}
+          locale={props.locale}
+          onSave={(timing) => {
+            void store.updateEntry({ id: sheet.entry.id as TaskScheduleEntryId, ...timing });
+            setSheet(null);
+          }}
+          onClose={() => setSheet(null)}
+        />
+      ) : sheet?.kind === "dayTiming" ? (
+        <DayTimingSheet
+          entries={dayEntries(snapshot.view.days.get(sheet.date), snapshot.view.tasks)}
+          locale={props.locale}
+          store={store}
+          onClose={() => setSheet(null)}
+        />
+      ) : null}
     </View>
   );
 }
@@ -507,8 +681,13 @@ function WeekHeader(props: {
   readonly days: readonly DateKey[];
   readonly locale: string;
   readonly dayCount: number;
+  readonly calendarView: boolean;
   readonly width: number;
   readonly onStep: (step: WeekStep) => void;
+  readonly onGoToDate: () => void;
+  readonly onSelectItems: () => void;
+  readonly onSettings: () => void;
+  readonly onView: (view: "queue" | "calendar") => void;
   readonly onDayCount: (count: (typeof DAY_COUNT_OPTIONS)[number]) => void;
 }) {
   const gt = useGT();
@@ -567,24 +746,114 @@ function WeekHeader(props: {
       <Menu
         title={gt`View options`}
         actions={[
+          { id: "goto", title: gt`Go to date`, image: "calendar" },
+          { id: "select", title: gt`Select items`, image: "checkmark.circle" },
+          { id: "settings", title: gt`Settings`, image: "gearshape" },
           {
             id: "days",
             title: gt`Days shown`,
-            displayInline: true,
+            // A submenu: with its four rows inline the menu is taller than iOS shows at once.
+            subtitle: String(props.dayCount),
             subactions: DAY_COUNT_OPTIONS.map((count) => ({
               id: `days:${count}`,
               title: String(count),
               state: count === props.dayCount ? ("on" as const) : ("off" as const),
             })),
           },
+          {
+            id: "view",
+            title: gt({ context: "heading: how the week is shown" })`View`,
+            displayInline: true,
+            subactions: [
+              {
+                id: "view:queue",
+                title: gt({ context: "week view that lists each day's entries in order" })`Queue`,
+                state: props.calendarView ? "off" : "on",
+              },
+              {
+                id: "view:calendar",
+                title: gt({ context: "week view with entries placed by time" })`Calendar`,
+                state: props.calendarView ? "on" : "off",
+              },
+            ],
+          },
         ]}
         onPressAction={({ nativeEvent }) => {
-          const count = DAY_COUNT_OPTIONS.find((option) => `days:${option}` === nativeEvent.event);
+          const id = nativeEvent.event;
+          const count = DAY_COUNT_OPTIONS.find((option) => `days:${option}` === id);
           if (count !== undefined) props.onDayCount(count);
+          else if (id === "goto") props.onGoToDate();
+          else if (id === "select") props.onSelectItems();
+          else if (id === "settings") props.onSettings();
+          else if (id === "view:queue") props.onView("queue");
+          else if (id === "view:calendar") props.onView("calendar");
         }}
       >
         <RowControl outlined icon="more-horizontal" accessibilityLabel={gt`View options`} />
       </Menu>
+    </View>
+  );
+}
+
+/**
+ * The week header while "Select items" is on, as the desktop's: the count, then Move, Copy and
+ * Delete for the selected entries, and Cancel.
+ */
+function WeekSelectionHeader(props: {
+  readonly count: number;
+  readonly onMove: () => void;
+  readonly onCopy: () => void;
+  readonly onDelete: () => void;
+  readonly onCancel: () => void;
+}) {
+  const gt = useGT();
+  const none = props.count === 0;
+  return (
+    <View className="flex-row items-center gap-[3px] pb-2 pl-5 pr-4">
+      <View className="mr-1 min-w-0 flex-1 justify-center" style={{ minHeight: BAR_ROW_HEIGHT }}>
+        <Text
+          accessibilityRole="header"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.8}
+          className="text-[17px] text-foreground"
+        >
+          <Text className="font-t3-bold">
+            {gt({ context: "heading of the selected entries" })`Selected`}
+          </Text>
+          <Text className="font-t3-medium tabular-nums text-foreground-muted">
+            {" "}
+            {gt`${plural({ count: props.count }, { one: gtPart`${n} item`, other: gtPart`${n} items` })}`}
+          </Text>
+        </Text>
+      </View>
+      <RowControl
+        outlined
+        label={gt({ context: "button that moves the selected entries to a date" })`Move`}
+        accessibilityLabel={gt({
+          context: "button that moves the selected entries to a date",
+        })`Move`}
+        disabled={none}
+        onPress={props.onMove}
+      />
+      <RowControl
+        outlined
+        label={gt({ context: "button that copies the selected entries to dates" })`Copy`}
+        accessibilityLabel={gt({
+          context: "button that copies the selected entries to dates",
+        })`Copy`}
+        disabled={none}
+        onPress={props.onCopy}
+      />
+      <RowControl
+        outlined
+        danger
+        label={gt`Delete`}
+        accessibilityLabel={gt`Delete`}
+        disabled={none}
+        onPress={props.onDelete}
+      />
+      <RowControl outlined icon="close" accessibilityLabel={gt`Cancel`} onPress={props.onCancel} />
     </View>
   );
 }
@@ -673,22 +942,19 @@ const DayColumn = memo(function DayColumn(props: {
   readonly first: boolean;
   readonly today: boolean;
   readonly marked: boolean;
-  readonly locale: string;
   readonly entries: ReturnType<typeof dayEntries>;
   readonly projectById: ReadonlyMap<string, EnvironmentProject>;
-  readonly canEdit: boolean;
+  readonly look: EntryCardLook;
+  readonly selectedIds: ReadonlySet<string>;
+  readonly handlers: EntryHandlers;
   readonly onMark: () => void;
   readonly onRescheduleIncomplete: () => void;
-  readonly onOpen: (entry: TaskScheduleEntry, title: string) => void;
-  readonly onToggle: (entry: TaskScheduleEntry) => void;
-  readonly onStatus: (entry: TaskScheduleEntry, status: TaskScheduleEntryStatus) => void;
-  readonly onMoveNext: (entry: TaskScheduleEntry) => void;
-  readonly onCopyNext: (entry: TaskScheduleEntry) => void;
-  readonly onDelete: (entry: TaskScheduleEntry) => void;
+  readonly onTiming: () => void;
 }) {
   const gt = useGT();
+  const { locale } = props.look;
   const day = dateOfKey(props.date);
-  const weekday = day.toLocaleDateString(props.locale, { weekday: "short" });
+  const weekday = day.toLocaleDateString(locale, { weekday: "short" });
   const hasOpen = props.entries.some(({ entry }) => entry.status === "open");
   return (
     <View className={cn("min-w-0 flex-1", !props.first && "border-l border-border-subtle")}>
@@ -699,7 +965,7 @@ const DayColumn = memo(function DayColumn(props: {
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ selected: props.marked }}
-          accessibilityLabel={day.toLocaleDateString(props.locale, {
+          accessibilityLabel={day.toLocaleDateString(locale, {
             weekday: "long",
             month: "long",
             day: "numeric",
@@ -722,7 +988,7 @@ const DayColumn = memo(function DayColumn(props: {
             </Text>
           </View>
         </Pressable>
-        {props.canEdit ? (
+        {props.look.canEdit ? (
           <Menu
             title={gt`Day options`}
             actions={[
@@ -731,9 +997,15 @@ const DayColumn = memo(function DayColumn(props: {
                 title: gt`Reschedule incomplete`,
                 attributes: hasOpen ? undefined : { disabled: true },
               },
+              {
+                id: "timing",
+                title: gt`Set time & duration`,
+                attributes: props.entries.length > 0 ? undefined : { disabled: true },
+              },
             ]}
             onPressAction={({ nativeEvent }) => {
               if (nativeEvent.event === "reschedule") props.onRescheduleIncomplete();
+              else if (nativeEvent.event === "timing") props.onTiming();
             }}
           >
             <Pressable
@@ -759,186 +1031,12 @@ const DayColumn = memo(function DayColumn(props: {
             entry={entry}
             task={task}
             project={task ? (props.projectById.get(task.projectId) ?? null) : null}
-            canEdit={props.canEdit}
-            locale={props.locale}
-            onOpen={() => props.onOpen(entry, task?.title ?? gt`Task`)}
-            onToggle={() => props.onToggle(entry)}
-            onStatus={(status) => props.onStatus(entry, status)}
-            onMoveNext={() => props.onMoveNext(entry)}
-            onCopyNext={() => props.onCopyNext(entry)}
-            onDelete={() => props.onDelete(entry)}
+            look={props.look}
+            selected={props.selectedIds.has(entry.id)}
+            handlers={props.handlers}
           />
         ))}
       </ScrollView>
-    </View>
-  );
-});
-
-function entryTiming(entry: TaskScheduleEntry, locale: string, gt: ReturnType<typeof useGT>) {
-  const time = entry.startTime
-    ? (() => {
-        const [hours, minutes] = entry.startTime.split(":").map(Number);
-        return hours === undefined || minutes === undefined || Number.isNaN(hours + minutes)
-          ? entry.startTime
-          : new Date(2024, 0, 1, hours, minutes).toLocaleTimeString(locale, {
-              hour: "numeric",
-              minute: "2-digit",
-            });
-      })()
-    : null;
-  const duration =
-    entry.durationMinutes !== null
-      ? gt({
-          context: "a duration in minutes, abbreviated",
-        })`${{ minutes: entry.durationMinutes }}m`
-      : null;
-  return [time, duration].filter((part) => part !== null).join(" · ");
-}
-
-/**
- * The desktop's entry card: a stripe and tint in the project's color, the title, time and
- * duration, then the check-off and the entry's menu side by side. A handled entry turns gray.
- */
-const EntryCard = memo(function EntryCard(props: {
-  readonly entry: TaskScheduleEntry;
-  readonly task: PlannerTask | undefined;
-  readonly project: EnvironmentProject | null;
-  readonly canEdit: boolean;
-  readonly locale: string;
-  readonly onOpen: () => void;
-  readonly onToggle: () => void;
-  readonly onStatus: (status: TaskScheduleEntryStatus) => void;
-  readonly onMoveNext: () => void;
-  readonly onCopyNext: () => void;
-  readonly onDelete: () => void;
-}) {
-  const gt = useGT();
-  const { entry, task } = props;
-  const finished = task ? isFinishedTask(task) : false;
-  const muted = entry.status !== "open" || finished;
-  const color = muted || props.project?.isScratch ? null : plannerProjectColor(props.project);
-  // An entry just added has no server id until the add returns, so nothing can change it yet.
-  const editable = props.canEdit && !entry.id.startsWith("pending-entry-");
-  const timing = entryTiming(entry, props.locale, gt);
-  const title = task?.title ?? gt`Loading…`;
-  const statusItems = [
-    { id: "status:open", title: gt`Not done`, image: "circle", status: "open" as const },
-    {
-      id: "status:done",
-      title: gt({ context: "status of a planned day entry" })`Done`,
-      image: "checkmark.circle",
-      status: "done" as const,
-    },
-    {
-      id: "status:skipped",
-      title: gt`Skipped`,
-      image: "slash.circle",
-      status: "skipped" as const,
-    },
-  ];
-  const more = (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={gt`More options`}
-      disabled={!editable}
-      hitSlop={{ top: 8, bottom: 8, right: 6 }}
-      className={cn("h-6 w-6 items-center justify-center", !editable && "opacity-40")}
-    >
-      <UpIcon name="more-horizontal" size={17} tintColorClassName="accent-icon-muted" />
-    </Pressable>
-  );
-  return (
-    <View
-      className={cn(
-        "flex-row items-center overflow-hidden rounded-lg py-1 pr-1",
-        color ? projectIconColorClassNames(color).background : "bg-border-subtle",
-      )}
-    >
-      <View
-        className={cn(
-          "ml-1 w-1 self-stretch rounded-full",
-          color ? STRIPE_CLASSES[color] : "bg-foreground-muted opacity-30",
-        )}
-      />
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={[title, timing].filter(Boolean).join(", ")}
-        onPress={props.onOpen}
-        className="min-w-0 flex-1 gap-0.5 py-1 pl-2 active:opacity-70"
-      >
-        <Text
-          className={cn(
-            "text-[13px] font-t3-medium leading-[17px]",
-            muted ? "text-foreground-muted" : "text-foreground",
-            finished && "line-through",
-          )}
-        >
-          {title}
-        </Text>
-        {timing ? (
-          <Text className="text-[12px] tabular-nums text-foreground-muted">{timing}</Text>
-        ) : null}
-      </Pressable>
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityLabel={entry.status === "done" ? gt`Mark as not done` : gt`Mark as done`}
-        accessibilityState={{ checked: entry.status === "done", disabled: !editable }}
-        disabled={!editable}
-        onPress={props.onToggle}
-        hitSlop={{ top: 8, bottom: 8, left: 6 }}
-        className="h-6 w-6 items-center justify-center"
-      >
-        <UpIcon
-          name={entry.status === "done" ? "circle-check" : "circle"}
-          size={18}
-          tintColorClassName="accent-icon-muted"
-        />
-      </Pressable>
-      {editable ? (
-        <Menu
-          title={title}
-          actions={[
-            {
-              id: "status",
-              title: "",
-              displayInline: true,
-              subactions: statusItems.map((item) => ({
-                id: item.id,
-                title: item.title,
-                image: item.image,
-                state: entry.status === item.status ? ("on" as const) : ("off" as const),
-              })),
-            },
-            {
-              id: "days",
-              title: "",
-              displayInline: true,
-              subactions: [
-                { id: "next", title: gt`Move to next day`, image: "arrow.right" },
-                { id: "copy", title: gt`Copy to next day`, image: "doc.on.doc" },
-              ],
-            },
-            {
-              id: "delete",
-              title: gt`Delete`,
-              image: "trash",
-              attributes: { destructive: true },
-            },
-          ]}
-          onPressAction={({ nativeEvent }) => {
-            const id = nativeEvent.event;
-            const status = statusItems.find((item) => item.id === id)?.status;
-            if (status) props.onStatus(status);
-            else if (id === "next") props.onMoveNext();
-            else if (id === "copy") props.onCopyNext();
-            else if (id === "delete") props.onDelete();
-          }}
-        >
-          {more}
-        </Menu>
-      ) : (
-        more
-      )}
     </View>
   );
 });
@@ -951,11 +1049,23 @@ function BulkBar(props: {
   readonly routines: boolean;
   readonly queueDate: DateKey | null;
   readonly queueDateLabel: string;
+  readonly environmentId: EnvironmentId;
+  readonly projects: readonly EnvironmentProject[];
+  /** The tasks the selected ones can go under. */
+  readonly moveTargets: readonly PlannerTask[];
   readonly onExit: () => void;
   readonly onRun: (action: BulkAction) => void;
 }) {
   const gt = useGT();
   const none = props.selected.length === 0;
+  const firstProject = props.selected[0]?.projectId ?? null;
+  const mixedProject = props.selected.some((task) => task.projectId !== firstProject);
+  const project = mixedProject
+    ? null
+    : (props.projects.find((candidate) => candidate.id === firstProject) ?? null);
+  const projectLabel = mixedProject
+    ? gt({ context: "a selection of tasks from several projects" })`Mixed`
+    : (project?.title ?? gt`Project`);
   const finished = props.selected.filter(isFinishedTask).length;
   const state =
     finished === 0 ? "active" : finished === props.selected.length ? "finished" : "mixed";
@@ -967,6 +1077,36 @@ function BulkBar(props: {
       <Text className="ml-1 flex-1 text-[16px] font-t3-bold tabular-nums text-foreground">
         {props.selected.length}
       </Text>
+      <Menu
+        title={gt`Project`}
+        actions={props.projects.map((candidate) => ({
+          id: candidate.id,
+          title: candidate.title,
+          state:
+            !mixedProject && candidate.id === firstProject ? ("on" as const) : ("off" as const),
+        }))}
+        onPressAction={({ nativeEvent }) => {
+          const projectId = nativeEvent.event as ProjectId;
+          const moving = props.selected.filter((task) => task.projectId !== projectId);
+          if (none || moving.length === 0) return;
+          props.onRun((store) =>
+            Promise.all(moving.map((task) => store.updateTask(task.id, { projectId }))),
+          );
+        }}
+      >
+        <RowControl
+          outlined
+          picker
+          accessibilityLabel={gt`Project, ${{ project: projectLabel }}`}
+          disabled={none}
+          leading={
+            mixedProject || project === null ? undefined : (
+              <TaskProjectBadge environmentId={props.environmentId} project={project} size={18} />
+            )
+          }
+          label={projectLabel}
+        />
+      </Menu>
       {state !== "active" ? (
         <RowControl
           outlined
@@ -1012,6 +1152,16 @@ function BulkBar(props: {
         actions={[
           { id: "top", title: gt`Move tasks to top`, image: "arrow.up.to.line" },
           {
+            id: "under",
+            title: gt`Move tasks under…`,
+            image: "arrow.down.to.line",
+            attributes: props.moveTargets.length > 0 ? undefined : { disabled: true },
+            subactions: props.moveTargets.map((target) => ({
+              id: `under:${target.id}`,
+              title: target.title,
+            })),
+          },
+          {
             id: "delete",
             title: gt`Delete tasks`,
             image: "trash",
@@ -1021,6 +1171,10 @@ function BulkBar(props: {
         onPressAction={({ nativeEvent }) => {
           if (none) return;
           if (nativeEvent.event === "top") props.onRun((store, ids) => store.reorder(ids, {}));
+          else if (nativeEvent.event.startsWith("under:"))
+            props.onRun((store, ids) =>
+              store.reorder(ids, { afterTaskId: nativeEvent.event.slice("under:".length) }),
+            );
           else if (nativeEvent.event === "delete")
             Alert.alert(
               gt`${plural({ count: props.selected.length }, { one: gtPart`Delete ${n} task`, other: gtPart`Delete ${n} tasks` })}`,

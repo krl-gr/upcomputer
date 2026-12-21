@@ -27,6 +27,16 @@ const TasksPreferences = Schema.Struct({
   /** Two on the phone, where the desktop's seven are unreadable. */
   daysShown: PlannerDaysShown,
   plannerKind: PlannerKind,
+  /** The desktop planner's Settings, kept per device as the desktop keeps its own. */
+  weekView: Schema.Literals(["queue", "calendar"]),
+  /** 0 is Sunday; null follows the phone's region. */
+  weekStartDay: Schema.NullOr(Schema.Literals([0, 1, 2, 3, 4, 5, 6])),
+  defaultTaskDuration: Schema.Int,
+  defaultRoutineDuration: Schema.Int,
+  cardStyle: Schema.Literals(["classic", "modern"]),
+  showProgress: Schema.Boolean,
+  /** Points per quarter hour in the calendar. */
+  slotHeight: Schema.Literals([10, 15, 20, 30]),
 });
 export type TasksPreferences = typeof TasksPreferences.Type;
 
@@ -36,6 +46,13 @@ export const DEFAULT_TASKS_PREFERENCES: TasksPreferences = {
   workerFilters: DEFAULT_WORKER_TASK_FILTERS,
   daysShown: 2,
   plannerKind: "task",
+  weekView: "queue",
+  weekStartDay: null,
+  defaultTaskDuration: 30,
+  defaultRoutineDuration: 60,
+  cardStyle: "modern",
+  showProgress: true,
+  slotHeight: 15,
 };
 
 const decode = Schema.decodeUnknownSync(Schema.fromJsonString(Schema.Unknown));

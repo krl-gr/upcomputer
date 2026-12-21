@@ -91,6 +91,18 @@
       "types": "./src/planner/plannerStore.ts",
       "import": "./src/planner/plannerStore.ts"
     },
+    "./planner/time": {
+      "types": "./src/planner/time.ts",
+      "import": "./src/planner/time.ts"
+    },
+    "./planner/calendarLayout": {
+      "types": "./src/planner/calendarLayout.ts",
+      "import": "./src/planner/calendarLayout.ts"
+    },
+    "./planner/stackedWeek": {
+      "types": "./src/planner/stackedWeek.ts",
+      "import": "./src/planner/stackedWeek.ts"
+    },
     "./automations/automationStore": {
       "types": "./src/automations/automationStore.ts",
       "import": "./src/automations/automationStore.ts"
