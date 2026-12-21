@@ -6,7 +6,7 @@ import {
   WorkspaceVisibleRouteContext,
 } from "./workspace-presentation-context";
 import { useAndroidFloatingTabs } from "../settings/appearance/AppearancePreferencesProvider";
-import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   AdaptiveWorkspaceContext,
   WorkspacePaneStateContext,
@@ -81,6 +81,7 @@ import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSi
 import { useEnabledNavigationTabs } from "./workspace/navigation-tabs";
 import { navigationBarSlotCount } from "./workspace/navigation-tab-order";
 import { floatingTabsClearance, floatingTabsMetrics } from "./workspace/floating-workspace-tabs";
+import { PageSafeArea } from "./workspace/sheetOverPage";
 import {
   AndroidWorkspaceNavigation,
   FloatingWorkspaceTabs,
@@ -1119,7 +1120,8 @@ function AdaptiveWorkspaceLayoutContent(
               value={Platform.OS === "android" && layout.usesSplitView ? contentTargetWidth : null}
             >
               {/* Compact Settings keeps the bottom navigation under all of its pages. */}
-              <SafeAreaInsetsContext
+              <PageSafeArea
+                window={compactAndroidSettings && floatingTabsEnabled ? safeAreaInsets : null}
                 value={
                   compactAndroidSettings && !floatingTabsEnabled
                     ? { ...safeAreaInsets, bottom: 0 }
@@ -1147,7 +1149,7 @@ function AdaptiveWorkspaceLayoutContent(
                     </PaneContext>
                   </View>
                 </AndroidHomeFabLayout>
-              </SafeAreaInsetsContext>
+              </PageSafeArea>
               {floatingTabsEnabled &&
               (compactAndroidSettings || (layout.usesSplitView && workspacePage)) ? (
                 <FloatingWorkspaceTabs
