@@ -64,3 +64,17 @@ document.addEventListener("click", (event) => {
   if (!link || !eventName) return;
   posthog.capture(eventName, analyticsProperties(link));
 });
+
+// The phone menu in the header closes on a pick, a tap outside it and Escape.
+const menu = document.querySelector<HTMLDetailsElement>("[data-nav-menu]");
+if (menu) {
+  document.addEventListener("click", (event) => {
+    if (!menu.open || !(event.target instanceof Element)) return;
+    if (!menu.contains(event.target) || event.target.closest("a")) menu.open = false;
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !menu.open) return;
+    menu.open = false;
+    menu.querySelector("summary")?.focus();
+  });
+}

@@ -36,10 +36,12 @@ const icons = {
   bot: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
   usage: '<path d="M5 21v-6"/><path d="M12 21V3"/><path d="M19 21V9"/>',
   bell: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
-  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
   plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
   paperclip:
     '<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/>',
+  sliders:
+    '<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>',
+  filter: '<path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/>',
   arrowUp: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
   panelRight: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/>',
   squareMenu:
@@ -49,8 +51,8 @@ const icons = {
   pause: '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
   play: '<path d="M7 4.5v15a.5.5 0 0 0 .76.43l12.5-7.5a.5.5 0 0 0 0-.86L7.76 4.07A.5.5 0 0 0 7 4.5Z"/>',
 };
-const svg = (name: keyof typeof icons) =>
-  `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
+const svg = (name: keyof typeof icons, className = "ico") =>
+  `<svg class="${className}" viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
 
 const sideBots = [
   { name: "Lead Engineer", shape: "cloud", color: "orange", active: true },
@@ -66,23 +68,36 @@ const threads = [
   { title: "Half marathon plan", mark: "HE", tone: "green", when: "2d" },
 ];
 
-// The task's path. `from`/`until` are the steps in which it has this status.
-const statuses = [
-  { id: "todo", label: "To Do", from: 3, until: 4, who: "Queued for Developer" },
-  { id: "progress", label: "In Progress", from: 4, until: 5, who: "Developer" },
-  { id: "review", label: "In Review", from: 5, until: 6, who: "Reviewer" },
-  { id: "verify", label: "To Verify", from: 6, until: 8, who: "Waits for you" },
-  { id: "done", label: "Done", from: 8, until: undefined, who: "Developer · Reviewer" },
-];
+/** A task's runs as the app counts them: `live` ones are running, `done` ones finished. */
+type Runs = { live?: number; done?: number };
 
-// Tasks that were in the list before the demo's own.
-const others: Record<string, { title: string; mark: string; tone: string; project: string; who: string }[]> = {
-  todo: [{ title: "Remember window size per display", mark: "KI", tone: "blue", project: "Kite", who: "Queued" }],
-  progress: [{ title: "Speed up cold start", mark: "KI", tone: "blue", project: "Kite", who: "Developer" }],
-  review: [],
-  verify: [{ title: "Changelog page", mark: "KS", tone: "pink", project: "Kite Site", who: "Waits for you" }],
-  done: [{ title: "Keyboard navigation in search results", mark: "KI", tone: "blue", project: "Kite", who: "Developer · Reviewer" }],
+// The task's path. `from`/`until` are the steps in which it has this status.
+const statuses: { id: string; label: string; from: number; until?: number; runs: Runs }[] = [
+  { id: "todo", label: "To Do", from: 3, until: 4, runs: {} },
+  { id: "progress", label: "In Progress", from: 4, until: 5, runs: { live: 1 } },
+  { id: "review", label: "In Review", from: 5, until: 6, runs: { live: 1, done: 1 } },
+  { id: "verify", label: "To Verify", from: 6, until: 8, runs: { done: 2 } },
+  { id: "done", label: "Done", from: 8, until: undefined, runs: { done: 2 } },
+];
+const STORY = { mark: "KS", tone: "pink", tags: ["developer", "reviewer"] };
+
+// Tasks that were in the list before the demo's own: one per status, so no group is ever empty.
+const others: Record<string, { title: string; mark: string; tone: string; tags: string[]; runs: Runs }[]> = {
+  todo: [{ title: "Remember the window size", mark: "KI", tone: "blue", tags: ["developer"], runs: {} }],
+  progress: [{ title: "Speed up cold start", mark: "KI", tone: "blue", tags: ["developer"], runs: { live: 1 } }],
+  review: [{ title: "Empty state for search", mark: "KI", tone: "blue", tags: ["designer", "reviewer"], runs: { live: 1, done: 1 } }],
+  verify: [{ title: "Changelog page", mark: "KS", tone: "pink", tags: ["designer"], runs: { done: 1 } }],
+  done: [{ title: "Keyboard navigation in search", mark: "KI", tone: "blue", tags: ["developer"], runs: { done: 2 } }],
 };
+
+/** The pill with a task's run counts: running in blue, finished in green. */
+const runsPill = (runs: Runs) =>
+  runs.live || runs.done
+    ? `<span class="runs">${runs.live ? `<b class="is-live">${runs.live}</b>` : ""}${runs.done ? `<b class="is-done">${runs.done}</b>` : ""}</span>`
+    : "";
+/** A row of the Tasks list: the project's tile, the title over its tags, the run counts. */
+const taskRow = (task: { title: string; mark: string; tone: string; tags: string[]; runs: Runs }) =>
+  `<i class="mark tone-${task.tone}">${task.mark}</i><div class="task-main"><div class="task-title">${task.title}</div><p class="task-tags">${task.tags.map((tag) => `<span>${tag}</span>`).join("")}</p></div>${runsPill(task.runs)}`;
 ---
 
 <div class="demo" data-app-demo data-step={STATIC_STEP}>
@@ -98,7 +113,7 @@ const others: Record<string, { title: string; mark: string; tone: string; projec
           <div class="row"><Fragment set:html={svg("search")} /><span>Search</span></div>
           <div class="row"><Fragment set:html={svg("tasks")} /><span>Tasks</span></div>
           <div class="side-label">Projects<Fragment set:html={svg("chevron")} /></div>
-          <div class="row"><Fragment set:html={svg("grid")} /><span>All projects</span></div>
+          <div class="row is-active"><Fragment set:html={svg("grid", "ico is-filled")} /><span>All projects</span></div>
           <div class="row"><i class="mark tone-blue">KI</i><span>Kite</span></div>
           <div class="row"><i class="mark tone-pink">KS</i><span>Kite Site</span></div>
           <div class="row"><Fragment set:html={svg("more")} /><span>More</span></div>
@@ -128,13 +143,10 @@ const others: Record<string, { title: string; mark: string; tone: string; projec
       </aside>
 
       <section class="chat">
+        <!-- A bot chat has no title: only the window's controls float over it. -->
         <header class="chat-head">
-          <Fragment set:html={bot("cloud", "orange", "head")} />
-          <strong>Lead Engineer</strong>
-          <span class="head-icons">
-            <Fragment set:html={svg("squareMenu")} />
-            <Fragment set:html={svg("panelRight")} />
-          </span>
+          <Fragment set:html={svg("squareMenu")} />
+          <Fragment set:html={svg("panelRight", "ico only-narrow")} />
         </header>
 
         <!-- Narrow windows have no Tasks panel: this strip shows the status instead. -->
@@ -170,11 +182,7 @@ const others: Record<string, { title: string; mark: string; tone: string; projec
                 <p class="taskrow">
                   <Fragment set:html={svg("bot")} />
                   <span class="taskrow-title">Task "{TASK}"</span>
-                  <span class="badges">
-                    {statuses.map((status) => (
-                      <i {...timed(status.from, status.until)} data-status={status.id}>{status.label}</i>
-                    ))}
-                  </span>
+                  <span class="taskrow-open">Open subagent</span>
                 </p>
               </div>
             </div>
@@ -192,70 +200,51 @@ const others: Record<string, { title: string; mark: string; tone: string; projec
           </div>
         </div>
 
+        <!-- The composer of a bot chat: one row of paperclip, prompt, options and send. -->
         <div class="composer">
           <div class="composer-box">
+            <Fragment set:html={svg("paperclip")} />
             <p class="composer-text">
               <span {...timed(0, 1)} data-typed>The download button wraps on small phones. Can you fix it?</span>
               <span {...timed(7, 8)} data-typed>Looks good.</span>
               <span class="placeholder">Ask for follow-up changes or attach images</span>
             </p>
-            <div class="composer-row">
-              <Fragment set:html={svg("paperclip")} />
-              <span>Claude · Fable 5.2 Medium</span>
-              <span class="sep"></span>
-              <span>Full access</span>
-              <i class="send"><Fragment set:html={svg("arrowUp")} /></i>
-            </div>
+            <Fragment set:html={svg("sliders")} />
+            <i class="send"><Fragment set:html={svg("arrowUp")} /></i>
           </div>
         </div>
       </section>
 
       <aside class="panel">
         <header class="panel-head">
-          <span class="tab"><Fragment set:html={svg("tasks")} />Tasks</span>
+          <span class="tab"><Fragment set:html={svg("bot")} />Tasks</span>
           <Fragment set:html={svg("plus")} />
           <span class="head-icons">
             <Fragment set:html={svg("expand")} />
-            <Fragment set:html={svg("panelRight")} />
+            <i class="is-on"><Fragment set:html={svg("panelRight")} /></i>
           </span>
         </header>
-        <div class="panel-bar">
-          <span class="seg">
-            <i><Fragment set:html={svg("user")} /></i>
-            <i class="is-on"><Fragment set:html={svg("bot")} /></i>
-          </span>
-          <span class="seg seg-text"><i class="is-on">Tasks</i><i>Automations</i></span>
-        </div>
         <div class="groups">
           {statuses.map((status) => (
             <div class="group" data-group>
               <div class="group-head">
-                <span class="dot" data-status={status.id}></span>
-                {status.label}
+                <span>{status.label}<Fragment set:html={svg("chevron")} /></span>
                 <small data-count>{others[status.id]!.length + (shown(status.from, status.until) ? 1 : 0)}</small>
               </div>
               <div {...timed(status.from, status.until)} data-slot>
                 <div>
-                  <div class="card is-story">
-                    <div class="card-title">{TASK}</div>
-                    <div class="card-meta">
-                      <span class="proj"><i class="mark tone-pink">KS</i>Kite Site</span>
-                      <span class="who">{status.who}</span>
-                    </div>
-                  </div>
+                  <div class="task is-story" set:html={taskRow({ title: TASK, ...STORY, runs: status.runs })} />
                 </div>
               </div>
               {others[status.id]!.map((task) => (
-                <div class="card" data-other>
-                  <div class="card-title">{task.title}</div>
-                  <div class="card-meta">
-                    <span class="proj"><i class={`mark tone-${task.tone}`}>{task.mark}</i>{task.project}</span>
-                    <span class="who">{task.who}</span>
-                  </div>
-                </div>
+                <div class="task" data-other set:html={taskRow(task)} />
               ))}
             </div>
           ))}
+        </div>
+        <div class="floating">
+          <i><Fragment set:html={svg("filter")} /></i>
+          <i><Fragment set:html={svg("plus")} /></i>
         </div>
       </aside>
     </div>
@@ -269,14 +258,17 @@ const others: Record<string, { title: string; mark: string; tone: string; projec
 
 <script src="../../scripts/app-demo.ts"></script>
 
-<style>
+<!-- Global, under .demo: the task rows are built as strings, which scoped styles would miss. -->
+<style is:global>
   /* The window always shows the app's light theme, whatever the page theme. */
   .demo {
-    --ink: #1b1b1a;
-    --ink-2: #6f6e6a;
-    --ink-3: #a3a29d;
+    --ink: rgba(0, 0, 0, 0.88);
+    --ink-2: rgba(0, 0, 0, 0.6);
+    --ink-3: rgba(0, 0, 0, 0.42);
     --rule: rgba(0, 0, 0, 0.08);
-    --fill: rgba(0, 0, 0, 0.05);
+    --fill: rgba(0, 0, 0, 0.055);
+    --live: #2a78d6;
+    --ok: #15924f;
     --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
     position: relative;
@@ -285,78 +277,99 @@ const others: Record<string, { title: string; mark: string; tone: string; projec
     color-scheme: light;
   }
 
-  .win {
-    height: 600px;
+  /* The app is set in the system font, not the site's. */
+  .demo .win {
+    height: 620px;
     border-radius: 12px;
     color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif;
     font-size: 13px;
     line-height: 1.45;
-    letter-spacing: -0.005em;
+    letter-spacing: 0;
     overflow: hidden;
     box-shadow:
-      0 0 0 1px rgba(0, 0, 0, 0.1),
-      0 2px 6px rgba(0, 0, 0, 0.06),
-      0 36px 70px -24px rgba(20, 45, 30, 0.5);
+      0 0 0 0.5px rgba(0, 0, 0, 0.28),
+      0 1px 2px rgba(0, 0, 0, 0.1),
+      0 22px 44px -14px rgba(16, 44, 30, 0.42),
+      0 50px 90px -36px rgba(16, 44, 30, 0.4);
   }
 
-  .win-inner {
+  .demo .win-inner {
     display: grid;
-    grid-template-columns: 208px minmax(0, 1fr) 292px;
+    grid-template-columns: 212px minmax(0, 1fr) 300px;
     height: 100%;
     text-align: left;
   }
 
-  .demo :global(.ico) {
-    width: 15px;
-    height: 15px;
+  .demo :is(p, ol) {
+    margin: 0;
+    padding: 0;
+  }
+
+  .demo :is(i, small, b) {
+    font-style: normal;
+  }
+
+  .demo .ico {
+    width: 16px;
+    height: 16px;
     flex: none;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.8;
+    stroke-width: 1.75;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
-  .demo :global(.bot) {
-    width: 18px;
-    height: 18px;
+  .demo .ico.is-filled {
+    fill: currentColor;
+    stroke: none;
+  }
+
+  /* A bot's face is drawn larger than the icon slot it sits in, as in the app. */
+  .demo .bot {
+    width: 22px;
+    height: 22px;
+    margin: -3px;
     flex: none;
   }
 
-  .mark {
+  /* A project's monogram tile. */
+  .demo .mark {
     display: inline-grid;
     place-items: center;
-    width: 17px;
-    height: 17px;
+    width: 16px;
+    height: 16px;
     flex: none;
-    border-radius: 5px;
+    border-radius: 4.5px;
+    font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 8px;
-    font-weight: 600;
-    font-style: normal;
-    letter-spacing: 0.02em;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0;
   }
 
-  .tone-blue {
-    background: #dbe8ff;
-    color: #2b62c9;
+  .demo .tone-blue {
+    background: #dbe6ff;
+    color: #2f5fd0;
   }
 
-  .tone-pink {
-    background: #ffdfe9;
-    color: #c2356a;
+  .demo .tone-pink {
+    background: #ffdcea;
+    color: #d0246e;
   }
 
-  .tone-green {
-    background: #d6f3e4;
-    color: #1d7a50;
+  .demo .tone-green {
+    background: #d3f2e2;
+    color: #14804f;
   }
 
   /* Sidebar */
-  .side {
+  .demo .side {
     display: flex;
     flex-direction: column;
     min-height: 0;
-    padding: 14px 8px 10px;
+    padding: 13px 8px 10px;
     /* Frosted, as in the app: what is behind the window tints the sidebar. */
     background: rgba(246, 246, 244, 0.8);
     backdrop-filter: blur(28px) saturate(1.5);
@@ -364,98 +377,103 @@ const others: Record<string, { title: string; mark: string; tone: string; projec
     border-right: 1px solid var(--rule);
   }
 
-  .lights {
+  .demo .lights {
     display: flex;
-    gap: 7px;
-    padding: 2px 8px 14px;
+    gap: 8px;
+    padding: 1px 6px 13px;
   }
 
-  .lights i {
-    width: 11px;
-    height: 11px;
+  .demo .lights i {
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
-    background: #fe5f57;
+    background: #ff5f57;
+    box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.14);
   }
 
-  .lights i:nth-child(2) {
+  .demo .lights i:nth-child(2) {
     background: #febc2e;
   }
 
-  .lights i:nth-child(3) {
+  .demo .lights i:nth-child(3) {
     background: #28c840;
   }
 
-  .side-scroll {
+  .demo .side-scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
     flex: 1;
     min-height: 0;
     overflow: hidden;
   }
 
-  .row {
+  .demo .row {
     display: flex;
     align-items: center;
-    gap: 9px;
-    height: 30px;
+    gap: 8px;
+    height: 29px;
+    flex: none;
     padding: 0 8px;
     border-radius: 8px;
+    color: rgba(0, 0, 0, 0.7);
     white-space: nowrap;
   }
 
-  .row span {
+  .demo .row span {
     flex: 1;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .row small {
+  .demo .row small {
     font-size: 12px;
     color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
   }
 
-  .row :global(.ico) {
-    color: var(--ink-2);
+  .demo .row.is-active {
+    background: rgba(0, 0, 0, 0.065);
+    color: var(--ink);
   }
 
-  .row.is-active {
-    background: rgba(0, 0, 0, 0.06);
-  }
-
-  .row b {
+  .demo .row b {
     font-size: 12px;
     font-weight: 500;
-    color: #16a34a;
+    color: var(--ok);
     opacity: 0;
     transition: opacity 0.3s ease;
   }
 
-  .row b.on {
+  .demo .row b.on {
     opacity: 1;
   }
 
-  .side-label {
+  .demo .side-label {
     display: flex;
     align-items: center;
-    gap: 5px;
-    padding: 12px 8px 5px;
-    font-size: 12.5px;
-    color: var(--ink-2);
+    gap: 4px;
+    flex: none;
+    padding: 12px 8px 3px;
+    color: rgba(0, 0, 0, 0.5);
   }
 
-  .side-label :global(.ico) {
+  .demo .side-label .ico {
     width: 12px;
     height: 12px;
   }
 
-  .side-foot {
+  .demo .side-foot {
     display: flex;
-    gap: 22px;
-    padding: 8px 10px 2px;
-    color: var(--ink-2);
+    gap: 20px;
+    padding: 9px 8px 1px;
+    color: rgba(0, 0, 0, 0.5);
   }
 
   /* Chat */
-  .chat {
+  .demo .chat {
+    position: relative;
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -463,8 +481,8 @@ const others: Record<string, { title: string; mark: string; tone: string; projec
     background: #fff;
   }
 
-  .chat-head,
-  .panel-head {
+  .demo .chat-head,
+  .demo .panel-head {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -473,22 +491,44 @@ const others: Record<string, { title: string; mark: string; tone: string; projec
     padding: 0 14px;
   }
 
-  .chat-head strong {
-    font-weight: 500;
+  .demo .chat-head {
+    justify-content: flex-end;
+    gap: 12px;
+    color: var(--ink-2);
   }
 
-  .head-icons {
+  .demo .only-narrow {
+    display: none;
+  }
+
+  .demo .head-icons {
     display: flex;
-    gap: 12px;
+    align-items: center;
+    gap: 4px;
     margin-left: auto;
     color: var(--ink-2);
   }
 
-  .strip {
+  .demo .head-icons > * {
+    box-sizing: content-box;
+    padding: 5px;
+    border-radius: 7px;
+  }
+
+  .demo .head-icons i {
+    display: grid;
+  }
+
+  .demo .head-icons .is-on {
+    background: var(--fill);
+    color: var(--ink);
+  }
+
+  .demo .strip {
     display: none;
   }
 
-  .msgs {
+  .demo .msgs {
     flex: 1;
     min-height: 0;
     overflow: hidden;
@@ -496,19 +536,19 @@ const others: Record<string, { title: string; mark: string; tone: string; projec
        view, while a short one still starts at the top (the auto margin). */
     display: flex;
     flex-direction: column-reverse;
-    padding: 0 22px;
+    padding: 0 24px;
   }
 
-  .msgs-inner {
+  .demo .msgs-inner {
     width: 100%;
     max-width: 560px;
     margin: 0 auto auto;
-    padding-top: 10px;
+    padding-top: 4px;
   }
 
   /* A message takes no room until its step, then opens and fades in. */
-  [data-m],
-  [data-slot] {
+  .demo [data-m],
+  .demo [data-slot] {
     display: grid;
     grid-template-rows: 0fr;
     opacity: 0;
@@ -517,236 +557,192 @@ const others: Record<string, { title: string; mark: string; tone: string; projec
       opacity 0.35s ease 0.1s;
   }
 
-  [data-m] > div,
-  [data-slot] > div {
+  .demo [data-m] > div,
+  .demo [data-slot] > div {
     min-height: 0;
     overflow: hidden;
   }
 
-  [data-m].on,
-  [data-slot].on {
+  .demo [data-m].on,
+  .demo [data-slot].on {
     grid-template-rows: 1fr;
     opacity: 1;
   }
 
-  [data-m][data-late] {
+  .demo [data-m][data-late] {
     transition-delay: 0.9s;
   }
 
-  .is-resetting [data-m],
-  .is-resetting [data-slot],
-  .is-resetting .badges i,
-  .is-resetting .strip-steps li {
+  .demo.is-resetting [data-m],
+  .demo.is-resetting [data-slot],
+  .demo.is-resetting .strip-steps li {
     transition: none;
   }
 
-  .msgs-inner,
-  .groups {
+  .demo .msgs-inner,
+  .demo .groups {
     transition: opacity 0.35s ease;
   }
 
-  .is-resetting .msgs-inner,
-  .is-resetting .groups {
+  .demo.is-resetting .msgs-inner,
+  .demo.is-resetting .groups {
     opacity: 0;
   }
 
-  .bubble {
+  .demo .bubble {
     width: fit-content;
     max-width: 86%;
-    margin: 0 0 16px auto;
+    margin: 0 0 18px auto;
     padding: 9px 14px;
-    border-radius: 16px;
-    background: #f3f3f1;
+    border-radius: 18px;
+    background: #f3f3f2;
+    text-wrap: balance;
   }
 
-  .worked {
+  .demo .worked {
     display: grid;
-    margin-bottom: 8px;
-    padding-bottom: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 9px;
     border-bottom: 1px solid var(--rule);
     color: var(--ink-2);
   }
 
-  .worked span {
+  .demo .worked span {
     grid-area: 1 / 1;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
     opacity: 0;
     transition: opacity 0.25s ease;
   }
 
-  .worked span.on {
+  .demo .worked span.on {
     opacity: 1;
   }
 
-  .worked :global(.ico) {
+  .demo .worked .ico {
     width: 13px;
     height: 13px;
   }
 
-  .agent {
+  .demo .agent {
     margin-bottom: 14px;
+    text-wrap: pretty;
   }
 
-  .agent strong {
+  .demo .agent strong {
     font-weight: 600;
   }
 
-  .taskrow {
+  .demo .taskrow {
     display: flex;
     align-items: center;
     gap: 8px;
     margin-bottom: 14px;
+  }
+
+  .demo .taskrow .ico {
     color: var(--ink-2);
   }
 
-  .taskrow-title {
+  .demo .taskrow-title {
     flex: 1;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--ink);
   }
 
-  .badges {
-    display: grid;
+  .demo .taskrow-open {
     flex: none;
-    justify-items: end;
-  }
-
-  .badges i {
-    grid-area: 1 / 1;
-    padding: 2px 9px;
-    border-radius: 999px;
-    font-size: 11.5px;
-    font-style: normal;
+    padding-left: 8px;
     font-weight: 500;
     white-space: nowrap;
-    opacity: 0;
-    transform: translateY(4px);
-    transition:
-      opacity 0.3s ease,
-      transform 0.3s var(--ease);
   }
 
-  .badges i.on {
-    opacity: 1;
-    transform: none;
-  }
-
-  [data-status="todo"] {
-    --status: #8b8a85;
-    --status-bg: #efeeeb;
-    --status-ink: #55544f;
-  }
-
-  [data-status="progress"] {
-    --status: #2f7fe0;
-    --status-bg: #e1edfd;
-    --status-ink: #1f5fb3;
-  }
-
-  [data-status="review"] {
-    --status: #9a6bdc;
-    --status-bg: #efe6fc;
-    --status-ink: #6b3fb5;
-  }
-
-  [data-status="verify"] {
-    --status: #e39a1c;
-    --status-bg: #fdf0d5;
-    --status-ink: #94600a;
-  }
-
-  [data-status="done"] {
-    --status: #22a565;
-    --status-bg: #dcf4e7;
-    --status-ink: #17734a;
-  }
-
-  .badges i {
-    background: var(--status-bg);
-    color: var(--status-ink);
-  }
-
-  .composer {
+  /* The bot chat's composer: one row with round ends. */
+  .demo .composer {
     flex: none;
-    padding: 6px 22px 18px;
+    padding: 6px 24px 20px;
   }
 
-  .composer-box {
+  .demo .composer-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     max-width: 560px;
+    height: 46px;
     margin: 0 auto;
-    padding: 12px 12px 10px 14px;
+    padding: 0 8px 0 15px;
     border: 1px solid rgba(0, 0, 0, 0.1);
-    border-radius: 18px;
-    box-shadow: 0 2px 10px -4px rgba(0, 0, 0, 0.1);
+    border-radius: 23px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(9, 9, 9, 0.045);
+    color: var(--ink-2);
   }
 
-  .composer-text {
+  .demo .composer-text {
     display: grid;
-    min-height: 20px;
-    margin-bottom: 10px;
+    flex: 1;
+    min-width: 0;
+    color: var(--ink);
     white-space: nowrap;
     overflow: hidden;
   }
 
-  .composer-text span {
+  .demo .composer-text span {
     grid-area: 1 / 1;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
-  .composer-text [data-typed] {
+  .demo .composer-text [data-typed] {
     opacity: 0;
     clip-path: inset(0 100% 0 0);
   }
 
-  .composer-text [data-typed].on {
+  .demo .composer-text [data-typed].on {
     opacity: 1;
     clip-path: inset(0 0 0 0);
     transition: clip-path 1.2s steps(28, end);
   }
 
-  .placeholder {
+  .demo .placeholder {
     color: var(--ink-3);
     transition: opacity 0.2s ease;
   }
 
-  .composer-text [data-typed].on ~ .placeholder {
+  .demo .composer-text [data-typed].on ~ .placeholder {
     opacity: 0;
   }
 
-  .composer-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--ink-2);
-    white-space: nowrap;
-  }
-
-  .sep {
-    width: 1px;
-    height: 13px;
-    background: var(--rule);
-  }
-
-  .send {
+  /* Grey at rest, ink once there is something to send. */
+  .demo .send {
     display: grid;
     place-items: center;
-    width: 26px;
-    height: 26px;
-    margin-left: auto;
+    width: 30px;
+    height: 30px;
+    margin-left: 2px;
     flex: none;
     border-radius: 50%;
-    background: #1b1b1a;
+    background: #c4c4c4;
     color: #fff;
+    transition: background-color 0.2s ease;
+  }
+
+  .demo .send .ico {
+    width: 15px;
+    height: 15px;
+    stroke-width: 2.2;
+  }
+
+  .demo .composer-box:has([data-typed].on) .send {
+    background: #222;
   }
 
   /* Tasks panel */
-  .panel {
+  .demo .panel {
+    position: relative;
     display: flex;
     flex-direction: column;
     min-height: 0;
@@ -754,133 +750,171 @@ const others: Record<string, { title: string; mark: string; tone: string; projec
     border-left: 1px solid var(--rule);
   }
 
-  .panel-head {
-    padding: 0 12px;
+  .demo .panel-head {
+    padding: 0 9px 0 10px;
     color: var(--ink-2);
   }
 
-  .tab {
+  .demo .tab {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 5px 10px;
-    border-radius: 8px;
+    height: 30px;
+    padding: 0 11px 0 9px;
+    border-radius: 9px;
     background: var(--fill);
     color: var(--ink);
     font-weight: 500;
   }
 
-  .panel-bar {
-    display: flex;
-    gap: 8px;
-    padding: 2px 12px 10px;
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .seg {
-    display: inline-flex;
-    padding: 2px;
-    border-radius: 8px;
-    background: var(--fill);
-    color: var(--ink-2);
-  }
-
-  .seg i {
-    display: grid;
-    place-items: center;
-    min-width: 26px;
-    height: 24px;
-    padding: 0 6px;
-    border-radius: 6px;
-    font-style: normal;
-  }
-
-  .seg-text i {
-    padding: 0 9px;
-  }
-
-  .seg i.is-on {
-    background: #fff;
-    color: var(--ink);
-    font-weight: 500;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
-  }
-
-  .groups {
+  .demo .groups {
     flex: 1;
     min-height: 0;
     overflow: hidden;
-    padding: 4px 12px 12px;
   }
 
-  .group-head {
+  .demo .group-head {
     display: flex;
     align-items: center;
-    gap: 7px;
-    padding: 10px 2px 6px;
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--ink-2);
+    justify-content: space-between;
+    padding: 12px 20px 2px;
+    color: rgba(0, 0, 0, 0.5);
   }
 
-  .group-head small {
-    font-size: 12px;
-    font-weight: 400;
-    color: var(--ink-3);
+  .demo .group:first-child .group-head {
+    padding-top: 6px;
   }
 
-  .dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--status);
-  }
-
-  .card {
-    margin-bottom: 6px;
-    padding: 9px 11px;
-    border: 1px solid var(--rule);
-    border-radius: 10px;
-    background: #fff;
-  }
-
-  .card.is-story {
-    border-color: rgba(47, 127, 224, 0.55);
-    box-shadow: 0 0 0 3px rgba(47, 127, 224, 0.12);
-    margin: 3px 3px 9px;
-  }
-
-  .card-title {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-weight: 500;
-  }
-
-  .card-meta {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 5px;
-    font-size: 12px;
-    color: var(--ink-2);
-    white-space: nowrap;
-  }
-
-  .proj {
+  .demo .group-head span {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
   }
 
-  .who {
-    margin-left: auto;
+  .demo .group-head .ico {
+    width: 12px;
+    height: 12px;
+  }
+
+  .demo .group-head small {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A task: the project's tile, the title over its tags, the run counts. */
+  .demo .task {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 8px;
+    padding: 8px 12px;
+    border-radius: 12px;
+  }
+
+  .demo .task .mark {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    font-size: 9.5px;
+  }
+
+  .demo .task-main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .demo .task-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     overflow: hidden;
-    text-overflow: ellipsis;
-    color: var(--ink-3);
+    font-weight: 500;
+    line-height: 1.35;
   }
 
-  .toggle {
+  .demo .task-tags {
+    display: flex;
+    gap: 4px;
+    margin-top: 3px;
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 16px;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .demo .task-tags span {
+    padding: 0 4px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.06);
+  }
+
+  .demo .runs {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    flex: none;
+    padding: 0 7px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .demo .runs .is-live {
+    color: var(--live);
+  }
+
+  .demo .runs .is-done {
+    color: var(--ok);
+  }
+
+  /* The demo's own task keeps the fill a row has under the pointer. When it
+     lands in a group, a tint fades over it, as the app marks a task that arrives. */
+  .demo .task.is-story {
+    background: rgba(0, 0, 0, 0.04);
+  }
+
+  .demo [data-slot].on .task.is-story {
+    animation: demo-arrival 1.8s ease-out;
+  }
+
+  .demo.is-resetting .task.is-story {
+    animation: none;
+  }
+
+  @keyframes demo-arrival {
+    from {
+      background: rgba(42, 120, 214, 0.2);
+    }
+  }
+
+  /* The list's buttons float over its corner. */
+  .demo .floating {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    gap: 8px;
+    color: var(--ink);
+  }
+
+  .demo .floating i {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.09),
+      0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  .demo .toggle {
     position: absolute;
     right: 0;
     bottom: -44px;
@@ -892,20 +926,31 @@ const others: Record<string, { title: string; mark: string; tone: string; projec
     background: rgba(255, 255, 255, 0.85);
     color: #1b1b1a;
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+    transition:
+      background-color 0.15s ease,
+      transform 0.15s ease;
   }
 
-  .toggle[hidden] {
+  .demo .toggle:hover {
+    background: #fff;
+  }
+
+  .demo .toggle:active {
+    transform: scale(0.94);
+  }
+
+  .demo .toggle[hidden] {
     display: none;
   }
 
-  .toggle :global(.ico) {
+  .demo .toggle .ico {
     width: 13px;
     height: 13px;
     fill: currentColor;
     stroke: none;
   }
 
-  .toggle [data-icon="play"],
+  .demo .toggle [data-icon="play"],
   .demo.is-paused .toggle [data-icon="pause"] {
     display: none;
   }
@@ -916,41 +961,47 @@ const others: Record<string, { title: string; mark: string; tone: string; projec
 
   /* No room for the sidebar. */
   @container (max-width: 940px) {
-    .win-inner {
-      grid-template-columns: minmax(0, 1fr) 280px;
+    .demo .win-inner {
+      grid-template-columns: minmax(0, 1fr) 288px;
     }
 
-    .side {
+    .demo .side {
       display: none;
     }
   }
 
-  /* No room for the Tasks panel either: the strip under the header takes over. */
+  /* No room for the Tasks panel either: the strip at the top of the chat takes over. */
   @container (max-width: 640px) {
-    .win {
+    .demo .win {
       height: 520px;
-      font-size: 12.5px;
     }
 
-    .win-inner {
+    .demo .win-inner {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .panel {
+    .demo .panel {
       display: none;
     }
 
-    .strip {
+    .demo .only-narrow {
       display: block;
-      flex: none;
-      margin: 0 12px 8px;
-      padding: 10px 12px 11px;
-      border: 1px solid var(--rule);
-      border-radius: 12px;
-      background: #fafaf9;
     }
 
-    .strip-title {
+    .demo .chat-head {
+      height: 42px;
+    }
+
+    .demo .strip {
+      display: block;
+      flex: none;
+      margin: 0 12px 10px;
+      padding: 11px 12px 11px;
+      border-radius: 12px;
+      background: #f5f5f4;
+    }
+
+    .demo .strip-title {
       display: block;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -958,15 +1009,14 @@ const others: Record<string, { title: string; mark: string; tone: string; projec
       font-weight: 500;
     }
 
-    .strip-steps {
+    .demo .strip-steps {
       display: flex;
       gap: 4px;
       margin-top: 9px;
-      padding: 0;
       list-style: none;
     }
 
-    .strip-steps li {
+    .demo .strip-steps li {
       flex: 1 1 auto;
       white-space: nowrap;
       padding-top: 7px;
@@ -979,26 +1029,21 @@ const others: Record<string, { title: string; mark: string; tone: string; projec
         border-color 0.3s ease;
     }
 
-    .strip-steps li.on {
-      border-color: #2f7fe0;
+    .demo .strip-steps li.on {
+      border-color: var(--live);
       color: var(--ink);
       font-weight: 500;
     }
 
-    .msgs {
-      padding: 0 14px;
+    .demo .msgs {
+      padding: 0 16px;
     }
 
-    .composer {
+    .demo .composer {
       padding: 6px 12px 12px;
     }
 
-    .badges {
-      display: none;
-    }
-
-    .composer-row span:nth-of-type(3),
-    .composer-row .sep {
+    .demo .taskrow-open {
       display: none;
     }
   }
@@ -1006,6 +1051,7 @@ const others: Record<string, { title: string; mark: string; tone: string; projec
   @media (prefers-reduced-motion: reduce) {
     .demo * {
       transition: none !important;
+      animation: none !important;
     }
   }
 </style>

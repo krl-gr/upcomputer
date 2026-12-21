@@ -74,7 +74,7 @@ const planner = [
     <div class="sketch"><AgentPicker /><p class="more">{agentNames}</p></div>
   </article>
 
-  <article class="card">
+  <article class="card is-phone">
     <div class="copy">
       <h3>Phone apps in beta</h3>
       <p>The iPhone and Android apps are in beta. <a href="/download">See all downloads</a></p>
@@ -85,6 +85,8 @@ const planner = [
 
 
 <style>
+  /* Six columns: the bots card takes four and the planner two, then three cards of two.
+     Every breakpoint below fills its rows, so no card is ever left alone beside a gap. */
   .bento {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -107,10 +109,6 @@ const planner = [
     grid-column: span 4;
   }
 
-  .card:nth-child(2) {
-    grid-column: span 2;
-  }
-
   h3 {
     font-size: clamp(20px, 2vw, 24px);
     font-weight: 500;
@@ -130,7 +128,13 @@ const planner = [
     color: var(--fg);
     text-decoration: underline;
     text-decoration-color: var(--line-strong);
+    text-decoration-thickness: 1px;
     text-underline-offset: 3px;
+    transition: text-decoration-color 0.15s ease;
+  }
+
+  .copy a:hover {
+    text-decoration-color: currentColor;
   }
 
   .sketch {
@@ -148,8 +152,9 @@ const planner = [
     display: grid;
     grid-template-columns: 40px minmax(0, 1fr);
     gap: 2px 14px;
+    align-content: center;
     align-items: center;
-    padding: 18px;
+    padding: 16px 18px;
     border-radius: 12px;
     background: var(--bg);
     box-shadow: 0 0 0 1px var(--line);
@@ -162,14 +167,18 @@ const planner = [
   }
 
   .bots strong {
+    align-self: end;
     font-size: 16px;
     font-weight: 500;
+    letter-spacing: -0.01em;
   }
 
   .bots span {
+    align-self: start;
     font-size: 14px;
     line-height: 1.35;
     color: var(--fg-muted);
+    text-wrap: pretty;
   }
 
   .planner li {
@@ -217,10 +226,9 @@ const planner = [
     --tone: #9353e0;
   }
 
-
+  /* Two columns: the bots card on its own row, then two pairs. */
   @media (max-width: 980px) {
-    .card,
-    .card:nth-child(2) {
+    .card {
       grid-column: span 3;
     }
 
@@ -229,13 +237,39 @@ const planner = [
     }
   }
 
-  @media (max-width: 640px) {
+  /* One column. */
+  @media (max-width: 680px) {
     .card,
-    .card:nth-child(2),
     .card.is-wide {
       grid-column: span 6;
     }
+  }
 
+  /* One column that is still wide: the phone sits beside its text, not alone
+     in the middle of a wide card. */
+  @media (min-width: 540px) and (max-width: 680px) {
+    .card.is-phone {
+      flex-direction: row;
+      align-items: stretch;
+      gap: 20px;
+      padding-bottom: 0;
+    }
+
+    .card.is-phone .copy {
+      flex: 1;
+      min-width: 0;
+      padding-bottom: var(--pad);
+    }
+
+    .card.is-phone .foot {
+      flex: none;
+      width: 232px;
+      margin: 0;
+      align-self: end;
+    }
+  }
+
+  @media (max-width: 539px) {
     .bots {
       grid-template-columns: minmax(0, 1fr);
     }
