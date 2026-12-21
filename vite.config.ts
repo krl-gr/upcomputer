@@ -793,7 +793,6 @@ export default defineConfig({
           "apps/desktop/src/app/DesktopCliCommand.ts",
           "apps/desktop/src/app/DesktopV1Upgrade.ts",
           "apps/desktop/src/window/UpcomputerWindowVibrancy.ts",
-          "apps/marketing/src/scripts/horizon-backdrop.ts",
           "apps/marketing/src/scripts/story.ts",
           "apps/server/src/auth/RpcAuthorization.ts",
           "apps/server/src/cloud/RelayClock.ts",

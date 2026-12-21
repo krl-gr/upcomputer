@@ -1,7 +1,7 @@
 ---
 /**
- * The downloads as a plain vertical list: one link per line. The name is the
- * underlined part; the muted note after it belongs to the same link.
+ * The downloads as two lists, desktop and phone. Each row is one link: the
+ * platform's icon, its name and a muted note.
  */
 import {
   ANDROID_APK_URL,
@@ -20,6 +20,8 @@ interface Props {
 const { placement, show = "all" } = Astro.props;
 
 interface Item {
+  /** File name in public/platforms, without the extension. */
+  icon: "apple" | "windows" | "linux" | "android";
   name: string;
   note?: string;
   href: string;
@@ -27,11 +29,11 @@ interface Item {
   architecture?: string;
   format: string;
   external?: boolean;
-  title?: string;
 }
 
 const desktop: Item[] = [
   {
+    icon: "apple",
     name: "macOS",
     note: "Apple silicon",
     href: releaseAssetUrl("arm64.dmg"),
@@ -40,6 +42,7 @@ const desktop: Item[] = [
     format: "dmg",
   },
   {
+    icon: "apple",
     name: "macOS",
     note: "Intel",
     href: releaseAssetUrl("x64.dmg"),
@@ -48,6 +51,7 @@ const desktop: Item[] = [
     format: "dmg",
   },
   {
+    icon: "windows",
     name: "Windows",
     href: releaseAssetUrl("x64.exe"),
     platform: "windows",
@@ -55,6 +59,7 @@ const desktop: Item[] = [
     format: "exe",
   },
   {
+    icon: "linux",
     name: "Linux",
     href: releaseAssetUrl("x86_64.AppImage"),
     platform: "linux",
@@ -67,6 +72,7 @@ const ANDROID_HINT = "Android will ask you to allow installs from your browser."
 
 const phone: Item[] = [
   {
+    icon: "apple",
     name: "iPhone",
     note: "beta, TestFlight",
     href: IOS_TESTFLIGHT_URL,
@@ -75,101 +81,151 @@ const phone: Item[] = [
     external: true,
   },
   {
+    icon: "android",
     name: "Android",
     note: "beta, APK",
     href: ANDROID_APK_URL,
     platform: "android",
     format: "apk",
-    title: ANDROID_HINT,
   },
 ];
 
-const groups = show === "all" ? [desktop, phone] : [phone];
+const groups = [
+  ...(show === "all" ? [{ label: "Desktop", items: desktop, hint: undefined }] : []),
+  { label: "Phone", items: phone, hint: ANDROID_HINT },
+];
+const DOWNLOAD = '<path d="M12 4v12"/><path d="m6 11 6 6 6-6"/><path d="M5 20h14"/>';
+const EXTERNAL = '<path d="M8 7h9v9"/><path d="M17 7 7 17"/>';
 ---
 
 <div class="download-list">
-  {groups.map((items) => (
-    <ul>
-      {items.map((item) => (
-        <li>
-          <a
-            href={item.href}
-            title={item.title}
-            target={item.external ? "_blank" : undefined}
-            rel={item.external ? "noopener noreferrer" : undefined}
-            data-analytics-event="marketing_download_clicked"
-            data-analytics-platform={item.platform}
-            data-analytics-architecture={item.architecture}
-            data-analytics-format={item.format}
-            data-analytics-release={RELEASE_TAG}
-            data-analytics-placement={placement}
-          >
-            <span class="name">{item.name}</span>
-            {item.note && <span class="note">{item.note}</span>}
-          </a>
-        </li>
-      ))}
-    </ul>
+  {groups.map((group) => (
+    <section>
+      <h2>{group.label}</h2>
+      <ul>
+        {group.items.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              target={item.external ? "_blank" : undefined}
+              rel={item.external ? "noopener noreferrer" : undefined}
+              data-analytics-event="marketing_download_clicked"
+              data-analytics-platform={item.platform}
+              data-analytics-architecture={item.architecture}
+              data-analytics-format={item.format}
+              data-analytics-release={RELEASE_TAG}
+              data-analytics-placement={placement}
+            >
+              <span class="os" style={`--icon:url(/platforms/${item.icon}.svg)`} aria-hidden="true"></span>
+              <span class="label">
+                <span class="name">{item.name}</span>
+                {item.note && <span class="note">{item.note}</span>}
+              </span>
+              <svg class="go" viewBox="0 0 24 24" aria-hidden="true" set:html={item.external ? EXTERNAL : DOWNLOAD} />
+            </a>
+          </li>
+        ))}
+      </ul>
+      {group.hint && <p class="hint">{group.hint}</p>}
+    </section>
   ))}
 </div>
 
 <style>
   .download-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: 8px 12px;
+  }
+
+  h2 {
+    padding: 10px 12px 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--fg-muted);
+  }
+
+  /* The whole row is the link. */
+  a {
     display: flex;
-    flex-direction: column;
     align-items: center;
     gap: 14px;
-    font-size: 15px;
-    font-weight: 400;
-    line-height: 1.45;
-    letter-spacing: -0.005em;
-    text-align: center;
+    min-height: 60px;
+    padding: 8px 14px 8px 10px;
+    border-radius: 14px;
+    transition: background-color 0.15s ease;
   }
 
-  ul {
+  a:hover {
+    background: var(--bg-soft);
+  }
+
+  /* The platform's logo, painted in the text color. */
+  .os {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 12px;
+    background: var(--bg-soft);
+    transition: background-color 0.15s ease;
+  }
+
+  .os::before {
+    content: "";
+    width: 20px;
+    height: 20px;
+    background: var(--fg);
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+  }
+
+  a:hover .os {
+    background: var(--bg);
+  }
+
+  .label {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  /* The whole line is the link; padding gives it a touch-sized height. */
-  a {
-    display: inline-flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 7px;
-    padding: 5px 10px;
-    color: #fff;
+    gap: 0 8px;
+    min-width: 0;
+    flex: 1;
   }
 
   .name {
-    text-decoration: underline;
-    text-decoration-color: rgba(255, 255, 255, 0.35);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 4px;
-    transition: text-decoration-color 0.2s ease;
-  }
-
-  a:hover .name,
-  a:focus-visible .name {
-    text-decoration-color: #fff;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
   }
 
   .note {
+    font-size: 15px;
     color: var(--fg-muted);
-    transition: color 0.2s ease;
   }
 
-  a:hover .note,
-  a:focus-visible .note {
-    color: #fff;
+  .go {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    fill: none;
+    stroke: var(--fg-faint);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 0.15s ease;
   }
 
-  @media (pointer: coarse) {
-    a {
-      padding-block: 10px;
-    }
+  a:hover .go {
+    stroke: var(--fg);
+  }
+
+  .hint {
+    padding: 8px 12px 4px;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--fg-muted);
+    text-wrap: pretty;
   }
 </style>

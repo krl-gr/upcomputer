@@ -1,7 +1,8 @@
 ---
 /**
- * The home page's layout: light by default, dark with the system setting. The
- * other pages use Layout.astro; both share SeoHead and the nav and footer links.
+ * The site shell: head, nav, footer, color tokens and buttons. Light by default,
+ * dark with the system setting. The home page uses it directly; the other pages
+ * use Layout.astro, which wraps it.
  */
 import SeoHead from "../components/SeoHead.astro";
 import { getBlogPosts } from "../lib/blog";
@@ -11,9 +12,21 @@ interface Props {
   title: string;
   description: string;
   structuredData?: Readonly<Record<string, unknown>>;
+  /** Open Graph type; articles also pass their publish date. */
+  ogType?: "website" | "article";
+  publishedTime?: Date;
+  modifiedTime?: Date;
 }
 
-const { title, description, structuredData } = Astro.props;
+const {
+  title,
+  description,
+  structuredData,
+  ogType = "website",
+  publishedTime,
+  modifiedTime,
+} = Astro.props;
+const isCurrent = (path: string) => (Astro.url.pathname.startsWith(path) ? "page" : undefined);
 // Link to the blog only once it has a post to show (drafts count in `astro dev`).
 const showBlogLink = (await getBlogPosts()).length > 0;
 ---
@@ -23,7 +36,14 @@ const showBlogLink = (await getBlogPosts()).length > 0;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <SeoHead title={title} description={description} structuredData={structuredData} />
+    <SeoHead
+      title={title}
+      description={description}
+      structuredData={structuredData}
+      ogType={ogType}
+      publishedTime={publishedTime}
+      modifiedTime={modifiedTime}
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -39,8 +59,10 @@ const showBlogLink = (await getBlogPosts()).length > 0;
           <span>Up.computer</span>
         </a>
         <nav class="home-nav-links" aria-label="Main">
-          <a class="home-nav-link is-optional" href="/atlas">Atlas</a>
-          {showBlogLink && <a class="home-nav-link is-optional" href="/blog">Blog</a>}
+          <a class="home-nav-link is-optional" href="/atlas" aria-current={isCurrent("/atlas")}>Atlas</a>
+          {showBlogLink && (
+            <a class="home-nav-link is-optional" href="/blog" aria-current={isCurrent("/blog")}>Blog</a>
+          )}
           <a
             class="home-nav-link"
             href={GITHUB_REPOSITORY_URL}
@@ -112,6 +134,10 @@ const showBlogLink = (await getBlogPosts()).length > 0;
     --radius: 16px;
 
     margin: 0;
+    /* A column as tall as the window, so the footer of a short page sits at the bottom. */
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
     background: var(--bg);
     color: var(--fg);
     font-family: var(--font-sans);
@@ -322,12 +348,17 @@ const showBlogLink = (await getBlogPosts()).length > 0;
     transition: background-color 0.15s ease;
   }
 
-  .home-nav-link:hover {
+  .home-nav-link:hover,
+  .home-nav-link[aria-current="page"] {
     background: color-mix(in srgb, currentColor 8%, transparent);
   }
 
   .home-nav-links .home-btn {
     margin-left: 8px;
+  }
+
+  main {
+    flex: 1;
   }
 
   .home-footer {

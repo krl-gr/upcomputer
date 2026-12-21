@@ -3,46 +3,35 @@ import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout title="Page not found · Up.computer" description="The requested Up.computer page was not found.">
-  <section class="not-found">
-    <p class="code">404</p>
-    <h1>Page not found</h1>
-    <p>The page may have moved or the address may be incorrect.</p>
-    <div class="actions">
-      <a class="btn btn-primary" href="/">Go home</a>
-      <a class="btn btn-ghost" href="/download">Download</a>
+  <section class="page not-found">
+    <div class="home-container">
+      <div class="page-head is-centered">
+        <p class="page-meta">404</p>
+        <h1 class="page-title">Page not found</h1>
+        <p class="home-lead">The page may have moved or the address may be incorrect.</p>
+        <div class="actions">
+          <a class="home-btn home-btn-primary" href="/">Go home</a>
+          <a class="home-btn home-btn-soft" href="/download">Download</a>
+        </div>
+      </div>
     </div>
   </section>
 </Layout>
 
 <style>
+  /* Sits a little above the middle of the space between the nav and the footer. */
   .not-found {
-    width: min(680px, calc(100% - 40px));
-    min-height: 70vh;
-    margin: 0 auto;
-    padding: 180px 0 100px;
-  }
-
-  .code {
-    color: var(--warn);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.14em;
-  }
-
-  h1 {
-    margin: 12px 0;
-    font-size: clamp(2.5rem, 8vw, 5rem);
-    font-weight: 500;
-    letter-spacing: -0.05em;
-  }
-
-  .not-found > p:not(.code) {
-    color: var(--fg-muted);
+    display: flex;
+    align-items: center;
+    min-height: min(60vh, 560px);
+    padding-bottom: clamp(40px, 7vw, 88px);
   }
 
   .actions {
     display: flex;
-    gap: 10px;
-    margin-top: 28px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 6px;
   }
 </style>
