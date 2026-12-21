@@ -48,6 +48,8 @@ export function DateSheet(props: {
   readonly locale: string;
   readonly weekStartDay: number;
   readonly initialMonth: DateKey;
+  /** The date marked as the current one, such as an entry's own day. */
+  readonly selected?: DateKey;
   readonly onPick: (date: DateKey) => void;
   readonly onClose: () => void;
 }) {
@@ -58,9 +60,66 @@ export function DateSheet(props: {
           locale={props.locale}
           weekStartDay={props.weekStartDay}
           initialMonth={props.initialMonth}
-          selected={[]}
+          selected={props.selected === undefined ? [] : [props.selected]}
           onPress={props.onPick}
         />
+      </SheetBody>
+    </Sheet>
+  );
+}
+
+/** The desktop's "Add to the schedule" for one task: a day, and a time and duration if it has them. */
+export function AddEntrySheet(props: {
+  readonly locale: string;
+  readonly weekStartDay: number;
+  readonly initialMonth: DateKey;
+  readonly onAdd: (input: {
+    readonly date: DateKey;
+    readonly startTime?: string;
+    readonly durationMinutes?: number;
+  }) => void;
+  readonly onClose: () => void;
+}) {
+  const gt = useGT();
+  const [date, setDate] = useState<DateKey | null>(null);
+  const [time, setTime] = useState<string | null>(null);
+  const [duration, setDuration] = useState<number | null>(null);
+  return (
+    <Sheet title={gt`Add to the schedule`} onClose={props.onClose}>
+      <SheetBody compact>
+        <MonthCalendar
+          compact
+          locale={props.locale}
+          weekStartDay={props.weekStartDay}
+          initialMonth={props.initialMonth}
+          selected={date === null ? [] : [date]}
+          onPress={setDate}
+        />
+        <ListSection>
+          <SettingRow first label={gt`Start time`}>
+            <PlannerTimeField value={time} onChange={setTime} locale={props.locale} />
+          </SettingRow>
+          <SettingRow label={gt`Duration`}>
+            <PlannerDurationField value={duration} onChange={setDuration} />
+          </SettingRow>
+        </ListSection>
+        <View className="flex-row items-center justify-end gap-2">
+          <Button size="compact" label={gt`Cancel`} onPress={props.onClose} />
+          <Button
+            size="compact"
+            tone="primary"
+            label={gt({ context: "button that adds the entry to the schedule" })`Add`}
+            disabled={date === null}
+            onPress={() => {
+              if (date === null) return;
+              props.onAdd({
+                date,
+                ...(time !== null ? { startTime: time } : {}),
+                ...(duration !== null ? { durationMinutes: duration } : {}),
+              });
+            }}
+          />
+        </View>
       </SheetBody>
     </Sheet>
   );

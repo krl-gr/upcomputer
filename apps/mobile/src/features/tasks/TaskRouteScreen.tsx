@@ -42,6 +42,8 @@ import {
   TaskPageSection,
   TaskTitleField,
 } from "./TaskDetailFields";
+import { usePlannerAvailability } from "./planner/plannerData";
+import { PlannerTaskSchedule } from "./planner/PlannerTaskSchedule";
 import { TaskMarkdown } from "./TaskMarkdown";
 import { TaskRunsSection } from "./TaskRunsSection";
 import { taskStatusChoices } from "./taskListState";
@@ -132,6 +134,10 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
     if (tabTitle !== undefined) reportTabTitle(tabTitle);
   }, [tabTitle]);
   const canEdit = connected && access?.canMutateTasks === true && task !== null;
+  const plannerReady =
+    usePlannerAvailability(
+      connected && access?.availability === "enabled" ? environmentId : null,
+    ) === "enabled";
   const archived = task?.archivedAt != null;
   const scrollRef = useRef<ScrollViewInstance>(null);
   const scrolledToRuns = useRef(params.runStatus === undefined);
@@ -463,23 +469,32 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
                 ) : null}
               </TaskPageSection>
 
-              <View
-                onLayout={(event) => {
-                  // A run count opened the page: show its runs.
-                  if (scrolledToRuns.current) return;
-                  scrolledToRuns.current = true;
-                  const y = event.nativeEvent.layout.y;
-                  setTimeout(() => scrollRef.current?.scrollTo({ y, animated: true }), 0);
-                }}
-              >
-                <TaskRunsSection
+              {/* Up.computer: a person task shows its schedule, as the desktop's planner window. */}
+              {task.audience === "person" && plannerReady ? (
+                <PlannerTaskSchedule
                   environmentId={environmentId}
-                  data={runs}
-                  filter={runFilter}
-                  onShowAll={() => setRunFilter(null)}
-                  canMutate={connected && access?.canMutateTasks === true}
+                  taskId={task.id}
+                  canEdit={canEdit}
                 />
-              </View>
+              ) : (
+                <View
+                  onLayout={(event) => {
+                    // A run count opened the page: show its runs.
+                    if (scrolledToRuns.current) return;
+                    scrolledToRuns.current = true;
+                    const y = event.nativeEvent.layout.y;
+                    setTimeout(() => scrollRef.current?.scrollTo({ y, animated: true }), 0);
+                  }}
+                >
+                  <TaskRunsSection
+                    environmentId={environmentId}
+                    data={runs}
+                    filter={runFilter}
+                    onShowAll={() => setRunFilter(null)}
+                    canMutate={connected && access?.canMutateTasks === true}
+                  />
+                </View>
+              )}
 
               <TaskHistorySection
                 records={detail.events === null ? null : taskHistoryRecords(detail.events)}
