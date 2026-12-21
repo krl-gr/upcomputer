@@ -11902,6 +11902,7 @@
   "1c86fec6cd534e04": ["Mover ", ["item"], " para depois"],
   "7a9aecbb0df4bf6b": ["Mover ", ["item"], " para ", ["line"]],
   "2c1b72057929c0eb": ["Remover ", ["item"]],
+  "853d4b52323cff7f": "Novas threads da barra de ferramentas e do editor de mensagens começam no último projeto que você usou neste dispositivo. O lápis ao lado de Threads na lista de Chats inicia uma thread sem projeto.",
   "c8c52fccfab3ed12": "Dias inativos",
   "bd1801b4c1402c9f": "Os padrões de conclusão automática diferem",
   "a39859173ceced06": "Agrupa as threads em andamento e em monitoramento em uma seção Trabalhando. Elas voltam ao topo da lista quando precisam de você. Enquanto isso estiver ativado, as threads ativas são ordenadas por tempo e não podem ser movidas.",

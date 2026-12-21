@@ -144,6 +144,7 @@ import { useSearchableSetting } from "./settingsSearch";
 import { nativeLanguageName, SYSTEM_LANGUAGE } from "@t3tools/client-runtime/locales";
 import { SUPPORTED_LOCALES } from "../../i18n/locales";
 import { isProductFeatureShown } from "../../product/productFlags";
+import { showsAutoSettleSettings } from "../../product/autoSettleSettings";
 import { BackgroundActivitySettingsRow } from "./BackgroundActivitySettings";
 import { AdvancedSettings } from "./AdvancedSettings";
 import { PullRequestLinksOpenInAppSetting } from "./IntegrationsSettings";
@@ -993,7 +994,9 @@ export function GeneralSettingsPanel() {
         />
         <SettingsRow
           {...setting("project-order")}
-          description={<T>Order of projects in the sidebar project picker and command palette.</T>}
+          description={
+            <T>Order of projects in the sidebar's Projects section and the command palette.</T>
+          }
           resetAction={
             settings.sidebarProjectSortOrder !==
             DEFAULT_UNIFIED_SETTINGS.sidebarProjectSortOrder ? (
@@ -1098,9 +1101,7 @@ export function GeneralSettingsPanel() {
         />
         <SettingsRow
           {...setting("archive-confirmation")}
-          description={
-            <T>Require a second click on the inline archive action before a thread is archived.</T>
-          }
+          description={<T>Ask before archiving a thread.</T>}
           resetAction={
             settings.confirmThreadArchive !== DEFAULT_UNIFIED_SETTINGS.confirmThreadArchive ? (
               <SettingResetButton
@@ -2157,6 +2158,7 @@ export function ThreadsSettingsPanel() {
   const supportsAutoSettlementScope = connectedEnvironments.every(
     (target) => target.serverConfig?.environment.capabilities.threadAutoSettlementScope === true,
   );
+  const showsAutoSettle = showsAutoSettleSettings(connectedEnvironments);
 
   const textGenerationTargets = useTextGenerationTargets({
     environmentId,
@@ -2336,7 +2338,7 @@ export function ThreadsSettingsPanel() {
         />
       </SettingsSection>
 
-      {hasServerTargets ? (
+      {hasServerTargets && showsAutoSettle ? (
         <SettingsSection id="auto-settle" title={gt`Auto-settle`}>
           <SettingsRow
             serverScoped
