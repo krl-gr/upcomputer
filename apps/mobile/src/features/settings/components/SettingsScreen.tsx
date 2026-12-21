@@ -11,7 +11,9 @@ import { useCompactWorkspaceTabs } from "../../layout/workspace/useSystemWorkspa
 import { useSelectWorkspaceTab } from "../../layout/workspace/useSelectWorkspaceTab";
 import { MORE_TAB } from "../../layout/workspace/moreTab";
 import { useSettingsPageBack } from "../useSettingsPageBack";
-import { FlatSettingsChrome } from "../../layout/workspace/flatScreenChrome";
+import { FlatSettingsChrome, useFlatScreenChrome } from "../../layout/workspace/flatScreenChrome";
+import { useFlatWorkspaceChrome } from "../../layout/workspace/flatWorkspaceChrome";
+import { FloatingTopBar } from "../../layout/workspace/FloatingTopBar";
 import {
   ScreenScrollViewBottomInset,
   ScreenScrollViewSurface,
@@ -54,26 +56,35 @@ function SettingsScreenView(
       : undefined;
 
   const surfaceClassName = workspaceRoot || cover ? "bg-screen" : "bg-sheet";
+  // A main tab's page, such as Limits, shows its title in the tab's bar, which floats already.
+  const inWorkspaceBar = useFlatWorkspaceChrome();
+  const floatingBar = useFlatScreenChrome() && !inWorkspaceBar;
 
   return (
     <View collapsable={false} className={`flex-1 ${surfaceClassName}`}>
-      <AppBar
-        title={props.title}
-        actions={props.actions}
-        refresh={props.refresh}
-        search={props.search}
-        trailing={props.trailing}
-        menus={props.menus}
-        onBack={workspaceRoot ? backToMore : back}
-        guardBack={props.guardBack}
-        onClose={props.onClose}
-        hideBottomBorder
-      />
-      <ScreenScrollViewBottomInset value={deviceType === "pad" || compactTabs ? 80 : 0}>
-        <ScreenScrollViewSurface value={surfaceClassName}>
-          <SettingsScreenContent>{props.children}</SettingsScreenContent>
-        </ScreenScrollViewSurface>
-      </ScreenScrollViewBottomInset>
+      <FloatingTopBar
+        floating={floatingBar}
+        bar={
+          <AppBar
+            title={props.title}
+            actions={props.actions}
+            refresh={props.refresh}
+            search={props.search}
+            trailing={props.trailing}
+            menus={props.menus}
+            onBack={workspaceRoot ? backToMore : back}
+            guardBack={props.guardBack}
+            onClose={props.onClose}
+            hideBottomBorder
+          />
+        }
+      >
+        <ScreenScrollViewBottomInset value={deviceType === "pad" || compactTabs ? 80 : 0}>
+          <ScreenScrollViewSurface value={surfaceClassName}>
+            <SettingsScreenContent>{props.children}</SettingsScreenContent>
+          </ScreenScrollViewSurface>
+        </ScreenScrollViewBottomInset>
+      </FloatingTopBar>
     </View>
   );
 }

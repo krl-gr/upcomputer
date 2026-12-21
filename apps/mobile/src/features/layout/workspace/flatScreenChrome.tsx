@@ -18,3 +18,23 @@ export function FlatSettingsChrome(props: { readonly children: ReactNode }) {
   const flat = Platform.OS === "android" && !layout.usesSplitView && !inSheet;
   return <FlatScreenChromeContext value={flat}>{props.children}</FlatScreenChromeContext>;
 }
+
+/** Whether this bar or body is on a flat page, and not in a sheet opened over one. */
+export function useFlatScreenChrome() {
+  const flat = use(FlatScreenChromeContext);
+  const inSheet = use(BottomSheetContext) || use(RoutedFormSheetContext);
+  return flat && !inSheet;
+}
+
+/** How far a floating top bar covers the content under it; 0 where the bar is in flow. */
+export const FloatingTopBarInsetContext = createContext(0);
+
+/**
+ * The room a scroll view leaves at its top so its content starts below an Android phone's
+ * floating top bar and scrolls under it. 0 elsewhere and in a sheet opened over such a page.
+ */
+export function useFloatingTopBarInset() {
+  const top = use(FloatingTopBarInsetContext);
+  const inSheet = use(BottomSheetContext) || use(RoutedFormSheetContext);
+  return Platform.OS === "android" && !inSheet ? top : 0;
+}

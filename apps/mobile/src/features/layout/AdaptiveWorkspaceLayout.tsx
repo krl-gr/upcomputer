@@ -6,7 +6,7 @@ import {
   WorkspaceVisibleRouteContext,
 } from "./workspace-presentation-context";
 import { useAndroidFloatingTabs } from "../settings/appearance/AppearancePreferencesProvider";
-import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   AdaptiveWorkspaceContext,
   WorkspacePaneStateContext,
@@ -80,7 +80,8 @@ import {
 import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
 import { useEnabledNavigationTabs } from "./workspace/navigation-tabs";
 import { navigationBarSlotCount } from "./workspace/navigation-tab-order";
-import { floatingTabsMetrics } from "./workspace/floating-workspace-tabs";
+import { floatingTabsClearance, floatingTabsMetrics } from "./workspace/floating-workspace-tabs";
+import { PageSafeArea } from "./workspace/sheetOverPage";
 import {
   AndroidWorkspaceNavigation,
   FloatingWorkspaceTabs,
@@ -1119,11 +1120,18 @@ function AdaptiveWorkspaceLayoutContent(
               value={Platform.OS === "android" && layout.usesSplitView ? contentTargetWidth : null}
             >
               {/* Compact Settings keeps the bottom navigation under all of its pages. */}
-              <SafeAreaInsetsContext
+              <PageSafeArea
+                window={compactAndroidSettings && floatingTabsEnabled ? safeAreaInsets : null}
                 value={
                   compactAndroidSettings && !floatingTabsEnabled
                     ? { ...safeAreaInsets, bottom: 0 }
-                    : safeAreaInsets
+                    : compactAndroidSettings
+                      ? // Up.computer: its pages end above the floating tabs, as the main tabs do.
+                        {
+                          ...safeAreaInsets,
+                          bottom: floatingTabsClearance(safeAreaInsets, fabSize),
+                        }
+                      : safeAreaInsets
                 }
               >
                 <AndroidHomeFabLayout
@@ -1141,7 +1149,7 @@ function AdaptiveWorkspaceLayoutContent(
                     </PaneContext>
                   </View>
                 </AndroidHomeFabLayout>
-              </SafeAreaInsetsContext>
+              </PageSafeArea>
               {floatingTabsEnabled &&
               (compactAndroidSettings || (layout.usesSplitView && workspacePage)) ? (
                 <FloatingWorkspaceTabs

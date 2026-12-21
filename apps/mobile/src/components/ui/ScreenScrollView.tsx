@@ -2,6 +2,7 @@ import { createContext, use, type ComponentProps } from "react";
 import { Platform } from "react-native";
 import { cn } from "../../lib/cn";
 import { NativeScrollView as ScrollView } from "../../native/NativeScrollViewMarker";
+import { useFloatingTopBarPadding } from "../../features/layout/workspace/floatingTopBarPadding";
 
 export const ScreenScrollViewBottomInset = createContext(0);
 /**
@@ -13,6 +14,11 @@ export const ScreenScrollViewSurface = createContext<string | undefined>(undefin
 export function ScreenScrollView(props: ComponentProps<typeof ScrollView>) {
   const bottomInset = use(ScreenScrollViewBottomInset);
   const surface = use(ScreenScrollViewSurface);
+  // Up.computer: content starts below an Android phone's floating top bar and scrolls under it.
+  const underBar = useFloatingTopBarPadding(
+    props.contentContainerClassName,
+    props.contentContainerStyle,
+  );
   return (
     <ScrollView
       {...props}
@@ -34,6 +40,7 @@ export function ScreenScrollView(props: ComponentProps<typeof ScrollView>) {
           maxWidth: 720,
           alignSelf: "center",
         },
+        underBar,
       ]}
     />
   );
