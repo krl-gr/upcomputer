@@ -53,6 +53,7 @@ import { projectGroupsSpanEnvironments } from "../../sidebarProjectGrouping";
 import { sidebarProviderEntriesAtom } from "../Sidebar";
 import { SidebarPointerSensor } from "../Sidebar.pointer";
 import { SidebarThreadRow } from "../sidebar/SidebarThreadRow";
+import { SidebarCompactThreadRow } from "../../sidebarThreadRow/SidebarCompactThreadRow";
 import {
   previewThreads,
   seededPreviewRandom,
@@ -73,7 +74,6 @@ import {
   withoutSidebarRowItems,
 } from "../../product/sidebarRowLayoutFeatures";
 import {
-  DEFAULT_SIDEBAR_ROW_LAYOUT,
   SIDEBAR_ROW_ITEMS,
   type SidebarRowItemForm,
   type SidebarRowItemId,
@@ -90,6 +90,11 @@ import {
   sidebarRowItemForms,
   storedSidebarRowLayout,
 } from "../sidebar/sidebarRowLayout";
+import {
+  readSidebarRowLayoutDefaults,
+  useSidebarRowLayoutDefaults,
+} from "../../sidebarThreadRow/compactRowLayout";
+import { useSidebarThreadRowSurface } from "../../sidebarThreadRow/threadListSetting";
 import { Button } from "../ui/button";
 import {
   Menu,
@@ -118,9 +123,10 @@ import { SettingResetButton, SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 
 function saveLayout(layout: SidebarRowLayout) {
-  const saved = resolveSidebarRowLayout(getClientSettings().sidebarRowLayout);
+  const defaults = readSidebarRowLayoutDefaults();
+  const saved = resolveSidebarRowLayout(getClientSettings().sidebarRowLayout, defaults);
   updateClientSettings({
-    sidebarRowLayout: storedSidebarRowLayout(withSidebarRowItemsRestored(layout, saved)),
+    sidebarRowLayout: storedSidebarRowLayout(withSidebarRowItemsRestored(layout, saved), defaults),
     sidebarRowLayoutSetAt: localSidebarRowLayoutSetAt(),
   });
 }
@@ -134,10 +140,15 @@ function useItemLabel() {
 export function SidebarRowLayoutRow() {
   const gt = useGT();
   const searchableSetting = useSearchableSetting();
+  const defaults = useSidebarRowLayoutDefaults();
   const isDefault = isDefaultSidebarRowLayout(
-    resolveSidebarRowLayout(useClientSettings((settings) => settings.sidebarRowLayout)),
+    resolveSidebarRowLayout(
+      useClientSettings((settings) => settings.sidebarRowLayout),
+      defaults,
+    ),
+    defaults,
   );
-  const reset = () => saveLayout(DEFAULT_SIDEBAR_ROW_LAYOUT);
+  const reset = () => saveLayout(resolveSidebarRowLayout({}, defaults));
   const doneRef = useRef<HTMLButtonElement>(null);
   const sensorRef = useRef<SidebarPointerSensor | null>(null);
   return (
@@ -210,8 +221,13 @@ function SidebarRowLayoutEditor({
   const gt = useGT();
   const label = useItemLabel();
   const itemsOff = useSidebarRowItemsOff();
+  const defaults = useSidebarRowLayoutDefaults();
+  const compactRows = useSidebarThreadRowSurface() === "upcomputer";
   const layout = withoutSidebarRowItems(
-    resolveSidebarRowLayout(useClientSettings((settings) => settings.sidebarRowLayout)),
+    resolveSidebarRowLayout(
+      useClientSettings((settings) => settings.sidebarRowLayout),
+      defaults,
+    ),
     itemsOff,
   );
   // Nothing moves while dragging: an insertion mark shows the drop spot, and the layout changes once
@@ -342,7 +358,7 @@ function SidebarRowLayoutEditor({
     if (findSidebarRowToken(next, key) === null) {
       // A spacer moved to Hidden is removed, so focus goes to what now sits in its place.
       const saved = withoutSidebarRowItems(
-        resolveSidebarRowLayout(storedSidebarRowLayout(next)),
+        resolveSidebarRowLayout(storedSidebarRowLayout(next, defaults), defaults),
         itemsOff,
       )[found.line];
       focusKeyRef.current = (saved[found.index] ?? saved[found.index - 1])?.key ?? null;
@@ -351,9 +367,10 @@ function SidebarRowLayoutEditor({
       // Saving renumbers spacers by position, so focus the token now at the moved one's place.
       const moved = findSidebarRowToken(next, key)!;
       focusKeyRef.current =
-        withoutSidebarRowItems(resolveSidebarRowLayout(storedSidebarRowLayout(next)), itemsOff)[
-          moved.line
-        ][moved.index]?.key ?? key;
+        withoutSidebarRowItems(
+          resolveSidebarRowLayout(storedSidebarRowLayout(next, defaults), defaults),
+          itemsOff,
+        )[moved.line][moved.index]?.key ?? key;
       setAnnouncement(
         gt`${{ item }} moved to ${{ line: lineLabels[target.line] }}, position ${{ position: (findSidebarRowToken(next, key)?.index ?? 0) + 1 }} of ${{ count: next[target.line].length }}.`,
       );
@@ -438,10 +455,14 @@ function SidebarRowLayoutEditor({
           </div>
         </section>
         <p className="-mt-3 text-muted-foreground text-xs">
-          <T>
-            A thread's status, such as Working or Done, shows in place of its time. With the time
-            hidden, the status stays at the end of the top line.
-          </T>
+          {compactRows ? (
+            <T>A thread's status, such as Working or Done, shows before its title.</T>
+          ) : (
+            <T>
+              A thread's status, such as Working or Done, shows in place of its time. With the time
+              hidden, the status stays at the end of the top line.
+            </T>
+          )}
         </p>
         <RowHeightChoice layout={layout} />
       </div>
@@ -727,6 +748,7 @@ function PreviewSidebar(props: { layout: SidebarRowLayout }) {
   // Starts at the sidebar's own width, so the preview wraps and truncates where the sidebar does.
   const [width, setWidth] = useState(readSidebarWidth);
   const [now] = useState(() => Date.now());
+  const surface = useSidebarThreadRowSurface();
   if (environmentId === null) return null;
   const entries = providerEntries.get(environmentId) ?? EMPTY_PROVIDER_ENTRIES;
   const threads = previewThreads({
@@ -739,6 +761,9 @@ function PreviewSidebar(props: { layout: SidebarRowLayout }) {
   // With several machines, some sample threads run on a second one.
   const showsEnvironments = several ?? spansEnvironments;
   const { layout } = props;
+  // UpComputer: the preview draws the row the sidebar draws, compact or upstream's.
+  const PreviewRow: typeof SidebarThreadRow =
+    surface === "upcomputer" ? SidebarCompactThreadRow : SidebarThreadRow;
   const localLabel =
     environments.find((environment) => environment.environmentId === environmentId)?.label ?? null;
   return (
@@ -799,7 +824,7 @@ function PreviewSidebar(props: { layout: SidebarRowLayout }) {
             }}
           >
             {threads.map((sample) => (
-              <SidebarThreadRow
+              <PreviewRow
                 key={sample.thread.id}
                 preview
                 thread={sample.thread}
