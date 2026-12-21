@@ -29,6 +29,7 @@ import { EmptyState } from "../../components/ui/EmptyState";
 import { ScreenScrollView } from "../../components/ui/ScreenScrollView";
 import { SegmentedControl } from "../../components/ui/SegmentedControl";
 import { cn } from "../../lib/cn";
+import { FloatingTopBarSpacer } from "../layout/workspace/FloatingTopBar";
 import { useEnvironments } from "../../state/environments";
 import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
 import { formatEnvironmentQueryError } from "../../state/query";
@@ -236,11 +237,15 @@ export function WorkflowsScreen() {
   const savePreferences = useAtomCommand(saveMobilePreferences);
   if (isReady && environments.length === 0) {
     return (
-      <EmptyState
-        variant="plain"
-        title={gt`No environment connected`}
-        detail={gt`Connect an environment to see its workflow runs.`}
-      />
+      <>
+        {/* Up.computer: below an Android phone's floating top bar. */}
+        <FloatingTopBarSpacer />
+        <EmptyState
+          variant="plain"
+          title={gt`No environment connected`}
+          detail={gt`Connect an environment to see its workflow runs.`}
+        />
+      </>
     );
   }
   const sections = environments.map((environment) => {
