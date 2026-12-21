@@ -276,7 +276,8 @@ function PlannerBody(props: {
   // The desktop's stacked layout: the week with its header is hidden, takes 40% of the room under
   // the header, or all of it down to the list header. The handle drags it and it snaps on release.
   const [paneHeight, setPaneHeight] = useState(window.height);
-  const [stacked, setStacked] = useState<StackedWeek>("split");
+  // Kept on the phone, so the week stays where the handle left it when the Planner comes back.
+  const stacked = preferences.weekStacked;
   const [dragHeight, setDragHeight] = useState<number | null>(null);
   const weekHeaderHeight = BAR_ROW_HEIGHT + 8;
   const room = Math.max(0, paneHeight - contentTopInset - bottomInset - LIST_HEADER_HEIGHT);
@@ -293,7 +294,9 @@ function PlannerBody(props: {
       onPanResponderMove: (_event, gesture) => setDragHeight(clamp(stackedHeight + gesture.dy)),
       onPanResponderRelease: (_event, gesture) => {
         setDragHeight(null);
-        setStacked(snapStackedWeek(clamp(stackedHeight + gesture.dy), room));
+        updateTasksPreferences({
+          weekStacked: snapStackedWeek(clamp(stackedHeight + gesture.dy), room),
+        });
       },
       onPanResponderTerminate: () => setDragHeight(null),
     });
@@ -458,7 +461,9 @@ function PlannerBody(props: {
             const order: readonly StackedWeek[] = ["hidden", "split", "full"];
             const next =
               order.indexOf(stacked) + (event.nativeEvent.actionName === "increment" ? 1 : -1);
-            setStacked(order[Math.max(0, Math.min(order.length - 1, next))]!);
+            updateTasksPreferences({
+              weekStacked: order[Math.max(0, Math.min(order.length - 1, next))]!,
+            });
           }}
           hitSlop={{ top: 12, bottom: 12, left: 24, right: 24 }}
           className="items-center justify-center rounded-full border border-border bg-card shadow-sm"
@@ -573,6 +578,14 @@ function PlannerBody(props: {
                 }}
                 store={store}
                 onOpen={() => openTask(item.id, item.title)}
+                onCreateNear={(where) =>
+                  navigation.navigate("TaskCreate", {
+                    environmentId: String(props.environmentId),
+                    plannerKind: kind,
+                    projectId: item.projectId,
+                    ...(where === "above" ? { beforeTaskId: item.id } : { afterTaskId: item.id }),
+                  })
+                }
               />
             )}
             ListFooterComponent={
@@ -1229,6 +1242,8 @@ const PlannerTaskRow = memo(function PlannerTaskRow(props: {
   readonly onToggleSelected: () => void;
   readonly store: PlannerStore;
   readonly onOpen: () => void;
+  /** Opens New task or New routine for one that goes right above or below this row. */
+  readonly onCreateNear: (where: "above" | "under") => void;
 }) {
   const gt = useGT();
   const { task, store } = props;
@@ -1399,14 +1414,7 @@ const PlannerTaskRow = memo(function PlannerTaskRow(props: {
                 ]}
                 onPressAction={({ nativeEvent }) => {
                   const id = nativeEvent.event;
-                  if (id === "above" || id === "under")
-                    void store.createTask({
-                      title: props.routines ? gt`New routine` : gt`New task`,
-                      description: "",
-                      projectId: task.projectId,
-                      kind: props.routines ? "routine" : "task",
-                      ...(id === "above" ? { beforeTaskId: task.id } : { afterTaskId: task.id }),
-                    });
+                  if (id === "above" || id === "under") props.onCreateNear(id);
                   else if (id === "top") void store.reorder([task.id], {});
                   else if (id.startsWith("below:"))
                     void store.reorder([task.id], { afterTaskId: id.slice(6) });

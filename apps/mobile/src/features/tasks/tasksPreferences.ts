@@ -27,6 +27,8 @@ const TasksPreferences = Schema.Struct({
   /** Two on the phone, where the desktop's seven are unreadable. */
   daysShown: PlannerDaysShown,
   plannerKind: PlannerKind,
+  /** Where the handle left the week above the list: folded away, split or covering the list. */
+  weekStacked: Schema.Literals(["hidden", "split", "full"]),
   /** The desktop planner's Settings, kept per device as the desktop keeps its own. */
   weekView: Schema.Literals(["queue", "calendar"]),
   /** 0 is Sunday; null follows the phone's region. */
@@ -46,6 +48,7 @@ export const DEFAULT_TASKS_PREFERENCES: TasksPreferences = {
   workerFilters: DEFAULT_WORKER_TASK_FILTERS,
   daysShown: 2,
   plannerKind: "task",
+  weekStacked: "split",
   weekView: "queue",
   weekStartDay: null,
   defaultTaskDuration: 30,

@@ -23,6 +23,10 @@ export type TaskCreateParams = {
   readonly environmentId: string;
   /** Your own task or routine, for the planner; left out for a worker task. */
   readonly plannerKind?: "task" | "routine";
+  /** The planner's Create above or below: the neighbor's project, and where the new one goes. */
+  readonly projectId?: string;
+  readonly beforeTaskId?: string;
+  readonly afterTaskId?: string;
   /** Opened from a chat's side panel: the new task opens over the chat, so Back returns there. */
   readonly overPage?: boolean;
 };
@@ -87,7 +91,7 @@ export function TaskCreateScreen({ route }: StaticScreenProps<TaskCreateParams>)
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState<string>(DEFAULT_TASK_STATUS);
-  const [projectId, setProjectId] = useState<string>(INBOX);
+  const [projectId, setProjectId] = useState<string>(route.params.projectId ?? INBOX);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const inFlight = useRef(false);
@@ -109,6 +113,8 @@ export function TaskCreateScreen({ route }: StaticScreenProps<TaskCreateParams>)
         description: description.trim(),
         kind: plannerKind,
         ...(project === null ? {} : { projectId: project.id as ProjectId }),
+        ...(route.params.beforeTaskId ? { beforeTaskId: route.params.beforeTaskId } : {}),
+        ...(route.params.afterTaskId ? { afterTaskId: route.params.afterTaskId } : {}),
       });
       inFlight.current = false;
       setBusy(false);

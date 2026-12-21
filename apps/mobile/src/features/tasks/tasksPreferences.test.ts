@@ -17,6 +17,7 @@ describe("tasks tab preferences", () => {
         view: "automations",
         daysShown: 5,
         plannerKind: "routine",
+        weekStacked: "full",
         workerFilters: { status: "Done" },
         unknown: 1,
       }),
@@ -25,6 +26,7 @@ describe("tasks tab preferences", () => {
       ...DEFAULT_TASKS_PREFERENCES,
       view: "automations",
       plannerKind: "routine",
+      weekStacked: "full",
     });
     expect(decodeTasksPreferences("not json")).toEqual(DEFAULT_TASKS_PREFERENCES);
   });
