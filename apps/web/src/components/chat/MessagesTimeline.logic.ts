@@ -1897,6 +1897,7 @@ function timelineRowEntries(
     | "latestRun"
     | "runningRunId"
     | "pendingApprovalRequestIds"
+    | "subagentsHidden"
   >,
 ) {
   const visibility = input.toolCallVisibility ?? "showAll";
@@ -1936,7 +1937,9 @@ function timelineRowEntries(
         entry.entry.projectedItem?.item.deferredWork?.deferredTurn === true,
     );
   }
-  return withoutSubagentDelegationRows(settleSupersededReasoning(shown));
+  const settled = settleSupersededReasoning(shown);
+  // Without subagent rows, the delegating call is the only trace of the subagent, so it stays.
+  return input.subagentsHidden ? settled : withoutSubagentDelegationRows(settled);
 }
 
 function deriveTimelineTurnFolds(
@@ -1949,6 +1952,7 @@ function deriveTimelineTurnFolds(
     | "runningRunId"
     | "toolCallVisibility"
     | "revealedMessageId"
+    | "subagentsHidden"
   >,
   m: M,
 ) {
@@ -2003,6 +2007,8 @@ export function deriveMessagesTimelineRows(
     worktreeSetup?: WorktreeSetupSnapshot | null;
     toolCallVisibility?: ToolCallVisibility;
     revealedMessageId?: MessageId | null;
+    /** The Subagents UI is off: no subagent rows or counts. Folds and the live label keep theirs. */
+    subagentsHidden?: boolean;
   },
   resolve: MessageResolver = mSource,
 ): MessagesTimelineRow[] {
@@ -2132,7 +2138,14 @@ export function deriveMessagesTimelineRows(
   const agentDisclosures = new Map<string, AgentDisclosure>();
   const agentsByRun = new Map<RunId, TurnAgents>();
   let workingAgents: Extract<MessagesTimelineRow, { kind: "working" }>["agents"];
-  for (const [runId, group] of turnGroups?.groupsByRunId ?? []) {
+  if (input.subagentsHidden) {
+    for (const entry of timelineEntries) {
+      if (entry.kind === "event" && entry.projectedItem.item.type === "subagent") {
+        collapsedEntryIds.add(entry.id);
+      }
+    }
+  }
+  for (const [runId, group] of input.subagentsHidden ? [] : (turnGroups?.groupsByRunId ?? [])) {
     const active =
       input.isWorking &&
       (runId === unsettledRunId || (runlessWorkActive && turnGroups?.runlessKey === runId));
@@ -3108,6 +3121,7 @@ export function timelineTurnFoldRunIdsByEntryId(
     | "runningRunId"
     | "toolCallVisibility"
     | "revealedMessageId"
+    | "subagentsHidden"
   >,
   m: M,
 ): ReadonlyMap<string, RunId> {

@@ -2032,6 +2032,7 @@ function presentationRestart(
     previous.display.revealedMessageId !== display.revealedMessageId ||
     previous.display.windowsHost !== display.windowsHost ||
     previous.display.hasSubagents !== display.hasSubagents ||
+    previous.display.subagentsHidden !== display.subagentsHidden ||
     previous.display.environmentId !== display.environmentId ||
     previous.display.childThreadInputs !== display.childThreadInputs ||
     !setsEqual(previous.expandedRunIds, expandedRunIds) ||
@@ -2276,6 +2277,8 @@ function liveAnswerPreview(feed: ReadonlyArray<ThreadFeedEntry>): {
 
 export interface ThreadFeedDisplay {
   readonly hasSubagents?: boolean;
+  /** The Subagents UI is off: no subagent cards or counts. Folds and the live label keep theirs. */
+  readonly subagentsHidden?: boolean;
   readonly environmentId?: EnvironmentId;
   readonly childThreadInputs?:
     | ReadonlyArray<{ readonly id: ThreadId; readonly environmentId: EnvironmentId }>
@@ -2657,6 +2660,7 @@ export function deriveThreadFeedPresentation(
     ) {
       continue;
     }
+    if (display.subagentsHidden && isAgentGroup(entry)) continue;
     const agentRun = agentRunByEntry.get(entry.id);
     if (agentRun !== undefined && entry.type === "activity-group") {
       const agents = agentsByRun.get(agentRun)!;
@@ -3296,6 +3300,7 @@ interface ThreadFeedBuild {
   readonly nodes: ReadonlyArray<OrchestrationV2ExecutionNode> | undefined;
   readonly foldedAnswerRunIdByMessageId: ReadonlyMap<string, RunId | null>;
   readonly delegatedChildrenByRun: ReadonlyMap<RunId, ReadonlySet<string>>;
+  readonly subagentsHidden: boolean;
   readonly feed: ReadonlyArray<ThreadFeedEntry>;
   /** Grouping is empty before `row`: the rows before it produced `feed.slice(0, feedLength)`. */
   readonly restarts: ReadonlyArray<{ readonly row: number; readonly feedLength: number }>;
@@ -3358,16 +3363,20 @@ export function buildThreadFeed(
     readonly resolve?: M;
     /** Keys the caches; text comes from `resolve`. */
     readonly locale?: string;
+    /** Keeps the delegating call's row, the only trace of a subagent whose card is hidden. */
+    readonly subagentsHidden?: boolean;
   },
 ): ReadonlyArray<ThreadFeedEntry> {
   const anchoredMessages = options?.anchoredMessages ?? [];
   const resolve = options?.resolve ?? mSource;
   const locale = options?.locale;
   const cache = options?.cache;
+  const subagentsHidden = options?.subagentsHidden === true;
   const previous = cache?.feedBuild ?? null;
   if (
     previous !== null &&
     previous.rows === visibleTurnItems &&
+    previous.subagentsHidden === subagentsHidden &&
     anchoredMessages.length === 0 &&
     previous.locale === locale &&
     previous.attempts === options?.attempts &&
@@ -3427,7 +3436,12 @@ export function buildThreadFeed(
     const item = visibleTurnItems[i]!.item;
     if (item.type === "user_input_request" && item.questionAnswer) {
       foldedAnswerRunIdByMessageId.set(`async-answer:${item.questionAnswer.requestId}`, item.runId);
-    } else if (item.type === "subagent" && item.origin === "app_owned" && item.runId !== null) {
+    } else if (
+      !subagentsHidden &&
+      item.type === "subagent" &&
+      item.origin === "app_owned" &&
+      item.runId !== null
+    ) {
       const children = delegatedChildrenByRun.get(item.runId);
       if (children !== undefined) children.add(item.subagentId);
       else delegatedChildrenByRun.set(item.runId, new Set([item.subagentId]));
@@ -3690,6 +3704,7 @@ export function buildThreadFeed(
             nodes: options?.nodes,
             foldedAnswerRunIdByMessageId,
             delegatedChildrenByRun,
+            subagentsHidden,
             feed,
             restarts,
           };

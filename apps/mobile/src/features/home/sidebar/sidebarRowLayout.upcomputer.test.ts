@@ -59,6 +59,7 @@ describe("phoneSidebarRowItemsOff", () => {
     const off = phoneSidebarRowItemsOff({
       hiddenNavigationTabs: [],
       serverConfigs: [serverWith({ pullRequests: true, issues: true })],
+      subagentsShown: true,
     });
     expect([...off]).toEqual(["terminals"]);
   });
@@ -68,6 +69,7 @@ describe("phoneSidebarRowItemsOff", () => {
       ...phoneSidebarRowItemsOff({
         hiddenNavigationTabs: ["pullRequests"],
         serverConfigs: [serverWith({ pullRequests: true, issues: true })],
+        subagentsShown: true,
       }),
     ]).toEqual(["terminals", "pullRequest"]);
 
@@ -75,6 +77,7 @@ describe("phoneSidebarRowItemsOff", () => {
       ...phoneSidebarRowItemsOff({
         hiddenNavigationTabs: ["issues"],
         serverConfigs: [serverWith({ pullRequests: true, issues: true })],
+        subagentsShown: true,
       }),
     ]).toEqual(["terminals", "issues"]);
 
@@ -82,6 +85,7 @@ describe("phoneSidebarRowItemsOff", () => {
       ...phoneSidebarRowItemsOff({
         hiddenNavigationTabs: [],
         serverConfigs: [serverWith({ pullRequests: false, issues: false })],
+        subagentsShown: true,
       }),
     ]).toEqual(["terminals", "pullRequest", "issues"]);
 
@@ -93,8 +97,32 @@ describe("phoneSidebarRowItemsOff", () => {
           serverWith({ pullRequests: false, issues: false }),
           serverWith({ pullRequests: true, issues: false }),
         ],
+        subagentsShown: true,
       }),
     ]).toEqual(["terminals", "issues"]);
+  });
+});
+
+describe("subagents item while the Subagents UI is off", () => {
+  const off = (subagentsShown: boolean) =>
+    phoneSidebarRowItemsOff({ hiddenNavigationTabs: [], serverConfigs: [], subagentsShown });
+
+  it("leaves the item out of the layout, and an edit keeps its saved place", () => {
+    const saved = { bottom: ["branch", "subagents", "agents"] };
+    expect(keys(phoneRowLayout(saved, off(false))).bottom).toEqual(["branch", "agents"]);
+    expect(keys(phoneRowLayout({}, off(false))).hidden).not.toContain("subagents");
+
+    const edited = storedPhoneRowLayoutAfterEdit(
+      (view) => moveSidebarRowToken(view, "agents", "bottom", 0),
+      saved,
+      off(false),
+    );
+    expect(keys(phoneRowLayout(edited, off(false))).bottom).toEqual(["agents", "branch"]);
+    expect(keys(phoneRowLayout(edited, off(true))).bottom).toEqual([
+      "agents",
+      "branch",
+      "subagents",
+    ]);
   });
 });
 

@@ -9,7 +9,7 @@ import { getClientSettings, updateClientSettings } from "../../hooks/useSettings
 import { setPullRequestsOptedIn } from "../../pullRequestsSetting/pullRequestsOptIn";
 import { SidebarRowLayoutRow } from "./SidebarRowLayoutRow";
 
-// Up.computer's flags: pull requests and Issues stay off until the user turns them on.
+// Up.computer's flags: pull requests, Issues and Subagents stay off until the user turns them on.
 vi.mock(import("../../product/productEntry"), async () => {
   const { composeExperimentalWebFeatures } = await import("../../product/WebProduct");
   const { UPCOMPUTER_PRODUCT_FLAGS, UPCOMPUTER_PRODUCT_SURFACES } =
@@ -27,7 +27,7 @@ const lineKeys = (root: Element, line: string) =>
     (item) => item.dataset.layoutKey,
   );
 
-describe("SidebarRowLayoutRow with pull requests and Issues off", () => {
+describe("SidebarRowLayoutRow with pull requests, Issues and Subagents off", () => {
   it("starts the compact list from its one-line row", async () => {
     await page.viewport(1280, 900);
     await using screen = await render(<SidebarRowLayoutRow />);
@@ -41,7 +41,6 @@ describe("SidebarRowLayoutRow with pull requests and Issues off", () => {
       "environment",
       "branch",
       "terminals",
-      "subagents",
       "agents",
     ]);
     await expect
@@ -62,6 +61,7 @@ describe("SidebarRowLayoutRow with pull requests and Issues off", () => {
         await updateClientSettings({
           sidebarRowLayout: DEFAULT_CLIENT_SETTINGS.sidebarRowLayout,
           issuesEnabled: DEFAULT_CLIENT_SETTINGS.issuesEnabled,
+          subagentsEnabled: DEFAULT_CLIENT_SETTINGS.subagentsEnabled,
         });
       },
     };
@@ -79,7 +79,6 @@ describe("SidebarRowLayoutRow with pull requests and Issues off", () => {
       "environment",
       "spacer-1",
       "terminals",
-      "subagents",
       "agents",
     ]);
 
@@ -90,7 +89,7 @@ describe("SidebarRowLayoutRow with pull requests and Issues off", () => {
     );
     await expect
       .poll(() => lineKeys(dialog.element(), "bottom"))
-      .toEqual(["agents", "environment", "spacer-1", "terminals", "subagents"]);
+      .toEqual(["agents", "environment", "spacer-1", "terminals"]);
     expect(getClientSettings().sidebarRowLayout.bottom).toEqual([
       "agents",
       "environment:wide",
@@ -110,7 +109,6 @@ describe("SidebarRowLayoutRow with pull requests and Issues off", () => {
       "environment",
       "spacer-1",
       "terminals",
-      "subagents",
       "pullRequest",
     ]);
 
@@ -123,9 +121,23 @@ describe("SidebarRowLayoutRow with pull requests and Issues off", () => {
       "environment",
       "spacer-1",
       "terminals",
-      "subagents",
       "pullRequest",
       "issues",
     ]);
+
+    await act(async () => {
+      await updateClientSettings({ subagentsEnabled: true });
+    });
+    await expect
+      .poll(() => lineKeys(dialog.element(), "bottom"))
+      .toEqual([
+        "agents",
+        "environment",
+        "spacer-1",
+        "terminals",
+        "subagents",
+        "pullRequest",
+        "issues",
+      ]);
   });
 });

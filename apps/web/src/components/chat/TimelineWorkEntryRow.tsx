@@ -76,6 +76,7 @@ import type { MessageResolver } from "~/i18n/messages";
 import { formatUpcomingTimestamp } from "../../timestampFormat";
 import { FetchedToolOutput, TurnItemDetailStatus, V2ItemInspector } from "./V2ItemInspector";
 import { SubagentNotificationLink } from "./V2LifecycleRow";
+import { useSubagentsShown } from "~/subagentsSetting/subagentsShown";
 import {
   TimelineRowCtx,
   TimelineRowActivityCtx,
@@ -361,6 +362,7 @@ type WorkEntryRowProps = {
 };
 
 export const SimpleWorkEntryRow = memo(function SimpleWorkEntryRow(props: WorkEntryRowProps) {
+  const subagentsShown = useSubagentsShown();
   const item = props.workEntry.projectedItem?.item;
   const ctx = use(TimelineRowCtx);
   if (
@@ -382,7 +384,9 @@ export const SimpleWorkEntryRow = memo(function SimpleWorkEntryRow(props: WorkEn
     return <ProductNotificationCard item={item} createdAt={props.workEntry.createdAt} />;
   }
   const childThreadId =
-    item?.type === "notification" ? notificationChildThreadId(item.source) : undefined;
+    subagentsShown && item?.type === "notification"
+      ? notificationChildThreadId(item.source)
+      : undefined;
   if (item?.type !== "notification" || childThreadId === undefined) {
     return <WorkEntryLogRow {...props} />;
   }
@@ -449,8 +453,9 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
     workEntry.projectedItem?.item.type === "thread_created"
       ? workEntry.projectedItem.item
       : undefined;
+  const subagentsShown = useSubagentsShown();
   const notifiedSubagentThreadId =
-    workEntry.projectedItem?.item.type === "notification"
+    subagentsShown && workEntry.projectedItem?.item.type === "notification"
       ? notificationChildThreadId(workEntry.projectedItem.item.source)
       : undefined;
   const groupView = use(WorkGroupViewCtx);

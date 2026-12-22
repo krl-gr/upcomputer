@@ -13,6 +13,8 @@ Up.computer supports running parallel agents—either spawned natively by a prov
 
 ## Follow and manage subagents
 
+Subagents always run, but the views below are off by default. Turn them on in **Settings → General → Subagents** on web and desktop, and in **Settings → Chat → Show subagents** on a phone. While they are off, a subagent's approvals and questions still appear in the parent thread, and **Background work** still lists and stops running ones.
+
 - Expand the work duration and select a subagent to see its timeline. Use **Show more** to reveal the remaining agents in place and **Show less** to shorten the list. On mobile, tap the agent count beside the collapsed duration to open **Agents**.
 - **Side panel vs. main view**: On web and desktop, subagents open as a tab in the right panel by default (`Cmd`/`Ctrl`-click or middle-click opens in the main view). Change the default in **Settings → Chat → Open subagents and side chats in**.
 - **Stopping & archiving**: Pressing **Stop** on a parent thread also stops its delegated subagents. Wait for or cancel active delegated tasks before archiving the parent thread.

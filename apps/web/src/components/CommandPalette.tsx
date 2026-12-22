@@ -112,6 +112,7 @@ import { useDesktopLocalBootstraps } from "../connection/useDesktopLocalBootstra
 import { useHandleNewThread } from "../hooks/useHandleNewThread";
 import { useActiveCopyReferenceTarget } from "../hooks/useActiveCopyReferenceTarget";
 import { areIssuesShown } from "../issuesSetting/issuesShown";
+import { areSubagentsShown } from "../subagentsSetting/subagentsShown";
 import { copyActiveReference, resolveActiveReferenceCopyTarget } from "../lib/copyThreadReference";
 import { moveDraftToProject } from "../lib/moveDraftToProject";
 import {
@@ -1838,7 +1839,7 @@ function OpenCommandPaletteDialog(props: {
     });
   }
 
-  if (activeThread != null) {
+  if (activeThread != null && areSubagentsShown()) {
     const threadRef = scopeThreadRef(activeThread.environmentId, activeThread.id);
     const hasSubagents =
       activeThread.pendingBackgroundTasks.some((task) => task.kind === "subagent") ||

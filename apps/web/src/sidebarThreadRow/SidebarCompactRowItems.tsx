@@ -54,6 +54,7 @@ export interface CompactThreadItemContext {
   readonly readOpensPullRequestsInRightPanel: () => boolean;
   readonly runningTerminalIds: ReadonlyArray<string>;
   readonly issuesShown: boolean;
+  readonly subagentsShown: boolean;
   readonly isRouteThread: boolean;
   /** A sample row in the layout editor: no live pull request or issue lookups. */
   readonly preview: boolean;
@@ -79,7 +80,7 @@ export function compactThreadItemHasContent(
     case "terminals":
       return context.runningTerminalIds.length > 0;
     case "subagents":
-      return (thread.runningSubagentCount ?? 0) > 0;
+      return context.subagentsShown && (thread.runningSubagentCount ?? 0) > 0;
     case "pullRequest":
       return (
         isProductFeatureShown("pullRequests") &&
@@ -146,7 +147,7 @@ export function CompactThreadRowItem(props: {
         />
       ) : null;
     case "subagents":
-      return (thread.runningSubagentCount ?? 0) > 0 ? (
+      return compactThreadItemHasContent(token, context) ? (
         <CompactSubagentsItem count={thread.runningSubagentCount ?? 0} />
       ) : null;
     case "pullRequest":

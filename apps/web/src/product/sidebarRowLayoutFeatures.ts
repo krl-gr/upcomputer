@@ -6,6 +6,7 @@ import type {
 } from "@t3tools/client-runtime/thread-row-layout";
 
 import { useIssuesShown } from "../issuesSetting/issuesShown";
+import { useSubagentsShown } from "../subagentsSetting/subagentsShown";
 import { usePullRequestsShown } from "./productFlags";
 
 const LINES: ReadonlyArray<SidebarRowLine> = ["top", "middle", "bottom", "hidden"];
@@ -14,9 +15,11 @@ const LINES: ReadonlyArray<SidebarRowLine> = ["top", "middle", "bottom", "hidden
 export function useSidebarRowItemsOff(): ReadonlySet<SidebarRowItemId> {
   const pullRequestsShown = usePullRequestsShown();
   const issuesShown = useIssuesShown();
+  const subagentsShown = useSubagentsShown();
   const off = new Set<SidebarRowItemId>();
   if (!pullRequestsShown) off.add("pullRequest");
   if (!issuesShown) off.add("issues");
+  if (!subagentsShown) off.add("subagents");
   return off;
 }
 

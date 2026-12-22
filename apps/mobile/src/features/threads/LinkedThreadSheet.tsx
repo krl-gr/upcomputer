@@ -47,6 +47,7 @@ import { useMarkdownPreviewStyles } from "../files/FileMarkdownPreview";
 import type { LinkedThreadRouteParams } from "./linkedThreadRoute";
 import { ReadOnlyComposerBar } from "./ReadOnlyComposerBar";
 import { ThreadInspectorHeader, type ThreadInspectorPresentation } from "./thread-inspector-header";
+import { useSubagentsShown } from "./subagentsShown";
 import { useOpenLinkedThread } from "./useOpenLinkedThread";
 
 function ActivityRow(props: {
@@ -280,6 +281,7 @@ export function LinkedThreadView(props: {
   const label = target.label;
   const failure = error === null ? null : linkedThreadFailure(error, { via, label }, m);
   const [feedCache] = useState(() => createThreadFeedCache());
+  const subagentsShown = useSubagentsShown();
   const feed =
     projection === null
       ? []
@@ -289,6 +291,7 @@ export function LinkedThreadView(props: {
           cache: feedCache,
           resolve: m,
           locale,
+          subagentsHidden: !subagentsShown,
         });
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   // Follows new items only while the reader is already at the end.

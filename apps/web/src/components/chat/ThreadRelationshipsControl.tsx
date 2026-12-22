@@ -108,6 +108,7 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { toastManager } from "../ui/toast";
 import { Spinner } from "../ui/spinner";
 import { cn } from "~/lib/utils";
+import { useSubagentsShown } from "~/subagentsSetting/subagentsShown";
 import { textDirection } from "~/textDirection";
 import {
   THREAD_DETAILS_PANEL_CHEVRON_CLASS,
@@ -588,6 +589,7 @@ export function ThreadRelationshipsPanel(props: {
       panels.open(ref, "subagents");
     }
   };
+  const subagentsShown = useSubagentsShown();
   const onToggleSubagents = useStableCallback(toggleSubagents);
   const trigger = useSideThreadTrigger();
   const mergeBack = useAtomCommand(threadEnvironment.mergeBack);
@@ -619,6 +621,7 @@ export function ThreadRelationshipsPanel(props: {
     ? deriveProviderSubagentStatus(parentProjection)?.status
     : undefined;
   const projected = projection?.subagents ?? [];
+  const listedSubagents = subagentsShown ? projected : [];
   const runtimeSubagents = projectedSubagentsToRuntime(projected);
   const byId = new Map(runtimeSubagents.map((agent) => [agent.id, agent]));
   const subagentsByThreadId = new Map(
@@ -668,6 +671,14 @@ export function ThreadRelationshipsPanel(props: {
   })
     // The graph rebuilds missing parents from lineage, so filter the rows it returns.
     .filter((row) => !isHiddenRelation(row.threadId) && !isHiddenUnloadedRelation(row))
+    // Without the Subagents UI, only the subagents this thread started go.
+    .filter(
+      ({ threadId, edge }) =>
+        subagentsShown ||
+        edge.kind !== "subagent" ||
+        isParentThreadRelationship(edge, props.threadId) ||
+        graph.nodes.get(threadId)?.thread?.lineage.sideChat === true,
+    )
     .map((row) => {
       const agent =
         row.edge.kind === "subagent" && !isParentThreadRelationship(row.edge, props.threadId)
@@ -745,7 +756,7 @@ export function ThreadRelationshipsPanel(props: {
   );
   const reopened = useReopenedRemoteTasks(ref);
   const { remoteActive = [], remotePrevious = [] } = groupBy(
-    (projection?.subagents ?? [])
+    listedSubagents
       .filter((agent): agent is RemoteSubagent => agent.remoteChild !== undefined)
       // A reopened task runs again; its recorded times belong to the earlier run.
       .map((remote) => ({
@@ -771,15 +782,15 @@ export function ThreadRelationshipsPanel(props: {
     },
   ];
   const runningCount =
-    (projection?.subagents.filter(
-      (agent) => agent.childThreadId === null && agent.status === "running",
-    ).length ?? 0) +
+    listedSubagents.filter((agent) => agent.childThreadId === null && agent.status === "running")
+      .length +
     active.filter(({ edge }) => edge.status === "running").length +
-    reopened.size;
+    (subagentsShown ? reopened.size : 0);
 
   // A linked environment's agent may have delegated this thread from there.
   const delegatedFrom = currentThread?.delegatedFrom;
-  const hasProjectionSubagents = partitionProjectionSubagents(projection).eligible.length > 0;
+  const hasProjectionSubagents =
+    subagentsShown && partitionProjectionSubagents(projection).eligible.length > 0;
 
   const lineageVisible =
     props.showLineage &&

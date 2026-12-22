@@ -44,6 +44,7 @@ import {
 import { blockConfirmationShortcut } from "../shortcuts/dispatcher";
 import { serverEnvironment } from "../state/server";
 import { appAtomRegistry } from "../rpc/atomRegistry";
+import { areSubagentsShown } from "../subagentsSetting/subagentsShown";
 import { readProject, readThreadShell } from "../state/entities";
 import { previewEnvironment } from "../state/preview";
 import { primaryServerKeybindingsAtom } from "../state/server";
@@ -162,9 +163,15 @@ export function ReopenClosedViewShortcut() {
     const panelsByThread = useRightPanelStore.getState().byThreadKey;
     // Hidden Issues views are skipped, not dropped, so turning Issues back on restores them.
     const issuesShown = areIssuesShown();
+    // The same goes for the hidden Subagents tab, which would restore as a tab nobody can see.
+    const subagentsShown = areSubagentsShown();
     const entries = useClosedViewStore
       .getState()
-      .entries.filter((entry) => requested.has(entry.id));
+      .entries.filter(
+        (entry) =>
+          requested.has(entry.id) &&
+          (subagentsShown || entry.kind !== "panel-tab" || entry.surface.kind !== "subagents"),
+      );
     return planNextReopen(entries, (entry) => {
       const ref = entry.threadRef;
       const panel = selectThreadRightPanelState(panelsByThread, ref);
