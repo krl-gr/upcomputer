@@ -1,0 +1,268 @@
+---
+/**
+ * A hand of cards, one per plan you already pay for. The picked one comes out of
+ * the hand with its models on it. Plain radio buttons, no JS.
+ */
+import { agents } from "../../../data/agents";
+import AgentMark from "./AgentMark.astro";
+
+/** Model names as the app and the agents show them, the default first. */
+const models: Record<string, string[]> = {
+  claude: ["Opus 5.6", "Sonnet 5.6", "Fable 5.2"],
+  codex: ["GPT-6.3 Astra", "GPT-6.2 Sol", "GPT-6 Luna"],
+  cursor: ["Auto", "Grok 4.7", "Composer 2.5"],
+  antigravity: ["Gemini 4 Carbon", "Gemini 4 Argon", "Gemini 3.8 Flash"],
+  opencode: ["GLM-5.3-Flash", "DeepSeek V4.1 Flash", "Kimi K3"],
+  kiro: ["Kiro default"],
+  grok: ["Grok 4.7", "Grok 4.6"],
+  pi: ["Pi default"],
+};
+
+/** Each card's paper and ink. */
+const stock: Record<string, [string, string]> = {
+  claude: ["#f3d3c3", "#7a3a22"],
+  codex: ["#dfe5e1", "#16211b"],
+  cursor: ["#24252a", "#f4f3ef"],
+  antigravity: ["#dbe7fb", "#1d3563"],
+  opencode: ["#e9e2d2", "#332d20"],
+  kiro: ["#e4d8fc", "#41207c"],
+  grok: ["#101113", "#f4f3ef"],
+  pi: ["#ffe2a0", "#4b3608"],
+};
+---
+
+<div class="hand">
+  {agents.map((agent, index) => (
+    <fieldset class="slot" style={`--k:${index - 3.5};--z:${index + 1};--stock:${stock[agent.id]![0]};--ink:${stock[agent.id]![1]}`}>
+      <legend class="sr">{agent.name}</legend>
+      <label class="pick" title={agent.name}>
+        <input class="sr" type="radio" name="pass" checked={index === 0} />
+        <span class="sr">{agent.name}</span>
+      </label>
+      <div class="pass">
+        <span class="corner"><AgentMark id={agent.id} /></span>
+        <p class="who"><strong>{agent.name}</strong><span>Your plan</span></p>
+        <span class="big" aria-hidden="true"><AgentMark id={agent.id} /></span>
+        <div class="models">
+          {models[agent.id]!.map((model, at) => (
+            <label>
+              <input class="sr" type="radio" name={`pass-model-${agent.id}`} checked={at === 0} />
+              <span class="dot" aria-hidden="true"></span>
+              <span class="name">{model}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+    </fieldset>
+  ))}
+</div>
+
+<style>
+  .hand {
+    position: relative;
+    flex: 1;
+    /* A taller card gets bigger passes. */
+    container-type: size;
+    min-height: 350px;
+    margin: -8px calc(var(--pad) * -1) calc(var(--pad) * -1);
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .slot {
+    --h: clamp(244px, 69cqh, 304px);
+    --w: calc(var(--h) * 0.72);
+    position: absolute;
+    z-index: var(--z);
+    /* An arc of eight whose corners all stay on the card, whatever its width. */
+    left: calc(9px + (var(--k) + 3.5) * (100% - 88px) / 7);
+    top: calc(100% - var(--h) * 0.36 + (var(--k) * var(--k) * 0.95 - var(--k) * 6) * 1px);
+    width: var(--w);
+    height: var(--h);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: var(--ink);
+    transform-origin: 0 0;
+    transform: rotate(calc(var(--k) * 3.6deg));
+    transition:
+      left 0.6s cubic-bezier(0.3, 1.25, 0.5, 1),
+      top 0.6s cubic-bezier(0.3, 1.25, 0.5, 1),
+      transform 0.6s cubic-bezier(0.3, 1.25, 0.5, 1);
+  }
+
+  .pass {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 12px;
+    border-radius: 14px;
+    background:
+      radial-gradient(120% 70% at 20% 0, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 70%),
+      var(--stock);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.28),
+      inset 0 0 0 0.5px rgba(0, 0, 0, 0.2),
+      -5px 3px 14px -2px rgba(50, 40, 24, 0.3);
+  }
+
+  /* As on a playing card, the corner tells which one it is. */
+  .corner :global(.agent-mark) {
+    width: 21px;
+    height: 21px;
+  }
+
+  .corner,
+  .who,
+  .big,
+  .models {
+    transition: opacity 0.2s ease;
+  }
+
+  .who {
+    position: absolute;
+    top: 11px;
+    left: 42px;
+    right: 12px;
+    font-size: 13px;
+    line-height: 1.2;
+    opacity: 0;
+  }
+
+  .who strong {
+    display: block;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+
+  .who span {
+    font-size: 11.5px;
+  }
+
+  .big {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    opacity: 0;
+  }
+
+  .big :global(.agent-mark) {
+    width: 68px;
+    height: 68px;
+  }
+
+  .models {
+    display: grid;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .models label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 26px;
+    font-size: 13.5px;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    border-radius: 6px;
+  }
+
+  .dot {
+    width: 11px;
+    height: 11px;
+    flex: none;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.4px color-mix(in srgb, currentColor 55%, transparent);
+    transition: box-shadow 0.2s ease;
+  }
+
+  .models label:has(:checked) .dot {
+    box-shadow: inset 0 0 0 3.4px currentColor;
+  }
+
+  .models label:has(:checked) {
+    font-weight: 600;
+  }
+
+  .pick {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: 14px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  label:has(:focus-visible) {
+    outline: 2.5px solid var(--sky);
+    outline-offset: 2px;
+  }
+
+  /* Picked: upright, out of the hand, in front. */
+  .slot:has(.pick :checked) {
+    z-index: 20;
+    left: calc(50% - var(--w) / 2);
+    top: 8px;
+    transform: rotate(-2deg);
+  }
+
+  .slot:has(.pick :checked) .pass {
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.28),
+      inset 0 0 0 0.5px rgba(0, 0, 0, 0.2),
+      0 24px 34px -12px rgba(50, 40, 24, 0.5),
+      0 4px 10px rgba(50, 40, 24, 0.18);
+  }
+
+  /* Nothing covers the pass at the end of the hand, so it says its name. */
+  .slot:last-child .who,
+  .slot:has(+ .slot:last-child .pick :checked) .who,
+  .slot:has(.pick :checked) :is(.who, .big, .models) {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .slot:has(.pick :checked) .pick {
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    .slot:not(:has(.pick :checked)):hover {
+      transform: translateY(-16px) rotate(calc(var(--k) * 3.6deg));
+    }
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .pass {
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.24),
+        -5px 3px 16px -2px rgba(0, 0, 0, 0.6);
+    }
+
+    .hand {
+      filter: brightness(0.94);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slot,
+    .pass * {
+      transition: none !important;
+    }
+  }
+</style>

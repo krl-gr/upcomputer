@@ -1,7 +1,7 @@
 ---
 /** A day of the app's planner, at the app's own sizes: 60px an hour, from 7 AM. */
 const FIRST = 7;
-const hours = Array.from({ length: 9 }, (_, index) => FIRST + index);
+const hours = Array.from({ length: 6 }, (_, index) => FIRST + index);
 const label = (hour: number) => `${hour % 12 || 12}:00 ${hour < 12 ? "AM" : "PM"}`;
 const top = (minutes: number) => minutes - FIRST * 60;
 
@@ -9,7 +9,6 @@ const day = [
   { title: "Gym", time: "7:00 AM", start: 420, minutes: 60, tone: "green" },
   { title: "Team standup", time: "9:30 AM", start: 570, minutes: 45, tone: "amber" },
   { title: "Write the launch post", time: "10:30 AM", start: 630, minutes: 60, tone: "pink" },
-  { title: "Lunch with Mira", time: "12:30 PM", start: 750, minutes: 45, tone: "lime" },
 ];
 const NOW = 8 * 60 + 40;
 ---
@@ -32,11 +31,22 @@ const NOW = 8 * 60 + 40;
 </div>
 
 <style>
+  /* The app's own font and colors. */
   .day {
+    --app-ink: #27272a;
+    --app-muted: #71717b;
+    --app-line: #e4e4e7;
+    --app-page: #fefefe;
+    --app-blue: #1b4ed8;
+    --app-now: #fb2c36;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    font: 400 12px/16px var(--app-font);
+    border-radius: 12px;
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 18px 40px -22px var(--shadow, rgba(60, 48, 26, 0.36));
+    font: 400 12px/16px -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif;
     color: var(--app-ink);
     background: var(--app-page);
   }
@@ -139,7 +149,8 @@ const NOW = 8 * 60 + 40;
 
   .event span {
     margin-top: 2px;
-    color: var(--app-muted);
+    /* A step darker than in the app, for 4.5:1 on every tint. */
+    color: color-mix(in srgb, var(--app-ink) 30%, var(--app-muted));
   }
 
   [data-tone="green"] {
@@ -152,17 +163,22 @@ const NOW = 8 * 60 + 40;
     --tint: #fbeedb;
   }
 
-  [data-tone="lime"] {
-    --tone: #5ea500;
-    --tint: #ecf4db;
-  }
-
   [data-tone="pink"] {
     --tone: #e60076;
     --tint: #fcdeef;
   }
 
   @media (prefers-color-scheme: dark) {
+    .day {
+      --app-ink: #f5f5f5;
+      --app-muted: #9a9a9a;
+      --app-line: #2a2a2a;
+      --app-page: #131313;
+      --app-blue: #346bf1;
+      --app-now: #fb414a;
+      --shadow: rgba(0, 0, 0, 0.8);
+    }
+
     [data-tone="green"] {
       --tone: #05df72;
       --tint: #173225;
@@ -171,11 +187,6 @@ const NOW = 8 * 60 + 40;
     [data-tone="amber"] {
       --tone: #ffb900;
       --tint: #352d10;
-    }
-
-    [data-tone="lime"] {
-      --tone: #9ae600;
-      --tint: #293211;
     }
 
     [data-tone="pink"] {

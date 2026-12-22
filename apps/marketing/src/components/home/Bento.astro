@@ -1,36 +1,22 @@
 ---
-/**
- * What else is in the app, as five cards. Each shows a piece of the real app at the app's own sizes.
- * PUBLIC_BENTO picks the background they share: `meadow` or `plain`.
- */
+/** What else is in the app, as five cards: two in the hero's meadow, three on the page's quiet surface. */
+import AgentCards from "./bento/AgentCards.astro";
 import BotCrew from "./bento/BotCrew.astro";
 import DayCalendar from "./bento/DayCalendar.astro";
-import MeadowView from "./bento/MeadowView.astro";
-import ModelPicker from "./bento/ModelPicker.astro";
+import LocalSearch from "./bento/LocalSearch.astro";
+import MeadowScene from "./bento/MeadowScene.astro";
 import PhoneCapture from "./bento/PhoneCapture.astro";
-import SearchPalette from "./bento/SearchPalette.astro";
-
-const look: string = import.meta.env.PUBLIC_BENTO ?? "meadow";
-/** Which part of the painting a card shows. */
-const views = {
-  bots: { from: 865 },
-  planner: { from: 1000, flip: true },
-  search: { from: 640 },
-  agents: { from: 620, flip: true },
-  phone: { from: 1728 },
-};
-const part = (card: keyof typeof views) => (look === "plain" ? {} : views[card]);
 ---
 
-<div class="bento" data-look={look}>
-  <article class="card is-bots">
-    <div class="copy">
-      <h3>Bots with their own chat and memory</h3>
-      <p>Give a bot a job: your code, your inbox, the news. Tell it what to remember and it keeps it.</p>
-    </div>
-    <div class="scene" aria-hidden="true">
-      <MeadowView {...part("bots")}><div class="piece"><BotCrew /></div></MeadowView>
-    </div>
+<div class="bento">
+  <article class="card is-meadow is-bots" data-depth>
+    <MeadowScene name="morning" shape={[2000, 1200]} widths={[900, 1660]} sizes="(max-width: 680px) 230vw, (max-width: 1100px) 100vw, 830px" focus={0.62}>
+      <div class="copy">
+        <h3>Bots with their own chat and memory</h3>
+        <p>Give a bot a job: your code, your inbox, the news. Tell it what to remember and it keeps it.</p>
+      </div>
+      <BotCrew />
+    </MeadowScene>
   </article>
 
   <article class="card is-planner">
@@ -38,41 +24,38 @@ const part = (card: keyof typeof views) => (look === "plain" ? {} : views[card])
       <h3>A planner for your own day</h3>
       <p>Your tasks and routines sit next to the agents’ work, in the same window.</p>
     </div>
-    <div class="scene" aria-hidden="true">
-      <MeadowView {...part("planner")}><div class="piece"><DayCalendar /></div></MeadowView>
-    </div>
+    <div class="sketch" aria-hidden="true"><DayCalendar /></div>
   </article>
 
-  <article class="card is-search">
+  <article class="card">
     <div class="copy">
       <h3>Every chat stays on your computer</h3>
       <p>One local database, not tied to any provider. Any agent you connect can search it, summarize it, or turn it into something new.</p>
     </div>
-    <div class="scene" aria-hidden="true">
-      <MeadowView {...part("search")}><div class="piece"><SearchPalette /></div></MeadowView>
-    </div>
+    <div class="sketch"><LocalSearch /></div>
   </article>
 
-  <article class="card is-agents">
+  <article class="card">
     <div class="copy">
       <h3>Any agent, your subscription</h3>
       <p>Each agent runs on the plan you already pay for. No new plan, no lock-in.</p>
+      <p class="also">Also Muse Code, fx, or any agent that speaks ACP.</p>
     </div>
-    <div class="scene" aria-hidden="true">
-      <MeadowView {...part("agents")}><div class="piece"><ModelPicker /></div></MeadowView>
-    </div>
+    <AgentCards />
   </article>
 
-  <article class="card is-phone">
-    <div class="copy">
-      <h3>Phone apps in beta</h3>
-      <p>The iPhone and Android apps are in beta. <a href="/download">See all downloads</a></p>
-    </div>
-    <div class="scene" aria-hidden="true">
-      <MeadowView {...part("phone")}><div class="piece"><PhoneCapture /></div></MeadowView>
-    </div>
+  <article class="card is-meadow is-phone" data-depth>
+    <MeadowScene name="noon" shape={[1000, 1200]} focus={0.8}>
+      <div class="copy">
+        <h3>Phone apps in beta</h3>
+        <p>The iPhone and Android apps are in beta. <a href="/download">See all downloads</a></p>
+      </div>
+      <div class="sketch" aria-hidden="true"><PhoneCapture /></div>
+    </MeadowScene>
   </article>
 </div>
+
+<script src="../../scripts/bento.ts"></script>
 
 <style>
   /* Six columns: the bots card takes four and the planner two, then three cards of two.
@@ -81,27 +64,17 @@ const part = (card: keyof typeof views) => (look === "plain" ? {} : views[card])
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 16px;
-
-    /* The app's own colors, measured in the app. */
-    --app-font: -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif;
-    --app-ink: #27272a;
-    --app-muted: #71717b;
-    --app-line: #e4e4e7;
-    --app-fill: #fafafa;
-    --app-page: #fefefe;
-    --app-popup: rgba(254, 254, 254, 0.84);
-    --app-blue: #1b4ed8;
-    --app-now: #fb2c36;
-    --frost: blur(18px) saturate(1.4);
-    --ground: transparent;
   }
 
   .card {
-    position: relative;
+    --pad: clamp(22px, 2.6vw, 32px);
     grid-column: span 2;
+    position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
-    --pad: clamp(22px, 2.6vw, 32px);
+    gap: 24px;
+    padding: var(--pad);
     border-radius: 20px;
     background: var(--bg-soft);
     overflow: hidden;
@@ -109,12 +82,12 @@ const part = (card: keyof typeof views) => (look === "plain" ? {} : views[card])
 
   .is-bots {
     grid-column: span 4;
+    min-height: 476px;
   }
 
   .copy {
     position: relative;
     z-index: 1;
-    padding: var(--pad) var(--pad) 0;
   }
 
   h3 {
@@ -128,235 +101,105 @@ const part = (card: keyof typeof views) => (look === "plain" ? {} : views[card])
   .copy p {
     margin-top: 10px;
     max-width: 46ch;
-    color: var(--copy-2, var(--fg-muted));
+    color: var(--fg-muted);
     text-wrap: pretty;
   }
 
-  .copy a {
-    color: var(--copy-1, var(--fg));
-    text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-    white-space: nowrap;
+  .copy .also {
+    margin-top: 8px;
+    font-size: 13px;
   }
 
-  .scene {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* As wide as the copy, but never under the 320px the app's search needs. */
-  .piece {
+  .sketch {
     position: relative;
-    z-index: 1;
-    margin: 0 min(var(--pad), (100% - 320px) / 2);
-    padding-top: 28px;
-  }
-
-  .piece > :global(.day),
-  .piece > :global(.palette),
-  .piece > :global(.picker) {
-    box-shadow: var(--window-shadow);
-  }
-
-  .is-bots .piece {
     margin-top: auto;
   }
 
-  .is-planner .piece {
+  /* The day runs past the card's bottom edge, which cuts it. */
+  .is-planner {
+    padding-bottom: 0;
+  }
+
+  .is-planner .sketch {
     flex: 1;
-    min-height: 400px;
+    min-height: 316px;
   }
 
-  .is-planner .piece > :global(.day) {
+  .is-planner .sketch > :global(.day) {
     position: absolute;
-    inset: 28px 0 -20px;
-    border-radius: 12px;
+    inset: 0 0 -20px;
   }
 
-  .is-agents .piece {
-    flex: 1;
-    min-height: 358px;
-  }
-
-  .is-agents .piece > :global(.picker) {
-    position: absolute;
-    inset: 28px 0 -20px;
-  }
-
-  .is-phone .piece {
-    display: flex;
-    justify-content: center;
-    margin-top: auto;
-  }
-
-  .is-search .piece {
-    margin-block: auto var(--pad);
-  }
-
-  @media (min-width: 1121px) {
-    .is-bots,
-    .is-planner {
-      min-height: 520px;
-    }
-
-    [data-look="plain"] :is(.is-bots, .is-planner) {
-      min-height: 488px;
-    }
-
-    [data-look="plain"] .is-planner .piece {
-      min-height: 0;
-    }
-
-    .is-search,
-    .is-agents,
-    .is-phone {
-      min-height: 548px;
-    }
-  }
-
-  /* --- Meadow: the hero's painting behind every card ------------------------ */
-  [data-look="meadow"] {
-    --bubble: rgba(255, 255, 255, 0.88);
-    --bubble-muted: #52606e;
-    --bubble-shadow: 0 10px 26px -12px rgba(16, 52, 90, 0.42);
-    --window-shadow:
-      0 0 0 1px rgba(16, 44, 80, 0.08),
-      0 22px 44px -14px rgba(16, 44, 30, 0.42),
-      0 40px 70px -30px rgba(16, 44, 30, 0.4);
-    --sky-deep: #246fca;
-    --copy-1: #fff;
-    --copy-2: #fff;
-    --dip: 104px;
-    --aside: 48px;
-    --up-1: 50px;
-    --up-2: 18px;
-    --up-3: 24px;
-    --up-4: 60px;
-    --shift-4: 13px;
-    --tail-4: 50%;
-  }
-
-  [data-look="meadow"] .card {
+  .is-meadow {
+    padding-bottom: 0;
     color: #fff;
-    background: var(--sky-deep);
+    background: var(--sky-top);
   }
 
-  [data-look="meadow"] .is-bots {
-    --dip: 80px;
-    --aside: 8px;
+  .is-bots {
+    --sky-top: #2167b8;
   }
 
-  [data-look="meadow"] :is(.is-search, .is-phone) {
-    --dip: 132px;
+  .is-phone {
+    --sky-top: #1f69bb;
   }
 
-  [data-look="meadow"] .is-phone {
-    --aside: 0px;
-  }
-
-  [data-look="meadow"] .piece {
-    z-index: 2;
-  }
-
-  /* The deep sky reaches as far down as the copy does, so no cloud is ever behind the text. */
-  [data-look="meadow"] .copy::before {
+  /* The sky behind the words is deeper, so white text reads. */
+  .is-meadow::before {
     content: "";
     position: absolute;
-    inset: 0 0 -80px;
-    z-index: -1;
-    background: linear-gradient(
-      transparent 15%,
-      var(--sky-deep) calc(100% - 130px) calc(100% - 78px),
-      color-mix(in srgb, var(--sky-deep) 45%, transparent) calc(100% - 38px),
-      transparent
-    );
-    opacity: 0.9;
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent);
-    mask-image: linear-gradient(90deg, #000 calc(100% - 64px), transparent);
-  }
-
-  [data-look="meadow"] .is-bots .copy {
-    max-width: 580px;
-  }
-
-  /* Its copy ends above the clouds, and the fade would dull the daisy. */
-  [data-look="meadow"] .is-phone .copy::before {
-    display: none;
-  }
-
-  [data-look="meadow"] .card::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    border-radius: inherit;
-    box-shadow: inset 0 0 0 1px rgba(16, 44, 80, 0.07);
+    inset: 0 0 auto;
+    height: 280px;
+    background: linear-gradient(var(--sky-top) 0, color-mix(in srgb, var(--sky-top) 88%, transparent) 52%, transparent);
     pointer-events: none;
   }
 
-  /* --- Plain: the page's own quiet surface ----------------------------------- */
-  [data-look="plain"] {
-    --bubble: var(--app-page);
-    --bubble-muted: var(--app-muted);
-    --bubble-shadow: 0 1px 2px rgba(60, 48, 26, 0.09), 0 12px 26px -14px rgba(60, 48, 26, 0.3);
-    --window-shadow:
-      0 0 0 1px var(--line),
-      0 18px 40px -22px rgba(60, 48, 26, 0.36);
-    --ground: rgba(32, 50, 74, 0.08);
-    --app-popup: var(--app-page);
-    --frost: none;
-    --size-1: 180px;
-    --size-2: 174px;
-    --size-3: 172px;
-    --size-4: 168px;
-    --lift-1: 26px;
-    --lift-2: 2px;
-    --lift-3: 24px;
-    --lift-4: 34px;
-    --up-1: 34px;
-    --up-2: 34px;
-    --up-3: 34px;
-    --up-4: 34px;
+  .is-meadow .copy p {
+    color: #fff;
   }
 
-  @media (prefers-color-scheme: dark) {
-    .bento {
-      --app-ink: #f5f5f5;
-      --app-muted: #9a9a9a;
-      --app-line: #2a2a2a;
-      --app-fill: #1a1a1a;
-      --app-page: #131313;
-      --app-popup: rgba(24, 24, 24, 0.92);
-      --app-blue: #346bf1;
-      --app-now: #fb414a;
+  .copy a {
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.5);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+    transition: text-decoration-color 0.15s ease;
+  }
+
+  .copy a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .copy a:focus-visible {
+    outline-color: #fff;
+  }
+
+  /* The phone stands in the grass and runs past the card's bottom edge. */
+  .is-phone .sketch {
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .is-phone :global(.phone) {
+      transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
     }
 
-    [data-look="meadow"] {
-      --sky-deep: #2560a9;
-      --bubble: rgba(24, 24, 24, 0.8);
-      --bubble-muted: #b4b4b4;
-    }
-
-    [data-look="plain"] {
-      --bubble: #2a2a28;
-      --bubble-muted: #a8a8a8;
-      --ground: rgba(0, 0, 0, 0.3);
-      --window-shadow: 0 0 0 1px var(--line), 0 18px 40px -22px rgba(0, 0, 0, 0.8);
+    .is-phone:hover :global(.phone) {
+      transform: translateY(-12px);
     }
   }
 
   /* Two columns: the bots card on its own row, then two pairs. */
-  @media (max-width: 1120px) {
+  @media (max-width: 1100px) {
     .card {
       grid-column: span 3;
     }
 
     .is-bots {
       grid-column: span 6;
-      min-height: 480px;
     }
   }
 
@@ -366,12 +209,8 @@ const part = (card: keyof typeof views) => (look === "plain" ? {} : views[card])
       grid-column: span 6;
     }
 
-    .is-bots .piece {
-      margin-bottom: 26px;
-    }
-
-    [data-look="meadow"] .is-bots {
-      --dip: 96px;
+    .is-bots {
+      min-height: 520px;
     }
   }
 </style>

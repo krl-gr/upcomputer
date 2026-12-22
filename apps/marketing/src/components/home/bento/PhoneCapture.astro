@@ -11,12 +11,12 @@
 </picture>
 
 <style>
-  /* The box ends in the gap after the question. The rest of the phone hangs below and the card cuts it. */
+  /* The box ends below the first answer. The rest of the phone hangs below and the card cuts it. */
   .phone {
     position: relative;
     display: block;
-    width: min(100%, var(--phone, 300px));
-    aspect-ratio: 816 / 1076;
+    width: min(100%, 272px);
+    aspect-ratio: 816 / 1120;
   }
 
   /* The shadow follows the phone's outline, not the image's box. */
@@ -26,12 +26,6 @@
     left: 0;
     width: 100%;
     height: auto;
-    filter: drop-shadow(0 18px 22px rgba(70, 56, 30, 0.2)) drop-shadow(0 3px 6px rgba(70, 56, 30, 0.12));
-  }
-
-  @media (prefers-color-scheme: dark) {
-    .phone img {
-      filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.55));
-    }
+    filter: drop-shadow(0 22px 26px rgba(8, 50, 96, 0.4)) drop-shadow(0 3px 8px rgba(8, 50, 96, 0.22));
   }
 </style>
