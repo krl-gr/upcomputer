@@ -45,6 +45,7 @@ import {
   ArtifactPillText,
 } from "./ArtifactPill";
 import { useOpenArtifactLink } from "./openArtifact";
+import { useReturnToComposer } from "./returnToComposer";
 import { artifactViewerState } from "./viewerState";
 
 /** Between the viewer's controls, and from them to the composer or the screen's bottom edge. */
@@ -70,17 +71,23 @@ export function ArtifactViewer(props: {
   const navigation = useNavigation();
   const { artifact, chatKey } = props;
   const { environmentId, id, currentVersion, sourceThreadId } = artifact;
-  const shown = useShownVersion(artifact) ?? currentVersion;
+  const asked = useShownVersion(artifact);
+  const shown = asked ?? currentVersion;
   const old = shown !== currentVersion;
   const key = { environmentId, id, version: shown };
   const loaded = useArtifactPage(key);
   const page = useLastValue(loaded?.value);
   const actions = useArtifactActions(artifact);
   const openArtifactLink = useOpenArtifactLink(environmentId, chatKey);
+  const returnToComposer = useReturnToComposer();
   const [menuOpen, setMenuOpen] = useState(false);
   const [view, setView] = useState<ArtifactViewMode>("preview");
   const [annotating, setAnnotating] = useState(false);
-  const [pick, setPick] = useState<ArtifactPick | null>(null);
+  // With the version it was picked in: an update may put another one on screen before Attach.
+  const [picked, setPicked] = useState<{
+    readonly pick: ArtifactPick;
+    readonly version: number;
+  } | null>(null);
   const [stopped, setStopped] = useState<number | null>(null);
   const data = page?.version.data ?? null;
   const showsData = view === "data" && data !== null;
@@ -92,12 +99,21 @@ export function ArtifactViewer(props: {
   const corner = bottom + GAP + ARTIFACT_CONTROL_HEIGHT;
   const insets = { top, bottom, corner: corner + GAP };
 
+  const stopAnnotating = () => {
+    setAnnotating(false);
+    setPicked(null);
+  };
   /** Back to the plain page: the way out of every state but an old version. */
   const reset = () => {
-    setAnnotating(false);
-    setPick(null);
+    stopAnnotating();
     setView("preview");
   };
+  // Another version was asked for, here or by a link in the chat. An update alone keeps the note.
+  const [lastAsked, setLastAsked] = useState(asked);
+  if (asked !== lastAsked) {
+    setLastAsked(asked);
+    stopAnnotating();
+  }
   const modal = menuOpen || annotating || showsData;
   // Back first leaves what is open over the page; a panel's hidden tab has no say.
   useHardwareBack(modal && (panel?.shown ?? true), () => {
@@ -127,7 +143,7 @@ export function ArtifactViewer(props: {
           );
         return;
       case "pick":
-        if (annotating) setPick(message.pick);
+        if (annotating && page) setPicked({ pick: message.pick, version: page.version.version });
         return;
       case "escape":
         return reset();
@@ -136,29 +152,36 @@ export function ArtifactViewer(props: {
     }
   };
   const attach = (comment: string) => {
-    if (!pick || !page || chatKey === null) return;
-    insertComposerDraftContext(
-      chatKey,
-      artifactNote({
-        artifact,
-        version: page.version.version,
-        pick,
-        comment,
-        noteId: `artifact-${Date.now()}`,
-      }),
-    );
+    if (!picked || chatKey === null) return;
+    const note = artifactNote({
+      artifact,
+      version: picked.version,
+      pick: picked.pick,
+      comment,
+      noteId: `artifact-${Date.now()}`,
+    });
+    if (!insertComposerDraftContext(chatKey, note)) {
+      Dialog.alert(
+        gt`Too many context items`,
+        gt`Remove some context from the draft and try again.`,
+      );
+      return;
+    }
     reset();
-    // The panel's composer is on screen; from a page of its own, the chat with the note is behind.
-    if (panel === null) navigation.goBack();
+    // A panel has the chat's composer under it; a page of its own gives way to the chat.
+    if (panel === null) returnToComposer(chatKey);
   };
 
-  const openVersions = () =>
+  const openVersions = () => {
+    // Restoring from the list makes a new latest version, which looks like any other update here.
+    stopAnnotating();
     navigation.dispatch(
       StackActions.push("ArtifactVersions", {
         environmentId: String(environmentId),
         artifactId: String(id),
       }),
     );
+  };
 
   const state = artifactViewerState({
     annotating,
@@ -227,11 +250,11 @@ export function ArtifactViewer(props: {
           </ArtifactCapsule>
         </Pressable>
       </View>
-      {annotating && pick && chatKey !== null ? (
+      {annotating && picked && chatKey !== null ? (
         <View className="w-full">
           <ArtifactNoteField
-            key={`${pick.selector}:${pick.rect.y}`}
-            element={pick.label}
+            key={`${picked.pick.selector}:${picked.pick.rect.y}`}
+            element={picked.pick.label}
             onAttach={attach}
           />
         </View>
