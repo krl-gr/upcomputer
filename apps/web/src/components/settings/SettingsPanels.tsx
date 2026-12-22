@@ -161,6 +161,8 @@ import { useUpdateEverythingRun } from "../sidebar/updateEverythingRun";
 import { awaitsTrackSwitch, channelSwitchLabel } from "../sidebar/updateEverything.logic";
 import { isHostedByThisApp } from "../sidebar/useUpdateEverything";
 import { IssuesSettingsRow } from "../../issuesSetting/IssuesSettingsRow";
+import { areSubagentsShown, useSubagentsShown } from "../../subagentsSetting/subagentsShown";
+import { SubagentsSettingsRow } from "../../subagentsSetting/SubagentsSettingsRow";
 import { PullRequestsSettingsRow } from "../../pullRequestsSetting/PullRequestsSettingsRow";
 
 const RESPONSE_STREAMING_MODE_LABELS: Record<ResponseStreamingMode, string> = {
@@ -581,6 +583,9 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.pullRequestsEnabled !== DEFAULT_UNIFIED_SETTINGS.pullRequestsEnabled
       ? [gt`Pull requests`]
       : []),
+    ...(settings.subagentsEnabled !== DEFAULT_UNIFIED_SETTINGS.subagentsEnabled
+      ? [gt`Subagents`]
+      : []),
     ...(settings.sidebarAutoSettleAfterDays !== DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleAfterDays
       ? [gt`Auto-settle inactive threads`]
       : []),
@@ -646,7 +651,11 @@ export function useSettingsRestore(onRestored?: () => void) {
       ? [gt`Follow-up behavior`]
       : []),
     ...(settings.sideThreadOpenTarget !== DEFAULT_UNIFIED_SETTINGS.sideThreadOpenTarget
-      ? [gt`Open subagents and side chats in`]
+      ? [
+          areSubagentsShown(settings)
+            ? gt`Open subagents and side chats in`
+            : gt`Open side chats in`,
+        ]
       : []),
     ...(settings.toolCallVisibility !== DEFAULT_UNIFIED_SETTINGS.toolCallVisibility
       ? [gt`Tool calls in chat`]
@@ -804,6 +813,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       sidebarWorkingShelfEnabled: DEFAULT_UNIFIED_SETTINGS.sidebarWorkingShelfEnabled,
       issuesEnabled: DEFAULT_UNIFIED_SETTINGS.issuesEnabled,
       pullRequestsEnabled: DEFAULT_UNIFIED_SETTINGS.pullRequestsEnabled,
+      subagentsEnabled: DEFAULT_UNIFIED_SETTINGS.subagentsEnabled,
       sidebarAutoSettleAfterDays: DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleAfterDays,
       sidebarAutoSettleKeepPullRequests: DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleKeepPullRequests,
       sidebarAutoSettleOnMerge: DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleOnMerge,
@@ -1071,6 +1081,7 @@ export function GeneralSettingsPanel() {
         />
         <IssuesSettingsRow />
         <PullRequestsSettingsRow />
+        <SubagentsSettingsRow />
       </SettingsSection>
 
       <SettingsSection id="confirmations" title={gt`Confirmations`}>
@@ -1343,6 +1354,7 @@ export function GeneralSettingsPanel() {
 export function ChatSettingsPanel() {
   const setting = useSearchableSetting();
   const gt = useGT();
+  const subagentsShown = useSubagentsShown();
   const modifierLabel = isMacPlatform(navigator.platform) ? "⌘" : "Ctrl";
   const sendShortcutOptions = [
     { value: "enter", label: "Enter" },
@@ -1554,18 +1566,29 @@ export function ChatSettingsPanel() {
         />
       </SettingsSection>
 
-      <SettingsSection id="side-threads" title={gt`Subagents and side chats`}>
+      <SettingsSection
+        id="side-threads"
+        title={subagentsShown ? gt`Subagents and side chats` : gt`Side chats`}
+      >
         <SettingsRow
           {...setting("side-thread-open-target")}
           description={
-            settings.sideThreadOpenTarget === "panel"
-              ? gt`Where a click opens a subagent, a side chat, or a thread on a linked environment. ${{ modifier: modifierLabel }}-click or middle-click opens it in the main view instead.`
-              : gt`Where a click opens a subagent, a side chat, or a thread on a linked environment. ${{ modifier: modifierLabel }}-click or middle-click opens it in the side panel instead.`
+            !subagentsShown
+              ? settings.sideThreadOpenTarget === "panel"
+                ? gt`Where a click opens a side chat or a thread on a linked environment. ${{ modifier: modifierLabel }}-click or middle-click opens it in the main view instead.`
+                : gt`Where a click opens a side chat or a thread on a linked environment. ${{ modifier: modifierLabel }}-click or middle-click opens it in the side panel instead.`
+              : settings.sideThreadOpenTarget === "panel"
+                ? gt`Where a click opens a subagent, a side chat, or a thread on a linked environment. ${{ modifier: modifierLabel }}-click or middle-click opens it in the main view instead.`
+                : gt`Where a click opens a subagent, a side chat, or a thread on a linked environment. ${{ modifier: modifierLabel }}-click or middle-click opens it in the side panel instead.`
           }
           resetAction={
             settings.sideThreadOpenTarget !== DEFAULT_UNIFIED_SETTINGS.sideThreadOpenTarget ? (
               <SettingResetButton
-                ariaLabel={gt`Reset where subagents and side chats open to default`}
+                ariaLabel={
+                  subagentsShown
+                    ? gt`Reset where subagents and side chats open to default`
+                    : gt`Reset where side chats open to default`
+                }
                 onClick={() =>
                   updateSettings({
                     sideThreadOpenTarget: DEFAULT_UNIFIED_SETTINGS.sideThreadOpenTarget,
@@ -1586,7 +1609,9 @@ export function ChatSettingsPanel() {
               <SelectTrigger
                 size="sm"
                 className="w-auto min-w-0"
-                aria-label={gt`Open subagents and side chats in`}
+                aria-label={
+                  subagentsShown ? gt`Open subagents and side chats in` : gt`Open side chats in`
+                }
               >
                 <SelectValue>
                   {settings.sideThreadOpenTarget === "panel" ? gt`Side panel` : gt`Main view`}
@@ -1859,14 +1884,19 @@ function ProactivePanelsSettingRow() {
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
   const setting = useSearchableSetting()("proactive-panels");
+  const subagentsShown = useSubagentsShown();
 
   return (
     <SettingsRow
       {...setting}
       description={
-        isProductFeatureShown("pullRequests")
-          ? gt`Open active subagents and linked pull requests first. Otherwise, open Changes for edits to at least 3 files or 50 lines.`
-          : gt`Open active subagents first. Otherwise, open Changes when a turn edits at least 3 files or 50 lines.`
+        !subagentsShown
+          ? isProductFeatureShown("pullRequests")
+            ? gt`Open linked pull requests first. Otherwise, open Changes for edits to at least 3 files or 50 lines.`
+            : gt`Open Changes when a turn edits at least 3 files or 50 lines.`
+          : isProductFeatureShown("pullRequests")
+            ? gt`Open active subagents and linked pull requests first. Otherwise, open Changes for edits to at least 3 files or 50 lines.`
+            : gt`Open active subagents first. Otherwise, open Changes when a turn edits at least 3 files or 50 lines.`
       }
       resetAction={
         settings.proactivePanelsEnabled !== DEFAULT_UNIFIED_SETTINGS.proactivePanelsEnabled ? (

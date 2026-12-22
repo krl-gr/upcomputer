@@ -18,6 +18,7 @@ import { commandLabel } from "./KeybindingsSettings.logic";
 import type { ResolvedSettingsScope } from "./settingsScope";
 import { isProductFeatureShown } from "../../product/productFlags";
 import { areIssuesShown } from "../../issuesSetting/issuesShown";
+import { areSubagentsShown } from "../../subagentsSetting/subagentsShown";
 
 export type SettingsPath =
   | "/settings/projects"
@@ -624,6 +625,12 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("pull requests page sidebar prs github review merge checks")],
   },
   {
+    id: "subagents-ui",
+    title: msg("Subagents"),
+    to: "/settings/general",
+    searchTerms: [msg("subagents agents panel timeline delegated children running badge")],
+  },
+  {
     id: "boring-sidebar",
     title: msg("Boring sidebar (group by project)"),
     to: "/settings/labs",
@@ -1007,14 +1014,25 @@ export const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "proactive-panels",
-    // Without pull requests the setting still opens subagents and Changes, so it stays under Diffs.
+    // Without pull requests or subagents the setting still opens Changes, so it stays under Diffs.
     get title() {
+      if (!areSubagentsShown()) {
+        return isProductFeatureShown("pullRequests")
+          ? msg("Open pull requests and changes panels proactively")
+          : msg("Open the changes panel proactively");
+      }
       return isProductFeatureShown("pullRequests")
         ? msg("Open subagents, pull requests, and changes panels proactively")
         : msg("Open the subagents and changes panels proactively");
     },
     to: "/settings/diffs",
     get searchTerms() {
+      if (!areSubagentsShown()) {
+        return pullRequestSearchTerms(
+          msg("proactive automatically open diff pull request pr right panel agent completion"),
+          msg("proactive automatically open diff changes right panel agent completion"),
+        );
+      }
       return pullRequestSearchTerms(
         msg(
           "proactive automatically open subagents agents diff pull request pr right panel agent completion",
@@ -1068,13 +1086,23 @@ export const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "side-thread-open-target",
-    title: msg("Open subagents and side chats in"),
+    get title() {
+      return areSubagentsShown()
+        ? msg("Open subagents and side chats in")
+        : msg("Open side chats in");
+    },
     to: "/settings/chat",
-    searchTerms: [
-      msg(
-        "subagent side chat linked thread click right panel side panel main view command ctrl middle click",
-      ),
-    ],
+    get searchTerms() {
+      return [
+        areSubagentsShown()
+          ? msg(
+              "subagent side chat linked thread click right panel side panel main view command ctrl middle click",
+            )
+          : msg(
+              "side chat linked thread click right panel side panel main view command ctrl middle click",
+            ),
+      ];
+    },
   },
   {
     id: "provider-update-checks",

@@ -11951,6 +11951,8 @@
   "a8d3f1c412a28aa6": "La saisie vocale utilise le premier microphone connecté de cette liste. Un microphone filaire ou Bluetooth est ajouté par son nom la première fois que vous dictez avec lui ; d’ici là, il est classé dans Autre. Balayez vers la gauche sur un microphone nommé pour l’oublier.",
   "149b7764c5cbf7b3": [["title"], ", ", ["kind"], ", ", ["position"], " sur ", ["count"]],
   "a71ffae963a09dca": "Sélectionnez un paramètre",
+  "1157f537c401b4c1": "Afficher les sous-agents",
+  "d2f5830f8ff48e85": "Affiche sur ce téléphone les sous-agents lancés par une discussion. Les sous-agents fonctionnent de la même façon quand cette option est désactivée.",
   "d7b41088e0164ff1": "Faites glisser un élément ici pour le masquer.",
   "e350a6fa48c9b2f8": "Faites glisser un élément ici.",
   "98394a42ecdf8dd7": ["Déplacer ", ["item"], " plus tôt"],

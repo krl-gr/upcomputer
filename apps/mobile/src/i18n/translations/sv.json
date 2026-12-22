@@ -11812,6 +11812,8 @@
   "a8d3f1c412a28aa6": "Röstinmatning använder den första anslutna mikrofonen i listan. En trådbunden mikrofon eller Bluetooth-mikrofon läggs till med namn första gången du dikterar med den ansluten; fram till dess hamnar den under Annan. Svep åt vänster på en namngiven mikrofon för att glömma den.",
   "149b7764c5cbf7b3": [["title"], ", ", ["kind"], ", ", ["position"], " av ", ["count"]],
   "a71ffae963a09dca": "Välj en inställning",
+  "1157f537c401b4c1": "Visa subagenter",
+  "d2f5830f8ff48e85": "Visar subagenterna som en chatt startar på den här telefonen. Subagenter fungerar likadant när detta är av.",
   "d7b41088e0164ff1": "Dra hit ett objekt för att dölja det.",
   "e350a6fa48c9b2f8": "Dra hit ett objekt.",
   "98394a42ecdf8dd7": ["Flytta ", ["item"], " tidigare"],

@@ -25,6 +25,12 @@ const state = vi.hoisted(() => ({
   threadTitles: {} as Record<string, string>,
   threadTitlesLookup: "settled" as "settled" | "pending" | "failed",
   archivedThreads: [] as unknown[],
+  subagentsShown: true,
+}));
+
+vi.mock(import("../../subagentsSetting/subagentsShown"), async (original) => ({
+  ...(await original()),
+  useSubagentsShown: () => state.subagentsShown,
 }));
 
 vi.mock(import("../../state/query"), async (original) => ({
@@ -133,6 +139,7 @@ function setup() {
   state.threadTitles = { source: "Source" };
   state.threadTitlesLookup = "settled";
   state.archivedThreads = [];
+  state.subagentsShown = true;
   state.projection = {
     thread: {
       id: threadId,
@@ -286,6 +293,62 @@ it("opens an idle child beside the thread, and in its place with the modifier", 
     expect(screen.router?.state.location.pathname).toBe("/local/omitted-child"),
   );
   expect(panel().surfaces).toHaveLength(1);
+});
+
+it("keeps the parent and drops the thread's subagents while the Subagents UI is off", async () => {
+  setup();
+  const child = (id: string, status: string, childThreadId: string | null) => ({
+    id: NodeId.make(id),
+    threadId,
+    runId: null,
+    parentNodeId: NodeId.make("parent"),
+    origin: "app_owned",
+    createdBy: "agent",
+    driver: "codex",
+    providerInstanceId: "codex",
+    providerThreadId: null,
+    childThreadId,
+    nativeTaskRef: null,
+    prompt: "Inspect the change",
+    title: `Child ${id}`,
+    model: null,
+    status,
+    result: null,
+    startedAt: null,
+    completedAt: null,
+    updatedAt: makeThreadProjectionFixture().thread.updatedAt,
+  });
+  state.projection = {
+    ...(state.projection as object),
+    subagents: [
+      child("active", "running", "active-child"),
+      child("finished", "completed", "finished-child"),
+      child("native", "running", null),
+    ],
+  };
+  const panel = (
+    <ThreadRelationshipsPanel
+      environmentId={environmentId}
+      threadId={threadId}
+      showLineage
+      showSideChats
+    />
+  );
+  const openPanel = { name: "Open subagents in panel" };
+  const shown = await render(panel);
+  await expect.element(shown.getByText("Child active", { exact: true })).toBeVisible();
+  await expect.element(shown.getByRole("button", { name: /Previous agents/ })).toBeVisible();
+  await expect.element(shown.getByRole("button", openPanel)).toBeVisible();
+  expect(shown.container.textContent).toContain("2 running");
+  await shown[Symbol.asyncDispose]();
+
+  state.subagentsShown = false;
+  await using hidden = await render(panel);
+  await expect.element(hidden.getByText("Source", { exact: true })).toBeVisible();
+  expect(hidden.getByText("Child active", { exact: true }).query()).toBeNull();
+  expect(hidden.getByRole("button", { name: /Previous agents/ }).query()).toBeNull();
+  expect(hidden.getByRole("button", openPanel).query()).toBeNull();
+  expect(hidden.container.textContent).not.toContain("running");
 });
 
 it("lays a right-to-left parent thread title out right to left", async () => {

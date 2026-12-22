@@ -86,6 +86,7 @@ import { useThreadSelectionStore } from "../../threadSelectionStore";
 import { useNowMinute } from "../../hooks/useNowMinute";
 import { vcsEnvironment, vcsBranchRevalidation } from "../../state/vcs";
 import { useIssuesShown } from "../../issuesSetting/issuesShown";
+import { useSubagentsShown } from "../../subagentsSetting/subagentsShown";
 import { useEnvironmentQuery } from "../../state/query";
 import { threadEnvironment } from "../../state/threads";
 import {
@@ -1476,6 +1477,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       />
     ) : null;
   const issuesShown = useIssuesShown();
+  const subagentsShown = useSubagentsShown();
   // The line folds on rows with no issues, so the badge must stay null outside the component.
   const issueBadge =
     issuesShown && (thread.issues?.length ?? 0) > 0 ? (
@@ -1637,7 +1639,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       fallback={<RelativeTimeLabel timestamp={resolveThreadActivityTimestamp(thread)} />}
     />
   );
-  const runningSubagents = thread.runningSubagentCount ?? 0;
+  const runningSubagents = subagentsShown ? (thread.runningSubagentCount ?? 0) : 0;
   const subagentsLabel = gt`${plural(
     { count: runningSubagents },
     {

@@ -81,13 +81,16 @@ export interface EnvironmentCapabilitiesSnapshot {
 /**
  * Row items whose feature is off on the phone, so the layout editor and cards leave them out.
  * Running terminals are never tracked on mobile; Pull requests and Linked issues drop out when
- * hidden in Navigation tabs or unsupported by every connected computer.
+ * hidden in Navigation tabs or unsupported by every connected computer, and Subagents while
+ * their UI is off.
  */
 export function phoneSidebarRowItemsOff(input: {
   readonly hiddenNavigationTabs: ReadonlyArray<string>;
   readonly serverConfigs: Iterable<EnvironmentCapabilitiesSnapshot>;
+  readonly subagentsShown: boolean;
 }): ReadonlySet<SidebarRowItemId> {
   const off = new Set<SidebarRowItemId>(["terminals"]);
+  if (!input.subagentsShown) off.add("subagents");
   const configs = [...input.serverConfigs];
   const hasConnected = configs.length > 0;
   if (

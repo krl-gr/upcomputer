@@ -10,6 +10,7 @@ import { useMemo } from "react";
 import { useServerConfigs } from "../../../state/entities";
 import { mobilePreferencesAtom } from "../../../state/preferences";
 import { resolveHiddenNavigationTabs } from "../../layout/workspace/navigation-tab-order";
+import { useSubagentsShown } from "../../threads/subagentsShown";
 import {
   isDefaultPhoneRowLayout,
   phoneRowLayout,
@@ -26,9 +27,11 @@ function usePhoneSidebarRowItemsOff(): ReadonlySet<SidebarRowItemId> {
       : EMPTY_HIDDEN_TABS,
   );
   const serverConfigs = useServerConfigs();
+  const subagentsShown = useSubagentsShown();
   return phoneSidebarRowItemsOff({
     hiddenNavigationTabs,
     serverConfigs: serverConfigs.values(),
+    subagentsShown,
   });
 }
 

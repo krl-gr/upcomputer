@@ -73,6 +73,13 @@ export interface ProductFlags {
    * them on in Settings, General, "Issues". The server and the agents' issue tools stay.
    */
   readonly issues: boolean;
+  /**
+   * Upstream's Subagents UI (called Agents on the phone): its panel and inspector, the subagent
+   * rows in the timeline, the running badges, and the menu entries and shortcuts that open them.
+   * Off makes it opt-in: the user turns it on in Settings, "Subagents". Delegation, native
+   * subagents and the requests a waiting subagent sends to its parent thread stay.
+   */
+  readonly subagents: boolean;
 }
 
 export type ProductFlag = keyof ProductFlags;
@@ -96,6 +103,7 @@ export const UPSTREAM_PRODUCT_FLAGS: ProductFlags = Object.freeze({
   mobileApp: true,
   standaloneCli: true,
   issues: true,
+  subagents: true,
 });
 
 export const UPCOMPUTER_PRODUCT_FLAGS: ProductFlags = Object.freeze({
@@ -117,6 +125,7 @@ export const UPCOMPUTER_PRODUCT_FLAGS: ProductFlags = Object.freeze({
   mobileApp: true,
   standaloneCli: false,
   issues: false,
+  subagents: false,
 });
 
 /**
@@ -371,6 +380,13 @@ const HIDDEN_PIECES: Readonly<Record<ProductFlag, HiddenPieces>> = {
   },
   // A user setting can turn Issues back on, so nothing here hides for good.
   issues: {
+    capabilities: [],
+    keybindingCommands: [],
+    settingsSearchIds: [],
+    rightPanelSurfaces: [],
+  },
+  // A user setting can turn the Subagents UI back on, so nothing here hides for good.
+  subagents: {
     capabilities: [],
     keybindingCommands: [],
     settingsSearchIds: [],

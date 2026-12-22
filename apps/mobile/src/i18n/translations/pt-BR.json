@@ -11896,6 +11896,8 @@
   "a8d3f1c412a28aa6": "A entrada de voz usa o primeiro microfone conectado desta lista. Um microfone com fio ou Bluetooth é adicionado pelo nome na primeira vez que você dita com ele conectado; até lá, ele fica em Outros. Deslize para a esquerda em um microfone com nome para esquecê-lo.",
   "149b7764c5cbf7b3": [["title"], ", ", ["kind"], ", ", ["position"], " de ", ["count"]],
   "a71ffae963a09dca": "Selecione uma configuração",
+  "1157f537c401b4c1": "Mostrar subagentes",
+  "d2f5830f8ff48e85": "Mostra neste celular os subagentes que um chat inicia. Os subagentes funcionam da mesma forma quando isto está desativado.",
   "d7b41088e0164ff1": "Arraste um item para cá para ocultá-lo.",
   "e350a6fa48c9b2f8": "Arraste um item para cá.",
   "98394a42ecdf8dd7": ["Mover ", ["item"], " para antes"],

@@ -228,6 +228,8 @@ import {
   selectThreadPanelOpen,
   selectThreadRightPanelState,
   withoutConversationSurfaces,
+  withoutSubagentsSurface,
+  type ThreadRightPanelState,
   useRightPanelStore,
 } from "../rightPanelStore";
 import { isPreviewSupportedInRuntime } from "../previewStateStore";
@@ -255,6 +257,7 @@ import {
 } from "./chat/ThreadHandoffBanner";
 import { isProductFeatureShown } from "~/product/productFlags";
 import { useIssuesShown } from "~/issuesSetting/issuesShown";
+import { useSubagentsShown } from "~/subagentsSetting/subagentsShown";
 import { showsUpComputerComposerContextRow } from "~/composerContextRow/composerContextRowSurface";
 import { UpComputerComposerContextRow } from "~/composerContextRow/UpComputerComposerContextRow";
 import {
@@ -1399,9 +1402,12 @@ export default function ChatView(props: ChatViewProps) {
   const storedRightPanelState = useRightPanelStore((state) =>
     selectThreadRightPanelState(state.byThreadKey, activeThreadRef),
   );
-  const rightPanelState = poppedOut
-    ? withoutConversationSurfaces(storedRightPanelState)
-    : storedRightPanelState;
+  const subagentsShown = useSubagentsShown();
+  const shownRightPanelState = (state: ThreadRightPanelState) => {
+    const offered = subagentsShown ? state : withoutSubagentsSurface(state);
+    return poppedOut ? withoutConversationSurfaces(offered) : offered;
+  };
+  const rightPanelState = shownRightPanelState(storedRightPanelState);
   const shouldUsePlanSidebarSheet = prefersPlanSidebarSheet && rightPanelState.maximized !== true;
   const activeRightPanelSurface = rightPanelState.isOpen
     ? (rightPanelState.surfaces.find((surface) => surface.id === rightPanelState.activeSurfaceId) ??
@@ -1436,9 +1442,7 @@ export default function ChatView(props: ChatViewProps) {
   const rightPanelControlsAtRoot = rightPanelPresent && !shouldUsePlanSidebarSheet;
   // What the panel draws, which outlives `rightPanelState` while the panel animates closed.
   const renderedRightPanelState =
-    rightPanelPresence.value !== null && poppedOut
-      ? withoutConversationSurfaces(rightPanelPresence.value)
-      : rightPanelPresence.value;
+    rightPanelPresence.value !== null ? shownRightPanelState(rightPanelPresence.value) : null;
   const renderedRightPanelSurfaces = renderedRightPanelState?.surfaces ?? [];
   const renderedRightPanelSurface =
     renderedRightPanelSurfaces.find(
@@ -2524,6 +2528,7 @@ export default function ChatView(props: ChatViewProps) {
     reopenedRemoteTaskIds: reopenedRemoteTasks,
   });
   const subagentsSurfaceAvailable =
+    subagentsShown &&
     isServerThread &&
     activeThreadId !== null &&
     (pendingSubagentTasks.length > 0 ||
@@ -2557,7 +2562,7 @@ export default function ChatView(props: ChatViewProps) {
         ? ("running" as const)
         : null;
   const proactiveSubagents =
-    isServerThread && !embedded
+    subagentsShown && isServerThread && !embedded
       ? deriveProactiveSubagentsKey({
           subagents: projectedSubagents,
           childSubagentShells,
@@ -2610,7 +2615,7 @@ export default function ChatView(props: ChatViewProps) {
     visiblePullRequestCount,
     subagentsKey: proactiveSubagents.key,
     activeSubagentsKey: proactiveSubagents.activeKey,
-    hasActiveSubagents,
+    hasActiveSubagents: subagentsShown && hasActiveSubagents,
     onDiffPanelOpen,
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- consumes a pending maximize request from the right panel store once the panel can maximize
@@ -5124,7 +5129,7 @@ export default function ChatView(props: ChatViewProps) {
           onAddPullRequests={addPullRequestsSurfaceStable}
           onAddDevice={addDeviceSurfaceStable}
           onAddFeatureSurface={addFeatureSurfaceStable}
-          onAddSubagents={isServerThread ? addSubagentsSurfaceStable : undefined}
+          onAddSubagents={isServerThread && subagentsShown ? addSubagentsSurfaceStable : undefined}
           onAddSideChat={sideChatsOffered ? openSideChatStable : undefined}
           browserAvailable={canOperatePreview && browserAvailable}
           terminalAvailable={activeProject !== null && canOperateTerminal}

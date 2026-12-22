@@ -69,6 +69,12 @@ const environmentQuery = vi.hoisted(() => ({
   titles: null as Atom.Atom<AsyncResult.AsyncResult<Record<ThreadId, string>, never>> | null,
   titleEnvironments: [] as EnvironmentId[],
 }));
+// Upstream's subagent rows, which Up.computer's build hides until the user turns them on.
+const subagentsUi = vi.hoisted(() => ({ shown: true }));
+vi.mock(import("~/subagentsSetting/subagentsShown"), async (original) => ({
+  ...(await original()),
+  useSubagentsShown: () => subagentsUi.shown,
+}));
 vi.mock(import("~/state/orchestration"), async (original) => {
   const actual = await original();
   return {
@@ -288,6 +294,7 @@ function openThreadsAtLastUserMessage(): Disposable {
 function setup({ scheduledTasks = [] as ReadonlyArray<{ id: string; title: string }> } = {}) {
   environmentQuery.error = "Pull request not found";
   environmentQuery.data = { tasks: scheduledTasks };
+  subagentsUi.shown = true;
 }
 
 const TASK_ID = ScheduledTaskId.make("task-1");
@@ -698,6 +705,49 @@ describe("MessagesTimeline work rows", () => {
       }
     },
   );
+
+  it("shows no way into a subagent while the Subagents UI is off", async () => {
+    setup();
+    const childThreadId = ThreadId.make("child-thread");
+    const entries = [
+      {
+        id: "child",
+        kind: "event",
+        createdAt: CREATED_AT,
+        projectedItem: v2Item("subagent", {
+          id: "child",
+          status: "running",
+          subagentId: "child",
+          origin: "app_owned",
+          driver: "codex",
+          providerInstanceId: "codex",
+          childThreadId,
+          prompt: "Inspect the change",
+          result: null,
+        }),
+      } as Entry,
+      work("notification", {
+        label: "Subagent finished",
+        tone: "info",
+        itemType: "notification",
+        projectedItem: v2Item("notification", {
+          id: "notification",
+          source: { kind: "subagent", childThreadId },
+          outcome: "completed",
+          summary: "Subagent finished",
+        }),
+      }),
+    ];
+    await using shown = await renderTimeline(entries);
+    await vi.waitFor(() => expect(shown.buttons("Open Subagent").length).toBeGreaterThan(0));
+
+    subagentsUi.shown = false;
+    await using hidden = await renderTimeline(entries);
+    await vi.waitFor(() => expect(hidden.text()).toContain("Subagent finished"));
+    expect(hidden.buttons("Open Subagent")).toHaveLength(0);
+    expect(hidden.buttons("Open subagent")).toHaveLength(0);
+    expect(hidden.text()).not.toContain("Inspect the change");
+  });
 
   it("keeps the work disclosure per thread when a fork shares its agents", async () => {
     setup();

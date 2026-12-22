@@ -483,6 +483,31 @@ describe("SidebarCompactThreadRow layout", () => {
     expect(row?.textContent).toContain("3h");
   });
 
+  it("shows the running subagents badge only while the Subagents UI is on", async () => {
+    // A new thread each time, so the memoized row draws again.
+    const row = () =>
+      rowProps({
+        thread: thread("parent", { runningSubagentCount: 4 }),
+        layout: layoutOf({
+          top: ["projectIcon", "title", "time"],
+          bottom: ["subagents"],
+          hidden: ["projectName", "environment", "branch", "terminals", "pullRequest", "issues"],
+        }),
+      });
+    const badge = () => compactRows()[0]?.querySelector('[aria-label="4 subagents running"]');
+    await render([row()]);
+    expect(badge()).not.toBeNull();
+
+    featuresOff.add("subagents");
+    await render([row()]);
+    expect(badge()).toBeNull();
+    expect(compactRows()[0]?.className).not.toContain("flex-col");
+
+    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, subagentsEnabled: true });
+    await render([row()]);
+    expect(badge()).not.toBeNull();
+  });
+
   it("tints a row in a tinted thread group like its heading, until it is dragged out", async () => {
     await render([
       rowProps({ variant: "outline", groupTint: "red", lastInGroup: true }),
