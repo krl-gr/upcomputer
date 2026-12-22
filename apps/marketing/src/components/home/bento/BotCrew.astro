@@ -1,7 +1,7 @@
 ---
 /**
- * Four example bots in the morning grass, each with what it was told to remember. On a
- * phone there is room for one voice: tap a bot and it speaks. Plain radio buttons, no JS.
+ * Four example bots, each with what it was told to remember. On a phone there is
+ * room for one voice: tap a bot and it speaks. Plain radio buttons, no JS.
  */
 import { botColors, botShapes } from "../../../data/botCatalog";
 
@@ -95,16 +95,16 @@ const crew = [
     margin-bottom: -4%;
   }
 
-  /* The ground is darker where a bot stands. */
+  /* Soft neutral shadow under each bot. */
   .figure::before {
     content: "";
     position: absolute;
-    left: 4%;
-    right: 4%;
+    left: 8%;
+    right: 8%;
     bottom: -2%;
-    height: 34%;
+    height: 28%;
     border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(28, 62, 26, 0.6), rgba(28, 62, 26, 0));
+    background: radial-gradient(closest-side, var(--bot-shadow, rgba(0, 0, 0, 0.13)), rgba(0, 0, 0, 0));
   }
 
   .bot {
@@ -126,6 +126,7 @@ const crew = [
   }
 
   .note {
+    --bubble-bg: #fff;
     position: relative;
     display: block;
     align-self: stretch;
@@ -134,13 +135,11 @@ const crew = [
     border-radius: 14px;
     font-size: 13.5px;
     line-height: 1.36;
-    color: #43505f;
-    background: rgba(255, 255, 255, 0.88);
-    -webkit-backdrop-filter: blur(12px) saturate(1.5);
-    backdrop-filter: blur(12px) saturate(1.5);
+    color: var(--fg-muted);
+    background: var(--bubble-bg);
     box-shadow:
-      inset 0 0 0 1px rgba(255, 255, 255, 0.5),
-      0 10px 24px -10px rgba(20, 60, 110, 0.4);
+      0 0 0 1px var(--line),
+      0 8px 20px -12px rgba(0, 0, 0, 0.16);
     text-wrap: pretty;
   }
 
@@ -151,15 +150,29 @@ const crew = [
     left: calc(var(--lean) + 4px);
     width: 18px;
     height: 10px;
-    background: rgba(255, 255, 255, 0.88);
+    background: var(--bubble-bg);
     clip-path: path("M0 0H18C12 1 9 5 6.5 10C6 5 4 1 0 0Z");
+    filter: drop-shadow(0 1px 0 var(--line));
   }
 
   .note strong {
     display: block;
     font-weight: 600;
     letter-spacing: -0.01em;
-    color: #141f2b;
+    color: var(--fg);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .figure::before {
+      --bot-shadow: rgba(0, 0, 0, 0.42);
+    }
+
+    .note {
+      --bubble-bg: #262624;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 10px 24px -12px rgba(0, 0, 0, 0.5);
+    }
   }
 
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -246,7 +259,7 @@ const crew = [
     }
 
     .one:has(:focus-visible) .note {
-      outline: 2px solid #fff;
+      outline: 2px solid var(--sky);
       outline-offset: 2px;
     }
 

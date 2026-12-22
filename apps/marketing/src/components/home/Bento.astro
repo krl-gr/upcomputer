@@ -1,5 +1,5 @@
 ---
-/** What else is in the app, as five cards: two in the hero's meadow, three on the page's quiet surface. */
+/** What else is in the app, as five cards: one in the hero's meadow, four on the page's quiet surface. */
 import AgentCards from "./bento/AgentCards.astro";
 import BotCrew from "./bento/BotCrew.astro";
 import DayCalendar from "./bento/DayCalendar.astro";
@@ -9,14 +9,12 @@ import PhoneCapture from "./bento/PhoneCapture.astro";
 ---
 
 <div class="bento">
-  <article class="card is-meadow is-bots" data-depth>
-    <MeadowScene name="morning" shape={[2000, 1200]} widths={[900, 1660]} sizes="(max-width: 680px) 230vw, (max-width: 1100px) 100vw, 830px" focus={0.62}>
-      <div class="copy">
-        <h3>Bots with their own chat and memory</h3>
-        <p>Give a bot a job: your code, your inbox, the news. Tell it what to remember and it keeps it.</p>
-      </div>
-      <BotCrew />
-    </MeadowScene>
+  <article class="card is-bots">
+    <div class="copy">
+      <h3>Bots with their own chat and memory</h3>
+      <p>Give a bot a job: your code, your inbox, the news. Tell it what to remember and it keeps it.</p>
+    </div>
+    <BotCrew />
   </article>
 
   <article class="card is-planner">
@@ -83,6 +81,7 @@ import PhoneCapture from "./bento/PhoneCapture.astro";
   .is-bots {
     grid-column: span 4;
     min-height: 476px;
+    padding-bottom: 0;
   }
 
   .copy {
@@ -134,10 +133,6 @@ import PhoneCapture from "./bento/PhoneCapture.astro";
     padding-bottom: 0;
     color: #fff;
     background: var(--sky-top);
-  }
-
-  .is-bots {
-    --sky-top: #2167b8;
   }
 
   .is-phone {
