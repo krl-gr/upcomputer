@@ -1,0 +1,74 @@
+---
+/**
+ * One part of the hero's meadow painting, with a deeper sky for white copy. Every card shows it at
+ * the same size, standing on the card's bottom edge, so all horizons are level. The slot goes
+ * between the painting and its own out-of-focus front grass.
+ */
+interface Props {
+  /** The left edge of the part in view, in pixels of the 2560px painting. Without it: no painting. */
+  from?: number;
+  /** Mirrors the painting; `from` then counts in the mirrored picture. */
+  flip?: boolean;
+}
+
+const { from, flip = false } = Astro.props;
+const style = from === undefined ? undefined : `--from:${from / 2560};--flip:${flip ? -1 : 1}`;
+---
+
+{
+  style && (
+    <div class="meadow" aria-hidden="true" style={style}>
+      <picture>
+        <source type="image/avif" srcset="/meadow/cards.avif" />
+        <img src="/meadow/cards.webp" alt="" width="2560" height="1364" loading="lazy" decoding="async" />
+      </picture>
+    </div>
+  )
+}
+<slot />
+{
+  style && (
+    <div class="meadow is-front" aria-hidden="true" style={style}>
+      <img src="/meadow/front-grass.webp" alt="" width="1920" height="363" loading="lazy" decoding="async" />
+    </div>
+  )
+}
+
+<style>
+  .meadow {
+    --w: 1252px;
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+
+  .is-front {
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .meadow img {
+    position: absolute;
+    bottom: 0;
+    left: max(100cqw - var(--w), var(--from) * var(--w) * -1);
+    width: var(--w);
+    max-width: none;
+    height: auto;
+    transform: scaleX(var(--flip));
+  }
+
+  /* Only the tips of the front grass reach into the card, so it never covers a line of text.
+     It stands a little to the side, or the same buds would show twice, one above the other. */
+  .is-front img {
+    bottom: calc(var(--dip, 0px) * -1);
+    transform: translateX(var(--aside, 0px)) scaleX(var(--flip));
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .meadow img {
+      filter: brightness(0.86) saturate(0.95);
+    }
+  }
+</style>

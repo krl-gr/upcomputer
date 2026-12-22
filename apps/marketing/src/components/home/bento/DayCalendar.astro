@@ -1,0 +1,186 @@
+---
+/** A day of the app's planner, at the app's own sizes: 60px an hour, from 7 AM. */
+const FIRST = 7;
+const hours = Array.from({ length: 9 }, (_, index) => FIRST + index);
+const label = (hour: number) => `${hour % 12 || 12}:00 ${hour < 12 ? "AM" : "PM"}`;
+const top = (minutes: number) => minutes - FIRST * 60;
+
+const day = [
+  { title: "Gym", time: "7:00 AM", start: 420, minutes: 60, tone: "green" },
+  { title: "Team standup", time: "9:30 AM", start: 570, minutes: 45, tone: "amber" },
+  { title: "Write the launch post", time: "10:30 AM", start: 630, minutes: 60, tone: "pink" },
+  { title: "Lunch with Mira", time: "12:30 PM", start: 750, minutes: 45, tone: "lime" },
+];
+const NOW = 8 * 60 + 40;
+---
+
+<div class="day">
+  <div class="head"><span></span><p>Tue <b>22</b></p></div>
+  <div class="grid">
+    <ol class="hours">{hours.map((hour) => <li style={`top:${top(hour * 60)}px`}>{label(hour)}</li>)}</ol>
+    <div class="column">
+      {hours.map((hour) => <i style={`top:${top(hour * 60)}px`}></i>)}
+      {day.map((item) => (
+        <p class="event" data-tone={item.tone} style={`top:${top(item.start)}px;height:${item.minutes}px`}>
+          <strong>{item.title}</strong>
+          <span>{item.time} · {item.minutes}m</span>
+        </p>
+      ))}
+      <i class="now" style={`top:${top(NOW)}px`}></i>
+    </div>
+  </div>
+</div>
+
+<style>
+  .day {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    font: 400 12px/16px var(--app-font);
+    color: var(--app-ink);
+    background: var(--app-page);
+  }
+
+  .head {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    flex: none;
+    height: 33px;
+    border-bottom: 1px solid var(--app-line);
+  }
+
+  .head span,
+  .hours {
+    border-right: 1px solid var(--app-line);
+  }
+
+  .head p {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-weight: 600;
+  }
+
+  .head b {
+    padding: 0 6px;
+    border-radius: 99px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--app-blue);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    flex: 1;
+    min-height: 0;
+    padding-top: 22px;
+  }
+
+  .hours,
+  .column {
+    position: relative;
+    margin-top: -22px;
+    transform: translateY(0);
+  }
+
+  .hours li {
+    position: absolute;
+    right: 8px;
+    margin-top: 14px;
+    white-space: nowrap;
+    color: var(--app-muted);
+  }
+
+  .column > * {
+    position: absolute;
+    left: 0;
+    right: 0;
+    margin-top: 22px;
+  }
+
+  .column i {
+    height: 1px;
+    background: color-mix(in srgb, var(--app-line) 70%, transparent);
+  }
+
+  .column .now {
+    height: 2px;
+    background: color-mix(in srgb, var(--app-now) 75%, transparent);
+  }
+
+  .event {
+    padding: 4px 6px 4px 14px;
+    border-radius: 6px;
+    background: var(--tint);
+  }
+
+  .event::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: 4px;
+    border-radius: 99px;
+    background: var(--tone);
+  }
+
+  .event strong,
+  .event span {
+    display: block;
+  }
+
+  .event strong {
+    font-weight: 500;
+    line-height: 15px;
+  }
+
+  .event span {
+    margin-top: 2px;
+    color: var(--app-muted);
+  }
+
+  [data-tone="green"] {
+    --tone: #00a63e;
+    --tint: #dbf4e8;
+  }
+
+  [data-tone="amber"] {
+    --tone: #e17100;
+    --tint: #fbeedb;
+  }
+
+  [data-tone="lime"] {
+    --tone: #5ea500;
+    --tint: #ecf4db;
+  }
+
+  [data-tone="pink"] {
+    --tone: #e60076;
+    --tint: #fcdeef;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    [data-tone="green"] {
+      --tone: #05df72;
+      --tint: #173225;
+    }
+
+    [data-tone="amber"] {
+      --tone: #ffb900;
+      --tint: #352d10;
+    }
+
+    [data-tone="lime"] {
+      --tone: #9ae600;
+      --tint: #293211;
+    }
+
+    [data-tone="pink"] {
+      --tone: #fb64b6;
+      --tint: #35232d;
+    }
+  }
+</style>

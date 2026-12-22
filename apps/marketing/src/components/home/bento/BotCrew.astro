@@ -1,0 +1,148 @@
+---
+/** Four example bots, drawn as the app draws them, each with what it was told to remember. */
+import { botColors, botShapes } from "../../../data/botCatalog";
+
+const crew = [
+  { id: "developer", name: "Developer", shape: "cloud", color: "orange", memory: "Run the checks before every pull request." },
+  { id: "inbox", name: "Inbox Manager", shape: "capsule", color: "teal", memory: "Never send an email without asking first." },
+  { id: "news", name: "News Hunter", shape: "diamond", color: "yellow", memory: "Skip funding news." },
+  { id: "content", name: "Content Manager", shape: "triangle", color: "coral", memory: "Posts go out on Tuesdays." },
+].map((bot) => ({
+  ...bot,
+  body: botShapes.find((shape) => shape.id === bot.shape)!,
+  paint: botColors.find((color) => color.id === bot.color)!,
+}));
+---
+
+<ul class="crew">
+  {crew.map(({ id, name, memory, body, paint }) => (
+    <li data-bot={id}>
+      <p class="bubble"><strong>{name}</strong><span>{memory}</span></p>
+      <svg class="bot" viewBox="0 20 128 104" aria-hidden="true">
+        <defs>
+          <linearGradient id={`crew-${id}`} x1="0" y1="0" x2=".85" y2="1">
+            <stop stop-color={paint.fill} />
+            <stop offset="1" stop-color={paint.shade} />
+          </linearGradient>
+        </defs>
+        <ellipse class="ground" cx="64" cy="119" rx="39" ry="3" />
+        <path d={body.path} fill={`url(#crew-${id})`} />
+        <rect x="49" y="61" width="10" height="24" rx="5" fill="#fff" />
+        <rect x="70" y="61" width="10" height="24" rx="5" fill="#fff" />
+      </svg>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .crew {
+    display: grid;
+    grid-template-columns: 1.04fr 1.04fr 0.92fr 1fr;
+    align-items: end;
+    gap: 0 14px;
+    font-family: var(--app-font);
+  }
+
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    margin-bottom: var(--up, 0);
+  }
+
+  [data-bot="developer"] {
+    --size: var(--size-1, 158px);
+    --up: var(--up-1);
+    --lift: var(--lift-1, 22px);
+    --tail: 24%;
+  }
+
+  [data-bot="inbox"] {
+    --size: var(--size-2, 152px);
+    --up: var(--up-2);
+    --lift: var(--lift-2, -8px);
+    --tail: 44%;
+  }
+
+  [data-bot="news"] {
+    --size: var(--size-3, 150px);
+    --up: var(--up-3);
+    --lift: var(--lift-3, 16px);
+    --tail: 48%;
+  }
+
+  [data-bot="content"] {
+    --size: var(--size-4, 146px);
+    --up: var(--up-4);
+    --lift: var(--lift-4, 30px);
+    --tail: var(--tail-4, 40%);
+    --shift: var(--shift-4, 0px);
+  }
+
+  .bot {
+    display: block;
+    width: var(--size);
+    max-width: 100%;
+    height: auto;
+    overflow: visible;
+    translate: var(--shift, 0px) 0;
+  }
+
+  .ground {
+    fill: var(--ground);
+  }
+
+  .bubble {
+    position: relative;
+    align-self: stretch;
+    margin-bottom: var(--lift);
+    padding: 11px 14px 12px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--bubble-muted);
+    background: var(--bubble);
+    -webkit-backdrop-filter: var(--frost);
+    backdrop-filter: var(--frost);
+    box-shadow: var(--bubble-shadow);
+    text-wrap: pretty;
+  }
+
+  .bubble::after {
+    content: "";
+    position: absolute;
+    top: calc(100% - 0.5px);
+    left: var(--tail);
+    width: 20px;
+    height: 10px;
+    background: var(--bubble);
+    clip-path: path("M0 0H20C13 1 10 5 7.5 10C7 5 5 1 0 0Z");
+  }
+
+  .bubble strong {
+    display: block;
+    font-weight: 500;
+    color: var(--app-ink);
+  }
+
+  @media (max-width: 680px) {
+    .crew {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 26px 12px;
+    }
+
+    li {
+      margin-bottom: 0;
+      --shift: 0px !important;
+      --size: 108px !important;
+      --lift: 10px !important;
+    }
+
+    .bubble {
+      padding: 9px 12px 10px;
+      font-size: 13px;
+      line-height: 18px;
+    }
+  }
+</style>

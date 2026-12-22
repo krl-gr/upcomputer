@@ -11,12 +11,12 @@
 </picture>
 
 <style>
-  /* The box ends in the gap after the first answer. The rest of the phone hangs below and the card cuts it. */
+  /* The box ends in the gap after the question. The rest of the phone hangs below and the card cuts it. */
   .phone {
     position: relative;
     display: block;
-    width: min(100%, 272px);
-    aspect-ratio: 816 / 912;
+    width: min(100%, var(--phone, 300px));
+    aspect-ratio: 816 / 1076;
   }
 
   /* The shadow follows the phone's outline, not the image's box. */
