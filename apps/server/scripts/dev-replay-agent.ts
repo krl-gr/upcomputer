@@ -69,22 +69,6 @@ export const SCENARIOS = [
     name: "Command output",
     file: "./dev-replay/command_output_transcript.ndjson",
   },
-  // Bot chats with artifact links, for the Artifacts design.
-  {
-    id: "artifacts-growth",
-    name: "Artifacts: growth",
-    file: "./dev-replay/artifacts_growth_transcript.ndjson",
-  },
-  {
-    id: "artifacts-design",
-    name: "Artifacts: design",
-    file: "./dev-replay/artifacts_design_transcript.ndjson",
-  },
-  {
-    id: "artifacts-releases",
-    name: "Artifacts: releases",
-    file: "./dev-replay/artifacts_releases_transcript.ndjson",
-  },
   // scripts/metrics/web/client-metrics.ts: a heavy timeline that seeds fast, and a turn that streams for minutes.
   { id: "bench-heavy", name: "Heavy turn", file: "./dev-replay/bench_heavy_transcript.ndjson" },
   { id: "bench-stream", name: "Long stream", file: "./dev-replay/bench_stream_transcript.ndjson" },

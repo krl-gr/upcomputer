@@ -32,7 +32,7 @@ import {
   type ArtifactFilters,
   type ArtifactListView,
   DEFAULT_ARTIFACT_FILTERS,
-} from "./useArtifactList.ts";
+} from "../artifactLists.ts";
 
 interface FilterProps {
   readonly filters: ArtifactFilters;
@@ -45,7 +45,7 @@ interface ViewProps {
   readonly onViewChange: (view: ArtifactListView) => void;
 }
 
-/** Grid or List: icons alone in the page's toolbar, with words in the panel's popover. */
+/** Thumbnails or List: icons alone in the page's toolbar, with words in the panel's popover. */
 export function ArtifactViewSwitch(props: ViewProps & { readonly compact?: boolean }) {
   const gt = useGT();
   const item = (value: ArtifactListView, label: string, icon: ReactNode) => (
@@ -70,7 +70,7 @@ export function ArtifactViewSwitch(props: ViewProps & { readonly compact?: boole
         if (next === "grid" || next === "list") props.onViewChange(next);
       }}
     >
-      {item("grid", gt`Grid`, <LayoutGridIcon />)}
+      {item("grid", gt`Thumbnails`, <LayoutGridIcon />)}
       {item("list", gt`List`, <ListIcon />)}
     </ToggleGroup>
   );

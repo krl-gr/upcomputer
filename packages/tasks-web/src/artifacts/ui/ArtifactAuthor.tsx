@@ -1,44 +1,52 @@
-import { BotIcon, UserIcon } from "lucide-react";
+import type { EnvironmentId } from "@t3tools/contracts";
+import type { ArtifactAuthor as Author } from "@t3tools/tasks-contracts/v1";
+import { useGT } from "gt-react";
+import { BotIcon, MessageSquareIcon, UserIcon } from "lucide-react";
 
 import { cn } from "../../../../../apps/web/src/lib/utils.ts";
-import { BotAvatar } from "../../bots/botData.tsx";
-import type { ArtifactAuthor as Author } from "../model.ts";
+import { BotAvatar, useBots } from "../../bots/botData.tsx";
 
-/** The author's small face and name: a bot's character, or an icon for a worker and for you. */
+function BotFace(props: {
+  readonly environmentId: EnvironmentId;
+  readonly id: string;
+  readonly size: number;
+}) {
+  const { bots } = useBots(props.environmentId);
+  const appearance = bots.find((bot) => bot.agent.id === props.id)?.appearance;
+  return <BotAvatar id={props.id} appearance={appearance} state="idle" size={props.size} />;
+}
+
+const ICONS = { worker: BotIcon, agent: MessageSquareIcon, user: UserIcon } as const;
+
+/** The author's small face and name: a bot's character, or an icon for the others. */
 export function ArtifactAuthor(props: {
   readonly author: Author;
+  readonly environmentId: EnvironmentId;
   readonly size?: number;
   readonly className?: string;
 }) {
+  const gt = useGT();
   const { author, size = 14 } = props;
+  const Icon = author.kind === "bot" ? BotIcon : ICONS[author.kind];
+  const character = author.kind === "bot" && author.id !== null;
   return (
     <span className={cn("inline-flex min-w-0 items-center gap-1", props.className)}>
       <span
         aria-hidden
         className="grid shrink-0 place-content-center"
         // Hats and tools reach a little past the face.
-        style={{ width: author.kind === "bot" ? size + 4 : size, height: size }}
+        style={{ width: character ? size + 4 : size, height: size }}
       >
-        {author.kind === "bot" ? (
-          <BotAvatar id={author.id} appearance={author.appearance} state="idle" size={size} />
-        ) : author.kind === "worker" ? (
-          <BotIcon className="size-3.5" />
+        {author.kind === "bot" && author.id !== null ? (
+          <BotFace environmentId={props.environmentId} id={author.id} size={size} />
         ) : (
-          <UserIcon className="size-3.5" />
+          <Icon className="size-3.5" />
         )}
       </span>
-      <span className="truncate">{author.name}</span>
-    </span>
-  );
-}
-
-/** What the row, the viewer and the link say while a bot writes the next version. */
-export function ArtifactUpdating(props: { readonly name: string; readonly next: number }) {
-  return (
-    <span className="inline-flex min-w-0 items-center gap-1.5 text-foreground">
-      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-primary" />
       <span className="truncate">
-        {props.name} is updating to v{props.next}
+        {author.kind === "user"
+          ? gt({ context: "author of a change: the person using the app" })`You`
+          : author.name}
       </span>
     </span>
   );

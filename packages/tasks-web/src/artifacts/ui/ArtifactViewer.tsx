@@ -1,112 +1,161 @@
 import { useState } from "react";
-import { MousePointerClickIcon, XIcon } from "lucide-react";
+import { MousePointerClickIcon } from "lucide-react";
 import type { ScopedThreadRef } from "@t3tools/contracts";
+import { artifactMarkdownLink, parseArtifactHref } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react";
 
 import { AssistantMessageMarkdown } from "../../../../../apps/web/src/components/chat/AssistantMessageMarkdown.tsx";
 import { Button } from "../../../../../apps/web/src/components/ui/button.tsx";
+import { toastManager } from "../../../../../apps/web/src/components/ui/toast.tsx";
+import { readLocalApi } from "../../../../../apps/web/src/localApi.ts";
+import { errorText } from "../../bots/botData.tsx";
 import { FLOATING_ACTIONS_CLEARANCE_CLASS, FloatingActions } from "../../ui/FloatingActions.tsx";
 import { ListEmptyState } from "../../ui/ListEmptyState.tsx";
-import { type Artifact, artifactHref, currentVersion, versionOf } from "../model.ts";
 import {
-  restoreVersion,
-  setArchived,
+  artifactStore,
+  type ScopedArtifact,
   showVersion,
   useArtifact,
+  useArtifactPage,
+  useLastValue,
   useShownVersion,
-  variants,
-} from "../prototype/store.ts";
+} from "../artifactData.ts";
+import { artifactKey, type ArtifactRef } from "../artifactTabs.ts";
 import { ArtifactAnnotation } from "./ArtifactAnnotation.tsx";
-import { ArtifactAuthor } from "./ArtifactAuthor.tsx";
-import {
-  ArtifactCompare,
-  CompareLayoutToggle,
-  type CompareLayout,
-  type ComparePair,
-} from "./ArtifactCompare.tsx";
 import { ArtifactFrame, type ArtifactPick } from "./ArtifactFrame.tsx";
 import { ArtifactMenu, type ArtifactMenuPage, type ArtifactView } from "./ArtifactMenu.tsx";
 import { ArtifactPill, ArtifactPillButton, PillDot } from "./ArtifactPill.tsx";
-import { useOpenSourceChat } from "./useOpenSourceChat.ts";
-import { VersionList } from "./VersionHistory.tsx";
+import { useOpenArtifact, useOpenSourceChat } from "./openArtifact.ts";
+
+function LoadFailed(props: { readonly title: string; readonly onRetry: () => void }) {
+  const gt = useGT();
+  return (
+    <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 py-10 text-center">
+      <p className="text-sm font-medium text-foreground">{props.title}</p>
+      <Button variant="outline" size="sm" onClick={props.onRetry}>{gt`Retry`}</Button>
+    </div>
+  );
+}
 
 /**
  * One artifact, edge to edge. There is no header: the tab or the page's title bar already names
  * it, and the rest sits behind one floating button, with a pill beside it for a temporary state.
  */
 export function ArtifactViewer(props: {
-  readonly artifactId: string;
+  readonly artifactRef: ArtifactRef;
   /** The chat beside the viewer, where notes go. The full page has none. */
   readonly threadRef?: ScopedThreadRef;
 }) {
   const gt = useGT();
-  const artifact = useArtifact(props.artifactId);
-  if (!artifact) {
+  const { artifactRef } = props;
+  const { artifact, list } = useArtifact(artifactRef);
+  if (artifact) {
+    return <Viewer key={artifactKey(artifact)} artifact={artifact} threadRef={props.threadRef} />;
+  }
+  if (list.failed) {
     return (
-      <ListEmptyState
-        title={gt`This artifact is gone`}
-        hint={gt`It was deleted, or it lives on a computer that is not connected.`}
+      <LoadFailed
+        title={gt`This artifact didn't load`}
+        onRetry={() => artifactStore.retryList(artifactRef.environmentId)}
       />
     );
   }
-  return <Viewer {...props} artifact={artifact} />;
+  if (!list.loaded) return null;
+  return (
+    <ListEmptyState
+      title={gt`This artifact isn't here`}
+      hint={gt`It may belong to another computer, or that computer needs an update.`}
+    />
+  );
 }
 
-function Viewer(props: { readonly artifact: Artifact; readonly threadRef?: ScopedThreadRef }) {
+/** JSON as a code block, anything else as the Markdown it is. */
+function dataText(data: string) {
+  try {
+    return `\`\`\`json\n${JSON.stringify(JSON.parse(data), null, 2)}\n\`\`\``;
+  } catch {
+    return data;
+  }
+}
+
+function Viewer(props: {
+  readonly artifact: ScopedArtifact;
+  readonly threadRef: ScopedThreadRef | undefined;
+}) {
   const gt = useGT();
-  const { artifact } = props;
-  const shown = useShownVersion(artifact.id);
-  const version = versionOf(artifact, shown);
-  const latest = currentVersion(artifact);
-  const old = version.number !== latest.number;
-  const openSourceChat = useOpenSourceChat();
+  const { artifact, threadRef } = props;
+  const { environmentId, id, currentVersion } = artifact;
+  const shown = useShownVersion(artifact) ?? currentVersion;
+  const old = shown !== currentVersion;
+  const key = { environmentId, id, version: shown };
+  const loaded = useArtifactPage(key);
+  const page = useLastValue(loaded?.value);
+  const { open: openArtifact } = useOpenArtifact();
+  const openSourceChat = useOpenSourceChat(artifact, threadRef);
   const [menuPage, setMenuPage] = useState<ArtifactMenuPage>(null);
   const [view, setView] = useState<ArtifactView>("preview");
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [pair, setPair] = useState<ComparePair | null>(null);
-  const [layout, setLayout] = useState<CompareLayout>("split");
   const [annotating, setAnnotating] = useState(false);
   const [pick, setPick] = useState<ArtifactPick | null>(null);
   const [stage, setStage] = useState({ width: 0, height: 0 });
-  const drawer = variants.history === "drawer";
-  const showsData = view === "data" && version.data !== undefined;
+  const data = page?.version.data ?? null;
+  const showsData = view === "data" && data !== null;
 
-  const stopAnnotating = () => {
-    setAnnotating(false);
-    setPick(null);
-  };
   /** Back to the plain page: the way out of every state but an old version. */
   const reset = () => {
-    stopAnnotating();
-    setPair(null);
+    setAnnotating(false);
+    setPick(null);
     setView("preview");
   };
-  const actions = {
-    onShow: (number: number) => {
-      stopAnnotating();
-      setPair(null);
-      showVersion(artifact.id, number === latest.number ? null : number);
-    },
-    onCompare: (from: number, to: number) => {
-      reset();
-      setPair({ from, to });
-    },
-    onRestore: (number: number) => {
-      setPair(null);
-      restoreVersion(artifact.id, number);
-    },
+  const show = (version: number | null) => {
+    setAnnotating(false);
+    setPick(null);
+    showVersion(artifact, version === currentVersion ? null : version);
+  };
+  const restore = (version: number) => {
+    void artifactStore.restore({ environmentId, id, version }, currentVersion).then(
+      () => show(null),
+      (error: unknown) =>
+        toastManager.add({
+          type: "error",
+          title: gt`Couldn't restore v${{ version }}`,
+          description: errorText(error, gt),
+        }),
+    );
+  };
+  const archive = () => {
+    const archived = artifact.archivedAt === null;
+    void artifactStore.setArchived(environmentId, id, archived).catch((error: unknown) =>
+      toastManager.add({
+        type: "error",
+        title: archived ? gt`Couldn't archive the artifact` : gt`Couldn't unarchive the artifact`,
+        description: errorText(error, gt),
+      }),
+    );
+  };
+  const followLink = (href: string) => {
+    const link = parseArtifactHref(href);
+    if (link) return openArtifact({ environmentId, ...link });
+    if (!/^(https?:\/\/|mailto:)/i.test(href)) return;
+    // The page has no way out of its own, so the person sees the whole address before it is used.
+    const toast = toastManager.add({
+      type: "info",
+      title: gt`This page links to another site`,
+      description: href,
+      actionProps: {
+        children: gt({ context: "button that opens a web address" })`Open`,
+        onClick: () => {
+          toastManager.close(toast);
+          void readLocalApi()?.shell.openExternal(href);
+        },
+      },
+    });
   };
 
   const done = (
     // Takes the focus, so Escape works at once.
     <ArtifactPillButton main autoFocus onClick={reset}>{gt`Done`}</ArtifactPillButton>
   );
-  const pill = pair ? (
-    <ArtifactPill state="comparing">
-      <CompareLayoutToggle value={layout} onChange={setLayout} />
-      {done}
-    </ArtifactPill>
-  ) : annotating ? (
+  const pill = annotating ? (
     <ArtifactPill state="annotating">
       <MousePointerClickIcon aria-hidden className="-ms-0.5 size-3.5 text-info-foreground" />
       {gt`Annotating`}
@@ -122,24 +171,17 @@ function Viewer(props: { readonly artifact: Artifact; readonly threadRef?: Scope
   ) : old ? (
     <ArtifactPill state="old">
       <ArtifactPillButton
-        aria-label={gt`Version ${{ version: version.number }}, show all versions`}
-        onClick={() => (drawer ? setDrawerOpen(true) : setMenuPage("versions"))}
+        aria-label={gt`Version ${{ version: shown }}, show all versions`}
+        onClick={() => setMenuPage("versions")}
       >
-        <span className="tabular-nums">v{version.number}</span>
+        <span className="tabular-nums">v{shown}</span>
       </ArtifactPillButton>
       <PillDot />
-      <ArtifactPillButton
-        main
-        onClick={() => actions.onShow(latest.number)}
-      >{gt`Back to latest`}</ArtifactPillButton>
+      <ArtifactPillButton main onClick={() => show(null)}>{gt`Back to latest`}</ArtifactPillButton>
     </ArtifactPill>
-  ) : artifact.updating ? (
+  ) : page && page.version.version !== shown && !loaded?.failed ? (
     <ArtifactPill state="updating">
-      {/* Who and which version: the first lines of the menu say it. */}
-      <span className="flex items-center gap-1.5 text-muted-foreground">
-        <ArtifactAuthor author={artifact.updating} className="-ms-1 [&>span:last-child]:sr-only" />
-        {gt`Updating…`}
-      </span>
+      <span className="text-muted-foreground">{gt`Updating…`}</span>
     </ArtifactPill>
   ) : null;
 
@@ -148,11 +190,11 @@ function Viewer(props: { readonly artifact: Artifact; readonly threadRef?: Scope
       className="flex min-h-0 min-w-0 flex-1 text-foreground"
       onKeyDown={(event) => {
         if (event.key !== "Escape" || event.defaultPrevented) return;
-        if (!pair && !annotating && !showsData) return;
+        if (!annotating && !showsData) return;
         event.preventDefault();
         reset();
       }}
-      data-artifact-viewer=""
+      data-artifact-viewer={id}
     >
       <div
         className="relative flex min-h-0 min-w-0 flex-1 flex-col"
@@ -165,95 +207,77 @@ function Viewer(props: { readonly artifact: Artifact; readonly threadRef?: Scope
           return () => observer.disconnect();
         }}
       >
-        {pair ? (
-          <ArtifactCompare
-            artifact={artifact}
-            pair={pair}
-            layout={layout}
-            onPairChange={setPair}
-            onEscape={reset}
+        {loaded?.failed && loaded.value === undefined ? (
+          <LoadFailed
+            title={gt`v${{ version: shown }} didn't load`}
+            onRetry={() => artifactStore.pages.retry(key)}
           />
-        ) : showsData ? (
+        ) : page === undefined ? null : showsData ? (
           <div className="min-h-0 flex-1 overflow-auto" data-artifact-data="">
             <AssistantMessageMarkdown
-              text={`\`\`\`json\n${JSON.stringify(version.data, null, 2)}\n\`\`\``}
+              text={dataText(data)}
               cwd={undefined}
               className={`px-4 pt-2 text-sm text-foreground ${FLOATING_ACTIONS_CLEARANCE_CLASS}`}
             />
           </div>
         ) : (
           <ArtifactFrame
-            artifact={artifact}
-            version={version}
+            title={`${artifact.title} v${page.version.version}`}
+            kind={artifact.kind}
+            page={page}
             annotating={annotating}
+            onState={(patch) =>
+              artifactStore.saveState({ environmentId, id, version: page.version.version }, patch)
+            }
+            onLink={followLink}
             onPick={setPick}
             onEscape={reset}
           />
         )}
-        {annotating && pick && props.threadRef ? (
+        {annotating && pick && page && threadRef ? (
           <ArtifactAnnotation
-            key={`${pick.label}:${pick.rect.y}`}
+            key={`${pick.selector}:${pick.rect.y}`}
             artifact={artifact}
-            version={version.number}
+            version={page.version.version}
             pick={pick}
             bounds={stage}
-            threadRef={props.threadRef}
-            onClose={stopAnnotating}
+            threadRef={threadRef}
+            onClose={reset}
           />
         ) : null}
         <FloatingActions>
           {pill}
           <ArtifactMenu
             artifact={artifact}
-            version={version}
+            shown={shown}
+            change={page?.version.version === shown ? page.version : artifact.lastChange}
             page={menuPage}
             onPageChange={setMenuPage}
-            view={view}
+            view={data === null ? null : view}
             onViewChange={(next) => {
               reset();
               setView(next);
             }}
             onAnnotate={
-              artifact.kind === "html" && props.threadRef
+              artifact.kind === "html" && threadRef
                 ? () => {
                     reset();
                     setAnnotating(true);
                   }
-                : undefined
+                : null
             }
             onCopyLink={() =>
               void navigator.clipboard?.writeText(
-                `[${artifact.title}](${artifactHref({ id: artifact.id, version: old ? version.number : null })})`,
+                artifactMarkdownLink({ id, version: old ? shown : null }, artifact.title),
               )
             }
-            onOpenChat={() => openSourceChat(artifact)}
-            onArchive={() => setArchived(artifact.id, artifact.archivedAt === null)}
-            onOpenDrawer={drawer ? () => setDrawerOpen(true) : undefined}
-            {...actions}
+            onOpenChat={openSourceChat}
+            onArchive={archive}
+            onShow={show}
+            onRestore={restore}
           />
         </FloatingActions>
       </div>
-      {drawer && drawerOpen ? (
-        <aside
-          className="flex w-60 shrink-0 flex-col border-l border-border/60"
-          aria-label={gt`Version history`}
-        >
-          <div className="flex h-9 shrink-0 items-center justify-between border-b border-border/60 ps-3 pe-1.5">
-            <span className="text-xs font-medium text-muted-foreground">{gt`Versions`}</span>
-            <Button
-              variant="ghost"
-              size="icon-xs"
-              aria-label={gt`Close version history`}
-              onClick={() => setDrawerOpen(false)}
-            >
-              <XIcon />
-            </Button>
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto p-1">
-            <VersionList artifact={artifact} shown={version.number} {...actions} />
-          </div>
-        </aside>
-      ) : null}
     </div>
   );
 }

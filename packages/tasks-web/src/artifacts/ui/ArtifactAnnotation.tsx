@@ -1,17 +1,18 @@
 import { useState } from "react";
 import type { ScopedThreadRef } from "@t3tools/contracts";
+import { artifactHref } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react";
 
 import { Button } from "../../../../../apps/web/src/components/ui/button.tsx";
 import { useComposerDraftStore } from "../../../../../apps/web/src/composerDraftStore.ts";
-import { type Artifact, artifactHref } from "../model.ts";
+import type { ScopedArtifact } from "../artifactData.ts";
 import type { ArtifactPick } from "./ArtifactFrame.tsx";
 
 const EDITOR_HEIGHT = 50;
 
 /** The preview's annotation editor, over the picked element: the note goes to the composer. */
 export function ArtifactAnnotation(props: {
-  readonly artifact: Artifact;
+  readonly artifact: ScopedArtifact;
   readonly version: number;
   readonly pick: ArtifactPick;
   readonly bounds: { readonly width: number; readonly height: number };
@@ -42,7 +43,7 @@ export function ArtifactAnnotation(props: {
             pageUrl: url,
             pageTitle: props.artifact.title,
             tagName: pick.tag,
-            selector: `[data-annotate="${pick.label}"]`,
+            selector: pick.selector,
             htmlPreview: pick.html,
             componentName: null,
             source: null,

@@ -4,7 +4,7 @@ import { cn } from "../../../../../apps/web/src/lib/utils.ts";
 
 /**
  * The state beside the viewer's floating menu button: an old version, an update on its way,
- * annotating, comparing. One at a time, and none while the latest version is on screen.
+ * annotating, the data. One at a time, and none while the latest version is on screen.
  */
 export function ArtifactPill(props: { readonly children: ReactNode; readonly state: string }) {
   return (

@@ -1,0 +1,96 @@
+export interface Loaded<Value> {
+  readonly value: Value | undefined;
+  /** The last load failed; `value` is what an earlier one gave. */
+  readonly failed: boolean;
+}
+
+const NOTHING: Loaded<never> = { value: undefined, failed: false };
+
+interface Entry<Input, Value> {
+  readonly input: Input;
+  readonly listeners: Set<() => void>;
+  loaded: Loaded<Value>;
+  loading: boolean;
+  attempts: number;
+  timer: ReturnType<typeof setTimeout> | undefined;
+}
+
+/** Values read by key while something shows them; every reader of a key shares one request. */
+export function createKeyedLoads<Input, Value>(options: {
+  readonly keyOf: (input: Input) => string;
+  /** Undefined when there is nothing yet: it counts as a failure, which may be retried. */
+  readonly load: (input: Input) => Promise<Value | undefined>;
+  /** How many values stay after their last reader leaves. None: a new reader loads again. */
+  readonly keep?: number;
+  /** The wait before asking again after a failure, or null to leave it at that. */
+  readonly retryDelay?: (attempts: number) => number | null;
+}) {
+  const entries = new Map<string, Entry<Input, Value>>();
+
+  const publish = (entry: Entry<Input, Value>, loaded: Loaded<Value>) => {
+    entry.loaded = loaded;
+    for (const listener of entry.listeners) listener();
+  };
+
+  const load = async (entry: Entry<Input, Value>) => {
+    if (entry.loading) return;
+    clearTimeout(entry.timer);
+    entry.loading = true;
+    const value = await options.load(entry.input).catch(() => undefined);
+    entry.loading = false;
+    if (value !== undefined) {
+      entry.attempts = 0;
+      publish(entry, { value, failed: false });
+      return;
+    }
+    publish(entry, { ...entry.loaded, failed: true });
+    const delay = options.retryDelay?.(entry.attempts++) ?? null;
+    if (delay !== null && entry.listeners.size > 0)
+      entry.timer = setTimeout(() => void load(entry), delay);
+  };
+
+  /** Drops what nothing shows, oldest first, down to what may be kept. */
+  const trim = () => {
+    const idle = [...entries].filter(([, entry]) => entry.listeners.size === 0);
+    for (const [key, entry] of idle.slice(0, Math.max(0, idle.length - (options.keep ?? 0)))) {
+      clearTimeout(entry.timer);
+      entries.delete(key);
+    }
+  };
+
+  return {
+    read: (input: Input): Loaded<Value> => entries.get(options.keyOf(input))?.loaded ?? NOTHING,
+    subscribe: (input: Input, listener: () => void) => {
+      const key = options.keyOf(input);
+      const entry = entries.get(key) ?? {
+        input,
+        listeners: new Set(),
+        loaded: NOTHING,
+        loading: false,
+        attempts: 0,
+        timer: undefined,
+      };
+      // Set again, so the key counts as the latest used.
+      entries.delete(key);
+      entries.set(key, entry);
+      entry.listeners.add(listener);
+      if (entry.loaded.value === undefined) void load(entry);
+      return () => {
+        entry.listeners.delete(listener);
+        if (entry.listeners.size > 0) return;
+        clearTimeout(entry.timer);
+        // A view that moves to another place in the page subscribes again in the same turn.
+        queueMicrotask(trim);
+      };
+    },
+    retry: (input: Input) => {
+      const entry = entries.get(options.keyOf(input));
+      if (entry) void load(entry);
+    },
+    /** Asks again for what is on screen and did not load, as after a reconnect. */
+    retryFailed: () => {
+      for (const entry of entries.values())
+        if (entry.loaded.failed && entry.listeners.size > 0) void load(entry);
+    },
+  };
+}

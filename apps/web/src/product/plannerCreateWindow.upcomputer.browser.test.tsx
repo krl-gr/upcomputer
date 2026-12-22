@@ -12,8 +12,13 @@ import { render } from "../../test/render";
 
 const windows = windowStoreFor("planner-create-window-test");
 
-// A create window reads only the window store and the projects until Create is pressed.
-const planner = { windows, projects: [], projectById: new Map() } as never;
+// A create window reads only the window store, the projects and the computer until Create is pressed.
+const planner = {
+  windows,
+  environmentId: "environment-1",
+  projects: [],
+  projectById: new Map(),
+} as never;
 
 function Planner() {
   const open = usePlannerWindows(windows);

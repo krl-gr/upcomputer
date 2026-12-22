@@ -385,6 +385,7 @@ function DetailSourceThreadRow(props: {
  * The edit stays shown until the saved (or an agent's newer) text arrives.
  */
 function DetailDescriptionEditor(props: {
+  readonly environmentId: EnvironmentId;
   readonly value: string;
   readonly disabled: boolean;
   readonly onReady?: (() => void) | undefined;
@@ -399,6 +400,7 @@ function DetailDescriptionEditor(props: {
   });
   return (
     <LazyMarkdownEditor
+      environmentId={props.environmentId}
       value={text ?? props.value}
       disabled={props.disabled}
       placeholder={gt`Description…`}
@@ -419,6 +421,7 @@ function DetailDescriptionEditor(props: {
 }
 
 function TaskDescriptionSection(props: {
+  readonly environmentId: EnvironmentId;
   readonly title: string;
   readonly defaultOpen: boolean;
   readonly text: string | null;
@@ -454,6 +457,7 @@ function TaskDescriptionSection(props: {
         <p className="px-3 py-1.5 text-sm text-muted-foreground">{gt`Loading task…`}</p>
       ) : props.canEdit ? (
         <DetailDescriptionEditor
+          environmentId={props.environmentId}
           value={props.text}
           disabled={props.disabled}
           onReady={startedCollapsed ? () => setEditorReady(true) : undefined}
@@ -1469,6 +1473,7 @@ export function TasksView(props: TasksViewProps) {
               {/* Opens once the text arrives, collapsed when the task has output, as before. */}
               <TaskDescriptionSection
                 key={`${taskKey(selectedTask)}:description:${selectedTaskText === null ? "loading" : "loaded"}`}
+                environmentId={selectedTask.environmentId}
                 title={gt`Description`}
                 defaultOpen={selectedTaskText !== null && !hasSelectedTaskOutput}
                 text={selectedTaskText === null ? null : selectedTaskText.description}

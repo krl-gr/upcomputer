@@ -1,4 +1,5 @@
 import {
+  ARTIFACTS_RPC_METHODS,
   TASK_AGENTS_RPC_METHODS,
   BOTS_RPC_METHODS,
   TASK_AUTOMATIONS_RPC_METHODS,
@@ -6,7 +7,12 @@ import {
 } from "@t3tools/tasks-contracts/v1";
 import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
-import { createTaskChangeSubscription, type SubscribeTaskChanges } from "./taskChanges.ts";
+import {
+  createArtifactChangeSubscription,
+  createTaskChangeSubscription,
+  type SubscribeArtifactChanges,
+  type SubscribeTaskChanges,
+} from "./taskChanges.ts";
 
 import { TasksWebCapabilityUnavailableError, type TasksWebAccess } from "./capabilityGate.ts";
 import type { TasksWsRpcProtocolClient } from "./tasksRpcGroup.ts";
@@ -28,6 +34,17 @@ type RpcUnaryMethod<Tag extends RpcTag> =
     : never;
 
 export interface TasksWebRpcClient {
+  readonly artifacts: {
+    readonly list: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.list>;
+    readonly getVersion: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.getVersion>;
+    readonly listVersions: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.listVersions>;
+    readonly restoreVersion: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.restoreVersion>;
+    readonly updateState: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.updateState>;
+    readonly setArchived: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.setArchived>;
+    readonly thumbnail: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.thumbnail>;
+    readonly asset: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.asset>;
+    readonly subscribe: SubscribeArtifactChanges;
+  };
   readonly bots: {
     readonly extract: RpcUnaryMethod<typeof BOTS_RPC_METHODS.extract>;
     readonly list: RpcUnaryMethod<typeof BOTS_RPC_METHODS.list>;
@@ -151,13 +168,17 @@ export function createTasksWebRpcClient(
     );
   };
 
-  const subscribe = createTaskChangeSubscription((signal, listener) => {
-    if (!options.getAccess().canReadTasks)
+  /** Runs a change stream of the environment until `signal` aborts. */
+  const listen = <Event, E>(
+    operation: string,
+    signal: AbortSignal,
+    open: (client: TasksWsRpcProtocolClient) => Stream.Stream<Event, E>,
+    listener: (event: Event) => void,
+  ) => {
+    const access = options.getAccess();
+    if (!access.canReadTasks)
       return Promise.reject(
-        new TasksWebCapabilityUnavailableError({
-          operation: "tasks.subscribe",
-          reason: options.getAccess().reason,
-        }),
+        new TasksWebCapabilityUnavailableError({ operation, reason: access.reason }),
       );
     return requestRpc((client) => {
       const aborted = Effect.callback<void>((resume) => {
@@ -166,14 +187,68 @@ export function createTasksWebRpcClient(
         else signal.addEventListener("abort", stop, { once: true });
         return Effect.sync(() => signal.removeEventListener("abort", stop));
       });
-      return client[TASKS_RPC_METHODS.subscribe]({}).pipe(
+      return open(client).pipe(
         Stream.runForEach((event) => Effect.sync(() => listener(event))),
         Effect.raceFirst(aborted),
       );
     });
-  });
+  };
+  const subscribe = createTaskChangeSubscription((signal, listener) =>
+    listen(
+      "tasks.subscribe",
+      signal,
+      (client) => client[TASKS_RPC_METHODS.subscribe]({}),
+      listener,
+    ),
+  );
+  const subscribeArtifacts = createArtifactChangeSubscription((signal, listener) =>
+    listen(
+      "artifacts.subscribe",
+      signal,
+      (client) => client[ARTIFACTS_RPC_METHODS.subscribe]({}),
+      listener,
+    ),
+  );
 
   return {
+    artifacts: {
+      list: (input) => request("artifacts.list", "canReadTasks", ARTIFACTS_RPC_METHODS.list, input),
+      getVersion: (input) =>
+        request("artifacts.getVersion", "canReadTasks", ARTIFACTS_RPC_METHODS.getVersion, input),
+      listVersions: (input) =>
+        request(
+          "artifacts.listVersions",
+          "canReadTasks",
+          ARTIFACTS_RPC_METHODS.listVersions,
+          input,
+        ),
+      restoreVersion: (input) =>
+        request(
+          "artifacts.restoreVersion",
+          "canMutateTasks",
+          ARTIFACTS_RPC_METHODS.restoreVersion,
+          input,
+        ),
+      updateState: (input) =>
+        request(
+          "artifacts.updateState",
+          "canMutateTasks",
+          ARTIFACTS_RPC_METHODS.updateState,
+          input,
+        ),
+      setArchived: (input) =>
+        request(
+          "artifacts.setArchived",
+          "canMutateTasks",
+          ARTIFACTS_RPC_METHODS.setArchived,
+          input,
+        ),
+      thumbnail: (input) =>
+        request("artifacts.thumbnail", "canReadTasks", ARTIFACTS_RPC_METHODS.thumbnail, input),
+      asset: (input) =>
+        request("artifacts.asset", "canReadTasks", ARTIFACTS_RPC_METHODS.asset, input),
+      subscribe: subscribeArtifacts,
+    },
     bots: {
       extract: (input) =>
         request("bots.extract", "canMutateAgents", BOTS_RPC_METHODS.extract, input),

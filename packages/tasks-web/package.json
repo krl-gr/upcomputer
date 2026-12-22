@@ -23,13 +23,13 @@
       "types": "./src/artifacts/feature.tsx",
       "import": "./src/artifacts/feature.tsx"
     },
+    "./artifactFrame": {
+      "types": "./src/artifacts/ui/ArtifactFrame.tsx",
+      "import": "./src/artifacts/ui/ArtifactFrame.tsx"
+    },
     "./artifactLink": {
       "types": "./src/artifacts/ui/ArtifactLinkChip.tsx",
       "import": "./src/artifacts/ui/ArtifactLinkChip.tsx"
-    },
-    "./artifactHref": {
-      "types": "./src/artifacts/model.ts",
-      "import": "./src/artifacts/model.ts"
     },
     "./bots": {
       "types": "./src/bots/Bots.tsx",

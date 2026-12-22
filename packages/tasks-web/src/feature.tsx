@@ -23,7 +23,7 @@ import {
 } from "../../../apps/web/src/product/WebFeature.ts";
 import { TasksWebRpcGroup } from "@t3tools/tasks-client/rpc";
 import { RememberedBotChatsHold } from "./bots/rememberedBotChats.ts";
-import { subscribeTaskTabTitles, TASK_TAB_FAMILY, taskTabTitle } from "./ui/taskTabTitles.ts";
+import { TASK_TAB_FAMILY, taskTabTitles } from "./ui/taskTabTitles.ts";
 
 const LazyNavigationRunCounts = lazy(() =>
   import("./ui/TaskNavigationRunCounts.tsx").then((module) => ({
@@ -246,8 +246,8 @@ export const TASKS_WEB_FEATURE = defineExperimentalWebFeature({
     {
       id: TASK_TAB_FAMILY,
       label: msg("Task"),
-      title: taskTabTitle,
-      subscribeTitles: subscribeTaskTabTitles,
+      title: taskTabTitles.read,
+      subscribeTitles: taskTabTitles.subscribe,
       icon: SquareCheckIcon,
       load: () =>
         import("./ui/TasksPanel.tsx").then((module) => ({ default: module.TaskTabPanel })),

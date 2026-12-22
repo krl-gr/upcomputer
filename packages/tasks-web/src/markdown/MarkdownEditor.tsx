@@ -1,9 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import type { EnvironmentId } from "@t3tools/contracts";
 import { useGT, useMessages } from "gt-react";
 
 import { readLocalApi } from "../../../../apps/web/src/localApi.ts";
 import { cn } from "../../../../apps/web/src/lib/utils.ts";
+import { EditorArtifactLinks } from "../artifacts/ui/EditorArtifactLinks.tsx";
 import { configureBlockHandle } from "./markdownBlockHandle.tsx";
 import {
   applySlashCommand,
@@ -27,6 +29,8 @@ export interface MarkdownEditorProps {
   readonly disabled?: boolean;
   readonly autoFocus?: boolean;
   readonly className?: string;
+  /** Where the text's artifact links live. Without it they are plain text links that open nothing. */
+  readonly environmentId?: EnvironmentId | undefined;
 }
 
 interface OpenMenu {
@@ -151,7 +155,9 @@ export default function MarkdownEditor(props: MarkdownEditorProps) {
 
   return (
     <div className={cn("markdown-editor", props.className)}>
-      <div ref={rootRef} />
+      <EditorArtifactLinks environmentId={props.environmentId}>
+        <div ref={rootRef} />
+      </EditorArtifactLinks>
       {menu && items.length > 0
         ? createPortal(
             <div

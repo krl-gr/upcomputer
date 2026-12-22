@@ -10,7 +10,7 @@ import {
 } from "../../../../apps/web/src/rightPanelStore.ts";
 import { resolveThreadRouteTarget } from "../../../../apps/web/src/threadRoutes.ts";
 import { taskKey } from "./shared.ts";
-import { rememberTaskTabTitle, TASK_TAB_FAMILY } from "./taskTabTitles.ts";
+import { TASK_TAB_FAMILY, taskTabTitles } from "./taskTabTitles.ts";
 
 export interface TaskTabTarget {
   readonly key: string;
@@ -21,7 +21,7 @@ const taskTabSurface = (key: string) => `${TASK_TAB_FAMILY}:${key}`;
 
 /** Opens a task as a side-panel tab of its own and shows it. A task that has a tab keeps it. */
 export function openTaskTab(panelRef: ScopedThreadRef, task: TaskTabTarget) {
-  if (task.title !== undefined) rememberTaskTabTitle(task.key, task.title);
+  if (task.title !== undefined) taskTabTitles.remember(task.key, task.title);
   useRightPanelStore.getState().openFeature(panelRef, taskTabSurface(task.key));
 }
 

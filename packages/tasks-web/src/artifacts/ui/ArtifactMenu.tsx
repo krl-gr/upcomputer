@@ -4,7 +4,6 @@ import {
   ArchiveRestoreIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  Columns2Icon,
   EllipsisIcon,
   EyeIcon,
   HistoryIcon,
@@ -28,10 +27,10 @@ import {
 import { cn } from "../../../../../apps/web/src/lib/utils.ts";
 import { formatRelativeTimeLabel } from "../../../../../apps/web/src/timestampFormat.ts";
 import { ProjectTile } from "../../ui/AgentTaskCard.tsx";
-import { type Artifact, type ArtifactVersion, currentVersion } from "../model.ts";
-import { ArtifactAuthor, ArtifactUpdating } from "./ArtifactAuthor.tsx";
+import type { ScopedArtifact } from "../artifactData.ts";
+import { useArtifactProject } from "../artifactLists.ts";
+import { ArtifactAuthor } from "./ArtifactAuthor.tsx";
 import { ArtifactTags } from "./ArtifactRow.tsx";
-import { useArtifactProject } from "./useArtifactList.ts";
 import { type VersionActions, VersionList } from "./VersionHistory.tsx";
 
 export type ArtifactView = "preview" | "data";
@@ -65,27 +64,28 @@ const Separator = () => <div role="separator" className="mx-2 my-1 h-px bg-borde
 /** Everything about the artifact on screen, behind the viewer's one floating button. */
 export function ArtifactMenu(
   props: VersionActions & {
-    readonly artifact: Artifact;
-    readonly version: ArtifactVersion;
+    readonly artifact: ScopedArtifact;
+    /** The number of the version on screen, and who made it. */
+    readonly shown: number;
+    readonly change: Pick<ScopedArtifact["lastChange"], "author" | "createdAt">;
     readonly page: ArtifactMenuPage;
     readonly onPageChange: (page: ArtifactMenuPage) => void;
-    readonly view: ArtifactView;
+    /** Null while the version has no data to show. */
+    readonly view: ArtifactView | null;
     readonly onViewChange: (view: ArtifactView) => void;
     /** Missing where notes have nowhere to go: a text document, or a page with no chat beside it. */
-    readonly onAnnotate?: (() => void) | undefined;
+    readonly onAnnotate: (() => void) | null;
     readonly onCopyLink: () => void;
-    readonly onOpenChat: () => void;
+    /** Missing for an artifact without a chat, and beside that chat. */
+    readonly onOpenChat: (() => void) | null;
     readonly onArchive: () => void;
-    /** Option D2 B only: opens the history drawer in place of the list in this menu. */
-    readonly onOpenDrawer?: (() => void) | undefined;
   },
 ) {
   const gt = useGT();
   const m = useMessages();
-  const { artifact, version, page } = props;
-  const latest = currentVersion(artifact).number;
-  const old = version.number !== latest;
-  const project = useArtifactProject(artifact.projectName);
+  const { artifact, shown, change, page } = props;
+  const old = shown !== artifact.currentVersion;
+  const project = useArtifactProject(artifact);
   const close =
     <Args extends ReadonlyArray<unknown>>(run: (...args: Args) => void) =>
     (...args: Args) => {
@@ -98,57 +98,46 @@ export function ArtifactMenu(
       <div className="flex items-start gap-2.5 px-3 pt-3 pb-2.5" data-artifact-meta="">
         {/* The tile centres itself in a card's grid, here it belongs to the first line. */}
         <span className="shrink-0 self-start">
-          <ProjectTile project={project} name={artifact.projectName} />
+          <ProjectTile project={project} name={project?.name ?? null} />
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="line-clamp-2 text-sm leading-5 font-medium text-foreground">
             {artifact.title}
           </h2>
-          <p className="truncate text-xs leading-4 text-muted-foreground">{artifact.projectName}</p>
+          {project ? (
+            <p className="truncate text-xs leading-4 text-muted-foreground">{project.name}</p>
+          ) : null}
           <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5 text-xs leading-4 text-muted-foreground">
             <ArtifactTags tags={artifact.tags} />
-            {artifact.updating && !old ? (
-              <ArtifactUpdating name={artifact.updating.name} next={latest + 1} />
-            ) : (
-              <span className="flex min-w-0 items-center gap-1.5">
-                <ArtifactAuthor author={version.author} />
-                <span className="shrink-0">
-                  {formatRelativeTimeLabel(version.createdAt, undefined, m)}
-                </span>
+            <span className="flex min-w-0 items-center gap-1.5">
+              <ArtifactAuthor author={change.author} environmentId={artifact.environmentId} />
+              <span className="shrink-0">
+                {formatRelativeTimeLabel(change.createdAt, undefined, m)}
               </span>
-            )}
+            </span>
           </div>
         </div>
       </div>
       <div className="border-t border-border/60 p-1">
         <Row
           icon={<HistoryIcon />}
-          onClick={() => {
-            if (props.onOpenDrawer) close(props.onOpenDrawer)();
-            else props.onPageChange("versions");
-          }}
+          onClick={() => props.onPageChange("versions")}
           data-artifact-versions-row=""
         >
           <span className="flex-1">{gt`Versions`}</span>
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground tabular-nums">
-            v{version.number}
+            v{shown}
             {old ? null : <span>{gt`Latest`}</span>}
           </span>
           <ChevronRightIcon className="-ms-1" />
         </Row>
         {old ? (
-          <>
-            <Row
-              icon={<Columns2Icon />}
-              onClick={() => close(props.onCompare)(version.number, latest)}
-            >{gt`Compare with v${{ latest }}`}</Row>
-            <Row
-              icon={<RotateCcwIcon />}
-              onClick={() => close(props.onRestore)(version.number)}
-            >{gt`Restore v${{ version: version.number }}`}</Row>
-          </>
+          <Row
+            icon={<RotateCcwIcon />}
+            onClick={() => close(props.onRestore)(shown)}
+          >{gt`Restore v${{ version: shown }}`}</Row>
         ) : null}
-        {version.data === undefined ? null : (
+        {props.view === null ? null : (
           <div className="flex min-h-8 items-center gap-2 ps-2 pe-1 text-sm text-foreground">
             <EyeIcon aria-hidden className="size-4 shrink-0 text-muted-foreground opacity-80" />
             <span className="flex-1">{gt`View`}</span>
@@ -173,12 +162,14 @@ export function ArtifactMenu(
           >{gt`Annotate`}</Row>
         ) : null}
         <Row icon={<LinkIcon />} onClick={close(props.onCopyLink)}>
-          {old ? gt`Copy link to v${{ version: version.number }}` : gt`Copy link`}
+          {old ? gt`Copy link to v${{ version: shown }}` : gt`Copy link`}
         </Row>
-        <Row
-          icon={<MessageSquareIcon />}
-          onClick={close(props.onOpenChat)}
-        >{gt`Open source chat`}</Row>
+        {props.onOpenChat ? (
+          <Row
+            icon={<MessageSquareIcon />}
+            onClick={close(props.onOpenChat)}
+          >{gt`Open source chat`}</Row>
+        ) : null}
         <Separator />
         <Row
           icon={artifact.archivedAt === null ? <ArchiveIcon /> : <ArchiveRestoreIcon />}
@@ -202,23 +193,12 @@ export function ArtifactMenu(
           <ChevronLeftIcon />
         </Button>
         <span className="flex-1 text-sm font-medium text-foreground">{gt`Versions`}</span>
-        {latest > 1 ? (
-          <Button
-            variant="ghost"
-            size="xs"
-            onClick={() => close(props.onCompare)(old ? version.number : latest - 1, latest)}
-          >
-            <Columns2Icon />
-            {gt`Compare`}
-          </Button>
-        ) : null}
       </div>
       <div className="max-h-96 overflow-y-auto p-1">
         <VersionList
           artifact={artifact}
-          shown={version.number}
+          shown={shown}
           onShow={close(props.onShow)}
-          onCompare={close(props.onCompare)}
           onRestore={close(props.onRestore)}
         />
       </div>

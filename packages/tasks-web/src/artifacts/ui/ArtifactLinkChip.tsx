@@ -1,4 +1,11 @@
+import type { ReactNode } from "react";
+import type { EnvironmentId } from "@t3tools/contracts";
 import { Link } from "@tanstack/react-router";
+import {
+  type ArtifactLink,
+  artifactMarkdownLink,
+  type ArtifactVersionInfo,
+} from "@t3tools/tasks-contracts/v1";
 import { useGT, useMessages } from "gt-react";
 
 import {
@@ -11,43 +18,32 @@ import {
 } from "../../../../../apps/web/src/components/ThreadHoverCard.tsx";
 import { Tooltip, TooltipTrigger } from "../../../../../apps/web/src/components/ui/tooltip.tsx";
 import { formatRelativeTimeLabel } from "../../../../../apps/web/src/timestampFormat.ts";
-import { type Artifact, type ArtifactLink, currentVersion, versionOf } from "../model.ts";
-import { useArtifact, variants } from "../prototype/store.ts";
-import { ArtifactAuthor, ArtifactUpdating } from "./ArtifactAuthor.tsx";
-import { ArtifactKindIcon, ArtifactTags, ArtifactVersionBadge } from "./ArtifactRow.tsx";
+import { type ScopedArtifact, useArtifact, useArtifactHistory } from "../artifactData.ts";
+import { ArtifactAuthor } from "./ArtifactAuthor.tsx";
+import { ArtifactKindIcon, ArtifactTags } from "./ArtifactRow.tsx";
 import { useOpenArtifact } from "./openArtifact.ts";
 
-/** An artifact link in a reply, a task or a note. `alone` means nothing else is on its line. */
+/** An artifact link in a reply, a task or a note: its current title, and a card on hover. */
 export function ArtifactMarkdownLink(props: {
-  readonly link: ArtifactLink;
-  readonly label: string;
-  readonly alone: boolean;
-}) {
-  const artifact = useArtifact(props.link.id);
-  if (artifact && props.alone && variants.link === "card") {
-    return <ArtifactLinkCard artifact={artifact} link={props.link} />;
-  }
-  return <ArtifactLinkChip {...props} artifact={artifact} />;
-}
-
-function ArtifactLinkChip(props: {
-  readonly artifact: Artifact | undefined;
+  readonly environmentId: EnvironmentId;
   readonly link: ArtifactLink;
   readonly label: string;
 }) {
   const gt = useGT();
-  const m = useMessages();
   const { linkProps } = useOpenArtifact();
-  const { artifact, link } = props;
+  const { environmentId, link } = props;
+  const { artifact, list } = useArtifact({ environmentId, id: link.id });
   const title = artifact?.title ?? props.label;
+  const missing = artifact === undefined && list.loaded && !list.failed;
   const chip = (
     <ContextChip
       kind="thread"
-      {...(artifact ? {} : { state: "unresolved" as const })}
-      render={<Link {...linkProps(link)} draggable={false} />}
+      {...(missing ? { state: "unresolved" as const } : {})}
+      render={<Link {...linkProps({ environmentId, ...link })} draggable={false} />}
       aria-label={gt`Artifact, ${{ title }}`}
       className="no-underline"
       data-artifact-chip={link.id}
+      data-markdown-copy={artifactMarkdownLink(link, title)}
     >
       <ArtifactKindIcon kind={artifact?.kind} />
       <ContextChipLabel>{title}</ContextChipLabel>
@@ -57,66 +53,69 @@ function ArtifactLinkChip(props: {
     </ContextChip>
   );
   if (!artifact) return chip;
-  const version = versionOf(artifact, link.version);
   return (
     <Tooltip>
       <TooltipTrigger render={chip} />
       <ThreadHoverCardPopup side="top">
-        <ThreadHoverCard title={artifact.title}>
-          <div className="flex items-center gap-1.5">
-            <span className="tabular-nums">v{version.number}</span>
-            {version.number === currentVersion(artifact).number ? <span>{gt`Latest`}</span> : null}
-            <ArtifactTags tags={artifact.tags} />
-          </div>
-          <div className="text-foreground/75">{version.summary}</div>
-          <div className="flex items-center gap-1.5">
-            <ArtifactAuthor author={version.author} size={12} />
-            <span>{formatRelativeTimeLabel(version.createdAt, undefined, m)}</span>
-          </div>
-        </ThreadHoverCard>
+        <ArtifactHoverCard artifact={artifact} version={link.version} />
       </ThreadHoverCardPopup>
     </Tooltip>
   );
 }
 
-/** Option D3 B: a card in place of a link that stands alone on its line. */
-function ArtifactLinkCard(props: { readonly artifact: Artifact; readonly link: ArtifactLink }) {
+/** The version a link opens: its number, tags, last change and author. */
+export function ArtifactHoverCard(props: {
+  readonly artifact: ScopedArtifact;
+  readonly version: number | null;
+}) {
+  const { artifact, version } = props;
+  if (version === null || version === artifact.currentVersion) {
+    return (
+      <Card artifact={artifact} version={artifact.currentVersion} change={artifact.lastChange} />
+    );
+  }
+  return <PinnedHoverCard artifact={artifact} version={version} />;
+}
+
+function PinnedHoverCard(props: { readonly artifact: ScopedArtifact; readonly version: number }) {
+  const { artifact, version } = props;
+  const history = useArtifactHistory({
+    environmentId: artifact.environmentId,
+    id: artifact.id,
+    version: artifact.currentVersion,
+  });
+  const change = history?.value?.find((entry) => entry.version === version);
+  return <Card artifact={artifact} version={version} change={change} />;
+}
+
+function Card(props: {
+  readonly artifact: ScopedArtifact;
+  readonly version: number;
+  readonly change: Pick<ArtifactVersionInfo, "author" | "summary" | "createdAt"> | undefined;
+}): ReactNode {
+  const gt = useGT();
   const m = useMessages();
-  const { linkProps } = useOpenArtifact();
-  const { artifact, link } = props;
-  const version = versionOf(artifact, link.version);
+  const { artifact, change } = props;
   return (
-    <Link
-      {...linkProps(link)}
-      draggable={false}
-      className="my-1 flex w-full max-w-md items-center gap-2.5 rounded-xl border border-border px-3 py-2.5 text-foreground no-underline transition-colors hover:bg-accent/60"
-      data-artifact-card={link.id}
-    >
-      <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-foreground/6 text-muted-foreground">
-        <ArtifactKindIcon kind={artifact.kind} className="size-4" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm leading-5 font-medium text-foreground">
-          {artifact.title}
-        </span>
-        <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs leading-4 text-muted-foreground">
-          {artifact.updating && link.version === null ? (
-            <ArtifactUpdating name={artifact.updating.name} next={version.number + 1} />
-          ) : (
-            <>
-              <ArtifactTags tags={artifact.tags} />
-              <span className="truncate">
-                {formatRelativeTimeLabel(version.createdAt, undefined, m)}
-              </span>
-            </>
-          )}
-        </span>
-      </span>
-      {link.version === null ? (
-        <ArtifactVersionBadge artifact={artifact} />
-      ) : (
-        <span className="text-xs text-muted-foreground tabular-nums">v{link.version}</span>
-      )}
-    </Link>
+    <ThreadHoverCard title={artifact.title}>
+      <div className="flex items-center gap-1.5">
+        <span className="tabular-nums">v{props.version}</span>
+        {props.version === artifact.currentVersion ? <span>{gt`Latest`}</span> : null}
+        <ArtifactTags tags={artifact.tags} />
+      </div>
+      {change ? (
+        <>
+          {change.summary ? <div className="text-foreground/75">{change.summary}</div> : null}
+          <div className="flex items-center gap-1.5">
+            <ArtifactAuthor
+              author={change.author}
+              environmentId={artifact.environmentId}
+              size={12}
+            />
+            <span>{formatRelativeTimeLabel(change.createdAt, undefined, m)}</span>
+          </div>
+        </>
+      ) : null}
+    </ThreadHoverCard>
   );
 }

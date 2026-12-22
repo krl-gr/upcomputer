@@ -1,0 +1,308 @@
+import "~/index.css";
+
+import { ThreadId } from "@t3tools/contracts";
+import type { ArtifactId } from "@t3tools/tasks-contracts/v1";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  Outlet,
+  RouterProvider,
+} from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { describe, expect, it, vi } from "vite-plus/test";
+import { page, userEvent } from "vite-plus/test/browser";
+
+import { ArtifactAutoOpen } from "../../../../packages/tasks-web/src/artifacts/ui/ArtifactAutoOpen";
+import ArtifactsPanel, {
+  ArtifactTabPanel,
+} from "../../../../packages/tasks-web/src/artifacts/ui/ArtifactsPanel";
+import MarkdownEditor from "../../../../packages/tasks-web/src/markdown/MarkdownEditor";
+import { installFakeArtifactServer } from "../../test/fakeArtifactServer";
+import { ENVIRONMENT_ID, installFakeEnvironment } from "../../test/fakeEnvironment";
+import { render } from "../../test/render";
+import ChatMarkdown from "../components/ChatMarkdown";
+import { selectThreadRightPanelState, useRightPanelStore } from "../rightPanelStore";
+
+const environmentId = ENVIRONMENT_ID;
+
+/** The chat on screen, with a panel that no other test touched. */
+function chat(name: string) {
+  const threadId = ThreadId.make(name);
+  const ref = { environmentId, threadId };
+  return {
+    threadId,
+    ref,
+    panel: () => {
+      const state = selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, ref);
+      return {
+        isOpen: state.isOpen,
+        active: state.activeSurfaceId,
+        tabs: state.surfaces.map((surface) => surface.id),
+      };
+    },
+    [Symbol.dispose]: () => useRightPanelStore.getState().removeThread(ref),
+  };
+}
+
+const tabOf = (id: string) => `feature:artifacts.artifact:${environmentId}:${id}`;
+
+/** Renders on the chat's own route, which is how the app knows the chat on screen. */
+async function renderInChat(threadId: ThreadId, ui: ReactNode) {
+  const root = createRootRoute({ component: Outlet });
+  const router = createRouter({
+    routeTree: root.addChildren([
+      createRoute({
+        getParentRoute: () => root,
+        path: "/$environmentId/$threadId",
+        component: () => ui,
+      }),
+    ]),
+    history: createMemoryHistory({ initialEntries: [`/${environmentId}/${threadId}`] }),
+  });
+  return render(<RouterProvider router={router as never} />, { router: false });
+}
+
+/** Wide enough for a panel beside the chat, unless the test says otherwise. */
+async function viewport(width: number, height = 800) {
+  const before = { width: window.innerWidth, height: window.innerHeight };
+  await page.viewport(width, height);
+  return { [Symbol.asyncDispose]: () => page.viewport(before.width, before.height) };
+}
+
+const panelProps = (threadId: ThreadId) => ({ environmentId, threadId, projectId: null });
+
+const Viewer = (props: { readonly threadId: ThreadId; readonly id: ArtifactId }) => (
+  <div className="flex" style={{ width: 520, height: 600 }}>
+    <ArtifactTabPanel {...panelProps(props.threadId)} instanceId={`${environmentId}:${props.id}`} />
+  </div>
+);
+
+describe("the Artifacts list", () => {
+  it("opens as Thumbnails without running a page, and remembers List", async () => {
+    using _storage = {
+      [Symbol.dispose]: () => localStorage.removeItem("upcomputer:artifacts:view"),
+    };
+    using _environment = installFakeEnvironment([]);
+    using server = installFakeArtifactServer();
+    using beside = chat("list-chat");
+    server.create({
+      id: "metrics",
+      title: "Weekly metrics",
+      content: "<p>42</p>",
+      tags: ["growth"],
+    });
+    server.create({
+      id: "notes",
+      title: "Launch notes",
+      kind: "markdown",
+      content: "- **One** thing",
+    });
+    const panel = (
+      <div className="flex" style={{ width: 520, height: 600 }}>
+        <ArtifactsPanel {...panelProps(beside.threadId)} />
+      </div>
+    );
+    await using screen = await render(panel);
+
+    const tile = (id: string) => screen.container.querySelector(`[data-artifact-tile="${id}"]`);
+    await expect.poll(() => tile("metrics")?.querySelector("img")?.src).toMatch(/^data:image\/png/);
+    await expect.poll(() => tile("notes")?.querySelector("strong")?.textContent).toBe("One");
+    expect(screen.container.querySelector("iframe")).toBeNull();
+
+    await userEvent.click(screen.getByRole("button", { name: "View and filters" }));
+    await expect
+      .element(page.getByRole("button", { name: "Thumbnails" }))
+      .toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(page.getByRole("button", { name: "List" }));
+    await expect
+      .poll(() => screen.container.querySelectorAll("[data-artifact-row]").length)
+      .toBe(2);
+    expect(tile("metrics")).toBeNull();
+
+    await screen.unmount();
+    await using again = await render(panel);
+    await expect.poll(() => again.container.querySelectorAll("[data-artifact-row]").length).toBe(2);
+    await userEvent.click(again.getByRole("button", { name: "Weekly metrics" }));
+    expect(beside.panel()).toEqual({
+      isOpen: true,
+      active: tabOf("metrics"),
+      tabs: [tabOf("metrics")],
+    });
+  });
+});
+
+describe("the viewer", () => {
+  it("shows an older version, goes back to the latest, and restores", async () => {
+    using server = installFakeArtifactServer();
+    using beside = chat("versions-chat");
+    const id = server.create({ id: "versions", title: "Funnel", content: "<p>one</p>" });
+    server.update(id, { content: "<p>two</p>", summary: "Second week" });
+    await using screen = await render(<Viewer threadId={beside.threadId} id={id} />);
+    const menu = screen.getByRole("button", { name: "Artifact menu" });
+    const pill = () => screen.container.querySelector("[data-artifact-pill]")?.textContent;
+    const versionRow = (version: number) =>
+      page.elementLocator(document.querySelector(`[data-artifact-version="${version}"] button`)!);
+
+    await expect.element(screen.getByTitle("Funnel v2")).toBeVisible();
+    // Nothing but the page and its one button.
+    expect(screen.container.querySelectorAll("button")).toHaveLength(1);
+    expect(pill()).toBeUndefined();
+
+    await userEvent.click(menu);
+    await userEvent.click(page.getByRole("button", { name: /^Versions/ }));
+    await expect.element(page.getByText("Second week")).toBeVisible();
+    await userEvent.click(versionRow(1));
+    await expect.element(screen.getByTitle("Funnel v1")).toBeVisible();
+    expect(pill()).toBe("v1·Back to latest");
+    await userEvent.click(screen.getByRole("button", { name: "Back to latest" }));
+    await expect.element(screen.getByTitle("Funnel v2")).toBeVisible();
+    expect(pill()).toBeUndefined();
+
+    await userEvent.click(menu);
+    await userEvent.click(page.getByRole("button", { name: /^Versions/ }));
+    await userEvent.click(versionRow(1));
+    await expect.element(screen.getByTitle("Funnel v1")).toBeVisible();
+    await userEvent.click(menu);
+    await userEvent.click(page.getByRole("button", { name: "Restore v1" }));
+    await expect.element(screen.getByTitle("Funnel v3")).toBeVisible();
+    expect(pill()).toBeUndefined();
+    expect(server.versions(id).at(-1)).toMatchObject({
+      content: "<p>one</p>",
+      summary: "Restored v1",
+    });
+  });
+
+  it("follows a bot's update, and keeps what the person did in the page", async () => {
+    using server = installFakeArtifactServer();
+    using beside = chat("update-chat");
+    const id = server.create({
+      id: "live",
+      title: "Budget",
+      content: `<script>
+        addEventListener("load", () => {
+          if (upArtifact.getState().range) return;
+          upArtifact.setState({ range: "week" });
+        });
+      </script>`,
+      data: '{"total":1}',
+    });
+    await using screen = await render(<Viewer threadId={beside.threadId} id={id} />);
+    await expect.element(screen.getByTitle("Budget v1")).toBeVisible();
+    await expect.poll(() => server.versions(id)[0]?.state).toBe('{"range":"week"}');
+
+    server.update(id, { data: '{"total":2}', summary: "New total" });
+    await expect.element(screen.getByTitle("Budget v2")).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Artifact menu" }));
+    await userEvent.click(page.getByRole("button", { name: "Data", exact: true }));
+    await expect.element(screen.getByText('"total": 2')).toBeVisible();
+    expect(server.versions(id)[1]?.state).toBe('{"range":"week"}');
+  });
+});
+
+describe("artifact links", () => {
+  it("name the artifact in a reply, preview it on hover, and open the version they pin", async () => {
+    await using _viewport = await viewport(1400);
+    using server = installFakeArtifactServer();
+    using onScreen = chat("link-chat");
+    const id = server.create({
+      id: "linked",
+      title: "Cohorts",
+      content: "<p>one</p>",
+      tags: ["growth"],
+    });
+    server.update(id, { content: "<p>two</p>", summary: "Second week" });
+    await using screen = await renderInChat(
+      onScreen.threadId,
+      <ChatMarkdown
+        cwd={undefined}
+        environmentId={environmentId}
+        text={`See [the old title](artifact://${id}) and [the first one](artifact://${id}@v1).`}
+      />,
+    );
+    const links = screen.getByRole("link", { name: "Artifact, Cohorts" });
+    await expect.element(links.nth(1)).toHaveTextContent("Cohortsv1");
+    await expect.element(links.nth(0)).not.toHaveTextContent("v");
+
+    await userEvent.hover(links.nth(0));
+    await expect.element(page.getByText("Second week")).toBeVisible();
+    await expect.element(page.getByText("growth")).toBeVisible();
+
+    await userEvent.click(links.nth(1));
+    expect(onScreen.panel()).toEqual({ isOpen: true, active: tabOf(id), tabs: [tabOf(id)] });
+    await using viewer = await render(<Viewer threadId={onScreen.threadId} id={id} />);
+    await expect.element(viewer.getByTitle("Cohorts v1")).toBeVisible();
+
+    // The other link follows the latest, in the same tab.
+    await userEvent.click(links.nth(0));
+    await expect.element(viewer.getByTitle("Cohorts v2")).toBeVisible();
+    expect(onScreen.panel().tabs).toEqual([tabOf(id)]);
+  });
+
+  it("open from a task's description too", async () => {
+    await using _viewport = await viewport(1400);
+    using server = installFakeArtifactServer();
+    using onScreen = chat("description-chat");
+    const id = server.create({ id: "described", title: "Roadmap", content: "<p>one</p>" });
+    await using screen = await renderInChat(
+      onScreen.threadId,
+      <MarkdownEditor
+        value={`Based on [the roadmap](artifact://${id}).`}
+        onChange={() => {}}
+        ariaLabel="Description"
+        environmentId={environmentId}
+      />,
+    );
+    const link = screen.getByText("the roadmap");
+    await userEvent.hover(link);
+    await expect.element(page.getByText("First version")).toBeVisible();
+    await userEvent.click(link);
+    await expect
+      .poll(onScreen.panel)
+      .toEqual({ isOpen: true, active: tabOf(id), tabs: [tabOf(id)] });
+  });
+});
+
+describe("a new artifact", () => {
+  it("opens beside the chat it was made in, once, and never takes over an open tab", async () => {
+    await using _viewport = await viewport(1400);
+    using server = installFakeArtifactServer();
+    using onScreen = chat("auto-chat");
+    using other = chat("other-chat");
+    await using _screen = await renderInChat(onScreen.threadId, <ArtifactAutoOpen />);
+    await vi.waitFor(() => expect(server.watched()).toBe(true));
+
+    server.create({ id: "elsewhere", title: "Elsewhere", threadId: other.threadId });
+    const first = server.create({ id: "first", title: "First", threadId: onScreen.threadId });
+    await expect
+      .poll(onScreen.panel)
+      .toEqual({ isOpen: true, active: tabOf(first), tabs: [tabOf(first)] });
+    expect(other.panel().tabs).toEqual([]);
+
+    const second = server.create({ id: "second", title: "Second", threadId: onScreen.threadId });
+    await expect
+      .poll(onScreen.panel)
+      .toEqual({ isOpen: true, active: tabOf(first), tabs: [tabOf(first), tabOf(second)] });
+
+    // The person closed the panel: an update leaves it closed, a new artifact opens it again.
+    useRightPanelStore.getState().close(onScreen.ref);
+    server.update(first, { content: "<p>2</p>", summary: "Second" });
+    const third = server.create({ id: "third", title: "Third", threadId: other.threadId });
+    expect(third).toBe("third");
+    const fourth = server.create({ id: "fourth", title: "Fourth", threadId: onScreen.threadId });
+    await expect.poll(() => onScreen.panel().active).toBe(tabOf(fourth));
+    expect(onScreen.panel().isOpen).toBe(true);
+    expect(other.panel().tabs).toEqual([]);
+  });
+
+  it("stays a link where the panel would cover the chat", async () => {
+    await using _viewport = await viewport(800);
+    using server = installFakeArtifactServer();
+    using onScreen = chat("narrow-chat");
+    await using _screen = await renderInChat(onScreen.threadId, <ArtifactAutoOpen />);
+    server.create({ id: "narrow", title: "Narrow", threadId: onScreen.threadId });
+    expect(server.watched()).toBe(false);
+    expect(onScreen.panel()).toEqual({ isOpen: false, active: null, tabs: [] });
+  });
+});

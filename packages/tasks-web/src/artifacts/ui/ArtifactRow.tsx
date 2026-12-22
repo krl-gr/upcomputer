@@ -1,5 +1,6 @@
 import { FileTextIcon, ShapesIcon } from "lucide-react";
 import { useMessages } from "gt-react";
+import type { ArtifactKind } from "@t3tools/tasks-contracts/v1";
 
 import {
   Tooltip,
@@ -11,8 +12,8 @@ import { formatRelativeTimeLabel } from "../../../../../apps/web/src/timestampFo
 import { ROW_CLASS, ROW_HOVER_CLASS, ROW_TITLE_CLASS } from "../../planner/ui/rowShell.ts";
 import { ProjectTile } from "../../ui/AgentTaskCard.tsx";
 import type { TasksWebProject } from "../../ui/shared.ts";
-import { type Artifact, type ArtifactKind, currentVersion } from "../model.ts";
-import { ArtifactAuthor, ArtifactUpdating } from "./ArtifactAuthor.tsx";
+import type { ScopedArtifact } from "../artifactData.ts";
+import { ArtifactAuthor } from "./ArtifactAuthor.tsx";
 
 /** Tags as the task card draws them, two at most, the rest in the tooltip. */
 export function ArtifactTags(props: {
@@ -53,24 +54,24 @@ export function ArtifactKindIcon(props: {
 }
 
 /** `v7` with what the artifact is: an interactive page or a text document. */
-export function ArtifactVersionBadge(props: { readonly artifact: Artifact }) {
+export function ArtifactVersionBadge(props: { readonly artifact: ScopedArtifact }) {
   return (
     <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md border border-border px-1.5 text-xs text-muted-foreground tabular-nums">
       <ArtifactKindIcon kind={props.artifact.kind} className="size-3 opacity-80" />v
-      {currentVersion(props.artifact).number}
+      {props.artifact.currentVersion}
     </span>
   );
 }
 
 /** An artifact in the narrow list, on the task card's grid. */
 export function ArtifactRow(props: {
-  readonly artifact: Artifact;
+  readonly artifact: ScopedArtifact;
   readonly project: TasksWebProject | null;
   readonly onOpen: () => void;
 }) {
   const m = useMessages();
   const { artifact } = props;
-  const latest = currentVersion(artifact);
+  const { author, createdAt } = artifact.lastChange;
   return (
     <div
       className={cn(
@@ -81,7 +82,7 @@ export function ArtifactRow(props: {
       data-artifact-row={artifact.id}
       onClick={props.onOpen}
     >
-      <ProjectTile project={props.project} name={artifact.projectName} />
+      <ProjectTile project={props.project} name={props.project?.name ?? null} />
       <div className="min-w-0 self-center">
         <button
           type="button"
@@ -93,17 +94,9 @@ export function ArtifactRow(props: {
           <span className="line-clamp-2">{artifact.title}</span>
         </button>
         <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs leading-4 text-muted-foreground">
-          {artifact.updating ? (
-            <ArtifactUpdating name={artifact.updating.name} next={latest.number + 1} />
-          ) : (
-            <>
-              <ArtifactTags tags={artifact.tags} />
-              <ArtifactAuthor author={latest.author} />
-              <span className="shrink-0">
-                {formatRelativeTimeLabel(latest.createdAt, undefined, m)}
-              </span>
-            </>
-          )}
+          <ArtifactTags tags={artifact.tags} />
+          <ArtifactAuthor author={author} environmentId={artifact.environmentId} />
+          <span className="shrink-0">{formatRelativeTimeLabel(createdAt, undefined, m)}</span>
         </div>
       </div>
       <span className="self-center">

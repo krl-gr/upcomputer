@@ -95,3 +95,10 @@
   pointer-events: none;
   visibility: hidden;
 }
+
+/* An artifact link reads as the chip it is in a reply. */
+.markdown-editor a[href^="artifact:"] {
+  color: var(--context-chip-thread);
+  font-weight: 500;
+  text-decoration: none;
+}

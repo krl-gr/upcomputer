@@ -1,13 +1,13 @@
-import { useGT, useMessages } from "gt-react";
+import { useMessages } from "gt-react";
 
 import { cn } from "../../../../../apps/web/src/lib/utils.ts";
 import { formatRelativeTime } from "../../../../../apps/web/src/timestampFormat.ts";
-import { type Artifact, currentVersion } from "../model.ts";
+import type { ScopedArtifact } from "../artifactData.ts";
+import { artifactKey } from "../artifactTabs.ts";
 import { ArtifactThumbnail } from "./ArtifactThumbnail.tsx";
 
 /** A picture of the artifact, its title and its age. Everything else waits in the viewer's menu. */
-function ArtifactTile(props: { readonly artifact: Artifact; readonly onOpen: () => void }) {
-  const gt = useGT();
+function ArtifactTile(props: { readonly artifact: ScopedArtifact; readonly onOpen: () => void }) {
   const m = useMessages();
   const { artifact } = props;
   return (
@@ -28,15 +28,8 @@ function ArtifactTile(props: { readonly artifact: Artifact; readonly onOpen: () 
       <span className="mt-2.5 w-full truncate px-1 text-sm leading-5 font-medium text-foreground">
         {artifact.title}
       </span>
-      <span className="flex items-center gap-1.5 px-1 text-xs leading-4 text-muted-foreground">
-        {artifact.updating ? (
-          <>
-            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-primary" />
-            {gt`Updating…`}
-          </>
-        ) : (
-          formatRelativeTime(currentVersion(artifact).createdAt, undefined, m)?.value
-        )}
+      <span className="px-1 text-xs leading-4 text-muted-foreground">
+        {formatRelativeTime(artifact.lastChange.createdAt, undefined, m)?.value}
       </span>
     </button>
   );
@@ -44,8 +37,8 @@ function ArtifactTile(props: { readonly artifact: Artifact; readonly onOpen: () 
 
 /** As many columns as fit: one or two in the side panel, three or four on the page. */
 export function ArtifactGallery(props: {
-  readonly artifacts: ReadonlyArray<Artifact>;
-  readonly onOpen: (id: string) => void;
+  readonly artifacts: ReadonlyArray<ScopedArtifact>;
+  readonly onOpen: (artifact: ScopedArtifact) => void;
   readonly size: "panel" | "page";
 }) {
   return (
@@ -60,9 +53,9 @@ export function ArtifactGallery(props: {
     >
       {props.artifacts.map((artifact) => (
         <ArtifactTile
-          key={artifact.id}
+          key={artifactKey(artifact)}
           artifact={artifact}
-          onOpen={() => props.onOpen(artifact.id)}
+          onOpen={() => props.onOpen(artifact)}
         />
       ))}
     </div>
