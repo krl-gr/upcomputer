@@ -17,6 +17,7 @@ import {
   type MarkdownImageRenderer,
 } from "../../native/SelectableMarkdownText";
 import { useMarkdownImageSource } from "../../native/useMarkdownImageSource";
+import { useOpenArtifactLink } from "../artifacts/openArtifact";
 import { useMarkdownPreviewStyles } from "../files/FileMarkdownPreview";
 import { fileRoutePathSegments, resolveWorkspaceFilePath } from "../files/filePath";
 import {
@@ -79,6 +80,7 @@ export function TaskMarkdown(props: {
       />
     );
   };
+  const openArtifactLink = useOpenArtifactLink(props.environmentId, null);
   const openFile = (href: string) => {
     const preview = resolveMarkdownMediaPreview(href, context);
     if (preview && preview.kind !== "file" && preview.kind !== "video") {
@@ -103,7 +105,8 @@ export function TaskMarkdown(props: {
         markdown={props.markdown}
         fileEmbedLabel={(href) => markdownFileEmbedLabel(href, context, false)}
         onLinkPress={(href) => {
-          if (!openFile(href)) void tryOpenExternalUrl(href, "markdown-link");
+          if (!openArtifactLink(href) && !openFile(href))
+            void tryOpenExternalUrl(href, "markdown-link");
         }}
         renderImage={renderImage}
         resolveImageSource={resolveImageSource}

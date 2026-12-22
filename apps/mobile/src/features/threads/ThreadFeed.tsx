@@ -4,6 +4,7 @@ import { CollapsibleUserMessageBody } from "./CollapsibleUserMessageBody";
 import { msg, part, plural, T, useGT, useLocale, useMessages } from "gt-react-native";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { toServerClock } from "@t3tools/client-runtime/clock";
+import { useOpenArtifactLink } from "../artifacts/openArtifact";
 import { readAloudController } from "../read-aloud/playback";
 import { ReadAloudButton } from "../read-aloud/ReadAloudButton";
 import { ReadAloudMarkdownText } from "../read-aloud/ReadAloudMarkdownText";
@@ -3952,6 +3953,10 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
     };
     return lookup().catch(() => relativePath);
   };
+  const openArtifactLink = useOpenArtifactLink(
+    props.environmentId,
+    `${props.environmentId}:${props.threadId}`,
+  );
   const onMarkdownLinkPress = (
     href: string,
     imageEmbed = false,
@@ -3986,6 +3991,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
       navigation.navigate("WorkflowRun", workflowRun);
       return;
     }
+    if (openArtifactLink(href)) return;
     const media = resolveMarkdownMediaPreview(href, {
       environmentId: props.environmentId,
       threadId: props.threadId,

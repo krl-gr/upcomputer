@@ -47,9 +47,21 @@
       "types": "./src/taskHistory.ts",
       "import": "./src/taskHistory.ts"
     },
+    "./artifacts/artifactKeys": {
+      "types": "./src/artifacts/artifactKeys.ts",
+      "import": "./src/artifacts/artifactKeys.ts"
+    },
+    "./artifacts/artifactLists": {
+      "types": "./src/artifacts/artifactLists.ts",
+      "import": "./src/artifacts/artifactLists.ts"
+    },
     "./artifacts/artifactStore": {
       "types": "./src/artifacts/artifactStore.ts",
       "import": "./src/artifacts/artifactStore.ts"
+    },
+    "./artifacts/pageMessages": {
+      "types": "./src/artifacts/pageMessages.ts",
+      "import": "./src/artifacts/pageMessages.ts"
     },
     "./bots/botList": {
       "types": "./src/bots/botList.ts",

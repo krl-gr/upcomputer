@@ -82,7 +82,7 @@ export const make = Effect.gen(function* () {
               HTML_RENDER_MEASURE_FONTS,
             ),
           },
-          CAPTURE,
+          { capture: CAPTURE },
         ),
         width: CAPTURE.width * CAPTURE.scale,
         appearance: input.theme,

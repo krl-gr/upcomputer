@@ -1,6 +1,7 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { useGT } from "gt-react-native";
 
+import type { AppSymbolName } from "../../components/ui/AppSymbol.android";
 import type { UpIconName } from "../../components/up-icons/UpIcon";
 import { useSideChats } from "../../state/entities";
 import { useThreadServerBrowserTabs } from "../../state/preview";
@@ -16,8 +17,8 @@ export interface SurfaceEntry {
   readonly surface: SidePanelSurface | "pullRequest";
   readonly label: string;
   readonly icon: UpIconName;
-  /** The native menu's icon, which takes SF Symbol names only. */
-  readonly symbol: string;
+  /** The native menu's icon: an SF Symbol name Android has a glyph for too. */
+  readonly symbol: Extract<AppSymbolName, string>;
   readonly available: boolean;
   readonly hint?: string;
 }
@@ -99,7 +100,7 @@ export function useSidePanelEntries(input: SidePanelEntriesInput) {
             surface: "linkedItems" as const,
             label: gt`Linked items`,
             icon: "link" as const,
-            symbol: "link",
+            symbol: "link" as const,
             available: true,
           },
         ]
@@ -110,7 +111,7 @@ export function useSidePanelEntries(input: SidePanelEntriesInput) {
             surface: "sideChat" as const,
             label: gt`Side chat`,
             icon: "messages" as const,
-            symbol: "bubble.left.and.bubble.right",
+            symbol: "bubble.left.and.bubble.right" as const,
             available: true,
           },
         ]
@@ -127,6 +128,13 @@ export function useSidePanelEntries(input: SidePanelEntriesInput) {
       label: gt`Planner`,
       icon: "calendar",
       symbol: "calendar",
+      available: true,
+    },
+    {
+      surface: "artifacts",
+      label: gt`Artifacts`,
+      icon: "shapes",
+      symbol: "square.on.circle",
       available: true,
     },
     {

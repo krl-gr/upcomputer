@@ -39,6 +39,8 @@ import {
 } from "../bots/chat/botChatChrome";
 import { BotChatPanelContext, BotChatTabActionsContext } from "../bots/chat/botChatPanelContext";
 import { ContentUnderBarsContext } from "../bots/chat/contentUnderBars";
+import { ArtifactRouteScreen } from "../artifacts/ArtifactRouteScreen";
+import { ArtifactsView } from "../artifacts/ArtifactsView";
 import { PlannerView } from "../tasks/planner/PlannerView";
 import { TaskRouteScreen } from "../tasks/TaskRouteScreen";
 import { TasksScreen } from "../tasks/TasksScreen";
@@ -54,13 +56,15 @@ import {
   closeSidePanelTab,
   isSurfaceTabId,
   moveSidePanelTab,
+  openSidePanelArtifactTab,
   openSidePanelSurface,
   openSidePanelTaskTab,
   openSidePanelTaskTabsBehind,
-  setSidePanelTaskTitle,
+  setSidePanelTabTitle,
   setSidePanelTerminal,
   updateSidePanel,
   useSidePanel,
+  type SidePanelArtifact,
   type SidePanelSurface,
   type SidePanelTab,
   type SidePanelTabId,
@@ -102,7 +106,7 @@ export function ThreadSidePanel(props: {
   const [topChrome, setTopChrome] = useState(insets.top + TOP_ROW_HEIGHT);
   // What a view must keep clear of: null outside the chat layer, where nothing floats over it.
   // The browser's own address bar is its top row, and the planner's week header is its own; a
-  // task's page starts with its own title.
+  // task's page starts with its own title, and an artifact's is all its own.
   const paneInsets = (id: SidePanelTabId) =>
     chatLayer && {
       top: OWN_TOP_ROW.has(id)
@@ -151,16 +155,21 @@ export function ThreadSidePanel(props: {
 
   const renderTab = (tab: SidePanelTab) => {
     const taskOpener = tab.id === "tasks" ? tab.id : undefined;
+    const artifactOpener = tab.id === "artifacts" ? tab.id : undefined;
     const scoped =
       navigation &&
       sidePanelNavigation(navigation, {
         close: () => closeTab(tab.id),
         leave,
-        // A task opens as a tab of its own; one that has a tab gets that tab. From the Tasks
-        // list it goes after that list's tab.
+        // A task or an artifact opens as a tab of its own; one that has a tab gets that tab.
+        // From its list it goes after that list's tab.
         open: (name, params) => {
-          if (!inChatLayer || name !== "Task") return false;
-          update((state) => openSidePanelTaskTab(state, params as SidePanelTask, taskOpener));
+          if (!inChatLayer || (name !== "Task" && name !== "Artifact")) return false;
+          update((state) =>
+            name === "Task"
+              ? openSidePanelTaskTab(state, params as SidePanelTask, taskOpener)
+              : openSidePanelArtifactTab(state, params as SidePanelArtifact, artifactOpener),
+          );
           return true;
         },
         replace: (name, params) => {
@@ -186,13 +195,22 @@ export function ThreadSidePanel(props: {
                   <TaskTabContext
                     value={{
                       onTitle: (title) =>
-                        update((state) => setSidePanelTaskTitle(state, tab.id, title)),
+                        update((state) => setSidePanelTabTitle(state, tab.id, title)),
                     }}
                   >
                     <PaneInsets insets={paneInsets(tab.id)}>
                       <TaskRouteScreen route={{ params: tab.task }} />
                     </PaneInsets>
                   </TaskTabContext>
+                ) : tab.artifact ? (
+                  <PaneInsets insets={paneInsets(tab.id)}>
+                    <ArtifactRouteScreen
+                      route={{ params: { ...tab.artifact, chat: threadKey } }}
+                      onTitle={(title) =>
+                        update((state) => setSidePanelTabTitle(state, tab.id, title))
+                      }
+                    />
+                  </PaneInsets>
                 ) : isSurfaceTabId(tab.id) ? (
                   <TaskTabsContext
                     value={
@@ -318,19 +336,31 @@ export function ThreadSidePanel(props: {
   const botChatTabs: BotChatTabs = {
     tabs: panel.tabs.map((tab) => {
       const entry = isSurfaceTabId(tab.id) ? entryOf(tab.id) : undefined;
-      return tab.task
-        ? { id: tab.id, title: tab.task.title ?? gt`Task`, icon: "square-check", task: true }
-        : {
-            id: tab.id,
-            title: entry?.label ?? tab.id,
-            icon: entry?.icon ?? "plus",
-            task: false,
-            ...(tab.id === "limits" ? { meter: "limits" as const } : {}),
-          };
+      if (tab.task)
+        return {
+          id: tab.id,
+          title: tab.task.title ?? gt`Task`,
+          icon: "square-check",
+          titled: true,
+        };
+      if (tab.artifact)
+        return {
+          id: tab.id,
+          title: tab.artifact.title ?? gt`Artifact`,
+          icon: "shapes",
+          titled: true,
+        };
+      return {
+        id: tab.id,
+        title: entry?.label ?? tab.id,
+        icon: entry?.icon ?? "plus",
+        titled: false,
+        ...(tab.id === "limits" ? { meter: "limits" as const } : {}),
+      };
     }),
     active: current?.id ?? null,
     // Tasks first: the bot's own work, the view a bot chat opens most. Then the person's plan,
-    // then what the subscriptions have left for both.
+    // what the bot made, then what the subscriptions have left.
     addRows: [
       ...ADD_FIRST.flatMap((surface) => entries.filter((entry) => entry.surface === surface)),
       ...entries.filter((entry) => !ADD_FIRST.includes(entry.surface)),
@@ -363,7 +393,7 @@ export function ThreadSidePanel(props: {
   );
 
   if (chatLayer) {
-    const topRow = current !== null && !OWN_TOP_ROW.has(current.id) && !current.task;
+    const topRow = current !== null && !OWN_TOP_ROW.has(current.id) && isSurfaceTabId(current.id);
     return (
       <View className="flex-1 bg-sheet">
         {/* The views mount once the chat has settled, not with it. */}
@@ -384,9 +414,9 @@ export function ThreadSidePanel(props: {
               style={{ paddingTop: insets.top + TOP_ROW_GAP, paddingHorizontal: TOP_ROW_EDGE }}
             />
           </View>
-        ) : current?.task ? (
-          // A task's page has no title row: its own title scrolls under the status bar, into the
-          // chat's own fade on Android, which its title sits just below at rest.
+        ) : current !== null && !isSurfaceTabId(current.id) ? (
+          // A task's or an artifact's page has no title row: it scrolls under the status bar, into
+          // the chat's own fade on Android, which its first line sits just below at rest.
           <BotChatTopFade cover={insets.top + TASK_FADE_EXTRA} />
         ) : null}
         <ComposerEdge composerHeight={chatLayer.composerHeight} />
@@ -454,12 +484,18 @@ function ComposerEdge(props: { readonly composerHeight: SharedValue<number> }) {
 }
 
 /** The views "+" lists first in a bot chat, in this order. */
-const ADD_FIRST: ReadonlyArray<SurfaceEntry["surface"]> = ["tasks", "planner", "limits"];
+const ADD_FIRST: ReadonlyArray<SurfaceEntry["surface"]> = [
+  "tasks",
+  "planner",
+  "artifacts",
+  "limits",
+];
 /** The views that draw their own first row: the browser's address bar, the planner's week header. */
 const OWN_TOP_ROW = new Set<SidePanelTabId>(["browser", "planner"]);
 /** The views whose own actions sit in the top row beside their title. */
 const TOP_ROW_ACTIONS = new Set<SidePanelTabId>([
   "tasks",
+  "artifacts",
   "terminal",
   "files",
   "diff",
@@ -478,6 +514,7 @@ const TASK_FADE_EXTRA = Platform.OS === "android" ? BOT_CHAT_TOP_BAR_HEIGHT : 0;
 const SCROLLS_UNDER_CONTROLS = new Set<SidePanelTabId>([
   "tasks",
   "planner",
+  "artifacts",
   "files",
   "diff",
   "terminal",
@@ -607,6 +644,8 @@ function SurfaceScreen(props: {
       return <TasksScreen />;
     case "planner":
       return <PlannerView />;
+    case "artifacts":
+      return <ArtifactsView chatKey={`${thread.environmentId}:${thread.id}`} />;
     case "limits":
       return <LimitsPanelView />;
     case "linkedItems":

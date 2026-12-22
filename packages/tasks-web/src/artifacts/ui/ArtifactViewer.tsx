@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { MousePointerClickIcon } from "lucide-react";
 import type { ScopedThreadRef } from "@t3tools/contracts";
+import {
+  artifactDataMarkdown,
+  type ArtifactPick,
+} from "@t3tools/tasks-client/artifacts/pageMessages";
 import { artifactMarkdownLink, parseArtifactHref } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react";
 
@@ -23,7 +27,7 @@ import {
 } from "../artifactData.ts";
 import { artifactKey, type ArtifactRef } from "../artifactTabs.ts";
 import { ArtifactAnnotation } from "./ArtifactAnnotation.tsx";
-import { ArtifactFrame, type ArtifactPick } from "./ArtifactFrame.tsx";
+import { ArtifactFrame } from "./ArtifactFrame.tsx";
 import { ArtifactMenu, type ArtifactMenuPage, type ArtifactView } from "./ArtifactMenu.tsx";
 import { ArtifactPill, ArtifactPillButton, PillDot } from "./ArtifactPill.tsx";
 import { useOpenArtifact, useOpenSourceChat } from "./openArtifact.ts";
@@ -68,15 +72,6 @@ export function ArtifactViewer(props: {
       hint={gt`It may belong to another computer, or that computer needs an update.`}
     />
   );
-}
-
-/** JSON as a code block, anything else as the Markdown it is. */
-function dataText(data: string) {
-  try {
-    return `\`\`\`json\n${JSON.stringify(JSON.parse(data), null, 2)}\n\`\`\``;
-  } catch {
-    return data;
-  }
 }
 
 function Viewer(props: {
@@ -216,7 +211,7 @@ function Viewer(props: {
         ) : page === undefined ? null : showsData ? (
           <div className="min-h-0 flex-1 overflow-auto" data-artifact-data="">
             <AssistantMessageMarkdown
-              text={dataText(data)}
+              text={artifactDataMarkdown(data)}
               cwd={undefined}
               className={`px-4 pt-2 text-sm text-foreground ${FLOATING_ACTIONS_CLEARANCE_CLASS}`}
             />

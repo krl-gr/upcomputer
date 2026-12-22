@@ -1,5 +1,7 @@
 import { createNativeStackScreen } from "@react-navigation/native-stack";
 
+import { ArtifactRouteScreen } from "../artifacts/ArtifactRouteScreen";
+import { ArtifactVersionsScreen } from "../artifacts/ArtifactVersionsScreen";
 import { BotMemoryScreen } from "../bots/BotMemoryScreen";
 import { BotModelScreen } from "../bots/BotModelScreen";
 import { BotSettingsScreen } from "../bots/BotSettingsScreen";
@@ -11,7 +13,7 @@ import { TaskRunMessageScreen } from "./TaskRunMessageScreen";
 import { TaskTagsScreen } from "./TaskTagsScreen";
 import { WorkersScreen } from "../workers/WorkersScreen";
 
-/** Up.computer's task and bot pages on the root stack, beside the workspace's other detail pages. */
+/** Up.computer's task, artifact and bot pages on the root stack, beside the workspace's other detail pages. */
 export const TASK_SCREENS = {
   Task: createNativeStackScreen({
     screen: TaskRouteScreen,
@@ -22,6 +24,15 @@ export const TASK_SCREENS = {
     screen: AutomationRouteScreen,
     linking: "automations/:environmentId/:automationId",
     options: pageRoute({ duoMinimize: "never" }),
+  }),
+  Artifact: createNativeStackScreen({
+    screen: ArtifactRouteScreen,
+    linking: "artifacts/:environmentId/:artifactId",
+    options: pageRoute({ duoMinimize: "never" }),
+  }),
+  ArtifactVersions: createNativeStackScreen({
+    screen: ArtifactVersionsScreen,
+    options: sheetRoute({ detent: 0.75, androidFit: true }),
   }),
   TaskCreate: createNativeStackScreen({
     screen: TaskCreateScreen,

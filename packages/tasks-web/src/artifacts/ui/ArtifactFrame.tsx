@@ -2,26 +2,15 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { artifactDocument } from "@t3tools/tasks-contracts/artifactDocument";
 import type { ArtifactPage } from "@t3tools/tasks-client/artifacts/artifactStore";
-import { type ArtifactKind, ArtifactStateInput } from "@t3tools/tasks-contracts/v1";
-import * as Schema from "effect/Schema";
+import {
+  type ArtifactPick,
+  readArtifactPageMessage,
+} from "@t3tools/tasks-client/artifacts/pageMessages";
+import type { ArtifactKind, ArtifactStateInput } from "@t3tools/tasks-contracts/v1";
 
 import { useHtmlRenderTheme } from "../../../../../apps/web/src/hooks/useHtmlRenderTheme.ts";
 import { FLOATING_ACTIONS_CLEARANCE_CLASS } from "../../ui/FloatingActions.tsx";
 import { ArtifactMarkdown } from "./ArtifactMarkdown.tsx";
-
-/** What the person clicked in the page while annotating, in the frame's own coordinates. */
-export interface ArtifactPick {
-  readonly label: string;
-  readonly selector: string;
-  readonly html: string;
-  readonly tag: string;
-  readonly rect: {
-    readonly x: number;
-    readonly y: number;
-    readonly width: number;
-    readonly height: number;
-  };
-}
 
 export interface ArtifactFrameProps {
   readonly environmentId: EnvironmentId;
@@ -57,33 +46,6 @@ export function ArtifactFrame(props: ArtifactFrameProps) {
   return <HtmlFrame key={page.version.version} {...props} />;
 }
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-const isPatch = Schema.is(ArtifactStateInput.fields.patch);
-
-const text = (value: unknown, limit: number) =>
-  typeof value === "string" ? value.slice(0, limit) : "";
-const number = (value: unknown) =>
-  typeof value === "number" && Number.isFinite(value) ? value : 0;
-
-/** Reads a pick as data from the page, which may send anything. */
-function readPick(message: Record<string, unknown>): ArtifactPick {
-  const rect = isRecord(message.rect) ? message.rect : {};
-  return {
-    label: text(message.label, 200),
-    selector: text(message.selector, 500),
-    html: text(message.html, 600),
-    tag: text(message.tag, 40) || "element",
-    rect: {
-      x: number(rect.x),
-      y: number(rect.y),
-      width: number(rect.width),
-      height: number(rect.height),
-    },
-  };
-}
-
 function HtmlFrame(props: ArtifactFrameProps) {
   const { page, annotating } = props;
   const frame = useRef<HTMLIFrameElement>(null);
@@ -113,29 +75,25 @@ function HtmlFrame(props: ArtifactFrameProps) {
     pageWindow()?.postMessage(message, "*"),
   );
   const onMessage = useEffectEvent((event: MessageEvent<unknown>) => {
-    if (event.source === null || event.source !== pageWindow() || !isRecord(event.data)) return;
-    const message = event.data;
-    switch (message.upArtifact) {
+    if (event.source === null || event.source !== pageWindow()) return;
+    const message = readArtifactPageMessage(event.data);
+    switch (message?.type) {
       case "ready":
         send({ upArtifact: "theme", theme });
         send({ upArtifact: "annotate", on: annotating });
         return;
       case "state":
-        if (isPatch(message.patch)) props.onState(message.patch);
+        props.onState(message.patch);
         return;
       case "pick":
-        if (annotating) props.onPick(readPick(message));
+        if (annotating) props.onPick(message.pick);
         return;
       case "escape":
         props.onEscape();
         return;
       case "link":
         // A script could ask for this on its own; a person's click leaves the focus in the page.
-        if (
-          typeof message.href === "string" &&
-          window.document.activeElement === frame.current &&
-          navigator.userActivation.isActive
-        )
+        if (window.document.activeElement === frame.current && navigator.userActivation.isActive)
           props.onLink(message.href);
     }
   });
