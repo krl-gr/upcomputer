@@ -1,5 +1,5 @@
 import { FileTextIcon, ShapesIcon } from "lucide-react";
-import { useMessages } from "gt-react";
+import { useGT, useMessages } from "gt-react";
 import type { ArtifactKind } from "@t3tools/tasks-contracts/v1";
 
 import {
@@ -63,6 +63,16 @@ export function ArtifactVersionBadge(props: { readonly artifact: ScopedArtifact 
   );
 }
 
+/** Marks an archived artifact where `Show archived` lists it among the others. */
+export function ArchivedMark(props: { readonly artifact: ScopedArtifact }) {
+  const gt = useGT();
+  return props.artifact.archivedAt === null ? null : (
+    <span className="shrink-0" data-artifact-archived="">
+      {gt({ context: "status of an archived artifact" })`Archived`}
+    </span>
+  );
+}
+
 /** An artifact in the narrow list, on the task card's grid. */
 export function ArtifactRow(props: {
   readonly artifact: ScopedArtifact;
@@ -97,6 +107,7 @@ export function ArtifactRow(props: {
           <ArtifactTags tags={artifact.tags} />
           <ArtifactAuthor author={author} environmentId={artifact.environmentId} />
           <span className="shrink-0">{formatRelativeTimeLabel(createdAt, undefined, m)}</span>
+          <ArchivedMark artifact={artifact} />
         </div>
       </div>
       <span className="self-center">

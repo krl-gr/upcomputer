@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import type { EnvironmentId } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
-import { TaskArchiveFilter } from "@t3tools/tasks-contracts/v1";
 
 import { useLocalStorage } from "../../../../apps/web/src/hooks/useLocalStorage.ts";
 import { filterIdsToComputerScope } from "../../../../apps/web/src/sidebarComputers/sidebarComputers.logic.ts";
@@ -15,10 +14,10 @@ import { artifactStore, type ScopedArtifact, useArtifacts } from "./artifactData
 
 export const ArtifactFilters = Schema.Struct({
   tags: Schema.Array(Schema.String),
-  archive: TaskArchiveFilter,
+  archived: Schema.Boolean,
 });
 export type ArtifactFilters = typeof ArtifactFilters.Type;
-export const DEFAULT_ARTIFACT_FILTERS: ArtifactFilters = { tags: [], archive: "active" };
+export const DEFAULT_ARTIFACT_FILTERS: ArtifactFilters = { tags: [], archived: false };
 
 /** Pictures or rows. One choice for the panel and the page. */
 const ArtifactListView = Schema.Literals(["grid", "list"]);
@@ -34,8 +33,7 @@ export function matchingArtifacts(
   return artifacts
     .filter(
       (artifact) =>
-        (filters.archive === "all" ||
-          (artifact.archivedAt === null) === (filters.archive === "active")) &&
+        (filters.archived || artifact.archivedAt === null) &&
         filters.tags.every((tag) => artifact.tags.includes(tag)) &&
         `${artifact.title} ${artifact.tags.join(" ")}`.toLowerCase().includes(words),
     )
@@ -125,6 +123,9 @@ export function useArtifactBrowser(scope: "page" | "panel") {
     /** One project is chosen, so rows need not name it. */
     projectKey: group ? projectKey : null,
     setProjectKey,
+    /** How many filters hold something back or add archived ones; the view is not one. */
+    filterCount: [group !== undefined, filters.tags.length > 0, filters.archived].filter(Boolean)
+      .length,
     filters,
     setFilters,
     view,

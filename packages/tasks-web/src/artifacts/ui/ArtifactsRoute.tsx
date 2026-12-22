@@ -5,8 +5,7 @@ import { useGT, useMessages } from "gt-react";
 
 import { usePrimaryEnvironmentId } from "../../../../../apps/web/src/state/environments.ts";
 import { formatRelativeTimeLabel } from "../../../../../apps/web/src/timestampFormat.ts";
-import { FLOATING_ACTIONS_CLEARANCE_CLASS } from "../../ui/FloatingActions.tsx";
-import { ProjectFilterSelect } from "../../ui/ProjectFilterSelect.tsx";
+import { FLOATING_ACTIONS_CLEARANCE_CLASS, FloatingActions } from "../../ui/FloatingActions.tsx";
 import { ProjectIconCell, ProjectIconHeader } from "../../ui/ProjectIconCell.tsx";
 import { TaskTagChips } from "../../ui/TaskTagChips.tsx";
 import { WorkspaceViewLayout } from "../../ui/WorkspaceViewLayout.tsx";
@@ -14,14 +13,10 @@ import { type ScopedArtifact, showVersion, useArtifact } from "../artifactData.t
 import { projectOf, useArtifactBrowser } from "../artifactLists.ts";
 import { artifactKey, type ArtifactRef, parseArtifactKey } from "../artifactTabs.ts";
 import { ArtifactAuthor } from "./ArtifactAuthor.tsx";
-import {
-  ArtifactFilterRow,
-  ArtifactSearch,
-  ArtifactViewSwitch,
-} from "./ArtifactFilterControls.tsx";
+import { ArtifactListControls } from "./ArtifactFilterControls.tsx";
 import { ArtifactGallery } from "./ArtifactGallery.tsx";
-import { ArtifactRow, ArtifactVersionBadge } from "./ArtifactRow.tsx";
-import { ArtifactFloatingControls, ArtifactListNote } from "./ArtifactsPanel.tsx";
+import { ArchivedMark, ArtifactRow, ArtifactVersionBadge } from "./ArtifactRow.tsx";
+import { ArtifactListNote } from "./ArtifactsPanel.tsx";
 import { ArtifactViewer } from "./ArtifactViewer.tsx";
 
 const NO_TAGS: ReadonlySet<string> = new Set();
@@ -122,6 +117,7 @@ function ArtifactsTable(props: { readonly onOpen: (artifact: ScopedArtifact) => 
               className="text-foreground"
             />
             <span className="shrink-0">{formatRelativeTimeLabel(createdAt, undefined, m)}</span>
+            <ArchivedMark artifact={artifact} />
           </span>
         </td>
         <td className="py-3 pl-4 text-right">
@@ -130,22 +126,10 @@ function ArtifactsTable(props: { readonly onOpen: (artifact: ScopedArtifact) => 
       </tr>
     );
   };
-  // Below `md` the row does not fit: the panel's floating buttons take its place.
+  // On a narrow window the same two buttons float within the thumb's reach.
   const toolbar = (
-    <div className="flex min-w-0 flex-1 items-center gap-2 max-md:hidden">
-      <span className="flex-1" />
-      <ArtifactSearch className="w-52 shrink-0" value={browser.query} onChange={browser.setQuery} />
-      <ProjectFilterSelect
-        projectGroups={browser.projectGroups}
-        value={projectKey}
-        onChange={browser.setProjectKey}
-      />
-      <ArtifactFilterRow
-        filters={browser.filters}
-        onFiltersChange={browser.setFilters}
-        tags={browser.tags}
-      />
-      <ArtifactViewSwitch compact view={browser.view} onViewChange={browser.setView} />
+    <div className="flex min-w-0 flex-1 items-center justify-end gap-2 max-md:hidden">
+      <ArtifactListControls browser={browser} />
     </div>
   );
   return (
@@ -155,7 +139,9 @@ function ArtifactsTable(props: { readonly onOpen: (artifact: ScopedArtifact) => 
       onNavigateBack={() => void navigate({ to: "/" } as never)}
     >
       <div className="fixed inset-x-0 bottom-0 z-20 md:hidden">
-        <ArtifactFloatingControls browser={browser} />
+        <FloatingActions>
+          <ArtifactListControls floating browser={browser} />
+        </FloatingActions>
       </div>
       {browser.status !== "ready" ? (
         <ArtifactListNote browser={browser} />

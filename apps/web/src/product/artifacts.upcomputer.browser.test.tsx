@@ -18,6 +18,7 @@ import { ArtifactAutoOpen } from "../../../../packages/tasks-web/src/artifacts/u
 import ArtifactsPanel, {
   ArtifactTabPanel,
 } from "../../../../packages/tasks-web/src/artifacts/ui/ArtifactsPanel";
+import ArtifactsRoute from "../../../../packages/tasks-web/src/artifacts/ui/ArtifactsRoute";
 import MarkdownEditor from "../../../../packages/tasks-web/src/markdown/MarkdownEditor";
 import { installFakeArtifactServer } from "../../test/fakeArtifactServer";
 import { ENVIRONMENT_ID, installFakeEnvironment } from "../../test/fakeEnvironment";
@@ -134,6 +135,69 @@ describe("the Artifacts list", () => {
       active: tabOf("metrics"),
       tabs: [tabOf("metrics")],
     });
+  });
+});
+
+describe("the Artifacts page", () => {
+  /** The page on its own address, beside the home page that "back" leads to. */
+  async function renderPage() {
+    const root = createRootRoute({ component: Outlet });
+    const route = (path: string, component: () => ReactNode) =>
+      createRoute({ getParentRoute: () => root, path, component });
+    const router = createRouter({
+      routeTree: root.addChildren([
+        route("/", () => <p>Home</p>),
+        route("/artifacts", () => <ArtifactsRoute />),
+      ]),
+      history: createMemoryHistory({ initialEntries: ["/artifacts"] }),
+    });
+    const screen = await render(<RouterProvider router={router as never} />, { router: false });
+    return Object.assign(screen, { path: () => router.state.location.pathname });
+  }
+
+  it("keeps search and everything else behind its two header buttons", async () => {
+    await using _viewport = await viewport(1200);
+    using _storage = {
+      [Symbol.dispose]: () => localStorage.removeItem("upcomputer:artifacts:filters:page"),
+    };
+    using _environment = installFakeEnvironment([]);
+    using server = installFakeArtifactServer();
+    server.create({ id: "metrics", title: "Weekly metrics" });
+    server.create({ id: "notes", title: "Launch notes" });
+    server.create({ id: "old", title: "Old funnel", archived: true });
+    await using screen = await renderPage();
+    const titles = () =>
+      [...screen.container.querySelectorAll<HTMLElement>("[data-artifact-tile]")].map(
+        (tile) => tile.dataset.artifactTile,
+      );
+    const controls = () =>
+      [...screen.container.querySelectorAll("button, input, [role=combobox]")]
+        .filter((control) => control.checkVisibility() && !control.matches("[data-artifact-tile]"))
+        .map((control) => control.getAttribute("aria-label"));
+    await expect.poll(titles).toEqual(["notes", "metrics"]);
+    expect(controls()).toEqual(["Search artifacts", "View and filters"]);
+
+    // Escape in the field closes the search; it does not leave the page.
+    await userEvent.click(screen.getByRole("button", { name: "Search artifacts" }));
+    await userEvent.keyboard("week");
+    await expect.poll(titles).toEqual(["metrics"]);
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(titles).toEqual(["notes", "metrics"]);
+    expect(controls()).toEqual(["Search artifacts", "View and filters"]);
+    expect(screen.path()).toBe("/artifacts");
+
+    const dot = () => screen.container.querySelector("[data-artifact-filtered]");
+    expect(dot()).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "View and filters" }));
+    await userEvent.click(page.getByRole("switch", { name: "Show archived" }));
+    await expect.poll(titles).toEqual(["old", "notes", "metrics"]);
+    expect(dot()?.checkVisibility()).toBe(true);
+    expect(controls()).toEqual(["Search artifacts", "View and filters, 1 applied"]);
+    const marks = screen.container.querySelectorAll("[data-artifact-archived]");
+    expect([...marks].map((mark) => mark.textContent)).toEqual(["Archived"]);
+    await userEvent.click(page.getByRole("button", { name: "Reset" }));
+    await expect.poll(titles).toEqual(["notes", "metrics"]);
+    expect(dot()).toBeNull();
   });
 });
 

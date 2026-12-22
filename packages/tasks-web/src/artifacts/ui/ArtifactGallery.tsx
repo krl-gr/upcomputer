@@ -4,6 +4,7 @@ import { cn } from "../../../../../apps/web/src/lib/utils.ts";
 import { formatRelativeTime } from "../../../../../apps/web/src/timestampFormat.ts";
 import type { ScopedArtifact } from "../artifactData.ts";
 import { artifactKey } from "../artifactTabs.ts";
+import { ArchivedMark } from "./ArtifactRow.tsx";
 import { ArtifactThumbnail } from "./ArtifactThumbnail.tsx";
 
 /** A picture of the artifact, its title and its age. Everything else waits in the viewer's menu. */
@@ -28,8 +29,9 @@ function ArtifactTile(props: { readonly artifact: ScopedArtifact; readonly onOpe
       <span className="mt-2.5 w-full truncate px-1 text-sm leading-5 font-medium text-foreground">
         {artifact.title}
       </span>
-      <span className="px-1 text-xs leading-4 text-muted-foreground">
-        {formatRelativeTime(artifact.lastChange.createdAt, undefined, m)?.value}
+      <span className="flex gap-1.5 px-1 text-xs leading-4 text-muted-foreground">
+        <span>{formatRelativeTime(artifact.lastChange.createdAt, undefined, m)?.value}</span>
+        <ArchivedMark artifact={artifact} />
       </span>
     </button>
   );
