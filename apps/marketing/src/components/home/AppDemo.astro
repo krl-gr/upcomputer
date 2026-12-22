@@ -1,36 +1,44 @@
 ---
 /**
- * The app window in its light theme, playing by itself (app-demo.ts steps it).
- * Without JS or with reduced motion it stays on STATIC_STEP. A timed element
- * carries data-from and data-until: the steps in which it is shown.
+ * The app playing by itself in its light theme (app-demo.ts), at the app's own sizes under a `zoom`:
+ * the desktop window, and below 760px the phone app. Without JS or motion it rests on STATIC_STEP.
  */
 import { botColors, botShapes } from "../../data/botCatalog";
 
 const STATIC_STEP = 6;
 const TASK = "Fix the download button on small phones";
+const TIME = "9:41 AM";
 
+/** A timed element is shown from step `data-from` up to `data-until`. */
 const shown = (from: number, until = Infinity) => STATIC_STEP >= from && STATIC_STEP < until;
-/** The attributes and start class of a timed element. */
 const timed = (from: number, until?: number) => ({
   "data-from": from,
   "data-until": until,
   class: shown(from, until) ? "on" : undefined,
 });
 
-const bot = (shapeId: string, colorId: string, key: string) => {
+const bot = (shapeId: string, colorId: string, key: string, laptop = "") => {
   const shape = botShapes.find((item) => item.id === shapeId)!;
   const color = botColors.find((item) => item.id === colorId)!;
   const id = `demo-bot-${key}`;
-  return `<svg class="bot" viewBox="0 ${shape.centerY - 64} 128 128" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="${color.fill}"/><stop offset="1" stop-color="${color.shade}"/></linearGradient></defs><path d="${shape.path}" fill="url(#${id})"/><rect x="49" y="61" width="11" height="24" rx="5" fill="#fff"/><rect x="70" y="61" width="11" height="24" rx="5" fill="#fff"/></svg>`;
+  return `<svg class="bot" viewBox="0 ${shape.centerY - 64} 128 128" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="${color.fill}"/><stop offset="1" stop-color="${color.shade}"/></linearGradient></defs><path d="${shape.path}" fill="url(#${id})"/><rect x="49" y="61" width="11" height="24" rx="5" fill="#fff"/><rect x="70" y="61" width="11" height="24" rx="5" fill="#fff"/>${laptop}</svg>`;
 };
+/** What a bot holds while it works. */
+const laptop = (from: number, until: number) =>
+  `<g class="laptop" data-from="${from}" data-until="${until}"><path d="M29 91Q29 86 34 86H94Q99 86 99 91L96 115H32Z" fill="#9dafc5"/><path d="M24 115H104Q104 122 97 122H31Q24 122 24 115Z" fill="#7d93af"/><circle cx="64" cy="100" r="3.5" fill="#f4f8ff"/></g>`;
 
 const icons = {
-  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.34-4.34"/>',
+  planner:
+    '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>',
   tasks:
-    '<rect x="3" y="5" width="6" height="6" rx="1"/><path d="m3 17 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+    '<path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><rect x="3" y="4" width="6" height="6" rx="1"/>',
+  newThread:
+    '<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/>',
   more: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
   chevron: '<path d="m6 9 6 6 6-6"/>',
   chevronRight: '<path d="m9 18 6-6-6-6"/>',
+  chevronLeft: '<path d="m15 18-6-6 6-6"/>',
   settings:
     '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
   bot: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
@@ -39,56 +47,83 @@ const icons = {
   plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
   paperclip:
     '<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/>',
-  sliders:
-    '<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>',
-  filter: '<path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/>',
+  mic: '<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
+  wrench:
+    '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/>',
+  filter: '<path d="M2 5h20"/><path d="M6 12h12"/><path d="M9 19h6"/>',
   arrowUp: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
   panelRight: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/>',
   squareMenu:
     '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 8h10"/><path d="M7 12h10"/><path d="M7 16h10"/>',
   expand: '<path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/>',
-  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
-  pause: '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
+  grid: '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>',
+  pause:
+    '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
   play: '<path d="M7 4.5v15a.5.5 0 0 0 .76.43l12.5-7.5a.5.5 0 0 0 0-.86L7.76 4.07A.5.5 0 0 0 7 4.5Z"/>',
+  // The phone app's own.
+  message:
+    '<path d="M6.4 4.5h11.2A3 3 0 0 1 20.6 7.5v6.4a3 3 0 0 1-3 3h-6.7l-4.5 3.7v-3.7H4.9a1.5 1.5 0 0 1-1.5-1.5V7.5a3 3 0 0 1 3-3Z"/>',
+  checklist:
+    '<path d="m3 7.1 2.3 2.3L9 5.3"/><path d="m3 16.9 2.3 2.3L9 15"/><path d="M12.4 4.9h8.2"/><path d="M12.4 9.6h5.2"/><path d="M12.4 14.4h8.2"/><path d="M12.4 19.1h5.2"/>',
+  sliders:
+    '<path d="M3.4 7.1h8.2"/><circle cx="14.6" cy="7.1" r="3"/><path d="M17.6 7.1h3"/><path d="M3.4 16.9h3"/><circle cx="9.4" cy="16.9" r="3"/><path d="M12.4 16.9h8.2"/>',
+  copy: '<path d="M8.5 6.5v-2A1.5 1.5 0 0 1 10 3h5l4.5 4.5V15a1.5 1.5 0 0 1-1.5 1.5h-2"/><path d="M4.5 9A1.5 1.5 0 0 1 6 7.5h4.5L15 12v7.5a1.5 1.5 0 0 1-1.5 1.5H6a1.5 1.5 0 0 1-1.5-1.5Z"/>',
+  share:
+    '<path d="M8 10H6.5A1.5 1.5 0 0 0 5 11.5V19.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 17.5 10H16"/><path d="M12 14.5V3"/><path d="m8.5 6.5 3.5-3.5 3.5 3.5"/>',
+  fork: '<circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><path d="M6.5 7.5v9"/><path d="M6.5 14h7a4 4 0 0 0 4-4V6"/><path d="m14.5 8.5 3-3 3 3"/>',
 };
 const svg = (name: keyof typeof icons, className = "ico") =>
   `<svg class="${className}" viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
+/** A project's tile: its favicon, as in the app. */
+const project = (id: string) =>
+  `<img class="tile" src="/demo/${id}.webp" alt="" width="72" height="72" />`;
 
 const sideBots = [
   { name: "Lead Engineer", shape: "cloud", color: "orange", active: true },
-  { name: "Product Designer", shape: "peanut", color: "purple" },
+  { name: "Product Designer", shape: "blob", color: "purple" },
   { name: "Content Maker", shape: "triangle", color: "coral" },
-  { name: "Career Coach", shape: "capsule", color: "black" },
+  { name: "Career Coach", shape: "squircle", color: "navy" },
   { name: "Health Assistant", shape: "circle", color: "blue" },
-];
-
-const threads = [
-  { title: "Command bar ranking", mark: "KI", tone: "blue", when: "3h" },
-  { title: "Pricing page copy", mark: "KS", tone: "pink", when: "1d" },
-  { title: "Half marathon plan", mark: "HE", tone: "green", when: "2d" },
+  { name: "French Tutor", shape: "drop", color: "teal" },
 ];
 
 /** A task's runs as the app counts them: `live` ones are running, `done` ones finished. */
 type Runs = { live?: number; done?: number };
+type Task = { title: string; project: string; tags: string[]; runs: Runs };
 
-// The task's path. `from`/`until` are the steps in which it has this status.
-const statuses: { id: string; label: string; from: number; until?: number; runs: Runs }[] = [
-  { id: "todo", label: "To Do", from: 3, until: 4, runs: {} },
-  { id: "progress", label: "In Progress", from: 4, until: 5, runs: { live: 1 } },
-  { id: "review", label: "In Review", from: 5, until: 6, runs: { live: 1, done: 1 } },
-  { id: "verify", label: "To Verify", from: 6, until: 8, runs: { done: 2 } },
-  { id: "done", label: "Done", from: 8, until: undefined, runs: { done: 2 } },
+// The groups in the app's order, and the task's path through them: `from` and
+// `until` are the steps in which it has this status. `other` was there before
+// it; a status with no task has no group, so To Do comes and goes with it.
+const groups: { label: string; from: number; until?: number; runs: Runs; other?: Task }[] = [
+  {
+    label: "In Review",
+    from: 5,
+    until: 6,
+    runs: { live: 1, done: 1 },
+    other: { title: "Empty state for search", project: "kite", tags: ["designer", "reviewer"], runs: { live: 1, done: 1 } },
+  },
+  {
+    label: "In Progress",
+    from: 4,
+    until: 5,
+    runs: { live: 1 },
+    other: { title: "Speed up cold start", project: "kite", tags: ["developer"], runs: { live: 1 } },
+  },
+  { label: "To Do", from: 3, until: 4, runs: {} },
+  {
+    label: "To Verify",
+    from: 6,
+    until: 9,
+    runs: { done: 2 },
+    other: { title: "Changelog page", project: "kite-site", tags: ["designer"], runs: { done: 1 } },
+  },
+  {
+    label: "Done",
+    from: 9,
+    runs: { done: 2 },
+    other: { title: "Keyboard navigation in search", project: "kite", tags: ["developer"], runs: { done: 2 } },
+  },
 ];
-const STORY = { mark: "KS", tone: "pink", tags: ["developer", "reviewer"] };
-
-// Tasks that were in the list before the demo's own: one per status, so no group is ever empty.
-const others: Record<string, { title: string; mark: string; tone: string; tags: string[]; runs: Runs }[]> = {
-  todo: [{ title: "Remember the window size", mark: "KI", tone: "blue", tags: ["developer"], runs: {} }],
-  progress: [{ title: "Speed up cold start", mark: "KI", tone: "blue", tags: ["developer"], runs: { live: 1 } }],
-  review: [{ title: "Empty state for search", mark: "KI", tone: "blue", tags: ["designer", "reviewer"], runs: { live: 1, done: 1 } }],
-  verify: [{ title: "Changelog page", mark: "KS", tone: "pink", tags: ["designer"], runs: { done: 1 } }],
-  done: [{ title: "Keyboard navigation in search", mark: "KI", tone: "blue", tags: ["developer"], runs: { done: 2 } }],
-};
 
 /** The pill with a task's run counts: running in blue, finished in green. */
 const runsPill = (runs: Runs) =>
@@ -96,43 +131,55 @@ const runsPill = (runs: Runs) =>
     ? `<span class="runs">${runs.live ? `<b class="is-live">${runs.live}</b>` : ""}${runs.done ? `<b class="is-done">${runs.done}</b>` : ""}</span>`
     : "";
 /** A row of the Tasks list: the project's tile, the title over its tags, the run counts. */
-const taskRow = (task: { title: string; mark: string; tone: string; tags: string[]; runs: Runs }) =>
-  `<i class="mark tone-${task.tone}">${task.mark}</i><div class="task-main"><div class="task-title">${task.title}</div><p class="task-tags">${task.tags.map((tag) => `<span>${tag}</span>`).join("")}</p></div>${runsPill(task.runs)}`;
+const taskRow = (task: Task) =>
+  `${project(task.project)}<div class="task-main"><div class="task-title">${task.title}</div><p class="task-tags">${task.tags.map((tag) => `<span>${tag}</span>`).join("")}</p></div>${runsPill(task.runs)}`;
+const storyRow = (runs: Runs) =>
+  taskRow({ title: TASK, project: "kite-site", tags: ["developer", "reviewer"], runs });
+
+/** Under a message on the phone. The desktop app shows these on hover only. */
+const userMeta = (time: string) => `<div class="meta is-user"><span>${time}</span>${svg("copy")}</div>`;
+const agentMeta = (time: string) =>
+  `<div class="meta">${svg("copy")}${svg("share")}${svg("fork")}<span>${time}</span></div>`;
+const worked = (seconds: number) => `<p class="worked"><span class="on">Worked for ${seconds}s${svg("chevronRight")}</span></p>`;
 ---
 
 <div class="demo" data-app-demo data-step={STATIC_STEP}>
   <div
     class="win"
     role="img"
-    aria-label={`The Up.computer window. In a chat, a bot turns a request into the task "${TASK}". In the Tasks panel the task moves from To Do to In Progress, In Review, To Verify and Done.`}
+    aria-label={`Up.computer. In a chat, a bot turns a request into the task "${TASK}". In the Tasks list the task moves from To Do to In Progress, In Review, To Verify and Done.`}
   >
     <div class="win-inner" aria-hidden="true">
       <aside class="side">
         <div class="lights"><i></i><i></i><i></i></div>
         <div class="side-scroll">
           <div class="row"><Fragment set:html={svg("search")} /><span>Search</span></div>
-          <div class="row"><Fragment set:html={svg("tasks")} /><span>Tasks</span></div>
-          <div class="side-label">Projects<Fragment set:html={svg("chevron")} /></div>
+          <div class="row"><Fragment set:html={svg("planner")} /><span>Planner</span></div>
+          <div class="row">
+            <Fragment set:html={svg("tasks")} /><span>Tasks</span>
+            <b class="count is-live"><i {...timed(0, 4)}>2</i><i {...timed(4, 6)}>3</i><i {...timed(6)}>2</i></b>
+          </div>
+          <div class="row only-compact"><Fragment set:html={svg("newThread")} /></div>
+          <div class="side-label"><span>Projects</span><Fragment set:html={svg("chevron")} /></div>
           <div class="row is-active"><Fragment set:html={svg("grid", "ico is-filled")} /><span>All projects</span></div>
-          <div class="row"><i class="mark tone-blue">KI</i><span>Kite</span></div>
-          <div class="row"><i class="mark tone-pink">KS</i><span>Kite Site</span></div>
+          <div class="row"><Fragment set:html={project("kite")} /><span>Kite</span></div>
+          <div class="row"><Fragment set:html={project("kite-site")} /><span>Kite Site</span></div>
           <div class="row"><Fragment set:html={svg("more")} /><span>More</span></div>
-          <div class="side-label">Bots<Fragment set:html={svg("chevron")} /></div>
+          <div class="side-label"><span>Bots</span><Fragment set:html={svg("chevron")} /></div>
           {sideBots.map((item, index) => (
-            <div class:list={["row", { "is-active": item.active }]}>
-              <Fragment set:html={bot(item.shape, item.color, `side-${index}`)} />
+            <div class:list={["row is-bot", { "is-active": item.active }]}>
+              <Fragment set:html={bot(item.shape, item.color, `side-${index}`, item.active ? laptop(2, 3) + laptop(8, 9) : "")} />
               <span>{item.name}</span>
-              {item.active && <b {...timed(4, 6)}>1</b>}
+              {item.active && (
+                <b class="count is-badge">
+                  <i {...timed(4, 6)} data-tone="live">1</i>
+                  <i {...timed(6)} data-tone="done">2</i>
+                </b>
+              )}
             </div>
           ))}
-          <div class="side-label">Threads<Fragment set:html={svg("chevron")} /></div>
-          {threads.map((item) => (
-            <div class="row">
-              <i class={`mark tone-${item.tone}`}>{item.mark}</i>
-              <span>{item.title}</span>
-              <small>{item.when}</small>
-            </div>
-          ))}
+          <div class="side-label"><span>Pinned</span><Fragment set:html={svg("chevron")} /></div>
+          <div class="row"><Fragment set:html={project("lisbon")} /><span>Lisbon weekend</span><small>2d</small></div>
         </div>
         <div class="side-foot">
           <Fragment set:html={svg("settings")} />
@@ -143,110 +190,169 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
       </aside>
 
       <section class="chat">
-        <!-- A bot chat has no title: only the window's controls float over it. -->
-        <header class="chat-head">
-          <Fragment set:html={svg("squareMenu")} />
-          <Fragment set:html={svg("panelRight", "ico only-narrow")} />
-        </header>
-
-        <!-- Narrow windows have no Tasks panel: this strip shows the status instead. -->
-        <div class="strip">
-          <span class="strip-title">{TASK}</span>
-          <ol class="strip-steps">
-            {statuses.map((status) => (
-              <li {...timed(status.from, status.until)}>{status.label}</li>
-            ))}
-          </ol>
-        </div>
-
         <div class="msgs">
           <div class="msgs-inner">
+            <!-- Earlier today, so the chat never starts empty. -->
+            <p class="bubble">Plan Kite 1.4. Keep it small.</p>
+            <Fragment set:html={userMeta("9:12 AM") + worked(14)} />
+            <div class="agent">
+              <p>Four tasks, one for each change:</p>
+              <ul>
+                <li>Keyboard navigation in search</li>
+                <li>Empty state for search</li>
+                <li>Speed up cold start</li>
+                <li>Changelog page</li>
+              </ul>
+              <p>Each one comes back to you in <strong>To Verify</strong>.</p>
+            </div>
+            <Fragment set:html={agentMeta("9:12 AM")} />
+            <p class="bubble">How is it going?</p>
+            <Fragment set:html={userMeta("9:36 AM") + worked(3)} />
+            <p class="agent">Keyboard navigation is done. The empty state is in review and cold start is in progress. The changelog page waits for you in <strong>To Verify</strong>.</p>
+            <Fragment set:html={agentMeta("9:36 AM")} />
+
             <div {...timed(1)} data-m>
-              <div><p class="bubble">The download button wraps on small phones. Can you fix it?</p></div>
+              <div>
+                <p class="bubble">The download button wraps on small phones. Can you fix it?</p>
+                <Fragment set:html={userMeta(TIME)} />
+              </div>
             </div>
             <div {...timed(2)} data-m>
               <div>
                 <p class="worked">
-                  <span {...timed(2, 3)}>Working…</span>
+                  <span {...timed(2, 3)}>Working for <i data-seconds>1</i>s</span>
                   <span {...timed(3)}>Worked for 6s<Fragment set:html={svg("chevronRight")} /></span>
                 </p>
               </div>
             </div>
-            <div {...timed(3)} data-m>
-              <div>
-                <p class="agent">I opened the page at 360px and saw it wrap. I created a task for the Developer. The Reviewer checks the pull request after.</p>
-              </div>
+            <div {...timed(2, 3)} data-m>
+              <div><p class="tool"><Fragment set:html={svg("wrench")} />Task create</p></div>
             </div>
             <div {...timed(3)} data-m>
               <div>
-                <p class="taskrow">
-                  <Fragment set:html={svg("bot")} />
-                  <span class="taskrow-title">Task "{TASK}"</span>
-                  <span class="taskrow-open">Open subagent</span>
-                </p>
+                <p class="agent">I opened the page at 360px and saw it wrap. I created a task for the Developer. The Reviewer checks the pull request after.</p>
+                <Fragment set:html={agentMeta(TIME)} />
               </div>
             </div>
             <div {...timed(6)} data-m>
               <div>
+                <p class="note"><Fragment set:html={svg("bot")} /><span>2 task runs finished: {TASK}</span></p>
                 <p class="agent">Developer finished <strong>{TASK}</strong>. The review passed. Status: To Verify.</p>
+                <Fragment set:html={agentMeta(TIME)} />
               </div>
             </div>
             <div {...timed(8)} data-m>
-              <div><p class="bubble">Looks good.</p></div>
+              <div>
+                <p class="bubble">Looks good.</p>
+                <Fragment set:html={userMeta(TIME)} />
+              </div>
             </div>
-            <div {...timed(8)} data-m data-late>
-              <div><p class="agent">Marked as Done. Before and after screenshots are in the task.</p></div>
+            <div {...timed(8)} data-m>
+              <div>
+                <p class="worked">
+                  <span {...timed(8, 9)}>Working for <i data-seconds>1</i>s</span>
+                  <span {...timed(9)}>Worked for 2s<Fragment set:html={svg("chevronRight")} /></span>
+                </p>
+              </div>
+            </div>
+            <div {...timed(9)} data-m>
+              <div>
+                <p class="agent">Marked as Done. Before and after screenshots are in the task.</p>
+                <Fragment set:html={agentMeta(TIME)} />
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- The composer of a bot chat: one row of paperclip, prompt, options and send. -->
+        <!-- A bot chat has no title: only the window's control floats over it. -->
+        <div class="chat-head"><Fragment set:html={svg("squareMenu")} /></div>
+        <div class="phone-head">
+          <i class="glass"><Fragment set:html={svg("chevronLeft")} /></i>
+          <span class="glass"><Fragment set:html={bot("cloud", "orange", "head")} />Lead Engineer</span>
+          <i class="glass"><Fragment set:html={svg("more")} /></i>
+        </div>
+
+        <!-- One row; a message of two lines opens it, with the model in the row below. -->
         <div class="composer">
           <div class="composer-box">
-            <Fragment set:html={svg("paperclip")} />
             <p class="composer-text">
               <span {...timed(0, 1)} data-typed>The download button wraps on small phones. Can you fix it?</span>
               <span {...timed(7, 8)} data-typed>Looks good.</span>
-              <span class="placeholder">Ask for follow-up changes or attach images</span>
+              <span class="placeholder only-desktop">Ask for follow-up changes or attach images</span>
+              <span class="placeholder only-phone">Ask Lead Engineer</span>
             </p>
-            <Fragment set:html={svg("sliders")} />
-            <i class="send"><Fragment set:html={svg("arrowUp")} /></i>
+            <div class="composer-bar">
+              <i class="attach"><Fragment set:html={svg("paperclip")} /></i>
+              <span class="model"><span>Opus 5.6</span><span>Medium</span><Fragment set:html={svg("more")} /></span>
+              <Fragment set:html={svg("mic", "ico mic")} />
+              <i class="send"><Fragment set:html={svg("arrowUp")} /></i>
+            </div>
           </div>
+        </div>
+        <div class="phone-tabs">
+          <i class="is-chat"><Fragment set:html={svg("message")} /></i>
+          <i class="is-tasks"><Fragment set:html={svg("checklist")} /></i>
+          <i><Fragment set:html={svg("plus")} /></i>
         </div>
       </section>
 
       <aside class="panel">
         <header class="panel-head">
           <span class="tab"><Fragment set:html={svg("bot")} />Tasks</span>
-          <Fragment set:html={svg("plus")} />
-          <span class="head-icons">
-            <Fragment set:html={svg("expand")} />
-            <i class="is-on"><Fragment set:html={svg("panelRight")} /></i>
-          </span>
+          <Fragment set:html={svg("plus", "ico add")} />
+          <Fragment set:html={svg("expand", "ico expand")} />
+          <i class="is-on"><Fragment set:html={svg("panelRight")} /></i>
         </header>
         <div class="groups">
-          {statuses.map((status) => (
-            <div class="group" data-group>
+          {groups.map((group) => {
+            const isOn = shown(group.from, group.until);
+            const head = (
               <div class="group-head">
-                <span>{status.label}<Fragment set:html={svg("chevron")} /></span>
-                <small data-count>{others[status.id]!.length + (shown(status.from, status.until) ? 1 : 0)}</small>
+                <span>{group.label}<Fragment set:html={svg("chevron")} /></span>
+                <small class="group-count" data-count={group.other && 1}>{(group.other ? 1 : 0) + (isOn || !group.other ? 1 : 0)}</small>
+                <em class="open-all">Open all</em>
               </div>
-              <div {...timed(status.from, status.until)} data-slot>
+            );
+            return group.other ? (
+              <div class="group" data-group>
+                {head}
+                <div {...timed(group.from, group.until)} data-slot>
+                  <div><div class="task is-story" set:html={storyRow(group.runs)} /></div>
+                </div>
+                <div class="task" set:html={taskRow(group.other)} />
+              </div>
+            ) : (
+              <div {...timed(group.from, group.until)} data-slot>
                 <div>
-                  <div class="task is-story" set:html={taskRow({ title: TASK, ...STORY, runs: status.runs })} />
+                  <div class="group">
+                    {head}
+                    <div class="task is-story" set:html={storyRow(group.runs)} />
+                  </div>
                 </div>
               </div>
-              {others[status.id]!.map((task) => (
-                <div class="task" data-other set:html={taskRow(task)} />
-              ))}
-            </div>
-          ))}
+            );
+          })}
         </div>
         <div class="floating">
-          <i><Fragment set:html={svg("filter")} /></i>
-          <i><Fragment set:html={svg("plus")} /></i>
+          <i class="glass"><Fragment set:html={svg("filter")} /></i>
+          <i class="glass"><Fragment set:html={svg("plus")} /></i>
+        </div>
+        <div class="phone-head">
+          <strong>Tasks</strong>
+          <i class="glass"><Fragment set:html={svg("plus")} /></i>
+          <i class="glass"><Fragment set:html={svg("sliders")} /></i>
         </div>
       </aside>
+
+      <div class="phone-status">
+        <span>9:41</span>
+        <i></i>
+        <svg viewBox="0 0 78 14" aria-hidden="true">
+          <rect x="0" y="8" width="3.2" height="5" rx="1" /><rect x="5" y="5.6" width="3.2" height="7.4" rx="1" /><rect x="10" y="3" width="3.2" height="10" rx="1" /><rect x="15" y=".5" width="3.2" height="12.5" rx="1" />
+          <path d="M34.5 2.2c2.7 0 5.2 1 7.1 2.8l1.3-1.4a12.2 12.2 0 0 0-16.8 0L27.4 5a10.3 10.3 0 0 1 7.1-2.8Zm0 4.4c1.5 0 2.9.6 4 1.6l1.3-1.4a7.8 7.8 0 0 0-10.6 0l1.3 1.4c1.1-1 2.5-1.6 4-1.6Zm2.4 3.3a3.5 3.5 0 0 0-4.8 0l2.4 2.6Z" />
+          <rect x="50.5" y="1" width="23" height="12" rx="3.8" /><rect x="75" y="5" width="1.6" height="4.2" rx=".8" opacity=".4" />
+        </svg>
+      </div>
     </div>
   </div>
 
@@ -258,18 +364,20 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
 
 <script src="../../scripts/app-demo.ts"></script>
 
-<!-- Global, under .demo: the task rows are built as strings, which scoped styles would miss. -->
+<!-- Global, under .demo: many parts are built as strings, which scoped styles would miss. -->
 <style is:global>
-  /* The window always shows the app's light theme, whatever the page theme. */
+  /* Always the app's light theme, whatever the page theme. */
   .demo {
-    --ink: rgba(0, 0, 0, 0.88);
-    --ink-2: rgba(0, 0, 0, 0.6);
-    --ink-3: rgba(0, 0, 0, 0.42);
-    --rule: rgba(0, 0, 0, 0.08);
-    --fill: rgba(0, 0, 0, 0.055);
-    --live: #2a78d6;
-    --ok: #15924f;
-    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --ink: #27272a;
+    --ink-2: #71717b;
+    --side-ink: rgba(0, 0, 0, 0.7);
+    --side-label: rgba(0, 0, 0, 0.56);
+    --rule: #e4e4e7;
+    --fill: #f4f4f5;
+    --live: #0084d1;
+    --ok: #009966;
+    --stop: #fc424b;
+    --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
     position: relative;
     z-index: 1;
@@ -280,14 +388,14 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
 
   /* The app is set in the system font, not the site's. */
   .demo .win {
-    height: 620px;
     border-radius: 12px;
     color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif;
-    font-size: 13px;
-    line-height: 1.45;
+    font-size: 14px;
+    line-height: 20px;
     letter-spacing: 0;
     overflow: hidden;
+    zoom: 0.92;
     box-shadow:
       0 0 0 0.5px rgba(0, 0, 0, 0.28),
       0 1px 2px rgba(0, 0, 0, 0.1),
@@ -295,22 +403,24 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
   }
 
   .demo .win-inner {
+    position: relative;
     display: grid;
-    grid-template-columns: 212px minmax(0, 1fr) 300px;
-    height: 100%;
+    grid-template-columns: 256px minmax(0, 1fr) 418px;
+    grid-template-rows: 674px;
     text-align: left;
   }
 
-  .demo :is(p, ol) {
+  .demo :is(p, ul) {
     margin: 0;
     padding: 0;
   }
 
-  .demo :is(i, small, b) {
+  .demo :is(i, em, small, b) {
     font-style: normal;
   }
 
   .demo .ico {
+    display: block;
     width: 16px;
     height: 16px;
     flex: none;
@@ -326,66 +436,42 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
     stroke: none;
   }
 
-  /* A bot's face is drawn larger than the icon slot it sits in, as in the app. */
-  .demo .bot {
-    width: 22px;
-    height: 22px;
-    margin: -3px;
+  .demo .tile {
+    display: block;
+    width: 18px;
+    height: 18px;
+    max-width: none;
     flex: none;
+    border-radius: 5px;
   }
 
-  /* A project's monogram tile. */
-  .demo .mark {
-    display: inline-grid;
-    place-items: center;
-    width: 16px;
-    height: 16px;
-    flex: none;
-    border-radius: 4.5px;
-    font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 8px;
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: 0;
-  }
-
-  .demo .tone-blue {
-    background: #dbe6ff;
-    color: #2f5fd0;
-  }
-
-  .demo .tone-pink {
-    background: #ffdcea;
-    color: #d0246e;
-  }
-
-  .demo .tone-green {
-    background: #d3f2e2;
-    color: #14804f;
+  .demo :is(.only-phone, .phone-head, .phone-tabs, .phone-status, .meta, .open-all) {
+    display: none;
   }
 
   /* Sidebar */
   .demo .side {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    padding: 13px 8px 10px;
+    position: relative;
+    min-width: 0;
     /* Frosted, as in the app: what is behind the window tints the sidebar. */
-    background: rgba(246, 246, 244, 0.8);
+    background: rgba(247, 247, 246, 0.82);
     -webkit-backdrop-filter: blur(28px) saturate(1.5);
     backdrop-filter: blur(28px) saturate(1.5);
-    border-right: 1px solid var(--rule);
+    border-right: 1px solid rgba(0, 0, 0, 0.09);
   }
 
   .demo .lights {
+    position: absolute;
+    z-index: 1;
+    top: 19px;
+    left: 16px;
     display: flex;
-    gap: 8px;
-    padding: 1px 6px 13px;
+    gap: 9px;
   }
 
   .demo .lights i {
-    width: 12px;
-    height: 12px;
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
     background: #ff5f57;
     box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.14);
@@ -399,54 +485,102 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
     background: #28c840;
   }
 
+  /* The rows run under the footer and fade out there. */
   .demo .side-scroll {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    flex: 1;
-    min-height: 0;
+    gap: 4px;
+    height: 100%;
+    padding: 60px 8px 0;
     overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 48px), transparent calc(100% - 24px));
+    mask-image: linear-gradient(#000 calc(100% - 48px), transparent calc(100% - 24px));
   }
 
   .demo .row {
     display: flex;
     align-items: center;
     gap: 8px;
-    height: 29px;
+    height: 32px;
     flex: none;
     padding: 0 8px;
     border-radius: 8px;
-    color: rgba(0, 0, 0, 0.7);
+    color: var(--side-ink);
     white-space: nowrap;
   }
 
-  .demo .row span {
+  .demo .row.only-compact {
+    display: none;
+  }
+
+  .demo .row > span {
     flex: 1;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
+  .demo .row > .ico {
+    width: 18px;
+    height: 18px;
+    color: rgba(0, 0, 0, 0.6);
+  }
+
+  .demo .row > .ico.is-filled {
+    color: rgba(0, 0, 0, 0.2);
+  }
+
   .demo .row small {
-    font-size: 12px;
-    color: var(--ink-3);
-    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+    color: var(--side-label);
   }
 
   .demo .row.is-active {
-    background: rgba(0, 0, 0, 0.065);
-    color: var(--ink);
+    background: rgba(0, 0, 0, 0.06);
+    color: rgba(0, 0, 0, 0.88);
   }
 
-  .demo .row b {
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--ok);
+  /* A bot's face is drawn larger than the icon slot it sits in, as in the app. */
+  .demo .bot {
+    display: block;
+    width: 27px;
+    height: 27px;
+    margin: -4.5px;
+    flex: none;
+    overflow: visible;
+  }
+
+  .demo .laptop {
     opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 0.16s ease,
+      transform 0.48s cubic-bezier(0.34, 1.45, 0.64, 1);
+  }
+
+  .demo .laptop.on {
+    opacity: 1;
+    transform: none;
+  }
+
+  .demo .count {
+    display: grid;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .demo .count i {
+    grid-area: 1 / 1;
+    opacity: 0;
+    color: #339dda;
     transition: opacity 0.3s ease;
   }
 
-  .demo .row b.on {
+  .demo .count i[data-tone="done"] {
+    color: #30aa82;
+  }
+
+  .demo .count i.on {
     opacity: 1;
   }
 
@@ -454,21 +588,32 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
     display: flex;
     align-items: center;
     gap: 4px;
+    height: 32px;
     flex: none;
-    padding: 12px 8px 3px;
-    color: rgba(0, 0, 0, 0.5);
+    margin-top: 4px;
+    padding: 0 8px;
+    color: var(--side-label);
   }
 
   .demo .side-label .ico {
-    width: 12px;
-    height: 12px;
+    width: 14px;
+    height: 14px;
   }
 
   .demo .side-foot {
+    position: absolute;
+    right: 6px;
+    bottom: 0;
+    left: 6px;
     display: flex;
-    gap: 20px;
-    padding: 9px 8px 1px;
-    color: rgba(0, 0, 0, 0.5);
+    height: 48px;
+    color: rgba(0, 0, 0, 0.6);
+  }
+
+  .demo .side-foot .ico {
+    width: 18px;
+    height: 18px;
+    margin: 15px auto 0;
   }
 
   /* Chat */
@@ -477,73 +622,32 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
     display: flex;
     flex-direction: column;
     min-width: 0;
-    min-height: 0;
-    background: #fff;
-  }
-
-  .demo .chat-head,
-  .demo .panel-head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 46px;
-    flex: none;
-    padding: 0 14px;
+    background: #fdfdfd;
   }
 
   .demo .chat-head {
-    justify-content: flex-end;
-    gap: 12px;
-    color: var(--ink-2);
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    color: rgba(39, 39, 42, 0.8);
   }
 
-  .demo .only-narrow {
-    display: none;
-  }
-
-  .demo .head-icons {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    margin-left: auto;
-    color: var(--ink-2);
-  }
-
-  .demo .head-icons > * {
-    box-sizing: content-box;
-    padding: 5px;
-    border-radius: 7px;
-  }
-
-  .demo .head-icons i {
-    display: grid;
-  }
-
-  .demo .head-icons .is-on {
-    background: var(--fill);
-    color: var(--ink);
-  }
-
-  .demo .strip {
-    display: none;
-  }
-
+  /* Reversed, so the newest message stays in view over the composer. */
   .demo .msgs {
     flex: 1;
     min-height: 0;
     overflow: hidden;
-    /* Reversed, so a chat longer than the pane keeps its newest message in
-       view, while a short one still starts at the top (the auto margin). */
     display: flex;
     flex-direction: column-reverse;
-    padding: 0 24px;
+    padding: 0 12px 26px;
+    line-height: 22.75px;
+    -webkit-mask-image: linear-gradient(transparent, #000 24px);
+    mask-image: linear-gradient(transparent, #000 24px);
   }
 
   .demo .msgs-inner {
     width: 100%;
-    max-width: 560px;
-    margin: 0 auto auto;
-    padding-top: 4px;
+    flex: none;
   }
 
   /* A message takes no room until its step, then opens and fades in. */
@@ -554,23 +658,14 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
     opacity: 0;
     transition:
       grid-template-rows 0.45s var(--ease),
-      opacity 0.35s ease 0.1s;
+      opacity 0.35s ease 0.08s;
   }
 
   .demo [data-m] > div,
   .demo [data-slot] > div {
+    min-width: 0;
     min-height: 0;
     overflow: hidden;
-  }
-
-  /* The message settles up into its place. */
-  .demo [data-m] > div > * {
-    transform: translateY(8px);
-    transition: transform 0.55s var(--ease);
-  }
-
-  .demo [data-m].on > div > * {
-    transform: none;
   }
 
   .demo [data-m].on,
@@ -579,13 +674,14 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
     opacity: 1;
   }
 
-  .demo [data-m][data-late] {
-    transition-delay: 0.9s;
+  /* What leaves goes at once, so it never shows under what takes its place. */
+  .demo [data-until]:is([data-m], [data-slot]):not(.on) {
+    transition:
+      grid-template-rows 0.45s var(--ease),
+      opacity 0.12s ease;
   }
 
-  .demo.is-resetting [data-m],
-  .demo.is-resetting [data-slot],
-  .demo.is-resetting .strip-steps li {
+  .demo.is-resetting :is([data-m], [data-slot]) {
     transition: none;
   }
 
@@ -594,26 +690,24 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
     transition: opacity 0.35s ease;
   }
 
-  .demo.is-resetting .msgs-inner,
-  .demo.is-resetting .groups {
+  .demo.is-resetting :is(.msgs-inner, .groups) {
     opacity: 0;
   }
 
   .demo .bubble {
     width: fit-content;
-    max-width: 92%;
-    margin: 0 0 18px auto;
-    padding: 9px 14px;
-    border-radius: 18px;
-    background: #f3f3f2;
-    text-wrap: balance;
+    max-width: 80%;
+    margin: 0 0 44px auto;
+    padding: 12px;
+    border-radius: 16px;
+    background: var(--fill);
   }
 
   .demo .worked {
     display: grid;
-    margin-bottom: 10px;
-    padding-bottom: 9px;
-    border-bottom: 1px solid var(--rule);
+    margin-bottom: 8px;
+    padding: 4px 4px 8px;
+    border-bottom: 1px solid rgba(228, 228, 231, 0.6);
     color: var(--ink-2);
   }
 
@@ -621,9 +715,8 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
     grid-area: 1 / 1;
     display: flex;
     align-items: center;
-    gap: 3px;
+    white-space: pre;
     opacity: 0;
-    transition: opacity 0.25s ease;
   }
 
   .demo .worked span.on {
@@ -631,133 +724,167 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
   }
 
   .demo .worked .ico {
-    width: 13px;
-    height: 13px;
+    width: 14px;
+    height: 14px;
+    margin-left: 4px;
   }
 
   .demo .agent {
-    margin-bottom: 14px;
-    text-wrap: pretty;
+    margin-bottom: 48px;
+    padding: 0 4px;
+    color: rgba(39, 39, 42, 0.9);
+  }
+
+  .demo .agent ul {
+    margin: 10px 0;
+    padding-left: 20px;
+    list-style: disc;
+  }
+
+  .demo .agent li + li {
+    margin-top: 4px;
   }
 
   .demo .agent strong {
     font-weight: 600;
+    color: var(--ink);
   }
 
-  .demo .taskrow {
+  .demo :is(.tool, .note) {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 14px;
+    gap: 9px;
+    height: 28px;
+    padding: 0 7px;
+    color: rgba(39, 39, 42, 0.8);
   }
 
-  .demo .taskrow .ico {
-    color: var(--ink-2);
+  .demo .tool {
+    margin-bottom: 48px;
   }
 
-  .demo .taskrow-title {
-    flex: 1;
-    min-width: 0;
+  .demo .note {
+    margin-bottom: 10px;
+  }
+
+  .demo .note span {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .demo .taskrow-open {
-    flex: none;
-    padding-left: 8px;
-    font-weight: 500;
-    white-space: nowrap;
+  .demo :is(.tool, .note) .ico {
+    color: var(--ink-2);
   }
 
-  /* The bot chat's composer: one row with round ends. */
+  /* The bot chat's composer. --one and --two are its heights with one line and two. */
   .demo .composer {
     flex: none;
-    padding: 6px 24px 20px;
+    padding: 0 13px 17px;
+    --speed: 0.28s;
   }
 
   .demo .composer-box {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    max-width: 560px;
-    height: 46px;
-    margin: 0 auto;
-    padding: 0 8px 0 15px;
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    border-radius: 23px;
+    position: relative;
+    border: 1px solid var(--rule);
+    border-radius: 25px;
     background: #fff;
-    box-shadow: 0 4px 14px rgba(9, 9, 9, 0.045);
+    box-shadow: 0 4px 14px rgba(9, 9, 9, 0.035);
     color: var(--ink-2);
   }
 
   .demo .composer-text {
     display: grid;
-    flex: 1;
-    min-width: 0;
+    min-height: 48px;
+    padding: 13px 84px 13px 45px;
+    line-height: 22px;
     color: var(--ink);
-    white-space: nowrap;
-    overflow: hidden;
+    transition:
+      min-height var(--speed) var(--ease),
+      padding var(--speed) var(--ease);
   }
 
   .demo .composer-text span {
     grid-area: 1 / 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    min-width: 0;
   }
 
-  .demo .composer-text [data-typed] {
-    opacity: 0;
-    clip-path: inset(0 100% 0 0);
+  .demo .composer-text [data-typed]:not(.on) {
+    display: none;
   }
 
-  .demo .composer-text [data-typed].on {
-    opacity: 1;
-    clip-path: inset(0 0 0 0);
-    transition: clip-path 1.2s steps(28, end);
+  /* The text cursor. */
+  .demo .composer-text [data-typed].on::after {
+    content: "";
+    display: inline-block;
+    width: 1px;
+    height: 17px;
+    margin: 0 -1px 0 1px;
+    vertical-align: -3px;
+    background: var(--ink);
   }
 
   .demo .placeholder {
-    color: var(--ink-3);
-    transition: opacity 0.2s ease;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #cdcdd1;
   }
 
   .demo .composer-text [data-typed].on ~ .placeholder {
-    opacity: 0;
+    display: none;
   }
 
-  /* Grey at rest, ink once there is something to send. */
+  .demo .composer-bar {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    left: 16px;
+    display: flex;
+    align-items: center;
+    height: 32px;
+    pointer-events: none;
+  }
+
+  .demo .model {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-left: 10px;
+    padding-left: 10px;
+    border-left: 1px solid var(--rule);
+    line-height: 16px;
+    color: var(--ink);
+    opacity: 0;
+    transition: opacity 0.12s ease;
+  }
+
+  .demo .model .ico {
+    box-sizing: content-box;
+    padding-left: 10px;
+    border-left: 1px solid var(--rule);
+    color: var(--ink-2);
+  }
+
+  .demo .mic {
+    margin-left: auto;
+  }
+
+  /* Grey at rest, ink once there is something to send, red while the bot works. */
   .demo .send {
     display: grid;
     place-items: center;
-    width: 30px;
-    height: 30px;
-    margin-left: 2px;
+    width: 32px;
+    height: 32px;
+    margin-left: 14px;
     flex: none;
     border-radius: 50%;
-    background: #c4c4c4;
+    background: #e7e7e7;
     color: #fff;
     transition: background-color 0.2s ease;
   }
 
-  /* The press that sends the typed message. */
-  .demo:is([data-step="1"], [data-step="8"]):not(.is-resetting) .send {
-    animation: demo-send 0.32s ease;
-  }
-
-  @keyframes demo-send {
-    from {
-      background: #222;
-    }
-    40% {
-      background: #222;
-      transform: scale(0.86);
-    }
-  }
-
   .demo .send .ico {
-    width: 15px;
-    height: 15px;
     stroke-width: 2.2;
   }
 
@@ -765,49 +892,99 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
     background: #222;
   }
 
+  .demo:is([data-step="2"], [data-step="8"]) .send {
+    background: var(--stop);
+  }
+
+  .demo:is([data-step="2"], [data-step="8"]) .send::after {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    background: #fff;
+  }
+
+  .demo:is([data-step="2"], [data-step="8"]) .send .ico {
+    display: none;
+  }
+
+  /* The first message takes two lines: the text goes over the controls. */
+  .demo[data-step="0"] .composer-text {
+    min-height: 108px;
+    padding: 16px 17px 48px;
+  }
+
+  .demo[data-step="0"] .model {
+    opacity: 1;
+    transition: opacity 0.2s ease 0.12s;
+  }
+
   /* Tasks panel */
   .demo .panel {
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 0;
-    background: #fff;
+    min-width: 0;
+    background: #fdfdfd;
     border-left: 1px solid var(--rule);
   }
 
   .demo .panel-head {
-    padding: 0 9px 0 10px;
-    color: var(--ink-2);
+    display: flex;
+    align-items: center;
+    height: 52px;
+    flex: none;
+    padding: 0 12px 0 8px;
   }
 
   .demo .tab {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    height: 30px;
-    padding: 0 11px 0 9px;
-    border-radius: 9px;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px 0 8px;
+    border-radius: 8px;
     background: var(--fill);
-    color: var(--ink);
-    font-weight: 500;
+  }
+
+  .demo .panel-head .add {
+    margin: 0 auto 0 12px;
+    color: var(--ink-2);
+  }
+
+  .demo .panel-head .expand {
+    margin-right: 10px;
+    opacity: 0.8;
+  }
+
+  .demo .panel-head i {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--fill);
   }
 
   .demo .groups {
     flex: 1;
     min-height: 0;
     overflow: hidden;
+    padding-top: 8px;
+  }
+
+  .demo .group {
+    padding-top: 8px;
   }
 
   .demo .group-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 20px 2px;
-    color: rgba(0, 0, 0, 0.5);
-  }
-
-  .demo .group:first-child .group-head {
-    padding-top: 6px;
+    height: 32px;
+    margin-bottom: 4px;
+    padding: 0 27px 0 26px;
+    color: rgba(94, 94, 99, 0.8);
   }
 
   .demo .group-head span {
@@ -817,12 +994,12 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
   }
 
   .demo .group-head .ico {
-    width: 12px;
-    height: 12px;
+    width: 14px;
+    height: 14px;
   }
 
-  .demo .group-head small {
-    font-size: 13px;
+  .demo .group-count {
+    font-size: 14px;
     font-variant-numeric: tabular-nums;
   }
 
@@ -831,16 +1008,15 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
     display: flex;
     align-items: center;
     gap: 10px;
-    margin: 0 8px;
-    padding: 8px 12px;
+    margin: 0 15px 0 14px;
+    padding: 12px;
     border-radius: 12px;
   }
 
-  .demo .task .mark {
-    width: 22px;
-    height: 22px;
+  .demo .task .tile {
+    width: 24px;
+    height: 24px;
     border-radius: 6px;
-    font-size: 9.5px;
   }
 
   .demo .task-main {
@@ -855,15 +1031,14 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
     line-clamp: 2;
     overflow: hidden;
     font-weight: 500;
-    line-height: 1.35;
   }
 
   .demo .task-tags {
     display: flex;
     gap: 4px;
-    margin-top: 3px;
+    margin-top: 2px;
     overflow: hidden;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 16px;
     color: var(--ink-2);
     white-space: nowrap;
@@ -872,24 +1047,31 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
   .demo .task-tags span {
     padding: 0 4px;
     border-radius: 4px;
-    background: rgba(0, 0, 0, 0.06);
+    background: rgba(39, 39, 42, 0.06);
   }
 
   .demo .runs {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    height: 22px;
+    justify-content: center;
+    gap: 6px;
+    box-sizing: border-box;
+    min-width: 24px;
+    height: 24px;
     flex: none;
     padding: 0 7px;
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    border-radius: 7px;
-    font-size: 11.5px;
-    font-weight: 600;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: #fff;
+    font-size: 12px;
     font-variant-numeric: tabular-nums;
   }
 
-  .demo .runs .is-live {
+  .demo .runs b {
+    font-weight: 500;
+  }
+
+  .demo .is-live {
     color: var(--live);
   }
 
@@ -897,23 +1079,26 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
     color: var(--ok);
   }
 
-  /* The demo's own task keeps the fill a row has under the pointer. When it
-     lands in a group, a tint fades over it, as the app marks a task that arrives. */
-  .demo .task.is-story {
-    background: rgba(0, 0, 0, 0.04);
+  /* A task that lands in a group: it settles from above while a tint fades over it. */
+  .demo.is-live [data-slot].on .is-story {
+    animation:
+      demo-arrival 1.6s ease-out,
+      demo-settle 0.32s var(--ease);
   }
 
-  .demo [data-slot].on .task.is-story {
-    animation: demo-arrival 1.8s ease-out;
-  }
-
-  .demo.is-resetting .task.is-story {
+  .demo.is-resetting .is-story {
     animation: none;
   }
 
   @keyframes demo-arrival {
     from {
-      background: rgba(42, 120, 214, 0.2);
+      background: rgba(43, 82, 216, 0.16);
+    }
+  }
+
+  @keyframes demo-settle {
+    from {
+      transform: translateY(-6px);
     }
   }
 
@@ -924,19 +1109,23 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
     bottom: 12px;
     display: flex;
     gap: 8px;
-    color: var(--ink);
   }
 
-  .demo .floating i {
+  .demo .glass {
     display: grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
     background: #fff;
     box-shadow:
-      0 0 0 1px rgba(0, 0, 0, 0.09),
-      0 4px 12px rgba(0, 0, 0, 0.1);
+      0 0 0 1px rgba(0, 0, 0, 0.08),
+      0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  .demo .floating .ico {
+    width: 18px;
+    height: 18px;
   }
 
   .demo .toggle {
@@ -984,99 +1173,472 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
     display: block;
   }
 
-  /* A message that would wrap here gets a bubble as wide as its two lines. */
-  @container ((min-width: 941px) and (max-width: 990px)) or (max-width: 790px) {
-    .demo .bubble {
-      max-width: 232px;
+  @container (max-width: 980px) {
+    .demo .win {
+      zoom: 0.86;
+    }
+
+    .demo .win-inner {
+      grid-template-columns: 256px minmax(0, 1fr) 404px;
     }
   }
 
-  /* No room for the sidebar. */
-  @container (max-width: 940px) {
+  /* No room for the full sidebar: the app's compact one, a column of icons as wide as
+     the traffic lights ask for. */
+  @container (max-width: 860px) {
     .demo .win-inner {
-      grid-template-columns: minmax(0, 1fr) 288px;
+      grid-template-columns: 92px minmax(0, 1fr) 404px;
     }
 
-    .demo .side {
+    .demo .row.only-compact {
+      display: flex;
+    }
+
+    .demo .side-scroll {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+
+    .demo :is(.row > span, .row small, .side-foot, .side-label > *, .count:not(.is-badge)) {
       display: none;
     }
+
+    .demo .row {
+      position: relative;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      margin: 0 auto;
+      padding: 0;
+    }
+
+    .demo .side-label {
+      height: 0;
+      margin: 10px 0;
+    }
+
+    .demo .is-bot {
+      width: 60px;
+      height: 60px;
+      border-radius: 14px;
+    }
+
+    .demo .is-bot .bot {
+      width: 68px;
+      height: 68px;
+      margin: -4px;
+    }
+
+    .demo .is-badge {
+      position: absolute;
+      top: -7px;
+      right: -4px;
+      font-size: 11px;
+    }
+
+    .demo .is-badge i {
+      min-width: 18px;
+      border-radius: 9px;
+      background: #e9e9eb;
+      line-height: 18px;
+      text-align: center;
+    }
   }
 
-  /* No room for the Tasks panel either: the strip at the top of the chat takes over. */
-  @container (max-width: 640px) {
+  @container (max-width: 740px) {
     .demo .win {
-      height: 520px;
+      zoom: 0.79;
+    }
+  }
+
+  /* The phone app: Chat and Tasks are tabs of the bot's chat, and the composer stays over both. */
+  @media (max-width: 760px) {
+    .demo .win {
+      padding: 8px;
+      border-radius: 56px;
+      background: #0b0b0c;
+      font-size: 17px;
+      line-height: 23px;
+      zoom: 1;
+      box-shadow:
+        0 0 0 1px #3a3a3d,
+        0 18px 36px -12px rgba(16, 44, 30, 0.45);
     }
 
     .demo .win-inner {
       grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 716px;
+      border-radius: 48px;
+      background: #fcfcfc;
+      overflow: hidden;
     }
 
-    .demo .panel {
+    .demo :is(.side, .chat-head, .panel-head, .floating, .model, .mic, .only-desktop, .group-count) {
       display: none;
     }
 
-    .demo .only-narrow {
+    .demo :is(.only-phone, .open-all) {
       display: block;
     }
 
-    .demo .chat-head {
-      height: 42px;
+    .demo :is(.chat, .panel) {
+      grid-area: 1 / 1;
+      min-height: 0;
+      background: none;
+      border: 0;
     }
 
-    .demo .strip {
-      display: block;
-      flex: none;
-      margin: 0 12px 10px;
-      padding: 11px 12px 11px;
-      border-radius: 12px;
-      background: #f5f5f4;
+    .demo .chat {
+      z-index: 1;
     }
 
-    .demo .strip-title {
-      display: block;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-weight: 500;
-    }
-
-    .demo .strip-steps {
-      display: flex;
-      gap: 4px;
-      margin-top: 9px;
-      list-style: none;
-    }
-
-    .demo .strip-steps li {
-      flex: 1 1 auto;
-      white-space: nowrap;
-      padding-top: 7px;
-      border-top: 3px solid rgba(0, 0, 0, 0.1);
-      font-size: 10.5px;
-      line-height: 1.2;
-      color: var(--ink-3);
+    /* The tab on screen. */
+    .demo :is(.msgs, .chat .phone-head, .panel) {
       transition:
-        color 0.3s ease,
-        border-color 0.3s ease;
+        opacity 0.22s ease,
+        visibility 0.22s;
     }
 
-    .demo .strip-steps li.on {
-      border-color: var(--live);
-      color: var(--ink);
+    .demo:not([data-step="4"], [data-step="5"]) .panel,
+    .demo:is([data-step="4"], [data-step="5"]) :is(.msgs, .chat .phone-head) {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .demo .phone-head {
+      position: absolute;
+      z-index: 1;
+      top: 56px;
+      right: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 44px;
       font-weight: 500;
+    }
+
+    .demo .phone-head strong {
+      flex: 1;
+      font-weight: 700;
+    }
+
+    .demo .phone-head .glass + .glass {
+      margin-left: 7px;
+    }
+
+    .demo .phone-head .glass {
+      width: 44px;
+      height: 44px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 0 0 0.5px rgba(0, 0, 0, 0.24),
+        0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+
+    .demo .phone-head span.glass {
+      grid-template-columns: auto auto;
+      gap: 8px;
+      width: auto;
+      padding: 0 18px 0 14px;
+    }
+
+    .demo .phone-head .bot {
+      width: 32px;
+      height: 32px;
+      margin: -5px;
+    }
+
+    .demo .phone-head .ico {
+      width: 23px;
+      height: 23px;
+    }
+
+    .demo .phone-status {
+      position: absolute;
+      z-index: 2;
+      top: 11px;
+      right: 34px;
+      left: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 32px;
+      font-weight: 600;
+    }
+
+    .demo .phone-status i {
+      position: absolute;
+      left: 50%;
+      width: 108px;
+      height: 32px;
+      margin-left: -60px;
+      border-radius: 16px;
+      background: #000;
+    }
+
+    .demo .phone-status svg {
+      width: 72px;
+      height: 13px;
+      fill: #000;
+    }
+
+    /* What scrolls fades out under the status bar and the buttons, and under the composer. */
+    .demo .msgs {
+      -webkit-mask-image: linear-gradient(transparent 56px, rgba(0, 0, 0, 0.14) 94px, #000 118px);
+      mask-image: linear-gradient(transparent 56px, rgba(0, 0, 0, 0.14) 94px, #000 118px);
+    }
+
+    .demo .groups {
+      -webkit-mask-image: linear-gradient(#000 calc(100% - 136px), transparent calc(100% - 78px));
+      mask-image: linear-gradient(#000 calc(100% - 136px), transparent calc(100% - 78px));
     }
 
     .demo .msgs {
-      padding: 0 16px;
+      padding: 0 16px 14px;
+      line-height: 23px;
+    }
+
+    .demo .bubble {
+      max-width: 86%;
+      margin-bottom: 8px;
+      padding: 9px 13px;
+      border-radius: 20px;
+      background: #efeff1;
+    }
+
+    .demo .meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding: 0 8px;
+      font-size: 13.5px;
+      line-height: 20px;
+      color: #6f6f79;
+    }
+
+    .demo .meta.is-user {
+      justify-content: flex-end;
+      gap: 11px;
+      margin-bottom: 20px;
+    }
+
+    .demo .meta .ico {
+      width: 15px;
+      height: 15px;
+      stroke-width: 1.5;
+    }
+
+    .demo .worked {
+      margin: 0 -4px 11px;
+      padding: 4px 8px 8px;
+      font-size: 15px;
+      font-weight: 500;
+      color: #6f6f79;
+    }
+
+    .demo .worked .ico {
+      margin-left: 9px;
+    }
+
+    .demo .agent {
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    .demo :is(.tool, .note) {
+      padding: 0 4px;
+      font-size: 15px;
+    }
+
+    .demo .tool {
+      margin-bottom: 20px;
     }
 
     .demo .composer {
-      padding: 6px 12px 12px;
+      z-index: 1;
+      padding: 0 12px 8px;
     }
 
-    .demo .taskrow-open {
-      display: none;
+    .demo .composer-box {
+      border-color: transparent;
+      border-radius: 30px;
+      box-shadow:
+        0 0 0 0.5px rgba(0, 0, 0, 0.07),
+        0 8px 24px rgba(0, 0, 0, 0.13);
+    }
+
+    .demo .composer-text {
+      min-height: 58px;
+      padding: 18px 62px 18px 61px;
+    }
+
+    .demo[data-step="0"] .composer-text {
+      min-height: 124px;
+      padding: 16px 20px 62px;
+    }
+
+    .demo .placeholder {
+      color: #6f6f79;
+    }
+
+    .demo .composer-bar {
+      right: 9px;
+      bottom: 9px;
+      left: 9px;
+      justify-content: space-between;
+      height: 40px;
+    }
+
+    .demo :is(.attach, .send) {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      margin: 0;
+      border-radius: 50%;
+      background: #ececee;
+      color: var(--ink);
+    }
+
+    .demo :is(.attach, .send) .ico {
+      width: 20px;
+      height: 20px;
+    }
+
+    .demo .send {
+      background: #e2e2e3;
+      color: #6f6f79;
+    }
+
+    .demo .composer-box:has([data-typed].on) .send {
+      background: #2b52d8;
+      color: #fff;
+    }
+
+    .demo:is([data-step="2"], [data-step="8"]) .send {
+      background: rgba(231, 0, 11, 0.1);
+    }
+
+    .demo:is([data-step="2"], [data-step="8"]) .send::after {
+      width: 13px;
+      height: 13px;
+      border-radius: 2.5px;
+      background: #e7000b;
+    }
+
+    .demo .phone-tabs {
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      flex: none;
+      height: 48px;
+      margin-bottom: 14px;
+      color: #6f6f79;
+    }
+
+    .demo .phone-tabs i {
+      display: grid;
+      place-items: center;
+      width: 64px;
+      border-radius: 24px;
+      transition:
+        color 0.2s ease,
+        background-color 0.2s ease,
+        box-shadow 0.2s ease;
+    }
+
+    .demo .phone-tabs .ico {
+      width: 25px;
+      height: 25px;
+      stroke-width: 1.6;
+    }
+
+    .demo:not([data-step="4"], [data-step="5"]) .is-chat,
+    .demo:is([data-step="4"], [data-step="5"]) .is-tasks {
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      box-shadow:
+        0 0 0 0.5px rgba(0, 0, 0, 0.24),
+        0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+
+    .demo .groups {
+      padding-top: 112px;
+    }
+
+    .demo .group {
+      padding-top: 12px;
+    }
+
+    .demo .group-head {
+      height: 34px;
+      margin-bottom: 0;
+      padding: 0 18px;
+      color: #6f6f79;
+    }
+
+    .demo .group-head span {
+      gap: 9px;
+    }
+
+    .demo .task {
+      margin: 0 8px;
+      padding: 11px 10px;
+      align-items: flex-start;
+    }
+
+    .demo .task-title {
+      font-weight: 400;
+    }
+
+    .demo .task-tags {
+      gap: 5px;
+      margin-top: 5px;
+      font-size: 13.5px;
+      line-height: 21px;
+    }
+
+    .demo .task-tags span {
+      padding: 0 5px;
+      border-radius: 5px;
+    }
+
+    .demo .runs {
+      gap: 8px;
+      padding: 0 8px;
+      border-radius: 12px;
+      background: none;
+      font-size: 14px;
+    }
+  }
+
+  /* The phone keeps one layout, 372 to 404px wide in its own pixels. */
+  @media (max-width: 760px) {
+    @container (max-width: 380px) {
+      .demo .win {
+        zoom: 0.92;
+      }
+    }
+
+    @container (max-width: 350px) {
+      .demo .win {
+        zoom: 0.85;
+      }
+    }
+
+    @container (max-width: 316px) {
+      .demo .win {
+        zoom: 0.78;
+      }
+    }
+
+    @container (max-width: 290px) {
+      .demo .win {
+        zoom: 0.7;
+      }
     }
   }
 
