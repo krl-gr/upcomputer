@@ -99,6 +99,8 @@ import { parseAssistantCitationHref } from "@t3tools/shared/assistantCitations";
 import { parseComposerContextHref } from "@t3tools/shared/composerContextReferences";
 import { parseThreadLinkHref } from "@t3tools/shared/threadLinks";
 import { parseWorkflowRunHref } from "@t3tools/shared/workflowRunLinks";
+import { parseArtifactHref } from "@t3tools/tasks-contracts/v1";
+import { ArtifactMarkdownLink } from "@t3tools/tasks-web/artifactLink";
 import { Link } from "@tanstack/react-router";
 import { AssistantCitationEmbed } from "./chat/AssistantCitationChip";
 import { MarkdownThreadLink } from "./chat/MarkdownThreadLink";
@@ -484,7 +486,7 @@ const parseChatThreadLinkHref = (href: string, environmentId: EnvironmentId | nu
 function markdownUrlTransform(href: string) {
   if (parseAssistantCitationHref(href)) return href;
   if (parseComposerContextHref(href)) return href;
-  if (parseThreadLinkHref(href)) return href;
+  if (parseThreadLinkHref(href) || parseArtifactHref(href)) return href;
   if (isWindowsDrivePathHref(href)) return href;
   if (isLocalEditorFileHref(href)) return href;
   if (parseMarkdownSandboxFileLink(href)) return href;
@@ -1677,6 +1679,15 @@ const CHAT_MARKDOWN_COMPONENTS = {
     const trailing = after !== undefined && CITATION_ENDS_BLOCK.test(text.slice(after));
     if (citation) {
       return <AssistantCitationEmbed citation={citation} leading={leading} trailing={trailing} />;
+    }
+    const artifact = href ? parseArtifactHref(href) : null;
+    if (artifact) {
+      const label = hastPlainTextDeep(node);
+      return environmentId ? (
+        <ArtifactMarkdownLink environmentId={environmentId} link={artifact} label={label} />
+      ) : (
+        <span>{label}</span>
+      );
     }
     const threadLink = href ? parseChatThreadLinkHref(href, environmentId) : null;
     if (threadLink) {

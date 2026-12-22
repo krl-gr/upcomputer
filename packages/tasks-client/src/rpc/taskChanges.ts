@@ -1,5 +1,10 @@
-import type { TaskChange } from "@t3tools/tasks-contracts/v1";
+import type { ArtifactChange, TaskChange } from "@t3tools/tasks-contracts/v1";
 import * as Schema from "effect/Schema";
+
+import { isUnknownMethodError } from "./unknownMethod.ts";
+
+/** A server without the stream gets it only with an update, so it is asked rarely. */
+const UNKNOWN_METHOD_RETRY_MS = 300_000;
 
 /** The stream ended without an error, as when its computer goes away; it reconnects. */
 export class TaskChangeStreamEnded extends Schema.TaggedError<TaskChangeStreamEnded>()(
@@ -12,32 +17,65 @@ export class TaskChangeStreamEnded extends Schema.TaggedError<TaskChangeStreamEn
 }
 
 export type TaskChangeListener = (change: TaskChange) => void;
-export type SubscribeTaskChanges = (
-  listener: TaskChangeListener,
+type SubscribeChanges<Change> = (
+  listener: (change: Change) => void,
   onError?: (error: unknown) => void,
 ) => () => void;
+export type SubscribeTaskChanges = SubscribeChanges<TaskChange>;
+export type SubscribeArtifactChanges = SubscribeChanges<ArtifactChange>;
 
 /** One stream per environment, shared by the list and selected task details. */
-export function createTaskChangeSubscription(
+export const createTaskChangeSubscription = (
   open: (signal: AbortSignal, listener: TaskChangeListener) => Promise<void>,
+  retryDelay?: number,
+): SubscribeTaskChanges =>
+  createChangeSubscription(
+    open,
+    (sequence, missed) => ({
+      kind: "sync",
+      sequence,
+      taskIds: [],
+      rootThreadIds: [],
+      listChanged: true,
+      runsChanged: true,
+      ...(missed?.reminders ? { reminders: missed.reminders } : {}),
+    }),
+    retryDelay,
+  );
+
+/** The environment's artifact changes, for every list and open artifact. */
+export const createArtifactChangeSubscription = (
+  open: (signal: AbortSignal, listener: (change: ArtifactChange) => void) => Promise<void>,
+  retryDelay?: number,
+): SubscribeArtifactChanges =>
+  createChangeSubscription(
+    open,
+    (sequence, missed) => ({
+      kind: "sync",
+      sequence,
+      artifactIds: [],
+      ...(missed?.created ? { created: missed.created } : {}),
+    }),
+    retryDelay,
+  );
+
+function createChangeSubscription<
+  Change extends { readonly kind: string; readonly sequence: number },
+>(
+  open: (signal: AbortSignal, listener: (change: Change) => void) => Promise<void>,
+  /** "Read everything again", with what `missed`, the event after a gap, says only once. */
+  sync: (sequence: number, missed?: Change) => Change,
   retryDelay = 1_000,
-): SubscribeTaskChanges {
-  const listeners = new Map<TaskChangeListener, ((error: unknown) => void) | undefined>();
+): SubscribeChanges<Change> {
+  type Listener = (change: Change) => void;
+  const listeners = new Map<Listener, ((error: unknown) => void) | undefined>();
   // Listeners that have had an event since subscribing; a drop is silent only for them.
-  const served = new Set<TaskChangeListener>();
+  const served = new Set<Listener>();
   let controller: AbortController | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let lastSequence: number | undefined;
   let connected = false;
   let attempts = 0;
-  const sync = (sequence: number): TaskChange => ({
-    kind: "sync",
-    sequence,
-    taskIds: [],
-    rootThreadIds: [],
-    listChanged: true,
-    runsChanged: true,
-  });
   const start = () => {
     const active = new AbortController();
     controller = active;
@@ -51,10 +89,7 @@ export function createTaskChangeSubscription(
       lastSequence = event.sequence;
       connected = true;
       attempts = 0;
-      // A gap resyncs the data; the reminders of this event still reach listeners.
-      const delivered: TaskChange = gap
-        ? { ...sync(event.sequence), ...(event.reminders ? { reminders: event.reminders } : {}) }
-        : event;
+      const delivered = gap ? sync(event.sequence, event) : event;
       for (const listener of listeners.keys()) {
         served.add(listener);
         listener(delivered);
@@ -70,7 +105,12 @@ export function createTaskChangeSubscription(
       // load hears the failure, so it stops waiting.
       for (const [listener, onError] of listeners) if (!served.has(listener)) onError?.(error);
       // Backoff only on connection failures, never periodic data polling.
-      timer = setTimeout(start, Math.min(retryDelay * 2 ** attempts++, 30_000));
+      timer = setTimeout(
+        start,
+        isUnknownMethodError(error)
+          ? UNKNOWN_METHOD_RETRY_MS
+          : Math.min(retryDelay * 2 ** attempts++, 30_000),
+      );
     }
   };
   return (listener, onError) => {

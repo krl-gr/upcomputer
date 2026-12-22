@@ -15,7 +15,7 @@ import { PlannerView } from "../planner/ui/PlannerView.tsx";
 import { windowStoreFor } from "../planner/windows/windowStore.ts";
 import { openTaskTab } from "./openTask.ts";
 import { useOpenTaskGroup } from "./OpenTaskGroup.tsx";
-import { refreshTaskTabTitles, rememberTaskTabTitle } from "./taskTabTitles.ts";
+import { taskTabTitles } from "./taskTabTitles.ts";
 import { taskKey } from "./shared.ts";
 import { useTaskList } from "./useTaskList.ts";
 import { TasksView } from "./TasksView.tsx";
@@ -210,7 +210,7 @@ function TablePanel(props: {
   const { selectedTaskKey } = props;
   const rememberTitle = useCallback(
     (title: string) => {
-      if (selectedTaskKey !== undefined) rememberTaskTabTitle(selectedTaskKey, title);
+      if (selectedTaskKey !== undefined) taskTabTitles.remember(selectedTaskKey, title);
     },
     [selectedTaskKey],
   );
@@ -228,7 +228,7 @@ function TablePanel(props: {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the tab strip reads task tab titles from the tab titles store, outside React
   useEffect(() => {
     if (withTaskTabs)
-      refreshTaskTabTitles(listTasks.map((task) => ({ key: taskKey(task), title: task.title })));
+      taskTabTitles.refresh(listTasks.map((task) => ({ key: taskKey(task), title: task.title })));
   }, [listTasks, withTaskTabs]);
   const providerEntriesByEnvironment = useMemo(
     () =>

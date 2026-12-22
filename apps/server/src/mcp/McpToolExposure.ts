@@ -59,6 +59,14 @@ const SEARCH_ONLY_TOOLS: ReadonlySet<string> = new Set([
   "t3_thread_group",
   // Called by a linked environment's server during a handoff, not by agents.
   "t3_thread_import",
+  // UpComputer: making, reading and changing an artifact stay listed.
+  "artifact_list",
+  "artifact_versions",
+  "artifact_archive",
+  // UpComputer: only the brief that applies an instruction update uses these, by exact name.
+  "instruction_updates_get",
+  "instruction_update_decide",
+  "task_workflow_version_set",
 ]);
 
 const isSearchOnly = (tool: string) =>

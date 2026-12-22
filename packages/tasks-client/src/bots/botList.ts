@@ -1,8 +1,8 @@
-import { describeError } from "@t3tools/client-runtime/errors";
 import type { EnvironmentId } from "@t3tools/contracts";
 import type { Bot } from "@t3tools/tasks-contracts/v1";
 
 import type { TasksWebRpcClient } from "../rpc/index.ts";
+import { isUnknownMethodError } from "../rpc/unknownMethod.ts";
 import { isDisconnectError } from "../state/taskPageLoader.ts";
 
 export interface BotList {
@@ -20,13 +20,6 @@ export const EMPTY_BOT_LIST: BotList = {
   failed: false,
   unsupported: false,
 };
-
-/**
- * A server without the bots methods, such as another computer on an older version, rejects
- * the list as a defect naming the request tag it does not know.
- */
-export const isUnknownMethodError = (error: unknown) =>
-  describeError(error).detail?.includes("Unknown request tag") === true;
 
 export interface BotListsOptions {
   readonly client: (environmentId: EnvironmentId) => {

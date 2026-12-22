@@ -1,0 +1,327 @@
+import { IsoDateTime, ProjectId, RunId, ThreadId, TrimmedNonEmptyString } from "@t3tools/contracts";
+import * as Schema from "effect/Schema";
+import * as Rpc from "effect/rpc/Rpc";
+import * as RpcGroup from "effect/rpc/RpcGroup";
+import { TaskError, TaskTag } from "./tasks.ts";
+
+export const ArtifactId = TrimmedNonEmptyString.pipe(Schema.brand("ArtifactId"));
+export type ArtifactId = typeof ArtifactId.Type;
+
+export const ArtifactKind = Schema.Literals(["html", "markdown"]);
+export type ArtifactKind = typeof ArtifactKind.Type;
+
+export const ArtifactTheme = Schema.Literals(["light", "dark"]);
+export type ArtifactTheme = typeof ArtifactTheme.Type;
+
+const MIB = 1024 * 1024;
+export const ARTIFACT_MAX_CONTENT_LENGTH = 2 * MIB;
+export const ARTIFACT_MAX_DATA_LENGTH = MIB;
+export const ARTIFACT_MAX_STATE_LENGTH = MIB / 4;
+export const ARTIFACT_MAX_ASSET_BYTES = 5 * MIB;
+export const ARTIFACT_MAX_ASSETS_BYTES = 15 * MIB;
+export const ARTIFACT_MAX_ASSETS = 40;
+export const ARTIFACT_MAX_TAGS = 20;
+export const ARTIFACT_LIST_LIMIT = 500;
+
+export const ArtifactTitle = TrimmedNonEmptyString.check(Schema.isMaxLength(200));
+export const ArtifactTags = Schema.Array(TaskTag).check(Schema.isMaxLength(ARTIFACT_MAX_TAGS));
+export const ArtifactContent = Schema.String.check(
+  Schema.isMinLength(1),
+  Schema.isMaxLength(ARTIFACT_MAX_CONTENT_LENGTH),
+);
+export const ArtifactData = Schema.String.check(Schema.isMaxLength(ARTIFACT_MAX_DATA_LENGTH));
+export const ArtifactSummary = Schema.String.check(Schema.isMaxLength(500));
+/** What a page writes as `asset:<name>`, so it holds no character that ends a URL. */
+export const ArtifactAssetName = Schema.String.check(
+  Schema.isPattern(/^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/),
+);
+export const ArtifactVersionNumber = Schema.Int.check(Schema.isGreaterThanOrEqualTo(1));
+
+/** Who wrote a version: a bot, a worker, a plain chat's agent, or the person (a restore). */
+export const ArtifactAuthor = Schema.Struct({
+  kind: Schema.Literals(["bot", "worker", "agent", "user"]),
+  /** The bot's or worker's agent id; null for a plain chat and the person. */
+  id: Schema.NullOr(Schema.String),
+  name: Schema.String,
+});
+export type ArtifactAuthor = typeof ArtifactAuthor.Type;
+
+export const ArtifactAsset = Schema.Struct({
+  name: ArtifactAssetName,
+  mediaType: Schema.String,
+  size: Schema.Number,
+  /** SHA-256 of the bytes, which versions with the same file share on disk. */
+  hash: Schema.String,
+});
+export type ArtifactAsset = typeof ArtifactAsset.Type;
+
+export const Artifact = Schema.Struct({
+  id: ArtifactId,
+  projectId: ProjectId,
+  title: ArtifactTitle,
+  tags: ArtifactTags,
+  kind: ArtifactKind,
+  currentVersion: ArtifactVersionNumber,
+  createdBy: ArtifactAuthor,
+  sourceThreadId: Schema.NullOr(ThreadId),
+  sourceRunId: Schema.NullOr(RunId),
+  archivedAt: Schema.NullOr(IsoDateTime),
+  createdAt: IsoDateTime,
+  updatedAt: IsoDateTime,
+  /** Who made the current version and why, so a list needs no version read. */
+  lastChange: Schema.Struct({
+    author: ArtifactAuthor,
+    summary: ArtifactSummary,
+    createdAt: IsoDateTime,
+  }),
+});
+export type Artifact = typeof Artifact.Type;
+
+/** One row of the version history, without what the page holds. */
+export const ArtifactVersionInfo = Schema.Struct({
+  artifactId: ArtifactId,
+  version: ArtifactVersionNumber,
+  author: ArtifactAuthor,
+  summary: ArtifactSummary,
+  createdAt: IsoDateTime,
+});
+export type ArtifactVersionInfo = typeof ArtifactVersionInfo.Type;
+
+/** A saved version. Only `state` changes later: it is what the person did in the page. */
+export const ArtifactVersion = Schema.Struct({
+  ...ArtifactVersionInfo.fields,
+  content: Schema.String,
+  data: Schema.NullOr(Schema.String),
+  /** A JSON object, or null while nothing was saved. */
+  state: Schema.NullOr(Schema.String),
+  assets: Schema.Array(ArtifactAsset),
+});
+export type ArtifactVersion = typeof ArtifactVersion.Type;
+
+export const ArtifactListInput = Schema.Struct({
+  projectId: Schema.optional(ProjectId),
+  /** Every tag must be on the artifact. */
+  tags: Schema.optional(ArtifactTags),
+  /** Matches titles and tags, without regard to case. */
+  query: Schema.optional(Schema.String),
+  includeArchived: Schema.optional(Schema.Boolean),
+  limit: Schema.optional(
+    Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: ARTIFACT_LIST_LIMIT })),
+  ),
+});
+export type ArtifactListInput = typeof ArtifactListInput.Type;
+
+/** A file for a version to bundle; the name's extension gives its type. */
+export const ArtifactAssetInput = Schema.Struct({
+  name: ArtifactAssetName,
+  base64: Schema.String,
+});
+export type ArtifactAssetInput = typeof ArtifactAssetInput.Type;
+
+export const ArtifactCreateInput = Schema.Struct({
+  projectId: ProjectId,
+  title: ArtifactTitle,
+  kind: ArtifactKind,
+  content: ArtifactContent,
+  data: Schema.optional(ArtifactData),
+  tags: Schema.optional(ArtifactTags),
+  assets: Schema.optional(Schema.Array(ArtifactAssetInput)),
+  summary: Schema.optional(ArtifactSummary),
+});
+export type ArtifactCreateInput = typeof ArtifactCreateInput.Type;
+
+/**
+ * Fields left out keep their value. A change to the page's parts makes the next version; a new
+ * title or new tags alone do not.
+ */
+export const ArtifactUpdateInput = Schema.Struct({
+  id: ArtifactId,
+  /** The version the change was made from. An older one is refused with `ArtifactConflict`. */
+  baseVersion: ArtifactVersionNumber,
+  title: Schema.optional(ArtifactTitle),
+  tags: Schema.optional(ArtifactTags),
+  content: Schema.optional(ArtifactContent),
+  /** An empty string removes the data. */
+  data: Schema.optional(ArtifactData),
+  /** Replaces what the page saved. Left out, the state moves on to the new version. */
+  state: Schema.optional(Schema.Record(Schema.String, Schema.Json)),
+  /** Added to the version's files; a file of the same name is replaced. */
+  assets: Schema.optional(Schema.Array(ArtifactAssetInput)),
+  summary: Schema.optional(ArtifactSummary),
+});
+export type ArtifactUpdateInput = typeof ArtifactUpdateInput.Type;
+
+const versionInput = Schema.Struct({ id: ArtifactId, version: ArtifactVersionNumber });
+
+export const ArtifactRestoreInput = Schema.Struct({
+  ...versionInput.fields,
+  baseVersion: ArtifactVersionNumber,
+});
+export type ArtifactRestoreInput = typeof ArtifactRestoreInput.Type;
+
+export const ArtifactStateInput = Schema.Struct({
+  ...versionInput.fields,
+  /** Top-level keys to write over the saved state, as `upArtifact.setState` takes them. */
+  patch: Schema.Record(Schema.String, Schema.Json),
+  /**
+   * The page followed the latest version, so the patch also goes into the current one when
+   * someone saved it meanwhile, as while this client was offline.
+   */
+  latest: Schema.optional(Schema.Boolean),
+});
+export type ArtifactStateInput = typeof ArtifactStateInput.Type;
+
+export const ArtifactThumbnailInput = Schema.Struct({
+  ...versionInput.fields,
+  theme: ArtifactTheme,
+});
+export type ArtifactThumbnailInput = typeof ArtifactThumbnailInput.Type;
+
+export const ArtifactFile = Schema.Struct({ mediaType: Schema.String, base64: Schema.String });
+export type ArtifactFile = typeof ArtifactFile.Type;
+
+/** `baseVersion` was not the current version: someone else saved first. Nothing was changed. */
+export class ArtifactConflict extends Schema.TaggedError<ArtifactConflict>()("ArtifactConflict", {
+  artifactId: ArtifactId,
+  baseVersion: ArtifactVersionNumber,
+  currentVersion: ArtifactVersionNumber,
+  content: Schema.String,
+  data: Schema.NullOr(Schema.String),
+}) {
+  override get message(): string {
+    return `This artifact is at version ${this.currentVersion} now, not ${this.baseVersion}. Nothing was saved.`;
+  }
+}
+
+/** What changed; `sync` starts a stream and follows a gap, and means "read everything again". */
+export const ArtifactChange = Schema.Struct({
+  kind: Schema.Literals(["sync", "changed"]),
+  sequence: Schema.Number,
+  artifactIds: Schema.Array(ArtifactId),
+  /** The one just created, and the chat it came from. */
+  created: Schema.optional(
+    Schema.Struct({
+      artifactId: ArtifactId,
+      threadId: Schema.NullOr(ThreadId),
+      title: ArtifactTitle,
+    }),
+  ),
+});
+export type ArtifactChange = typeof ArtifactChange.Type;
+
+export const ARTIFACTS_RPC_NAMESPACE = "upcomputer.artifacts.v1";
+export const ARTIFACTS_RPC_METHODS = {
+  list: `${ARTIFACTS_RPC_NAMESPACE}.list`,
+  get: `${ARTIFACTS_RPC_NAMESPACE}.get`,
+  getVersion: `${ARTIFACTS_RPC_NAMESPACE}.getVersion`,
+  listVersions: `${ARTIFACTS_RPC_NAMESPACE}.listVersions`,
+  create: `${ARTIFACTS_RPC_NAMESPACE}.create`,
+  update: `${ARTIFACTS_RPC_NAMESPACE}.update`,
+  restoreVersion: `${ARTIFACTS_RPC_NAMESPACE}.restoreVersion`,
+  updateState: `${ARTIFACTS_RPC_NAMESPACE}.updateState`,
+  setArchived: `${ARTIFACTS_RPC_NAMESPACE}.setArchived`,
+  thumbnail: `${ARTIFACTS_RPC_NAMESPACE}.thumbnail`,
+  asset: `${ARTIFACTS_RPC_NAMESPACE}.asset`,
+  subscribe: `${ARTIFACTS_RPC_NAMESPACE}.subscribe`,
+} as const;
+
+const idInput = Schema.Struct({ id: ArtifactId });
+const writeError = Schema.Union([TaskError, ArtifactConflict]);
+
+export const ArtifactsRpcGroup = RpcGroup.make(
+  Rpc.make(ARTIFACTS_RPC_METHODS.list, {
+    payload: ArtifactListInput,
+    success: Schema.Array(Artifact),
+    error: TaskError,
+  }),
+  Rpc.make(ARTIFACTS_RPC_METHODS.get, { payload: idInput, success: Artifact, error: TaskError }),
+  Rpc.make(ARTIFACTS_RPC_METHODS.getVersion, {
+    payload: versionInput,
+    success: ArtifactVersion,
+    error: TaskError,
+  }),
+  Rpc.make(ARTIFACTS_RPC_METHODS.listVersions, {
+    payload: idInput,
+    /** Newest first. */
+    success: Schema.Array(ArtifactVersionInfo),
+    error: TaskError,
+  }),
+  Rpc.make(ARTIFACTS_RPC_METHODS.create, {
+    payload: ArtifactCreateInput,
+    success: Artifact,
+    error: TaskError,
+  }),
+  Rpc.make(ARTIFACTS_RPC_METHODS.update, {
+    payload: ArtifactUpdateInput,
+    success: Artifact,
+    error: writeError,
+  }),
+  Rpc.make(ARTIFACTS_RPC_METHODS.restoreVersion, {
+    payload: ArtifactRestoreInput,
+    success: Artifact,
+    error: writeError,
+  }),
+  Rpc.make(ARTIFACTS_RPC_METHODS.updateState, { payload: ArtifactStateInput, error: TaskError }),
+  Rpc.make(ARTIFACTS_RPC_METHODS.setArchived, {
+    payload: Schema.Struct({ ...idInput.fields, archived: Schema.Boolean }),
+    success: Artifact,
+    error: TaskError,
+  }),
+  Rpc.make(ARTIFACTS_RPC_METHODS.thumbnail, {
+    payload: ArtifactThumbnailInput,
+    /** Null when this server cannot make one now, as while its browser is being installed. */
+    success: Schema.NullOr(ArtifactFile),
+    error: TaskError,
+  }),
+  Rpc.make(ARTIFACTS_RPC_METHODS.asset, {
+    payload: Schema.Struct({ ...versionInput.fields, name: ArtifactAssetName }),
+    success: ArtifactFile,
+    error: TaskError,
+  }),
+  Rpc.make(ARTIFACTS_RPC_METHODS.subscribe, {
+    payload: Schema.Struct({}),
+    success: ArtifactChange,
+    error: TaskError,
+    stream: true,
+  }),
+);
+
+/** An artifact named in Markdown: the latest version, or one pinned with `@v2`. */
+export interface ArtifactLink {
+  readonly id: ArtifactId;
+  readonly version: number | null;
+}
+
+const LINK = /^artifact:\/\/([^\s/?#@]+)(?:@v([1-9]\d{0,8}))?$/i;
+
+const linkOf = (id: string | null, version: number): ArtifactLink | null =>
+  id?.trim()
+    ? {
+        id: ArtifactId.make(id.trim()),
+        version: Number.isInteger(version) && version > 0 ? version : null,
+      }
+    : null;
+
+/** Reads `artifact://<id>`, `artifact://<id>@v2` and the app's own `/artifacts?artifact=<id>&v=2`. */
+export function parseArtifactHref(href: string): ArtifactLink | null {
+  const [, id, version] = LINK.exec(href) ?? [];
+  if (id !== undefined) {
+    try {
+      return linkOf(decodeURIComponent(id), Number(version));
+    } catch {
+      return null;
+    }
+  }
+  if (!href.startsWith("/artifacts?")) return null;
+  const params = new URLSearchParams(href.slice("/artifacts?".length).split("#", 1)[0]);
+  return linkOf(params.get("artifact"), Number(params.get("v")));
+}
+
+export const artifactHref = (link: { readonly id: string; readonly version: number | null }) =>
+  `artifact://${encodeURIComponent(link.id)}${link.version === null ? "" : `@v${link.version}`}`;
+
+/** The link an agent puts in a reply or a task: `[Weekly metrics](artifact://…)`. */
+export const artifactMarkdownLink = (
+  link: { readonly id: string; readonly version: number | null },
+  title: string,
+) => `[${title.replace(/[\\[\]`<]/g, "\\$&")}](${artifactHref(link)})`;

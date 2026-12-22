@@ -68,6 +68,7 @@ Up.computer is an open-source control plane for coding agents. It gives the codi
 - [Workers](./workers.md): Agents that do tasks in the background, and how to talk to a run.
 - [Bots](./bots.md): One permanent chat with its own memory.
 - [Automations](./automations.md): Tasks created on a schedule.
+- [Artifacts](./artifacts.md): Pages and documents your bots keep up to date.
 
 ### Workspace tools & media
 

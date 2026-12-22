@@ -1,0 +1,101 @@
+import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import type { ScopedThreadRef } from "@t3tools/contracts";
+import { type AnyRouter, useNavigate, useRouter } from "@tanstack/react-router";
+import type { MouseEvent } from "react";
+
+import { useComposerDraftStore } from "../../../../../apps/web/src/composerDraftStore.ts";
+import {
+  selectThreadRightPanelState,
+  useRightPanelStore,
+} from "../../../../../apps/web/src/rightPanelStore.ts";
+import { resolveThreadRouteTarget } from "../../../../../apps/web/src/threadRoutes.ts";
+import { artifactStore, type ScopedArtifact, showVersion } from "../artifactData.ts";
+import {
+  ARTIFACT_TAB_FAMILY,
+  artifactKey,
+  type ArtifactRef,
+  artifactTabTitles,
+} from "../artifactTabs.ts";
+
+export interface ArtifactTarget extends ArtifactRef {
+  /** Null follows the latest. */
+  readonly version: number | null;
+}
+
+const surfaceOf = (ref: ArtifactRef) => `${ARTIFACT_TAB_FAMILY}:${artifactKey(ref)}`;
+
+/** Opens the artifact's tab beside `chatRef`. One artifact has one tab, whatever the version. */
+export function openArtifactTab(chatRef: ScopedThreadRef, target: ArtifactTarget) {
+  const title = artifactStore
+    .readList(target.environmentId)
+    .artifacts.find((artifact) => artifact.id === target.id)?.title;
+  if (title !== undefined) artifactTabTitles.remember(artifactKey(target), title);
+  showVersion(target, target.version);
+  useRightPanelStore.getState().openFeature(chatRef, surfaceOf(target));
+}
+
+/** Opens a new artifact beside its chat, or behind the tab the person already has open there. */
+export function openCreatedArtifact(chatRef: ScopedThreadRef, ref: ArtifactRef, title: string) {
+  artifactTabTitles.remember(artifactKey(ref), title);
+  const store = useRightPanelStore.getState();
+  const panel = selectThreadRightPanelState(store.byThreadKey, chatRef);
+  store.openFeature(chatRef, surfaceOf(ref));
+  if (panel.isOpen && panel.activeSurfaceId !== null)
+    store.revealSurface(chatRef, panel.activeSurfaceId);
+}
+
+/** The chat on screen; a new chat counts from its first message, or from its draft. */
+export function readChatOnScreen(router: AnyRouter): ScopedThreadRef | null {
+  const target = resolveThreadRouteTarget(router.state.matches.at(-1)?.params ?? {});
+  if (target?.kind !== "draft") return target?.threadRef ?? null;
+  const draft = useComposerDraftStore.getState().getDraftSession(target.draftId);
+  return draft ? (draft.promotedTo ?? scopeThreadRef(draft.environmentId, draft.threadId)) : null;
+}
+
+/** Opens an artifact beside the chat on screen, or on the Artifacts page where there is none. */
+export function useOpenArtifact() {
+  const router = useRouter();
+  const navigate = useNavigate();
+  const open = (target: ArtifactTarget) => {
+    const chatRef = readChatOnScreen(router);
+    if (chatRef) return openArtifactTab(chatRef, target);
+    void navigate(artifactPageLink(target) as never);
+  };
+  return {
+    open,
+    /** The link itself goes to the page, so a modified or middle click opens it there. */
+    linkProps: (target: ArtifactTarget) => ({
+      ...artifactPageLink(target),
+      onClick: (event: MouseEvent<HTMLAnchorElement>) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+          return;
+        event.preventDefault();
+        open(target);
+      },
+    }),
+  };
+}
+
+const artifactPageLink = (target: ArtifactTarget) => ({
+  to: "/artifacts" as string,
+  search: {
+    artifact: artifactKey(target),
+    ...(target.version === null ? {} : { v: target.version }),
+  } as never,
+});
+
+/** Opens the chat the artifact came from; null when there is none, or it is `beside` already. */
+export function useOpenSourceChat(
+  artifact: ScopedArtifact,
+  beside: ScopedThreadRef | undefined,
+): (() => void) | null {
+  const navigate = useNavigate();
+  const { environmentId, sourceThreadId: threadId } = artifact;
+  if (threadId === null) return null;
+  if (beside?.environmentId === environmentId && beside.threadId === threadId) return null;
+  return () =>
+    void navigate({
+      to: "/$environmentId/$threadId",
+      params: { environmentId, threadId },
+    } as never);
+}

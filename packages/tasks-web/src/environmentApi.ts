@@ -9,12 +9,27 @@ import {
   type TasksWebAccess,
   type TasksWebAvailability,
   type TasksWebRpcClient,
+  type TasksWebRpcRequest,
 } from "@t3tools/tasks-client/rpc";
+
+let testRequest: TasksWebRpcRequest | null = null;
 
 const access = createTasksEnvironmentAccess(
   (environmentId) => (execute, authorization) =>
-    requestExperimentalFeatureRpc(environmentId, TasksWebRpcGroup, execute, authorization),
+    testRequest
+      ? testRequest(execute, authorization)
+      : requestExperimentalFeatureRpc(environmentId, TasksWebRpcGroup, execute, authorization),
 );
+
+/** Answers every environment's Tasks calls with a fake server until disposed. */
+export function __setTasksServerForTests(request: TasksWebRpcRequest): Disposable {
+  testRequest = request;
+  return {
+    [Symbol.dispose]: () => {
+      testRequest = null;
+    },
+  };
+}
 
 /**
  * Whether the server has the planner's schedule methods (tasks RPC version

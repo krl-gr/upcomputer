@@ -34,6 +34,10 @@ import * as Bots from "./bots/BotService.ts";
 import * as BotMentions from "./bots/BotMentions.ts";
 import { BotContextLive, BOTS_RPC_CONTRIBUTION } from "./bots/contributions.ts";
 import { BotMcpToolsLive } from "./bots/BotMcpTools.ts";
+import { ArtifactMcpToolsLive } from "./artifacts/ArtifactMcpTools.ts";
+import * as Artifacts from "./artifacts/ArtifactService.ts";
+import * as ArtifactThumbnails from "./artifacts/ArtifactThumbnails.ts";
+import { ARTIFACTS_RPC_CONTRIBUTION } from "./artifacts/contributions.ts";
 
 const TASKS_FEATURE_ID = "upcomputer.tasks";
 
@@ -52,6 +56,7 @@ export const TaskServicesLive = TaskToolServiceLive.pipe(
       TaskScheduleServiceLive,
       BotMentions.layer.pipe(Layer.provideMerge(Bots.layer)),
       InstructionUpdatesServiceLive,
+      ArtifactThumbnails.layer.pipe(Layer.provideMerge(Artifacts.layer)),
     ),
   ),
   Layer.provideMerge(taskAgentsLive),
@@ -73,7 +78,7 @@ const InstructionUpdatesSyncLive = Layer.effectDiscard(
   }),
 );
 
-/** Tasks, task agents, automations and instructions: the first UpComputer product feature. */
+/** Tasks, task agents, automations, artifacts and instructions: the first UpComputer product feature. */
 export const TASKS_SERVER_FEATURE = defineExperimentalServerFeature({
   id: TASKS_FEATURE_ID,
   version: 1,
@@ -101,8 +106,10 @@ export const TASKS_SERVER_FEATURE = defineExperimentalServerFeature({
       id: "task-tools",
       ownerId: TASKS_FEATURE_ID,
       version: 1,
-      layer: eraseExperimentalServerLayer(Layer.merge(TaskMcpToolsLive, BotMcpToolsLive)),
+      layer: eraseExperimentalServerLayer(
+        Layer.mergeAll(TaskMcpToolsLive, BotMcpToolsLive, ArtifactMcpToolsLive),
+      ),
     },
   ],
-  rpc: [...TASK_RPC_CONTRIBUTIONS, BOTS_RPC_CONTRIBUTION],
+  rpc: [...TASK_RPC_CONTRIBUTIONS, BOTS_RPC_CONTRIBUTION, ARTIFACTS_RPC_CONTRIBUTION],
 });

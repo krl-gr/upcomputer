@@ -47,6 +47,10 @@
       "types": "./src/taskHistory.ts",
       "import": "./src/taskHistory.ts"
     },
+    "./artifacts/artifactStore": {
+      "types": "./src/artifacts/artifactStore.ts",
+      "import": "./src/artifacts/artifactStore.ts"
+    },
     "./bots/botList": {
       "types": "./src/bots/botList.ts",
       "import": "./src/bots/botList.ts"
