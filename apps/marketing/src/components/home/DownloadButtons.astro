@@ -24,7 +24,7 @@ const shownPlatforms = layout === "hero" ? platforms.slice(0, 1) : platforms;
 const ARROW = '<path d="M12 4v12"/><path d="m6 11 6 6 6-6"/><path d="M5 20h14"/>';
 ---
 
-<div class:list={["dl", `is-${tone}`]}>
+<div class:list={["dl", `is-${layout}`, `is-${tone}`]}>
   {shownPlatforms.map((item, index) => (
     <a
       class:list={["home-btn", index === 0 ? "home-btn-primary" : "home-btn-soft"]}
@@ -56,6 +56,18 @@ const ARROW = '<path d="M12 4v12"/><path d="m6 11 6 6 6-6"/><path d="M5 20h14"/>
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
+  }
+
+  /* On a phone the hero's two buttons stack as one even column, and the three
+     platforms fit one row. */
+  @media (max-width: 480px) {
+    .dl.is-hero {
+      display: grid;
+    }
+
+    .dl.is-all .home-btn {
+      padding: 0 16px;
+    }
   }
 
   .dl svg {

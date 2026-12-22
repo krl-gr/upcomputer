@@ -272,6 +272,7 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
     --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
     position: relative;
+    z-index: 1;
     container-type: inline-size;
     width: 100%;
     color-scheme: light;
@@ -290,8 +291,7 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
     box-shadow:
       0 0 0 0.5px rgba(0, 0, 0, 0.28),
       0 1px 2px rgba(0, 0, 0, 0.1),
-      0 22px 44px -14px rgba(16, 44, 30, 0.42),
-      0 50px 90px -36px rgba(16, 44, 30, 0.4);
+      0 6px 14px -4px rgba(16, 44, 30, 0.22);
   }
 
   .demo .win-inner {
@@ -372,8 +372,8 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
     padding: 13px 8px 10px;
     /* Frosted, as in the app: what is behind the window tints the sidebar. */
     background: rgba(246, 246, 244, 0.8);
-    backdrop-filter: blur(28px) saturate(1.5);
     -webkit-backdrop-filter: blur(28px) saturate(1.5);
+    backdrop-filter: blur(28px) saturate(1.5);
     border-right: 1px solid var(--rule);
   }
 
@@ -563,6 +563,16 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
     overflow: hidden;
   }
 
+  /* The message settles up into its place. */
+  .demo [data-m] > div > * {
+    transform: translateY(8px);
+    transition: transform 0.55s var(--ease);
+  }
+
+  .demo [data-m].on > div > * {
+    transform: none;
+  }
+
   .demo [data-m].on,
   .demo [data-slot].on {
     grid-template-rows: 1fr;
@@ -591,7 +601,7 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
 
   .demo .bubble {
     width: fit-content;
-    max-width: 86%;
+    max-width: 92%;
     margin: 0 0 18px auto;
     padding: 9px 14px;
     border-radius: 18px;
@@ -728,6 +738,21 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
     background: #c4c4c4;
     color: #fff;
     transition: background-color 0.2s ease;
+  }
+
+  /* The press that sends the typed message. */
+  .demo:is([data-step="1"], [data-step="8"]):not(.is-resetting) .send {
+    animation: demo-send 0.32s ease;
+  }
+
+  @keyframes demo-send {
+    from {
+      background: #222;
+    }
+    40% {
+      background: #222;
+      transform: scale(0.86);
+    }
   }
 
   .demo .send .ico {
@@ -957,6 +982,13 @@ const taskRow = (task: { title: string; mark: string; tone: string; tags: string
 
   .demo.is-paused .toggle [data-icon="play"] {
     display: block;
+  }
+
+  /* A message that would wrap here gets a bubble as wide as its two lines. */
+  @container ((min-width: 941px) and (max-width: 990px)) or (max-width: 790px) {
+    .demo .bubble {
+      max-width: 232px;
+    }
   }
 
   /* No room for the sidebar. */

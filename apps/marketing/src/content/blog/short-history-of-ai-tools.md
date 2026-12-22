@@ -1,6 +1,6 @@
 ---
 title: "A short history of AI tools, and which one to use for what"
-description: From the first ChatGPT chat to agents that work while you're away. Each new kind of AI tool appeared to fix a limit of the one before, and knowing those limits tells you which tool fits which job.
+description: From the first ChatGPT chat to agents that work while you’re away. Each new kind of AI tool appeared to fix a limit of the one before, and knowing those limits tells you which tool fits which job.
 date: 2026-11-04
 draft: false
 headings: run-in

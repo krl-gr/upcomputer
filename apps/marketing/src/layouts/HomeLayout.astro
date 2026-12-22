@@ -245,6 +245,8 @@ const showBlogLink = (await getBlogPosts()).length > 0;
     font-weight: 500;
     line-height: 1;
     letter-spacing: -0.04em;
+    /* The tight tracking eats the spaces between words; this gives some back. */
+    word-spacing: 0.05em;
     text-wrap: balance;
   }
 
@@ -253,6 +255,7 @@ const showBlogLink = (await getBlogPosts()).length > 0;
     font-weight: 500;
     line-height: 1.04;
     letter-spacing: -0.035em;
+    word-spacing: 0.05em;
     text-wrap: balance;
   }
 
@@ -346,8 +349,9 @@ const showBlogLink = (await getBlogPosts()).length > 0;
   /* A very light blur behind the links only, gone before the bar ends, so text
      passing under them softens instead of clashing with them. */
   .home-nav::before {
-    backdrop-filter: blur(3px);
+    /* Prefixed first: the build keeps only the last of the two. */
     -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
     mask-image: linear-gradient(to bottom, #000 0, #000 38%, transparent 78%);
     -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 38%, transparent 78%);
   }
