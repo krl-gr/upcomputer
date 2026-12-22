@@ -123,11 +123,8 @@ worktrees, ports and test data.
 - `packages/ssh` and `packages/tailscale`: Remote environment support.
 - `packages/tasks-*`: Tasks, workers, bots, the planner and automations.
 - `packages/computer-use-*`: Browser automation and computer use.
+- `infra/relay`: UpComputer Connect relay.
 - `docs`: User and operations docs.
-
-Not shipped by Up.computer yet:
-
-- `infra/relay`: Connect relay from upstream.
 
 ## Relationship To T3 Code
 
