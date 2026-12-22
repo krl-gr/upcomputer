@@ -62,6 +62,7 @@
 - [Workers](./user/workers.md): agents that do tasks in the background, and how to talk to a run.
 - [Bots](./user/bots.md): one permanent chat with its own memory.
 - [Automations](./user/automations.md): tasks created on a schedule.
+- [Artifacts](./user/artifacts.md): pages and documents your bots keep up to date.
 
 ## Agents
 
