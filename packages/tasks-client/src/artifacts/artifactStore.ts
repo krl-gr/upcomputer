@@ -1,13 +1,15 @@
 import type { EnvironmentId } from "@t3tools/contracts";
-import type {
-  Artifact,
-  ArtifactChange,
-  ArtifactFile,
-  ArtifactId,
-  ArtifactStateInput,
-  ArtifactTheme,
-  ArtifactVersion,
+import {
+  type Artifact,
+  type ArtifactChange,
+  type ArtifactFile,
+  type ArtifactId,
+  type ArtifactStateInput,
+  type ArtifactTheme,
+  type ArtifactVersion,
+  TaskError,
 } from "@t3tools/tasks-contracts/v1";
+import * as Schema from "effect/Schema";
 
 import type { TasksWebRpcClient } from "../rpc/index.ts";
 import { isUnknownMethodError } from "../rpc/unknownMethod.ts";
@@ -38,9 +40,11 @@ export interface ArtifactPage {
   readonly assets: Readonly<Record<string, string>>;
 }
 
-export interface ArtifactVersionKey {
+export interface ArtifactKey {
   readonly environmentId: EnvironmentId;
   readonly id: ArtifactId;
+}
+export interface ArtifactVersionKey extends ArtifactKey {
   readonly version: number;
 }
 export interface ArtifactThumbnailKey extends ArtifactVersionKey {
@@ -66,13 +70,40 @@ interface EnvironmentArtifacts {
   stopChanges: (() => void) | undefined;
 }
 
-interface PageSave {
-  readonly key: ArtifactVersionKey;
-  pending: ArtifactStateInput["patch"] | undefined;
+type StatePatch = ArtifactStateInput["patch"];
+
+interface StateWrite {
+  readonly version: number;
+  /** The page followed the latest version, so the patch belongs to newer ones too. */
+  readonly latest: boolean;
+  patch: StatePatch;
+}
+
+/** What the pages of one artifact saved and the server does not have yet, oldest first. */
+interface ArtifactWrites {
+  readonly key: ArtifactKey;
+  readonly queue: StateWrite[];
+  sending: StateWrite | undefined;
   running: Promise<void> | undefined;
 }
 
-const versionKey = (key: ArtifactVersionKey) => `${key.environmentId}\n${key.id}\n${key.version}`;
+const reaches = (write: Omit<StateWrite, "patch">, version: number) =>
+  version === write.version || (write.latest && version > write.version);
+
+const withPatch = (version: ArtifactVersion, patch: StatePatch): ArtifactVersion =>
+  Object.keys(patch).length === 0
+    ? version
+    : {
+        ...version,
+        state: JSON.stringify({
+          ...(version.state === null ? {} : (JSON.parse(version.state) as StatePatch)),
+          ...patch,
+        }),
+      };
+
+const isTaskError = Schema.is(TaskError);
+const artifactKey = (key: ArtifactKey) => `${key.environmentId}\n${key.id}`;
+const versionKey = (key: ArtifactVersionKey) => `${artifactKey(key)}\n${key.version}`;
 const dataUrl = (file: ArtifactFile) => `data:${file.mediaType};base64,${file.base64}`;
 
 /**
@@ -81,7 +112,9 @@ const dataUrl = (file: ArtifactFile) => `data:${file.mediaType};base64,${file.ba
  */
 export function createArtifactStore(options: ArtifactStoreOptions) {
   const environments = new Map<EnvironmentId, EnvironmentArtifacts>();
-  const saves = new Map<string, PageSave>();
+  const writes = new Map<string, ArtifactWrites>();
+  /** The versions being read, with what the person did since that the answer may not have. */
+  const reading = new Set<{ readonly key: ArtifactVersionKey; patch: StatePatch }>();
   const rpc = (environmentId: EnvironmentId) => options.client(environmentId).artifacts;
 
   const environmentOf = (environmentId: EnvironmentId) => {
@@ -134,51 +167,67 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
     }
   };
 
-  const takePending = (entry: PageSave) => {
-    const patch = entry.pending;
-    entry.pending = undefined;
-    return patch;
-  };
-  const save = async (entry: PageSave) => {
-    const { environmentId, id, version } = entry.key;
-    for (let patch = takePending(entry); patch; patch = takePending(entry)) {
+  const send = async (saves: ArtifactWrites) => {
+    const { environmentId, id } = saves.key;
+    for (let write = saves.queue[0]; write; write = saves.queue[0]) {
+      saves.sending = write;
       try {
-        await rpc(environmentId).updateState({ id, version, patch });
+        await rpc(environmentId).updateState({ id, ...write });
       } catch (cause) {
-        if (isDisconnectError(cause)) {
-          // Kept for the reconnect, under what the page saved meanwhile.
-          entry.pending = { ...patch, ...entry.pending };
-          return;
-        }
-        options.onSaveRefused(entry.key, cause);
+        // It stays first in the queue, for the reconnect.
+        if (isDisconnectError(cause)) return;
+        options.onSaveRefused({ environmentId, id, version: write.version }, cause);
       }
+      saves.queue.shift();
     }
-    saves.delete(versionKey(entry.key));
+    writes.delete(artifactKey(saves.key));
   };
-  /** One request at a time per version, so an older patch never lands after a newer one. */
-  const flush = (entry: PageSave) =>
-    (entry.running ??= save(entry).finally(() => {
-      entry.running = undefined;
+  /** One request at a time per artifact, so an older patch never lands after a newer one. */
+  const flush = (saves: ArtifactWrites) =>
+    (saves.running ??= send(saves).finally(() => {
+      saves.sending = undefined;
+      saves.running = undefined;
     }));
 
   const pages = createKeyedLoads<ArtifactVersionKey, ArtifactPage>({
     keyOf: versionKey,
     load: async (key) => {
-      // What the page saved a moment ago is part of what it shows next.
-      const unsaved = saves.get(versionKey(key));
-      if (unsaved) await flush(unsaved);
       const { environmentId, id } = key;
-      const version = await rpc(environmentId).getVersion({ id, version: key.version });
-      const files = await Promise.all(
-        version.assets.map(
-          async ({ name }) =>
-            [
-              name,
-              dataUrl(await rpc(environmentId).asset({ id, version: key.version, name })),
-            ] as const,
-        ),
-      );
-      return { version, assets: Object.fromEntries(files) };
+      const unsaved = writes.get(artifactKey(key));
+      const entry = { key, patch: {} as StatePatch };
+      for (const write of unsaved?.queue ?? [])
+        if (reaches(write, key.version)) entry.patch = { ...entry.patch, ...write.patch };
+      reading.add(entry);
+      try {
+        if (unsaved) await flush(unsaved);
+        const version = await rpc(environmentId).getVersion({ id, version: key.version });
+        const files = await Promise.all(
+          version.assets.map(
+            async ({ name }) =>
+              [
+                name,
+                dataUrl(await rpc(environmentId).asset({ id, version: key.version, name })),
+              ] as const,
+          ),
+        );
+        return { version: withPatch(version, entry.patch), assets: Object.fromEntries(files) };
+      } finally {
+        reading.delete(entry);
+      }
+    },
+  });
+  /** Artifacts a view names that the list does not hold: brand new ones, or past its limit. */
+  const singles = createKeyedLoads<ArtifactKey, { readonly artifact: Artifact | null }>({
+    keyOf: artifactKey,
+    load: async ({ environmentId, id }) => {
+      try {
+        const artifact = await rpc(environmentId).get({ id });
+        options.onLoad?.(environmentId, [artifact]);
+        return { artifact };
+      } catch (cause) {
+        if (isTaskError(cause) && cause.code === "artifact_not_found") return { artifact: null };
+        throw cause;
+      }
     },
   });
   const histories = createKeyedLoads({
@@ -201,11 +250,16 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
     const environment = environmentOf(environmentId);
     if (change.kind === "sync") {
       for (const loads of [pages, histories, thumbnails]) loads.retryFailed();
-      for (const entry of saves.values())
-        // A save that is failing right now puts its patch back first.
-        if (entry.key.environmentId === environmentId)
-          void Promise.resolve(entry.running).then(() => flush(entry));
+      for (const saves of writes.values())
+        // A save that is failing right now ends first.
+        if (saves.key.environmentId === environmentId)
+          void Promise.resolve(saves.running).then(() => flush(saves));
     }
+    singles.refresh(
+      (key) =>
+        key.environmentId === environmentId &&
+        (change.kind === "sync" || change.artifactIds.includes(key.id)),
+    );
     void refresh(environmentId, environment);
     if (change.created) for (const listener of environment.created) listener(change.created);
   };
@@ -235,14 +289,19 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
   /** Shows a write's answer at once, ahead of the change it causes. */
   const apply = (environmentId: EnvironmentId, artifact: Artifact) => {
     const environment = environmentOf(environmentId);
+    const newer = (entry: Artifact) =>
+      entry.id === artifact.id && entry.currentVersion <= artifact.currentVersion
+        ? artifact
+        : entry;
     publish(environment, {
       ...environment.list,
-      artifacts: environment.list.artifacts.map((entry) =>
-        entry.id === artifact.id && entry.currentVersion <= artifact.currentVersion
-          ? artifact
-          : entry,
-      ),
+      artifacts: environment.list.artifacts.map(newer),
     });
+    singles.update((single, key) =>
+      key.environmentId === environmentId && single.artifact
+        ? { artifact: newer(single.artifact) }
+        : single,
+    );
   };
 
   return {
@@ -257,16 +316,37 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
     ) => listen(environmentId, environmentOf(environmentId).created, listener),
     retryList: (environmentId: EnvironmentId) =>
       void refresh(environmentId, environmentOf(environmentId)),
+    singles,
     pages,
     histories,
     thumbnails,
-    /** Saves a patch of the page's state; patches made while one is on its way go together. */
-    saveState: (key: ArtifactVersionKey, patch: ArtifactStateInput["patch"]) => {
-      const id = versionKey(key);
-      const entry = saves.get(id) ?? { key, pending: undefined, running: undefined };
-      saves.set(id, entry);
-      entry.pending = { ...entry.pending, ...patch };
-      void flush(entry);
+    /**
+     * Saves a patch of the page's state; patches made while one is on its way go together.
+     * `latest` says the page followed the latest version, not one the person picked.
+     */
+    saveState: (key: ArtifactVersionKey, patch: StatePatch, latest: boolean) => {
+      const { environmentId, id, version } = key;
+      const name = artifactKey(key);
+      const saves = writes.get(name) ?? {
+        key: { environmentId, id },
+        queue: [],
+        sending: undefined,
+        running: undefined,
+      };
+      writes.set(name, saves);
+      const last = saves.queue.at(-1);
+      if (last && last !== saves.sending && last.version === version && last.latest === latest)
+        last.patch = { ...last.patch, ...patch };
+      else saves.queue.push({ version, latest, patch });
+      void flush(saves);
+
+      // A page that is built again starts from its loaded version, so that has to keep up.
+      const holds = (other: ArtifactVersionKey) =>
+        artifactKey(other) === name && reaches({ version, latest }, other.version);
+      pages.update((page, other) =>
+        holds(other) ? { ...page, version: withPatch(page.version, patch) } : page,
+      );
+      for (const entry of reading) if (holds(entry.key)) entry.patch = { ...entry.patch, ...patch };
     },
     restore: async (key: ArtifactVersionKey, baseVersion: number) => {
       const { environmentId, id, version } = key;

@@ -36,6 +36,7 @@ type RpcUnaryMethod<Tag extends RpcTag> =
 export interface TasksWebRpcClient {
   readonly artifacts: {
     readonly list: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.list>;
+    readonly get: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.get>;
     readonly getVersion: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.getVersion>;
     readonly listVersions: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.listVersions>;
     readonly restoreVersion: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.restoreVersion>;
@@ -213,6 +214,7 @@ export function createTasksWebRpcClient(
   return {
     artifacts: {
       list: (input) => request("artifacts.list", "canReadTasks", ARTIFACTS_RPC_METHODS.list, input),
+      get: (input) => request("artifacts.get", "canReadTasks", ARTIFACTS_RPC_METHODS.get, input),
       getVersion: (input) =>
         request("artifacts.getVersion", "canReadTasks", ARTIFACTS_RPC_METHODS.getVersion, input),
       listVersions: (input) =>

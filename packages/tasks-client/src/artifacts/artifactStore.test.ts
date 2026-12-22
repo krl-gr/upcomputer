@@ -5,6 +5,7 @@ import {
   type ArtifactChange,
   ArtifactId,
   type ArtifactVersion,
+  TaskError,
 } from "@t3tools/tasks-contracts/v1";
 import { describe, expect, it, vi } from "vite-plus/test";
 
@@ -47,7 +48,11 @@ function harness(updateState: TasksWebRpcClient["artifacts"]["updateState"] = as
   const refused = vi.fn();
   const rpc = {
     list: vi.fn(async () => [artifact(1)] as ReadonlyArray<Artifact>),
-    getVersion: vi.fn(async () => version),
+    get: vi.fn(async () => artifact(1)),
+    getVersion: vi.fn(async (input: { readonly version: number }) => ({
+      ...version,
+      version: input.version,
+    })),
     listVersions: vi.fn(async () => []),
     restoreVersion: vi.fn(async () => artifact(4)),
     updateState: vi.fn(updateState),
@@ -122,16 +127,16 @@ describe("artifact store", () => {
     const { rpc, store } = harness((input) =>
       "a" in input.patch ? first.promise : Promise.resolve(),
     );
-    store.saveState(key, { a: 1 });
-    store.saveState(key, { b: 1, c: 1 });
-    store.saveState(key, { b: 2 });
+    store.saveState(key, { a: 1 }, false);
+    store.saveState(key, { b: 1, c: 1 }, false);
+    store.saveState(key, { b: 2 }, false);
     store.pages.subscribe(key, () => {});
     expect(rpc.updateState).toHaveBeenCalledTimes(1);
     expect(rpc.getVersion).not.toHaveBeenCalled();
     first.resolve();
     await vi.waitFor(() =>
       expect(store.pages.read(key).value).toEqual({
-        version,
+        version: { ...version, state: '{"a":1,"b":2,"c":1}' },
         assets: { "a.png": "data:image/png;base64,AA==" },
       }),
     );
@@ -149,19 +154,76 @@ describe("artifact store", () => {
         : Promise.reject(new EnvironmentRpcUnavailableError({ environmentId, message: "Offline" })),
     );
     store.subscribeList(environmentId, () => {});
-    store.saveState(key, { a: 1 });
+    store.saveState(key, { a: 1 }, true);
     await vi.waitFor(() => expect(rpc.updateState).toHaveBeenCalledTimes(1));
     online = true;
     emit(sync);
     await vi.waitFor(() => expect(rpc.updateState).toHaveBeenCalledTimes(2));
-    expect(rpc.updateState).toHaveBeenLastCalledWith({ id, version: 1, patch: { a: 1 } });
+    expect(rpc.updateState).toHaveBeenLastCalledWith({
+      id,
+      version: 1,
+      patch: { a: 1 },
+      latest: true,
+    });
     expect(refused).not.toHaveBeenCalled();
+  });
+
+  it("gives a page built later everything the person did, also while it was loading", async () => {
+    const answer = Promise.withResolvers<void>();
+    const { rpc, store } = harness();
+    store.pages.subscribe(key, () => {});
+    await vi.waitFor(() => expect(store.pages.read(key).value).toBeDefined());
+    store.saveState(key, { a: 1 }, true);
+    expect(store.pages.read(key).value?.version.state).toBe('{"a":1}');
+
+    // v2 arrives while the person still works in v1.
+    const second = { ...key, version: 2 };
+    const third = { ...key, version: 3 };
+    rpc.getVersion.mockImplementation(async (input) => {
+      await answer.promise;
+      return { ...version, version: input.version, state: '{"a":1,"b":1}' };
+    });
+    store.pages.subscribe(second, () => {});
+    await vi.waitFor(() => expect(rpc.getVersion).toHaveBeenCalledTimes(2));
+    store.saveState(key, { b: 2 }, true);
+    store.saveState(key, { c: 3 }, false);
+    answer.resolve();
+    await vi.waitFor(() =>
+      expect(store.pages.read(second).value?.version.state).toBe('{"a":1,"b":2}'),
+    );
+    expect(store.pages.read(key).value?.version.state).toBe('{"a":1,"b":2,"c":3}');
+    expect(store.pages.read(third).value).toBeUndefined();
+  });
+
+  it("asks for an artifact the list lacks, and again when it changes", async () => {
+    const { emit, rpc, store } = harness();
+    const single = { environmentId, id };
+    rpc.get.mockRejectedValueOnce(new TaskError({ message: "None", code: "artifact_not_found" }));
+    store.subscribeList(environmentId, () => {});
+    store.singles.subscribe(single, () => {});
+    await vi.waitFor(() =>
+      expect(store.singles.read(single)).toEqual({ value: { artifact: null }, failed: false }),
+    );
+    emit({ kind: "changed", sequence: 1, artifactIds: [id] });
+    await vi.waitFor(() =>
+      expect(store.singles.read(single).value?.artifact?.currentVersion).toBe(1),
+    );
+
+    // A change during the read asks once more, so the older answer does not stay.
+    const older = Promise.withResolvers<Artifact>();
+    rpc.get.mockReturnValueOnce(older.promise).mockResolvedValueOnce(artifact(3));
+    emit({ kind: "changed", sequence: 2, artifactIds: [id] });
+    emit({ kind: "changed", sequence: 3, artifactIds: [id] });
+    older.resolve(artifact(2));
+    await vi.waitFor(() =>
+      expect(store.singles.read(single).value?.artifact?.currentVersion).toBe(3),
+    );
   });
 
   it("reports a state the server refuses and does not send it again", async () => {
     const { emit, refused, rpc, store } = harness(() => Promise.reject(new Error("too large")));
     store.subscribeList(environmentId, () => {});
-    store.saveState(key, { a: 1 });
+    store.saveState(key, { a: 1 }, true);
     await vi.waitFor(() => expect(refused).toHaveBeenCalledTimes(1));
     emit(sync);
     await vi.waitFor(() => expect(store.readList(environmentId).loaded).toBe(true));

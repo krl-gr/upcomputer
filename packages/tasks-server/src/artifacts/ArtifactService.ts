@@ -404,15 +404,19 @@ const make = Effect.gen(function* () {
     updateState: Effect.fn("ArtifactService.updateState")(function* (input) {
       yield* sql.withTransaction(
         Effect.gen(function* () {
-          const { state } = yield* readVersion(input.id, input.version);
-          const next = yield* encodeState({
-            ...(state === null ? {} : yield* decodeState(state)),
-            ...input.patch,
-          });
-          if (next.length > ARTIFACT_MAX_STATE_LENGTH)
-            return yield* fail("The page's state is too large to save.");
-          yield* sql`UPDATE artifact_versions SET state_json = ${next}
-            WHERE artifact_id = ${input.id} AND version = ${input.version}`;
+          const versions = new Set([input.version]);
+          if (input.latest === true) versions.add((yield* read(input.id)).currentVersion);
+          for (const version of versions) {
+            const { state } = yield* readVersion(input.id, version);
+            const next = yield* encodeState({
+              ...(state === null ? {} : yield* decodeState(state)),
+              ...input.patch,
+            });
+            if (next.length > ARTIFACT_MAX_STATE_LENGTH)
+              return yield* fail("The page's state is too large to save.");
+            yield* sql`UPDATE artifact_versions SET state_json = ${next}
+              WHERE artifact_id = ${input.id} AND version = ${version}`;
+          }
         }),
       );
     }, Effect.mapError(asError)),

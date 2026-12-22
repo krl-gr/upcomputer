@@ -97,7 +97,8 @@ describe("the Artifacts list", () => {
       id: "notes",
       title: "Launch notes",
       kind: "markdown",
-      content: "- **One** thing",
+      content: "- **One** thing\n\n![Logo](asset:logo.png)",
+      images: ["logo.png"],
     });
     const panel = (
       <div className="flex" style={{ width: 520, height: 600 }}>
@@ -109,6 +110,9 @@ describe("the Artifacts list", () => {
     const tile = (id: string) => screen.container.querySelector(`[data-artifact-tile="${id}"]`);
     await expect.poll(() => tile("metrics")?.querySelector("img")?.src).toMatch(/^data:image\/png/);
     await expect.poll(() => tile("notes")?.querySelector("strong")?.textContent).toBe("One");
+    await expect
+      .poll(() => tile("notes")?.querySelector('img[alt="Logo"]')?.checkVisibility())
+      .toBe(true);
     expect(screen.container.querySelector("iframe")).toBeNull();
 
     await userEvent.click(screen.getByRole("button", { name: "View and filters" }));
@@ -198,6 +202,53 @@ describe("the viewer", () => {
     await userEvent.click(page.getByRole("button", { name: "Data", exact: true }));
     await expect.element(screen.getByText('"total": 2')).toBeVisible();
     expect(server.versions(id)[1]?.state).toBe('{"range":"week"}');
+  });
+
+  it("keeps what the person did when they look at the data and come back", async () => {
+    using server = installFakeArtifactServer();
+    using beside = chat("data-chat");
+    const id = server.create({
+      id: "ticks",
+      title: "Checklist",
+      // Each time the page is built it ticks one more row and, as many pages do, saves them all.
+      content: `<script>
+        const ticked = upArtifact.getState().ticked ?? [];
+        upArtifact.setState({ ticked: [...ticked, ticked.length + 1] });
+      </script>`,
+      data: '{"rows":3}',
+    });
+    await using screen = await render(<Viewer threadId={beside.threadId} id={id} />);
+    await expect.poll(() => server.versions(id)[0]?.state).toBe('{"ticked":[1]}');
+    await userEvent.click(screen.getByRole("button", { name: "Artifact menu" }));
+    await userEvent.click(page.getByRole("button", { name: "Data", exact: true }));
+    await expect.element(screen.getByText('"rows": 3')).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
+    await expect.poll(() => server.versions(id)[0]?.state).toBe('{"ticked":[1,2]}');
+  });
+
+  it("shows a document's bundled images and opens the artifacts it links to", async () => {
+    using server = installFakeArtifactServer();
+    using beside = chat("document-chat");
+    const linked = server.create({ id: "past-limit", title: "Old funnel", unlisted: true });
+    const id = server.create({
+      id: "document",
+      title: "Report",
+      kind: "markdown",
+      content: `![Logo](asset:logo.png)\n\n![Other](data:image/png;base64,WHATEVER)\n\nSee [the funnel](artifact://${linked}).`,
+      images: ["logo.png"],
+    });
+    await using screen = await renderInChat(
+      beside.threadId,
+      <Viewer threadId={beside.threadId} id={id} />,
+    );
+    const logo = () => screen.container.querySelector<HTMLImageElement>('img[alt="Logo"]');
+    await expect.poll(() => logo()?.naturalWidth).toBe(1);
+    expect(screen.container.querySelector('[src*="WHATEVER"]')).toBeNull();
+    // The list does not hold this one, so the server is asked for it by its id.
+    await userEvent.click(screen.getByRole("link", { name: "Artifact, Old funnel" }));
+    expect(beside.panel().tabs).toEqual([tabOf(linked)]);
+    await using old = await render(<Viewer threadId={beside.threadId} id={linked} />);
+    await expect.element(old.getByTitle("Old funnel v1")).toBeVisible();
   });
 });
 

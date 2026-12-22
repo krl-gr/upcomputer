@@ -13,6 +13,7 @@ import { FLOATING_ACTIONS_CLEARANCE_CLASS, FloatingActions } from "../../ui/Floa
 import { ListEmptyState } from "../../ui/ListEmptyState.tsx";
 import {
   artifactStore,
+  retryArtifact,
   type ScopedArtifact,
   showVersion,
   useArtifact,
@@ -48,19 +49,19 @@ export function ArtifactViewer(props: {
 }) {
   const gt = useGT();
   const { artifactRef } = props;
-  const { artifact, list } = useArtifact(artifactRef);
+  const { artifact, missing, failed } = useArtifact(artifactRef);
   if (artifact) {
     return <Viewer key={artifactKey(artifact)} artifact={artifact} threadRef={props.threadRef} />;
   }
-  if (list.failed) {
+  if (failed) {
     return (
       <LoadFailed
         title={gt`This artifact didn't load`}
-        onRetry={() => artifactStore.retryList(artifactRef.environmentId)}
+        onRetry={() => retryArtifact(artifactRef)}
       />
     );
   }
-  if (!list.loaded) return null;
+  if (!missing) return null;
   return (
     <ListEmptyState
       title={gt`This artifact isn't here`}
@@ -226,8 +227,13 @@ function Viewer(props: {
             kind={artifact.kind}
             page={page}
             annotating={annotating}
+            environmentId={environmentId}
             onState={(patch) =>
-              artifactStore.saveState({ environmentId, id, version: page.version.version }, patch)
+              artifactStore.saveState(
+                { environmentId, id, version: page.version.version },
+                patch,
+                !old,
+              )
             }
             onLink={followLink}
             onPick={setPick}

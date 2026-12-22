@@ -1,12 +1,13 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { artifactDocument, inlineArtifactAssets } from "@t3tools/tasks-contracts/artifactDocument";
+import type { EnvironmentId } from "@t3tools/contracts";
+import { artifactDocument } from "@t3tools/tasks-contracts/artifactDocument";
 import type { ArtifactPage } from "@t3tools/tasks-client/artifacts/artifactStore";
 import { type ArtifactKind, ArtifactStateInput } from "@t3tools/tasks-contracts/v1";
 import * as Schema from "effect/Schema";
 
-import { AssistantMessageMarkdown } from "../../../../../apps/web/src/components/chat/AssistantMessageMarkdown.tsx";
 import { useHtmlRenderTheme } from "../../../../../apps/web/src/hooks/useHtmlRenderTheme.ts";
 import { FLOATING_ACTIONS_CLEARANCE_CLASS } from "../../ui/FloatingActions.tsx";
+import { ArtifactMarkdown } from "./ArtifactMarkdown.tsx";
 
 /** What the person clicked in the page while annotating, in the frame's own coordinates. */
 export interface ArtifactPick {
@@ -23,6 +24,7 @@ export interface ArtifactPick {
 }
 
 export interface ArtifactFrameProps {
+  readonly environmentId: EnvironmentId;
   readonly title: string;
   readonly kind: ArtifactKind;
   readonly page: ArtifactPage;
@@ -43,9 +45,9 @@ export function ArtifactFrame(props: ArtifactFrameProps) {
   if (props.kind === "markdown") {
     return (
       <div className="min-h-0 flex-1 overflow-y-auto scrollbar-gutter-both">
-        <AssistantMessageMarkdown
-          text={inlineArtifactAssets(page.version.content, page.assets)}
-          cwd={undefined}
+        <ArtifactMarkdown
+          environmentId={props.environmentId}
+          page={page}
           className={`mx-auto max-w-3xl px-5 pt-5 text-sm leading-relaxed text-foreground ${FLOATING_ACTIONS_CLEARANCE_CLASS}`}
         />
       </div>

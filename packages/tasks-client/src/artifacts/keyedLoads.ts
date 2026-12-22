@@ -11,6 +11,8 @@ interface Entry<Input, Value> {
   readonly listeners: Set<() => void>;
   loaded: Loaded<Value>;
   loading: boolean;
+  /** What it reads changed while it was loading, so it loads once more. */
+  stale: boolean;
   attempts: number;
   timer: ReturnType<typeof setTimeout> | undefined;
 }
@@ -41,8 +43,12 @@ export function createKeyedLoads<Input, Value>(options: {
     if (value !== undefined) {
       entry.attempts = 0;
       publish(entry, { value, failed: false });
-      return;
     }
+    if (entry.stale) {
+      entry.stale = false;
+      return load(entry);
+    }
+    if (value !== undefined) return;
     publish(entry, { ...entry.loaded, failed: true });
     const delay = options.retryDelay?.(entry.attempts++) ?? null;
     if (delay !== null && entry.listeners.size > 0)
@@ -67,6 +73,7 @@ export function createKeyedLoads<Input, Value>(options: {
         listeners: new Set(),
         loaded: NOTHING,
         loading: false,
+        stale: false,
         attempts: 0,
         timer: undefined,
       };
@@ -82,6 +89,23 @@ export function createKeyedLoads<Input, Value>(options: {
         // A view that moves to another place in the page subscribes again in the same turn.
         queueMicrotask(trim);
       };
+    },
+    /** Changes the values that are loaded, without asking for them again. */
+    update: (change: (value: Value, input: Input) => Value) => {
+      for (const entry of entries.values()) {
+        const { value } = entry.loaded;
+        if (value === undefined) continue;
+        const next = change(value, entry.input);
+        if (next !== value) publish(entry, { ...entry.loaded, value: next });
+      }
+    },
+    /** Asks again for what is on screen and changed on the server; the old value stays till then. */
+    refresh: (changed: (input: Input) => boolean) => {
+      for (const entry of entries.values()) {
+        if (entry.listeners.size === 0 || !changed(entry.input)) continue;
+        if (entry.loading) entry.stale = true;
+        else void load(entry);
+      }
     },
     retry: (input: Input) => {
       const entry = entries.get(options.keyOf(input));

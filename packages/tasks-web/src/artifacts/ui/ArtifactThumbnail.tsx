@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { FileTextIcon, ShapesIcon } from "lucide-react";
-import { inlineArtifactAssets } from "@t3tools/tasks-contracts/artifactDocument";
 
-import { AssistantMessageMarkdown } from "../../../../../apps/web/src/components/chat/AssistantMessageMarkdown.tsx";
 import { useTheme } from "../../../../../apps/web/src/hooks/useTheme.ts";
 import {
   type ScopedArtifact,
@@ -10,6 +8,7 @@ import {
   useArtifactPicture,
   useLastValue,
 } from "../artifactData.ts";
+import { ArtifactMarkdown } from "./ArtifactMarkdown.tsx";
 
 /** What a thumbnail shows: the top of the page as it looks 480px wide. */
 const PAGE_WIDTH = 480;
@@ -84,9 +83,10 @@ function MarkdownPicture({ artifact }: { readonly artifact: ScopedArtifact }) {
         {/* Links and checkboxes in the miniature are part of the picture. */}
         <div className="px-9 pt-8 text-foreground [&_button]:hidden" inert>
           <p className="mb-4 text-2xl leading-8 font-semibold tracking-tight">{artifact.title}</p>
-          <AssistantMessageMarkdown
-            text={inlineArtifactAssets(page.version.content.slice(0, MARKDOWN_LIMIT), page.assets)}
-            cwd={undefined}
+          <ArtifactMarkdown
+            environmentId={artifact.environmentId}
+            page={page}
+            limit={MARKDOWN_LIMIT}
             className="text-base leading-relaxed"
           />
         </div>

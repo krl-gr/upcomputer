@@ -163,6 +163,11 @@ export const ArtifactStateInput = Schema.Struct({
   ...versionInput.fields,
   /** Top-level keys to write over the saved state, as `upArtifact.setState` takes them. */
   patch: Schema.Record(Schema.String, Schema.Json),
+  /**
+   * The page followed the latest version, so the patch also goes into the current one when
+   * someone saved it meanwhile, as while this client was offline.
+   */
+  latest: Schema.optional(Schema.Boolean),
 });
 export type ArtifactStateInput = typeof ArtifactStateInput.Type;
 

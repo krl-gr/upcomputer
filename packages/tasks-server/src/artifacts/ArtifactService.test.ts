@@ -79,6 +79,20 @@ it.effect("versions are kept, and the page's state moves on to the next one", ()
     assert.equal(v2.data, '{"users":2}');
     assert.deepEqual(JSON.parse(v2.state!), { range: "month", open: true });
 
+    // Picks made on v1 before its page heard of v2 reach v2 too, unless v1 was picked on purpose.
+    yield* artifacts.updateState({ id, version: 1, patch: { late: true }, latest: true });
+    yield* artifacts.updateState({ id, version: 1, patch: { open: false } });
+    assert.deepEqual(JSON.parse((yield* artifacts.version(id, 2)).state!), {
+      range: "month",
+      open: true,
+      late: true,
+    });
+    assert.deepEqual(JSON.parse((yield* artifacts.version(id, 1)).state!), {
+      range: "month",
+      open: false,
+      late: true,
+    });
+
     // A later pick belongs to the version it was made in.
     yield* artifacts.updateState({ id, version: 2, patch: { range: "year" } });
     yield* artifacts.update({ id, baseVersion: 2, content: "<p>3</p>", state: {} }, bot);

@@ -32,9 +32,8 @@ export function ArtifactMarkdownLink(props: {
   const gt = useGT();
   const { linkProps } = useOpenArtifact();
   const { environmentId, link } = props;
-  const { artifact, list } = useArtifact({ environmentId, id: link.id });
+  const { artifact, missing } = useArtifact({ environmentId, id: link.id });
   const title = artifact?.title ?? props.label;
-  const missing = artifact === undefined && list.loaded && !list.failed;
   const chip = (
     <ContextChip
       kind="thread"

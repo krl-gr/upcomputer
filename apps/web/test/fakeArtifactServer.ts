@@ -31,6 +31,7 @@ const patchedState = (version: ArtifactVersion, patch: Record<string, unknown>) 
 interface Stored {
   artifact: Artifact;
   readonly versions: ArtifactVersion[];
+  readonly unlisted: boolean;
 }
 
 export interface FakeArtifactInput {
@@ -41,6 +42,11 @@ export interface FakeArtifactInput {
   readonly data?: string;
   readonly tags?: ReadonlyArray<string>;
   readonly threadId?: ThreadId;
+  /** Bundled PNG files, all the same pixel. */
+  readonly images?: ReadonlyArray<string>;
+  readonly archived?: boolean;
+  /** Left out of the list, as an artifact past its limit is. */
+  readonly unlisted?: boolean;
 }
 
 export function installFakeArtifactServer() {
@@ -58,7 +64,9 @@ export function installFakeArtifactServer() {
     const entry = stored.get(id);
     return entry
       ? Effect.succeed(entry)
-      : Effect.fail(new TaskError({ message: "There is no such artifact." }));
+      : Effect.fail(
+          new TaskError({ message: "There is no such artifact.", code: "artifact_not_found" }),
+        );
   };
   const add = (
     entry: Stored,
@@ -72,7 +80,7 @@ export function installFakeArtifactServer() {
       content: last?.content ?? "",
       data: last?.data ?? null,
       state: last?.state ?? null,
-      assets: [],
+      assets: last?.assets ?? [],
       ...next,
     };
     entry.versions.push(version);
@@ -99,7 +107,12 @@ export function installFakeArtifactServer() {
     [TASKS_RPC_METHODS.subscribe]: () => Stream.never,
     [TASKS_RPC_METHODS.runCounts]: () => Effect.succeed({}),
     [ARTIFACTS_RPC_METHODS.list]: () =>
-      Effect.sync(() => [...stored.values()].map((entry) => entry.artifact)),
+      Effect.sync(() =>
+        [...stored.values()].filter((entry) => !entry.unlisted).map((entry) => entry.artifact),
+      ),
+    [ARTIFACTS_RPC_METHODS.get]: (input: { id: string }) =>
+      Effect.map(find(input.id), (entry) => entry.artifact),
+    [ARTIFACTS_RPC_METHODS.asset]: () => Effect.succeed({ mediaType: "image/png", base64: PIXEL }),
     [ARTIFACTS_RPC_METHODS.getVersion]: versionOf,
     [ARTIFACTS_RPC_METHODS.listVersions]: (input: { id: string }) =>
       Effect.map(find(input.id), (entry) => entry.versions.toReversed()),
@@ -129,10 +142,14 @@ export function installFakeArtifactServer() {
       id: string;
       version: number;
       patch: Record<string, unknown>;
+      latest?: boolean;
     }) {
       const entry = yield* find(input.id);
-      const version = yield* versionOf(input);
-      entry.versions[input.version - 1] = patchedState(version, input.patch);
+      const latest = input.latest ? entry.versions.length : input.version;
+      for (const number of new Set([input.version, latest])) {
+        const version = yield* versionOf({ id: input.id, version: number });
+        entry.versions[number - 1] = patchedState(version, input.patch);
+      }
     }),
     [ARTIFACTS_RPC_METHODS.setArchived]: Effect.fnUntraced(function* (input: {
       id: string;
@@ -183,18 +200,25 @@ export function installFakeArtifactServer() {
           createdBy: BOT,
           sourceThreadId: input.threadId ?? null,
           sourceRunId: null,
-          archivedAt: null,
+          archivedAt: input.archived ? createdAt : null,
           createdAt,
           updatedAt: createdAt,
           lastChange: { author: BOT, summary: "", createdAt },
         },
         versions: [],
+        unlisted: input.unlisted ?? false,
       };
       add(entry, {
         author: BOT,
         summary: "First version",
         content: input.content ?? "",
         data: input.data ?? null,
+        assets: (input.images ?? []).map((name) => ({
+          name,
+          mediaType: "image/png",
+          size: 1,
+          hash: name,
+        })),
       });
       stored.set(id, entry);
       publish({

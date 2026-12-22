@@ -100,9 +100,33 @@ export function useArtifacts(environmentIds: ReadonlyArray<EnvironmentId>): Scop
   return useSyncExternalStore(source.subscribe, source.read, source.read);
 }
 
-export function useArtifact(ref: ArtifactRef) {
-  const list = useArtifacts([ref.environmentId]);
-  return { artifact: list.artifacts.find((artifact) => artifact.id === ref.id), list };
+/**
+ * One artifact by its id. The list may not hold it yet, or not at all past its limit, so only the
+ * server's own answer makes it `missing`.
+ */
+export function useArtifact(ref: ArtifactRef): {
+  readonly artifact: ScopedArtifact | undefined;
+  readonly missing: boolean;
+  readonly failed: boolean;
+} {
+  const { environmentId, id } = ref;
+  const list = useArtifacts([environmentId]);
+  const listed = list.artifacts.find((artifact) => artifact.id === id);
+  const asks = listed === undefined && list.loaded && !list.unsupported;
+  const single = useKeyedLoad(artifactStore.singles, asks ? { environmentId, id } : null);
+  const found = single?.value?.artifact;
+  const artifact = listed ?? (found ? { ...found, environmentId } : undefined);
+  const missing = artifact === undefined && (list.unsupported || found === null);
+  return {
+    artifact,
+    missing,
+    failed: artifact === undefined && !missing && (list.failed || single?.failed === true),
+  };
+}
+
+export function retryArtifact(ref: ArtifactRef) {
+  artifactStore.retryList(ref.environmentId);
+  artifactStore.singles.retry(ref);
 }
 
 const doNothing = () => {};
