@@ -827,8 +827,15 @@ const DASH = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 8h6" /></s
   /* Phones: eight tool columns leave the feature names room to wrap. */
   @media (max-width: 480px) {
     .capability-table :is(thead, tbody) .tool-col {
-      width: 29px;
-      min-width: 29px;
+      width: 28px;
+      min-width: 28px;
+    }
+
+    /* The last icon keeps clear of the card's edge. */
+    .capability-table :is(thead, tbody) .tool-col:last-child {
+      width: 36px;
+      min-width: 36px;
+      padding-right: 8px;
     }
 
     .capability-table thead .tool-tile {

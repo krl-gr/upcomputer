@@ -1,5 +1,5 @@
 // The live details of the bento cards: a search field that searches, bots that
-// look at the pointer, and the planner's line at the visitor's own time.
+// look at the pointer, and a meadow with depth.
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 function setupSearch(root: HTMLElement) {
@@ -101,35 +101,20 @@ function setupBots(list: HTMLElement) {
   });
 }
 
-function setupPlanner(list: HTMLElement) {
-  const blocks = [...list.querySelectorAll<HTMLElement>("[data-start]")];
-  const line = document.createElement("span");
-  line.className = "now";
-  const place = () => {
-    const now = new Date();
-    const minute = now.getHours() * 60 + now.getMinutes();
-    // Inside a block the line sits at its share of the block, else in the gap before the next one.
-    let top = blocks.at(-1)!.offsetTop + blocks.at(-1)!.offsetHeight + 4;
-    for (const block of blocks) {
-      const past = (minute - Number(block.dataset.start)) / Number(block.dataset.minutes);
-      if (past >= 1) continue;
-      // Never through the words: early in a block the line waits right under them.
-      const time = block.lastElementChild as HTMLElement;
-      const words = time.offsetTop + time.offsetHeight;
-      top =
-        past < 0
-          ? block.offsetTop - 4
-          : Math.max(words + 4, block.offsetTop + past * block.offsetHeight);
-      break;
-    }
-    line.style.top = `${top}px`;
-  };
-  place();
-  list.append(line);
-  new ResizeObserver(place).observe(list);
-  window.setInterval(place, 60_000);
+// The meadow has depth: its card gets the pointer's place in it, from -1 to 1.
+function setupDepth(card: HTMLElement) {
+  if (reduceMotion.matches || !window.matchMedia("(hover: hover)").matches) return;
+  card.addEventListener("pointermove", (event) => {
+    const box = card.getBoundingClientRect();
+    card.style.setProperty("--x", (((event.clientX - box.left) / box.width) * 2 - 1).toFixed(2));
+    card.style.setProperty("--y", (((event.clientY - box.top) / box.height) * 2 - 1).toFixed(2));
+  });
+  card.addEventListener("pointerleave", () => {
+    card.style.removeProperty("--x");
+    card.style.removeProperty("--y");
+  });
 }
 
 for (const root of document.querySelectorAll<HTMLElement>("[data-local-search]")) setupSearch(root);
 for (const list of document.querySelectorAll<HTMLElement>("[data-bots]")) setupBots(list);
-for (const list of document.querySelectorAll<HTMLElement>("[data-planner]")) setupPlanner(list);
+for (const card of document.querySelectorAll<HTMLElement>("[data-depth]")) setupDepth(card);

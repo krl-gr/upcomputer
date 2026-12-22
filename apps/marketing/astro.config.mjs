@@ -16,6 +16,9 @@ export default defineConfig({
       // Never inline bundled scripts into the HTML: the CSP in public/_headers
       // only allows scripts from 'self', so an inlined script is blocked.
       assetsInlineLimit: 0,
+      // Astro builds for "esnext", and then the CSS minifier folds -webkit-backdrop-filter into
+      // backdrop-filter: no frosted glass in Safari 17 and older. With real targets it writes both.
+      cssTarget: ["chrome111", "edge111", "firefox114", "safari16.4"],
     },
   },
 });

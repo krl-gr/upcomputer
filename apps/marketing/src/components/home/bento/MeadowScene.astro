@@ -1,0 +1,88 @@
+---
+/**
+ * The hero's meadow, filling a card. The painting and its out-of-focus front grass
+ * are two layers of one picture: the slot goes between them, so things stand in the grass.
+ */
+interface Props {
+  name: "morning" | "noon";
+  /** The picture's shape, width by height. */
+  shape: [number, number];
+  /** The widths the painting comes in. Without them there is one file. */
+  widths?: number[];
+  sizes?: string;
+  /** Which part stays in view when the card is narrower than the picture, 0 to 1. */
+  focus: number;
+}
+
+const { name, shape, widths, sizes, focus } = Astro.props;
+const from = (format: string) =>
+  widths
+    ? widths.map((width) => `/meadow/cards/${name}-${width}.${format} ${width}w`).join(", ")
+    : `/meadow/cards/${name}.${format}`;
+const fallback = `/meadow/cards/${name}${widths ? `-${widths.at(-1)}` : ""}.webp`;
+---
+
+<div class="world" aria-hidden="true" style={`--shape:${shape[0] / shape[1]};--focus:${focus}`}>
+  <picture class="view">
+    <source type="image/avif" srcset={from("avif")} sizes={sizes} />
+    <img src={fallback} srcset={widths && from("webp")} sizes={sizes} alt="" width={shape[0]} height={shape[1]} loading="lazy" decoding="async" />
+  </picture>
+</div>
+<slot />
+<div class="world is-front" aria-hidden="true" style={`--shape:${shape[0] / shape[1]};--focus:${focus}`}>
+  <div class="view"><img src={`/meadow/cards/${name}-grass.webp`} alt="" width="1000" height="484" loading="lazy" decoding="async" style={`height:${(484 / shape[1]) * 100}%`} /></div>
+</div>
+
+<style>
+  .world {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    container-type: size;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+
+  .world.is-front {
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* As wide as the card, or wider when the card is taller than the picture. It stands on the card's bottom edge. */
+  .view {
+    --w: max(100cqw, 100cqh * var(--shape));
+    position: absolute;
+    bottom: 0;
+    left: calc((100cqw - var(--w)) * var(--focus));
+    width: var(--w);
+    aspect-ratio: var(--shape);
+    transform-origin: 50% 100%;
+  }
+
+  /* The pointer moves the grass more than the sky (bento.ts sets --x and --y, -1 to 1). */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .view {
+      transform: scale(1.03) translate(calc(var(--x, 0) * -5px), calc(var(--y, 0) * -3px));
+      transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .is-front .view {
+      transform: scale(1.03) translate(calc(var(--x, 0) * -16px), calc(var(--y, 0) * -3px + 3px));
+    }
+  }
+
+  .view img {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .view img {
+      filter: brightness(0.88) saturate(0.96);
+    }
+  }
+</style>

@@ -13,14 +13,19 @@ import { GITHUB_REPOSITORY_URL } from "../../lib/site";
 
 export const getStaticPaths = (async () => {
   const posts = await getBlogPosts();
-  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+  // The oldest post leads back to the newest one.
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: { post, next: posts.length > 1 ? posts[(index + 1) % posts.length] : undefined },
+  }));
 }) satisfies GetStaticPaths;
 
 interface Props {
   post: BlogPost;
+  next?: BlogPost;
 }
 
-const { post } = Astro.props;
+const { post, next } = Astro.props;
 const { Content } = await render(post);
 const { title, description, date, updated, author, headings } = post.data;
 const url = new URL(blogPostPath(post), SITE_URL).href;
@@ -83,6 +88,14 @@ const structuredData = {
         >GitHub</a>
       </div>
     </aside>
+
+    {next && (
+      <a class="post-next" href={blogPostPath(next)}>
+        <span class="post-next-label">Read next</span>
+        <strong>{next.data.title}</strong>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5.5 19.500 12 13 18.500" /></svg>
+      </a>
+    )}
   </article>
 </Layout>
 
@@ -166,5 +179,53 @@ const structuredData = {
 
   .post-cta-secondary:hover {
     background: color-mix(in srgb, var(--bg) 94%, var(--fg));
+  }
+
+  /* A row like the ones on /download: a rule, large type, an arrow at the end. */
+  .post-next {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 8px 24px;
+    margin-top: clamp(40px, 5vw, 56px);
+    padding: 20px 0 4px;
+    border-top: 1px solid var(--fg);
+  }
+
+  .post-next-label {
+    grid-column: 1 / -1;
+    font-size: 14px;
+    color: var(--fg-muted);
+  }
+
+  .post-next strong {
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .post-next svg {
+    width: 26px;
+    height: 26px;
+    margin-bottom: 5px;
+    fill: none;
+    stroke: var(--fg-muted);
+    stroke-width: 2;
+    transition:
+      stroke 0.15s ease,
+      transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .post-next:hover svg {
+    stroke: var(--fg);
+    transform: translateX(5px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .post-next svg {
+      transition: none;
+    }
   }
 </style>

@@ -1,0 +1,278 @@
+---
+/**
+ * Four example bots in the morning grass, each with what it was told to remember. On a
+ * phone there is room for one voice: tap a bot and it speaks. Plain radio buttons, no JS.
+ */
+import { botColors, botShapes } from "../../../data/botCatalog";
+
+const crew = [
+  { id: "developer", name: "Developer", shape: "cloud", color: "orange", memory: "Run the checks before every pull request." },
+  { id: "inbox", name: "Inbox Manager", shape: "capsule", color: "teal", memory: "Never send an email without asking first." },
+  { id: "news", name: "News Hunter", shape: "diamond", color: "yellow", memory: "Skip funding news." },
+  { id: "content", name: "Content Manager", shape: "triangle", color: "coral", memory: "Posts go out on Tuesdays." },
+].map((bot) => {
+  const { fill } = botColors.find((color) => color.id === bot.color)!;
+  return {
+    ...bot,
+    path: botShapes.find((shape) => shape.id === bot.shape)!.path,
+    fill,
+    /* The app shades a bot darker towards its feet. In the sun it is lighter at the top instead. */
+    light: `color-mix(in srgb, ${fill} 86%, #fff)`,
+  };
+});
+---
+
+<fieldset class="crew" data-bots>
+  <legend class="sr">Four example bots</legend>
+  {crew.map(({ id, name, memory, path, fill, light }, index) => (
+    <label class="one" data-bot={id}>
+      <input class="sr" type="radio" name="crew" checked={index === 0} />
+      <span class="note"><strong>{name}</strong><span>{memory}</span></span>
+      <span class="figure">
+        <svg class="bot" viewBox="0 24 128 104" aria-hidden="true">
+          <linearGradient id={`crew-${id}`} x1=".3" y1="0" x2=".5" y2="1">
+            <stop stop-color={light} />
+            <stop offset=".7" stop-color={fill} />
+          </linearGradient>
+          <g class="body">
+            <path d={path} fill={`url(#crew-${id})`} />
+            <g class="eyes" fill="#fff">
+              <rect x="49" y="61" width="10" height="24" rx="5" />
+              <rect x="70" y="61" width="10" height="24" rx="5" />
+            </g>
+          </g>
+        </svg>
+      </span>
+    </label>
+  ))}
+</fieldset>
+
+<style>
+  /* It keeps its own height: a fieldset that grows puts its grid at the top in some cards, at the bottom in others. */
+  .crew {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1.02fr 1.06fr 0.9fr 1.02fr;
+    align-items: end;
+    gap: 0 14px;
+    min-width: 0;
+    margin: auto 0 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .one {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    margin-bottom: var(--up);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Not a row: each stands at its own spot in the grass. */
+  [data-bot="developer"] { --up: 88px; --size: 174px; --lean: 14%; }
+  [data-bot="inbox"] { --up: 92px; --size: 160px; --lean: 40%; }
+  [data-bot="news"] { --up: 62px; --size: 166px; --lean: 46%; }
+  [data-bot="content"] { --up: 106px; --size: 160px; --lean: 30%; }
+
+  .figure {
+    position: relative;
+    display: block;
+    width: var(--size);
+    max-width: 100%;
+    margin-bottom: -4%;
+  }
+
+  /* The ground is darker where a bot stands. */
+  .figure::before {
+    content: "";
+    position: absolute;
+    left: 4%;
+    right: 4%;
+    bottom: -2%;
+    height: 34%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(28, 62, 26, 0.6), rgba(28, 62, 26, 0));
+  }
+
+  .bot {
+    position: relative;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .body {
+    transform-origin: 64px 112px;
+    transition: transform 0.5s cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+
+  /* The bots look at the pointer (bento.ts) and blink when it lands on them. */
+  .eyes {
+    transform: translate(var(--look-x, 0), var(--look-y, 0));
+    transition: transform 0.18s ease-out;
+  }
+
+  .note {
+    position: relative;
+    display: block;
+    align-self: stretch;
+    margin-bottom: 18px;
+    padding: 11px 13px 12px;
+    border-radius: 14px;
+    font-size: 13.5px;
+    line-height: 1.36;
+    color: #43505f;
+    background: rgba(255, 255, 255, 0.88);
+    -webkit-backdrop-filter: blur(12px) saturate(1.5);
+    backdrop-filter: blur(12px) saturate(1.5);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+      0 10px 24px -10px rgba(20, 60, 110, 0.4);
+    text-wrap: pretty;
+  }
+
+  .note::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: calc(var(--lean) + 4px);
+    width: 18px;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.88);
+    clip-path: path("M0 0H18C12 1 9 5 6.5 10C6 5 4 1 0 0Z");
+  }
+
+  .note strong {
+    display: block;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #141f2b;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .one:hover .body {
+      transform: translateY(-7px) rotate(-2deg);
+    }
+
+    .one:hover .eyes rect {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: blink 0.32s ease 0.08s;
+    }
+  }
+
+  @keyframes blink {
+    45%,
+    60% {
+      transform: scaleY(0.12);
+    }
+  }
+
+  @media (max-width: 1180px) {
+    .crew {
+      gap: 0 10px;
+    }
+
+    .note {
+      padding: 10px 11px;
+      font-size: 13px;
+    }
+  }
+
+  /* All four speak here, so there is nothing to pick. */
+  @media (min-width: 681px) {
+    input {
+      display: none;
+    }
+  }
+
+  /* One voice at a time: every note takes the same place above the row, only the picked one shows. */
+  @media (max-width: 680px) {
+    .crew {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      margin-inline: -8px;
+    }
+
+    .one {
+      display: contents;
+      cursor: pointer;
+    }
+
+    .note {
+      grid-area: 1 / 1 / 2 / 5;
+      align-self: end;
+      margin: 0 8px 28px;
+      padding: 15px 17px 16px;
+      border-radius: 18px;
+      font-size: 17px;
+      line-height: 1.35;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px) scale(0.97);
+      transform-origin: calc(var(--n) * 25% + 12%) 100%;
+      transition:
+        opacity 0.2s ease,
+        transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1),
+        visibility 0s 0.2s;
+    }
+
+    .note strong {
+      font-size: 14px;
+    }
+
+    .one:has(:checked) .note {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition-delay: 0s;
+    }
+
+    .note::after {
+      left: calc(var(--n) * 25% + 9%);
+    }
+
+    .one:has(:focus-visible) .note {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+
+    .figure {
+      grid-row: 2;
+      align-self: end;
+      width: 108%;
+      max-width: none;
+      margin: 0 -4% var(--up);
+    }
+
+    [data-bot="developer"] { --up: 84px; --n: 0; }
+    [data-bot="inbox"] { --up: 98px; --n: 1; }
+    [data-bot="news"] { --up: 74px; --n: 2; }
+    [data-bot="content"] { --up: 96px; --n: 3; }
+
+    .one:has(:checked) .body {
+      transform: translateY(-9px) scale(1.06);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .body,
+    .eyes,
+    .note {
+      transition: none !important;
+    }
+  }
+</style>
