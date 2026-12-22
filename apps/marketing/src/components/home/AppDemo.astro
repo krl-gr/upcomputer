@@ -6,7 +6,7 @@
 import { botColors, botShapes } from "../../data/botCatalog";
 
 const STATIC_STEP = 6;
-const TASK = "Fix the download button on small phones";
+const TASK = "Fix download button on phones";
 const TIME = "9:41 AM";
 
 /** A timed element is shown from step `data-from` up to `data-until`. */
@@ -85,6 +85,7 @@ const sideBots = [
   { name: "Career Coach", shape: "squircle", color: "navy" },
   { name: "Health Assistant", shape: "circle", color: "blue" },
   { name: "French Tutor", shape: "drop", color: "teal" },
+  { name: "Travel Guide", shape: "star", color: "yellow", compact: true },
 ];
 
 /** A task's runs as the app counts them: `live` ones are running, `done` ones finished. */
@@ -154,20 +155,20 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
         <div class="lights"><i></i><i></i><i></i></div>
         <div class="side-scroll">
           <div class="row"><Fragment set:html={svg("search")} /><span>Search</span></div>
-          <div class="row"><Fragment set:html={svg("planner")} /><span>Planner</span></div>
+          <div class="row only-full"><Fragment set:html={svg("planner")} /><span>Planner</span></div>
           <div class="row">
             <Fragment set:html={svg("tasks")} /><span>Tasks</span>
             <b class="count is-live"><i {...timed(0, 4)}>2</i><i {...timed(4, 6)}>3</i><i {...timed(6)}>2</i></b>
           </div>
           <div class="row only-compact"><Fragment set:html={svg("newThread")} /></div>
-          <div class="side-label"><span>Projects</span><Fragment set:html={svg("chevron")} /></div>
-          <div class="row is-active"><Fragment set:html={svg("grid", "ico is-filled")} /><span>All projects</span></div>
-          <div class="row"><Fragment set:html={project("kite")} /><span>Kite</span></div>
-          <div class="row"><Fragment set:html={project("kite-site")} /><span>Kite Site</span></div>
-          <div class="row"><Fragment set:html={svg("more")} /><span>More</span></div>
+          <div class="side-label only-full"><span>Projects</span><Fragment set:html={svg("chevron")} /></div>
+          <div class="row is-active only-full"><Fragment set:html={svg("grid", "ico is-filled")} /><span>All projects</span></div>
+          <div class="row only-full"><Fragment set:html={project("kite")} /><span>Kite</span></div>
+          <div class="row only-full"><Fragment set:html={project("kite-site")} /><span>Kite Site</span></div>
+          <div class="row only-full"><Fragment set:html={svg("more")} /><span>More</span></div>
           <div class="side-label"><span>Bots</span><Fragment set:html={svg("chevron")} /></div>
           {sideBots.map((item, index) => (
-            <div class:list={["row is-bot", { "is-active": item.active }]}>
+            <div class:list={["row is-bot", { "is-active": item.active, "only-compact": item.compact }]}>
               <Fragment set:html={bot(item.shape, item.color, `side-${index}`, item.active ? laptop(2, 3) + laptop(8, 9) : "")} />
               <span>{item.name}</span>
               {item.active && (
@@ -178,8 +179,8 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
               )}
             </div>
           ))}
-          <div class="side-label"><span>Pinned</span><Fragment set:html={svg("chevron")} /></div>
-          <div class="row"><Fragment set:html={project("lisbon")} /><span>Lisbon weekend</span><small>2d</small></div>
+          <div class="side-label only-full"><span>Pinned</span><Fragment set:html={svg("chevron")} /></div>
+          <div class="row only-full"><Fragment set:html={project("lisbon")} /><span>Lisbon weekend</span><small>2d</small></div>
         </div>
         <div class="side-foot">
           <Fragment set:html={svg("settings")} />
@@ -405,7 +406,7 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
   .demo .win-inner {
     position: relative;
     display: grid;
-    grid-template-columns: 256px minmax(0, 1fr) 418px;
+    grid-template-columns: 256px minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: 674px;
     text-align: left;
   }
@@ -1177,17 +1178,13 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
     .demo .win {
       zoom: 0.86;
     }
-
-    .demo .win-inner {
-      grid-template-columns: 256px minmax(0, 1fr) 404px;
-    }
   }
 
-  /* No room for the full sidebar: the app's compact one, a column of icons as wide as
-     the traffic lights ask for. */
+  /* No room for the full sidebar: the app's compact one, as wide as the traffic lights ask
+     for. Only the bots are under its icons, so that no face is cut at the bottom. */
   @container (max-width: 860px) {
     .demo .win-inner {
-      grid-template-columns: 92px minmax(0, 1fr) 404px;
+      grid-template-columns: 92px minmax(0, 1fr) minmax(0, 1fr);
     }
 
     .demo .row.only-compact {
@@ -1199,7 +1196,7 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
       mask-image: none;
     }
 
-    .demo :is(.row > span, .row small, .side-foot, .side-label > *, .count:not(.is-badge)) {
+    .demo :is(.only-full, .row > span, .side-foot, .side-label > *, .count:not(.is-badge)) {
       display: none;
     }
 
