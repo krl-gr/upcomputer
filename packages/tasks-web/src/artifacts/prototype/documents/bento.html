@@ -1,0 +1,125 @@
+<style>
+  .head {
+    display: flex;
+    gap: 16px;
+    align-items: baseline;
+    margin-bottom: 16px;
+  }
+  .head p {
+    color: var(--muted-foreground);
+    font-size: 13px;
+    flex: 1;
+  }
+  .count {
+    white-space: nowrap;
+    font-size: 12px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
+  }
+  figure {
+    margin: 0;
+    min-width: 0;
+  }
+  figure.wide {
+    grid-column: 1/-1;
+  }
+  .pic {
+    display: block;
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background: var(--muted);
+    line-height: 0;
+    padding: 0;
+  }
+  .pic img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  figcaption {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding-top: 8px;
+  }
+  figcaption div {
+    min-width: 0;
+    flex: 1;
+  }
+  figcaption b {
+    font-weight: 500;
+    font-size: 13px;
+    display: block;
+  }
+  figcaption span {
+    color: var(--muted-foreground);
+    font-size: 12px;
+    line-height: 16px;
+    display: block;
+  }
+  .ok {
+    border: 1px solid var(--border);
+    background: transparent;
+    border-radius: 8px;
+    padding: 3px 10px;
+    font-size: 12px;
+    line-height: 18px;
+    white-space: nowrap;
+  }
+  .ok:hover {
+    background: var(--muted);
+  }
+  .ok[aria-pressed="true"] {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--success) 14%, transparent);
+    color: var(--success-foreground);
+    font-weight: 500;
+  }
+  @media (max-width: 360px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+<div class="head" data-annotate="Intro">
+  <p></p>
+  <span class="count"></span>
+</div>
+<div class="grid"></div>
+<script>
+  const { data } = upArtifact;
+  let { approved = data.approved ?? [] } = upArtifact.getState();
+  document.querySelector(".head p").textContent = data.note;
+  const grid = document.querySelector(".grid");
+  grid.innerHTML = data.cards
+    .map(
+      (c) =>
+        `<figure class="${c.wide ? "wide" : ""}" data-annotate="${c.name} card"><div class="pic"><img data-asset="${c.image}" alt="${c.name} card" width="760" height="${c.height}"></div><figcaption><div><b>${c.name}</b><span>${c.note}</span></div><button class="ok" data-id="${c.id}"></button></figcaption></figure>`,
+    )
+    .join("");
+  for (const i of grid.querySelectorAll("img")) upArtifact.placeAsset(i);
+  function draw() {
+    for (const b of grid.querySelectorAll(".ok")) {
+      const on = approved.includes(b.dataset.id);
+      b.setAttribute("aria-pressed", on);
+      b.textContent = on ? "✓ Approved" : "Approve";
+    }
+    document.querySelector(".count").textContent =
+      `${approved.length} of ${data.cards.length} approved`;
+  }
+  grid.addEventListener("click", (e) => {
+    const id = e.target.dataset.id;
+    if (!id) return;
+    approved = approved.includes(id) ? approved.filter((x) => x !== id) : [...approved, id];
+    upArtifact.setState({ approved });
+    draw();
+  });
+  draw();
+</script>

@@ -99,6 +99,8 @@ import { parseAssistantCitationHref } from "@t3tools/shared/assistantCitations";
 import { parseComposerContextHref } from "@t3tools/shared/composerContextReferences";
 import { parseThreadLinkHref } from "@t3tools/shared/threadLinks";
 import { parseWorkflowRunHref } from "@t3tools/shared/workflowRunLinks";
+import { parseArtifactHref } from "@t3tools/tasks-web/artifactHref";
+import { ArtifactMarkdownLink } from "@t3tools/tasks-web/artifactLink";
 import { Link } from "@tanstack/react-router";
 import { AssistantCitationEmbed } from "./chat/AssistantCitationChip";
 import { MarkdownThreadLink } from "./chat/MarkdownThreadLink";
@@ -1677,6 +1679,11 @@ const CHAT_MARKDOWN_COMPONENTS = {
     const trailing = after !== undefined && CITATION_ENDS_BLOCK.test(text.slice(after));
     if (citation) {
       return <AssistantCitationEmbed citation={citation} leading={leading} trailing={trailing} />;
+    }
+    const artifact = href ? parseArtifactHref(href) : null;
+    if (artifact) {
+      const alone = leading && trailing;
+      return <ArtifactMarkdownLink link={artifact} label={hastPlainTextDeep(node)} alone={alone} />;
     }
     const threadLink = href ? parseChatThreadLinkHref(href, environmentId) : null;
     if (threadLink) {

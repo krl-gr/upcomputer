@@ -43,7 +43,7 @@ const TILE_SIZE = "size-7 sm:size-6";
  * right. A monogram or favicon fills the tile; an icon sits in a tinted one.
  * It is not a control: the project changes in the task's details.
  */
-function ProjectTile(props: {
+export function ProjectTile(props: {
   readonly project: TasksWebProject | null;
   readonly name: string | null;
 }) {
