@@ -3977,7 +3977,10 @@ describe("live subagents after their parent turn settles", () => {
     prompt: `Inspect ${id}`,
     result: null,
   });
-  const rowsFor = (children: ReadonlyArray<OrchestrationV2TurnItem>) =>
+  const rowsFor = (
+    children: ReadonlyArray<OrchestrationV2TurnItem>,
+    options: Partial<Parameters<typeof deriveMessagesTimelineRows>[0]> = {},
+  ) =>
     deriveMessagesTimelineRows({
       timelineEntries: deriveTimelineEntriesFromVisibleTurnItems({
         visibleTurnItems: (
@@ -4030,7 +4033,42 @@ describe("live subagents after their parent turn settles", () => {
       isWorking: false,
       turnDiffSummaries: [],
       supportsConversationRollback: false,
+      ...options,
     });
+
+  it("leaves subagent rows and counts out while their UI is off, and keeps the turn's fold", () => {
+    const children = [
+      child("done", 3, "completed"),
+      child("live", 4, "running"),
+      child("failed", 5, "failed"),
+    ];
+    const rows = rowsFor(children, { subagentsHidden: true });
+    expect(rows.map((row) => row.id)).toEqual(["user", `turn-fold:${runId}`, "assistant"]);
+    expect(rows[1]).toMatchObject({ kind: "turn-fold", agents: undefined });
+    expect(rowsFor(children)[1]).toMatchObject({ agents: { running: 1 } });
+
+    const expanded = rowsFor(children, { subagentsHidden: true, expandedRunIds: new Set([runId]) });
+    expect(expanded.some((row) => row.kind === "event")).toBe(false);
+    expect(expanded.length).toBeGreaterThan(rows.length);
+  });
+
+  it("shows the delegating call as an ordinary tool row while subagent rows are off", () => {
+    const delegation: OrchestrationV2TurnItem = {
+      ...base("delegation", 3),
+      status: "completed",
+      type: "dynamic_tool",
+      toolName: "t3-code.delegate_task",
+      input: { task: "Inspect" },
+      output: { taskId: "child" },
+    };
+    const children = [delegation, child("child", 4, "completed")];
+    const toolSummary = (subagentsHidden: boolean) =>
+      rowsFor(children, { subagentsHidden, expandedRunIds: new Set([runId]) }).flatMap((row) =>
+        row.kind === "work-toggle" ? [row.summary] : [],
+      );
+    expect(toolSummary(false)).toEqual(["Ran 1 command"]);
+    expect(toolSummary(true)).toEqual(["Ran 1 command and delegated 1 task"]);
+  });
 
   it.each(["app_owned"] as const)(
     "keeps a running %s child visible while the rest of the settled turn folds",

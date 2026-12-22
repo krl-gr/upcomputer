@@ -2116,6 +2116,76 @@ describe("retained v2 feed presentation", () => {
     },
   );
 
+  it("leaves subagent cards out while their UI is off, keeping the fold and the delegating call", () => {
+    const items = [
+      projected(userMessage(), 0),
+      projected(
+        {
+          ...base("delegation", "2026-06-20T00:00:01.000Z", 1),
+          type: "dynamic_tool",
+          toolName: "t3-code.delegate_task",
+          input: { task: "Inspect" },
+          output: { taskId: "child" },
+        },
+        1,
+      ),
+      projected(
+        {
+          ...base("child", "2026-06-20T00:00:02.000Z", 2),
+          type: "subagent",
+          status: "running",
+          completedAt: null,
+          subagentId: NodeId.make("child"),
+          origin: "app_owned",
+          driver: ProviderDriverKind.make("codex"),
+          providerInstanceId: ProviderInstanceId.make("codex"),
+          childThreadId: ThreadId.make("child-thread"),
+          prompt: "Inspect",
+          result: null,
+        },
+        2,
+      ),
+      projected(assistantMessage("2026-06-20T00:00:05.000Z"), 3),
+    ];
+    const latestRun = {
+      runId,
+      status: "completed" as const,
+      startedAt: "2026-06-20T00:00:01.000Z",
+      completedAt: "2026-06-20T00:00:05.000Z",
+    };
+    // One cache through both states, as when the user flips the switch in Settings.
+    const cache = createThreadFeedCache();
+    const present = (subagentsHidden: boolean) =>
+      deriveThreadFeedPresentation(
+        buildThreadFeed(items, { cache, subagentsHidden }),
+        latestRun,
+        new Set([runId]),
+        new Set(),
+        null,
+        false,
+        cache,
+        {
+          hasSubagents: !subagentsHidden,
+          subagentsHidden,
+          toolCallVisibility: "showAll",
+          revealedMessageId: null,
+        },
+      );
+    const shown = JSON.stringify(present(false));
+    expect(shown).toContain('"type":"subagent"');
+    expect(shown).not.toContain("delegate_task");
+
+    const hidden = present(true);
+    expect(JSON.stringify(hidden)).not.toContain('"type":"subagent"');
+    expect(JSON.stringify(hidden)).toContain("delegate_task");
+    expect(hidden.find((entry) => entry.type === "run-fold")).toMatchObject({
+      label: expect.stringContaining("Worked for"),
+    });
+    expect(hidden.some((entry) => entry.type === "run-fold" && entry.agents)).toBe(false);
+
+    expect(JSON.stringify(present(false))).toBe(shown);
+  });
+
   it("groups only adjacent subagents in the same run, keeping their child links", () => {
     const agent = (id: string, index: number, agentRunId = runId) =>
       projected(

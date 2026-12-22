@@ -25,6 +25,7 @@ const state = vi.hoisted(() => ({
   toast: vi.fn(),
   workflowIds: ["remote"],
   shellLive: true,
+  subagentsShown: false,
 }));
 
 vi.mock(import("./workflows/useWorkflowEnvironmentIds"), () => ({
@@ -109,11 +110,20 @@ vi.mock(import("../issuesSetting/issuesShown"), () => ({
   areIssuesShown: () => true,
   useIssuesShown: () => true,
 }));
+vi.mock(import("../subagentsSetting/subagentsShown"), () => ({
+  isSubagentsSettingShown: () => true,
+  areSubagentsShown: () => state.subagentsShown,
+  useSubagentsShown: () => state.subagentsShown,
+}));
 
 import { useClosedViewStore } from "../closedViewStore";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { serverEnvironment } from "../state/server";
-import { PULL_REQUESTS_PANEL_REF, useRightPanelStore } from "../rightPanelStore";
+import {
+  PULL_REQUESTS_PANEL_REF,
+  selectThreadRightPanelState,
+  useRightPanelStore,
+} from "../rightPanelStore";
 import { useTerminalUiStateStore } from "../terminalUiStateStore";
 import { writePullRequestListPreferences } from "./pullRequest/pullRequestListPreferences";
 import { ReopenClosedViewShortcut } from "./ReopenClosedViewShortcut";
@@ -155,6 +165,7 @@ function setup() {
     workspaceAvailable: true,
     workflowIds: ["remote"],
     shellLive: true,
+    subagentsShown: false,
   });
   setWorkflowRuns(["run-1"]);
   state.navigate.mockResolvedValue(undefined);
@@ -289,6 +300,40 @@ describe("root reopen shortcut", () => {
       selectedHost: "github.com",
       selectedEnvironmentId: "remote",
     });
+  });
+
+  it("skips a closed Subagents tab while Subagents is off and reopens it once turned on", async () => {
+    setup();
+    const { remember } = useClosedViewStore.getState();
+    remember({ kind: "panel-tab", threadRef: ref, surface: { kind: "diff", id: "diff" } });
+    remember({
+      kind: "panel-tab",
+      threadRef: ref,
+      surface: { kind: "subagents", id: "subagents" },
+    });
+    const openTabs = () =>
+      selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, ref).surfaces.map(
+        (surface) => surface.kind,
+      );
+    await using _view = await renderShortcut();
+
+    await act(() => {
+      press();
+    });
+    expect(openTabs()).toEqual(["diff"]);
+    // Only the hidden tab is left, so another press changes nothing and keeps it.
+    await act(() => {
+      press();
+    });
+    expect(openTabs()).toEqual(["diff"]);
+    expect(useClosedViewStore.getState().entries).toHaveLength(1);
+
+    state.subagentsShown = true;
+    await act(() => {
+      press();
+    });
+    expect(openTabs()).toEqual(["diff", "subagents"]);
+    expect(useClosedViewStore.getState().entries).toEqual([]);
   });
 
   it("forwards thread.copyReference to the desktop preview bridge", async () => {

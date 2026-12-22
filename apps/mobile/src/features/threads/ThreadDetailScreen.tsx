@@ -260,6 +260,7 @@ import { useOpenLinkedThread } from "./useOpenLinkedThread";
 import { useGlobalVoiceInput } from "../voice-input/VoiceInputProvider";
 import type { OrchestrationV2ProviderSession } from "@t3tools/contracts";
 import { threadOpens } from "../../state/threadOpens";
+import { useSubagentsShown } from "./subagentsShown";
 import { McpServerIconsProvider } from "./McpServerIconsContext";
 
 export interface ThreadDetailScreenProps {
@@ -505,6 +506,7 @@ function ThreadTimelineFeed(
     cache: feedCache,
     resolve,
     locale,
+    subagentsHidden: feedProps.subagentsHidden,
   });
   const pendingAcknowledgments = selectPendingAcknowledgedMessages(acknowledgedMessages, {
     threadKey,
@@ -652,8 +654,10 @@ function ThreadDetailBody(
     ? preferences.value.openThreadsAtLastUserMessage === true
     : false;
   const queuedCount = useThreadQueuedCount(props.selectedThreadDetailRef);
-  const hasSubagents = useThreadHasSubagents(props.selectedThreadDetailRef);
-  const turnSubagents = useThreadTurnSubagents(props.selectedThreadDetailRef);
+  const subagentsShown = useSubagentsShown();
+  const subagentsRef = subagentsShown ? props.selectedThreadDetailRef : null;
+  const hasSubagents = useThreadHasSubagents(subagentsRef);
+  const turnSubagents = useThreadTurnSubagents(subagentsRef);
   const agentsSegment = resolveSubagentPillSegment(turnSubagents, messages);
   const defaultComposerEditorRef = useRef<ComposerEditorHandle>(null);
   const composerEditorRef = props.draftMode?.editorRef ?? defaultComposerEditorRef;
@@ -1746,6 +1750,7 @@ function ThreadDetailBody(
     detailRef: props.selectedThreadDetailRef,
     workspaceRoot: props.threadCwd,
     childThreadInputs,
+    subagentsHidden: !subagentsShown,
     onOpenAgents: hasSubagents
       ? () => {
           Keyboard.dismiss();

@@ -25,6 +25,7 @@ import { snoozeWakeLabel } from "../components/Sidebar.snooze";
 import { useThreadHasUnsentDraft } from "../composerDraftStore";
 import { useNowMinute } from "../hooks/useNowMinute";
 import { useIssuesShown } from "../issuesSetting/issuesShown";
+import { useSubagentsShown } from "../subagentsSetting/subagentsShown";
 import { projectIconTintClassName } from "../projectIconColors";
 import { useThreadRunningTerminalIds } from "../state/terminalSessions";
 import {
@@ -212,6 +213,7 @@ export const SidebarCompactThreadRow = memo(function SidebarCompactThreadRow(
     threadId: thread.id,
   });
   const issuesShown = useIssuesShown();
+  const subagentsShown = useSubagentsShown();
   const layout = props.layout ?? COMPACT_DEFAULT_LAYOUT;
   const itemContext: CompactThreadItemContext = {
     thread,
@@ -225,6 +227,7 @@ export const SidebarCompactThreadRow = memo(function SidebarCompactThreadRow(
       props.readOpensPullRequestsInRightPanel ?? opensPullRequestsInBrowser,
     runningTerminalIds,
     issuesShown,
+    subagentsShown,
     isRouteThread: props.isRouteThread ?? false,
     preview: props.preview ?? false,
     onThreadActivate,

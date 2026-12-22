@@ -130,8 +130,9 @@ const SURFACE_SETTINGS_SEARCH_IDS: Partial<
 export function isProductSettingsSearchItemVisible(item: { readonly id: string }): boolean {
   const owner = SURFACE_SETTINGS_SEARCH_IDS[item.id];
   if (owner && activeWebProduct().surfaces[owner[0]] !== owner[1]) return false;
-  // The Issues switch exists only where the `issues` flag leaves Issues opt-in.
+  // The Issues and Subagents switches exist only where their flag leaves the feature opt-in.
   if (item.id === "issues-page" && activeWebProduct().flags.issues) return false;
+  if (item.id === "subagents-ui" && activeWebProduct().flags.subagents) return false;
   if (item.id === "pull-requests-page" && !isPullRequestsSettingShown()) return false;
   if (REVIEW_GUIDE_SETTINGS_SEARCH_IDS.has(item.id) && !areReviewGuidesShown()) return false;
   return isProductSettingsSearchItemShown(webProductFlags(), item.id);

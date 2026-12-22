@@ -12945,6 +12945,8 @@
   "a8d3f1c412a28aa6": "Wprowadzanie głosowe używa pierwszego połączonego mikrofonu z tej listy. Mikrofon przewodowy lub Bluetooth jest dodawany po nazwie przy pierwszym dyktowaniu z nim połączonym; do tego czasu jest w Inne. Przesuń w lewo nazwany mikrofon, aby go zapomnieć.",
   "149b7764c5cbf7b3": [["title"], ", ", ["kind"], ", ", ["position"], " z ", ["count"]],
   "a71ffae963a09dca": "Wybierz ustawienie",
+  "1157f537c401b4c1": "Pokaż subagentów",
+  "d2f5830f8ff48e85": "Pokazuje na tym telefonie subagentów uruchamianych przez czat. Po wyłączeniu subagenci działają tak samo.",
   "d7b41088e0164ff1": "Przeciągnij tu element, aby go ukryć.",
   "e350a6fa48c9b2f8": "Przeciągnij tu element.",
   "98394a42ecdf8dd7": ["Przesuń ", ["item"], " wcześniej"],

@@ -191,6 +191,7 @@ import {
   useStableRows,
 } from "./useTimelineRows";
 import { useClientSettings } from "../../hooks/useSettings";
+import { useSubagentsShown } from "../../subagentsSetting/subagentsShown";
 import { useAtomValue } from "@effect/atom-react";
 import { serverEnvironment } from "../../state/server";
 
@@ -698,6 +699,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
   const toolCallVisibility =
     findActive && preferredToolCallVisibility === "zen" ? "hideAll" : preferredToolCallVisibility;
   const revealedMessageId = citationRequest?.citation.messageId ?? null;
+  const subagentsHidden = !useSubagentsShown();
   // Imported turns and post-steer work fold under synthetic keys, not the entries' run ids.
   const findFoldRunIds = findActive
     ? timelineTurnFoldRunIdsByEntryId(
@@ -709,6 +711,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
           runlessWorkActive,
           toolCallVisibility,
           revealedMessageId,
+          subagentsHidden,
         },
         m,
       )
@@ -757,6 +760,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
           runlessWorkActive,
           toolCallVisibility,
           revealedMessageId,
+          subagentsHidden,
         },
         m,
       )
@@ -823,6 +827,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
     worktreeSetup,
     toolCallVisibility,
     revealedMessageId,
+    subagentsHidden,
   });
   const rows = useStableRows(rawRows, listIdentityKey);
   // A long turn can page its user message out; that thread opens at the end like any other.

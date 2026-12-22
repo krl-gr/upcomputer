@@ -8,7 +8,7 @@ import { buildProjectThreadStartTurnInput } from "../../lib/projectThreadStartTu
 import { armAgentAwarenessLiveActivityForLocalWork } from "../agent-awareness/remoteRegistration";
 import { useWorktreeSetup } from "./use-worktree-setup";
 import { worktreeSetupAgentStarted } from "@t3tools/client-runtime/worktree-setup";
-import { AppBar, type AppBarMenu, type AppBarMenuItem } from "../../components/ui/AppBar";
+import { AppBar, type AppBarMenuItem } from "../../components/ui/AppBar";
 import { resolveThreadRequest } from "@t3tools/client-runtime/state/thread-status";
 import { threadHandoffClosesComposer } from "@t3tools/client-runtime/state/peerLinks";
 import {
@@ -167,6 +167,8 @@ import type { ThreadInspectorMode, ThreadInspectorTarget } from "./thread-inspec
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
 import { ThreadRunsSeen } from "../tasks/ThreadRunCounts";
 import { useReopenSidePanelOnReturn } from "../side-panel/useReopenSidePanelOnReturn";
+import { useSubagentsShown } from "./subagentsShown";
+import { threadActivityMenu } from "./threadActivityMenu";
 import {
   forgetWorkspaceThread,
   workspaceThreadReopening,
@@ -892,6 +894,7 @@ function ThreadRouteContent(
   // supplies an inspector, which is also the default whenever it does.
   const [chosenInspectorMode, setChosenInspectorMode] = useState<ThreadInspectorMode | null>(null);
   const previewTarget = props.inspectorPresentation ? undefined : params.inspector;
+  const subagentsShown = useSubagentsShown();
   const inspectorMode = (() => {
     if (previewTarget) return "preview";
     const mode =
@@ -902,6 +905,9 @@ function ThreadRouteContent(
         : chosenInspectorMode === null || chosenInspectorMode === "route"
           ? "route"
           : chosenInspectorMode;
+    if (mode === "agents" && !subagentsShown) {
+      return props.renderInspector === undefined ? null : "route";
+    }
     return mode === "files" && selectedThreadCwd === null ? null : mode;
   })();
   const revealPreview = useEffectEvent(() => showInspector());
@@ -1006,7 +1012,9 @@ function ThreadRouteContent(
     showInspector();
   };
   useHardwareKeyboardCommand(
-    props.inspectorPresentation ? EMPTY_THREAD_KEYBOARD_COMMANDS : AGENTS_THREAD_KEYBOARD_COMMANDS,
+    props.inspectorPresentation || !subagentsShown
+      ? EMPTY_THREAD_KEYBOARD_COMMANDS
+      : AGENTS_THREAD_KEYBOARD_COMMANDS,
     () => {
       if (selectedThread === null || !navigation.isFocused()) return false;
       handleOpenAgentsInspector();
@@ -1611,9 +1619,7 @@ function ThreadRouteContent(
       onPress: () => toggleActivity("background"),
     });
   }
-  const activityMenu: AppBarMenu | null = activityItems.length
-    ? { title: gt`More actions`, icon: "ellipsis", items: activityItems }
-    : null;
+  const activityMenu = threadActivityMenu(gt`More actions`, activityItems, subagentsShown);
   const inspectorHeader = props.inspectorPresentation ? (
     <ThreadInspectorHeader
       title={selectedThread?.title ?? gt`Thread`}

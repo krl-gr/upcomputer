@@ -13,8 +13,11 @@ import { OwnerWindowContext } from "../lib/ownerWindow";
 import {
   filterAvailableSettingsSearchItems,
   searchSettings,
+  SETTINGS_SEARCH_ITEMS,
 } from "../components/settings/settingsSearch";
+import { mSource } from "gt-react";
 import { areIssuesShown } from "../issuesSetting/issuesShown";
+import { areSubagentsShown } from "../subagentsSetting/subagentsShown";
 import { setPullRequestsOptedIn } from "../pullRequestsSetting/pullRequestsOptIn";
 import {
   areReviewGuidesShown,
@@ -257,6 +260,26 @@ describe("hidden upstream features in the web app", () => {
     expect(areIssuesShown(DEFAULT_CLIENT_SETTINGS)).toBe(false);
     expect(areIssuesShown({ ...DEFAULT_CLIENT_SETTINGS, issuesEnabled: true })).toBe(true);
     expect(isProductSettingsSearchItemVisible({ id: "issues-page" })).toBe(true);
+  });
+
+  it("shows the Subagents UI upstream, and in Up.computer only once the user turns it on", () => {
+    const titles = (query: string) =>
+      searchSettings(query, SETTINGS_SEARCH_ITEMS.filter(isProductSettingsSearchItemVisible)).map(
+        (item) => mSource(item.title),
+      );
+    expect(areSubagentsShown(DEFAULT_CLIENT_SETTINGS)).toBe(true);
+    expect(isProductSettingsSearchItemVisible({ id: "subagents-ui" })).toBe(false);
+    expect(titles("open side chats")).toContain("Open subagents and side chats in");
+
+    product.hidden = true;
+    expect(DEFAULT_CLIENT_SETTINGS.subagentsEnabled).toBe(false);
+    expect(areSubagentsShown(DEFAULT_CLIENT_SETTINGS)).toBe(false);
+    expect(areSubagentsShown({ ...DEFAULT_CLIENT_SETTINGS, subagentsEnabled: true })).toBe(true);
+    expect(isProductSettingsSearchItemVisible({ id: "subagents-ui" })).toBe(true);
+    // Only the switch itself still names subagents where they are off.
+    expect(titles("subagents panel")).toEqual(["Subagents"]);
+    expect(titles("open side chats")).toContain("Open side chats in");
+    expect(titles("proactively")).toContain("Open the changes panel proactively");
   });
 
   it("brings pull requests back in Up.computer once the user turns them on, without review guides", () => {

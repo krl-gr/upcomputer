@@ -11917,6 +11917,8 @@
   "a8d3f1c412a28aa6": "Die Spracheingabe verwendet das erste verbundene Mikrofon in dieser Liste. Ein kabelgebundenes oder Bluetooth-Mikrofon wird beim ersten Diktieren mit ihm namentlich hinzugefügt; bis dahin fällt es unter „Sonstige“. Wische auf einem benannten Mikrofon nach links, um es zu vergessen.",
   "149b7764c5cbf7b3": [["title"], ", ", ["kind"], ", ", ["position"], " von ", ["count"]],
   "a71ffae963a09dca": "Einstellung auswählen",
+  "1157f537c401b4c1": "Subagenten anzeigen",
+  "d2f5830f8ff48e85": "Zeigt auf diesem Telefon die Subagenten, die ein Chat startet. Subagenten arbeiten genauso, wenn dies ausgeschaltet ist.",
   "d7b41088e0164ff1": "Ziehe ein Element hierher, um es auszublenden.",
   "e350a6fa48c9b2f8": "Ziehe ein Element hierher.",
   "98394a42ecdf8dd7": [["item"], " nach vorne verschieben"],

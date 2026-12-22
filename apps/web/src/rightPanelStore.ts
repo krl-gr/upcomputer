@@ -333,7 +333,7 @@ interface RightPanelStoreState {
   show: (ref: ScopedThreadRef) => void;
   close: (ref: ScopedThreadRef) => void;
   setMaximized: (ref: ScopedThreadRef, maximized: boolean) => void;
-  toggleVisibility: (ref: ScopedThreadRef, inPopout?: boolean) => void;
+  toggleVisibility: (ref: ScopedThreadRef, inPopout?: boolean, subagentsHidden?: boolean) => void;
   setThreadPanelOpen: (
     ref: ScopedThreadRef,
     presentation: ThreadPanelPresentation,
@@ -1724,14 +1724,19 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
             return maximized ? { ...rest, maximized: true } : rest;
           }),
         ),
-      toggleVisibility: (ref, inPopout) =>
+      toggleVisibility: (ref, inPopout, subagentsHidden = false) =>
         set((state) =>
           userAction(state, scopedThreadKey(ref), (current) => {
             // With only hidden tabs, explicitly opening the panel shows the launcher.
             if (
-              inPopout &&
+              (inPopout || subagentsHidden) &&
               current.activeSurfaceId !== null &&
-              current.surfaces.every(isConversationSurface)
+              current.surfaces.length > 0 &&
+              current.surfaces.every(
+                (surface) =>
+                  (inPopout && isConversationSurface(surface)) ||
+                  (subagentsHidden && surface.kind === "subagents"),
+              )
             ) {
               const { maximized: _maximized, ...rest } = current;
               return { ...rest, isOpen: true, activeSurfaceId: null };
@@ -1873,7 +1878,19 @@ function isConversationSurface(surface: RightPanelSurface) {
  * pop-out has one conversation, and the stored tabs wait for the thread to return.
  */
 export function withoutConversationSurfaces(state: ThreadRightPanelState): ThreadRightPanelState {
-  const surfaces = state.surfaces.filter((surface) => !isConversationSurface(surface));
+  return withoutSurfacesWhere(state, isConversationSurface);
+}
+
+/** Leaves out a Subagents tab stored before its UI was turned off; it returns with the UI. */
+export function withoutSubagentsSurface(state: ThreadRightPanelState): ThreadRightPanelState {
+  return withoutSurfacesWhere(state, (surface) => surface.kind === "subagents");
+}
+
+function withoutSurfacesWhere(
+  state: ThreadRightPanelState,
+  hidden: (surface: RightPanelSurface) => boolean,
+): ThreadRightPanelState {
+  const surfaces = state.surfaces.filter((surface) => !hidden(surface));
   if (surfaces.length === state.surfaces.length) return state;
   if (
     state.activeSurfaceId === null ||

@@ -74,7 +74,6 @@ const SETTINGS_SEARCH_TERMS = {
     msg({ context: "settings search keyword" })`issues`,
     msg({ context: "settings search keyword" })`provider`,
     msg({ context: "settings search keyword" })`agents`,
-    msg({ context: "settings search keyword" })`subagents`,
     msg({ context: "settings search keyword" })`spacer`,
     msg({ context: "settings search keyword" })`hide`,
     msg({ context: "settings search keyword" })`row height`,
@@ -168,6 +167,7 @@ const SETTINGS_SEARCH_TERMS = {
     msg({ context: "settings search keyword" })`streaming haptics`,
     msg({ context: "settings search keyword" })`vibration`,
     msg({ context: "settings search keyword" })`vibrate`,
+    msg({ context: "settings search keyword" })`subagents`,
   ],
   SettingsArchive: [
     msg({ context: "settings search keyword" })`archive`,

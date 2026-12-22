@@ -18,6 +18,7 @@ import { SettingsSection } from "./components/SettingsSection";
 import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { PromptSuggestionsSection } from "./PromptSuggestionsSection";
+import { SubagentsSection } from "./SubagentsSection";
 
 const FOLLOW_UP_OPTIONS: ReadonlyArray<{
   readonly behavior: FollowUpBehavior;
@@ -89,6 +90,7 @@ export function SettingsFollowUpRouteScreen() {
         </Text>
       </View>
       <PromptSuggestionsSection />
+      <SubagentsSection />
       <SettingsSection title={gt`Opening threads`}>
         <SettingsSwitchRow
           label={gt`Open threads at your last message`}
