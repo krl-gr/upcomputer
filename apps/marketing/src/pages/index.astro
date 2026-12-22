@@ -29,7 +29,7 @@ import { SOFTWARE_APPLICATION_STRUCTURED_DATA } from "../lib/site";
           <div class="cast"></div>
         </div>
         <div class="stage-inner">
-          <div class="window"><AppDemo /><Butterfly perches={[0.7, 0.26, 0.9]} /></div>
+          <div class="window"><AppDemo /><Butterfly perches={[0.8, 0.26, 0.42]} /></div>
         </div>
       </div>
     </div>
@@ -66,7 +66,7 @@ import { SOFTWARE_APPLICATION_STRUCTURED_DATA } from "../lib/site";
     margin-top: clamp(36px, 5vw, 60px);
     --round: 24px;
     --top: clamp(20px, 5vw, 64px);
-    --side: clamp(12px, 4vw, 48px);
+    --side: clamp(12px, 2.8vw, 48px);
     --bottom: clamp(56px, 6vw, 72px);
   }
 
@@ -116,6 +116,24 @@ import { SOFTWARE_APPLICATION_STRUCTURED_DATA } from "../lib/site";
     flex-direction: column;
     gap: 14px;
     margin-bottom: clamp(28px, 4vw, 48px);
+  }
+
+  @media (min-width: 1100px) {
+    .stage {
+      --side: 48px;
+    }
+  }
+
+  /* The demo is a phone here (AppDemo.astro), with a shadow of its own. */
+  @media (max-width: 760px) {
+    .window {
+      max-width: 390px;
+      margin: 0 auto;
+    }
+
+    .cast {
+      display: none;
+    }
   }
 
   @media (max-width: 720px) {

@@ -1,8 +1,12 @@
 // Steps the app demo (AppDemo.astro). Each number is how long a step stays.
 // The demo runs only while it is on screen, the tab is visible and motion is
 // allowed; otherwise it rests on the step the markup was built with.
-const STEP_MS = [1900, 1100, 1500, 2600, 2600, 2600, 3400, 1600, 3800];
+const STEP_MS = [2600, 900, 2300, 2800, 2600, 2600, 3800, 1500, 1400, 4200];
 const RESET_MS = 420;
+/** The composer opens before the first letter. */
+const TYPE_DELAY_MS = 320;
+const TYPE_MS = 1500;
+const LETTER_MS = 55;
 
 function setup(root: HTMLElement) {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -15,12 +19,17 @@ function setup(root: HTMLElement) {
   const groups = [...root.querySelectorAll<HTMLElement>("[data-group]")].map((group) => ({
     count: group.querySelector<HTMLElement>("[data-count]"),
     slot: group.querySelector<HTMLElement>("[data-slot]"),
-    others: group.querySelectorAll("[data-other]").length,
   }));
+  const typed = [...root.querySelectorAll<HTMLElement>("[data-typed]")].map((element) => ({
+    element,
+    text: element.textContent,
+  }));
+  const seconds = root.querySelectorAll<HTMLElement>("[data-seconds]");
   const toggle = root.querySelector<HTMLButtonElement>("[data-demo-toggle]");
 
   let step = staticStep;
   let timer: number | undefined;
+  let ticker: number | undefined;
   let onScreen = false;
   let paused = false;
   let started = false;
@@ -32,13 +41,42 @@ function setup(root: HTMLElement) {
     for (const item of timed) {
       item.element.classList.toggle("on", next >= item.from && next < item.until);
     }
-    for (const group of groups) {
-      if (group.count) {
-        group.count.textContent = String(
-          group.others + (group.slot?.classList.contains("on") ? 1 : 0),
-        );
-      }
+    for (const { count, slot } of groups) {
+      if (count) count.textContent = slot?.classList.contains("on") ? "2" : "1";
     }
+    tick();
+  };
+
+  // The message of this step letter by letter, else the seconds a bot has worked.
+  const tick = () => {
+    window.clearInterval(ticker);
+    const typing = typed.find(({ element }) => element.classList.contains("on"));
+    if (typing) {
+      const { element, text } = typing;
+      const letters = Math.max(1, Math.ceil((text.length * LETTER_MS) / TYPE_MS));
+      let length = -Math.ceil(TYPE_DELAY_MS / LETTER_MS) * letters;
+      element.textContent = "";
+      ticker = window.setInterval(() => {
+        length += letters;
+        element.textContent = text.slice(0, Math.max(0, length));
+        if (length >= text.length) window.clearInterval(ticker);
+      }, LETTER_MS);
+      return;
+    }
+    let passed = 1;
+    for (const element of seconds) element.textContent = String(passed);
+    if (root.querySelector(".on > [data-seconds]")) {
+      ticker = window.setInterval(() => {
+        passed += 1;
+        for (const element of seconds) element.textContent = String(passed);
+      }, 1000);
+    }
+  };
+
+  // Paused or out of sight: nothing ticks, and a message half typed is whole.
+  const hold = () => {
+    window.clearInterval(ticker);
+    for (const { element, text } of typed) element.textContent = text;
   };
 
   const canRun = () => onScreen && !paused && !reduceMotion.matches && !document.hidden;
@@ -56,6 +94,7 @@ function setup(root: HTMLElement) {
     apply(0);
     void root.offsetWidth;
     root.classList.remove("is-resetting");
+    root.classList.add("is-live");
     schedule();
   };
 
@@ -68,7 +107,10 @@ function setup(root: HTMLElement) {
       else finishReset();
       return;
     }
-    if (!canRun()) return;
+    if (!canRun()) {
+      hold();
+      return;
+    }
     if (!started) {
       beginReset();
       return;
