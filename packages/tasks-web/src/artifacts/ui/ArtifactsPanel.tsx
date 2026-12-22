@@ -1,16 +1,15 @@
 import { useMemo, useState } from "react";
-import { SearchIcon } from "lucide-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { useGT } from "gt-react";
 
-import { Button } from "../../../../../apps/web/src/components/ui/button.tsx";
 import type { ExperimentalWebRightPanelSurfaceProps } from "../../../../../apps/web/src/product/WebFeature.ts";
 import { LIST_CLASS, LIST_SCROLL_CLASS } from "../../planner/ui/rowShell.ts";
-import { FLOATING_ACTIONS_CLEARANCE_CLASS, FloatingActions } from "../../ui/FloatingActions.tsx";
+import { FLOATING_ACTIONS_CLEARANCE_CLASS } from "../../ui/FloatingActions.tsx";
 import { ListEmptyState } from "../../ui/ListEmptyState.tsx";
 import { ProjectFilterSelect } from "../../ui/ProjectFilterSelect.tsx";
 import { useSidebarProjectSnapshots } from "../../ui/useWorkspaceData.ts";
-import { ArtifactFiltersButton, ArtifactSearch } from "./ArtifactFilterControls.tsx";
+import { ArtifactFiltersButton, ArtifactListActions } from "./ArtifactFilterControls.tsx";
+import { ArtifactGallery } from "./ArtifactGallery.tsx";
 import { ArtifactRow } from "./ArtifactRow.tsx";
 import { ArtifactViewer } from "./ArtifactViewer.tsx";
 import { openArtifactTab } from "./openArtifact.ts";
@@ -18,10 +17,11 @@ import {
   DEFAULT_ARTIFACT_FILTERS,
   useArtifactFilters,
   useArtifactList,
+  useArtifactListView,
   useArtifactProjects,
 } from "./useArtifactList.ts";
 
-/** The Artifacts entry of the right panel: the list with no header, its buttons floating. */
+/** The Artifacts entry of the right panel: pictures or rows, no header, its buttons floating. */
 export default function ArtifactsPanel(props: ExperimentalWebRightPanelSurfaceProps) {
   const gt = useGT();
   const panelRef = useMemo(
@@ -29,9 +29,9 @@ export default function ArtifactsPanel(props: ExperimentalWebRightPanelSurfacePr
     [props.environmentId, props.threadId],
   );
   const [filters, setFilters] = useArtifactFilters("panel");
+  const [view, setView] = useArtifactListView();
   const [projectKey, setProjectKey] = useState<string | null>(null);
   const [query, setQuery] = useState("");
-  const [searching, setSearching] = useState(false);
   const groups = useSidebarProjectSnapshots();
   const projects = useArtifactProjects();
   const projectName = groups.find((group) => group.projectKey === projectKey)?.displayName ?? null;
@@ -43,28 +43,10 @@ export default function ArtifactsPanel(props: ExperimentalWebRightPanelSurfacePr
     filters.archive !== DEFAULT_ARTIFACT_FILTERS.archive;
   return (
     <div className="relative flex min-h-0 min-w-0 flex-1 flex-col text-foreground">
-      <FloatingActions>
-        {searching ? (
-          <ArtifactSearch
-            className="h-10 w-60 rounded-full bg-popover shadow-lg before:rounded-full"
-            value={query}
-            onChange={setQuery}
-            onClose={() => {
-              setQuery("");
-              setSearching(false);
-            }}
-          />
-        ) : (
-          <Button
-            variant="floating"
-            size="icon-floating"
-            aria-label={gt`Search artifacts`}
-            onClick={() => setSearching(true)}
-          >
-            <SearchIcon />
-          </Button>
-        )}
+      <ArtifactListActions query={query} onQueryChange={setQuery}>
         <ArtifactFiltersButton
+          view={view}
+          onViewChange={setView}
           filters={filters}
           onFiltersChange={setFilters}
           tags={list.tags}
@@ -81,7 +63,7 @@ export default function ArtifactsPanel(props: ExperimentalWebRightPanelSurfacePr
             setProjectKey(null);
           }}
         />
-      </FloatingActions>
+      </ArtifactListActions>
       <div className={LIST_SCROLL_CLASS}>
         <div
           className={`flex min-h-full flex-col ${LIST_CLASS} ${FLOATING_ACTIONS_CLEARANCE_CLASS}`}
@@ -95,6 +77,14 @@ export default function ArtifactsPanel(props: ExperimentalWebRightPanelSurfacePr
                 hint={gt`Ask a bot for a table, a comparison or a map. It shows up here and stays up to date.`}
               />
             )
+          ) : view === "grid" ? (
+            <div className="px-4 pt-2">
+              <ArtifactGallery
+                size="panel"
+                artifacts={list.artifacts}
+                onOpen={(id) => openArtifactTab(panelRef, { id, version: null })}
+              />
+            </div>
           ) : (
             list.artifacts.map((artifact) => (
               <ArtifactRow

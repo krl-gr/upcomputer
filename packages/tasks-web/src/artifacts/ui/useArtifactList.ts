@@ -21,6 +21,17 @@ export const useArtifactFilters = (scope: "page" | "panel") =>
     ArtifactFilters,
   );
 
+/** Pictures or rows. One choice for the panel and the page. */
+export const ArtifactListView = Schema.Literals(["grid", "list"]);
+export type ArtifactListView = typeof ArtifactListView.Type;
+
+export const useArtifactListView = () =>
+  useLocalStorage<ArtifactListView, ArtifactListView>(
+    "upcomputer:artifacts:view",
+    "grid",
+    ArtifactListView,
+  );
+
 export function useArtifactProjects() {
   const { projects } = useTasksWorkspaceData(false);
   return useMemo(

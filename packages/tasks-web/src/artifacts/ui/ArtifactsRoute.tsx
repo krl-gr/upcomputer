@@ -9,6 +9,7 @@ import {
 } from "../../../../../apps/web/src/components/ui/toggle-group.tsx";
 import { formatRelativeTimeLabel } from "../../../../../apps/web/src/timestampFormat.ts";
 import { HeaderSwitchLabel } from "../../planner/ui/HeaderSwitchLabel.tsx";
+import { FLOATING_ACTIONS_CLEARANCE_CLASS } from "../../ui/FloatingActions.tsx";
 import { ListEmptyState } from "../../ui/ListEmptyState.tsx";
 import { ProjectFilterSelect } from "../../ui/ProjectFilterSelect.tsx";
 import { ProjectIconCell, ProjectIconHeader } from "../../ui/ProjectIconCell.tsx";
@@ -16,48 +17,61 @@ import { TaskTagChips } from "../../ui/TaskTagChips.tsx";
 import { useSidebarProjectSnapshots } from "../../ui/useWorkspaceData.ts";
 import { WorkspaceViewLayout } from "../../ui/WorkspaceViewLayout.tsx";
 import { type Artifact, currentVersion } from "../model.ts";
-import { variants } from "../prototype/store.ts";
+import { useArtifact, variants } from "../prototype/store.ts";
 import { ArtifactAuthor, ArtifactUpdating } from "./ArtifactAuthor.tsx";
-import { ArtifactFilterRow, ArtifactSearch } from "./ArtifactFilterControls.tsx";
-import { ArtifactVersionBadge } from "./ArtifactRow.tsx";
+import {
+  ArtifactFilterRow,
+  ArtifactFiltersButton,
+  ArtifactListActions,
+  ArtifactSearch,
+  ArtifactViewSwitch,
+} from "./ArtifactFilterControls.tsx";
+import { ArtifactGallery } from "./ArtifactGallery.tsx";
+import { ArtifactRow, ArtifactVersionBadge } from "./ArtifactRow.tsx";
 import { ArtifactViewer } from "./ArtifactViewer.tsx";
-import { useArtifactFilters, useArtifactList, useArtifactProjects } from "./useArtifactList.ts";
+import {
+  DEFAULT_ARTIFACT_FILTERS,
+  useArtifactFilters,
+  useArtifactList,
+  useArtifactListView,
+  useArtifactProjects,
+} from "./useArtifactList.ts";
 
 const NO_TAGS: ReadonlySet<string> = new Set();
 
 /** /artifacts lists every artifact; `?artifact=<id>` shows one across the whole page. */
 export default function ArtifactsRoute() {
   const navigate = useNavigate();
-  const gt = useGT();
   const id = useLocation({
     select: (location) => (location.search as Record<string, unknown>).artifact,
   });
-  const back = () => void navigate({ to: "/artifacts", search: {} } as never);
-  if (typeof id === "string" && id) {
-    return (
-      <ArtifactViewer
-        artifactId={id}
-        renderHeader={(header, body) => (
-          <WorkspaceViewLayout
-            leadingAction={{
-              ariaLabel: gt`Back to artifacts`,
-              icon: <ArrowLeftIcon />,
-              onClick: back,
-            }}
-            toolbar={header}
-            inset={false}
-            onNavigateBack={back}
-          >
-            <div className="flex min-h-0 flex-1 border-t border-border/60">{body}</div>
-          </WorkspaceViewLayout>
-        )}
-      />
-    );
-  }
+  if (typeof id === "string" && id) return <ArtifactPage id={id} />;
   return (
     <ArtifactsTable
       onOpen={(id) => void navigate({ to: "/artifacts", search: { artifact: id } } as never)}
     />
+  );
+}
+
+/** The page's own title bar names the artifact, as the tab does in the side panel. */
+function ArtifactPage(props: { readonly id: string }) {
+  const gt = useGT();
+  const navigate = useNavigate();
+  const artifact = useArtifact(props.id);
+  const back = () => void navigate({ to: "/artifacts", search: {} } as never);
+  return (
+    <WorkspaceViewLayout
+      leadingAction={{
+        ariaLabel: gt`Back to artifacts`,
+        icon: <ArrowLeftIcon />,
+        onClick: back,
+      }}
+      title={artifact?.title ?? gt`Artifact`}
+      inset={false}
+      onNavigateBack={back}
+    >
+      <ArtifactViewer artifactId={props.id} />
+    </WorkspaceViewLayout>
   );
 }
 
@@ -66,6 +80,7 @@ function ArtifactsTable(props: { readonly onOpen: (id: string) => void }) {
   const m = useMessages();
   const navigate = useNavigate();
   const [filters, setFilters] = useArtifactFilters("page");
+  const [view, setView] = useArtifactListView();
   const [projectKey, setProjectKey] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const groups = useSidebarProjectSnapshots();
@@ -116,13 +131,18 @@ function ArtifactsTable(props: { readonly onOpen: (id: string) => void }) {
       </tr>
     );
   };
+  const projectSelect = (
+    <ProjectFilterSelect projectGroups={groups} value={projectKey} onChange={setProjectKey} />
+  );
+  // Below `md` the row does not fit: the panel's floating buttons take its place.
   const toolbar = (
-    <>
+    <div className="flex min-w-0 flex-1 items-center gap-2 max-md:hidden">
       <span className="flex-1" />
       <ArtifactSearch className="w-52 shrink-0" value={query} onChange={setQuery} />
-      <ProjectFilterSelect projectGroups={groups} value={projectKey} onChange={setProjectKey} />
+      {projectSelect}
       <ArtifactFilterRow filters={filters} onFiltersChange={setFilters} tags={list.tags} />
-    </>
+      <ArtifactViewSwitch compact view={view} onViewChange={setView} />
+    </div>
   );
   return (
     <WorkspaceViewLayout
@@ -132,23 +152,56 @@ function ArtifactsTable(props: { readonly onOpen: (id: string) => void }) {
       toolbar={toolbar}
       onNavigateBack={() => void navigate({ to: "/" } as never)}
     >
+      <div className="fixed inset-x-0 bottom-0 z-20 md:hidden">
+        <ArtifactListActions query={query} onQueryChange={setQuery}>
+          <ArtifactFiltersButton
+            view={view}
+            onViewChange={setView}
+            filters={filters}
+            onFiltersChange={setFilters}
+            tags={list.tags}
+            projectSelect={projectSelect}
+            projectChosen={projectKey !== null}
+            onReset={() => {
+              setFilters(DEFAULT_ARTIFACT_FILTERS);
+              setProjectKey(null);
+            }}
+          />
+        </ArtifactListActions>
+      </div>
       {list.artifacts.length === 0 ? (
         <ListEmptyState title={gt`No artifacts match the current filters`} />
-      ) : (
-        <div className="py-6">
-          <table className="w-full min-w-[920px] border-collapse text-left text-sm">
-            <thead className="border-b border-border text-muted-foreground">
-              <tr>
-                {projectName === null ? <ProjectIconHeader /> : null}
-                <th className="max-w-0 py-3 pr-4 font-medium">{gt`Title`}</th>
-                <th className="w-56 px-4 py-3 font-medium">{gt`Tags`}</th>
-                <th className="w-64 px-4 py-3 font-medium">{gt`Updated`}</th>
-                <th className="w-px py-3 pl-4 text-right font-medium">{gt`Version`}</th>
-              </tr>
-            </thead>
-            <tbody>{list.artifacts.map(row)}</tbody>
-          </table>
+      ) : view === "grid" ? (
+        <div className="pt-6 pb-18 max-sm:px-1 max-sm:pt-4">
+          <ArtifactGallery size="page" artifacts={list.artifacts} onOpen={props.onOpen} />
         </div>
+      ) : (
+        <>
+          <div className={`-mx-2 md:hidden ${FLOATING_ACTIONS_CLEARANCE_CLASS}`}>
+            {list.artifacts.map((artifact) => (
+              <ArtifactRow
+                key={artifact.id}
+                artifact={artifact}
+                project={projects.get(artifact.projectName) ?? null}
+                onOpen={() => props.onOpen(artifact.id)}
+              />
+            ))}
+          </div>
+          <div className="py-6 max-md:hidden">
+            <table className="w-full min-w-[920px] border-collapse text-left text-sm">
+              <thead className="border-b border-border text-muted-foreground">
+                <tr>
+                  {projectName === null ? <ProjectIconHeader /> : null}
+                  <th className="max-w-0 py-3 pr-4 font-medium">{gt`Title`}</th>
+                  <th className="w-56 px-4 py-3 font-medium">{gt`Tags`}</th>
+                  <th className="w-64 px-4 py-3 font-medium">{gt`Updated`}</th>
+                  <th className="w-px py-3 pl-4 text-right font-medium">{gt`Version`}</th>
+                </tr>
+              </thead>
+              <tbody>{list.artifacts.map(row)}</tbody>
+            </table>
+          </div>
+        </>
       )}
     </WorkspaceViewLayout>
   );

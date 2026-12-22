@@ -1,35 +1,11 @@
-import { type ReactNode, useState } from "react";
-import {
-  ArchiveIcon,
-  ArchiveRestoreIcon,
-  EllipsisIcon,
-  HistoryIcon,
-  LinkIcon,
-  MousePointerClickIcon,
-  PinIcon,
-  RotateCcwIcon,
-  XIcon,
-} from "lucide-react";
+import { useState } from "react";
+import { MousePointerClickIcon, XIcon } from "lucide-react";
 import type { ScopedThreadRef } from "@t3tools/contracts";
-import { useGT, useMessages } from "gt-react";
+import { useGT } from "gt-react";
 
 import { AssistantMessageMarkdown } from "../../../../../apps/web/src/components/chat/AssistantMessageMarkdown.tsx";
 import { Button } from "../../../../../apps/web/src/components/ui/button.tsx";
-import {
-  Menu,
-  MenuItem,
-  MenuPopup,
-  MenuSeparator,
-  MenuTrigger,
-} from "../../../../../apps/web/src/components/ui/menu.tsx";
-import { SharedTooltipTrigger } from "../../../../../apps/web/src/components/ui/shared-tooltip.tsx";
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "../../../../../apps/web/src/components/ui/toggle-group.tsx";
-import { cn } from "../../../../../apps/web/src/lib/utils.ts";
-import { formatRelativeTimeLabel } from "../../../../../apps/web/src/timestampFormat.ts";
-import { ProjectTile } from "../../ui/AgentTaskCard.tsx";
+import { FLOATING_ACTIONS_CLEARANCE_CLASS, FloatingActions } from "../../ui/FloatingActions.tsx";
 import { ListEmptyState } from "../../ui/ListEmptyState.tsx";
 import { type Artifact, artifactHref, currentVersion, versionOf } from "../model.ts";
 import {
@@ -41,7 +17,7 @@ import {
   variants,
 } from "../prototype/store.ts";
 import { ArtifactAnnotation } from "./ArtifactAnnotation.tsx";
-import { ArtifactAuthor, ArtifactUpdating } from "./ArtifactAuthor.tsx";
+import { ArtifactAuthor } from "./ArtifactAuthor.tsx";
 import {
   ArtifactCompare,
   CompareLayoutToggle,
@@ -49,17 +25,19 @@ import {
   type ComparePair,
 } from "./ArtifactCompare.tsx";
 import { ArtifactFrame, type ArtifactPick } from "./ArtifactFrame.tsx";
-import { ArtifactTags } from "./ArtifactRow.tsx";
-import { useArtifactProject } from "./useArtifactList.ts";
-import { VersionList, VersionMenu } from "./VersionHistory.tsx";
+import { ArtifactMenu, type ArtifactMenuPage, type ArtifactView } from "./ArtifactMenu.tsx";
+import { ArtifactPill, ArtifactPillButton, PillDot } from "./ArtifactPill.tsx";
+import { useOpenSourceChat } from "./useOpenSourceChat.ts";
+import { VersionList } from "./VersionHistory.tsx";
 
-/** One artifact: its header, the version on screen, and what can be done with it. */
+/**
+ * One artifact, edge to edge. There is no header: the tab or the page's title bar already names
+ * it, and the rest sits behind one floating button, with a pill beside it for a temporary state.
+ */
 export function ArtifactViewer(props: {
   readonly artifactId: string;
   /** The chat beside the viewer, where notes go. The full page has none. */
   readonly threadRef?: ScopedThreadRef;
-  /** The full page draws the header in its own title bar row. */
-  readonly renderHeader?: (header: ReactNode, body: ReactNode) => ReactNode;
 }) {
   const gt = useGT();
   const artifact = useArtifact(props.artifactId);
@@ -74,32 +52,34 @@ export function ArtifactViewer(props: {
   return <Viewer {...props} artifact={artifact} />;
 }
 
-function Viewer(props: {
-  readonly artifact: Artifact;
-  readonly threadRef?: ScopedThreadRef;
-  readonly renderHeader?: (header: ReactNode, body: ReactNode) => ReactNode;
-}) {
+function Viewer(props: { readonly artifact: Artifact; readonly threadRef?: ScopedThreadRef }) {
   const gt = useGT();
-  const m = useMessages();
   const { artifact } = props;
   const shown = useShownVersion(artifact.id);
   const version = versionOf(artifact, shown);
   const latest = currentVersion(artifact);
   const old = version.number !== latest.number;
-  const project = useArtifactProject(artifact.projectName);
-  const [view, setView] = useState<"preview" | "data">("preview");
-  const [historyOpen, setHistoryOpen] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(true);
+  const openSourceChat = useOpenSourceChat();
+  const [menuPage, setMenuPage] = useState<ArtifactMenuPage>(null);
+  const [view, setView] = useState<ArtifactView>("preview");
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [pair, setPair] = useState<ComparePair | null>(null);
   const [layout, setLayout] = useState<CompareLayout>("split");
   const [annotating, setAnnotating] = useState(false);
   const [pick, setPick] = useState<ArtifactPick | null>(null);
   const [stage, setStage] = useState({ width: 0, height: 0 });
   const drawer = variants.history === "drawer";
+  const showsData = view === "data" && version.data !== undefined;
 
   const stopAnnotating = () => {
     setAnnotating(false);
     setPick(null);
+  };
+  /** Back to the plain page: the way out of every state but an old version. */
+  const reset = () => {
+    stopAnnotating();
+    setPair(null);
+    setView("preview");
   };
   const actions = {
     onShow: (number: number) => {
@@ -108,8 +88,7 @@ function Viewer(props: {
       showVersion(artifact.id, number === latest.number ? null : number);
     },
     onCompare: (from: number, to: number) => {
-      stopAnnotating();
-      setView("preview");
+      reset();
       setPair({ from, to });
     },
     onRestore: (number: number) => {
@@ -117,210 +96,142 @@ function Viewer(props: {
       restoreVersion(artifact.id, number);
     },
   };
-  const copy = (pinned: boolean) =>
-    void navigator.clipboard?.writeText(
-      `[${artifact.title}](${artifactHref({ id: artifact.id, version: pinned ? version.number : null })})`,
-    );
 
-  const header = (
-    <div className="@container/artifact flex min-w-0 flex-1 items-center gap-2.5">
-      <ProjectTile project={project} name={artifact.projectName} />
-      <div className="min-w-0 flex-1">
-        <div className="flex min-w-0 items-center gap-1">
-          <h2 className="truncate text-sm leading-5 font-medium text-foreground">
-            {artifact.title}
-          </h2>
-          {drawer ? (
-            <span className="ms-1 shrink-0 text-xs text-muted-foreground tabular-nums">
-              v{version.number}
-            </span>
-          ) : (
-            <span className="-my-1 shrink-0">
-              <VersionMenu
-                artifact={artifact}
-                shown={version.number}
-                open={historyOpen}
-                onOpenChange={setHistoryOpen}
-                {...actions}
-              />
-            </span>
-          )}
-        </div>
-        <div className="flex min-w-0 items-center gap-1.5 text-xs leading-4 text-muted-foreground">
-          {artifact.updating && !old ? (
-            <ArtifactUpdating name={artifact.updating.name} next={latest.number + 1} />
-          ) : (
-            <>
-              <ArtifactTags tags={artifact.tags} className="@max-md/artifact:hidden" />
-              <ArtifactAuthor author={version.author} />
-              <span className="shrink-0">
-                {formatRelativeTimeLabel(version.createdAt, undefined, m)}
-              </span>
-            </>
-          )}
-        </div>
-      </div>
-      <div className="flex shrink-0 items-center gap-1">
-        {pair ? (
-          <CompareLayoutToggle value={layout} onChange={setLayout} />
-        ) : version.data !== undefined ? (
-          <ToggleGroup
-            className="me-1"
-            aria-label={gt`Show the page or its data`}
-            value={[view]}
-            onValueChange={(value) => {
-              const next = value[0];
-              if (next !== "preview" && next !== "data") return;
-              stopAnnotating();
-              setView(next);
-            }}
-          >
-            <ToggleGroupItem value="preview">{gt`Preview`}</ToggleGroupItem>
-            <ToggleGroupItem value="data">{gt`Data`}</ToggleGroupItem>
-          </ToggleGroup>
-        ) : null}
-        {drawer ? (
-          <Button
-            variant={drawerOpen ? "secondary" : "ghost"}
-            size="icon-sm"
-            aria-label={gt`Version history`}
-            aria-pressed={drawerOpen}
-            onClick={() => setDrawerOpen(!drawerOpen)}
-          >
-            <HistoryIcon />
-          </Button>
-        ) : null}
-        {pair ? (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={gt`Stop comparing`}
-            onClick={() => setPair(null)}
-          >
-            <XIcon />
-          </Button>
-        ) : (
-          <>
-            <SharedTooltipTrigger
-              render={
-                <Button
-                  variant={annotating ? "secondary" : "ghost"}
-                  size="icon-sm"
-                  aria-label={annotating ? gt`Stop annotating` : gt`Annotate`}
-                  aria-pressed={annotating}
-                  disabled={view === "data" || artifact.kind === "markdown"}
-                  onClick={() => (annotating ? stopAnnotating() : setAnnotating(true))}
-                />
-              }
-              label={
-                annotating ? gt`Stop annotating (Esc)` : gt`Annotate: point at a part, tell the bot`
-              }
-            >
-              <MousePointerClickIcon className={cn(annotating && "text-primary")} />
-            </SharedTooltipTrigger>
-            <Menu>
-              <MenuTrigger
-                render={<Button variant="ghost" size="icon-sm" aria-label={gt`More actions`} />}
-              >
-                <EllipsisIcon />
-              </MenuTrigger>
-              <MenuPopup align="end">
-                <MenuItem onClick={() => copy(false)}>
-                  <LinkIcon />
-                  {gt`Copy link`}
-                </MenuItem>
-                <MenuItem onClick={() => copy(true)}>
-                  <PinIcon />
-                  {gt`Copy link to v${{ version: version.number }}`}
-                </MenuItem>
-                {old ? (
-                  <MenuItem onClick={() => actions.onRestore(version.number)}>
-                    <RotateCcwIcon />
-                    {gt`Restore v${{ version: version.number }}`}
-                  </MenuItem>
-                ) : null}
-                <MenuSeparator />
-                <MenuItem onClick={() => setArchived(artifact.id, artifact.archivedAt === null)}>
-                  {artifact.archivedAt === null ? <ArchiveIcon /> : <ArchiveRestoreIcon />}
-                  {artifact.archivedAt === null ? gt`Archive` : gt`Unarchive`}
-                </MenuItem>
-              </MenuPopup>
-            </Menu>
-          </>
-        )}
-      </div>
-    </div>
+  const done = (
+    // Takes the focus, so Escape works at once.
+    <ArtifactPillButton main autoFocus onClick={reset}>{gt`Done`}</ArtifactPillButton>
   );
+  const pill = pair ? (
+    <ArtifactPill state="comparing">
+      <CompareLayoutToggle value={layout} onChange={setLayout} />
+      {done}
+    </ArtifactPill>
+  ) : annotating ? (
+    <ArtifactPill state="annotating">
+      <MousePointerClickIcon aria-hidden className="-ms-0.5 size-3.5 text-info-foreground" />
+      {gt`Annotating`}
+      <PillDot />
+      {done}
+    </ArtifactPill>
+  ) : showsData ? (
+    <ArtifactPill state="data">
+      {gt`Data`}
+      <PillDot />
+      {done}
+    </ArtifactPill>
+  ) : old ? (
+    <ArtifactPill state="old">
+      <ArtifactPillButton
+        aria-label={gt`Version ${{ version: version.number }}, show all versions`}
+        onClick={() => (drawer ? setDrawerOpen(true) : setMenuPage("versions"))}
+      >
+        <span className="tabular-nums">v{version.number}</span>
+      </ArtifactPillButton>
+      <PillDot />
+      <ArtifactPillButton
+        main
+        onClick={() => actions.onShow(latest.number)}
+      >{gt`Back to latest`}</ArtifactPillButton>
+    </ArtifactPill>
+  ) : artifact.updating ? (
+    <ArtifactPill state="updating">
+      {/* Who and which version: the first lines of the menu say it. */}
+      <span className="flex items-center gap-1.5 text-muted-foreground">
+        <ArtifactAuthor author={artifact.updating} className="-ms-1 [&>span:last-child]:sr-only" />
+        {gt`Updating…`}
+      </span>
+    </ArtifactPill>
+  ) : null;
 
-  const body = (
-    <div className="flex min-h-0 min-w-0 flex-1">
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        {old && pair === null ? (
-          <div
-            className="flex h-10 shrink-0 items-center gap-1 border-b border-border/60 bg-muted/40 ps-3 pe-2 text-xs"
-            data-artifact-old-version=""
-          >
-            <span className="min-w-0 flex-1 truncate text-muted-foreground">
-              {gt`Viewing v${{ version: version.number }}. The latest is v${{ latest: latest.number }}.`}
-            </span>
-            <Button
-              variant="ghost"
-              size="xs"
-              onClick={() => actions.onCompare(version.number, latest.number)}
-            >{gt`Compare`}</Button>
-            <Button
-              variant="ghost"
-              size="xs"
-              onClick={() => actions.onRestore(version.number)}
-            >{gt`Restore`}</Button>
-            <Button
-              variant="outline"
-              size="xs"
-              onClick={() => actions.onShow(latest.number)}
-            >{gt`Back to latest`}</Button>
-          </div>
-        ) : null}
+  return (
+    <div
+      className="flex min-h-0 min-w-0 flex-1 text-foreground"
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || event.defaultPrevented) return;
+        if (!pair && !annotating && !showsData) return;
+        event.preventDefault();
+        reset();
+      }}
+      data-artifact-viewer=""
+    >
+      <div
+        className="relative flex min-h-0 min-w-0 flex-1 flex-col"
+        ref={(element) => {
+          if (!element) return;
+          const observer = new ResizeObserver(() =>
+            setStage({ width: element.clientWidth, height: element.clientHeight }),
+          );
+          observer.observe(element);
+          return () => observer.disconnect();
+        }}
+      >
         {pair ? (
-          <ArtifactCompare artifact={artifact} pair={pair} layout={layout} onPairChange={setPair} />
-        ) : view === "data" && version.data !== undefined ? (
+          <ArtifactCompare
+            artifact={artifact}
+            pair={pair}
+            layout={layout}
+            onPairChange={setPair}
+            onEscape={reset}
+          />
+        ) : showsData ? (
           <div className="min-h-0 flex-1 overflow-auto" data-artifact-data="">
             <AssistantMessageMarkdown
               text={`\`\`\`json\n${JSON.stringify(version.data, null, 2)}\n\`\`\``}
               cwd={undefined}
-              className="px-4 py-2 text-sm text-foreground"
+              className={`px-4 pt-2 text-sm text-foreground ${FLOATING_ACTIONS_CLEARANCE_CLASS}`}
             />
           </div>
         ) : (
-          <div
-            className="relative flex min-h-0 flex-1 flex-col"
-            ref={(element) => {
-              if (!element) return;
-              const observer = new ResizeObserver(() =>
-                setStage({ width: element.clientWidth, height: element.clientHeight }),
-              );
-              observer.observe(element);
-              return () => observer.disconnect();
-            }}
-          >
-            <ArtifactFrame
-              artifact={artifact}
-              version={version}
-              annotating={annotating}
-              onPick={setPick}
-            />
-            {annotating && pick && props.threadRef ? (
-              <ArtifactAnnotation
-                key={`${pick.label}:${pick.rect.y}`}
-                artifact={artifact}
-                version={version.number}
-                pick={pick}
-                bounds={stage}
-                threadRef={props.threadRef}
-                onClose={stopAnnotating}
-              />
-            ) : null}
-          </div>
+          <ArtifactFrame
+            artifact={artifact}
+            version={version}
+            annotating={annotating}
+            onPick={setPick}
+            onEscape={reset}
+          />
         )}
+        {annotating && pick && props.threadRef ? (
+          <ArtifactAnnotation
+            key={`${pick.label}:${pick.rect.y}`}
+            artifact={artifact}
+            version={version.number}
+            pick={pick}
+            bounds={stage}
+            threadRef={props.threadRef}
+            onClose={stopAnnotating}
+          />
+        ) : null}
+        <FloatingActions>
+          {pill}
+          <ArtifactMenu
+            artifact={artifact}
+            version={version}
+            page={menuPage}
+            onPageChange={setMenuPage}
+            view={view}
+            onViewChange={(next) => {
+              reset();
+              setView(next);
+            }}
+            onAnnotate={
+              artifact.kind === "html" && props.threadRef
+                ? () => {
+                    reset();
+                    setAnnotating(true);
+                  }
+                : undefined
+            }
+            onCopyLink={() =>
+              void navigator.clipboard?.writeText(
+                `[${artifact.title}](${artifactHref({ id: artifact.id, version: old ? version.number : null })})`,
+              )
+            }
+            onOpenChat={() => openSourceChat(artifact)}
+            onArchive={() => setArchived(artifact.id, artifact.archivedAt === null)}
+            onOpenDrawer={drawer ? () => setDrawerOpen(true) : undefined}
+            {...actions}
+          />
+        </FloatingActions>
       </div>
       {drawer && drawerOpen ? (
         <aside
@@ -343,21 +254,6 @@ function Viewer(props: {
           </div>
         </aside>
       ) : null}
-    </div>
-  );
-
-  return props.renderHeader ? (
-    props.renderHeader(header, body)
-  ) : (
-    <div
-      className="flex min-h-0 min-w-0 flex-1 flex-col text-foreground"
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && annotating) stopAnnotating();
-      }}
-      data-artifact-viewer=""
-    >
-      <div className="flex shrink-0 items-center border-b border-border/60 px-3 py-2">{header}</div>
-      {body}
     </div>
   );
 }

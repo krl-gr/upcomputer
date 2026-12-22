@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { AssistantMessageMarkdown } from "../../../../../apps/web/src/components/chat/AssistantMessageMarkdown.tsx";
 import { useHtmlRenderTheme } from "../../../../../apps/web/src/hooks/useHtmlRenderTheme.ts";
+import { FLOATING_ACTIONS_CLEARANCE_CLASS } from "../../ui/FloatingActions.tsx";
 import type { Artifact, ArtifactVersion } from "../model.ts";
 import bridge from "../prototype/documents/bridge.js?raw";
 import { readPageState, savePageState } from "../prototype/store.ts";
@@ -42,7 +43,13 @@ export interface ArtifactFrameProps {
   /** Compare keeps both sides at the same place: the shared offset and who moved it. */
   readonly scrollTop?: number;
   readonly onScroll?: (top: number) => void;
+  readonly onEscape?: () => void;
+  /** Height the app's floating controls cover along the whole bottom edge, not just its corner. */
+  readonly insetBottom?: number;
 }
+
+/** The menu button's 40px and a gap: the page leaves this free after its last line. */
+const CORNER_INSET = "52px";
 
 /** One version of an artifact: its page in a sandboxed frame, or its Markdown. */
 export function ArtifactFrame(props: ArtifactFrameProps) {
@@ -52,7 +59,7 @@ export function ArtifactFrame(props: ArtifactFrameProps) {
         <AssistantMessageMarkdown
           text={props.version.content}
           cwd={undefined}
-          className="mx-auto max-w-3xl px-5 py-4 text-sm leading-relaxed text-foreground"
+          className={`mx-auto max-w-3xl px-5 pt-5 text-sm leading-relaxed text-foreground ${FLOATING_ACTIONS_CLEARANCE_CLASS}`}
         />
       </div>
     );
@@ -63,7 +70,15 @@ export function ArtifactFrame(props: ArtifactFrameProps) {
 function HtmlFrame(props: ArtifactFrameProps) {
   const { artifact, version, annotating = false, scrollTop } = props;
   const frame = useRef<HTMLIFrameElement>(null);
-  const theme = useHtmlRenderTheme();
+  const appTheme = useHtmlRenderTheme();
+  const theme = {
+    ...appTheme,
+    variables: {
+      ...appTheme.variables,
+      "--inset-bottom": `${props.insetBottom ?? 0}px`,
+      "--inset-corner": CORNER_INSET,
+    },
+  };
   const send = useEffectEvent((message: Record<string, unknown>) =>
     frame.current?.contentWindow?.postMessage(message, "*"),
   );
@@ -89,6 +104,7 @@ function HtmlFrame(props: ArtifactFrameProps) {
       savePageState(`${artifact.id}@${version.number}`, message.state as Record<string, unknown>);
     }
     if (message.upArtifact === "pick") props.onPick?.(message as unknown as ArtifactPick);
+    if (message.upArtifact === "escape") props.onEscape?.();
     if (message.upArtifact === "scroll") props.onScroll?.(message.top as number);
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the frame talks to the app through window messages

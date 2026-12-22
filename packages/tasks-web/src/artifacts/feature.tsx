@@ -7,7 +7,7 @@ import { ARTIFACT_TAB_FAMILY, artifactTabTitle } from "./ui/openArtifact.ts";
 
 /**
  * Artifacts, the sibling of Tasks: versioned pages and documents that bots keep.
- * Design round 1: the data is `prototype/`, everything under `ui/` is meant to stay.
+ * Design prototype: the data is `prototype/`, everything under `ui/` is meant to stay.
  */
 export const ARTIFACTS_WEB_FEATURE = defineExperimentalWebFeature({
   // Features sort by id: this one puts Artifacts after the task surfaces in the panel's + menu.

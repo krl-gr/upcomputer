@@ -1,0 +1,85 @@
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 14px;
+  }
+  .phone {
+    height: 236px;
+    border-radius: 22px;
+    border: 1px solid var(--border);
+    background: var(--tint);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    text-align: center;
+    padding: 0 12px;
+  }
+  .phone b {
+    font-size: 14px;
+    line-height: 18px;
+    font-weight: 600;
+  }
+  .phone p {
+    font-size: 11px;
+    line-height: 15px;
+    color: var(--muted-foreground);
+    margin-top: -10px;
+  }
+  .mark {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--tone);
+    display: grid;
+    place-items: center;
+  }
+  .mark svg {
+    width: 34px;
+    height: 34px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .name {
+    font-size: 12px;
+    color: var(--muted-foreground);
+    padding: 7px 2px 0;
+  }
+  @media (max-width: 440px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
+<div class="grid" id="states"></div>
+<script>
+  const art = {
+    scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3m0 8v3a1 1 0 0 1-1 1h-3m-8 0H5a1 1 0 0 1-1-1v-3M8 8h3v3H8zm5 0h3v3h-3zm-5 5h3v3H8zm6 1h2v2"/>',
+    link: '<path d="M9 15l6-6M8 11l-2 2a3.5 3.5 0 0 0 5 5l2-2m3-3 2-2a3.5 3.5 0 0 0-5-5l-2 2"/>',
+    ok: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    late: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
+    off: '<path d="M4 9.5a12 12 0 0 1 16 0M7 13a7.5 7.5 0 0 1 10 0m-5 4h.01M4 4l16 16"/>',
+    lock: '<rect x="6" y="11" width="12" height="8" rx="2"/><path d="M9 11V8a3 3 0 0 1 6 0v3"/>',
+  };
+  const states = [
+    ["scan", "Scan the code", "Open UpComputer on your Mac", "First screen", "--chart-1"],
+    ["link", "Connecting", "This takes a few seconds", "Waiting", "--chart-4"],
+    ["ok", "You are paired", "Your chats are ready", "Done", "--chart-2"],
+    ["late", "Code expired", "Make a new one on your Mac", "Too late", "--chart-3"],
+    ["off", "No connection", "Check your network", "Offline", "--chart-5"],
+    ["lock", "Not allowed", "Turn on pairing in Settings", "Blocked", "--muted-foreground"],
+  ];
+  document.getElementById("states").innerHTML = states
+    .map(
+      ([icon, title, text, name, tone]) =>
+        `<div data-annotate="${title}"><div class="phone" style="--tone:var(${tone});--tint:color-mix(in srgb,var(${tone}) 9%,var(--background))"><span class="mark"><svg viewBox="0 0 24 24">${art[icon]}</svg></span><b>${title}</b><p>${text}</p></div><div class="name">${name}</div></div>`,
+    )
+    .join("");
+</script>

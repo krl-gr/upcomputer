@@ -111,7 +111,7 @@
   .bar {
     position: absolute;
     left: 12px;
-    bottom: calc(12px + var(--inset-bottom, 0px));
+    bottom: calc(16px + var(--inset-bottom, 0px));
     display: flex;
     border: 1px solid var(--border);
     border-radius: 10px;
@@ -221,17 +221,17 @@
     document.getElementById("pct").textContent = Math.round(z * 100) + "%";
   }
   function fit() {
-    const inset =
-      parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--inset-bottom")) ||
-      0;
+    const insets = getComputedStyle(document.documentElement);
+    const inset = parseFloat(insets.getPropertyValue("--inset-bottom")) || 0,
+      top = parseFloat(insets.getPropertyValue("--inset-top")) || 0;
     const xs = Object.values(pos),
       r = Math.max(...xs.map((p) => p[0])) + W,
       l = Math.min(...xs.map((p) => p[0])),
       t = Math.min(...xs.map((p) => p[1])),
       b = Math.max(...Object.keys(pos).map((id) => pos[id][1] + el(id).offsetHeight));
-    z = Math.min(1, (innerWidth - 48) / (r - l), (innerHeight - inset - 96) / (b - t));
+    z = Math.min(1, (innerWidth - 48) / (r - l), (innerHeight - top - inset - 96) / (b - t));
     ox = (innerWidth - (r - l) * z) / 2 - l * z;
-    oy = Math.max(24, (innerHeight - inset - 40 - (b - t) * z) / 2) - t * z;
+    oy = top + Math.max(24, (innerHeight - top - inset - 40 - (b - t) * z) / 2) - t * z;
     view();
   }
   let grab = null;

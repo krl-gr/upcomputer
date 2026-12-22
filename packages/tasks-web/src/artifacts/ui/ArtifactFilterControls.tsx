@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
-import { ListFilterIcon, SearchIcon, XIcon } from "lucide-react";
+import { type ReactNode, useState } from "react";
+import { LayoutGridIcon, ListFilterIcon, ListIcon, SearchIcon, XIcon } from "lucide-react";
 import { useGT, useMessages } from "gt-react";
 
 import { Button } from "../../../../../apps/web/src/components/ui/button.tsx";
@@ -20,15 +20,60 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../../../apps/web/src/components/ui/select.tsx";
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+} from "../../../../../apps/web/src/components/ui/toggle-group.tsx";
 import { cn } from "../../../../../apps/web/src/lib/utils.ts";
+import { FloatingActions } from "../../ui/FloatingActions.tsx";
 import { ARCHIVE_OPTIONS } from "../../ui/pageFilters.ts";
 import { TagFilterCombobox } from "../../ui/TagFilterCombobox.tsx";
-import { type ArtifactFilters, DEFAULT_ARTIFACT_FILTERS } from "./useArtifactList.ts";
+import {
+  type ArtifactFilters,
+  type ArtifactListView,
+  DEFAULT_ARTIFACT_FILTERS,
+} from "./useArtifactList.ts";
 
 interface FilterProps {
   readonly filters: ArtifactFilters;
   readonly onFiltersChange: (filters: ArtifactFilters) => void;
   readonly tags: ReadonlyArray<string>;
+}
+
+interface ViewProps {
+  readonly view: ArtifactListView;
+  readonly onViewChange: (view: ArtifactListView) => void;
+}
+
+/** Grid or List: icons alone in the page's toolbar, with words in the panel's popover. */
+export function ArtifactViewSwitch(props: ViewProps & { readonly compact?: boolean }) {
+  const gt = useGT();
+  const item = (value: ArtifactListView, label: string, icon: ReactNode) => (
+    <ToggleGroupItem
+      value={value}
+      aria-label={label}
+      className={cn("[&_svg]:size-3.5", props.compact ? "px-2" : "flex-1")}
+      {...(props.compact ? { title: label } : {})}
+    >
+      {icon}
+      {props.compact ? null : label}
+    </ToggleGroupItem>
+  );
+  return (
+    <ToggleGroup
+      aria-label={gt`Show artifacts as`}
+      className={props.compact ? "shrink-0" : "w-full"}
+      variant={props.compact ? "segmented-outline" : "segmented"}
+      value={[props.view]}
+      onValueChange={(value) => {
+        const next = value[0];
+        if (next === "grid" || next === "list") props.onViewChange(next);
+      }}
+    >
+      {item("grid", gt`Grid`, <LayoutGridIcon />)}
+      {item("list", gt`List`, <ListIcon />)}
+    </ToggleGroup>
+  );
 }
 
 function ArchiveSelect(props: FilterProps & { readonly className: string }) {
@@ -98,6 +143,41 @@ export function ArtifactSearch(props: {
   );
 }
 
+/** Search and filters over the list's bottom right corner: the panel, and the page on a narrow window. */
+export function ArtifactListActions(props: {
+  readonly query: string;
+  readonly onQueryChange: (query: string) => void;
+  readonly children: ReactNode;
+}) {
+  const gt = useGT();
+  const [searching, setSearching] = useState(false);
+  return (
+    <FloatingActions>
+      {searching ? (
+        <ArtifactSearch
+          className="h-10 w-60 rounded-full bg-popover shadow-lg before:rounded-full"
+          value={props.query}
+          onChange={props.onQueryChange}
+          onClose={() => {
+            props.onQueryChange("");
+            setSearching(false);
+          }}
+        />
+      ) : (
+        <Button
+          variant="floating"
+          size="icon-floating"
+          aria-label={gt`Search artifacts`}
+          onClick={() => setSearching(true)}
+        >
+          <SearchIcon />
+        </Button>
+      )}
+      {props.children}
+    </FloatingActions>
+  );
+}
+
 /** The page header's filters, in a row after the project select. */
 export function ArtifactFilterRow(props: FilterProps) {
   return (
@@ -121,13 +201,14 @@ function Field(props: { readonly label: string; readonly children: ReactNode }) 
   );
 }
 
-/** The panel's round filter button, with the same popover as Tasks and three fields. */
+/** The panel's round filter button, with the same popover as Tasks: how to show, then what. */
 export function ArtifactFiltersButton(
-  props: FilterProps & {
-    readonly projectSelect: ReactNode;
-    readonly projectChosen: boolean;
-    readonly onReset: () => void;
-  },
+  props: FilterProps &
+    ViewProps & {
+      readonly projectSelect: ReactNode;
+      readonly projectChosen: boolean;
+      readonly onReset: () => void;
+    },
 ) {
   const gt = useGT();
   const count = [
@@ -142,7 +223,9 @@ export function ArtifactFiltersButton(
           <Button
             variant="floating"
             size="icon-floating"
-            aria-label={count > 0 ? gt`Filters, ${{ count }} applied` : gt`Filters`}
+            aria-label={
+              count > 0 ? gt`View and filters, ${{ count }} applied` : gt`View and filters`
+            }
           />
         }
       >
@@ -155,6 +238,7 @@ export function ArtifactFiltersButton(
       </PopoverTrigger>
       <PopoverPopup align="end" padding="compact">
         <div className="flex w-56 flex-col gap-3 py-1">
+          <ArtifactViewSwitch view={props.view} onViewChange={props.onViewChange} />
           <Field label={gt`Project`}>{props.projectSelect}</Field>
           <Field label={gt`Tags`}>
             <TagFilterCombobox

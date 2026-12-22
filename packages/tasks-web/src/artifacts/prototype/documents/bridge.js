@@ -104,6 +104,10 @@
       true,
     );
   }
+  // Escape leaves annotating or comparing even while the page has the focus.
+  addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !event.defaultPrevented) post("escape", {});
+  });
   addEventListener("message", (event) => {
     const message = event.data;
     if (message?.upArtifact === "theme") applyTheme(message.theme);

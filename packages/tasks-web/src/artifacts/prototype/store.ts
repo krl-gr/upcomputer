@@ -11,7 +11,7 @@ const VARIANTS_KEY = "artifacts.prototype.variants";
 /** The options the round asks about, set from the capture script. */
 export interface Variants {
   readonly nav: "sidebar" | "tasks";
-  readonly history: "popover" | "drawer";
+  readonly history: "menu" | "drawer";
   readonly link: "chip" | "card";
   readonly updating: boolean;
 }
@@ -26,7 +26,7 @@ function read<T>(key: string, fallback: T): T {
 
 export const variants: Variants = read<Variants>(VARIANTS_KEY, {
   nav: "sidebar",
-  history: "popover",
+  history: "menu",
   link: "chip",
   updating: false,
 });
@@ -84,6 +84,10 @@ export function restoreVersion(id: string, number: number) {
   }));
   showVersion(id, null);
 }
+
+/** The bot whose chat the artifact came from. The real record keeps the source thread's id. */
+export const sourceBotId = (artifact: Artifact) =>
+  artifact.versions.find((version) => version.author.kind === "bot")?.author.id ?? GROWTH.id;
 
 export const setArchived = (id: string, archived: boolean) =>
   change(id, (artifact) => ({

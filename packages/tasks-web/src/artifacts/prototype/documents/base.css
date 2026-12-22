@@ -9,9 +9,13 @@ html {
   color: var(--foreground);
   -webkit-font-smoothing: antialiased;
 }
+/* The app floats controls over the page. `--inset-bottom` is covered from side to side (the phone's
+   composer), `--inset-corner` only in the bottom right corner (the menu button), and `--inset-top` by the
+   phone's status bar. */
 body {
   margin: 0;
-  padding: 20px;
+  padding: calc(20px + var(--inset-top, 0px)) 20px 0;
+  padding-bottom: calc(20px + max(var(--inset-bottom, 0px), var(--inset-corner, 0px)));
 }
 h1,
 h2,
@@ -34,6 +38,7 @@ button {
 }
 @media (max-width: 480px) {
   body {
-    padding: 16px 16px calc(16px + var(--inset-bottom, 0px));
+    padding-inline: 16px;
+    padding-top: calc(16px + var(--inset-top, 0px));
   }
 }

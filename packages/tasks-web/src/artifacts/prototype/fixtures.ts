@@ -4,7 +4,12 @@ import base from "./documents/base.css?raw";
 import bento from "./documents/bento.html?raw";
 import channels from "./documents/channels.html?raw";
 import checklist from "./documents/launch-checklist.md?raw";
+import funnel from "./documents/onboarding-funnel.html?raw";
+import pairing from "./documents/pairing-states.html?raw";
+import matrix from "./documents/provider-matrix.html?raw";
 import releaseFlow from "./documents/release-flow.html?raw";
+import replyGuide from "./documents/reply-guide.md?raw";
+import weekly from "./documents/weekly-metrics.html?raw";
 
 const bot = (
   id: string,
@@ -208,8 +213,6 @@ const FLOW = {
   ],
 };
 
-const note = (title: string, text: string) => `## ${title}\n\n${text}`;
-
 export const FIXTURE_ARTIFACTS: ReadonlyArray<Artifact> = [
   {
     id: "acquisition-channels",
@@ -319,9 +322,7 @@ export const FIXTURE_ARTIFACTS: ReadonlyArray<Artifact> = [
     tags: ["analytics"],
     kind: "html",
     archivedAt: null,
-    versions: versions([[ANALYST, 21 * HOUR, "Refreshed with last week"]], page(channels), 4).map(
-      (version) => ({ ...version, data: channelData }),
-    ),
+    versions: versions([[ANALYST, 21 * HOUR, "Refreshed with last week"]], page(funnel), 4),
   },
   {
     id: "provider-matrix",
@@ -330,9 +331,7 @@ export const FIXTURE_ARTIFACTS: ReadonlyArray<Artifact> = [
     tags: ["research", "providers", "docs"],
     kind: "html",
     archivedAt: null,
-    versions: versions([[ANALYST, 2 * DAY, "Added two providers"]], page(channels), 11).map(
-      (version) => ({ ...version, data: channelData }),
-    ),
+    versions: versions([[ANALYST, 2 * DAY, "Added two providers"]], page(matrix), 11),
   },
   {
     id: "reply-guide",
@@ -341,11 +340,7 @@ export const FIXTURE_ARTIFACTS: ReadonlyArray<Artifact> = [
     tags: ["copy"],
     kind: "markdown",
     archivedAt: null,
-    versions: versions(
-      [[SITE_WORKER, 3 * DAY, "Shorter openings"]],
-      note("Support reply guide", "Answer the question in the first line. Then say what changed."),
-      2,
-    ),
+    versions: versions([[SITE_WORKER, 3 * DAY, "Shorter openings"]], replyGuide, 2),
   },
   {
     id: "pairing-states",
@@ -354,17 +349,7 @@ export const FIXTURE_ARTIFACTS: ReadonlyArray<Artifact> = [
     tags: ["design"],
     kind: "html",
     archivedAt: null,
-    versions: versions([[DESIGNER, 5 * DAY, "Added the expired code"]], page(bento), 6).map(
-      (version) => ({
-        ...version,
-        data: bentoData(
-          "plain",
-          "",
-          { bots: "", planner: "", search: "", agents: "", phone: "" },
-          [],
-        ),
-      }),
-    ),
+    versions: versions([[DESIGNER, 5 * DAY, "Added the expired code"]], page(pairing), 6),
   },
   {
     id: "weekly-metrics",
@@ -373,10 +358,7 @@ export const FIXTURE_ARTIFACTS: ReadonlyArray<Artifact> = [
     tags: ["growth", "analytics"],
     kind: "html",
     archivedAt: null,
-    versions: versions([[GROWTH, 8 * DAY, "Week 50"]], page(channels), 23).map((version) => ({
-      ...version,
-      data: channelData,
-    })),
+    versions: versions([[GROWTH, 8 * DAY, "Week 50"]], page(weekly), 23),
   },
   {
     id: "pricing-variants",

@@ -1,12 +1,7 @@
-import { CheckIcon, ChevronDownIcon, Columns2Icon, RotateCcwIcon } from "lucide-react";
+import { CheckIcon, Columns2Icon, RotateCcwIcon } from "lucide-react";
 import { useGT, useMessages } from "gt-react";
 
 import { Button } from "../../../../../apps/web/src/components/ui/button.tsx";
-import {
-  Popover,
-  PopoverPopup,
-  PopoverTrigger,
-} from "../../../../../apps/web/src/components/ui/popover.tsx";
 import { SharedTooltipTrigger } from "../../../../../apps/web/src/components/ui/shared-tooltip.tsx";
 import { cn } from "../../../../../apps/web/src/lib/utils.ts";
 import { formatRelativeTimeLabel } from "../../../../../apps/web/src/timestampFormat.ts";
@@ -116,67 +111,5 @@ function VersionRow(
         )}
       </span>
     </li>
-  );
-}
-
-/** `v7 ▾` after the title, with the whole history behind it. */
-export function VersionMenu(
-  props: VersionActions & {
-    readonly artifact: Artifact;
-    readonly shown: number;
-    readonly open: boolean;
-    readonly onOpenChange: (open: boolean) => void;
-  },
-) {
-  const gt = useGT();
-  const latest = currentVersion(props.artifact).number;
-  const close =
-    <Args extends ReadonlyArray<unknown>>(run: (...args: Args) => void) =>
-    (...args: Args) => {
-      props.onOpenChange(false);
-      run(...args);
-    };
-  return (
-    <Popover open={props.open} onOpenChange={props.onOpenChange}>
-      <PopoverTrigger
-        render={
-          <Button
-            variant="ghost"
-            size="xs"
-            aria-label={gt`Version ${{ version: props.shown }}, show history`}
-            data-artifact-version-menu=""
-          />
-        }
-      >
-        <span className="tabular-nums">v{props.shown}</span>
-        <ChevronDownIcon />
-      </PopoverTrigger>
-      <PopoverPopup align="start" padding="none" className="w-80">
-        <div className="flex h-9 items-center justify-between border-b border-border/60 ps-3 pe-1.5">
-          <span className="text-xs font-medium text-muted-foreground">{gt`Versions`}</span>
-          {latest > 1 ? (
-            <Button
-              variant="ghost"
-              size="xs"
-              onClick={() =>
-                close(props.onCompare)(props.shown === latest ? latest - 1 : props.shown, latest)
-              }
-            >
-              <Columns2Icon />
-              {gt`Compare`}
-            </Button>
-          ) : null}
-        </div>
-        <div className="max-h-96 overflow-y-auto p-1">
-          <VersionList
-            artifact={props.artifact}
-            shown={props.shown}
-            onShow={close(props.onShow)}
-            onCompare={close(props.onCompare)}
-            onRestore={close(props.onRestore)}
-          />
-        </div>
-      </PopoverPopup>
-    </Popover>
   );
 }

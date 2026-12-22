@@ -1,0 +1,70 @@
+<style>
+  .lead {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .lead b {
+    font-size: 34px;
+    line-height: 40px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .lead span {
+    color: var(--muted-foreground);
+    font-size: 13px;
+  }
+  .step {
+    margin-bottom: 14px;
+  }
+  .step div {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    line-height: 18px;
+    margin-bottom: 5px;
+  }
+  .step b {
+    font-weight: 500;
+  }
+  .step span {
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+  .step i {
+    display: block;
+    height: 22px;
+    width: var(--w);
+    border-radius: 0 4px 4px 0;
+    background: var(--chart-1);
+  }
+  .note {
+    border-top: 1px solid var(--border);
+    margin-top: 22px;
+    padding-top: 14px;
+    font-size: 13px;
+    color: var(--muted-foreground);
+  }
+</style>
+<div class="lead"><b>30%</b><span>of new people come back the next day</span></div>
+<div id="steps"></div>
+<p class="note">
+  The biggest drop is pairing: one person in four stops there. Try a shorter code and a bigger scan
+  button first.
+</p>
+<script>
+  const steps = [
+    ["Installed the app", 1240],
+    ["Opened it", 1102],
+    ["Paired a computer", 806],
+    ["Sent a first message", 655],
+    ["Came back the next day", 371],
+  ];
+  document.getElementById("steps").innerHTML = steps
+    .map(([name, n]) => {
+      const share = Math.round((n / steps[0][1]) * 100);
+      return `<div class="step" data-annotate="${name}" title="${name}: ${n} people, ${share}%"><div><b>${name}</b><span>${n.toLocaleString("en-US")} · ${share}%</span></div><i style="--w:${share}%"></i></div>`;
+    })
+    .join("");
+</script>
