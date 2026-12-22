@@ -15,7 +15,7 @@ interface Props {
 
 const { title, description, structuredData, ogType = "website", publishedTime, modifiedTime } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, "https://up.computer");
-const socialImageUrl = new URL("/og-image.jpg", canonicalUrl);
+const socialImageUrl = new URL("/og-image-v2.jpg", canonicalUrl);
 ---
 
 <meta name="description" content={description} />
