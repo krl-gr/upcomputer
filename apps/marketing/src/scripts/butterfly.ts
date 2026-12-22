@@ -1,8 +1,7 @@
-// Flies the butterfly (Butterfly.astro) to its perch on the parent's top edge.
-// It comes out of the meadow painting when the page has one ([data-butterfly-home]),
-// passing behind the parent first, or in from the left. A pointer that comes close
-// sends it to the next perch. At rest it draws nothing, apart from a slow wing beat
-// every few seconds. The pause button of the app demo stops that beat too.
+// Flies the butterfly (Butterfly.astro) to its perch on the parent's top edge: out of the
+// painting if the page has one ([data-butterfly-home]), else in from the left. A close
+// pointer sends it to the next perch. At rest it draws nothing but a slow wing beat every
+// few seconds, which the app demo's pause button also stops.
 type Point = [number, number];
 interface Pose {
   x: number;
@@ -36,13 +35,16 @@ function along(points: Point[], u: number): Point {
     const [a, b, c, d] = [p(i - 1)[k], p(i)[k], p(i + 1)[k], p(i + 2)[k]];
     return (
       0.5 *
-      (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t)
+      (2 * b +
+        (c - a) * t +
+        (2 * a - 5 * b + 4 * c - d) * t * t +
+        (3 * b - a - 3 * c + d) * t * t * t)
     );
   };
   return [axis(0), axis(1)];
 }
 
-function setup(root: HTMLElement) {
+function setupButterfly(root: HTMLElement) {
   const parent = root.parentElement!;
   const body = root.querySelector<HTMLElement>("[data-body]")!;
   const shadow = root.querySelector<HTMLElement>("[data-shadow]")!;
@@ -236,7 +238,11 @@ function setup(root: HTMLElement) {
     if (state !== "resting" || reduceMotion.matches || performance.now() - perchedAt < 700) return;
     const box = parent.getBoundingClientRect();
     const [x, y] = perchPoint(perch);
-    if (Math.hypot(event.clientX - box.left - x, event.clientY - box.top - root.offsetTop - y + 18) < SCARE_RADIUS) flee();
+    if (
+      Math.hypot(event.clientX - box.left - x, event.clientY - box.top - root.offsetTop - y + 18) <
+      SCARE_RADIUS
+    )
+      flee();
   };
 
   if (reduceMotion.matches) rest();
@@ -263,4 +269,4 @@ function setup(root: HTMLElement) {
   ).observe(root);
 }
 
-for (const root of document.querySelectorAll<HTMLElement>("[data-butterfly]")) setup(root);
+for (const root of document.querySelectorAll<HTMLElement>("[data-butterfly]")) setupButterfly(root);

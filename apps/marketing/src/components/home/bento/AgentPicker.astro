@@ -6,13 +6,13 @@
 import { agents } from "../../../data/agents";
 import AgentMark from "./AgentMark.astro";
 
-// The first models each agent lists in the app.
+// Names as the app and the agents show them, the default first.
 const models: Record<string, string[]> = {
-  claude: ["Fable 5.2", "Opus 5.6", "Sonnet 5.5"],
-  codex: ["GPT-6.3 Astra", "GPT-6.1 Sol", "GPT-6 Luna"],
-  cursor: ["Auto", "GPT-6.1 Sol", "Opus 5.6"],
-  antigravity: ["Gemini 3.8 Flash (High)", "Gemini 3.8 Flash (Low)", "Gemini 3.1 Pro (High)"],
-  opencode: ["GLM-5.3-Flash Free", "DeepSeek V4.1 Flash", "Kimi K3"],
+  claude: ["Opus 5.6", "Sonnet 5.6", "Fable 5.2"],
+  codex: ["GPT-6.3 Astra", "GPT-6.2 Sol", "GPT-6 Luna"],
+  cursor: ["Auto", "Grok 4.7", "Composer 2.5"],
+  antigravity: ["Gemini 4 Carbon", "Gemini 4 Argon", "Gemini 3.8 Flash"],
+  opencode: ["GLM-5.3-Flash", "DeepSeek V4.1 Flash", "Kimi K3"],
   kiro: ["Kiro default"],
   grok: ["Grok 4.7", "Grok 4.6"],
   pi: ["Pi default"],

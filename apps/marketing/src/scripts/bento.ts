@@ -116,7 +116,10 @@ function setupPlanner(list: HTMLElement) {
       // Never through the words: early in a block the line waits right under them.
       const time = block.lastElementChild as HTMLElement;
       const words = time.offsetTop + time.offsetHeight;
-      top = past < 0 ? block.offsetTop - 4 : Math.max(words + 4, block.offsetTop + past * block.offsetHeight);
+      top =
+        past < 0
+          ? block.offsetTop - 4
+          : Math.max(words + 4, block.offsetTop + past * block.offsetHeight);
       break;
     }
     line.style.top = `${top}px`;
