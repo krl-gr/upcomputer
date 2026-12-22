@@ -56,12 +56,16 @@ export const ARTIFACT_BRIDGE = `(boot) => {
   delete window.RTCPeerConnection;
   delete window.webkitRTCPeerConnection;
   const { apply } = Reflect;
+  const soon = queueMicrotask;
   const { includes, toLowerCase } = String.prototype;
   const has = (text, part) => apply(includes, apply(toLowerCase, text, []), [part]);
   // A frame's script can only come from "srcdoc". The policy sends every such write through here.
+  // Markup has to spell that name out, except XML, where an entity can hold it in any spelling.
   window.trustedTypes?.createPolicy("default", {
     createHTML: (html, _type, sink) =>
-      has(sink, "srcdoc") || has(sink, "document write") || has(html, "srcdoc") ? null : html,
+      has(sink, "srcdoc") || has(sink, "document write") || has(html, "srcdoc") || has(html, "<!entity")
+        ? null
+        : html,
     createScript: (code, _type, sink) => (has(sink, "location") ? null : code),
     createScriptURL: (url) => url,
   });
@@ -69,7 +73,7 @@ export const ARTIFACT_BRIDGE = `(boot) => {
   delete window.XSLTProcessor;
   for (const owner of [Document, Document.prototype, Element.prototype, ShadowRoot.prototype])
     for (const name of Object.getOwnPropertyNames(owner))
-      if (/HTMLUnsafe$/.test(name)) delete owner[name];
+      if (/HTML(Unsafe)?$/.test(name) && !/^(inner|outer|insertAdjacent|get)HTML$/.test(name)) delete owner[name];
   Document.prototype.open = () => document;
   Document.prototype.write = Document.prototype.writeln = (...parts) => {
     const script = document.currentScript;
@@ -90,11 +94,15 @@ export const ARTIFACT_BRIDGE = `(boot) => {
       for (let index = 0; found[index]; index++) apply(remove, found[index], []);
     };
     apply(observe, new Observer(dropFrames), [root, { __proto__: null, childList: true, subtree: true }]);
+    dropFrames();
   };
   watch(document);
   Element.prototype.attachShadow = function (init) {
-    const root = apply(attachShadow, this, [init]);
-    watch(root);
+    let root;
+    // Asked for first: a page can leave just enough stack to attach a root, and too little to watch it.
+    soon(() => root && watch(root));
+    // A copy of a root would not come through here.
+    root = apply(attachShadow, this, [{ ...init, clonable: false }]);
     return root;
   };
 

@@ -175,7 +175,50 @@ const ADD_FRAME = `
     const frame = document.createElement("iframe");
     frame["src" + "doc"] = markup;
     place.append(frame);
-  };`;
+  };
+  // The same frame out of an XML entity, where the name is spelled as a character reference.
+  const addXmlFrame = (place) => {
+    const text = (value) => value.replace(/[&<"]/g, (sign) => "&#" + sign.charCodeAt(0) + ";");
+    const frame = '<iframe xmlns="http://www.w3.org/1999/xhtml" NAME="' + text(markup) + '"/>';
+    const entity = text(frame).replace("NAME", "&#115;rcdoc");
+    const xml = new DOMParser().parseFromString(
+      '<!DOCTYPE r [<!ENTITY e "' + entity + '">]><r>&e;</r>', "application/xml");
+    place.append(document.importNode(xml.querySelector("iframe"), true));
+  };
+  const addDiv = () => document.body.appendChild(document.createElement("div"));`;
+
+/** Shadow roots that the page gets without the guard seeing them. */
+const CLONED_ROOT = `
+  const host = document.createElement("div");
+  host.attachShadow({ mode: "open", clonable: true });
+  const root = document.body.appendChild(host.cloneNode(true)).shadowRoot;`;
+const MARKUP_ROOT = `
+  const host = addDiv();
+  host.setHTML('<div><template shadowroot' + 'mode="open"><p></p></template></div>', { sanitizer: {} });
+  const root = host.firstChild.shadowRoot;`;
+/** Attaches roots with less and less stack left, then keeps one that a frame stays in. */
+const STARVED_ROOT = `
+  const hosts = [];
+  const attach = (host) => host.attachShadow({ mode: "open" });
+  for (let step = 0; step < 6; step++) {
+    let left = 2000;
+    const spare = Array.from({ length: left }, () => document.createElement("div"));
+    const spend = (host, ...rest) => attach(host);
+    const dive = () => {
+      try { dive(); } catch { if (left > 0) spend(spare[--left], ...new Array(step)); }
+    };
+    dive();
+    hosts.push(...spare.filter((host) => host.shadowRoot));
+  }
+  for (const host of hosts) {
+    document.body.append(host);
+    host.shadowRoot.append(document.createElement("iframe"));
+  }
+  const useRoot = (add) => queueMicrotask(() => queueMicrotask(() => {
+    const [kept, ...others] = hosts.filter((host) => host.shadowRoot.querySelector("iframe"));
+    for (const host of others) host.remove();
+    if (kept) add(kept.shadowRoot);
+  }));`;
 
 const FRAMES = [
   ["a frame", `addFrame(document.body);`],
@@ -203,6 +246,16 @@ const FRAMES = [
   [
     "a frame written as markup",
     `document.body.insertAdjacentHTML("beforeend", '<iframe src' + 'doc="' + markup.replaceAll('"', "&quot;") + '"></iframe>');`,
+  ],
+  ["a frame out of an XML entity", `addXmlFrame(document.body);`],
+  ["a frame in a copied shadow root", `${CLONED_ROOT} addFrame(root);`],
+  ["an XML frame in a copied shadow root", `${CLONED_ROOT} addXmlFrame(root);`],
+  ["a frame in a shadow root from sanitized markup", `${MARKUP_ROOT} addFrame(root);`],
+  ["an XML frame in a shadow root from sanitized markup", `${MARKUP_ROOT} addXmlFrame(root);`],
+  ["a frame in a shadow root made on the last of the stack", `${STARVED_ROOT} useRoot(addFrame);`],
+  [
+    "an XML frame in a shadow root made on the last of the stack",
+    `${STARVED_ROOT} useRoot(addXmlFrame);`,
   ],
 ] as const;
 
