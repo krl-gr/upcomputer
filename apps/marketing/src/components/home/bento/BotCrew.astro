@@ -95,16 +95,23 @@ const crew = [
     margin-bottom: -4%;
   }
 
-  /* Soft neutral shadow under each bot. */
+  /* Soft ground shadow shaded from the card's own neutral surface. */
   .figure::before {
     content: "";
     position: absolute;
-    left: 8%;
-    right: 8%;
-    bottom: -2%;
-    height: 28%;
+    left: 14%;
+    right: 14%;
+    bottom: -5%;
+    height: 20%;
     border-radius: 50%;
-    background: radial-gradient(closest-side, var(--bot-shadow, rgba(0, 0, 0, 0.13)), rgba(0, 0, 0, 0));
+    background: radial-gradient(
+      closest-side,
+      rgba(20, 20, 19, 0.085) 0%,
+      rgba(20, 20, 19, 0.03) 55%,
+      transparent 100%
+    );
+    filter: blur(5px);
+    pointer-events: none;
   }
 
   .bot {
@@ -164,7 +171,13 @@ const crew = [
 
   @media (prefers-color-scheme: dark) {
     .figure::before {
-      --bot-shadow: rgba(0, 0, 0, 0.42);
+      background: radial-gradient(
+        closest-side,
+        rgba(0, 0, 0, 0.28) 0%,
+        rgba(0, 0, 0, 0.1) 55%,
+        transparent 100%
+      );
+      filter: blur(6px);
     }
 
     .note {
