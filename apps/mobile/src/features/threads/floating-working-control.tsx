@@ -22,14 +22,12 @@ import { SymbolView } from "../../components/ui/AppSymbol";
 import { ControlPill } from "../../components/ui/ControlPill";
 import { NATIVE_LIQUID_GLASS_SUPPORTED } from "../../native/native-glass";
 import { useBotChatFloatingControls } from "../bots/chat/botChatPanelContext";
+import { useBotChatRaisedStyle } from "../bots/chat/botChatSurface";
 import { BrowserPreviewButton } from "../browser/browser-preview-button";
 import { DevicePreviewButton } from "../devices/device-preview-button";
 import type { FloatingStatusAction, FloatingWorkingStatus } from "./floating-working-status";
 import { ShimmeringWorkContent } from "./thread-work-log";
 
-const CONTROL_HEIGHT = 44;
-const CONTROL_GAP = 10;
-const COMPOSER_CAPSULE_INSET = 6;
 const GLASS_MERGE_SPACING = 12;
 const CONTROL_ENTERING = FadeIn.duration(180).reduceMotion(ReduceMotion.System);
 const CONTROL_EXITING = FadeOut.duration(120).reduceMotion(ReduceMotion.System);
@@ -58,9 +56,6 @@ function settleWidth(next: number) {
   return (current: number) => (Math.abs(current - next) < 1 ? current : next);
 }
 
-const CONTROL_OVERLAY_OFFSET = CONTROL_HEIGHT + CONTROL_GAP - COMPOSER_CAPSULE_INSET;
-export const FLOATING_WORKING_CONTROL_COVERAGE = CONTROL_OVERLAY_OFFSET + CONTROL_GAP;
-
 export function FloatingWorkingControl(props: {
   readonly colorScheme: "light" | "dark";
   readonly status: FloatingWorkingStatus | null;
@@ -77,6 +72,7 @@ export function FloatingWorkingControl(props: {
 }) {
   const gt = useGT();
   const size = useBotChatFloatingControls(); // Up.computer: a phone bot chat's are roomier.
+  const raised = useBotChatRaisedStyle(); // Up.computer: without glass, the bot chat's raised surface.
   const { width: windowWidth } = useWindowDimensions();
   const reducedMotion = useReducedMotion();
   const [overlayWidth, setOverlayWidth] = useState(windowWidth);
@@ -317,7 +313,7 @@ export function FloatingWorkingControl(props: {
     <Animated.View
       pointerEvents="box-none"
       className="absolute left-0 right-0 z-20 items-center"
-      style={[{ top: -CONTROL_OVERLAY_OFFSET }, liftStyle, size.hiddenStyle]} // Up.computer: hidden at once under a bot chat's panel.
+      style={[{ top: -size.overlayOffset }, liftStyle, size.hiddenStyle]} // Up.computer: hidden at once under a bot chat's panel.
       onLayout={(event) => setOverlayWidth(event.nativeEvent.layout.width)}
       entering={useGlass || extensionOnly || reducedMotion ? undefined : CONTROL_ENTERING}
       exiting={useGlass || extensionOnly || reducedMotion ? undefined : CONTROL_EXITING}
@@ -359,10 +355,15 @@ export function FloatingWorkingControl(props: {
         <View pointerEvents="box-none" className="flex-row items-center gap-4">
           <Animated.View
             pointerEvents={capsuleInteractive ? "box-none" : "none"}
-            className={`${size.height} items-center justify-center overflow-hidden rounded-full border border-border bg-glass-fallback shadow-md shadow-black/10`}
             style={capsuleStyle}
           >
-            {capsuleContent}
+            <View
+              pointerEvents="box-none"
+              className={`${size.height} items-center justify-center overflow-hidden rounded-full`}
+              style={raised}
+            >
+              {capsuleContent}
+            </View>
           </Animated.View>
 
           <Animated.View
@@ -371,13 +372,12 @@ export function FloatingWorkingControl(props: {
             importantForAccessibility={props.showScrollToEnd ? "auto" : "no-hide-descendants"}
             style={[arrowTransformStyle, arrowContentStyle]}
           >
-            <ControlPill
-              accessibilityLabel={gt`Scroll to end`}
-              className={`${size.circle} border border-border bg-glass-fallback shadow-md shadow-black/10`}
-              disabled={!props.showScrollToEnd}
-              icon={{ ios: "chevron.down", android: "keyboard_arrow_down" }}
-              onPress={props.onScrollToEnd}
-            />
+            <View
+              className={`${size.circle} items-center justify-center rounded-full`}
+              style={raised}
+            >
+              <ScrollToEndButton disabled={!props.showScrollToEnd} onPress={props.onScrollToEnd} />
+            </View>
           </Animated.View>
         </View>
       ) : NATIVE_LIQUID_GLASS_SUPPORTED ? (
@@ -390,12 +390,9 @@ export function FloatingWorkingControl(props: {
           <ScrollToEndButton onPress={props.onScrollToEnd} />
         </UniwindGlassView>
       ) : (
-        <ControlPill
-          accessibilityLabel={gt`Scroll to end`}
-          className={`${size.circle} border border-border bg-glass-fallback shadow-md shadow-black/10`}
-          icon={{ ios: "chevron.down", android: "keyboard_arrow_down" }}
-          onPress={props.onScrollToEnd}
-        />
+        <View className={`${size.circle} items-center justify-center rounded-full`} style={raised}>
+          <ScrollToEndButton onPress={props.onScrollToEnd} />
+        </View>
       )}
     </Animated.View>
   );

@@ -3,6 +3,7 @@ import { createContext, use } from "react";
 import type { SharedValue } from "react-native-reanimated";
 
 import type { UpIconName } from "../../../components/up-icons/UpIcon";
+import { floatingControlLayout } from "./floatingControlLayout";
 
 /**
  * Set inside the phone's bot chat panel layer, which fills the screen: the composer and the tab
@@ -37,21 +38,31 @@ export const BotChatScreenContext = createContext<{ readonly panelOpen: boolean 
 /** Hides the chat's floating controls in the frame the panel opens, without their fade out. */
 const HIDDEN_CONTROLS = { display: "none" } as const;
 
+// As tall as the classes below draw them: Metro's rem polyfill (14) makes a spacing step 3.5, so
+// h-11 is 38.5, and 52 is written out because h-13 would be 45.5.
+const BOT_CHAT_LAYOUT = floatingControlLayout(52);
+const THREAD_LAYOUT = floatingControlLayout(38.5);
+
 /**
- * The size classes of the chat's floating controls: as tall as the bot chat's bar on the phone,
- * upstream's 44pt elsewhere. `hiddenStyle` while the side panel is open over them: they stay
+ * The size of the chat's floating controls and where they sit over the composer: roomier in a
+ * phone's bot chat, upstream's `h-11` elsewhere. `hiddenStyle` while the side panel is open over them: they stay
  * mounted, as unmounting them would play their fade out over the opening panel.
  */
 export function useBotChatFloatingControls() {
   const botChat = use(BotChatScreenContext);
   return botChat
-    ? // 52 exactly: Metro's rem polyfill (14) makes a spacing step 3.5, so h-13 would be 45.5.
-      {
+    ? {
+        ...BOT_CHAT_LAYOUT,
         hiddenStyle: botChat.panelOpen ? HIDDEN_CONTROLS : undefined,
         height: "h-[52px]",
         circle: "h-[52px] w-[52px]",
       }
-    : { hiddenStyle: undefined, height: "h-11", circle: "h-11 w-11 android:h-11 android:w-11" };
+    : {
+        ...THREAD_LAYOUT,
+        hiddenStyle: undefined,
+        height: "h-11",
+        circle: "h-11 w-11 android:h-11 android:w-11",
+      };
 }
 
 /**
