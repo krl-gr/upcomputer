@@ -10,6 +10,7 @@ import {
   openCodePermissionRules,
   openCodeT3McpHeaders,
 } from "../../../../packages/provider-opencode/src/server/adapter.ts";
+import { ArtifactToolkit } from "../../../../packages/tasks-server/src/artifacts/ArtifactToolDefinitions.ts";
 import { BotToolkit } from "../../../../packages/tasks-server/src/bots/BotToolDefinitions.ts";
 import { TASK_TOOL_SPECS } from "../../../../packages/tasks-server/src/tools/TaskToolDefinitions.ts";
 import { WorkspaceToolkit } from "../linkedProjects/WorkspaceMcpTools.ts";
@@ -72,6 +73,7 @@ const upComputerT3Tools = [
       ...listed(WorkspaceToolkit),
       ...TASK_TOOL_SPECS.map(({ name, description }) => ({ name, description })),
       ...listed(BotToolkit),
+      ...listed(ArtifactToolkit),
       ...COMPUTER_USE_TOOLS.map(({ name, description }) => ({ name, description })),
       ...listed(ToolSearchToolkit),
     ].map((tool) => [tool.name, tool] as const),
@@ -128,6 +130,9 @@ describe("OpenCode session tools", () => {
       "bot_create",
       "bot_memory",
       "bot_remember",
+      "artifact_create",
+      "artifact_get",
+      "artifact_update",
       "t3_thread_launch",
       "t3_thread_read",
       "create_threads",
@@ -190,6 +195,7 @@ describe("OpenCode session tools", () => {
         ["scheduled", "schedule_task"],
         ["force_stop", "t3_thread_force_stop"],
         ["group", "t3_thread_group"],
+        ["artifact", "artifact_list"],
       ] as const) {
         expect(OPENCODE_T3_TOOL_SEARCH_INSTRUCTIONS).toContain(`\`${query}\``);
         expect((yield* exposureFor().search(SESSION, query)).map((found) => found.name)).toContain(

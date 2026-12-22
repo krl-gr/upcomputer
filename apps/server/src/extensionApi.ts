@@ -48,3 +48,7 @@ export {
   type ProductFlags,
 } from "@t3tools/shared/productFlags";
 export { BackgroundNotices } from "./background/BackgroundNotices.ts";
+export { ServerConfig } from "./config.ts";
+export { makeIsServerInternalPath } from "./auth/serverInternalPaths.ts";
+export * as HtmlRender from "./htmlRender/HtmlRender.ts";
+export * as PreviewBrowser from "./preview/PreviewBrowser.ts";

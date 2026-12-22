@@ -45,6 +45,7 @@ import * as Option from "effect/Option";
 import * as Queue from "effect/Queue";
 import * as Ref from "effect/Ref";
 import * as Stream from "effect/Stream";
+import { FetchHttpClient } from "effect/http";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as Schema from "effect/Schema";
 
@@ -68,6 +69,8 @@ import * as ProviderAdapterRegistry from "../../../../apps/server/src/orchestrat
 import * as ProjectStore from "../../../../apps/server/src/orchestration-v2/ProjectStore.ts";
 import * as CommandReceiptStore from "../../../../apps/server/src/orchestration-v2/CommandReceiptStore.ts";
 import * as ThreadManagementService from "../../../../apps/server/src/orchestration-v2/ThreadManagementService.ts";
+import * as McpProviderSessions from "../../../provider-core/src/server/McpProviderSessions.ts";
+import * as ThreadViewers from "../../../../apps/server/src/orchestration-v2/ThreadViewers.ts";
 import * as ProviderReplayHarness from "../../../../apps/server/testkit/ProviderReplayHarness.ts";
 import * as EffectOutbox from "../../../../apps/server/src/orchestration-v2/EffectOutbox.ts";
 import * as EventSink from "../../../../apps/server/src/orchestration-v2/EventSink.ts";
@@ -91,6 +94,7 @@ import {
 import { TASK_MIGRATION_CONTRIBUTION } from "../persistence/migrations/index.ts";
 import { TASK_TOOL_SPECS } from "../tools/TaskToolDefinitions.ts";
 import { TaskRepository } from "../persistence/TaskRepository.ts";
+import { ArtifactToolkit } from "../artifacts/ArtifactToolDefinitions.ts";
 import { TASKS_SERVER_FEATURE } from "../serverFeature.ts";
 import { TaskAgentService } from "./TaskAgentService.ts";
 import { BotService } from "../bots/BotService.ts";
@@ -524,7 +528,15 @@ function makeLayer(
         Layer.orDie,
       ),
     ),
-    Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+    Layer.provideMerge(
+      Layer.mergeAll(
+        NodeServices.layer,
+        NodeCrypto.layer,
+        FetchHttpClient.layer,
+        ThreadViewers.layer,
+        McpProviderSessions.layer,
+      ),
+    ),
   );
   const composed = productMcpToolsLayer.pipe(
     Layer.provideMerge(McpServer.McpServer.layer),
@@ -2238,6 +2250,7 @@ it.live(
             "bot_forget",
             "bot_history_search",
             "bot_assign",
+            ...Object.keys(ArtifactToolkit.tools),
           ]),
         );
 
