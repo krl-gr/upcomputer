@@ -52,7 +52,7 @@ Enable **Settings → Source control & issues → Automatically pull** to fast-f
 
 ## Scheduled prompts and webhooks
 
-Create and manage scheduled prompts in **Settings → Scheduled prompts** (web, desktop, and mobile).
+Create and manage scheduled prompts in **Settings → Scheduled prompts** on web and desktop, or **Settings → Scheduled tasks** on mobile.
 
 - **Schedules**: Recurring fixed-time schedules use the target environment's time zone. **Once** uses your local time zone (runs on reconnect if offline).
 - **Destination**: Choose **New thread each run**, **One thread, continuing the conversation**, or **One thread, fresh session each run**. Deleting a target thread deletes the prompts bound to it. Archiving a target thread makes runs fail until you unarchive it.

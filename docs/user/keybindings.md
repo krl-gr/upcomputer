@@ -50,7 +50,7 @@ Keybindings are stored on the environment's machine at `~/.upcomputer/userdata/k
 
 ```json
 [
-  { "key": "mod+alt+b", "command": "sidebar.toggle" },
+  { "key": "mod+alt+s", "command": "sidebar.toggle" },
   { "key": "mod+alt+t", "command": "terminal.new", "when": "terminalFocus" }
 ]
 ```
