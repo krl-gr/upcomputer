@@ -18,3 +18,20 @@ export function artifactViewerState(input: {
   const waits = input.onScreen !== undefined && input.onScreen !== input.shown;
   return waits && !input.failed ? "updating" : null;
 }
+
+/** A page up for this long works: what stops it later is the phone taking its memory back. */
+const SETTLED_MS = 30_000;
+
+export interface ArtifactPageRun {
+  readonly id: number;
+  /** The run before this one stopped before it settled. */
+  readonly retry: boolean;
+}
+
+export const FIRST_PAGE_RUN: ArtifactPageRun = { id: 1, retry: false };
+
+/** The run after a page's process stopped, or null when the page itself keeps stopping it. */
+export function nextPageRun(run: ArtifactPageRun, upFor: number): ArtifactPageRun | null {
+  const settled = upFor >= SETTLED_MS;
+  return !settled && run.retry ? null : { id: run.id + 1, retry: !settled };
+}

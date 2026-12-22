@@ -9,6 +9,7 @@ import { uuidv4 } from "../../lib/uuid";
 import { webViewDecelerationRate } from "../../lib/webViewDecelerationRate";
 import { useHtmlRenderTheme } from "../threads/HtmlRenderWebView";
 import { artifactHostScript, readHostMessage, sendToPageScript } from "./artifactPageHost";
+import { FIRST_PAGE_RUN, nextPageRun } from "./viewerState";
 
 /** How much of the page the app covers, in points. */
 export interface ArtifactPageInsets {
@@ -25,24 +26,33 @@ interface ArtifactPageViewProps {
   readonly insets: ArtifactPageInsets;
   readonly annotating: boolean;
   readonly onMessage: (message: Exclude<ArtifactPageMessage, { type: "ready" }>) => void;
-  /** The page stopped twice: showing it again would only stop it again. */
+  /** The page stopped twice soon after it loaded: showing it again would only stop it again. */
   readonly onFailed: () => void;
 }
 
 /** One version of an HTML artifact, in a web view that reaches nothing but `upArtifact`. */
 export function ArtifactPageView(props: ArtifactPageViewProps) {
-  const [runs, setRuns] = useState(1);
+  const [run, setRun] = useState(FIRST_PAGE_RUN);
   return (
     <PageWebView
-      // A running page keeps its own state, so only another version or a crash loads it again.
-      key={runs}
+      // A running page keeps its own state, so only another version or a stop loads it again.
+      key={run.id}
       {...props}
-      onStopped={() => (runs === 1 ? setRuns(2) : props.onFailed())}
+      onStopped={(upFor) => {
+        const next = nextPageRun(run, upFor);
+        if (next === null) props.onFailed();
+        else setRun(next);
+      }}
     />
   );
 }
 
-function PageWebView(props: ArtifactPageViewProps & { readonly onStopped: () => void }) {
+function PageWebView(
+  props: ArtifactPageViewProps & {
+    /** How long the page was up, in milliseconds; 0 when it never got ready. */
+    readonly onStopped: (upFor: number) => void;
+  },
+) {
   const { page, insets, annotating } = props;
   const view = useRef<WebView<object>>(null);
   const appTheme = useHtmlRenderTheme();
@@ -70,6 +80,9 @@ function PageWebView(props: ArtifactPageViewProps & { readonly onStopped: () => 
       { hostScript: artifactHostScript(secret) },
     ),
   );
+  const readyAt = useRef<number | null>(null);
+  const onStopped = () =>
+    props.onStopped(readyAt.current === null ? 0 : Date.now() - readyAt.current);
   const send = useEffectEvent((message: Record<string, unknown>) =>
     view.current?.injectJavaScript(sendToPageScript(message)),
   );
@@ -77,6 +90,7 @@ function PageWebView(props: ArtifactPageViewProps & { readonly onStopped: () => 
     const message = readHostMessage(raw, secret);
     if (message === null) return;
     if (message.type !== "ready") return props.onMessage(message);
+    if (readyAt.current === null) readyAt.current = Date.now();
     // The page starts with what it was built with, which may be old by now.
     view.current?.injectJavaScript(sendToPageScript({ upArtifact: "theme", theme }));
     view.current?.injectJavaScript(sendToPageScript({ upArtifact: "annotate", on: annotating }));
@@ -94,8 +108,8 @@ function PageWebView(props: ArtifactPageViewProps & { readonly onStopped: () => 
         accessibilityLabel={props.title}
         style={{ flex: 1, backgroundColor: "transparent" }}
         onMessage={(event) => onMessage(event.nativeEvent.data)}
-        onContentProcessDidTerminate={props.onStopped}
-        onRenderProcessGone={props.onStopped}
+        onContentProcessDidTerminate={onStopped}
+        onRenderProcessGone={onStopped}
         // The document is all there is to load: every other address is a way out of it.
         originWhitelist={["*"]}
         onShouldStartLoadWithRequest={(request) => request.url.startsWith("about:")}
