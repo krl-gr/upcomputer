@@ -1,11 +1,13 @@
 // Plays the app demo (AppDemo.astro): shows the parts of each step and moves the pointer.
 // It runs only while it is on screen, the tab is visible and motion is allowed; otherwise it
 // rests on the step the markup was built with. With reduced motion the beats still work as stills.
-import { CHAPTERS, DESKTOP, PHONE, inSteps, type Cue } from "./app-demo-steps";
+import { CHAPTERS, DESKTOP, PHONE, inSteps, planDay, type Cue } from "./app-demo-steps";
 
 const RESET_MS = 420;
 const SETTLE_MS = 90;
 const PRESS_MS = 150;
+/** The phone's row of tabs slides (AppDemo.astro), then rests a moment. */
+const SLIDE_MS = 480;
 /** The composer or the comment box opens before the first letter. */
 const TYPE_DELAY_MS = 260;
 const TYPE_MS = 1500;
@@ -53,6 +55,7 @@ function setup(root: HTMLElement) {
 
   const apply = (step: number, still = false) => {
     root.dataset.step = String(step);
+    root.classList.remove("is-slid");
     const height = composer.offsetHeight;
     for (const element of timed) {
       element.classList.toggle("on", inSteps(element.dataset.on!, step));
@@ -162,17 +165,27 @@ function setup(root: HTMLElement) {
   const play = () => {
     const cue = cues[index]!;
     wait(cue.hold, () => {
-      if (!cue.to) {
+      if (!cue.slide) {
+        reach(cue);
+        return;
+      }
+      root.classList.add("is-slid");
+      wait(SLIDE_MS, () => reach(cue));
+    });
+  };
+  const reach = (cue: Cue) => {
+    if (!cue.to) {
+      next();
+      return;
+    }
+    wait(move(cue) + SETTLE_MS, () => {
+      find(cue.to!)?.classList.add("is-over");
+      if (cue.edge) pointer.classList.add("is-text");
+      if (!cue.press) {
         next();
         return;
       }
-      wait(move(cue) + SETTLE_MS, () => {
-        find(cue.to!)?.classList.add("is-over");
-        if (cue.edge) pointer.classList.add("is-text");
-        if (!cue.press) {
-          next();
-          return;
-        }
+      wait(cue.dwell ?? 0, () => {
         press();
         wait(PRESS_MS, next);
       });
@@ -276,6 +289,11 @@ function setup(root: HTMLElement) {
     { threshold: 0.25 },
   ).observe(root);
 
+  // The page may be older than today.
+  for (const element of root.querySelectorAll<HTMLElement>("[data-date]")) {
+    const [offset, part] = element.dataset.date!.split(" ");
+    element.textContent = planDay(Number(offset))[part as keyof ReturnType<typeof planDay>];
+  }
   apply(staticStep, true);
   syncToggle();
 }

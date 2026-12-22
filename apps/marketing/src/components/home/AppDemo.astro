@@ -4,7 +4,7 @@
  * the desktop window, and below 760px the phone app. Without JS or motion it rests on STATIC_STEP.
  */
 import { botColors, botShapes } from "../../data/botCatalog";
-import { CHAPTERS, STATIC_STEP, inSteps } from "../../scripts/app-demo-steps";
+import { CHAPTERS, STATIC_STEP, inSteps, planDay } from "../../scripts/app-demo-steps";
 
 /** A part that shows only in some steps, such as "2-4,8,11-". */
 const on = (steps: string) => ({
@@ -116,21 +116,9 @@ const PHONE_DRAFT = [
   { on: "15", text: " Queue both, plus the date picker and the digest." },
 ];
 
-/** Today and tomorrow in Planner, from the day of the build. */
-const day = (offset: number) => {
-  const date = new Date();
-  date.setDate(date.getDate() + offset);
-  return {
-    name: date.toLocaleDateString("en-US", { weekday: "short" }),
-    number: date.getDate(),
-    month: date.toLocaleDateString("en-US", { month: "long" }),
-    year: date.getFullYear(),
-  };
-};
-const today = day(0);
 const plan = [
   {
-    ...today,
+    ...planDay(0),
     entries: [
       { title: "Review iOS Tasks and Limits", tone: "orange" },
       { title: "Record 30s launch clip", tone: "pink" },
@@ -140,7 +128,7 @@ const plan = [
     ],
   },
   {
-    ...day(1),
+    ...planDay(1),
     entries: [
       { title: "Reply to beta testers", tone: "orange" },
       { title: "Gym: upper body", tone: "green" },
@@ -262,7 +250,7 @@ const worked = (seconds: number) =>
   <div
     class="win"
     role="img"
-    aria-label="Up.computer. Planner shows the day, then the Tasks list shows two tasks that need an answer. The first is approved in one click, the second gets a comment on one line, and two ideas join them in the message to a bot. The bot queues the tasks and a worker starts on the first."
+    aria-label="Up.computer. The Tasks list shows two tasks that need an answer. The first is approved, the second gets a comment, and two ideas join them in the message to a bot. The bot queues the tasks and a worker starts on the first."
   >
     <div class="win-inner" aria-hidden="true" data-window>
       <aside class="side">
@@ -393,13 +381,16 @@ const worked = (seconds: number) =>
           </div>
         </div>
         <div class="phone-tabs">
-          <i {...on("15-17")} data-hit="phone-chat"><Fragment set:html={svg("message")} /></i>
-          <i {...on("0")}><Fragment set:html={svg("calendar")} /></i>
-          <i {...on("1,5,11-14,18")} data-hit="phone-tasks"><Fragment set:html={svg("checklist")} /></i>
-          {pages.map((page) => (
-            <i {...on(page.on)} data-task-tab><Fragment set:html={svg("task")} /><span>{page.title}</span></i>
-          ))}
-          <i><Fragment set:html={svg("plus")} /></i>
+          <div>
+            <i {...on("0,15-17")} data-hit="phone-chat"><Fragment set:html={svg("message")} /></i>
+            <i {...on("1,5,11-14,18")} data-hit="phone-tasks"><Fragment set:html={svg("checklist")} /></i>
+            {pages.map((page) => (
+              <div {...on(`${Number.parseInt(page.on, 10)}-`)} data-opened={page.key}>
+                <i {...on(page.on)}><Fragment set:html={svg("task")} /><span>{page.title}</span></i>
+              </div>
+            ))}
+            <i><Fragment set:html={svg("plus")} /></i>
+          </div>
         </div>
       </section>
 
@@ -426,7 +417,7 @@ const worked = (seconds: number) =>
         <div class="views">
           <div {...on("0")} data-view="planner">
             <div class="week">
-              <strong>{today.month} <span>{today.year}</span></strong>
+              <strong><i data-date="0 month">{plan[0]!.month}</i> <span data-date="0 year">{plan[0]!.year}</span></strong>
               <i class="btn"><Fragment set:html={svg("weekBack")} /></i>
               <i class="btn"><Fragment set:html={svg("chevronLeft")} /></i>
               <i class="btn is-text">Today</i>
@@ -437,7 +428,7 @@ const worked = (seconds: number) =>
             <div class="days">
               {plan.map((item, index) => (
                 <div class="day">
-                  <p class="day-head">{item.name} <b class:list={{ "is-today": index === 0 }}>{item.number}</b><Fragment set:html={svg("more")} /></p>
+                  <p class="day-head"><i data-date={`${index} name`}>{item.name}</i> <b class:list={{ "is-today": index === 0 }} data-date={`${index} number`}>{item.number}</b><Fragment set:html={svg("more")} /></p>
                   {item.entries.map((entry) => (
                     <p class="entry" data-tone={entry.tone}><span>{entry.title}</span><Fragment set:html={svg("open") + svg("more")} /></p>
                   ))}
@@ -585,11 +576,7 @@ const worked = (seconds: number) =>
     </button>
     <div class="chapters" role="group" aria-label="Parts of the demo">
       {CHAPTERS.map((chapter) => (
-        <button type="button" data-chapter title={chapter.hint}>
-          {chapter.phoneLabel ? (
-            <Fragment><span class="only-desktop">{chapter.label}</span><span class="only-phone">{chapter.phoneLabel}</span></Fragment>
-          ) : chapter.label}
-        </button>
+        <button type="button" data-chapter aria-label={`${chapter.label}: ${chapter.hint}`} title={`${chapter.label}: ${chapter.hint}`}></button>
       ))}
     </div>
   </div>
@@ -918,7 +905,7 @@ const worked = (seconds: number) =>
   }
 
   /* The start of a loop: all of it is set at once, behind a short fade. */
-  .demo.is-resetting :is([data-on], .tabs-row) {
+  .demo.is-resetting :is([data-on], .tabs-row, .phone-tabs > div) {
     transition: none !important;
   }
 
@@ -2224,8 +2211,6 @@ const worked = (seconds: number) =>
     justify-content: center;
     gap: 6px;
     color: #1b1b1a;
-    font-size: 13px;
-    line-height: 32px;
   }
 
   .demo .controls[hidden] {
@@ -2250,28 +2235,36 @@ const worked = (seconds: number) =>
 
   .demo .chapters {
     display: flex;
-    padding: 0 3px;
+    padding: 0 4px;
   }
 
+  /* A small dot in a target large enough for a finger. */
   .demo .chapters button {
-    height: 26px;
-    margin: 3px 0;
-    padding: 0 11px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 32px;
     border-radius: 13px;
-    color: rgba(27, 27, 26, 0.66);
-    line-height: 26px;
+  }
+
+  .demo .chapters button::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(27, 27, 26, 0.5);
     transition:
       background-color 0.2s ease,
-      color 0.2s ease;
+      transform 0.2s ease;
   }
 
-  .demo .chapters button:hover {
-    color: #1b1b1a;
+  .demo .chapters button:hover::before {
+    background: #1b1b1a;
   }
 
-  .demo .chapters button[aria-current] {
-    background: rgba(27, 27, 26, 0.09);
-    color: #1b1b1a;
+  .demo .chapters button[aria-current]::before {
+    background: #1b1b1a;
+    transform: scale(1.3);
   }
 
   .demo .toggle:hover {
@@ -2408,7 +2401,7 @@ const worked = (seconds: number) =>
     }
   }
 
-  /* The phone app: Planner, Tasks and a task are tabs of the bot's chat, and the composer stays over all. */
+  /* The phone app: Tasks and the opened tasks are tabs of the bot's chat, and the composer stays over all. */
   @media (max-width: 760px) {
     .demo .win {
       padding: 8px;
@@ -2461,8 +2454,8 @@ const worked = (seconds: number) =>
         visibility 0.2s;
     }
 
-    .demo:not(:has(.phone-tabs > :first-child.on)) :is(.msgs, .chat .phone-head),
-    .demo:has(.phone-tabs > :first-child.on) .panel {
+    .demo:not(:has(.phone-tabs [data-hit="phone-chat"].on)) :is(.msgs, .chat .phone-head),
+    .demo:has(.phone-tabs [data-hit="phone-chat"].on) .panel {
       opacity: 0;
       visibility: hidden;
     }
@@ -2471,7 +2464,7 @@ const worked = (seconds: number) =>
       transition: none;
     }
 
-    .demo:has(.phone-tabs > :first-child.on) [data-view] {
+    .demo:has(.phone-tabs [data-hit="phone-chat"].on) [data-view] {
       visibility: hidden;
     }
 
@@ -2624,8 +2617,9 @@ const worked = (seconds: number) =>
       font-size: 15px;
     }
 
+    /* Over the tabs, whose fades would cut its shadow. */
     .demo .composer {
-      z-index: 1;
+      z-index: 2;
       padding: 0 12px 8px;
     }
 
@@ -2696,13 +2690,53 @@ const worked = (seconds: number) =>
     }
 
     .demo .phone-tabs {
+      position: relative;
       z-index: 1;
-      display: flex;
-      justify-content: safe center;
+      display: block;
       flex: none;
       height: 48px;
       margin-bottom: 14px;
       color: #6f6f79;
+    }
+
+    /* A task's tab stays once it is opened. The row is centered while it fits, then starts at the
+       left edge, and slides to the second task's tab: 496px is where the room after it ends. */
+    .demo .phone-tabs > div {
+      display: flex;
+      justify-content: safe center;
+      height: 100%;
+      padding: 0 16px;
+      transition: transform 0.4s var(--ease);
+    }
+
+    .demo:not(.is-slid) .phone-tabs > div:has([data-opened="2"] > .on) {
+      transform: translateX(calc(100% - 496px));
+    }
+
+    .demo .phone-tabs::before,
+    .demo .phone-tabs::after {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 40px;
+      background: linear-gradient(to right, #fcfcfc, rgba(252, 252, 252, 0.85) 30%, rgba(252, 252, 252, 0));
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .demo .phone-tabs::after {
+      right: 0;
+      left: auto;
+      transform: scaleX(-1);
+    }
+
+    .demo:not(.is-slid) .phone-tabs:has([data-opened="2"] > .on)::before,
+    .demo .phone-tabs:has([data-opened="2"].on):not(:has([data-opened="2"] > .on))::after,
+    .demo.is-slid .phone-tabs::after {
+      opacity: 1;
     }
 
     .demo .phone-tabs i {
@@ -2719,15 +2753,37 @@ const worked = (seconds: number) =>
         box-shadow 0.2s ease;
     }
 
-    .demo .phone-tabs [data-task-tab] {
+    .demo .phone-tabs [data-opened] {
+      display: flex;
+      width: 0;
+      flex: none;
+      opacity: 0;
+      transition:
+        width 0.4s var(--ease),
+        opacity 0.2s ease;
+    }
+
+    .demo .phone-tabs [data-opened].on {
+      width: 168px;
+      opacity: 1;
+      transition-delay: 0s, 0.12s;
+    }
+
+    .demo .phone-tabs [data-opened] i {
       width: 168px;
       box-sizing: border-box;
-      padding: 0 14px;
+      gap: 8px;
+      padding: 0 16px;
+    }
+
+    .demo .phone-tabs [data-opened] .on {
       font-weight: 500;
     }
 
-    .demo .phone-tabs [data-task-tab]:not(.on) {
-      display: none;
+    .demo .phone-tabs [data-opened] span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .demo .phone-tabs .ico {
@@ -2736,115 +2792,17 @@ const worked = (seconds: number) =>
       stroke-width: 1.6;
     }
 
-    .demo .phone-tabs [data-task-tab] .ico {
-      display: block;
+    .demo .phone-tabs [data-opened] .ico {
       width: 22px;
       height: 22px;
     }
 
-    .demo .phone-tabs .on {
+    .demo .phone-tabs i.on {
       background: rgba(255, 255, 255, 0.92);
       color: var(--ink);
       box-shadow:
         0 0 0 0.5px rgba(0, 0, 0, 0.24),
         0 4px 14px rgba(0, 0, 0, 0.05);
-    }
-
-    /* Planner */
-    .demo .btn {
-      width: 31px;
-      height: 28px;
-      border-radius: 14px;
-    }
-
-    .demo .btn .ico {
-      width: 16px;
-      height: 16px;
-    }
-
-    .demo .week {
-      gap: 2px;
-      height: 114px;
-      padding: 60px 12px 0 16px;
-      font-size: 15px;
-    }
-
-    .demo .week .btn {
-      width: 29px;
-    }
-
-    .demo .week .btn.is-text {
-      width: auto;
-      padding: 0 8px;
-    }
-
-    .demo .days {
-      height: 246px;
-    }
-
-    .demo .day {
-      width: 50%;
-    }
-
-    .demo .day-head {
-      font-size: 13.5px;
-    }
-
-    .demo .day-head b {
-      line-height: 17px;
-    }
-
-    .demo .day-head .ico {
-      position: absolute;
-      right: 8px;
-    }
-
-    .demo :is(.day-head, .entry) .ico {
-      display: block;
-      width: 16px;
-      height: 16px;
-      margin-left: 4px;
-      color: #6f6f79;
-    }
-
-    .demo .entry {
-      padding: 7px 5px 7px 14px;
-      font-size: 13px;
-      line-height: 17px;
-    }
-
-    .demo .own-head {
-      height: 48px;
-      margin-bottom: 8px;
-      padding: 0 14px;
-      font-size: 15px;
-    }
-
-    .demo .own-head .switch {
-      height: 32px;
-      border-radius: 16px;
-    }
-
-    .demo .switch > * {
-      padding: 0 16px;
-      border-radius: 14px;
-      line-height: 28px;
-    }
-
-    .demo .own {
-      height: 78px;
-      padding: 7px 14px 0 18px;
-      font-size: 16px;
-    }
-
-    .demo .own .btn {
-      width: 30px;
-      height: 28px;
-      font-size: 15px;
-    }
-
-    .demo .own .btn.is-text {
-      padding: 0 8px;
     }
 
     /* A task's page */
@@ -2963,12 +2921,8 @@ const worked = (seconds: number) =>
       animation: demo-tap 0.5s ease-out;
     }
 
-    .demo .controls {
-      font-size: 12.5px;
-    }
-
     .demo .chapters button {
-      padding: 0 9px;
+      width: 32px;
     }
   }
 
