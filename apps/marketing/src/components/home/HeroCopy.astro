@@ -4,7 +4,7 @@ import DownloadButtons from "./DownloadButtons.astro";
 ---
 
 <div class="hero-copy">
-  <h1 class="home-h1">Your ideas become tasks. Your agents do the work.</h1>
+  <h1 class="home-h1"><span>Your ideas become tasks.</span> <span>Your agents do the work.</span></h1>
   <p class="home-lead">
     Up.computer is a free, open-source app for the agent CLIs you already use. Talk an idea through, and workers pick it up in the background.
   </p>
@@ -24,7 +24,14 @@ import DownloadButtons from "./DownloadButtons.astro";
     max-width: 13.5em;
   }
 
+  /* One sentence, one line; on phones each wraps on its own. */
+  .hero-copy h1 span {
+    display: block;
+    text-wrap: balance;
+  }
+
   .hero-copy .home-lead {
-    max-width: 580px;
+    max-width: 640px;
+    text-wrap: balance;
   }
 </style>

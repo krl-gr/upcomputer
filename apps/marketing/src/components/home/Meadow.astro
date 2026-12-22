@@ -2,6 +2,8 @@
 /**
  * The meadow painting as a cover image. The parent sets the box; `position`
  * picks the part of the painting that stays in view when the box crops it.
+ * In the hero it also moves a little slower than the page, and the butterfly on
+ * the left is painted over: Butterfly.astro has it.
  */
 interface Props {
   /** CSS object-position, e.g. "50% 80%" to keep the daisies. */
@@ -10,14 +12,17 @@ interface Props {
   sizes?: string;
   /** The first picture on a page loads eagerly. */
   eager?: boolean;
+  /** The hero's painting: drifts on scroll, and its butterfly is free to leave. */
+  alive?: boolean;
 }
 
-const { position = "50% 50%", sizes = "100vw", eager = false } = Astro.props;
+const { position = "50% 50%", sizes = "100vw", eager = false, alive = false } = Astro.props;
 const srcset = (format: string) =>
   [960, 1600, 2560].map((width) => `/meadow/meadow-${width}.${format} ${width}w`).join(", ");
 ---
 
-<picture class="meadow" aria-hidden="true">
+<div class:list={["meadow", { "is-alive": alive }]} aria-hidden="true">
+<picture>
   <source type="image/avif" srcset={srcset("avif")} sizes={sizes} />
   <source type="image/webp" srcset={srcset("webp")} sizes={sizes} />
   <img
@@ -31,18 +36,58 @@ const srcset = (format: string) =>
     style={`object-position:${position}`}
   />
 </picture>
+{alive && <img class="patch" src="/butterfly/sky-patch.webp" alt="" width="328" height="288" data-butterfly-home />}
+</div>
 
 <style>
   .meadow,
-  .meadow img {
+  .meadow picture img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
   }
 
-  .meadow img {
+  .meadow picture img {
     object-fit: cover;
+  }
+
+  /* The patch is placed in the painting's own coordinates, so the picture is a
+     box of the painting's shape that covers the parent, not an object-fit crop. */
+  .is-alive {
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    width: max(100cqw, 100cqh * 2560 / 1664);
+    height: auto;
+    aspect-ratio: 2560 / 1664;
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+
+  .patch {
+    position: absolute;
+    left: 11.5625%;
+    top: 8.774%;
+    width: 12.8125%;
+    height: auto;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .is-alive {
+        animation: meadow-drift linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+
+  @keyframes meadow-drift {
+    from {
+      transform: translate(-50%, -51.8%) scale(1.04);
+    }
+    to {
+      transform: translate(-50%, -48.2%) scale(1.04);
+    }
   }
 
   @media (prefers-color-scheme: dark) {

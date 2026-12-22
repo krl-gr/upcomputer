@@ -1,5 +1,5 @@
 ---
-title: Why task management should be the agents' job
+title: Why task management should be the agents’ job
 description: Agents are good at the bookkeeping a task board needs. Let a chat create the tasks and let agents pick them up, hand them off and review each other, while you decide what to build.
 date: 2026-11-04
 draft: false

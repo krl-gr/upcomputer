@@ -1,4 +1,5 @@
 ---
+import Butterfly from "../components/Butterfly.astro";
 import Layout from "../layouts/Layout.astro";
 ---
 
@@ -7,7 +8,7 @@ import Layout from "../layouts/Layout.astro";
     <div class="home-container">
       <div class="page-head is-centered">
         <p class="page-meta">404</p>
-        <h1 class="page-title">Page not found</h1>
+        <h1 class="page-title">Page not found<Butterfly perches={[0.968, 0.022]} drop="0.13em" /></h1>
         <p class="home-lead">The page may have moved or the address may be incorrect.</p>
         <div class="actions">
           <a class="home-btn home-btn-primary" href="/">Go home</a>
@@ -25,6 +26,10 @@ import Layout from "../layouts/Layout.astro";
     align-items: center;
     min-height: min(60vh, 560px);
     padding-bottom: clamp(40px, 7vw, 88px);
+  }
+
+  h1 {
+    position: relative;
   }
 
   .actions {
