@@ -4,15 +4,11 @@
 [![Downloads](https://img.shields.io/github/downloads/krl-gr/upcomputer/total)](https://github.com/krl-gr/upcomputer/releases)
 [![License: MIT](https://img.shields.io/github/license/krl-gr/upcomputer)](./LICENSE)
 
-One desktop app for Claude Code, Codex and other coding agents. Chat, turn ideas into tasks, and let
-workers do them in the background. Free, open source, and runs on your own subscriptions.
+One app for Claude Code, Codex and other coding agents, on your desktop and on your phone. Chat,
+turn ideas into tasks, and let workers do them in the background. Free, open source, and runs on
+your own subscriptions.
 
-![Up.computer with bots in the sidebar, a new chat and the planner with today's tasks](./assets/readme/app-light.png)
-
-<p>
-  <img src="./assets/readme/app-dark.png" width="49%" alt="Dark theme with bots, threads and the week in the planner">
-  <img src="./assets/readme/app-themes.png" width="49%" alt="A chat that changed the app's theme to Solarized on request">
-</p>
+![Up.computer on macOS with projects and bots in the sidebar, a chat with the Lead Engineer bot that shows how work flows through the team, and the worker tasks list](./assets/readme/desktop.webp)
 
 [Website](https://up.computer) · [Download](https://up.computer/download/) ·
 [Blog](https://up.computer/blog/) · [Docs](./docs/README.md) ·
@@ -30,13 +26,24 @@ workers do them in the background. Free, open source, and runs on your own subsc
 - **Your chats stay on your computer.** Threads, tasks and settings live on your machine. Your code
   and prompts go straight to your agent's provider, not to us.
 
+## Phone apps (beta)
+
+![Up.computer on iPhone: projects and bots, a chat with the Lead Engineer bot, worker tasks, and usage limits](./assets/readme/phone-apps.webp)
+
+Up.computer for iPhone (TestFlight) and Android (APK) is in beta. Get both from
+[up.computer/download](https://up.computer/download/). The phone connects straight to your computer
+with UpComputer Connect, your local network or Tailscale, and your agents keep running there.
+
 ## Install
 
-Download the app from [up.computer/download](https://up.computer/download/) or the
+Download the desktop app from [up.computer/download](https://up.computer/download/) or the
 [latest release](https://github.com/krl-gr/upcomputer/releases/latest). There are builds for macOS
 (Apple Silicon and Intel), Windows and Linux. The macOS builds are signed and notarized. The
 Windows installer is not signed yet, so SmartScreen warns you on first launch: select
 **More info**, then **Run anyway**. The app updates itself from GitHub releases.
+
+The iPhone (TestFlight) and Android (APK) beta builds are on the same
+[download page](https://up.computer/download/).
 
 **No subscription needed to start.** If no agent is set up on your computer, the desktop app
 installs OpenCode on first launch and uses a free OpenCode Zen model, with no account. If you
@@ -73,8 +80,8 @@ Homebrew, winget and AUR are not official install paths yet.
 - **Bots.** A permanent chat with long-lived memory that can do work itself or hand it to workers.
 - **The planner.** Your own tasks and routines, next to the workers' tasks.
 - **Computer use.** Agents get a managed browser and can see and control the desktop.
-- **Remote access.** Reach your computer from another computer or a browser with UpComputer
-  Connect, your local network or Tailscale. See [Remote access](./docs/user/remote-access.md).
+- **Remote access.** Reach your computer from your phone, another computer or a browser with
+  UpComputer Connect, your local network or Tailscale. See [Remote access](./docs/user/remote-access.md).
 
 Up.computer sends basic product usage events, never prompts, replies or file contents. See
 [Product usage data](./docs/user/telemetry.md) to turn them off.
@@ -104,6 +111,7 @@ worktrees, ports and test data.
 - `apps/desktop`: Electron desktop shell and release integration.
 - `apps/server`: Node.js server that runs agent sessions and serves the web app.
 - `apps/web`: React/Vite app for the main product UI.
+- `apps/mobile`: React Native app for iPhone and Android, in beta.
 - `apps/marketing`: Astro marketing and download site.
 - `packages/contracts`: Shared Effect Schema contracts for provider events, the WebSocket
   protocol, settings and sessions.
@@ -119,7 +127,6 @@ worktrees, ports and test data.
 
 Not shipped by Up.computer yet:
 
-- `apps/mobile`: React Native client from upstream.
 - `infra/relay`: Connect relay from upstream.
 
 ## Relationship To T3 Code
