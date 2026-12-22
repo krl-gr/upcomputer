@@ -1,10 +1,10 @@
 # Terminal
 
-Up.computer includes integrated terminals running on the environment's host machine, with persistent scrollback across reconnects.
+Up.computer includes integrated terminals. Open one from the right panel with **+ → Terminal**, or from a thread's **Terminal** menu on mobile. They run on the environment's host machine, with persistent scrollback across reconnects.
 
 ## Choose a shell
 
-Set `T3CODE_TERMINAL_SHELL` in the Up.computer server's environment to an executable name or full path (no quotes or arguments) to override the platform default shell for new terminals. This does not affect agent commands or project setup/settle scripts.
+Set `T3CODE_TERMINAL_SHELL` in the Up.computer server's environment to an executable name or full path (no quotes or arguments) to override the platform default shell for new terminals. This does not affect agent commands or worktree setup actions.
 
 Example for Git Bash on Windows (PowerShell, then fully quit and reopen Up.computer):
 

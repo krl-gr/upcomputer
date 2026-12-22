@@ -1,6 +1,6 @@
 # Mobile notifications
 
-Get push alerts, Live Activities, and home-screen widgets on iOS and Android when agents finish, fail, or need your approval or input.
+In the [phone apps](./install.md#mobile-app), get push alerts, Live Activities, and home-screen widgets on iOS and Android when agents finish, fail, or need your approval or input.
 
 ## Prerequisites
 
@@ -12,7 +12,7 @@ Get push alerts, Live Activities, and home-screen widgets on iOS and Android whe
 
 - **Live progress**: Enable **Live Activity Updates** (iOS), **Agent Live Updates** (Android 16+, check **Live Update Settings** if missing), or **Ongoing Agent Activity** (older Android). Finished results stay visible for up to 15 minutes.
 - **Silent live updates (Android 8+)**: Keep **Ongoing agent activity** on and disable **Agent alerts** in Android system notification settings.
-- **iOS widget**: Add the **Agent Activity** widget to your Home Screen or Lock Screen (refreshes when you open T3; marks unfinished work stale after 10 minutes).
+- **iOS widget**: Add the **Agent Activity** widget to your Home Screen or Lock Screen (refreshes when you open Up.computer; marks unfinished work stale after 10 minutes).
 
 ## Notes
 
@@ -28,7 +28,7 @@ On iPhone or iPad, notifications work only in the web app added to the Home Scre
 
 1. Open Up.computer in Safari, tap **Share**, then **Add to Home Screen**.
 2. Open Up.computer from the new Home Screen icon, not from a Safari tab.
-3. Sign in to UpComputer Connect under **Settings → Connections**.
+3. Open Settings and choose **Sign in to UpComputer Connect** at the bottom of its sidebar.
 4. In **Settings → General**, choose **Enable on this device** next to **Notifications on this
    device**, then allow notifications.
 

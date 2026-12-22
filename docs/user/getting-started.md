@@ -72,3 +72,4 @@ the work, and set the status to **Done**.
 - [Workers](./workers.md): how workers start, and how to talk to a run.
 - [Bots](./bots.md): a permanent chat with memory.
 - [Automations](./automations.md): tasks on a schedule.
+- [Remote access](./remote-access.md): use Up.computer from your phone or another computer.

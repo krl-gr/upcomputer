@@ -1,6 +1,6 @@
 # Project configuration (`t3.json`) and actions
 
-Check a `t3.json` file into your repository root to share project actions (setup, dev, test, and cleanup scripts), worktree defaults, icons, and multi-repo settings with everyone opening the repo in Up.computer.
+Check a `t3.json` file into your repository root to share a worktree setup action, worktree defaults, icons, and multi-repo settings with everyone opening the repo in Up.computer.
 
 ## Inheritance order
 
@@ -13,11 +13,11 @@ Settings that `t3.json` can declare resolve in this order (first non-inherited v
 
 ## Schema reference
 
-Add `"$schema": "https://t3.codes/schema/t3.json"` for editor autocomplete and validation:
+Add `"$schema": "https://up.computer/schema/upcomputer.json"` for editor autocomplete and validation:
 
 ```json
 {
-  "$schema": "https://t3.codes/schema/t3.json",
+  "$schema": "https://up.computer/schema/upcomputer.json",
   "iconPath": "assets/logo.svg",
   "defaultThreadEnvMode": "worktree",
   "worktreeSubmodules": "top-level",
@@ -32,18 +32,9 @@ Add `"$schema": "https://t3.codes/schema/t3.json"` for editor autocomplete and v
       "async": false
     },
     {
-      "name": "Dev",
-      "command": "pnpm dev",
-      "icon": "play",
-      "previewUrl": "http://localhost:3000",
-      "autoOpenPreview": true,
-      "stopOnSettle": true
-    },
-    {
-      "name": "Clean",
-      "command": "cargo clean",
-      "icon": "build",
-      "runOnSettle": true
+      "name": "Test",
+      "command": "pnpm test",
+      "icon": "test"
     }
   ]
 }
@@ -63,18 +54,18 @@ Add `"$schema": "https://t3.codes/schema/t3.json"` for editor autocomplete and v
 
 ## Project actions (`scripts`)
 
-Import `t3.json` scripts or define local actions in **Settings → Projects → Actions** (run them from the thread details panel, command palette, or [keybindings](./keybindings.md) via `script.<id>.run`).
+The first action with `runOnWorktreeCreate` is the setup action: it runs in every new worktree. Import it from `t3.json` or add one in **Settings → Projects → Actions**. Settings lists only the setup action.
 
-| Field                 | Description                                                                                                                                                                                   |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`                | Display name in the actions menu.                                                                                                                                                             |
-| `command`             | Shell command run in an Up.computer terminal at the project root.                                                                                                                             |
-| `icon`                | `"play"` (default), `"test"`, `"lint"`, `"configure"`, `"build"`, or `"debug"`.                                                                                                               |
-| `runOnWorktreeCreate` | Runs automatically when a new worktree is created. Skipped for agent-initiated worktrees below **Full access**.                                                                               |
-| `async`               | For `runOnWorktreeCreate` only: `true` (default) starts the agent immediately; `false` waits for the script to finish first.                                                                  |
-| `stopOnSettle`        | Stops this action's terminal and child processes when its thread settles.                                                                                                                     |
-| `runOnSettle`         | Runs in the thread's worktree whenever the thread settles (skipped in main checkouts). Settle scripts run one at a time across the server. Terminal closes on success, stays open on failure. |
-| `previewUrl`          | Opens this URL in the in-app browser when the script runs (desktop only).                                                                                                                     |
-| `autoOpenPreview`     | Automatically opens the browser panel at `previewUrl` on script start.                                                                                                                        |
+In the phone app, you can run any action by hand from the thread's **Terminal** menu.
 
-> Note: In multi-repo projects, only the project folder's `t3.json` is read—nested repo `t3.json` files are ignored.
+| Field                 | Description                                                                                                                  |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `name`                | Display name of the action.                                                                                                  |
+| `command`             | Shell command run in an Up.computer terminal, in the new worktree or at the project root.                                    |
+| `icon`                | `"play"` (default), `"test"`, `"lint"`, `"configure"`, `"build"`, or `"debug"`.                                              |
+| `runOnWorktreeCreate` | Runs automatically when a new worktree is created. Skipped for agent-initiated worktrees below **Full access**.              |
+| `async`               | For `runOnWorktreeCreate` only: `true` (default) starts the agent immediately; `false` waits for the script to finish first. |
+
+The schema also accepts `stopOnSettle`, `runOnSettle`, `previewUrl` and `autoOpenPreview`, for projects shared with other clients. Up.computer does not use them.
+
+In multi-repo projects, only the project folder's `t3.json` is read. Nested repositories' `t3.json` files are ignored.

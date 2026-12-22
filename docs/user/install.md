@@ -13,13 +13,13 @@ You can launch Up.computer first and set up providers from **Settings → Provid
 The `up` command comes with the desktop app (see [below](#the-up-command)); a
 standalone download is not published yet.
 
-| Task                                             | Command                                                                 |
-| ------------------------------------------------ | ----------------------------------------------------------------------- |
-| Start the server and open the web app            | `up` (or `up ./my-project`)                                             |
-| Start the server without a browser               | `up serve`                                                              |
-| Use it from your other devices                   | `up remote` ([Remote access](./remote-access.md))                       |
-| Keep it running in the background (macOS, Linux) | `up service install` ([Background service](./background-service.md))    |
-| Reclaim database space                           | `up doctor` ([Details](./background-service.md#reclaim-database-space)) |
+| Task                                  | Command                                                                 |
+| ------------------------------------- | ----------------------------------------------------------------------- |
+| Start the server and open the web app | `up` (or `up ./my-project`)                                             |
+| Start the server without a browser    | `up serve`                                                              |
+| Use it from your other devices        | `up remote` ([Remote access](./remote-access.md))                       |
+| Keep it running in the background     | `up service install` ([Background service](./background-service.md))    |
+| Reclaim database space                | `up doctor` ([Details](./background-service.md#reclaim-database-space)) |
 
 If `up` reports a server is already running, connect with `up pair` or pass a separate
 `--base-dir`. Run `up --help` for all commands.

@@ -24,7 +24,7 @@ bring whatever kitchen you like.
 
 ## Why use it instead of Claude Code or the Codex app?
 
-- **One app for every agent.** Switch between Claude Code, Codex, Cursor, OpenCode and others
+- **One app for every agent.** Switch between Claude Code, Codex, Grok Build, OpenCode and others
   without learning a new tool each time.
 - **Work in the background.** Turn a chat into a task. A worker agent picks it up by status and tag
   while you keep talking. Automations and scheduled tasks start work on their own.
@@ -58,7 +58,7 @@ account. Sign in to Claude Code with `claude auth login`. For Codex, connect wit
 
 ## Which agents are supported?
 
-Codex, Claude Code, Cursor, Grok Build, OpenCode, Google Antigravity, Pi, Kiro, Muse Code and fx.
+Codex, Claude Code, Grok Build (formerly Cursor), OpenCode, Google Antigravity, Pi, Kiro, Muse Code and fx.
 You can also add any agent from the ACP Registry, or a local ACP command, with **Add provider** in
 **Settings → Providers**. Codex and Claude are on by default. Turn the others on in
 **Settings → Providers**. See [Install](./install.md#providers) and
@@ -69,6 +69,8 @@ You can also add any agent from the ACP Registry, or a local ACP command, with *
 Yes. Add another provider instance in **Settings → Providers** and give it its own keys and
 endpoint. Claude has a full OpenRouter recipe. Your subscription setup stays as it is. See
 [OpenRouter](./providers-claude.md#openrouter-and-local-routers) and [Provider instances](./install.md#providers).
+
+<a id="can-i-add-a-bunch-of-accounts-for-one-provider"></a>
 
 ## Can I use more than one account for a provider?
 
@@ -135,13 +137,12 @@ service alike, and lets it sleep again a minute after nothing is running. The sc
 off, and closing a laptop lid still puts it to sleep. Turn this off in
 **Settings → Maintenance → Keep awake while agents work**.
 
-The `up` background service does not do this. On a host that runs it, set the system never to
-sleep, or start the server under `caffeinate -i` (macOS) or `systemd-inhibit` (Linux).
-
 ## Is there voice input?
 
-Yes, on web and desktop. Transcription runs on one of your own Up.computer computers, so pick one
-first in **Settings → Voice**. The transcript goes into your draft for you to review before sending.
+Yes, on web, desktop and the phone apps. On the computer that runs Up.computer, and on your phone,
+speech is transcribed on that device by default. In a browser on another device, choose where to
+transcribe first in **Settings → Voice**. The transcript goes into your draft for you to review
+before sending.
 See [Voice input](./voice-input.md).
 
 ## Why is my agent not showing up?

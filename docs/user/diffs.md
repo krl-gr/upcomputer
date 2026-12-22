@@ -28,11 +28,11 @@ Select lines in any diff or workspace file to leave a review comment. Comments a
 
 ## Diff settings
 
-Configure defaults in **Settings → Diffs & pull requests**:
+Configure defaults in **Settings → Diffs** (**Diffs & pull requests** once you turn on Pull requests):
 
 - **Diff layout**: Unified (stacked) or split (side-by-side).
 - **Diff colors**: Standard or colorblind-friendly palettes.
 - **Hide whitespace changes**: Ignore whitespace-only edits.
 - **Default diff file state**: Expanded or collapsed by default.
-- **Open pull requests and changes panels proactively**: Automatically open relevant panels when turns finish.
-- **Open pull requests in Up.computer**: Open PR and local commit links inside Up.computer instead of an external browser (`Cmd/Ctrl+Click` always opens in your external browser).
+- **Open the subagents and changes panels proactively**: Open active subagents, or Changes when a turn edits at least 3 files or 50 lines.
+- **Open pull requests in Up.computer** (with Pull requests turned on): Open PR and local commit links inside Up.computer instead of an external browser (`Cmd/Ctrl+Click` always opens in your external browser).

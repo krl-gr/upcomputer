@@ -99,12 +99,6 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     reason: "What the remote host's own `t3` binary prints; it is upstream's command there.",
   },
   {
-    path: "docs/user/t3-connect-troubleshooting.md",
-    line: /^#{2,3} /,
-    reason:
-      "Headings are the anchors clients link to (T3_CONNECT_TROUBLESHOOTING_SECTIONS), so they keep upstream's wording.",
-  },
-  {
     path: "packages/shared/src/t3McpToolPresentation.test.ts",
     line: /^\s*"T3 Code( delegate_task)? ?",$/,
     reason:
@@ -136,11 +130,6 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     reason: SCHEMA_URL,
   },
   { path: "t3.json", line: /"https:\/\/t3\.codes\/schema\/t3\.json"/, reason: SCHEMA_URL },
-  {
-    path: "docs/user/t3-json.md",
-    line: /https:\/\/t3\.codes\/schema\/t3\.json/,
-    reason: SCHEMA_URL,
-  },
   {
     path: "packages/audio-cpp/src/runtime.ts",
     line: /github\.com\/pingdotgg\/audio\.cpp\/releases\/download\//,
@@ -302,11 +291,6 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     path: "docs/user/faq.md",
     line: /pingdotgg\/t3code/,
     reason: "Names the project Up.computer is a fork of.",
-  },
-  {
-    path: "docs/user/README.md",
-    line: /^# Publishes this page at t3\.codes\/docs\.$/,
-    reason: "A front matter comment for upstream's docs site.",
   },
   { path: "docs/internals/", reason: MAINTAINER_DOC },
   { path: "docs/operations/", reason: MAINTAINER_DOC },

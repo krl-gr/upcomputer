@@ -5,7 +5,8 @@ instructions, and triggers that say which tasks it starts on. One worker can wri
 review it, a third keep the docs current.
 
 Open **Workers** from the button at the bottom of the sidebar, next to Settings. Click a worker to
-see and edit its setup, its tasks and its runs.
+see and edit its setup, its tasks and its runs. In the phone apps, open **More → Workers** to see
+your workers and pause or resume them.
 
 ## Create a worker
 

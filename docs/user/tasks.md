@@ -14,6 +14,12 @@ its own filters, and opens each task you click in a panel tab of its own; **Open
 group opens every task of the group in tabs behind the list. Turn any of these five entries off in
 **Settings > Appearance > Planner and Tasks in the panel menu**.
 
+### On your phone
+
+The [phone apps](./install.md#mobile-app) have a **Tasks** tab with the tasks for workers and their
+automations, for one computer at a time. The planner opens from inside a chat: tap the panel button
+at the top and choose **Planner**.
+
 ## Create a task
 
 The easiest way is to ask in any chat: "Create a task to update the changelog", or "Make three
