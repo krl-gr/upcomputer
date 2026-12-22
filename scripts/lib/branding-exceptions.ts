@@ -304,11 +304,6 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     reason: "Names the project Up.computer is a fork of.",
   },
   {
-    path: "docs/user/install.md",
-    line: /pingdotgg\/t3code/,
-    reason: "Names upstream's project, whose clients can connect to Up.computer.",
-  },
-  {
     path: "docs/user/README.md",
     line: /^# Publishes this page at t3\.codes\/docs\.$/,
     reason: "A front matter comment for upstream's docs site.",

@@ -1,7 +1,7 @@
 # Install Up.computer
 
 Up.computer runs coding agents on your computer and lets you control them from its
-desktop or web app. Set up the machine where the agents will work first.
+desktop, web or phone app. Set up the machine where the agents will work first.
 
 ## Requirements
 
@@ -51,9 +51,12 @@ Select a WSL distro in **Settings → Sharing & access** to run agents and proje
 
 ## Mobile app
 
-Up.computer has no mobile app of its own yet. The mobile app of the upstream project,
-[pingdotgg/t3code](https://github.com/pingdotgg/t3code), can connect to an Up.computer
-server through a pairing URL; see [remote access](./remote-access.md).
+Up.computer for iPhone (TestFlight) and Android (APK) is in beta. Get both from
+[up.computer/download](https://up.computer/download/). Android asks you to allow installs from
+your browser.
+
+Your agents keep running on your computer. The phone connects to it with UpComputer Connect, your
+local network or Tailscale. See [Remote access](./remote-access.md).
 
 ## Providers
 

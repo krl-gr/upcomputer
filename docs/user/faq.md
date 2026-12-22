@@ -30,7 +30,7 @@ bring whatever kitchen you like.
   while you keep talking. Automations and scheduled tasks start work on their own.
 - **Your own subscriptions.** Each agent runs on the account you already pay for.
 - **Remote access.** Agents run on the computer where Up.computer runs. You can drive them from
-  another computer or a browser. See [Remote access](./remote-access.md).
+  your phone, another computer or a browser. See [Remote access](./remote-access.md).
 - **Open source.** The code is MIT licensed. If I take it in a direction you do not like, you can
   fork it.
 
@@ -114,7 +114,8 @@ elsewhere. UpComputer Connect is the easy path: sign in on both sides and link t
 over your local network and Tailscale work too. On a server without the desktop app, run
 `up remote`. See [Remote access](./remote-access.md).
 
-There is no Up.computer mobile app yet.
+There are phone apps too, in beta: iPhone through TestFlight and Android as an APK. Get both from
+[up.computer/download](https://up.computer/download/).
 
 ## Why does UpComputer Connect keep disconnecting?
 
