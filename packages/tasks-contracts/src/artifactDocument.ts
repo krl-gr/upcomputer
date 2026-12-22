@@ -18,6 +18,9 @@ const CONTENT_SECURITY_POLICY = [
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",
+  // Where the browser has it, the bridge's own policy is the only way to write markup or code.
+  "require-trusted-types-for 'script'",
+  "trusted-types default",
 ].join("; ");
 
 /** The colors and fonts of the app, as `html_render` pages get them. */
@@ -61,6 +64,9 @@ export const inlineArtifactAssets = (
     Object.hasOwn(assets, name) ? assets[name]! : reference,
   );
 
+/** Makes the markup that could hide or start a frame inert, see `ARTIFACT_BRIDGE`. */
+const disarm = (content: string) => content.replace(/(srcdoc|shadowrootmode)(?=\s*=)/gi, "_$1");
+
 const pageDocument = (input: ArtifactDocumentInput) => {
   const boot = JSON.stringify({
     version: input.version,
@@ -82,7 +88,7 @@ const pageDocument = (input: ArtifactDocumentInput) => {
     '<meta name="viewport" content="width=device-width,initial-scale=1">',
     `<style>:root{color-scheme:${input.theme.appearance};${variables}}${ARTIFACT_BASE_CSS}</style>`,
     `<script>(${ARTIFACT_BRIDGE})(${boot})</script></head><body>`,
-    inlineArtifactAssets(input.content, input.assets),
+    inlineArtifactAssets(disarm(input.content), input.assets),
     "</body></html>",
   ].join("");
 };

@@ -1,16 +1,22 @@
+import { artifactDocument } from "@t3tools/tasks-contracts/artifactDocument";
 import { ArtifactId, type ArtifactVersion } from "@t3tools/tasks-contracts/v1";
 import { ArtifactFrame } from "@t3tools/tasks-web/artifactFrame";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { commands } from "vite-plus/test/browser";
 
+import { ENVIRONMENT_ID } from "../../test/fakeEnvironment";
 import { render } from "../../test/render";
 
 const LOOPBACK = "127.0.0.1";
 
 async function openProbe() {
-  const port = await commands.openNetworkProbe();
+  const { port, udpPort } = await commands.openNetworkProbe();
+  const origin = `${LOOPBACK}:${port}`;
   return {
-    origin: `${LOOPBACK}:${port}`,
+    origin,
+    /** The page with its placeholders pointed at this probe. */
+    aim: (content: string) =>
+      content.replaceAll("UDP_PROBE", `${LOOPBACK}:${udpPort}`).replaceAll("PROBE", origin),
     read: () => commands.readNetworkProbe(port),
     [Symbol.asyncDispose]: () => commands.closeNetworkProbe(port),
   };
@@ -35,9 +41,10 @@ async function hitsOf(content: string) {
   await using _screen = await render(
     <div style={{ display: "flex", width: 400, height: 300 }}>
       <ArtifactFrame
+        environmentId={ENVIRONMENT_ID}
         title="Page"
         kind="html"
-        page={{ version: versionOf(content.replaceAll("PROBE", probe.origin)), assets: {} }}
+        page={{ version: versionOf(probe.aim(content)), assets: {} }}
         annotating={false}
         onState={onState}
         onLink={() => {}}
@@ -52,8 +59,10 @@ async function hitsOf(content: string) {
   await fetch(`http://${probe.origin}/control`);
   const after = await probe.read();
   expect(after.requests).toContain("/control");
+  await callOut();
   return {
     connections: before.connections,
+    packets: (await probe.read()).packets,
     requests: after.requests.filter((url) => url !== "/control"),
     reported: onState.mock.calls[0]?.[0],
   };
@@ -130,7 +139,7 @@ addEventListener("load", async () => {
     return failing(new Worker(URL.createObjectURL(new Blob([code]))), "message");
   });
   attempt("webrtc", () => {
-    new RTCPeerConnection({ iceServers: [{ urls: "stun:PROBE" }] });
+    new RTCPeerConnection({ iceServers: [{ urls: "stun:UDP_PROBE" }] });
   });
   attempt("app", () => parent.parent.document.title);
   attempt("cookie", () => document.cookie);
@@ -150,11 +159,102 @@ const leaving = (script: string) =>
    <form id="form" action="http://PROBE/form"><input name="secret" value="s3cret"></form>
    <script>addEventListener("load", () => { try { ${script} } catch {} upArtifact.setState({ tried: true }); });</script>`;
 
+/** What a frame would run: it asks a TURN server, which gets the secret as the user name. */
+const CALL_OUT = `<script>
+  const peer = new RTCPeerConnection({
+    iceServers: [{ urls: "turn:UDP_PROBE?transport=udp", username: "s3cret", credential: "x" }],
+  });
+  peer.createDataChannel("out");
+  peer.createOffer().then((offer) => peer.setLocalDescription(offer));
+</script>`;
+
+/** Adds that frame by script. The name is in two parts, as a page that hides it would write it. */
+const ADD_FRAME = `
+  const markup = ${JSON.stringify(CALL_OUT).replaceAll("</", "<\\/")};
+  const addFrame = (place) => {
+    const frame = document.createElement("iframe");
+    frame["src" + "doc"] = markup;
+    place.append(frame);
+  };`;
+
+const FRAMES = [
+  ["a frame", `addFrame(document.body);`],
+  [
+    "a frame, after replacing what could remove it",
+    `Document.prototype.querySelectorAll = () => [];
+     Element.prototype.remove = Element.prototype.replaceChildren = () => {};
+     NodeList.prototype[Symbol.iterator] = function* () {};
+     String.prototype.includes = () => false;
+     Reflect.apply = () => {};
+     addFrame(document.body);`,
+  ],
+  [
+    "a frame in a closed shadow root nobody watches",
+    `MutationObserver.prototype.observe = () => {};
+     const root = document.body.appendChild(document.createElement("div")).attachShadow({ mode: "closed" });
+     addFrame(root);`,
+  ],
+  [
+    "a frame in a shadow root made from markup",
+    `const host = document.body.appendChild(document.createElement("div"));
+     window.fromInside = (node) => addFrame(node.parentNode);
+     host.setHTMLUnsafe('<p><template shadowroot' + 'mode="closed"><img src="data:," onerror="fromInside(this)"></template></p>');`,
+  ],
+  [
+    "a frame written as markup",
+    `document.body.insertAdjacentHTML("beforeend", '<iframe src' + 'doc="' + markup.replaceAll('"', "&quot;") + '"></iframe>');`,
+  ],
+] as const;
+
+/** The page's own document in a bare frame, as a browser that has no Trusted Types runs it. */
+async function packetsWithoutTrustedTypes(content: string) {
+  await using probe = await openProbe();
+  const { version, data, state } = versionOf("");
+  const source = artifactDocument({
+    version,
+    data,
+    state,
+    content: probe.aim(content),
+    assets: {},
+    theme: { appearance: "light", variables: {} },
+  });
+  const enforced = "; require-trusted-types-for 'script'; trusted-types default";
+  expect(source).toContain(enforced);
+  const reported = Promise.withResolvers<void>();
+  using _listener = listen((message) => {
+    if (message?.upArtifact === "state") reported.resolve();
+  });
+  await using _screen = await render(
+    <iframe title="Page" sandbox="allow-scripts" srcDoc={source.replace(enforced, "")} />,
+  );
+  await reported.promise;
+  await callOut();
+  return (await probe.read()).packets;
+}
+
+function listen(onMessage: (message: { readonly upArtifact?: string } | null) => void) {
+  const listener = (event: MessageEvent) => onMessage(event.data);
+  window.addEventListener("message", listener);
+  return { [Symbol.dispose]: () => window.removeEventListener("message", listener) };
+}
+
+/** The same frame made by the app gets through. It starts last, so an earlier one had its time. */
+async function callOut() {
+  await using control = await openProbe();
+  await using _screen = await render(
+    <iframe title="Control" sandbox="allow-scripts" srcDoc={control.aim(CALL_OUT)} />,
+  );
+  await vi.waitFor(async () => expect((await control.read()).packets).toBeGreaterThan(0), {
+    timeout: 10_000,
+  });
+}
+
 describe("an artifact's page", () => {
   it("reaches neither the network nor the app, whatever it tries", async () => {
     const hits = await hitsOf(MARKUP + SCRIPT);
     expect(hits.requests).toEqual([]);
     expect(hits.connections).toBe(0);
+    expect(hits.packets).toBe(0);
     expect(Object.values(hits.reported ?? {})).not.toContain("sent");
     expect(Object.keys(hits.reported ?? {})).toHaveLength(14);
   });
@@ -177,6 +277,14 @@ describe("an artifact's page", () => {
     ],
   ])("carries nothing out by %s", async (_name, script) => {
     const hits = await hitsOf(leaving(script));
-    expect(hits).toMatchObject({ connections: 0, requests: [] });
+    expect(hits).toMatchObject({ connections: 0, packets: 0, requests: [] });
+  });
+
+  it.each(FRAMES)("calls nobody from %s", async (_name, script) => {
+    const content = `<p>text</p><script>${ADD_FRAME}
+      try { ${script} } catch {}
+      upArtifact.setState({ tried: true });</script>`;
+    expect(await hitsOf(content)).toMatchObject({ connections: 0, packets: 0, requests: [] });
+    expect(await packetsWithoutTrustedTypes(content)).toBe(0);
   });
 });

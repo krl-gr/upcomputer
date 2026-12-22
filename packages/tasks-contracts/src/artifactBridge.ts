@@ -51,20 +51,49 @@ button {
  * app goes through `upArtifact`; what the app asks arrives as a message.
  */
 export const ARTIFACT_BRIDGE = `(boot) => {
-  // The policy has no say over WebRTC, and a frame the page adds would get its own copy of it.
+  // The policy has no say over WebRTC, and a frame the page adds would get its own copy of it. So
+  // no frame may run a script. The page can replace every built-in, so what guards it is taken now.
   delete window.RTCPeerConnection;
   delete window.webkitRTCPeerConnection;
-  const dropFrames = (root) => {
-    for (const frame of root.querySelectorAll("iframe,frame,object,embed,fencedframe")) frame.remove();
-    // A frame the page hid in a closed shadow root cannot be found, only counted.
-    if (window.length > 0) document.documentElement.replaceChildren();
+  const { apply } = Reflect;
+  const { includes, toLowerCase } = String.prototype;
+  const has = (text, part) => apply(includes, apply(toLowerCase, text, []), [part]);
+  // A frame's script can only come from "srcdoc". The policy sends every such write through here.
+  window.trustedTypes?.createPolicy("default", {
+    createHTML: (html, _type, sink) =>
+      has(sink, "srcdoc") || has(sink, "document write") || has(html, "srcdoc") ? null : html,
+    createScript: (code, _type, sink) => (has(sink, "location") ? null : code),
+    createScriptURL: (url) => url,
+  });
+  // These could make a shadow root that nothing below sees, or "srcdoc" out of pieces.
+  delete window.XSLTProcessor;
+  for (const owner of [Document, Document.prototype, Element.prototype, ShadowRoot.prototype])
+    for (const name of Object.getOwnPropertyNames(owner))
+      if (/HTMLUnsafe$/.test(name)) delete owner[name];
+  Document.prototype.open = () => document;
+  Document.prototype.write = Document.prototype.writeln = (...parts) => {
+    const script = document.currentScript;
+    (script ?? document.body).insertAdjacentHTML(script ? "beforebegin" : "beforeend", parts.join(""));
   };
-  const watch = (root) =>
-    new MutationObserver(() => dropFrames(root)).observe(root, { childList: true, subtree: true });
+
+  // For browsers without Trusted Types: a frame goes before its own scripts could start.
+  const Observer = MutationObserver;
+  const { observe } = Observer.prototype;
+  const { attachShadow, remove } = Element.prototype;
+  const find = Document.prototype.querySelectorAll;
+  const findInShadow = DocumentFragment.prototype.querySelectorAll;
+  const watch = (root) => {
+    const dropFrames = () => {
+      const found = apply(root === document ? find : findInShadow, root, [
+        "iframe,frame,object,embed,fencedframe",
+      ]);
+      for (let index = 0; found[index]; index++) apply(remove, found[index], []);
+    };
+    apply(observe, new Observer(dropFrames), [root, { __proto__: null, childList: true, subtree: true }]);
+  };
   watch(document);
-  const attachShadow = Element.prototype.attachShadow;
   Element.prototype.attachShadow = function (init) {
-    const root = attachShadow.call(this, init);
+    const root = apply(attachShadow, this, [init]);
     watch(root);
     return root;
   };
