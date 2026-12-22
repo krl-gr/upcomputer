@@ -14,13 +14,9 @@ import {
   ARTIFACT_TAB_FAMILY,
   artifactKey,
   type ArtifactRef,
+  type ArtifactTarget,
   artifactTabTitles,
 } from "../artifactTabs.ts";
-
-export interface ArtifactTarget extends ArtifactRef {
-  /** Null follows the latest. */
-  readonly version: number | null;
-}
 
 const surfaceOf = (ref: ArtifactRef) => `${ARTIFACT_TAB_FAMILY}:${artifactKey(ref)}`;
 

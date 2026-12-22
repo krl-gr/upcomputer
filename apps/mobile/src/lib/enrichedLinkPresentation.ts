@@ -18,6 +18,7 @@ import {
   parseComposerContextHref,
 } from "@t3tools/shared/composerContextReferences";
 import { hasThreadLinks, parseThreadLinkHref } from "@t3tools/shared/threadLinks";
+import { parseArtifactHref } from "@t3tools/tasks-contracts/v1";
 import { INLINE_CODE_FILE_LINK_REGEX } from "@t3tools/shared/markdownLinks";
 
 export function enrichedContextLinkPresentation(
@@ -50,6 +51,15 @@ export function enrichedThreadLinkPresentation(
     ...(presentation.accent ? { accent: presentation.accent } : {}),
     icon: contextChipIcon(presentation, ""),
   };
+}
+
+/** An artifact link, in the color the desktop gives its chip. */
+export function enrichedArtifactLinkPresentation(
+  href: string,
+): { accent?: string; icon: ContextChipIconRef } | undefined {
+  if (!parseArtifactHref(href)) return undefined;
+  const { accent } = contextChipPresentation("thread");
+  return { ...(accent ? { accent } : {}), icon: { kind: "chip", name: "shapes" } };
 }
 
 export interface ThreadChipTarget {

@@ -21,6 +21,7 @@ import type {
   SelectableMarkdownTextProps,
 } from "./SelectableMarkdownText.types";
 import {
+  enrichedArtifactLinkPresentation,
   enrichedContextLinkPresentation,
   enrichedLinkVariantPattern,
   enrichedModelReference,
@@ -79,6 +80,8 @@ function presentation(
       icon: CONTEXT_CHIP_ICON_SOURCES["message-circle"],
       chip: { accent: contextChipPresentation("citation").accent, tintsIcon: true },
     };
+  const artifact = chipCustomization(enrichedArtifactLinkPresentation(url));
+  if (artifact) return artifact;
   const context = enrichedContextLinkCustomization(url);
   if (context) return context;
   const skill = enrichedSkillReference(url, props.skills);

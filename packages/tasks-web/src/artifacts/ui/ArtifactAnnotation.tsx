@@ -1,12 +1,12 @@
 import { useState } from "react";
 import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ArtifactPick } from "@t3tools/tasks-client/artifacts/pageMessages";
 import { artifactHref } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react";
 
 import { Button } from "../../../../../apps/web/src/components/ui/button.tsx";
 import { useComposerDraftStore } from "../../../../../apps/web/src/composerDraftStore.ts";
 import type { ScopedArtifact } from "../artifactData.ts";
-import type { ArtifactPick } from "./ArtifactFrame.tsx";
 
 const EDITOR_HEIGHT = 50;
 

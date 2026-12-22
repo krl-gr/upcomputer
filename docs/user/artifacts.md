@@ -10,9 +10,9 @@ Ask for it in a bot's chat or any other: "Make a table that compares these three
 launch checklist I can tick". A new artifact opens beside the chat. Later, ask for a change in the
 same words you would use for a person: "Add last week's numbers to the metrics page".
 
-Find every artifact under **Artifacts** in the sidebar, or in the chat's side panel. Search and
-filters are at the top of the page. In chats, tasks and messages, an artifact appears as a link with
-its title; click it to open it.
+Find every artifact under **Artifacts** in the sidebar, or in the chat's side panel. On your phone,
+open a bot's chat, tap `+` and choose **Artifacts**. Search and filters are at the top of the page. In
+chats, tasks and messages, an artifact appears as a link with its title; click it to open it.
 
 ## What you do in the page stays
 
@@ -35,4 +35,3 @@ A copied link opens the latest version. To point at one version, open it first, 
   Your notes go to that chat.
 - Artifacts you no longer need can be archived in the `•••` menu. To see them again, turn on
   **Show archived** in the list's `•••` menu.
-- The phone apps don't show artifacts yet. Use Up.computer on your desktop or in a browser.

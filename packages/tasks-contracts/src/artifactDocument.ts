@@ -100,9 +100,17 @@ const pageDocument = (input: ArtifactDocumentInput) => {
  */
 export const artifactDocument = (
   input: ArtifactDocumentInput,
-  /** Draws a page of this size enlarged `scale` times, for a picture of it. */
-  capture?: { readonly width: number; readonly height: number; readonly scale: number },
+  options: {
+    /** Draws a page of this size enlarged `scale` times, for a picture of it. */
+    readonly capture?: { readonly width: number; readonly height: number; readonly scale: number };
+    /**
+     * A script of the app's for the outer document, where the page cannot read it: a web view has
+     * no window around the document that could listen to the page itself.
+     */
+    readonly hostScript?: string;
+  } = {},
 ): string => {
+  const { capture, hostScript } = options;
   const background = input.theme.variables["--background"] ?? "Canvas";
   const size =
     capture === undefined
@@ -111,7 +119,9 @@ export const artifactDocument = (
   return [
     '<!doctype html><html><head><meta charset="utf-8">',
     `<meta http-equiv="Content-Security-Policy" content="${CONTENT_SECURITY_POLICY}">`,
+    '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
     `<style>:root{color-scheme:${input.theme.appearance}}html,body{margin:0!important;padding:0!important;overflow:hidden;background:${background}}iframe{display:block;border:0}${size}</style>`,
+    hostScript === undefined ? "" : `<script>${hostScript}</script>`,
     `</head><body><iframe sandbox="allow-scripts" srcdoc="${attribute(pageDocument(input))}"></iframe></body></html>`,
   ].join("");
 };

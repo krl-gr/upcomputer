@@ -13,11 +13,14 @@ html {
 }
 /* The app floats controls over the page. \`--inset-bottom\` is covered from side to side (the phone's
    composer), \`--inset-corner\` only in the bottom right corner (the menu button), and \`--inset-top\` by the
-   phone's status bar. */
+   phone's status bar. The root keeps clear of the last and the first, since pages set the body's padding. */
+html {
+  padding: var(--inset-top, 0px) 0 var(--inset-bottom, 0px);
+}
 body {
   margin: 0;
-  padding: calc(20px + var(--inset-top, 0px)) 20px 0;
-  padding-bottom: calc(20px + max(var(--inset-bottom, 0px), var(--inset-corner, 0px)));
+  padding: 20px;
+  padding-bottom: calc(20px + max(0px, var(--inset-corner, 0px) - var(--inset-bottom, 0px)));
 }
 h1,
 h2,
@@ -41,7 +44,7 @@ button {
 @media (max-width: 480px) {
   body {
     padding-inline: 16px;
-    padding-top: calc(16px + var(--inset-top, 0px));
+    padding-top: 16px;
   }
 }
 `;

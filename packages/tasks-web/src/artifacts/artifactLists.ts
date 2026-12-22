@@ -1,6 +1,14 @@
 import { useMemo, useState } from "react";
 import type { EnvironmentId } from "@t3tools/contracts";
-import * as Schema from "effect/Schema";
+import {
+  ArtifactFilters,
+  artifactListStatus,
+  ArtifactListView,
+  artifactTags,
+  DEFAULT_ARTIFACT_FILTERS,
+  matchingArtifacts,
+  type ScopedArtifact,
+} from "@t3tools/tasks-client/artifacts/artifactLists";
 
 import { useLocalStorage } from "../../../../apps/web/src/hooks/useLocalStorage.ts";
 import { filterIdsToComputerScope } from "../../../../apps/web/src/sidebarComputers/sidebarComputers.logic.ts";
@@ -10,35 +18,7 @@ import { filterByProjectFilter } from "../ui/projectFilter.ts";
 import { type TasksWebProject, tasksEnvironmentIds } from "../ui/shared.ts";
 import { taskProjectsOf } from "../ui/taskProjects.ts";
 import { useSidebarProjectSnapshots } from "../ui/useWorkspaceData.ts";
-import { artifactStore, type ScopedArtifact, useArtifacts } from "./artifactData.ts";
-
-export const ArtifactFilters = Schema.Struct({
-  tags: Schema.Array(Schema.String),
-  archived: Schema.Boolean,
-});
-export type ArtifactFilters = typeof ArtifactFilters.Type;
-export const DEFAULT_ARTIFACT_FILTERS: ArtifactFilters = { tags: [], archived: false };
-
-/** Pictures or rows. One choice for the panel and the page. */
-const ArtifactListView = Schema.Literals(["grid", "list"]);
-export type ArtifactListView = typeof ArtifactListView.Type;
-
-/** The artifacts that match, last changed first. */
-export function matchingArtifacts(
-  artifacts: ReadonlyArray<ScopedArtifact>,
-  filters: ArtifactFilters,
-  query: string,
-): ReadonlyArray<ScopedArtifact> {
-  const words = query.trim().toLowerCase();
-  return artifacts
-    .filter(
-      (artifact) =>
-        (filters.archived || artifact.archivedAt === null) &&
-        filters.tags.every((tag) => artifact.tags.includes(tag)) &&
-        `${artifact.title} ${artifact.tags.join(" ")}`.toLowerCase().includes(words),
-    )
-    .toSorted((left, right) => right.lastChange.createdAt.localeCompare(left.lastChange.createdAt));
-}
+import { artifactStore, useArtifacts } from "./artifactData.ts";
 
 export type ArtifactProjects = ReadonlyMap<string, TasksWebProject>;
 
@@ -103,21 +83,10 @@ export function useArtifactBrowser(scope: "page" | "panel") {
       ),
     [all.artifacts, group, filters, query],
   );
-  const status: "loading" | "failed" | "empty" | "no-match" | "ready" =
-    artifacts.length > 0
-      ? "ready"
-      : !all.loaded
-        ? "loading"
-        : all.failed
-          ? "failed"
-          : all.artifacts.length > 0
-            ? "no-match"
-            : "empty";
   return {
     artifacts,
-    status,
-    /** Every tag in use, whatever the filters. */
-    tags: [...new Set(all.artifacts.flatMap((artifact) => artifact.tags))].sort(),
+    status: artifactListStatus(all, artifacts),
+    tags: artifactTags(all.artifacts),
     projects: projects.byKey,
     projectGroups: projects.groups,
     /** One project is chosen, so rows need not name it. */

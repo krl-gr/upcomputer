@@ -4,9 +4,11 @@ import {
   EMPTY_SIDE_PANEL,
   closeSidePanelTab,
   moveSidePanelTab,
+  openSidePanelArtifactTab,
   openSidePanelSurface,
   openSidePanelTaskTab,
   readSidePanel,
+  setSidePanelTabTitle,
   setSidePanelTerminal,
   taskTabId,
   updateSidePanel,
@@ -106,5 +108,21 @@ describe("side panel tabs", () => {
     updateSidePanel("env:limits", () => moved);
     expect(readSidePanel("env:limits")).toBe(moved);
     expect(readSidePanel("env:other").tabs).not.toContainEqual({ id: "limits" });
+  });
+
+  it("gives an artifact one tab after its list, whose title a link without one keeps", () => {
+    const listed = openSidePanelSurface(
+      openSidePanelSurface(EMPTY_SIDE_PANEL, "artifacts"),
+      "limits",
+    );
+    const artifact = { environmentId: "env", artifactId: "a1" };
+    const opened = openSidePanelArtifactTab(listed, artifact, "artifacts");
+    const id = opened.active!;
+    expect(opened.tabs.map((tab) => tab.id)).toEqual(["artifacts", id, "limits"]);
+    const titled = setSidePanelTabTitle(opened, id, "Metrics");
+    const again = openSidePanelArtifactTab({ ...titled, active: "limits" }, artifact);
+    expect(again.active).toBe(id);
+    expect(again.tabs).toHaveLength(3);
+    expect(again.tabs[1]?.artifact?.title).toBe("Metrics");
   });
 });
