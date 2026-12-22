@@ -39,7 +39,6 @@ import {
   BOT_CHAT_BAR_DROP,
   BOT_CHAT_BAR_HEIGHT,
   BOT_CHAT_CONTROL_HEIGHT,
-  BOT_CHAT_GAP,
   setBotChatMenu,
   setBotChatPanelOpen,
   useBotChatChrome,
@@ -53,6 +52,7 @@ import {
 import type { BotChatMenuRow } from "./botChatPanelContext";
 import { useBotChatRaisedStyle, useBotChatSurface } from "./botChatSurface";
 import { ChromeCapsule } from "./ChromeCapsule";
+import { BOT_CHAT_GAP } from "./floatingControlLayout";
 
 const CHAT_TAB = "chat";
 const ADD_TAB = "add";

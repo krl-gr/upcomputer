@@ -165,9 +165,8 @@ import {
 } from "../../lib/layout";
 import { editPendingThreadMessage } from "../../state/edit-pending-thread-message";
 import { environmentCatalog } from "../../connection/catalog";
-import { useThreadDevicePreviewCount } from "../../state/device";
 import { ThreadBrowserFloat } from "../browser/ThreadBrowserFloat";
-import { previewEnvironment, useThreadServerBrowserTabCount } from "../../state/preview";
+import { previewEnvironment } from "../../state/preview";
 import { useHtmlRenderTheme } from "./HtmlRenderWebView";
 import type { QueuedThreadMessage } from "../../state/thread-outbox-model";
 import { scopedThreadKey } from "../../lib/scopedEntities";
@@ -222,15 +221,13 @@ import { ComposerUsageLimits } from "./ComposerUsageLimits";
 import { PendingUserInputCard } from "./PendingUserInputCard";
 import { ProviderSubagentBar } from "./ProviderSubagentBar";
 import { ThreadCreationFailedCard } from "./ThreadCreationFailedCard";
-import {
-  FLOATING_WORKING_CONTROL_COVERAGE,
-  FloatingWorkingControl,
-} from "./floating-working-control";
+import { FloatingWorkingControl } from "./floating-working-control";
 import {
   connectionFloatingStatus,
   type FloatingStatusAction,
   type FloatingWorkingStatus,
 } from "./floating-working-status";
+import { useThreadPreviewPillCounts } from "./previewPills";
 import { ThreadGoalSheet } from "./ThreadGoalSheet";
 import { ThreadStatusLine, type ThreadStatusLineModel } from "./thread-context-divider";
 import {
@@ -239,7 +236,13 @@ import {
   USER_INPUT_TOGGLE_DURATION_MS,
 } from "./pendingUserInputLayout";
 import { useComposerBottomInset } from "../../components/ComposerSurface";
-import { BotChatBar, BotChatPanelLayer, useBotChatChrome } from "../bots/chat/threadDetail";
+import {
+  BotChatBar,
+  BotChatPanelLayer,
+  COMPOSER_CAPSULE_INSET,
+  useBotChatChrome,
+  useBotChatFloatingControls,
+} from "../bots/chat/threadDetail";
 import {
   COMPOSER_COLLAPSED_CHROME,
   ThreadComposer,
@@ -565,11 +568,6 @@ function ThreadDetailBody(
   const reportedModelSelection = useThreadReportedModelSelection(props.selectedThreadDetailRef);
   const deviceSupportEnabled =
     !props.draftMode && props.serverConfig?.settings.enableDeviceSupport === true;
-  const devicePreviewCount = useThreadDevicePreviewCount({
-    environmentId: props.environmentId,
-    threadId: props.selectedThread.id,
-    enabled: deviceSupportEnabled,
-  });
   const openDevicePreview = () => {
     Keyboard.dismiss();
     if (
@@ -586,10 +584,11 @@ function ThreadDetailBody(
   };
   const serverBrowserEnabled =
     !props.draftMode && props.serverConfig?.environment.capabilities.serverBrowser === true;
-  const browserTabCount = useThreadServerBrowserTabCount({
+  const { devicePreviewCount, browserTabCount } = useThreadPreviewPillCounts({
     environmentId: props.environmentId,
     threadId: props.selectedThread.id,
-    enabled: serverBrowserEnabled,
+    devicesEnabled: deviceSupportEnabled,
+    browserEnabled: serverBrowserEnabled,
   });
   const openBrowserPreview = (tabId?: string) => {
     Keyboard.dismiss();
@@ -699,6 +698,7 @@ function ThreadDetailBody(
   const hasSidebarTabBar = useSidebarWorkspaceTabs() === "picker";
   // Up.computer: a bot chat on the phone keeps Back, chat and side panel under its composer.
   const botChat = useBotChatChrome(props.environmentId, props.selectedThread.id);
+  const { coverage: floatingCoverage } = useBotChatFloatingControls();
   const composerBottomInset = useComposerBottomInset() + (botChat?.barInset ?? 0);
   const composerKeyboardOffset = composerBottomInset;
   const contentPresentationKind = props.contentPresentation.kind;
@@ -1287,8 +1287,7 @@ function ThreadDetailBody(
       navigationHeaderHeight,
       // An in-flow question shares the room above it with the floating control.
       composerOverlapHeight:
-        composerBottomInset +
-        (questionInFlow && showFloatingStatus ? FLOATING_WORKING_CONTROL_COVERAGE : 0),
+        composerBottomInset + (questionInFlow && showFloatingStatus ? floatingCoverage : 0),
     }),
   );
   // A question pads itself clear of the bottom inset, below the card's own height limit.
@@ -1367,12 +1366,17 @@ function ThreadDetailBody(
   const composerPopoverHeight = useSharedValue(0);
   const { freeze, scrollMessageToEnd } = useKeyboardScrollToEnd({ listRef });
   const reduceMotion = useReducedMotion();
-  const floatingCoverageTarget = showFloatingStatus ? FLOATING_WORKING_CONTROL_COVERAGE : 0;
+  const floatingCoverageTarget = showFloatingStatus ? floatingCoverage : 0;
   const floatingControlCoverage = useDerivedValue(
     () => withTiming(floatingCoverageTarget, { duration: 180, reduceMotion: ReduceMotion.System }),
     [floatingCoverageTarget],
   );
   const userInputCoverageApplies = Platform.OS === "ios" && activeUserInputRequestId !== null;
+  // The control's gap counts the composer's padding above its capsule, which panels do not have.
+  const composerPanelsHeight = useSharedValue(0);
+  const composerPanelsInset = useDerivedValue(() =>
+    composerPanelsHeight.value > 0 ? COMPOSER_CAPSULE_INSET : 0,
+  );
   const questionStatusSpace = useAnimatedStyle(() => ({ height: floatingControlCoverage.value }));
   const combinedContentInsetEndAdjustment = useSharedValue(estimatedOverlayHeight);
   useAnimatedReaction(
@@ -1381,7 +1385,7 @@ function ThreadDetailBody(
         ? 0
         : contentInsetEndAdjustment.value +
           // The feed's last row keeps a gap above the composer; the status row grows from it.
-          Math.max(FEED_END_GAP, floatingControlCoverage.value) +
+          Math.max(FEED_END_GAP, floatingControlCoverage.value + composerPanelsInset.value) +
           (userInputCoverageApplies
             ? userInputInsetProgress.value * userInputCardCoverage.value
             : 0),
@@ -1405,7 +1409,7 @@ function ThreadDetailBody(
               userInputCardTop.value
           : 0,
         composerPopoverLift.value,
-      ),
+      ) + composerPanelsInset.value,
     [userInputCoverageApplies],
   );
   // A jump this thread never reached lets go when it closes.
@@ -1798,8 +1802,7 @@ function ThreadDetailBody(
     fitShortFeedToViewport: questionInFlow && !isKeyboardVisible,
     contentBottomInset: questionInFlow
       ? 0
-      : estimatedOverlayHeight +
-        (showFloatingStatus ? FLOATING_WORKING_CONTROL_COVERAGE : FEED_END_GAP),
+      : estimatedOverlayHeight + (showFloatingStatus ? floatingCoverage : FEED_END_GAP),
     contentMaxWidth,
     historyControls: props.historyControls,
     contentSideInsets: deriveContentSideInsets(nativeMetrics),
@@ -1931,7 +1934,7 @@ function ThreadDetailBody(
                           position: "absolute",
                           bottom: controlInsets.bottom,
                           left: controlInsets.left,
-                          paddingTop: FLOATING_WORKING_CONTROL_COVERAGE,
+                          paddingTop: floatingCoverage,
                         },
                         columnComposerWidthStyle,
                       ]
@@ -1941,7 +1944,7 @@ function ThreadDetailBody(
                           bottom: controlInsets.bottom,
                           left: controlInsets.left,
                           right: controlInsets.right,
-                          paddingTop: FLOATING_WORKING_CONTROL_COVERAGE,
+                          paddingTop: floatingCoverage,
                         },
                         composerWidthStyle,
                       ]
@@ -2005,6 +2008,7 @@ function ThreadDetailBody(
                   />
                   <ComposerPanels
                     className="w-full"
+                    onLayout={(event) => composerPanelsHeight.set(event.nativeEvent.layout.height)}
                     style={Platform.OS === "android" ? composerPanelsHeightStyle : undefined}
                     keyboardShouldPersistTaps="handled"
                     nestedScrollEnabled

@@ -168,6 +168,8 @@ const SETTINGS_SEARCH_TERMS = {
     msg({ context: "settings search keyword" })`vibration`,
     msg({ context: "settings search keyword" })`vibrate`,
     msg({ context: "settings search keyword" })`subagents`,
+    msg({ context: "settings search keyword" })`browser tabs`,
+    msg({ context: "settings search keyword" })`device preview`,
   ],
   SettingsArchive: [
     msg({ context: "settings search keyword" })`archive`,

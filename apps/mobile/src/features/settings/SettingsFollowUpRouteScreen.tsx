@@ -17,7 +17,7 @@ import { ListChoiceRow as SettingsChoiceRow } from "../../components/ui/ListChoi
 import { SettingsSection } from "./components/SettingsSection";
 import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
 import { SettingsScreen } from "./components/SettingsScreen";
-import { PromptSuggestionsSection } from "./PromptSuggestionsSection";
+import { ComposerSettingsSection } from "./ComposerSettingsSection";
 import { SubagentsSection } from "./SubagentsSection";
 
 const FOLLOW_UP_OPTIONS: ReadonlyArray<{
@@ -89,7 +89,7 @@ export function SettingsFollowUpRouteScreen() {
           </T>
         </Text>
       </View>
-      <PromptSuggestionsSection />
+      <ComposerSettingsSection />
       <SubagentsSection />
       <SettingsSection title={gt`Opening threads`}>
         <SettingsSwitchRow

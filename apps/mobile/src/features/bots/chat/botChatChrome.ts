@@ -9,6 +9,7 @@ import { useDeviceType } from "../../../native/native-layout-metrics";
 import { useAdaptiveWorkspaceLayout } from "../../layout/adaptive-workspace-context";
 import { useThreadBot } from "../botsData";
 import type { BotChatMenuRow } from "./botChatPanelContext";
+import { BOT_CHAT_GAP } from "./floatingControlLayout";
 
 /**
  * The bot chat's floating controls, each platform's own size: Back, the bot pill and the menu at
@@ -17,12 +18,6 @@ import type { BotChatMenuRow } from "./botChatPanelContext";
 export const BOT_CHAT_CONTROL_HEIGHT = Platform.OS === "android" ? 48 : 44;
 /** The row of tabs under the composer, as tall as its current tab. */
 export const BOT_CHAT_BAR_HEIGHT = BOT_CHAT_CONTROL_HEIGHT;
-/**
- * The gap between a phone bot chat's bottom controls: the capsule over the composer, the
- * composer, the bar's buttons and the home indicator or gesture handle. The gap between the side
- * panel's tabs.
- */
-export const BOT_CHAT_GAP = 8;
 /**
  * The bar sits this far into the bottom safe area, as far as leaves the gap above the home
  * indicator (its top 13pt up in the iPhone's 34pt inset). Android's gesture handle sits at a
