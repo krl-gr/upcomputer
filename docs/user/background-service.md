@@ -69,7 +69,7 @@ lasts only on that device, and a different problem always shows. A notice hidden
 until the problem clears also shows again if the problem comes back later, or if
 no device was connected to that machine for a while. The thread warning icons
 stay. A machine running an older Up.computer
-Code can't tell when a problem clears, so there only the timed choices are
+can't tell when a problem clears, so there only the timed choices are
 offered and a swipe hides the pill for an hour.
 
 ## Troubleshooting

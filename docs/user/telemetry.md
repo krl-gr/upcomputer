@@ -121,7 +121,7 @@ policy that turns usage data off also turns feedback off.
 
 ## Mark a team or test device
 
-If you work on Up.computer or test it, open **Settings > General > Diagnostics**, select the
+If you work on Up.computer or test it, open **Settings > Maintenance > Diagnostics**, select the
 environment, and turn on **Internal device** under **Product usage data**. Its events are then
 marked as internal, so they can be left out of product numbers. The setting is kept across
 updates. Turn it off the same way.

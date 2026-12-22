@@ -24,13 +24,17 @@ UpComputer Connect could not reach the host's tunnel (host is asleep/offline, Up
 - **Tailscale exit node**: Run `tailscale set --exit-node=` on the host or allow outbound 7844 on the exit node.
 - **Work VPN / firewall**: Allow outbound TCP/UDP 7844, or bypass UpComputer Connect by adding a direct Tailscale route ([Reach one machine several ways](./remote-access.md#reach-one-machine-several-ways)).
 
-## The tunnel works, but T3 Code does not answer
+<a id="the-tunnel-works-but-t3-code-does-not-answer"></a>
+
+## The tunnel works, but Up.computer does not answer
 
 The tunnel is up, but Up.computer didn't respond on `127.0.0.1` (crashed, starting up, port changed, or `T3CODE_HOST` bound only a non-loopback IP).
 
 Restart Up.computer on the host (`up service restart` for a background service) and run `up connect status`.
 
-## The T3 Connect address does not resolve or answer
+<a id="the-t3-connect-address-does-not-resolve-or-answer"></a>
+
+## The UpComputer Connect address does not resolve or answer
 
 The host's UpComputer Connect address failed DNS, TLS, connection, or timed out.
 
@@ -38,7 +42,9 @@ The host's UpComputer Connect address failed DNS, TLS, connection, or timed out.
 2. If only the host fails, check DNS/VPN/proxy (stale DNS caches clear in ~30 minutes).
 3. If the address no longer points to this host, re-link it: toggle **UpComputer Connect** off and on in **Settings → Sharing & access**, or run `up connect link` and restart the server.
 
-## This device can't reach T3 Connect
+<a id="this-device-cant-reach-t3-connect"></a>
+
+## This device can't reach UpComputer Connect
 
 The issue is on the client device's network:
 
@@ -60,11 +66,15 @@ The issue is on the client device's network:
 
 UpComputer Connect uses short-lived signed proofs. Enable automatic date and time on both the host and client device, then retry.
 
-## The host runs an older T3 Code
+<a id="the-host-runs-an-older-t3-code"></a>
+
+## The host runs an older Up.computer
 
 Update Up.computer on the host machine ([Updating Up.computer](./updating.md)).
 
-## T3 Connect returned an error
+<a id="t3-connect-returned-an-error"></a>
+
+## UpComputer Connect returned an error
 
 | Error                                            | Fix                                                                                                                           |
 | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |

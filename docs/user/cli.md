@@ -29,7 +29,7 @@ See [Install Up.computer](./install.md#command-line) for installation.
 
 | Command       | Description                                                                                                                                                                                                                |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `up thread`   | Script threads on the host (`start`, `send`, `show`, `configure`, `list`; supports `--wait`, `--json`, `--worktree`, `--provider`, `--model`, `--option`). See [Host scripts](./outside-agents.md#host-scripts-t3-thread). |
+| `up thread`   | Script threads on the host (`start`, `send`, `show`, `configure`, `list`; supports `--wait`, `--json`, `--worktree`, `--provider`, `--model`, `--option`). See [Host scripts](./outside-agents.md#host-scripts-up-thread). |
 | `up project`  | Manage projects on the host (e.g. `up project add <path> --track <folder>`).                                                                                                                                               |
 | `up workflow` | Start and steer durable workflows (`start`, `list`, `show`, `resume`, `cancel`, `questions`, `signal`, `withdraw`, `hooks`, `store`). See [Workflows](./workflows.md).                                                     |
 
@@ -50,5 +50,4 @@ See [Install Up.computer](./install.md#command-line) for installation.
 | `up browser setup` | One-time Linux host setup (AppArmor sandbox profile, libraries, fonts) for the headless preview browser.   |
 | `up browser open`  | Open a URL in the thread's built-in browser or the default browser; Linux terminals use it as `BROWSER`.   |
 | `up trace summary` | Summarize local server trace latency and errors (`--since 30m`, `--limit 50`).                             |
-| `up triage`        | Launch Claude Code, Codex, or Antigravity in your terminal with the Up.computer triage playbook.           |
 | `up feedback`      | Send or inspect agent feedback reports (`list [--json]`, `--kind`, `--subject`, `--expected`, `--actual`). |

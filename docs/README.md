@@ -16,12 +16,13 @@
 - [Subagents and delegation](./user/subagents.md)
 - [Activity log](./user/activity-log.md)
 - [Permission modes](./user/permission-modes.md)
-- [Terminal history](./user/terminal.md)
+- [Terminal](./user/terminal.md)
 - [Source control](./user/source-control.md)
 - [Project settings](./user/project-settings.md)
 - [Project config (`t3.json`)](./user/t3-json.md)
 - [Multi-repo projects](./user/multi-repo-projects.md)
 - [Appearance and themes](./user/appearance.md)
+- [Custom frontends on desktop](./user/custom-frontends.md)
 - [Keyboard shortcuts](./user/keybindings.md)
 - [Keyboard focus](./user/keyboard-focus.md)
 - [Voice input](./user/voice-input.md)
@@ -41,6 +42,7 @@
 - [Product usage data](./user/telemetry.md)
 - [Managed policy](./user/managed-policy.md)
 - [Remote access](./user/remote-access.md)
+- [Mobile notifications](./user/mobile-notifications.md)
 - [Guest links](./user/guest-links.md)
 - [UpComputer Connect troubleshooting](./user/t3-connect-troubleshooting.md)
 - [Outside agents (MCP)](./user/outside-agents.md)
@@ -122,13 +124,13 @@ anything.
 - [Upstream sync](./operations/upstream-sync.md)
 - [UpComputer Connect setup](./operations/upcomputer-connect-setup.md)
 - [Up.computer release](./operations/release.md)
+- [Phone app beta builds](./operations/upcomputer-mobile-beta.md)
 
 ### User guides for features Up.computer hides
 
 These pages describe upstream features that the Up.computer build does not show (see
 [product flags](./internals/product-flags.md)). They stay so upstream syncs stay cheap.
 
-- [Triage an issue](./user/triage.md): hidden by the `triage` flag. Its playbook files issues
-  upstream.
-- [Mobile notifications](./user/mobile-notifications.md): needs upstream's mobile app, which
-  Up.computer does not publish.
+- [Triage an issue](./user/triage.md): hidden by the `triage` flag.
+- [Home Screen widgets](./user/home-screen-widgets.md): needs the `home_widgets` server flag, and
+  our phone app cannot place the widgets yet.

@@ -1,6 +1,6 @@
 # Home Screen widgets
 
-> Home Screen widgets are in preview. Start the Up.computer server with `T3CODE_FEATURE_FLAGS=home_widgets` to give agents the widget tools. Placing a widget also needs the next version of the Up.computer mobile app; the current App Store and Google Play release cannot place them yet.
+> Home Screen widgets are in preview. Start the Up.computer server with `T3CODE_FEATURE_FLAGS=home_widgets` to give agents the widget tools. The current phone beta cannot place these widgets yet. The steps below describe how it will work.
 
 Ask any agent to make a widget for your phone, such as "a widget with my open PRs and which ones fail CI" or "a scoreboard for tonight's game". The agent gathers the data and lays it out as text, gauges and checklists. You then place it on your iOS or Android Home Screen with the Up.computer app.
 

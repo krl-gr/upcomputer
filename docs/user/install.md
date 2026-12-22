@@ -1,7 +1,7 @@
 # Install Up.computer
 
 Up.computer runs coding agents on your computer and lets you control them from its
-desktop or web app. Set up the machine where the agents will work first.
+desktop, web or phone app. Set up the machine where the agents will work first.
 
 ## Requirements
 
@@ -13,13 +13,13 @@ You can launch Up.computer first and set up providers from **Settings → Provid
 The `up` command comes with the desktop app (see [below](#the-up-command)); a
 standalone download is not published yet.
 
-| Task                                             | Command                                                                 |
-| ------------------------------------------------ | ----------------------------------------------------------------------- |
-| Start the server and open the web app            | `up` (or `up ./my-project`)                                             |
-| Start the server without a browser               | `up serve`                                                              |
-| Use it from your other devices                   | `up remote` ([Remote access](./remote-access.md))                       |
-| Keep it running in the background (macOS, Linux) | `up service install` ([Background service](./background-service.md))    |
-| Reclaim database space                           | `up doctor` ([Details](./background-service.md#reclaim-database-space)) |
+| Task                                  | Command                                                                 |
+| ------------------------------------- | ----------------------------------------------------------------------- |
+| Start the server and open the web app | `up` (or `up ./my-project`)                                             |
+| Start the server without a browser    | `up serve`                                                              |
+| Use it from your other devices        | `up remote` ([Remote access](./remote-access.md))                       |
+| Keep it running in the background     | `up service install` ([Background service](./background-service.md))    |
+| Reclaim database space                | `up doctor` ([Details](./background-service.md#reclaim-database-space)) |
 
 If `up` reports a server is already running, connect with `up pair` or pass a separate
 `--base-dir`. Run `up --help` for all commands.
@@ -51,9 +51,12 @@ Select a WSL distro in **Settings → Sharing & access** to run agents and proje
 
 ## Mobile app
 
-Up.computer has no mobile app of its own yet. The mobile app of the upstream project,
-[pingdotgg/t3code](https://github.com/pingdotgg/t3code), can connect to an Up.computer
-server through a pairing URL; see [remote access](./remote-access.md).
+Up.computer for iPhone (TestFlight) and Android (APK) is in beta. Get both from
+[up.computer/download](https://up.computer/download/). Android asks you to allow installs from
+your browser.
+
+Your agents keep running on your computer. The phone connects to it with UpComputer Connect, your
+local network or Tailscale. See [Remote access](./remote-access.md).
 
 ## Providers
 

@@ -9,5 +9,5 @@ Choose **Up.computer** in **System Settings → Desktop & Dock → Default web b
 ## How links open
 
 - If the active thread has its browser panel open, the link opens as a new tab there; otherwise Up.computer opens a new no-project thread with the browser panel maximized so you can ask an agent about the page right away.
-- Pull request links for connected projects open in the PR view (when **Open pull requests in Up.computer** is enabled).
+- Pull request links for connected projects open in the PR view if you turned on **Settings → General → Pull requests** and left **Open pull requests in Up.computer** on.
 - [Prompt links](./prompt-links.md) to `app.up.computer` open as a draft.

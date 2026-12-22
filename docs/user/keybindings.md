@@ -26,12 +26,11 @@ Configure whether `Enter` sends or requires `mod+Enter` in **Settings → Chat �
 
 In the model picker, use `Left`/`Shift+Tab` to move to the provider list, `Right` to return to search or move into effort levels, and `Up`/`Down`/`Enter` to select.
 
-## Copy pull request and thread references
+## Copy thread links
 
-- `mod+shift+c`: Copies the open PR's URL (or copies a thread chip link when no PR is open).
-- `mod+shift+k`: Copies the open PR's `#number`.
+`mod+shift+c` copies a link to the thread that pastes into any composer as a thread chip. Remap it under **Copy Thread Link** in **Settings → Keybindings**.
 
-Remap under **Copy Link or Thread** and **Copy Number** in **Settings → Keybindings**.
+With **Settings → General → Pull requests** turned on, `mod+shift+c` copies the open PR's URL when there is one, and `mod+shift+k` copies its `#number`.
 
 ## Find
 
@@ -51,8 +50,8 @@ Keybindings are stored on the environment's machine at `~/.upcomputer/userdata/k
 
 ```json
 [
-  { "key": "mod+g", "command": "terminal.toggle" },
-  { "key": "mod+shift+g", "command": "terminal.new", "when": "terminalFocus" }
+  { "key": "mod+alt+b", "command": "sidebar.toggle" },
+  { "key": "mod+alt+t", "command": "terminal.new", "when": "terminalFocus" }
 ]
 ```
 
@@ -60,7 +59,7 @@ New default bindings are added on startup without overwriting customized command
 
 ### Rule shape and key syntax
 
-Each rule requires `key` and `command`, plus an optional `when` condition. Project scripts use `script.{id}.run` (e.g. `script.test.run`).
+Each rule requires `key` and `command`, plus an optional `when` condition.
 
 Join modifiers and keys with `+` (`mod`, `cmd`/`meta`, `ctrl`/`control`, `alt`/`option`, `shift`).
 
@@ -71,7 +70,7 @@ Available context keys: `terminalFocus`, `terminalOpen`, `previewFocus`, `previe
 Combine with `!`, `&&`, `||`, and parentheses:
 
 ```json
-{ "key": "mod+j", "command": "terminal.toggle", "when": "terminalOpen && !terminalFocus" }
+{ "key": "mod+f", "command": "chat.find", "when": "!terminalFocus && !previewFocus" }
 ```
 
 > Tip: `mod+1`–`mod+9` default to `isDesktop` so they don't hijack browser tabs. Remove that condition in Settings if you want thread jumps on web.
@@ -88,10 +87,10 @@ The last matching rule in `keybindings.json` wins, even across different command
 - `thread.previousTurn` / `thread.nextTurn` (unbound by default): Jumps to the previous or next prompt in the open thread, like the minimap arrows.
 - `thread.toggleRead` (unbound by default): Marks the focused thread's latest result read or unread.
 - `chat.citeSelection`: Cites the text selected in an assistant message, like clicking **Cite** (unbound by default).
-- `thread.undo` (`mod+z`): Undoes recent sidebar actions (unpin, settle, snooze, archive, discard draft) within 5 seconds, including consecutive actions of the same kind.
+- `thread.undo` (`mod+z`): Undoes recent sidebar actions (unpin, snooze, archive, discard draft) within 5 seconds, including consecutive actions of the same kind.
 - `navigation.back` (`mod+[`) / `navigation.forward` (`mod+]`): Moves through visited pages.
 - `thread.recent.next` (`ctrl+tab`) / `thread.recent.previous` (`ctrl+shift+tab`): Switches between recently used threads in this window. A quick press returns to the previous thread; hold Ctrl to see the list, press Tab to move, and release to open (Escape cancels). On by default in the desktop app only, because browsers reserve `Ctrl+Tab`; in a browser, bind another Ctrl shortcut. A binding without Ctrl switches straight to the previous thread.
-- `chat.new` / `chat.newLocal` / `chat.newWithoutProject` (`mod+alt+n`): Start new threads using your [new-thread defaults](./thread-sidebar.md#start-a-thread) or [without a project](./thread-sidebar.md#start-without-a-project).
+- `chat.new` (`mod+n`) and `chat.newWithoutProject` (`mod+alt+n`): Start a thread [without a project](./thread-sidebar.md#start-without-a-project). `chat.newLocal` (`mod+shift+n`) starts one in the current project with your [new-thread defaults](./thread-sidebar.md#start-a-thread).
 
 ## Reserved and platform shortcuts
 

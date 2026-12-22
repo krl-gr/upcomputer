@@ -23,7 +23,7 @@ The desktop app does not move itself to the other track. To switch, pick the tra
 
 **Settings → Maintenance → Continue threads after restarts** is enabled by default. After an update, crash, or reboot (once Up.computer starts again), supported active threads automatically resume—and threads waiting on subagents or monitors are woken and notified that background work stopped.
 
-- Threads waiting for your approval/answer/secret—or archived, snoozed, or settled—are not auto-resumed.
+- Threads waiting for your approval, answer, or secret, and archived or snoozed threads, are not auto-resumed.
 - After 3 consecutive crash recoveries of an unfinished turn, the thread waits for your next message.
 - Updating from V1? Read [Threads from older Up.computer versions](./thread-migration.md).
 
@@ -33,7 +33,6 @@ The desktop app does not move itself to the other track. To switch, pick the tra
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | Background service / desktop server | Click **Update server** in **Settings → Environments** (desktop hosts relaunch automatically).        |
 | Installed `up` CLI                  | Run `up update <version>` on the host (then `up service restart` if you declined the restart prompt). |
-| `npx` server                        | Stop the server and relaunch with `npx t3@<version>` and your usual flags.                            |
 
 Up.computer is not published to npm. The desktop app and its server update from
 [GitHub Releases](https://github.com/krl-gr/upcomputer/releases). Release
@@ -54,11 +53,11 @@ Turn on **Automatically update provider CLIs** in **Settings → Providers → A
 ## Mobile updates
 
 - Update connected environments and providers from **Settings → Environments** on mobile.
-- Update the mobile app via the App Store or Google Play (background over-the-air updates apply on next app switch and preserve drafts/queued messages).
+- **iPhone**: Update the app in TestFlight.
+- **Android**: The app offers a new version when your computers move to one, and shows it under **Settings → About**. You can also download the latest APK from [up.computer/download](https://up.computer/download/) and install it over the old one.
 
 ## Troubleshooting
 
 - **Version mismatch**: Update whichever side (app or server) the connection notice names.
 - **Failed update**: Retry once; confirm you updated the host machine (not just the client) and that only one server owns the Up.computer home directory.
-- **macOS Alpha → Beta**: Open `/Applications/Up.computer (Beta).app` manually and re-pin it to the Dock.
 - **Desktop won't start?** If the recovery window reports an incompatible migration history, use the build that last wrote to the database or install a compatible update. Select **Update** if available or **Copy details** for a bug report.

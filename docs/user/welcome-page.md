@@ -16,7 +16,7 @@ straight into a chat. While it sets up your first agent, the composer shows
 **Setting up your agent…**. The app downloads OpenCode by itself, about 50 MB,
 with no terminal and no account. New threads use OpenCode's automatic model, a free
 OpenCode Zen model, which moves to another free model by itself if that one stops
-being free. A model you choose in **Settings → General** stays chosen.
+being free. A model you choose in **Settings → Threads** stays chosen.
 If OpenCode 1.14.19 or newer is already installed, the app uses it and
 downloads nothing. If an agent you already use, such as Claude or Codex, is
 installed and signed in, the app keeps it for new threads and downloads nothing.
