@@ -132,6 +132,7 @@ const UP_ICON_BY_SF_SYMBOL = {
   "square.and.arrow.up": "share-square",
   "square.and.pencil": "compose-note",
   "square.on.square": "copy",
+  "square.on.circle": "shapes",
   "square.grid.2x2": "grid-2x2",
   "square.split.2x1": "layout-columns",
   star: "star",

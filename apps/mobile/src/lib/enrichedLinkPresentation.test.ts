@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { ComposerContextId, EnvironmentId, ThreadId } from "@t3tools/contracts";
-import { ENRICHED_INLINE_FILE_LINK_REGEX, threadChipTargets } from "./enrichedLinkPresentation";
+import {
+  ENRICHED_INLINE_FILE_LINK_REGEX,
+  enrichedArtifactLinkPresentation,
+  threadChipTargets,
+} from "./enrichedLinkPresentation";
 
 describe("Enriched link presentation", () => {
   it("recognizes file-shaped code without turning commands or URLs into links", () => {
@@ -44,6 +48,16 @@ describe("Enriched link presentation", () => {
     ]) {
       expect(ENRICHED_INLINE_FILE_LINK_REGEX.test(text), text).toBe(false);
     }
+  });
+
+  it("gives a link to an artifact or one of its versions the artifact chip", () => {
+    for (const href of ["artifact://a1", "artifact://a1@v2"])
+      expect(enrichedArtifactLinkPresentation(href)?.icon).toEqual({
+        kind: "chip",
+        name: "shapes",
+      });
+    for (const href of ["artifact://", "artifact://a1/other", "https://example.com/artifact"])
+      expect(enrichedArtifactLinkPresentation(href)).toBeUndefined();
   });
 
   it("finds each linked thread once and resolves thread records to their own environment", () => {

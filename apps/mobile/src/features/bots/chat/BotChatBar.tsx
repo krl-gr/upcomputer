@@ -175,7 +175,7 @@ function Bar(props: { readonly threadKey: string; readonly composerHeight: Share
                 <TabButton
                   icon={tab.icon}
                   label={tab.title}
-                  title={tab.task ? tab.title : undefined}
+                  title={tab.titled ? tab.title : undefined}
                   meter={tab.meter}
                   pill={pill === tab.id}
                   selected={selected === tab.id}

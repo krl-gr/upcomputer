@@ -36,8 +36,8 @@ export interface BotChatTab {
   readonly id: string;
   readonly title: string;
   readonly icon: UpIconName;
-  /** A task's own tab, which shows its title beside the icon. */
-  readonly task: boolean;
+  /** A task's or an artifact's own tab, which shows its title beside the icon. */
+  readonly titled: boolean;
   /** A tab that shows a live meter in place of its icon: the Limits view's subscriptions. */
   readonly meter?: "limits";
 }

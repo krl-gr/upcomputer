@@ -99,6 +99,7 @@ import IconLayoutSidebarRight from "@tabler/icons-react-native/IconLayoutSidebar
 import IconLetterSpacing from "@tabler/icons-react-native/IconLetterSpacing";
 import IconMicrophone from "@tabler/icons-react-native/IconMicrophone";
 import IconLink from "@tabler/icons-react-native/IconLink";
+import IconList from "@tabler/icons-react-native/IconList";
 import IconListCheck from "@tabler/icons-react-native/IconListCheck";
 import IconListNumbers from "@tabler/icons-react-native/IconListNumbers";
 import IconListTree from "@tabler/icons-react-native/IconListTree";
@@ -145,6 +146,7 @@ import IconTerminal2 from "@tabler/icons-react-native/IconTerminal2";
 import IconTextDecrease from "@tabler/icons-react-native/IconTextDecrease";
 import IconTextIncrease from "@tabler/icons-react-native/IconTextIncrease";
 import IconTool from "@tabler/icons-react-native/IconTool";
+import IconTriangleSquareCircle from "@tabler/icons-react-native/IconTriangleSquareCircle";
 import IconTrash from "@tabler/icons-react-native/IconTrash";
 import IconTypography from "@tabler/icons-react-native/IconTypography";
 import IconLetterCase from "@tabler/icons-react-native/IconLetterCase";
@@ -266,6 +268,7 @@ const ANDROID_ICON_BY_SF_SYMBOL = {
   link: IconLink,
   checklist: IconListCheck,
   "list.number": IconListNumbers,
+  "list.bullet": IconList,
   "list.bullet.indent": IconListTree,
   "line.3.horizontal": IconMenu2,
   // The iPhone's filter glyph, and Material's filter_list.
@@ -310,6 +313,8 @@ const ANDROID_ICON_BY_SF_SYMBOL = {
   "square.and.arrow.up": IconShare,
   "square.and.pencil": IconEdit,
   "square.on.square": IconCopy,
+  // Artifacts, as the desktop's shapes.
+  "square.on.circle": IconTriangleSquareCircle,
   "square.grid.2x2": IconApps,
   "square.split.2x1": IconLayoutColumns,
   star: IconStar,
