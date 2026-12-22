@@ -165,9 +165,8 @@ import {
 } from "../../lib/layout";
 import { editPendingThreadMessage } from "../../state/edit-pending-thread-message";
 import { environmentCatalog } from "../../connection/catalog";
-import { useThreadDevicePreviewCount } from "../../state/device";
 import { ThreadBrowserFloat } from "../browser/ThreadBrowserFloat";
-import { previewEnvironment, useThreadServerBrowserTabCount } from "../../state/preview";
+import { previewEnvironment } from "../../state/preview";
 import { useHtmlRenderTheme } from "./HtmlRenderWebView";
 import type { QueuedThreadMessage } from "../../state/thread-outbox-model";
 import { scopedThreadKey } from "../../lib/scopedEntities";
@@ -231,6 +230,7 @@ import {
   type FloatingStatusAction,
   type FloatingWorkingStatus,
 } from "./floating-working-status";
+import { useThreadPreviewPillCounts } from "./previewPills";
 import { ThreadGoalSheet } from "./ThreadGoalSheet";
 import { ThreadStatusLine, type ThreadStatusLineModel } from "./thread-context-divider";
 import {
@@ -563,11 +563,6 @@ function ThreadDetailBody(
   const reportedModelSelection = useThreadReportedModelSelection(props.selectedThreadDetailRef);
   const deviceSupportEnabled =
     !props.draftMode && props.serverConfig?.settings.enableDeviceSupport === true;
-  const devicePreviewCount = useThreadDevicePreviewCount({
-    environmentId: props.environmentId,
-    threadId: props.selectedThread.id,
-    enabled: deviceSupportEnabled,
-  });
   const openDevicePreview = () => {
     Keyboard.dismiss();
     if (
@@ -584,10 +579,11 @@ function ThreadDetailBody(
   };
   const serverBrowserEnabled =
     !props.draftMode && props.serverConfig?.environment.capabilities.serverBrowser === true;
-  const browserTabCount = useThreadServerBrowserTabCount({
+  const { devicePreviewCount, browserTabCount } = useThreadPreviewPillCounts({
     environmentId: props.environmentId,
     threadId: props.selectedThread.id,
-    enabled: serverBrowserEnabled,
+    devicesEnabled: deviceSupportEnabled,
+    browserEnabled: serverBrowserEnabled,
   });
   const openBrowserPreview = (tabId?: string) => {
     Keyboard.dismiss();
