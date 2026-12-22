@@ -4,28 +4,23 @@
  * the desktop window, and below 760px the phone app. Without JS or motion it rests on STATIC_STEP.
  */
 import { botColors, botShapes } from "../../data/botCatalog";
+import { CHAPTERS, STATIC_STEP, inSteps, planDay } from "../../scripts/app-demo-steps";
 
-const STATIC_STEP = 6;
-const TASK = "Fix download button on phones";
-const TIME = "9:41 AM";
-
-/** A timed element is shown from step `data-from` up to `data-until`. */
-const shown = (from: number, until = Infinity) => STATIC_STEP >= from && STATIC_STEP < until;
-const timed = (from: number, until?: number) => ({
-  "data-from": from,
-  "data-until": until,
-  class: shown(from, until) ? "on" : undefined,
+/** A part that shows only in some steps, such as "2-4,8,11-". */
+const on = (steps: string) => ({
+  "data-on": steps,
+  class: inSteps(steps, STATIC_STEP) ? "on" : undefined,
 });
 
-const bot = (shapeId: string, colorId: string, key: string, laptop = "") => {
+const bot = (shapeId: string, colorId: string, key: string, held = "") => {
   const shape = botShapes.find((item) => item.id === shapeId)!;
   const color = botColors.find((item) => item.id === colorId)!;
   const id = `demo-bot-${key}`;
-  return `<svg class="bot" viewBox="0 ${shape.centerY - 64} 128 128" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="${color.fill}"/><stop offset="1" stop-color="${color.shade}"/></linearGradient></defs><path d="${shape.path}" fill="url(#${id})"/><rect x="49" y="61" width="11" height="24" rx="5" fill="#fff"/><rect x="70" y="61" width="11" height="24" rx="5" fill="#fff"/>${laptop}</svg>`;
+  return `<svg class="bot" viewBox="0 ${shape.centerY - 64} 128 128" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="${color.fill}"/><stop offset="1" stop-color="${color.shade}"/></linearGradient></defs><path d="${shape.path}" fill="url(#${id})"/><rect x="49" y="61" width="11" height="24" rx="5" fill="#fff"/><rect x="70" y="61" width="11" height="24" rx="5" fill="#fff"/>${held}</svg>`;
 };
 /** What a bot holds while it works. */
-const laptop = (from: number, until: number) =>
-  `<g class="laptop" data-from="${from}" data-until="${until}"><path d="M29 91Q29 86 34 86H94Q99 86 99 91L96 115H32Z" fill="#9dafc5"/><path d="M24 115H104Q104 122 97 122H31Q24 122 24 115Z" fill="#7d93af"/><circle cx="64" cy="100" r="3.5" fill="#f4f8ff"/></g>`;
+const laptop = (steps: string) =>
+  `<g class="laptop" data-on="${steps}"><path d="M29 91Q29 86 34 86H94Q99 86 99 91L96 115H32Z" fill="#9dafc5"/><path d="M24 115H104Q104 122 97 122H31Q24 122 24 115Z" fill="#7d93af"/><circle cx="64" cy="100" r="3.5" fill="#f4f8ff"/></g>`;
 
 const icons = {
   search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.34-4.34"/>',
@@ -60,6 +55,26 @@ const icons = {
   pause:
     '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
   play: '<path d="M7 4.5v15a.5.5 0 0 0 .76.43l12.5-7.5a.5.5 0 0 0 0-.86L7.76 4.07A.5.5 0 0 0 7 4.5Z"/>',
+  sent: '<path d="M20 4v7a4 4 0 0 1-4 4H4"/><path d="m9 10-5 5 5 5"/>',
+  quote:
+    '<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/>',
+  pencil:
+    '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+  lockOpen: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+  task: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="m9 12 2 2 4-4"/>',
+  close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  artifacts:
+    '<path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/>',
+  weekBack: '<path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/>',
+  weekForward: '<path d="m6 17 5-5-5-5"/><path d="m13 17 5-5-5-5"/>',
+  calendar:
+    '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  listPlus:
+    '<path d="M16 5H3"/><path d="M11 12H3"/><path d="M16 19H3"/><path d="M18 9v6"/><path d="M21 12h-6"/>',
+  archive:
+    '<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
+  complete: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  open: '<circle cx="12" cy="12" r="9"/>',
   // The phone app's own.
   message:
     '<path d="M6.4 4.5h11.2A3 3 0 0 1 20.6 7.5v6.4a3 3 0 0 1-3 3h-6.7l-4.5 3.7v-3.7H4.9a1.5 1.5 0 0 1-1.5-1.5V7.5a3 3 0 0 1 3-3Z"/>',
@@ -75,7 +90,7 @@ const icons = {
 const svg = (name: keyof typeof icons, className = "ico") =>
   `<svg class="${className}" viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
 /** A project's tile: its favicon, as in the app. */
-const project = (id: string) =>
+const tile = (id: string) =>
   `<img class="tile" src="/demo/${id}.webp" alt="" width="72" height="72" />`;
 
 const sideBots = [
@@ -88,69 +103,156 @@ const sideBots = [
   { name: "Travel Guide", shape: "star", color: "yellow", compact: true },
 ];
 
-/** A task's runs as the app counts them: `live` ones are running, `done` ones finished. */
-type Runs = { live?: number; done?: number };
-type Task = { title: string; project: string; tags: string[]; runs: Runs };
+const ICONS_TASK = "iOS Tasks: icons and spacing";
+const LIMITS_TASK = "iOS Limits: pace and colors";
+const PHRASE = "cerulean blue for Coding CLI and warm coral for Design CLI";
+const IDEAS = ["Natural-language date picker", "Export weekly digest to Markdown"];
+const APPROVAL = "Love this palette, ship it.";
+const REQUEST = "Queue both approved iOS tasks and these two ideas.";
+/** The phone app cannot quote a task's line, so there the same is said in three sentences. */
+const PHONE_DRAFT = [
+  { on: "4-15", text: "The new icons are ok." },
+  { on: "10-15", text: " Love the Limits palette, ship it." },
+  { on: "15", text: " Queue both, plus the date picker and the digest." },
+];
 
-// The groups in the app's order, and the task's path through them: `from` and
-// `until` are the steps in which it has this status. `other` was there before
-// it; a status with no task has no group, so To Do comes and goes with it.
-const groups: { label: string; from: number; until?: number; runs: Runs; other?: Task }[] = [
+const plan = [
   {
-    label: "In Review",
-    from: 5,
-    until: 6,
-    runs: { live: 1, done: 1 },
-    other: { title: "Empty state for search", project: "kite", tags: ["designer", "reviewer"], runs: { live: 1, done: 1 } },
+    ...planDay(0),
+    entries: [
+      { title: "Review iOS Tasks and Limits", tone: "orange" },
+      { title: "Record 30s launch clip", tone: "pink" },
+      { title: "Book flights and hotel for Lisbon", tone: "blue" },
+      { title: "Evening 5k run", tone: "green" },
+      { title: "Pick up espresso beans", tone: "lime" },
+    ],
   },
   {
-    label: "In Progress",
-    from: 4,
-    until: 5,
-    runs: { live: 1 },
-    other: { title: "Speed up cold start", project: "kite", tags: ["developer"], runs: { live: 1 } },
+    ...planDay(1),
+    entries: [
+      { title: "Reply to beta testers", tone: "orange" },
+      { title: "Gym: upper body", tone: "green" },
+      { title: "Call the carpenter about the shelves", tone: "lime" },
+    ],
   },
-  { label: "To Do", from: 3, until: 4, runs: {} },
+];
+const ownTasks = [
+  { title: "Plan Kite 1.5 with the Lead Engineer", project: "Kite", icon: "kite" },
+  { title: "Pack for Lisbon", project: "Lisbon", icon: "lisbon" },
+  { title: "Long run 9k", project: "Health", icon: "health" },
+  { title: "Outline the Kite 1.4 launch post", project: "Kite Site", icon: "kite-site" },
+];
+
+/** The two tasks that wait for an answer, as their pages show them. */
+const pages = [
   {
-    label: "To Verify",
-    from: 6,
-    until: 9,
-    runs: { done: 2 },
-    other: { title: "Changelog page", project: "kite-site", tags: ["designer"], runs: { done: 1 } },
+    key: 1,
+    on: "2-4",
+    title: ICONS_TASK,
+    image: "ios-tasks",
+    lead: "The phone's Tasks screen with project favicons and softer spacing.",
+    options: [
+      { name: "Project favicons instead of initials.", text: "Every project scans at a glance." },
+      { name: "Room under the tab bar.", text: "The list scrolls softly behind the glass." },
+    ],
   },
   {
-    label: "Done",
-    from: 9,
-    runs: { done: 2 },
-    other: { title: "Keyboard navigation in search", project: "kite", tags: ["developer"], runs: { done: 2 } },
+    key: 2,
+    on: "6-10",
+    title: LIMITS_TASK,
+    image: "ios-limits",
+    lead: "The phone's Limits screen with a bar color for each CLI.",
+    options: [
+      { name: "Accent bars.", text: "Use ", phrase: PHRASE },
+      { name: "Pace mark.", text: "Keep the marker inside each bar." },
+    ],
   },
 ];
 
-/** The pill with a task's run counts: running in blue, finished in green. */
-const runsPill = (runs: Runs) =>
-  runs.live || runs.done
-    ? `<span class="runs">${runs.live ? `<b class="is-live">${runs.live}</b>` : ""}${runs.done ? `<b class="is-done">${runs.done}</b>` : ""}</span>`
-    : "";
-/** A row of the Tasks list: the project's tile, the title over its tags, the run counts. */
-const taskRow = (task: Task) =>
-  `${project(task.project)}<div class="task-main"><div class="task-title">${task.title}</div><p class="task-tags">${task.tags.map((tag) => `<span>${tag}</span>`).join("")}</p></div>${runsPill(task.runs)}`;
-const storyRow = (runs: Runs) =>
-  taskRow({ title: TASK, project: "kite-site", tags: ["developer", "reviewer"], runs });
+/** A row of the Tasks list. `on` is when it has this status; without it the row never moves. */
+interface Row {
+  title: string;
+  project?: string;
+  tag?: string;
+  /** Runs as the app counts them: a running one in blue, in the steps it runs, and finished ones in green. */
+  live?: string;
+  done?: number;
+  on?: string;
+  hit?: string;
+  /** The steps in which the row is being dragged away. */
+  dragged?: string;
+  desktopOnly?: boolean;
+}
+/** Groups in the app's order. A status with no task has no group, so some come and go. */
+const groups: {
+  labels: { on?: string; text: string }[];
+  on?: string;
+  counts: { on?: string; value: number }[];
+  rows: Row[];
+}[] = [
+  {
+    labels: [{ text: "Needs You" }],
+    on: "0-15",
+    counts: [{ value: 2 }],
+    rows: [
+      { title: ICONS_TASK, tag: "design", done: 1, hit: "review-1" },
+      { title: LIMITS_TASK, tag: "design", done: 1, hit: "review-2" },
+    ],
+  },
+  {
+    // The worker takes the task at once: the group on top of the list changes from one to the other.
+    labels: [
+      { on: "0-16", text: "To Do" },
+      { on: "17-", text: "In Progress" },
+    ],
+    on: "16-",
+    counts: [{ value: 1 }],
+    rows: [{ title: ICONS_TASK, tag: "dev", live: "17-", done: 1 }],
+  },
+  {
+    labels: [{ text: "Queued" }],
+    counts: [
+      { on: "0-15", value: 2 },
+      { on: "16-", value: 5 },
+    ],
+    rows: [
+      { title: LIMITS_TASK, tag: "dev", done: 1, on: "16-" },
+      { title: IDEAS[0]!, tag: "dev", on: "16-" },
+      { title: IDEAS[1]!, tag: "dev", on: "16-" },
+      { title: "Add offline cache for recent searches", tag: "dev" },
+      { title: "Draft release notes for Kite 1.4", project: "kite-site", tag: "copy", desktopOnly: true },
+    ],
+  },
+  {
+    labels: [{ text: "Idea" }],
+    counts: [
+      { on: "0-15", value: 4 },
+      { on: "16-", value: 2 },
+    ],
+    rows: [
+      { title: IDEAS[0]!, on: "0-15", hit: "idea-1", dragged: "12" },
+      { title: IDEAS[1]!, on: "0-15", hit: "idea-2", dragged: "14" },
+      { title: "Quick-capture menu bar shortcut" },
+      { title: "Custom keyboard remapping" },
+    ],
+  },
+];
 
 /** Under a message on the phone. The desktop app shows these on hover only. */
 const userMeta = (time: string) => `<div class="meta is-user"><span>${time}</span>${svg("copy")}</div>`;
 const agentMeta = (time: string) =>
   `<div class="meta">${svg("copy")}${svg("share")}${svg("fork")}<span>${time}</span></div>`;
-const worked = (seconds: number) => `<p class="worked"><span class="on">Worked for ${seconds}s${svg("chevronRight")}</span></p>`;
+const worked = (seconds: number) =>
+  `<p class="worked"><span class="on">Worked for ${seconds}s${svg("chevronRight")}</span></p>`;
 ---
 
 <div class="demo" data-app-demo data-step={STATIC_STEP}>
   <div
     class="win"
     role="img"
-    aria-label={`Up.computer. In a chat, a bot turns a request into the task "${TASK}". In the Tasks list the task moves from To Do to In Progress, In Review, To Verify and Done.`}
+    aria-label="Up.computer. The Tasks list shows two tasks that need an answer. The first is approved, the second gets a comment, and two ideas join them in the message to a bot. The bot queues the tasks and a worker starts on the first."
   >
-    <div class="win-inner" aria-hidden="true">
+    <div class="win-inner" aria-hidden="true" data-window>
       <aside class="side">
         <div class="lights"><i></i><i></i><i></i></div>
         <div class="side-scroll">
@@ -158,29 +260,23 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
           <div class="row only-full"><Fragment set:html={svg("planner")} /><span>Planner</span></div>
           <div class="row">
             <Fragment set:html={svg("tasks")} /><span>Tasks</span>
-            <b class="count is-live"><i {...timed(0, 4)}>2</i><i {...timed(4, 6)}>3</i><i {...timed(6)}>2</i></b>
+            <b class="count"><i {...on("17-")}>1</i></b>
           </div>
+          <div class="row only-full"><Fragment set:html={svg("artifacts")} /><span>Artifacts</span></div>
           <div class="row only-compact"><Fragment set:html={svg("newThread")} /></div>
           <div class="side-label only-full"><span>Projects</span><Fragment set:html={svg("chevron")} /></div>
           <div class="row is-active only-full"><Fragment set:html={svg("grid", "ico is-filled")} /><span>All projects</span></div>
-          <div class="row only-full"><Fragment set:html={project("kite")} /><span>Kite</span></div>
-          <div class="row only-full"><Fragment set:html={project("kite-site")} /><span>Kite Site</span></div>
+          <div class="row only-full"><Fragment set:html={tile("kite")} /><span>Kite</span></div>
+          <div class="row only-full"><Fragment set:html={tile("kite-site")} /><span>Kite Site</span></div>
           <div class="row only-full"><Fragment set:html={svg("more")} /><span>More</span></div>
           <div class="side-label"><span>Bots</span><Fragment set:html={svg("chevron")} /></div>
           {sideBots.map((item, index) => (
             <div class:list={["row is-bot", { "is-active": item.active, "only-compact": item.compact }]}>
-              <Fragment set:html={bot(item.shape, item.color, `side-${index}`, item.active ? laptop(2, 3) + laptop(8, 9) : "")} />
+              <Fragment set:html={bot(item.shape, item.color, `side-${index}`, item.active ? laptop("16") : "")} />
               <span>{item.name}</span>
-              {item.active && (
-                <b class="count is-badge">
-                  <i {...timed(4, 6)} data-tone="live">1</i>
-                  <i {...timed(6)} data-tone="done">2</i>
-                </b>
-              )}
+              {item.active && <b class="count is-badge"><i {...on("17-")}>1</i></b>}
             </div>
           ))}
-          <div class="side-label only-full"><span>Pinned</span><Fragment set:html={svg("chevron")} /></div>
-          <div class="row only-full"><Fragment set:html={project("lisbon")} /><span>Lisbon weekend</span><small>2d</small></div>
         </div>
         <div class="side-foot">
           <Fragment set:html={svg("settings")} />
@@ -194,72 +290,57 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
         <div class="msgs">
           <div class="msgs-inner">
             <!-- Earlier today, so the chat never starts empty. -->
-            <p class="bubble">Plan Kite 1.4. Keep it small.</p>
-            <Fragment set:html={userMeta("9:12 AM") + worked(14)} />
+            <p class="bubble">Morning. What did the team finish for Kite 1.4?</p>
+            <Fragment set:html={userMeta("9:12 AM") + worked(9)} />
             <div class="agent">
-              <p>Four tasks, one for each change:</p>
+              <p>Six tasks went through Developer and Reviewer and are <strong>Done</strong>:</p>
               <ul>
+                <li>Fix sync conflict banner flicker</li>
                 <li>Keyboard navigation in search</li>
-                <li>Empty state for search</li>
                 <li>Speed up cold start</li>
-                <li>Changelog page</li>
+                <li>Remember window size per display</li>
+                <li>Fix date parsing for "next Friday"</li>
+                <li>Empty state for search</li>
               </ul>
-              <p>Each one comes back to you in <strong>To Verify</strong>.</p>
+              <p>Two more wait for you in <strong>To Verify</strong>.</p>
             </div>
             <Fragment set:html={agentMeta("9:12 AM")} />
-            <p class="bubble">How is it going?</p>
-            <Fragment set:html={userMeta("9:36 AM") + worked(3)} />
-            <p class="agent">Keyboard navigation is done. The empty state is in review and cold start is in progress. The changelog page waits for you in <strong>To Verify</strong>.</p>
-            <Fragment set:html={agentMeta("9:36 AM")} />
+            <p class="bubble">What needs me today?</p>
+            <Fragment set:html={userMeta("9:38 AM") + worked(4)} />
+            <p class="agent">Two iOS screens are ready in <strong>Needs You</strong>: Tasks and Limits. Open either one and tell me what to ship.</p>
+            <Fragment set:html={agentMeta("9:38 AM")} />
 
-            <div {...timed(1)} data-m>
+            <div {...on("16-")} data-m>
               <div>
-                <p class="bubble">The download button wraps on small phones. Can you fix it?</p>
-                <Fragment set:html={userMeta(TIME)} />
+                <div class="bubble">
+                  <div class="only-desktop">
+                    <p class="card"><b>Task: {ICONS_TASK}</b><span>…Options <mark>Project favicons instead of initials. Every project scans at a glance.</mark></span></p>
+                    <p>ok</p>
+                    <p class="card"><b>Task: {LIMITS_TASK}</b><span>…Accent bars. Use <mark>{PHRASE}</mark>. Pace mark…</span></p>
+                    <p>{APPROVAL}</p>
+                    {IDEAS.map((idea) => <p class="card"><b>Task: {idea}</b></p>)}
+                    <p>{REQUEST}</p>
+                  </div>
+                  <p class="only-phone">{PHONE_DRAFT.map((part) => part.text).join("")}</p>
+                </div>
+                <Fragment set:html={userMeta("9:41 AM")} />
               </div>
             </div>
-            <div {...timed(2)} data-m>
+            <div {...on("16-")} data-m>
               <div>
                 <p class="worked">
-                  <span {...timed(2, 3)}>Working for <i data-seconds>1</i>s</span>
-                  <span {...timed(3)}>Worked for 6s<Fragment set:html={svg("chevronRight")} /></span>
+                  <span {...on("16")}>Working for <i data-seconds>1</i>s</span>
+                  <span {...on("17-")}>Worked for 4s<Fragment set:html={svg("chevronRight")} /></span>
                 </p>
               </div>
             </div>
-            <div {...timed(2, 3)} data-m>
-              <div><p class="tool"><Fragment set:html={svg("wrench")} />Task create</p></div>
+            <div {...on("16")} data-m>
+              <div><p class="tool"><Fragment set:html={svg("wrench")} />Task update</p></div>
             </div>
-            <div {...timed(3)} data-m>
+            <div {...on("17-")} data-m>
               <div>
-                <p class="agent">I opened the page at 360px and saw it wrap. I created a task for the Developer. The Reviewer checks the pull request after.</p>
-                <Fragment set:html={agentMeta(TIME)} />
-              </div>
-            </div>
-            <div {...timed(6)} data-m>
-              <div>
-                <p class="note"><Fragment set:html={svg("bot")} /><span>2 task runs finished: {TASK}</span></p>
-                <p class="agent">Developer finished <strong>{TASK}</strong>. The review passed. Status: To Verify.</p>
-                <Fragment set:html={agentMeta(TIME)} />
-              </div>
-            </div>
-            <div {...timed(8)} data-m>
-              <div>
-                <p class="bubble">Looks good.</p>
-                <Fragment set:html={userMeta(TIME)} />
-              </div>
-            </div>
-            <div {...timed(8)} data-m>
-              <div>
-                <p class="worked">
-                  <span {...timed(8, 9)}>Working for <i data-seconds>1</i>s</span>
-                  <span {...timed(9)}>Worked for 2s<Fragment set:html={svg("chevronRight")} /></span>
-                </p>
-              </div>
-            </div>
-            <div {...timed(9)} data-m>
-              <div>
-                <p class="agent">Marked as Done. Before and after screenshots are in the task.</p>
-                <Fragment set:html={agentMeta(TIME)} />
+                <p class="agent">On it. The Developer is building <strong>iOS Tasks</strong> now. Limits and both ideas are queued next.</p>
+                <Fragment set:html={agentMeta("9:41 AM")} />
               </div>
             </div>
           </div>
@@ -273,75 +354,196 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
           <i class="glass"><Fragment set:html={svg("more")} /></i>
         </div>
 
-        <!-- One row; a message of two lines opens it, with the model in the row below. -->
+        <!-- One row; what takes more opens it, with the model in the row below. -->
         <div class="composer">
-          <div class="composer-box">
+          <div class="composer-box" data-hit="composer">
             <p class="composer-text">
-              <span {...timed(0, 1)} data-typed>The download button wraps on small phones. Can you fix it?</span>
-              <span {...timed(7, 8)} data-typed>Looks good.</span>
+              {[
+                { steps: "4-15", text: "ok" },
+                { steps: "9", text: PHRASE },
+                { steps: "10-15", text: APPROVAL },
+                { steps: "13-15", text: IDEAS[0] },
+                { steps: "15", text: IDEAS[1] },
+              ].map((chip) => (
+                <span {...on(chip.steps)} data-chip><Fragment set:html={svg("quote")} /><span>{chip.text}</span><Fragment set:html={svg("pencil")} /></span>
+              ))}
+              <span {...on("15")} data-typed="desktop">{REQUEST}</span>
+              {PHONE_DRAFT.map((part) => <span {...on(part.on)} data-typed="phone">{part.text}</span>)}
               <span class="placeholder only-desktop">Ask for follow-up changes or attach images</span>
               <span class="placeholder only-phone">Ask Lead Engineer</span>
             </p>
             <div class="composer-bar">
               <i class="attach"><Fragment set:html={svg("paperclip")} /></i>
-              <span class="model"><span>Opus 5.6</span><span>Medium</span><Fragment set:html={svg("more")} /></span>
+              <span class="model"><span>Claude · Opus 5.6 Medium</span><Fragment set:html={svg("lockOpen")} /></span>
               <Fragment set:html={svg("mic", "ico mic")} />
-              <i class="send"><Fragment set:html={svg("arrowUp")} /></i>
+              <i class="send" data-hit="send"><Fragment set:html={svg("arrowUp")} /></i>
             </div>
           </div>
         </div>
         <div class="phone-tabs">
-          <i class="is-chat"><Fragment set:html={svg("message")} /></i>
-          <i class="is-tasks"><Fragment set:html={svg("checklist")} /></i>
-          <i><Fragment set:html={svg("plus")} /></i>
+          <div>
+            <i {...on("0,15-17")} data-hit="phone-chat"><Fragment set:html={svg("message")} /></i>
+            <i {...on("1,5,11-14,18")} data-hit="phone-tasks"><Fragment set:html={svg("checklist")} /></i>
+            {pages.map((page) => (
+              <div {...on(`${Number.parseInt(page.on, 10)}-`)} data-opened={page.key}>
+                <i {...on(page.on)}><Fragment set:html={svg("task")} /><span>{page.title}</span></i>
+              </div>
+            ))}
+            <i><Fragment set:html={svg("plus")} /></i>
+          </div>
         </div>
       </section>
 
       <aside class="panel">
         <header class="panel-head">
-          <span class="tab"><Fragment set:html={svg("bot")} />Tasks</span>
-          <Fragment set:html={svg("plus", "ico add")} />
+          <div class="tabs">
+            <div class="tabs-row">
+              <span {...on("0")} data-tab><Fragment set:html={svg("planner")} />Planner</span>
+              <span {...on("1,5,11-")} data-tab data-hit="tab-tasks"><Fragment set:html={svg("bot")} />Tasks</span>
+              {pages.map((page) => (
+                <span {...on(page.on)} data-tab data-task-tab>
+                  <i data-hit={`close-${page.key}`}><Fragment set:html={svg("task") + svg("close")} /></i>
+                  <span>{page.title}</span>
+                </span>
+              ))}
+              <Fragment set:html={svg("plus")} />
+            </div>
+          </div>
+          <span class="tabs-scroll"><Fragment set:html={svg("chevronLeft") + svg("chevronRight")} /></span>
           <Fragment set:html={svg("expand", "ico expand")} />
           <i class="is-on"><Fragment set:html={svg("panelRight")} /></i>
         </header>
-        <div class="groups">
-          {groups.map((group) => {
-            const isOn = shown(group.from, group.until);
-            const head = (
-              <div class="group-head">
-                <span>{group.label}<Fragment set:html={svg("chevron")} /></span>
-                <small class="group-count" data-count={group.other && 1}>{(group.other ? 1 : 0) + (isOn || !group.other ? 1 : 0)}</small>
-                <em class="open-all">Open all</em>
-              </div>
-            );
-            return group.other ? (
-              <div class="group" data-group>
-                {head}
-                <div {...timed(group.from, group.until)} data-slot>
-                  <div><div class="task is-story" set:html={storyRow(group.runs)} /></div>
+
+        <div class="views">
+          <div {...on("0")} data-view="planner">
+            <div class="week">
+              <strong><i data-date="0 month">{plan[0]!.month}</i> <span data-date="0 year">{plan[0]!.year}</span></strong>
+              <i class="btn"><Fragment set:html={svg("weekBack")} /></i>
+              <i class="btn"><Fragment set:html={svg("chevronLeft")} /></i>
+              <i class="btn is-text">Today</i>
+              <i class="btn"><Fragment set:html={svg("chevronRight")} /></i>
+              <i class="btn"><Fragment set:html={svg("weekForward")} /></i>
+              <i class="btn"><Fragment set:html={svg("more")} /></i>
+            </div>
+            <div class="days">
+              {plan.map((item, index) => (
+                <div class="day">
+                  <p class="day-head"><i data-date={`${index} name`}>{item.name}</i> <b class:list={{ "is-today": index === 0 }} data-date={`${index} number`}>{item.number}</b><Fragment set:html={svg("more")} /></p>
+                  {item.entries.map((entry) => (
+                    <p class="entry" data-tone={entry.tone}><span>{entry.title}</span><Fragment set:html={svg("open") + svg("more")} /></p>
+                  ))}
                 </div>
-                <div class="task" set:html={taskRow(group.other)} />
-              </div>
-            ) : (
-              <div {...timed(group.from, group.until)} data-slot>
+              ))}
+            </div>
+            <div class="own-head">
+              <i class="split"></i>
+              <span class="switch"><b>Tasks</b><span>Routines</span></span>
+              <i class="btn"><Fragment set:html={svg("plus")} /></i>
+              <i class="btn"><Fragment set:html={svg("more")} /></i>
+            </div>
+            {ownTasks.map((task) => (
+              <div class="own">
+                <p>{task.title}</p>
                 <div>
-                  <div class="group">
-                    {head}
-                    <div class="task is-story" set:html={storyRow(group.runs)} />
-                  </div>
+                  <i class="btn is-text"><Fragment set:html={tile(task.icon)} />{task.project}<Fragment set:html={svg("chevron")} /></i>
+                  <i class="btn"><Fragment set:html={svg("complete")} /></i>
+                  <i class="btn"><Fragment set:html={svg("archive")} /></i>
+                  <i class="btn"><Fragment set:html={svg("listPlus")} /></i>
+                  <i class="btn is-text"><Fragment set:html={svg("calendar")} />0/1</i>
+                  <i class="btn"><Fragment set:html={svg("expand")} /></i>
+                  <i class="btn"><Fragment set:html={svg("more")} /></i>
                 </div>
               </div>
-            );
-          })}
-        </div>
-        <div class="floating">
-          <i class="glass"><Fragment set:html={svg("filter")} /></i>
-          <i class="glass"><Fragment set:html={svg("plus")} /></i>
-        </div>
-        <div class="phone-head">
-          <strong>Tasks</strong>
-          <i class="glass"><Fragment set:html={svg("plus")} /></i>
-          <i class="glass"><Fragment set:html={svg("sliders")} /></i>
+            ))}
+          </div>
+
+          <div {...on("1,5,11-")} data-view="tasks">
+            <div class="groups"><div>
+              {groups.map((group) => {
+                const list = (
+                  <div class="group">
+                    <div class="group-head">
+                      <span>{group.labels.map((label) => <i {...on(label.on ?? "0-")}>{label.text}</i>)}<Fragment set:html={svg("chevron")} /></span>
+                      <small class="group-count">{group.counts.map((count) => <i {...on(count.on ?? "0-")}>{count.value}</i>)}</small>
+                      <em class="open-all">Open all</em>
+                    </div>
+                    {group.rows.map((row) => {
+                      const moved = row.on ?? group.on;
+                      const task = (
+                        <div
+                          class:list={["task", { "is-new": moved && !moved.startsWith("0"), "is-started": row.live, "only-desktop": row.desktopOnly }]}
+                          data-hit={row.hit}
+                          data-dragged={row.dragged}
+                        >
+                          <Fragment set:html={tile(row.project ?? "kite")} />
+                          <div class="task-main">
+                            <div class="task-title">{row.title}</div>
+                            {row.tag && <p class="task-tags"><span>{row.tag}</span></p>}
+                          </div>
+                          {(row.live || row.done) && (
+                            <span class="runs">
+                              {row.live && <b {...on(row.live)} data-live>1</b>}
+                              {row.done && <b class="is-done">{row.done}</b>}
+                            </span>
+                          )}
+                          {row.dragged && <span {...on(row.dragged)} data-status>Idea<Fragment set:html={svg("chevron")} /></span>}
+                        </div>
+                      );
+                      return row.on ? <div {...on(row.on)} data-slot><div>{task}</div></div> : task;
+                    })}
+                  </div>
+                );
+                return group.on ? <div {...on(group.on)} data-slot><div>{list}</div></div> : list;
+              })}
+            </div></div>
+            <div class="floating">
+              <i class="glass"><Fragment set:html={svg("filter")} /></i>
+              <i class="glass"><Fragment set:html={svg("plus")} /></i>
+            </div>
+            <div class="phone-head">
+              <strong>Tasks</strong>
+              <i class="glass"><Fragment set:html={svg("plus")} /></i>
+              <i class="glass"><Fragment set:html={svg("sliders")} /></i>
+            </div>
+          </div>
+
+          {pages.map((page) => (
+            <div {...on(page.on)} data-view="task">
+              <div class="phone-head"><strong>Task</strong></div>
+              <h4>{page.title}</h4>
+              <p class="fold">Description<Fragment set:html={svg("chevronRight")} /><em class="open-all">Edit</em></p>
+              <p class="fold">Output<Fragment set:html={svg("chevron")} /></p>
+              <div class="output">
+                <p><strong>Designer:</strong> {page.lead}</p>
+                <img src={`/demo/${page.image}.webp`} alt="" width="282" height="176" loading="lazy" decoding="async" />
+                <h5>Options</h5>
+                <ul>
+                  {page.options.map((option, index) => (
+                    <li>
+                      <strong>{option.name}</strong> {option.text}{option.phrase && (
+                        <Fragment><span {...on("7-9")} data-phrase data-hit="phrase">{option.phrase}</span><span class="anchor"><span {...on("9")} data-comment>
+                          <span class="comment-text"><span {...on("9")} data-typed="desktop">{APPROVAL}</span></span>
+                          <span class="comment-bar">
+                            <Fragment set:html={svg("mic")} />
+                            <span>Cancel</span>
+                            <b data-hit="save">Save<Fragment set:html={svg("sent")} /></b>
+                            <span class="is-outline">Send<i>⌘</i><Fragment set:html={svg("sent")} /></span>
+                          </span>
+                        </span></span>.<span {...on("8")} data-cite data-hit="cite"><Fragment set:html={svg("quote")} />Cite</span></Fragment>
+                      )}
+                      {page.key === 1 && index === 0 && (
+                        <span {...on("3-4")} data-quote data-hit="quote"><Fragment set:html={svg("quote")} /><em {...on("3")}>Reply "ok" in chat</em></span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <p class="fold">Details<Fragment set:html={svg("chevron")} /></p>
+              <p class="detail"><span>Status</span>Needs You</p>
+              <p class="detail"><span>Project</span><Fragment set:html={tile("kite")} />Kite</p>
+              <p class="detail"><span>Tags</span><b>design<Fragment set:html={svg("close")} /></b><Fragment set:html={svg("plus")} /></p>
+            </div>
+          ))}
         </div>
       </aside>
 
@@ -354,13 +556,30 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
           <rect x="50.5" y="1" width="23" height="12" rx="3.8" /><rect x="75" y="5" width="1.6" height="4.2" rx=".8" opacity=".4" />
         </svg>
       </div>
+
+      <i class="start" data-hit="start"></i>
+      <div class="pointer" data-pointer>
+        {IDEAS.map((idea, index) => (
+          <div {...on(index === 0 ? "12" : "14")} data-ghost><Fragment set:html={tile("kite")} />{idea}</div>
+        ))}
+        <svg class="arrow" viewBox="0 0 24 24"><path d="M5.2 2.6v16.2l3.9-3.7 2.5 5.9 3-1.3-2.5-5.8h5.4Z" /></svg>
+        <svg class="beam" viewBox="0 0 24 24"><path d="M8.5 3.5c2 0 3.5.6 3.5 2.2v12.6c0 1.6-1.5 2.2-3.5 2.2M15.5 3.5c-2 0-3.5.6-3.5 2.2M15.5 20.5c-2 0-3.5-.6-3.5-2.2" /></svg>
+        <i></i>
+      </div>
     </div>
   </div>
 
-  <button type="button" class="toggle" data-demo-toggle aria-label="Pause the demo" hidden>
-    <span data-icon="pause"><Fragment set:html={svg("pause")} /></span>
-    <span data-icon="play"><Fragment set:html={svg("play")} /></span>
-  </button>
+  <div class="controls" data-demo-controls hidden>
+    <button type="button" class="toggle" data-demo-toggle aria-label="Pause the demo">
+      <span data-icon="pause"><Fragment set:html={svg("pause")} /></span>
+      <span data-icon="play"><Fragment set:html={svg("play")} /></span>
+    </button>
+    <div class="chapters" role="group" aria-label="Parts of the demo">
+      {CHAPTERS.map((chapter) => (
+        <button type="button" data-chapter aria-label={`${chapter.label}: ${chapter.hint}`} title={`${chapter.label}: ${chapter.hint}`}></button>
+      ))}
+    </div>
+  </div>
 </div>
 
 <script src="../../scripts/app-demo.ts"></script>
@@ -378,6 +597,8 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
     --live: #0084d1;
     --ok: #009966;
     --stop: #fc424b;
+    --accent: #1d4ed8;
+    --quote: #2966c4;
     --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
     position: relative;
@@ -411,13 +632,14 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
     text-align: left;
   }
 
-  .demo :is(p, ul) {
+  .demo :is(p, ul, h4, h5) {
     margin: 0;
     padding: 0;
   }
 
   .demo :is(i, em, small, b) {
     font-style: normal;
+    font-weight: inherit;
   }
 
   .demo .ico {
@@ -531,11 +753,6 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
     color: rgba(0, 0, 0, 0.2);
   }
 
-  .demo .row small {
-    font-size: 14px;
-    color: var(--side-label);
-  }
-
   .demo .row.is-active {
     background: rgba(0, 0, 0, 0.06);
     color: rgba(0, 0, 0, 0.88);
@@ -575,10 +792,6 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
     opacity: 0;
     color: #339dda;
     transition: opacity 0.3s ease;
-  }
-
-  .demo .count i[data-tone="done"] {
-    color: #30aa82;
   }
 
   .demo .count i.on {
@@ -627,6 +840,9 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
   }
 
   .demo .chat-head {
+    border-radius: 4px;
+    background: #fdfdfd;
+    box-shadow: 0 0 6px 8px #fdfdfd;
     position: absolute;
     top: 18px;
     right: 18px;
@@ -676,22 +892,28 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
   }
 
   /* What leaves goes at once, so it never shows under what takes its place. */
-  .demo [data-until]:is([data-m], [data-slot]):not(.on) {
+  .demo :is([data-m], [data-slot]):not(.on) {
     transition:
       grid-template-rows 0.45s var(--ease),
       opacity 0.12s ease;
   }
 
-  .demo.is-resetting :is([data-m], [data-slot]) {
-    transition: none;
+  .demo .groups [data-slot] {
+    transition:
+      grid-template-rows 0.45s var(--ease),
+      opacity 0.3s ease;
   }
 
-  .demo .msgs-inner,
-  .demo .groups {
+  /* The start of a loop: all of it is set at once, behind a short fade. */
+  .demo.is-resetting :is([data-on], .tabs-row, .phone-tabs > div) {
+    transition: none !important;
+  }
+
+  .demo :is(.msgs-inner, .views, .composer-text) {
     transition: opacity 0.35s ease;
   }
 
-  .demo.is-resetting :is(.msgs-inner, .groups) {
+  .demo.is-resetting :is(.msgs-inner, .views, .composer-text) {
     opacity: 0;
   }
 
@@ -702,6 +924,54 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
     padding: 12px;
     border-radius: 16px;
     background: var(--fill);
+  }
+
+  /* What a message answers: the task, and the line that was quoted from it. */
+  .demo .card {
+    margin: 10px 0;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.07);
+    color: var(--ink-2);
+  }
+
+  .demo .card:first-child {
+    margin-top: 0;
+  }
+
+  .demo .card:not(:has(span)) + :not(.card),
+  .demo .card + .card {
+    margin-top: 10px;
+  }
+
+  .demo .card + p:not(.card) {
+    margin-top: 6px;
+  }
+
+  .demo .card b {
+    display: block;
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    color: rgba(39, 39, 42, 0.8);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .demo .card span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .demo .card mark {
+    padding: 0 2px;
+    border-radius: 2px;
+    background: rgba(39, 39, 42, 0.1);
+    color: var(--ink);
   }
 
   .demo .worked {
@@ -751,38 +1021,24 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
     color: var(--ink);
   }
 
-  .demo :is(.tool, .note) {
+  .demo .tool {
     display: flex;
     align-items: center;
     gap: 9px;
     height: 28px;
+    margin-bottom: 48px;
     padding: 0 7px;
     color: rgba(39, 39, 42, 0.8);
   }
 
-  .demo .tool {
-    margin-bottom: 48px;
-  }
-
-  .demo .note {
-    margin-bottom: 10px;
-  }
-
-  .demo .note span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .demo :is(.tool, .note) .ico {
+  .demo .tool .ico {
     color: var(--ink-2);
   }
 
-  /* The bot chat's composer. --one and --two are its heights with one line and two. */
+  /* The bot chat's composer: one row, or the text over the controls. */
   .demo .composer {
     flex: none;
     padding: 0 13px 17px;
-    --speed: 0.28s;
   }
 
   .demo .composer-box {
@@ -792,37 +1048,30 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
     background: #fff;
     box-shadow: 0 4px 14px rgba(9, 9, 9, 0.035);
     color: var(--ink-2);
+    overflow: hidden;
+    transition: border-color 0.15s ease;
+  }
+
+  /* A task is dragged over it. */
+  .demo:is([data-step="12"], [data-step="14"]) .composer-box {
+    border-color: #4f7be0;
+    transition-delay: 0.45s;
   }
 
   .demo .composer-text {
-    display: grid;
     min-height: 48px;
-    padding: 13px 84px 13px 45px;
-    line-height: 22px;
+    padding: 12.5px 84px 12.5px 45px;
+    line-height: 23px;
     color: var(--ink);
-    transition:
-      min-height var(--speed) var(--ease),
-      padding var(--speed) var(--ease);
   }
 
-  .demo .composer-text span {
-    grid-area: 1 / 1;
-    min-width: 0;
+  .demo .placeholder.only-desktop {
+    display: block;
   }
 
-  .demo .composer-text [data-typed]:not(.on) {
+  .demo .composer-text > :not(.on, .placeholder),
+  .demo .composer-text:has(> .on) .placeholder {
     display: none;
-  }
-
-  /* The text cursor. */
-  .demo .composer-text [data-typed].on::after {
-    content: "";
-    display: inline-block;
-    width: 1px;
-    height: 17px;
-    margin: 0 -1px 0 1px;
-    vertical-align: -3px;
-    background: var(--ink);
   }
 
   .demo .placeholder {
@@ -832,8 +1081,59 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
     color: #cdcdd1;
   }
 
-  .demo .composer-text [data-typed].on ~ .placeholder {
-    display: none;
+  /* A quote in the message: its text, or the comment on it. */
+  .demo [data-chip] {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    max-width: 100%;
+    margin-right: 4px;
+    vertical-align: top;
+    border-radius: 4px;
+    color: var(--quote);
+    font-weight: 500;
+  }
+
+  .demo [data-chip] > span {
+    max-width: 230px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .demo [data-chip] .ico {
+    width: 14px;
+    height: 14px;
+  }
+
+  .demo [data-chip] .ico:last-child {
+    margin-left: 2px;
+  }
+
+  .demo.is-live [data-chip].on {
+    animation: demo-chip 0.9s ease-out;
+  }
+
+  @keyframes demo-chip {
+    from {
+      background: rgba(41, 102, 196, 0.2);
+      box-shadow: 0 0 0 3px rgba(41, 102, 196, 0.2);
+    }
+  }
+
+  /* What is not typed yet keeps its place, so the lines never move. */
+  .demo .rest {
+    color: transparent;
+  }
+
+  .demo .is-typing .rest::before {
+    content: "";
+    display: inline-block;
+    width: 1px;
+    height: 17px;
+    margin-right: -1px;
+    vertical-align: -3px;
+    background: var(--ink);
   }
 
   .demo .composer-bar {
@@ -844,27 +1144,22 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
     display: flex;
     align-items: center;
     height: 32px;
-    pointer-events: none;
   }
 
   .demo .model {
     display: flex;
     align-items: center;
-    gap: 12px;
     margin-left: 10px;
-    padding-left: 10px;
-    border-left: 1px solid var(--rule);
     line-height: 16px;
-    color: var(--ink);
+    white-space: nowrap;
     opacity: 0;
     transition: opacity 0.12s ease;
   }
 
-  .demo .model .ico {
+  .demo .model > * {
     box-sizing: content-box;
-    padding-left: 10px;
-    border-left: 1px solid var(--rule);
-    color: var(--ink-2);
+    padding: 0 10px;
+    border-left: 1px solid rgba(39, 39, 42, 0.2);
   }
 
   .demo .mic {
@@ -889,15 +1184,15 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
     stroke-width: 2.2;
   }
 
-  .demo .composer-box:has([data-typed].on) .send {
+  .demo .composer-text:has(> .on) + .composer-bar .send {
     background: #222;
   }
 
-  .demo:is([data-step="2"], [data-step="8"]) .send {
+  .demo[data-step="16"] .send {
     background: var(--stop);
   }
 
-  .demo:is([data-step="2"], [data-step="8"]) .send::after {
+  .demo[data-step="16"] .send::after {
     content: "";
     width: 9px;
     height: 9px;
@@ -905,24 +1200,29 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
     background: #fff;
   }
 
-  .demo:is([data-step="2"], [data-step="8"]) .send .ico {
+  .demo[data-step="16"] .send .ico {
     display: none;
   }
 
-  /* The first message takes two lines: the text goes over the controls. */
-  .demo[data-step="0"] .composer-text {
-    min-height: 108px;
-    padding: 16px 17px 48px;
+  @media (min-width: 761px) {
+    .demo [data-typed="phone"] {
+      display: none;
+    }
+
+    .demo .composer-text:has(> [data-chip].on ~ [data-chip].on) {
+      padding: 15px 15px 47px;
+    }
+
+    .demo .composer-text:has(> [data-chip].on ~ [data-chip].on) + .composer-bar .model {
+      opacity: 1;
+      transition: opacity 0.2s ease 0.12s;
+    }
   }
 
-  .demo[data-step="0"] .model {
-    opacity: 1;
-    transition: opacity 0.2s ease 0.12s;
-  }
-
-  /* Tasks panel */
+  /* The side panel, over the chat: the comment box reaches into it. */
   .demo .panel {
     position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -935,30 +1235,98 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
     align-items: center;
     height: 52px;
     flex: none;
-    padding: 0 12px 0 8px;
+    padding: 0 12px 0 0;
   }
 
-  .demo .tab {
+  .demo .tabs {
+    flex: 1;
+    min-width: 0;
+    padding: 0 8px;
+    overflow: hidden;
+  }
+
+  .demo .tabs-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: max-content;
+    transition: transform 0.2s ease;
+  }
+
+  .demo .tabs-row > .ico {
+    margin-left: 8px;
+    color: var(--ink-2);
+  }
+
+  .demo [data-tab] {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     height: 32px;
     padding: 0 10px 0 8px;
     border-radius: 8px;
-    background: var(--fill);
-  }
-
-  .demo .panel-head .add {
-    margin: 0 auto 0 12px;
     color: var(--ink-2);
   }
 
+  .demo [data-tab].is-over {
+    background: rgba(39, 39, 42, 0.04);
+  }
+
+  .demo [data-tab].on {
+    background: var(--fill);
+    color: var(--ink);
+  }
+
+  /* A task opens in a tab of its own; the row scrolls to it. */
+  .demo [data-tab][data-task-tab] {
+    width: 192px;
+  }
+
+  .demo [data-task-tab]:not(.on) {
+    display: none;
+  }
+
+  .demo [data-task-tab] > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .demo [data-task-tab] .ico + .ico,
+  .demo [data-task-tab] .is-over .ico:first-child {
+    display: none;
+  }
+
+  .demo [data-task-tab] .is-over .ico + .ico {
+    display: block;
+  }
+
+  .demo .tabs:has([data-task-tab].on) {
+    -webkit-mask-image: linear-gradient(to right, transparent 4px, #000 28px calc(100% - 28px), transparent calc(100% - 4px));
+    mask-image: linear-gradient(to right, transparent 4px, #000 28px calc(100% - 28px), transparent calc(100% - 4px));
+  }
+
+  .demo .tabs:has([data-task-tab].on) .tabs-row {
+    transform: translateX(-152px);
+  }
+
+  .demo .tabs-scroll {
+    display: none;
+    gap: 10px;
+    margin-right: 40px;
+    color: rgba(39, 39, 42, 0.8);
+  }
+
+  .demo .tabs:has([data-task-tab].on) + .tabs-scroll {
+    display: flex;
+  }
+
   .demo .panel-head .expand {
-    margin-right: 10px;
+    margin: 0 10px;
     opacity: 0.8;
   }
 
-  .demo .panel-head i {
+  .demo .panel-head > i {
     display: grid;
     place-items: center;
     width: 28px;
@@ -967,11 +1335,535 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
     background: var(--fill);
   }
 
-  .demo .groups {
+  .demo .views {
+    position: relative;
     flex: 1;
     min-height: 0;
+  }
+
+  /* A view fades in over the one before, which stays until it is covered. */
+  .demo [data-view] {
+    position: absolute;
+    inset: 0;
+    background: #fdfdfd;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0s 0.18s,
+      visibility 0s 0.18s;
+  }
+
+  .demo [data-view].on {
+    z-index: 1;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.18s ease;
+  }
+
+  /* Planner */
+  .demo .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 28px;
+    height: 28px;
+    flex: none;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: #fff;
+    color: rgba(39, 39, 42, 0.8);
+  }
+
+  .demo .btn.is-text {
+    gap: 6px;
+    width: auto;
+    padding: 0 9px;
+    color: var(--ink);
+  }
+
+  .demo .btn .ico {
+    width: 14px;
+    height: 14px;
+  }
+
+  .demo .week {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 52px;
+    box-sizing: border-box;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .demo .week strong {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .demo .week strong span {
+    color: var(--ink-2);
+  }
+
+  .demo .days {
+    display: flex;
+    height: 228px;
+    overflow: hidden;
+  }
+
+  .demo .day {
+    box-sizing: border-box;
+    width: 224px;
+    flex: none;
+    padding: 0 6px;
+  }
+
+  .demo .day + .day {
+    border-left: 1px solid var(--rule);
+  }
+
+  .demo .day-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    box-sizing: border-box;
+    height: 33px;
+    margin: 0 -6px 6px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .demo .day-head b {
+    padding: 0 7px;
+    border-radius: 8px;
+    line-height: 16px;
+    color: var(--ink-2);
+  }
+
+  .demo .day-head .is-today {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .demo :is(.day-head, .entry) .ico {
+    display: none;
+  }
+
+  .demo .entry {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: 4px;
+    padding: 6px 8px 6px 16px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--tone) 12%, #fff);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 15px;
+  }
+
+  .demo .entry::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: 4px;
+    border-radius: 2px;
+    background: var(--tone);
+  }
+
+  .demo .entry span {
+    flex: 1;
+  }
+
+  .demo [data-tone="orange"] {
+    --tone: #e17100;
+  }
+
+  .demo [data-tone="pink"] {
+    --tone: #e60076;
+  }
+
+  .demo [data-tone="blue"] {
+    --tone: #155dfc;
+  }
+
+  .demo [data-tone="green"] {
+    --tone: #00a63e;
+  }
+
+  .demo [data-tone="lime"] {
+    --tone: #5ea500;
+  }
+
+  .demo .split {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    width: 48px;
+    height: 20px;
+    margin-left: -24px;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.05),
+      0 1px 4px rgba(0, 0, 0, 0.16);
+  }
+
+  .demo .own-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 52px;
+    box-sizing: border-box;
+    margin-bottom: 14px;
+    padding: 0 20px;
+    border: solid var(--rule);
+    border-width: 1px 0;
+  }
+
+  .demo .switch {
+    display: flex;
+    align-items: center;
+    height: 28px;
+    margin-right: auto;
+    box-sizing: border-box;
+    padding: 2px;
+    border-radius: 9px;
+    background: #e9e9ea;
+    color: var(--ink-2);
+  }
+
+  .demo .switch > * {
+    padding: 0 11px;
+    border-radius: 7px;
+    line-height: 24px;
+  }
+
+  .demo .switch b {
+    background: #fff;
+    color: var(--ink);
+  }
+
+  .demo .own {
+    height: 76px;
+    padding: 6px 22px 0 26px;
+    box-sizing: border-box;
+  }
+
+  .demo .own p {
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .demo .own div {
+    display: flex;
+    gap: 4px;
+    margin: 8px 0 0 -4px;
+  }
+
+  .demo .own .btn {
+    width: 24px;
+    height: 24px;
+  }
+
+  .demo .own .btn.is-text {
+    width: auto;
+    padding: 0 7px;
+  }
+
+  /* A task's page */
+  .demo [data-view="task"] {
+    padding: 11px 20px 0;
+  }
+
+  .demo h4 {
+    padding: 0 8px;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 34px;
+    letter-spacing: -0.01em;
+  }
+
+  .demo .fold {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 32px;
+    padding: 0 8px;
+    color: var(--ink-2);
+  }
+
+  .demo h4 + .fold,
+  .demo .phone-head + h4 + .fold {
+    margin-top: 6px;
+  }
+
+  .demo .output {
+    padding: 8px 28px 8px 12px;
+    line-height: 22px;
+  }
+
+  .demo .output strong {
+    font-weight: 600;
+  }
+
+  .demo .output img {
+    display: block;
+    width: 282px;
+    max-width: 100%;
+    height: auto;
+    margin-top: 11px;
+    border-radius: 8px;
+    box-shadow: 0 0 0 1px var(--rule);
+  }
+
+  .demo h5 {
+    margin: 19px 0 8px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 21px;
+  }
+
+  .demo .output ul {
+    padding-left: 20px;
+    list-style: disc;
+  }
+
+  .demo .output li {
+    position: relative;
+  }
+
+  .demo .output li + li {
+    margin-top: 4px;
+  }
+
+  .demo .detail {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 33px;
+    padding: 0 8px;
+  }
+
+  .demo .detail > span {
+    margin-right: auto;
+    color: var(--ink-2);
+  }
+
+  .demo .detail b {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(39, 39, 42, 0.05);
+  }
+
+  .demo .detail .ico {
+    width: 14px;
+    height: 14px;
+    color: var(--ink-2);
+  }
+
+  /* The button that answers one option in the chat. */
+  .demo [data-quote] {
+    position: absolute;
+    top: 0;
+    right: -22px;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink-2);
+    opacity: 0;
+    transition: opacity 0.12s ease;
+  }
+
+  .demo [data-quote].on {
+    opacity: 1;
+  }
+
+  .demo [data-quote].is-over,
+  .demo[data-step="3"] [data-quote] {
+    background: var(--fill);
+    color: var(--ink);
+  }
+
+  .demo [data-quote] .ico {
+    width: 14px;
+    height: 14px;
+  }
+
+  .demo [data-quote] em {
+    position: absolute;
+    right: -4px;
+    bottom: calc(100% + 5px);
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px var(--rule),
+      0 4px 12px rgba(0, 0, 0, 0.08);
+    font-size: 12px;
+    line-height: 18px;
+    color: var(--ink);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+  }
+
+  .demo [data-quote] em.on {
+    opacity: 1;
+  }
+
+  /* The quoted words: the selection runs over them line by line, with the pointer. */
+  .demo [data-phrase] {
+    padding: 2px 0;
+    background: linear-gradient(#b4d2fb, #b4d2fb) no-repeat 0 0 / 0% 100%;
+  }
+
+  .demo [data-phrase].on {
+    background-size: 100% 100%;
+  }
+
+  .demo.is-live [data-phrase].on {
+    transition: background-size 0.85s linear;
+  }
+
+  .demo [data-cite] {
+    position: absolute;
+    bottom: calc(100% + 5px);
+    left: -24px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px var(--rule),
+      0 8px 20px -6px rgba(0, 0, 0, 0.2);
+    font-weight: 500;
+    visibility: hidden;
+  }
+
+  .demo [data-cite].on {
+    visibility: visible;
+  }
+
+  .demo [data-cite].is-over {
+    background: var(--fill);
+  }
+
+  .demo [data-cite] .ico {
+    color: var(--ink-2);
+  }
+
+  /* The comment box hangs from the end of the quoted words. */
+  .demo .anchor {
+    position: relative;
+  }
+
+  .demo [data-comment] {
+    position: absolute;
+    z-index: 1;
+    top: 26px;
+    right: 0;
+    width: 320px;
+    box-sizing: border-box;
+    padding: 12px 12px 8px 16px;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow:
+      0 0 0 1px var(--rule),
+      0 16px 40px -18px rgba(0, 0, 0, 0.55);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  .demo [data-comment].on {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.14s ease,
+      transform 0.2s var(--ease);
+  }
+
+  .demo .comment-text {
+    display: block;
+    height: 62px;
+  }
+
+  .demo .comment-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 22px;
+    color: var(--ink-2);
+  }
+
+  .demo .comment-bar > span:not(.is-outline) {
+    padding: 0 8px;
+  }
+
+  .demo .comment-bar :is(b, .is-outline) {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 8px;
+    border: 1px solid var(--rule);
+    border-radius: 7px;
+    color: var(--ink);
+  }
+
+  .demo .comment-bar .is-outline .ico {
+    margin-left: -6px;
+  }
+
+  .demo .comment-bar b[data-hit] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: #fff;
+    transition: background-color 0.12s ease;
+  }
+
+  .demo .comment-bar b[data-hit].is-over {
+    background: #1a45bf;
+  }
+
+  .demo .comment-bar .ico {
+    width: 13px;
+    height: 13px;
+  }
+
+  /* Tasks */
+  .demo .groups {
+    height: 100%;
     overflow: hidden;
     padding-top: 8px;
+    box-sizing: border-box;
   }
 
   .demo .group {
@@ -994,14 +1886,29 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
     gap: 4px;
   }
 
+  .demo .group-head span > i:not(.on) {
+    display: none;
+  }
+
   .demo .group-head .ico {
     width: 14px;
     height: 14px;
   }
 
   .demo .group-count {
+    display: grid;
     font-size: 14px;
     font-variant-numeric: tabular-nums;
+  }
+
+  .demo .group-count i {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .demo .group-count i.on {
+    opacity: 1;
   }
 
   /* A task: the project's tile, the title over its tags, the run counts. */
@@ -1012,6 +1919,44 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
     margin: 0 15px 0 14px;
     padding: 12px;
     border-radius: 12px;
+  }
+
+  .demo .task.is-over {
+    background: rgba(39, 39, 42, 0.05);
+  }
+
+  /* What stays in the list while a task is dragged. */
+  .demo .task:has([data-status].on) {
+    background: none;
+  }
+
+  .demo .task:has([data-status].on) > * {
+    opacity: 0.5;
+  }
+
+  .demo .task:has([data-status].on) .task-title {
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+  }
+
+  .demo [data-status] {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    margin: -4px 0;
+    padding: 3px 8px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    color: var(--ink-2);
+  }
+
+  .demo [data-status].on {
+    display: flex;
+  }
+
+  .demo [data-status] .ico {
+    width: 14px;
+    height: 14px;
   }
 
   .demo .task .tile {
@@ -1072,8 +2017,12 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
     font-weight: 500;
   }
 
-  .demo .is-live {
+  .demo [data-live] {
     color: var(--live);
+  }
+
+  .demo [data-live]:not(.on) {
+    display: none;
   }
 
   .demo .runs .is-done {
@@ -1081,14 +2030,25 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
   }
 
   /* A task that lands in a group: it settles from above while a tint fades over it. */
-  .demo.is-live [data-slot].on .is-story {
+  .demo.is-live [data-slot].on .is-new {
     animation:
       demo-arrival 1.6s ease-out,
       demo-settle 0.32s var(--ease);
   }
 
-  .demo.is-resetting .is-story {
+  .demo.is-resetting .is-new {
     animation: none;
+  }
+
+  /* Its worker starts. */
+  .demo.is-live[data-step="17"] [data-slot].on .is-started {
+    animation: demo-started 1.6s ease-out;
+  }
+
+  @keyframes demo-started {
+    from {
+      background: rgba(43, 82, 216, 0.16);
+    }
   }
 
   @keyframes demo-arrival {
@@ -1129,21 +2089,182 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
     height: 18px;
   }
 
-  .demo .toggle {
+  /* The pointer: the system's arrow, and over text its beam. */
+  .demo .start {
     position: absolute;
+    right: 24%;
+    bottom: 24%;
+  }
+
+  .demo .pointer {
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    left: 0;
+    display: none;
+    transition: transform 0s cubic-bezier(0.45, 0.05, 0.2, 1);
+    pointer-events: none;
+  }
+
+  .demo.is-live .pointer {
+    display: block;
+  }
+
+  .demo.is-resetting .pointer {
+    opacity: 0;
+  }
+
+  .demo .pointer svg {
+    position: absolute;
+    display: block;
+    max-width: none;
+    overflow: visible;
+    fill: #000;
+    stroke: #fff;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.35));
+  }
+
+  .demo .pointer .arrow {
+    top: -3px;
+    left: -5px;
+    width: 26px;
+    height: 26px;
+    transform-origin: 20% 10%;
+  }
+
+  .demo .pointer .beam {
+    top: -12px;
+    left: -12px;
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: #27272a;
+    stroke-linecap: round;
+    filter: none;
+  }
+
+  .demo .pointer.is-text .arrow,
+  .demo .pointer:not(.is-text) .beam {
+    display: none;
+  }
+
+  .demo .pointer.is-down .arrow {
+    animation: demo-press 0.32s ease-out;
+  }
+
+  @keyframes demo-press {
+    35% {
+      transform: scale(0.82);
+    }
+  }
+
+  .demo .pointer > i {
+    display: none;
+  }
+
+  /* The task under the pointer while it is dragged. */
+  .demo [data-ghost] {
+    position: absolute;
+    top: -22px;
+    left: -150px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 16px 9px 10px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.07),
+      0 14px 28px -10px rgba(0, 0, 0, 0.32);
+    font-weight: 500;
+    white-space: nowrap;
+    visibility: hidden;
+    opacity: 0;
+    transform: scale(0.96);
+    transition:
+      opacity 0.12s ease,
+      transform 0.12s ease,
+      visibility 0.12s;
+  }
+
+  .demo [data-ghost].on {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+
+  .demo [data-ghost] .tile {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+  }
+
+  /* Pause, and the parts of the story, under the window. */
+  .demo .controls {
+    position: absolute;
+    top: calc(100% + 12px);
     right: 0;
-    bottom: -44px;
+    left: 0;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    color: #1b1b1a;
+  }
+
+  .demo .controls[hidden] {
+    display: none;
+  }
+
+  .demo :is(.toggle, .chapters) {
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  }
+
+  .demo .toggle {
     display: grid;
     place-items: center;
     width: 32px;
     height: 32px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.85);
-    color: #1b1b1a;
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
     transition:
       background-color 0.15s ease,
       transform 0.15s ease;
+  }
+
+  .demo .chapters {
+    display: flex;
+    padding: 0 4px;
+  }
+
+  /* A small dot in a target large enough for a finger. */
+  .demo .chapters button {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 32px;
+    border-radius: 13px;
+  }
+
+  .demo .chapters button::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(27, 27, 26, 0.5);
+    transition:
+      background-color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .demo .chapters button:hover::before {
+    background: #1b1b1a;
+  }
+
+  .demo .chapters button[aria-current]::before {
+    background: #1b1b1a;
+    transform: scale(1.3);
   }
 
   .demo .toggle:hover {
@@ -1177,6 +2298,38 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
   @container (max-width: 980px) {
     .demo .win {
       zoom: 0.86;
+    }
+
+    .demo [data-tab][data-task-tab] {
+      width: 156px;
+    }
+
+    .demo .tabs-scroll {
+      margin-right: 16px;
+    }
+
+    .demo .week {
+      padding: 0 12px;
+    }
+
+    .demo .day {
+      width: 204px;
+    }
+
+    .demo .output {
+      padding-right: 0;
+    }
+
+    .demo .output:has([data-quote]) {
+      padding-right: 40px;
+    }
+
+    .demo [data-quote] {
+      right: -32px;
+    }
+
+    .demo [data-chip] > span {
+      max-width: 210px;
     }
   }
 
@@ -1248,7 +2401,7 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
     }
   }
 
-  /* The phone app: Chat and Tasks are tabs of the bot's chat, and the composer stays over both. */
+  /* The phone app: Tasks and the opened tasks are tabs of the bot's chat, and the composer stays over all. */
   @media (max-width: 760px) {
     .demo .win {
       padding: 8px;
@@ -1270,7 +2423,8 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
       overflow: hidden;
     }
 
-    .demo :is(.side, .chat-head, .panel-head, .floating, .model, .mic, .only-desktop, .group-count) {
+    .demo :is(.side, .chat-head, .panel-head, .floating, .model, .composer .mic, .only-desktop, .group-count),
+    .demo :is([data-chip], [data-quote], [data-cite], [data-comment], [data-status].on, [data-ghost], [data-typed="desktop"]) {
       display: none;
     }
 
@@ -1289,16 +2443,28 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
       z-index: 1;
     }
 
+    .demo .panel {
+      z-index: 0;
+    }
+
     /* The tab on screen. */
     .demo :is(.msgs, .chat .phone-head, .panel) {
       transition:
-        opacity 0.22s ease,
-        visibility 0.22s;
+        opacity 0.2s ease,
+        visibility 0.2s;
     }
 
-    .demo:not([data-step="4"], [data-step="5"]) .panel,
-    .demo:is([data-step="4"], [data-step="5"]) :is(.msgs, .chat .phone-head) {
+    .demo:not(:has(.phone-tabs [data-hit="phone-chat"].on)) :is(.msgs, .chat .phone-head),
+    .demo:has(.phone-tabs [data-hit="phone-chat"].on) .panel {
       opacity: 0;
+      visibility: hidden;
+    }
+
+    .demo.is-resetting :is(.msgs, .chat .phone-head, .panel) {
+      transition: none;
+    }
+
+    .demo:has(.phone-tabs [data-hit="phone-chat"].on) [data-view] {
       visibility: hidden;
     }
 
@@ -1387,7 +2553,7 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
       mask-image: linear-gradient(transparent 56px, rgba(0, 0, 0, 0.14) 94px, #000 118px);
     }
 
-    .demo .groups {
+    .demo .views {
       -webkit-mask-image: linear-gradient(#000 calc(100% - 136px), transparent calc(100% - 78px));
       mask-image: linear-gradient(#000 calc(100% - 136px), transparent calc(100% - 78px));
     }
@@ -1445,17 +2611,15 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
       color: var(--ink);
     }
 
-    .demo :is(.tool, .note) {
+    .demo .tool {
+      margin-bottom: 20px;
       padding: 0 4px;
       font-size: 15px;
     }
 
-    .demo .tool {
-      margin-bottom: 20px;
-    }
-
+    /* Over the tabs, whose fades would cut its shadow. */
     .demo .composer {
-      z-index: 1;
+      z-index: 2;
       padding: 0 12px 8px;
     }
 
@@ -1472,8 +2636,7 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
       padding: 18px 62px 18px 61px;
     }
 
-    .demo[data-step="0"] .composer-text {
-      min-height: 124px;
+    .demo .composer-text:has(> [data-typed="phone"].on ~ [data-typed="phone"].on) {
       padding: 16px 20px 62px;
     }
 
@@ -1510,16 +2673,16 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
       color: #6f6f79;
     }
 
-    .demo .composer-box:has([data-typed].on) .send {
+    .demo .composer-text:has(> .on) + .composer-bar .send {
       background: #2b52d8;
       color: #fff;
     }
 
-    .demo:is([data-step="2"], [data-step="8"]) .send {
+    .demo[data-step="16"] .send {
       background: rgba(231, 0, 11, 0.1);
     }
 
-    .demo:is([data-step="2"], [data-step="8"]) .send::after {
+    .demo[data-step="16"] .send::after {
       width: 13px;
       height: 13px;
       border-radius: 2.5px;
@@ -1527,24 +2690,100 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
     }
 
     .demo .phone-tabs {
+      position: relative;
       z-index: 1;
-      display: flex;
-      justify-content: center;
+      display: block;
       flex: none;
       height: 48px;
       margin-bottom: 14px;
       color: #6f6f79;
     }
 
+    /* A task's tab stays once it is opened. The row is centered while it fits, then starts at the
+       left edge, and slides to the second task's tab: 496px is where the room after it ends. */
+    .demo .phone-tabs > div {
+      display: flex;
+      justify-content: safe center;
+      height: 100%;
+      padding: 0 16px;
+      transition: transform 0.4s var(--ease);
+    }
+
+    .demo:not(.is-slid) .phone-tabs > div:has([data-opened="2"] > .on) {
+      transform: translateX(calc(100% - 496px));
+    }
+
+    .demo .phone-tabs::before,
+    .demo .phone-tabs::after {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 40px;
+      background: linear-gradient(to right, #fcfcfc, rgba(252, 252, 252, 0.85) 30%, rgba(252, 252, 252, 0));
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .demo .phone-tabs::after {
+      right: 0;
+      left: auto;
+      transform: scaleX(-1);
+    }
+
+    .demo:not(.is-slid) .phone-tabs:has([data-opened="2"] > .on)::before,
+    .demo .phone-tabs:has([data-opened="2"].on):not(:has([data-opened="2"] > .on))::after,
+    .demo.is-slid .phone-tabs::after {
+      opacity: 1;
+    }
+
     .demo .phone-tabs i {
-      display: grid;
-      place-items: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
       width: 64px;
+      flex: none;
       border-radius: 24px;
       transition:
         color 0.2s ease,
         background-color 0.2s ease,
         box-shadow 0.2s ease;
+    }
+
+    .demo .phone-tabs [data-opened] {
+      display: flex;
+      width: 0;
+      flex: none;
+      opacity: 0;
+      transition:
+        width 0.4s var(--ease),
+        opacity 0.2s ease;
+    }
+
+    .demo .phone-tabs [data-opened].on {
+      width: 168px;
+      opacity: 1;
+      transition-delay: 0s, 0.12s;
+    }
+
+    .demo .phone-tabs [data-opened] i {
+      width: 168px;
+      box-sizing: border-box;
+      gap: 8px;
+      padding: 0 16px;
+    }
+
+    .demo .phone-tabs [data-opened] .on {
+      font-weight: 500;
+    }
+
+    .demo .phone-tabs [data-opened] span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .demo .phone-tabs .ico {
@@ -1553,8 +2792,12 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
       stroke-width: 1.6;
     }
 
-    .demo:not([data-step="4"], [data-step="5"]) .is-chat,
-    .demo:is([data-step="4"], [data-step="5"]) .is-tasks {
+    .demo .phone-tabs [data-opened] .ico {
+      width: 22px;
+      height: 22px;
+    }
+
+    .demo .phone-tabs i.on {
       background: rgba(255, 255, 255, 0.92);
       color: var(--ink);
       box-shadow:
@@ -1562,8 +2805,56 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
         0 4px 14px rgba(0, 0, 0, 0.05);
     }
 
+    /* A task's page */
+    .demo [data-view="task"] {
+      padding: 104px 10px 0;
+    }
+
+    .demo h4 {
+      font-size: 19px;
+    }
+
+    .demo .fold {
+      height: 36px;
+    }
+
+    .demo .phone-head + h4 + .fold {
+      margin-top: 2px;
+    }
+
+    .demo .fold .open-all {
+      margin-left: auto;
+      color: var(--accent);
+    }
+
+    .demo .output {
+      padding: 4px 8px 26px;
+      line-height: 23px;
+    }
+
+    .demo .output img {
+      width: 264px;
+      margin-top: 9px;
+    }
+
+    .demo h5 {
+      margin: 12px 0 5px;
+      font-size: 18px;
+    }
+
     .demo .groups {
       padding-top: 112px;
+      -webkit-mask-image: linear-gradient(transparent 56px, rgba(0, 0, 0, 0.14) 94px, #000 118px);
+      mask-image: linear-gradient(transparent 56px, rgba(0, 0, 0, 0.14) 94px, #000 118px);
+    }
+
+    /* The list is scrolled down to the ideas, which the composer would cover. */
+    .demo[data-step="11"] .groups > div {
+      transform: translateY(-150px);
+    }
+
+    .demo.is-live[data-step="11"] .groups > div {
+      transition: transform 0.7s var(--ease) 0.5s;
     }
 
     .demo .group {
@@ -1609,6 +2900,45 @@ const worked = (seconds: number) => `<p class="worked"><span class="on">Worked f
       border-radius: 12px;
       background: none;
       font-size: 14px;
+    }
+
+    /* A finger shows only where it lands. */
+    .demo .pointer svg {
+      display: none;
+    }
+
+    .demo .pointer.is-down > i {
+      position: absolute;
+      top: -23px;
+      left: -23px;
+      display: block;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(60, 60, 67, 0.32);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+      opacity: 0;
+      animation: demo-tap 0.5s ease-out;
+    }
+
+    .demo .chapters button {
+      width: 32px;
+    }
+  }
+
+  @keyframes demo-tap {
+    0% {
+      opacity: 0;
+      transform: scale(1.35);
+    }
+
+    30% {
+      opacity: 1;
+      transform: none;
+    }
+
+    55% {
+      opacity: 1;
     }
   }
 
