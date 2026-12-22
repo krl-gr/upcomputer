@@ -1,11 +1,15 @@
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import type { EnvironmentId } from "@t3tools/contracts";
+import { createShownVersions } from "@t3tools/tasks-client/artifacts/artifactKeys";
 import {
-  type ArtifactList,
+  createArtifactListsSource,
+  type ScopedArtifact,
+  type ScopedArtifactList,
+} from "@t3tools/tasks-client/artifacts/artifactLists";
+import {
   type ArtifactVersionKey,
   createArtifactStore,
 } from "@t3tools/tasks-client/artifacts/artifactStore";
-import type { Artifact } from "@t3tools/tasks-contracts/v1";
 import { getMessages, msg } from "gt-react";
 
 import { toastManager } from "../../../../apps/web/src/components/ui/toast.tsx";
@@ -15,6 +19,8 @@ import {
   subscribeTasksWebAccess,
 } from "../environmentApi.ts";
 import { artifactKey, type ArtifactRef, artifactTabTitles } from "./artifactTabs.ts";
+
+export type { ScopedArtifact };
 
 export const artifactStore = createArtifactStore({
   client: readTasksWebClient,
@@ -31,70 +37,18 @@ export const artifactStore = createArtifactStore({
   },
 });
 
-/** An artifact with the environment it lives in. */
-export interface ScopedArtifact extends Artifact {
-  readonly environmentId: EnvironmentId;
-}
-
-export interface ScopedArtifactList extends ArtifactList {
-  readonly artifacts: ReadonlyArray<ScopedArtifact>;
-}
-
-const UNSUPPORTED: ArtifactList = {
-  artifacts: [],
-  loaded: true,
-  failed: false,
-  unsupported: true,
-};
-
-/** The environments' lists as one store: each starts once its server is known to have Tasks. */
-function listsSource(environmentIds: ReadonlyArray<EnvironmentId>) {
-  let sources: ReadonlyArray<ArtifactList> = [];
-  let merged: ScopedArtifactList | undefined;
-  return {
-    subscribe: (listener: () => void) => {
-      const stops = new Map<EnvironmentId, () => void>();
-      const start = () => {
-        for (const environmentId of environmentIds)
-          if (!stops.has(environmentId) && readTasksWebAccess(environmentId).canReadTasks)
-            stops.set(environmentId, artifactStore.subscribeList(environmentId, listener));
-        listener();
-      };
-      const stopAccess = subscribeTasksWebAccess(start);
-      start();
-      return () => {
-        stopAccess();
-        for (const stop of stops.values()) stop();
-      };
-    },
-    read: (): ScopedArtifactList => {
-      const next = environmentIds.map((environmentId) =>
-        readTasksWebAccess(environmentId).availability === "unavailable"
-          ? UNSUPPORTED
-          : artifactStore.readList(environmentId),
-      );
-      if (merged && next.every((list, index) => list === sources[index])) return merged;
-      sources = next;
-      merged = {
-        artifacts: next.flatMap((list, index) =>
-          list.artifacts.map((artifact) => ({
-            ...artifact,
-            environmentId: environmentIds[index]!,
-          })),
-        ),
-        loaded: next.every((list) => list.loaded || list.failed),
-        failed: next.some((list) => list.failed),
-        unsupported: next.length > 0 && next.every((list) => list.unsupported),
-      };
-      return merged;
-    },
-  };
-}
-
 export function useArtifacts(environmentIds: ReadonlyArray<EnvironmentId>): ScopedArtifactList {
   const key = environmentIds.join("\n");
   const source = useMemo(
-    () => listsSource(key === "" ? [] : (key.split("\n") as EnvironmentId[])),
+    () =>
+      createArtifactListsSource(
+        {
+          store: artifactStore,
+          readAccess: readTasksWebAccess,
+          subscribeAccess: subscribeTasksWebAccess,
+        },
+        key === "" ? [] : (key.split("\n") as EnvironmentId[]),
+      ),
     [key],
   );
   return useSyncExternalStore(source.subscribe, source.read, source.read);
@@ -165,24 +119,10 @@ export function useLastValue<Value>(value: Value | undefined): Value | undefined
   return value ?? last;
 }
 
-/** The version each open artifact shows; without an entry it follows the latest. */
-const shownVersions = new Map<string, number>();
-const shownListeners = new Set<() => void>();
-const subscribeShown = (listener: () => void) => {
-  shownListeners.add(listener);
-  return () => {
-    shownListeners.delete(listener);
-  };
-};
-
-export function showVersion(ref: ArtifactRef, version: number | null) {
-  if (version === null) shownVersions.delete(artifactKey(ref));
-  else shownVersions.set(artifactKey(ref), version);
-  for (const listener of shownListeners) listener();
-}
+const shownVersions = createShownVersions();
+export const showVersion = shownVersions.show;
 
 export function useShownVersion(ref: ArtifactRef): number | null {
-  const key = artifactKey(ref);
-  const read = () => shownVersions.get(key) ?? null;
-  return useSyncExternalStore(subscribeShown, read, read);
+  const read = () => shownVersions.read(ref);
+  return useSyncExternalStore(shownVersions.subscribe, read, read);
 }
