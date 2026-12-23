@@ -55,6 +55,8 @@ export interface Screen extends LocatorSelectors, AsyncDisposable {
   readonly unmount: () => Promise<void>;
 }
 
+let screenCount = 0;
+
 const RoutedUi = createContext<ReactNode>(null);
 
 function RoutedUiOutlet() {
@@ -83,6 +85,11 @@ export async function render(
     locale = DEFAULT_LOCALE,
   }: RenderOptions = {},
 ): Promise<Screen> {
+  // Named when it is not the only div, because the browser would then find it by its position in
+  // the body, which changes when a tooltip or menu opened before it goes away.
+  if (document.body.querySelector("div")) {
+    container.dataset.testid ??= `screen-${(screenCount += 1)}`;
+  }
   if (!container.isConnected) document.body.append(container);
   const root = createRoot(container);
   const router = path === false ? undefined : createTestRouter(path);

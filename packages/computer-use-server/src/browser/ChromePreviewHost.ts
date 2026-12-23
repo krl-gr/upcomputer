@@ -84,6 +84,8 @@ const DIAGNOSTIC_BUFFER_LIMIT = 200;
 const MAX_EVALUATION_BYTES = 64_000;
 /** Saved downloads a tab lists; older files are deleted. */
 const DOWNLOAD_LIMIT = 20;
+/** How long after Chrome turns a page into a download its download event may come. */
+const DOWNLOAD_START_TIMEOUT_MS = 3_000;
 /** The built-in browser's limits, so an agent that loops cannot fill Chrome with tabs. */
 const AGENT_TAB_LIMIT = 8;
 const TOTAL_TAB_LIMIT = 32;
@@ -591,6 +593,12 @@ export function createChromePreviewHost(options: ChromePreviewHostOptions): Chro
     readiness: NonNullable<PreviewAutomationNavigateInput["readiness"]>,
     timeout: number,
   ): Promise<void> => {
+    let onDownload = () => {};
+    const downloadStarted = new Promise<void>((resolve) => {
+      onDownload = resolve;
+    });
+    // Runs after the tab's own listener, so the download is already in `savingDownloads`.
+    tab.page.on("download", onDownload);
     try {
       await tab.page.goto(url, {
         waitUntil:
@@ -604,6 +612,13 @@ export function createChromePreviewHost(options: ChromePreviewHostOptions): Chro
     } catch (cause) {
       // A URL Chrome downloads instead of showing; preview_status lists the file.
       if (errorMessage(cause).includes("Download is starting")) {
+        // Chrome reports the download in an event of its own, which may come after this error.
+        await Promise.race([
+          downloadStarted,
+          new Promise((resolve) =>
+            setTimeout(resolve, Math.min(timeout, DOWNLOAD_START_TIMEOUT_MS)),
+          ),
+        ]);
         await Promise.race([
           Promise.all(tab.savingDownloads),
           new Promise((resolve) => setTimeout(resolve, timeout)),
@@ -620,6 +635,8 @@ export function createChromePreviewHost(options: ChromePreviewHostOptions): Chro
         "PreviewAutomationExecutionError",
         `Chrome could not open ${url}: ${errorMessage(cause)}`,
       );
+    } finally {
+      tab.page.off("download", onDownload);
     }
   };
 

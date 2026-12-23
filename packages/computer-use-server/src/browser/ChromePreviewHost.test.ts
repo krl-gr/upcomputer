@@ -1,10 +1,12 @@
 // oxlint-disable effecttsgo/node-builtin-import -- Suppressed before the Effect rules moved to Oxlint; kept as it was.
 import * as NodeAssert from "node:assert/strict";
+import type * as NodeEvents from "node:events";
 import * as NodeFS from "node:fs";
 import * as NodeHttp from "node:http";
 import type * as NodeNet from "node:net";
 import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
+import * as NodeTimersPromises from "node:timers/promises";
 
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -473,6 +475,36 @@ test("dialogs, hover, select, drag, uploads and downloads work like the built-in
   NodeAssert.equal(download.url, `http://localhost:${port}/report.txt`);
   NodeAssert.ok(download.path.startsWith(NodePath.join(downloadsDir, downloaded.tabId ?? "")));
   NodeAssert.equal(NodeFS.readFileSync(download.path, "utf8"), "report body");
+});
+
+test("a navigation that downloads lists the file even when Chrome reports it late", async (t) => {
+  const context = await openContext(t, { acceptDownloads: true });
+  if (!context) return;
+  const downloadsDir = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "chrome-downloads-"));
+  onTestFinished(() => NodeFS.rmSync(downloadsDir, { recursive: true, force: true }));
+  const host = createChromePreviewHost({
+    getContext: async () => context,
+    newPage: async () => {
+      const page = await context.newPage();
+      const emitter = page as unknown as NodeEvents.EventEmitter;
+      const emit = emitter.emit.bind(emitter);
+      emitter.emit = (event, ...args) => {
+        if (event !== "download") return emit(event, ...args);
+        // oxlint-disable-next-line t3code/no-real-time-wait-in-tests -- The delay is the late event itself; nothing waits on it.
+        void NodeTimersPromises.setTimeout(300).then(() => emit(event, ...args));
+        return true;
+      };
+      return page;
+    },
+    downloadsDir,
+  });
+  await host.execute(request("open", { url: `localhost:${port}/parity` }));
+  await host.execute(request("navigate", { url: `http://localhost:${port}/report.txt` }));
+  const status = (await host.execute(request("status"))) as PreviewAutomationStatus;
+  NodeAssert.deepEqual(
+    status.downloads?.map((download) => download.fileName),
+    ["report.txt"],
+  );
 });
 
 test("Chrome tabs have the built-in browser's limits, owners and idle cleanup", async (t) => {
