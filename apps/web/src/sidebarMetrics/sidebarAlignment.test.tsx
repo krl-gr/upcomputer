@@ -23,6 +23,8 @@ await vi.hoisted(async () => {
   }
   Object.defineProperty(globalThis, "window", { configurable: true, value: window });
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  // The Planner row is off by default; its rows are measured with the others here.
+  window.localStorage.setItem("upcomputer:sidebar:show-planner", "true");
   const matchesWidth = (query: string, width: number) =>
     query.split(" and ").every((part) => {
       const bound = /^\((min|max)-width: (\d+)px\)$/.exec(part);

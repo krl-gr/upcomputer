@@ -439,6 +439,12 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: ["sidebar threads compact detailed rows cards density"],
   },
   {
+    id: "sidebar-planner",
+    title: msg("Planner in the sidebar"),
+    to: "/settings/appearance",
+    searchTerms: [msg("left sidebar planner calendar navigation row show hide")],
+  },
+  {
     id: "panel-menu-tasks",
     title: msg("Planner and Tasks in the panel menu"),
     to: "/settings/appearance",

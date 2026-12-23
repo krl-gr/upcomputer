@@ -20,6 +20,8 @@ const dom = await vi.hoisted(async () => {
     }
   }
   Object.defineProperty(globalThis, "window", { configurable: true, value: window });
+  // The router listens on the global object, where jsdom's window methods are not copied.
+  globalThis.addEventListener = window.addEventListener.bind(window);
   // The tab strip and the planner measure themselves and the menus wait for
   // animations; jsdom has neither. `resize` reports a new width to every observer.
   // Each observer keeps its targets: the shared observer in `observeResize`
@@ -65,8 +67,12 @@ const { act } = await import("react");
 const { createRoot } = await import("react-dom/client");
 type Root = import("react-dom/client").Root;
 const { RightPanelTabs } = await import("../components/RightPanelTabs");
-const { ProductRightPanelSurface } = await import("./ProductSlots");
+const { ProductRightPanelSurface, ProductRoutePage, ProductSidebarNavigation } =
+  await import("./ProductSlots");
 const { RightPanelSurfacesSettingsSection } = await import("./RightPanelSurfacesSettingsSection");
+const { SidebarPlannerSettingsSection } = await import("./SidebarPlannerSettingsSection");
+const { createMemoryHistory, createRootRoute, createRouter, RouterProvider } =
+  await import("@tanstack/react-router");
 const { useProductPanelSurfacePaletteItems } = await import("./useProductPanelSurfacePaletteItems");
 const { SidebarProvider } = await import("../components/ui/sidebar");
 
@@ -484,6 +490,58 @@ describe("the Tasks surface in the right panel", () => {
     product.tasks = true;
     renderPanel([], undefined);
     expect(launcherKeys()).toBe("BTFDM");
+  });
+});
+
+describe("the Planner's row in the sidebar", () => {
+  // The page is lazy: its modules load here, not within the test's wait.
+  beforeAll(async () => {
+    const { WEB_PRODUCT } = await import("./productEntry");
+    await WEB_PRODUCT.routes.find((route) => route.path === "/planner")!.load();
+  }, 60_000);
+
+  async function renderPlannerPage() {
+    const router = createRouter({
+      routeTree: createRootRoute({
+        component: () => (
+          <SidebarProvider>
+            <ProductSidebarNavigation />
+            <SidebarPlannerSettingsSection />
+            <ProductRoutePage pathname="/planner" />
+          </SidebarProvider>
+        ),
+      }),
+      history: createMemoryHistory({ initialEntries: ["/planner"] }),
+    });
+    container = document.createElement("div");
+    document.body.append(container);
+    root = createRoot(container);
+    await act(async () => root!.render(<RouterProvider router={router} />));
+  }
+  const rows = () =>
+    [...document.querySelectorAll('[data-track^="nav."]')].map((row) =>
+      row.getAttribute("data-track"),
+    );
+  const button = (label: string) => document.querySelector<HTMLElement>(`[aria-label="${label}"]`)!;
+
+  it("is off until Settings turns it on, keeps the choice, and never closes the page", async () => {
+    await renderPlannerPage();
+    expect(rows()).toEqual(["nav.tasks"]);
+    await vi.waitFor(() => expect(container?.textContent).toContain("Life OS task"), {
+      timeout: 5000,
+    });
+
+    act(() => button("Show Planner in the sidebar").click());
+    expect(rows()).toEqual(["nav.planner", "nav.tasks"]);
+
+    // A reload.
+    act(() => root?.unmount());
+    container?.remove();
+    await renderPlannerPage();
+    expect(rows()).toEqual(["nav.planner", "nav.tasks"]);
+
+    act(() => button("Reset Planner in the sidebar to default").click());
+    expect(rows()).toEqual(["nav.tasks"]);
   });
 });
 

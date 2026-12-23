@@ -3,10 +3,12 @@
 A task is a piece of work with a title, a description, a status and tags. Workers do tasks for
 you in the background. You can also keep your own tasks and plan your days in the planner.
 
-The sidebar has two entries:
+There are two views:
 
-- **Planner** is yours: your own tasks and routines, and your days.
-- **Tasks** is a table of the tasks for workers, and their automations.
+- **Planner** is yours: your own tasks and routines, and your days. It opens in the panel on the
+  right of a chat. To also have it in the sidebar, turn on **Settings > Appearance > Planner in the
+  sidebar**.
+- **Tasks** in the sidebar is a table of the tasks for workers, and their automations.
 
 The panel on the right of a chat opens the same views next to your work: **Planner** (`K`),
 **Tasks** (`W`), **My tasks** (`Y`), **Automations** (`U`) and **My routines** (`R`). Tasks keeps
