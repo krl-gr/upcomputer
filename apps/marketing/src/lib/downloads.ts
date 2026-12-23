@@ -3,6 +3,7 @@ import {
   IOS_TESTFLIGHT_URL,
   RELEASE_TAG,
   RELEASE_URL,
+  RELEASE_VERSION,
   releaseAssetUrl,
 } from "./releases";
 
@@ -42,12 +43,32 @@ export const DESKTOP_DOWNLOADS: DownloadItem[] = [
   },
   {
     name: "Linux",
+    note: "x64",
     href: releaseAssetUrl("x86_64.AppImage"),
     platform: "linux",
     architecture: "x86_64",
     format: "appimage",
   },
+  ...(hasLinuxArm64(RELEASE_VERSION)
+    ? [
+        {
+          name: "Linux",
+          note: "ARM64",
+          href: releaseAssetUrl("arm64.AppImage"),
+          platform: "linux",
+          architecture: "arm64",
+          format: "appimage",
+        },
+      ]
+    : []),
 ];
+
+// Releases before 0.0.44 carry no Linux arm64 AppImage, and the site links the
+// pinned release until its finalize job moves RELEASE_VERSION.
+function hasLinuxArm64(version: string): boolean {
+  const [major = 0, minor = 0, patch = 0] = version.split(".").map(Number);
+  return major > 0 || minor > 0 || patch >= 44;
+}
 
 export const PHONE_DOWNLOADS: DownloadItem[] = [
   {

@@ -363,6 +363,15 @@ jobs:
             target: AppImage
             arch: x64
             rust_target: x86_64-unknown-linux-gnu
+          # node-pty has no Linux prebuild and compiles from source, so the arm64
+          # app is built on arm64 hardware rather than cross-built. electron-builder
+          # names its updater manifest "*-linux-arm64.yml", beside x64's "*-linux.yml".
+          - label: Linux arm64
+            runner: ubuntu-24.04-arm
+            platform: linux
+            target: AppImage
+            arch: arm64
+            rust_target: aarch64-unknown-linux-gnu
           - label: Windows x64
             runner: windows-2025
             platform: win
@@ -454,7 +463,9 @@ jobs:
         shell: bash
         run: |
           sudo apt-get update
-          sudo apt-get install -y libsecret-1-dev pkg-config
+          # afterPack runs the packaged Electron to prepare server bytecode, so
+          # its runtime libraries must exist; not every runner image ships them.
+          sudo apt-get install -y libsecret-1-dev pkg-config libgtk-3-0t64 libnss3 libasound2t64 libgbm1
           if ! command -v magick >/dev/null 2>&1 && ! command -v convert >/dev/null 2>&1; then
               sudo apt-get install -y imagemagick
           fi
