@@ -102,6 +102,10 @@ import { pickerProjectFor, pickerProjects, taskProjectsOf } from "../ui/taskProj
 import { useSidebarProjectSnapshots } from "../ui/useWorkspaceData.ts";
 import { WorkspaceViewLayout } from "../ui/WorkspaceViewLayout.tsx";
 import {
+  botProjectSaveEnded,
+  botProjectSent,
+  botProjectSynced,
+  type BotProjectSync,
   botWriteInput,
   DEFAULT_BOT_INSTRUCTIONS,
   randomBotAppearance,
@@ -232,6 +236,20 @@ function BotForm({
   );
   const initialProject = bot?.projectId ?? source?.projectId ?? projectOptions[0]?.id ?? null;
   const [projectId, setProjectId] = useState<ProjectId | null>(initialProject);
+  // The chat's workspace actions move the bot too; left stale, the next save moves the chat back.
+  const [projectSync, setProjectSync] = useState<BotProjectSync>({
+    saved: bot?.projectId,
+    sent: [],
+    saving: false,
+  });
+  // Each loaded bot list brings new bot objects.
+  const [syncedBot, setSyncedBot] = useState(bot);
+  if (bot && bot !== syncedBot) {
+    setSyncedBot(bot);
+    const next = botProjectSynced(projectSync, bot.projectId, projectId);
+    setProjectSync(next.sync);
+    if (next.picked !== projectId) setProjectId(next.picked);
+  }
   const selectedProject = projects.find((project) => project.id === projectId);
   const selectedProjectOption = selectedProject
     ? pickerProjectFor(projectOptions, selectedProject)
@@ -313,10 +331,13 @@ function BotForm({
   // An existing bot saves as it changes; a new one waits for Create.
   const autosave = useAutosave(bot ? draft : null, async (input) => {
     try {
+      setProjectSync((sync) => botProjectSent(sync, input.projectId));
       await client.save(input);
+      setProjectSync((sync) => botProjectSaveEnded(sync, input.projectId, true));
       setError(null);
       botsChanged();
     } catch (cause) {
+      setProjectSync((sync) => botProjectSaveEnded(sync, input.projectId, false));
       setError(cause);
       toastManager.add({
         type: "error",

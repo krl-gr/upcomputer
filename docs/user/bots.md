@@ -55,7 +55,8 @@ Hover the bot's row and click its settings button to open its page. There you ch
 Changes save automatically and apply from the bot's next turn. Its access to files follows the
 permissions you choose here. A change of project or provider
 waits until the bot is idle. A bot works in one project; to tell it about others, write it in its
-instructions.
+instructions. If its chat's folder goes missing and you choose **Continue without project**, the
+bot moves to **No project** with its chat.
 
 ## Memory
 

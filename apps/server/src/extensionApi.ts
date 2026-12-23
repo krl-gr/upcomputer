@@ -21,6 +21,8 @@ export { resultToolkitRegistration } from "./mcp/McpHttpServer.ts";
 export { PreviewAutomationBroker } from "./mcp/PreviewAutomationBroker.ts";
 export { ServerEnvironment } from "./environment/ServerEnvironment.ts";
 export { ProjectStoreV2 } from "./orchestration-v2/ProjectStore.ts";
+export { ManagedProjectFolders } from "./project/ManagedProjectFolders.ts";
+export { ThreadWorkspaceError, ThreadWorkspaceService } from "./project/ThreadWorkspaceService.ts";
 export {
   isActiveRun,
   latestActiveRun,
