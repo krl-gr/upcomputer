@@ -40,6 +40,7 @@ import { TypographySection } from "./TypographySettings";
 import { ThreadListSettingsRow } from "../../sidebarThreadRow/ThreadListSettingsRow";
 import { ThreadDetailsItemsRow } from "./ThreadDetailsItemsRow";
 import { RightPanelSurfacesSettingsSection } from "../../product/RightPanelSurfacesSettingsSection";
+import { SidebarPlannerSettingsSection } from "../../product/SidebarPlannerSettingsSection";
 import { SidebarRowLayoutRow } from "./SidebarRowLayoutRow";
 import { showsUpComputerComposerContextRow } from "../../composerContextRow/composerContextRowSurface";
 import { showsUpComputerComposerFooter } from "../../composerFooter/composerFooterSurface";
@@ -577,6 +578,8 @@ export function AppearanceSettingsPanel() {
           )}
         </AdvancedSettings>
       </SettingsSection>
+
+      <SidebarPlannerSettingsSection />
 
       <RightPanelSurfacesSettingsSection />
 

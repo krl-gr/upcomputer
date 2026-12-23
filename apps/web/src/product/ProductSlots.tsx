@@ -20,6 +20,7 @@ import {
 import { cn } from "../lib/utils";
 import { WEB_PRODUCT } from "./productEntry";
 import { useHiddenRightPanelSurfaces } from "./rightPanelSurfaceVisibility";
+import { PLANNER_NAVIGATION, usePlannerShownInSidebar } from "./sidebarPlannerVisibility";
 import type {
   ExperimentalWebArchiveSectionProps,
   ExperimentalWebRightPanelSurfaceContribution,
@@ -73,11 +74,15 @@ export function ProductSidebarNavigation() {
   const m = useMessages();
   const navigateTo = useNavigateTo();
   const pathname = useLocation({ select: (location) => location.pathname });
-  if (rowNavigation.length === 0) return null;
+  const [plannerShown] = usePlannerShownInSidebar();
+  const items = plannerShown
+    ? rowNavigation
+    : rowNavigation.filter((item) => item !== PLANNER_NAVIGATION);
+  if (items.length === 0) return null;
   return (
     <div className={cn(SIDEBAR_AFTER_SEARCH_GAP, SIDEBAR_MENU_SCOPE)}>
       <SidebarMenu>
-        {rowNavigation.map((item) => {
+        {items.map((item) => {
           const Icon = item.icon;
           const Accessory = item.accessory;
           return (
