@@ -362,20 +362,15 @@ describe("DesktopApplicationMenu", () => {
         if (typeof toggleSidebar?.click !== "function") {
           throw new Error("Expected Toggle Sidebar menu item to have a click handler.");
         }
-        // The renderer already handles the keybinding itself.
+        // The renderer handles the keybinding itself, and macOS registers every accelerator.
+        if (platform === "darwin") assert.isUndefined(toggleSidebar.accelerator);
+        else assert.isFalse(toggleSidebar.registerAccelerator, platform);
+        // Electron also reports an item picked with Enter as triggered by an accelerator.
         toggleSidebar.click(
           {} as Electron.MenuItem,
           {} as Electron.BrowserWindow,
           {
             triggeredByAccelerator: true,
-          } as unknown as KeyboardEvent,
-        );
-        assert.isFalse(yield* Deferred.isDone(selectedAction), platform);
-        toggleSidebar.click(
-          {} as Electron.MenuItem,
-          {} as Electron.BrowserWindow,
-          {
-            triggeredByAccelerator: false,
           } as unknown as KeyboardEvent,
         );
         assert.equal(yield* Deferred.await(selectedAction), "sidebar.toggle", platform);
