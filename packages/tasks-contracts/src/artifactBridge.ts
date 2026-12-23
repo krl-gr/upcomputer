@@ -126,10 +126,14 @@ export const ARTIFACT_BRIDGE = `(boot) => {
     const root = document.documentElement;
     root.style.colorScheme = theme.appearance;
     root.dataset.theme = theme.appearance;
-    for (const [name, value] of Object.entries(theme.variables)) {
+    const variables = Object.entries(theme.variables);
+    for (const [name, value] of variables)
       for (const style of [themeRule, box.style, tag.style]) style.setProperty(name, value);
-      // \`--border: var(--border, #ddd)\` refers to itself, which leaves no value at all.
-      if (!broken.has(name) && getComputedStyle(root).getPropertyValue(name)) continue;
+    // \`--border: var(--border, #ddd)\` refers to itself, which leaves no value at all. All are read
+    // before any is written: a read after a write makes the browser style the whole page again.
+    const computed = getComputedStyle(root);
+    const missing = variables.filter(([name]) => broken.has(name) || !computed.getPropertyValue(name));
+    for (const [name, value] of missing) {
       broken.add(name);
       root.style.setProperty(name, value);
     }
