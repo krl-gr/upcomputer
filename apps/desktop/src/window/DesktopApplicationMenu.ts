@@ -257,13 +257,7 @@ export const make = Effect.gen(function* () {
       }
       runMenuEffect("paste-as-text", dispatchMenuAction("paste-as-text"));
     };
-    // The renderer owns the sidebar.toggle keybinding; the accelerator here is only its label.
-    const toggleSidebarClick = (
-      _item: Electron.MenuItem,
-      _window: Electron.BaseWindow | undefined,
-      event: Electron.KeyboardEvent,
-    ) => {
-      if (event.triggeredByAccelerator === true) return;
+    const toggleSidebarClick = () => {
       runMenuEffect("sidebar.toggle", dispatchMenuAction("sidebar.toggle"));
     };
     const zoomClick = (direction: DesktopWindow.MainWindowZoomDirection) => () => {
@@ -375,7 +369,15 @@ export const make = Effect.gen(function* () {
       {
         label: m(msg({ context: "menu bar title" })`View`),
         submenu: [
-          { label: "Toggle Sidebar", accelerator: "CmdOrCtrl+B", click: toggleSidebarClick },
+          // The renderer owns the sidebar.toggle keybinding, so the menu only shows it. macOS
+          // ignores registerAccelerator and could run the item as well, so there it has none.
+          {
+            label: "Toggle Sidebar",
+            ...(environment.platform === "darwin"
+              ? {}
+              : { accelerator: "CmdOrCtrl+B", registerAccelerator: false }),
+            click: toggleSidebarClick,
+          },
           { type: "separator" },
           /* Native reload/DevTools/zoom roles target focused guests; these commands must target the app. */
           {
