@@ -232,6 +232,12 @@ function BotForm({
   );
   const initialProject = bot?.projectId ?? source?.projectId ?? projectOptions[0]?.id ?? null;
   const [projectId, setProjectId] = useState<ProjectId | null>(initialProject);
+  // The chat's workspace actions move the bot too; left stale, the next save moves the chat back.
+  const [savedProjectId, setSavedProjectId] = useState(bot?.projectId);
+  if (bot && bot.projectId !== savedProjectId) {
+    setSavedProjectId(bot.projectId);
+    if (projectId === savedProjectId) setProjectId(bot.projectId);
+  }
   const selectedProject = projects.find((project) => project.id === projectId);
   const selectedProjectOption = selectedProject
     ? pickerProjectFor(projectOptions, selectedProject)
