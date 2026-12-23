@@ -61,8 +61,12 @@ class T3ReviewDiffView(context: Context, appContext: AppContext) : ExpoView(cont
   private var lastTouchX = 0f
   private var lastTouchY = 0f
   private var velocityTracker: VelocityTracker? = null
+  private val nestedScrollConsumed = IntArray(2)
+  private val nestedScrollWindowOffset = IntArray(2)
 
   init {
+    // A bottom sheet takes every vertical drag over a child that is not nested scrolling.
+    isNestedScrollingEnabled = true
     canvasView.onContentHeightChanged = { height ->
       onDebug(
         mapOf(
@@ -157,8 +161,17 @@ class T3ReviewDiffView(context: Context, appContext: AppContext) : ExpoView(cont
     canvasView.style = canvasView.style.copy(rowHeightPx = dp(value))
   }
 
+  /** Rows start this far down at rest and scroll up under it; file headers stick below it. */
+  fun setContentInsetTop(value: Float) {
+    setContentInsets(max(0, dp(value).toInt()), canvasView.paddingBottom)
+  }
+
   fun setContentInsetBottom(value: Float) {
-    canvasView.setPadding(0, 0, 0, max(0, dp(value).toInt()))
+    setContentInsets(canvasView.paddingTop, max(0, dp(value).toInt()))
+  }
+
+  private fun setContentInsets(top: Int, bottom: Int) {
+    canvasView.setPadding(0, top, 0, bottom)
     canvasView.setVerticalOffset(canvasView.verticalOffset())
     canvasView.invalidate()
   }
@@ -264,6 +277,7 @@ class T3ReviewDiffView(context: Context, appContext: AppContext) : ExpoView(cont
 
   fun setScrollEnabled(enabled: Boolean) {
     scrollEnabled = enabled
+    isNestedScrollingEnabled = enabled
     if (!enabled) {
       verticalScroller.forceFinished(true)
       canvasView.setVerticalOffset(0)
@@ -272,6 +286,12 @@ class T3ReviewDiffView(context: Context, appContext: AppContext) : ExpoView(cont
 
   fun scrollToTop(animated: Boolean) {
     scrollToY(0, animated)
+  }
+
+  override fun canScrollVertically(direction: Int): Boolean {
+    val offset = canvasView.verticalOffset()
+    return scrollEnabled &&
+      if (direction < 0) offset > 0 else offset < canvasView.maxVerticalOffset()
   }
 
   @Suppress("NestedBlockDepth", "ReturnCount")
@@ -285,6 +305,7 @@ class T3ReviewDiffView(context: Context, appContext: AppContext) : ExpoView(cont
         lastTouchX = event.x
         lastTouchY = event.y
         parent?.requestDisallowInterceptTouchEvent(scrollEnabled)
+        startNestedScroll(SCROLL_AXIS_VERTICAL)
         return false
       }
       MotionEvent.ACTION_MOVE -> {
@@ -326,6 +347,7 @@ class T3ReviewDiffView(context: Context, appContext: AppContext) : ExpoView(cont
       velocityTracker?.recycle()
       velocityTracker = null
       horizontalDragTarget = null
+      stopNestedScroll()
       parent?.requestDisallowInterceptTouchEvent(false)
     }
     return handled
@@ -338,20 +360,23 @@ class T3ReviewDiffView(context: Context, appContext: AppContext) : ExpoView(cont
       MotionEvent.ACTION_MOVE -> {
         val deltaX = (lastTouchX - event.x).toInt()
         val deltaY = (lastTouchY - event.y).toInt()
+        lastTouchX = event.x
+        lastTouchY = event.y
         if (axis == DragAxis.VERTICAL) {
-          canvasView.scrollByVertical(deltaY)
+          dragVertically(deltaY)
         } else {
           horizontalDragTarget?.let { canvasView.scrollByHorizontal(deltaX, it) }
         }
-        lastTouchX = event.x
-        lastTouchY = event.y
       }
       MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
         if (event.actionMasked == MotionEvent.ACTION_UP) {
           velocityTracker?.computeCurrentVelocity(1000)
           if (axis == DragAxis.VERTICAL) {
             val velocity = -(velocityTracker?.yVelocity ?: 0f).toInt()
-            if (abs(velocity) >= minimumFlingVelocity) {
+            if (
+              abs(velocity) >= minimumFlingVelocity &&
+              !dispatchNestedPreFling(0f, velocity.toFloat())
+            ) {
               verticalScroller.fling(
                 0,
                 canvasView.verticalOffset(),
@@ -385,10 +410,21 @@ class T3ReviewDiffView(context: Context, appContext: AppContext) : ExpoView(cont
         horizontalDragTarget = null
         velocityTracker?.recycle()
         velocityTracker = null
+        stopNestedScroll()
         parent?.requestDisallowInterceptTouchEvent(false)
       }
     }
     return true
+  }
+
+  /** The sheet around the view, if any, moves first; only what it leaves scrolls the rows. */
+  private fun dragVertically(deltaY: Int) {
+    nestedScrollConsumed.fill(0)
+    nestedScrollWindowOffset.fill(0)
+    dispatchNestedPreScroll(0, deltaY, nestedScrollConsumed, nestedScrollWindowOffset)
+    // The sheet moved this view under the finger, so the next event is relative to its new place.
+    lastTouchY -= nestedScrollWindowOffset[1]
+    canvasView.scrollByVertical(deltaY - nestedScrollConsumed[1])
   }
 
   override fun computeScroll() {
@@ -779,7 +815,7 @@ private class DiffCanvasView(context: Context) : View(context) {
       override fun onDown(event: MotionEvent): Boolean = true
 
       override fun onSingleTapUp(event: MotionEvent): Boolean {
-        rowHitAt(event.y)?.let { hit ->
+        rowHitAt(event.y - paddingTop)?.let { hit ->
           val target = if (
             hit.row.kind == "file" &&
             drawing.fileHeaderCheckboxHitRect(
@@ -787,7 +823,7 @@ private class DiffCanvasView(context: Context) : View(context) {
               hit.bottom,
               width,
               style
-            ).contains(event.x, event.y)
+            ).contains(event.x, event.y - paddingTop)
           ) {
             RowTapTarget.VIEWED_CHECKBOX
           } else {
@@ -799,7 +835,7 @@ private class DiffCanvasView(context: Context) : View(context) {
       }
 
       override fun onLongPress(event: MotionEvent) {
-        rowHitAt(event.y)?.row
+        rowHitAt(event.y - paddingTop)?.row
           ?.takeIf { it.kind == "line" }
           ?.let { onRowTap?.invoke(it, "longPress", RowTapTarget.ROW) }
       }
@@ -909,6 +945,9 @@ private class DiffCanvasView(context: Context) : View(context) {
     super.onDraw(canvas)
     canvas.drawColor(theme.background)
     if (rows.isEmpty()) return
+    // From here y = 0 is the inset's lower edge, so the clip starts above it.
+    canvas.save()
+    canvas.translate(0f, paddingTop.toFloat())
     val first = rowIndexAt(max(0, verticalOffset + canvas.clipBounds.top))
     val last = rowIndexAt(
       min(max(0, rowOffsets.last() - 1), verticalOffset + canvas.clipBounds.bottom),
@@ -921,7 +960,8 @@ private class DiffCanvasView(context: Context) : View(context) {
         rowOffsets[index + 1] - verticalOffset,
       )
     }
-    drawStickyFileHeader(canvas, first)
+    drawStickyFileHeader(canvas, firstVisibleRow())
+    canvas.restore()
     drawHorizontalScrollIndicator(canvas)
     emitVisibleRange()
   }
@@ -946,7 +986,7 @@ private class DiffCanvasView(context: Context) : View(context) {
   fun verticalOffset(): Int = verticalOffset
 
   fun maxVerticalOffset(): Int =
-    max(0, (rowOffsets.lastOrNull() ?: 0) + paddingBottom - height)
+    max(0, (rowOffsets.lastOrNull() ?: 0) + paddingTop + paddingBottom - height)
 
   fun setHorizontalOffset(value: Int) {
     val nextOffset = value.coerceIn(0, maxHorizontalOffset())
@@ -979,7 +1019,7 @@ private class DiffCanvasView(context: Context) : View(context) {
     }
 
   fun horizontalPanTarget(y: Float): HorizontalPanTarget? {
-    val row = rowHitAt(y)?.row ?: return null
+    val row = rowHitAt(y - paddingTop)?.row ?: return null
     return HorizontalPanTarget(
       fileId = row.resolvedFileId,
       kind = if (row.kind == "file") HorizontalPanKind.FILE_HEADER_PATH else HorizontalPanKind.CODE,
@@ -1034,6 +1074,7 @@ private class DiffCanvasView(context: Context) : View(context) {
 
   private fun rowIndexAt(y: Int): Int = rowIndexAtOffset(y, rowOffsets, rows.size)
 
+  /** `y` and the hit's edges are measured from the top inset's lower edge. */
   private fun rowHitAt(y: Float): RowHit? {
     stickyFileHeader(firstVisibleRow())?.let { sticky ->
       if (y >= max(0, sticky.top).toFloat() && y < sticky.bottom.toFloat()) {
@@ -1062,7 +1103,7 @@ private class DiffCanvasView(context: Context) : View(context) {
     if (viewportEventsPaused || rows.isEmpty()) return
     if (width <= 0 || height <= 0) return
     val first = rowIndexAt(verticalOffset)
-    val last = rowIndexAt(verticalOffset + max(1, height))
+    val last = rowIndexAt(verticalOffset + max(1, height - paddingTop))
     val range = first to last
     if (range != lastVisibleRange) {
       lastVisibleRange = range

@@ -51,6 +51,9 @@ class T3ReviewDiffModule : Module() {
       }
       // Accept the shared prop while deriving Android's scroll range from the drawn text.
       Prop("contentWidth") { _: T3ReviewDiffView, _: Double -> }
+      Prop("contentInsetTop") { view: T3ReviewDiffView, value: Double ->
+        view.setContentInsetTop(value.toFloat())
+      }
       Prop("contentInsetBottom") { view: T3ReviewDiffView, value: Double ->
         view.setContentInsetBottom(value.toFloat())
       }
