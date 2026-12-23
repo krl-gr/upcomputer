@@ -101,7 +101,7 @@ export function classifyReachability(
     // A running server reads the link `t3 connect` stores only at startup.
     return fail(
       "not_linked",
-      "The server has not set up a UpComputer Connect tunnel.",
+      "The server has not set up an UpComputer Connect tunnel.",
       "Run `up connect`, then restart Up.computer so it applies the link.",
     );
   }

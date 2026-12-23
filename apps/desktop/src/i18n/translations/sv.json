@@ -184,13 +184,13 @@
     ["reason"],
     "), så den körs i Windows tills vidare. Åtgärda WSL och slå sedan på det igen i Inställningar > Delning och åtkomst."
   ],
-  "c7f566784f6856e2": "En annan Up.computer-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `up update`. Om den äldre startaren inte kan uppdatera kör du `up service uninstall` och installerar eventuellt om med `up service install` från ett aktuellt CLI. Använd `npx t3@latest` om `t3` saknas eller är inaktuellt, och skicka med `--base-dir` med tjänstens Up.computer-hemkatalog till varje kommando. Öppna sedan Up.computer igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs.",
-  "b8433025363fd0c9": [
-    "En annan Up.computer-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `up update`. Om den äldre startaren inte kan uppdatera kör du `up service uninstall` och installerar eventuellt om med `up service install` från ett aktuellt CLI. Använd `npx t3@latest` om `t3` saknas eller är inaktuellt, och skicka med `",
+  "20beba5888ab1f1e": "En annan Up.computer-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `up update`. Om den äldre startaren inte kan uppdatera kör du `up service uninstall` och installerar eventuellt om med `up service install` från ett aktuellt CLI. Skicka med `--base-dir` med tjänstens Up.computer-hemkatalog till varje kommando. Öppna sedan Up.computer igen. Du kan också ange en separat UPCOMPUTER_HOME och parkoppla med servern som körs.",
+  "ea8f25763a2870bb": [
+    "En annan Up.computer-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `up update`. Om den äldre startaren inte kan uppdatera kör du `up service uninstall` och installerar eventuellt om med `up service install` från ett aktuellt CLI. Skicka med `",
     ["flag"],
-    "` till varje kommando. Öppna sedan Up.computer igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
+    "` till varje kommando. Öppna sedan Up.computer igen. Du kan också ange en separat UPCOMPUTER_HOME och parkoppla med servern som körs."
   ],
-  "dc351e2f4c4cba1d": [
+  "c8dd0b5acdd26f6d": [
     "Bakgrundstjänsten för Up.computer använder den här Up.computer-hemkatalogen (PID ",
     ["pid"],
     ", port ",
@@ -199,32 +199,32 @@
     ["version"],
     "). Stoppa den med `",
     ["command"],
-    "` och öppna Up.computer igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
+    "` och öppna Up.computer igen. Du kan också ange en separat UPCOMPUTER_HOME och parkoppla med servern som körs."
   ],
-  "f49bf5f39079a9a5": [
+  "eaaa27c08f18fcd0": [
     "Bakgrundstjänsten för Up.computer använder den här Up.computer-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],
     "). Stoppa den med `",
     ["command"],
-    "` och öppna Up.computer igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
+    "` och öppna Up.computer igen. Du kan också ange en separat UPCOMPUTER_HOME och parkoppla med servern som körs."
   ],
-  "844dfef7a6333852": [
+  "2f42d5fffb886294": [
     "En annan Up.computer-server (till exempel `up serve` eller en som startats över SSH) använder den här Up.computer-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", version ",
     ["version"],
-    "). Om en Up.computer-app på en annan dator startade den över SSH startar den appen om den: ta bort eller koppla från SSH-miljön där, eller avsluta appen. Stoppa sedan servern och öppna Up.computer igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
+    "). Om en Up.computer-app på en annan dator startade den över SSH startar den appen om den: ta bort eller koppla från SSH-miljön där, eller avsluta appen. Stoppa sedan servern och öppna Up.computer igen. Du kan också ange en separat UPCOMPUTER_HOME och parkoppla med servern som körs."
   ],
-  "a8369cb8c20b17e9": [
+  "4b17b19a53852eec": [
     "En annan Up.computer-server (till exempel `up serve` eller en som startats över SSH) använder den här Up.computer-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Om en Up.computer-app på en annan dator startade den över SSH startar den appen om den: ta bort eller koppla från SSH-miljön där, eller avsluta appen. Stoppa sedan servern och öppna Up.computer igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
+    "). Om en Up.computer-app på en annan dator startade den över SSH startar den appen om den: ta bort eller koppla från SSH-miljön där, eller avsluta appen. Stoppa sedan servern och öppna Up.computer igen. Du kan också ange en separat UPCOMPUTER_HOME och parkoppla med servern som körs."
   ],
   "5aecbfaa61ca2daf": "↑ Dra Up.computer till listan ovan",
   "8089c8acfc6ac411": "Dra Up.computer till Systeminställningar eller klicka för att visa i Finder",

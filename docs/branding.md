@@ -27,7 +27,10 @@ upstream's names, domains and ids: `T3 Code`, `T3 Connect`, `T3 Chat`, `T3 Tools
 `com.t3tools`, `~/.t3` (and shadow homes like `~/.codex-t3`), `T3's`, "T3 shows" and "T3 wakes".
 In the web and mobile clients and `packages/client-runtime` it also fails on "T3" alone as JSX
 text or a whole string (a tag or a sample monogram), and on "T3" as a word anywhere in the web,
-mobile and desktop English catalogs ("Searched T3 tools"), which are all UI copy. In user docs and copy files it fails on
+mobile and desktop English catalogs ("Searched T3 tools"), which are all UI copy. In the server's,
+desktop shell's and packages' source it fails on "T3" as a word in any code line, since errors,
+notices and agent text live there, and in all shipped source on `npx t3`, which runs upstream's
+package. Tags are stripped first, so `<strong>T3</strong> Code` counts as `T3 Code`. In user docs and copy files it fails on
 upstream's app URL schemes `t3code://`, `t3code-dev://` and `t3code-preview://`; ours are
 `upcomputer://` and `upcomputer-dev://`.
 
@@ -119,7 +122,7 @@ push only from a build given our `google-services.json` through `T3CODE_ANDROID_
 - **Translations:** the phrase rules only match English, so check-branding also compares each web,
   desktop and mobile catalog entry with its English source. An entry that says T3 more often than
   the English ("T3-Team", "équipe T3", "T3 팀") fails the check and is fixed by hand. T3 Chat stays.
-- **User docs:** the same pass rewrites `docs/user`, plus app.t3.codes to app.up.computer and the
+- **User docs:** the same pass rewrites `docs/user` and the text in its SVG drawings, plus app.t3.codes to app.up.computer and the
   `t3` command to `up`. "T3 Tools" is left alone, because the right fix is never a rename.
   Upstream's install scripts, package managers, release links and images are edited by hand
   after a sync; the strict check catches their text, but not words inside raster screenshots.
@@ -127,8 +130,10 @@ push only from a build given our `google-services.json` through `T3CODE_ANDROID_
   root command name (`apps/server/src/binCli.ts`) and the PATH lookup behind printed commands
   (`apps/server/src/cli/invocation.ts`) are set by hand and pinned by check-branding. The copy
   pass rewrites `t3` before a subcommand, `--help` or a path everywhere in its scope, and the
-  program's name in the CLI's own prose (`apps/server/src/cli/`, not its tests). `npx t3`,
-  `t3@channel`, the `t3` MCP server and file names stay. A WSL distro has no `up` launcher, so
+  program's name in the CLI's own prose (`apps/server/src/cli/`, not its tests, `binCli.ts` and
+  `DesktopCliCommand.ts`). `t3@channel`, the `t3` MCP server and file names stay, and so does the
+  `t3 v<version>` that `up --version` prints, which the SSH setup matches. `npx t3` is not
+  rewritten but fails the check, because the right command depends on the message. A WSL distro has no `up` launcher, so
   its hint keeps `t3`. The web app's Settings row for the command (`CliCommandSettingsRow.tsx`,
   `desktopCliCommand.ts`) says `up` in its toasts, PATH hint and errors, kept by a web copy rule.
 - **Remote access command:** upstream's `t3 up` is `remote` here (`up remote` for the user). The

@@ -890,7 +890,7 @@ const connectPublishCommand = Command.make("publish", {
         // A desired managed link already covers publishing and must not be downgraded.
         if (yield* CliState.readCliDesiredCloudLink) {
           yield* Console.log(
-            "A UpComputer Connect link is already pending. Start Up.computer to finish provisioning it; publishing starts once it links.",
+            "An UpComputer Connect link is already pending. Start Up.computer to finish provisioning it; publishing starts once it links.",
           );
           return;
         }

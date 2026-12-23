@@ -299,7 +299,7 @@ it.effect("keeps both settings unchanged when the relay refuses the hold change"
   ),
 );
 
-it.effect("mints a UpComputer Connect credential under the host's device approval setting", () =>
+it.effect("mints an UpComputer Connect credential under the host's device approval setting", () =>
   withService({}, ({ mintCredential, connectCredentialRequests, listSecretNames }) =>
     Effect.gen(function* () {
       const before = new Set(yield* listSecretNames());

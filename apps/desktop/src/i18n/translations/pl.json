@@ -180,13 +180,13 @@
     ["reason"],
     "), więc na razie działa w systemie Windows. Napraw WSL, a potem włącz go ponownie w Ustawienia > Udostępnianie i dostęp."
   ],
-  "c7f566784f6856e2": "Inny serwer Up.computer, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `up update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `up service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `up service install` z aktualnego interfejsu CLI. Użyj `npx t3@latest`, jeśli polecenie `t3` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `--base-dir` z katalogiem domowym Up.computer usługi. Następnie otwórz Up.computer ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem.",
-  "b8433025363fd0c9": [
-    "Inny serwer Up.computer, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `up update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `up service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `up service install` z aktualnego interfejsu CLI. Użyj `npx t3@latest`, jeśli polecenie `t3` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `",
+  "20beba5888ab1f1e": "Inny serwer Up.computer, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `up update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `up service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `up service install` z aktualnego interfejsu CLI. Do każdego polecenia przekaż `--base-dir` z katalogiem domowym Up.computer usługi. Następnie otwórz Up.computer ponownie. Możesz też ustawić oddzielne UPCOMPUTER_HOME i sparować się z uruchomionym serwerem.",
+  "ea8f25763a2870bb": [
+    "Inny serwer Up.computer, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `up update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `up service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `up service install` z aktualnego interfejsu CLI. Do każdego polecenia przekaż `",
     ["flag"],
-    "`. Następnie otwórz Up.computer ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
+    "`. Następnie otwórz Up.computer ponownie. Możesz też ustawić oddzielne UPCOMPUTER_HOME i sparować się z uruchomionym serwerem."
   ],
-  "dc351e2f4c4cba1d": [
+  "c8dd0b5acdd26f6d": [
     "Usługa w tle Up.computer korzysta z tego katalogu domowego Up.computer (PID ",
     ["pid"],
     ", port ",
@@ -195,32 +195,32 @@
     ["version"],
     "). Zatrzymaj ją poleceniem `",
     ["command"],
-    "`, a następnie otwórz Up.computer ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
+    "`, a następnie otwórz Up.computer ponownie. Możesz też ustawić oddzielne UPCOMPUTER_HOME i sparować się z uruchomionym serwerem."
   ],
-  "f49bf5f39079a9a5": [
+  "eaaa27c08f18fcd0": [
     "Usługa w tle Up.computer korzysta z tego katalogu domowego Up.computer (PID ",
     ["pid"],
     ", port ",
     ["port"],
     "). Zatrzymaj ją poleceniem `",
     ["command"],
-    "`, a następnie otwórz Up.computer ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
+    "`, a następnie otwórz Up.computer ponownie. Możesz też ustawić oddzielne UPCOMPUTER_HOME i sparować się z uruchomionym serwerem."
   ],
-  "844dfef7a6333852": [
+  "2f42d5fffb886294": [
     "Inny serwer Up.computer (na przykład `up serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego Up.computer (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", wersja ",
     ["version"],
-    "). Jeśli aplikacja Up.computer na innym komputerze uruchomiła go przez SSH, ta aplikacja zrestartuje go ponownie: usuń lub rozłącz tam to środowisko SSH albo zamknij tę aplikację. Następnie zatrzymaj serwer i otwórz Up.computer ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
+    "). Jeśli aplikacja Up.computer na innym komputerze uruchomiła go przez SSH, ta aplikacja zrestartuje go ponownie: usuń lub rozłącz tam to środowisko SSH albo zamknij tę aplikację. Następnie zatrzymaj serwer i otwórz Up.computer ponownie. Możesz też ustawić oddzielne UPCOMPUTER_HOME i sparować się z uruchomionym serwerem."
   ],
-  "a8369cb8c20b17e9": [
+  "4b17b19a53852eec": [
     "Inny serwer Up.computer (na przykład `up serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego Up.computer (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Jeśli aplikacja Up.computer na innym komputerze uruchomiła go przez SSH, ta aplikacja zrestartuje go ponownie: usuń lub rozłącz tam to środowisko SSH albo zamknij tę aplikację. Następnie zatrzymaj serwer i otwórz Up.computer ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
+    "). Jeśli aplikacja Up.computer na innym komputerze uruchomiła go przez SSH, ta aplikacja zrestartuje go ponownie: usuń lub rozłącz tam to środowisko SSH albo zamknij tę aplikację. Następnie zatrzymaj serwer i otwórz Up.computer ponownie. Możesz też ustawić oddzielne UPCOMPUTER_HOME i sparować się z uruchomionym serwerem."
   ],
   "5aecbfaa61ca2daf": "↑ Przeciągnij Up.computer na powyższą listę",
   "8089c8acfc6ac411": "Przeciągnij Up.computer do Ustawień systemowych albo kliknij, aby pokazać go w Finderze",

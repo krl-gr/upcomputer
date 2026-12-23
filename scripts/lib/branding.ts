@@ -38,11 +38,13 @@ const CLI_COMMAND_RULE: CopyRule = {
 };
 
 /**
- * The CLI's own prose names the program too ("Remove t3 from this machine"). Quoted `"t3"`,
- * `t3@channel`, paths, `t3.exe` and object keys are upstream's identifiers and stay.
+ * The CLI's own prose names the program too ("Remove t3 from this machine", "t3 is uninstalled.",
+ * "Same as `t3`."). Quoted `"t3"`, `t3@channel`, paths, `t3.exe` and object keys are upstream's
+ * identifiers and stay.
  */
 const CLI_PROSE_RULE: CopyRule = {
-  pattern: /(?<![\w./@$'"-]|-g |npx |bunx |dlx )t3(?![\w.@/:'"`-])/g,
+  pattern:
+    /(?<![\w./@$'"-]|-g |npx |bunx |dlx )t3(?![\w@/'"`-]|\.(?![\s"'`])|:(?! \$\{))|(?<=["'])t3(?= \w)|(?<=`)t3(?=\\?`)/g,
   replacement: "up",
 };
 
@@ -81,6 +83,12 @@ const isRelayCopyFile = (path: string): boolean =>
 
 const isCliFile = (path: string): boolean =>
   path.startsWith("apps/server/src/cli/") && !path.endsWith(".test.ts");
+
+/** Also the root command's help and the desktop app's errors about installing it. */
+const isCliProseFile = (path: string): boolean =>
+  isCliFile(path) ||
+  path === "apps/server/src/binCli.ts" ||
+  path === "apps/desktop/src/app/DesktopCliCommand.ts";
 
 /**
  * T3 standing alone for the app in the iPhone app's copy ("Open T3", "T3 Account"); T3 Chat is
@@ -123,10 +131,10 @@ const isWebFile = (path: string): boolean =>
   path.startsWith("apps/web/src/") && !TRANSLATION_FILE.test(path);
 
 // After the phrase rules, which can leave "a Up.computer home". English only: "a" is a
-// word of its own in Spanish and Polish catalogs.
+// word of its own in Spanish and Polish catalogs. An escape such as `\n` may touch the article.
 const ENGLISH_ARTICLE_RULE: CopyRule = {
-  pattern: /\b(a|A) Up\.computer\b/g,
-  replacement: "$1n Up.computer",
+  pattern: /(?:\b|(?<=\\[nrt]))(a|A) (Up\.computer|UpComputer)\b/g,
+  replacement: "$1n $2",
 };
 
 export const COPY_RULES: ReadonlyArray<CopyRule> = [
@@ -213,11 +221,16 @@ const DOC_RULES: ReadonlyArray<CopyRule> = [
 
 const isDocFile = (path: string): boolean => path.endsWith(".md");
 
+/** Drawings in the user docs, whose text gets the phrase rules. */
+const DOC_DRAWING = /^docs\/user\/.+\.svg$/;
+
 // Test data and installed packages, which the copy pass leaves alone.
 const COPY_EXCLUDED = [/\/fixtures\//, /\/node_modules\//] as const;
 
 export function isCopyFile(path: string): boolean {
-  if (TRANSLATION_FILE.test(path) || NATIVE_COPY_FILE.test(path)) return true;
+  if (TRANSLATION_FILE.test(path) || NATIVE_COPY_FILE.test(path) || DOC_DRAWING.test(path)) {
+    return true;
+  }
   return (
     COPY_ROOTS.some((root) => path === root || path.startsWith(root)) &&
     COPY_EXTENSIONS.test(path) &&
@@ -276,11 +289,31 @@ const UPSTREAM_SCHEME = /(?<![\w-])t3code(?:-dev|-preview)?:\/\//;
 const SHIPPED_SOURCE = /^(apps|packages)\/[\w-]+\/src\/.+\.[cm]?[jt]sx?$/;
 const UPSTREAM_ORG = /\bpingdotgg\b/;
 
+/** Upstream's npm package as a command: on a user's machine it runs T3 Code, not Up.computer. */
+const UPSTREAM_NPX = /\b(?:npx|bunx|dlx)(?: -y| --yes)? t3\b/;
+
+/**
+ * "T3" as a word in the server's, desktop shell's and packages' code, where errors, notices and
+ * agent text say it. Lines are read whole, since a template literal can span many; names such as
+ * `T3CODE_HOME` do not count, and an escape before it (`\nT3 threads`) does not hide it.
+ */
+const WORD_T3_FILE = /^(apps\/(server|desktop)|packages\/[\w-]+)\/src\/.+\.[cm]?[jt]sx?$/;
+const WORD_T3 = /(?:(?<![A-Za-z0-9_])|(?<=\\[nrt]))T3(?![A-Za-z0-9_])/;
+const TRAILING_COMMENT = /\s\/\/\s.*$/;
+
+/** Upstream's names in the apps' and packages' source, split by a tag: `<strong>T3</strong> Code`. */
+const SOURCE_FOLDER = /^(apps|packages)\/[\w-]+\/src\//;
+const HTML_TAG = /<\/?[A-Za-z][^<>]*>/g;
+
 /** The first T3 marker on this line, if any. */
 export function findT3Marker(path: string, line: string): string | undefined {
   return (
     T3_MARKER.exec(line)?.[0] ??
-    (SHIPPED_SOURCE.test(path) ? UPSTREAM_ORG.exec(line)?.[0] : undefined) ??
+    (SOURCE_FOLDER.test(path) ? T3_MARKER.exec(line.replace(HTML_TAG, ""))?.[0] : undefined) ??
+    (SHIPPED_SOURCE.test(path)
+      ? (UPSTREAM_ORG.exec(line)?.[0] ?? UPSTREAM_NPX.exec(line)?.[0])
+      : undefined) ??
+    (WORD_T3_FILE.test(path) ? WORD_T3.exec(line.replace(TRAILING_COMMENT, ""))?.[0] : undefined) ??
     (BARE_T3_FILE.test(path) ? BARE_T3.exec(line)?.[0] : undefined) ??
     (ENGLISH_CATALOG.test(path) ? T3_IN_COPY.exec(line)?.[0] : undefined) ??
     (isCopyFile(path) ? UPSTREAM_SCHEME.exec(line)?.[0] : undefined)
@@ -291,8 +324,8 @@ export function findT3Marker(path: string, line: string): string | undefined {
 export function mayHoldT3Marker(path: string, text: string): boolean {
   return (
     T3_MARKER.test(text) ||
-    (BARE_T3_FILE.test(path) && BARE_T3.test(text)) ||
-    (SHIPPED_SOURCE.test(path) && UPSTREAM_ORG.test(text))
+    (SOURCE_FOLDER.test(path) && WORD_T3.test(text)) ||
+    (SHIPPED_SOURCE.test(path) && (UPSTREAM_ORG.test(text) || UPSTREAM_NPX.test(text)))
   );
 }
 
@@ -378,8 +411,12 @@ export function rebrandLine(line: string, path = ""): string {
   return findBrandingException(path, line) ? line : applyCopyRules(line, path);
 }
 
+/** Every copy rule needs one of these in the line; testing for them first halves the scan. */
+const COPY_RULE_WORD = /t3|up\.?computer/i;
+
 /** The copy rules alone, before exceptions. */
 export function applyCopyRules(line: string, path = ""): string {
+  if (!COPY_RULE_WORD.test(line)) return line;
   if (isDocFile(path)) {
     return [...DOC_RULES, ...COPY_RULES].reduce(
       (text, rule) => text.replace(rule.pattern, rule.replacement),
@@ -391,7 +428,8 @@ export function applyCopyRules(line: string, path = ""): string {
     ...(isLocaleCatalog(path)
       ? COPY_RULES.filter((rule) => rule !== ENGLISH_ARTICLE_RULE)
       : COPY_RULES),
-    ...(isCliFile(path) ? [CLI_PROSE_RULE, CLI_PRODUCT_RULE, CLI_ENV_ALIAS_RULE] : []),
+    ...(isCliProseFile(path) ? [CLI_PROSE_RULE] : []),
+    ...(isCliFile(path) ? [CLI_PRODUCT_RULE, CLI_ENV_ALIAS_RULE] : []),
     ...(isMobileFile(path) ? [MOBILE_PRODUCT_RULE, MOBILE_APP_ARGUMENT_RULE] : []),
     ...(isWebFile(path) ? [WEB_CLI_COMMAND_RULE] : []),
     ...(isRelayCopyFile(path) ? [RELAY_EMAIL_RULE, RELAY_DOMAIN_RULE] : []),

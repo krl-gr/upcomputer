@@ -184,13 +184,13 @@
     ["reason"],
     ") und läuft deshalb vorerst unter Windows. Behebe das Problem mit WSL und schalte es dann unter Einstellungen > Freigabe & Zugriff wieder ein."
   ],
-  "c7f566784f6856e2": "Ein anderer Up.computer-Server, etwa der Hintergrunddienst, verwendet dieses Datenverzeichnis, oder ein älterer Hintergrunddienst ist dafür eingerichtet. Stoppe diesen Server oder versuche `up update`. Wenn der ältere Launcher sich nicht aktualisieren kann, führe `up service uninstall` aus und installiere ihn optional mit `up service install` aus einer aktuellen CLI neu. Verwende `npx t3@latest`, wenn `t3` fehlt oder veraltet ist, und übergib jedem Befehl `--base-dir` mit dem Up.computer-Home des Dienstes. Öffne Up.computer dann erneut. Du kannst auch ein separates T3CODE_HOME setzen und mit dem laufenden Server koppeln.",
-  "b8433025363fd0c9": [
-    "Ein anderer Up.computer-Server, etwa der Hintergrunddienst, verwendet dieses Datenverzeichnis, oder ein älterer Hintergrunddienst ist dafür eingerichtet. Stoppe diesen Server oder versuche `up update`. Wenn der ältere Launcher sich nicht aktualisieren kann, führe `up service uninstall` aus und installiere ihn optional mit `up service install` aus einer aktuellen CLI neu. Verwende `npx t3@latest`, wenn `t3` fehlt oder veraltet ist, und übergib jedem Befehl `",
+  "20beba5888ab1f1e": "Ein anderer Up.computer-Server, etwa der Hintergrunddienst, verwendet dieses Datenverzeichnis, oder ein älterer Hintergrunddienst ist dafür eingerichtet. Stoppe diesen Server oder versuche `up update`. Wenn der ältere Launcher sich nicht aktualisieren kann, führe `up service uninstall` aus und installiere ihn optional mit `up service install` aus einer aktuellen CLI neu. Übergib jedem Befehl `--base-dir` mit dem Up.computer-Home des Dienstes. Öffne Up.computer dann erneut. Du kannst auch ein separates UPCOMPUTER_HOME setzen und mit dem laufenden Server koppeln.",
+  "ea8f25763a2870bb": [
+    "Ein anderer Up.computer-Server, etwa der Hintergrunddienst, verwendet dieses Datenverzeichnis, oder ein älterer Hintergrunddienst ist dafür eingerichtet. Stoppe diesen Server oder versuche `up update`. Wenn der ältere Launcher sich nicht aktualisieren kann, führe `up service uninstall` aus und installiere ihn optional mit `up service install` aus einer aktuellen CLI neu. Übergib jedem Befehl `",
     ["flag"],
-    "`. Öffne Up.computer dann erneut. Du kannst auch ein separates T3CODE_HOME setzen und mit dem laufenden Server koppeln."
+    "`. Öffne Up.computer dann erneut. Du kannst auch ein separates UPCOMPUTER_HOME setzen und mit dem laufenden Server koppeln."
   ],
-  "dc351e2f4c4cba1d": [
+  "c8dd0b5acdd26f6d": [
     "Der Up.computer-Hintergrunddienst verwendet dieses Up.computer-Home (PID ",
     ["pid"],
     ", Port ",
@@ -199,32 +199,32 @@
     ["version"],
     "). Stoppe ihn mit `",
     ["command"],
-    "` und öffne Up.computer dann erneut. Du kannst auch ein separates T3CODE_HOME setzen und mit dem laufenden Server koppeln."
+    "` und öffne Up.computer dann erneut. Du kannst auch ein separates UPCOMPUTER_HOME setzen und mit dem laufenden Server koppeln."
   ],
-  "f49bf5f39079a9a5": [
+  "eaaa27c08f18fcd0": [
     "Der Up.computer-Hintergrunddienst verwendet dieses Up.computer-Home (PID ",
     ["pid"],
     ", Port ",
     ["port"],
     "). Stoppe ihn mit `",
     ["command"],
-    "` und öffne Up.computer dann erneut. Du kannst auch ein separates T3CODE_HOME setzen und mit dem laufenden Server koppeln."
+    "` und öffne Up.computer dann erneut. Du kannst auch ein separates UPCOMPUTER_HOME setzen und mit dem laufenden Server koppeln."
   ],
-  "844dfef7a6333852": [
+  "2f42d5fffb886294": [
     "Ein anderer Up.computer-Server (zum Beispiel `up serve` oder einer, der über SSH gestartet wurde) verwendet dieses Up.computer-Home (PID ",
     ["pid"],
     ", Port ",
     ["port"],
     ", Version ",
     ["version"],
-    "). Wenn eine Up.computer-App auf einem anderen Rechner ihn über SSH gestartet hat, startet diese App ihn neu: Entferne oder trenne dort diese SSH-Umgebung oder beende diese App. Stoppe dann den Server und öffne Up.computer erneut. Du kannst auch ein separates T3CODE_HOME setzen und mit dem laufenden Server koppeln."
+    "). Wenn eine Up.computer-App auf einem anderen Rechner ihn über SSH gestartet hat, startet diese App ihn neu: Entferne oder trenne dort diese SSH-Umgebung oder beende diese App. Stoppe dann den Server und öffne Up.computer erneut. Du kannst auch ein separates UPCOMPUTER_HOME setzen und mit dem laufenden Server koppeln."
   ],
-  "a8369cb8c20b17e9": [
+  "4b17b19a53852eec": [
     "Ein anderer Up.computer-Server (zum Beispiel `up serve` oder einer, der über SSH gestartet wurde) verwendet dieses Up.computer-Home (PID ",
     ["pid"],
     ", Port ",
     ["port"],
-    "). Wenn eine Up.computer-App auf einem anderen Rechner ihn über SSH gestartet hat, startet diese App ihn neu: Entferne oder trenne dort diese SSH-Umgebung oder beende diese App. Stoppe dann den Server und öffne Up.computer erneut. Du kannst auch ein separates T3CODE_HOME setzen und mit dem laufenden Server koppeln."
+    "). Wenn eine Up.computer-App auf einem anderen Rechner ihn über SSH gestartet hat, startet diese App ihn neu: Entferne oder trenne dort diese SSH-Umgebung oder beende diese App. Stoppe dann den Server und öffne Up.computer erneut. Du kannst auch ein separates UPCOMPUTER_HOME setzen und mit dem laufenden Server koppeln."
   ],
   "5aecbfaa61ca2daf": "↑ Ziehe Up.computer in die Liste oben",
   "8089c8acfc6ac411": "Ziehe Up.computer in die Systemeinstellungen oder klicke, um es im Finder anzuzeigen",

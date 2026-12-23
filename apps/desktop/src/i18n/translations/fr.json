@@ -187,13 +187,13 @@
     ["reason"],
     ") : il s’exécute donc sous Windows pour l’instant. Corrigez WSL, puis réactivez-le dans Paramètres > Partage et accès."
   ],
-  "c7f566784f6856e2": "Un autre serveur Up.computer, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `up update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `up service uninstall` puis, si besoin, réinstallez avec `up service install` depuis une CLI à jour. Utilisez `npx t3@latest` si `t3` est absent ou obsolète, et passez `--base-dir` avec le home Up.computer du service à chaque commande. Rouvrez ensuite Up.computer. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution.",
-  "b8433025363fd0c9": [
-    "Un autre serveur Up.computer, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `up update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `up service uninstall` puis, si besoin, réinstallez avec `up service install` depuis une CLI à jour. Utilisez `npx t3@latest` si `t3` est absent ou obsolète, et passez `",
+  "20beba5888ab1f1e": "Un autre serveur Up.computer, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `up update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `up service uninstall` puis, si besoin, réinstallez avec `up service install` depuis une CLI à jour. Passez `--base-dir` avec le home Up.computer du service à chaque commande. Rouvrez ensuite Up.computer. Vous pouvez aussi définir un UPCOMPUTER_HOME distinct et vous appairer avec le serveur en cours d’exécution.",
+  "ea8f25763a2870bb": [
+    "Un autre serveur Up.computer, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `up update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `up service uninstall` puis, si besoin, réinstallez avec `up service install` depuis une CLI à jour. Passez `",
     ["flag"],
-    "` à chaque commande. Rouvrez ensuite Up.computer. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
+    "` à chaque commande. Rouvrez ensuite Up.computer. Vous pouvez aussi définir un UPCOMPUTER_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
-  "dc351e2f4c4cba1d": [
+  "c8dd0b5acdd26f6d": [
     "Le service en arrière-plan d’Up.computer utilise ce home Up.computer (PID ",
     ["pid"],
     ", port ",
@@ -202,32 +202,32 @@
     ["version"],
     "). Arrêtez-le avec `",
     ["command"],
-    "`, puis rouvrez Up.computer. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
+    "`, puis rouvrez Up.computer. Vous pouvez aussi définir un UPCOMPUTER_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
-  "f49bf5f39079a9a5": [
+  "eaaa27c08f18fcd0": [
     "Le service en arrière-plan d’Up.computer utilise ce home Up.computer (PID ",
     ["pid"],
     ", port ",
     ["port"],
     "). Arrêtez-le avec `",
     ["command"],
-    "`, puis rouvrez Up.computer. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
+    "`, puis rouvrez Up.computer. Vous pouvez aussi définir un UPCOMPUTER_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
-  "844dfef7a6333852": [
+  "2f42d5fffb886294": [
     "Un autre serveur Up.computer (par exemple `up serve`, ou un serveur démarré via SSH) utilise ce home Up.computer (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", version ",
     ["version"],
-    "). Si une app Up.computer sur une autre machine l’a démarré via SSH, cette app le redémarre : supprimez ou déconnectez-y cet environnement SSH, ou quittez cette app. Arrêtez ensuite le serveur et rouvrez Up.computer. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
+    "). Si une app Up.computer sur une autre machine l’a démarré via SSH, cette app le redémarre : supprimez ou déconnectez-y cet environnement SSH, ou quittez cette app. Arrêtez ensuite le serveur et rouvrez Up.computer. Vous pouvez aussi définir un UPCOMPUTER_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
-  "a8369cb8c20b17e9": [
+  "4b17b19a53852eec": [
     "Un autre serveur Up.computer (par exemple `up serve`, ou un serveur démarré via SSH) utilise ce home Up.computer (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Si une app Up.computer sur une autre machine l’a démarré via SSH, cette app le redémarre : supprimez ou déconnectez-y cet environnement SSH, ou quittez cette app. Arrêtez ensuite le serveur et rouvrez Up.computer. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
+    "). Si une app Up.computer sur une autre machine l’a démarré via SSH, cette app le redémarre : supprimez ou déconnectez-y cet environnement SSH, ou quittez cette app. Arrêtez ensuite le serveur et rouvrez Up.computer. Vous pouvez aussi définir un UPCOMPUTER_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
   "5aecbfaa61ca2daf": "↑ Faites glisser Up.computer dans la liste ci-dessus",
   "8089c8acfc6ac411": "Faites glisser Up.computer vers Réglages Système, ou cliquez pour l’afficher dans le Finder",
