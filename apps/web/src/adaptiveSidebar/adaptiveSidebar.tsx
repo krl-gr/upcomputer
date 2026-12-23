@@ -180,6 +180,7 @@ export function useAdaptiveSidebar(viewportWidth: number) {
     compact,
     cssWidth: `${compact ? SIDEBAR_COMPACT_WIDTH : shownFullWidth}px`,
     resizable: {
+      collapseOnResize: false,
       // The pointer may go down to the column's width; `dragWidth` snaps what lies between.
       minWidth: SIDEBAR_COMPACT_WIDTH,
       maxWidth,
@@ -228,16 +229,22 @@ export function useAdaptiveSidebar(viewportWidth: number) {
 
 /**
  * What `sidebar.toggle` runs: under the adaptive surface it switches the
- * desktop sidebar between full and compact, and phones keep their sheet.
+ * desktop sidebar between full and compact, or brings back one a page hid,
+ * and phones keep their sheet.
  */
 export function useSidebarToggle(toggleSidebar: () => void): () => void {
   const [toggle] = useState(() =>
     isAdaptive()
       ? () => {
-          if (window.matchMedia(MOBILE_QUERY).matches) return toggleSidebar();
           const wrapper = document.querySelector<HTMLElement>(
             "[data-slot='sidebar-wrapper'][data-sidebar-compact]",
           );
+          if (
+            window.matchMedia(MOBILE_QUERY).matches ||
+            wrapper?.dataset.sidebarState === "collapsed"
+          ) {
+            return toggleSidebar();
+          }
           if (wrapper) markSidebarSwitching(wrapper);
           compactStore.toggle();
         }
