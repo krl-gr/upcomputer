@@ -69,3 +69,34 @@ export function randomBotAppearance(random: () => number = Math.random): BotAppe
     accessory: pick(accessory.literals, random),
   };
 }
+
+/**
+ * The bot's project as the settings form last saw it, and the projects the form has sent
+ * since then that the bot has not shown yet.
+ */
+export interface BotProjectSync {
+  readonly saved: ProjectId | undefined;
+  readonly sent: ReadonlyArray<ProjectId>;
+}
+
+/** Records a save that moves the bot to another project. */
+export function botProjectSent(sync: BotProjectSync, projectId: ProjectId): BotProjectSync {
+  return projectId === sync.saved ? sync : { ...sync, sent: [...sync.sent, projectId] };
+}
+
+/**
+ * Takes in the bot's project as the server now shows it. A move made elsewhere, such as by
+ * the chat's workspace actions, replaces a pick that was not changed; the form's own save
+ * coming back leaves the pick alone, since the user may have picked again meanwhile.
+ */
+export function botProjectSynced(
+  sync: BotProjectSync,
+  current: ProjectId,
+  picked: ProjectId | null,
+): { readonly sync: BotProjectSync; readonly picked: ProjectId | null } {
+  const own = sync.sent.indexOf(current);
+  return {
+    sync: { saved: current, sent: own === -1 ? sync.sent : sync.sent.slice(own + 1) },
+    picked: own === -1 && picked === sync.saved ? current : picked,
+  };
+}

@@ -1,9 +1,13 @@
 import { ProjectId, ProviderInstanceId, ThreadId } from "@t3tools/contracts";
 import { TaskAgentId } from "@t3tools/tasks-contracts/v1";
-import { describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
+import { createAutosave } from "./botAutosave.ts";
 import {
+  botProjectSent,
+  botProjectSynced,
   botWriteInput,
+  type BotProjectSync,
   DEFAULT_BOT_INSTRUCTIONS,
   randomBotAppearance,
   type BotForm,
@@ -67,5 +71,81 @@ describe("randomBotAppearance", () => {
       color: "navy",
       accessory: "bunny",
     });
+  });
+});
+
+describe("bot project sync", () => {
+  const a = ProjectId.make("project-a");
+  const b = ProjectId.make("project-b");
+  const c = ProjectId.make("project-c");
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  // The settings form around the real autosave: each save takes `saveMs`, and the bot list
+  // shows the result `refreshMs` after it.
+  const setup = (saveMs: number, refreshMs: number) => {
+    let server = a;
+    let sync: BotProjectSync = { saved: a, sent: [] };
+    let picked: ProjectId | null = a;
+    const saves: ProjectId[] = [];
+    const write = async (projectId: ProjectId) => {
+      sync = botProjectSent(sync, projectId);
+      saves.push(projectId);
+      const saved = Promise.withResolvers<void>();
+      setTimeout(() => {
+        server = projectId;
+        setTimeout(refresh, refreshMs);
+        saved.resolve();
+      }, saveMs);
+      await saved.promise;
+    };
+    const autosave = createAutosave<ProjectId>(a, write);
+    const pick = (projectId: ProjectId) => {
+      picked = projectId;
+      autosave.update(picked, write);
+      autosave.schedule(0);
+    };
+    const refresh = () => {
+      if (server === sync.saved) return;
+      const next = botProjectSynced(sync, server, picked);
+      sync = next.sync;
+      if (next.picked !== picked && next.picked !== null) pick(next.picked);
+    };
+    return {
+      saves,
+      pick,
+      moveElsewhere: (projectId: ProjectId) => {
+        server = projectId;
+        refresh();
+      },
+      state: () => ({ server, picked }),
+    };
+  };
+
+  it("ends on the last pick when the user switches back during a slow save", async () => {
+    vi.useFakeTimers();
+    const form = setup(100, 20);
+    form.pick(b);
+    await vi.advanceTimersByTimeAsync(50);
+    form.pick(a);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(form.saves).toEqual([b, a]);
+    expect(form.state()).toEqual({ server: a, picked: a });
+  });
+
+  it("follows a move made elsewhere", async () => {
+    vi.useFakeTimers();
+    const form = setup(100, 20);
+    form.moveElsewhere(c);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(form.state()).toEqual({ server: c, picked: c });
+    expect(form.saves.every((projectId) => projectId === c)).toBe(true);
+  });
+
+  it("keeps a pick not saved yet over a move made elsewhere", () => {
+    const next = botProjectSynced({ saved: a, sent: [] }, c, b);
+    expect(next).toEqual({ sync: { saved: c, sent: [] }, picked: b });
   });
 });
