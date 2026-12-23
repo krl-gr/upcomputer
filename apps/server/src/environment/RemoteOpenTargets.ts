@@ -43,7 +43,14 @@ export const make = Effect.gen(function* () {
     );
     const magicDnsName =
       tailscaleStatus?.running === false ? null : (tailscaleStatus?.magicDnsName ?? null);
-    const hostAddresses = [...(yield* yield* HostProcess.Addresses)];
+    // On macOS, dialing a LAN address or resolving the host's own `.local` name, as
+    // `Addresses` does, opens the Local Network prompt over the first launch.
+    const isMac = (yield* HostProcess.Platform) === "darwin";
+    const hostAddresses = isMac
+      ? Object.values((yield* HostProcess.NetworkInterfaces)()).flatMap(
+          (entries) => entries?.map((entry) => entry.address) ?? [],
+        )
+      : [...(yield* yield* HostProcess.Addresses)];
     // Status lists only IPv4; take the tailnet IPv6 address from the interfaces.
     const tailnetAddresses = new Set([
       ...(tailscaleStatus?.tailnetIpv4Addresses ?? []),
@@ -79,7 +86,9 @@ export const make = Effect.gen(function* () {
         !tailnetAddresses.has(address) &&
         !tunnelAddresses.has(address),
     );
-    if (!(yield* sshdListensOnAny(lanAddresses))) return targets;
+    // Remote Login binds every address, so loopback answers for the LAN on macOS.
+    const sshdAddresses = isMac ? ["127.0.0.1", "::1"] : lanAddresses;
+    if (!(yield* sshdListensOnAny(sshdAddresses))) return targets;
 
     // hostname() may be an FQDN; mDNS always uses <first-label>.local.
     const hostname = yield* HostProcess.Hostname;
