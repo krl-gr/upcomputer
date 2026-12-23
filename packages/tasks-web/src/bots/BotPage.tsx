@@ -102,6 +102,7 @@ import { pickerProjectFor, pickerProjects, taskProjectsOf } from "../ui/taskProj
 import { useSidebarProjectSnapshots } from "../ui/useWorkspaceData.ts";
 import { WorkspaceViewLayout } from "../ui/WorkspaceViewLayout.tsx";
 import {
+  botProjectSaveEnded,
   botProjectSent,
   botProjectSynced,
   type BotProjectSync,
@@ -239,8 +240,12 @@ function BotForm({
   const [projectSync, setProjectSync] = useState<BotProjectSync>({
     saved: bot?.projectId,
     sent: [],
+    saving: false,
   });
-  if (bot && bot.projectId !== projectSync.saved) {
+  // Each loaded bot list brings new bot objects.
+  const [syncedBot, setSyncedBot] = useState(bot);
+  if (bot && bot !== syncedBot) {
+    setSyncedBot(bot);
     const next = botProjectSynced(projectSync, bot.projectId, projectId);
     setProjectSync(next.sync);
     if (next.picked !== projectId) setProjectId(next.picked);
@@ -328,9 +333,11 @@ function BotForm({
     try {
       setProjectSync((sync) => botProjectSent(sync, input.projectId));
       await client.save(input);
+      setProjectSync((sync) => botProjectSaveEnded(sync, input.projectId, true));
       setError(null);
       botsChanged();
     } catch (cause) {
+      setProjectSync((sync) => botProjectSaveEnded(sync, input.projectId, false));
       setError(cause);
       toastManager.add({
         type: "error",

@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { createAutosave } from "./botAutosave.ts";
 import {
+  botProjectSaveEnded,
   botProjectSent,
   botProjectSynced,
   botWriteInput,
@@ -83,20 +84,29 @@ describe("bot project sync", () => {
     vi.useRealTimers();
   });
 
-  // The settings form around the real autosave: each save takes `saveMs`, and the bot list
-  // shows the result `refreshMs` after it.
-  const setup = (saveMs: number, refreshMs: number) => {
+  // The settings form around the real autosave. Each save takes `saveMs`; the bot list loads
+  // one fetch at a time, like `createBotLists`, each showing the bot as it was when the fetch
+  // started and arriving `fetchMs` later. The server refuses a move to `refused`.
+  const setup = (saveMs: number, fetchMs: number, refused?: ProjectId) => {
     let server = a;
-    let sync: BotProjectSync = { saved: a, sent: [] };
+    let sync: BotProjectSync = { saved: a, sent: [], saving: false };
     let picked: ProjectId | null = a;
+    let fetching = false;
+    let again = false;
     const saves: ProjectId[] = [];
     const write = async (projectId: ProjectId) => {
       sync = botProjectSent(sync, projectId);
       saves.push(projectId);
       const saved = Promise.withResolvers<void>();
       setTimeout(() => {
+        if (projectId === refused) {
+          sync = botProjectSaveEnded(sync, projectId, false);
+          saved.reject(new Error("refused"));
+          return;
+        }
         server = projectId;
-        setTimeout(refresh, refreshMs);
+        sync = botProjectSaveEnded(sync, projectId, true);
+        refresh();
         saved.resolve();
       }, saveMs);
       await saved.promise;
@@ -108,19 +118,32 @@ describe("bot project sync", () => {
       autosave.schedule(0);
     };
     const refresh = () => {
-      if (server === sync.saved) return;
-      const next = botProjectSynced(sync, server, picked);
-      sync = next.sync;
-      if (next.picked !== picked && next.picked !== null) pick(next.picked);
+      if (fetching) {
+        again = true;
+        return;
+      }
+      fetching = true;
+      const shown = server;
+      setTimeout(() => {
+        fetching = false;
+        const next = botProjectSynced(sync, shown, picked);
+        sync = next.sync;
+        if (next.picked !== picked && next.picked !== null) pick(next.picked);
+        if (again) {
+          again = false;
+          refresh();
+        }
+      }, fetchMs);
     };
     return {
       saves,
       pick,
+      refresh,
       moveElsewhere: (projectId: ProjectId) => {
         server = projectId;
         refresh();
       },
-      state: () => ({ server, picked }),
+      state: () => ({ server, picked, sent: sync.sent }),
     };
   };
 
@@ -132,7 +155,21 @@ describe("bot project sync", () => {
     form.pick(a);
     await vi.advanceTimersByTimeAsync(3000);
     expect(form.saves).toEqual([b, a]);
-    expect(form.state()).toEqual({ server: a, picked: a });
+    expect(form.state()).toEqual({ server: a, picked: a, sent: [] });
+  });
+
+  it("ends on the last pick when the user switches back and forth during slow saves", async () => {
+    vi.useFakeTimers();
+    const form = setup(100, 20);
+    form.pick(b);
+    await vi.advanceTimersByTimeAsync(50);
+    form.pick(a);
+    // The save of A is running, and the list still shows B's save.
+    await vi.advanceTimersByTimeAsync(100);
+    form.pick(b);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(form.saves).toEqual([b, a, b]);
+    expect(form.state()).toEqual({ server: b, picked: b, sent: [] });
   });
 
   it("follows a move made elsewhere", async () => {
@@ -140,12 +177,41 @@ describe("bot project sync", () => {
     const form = setup(100, 20);
     form.moveElsewhere(c);
     await vi.advanceTimersByTimeAsync(3000);
-    expect(form.state()).toEqual({ server: c, picked: c });
+    expect(form.state()).toEqual({ server: c, picked: c, sent: [] });
     expect(form.saves.every((projectId) => projectId === c)).toBe(true);
   });
 
+  it("follows a move elsewhere to a project the list never showed the form's save of", async () => {
+    vi.useFakeTimers();
+    const form = setup(100, 150);
+    form.pick(b);
+    await vi.advanceTimersByTimeAsync(50);
+    form.pick(a);
+    // A fetch started now shows A and arrives after both saves, so B never shows.
+    await vi.advanceTimersByTimeAsync(40);
+    form.refresh();
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(form.saves).toEqual([b, a]);
+    expect(form.state()).toEqual({ server: a, picked: a, sent: [] });
+    form.moveElsewhere(b);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(form.state()).toEqual({ server: b, picked: b, sent: [] });
+  });
+
+  it("follows a move elsewhere to a project the server refused to the form", async () => {
+    vi.useFakeTimers();
+    const form = setup(100, 20, b);
+    form.pick(b);
+    await vi.advanceTimersByTimeAsync(150);
+    form.pick(a);
+    await vi.advanceTimersByTimeAsync(3000);
+    form.moveElsewhere(b);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(form.state()).toEqual({ server: b, picked: b, sent: [] });
+  });
+
   it("keeps a pick not saved yet over a move made elsewhere", () => {
-    const next = botProjectSynced({ saved: a, sent: [] }, c, b);
-    expect(next).toEqual({ sync: { saved: c, sent: [] }, picked: b });
+    const next = botProjectSynced({ saved: a, sent: [], saving: false }, c, b);
+    expect(next).toEqual({ sync: { saved: c, sent: [], saving: false }, picked: b });
   });
 });
