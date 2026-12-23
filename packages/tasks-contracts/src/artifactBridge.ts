@@ -112,11 +112,27 @@ export const ARTIFACT_BRIDGE = `(boot) => {
   const host = parent.parent;
   const post = (type, detail) => host.postMessage({ upArtifact: type, ...detail }, "*");
   let state = boot.state;
+  // Annotate's outline and label. They keep the app's own colors, whatever the page calls its own.
+  const box = document.createElement("div");
+  const tag = document.createElement("div");
+  box.style.cssText =
+    "position:fixed;display:none;pointer-events:none;z-index:2147483646;border:2px solid var(--accent);border-radius:4px;background:color-mix(in srgb,var(--accent) 8%,transparent);box-sizing:border-box";
+  tag.style.cssText =
+    "position:fixed;display:none;pointer-events:none;z-index:2147483647;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:6px;padding:4px 8px;font:600 12px/16px var(--font-sans);background:var(--accent);color:var(--accent-foreground);box-shadow:0 4px 6px -1px rgb(0 0 0/.1)";
+  // The document's first rule: the page's own rules win over it.
+  const themeRule = document.styleSheets[0].cssRules[0].cssRules[0].style;
+  const broken = new Set();
   const applyTheme = (theme) => {
     const root = document.documentElement;
     root.style.colorScheme = theme.appearance;
     root.dataset.theme = theme.appearance;
-    for (const [name, value] of Object.entries(theme.variables)) root.style.setProperty(name, value);
+    for (const [name, value] of Object.entries(theme.variables)) {
+      for (const style of [themeRule, box.style, tag.style]) style.setProperty(name, value);
+      // \`--border: var(--border, #ddd)\` refers to itself, which leaves no value at all.
+      if (!broken.has(name) && getComputedStyle(root).getPropertyValue(name)) continue;
+      broken.add(name);
+      root.style.setProperty(name, value);
+    }
   };
   window.upArtifact = Object.freeze({
     version: boot.version,
@@ -131,7 +147,11 @@ export const ARTIFACT_BRIDGE = `(boot) => {
     asset: (name) => boot.assets[name],
   });
   applyTheme(boot.theme);
-  document.addEventListener("DOMContentLoaded", () => post("ready", {}));
+  document.addEventListener("DOMContentLoaded", () => {
+    // Again, now that the page's own styles are in.
+    applyTheme(boot.theme);
+    post("ready", {});
+  });
 
   // The frame may not leave the page, and following a link there would only show an error.
   addEventListener("click", (event) => {
@@ -145,12 +165,6 @@ export const ARTIFACT_BRIDGE = `(boot) => {
   });
 
   // Annotate: outline what is under the pointer, and hand the picked element to the host.
-  const box = document.createElement("div");
-  const tag = document.createElement("div");
-  box.style.cssText =
-    "position:fixed;display:none;pointer-events:none;z-index:2147483646;border:2px solid var(--accent);border-radius:4px;background:color-mix(in srgb,var(--accent) 8%,transparent);box-sizing:border-box";
-  tag.style.cssText =
-    "position:fixed;display:none;pointer-events:none;z-index:2147483647;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:6px;padding:4px 8px;font:600 12px/16px var(--font-sans);background:var(--accent);color:var(--accent-foreground);box-shadow:0 4px 6px -1px rgb(0 0 0/.1)";
   let annotating = false;
   let picked = null;
   const labelOf = (element) =>
