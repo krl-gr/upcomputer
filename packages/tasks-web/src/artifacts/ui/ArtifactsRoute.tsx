@@ -97,7 +97,7 @@ function ArtifactsTable(props: { readonly onOpen: (artifact: ScopedArtifact) => 
         {projectKey === null ? (
           <ProjectIconCell project={project?.favicon ?? null} name={project?.name ?? null} />
         ) : null}
-        <td className="max-w-0 py-4 pr-4">
+        <td className="py-4 pr-4">
           <button
             type="button"
             className="block max-w-full truncate text-left font-medium text-foreground hover:underline"
@@ -150,8 +150,9 @@ function ArtifactsTable(props: { readonly onOpen: (artifact: ScopedArtifact) => 
           <ArtifactGallery size="page" artifacts={browser.artifacts} onOpen={props.onOpen} />
         </div>
       ) : (
-        <>
-          <div className={`-mx-2 md:hidden ${FLOATING_ACTIONS_CLEARANCE_CLASS}`}>
+        // The sidebar takes its share of the window, so the list's own width picks the layout.
+        <div className="@container">
+          <div className={`-mx-2 md:@2xl:hidden ${FLOATING_ACTIONS_CLEARANCE_CLASS}`}>
             {browser.artifacts.map((artifact) => (
               <ArtifactRow
                 key={artifactKey(artifact)}
@@ -161,21 +162,21 @@ function ArtifactsTable(props: { readonly onOpen: (artifact: ScopedArtifact) => 
               />
             ))}
           </div>
-          <div className="py-6 max-md:hidden">
-            <table className="w-full min-w-[920px] border-collapse text-left text-sm">
+          <div className="py-6 max-md:hidden @max-2xl:hidden">
+            <table className="w-full table-fixed border-collapse text-left text-sm">
               <thead className="border-b border-border text-muted-foreground">
                 <tr>
                   {projectKey === null ? <ProjectIconHeader /> : null}
-                  <th className="max-w-0 py-3 pr-4 font-medium">{gt`Title`}</th>
-                  <th className="w-56 px-4 py-3 font-medium">{gt`Tags`}</th>
-                  <th className="w-64 px-4 py-3 font-medium">{gt`Updated`}</th>
-                  <th className="w-px py-3 pl-4 text-right font-medium">{gt`Version`}</th>
+                  <th className="py-3 pr-4 font-medium">{gt`Title`}</th>
+                  <th className="w-44 px-4 py-3 font-medium @4xl:w-56">{gt`Tags`}</th>
+                  <th className="w-52 px-4 py-3 font-medium @4xl:w-64">{gt`Updated`}</th>
+                  <th className="w-24 py-3 pl-4 text-right font-medium">{gt`Version`}</th>
                 </tr>
               </thead>
               <tbody>{browser.artifacts.map(row)}</tbody>
             </table>
           </div>
-        </>
+        </div>
       )}
     </WorkspaceViewLayout>
   );
