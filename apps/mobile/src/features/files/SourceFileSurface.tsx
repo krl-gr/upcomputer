@@ -19,6 +19,7 @@ import { WebView } from "react-native-webview";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppText as Text } from "../../components/ui/AppText";
 import { LoadingStrip } from "../../components/ui/LoadingStrip";
+import { useContentTopInset } from "../../components/ui/useBarInset";
 import { useNativeColumnLayoutMetrics } from "../../native/native-layout-metrics";
 import {
   type NativeReviewDiffViewProps,
@@ -224,6 +225,8 @@ function NativeSourceFileSurface(
   const insets = useSafeAreaInsets();
   const columnMetrics = useNativeColumnLayoutMetrics();
   const safeArea = columnMetrics?.safeArea ?? insets;
+  // The safe area's top on iOS; Android's bar sits in flow, so nothing covers the content there.
+  const barInsetTop = useContentTopInset();
   const { codeSurface, codeWordBreak, nativeSourceStyle } = useAppearanceCodeSurface();
   const { themeAppearance, themeId } = useAppearancePreferences();
   const appTheme = useUniwindTheme();
@@ -251,7 +254,7 @@ function NativeSourceFileSurface(
         appearanceScheme={themeAppearance}
         contentResetKey={props.path}
         contentWidth={contentWidth}
-        contentInsetTop={props.embedded ? 0 : (props.headerInsetTop ?? safeArea.top)}
+        contentInsetTop={props.embedded ? 0 : (props.headerInsetTop ?? barInsetTop)}
         contentInsetBottom={props.embedded ? 0 : safeArea.bottom + (hasSelection ? 128 : 8)}
         initialRowIndex={targetIndex ?? -1}
         rowHeight={nativeSourceStyle.rowHeight ?? codeSurface.rowHeight}

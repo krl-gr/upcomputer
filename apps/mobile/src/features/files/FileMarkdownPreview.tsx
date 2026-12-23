@@ -98,6 +98,8 @@ export function FileMarkdownPreview(props: {
   readonly markdown: string;
   readonly relativePath: string;
   readonly threadId: ThreadId | null;
+  /** Overrides the source fallback's top inset, for a parent that already clears the bar. */
+  readonly headerInsetTop?: number;
   readonly onRefresh?: () => Promise<void> | void;
 }) {
   const navigation = useNavigation();
@@ -284,6 +286,7 @@ export function FileMarkdownPreview(props: {
       <SourceFileSurface
         contents={props.markdown}
         path={props.relativePath}
+        headerInsetTop={props.headerInsetTop}
         onRefresh={props.onRefresh}
       />
     );

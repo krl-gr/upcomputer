@@ -27,7 +27,7 @@ export function ArtifactDocument(props: {
   if (chunks.some((chunk) => chunk.text.length > LARGE_MARKDOWN_CHUNK_MAX_CHARS))
     return (
       <View className="flex-1" style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
-        <SourceFileSurface contents={props.markdown} path="artifact.md" />
+        <SourceFileSurface contents={props.markdown} path="artifact.md" headerInsetTop={0} />
       </View>
     );
   const top = 16;
