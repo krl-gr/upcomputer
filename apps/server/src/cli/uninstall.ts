@@ -313,7 +313,7 @@ const runUninstall = Effect.fn("cli.uninstall.run")(function* (input: {
   }
   for (const launcher of plan.launchers) {
     if (!(yield* ownsLauncher(launcher, plan.versionsDir))) {
-      yield* Console.log(`Left ${launcher}: it no longer runs this t3.`);
+      yield* Console.log(`Left ${launcher}: it no longer runs this up.`);
       continue;
     }
     yield* fs.remove(launcher, { force: true }).pipe(
@@ -352,6 +352,6 @@ const runUninstall = Effect.fn("cli.uninstall.run")(function* (input: {
     }
   }
   yield* Console.log("");
-  yield* Console.log("t3 is uninstalled. Thanks for trying Up.computer.");
+  yield* Console.log("up is uninstalled. Thanks for trying Up.computer.");
   yield* logLeftService(plan);
 });

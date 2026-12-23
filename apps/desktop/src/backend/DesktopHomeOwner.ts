@@ -231,11 +231,11 @@ export const unknownHomeOwnerMessage = (baseDir: string | null): string =>
   baseDir === null
     ? m(
         msg(
-          "Another Up.computer server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `up update`. If the older launcher cannot update, run `up service uninstall` and optionally reinstall with `up service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `--base-dir` with the service's Up.computer home to each command. Then reopen Up.computer. You can also set a separate T3CODE_HOME and pair with the running server.",
+          "Another Up.computer server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `up update`. If the older launcher cannot update, run `up service uninstall` and optionally reinstall with `up service install` from a current CLI. Pass `--base-dir` with the service's Up.computer home to each command. Then reopen Up.computer. You can also set a separate UPCOMPUTER_HOME and pair with the running server.",
         ),
       )
     : m(
-        msg`Another Up.computer server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try \`up update\`. If the older launcher cannot update, run \`up service uninstall\` and optionally reinstall with \`up service install\` from a current CLI. Use \`npx t3@latest\` if \`t3\` is missing or outdated, and pass \`${{ flag: `--base-dir "${baseDir}"` }}\` to each command. Then reopen Up.computer. You can also set a separate T3CODE_HOME and pair with the running server.`,
+        msg`Another Up.computer server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try \`up update\`. If the older launcher cannot update, run \`up service uninstall\` and optionally reinstall with \`up service install\` from a current CLI. Pass \`${{ flag: `--base-dir "${baseDir}"` }}\` to each command. Then reopen Up.computer. You can also set a separate UPCOMPUTER_HOME and pair with the running server.`,
       );
 
 /** `baseDir` is the T3 home itself, not its `userdata` state directory. */
@@ -252,18 +252,18 @@ export const homeOwnedMessage = (owner: Option.Option<HomeOwner>, baseDir: strin
       if (owner.serviceManaged) {
         return owner.serverVersion
           ? m(
-              msg`The Up.computer background service is using this Up.computer home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). Stop it with \`${{ command: uninstallCommand }}\` and reopen Up.computer. You can also set a separate T3CODE_HOME and pair with the running server.`,
+              msg`The Up.computer background service is using this Up.computer home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). Stop it with \`${{ command: uninstallCommand }}\` and reopen Up.computer. You can also set a separate UPCOMPUTER_HOME and pair with the running server.`,
             )
           : m(
-              msg`The Up.computer background service is using this Up.computer home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). Stop it with \`${{ command: uninstallCommand }}\` and reopen Up.computer. You can also set a separate T3CODE_HOME and pair with the running server.`,
+              msg`The Up.computer background service is using this Up.computer home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). Stop it with \`${{ command: uninstallCommand }}\` and reopen Up.computer. You can also set a separate UPCOMPUTER_HOME and pair with the running server.`,
             );
       }
       return owner.serverVersion
         ? m(
-            msg`Another Up.computer server (for example \`up serve\`, or one started over SSH) is using this Up.computer home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). If an Up.computer app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Up.computer. You can also set a separate T3CODE_HOME and pair with the running server.`,
+            msg`Another Up.computer server (for example \`up serve\`, or one started over SSH) is using this Up.computer home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). If an Up.computer app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Up.computer. You can also set a separate UPCOMPUTER_HOME and pair with the running server.`,
           )
         : m(
-            msg`Another Up.computer server (for example \`up serve\`, or one started over SSH) is using this Up.computer home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). If an Up.computer app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Up.computer. You can also set a separate T3CODE_HOME and pair with the running server.`,
+            msg`Another Up.computer server (for example \`up serve\`, or one started over SSH) is using this Up.computer home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). If an Up.computer app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Up.computer. You can also set a separate UPCOMPUTER_HOME and pair with the running server.`,
           );
     },
   });

@@ -598,7 +598,7 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
-    "Create\nCreating\nCreated\nT3 threads",
+    "Create\nCreating\nCreated\nUp.computer threads",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
@@ -615,7 +615,7 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
-    "Start\nStarting\nStarted\na Up.computer thread",
+    "Start\nStarting\nStarted\nan Up.computer thread",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
@@ -632,7 +632,7 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
-    "List\nListing\nListed\nT3 threads",
+    "List\nListing\nListed\nUp.computer threads",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
@@ -649,7 +649,7 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
-    "Read\nReading\nRead\na Up.computer thread",
+    "Read\nReading\nRead\nan Up.computer thread",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
@@ -734,7 +734,7 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
-    "Interrupt\nInterrupting\nRequested an interrupt of\na Up.computer thread",
+    "Interrupt\nInterrupting\nRequested an interrupt of\nan Up.computer thread",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
@@ -1533,7 +1533,7 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
-    "Update\nUpdating\nUpdated\nT3 thread metadata",
+    "Update\nUpdating\nUpdated\nUp.computer thread metadata",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(

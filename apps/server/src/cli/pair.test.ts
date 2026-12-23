@@ -471,7 +471,7 @@ describe("up pair", () => {
           if (Exit.isFailure(exit)) {
             assert.include(
               String(Cause.squash(exit.cause)),
-              `t3@0.0.45 pair --base-dir ${baseDir}`,
+              `\`up pair --base-dir ${baseDir}\` with the up CLI from Up.computer 0.0.45`,
             );
           }
         }),

@@ -1,6 +1,6 @@
 # UpComputer Connect troubleshooting
 
-A UpComputer Connect connection passes through four stages:
+An UpComputer Connect connection passes through four stages:
 
 1. **This device** reaches UpComputer Connect over the internet.
 2. **UpComputer Connect** verifies your sign-in and host link.
