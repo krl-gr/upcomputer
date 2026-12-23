@@ -236,7 +236,7 @@ export class BotService extends Context.Service<
     readonly forThread: (threadId: ThreadId) => Effect.Effect<Bot | null, TaskError>;
     /**
      * Why the thread may not move to the project, or null. A bot's chat follows its bot's
-     * working project, which only the bot's settings change.
+     * working project, which the bot's settings and the chat's workspace actions change.
      */
     readonly projectMoveRefusal: (input: {
       readonly threadId: ThreadId;
@@ -567,7 +567,8 @@ const make = Effect.gen(function* () {
   });
   /**
    * Whether moving the chat would leave its own folder behind: an existing worktree or folder
-   * outside No project. A No project folder or one that is gone holds nothing to keep.
+   * outside No project. A No project folder or one that is gone may be left: its files stay
+   * on disk, like any chat's that leaves No project.
    */
   const keepsWorktree = Effect.fn("BotService.keepsWorktree")(function* (thread: {
     readonly projectId: ProjectId;
@@ -791,6 +792,19 @@ const make = Effect.gen(function* () {
       existing || input.threadId !== undefined
         ? (yield* threads.getThreadRecords(threadId, [])).thread
         : null;
+    if (!existing && Option.isSome(yield* repository.getAgentById({ id: input.id })))
+      return yield* fail("This agent already exists. Create a new bot identity.");
+    // The plain move keeps the chat's folder, which only a chat without one may do. A No
+    // project destination gives the chat a folder of its own. It runs before the settings
+    // save, so a refused move leaves the bot where its chat is.
+    const movesWorkspace =
+      current !== null &&
+      current.projectId !== input.projectId &&
+      (current.worktreePath !== null || (yield* managedFolders.isScratchProject(input.projectId)));
+    if (movesWorkspace)
+      yield* threadWorkspace
+        .moveWorkspace({ threadId, target: { type: "project", projectId: input.projectId } })
+        .pipe(Effect.mapError((cause) => new TaskError({ message: cause.reason, cause })));
     const config = {
       ...input.config,
       runtimeMode: input.config.runtimeMode ?? current?.runtimeMode ?? DEFAULT_RUNTIME_MODE,
@@ -858,17 +872,7 @@ const make = Effect.gen(function* () {
     const thread = (yield* threads.getThreadRecords(threadId, [])).thread;
     const commandSuffix = yield* crypto.uuidV4();
     trackChat(threadId, input.name);
-    const movingChat = thread.projectId !== input.projectId;
-    // The plain move keeps the chat's folder, which only a chat without one may do. A No
-    // project destination gives the chat a folder of its own.
-    const movesWorkspace =
-      movingChat &&
-      (thread.worktreePath !== null || (yield* managedFolders.isScratchProject(input.projectId)));
-    if (movesWorkspace)
-      yield* threadWorkspace
-        .moveWorkspace({ threadId, target: { type: "project", projectId: input.projectId } })
-        .pipe(Effect.mapError((cause) => new TaskError({ message: cause.reason, cause })));
-    if (movingChat && !movesWorkspace)
+    if (thread.projectId !== input.projectId)
       yield* threads.dispatch({
         type: "thread.project.move",
         commandId: CommandId.make(`bot:settings:${input.id}:${commandSuffix}`),

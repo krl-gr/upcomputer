@@ -33,6 +33,7 @@ import {
   ProjectStoreV2,
   runExperimentalFeatureMigrations,
   ThreadManagementService,
+  ThreadWorkspaceError,
   ThreadWorkspaceService,
 } from "../../../../apps/server/src/extensionApi.ts";
 import {
@@ -94,6 +95,8 @@ const harness = Effect.gen(function* () {
   /** Folders that exist on disk. */
   const folders = new Set<string>();
   const workspaceMoves: Array<{ readonly threadId: ThreadId; readonly projectId: ProjectId }> = [];
+  /** Why workspace moves are refused, as while a checkpoint is still being saved. */
+  const moveRefusal: { reason: string | null } = { reason: null };
   const threads = Layer.mock(ThreadManagementService)({
     streamDomainEvents: Stream.fromQueue(domainEvents),
     hasReceipt: () => Effect.succeed(false),
@@ -145,12 +148,14 @@ const harness = Effect.gen(function* () {
     Layer.provide(
       Layer.mock(ThreadWorkspaceService)({
         moveWorkspace: ({ threadId, target }) =>
-          Effect.sync(() => {
+          Effect.suspend(() => {
+            if (moveRefusal.reason !== null)
+              return Effect.fail(new ThreadWorkspaceError({ reason: moveRefusal.reason }));
             const projectId = target.type === "project" ? target.projectId : scratch;
             const worktreePath = projectId === scratch ? `/scratch/${threadId}` : null;
             workspaceMoves.push({ threadId, projectId });
             chats.set(threadId, { projectId, worktreePath });
-            return { projectId, cwd: worktreePath ?? `/projects/${projectId}` };
+            return Effect.succeed({ projectId, cwd: worktreePath ?? `/projects/${projectId}` });
           }),
       }),
     ),
@@ -179,6 +184,7 @@ const harness = Effect.gen(function* () {
     chats,
     folders,
     workspaceMoves,
+    moveRefusal,
     services,
   };
 });
@@ -1418,7 +1424,8 @@ const saveBotIn = (projectId: ProjectId) =>
 
 it.effect("a bot leaves a No project or missing folder for its new project, not a worktree", () =>
   Effect.gen(function* () {
-    const { gate, dispatched, chats, folders, workspaceMoves, services } = yield* harness;
+    const { gate, dispatched, chats, folders, workspaceMoves, moveRefusal, services } =
+      yield* harness;
     yield* Deferred.succeed(gate, undefined);
     yield* Effect.gen(function* () {
       const other = ProjectId.make("project-other");
@@ -1427,6 +1434,12 @@ it.effect("a bot leaves a No project or missing folder for its new project, not 
       yield* (yield* SqlClient.SqlClient)`UPDATE bots SET project_id = ${scratch}`;
       chats.set(botThread, { projectId: scratch, worktreePath: "/scratch/old" });
       folders.add("/scratch/old");
+      // A refused move saves nothing, so the bot stays where its chat is.
+      moveRefusal.reason = "This thread is still saving a checkpoint.";
+      const busy = yield* Effect.flip(saveBotIn(project));
+      assert.equal(busy.message, "This thread is still saving a checkpoint.");
+      assert.equal(yield* botProject, scratch);
+      moveRefusal.reason = null;
       yield* saveBotIn(project);
       assert.deepStrictEqual(chats.get(botThread), { projectId: project, worktreePath: null });
       // A worktree that is gone holds nothing, so the chat leaves it, also for No project.
