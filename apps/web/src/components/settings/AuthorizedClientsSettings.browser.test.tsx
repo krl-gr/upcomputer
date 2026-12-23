@@ -7,7 +7,7 @@ import {
 } from "@t3tools/contracts";
 import type { Atom } from "effect/reactivity";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { page, userEvent } from "vite-plus/test/browser";
+import { userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
@@ -109,7 +109,7 @@ describe("AuthorizedClientsHeaderAction", () => {
       </RegistryContext.Provider>,
     );
     await screen.getByRole("button", { name: "Create link" }).click();
-    const label = page.getByPlaceholder("e.g. Living room iPad");
+    const label = screen.getByPlaceholder("e.g. Living room iPad");
     await expect.element(label).toHaveFocus();
     await userEvent.keyboard("iPad{Enter}");
 

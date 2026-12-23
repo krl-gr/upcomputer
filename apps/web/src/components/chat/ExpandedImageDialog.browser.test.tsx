@@ -25,7 +25,7 @@ vi.mock(import("../../assets/assetUrls"), async (original) => ({
 describe("ExpandedImageDialog", () => {
   it("keeps the source fragment when it re-mints a gallery image that failed to load", async () => {
     const expired = "data:image/png;base64,AAAA#t=1";
-    await using _screen = await render(
+    await using screen = await render(
       <ExpandedImageDialog
         preview={{
           images: [
@@ -56,7 +56,7 @@ describe("ExpandedImageDialog", () => {
     );
 
     await expect
-      .element(page.getByRole("img", { name: "Shot" }))
+      .element(screen.getByRole("img", { name: "Shot" }))
       .toHaveAttribute("src", `${PIXEL}#t=1`);
   });
 
@@ -121,7 +121,7 @@ describe("ExpandedImageDialog", () => {
   it("disables Draw on image when the image fails to load", async () => {
     const file = new File(["not an image"], "shot.png", { type: "image/png" });
     const edit = { file, name: "shot.png", mimeType: "image/png", save: vi.fn() };
-    await using _screen = await render(
+    await using screen = await render(
       <ExpandedImageDialog
         preview={{
           images: [
@@ -134,8 +134,8 @@ describe("ExpandedImageDialog", () => {
       { router: false },
     );
 
-    await expect.element(page.getByText(/could not be loaded|Image unavailable/)).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Draw on image" })).toBeDisabled();
+    await expect.element(screen.getByText(/could not be loaded|Image unavailable/)).toBeVisible();
+    await expect.element(screen.getByRole("button", { name: "Draw on image" })).toBeDisabled();
   });
 
   it("Enter saves after using the canvas following a toolbar click", async () => {
@@ -146,7 +146,7 @@ describe("ExpandedImageDialog", () => {
     const file = new File([await (await fetch(src)).blob()], "shot.png", { type: "image/png" });
     const save = vi.fn(async (saved: File) => ({ src, file: saved }));
     const edit = { file, name: "shot.png", mimeType: "image/png", save };
-    await using _screen = await render(
+    await using screen = await render(
       <ExpandedImageDialog
         preview={{ images: [{ src, name: "shot.png", mimeType: "image/png", edit }], index: 0 }}
         onClose={vi.fn()}
@@ -155,8 +155,8 @@ describe("ExpandedImageDialog", () => {
       { router: false },
     );
 
-    await userEvent.click(page.getByRole("button", { name: "Draw on image" }));
-    const overlay = page.getByRole("img", { name: "Draw on shot.png" });
+    await userEvent.click(screen.getByRole("button", { name: "Draw on image" }));
+    const overlay = screen.getByRole("img", { name: "Draw on shot.png" });
     await expect.element(overlay).toBeVisible();
     const frame = window.frameElement?.getBoundingClientRect() ?? { left: 0, top: 0 };
     const mouse = (type: "mousePressed" | "mouseMoved" | "mouseReleased", x: number, y: number) =>
@@ -177,8 +177,8 @@ describe("ExpandedImageDialog", () => {
       await mouse("mouseReleased", box.left + 40, box.top + yOffset);
       await vi.waitFor(() => expect(strokeCount()).toBe(before + 1));
     };
-    const erase = page.getByRole("button", { name: "Erase a stroke (E)" });
-    const done = page.getByRole("button", { name: "Done" });
+    const erase = screen.getByRole("button", { name: "Erase a stroke (E)" });
+    const done = screen.getByRole("button", { name: "Done" });
 
     for (const yOffset of [12, 36]) await drawStroke(yOffset);
 
@@ -211,7 +211,7 @@ describe("ExpandedImageDialog", () => {
       savedFile = saved;
       return { src, file: saved };
     });
-    await using _screen = await render(
+    await using screen = await render(
       <ExpandedImageDialog
         preview={{
           images: [
@@ -230,9 +230,9 @@ describe("ExpandedImageDialog", () => {
       { router: false },
     );
 
-    await userEvent.click(page.getByRole("button", { name: "Draw on image" }));
-    await userEvent.click(page.getByRole("button", { name: "Add a text label (T)" }));
-    const overlay = page.getByRole("img", { name: "Draw on shot.png" });
+    await userEvent.click(screen.getByRole("button", { name: "Draw on image" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add a text label (T)" }));
+    const overlay = screen.getByRole("img", { name: "Draw on shot.png" });
     await expect.element(overlay).toBeVisible();
     const box = overlay.element().getBoundingClientRect();
     const frame = window.frameElement?.getBoundingClientRect() ?? { left: 0, top: 0 };
@@ -253,9 +253,9 @@ describe("ExpandedImageDialog", () => {
       clickCount: 1,
     });
 
-    const input = page.getByRole("textbox", { name: "Text label" });
+    const input = screen.getByRole("textbox", { name: "Text label" });
     await userEvent.type(input, "Bug");
-    await userEvent.click(page.getByRole("radio", { name: "Red" }));
+    await userEvent.click(screen.getByRole("radio", { name: "Red" }));
     await userEvent.type(input, " here");
     await vi.waitFor(() => {
       const label = overlay.element().querySelector("text");
@@ -264,7 +264,7 @@ describe("ExpandedImageDialog", () => {
       expect(label?.getAttribute("stroke")).toBe("rgba(0,0,0,0.6)");
     });
 
-    await userEvent.click(page.getByRole("button", { name: "Done" }));
+    await userEvent.click(screen.getByRole("button", { name: "Done" }));
     await vi.waitFor(() => expect(save).toHaveBeenCalledOnce());
     if (!savedFile) throw new Error("Expected flattened image file");
 

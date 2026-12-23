@@ -2,7 +2,7 @@ import { scopedProjectKey } from "@t3tools/client-runtime/environment";
 import { EnvironmentId, ProjectId, ThreadId, type PullRequestRef } from "@t3tools/contracts";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { expect, it, vi } from "vite-plus/test";
-import { page, userEvent } from "vite-plus/test/browser";
+import { userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
 import { act, render } from "../../../test/render";
@@ -175,7 +175,7 @@ it.each([
 
     const fixButton = screen.getByRole("button", { name: "Fix" });
     await userEvent.click(fixButton);
-    const toast = page.getByRole("dialog", { name: "Preparing the pull request checkout..." });
+    const toast = screen.getByRole("dialog", { name: "Preparing the pull request checkout..." });
     await expect.element(toast).toBeVisible();
     await vi.waitFor(() => {
       expect(state.prepareThread).toHaveBeenCalledTimes(1);
@@ -302,7 +302,7 @@ it("moves the draft the user typed into during a checkout onto the checkout", as
     });
     await prepared.promise;
   });
-  await expect.element(page.getByRole("dialog", { name: "Checked out" })).toBeVisible();
+  await expect.element(screen.getByRole("dialog", { name: "Checked out" })).toBeVisible();
 
   expect(useComposerDraftStore.getState().getComposerDraft(opened)?.prompt).toBe(
     "Review this pull request",
