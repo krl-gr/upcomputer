@@ -86,7 +86,8 @@ const pageDocument = (input: ArtifactDocumentInput) => {
     // Name lookups are outside the policy, and a page cannot turn them back on.
     '<meta http-equiv="x-dns-prefetch-control" content="off">',
     '<meta name="viewport" content="width=device-width,initial-scale=1">',
-    `<style>:root{color-scheme:${input.theme.appearance};${variables}}${ARTIFACT_BASE_CSS}</style>`,
+    // The first layer loses to every rule of the page, so a variable it defines itself wins.
+    `<style>@layer{:root{${variables}}}:root{color-scheme:${input.theme.appearance}}${ARTIFACT_BASE_CSS}</style>`,
     `<script>(${ARTIFACT_BRIDGE})(${boot})</script></head><body>`,
     inlineArtifactAssets(disarm(input.content), input.assets),
     "</body></html>",

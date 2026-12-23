@@ -242,6 +242,50 @@ describe("the viewer", () => {
     });
   });
 
+  it("keeps the colors a page names itself, and follows the app's theme with the rest", async () => {
+    using server = installFakeArtifactServer();
+    using beside = chat("theme-chat");
+    const id = server.create({
+      id: "theme",
+      title: "Prices",
+      content: `<style>
+        html { --muted: #112233; }
+        @layer page { :root { --accent: #445566; } }
+        :root { --border: var(--border, #ddd); }
+      </style>
+      <script>
+        const report = () => {
+          const style = getComputedStyle(document.documentElement);
+          const names = ["--muted", "--accent", "--border", "--card"];
+          upArtifact.setState(Object.fromEntries(names.map((name) => [name, style.getPropertyValue(name)])));
+        };
+        addEventListener("load", report);
+        addEventListener("message", report);
+      </script>`,
+    });
+    await using screen = await render(<Viewer threadId={beside.threadId} id={id} />);
+    const colors = () => JSON.parse(server.versions(id)[0]?.state ?? "{}");
+    await expect.poll(() => colors()["--card"]).toMatch(/^#/);
+    const variables = {
+      "--muted": "#000001",
+      "--accent": "#000002",
+      "--border": "#000003",
+      "--card": "#000004",
+    };
+    screen.container
+      .querySelector("iframe")!
+      .contentWindow!.frames[0]!.postMessage(
+        { upArtifact: "theme", theme: { appearance: "dark", variables } },
+        "*",
+      );
+    await expect.poll(colors).toEqual({
+      "--muted": "#112233",
+      "--accent": "#445566",
+      "--border": "#000003",
+      "--card": "#000004",
+    });
+  });
+
   it("follows a bot's update, and keeps what the person did in the page", async () => {
     using server = installFakeArtifactServer();
     using beside = chat("update-chat");

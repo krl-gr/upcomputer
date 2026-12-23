@@ -20,6 +20,7 @@ afterEach(() => {
 const encoder = new TextEncoder();
 const LAN_ADDRESS = "192.168.10.20";
 const LINK_LOCAL_ADDRESS = "fe80::1";
+const TAILNET_IPV6_ADDRESS = "fd7a:115c:a1e0::1";
 // Zscaler Client Connector's tunnel address on macOS.
 const VPN_TUNNEL_ADDRESS = "fc00::6440:1";
 
@@ -65,13 +66,16 @@ const layerNet = (input: {
   readonly ipv6: boolean;
   readonly tailnet?: boolean;
   readonly lan?: boolean;
+  /** Collects every address dialed. */
+  readonly dialed?: Array<string>;
 }) =>
   Layer.succeed(NetService.NetService, {
     canListenOnHost: () => Effect.succeed(true),
     probeListenOnHost: () => Effect.succeed(true),
     isPortAvailableOnLoopback: () => Effect.succeed(true),
-    hasListenerOnHost: (_port, host) =>
-      host === LINK_LOCAL_ADDRESS
+    hasListenerOnHost: (_port, host) => {
+      input.dialed?.push(host);
+      return host === LINK_LOCAL_ADDRESS
         ? Effect.die(new Error("Dialed a link-local address without its zone"))
         : host === VPN_TUNNEL_ADDRESS
           ? Effect.die(new Error("Dialed SSH on a VPN tunnel address"))
@@ -81,7 +85,8 @@ const layerNet = (input: {
                 ((host === LAN_ADDRESS || host === "bb-1.local") && input.lan === true) ||
                 ((host === "100.64.1.2" || host === "bb-1.tail1234.ts.net") &&
                   input.tailnet === true),
-            ),
+            );
+    },
     reserveLoopbackPort: () => Effect.succeed(40_000),
     findAvailablePort: (preferred) => Effect.succeed(preferred),
   });
@@ -92,23 +97,26 @@ const resolveTargets = (input: {
   readonly hostname: string;
   readonly username?: string | null;
   readonly tunnelAddresses?: ReadonlyArray<string>;
+  readonly addresses?: typeof HostProcess.Addresses.Service;
+  readonly platform?: NodeJS.Platform;
 }) => {
   const resolve = Effect.flatMap(RemoteOpenTargets.RemoteOpenTargets, (service) =>
     service.resolveTargets(),
   ).pipe(
-    Effect.provideService(HostProcess.Platform, "linux"),
+    Effect.provideService(HostProcess.Platform, input.platform ?? "linux"),
     Effect.provideService(HostProcess.Hostname, input.hostname),
     Effect.provideService(
       HostProcess.Addresses,
-      Effect.succeed(
-        new Set([
-          "127.0.0.1",
-          "::1",
-          LAN_ADDRESS,
-          LINK_LOCAL_ADDRESS,
-          ...(input.tunnelAddresses ?? []),
-        ]),
-      ),
+      input.addresses ??
+        Effect.succeed(
+          new Set([
+            "127.0.0.1",
+            "::1",
+            LAN_ADDRESS,
+            LINK_LOCAL_ADDRESS,
+            ...(input.tunnelAddresses ?? []),
+          ]),
+        ),
     ),
     Effect.provideService(
       HostProcess.TunnelAddresses,
@@ -205,6 +213,35 @@ describe("RemoteOpenTargets", () => {
         username: "t3-user",
       });
       expect(targets).toEqual([{ kind: "mdns", host: "bb-1.local", username: "t3-user" }]);
+    }),
+  );
+
+  // Either one opens the macOS Local Network prompt over a new user's first screen.
+  it.effect("on macOS offers Remote Login without touching the local network", () =>
+    Effect.gen(function* () {
+      const dialed: Array<string> = [];
+      const address = (family: "IPv4" | "IPv6", value: string) =>
+        ({ address: value, family, mac: "", internal: false, netmask: "", cidr: null }) as never;
+      const targets = yield* resolveTargets({
+        sshd: { ipv4: true, ipv6: true, lan: true, tailnet: true, dialed },
+        tailscale: TAILSCALE_UP,
+        hostname: "bb-1.local",
+        username: "t3-user",
+        platform: "darwin",
+        addresses: Effect.die(new Error("Resolved .local")),
+      }).pipe(
+        Effect.provideService(HostProcess.NetworkInterfaces, () => ({
+          en0: [address("IPv4", LAN_ADDRESS), address("IPv6", LINK_LOCAL_ADDRESS)],
+          utun4: [address("IPv4", "100.64.1.2"), address("IPv6", TAILNET_IPV6_ADDRESS)],
+        })),
+      );
+      expect(targets).toEqual([
+        { kind: "tailscale", host: "bb-1.tail1234.ts.net", username: "t3-user" },
+        { kind: "mdns", host: "bb-1.local", username: "t3-user" },
+      ]);
+      expect(dialed.toSorted()).toEqual(
+        ["127.0.0.1", "::1", "100.64.1.2", TAILNET_IPV6_ADDRESS].toSorted(),
+      );
     }),
   );
 

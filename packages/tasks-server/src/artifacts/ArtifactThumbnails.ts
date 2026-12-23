@@ -23,10 +23,12 @@ import { ArtifactService } from "./ArtifactService.ts";
 
 /** The top of the page as a phone-sized sheet, drawn at twice its size for sharp screens. */
 const CAPTURE = { width: 480, height: 640, scale: 2 };
+/** Raise this when the same page would now look different, so kept pictures are made again. */
+const REVISION = 2;
 
 /**
  * Pictures of artifact versions, so a list never runs their pages. One is made when it is first
- * asked for and kept beside the artifact; versions do not change, so it never goes stale.
+ * asked for and kept beside the artifact; versions do not change, so only `REVISION` makes it stale.
  */
 export class ArtifactThumbnails extends Context.Service<
   ArtifactThumbnails,
@@ -116,7 +118,7 @@ export const make = Effect.gen(function* () {
         const target = path.join(
           artifacts.directory(artifact.id),
           "thumbnails",
-          `v${input.version}-${input.theme}.png`,
+          `v${input.version}-${input.theme}-r${REVISION}.png`,
         );
         if (yield* fileSystem.exists(target)) return png(yield* fileSystem.readFile(target));
         if (failed.has(target)) return null;
