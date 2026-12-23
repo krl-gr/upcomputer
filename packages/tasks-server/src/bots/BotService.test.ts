@@ -19,6 +19,7 @@ import {
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -28,9 +29,11 @@ import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
 
 import {
+  ManagedProjectFolders,
   ProjectStoreV2,
   runExperimentalFeatureMigrations,
   ThreadManagementService,
+  ThreadWorkspaceService,
 } from "../../../../apps/server/src/extensionApi.ts";
 import {
   BackgroundNotices,
@@ -66,6 +69,13 @@ const taskThread = ThreadId.make("thread-task-run");
 const busyChat = ThreadId.make("thread-busy");
 const archivedChat = ThreadId.make("thread-archived");
 const adoptable = { [busyChat]: true, [archivedChat]: true };
+/** The No project project, whose chats each work in a folder of their own. */
+const scratch = ProjectId.make("project-scratch");
+/** What a test changed about a chat; workspace moves change it as the server would. */
+interface ChatState {
+  readonly projectId: ProjectId;
+  readonly worktreePath: string | null;
+}
 
 /**
  * A bot service on a fresh task database. Thread dispatches wait on `gate`, so a test can hold
@@ -80,6 +90,10 @@ const harness = Effect.gen(function* () {
   /** Thread commands of these types fail, as when the chat cannot be written. */
   const failing = new Set<string>();
   const domainEvents = yield* Queue.unbounded<OrchestrationV2DomainEvent>();
+  const chats = new Map<ThreadId, ChatState>();
+  /** Folders that exist on disk. */
+  const folders = new Set<string>();
+  const workspaceMoves: Array<{ readonly threadId: ThreadId; readonly projectId: ProjectId }> = [];
   const threads = Layer.mock(ThreadManagementService)({
     streamDomainEvents: Stream.fromQueue(domainEvents),
     hasReceipt: () => Effect.succeed(false),
@@ -99,6 +113,8 @@ const harness = Effect.gen(function* () {
           projectId: project,
           modelSelection,
           deletedAt: null,
+          worktreePath: null,
+          ...chats.get(threadId),
           ...(threadId in adoptable
             ? {
                 archivedAt: threadId === archivedChat ? timestamp : null,
@@ -120,6 +136,25 @@ const harness = Effect.gen(function* () {
     Layer.provideMerge(TaskRepositoryLive),
     Layer.provideMerge(database),
     Layer.provide(threads),
+    Layer.provide(
+      Layer.mock(ManagedProjectFolders)({
+        isScratchProject: (projectId) => Effect.succeed(projectId === scratch),
+        namedProjectsRoot: "/projects",
+      }),
+    ),
+    Layer.provide(
+      Layer.mock(ThreadWorkspaceService)({
+        moveWorkspace: ({ threadId, target }) =>
+          Effect.sync(() => {
+            const projectId = target.type === "project" ? target.projectId : scratch;
+            const worktreePath = projectId === scratch ? `/scratch/${threadId}` : null;
+            workspaceMoves.push({ threadId, projectId });
+            chats.set(threadId, { projectId, worktreePath });
+            return { projectId, cwd: worktreePath ?? `/projects/${projectId}` };
+          }),
+      }),
+    ),
+    Layer.provide(FileSystem.layerNoop({ exists: (path) => Effect.succeed(folders.has(path)) })),
     Layer.provide(Layer.mock(ProjectStoreV2)({ getShell: () => Effect.succeedSome({} as never) })),
     Layer.provide(
       Layer.mock(TaskAgentService)({
@@ -134,7 +169,18 @@ const harness = Effect.gen(function* () {
       ),
     ),
   );
-  return { entered, gate, dispatched, sent, failing, domainEvents, services };
+  return {
+    entered,
+    gate,
+    dispatched,
+    sent,
+    failing,
+    domainEvents,
+    chats,
+    folders,
+    workspaceMoves,
+    services,
+  };
 });
 
 const seedBot = Effect.gen(function* () {
@@ -1357,6 +1403,80 @@ it.effect("a first message's title seed and generated title leave the bot's name
       yield* Queue.offer(domainEvents, titled(botThread, "Career Coach"));
       yield* changed;
       assert.equal(yield* agentName(botId), "Career Coach");
+    }).pipe(Effect.provide(services));
+  }),
+);
+
+const botProject = Effect.map(
+  Effect.flatMap(BotService, (bots) => bots.list),
+  (list) => list.find((bot) => bot.agent.id === botId)?.projectId,
+);
+const saveBotIn = (projectId: ProjectId) =>
+  Effect.flatMap(BotService, (bots) =>
+    bots.save({ id: botId, projectId, allowedProjectIds: [projectId], name: "Seeded bot", config }),
+  );
+
+it.effect("a bot leaves a No project or missing folder for its new project, not a worktree", () =>
+  Effect.gen(function* () {
+    const { gate, dispatched, chats, folders, workspaceMoves, services } = yield* harness;
+    yield* Deferred.succeed(gate, undefined);
+    yield* Effect.gen(function* () {
+      const other = ProjectId.make("project-other");
+      yield* seedBot;
+      // A bot made from a No project chat: the chat's folder sits in No project.
+      yield* (yield* SqlClient.SqlClient)`UPDATE bots SET project_id = ${scratch}`;
+      chats.set(botThread, { projectId: scratch, worktreePath: "/scratch/old" });
+      folders.add("/scratch/old");
+      yield* saveBotIn(project);
+      assert.deepStrictEqual(chats.get(botThread), { projectId: project, worktreePath: null });
+      // A worktree that is gone holds nothing, so the chat leaves it, also for No project.
+      chats.set(botThread, { projectId: project, worktreePath: "/worktrees/gone" });
+      yield* saveBotIn(scratch);
+      assert.deepStrictEqual(chats.get(botThread), {
+        projectId: scratch,
+        worktreePath: `/scratch/${botThread}`,
+      });
+      assert.deepStrictEqual(workspaceMoves, [
+        { threadId: botThread, projectId: project },
+        { threadId: botThread, projectId: scratch },
+      ]);
+      // A chat without a folder moves as before; one with its worktree on disk stays.
+      chats.set(botThread, { projectId: project, worktreePath: null });
+      yield* saveBotIn(other);
+      assert.isTrue(dispatched.some((command) => command.type === "thread.project.move"));
+      chats.set(botThread, { projectId: project, worktreePath: "/worktrees/kept" });
+      folders.add("/worktrees/kept");
+      const refused = yield* Effect.flip(saveBotIn(other));
+      assert.equal(refused.message, "A chat with a worktree cannot change its working project.");
+      assert.lengthOf(workspaceMoves, 2);
+    }).pipe(Effect.provide(services));
+  }),
+);
+
+it.effect("a bot follows its chat to the project a workspace move put it in", () =>
+  Effect.gen(function* () {
+    const { gate, chats, domainEvents, services } = yield* harness;
+    yield* Deferred.succeed(gate, undefined);
+    yield* Effect.gen(function* () {
+      const bots = yield* BotService;
+      yield* seedBot;
+      // Continue without project moved the chat while the bot stayed: startup catches up.
+      chats.set(botThread, { projectId: scratch, worktreePath: "/scratch/new" });
+      yield* bots.recover;
+      assert.equal(yield* botProject, scratch);
+      const other = ProjectId.make("project-other");
+      const changed = yield* nextAgentChange;
+      yield* bots.followChatRenames.pipe(Effect.forkScoped);
+      chats.set(botThread, { projectId: other, worktreePath: null });
+      yield* Queue.offer(domainEvents, {
+        type: "thread.metadata-updated",
+        threadId: botThread,
+        payload: { id: botThread, title: "Seeded bot", titleRegeneration: null, projectId: other },
+      } as unknown as OrchestrationV2DomainEvent);
+      yield* changed;
+      assert.equal(yield* botProject, other);
+      const { text } = yield* bots.context({ ...turn(botThread, "Hello"), projectId: other });
+      assert.include(text, "<upcomputer_bot>");
     }).pipe(Effect.provide(services));
   }),
 );

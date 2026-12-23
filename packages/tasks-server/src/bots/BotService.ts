@@ -3,6 +3,7 @@ import {
   CommandId,
   DEFAULT_RUNTIME_MODE,
   MessageId,
+  type OrchestrationV2AppThreadJson,
   ProjectId,
   ThreadId,
 } from "@t3tools/contracts";
@@ -31,6 +32,7 @@ import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
+import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as PubSub from "effect/PubSub";
@@ -40,8 +42,10 @@ import * as SqlClient from "effect/sql/SqlClient";
 import * as Stream from "effect/Stream";
 import {
   BackgroundNotices,
+  ManagedProjectFolders,
   ProjectStoreV2,
   ThreadManagementService,
+  ThreadWorkspaceService,
   TurnContextRefusal,
 } from "../../../../apps/server/src/extensionApi.ts";
 import { TaskRepository } from "../persistence/TaskRepository.ts";
@@ -262,6 +266,9 @@ const make = Effect.gen(function* () {
   const repository = yield* TaskRepository;
   const threads = yield* ThreadManagementService;
   const projects = yield* ProjectStoreV2;
+  const managedFolders = yield* ManagedProjectFolders;
+  const threadWorkspace = yield* ThreadWorkspaceService;
+  const fileSystem = yield* FileSystem.FileSystem;
   const taskAgents = yield* TaskAgentService;
   const crypto = yield* SecureRandom.SecureRandom;
   const recordFirstUse = yield* makeFirstUseRecorder;
@@ -558,6 +565,39 @@ const make = Effect.gen(function* () {
     yield* notifyWrite(bot, previous, accepted);
     return accepted;
   });
+  /**
+   * Whether moving the chat would leave its own folder behind: an existing worktree or folder
+   * outside No project. A No project folder or one that is gone holds nothing to keep.
+   */
+  const keepsWorktree = Effect.fn("BotService.keepsWorktree")(function* (thread: {
+    readonly projectId: ProjectId;
+    readonly worktreePath: string | null;
+  }) {
+    if (thread.worktreePath === null) return false;
+    if (yield* managedFolders.isScratchProject(thread.projectId)) return false;
+    return yield* fileSystem.exists(thread.worktreePath).pipe(Effect.orElseSucceed(() => true));
+  });
+  /**
+   * A chat moved by its workspace actions, such as Continue without project, takes its bot
+   * along, so the bot keeps working where its chat is.
+   */
+  const followChatMove = Effect.fn("BotService.followChatMove")(function* (
+    threadId: ThreadId,
+    /** The project an event saw the chat in, which skips the read when it is the bot's. */
+    seen: ProjectId | null,
+  ) {
+    const row = (yield* rows).find((item) => item.threadId === threadId);
+    if (!row || row.projectId === seen) return;
+    // Events can trail a bot save that already moved the chat; only its current project counts.
+    const { thread } = yield* threads.getThreadRecords(threadId, []);
+    if (thread.deletedAt !== null || thread.projectId === row.projectId) return;
+    yield* sql`UPDATE bots SET project_id = ${thread.projectId},
+      allowed_projects_json = ${JSON.stringify([thread.projectId])} WHERE agent_id = ${row.agentId}`;
+    // Saving the agent is what tells clients to reload their bot lists.
+    const agent = yield* repository.getAgentById({ id: TaskAgentId.make(row.agentId) });
+    if (Option.isSome(agent))
+      yield* repository.upsertAgent({ ...agent.value, updatedAt: yield* now });
+  });
   const ensureThread = Effect.fn("BotService.ensureThread")(function* (bot: Bot, adopted: boolean) {
     if (adopted) return;
     if (yield* threads.hasReceipt(CommandId.make(`bot:create:${bot.agent.id}`))) return;
@@ -636,29 +676,42 @@ const make = Effect.gen(function* () {
       regenerateTitle: false,
     });
   });
+  const followChatTitle = Effect.fn("BotService.followChatTitle")(function* (
+    threadId: ThreadId,
+    known: string,
+    payload: Pick<OrchestrationV2AppThreadJson, "title" | "titleRegeneration">,
+  ) {
+    const { title, titleRegeneration } = payload;
+    const wasGenerating = generating.delete(threadId);
+    if (titleRegeneration != null) generating.add(threadId);
+    // An automatic title is undone and its generation stopped, so the bot keeps its name.
+    if (titleRegeneration != null || (wasGenerating && known !== title))
+      return yield* keepBotName(threadId, botNames.get(threadId) ?? known).pipe(
+        lock.withPermits(1),
+        Effect.catch((cause) =>
+          Effect.logWarning("Could not keep a bot's name on its chat", { cause }),
+        ),
+      );
+    if (known === title) return;
+    chatTitles.set(threadId, title);
+    yield* nameFromChat(threadId, title).pipe(
+      lock.withPermits(1),
+      Effect.catch((cause) =>
+        Effect.logWarning("Could not rename a bot after its chat", { cause }),
+      ),
+    );
+  });
   const followChatRenames = Stream.suspend(() => threads.streamDomainEvents).pipe(
     Stream.runForEach((event) => {
       if (event.type !== "thread.metadata-updated") return Effect.void;
       const known = chatTitles.get(event.threadId);
       if (known === undefined) return Effect.void;
-      const { title, titleRegeneration } = event.payload;
-      const wasGenerating = generating.delete(event.threadId);
-      if (titleRegeneration != null) generating.add(event.threadId);
-      // An automatic title is undone and its generation stopped, so the bot keeps its name.
-      if (titleRegeneration != null || (wasGenerating && known !== title))
-        return keepBotName(event.threadId, botNames.get(event.threadId) ?? known).pipe(
-          lock.withPermits(1),
-          Effect.catch((cause) =>
-            Effect.logWarning("Could not keep a bot's name on its chat", { cause }),
-          ),
-        );
-      if (known === title) return Effect.void;
-      chatTitles.set(event.threadId, title);
-      return nameFromChat(event.threadId, title).pipe(
+      return followChatMove(event.threadId, event.payload.projectId).pipe(
         lock.withPermits(1),
         Effect.catch((cause) =>
-          Effect.logWarning("Could not rename a bot after its chat", { cause }),
+          Effect.logWarning("Could not move a bot to its chat's project", { cause }),
         ),
+        Effect.andThen(followChatTitle(event.threadId, known, event.payload)),
       );
     }),
   );
@@ -701,7 +754,7 @@ const make = Effect.gen(function* () {
         )
       )
         return yield* cannotAdopt("it is still running", "Wait for it to finish");
-      if (thread.projectId !== input.projectId && thread.worktreePath !== null)
+      if (thread.projectId !== input.projectId && (yield* keepsWorktree(thread)))
         return yield* cannotAdopt(
           "its worktree belongs to another project",
           "Choose the chat's own project as the working project",
@@ -731,7 +784,7 @@ const make = Effect.gen(function* () {
             state.thread.modelSelection.instanceId !== input.config.modelSelection.instanceId))
       )
         return yield* fail("Wait until the bot is idle to change its working project or provider.");
-      if (moving && state.thread.worktreePath !== null)
+      if (moving && (yield* keepsWorktree(state.thread)))
         return yield* fail("A chat with a worktree cannot change its working project.");
     }
     const current =
@@ -805,7 +858,17 @@ const make = Effect.gen(function* () {
     const thread = (yield* threads.getThreadRecords(threadId, [])).thread;
     const commandSuffix = yield* crypto.uuidV4();
     trackChat(threadId, input.name);
-    if (thread.projectId !== input.projectId)
+    const movingChat = thread.projectId !== input.projectId;
+    // The plain move keeps the chat's folder, which only a chat without one may do. A No
+    // project destination gives the chat a folder of its own.
+    const movesWorkspace =
+      movingChat &&
+      (thread.worktreePath !== null || (yield* managedFolders.isScratchProject(input.projectId)));
+    if (movesWorkspace)
+      yield* threadWorkspace
+        .moveWorkspace({ threadId, target: { type: "project", projectId: input.projectId } })
+        .pipe(Effect.mapError((cause) => new TaskError({ message: cause.reason, cause })));
+    if (movingChat && !movesWorkspace)
       yield* threads.dispatch({
         type: "thread.project.move",
         commandId: CommandId.make(`bot:settings:${input.id}:${commandSuffix}`),
@@ -1069,6 +1132,13 @@ const make = Effect.gen(function* () {
           (row) =>
             nameChatOf(row, true).pipe(
               Effect.catch((cause) => Effect.logWarning("Could not name a bot's chat", { cause })),
+              Effect.andThen(
+                followChatMove(ThreadId.make(row.threadId), null).pipe(
+                  Effect.catch((cause) =>
+                    Effect.logWarning("Could not move a bot to its chat's project", { cause }),
+                  ),
+                ),
+              ),
             ),
           { discard: true },
         ).pipe(lock.withPermits(1)),

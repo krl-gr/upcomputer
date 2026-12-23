@@ -62,6 +62,8 @@ import { AnalyticsService } from "../../../../apps/server/src/telemetry/Analytic
 import * as ServerSettings from "../../../../apps/server/src/serverSettings.ts";
 import { ServerConfig } from "../../../../apps/server/src/config.ts";
 import { ProjectService } from "../../../../apps/server/src/project/ProjectService.ts";
+import { ManagedProjectFolders } from "../../../../apps/server/src/project/ManagedProjectFolders.ts";
+import { ThreadWorkspaceService } from "../../../../apps/server/src/project/ThreadWorkspaceService.ts";
 import * as SqlitePersistence from "../../../../apps/server/src/persistence/Sqlite.ts";
 import { CodexProviderCapabilities } from "../../../../apps/server/src/orchestration-v2/Adapters/CodexAdapterSupport.ts";
 import type * as ProviderAdapter from "../../../provider-core/src/server/ProviderAdapter.ts";
@@ -521,6 +523,14 @@ function makeLayer(
     ),
     // The tasks Inbox reads these when it is built; these tests never create it.
     Layer.provideMerge(Layer.mock(ProjectService)({})),
+    // Bots move a chat with a folder, or into No project, through these; these tests do neither.
+    Layer.provideMerge(
+      Layer.mock(ManagedProjectFolders)({
+        namedProjectsRoot: cwd,
+        isScratchProject: () => Effect.succeed(false),
+      }),
+    ),
+    Layer.provideMerge(Layer.mock(ThreadWorkspaceService)({})),
     Layer.provideMerge(Layer.succeed(ServerConfig, { baseDir: cwd } as never)),
     // A custom instance id runs only when it is configured.
     Layer.provideMerge(

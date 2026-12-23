@@ -12,9 +12,11 @@ import * as SqlClient from "effect/sql/SqlClient";
 import * as Stream from "effect/Stream";
 
 import {
+  ManagedProjectFolders,
   ProjectStoreV2,
   runExperimentalFeatureMigrations,
   ThreadManagementService,
+  ThreadWorkspaceService,
 } from "../../../../apps/server/src/extensionApi.ts";
 import * as ServerSettings from "../../../../apps/server/src/serverSettings.ts";
 import {
@@ -175,6 +177,8 @@ function harness(
             Layer.succeed(InboxProject, { ensure: Effect.succeed(inbox) }),
             Layer.succeed(TaskScheduleService, {} as never),
             Layer.succeed(InstructionUpdatesService, {} as never),
+            Layer.succeed(ManagedProjectFolders, {} as never),
+            Layer.succeed(ThreadWorkspaceService, {} as never),
           ),
         ),
       ),
