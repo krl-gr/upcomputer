@@ -80,6 +80,14 @@ describe("adaptive sidebar on desktop", () => {
     await vi.waitFor(() => expect(readMode(screen.container)).toEqual(["collapsed", "false"]));
     await pressToggle();
     await vi.waitFor(() => expect(readMode(screen.container)).toEqual(["expanded", "false"]));
+
+    await userEvent.click(screen.getByRole("button", { name: "Hide" }));
+    const handle = screen.getByRole("button", { name: "Show sidebar" });
+    await userEvent.hover(handle);
+    await vi.waitFor(() => expect(getComputedStyle(handle.element()).opacity).toBe("1"));
+    await userEvent.click(handle);
+    await vi.waitFor(() => expect(readMode(screen.container)).toEqual(["expanded", "false"]));
+    expect(screen.container.querySelector('[data-slot="sidebar-restore-edge"]')).toBeNull();
   });
 
   it("stops at the icon column when its edge is dragged to the window's edge", async () => {

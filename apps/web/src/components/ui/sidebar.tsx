@@ -448,7 +448,7 @@ function Sidebar({
           </div>
         </div>
       </div>
-      {offcanvasCollapsed && side === "left" && resolvedResizable?.collapseOnResize && (
+      {offcanvasCollapsed && side === "left" && resolvedResizable && (
         <SidebarRestoreHandle options={resolvedResizable} />
       )}
     </SidebarInstanceContext>
