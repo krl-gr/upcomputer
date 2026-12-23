@@ -205,6 +205,58 @@ describe("check-branding strict scan", () => {
     ]);
   });
 
+  it("reports T3 as a word in server, desktop and package code, but not in names or comments", () => {
+    expect(
+      scan({
+        "apps/server/src/provider/signInPage.ts": [
+          "const page = `<main>",
+          '<div class="brand"><strong>T3</strong> Code</div>`;',
+          'const notice = "T3 could not confirm bypass permissions.";',
+          "const home = env.T3CODE_HOME; // T3 owns it",
+          "const id = resolveT3Home(T3_HOME);",
+        ].join("\n"),
+        "packages/client-runtime/src/work-log/rows.ts":
+          'const key = "List\\nListed\\nT3 threads";\n',
+        "apps/server/src/workflows/WorkflowRuntime.ts":
+          'const hint = "Call T3.workflow at the top of the file.";\n',
+        "apps/web/src/lib/themes.ts": 'const example = "Sort by T3 score";\n',
+      }),
+    ).toEqual([
+      'apps/server/src/provider/signInPage.ts:2: T3 text "T3 Code"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
+      'apps/server/src/provider/signInPage.ts:3: T3 text "T3"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
+      'packages/client-runtime/src/work-log/rows.ts:1: T3 text "T3"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
+    ]);
+  });
+
+  it("reports upstream's npm package as a command in shipped source", () => {
+    expect(
+      scan({
+        "packages/client-runtime/src/preview/setup.ts": [
+          "// Upstream runs npx t3 here.",
+          'const command = "sudo npx t3 browser setup";',
+          "const pair = `npx -y t3@${version} pair`;",
+        ].join("\n"),
+        "scripts/try-upstream.ts": 'const command = "npx t3 serve";\n',
+      }),
+    ).toEqual([
+      'packages/client-runtime/src/preview/setup.ts:2: T3 text "npx t3"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
+      'packages/client-runtime/src/preview/setup.ts:3: T3 text "npx -y t3"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
+    ]);
+  });
+
+  it("reports `a Up.computer` and `a UpComputer`, also in the user docs' drawings", () => {
+    expect(
+      scan({
+        "docs/user/images/map.svg": "<desc>Clients connect to a Up.computer server.</desc>\n",
+        "docs/user/connect.md": "A UpComputer Connect link has four stages.\n",
+        "docs/internals/map.svg": "<desc>Clients connect to a Up.computer server.</desc>\n",
+      }),
+    ).toEqual([
+      "docs/user/images/map.svg:1: T3 copy; run node scripts/apply-branding.ts",
+      "docs/user/connect.md:1: T3 copy; run node scripts/apply-branding.ts",
+    ]);
+  });
+
   it("reports T3 as a word in the clients' English catalogs, not in names or variables", () => {
     expect(
       scan({
@@ -318,6 +370,19 @@ describe("apply-branding rules", () => {
     ).toBe(
       'const text = `up is already on ${version}.`; const manifest = { t3: "./bin/t3.mjs" }; if (name === "t3") {}',
     );
+    // The name can also start a string, end a sentence or stand in backticks, as in the root help
+    // and the desktop app's errors.
+    const names =
+      'const a = "t3 cli"; const b = "t3 is uninstalled."; const c = `Left it: no longer this t3.`; const d = "Same as `t3`."; const e = "t3"; const f = `t3@${version}`; const g = { t3: Schema.String }; const h = "t3.cmd";';
+    for (const path of [
+      "apps/server/src/cli/uninstall.ts",
+      "apps/server/src/binCli.ts",
+      "apps/desktop/src/app/DesktopCliCommand.ts",
+    ]) {
+      expect(rebrandText(names, path)).toBe(
+        'const a = "up cli"; const b = "up is uninstalled."; const c = `Left it: no longer this up.`; const d = "Same as `up`."; const e = "t3"; const f = `t3@${version}`; const g = { t3: Schema.String }; const h = "t3.cmd";',
+      );
+    }
     expect(rebrandText('it("t3 is not on PATH")', "apps/server/src/cli/update.test.ts")).toBe(
       'it("t3 is not on PATH")',
     );

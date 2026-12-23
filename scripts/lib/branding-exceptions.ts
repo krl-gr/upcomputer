@@ -30,6 +30,12 @@ const AUDIO_CPP =
   "Voice runtime and voice downloads from upstream's audio.cpp releases, accepted in audit M1: no user data.";
 const RELAY_STACK =
   "Alert, dashboard and dataset names of upstream's relay stack, which Up.computer deploys as is (audit M8).";
+const AGENT_TOOLS =
+  "Names the `t3_*` tools of the `t3-code` MCP server to agents. This wording steers tool use, so change it only with the mcp-tool-use eval.";
+const POWERSHELL_TYPE = "The namespace of a type that a PowerShell script compiles for itself.";
+const TRIAGE_COMMAND = "Triage on the phone, which the `triage` product flag hides.";
+const CLI_INSTALL =
+  "The unlisted `install` command, which links upstream's npm `t3`; the desktop app installs `up`.";
 
 export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
   {
@@ -240,7 +246,73 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     reason: "Product names the copy lint lets through untranslated.",
   },
 
+  {
+    path: "apps/server/src/workflows/WorkflowRuntime.ts",
+    line: /\bT3\.workflow\b|^\s*T3: \{ \.\.\.t3, workflow \},$/,
+    reason: "`T3.workflow` is the API that workflow files call.",
+  },
+  {
+    path: "apps/server/src/mcp/McpHttpServer.ts",
+    line: /"T3-Mode-Limit must be /,
+    reason: "The name of an HTTP header that linked servers send.",
+  },
+  {
+    path: "apps/server/src/vcs/GitVcsDriver.ts",
+    line: /"T3-Head-Moved-At"/,
+    reason: "A git trailer in stored checkpoints; renaming it loses the ones already written.",
+  },
+  {
+    path: "apps/server/src/background/KeepAwake.ts",
+    line: /-Namespace T3 -PassThru/,
+    reason: POWERSHELL_TYPE,
+  },
+  {
+    path: "apps/desktop/src/app/DesktopCliCommand.ts",
+    line: /-Namespace T3 -Name Env|\[T3\.Env\]::/,
+    reason: POWERSHELL_TYPE,
+  },
+  {
+    path: "packages/provider-core/src/server/",
+    line: /\bT3 (?:tools?|feedback|capability)\b/,
+    reason: AGENT_TOOLS,
+  },
+  {
+    path: "packages/contracts/src/orchestratorMcp.ts",
+    line: /for a T3 tool; file for a command/,
+    reason: AGENT_TOOLS,
+  },
+  {
+    path: "apps/server/src/mcp/McpHttpServer.ts",
+    line: /"Exact T3 MCP tool name\."/,
+    reason: AGENT_TOOLS,
+  },
+  {
+    path: "apps/server/src/mcp/toolkits/feedback/tools.ts",
+    line: /a T3 tool or `t3` command that misbehaved/,
+    reason: AGENT_TOOLS,
+  },
+  {
+    path: "apps/server/src/feedback/FeedbackReport.ts",
+    line: /"T3 tool name, `t3` command, or `general`\."/,
+    reason: AGENT_TOOLS,
+  },
+  {
+    path: "apps/server/src/cli/install.ts",
+    line: /`t3`|npx t3\.|Could not install t3:/,
+    reason: CLI_INSTALL,
+  },
+  {
+    path: "apps/server/src/binCli.ts",
+    line: /"Install this version as the `t3` command\."/,
+    reason: CLI_INSTALL,
+  },
+
   // Hidden by a product flag.
+  {
+    path: "apps/mobile/src/features/triage/useStartTriage.ts",
+    line: /CLI_COMMAND = "npx t3 triage"/,
+    reason: TRIAGE_COMMAND,
+  },
   { path: "apps/web/src/components/clerk/", line: /T3 Chat|t3\.chat/, reason: T3_CHAT },
   {
     path: "apps/web/src/components/cloud/TunnelUsage.tsx",
@@ -369,6 +441,11 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
   {
     path: "apps/mobile/src/i18n/translations/",
     line: /"T3 Account"|your T3 account to set up/,
+    reason: NITRO,
+  },
+  {
+    path: "apps/mobile-nitro/src/features/triage/useStartTriage.ts",
+    line: /CLI_COMMAND = "npx t3 triage"/,
     reason: NITRO,
   },
   { path: "apps/mobile-nitro/src/cloud/config.ts", line: /relay\.t3\.codes/, reason: NITRO },
