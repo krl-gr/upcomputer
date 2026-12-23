@@ -97,6 +97,7 @@ const resolveTargets = (input: {
   readonly hostname: string;
   readonly username?: string | null;
   readonly tunnelAddresses?: ReadonlyArray<string>;
+  readonly addresses?: typeof HostProcess.Addresses.Service;
   readonly platform?: NodeJS.Platform;
 }) => {
   const resolve = Effect.flatMap(RemoteOpenTargets.RemoteOpenTargets, (service) =>
@@ -106,15 +107,16 @@ const resolveTargets = (input: {
     Effect.provideService(HostProcess.Hostname, input.hostname),
     Effect.provideService(
       HostProcess.Addresses,
-      Effect.succeed(
-        new Set([
-          "127.0.0.1",
-          "::1",
-          LAN_ADDRESS,
-          LINK_LOCAL_ADDRESS,
-          ...(input.tunnelAddresses ?? []),
-        ]),
-      ),
+      input.addresses ??
+        Effect.succeed(
+          new Set([
+            "127.0.0.1",
+            "::1",
+            LAN_ADDRESS,
+            LINK_LOCAL_ADDRESS,
+            ...(input.tunnelAddresses ?? []),
+          ]),
+        ),
     ),
     Effect.provideService(
       HostProcess.TunnelAddresses,
@@ -226,8 +228,8 @@ describe("RemoteOpenTargets", () => {
         hostname: "bb-1.local",
         username: "t3-user",
         platform: "darwin",
+        addresses: Effect.die(new Error("Resolved .local")),
       }).pipe(
-        Effect.provideService(HostProcess.Addresses, Effect.die(new Error("Resolved .local"))),
         Effect.provideService(HostProcess.NetworkInterfaces, () => ({
           en0: [address("IPv4", LAN_ADDRESS), address("IPv6", LINK_LOCAL_ADDRESS)],
           utun4: [address("IPv4", "100.64.1.2"), address("IPv6", TAILNET_IPV6_ADDRESS)],
