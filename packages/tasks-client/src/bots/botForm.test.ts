@@ -172,6 +172,18 @@ describe("bot project sync", () => {
     expect(form.state()).toEqual({ server: b, picked: b, sent: [] });
   });
 
+  it("keeps the last pick when a list fetched before the last save arrives after it", async () => {
+    vi.useFakeTimers();
+    const form = setup(190, 280);
+    form.pick(b);
+    await vi.advanceTimersByTimeAsync(240);
+    form.pick(a);
+    await vi.advanceTimersByTimeAsync(310);
+    form.pick(b);
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(form.state()).toEqual({ server: b, picked: b, sent: [] });
+  });
+
   it("follows a move made elsewhere", async () => {
     vi.useFakeTimers();
     const form = setup(100, 20);

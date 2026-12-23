@@ -100,8 +100,8 @@ export function botProjectSaveEnded(
 
 /**
  * Takes in a newly loaded list. A move made elsewhere replaces an unchanged pick; the form's
- * own save coming back leaves the pick alone. Lists load one at a time, so after one that
- * arrives while no save runs, every later one shows all saves sent so far.
+ * own save coming back leaves the pick alone. A list arriving while no save runs may have been
+ * fetched before the last save ended, so that save stays remembered until a list shows it.
  */
 export function botProjectSynced(
   sync: BotProjectSync,
@@ -112,7 +112,11 @@ export function botProjectSynced(
   const own = changed ? sync.sent.indexOf(current) : -1;
   const sent = own === -1 ? sync.sent : sync.sent.slice(own + 1);
   return {
-    sync: { saved: current, sent: sync.saving ? sent : [], saving: sync.saving },
+    sync: {
+      saved: current,
+      sent: sync.saving ? sent : sent.at(-1) === current ? [] : sent.slice(-1),
+      saving: sync.saving,
+    },
     picked: changed && own === -1 && picked === sync.saved ? current : picked,
   };
 }
