@@ -708,7 +708,6 @@ export function TasksView(props: TasksViewProps) {
   // status in a list grouped by status (a card keeps its status select, which changes it).
   const showProjectColumn = projectFilter === null;
   const showStatusColumn = !grouped;
-  const environmentCount = new Set(props.tasks.map(({ environmentId }) => environmentId)).size;
 
   const [groupRowLimits, setGroupRowLimits] = useState<Readonly<Record<string, number>>>({});
 
@@ -1935,11 +1934,6 @@ export function TasksView(props: TasksViewProps) {
                     : "contents"
                 }
               >
-                {environmentCount > 1 ? (
-                  <div className="rounded-md border border-border bg-muted/35 px-3 py-2 text-sm text-muted-foreground">
-                    {gt`Task order is global within each connected environment. Environments are grouped deterministically, and tasks cannot be dragged across that storage boundary.`}
-                  </div>
-                ) : null}
                 {selectedTaskKey ? (
                   <p className="text-sm text-muted-foreground">
                     {m(detailError) ?? gt`Loading task…`}
