@@ -13,7 +13,7 @@ import {
 import { useState } from "react";
 import type { VoiceInputState } from "@t3tools/client-runtime/voice-input";
 import { expect, it, vi } from "vite-plus/test";
-import { userEvent } from "vite-plus/test/browser";
+import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "../../../test/render";
 import { __setClientSettingsForTests, getClientSettings } from "../../hooks/useSettings";
 import { readBrowserClientSettings } from "../../clientPersistenceStorage";
@@ -370,19 +370,17 @@ it("tests the selected model after download and preserves its transcript across 
           await expect.element(screen.getByText("No models match.")).toBeVisible();
           await userEvent.clear(search);
           const languages = screen.getByRole("button", { name: /^Filter by language/ });
-          const languageSearch = screen.getByPlaceholder("Search languages");
+          const languageSearch = page.getByPlaceholder("Search languages");
           await userEvent.click(languages);
           await userEvent.fill(languageSearch, "bokmal");
           await expect
-            .element(
-              screen.getByRole("menuitemcheckbox", { name: "Norwegian Bokmål", exact: true }),
-            )
+            .element(page.getByRole("menuitemcheckbox", { name: "Norwegian Bokmål", exact: true }))
             .toBeVisible();
           expect(
-            screen.getByRole("menuitemcheckbox", { name: "French", exact: true }).query(),
+            page.getByRole("menuitemcheckbox", { name: "French", exact: true }).query(),
           ).toBeNull();
           await userEvent.fill(languageSearch, "fr");
-          const french = screen.getByRole("menuitemcheckbox", { name: "French", exact: true });
+          const french = page.getByRole("menuitemcheckbox", { name: "French", exact: true });
           await userEvent.click(french);
           await userEvent.keyboard("{Escape}");
           await expect.element(screen.getByText("Bilingual", { exact: true })).toBeVisible();
@@ -392,7 +390,7 @@ it("tests the selected model after download and preserves its transcript across 
           await userEvent.keyboard("{Enter}");
           await expect.element(languageSearch).toHaveValue("");
           await expect
-            .element(screen.getByRole("menuitemcheckbox", { name: "All languages", exact: true }))
+            .element(page.getByRole("menuitemcheckbox", { name: "All languages", exact: true }))
             .toBeVisible();
           await expect.element(languageSearch).toHaveFocus();
           await userEvent.keyboard("fr");

@@ -129,7 +129,7 @@ describe("Phone sidebar", () => {
     const openSheet = async () => {
       await userEvent.click(screen.getByRole("button", { name: "Open sidebar" }));
       await expect.poll(sheetOpen).toBe("true");
-      await expect.element(screen.getByText("Builder")).toBeVisible();
+      await expect.element(page.getByText("Builder")).toBeVisible();
     };
     const builderChat = `/${environmentId}/bot-builder-chat`;
 
@@ -145,14 +145,12 @@ describe("Phone sidebar", () => {
 
     await openSheet();
     await userEvent.click(rowOf("Builder"), { button: "right" });
-    await expect.element(screen.getByRole("menuitem", { name: "Settings" })).toBeVisible();
+    await expect.element(page.getByRole("menuitem", { name: "Settings" })).toBeVisible();
     expect(sheetOpen()).toBe("true");
     await userEvent.keyboard("{Escape}");
-    await expect
-      .element(screen.getByRole("menuitem", { name: "Settings" }))
-      .not.toBeInTheDocument();
+    await expect.element(page.getByRole("menuitem", { name: "Settings" })).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Tasks" }));
+    await userEvent.click(page.getByRole("button", { name: "Tasks" }));
     await expect.poll(() => screen.router!.state.location.pathname).toBe("/tasks");
     await expect.poll(sheetOpen).toBe("false");
   });
