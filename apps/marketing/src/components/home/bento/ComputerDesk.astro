@@ -1,0 +1,316 @@
+---
+/**
+ * Three computers, each with the chat that runs on it. Pick one and it speaks, as the bots do.
+ * Plain radio buttons, no JS. bento.ts goes through them once when the card comes on screen.
+ */
+const computers = [
+  { id: "mac", name: "This Mac", chat: "New signup page" },
+  { id: "pc", name: "Office PC", chat: "Fix the installer" },
+  { id: "linux", name: "Linux box", chat: "Run all the tests" },
+];
+---
+
+<fieldset class="desk" data-computers>
+  <legend class="sr">Three example computers</legend>
+  {computers.map(({ id, name, chat }, index) => (
+    <label class="one" data-computer={id}>
+      <input class="sr" type="radio" name="computer" value={id} checked={index === 0} />
+      <span class="note"><strong>{name}</strong><span><b>Working</b> {chat}</span></span>
+      <span class="figure" aria-hidden="true">
+        {id === "linux" ? (
+          <span class="tower"><i class="slot"></i><i class="slot"></i><i class="vents"></i><i class="led"></i></span>
+        ) : (
+          <><span class="screen"><span class="view"></span><span class="win"><i></i><i></i><i></i></span></span><span class="base"></span></>
+        )}
+      </span>
+    </label>
+  ))}
+</fieldset>
+
+<style>
+  .desk {
+    --shell: #e4e2df;
+    --shell-low: #c9c7c1;
+    --edge: rgba(20, 20, 19, 0.16);
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.16fr 1.1fr 0.56fr;
+    align-items: end;
+    column-gap: 14px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .one {
+    display: contents;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* One voice at a time, all in one place. */
+  .note {
+    --bubble-bg: #fff;
+    position: relative;
+    grid-area: 1 / 1 / 2 / 4;
+    align-self: end;
+    margin-bottom: 26px;
+    padding: 11px 14px 12px;
+    border-radius: 14px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--fg-muted);
+    background: var(--bubble-bg);
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 8px 20px -12px rgba(0, 0, 0, 0.16);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px) scale(0.97);
+    transform-origin: var(--tail) 100%;
+    transition:
+      opacity 0.2s ease,
+      transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1),
+      visibility 0s 0.2s;
+  }
+
+  .note::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: calc(var(--tail) - 7px);
+    width: 18px;
+    height: 10px;
+    background: var(--bubble-bg);
+    clip-path: path("M0 0H18C12 1 9 5 6.5 10C6 5 4 1 0 0Z");
+    filter: drop-shadow(0 1px 0 var(--line));
+  }
+
+  .note strong {
+    display: block;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--fg);
+  }
+
+  .note b {
+    margin-right: 2px;
+    font-weight: 400;
+    color: #1447e6;
+  }
+
+  .one:has(:checked) .note {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  .one:has(:focus-visible) .note {
+    outline: 2px solid var(--sky);
+    outline-offset: 2px;
+  }
+
+  [data-computer="mac"] { --tail: 20%; }
+  [data-computer="pc"] { --tail: 60%; }
+  [data-computer="linux"] { --tail: 91%; }
+
+  .figure {
+    position: relative;
+    isolation: isolate;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.5s cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+
+  .figure::before {
+    content: "";
+    z-index: -1;
+    position: absolute;
+    left: 2%;
+    right: 2%;
+    bottom: -9px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(20, 20, 19, 0.16) 0%, rgba(20, 20, 19, 0.05) 55%, transparent 100%);
+    filter: blur(4px);
+  }
+
+  .one:has(:checked) .figure {
+    transform: translateY(-5px);
+  }
+
+  .screen {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1.5;
+    border: 5px solid #1d1d1c;
+    border-radius: 10px;
+    background: #1d1d1c;
+    box-shadow: 0 0 0 1px var(--edge);
+    overflow: hidden;
+  }
+
+  [data-computer="mac"] .screen {
+    width: 88%;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  /* The camera. */
+  [data-computer="mac"] .screen::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 50%;
+    width: 20px;
+    height: 5px;
+    margin-left: -10px;
+    border-radius: 0 0 4px 4px;
+    background: #1d1d1c;
+  }
+
+  .view {
+    position: absolute;
+    inset: 0;
+    border-radius: 4px;
+    background: url("/meadow/meadow-960.webp") 30% 40% / 190% auto;
+    opacity: 0.75;
+    filter: saturate(0.7);
+    transition:
+      opacity 0.3s ease,
+      filter 0.3s ease;
+  }
+
+  [data-computer="pc"] .view {
+    background-position: 82% 60%;
+  }
+
+  .one:has(:checked) .view {
+    opacity: 1;
+    filter: none;
+  }
+
+  .win {
+    position: absolute;
+    inset: 22% 18% 20%;
+    display: grid;
+    align-content: center;
+    gap: 9%;
+    padding: 0 10%;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 4px 10px -3px rgba(16, 44, 30, 0.5);
+  }
+
+  .win i {
+    height: 3px;
+    border-radius: 9px;
+    background: rgba(20, 20, 19, 0.2);
+  }
+
+  .win i:nth-child(2) { width: 82%; }
+  .win i:nth-child(3) { width: 46%; background: #1447e6; }
+
+  /* The laptop's deck. */
+  [data-computer="mac"] .base {
+    width: 100%;
+    height: 9px;
+    border-radius: 2px 2px 9px 9px;
+    background: linear-gradient(var(--shell), var(--shell-low));
+    box-shadow: 0 0 0 1px var(--edge);
+  }
+
+  /* The monitor's neck and foot. */
+  [data-computer="pc"] .base {
+    width: 44%;
+    height: 24px;
+    background:
+      linear-gradient(var(--shell), var(--shell-low)) 50% 100% / 100% 5px no-repeat,
+      linear-gradient(var(--shell-low), var(--shell)) 50% 0 / 38% 100% no-repeat;
+    border-radius: 0 0 3px 3px;
+  }
+
+  .tower {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 0.58;
+    border-radius: 9px;
+    background: linear-gradient(105deg, #3b3a38, #232321);
+    box-shadow: 0 0 0 1px var(--edge);
+  }
+
+  .slot {
+    position: absolute;
+    top: 9%;
+    left: 14%;
+    right: 14%;
+    height: 7%;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .slot + .slot {
+    top: 20%;
+  }
+
+  .vents {
+    position: absolute;
+    inset: 48% 14% 9%;
+    background: radial-gradient(circle, rgba(0, 0, 0, 0.55) 1.3px, transparent 1.6px) 0 0 / 6px 6px round;
+  }
+
+  .led {
+    position: absolute;
+    top: 34%;
+    left: 14%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #00d68f;
+    box-shadow: 0 0 6px #00d68f;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .desk {
+      --shell: #8d8b86;
+      --shell-low: #66645f;
+      --edge: rgba(255, 255, 255, 0.14);
+    }
+
+    .note {
+      --bubble-bg: #262624;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 10px 24px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .note b {
+      color: #51a2ff;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .note,
+    .figure,
+    .view {
+      transition: none;
+    }
+  }
+</style>
