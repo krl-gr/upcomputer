@@ -75,7 +75,7 @@ describe("check-branding", () => {
       team: "Send this report to the Up.computer team?",
       chat: "Could not read linked T3 Chat account.",
       tunnels: "Link a paid T3 Chat account for more UpComputer Connect tunnels.",
-      keywords: "remote tunnels limit t3 chat",
+      keywords: "managed tunnel cloud other devices remote tunnels limit t3 chat",
       thread: [["status", "select", { completed: "Started an Up.computer thread" }]],
       home: "Set T3CODE_HOME to move the Up.computer home.",
     });
@@ -244,6 +244,53 @@ describe("check-branding strict scan", () => {
     ]);
   });
 
+  it("reports upstream's npm package behind a variable, its GitHub app, artwork and domain", () => {
+    expect(
+      scan({
+        "apps/web/src/lib/updateCommand.ts": [
+          "// Upstream copies `${runner} t3@${version}`.",
+          "const run = `${runner} t3@${version}`;",
+          "const install = `npm install --prefix ${quote(prefix)} t3@${version}`;",
+          'import icon from "../../../../assets/prod/t3-black-web-apple-touch-180.png";',
+        ].join("\n"),
+        "packages/source-control-example/src/definition.ts": [
+          'const installUrl = "https://github.com/apps/t3-code-for-github/installations/new";',
+          'const demo = "https://studio.t3.sh"; const runner = "run-t3.sh";',
+        ].join("\n"),
+        "packages/ssh-example/src/runner.ts": 'const file = "$STATE_DIR/run-t3.sh";\n',
+      }),
+    ).toEqual(
+      [
+        'apps/web/src/lib/updateCommand.ts:2: T3 text "t3@"',
+        'apps/web/src/lib/updateCommand.ts:3: T3 text "t3@"',
+        'apps/web/src/lib/updateCommand.ts:4: T3 text "t3-black-web-apple-touch-180.png"',
+        'packages/source-control-example/src/definition.ts:1: T3 text "t3-code-for-github"',
+        'packages/source-control-example/src/definition.ts:2: T3 text "t3.sh"',
+      ].map(
+        (problem) => `${problem}; fix it or add an exception to scripts/lib/branding-exceptions.ts`,
+      ),
+    );
+  });
+
+  it("reports T3CODE_HOME in the server's messages, not where code reads or sets it", () => {
+    expect(
+      scan({
+        "apps/server/src/project/homes.ts": [
+          'const error = "Otherwise point T3CODE_HOME (or --base-dir) at another folder.";',
+          "const home = `Move the folder that T3CODE_HOME names.`;",
+          "const base = options.baseDir ?? process.env.T3CODE_HOME;",
+          "if (env.T3CODE_HOME !== undefined) unit.push(`T3CODE_HOME=${base}`); // T3CODE_HOME wins",
+          'const names = ["T3CODE_HOME", "T3CODE_PORT"];',
+        ].join("\n"),
+      }),
+    ).toEqual(
+      [1, 2].map(
+        (line) =>
+          `apps/server/src/project/homes.ts:${line}: T3 text "T3CODE_HOME"; fix it or add an exception to scripts/lib/branding-exceptions.ts`,
+      ),
+    );
+  });
+
   it("reports `a Up.computer` and `a UpComputer`, also in the user docs' drawings", () => {
     expect(
       scan({
@@ -257,20 +304,33 @@ describe("check-branding strict scan", () => {
     ]);
   });
 
-  it("reports T3 as a word in the clients' English catalogs, not in names or variables", () => {
+  it("reports T3, t3, t3code and T3CODE_HOME in the clients' English catalogs, not t3.json", () => {
     expect(
       scan({
         "apps/web/src/i18n/translations/en.json": [
           "{",
           '  "a": ["Searched T3 tools ", ["count"], " times"],',
           '  "b": "Set a separate T3CODE_HOME.",',
-          '  "c": "Up.computer tools"',
+          '  "c": "Up.computer tools",',
+          '  "d": ["Reconnected on t3@", ["version"], "."],',
+          '  "e": "Then restart t3.",',
+          '  "f": "Run hermes mcp login t3code.",',
+          '  "g": "Import from t3.json"',
           "}",
         ].join("\n"),
       }),
-    ).toEqual([
-      'apps/web/src/i18n/translations/en.json:2: T3 text "T3"; fix it or add an exception to scripts/lib/branding-exceptions.ts',
-    ]);
+    ).toEqual(
+      [
+        [2, "T3"],
+        [3, "T3CODE_HOME"],
+        [5, "t3"],
+        [6, "t3"],
+        [7, "t3code"],
+      ].map(
+        ([line, marker]) =>
+          `apps/web/src/i18n/translations/en.json:${line}: T3 text "${marker}"; fix it or add an exception to scripts/lib/branding-exceptions.ts`,
+      ),
+    );
   });
 
   it("reports upstream's app URL schemes in user docs and copy, not in maintainer docs", () => {
@@ -380,7 +440,7 @@ describe("apply-branding rules", () => {
       "apps/desktop/src/app/DesktopCliCommand.ts",
     ]) {
       expect(rebrandText(names, path)).toBe(
-        'const a = "up cli"; const b = "up is uninstalled."; const c = `Left it: no longer this up.`; const d = "Same as `up`."; const e = "t3"; const f = `t3@${version}`; const g = { t3: Schema.String }; const h = "t3.cmd";',
+        'const a = "up cli"; const b = "up is uninstalled."; const c = `Left it: no longer this up.`; const d = "Same as `up`."; const e = "t3"; const f = `Up.computer ${version}`; const g = { t3: Schema.String }; const h = "t3.cmd";',
       );
     }
     expect(rebrandText('it("t3 is not on PATH")', "apps/server/src/cli/update.test.ts")).toBe(
