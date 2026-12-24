@@ -36,6 +36,7 @@ export function SidebarThreadRowPreview(props: {
     <SidebarThreadRowSurface
       thread={props.thread}
       project={props.project}
+      projectDisplayName={props.project.title}
       projectByKey={EMPTY_PROJECT_MAP}
       scratchWorkspaceRoot={undefined}
       rowLayout={props.rowLayout}

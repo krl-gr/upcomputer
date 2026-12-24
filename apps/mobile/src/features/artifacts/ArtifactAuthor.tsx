@@ -6,7 +6,7 @@ import { View } from "react-native";
 import { AppText as Text } from "../../components/ui/AppText";
 import { UpIcon } from "../../components/up-icons/UpIcon";
 import { useNowMinuteMs } from "../../lib/clock";
-import { relativeTime } from "../../lib/time";
+import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
 import { useComposerBots } from "../bots/botsData";
 import { BotCharacter } from "../bots/character/BotCharacter";
 
@@ -47,7 +47,9 @@ export function ArtifactAuthor(props: {
           ? gt({ context: "author of a change: the person using the app" })`You`
           : author.name}
       </Text>
-      <Text className="text-sm text-foreground-muted">{relativeTime(props.createdAt, now, m)}</Text>
+      <Text className="text-sm text-foreground-muted">
+        {formatCompactRelativeTime(props.createdAt, m, now)}
+      </Text>
     </View>
   );
 }

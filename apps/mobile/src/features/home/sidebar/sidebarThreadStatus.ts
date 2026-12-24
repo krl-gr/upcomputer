@@ -5,7 +5,7 @@ import {
   resolveThreadListRowStatus,
   threadHasUnseenCompletion,
   type ThreadListStatus,
-} from "../../threads/threadList";
+} from "@t3tools/client-runtime/state/thread-list";
 
 export interface SidebarStatusWord {
   readonly label: string | Msg;

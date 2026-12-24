@@ -4,6 +4,7 @@ import {
   ASSISTANT_CITATION_MAX_COMMENT_LENGTH,
   ASSISTANT_CITATION_MAX_TEXT_LENGTH,
   type AssistantCitation,
+  type AssistantMessageCitation,
 } from "@t3tools/contracts/assistantCitations";
 import type { EnvironmentId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ReviewCommentContextRecord } from "@t3tools/contracts/composerContext";
@@ -454,7 +455,7 @@ function AssistantCitationSheetContent(props: {
   );
 }
 
-type CitationSource = Pick<AssistantCitation, "environmentId" | "threadId" | "messageId">;
+type CitationSource = Pick<AssistantMessageCitation, "environmentId" | "threadId" | "messageId">;
 
 function passageCitation(
   source: CitationSource,

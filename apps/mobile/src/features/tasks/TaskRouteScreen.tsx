@@ -28,7 +28,7 @@ import { useFormattingLocale } from "../../i18n/formattingLocale";
 import type { MessageResolver } from "../../i18n/messages";
 import { cn } from "../../lib/cn";
 import { copyTextWithHaptic } from "../../lib/copyTextWithHaptic";
-import { relativeTime } from "../../lib/time";
+import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { useProjects, useQuietThreadShell } from "../../state/entities";
 import { useWorkspaceState } from "../../state/workspace";
@@ -697,7 +697,7 @@ function TaskHistorySection(props: {
                     {text.title}
                   </Text>
                   <Text className="shrink-0 text-sm text-foreground-tertiary">
-                    {relativeTime(record.at, undefined, messages)}
+                    {formatCompactRelativeTime(record.at, messages)}
                   </Text>
                 </View>
                 <Text selectable className="text-sm text-foreground-muted">

@@ -3,7 +3,6 @@ import {
   THREAD_LIST_SETTLED_INITIAL_COUNT,
   THREAD_LIST_SETTLED_PAGE_COUNT,
   threadGroupHeadingPermissions,
-  threadListRowsAreEqual,
 } from "@t3tools/client-runtime/state/thread-list";
 import { useGT, useMessages } from "gt-react-native";
 
@@ -641,7 +640,10 @@ export function HomeScreen(props: HomeScreenProps) {
     projectScopes,
     projectByKey,
     projectIconFallbacksByKey,
+    projectDisplayNameByKey,
     environmentLabelsById,
+    now,
+    snoozePresetMinute,
     resolveProviderInstance,
     scopedProjectGroup: scopedProjectGroup,
     selectedThreadKey,

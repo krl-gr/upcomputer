@@ -46,7 +46,7 @@ import {
   resolveThreadListProviderStack,
   resolveThreadListSnoozeMenuSelection,
   resolveThreadListSnoozePresets,
-} from "../../threads/threadList";
+} from "@t3tools/client-runtime/state/thread-list";
 import {
   canTurnThreadIntoProject,
   turnThreadIntoProject,
@@ -80,6 +80,7 @@ export interface SidebarThreadRowActions {
 export interface SidebarThreadRowSurfaceProps {
   readonly thread: EnvironmentThreadShell;
   readonly project: EnvironmentProject | null;
+  readonly projectDisplayName: string | null;
   readonly projectByKey: ReadonlyMap<string, EnvironmentProject>;
   readonly projectIconFallbacks?: ReadonlyArray<EnvironmentProject> | undefined;
   readonly scratchWorkspaceRoot: string | undefined;
@@ -187,6 +188,7 @@ export function SidebarThreadRowSurface(props: SidebarThreadRowSurfaceProps) {
     title: thread.title,
     titleClassName: cn("text-base", foreground),
     project: props.project,
+    projectDisplayName: props.projectDisplayName,
     projectIconFallbacks: props.projectIconFallbacks,
     branch: thread.branch,
     isWorktree: Boolean(thread.worktreePath?.trim()),
@@ -342,6 +344,7 @@ export function SidebarThreadRowSurface(props: SidebarThreadRowSurfaceProps) {
 export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
   readonly thread: EnvironmentThreadShell;
   readonly project: EnvironmentProject | null;
+  readonly projectDisplayName: string | null;
   /** Resolves the desktop's leading icons: the thread's own project, then those it links. */
   readonly projectByKey: ReadonlyMap<string, EnvironmentProject>;
   readonly projectIconFallbacks?: ReadonlyArray<EnvironmentProject> | undefined;
@@ -499,15 +502,13 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
       setCustomSnoozeOpen(true);
       return;
     }
-    const selection = resolveThreadListSnoozeMenuSelection(
-      {
-        event,
-        displayedPresets: snoozePresets,
-        now: new Date(),
-        presets: props.snoozePresets,
-      },
-      m,
-    );
+    const selection = resolveThreadListSnoozeMenuSelection({
+      event,
+      displayedPresets: snoozePresets,
+      now: new Date(),
+      presets: props.snoozePresets,
+      resolve: m,
+    });
     if (selection._tag === "selected") actions.onSnooze(thread, selection.preset.snoozedUntil);
     else if (selection._tag === "expired")
       Dialog.alert(
@@ -520,6 +521,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
     <SidebarThreadRowSurface
       thread={thread}
       project={props.project}
+      projectDisplayName={props.projectDisplayName}
       projectByKey={props.projectByKey}
       projectIconFallbacks={props.projectIconFallbacks}
       scratchWorkspaceRoot={props.scratchWorkspaceRoot}

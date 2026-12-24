@@ -19,7 +19,10 @@ import {
 import { botMemoryContext, type Bot, type BotMemory } from "@t3tools/tasks-contracts/v1";
 
 import { scopedThreadKey } from "../../lib/scopedEntities";
-import { resolveThreadListRowStatus, threadHasUnseenCompletion } from "../threads/threadList";
+import {
+  resolveThreadListRowStatus,
+  threadHasUnseenCompletion,
+} from "@t3tools/client-runtime/state/thread-list";
 
 /** One computer's bots, or where its list stands. */
 export type BotSection =

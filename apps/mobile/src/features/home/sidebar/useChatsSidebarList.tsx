@@ -15,7 +15,7 @@ import { View } from "react-native";
 
 import { AppText as Text } from "../../../components/ui/AppText";
 import { scopedProjectKey, scopedThreadKey } from "../../../lib/scopedEntities";
-import { relativeTime } from "../../../lib/time";
+import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
 import type { PendingNewTask } from "../../../state/pending-new-tasks-model";
 import { useServerConfigs } from "../../../state/entities";
 import { threadListEnvironmentsAtom } from "../../../state/presentation";
@@ -32,7 +32,7 @@ import { SidebarGroupHeader } from "./SidebarGroupHeader";
 import { SidebarPendingRow } from "./SidebarPendingRow";
 import { SidebarThreadRow, type SidebarThreadRowActions } from "./SidebarThreadRow";
 import { toggleSidebarGroup, useSidebarGroupsOpen } from "./sidebarGroupsOpen";
-import { sidebarListItems, type SidebarListItem } from "./sidebarListItems";
+import { sidebarListItems, withSidebarRowTimes, type SidebarListItem } from "./sidebarListItems";
 import { useNewThreadWithoutProject } from "./useNewThreadWithoutProject";
 
 type RowProps = ComponentProps<typeof SidebarThreadRow>;
@@ -72,7 +72,11 @@ export interface ChatsSidebarListInput {
   readonly projectScopes: ReadonlyArray<HomeProjectScope>;
   readonly projectByKey: ReadonlyMap<string, EnvironmentProject>;
   readonly projectIconFallbacksByKey: ReadonlyMap<string, ReadonlyArray<EnvironmentProject>>;
+  readonly projectDisplayNameByKey: ReadonlyMap<string, string>;
   readonly environmentLabelsById: ReadonlyMap<EnvironmentId, string>;
+  /** The list's clock: row times and snooze presets are read at it. */
+  readonly now: string;
+  readonly snoozePresetMinute: string;
   readonly resolveProviderInstance: (
     thread: EnvironmentThreadShell,
   ) => ThreadRowProviderInstance | null;
@@ -113,7 +117,11 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
     ),
   );
   const listData: ReadonlyArray<SidebarListItem> = sidebarListItems(
-    input.items,
+    withSidebarRowTimes(input.items, {
+      nowMs: Date.parse(input.now),
+      snoozePresetMinute: input.snoozePresetMinute,
+      resolve: messages,
+    }),
     groupsOpen,
     input.emptyThreadsHint,
   );
@@ -201,11 +209,12 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
             draft={pendingTask}
             rowLayout={input.rowLayout}
             project={project}
+            projectDisplayName={input.projectDisplayNameByKey.get(scopeKey) ?? null}
             projectIconFallbacks={input.projectIconFallbacksByKey.get(scopeKey)}
             scratch={scratch}
             environmentLabel={environmentLabel}
             environmentMachine={environmentMachine}
-            timeLabel={relativeTime(pendingTask.createdAt, undefined, messages)}
+            timeLabel={formatCompactRelativeTime(pendingTask.createdAt, messages)}
             projectFiltered={input.scopedProjectGroup !== null}
             selected={pendingTask.key === input.selectedPendingKey}
             onSelect={home.onSelectPendingTask}
@@ -220,11 +229,12 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
           pendingTask={pendingTask}
           rowLayout={input.rowLayout}
           project={project}
+          projectDisplayName={input.projectDisplayNameByKey.get(scopeKey) ?? null}
           projectIconFallbacks={input.projectIconFallbacksByKey.get(scopeKey)}
           scratch={scratch}
           environmentLabel={environmentLabel}
           environmentMachine={environmentMachine}
-          timeLabel={relativeTime(pendingTask.createdAt, undefined, messages)}
+          timeLabel={formatCompactRelativeTime(pendingTask.createdAt, messages)}
           projectFiltered={input.scopedProjectGroup !== null}
           selected={
             pendingTask.key === input.selectedPendingKey ||
@@ -247,6 +257,7 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
       <SidebarThreadRow
         thread={thread}
         project={projectOf(thread.environmentId, thread.projectId)}
+        projectDisplayName={input.projectDisplayNameByKey.get(scopeKey) ?? null}
         projectByKey={input.projectByKey}
         projectIconFallbacks={input.projectIconFallbacksByKey.get(scopeKey)}
         scratchWorkspaceRoot={serverConfigs.get(thread.environmentId)?.scratchWorkspaceRoot}
@@ -259,15 +270,10 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
             : null
         }
         environmentMachine={environmentsState.machineByEnvironmentId.get(thread.environmentId)}
-        // The desktop's row always shows the time, even beside a status word.
-        timeLabel={relativeTime(
-          thread.latestUserMessageAt ?? thread.updatedAt,
-          undefined,
-          messages,
-        )}
+        timeLabel={item.timeLabel}
         snoozed={item.item.snoozed}
         snoozeWakeLabel={item.snoozeWakeLabelText}
-        snoozePresetMinute={item.snoozePresetMinute ?? ""}
+        snoozePresetMinute={item.snoozePresetMinute ?? input.snoozePresetMinute}
         snoozePresets={environmentsState.snoozePresetsByEnvironmentId.get(thread.environmentId)}
         snoozeSupported={environmentsState.snoozeEnvironmentIds.has(thread.environmentId)}
         pinningSupported={environmentsState.pinningEnvironmentIds.has(thread.environmentId)}

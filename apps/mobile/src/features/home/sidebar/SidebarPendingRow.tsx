@@ -29,6 +29,7 @@ export const SidebarPendingRow = memo(function SidebarPendingRow(props: {
   readonly pendingTask: PendingQueuedTask;
   readonly rowLayout: SidebarRowLayout;
   readonly project: EnvironmentProject | null;
+  readonly projectDisplayName: string | null;
   readonly projectIconFallbacks?: ReadonlyArray<EnvironmentProject> | undefined;
   readonly scratch: boolean;
   readonly environmentLabel: string | null;
@@ -68,6 +69,7 @@ export const SidebarPendingRow = memo(function SidebarPendingRow(props: {
     title: pendingTask.title,
     titleClassName: cn("text-base", foreground),
     project,
+    projectDisplayName: props.projectDisplayName,
     projectIconFallbacks: props.projectIconFallbacks,
     branch: pendingTask.branch,
     isWorktree: false,
