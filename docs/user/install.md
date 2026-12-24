@@ -47,7 +47,7 @@ terminal afterwards. **Remove** takes it off again.
 
 ### Windows Subsystem for Linux
 
-Select a WSL distro in **Settings → Sharing & access** to run agents and projects inside WSL (install provider CLIs inside that distro). Up.computer manages its own server runtime inside WSL automatically. With **WSL only** on, the `up` command installs inside that distro, where it uses the same server and data as the app.
+Select a WSL distro in **Settings → Sharing & access** to run agents and projects inside WSL (install provider CLIs inside that distro). Up.computer manages its own server runtime inside WSL automatically. The `up` command installs on Windows, also with **WSL only** on.
 
 ## Mobile app
 

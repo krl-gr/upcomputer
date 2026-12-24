@@ -23,7 +23,13 @@ import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 
 const environmentFor = (
   path: Path.Path,
-  input: { home: string; baseDir: string; platform?: NodeJS.Platform; isPackaged?: boolean },
+  input: {
+    home: string;
+    baseDir: string;
+    platform?: NodeJS.Platform;
+    isPackaged?: boolean;
+    resourcesPath?: string;
+  },
 ) =>
   DesktopEnvironment.DesktopEnvironment.of({
     path,
@@ -33,6 +39,7 @@ const environmentFor = (
     baseDir: input.baseDir,
     stateDir: path.join(input.baseDir, "userdata"),
     desktopSettingsPath: path.join(input.baseDir, "userdata", "desktop-settings.json"),
+    resourcesPath: input.resourcesPath,
     serverRoot: "/opt/Up.computer/resources/app.asar",
     appImagePath: Option.none(),
   } as unknown as DesktopEnvironment.DesktopEnvironment["Service"]);
@@ -47,6 +54,8 @@ const commandIn = (
     /** Turns WSL-only mode on for this distro. */
     wslOnly?: string;
     localEnvironmentEnabled?: boolean;
+    /** Whether the app ships its Linux runtime for WSL; Up.computer's releases do not. */
+    wslRuntimeBundled?: boolean;
   },
   spawner?: ChildProcessSpawner.ChildProcessSpawner["Service"],
   userPathStore?: DesktopCliCommand.WindowsUserPathStoreService,
@@ -56,10 +65,17 @@ const commandIn = (
     const fs = yield* FileSystem.FileSystem;
     const baseDir = input.baseDir ?? path.join(input.home, ".t3");
     yield* fs.makeDirectory(path.join(baseDir, "userdata"), { recursive: true });
+    const resourcesPath = path.join(baseDir, "resources");
+    if (input.wslRuntimeBundled) {
+      const archive = path.join(resourcesPath, "wsl-runtime.tar.gz");
+      yield* fs.makeDirectory(resourcesPath, { recursive: true });
+      yield* fs.writeFileString(archive, "");
+      yield* fs.writeFileString(`${archive}.sha256`, `${"a".repeat(64)}\n`);
+    }
     const make = DesktopCliCommand.make.pipe(
       Effect.provideService(
         DesktopEnvironment.DesktopEnvironment,
-        environmentFor(path, { ...input, baseDir }),
+        environmentFor(path, { ...input, baseDir, resourcesPath }),
       ),
       Effect.provideService(HostProcess.Environment, input.env ?? { PATH: "", SHELL: "/bin/zsh" }),
       Effect.provideService(DesktopCliCommand.WindowsUserPathStore, userPathStore),
@@ -569,7 +585,10 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
             ChildProcess.make("sh", ["-s"], { ...options, env: distroEnv, extendEnv: false }),
           );
         });
-        const command = yield* commandIn({ home, platform: "win32", wslOnly: "Ubuntu" }, spawner);
+        const command = yield* commandIn(
+          { home, platform: "win32", wslOnly: "Ubuntu", wslRuntimeBundled: true },
+          spawner,
+        );
         const installed = `${linuxHome}/.local/bin/up`;
         const runT3 = () =>
           NodeChildProcess.spawnSync(installed, ["--version"], {
@@ -596,7 +615,7 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
         yield* fs.remove(aliasDir, { recursive: true });
 
         // Each app version stages a new runtime and prunes old ones; the backend moves `current`.
-        const runtimes = path.join(linuxHome, ".t3", "wsl-runtime");
+        const runtimes = path.join(linuxHome, ".upcomputer", "upcomputer-wsl-runtime");
         for (const id of ["sha256-old", "sha256-new"]) {
           yield* fs.makeDirectory(path.join(runtimes, id), { recursive: true });
           yield* fs.writeFileString(
@@ -641,7 +660,10 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
           return real.spawn(ChildProcess.make("sh", ["-c", "exit 1"]));
         });
 
-        const failing = yield* commandIn({ home, platform: "win32", wslOnly: "Ubuntu" }, spawner);
+        const failing = yield* commandIn(
+          { home, platform: "win32", wslOnly: "Ubuntu", wslRuntimeBundled: true },
+          spawner,
+        );
         expect(yield* failing.state).toEqual({
           supported: false,
           installedPath: null,

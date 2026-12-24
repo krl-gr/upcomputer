@@ -25,6 +25,7 @@ import {
   parseWslCliCommandReport,
   type WslCliCommandAction,
 } from "../wsl/wslCliCommand.ts";
+import { bundledWslRuntimeArchive } from "../wsl/wslRuntimeBundle.ts";
 import * as DesktopCliShim from "./DesktopCliShim.ts";
 import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 import { makeComponentLogger } from "./DesktopObservability.ts";
@@ -454,7 +455,9 @@ export const make = Effect.gen(function* () {
       !current.localEnvironmentEnabled ||
       !current.wslOnly ||
       !current.wslBackendEnabled ||
-      !(yield* wslEnvironment.isAvailable)
+      !(yield* wslEnvironment.isAvailable) ||
+      // Without a bundled Linux runtime the distro has none for `up` to run; use the Windows one.
+      (yield* bundledWslRuntimeArchive(environment, fs)) === null
     ) {
       return Option.none<string | null>();
     }

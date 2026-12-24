@@ -456,7 +456,7 @@ describe("DesktopBackendConfiguration", () => {
     let probeCount = 0;
     let legacyCleanupCount = 0;
     const t3Home = "/home/test/.config/t3";
-    const linuxAppRoot = `${t3Home}/wsl-runtime/1.2.3-x64`;
+    const linuxAppRoot = `${t3Home}/upcomputer-wsl-runtime/1.2.3-x64`;
     const resolvedPath = "/home/test/.local/bin:/usr/bin:/bin";
 
     return withPackagedWslHarness(
