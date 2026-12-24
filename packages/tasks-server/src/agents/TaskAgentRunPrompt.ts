@@ -116,6 +116,8 @@ ${claimLine(task, runId)}
 /**
  * The first message of a run on a linked computer. Its task tools act on that computer's own
  * board, so the run reports everything in its result block and the server here applies it.
+ * The worker's instructions follow the shared guidance: when they came first, models took the
+ * final status from the guidance and the task skipped its review.
  */
 export function remotePrompt(input: {
   readonly agent: TaskAgent;
@@ -130,10 +132,11 @@ export function remotePrompt(input: {
 }): string {
   const { agent, task, settings, computer, trigger } = input;
   const machineNote = input.machineNote.trim();
-  return `${agent.config.instructions.trim()}
-
-Task execution guidance:
+  return `Task execution guidance:
 ${settings.taskExecution.trim() || "(none)"}
+
+Your instructions. Where they differ from the guidance above, follow them:
+${agent.config.instructions.trim()}
 
 This computer:
 You work on ${computer}. The task belongs to another computer, and the instructions and guidance above were written there, so paths and tool locations in them may be different here.
@@ -154,8 +157,8 @@ Task system protocol. It replaces what the instructions and guidance above say a
 - Work only on the assigned task. It is on the other computer's board, which you cannot reach. The task, agent, bot and automation tools you may have here act on this computer's own board, so never call them, not even to read this task.
 - The task above, its output and its recent events are current as of this run's start. ${trigger === null ? `This run holds the task, and the other computer sets it to "${RESUMED_TASK_STATUS}" as the run starts.` : "This run holds the task."}
 - Report once, at the end: finish your last message with one fenced task_agent_result JSON block. The other computer applies it to the task. What the instructions and guidance above tell you to write with task tools goes into it:
-  - "status": the task's final status, as your own instructions name it for this outcome. Only if they name none, take it from the task execution guidance.${trigger === null ? " Always set it." : ""}
-  - "output": the complete task output in Markdown. It replaces the current output, so repeat what must stay. Questions and decisions for the user go here. It is a JSON string: write line breaks as \\n.
+  - "status": the task's final status. If "Your instructions" name a status for this outcome, copy that name exactly: any status they name is valid, also where the task execution guidance names another. Only if they name none, take it from the guidance.${trigger === null ? " Always set it." : ""}
+  - "output": the complete task output in Markdown. It replaces the current output, so repeat what must stay. Questions and decisions for the user go here. It is a JSON string: write line breaks as \\n and double quotes as \\".
   - "summary": one or two sentences for the task's history.
   - "blocked": true only when you cannot continue. Then use status "${BLOCKED_TASK_STATUS}" and put the blocker and what you need in the output.
   - "events": history entries worth keeping, each with "kind" and "message", or [].
@@ -164,6 +167,6 @@ Task system protocol. It replaces what the instructions and guidance above say a
 - To use the result of an agent you started with delegate_task, end your turn without a result block. You continue here when that agent finishes.
 
 ~~~task_agent_result
-{"status":"<final status>","output":"<task output>","summary":"<outcome>","blocked":false,"events":[]}
+{"status":"<the status Your instructions name, else the one from the guidance>","output":"<task output>","summary":"<outcome>","blocked":false,"events":[]}
 ~~~`.trim();
 }
