@@ -22,6 +22,7 @@ import { useEnvironmentConnected, useEnvironmentSaved } from "../../state/enviro
 import { useSideThreadTrigger } from "../../hooks/useSideThreadTrigger";
 import { openLinkedThreadRead } from "../../lib/sideChatPane";
 import { useLinkedEnvironmentLabel } from "../../state/peerLinks";
+import { configuredHostedAppUrl } from "../../hostedPairing";
 import { orchestrationEnvironment } from "../../state/orchestration";
 import { useEnvironmentQuery } from "../../state/query";
 import { environmentThreadShells } from "../../state/threads";

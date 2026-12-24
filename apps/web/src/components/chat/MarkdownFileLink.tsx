@@ -151,7 +151,7 @@ export const MarkdownFileLink = memo(function MarkdownFileLink({
       return;
     }
     if (opensInFileWindow && panelPath) {
-      onOpenInPanel(panelPath, line);
+      onOpenInPanel(panelPath, isDirectory);
       return;
     }
     handleOpenInEditor();

@@ -17,7 +17,7 @@ import { terminalEnvironment } from "../../state/terminal";
 import { useKnownTerminalSessions } from "../../state/terminalSessions";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { usePersistEnvironmentProviderInstanceMutation } from "../../hooks/useSettings";
-import { turnedOnInstance } from "../../onboarding/welcomePage.logic";
+import { withProviderEnabled } from "@t3tools/client-runtime/provider-instance-settings";
 import { SwitchChatToSignedInAgent } from "../../onboardingSurface/SwitchChatToSignedInAgent";
 import { SetupTerminal } from "../onboarding/SetupTerminal";
 import { ProviderAuthenticationSection } from "../settings/ProviderAuthenticationSection";
@@ -186,7 +186,7 @@ function AppSetup({
     const result = await persistProviderInstance({
       operation: "upsert",
       instanceId,
-      instance: turnedOnInstance(instance),
+      instance: withProviderEnabled(instance, true),
     });
     if (result._tag === "Success") void refreshProviders({ environmentId, input: { instanceId } });
   };

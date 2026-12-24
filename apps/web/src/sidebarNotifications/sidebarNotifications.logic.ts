@@ -340,9 +340,13 @@ export function describeUpdateRun(
   if (updateRunFailed(run)) {
     return { title: gt`Update everything failed`, detail: gt`Some updates did not finish.` };
   }
-  if (run.machines.some((machine) => machine.result === null)) {
+  const pending = run.machines.filter((machine) => machine.result === null);
+  if (pending.length > 0) {
+    // Upstream updates provider CLIs and servers at the same time.
     return running(
-      run.phase === "providers" ? gt`Updating provider CLIs first.` : gt`Updating servers.`,
+      pending.every((machine) => machine.server === null && machine.handedOffVersion === null)
+        ? gt`Updating provider CLIs.`
+        : gt`Updating servers.`,
     );
   }
   return running(run.localVersion === null ? gt`Finishing up.` : gt`Downloading the app update.`);

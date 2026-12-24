@@ -2,6 +2,7 @@ import {
   type MarkedText,
   gitCommandErrorDetail,
   markedTextEnglish,
+  thrownErrorMessage,
 } from "@t3tools/client-runtime/errors";
 import {
   parseScopedThreadKey,

@@ -727,7 +727,7 @@ export function EnvironmentProviderSettings({
     selectedInstanceId === targetInstanceId &&
     !rows.some((row) => row.instanceId === targetInstanceId);
   // UpComputer: until the user picks one, open an agent that works, not the first one listed.
-  const rowProvider = (row: InstanceRow) =>
+  const rowProvider = (row: ProviderInstanceRowModel) =>
     serverProviders.find((candidate) => candidate.instanceId === row.instanceId);
   const selectedRow =
     rows.find((row) => row.instanceId === selectedInstanceId) ??

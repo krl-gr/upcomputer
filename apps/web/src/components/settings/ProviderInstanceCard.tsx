@@ -31,6 +31,7 @@ import { deriveProviderSettingsFields } from "@t3tools/client-runtime/provider-s
 import {
   getProviderInstanceSummary,
   getProviderStatusKey,
+  type ProviderStatusKey,
   getProviderVersionLabel,
   providerAuthLabel,
 } from "@t3tools/client-runtime/provider-status";
@@ -104,11 +105,7 @@ import {
   pendingCustomModelSaves,
   settleCustomModelSave,
 } from "./customModelSaves.logic";
-import {
-  PROVIDER_STATUS_STYLES,
-  type ProviderStatusKey,
-  providerCompatibilityRowHint,
-} from "./providerStatus";
+import { PROVIDER_STATUS_STYLES, providerCompatibilityRowHint } from "./providerStatus";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 function ProviderStatusDiagnostic({

@@ -2109,7 +2109,7 @@ function FilePreviewPanelContent({
                 if (pressed && requestedPath !== null && attachment === undefined) {
                   if (onSettleReveal) {
                     onSettleReveal(requestedPath, revealRequestId);
-                  } else if (!dialog) {
+                  } else if (!dialog && threadRef !== undefined) {
                     useRightPanelStore
                       .getState()
                       .settleFileReveal(threadRef, requestedPath, revealRequestId);
@@ -2254,7 +2254,7 @@ function FilePreviewPanelContent({
               >
                 {(revision) => (
                   <WorkspaceDocumentPreview
-                    key={`${environmentId}:${threadRef.threadId}:${resolvePathLinkTarget(path, cwd)}`}
+                    key={`${environmentId}:${threadRef?.threadId}:${resolvePathLinkTarget(path, cwd)}`}
                     environmentId={environmentId}
                     threadRef={threadRef}
                     draft={draft}

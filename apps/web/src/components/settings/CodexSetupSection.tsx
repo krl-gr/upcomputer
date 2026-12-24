@@ -56,7 +56,8 @@ import { Input } from "../ui/input";
 import { RedactedSensitiveText } from "./RedactedSensitiveText";
 import { SettingsRow } from "./settingsLayout";
 import { AddCodexAccountDialog } from "./AddCodexAccountDialog";
-import { managedInstanceLocks, useManagedPolicy } from "../../state/managedPolicy";
+import { managedInstanceLocks } from "@t3tools/client-runtime/provider-instance-settings";
+import { useManagedPolicy } from "../../state/managedPolicy";
 import { ManagedControl } from "../ManagedPolicy";
 import { OpenAI } from "../Icons";
 import { getOnboardingProviderState } from "../../onboarding/providerReadiness.logic";
@@ -880,7 +881,7 @@ function ManagedCodexSetup({
           title={displayName || provider?.displayName || "Codex"}
           description={
             installActive ? (
-              runtimeDescription
+              managedCodexStatus(installation, megabytes, resolveMessage)
             ) : authenticated ? (
               provider?.auth.email?.trim() ? (
                 <>
