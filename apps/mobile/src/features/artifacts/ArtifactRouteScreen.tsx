@@ -11,7 +11,8 @@ import { AppBar } from "../../components/ui/AppBar";
 import { useAdaptiveWorkspaceLayout } from "../layout/adaptive-workspace-context";
 import { useAndroidWorkspaceBack } from "../layout/workspace/useAndroidWorkspaceNavigation";
 import { retryArtifact, useArtifact } from "./artifactData";
-import { ArtifactNotice, ArtifactViewer } from "./ArtifactViewer";
+import { ArtifactNotice } from "./ArtifactNotice";
+import { ArtifactViewer } from "./ArtifactViewer";
 
 export type ArtifactRouteParams = {
   readonly environmentId: string;

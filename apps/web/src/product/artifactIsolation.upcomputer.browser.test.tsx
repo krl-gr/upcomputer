@@ -1,9 +1,19 @@
-import { artifactDocument } from "@t3tools/tasks-contracts/artifactDocument";
+import {
+  artifactDocument,
+  artifactPageParts,
+  artifactShell,
+} from "@t3tools/tasks-contracts/artifactDocument";
 import { ArtifactId, type ArtifactVersion } from "@t3tools/tasks-contracts/v1";
 import { ArtifactFrame } from "@t3tools/tasks-web/artifactFrame";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { commands } from "vite-plus/test/browser";
 
+import {
+  artifactHostScript,
+  artifactPageBatches,
+  loadPageScript,
+  readHostMessage,
+} from "../../../mobile/src/features/artifacts/artifactPageHost";
 import { ENVIRONMENT_ID } from "../../test/fakeEnvironment";
 import { render } from "../../test/render";
 
@@ -34,20 +44,16 @@ const versionOf = (content: string): ArtifactVersion => ({
   createdAt: "2026-12-01T00:00:00.000Z",
 });
 
-/**
- * Runs the page in the real frame until it says it is done, then proves the probe was listening.
- * `staying` then asks the page whether it is still there: one that left would show an error by now.
- */
-async function hitsOf(content: string, { staying = false } = {}) {
-  await using probe = await openProbe();
-  const onState = vi.fn<(patch: Record<string, unknown>) => void>();
-  await using _screen = await render(
+type OnState = (patch: Record<string, unknown>) => void;
+
+const inBrowser = (content: string, onState: OnState) =>
+  render(
     <div style={{ display: "flex", width: 400, height: 300 }}>
       <ArtifactFrame
         environmentId={ENVIRONMENT_ID}
         title="Page"
         kind="html"
-        page={{ version: versionOf(probe.aim(content)), assets: {} }}
+        page={{ version: versionOf(content), assets: {} }}
         annotating={false}
         onState={onState}
         onLink={() => {}}
@@ -56,6 +62,38 @@ async function hitsOf(content: string, { staying = false } = {}) {
       />
     </div>,
   );
+
+/** The phone's page: a window of its own that builds the frame from what the app hands over. */
+async function onPhone(content: string, onState: OnState) {
+  const secret = "secret-1";
+  const { version, data, state } = versionOf("");
+  const theme = { appearance: "light", variables: {} } as const;
+  const parts = artifactPageParts({ version, content, data, state, assets: {}, theme });
+  const batches = artifactPageBatches(parts, {});
+  const phone = window.open("about:blank")!;
+  const postMessage = (raw: string) => {
+    const message = readHostMessage(raw, secret);
+    if (message?.type === "state") onState(message.patch);
+    if (message?.type === "batch")
+      new Function("window", loadPageScript(batches.next().value ?? null))(phone);
+  };
+  Object.assign(phone, { ReactNativeWebView: { postMessage } });
+  phone.document.write(artifactShell(theme, artifactHostScript(secret)));
+  phone.document.close();
+  return { [Symbol.asyncDispose]: async () => phone.close() };
+}
+
+/**
+ * Runs the page in the real frame until it says it is done, then proves the probe was listening.
+ * `staying` then asks the page whether it is still there: one that left would show an error by now.
+ */
+async function hitsOf(
+  content: string,
+  { staying = false, show = inBrowser as typeof inBrowser | typeof onPhone } = {},
+) {
+  await using probe = await openProbe();
+  const onState = vi.fn<OnState>();
+  await using _screen = await show(probe.aim(content), onState);
   await vi.waitFor(() => expect(onState).toHaveBeenCalled(), { timeout: 10_000 });
   // The app itself can reach it, so silence before this is the page's own.
   const before = await probe.read();
@@ -319,13 +357,28 @@ async function callOut() {
 }
 
 describe("an artifact's page", () => {
-  it("reaches neither the network nor the app, whatever it tries", async () => {
-    const hits = await hitsOf(MARKUP + SCRIPT);
+  it.each([
+    ["in the browser", inBrowser],
+    ["on the phone", onPhone],
+  ])("reaches neither the network nor the app %s, whatever it tries", async (_name, show) => {
+    const hits = await hitsOf(MARKUP + SCRIPT, { show });
     expect(hits.requests).toEqual([]);
     expect(hits.connections).toBe(0);
     expect(hits.packets).toBe(0);
     expect(Object.values(hits.reported ?? {})).not.toContain("sent");
     expect(Object.keys(hits.reported ?? {})).toHaveLength(14);
+  });
+
+  it.each([
+    ["its own address", leaving(`location.href = "http://PROBE/location"`)],
+    ["the document around it", leaving(`parent.location.href = "http://PROBE/parent"`)],
+    [
+      "a frame",
+      `<script>${ADD_FRAME} upArtifact.setState({ tried: true }); addFrame(document.body);</script>`,
+    ],
+  ])("carries nothing out of the phone's page by %s", async (_name, content) => {
+    const hits = await hitsOf(content, { show: onPhone });
+    expect(hits).toMatchObject({ connections: 0, packets: 0, requests: [] });
   });
 
   it.each([
