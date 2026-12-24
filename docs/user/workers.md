@@ -29,6 +29,8 @@ it was.
 - **Instructions**: what it does and how. Edit them in the worker's details.
 - **Project**: one project, or **All projects**. A worker set to a project only starts on that
   project's tasks.
+- **Runs on**: the computer its runs work on, this one or a linked one. It appears once you
+  [link another environment](./remote-access.md#link-another-environment).
 - **Model** and **Model options**: the agent and model each run uses.
 - **Interaction**: **Default**, or **Plan** to have it plan before acting.
 - **Runtime**: **Supervised** (asks before acting), **Auto-accept edits** or **Full access**. See
@@ -98,6 +100,9 @@ Open the run and type in it, like any chat.
   change after review.
 
 From another chat, you can also ask the agent to send a message into a run.
+
+The chat of a run on another computer opens read-only, unless this app is already connected to that
+computer. Click **Connect to interact** to type in it.
 
 ## Stop a run
 
