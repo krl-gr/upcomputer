@@ -75,7 +75,8 @@ and the task. Runs don't appear in the sidebar's thread list. To open one:
 - From the chat that created the task: click the run counts in its header or sidebar row.
 
 A run shows its state, such as **Working**, **Approval** (it waits for your permission),
-**Awaiting Input** (blocked), **Completed**, **Failed** or **Stopped**.
+**Blocked** (it can't continue), **Completed**, **Failed** or **Stopped**. In its task, a blocked
+run shows **Awaiting Input** instead while the task is in **Needs You**.
 
 ## When a run ends
 
