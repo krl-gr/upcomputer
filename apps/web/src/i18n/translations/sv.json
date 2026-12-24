@@ -13860,7 +13860,6 @@
   "0d5fa1e838046e2a": "Uppdatera Up.computer i den här miljön för att byta namn på den.",
   "3f6539accf0861f8": "Up.computer-process",
   "b55506639d347e4e": "Up.computers systemavtryck",
-  "c0509d11607296c8": "Godkännande för nya enheter är avstängt, så en återkallad enhet som är inloggad på ditt UpComputer Connect-konto kan ansluta igen på egen hand.",
   "24a7379c1576c3da": ["Lägg till den i en agent, t.ex. claude mcp add --transport http upcomputer ", ["url"]],
   "6b88797eca7af107": ["Servern ", ["label"]],
   "09b9857343c48c5b": ["UpComputer Connect kan inte nås just nu. En molnbaserad agent kan använda denna URL när tunneln fungerar igen: ", ["url"]],

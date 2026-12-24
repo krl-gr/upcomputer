@@ -14185,7 +14185,6 @@
   "0d5fa1e838046e2a": "Mettez à jour Up.computer sur cet environnement pour le renommer.",
   "3f6539accf0861f8": "Processus Up.computer",
   "b55506639d347e4e": "Empreinte système d’Up.computer",
-  "c0509d11607296c8": "L’approbation des nouveaux appareils est désactivée : un appareil révoqué connecté à votre compte UpComputer Connect peut donc se reconnecter de lui-même.",
   "24a7379c1576c3da": ["Ajoutez-le à un agent, par exemple claude mcp add --transport http upcomputer ", ["url"]],
   "6b88797eca7af107": ["serveur ", ["label"]],
   "09b9857343c48c5b": ["UpComputer Connect est actuellement inaccessible. Un agent hébergé pourra utiliser cette URL après le rétablissement du tunnel : ", ["url"]],

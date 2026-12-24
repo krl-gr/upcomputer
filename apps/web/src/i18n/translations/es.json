@@ -14151,7 +14151,6 @@
   "0d5fa1e838046e2a": "Actualiza Up.computer en este entorno para cambiarle el nombre.",
   "3f6539accf0861f8": "Proceso de Up.computer",
   "b55506639d347e4e": "Huella del sistema de Up.computer",
-  "c0509d11607296c8": "La aprobación de nuevos dispositivos está desactivada, así que un dispositivo revocado con sesión iniciada en tu cuenta de UpComputer Connect puede volver a conectarse por sí solo.",
   "24a7379c1576c3da": ["Añádelo a un agente, p. ej., claude mcp add --transport http upcomputer ", ["url"]],
   "6b88797eca7af107": ["servidor ", ["label"]],
   "09b9857343c48c5b": ["UpComputer Connect no está disponible ahora. Un agente alojado podrá usar esta URL cuando se recupere el túnel: ", ["url"]],

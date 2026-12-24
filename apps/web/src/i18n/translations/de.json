@@ -14422,7 +14422,6 @@
   "0d5fa1e838046e2a": "Aktualisiere Up.computer in dieser Umgebung, um sie umzubenennen.",
   "3f6539accf0861f8": "Up.computer-Prozess",
   "b55506639d347e4e": "Systembedarf von Up.computer",
-  "c0509d11607296c8": "Die Genehmigung neuer Geräte ist aus, daher kann sich ein widerrufenes Gerät, das bei deinem UpComputer-Connect-Konto angemeldet ist, von selbst wieder verbinden.",
   "24a7379c1576c3da": ["Füge es einem Agenten hinzu, z. B. claude mcp add --transport http upcomputer ", ["url"]],
   "6b88797eca7af107": ["Server ", ["label"]],
   "09b9857343c48c5b": ["UpComputer Connect ist derzeit nicht erreichbar. Ein gehosteter Agent kann diese URL verwenden, sobald der Tunnel wieder funktioniert: ", ["url"]],

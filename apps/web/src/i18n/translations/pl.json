@@ -14948,7 +14948,6 @@
   "0d5fa1e838046e2a": "Zaktualizuj Up.computer w tym środowisku, aby zmienić jego nazwę.",
   "3f6539accf0861f8": "Proces Up.computer",
   "b55506639d347e4e": "Ślad systemu Up.computer",
-  "c0509d11607296c8": "Zatwierdzanie nowych urządzeń jest wyłączone, więc odwołane urządzenie zalogowane do Twojego konta UpComputer Connect może połączyć się ponownie samodzielnie.",
   "24a7379c1576c3da": ["Dodaj go do agenta, np. claude mcp add --transport http upcomputer ", ["url"]],
   "6b88797eca7af107": ["Serwer ", ["label"]],
   "09b9857343c48c5b": ["UpComputer Connect jest teraz nieosiągalny, więc hostowany agent będzie mógł użyć tego URL, gdy tunel zostanie przywrócony: ", ["url"]],

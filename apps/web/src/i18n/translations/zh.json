@@ -13107,7 +13107,6 @@
   "0d5fa1e838046e2a": "请在此环境上更新 Up.computer 以重命名它。",
   "3f6539accf0861f8": "Up.computer 进程",
   "b55506639d347e4e": "Up.computer 系统资源占用",
-  "c0509d11607296c8": "新设备审批未开启，因此已撤销但仍登录你的 UpComputer Connect 账号的设备可以自行重新连接。",
   "24a7379c1576c3da": ["将其添加到智能体，例如 claude mcp add --transport http upcomputer ", ["url"]],
   "6b88797eca7af107": [["label"], " 服务器"],
   "09b9857343c48c5b": ["UpComputer Connect 目前无法访问。隧道恢复后，托管代理即可使用此 URL：", ["url"]],

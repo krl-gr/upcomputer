@@ -13329,7 +13329,6 @@
   "0d5fa1e838046e2a": "이름을 바꾸려면 이 환경의 Up.computer를 업데이트하세요.",
   "3f6539accf0861f8": "Up.computer 프로세스",
   "b55506639d347e4e": "Up.computer 시스템 사용량",
-  "c0509d11607296c8": "새 기기 승인이 꺼져 있으므로 UpComputer Connect 계정에 로그인한 취소된 기기가 스스로 다시 연결할 수 있습니다.",
   "24a7379c1576c3da": ["에이전트에 추가하세요. 예: claude mcp add --transport http upcomputer ", ["url"]],
   "6b88797eca7af107": [["label"], " 서버"],
   "09b9857343c48c5b": ["현재 UpComputer Connect에 연결할 수 없습니다. 터널이 복구되면 호스팅된 에이전트가 이 URL을 사용할 수 있습니다: ", ["url"]],

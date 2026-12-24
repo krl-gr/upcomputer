@@ -13605,7 +13605,6 @@
   "0d5fa1e838046e2a": "Update Up.computer on this environment to rename it.",
   "3f6539accf0861f8": "Up.computer process",
   "b55506639d347e4e": "Up.computer system footprint",
-  "c0509d11607296c8": "Approval for new devices is off, so a revoked device signed in to your UpComputer Connect account can connect again on its own.",
   "24a7379c1576c3da": ["Add it to an agent, e.g. claude mcp add --transport http upcomputer ", ["url"]],
   "6b88797eca7af107": [["label"], " server"],
   "09b9857343c48c5b": ["UpComputer Connect is unreachable right now, so a hosted agent can use this URL after the tunnel recovers: ", ["url"]],

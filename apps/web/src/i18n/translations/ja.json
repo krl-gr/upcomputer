@@ -14248,7 +14248,6 @@
   "0d5fa1e838046e2a": "名前を変更するには、この環境の Up.computer をアップデートしてください。",
   "3f6539accf0861f8": "Up.computer プロセス",
   "b55506639d347e4e": "Up.computer のシステム使用量",
-  "c0509d11607296c8": "新しいデバイスの承認がオフになっているため、UpComputer Connect アカウントにサインインしている取り消し済みのデバイスは自動的に再接続できます。",
   "24a7379c1576c3da": ["エージェントに追加してください。例: claude mcp add --transport http upcomputer ", ["url"]],
   "6b88797eca7af107": [["label"], " サーバー"],
   "09b9857343c48c5b": ["現在 UpComputer Connect に接続できません。トンネルが復旧すると、ホスト型エージェントでこの URL を使用できます: ", ["url"]],
