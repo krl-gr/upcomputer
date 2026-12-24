@@ -9,8 +9,15 @@ const testState = vi.hoisted(() => ({
   snapshot: null as EnvironmentCloudLinkStateResult | null,
 }));
 
+// Runs the real atom's reads, so its refetch triggers count, and answers in the host's place.
 vi.mock(import("../connection/runtime"), () => ({
-  connectionAtomRuntime: { atom: Atom.make } as never,
+  connectionAtomRuntime: {
+    atom: (read: (get: Atom.AtomContext) => unknown) =>
+      Atom.make((get) => {
+        read(get);
+        return Effect.sync(() => testState.snapshot);
+      }),
+  } as never,
 }));
 vi.mock(import("../state/environments"), () => ({
   usePrimaryEnvironmentId: () => null,
@@ -25,9 +32,6 @@ vi.mock(import("../state/server"), () => ({
       Atom.make<ServerConfig | null>(null),
     ),
   } as never,
-}));
-vi.mock(import("./linkEnvironment"), () => ({
-  readCloudLinkState: (() => Effect.sync(() => testState.snapshot)) as never,
 }));
 
 import { appAtomRegistry } from "../rpc/atomRegistry";
