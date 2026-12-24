@@ -4,9 +4,8 @@
 [![Downloads](https://img.shields.io/github/downloads/krl-gr/upcomputer/total)](https://github.com/krl-gr/upcomputer/releases)
 [![License: MIT](https://img.shields.io/github/license/krl-gr/upcomputer)](./LICENSE)
 
-One app for Claude Code, Codex and other coding agents, on your desktop and on your phone. Chat,
-turn ideas into tasks, and let workers do them in the background. Free, open source, and runs on
-your own subscriptions.
+Free, open-source app for the agent CLIs you already use, on your desktop and on your phone.
+Regularly synced T3 Code fork with bots and a task-driven orchestration layer.
 
 ![Up.computer on macOS with projects and bots in the sidebar, a chat with the Lead Engineer bot that shows how work flows through the team, and the worker tasks list](./assets/readme/desktop.webp)
 
