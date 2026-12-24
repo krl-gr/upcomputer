@@ -52,10 +52,20 @@ export interface SidePanelArtifact {
   readonly title?: string;
 }
 
+/** The chat a phone bot chat's panel lies over, as a place the person can come from. */
+export const SIDE_PANEL_CHAT = "chat";
+
+export type SidePanelVisit = SidePanelTabId | typeof SIDE_PANEL_CHAT;
+
 export interface SidePanelState {
   readonly tabs: ReadonlyArray<SidePanelTab>;
   /** The tab on screen; null is the new tab, which lists the views. */
   readonly active: SidePanelTabId | null;
+  /**
+   * Where the person has been, oldest first, each place once. Closing the tab on screen goes
+   * back to the latest of them that is still there. Tabs opened behind it are not visits.
+   */
+  readonly visited: ReadonlyArray<SidePanelVisit>;
 }
 
 export function taskTabId(task: Pick<SidePanelTask, "environmentId" | "taskId">): SidePanelTabId {
@@ -73,24 +83,58 @@ export function isSurfaceTabId(id: SidePanelTabId): id is SidePanelSurface {
   return !id.startsWith(`${TASK_TAB_FAMILY}:`) && !id.startsWith(`${ARTIFACT_TAB_FAMILY}:`);
 }
 
-export const EMPTY_SIDE_PANEL: SidePanelState = { tabs: [], active: null };
+export const EMPTY_SIDE_PANEL: SidePanelState = { tabs: [], active: null, visited: [] };
+
+function visit(
+  visited: ReadonlyArray<SidePanelVisit>,
+  ...places: ReadonlyArray<SidePanelVisit>
+): ReadonlyArray<SidePanelVisit> {
+  if (places.every((place, index) => visited.at(index - places.length) === place)) return visited;
+  return [...visited.filter((place) => !places.includes(place)), ...places];
+}
+
+/** Shows a tab that is open. */
+export function showSidePanelTab(state: SidePanelState, id: SidePanelTabId): SidePanelState {
+  return { ...state, active: id, visited: visit(state.visited, id) };
+}
+
+/** A bot chat's panel opens over the chat: the person comes from the chat to the tab on screen. */
+export function showSidePanelOverChat(state: SidePanelState): SidePanelState {
+  if (state.active === null) return state;
+  const visited = visit(state.visited, SIDE_PANEL_CHAT, state.active);
+  return visited === state.visited ? state : { ...state, visited };
+}
+
+/** Whether the person is back on the chat, as after closing a tab they came to from it. */
+export function isSidePanelBackOnChat(state: SidePanelState): boolean {
+  return state.visited.at(-1) === SIDE_PANEL_CHAT;
+}
 
 /** Opens a view in a tab, or shows its tab when it is already open. */
 export function openSidePanelSurface(
   state: SidePanelState,
   surface: SidePanelSurface,
 ): SidePanelState {
-  if (state.tabs.some((tab) => tab.id === surface)) return { ...state, active: surface };
-  return { tabs: [...state.tabs, { id: surface }], active: surface };
+  if (state.tabs.some((tab) => tab.id === surface)) return showSidePanelTab(state, surface);
+  return showSidePanelTab({ ...state, tabs: [...state.tabs, { id: surface }] }, surface);
 }
 
-/** Closes a tab. Closing the one on screen shows its right neighbour, else its left one. */
+/**
+ * Closes a tab. Closing the one on screen shows the tab the person was on before it, or, with
+ * none known, its right neighbour, else its left one.
+ */
 export function closeSidePanelTab(state: SidePanelState, id: SidePanelTabId): SidePanelState {
   const index = state.tabs.findIndex((tab) => tab.id === id);
   if (index === -1) return state;
   const tabs = state.tabs.filter((tab) => tab.id !== id);
-  if (state.active !== id) return { tabs, active: state.active };
-  return { tabs, active: (tabs[index] ?? tabs[index - 1])?.id ?? null };
+  const visited = state.visited.filter((place) => place !== id);
+  if (state.active !== id) return { tabs, active: state.active, visited };
+  const previous = visited.findLast((place) => tabs.some((tab) => tab.id === place));
+  return {
+    tabs,
+    active: (tabs.find((tab) => tab.id === previous) ?? tabs[index] ?? tabs[index - 1])?.id ?? null,
+    visited,
+  };
 }
 
 export function setSidePanelTerminal(state: SidePanelState, terminalId: string): SidePanelState {
@@ -129,6 +173,7 @@ function openOwnTab(
   opener: SidePanelTabId | undefined,
 ): SidePanelState {
   const { id } = own;
+  const visited = visit(state.visited, id);
   if (state.tabs.some((tab) => tab.id === id))
     return {
       tabs: state.tabs.map((tab) => {
@@ -138,14 +183,16 @@ function openOwnTab(
         return { ...tab, ...own, ...(artifact ? { artifact } : {}) };
       }),
       active: id,
+      visited,
     };
   const openerIndex = opener === undefined ? -1 : state.tabs.findIndex((tab) => tab.id === opener);
-  if (openerIndex === -1) return { tabs: [...state.tabs, own], active: id };
+  if (openerIndex === -1) return { tabs: [...state.tabs, own], active: id, visited };
   let at = openerIndex + 1;
   while (state.tabs[at]?.opener === opener) at += 1;
   return {
     tabs: [...state.tabs.slice(0, at), { ...own, opener }, ...state.tabs.slice(at)],
     active: id,
+    visited,
   };
 }
 
@@ -159,7 +206,7 @@ export function openSidePanelTaskTabsBehind(
     (current: SidePanelState, task) => openSidePanelTaskTab(current, task, opener),
     state,
   );
-  return opened.tabs === state.tabs ? state : { tabs: opened.tabs, active: state.active };
+  return opened.tabs === state.tabs ? state : { ...state, tabs: opened.tabs };
 }
 
 /** Moves a tab to `index` among the tabs, as dragged in the row under a bot chat's composer. */

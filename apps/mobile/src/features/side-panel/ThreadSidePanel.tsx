@@ -54,14 +54,17 @@ import { sidePanelNavigation } from "./sidePanelNavigation";
 import { useSidePanelEntries, type SurfaceEntry } from "./useSidePanelEntries";
 import {
   closeSidePanelTab,
+  isSidePanelBackOnChat,
   isSurfaceTabId,
   moveSidePanelTab,
   openSidePanelArtifactTab,
   openSidePanelSurface,
   openSidePanelTaskTab,
   openSidePanelTaskTabsBehind,
+  readSidePanel,
   setSidePanelTabTitle,
   setSidePanelTerminal,
+  showSidePanelTab,
   updateSidePanel,
   useSidePanel,
   type SidePanelArtifact,
@@ -140,12 +143,14 @@ export function ThreadSidePanel(props: {
     update((state) => openSidePanelSurface(state, surface));
   };
   // Closing the last view closes the panel too: an empty panel only repeats the bar's menu. In
-  // the chat layer the chat's own tab is left.
+  // the chat layer the chat's own tab is left, and closing a tab opened from the chat goes back
+  // to it.
   const closeTab = (id: SidePanelTabId) => {
     const last = panel.tabs.length === 1 && panel.tabs[0]?.id === id;
     update((state) => closeSidePanelTab(state, id));
     publishBotChatTabActions(threadKey, id, null);
-    if (last && inChatLayer) setBotChatPanelOpen(threadKey, false);
+    if (inChatLayer && (last || isSidePanelBackOnChat(readSidePanel(threadKey))))
+      setBotChatPanelOpen(threadKey, false);
     else if (last) closePanel?.();
   };
 
@@ -307,7 +312,7 @@ export function ThreadSidePanel(props: {
     if (surface === undefined) return;
     if (kind === "open") open(surface);
     else if (kind === "show" && surface !== "pullRequest")
-      update((state) => ({ ...state, active: surface }));
+      update((state) => showSidePanelTab(state, surface));
   };
   const selectTitle = currentEntry?.label ?? current?.id ?? gt`Open view`;
 
@@ -376,7 +381,7 @@ export function ThreadSidePanel(props: {
       if (id !== "pullRequest") setBotChatPanelOpen(threadKey, true);
     },
     onSelect: (id) => {
-      update((state) => ({ ...state, active: id as SidePanelTabId }));
+      update((state) => showSidePanelTab(state, id as SidePanelTabId));
       setBotChatPanelOpen(threadKey, true);
     },
     onClose: (id) => closeTab(id as SidePanelTabId),
