@@ -272,6 +272,44 @@ describe("check-branding strict scan", () => {
     );
   });
 
+  it("reports an npm install of upstream's package instead of rewriting it", () => {
+    const path = "apps/web/src/lib/updateCommand.ts";
+    const source = [
+      "const command = `npm install --global t3@${version}`;",
+      'const args = ["install", "--global", `t3@${version}`];',
+      "const notice = `Reconnected on t3@${version}.`;",
+    ].join("\n");
+    const rebranded = rebrandText(source, path);
+    expect(rebranded).toBe(
+      source.replace("Reconnected on t3@${version}", "Reconnected on Up.computer ${version}"),
+    );
+    expect(scan({ [path]: rebranded })).toEqual(
+      [1, 2].map(
+        (line) =>
+          `${path}:${line}: T3 text "t3@"; fix it or add an exception to scripts/lib/branding-exceptions.ts`,
+      ),
+    );
+  });
+
+  it("reports a quoted T3CODE_HOME that a word follows, not one that code reads", () => {
+    expect(
+      scan({
+        "apps/server/src/project/homes.ts": [
+          "const error = `Check that \\`T3CODE_HOME\\` names a folder you can write to.`;",
+          "const hint = 'Change `T3CODE_HOME` and restart.';",
+          "const note = \"'T3CODE_HOME' points at a file.\";",
+          'if ("T3CODE_HOME" in process.env) use("T3CODE_HOME" as const);',
+          'const home = env["T3CODE_HOME"] ?? fallback;',
+        ].join("\n"),
+      }),
+    ).toEqual(
+      [1, 2, 3].map(
+        (line) =>
+          `apps/server/src/project/homes.ts:${line}: T3 text "T3CODE_HOME"; fix it or add an exception to scripts/lib/branding-exceptions.ts`,
+      ),
+    );
+  });
+
   it("reports T3CODE_HOME in the server's messages, not where code reads or sets it", () => {
     expect(
       scan({

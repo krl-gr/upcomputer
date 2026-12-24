@@ -158,9 +158,12 @@ export const COPY_RULES: ReadonlyArray<CopyRule> = [
   // Our server asks OpenRouter for zero data retention on cloud voice.
   { pattern: /\bT3 requests\b/g, replacement: "Up.computer requests" },
   // A release in messages ("Reconnected on t3@${version}"). After a package runner or a variable
-  // it is upstream's npm package, which check-branding reports instead.
+  // it is upstream's npm package, which check-branding reports instead. So is one after an npm
+  // install, written as a command or as an argument list (a lookbehind matches backwards, so its
+  // \1 comes before the group).
   {
-    pattern: /(?<!\b(?:npx|bunx|dlx) | (?:-y|--yes) |\} )\bt3@(?=\$\{)/g,
+    pattern:
+      /(?<!\b(?:npx|bunx|dlx) | (?:-y|--yes) |\} |\b(?:npm|pnpm|yarn|bun) (?:.* )?(?:install|i|add)\b.*|\1(?:install|i|add)(["'`]),.*)\bt3@(?=\$\{)/g,
     replacement: "Up.computer ",
   },
   // The home folder, as messages and docs name it for users.
@@ -288,7 +291,9 @@ const LOWERCASE_T3_IN_COPY = /(?<![\w./-])t3(?:code)?(?![\w-]|\.\w)/;
 
 /** `T3CODE_HOME` next to a word in the server's code, so in a message; ours is `UPCOMPUTER_HOME`. */
 const SERVER_SOURCE = /^apps\/server\/src\/.+\.[cm]?[jt]sx?$/;
-const HOME_VARIABLE_IN_PROSE = /(?<=[A-Za-z,] |\()T3CODE_HOME\b|\bT3CODE_HOME(?= [a-z(])/;
+/** A quoted name counts too when a word follows, unless the word is code (`"T3CODE_HOME" in env`). */
+const HOME_VARIABLE_IN_PROSE =
+  /(?<=[A-Za-z,] |\()T3CODE_HOME\b|\bT3CODE_HOME(?=(?:\\?`|\\["'])? [a-z(]|["'] (?!(?:in|as|satisfies)\b)[a-z(])/;
 
 /**
  * Upstream's app URL schemes in user docs and copy. Ours are `upcomputer://` and
