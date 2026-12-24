@@ -7,6 +7,7 @@ import { COMPOSER_BOTTOM_GUTTER } from "../../../components/ComposerSurface";
 import type { UpIconName } from "../../../components/up-icons/UpIcon";
 import { useDeviceType } from "../../../native/native-layout-metrics";
 import { useAdaptiveWorkspaceLayout } from "../../layout/adaptive-workspace-context";
+import { showSidePanelOverChat, updateSidePanel } from "../../side-panel/sidePanelState";
 import { useThreadBot } from "../botsData";
 import type { BotChatMenuRow } from "./botChatPanelContext";
 import { BOT_CHAT_GAP } from "./floatingControlLayout";
@@ -88,6 +89,8 @@ export function setBotChatPanelOpen(threadKey: string, open: boolean) {
   if (openPanels.has(threadKey) === open) return;
   if (open) openPanels.add(threadKey);
   else openPanels.delete(threadKey);
+  // The person comes to the panel's tab from the chat, so closing that tab goes back to it.
+  if (open) updateSidePanel(threadKey, showSidePanelOverChat);
   notify();
 }
 
