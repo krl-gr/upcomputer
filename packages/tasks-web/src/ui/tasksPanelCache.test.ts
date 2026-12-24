@@ -13,6 +13,7 @@ import {
 } from "../state/agentsState.ts";
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.resetModules();
   vi.unstubAllGlobals();
 });
@@ -27,7 +28,11 @@ const rows = (count: number, changed?: number) =>
     runCounts: [],
   })) as unknown as TaskPageResult["tasks"];
 
-const settle = (ms: number) => act(() => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+/** The stream, the reads and the loader's batching all wait on timers, so the fake clock runs them in order. */
+const settle = (ms: number) =>
+  act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
 
 /**
  * The Tasks table's data as the panel beside a thread sees it: a thread switch
@@ -35,6 +40,7 @@ const settle = (ms: number) => act(() => new Promise<void>((resolve) => setTimeo
  * environment's change stream open.
  */
 async function tableHarness() {
+  vi.useFakeTimers();
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal("document", Object.assign(new EventTarget(), { visibilityState: "visible" }));
   const { create } = await import("react-test-renderer");
