@@ -454,13 +454,13 @@ describe("Spec: Agent Activity, Mobile Devices, APNs, FCM, and Pruning", () => {
       const box = Story.Host.ref("env-fcm-1");
       const modern = Story.Device.android("android-modern", {
         label: "Modern Pixel",
-        appVersion: "2.4.0",
+        appVersion: "0.0.42",
         pushToken: "fcm-modern-v1",
       });
       const legacy = Story.Device.android("android-legacy", {
         label: "Legacy Pixel",
         androidApiLevel: 34,
-        appVersion: "2.3.0",
+        appVersion: "0.0.41",
         pushToken: "fcm-legacy-v1",
       });
       const muted = Story.Device.android("android-off", {
@@ -494,7 +494,7 @@ describe("Spec: Agent Activity, Mobile Devices, APNs, FCM, and Pruning", () => {
         Story.User.registerDevice(alice, muted),
         Story.ok(),
 
-        // Registration replay sends user_hash on 2.4.0, user_id on 2.3.0, and silent clear on muted device.
+        // Registration replay sends user_hash on 0.0.42, user_id on 0.0.41, and silent clear on muted device.
         Story.drainFcm({ retried: 0 }),
         Story.expect("modern/legacy/muted replay payloads match contract", ({ ctx }) => {
           const messages = parseFcmMessages(ctx.http.fcmRequests);
