@@ -16,6 +16,7 @@ import { NativeWorkspaceTabActivityContext } from "../../native/v5-workspace-con
 import { AndroidAnchoredMenu } from "./AndroidAnchoredMenu.android";
 import { AndroidHeaderIconButton } from "./AndroidScreenHeader.android";
 import { AppText } from "./AppText";
+import { CountBadge } from "./CountBadge";
 import { NativeAppBar } from "./NativeAppBar.android";
 import { useControlTheme } from "./useControlTheme";
 import { useToolbarLayout } from "./useToolbarLayout";
@@ -57,9 +58,13 @@ export interface WorkspaceAppBarProps {
     readonly customized: boolean;
     /** Sliders, as iOS's view and filter menus, tint when customized instead of filling. */
     readonly icon?: "filter" | "sliders";
-    readonly actions: MenuAction[];
-    readonly onSelect: (id: string) => void;
-  };
+    /** A count on the button's corner. */
+    readonly count?: number;
+  } & (
+    | { readonly actions: MenuAction[]; readonly onSelect: (id: string) => void }
+    // Opens a screen of filters instead of a menu, as Tasks does.
+    | { readonly onPress: () => void }
+  );
 }
 
 function createWorkspaceAppBarStore() {
@@ -172,13 +177,10 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
   const flat = useFlatWorkspaceChrome();
   const sliders = filter?.icon === "sliders";
   const { height, paddingTop, paddingBottom } = useToolbarLayout();
-  const filterMenu = filter ? (
-    <AndroidAnchoredMenu
-      actions={filter.actions}
-      onPressAction={({ nativeEvent }) => filter.onSelect(nativeEvent.event)}
-    >
-      {(open) =>
-        searching ? (
+  const filterButton = (open: () => void) =>
+    !filter ? null : (
+      <View>
+        {searching ? (
           <AndroidHeaderIconButton
             accessibilityLabel={filter.accessibilityLabel}
             icon={
@@ -200,10 +202,20 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
             onPress={open}
             style={{ width: ACTION_SIZE, height: ACTION_SIZE }}
           />
-        )
-      }
+        )}
+        <CountBadge count={filter.count ?? 0} />
+      </View>
+    );
+  const filterMenu = !filter ? null : "onPress" in filter ? (
+    filterButton(filter.onPress)
+  ) : (
+    <AndroidAnchoredMenu
+      actions={filter.actions}
+      onPressAction={({ nativeEvent }) => filter.onSelect(nativeEvent.event)}
+    >
+      {filterButton}
     </AndroidAnchoredMenu>
-  ) : null;
+  );
   // The bar draws the filter's glyph; the menu's button laid over it takes the touch. The glyph has
   // no semantics, so TalkBack only meets that button. Like the iPhone, the item in the corner comes
   // first: search, or else the filter. The glyph's two slots keep their place and only one has a

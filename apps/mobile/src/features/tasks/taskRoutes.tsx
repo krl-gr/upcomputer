@@ -8,6 +8,7 @@ import { BotSettingsScreen } from "../bots/BotSettingsScreen";
 import { pageRoute, sheetRoute } from "../layout/route-options";
 import { AutomationRouteScreen } from "./automations/AutomationRouteScreen";
 import { TaskCreateScreen } from "./TaskCreateScreen";
+import { TaskFiltersScreen } from "./TaskFiltersScreen";
 import { TaskRouteScreen } from "./TaskRouteScreen";
 import { TaskRunMessageScreen } from "./TaskRunMessageScreen";
 import { TaskTagsScreen } from "./TaskTagsScreen";
@@ -37,6 +38,11 @@ export const TASK_SCREENS = {
   TaskCreate: createNativeStackScreen({
     screen: TaskCreateScreen,
     options: sheetRoute({ detent: 0.75, androidFit: true }),
+  }),
+  // A full page on Android, as Add project is.
+  TaskFilters: createNativeStackScreen({
+    screen: TaskFiltersScreen,
+    options: sheetRoute({ detent: "full", android: "card" }),
   }),
   TaskTags: createNativeStackScreen({
     screen: TaskTagsScreen,

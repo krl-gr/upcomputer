@@ -43,6 +43,7 @@ type NativeStackHeaderVisibilityPriority = Extract<
   NativeStackHeaderItem,
   { type: "button" }
 >["visibilityPriority"];
+type NativeStackHeaderBadge = Extract<NativeStackHeaderItem, { type: "button" }>["badge"];
 type NativeToolbarItem = NativeStackHeaderItem | HeaderBarButtonSearchBarPlacementItem;
 type NativeStackOptionsWithToolbar = NativeStackNavigationOptions & {
   unstable_headerToolbarItems?: () => NativeToolbarItem[];
@@ -158,6 +159,7 @@ function convertToolbarChild(
           ? child.props.accessibilityLabel
           : undefined,
       axisBehavior: child.props.axisBehavior as NativeStackHeaderAxisBehavior,
+      badge: child.props.badge as NativeStackHeaderBadge,
       disabled: Boolean(child.props.disabled),
       icon: iconFromProp(child.props.icon),
       onPress: register(child.props.onPress),
@@ -289,6 +291,8 @@ function NativeHeaderToolbarRoot(props: {
 function NativeHeaderToolbarButton(_props: {
   readonly accessibilityLabel?: string;
   readonly axisBehavior?: NativeStackHeaderAxisBehavior;
+  /** A count on the button's corner, from iOS 26. */
+  readonly badge?: NativeStackHeaderBadge;
   readonly disabled?: boolean;
   readonly icon?: string | Extract<NativeStackHeaderIcon, { type: "image" }>;
   readonly label?: string;

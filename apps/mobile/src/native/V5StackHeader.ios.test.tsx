@@ -26,6 +26,8 @@ vi.mock("react-native-screens", () => ({
     },
   },
 }));
+// Draws with the app's text and theme, which these native items don't need.
+vi.mock("./BadgedHeaderButton", () => ({ drawsBadge: () => false }));
 
 import { V5StackHeader } from "./V5StackHeader.ios";
 

@@ -26,6 +26,8 @@ const TasksPreferences = Schema.Struct({
   workerFilters: WorkerTaskFilters,
   /** The projects the worker tasks list has shown tasks of, which the project filter lists first. */
   projectsWithTasks: Schema.Array(Schema.String),
+  /** The sections left open on the filters screen. */
+  openFilterSections: Schema.Array(Schema.String),
   /** Two on the phone, where the desktop's seven are unreadable. */
   daysShown: PlannerDaysShown,
   plannerKind: PlannerKind,
@@ -49,6 +51,7 @@ export const DEFAULT_TASKS_PREFERENCES: TasksPreferences = {
   environmentId: null,
   workerFilters: DEFAULT_WORKER_TASK_FILTERS,
   projectsWithTasks: [],
+  openFilterSections: ["project"],
   daysShown: 2,
   plannerKind: "task",
   weekStacked: "split",

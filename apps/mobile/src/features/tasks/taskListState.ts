@@ -70,6 +70,16 @@ export const DEFAULT_WORKER_TASK_FILTERS: WorkerTaskFilters = {
   archive: "active",
 };
 
+/** The saved filters on one computer: another's project is no filter there, and stays saved. */
+export function workerFiltersFor(
+  saved: WorkerTaskFilters,
+  projects: readonly { readonly id: string }[],
+): WorkerTaskFilters {
+  return saved.projectId === null || projects.some((project) => project.id === saved.projectId)
+    ? saved
+    : { ...saved, projectId: null };
+}
+
 /** How many filters differ from their defaults, as the desktop's Filters button counts them. */
 export function appliedWorkerTaskFilterCount(filters: WorkerTaskFilters): number {
   return [
