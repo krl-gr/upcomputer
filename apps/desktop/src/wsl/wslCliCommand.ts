@@ -1,4 +1,4 @@
-import { MARKER } from "../app/DesktopCliShim.ts";
+import { COMMAND_NAME, MARKER } from "../app/DesktopCliShim.ts";
 import { WSL_RUNTIME_CURRENT_LINK } from "./DesktopWslEnvironment.ts";
 
 export type WslCliCommandAction = "state" | "install" | "uninstall";
@@ -38,6 +38,8 @@ export const buildWslCliCommandScript = (action: WslCliCommandAction) =>
   [
     "set -u",
     `marker=${shellQuote(MARKER)}`,
+    // Upstream calls the command `t3`.
+    `name=${shellQuote(COMMAND_NAME)}`,
     'local_bin="$HOME/.local/bin"',
     'home_bin="$HOME/bin"',
     // wsl.exe --exec skips the profile, and a new terminal runs it, so ask the login shell for PATH.
@@ -59,7 +61,7 @@ export const buildWslCliCommandScript = (action: WslCliCommandAction) =>
     '  [ -f "$1" ] && [ ! -L "$1" ] && [ "$(wc -c <"$1")" -le 16384 ] && grep -qF -- "$marker" "$1"',
     "}",
     "installed_at() {",
-    '  for candidate in "$local_bin/t3" "$home_bin/t3"; do',
+    '  for candidate in "$local_bin/$name" "$home_bin/$name"; do',
     '    if is_ours "$candidate"; then printf \'%s\\n\' "$candidate"; return 0; fi',
     "  done",
     "}",
@@ -67,13 +69,13 @@ export const buildWslCliCommandScript = (action: WslCliCommandAction) =>
     '  case ":$2:" in *":$1:"*|*":$1/:"*) return 0 ;; esac',
     "  return 1",
     "}",
-    "first_t3() {",
+    "first_up() {",
     "  saved_ifs=$IFS",
     "  IFS=:",
     "  set -f",
     "  for entry in $1; do",
-    '    if [ -n "$entry" ] && [ -f "$entry/t3" ] && [ -x "$entry/t3" ]; then',
-    "      IFS=$saved_ifs; set +f; printf '%s\\n' \"${entry%/}/t3\"; return 0",
+    '    if [ -n "$entry" ] && [ -f "$entry/$name" ] && [ -x "$entry/$name" ]; then',
+    "      IFS=$saved_ifs; set +f; printf '%s\\n' \"${entry%/}/$name\"; return 0",
     "    fi",
     "  done",
     "  IFS=$saved_ifs",
@@ -82,7 +84,7 @@ export const buildWslCliCommandScript = (action: WslCliCommandAction) =>
     "report() {",
     "  path=$(login_path)",
     "  installed=$(installed_at)",
-    '  first=$(first_t3 "$path")',
+    '  first=$(first_up "$path")',
     "  printf 'distro:%s\\n' \"${WSL_DISTRO_NAME:-}\"",
     '  [ -z "$installed" ] || printf \'installed:%s\\n\' "$installed"',
     '  if [ -n "$first" ] && [ "$first" -ef "$installed" ]; then',
@@ -100,22 +102,22 @@ export const buildWslCliCommandScript = (action: WslCliCommandAction) =>
       ? [
           "path=$(login_path)",
           "target=$(installed_at)",
-          'first=$(first_t3 "$path")',
+          'first=$(first_up "$path")',
           'if [ -n "$first" ] && [ ! "$first" -ef "$target" ] && ! is_ours "$first"; then',
-          '  fail "Another t3 at $first runs first in a new terminal. Remove it, then install again."',
+          '  fail "Another up at $first runs first in a new terminal. Remove it, then install again."',
           "fi",
-          // Prefer a folder a new terminal already searches; never replace a t3 the app did not write.
+          // Prefer a folder a new terminal already searches; never replace an up the app did not write.
           'if [ -z "$target" ]; then',
           '  for dir in "$local_bin" "$home_bin"; do',
-          '    if on_path "$dir" "$path" && [ ! -e "$dir/t3" ] && [ ! -L "$dir/t3" ]; then target="$dir/t3"; break; fi',
+          '    if on_path "$dir" "$path" && [ ! -e "$dir/$name" ] && [ ! -L "$dir/$name" ]; then target="$dir/$name"; break; fi',
           "  done",
           "fi",
           'if [ -z "$target" ]; then',
           '  for dir in "$local_bin" "$home_bin"; do',
-          '    if [ ! -e "$dir/t3" ] && [ ! -L "$dir/t3" ]; then target="$dir/t3"; break; fi',
+          '    if [ ! -e "$dir/$name" ] && [ ! -L "$dir/$name" ]; then target="$dir/$name"; break; fi',
           "  done",
           "fi",
-          '[ -n "$target" ] || fail "Another t3 command is already in ~/.local/bin and ~/bin."',
+          '[ -n "$target" ] || fail "Another up command is already in ~/.local/bin and ~/bin."',
           'staging="$target.$$.tmp"',
           'if ! { mkdir -p "${target%/*}" &&',
           `  printf '%s' ${shellQuote(LAUNCHER)} >"$staging" &&`,
@@ -126,7 +128,7 @@ export const buildWslCliCommandScript = (action: WslCliCommandAction) =>
         ]
       : action === "uninstall"
         ? [
-            'for candidate in "$local_bin/t3" "$home_bin/t3"; do',
+            'for candidate in "$local_bin/$name" "$home_bin/$name"; do',
             '  if is_ours "$candidate"; then rm -f "$candidate" || fail "Could not remove $candidate."; fi',
             "done",
           ]
