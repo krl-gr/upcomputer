@@ -1,10 +1,10 @@
 import * as BackgroundNotices from "../background/BackgroundNotices.ts";
-import {
-  type EnvironmentCloudLinkStateResult,
-  type EnvironmentCloudPreferencesRequest,
-  type EnvironmentCloudRelayConfigResult,
-  LINK_KEY_STALE_NOTICE_ID,
-} from "@t3tools/contracts";
+import type {
+  EnvironmentCloudLinkStateResult,
+  EnvironmentCloudPreferencesRequest,
+  EnvironmentCloudRelayConfigResult,
+} from "@t3tools/contracts/environmentHttp";
+import { LINK_KEY_STALE_NOTICE_ID } from "@t3tools/contracts/server";
 import {
   RelayCloudEnvironmentHealthProofPayload,
   type RelayCloudEnvironmentHealthRequest,
@@ -58,7 +58,9 @@ import * as Ref from "effect/Ref";
 import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
-import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientRequest from "effect/http/HttpClientRequest";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import type * as HttpClientError from "effect/http/HttpClientError";
 import * as HttpServer from "effect/http/HttpServer";
 

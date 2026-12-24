@@ -1,10 +1,10 @@
 import { mSource, useMessages, T, msg, useGT } from "gt-react";
 import type { MessageResolver } from "~/i18n/messages";
-import {
-  type OrchestrationV2LimitRecovery,
-  type OrchestrationV2LimitRecoveryUpdate,
-  type RunId,
-} from "@t3tools/contracts";
+import type { RunId } from "@t3tools/contracts/baseSchemas";
+import type {
+  OrchestrationV2LimitRecovery,
+  OrchestrationV2LimitRecoveryUpdate,
+} from "@t3tools/contracts/orchestrationV2";
 import { errorToastDescription } from "~/components/errors/ErrorDetails";
 import { type TimestampFormat } from "@t3tools/contracts/settings";
 import { deadlineStore } from "@t3tools/client-runtime/clock";

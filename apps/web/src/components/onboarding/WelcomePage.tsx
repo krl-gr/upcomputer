@@ -1,15 +1,31 @@
 import { providerStatusText } from "@t3tools/client-runtime/provider-status-text";
 import { useAuth } from "@clerk/react";
 import { useAtomValue } from "@effect/atom-react";
-import type {
-  AgentSessionProjectCandidate,
-  EnvironmentId,
-  ProjectId,
-  ProviderInstanceId,
-  ScopedProjectRef,
-  ServerConfig,
-  ServerProvider,
-} from "@t3tools/contracts";
+import {
+  type AgentSessionProjectCandidate,
+  AgentSessionSource,
+} from "@t3tools/contracts/agentSessions";
+import {
+  AuthProvidersManageScope,
+  AuthRelayReadScope,
+  AuthRelayWriteScope,
+  AuthTerminalOperateScope,
+  AuthOrchestrationOperateScope,
+} from "@t3tools/contracts/auth";
+import {
+  type EnvironmentId,
+  type ProjectId,
+  CommandId,
+  ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import type { ScopedProjectRef } from "@t3tools/contracts/environment";
+import { isManagedDriverAllowed } from "@t3tools/contracts/managedPolicy";
+import {
+  type ProviderInstanceId,
+  ProviderDriverKind,
+  withProviderUsageAccess,
+} from "@t3tools/contracts/providerInstance";
+import type { ServerConfig, ServerProvider } from "@t3tools/contracts/server";
 import { resolveProviderSignInCommand } from "@t3tools/shared/providerSignIn";
 import { vendorCliInstallCommand } from "@t3tools/shared/vendorCliInstall";
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
@@ -18,23 +34,10 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import {
-  AgentSessionSource,
-  AuthProvidersManageScope,
-  AuthRelayReadScope,
-  AuthRelayWriteScope,
-  AuthTerminalOperateScope,
-  CommandId,
-  AuthOrchestrationOperateScope,
-  isManagedDriverAllowed,
-  ProviderDriverKind,
-  ThreadId,
-  withProviderUsageAccess,
-} from "@t3tools/contracts";
 import { Link, useBlocker } from "@tanstack/react-router";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import {
   CheckIcon,
   ChevronDownIcon,

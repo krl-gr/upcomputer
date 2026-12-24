@@ -1,6 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
-import type { EnvironmentId, ScopedThreadRef, ServerConfig } from "@t3tools/contracts";
-import { Atom } from "effect/reactivity";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ServerConfig } from "@t3tools/contracts/server";
+import * as Atom from "effect/reactivity/Atom";
 import { classifyMarkdownImageSource } from "@t3tools/client-runtime/markdown-images";
 import { LegendList, type LegendListRef } from "@legendapp/list/react";
 import type { Nodes } from "hast";

@@ -1,4 +1,5 @@
-import type { ProviderInteractionMode, ThreadId } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ProviderInteractionMode } from "@t3tools/contracts/providerPolicy";
 import * as Effect from "effect/Effect";
 import type { McpToolExposureMode } from "./mcpSession.ts";
 import { AGENT_FEEDBACK_INSTRUCTIONS } from "./runtimeInstructions.ts";

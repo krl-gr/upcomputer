@@ -1,33 +1,33 @@
+import type { McpServerName, McpServerProjectOverride } from "@t3tools/contracts/agentTools";
+import { ProjectId, TrimmedString } from "@t3tools/contracts/baseSchemas";
+import type { ManagedPolicySummary } from "@t3tools/contracts/managedPolicy";
+import { PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts/model";
+import { ModelSelection } from "@t3tools/contracts/modelSelection";
+import { ProjectScript } from "@t3tools/contracts/project";
 import {
-  DEFAULT_CUSTOM_INSTRUCTIONS,
-  DEFAULT_SERVER_SETTINGS,
-  type McpServerName,
-  type McpServerProjectOverride,
-  ModelSelection,
-  ProjectId,
-  ProjectScript,
-  PROVIDER_DISPLAY_NAMES,
-  keepUnknownOverrideKeys,
-  ProjectSettingsOverrides,
   type ProviderInstanceConfig,
   type ProviderInstanceMutation,
   defaultInstanceIdForDriver,
   isProviderDriverKind,
   ProviderDriverKind,
   ProviderInstanceId,
+} from "@t3tools/contracts/providerInstance";
+import type { SecretReference } from "@t3tools/contracts/secretReference";
+import {
+  DEFAULT_SERVER_SETTINGS,
+  keepUnknownOverrideKeys,
+  ProjectSettingsOverrides,
   resolveProviderInstanceEnabled,
   ResponseStreamingMode,
   ServerSettings,
   ServerSettingsError,
-  type ServerSettingsPatch,
-  TrimmedString,
-  upgradeCustomInstructions,
-  type ManagedPolicySummary,
   globalIdleCompaction,
-  isSecretReference,
-  type SecretReference,
   withIdleCompaction,
-} from "@t3tools/contracts";
+  type ServerSettingsPatch,
+  DEFAULT_CUSTOM_INSTRUCTIONS,
+  upgradeCustomInstructions,
+} from "@t3tools/contracts/settings";
+import { isSecretReference } from "@t3tools/contracts/settingsSecretValue";
 import * as BackgroundNotices from "./background/BackgroundNotices.ts";
 import * as Cache from "effect/Cache";
 import * as Cause from "effect/Cause";

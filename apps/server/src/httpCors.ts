@@ -1,4 +1,4 @@
-import { ORCHESTRATION_PROTOCOL_HEADER } from "@t3tools/contracts";
+import { ORCHESTRATION_PROTOCOL_HEADER } from "@t3tools/contracts/environment";
 import {
   UPCOMPUTER_DEVELOPMENT_PROTOCOL_SCHEME,
   UPCOMPUTER_PROTOCOL_SCHEME,

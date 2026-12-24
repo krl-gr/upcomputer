@@ -28,20 +28,23 @@ import { MarkdownFindContext } from "./markdownFindContext";
 import { ChatCanvasTimelineContext } from "./ChatCanvasContext";
 import { WorkLogBlock, WorkLogRow } from "./WorkLog";
 import { TimelinePendingApprovalRow } from "./TimelinePendingApprovalRow";
-import type { OrchestrationV2Run, WorktreeSetupSnapshot } from "@t3tools/contracts";
+import type { AssistantCitation } from "@t3tools/contracts/assistantCitations";
+import {
+  type EnvironmentId,
+  type MessageId,
+  type RunAttemptId,
+  type RunId,
+  ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import type {
+  OrchestrationV2TurnItem,
+  OrchestrationV2Run,
+} from "@t3tools/contracts/orchestrationV2";
+import type { WorktreeSetupSnapshot } from "@t3tools/contracts/worktreeSetup";
 import {
   isTimelineMinimapTickInView,
   useTimelineMinimapTicks,
 } from "../../timelineMinimapDays/timelineMinimapDays";
-import {
-  type AssistantCitation,
-  type EnvironmentId,
-  type MessageId,
-  type OrchestrationV2TurnItem,
-  type RunAttemptId,
-  type RunId,
-  ThreadId,
-} from "@t3tools/contracts";
 import { parseScopedThreadKey } from "@t3tools/client-runtime/environment";
 import {
   expandRunFold,

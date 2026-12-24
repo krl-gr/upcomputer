@@ -12,14 +12,14 @@ import {
   type UpcomputerBuildKind,
 } from "@t3tools/shared/upcomputerIdentity";
 import { resolveTelemetryStatus } from "@t3tools/shared/otelEnvironment";
+import type { ClientOs } from "@t3tools/contracts/baseSchemas";
 import {
-  type ClientOs,
-  ServerSettingsError,
+  TelemetryLockedError,
   type ServerSetTelemetryTierInput,
   type ServerTelemetryStatus,
-  TelemetryLockedError,
   type TelemetryPreference,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/server";
+import { ServerSettingsError } from "@t3tools/contracts/settings";
 import * as Clock from "effect/Clock";
 import * as Config from "effect/Config";
 import * as ConfigProvider from "effect/ConfigProvider";

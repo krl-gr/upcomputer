@@ -1,4 +1,4 @@
-import { OrchestratorMcpFailure } from "@t3tools/contracts";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
 import { htmlRenderMarkdown } from "@t3tools/shared/htmlRender";
 import * as Effect from "effect/Effect";
 

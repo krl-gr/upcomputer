@@ -1,10 +1,7 @@
-import {
-  type EnvironmentId,
-  type ProjectId,
-  type ScopedThreadRef,
-  type ThreadLinkedPullRequest,
-  type VcsStatusResult,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { VcsStatusResult } from "@t3tools/contracts/git";
+import type { ThreadLinkedPullRequest } from "@t3tools/contracts/threadPullRequest";
 import { errorToastDescription } from "~/components/errors/ErrorDetails";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import {

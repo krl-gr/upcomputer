@@ -1,4 +1,4 @@
-import type { DpopFailureReason } from "@t3tools/contracts";
+import type { DpopFailureReason } from "@t3tools/contracts/baseSchemas";
 import type { RelayEnvironmentStatusResponse, RelayProtectedError } from "@t3tools/contracts/relay";
 import * as Base64Url from "effect/encoding/Base64Url";
 import * as Option from "effect/Option";

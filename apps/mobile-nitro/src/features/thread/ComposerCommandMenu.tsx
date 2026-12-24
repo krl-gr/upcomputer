@@ -26,22 +26,22 @@ import {
   resolveProviderSkillsForCwd,
   resolveProviderSlashCommandsForCwd,
 } from "@t3tools/client-runtime/providerSkills";
+import { AuthFilesystemReadScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type {
+  ComposerContextRecord,
+  PullRequestContextMetadata,
+} from "@t3tools/contracts/composerContext";
+import type { EnvironmentMachineKind, ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ProjectSearchEntriesResult } from "@t3tools/contracts/project";
+import type { PullRequestListResult } from "@t3tools/contracts/pullRequest";
 import {
-  AuthFilesystemReadScope,
-  type ComposerContextRecord,
-  type EnvironmentId,
-  type EnvironmentMachineKind,
-  type ProjectId,
-  type ProjectSearchEntriesResult,
-  type PullRequestContextMetadata,
-  type PullRequestListResult,
   resolveEnvironmentMachineKind,
-  type ScopedThreadRef,
   type ServerProvider,
   type ServerProviderSkill,
   type ServerProviderSlashCommand,
-  type ThreadPullRequestLink,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/server";
+import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 import {
   composerPullRequestsFromLinks,
   filterComposerPullRequestMatches,
@@ -66,7 +66,8 @@ import {
   scoreQueryMatch,
 } from "@t3tools/shared/searchRanking";
 import { USAGE_LIMITS_COMMAND } from "@t3tools/shared/usageLimits";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { msg } from "gt-i18n";
 import { memo, useEffect, useState } from "react";
 import { Platform } from "nitro-ui-core";

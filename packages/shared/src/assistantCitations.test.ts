@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
-  ASSISTANT_CITATION_TASK_TITLE_LENGTH,
-  EnvironmentId,
-  MessageId,
-  ThreadId,
   type AssistantCitation,
+  ASSISTANT_CITATION_TASK_TITLE_LENGTH,
   type TaskOutputCitation,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/assistantCitations";
+import { EnvironmentId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   assistantCitationsToPlainText,
   collectAssistantCitations,
