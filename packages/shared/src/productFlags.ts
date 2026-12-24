@@ -51,6 +51,11 @@ export interface ProductFlags {
   readonly mcpApps: boolean;
   /** The notes on usage data, in onboarding and in Settings, with the privacy policy link. */
   readonly usageDataNotice: boolean;
+  /**
+   * Upstream's Off, Minimal and Full telemetry levels in Settings, General. Up.computer has one
+   * switch instead, "Share anonymous usage data" in Settings, About.
+   */
+  readonly telemetryLevels: boolean;
   /** Linking a T3 Chat account for more Connect tunnels: the account page and upgrade links. */
   readonly t3Chat: boolean;
   /** Triage an issue from the command palette; its playbook files reports upstream. */
@@ -97,6 +102,7 @@ export const UPSTREAM_PRODUCT_FLAGS: ProductFlags = Object.freeze({
   cliCommand: true,
   mcpApps: true,
   usageDataNotice: true,
+  telemetryLevels: true,
   t3Chat: true,
   triage: true,
   fleetTrackSwitch: true,
@@ -119,6 +125,7 @@ export const UPCOMPUTER_PRODUCT_FLAGS: ProductFlags = Object.freeze({
   cliCommand: true,
   mcpApps: true,
   usageDataNotice: true,
+  telemetryLevels: false,
   t3Chat: false,
   triage: false,
   fleetTrackSwitch: false,
@@ -346,6 +353,12 @@ const HIDDEN_PIECES: Readonly<Record<ProductFlag, HiddenPieces>> = {
     capabilities: [],
     keybindingCommands: [],
     settingsSearchIds: ["privacy-policy"],
+    rightPanelSurfaces: [],
+  },
+  telemetryLevels: {
+    capabilities: [],
+    keybindingCommands: [],
+    settingsSearchIds: ["telemetry"],
     rightPanelSurfaces: [],
   },
   t3Chat: {

@@ -105,7 +105,7 @@ import * as ServerSettings from "../src/serverSettings.ts";
 import * as SourceControlBuiltInDrivers from "../src/sourceControl/builtInDrivers.ts";
 import * as SourceControlProviderRegistry from "../src/sourceControl/SourceControlProviderRegistry.ts";
 import * as SourceControlRepositoryService from "../src/sourceControl/SourceControlRepositoryService.ts";
-import * as AnalyticsService from "../src/telemetry/AnalyticsService.ts";
+import { layerTestAnalytics } from "../testkit/AnalyticsFixtures.ts";
 import * as TerminalManager from "../src/terminal/Manager.ts";
 import * as TextGeneration from "../src/textGeneration/TextGeneration.ts";
 import * as UsageLimitSources from "../src/usage/UsageLimitSources.ts";
@@ -276,26 +276,7 @@ export function makeWireBenchmarkServicesLayer(input: WireBenchmarkServicesInput
     }),
     ResourceAttribution.layer,
     BackgroundNotices.layer,
-    Layer.succeed(
-      AnalyticsService.AnalyticsService,
-      AnalyticsService.AnalyticsService.of({
-        record: Effect.fn("wireBench.AnalyticsService.record")(() => Effect.succeed(false)),
-        recordMilestone: Effect.fn("wireBench.AnalyticsService.recordMilestone")(() => Effect.void),
-        flush: Effect.void,
-        recordOwners: Effect.fn("wireBench.AnalyticsService.recordOwners")(() => Effect.void),
-        sendNow: Effect.fn("wireBench.AnalyticsService.sendNow")(() => Effect.succeed(false)),
-        enabled: false,
-        preference: Effect.succeed({ enabled: false, lockedBy: null }),
-        setUserEnabled: Effect.fn("wireBench.AnalyticsService.setUserEnabled")(() =>
-          Effect.succeed({ enabled: false, lockedBy: null }),
-        ),
-        sessionId: undefined,
-        internalDevice: Effect.succeed(false),
-        setInternalDevice: Effect.fn("wireBench.AnalyticsService.setInternalDevice")(() =>
-          Effect.succeed(false),
-        ),
-      }),
-    ),
+    layerTestAnalytics,
     Layer.effect(
       ProviderRegistry.ProviderRegistry,
       Effect.map(ProviderRegistry.ProviderRegistry, (base) =>

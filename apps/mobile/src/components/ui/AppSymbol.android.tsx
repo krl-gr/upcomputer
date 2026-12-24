@@ -25,6 +25,7 @@ import IconArrowUp from "@tabler/icons-react-native/IconArrowUp";
 import IconArrowUpCircle from "@tabler/icons-react-native/IconArrowUpCircle";
 import IconArrowBarToDown from "@tabler/icons-react-native/IconArrowBarToDown";
 import IconArrowBarToUp from "@tabler/icons-react-native/IconArrowBarToUp";
+import IconArrowUpLeft from "@tabler/icons-react-native/IconArrowUpLeft";
 import IconArrowUpRight from "@tabler/icons-react-native/IconArrowUpRight";
 import IconArrowUpRightCircle from "@tabler/icons-react-native/IconArrowUpRightCircle";
 import IconArrowsLeftRight from "@tabler/icons-react-native/IconArrowsLeftRight";
@@ -195,6 +196,7 @@ const ANDROID_ICON_BY_SF_SYMBOL = {
   "arrow.up.circle": IconArrowUpCircle,
   "arrow.up.to.line": IconArrowBarToUp,
   "arrow.down.to.line": IconArrowBarToDown,
+  "arrow.up.left": IconArrowUpLeft,
   "arrow.up.left.and.arrow.down.right": IconArrowsDiagonal2,
   "arrow.down.right.and.arrow.up.left": IconArrowsMinimize,
   "arrow.up.right": IconArrowUpRight,
@@ -267,6 +269,7 @@ const ANDROID_ICON_BY_SF_SYMBOL = {
   laptopcomputer: IconDeviceLaptop,
   link: IconLink,
   checklist: IconListCheck,
+  lock: IconLock,
   "list.number": IconListNumbers,
   "list.bullet": IconList,
   "list.bullet.indent": IconListTree,

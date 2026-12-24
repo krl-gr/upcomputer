@@ -164,6 +164,7 @@ const { createRoot } = await import("react-dom/client");
 const { SidebarContent, SidebarGroup, SidebarProvider } = await import("../components/ui/sidebar");
 const { AppSidebarLayout } = await import("../components/AppSidebarLayout");
 const { SidebarChromeHeader } = await import("../components/sidebar/SidebarChrome");
+const { createSearchHighlight } = await import("../components/sidebar/SidebarSearchResults");
 const { SidebarThreadHeader } = await import("../components/sidebar/SidebarThreadHeader");
 const { ProductSidebarNavigation } = await import("../product/ProductSlots");
 const { SidebarProjectsSection } = await import("../sidebarProjects/SidebarProjectsSection");
@@ -261,10 +262,11 @@ function ThreadSidebarUnderTest() {
             searchInputRef={{ current: null }}
             searchQuery=""
             onSearchQueryChange={noop}
+            onSearchFocus={noop}
             onSearchKeyDown={noop}
             isSearching={false}
-            searchResultCount={0}
-            activeSearchResultIndex={0}
+            searchResultKeys={[]}
+            searchHighlight={createSearchHighlight()}
             onClearSearch={noop}
           />
           <ProductSidebarNavigation />
@@ -318,10 +320,11 @@ function SearchRowUnderTest() {
         searchInputRef={{ current: null }}
         searchQuery=""
         onSearchQueryChange={noop}
+        onSearchFocus={noop}
         onSearchKeyDown={noop}
         isSearching={false}
-        searchResultCount={0}
-        activeSearchResultIndex={0}
+        searchResultKeys={[]}
+        searchHighlight={createSearchHighlight()}
         onClearSearch={noop}
       />
     </SidebarProvider>

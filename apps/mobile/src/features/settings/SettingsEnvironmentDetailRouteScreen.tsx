@@ -1,5 +1,6 @@
 import { providerStatusText } from "@t3tools/client-runtime/provider-status-text";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
+import { isProviderCheckPending } from "@t3tools/client-runtime/state/provider-instance-display";
 import { serverUpdateFailureText } from "@t3tools/client-runtime/state/server";
 import { T, useGT, useMessages, Var } from "gt-react-native";
 import * as Dialog from "../../components/ui/Dialog";
@@ -402,11 +403,17 @@ function EnvironmentDetail({ environmentId }: { readonly environmentId: Environm
                               ? gt`${{
                                   version: provider.installed
                                     ? (provider.version ?? gt`Version unknown`)
-                                    : gt`Not installed`,
+                                    : provider.driver !== "acpRegistry" &&
+                                        isProviderCheckPending(provider)
+                                      ? gt`Checking…`
+                                      : gt`Not installed`,
                                 }} · Latest ${{ latest: provider.versionAdvisory.latestVersion }}`
                               : provider.installed
                                 ? (provider.version ?? gt`Version unknown`)
-                                : gt`Not installed`}
+                                : provider.driver !== "acpRegistry" &&
+                                    isProviderCheckPending(provider)
+                                  ? gt`Checking…`
+                                  : gt`Not installed`}
                           </Text>
                           {provider.updateState && provider.updateState.status !== "idle" ? (
                             <Text

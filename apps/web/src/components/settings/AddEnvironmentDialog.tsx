@@ -431,6 +431,7 @@ export function AddEnvironmentDialog({
             <T>Host</T>
           </span>
           <Input
+            dir="ltr"
             value={savedBackendHost}
             onChange={(event) => handleSavedBackendHostChange(event.target.value)}
             placeholder="backend.example.com"
@@ -443,6 +444,7 @@ export function AddEnvironmentDialog({
             <T>Pairing code</T>
           </span>
           <Input
+            data-broadcast-field
             value={savedBackendPairingCode}
             onChange={(event) => setSavedBackendPairingCode(event.target.value)}
             placeholder={gt`PAIRCODE`}

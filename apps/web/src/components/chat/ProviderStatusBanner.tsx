@@ -1,3 +1,4 @@
+import { isProviderCheckPending } from "@t3tools/client-runtime/state/provider-instance-display";
 import { providerStatusText } from "@t3tools/client-runtime/provider-status-text";
 import {
   AuthProvidersManageScope,
@@ -114,6 +115,7 @@ export function hasProviderSetup(status: ServerProvider): boolean {
  * installed, or sign in a signed-out one. Null for every other state, which keeps its usual banner.
  */
 export function welcomeSetupFor(status: ServerProvider): "install" | "signIn" | null {
+  if (isProviderCheckPending(status)) return null;
   if (!status.installed) return status.setup?.canInstall === true ? "install" : null;
   return status.auth.status === "unauthenticated" && status.setup?.canAuthenticate === true
     ? "signIn"

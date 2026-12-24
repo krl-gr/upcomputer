@@ -36,6 +36,7 @@ import { useComposerDraftStore } from "~/composerDraftStore";
 import { isElectron } from "~/env";
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
 import { useScratchProject } from "~/hooks/useScratchProject";
+import { readNewThreadProject } from "~/lib/newThreadProject";
 import { newProjectId } from "~/lib/utils";
 import { isProductFeatureShown } from "~/product/productFlags";
 import { readThreadShells, useProjects, waitForProject } from "~/state/entities";
@@ -313,10 +314,11 @@ export function NewThreadLinkView({ link }: { readonly link: NewThreadLink }) {
     setStarted(true);
     const pullRequestThread = localPullRequestThread ?? serverPullRequestThread ?? undefined;
     const repository = link.kind === "new" ? link.repository : link.pullRequest.repository;
-    const project =
+    const recentProject =
       repository === null
         ? undefined
         : findPromptLinkProjects(recentProjects(decisionThreads), repository)[0];
+    const project = recentProject && readNewThreadProject(recentProject);
     if (link.kind === "pull-request" && !isProductFeatureShown("pullRequests")) {
       setState({ status: "failed", message: gt`Up.computer does not open pull request links.` });
     } else if (pullRequestThread !== undefined) {

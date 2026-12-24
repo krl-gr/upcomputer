@@ -1,13 +1,15 @@
+import {
+  getProviderVersionLabel,
+  type ProviderStatusKey,
+} from "@t3tools/client-runtime/provider-status";
 import type {
   ServerProvider,
   ServerProviderVersionAdvisory,
   ServerProviderCompatibilityAdvisory,
 } from "@t3tools/contracts";
 import { mSource, msg } from "gt-react";
-import { providerStatusText } from "@t3tools/client-runtime/provider-status-text";
 
 import type { MessageResolver } from "../../i18n/messages";
-import { welcomeAgentState } from "../../onboarding/welcomePage.logic";
 import {
   hasOneClickUpdateProviderCandidate,
   isProviderUpdateCandidate,
@@ -37,137 +39,7 @@ export const PROVIDER_STATUS_STYLES = {
   warning: {
     dot: "bg-warning",
   },
-} as const;
-
-export type ProviderStatusKey = keyof typeof PROVIDER_STATUS_STYLES;
-
-/** The server names a custom endpoint in English; other auth labels are product or plan names. */
-export function providerAuthLabel(
-  auth: Pick<ServerProvider["auth"], "label" | "type">,
-  resolve: MessageResolver = mSource,
-): string | undefined {
-  if (auth.type === "customEndpoint") return resolve(msg("Custom API endpoint"));
-  // UpComputer: a bare type is an internal id ("opencode", "apiKey"), not words for people.
-  return auth.label;
-}
-
-// Antigravity's local health check verifies installation, not Google sign-in.
-// API-key and Agent Platform warnings still need attention.
-function isAntigravitySignInUnchecked(provider: ServerProvider): boolean {
-  return (
-    provider.driver === "antigravity" &&
-    provider.installed &&
-    provider.status === "warning" &&
-    provider.auth.status === "unknown" &&
-    (provider.auth.type === undefined ||
-      provider.auth.type === "oauth-personal" ||
-      provider.auth.type === "oauth-business")
-  );
-}
-
-/** Until a check reports, a provider is neither missing nor in need of attention. */
-export function getProviderStatusKey(
-  provider: ServerProvider | undefined,
-  enabled: boolean = provider?.enabled ?? true,
-): ProviderStatusKey {
-  if (!enabled || provider?.enabled === false) return "disabled";
-  // UpComputer: `statusPending` marks the placeholder published before the first check.
-  if (provider === undefined || provider.statusPending === true) return "checking";
-  if (isAntigravitySignInUnchecked(provider)) return "neutral";
-  if (!provider.installed) return "notInstalled";
-  return provider.status;
-}
-
-export function getProviderSummary(
-  provider: ServerProvider | undefined,
-  resolve: MessageResolver = mSource,
-) {
-  if (!provider) {
-    return {
-      headline: resolve(msg("Checking provider status")),
-      detail: resolve(
-        msg("Waiting for the server to report installation and authentication details."),
-      ),
-    };
-  }
-  const message = provider.message === undefined ? undefined : providerStatusText(provider.message);
-  if (!provider.enabled || provider.status === "disabled") {
-    return {
-      headline: resolve(msg({ context: "provider status" })`Disabled`),
-      detail:
-        message ??
-        resolve(msg("This provider is installed but disabled for new sessions in Up.computer.")),
-    };
-  }
-  // UpComputer: the placeholder before the first check says nothing about the provider yet.
-  if (provider.statusPending === true) {
-    return { headline: resolve(msg("Checking…")), detail: null };
-  }
-  if (welcomeAgentState(provider, null) === "checking") {
-    return {
-      headline: resolve(msg("Checking provider status")),
-      detail: message ?? null,
-    };
-  }
-  if (!provider.installed) {
-    return {
-      headline: resolve(msg({ context: "provider status, CLI is missing" })`Not installed`),
-      detail: message ?? resolve(msg("CLI not detected on PATH.")),
-    };
-  }
-  if (provider.auth.status === "unauthenticated") {
-    const authLabel = providerAuthLabel(provider.auth, resolve);
-    return {
-      headline: authLabel
-        ? resolve(msg`Not authenticated · ${{ method: authLabel }}`)
-        : resolve(msg("Not authenticated")),
-      detail: message ?? null,
-    };
-  }
-  if (isAntigravitySignInUnchecked(provider)) {
-    return {
-      headline: resolve(msg("Installed · Sign-in not checked")),
-      detail: message ?? null,
-    };
-  }
-  if (provider.status === "warning") {
-    return {
-      headline: resolve(msg("Needs attention")),
-      detail:
-        message ??
-        resolve(msg("The provider is installed, but the server could not fully verify it.")),
-    };
-  }
-  if (provider.status === "error") {
-    return {
-      headline: resolve(msg({ context: "provider status" })`Unavailable`),
-      detail: message ?? resolve(msg("The provider failed its startup checks.")),
-    };
-  }
-  if (provider.auth.status === "authenticated") {
-    const authLabel = providerAuthLabel(provider.auth, resolve);
-    return {
-      headline: authLabel
-        ? resolve(msg`Authenticated · ${{ method: authLabel }}`)
-        : resolve(msg("Authenticated")),
-      detail: message ?? null,
-    };
-  }
-  return {
-    headline: resolve(msg({ context: "provider status" })`Available`),
-    detail: message ?? null,
-  };
-}
-
-export function getProviderVersionLabel(version: string | null | undefined) {
-  if (!version) return null;
-  const antigravity = /^agy_acp_server_(\d{4})(\d{2})(\d{2})_\d+(?:_(\w+))?$/.exec(version);
-  if (antigravity) {
-    const [, year, month, day, candidate] = antigravity;
-    return `${year}-${month}-${day}${candidate ? ` ${candidate}` : ""}`;
-  }
-  return /^\d/.test(version) ? `v${version}` : version;
-}
+} as const satisfies Record<ProviderStatusKey, { readonly dot: string }>;
 
 const COMPATIBILITY_TITLES = {
   graceful: msg("Limited support"),

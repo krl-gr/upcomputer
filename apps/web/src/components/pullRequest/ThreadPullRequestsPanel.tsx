@@ -56,7 +56,6 @@ import {
 } from "~/state/pullRequests";
 import { usePullRequestIntentPrefetch } from "./usePullRequestIntentPrefetch";
 import { cn } from "~/lib/utils";
-import { useShortcutModifierState } from "~/shortcutModifierState";
 import { useProjects, useServerConfigs, useQuietThreadShell } from "~/state/entities";
 import { PullRequestChangeBreakdownStat } from "./PullRequestChangeBreakdownStat";
 import { PullRequestsUnavailableState } from "./PullRequestsUnavailableState";
@@ -86,7 +85,11 @@ import {
 } from "./pullRequestPresentation";
 import { PullRequestGlyph } from "./pullRequestIcons";
 import { linkedPullRequestRowDetails, pullRequestQuickActions } from "./pullRequestList.logic";
-import { PullRequestSpeedActions, PullRequestSpeedModeContext } from "./PullRequestSpeedActions";
+import {
+  PullRequestSpeedActions,
+  PullRequestSpeedModeContext,
+  usePullRequestSpeedMode,
+} from "./PullRequestSpeedActions";
 
 import { changeRequestTermKind } from "./changeRequestTerm";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -340,14 +343,27 @@ function LinkRowImpl({
                   label={
                     stack.kind === "native"
                       ? gt`${{ host: sourceControlClients.hostLabelForChangeRequestUrl(link.url) }} stack of ${{ size: stack.size }}: merging a layer lands the ones below it.`
-                      : gt`${{ size: stack.size }} ${select(
-                          { terms: changeRequestTermKind(linkHost.changeRequest) },
+                      : gt`${plural(
+                          { count: stack.size },
                           {
-                            mr: "merge requests",
-                            cr: "change requests",
-                            other: "pull requests",
+                            one: part`${{ count: stack.size }} ${select(
+                              { terms: changeRequestTermKind(linkHost.changeRequest) },
+                              {
+                                mr: "merge requests",
+                                cr: "change requests",
+                                other: "pull requests",
+                              },
+                            )} chained by base branch.`,
+                            other: part`${{ count: stack.size }} ${select(
+                              { terms: changeRequestTermKind(linkHost.changeRequest) },
+                              {
+                                mr: "merge requests",
+                                cr: "change requests",
+                                other: "pull requests",
+                              },
+                            )} chained by base branch.`,
                           },
-                        )} chained by base branch.`
+                        )}`
                   }
                 >
                   <PullRequestGlyph.stack aria-hidden className="size-3" />
@@ -560,9 +576,7 @@ function EnabledThreadPullRequestsPanel({ threadRef }: { threadRef: ScopedThread
         <MiddleTruncate value={sharedRepository} />
       </span>
     );
-  const modifiers = useShortcutModifierState(true);
-  const speedMode =
-    modifiers.shiftKey && !modifiers.metaKey && !modifiers.ctrlKey && !modifiers.altKey;
+  const speedMode = usePullRequestSpeedMode();
   const openLinkDialog = () => openLinkPullRequestDialog(threadRef);
   const unlink = useAtomCommand(threadEnvironment.unlinkPullRequest, {
     failureToast: gt`Couldn't unlink the pull request`,

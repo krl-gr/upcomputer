@@ -17,12 +17,12 @@ const NativeSidebarTabBar = requireNativeView<
   ViewProps & {
     tabs: readonly string[];
     selectedTab: string;
+    tabLabels: Readonly<Record<string, string>>;
     selectedColor: string;
     appearance: string;
     showsCompose: boolean;
     composeLabel: string;
     compact?: boolean;
-    itemLabels?: Readonly<Record<string, string>>;
     itemSymbols?: Readonly<Record<string, string>>;
     badgedTabs?: readonly string[];
     onSelectionChange: (event: NativeSyntheticEvent<{ tab: string }>) => void;
@@ -32,7 +32,7 @@ const NativeSidebarTabBar = requireNativeView<
 
 /**
  * The workspace tab bar wherever it's drawn. A sidebar column hosts it so it slides with the
- * column; over a page the window hosts it at the column's width, so both draw the same bar.
+ * column. A page uses that same width, or the whole window when the split is collapsed.
  */
 export function WorkspaceTabDock(props: { readonly placement: "column" | "window" }) {
   const workspace = useWorkspaceTabs()!;
@@ -46,17 +46,15 @@ export function WorkspaceTabDock(props: { readonly placement: "column" | "window
   const { colors, colorScheme } = useControlTheme();
   // Up.computer's bar has no compose button, so floating tabs keep no room for one.
   const compact = useFloatingWorkspaceTabs();
-  const items = useBottomBarItems(tabs);
+  const { itemLabels: tabLabels, ...items } = useBottomBarItems(tabs);
   const width =
     props.placement === "column"
       ? undefined
-      : deviceType === "pad" && compact
-        ? Math.min(280, windowWidth)
-        : layout.usesSplitView
-          ? nativeSidebarColumnWidth(layout)
-          : windowWidth;
+      : layout.usesSplitView
+        ? nativeSidebarColumnWidth(layout)
+        : windowWidth;
   // UIKit loses accessible names when updating nil-titled items in place.
-  const tabBarKey = tabs.join(":");
+  const tabBarKey = tabs.map((tab) => `${tab}=${tabLabels[tab]}`).join(":");
   return (
     <View
       pointerEvents="box-none"
@@ -77,6 +75,7 @@ export function WorkspaceTabDock(props: { readonly placement: "column" | "window
           workspace.settingsOpen,
           hidden,
         )}
+        tabLabels={tabLabels}
         selectedColor={colors["--color-foreground"]}
         appearance={colorScheme}
         showsCompose={false}

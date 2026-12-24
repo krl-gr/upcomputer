@@ -4,7 +4,7 @@ Up.computer clients and servers can run on different machines and must share a c
 
 ## Update everything at once
 
-The desktop app and servers running as an Up.computer background service download updates for their current track in advance. Preparing an update leaves the app and server running. Choose when to install it, since restarting can interrupt work. Nightly builds can download several times a day.
+On a machine that is always on (up about 22 hours a day for two of the last three days), the desktop app and the T3 Code background service download updates for their current track in advance. On other machines, such as laptops and new installs, updates download when you choose to update. Preparing an update leaves the app and server running. Choose when to install it, since restarting can interrupt work. Nightly builds can download several times a day. The desktop app also waits for you when Windows or NetworkManager marks the connection as metered.
 
 Choose **Update everything** under Updates in the sidebar's bell (web or desktop) to update outdated providers, behind servers, and the desktop app in one step.
 
@@ -61,4 +61,8 @@ Turn on **Automatically update provider CLIs** in **Settings → Providers → A
 
 - **Version mismatch**: Update whichever side (app or server) the connection notice names.
 - **Failed update**: Retry once; confirm you updated the host machine (not just the client) and that only one server owns the Up.computer home directory.
+- **Update refused: run the command from the refusal on the server machine**: A background service last started by an older version may roll an update back when its database upgrade takes long. After an earlier timeout, or with a large database, the server refuses the update from the app and keeps running. Update on the host once instead, in a terminal outside Up.computer, since stopping the service closes Up.computer's terminals. It has no time limit but makes no backup, and the server is down until the upgrade ends. On Linux:
+  1. Stop the service: `systemctl --user stop t3code`.
+  2. Copy the database file that the message names, with any `-wal` and `-shm` files beside it. For the default home folder: `mkdir -m 700 ~/upcomputer-backup && cp ~/.upcomputer/userdata/statev2.sqlite* ~/upcomputer-backup/`.
+  3. Run the command from the message (`up update --yes --base-dir <home folder>`). It returns right away and the service finishes the upgrade; follow "Upgrading database (N of M)" in `userdata/logs/boot-service.log` in that home folder. If the upgrade is interrupted, finished steps are kept and only the interrupted one starts over. Later updates can run from the app again, however long the database upgrade takes.
 - **Desktop won't start?** If the recovery window reports an incompatible migration history, use the build that last wrote to the database or install a compatible update. Select **Update** if available or **Copy details** for a bug report.

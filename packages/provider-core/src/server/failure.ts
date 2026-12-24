@@ -1,4 +1,4 @@
-import { graphemeSegmenter } from "./graphemes.ts";
+import { graphemePrefix } from "@t3tools/shared/graphemes";
 
 import {
   GoogleAccountVerificationUrl,
@@ -220,9 +220,22 @@ function rawText(record: Record<string, unknown>): string | undefined {
   return undefined;
 }
 
+const PROCESS_EXITED = "process_exited";
+
+/**
+ * Failure codes of a provider process that ended by itself. The Claude SDK names the first two;
+ * `describeCause` gives the last to an ACP or Codex process exit that has no code.
+ */
+export const PROVIDER_PROCESS_EXIT_CODES: ReadonlySet<string> = new Set([
+  "process_killed_by_signal",
+  "process_exited_nonzero",
+  PROCESS_EXITED,
+]);
+
 function describeCause(cause: unknown, provider: string): DescribedCause | undefined {
   const seen = new Set<unknown>();
   let wrapper: CauseWrapper | undefined;
+  let processExited = false;
   let reason: string | undefined;
   const raw: Array<string> = [];
   for (let depth = 0; depth < 16 && cause != null && !seen.has(cause); depth++) {
@@ -265,6 +278,7 @@ function describeCause(cause: unknown, provider: string): DescribedCause | undef
         case "ClaudeCodeStartupExitError":
         case "ClaudeConversationNotFoundError":
         case "CursorModelUnavailableError":
+        case "CursorSandboxUnavailableError":
         case "CodexGoalObjectiveTooLongError":
         case "CodexAppServerUnresponsiveError":
         case "CodexAppServerRetiredError":
@@ -351,11 +365,12 @@ function describeCause(cause: unknown, provider: string): DescribedCause | undef
         }
         case "AcpProcessExitedError":
         case "CodexAppServerProcessExitedError": {
+          processExited = true;
           // Only the EPERM refusal is recognized in the output; the output stays in the detail.
           if (PERMISSION_DENIED_OUTPUT.test(stringField(record, "stderr") ?? "")) {
             return {
               message: `${provider} stopped. ${providerProcessExitGuidance(record.stderr)}`,
-              code: wrapper === "open_session" ? ProviderFailureCode.sessionOpen : undefined,
+              code: wrapper === "open_session" ? ProviderFailureCode.sessionOpen : PROCESS_EXITED,
               retryable: undefined,
               detail: rawText(record),
               known: true,
@@ -375,6 +390,26 @@ function describeCause(cause: unknown, provider: string): DescribedCause | undef
               detail: undefined,
               known: true,
             };
+          }
+          if (
+            record.code === -32603 &&
+            (record.method === "session/new" ||
+              record.method === "session/load" ||
+              record.method === "session/resume" ||
+              record.method === "session/fork")
+          ) {
+            // The server name and diagnostic can contain private configuration.
+            // Recognize the failure without echoing either into the thread.
+            const details = stringField(record.data, "details");
+            if (details && /^MCP .+ initialize failed:/u.test(details)) {
+              return {
+                message: `${provider} couldn't start one of its MCP servers. Check ${midSentence(provider)}'s MCP server settings, then send the message again.`,
+                code: wrapper === "open_session" ? ProviderFailureCode.sessionOpen : undefined,
+                retryable: undefined,
+                detail: undefined,
+                known: true,
+              };
+            }
           }
           const text = rawText(record);
           if (text !== undefined) raw.push(text);
@@ -491,7 +526,7 @@ function describeCause(cause: unknown, provider: string): DescribedCause | undef
         return detail === undefined ? undefined : unexplained(provider, detail);
       return {
         message: `${provider} stopped before finishing: ${plain}. Send the message again; if it keeps happening, check ${midSentence(provider)} in Settings.`,
-        code: undefined,
+        code: processExited ? PROCESS_EXITED : undefined,
         retryable: undefined,
         detail,
       };
@@ -522,7 +557,7 @@ export function knownProviderFailureMessage(
 
 function stringField(
   value: unknown,
-  key: "message" | "code" | "cwd" | "instanceId" | "stderr",
+  key: "message" | "code" | "cwd" | "instanceId" | "stderr" | "details",
 ): string | undefined {
   if (typeof value !== "object" || value === null) return undefined;
   try {
@@ -584,13 +619,7 @@ function redactProviderFailureText(value: string): string {
 function boundedText(value: string, maxLength: number): string {
   const redacted = redactProviderFailureText(value);
   if (redacted.length <= maxLength) return redacted;
-  const limit = Math.max(0, maxLength - 1);
-  let prefix = "";
-  for (const { segment } of graphemeSegmenter().segment(redacted)) {
-    if (prefix.length + segment.length > limit) break;
-    prefix += segment;
-  }
-  return `${prefix}…`;
+  return `${graphemePrefix(redacted, maxLength - 1)}…`;
 }
 
 const decodeVerificationUrl = Schema.decodeUnknownOption(GoogleAccountVerificationUrl);

@@ -325,7 +325,7 @@ function followHandedOffServers(
   setUpdateEverythingRun(() => ({
     ...(trackSwitch ? { trackSwitch: true } : {}),
     localVersion: null,
-    phase: "servers",
+    phase: "updating",
     restartAt: null,
     machines: servers.map((server) => ({
       environmentId: server.environmentId,

@@ -142,7 +142,9 @@ function decodedRelayClientError(
     const traceId = "traceId" in cause ? cause.traceId : undefined;
     const detail =
       (failed &&
-        (link ? environmentLinkFailureDetail(failed, link) : relayRequestFailureDetail(failed))) ??
+        (link
+          ? environmentLinkFailureDetail(failed, link, m)
+          : relayRequestFailureDetail(failed, m))) ??
       cause.message;
     return new CloudEnvironmentLinkError({
       message: detail ? m(msg`${{ message }}: ${{ detail }}`) : message,

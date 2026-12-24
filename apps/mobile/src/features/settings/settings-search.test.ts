@@ -52,6 +52,7 @@ describe("filterSettingsSections", () => {
     { query: "haptics", expected: [["Interface", ["Chat"]]] },
     { query: "subagents", expected: [["Interface", ["Chat"]]] },
     { query: "device preview", expected: [["Interface", ["Chat"]]] },
+    { query: "opening threads", expected: [["Interface", ["Chat"]]] },
     { query: "read aloud", expected: [["Interface", ["Voice"]]] },
     {
       query: "server settings",

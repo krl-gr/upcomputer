@@ -14,13 +14,12 @@ export function relayFailureReason(cause: unknown, m: M): string | null {
         return m(msg("Could not reach UpComputer Connect. Check your network."));
       if (current.relayError) {
         return current.relayError._tag === "RelayInternalError"
-          ? m(msg("UpComputer Connect is unavailable. Try again."))
-          : relayRequestFailureDetail(current);
+          ? m(msg("T3 Connect is unavailable. Try again."))
+          : relayRequestFailureDetail(current, m);
       }
-      if (current.status === 504) return m(msg("UpComputer Connect timed out. Try again."));
-      if ((current.status ?? 0) >= 500)
-        return m(msg("UpComputer Connect is unavailable. Try again."));
-      return relayRequestFailureDetail(current);
+      if (current.status === 504) return m(msg("T3 Connect timed out. Try again."));
+      if ((current.status ?? 0) >= 500) return m(msg("T3 Connect is unavailable. Try again."));
+      return relayRequestFailureDetail(current, m);
     }
     current = current.cause;
   }

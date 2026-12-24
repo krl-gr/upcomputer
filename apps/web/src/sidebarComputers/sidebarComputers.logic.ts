@@ -76,11 +76,11 @@ export function filterIdsToComputerScope(
   return scope === null ? ids : ids.filter((id) => scope.has(id));
 }
 
-export function filterMapToComputerScope<V>(
-  map: ReadonlyMap<EnvironmentId, V>,
+export function filterSetToComputerScope(
+  ids: ReadonlySet<EnvironmentId>,
   scope: ReadonlySet<EnvironmentId> | null,
-): ReadonlyMap<EnvironmentId, V> {
-  return scope === null ? map : new Map([...map].filter(([id]) => scope.has(id)));
+): ReadonlySet<EnvironmentId> {
+  return scope === null ? ids : new Set([...ids].filter((id) => scope.has(id)));
 }
 
 /**

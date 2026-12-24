@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { RightPanelTabs } from "../components/RightPanelTabs";
+import { createSearchHighlight } from "../components/sidebar/SidebarSearchResults";
 import { SidebarThreadHeader } from "../components/sidebar/SidebarThreadHeader";
 import { SidebarProvider } from "../components/ui/sidebar";
 import { OwnerWindowContext } from "../lib/ownerWindow";
@@ -331,10 +332,11 @@ function renderSidebarHeader() {
         searchInputRef={{ current: null }}
         searchQuery=""
         onSearchQueryChange={() => undefined}
+        onSearchFocus={() => undefined}
         onSearchKeyDown={() => undefined}
         isSearching={false}
-        searchResultCount={0}
-        activeSearchResultIndex={0}
+        searchResultKeys={[]}
+        searchHighlight={createSearchHighlight()}
         onClearSearch={() => undefined}
       />
     </SidebarProvider>,

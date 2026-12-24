@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 
+import { providerAuthLabel } from "@t3tools/client-runtime/provider-status";
 import type { ServerProvider } from "@t3tools/contracts";
 
 import {
-  providerAuthLabel,
   providerCompatibilityRowHint,
   providerRowCanUpdateAll,
 } from "./providerStatus";

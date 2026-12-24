@@ -34,7 +34,15 @@ export function SettingsScreen(props: SettingsScreenProps) {
 function SettingsScreenView(
   props: Pick<
     AppBarProps,
-    "title" | "actions" | "refresh" | "trailing" | "search" | "menus" | "guardBack" | "onClose"
+    | "title"
+    | "actions"
+    | "refresh"
+    | "trailing"
+    | "search"
+    | "menus"
+    | "guardBack"
+    | "onClose"
+    | "confirm"
   > & {
     readonly children: ReactNode;
     readonly workspaceRoot?: boolean;
@@ -75,13 +83,16 @@ function SettingsScreenView(
             onBack={workspaceRoot ? backToMore : back}
             guardBack={props.guardBack}
             onClose={props.onClose}
+            confirm={props.confirm}
             hideBottomBorder
           />
         }
       >
         <ScreenScrollViewBottomInset value={deviceType === "pad" || compactTabs ? 80 : 0}>
           <ScreenScrollViewSurface value={surfaceClassName}>
-            <SettingsScreenContent>{props.children}</SettingsScreenContent>
+            <SettingsScreenContent avoidsKeyboard={Boolean(props.search)}>
+              {props.children}
+            </SettingsScreenContent>
           </ScreenScrollViewSurface>
         </ScreenScrollViewBottomInset>
       </FloatingTopBar>
