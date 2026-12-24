@@ -21,6 +21,7 @@ import type {
 import {
   DEFAULT_TASK_STATUS,
   type TaskAgentRunTriggerStatus,
+  type TaskAgentUpsertInput,
   type TaskWorkflowVersion,
 } from "@t3tools/tasks-contracts/v1";
 
@@ -120,7 +121,10 @@ type AgentViewMode =
 interface AgentFormState {
   readonly name: string;
   readonly projectKey: string;
-  /** The linked computer its runs work on; null is the one with the worker. */
+  /**
+   * The linked computer a new worker's runs work on; null is the one with the worker.
+   * An existing worker's is read from the worker, and saved only by its own row.
+   */
   readonly runOn: EnvironmentId | null;
   readonly enabled: boolean;
   readonly startStatuses: string;
@@ -589,7 +593,7 @@ export function AgentsView(props: AgentsViewProps) {
   ]);
 
   const save = useCallback(
-    async (draft: AgentFormState = form) => {
+    async (draft: AgentFormState = form, change: Pick<TaskAgentUpsertInput, "runOn"> = {}) => {
       const creating = !editingAgent;
       if (creating && createInFlightRef.current) return;
       const name = draft.name.trim();
@@ -652,7 +656,8 @@ export function AgentsView(props: AgentsViewProps) {
           await client.agents.upsert({
             ...(editingAgent ? { id: editingAgent.id } : {}),
             projectId: target.id,
-            runOn: draft.runOn,
+            // Left out, the server keeps the stored computer: this page's copy can be older.
+            ...(editingAgent ? change : { runOn: draft.runOn }),
             name,
             enabled: draft.enabled,
             startStatuses: splitListInput(draft.startStatuses),
@@ -980,9 +985,9 @@ export function AgentsView(props: AgentsViewProps) {
                   </DetailSidebarRow>
                   <WorkerRunsOnRow
                     environmentId={editingAgent.environmentId}
-                    runOn={form.runOn}
+                    runOn={editingAgent.runOn}
                     editable={canEditAgent}
-                    onChange={(runOn) => commitForm({ ...form, runOn })}
+                    onChange={(runOn) => void save(form, { runOn })}
                   />
                   <DetailSidebarRow label={gt`Model`}>
                     {canEditAgent && baseModelSelection ? (

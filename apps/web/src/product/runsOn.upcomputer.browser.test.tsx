@@ -6,7 +6,7 @@ import {
   type TasksViewProps,
 } from "@t3tools/tasks-web";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { page } from "vite-plus/test/browser";
+import { page, userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
 import { render } from "../../test/render";
@@ -246,5 +246,17 @@ describe("the computer in a worker's settings", () => {
     await expect
       .poll(() => upsert.mock.calls)
       .toEqual([[expect.objectContaining({ id: WORKER.id, runOn: null })]]);
+  });
+
+  it("is left out of other edits, so they cannot undo a move made elsewhere", async () => {
+    const upsert = vi.fn(async () => WORKER);
+    await using screen = await workerPage(WORKER, upsert);
+    const name = screen.getByRole("textbox", { name: "Worker name" });
+    await name.fill("Phone checks");
+    await userEvent.keyboard("{Enter}");
+    await expect
+      .poll(() => upsert.mock.calls)
+      .toEqual([[expect.objectContaining({ id: WORKER.id, name: "Phone checks" })]]);
+    expect(upsert.mock.calls.flat()[0]).not.toHaveProperty("runOn");
   });
 });
