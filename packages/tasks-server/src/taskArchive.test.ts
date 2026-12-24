@@ -34,6 +34,7 @@ import {
   ThreadManagementService,
 } from "../../../apps/server/src/extensionApi.ts";
 import * as ServerSettings from "../../../apps/server/src/serverSettings.ts";
+import { RemoteTaskAgentRuns } from "./agents/RemoteTaskAgentRuns.ts";
 import { makeTaskAgentResultConsumer } from "./agents/TaskAgentResultFinalization.ts";
 import {
   TaskAgentService,
@@ -129,6 +130,7 @@ function harness() {
         storage,
         Layer.succeed(TaskToolContextResolver, resolver),
         Layer.succeed(TaskAgentService, agents),
+        Layer.succeed(RemoteTaskAgentRuns, {} as never),
         Layer.succeed(ThreadManagementService, {} as never),
         Layer.succeed(InboxProject, {} as never),
         Layer.succeed(TaskScheduleService, {} as never),
@@ -245,6 +247,8 @@ it.effect("archive modes filter search, pages, status facets and counters", () =
         completedAt: timestamp,
         triggerRunId: null,
         continuesRunId: null,
+        remoteEnvironmentId: null,
+        remoteThreadId: null,
       });
     yield* repository.setArchived({ ids: [TaskId.make("hidden")], archived: true, actor: person });
 
@@ -413,6 +417,8 @@ it.effect("every real status change records one event with its actor, from each 
       completedAt: null,
       triggerRunId: null,
       continuesRunId: null,
+      remoteEnvironmentId: null,
+      remoteThreadId: null,
     });
     yield* call(
       "task_update",
@@ -433,6 +439,8 @@ it.effect("every real status change records one event with its actor, from each 
       completedAt: null,
       triggerRunId: null,
       continuesRunId: null,
+      remoteEnvironmentId: null,
+      remoteThreadId: null,
     });
     const consume = makeTaskAgentResultConsumer({
       repository,
@@ -485,6 +493,8 @@ it.effect("a result never overwrites the status its run set", () => {
       completedAt: null,
       triggerRunId: null,
       continuesRunId: null,
+      remoteEnvironmentId: null,
+      remoteThreadId: null,
     });
     // The reviewer approves with task_update, then reports a lowercase status,
     // and then an unrelated one: the status it set stays.
@@ -525,6 +535,8 @@ it.effect("a result that respells the current status changes nothing", () => {
       completedAt: null,
       triggerRunId: null,
       continuesRunId: null,
+      remoteEnvironmentId: null,
+      remoteThreadId: null,
     });
     yield* makeTaskAgentResultConsumer({ repository, scheduleTaskChanged: () => Effect.void })({
       threadId: runThread,
@@ -554,6 +566,8 @@ it.effect("a result that keeps the status records no status event", () => {
       completedAt: null,
       triggerRunId: null,
       continuesRunId: null,
+      remoteEnvironmentId: null,
+      remoteThreadId: null,
     });
     yield* makeTaskAgentResultConsumer({ repository, scheduleTaskChanged: () => Effect.void })({
       threadId: runThread,
@@ -576,6 +590,7 @@ const agent = (id: string, startTag: string, runtimeMode: "approval-required" | 
   createdAt: timestamp,
   updatedAt: timestamp,
   archivedAt: null,
+  runOn: null,
 });
 
 it.effect("an agent cannot unarchive a task to start an agent broader than itself", () => {
@@ -691,6 +706,8 @@ it.effect("a status change through create records the person or agent that made 
       completedAt: null,
       triggerRunId: null,
       continuesRunId: null,
+      remoteEnvironmentId: null,
+      remoteThreadId: null,
     });
     yield* create("In Progress", { ...chat, threadId: runThread });
 

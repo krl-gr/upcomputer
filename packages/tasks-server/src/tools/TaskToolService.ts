@@ -91,6 +91,7 @@ import {
   startsForTask,
   TaskAgentService,
 } from "../agents/TaskAgentService.ts";
+import { RemoteTaskAgentRuns } from "../agents/RemoteTaskAgentRuns.ts";
 import { parseAutomationCron } from "../automations/automationSchedule.ts";
 import { automationToolWriteRefusal } from "../automations/automationToolPolicy.ts";
 import { normalizeAutomationTemplate } from "../automations/automationWrites.ts";
@@ -555,6 +556,7 @@ const make = Effect.gen(function* () {
   const schedule = yield* TaskScheduleService;
   const bots = yield* BotService;
   const instructionUpdates = yield* InstructionUpdatesService;
+  const remoteRuns = yield* RemoteTaskAgentRuns;
   const crypto = yield* SecureRandom.SecureRandom;
   const recordFirstUse = yield* makeFirstUseRecorder;
   const now = Effect.map(DateTime.now, DateTime.formatIso);
@@ -638,6 +640,33 @@ const make = Effect.gen(function* () {
         : `Task-agent run '${run.value.id}' cannot change the shared task instructions: they apply to every agent, and a run may be acting on untrusted content. This also applies after the run ended. Put the suggested change in your task output instead. A person can allow this agent by adding '${name}' to its tools. This guards against accidental or injected writes; it is not a security boundary.`,
     };
   });
+
+  /**
+   * Why a worker cannot be saved with this computer or note; null when it can. The note goes
+   * to every worker that runs there, so writing it needs what the shared instructions need.
+   */
+  const runOnRefusal = Effect.fn("TaskToolService.runOnRefusal")(function* (
+    name: string,
+    context: TaskToolInvocationContext,
+    input: Pick<AgentUpdateInput, "runOn" | "machineNote">,
+    runOn: TaskAgent["runOn"],
+  ) {
+    if (input.runOn && Option.isNone(yield* remoteRuns.computerName(input.runOn)))
+      return `This computer is not linked to '${input.runOn}'. t3_environment_links lists the linked ones; null runs the agent on this computer.`;
+    if (input.machineNote === undefined) return null;
+    if (runOn === null)
+      return "machineNote belongs to a linked computer, and this agent runs on this one. Pass runOn with it.";
+    return (yield* instructionsWriteAccess(name, context)).refusal;
+  });
+  const saveMachineNote = (runOn: TaskAgent["runOn"], note: string | undefined) =>
+    runOn === null || note === undefined
+      ? Effect.void
+      : Effect.flatMap(now, (at) => repository.setMachineNote({ environmentId: runOn, note, at }));
+  /** The note a reply about an agent carries: that of the computer it runs on. */
+  const machineNoteOf = (runOn: TaskAgent["runOn"]) =>
+    runOn === null
+      ? Effect.succeed({})
+      : repository.getMachineNote(runOn).pipe(Effect.map((machineNote) => ({ machineNote })));
 
   /**
    * The project an instructions tool targets: null for the global texts. A
@@ -1217,7 +1246,10 @@ const make = Effect.gen(function* () {
               isError: true,
               text: `Agent '${input.id}' is archived. Pass includeArchived: true to read it.`,
             };
-          return { isError: false, text: json({ agent: agent.value }) };
+          return {
+            isError: false,
+            text: json({ agent: agent.value, ...(yield* machineNoteOf(agent.value.runOn)) }),
+          };
         }
         case "agent_search": {
           return {
@@ -1283,7 +1315,10 @@ const make = Effect.gen(function* () {
             createdAt: timestamp,
             updatedAt: timestamp,
             archivedAt: null,
+            runOn: input.runOn ?? null,
           };
+          const placeRefusal = yield* runOnRefusal("agent_create", context, input, agent.runOn);
+          if (placeRefusal !== null) return { isError: true, text: placeRefusal };
           if (isDryRun)
             return {
               isError: false,
@@ -1298,6 +1333,7 @@ const make = Effect.gen(function* () {
             ? runStartRefusal(context, agentRunModes(agent.config), "Creating an enabled agent")
             : null;
           if (createRefusal !== null) return { isError: true, text: createRefusal };
+          yield* saveMachineNote(agent.runOn, input.machineNote);
           const saved = yield* repository.upsertAgent(agent);
           yield* taskAgents.scheduleAgentChanged({ agent: saved, reason: "upserted" });
           yield* recordFirstUse("app.first_agent_created", { via: "agent" });
@@ -1321,6 +1357,11 @@ const make = Effect.gen(function* () {
             const writeRefusal = yield* botWriteAccess("agent_update", context);
             if (writeRefusal !== null) return { isError: true, text: writeRefusal };
           }
+          if (existingBot !== undefined && input.runOn)
+            return {
+              isError: true,
+              text: `Agent '${input.id}' is the bot ${existingBot.agent.name}. Bots work on this computer only.`,
+            };
           const { startTags } = existing.value;
           if (input.archived === true && existingBot !== undefined)
             return {
@@ -1405,7 +1446,10 @@ const make = Effect.gen(function* () {
               : {}),
             updatedAt: timestamp,
             archivedAt: nextAgentArchivedAt(existing.value.archivedAt, input.archived, timestamp),
+            ...(input.runOn !== undefined ? { runOn: input.runOn } : {}),
           };
+          const placeRefusal = yield* runOnRefusal("agent_update", context, input, agent.runOn);
+          if (placeRefusal !== null) return { isError: true, text: placeRefusal };
           if (isDryRun)
             return {
               isError: false,
@@ -1427,6 +1471,7 @@ const make = Effect.gen(function* () {
                 ? runStartRefusal(context, agentRunModes(agent.config), "Changing an enabled agent")
                 : null;
           if (updateRefusal !== null) return { isError: true, text: updateRefusal };
+          yield* saveMachineNote(agent.runOn, input.machineNote);
           const saved = yield* repository.upsertAgent(agent);
           yield* taskAgents.scheduleAgentChanged({ agent: saved, reason: "upserted" });
           if (saved.name !== existing.value.name) yield* bots.nameChat(saved.id);
@@ -1643,6 +1688,17 @@ const make = Effect.gen(function* () {
                 input.runId !== undefined
                   ? `Agent run '${input.runId}' was not found.`
                   : `Thread '${input.threadId}' does not belong to a task-agent run.`,
+            };
+          if (run.value.remoteEnvironmentId !== null)
+            return {
+              isError: true,
+              text: json({
+                error:
+                  run.value.remoteThreadId === null
+                    ? "This run works on a linked computer that has not confirmed its start yet."
+                    : "This run works on a linked computer. Read its chat with t3_thread_read: environmentId and threadId are the run's remoteEnvironmentId and remoteThreadId.",
+                run: run.value,
+              }),
             };
           const thread = yield* threads
             .getThreadRecords(run.value.threadId, ["messages", "turnItems", "runs"])

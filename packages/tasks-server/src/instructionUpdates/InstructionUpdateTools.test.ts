@@ -20,6 +20,7 @@ import {
   ThreadManagementService,
 } from "../../../../apps/server/src/extensionApi.ts";
 import * as ServerSettings from "../../../../apps/server/src/serverSettings.ts";
+import { RemoteTaskAgentRuns } from "../agents/RemoteTaskAgentRuns.ts";
 import { TaskAgentService } from "../agents/TaskAgentService.ts";
 import { BotService } from "../bots/BotService.ts";
 import { TaskToolContextResolver } from "../context/TaskToolContextResolver.ts";
@@ -54,6 +55,7 @@ const layer = TaskToolServiceLive.pipe(
     Layer.mergeAll(
       Layer.succeed(TaskToolContextResolver, {} as never),
       Layer.succeed(TaskAgentService, { scheduleAgentChanged: () => Effect.void } as never),
+      Layer.succeed(RemoteTaskAgentRuns, {} as never),
       Layer.succeed(ThreadManagementService, {} as never),
       Layer.succeed(TaskScheduleService, {} as never),
       Layer.succeed(BotService, {
@@ -142,6 +144,7 @@ const existingInstall = Effect.gen(function* () {
     createdAt: timestamp,
     updatedAt: timestamp,
     archivedAt: null,
+    runOn: null,
   });
   yield* repository.createAgentRun({
     id: TaskAgentRunId.make("run-1"),
@@ -154,6 +157,8 @@ const existingInstall = Effect.gen(function* () {
     completedAt: timestamp,
     triggerRunId: null,
     continuesRunId: null,
+    remoteEnvironmentId: null,
+    remoteThreadId: null,
   });
 });
 

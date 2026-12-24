@@ -301,6 +301,7 @@ test("an agent run's result status moves the entries too", () =>
       createdAt: created,
       updatedAt: created,
       archivedAt: null,
+      runOn: null,
     });
     yield* repository.createAgentRun({
       id: runId,
@@ -313,6 +314,8 @@ test("an agent run's result status moves the entries too", () =>
       completedAt: null,
       triggerRunId: null,
       continuesRunId: null,
+      remoteEnvironmentId: null,
+      remoteThreadId: null,
     });
     assert.isTrue(
       yield* repository.claimAgentRunFinalization({

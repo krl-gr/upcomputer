@@ -35,6 +35,7 @@ import {
 import type { ThreadManagementSendInput } from "../../../../apps/server/src/orchestration-v2/ThreadManagementService.ts";
 import * as ServerSettings from "../../../../apps/server/src/serverSettings.ts";
 import { handOffAgents, handOffPatch } from "../../../tasks-web/src/planner/logic/handOff.ts";
+import { RemoteTaskAgentRuns } from "./RemoteTaskAgentRuns.ts";
 import { AllChatsInstructionsLive } from "../persistence/AllChatsInstructions.ts";
 import { TASK_MIGRATION_CONTRIBUTION } from "../persistence/migrations/index.ts";
 import { TaskRepository, type TaskRepositoryShape } from "../persistence/TaskRepository.ts";
@@ -75,6 +76,7 @@ function agent(overrides: Partial<TaskAgent> = {}): TaskAgent {
     createdAt: now,
     updatedAt: now,
     archivedAt: null,
+    runOn: null,
     ...overrides,
   };
 }
@@ -121,6 +123,8 @@ function run(overrides: Partial<TaskAgentRun> = {}): TaskAgentRun {
     completedAt: "2026-08-04T11:20:00.000Z",
     triggerRunId: null,
     continuesRunId: null,
+    remoteEnvironmentId: null,
+    remoteThreadId: null,
     ...overrides,
   };
 }
@@ -357,6 +361,7 @@ async function firstTurn(input: {
           sql,
           store,
           Layer.succeed(TaskRepository, repository),
+          Layer.succeed(RemoteTaskAgentRuns, {} as never),
           Layer.succeed(ThreadManagementService, {
             dispatch: (_command: OrchestrationV2ServerCommand) => Effect.succeed({}),
             sendToThread: (input: ThreadManagementSendInput) =>

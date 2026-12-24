@@ -121,6 +121,8 @@ it("points a repeat run to its previous run's result", () => {
     completedAt: "2026-10-19T20:04:00.000Z",
     triggerRunId: null,
     continuesRunId: null,
+    remoteEnvironmentId: null,
+    remoteThreadId: null,
   };
   assert.equal(previousRunSection(null, true), "");
   assert.equal(

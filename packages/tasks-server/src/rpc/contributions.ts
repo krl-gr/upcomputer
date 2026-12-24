@@ -454,6 +454,12 @@ const TASK_AGENTS_RPC_CONTRIBUTION = defineNamespacedRpcContribution({
                   input.archived,
                   timestamp,
                 ),
+                runOn:
+                  input.runOn === undefined
+                    ? Option.isSome(existing)
+                      ? existing.value.runOn
+                      : null
+                    : input.runOn,
               });
               yield* taskAgents.scheduleAgentChanged({ agent, reason: "upserted" });
               if (Option.isSome(existing) && existing.value.name !== agent.name)

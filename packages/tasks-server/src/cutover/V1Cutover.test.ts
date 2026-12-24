@@ -115,6 +115,7 @@ it.layer(TestLayer)("runTaskV1Cutover", (it) => {
         createdAt: timestamp,
         updatedAt: timestamp,
         archivedAt: null,
+        runOn: null,
       });
       yield* repository.createAgentRun({
         id: runId,
@@ -127,6 +128,8 @@ it.layer(TestLayer)("runTaskV1Cutover", (it) => {
         completedAt: null,
         triggerRunId: null,
         continuesRunId: null,
+        remoteEnvironmentId: null,
+        remoteThreadId: null,
       });
       const origin = { source: "settings-page", threadId: null, runId: null } as const;
       const global = yield* instructions.getState;

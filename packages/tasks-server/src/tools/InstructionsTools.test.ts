@@ -31,7 +31,8 @@ import {
   ThreadManagementService,
 } from "../../../../apps/server/src/extensionApi.ts";
 import * as ServerSettings from "../../../../apps/server/src/serverSettings.ts";
-import { TaskAgentService, type TaskAgentServiceShape } from "../agents/TaskAgentService.ts";
+import { RemoteTaskAgentRuns } from "../agents/RemoteTaskAgentRuns.ts";
+import { TaskAgentService } from "../agents/TaskAgentService.ts";
 import {
   TaskToolContextResolver,
   type TaskToolContextResolverShape,
@@ -119,12 +120,16 @@ async function harness(options: { readonly allChats?: string } = {}) {
       Layer.mergeAll(
         storage,
         Layer.succeed(TaskToolContextResolver, resolver),
-        Layer.succeed(TaskAgentService, {} as TaskAgentServiceShape),
+        Layer.succeed(TaskAgentService, { scheduleAgentChanged: () => Effect.void } as never),
+        Layer.succeed(RemoteTaskAgentRuns, {
+          computerName: (id: string) =>
+            Effect.succeed(id === "environment-box" ? Option.some("Box") : Option.none()),
+        } as never),
         Layer.succeed(ThreadManagementService, {} as never),
         Layer.succeed(InboxProject, {} as never),
         Layer.succeed(TaskScheduleService, {} as never),
         Layer.succeed(InstructionUpdatesService, {} as never),
-        Layer.succeed(BotService, {} as never),
+        Layer.succeed(BotService, { list: Effect.succeed([]) } as never),
         Layer.succeed(ProjectStoreV2, {
           getShell: (id: string) =>
             Effect.succeed(
@@ -450,6 +455,7 @@ async function seedAgentRuns(
           createdAt: at,
           updatedAt: at,
           archivedAt: null,
+          runOn: null,
         });
         yield* repository.createAgentRun({
           id: TaskAgentRunId.make(`run-${id}`),
@@ -462,6 +468,8 @@ async function seedAgentRuns(
           completedAt: options.ended ? at : null,
           triggerRunId: null,
           continuesRunId: null,
+          remoteEnvironmentId: null,
+          remoteThreadId: null,
         });
       }
     }),
@@ -498,6 +506,36 @@ test("task-agent runs are refused unless their agent lists the write tool; reads
   const revert = await call("instructions_revert", { changeId: change.changeId }, consolidator);
   NodeAssert.equal(revert.isError, true);
   NodeAssert.match(revert.text, /adding 'instructions_revert' to its tools/);
+});
+
+test("a worker gets a linked computer and its shared note, within the note's write access", async () => {
+  const { call, run } = await harness();
+  await seedAgentRuns(run, { ended: false });
+  const id = "worker";
+  const note = "Node is in /opt/node.";
+  const box = { id, runOn: "environment-box", machineNote: note };
+
+  const unlinked = await call("agent_update", { id, runOn: "environment-other" });
+  NodeAssert.match(unlinked.text, /not linked to 'environment-other'/);
+  const local = await call("agent_update", { id, machineNote: note });
+  NodeAssert.match(local.text, /this agent runs on this one/);
+  const byWorker = await call("agent_update", box, {
+    ...chat,
+    threadId: ThreadId.make("thread-worker"),
+  });
+  NodeAssert.match(byWorker.text, /run-worker' cannot change/);
+  NodeAssert.equal((await call("agent_get", { id })).body.agent.runOn, null);
+
+  const saved = await call("agent_update", { ...box, enabled: false });
+  NodeAssert.equal(saved.isError, false, saved.text);
+  const read = (await call("agent_get", { id })).body;
+  NodeAssert.equal(read.agent.runOn, "environment-box");
+  NodeAssert.equal(read.machineNote, note);
+
+  await call("agent_update", { id, runOn: null });
+  const back = (await call("agent_get", { id })).body;
+  NodeAssert.equal(back.agent.runOn, null);
+  NodeAssert.equal("machineNote" in back, false);
 });
 
 test("a thread stays restricted after its run ended; the latest run's agent decides", async () => {
@@ -743,6 +781,7 @@ test("task_context lists the project's enabled, unarchived agents with their que
           createdAt: at,
           updatedAt: at,
           archivedAt: fields.archivedAt ?? null,
+          runOn: null,
         });
       yield* agent("developer", {
         projectId: "project-a",
@@ -833,6 +872,7 @@ test("task_context leaves a person's own tasks out of agent queues unless tags h
           createdAt: at,
           updatedAt: at,
           archivedAt: null,
+          runOn: null,
         });
       }
       for (const [id, audience, tags] of [
@@ -891,6 +931,7 @@ test("task_context shows a tag-only agent busy once a run holds its To Do task",
         createdAt: at,
         updatedAt: at,
         archivedAt: null,
+        runOn: null,
       });
       for (const [id, projectId] of [
         ["claimed", "project-a"],
@@ -925,6 +966,8 @@ test("task_context shows a tag-only agent busy once a run holds its To Do task",
           completedAt: null,
           triggerRunId: null,
           continuesRunId: null,
+          remoteEnvironmentId: null,
+          remoteThreadId: null,
           startableAt: null,
         });
       }
@@ -1104,6 +1147,7 @@ test("allChats rejects a stale revision, dry-runs under a read-only policy, and 
         createdAt: at,
         updatedAt: at,
         archivedAt: null,
+        runOn: null,
       });
       yield* repository.createAgentRun({
         id: TaskAgentRunId.make("run-worker"),
@@ -1116,6 +1160,8 @@ test("allChats rejects a stale revision, dry-runs under a read-only policy, and 
         completedAt: null,
         triggerRunId: null,
         continuesRunId: null,
+        remoteEnvironmentId: null,
+        remoteThreadId: null,
       });
     }),
   );

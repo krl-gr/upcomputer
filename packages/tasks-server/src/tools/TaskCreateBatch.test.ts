@@ -19,6 +19,7 @@ import {
   ThreadWorkspaceService,
 } from "../../../../apps/server/src/extensionApi.ts";
 import * as ServerSettings from "../../../../apps/server/src/serverSettings.ts";
+import { RemoteTaskAgentRuns } from "../agents/RemoteTaskAgentRuns.ts";
 import {
   TaskAgentService,
   type TaskAgentServiceShape,
@@ -170,6 +171,7 @@ function harness(
             storage,
             Layer.succeed(TaskToolContextResolver, resolver),
             Layer.succeed(TaskAgentService, agents),
+            Layer.succeed(RemoteTaskAgentRuns, {} as never),
             Layer.succeed(ThreadManagementService, threads as never),
             Layer.succeed(ProjectStoreV2, {
               getShell: () => Effect.succeedSome({}),
@@ -569,6 +571,7 @@ it.effect("agent_update refuses a modelAlias that does not resolve and keeps the
       createdAt: "2026-10-22T00:00:00.000Z",
       updatedAt: "2026-10-22T00:00:00.000Z",
       archivedAt: null,
+      runOn: null,
     });
     const result = yield* (yield* TaskToolService).call({
       name: "agent_update",
@@ -608,6 +611,7 @@ it.effect("a task delegated from a bot's permanent chat reports and counts there
         createdAt: at,
         updatedAt: at,
         archivedAt: null,
+        runOn: null,
       });
     yield* sql`INSERT INTO bots (agent_id, thread_id, project_id, allowed_projects_json, adopted)
       VALUES ('bot:helper', ${botChat}, ${project}, ${JSON.stringify([project])}, 0)`;
@@ -633,6 +637,8 @@ it.effect("a task delegated from a bot's permanent chat reports and counts there
       completedAt: null,
       triggerRunId: null,
       continuesRunId: null,
+      remoteEnvironmentId: null,
+      remoteThreadId: null,
     });
     const counts = yield* repository.threadRunCounts({ threadIds: [botChat] });
     assert.deepStrictEqual(counts.threads[0]?.runCounts, [{ status: "running", count: 1 }]);
@@ -657,6 +663,7 @@ it.effect("a chat cannot move a task back while another thread's run works on it
       createdAt: at,
       updatedAt: at,
       archivedAt: null,
+      runOn: null,
     });
     yield* create(item("recipes", "To Do"));
     const [task] = yield* stored;
@@ -674,6 +681,8 @@ it.effect("a chat cannot move a task back while another thread's run works on it
       completedAt: null,
       triggerRunId: null,
       continuesRunId: TaskAgentRunId.make("run-failed"),
+      remoteEnvironmentId: null,
+      remoteThreadId: null,
     });
     const asRun = (args: Record<string, unknown>) =>
       Effect.flatMap(TaskToolService, (tools) =>
@@ -711,6 +720,7 @@ const seedBotAndAgent = Effect.gen(function* () {
       createdAt: at,
       updatedAt: at,
       archivedAt: null,
+      runOn: null,
     });
   yield* sql`INSERT INTO bots (agent_id, thread_id, project_id, allowed_projects_json, adopted)
     VALUES ('bot:named', 'bot-chat:named', ${project}, ${JSON.stringify([project])}, 0)`;
@@ -903,6 +913,7 @@ it.effect(
         createdAt: "2026-10-27T00:00:00.000Z",
         updatedAt: "2026-10-27T00:00:00.000Z",
         archivedAt: null,
+        runOn: null,
       });
       // A worker does not become a bot.
       const duplicate = yield* call("bot_create", {
@@ -1029,6 +1040,8 @@ it.effect(
         completedAt: "2026-10-27T00:01:00.000Z",
         triggerRunId: null,
         continuesRunId: null,
+        remoteEnvironmentId: null,
+        remoteThreadId: null,
       });
       const runContext: TaskToolInvocationContext = { ...fullAccess, threadId: runThread };
       const bgCreate = yield* call(

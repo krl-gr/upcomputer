@@ -51,6 +51,8 @@ const migrateThrough = (version: number) =>
     },
   ]);
 
+const migrateAll = runExperimentalFeatureMigrations([TASK_MIGRATION_CONTRIBUTION]);
+
 const layer = () => {
   let allChats = "";
   return InstructionUpdatesServiceLive.pipe(
@@ -82,7 +84,7 @@ const existingInstall = (texts = LEGACY_TASK_PROMPT_SETTINGS) =>
         task_execution = ${texts.taskExecution}
       WHERE id = 1
     `;
-    yield* migrateThrough(44);
+    yield* migrateAll;
   });
 
 const task = (id: string, status: string): PersistTaskInput => ({
@@ -120,6 +122,7 @@ const worker = (instructions: string): TaskAgent => ({
   createdAt: timestamp,
   updatedAt: timestamp,
   archivedAt: null,
+  runOn: null,
 });
 
 const entryOf = Effect.gen(function* () {
@@ -129,7 +132,7 @@ const entryOf = Effect.gen(function* () {
 
 it.effect("a new install starts with every entry applied, so nothing waits", () =>
   Effect.gen(function* () {
-    yield* migrateThrough(44);
+    yield* migrateAll;
     const entry = yield* entryOf;
     assert.strictEqual(entry?.state, "applied");
     // Applied at install: no decision to show.

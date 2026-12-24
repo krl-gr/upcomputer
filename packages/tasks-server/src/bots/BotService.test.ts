@@ -204,6 +204,7 @@ const seedBot = Effect.gen(function* () {
     createdAt: timestamp,
     updatedAt: timestamp,
     archivedAt: null,
+    runOn: null,
   });
   yield* sql`INSERT INTO bots (agent_id, thread_id, project_id, allowed_projects_json, adopted)
     VALUES (${botId}, ${botThread}, ${project}, ${JSON.stringify([project])}, 0)`;
@@ -226,6 +227,7 @@ const seedTaskRun = Effect.gen(function* () {
     createdAt: timestamp,
     updatedAt: timestamp,
     archivedAt: null,
+    runOn: null,
   });
   yield* repository.upsert({
     id: taskId,
@@ -256,6 +258,8 @@ const seedTaskRun = Effect.gen(function* () {
     completedAt: null,
     triggerRunId: null,
     continuesRunId: null,
+    remoteEnvironmentId: null,
+    remoteThreadId: null,
   });
 });
 
@@ -437,6 +441,8 @@ it.effect("a bot chat in another project stops the turn, and moves only to its b
         completedAt: null,
         triggerRunId: null,
         continuesRunId: null,
+        remoteEnvironmentId: null,
+        remoteThreadId: null,
       });
       const elsewhere = yield* Effect.flip(
         bots.context({ ...turn(taskThread, "Work"), projectId: other }),
@@ -467,6 +473,7 @@ it.effect("one unreadable bot does not keep the others' chats from being restore
         createdAt: timestamp,
         updatedAt: timestamp,
         archivedAt: null,
+        runOn: null,
       });
       // Listed first, so the old code stopped before restoring the seeded bot.
       yield* sql`INSERT INTO bots (agent_id, thread_id, project_id, allowed_projects_json, adopted)
@@ -590,6 +597,8 @@ it.effect(
           completedAt: null,
           triggerRunId: null,
           continuesRunId: null,
+          remoteEnvironmentId: null,
+          remoteThreadId: null,
         });
         const background = (yield* bots.context(turn(taskThread, "Work"))).text;
         assert.include(background, "you manage your own memory");
@@ -710,6 +719,7 @@ it.effect("a busy bot chat on another provider still saves settings that keep th
         createdAt: timestamp,
         updatedAt: timestamp,
         archivedAt: null,
+        runOn: null,
       });
       yield* sql`INSERT INTO bots (agent_id, thread_id, project_id, allowed_projects_json, adopted)
         VALUES (${id}, ${busyChat}, ${project}, ${JSON.stringify([project])}, 0)`;
@@ -761,6 +771,8 @@ it.effect("the bot chat delegates through task agents; a background run does not
         completedAt: null,
         triggerRunId: null,
         continuesRunId: null,
+        remoteEnvironmentId: null,
+        remoteThreadId: null,
       });
       const background = (yield* bots.context(turn(taskThread, "Work"))).text;
       assert.notInclude(background, "task_create");
@@ -797,6 +809,8 @@ it.effect("bot_assign tasks report to the bot chat and count in its run counts",
         completedAt: null,
         triggerRunId: null,
         continuesRunId: null,
+        remoteEnvironmentId: null,
+        remoteThreadId: null,
       });
       const counts = yield* repository.threadRunCounts({ threadIds: [botThread] });
       assert.deepStrictEqual(counts.threads[0]?.runCounts, [{ status: "running", count: 1 }]);
@@ -904,6 +918,8 @@ it.effect("the bot list names the active runs of every task its chat started", (
           completedAt,
           triggerRunId: null,
           continuesRunId: null,
+          remoteEnvironmentId: null,
+          remoteThreadId: null,
         });
       yield* delegated("task-delegated");
       yield* delegated("task-finished");

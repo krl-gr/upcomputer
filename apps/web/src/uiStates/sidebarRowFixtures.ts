@@ -186,6 +186,7 @@ export function bot(id: string, name: string): Bot {
       projectId: null,
       name,
       enabled: true,
+      runOn: null,
       startStatuses: [],
       startTags: [],
       startRunStatuses: [],

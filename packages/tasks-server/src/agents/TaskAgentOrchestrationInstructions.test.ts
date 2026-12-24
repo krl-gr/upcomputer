@@ -66,6 +66,7 @@ it.layer(TestLayer)("Orchestration block for task-agent runs", (it) => {
             createdAt: timestamp,
             updatedAt: timestamp,
             archivedAt: null,
+            runOn: null,
           });
           const threadId = ThreadId.make(`thread-${name}`);
           yield* repository.createAgentRun({
@@ -79,6 +80,8 @@ it.layer(TestLayer)("Orchestration block for task-agent runs", (it) => {
             completedAt: null,
             triggerRunId: null,
             continuesRunId: null,
+            remoteEnvironmentId: null,
+            remoteThreadId: null,
           });
           return threadId;
         });

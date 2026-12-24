@@ -45,6 +45,7 @@ import {
 } from "../../../../apps/server/src/extensionApi.ts";
 import type { ThreadManagementSendInput } from "../../../../apps/server/src/orchestration-v2/ThreadManagementService.ts";
 import * as ServerSettings from "../../../../apps/server/src/serverSettings.ts";
+import { RemoteTaskAgentRuns } from "./RemoteTaskAgentRuns.ts";
 import { runTaskV1Cutover } from "../cutover/V1Cutover.ts";
 import { AllChatsInstructionsLive } from "../persistence/AllChatsInstructions.ts";
 import { TaskRepository, type TaskRepositoryShape } from "../persistence/TaskRepository.ts";
@@ -153,6 +154,7 @@ function agentInput(id: string, overrides: Partial<TaskAgent> = {}): TaskAgent {
     createdAt: at,
     updatedAt: at,
     archivedAt: null,
+    runOn: null,
     ...overrides,
   };
 }
@@ -174,6 +176,8 @@ function runInput(
     completedAt: null,
     triggerRunId: null,
     continuesRunId: null,
+    remoteEnvironmentId: null,
+    remoteThreadId: null,
     ...overrides,
   };
 }
@@ -614,6 +618,7 @@ async function withScheduler<E>(
       update: () => Effect.succeed(DEFAULT_TASK_PROMPT_SETTINGS),
       getProject: () => Effect.succeed({ settings: EMPTY_TASK_PROMPT_SETTINGS, revision: 0 }),
     } as unknown as TaskPromptSettingsStoreShape),
+    Layer.succeed(RemoteTaskAgentRuns, {} as never),
     Layer.succeed(ThreadManagementService, threads.service as never),
     Layer.succeed(ProjectStoreV2, {
       getShell: () => Effect.succeedNone,
@@ -1349,6 +1354,7 @@ test("task_create with a tasks list starts one run per task created in a start s
                     resolvedProject: { project: { id: project, title: "Project" } },
                   } as never),
               }),
+              Layer.succeed(RemoteTaskAgentRuns, {} as never),
               Layer.succeed(ThreadManagementService, {} as never),
               Layer.succeed(ProjectStoreV2, {} as never),
               Layer.succeed(InboxProject, {} as never),
@@ -1413,6 +1419,7 @@ test("an agent made broader just before an agent's unarchive commits keeps the t
               Layer.succeed(TaskAgentService, service),
               Layer.succeed(TaskPromptSettingsStore, {} as never),
               Layer.succeed(TaskToolContextResolver, {} as never),
+              Layer.succeed(RemoteTaskAgentRuns, {} as never),
               Layer.succeed(ThreadManagementService, {} as never),
               Layer.succeed(ProjectStoreV2, {} as never),
               Layer.succeed(InboxProject, {} as never),

@@ -72,6 +72,7 @@ it.layer(TestLayer)("Task tool hints", (it) => {
         createdAt: timestamp,
         updatedAt: timestamp,
         archivedAt: null,
+        runOn: null,
       });
       const runThread = ThreadId.make("thread-run");
       yield* repository.createAgentRun({
@@ -85,6 +86,8 @@ it.layer(TestLayer)("Task tool hints", (it) => {
         completedAt: null,
         triggerRunId: null,
         continuesRunId: null,
+        remoteEnvironmentId: null,
+        remoteThreadId: null,
       });
 
       assert.deepStrictEqual(

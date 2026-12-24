@@ -47,7 +47,7 @@ import {
   statusForPersonAudience,
   taskKindAudienceError,
 } from "@t3tools/tasks-contracts/v1";
-import { ModelSelection, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ModelSelection, ThreadId } from "@t3tools/contracts";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -163,6 +163,7 @@ const TaskAgentDbRow = Schema.Struct({
   createdAt: TaskAgent.fields.createdAt,
   updatedAt: TaskAgent.fields.updatedAt,
   archivedAt: Schema.NullOr(TaskAgent.fields.createdAt),
+  runOn: Schema.NullOr(EnvironmentId),
 });
 
 const TaskAgentRunDbRow = Schema.Struct({
@@ -176,6 +177,8 @@ const TaskAgentRunDbRow = Schema.Struct({
   completedAt: TaskAgentRun.fields.completedAt,
   triggerRunId: TaskAgentRun.fields.triggerRunId,
   continuesRunId: TaskAgentRun.fields.continuesRunId,
+  remoteEnvironmentId: Schema.NullOr(EnvironmentId),
+  remoteThreadId: Schema.NullOr(TaskAgentRun.fields.threadId),
 });
 
 const TaskAutomationDbRow = Schema.Struct({
@@ -1118,7 +1121,8 @@ const makeTaskRepository = Effect.gen(function* () {
           start_run_statuses_json,
           created_at,
           updated_at,
-          archived_at
+          archived_at,
+          run_on
         )
         VALUES (
           ${agent.id},
@@ -1131,7 +1135,8 @@ const makeTaskRepository = Effect.gen(function* () {
           ${stringifyJsonColumn(agent.startRunStatuses)},
           ${agent.createdAt},
           ${agent.updatedAt},
-          ${agent.archivedAt}
+          ${agent.archivedAt},
+          ${agent.runOn}
         )
         ON CONFLICT (id)
         DO UPDATE SET
@@ -1143,7 +1148,8 @@ const makeTaskRepository = Effect.gen(function* () {
           config_json = excluded.config_json,
           start_run_statuses_json = excluded.start_run_statuses_json,
           updated_at = excluded.updated_at,
-          archived_at = excluded.archived_at
+          archived_at = excluded.archived_at,
+          run_on = excluded.run_on
       `,
   });
 
@@ -1163,7 +1169,8 @@ const makeTaskRepository = Effect.gen(function* () {
           start_run_statuses_json AS "startRunStatuses",
           created_at AS "createdAt",
           updated_at AS "updatedAt",
-          archived_at AS "archivedAt"
+          archived_at AS "archivedAt",
+          run_on AS "runOn"
         FROM task_agents
         WHERE id = ${id}
         LIMIT 1
@@ -1191,7 +1198,8 @@ const makeTaskRepository = Effect.gen(function* () {
           start_run_statuses_json AS "startRunStatuses",
           created_at AS "createdAt",
           updated_at AS "updatedAt",
-          archived_at AS "archivedAt"
+          archived_at AS "archivedAt",
+          run_on AS "runOn"
         FROM task_agents
         WHERE (${projectId} IS NULL OR project_id IS NULL OR project_id = ${projectId})
           AND (${enabled} IS NULL OR enabled = ${enabled})
@@ -1217,7 +1225,8 @@ const makeTaskRepository = Effect.gen(function* () {
           start_run_statuses_json AS "startRunStatuses",
           created_at AS "createdAt",
           updated_at AS "updatedAt",
-          archived_at AS "archivedAt"
+          archived_at AS "archivedAt",
+          run_on AS "runOn"
         FROM task_agents
         ORDER BY updated_at DESC, created_at DESC, id ASC
       `,
@@ -1246,7 +1255,9 @@ const makeTaskRepository = Effect.gen(function* () {
           started_at,
           completed_at,
           trigger_run_id,
-          continues_run_id
+          continues_run_id,
+          environment_id,
+          remote_thread_id
         )
         VALUES (
           ${run.id},
@@ -1258,7 +1269,9 @@ const makeTaskRepository = Effect.gen(function* () {
           ${run.startedAt},
           ${run.completedAt},
           ${run.triggerRunId},
-          ${run.continuesRunId}
+          ${run.continuesRunId},
+          ${run.remoteEnvironmentId},
+          ${run.remoteThreadId}
         )
       `,
   });
@@ -1281,7 +1294,10 @@ const makeTaskRepository = Effect.gen(function* () {
           started_at,
           completed_at,
           trigger_run_id,
-          continues_run_id
+          continues_run_id,
+          environment_id,
+          remote_thread_id,
+          output_at_remote_start
         )
         SELECT
           ${run.id},
@@ -1293,7 +1309,11 @@ const makeTaskRepository = Effect.gen(function* () {
           ${run.startedAt},
           ${run.completedAt},
           ${run.triggerRunId},
-          ${run.continuesRunId}
+          ${run.continuesRunId},
+          ${run.remoteEnvironmentId},
+          ${run.remoteThreadId},
+          CASE WHEN ${run.remoteEnvironmentId} IS NULL THEN NULL
+            ELSE (SELECT output FROM tasks WHERE id = ${run.taskId}) END
         WHERE EXISTS (
             SELECT 1 FROM tasks
             WHERE id = ${run.taskId}
@@ -1333,7 +1353,9 @@ const makeTaskRepository = Effect.gen(function* () {
           started_at AS "startedAt",
           completed_at AS "completedAt",
           trigger_run_id AS "triggerRunId",
-          continues_run_id AS "continuesRunId"
+          continues_run_id AS "continuesRunId",
+          environment_id AS "remoteEnvironmentId",
+          remote_thread_id AS "remoteThreadId"
         FROM task_agent_runs
         WHERE id = ${id}
         LIMIT 1
@@ -1355,7 +1377,9 @@ const makeTaskRepository = Effect.gen(function* () {
           started_at AS "startedAt",
           completed_at AS "completedAt",
           trigger_run_id AS "triggerRunId",
-          continues_run_id AS "continuesRunId"
+          continues_run_id AS "continuesRunId",
+          environment_id AS "remoteEnvironmentId",
+          remote_thread_id AS "remoteThreadId"
         FROM task_agent_runs
         WHERE task_id = ${taskId}
           AND agent_id = ${agentId}
@@ -1380,7 +1404,9 @@ const makeTaskRepository = Effect.gen(function* () {
           started_at AS "startedAt",
           completed_at AS "completedAt",
           trigger_run_id AS "triggerRunId",
-          continues_run_id AS "continuesRunId"
+          continues_run_id AS "continuesRunId",
+          environment_id AS "remoteEnvironmentId",
+          remote_thread_id AS "remoteThreadId"
         FROM task_agent_runs
         WHERE thread_id = ${threadId}
           AND completed_at IS NULL
@@ -1404,7 +1430,9 @@ const makeTaskRepository = Effect.gen(function* () {
           started_at AS "startedAt",
           completed_at AS "completedAt",
           trigger_run_id AS "triggerRunId",
-          continues_run_id AS "continuesRunId"
+          continues_run_id AS "continuesRunId",
+          environment_id AS "remoteEnvironmentId",
+          remote_thread_id AS "remoteThreadId"
         FROM task_agent_runs
         WHERE thread_id = ${threadId}
         ORDER BY started_at DESC, id ASC
@@ -1427,7 +1455,9 @@ const makeTaskRepository = Effect.gen(function* () {
           started_at AS "startedAt",
           completed_at AS "completedAt",
           trigger_run_id AS "triggerRunId",
-          continues_run_id AS "continuesRunId"
+          continues_run_id AS "continuesRunId",
+          environment_id AS "remoteEnvironmentId",
+          remote_thread_id AS "remoteThreadId"
         FROM task_agent_runs
         WHERE task_id = ${id}
           AND completed_at IS NULL
@@ -1450,7 +1480,9 @@ const makeTaskRepository = Effect.gen(function* () {
           started_at AS "startedAt",
           completed_at AS "completedAt",
           trigger_run_id AS "triggerRunId",
-          continues_run_id AS "continuesRunId"
+          continues_run_id AS "continuesRunId",
+          environment_id AS "remoteEnvironmentId",
+          remote_thread_id AS "remoteThreadId"
         FROM task_agent_runs
         WHERE completed_at IS NULL
         ORDER BY started_at ASC, id ASC
@@ -1523,7 +1555,9 @@ const makeTaskRepository = Effect.gen(function* () {
           started_at AS "startedAt",
           completed_at AS "completedAt",
           trigger_run_id AS "triggerRunId",
-          continues_run_id AS "continuesRunId"
+          continues_run_id AS "continuesRunId",
+          environment_id AS "remoteEnvironmentId",
+          remote_thread_id AS "remoteThreadId"
         FROM task_agent_runs
         WHERE (${taskId} IS NULL OR task_id = ${taskId})
           AND (${agentId} IS NULL OR agent_id = ${agentId})
@@ -1556,7 +1590,9 @@ const makeTaskRepository = Effect.gen(function* () {
           r.started_at AS "startedAt",
           r.completed_at AS "completedAt",
           r.trigger_run_id AS "triggerRunId",
-          r.continues_run_id AS "continuesRunId"
+          r.continues_run_id AS "continuesRunId",
+          r.environment_id AS "remoteEnvironmentId",
+          r.remote_thread_id AS "remoteThreadId"
         FROM task_agent_runs r
         WHERE r.task_id = ${taskId}
           AND r.agent_id <> ${agentId}
@@ -3464,6 +3500,69 @@ const makeTaskRepository = Effect.gen(function* () {
         ),
       );
 
+  const recordRemoteStart: TaskRepositoryShape["recordRemoteStart"] = (input) =>
+    sql
+      .withTransaction(
+        Effect.gen(function* () {
+          const recorded = yield* sql`
+            UPDATE task_agent_runs SET remote_thread_id = ${input.remoteThreadId}
+            WHERE id = ${input.id} AND completed_at IS NULL AND status NOT LIKE 'finalizing:%'
+            RETURNING id
+          `;
+          if (recorded.length === 0) return false;
+          const held = yield* sql`
+            SELECT 1 FROM tasks WHERE id = ${input.taskId} AND assignee_worker_id = ${input.id}
+          `;
+          if (input.taskStatus !== null && held.length > 0) {
+            yield* reopenTask({
+              runId: input.id,
+              taskId: input.taskId,
+              at: input.at,
+              ...input.taskStatus,
+            });
+          }
+          return true;
+        }),
+      )
+      .pipe(
+        Effect.mapError(
+          toSqlOrDecodeError(
+            "TaskRepository.recordRemoteStart:query",
+            "TaskRepository.recordRemoteStart:decodeRows",
+          ),
+        ),
+      );
+
+  const outputAtRemoteStart: TaskRepositoryShape["outputAtRemoteStart"] = ({ id }) =>
+    sql<{ readonly output: string | null }>`
+      SELECT output_at_remote_start AS output FROM task_agent_runs WHERE id = ${id}
+    `.pipe(
+      Effect.map((rows) => rows[0]?.output ?? ""),
+      Effect.mapError(toTaskPersistenceSqlError("TaskRepository.outputAtRemoteStart:query")),
+    );
+
+  const getMachineNote: TaskRepositoryShape["getMachineNote"] = (environmentId) =>
+    sql<{ readonly note: string }>`
+      SELECT note FROM task_machine_notes WHERE environment_id = ${environmentId}
+    `.pipe(
+      Effect.map((rows) => rows[0]?.note ?? ""),
+      Effect.mapError(toTaskPersistenceSqlError("TaskRepository.getMachineNote:query")),
+    );
+
+  const setMachineNote: TaskRepositoryShape["setMachineNote"] = ({ environmentId, note, at }) =>
+    (note.trim() === ""
+      ? sql`DELETE FROM task_machine_notes WHERE environment_id = ${environmentId}`
+      : sql`
+          INSERT INTO task_machine_notes (environment_id, note, updated_at)
+          VALUES (${environmentId}, ${note.trim()}, ${at})
+          ON CONFLICT (environment_id)
+          DO UPDATE SET note = excluded.note, updated_at = excluded.updated_at
+        `
+    ).pipe(
+      Effect.asVoid,
+      Effect.mapError(toTaskPersistenceSqlError("TaskRepository.setMachineNote:query")),
+    );
+
   const findActiveAgentRunForTaskAgent: TaskRepositoryShape["findActiveAgentRunForTaskAgent"] = (
     input,
   ) =>
@@ -4081,6 +4180,11 @@ const makeTaskRepository = Effect.gen(function* () {
         (run) => (Option.isSome(run) ? [run.value.taskId] : []),
         true,
       ),
+    recordRemoteStart: (input) =>
+      withChanges(recordRemoteStart(input), (recorded) => (recorded ? [input.taskId] : []), true),
+    outputAtRemoteStart,
+    getMachineNote,
+    setMachineNote,
     getAgentRunById,
     findActiveAgentRunForTaskAgent,
     findActiveAgentRunByThreadId,

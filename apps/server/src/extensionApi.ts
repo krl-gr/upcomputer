@@ -54,3 +54,8 @@ export { ServerConfig } from "./config.ts";
 export { makeIsServerInternalPath } from "./auth/serverInternalPaths.ts";
 export * as HtmlRender from "./htmlRender/HtmlRender.ts";
 export * as PreviewBrowser from "./preview/PreviewBrowser.ts";
+export * as PeerForwarding from "./peer/PeerForwarding.ts";
+export * as PeerLinks from "./peer/PeerLinks.ts";
+export * as PeerMcpClient from "./peer/PeerMcpClient.ts";
+export { ProjectToolkit } from "./mcp/toolkits/project/tools.ts";
+export { RepositoryIdentityResolver } from "./project/RepositoryIdentityResolver.ts";
