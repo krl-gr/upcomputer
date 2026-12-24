@@ -542,6 +542,8 @@ function fakeThreads() {
         const runIds = options?.messageRunIds;
         return {
           ...found,
+          subagents: [],
+          turnItems: [],
           messages:
             runIds === undefined
               ? found.messages
@@ -605,6 +607,7 @@ async function withScheduler<E>(
     : repositoryLayer;
   const threads = fakeThreads();
   const dependencies = Layer.mergeAll(
+    repositoryLayer,
     schedulerRepositoryLayer,
     Layer.succeed(TaskPromptSettingsStore, {
       get: Effect.succeed(DEFAULT_TASK_PROMPT_SETTINGS),

@@ -10,7 +10,15 @@ import {
   type TaskEvent,
   type TaskPromptSettings,
 } from "@t3tools/tasks-contracts/v1";
-import { CommandId, MessageId, ThreadId, type OrchestrationV2Run } from "@t3tools/contracts";
+import {
+  CommandId,
+  isOrchestrationV2WorkActive,
+  MessageId,
+  type NodeId,
+  ThreadId,
+  type OrchestrationV2Run,
+  type OrchestrationV2Subagent,
+} from "@t3tools/contracts";
 import { taskAgentRunEndInterruptReason } from "@t3tools/shared/taskAgentRunInterrupt";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
@@ -22,6 +30,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Queue from "effect/Queue";
 import * as Semaphore from "effect/Semaphore";
+import * as SqlClient from "effect/sql/SqlClient";
 import * as Stream from "effect/Stream";
 
 import {
@@ -234,7 +243,20 @@ const RECONCILIATION_QUEUE_CAPACITY = 256;
 const ACTIVE_RUN_RECONCILIATION_INTERVAL = Duration.seconds(1);
 const NOT_BEFORE_SWEEP_INTERVAL = Duration.seconds(5);
 const PENDING_SESSION_START_TIMEOUT_MS = 2 * 60 * 1_000;
-const PENDING_RESULT_CONSUMPTION_TIMEOUT_MS = 2 * 60 * 1_000;
+
+/** How long a run waits for what may still arrive; tests shorten it. */
+export const TaskAgentRunWaits = Context.Reference<{
+  /** For a result, or for the wake a finished delegate owes, after a turn ended. */
+  readonly resultGraceMs: number;
+  /**
+   * Consecutive reconciliation passes (one a second) without word from a
+   * delegate's linked environment. Passes, not wall time, so the hours this
+   * machine slept do not count against the other one.
+   */
+  readonly unreachablePasses: number;
+}>("@t3tools/tasks-server/agents/TaskAgentRunWaits", {
+  defaultValue: () => ({ resultGraceMs: 2 * 60 * 1_000, unreachablePasses: 60 * 60 }),
+});
 
 /**
  * Whether a task's kind and audience let an agent start on it at all. Routines
@@ -463,6 +485,7 @@ ${claimLine(task, runId)}
 - Keep task output synchronized with the latest concise result when explicitly continuing work in this thread.
 - Downstream task ancestry is recorded automatically from this thread by the server.
 - Set the task's final status yourself with task_update, as your last call and with assigneeAgentRunId null in the same update. Releasing the task ends this run at once, so do everything else first; nothing is needed after it.
+- To use the result of an agent you started with delegate_task, end your turn without releasing the task and without a result block: this run stays active, and you continue in it when that agent finishes.
 - If you cannot continue, make that final update with status "${BLOCKED_TASK_STATUS}" and the blocker and what you need in the output. The run then ends as blocked, which reports it to the chat that created the task and to agents that handle blocked runs.
 - If you end without releasing the task, finish with a fenced task_agent_result JSON block. Its "status" never overrides a status you set during this run; add it, with an existing status name, only if you did not set one.
 
@@ -488,7 +511,12 @@ type ThreadRunState =
   | { readonly type: "missing-thread" }
   | { readonly type: "not-started" }
   | { readonly type: "active" }
-  | { readonly type: "ended"; readonly latest: OrchestrationV2Run };
+  | {
+      readonly type: "ended";
+      readonly latest: OrchestrationV2Run;
+      /** Every v2 run of the task-agent run, `latest` included, oldest first. */
+      readonly owned: ReadonlyArray<OrchestrationV2Run>;
+    };
 
 /**
  * The v2 run a task-agent run started with: the one its first message started.
@@ -518,7 +546,49 @@ function threadRunState(
     .filter((run) => run.ordinal >= start.ordinal)
     .toSorted((left, right) => left.ordinal - right.ordinal);
   if (owned.some((run) => isActiveRun(run) || run.status === "queued")) return { type: "active" };
-  return { type: "ended", latest: owned[owned.length - 1] ?? start };
+  return { type: "ended", latest: owned[owned.length - 1] ?? start, owned };
+}
+
+/**
+ * The agents these v2 runs started with `delegate_task`, here or in a linked
+ * environment, whose results still wake the thread: `working` ones run, and
+ * `owed` ones finished but their wake has not reached the thread yet. A Stop, a
+ * cancel or a result the agent already read leaves no wake to wait for.
+ */
+function openDelegates(
+  runs: ReadonlyArray<OrchestrationV2Run>,
+  subagents: ReadonlyArray<OrchestrationV2Subagent>,
+): {
+  readonly working: ReadonlyArray<OrchestrationV2Subagent>;
+  readonly owed: ReadonlyArray<OrchestrationV2Subagent>;
+} {
+  const waking = new Set(
+    runs
+      .filter(
+        (run) =>
+          run.status !== "rolled_back" &&
+          (run.delegatedCompletion?.disposition ?? "open") === "open",
+      )
+      .map((run) => run.id),
+  );
+  const open = subagents.filter((delegate) => {
+    const delivery = delegate.completionDelivery?.state;
+    return (
+      delegate.origin === "app_owned" &&
+      delegate.runId !== null &&
+      waking.has(delegate.runId) &&
+      delivery !== "acknowledged" &&
+      delivery !== "delivered" &&
+      delivery !== "disposed"
+    );
+  });
+  return {
+    working: open.filter((delegate) => isOrchestrationV2WorkActive(delegate.status)),
+    owed: open.filter(
+      (delegate) =>
+        !isOrchestrationV2WorkActive(delegate.status) && delegate.completionDelivery !== undefined,
+    ),
+  };
 }
 
 const make = Effect.gen(function* () {
@@ -527,6 +597,8 @@ const make = Effect.gen(function* () {
   const threads = yield* ThreadManagementService;
   const projects = yield* ProjectStoreV2;
   const crypto = yield* SecureRandom.SecureRandom;
+  const sql = yield* SqlClient.SqlClient;
+  const waits = yield* TaskAgentRunWaits;
   const recordFirstUse = yield* makeFirstUseRecorder;
   const recordRunFinished = yield* makeAgentRunFinishedRecorder(repository);
   const jobs = yield* Queue.bounded<ReconciliationJob>(RECONCILIATION_QUEUE_CAPACITY);
@@ -609,14 +681,50 @@ const make = Effect.gen(function* () {
     return lock.withPermits(1)(effect);
   };
 
-  /** Interrupts the thread's active v2 run, if any. */
+  /**
+   * Interrupts the thread's active v2 run, if any, and keeps open delegates
+   * from waking the ended run's agent later. With `stopDelegates` the thread is
+   * stopped as its Stop button does, so they end too; otherwise they work on.
+   */
   const interruptThread = Effect.fn("TaskAgentService.interruptThread")(function* (
     threadId: ThreadId,
     reason: string,
+    stopDelegates: boolean,
   ) {
+    if (Option.isNone(yield* readThreadRuns(threadId))) return;
+    const { runs, subagents } = yield* threads.getThreadRecords(threadId, ["runs", "subagents"]);
+    const { working, owed } = openDelegates(runs, subagents);
+    const open = [...working, ...owed];
+    if (stopDelegates && open.length > 0) {
+      yield* threads.dispatch({
+        type: "thread.stop",
+        commandId: CommandId.make(yield* randomId("task-agent-stop")),
+        threadId,
+        reason,
+      });
+      return;
+    }
+    for (const { id } of open) {
+      yield* threads
+        .dispatch({
+          type: "delegated_task.completion-delivery.dispose",
+          commandId: CommandId.make(yield* randomId("task-agent-dispose-wake")),
+          parentThreadId: threadId,
+          taskId: id,
+        })
+        .pipe(
+          Effect.catchCause((cause) =>
+            Effect.logWarning("Failed to cancel a delegate's wake of an ended run", {
+              threadId,
+              delegatedTaskId: id,
+              cause,
+            }),
+          ),
+        );
+    }
+    // Read after the wakes are off, so one that started meanwhile is interrupted.
     const records = yield* readThreadRuns(threadId);
-    if (Option.isNone(records)) return;
-    if (!records.value.runs.some(isActiveRun)) return;
+    if (Option.isNone(records) || !records.value.runs.some(isActiveRun)) return;
     yield* threads.interruptThread({
       projectId: records.value.thread.projectId,
       commandId: CommandId.make(yield* randomId("task-agent-interrupt")),
@@ -695,6 +803,7 @@ const make = Effect.gen(function* () {
           yield* interruptThread(
             input.run.threadId,
             taskAgentRunEndInterruptReason(input.status),
+            input.status === "stopped",
           ).pipe(
             Effect.catchCause((cause) =>
               Effect.logWarning("Failed to interrupt a finishing task-agent run", {
@@ -889,12 +998,110 @@ const make = Effect.gen(function* () {
   );
 
   /**
+   * When each open delegate in a linked environment was last heard from, by the
+   * link's own record: a delegate's follower calls there all the time, and every
+   * answer moves `last_reached_at`.
+   */
+  const remoteContacts = new Map<NodeId, { readonly reachedAt: string | null; passes: number }>();
+
+  /**
+   * Fails delegates whose linked environment has not answered for too long. The
+   * follower retries an unreachable machine forever; the failure wakes the
+   * worker as any other result does, so it can still report.
+   */
+  const failUnreachableDelegates = Effect.fn("TaskAgentService.failUnreachableDelegates")(
+    function* (threadId: ThreadId, working: ReadonlyArray<OrchestrationV2Subagent>) {
+      if (!working.some((delegate) => delegate.remoteChild !== undefined)) return;
+      const links = yield* sql<{
+        readonly environment_id: string;
+        readonly last_reached_at: string | null;
+      }>`SELECT environment_id, last_reached_at FROM peer_environment_links`;
+      for (const { id, remoteChild } of working) {
+        if (remoteChild === undefined) continue;
+        const reachedAt =
+          links.find((link) => link.environment_id === remoteChild.environmentId)
+            ?.last_reached_at ?? null;
+        const contact = remoteContacts.get(id);
+        if (contact === undefined || contact.reachedAt !== reachedAt) {
+          remoteContacts.set(id, { reachedAt, passes: 0 });
+          continue;
+        }
+        contact.passes += 1;
+        if (contact.passes < waits.unreachablePasses) continue;
+        yield* threads.dispatch({
+          type: "delegated_task.remote.complete",
+          commandId: CommandId.make(yield* randomId("task-agent-delegate-unreachable")),
+          parentThreadId: threadId,
+          taskId: id,
+          status: "failed",
+          result: `${remoteChild.label} stopped answering, so this agent's result never arrived. It may still be working there in thread ${remoteChild.threadId}.`,
+        });
+      }
+    },
+  );
+
+  // Wakes that a server going down cut off are sent again after it starts.
+  let reconcilingSince: string | null = null;
+
+  /** Whether an ended turn's delegates still work, or owe a wake that is on its way. */
+  const waitsForDelegates = Effect.fn("TaskAgentService.waitsForDelegates")(function* (input: {
+    readonly threadId: ThreadId;
+    readonly state: Extract<ThreadRunState, { readonly type: "ended" }>;
+    readonly subagents: ReadonlyArray<OrchestrationV2Subagent>;
+    readonly timestamp: string;
+  }) {
+    const { working, owed } = openDelegates(input.state.owned, input.subagents);
+    if (working.length > 0) {
+      yield* failUnreachableDelegates(input.threadId, working);
+      return true;
+    }
+    for (const { id } of input.subagents) remoteContacts.delete(id);
+    if (owed.length === 0) return false;
+    const { completedAt } = input.state.latest;
+    const since = Math.max(
+      Date.parse(reconcilingSince ?? input.timestamp),
+      completedAt === null ? 0 : DateTime.toEpochMillis(completedAt),
+      ...owed.map((delegate) => DateTime.toEpochMillis(delegate.updatedAt)),
+    );
+    return Date.parse(input.timestamp) - since <= waits.resultGraceMs;
+  });
+
+  /**
+   * Consumes the newest result the worker printed in an earlier turn, which was
+   * held because a delegate was still working and could change the outcome.
+   */
+  const consumeHeldResult = Effect.fn("TaskAgentService.consumeHeldResult")(function* (
+    threadId: ThreadId,
+    owned: ReadonlyArray<OrchestrationV2Run>,
+    timestamp: string,
+  ) {
+    const runIds = owned.filter((run) => run.status === "completed").map((run) => run.id);
+    const { messages } = yield* threads.getThreadRecords(threadId, ["messages"], {
+      messageRoles: ["assistant"],
+      messageRunIds: runIds,
+    });
+    for (const runId of runIds.toReversed()) {
+      const reply = latestFinalizedAssistantMessage(
+        messages.filter((message) => message.runId === runId),
+      );
+      if (
+        reply !== undefined &&
+        // The run ends now, not when it printed the block.
+        (yield* consumeResult({ threadId, markdown: reply.text, createdAt: timestamp }))
+      )
+        return true;
+    }
+    return false;
+  });
+
+  /**
    * Decides one active run from its v2 thread. Unlike V1, an in-flight v2 run
    * survives a restart (provider runtime recovery continues it), so startup no
    * longer interrupts running task agents.
    */
   const reconcileRun = Effect.fn("TaskAgentService.reconcileRun")(
     function* (run: TaskAgentRun, timestamp: string) {
+      reconcilingSince ??= timestamp;
       const taskOption = yield* repository.getById({ id: run.taskId });
       const agentOption = yield* repository.getAgentById({ id: run.agentId });
       const currentTask = Option.getOrNull(taskOption);
@@ -927,9 +1134,29 @@ const make = Effect.gen(function* () {
 
       const agentName = Option.isSome(agentOption) ? agentOption.value.name : "The agent";
       const records = yield* readThreadRuns(run.threadId);
-      const state: ThreadRunState = Option.isNone(records)
+      let state: ThreadRunState = Option.isNone(records)
         ? { type: "missing-thread" }
         : threadRunState(records.value.runs, run);
+      let delegates: ReadonlyArray<OrchestrationV2Subagent> = [];
+      let stoppedV2Runs: ReadonlySet<OrchestrationV2Run["id"] | null> = new Set();
+      if (state.type === "ended") {
+        const ownedIds = state.owned.map(({ id }) => id);
+        // One snapshot, so a wake that starts meanwhile shows as a run or as owed.
+        const { runs, subagents, turnItems } = yield* threads.getThreadRecords(
+          run.threadId,
+          ["runs", "subagents", "turnItems"],
+          {
+            subagentRunIds: ownedIds,
+            turnItemRunIds: ownedIds,
+            turnItemTypes: ["run_interrupt_request"],
+          },
+        );
+        state = threadRunState(runs, run);
+        delegates = subagents.filter((subagent) => subagent.origin === "app_owned");
+        stoppedV2Runs = new Set(
+          turnItems.filter((item) => item.status !== "cancelled").map((item) => item.runId),
+        );
+      }
       const runAgeMs = Date.parse(timestamp) - Date.parse(run.startedAt);
       switch (state.type) {
         case "active":
@@ -957,10 +1184,24 @@ const make = Effect.gen(function* () {
           return;
         }
         case "ended": {
-          const { latest } = state;
+          if (
+            yield* waitsForDelegates({
+              threadId: run.threadId,
+              state,
+              subagents: delegates,
+              timestamp,
+            })
+          )
+            return;
+          const { latest, owned } = state;
           const endedAt = latest.completedAt === null ? timestamp : iso(latest.completedAt);
-          const graceExpired =
-            Date.parse(timestamp) - Date.parse(endedAt) > PENDING_RESULT_CONSUMPTION_TIMEOUT_MS;
+          const graceExpired = Date.parse(timestamp) - Date.parse(endedAt) > waits.resultGraceMs;
+          // A Stop during the wait leaves the last turn completed and marks it, whichever
+          // turn started the delegates. A turn after the Stop has no mark and counts.
+          if (delegates.length > 0 && stoppedV2Runs.has(latest.id)) {
+            if (graceExpired) yield* stopActiveRun(run, "turn-interrupted");
+            return;
+          }
           if (latest.status === "completed") {
             const reply = yield* threads.getThreadRecords(run.threadId, ["messages"], {
               messageRoles: ["assistant"],
@@ -978,6 +1219,14 @@ const make = Effect.gen(function* () {
               return;
             }
             if (!graceExpired) return;
+            const sinceStop = owned.slice(
+              owned.findLastIndex(({ id }) => stoppedV2Runs.has(id)) + 1,
+            );
+            if (
+              delegates.length > 0 &&
+              (yield* consumeHeldResult(run.threadId, sinceStop, timestamp))
+            )
+              return;
             yield* finishUnrecoverableRun({
               run,
               task: currentTask,

@@ -354,6 +354,7 @@ async function firstTurn(input: {
     const layer = TaskAgentServiceLive.pipe(
       Layer.provideMerge(
         Layer.mergeAll(
+          sql,
           store,
           Layer.succeed(TaskRepository, repository),
           Layer.succeed(ThreadManagementService, {
