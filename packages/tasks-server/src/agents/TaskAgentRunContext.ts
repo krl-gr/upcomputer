@@ -41,7 +41,7 @@ const NOISE_EVENT_KINDS: ReadonlySet<string> = new Set([
 /** Payload fields shown as the event's author rather than its text. */
 const AUTHOR_FIELDS = new Set(["actor", "agentId", "agentRunId"]);
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 

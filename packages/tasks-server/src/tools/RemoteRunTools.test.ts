@@ -59,6 +59,8 @@ const event = (kind: string, at: string, agentRunId: string, text: string) => ({
 const events = [
   event("task.agent-contact-restored", "2026-12-24T12:00:00.000Z", run.id, "Box answers again."),
   event("task.agent-contact-lost", "2026-12-24T11:30:00.000Z", "run-0", "Can't reach Box."),
+  // Appended by an agent, without a payload.
+  { ...event("task.agent-waiting", "2026-12-24T11:20:00.000Z", run.id, ""), payload: null },
   event("task.agent-started", "2026-12-24T11:10:00.000Z", run.id, "Started."),
   event("task.agent-contact-lost", "2026-12-24T11:00:00.000Z", run.id, "Can't reach Box."),
 ];

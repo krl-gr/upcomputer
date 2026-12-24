@@ -84,7 +84,7 @@ import {
 import type { TaskToolInvocationContext } from "./TaskToolTypes.ts";
 
 import { agentRunModes, broaderRunMode, type RunModes } from "../agents/runModes.ts";
-import { REMOTE_RUN_EVENT_KINDS } from "../agents/TaskAgentRunContext.ts";
+import { isRecord, REMOTE_RUN_EVENT_KINDS } from "../agents/TaskAgentRunContext.ts";
 import {
   agentWorks,
   nextAgentArchivedAt,
@@ -301,10 +301,12 @@ const TRANSCRIPT_TAIL = 40;
 /** The run's own lines among its task's events, which come newest first, oldest first. */
 function remoteRunEvents(events: ReadonlyArray<TaskEvent>, runId: TaskAgentRunId) {
   return events
-    .flatMap(({ kind, createdAt, payload }) => {
-      const { agentRunId, text } = payload as { agentRunId?: unknown; text?: unknown };
-      return agentRunId === runId ? [{ at: createdAt, kind, text }] : [];
-    })
+    .flatMap(({ kind, createdAt, payload }) =>
+      // Agents can append events of any kind, with any payload or none.
+      isRecord(payload) && payload.agentRunId === runId
+        ? [{ at: createdAt, kind, text: payload.text }]
+        : [],
+    )
     .toReversed();
 }
 
