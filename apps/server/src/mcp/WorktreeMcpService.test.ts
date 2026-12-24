@@ -499,7 +499,7 @@ describe("t3_worktree_handoff", () => {
         _tag: "WorktreeMcpFailure",
         code: "operation_failed",
         message:
-          "Unable to re-point the thread at the worktree: The operation could not be completed.",
+          "Unable to re-point the thread at the worktree: Couldn't do that. Try again, or ask the person to do it in the app.",
       });
       expect(harness.removeWorktree).toHaveBeenCalledWith({
         cwd: workspaceRoot,
@@ -516,7 +516,7 @@ describe("t3_worktree_handoff", () => {
     },
     {
       cause: new Error("internal diagnostics /secret/path"),
-      reason: "The operation could not be completed.",
+      reason: "Couldn't do that. Try again, or ask the person to do it in the app.",
     },
   ])("reports only the orchestrator's own rejection text (%#)", ({ cause, reason }) => {
     const harness = makeHarness({ dispatchCause: cause });

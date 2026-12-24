@@ -176,9 +176,10 @@ describe("hidden upstream features in the web app", () => {
         "pull-request-links-open-in-app",
         "keep-threads-with-pull-requests",
         "composer-context",
+        "telemetry",
       ]),
     );
-    expect(hidden.filter((id) => !id.startsWith("keybinding-"))).toHaveLength(12);
+    expect(hidden.filter((id) => !id.startsWith("keybinding-"))).toHaveLength(13);
     expect(all.find((item) => item.id === "code-font")).toBeDefined();
     expect(isProductSettingsSearchItemVisible({ id: "code-font" })).toBe(true);
   });

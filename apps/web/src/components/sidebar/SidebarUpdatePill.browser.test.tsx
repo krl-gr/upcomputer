@@ -217,8 +217,9 @@ describe("SidebarUpdatePill install", () => {
 
 describe("SidebarChromeFooter at the narrowest sidebar", () => {
   it.each([
-    ["one update button", "up-to-date", 5],
-    ["the manual update notice and Update everything", "manual", 6],
+    // Up.computer: one update button in the footer, whatever there is to update.
+    ["no app update", "up-to-date", 5],
+    ["a manual app update", "manual", 5],
   ] as const)("keeps every button inside with %s", async (_, status, count) => {
     await page.viewport(1280, 800);
     setup({ ...nightlyUpdate([]), status }, { hasUpdates: true });
@@ -229,7 +230,7 @@ describe("SidebarChromeFooter at the narrowest sidebar", () => {
         </Sidebar>
       </SidebarProvider>,
     );
-    const last = screen.getByRole("button", { name: "Update everything" });
+    const last = screen.getByRole("button", { name: "Update available" });
     await expect.element(last).toBeVisible();
     const footer = last.element().closest('[data-sidebar="footer"]')!;
     expect(footer.querySelectorAll("button")).toHaveLength(count);

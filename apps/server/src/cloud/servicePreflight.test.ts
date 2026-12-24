@@ -125,7 +125,7 @@ it.each([
       nextLauncherVersion: "0.1.17-nightly.20261217.6347",
       restartCommand: "up service restart --base-dir /home/me/.t3",
     },
-    "The running t3@0.1.17-nightly.20261217.6347 service launcher cannot update safely.",
+    "The running Up.computer 0.1.17-nightly.20261217.6347 service launcher cannot update safely.",
   ],
   [
     "an unverified running launcher",

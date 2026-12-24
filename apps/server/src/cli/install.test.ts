@@ -325,7 +325,7 @@ it.layer(NodeServices.layer)("t3 install", (it) => {
           yield* fs.remove(link, { force: true });
           yield* fs.symlink(bad, link);
           const error = yield* provide(installCli()).pipe(Effect.flip);
-          assert.include(error.message, "Another t3 is already at", bad);
+          assert.include(error.message, "Another up is already at", bad);
         }
 
         // A desktop launcher that is itself a link to a foreign binary is not ours.
@@ -334,7 +334,7 @@ it.layer(NodeServices.layer)("t3 install", (it) => {
         yield* fs.remove(link);
         yield* fs.symlink(desktop, link);
         const hijacked = yield* provide(installCli()).pipe(Effect.flip);
-        assert.include(hijacked.message, "Another t3 is already at");
+        assert.include(hijacked.message, "Another up is already at");
       }),
   );
 

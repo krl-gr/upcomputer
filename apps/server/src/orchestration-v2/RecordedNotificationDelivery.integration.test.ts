@@ -245,6 +245,9 @@ it.effect("a card recorded while the provider starts reaches the next prompt", (
         assert.isTrue(harness.prompts[1]!.endsWith("User message:\nsecond"));
         yield* send("third");
         assert.strictEqual(harness.prompts[2], "third");
+        // By now a turn start no longer reads the run that told about the card.
+        yield* send("fourth");
+        assert.strictEqual(harness.prompts[3], "fourth");
       }).pipe(Effect.provide(harness.layer));
     }),
   ),

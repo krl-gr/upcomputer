@@ -97,7 +97,7 @@ vi.mock("../hooks/useScratchProject", () => ({
     openScratchProject: vi.fn(),
   }),
 }));
-vi.mock("../composerDraftStore", () => {
+vi.mock("../composerDraftStore", async (importOriginal) => {
   const store = {
     setLogicalProjectDraftThreadId: vi.fn(),
     getComposerDraft: () => null,
@@ -105,7 +105,10 @@ vi.mock("../composerDraftStore", () => {
     applyStickyState: vi.fn(),
     setModelSelection: vi.fn(),
   };
-  return { useComposerDraftStore: (select: (value: typeof store) => unknown) => select(store) };
+  return {
+    ...(await importOriginal<typeof import("../composerDraftStore")>()),
+    useComposerDraftStore: (select: (value: typeof store) => unknown) => select(store),
+  };
 });
 
 import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";

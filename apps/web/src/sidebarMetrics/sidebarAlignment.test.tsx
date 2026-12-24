@@ -134,6 +134,7 @@ vi.mock("../state/entities", () => ({
   useProjects: () => [],
   useQuietThreadShells: () => [],
   useDelegatedUnderParent: () => new Set(),
+  useProjectOrganizationEnvironmentIds: () => new Set(["env-local"]),
 }));
 vi.mock("../hooks/useThreadVisitedMigration", () => ({
   useThreadVisitedMigration: () => undefined,

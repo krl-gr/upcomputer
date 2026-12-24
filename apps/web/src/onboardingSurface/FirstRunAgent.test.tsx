@@ -26,6 +26,7 @@ const mocks = await vi.hoisted(async () => {
       install: Atom.make<ProviderInstallState | null>(null).pipe(Atom.keepAlive),
       otherProviders: Atom.make<ReadonlyArray<ServerProvider> | null>(null).pipe(Atom.keepAlive),
       otherInstall: Atom.make<ProviderInstallState | null>(null).pipe(Atom.keepAlive),
+      providersByEnvironment: Atom.make(new Map()),
       threads: Atom.make<ReadonlyArray<{ latestUserMessageAt: string | null }>>([]).pipe(
         Atom.keepAlive,
       ),
@@ -34,6 +35,7 @@ const mocks = await vi.hoisted(async () => {
 });
 
 vi.mock("../state/server", () => ({
+  providersByEnvironmentIgnoringCheckedAtAtom: mocks.atoms.providersByEnvironment,
   serverEnvironment: {
     providersValueAtom: (environmentId: string) =>
       environmentId === "other" ? mocks.atoms.otherProviders : mocks.atoms.providers,
