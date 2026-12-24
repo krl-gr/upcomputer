@@ -79,6 +79,12 @@ const DESKTOP_LAUNCH = [
   /^scripts\/(smoke-desktop-app\.ts|fixtures\/desktop-launch\/)/,
 ];
 
+// Website files that no product code or build reads. The only test that reads them scans the
+// repository for branding, which branding.yml also does. The site's package.json and
+// vite.config.ts are left out: `vp run` loads both for every package, and release smoke copies
+// the manifest.
+const SITE = /^apps\/marketing\/((src|public)\/|(astro\.config\.mjs|tweets\.md)$)/;
+
 const OWN_TEST_JOB = new Set(["t3", "@t3tools/web", "@t3tools/monorepo"]);
 
 function readWorkspace() {
@@ -191,6 +197,12 @@ function decide(files, packages, full) {
   return {
     affected: [...affected].sort(),
     outputs: {
+      // Also requires that no other package depends on the site and that it has no tests.
+      site_only:
+        Boolean(files?.length) &&
+        files.every((file) => SITE.test(file)) &&
+        affected.size === 1 &&
+        tested.length === 0,
       build: has("@t3tools/desktop") || has("t3") || has("@t3tools/web") || desktopLaunch,
       desktop_launch: desktopLaunch,
       test: tested.length > 0,

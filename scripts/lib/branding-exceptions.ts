@@ -525,4 +525,9 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     line: /Regularly synced T3 Code fork/,
     reason: "The link preview of the home page says the same as the page itself.",
   },
+  {
+    path: "apps/marketing/src/data/xPosts.ts",
+    line: /combines the smoothness of T3's cross-platform experience/,
+    reason: "A post from X, quoted word for word.",
+  },
 ];

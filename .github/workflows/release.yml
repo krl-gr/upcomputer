@@ -118,6 +118,15 @@ jobs:
           # a release dispatched right after a merge waits for it.
           for poll in $(seq 1 40); do
             runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SHA&per_page=20" --jq '.workflow_runs')
+            # A pull request that changes only the website passes CI without the
+            # product's tests. Such a run does not count: the push to main runs them all.
+            for run in $(jq -r '.[] | select(.conclusion == "success") | .id' <<<"$runs"); do
+              full=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100" --jq '(.jobs | length > 0)
+                and all(.jobs[]; .conclusion == "success" or (.name | startswith("Mobile Native")))')
+              if [[ "$full" != true ]]; then
+                runs=$(jq --argjson run "$run" 'map(select(.id != $run))' <<<"$runs")
+              fi
+            done
             passed=$(jq -r '[.[] | select(.conclusion == "success")][0].html_url // empty' <<<"$runs")
             if [[ -n "$passed" ]]; then
               echo "CI passed for $SHA: $passed"
