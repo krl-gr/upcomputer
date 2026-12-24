@@ -2,13 +2,14 @@ import type { MenuAction } from "@react-native-menu/menu";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import type { ScopedTaskListItem } from "@t3tools/tasks-client/state/taskPages";
 import { useGT, useMessages } from "gt-react-native";
-import { memo, useState } from "react";
+import { memo, use, useState } from "react";
 import { Pressable, View } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { Menu } from "../../components/ui/Menu";
 import { copyTextWithHaptic } from "../../lib/copyTextWithHaptic";
 import { cn } from "../../lib/cn";
+import { TaskRowGrabContext, useIsTaskLifted } from "../bots/chat/botChatTaskDrag";
 import { useSelectedRowColor } from "../home/sidebar/sidebarSurface";
 import { selectedThreadRowColors } from "../threads/thread-list-row-appearance";
 import { TaskProjectBadge } from "./TaskProjectBadge";
@@ -48,6 +49,9 @@ export const TaskListRow = memo(function TaskListRow(props: {
   const archived = task.archivedAt !== null;
   const countsLabel = gt`Runs: ${{ counts: runCounts.map((count) => `${count.label} ${count.count}`).join(", ") }}`;
   const [pressed, setPressed] = useState(false);
+  // In a bot chat's panel, holding a row and moving on drags its task to the composer.
+  const grab = use(TaskRowGrabContext);
+  const lifted = useIsTaskLifted(task.id);
   const selectedRowColor = useSelectedRowColor();
   const selectedColor = props.selected ? selectedRowColor : undefined;
   // Beside the row's button, not in it: a menu nested in the row's button never gets the tap.
@@ -151,9 +155,21 @@ export const TaskListRow = memo(function TaskListRow(props: {
   ];
   return (
     <View
+      onTouchStart={
+        grab
+          ? () =>
+              grab({
+                environmentId: task.environmentId,
+                taskId: task.id,
+                title: task.title,
+                project: props.project,
+              })
+          : undefined
+      }
       style={selectedColor ? { backgroundColor: selectedColor } : undefined}
       className={cn(
         "mx-2 my-px flex-row items-start rounded-xl border-continuous",
+        lifted && "opacity-40",
         props.selected
           ? !selectedColor && "bg-thread-selected"
           : pressed
@@ -174,6 +190,7 @@ export const TaskListRow = memo(function TaskListRow(props: {
             props.onMoveStatus(task, status);
         }}
         shouldOpenOnLongPress
+        dismissed={lifted}
       >
         {row}
       </Menu>

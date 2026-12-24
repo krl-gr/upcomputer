@@ -9,6 +9,7 @@ import { floatingControlLayout } from "./floatingControlLayout";
  * row float over its bottom edge, and cover this much of it.
  */
 export const BotChatPanelContext = createContext<{
+  readonly threadKey: string;
   readonly composerHeight: SharedValue<number>;
   /** The same height for layout, such as a list's bottom inset. */
   readonly composerInset: number;

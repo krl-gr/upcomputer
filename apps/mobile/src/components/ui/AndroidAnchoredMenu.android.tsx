@@ -49,6 +49,7 @@ export type AndroidAnchoredMenuProps = {
   readonly accessibilityState?: AccessibilityProps["accessibilityState"];
   readonly hitSlop?: PressableProps["hitSlop"];
   readonly className?: string;
+  readonly dismissed?: boolean;
   readonly style?: StyleProp<ViewStyle>;
   readonly children: ReactNode | ((open: () => void) => ReactNode);
 };
@@ -174,6 +175,7 @@ export function AndroidAnchoredMenu(props: AndroidAnchoredMenuProps) {
   if (anchor?.keyboardWasVisible === true && !keyboardVisible) {
     close();
   }
+  if (props.dismissed && anchor !== null) close();
 
   const open = () => {
     anchorNode?.measureInWindow((x, y, width, height) => {

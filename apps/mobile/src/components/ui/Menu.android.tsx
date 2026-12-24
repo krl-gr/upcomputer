@@ -12,6 +12,7 @@ export function Menu(props: MenuProps) {
       <AndroidAnchoredMenu
         actions={props.actions}
         className={props.className}
+        dismissed={props.dismissed}
         title={props.title}
         style={props.style}
         onPressAction={onPressAction}
