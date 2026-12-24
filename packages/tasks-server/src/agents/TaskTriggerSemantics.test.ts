@@ -926,8 +926,9 @@ test("a blocked run refused for its modes leaves an older failure to the same ag
       endRun(build.threadId, "failed", { lastError: "build broke" });
       yield* endedAs(build.id, "failed");
       yield* tick;
+      // Not To Do: that would start `build` again, and its failure would no longer be its latest run.
       endRun(review.threadId, "completed", {
-        reply: { status: "To Do", summary: "Need approval.", blocked: true },
+        reply: { status: "Blocked", summary: "Need approval.", blocked: true },
       });
       yield* endedAs(review.id, "blocked");
 
