@@ -33,6 +33,8 @@ const PLUS_ICON = require("../../../assets/icons/plus.xml");
 // Material TopAppBar: 48dp icon buttons, the last one 4dp from the end.
 const ACTION_SIZE = 48;
 const ACTION_END_INSET = 4;
+// Material centers the bar's icons in its own 64dp, not in the taller bar large fonts ask for.
+const MATERIAL_BAR_HEIGHT = 64;
 
 export interface WorkspaceAppBarProps {
   readonly title: string;
@@ -175,6 +177,7 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
   const flat = useFlatWorkspaceChrome();
   const sliders = filter?.icon === "sliders";
   const { height, paddingTop, paddingBottom } = useToolbarLayout();
+  const actionTop = (Math.min(height, MATERIAL_BAR_HEIGHT) - ACTION_SIZE) / 2;
   const filterButton = (open: () => void) =>
     !filter ? null : searching ? (
       <AndroidHeaderIconButton
@@ -321,7 +324,7 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
               // Search sits in the corner; create sits inside the filter's corner slot, as its glyph does.
               style={{
                 right: ACTION_END_INSET + (search ? 0 : ACTION_SIZE),
-                top: (height - ACTION_SIZE) / 2,
+                top: actionTop,
                 width: ACTION_SIZE,
                 height: ACTION_SIZE,
               }}
@@ -332,7 +335,7 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
               className="absolute"
               style={{
                 right: ACTION_END_INSET + (search ? ACTION_SIZE : 0),
-                top: (height - ACTION_SIZE) / 2,
+                top: actionTop,
               }}
             >
               {filterMenu}
