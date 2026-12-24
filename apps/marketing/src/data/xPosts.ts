@@ -35,6 +35,14 @@ export const xPosts: XPost[] = [
     avatar: "/x-avatars/toddajohnson93.webp",
   },
   {
+    text: "this is very close to what i've been looking for. t3code's power with a cleaner UI, plus bots, tasks and computer use in one place. trying it this week, thanks for open-sourcing it 🙏",
+    name: "نبيل",
+    handle: "ceonabz",
+    date: "2026-11-11",
+    url: "https://x.com/ceonabz/status/2120647349307421144",
+    avatar: "/x-avatars/ceonabz.webp",
+  },
+  {
     text: 'Each worker agent carrying its own instructions, CLI and model, and just asking "what\'s the status?" from any thread instead of managing it: such a clean orchestration model. Nice build, Kirill 🙌',
     name: "Jean Vargas",
     handle: "JE4NVRG",
@@ -49,6 +57,14 @@ export const xPosts: XPost[] = [
     date: "2026-11-12",
     url: "https://x.com/micahbrich/status/2120916970501771702",
     avatar: "/x-avatars/micahbrich.webp",
+  },
+  {
+    text: "Excellent, it combines the smoothness of T3's cross-platform experience with the monos features of monocode that I like. I hope the iOS version comes out soon.",
+    name: "Oooooo",
+    handle: "oooo0ooooo10",
+    date: "2026-11-12",
+    url: "https://x.com/oooo0ooooo10/status/2120729899153625287",
+    avatar: "/x-avatars/oooo0ooooo10.webp",
   },
   {
     text: "You're designing an OS mate, not just a software.",
@@ -73,6 +89,14 @@ export const xPosts: XPost[] = [
     date: "2026-11-12",
     url: "https://x.com/PascualMerita/status/2120827498330022337",
     avatar: "/x-avatars/pascualmerita.webp",
+  },
+  {
+    text: "very nice! really clean UI",
+    name: "Diego Arias",
+    handle: "diegoarias941",
+    date: "2026-11-12",
+    url: "https://x.com/diegoarias941/status/2120709470074613856",
+    avatar: "/x-avatars/diegoarias941.webp",
   },
   {
     text: "Dude I tried to build this and thought this was needed for ages man",

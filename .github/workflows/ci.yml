@@ -13,7 +13,43 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  # The slowest packages outside the server and the web app: `Test Large Packages`
+  # runs these and `Test` runs every other package, new ones included.
+  LARGE_TEST_PACKAGES: "@t3tools/mobile @t3tools/client-runtime @t3tools/tasks-server"
+
 jobs:
+  # A pull request that changes only the website skips the product's build and
+  # tests; Lint still type checks and builds the site. `site_only` in
+  # .github/scripts/ci-changes.cjs lists the paths. Pushes to main always run
+  # every job. If the diff cannot be resolved, every job runs.
+  changes:
+    name: Changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      site_only: ${{ steps.detect.outputs.site_only }}
+    steps:
+      # Only the package manifests the script reads to build the dependency graph.
+      # Depth 2 brings the base commit the change is diffed against.
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          sparse-checkout: |
+            /pnpm-workspace.yaml
+            /.github/scripts/ci-changes.cjs
+            /.github/actions/ci-changes/
+            /*/package.json
+            /*/*/package.json
+            /apps/mobile-nitro/Modules/*/package.json
+            !/.repos/
+          sparse-checkout-cone-mode: false
+
+      - name: Detect a website-only change
+        id: detect
+        uses: ./.github/actions/ci-changes
+
   # Lint and the desktop build each get a runner so they run side by side
   # instead of one after another. Lint also type checks the whole workspace. The
   # `Check` job at the end of this file passes only when every other job does.
@@ -67,8 +103,13 @@ jobs:
       - name: Check
         run: vpr check
 
+      - name: Build the website
+        run: vp run --filter @upcomputer/marketing build
+
   build:
     name: Build
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.site_only != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -128,14 +169,17 @@ jobs:
       - name: Check the web app's startup chunk budget
         run: node apps/web/scripts/verify-eager-chunks.ts
 
-  # Everything except `t3` (apps/server) and the web app, which has its own job
-  # below. `--parallel` drops the package dependency ordering that `vp run`
+  # Everything except `t3` (apps/server) and the web app, which have their own jobs
+  # below, and LARGE_TEST_PACKAGES, which `test_large` runs.
+  # `--parallel` drops the package dependency ordering that `vp run`
   # applies by default: these `test` tasks declare no `dependsOn` and resolve
   # workspace deps from source, so ordering only bought us idle runners between
   # dependency layers. The concurrency limit stays at the default 4 so peak load
   # per runner is unchanged.
   test:
     name: Test
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.site_only != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -206,8 +250,53 @@ jobs:
       - name: Test
         run: |
           set -o pipefail
+          filters=()
+          for package in $LARGE_TEST_PACKAGES; do filters+=(--filter "!$package"); done
           # The runner's trace writer can crash on surrogate pairs in test output.
-          vp run --parallel --concurrency-limit 4 --filter '!t3' --filter '!@t3tools/monorepo' --filter '!@t3tools/web' test 2>&1 | python3 -u -c '
+          vp run --parallel --concurrency-limit 4 --filter '!t3' --filter '!@t3tools/monorepo' --filter '!@t3tools/web' "${filters[@]}" test 2>&1 | python3 -u -c '
+          import sys
+          for line in sys.stdin:
+              sys.stdout.write(line.encode("ascii", "backslashreplace").decode("ascii"))
+          '
+
+  # Split out of Test, where these packages took over half of the time. They need
+  # neither Electron nor libsecret.
+  test_large:
+    name: Test Large Packages
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.site_only != 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            /*
+            !/.repos/
+          sparse-checkout-cone-mode: false
+
+      - name: Install C++ toolchain for the mobile highlighter test
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential
+          command -v c++
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1
+        with:
+          node-version-file: package.json
+          cache: true
+          run-install: true
+
+      # --fail-if-no-match: a renamed package must be renamed in the list too.
+      - name: Test
+        run: |
+          set -o pipefail
+          filters=()
+          for package in $LARGE_TEST_PACKAGES; do filters+=(--filter "$package"); done
+          # The runner's trace writer can crash on surrogate pairs in test output.
+          vp run --parallel --concurrency-limit 4 --fail-if-no-match "${filters[@]}" test 2>&1 | python3 -u -c '
           import sys
           for line in sys.stdin:
               sys.stdout.write(line.encode("ascii", "backslashreplace").decode("ascii"))
@@ -218,6 +307,8 @@ jobs:
   # was the slowest job of the run (Test step median 410s against 296s for shard 1).
   test_web:
     name: Test Web ${{ matrix.shard }}
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.site_only != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -288,6 +379,8 @@ jobs:
   # split files by recorded duration (apps/server/src/testUtils/weightedShardSequencer.ts).
   test_server:
     name: Test Server ${{ matrix.shard }}
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.site_only != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     strategy:
@@ -411,6 +504,8 @@ jobs:
   # for checks that take under 3s, on the critical path of every PR.
   rust:
     name: Rust
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.site_only != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -552,6 +647,8 @@ jobs:
 
   release_smoke:
     name: Release Smoke
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.site_only != 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -585,9 +682,11 @@ jobs:
     if: ${{ always() }}
     needs:
       [
+        changes,
         lint,
         build,
         test,
+        test_large,
         test_web,
         test_server,
         transfer-report,
@@ -604,8 +703,15 @@ jobs:
           RESULTS: ${{ toJSON(needs) }}
         run: |
           echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
-          # Only the mobile native jobs skip on purpose: when no native mobile code
+          # The mobile native jobs skip on purpose: when no native mobile code
           # changed, and outside pingdotgg/t3code, which ships the mobile app.
-          echo "$RESULTS" | jq -e 'all(to_entries[];
-            .value.result == "success"
-            or ((.key | startswith("mobile_native_")) and .value.result == "skipped"))' > /dev/null
+          # The product jobs may skip only when `changes` succeeded and found a
+          # website-only change.
+          echo "$RESULTS" | jq -e '
+            (.changes.result == "success" and .changes.outputs.site_only == "true") as $site_only
+            | ["build", "test", "test_large", "test_web", "test_server", "transfer-report", "rust", "release_smoke"] as $product
+            | all(to_entries[];
+                .value.result == "success"
+                or (.value.result == "skipped"
+                  and ((.key | startswith("mobile_native_"))
+                    or ($site_only and (.key | IN($product[]))))))' > /dev/null

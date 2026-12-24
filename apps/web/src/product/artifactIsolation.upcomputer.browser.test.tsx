@@ -34,8 +34,11 @@ const versionOf = (content: string): ArtifactVersion => ({
   createdAt: "2026-12-01T00:00:00.000Z",
 });
 
-/** Runs the page in the real frame until it says it is done, then proves the probe was listening. */
-async function hitsOf(content: string) {
+/**
+ * Runs the page in the real frame until it says it is done, then proves the probe was listening.
+ * `staying` then asks the page whether it is still there: one that left would show an error by now.
+ */
+async function hitsOf(content: string, { staying = false } = {}) {
   await using probe = await openProbe();
   const onState = vi.fn<(patch: Record<string, unknown>) => void>();
   await using _screen = await render(
@@ -60,10 +63,19 @@ async function hitsOf(content: string) {
   const after = await probe.read();
   expect(after.requests).toContain("/control");
   await callOut();
+  if (staying) {
+    const page = document.querySelector<HTMLIFrameElement>('iframe[title="Page"]');
+    page?.contentWindow?.frames[0]?.postMessage("still there?", "*");
+    await vi.waitFor(() => expect(onState).toHaveBeenCalledWith({ still: true }), {
+      timeout: 10_000,
+    });
+  }
+  // Read last: the page may report before its attempt is through, and has had its time by now.
+  const last = await probe.read();
   return {
     connections: before.connections,
-    packets: (await probe.read()).packets,
-    requests: after.requests.filter((url) => url !== "/control"),
+    packets: last.packets,
+    requests: last.requests.filter((url) => url !== "/control"),
     reported: onState.mock.calls[0]?.[0],
   };
 }
@@ -152,12 +164,16 @@ addEventListener("load", async () => {
 });
 </script>`;
 
+/**
+ * The state goes first: a page that tries to leave shows an error page next, and that may drop
+ * what it posts after the attempt.
+ */
 const leaving = (script: string) =>
   `<a id="link" href="http://PROBE/link" ping="http://PROBE/ping">out</a>
    <a id="blank" href="http://PROBE/blank" target="_blank">out</a>
    <a id="file" href="http://PROBE/download" download>out</a>
    <form id="form" action="http://PROBE/form"><input name="secret" value="s3cret"></form>
-   <script>addEventListener("load", () => { try { ${script} } catch {} upArtifact.setState({ tried: true }); });</script>`;
+   <script>addEventListener("load", () => { upArtifact.setState({ tried: true }); try { ${script} } catch {} });</script>`;
 
 /** What a frame would run: it asks a TURN server, which gets the secret as the user name. */
 const CALL_OUT = `<script>
@@ -318,8 +334,11 @@ describe("an artifact's page", () => {
     ["the whole app", `top.location.href = "http://PROBE/top"`],
     ["a link", `document.getElementById("link").click()`],
     [
-      "a link the page handles first",
-      `const link = document.getElementById("link"); link.addEventListener("click", (event) => event.stopImmediatePropagation()); link.click()`,
+      "a link clicked with an event stopped before it is sent",
+      // The bridge never sees this click, so only the policy holds the frame.
+      `const event = new MouseEvent("click", { bubbles: true, cancelable: true });
+       event.stopImmediatePropagation();
+       document.getElementById("link").dispatchEvent(event)`,
     ],
     ["a new window", `document.getElementById("blank").click()`],
     ["a download", `document.getElementById("file").click()`],
@@ -331,6 +350,35 @@ describe("an artifact's page", () => {
   ])("carries nothing out by %s", async (_name, script) => {
     const hits = await hitsOf(leaving(script));
     expect(hits).toMatchObject({ connections: 0, packets: 0, requests: [] });
+  });
+
+  it("stays on screen and carries nothing out when it handles a link click itself", async () => {
+    const hits = await hitsOf(
+      `<div style="height: 2000px"></div>
+       <a id="out" href="http://PROBE/link" ping="http://PROBE/ping">out</a>
+       <a id="menu" href="#100%">menu</a>
+       <script>
+         addEventListener("message", (event) => {
+           if (event.data === "still there?") upArtifact.setState({ still: true });
+         });
+         addEventListener("load", () => {
+           const out = document.getElementById("out");
+           out.addEventListener("click", (event) => event.stopImmediatePropagation());
+           out.click();
+           let thrown = null;
+           const menu = document.getElementById("menu");
+           menu.addEventListener("click", (event) => {
+             try { event.stopPropagation(); event.preventDefault(); } catch (error) { thrown = String(error); }
+           });
+           scrollTo(0, 500);
+           menu.click();
+           upArtifact.setState({ scrollY, thrown });
+         });
+       </script>`,
+      { staying: true },
+    );
+    expect(hits).toMatchObject({ connections: 0, packets: 0, requests: [] });
+    expect(hits.reported).toEqual({ scrollY: 500, thrown: null });
   });
 
   it.each(FRAMES)("calls nobody from %s", async (_name, script) => {

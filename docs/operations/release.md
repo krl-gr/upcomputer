@@ -56,9 +56,11 @@ This document covers the unified release workflow for stable and nightly desktop
 
 ## Green CI first
 
-The release ships only a commit that CI (`.github/workflows/ci.yml`) passed. Its preflight looks up the CI runs for the released commit and continues once one of them has succeeded, waiting up to 20 minutes while CI is still running, so a release dispatched right after a merge to `main` waits for that merge's CI. It stops with an error when CI failed, was cancelled, or never ran for the commit: fix `main` or re-run the failed CI jobs, then dispatch the release again. Only the branding check runs in the preflight itself.
+The release ships only a commit that CI (`.github/workflows/ci.yml`) passed. Its preflight looks up the CI runs for the released commit and continues once one of them has succeeded with every job, waiting up to 20 minutes while CI is still running, so a release dispatched right after a merge to `main` waits for that merge's CI. It stops with an error when CI failed, was cancelled, or never ran for the commit: fix `main` or re-run the failed CI jobs, then dispatch the release again. Only the branding check runs in the preflight itself.
 
 CI runs each suite on its own runner. Running the whole monorepo's tests again on the single preflight runner made timing-sensitive tests fail there although CI had passed them, so a release never repeats CI's checks.
+
+A pull request that changes only the website skips the product's build and tests (`site_only` in `.github/scripts/ci-changes.cjs`). The preflight ignores such a run and waits for the push to `main`, which always runs every job.
 
 ## Pull request macOS previews
 
