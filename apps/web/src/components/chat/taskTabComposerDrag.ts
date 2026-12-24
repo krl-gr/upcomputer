@@ -35,18 +35,11 @@ function taskTabDragData(surface: RightPanelSurface): ComposerTaskDragData | nul
   return task && buildComposerTaskDragData(task);
 }
 
-function backgroundBehind(node: Element): string {
-  for (let element: Element | null = node; element; element = element.parentElement) {
-    const color = getComputedStyle(element).backgroundColor;
-    if (color !== "transparent" && color !== "rgba(0, 0, 0, 0)") return color;
-  }
-  return "";
-}
-
 // The tab row clips and holds its tabs to the row, so a copy of the tab follows the pointer out.
 function tabGhost(node: HTMLElement): HTMLElement {
   const rect = node.getBoundingClientRect();
   const ghost = node.cloneNode(true) as HTMLElement;
+  const tabColor = getComputedStyle(node).backgroundColor;
   ghost.setAttribute("aria-hidden", "true");
   Object.assign(ghost.style, {
     position: "fixed",
@@ -58,9 +51,10 @@ function tabGhost(node: HTMLElement): HTMLElement {
     zIndex: "100",
     pointerEvents: "none",
     transition: "none",
-    backgroundColor: backgroundBehind(node),
+    // Tab colors are see-through, and the copy moves over the chat's text.
+    background: `linear-gradient(${tabColor}, ${tabColor}) var(--background)`,
   });
-  node.ownerDocument.body.append(ghost);
+  document.body.append(ghost);
   return ghost;
 }
 
@@ -93,25 +87,34 @@ export function TaskTabComposerDrag(props: {
       const node = draggableNodes.get(active.id)?.node.current;
       const start = activatorEvent ? getEventCoordinates(activatorEvent) : null;
       if (tasks.length === 0 || !node || !start) return;
+      // The composer is looked up in the main window, so a pop-out's tab would quote into its chat.
+      if (node.ownerDocument !== document) return;
       const rect = node.getBoundingClientRect();
-      const doc = node.ownerDocument;
       const current: TabDrag = { tasks, point: null, stop: () => {} };
       let ghost: HTMLElement | null = null;
       const onMove = (event: PointerEvent) => {
+        if (event.buttons === 0) return finish(false);
         const point = { x: event.clientX, y: event.clientY };
         current.point = point;
         moveComposerTaskDrag(point);
         const outside = point.y < rect.top || point.y > rect.bottom;
-        if (outside) ghost ??= tabGhost(node);
+        if (outside && !ghost) ghost = tabGhost(node);
         if (!ghost) return;
         ghost.style.visibility = outside ? "" : "hidden";
         ghost.style.transform = `translate(${rect.left + point.x - start.x}px, ${rect.top + point.y - start.y}px)`;
       };
+      // dnd-kit reports no end when the release comes before React has rendered the drag's start.
+      // Its own listeners run first, so a drag it does end has already dropped by now.
+      const onRelease = () => finish(false);
       current.stop = () => {
-        doc.removeEventListener("pointermove", onMove);
+        document.removeEventListener("pointermove", onMove);
+        document.removeEventListener("pointerup", onRelease);
+        document.removeEventListener("pointercancel", onRelease);
         ghost?.remove();
       };
-      doc.addEventListener("pointermove", onMove, { passive: true });
+      document.addEventListener("pointermove", onMove, { passive: true });
+      document.addEventListener("pointerup", onRelease);
+      document.addEventListener("pointercancel", onRelease);
       drag.current = current;
     },
     onDragEnd: () => finish(true),

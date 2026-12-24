@@ -225,4 +225,33 @@ describe("dragging a task's tab into the composer", () => {
     expect(drops).toEqual([]);
     expect(moves).toEqual([]);
   });
+
+  it("ends when the button is released before the drag has rendered", async () => {
+    const { screen, overStates, drops, tab, composer } = await setup();
+    await using _screen = screen;
+    const element = tab("Ship the release notes").element();
+    const { left, top } = element.getBoundingClientRect();
+    const send = (type: string, x: number, buttons: number) =>
+      element.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          isPrimary: true,
+          clientX: left + x,
+          clientY: top + 5,
+          buttons,
+        }),
+      );
+
+    // Sent in one task, as when the app is busy: React renders nothing in between.
+    send("pointerdown", 5, 1);
+    send("pointermove", 30, 1);
+    send("pointerup", 30, 0);
+    await composer.hover({ position: { x: 10, y: 10 } });
+    await composer.hover({ position: { x: 20, y: 14 } });
+
+    expect(tabCopy()).toBeNull();
+    expect(overStates).not.toContain(true);
+    expect(drops).toEqual([]);
+  });
 });
