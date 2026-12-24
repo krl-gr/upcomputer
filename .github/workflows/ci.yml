@@ -13,6 +13,11 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  # The slowest packages outside the server and the web app: `Test Large Packages`
+  # runs these and `Test` runs every other package, new ones included.
+  LARGE_TEST_PACKAGES: "@t3tools/mobile @t3tools/client-runtime @t3tools/tasks-server"
+
 jobs:
   # A pull request that changes only the website skips the product's build and
   # tests; Lint still type checks and builds the site. `site_only` in
@@ -164,8 +169,9 @@ jobs:
       - name: Check the web app's startup chunk budget
         run: node apps/web/scripts/verify-eager-chunks.ts
 
-  # Everything except `t3` (apps/server) and the web app, which has its own job
-  # below. `--parallel` drops the package dependency ordering that `vp run`
+  # Everything except `t3` (apps/server) and the web app, which have their own jobs
+  # below, and LARGE_TEST_PACKAGES, which `test_large` runs.
+  # `--parallel` drops the package dependency ordering that `vp run`
   # applies by default: these `test` tasks declare no `dependsOn` and resolve
   # workspace deps from source, so ordering only bought us idle runners between
   # dependency layers. The concurrency limit stays at the default 4 so peak load
@@ -244,8 +250,53 @@ jobs:
       - name: Test
         run: |
           set -o pipefail
+          filters=()
+          for package in $LARGE_TEST_PACKAGES; do filters+=(--filter "!$package"); done
           # The runner's trace writer can crash on surrogate pairs in test output.
-          vp run --parallel --concurrency-limit 4 --filter '!t3' --filter '!@t3tools/monorepo' --filter '!@t3tools/web' test 2>&1 | python3 -u -c '
+          vp run --parallel --concurrency-limit 4 --filter '!t3' --filter '!@t3tools/monorepo' --filter '!@t3tools/web' "${filters[@]}" test 2>&1 | python3 -u -c '
+          import sys
+          for line in sys.stdin:
+              sys.stdout.write(line.encode("ascii", "backslashreplace").decode("ascii"))
+          '
+
+  # Split out of Test, where these packages took over half of the time. They need
+  # neither Electron nor libsecret.
+  test_large:
+    name: Test Large Packages
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.site_only != 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            /*
+            !/.repos/
+          sparse-checkout-cone-mode: false
+
+      - name: Install C++ toolchain for the mobile highlighter test
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential
+          command -v c++
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1
+        with:
+          node-version-file: package.json
+          cache: true
+          run-install: true
+
+      # --fail-if-no-match: a renamed package must be renamed in the list too.
+      - name: Test
+        run: |
+          set -o pipefail
+          filters=()
+          for package in $LARGE_TEST_PACKAGES; do filters+=(--filter "$package"); done
+          # The runner's trace writer can crash on surrogate pairs in test output.
+          vp run --parallel --concurrency-limit 4 --fail-if-no-match "${filters[@]}" test 2>&1 | python3 -u -c '
           import sys
           for line in sys.stdin:
               sys.stdout.write(line.encode("ascii", "backslashreplace").decode("ascii"))
@@ -635,6 +686,7 @@ jobs:
         lint,
         build,
         test,
+        test_large,
         test_web,
         test_server,
         transfer-report,
@@ -657,7 +709,7 @@ jobs:
           # website-only change.
           echo "$RESULTS" | jq -e '
             (.changes.result == "success" and .changes.outputs.site_only == "true") as $site_only
-            | ["build", "test", "test_web", "test_server", "transfer-report", "rust", "release_smoke"] as $product
+            | ["build", "test", "test_large", "test_web", "test_server", "transfer-report", "rust", "release_smoke"] as $product
             | all(to_entries[];
                 .value.result == "success"
                 or (.value.result == "skipped"
