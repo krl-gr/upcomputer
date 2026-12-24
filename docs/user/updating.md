@@ -69,7 +69,7 @@ Turn on **Automatically update provider CLIs** (**Automatic updates** on mobile)
 
 ### Update refused: old service launcher
 
-An app update replaces the server process, but an older background service launcher keeps running until the service restarts. Launchers from before `0.1.17-nightly.20261217.6373` (or launchers whose version cannot be verified) can damage the database if an update rolls back, so Up.computer refuses the remote update and leaves everything running unchanged.
+An app update replaces the server process, but an older background service launcher keeps running until the service restarts. Launchers from before `0.0.44-nightly.20261220.793` (or launchers whose version cannot be verified) can damage the database if an update rolls back, so Up.computer refuses the remote update and leaves everything running unchanged.
 
 #### If the error gives a `up service restart` command
 
@@ -88,7 +88,7 @@ First, identify the Up.computer home directory (`<Up.computer home>`) and databa
   - **Linux**: Check `T3CODE_HOME` in `systemctl --user cat t3code.service` (`~/.config/systemd/user/t3code.service`).
   - **macOS**: Check `T3CODE_HOME` in `~/Library/LaunchAgents/com.t3tools.t3code.service.plist`.
   - **Windows**: Check the `--base-dir` argument in the `t3code-<domain>-<user>` task's action in Task Scheduler.
-- The database is `<Up.computer home>/userdata/statev2.sqlite` (versions before `0.1.0` use `state.sqlite`).
+- The database is `<Up.computer home>/userdata/statev2.sqlite`.
 
 Then follow these steps in order:
 
@@ -103,16 +103,16 @@ Then follow these steps in order:
    - **macOS**: Confirm `launchctl print gui/$(id -u)/com.t3tools.t3code.service` reports that the service could not be found (plain `bootout` can return before shutdown finishes).
    - **Windows**: Confirm the task shows Ready/Disabled in Task Scheduler and no `t3.exe` process for this home is still running.
 4. **Copy the database with its `-wal` and `-shm` files** (this path makes no automatic backup):
-   - **Linux / macOS** (replace `~/.upcomputer` with your `<Up.computer home>` and `statev2.sqlite` with `state.sqlite` if pre-0.1.0):
+   - **Linux / macOS** (replace `~/.upcomputer` with your `<Up.computer home>`):
      ```sh
-     mkdir -m 700 ~/t3-backup && cp ~/.upcomputer/userdata/statev2.sqlite* ~/t3-backup/
+     mkdir -m 700 ~/upcomputer-backup && cp ~/.upcomputer/userdata/statev2.sqlite* ~/upcomputer-backup/
      ```
-   - **Windows (PowerShell)** (replace `$HOME\.upcomputer` with your `<Up.computer home>` and `statev2.sqlite` with `state.sqlite` if pre-0.1.0):
+   - **Windows (PowerShell)** (replace `$HOME\.upcomputer` with your `<Up.computer home>`):
      ```powershell
      New-Item -ItemType Directory "$HOME\upcomputer-backup" -ErrorAction Stop | Out-Null
      Copy-Item "$HOME\.upcomputer\userdata\statev2.sqlite*" "$HOME\upcomputer-backup\" -ErrorAction Stop
      ```
-   Use a new backup directory name if `t3-backup` already exists so you never overwrite an earlier backup or mix `-wal` files from different runs. Verify that the main database file and any `-wal` and `-shm` files beside it were copied.
+   Use a new backup directory name if `upcomputer-backup` already exists so you never overwrite an earlier backup or mix `-wal` files from different runs. Verify that the main database file and any `-wal` and `-shm` files beside it were copied.
 5. **Run the update in a fresh terminal outside Up.computer** (a fresh PowerShell window on Windows):
    - **Linux / macOS**:
      ```sh
