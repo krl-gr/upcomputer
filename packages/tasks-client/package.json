@@ -51,6 +51,10 @@
       "types": "./src/environmentAccess.ts",
       "import": "./src/environmentAccess.ts"
     },
+    "./runs/remoteRun": {
+      "types": "./src/runs/remoteRun.ts",
+      "import": "./src/runs/remoteRun.ts"
+    },
     "./taskRunStatus": {
       "types": "./src/taskRunStatus.ts",
       "import": "./src/taskRunStatus.ts"

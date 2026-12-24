@@ -1,3 +1,5 @@
+import type { TaskAgentRun } from "@t3tools/tasks-contracts/v1";
+
 import { statusGroupKey } from "./taskStatusGroups.ts";
 
 /** Run-count status for a blocked run that is no longer its task's latest run. */
@@ -60,11 +62,13 @@ export function runListStartsWithLatestRun(runCountFilter: string | null): boole
 /**
  * `taskStatus` is the status of the run's task, given only where the run is its task's latest run
  * (as every `blocked` run count is): a blocked run awaits input only while its task asks the person.
+ * `waitingFor` is what a running run waits for in its chat on a linked computer.
  */
 export function taskRunState(
   runStatus: string | null | undefined,
   hasPendingApproval: boolean,
   taskStatus?: string | null,
+  waitingFor?: TaskAgentRun["remoteWaitingFor"],
 ): TaskRunState | null {
   if (hasPendingApproval) return { kind: "approval" };
   const normalized = runStatus?.trim().toLowerCase();
@@ -82,7 +86,8 @@ export function taskRunState(
     case "completed":
       return { kind: "completed" };
     case "running":
-      return { kind: "working" };
+      if (waitingFor === "approval") return { kind: "approval" };
+      return { kind: waitingFor === "answer" ? "awaitingInput" : "working" };
     case "blocked":
       return { kind: taskAsksPerson(taskStatus) ? "awaitingInput" : "blocked" };
     // A blocked run a newer run replaced: history, not a call to action.
