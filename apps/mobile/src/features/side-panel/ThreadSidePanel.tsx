@@ -650,7 +650,7 @@ function SurfaceScreen(props: {
     case "planner":
       return <PlannerView />;
     case "artifacts":
-      return <ArtifactsView chatKey={`${thread.environmentId}:${thread.id}`} />;
+      return <ArtifactsView chat={{ environmentId: thread.environmentId, threadId: thread.id }} />;
     case "limits":
       return <LimitsPanelView />;
     case "linkedItems":

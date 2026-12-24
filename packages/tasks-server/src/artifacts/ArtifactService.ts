@@ -269,6 +269,9 @@ const make = Effect.gen(function* () {
       const pattern = `%${query.replace(/[\\%_]/g, "\\$&")}%`;
       const conditions = [
         ...(input.projectId === undefined ? [] : [sql`a.project_id = ${input.projectId}`]),
+        ...(input.sourceThreadId === undefined
+          ? []
+          : [sql`a.source_thread_id = ${input.sourceThreadId}`]),
         ...(input.includeArchived === true ? [] : [sql`a.archived_at IS NULL`]),
         ...(input.tags ?? []).map(
           (tag) =>

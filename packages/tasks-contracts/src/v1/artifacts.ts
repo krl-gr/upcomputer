@@ -100,6 +100,8 @@ export type ArtifactVersion = typeof ArtifactVersion.Type;
 
 export const ArtifactListInput = Schema.Struct({
   projectId: Schema.optional(ProjectId),
+  /** Only what was made in this chat. A server that predates this lists every chat's. */
+  sourceThreadId: Schema.optional(ThreadId),
   /** Every tag must be on the artifact. */
   tags: Schema.optional(ArtifactTags),
   /** Matches titles and tags, without regard to case. */

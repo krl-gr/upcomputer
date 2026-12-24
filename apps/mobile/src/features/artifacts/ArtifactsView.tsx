@@ -3,7 +3,9 @@ import {
   artifactListStatus,
   matchingArtifacts,
   type ScopedArtifact,
+  withChatArtifacts,
 } from "@t3tools/tasks-client/artifacts/artifactLists";
+import type { ArtifactChat } from "@t3tools/tasks-client/artifacts/artifactStore";
 import { useGT, useMessages } from "gt-react-native";
 import { use, useState } from "react";
 import { Platform, Pressable, View } from "react-native";
@@ -23,7 +25,7 @@ import { useWorkspaceState } from "../../state/workspace";
 import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
 import { tasksEnvironments } from "../tasks/taskListState";
 import { TaskTagChip } from "../tasks/TaskTagChip";
-import { artifactStore, useArtifacts } from "./artifactData";
+import { artifactStore, useArtifacts, useChatArtifacts } from "./artifactData";
 import { artifactKindIcon } from "./ArtifactAuthor";
 import { artifactListMenu, artifactProjectKey } from "./artifactListMenu";
 import { updateArtifactPreferences, useArtifactPreferences } from "./artifactPreferences";
@@ -35,11 +37,12 @@ import { useOpenArtifact } from "./openArtifact";
  * rows. The header has Search and one menu, which holds the view and every filter.
  */
 export function ArtifactsView(props: {
-  /** The chat this list is beside, `environment:thread`. */
-  readonly chatKey: string;
+  /** The chat this list is beside. */
+  readonly chat: ArtifactChat;
 }) {
+  const { chat } = props;
   const gt = useGT();
-  const openArtifact = useOpenArtifact(props.chatKey);
+  const openArtifact = useOpenArtifact(`${chat.environmentId}:${chat.threadId}`);
   const { view, filters } = useArtifactPreferences();
   const [pickedProject, setPickedProject] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -49,11 +52,14 @@ export function ArtifactsView(props: {
     ({ connectionState, environmentId }) =>
       connectionState === "connected" || artifactStore.readList(environmentId).loaded,
   );
-  const all = useArtifacts(reachable.map((environment) => environment.environmentId));
+  const listed = useArtifacts(reachable.map((environment) => environment.environmentId));
+  const only = filters.thisChat ? chat : null;
+  const own = useChatArtifacts(only);
+  const all = only && own ? withChatArtifacts(listed, only, own) : listed;
   const projects = useProjects().filter((project) => !project.isScratch);
   const projectOf = new Map(projects.map((project) => [artifactProjectKey(project), project]));
   const projectKey = pickedProject !== null && projectOf.has(pickedProject) ? pickedProject : null;
-  const artifacts = matchingArtifacts(all.artifacts, filters, query).filter(
+  const artifacts = matchingArtifacts(all.artifacts, filters, query, chat).filter(
     (artifact) =>
       projectKey === null ||
       artifactProjectKey({ environmentId: artifact.environmentId, id: artifact.projectId }) ===
@@ -67,6 +73,7 @@ export function ArtifactsView(props: {
 
   const retry = () => {
     for (const { environmentId } of reachable) artifactStore.retryList(environmentId);
+    if (only) artifactStore.chats.retry(only);
   };
   const menu = artifactListMenu(
     {

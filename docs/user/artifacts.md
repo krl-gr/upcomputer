@@ -11,8 +11,9 @@ launch checklist I can tick". A new artifact opens beside the chat. Later, ask f
 same words you would use for a person: "Add last week's numbers to the metrics page".
 
 Find every artifact under **Artifacts** in the sidebar, or in the chat's side panel. On your phone,
-open a bot's chat, tap `+` and choose **Artifacts**. Search and filters are at the top of the page. In
-chats, tasks and messages, an artifact appears as a link with its title; click it to open it.
+open a bot's chat, tap `+` and choose **Artifacts**. Search and filters are at the top of the page. To
+see only what was made in the open chat, turn on **This chat** in the `•••` menu of its side panel's
+list. In chats, tasks and messages, an artifact appears as a link with its title; click it to open it.
 
 ## What you do in the page stays
 

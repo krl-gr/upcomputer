@@ -47,7 +47,7 @@ export default function ArtifactsPanel(props: ExperimentalWebRightPanelSurfacePr
     () => scopeThreadRef(props.environmentId, props.threadId),
     [props.environmentId, props.threadId],
   );
-  const browser = useArtifactBrowser("panel");
+  const browser = useArtifactBrowser(panelRef);
   const open = ({ environmentId, id }: ScopedArtifact) =>
     openArtifactTab(panelRef, { environmentId, id, version: null });
   return (

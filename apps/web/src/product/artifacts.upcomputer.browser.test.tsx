@@ -136,6 +136,49 @@ describe("the Artifacts list", () => {
       tabs: [tabOf("metrics")],
     });
   });
+
+  it("shows only what this chat made, also past the list's limit", async () => {
+    using _storage = {
+      [Symbol.dispose]: () => localStorage.removeItem("upcomputer:artifacts:filters:panel"),
+    };
+    using _environment = installFakeEnvironment([]);
+    using server = installFakeArtifactServer();
+    using beside = chat("this-chat");
+    using empty = chat("quiet-chat");
+    server.create({ id: "far", title: "First", threadId: beside.threadId, unlisted: true });
+    server.create({ id: "mine", title: "Mine", threadId: beside.threadId });
+    server.create({ id: "other", title: "Other", threadId: ThreadId.make("other-chat") });
+    server.create({ id: "loose", title: "Loose" });
+    const panel = (threadId: ThreadId) => (
+      <div className="flex" style={{ width: 520, height: 600 }}>
+        <ArtifactsPanel {...panelProps(threadId)} />
+      </div>
+    );
+    await using screen = await render(panel(beside.threadId));
+    const shown = () =>
+      [...screen.container.querySelectorAll<HTMLElement>("[data-artifact-tile]")].map(
+        (tile) => tile.dataset.artifactTile,
+      );
+    await expect.poll(shown).toEqual(["loose", "other", "mine"]);
+
+    await userEvent.click(screen.getByRole("button", { name: "View and filters" }));
+    const thisChat = page.getByRole("switch", { name: "This chat" });
+    await expect.element(thisChat).not.toBeChecked();
+    await userEvent.click(thisChat);
+    await expect.poll(shown).toEqual(["mine", "far"]);
+    await expect
+      .element(screen.getByRole("button", { name: "View and filters, 1 applied" }))
+      .toBeInTheDocument();
+    server.create({ id: "next", title: "Next", threadId: beside.threadId });
+    await expect.poll(shown).toEqual(["next", "mine", "far"]);
+
+    await screen.rerender(panel(empty.threadId));
+    await expect
+      .element(screen.getByText("No artifacts match the current filters"))
+      .toBeInTheDocument();
+    await userEvent.click(page.getByRole("button", { name: "Reset" }));
+    await expect.poll(shown).toEqual(["next", "loose", "other", "mine"]);
+  });
 });
 
 describe("the Artifacts page", () => {
@@ -189,6 +232,8 @@ describe("the Artifacts page", () => {
     const dot = () => screen.container.querySelector("[data-artifact-filtered]");
     expect(dot()).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "View and filters" }));
+    // The page is beside no chat.
+    await expect.element(page.getByRole("switch")).toHaveAccessibleName("Show archived");
     await userEvent.click(page.getByRole("switch", { name: "Show archived" }));
     await expect.poll(titles).toEqual(["old", "notes", "metrics"]);
     expect(dot()?.checkVisibility()).toBe(true);

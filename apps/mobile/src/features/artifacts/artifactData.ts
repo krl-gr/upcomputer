@@ -9,6 +9,7 @@ import {
   type ScopedArtifactList,
 } from "@t3tools/tasks-client/artifacts/artifactLists";
 import {
+  type ArtifactChat,
   type ArtifactVersionKey,
   createArtifactStore,
 } from "@t3tools/tasks-client/artifacts/artifactStore";
@@ -65,6 +66,12 @@ export function useArtifact(ref: ArtifactRef): {
     missing,
     failed: artifact === undefined && !missing && (list.failed || single?.failed === true),
   };
+}
+
+/** What the server has for a chat; undefined while nothing asks or it cannot be asked. */
+export function useChatArtifacts(chat: ArtifactChat | null) {
+  const list = useArtifacts(chat === null ? [] : [chat.environmentId]);
+  return useKeyedLoad(artifactStore.chats, list.loaded && !list.unsupported ? chat : null);
 }
 
 export function retryArtifact(ref: ArtifactRef) {

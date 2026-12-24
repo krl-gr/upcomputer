@@ -1,9 +1,8 @@
-import { EnvironmentId, OrchestrationMessageContext } from "@t3tools/contracts";
+import { EnvironmentId, OrchestrationMessageContext, ThreadId } from "@t3tools/contracts";
 import { createShownVersions } from "@t3tools/tasks-client/artifacts/artifactKeys";
 import {
-  type ArtifactFilters,
+  ArtifactFilters,
   type ArtifactListView,
-  DEFAULT_ARTIFACT_FILTERS,
   matchingArtifacts,
   type ScopedArtifact,
 } from "@t3tools/tasks-client/artifacts/artifactLists";
@@ -18,6 +17,7 @@ import { artifactHostScript, readHostMessage } from "./artifactPageHost";
 import { artifactViewerState } from "./viewerState";
 
 const decodeContext = Schema.decodeUnknownSync(OrchestrationMessageContext);
+const decodeFilters = Schema.decodeSync(ArtifactFilters);
 
 const SECRET = "secret-1";
 const posted = (message: unknown, envelope: object = {}) =>
@@ -107,13 +107,15 @@ const artifact = (id: string, title: string, over: Partial<ScopedArtifact> = {})
   }) satisfies ScopedArtifact;
 
 it("the list's one menu holds the look and every filter, and leads back to all of them", () => {
+  const chat = { environmentId, threadId: ThreadId.make("t1") };
   const artifacts = [
     artifact("a1", "Metrics", { tags: ["weekly" as never] }),
-    artifact("a2", "Launch map", { projectId: "p2" as never }),
+    artifact("a2", "Launch map", { projectId: "p2" as never, sourceThreadId: chat.threadId }),
     artifact("a3", "Old plan", { archivedAt: "2026-12-22T11:00:00.000Z" }),
   ];
   let view: ArtifactListView = "grid";
-  let filters: ArtifactFilters = DEFAULT_ARTIFACT_FILTERS;
+  // What a phone stored before This chat existed still counts.
+  let filters = decodeFilters({ tags: [], archived: false });
   let projectKey: string | null = null;
   const gt = ((parts: TemplateStringsArray, ...values: ReadonlyArray<object>) =>
     typeof parts === "object" && "raw" in parts
@@ -141,7 +143,8 @@ it("the list's one menu holds the look and every filter, and leads back to all o
     if (!row || "items" in row) throw new Error(`No choice ${id}`);
     row.onPress();
   };
-  const shown = (query = "") => matchingArtifacts(artifacts, filters, query).map(({ id }) => id);
+  const shown = (query = "") =>
+    matchingArtifacts(artifacts, filters, query, chat).map(({ id }) => id);
 
   expect(menu().title).toBe("View and filters");
   expect(shown()).toEqual(["a1", "a2"]);
@@ -150,6 +153,10 @@ it("the list's one menu holds the look and every filter, and leads back to all o
   expect(rows(menu().items).map((item) => item.id)).not.toContain("project:env:p3");
   choose("view:list");
   expect(view).toBe("list");
+  choose("this-chat");
+  expect(shown()).toEqual(["a2"]);
+  expect(menu().title).toBe("View and filters, 1 applied");
+  choose("this-chat");
   choose("archived");
   expect(shown()).toEqual(["a1", "a2", "a3"]);
   choose("tag:weekly");
