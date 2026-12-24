@@ -166,6 +166,38 @@ describe("ServerUpdateAction", () => {
   );
 });
 
+describe("ServerUpdateAction for a server that cannot update itself", () => {
+  it.each(["button", "icon"] as const)(
+    "says how to update by hand instead of copying an npm command (%s)",
+    async (appearance) => {
+      using _state = setup();
+      await using screen = await renderAction({ selfUpdate: null, appearance });
+
+      expect(button(screen)).toBeUndefined();
+      expect(screen.container.textContent).toBe(
+        "Update Up.computer on that machine, then restart up serve.",
+      );
+    },
+  );
+
+  it("copies the installed launcher's update command", async () => {
+    using _state = setup();
+    await using screen = await renderAction({
+      selfUpdate: null,
+      installation: { kind: "t3-launcher", launcher: "/opt/bin/up", baseDir: "/data" },
+    });
+    await click(screen, "Copy update command");
+
+    const command = "'/opt/bin/up' update --base-dir '/data' 0.0.31";
+    expect(testState.clipboard).toHaveBeenCalledWith(command);
+    expect(testState.toast).toHaveBeenCalledWith({
+      type: "success",
+      title: "Update command copied",
+      description: `Run \`${command}\` on Test server, then restart Up.computer with your usual options.`,
+    });
+  });
+});
+
 describe("ServerUpdatesAction", () => {
   const targets: ReadonlyArray<ServerUpdateTarget> = [
     {

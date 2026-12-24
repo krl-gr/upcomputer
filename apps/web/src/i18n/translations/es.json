@@ -3305,20 +3305,20 @@
   "bc5b3e98befaf0e5": ["El entorno ", ["environmentId"], " está sin conexión."],
   "a73d2c3ed489108b": ["El entorno ", ["environmentId"], " está bloqueado."],
   "c1600e511e771dce": ["El entorno ", ["environmentId"], " no está conectado."],
-  "90164b8a5bf68c9f": [
-    "No se pudo confirmar que el servidor se reanudara en t3@",
+  "49c2eda5fd5d1557": [
+    "No se pudo confirmar que el servidor se reanudara en Up.computer ",
     ["version"],
     ". Vuelve a conectar para comprobar el resultado de la actualización."
   ],
-  "0c081aa150cccda2": [
-    "La actualización a t3@",
+  "333cdc9dec5d53b6": [
+    "La actualización a Up.computer ",
     ["version"],
     " terminó antes de que el servidor aceptara el reinicio."
   ],
   "a21dc78925a16ea3": "La app de escritorio se reanudó sin instalar la actualización preparada.",
-  "a39fc2719a7760d6": ["La actualización a t3@", ["version"], " se aplicó."],
-  "94a4108f41bb9fa7": ["La actualización a t3@", ["version"], " se revirtió."],
-  "b0e78051d0f50f7d": ["La actualización a t3@", ["version"], " falló."],
+  "5cdf54bf1f92db26": ["La actualización a Up.computer ", ["version"], " se aplicó."],
+  "81c3a470c2fe7205": ["La actualización a Up.computer ", ["version"], " se revirtió."],
+  "72e33a68e2687a87": ["La actualización a Up.computer ", ["version"], " falló."],
   "271334d88b8554f9": "Falló la actualización del servidor.",
   "bea831d808c58a30": "Falló la actualización del servidor:",
   "bccbfbd8aa1dd5bc": "Herramientas de Up.computer",
@@ -7044,19 +7044,19 @@
   "bc8ab792af1d656f": "Ejecuta en tu equipo:",
   "0ba14e4e920cfa00": "O descarga la app de escritorio",
   "0e79b7a6508a6286": "Después",
-  "363b9991fa23d36b": [
+  "4847957a309aa9b8": [
     "Omite la instalación si ya tienes ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "up"
     },
     ". Si no se encuentra",
     " ",
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "up"
     },
     " después de instalarlo, añade a tu PATH la carpeta que indique el instalador."
   ],
@@ -7493,35 +7493,33 @@
   "ec8df24926ead85a": ["Falló la actualización de ", ["serverLabel"]],
   "29a18fcd5f9d57b0": [["serverLabel"], " actualizado"],
   "4b827101f8a6eebf": ["La app de escritorio se reinició con la versión ", ["version"], "."],
-  "a3bb3a0a88263cca": ["Reconectado con t3@", ["version"], "."],
+  "5ecdfb2e47fe800e": ["Reconectado con Up.computer ", ["version"], "."],
   "90d7f42565532a9d": "La API del portapapeles no está disponible al copiar el comando de actualización.",
   "a44c52a5872e5f6a": "No se pudo copiar el comando de actualización al portapapeles.",
-  "d301890d58e8e79d": "La API del portapapeles no está disponible al copiar el comando de reinicio.",
-  "2bf4d5fc40e2f0fa": "No se pudo copiar el comando de reinicio al portapapeles.",
   "4b615738deb70c94": "Actualizar todo",
   "fcd997c4fbc229c5": "Comando de actualización copiado",
-  "8b21f11b7c0996f8": "Comando de reinicio copiado",
-  "9aebed060b7e8b35": [
+  "c86c29dc6c749a25": [
     "Ejecuta `",
     ["command"],
     "` en ",
     ["serverLabel"],
-    " y reinicia t3 con tus opciones habituales."
-  ],
-  "966bdcf0e0beaf09": [
-    "Detén t3 en ",
-    ["serverLabel"],
-    " y vuelve a iniciarlo con `",
-    ["command"],
-    "` usando el mismo subcomando y las mismas opciones. Esto no actualiza un comando t3 instalado."
+    " y reinicia Up.computer con tus opciones habituales."
   ],
   "bb3c0629dd10fa7b": "No se pudo copiar el comando de actualización",
   "791034d8f578b489": "Copiar comando de actualización",
-  "e57d9acafee56822": "Copiar comando de reinicio",
   "bbcecf4812943489": "Actualizar",
   "0f653542ff9c0cae": [["action"], " para ", ["serverLabel"]],
   "f8725d62bc72896d": "Cambia de canal en Acerca de → Canal de actualizaciones",
   "048a22fa4de22f96": "Actualiza la app de escritorio en esa máquina para actualizar este servidor.",
+  "9b7353b158e084f0": [
+    "Actualiza Up.computer en esa máquina y luego reinicia ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "up serve"
+    },
+    "."
+  ],
   "8df5e79b235d946a": ["Regenerando… (", ["count"], ")"],
   "d5c00487eb087c4c": ["Regenerar títulos (", ["count"], ")"],
   "b94750dcbef2bb4d": ["Desfijar (", ["count"], ")"],
@@ -12512,8 +12510,8 @@
   "6241613a3f318352": "Abre la Control UI, luego + y Plugins, y elige Añadir servidor MCP.",
   "32d4f2bfe10b233d": "Pega la URL y elige Streamable HTTP y OAuth.",
   "5788fa069068d1f3": "Selecciona Iniciar sesión para él en Ajustes → MCP.",
-  "b1452506ac0b94fd": "Añade t3code en mcp_servers en ~/.hermes/config.yaml, con la URL y auth: oauth.",
-  "42134b796d771b20": "Ejecuta hermes mcp login t3code.",
+  "acf7e647ef3a7fe8": "Añade upcomputer en mcp_servers en ~/.hermes/config.yaml, con la URL y auth: oauth.",
+  "49f900aa0b8a41af": "Ejecuta hermes mcp login upcomputer.",
   "6ab787ab74ebe25a": "En un host remoto, pega la URL final cuando se te pida.",
   "e6f1128f8a926ccc": "Añade un servidor MCP remoto con OAuth.",
   "40c30cb1f107e528": ["Copiar la URL y abrir ", ["app"]],
@@ -12828,7 +12826,7 @@
     "en esta terminal."
   ],
   "9d9b9624c7bd95df": "Otras carpetas",
-  "cf0f6af764c149e2": [
+  "4d2f6f79afdf7e4f": [
     "Añadido a ",
     {
       "i": 1,
@@ -12839,16 +12837,16 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "up"
     },
     "."
   ],
-  "aa11fcec9c893353": [
+  "ce9f81e39b19801e": [
     "Usa ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "up"
     },
     " desde cualquier terminal. Añade una línea a",
     " ",

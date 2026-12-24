@@ -2844,16 +2844,16 @@
   "bc5b3e98befaf0e5": ["环境 ", ["environmentId"], " 已离线。"],
   "a73d2c3ed489108b": ["环境 ", ["environmentId"], " 已被阻止。"],
   "c1600e511e771dce": ["环境 ", ["environmentId"], " 未连接。"],
-  "90164b8a5bf68c9f": [
-    "无法确认服务器已在 t3@",
+  "49c2eda5fd5d1557": [
+    "无法确认服务器已在 Up.computer ",
     ["version"],
     " 上恢复。请重新连接以查看更新结果。"
   ],
-  "0c081aa150cccda2": ["t3@", ["version"], " 更新在服务器接受重启前结束。"],
+  "333cdc9dec5d53b6": ["Up.computer ", ["version"], " 更新在服务器接受重启前结束。"],
   "a21dc78925a16ea3": "桌面应用已恢复，但未安装准备好的更新。",
-  "a39fc2719a7760d6": ["t3@", ["version"], " 更新已提交。"],
-  "94a4108f41bb9fa7": ["t3@", ["version"], " 更新已回滚。"],
-  "b0e78051d0f50f7d": ["t3@", ["version"], " 更新失败。"],
+  "5cdf54bf1f92db26": ["Up.computer ", ["version"], " 更新已提交。"],
+  "81c3a470c2fe7205": ["Up.computer ", ["version"], " 更新已回滚。"],
+  "72e33a68e2687a87": ["Up.computer ", ["version"], " 更新失败。"],
   "271334d88b8554f9": "服务器更新失败。",
   "bea831d808c58a30": "服务器更新失败：",
   "bccbfbd8aa1dd5bc": "Up.computer 工具",
@@ -6449,19 +6449,19 @@
   "bc8ab792af1d656f": "在你的电脑上运行：",
   "0ba14e4e920cfa00": "或下载桌面应用",
   "0e79b7a6508a6286": "然后",
-  "363b9991fa23d36b": [
+  "4847957a309aa9b8": [
     "如果已安装 ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "up"
     },
     "，可跳过安装。如果安装后找不到",
     " ",
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "up"
     },
     "，请将安装程序提示的文件夹添加到 PATH。"
   ],
@@ -6872,35 +6872,33 @@
   "ec8df24926ead85a": [["serverLabel"], " 更新失败"],
   "29a18fcd5f9d57b0": [["serverLabel"], " 已更新"],
   "4b827101f8a6eebf": ["桌面应用已重新启动，版本为 ", ["version"], "。"],
-  "a3bb3a0a88263cca": ["已重新连接到 t3@", ["version"], "。"],
+  "5ecdfb2e47fe800e": ["已重新连接到 Up.computer ", ["version"], "。"],
   "90d7f42565532a9d": "复制更新命令时剪贴板 API 不可用。",
   "a44c52a5872e5f6a": "无法将更新命令复制到剪贴板。",
-  "d301890d58e8e79d": "复制重新启动命令时剪贴板 API 不可用。",
-  "2bf4d5fc40e2f0fa": "无法将重新启动命令复制到剪贴板。",
   "4b615738deb70c94": "全部更新",
   "fcd997c4fbc229c5": "已复制更新命令",
-  "8b21f11b7c0996f8": "已复制重启命令",
-  "9aebed060b7e8b35": [
+  "c86c29dc6c749a25": [
     "在 ",
     ["serverLabel"],
     " 上运行 `",
     ["command"],
-    "`，然后使用你常用的选项重启 t3。"
-  ],
-  "966bdcf0e0beaf09": [
-    "在 ",
-    ["serverLabel"],
-    " 上停止 t3，然后使用相同的子命令和选项通过 `",
-    ["command"],
-    "` 重新启动。这不会更新已安装的 t3 命令。"
+    "`，然后使用你常用的选项重启 Up.computer。"
   ],
   "bb3c0629dd10fa7b": "无法复制更新命令",
   "791034d8f578b489": "复制更新命令",
-  "e57d9acafee56822": "复制重启命令",
   "bbcecf4812943489": "更新",
   "0f653542ff9c0cae": ["为 ", ["serverLabel"], " ", ["action"]],
   "f8725d62bc72896d": "在“关于 → 更新通道”中切换通道",
   "048a22fa4de22f96": "请在那台机器上更新桌面应用以更新此服务器。",
+  "9b7353b158e084f0": [
+    "请在那台机器上更新 Up.computer，然后重启 ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "up serve"
+    },
+    "。"
+  ],
   "8df5e79b235d946a": ["正在重新生成…（", ["count"], "）"],
   "d5c00487eb087c4c": ["重新生成标题（", ["count"], "）"],
   "b94750dcbef2bb4d": ["取消置顶（", ["count"], "）"],
@@ -11590,8 +11588,8 @@
   "6241613a3f318352": "打开 Control UI，点 + 和 Plugins，然后选择 Add MCP server。",
   "32d4f2bfe10b233d": "粘贴 URL，然后选择 Streamable HTTP 和 OAuth。",
   "5788fa069068d1f3": "在 Settings → MCP 下为它选择 Sign in。",
-  "b1452506ac0b94fd": "在 ~/.hermes/config.yaml 的 mcp_servers 下添加 t3code，填写 URL 和 auth: oauth。",
-  "42134b796d771b20": "运行 hermes mcp login t3code。",
+  "acf7e647ef3a7fe8": "在 ~/.hermes/config.yaml 的 mcp_servers 下添加 upcomputer，填写 URL 和 auth: oauth。",
+  "49f900aa0b8a41af": "运行 hermes mcp login upcomputer。",
   "6ab787ab74ebe25a": "在远程主机上，按提示把最终的 URL 粘贴回去。",
   "e6f1128f8a926ccc": "添加一个使用 OAuth 的远程 MCP 服务器。",
   "40c30cb1f107e528": ["复制 URL 并打开 ", ["app"]],
@@ -11881,7 +11879,7 @@
     "。"
   ],
   "9d9b9624c7bd95df": "其他文件夹",
-  "cf0f6af764c149e2": [
+  "4d2f6f79afdf7e4f": [
     "已添加到 ",
     {
       "i": 1,
@@ -11892,16 +11890,16 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "up"
     },
     "。"
   ],
-  "aa11fcec9c893353": [
+  "ce9f81e39b19801e": [
     "在任意终端中使用 ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "up"
     },
     "。会向",
     " ",

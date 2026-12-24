@@ -3318,20 +3318,20 @@
   "bc5b3e98befaf0e5": ["L’environnement ", ["environmentId"], " est hors ligne."],
   "a73d2c3ed489108b": ["L’environnement ", ["environmentId"], " est bloqué."],
   "c1600e511e771dce": ["L’environnement ", ["environmentId"], " n’est pas connecté."],
-  "90164b8a5bf68c9f": [
-    "Impossible de confirmer que le serveur a redémarré sur t3@",
+  "49c2eda5fd5d1557": [
+    "Impossible de confirmer que le serveur a redémarré sur Up.computer ",
     ["version"],
     ". Reconnectez-vous pour vérifier le résultat de la mise à jour."
   ],
-  "0c081aa150cccda2": [
-    "La mise à jour t3@",
+  "333cdc9dec5d53b6": [
+    "La mise à jour Up.computer ",
     ["version"],
     " s’est arrêtée avant que le serveur n’accepte le redémarrage."
   ],
   "a21dc78925a16ea3": "L’app de bureau a repris sans installer la mise à jour préparée.",
-  "a39fc2719a7760d6": ["La mise à jour t3@", ["version"], " a été validée."],
-  "94a4108f41bb9fa7": ["La mise à jour t3@", ["version"], " a été annulée."],
-  "b0e78051d0f50f7d": ["La mise à jour t3@", ["version"], " a échoué."],
+  "5cdf54bf1f92db26": ["La mise à jour Up.computer ", ["version"], " a été validée."],
+  "81c3a470c2fe7205": ["La mise à jour Up.computer ", ["version"], " a été annulée."],
+  "72e33a68e2687a87": ["La mise à jour Up.computer ", ["version"], " a échoué."],
   "271334d88b8554f9": "Échec de la mise à jour du serveur.",
   "bea831d808c58a30": "Échec de la mise à jour du serveur :",
   "bccbfbd8aa1dd5bc": "Outils Up.computer",
@@ -7075,19 +7075,19 @@
   "bc8ab792af1d656f": "Exécutez sur votre ordinateur :",
   "0ba14e4e920cfa00": "Ou téléchargez l’app desktop",
   "0e79b7a6508a6286": "Puis",
-  "363b9991fa23d36b": [
+  "4847957a309aa9b8": [
     "Ignorez l’installation si vous avez déjà ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "up"
     },
     ". Si",
     " ",
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "up"
     },
     " est introuvable après l’installation, ajoutez à votre PATH le dossier indiqué par l’installateur."
   ],
@@ -7524,35 +7524,33 @@
   "ec8df24926ead85a": ["Échec de la mise à jour de ", ["serverLabel"]],
   "29a18fcd5f9d57b0": [["serverLabel"], " mis à jour"],
   "4b827101f8a6eebf": ["App desktop relancée en version ", ["version"], "."],
-  "a3bb3a0a88263cca": ["Reconnecté sur t3@", ["version"], "."],
+  "5ecdfb2e47fe800e": ["Reconnecté sur Up.computer ", ["version"], "."],
   "90d7f42565532a9d": "L’API Presse-papiers n’est pas disponible pour copier la commande de mise à jour.",
   "a44c52a5872e5f6a": "Impossible de copier la commande de mise à jour dans le presse-papiers.",
-  "d301890d58e8e79d": "L’API Presse-papiers n’est pas disponible pour copier la commande de relance.",
-  "2bf4d5fc40e2f0fa": "Impossible de copier la commande de relance dans le presse-papiers.",
   "4b615738deb70c94": "Tout mettre à jour",
   "fcd997c4fbc229c5": "Commande de mise à jour copiée",
-  "8b21f11b7c0996f8": "Commande de relance copiée",
-  "9aebed060b7e8b35": [
+  "c86c29dc6c749a25": [
     "Exécutez `",
     ["command"],
     "` sur ",
     ["serverLabel"],
-    ", puis redémarrez t3 avec vos options habituelles."
-  ],
-  "966bdcf0e0beaf09": [
-    "Arrêtez t3 sur ",
-    ["serverLabel"],
-    ", puis relancez-le avec `",
-    ["command"],
-    "` en utilisant la même sous-commande et les mêmes options. Cela ne met pas à jour une commande t3 installée."
+    ", puis redémarrez Up.computer avec vos options habituelles."
   ],
   "bb3c0629dd10fa7b": "Impossible de copier la commande de mise à jour",
   "791034d8f578b489": "Copier la commande de mise à jour",
-  "e57d9acafee56822": "Copier la commande de relance",
   "bbcecf4812943489": "Mettre à jour",
   "0f653542ff9c0cae": [["action"], " pour ", ["serverLabel"]],
   "f8725d62bc72896d": "Changez de canal dans À propos → Canal de mise à jour",
   "048a22fa4de22f96": "Mettez à jour l’app desktop sur cette machine pour mettre à jour ce serveur.",
+  "9b7353b158e084f0": [
+    "Mettez à jour Up.computer sur cette machine, puis redémarrez ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "up serve"
+    },
+    "."
+  ],
   "8df5e79b235d946a": ["Régénération… (", ["count"], ")"],
   "d5c00487eb087c4c": ["Régénérer les titres (", ["count"], ")"],
   "b94750dcbef2bb4d": ["Désépingler (", ["count"], ")"],
@@ -12580,8 +12578,8 @@
   "6241613a3f318352": "Ouvrez la Control UI, puis + et Plugins, et choisissez Add MCP server.",
   "32d4f2bfe10b233d": "Collez l’URL, puis choisissez Streamable HTTP et OAuth.",
   "5788fa069068d1f3": "Sélectionnez Sign in pour ce serveur dans Settings → MCP.",
-  "b1452506ac0b94fd": "Ajoutez t3code sous mcp_servers dans ~/.hermes/config.yaml, avec l’URL et auth: oauth.",
-  "42134b796d771b20": "Exécutez hermes mcp login t3code.",
+  "acf7e647ef3a7fe8": "Ajoutez upcomputer sous mcp_servers dans ~/.hermes/config.yaml, avec l’URL et auth: oauth.",
+  "49f900aa0b8a41af": "Exécutez hermes mcp login upcomputer.",
   "6ab787ab74ebe25a": "Sur un hôte distant, recollez l’URL finale quand elle vous est demandée.",
   "e6f1128f8a926ccc": "Ajoutez un serveur MCP distant avec OAuth.",
   "40c30cb1f107e528": ["Copier l’URL et ouvrir ", ["app"]],
@@ -12888,7 +12886,7 @@
     "dans ce terminal."
   ],
   "9d9b9624c7bd95df": "Autres dossiers",
-  "cf0f6af764c149e2": [
+  "4d2f6f79afdf7e4f": [
     "Ajouté à ",
     {
       "i": 1,
@@ -12899,16 +12897,16 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "up"
     },
     "."
   ],
-  "aa11fcec9c893353": [
+  "ce9f81e39b19801e": [
     "Utilisez ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "up"
     },
     " depuis n’importe quel terminal. Ajoute une ligne à",
     " ",

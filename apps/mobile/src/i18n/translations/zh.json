@@ -6995,16 +6995,16 @@
   "bc5b3e98befaf0e5": ["环境 ", ["environmentId"], " 已离线。"],
   "a73d2c3ed489108b": ["环境 ", ["environmentId"], " 已被阻止。"],
   "c1600e511e771dce": ["环境 ", ["environmentId"], " 未连接。"],
-  "90164b8a5bf68c9f": [
-    "无法确认服务器已在 t3@",
+  "49c2eda5fd5d1557": [
+    "无法确认服务器已在 Up.computer ",
     ["version"],
     " 上恢复。请重新连接以查看更新结果。"
   ],
-  "0c081aa150cccda2": ["t3@", ["version"], " 更新在服务器接受重启前结束。"],
+  "333cdc9dec5d53b6": ["Up.computer ", ["version"], " 更新在服务器接受重启前结束。"],
   "a21dc78925a16ea3": "桌面应用已恢复，但未安装准备好的更新。",
-  "a39fc2719a7760d6": ["t3@", ["version"], " 更新已提交。"],
-  "94a4108f41bb9fa7": ["t3@", ["version"], " 更新已回滚。"],
-  "b0e78051d0f50f7d": ["t3@", ["version"], " 更新失败。"],
+  "5cdf54bf1f92db26": ["Up.computer ", ["version"], " 更新已提交。"],
+  "81c3a470c2fe7205": ["Up.computer ", ["version"], " 更新已回滚。"],
+  "72e33a68e2687a87": ["Up.computer ", ["version"], " 更新失败。"],
   "271334d88b8554f9": "服务器更新失败。",
   "bea831d808c58a30": "服务器更新失败：",
   "bccbfbd8aa1dd5bc": "Up.computer 工具",

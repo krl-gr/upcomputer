@@ -3280,20 +3280,20 @@
   "bc5b3e98befaf0e5": ["Miljön ", ["environmentId"], " är offline."],
   "a73d2c3ed489108b": ["Miljön ", ["environmentId"], " är blockerad."],
   "c1600e511e771dce": ["Miljön ", ["environmentId"], " är inte ansluten."],
-  "90164b8a5bf68c9f": [
-    "Kunde inte bekräfta att servern startade igen på t3@",
+  "49c2eda5fd5d1557": [
+    "Kunde inte bekräfta att servern startade igen på Up.computer ",
     ["version"],
     ". Anslut igen för att kontrollera resultatet av uppdateringen."
   ],
-  "0c081aa150cccda2": [
-    "Uppdateringen till t3@",
+  "333cdc9dec5d53b6": [
+    "Uppdateringen till Up.computer ",
     ["version"],
     " avslutades innan servern godkände omstarten."
   ],
   "a21dc78925a16ea3": "Skrivbordsappen startade igen utan att installera den förberedda uppdateringen.",
-  "a39fc2719a7760d6": ["Uppdateringen till t3@", ["version"], " genomfördes."],
-  "94a4108f41bb9fa7": ["Uppdateringen till t3@", ["version"], " återställdes."],
-  "b0e78051d0f50f7d": ["Uppdateringen till t3@", ["version"], " misslyckades."],
+  "5cdf54bf1f92db26": ["Uppdateringen till Up.computer ", ["version"], " genomfördes."],
+  "81c3a470c2fe7205": ["Uppdateringen till Up.computer ", ["version"], " återställdes."],
+  "72e33a68e2687a87": ["Uppdateringen till Up.computer ", ["version"], " misslyckades."],
   "271334d88b8554f9": "Serveruppdateringen misslyckades.",
   "bea831d808c58a30": "Serveruppdateringen misslyckades:",
   "bccbfbd8aa1dd5bc": "Up.computer-verktyg",
@@ -6983,19 +6983,19 @@
   "bc8ab792af1d656f": "Kör på din dator:",
   "0ba14e4e920cfa00": "Eller ladda ned skrivbordsappen",
   "0e79b7a6508a6286": "Sedan",
-  "363b9991fa23d36b": [
+  "4847957a309aa9b8": [
     "Hoppa över installationen om du redan har ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "up"
     },
     ". Om",
     " ",
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "up"
     },
     " inte hittas efter installationen, lägg till mappen som installationsprogrammet anger i din PATH."
   ],
@@ -7431,35 +7431,33 @@
   "ec8df24926ead85a": ["Uppdateringen av ", ["serverLabel"], " misslyckades"],
   "29a18fcd5f9d57b0": [["serverLabel"], " uppdaterad"],
   "4b827101f8a6eebf": ["Skrivbordsappen startades om med ", ["version"], "."],
-  "a3bb3a0a88263cca": ["Återansluten med t3@", ["version"], "."],
+  "5ecdfb2e47fe800e": ["Återansluten med Up.computer ", ["version"], "."],
   "90d7f42565532a9d": "Urklipps-API:t är inte tillgängligt vid kopiering av uppdateringskommandot.",
   "a44c52a5872e5f6a": "Kunde inte kopiera uppdateringskommandot till urklipp.",
-  "d301890d58e8e79d": "Urklipps-API:t är inte tillgängligt vid kopiering av omstartskommandot.",
-  "2bf4d5fc40e2f0fa": "Kunde inte kopiera omstartskommandot till urklipp.",
   "4b615738deb70c94": "Uppdatera alla",
   "fcd997c4fbc229c5": "Uppdateringskommandot kopierades",
-  "8b21f11b7c0996f8": "Omstartskommandot kopierades",
-  "9aebed060b7e8b35": [
+  "c86c29dc6c749a25": [
     "Kör `",
     ["command"],
     "` på ",
     ["serverLabel"],
-    " och starta sedan om t3 med dina vanliga alternativ."
-  ],
-  "966bdcf0e0beaf09": [
-    "Stoppa t3 på ",
-    ["serverLabel"],
-    " och starta sedan om med `",
-    ["command"],
-    "` med samma underkommando och alternativ. Det här uppdaterar inte ett installerat t3-kommando."
+    " och starta sedan om Up.computer med dina vanliga alternativ."
   ],
   "bb3c0629dd10fa7b": "Kunde inte kopiera uppdateringskommandot",
   "791034d8f578b489": "Kopiera uppdateringskommando",
-  "e57d9acafee56822": "Kopiera omstartskommando",
   "bbcecf4812943489": "Uppdatera",
   "0f653542ff9c0cae": [["action"], " för ", ["serverLabel"]],
   "f8725d62bc72896d": "Byt spår under Om → Uppdateringsspår",
   "048a22fa4de22f96": "Uppdatera skrivbordsappen på den datorn för att uppdatera den här servern.",
+  "9b7353b158e084f0": [
+    "Uppdatera Up.computer på den datorn och starta sedan om ",
+    {
+      "t": "code",
+      "i": 1,
+      "c": "up serve"
+    },
+    "."
+  ],
   "8df5e79b235d946a": ["Genererar om… (", ["count"], ")"],
   "d5c00487eb087c4c": ["Generera om titlar (", ["count"], ")"],
   "b94750dcbef2bb4d": ["Lossa (", ["count"], ")"],
@@ -12463,8 +12461,8 @@
   "6241613a3f318352": "Öppna Control UI, sedan + och Plugins, och välj Add MCP server.",
   "32d4f2bfe10b233d": "Klistra in URL:en och välj Streamable HTTP och OAuth.",
   "5788fa069068d1f3": "Välj Sign in för den under Settings → MCP.",
-  "b1452506ac0b94fd": "Lägg till t3code under mcp_servers i ~/.hermes/config.yaml, med URL:en och auth: oauth.",
-  "42134b796d771b20": "Kör hermes mcp login t3code.",
+  "acf7e647ef3a7fe8": "Lägg till upcomputer under mcp_servers i ~/.hermes/config.yaml, med URL:en och auth: oauth.",
+  "49f900aa0b8a41af": "Kör hermes mcp login upcomputer.",
   "6ab787ab74ebe25a": "Klistra in den slutliga URL:en när du blir ombedd, om du är på en fjärrvärd.",
   "e6f1128f8a926ccc": "Lägg till en fjärr-MCP-server med OAuth.",
   "40c30cb1f107e528": ["Kopiera URL och öppna ", ["app"]],
@@ -12768,7 +12766,7 @@
     "i den här terminalen."
   ],
   "9d9b9624c7bd95df": "Andra mappar",
-  "cf0f6af764c149e2": [
+  "4d2f6f79afdf7e4f": [
     "Tillagd i ",
     {
       "i": 1,
@@ -12779,16 +12777,16 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "up"
     },
     "."
   ],
-  "aa11fcec9c893353": [
+  "ce9f81e39b19801e": [
     "Använd ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "up"
     },
     " från valfri terminal. Lägger till en rad i",
     " ",

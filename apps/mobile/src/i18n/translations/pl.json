@@ -8466,20 +8466,20 @@
   "bc5b3e98befaf0e5": ["Środowisko ", ["environmentId"], " jest offline."],
   "a73d2c3ed489108b": ["Środowisko ", ["environmentId"], " jest zablokowane."],
   "c1600e511e771dce": ["Środowisko ", ["environmentId"], " nie jest połączone."],
-  "90164b8a5bf68c9f": [
-    "Nie udało się potwierdzić, że serwer wznowił działanie na t3@",
+  "49c2eda5fd5d1557": [
+    "Nie udało się potwierdzić, że serwer wznowił działanie na Up.computer ",
     ["version"],
     ". Połącz się ponownie, aby sprawdzić wynik aktualizacji."
   ],
-  "0c081aa150cccda2": [
-    "Aktualizacja t3@",
+  "333cdc9dec5d53b6": [
+    "Aktualizacja Up.computer ",
     ["version"],
     " zakończyła się, zanim serwer przyjął ponowne uruchomienie."
   ],
   "a21dc78925a16ea3": "Aplikacja desktopowa wznowiła działanie bez zainstalowania przygotowanej aktualizacji.",
-  "a39fc2719a7760d6": ["Aktualizacja t3@", ["version"], " została zacommitowana."],
-  "94a4108f41bb9fa7": ["Aktualizacja t3@", ["version"], " została wycofana."],
-  "b0e78051d0f50f7d": ["Aktualizacja t3@", ["version"], " nie powiodła się."],
+  "5cdf54bf1f92db26": ["Aktualizacja Up.computer ", ["version"], " została zacommitowana."],
+  "81c3a470c2fe7205": ["Aktualizacja Up.computer ", ["version"], " została wycofana."],
+  "72e33a68e2687a87": ["Aktualizacja Up.computer ", ["version"], " nie powiodła się."],
   "271334d88b8554f9": "Aktualizacja serwera nie powiodła się.",
   "bea831d808c58a30": "Aktualizacja serwera nie powiodła się:",
   "bccbfbd8aa1dd5bc": "Narzędzia Up.computer",

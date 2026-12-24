@@ -7583,20 +7583,20 @@
   "bc5b3e98befaf0e5": ["Environment ", ["environmentId"], " is offline."],
   "a73d2c3ed489108b": ["Environment ", ["environmentId"], " is blocked."],
   "c1600e511e771dce": ["Environment ", ["environmentId"], " is not connected."],
-  "90164b8a5bf68c9f": [
-    "Could not confirm that the server resumed on t3@",
+  "49c2eda5fd5d1557": [
+    "Could not confirm that the server resumed on Up.computer ",
     ["version"],
     ". Reconnect to check the update outcome."
   ],
-  "0c081aa150cccda2": [
-    "The t3@",
+  "333cdc9dec5d53b6": [
+    "The Up.computer ",
     ["version"],
     " update ended before the server accepted the restart."
   ],
   "a21dc78925a16ea3": "The desktop app resumed without installing the prepared update.",
-  "a39fc2719a7760d6": ["The t3@", ["version"], " update committed."],
-  "94a4108f41bb9fa7": ["The t3@", ["version"], " update rolled-back."],
-  "b0e78051d0f50f7d": ["The t3@", ["version"], " update failed."],
+  "5cdf54bf1f92db26": ["The Up.computer ", ["version"], " update committed."],
+  "81c3a470c2fe7205": ["The Up.computer ", ["version"], " update rolled-back."],
+  "72e33a68e2687a87": ["The Up.computer ", ["version"], " update failed."],
   "271334d88b8554f9": "Server update failed.",
   "bea831d808c58a30": "Server update failed:",
   "bccbfbd8aa1dd5bc": "Up.computer tools",

@@ -7653,20 +7653,20 @@
   "bc5b3e98befaf0e5": ["Miljön ", ["environmentId"], " är offline."],
   "a73d2c3ed489108b": ["Miljön ", ["environmentId"], " är blockerad."],
   "c1600e511e771dce": ["Miljön ", ["environmentId"], " är inte ansluten."],
-  "90164b8a5bf68c9f": [
-    "Kunde inte bekräfta att servern startade igen på t3@",
+  "49c2eda5fd5d1557": [
+    "Kunde inte bekräfta att servern startade igen på Up.computer ",
     ["version"],
     ". Anslut igen för att kontrollera resultatet av uppdateringen."
   ],
-  "0c081aa150cccda2": [
-    "Uppdateringen till t3@",
+  "333cdc9dec5d53b6": [
+    "Uppdateringen till Up.computer ",
     ["version"],
     " avslutades innan servern godkände omstarten."
   ],
   "a21dc78925a16ea3": "Skrivbordsappen startade igen utan att installera den förberedda uppdateringen.",
-  "a39fc2719a7760d6": ["Uppdateringen till t3@", ["version"], " genomfördes."],
-  "94a4108f41bb9fa7": ["Uppdateringen till t3@", ["version"], " återställdes."],
-  "b0e78051d0f50f7d": ["Uppdateringen till t3@", ["version"], " misslyckades."],
+  "5cdf54bf1f92db26": ["Uppdateringen till Up.computer ", ["version"], " genomfördes."],
+  "81c3a470c2fe7205": ["Uppdateringen till Up.computer ", ["version"], " återställdes."],
+  "72e33a68e2687a87": ["Uppdateringen till Up.computer ", ["version"], " misslyckades."],
   "271334d88b8554f9": "Serveruppdateringen misslyckades.",
   "bea831d808c58a30": "Serveruppdateringen misslyckades:",
   "bccbfbd8aa1dd5bc": "Up.computer-verktyg",
