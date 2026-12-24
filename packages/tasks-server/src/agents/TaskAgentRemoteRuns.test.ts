@@ -104,6 +104,12 @@ interface Computer {
   readonly sent: Array<string>;
   /** Told once per stop that did not get through. */
   readonly missedStops: Queue.Queue<void>;
+  /** Told once per look at the chat before a message. */
+  readonly chatReads: Queue.Queue<void>;
+  /** Whether that look hangs instead of failing. */
+  hangs: boolean;
+  /** Why the chat of a start that was never confirmed can't be found. */
+  unconfirmed: RemoteComputerError | null;
   /** Whether messages and stops from here get through. */
   reachable: boolean;
   replies: ReadonlyArray<RemoteRunReply>;
@@ -152,6 +158,9 @@ const withComputer = <E>(
       stops: yield* Queue.unbounded<ThreadId>(),
       sent: [],
       missedStops: yield* Queue.unbounded<void>(),
+      chatReads: yield* Queue.unbounded<void>(),
+      hangs: false,
+      unconfirmed: null,
       reachable: true,
       replies: [],
       failure: null,
@@ -169,9 +178,20 @@ const withComputer = <E>(
           ),
           Effect.andThen(Effect.flatten(Queue.take(computer.launchAnswers))),
         ),
-      unconfirmedChat: () => reached.pipe(Effect.as(threadThere)),
-      chat: () =>
+      unconfirmedChat: () =>
         reached.pipe(
+          Effect.tapError(() => Queue.offer(computer.missedStops, undefined)),
+          Effect.andThen(
+            Effect.suspend(() =>
+              computer.unconfirmed === null
+                ? Effect.succeed(threadThere)
+                : Effect.fail(computer.unconfirmed),
+            ),
+          ),
+        ),
+      chat: () =>
+        Queue.offer(computer.chatReads, undefined).pipe(
+          Effect.andThen(Effect.suspend(() => (computer.hangs ? Effect.never : reached))),
           Effect.as({
             runtimeMode: "full-access",
             interactionMode: "default",
@@ -747,6 +767,70 @@ it.live("a run ended here while its computer is away is stopped there once it an
           assert.strictEqual(yield* Queue.take(computer.stops), threadThere);
         }),
     ),
+  ),
+);
+
+it.live("a stop the linked computer refuses for good is never told as done", () =>
+  Effect.forEach([true, false], (wasAway) =>
+    withComputer(({ computer, repository, stopRun, createTask, runs, history }) =>
+      Effect.gen(function* () {
+        yield* repository.upsertAgent(worker("dev"));
+        yield* createTask();
+        yield* Queue.take(computer.asked);
+        const [run] = yield* runs;
+        computer.unconfirmed = refusal;
+        computer.reachable = !wasAway;
+        yield* stopRun(run!.id);
+        if (wasAway) {
+          yield* Queue.take(computer.missedStops);
+          computer.reachable = true;
+        }
+        yield* repository.changes.pipe(
+          Stream.mapEffect(() => runs),
+          Stream.filter(([stopped]) => stopped?.remoteStop === null),
+          Stream.runHead,
+        );
+        assert.deepStrictEqual(
+          (yield* history).filter((kind) => kind.startsWith("task.agent-stop")),
+          [
+            "task.agent-stopped",
+            ...(wasAway ? ["task.agent-stop-pending"] : []),
+            "task.agent-stop-failed",
+          ],
+        );
+      }),
+    ),
+  ),
+);
+
+it.live("a message to a computer that hangs does not hold up a stop", () =>
+  withComputer(({ computer, repository, stopRun, messageRun, createTask, taskWhen, runs }) =>
+    Effect.gen(function* () {
+      yield* repository.upsertAgent(worker("dev"));
+      yield* Queue.offer(computer.launchAnswers, started);
+      yield* createTask();
+      yield* taskWhen((task) => task.status === "In Progress");
+      const [run] = yield* runs;
+      computer.hangs = true;
+      yield* Effect.forkScoped(messageRun(run!.id, "Hello?"));
+      yield* Queue.take(computer.chatReads);
+      assert.strictEqual((yield* stopRun(run!.id)).status, "stopped");
+    }).pipe(Effect.scoped),
+  ),
+);
+
+it.live("a run whose chat there is gone is started over, not messaged", () =>
+  withComputer(({ computer, repository, createTask, taskWhen }) =>
+    Effect.gen(function* () {
+      yield* repository.upsertAgent(worker("dev"));
+      yield* Queue.offer(computer.launchAnswers, started);
+      yield* Queue.offer(computer.looks, Effect.fail(refusal));
+      yield* createTask();
+      const { output } = yield* taskWhen((task) => task.status === "Failed");
+      assert.include(output, "Lost dev's run on the linked computer");
+      assert.include(output, "To retry, move the task back to a status its worker starts on.");
+      assert.notInclude(output, "send it a message");
+    }),
   ),
 );
 

@@ -271,6 +271,8 @@ const isRemoteComputerError = Schema.is(RemoteComputerError);
 const REMOTE_LOOK_MAX_MS = 3 * 60 * 1_000;
 /** How long stopping a run waits to hear whether its linked computer stopped it too. */
 const REMOTE_STOP_WAIT = Duration.seconds(15);
+/** How long a message to a linked computer may take. A stop of the same run waits for it. */
+const REMOTE_MESSAGE_LIMIT = Duration.seconds(15);
 
 /** How long a run waits for what may still arrive; tests shorten it. */
 export const TaskAgentRunWaits = Context.Reference<{
@@ -792,8 +794,7 @@ const make = Effect.gen(function* () {
         }),
       }),
     );
-    yield* repository.recordRemoteStop({ id, taskId: run.taskId, stop: null });
-    if (refusal !== null && run.remoteThreadId !== null) {
+    if (refusal !== null) {
       yield* noteRemote(
         run,
         { kind: "task.agent-stop-failed", id: "stop-failed" },
@@ -807,6 +808,8 @@ const make = Effect.gen(function* () {
         ({ worker, computer }) => `${computer} answers again. ${worker} is stopped there now.`,
       );
     }
+    // Last, so an app that closes in between tells it again, under the same event id.
+    yield* repository.recordRemoteStop({ id, taskId: run.taskId, stop: null });
   });
 
   /**
@@ -1075,7 +1078,8 @@ const make = Effect.gen(function* () {
       const workflowVersion = yield* repository.workflowVersion();
       const hints = taskAgentRunRecoveryHints(
         workflowVersion,
-        input.run.remoteEnvironmentId === null || input.run.remoteThreadId !== null,
+        input.run.remoteEnvironmentId === null ||
+          (input.run.remoteThreadId !== null && input.reasonCode !== "thread_missing"),
       );
       let taskOutput: string | null | undefined;
       const events = [];
@@ -2252,16 +2256,21 @@ const make = Effect.gen(function* () {
   /** Writes in the chat of an active remote run; answers with the reason when it could not. */
   const messageRemoteRun = Effect.fn("TaskAgentService.messageRemoteRun")(function* (
     run: TaskAgentRun,
+    target: RemoteRunTarget,
     agent: TaskAgent,
     text: string,
   ) {
-    const refusal = yield* remoteChatRefusal(run, agent);
-    const target = remoteTarget(run);
-    if (refusal !== null || target === null) return refusal;
     const computer = yield* computerName(target.environmentId);
     const requestId = yield* randomId("message");
     return yield* remoteRuns.send(target, text, requestId).pipe(
       Effect.retry({ times: 1, while: ({ final, answered }) => !final && !answered }),
+      Effect.timeoutOrElse({
+        duration: REMOTE_MESSAGE_LIMIT,
+        orElse: () =>
+          Effect.fail(
+            new RemoteComputerError({ message: "No answer.", final: false, answered: false }),
+          ),
+      }),
       Effect.as(null),
       Effect.catch(({ final, answered, message }) =>
         Effect.succeed(
@@ -2291,6 +2300,19 @@ const make = Effect.gen(function* () {
     const pending: {
       current: { readonly continuation: TaskAgentRun; readonly task: Task } | null;
     } = { current: null };
+    // Asked before the lock: a stop waits for it, and a computer that hangs answers late.
+    const remoteRefusal =
+      found.value.remoteEnvironmentId === null
+        ? null
+        : yield* repository
+            .getAgentById({ id: found.value.agentId })
+            .pipe(
+              Effect.flatMap((agent) =>
+                Option.isNone(agent)
+                  ? Effect.succeed(null)
+                  : remoteChatRefusal(found.value, agent.value),
+              ),
+            );
     // Decided and sent under the thread's lock, against the run's current state,
     // so a finalizer cannot act on this thread in between.
     const outcome = yield* withThreadLock(
@@ -2346,8 +2368,10 @@ const make = Effect.gen(function* () {
             return refuse(
               `Couldn't send this to ${agent.name}: the run is still wrapping up. Try again in a moment; it then continues as a new run (run ${id}).`,
             );
-          if (remote && message.type === "send") {
-            const refusal = yield* messageRemoteRun(run, agent, message.text);
+          const target = remoteTarget(run);
+          if (remoteRefusal !== null) return refuse(remoteRefusal);
+          if (target !== null && message.type === "send") {
+            const refusal = yield* messageRemoteRun(run, target, agent, message.text);
             if (refusal !== null) return refuse(refusal);
           } else if (message.type === "send")
             yield* sendTurn(MessageId.make(yield* randomId("task-agent-message")), message.text);
@@ -2365,10 +2389,7 @@ const make = Effect.gen(function* () {
         });
         const active = yield* findActive;
         if (Option.isSome(active)) return activeRefusal(active.value);
-        if (remote) {
-          const refusal = yield* remoteChatRefusal(run, agent);
-          if (refusal !== null) return refuse(refusal);
-        }
+        if (remoteRefusal !== null) return refuse(remoteRefusal);
         const timestamp = message.type === "adopted" ? message.startedAt : yield* now;
         const reopensFailed =
           task.audience === "agent" &&

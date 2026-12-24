@@ -292,6 +292,25 @@ it.effect.each([
   ),
 );
 
+it.effect.each([
+  { name: "an expired link keeps it owed", linkProblem: "expired", final: false },
+  { name: "a link revoked there ends it", final: true },
+] as const)("a stop of a start that was never confirmed: $name", ({ final, ...link }) =>
+  withBox({ launchFailure: denied, ...link }, (remote) =>
+    Effect.gen(function* () {
+      const error = yield* Effect.flip(
+        remote.unconfirmedChat({
+          runId: target.runId,
+          environmentId: box,
+          projectId: ProjectId.make("project-here"),
+          modelSelection: { instanceId: claude, model: "claude-haiku-5-5" },
+        }),
+      );
+      assert.strictEqual(error.final, final);
+    }),
+  ),
+);
+
 it.effect("a computer that falls asleep during a call counts as away", () =>
   withBox({}, (remote) =>
     Effect.gen(function* () {
@@ -416,6 +435,66 @@ it.effect("the final answer is the run that settled the delegated work, read who
           { turnId: RunId.make("turn-2"), text: "Done." },
           { turnId: RunId.make("turn-1"), text: "Waiting." },
         ]);
+      }),
+  ),
+);
+
+const report = { type: "assistant_message", runId: "turn-1", text: "Old report." };
+const fromHere = { type: "user_message", creationSource: "mcp", text: "Which file?" };
+const answer = { type: "assistant_message", text: "I changed a.ts." };
+it.effect.each([
+  {
+    name: "a message that started a new turn",
+    items: [report, { ...fromHere, runId: "turn-2" }, { ...answer, runId: "turn-2" }],
+    expected: ["I changed a.ts."],
+  },
+  {
+    name: "a message that joined the working turn",
+    items: [report, { ...fromHere, runId: "turn-1" }, { ...answer, runId: "turn-1" }],
+    expected: ["I changed a.ts."],
+  },
+  {
+    name: "a message without an answer yet",
+    items: [report, { ...fromHere, runId: "turn-2" }],
+    expected: [],
+  },
+  {
+    name: "a message the working turn ended without reading",
+    items: [report, { ...fromHere, runId: "turn-1" }],
+    expected: ["Old report."],
+  },
+  {
+    name: "a wake by delegated work, which is no message from here",
+    items: [
+      report,
+      { ...fromHere, creationSource: "server", runId: "turn-2" },
+      { ...answer, runId: "turn-2" },
+    ],
+    expected: ["I changed a.ts.", "Old report."],
+  },
+  {
+    name: "a message by an agent there",
+    items: [
+      report,
+      { ...fromHere, senderThreadId: "thread-other", runId: "turn-2" },
+      { ...answer, runId: "turn-2" },
+    ],
+    expected: ["I changed a.ts.", "Old report."],
+  },
+])("replies after $name", ({ items, expected }) =>
+  withBox(
+    {
+      read: () => ({
+        items: items.map((item, position) => ({ ...item, position, textTruncated: false })),
+      }),
+    },
+    (remote) =>
+      Effect.gen(function* () {
+        const replies = yield* remote.replies(target);
+        assert.deepStrictEqual(
+          replies.map(({ text }) => text),
+          expected,
+        );
       }),
   ),
 );

@@ -137,7 +137,7 @@ export class RemoteTaskAgentRuns extends Context.Service<
       target: RemoteRunTarget,
       questions: ReadonlyArray<RuntimeRequestId>,
     ) => Effect.Effect<RemoteRunState, RemoteComputerError>;
-    /** The agent's latest messages there, newest first, whole. */
+    /** What the agent wrote there since the last message from here, newest first, whole. */
     readonly replies: (
       target: RemoteRunTarget,
     ) => Effect.Effect<ReadonlyArray<RemoteRunReply>, RemoteComputerError>;
@@ -181,6 +181,23 @@ const inTime = Effect.timeoutOrElse({
 
 const refused = (message: string) =>
   new RemoteComputerError({ message, final: true, answered: true });
+
+/**
+ * The agent's messages that can answer the last message from here, newest first: a report from
+ * before it is an older one. Read from the chat itself, so it also holds after a restart here and
+ * for a message whose arrival was never confirmed.
+ */
+const sinceLastMessage = (newestFirst: ReadonlyArray<OrchestratorMcpThreadTimelineItem>) => {
+  const written = newestFirst.filter(({ type }) => type === "assistant_message");
+  const message = newestFirst.find(
+    ({ type, creationSource, senderThreadId }) =>
+      type === "user_message" && creationSource === "mcp" && senderThreadId === undefined,
+  );
+  if (message === undefined) return written;
+  const since = written.filter(({ position }) => position > message.position);
+  // A turn that ended before it read the message still ends with its own report.
+  return since.length > 0 ? since : written.filter(({ runId }) => runId === message.runId);
+};
 
 const make = Effect.gen(function* () {
   const forwarding = yield* PeerForwarding.PeerForwarding;
@@ -391,21 +408,35 @@ const make = Effect.gen(function* () {
 
   const unconfirmedChat: RemoteTaskAgentRuns["Service"]["unconfirmedChat"] = Effect.fn(
     "RemoteTaskAgentRuns.unconfirmedChat",
-  )(function* ({ runId, environmentId, projectId, modelSelection }) {
-    const { label } = yield* requireLink(environmentId);
-    const scope = scopeOf(runId);
-    const { threadId } = yield* starting(
-      forwarding.call(scope, ProjectToolkit.tools.t3_thread_launch, environmentId, {
-        projectId: yield* matchProject(scope, environmentId, label, projectId),
-        title: "Stopped before it started",
-        modelSelection,
-        workspaceStrategy: { type: "root" },
-        clientRequestId: "launch",
-      }),
-      true,
-    );
-    return threadId;
-  });
+  )(
+    function* ({ runId, environmentId, projectId, modelSelection }) {
+      const { label } = yield* requireLink(environmentId);
+      const scope = scopeOf(runId);
+      const { threadId } = yield* starting(
+        forwarding.call(scope, ProjectToolkit.tools.t3_thread_launch, environmentId, {
+          projectId: yield* matchProject(scope, environmentId, label, projectId),
+          title: "Stopped before it started",
+          modelSelection,
+          workspaceStrategy: { type: "root" },
+          clientRequestId: "launch",
+        }),
+        true,
+      );
+      return threadId;
+    },
+    (effect, { environmentId }) =>
+      effect.pipe(
+        Effect.catch((error) =>
+          Effect.gen(function* () {
+            return yield* new RemoteComputerError({
+              message: error.message,
+              final: error.final && (yield* revoked(environmentId)),
+              answered: error.answered,
+            });
+          }),
+        ),
+      ),
+  );
 
   const chat: RemoteTaskAgentRuns["Service"]["chat"] = ({ runId, environmentId, threadId }) =>
     following(
@@ -531,10 +562,8 @@ const make = Effect.gen(function* () {
   const replies: RemoteTaskAgentRuns["Service"]["replies"] = (target) =>
     newest(target, "messages").pipe(
       Effect.flatMap((items) =>
-        Effect.forEach(
-          items.filter(({ type }) => type === "assistant_message"),
-          (item) =>
-            wholeText(target, item).pipe(Effect.map((text) => ({ turnId: item.runId, text }))),
+        Effect.forEach(sinceLastMessage(items), (item) =>
+          wholeText(target, item).pipe(Effect.map((text) => ({ turnId: item.runId, text }))),
         ),
       ),
     );
