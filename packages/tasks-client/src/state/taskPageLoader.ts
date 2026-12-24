@@ -40,6 +40,7 @@ export class TaskPageLoader {
   /** Tasks whose status, rank or membership changed; they decide whether this lane reloads. */
   private movedIds = new Set<TaskId>();
   private timer: ReturnType<typeof setTimeout> | undefined;
+  private readonly idleWaiters: Array<() => void> = [];
 
   private readonly target: TasksStateTarget;
   private readonly query: TaskPageInput;
@@ -111,6 +112,22 @@ export class TaskPageLoader {
   dispose() {
     this.disposed = true;
     clearTimeout(this.timer);
+    this.settleIdle();
+  }
+
+  /** Nothing runs and nothing waits to run. */
+  get idle(): boolean {
+    return this.disposed || (!this.busy && this.timer === undefined);
+  }
+
+  /** Resolves once the loader is idle, so a list can show one change to several lanes at once. */
+  whenIdle(): Promise<void> {
+    return this.idle ? Promise.resolve() : new Promise((resolve) => this.idleWaiters.push(resolve));
+  }
+
+  private settleIdle() {
+    if (!this.idle) return;
+    for (const resolve of this.idleWaiters.splice(0)) resolve();
   }
 
   private schedule(delay: number) {
@@ -237,6 +254,7 @@ export class TaskPageLoader {
         this.movedIds.size > 0
       )
         this.schedule(this.morePending ? 0 : this.batchMs);
+      this.settleIdle();
     }
   }
 }

@@ -2,11 +2,11 @@ import * as NodeAssert from "node:assert/strict";
 import { test } from "vite-plus/test";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
 
+import { planStatusGroupLanes } from "@t3tools/tasks-client/state/taskLanes";
 import type { TasksStateTarget } from "@t3tools/tasks-client/state/tasksState";
 import {
   filterByProjectFilter,
   orderedProjectFilterKeys,
-  planStatusGroupLanes,
   planTaskQueryLanes,
   preferredProject,
   type ViewProjectFilter,
@@ -164,7 +164,7 @@ test("a grouped list pages each open group with tasks by itself, and a collapsed
   const [laptop, remote] = lanes;
   const plan = (
     counts: Parameters<typeof planStatusGroupLanes>[0]["counts"],
-    statusFilter = "__all__",
+    statusFilter: string | null = null,
   ) =>
     planStatusGroupLanes({
       lanes,

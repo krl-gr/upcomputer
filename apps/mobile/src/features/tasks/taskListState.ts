@@ -1,9 +1,9 @@
 import type { EnvironmentConnectionSummary } from "@t3tools/client-runtime/state/presentation";
 import { ProjectId, type EnvironmentId } from "@t3tools/contracts";
+import type { TaskListQuery } from "@t3tools/tasks-client/state/taskListStore";
 import type { ScopedTaskListItem } from "@t3tools/tasks-client/state/taskPages";
 import {
   defaultStatusGroupOrder,
-  isStatusGroupOpen,
   statusGroupKey,
   taskStatusGroups,
 } from "@t3tools/tasks-client/taskStatusGroups";
@@ -12,18 +12,12 @@ import {
   TaskArchiveFilter,
   taskStatusesFor,
   type TaskListSettings,
-  type TaskPageInput,
   type TaskStatusCount,
   type TaskStatusCountsInput,
   type TaskWorkflowVersion,
 } from "@t3tools/tasks-contracts/v1";
 import * as Schema from "effect/Schema";
 import { msg } from "gt-react-native";
-
-/** Statuses whose groups start collapsed, as on the desktop. */
-const CLOSED_STATUS_KEYS: ReadonlySet<string> = new Set(["done", "cancelled"]);
-
-export const TASK_LIST_PAGE_SIZE = 50;
 
 /** The Last run filter's value for tasks that never ran. */
 export const NO_RUNS_FILTER = TASK_LAST_RUN_NONE;
@@ -110,40 +104,20 @@ export function taskListCountsInput(filters: WorkerTaskFilters): TaskStatusCount
   };
 }
 
-/**
- * The page the list loads; rows leave out their text. A collapsed group's rows wait until it
- * opens, as on the desktop, so they never take the page's places.
- */
-export function taskListPageInput(
+/** What the list shows for the filters, grouped as the computer's settings say. */
+export function taskListQuery(
   filters: WorkerTaskFilters,
-  collapsed: readonly string[] = [],
-): TaskPageInput {
+  settings: TaskListQuery["settings"],
+): TaskListQuery {
+  const { groupByStatus, statusGroupOpen } = settings;
   return {
-    ...taskListCountsInput(filters),
-    omitText: true,
-    limit: TASK_LIST_PAGE_SIZE,
-    ...(filters.status === null
-      ? collapsed.length > 0
-        ? { excludeStatuses: [...new Set(collapsed)] }
-        : {}
-      : { status: filters.status }),
+    filter: taskListCountsInput(filters),
+    status: filters.status,
+    settings: { groupByStatus, statusGroupOpen },
   };
 }
 
 type GroupSettings = Pick<TaskListSettings, "groupByStatus" | "statusGroupOpen">;
-
-/**
- * The status keys whose groups are collapsed, the user's choice or the desktop's default (Done
- * and Cancelled); none for one status. The server compares statuses without case.
- */
-export function collapsedTaskStatuses(
-  filters: Pick<WorkerTaskFilters, "status">,
-  settings: GroupSettings,
-): readonly string[] {
-  if (filters.status !== null || !settings.groupByStatus) return [];
-  const keys = new Set([...CLOSED_STATUS_KEYS, ...Object.keys(settings.statusGroupOpen)]);
-  return [...keys].filter((key) => !isStatusGroupOpen(settings.statusGroupOpen, key)).sort();
-}
 
 /**
  * The Status filter's choices: the workflow's statuses, then any other status with tasks or the
@@ -208,9 +182,8 @@ export interface TaskListSection<T> {
 }
 
 /**
- * The loaded tasks in one section per status, in the desktop's group order. A status the
- * server counts but no loaded task has yet keeps no section, so the list never shows an empty
- * group.
+ * The loaded tasks in one section per status, in the desktop's group order. A group the server
+ * counts tasks in shows its header before its rows, so opening one answers the tap at once.
  */
 export function taskListSections<T extends Pick<ScopedTaskListItem, "status">>(input: {
   readonly tasks: readonly T[];
@@ -237,7 +210,7 @@ export function taskListSections<T extends Pick<ScopedTaskListItem, "status">>(i
   });
   return groups
     .map((group) => ({ ...group, open: oneStatus || group.open }))
-    .filter((group) => (group.open ? group.tasks.length > 0 : group.count > 0))
+    .filter((group) => group.count > 0 || (group.open && group.tasks.length > 0))
     .map((group) => ({
       key: group.key,
       title: group.title,

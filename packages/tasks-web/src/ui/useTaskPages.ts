@@ -8,6 +8,13 @@ import {
   compareScopedTaskOrder,
   type TasksStateTarget,
 } from "@t3tools/tasks-client/state/tasksState";
+import {
+  disposeLoaders,
+  planStatusGroupLanes,
+  syncLoaders,
+  type LiveLane,
+  type TaskQueryLane,
+} from "@t3tools/tasks-client/state/taskLanes";
 import { TaskPageLoader, type TaskPageLoadState } from "@t3tools/tasks-client/state/taskPageLoader";
 import {
   recentTaskPages,
@@ -21,16 +28,10 @@ import {
 } from "@t3tools/tasks-client/state/taskStatusCounts";
 import type {
   TaskArchiveFilter,
-  TaskChange,
   TaskStatusCount,
   TaskStatusCountsInput,
 } from "@t3tools/tasks-contracts/v1";
-import {
-  planStatusGroupLanes,
-  planTaskQueryLanes,
-  type TaskQueryLane,
-  type ViewProjectFilter,
-} from "./projectFilter.ts";
+import { planTaskQueryLanes, type ViewProjectFilter } from "./projectFilter.ts";
 import { ALL_FILTER } from "./pageFilters.ts";
 import { statusGroupKey } from "@t3tools/tasks-client/taskStatusGroups";
 import { resolveTaskPagesStatus, useTasksInitialWaitOver } from "../planner/ui/tasksViewGate.ts";
@@ -59,60 +60,6 @@ function countsInput(lane: TaskQueryLane): TaskStatusCountsInput {
     ...(kind === undefined ? {} : { kind }),
     ...(lastRun === undefined ? {} : { lastRun }),
   };
-}
-
-interface Loader {
-  change(event: TaskChange): void;
-  fail(error: unknown): void;
-  refresh(): void;
-  dispose(): void;
-}
-
-interface LiveLane<L extends Loader> {
-  readonly lane: TaskQueryLane;
-  readonly loader: L;
-  readonly unsubscribe: () => void;
-}
-
-/**
- * Keeps one loader per lane key: a lane that stays keeps its loader and rows,
- * a new one starts, a gone one stops. Every loader listens to its
- * environment's shared change stream, which opens with a sync that loads it.
- */
-function syncLoaders<L extends Loader>(
-  live: Map<string, LiveLane<L>>,
-  lanes: ReadonlyArray<TaskQueryLane>,
-  create: (lane: TaskQueryLane) => L,
-) {
-  const wanted = new Map(lanes.map((lane) => [lane.key, lane]));
-  for (const [key, entry] of live) {
-    if (wanted.get(key)?.target === entry.lane.target) continue;
-    entry.unsubscribe();
-    entry.loader.dispose();
-    live.delete(key);
-  }
-  for (const lane of lanes) {
-    if (live.has(lane.key)) continue;
-    const loader = create(lane);
-    const { target } = lane;
-    let unsubscribe = () => {};
-    if (target.access.canReadTasks)
-      unsubscribe = target.client.tasks.subscribe(
-        (change) => loader.change(change),
-        (error) => loader.fail(error),
-      );
-    // An access probe still running is not an answer: the lane keeps loading.
-    else if (target.access.availability !== "loading") loader.fail(new Error(target.access.reason));
-    live.set(lane.key, { lane, loader, unsubscribe });
-  }
-}
-
-function disposeAll(live: Map<string, LiveLane<Loader>>) {
-  for (const entry of live.values()) {
-    entry.unsubscribe();
-    entry.loader.dispose();
-  }
-  live.clear();
 }
 
 /** Paging of one status group, over its lanes. */
@@ -180,7 +127,7 @@ export function useTaskPages(
             lanes: baseLanes,
             counts: countsByLane,
             open: groupOpen,
-            statusFilter,
+            statusFilter: statusFilter === ALL_FILTER ? null : statusFilter,
           })
         : baseLanes,
     [baseLanes, countsByLane, groupOpen, statusFilter],
@@ -295,8 +242,8 @@ export function useTaskPages(
     const counts = countLoaders.current;
     return () => {
       document.removeEventListener("visibilitychange", foreground);
-      disposeAll(pages);
-      disposeAll(counts);
+      disposeLoaders(pages);
+      disposeLoaders(counts);
     };
   }, []);
 

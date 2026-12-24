@@ -24,10 +24,10 @@ import { TaskProjectBadge } from "./TaskProjectBadge";
 import {
   appliedWorkerTaskFilterCount,
   ARCHIVE_OPTIONS,
-  collapsedTaskStatuses,
   DEFAULT_WORKER_TASK_FILTERS,
   LAST_RUN_OPTIONS,
   projectsForFilter,
+  taskListQuery,
   toggledTag,
   workerFiltersFor,
   workerStatusOptions,
@@ -90,20 +90,15 @@ export function TaskFiltersScreen() {
   const list = useTaskList(
     connected && inTasks ? environmentId : null,
     access,
-    choicesOf,
-    collapsedTaskStatuses(choicesOf, settings),
+    workflowVersion === null ? null : taskListQuery(choicesOf, settings),
   );
   const statuses = workerStatusOptions(
-    list.counts?.counts ?? [],
+    list.view?.counts ?? [],
     workflowVersion ?? CURRENT_TASK_WORKFLOW_VERSION,
     filters.status,
   );
-  const tags = workerTagOptions(list.page?.page?.tasks ?? [], filters.tags);
-  const loadingTags =
-    connected &&
-    access?.availability !== "unavailable" &&
-    list.page?.page === undefined &&
-    !list.page?.error;
+  const tags = workerTagOptions(list.view?.tasks ?? [], filters.tags);
+  const loadingTags = connected && access?.availability !== "unavailable" && list.view === null;
 
   // Kept while the rows are on screen: a choice never moves the row under the finger. The saved
   // project rather than this computer's, so it also comes first on the computer it belongs to.

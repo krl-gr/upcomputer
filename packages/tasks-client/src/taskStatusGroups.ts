@@ -63,6 +63,13 @@ export function isStatusGroupOpen(open: Readonly<Record<string, boolean>>, key: 
   return open[key] ?? !START_COLLAPSED.has(key);
 }
 
+/** The keys of every folded group, the user's choice or the default. */
+export function foldedStatusGroups(open: Readonly<Record<string, boolean>>): readonly string[] {
+  return [...new Set([...START_COLLAPSED, ...Object.keys(open)])]
+    .filter((key) => !isStatusGroupOpen(open, key))
+    .sort();
+}
+
 /** The groups that stay loaded while closed: `kept`, and each one this change closed. */
 export function keptStatusGroups(
   kept: ReadonlySet<string>,
