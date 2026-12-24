@@ -56,7 +56,13 @@ import {
   TaskTagInput,
   TaskUpdateInput,
 } from "@t3tools/tasks-contracts/v1";
-import { IsoDateTime, ProjectId, ThreadId, TrimmedNonEmptyString } from "@t3tools/contracts";
+import {
+  type EnvironmentId,
+  IsoDateTime,
+  ProjectId,
+  ThreadId,
+  TrimmedNonEmptyString,
+} from "@t3tools/contracts";
 import * as Context from "effect/Context";
 import type * as Stream from "effect/Stream";
 import type * as Effect from "effect/Effect";
@@ -417,6 +423,27 @@ export interface TaskRepositoryShape {
       readonly reopenTaskStatus?: { readonly from: string; readonly to: string };
     },
   ) => Effect.Effect<Option.Option<TaskAgentRun>, TaskRepositoryError>;
+  /**
+   * Records the chat an active run got on its linked computer. False when the run ended first.
+   * With `taskStatus`, a task the run holds moves from `from` to `to` without moving
+   * triggerChangedAt.
+   */
+  readonly recordRemoteStart: (input: {
+    readonly id: TaskAgentRunId;
+    readonly taskId: TaskId;
+    readonly remoteThreadId: ThreadId;
+    readonly taskStatus: { readonly from: string; readonly to: string } | null;
+    readonly at: string;
+  }) => Effect.Effect<boolean, TaskRepositoryError>;
+  /** The note for runs that work on a linked computer; empty when it has none. */
+  readonly getMachineNote: (
+    environmentId: EnvironmentId,
+  ) => Effect.Effect<string, TaskRepositoryError>;
+  readonly setMachineNote: (input: {
+    readonly environmentId: EnvironmentId;
+    readonly note: string;
+    readonly at: string;
+  }) => Effect.Effect<void, TaskRepositoryError>;
   readonly getAgentRunById: (input: {
     readonly id: TaskAgentRunId;
   }) => Effect.Effect<Option.Option<TaskAgentRun>, TaskRepositoryError>;

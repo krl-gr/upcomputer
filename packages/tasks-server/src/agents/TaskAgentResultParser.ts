@@ -7,6 +7,8 @@ export interface ParsedTaskAgentResultEvent {
 export interface ParsedTaskAgentResult {
   readonly status: string | null;
   readonly summary: string | null;
+  /** The task's whole output; without it the summary becomes the output. */
+  readonly output: string | null;
   readonly blocked: boolean;
   readonly events: ReadonlyArray<ParsedTaskAgentResultEvent>;
 }
@@ -39,6 +41,7 @@ function normalize(value: unknown): ParsedTaskAgentResult | null {
   const status = text(valueRecord.status);
   const blocker = text(valueRecord.blocker ?? valueRecord.blockedReason);
   const summary = text(valueRecord.summary ?? valueRecord.message) ?? blocker;
+  const output = text(valueRecord.output);
   const events = Array.isArray(valueRecord.events)
     ? valueRecord.events.flatMap((entry): ParsedTaskAgentResultEvent[] => {
         const event = record(entry);
@@ -53,7 +56,9 @@ function normalize(value: unknown): ParsedTaskAgentResult | null {
     valueRecord.needsUserInput === true ||
     blocker !== null ||
     status?.toLowerCase().includes("block") === true;
-  return status || summary || events.length > 0 ? { status, summary, blocked, events } : null;
+  return status || summary || output || events.length > 0
+    ? { status, summary, output, blocked, events }
+    : null;
 }
 
 export function parseTaskAgentResultMarkdown(markdown: string): ParsedTaskAgentResult | null {

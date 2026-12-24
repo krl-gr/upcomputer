@@ -14,6 +14,7 @@ import * as Schema from "effect/Schema";
 import type { TaskRepositoryShape } from "../persistence/TaskRepository.ts";
 import type { AgentRunReasonCode } from "../telemetry/agentRuns.ts";
 import type { TaskChangedInput } from "./TaskAgentService.ts";
+import { RESUMED_TASK_STATUS } from "./runStatuses.ts";
 import {
   parseTaskAgentResultMarkdown,
   type ParsedTaskAgentResultEvent,
@@ -86,7 +87,13 @@ export const makeTaskAgentResultConsumer =
       readonly reasonCode: AgentRunReasonCode;
     }) => Effect.Effect<void>;
   }) =>
-  (input: { readonly threadId: ThreadId; readonly markdown: string; readonly createdAt: string }) =>
+  (input: {
+    readonly threadId: ThreadId;
+    readonly markdown: string;
+    readonly createdAt: string;
+    /** The status of a task the server set to In Progress for this run, when the result names none. */
+    readonly statusWhenMissing?: string;
+  }) =>
     Effect.gen(function* () {
       const { repository } = deps;
       const result = parseTaskAgentResultMarkdown(input.markdown);
@@ -121,7 +128,14 @@ export const makeTaskAgentResultConsumer =
         return true;
       }
       const task = taskOption.value;
-      const reportedStatus = result.status ?? (result.blocked ? "blocked" : null);
+      const reportedStatus =
+        result.status ??
+        (result.blocked
+          ? "blocked"
+          : input.statusWhenMissing !== undefined &&
+              sameTaskStatus(task.status, RESUMED_TASK_STATUS)
+            ? input.statusWhenMissing
+            : null);
       // The result block reports; it never overwrites a status the run set
       // itself during the run, and a respelling of the current status is no change.
       const targetStatus =
@@ -173,7 +187,7 @@ export const makeTaskAgentResultConsumer =
         completedAt: input.createdAt,
         taskId: task.id,
         ...(targetStatus !== null ? { taskStatus: targetStatus } : {}),
-        taskOutput: summary,
+        taskOutput: result.output ?? summary,
         releaseAssignment: true,
         events,
       });

@@ -5,9 +5,13 @@ import {
   defineExperimentalServerFeature,
   eraseExperimentalServerLayer,
   forkParked,
+  PeerForwarding,
+  PeerLinks,
+  PeerMcpClient,
 } from "../../../apps/server/src/extensionApi.ts";
 import { TaskAgentOrchestrationInstructionsLive } from "./agents/TaskAgentOrchestrationInstructions.ts";
 import { TaskChatToolHintsLive } from "./tools/TaskChatToolHints.ts";
+import * as RemoteTaskAgentRuns from "./agents/RemoteTaskAgentRuns.ts";
 import { TaskAgentService, TaskAgentServiceLive } from "./agents/TaskAgentService.ts";
 import { TaskSourceWakeLive } from "./agents/TaskSourceWake.ts";
 import { TaskAutomationServiceLive } from "./automations/TaskAutomationService.ts";
@@ -41,7 +45,14 @@ import { ARTIFACTS_RPC_CONTRIBUTION } from "./artifacts/contributions.ts";
 
 const TASKS_FEATURE_ID = "upcomputer.tasks";
 
+/** Links to other computers: the server's own instances, since layers memoize by reference. */
+const peersLive = PeerForwarding.layer.pipe(
+  Layer.provideMerge(PeerMcpClient.layer),
+  Layer.provideMerge(PeerLinks.layer),
+);
+
 const taskAgentsLive = TaskAgentServiceLive.pipe(
+  Layer.provideMerge(RemoteTaskAgentRuns.layer.pipe(Layer.provide(peersLive))),
   Layer.provideMerge(Layer.mergeAll(TaskRepositoryLive, TaskPromptSettingsStoreLive)),
   Layer.provide(AllChatsInstructionsLive),
 );

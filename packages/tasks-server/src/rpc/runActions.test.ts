@@ -32,6 +32,8 @@ const run: TaskAgentRun = {
   completedAt: null,
   triggerRunId: null,
   continuesRunId: null,
+  environmentId: null,
+  remoteThreadId: null,
 };
 
 const calls: Array<{ readonly method: string; readonly input: unknown }> = [];

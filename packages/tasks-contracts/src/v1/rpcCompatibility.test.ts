@@ -233,7 +233,7 @@ test("automations RPC versions 1 and 2 decode each other's search results", () =
   assert.equal(fromV1.automations[0]?.taskCount, undefined);
 });
 
-test("the current client decodes a task agents version 4 server's agents as unarchived", () => {
+test("the current client decodes a task agents version 4 server's agents as unarchived and local", () => {
   const decodeAgentSearch = Schema.decodeUnknownSync(TaskAgentsSearchRpc.successSchema);
   const v4Agent = {
     id: "task-agent-1",
@@ -251,5 +251,7 @@ test("the current client decodes a task agents version 4 server's agents as unar
     createdAt: "2026-10-07T10:00:00.000Z",
     updatedAt: "2026-10-07T10:00:00.000Z",
   };
-  assert.equal(decodeAgentSearch({ agents: [v4Agent] }).agents[0]?.archivedAt, null);
+  const [agent] = decodeAgentSearch({ agents: [v4Agent] }).agents;
+  assert.equal(agent?.archivedAt, null);
+  assert.equal(agent?.runOn, null);
 });

@@ -269,6 +269,7 @@ const finishedRun = (
       createdAt: at,
       updatedAt: at,
       archivedAt: null,
+      runOn: null,
     });
     yield* repository.upsert({
       id: taskId,
@@ -299,6 +300,8 @@ const finishedRun = (
       completedAt: status === "running" ? null : at,
       triggerRunId: null,
       continuesRunId: null,
+      environmentId: null,
+      remoteThreadId: null,
     });
   });
 

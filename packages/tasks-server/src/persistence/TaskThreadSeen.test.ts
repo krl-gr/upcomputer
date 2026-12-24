@@ -32,6 +32,7 @@ const seedAgent = Effect.gen(function* () {
     createdAt: at(0),
     updatedAt: at(0),
     archivedAt: null,
+    runOn: null,
   });
 });
 
@@ -47,6 +48,24 @@ const seedAgentRow = Effect.gen(function* () {
     '[]', ${at(0)}, ${at(0)}
   )`;
 });
+
+/** A run row as the schema before the upgrade stores it, without later columns. */
+const seedRunRow = (
+  id: string,
+  task: string,
+  status: string,
+  startedAt: string,
+  completedAt: string | null,
+) =>
+  Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient;
+    yield* sql`INSERT INTO task_agent_runs (
+      id, task_id, agent_id, thread_id, model_selection_json, status, started_at, completed_at
+    ) VALUES (
+      ${id}, ${task}, 'agent', ${`thread-${id}`}, ${JSON.stringify(modelSelection)}, ${status},
+      ${startedAt}, ${completedAt}
+    )`;
+  });
 
 const seedTask = (id: string, root: ThreadId) =>
   Effect.gen(function* () {
@@ -89,6 +108,8 @@ const seedRun = (
       completedAt,
       triggerRunId: null,
       continuesRunId: null,
+      environmentId: null,
+      remoteThreadId: null,
     });
   });
 
@@ -185,9 +206,9 @@ it.effect("the upgrade marks runs that finished before it as seen", () =>
   Effect.gen(function* () {
     yield* seedAgentRow;
     yield* seedTask("old", ThreadId.make("old-chat"));
-    yield* seedRun("old-done", "old", "completed", at(0), at(1));
-    yield* seedRun("old-failed", "old", "failed", at(0), at(2));
-    yield* seedRun("old-running", "old", "running", at(3), null);
+    yield* seedRunRow("old-done", "old", "completed", at(0), at(1));
+    yield* seedRunRow("old-failed", "old", "failed", at(0), at(2));
+    yield* seedRunRow("old-running", "old", "running", at(3), null);
     yield* runExperimentalFeatureMigrations([TASK_MIGRATION_CONTRIBUTION]);
 
     assert.deepStrictEqual(yield* counts(ThreadId.make("old-chat")), { running: 1 });

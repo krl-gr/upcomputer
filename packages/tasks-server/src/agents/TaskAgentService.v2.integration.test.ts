@@ -63,6 +63,9 @@ import { featureHeartbeatCounts } from "../../../../apps/server/src/telemetry/He
 import { AnalyticsService } from "../../../../apps/server/src/telemetry/AnalyticsService.ts";
 import * as ServerSettings from "../../../../apps/server/src/serverSettings.ts";
 import { ServerConfig } from "../../../../apps/server/src/config.ts";
+import { ServerSecretStore } from "../../../../apps/server/src/auth/ServerSecretStore.ts";
+import { ServerEnvironment } from "../../../../apps/server/src/environment/ServerEnvironment.ts";
+import { RepositoryIdentityResolver } from "../../../../apps/server/src/project/RepositoryIdentityResolver.ts";
 import { ProjectService } from "../../../../apps/server/src/project/ProjectService.ts";
 import { ManagedProjectFolders } from "../../../../apps/server/src/project/ManagedProjectFolders.ts";
 import { ThreadWorkspaceService } from "../../../../apps/server/src/project/ThreadWorkspaceService.ts";
@@ -453,6 +456,7 @@ const agent: TaskAgent = {
   createdAt: timestamp,
   updatedAt: timestamp,
   archivedAt: null,
+  runOn: null,
 };
 
 const task: Task = {
@@ -565,6 +569,16 @@ function makeLayer(
       }),
     ),
     Layer.provideMerge(Layer.mock(ThreadWorkspaceService)({})),
+    // Runs on a linked computer reach it through these; these tests run everything here.
+    Layer.provideMerge(
+      Layer.mergeAll(
+        Layer.mock(ServerSecretStore)({}),
+        Layer.mock(RepositoryIdentityResolver)({}),
+        Layer.mock(ServerEnvironment)({
+          getEnvironmentId: Effect.succeed(EnvironmentId.make("environment:task-agents-v2")),
+        }),
+      ),
+    ),
     Layer.provideMerge(Layer.succeed(ServerConfig, { baseDir: cwd } as never)),
     // A custom instance id runs only when it is configured.
     Layer.provideMerge(
@@ -588,7 +602,9 @@ function makeLayer(
     Layer.provideMerge(core),
     Layer.provide(Layer.succeed(ServerProduct, TASKS_PRODUCT)),
     Layer.provide(
-      options.waits === undefined ? Layer.empty : Layer.succeed(TaskAgentRunWaits, options.waits),
+      options.waits === undefined
+        ? Layer.empty
+        : Layer.succeed(TaskAgentRunWaits, { remoteRetryMs: 1, ...options.waits }),
     ),
   );
   // Feature services are erased at the product boundary; the tests read them.

@@ -34,6 +34,7 @@ const agent = (id: string) => ({
   createdAt: timestamp,
   updatedAt: timestamp,
   archivedAt: null,
+  runOn: null,
 });
 
 const run = (id: string, taskId: TaskId, agentId: string, completedAt: string | null = null) => ({
@@ -47,6 +48,8 @@ const run = (id: string, taskId: TaskId, agentId: string, completedAt: string | 
   completedAt,
   triggerRunId: null,
   continuesRunId: null,
+  environmentId: null,
+  remoteThreadId: null,
 });
 
 it.layer(TestLayer)("Starting a task-agent run", (it) => {
