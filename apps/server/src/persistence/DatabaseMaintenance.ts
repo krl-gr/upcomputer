@@ -46,7 +46,7 @@ export class DatabaseInUseError extends Schema.TaggedError<DatabaseInUseError>()
     if (this.pid !== undefined) {
       return `Stop Up.computer server process ${this.pid}${this.serviceManaged ? "" : ", which the background service did not start,"} before repairing the database.`;
     }
-    return "Stop the Up.computer server and desktop app, including any version before 0.1.0, before repairing the database.";
+    return "Stop the Up.computer server and desktop app, including any version before 0.0.33, before repairing the database.";
   }
 }
 
@@ -91,7 +91,7 @@ export class LegacyDatabaseRemoveError extends Schema.TaggedError<LegacyDatabase
   { path: Schema.String, cause: Schema.Defect() },
 ) {
   override get message() {
-    return "Could not delete the database from before 0.1.0. Check that both databases are readable and the data directory is writable.";
+    return "Could not delete the database from before 0.0.33. Check that both databases are readable and the data directory is writable.";
   }
 }
 
@@ -165,7 +165,7 @@ export class DatabaseMaintenance extends Context.Service<
       RepairTarget & {
         readonly databaseBytes: number;
         readonly reclaimableBytes: number;
-        /** Size of the database from before 0.1.0 still kept beside it, or null. */
+        /** Size of the database from before 0.0.33 still kept beside it, or null. */
         readonly legacyDatabaseBytes: number | null;
         readonly legacyOnlyRecords: LegacyOnlyRecords | null;
       },
@@ -195,7 +195,7 @@ export class DatabaseMaintenance extends Context.Service<
       | DatabaseCompactError
       | Migrator.MigrationError
     >;
-    /** Deletes only the pre-0.1.0 database; earlier versions still use it. */
+    /** Deletes only the pre-0.0.33 database; earlier versions still use it. */
     readonly removeLegacyDatabase: (
       databasePath: string,
     ) => Effect.Effect<

@@ -101,7 +101,7 @@ export const runDoctor = Effect.fn("runDoctor")(function* (
   const legacyRecords = status.legacyOnlyRecords;
   if (status.legacyDatabaseBytes !== null) {
     yield* Console.log(
-      `Database from before 0.1.0: ${formatBytes(status.legacyDatabaseBytes)}, kept for rolling back.`,
+      `Database from before 0.0.33: ${formatBytes(status.legacyDatabaseBytes)}, kept for rolling back.`,
     );
     if (legacyRecords === null) {
       yield* Console.log(
@@ -138,8 +138,8 @@ export const runDoctor = Effect.fn("runDoctor")(function* (
       : [
           {
             id: "legacy" as const,
-            title: "Delete the database from before 0.1.0",
-            description: `Frees ${formatBytes(status.legacyDatabaseBytes)}.\n  Warning: after this, an Up.computer version before 0.1.0 starts with no threads or settings, so you can no longer roll back.`,
+            title: "Delete the database from before 0.0.33",
+            description: `Frees ${formatBytes(status.legacyDatabaseBytes)}.\n  Warning: after this, an Up.computer version before 0.0.33 starts with no threads or settings, so you can no longer roll back.`,
             recommended: false,
           },
         ]),
@@ -219,9 +219,9 @@ export const runDoctor = Effect.fn("runDoctor")(function* (
       .pipe(interruptOnHangup);
   }
   if (selected.includes("legacy")) {
-    // Only pre-0.1.0 servers use this file; removal refuses while they hold it open.
+    // Only pre-0.0.33 servers use this file; removal refuses while they hold it open.
     yield* maintenance.removeLegacyDatabase(databasePath);
-    yield* Console.log("\nDeleted the database from before 0.1.0.");
+    yield* Console.log("\nDeleted the database from before 0.0.33.");
   }
 });
 
