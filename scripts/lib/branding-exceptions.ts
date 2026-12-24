@@ -515,4 +515,9 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
   { path: "scripts/mobile-showcase.ts", reason: MOBILE_TOOLING },
   { path: "scripts/mobile-showcase-environment.ts", reason: MOBILE_TOOLING },
   { path: "scripts/scenarios/t3-mobile.ts", reason: MOBILE_TOOLING },
+  {
+    path: "apps/marketing/src/components/home/HeroCopy.astro",
+    line: /Regularly synced T3 Code fork/,
+    reason: "The home page says that Up.computer is a fork of T3 Code (the user's decision).",
+  },
 ];
