@@ -2177,6 +2177,42 @@ it.live("a turn after a Stop decides the run, not a result held from before it",
   ),
 );
 
+it.live.each(["during", "after"] as const)(
+  "a release %s the second turn ends the run and leaves its other delegate working unheard",
+  (when) =>
+    runSlice(`task-agent-v2-delegates-release-${when}`, (services) =>
+      Effect.gen(function* () {
+        const { runsOf, runWithStatus, repository, threads, taskAgents, started, finishTurn } =
+          services;
+        const { run, working } = yield* secondTurnWithOneDelegateLeft(services, "Waiting.");
+        if (when === "after") {
+          yield* finishTurn(run.threadId, { reply: "Waiting for the other." });
+          yield* settledTurns(run.threadId, 2);
+        }
+        const current = Option.getOrThrow(yield* repository.getById({ id: task.id }));
+        const released = yield* repository.upsert({
+          ...current,
+          status: "Needs Review",
+          assigneeAgentRunId: null,
+        });
+        yield* taskAgents.scheduleTaskChanged({
+          task: released,
+          reason: "updated",
+          releasedRunId: run.id,
+        });
+        yield* eventually("the run to complete", runWithStatus(run.id, "completed"));
+        yield* runningTurn(working);
+        yield* finishTurn(working, { reply: "Second part." });
+        yield* settledTurns(working, 1);
+        yield* settledTurns(run.threadId, 2);
+        const { runs } = yield* threads.getThreadRecords(working, ["runs"]);
+        assert.strictEqual(runs[0]?.status, "completed");
+        assert.lengthOf(yield* turnsIn(started, run.threadId), 2);
+        assert.lengthOf(yield* runsOf, 1);
+      }),
+    ),
+);
+
 it.live("after a restart a waiting run still gets its delegate's result", () =>
   runSlice(
     "task-agent-v2-delegates-restart",

@@ -682,31 +682,49 @@ const make = Effect.gen(function* () {
   };
 
   /**
-   * Interrupts the thread's active v2 run, if any. With `stopDelegates`, a
-   * thread with open delegates is stopped as its Stop button does, so they end
-   * too and none of them wakes the ended run's agent later.
+   * Interrupts the thread's active v2 run, if any, and keeps open delegates
+   * from waking the ended run's agent later. With `stopDelegates` the thread is
+   * stopped as its Stop button does, so they end too; otherwise they work on.
    */
   const interruptThread = Effect.fn("TaskAgentService.interruptThread")(function* (
     threadId: ThreadId,
     reason: string,
     stopDelegates: boolean,
   ) {
-    const records = yield* readThreadRuns(threadId);
-    if (Option.isNone(records)) return;
-    if (stopDelegates) {
-      const { runs, subagents } = yield* threads.getThreadRecords(threadId, ["runs", "subagents"]);
-      const { working, owed } = openDelegates(runs, subagents);
-      if (working.length > 0 || owed.length > 0) {
-        yield* threads.dispatch({
-          type: "thread.stop",
-          commandId: CommandId.make(yield* randomId("task-agent-stop")),
-          threadId,
-          reason,
-        });
-        return;
-      }
+    if (Option.isNone(yield* readThreadRuns(threadId))) return;
+    const { runs, subagents } = yield* threads.getThreadRecords(threadId, ["runs", "subagents"]);
+    const { working, owed } = openDelegates(runs, subagents);
+    const open = [...working, ...owed];
+    if (stopDelegates && open.length > 0) {
+      yield* threads.dispatch({
+        type: "thread.stop",
+        commandId: CommandId.make(yield* randomId("task-agent-stop")),
+        threadId,
+        reason,
+      });
+      return;
     }
-    if (!records.value.runs.some(isActiveRun)) return;
+    for (const { id } of open) {
+      yield* threads
+        .dispatch({
+          type: "delegated_task.completion-delivery.dispose",
+          commandId: CommandId.make(yield* randomId("task-agent-dispose-wake")),
+          parentThreadId: threadId,
+          taskId: id,
+        })
+        .pipe(
+          Effect.catchCause((cause) =>
+            Effect.logWarning("Failed to cancel a delegate's wake of an ended run", {
+              threadId,
+              delegatedTaskId: id,
+              cause,
+            }),
+          ),
+        );
+    }
+    // Read after the wakes are off, so one that started meanwhile is interrupted.
+    const records = yield* readThreadRuns(threadId);
+    if (Option.isNone(records) || !records.value.runs.some(isActiveRun)) return;
     yield* threads.interruptThread({
       projectId: records.value.thread.projectId,
       commandId: CommandId.make(yield* randomId("task-agent-interrupt")),
