@@ -3,6 +3,7 @@ import { View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { runOnJS, useSharedValue } from "react-native-reanimated";
 
+import { useScreenReaderEnabled } from "../../../lib/screenReader";
 import { BotChatPanelContext } from "./botChatPanelContext";
 import {
   endTaskDrag,
@@ -25,6 +26,8 @@ type ListOf = (scrollEnabled: boolean, onScroll?: () => void) => ReactNode;
 /**
  * In a phone bot chat's panel, the Tasks list whose rows can be dragged to the composer: hold a
  * row, then move. One gesture for the whole list, so the rows stay as light as elsewhere.
+ * With a screen reader on no row lifts: a finger drifting in its double-tap and hold would
+ * otherwise close the row's menu.
  */
 export function BotChatTaskListDrag(props: { readonly children: ListOf }) {
   const threadKey = use(BotChatPanelContext)?.threadKey;
@@ -37,6 +40,7 @@ export function BotChatTaskListDrag(props: { readonly children: ListOf }) {
 
 function DragArea(props: { readonly threadKey: string; readonly children: ListOf }) {
   const { threadKey } = props;
+  const screenReader = useScreenReaderEnabled();
   const touched = useRef<DraggedTask | null>(null);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // The list stops scrolling once a row is held: a quick move would otherwise scroll it too,
@@ -112,7 +116,7 @@ function DragArea(props: { readonly threadKey: string; readonly children: ListOf
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- another tab opened during a drag takes the list and its gesture away, so nothing else would end the drag
   useEffect(() => () => leaveTaskDrag(threadKey), [threadKey]);
   return (
-    <TaskRowGrabContext value={grab}>
+    <TaskRowGrabContext value={screenReader ? null : grab}>
       <GestureDetector gesture={gesture}>
         <View collapsable={false} className="flex-1">
           {props.children(!holding, onScroll)}

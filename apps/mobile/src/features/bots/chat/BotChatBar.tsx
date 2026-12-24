@@ -31,6 +31,7 @@ import { AppText as Text } from "../../../components/ui/AppText";
 import { UpIcon, type UpIconName } from "../../../components/up-icons/UpIcon";
 import { useHardwareBack } from "../../../lib/backHandler";
 import { themeColorWithAlpha } from "../../../lib/mobileTheme";
+import { useScreenReaderEnabled } from "../../../lib/screenReader";
 import { useAppearancePreferences } from "../../settings/appearance/AppearancePreferencesProvider";
 import { LimitsTabMeter, useLimitsMeterSummary } from "../../usage/LimitsMeter";
 import { useWorkspaceBackNavigation } from "../../layout/workspace/useAndroidWorkspaceNavigation";
@@ -107,6 +108,7 @@ function Bar(props: { readonly threadKey: string; readonly composerHeight: Share
   const panelOpen = useBotChatPanelOpen(threadKey);
   const model = useBotChatTabs(threadKey);
   const menu = useBotChatMenu(threadKey);
+  const screenReader = useScreenReaderEnabled();
   const closeMenu = () => setBotChatMenu(threadKey, null);
   // With no Back button in the top bar, UIKit turns its own swipe back off. This one keeps the
   // swipe's meaning: from a panel tab it goes where the person came from, and from the chat to the
@@ -216,7 +218,8 @@ function Bar(props: { readonly threadKey: string; readonly composerHeight: Share
               ),
               drag: {
                 label: tab.title,
-                task: tab.task,
+                // Drifting up in a screen reader's double-tap and hold must leave the menu open.
+                task: screenReader ? undefined : tab.task,
                 meter: tab.meter,
                 selected: selected === tab.id,
                 onPress: () => {
