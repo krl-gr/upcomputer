@@ -17,6 +17,7 @@ import type { ProviderInteractionMode, RuntimeMode } from "@t3tools/contracts/pr
 import {
   DEFAULT_TASK_STATUS,
   type TaskAgentRunTriggerStatus,
+  type TaskAgentUpsertInput,
   type TaskWorkflowVersion,
 } from "@t3tools/tasks-contracts/v1";
 
@@ -39,7 +40,8 @@ import { Switch } from "../../../../apps/web/src/components/ui/switch.tsx";
 import { SidebarSectionHeader } from "../../../../apps/web/src/sidebarProjects/SidebarSectionHeader.tsx";
 import { SIDEBAR_SECTION_GAP } from "../../../../apps/web/src/sidebarMetrics/sidebarMetrics.ts";
 
-import { TaskThreadLink } from "./TaskThreadLink.tsx";
+import { TaskRunLink } from "./TaskRunLink.tsx";
+import { WorkerRunsOnRow } from "./RunsOnRow.tsx";
 import {
   getAgentModelLabel,
   getAgentModelName,
@@ -115,6 +117,11 @@ type AgentViewMode =
 interface AgentFormState {
   readonly name: string;
   readonly projectKey: string;
+  /**
+   * The linked computer a new worker's runs work on; null is the one with the worker.
+   * An existing worker's is read from the worker, and saved only by its own row.
+   */
+  readonly runOn: EnvironmentId | null;
   readonly enabled: boolean;
   readonly startStatuses: string;
   readonly startTags: string;
@@ -157,6 +164,7 @@ function emptyForm(project?: AgentProject): AgentFormState {
   return {
     name: "",
     projectKey: project ? projectKey(project) : "",
+    runOn: null,
     enabled: true,
     startStatuses: DEFAULT_TASK_STATUS,
     startTags: "",
@@ -174,6 +182,7 @@ function agentForm(agent: ScopedTaskAgent): AgentFormState {
   return {
     name: agent.name,
     projectKey: agent.projectId ? `${agent.environmentId}:${agent.projectId}` : "",
+    runOn: agent.runOn,
     enabled: agent.enabled,
     startStatuses: agent.startStatuses.join(", "),
     startTags: agent.startTags.join(", "),
@@ -580,7 +589,7 @@ export function AgentsView(props: AgentsViewProps) {
   ]);
 
   const save = useCallback(
-    async (draft: AgentFormState = form) => {
+    async (draft: AgentFormState = form, change: Pick<TaskAgentUpsertInput, "runOn"> = {}) => {
       const creating = !editingAgent;
       if (creating && createInFlightRef.current) return;
       const name = draft.name.trim();
@@ -643,6 +652,8 @@ export function AgentsView(props: AgentsViewProps) {
           await client.agents.upsert({
             ...(editingAgent ? { id: editingAgent.id } : {}),
             projectId: target.id,
+            // Left out, the server keeps the stored computer: this page's copy can be older.
+            ...(editingAgent ? change : { runOn: draft.runOn }),
             name,
             enabled: draft.enabled,
             startStatuses: splitListInput(draft.startStatuses),
@@ -968,6 +979,12 @@ export function AgentsView(props: AgentsViewProps) {
                       </span>
                     </span>
                   </DetailSidebarRow>
+                  <WorkerRunsOnRow
+                    environmentId={editingAgent.environmentId}
+                    runOn={editingAgent.runOn}
+                    editable={canEditAgent}
+                    onChange={(runOn) => void save(form, { runOn })}
+                  />
                   <DetailSidebarRow label={gt`Model`}>
                     {canEditAgent && baseModelSelection ? (
                       <ProviderModelPicker
@@ -1225,13 +1242,10 @@ export function AgentsView(props: AgentsViewProps) {
                           candidate.id === run.taskId,
                       );
                       return (
-                        <TaskThreadLink
+                        <TaskRunLink
                           key={`${run.environmentId}:${run.threadId}`}
-                          environmentId={run.environmentId}
-                          threadId={run.threadId}
+                          run={run}
                           title={task?.title ?? gt`Execution thread`}
-                          runStatus={run.status}
-                          timestamp={run.startedAt}
                           onOpen={props.onOpenThread}
                         />
                       );
@@ -1286,6 +1300,11 @@ export function AgentsView(props: AgentsViewProps) {
                           setForm((current) => ({
                             ...current,
                             projectKey: projectKey(project),
+                            // Each computer has its own links.
+                            runOn:
+                              project.environmentId === selectedProject?.environmentId
+                                ? current.runOn
+                                : null,
                             modelInstanceId: project.defaultModelSelection.instanceId,
                             modelSlug: project.defaultModelSelection.model,
                             modelOptions: project.defaultModelSelection.options,
@@ -1320,6 +1339,14 @@ export function AgentsView(props: AgentsViewProps) {
                       </SelectPopup>
                     </Select>
                   </DetailSidebarRow>
+                  {selectedProject ? (
+                    <WorkerRunsOnRow
+                      environmentId={selectedProject.environmentId}
+                      runOn={form.runOn}
+                      editable
+                      onChange={(runOn) => setForm((current) => ({ ...current, runOn }))}
+                    />
+                  ) : null}
                   {baseModelSelection ? (
                     <DetailSidebarRow label={gt`Model`}>
                       <ProviderModelPicker

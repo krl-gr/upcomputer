@@ -15,6 +15,15 @@ test("pending approval takes precedence over a running task-agent status", () =>
   NodeAssert.equal(taskRunPresentation("running", true)?.label, "Approval");
 });
 
+test("a run that waits on a linked computer says so in the words of a run here", () => {
+  const label = (status: string, waitingFor: "approval" | "answer" | null) =>
+    taskRunPresentation(status, false, "In Progress", waitingFor)?.label;
+  NodeAssert.equal(label("running", "approval"), "Approval");
+  NodeAssert.equal(label("running", "answer"), "Awaiting Input");
+  NodeAssert.equal(label("running", null), "Working");
+  NodeAssert.equal(label("completed", "answer"), "Completed");
+});
+
 test("interrupted task-agent runs are not presented as working", () => {
   NodeAssert.equal(taskRunPresentation("interrupted", false)?.label, "Interrupted");
 });

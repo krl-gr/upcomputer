@@ -56,7 +56,8 @@ import { ProjectFavicon } from "../../../../apps/web/src/components/ProjectFavic
 import { TaskOutput } from "./TaskOutput.tsx";
 import { openFileInWorkerThread } from "./TaskFileWindow.tsx";
 import type { ProviderInstanceEntry } from "../../../../apps/web/src/providerInstances.ts";
-import { TaskThreadLink } from "./TaskThreadLink.tsx";
+import { TaskRunLink } from "./TaskRunLink.tsx";
+import { TaskRunsOnRow } from "./RunsOnRow.tsx";
 import { useOmittedThreadShell } from "./useOmittedThreadShell.ts";
 import { getTaskRunAgentPresentation } from "./agentModelOptions.ts";
 import { persistPlannedTaskMove, planVisibleTaskMove } from "./taskReorder.ts";
@@ -518,6 +519,8 @@ export function TasksView(props: TasksViewProps) {
   const m = useMessages();
   const [createModeOpen, setCreateModeOpen] = useState(false);
   const [detailRuns, setDetailRuns] = useState<readonly ScopedTaskAgentRun[]>([]);
+  /** The newest run of the task last opened, whatever run filter its details show. */
+  const [newestRun, setNewestRun] = useState<ScopedTaskAgentRun | null>(null);
   const [detailRunsStatus, setDetailRunsStatus] = useState<"idle" | "loading" | "ready" | "error">(
     "idle",
   );
@@ -620,6 +623,12 @@ export function TasksView(props: TasksViewProps) {
     [props.projects, selectedTask?.environmentId],
   );
   const taskThreads = detailRuns;
+  const runsOn =
+    newestRun !== null &&
+    newestRun.taskId === selectedTask?.id &&
+    newestRun.environmentId === selectedTask.environmentId
+      ? newestRun.remoteEnvironmentId
+      : null;
   const latestRun = detailRuns.reduce<ScopedTaskAgentRun | undefined>(
     (latest, run) => (latest === undefined || run.startedAt > latest.startedAt ? run : latest),
     undefined,
@@ -883,6 +892,8 @@ export function TasksView(props: TasksViewProps) {
           if (detailRequestRef.current !== requestId) return;
           const scoped = result.runs.map((run) => ({ ...run, environmentId: task.environmentId }));
           setDetailRuns((previous) => mergeTaskRuns(previous, scoped, append));
+          if (result.newest !== undefined)
+            setNewestRun(result.newest && { ...result.newest, environmentId: task.environmentId });
           setMoreRuns(result.hasMore);
           if (append) detailPagesRef.current += 1;
           finished();
@@ -1498,16 +1509,18 @@ export function TasksView(props: TasksViewProps) {
                     fileWindow={{
                       projectName: selectedTask.projectName ?? "Project",
                       projectId: selectedTask.projectId as ProjectId,
-                      onOpenInThread: latestRun
-                        ? (absolutePath, line) => {
-                            const threadRef = {
-                              environmentId: latestRun.environmentId,
-                              threadId: latestRun.threadId,
-                            };
-                            openFileInWorkerThread(threadRef, absolutePath, line);
-                            props.onOpenThread(latestRun.environmentId, latestRun.threadId);
-                          }
-                        : undefined,
+                      // A run on a linked computer has no chat here to show the file in.
+                      onOpenInThread:
+                        latestRun && latestRun.remoteEnvironmentId === null
+                          ? (absolutePath, line) => {
+                              const threadRef = {
+                                environmentId: latestRun.environmentId,
+                                threadId: latestRun.threadId,
+                              };
+                              openFileInWorkerThread(threadRef, absolutePath, line);
+                              props.onOpenThread(latestRun.environmentId, latestRun.threadId);
+                            }
+                          : undefined,
                     }}
                     quoteSource={{
                       id: selectedTask.id,
@@ -1655,6 +1668,9 @@ export function TasksView(props: TasksViewProps) {
                       )}
                     </DetailSidebarRow>
                   )}
+                  {runsOn === null ? null : (
+                    <TaskRunsOnRow environmentId={selectedTask.environmentId} computerId={runsOn} />
+                  )}
                   {selectedTask.sourceThreadId ? (
                     <DetailSourceThreadRow
                       environmentId={selectedTask.environmentId}
@@ -1753,19 +1769,16 @@ export function TasksView(props: TasksViewProps) {
                           gt,
                         );
                         return (
-                          <TaskThreadLink
+                          <TaskRunLink
                             key={`${run.environmentId}:${run.id}`}
-                            environmentId={run.environmentId}
-                            threadId={run.threadId}
+                            run={run}
                             title={agentName}
                             label={agentName}
                             detail={modelLabel}
-                            runStatus={run.status}
                             {...(index === 0 &&
                             runListStartsWithLatestRun(runFilter === ALL_FILTER ? null : runFilter)
                               ? { taskStatus: selectedTask.status }
                               : {})}
-                            timestamp={run.startedAt}
                             onOpen={props.onOpenThread}
                           />
                         );

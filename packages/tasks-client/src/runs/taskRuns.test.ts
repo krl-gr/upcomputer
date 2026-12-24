@@ -38,6 +38,9 @@ test("pages through a task's runs from the newest, filtered by the run count's s
   });
   NodeAssert.deepEqual([first.runs.length, first.hasMore], [TASK_RUNS_PAGE_SIZE, true]);
   NodeAssert.equal(calls[0]!.status, "blocked");
+  // The filter can leave out the newest run, so it is read on its own.
+  NodeAssert.deepEqual(calls[1], { taskId, limit: 1 });
+  NodeAssert.equal(first.newest?.id, "run-0");
   const rest = await fetchTaskRuns(client(150, calls), {
     taskId,
     status: null,
@@ -45,10 +48,12 @@ test("pages through a task's runs from the newest, filtered by the run count's s
     pages: 1,
   });
   NodeAssert.deepEqual([rest.runs.length, rest.hasMore], [50, false]);
-  NodeAssert.equal("status" in calls[1]!, false);
+  NodeAssert.equal("status" in calls[2]!, false);
+  NodeAssert.equal(rest.newest, undefined);
   // A reload covers every page shown so far.
   const reload = await fetchTaskRuns(client(150, calls), { taskId, status: null, pages: 2 });
   NodeAssert.equal(reload.runs.length, 150);
+  NodeAssert.equal(reload.newest?.id, "run-0");
   const replaced = await fetchTaskRuns(client(150, calls), {
     taskId,
     status: null,

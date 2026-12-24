@@ -1,5 +1,6 @@
 import { StackActions, useNavigation } from "@react-navigation/native";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { runChat } from "@t3tools/tasks-client/runs/remoteRun";
 import { canStopRun } from "@t3tools/tasks-client/runs/taskRuns";
 import { runListStartsWithLatestRun } from "@t3tools/tasks-client/taskRunStatus";
 import type { TaskAgentRun } from "@t3tools/tasks-contracts/v1";
@@ -16,6 +17,7 @@ import { UpIcon } from "../../components/up-icons/UpIcon";
 import { cn } from "../../lib/cn";
 import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
 import { useServerConfigs } from "../../state/entities";
+import { useOpenThreadLink } from "../threads/useOpenThreadLink";
 import { modelSelectionLabel } from "../workers/modelLabel";
 import { GroupedCard, TaskPageSection } from "./TaskDetailFields";
 import { taskRunPresentation } from "./taskPresentation";
@@ -128,7 +130,7 @@ function TaskRunRow(props: {
   const ripple = useResolveClassNames("bg-subtle-strong");
   const providers = useServerConfigs().get(props.environmentId)?.providers ?? [];
   const { run } = props;
-  const state = taskRunPresentation(run.status, messages, props.taskStatus);
+  const state = taskRunPresentation(run.status, messages, props.taskStatus, run.remoteWaitingFor);
   const stateLabel = state?.label ?? run.status;
   const worker = props.workerName ?? gt`Worker run`;
   const model = modelSelectionLabel(providers, run.modelSelection);
@@ -137,13 +139,22 @@ function TaskRunRow(props: {
     : gt`Started ${{ started: formatCompactRelativeTime(run.startedAt, messages) }}`;
   const stoppable = props.canMutate && canStopRun(run);
 
-  const openChat = () =>
+  const openThreadLink = useOpenThreadLink(props.environmentId);
+  const chat = runChat(props.environmentId, run);
+  const openChat = () => {
+    const { environmentId, threadId } = chat;
+    if (threadId === null) return;
+    if (environmentId !== props.environmentId) {
+      openThreadLink({ environmentId, threadId }, worker);
+      return;
+    }
     navigation.dispatch(
       StackActions.push("Thread", {
-        environmentId: String(props.environmentId),
-        threadId: String(run.threadId),
+        environmentId: String(environmentId),
+        threadId: String(threadId),
       }),
     );
+  };
   const message = () =>
     navigation.dispatch(
       StackActions.push("TaskRunMessage", {
@@ -173,6 +184,7 @@ function TaskRunRow(props: {
         accessibilityRole="button"
         accessibilityLabel={[stateLabel, worker, model, times].join(", ")}
         accessibilityHint={gt`Opens the worker's chat for this run`}
+        disabled={chat.threadId === null}
         onPress={openChat}
         android_ripple={{ color: ripple.backgroundColor }}
         className={cn(
@@ -206,7 +218,9 @@ function TaskRunRow(props: {
         <Menu
           title={worker}
           actions={[
-            { id: "open", title: gt`Open chat`, image: "text.bubble" },
+            ...(chat.threadId === null
+              ? []
+              : [{ id: "open", title: gt`Open chat`, image: "text.bubble" }]),
             {
               id: "message",
               title: gt({ context: "menu item: send a message to a worker run" })`Message`,
