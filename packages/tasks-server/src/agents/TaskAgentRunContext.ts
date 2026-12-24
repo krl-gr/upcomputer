@@ -10,6 +10,16 @@ const RECENT_EVENTS_BUDGET = 4_000;
 /** Characters of one event's text, so one long result cannot fill the budget. */
 const EVENT_TEXT_MAX_LENGTH = 1_200;
 
+/** What happened between here and the linked computer a run works on, as `noteRemote` records it. */
+export const REMOTE_RUN_EVENT_KINDS = [
+  "task.agent-contact-lost",
+  "task.agent-contact-restored",
+  "task.agent-waiting",
+  "task.agent-stop-pending",
+  "task.agent-stopped-there",
+  "task.agent-stop-failed",
+] as const;
+
 /**
  * Server snapshots of status and tags after every change, and what a run went
  * through on its way: the status changes, run results and the previous-run

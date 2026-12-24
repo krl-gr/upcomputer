@@ -48,6 +48,21 @@ const item = (type: string, text: string) => ({
   updatedAt: "2026-12-24T10:01:00.000Z",
 });
 
+const event = (kind: string, at: string, agentRunId: string, text: string) => ({
+  id: `${agentRunId}:${kind}`,
+  taskId: run.taskId,
+  kind,
+  payload: { text, agentRunId },
+  createdAt: at,
+});
+/** Newest first, as the repository gives them. */
+const events = [
+  event("task.agent-contact-restored", "2026-12-24T12:00:00.000Z", run.id, "Box answers again."),
+  event("task.agent-contact-lost", "2026-12-24T11:30:00.000Z", "run-0", "Can't reach Box."),
+  event("task.agent-started", "2026-12-24T11:10:00.000Z", run.id, "Started."),
+  event("task.agent-contact-lost", "2026-12-24T11:00:00.000Z", run.id, "Can't reach Box."),
+];
+
 /** The run tools over one remote run, whose computer answers unless `reachable` is false. */
 const calling = (
   name: string,
@@ -71,6 +86,8 @@ const calling = (
           Layer.mergeAll(
             Layer.succeed(TaskRepository, {
               getAgentRunById: () => Effect.succeedSome(run),
+              events: ({ kinds }: { readonly kinds: ReadonlyArray<string> }) =>
+                Effect.succeed({ events: events.filter(({ kind }) => kinds.includes(kind)) }),
             } as never),
             Layer.succeed(RemoteTaskAgentRuns, {
               chat: () =>
@@ -141,6 +158,26 @@ it.effect("the transcript of a remote run is read from its computer", () =>
     const missed = yield* calling("agent_run_transcript", { runId: run.id }, { reachable: false });
     assert.isTrue(missed.isError);
     assert.include(missed.text, "couldn't be read: Box is asleep.");
+  }),
+);
+
+it.effect("a remote run is read with what happened to its contact, oldest first", () =>
+  Effect.gen(function* () {
+    const read = yield* calling("agent_run_get", { id: run.id }, {});
+    const result = JSON.parse(read.text);
+    assert.strictEqual(result.run.id, run.id);
+    assert.deepStrictEqual(result.events, [
+      {
+        at: "2026-12-24T11:00:00.000Z",
+        kind: "task.agent-contact-lost",
+        text: "Can't reach Box.",
+      },
+      {
+        at: "2026-12-24T12:00:00.000Z",
+        kind: "task.agent-contact-restored",
+        text: "Box answers again.",
+      },
+    ]);
   }),
 );
 

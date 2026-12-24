@@ -582,7 +582,8 @@ export const TASK_TOOL_SPECS: ReadonlyArray<TaskToolSpec> = [
     type: "function",
     mutation: "read",
     name: "agent_run_get",
-    description: "Load one task-agent run.",
+    description:
+      "Load one task-agent run. For a run on a linked computer, events lists, oldest first, when that computer couldn't be reached and answered again, when the run waited for the person there, and how its stop went.",
     inputSchema: object({ id }, ["id"]),
   },
   {
