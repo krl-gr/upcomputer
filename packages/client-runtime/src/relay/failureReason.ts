@@ -20,7 +20,8 @@ export function relayFailureReason(cause: unknown, m: M): string | null {
           : relayRequestFailureDetail(current, m);
       }
       if (current.status === 504) return m(msg("UpComputer Connect timed out. Try again."));
-      if ((current.status ?? 0) >= 500) return m(msg("UpComputer Connect is unavailable. Try again."));
+      if ((current.status ?? 0) >= 500)
+        return m(msg("UpComputer Connect is unavailable. Try again."));
       return relayRequestFailureDetail(current, m);
     }
     current = current.cause;

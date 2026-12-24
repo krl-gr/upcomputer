@@ -111,9 +111,7 @@ export function ArtifactMenu(
             <ArtifactTags tags={artifact.tags} />
             <span className="flex min-w-0 items-center gap-1.5">
               <ArtifactAuthor author={change.author} environmentId={artifact.environmentId} />
-              <span className="shrink-0">
-                {formatRelativeTimeLabel(change.createdAt, m)}
-              </span>
+              <span className="shrink-0">{formatRelativeTimeLabel(change.createdAt, m)}</span>
             </span>
           </div>
         </div>

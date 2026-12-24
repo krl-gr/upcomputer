@@ -99,9 +99,7 @@ function VersionRow(
               environmentId={artifact.environmentId}
               size={12}
             />
-            <span className="shrink-0">
-              {formatRelativeTimeLabel(version.createdAt, m)}
-            </span>
+            <span className="shrink-0">{formatRelativeTimeLabel(version.createdAt, m)}</span>
           </span>
         </span>
         <span className="mt-0.5 line-clamp-2 text-xs leading-4 text-muted-foreground group-hover/version:text-foreground">

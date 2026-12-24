@@ -1185,7 +1185,9 @@ function MemoryEntry({
           </button>
         )}
         <p className="truncate text-xs text-muted-foreground">
-          {editing ? gt`Enter to save · Esc to cancel` : formatRelativeTimeLabel(entry.updatedAt, m)}
+          {editing
+            ? gt`Enter to save · Esc to cancel`
+            : formatRelativeTimeLabel(entry.updatedAt, m)}
         </p>
       </div>
       {editing ? null : (
