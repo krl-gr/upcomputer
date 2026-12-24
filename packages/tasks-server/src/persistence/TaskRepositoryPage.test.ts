@@ -61,7 +61,7 @@ const run = (id: string, taskId: string, status: string, startedAt: string) => (
   completedAt: status === "running" ? null : startedAt,
   triggerRunId: null,
   continuesRunId: null,
-  environmentId: null,
+  remoteEnvironmentId: null,
   remoteThreadId: null,
 });
 

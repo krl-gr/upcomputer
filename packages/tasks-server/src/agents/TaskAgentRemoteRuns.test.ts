@@ -86,7 +86,9 @@ interface Harness {
   readonly computer: Computer;
   readonly repository: TaskRepositoryShape;
   readonly stopRun: (id: TaskAgentRun["id"]) => Effect.Effect<void>;
-  readonly createTask: Effect.Effect<Task>;
+  readonly createTask: (output?: string) => Effect.Effect<Task>;
+  /** A change a person makes to the task while the run works. */
+  readonly editTask: (change: { status?: string; output?: string }) => Effect.Effect<void>;
   /** The task once it satisfies `when`. */
   readonly taskWhen: (when: (task: Task) => boolean) => Effect.Effect<Task>;
   readonly runs: Effect.Effect<ReadonlyArray<TaskAgentRun>>;
@@ -163,31 +165,36 @@ const withComputer = <E>(use: (harness: Harness) => Effect.Effect<void, E>) => {
         stopRun: (id) =>
           // oxlint-disable-next-line effecttsgo/any-unknown-in-error-context -- the service's own error type
           agents.stopRun({ id }).pipe(Effect.orDie, Effect.asVoid),
-        createTask: repository
-          .upsert({
-            id: taskId,
-            projectId: ProjectId.make("project-1"),
-            title: "Fix it",
-            description: "The description.",
-            output: null,
-            status: "To Do",
-            priority: null,
-            createdBy: "test",
-            assigneeAgentRunId: null,
-            sourceThreadId: null,
-            sourceRunId: null,
-            metadata: null,
-            tags: [],
-            createdAt: at,
-            updatedAt: at,
-            archivedAt: null,
-          })
-          .pipe(
-            Effect.tap((task) =>
-              agents.scheduleTaskChanged({ task, reason: "created" }).pipe(Effect.orDie),
+        createTask: (output) =>
+          repository
+            .upsert({
+              id: taskId,
+              projectId: ProjectId.make("project-1"),
+              title: "Fix it",
+              description: "The description.",
+              output: output ?? null,
+              status: "To Do",
+              priority: null,
+              createdBy: "test",
+              assigneeAgentRunId: null,
+              sourceThreadId: null,
+              sourceRunId: null,
+              metadata: null,
+              tags: [],
+              createdAt: at,
+              updatedAt: at,
+              archivedAt: null,
+            })
+            .pipe(
+              Effect.tap((task) =>
+                agents.scheduleTaskChanged({ task, reason: "created" }).pipe(Effect.orDie),
+              ),
+              Effect.orDie,
             ),
-            Effect.orDie,
-          ),
+        editTask: (change) =>
+          repository
+            .update({ id: taskId, ...change, actor: { type: "person" } })
+            .pipe(Effect.orDie, Effect.asVoid),
         // Every change of the task is announced, starting with a sync, so nothing is missed.
         taskWhen: (when) =>
           repository.changes.pipe(
@@ -214,7 +221,7 @@ it.live("a run on a linked computer reports back to its task, and the reviewer s
         worker("reviewer", { startStatuses: ["In Review"], runOn: null }),
       );
       yield* repository.setMachineNote({ environmentId: box, note: "Node is in /opt/node.", at });
-      yield* createTask;
+      yield* createTask();
       yield* Queue.offer(computer.launchAnswers, started);
       const working = yield* taskWhen((task) => task.status === "In Progress");
       const run = Option.getOrThrow(
@@ -224,7 +231,7 @@ it.live("a run on a linked computer reports back to its task, and the reviewer s
         }),
       );
       assert.strictEqual(working.assigneeAgentRunId, run.id);
-      assert.strictEqual(run.environmentId, box);
+      assert.strictEqual(run.remoteEnvironmentId, box);
       assert.strictEqual(run.remoteThreadId, threadThere);
       const [message] = computer.launches;
       for (const part of [
@@ -261,7 +268,7 @@ it.live("a run on a linked computer reports back to its task, and the reviewer s
         ({ assigneeAgentRunId }) => assigneeAgentRunId !== null && assigneeAgentRunId !== run.id,
       );
       const [review] = (yield* runs).filter(({ id }) => id !== run.id);
-      assert.strictEqual(review?.environmentId, null);
+      assert.strictEqual(review?.remoteEnvironmentId, null);
       assert.strictEqual(computer.launches.length, 1);
     }),
   ),
@@ -272,7 +279,7 @@ it.live("a start the linked computer refuses fails the task with the reason", ()
     Effect.gen(function* () {
       yield* repository.upsertAgent(worker("dev"));
       yield* Queue.offer(computer.launchAnswers, Effect.fail(refusal));
-      yield* createTask;
+      yield* createTask();
       const failed = yield* taskWhen((task) => task.status === "Failed");
       assert.include(
         failed.output,
@@ -295,7 +302,7 @@ it.live(
         for (let attempt = 0; attempt < 7; attempt += 1)
           yield* Queue.offer(computer.launchAnswers, Effect.fail(away));
         yield* Queue.offer(computer.launchAnswers, started);
-        yield* createTask;
+        yield* createTask();
         yield* taskWhen((task) => task.status === "In Progress");
         computer.replies = [
           { turnId: turn, text: block({ status: "To Verify", summary: "Done." }) },
@@ -320,28 +327,103 @@ it.live("a result without a status asks the person instead of leaving the task I
       yield* Queue.offer(computer.launchAnswers, started);
       computer.replies = [{ turnId: turn, text: block({ summary: "Done." }) }];
       yield* Queue.offer(computer.looks, Effect.succeed(ended()));
-      yield* createTask;
+      yield* createTask();
       assert.strictEqual((yield* taskWhen((task) => task.output !== null)).status, "Needs You");
     }),
+  ),
+);
+
+it.live("a report never loses text that is already in the task", () =>
+  Effect.forEach(
+    [
+      {
+        name: "raw line breaks inside the output",
+        change: null,
+        text: '~~~task_agent_result\n{"status":"In Review","output":"# Done\n\n- one\t\\"two\\""}\n~~~',
+        status: "In Review",
+        output: '# Done\n\n- one\t"two"',
+      },
+      {
+        name: "no output",
+        change: null,
+        text: block({ blocked: true, summary: "No network." }),
+        status: "blocked",
+        output: "Round 1.\n\nNo network.",
+      },
+      {
+        name: "output changed during the run",
+        change: { output: "Round 1.\n\nD1: B" },
+        text: block({ status: "In Review", output: "Round 2." }),
+        status: "In Review",
+        output: "Round 1.\n\nD1: B\n\nRound 2.",
+      },
+      {
+        name: "status changed during the run",
+        change: { status: "Done" },
+        text: block({ status: "In Review", output: "Round 2." }),
+        status: "Done",
+        output: "Round 2.",
+      },
+    ],
+    ({ name, change, text, status, output }) =>
+      withComputer(({ computer, repository, createTask, editTask, taskWhen }) =>
+        Effect.gen(function* () {
+          yield* repository.upsertAgent(worker("dev"));
+          yield* Queue.offer(computer.launchAnswers, started);
+          yield* createTask("Round 1.");
+          yield* taskWhen((task) => task.status === "In Progress");
+          if (change !== null) yield* editTask(change);
+          computer.replies = [{ turnId: turn, text }];
+          yield* Queue.offer(computer.looks, Effect.succeed(ended()));
+          const done = yield* taskWhen(settled);
+          assert.deepStrictEqual(
+            { name, status: done.status, output: done.output },
+            { name, status, output },
+          );
+          const { events } = yield* repository.events({ taskId, limit: 50 });
+          if (change !== null)
+            assert.include(events.find(({ kind }) => kind === "task.agent-result")?.payload, {
+              status: "In Review",
+            });
+        }),
+      ),
   ),
 );
 
 it.live("a run that failed there, or ended without a result, fails here", () =>
   Effect.forEach(
     [
-      { look: ended("failed"), failure: "Usage limit reached.", expected: "Usage limit reached." },
-      { look: ended(), failure: null, expected: "didn't report a result" },
+      {
+        look: ended("failed"),
+        failure: "Usage limit reached.",
+        lastMessage: "I stopped.",
+        expected: "Usage limit reached.",
+      },
+      {
+        look: ended(),
+        failure: null,
+        lastMessage: "I stopped.",
+        expected: "didn't report a result",
+      },
+      {
+        look: ended(),
+        failure: null,
+        lastMessage: '~~~task_agent_result\n{"status":"In Review","output":"a "quoted" word"}\n~~~',
+        expected: "didn't report a result",
+      },
     ],
-    ({ look, failure, expected }) =>
+    ({ look, failure, lastMessage, expected }) =>
       withComputer(({ computer, repository, createTask, taskWhen }) =>
         Effect.gen(function* () {
           yield* repository.upsertAgent(worker("dev"));
           computer.failure = failure;
-          computer.replies = [{ turnId: turn, text: "I stopped." }];
+          computer.replies = [{ turnId: turn, text: lastMessage }];
           yield* Queue.offer(computer.launchAnswers, started);
           yield* Queue.offerAll(computer.looks, [Effect.succeed(look), Effect.succeed(look)]);
-          yield* createTask;
-          assert.include((yield* taskWhen((task) => task.status === "Failed")).output, expected);
+          yield* createTask();
+          const { output } = yield* taskWhen((task) => task.status === "Failed");
+          assert.include(output, expected);
+          if (failure === null) assert.include(output, lastMessage);
         }),
       ),
   ),
@@ -353,7 +435,7 @@ it.live("stopping a run stops its chat there, also when it was still starting", 
       Effect.gen(function* () {
         yield* repository.upsertAgent(worker("dev"));
         if (confirmed) yield* Queue.offer(computer.launchAnswers, started);
-        yield* createTask;
+        yield* createTask();
         yield* Queue.take(computer.asked);
         if (confirmed) yield* taskWhen((task) => task.status === "In Progress");
         const [run] = yield* runs;
@@ -364,5 +446,24 @@ it.live("stopping a run stops its chat there, also when it was still starting", 
         assert.strictEqual(stopped?.status, "stopped");
       }),
     ),
+  ),
+);
+
+it.live("a start confirmed while the run is ending here is stopped there", () =>
+  withComputer(({ computer, repository, createTask, runs }) =>
+    Effect.gen(function* () {
+      yield* repository.upsertAgent(worker("dev"));
+      yield* createTask();
+      yield* Queue.take(computer.asked);
+      const [run] = yield* runs;
+      yield* repository.claimAgentRunFinalization({
+        id: run!.id,
+        finalizingStatus: "finalizing:stopped",
+      });
+      yield* Queue.offer(computer.launchAnswers, started);
+      assert.strictEqual(yield* Queue.take(computer.stops), threadThere);
+      const task = Option.getOrThrow(yield* repository.getById({ id: taskId }));
+      assert.strictEqual(task.status, "To Do");
+    }),
   ),
 );

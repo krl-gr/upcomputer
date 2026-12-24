@@ -300,7 +300,7 @@ const finishedRun = (
       completedAt: status === "running" ? null : at,
       triggerRunId: null,
       continuesRunId: null,
-      environmentId: null,
+      remoteEnvironmentId: null,
       remoteThreadId: null,
     });
   });

@@ -128,7 +128,7 @@ it.layer(TestLayer)("runTaskV1Cutover", (it) => {
         completedAt: null,
         triggerRunId: null,
         continuesRunId: null,
-        environmentId: null,
+        remoteEnvironmentId: null,
         remoteThreadId: null,
       });
       const origin = { source: "settings-page", threadId: null, runId: null } as const;

@@ -247,7 +247,7 @@ it.effect("archive modes filter search, pages, status facets and counters", () =
         completedAt: timestamp,
         triggerRunId: null,
         continuesRunId: null,
-        environmentId: null,
+        remoteEnvironmentId: null,
         remoteThreadId: null,
       });
     yield* repository.setArchived({ ids: [TaskId.make("hidden")], archived: true, actor: person });
@@ -417,7 +417,7 @@ it.effect("every real status change records one event with its actor, from each 
       completedAt: null,
       triggerRunId: null,
       continuesRunId: null,
-      environmentId: null,
+      remoteEnvironmentId: null,
       remoteThreadId: null,
     });
     yield* call(
@@ -439,7 +439,7 @@ it.effect("every real status change records one event with its actor, from each 
       completedAt: null,
       triggerRunId: null,
       continuesRunId: null,
-      environmentId: null,
+      remoteEnvironmentId: null,
       remoteThreadId: null,
     });
     const consume = makeTaskAgentResultConsumer({
@@ -493,7 +493,7 @@ it.effect("a result never overwrites the status its run set", () => {
       completedAt: null,
       triggerRunId: null,
       continuesRunId: null,
-      environmentId: null,
+      remoteEnvironmentId: null,
       remoteThreadId: null,
     });
     // The reviewer approves with task_update, then reports a lowercase status,
@@ -535,7 +535,7 @@ it.effect("a result that respells the current status changes nothing", () => {
       completedAt: null,
       triggerRunId: null,
       continuesRunId: null,
-      environmentId: null,
+      remoteEnvironmentId: null,
       remoteThreadId: null,
     });
     yield* makeTaskAgentResultConsumer({ repository, scheduleTaskChanged: () => Effect.void })({
@@ -566,7 +566,7 @@ it.effect("a result that keeps the status records no status event", () => {
       completedAt: null,
       triggerRunId: null,
       continuesRunId: null,
-      environmentId: null,
+      remoteEnvironmentId: null,
       remoteThreadId: null,
     });
     yield* makeTaskAgentResultConsumer({ repository, scheduleTaskChanged: () => Effect.void })({
@@ -706,7 +706,7 @@ it.effect("a status change through create records the person or agent that made 
       completedAt: null,
       triggerRunId: null,
       continuesRunId: null,
-      environmentId: null,
+      remoteEnvironmentId: null,
       remoteThreadId: null,
     });
     yield* create("In Progress", { ...chat, threadId: runThread });

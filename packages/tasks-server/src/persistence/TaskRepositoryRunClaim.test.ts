@@ -48,7 +48,7 @@ const run = (id: string, taskId: TaskId, agentId: string, completedAt: string | 
   completedAt,
   triggerRunId: null,
   continuesRunId: null,
-  environmentId: null,
+  remoteEnvironmentId: null,
   remoteThreadId: null,
 });
 

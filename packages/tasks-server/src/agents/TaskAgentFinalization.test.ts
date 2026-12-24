@@ -114,7 +114,7 @@ test("finalization ownership and task truth commit atomically and idempotently",
         completedAt: null,
         triggerRunId: null,
         continuesRunId: null,
-        environmentId: null,
+        remoteEnvironmentId: null,
         remoteThreadId: null,
       });
 
@@ -288,7 +288,7 @@ test("a crashed run marks only the agent task it still holds as Failed, and move
           completedAt: null,
           triggerRunId: null,
           continuesRunId: null,
-          environmentId: null,
+          remoteEnvironmentId: null,
           remoteThreadId: null,
         });
         yield* repository.claimAgentRunFinalization({

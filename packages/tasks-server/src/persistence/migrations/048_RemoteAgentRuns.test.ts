@@ -36,7 +36,7 @@ it.effect("workers and runs saved before linked computers stay on this one", () 
     const agent = yield* repository.getAgentById({ id: TaskAgentId.make("dev") });
     const run = yield* repository.getAgentRunById({ id: TaskAgentRunId.make("run") });
     assert.strictEqual(Option.getOrThrow(agent).runOn, null);
-    assert.strictEqual(Option.getOrThrow(run).environmentId, null);
+    assert.strictEqual(Option.getOrThrow(run).remoteEnvironmentId, null);
     assert.strictEqual(Option.getOrThrow(run).remoteThreadId, null);
   }).pipe(
     Effect.provide(

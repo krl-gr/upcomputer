@@ -377,7 +377,7 @@ it.effect("a task-agent run may write the schedule without listing the tools", (
       completedAt: null,
       triggerRunId: null,
       continuesRunId: null,
-      environmentId: null,
+      remoteEnvironmentId: null,
       remoteThreadId: null,
     });
     const added = yield* ok("task_schedule_add", { taskIds: ["a"], date: "2026-10-08" }, agentRun);

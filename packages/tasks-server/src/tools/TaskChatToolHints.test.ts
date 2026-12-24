@@ -86,7 +86,7 @@ it.layer(TestLayer)("Task tool hints", (it) => {
         completedAt: null,
         triggerRunId: null,
         continuesRunId: null,
-        environmentId: null,
+        remoteEnvironmentId: null,
         remoteThreadId: null,
       });
 

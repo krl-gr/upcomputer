@@ -258,7 +258,7 @@ const seedTaskRun = Effect.gen(function* () {
     completedAt: null,
     triggerRunId: null,
     continuesRunId: null,
-    environmentId: null,
+    remoteEnvironmentId: null,
     remoteThreadId: null,
   });
 });
@@ -441,7 +441,7 @@ it.effect("a bot chat in another project stops the turn, and moves only to its b
         completedAt: null,
         triggerRunId: null,
         continuesRunId: null,
-        environmentId: null,
+        remoteEnvironmentId: null,
         remoteThreadId: null,
       });
       const elsewhere = yield* Effect.flip(
@@ -597,7 +597,7 @@ it.effect(
           completedAt: null,
           triggerRunId: null,
           continuesRunId: null,
-          environmentId: null,
+          remoteEnvironmentId: null,
           remoteThreadId: null,
         });
         const background = (yield* bots.context(turn(taskThread, "Work"))).text;
@@ -771,7 +771,7 @@ it.effect("the bot chat delegates through task agents; a background run does not
         completedAt: null,
         triggerRunId: null,
         continuesRunId: null,
-        environmentId: null,
+        remoteEnvironmentId: null,
         remoteThreadId: null,
       });
       const background = (yield* bots.context(turn(taskThread, "Work"))).text;
@@ -809,7 +809,7 @@ it.effect("bot_assign tasks report to the bot chat and count in its run counts",
         completedAt: null,
         triggerRunId: null,
         continuesRunId: null,
-        environmentId: null,
+        remoteEnvironmentId: null,
         remoteThreadId: null,
       });
       const counts = yield* repository.threadRunCounts({ threadIds: [botThread] });
@@ -918,7 +918,7 @@ it.effect("the bot list names the active runs of every task its chat started", (
           completedAt,
           triggerRunId: null,
           continuesRunId: null,
-          environmentId: null,
+          remoteEnvironmentId: null,
           remoteThreadId: null,
         });
       yield* delegated("task-delegated");

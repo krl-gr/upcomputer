@@ -109,7 +109,7 @@ export const TASKS_RPC_CAPABILITY = {
 
 /**
  * 5: agent archive (archivedAt, includeArchived on search, archived on upsert).
- * 6: runs on a linked computer (runOn on agents, environmentId and remoteThreadId on runs).
+ * 6: runs on a linked computer (runOn on agents, remoteEnvironmentId and remoteThreadId on runs).
  */
 export const TASK_AGENTS_RPC_CONTRACT_VERSION = 6 as const;
 export const TASK_AGENTS_RPC_NAMESPACE = "upcomputer.task-agents.v1" as const;

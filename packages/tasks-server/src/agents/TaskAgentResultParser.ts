@@ -61,16 +61,26 @@ function normalize(value: unknown): ParsedTaskAgentResult | null {
     : null;
 }
 
+/** Escapes the line breaks and tabs an agent left raw inside the strings of its JSON. */
+function escapeRawControlCharacters(json: string): string {
+  return json.replace(/"[^"\\]*(?:\\[\s\S][^"\\]*)*"/g, (string) =>
+    string.replace(/\p{Cc}/gu, (character) => JSON.stringify(character).slice(1, -1)),
+  );
+}
+
 export function parseTaskAgentResultMarkdown(markdown: string): ParsedTaskAgentResult | null {
   const candidates = [...markdown.matchAll(BLOCK_PATTERN)].map((match) => match[3]?.trim());
   if (markdown.trim().startsWith("{")) candidates.push(markdown.trim());
   for (const candidate of candidates) {
     if (!candidate) continue;
-    try {
-      const parsed = normalize(JSON.parse(candidate));
-      if (parsed) return parsed;
-    } catch {
-      // Other fenced blocks and partial provider output are intentionally ignored.
+    for (const json of [candidate, escapeRawControlCharacters(candidate)]) {
+      try {
+        const parsed = normalize(JSON.parse(json));
+        if (parsed) return parsed;
+        break;
+      } catch {
+        // Other fenced blocks and partial provider output are intentionally ignored.
+      }
     }
   }
   return null;

@@ -637,7 +637,7 @@ it.effect("a task delegated from a bot's permanent chat reports and counts there
       completedAt: null,
       triggerRunId: null,
       continuesRunId: null,
-      environmentId: null,
+      remoteEnvironmentId: null,
       remoteThreadId: null,
     });
     const counts = yield* repository.threadRunCounts({ threadIds: [botChat] });
@@ -681,7 +681,7 @@ it.effect("a chat cannot move a task back while another thread's run works on it
       completedAt: null,
       triggerRunId: null,
       continuesRunId: TaskAgentRunId.make("run-failed"),
-      environmentId: null,
+      remoteEnvironmentId: null,
       remoteThreadId: null,
     });
     const asRun = (args: Record<string, unknown>) =>
@@ -1040,7 +1040,7 @@ it.effect(
         completedAt: "2026-10-27T00:01:00.000Z",
         triggerRunId: null,
         continuesRunId: null,
-        environmentId: null,
+        remoteEnvironmentId: null,
         remoteThreadId: null,
       });
       const runContext: TaskToolInvocationContext = { ...fullAccess, threadId: runThread };

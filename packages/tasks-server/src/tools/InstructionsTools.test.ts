@@ -468,7 +468,7 @@ async function seedAgentRuns(
           completedAt: options.ended ? at : null,
           triggerRunId: null,
           continuesRunId: null,
-          environmentId: null,
+          remoteEnvironmentId: null,
           remoteThreadId: null,
         });
       }
@@ -966,7 +966,7 @@ test("task_context shows a tag-only agent busy once a run holds its To Do task",
           completedAt: null,
           triggerRunId: null,
           continuesRunId: null,
-          environmentId: null,
+          remoteEnvironmentId: null,
           remoteThreadId: null,
           startableAt: null,
         });
@@ -1160,7 +1160,7 @@ test("allChats rejects a stale revision, dry-runs under a read-only policy, and 
         completedAt: null,
         triggerRunId: null,
         continuesRunId: null,
-        environmentId: null,
+        remoteEnvironmentId: null,
         remoteThreadId: null,
       });
     }),

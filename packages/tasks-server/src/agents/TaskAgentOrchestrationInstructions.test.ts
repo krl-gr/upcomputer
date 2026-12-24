@@ -80,7 +80,7 @@ it.layer(TestLayer)("Orchestration block for task-agent runs", (it) => {
             completedAt: null,
             triggerRunId: null,
             continuesRunId: null,
-            environmentId: null,
+            remoteEnvironmentId: null,
             remoteThreadId: null,
           });
           return threadId;

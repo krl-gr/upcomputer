@@ -314,7 +314,7 @@ test("an agent run's result status moves the entries too", () =>
       completedAt: null,
       triggerRunId: null,
       continuesRunId: null,
-      environmentId: null,
+      remoteEnvironmentId: null,
       remoteThreadId: null,
     });
     assert.isTrue(

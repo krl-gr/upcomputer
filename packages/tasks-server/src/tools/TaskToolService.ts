@@ -1689,14 +1689,14 @@ const make = Effect.gen(function* () {
                   ? `Agent run '${input.runId}' was not found.`
                   : `Thread '${input.threadId}' does not belong to a task-agent run.`,
             };
-          if (run.value.environmentId !== null)
+          if (run.value.remoteEnvironmentId !== null)
             return {
               isError: true,
               text: json({
                 error:
                   run.value.remoteThreadId === null
                     ? "This run works on a linked computer that has not confirmed its start yet."
-                    : "This run works on a linked computer. Read its chat with t3_thread_read: environmentId and threadId are the run's environmentId and remoteThreadId.",
+                    : "This run works on a linked computer. Read its chat with t3_thread_read: environmentId and threadId are the run's remoteEnvironmentId and remoteThreadId.",
                 run: run.value,
               }),
             };

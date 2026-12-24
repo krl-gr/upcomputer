@@ -83,7 +83,7 @@ export const TaskAgentRun = Schema.Struct({
    * The linked computer the run works on; null: this one. Its chat is `remoteThreadId` there,
    * null until that computer confirmed the start, and `threadId` names no chat here.
    */
-  environmentId: Schema.NullOr(EnvironmentId).pipe(
+  remoteEnvironmentId: Schema.NullOr(EnvironmentId).pipe(
     Schema.withDecodingDefaultKey(Effect.succeed(null)),
   ),
   remoteThreadId: Schema.NullOr(ThreadId).pipe(Schema.withDecodingDefaultKey(Effect.succeed(null))),

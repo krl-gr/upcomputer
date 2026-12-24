@@ -157,7 +157,7 @@ const existingInstall = Effect.gen(function* () {
     completedAt: timestamp,
     triggerRunId: null,
     continuesRunId: null,
-    environmentId: null,
+    remoteEnvironmentId: null,
     remoteThreadId: null,
   });
 });

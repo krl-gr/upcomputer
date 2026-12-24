@@ -123,7 +123,7 @@ function run(overrides: Partial<TaskAgentRun> = {}): TaskAgentRun {
     completedAt: "2026-08-04T11:20:00.000Z",
     triggerRunId: null,
     continuesRunId: null,
-    environmentId: null,
+    remoteEnvironmentId: null,
     remoteThreadId: null,
     ...overrides,
   };

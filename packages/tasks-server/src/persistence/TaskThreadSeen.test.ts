@@ -108,7 +108,7 @@ const seedRun = (
       completedAt,
       triggerRunId: null,
       continuesRunId: null,
-      environmentId: null,
+      remoteEnvironmentId: null,
       remoteThreadId: null,
     });
   });

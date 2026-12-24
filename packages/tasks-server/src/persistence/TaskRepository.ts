@@ -424,7 +424,8 @@ export interface TaskRepositoryShape {
     },
   ) => Effect.Effect<Option.Option<TaskAgentRun>, TaskRepositoryError>;
   /**
-   * Records the chat an active run got on its linked computer. False when the run ended first.
+   * Records the chat an active run got on its linked computer. False when the run ended, or
+   * began to end, first.
    * With `taskStatus`, a task the run holds moves from `from` to `to` without moving
    * triggerChangedAt.
    */
@@ -435,6 +436,13 @@ export interface TaskRepositoryShape {
     readonly taskStatus: { readonly from: string; readonly to: string } | null;
     readonly at: string;
   }) => Effect.Effect<boolean, TaskRepositoryError>;
+  /**
+   * The task's output when a run on a linked computer was created; empty when it had none. The
+   * agent there sees no later change, so its report must not replace one.
+   */
+  readonly outputAtRemoteStart: (input: {
+    readonly id: TaskAgentRunId;
+  }) => Effect.Effect<string, TaskRepositoryError>;
   /** The note for runs that work on a linked computer; empty when it has none. */
   readonly getMachineNote: (
     environmentId: EnvironmentId,
