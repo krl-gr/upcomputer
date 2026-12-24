@@ -38,7 +38,7 @@ const startBesideBootService = Effect.fn("test.startBesideBootService")(function
     yield* fs.makeDirectory(path.join(home, "userdata"), { recursive: true });
   }
   yield* fs.makeDirectory(path.join(serviceHome, "runtime"));
-  const activeVersion = input.activeVersion ?? "0.0.42";
+  const activeVersion = input.activeVersion ?? "0.0.34";
   yield* fs.writeFileString(
     path.join(serviceHome, "runtime", "service-state.json"),
     JSON.stringify({
@@ -316,7 +316,7 @@ describe("server ownership", () => {
             },
           },
         ] as const) {
-          const { result } = yield* startBesideBootService({ ...fixture, activeVersion: "0.1.0" });
+          const { result } = yield* startBesideBootService({ ...fixture, activeVersion: "0.0.35" });
           assert.equal(result._tag, "Success");
         }
       }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
