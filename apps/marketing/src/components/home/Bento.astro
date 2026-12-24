@@ -2,7 +2,7 @@
 /** What else is in the app, as five cards: one in the hero's meadow, four on the page's quiet surface. */
 import AgentCards from "./bento/AgentCards.astro";
 import BotCrew from "./bento/BotCrew.astro";
-import DayCalendar from "./bento/DayCalendar.astro";
+import ComputerWindow from "./bento/ComputerWindow.astro";
 import LocalSearch from "./bento/LocalSearch.astro";
 import MeadowScene from "./bento/MeadowScene.astro";
 import PhoneCapture from "./bento/PhoneCapture.astro";
@@ -17,12 +17,12 @@ import PhoneCapture from "./bento/PhoneCapture.astro";
     <BotCrew />
   </article>
 
-  <article class="card is-planner">
+  <article class="card is-computers">
     <div class="copy">
-      <h3>A planner for your own day</h3>
-      <p>Your tasks and routines sit next to the agents’ work, in the same window.</p>
+      <h3>All your computers in one app</h3>
+      <p>Run chats on your Mac, Windows and Linux computers, even from your phone.</p>
     </div>
-    <div class="sketch" aria-hidden="true"><DayCalendar /></div>
+    <div class="sketch" aria-hidden="true"><ComputerWindow /></div>
   </article>
 
   <article class="card">
@@ -56,7 +56,7 @@ import PhoneCapture from "./bento/PhoneCapture.astro";
 <script src="../../scripts/bento.ts"></script>
 
 <style>
-  /* Six columns: the bots card takes four and the planner two, then three cards of two.
+  /* Six columns: the bots card takes four and the computers two, then three cards of two.
      Every breakpoint below fills its rows, so no card is ever left alone beside a gap. */
   .bento {
     display: grid;
@@ -114,19 +114,39 @@ import PhoneCapture from "./bento/PhoneCapture.astro";
     margin-top: auto;
   }
 
-  /* The day runs past the card's bottom edge, which cuts it. */
-  .is-planner {
+  /* The app's window, a fifth larger than life, runs past the card's right and bottom edges,
+     which cut it. All the computers fit above the bottom one. */
+  .is-computers {
+    --zoom: 1.2;
     padding-bottom: 0;
   }
 
-  .is-planner .sketch {
+  .is-computers .sketch {
     flex: 1;
-    min-height: 316px;
+    min-height: 286px;
   }
 
-  .is-planner .sketch > :global(.day) {
+  .is-computers .sketch > :global(.window) {
     position: absolute;
-    inset: 0 0 -20px;
+    inset: 0 calc(var(--pad) / var(--zoom) * -1) -20px 0;
+  }
+
+  /* The chat is as white as the page, so a hairline keeps the card's corner. */
+  .is-computers .sketch::after {
+    content: "";
+    position: absolute;
+    inset: 0 calc(var(--pad) * -1) 0 calc(256px * var(--zoom));
+    border: solid var(--line);
+    border-width: 0 1px 1px 0;
+    border-radius: 0 0 20px;
+    pointer-events: none;
+  }
+
+  /* The narrowest phones would cut the chat counts at the sidebar's right end. */
+  @media (max-width: 359px) {
+    .is-computers {
+      --zoom: 1.06;
+    }
   }
 
   .is-meadow {
