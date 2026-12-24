@@ -39,6 +39,7 @@ export class TaskStatusCountsLoader {
   private busy = false;
   private pending = false;
   private timer: ReturnType<typeof setTimeout> | undefined;
+  private readonly idleWaiters: Array<() => void> = [];
 
   private readonly target: TasksStateTarget;
   private readonly query: TaskStatusCountsInput;
@@ -91,6 +92,7 @@ export class TaskStatusCountsLoader {
   dispose() {
     this.disposed = true;
     clearTimeout(this.timer);
+    this.settleIdle();
   }
 
   private emit(update: Partial<TaskStatusCountsState>) {
@@ -105,6 +107,21 @@ export class TaskStatusCountsLoader {
       return;
     this.state = next;
     this.publish(next);
+  }
+
+  /** Nothing runs and nothing waits to run. */
+  get idle(): boolean {
+    return this.disposed || (!this.busy && this.timer === undefined);
+  }
+
+  /** Resolves once the loader is idle, so a list can show one change to several lanes at once. */
+  whenIdle(): Promise<void> {
+    return this.idle ? Promise.resolve() : new Promise((resolve) => this.idleWaiters.push(resolve));
+  }
+
+  private settleIdle() {
+    if (!this.idle) return;
+    for (const resolve of this.idleWaiters.splice(0)) resolve();
   }
 
   private schedule(delay: number) {
@@ -134,6 +151,7 @@ export class TaskStatusCountsLoader {
     } finally {
       this.busy = false;
       if (this.pending) this.schedule(this.batchMs);
+      this.settleIdle();
     }
   }
 }

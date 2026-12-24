@@ -2,11 +2,12 @@ import { LegendList, type LegendListRef } from "@legendapp/list/react-native";
 import { useNavigation } from "@react-navigation/native";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import type { EnvironmentId } from "@t3tools/contracts";
+import { WHOLE_LIST } from "@t3tools/tasks-client/state/taskListStore";
 import type { ScopedTaskListItem } from "@t3tools/tasks-client/state/taskPages";
 import { OPEN_ALL_CONFIRM_ABOVE, openAllOfGroup } from "@t3tools/tasks-client/taskStatusGroups";
 import { CURRENT_TASK_WORKFLOW_VERSION } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react-native";
-import { use, useEffect, useRef, useState } from "react";
+import { use, useEffect, useEffectEvent, useRef, useState } from "react";
 import { Keyboard, Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -30,8 +31,8 @@ import { TaskListRow } from "./TaskListRow";
 import { TaskListTopEdge } from "./TaskListTopEdge";
 import {
   appliedWorkerTaskFilterCount,
-  collapsedTaskStatuses,
   taskListEmptyState,
+  taskListQuery,
   taskListSections,
   taskStatusChoices,
   workerFiltersFor,
@@ -52,7 +53,15 @@ type TaskListEntry =
       readonly open: boolean;
       readonly tasks: readonly ScopedTaskListItem[];
     }
-  | { readonly type: "task"; readonly key: string; readonly task: ScopedTaskListItem };
+  | { readonly type: "task"; readonly key: string; readonly task: ScopedTaskListItem }
+  | {
+      readonly type: "more";
+      readonly key: string;
+      /** What loads: a status group, or the whole list. */
+      readonly group: string;
+      readonly loaded: number;
+      readonly loading: boolean;
+    };
 
 /**
  * Tasks: one computer's worker tasks in the desktop's narrow table, grouped by status in
@@ -87,38 +96,47 @@ export function WorkerTasksView(props: {
   );
   const { workerFilters, projectsWithTasks: known } = useTasksPreferences();
   const filters = workerFiltersFor(workerFilters, projects);
-  // A new filter starts at the list's top, also when set on the filters screen over it.
-  const filterKey = JSON.stringify(filters);
-  const shownFilterKey = useRef(filterKey);
+  // Collapsed groups load nothing until opened; their counts still show.
+  const list = useTaskList(
+    connected ? environmentId : null,
+    access,
+    listSettings.workflowVersion === null ? null : taskListQuery(filters, listSettings.settings),
+  );
+  const { view } = list;
+  const tasks = view?.tasks ?? [];
+  // New filters start at the list's top once their rows replace the previous ones.
+  const scope = view?.scope ?? null;
+  const shownScope = useRef(scope);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- scrolls the native list when the filters change on their own screen
   useEffect(() => {
-    if (shownFilterKey.current === filterKey) return;
-    shownFilterKey.current = filterKey;
-    void listRef.current?.scrollToOffset({ offset: -contentTopInset, animated: false });
-  }, [filterKey, contentTopInset, listRef, shownFilterKey]);
-  // Collapsed groups load nothing until opened; their counts still show.
-  const collapsed = collapsedTaskStatuses(filters, listSettings.settings);
-  const list = useTaskList(connected ? environmentId : null, access, filters, collapsed);
-  const counts = list.counts?.counts ?? [];
-  const page = list.page?.page;
+    if (scope === null || shownScope.current === scope) return;
+    const first = shownScope.current === null;
+    shownScope.current = scope;
+    if (!first) void listRef.current?.scrollToOffset({ offset: -contentTopInset, animated: false });
+  }, [scope, contentTopInset, listRef, shownScope]);
   // The projects the Project filter lists first, remembered so a chosen one hides none.
-  const seen = [
-    ...new Set([...known, ...(page?.tasks ?? []).map((task) => String(task.projectId))]),
-  ];
+  const seen = [...new Set([...known, ...tasks.map((task) => String(task.projectId))])];
   const newlySeen = seen.length > known.length ? seen.join(" ") : null;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- stores the projects this page showed tasks of
   useEffect(() => {
     if (newlySeen !== null) updateTasksPreferences({ projectsWithTasks: newlySeen.split(" ") });
   }, [newlySeen]);
   const sections = taskListSections({
-    tasks: page?.tasks ?? [],
-    counts,
-    statuses: page?.statuses ?? [],
-    status: filters.status,
+    tasks,
+    counts: view?.counts ?? [],
+    statuses: view?.statuses ?? [],
+    status: view?.status ?? null,
     workflowVersion,
     settings: listSettings.settings,
   });
-  const entries: TaskListEntry[] = sections.flatMap((section) => [
+  /** The row after the loaded tasks of a group, or of the whole list, that has more. */
+  const moreOf = (group: string, loaded: number): TaskListEntry[] => {
+    const paging = view?.paging.get(group);
+    return paging?.hasMore && loaded > 0
+      ? [{ type: "more", key: `m:${group}`, group, loaded, loading: paging.loading }]
+      : [];
+  };
+  const sectionEntries: TaskListEntry[] = sections.flatMap((section) => [
     ...(section.title
       ? [
           {
@@ -132,13 +150,15 @@ export function WorkerTasksView(props: {
         ]
       : []),
     ...section.tasks.map((task) => ({ type: "task" as const, key: `t:${task.id}`, task })),
+    ...moreOf(section.key, section.tasks.length),
   ]);
+  const entries = [...sectionEntries, ...moreOf(WHOLE_LIST, tasks.length)];
   const appliedCount = appliedWorkerTaskFilterCount(filters);
-  const error = list.page?.error ?? list.counts?.error;
+  const error = view?.error;
   const emptyState = taskListEmptyState({
     environment,
     availability: access?.availability ?? null,
-    initialLoading: list.page === null || list.page.initialLoading,
+    initialLoading: list.loading,
     error,
     filtered: appliedCount > 0,
   });
@@ -234,10 +254,6 @@ export function WorkerTasksView(props: {
         getItemType={(entry) => entry.type}
         estimatedItemSize={64}
         drawDistance={1_000}
-        onEndReached={() => {
-          if (page?.nextCursor && !list.page?.loadingMore) list.loadMore();
-        }}
-        onEndReachedThreshold={0.5}
         refreshControl={
           <RefreshControl
             refreshing={false}
@@ -279,6 +295,14 @@ export function WorkerTasksView(props: {
               onToggle={() => listSettings.setGroupOpen(item.key.slice(2), !item.open)}
               onOpenAll={taskTabs && item.tasks.length > 0 ? () => openGroup(item) : undefined}
             />
+          ) : item.type === "more" ? (
+            <MoreTasksRow
+              key={item.group}
+              group={item.group}
+              loaded={item.loaded}
+              loading={item.loading}
+              onLoad={list.loadMore}
+            />
           ) : (
             <TaskListRow
               task={item.task}
@@ -296,20 +320,6 @@ export function WorkerTasksView(props: {
             <Text selectable className="px-4 py-1.5 text-sm text-foreground-muted">
               {error}
             </Text>
-          ) : undefined
-        }
-        ListFooterComponent={
-          list.page?.loadingMore ? (
-            <View className="items-center py-5">
-              <AppActivityIndicator
-                colorClassName="accent-icon"
-                accessibilityLabel={gt`Loading more tasks`}
-              />
-            </View>
-          ) : page?.nextCursor && entries.length > 0 ? (
-            <View className="items-center py-4">
-              <Button label={gt`Load more`} onPress={list.loadMore} />
-            </View>
           ) : undefined
         }
         ListEmptyComponent={<TaskListEmpty state={emptyState} error={error} />}
@@ -375,6 +385,35 @@ function StatusGroupHeader(props: {
           </Text>
         </Pressable>
       ) : null}
+    </View>
+  );
+}
+
+/**
+ * The end of a group with more tasks. It loads them as it comes near the screen, so it is rarely
+ * seen; after a failed load its button tries again. One height, so loading moves nothing.
+ */
+function MoreTasksRow(props: {
+  readonly group: string;
+  readonly loaded: number;
+  readonly loading: boolean;
+  readonly onLoad: (group: string) => void;
+}) {
+  const gt = useGT();
+  const { group, loaded } = props;
+  const loadAfter = useEffectEvent((_loaded: number) => props.onLoad(group));
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the list draws this row only when it comes near the screen
+  useEffect(() => loadAfter(loaded), [loaded]);
+  return (
+    <View className="h-20 items-center justify-center">
+      {props.loading ? (
+        <AppActivityIndicator
+          colorClassName="accent-icon"
+          accessibilityLabel={gt`Loading more tasks`}
+        />
+      ) : (
+        <Button label={gt`Load more`} onPress={() => props.onLoad(group)} />
+      )}
     </View>
   );
 }

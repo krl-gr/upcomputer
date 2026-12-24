@@ -1,11 +1,17 @@
 import type { EnvironmentId } from "@t3tools/contracts";
-import type { TasksWebAccess, TasksWebRpcClient } from "@t3tools/tasks-client/rpc";
-import { TaskPageLoader, type TaskPageLoadState } from "@t3tools/tasks-client/state/taskPageLoader";
-import { TaskPageRequests } from "@t3tools/tasks-client/state/taskPages";
 import {
-  TaskStatusCountsLoader,
-  type TaskStatusCountsState,
-} from "@t3tools/tasks-client/state/taskStatusCounts";
+  TaskListSettingsStore,
+  type TaskListSettingsSnapshot,
+} from "@t3tools/tasks-client/state/taskListSettingsStore";
+import {
+  recentTaskListView,
+  taskListScope,
+  TaskListStore,
+  type TaskListQuery,
+  type TaskListView,
+} from "@t3tools/tasks-client/state/taskListStore";
+import type { TasksWebAccess, TasksWebRpcClient } from "@t3tools/tasks-client/rpc";
+import { TaskPageRequests } from "@t3tools/tasks-client/state/taskPages";
 import {
   CURRENT_TASK_WORKFLOW_VERSION,
   DEFAULT_TASK_LIST_SETTINGS,
@@ -17,10 +23,9 @@ import {
   type TaskListSettings,
   type TaskWorkflowVersion,
 } from "@t3tools/tasks-contracts/v1";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 
 import { readTasksClient } from "./tasksRpc";
-import { taskListCountsInput, taskListPageInput, type WorkerTaskFilters } from "./taskListState";
 
 /** The kinds the detail's history shows: status and archive changes, and why no worker started. */
 const TASK_DETAIL_EVENT_KINDS = [
@@ -30,100 +35,63 @@ const TASK_DETAIL_EVENT_KINDS = [
 ];
 
 export interface TaskListData {
-  /** While a new filter loads, the previous one's rows, so the list never blanks. */
-  readonly page: TaskPageLoadState | null;
-  readonly counts: TaskStatusCountsState | null;
+  /** While new filters load, the previous ones' rows, so the list never blanks. */
+  readonly view: TaskListView | null;
+  /** The view does not answer the query yet. */
+  readonly loading: boolean;
   readonly refresh: () => void;
-  readonly loadMore: () => void;
+  readonly loadMore: (key: string) => void;
 }
 
 /**
- * One environment's worker tasks for the filters, kept current by the environment's change
- * stream: the same page and count loaders the desktop's task table runs. The counts leave the
- * status out, so a group opened or a status chosen keeps them while its rows load.
+ * One environment's worker tasks for the filters and open groups, kept current by the
+ * environment's change stream; see `TaskListStore`. No query, as while the list settings load,
+ * shows nothing.
  */
 export function useTaskList(
   environmentId: EnvironmentId | null,
   access: TasksWebAccess | null,
-  filters: WorkerTaskFilters,
-  collapsed: readonly string[],
+  query: TaskListQuery | null,
 ): TaskListData {
-  const enabled = environmentId !== null && access?.availability === "enabled";
-  const countsInput = taskListCountsInput(filters);
-  const countsInputKey = JSON.stringify(countsInput);
-  const pageInput = taskListPageInput(filters, collapsed);
-  const pageInputKey = JSON.stringify(pageInput);
-  const countsKey = enabled ? `${environmentId}:${countsInputKey}` : null;
-  const key = enabled ? `${environmentId}:${pageInputKey}` : null;
-  const pagesLoader = useRef<{ key: string; loader: TaskPageLoader } | null>(null);
-  const countsLoader = useRef<{ key: string; loader: TaskStatusCountsLoader } | null>(null);
-  const [page, setPage] = useState<{ key: string; state: TaskPageLoadState } | null>(null);
-  const [counts, setCounts] = useState<{ key: string; state: TaskStatusCountsState } | null>(null);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- owns the count loader and its change stream subscription
+  const enabled = environmentId !== null && access?.availability === "enabled" && query !== null;
+  const queryKey = enabled ? JSON.stringify([environmentId, query]) : null;
+  const store = useRef<TaskListStore | null>(null);
+  const [shown, setShown] = useState<{
+    environmentId: EnvironmentId;
+    view: TaskListView;
+  } | null>(null);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- owns the list store, which follows the environment's change stream
   useEffect(() => {
-    if (countsKey === null || environmentId === null || access === null) return;
-    const client = readTasksClient(environmentId);
-    const loader = new TaskStatusCountsLoader(
-      { environmentId, client, access },
-      JSON.parse(countsInputKey) as typeof countsInput,
-      (state) =>
-        setCounts((previous) =>
-          state.counts === undefined &&
-          state.error === undefined &&
-          previous?.state.counts !== undefined &&
-          previous.key.startsWith(`${environmentId}:`)
-            ? { key: countsKey, state: { ...state, counts: previous.state.counts } }
-            : { key: countsKey, state },
-        ),
+    if (!enabled) return;
+    const current = new TaskListStore(
+      { environmentId, client: readTasksClient(environmentId), access },
+      (view) => setShown({ environmentId, view }),
     );
-    countsLoader.current = { key: countsKey, loader };
-    const unsubscribe = client.tasks.subscribe(
-      (change) => loader.change(change),
-      (error) => loader.fail(error),
-    );
+    store.current = current;
     return () => {
-      unsubscribe();
-      loader.dispose();
-      if (countsLoader.current?.loader === loader) countsLoader.current = null;
+      current.dispose();
+      store.current = null;
+      setShown(null);
     };
-  }, [countsKey, countsInputKey, environmentId, access]);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- owns the page loader and its change stream subscription for this lane
+  }, [enabled, environmentId, access]);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hands the store the query on screen
   useEffect(() => {
-    if (key === null || environmentId === null || access === null) return;
-    const client = readTasksClient(environmentId);
-    const loader = new TaskPageLoader(
-      { environmentId, client, access },
-      JSON.parse(pageInputKey) as typeof pageInput,
-      (state) =>
-        setPage((previous) =>
-          state.page === undefined &&
-          state.error === undefined &&
-          previous?.state.page !== undefined &&
-          previous.key.startsWith(`${environmentId}:`)
-            ? { key, state: { ...state, page: previous.state.page } }
-            : { key, state },
-        ),
-    );
-    pagesLoader.current = { key, loader };
-    const unsubscribe = client.tasks.subscribe(
-      (change) => loader.change(change),
-      (error) => loader.fail(error),
-    );
-    return () => {
-      unsubscribe();
-      loader.dispose();
-      if (pagesLoader.current?.loader === loader) pagesLoader.current = null;
-    };
-  }, [key, pageInputKey, environmentId, access]);
-  const pages = () => (pagesLoader.current?.key === key ? pagesLoader.current.loader : null);
+    if (queryKey === null) return;
+    const [, next] = JSON.parse(queryKey) as [EnvironmentId, TaskListQuery];
+    store.current?.show(next);
+  }, [queryKey]);
+  const current = enabled && shown?.environmentId === environmentId ? shown.view : null;
+  // A list mounted again starts from the rows it showed last.
+  const view =
+    current ??
+    (enabled
+      ? recentTaskListView({ environmentId, client: readTasksClient(environmentId), access }, query)
+      : null);
   return {
-    page: page !== null && page.key === key ? page.state : null,
-    counts: counts !== null && counts.key === countsKey ? counts.state : null,
-    refresh: () => {
-      pages()?.refresh();
-      if (countsLoader.current?.key === countsKey) countsLoader.current.loader.refresh();
-    },
-    loadMore: () => pages()?.loadMore(),
+    view,
+    loading: !enabled || view?.scope !== taskListScope({ environmentId }, query),
+    refresh: () => store.current?.refresh(),
+    loadMore: (key) => store.current?.loadMore(key),
   };
 }
 
@@ -177,6 +145,22 @@ export interface TaskListSettingsData {
   readonly setGroupOpen: (key: string, open: boolean) => void;
 }
 
+const settingsStores = new Map<EnvironmentId, TaskListSettingsStore>();
+const LOADING_SETTINGS: TaskListSettingsSnapshot = {
+  status: "loading",
+  settings: DEFAULT_TASK_LIST_SETTINGS,
+};
+
+/** One settings store per computer for the session, so a list opened again has them at once. */
+function settingsStoreFor(environmentId: EnvironmentId): TaskListSettingsStore {
+  let store = settingsStores.get(environmentId);
+  if (!store) {
+    store = new TaskListSettingsStore(readTasksClient(environmentId));
+    settingsStores.set(environmentId, store);
+  }
+  return store;
+}
+
 /**
  * How the computer's task list groups, shared with the desktop: grouped or not, the group order
  * and the open groups. Opening a group here opens it there, as between two desktops.
@@ -186,69 +170,28 @@ export function useTaskListSettings(
   access: TasksWebAccess | null,
 ): TaskListSettingsData {
   const enabled = environmentId !== null && access?.availability === "enabled";
-  const [known, setKnown] = useState<{
-    environmentId: EnvironmentId;
-    settings: TaskListSettings;
-    failed: boolean;
-  } | null>(null);
-  const generation = useRef(0);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- follows the computer's list settings and their change stream
-  useEffect(() => {
-    if (!enabled || environmentId === null) return;
-    const client = readTasksClient(environmentId);
-    let disposed = false;
-    const load = () => {
-      const request = ++generation.current;
-      client.tasks.getListSettings({}).then(
-        (settings) => {
-          if (!disposed && request === generation.current)
-            setKnown({ environmentId, settings, failed: false });
-        },
-        () => {
-          if (!disposed && request === generation.current)
-            setKnown((current) =>
-              current?.environmentId === environmentId
-                ? current
-                : { environmentId, settings: DEFAULT_TASK_LIST_SETTINGS, failed: true },
-            );
-        },
-      );
-    };
-    load();
-    const unsubscribe = client.tasks.subscribe((change) => {
-      if (change.kind === "sync" || change.listSettingsChanged) load();
-    });
-    return () => {
-      disposed = true;
-      unsubscribe();
-    };
-  }, [enabled, environmentId]);
-  const current = known !== null && known.environmentId === environmentId ? known : null;
+  const store = environmentId === null ? null : settingsStoreFor(environmentId);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps the store on the computer's change stream while the list is on screen
+  useEffect(() => (enabled ? store?.retain() : undefined), [enabled, store]);
+  const read = () => store?.getSnapshot() ?? LOADING_SETTINGS;
+  const { status, settings } = useSyncExternalStore(
+    store?.subscribe ?? subscribeToNothing,
+    read,
+    read,
+  );
   return {
     workflowVersion:
-      current === null
+      status === "loading"
         ? null
-        : current.failed
+        : status === "failed"
           ? CURRENT_TASK_WORKFLOW_VERSION
-          : taskWorkflowVersionOf(current.settings),
-    settings: current?.settings ?? DEFAULT_TASK_LIST_SETTINGS,
-    setGroupOpen: (key, open) => {
-      if (environmentId === null || current === null) return;
-      generation.current += 1;
-      setKnown({
-        ...current,
-        settings: {
-          ...current.settings,
-          statusGroupOpen: { ...current.settings.statusGroupOpen, [key]: open },
-        },
-      });
-      // A failed write keeps this device's choice; the next read brings the computer's back.
-      void readTasksClient(environmentId)
-        .tasks.updateListSettings({ statusGroupOpen: { [key]: open } })
-        .catch(() => undefined);
-    },
+          : taskWorkflowVersionOf(settings),
+    settings,
+    setGroupOpen: (key, open) => store?.setGroupOpen(key, open),
   };
 }
+
+const subscribeToNothing = () => () => undefined;
 
 export interface TaskDetailData {
   readonly task: Task | null;
