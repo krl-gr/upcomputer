@@ -1,12 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { providerAuthLabel } from "@t3tools/client-runtime/provider-status";
-import type { ServerProvider } from "@t3tools/contracts";
+import type { ServerProvider } from "@t3tools/contracts/server";
 
-import {
-  providerCompatibilityRowHint,
-  providerRowCanUpdateAll,
-} from "./providerStatus";
+import { providerCompatibilityRowHint, providerRowCanUpdateAll } from "./providerStatus";
 
 describe("an old provider version's row", () => {
   // QA .771 saw a 4-month-old Codex 0.145.0 as "Incompatible", with no way forward named.

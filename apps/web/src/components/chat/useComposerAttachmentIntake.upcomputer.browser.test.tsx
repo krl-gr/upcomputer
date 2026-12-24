@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { ThreadId } from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { expect, it } from "vite-plus/test";
 
 import { render } from "../../../test/render";

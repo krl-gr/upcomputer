@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ArtifactAuthor as Author, ArtifactKind } from "@t3tools/tasks-contracts/v1";
 import { useGT, useMessages } from "gt-react-native";
 import { View } from "react-native";

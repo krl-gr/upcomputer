@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { TasksWebAccess } from "@t3tools/tasks-client/rpc";
 import { fetchTaskRuns, mergeTaskRuns } from "@t3tools/tasks-client/runs/taskRuns";
 import type { TaskAgent, TaskAgentRun, TaskId } from "@t3tools/tasks-contracts/v1";

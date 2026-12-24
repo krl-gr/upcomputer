@@ -1,8 +1,6 @@
-import {
-  PROVIDER_DISPLAY_NAMES,
-  type ModelSelection,
-  type ServerProvider,
-} from "@t3tools/contracts";
+import { PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts/model";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ServerProvider } from "@t3tools/contracts/server";
 
 /** "Claude Code · Claude Sonnet 5.5", as the desktop names a worker's or a run's model. */
 export function modelSelectionLabel(

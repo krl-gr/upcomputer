@@ -1,11 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
-import {
-  AuthProvidersManageScope,
-  AuthTerminalOperateScope,
-  type EnvironmentId,
-  ProviderInstanceId,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { AuthProvidersManageScope, AuthTerminalOperateScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import {
   providerSignInInstanceId,
   resolveProviderSignInCommand,

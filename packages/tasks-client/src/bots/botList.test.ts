@@ -1,4 +1,4 @@
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { Bot, TaskChange } from "@t3tools/tasks-contracts/v1";
 import { describe, expect, it } from "vite-plus/test";
 

@@ -1,6 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import type { EnvironmentId, OrchestrationV2TurnItem } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2TurnItem } from "@t3tools/contracts/orchestrationV2";
 import { useGT } from "gt-react";
 import { CheckIcon, CircleStopIcon, XIcon, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";

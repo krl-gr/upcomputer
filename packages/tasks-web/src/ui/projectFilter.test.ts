@@ -1,6 +1,6 @@
 import * as NodeAssert from "node:assert/strict";
 import { test } from "vite-plus/test";
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 
 import { planStatusGroupLanes } from "@t3tools/tasks-client/state/taskLanes";
 import type { TasksStateTarget } from "@t3tools/tasks-client/state/tasksState";

@@ -85,7 +85,7 @@ vi.mock("./ThreadHeaderProjects", () => ({
   ThreadHeaderProjects: () => <li data-testid="header-projects">projects</li>,
 }));
 
-import { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 
 const { ChatHeader } = await import("../components/chat/ChatHeader");
 

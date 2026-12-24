@@ -6,7 +6,7 @@ import {
   runAtomCommand,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { createTasksEnvironmentAccess } from "@t3tools/tasks-client/environmentAccess";
 import {
   resolveTasksWebAccess,

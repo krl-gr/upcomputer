@@ -6,11 +6,9 @@ import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { resolveThreadProjectIconStack } from "@t3tools/client-runtime/thread-project-icons";
 import type { SidebarRowLayout } from "@t3tools/client-runtime/thread-row-layout";
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
-import {
-  AuthOrchestrationOperateScope,
-  type EnvironmentMachineKind,
-  type ProjectId,
-} from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
 import { StackActions, useNavigation } from "@react-navigation/native";
 import { part, plural, useGT, useMessages } from "gt-react-native";

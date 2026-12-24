@@ -1,4 +1,4 @@
-import { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { TaskStatusGroup } from "@t3tools/tasks-client/taskStatusGroups";
 import { act, Children, createElement, isValidElement, type ReactNode } from "react";
 import { create, type ReactTestRenderer } from "react-test-renderer";

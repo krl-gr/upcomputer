@@ -1,5 +1,5 @@
 import type { StaticScreenProps } from "@react-navigation/native";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { artifactKey } from "@t3tools/tasks-client/artifacts/artifactKeys";
 import { ArtifactId } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react-native";

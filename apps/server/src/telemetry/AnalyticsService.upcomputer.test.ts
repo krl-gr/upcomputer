@@ -1,7 +1,7 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import type { ManagedPolicyDocument } from "@t3tools/contracts";
+import type { ManagedPolicyDocument } from "@t3tools/contracts/managedPolicy";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Effect from "effect/Effect";
@@ -273,9 +273,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("telemetry prefer
           const synced = yield* analytics
             .setTier({ tier: "minimal", raise: true, source: "fleet_sync" })
             .pipe(Effect.orDie);
-          const raised = yield* analytics
-            .setTier({ tier: "full", raise: true })
-            .pipe(Effect.orDie);
+          const raised = yield* analytics.setTier({ tier: "full", raise: true }).pipe(Effect.orDie);
           return { initial, lowered, preference, synced, raised };
         }),
       );

@@ -57,7 +57,7 @@ vi.mock("../state/entities", () => ({
 }));
 
 import { resolveSidebarRowLayout } from "@t3tools/client-runtime/thread-row-layout";
-import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts";
+import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import type { SidebarCompactThreadRowProps } from "./SidebarCompactThreadRow";
 
 const { __setClientSettingsForTests, persistClientSettingsPatch } =

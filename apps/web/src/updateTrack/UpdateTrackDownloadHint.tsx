@@ -1,4 +1,4 @@
-import type { DesktopUpdateChannel } from "@t3tools/contracts";
+import type { DesktopUpdateChannel } from "@t3tools/contracts/ipc";
 import { desktopTrackMismatchText } from "@t3tools/client-runtime/state/server";
 import { desktopUpdateChannelOf } from "@t3tools/shared/cliRelease";
 import { T, useMessages } from "gt-react";

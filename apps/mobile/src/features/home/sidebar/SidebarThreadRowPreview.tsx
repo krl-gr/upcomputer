@@ -3,7 +3,7 @@ import type {
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
 import type { SidebarRowLayout } from "@t3tools/client-runtime/thread-row-layout";
-import type { EnvironmentMachineKind } from "@t3tools/contracts";
+import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
 import { useMessages } from "gt-react-native";
 
 import type { ThreadListProvider } from "../../../state/thread-list-environments";

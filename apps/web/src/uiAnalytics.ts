@@ -3,7 +3,7 @@ import {
   uiClickTarget,
   type UiClickEvent,
 } from "@t3tools/client-runtime/ui-analytics";
-import type { AppView } from "@t3tools/contracts";
+import type { AppView } from "@t3tools/contracts/server";
 import { useEffect, useSyncExternalStore } from "react";
 
 const SECTION_VIEWS: Readonly<Record<string, AppView>> = {

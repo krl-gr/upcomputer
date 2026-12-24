@@ -2,7 +2,9 @@ import { gtFallback } from "@t3tools/client-runtime/gtFallback";
 import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import { describe, expect, it } from "vite-plus/test";
 
-import { EnvironmentId, type BackgroundNotice, type DesktopUpdateState } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { DesktopUpdateState } from "@t3tools/contracts/ipc";
+import type { BackgroundNotice } from "@t3tools/contracts/server";
 
 import { mSource as m } from "gt-react";
 import {
