@@ -662,10 +662,13 @@ const slice = Effect.gen(function* () {
       yield* repository.upsertAgent(agent);
       const created = yield* repository.upsert({ ...task, description });
       yield* taskAgents.scheduleTaskChanged({ task: created, reason: "created" });
-      return yield* eventually(
+      const run = yield* eventually(
         "the first run to start",
         runsOf.pipe(Effect.map((runs) => Option.fromNullishOr(runs[0]))),
       );
+      // The run is stored before its thread, and reading a thread that is not there yet fails.
+      yield* eventually("the run's thread", v2Runs(run.threadId).pipe(Effect.option));
+      return run;
     });
   const createTask = createTaskWith(task.description);
   /** A message a person types into the thread, as the web client sends it. */
