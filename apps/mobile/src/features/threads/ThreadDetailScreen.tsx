@@ -2352,6 +2352,8 @@ function ThreadDetailBody(
         environmentId={props.environmentId}
         threadId={props.selectedThread.id}
         composerHeight={contentInsetEndAdjustment}
+        keyboardOffset={composerKeyboardOffset}
+        draftKey={props.composerDraftKey}
       />
       {goalSheetOpen ? (
         <ThreadGoalSheet

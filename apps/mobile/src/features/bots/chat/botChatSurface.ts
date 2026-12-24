@@ -27,6 +27,15 @@ export function useBotChatSurface() {
         color: dark ? "rgba(0, 0, 0, 0.55)" : "rgba(0, 0, 0, 0.07)",
       },
     ] satisfies BoxShadowValue[],
+    /** Under something a finger holds above everything else. */
+    lifted: [
+      {
+        offsetX: 0,
+        offsetY: 10,
+        blurRadius: 32,
+        color: dark ? "rgba(0, 0, 0, 0.7)" : "rgba(0, 0, 0, 0.2)",
+      },
+    ] satisfies BoxShadowValue[],
   };
 }
 

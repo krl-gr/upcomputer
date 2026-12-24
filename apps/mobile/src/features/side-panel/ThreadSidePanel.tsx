@@ -347,6 +347,16 @@ export function ThreadSidePanel(props: {
           title: tab.task.title ?? gt`Task`,
           icon: "square-check",
           titled: true,
+          // Without its title there is nothing to quote yet.
+          ...(tab.task.title
+            ? {
+                task: {
+                  environmentId: tab.task.environmentId,
+                  taskId: tab.task.taskId,
+                  title: tab.task.title,
+                },
+              }
+            : {}),
         };
       if (tab.artifact)
         return {

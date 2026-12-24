@@ -5,7 +5,10 @@ import { Platform, type ViewStyle } from "react-native";
 import type { ScaledTextRole } from "../../settings/appearance/useScaledTextRole";
 import { useBotChatChrome } from "./botChatChrome";
 import { BotChatPanelContext } from "./botChatPanelContext";
+import { useAppearancePreferences } from "../../settings/appearance/AppearancePreferencesProvider";
+import { themeColorWithAlpha } from "../../../lib/mobileTheme";
 import { useBotChatRaisedStyle } from "./botChatSurface";
+import { useTaskDropState } from "./botChatTaskDrag";
 
 /**
  * A row of 44pt controls in a 60pt pill: 8pt around it on iOS, 7dp and the 1dp edge of the
@@ -26,7 +29,10 @@ export function useRoomyBotComposer(
   threadId: ThreadId,
   text: ScaledTextRole,
 ) {
-  const floats = useBotChatChrome(environmentId, threadId) !== null;
+  const chrome = useBotChatChrome(environmentId, threadId);
+  const floats = chrome !== null;
+  const drop = useTaskDropState(chrome?.threadKey ?? "");
+  const primary = useAppearancePreferences().themeVariables["--color-primary"];
   // A chat shown in the bot chat's side panel, such as a side chat: the bot's composer covers
   // its own, which would only float up over the panel with the keyboard.
   const hidden = use(BotChatPanelContext) !== null;
@@ -52,6 +58,22 @@ export function useRoomyBotComposer(
     text: roomyText,
     controlSize: "roomy" as const,
     raisedStyle: Platform.OS === "android" ? raisedStyle : undefined,
-    surfaceStyle: ROOMY_SURFACE,
+    surfaceStyle: drop === null ? ROOMY_SURFACE : { ...ROOMY_SURFACE, ...dropLook(drop, primary) },
   };
+}
+
+/**
+ * The composer while a task is dragged in the chat: a hairline ring marks where it can go, and
+ * over it the desktop's drop state, a full ring and a tint. Drawn inside, so nothing moves.
+ */
+function dropLook(drop: "ready" | "over", primary: string): ViewStyle {
+  const ring = (width: number, color: string): ViewStyle["boxShadow"] => [
+    { inset: true, offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: width, color },
+  ];
+  return drop === "over"
+    ? {
+        backgroundColor: themeColorWithAlpha(primary, 0.12),
+        boxShadow: ring(2, primary),
+      }
+    : { boxShadow: ring(1, themeColorWithAlpha(primary, 0.55)) };
 }

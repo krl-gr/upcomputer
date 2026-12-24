@@ -10,6 +10,7 @@ import { useAdaptiveWorkspaceLayout } from "../../layout/adaptive-workspace-cont
 import { showSidePanelOverChat, updateSidePanel } from "../../side-panel/sidePanelState";
 import { useThreadBot } from "../botsData";
 import type { BotChatMenuRow } from "./botChatPanelContext";
+import type { DraggedTask } from "./botChatTaskDrag";
 import { BOT_CHAT_GAP } from "./floatingControlLayout";
 
 /**
@@ -41,6 +42,8 @@ export interface BotChatTab {
   readonly titled: boolean;
   /** A tab that shows a live meter in place of its icon: the Limits view's subscriptions. */
   readonly meter?: "limits";
+  /** A task's own tab: the task that dragging the tab to the composer quotes. */
+  readonly task?: DraggedTask;
 }
 
 /** What the side panel tells the row under the composer: its tabs and what each can do. */
