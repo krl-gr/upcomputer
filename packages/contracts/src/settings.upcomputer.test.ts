@@ -11,3 +11,12 @@ describe("ClientSettings compact composer", () => {
     expect(decodeClientSettings({ composerCompact: false }).composerCompact).toBe(false);
   });
 });
+
+describe("defaults that differ between Up.computer and upstream", () => {
+  it("opens file links in the side panel and keeps a chosen dialog", () => {
+    expect(decodeClientSettings({}).fileLinkOpenTarget).toBe("panel");
+    expect(decodeClientSettings({ fileLinkOpenTarget: "dialog" }).fileLinkOpenTarget).toBe(
+      "dialog",
+    );
+  });
+});
