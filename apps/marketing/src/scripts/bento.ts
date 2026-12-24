@@ -101,31 +101,6 @@ function setupBots(list: HTMLElement) {
   });
 }
 
-// Goes through the computers once, the first time the card is on screen, so it is clear they can
-// be picked. Any touch of the visitor's ends it.
-function setupComputers(root: HTMLElement) {
-  if (reduceMotion.matches) return;
-  const picks = [...root.querySelectorAll<HTMLInputElement>("input[type=radio]")];
-  let touched = false;
-  for (const event of ["pointerdown", "pointerenter", "focusin", "change"]) {
-    root.addEventListener(event, () => (touched = true), { once: true });
-  }
-  const observer = new IntersectionObserver(
-    (entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      observer.disconnect();
-      const pick = (step: number) => {
-        if (touched) return;
-        picks[step % picks.length]!.checked = true;
-        if (step < picks.length) window.setTimeout(pick, 1500, step + 1);
-      };
-      window.setTimeout(pick, 1200, 1);
-    },
-    { threshold: 0.8 },
-  );
-  observer.observe(root);
-}
-
 // The meadow has depth: its card gets the pointer's place in it, from -1 to 1.
 function setupDepth(card: HTMLElement) {
   if (reduceMotion.matches || !window.matchMedia("(hover: hover)").matches) return;
@@ -142,5 +117,4 @@ function setupDepth(card: HTMLElement) {
 
 for (const root of document.querySelectorAll<HTMLElement>("[data-local-search]")) setupSearch(root);
 for (const list of document.querySelectorAll<HTMLElement>("[data-bots]")) setupBots(list);
-for (const root of document.querySelectorAll<HTMLElement>("[data-computers]")) setupComputers(root);
 for (const card of document.querySelectorAll<HTMLElement>("[data-depth]")) setupDepth(card);

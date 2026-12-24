@@ -1,17 +1,11 @@
 ---
 /** What else is in the app, as five cards: one in the hero's meadow, four on the page's quiet surface. */
-import { T3_CODE_REPOSITORY_URL } from "../../lib/site";
 import AgentCards from "./bento/AgentCards.astro";
 import BotCrew from "./bento/BotCrew.astro";
-import ComputerDesk from "./bento/ComputerDesk.astro";
-import ComputerList from "./bento/ComputerList.astro";
 import ComputerWindow from "./bento/ComputerWindow.astro";
 import LocalSearch from "./bento/LocalSearch.astro";
 import MeadowScene from "./bento/MeadowScene.astro";
 import PhoneCapture from "./bento/PhoneCapture.astro";
-
-/** Draft switch, gone once a version is picked: `PUBLIC_COMPUTERS=desk astro build`, or `window`. */
-const version: string = import.meta.env.PUBLIC_COMPUTERS ?? "list";
 ---
 
 <div class="bento">
@@ -23,28 +17,13 @@ const version: string = import.meta.env.PUBLIC_COMPUTERS ?? "list";
     <BotCrew />
   </article>
 
-  {version !== "desk" ? (
-    <article class:list={["card is-computers", { "is-window": version === "window" }]}>
-      <div class="copy">
-        <h3>All your computers in one app</h3>
-        <p>Run chats on your Mac, Windows and Linux computers, even from your phone.</p>
-        <p class="also">Under the hood it’s <a href={T3_CODE_REPOSITORY_URL} target="_blank" rel="noopener noreferrer">T3 Code</a>. Up.computer is an unofficial fork, synced with upstream regularly.</p>
-      </div>
-      {version === "window" ? <div class="sketch" aria-hidden="true"><ComputerWindow /></div> : <div class="sketch"><ComputerList /></div>}
-    </article>
-  ) : (
-    <article class="card is-computers is-desk">
-      <div class="copy">
-        <h3>Control all your computers from one app</h3>
-        <p>Run chats on your Mac, Windows and Linux computers, even from your phone.</p>
-      </div>
-      <div class="sketch"><ComputerDesk /></div>
-      <div class="hood">
-        <svg viewBox="0 0 64 36" aria-hidden="true"><path d="M2 8H62" /><path class="ours" d="M2 28H62" /><path d="M8 8C16 8 14 28 22 28M34 8C42 8 40 28 48 28" /><circle cx="8" cy="8" r="3" /><circle cx="21" cy="8" r="3" /><circle cx="34" cy="8" r="3" /><circle cx="52" cy="8" r="3" /><circle class="ours" cx="22" cy="28" r="3.5" /><circle class="ours" cx="48" cy="28" r="3.5" /></svg>
-        <p>Under the hood: an unofficial fork of <a href={T3_CODE_REPOSITORY_URL} target="_blank" rel="noopener noreferrer">T3 Code</a>, synced with upstream regularly.</p>
-      </div>
-    </article>
-  )}
+  <article class="card is-computers">
+    <div class="copy">
+      <h3>All your computers in one app</h3>
+      <p>Run chats on your Mac, Windows and Linux computers, even from your phone.</p>
+    </div>
+    <div class="sketch" aria-hidden="true"><ComputerWindow /></div>
+  </article>
 
   <article class="card">
     <div class="copy">
@@ -135,29 +114,15 @@ const version: string = import.meta.env.PUBLIC_COMPUTERS ?? "list";
     margin-top: auto;
   }
 
-  /* The list runs past the card's bottom edge, which cuts it. `clip`, not `hidden`:
-     a hidden card scrolls to the picked row and the title moves. */
-  .is-computers:not(.is-desk) {
-    padding-bottom: 0;
-    overflow: clip;
-  }
-
-  .is-computers:not(.is-desk) .sketch {
-    flex: 1;
-    min-height: 250px;
-  }
-
-  .is-computers:not(.is-desk) .sketch > :global(.app) {
-    position: absolute;
-    inset: 0 0 -20px;
-  }
-
-  /* The window runs past the right edge too. All the computers fit above the bottom one. */
-  .is-computers.is-window {
+  /* The app's window, a fifth larger than life, runs past the card's right and bottom edges,
+     which cut it. All the computers fit above the bottom one. */
+  .is-computers {
     --zoom: 1.2;
+    padding-bottom: 0;
   }
 
-  .is-computers.is-window .sketch {
+  .is-computers .sketch {
+    flex: 1;
     min-height: 286px;
   }
 
@@ -167,7 +132,7 @@ const version: string = import.meta.env.PUBLIC_COMPUTERS ?? "list";
   }
 
   /* The chat is as white as the page, so a hairline keeps the card's corner. */
-  .is-computers.is-window .sketch::after {
+  .is-computers .sketch::after {
     content: "";
     position: absolute;
     inset: 0 calc(var(--pad) * -1) 0 calc(256px * var(--zoom));
@@ -177,63 +142,11 @@ const version: string = import.meta.env.PUBLIC_COMPUTERS ?? "list";
     pointer-events: none;
   }
 
-  /* The title takes two lines here, so the window is smaller and the row keeps its height. */
-  @media (min-width: 1101px) and (max-width: 1250px) {
-    .is-computers.is-window {
-      --zoom: 1.04;
+  /* The narrowest phones would cut the chat counts at the sidebar's right end. */
+  @media (max-width: 359px) {
+    .is-computers {
+      --zoom: 1.06;
     }
-
-    .is-computers.is-window .sketch {
-      min-height: 250px;
-    }
-  }
-
-  .is-computers :is(.copy, .hood) a {
-    color: var(--fg);
-    text-decoration: underline;
-    text-decoration-color: var(--line-strong);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-    white-space: nowrap;
-    transition: text-decoration-color 0.15s ease;
-  }
-
-  .is-computers :is(.copy, .hood) a:hover {
-    text-decoration-color: currentColor;
-  }
-
-  .is-computers :is(.copy, .hood) a:focus-visible {
-    outline-color: var(--sky);
-  }
-
-  .hood {
-    display: grid;
-    grid-template-columns: 56px minmax(0, 1fr);
-    gap: 14px;
-    align-items: center;
-    margin-top: 4px;
-    font-size: 13px;
-    color: var(--fg-muted);
-  }
-
-  .hood svg {
-    width: 100%;
-    fill: none;
-    stroke: var(--fg-faint);
-    stroke-width: 1.75;
-    stroke-linecap: round;
-  }
-
-  .hood circle {
-    fill: var(--bg-soft);
-  }
-
-  .hood .ours {
-    stroke: var(--sky);
-  }
-
-  .hood circle.ours {
-    fill: var(--sky);
   }
 
   .is-meadow {
@@ -313,15 +226,6 @@ const version: string = import.meta.env.PUBLIC_COMPUTERS ?? "list";
 
     .is-bots {
       min-height: 520px;
-    }
-
-    .is-computers:not(.is-desk) .sketch {
-      min-height: 286px;
-    }
-
-    .hood {
-      grid-template-columns: 44px minmax(0, 1fr);
-      gap: 12px;
     }
   }
 </style>

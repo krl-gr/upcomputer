@@ -1,8 +1,6 @@
 import { RELEASE_VERSION } from "./releases";
 
 export const GITHUB_REPOSITORY_URL = "https://github.com/krl-gr/upcomputer";
-/** The open-source project Up.computer is an unofficial fork of. */
-export const T3_CODE_REPOSITORY_URL = "https://github.com/pingdotgg/t3code";
 export const LICENSE_URL = `${GITHUB_REPOSITORY_URL}/blob/main/LICENSE`;
 
 export const SOFTWARE_APPLICATION_STRUCTURED_DATA = {
