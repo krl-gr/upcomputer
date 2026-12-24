@@ -20,7 +20,7 @@ import {
   useLastValue,
   useShownVersion,
 } from "./artifactData";
-import { ArtifactNotice } from "./ArtifactViewer";
+import { ArtifactNotice } from "./ArtifactNotice";
 
 export type ArtifactVersionsParams = {
   readonly environmentId: string;
