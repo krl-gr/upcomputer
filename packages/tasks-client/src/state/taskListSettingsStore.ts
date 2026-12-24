@@ -25,7 +25,7 @@ export class TaskListSettingsStore {
   private saved: TaskListSettings | null = null;
   private failed = false;
   /** Groups tapped here that the computer has not confirmed yet. */
-  private readonly choices = new Map<string, { readonly open: boolean }>();
+  private readonly choices = new Map<string, { readonly open: boolean; failed: boolean }>();
   /** Bumped by every read and saved choice, so a read that started before one is dropped. */
   private generation = 0;
   private readonly listeners = new Set<() => void>();
@@ -63,7 +63,7 @@ export class TaskListSettingsStore {
 
   setGroupOpen(key: string, open: boolean) {
     if (this.snapshot.status === "loading") return;
-    const choice = { open };
+    const choice = { open, failed: false };
     this.choices.set(key, choice);
     this.emit();
     const settle = (answer: TaskListSettings | null) => {
@@ -82,7 +82,11 @@ export class TaskListSettingsStore {
       .updateListSettings({ statusGroupOpen: { [key]: open } })
       .then(settle, (error: unknown) => {
         // Without a say in the computer's settings, the choice stays on this device.
-        if (this.saved !== null && !isAuthorizationError(error)) settle(null);
+        if (isAuthorizationError(error)) return;
+        if (this.saved !== null) return settle(null);
+        // Nothing to go back to yet: it stays until the computer's settings are read.
+        choice.failed = true;
+        this.load();
       });
   }
 
@@ -92,6 +96,7 @@ export class TaskListSettingsStore {
       (settings) => {
         if (request !== this.generation) return;
         this.saved = settings;
+        for (const [key, choice] of this.choices) if (choice.failed) this.choices.delete(key);
         this.emit();
       },
       () => {

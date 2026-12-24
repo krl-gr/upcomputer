@@ -129,3 +129,15 @@ it("keeps the choice on this device when the computer never takes it", async () 
   await flush();
   expect(readOnly.groups()).toEqual({ done: true });
 });
+
+it("drops a tap that was not saved once settings that could not be read are", async () => {
+  const { store, writes, groups, changeElsewhere } = await computer({ settings: null });
+  store.setGroupOpen("to do", false);
+  writes[0]!.fail(new Error("Studio is not connected."));
+  await flush();
+  store.setGroupOpen("done", true);
+  await changeElsewhere({ blocked: false });
+  expect(groups()).toEqual({ blocked: false, done: true });
+  await changeElsewhere({ "to do": true });
+  expect(groups()).toEqual({ "to do": true, done: true });
+});
