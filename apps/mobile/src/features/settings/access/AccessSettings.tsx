@@ -8,6 +8,7 @@ import {
   type AccessSettingsEnvironment,
   createAccessSettingsAtom,
   createAccessSettingWriter,
+  directConnectionsNote,
   isAccessSettingSaving,
   tunnelOffQuestion,
   tunnelProblems,
@@ -82,6 +83,7 @@ const {
 const ICONS: Record<AccessSettingId, AppSymbolName> = {
   approval: "checkmark.shield",
   tunnel: "globe",
+  direct: "wifi",
   preview: "desktopcomputer",
   activity: "bell.badge",
   webhooks: "tray.and.arrow.down",
@@ -101,8 +103,13 @@ export function AccessSettingsSection(props: {
   const settings = all.filter(({ environment }) =>
     props.environments.some(({ environmentId }) => environmentId === environment.environmentId),
   );
+  const note = directConnectionsNote(settings);
   return (
-    <SettingsSection separated title={gt`Settings`}>
+    <SettingsSection
+      separated
+      title={gt`Settings`}
+      {...(note === null ? {} : { footer: messages(note) })}
+    >
       {ACCESS_SETTINGS.map(({ id, label, description }) => {
         const account = id === "tunnel" || id === "activity" || id === "webhooks";
         const presence = accessSettingPresence(id, settings);

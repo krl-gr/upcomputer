@@ -14,6 +14,7 @@ import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
+import * as SubscriptionRef from "effect/SubscriptionRef";
 import * as HttpClient from "effect/http/HttpClient";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as NodeNet from "node:net";
@@ -29,6 +30,7 @@ import {
 
 import * as ManagedEndpointRuntime from "../cloud/ManagedEndpointRuntime.ts";
 import * as ServerConfig from "../config.ts";
+import { directConnectionsWanted } from "./directConnections.ts";
 import * as PrivateNetworkListener from "./PrivateNetworkListener.ts";
 import * as ServerEnvironment from "./ServerEnvironment.ts";
 import { isLinuxVirtualMachine } from "./ServerEnvironmentMachine.ts";
@@ -49,6 +51,8 @@ export class DirectEndpoints extends Context.Service<
   {
     readonly resolveAvailable: () => Effect.Effect<ReadonlyArray<ServerDirectEndpoint>>;
     readonly resolve: () => Effect.Effect<ReadonlyArray<ServerDirectEndpoint>>;
+    /** Counts each time direct connections opened or closed, starting with the current count. */
+    readonly revisions?: Stream.Stream<number>;
   }
 >()("t3/environment/DirectEndpoints") {}
 
@@ -246,7 +250,8 @@ export const make = Effect.gen(function* () {
   });
 
   // The tunnel already publishes this whole server behind the same sign-in, so a device on a
-  // shared network may skip it. Each read follows the machine's current addresses.
+  // shared network may skip it if the user allows it (Up.computer: off by default). Each read
+  // follows the machine's current addresses.
   let tunnelWanted = false;
   const connectLock = yield* Semaphore.make(1);
   const resolveConnectOnly = Effect.gen(function* () {
@@ -256,11 +261,16 @@ export const make = Effect.gen(function* () {
     );
     return endpoints.filter((endpoint) => listening.has(new URL(endpoint.httpBaseUrl).hostname));
   }).pipe(connectLock.withPermits(1));
+  const revision = yield* SubscriptionRef.make(0);
   if (config.loopbackByDefault) {
-    yield* endpointRuntime.tunnelWanted.pipe(
+    const wantedChanges = yield* directConnectionsWanted(endpointRuntime.tunnelWanted);
+    yield* wantedChanges.pipe(
       Stream.runForEach((wanted) => {
+        const changed = tunnelWanted !== wanted;
         tunnelWanted = wanted;
-        return resolveConnectOnly;
+        return resolveConnectOnly.pipe(
+          Effect.andThen(changed ? SubscriptionRef.update(revision, (n) => n + 1) : Effect.void),
+        );
       }),
       Effect.forkScoped,
     );
@@ -307,6 +317,7 @@ export const make = Effect.gen(function* () {
     resolve: Effect.fn("DirectEndpoints.resolve")(function () {
       return resolve;
     }),
+    revisions: SubscriptionRef.changes(revision),
   });
 });
 
@@ -315,11 +326,14 @@ export const layer = Layer.effect(DirectEndpoints, make);
 /**
  * Starts one full discovery in the caller's scope for a config subscription.
  * `initial` feeds the first snapshot: the settled result, else whichever of it
- * and a fresh bound scan ends first. `settled` delivers the full result later.
+ * and a fresh bound scan ends first. `settled` delivers the full result later, and `changes` a
+ * new one each time direct connections open or close after that.
  */
 export const startDiscovery = Effect.fn("DirectEndpoints.startDiscovery")(function* (
   service: DirectEndpoints["Service"],
 ) {
+  const revisions = service.revisions ?? Stream.empty;
+  const seen = Option.getOrUndefined(yield* Stream.runHead(revisions));
   const discovery = yield* Effect.forkScoped(
     service.resolve().pipe(Effect.catchCause(() => service.resolveAvailable())),
     { startImmediately: true },
@@ -331,5 +345,9 @@ export const startDiscovery = Effect.fn("DirectEndpoints.startDiscovery")(functi
       return Effect.race(Fiber.join(discovery), service.resolveAvailable());
     }),
     settled: Fiber.join(discovery),
+    changes: revisions.pipe(
+      Stream.dropWhile((revision) => revision === seen),
+      Stream.mapEffect(() => service.resolve()),
+    ),
   };
 });

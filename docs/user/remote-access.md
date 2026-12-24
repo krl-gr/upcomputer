@@ -4,7 +4,7 @@ Drive Up.computer from your phone, browser (`app.up.computer`), or another deskt
 
 ## UpComputer Connect (recommended)
 
-UpComputer Connect links your host to your other devices without router port-forwarding. When a device can reach the host over your LAN or Tailscale, the desktop and mobile apps connect directly instead, which is faster and allows attachments up to 2 GB. This needs no setup. On Windows, allow Up.computer when Windows Firewall asks.
+UpComputer Connect links your host to your other devices without router port-forwarding. Everything goes through the UpComputer Connect tunnel unless you allow [direct connections](#connect-directly-on-the-same-network).
 
 - **Desktop host**: Open **Settings → Sharing & access** and sign in. Signing in to the desktop app turns on UpComputer Connect and agent activity for this computer, and adds the other computers on your account, which then show under **Computers**. While UpComputer Connect is on, computers that join your account later are added too, except one you removed on this computer. If your account already has as many computers as it allows, the app says so and leaves this one off. To stop sharing this computer, turn **UpComputer Connect** off in the same place; signing in again later turns it back on. Closing the desktop app's last window stops its local server; use the [background service](./background-service.md) for unattended access.
 - **CLI / headless host**: Run `up remote` (or `up connect` / `up remote --connect --lan --yes` for non-interactive scripts) and complete the printed sign-in link on any device. Check status with `up status [--json]`.
@@ -34,6 +34,16 @@ Environments use their computer's name. To rename one on every device, choose **
 
 By default, any device signed into your UpComputer Connect account can connect. Turn on **Require approval for new devices** in **Settings → Sharing & access** on the host so new devices must present a short code (valid 10 minutes) that you approve from an existing device or via `up auth connect-device approve <code>`. Revoke devices anytime in **Settings → Sharing & access** or `up auth connect-device revoke <code>`.
 
+### Connect directly on the same network
+
+Turn on **Direct connections** in **Settings → Sharing & access** to let the desktop and mobile apps skip the tunnel when they can reach the host over your LAN or Tailscale. This is faster and allows attachments up to 2 GB. It is off by default, and you can switch it at any time without a restart.
+
+- Devices still need to sign in.
+- The connection is plain HTTP, so on a LAN it is not encrypted. Leave it off on a network you don't trust.
+- While it is off, the host accepts connections only through the tunnel and from the computer itself.
+- The switch appears while UpComputer Connect is on. A host that already listens on the network, through **Network access**, `up remote --lan`, or `T3CODE_HOST`, does not use it.
+- On Windows, allow Up.computer when Windows Firewall asks.
+
 ### Machine limit
 
 Each UpComputer Connect account can link up to **3 host machines** (phones and browsers don't count). To link another machine, deregister one you no longer use.
@@ -47,7 +57,7 @@ Each UpComputer Connect account can link up to **3 host machines** (phones and b
 
 ### Reach one machine several ways
 
-A host can have multiple routes (LAN, Tailscale, VPN, public URL, SSH, UpComputer Connect). Up.computer learns LAN and Tailscale routes from any host that has UpComputer Connect or network access on. It reconnects over the route that worked last, then moves to a higher-priority route once that one is connected, so switching never interrupts your session. Reorder or add routes in **Settings → Environments** (**Add route**).
+A host can have multiple routes (LAN, Tailscale, VPN, public URL, SSH, UpComputer Connect). Up.computer learns LAN and Tailscale routes from any host that has **Direct connections** or network access on. It reconnects over the route that worked last, then moves to a higher-priority route once that one is connected, so switching never interrupts your session. Reorder or add routes in **Settings → Environments** (**Add route**).
 
 Routes Up.computer finds for a machine you added through UpComputer Connect still sign in through UpComputer Connect, so they stop working within an hour if UpComputer Connect is unreachable. To make one independent, choose **Pair directly** on that route while you are connected through UpComputer Connect. The button appears only when the machine runs an Up.computer version that supports it; update the machine if you don't see it. The host then lists this device under **Sharing & access** like any paired device, and you can revoke it there. Signing out of UpComputer Connect, or switching accounts, removes these routes from the device.
 

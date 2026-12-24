@@ -1849,6 +1849,15 @@ export const SETTINGS_SEARCH_ITEMS = [
     managedTunnelOnly: true,
   },
   {
+    id: "direct-connections",
+    title: msg("Direct connections"),
+    to: "/settings/access",
+    targetId: "access-settings",
+    searchTerms: [msg("lan local network same network tailscale without tunnel unencrypted http")],
+    cloudOnly: true,
+    managedTunnelOnly: true,
+  },
+  {
     id: "hold-webhooks-while-offline",
     localEnvironmentOnly: true,
     title: msg("Hold webhooks while offline"),

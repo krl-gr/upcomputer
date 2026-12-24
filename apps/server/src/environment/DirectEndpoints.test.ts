@@ -22,6 +22,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 import * as ManagedEndpointRuntime from "../cloud/ManagedEndpointRuntime.ts";
 import * as ServerConfig from "../config.ts";
+import * as ServerSettings from "../serverSettings.ts";
 import * as DirectEndpoints from "./DirectEndpoints.ts";
 import * as PrivateNetworkListener from "./PrivateNetworkListener.ts";
 import * as ServerEnvironment from "./ServerEnvironment.ts";
@@ -227,7 +228,7 @@ const layerConnect = (
   listen: PrivateNetworkListener.PrivateNetworkListener["Service"]["listen"] = () =>
     Effect.die("unused"),
 ) =>
-  Layer.merge(
+  Layer.mergeAll(
     Layer.succeed(PrivateNetworkListener.PrivateNetworkListener, { listen }),
     Layer.succeed(ManagedEndpointRuntime.CloudManagedEndpointRuntime, {
       applyConfig: () => Effect.die("unused"),
@@ -240,6 +241,8 @@ const layerConnect = (
       tunnelWanted,
       withLinkStateLock: (effect) => effect,
     }),
+    // Up.computer: direct connections are off by default.
+    ServerSettings.layerTest({ allowDirectConnections: true }),
   );
 
 const layerServeConfig = (host: string) =>

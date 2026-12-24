@@ -91,8 +91,12 @@ Deployment and Clerk configuration live in the [Connect setup runbook](../operat
   so a code read off a plain-HTTP LAN is useless to anyone else, and redeems it on the found
   address. The result is an ordinary renewable pairing the host lists and revokes, and the client
   marks the route `pairedOver: "t3-connect"` so a Connect sign-out or account switch removes it.
-- **Linked hosts also listen on private networks.** The tunnel already publishes the host's whole
-  HTTP surface, so while T3 Connect is on,
+- **Linked hosts can also listen on private networks.** Up.computer keeps this off until the user
+  turns on `allowDirectConnections` (**Direct connections**), because it is plain HTTP; upstream has
+  it always on. [`directConnections.ts`](../../apps/server/src/environment/directConnections.ts)
+  combines the setting with the link and follows both live, and connected clients get the new
+  addresses without a reconnect. The tunnel already publishes the host's whole HTTP surface, so
+  while T3 Connect and the setting are on,
   [`PrivateNetworkListener`](../../apps/server/src/environment/PrivateNetworkListener.ts) serves the
   same port on this machine's LAN and tailnet addresses and nowhere else. On a Linux VM it serves
   only the tailnet: a provider can put other customers on the VM's private network, and not every

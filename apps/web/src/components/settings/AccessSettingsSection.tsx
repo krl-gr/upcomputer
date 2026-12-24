@@ -94,6 +94,7 @@ export function useAccessSettingsEnvironment(environmentId: EnvironmentId) {
 const SEARCH_IDS = {
   approval: "connect-device-approval",
   tunnel: "t3-connect",
+  direct: "direct-connections",
   preview: "preview-tunnel",
   activity: "publish-agent-activity",
   webhooks: "hold-webhooks-while-offline",
@@ -113,6 +114,7 @@ export function AccessSettingsSection() {
   const descriptions: Record<AccessSettingId, string> = {
     approval: gt`Devices that sign in to your UpComputer Connect account wait until someone already connected approves them.`,
     tunnel: gt`Makes environments available to your other devices through UpComputer Connect.`,
+    direct: gt`Lets devices on the same network connect without the tunnel. They still need to sign in. This connection is not encrypted.`,
     preview: gt`Lets other devices open an environment's local servers. Off: browser tabs stream from it instead.`,
     activity: gt`Sends activity to mobile notifications and Live Activities. Works without UpComputer Connect.`,
     webhooks: gt`Keeps webhook requests for up to 24 hours while an environment is offline, then delivers them.`,
@@ -128,7 +130,7 @@ export function AccessSettingsSection() {
           const { title } = setting(SEARCH_IDS[id]);
           const presence = accessSettingPresence(id, settings);
           if (presence === "hidden") return null;
-          if (id !== "approval" && id !== "preview" && !signedIn) {
+          if (id !== "approval" && id !== "direct" && id !== "preview" && !signedIn) {
             return id === "tunnel" ? (
               <SettingsRow
                 key={id}
@@ -264,7 +266,7 @@ function Permissions({
   );
 }
 
-function AccessSwitch(props: {
+export function AccessSwitch(props: {
   readonly id: AccessSettingId;
   readonly title: string;
   readonly description: string;

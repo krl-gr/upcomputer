@@ -63,6 +63,7 @@ import { useT3ConnectTurnOn } from "~/cloud/useT3ConnectTurnOn";
 import { accessSettingTarget, tunnelOffQuestion } from "@t3tools/client-runtime/access-settings";
 import { requestConfirmDialog } from "~/confirmDialog";
 import { useAccessSettingsEnvironment } from "./AccessSettingsSection";
+import { DirectConnectionsRow } from "./DirectConnectionsRow";
 import { useCloudLinkController } from "~/cloud/useCloudLinkController";
 import { usePrimaryCloudLinkState } from "~/cloud/cloudLinkState";
 import { t3ConnectMcpUrl } from "@t3tools/client-runtime/t3-connect-state";
@@ -977,6 +978,7 @@ function ConfiguredCloudLinkRow({
           }
         />
       ) : null}
+      <DirectConnectionsRow environmentId={environmentId} />
     </>
   );
 }

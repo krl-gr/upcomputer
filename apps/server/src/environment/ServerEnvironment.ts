@@ -293,6 +293,7 @@ export const make = Effect.gen(function* () {
       threadWorkspaceMoves: true,
       ...(hostPlatform === "win32" ? {} : { localServerStop: true }),
       previewTunnelSetting: true,
+      ...(serverConfig.loopbackByDefault ? { directConnectionsSetting: true } : {}),
       environmentIcon: true,
       environmentName: true,
       projectCloneTracking: true,

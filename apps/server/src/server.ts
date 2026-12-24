@@ -1019,6 +1019,7 @@ const layerRuntimeDependencies = layerRuntimeCoreDependencies.pipe(
     DirectEndpoints.layer.pipe(
       Layer.provide(layerServerEnvironment),
       Layer.provide(layerCloudManagedEndpointRuntime.pipe(Layer.provide(ManagedPolicy.layer))),
+      Layer.provide(layerServerSettings),
     ),
   ),
   Layer.provideMerge(ServerLifecycleEvents.layer),

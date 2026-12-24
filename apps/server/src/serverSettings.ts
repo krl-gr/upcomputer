@@ -865,6 +865,7 @@ const unreadableSettings = (
   usageHistoryRetentionDays: "unlimited",
   deleteOldToolCalls: false,
   requireConnectDeviceApproval: true,
+  allowDirectConnections: false,
   enablePreviewTunnel: false,
   enableAgentBrowserAccess: false,
   defaultRuntimeMode: "approval-required",
