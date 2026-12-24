@@ -19,6 +19,10 @@
       "types": "./src/state/taskPageLoader.ts",
       "import": "./src/state/taskPageLoader.ts"
     },
+    "./state/taskLanes": {
+      "types": "./src/state/taskLanes.ts",
+      "import": "./src/state/taskLanes.ts"
+    },
     "./state/tasksState": {
       "types": "./src/state/tasksState.ts",
       "import": "./src/state/tasksState.ts"
