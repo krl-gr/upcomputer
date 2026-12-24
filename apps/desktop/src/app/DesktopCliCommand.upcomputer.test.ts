@@ -131,7 +131,7 @@ it.layer(NodeServices.layer)("up command with WSL only on", (it) => {
     }),
   );
 
-  it.effect.skipIf(!hasPosixShell)("never runs T3 Code's runtime in the same distro", () =>
+  it.effect.skipIf(!hasPosixShell)("never runs upstream's runtime in the same distro", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;

@@ -100,11 +100,6 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     reason: "Suite titles of upstream's `t3 up` tests; renaming them reflows the whole suite.",
   },
   {
-    path: "apps/desktop/src/wsl/DesktopWslBackend.ts",
-    line: /npx t3@latest/,
-    reason: "A WSL distro has no `up` launcher; the hint names upstream's npm `t3` there.",
-  },
-  {
     path: "packages/ssh/src/tunnel.ts",
     line: /^#/,
     reason: "Comments in the shell script the SSH tunnel runs on the remote host.",
