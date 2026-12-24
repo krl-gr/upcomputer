@@ -604,7 +604,12 @@ function makeLayer(
     Layer.provide(
       options.waits === undefined
         ? Layer.empty
-        : Layer.succeed(TaskAgentRunWaits, { remoteRetryMs: 1, ...options.waits }),
+        : Layer.succeed(TaskAgentRunWaits, {
+            remoteRetryMs: 1,
+            remoteLostMs: 1,
+            remoteGiveUpMs: 1,
+            ...options.waits,
+          }),
     ),
   );
   // Feature services are erased at the product boundary; the tests read them.

@@ -23,11 +23,13 @@ import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
+import * as Deferred from "effect/Deferred";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Queue from "effect/Queue";
+import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as Stream from "effect/Stream";
@@ -48,8 +50,18 @@ import {
   TaskPromptSettingsStore,
 } from "../persistence/TaskPromptSettingsStore.ts";
 import { RECENT_EVENTS_READ_LIMIT } from "./TaskAgentRunContext.ts";
-import { claimLine, prompt, remotePrompt, type RunTrigger } from "./TaskAgentRunPrompt.ts";
-import { RemoteTaskAgentRuns, type RemoteRunTarget } from "./RemoteTaskAgentRuns.ts";
+import {
+  claimLine,
+  prompt,
+  remoteContinuation,
+  remotePrompt,
+  type RunTrigger,
+} from "./TaskAgentRunPrompt.ts";
+import {
+  RemoteComputerError,
+  RemoteTaskAgentRuns,
+  type RemoteRunTarget,
+} from "./RemoteTaskAgentRuns.ts";
 import {
   BLOCKED_TASK_STATUS,
   FAILED_TASK_STATUS,
@@ -60,6 +72,7 @@ import {
   appendToOutput,
   latestFinalizedAssistantMessage,
   makeTaskAgentResultConsumer,
+  statusSetDuringRemoteRun,
 } from "./TaskAgentResultFinalization.ts";
 import { makeFirstUseRecorder } from "../telemetry/firstUse.ts";
 import { makeAgentRunFinishedRecorder, type AgentRunReasonCode } from "../telemetry/agentRuns.ts";
@@ -118,7 +131,10 @@ export type MessageRunResult =
 export interface TaskAgentServiceShape {
   readonly scheduleTaskChanged: (input: TaskChangedInput) => Effect.Effect<void>;
   readonly scheduleAgentChanged: (input: TaskAgentChangedInput) => Effect.Effect<void>;
-  /** Stops an active run as `stopped`. None when the run does not exist. */
+  /**
+   * Stops an active run as `stopped`. None when the run does not exist. On a linked computer that
+   * does not answer, the run ends here, its `remoteStop` stays set, and it is stopped there later.
+   */
   readonly stopRun: (input: {
     readonly id: TaskAgentRunId;
   }) => Effect.Effect<Option.Option<TaskAgentRun>, unknown>;
@@ -193,13 +209,13 @@ const TASK_AGENT_RUN_PERSON_HINT_V2 =
 /** Retry advice for a run that ended without a result, in the install's workflow. */
 export function taskAgentRunRecoveryHints(
   version: TaskWorkflowVersion,
-  remote: boolean,
+  hasChat: boolean,
 ): {
   readonly agent: string;
   readonly person: string;
 } {
-  if (remote) {
-    // A run on a linked computer takes no messages from here, so it can only start over.
+  if (!hasChat) {
+    // A run that never started on its linked computer has nothing to continue.
     const retry = marksCrashedRunsFailed(version)
       ? "To retry, move the task back to a status its worker starts on."
       : "To retry, change the task's status or tags.";
@@ -247,6 +263,16 @@ const PENDING_SESSION_START_TIMEOUT_MS = 2 * 60 * 1_000;
 const REMOTE_RETRY_MAX_MS = 60 * 1_000;
 /** Starts that a linked computer may answer with an error of its own before the run fails. */
 const REMOTE_START_ATTEMPTS = 5;
+const isRemoteComputerError = Schema.is(RemoteComputerError);
+/**
+ * The most that one unanswered look adds to the time a linked computer was away. The longest gap
+ * between two looks is shorter, so a longer one means this computer slept or was off.
+ */
+const REMOTE_LOOK_MAX_MS = 3 * 60 * 1_000;
+/** How long stopping a run waits to hear whether its linked computer stopped it too. */
+const REMOTE_STOP_WAIT = Duration.seconds(15);
+/** How long a message to a linked computer may take. A stop of the same run waits for it. */
+const REMOTE_MESSAGE_LIMIT = Duration.seconds(15);
 
 /** How long a run waits for what may still arrive; tests shorten it. */
 export const TaskAgentRunWaits = Context.Reference<{
@@ -260,11 +286,17 @@ export const TaskAgentRunWaits = Context.Reference<{
   readonly unreachablePasses: number;
   /** Before a linked computer that did not answer is asked again; doubles up to a minute. */
   readonly remoteRetryMs: number;
+  /** How long a linked computer is away before the task's history says so; a restart is shorter. */
+  readonly remoteLostMs: number;
+  /** How long it may be away in all before its run fails; time asleep here does not count. */
+  readonly remoteGiveUpMs: number;
 }>("@t3tools/tasks-server/agents/TaskAgentRunWaits", {
   defaultValue: () => ({
     resultGraceMs: 2 * 60 * 1_000,
     unreachablePasses: 60 * 60,
     remoteRetryMs: 2_000,
+    remoteLostMs: 30_000,
+    remoteGiveUpMs: 24 * 60 * 60 * 1_000,
   }),
 });
 
@@ -667,26 +699,173 @@ const make = Effect.gen(function* () {
       ),
   );
 
+  /** A line in the task's history about a run's linked computer. */
+  const noteRemote = Effect.fn("TaskAgentService.noteRemote")(function* (
+    run: TaskAgentRun,
+    note: { readonly kind: string; readonly id?: string; readonly details?: object },
+    words: (names: { readonly worker: string; readonly computer: string }) => string,
+  ) {
+    const task = Option.getOrNull(yield* repository.getById({ id: run.taskId }));
+    if (task === null || run.remoteEnvironmentId === null) return;
+    const agent = Option.getOrNull(yield* repository.getAgentById({ id: run.agentId }));
+    const computer = yield* computerName(run.remoteEnvironmentId);
+    yield* appendEvent(
+      task,
+      note.kind,
+      {
+        text: words({ worker: agent?.name ?? "The worker", computer }),
+        agentId: run.agentId,
+        agentRunId: run.id,
+        computer,
+        environmentId: run.remoteEnvironmentId,
+        remoteThreadId: run.remoteThreadId,
+        ...note.details,
+      },
+      note.id === undefined ? undefined : TaskEventId.make(`${run.id}:${note.id}`),
+    );
+  });
+
+  const computerName = (environmentId: EnvironmentId) =>
+    remoteRuns
+      .computerName(environmentId)
+      .pipe(Effect.map(Option.getOrElse(() => "the linked computer")));
+
+  /** The chat a remote run works in, or null while its start is not confirmed. */
+  const remoteTarget = (run: TaskAgentRun): RemoteRunTarget | null =>
+    run.remoteEnvironmentId === null || run.remoteThreadId === null
+      ? null
+      : {
+          runId: run.id,
+          environmentId: run.remoteEnvironmentId,
+          threadId: run.remoteThreadId,
+        };
+
+  /** The chat of a start that was sent but not confirmed; null when it cannot be found any more. */
+  const unconfirmedTarget = Effect.fn("TaskAgentService.unconfirmedTarget")(function* (
+    run: TaskAgentRun & { readonly remoteEnvironmentId: EnvironmentId },
+  ) {
+    const { remoteEnvironmentId: environmentId, modelSelection } = run;
+    if (run.continuesRunId !== null) {
+      const previous = Option.getOrNull(
+        yield* repository.getAgentRunById({ id: run.continuesRunId }),
+      );
+      return previous?.remoteThreadId == null
+        ? null
+        : { runId: run.id, environmentId, threadId: previous.remoteThreadId };
+    }
+    const task = Option.getOrNull(yield* repository.getById({ id: run.taskId }));
+    if (task === null) return null;
+    const threadId = yield* remoteRuns.unconfirmedChat({
+      runId: run.id,
+      environmentId,
+      projectId: task.projectId,
+      modelSelection,
+    });
+    return { runId: run.id, environmentId, threadId };
+  });
+
   /**
-   * Stops a run's chat on its linked computer. Asked once and not waited for, so a computer
-   * that is away never holds up the end of the run here.
+   * Stops an ended run's chat on its linked computer if that is still owed; fails while that
+   * computer cannot be reached.
    */
   const stopRemoteRun = Effect.fn("TaskAgentService.stopRemoteRun")(function* (id: TaskAgentRunId) {
     const run = Option.getOrNull(yield* repository.getAgentRunById({ id }));
-    if (run === null || run.remoteEnvironmentId === null || run.remoteThreadId === null) return;
-    yield* remoteRuns
-      .stop({ runId: id, environmentId: run.remoteEnvironmentId, threadId: run.remoteThreadId })
-      .pipe(
-        Effect.catchCause((cause) =>
-          Effect.logWarning("Failed to stop a task-agent run on its linked computer", {
-            agentRunId: id,
-            environmentId: run.remoteEnvironmentId,
-            cause,
+    if (run === null || run.remoteStop == null || run.remoteEnvironmentId === null) return;
+    const { remoteEnvironmentId, remoteStop } = run;
+    const refusal = yield* Effect.gen(function* () {
+      const target =
+        remoteTarget(run) ?? (yield* unconfirmedTarget({ ...run, remoteEnvironmentId }));
+      if (target !== null) yield* remoteRuns.stop(target);
+      return null;
+    }).pipe(
+      Effect.catchTags({
+        RemoteComputerError: Effect.fn("TaskAgentService.remoteStopFailed")(function* (error) {
+          if (error.final) return error.message;
+          if (remoteStop === "requested") {
+            yield* repository.recordRemoteStop({ id, taskId: run.taskId, stop: "unreachable" });
+            yield* noteRemote(
+              run,
+              { kind: "task.agent-stop-pending", id: "stop-pending" },
+              ({ worker, computer }) =>
+                `${computer} can't be reached, so ${worker} may still be working there. It is stopped there as soon as ${computer} answers.`,
+            );
+          }
+          return yield* error;
+        }),
+      }),
+    );
+    if (refusal !== null) {
+      yield* noteRemote(
+        run,
+        { kind: "task.agent-stop-failed", id: "stop-failed" },
+        ({ worker, computer }) =>
+          `${worker} couldn't be stopped on ${computer} and may still be working there: ${refusal}`,
+      );
+    } else if (remoteStop === "unreachable") {
+      yield* noteRemote(
+        run,
+        { kind: "task.agent-stopped-there", id: "stopped-there" },
+        ({ worker, computer }) => `${computer} answers again. ${worker} is stopped there now.`,
+      );
+    }
+    // Last, so an app that closes in between tells it again, under the same event id.
+    yield* repository.recordRemoteStop({ id, taskId: run.taskId, stop: null });
+  });
+
+  /**
+   * Repeats a look at a linked computer until it returns true. One that fails is made again,
+   * after a wait that grows to a minute, unless `missed` says there is nothing left to do.
+   */
+  const untilDone = <E>(
+    look: Effect.Effect<boolean, E>,
+    missed: (cause: Cause.Cause<E>) => Effect.Effect<boolean>,
+  ) => {
+    let retryMs = waits.remoteRetryMs;
+    return look.pipe(
+      Effect.tap(() =>
+        Effect.sync(() => {
+          retryMs = waits.remoteRetryMs;
+        }),
+      ),
+      Effect.catchCauseIf(
+        (cause) => !Cause.hasInterruptsOnly(cause),
+        (cause) =>
+          missed(cause).pipe(
+            Effect.tap((done) => {
+              const wait = Duration.millis(retryMs);
+              retryMs = Math.min(retryMs * 2, REMOTE_RETRY_MAX_MS);
+              return done ? Effect.void : Effect.sleep(wait);
+            }),
+          ),
+      ),
+      Effect.repeat({ while: (done) => !done }),
+    );
+  };
+
+  /** The remote stops in progress; each settles after its first try. */
+  const remoteStops = new Map<TaskAgentRunId, Deferred.Deferred<void>>();
+  /** Stops a run's chat on its linked computer, now or whenever that computer answers again. */
+  const followRemoteStop = (id: TaskAgentRunId) =>
+    Effect.suspend(() => {
+      if (remoteStops.has(id)) return Effect.void;
+      const tried = Deferred.makeUnsafe<void>();
+      remoteStops.set(id, tried);
+      return untilDone(stopRemoteRun(id).pipe(Effect.as(true)), (cause) =>
+        Effect.logInfo("A task-agent run is not stopped on its linked computer yet", {
+          agentRunId: id,
+          cause,
+        }).pipe(Effect.andThen(Deferred.succeed(tried, undefined)), Effect.as(false)),
+      ).pipe(
+        Effect.ensuring(
+          Effect.suspend(() => {
+            remoteStops.delete(id);
+            return Deferred.succeed(tried, undefined);
           }),
         ),
         Effect.forkIn(scope),
+        Effect.asVoid,
       );
-  });
+    });
 
   const finalizeRun = (input: {
     readonly run: {
@@ -699,6 +878,8 @@ const make = Effect.gen(function* () {
     readonly reasonCode: AgentRunReasonCode;
     /** Interrupt the run's in-flight v2 work before recording the end. */
     readonly interrupt: boolean;
+    /** Checked once nothing else can touch the run's chat; false leaves the run as it is. */
+    readonly onlyIf?: () => boolean;
     readonly taskOutput?: string | null;
     readonly heldTaskStatus?: string;
     readonly events?: ReadonlyArray<{
@@ -712,6 +893,7 @@ const make = Effect.gen(function* () {
     withThreadLock(
       input.run.threadId,
       Effect.gen(function* () {
+        if (input.onlyIf?.() === false) return false;
         const timestamp = yield* now;
         const claimed = yield* repository.claimAgentRunFinalization({
           id: input.run.id,
@@ -731,7 +913,8 @@ const make = Effect.gen(function* () {
         });
         if (!(yield* ownsThread)) return false;
         if (input.interrupt) {
-          yield* stopRemoteRun(input.run.id);
+          if (yield* repository.requestRemoteStop({ id: input.run.id }))
+            yield* followRemoteStop(input.run.id);
           yield* interruptThread(
             input.run.threadId,
             taskAgentRunEndInterruptReason(input.status),
@@ -779,6 +962,7 @@ const make = Effect.gen(function* () {
       readonly threadId: ThreadId;
     },
     reason: StopReason | null,
+    onlyIf?: () => boolean,
   ) {
     const recordEvent = reason !== null && reason !== "released" && reason !== "task-deleted";
     return yield* finalizeRun({
@@ -787,6 +971,7 @@ const make = Effect.gen(function* () {
       status: reason === "released" ? "completed" : "stopped",
       reasonCode: reason === null ? "finalization_resumed" : STOP_REASON_CODES[reason],
       interrupt: true,
+      ...(onlyIf === undefined ? {} : { onlyIf }),
       events: recordEvent
         ? [
             {
@@ -874,18 +1059,13 @@ const make = Effect.gen(function* () {
 
   const finishUnrecoverableRun = Effect.fn("TaskAgentService.finishUnrecoverableRun")(
     function* (input: {
-      readonly run: {
-        readonly id: TaskAgentRunId;
-        readonly taskId: Task["id"];
-        readonly agentId: TaskAgent["id"];
-        readonly threadId: ThreadId;
-        readonly remoteEnvironmentId: TaskAgentRun["remoteEnvironmentId"];
-      };
+      readonly run: TaskAgentRun;
       readonly task: Task | null;
       readonly status: "failed" | "interrupted";
       readonly reason: string;
       readonly reasonCode: AgentRunReasonCode;
       readonly interrupt: boolean;
+      readonly onlyIf?: () => boolean;
       /** What the agent wrote last, kept in the task's output when its result could not be read. */
       readonly lastMessage?: string;
     }) {
@@ -898,7 +1078,8 @@ const make = Effect.gen(function* () {
       const workflowVersion = yield* repository.workflowVersion();
       const hints = taskAgentRunRecoveryHints(
         workflowVersion,
-        input.run.remoteEnvironmentId !== null,
+        input.run.remoteEnvironmentId === null ||
+          (input.run.remoteThreadId !== null && input.reasonCode !== "thread_missing"),
       );
       let taskOutput: string | null | undefined;
       const events = [];
@@ -924,13 +1105,20 @@ const make = Effect.gen(function* () {
           createdAt: timestamp,
         });
       }
-      const marksFailed = marksCrashedRunsFailed(workflowVersion);
+      const marksFailed =
+        marksCrashedRunsFailed(workflowVersion) &&
+        !(
+          input.run.remoteEnvironmentId !== null &&
+          task !== null &&
+          (yield* statusSetDuringRemoteRun(repository, task, input.run.startedAt))
+        );
       const finalized = yield* finalizeRun({
         run: input.run,
         finalizingStatus: `finalizing:${input.status}`,
         status: input.status,
         reasonCode: input.reasonCode,
         interrupt: input.interrupt,
+        ...(input.onlyIf === undefined ? {} : { onlyIf: input.onlyIf }),
         ...(taskOutput !== undefined ? { taskOutput } : {}),
         ...(marksFailed ? { heldTaskStatus: FAILED_TASK_STATUS } : {}),
         events,
@@ -1048,7 +1236,75 @@ const make = Effect.gen(function* () {
     startsAnswered: number;
     /** The last turn there that ended without a result, once it had its grace period. */
     settledTurn: string | null;
+    /** Since when the computer did not answer, and when it was last asked. */
+    missed: { readonly since: string; readonly at: number } | null;
   }
+
+  /** The computer answered: a loss of contact the task's history told about is over. */
+  const remoteAnswered = Effect.fn("TaskAgentService.remoteAnswered")(function* (
+    run: TaskAgentRun,
+    progress: RemoteProgress,
+  ) {
+    const lostAt = run.remoteContactLostAt ?? null;
+    if (progress.missed === null && lostAt === null) return;
+    yield* repository.recordRemoteContact({ id: run.id, taskId: run.taskId, lostAt: null });
+    progress.missed = null;
+    if (lostAt === null) return;
+    yield* noteRemote(
+      run,
+      {
+        kind: "task.agent-contact-restored",
+        id: `contact-restored:${lostAt}`,
+        details: { since: lostAt },
+      },
+      ({ computer }) => `${computer} answers again. It couldn't be reached since ${lostAt}.`,
+    );
+  });
+
+  /**
+   * The computer did not answer. The run goes on there, so it goes on here too, until the
+   * computer was away for a whole day; true when that ended the run.
+   */
+  const remoteMissed = Effect.fn("TaskAgentService.remoteMissed")(function* (
+    id: TaskAgentRunId,
+    progress: RemoteProgress,
+  ) {
+    const run = Option.getOrNull(yield* repository.getAgentRunById({ id }));
+    if (run === null || run.completedAt !== null) return true;
+    const timestamp = yield* now;
+    const at = Date.parse(timestamp);
+    const announced = run.remoteContactLostAt ?? null;
+    const { since, at: askedAt } = progress.missed ?? { since: announced ?? timestamp, at };
+    progress.missed = { since, at };
+    const awayMs = yield* repository.addRemoteContactLoss({
+      id,
+      ms: Math.min(Math.max(0, at - askedAt), REMOTE_LOOK_MAX_MS),
+    });
+    if (awayMs >= waits.remoteGiveUpMs) {
+      const computer = yield* computerName(run.remoteEnvironmentId!);
+      yield* finishUnrecoverableRun({
+        run,
+        task: Option.getOrNull(yield* repository.getById({ id: run.taskId })),
+        status: "failed",
+        reason: `${computer} couldn't be reached for 24 hours (since ${since}), so this run was given up. If it still works there, it is stopped as soon as ${computer} answers.`,
+        reasonCode: "computer_unreachable",
+        interrupt: true,
+      });
+      return true;
+    }
+    if (announced === null && awayMs >= waits.remoteLostMs) {
+      yield* repository.recordRemoteContact({ id, taskId: run.taskId, lostAt: since });
+      yield* noteRemote(
+        run,
+        { kind: "task.agent-contact-lost", id: `contact-lost:${since}`, details: { since } },
+        ({ worker, computer }) =>
+          run.remoteThreadId === null
+            ? `Can't reach ${computer} since ${since}. ${worker} starts there once it answers.`
+            : `Can't reach ${computer} since ${since}. ${worker} may go on working there, and the result is picked up once ${computer} answers.`,
+      );
+    }
+    return false;
+  });
 
   const startRemoteRun = Effect.fn("TaskAgentService.startRemoteRun")(function* (
     run: TaskAgentRun & { readonly remoteEnvironmentId: EnvironmentId },
@@ -1056,10 +1312,7 @@ const make = Effect.gen(function* () {
     agent: TaskAgent,
     progress: RemoteProgress,
   ) {
-    const computer = Option.getOrElse(
-      yield* remoteRuns.computerName(run.remoteEnvironmentId),
-      () => "the linked computer",
-    );
+    const computer = yield* computerName(run.remoteEnvironmentId);
     const triggerRun =
       run.triggerRunId === null
         ? null
@@ -1074,55 +1327,95 @@ const make = Effect.gen(function* () {
       limit: 2,
     })).find(({ id }) => id !== run.id);
     const modes = agentRunModes(agent.config);
-    const launched = yield* remoteRuns
-      .launch({
-        runId: run.id,
-        environmentId: run.remoteEnvironmentId,
-        projectId: task.projectId,
-        title: `${agent.name}: ${task.title}`,
-        modelSelection: run.modelSelection,
-        modes,
-        message: remotePrompt({
-          agent,
-          task,
-          settings: yield* runPromptSettings(task),
-          computer,
-          machineNote: yield* repository.getMachineNote(run.remoteEnvironmentId),
-          trigger:
-            triggerRun === null
-              ? null
-              : { run: triggerRun, agentName: triggerAgent?.name ?? null, reason: null },
-          events: yield* recentTaskEvents(task),
-          previousRun: previousRun ?? null,
-        }),
-      })
-      .pipe(
-        Effect.map((threadId) => ({ threadId }) as const),
-        Effect.catchTags({
-          RemoteComputerError: (error) => {
-            if (error.answered) progress.startsAnswered += 1;
-            return error.final || progress.startsAnswered >= REMOTE_START_ATTEMPTS
-              ? Effect.succeed({ refusal: error.message } as const)
-              : Effect.fail(error);
-          },
-        }),
+    const sending = repository.recordRemoteStartSent({ id: run.id }).pipe(
+      Effect.mapError(
+        ({ message }) => new RemoteComputerError({ message, final: false, answered: false }),
+      ),
+      Effect.filterOrFail(
+        (active) => active,
+        () =>
+          new RemoteComputerError({
+            message: "the run ended here first.",
+            final: true,
+            answered: true,
+          }),
+      ),
+      Effect.asVoid,
+    );
+    /** Writes the message that continues an ended run in its chat there. */
+    const continueThere = Effect.fn("TaskAgentService.continueThere")(function* (
+      continuesRunId: TaskAgentRunId,
+    ) {
+      const message = yield* repository.remoteStartMessage({ id: run.id });
+      const ended = Option.getOrNull(yield* repository.getAgentRunById({ id: continuesRunId }));
+      if (message === null || ended?.remoteThreadId == null)
+        return yield* new RemoteComputerError({
+          message: "its chat there is no longer known.",
+          final: true,
+          answered: true,
+        });
+      // A stop still owed to the ended run would otherwise end this one later.
+      yield* stopRemoteRun(ended.id);
+      yield* sending;
+      yield* remoteRuns.send(
+        {
+          runId: run.id,
+          environmentId: run.remoteEnvironmentId,
+          threadId: ended.remoteThreadId,
+        },
+        remoteContinuation({ task, previousRun: ended, message }),
+        "continue",
       );
+      return ended.remoteThreadId;
+    });
+    const starting =
+      run.continuesRunId !== null
+        ? continueThere(run.continuesRunId)
+        : remoteRuns.launch({
+            runId: run.id,
+            environmentId: run.remoteEnvironmentId,
+            projectId: task.projectId,
+            title: `${agent.name}: ${task.title}`,
+            modelSelection: run.modelSelection,
+            modes,
+            message: remotePrompt({
+              agent,
+              task,
+              settings: yield* runPromptSettings(task),
+              computer,
+              machineNote: yield* repository.getMachineNote(run.remoteEnvironmentId),
+              trigger:
+                triggerRun === null
+                  ? null
+                  : { run: triggerRun, agentName: triggerAgent?.name ?? null, reason: null },
+              events: yield* recentTaskEvents(task),
+              previousRun: previousRun ?? null,
+            }),
+            sending,
+          });
+    const launched = yield* starting.pipe(
+      Effect.map((threadId) => ({ threadId }) as const),
+      Effect.catchTags({
+        RemoteComputerError: (error) => {
+          if (error.answered) progress.startsAnswered += 1;
+          return error.final || progress.startsAnswered >= REMOTE_START_ATTEMPTS
+            ? Effect.succeed({ refusal: error.message } as const)
+            : Effect.fail(error);
+        },
+      }),
+    );
+    yield* remoteAnswered(run, progress);
     if ("refusal" in launched) {
       yield* finishUnrecoverableRun({
         run,
         task,
         status: "failed",
-        reason: `Couldn't start ${agent.name} on ${computer}: ${launched.refusal}`,
+        reason: `Couldn't ${run.continuesRunId === null ? "start" : "continue"} ${agent.name} on ${computer}: ${launched.refusal}`,
         reasonCode: "startup_failed",
         interrupt: false,
       });
       return;
     }
-    const target = {
-      runId: run.id,
-      environmentId: run.remoteEnvironmentId,
-      threadId: launched.threadId,
-    };
     // A run another agent's outcome started leaves the task's status alone, as it does here.
     const movesTask =
       run.triggerRunId === null && !sameTaskStatus(task.status, RESUMED_TASK_STATUS);
@@ -1135,7 +1428,7 @@ const make = Effect.gen(function* () {
     });
     if (!recorded) {
       // Ended here while it started there.
-      yield* remoteRuns.stop(target);
+      if (yield* repository.requestRemoteStop({ id: run.id })) yield* followRemoteStop(run.id);
       return;
     }
     yield* appendEvent(task, "task.agent-started", {
@@ -1147,6 +1440,7 @@ const make = Effect.gen(function* () {
       computer,
       role: agent.config.role,
       ...(run.triggerRunId !== null ? { triggerRunId: run.triggerRunId } : {}),
+      ...(run.continuesRunId !== null ? { continuesRunId: run.continuesRunId } : {}),
     });
     yield* recordFirstUse("app.first_agent_run");
     const started = Option.getOrNull(yield* repository.getById({ id: task.id }));
@@ -1154,6 +1448,9 @@ const make = Effect.gen(function* () {
       yield* scheduleTaskChanged({ task: started, reason: "updated", startCeiling: modes });
     }
   });
+
+  /** How many messages from here each active remote run got. */
+  const remoteMessages = new Map<TaskAgentRunId, number>();
 
   /** One look at a remote run; true once nothing is left to follow. */
   const stepRemoteRun = Effect.fn("TaskAgentService.stepRemoteRun")(function* (
@@ -1172,7 +1469,8 @@ const make = Effect.gen(function* () {
       (run.status.startsWith("finalizing:") && run.status !== "finalizing:result")
     )
       return true;
-    if (run.remoteThreadId === null) {
+    const target = remoteTarget(run);
+    if (target === null) {
       yield* startRemoteRun(
         { ...run, remoteEnvironmentId: run.remoteEnvironmentId },
         task,
@@ -1181,11 +1479,9 @@ const make = Effect.gen(function* () {
       );
       return false;
     }
-    const target: RemoteRunTarget = {
-      runId: run.id,
-      environmentId: run.remoteEnvironmentId,
-      threadId: run.remoteThreadId,
-    };
+    // A message sent meanwhile made a turn this look may not have seen: it decides nothing then.
+    const messages = remoteMessages.get(id) ?? 0;
+    const unwritten = () => (remoteMessages.get(id) ?? 0) === messages;
     const fail = (reason: string, reasonCode: AgentRunReasonCode, lastMessage?: string) =>
       finishUnrecoverableRun({
         run,
@@ -1194,6 +1490,7 @@ const make = Effect.gen(function* () {
         reason,
         reasonCode,
         interrupt: false,
+        onlyIf: unwritten,
         ...(lastMessage !== undefined ? { lastMessage } : {}),
       });
     const looked = yield* Effect.gen(function* () {
@@ -1216,10 +1513,23 @@ const make = Effect.gen(function* () {
         `Lost ${agent.name}'s run on the linked computer: ${looked.message}`,
         "thread_missing",
       );
-      return true;
+      return false;
     }
+    yield* remoteAnswered(run, progress);
     if (looked.type === "working") {
-      progress.questions = looked.questions;
+      const { questions, waitingFor } = looked;
+      progress.questions = questions;
+      if (waitingFor === (run.remoteWaitingFor ?? null)) return false;
+      yield* repository.recordRemoteWait({ id, taskId: run.taskId, waitingFor });
+      if (waitingFor !== null)
+        yield* noteRemote(
+          run,
+          { kind: "task.agent-waiting", details: { waitingFor, requestIds: questions } },
+          ({ worker, computer }) =>
+            waitingFor === "approval"
+              ? `${worker} waits for an approval on ${computer}. Decide it in the run's chat there.`
+              : `${worker} has a question on ${computer}. Answer it in the run's chat there.`,
+        );
       return false;
     }
     const { replies, failure } = looked;
@@ -1230,21 +1540,25 @@ const make = Effect.gen(function* () {
           : `${agent.name} stopped working on this task: ${failure}`,
         "provider_failed",
       );
-      return true;
+      return false;
     }
     const consume = Effect.fn("TaskAgentService.consumeRemoteReply")(function* (markdown: string) {
-      return yield* consumeResult({
+      const result = {
         threadId: run.threadId,
         markdown,
         createdAt: yield* now,
         ...(run.triggerRunId === null
           ? { statusWhenMissing: statusForPerson(yield* repository.workflowVersion()) }
           : {}),
-      });
+      };
+      return yield* withThreadLock(
+        run.threadId,
+        Effect.suspend(() => (unwritten() ? consumeResult(result) : Effect.succeed(true))),
+      );
     });
     if (looked.status === "completed") {
       const answer = replies.find(({ turnId }) => turnId === looked.turnId);
-      if (answer !== undefined && (yield* consume(answer.text))) return true;
+      if (answer !== undefined && (yield* consume(answer.text))) return false;
     }
     // A person may still continue the chat there, as they may here.
     if (progress.settledTurn !== looked.turnId) {
@@ -1253,11 +1567,11 @@ const make = Effect.gen(function* () {
       return false;
     }
     if (looked.status === "interrupted") {
-      yield* stopActiveRun(run, "turn-interrupted");
-      return true;
+      yield* stopActiveRun(run, "turn-interrupted", unwritten);
+      return false;
     }
     // A result reported before the work it delegated woke it again still counts.
-    for (const { text } of replies) if (yield* consume(text)) return true;
+    for (const { text } of replies) if (yield* consume(text)) return false;
     const lastMessage = replies.find(({ text }) => text.trim() !== "")?.text.trim();
     yield* fail(
       lastMessage === undefined
@@ -1266,44 +1580,48 @@ const make = Effect.gen(function* () {
       "no_result",
       lastMessage,
     );
-    return true;
+    return false;
   });
 
   const remoteFollowers = new Set<TaskAgentRunId>();
   /**
    * Starts and follows a run on its linked computer until it ends here, at most once per run.
-   * A computer that does not answer is asked again for as long as the run is active.
+   * What it must remember across a restart of either computer is stored with the run.
    */
   const followRemoteRun = (id: TaskAgentRunId) =>
     Effect.suspend(() => {
       if (remoteFollowers.has(id)) return Effect.void;
       remoteFollowers.add(id);
-      const progress: RemoteProgress = { questions: [], startsAnswered: 0, settledTurn: null };
-      let retryMs = waits.remoteRetryMs;
-      return stepRemoteRun(id, progress).pipe(
-        Effect.tap(() =>
+      const progress: RemoteProgress = {
+        questions: [],
+        startsAnswered: 0,
+        settledTurn: null,
+        missed: null,
+      };
+      return untilDone(stepRemoteRun(id, progress), (cause) =>
+        Effect.logInfo("A look at a task-agent run's linked computer failed; asking again", {
+          agentRunId: id,
+          cause,
+        }).pipe(
+          Effect.andThen(
+            isRemoteComputerError(Cause.squash(cause))
+              ? remoteMissed(id, progress)
+              : Effect.succeed(false),
+          ),
+          Effect.catchCause((failed) =>
+            Effect.logWarning("Failed to record a linked computer's absence", {
+              agentRunId: id,
+              cause: failed,
+            }).pipe(Effect.as(false)),
+          ),
+        ),
+      ).pipe(
+        Effect.ensuring(
           Effect.sync(() => {
-            retryMs = waits.remoteRetryMs;
+            remoteFollowers.delete(id);
+            remoteMessages.delete(id);
           }),
         ),
-        Effect.catchCauseIf(
-          (cause) => !Cause.hasInterruptsOnly(cause),
-          (cause) =>
-            Effect.logInfo("A task-agent run's linked computer did not answer; asking again", {
-              agentRunId: id,
-              cause,
-            }).pipe(
-              Effect.andThen(Effect.sleep(Duration.millis(retryMs))),
-              Effect.tap(() =>
-                Effect.sync(() => {
-                  retryMs = Math.min(retryMs * 2, REMOTE_RETRY_MAX_MS);
-                }),
-              ),
-              Effect.as(false),
-            ),
-        ),
-        Effect.repeat({ while: (done) => !done }),
-        Effect.ensuring(Effect.sync(() => remoteFollowers.delete(id))),
         Effect.forkIn(scope),
         Effect.asVoid,
       );
@@ -1891,6 +2209,9 @@ const make = Effect.gen(function* () {
 
   const recover = Effect.gen(function* () {
     yield* reconcileActiveRuns;
+    yield* Effect.forEach(yield* repository.listRemoteStops(), followRemoteStop, {
+      discard: true,
+    });
     const agents = (yield* repository.listAllAgents()).filter(agentWorks);
     yield* Effect.forEach(
       yield* repository.listTriggerCandidates(),
@@ -1909,6 +2230,61 @@ const make = Effect.gen(function* () {
     | { readonly type: "send"; readonly text: string }
     | { readonly type: "adopted"; readonly startedAt: string };
 
+  /** Why nothing can be written in a remote run's chat right now; null when it can. */
+  const remoteChatRefusal = Effect.fn("TaskAgentService.remoteChatRefusal")(function* (
+    run: TaskAgentRun,
+    agent: TaskAgent,
+  ) {
+    const target = remoteTarget(run);
+    if (target === null)
+      return run.completedAt === null
+        ? `Couldn't send this to ${agent.name}: the linked computer hasn't confirmed yet that the run started there. Try again once it has.`
+        : `Couldn't send this to ${agent.name}: this run never started on the linked computer, so it has no chat to continue. Start it again from the task.`;
+    const computer = yield* computerName(target.environmentId);
+    return yield* remoteRuns.chat(target).pipe(
+      Effect.as(null),
+      Effect.catch(({ final, answered, message }) =>
+        Effect.succeed(
+          final || answered
+            ? `Couldn't send this to ${agent.name} on ${computer}: ${message}`
+            : `Couldn't send this to ${agent.name}: ${computer} can't be reached right now, so nothing was sent. Try again when it answers.`,
+        ),
+      ),
+    );
+  });
+
+  /** Writes in the chat of an active remote run; answers with the reason when it could not. */
+  const messageRemoteRun = Effect.fn("TaskAgentService.messageRemoteRun")(function* (
+    run: TaskAgentRun,
+    target: RemoteRunTarget,
+    agent: TaskAgent,
+    text: string,
+  ) {
+    const computer = yield* computerName(target.environmentId);
+    const requestId = yield* randomId("message");
+    return yield* remoteRuns.send(target, text, requestId).pipe(
+      Effect.retry({ times: 1, while: ({ final, answered }) => !final && !answered }),
+      Effect.timeoutOrElse({
+        duration: REMOTE_MESSAGE_LIMIT,
+        orElse: () =>
+          Effect.fail(
+            new RemoteComputerError({ message: "No answer.", final: false, answered: false }),
+          ),
+      }),
+      Effect.as(null),
+      Effect.catch(({ final, answered, message }) =>
+        Effect.succeed(
+          final || answered
+            ? `Couldn't send this to ${agent.name} on ${computer}: ${message}`
+            : `${computer} stopped answering while this was sent to ${agent.name}, so it may or may not have arrived. Read the run's chat before you send it again.`,
+        ),
+      ),
+      Effect.ensuring(
+        Effect.sync(() => remoteMessages.set(run.id, (remoteMessages.get(run.id) ?? 0) + 1)),
+      ),
+    );
+  });
+
   const continueRun = Effect.fn("TaskAgentService.continueRun")(function* (
     id: TaskAgentRunId,
     message: RunMessage,
@@ -1920,14 +2296,23 @@ const make = Effect.gen(function* () {
     });
     const found = yield* repository.getAgentRunById({ id });
     if (Option.isNone(found)) return refuse(`Agent run '${id}' was not found.`);
-    if (found.value.remoteEnvironmentId !== null)
-      return refuse(
-        "This run works on a linked computer, so it can't be messaged from here yet. Write in its chat there.",
-      );
     // Set while a continuation exists whose first turn has not been sent yet.
     const pending: {
       current: { readonly continuation: TaskAgentRun; readonly task: Task } | null;
     } = { current: null };
+    // Asked before the lock: a stop waits for it, and a computer that hangs answers late.
+    const remoteRefusal =
+      found.value.remoteEnvironmentId === null
+        ? null
+        : yield* repository
+            .getAgentById({ id: found.value.agentId })
+            .pipe(
+              Effect.flatMap((agent) =>
+                Option.isNone(agent)
+                  ? Effect.succeed(null)
+                  : remoteChatRefusal(found.value, agent.value),
+              ),
+            );
     // Decided and sent under the thread's lock, against the run's current state,
     // so a finalizer cannot act on this thread in between.
     const outcome = yield* withThreadLock(
@@ -1936,10 +2321,12 @@ const make = Effect.gen(function* () {
         const runOption = yield* repository.getAgentRunById({ id });
         if (Option.isNone(runOption)) return refuse(`Agent run '${id}' was not found.`);
         const run = runOption.value;
-        const records = yield* readThreadRuns(run.threadId);
-        if (Option.isNone(records))
+        const remote = run.remoteEnvironmentId !== null;
+        const thread = remote
+          ? null
+          : (Option.getOrNull(yield* readThreadRuns(run.threadId))?.thread ?? null);
+        if (thread === null && !remote)
           return refuse(`Thread '${run.threadId}' of agent run '${id}' was not found.`);
-        const thread = records.value.thread;
         const taskOption = yield* repository.getById({ id: run.taskId });
         if (Option.isNone(taskOption)) return refuse(`Task '${run.taskId}' was not found.`);
         const task = taskOption.value;
@@ -1964,7 +2351,7 @@ const make = Effect.gen(function* () {
           messageText: string,
         ) {
           yield* threads.sendToThread({
-            projectId: thread.projectId,
+            projectId: thread?.projectId ?? task.projectId,
             commandId: CommandId.make(yield* randomId("task-agent-message-turn")),
             threadId: run.threadId,
             messageId,
@@ -1981,7 +2368,12 @@ const make = Effect.gen(function* () {
             return refuse(
               `Couldn't send this to ${agent.name}: the run is still wrapping up. Try again in a moment; it then continues as a new run (run ${id}).`,
             );
-          if (message.type === "send")
+          const target = remoteTarget(run);
+          if (remoteRefusal !== null) return refuse(remoteRefusal);
+          if (target !== null && message.type === "send") {
+            const refusal = yield* messageRemoteRun(run, target, agent, message.text);
+            if (refusal !== null) return refuse(refusal);
+          } else if (message.type === "send")
             yield* sendTurn(MessageId.make(yield* randomId("task-agent-message")), message.text);
           return { ok: true, run, continued: false } satisfies MessageRunResult;
         }
@@ -1997,6 +2389,7 @@ const make = Effect.gen(function* () {
         });
         const active = yield* findActive;
         if (Option.isSome(active)) return activeRefusal(active.value);
+        if (remoteRefusal !== null) return refuse(remoteRefusal);
         const timestamp = message.type === "adopted" ? message.startedAt : yield* now;
         const reopensFailed =
           task.audience === "agent" &&
@@ -2010,14 +2403,17 @@ const make = Effect.gen(function* () {
             taskId: task.id,
             agentId: agent.id,
             threadId: run.threadId,
-            modelSelection: thread.modelSelection,
+            modelSelection: thread?.modelSelection ?? run.modelSelection,
             status: "running",
             startedAt: timestamp,
             completedAt: null,
             triggerRunId: null,
             continuesRunId: run.id,
-            remoteEnvironmentId: null,
+            remoteEnvironmentId: run.remoteEnvironmentId,
+            // Known, but set only once the message arrived there: until then the chat's last
+            // turn is the ended run's, and its result must not count again.
             remoteThreadId: null,
+            ...(remote && message.type === "send" ? { remoteMessage: message.text } : {}),
             // Explicit messages ignore notBefore.
             startableAt: null,
             ...(reopensFailed
@@ -2046,6 +2442,11 @@ const make = Effect.gen(function* () {
           return refuse(
             `Couldn't send this to ${agent.name}: the task was archived, or the agent was turned off or deleted, while the message was being sent.`,
           );
+
+        if (remote) {
+          yield* followRemoteRun(continuation.id);
+          return { ok: true, run: continuation, continued: true } satisfies MessageRunResult;
+        }
 
         if (message.type === "send") {
           pending.current = { continuation, task };
@@ -2210,7 +2611,12 @@ ${message.text}`,
     function* ({ id }) {
       const run = yield* repository.getAgentRunById({ id });
       if (Option.isNone(run)) return run;
-      if (run.value.completedAt === null) yield* stopActiveRun(run.value, "stop-requested");
+      if (run.value.completedAt === null) {
+        yield* stopActiveRun(run.value, "stop-requested");
+        const tried = remoteStops.get(id);
+        if (tried !== undefined)
+          yield* Deferred.await(tried).pipe(Effect.timeoutOption(REMOTE_STOP_WAIT));
+      }
       return yield* repository.getAgentRunById({ id });
     },
   );
