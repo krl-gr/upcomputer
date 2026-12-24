@@ -38,6 +38,8 @@ it.effect("workers and runs saved before linked computers stay on this one", () 
     assert.strictEqual(Option.getOrThrow(agent).runOn, null);
     assert.strictEqual(Option.getOrThrow(run).remoteEnvironmentId, null);
     assert.strictEqual(Option.getOrThrow(run).remoteThreadId, null);
+    assert.strictEqual(Option.getOrThrow(run).remoteStop, null);
+    assert.deepStrictEqual(yield* repository.listRemoteStops(), []);
   }).pipe(
     Effect.provide(
       TaskRepositoryLive.pipe(Layer.provideMerge(NodeSqliteClient.layer({ filename: ":memory:" }))),

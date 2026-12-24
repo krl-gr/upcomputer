@@ -340,6 +340,7 @@ async function firstTurn(input: {
         listAllActiveAgentRuns: () => Effect.succeed([]),
         listAllAgents: () => Effect.succeed([configuredAgent]),
         listAllTasks: () => Effect.succeed([assignedTask]),
+        listRemoteStops: () => Effect.succeed([]),
         listTriggerCandidates: () => Effect.succeed([assignedTask]),
         getById: () => Effect.succeedSome(assignedTask),
         getAgentById: () => Effect.succeedSome(configuredAgent),

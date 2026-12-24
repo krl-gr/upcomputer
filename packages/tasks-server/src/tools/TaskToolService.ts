@@ -91,7 +91,7 @@ import {
   startsForTask,
   TaskAgentService,
 } from "../agents/TaskAgentService.ts";
-import { RemoteTaskAgentRuns } from "../agents/RemoteTaskAgentRuns.ts";
+import { RemoteTaskAgentRuns, type RemoteTranscript } from "../agents/RemoteTaskAgentRuns.ts";
 import { parseAutomationCron } from "../automations/automationSchedule.ts";
 import { automationToolWriteRefusal } from "../automations/automationToolPolicy.ts";
 import { normalizeAutomationTemplate } from "../automations/automationWrites.ts";
@@ -250,19 +250,6 @@ function buildAgentRunTranscript(
             createdAt: iso(item.startedAt ?? item.updatedAt),
           }))),
   ].sort((left, right) => left.createdAt.localeCompare(right.createdAt));
-  // Walk newest first so the character budget keeps the most recent entries.
-  let budget = input.maxChars ?? 20_000;
-  const kept: TranscriptEntry[] = [];
-  for (const entry of entries.slice(-(input.tail ?? 40)).toReversed()) {
-    if (budget <= 0) break;
-    const limit = Math.min(TRANSCRIPT_ENTRY_MAX_CHARS, budget);
-    const truncated =
-      entry.type === "message"
-        ? { ...entry, text: truncateText(entry.text, limit) }
-        : { ...entry, summary: truncateText(entry.summary, limit) };
-    budget -= truncated.type === "message" ? truncated.text.length : truncated.summary.length;
-    kept.unshift(truncated);
-  }
   return {
     run,
     failureReason: thread.runs.some((v2Run) => v2Run.status === "failed")
@@ -274,6 +261,56 @@ function buildAgentRunTranscript(
           )
           .at(-1) ?? "A run on this thread failed; see the transcript entries.")
       : null,
+    ...newestEntries(entries, input),
+  };
+}
+
+/** The transcript of a run whose chat is on a linked computer. */
+function buildRemoteRunTranscript(
+  run: TaskAgentRun,
+  { items, olderItemsOmitted, failed }: RemoteTranscript,
+  input: AgentRunTranscriptInput,
+) {
+  const entries = items.map((item): TranscriptEntry => {
+    const createdAt = item.updatedAt;
+    return item.type === "user_message" || item.type === "assistant_message"
+      ? {
+          type: "message",
+          role: item.type === "user_message" ? "user" : "assistant",
+          text: item.text ?? "",
+          createdAt,
+        }
+      : { type: "activity", kind: item.type, summary: item.title ?? item.type, createdAt };
+  });
+  const kept = newestEntries(entries, input);
+  return {
+    run,
+    failureReason: failed
+      ? items.findLast(({ type, text }) => type === "error" && text)?.text ||
+        "A run on this thread failed; see the transcript entries."
+      : null,
+    ...kept,
+    olderEntriesOmitted: olderItemsOmitted || kept.olderEntriesOmitted,
+  };
+}
+
+const TRANSCRIPT_TAIL = 40;
+
+function newestEntries(entries: ReadonlyArray<TranscriptEntry>, input: AgentRunTranscriptInput) {
+  // Walk newest first so the character budget keeps the most recent entries.
+  let budget = input.maxChars ?? 20_000;
+  const kept: TranscriptEntry[] = [];
+  for (const entry of entries.slice(-(input.tail ?? TRANSCRIPT_TAIL)).toReversed()) {
+    if (budget <= 0) break;
+    const limit = Math.min(TRANSCRIPT_ENTRY_MAX_CHARS, budget);
+    const truncated =
+      entry.type === "message"
+        ? { ...entry, text: truncateText(entry.text, limit) }
+        : { ...entry, summary: truncateText(entry.summary, limit) };
+    budget -= truncated.type === "message" ? truncated.text.length : truncated.summary.length;
+    kept.unshift(truncated);
+  }
+  return {
     olderEntriesOmitted: kept.length < entries.length,
     entries: kept,
   };
@@ -1689,17 +1726,38 @@ const make = Effect.gen(function* () {
                   ? `Agent run '${input.runId}' was not found.`
                   : `Thread '${input.threadId}' does not belong to a task-agent run.`,
             };
-          if (run.value.remoteEnvironmentId !== null)
-            return {
+          if (run.value.remoteEnvironmentId !== null) {
+            const { id, remoteEnvironmentId: environmentId, remoteThreadId: threadId } = run.value;
+            const refuse = (error: string) => ({
               isError: true,
-              text: json({
-                error:
-                  run.value.remoteThreadId === null
-                    ? "This run works on a linked computer that has not confirmed its start yet."
-                    : "This run works on a linked computer. Read its chat with t3_thread_read: environmentId and threadId are the run's remoteEnvironmentId and remoteThreadId.",
-                run: run.value,
-              }),
-            };
+              text: json({ error, run: run.value }),
+            });
+            if (threadId === null)
+              return refuse(
+                run.value.completedAt === null
+                  ? "This run works on a linked computer that has not confirmed its start yet."
+                  : "This run ended before its linked computer confirmed the start, so there is no chat to read.",
+              );
+            return yield* remoteRuns
+              .transcript(
+                { runId: id, environmentId, threadId },
+                {
+                  limit: input.tail ?? TRANSCRIPT_TAIL,
+                  messagesOnly: input.includeActivities === false,
+                },
+              )
+              .pipe(
+                Effect.map((transcript) => ({
+                  isError: false,
+                  text: json(buildRemoteRunTranscript(run.value, transcript, input)),
+                })),
+                Effect.catch(({ message }) =>
+                  Effect.succeed(
+                    refuse(`The run's chat on its linked computer couldn't be read: ${message}`),
+                  ),
+                ),
+              );
+          }
           const thread = yield* threads
             .getThreadRecords(run.value.threadId, ["messages", "turnItems", "runs"])
             .pipe(Effect.option);
@@ -1728,8 +1786,18 @@ const make = Effect.gen(function* () {
             };
           if (isDryRun)
             return { isError: false, text: json({ dryRun: true, run: existing.value }) };
-          const run = yield* taskAgents.stopRun(input);
-          return { isError: false, text: json({ run: Option.getOrNull(run) }) };
+          const run = Option.getOrNull(yield* taskAgents.stopRun(input));
+          return {
+            isError: false,
+            text: json({
+              run,
+              ...(run?.remoteStop == null
+                ? {}
+                : {
+                    note: "The run ended here, but its linked computer hasn't confirmed the stop, so the worker may still be working there. It is stopped there as soon as that computer answers.",
+                  }),
+            }),
+          };
         }
         case "agent_run_message": {
           const input = yield* decoders.agent_run_message(args);
@@ -1746,9 +1814,29 @@ const make = Effect.gen(function* () {
           if (Option.isNone(target))
             return { isError: true, text: `Agent run '${input.runId}' was not found.` };
           // The message runs in the run's thread, in that thread's modes.
-          const targetThread = yield* threads
-            .getThreadShell(target.value.threadId)
-            .pipe(Effect.orElseSucceed(() => null));
+          const { id, remoteEnvironmentId, remoteThreadId } = target.value;
+          const remoteModes =
+            remoteEnvironmentId === null || remoteThreadId === null
+              ? null
+              : yield* remoteRuns
+                  .chat({
+                    runId: id,
+                    environmentId: remoteEnvironmentId,
+                    threadId: remoteThreadId,
+                  })
+                  .pipe(Effect.catch(({ message }) => Effect.succeed({ unread: message })));
+          if (remoteModes !== null && "unread" in remoteModes)
+            return {
+              isError: true,
+              text: json({
+                error: `Nothing was sent: the run's chat on its linked computer can't be reached. ${remoteModes.unread}`,
+              }),
+            };
+          const targetThread =
+            remoteModes ??
+            (yield* threads
+              .getThreadShell(target.value.threadId)
+              .pipe(Effect.orElseSucceed(() => null)));
           const messageRefusal = runStartRefusal(
             context,
             // A missing thread is refused by messageRun; until then, fail closed.

@@ -5,12 +5,15 @@ import {
   ProjectId,
   ProviderInstanceId,
   RunId,
+  RuntimeRequestId,
   ThreadId,
 } from "@t3tools/contracts";
 import { TaskAgentRunId } from "@t3tools/tasks-contracts/v1";
 import * as Effect from "effect/Effect";
+import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as TestClock from "effect/testing/TestClock";
 
 import {
   PeerForwarding,
@@ -40,6 +43,8 @@ interface Call {
 
 interface Box {
   readonly linked?: boolean;
+  /** Why the link to it does not work, as the link itself knows it. */
+  readonly linkProblem?: "expired" | "unknown_link";
   /** The Git remote of the project here; null for a folder without one. */
   readonly remote?: string | null;
   readonly projects?: ReadonlyArray<{ readonly title: string; readonly key?: string }>;
@@ -97,7 +102,12 @@ const withBox = <A, E>(
     },
     waitForThread: () => options.wait ?? Effect.never,
     readThread: (_scope: unknown, _environmentId: string, input: Record<string, unknown>) =>
-      Effect.succeed(options.read?.(input) ?? { items: [] }),
+      Effect.succeed({
+        thread: { pendingRequestCount: 0 },
+        recentRuns: [],
+        items: [],
+        ...options.read?.(input),
+      }),
   };
   const remoteKey = options.remote === undefined ? repository : options.remote;
   return Effect.gen(function* () {
@@ -113,6 +123,10 @@ const withBox = <A, E>(
                 Effect.succeed(
                   options.linked === false ? Option.none() : Option.some({ label: "Box" }),
                 ),
+              resolve: () =>
+                options.linkProblem === undefined
+                  ? Effect.succeed({})
+                  : Effect.fail({ reason: options.linkProblem }),
             } as never),
             Layer.succeed(ProviderRegistry, {
               getProviders: Effect.succeed([
@@ -148,6 +162,7 @@ const launch = (
     modelSelection: { instanceId: claude, model: "claude-haiku-5-5" },
     modes: { runtimeMode: "auto-accept-edits", interactionMode: "default" },
     message,
+    sending: Effect.void,
   });
 
 it.effect("a run starts in the matching project with the worker's model and modes", () =>
@@ -261,17 +276,93 @@ const away = new OrchestratorMcpFailure({
   message: "Box did not answer.",
 });
 
-it.effect("a computer that does not answer is worth asking again; a revoked link is not", () =>
-  Effect.gen(function* () {
-    const failing = (failure: OrchestratorMcpFailure) =>
-      withBox({ wait: Effect.fail(failure) }, (remote) => Effect.flip(remote.wait(target, [])));
-    assert.isFalse((yield* failing(away)).final);
-    assert.isTrue(
-      (yield* failing(
-        new OrchestratorMcpFailure({ code: "capability_denied", message: "Revoked." }),
-      )).final,
-    );
-  }),
+const denied = new OrchestratorMcpFailure({ code: "capability_denied", message: "Refused." });
+const gone = new OrchestratorMcpFailure({ code: "thread_not_found", message: "Not found." });
+it.effect.each([
+  { name: "a computer that does not answer", failure: away, final: false },
+  { name: "an expired link", failure: denied, linkProblem: "expired", final: false },
+  { name: "a link revoked there", failure: denied, final: true },
+  { name: "a link removed here", failure: denied, linkProblem: "unknown_link", final: true },
+  { name: "a chat that is gone", failure: gone, final: true },
+] as const)("$name ends a run for good: $final", ({ failure, final, ...link }) =>
+  withBox({ wait: Effect.fail(failure), ...link }, (remote) =>
+    Effect.gen(function* () {
+      assert.strictEqual((yield* Effect.flip(remote.wait(target, []))).final, final);
+    }),
+  ),
+);
+
+it.effect("a computer that falls asleep during a call counts as away", () =>
+  withBox({}, (remote) =>
+    Effect.gen(function* () {
+      const waiting = yield* Effect.forkChild(Effect.flip(remote.wait(target, [])));
+      yield* TestClock.adjust("1 minute");
+      assert.include(yield* Fiber.join(waiting), { final: false, answered: false });
+    }),
+  ),
+);
+
+const question = RuntimeRequestId.make("question-1");
+it.effect.each([
+  { name: "nothing", pending: 0, waited: {}, known: [], expected: null },
+  { name: "an approval", pending: 1, waited: {}, known: [], expected: "approval" },
+  {
+    name: "a new question",
+    pending: 1,
+    waited: { timedOut: false, pendingQuestionRequestIds: [question] },
+    known: [],
+    expected: "answer",
+  },
+  {
+    name: "a question already seen",
+    pending: 1,
+    waited: {},
+    known: [question],
+    expected: "answer",
+  },
+] as const)("a working chat there waits for $name", ({ pending, waited, known, expected }) =>
+  withBox(
+    {
+      wait: Effect.succeed({ runId: "turn-1", status: "running", timedOut: true, ...waited }),
+      read: () => ({ thread: { pendingRequestCount: pending } }),
+    },
+    (remote) =>
+      Effect.gen(function* () {
+        assert.include(yield* remote.wait(target, known), {
+          type: "working",
+          waitingFor: expected,
+        });
+      }),
+  ),
+);
+
+it.effect("the transcript pages back from the newest item, oldest first", () =>
+  withBox(
+    {
+      read: ({ beforePosition, limit }) => {
+        const end = (beforePosition as number | undefined) ?? 250;
+        const start = Math.max(0, end - (limit as number));
+        return {
+          recentRuns: [{ status: "failed" }],
+          items: Array.from({ length: end - start }, (_, index) => ({ position: start + index })),
+          earlierPosition: start === 0 ? null : start,
+        };
+      },
+    },
+    (remote) =>
+      Effect.gen(function* () {
+        const { items, olderItemsOmitted, failed } = yield* remote.transcript(target, {
+          limit: 150,
+          messagesOnly: false,
+        });
+        assert.deepStrictEqual(
+          items.map(({ position }) => position),
+          Array.from({ length: 150 }, (_, index) => 100 + index),
+        );
+        assert.isTrue(olderItemsOmitted);
+        assert.isTrue(failed);
+      }),
+  ),
 );
 
 it.effect("the final answer is the run that settled the delegated work, read whole", () =>
