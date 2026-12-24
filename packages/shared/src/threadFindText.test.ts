@@ -352,8 +352,9 @@ it("matches plain-text paragraph and line-break splitting across user and assist
   ).toEqual(["First", "Second", "Item"]);
 });
 
+// UpComputer: assistant replies keep their line breaks, so they index like user messages below.
 it.each([
-  ["Read `x` then\n`y_z` too", ["Read x then", " y_z too"], ["Read x then y_z too"]],
+  ["Read `x` then\n`y_z` too", ["Read x then", " y_z too"], ["Read x then", " y_z too"]],
   ["Use `a``b` here", ["Use a``b here"], ["Use a``b here"]],
   ["`a`_b_`c`", ["abc"], ["abc"]],
 ])("renders identifiers and code spans in %j as chat shows them", (text, user, assistant) => {
@@ -367,7 +368,7 @@ it.each([
   [
     "[info] build [ok]\n[warn] slow",
     ["[info] build [ok]", " [warn] slow"],
-    ["[info] build [ok] [warn] slow"],
+    ["[info] build [ok]", " [warn] slow"],
   ],
   ["See [docs](x) now", ["See docs now"], ["See docs now"]],
   ["See [docs] now\n\n[docs]: x", ["See docs now"], ["See docs now"]],
@@ -383,7 +384,7 @@ it.each([
 );
 
 it.each([
-  ["+12 ms\n-3 ms", ["+12 ms", " -3 ms"], ["+12 ms -3 ms"]],
+  ["+12 ms\n-3 ms", ["+12 ms", " -3 ms"], ["+12 ms", " -3 ms"]],
   ["- 1 item\n+ 2 item", ["1 item", "2 item"], ["1 item", "2 item"]],
   ["-1\n---", ["-1"], ["-1"]],
   ["Total\n-\n5", ["Total", "5"], ["Total", "5"]],
@@ -401,7 +402,7 @@ it.each([
   [
     "err: a -> b\nwarn: c | d && e",
     ["err: a -> b", " warn: c | d && e"],
-    ["err: a -> b warn: c | d && e"],
+    ["err: a -> b", " warn: c | d && e"],
   ],
   ["a|b\n-|-\n1|2", ["a", "b", "1", "2"], ["a", "b", "1", "2"]],
   ["a | b\n| --- | --- |\n| 1 | 2 |", ["a", "b", "1", "2"], ["a", "b", "1", "2"]],

@@ -23,10 +23,7 @@ describe("T3 orchestration provider instructions", () => {
       "make new top-level threads, only when the user asks",
     );
     assert.include(T3_CODE_ORCHESTRATION_INSTRUCTIONS, "never mean one");
-    assert.include(
-      T3_CODE_ORCHESTRATION_INSTRUCTIONS,
-      "Every new delegate review or re-check is a new",
-    );
+    assert.include(T3_CODE_ORCHESTRATION_INSTRUCTIONS, "Reviews and re-checks: a new");
   });
 
   it("asks for the provider catalog only to delegate or to report it missing", () => {

@@ -1236,7 +1236,7 @@ describe("buildThreadFeed", () => {
     expect(workEntryRowLabel(running.workEntry)).toBe("Retrying (attempt 2)");
     expect(workEntryRowLabel(running.workEntry, true)).toBe(`${message} Retrying in 3600s.`);
     const recovered = activityFor("completed");
-    expect(workEntryRowLabel(recovered.workEntry)).toBe("Provider recovered (2 retries)");
+    expect(workEntryRowLabel(recovered.workEntry)).toBe("Recovered after retrying (attempt 2)");
   });
 
   it("names the fold that hides a progress message, with or without a run", () => {
