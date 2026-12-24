@@ -1,5 +1,5 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import { NavigationContext } from "@react-navigation/native";
+import { NavigationContext, StackActions } from "@react-navigation/native";
 import { useGT } from "gt-react-native";
 import type { MenuAction } from "@react-native-menu/menu";
 import { use, useLayoutEffect, useState, type ReactNode } from "react";
@@ -169,6 +169,12 @@ export function ThreadSidePanel(props: {
         // A task or an artifact opens as a tab of its own; one that has a tab gets that tab.
         // From its list it goes after that list's tab.
         open: (name, params) => {
+          if (name === "Task" && !inChatLayer) {
+            // Its own page over the chat, which its quotes go back to.
+            const task = { ...(params as SidePanelTask), chat: threadKey };
+            leave(() => navigation.dispatch(StackActions.push("Task", task)));
+            return true;
+          }
           if (!inChatLayer || (name !== "Task" && name !== "Artifact")) return false;
           update((state) =>
             name === "Task"
@@ -204,7 +210,7 @@ export function ThreadSidePanel(props: {
                     }}
                   >
                     <PaneInsets insets={paneInsets(tab.id)}>
-                      <TaskRouteScreen route={{ params: tab.task }} />
+                      <TaskRouteScreen route={{ params: { ...tab.task, chat: threadKey } }} />
                     </PaneInsets>
                   </TaskTabContext>
                 ) : tab.artifact ? (

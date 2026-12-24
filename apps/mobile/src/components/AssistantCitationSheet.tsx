@@ -4,10 +4,12 @@ import {
   isTaskOutputCitation,
 } from "@t3tools/contracts/assistantCitations";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
+import { isTaskTitleCitation } from "@t3tools/shared/taskTitleCitation";
 import { useState } from "react";
 import { T, useGT } from "gt-react-native";
 import { Platform, ScrollView, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useOpenTask } from "../features/tasks/openTask";
 import { useOpenLinkedThread } from "../features/threads/useOpenLinkedThread";
 import { requestThreadMessageJump } from "../features/threads/threadMessageJump";
 import { copyTextWithHaptic } from "../lib/copyTextWithHaptic";
@@ -44,6 +46,7 @@ export function AssistantCitationSheet(props: {
 }) {
   const gt = useGT();
   const openLinkedThread = useOpenLinkedThread();
+  const openTask = useOpenTask();
   const insets = useSafeAreaInsets();
   const citation = props.citation;
   const [comment, setComment] = useState(citation.comment ?? "");
@@ -75,11 +78,18 @@ export function AssistantCitationSheet(props: {
       >
         <View className="flex-row gap-3 rounded-2xl bg-grouped-card p-4">
           <View className="w-1 rounded-full bg-primary" />
-          <Text selectable textRole="body" className="min-w-0 flex-1 text-foreground-muted">
-            {contextBefore(citation.prefix)}
-            <Text className="font-t3-medium text-foreground">{citation.text}</Text>
-            {contextAfter(citation.suffix)}
-          </Text>
+          <View className="min-w-0 flex-1 gap-1">
+            {isTaskOutputCitation(citation) && !isTaskTitleCitation(citation) ? (
+              <Text numberOfLines={2} className="text-sm font-t3-medium text-foreground-muted">
+                {gt`Task: ${{ title: citation.taskTitle }}`}
+              </Text>
+            ) : null}
+            <Text selectable textRole="body" className="text-foreground-muted">
+              {contextBefore(citation.prefix)}
+              <Text className="font-t3-medium text-foreground">{citation.text}</Text>
+              {contextAfter(citation.suffix)}
+            </Text>
+          </View>
         </View>
         {props.onCommentChange ? (
           <ListSection title={gt({ context: "noun" })`Comment`}>
@@ -110,7 +120,21 @@ export function AssistantCitationSheet(props: {
           </ListSection>
         ) : null}
         <ListSection>
-          {isTaskOutputCitation(citation) ? null : (
+          {isTaskOutputCitation(citation) ? (
+            <ListActionRow
+              icon="arrow.up.right"
+              label={gt`Open task`}
+              onPress={() => {
+                if (commentTooLong) return;
+                close();
+                openTask({
+                  environmentId: citation.environmentId,
+                  taskId: citation.taskId,
+                  title: citation.taskTitle,
+                });
+              }}
+            />
+          ) : (
             <ListActionRow
               icon="arrow.up.right"
               label={gt`Go to message`}

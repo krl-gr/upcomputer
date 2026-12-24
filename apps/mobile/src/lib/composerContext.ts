@@ -8,7 +8,6 @@ import { filePreviewKind } from "@t3tools/shared/filePreview";
 import { videoMimeType } from "@t3tools/shared/video";
 import { type M, mSource, msg } from "gt-react-native";
 import {
-  assistantCitationLabel,
   collectAssistantCitations,
   expandAssistantCitationsForProvider,
 } from "@t3tools/shared/assistantCitations";
@@ -36,6 +35,7 @@ import {
   type ComposerInlineToken,
 } from "@t3tools/shared/composerInlineTokens";
 import { markdownMathRanges } from "@t3tools/shared/markdownMath";
+import { citationChipLabel } from "./citationChipLabel";
 
 export { reidentifyComposerContext } from "@t3tools/shared/composerContextReferences";
 
@@ -196,7 +196,7 @@ export function composerContextEditorTokens(
     })),
     ...citations.map((ref) => ({
       type: "citation" as const,
-      value: assistantCitationLabel(ref.citation),
+      value: citationChipLabel(ref.citation),
       ...ref,
     })),
     ...secrets.map((ref) => ({

@@ -6,6 +6,7 @@ import {
 import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { taskQuoteTarget } from "@t3tools/tasks-client/taskQuoteTarget";
 import { useGT } from "gt-react";
 import { QuoteIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -29,7 +30,7 @@ import {
 } from "../../../../apps/web/src/lib/assistantTextSelection.ts";
 import { useOmittedThreadShell } from "./useOmittedThreadShell.ts";
 import { TaskFileWindow, type TaskFileWindowProps } from "./TaskFileWindow.tsx";
-import { promptQuotesPassage, taskQuoteTarget } from "./taskQuoteTarget.ts";
+import { promptQuotesPassage } from "./promptQuotesPassage.ts";
 
 /** The comment a block's quote button replies with: approving that point in one click. */
 const BLOCK_REPLY_COMMENT = "ok";

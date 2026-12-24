@@ -1,6 +1,8 @@
 import {
   ASSISTANT_CITATION_MAX_TEXT_LENGTH,
   ASSISTANT_CITATION_TASK_TITLE_LENGTH,
+  type AssistantCitation,
+  isTaskOutputCitation,
   TaskOutputCitation,
 } from "@t3tools/contracts/assistantCitations";
 import * as Option from "effect/Option";
@@ -36,5 +38,17 @@ export function taskTitleCitation(task: {
       prefix: "",
       suffix: "",
     }),
+  );
+}
+
+const flat = (text: string) => text.replace(/\s+/g, " ");
+
+/** Whether a citation quotes a whole task by its title, not a passage of its output. */
+export function isTaskTitleCitation(citation: AssistantCitation): boolean {
+  return (
+    isTaskOutputCitation(citation) &&
+    citation.prefix === "" &&
+    citation.suffix === "" &&
+    flat(citation.text) === flat(citation.taskTitle)
   );
 }
