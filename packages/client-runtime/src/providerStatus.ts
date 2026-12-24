@@ -66,7 +66,7 @@ export function getProviderSummary(provider: ServerProvider | undefined, resolve
       headline: resolve(msg({ context: "provider status" })`Disabled`),
       detail:
         message ??
-        resolve(msg("This provider is installed but disabled for new sessions in T3 Code.")),
+        resolve(msg("This provider is installed but disabled for new sessions in Up.computer.")),
     };
   }
   // Up.computer: the placeholder before the first check says nothing about the provider yet.

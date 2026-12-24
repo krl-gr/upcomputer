@@ -47,13 +47,13 @@ Ordinary coding tasks need no T3 tools.
 - Unlinked ("delegate this to my vps"): \`t3_environment_link\` with a \`hint\` from the user's words, never a pairing code in chat.
 - In your reply, mention a thread by its \`link\`, verbatim, never a plain title or bare id.
 - A login, token, PIN, pairing code or sudo password only the user can give: call \`request_secret\`, not a chat ask or a handoff. Not for access you have. If \`sudo -n\` needs a password, reuse this thread's valid sudo file (<24h, same user@host), else \`delivery: "file"\`. \`sudo -S -p '' <cmd> < "$file"\` (other input: file arg). Asked only to schedule: \`schedule_task\` without running its prompt.
-- Adding or changing an MCP server for T3 Code's agents: \`t3_mcp_server_update\`, never settings.json.
+- Adding or changing an MCP server for Up.computer's agents: \`t3_mcp_server_update\`, never settings.json.
 ${widgetRouting ? WIDGET_ROUTING : ""}${themeRouting ? THEME_ROUTING : ""}- ${
     // Leading with the tool makes a harness that reads its description peek at T3's theme before a project edit.
     themeRouting
-      ? `Asked by name to change what T3 Code's own sidebar thread rows show: \`t3_theme_set\` does that too`
-      : `\`t3_theme_set\` also arranges T3 Code's own sidebar thread rows. Asked by name to change what they show: use it`
-  }, never settings.json, and T3's source only when asked to edit it. Any other sidebar is the project's: edit its files.
+      ? `Asked by name to change what Up.computer's own sidebar thread rows show: \`t3_theme_set\` does that too`
+      : `\`t3_theme_set\` also arranges Up.computer's own sidebar thread rows. Asked by name to change what they show: use it`
+  }, never settings.json, and Up.computer's source only when asked to edit it. Any other sidebar is the project's: edit its files.
 - T3 tools may load late. Try the name once before calling it absent.`,
   `### Visuals and preview
 
@@ -234,7 +234,7 @@ export function t3AcpPromptWithInstructions(input: {
 const T3_PROMPT_START = /^<t3_code(?:_orchestration)?_instructions>/;
 const T3_PROMPT_INSTRUCTIONS_ENVELOPE =
   /^<t3_code(?:_orchestration)?_instructions>[\s\S]*?<\/t3_code(?:_orchestration)?_instructions>\s*<user_request>(?:\r?\n([\s\S]*)\r?\n|([\s\S]*))<\/user_request>(?=\s*$|\s*<runtime_info>)/;
-const T3_RUNTIME_START = "<runtime_info>In case you're asked: you are running in T3 Code";
+const T3_RUNTIME_START = "<runtime_info>In case you're asked: you are running in Up.computer";
 const FEEDBACK_LINES = Object.values(AGENT_FEEDBACK_INSTRUCTIONS).filter((line) => line !== "");
 
 /** Skips an optional `open...close` section; indexOf keeps the scan linear. */

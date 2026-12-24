@@ -95,7 +95,7 @@ const LONG_MIGRATION_HINT =
 function startupPage(migration: DatabaseMigrationProgress | null): string {
   const content = migration
     ? `<h1>Finishing update</h1><div class="track"><div style="width:${((migration.current - 1) / migration.total) * 100}%"></div></div><p>Step ${migration.current} of ${migration.total}</p><p class="hint${migration.long ? "" : " off"}">${LONG_MIGRATION_HINT}</p>`
-    : "<h1>Starting T3 Code…</h1><p>The app opens when startup finishes.</p>";
+    : "<h1>Starting Up.computer…</h1><p>The app opens when startup finishes.</p>";
   return startupTemplate.replace("__content__", () => content);
 }
 

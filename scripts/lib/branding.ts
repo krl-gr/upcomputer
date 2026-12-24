@@ -220,6 +220,8 @@ const DOC_RULES: ReadonlyArray<CopyRule> = [
     replacement: "Up.computer",
   },
   { pattern: /\bapp\.t3\.codes\b/g, replacement: "app.up.computer" },
+  // The home folder on Windows.
+  { pattern: /(?<=\$HOME|%USERPROFILE%)\\\.t3(?![\w-])/g, replacement: "\\.upcomputer" },
   { pattern: /`t3(?=[ `])/g, replacement: "`up" },
   { pattern: /\$\(t3 /g, replacement: "$(up " },
   { pattern: /\bnpx t3(?= )/g, replacement: "up" },
@@ -686,8 +688,8 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
   { path: "scripts/lib/public-config.ts", requires: ["applyUpcomputerEnvAliases("] },
   // Links that send users to a repository: stars, issues and help must reach ours.
   {
-    path: "apps/web/src/components/GitHubStarPrompt.tsx",
-    requires: ['REPOSITORY = "krl-gr/upcomputer"'],
+    path: "packages/client-runtime/src/githubStarPrompt.ts",
+    requires: ["GITHUB_STAR_PROMPT_REPOSITORY = UPCOMPUTER_UPDATE_REPOSITORY"],
     forbids: ["pingdotgg/t3code"],
   },
   {

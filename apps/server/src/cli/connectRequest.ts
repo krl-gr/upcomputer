@@ -87,7 +87,7 @@ const ensureBackgroundServer = Effect.fn("cli.connect.request_service")(function
       readPersistedServerRuntimeState(serverRuntimeStatePath).pipe(
         Effect.map((record) =>
           Option.isSome(record) && isServerOwnershipHeld(serverRuntimeStatePath)
-            ? "T3 Code is running here. Keep it running so it can link after approval."
+            ? "Up.computer is running here. Keep it running so it can link after approval."
             : `Start \`${serveCommand}\` to finish linking.`,
         ),
         Effect.map((nextStep) => `Background service not ready: ${error.message} ${nextStep}`),

@@ -27,7 +27,7 @@ Credentials stay in the agent's own store; changing a shared login stops running
 
 - **Models & options**: Reported automatically by the agent in the model picker. Add unlisted model IDs under **Custom models**.
 - **Commands & skills**: Agent slash commands appear under **Provider** in `/`; `$`-prefixed commands appear in the `$` skill menu.
-- **Native sessions**: When supported by the agent, expand its provider card, choose a project, and select **List sessions** to import existing sessions into T3 Code threads. On mobile, open the agent in **Settings → Providers** and tap **Native sessions**.
+- **Native sessions**: When supported by the agent, expand its provider card, choose a project, and select **List sessions** to import existing sessions into Up.computer threads. On mobile, open the agent in **Settings → Providers** and tap **Native sessions**.
 - **Text generation**: Select an ACP model in **Settings → Threads → Text generation model** to generate titles, commit messages, and PR descriptions.
 
 ## Permissions and terminals
@@ -42,7 +42,7 @@ File reads and searches never wait for approval. Devin runs commands in Up.compu
 
 ## Token usage
 
-T3 Code records per-turn token usage from any ACP agent that returns standard `PromptResponse.usage` counters (leaving turns as unavailable when an agent omits `usage`). Older agents that report cumulative session totals instead of per-turn counters can inflate recorded turn totals until fixed upstream.
+Up.computer records per-turn token usage from any ACP agent that returns standard `PromptResponse.usage` counters (leaving turns as unavailable when an agent omits `usage`). Older agents that report cumulative session totals instead of per-turn counters can inflate recorded turn totals until fixed upstream.
 
 ## Checkpoints
 

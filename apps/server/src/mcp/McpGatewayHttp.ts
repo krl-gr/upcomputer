@@ -257,7 +257,7 @@ const makeHandler = Effect.gen(function* () {
         return refuse(
           401,
           "mcp_sign_in_required",
-          `Sign in to ${name} in T3 Code, then try again.`,
+          `Sign in to ${name} in Up.computer, then try again.`,
         );
       }),
     ).pipe(Effect.map((result) => result?.value ?? revokedResponse));

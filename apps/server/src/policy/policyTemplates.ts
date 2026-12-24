@@ -140,7 +140,7 @@ const policies = (): ReadonlyArray<Policy> => [
   {
     id: "McpGateway",
     title: "Allow the MCP gateway",
-    help: "Disabled stops T3 Code from signing in to MCP servers and from starting its command servers on demand in Claude sessions. Agents sign in and start servers themselves.",
+    help: "Disabled stops Up.computer from signing in to MCP servers and from starting its command servers on demand in Claude sessions. Agents sign in and start servers themselves.",
     toggle: "McpGateway",
   },
   {

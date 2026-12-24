@@ -666,11 +666,11 @@ export function pullRequestWatchEndMessage(input: {
 
 function watchText(number: number, url: string, lines: readonly string[], exhausted = false) {
   return [
-    `Update on pull request #${number} (${url}), which T3 Code is watching for you:`,
+    `Update on pull request #${number} (${url}), which Up.computer is watching for you:`,
     ...lines,
     "",
     exhausted
-      ? `T3 Code stopped watching after ${PULL_REQUEST_WATCH_WAKE_LIMIT} comment-only updates in a row. Call watch_pull_request to watch it again.`
+      ? `Up.computer stopped watching after ${PULL_REQUEST_WATCH_WAKE_LIMIT} comment-only updates in a row. Call watch_pull_request to watch it again.`
       : WATCHING_CLOSING,
   ].join("\n");
 }

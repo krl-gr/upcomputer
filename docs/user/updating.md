@@ -4,7 +4,7 @@ Up.computer clients and servers can run on different machines and must share a c
 
 ## Update everything at once
 
-On a machine that is always on (up about 22 hours a day for two of the last three days), the desktop app and the T3 Code background service download updates for their current track in advance. On other machines, such as laptops and new installs, updates download when you choose to update. Preparing an update leaves the app and server running. Choose when to install it, since restarting can interrupt work. Nightly builds can download several times a day. The desktop app also waits for you when Windows or NetworkManager marks the connection as metered.
+On a machine that is always on (up about 22 hours a day for two of the last three days), the desktop app and the Up.computer background service download updates for their current track in advance. On other machines, such as laptops and new installs, updates download when you choose to update. Preparing an update leaves the app and server running. Choose when to install it, since restarting can interrupt work. Nightly builds can download several times a day. The desktop app also waits for you when Windows or NetworkManager marks the connection as metered.
 
 Choose **Update everything** under Updates in the sidebar's bell (web or desktop) to update outdated providers, behind servers, and the desktop app in one step.
 
@@ -69,11 +69,11 @@ Turn on **Automatically update provider CLIs** (**Automatic updates** on mobile)
 
 ### Update refused: old service launcher
 
-An app update replaces the server process, but an older background service launcher keeps running until the service restarts. Launchers from before `0.1.17-nightly.20261217.6373` (or launchers whose version cannot be verified) can damage the database if an update rolls back, so T3 Code refuses the remote update and leaves everything running unchanged.
+An app update replaces the server process, but an older background service launcher keeps running until the service restarts. Launchers from before `0.1.17-nightly.20261217.6373` (or launchers whose version cannot be verified) can damage the database if an update rolls back, so Up.computer refuses the remote update and leaves everything running unchanged.
 
-#### If the error gives a `t3 service restart` command
+#### If the error gives a `up service restart` command
 
-Your service definition already points to a safe launcher, and only the old launcher process is still running. Run the `t3 service restart` command from the error on the server machine (keeping its `--base-dir` flag if shown), wait for the server to reconnect, and update from the app again. You do not need the manual steps below.
+Your service definition already points to a safe launcher, and only the old launcher process is still running. Run the `up service restart` command from the error on the server machine (keeping its `--base-dir` flag if shown), wait for the server to reconnect, and update from the app again. You do not need the manual steps below.
 
 #### Manual update on the server
 
@@ -81,18 +81,18 @@ Use these steps when a restart is not enough or the running launcher could not b
 
 > **Warning:** This manual update path makes **no automatic database backup**. Do not skip the backup step below.
 
-First, identify the T3 home directory (`<T3 home>`) and database path for the service:
+First, identify the Up.computer home directory (`<Up.computer home>`) and database path for the service:
 
-- The default T3 home is `~/.t3` on Linux/macOS and `%USERPROFILE%\.t3` on Windows (`$HOME\.t3` in PowerShell).
-- If the service uses a custom home, run `t3 service status` or inspect the installed service definition:
+- The default Up.computer home is `~/.upcomputer` on Linux/macOS and `%USERPROFILE%\.upcomputer` on Windows (`$HOME\.upcomputer` in PowerShell).
+- If the service uses a custom home, run `up service status` or inspect the installed service definition:
   - **Linux**: Check `T3CODE_HOME` in `systemctl --user cat t3code.service` (`~/.config/systemd/user/t3code.service`).
   - **macOS**: Check `T3CODE_HOME` in `~/Library/LaunchAgents/com.t3tools.t3code.service.plist`.
   - **Windows**: Check the `--base-dir` argument in the `t3code-<domain>-<user>` task's action in Task Scheduler.
-- The database is `<T3 home>/userdata/statev2.sqlite` (versions before `0.1.0` use `state.sqlite`).
+- The database is `<Up.computer home>/userdata/statev2.sqlite` (versions before `0.1.0` use `state.sqlite`).
 
 Then follow these steps in order:
 
-1. **Disconnect all T3 Code SSH environments for this home** on every desktop before stopping the service. Keep them disconnected on every desktop until recovery is complete, so a desktop SSH environment does not reconnect and start another server against the same database while the service is stopped. Regular SSH terminals can stay open.
+1. **Disconnect all Up.computer SSH environments for this home** on every desktop before stopping the service. Keep them disconnected on every desktop until recovery is complete, so a desktop SSH environment does not reconnect and start another server against the same database while the service is stopped. Regular SSH terminals can stay open.
 2. **Stop the running service** while keeping its service definition installed:
    - If you started `__service-launcher` in the foreground, press `Ctrl-C` in its terminal.
    - **Linux**: Run `systemctl --user stop t3code.service`. Keep the unit installed.
@@ -103,24 +103,24 @@ Then follow these steps in order:
    - **macOS**: Confirm `launchctl print gui/$(id -u)/com.t3tools.t3code.service` reports that the service could not be found (plain `bootout` can return before shutdown finishes).
    - **Windows**: Confirm the task shows Ready/Disabled in Task Scheduler and no `t3.exe` process for this home is still running.
 4. **Copy the database with its `-wal` and `-shm` files** (this path makes no automatic backup):
-   - **Linux / macOS** (replace `~/.t3` with your `<T3 home>` and `statev2.sqlite` with `state.sqlite` if pre-0.1.0):
+   - **Linux / macOS** (replace `~/.upcomputer` with your `<Up.computer home>` and `statev2.sqlite` with `state.sqlite` if pre-0.1.0):
      ```sh
-     mkdir -m 700 ~/t3-backup && cp ~/.t3/userdata/statev2.sqlite* ~/t3-backup/
+     mkdir -m 700 ~/t3-backup && cp ~/.upcomputer/userdata/statev2.sqlite* ~/t3-backup/
      ```
-   - **Windows (PowerShell)** (replace `$HOME\.t3` with your `<T3 home>` and `statev2.sqlite` with `state.sqlite` if pre-0.1.0):
+   - **Windows (PowerShell)** (replace `$HOME\.upcomputer` with your `<Up.computer home>` and `statev2.sqlite` with `state.sqlite` if pre-0.1.0):
      ```powershell
-     New-Item -ItemType Directory "$HOME\t3-backup" -ErrorAction Stop | Out-Null
-     Copy-Item "$HOME\.t3\userdata\statev2.sqlite*" "$HOME\t3-backup\" -ErrorAction Stop
+     New-Item -ItemType Directory "$HOME\upcomputer-backup" -ErrorAction Stop | Out-Null
+     Copy-Item "$HOME\.upcomputer\userdata\statev2.sqlite*" "$HOME\upcomputer-backup\" -ErrorAction Stop
      ```
    Use a new backup directory name if `t3-backup` already exists so you never overwrite an earlier backup or mix `-wal` files from different runs. Verify that the main database file and any `-wal` and `-shm` files beside it were copied.
-5. **Run the update in a fresh terminal outside T3 Code** (a fresh PowerShell window on Windows):
+5. **Run the update in a fresh terminal outside Up.computer** (a fresh PowerShell window on Windows):
    - **Linux / macOS**:
      ```sh
-     t3 update --yes --base-dir ~/.t3
+     up update --yes --base-dir ~/.upcomputer
      ```
    - **Windows (PowerShell)**:
      ```powershell
-     t3 update --yes --base-dir "$HOME\.t3"
+     up update --yes --base-dir "$HOME\.upcomputer"
      ```
-   Replace `~/.t3` / `$HOME\.t3` with your `<T3 home>` so an outside shell's `T3CODE_HOME` cannot redirect the update. Pass `--channel nightly` if this host tracks Nightly, or pass an exact release (`t3 update <version> --yes --base-dir <T3 home>`).
-6. **Check and repair the service**: With the updated `t3` CLI and the same `--base-dir`, check `t3 service status --base-dir <T3 home>`. If the service is stopped, disabled, or missing (including on Windows after disabling the Task Scheduler task), run `t3 service install --base-dir <T3 home>`. Once the service is running again, you can reconnect the T3 Code SSH environments from step 1.
+   Replace `~/.upcomputer` / `$HOME\.upcomputer` with your `<Up.computer home>` so an outside shell's `T3CODE_HOME` cannot redirect the update. Pass `--channel nightly` if this host tracks Nightly, or pass an exact release (`up update <version> --yes --base-dir <Up.computer home>`).
+6. **Check and repair the service**: With the updated `up` CLI and the same `--base-dir`, check `up service status --base-dir <Up.computer home>`. If the service is stopped, disabled, or missing (including on Windows after disabling the Task Scheduler task), run `up service install --base-dir <Up.computer home>`. Once the service is running again, you can reconnect the Up.computer SSH environments from step 1.

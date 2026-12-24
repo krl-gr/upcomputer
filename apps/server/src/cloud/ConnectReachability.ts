@@ -163,7 +163,7 @@ export function classifyReachability(
     return fail(
       "connector_not_ready",
       `cloudflared can reach Cloudflare's tunnel port (${TUNNEL_EDGE_PORT}), but has not connected for over 3 minutes.`,
-      "Check relay-client.ndjson in T3 Code's logs folder. If it shows no error, check any antivirus or proxy that inspects TLS.",
+      "Check relay-client.ndjson in Up.computer's logs folder. If it shows no error, check any antivirus or proxy that inspects TLS.",
       "Cloudflare may be rejecting the tunnel, or this machine may be stuck verifying Cloudflare's certificate.",
     );
   }

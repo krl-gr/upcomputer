@@ -69,7 +69,7 @@ function HostRequestDetails({ request }: { readonly request: RelayHostRequest })
     <>
       <p>
         <T>
-          Reported: <Var>{platform}</Var> <Var>{arch}</Var>, T3 Code{" "}
+          Reported: <Var>{platform}</Var> <Var>{arch}</Var>, Up.computer{" "}
           <Var>{request.reported.version}</Var>
         </T>
       </p>
@@ -102,9 +102,9 @@ function HostRequestWatcher({ accountId }: { readonly accountId: string }) {
   const requestId = toast?.requestId;
   const onReview = useEffectEvent(() => review(toast));
   const onDismiss = useEffectEvent(mute);
-  const title = gt`Add machine to T3 Connect?`;
+  const title = gt`Add machine to UpComputer Connect?`;
   const reviewLabel = gt({
-    context: "verb, review a machine's request to join T3 Connect",
+    context: "verb, review a machine's request to join UpComputer Connect",
   })`Review`;
   const nameLabel = gt`Reported name`;
 

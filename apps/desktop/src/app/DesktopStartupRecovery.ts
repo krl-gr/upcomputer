@@ -129,7 +129,7 @@ function buildStartupRecoveryHtml(input: {
       : m(
           msg`Version ${{ version: input.appVersion }}. Up.computer tries again in the background. Logs: ${{ logDir: input.logDir }}`,
         );
-  const title = escapeHtml(m(msg("T3 Code could not start")));
+  const title = escapeHtml(m(msg("Up.computer could not start")));
   return renderHtml(recoveryTemplate, {
     title,
     reason: escapeHtml(input.failure.reason),

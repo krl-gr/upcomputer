@@ -222,7 +222,7 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
         title: awaitingApproval
           ? gt`${{ environment: activeEnvironmentUnavailableState.label }} is waiting to approve this device`
           : signInMissing
-            ? gt`T3 Connect sign-in did not load`
+            ? gt`UpComputer Connect sign-in did not load`
             : environmentReconnecting
               ? gt`${{ environment: activeEnvironmentUnavailableState.label }} is reconnecting`
               : gt`${{ environment: activeEnvironmentUnavailableState.label }} is offline`,

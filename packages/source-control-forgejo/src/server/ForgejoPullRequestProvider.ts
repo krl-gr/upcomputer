@@ -437,7 +437,7 @@ export const make = Effect.gen(function* () {
           "ready",
           patched
             ? "Forgejo still marks this pull request as a draft after removing the WIP prefix. Edit the pull request title to remove any remaining server WIP prefix."
-            : "Forgejo marks this pull request as a draft with a prefix T3 Code does not recognize. Edit the pull request title to remove the server's WIP prefix.",
+            : "Forgejo marks this pull request as a draft with a prefix Up.computer does not recognize. Edit the pull request title to remove the server's WIP prefix.",
         );
       }
       if (title.trim() === "") {

@@ -9443,7 +9443,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               yield* emitSystemNotice(
                 context,
                 `codex-program-replaced:${payload.turn.id}`,
-                "Codex was updated outside T3 Code",
+                "Codex was updated outside Up.computer",
                 "Send another message if a tool failed. Codex was updated.",
                 "warning",
               );

@@ -625,7 +625,7 @@ export function serverUpdateFailureText(
 
 const MORE_INFO_TRAILER_RE = /\s+More info:\s+(https:\/\/\S+)\s*$/;
 const T3_DOCS_ORIGIN = "https://github.com";
-const T3_DOCS_PATH_PREFIX = "/pingdotgg/t3code/blob/main/docs/";
+const T3_DOCS_PATH_PREFIX = "/krl-gr/upcomputer/blob/main/docs/";
 
 export interface MoreInfoLinkParts {
   readonly text: string;

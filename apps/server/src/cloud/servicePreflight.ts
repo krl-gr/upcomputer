@@ -66,7 +66,7 @@ export type ServicePreflightResult =
     };
 
 /** What a trial risks under a launcher that may have a fixed deadline. Absent for a local
-    `t3 update` and under a launcher that says it waits for migrations. */
+    `up update` and under a launcher that says it waits for migrations. */
 export interface ServicePreflightTrial {
   /** Updates the same T3 home from a shell on the host. */
   readonly updateCommand: string;
@@ -138,7 +138,7 @@ export function runServicePreflight(input: {
       reason: [
         running === null
           ? "Could not verify that the running service launcher can update safely."
-          : `The running t3@${running} service launcher cannot update safely.`,
+          : `The running Up.computer ${running} service launcher cannot update safely.`,
         "Update manually on the server; nothing was changed.",
         moreInfo,
       ].join(" "),
@@ -163,7 +163,7 @@ export function runServicePreflight(input: {
   const { launcherVersion, lastUpdate, liveBytes } = trial;
   const runLocally = [
     "Nothing was stopped or changed.",
-    `On the server machine, in a terminal outside T3 Code, stop the service, copy ${input.databasePath} and any -wal and -shm files beside it (this way makes no backup), then run \`${trial.updateCommand}\`.`,
+    `On the server machine, in a terminal outside Up.computer, stop the service, copy ${input.databasePath} and any -wal and -shm files beside it (this way makes no backup), then run \`${trial.updateCommand}\`.`,
     "It has no time limit, and the server is down until the upgrade ends.",
     "It also starts a current launcher, which waits while the database upgrades, so later updates can run from the app.",
   ];
@@ -177,8 +177,8 @@ export function runServicePreflight(input: {
       status: "blocked",
       version,
       reason: [
-        `The background service still runs the service launcher from t3@${launcherVersion}, which rolls an update back if it is not ready within 2 minutes.`,
-        `t3@${version} has database migrations to run, and they can take longer than that.`,
+        `The background service still runs the service launcher from Up.computer ${launcherVersion}, which rolls an update back if it is not ready within 2 minutes.`,
+        `Up.computer ${version} has database migrations to run, and they can take longer than that.`,
         ...runLocally,
       ].join(" "),
     };
@@ -189,7 +189,7 @@ export function runServicePreflight(input: {
       version,
       reason: [
         "The last update from the app was rolled back because the server was not ready in time.",
-        `The background service's launcher does not confirm that it waits for a long database upgrade, so t3@${version} could be rolled back the same way.`,
+        `The background service's launcher does not confirm that it waits for a long database upgrade, so Up.computer ${version} could be rolled back the same way.`,
         ...runLocally,
       ].join(" "),
     };
@@ -204,7 +204,7 @@ export function runServicePreflight(input: {
       status: "blocked",
       version,
       reason: [
-        `Upgrading this ${Math.round(liveBytes / 1024 ** 3)} GiB database to t3@${version} is likely to take more than 30 minutes.`,
+        `Upgrading this ${Math.round(liveBytes / 1024 ** 3)} GiB database to Up.computer ${version} is likely to take more than 30 minutes.`,
         "The background service's launcher does not confirm that it waits that long, so the update could be rolled back.",
         ...runLocally,
       ].join(" "),
@@ -215,7 +215,7 @@ export function runServicePreflight(input: {
 }
 
 /** The version of the launcher process whose server runs this command: undefined when the caller is
-    not a server, as for a local `t3 update`, and null when it is one whose launcher cannot be told.
+    not a server, as for a local `up update`, and null when it is one whose launcher cannot be told.
     A committed update repoints the unit while the old launcher keeps running. */
 export const runningLauncherVersion = Effect.gen(function* () {
   const env = yield* HostProcess.Environment;
@@ -319,7 +319,7 @@ export const runningLauncherVersion = Effect.gen(function* () {
 );
 
 /** The version of the launcher the installed service definition starts next, which can be newer than
-    the running one. With `baseDir`, only when the service runs that T3 home. */
+    the running one. With `baseDir`, only when the service runs that Up.computer home. */
 export const installedLauncherVersion = Effect.fn(
   "cloud.service_preflight.installed_launcher_version",
 )(function* (baseDir?: string) {

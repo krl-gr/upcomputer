@@ -261,7 +261,7 @@ describe("unlinkEnvironmentFromCloud", () => {
       ),
     );
 
-  it.effect("removes the link from T3 Connect when the tunnel closes before it can answer", () =>
+  it.effect("removes the link from UpComputer Connect when the tunnel closes before it can answer", () =>
     Effect.gen(function* () {
       const requested: string[] = [];
       vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {

@@ -158,7 +158,7 @@ it.effect.each([
   }),
 );
 
-it.effect("t3 browser setup asks apt once, only about libraries with a t64 alternative", () =>
+it.effect("up browser setup asks apt once, only about libraries with a t64 alternative", () =>
   Effect.gen(function* () {
     const result = yield* runSetupAsRoot({
       profile: PreviewBrowserHost.APPARMOR_PROFILE,

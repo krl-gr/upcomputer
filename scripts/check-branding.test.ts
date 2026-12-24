@@ -607,6 +607,7 @@ describe("apply-branding rules", () => {
     const doc = [
       "Run `t3 serve` or `npx t3 pair` on a T3 server; T3's data lives in `~/.t3/userdata`.",
       "Open app.t3.codes, sign in to T3 Connect, and keep `T3CODE_HOME` and `@t3tools/web`.",
+      "Windows keeps it in `%USERPROFILE%\\.t3` (`$HOME\\.t3` in PowerShell).",
       "t3 thread list",
       "id=$(t3 thread start .)",
       "sudo t3 browser setup",
@@ -618,6 +619,7 @@ describe("apply-branding rules", () => {
       [
         "Run `up serve` or `up pair` on an Up.computer server; Up.computer's data lives in `~/.upcomputer/userdata`.",
         "Open app.up.computer, sign in to UpComputer Connect, and keep `T3CODE_HOME` and `@t3tools/web`.",
+        "Windows keeps it in `%USERPROFILE%\\.upcomputer` (`$HOME\\.upcomputer` in PowerShell).",
         "up thread list",
         "id=$(up thread start .)",
         "sudo up browser setup",

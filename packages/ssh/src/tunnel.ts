@@ -859,7 +859,7 @@ elif ! ensure_remote_node_path; then
   exit 1
 fi
 # Hold the home lock until the server is recorded and ready for other launches to reuse.
-t3_acquire_lock "$LAUNCH_LOCK" @@T3_LAUNCH_LOCK_WAIT_SECONDS@@ "T3 server" launch
+t3_acquire_lock "$LAUNCH_LOCK" @@T3_LAUNCH_LOCK_WAIT_SECONDS@@ "Up.computer server" launch
 RUNNER_CHANGED=0
 if [ ! -f "$RUNNER_FILE" ] || ! cmp -s "$RUNNER_NEXT" "$RUNNER_FILE"; then
   RUNNER_CHANGED=1
@@ -1250,7 +1250,7 @@ while [ -z "$REMOTE_PORT" ] && ! managed_server_running "$(cat "$PID_FILE" 2>/de
   REMOTE_MANAGED=""
   OWNER_HOST="$(owner_elsewhere || true)"
   if [ -n "$OWNER_HOST" ]; then
-    printf 'The T3 server that holds %s runs on %s, which shares this home directory, so no server was started here. To use T3 on both machines, stop that server and replace %s with a symlink to a directory on a disk the machines do not share. Each machine then has its own T3 home.\\n' "$DEFAULT_SERVER_HOME" "$OWNER_HOST" "$DEFAULT_SERVER_HOME" >&2
+    printf 'The Up.computer server that holds %s runs on %s, which shares this home directory, so no server was started here. To use Up.computer on both machines, stop that server and replace %s with a symlink to a directory on a disk the machines do not share. Each machine then has its own Up.computer home.\\n' "$DEFAULT_SERVER_HOME" "$OWNER_HOST" "$DEFAULT_SERVER_HOME" >&2
     exit 1
   fi
   if [ "$OWNER_WAITED" -ge @@T3_READY_TIMEOUT_SECONDS@@ ] || [ "$(date +%s)" -ge "$OWNER_DEADLINE" ]; then

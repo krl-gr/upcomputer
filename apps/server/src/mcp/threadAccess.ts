@@ -345,7 +345,7 @@ export const targetRequired = (
         ? `Pass ${target} explicitly for calls to a linked environment.`
         : target === "projectId"
           ? "This client isn't running inside an Up.computer chat, so name the project: pass projectId."
-          : `Pass ${target}: this MCP client is not running inside a T3 thread.`,
+          : `Pass ${target}: this MCP client is not running inside an Up.computer thread.`,
   });
 
 export const resolveProjectId = (context: Caller, projectId: ProjectId | undefined) =>

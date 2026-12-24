@@ -115,12 +115,12 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
       yield* fs.writeFileString(installLauncher, posixLauncherScript(runtimeAlias), {
         mode: 0o755,
       });
-      expect(yield* rootCommand(installed)).toBe('sudo env "PATH=$PATH" t3 browser setup');
+      expect(yield* rootCommand(installed)).toBe('sudo env "PATH=$PATH" up browser setup');
       const launcherAlias = path.join(home, "launcher-alias");
       yield* fs.makeDirectory(launcherAlias, { recursive: true });
       yield* fs.symlink(installLauncher, path.join(launcherAlias, "t3"));
       expect(yield* rootCommand({ ...installed, path: launcherAlias })).toBe(
-        'sudo env "PATH=$PATH" t3 browser setup',
+        'sudo env "PATH=$PATH" up browser setup',
       );
       yield* fs.writeFileString(installLauncher, posixLauncherScript(otherRuntime), {
         mode: 0o755,

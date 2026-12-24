@@ -427,7 +427,7 @@ export const runHostEnrollment = Effect.fn("cloud.host_enrollment.run")(function
       Effect.catchCause((cause) =>
         Cause.hasInterrupts(cause)
           ? Effect.interrupt
-          : Effect.logWarning("T3 Connect host enrollment poll failed", { cause }).pipe(
+          : Effect.logWarning("UpComputer Connect host enrollment poll failed", { cause }).pipe(
               Effect.as(undefined),
             ),
       ),

@@ -265,12 +265,12 @@ export function managedCodexStatus(
   }
   const version = installation?.installedVersion;
   if (version == null) {
-    return installation?.message ?? resolve(msg("T3 Code downloads and manages Codex for you."));
+    return installation?.message ?? resolve(msg("Up.computer downloads and manages Codex for you."));
   }
   return resolve(
     installation?.source === "local"
       ? msg`Using your installed Codex · v${{ version }}.`
-      : msg`Managed by T3 Code · v${{ version }}.`,
+      : msg`Managed by Up.computer · v${{ version }}.`,
   );
 }
 
@@ -360,7 +360,7 @@ export function providerProgram(
       : installerNote !== null && !signInInstalls
         ? [resolve(installerNote)]
         : !runtime.installed && provider.setup?.canInstall !== true
-          ? [resolve(msg("T3 Code can't install it here."))]
+          ? [resolve(msg("Up.computer can't install it here."))]
           : [],
     action:
       runtime.install === null || signInInstalls || (runtime.install.isUpdate && updateOffered)

@@ -423,7 +423,7 @@ describe("DirectEndpoints Tailscale Serve", () => {
   );
 });
 
-describe("DirectEndpoints over T3 Connect", () => {
+describe("DirectEndpoints over UpComputer Connect", () => {
   const makeLinked = Effect.fnUntraced(function* (
     platform: NodeJS.Platform,
     files: Readonly<Record<string, string>> = {},
@@ -469,7 +469,7 @@ describe("DirectEndpoints over T3 Connect", () => {
     return { service, tunnelWanted, listened };
   });
 
-  effectIt.effect("opens a loopback server to private networks only while T3 Connect is on", () =>
+  effectIt.effect("opens a loopback server to private networks only while UpComputer Connect is on", () =>
     Effect.gen(function* () {
       // Skip the real 169.254.169.254 probe so cloud VMs match non-cloud hosts.
       yield* Effect.acquireRelease(

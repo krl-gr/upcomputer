@@ -100,7 +100,7 @@ describe("scopedSwitch", () => {
 class CommandError extends Schema.TaggedError<CommandError>()("CommandError", {}) {}
 
 describe("createAccessSettingWriter", () => {
-  it.effect("keeps what another switch or device changed when it saves a T3 Connect setting", () =>
+  it.effect("keeps what another switch or device changed when it saves an UpComputer Connect setting", () =>
     Effect.gen(function* () {
       const mini = environment("mini");
       const server: EnvironmentCloudLinkStateResult = {

@@ -375,7 +375,7 @@ export function ProviderAccount(props: {
             : signedOutOfAgent
               ? m(msg("Signed out"))
               : needsExternalSetup
-                ? m(msg`Sign in outside ${{ product: "T3 Code" }}`)
+                ? m(msg`Sign in outside ${{ product: "Up.computer" }}`)
                 : install !== null && install.kind !== "offer"
                   ? install.status
                   : isProviderCheckPending(provider)

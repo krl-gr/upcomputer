@@ -119,7 +119,7 @@ const markDownloaded = Effect.fn("desktop.copyFile.markDownloaded")(function* (f
   } else if (platform === "darwin") {
     const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
     const seconds = Math.floor((yield* Clock.currentTimeMillis) / 1000);
-    const flags = `0081;${seconds.toString(16)};T3 Code;`;
+    const flags = `0081;${seconds.toString(16)};Up.computer;`;
     yield* spawner.exitCode(
       ChildProcess.make("/usr/bin/xattr", ["-w", "com.apple.quarantine", flags, file], {
         stdin: "ignore",

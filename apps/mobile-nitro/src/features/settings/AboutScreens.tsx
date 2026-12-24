@@ -70,7 +70,7 @@ export function AboutScreen() {
         )}
         <GroupedRow
           icon="star.fill"
-          title={m(msg("Rate T3 Code"))}
+          title={m(msg("Rate Up.computer"))}
           chevron
           onPress={() => openUrl(storeReviewUrl(storePlatform))}
         />

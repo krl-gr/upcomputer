@@ -144,7 +144,7 @@ const needsRestart = (before: Routes, after: Routes) =>
 
 const CHOICES = {
   connect: {
-    title: "T3 Connect",
+    title: "UpComputer Connect",
     description: "Your signed-in devices, from anywhere. Direct on the same network.",
   },
   lan: { title: "Local network", description: "Any device on your LAN or tailnet, with a code." },
@@ -208,7 +208,7 @@ const formatSetup = (setup: Setup, hints: Hints) => {
           : setup.lan
             ? "on · pairing code only"
             : setup.connect
-              ? "T3 Connect devices only"
+              ? "UpComputer Connect devices only"
               : "off",
     ],
   ];
