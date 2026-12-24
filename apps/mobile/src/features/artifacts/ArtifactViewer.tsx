@@ -14,7 +14,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import * as Dialog from "../../components/ui/Dialog";
-import { EmptyState } from "../../components/ui/EmptyState";
 import { useBarOverlap, useContentBottomInset } from "../../components/ui/useBarInset";
 import { UpIcon } from "../../components/up-icons/UpIcon";
 import { useHardwareBack } from "../../lib/backHandler";
@@ -35,6 +34,7 @@ import { artifactMarkdown } from "./ArtifactMarkdown";
 import { ArtifactMenu, type ArtifactViewMode } from "./ArtifactMenu";
 import { artifactNote } from "./artifactNote";
 import { ArtifactNoteField } from "./ArtifactNoteField";
+import { ArtifactNotice } from "./ArtifactNotice";
 import { ArtifactPageView } from "./ArtifactPageView";
 import {
   ARTIFACT_CONTROL_HEIGHT,
@@ -362,26 +362,6 @@ export function ArtifactViewer(props: {
           {controls}
         </KeyboardStickyView>
       )}
-    </View>
-  );
-}
-
-/** In place of an artifact that can't be shown. */
-export function ArtifactNotice(props: {
-  readonly title: string;
-  readonly detail?: string;
-  readonly onRetry?: () => void;
-}) {
-  const gt = useGT();
-  return (
-    <View className="flex-1 justify-center">
-      <EmptyState
-        variant="plain"
-        title={props.title}
-        detail={props.detail ?? ""}
-        actionLabel={props.onRetry ? gt`Retry` : undefined}
-        onAction={props.onRetry}
-      />
     </View>
   );
 }

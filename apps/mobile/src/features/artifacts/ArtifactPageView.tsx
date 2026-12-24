@@ -1,6 +1,7 @@
 import type { ArtifactPage } from "@t3tools/tasks-client/artifacts/artifactStore";
 import type { ArtifactPageMessage } from "@t3tools/tasks-client/artifacts/pageMessages";
-import { artifactDocument } from "@t3tools/tasks-contracts/artifactDocument";
+import { artifactPageParts, artifactShell } from "@t3tools/tasks-contracts/artifactDocument";
+import { useGT } from "gt-react-native";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { View } from "react-native";
 import { WebView } from "react-native-webview";
@@ -8,8 +9,15 @@ import { WebView } from "react-native-webview";
 import { uuidv4 } from "../../lib/uuid";
 import { webViewDecelerationRate } from "../../lib/webViewDecelerationRate";
 import { useHtmlRenderTheme } from "../threads/HtmlRenderWebView";
-import { artifactHostScript, readHostMessage, sendToPageScript } from "./artifactPageHost";
-import { FIRST_PAGE_RUN, nextPageRun } from "./viewerState";
+import { ArtifactNotice } from "./ArtifactNotice";
+import {
+  artifactHostScript,
+  artifactPageBatches,
+  loadPageScript,
+  readHostMessage,
+  sendToPageScript,
+} from "./artifactPageHost";
+import { FIRST_PAGE_RUN, nextPageRun, watchPage } from "./viewerState";
 
 /** How much of the page the app covers, in points. */
 export interface ArtifactPageInsets {
@@ -43,6 +51,7 @@ export function ArtifactPageView(props: ArtifactPageViewProps) {
         if (next === null) props.onFailed();
         else setRun(next);
       }}
+      onRetry={() => setRun({ id: run.id + 1, retry: false })}
     />
   );
 }
@@ -51,8 +60,10 @@ function PageWebView(
   props: ArtifactPageViewProps & {
     /** How long the page was up, in milliseconds; 0 when it never got ready. */
     readonly onStopped: (upFor: number) => void;
+    readonly onRetry: () => void;
   },
 ) {
+  const gt = useGT();
   const { page, insets, annotating } = props;
   const view = useRef<WebView<object>>(null);
   const appTheme = useHtmlRenderTheme();
@@ -67,28 +78,36 @@ function PageWebView(
   };
   const [secret] = useState(uuidv4);
   // Built once: a new theme or inset reaches the running page as a message.
-  const [html] = useState(() =>
-    artifactDocument(
-      {
-        version: page.version.version,
-        content: page.version.content,
-        data: page.version.data,
-        state: page.version.state,
-        assets: page.assets,
-        theme,
-      },
-      { hostScript: artifactHostScript(secret) },
-    ),
-  );
+  const [html] = useState(() => artifactShell(theme, artifactHostScript(secret)));
+  const batches = useRef<ReturnType<typeof artifactPageBatches> | null>(null);
+  const [quiet, setQuiet] = useState(false);
+  const [watch] = useState(() => watchPage(setQuiet));
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a timer: a web view that loads nothing reports nothing
+  useEffect(() => {
+    watch.heard(false);
+    return watch.stop;
+  }, [watch]);
   const readyAt = useRef<number | null>(null);
   const onStopped = () =>
     props.onStopped(readyAt.current === null ? 0 : Date.now() - readyAt.current);
   const send = useEffectEvent((message: Record<string, unknown>) =>
     view.current?.injectJavaScript(sendToPageScript(message)),
   );
+  const sendBatch = (batch: number) => {
+    if (batch === 0) {
+      const { version, content, data, state } = page.version;
+      const { assets } = page;
+      const parts = artifactPageParts({ version, content, data, state, assets, theme });
+      batches.current = artifactPageBatches(parts, assets);
+    }
+    const next = batches.current?.next();
+    view.current?.injectJavaScript(loadPageScript(next?.value ?? null));
+  };
   const onMessage = (raw: string) => {
     const message = readHostMessage(raw, secret);
     if (message === null) return;
+    watch.heard(message.type === "ready");
+    if (message.type === "batch") return sendBatch(message.batch);
     if (message.type !== "ready") return props.onMessage(message);
     if (readyAt.current === null) readyAt.current = Date.now();
     // The page starts with what it was built with, which may be old by now.
@@ -130,6 +149,12 @@ function PageWebView(
         // The page's own text size: Android would scale it past its layout.
         textZoom={100}
       />
+      {quiet ? (
+        // Over the page, not in its place: one that was only slow shows up when it is ready.
+        <View className="absolute inset-0 bg-screen">
+          <ArtifactNotice title={gt`This artifact didn't load`} onRetry={props.onRetry} />
+        </View>
+      ) : null}
     </View>
   );
 }
