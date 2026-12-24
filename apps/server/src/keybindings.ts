@@ -114,30 +114,8 @@ const LATE_DEFAULT_KEYBINDINGS: ReadonlyArray<{
   readonly add?: KeybindingRule;
   readonly replaceWith?: KeybindingRule;
 }> = [
-  {
-    id: "thread.next:ctrl+tab",
-    match: { key: "ctrl+tab", command: "thread.recent.next", when: "isDesktop" },
-    replaceWith: defaultKeybinding("thread.next", "ctrl+tab"),
-  },
-  {
-    id: "thread.previous:ctrl+shift+tab",
-    match: { key: "ctrl+shift+tab", command: "thread.recent.previous", when: "isDesktop" },
-    replaceWith: defaultKeybinding("thread.previous", "ctrl+shift+tab"),
-  },
-  // Stable releases before 0.1.17 never had the thread.recent.* defaults above, and 0.1.17 recorded
-  // those IDs without adding Ctrl+Tab, so these need their own.
-  {
-    id: "thread.next:add-ctrl+tab",
-    match: defaultKeybinding("thread.next", "mod+shift+]"),
-    onlyStock: true,
-    add: defaultKeybinding("thread.next", "ctrl+tab"),
-  },
-  {
-    id: "thread.previous:add-ctrl+shift+tab",
-    match: defaultKeybinding("thread.previous", "mod+shift+["),
-    onlyStock: true,
-    add: defaultKeybinding("thread.previous", "ctrl+shift+tab"),
-  },
+  // Up.computer: Ctrl+Tab stays on recent threads, so upstream's thread.next and thread.previous
+  // entries, which move saved shortcuts to the sidebar order, are left out.
   {
     id: "composer.sendBackground:mod+enter",
     match: defaultKeybinding("composer.sendBackground", "mod+alt+enter"),
