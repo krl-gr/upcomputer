@@ -170,6 +170,16 @@ function ViewAndFilters({ browser, floating }: ControlProps) {
               className="w-full"
             />
           </Field>
+          {browser.besideChat ? (
+            <Label className="flex items-center justify-between gap-3">
+              {gt`This chat`}
+              <Switch
+                size="sm"
+                checked={filters.thisChat}
+                onCheckedChange={(thisChat) => setFilters({ ...filters, thisChat })}
+              />
+            </Label>
+          ) : null}
           <Label className="flex items-center justify-between gap-3">
             {gt`Show archived`}
             <Switch

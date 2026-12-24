@@ -1,9 +1,11 @@
 import type { EnvironmentId } from "@t3tools/contracts";
 import type { Artifact } from "@t3tools/tasks-contracts/v1";
+import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
 import type { TasksWebAccess } from "../rpc/index.ts";
-import type { ArtifactList, createArtifactStore } from "./artifactStore.ts";
+import type { ArtifactChat, ArtifactList, createArtifactStore } from "./artifactStore.ts";
+import type { Loaded } from "./keyedLoads.ts";
 
 /** An artifact with the environment it lives in. */
 export interface ScopedArtifact extends Artifact {
@@ -73,29 +75,59 @@ export function createArtifactListsSource(
   };
 }
 
+/** `all` with the artifacts of `chat` that it lacks because the server cuts a long list. */
+export function withChatArtifacts(
+  all: ScopedArtifactList,
+  chat: ArtifactChat,
+  own: Loaded<ReadonlyArray<Artifact>>,
+): ScopedArtifactList {
+  const { environmentId } = chat;
+  const listed = new Set(
+    all.artifacts.filter((entry) => entry.environmentId === environmentId).map(({ id }) => id),
+  );
+  const missing = (own.value ?? []).filter(({ id }) => !listed.has(id));
+  return {
+    ...all,
+    artifacts: [...all.artifacts, ...missing.map((artifact) => ({ ...artifact, environmentId }))],
+    loaded: all.loaded && (own.value !== undefined || own.failed),
+    failed: all.failed || own.failed,
+  };
+}
+
 export const ArtifactFilters = Schema.Struct({
   tags: Schema.Array(Schema.String),
   archived: Schema.Boolean,
+  /** Only what the chat beside the list made. Filters stored before this existed lack it. */
+  thisChat: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
 });
 export type ArtifactFilters = typeof ArtifactFilters.Type;
-export const DEFAULT_ARTIFACT_FILTERS: ArtifactFilters = { tags: [], archived: false };
+export const DEFAULT_ARTIFACT_FILTERS: ArtifactFilters = {
+  tags: [],
+  archived: false,
+  thisChat: false,
+};
 
 /** Pictures or rows. */
 export const ArtifactListView = Schema.Literals(["grid", "list"]);
 export type ArtifactListView = typeof ArtifactListView.Type;
 
-/** The artifacts that match, last changed first. */
+/** The artifacts that match, last changed first. `chat` is the one the list is beside, if any. */
 export function matchingArtifacts(
   artifacts: ReadonlyArray<ScopedArtifact>,
   filters: ArtifactFilters,
   query: string,
+  chat: ArtifactChat | null,
 ): ReadonlyArray<ScopedArtifact> {
+  const only = filters.thisChat ? chat : null;
   const words = query.trim().toLowerCase();
   return (
     artifacts
       .filter(
         (artifact) =>
           (filters.archived || artifact.archivedAt === null) &&
+          (only === null ||
+            (artifact.sourceThreadId === only.threadId &&
+              artifact.environmentId === only.environmentId)) &&
           filters.tags.every((tag) => artifact.tags.includes(tag)) &&
           `${artifact.title} ${artifact.tags.join(" ")}`.toLowerCase().includes(words),
       )

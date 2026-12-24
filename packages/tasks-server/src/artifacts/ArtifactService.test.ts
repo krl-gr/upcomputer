@@ -175,6 +175,11 @@ it.effect("lists by project, tags and words, and hides archived ones", () =>
     assert.deepEqual(yield* titles({ includeArchived: true }), ["Notes", "Weekly metrics"]);
     yield* artifacts.setArchived(metrics.id, false);
     assert.deepEqual(yield* titles({}), ["Notes", "Weekly metrics"]);
+
+    const other = ThreadId.make("thread-2");
+    yield* artifacts.create({ ...page, title: "Elsewhere" }, { ...bot, threadId: other });
+    assert.deepEqual(yield* titles({ sourceThreadId: other }), ["Elsewhere"]);
+    assert.deepEqual(yield* titles({ sourceThreadId: thread }), ["Notes", "Weekly metrics"]);
   }).pipe(Effect.provide(services)),
 );
 

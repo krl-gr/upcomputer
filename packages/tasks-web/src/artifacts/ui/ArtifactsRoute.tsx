@@ -82,7 +82,7 @@ function ArtifactsTable(props: { readonly onOpen: (artifact: ScopedArtifact) => 
   const gt = useGT();
   const m = useMessages();
   const navigate = useNavigate();
-  const browser = useArtifactBrowser("page");
+  const browser = useArtifactBrowser(null);
   const { projectKey } = browser;
   const row = (artifact: ScopedArtifact) => {
     const project = projectOf(browser.projects, artifact);
