@@ -1,12 +1,12 @@
 ---
 /**
- * Four example bots, each with what it was told to remember. On a phone there is
+ * Four example bots: one asks who keeps its memory, the others say what they were told to remember. On a phone there is
  * room for one voice: tap a bot and it speaks. Plain radio buttons, no JS.
  */
 import { botColors, botShapes } from "../../../data/botCatalog";
 
 const crew = [
-  { id: "developer", name: "Developer", shape: "cloud", color: "orange", memory: "Run the checks before every pull request." },
+  { id: "assistant", name: "Personal Assistant", shape: "cloud", color: "orange", memory: "Should I use Up.computer memory, or Hermes’s own?" },
   { id: "inbox", name: "Inbox Manager", shape: "capsule", color: "teal", memory: "Never send an email without asking first." },
   { id: "news", name: "News Hunter", shape: "diamond", color: "yellow", memory: "Skip funding news." },
   { id: "content", name: "Content Manager", shape: "triangle", color: "coral", memory: "Posts go out on Tuesdays." },
@@ -82,7 +82,7 @@ const crew = [
   }
 
   /* Not a row: each stands at its own spot in the grass. */
-  [data-bot="developer"] { --up: 88px; --size: 174px; --lean: 14%; }
+  [data-bot="assistant"] { --up: 88px; --size: 174px; --lean: 14%; }
   [data-bot="inbox"] { --up: 92px; --size: 160px; --lean: 40%; }
   [data-bot="news"] { --up: 62px; --size: 166px; --lean: 46%; }
   [data-bot="content"] { --up: 106px; --size: 160px; --lean: 30%; }
@@ -284,7 +284,7 @@ const crew = [
       margin: 0 -4% var(--up);
     }
 
-    [data-bot="developer"] { --up: 84px; --n: 0; }
+    [data-bot="assistant"] { --up: 84px; --n: 0; }
     [data-bot="inbox"] { --up: 98px; --n: 1; }
     [data-bot="news"] { --up: 74px; --n: 2; }
     [data-bot="content"] { --up: 96px; --n: 3; }
