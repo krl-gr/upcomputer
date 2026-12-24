@@ -490,6 +490,7 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
                     environmentId={environmentId}
                     data={runs}
                     filter={runFilter}
+                    taskStatus={task.status}
                     onShowAll={() => setRunFilter(null)}
                     canMutate={connected && access?.canMutateTasks === true}
                   />

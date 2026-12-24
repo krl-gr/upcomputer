@@ -41,9 +41,10 @@ export const TaskListRow = memo(function TaskListRow(props: {
   const gt = useGT();
   const messages = useMessages();
   const { task } = props;
-  const runCounts = taskRunCounts(task.runCounts, messages);
+  const runCounts = taskRunCounts(task.runCounts, messages, task.status);
   // An older server only names the latest run.
-  const run = runCounts.length > 0 ? null : taskRunPresentation(task.latestRunStatus, messages);
+  const run =
+    runCounts.length > 0 ? null : taskRunPresentation(task.latestRunStatus, messages, task.status);
   const archived = task.archivedAt !== null;
   const countsLabel = gt`Runs: ${{ counts: runCounts.map((count) => `${count.label} ${count.count}`).join(", ") }}`;
   const [pressed, setPressed] = useState(false);

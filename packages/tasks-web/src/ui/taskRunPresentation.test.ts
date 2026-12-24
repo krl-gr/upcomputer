@@ -9,6 +9,7 @@ import {
   isFinishedRunStatus,
   runSearchStatus,
 } from "./taskRunPresentation.ts";
+import { runListStartsWithLatestRun } from "@t3tools/tasks-client/taskRunStatus";
 
 test("pending approval takes precedence over a running task-agent status", () => {
   NodeAssert.equal(taskRunPresentation("running", true)?.label, "Approval");
@@ -33,8 +34,45 @@ test("run badges prioritize working and failed attempts over completed history",
   ]);
 });
 
-test("a blocked run replaced by a newer run is history, not awaiting input", () => {
-  NodeAssert.equal(taskRunPresentation("blocked", false)?.label, "Awaiting Input");
+test("a blocked run awaits input only while its task asks the person", () => {
+  // A thread's counts span tasks and know no task status.
+  NodeAssert.equal(taskRunPresentation("blocked", false)?.label, "Blocked");
+  NodeAssert.equal(taskRunPresentation("blocked", false, "Blocked")?.label, "Blocked");
+  NodeAssert.equal(taskRunPresentation("blocked", false, "needs you")?.label, "Awaiting Input");
+  NodeAssert.equal(taskRunPresentation("blocked", false, "Needs Input")?.label, "Awaiting Input");
+  NodeAssert.equal(taskRunPresentation("blocked:superseded", false, "Needs You")?.label, "Blocked");
+  const counts = [
+    { status: "completed", count: 1 },
+    { status: "blocked:superseded", count: 2 },
+    { status: "blocked", count: 1 },
+  ];
+  NodeAssert.deepEqual(
+    groupTaskRunCounts(counts, "Needs You").map(({ label, count, status }) => [
+      label,
+      count,
+      status,
+    ]),
+    [
+      ["Awaiting Input", 1, "blocked"],
+      ["Blocked", 2, "blocked:superseded"],
+      ["Completed", 1, "completed"],
+    ],
+  );
+  NodeAssert.deepEqual(
+    groupTaskRunCounts(counts, "Blocked").map(({ label, count, status }) => [label, count, status]),
+    [
+      ["Blocked", 3, "blocked"],
+      ["Completed", 1, "completed"],
+    ],
+  );
+  // Only the newest of every run, or of a `blocked` count's runs, is the task's latest.
+  NodeAssert.deepEqual(
+    [null, "blocked", "blocked:superseded", "completed"].map(runListStartsWithLatestRun),
+    [true, true, false, false],
+  );
+});
+
+test("a blocked run replaced by a newer run is history", () => {
   NodeAssert.equal(taskRunPresentation("blocked:superseded", false)?.label, "Blocked");
   NodeAssert.deepEqual(
     ["completed", "blocked:superseded", "blocked"].sort(compareTaskRunStatuses),
@@ -80,8 +118,8 @@ test("a bot's compact pill leaves Completed out and keeps the rest in badge orde
     attentionRunCountGroups(groups).map(({ label, count }) => [label, count]),
     [
       ["Working", 12],
-      ["Awaiting Input", 2],
       ["Failed", 1],
+      ["Blocked", 2],
     ],
   );
   NodeAssert.deepEqual(
@@ -91,7 +129,7 @@ test("a bot's compact pill leaves Completed out and keeps the rest in badge orde
   );
 });
 
-test("thread rows treat working, finalizing and awaiting-input runs as active", () => {
+test("thread rows treat working, finalizing and latest blocked runs as active", () => {
   const active = ["running", "blocked", "finalizing:result", "finalizing:failed"];
   const finished = ["completed", "failed", "interrupted", "stopped", "blocked:superseded"];
   NodeAssert.deepEqual(active.filter(isFinishedRunStatus), []);
