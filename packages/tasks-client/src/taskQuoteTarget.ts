@@ -1,14 +1,4 @@
-import type {
-  AssistantCitation,
-  EnvironmentId,
-  ScopedThreadRef,
-  ThreadId,
-} from "@t3tools/contracts";
-import {
-  collectAssistantCitations,
-  serializeAssistantCitation,
-  withAssistantCitationComment,
-} from "@t3tools/shared/assistantCitations";
+import type { EnvironmentId, ScopedThreadRef, ThreadId } from "@t3tools/contracts";
 
 /** Where a quote from a task's output goes. */
 export type TaskQuoteTarget =
@@ -36,12 +26,4 @@ export function taskQuoteTarget(input: {
     };
   }
   return { kind: "new-chat" };
-}
-
-/** Whether `prompt` already quotes the passage `citation` quotes, whatever its comment says. */
-export function promptQuotesPassage(prompt: string, citation: AssistantCitation): boolean {
-  const passage = (quoted: AssistantCitation) =>
-    serializeAssistantCitation(withAssistantCitationComment(quoted, ""));
-  const wanted = passage(citation);
-  return collectAssistantCitations(prompt).some((match) => passage(match.citation) === wanted);
 }

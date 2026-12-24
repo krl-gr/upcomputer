@@ -147,6 +147,10 @@
       "types": "./src/tags/tagSuggestions.ts",
       "import": "./src/tags/tagSuggestions.ts"
     },
+    "./taskQuoteTarget": {
+      "types": "./src/taskQuoteTarget.ts",
+      "import": "./src/taskQuoteTarget.ts"
+    },
     "./taskEdits": {
       "types": "./src/taskEdits.ts",
       "import": "./src/taskEdits.ts"
