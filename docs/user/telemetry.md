@@ -77,21 +77,23 @@ that server. The hosted web app sends relay traces when configured.
 ## Agent feedback
 
 Agents can report Up.computer bugs or missing capabilities. Choose how in
-**Settings > Labs > Agent feedback**:
+**Settings > Maintenance > Agent feedback**:
 
-- **Off** (default): the feedback tools and `up feedback` are turned off.
-- **When I ask**: an agent sends a report only when you ask, shown as a card you approve before
-  anything leaves your machine.
+- **Off**: the feedback tools and `up feedback` are turned off.
+- **When I ask** (default): an agent sends a report only when you ask, shown as a card you approve
+  before anything leaves your machine.
 - **Automatic**: also sends small automatic reports (the kind of problem and the tool or command
   name only, no text or conversation) when an agent hits a failure in an Up.computer tool, and
   turns on `up feedback` reports from the command line (up to 10 an hour).
 
-The approval card shows exactly what is sent: what was expected, what happened, any workaround,
-an outline of the turn with no text, and, only if you choose **Include the conversation**, up to
-16 KB of it. File paths, usernames, hostnames, git remotes and secret-like strings are removed
-before the report is saved, and each report goes out on its own under a one-off random ID, not
-linked to your installation. To see the reports kept on your computer, run
-`up feedback list [--json]`.
+Reports go to the Up.computer team, through the same analytics service as **Send feedback**. The
+approval card shows the report: what was expected, what happened, any workaround, an outline of the
+turn with no text, and, only if you choose **Include the conversation**, up to 16 KB of it. The app
+version, the agent and its model are sent with it. File paths, usernames, hostnames, git remotes
+and secret-like strings are removed before the report is saved, and each report goes out on its own
+under a one-off random ID, not linked to your installation. With usage data
+[turned off](#turn-it-off), no report is sent, not even one you approve. To see the reports kept on
+your computer, run `up feedback list [--json]`.
 
 ## Surveys
 

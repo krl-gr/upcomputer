@@ -503,7 +503,7 @@ function PendingFeedbackRequest(props: {
         <RequestNote>
           {m(
             msg(
-              "This is everything that leaves your machine. Nothing is sent unless you tap Send.",
+              "This is everything that leaves your machine, plus the app version, the agent and its model. Nothing is sent unless you tap Send.",
             ),
           )}
         </RequestNote>

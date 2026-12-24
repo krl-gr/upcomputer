@@ -129,7 +129,10 @@ function PendingFeedbackRequest(props: {
       </div>
       <div className="flex min-w-0 flex-col gap-2.5 rounded-lg border border-border bg-background px-2.5 pt-2 pb-2.5">
         <p className="min-w-0 px-1 text-xs text-muted-foreground">
-          <T>This is everything that leaves your machine. Nothing is sent unless you press Send.</T>
+          <T>
+            This is everything that leaves your machine, plus the app version, the agent and its
+            model. Nothing is sent unless you press Send.
+          </T>
         </p>
         {props.item.conversationTrace !== undefined ? (
           <label className="flex min-w-0 items-center justify-between gap-3 px-1">
