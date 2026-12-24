@@ -1700,6 +1700,7 @@ const makeNativeOperations = Effect.fn("PreviewManager.makeOperations")(function
             forwarded.command === "workspace.focusNext" ||
             forwarded.command === "workspace.focusPrevious" ||
             forwarded.command === "preview.focusUrl" ||
+            forwarded.command === "rightPanel.toggle" ||
             forwarded.command === "thread.copyReference"
           ) {
             // DOM focus in the renderer cannot by itself release the guest's native keyboard focus.
@@ -2184,7 +2185,15 @@ const makeNativeOperations = Effect.fn("PreviewManager.makeOperations")(function
               return [Option.none<PreviewTabState>(), tabs] as const;
             }
             const { favicon: _favicon, ...currentWithoutFavicon } = current;
-            const next: PreviewTabState = { ...currentWithoutFavicon, webContentsId: null };
+            const next: PreviewTabState = {
+              ...currentWithoutFavicon,
+              webContentsId: null,
+              // Nothing is left to finish the load, so the toolbar must offer refresh instead of stop.
+              navStatus:
+                current.navStatus.kind === "Loading"
+                  ? { ...current.navStatus, kind: "Success" }
+                  : current.navStatus,
+            };
             return [
               Option.some(next),
               replaceMap(tabs, (copy) => {
@@ -2308,6 +2317,7 @@ const makeNativeOperations = Effect.fn("PreviewManager.makeOperations")(function
     }
     yield* leaveBusyPage(wc);
     leavingGuests.add(wc.id);
+    browserHost.personTookPage(wc);
     if (wc.getURL() === url) {
       yield* attempt({ operation: "navigate.reload", tabId, webContentsId: wc.id }, () =>
         wc.reload(),
@@ -2343,6 +2353,7 @@ const makeNativeOperations = Effect.fn("PreviewManager.makeOperations")(function
     yield* leaveBusyPage(wc);
     yield* attempt({ operation, tabId, webContentsId: wc.id }, () => {
       leavingGuests.add(wc.id);
+      browserHost.personTookPage(wc);
       use(wc);
     });
   });

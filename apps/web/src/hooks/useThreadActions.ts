@@ -1,4 +1,8 @@
-import { markedTextEnglish, type MarkedText } from "@t3tools/client-runtime/errors";
+import {
+  type MarkedText,
+  gitCommandErrorDetail,
+  markedTextEnglish,
+} from "@t3tools/client-runtime/errors";
 import {
   parseScopedThreadKey,
   scopeProjectRef,
@@ -893,7 +897,7 @@ export function useThreadActions() {
     if (cleanupFailure) {
       const removalFailed = removeResult._tag === "Failure";
       const error = squashAtomCommandFailure(cleanupFailure);
-      const message = plainErrorSentence(error);
+      const message = gitCommandErrorDetail(error) ?? plainErrorSentence(error, undefined, m);
       console.error("Worktree cleanup failed after thread deletion", {
         threadId: threadRef.threadId,
         projectCwd: threadProject.workspaceRoot,

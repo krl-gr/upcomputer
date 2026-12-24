@@ -73,6 +73,11 @@ export interface ProductFlags {
   /** Upstream's standalone `t3` installer (t3.codes/install.sh), offered where a computer needs the CLI. */
   readonly standaloneCli: boolean;
   /**
+   * App store listings: the phone's "Update available" and "Rate" rows and the rating prompt.
+   * They point at T3 Code's listings; Up.computer has none yet, and Android updates itself.
+   */
+  readonly appStores: boolean;
+  /**
    * Upstream's Issues: the Issues page and its sidebar and command palette entries, issue panels,
    * linked issue rows, and issue links opening in the app. Off makes them opt-in: the user turns
    * them on in Settings, General, "Issues". The server and the agents' issue tools stay.
@@ -108,6 +113,7 @@ export const UPSTREAM_PRODUCT_FLAGS: ProductFlags = Object.freeze({
   fleetTrackSwitch: true,
   mobileApp: true,
   standaloneCli: true,
+  appStores: true,
   issues: true,
   subagents: true,
 });
@@ -131,6 +137,7 @@ export const UPCOMPUTER_PRODUCT_FLAGS: ProductFlags = Object.freeze({
   fleetTrackSwitch: false,
   mobileApp: true,
   standaloneCli: false,
+  appStores: false,
   issues: false,
   subagents: false,
 });
@@ -386,6 +393,12 @@ const HIDDEN_PIECES: Readonly<Record<ProductFlag, HiddenPieces>> = {
     rightPanelSurfaces: [],
   },
   standaloneCli: {
+    capabilities: [],
+    keybindingCommands: [],
+    settingsSearchIds: [],
+    rightPanelSurfaces: [],
+  },
+  appStores: {
     capabilities: [],
     keybindingCommands: [],
     settingsSearchIds: [],

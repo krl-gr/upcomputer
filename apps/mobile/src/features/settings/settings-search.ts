@@ -26,6 +26,15 @@ const SETTINGS_SEARCH_TERMS = {
     msg({ context: "settings search keyword" })`link machine`,
     "tailscale",
   ],
+  SettingsAccess: [
+    msg({ context: "settings search keyword" })`pair`,
+    msg({ context: "settings search keyword" })`pairing link`,
+    msg({ context: "settings search keyword" })`QR code`,
+    msg({ context: "settings search keyword" })`authorized clients`,
+    msg({ context: "settings search keyword" })`devices`,
+    msg({ context: "settings search keyword" })`revoke`,
+    msg({ context: "settings search keyword" })`permissions`,
+  ],
   SettingsNotifications: [
     msg({ context: "settings search keyword" })`push`,
     msg({ context: "settings search keyword" })`alerts`,
@@ -220,8 +229,10 @@ const SETTINGS_SEARCH_TERMS = {
     msg({ context: "settings search keyword" })`environment variables`,
     msg({ context: "settings search keyword" })`API key`,
     msg({ context: "settings search keyword" })`binary path`,
+    msg({ context: "settings search keyword" })`models`,
   ],
   SettingsEnvironmentSourceControl: [
+    msg("Source control providers"),
     "git",
     msg({ context: "settings search keyword" })`pull requests`,
     msg({ context: "settings search keyword" })`co-authors`,

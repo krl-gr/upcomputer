@@ -227,7 +227,7 @@ export const layer = Layer.effect(
               msg`Up.computer couldn't start in WSL (${{ reason }}), so it's running on Windows for this launch. It tries WSL again the next time the app starts.`,
             ),
           );
-          yield* appSettings.applyWslWindowsFallbackInMemory;
+          yield* appSettings.useWindowsForLaunch;
           return true;
         }
 
@@ -241,7 +241,7 @@ export const layer = Layer.effect(
           ),
         );
         // Clear wslOnly too so enabling WSL cannot restore a failed mode.
-        // Keep the in-memory fallback if persistence fails.
+        // If this write fails, include the permanent fallback in the next settings save.
         yield* appSettings.applyWslWindowsFallback.pipe(
           Effect.catch((error) =>
             logBackendPoolWarning(

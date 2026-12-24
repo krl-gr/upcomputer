@@ -243,7 +243,8 @@ function SidebarUtilityItem({
 }) {
   const tooltipSide = useSidebarFooterTooltipSide();
   return (
-    <SidebarMenuItem className="shrink-0">
+    // Shrinks only when the footer row runs out of room.
+    <SidebarMenuItem className="min-w-0 *:max-w-full">
       <SharedTooltipTrigger
         render={
           <SidebarMenuButton aria-label={label} data-track={track} onClick={onClick} size="icon">
@@ -365,12 +366,10 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
       {productSurface("sidebarNotifications") === "upcomputer" ? (
         <SidebarNotifications />
       ) : (
-        <>
-          <SidebarThreadUndoNotice />
-          <SidebarUpdatePill />
-        </>
+        <SidebarThreadUndoNotice />
       )}
       <SidebarHostPressureWarning />
+      {productSurface("sidebarNotifications") === "upcomputer" ? null : <SidebarUpdatePill />}
     </SidebarMenu>
   );
 });

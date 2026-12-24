@@ -19,7 +19,7 @@ import {
   collectProviderUpdateCandidates,
   hasOneClickUpdateProviderCandidate,
   type ProviderUpdateCandidate,
-} from "../components/ProviderUpdateLaunchNotification.logic";
+} from "@t3tools/client-runtime/provider-update-all";
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
 import { ensureLocalApi } from "../localApi";
 import { appAtomRegistry } from "../rpc/atomRegistry";

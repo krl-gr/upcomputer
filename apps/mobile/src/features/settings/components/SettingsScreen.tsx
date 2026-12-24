@@ -35,6 +35,7 @@ function SettingsScreenView(
   props: Pick<
     AppBarProps,
     | "title"
+    | "subtitle"
     | "actions"
     | "refresh"
     | "trailing"
@@ -75,6 +76,7 @@ function SettingsScreenView(
         bar={
           <AppBar
             title={props.title}
+            subtitle={props.subtitle}
             actions={props.actions}
             refresh={props.refresh}
             search={props.search}
