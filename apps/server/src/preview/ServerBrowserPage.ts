@@ -1496,6 +1496,8 @@ export const press = async (
   await page.keyboard.press([...(input.modifiers ?? []), input.key].join("+"));
 };
 
+const MAX_TARGET_CHARS = 200;
+
 /** Without this check a key meant for a missing or unfocusable target goes to whatever has focus. */
 const focusTarget = async (
   locator: Locator,

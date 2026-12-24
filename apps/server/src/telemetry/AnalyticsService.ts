@@ -1,10 +1,7 @@
 /**
- * Events go straight to the Up.computer PostHog project. Each event carries a
- * uuid, so PostHog can tell a retried copy from a new event.
- *
- * Upstream's tiers and its ingest are not used: the Settings switch is on or off,
- * and `record` drops everything upstream sends only at its Full tier. `status`,
- * `setTier` and `recordError` answer upstream's callers in terms of the switch.
+ * Events go straight to the Up.computer PostHog project, each with a uuid so a retried copy is
+ * recognized. Upstream's tiers and ingest are not used: the switch is on or off, and `status`,
+ * `setTier` and `recordError` answer upstream's callers in terms of it.
  */
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import {
@@ -893,7 +890,7 @@ export const make = Effect.gen(function* () {
     status: syncStatus,
     statusChanges: SubscriptionRef.changes(statusRef),
     setTier,
-    recordError: () => Effect.succeed(false),
+    recordError: Effect.fn("AnalyticsService.recordError")(() => Effect.succeed(false)),
     record,
     recordMilestone,
     flush,

@@ -52,6 +52,11 @@ it.effect("reports a created schedule task as a first use, and an edit as nothin
       AnalyticsService.AnalyticsService,
       AnalyticsService.AnalyticsService.of({
         record: () => Effect.succeed(true),
+        status: Effect.succeed({ effectiveTier: "minimal", configuredTier: "minimal" }),
+        statusChanges: Stream.empty,
+        setTier: () => Effect.succeed({ effectiveTier: "minimal", configuredTier: "minimal" }),
+        recordError: () => Effect.succeed(false),
+        watchOwners: () => Effect.void,
         recordMilestone: (event, properties) =>
           Effect.sync(() => void milestones.push({ event, properties })),
         flush: Effect.void,

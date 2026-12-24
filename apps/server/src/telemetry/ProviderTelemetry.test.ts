@@ -329,6 +329,12 @@ it.effect("records each provider's state once, then again only when it changes",
                   event === "provider.status.observed" && properties !== undefined
                     ? Queue.offer(recorded, properties).pipe(Effect.as(true))
                     : Effect.succeed(false),
+                status: Effect.succeed({ effectiveTier: "minimal", configuredTier: "minimal" }),
+                statusChanges: Stream.empty,
+                setTier: () =>
+                  Effect.succeed({ effectiveTier: "minimal", configuredTier: "minimal" }),
+                recordError: () => Effect.succeed(false),
+                watchOwners: () => Effect.void,
                 recordMilestone: () => Effect.void,
                 recordOwners: () => Effect.void,
                 flush: Effect.void,

@@ -551,17 +551,30 @@ describe("releaseManagedTunnelOnShutdown", () => {
   });
 
   it.effect("marks a stale key apart from a revocation, and linking again clears it", () => {
-    const { store, values } = makeMemorySecretStore([
+    const { values, run } = makeReleaseHarness(
       [
-        CLOUD_ENDPOINT_RUNTIME_CONFIG,
-        '{"providerKind":"cloudflare_tunnel","connectorToken":"existing-token","tunnelId":"existing-tunnel"}',
+        [
+          CLOUD_ENDPOINT_RUNTIME_CONFIG,
+          '{"providerKind":"cloudflare_tunnel","connectorToken":"existing-token","tunnelId":"existing-tunnel"}',
+        ],
+        [RELAY_URL_SECRET, "https://relay.example.test"],
+        [CLOUD_LINKED_USER_ID, "user-123"],
+        [RELAY_ENVIRONMENT_CREDENTIAL_SECRET, "environment-credential"],
+        // Stored by an older host, which read the relay's plain 401 for a stale key as a revocation.
+        [CLOUD_LINK_REVOKED, "true"],
       ],
-      [RELAY_URL_SECRET, "https://relay.example.test"],
-      [CLOUD_LINKED_USER_ID, "user-123"],
-      [RELAY_ENVIRONMENT_CREDENTIAL_SECRET, "environment-credential"],
-      // Stored by an older host, which read the relay's plain 401 for a stale key as a revocation.
-      [CLOUD_LINK_REVOKED, "true"],
-    ]);
+      {
+        respond: () =>
+          Response.json(
+            {
+              _tag: "RelayEnvironmentKeyMismatchError",
+              code: "environment_key_mismatch",
+              traceId: "trace-key",
+            },
+            { status: 401 },
+          ),
+      },
+    );
     const cloudMintPublicKey =
       "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAqZ2u2LjMoAyG2QTHXmITJ9w6RzZtVUAv394XCcPV0zE=\n-----END PUBLIC KEY-----";
 
@@ -592,22 +605,7 @@ describe("releaseManagedTunnelOnShutdown", () => {
         endpointRuntime: null,
       });
       expect((yield* link.linkState()).linkKeyStale).toBe(false);
-    }).pipe(
-      provideReleaseHarness({
-        store,
-        applyConfigCalls: [],
-        requests: [],
-        respond: () =>
-          Response.json(
-            {
-              _tag: "RelayEnvironmentKeyMismatchError",
-              code: "environment_key_mismatch",
-              traceId: "trace-key",
-            },
-            { status: 401 },
-          ),
-      }),
-    );
+    }).pipe(run);
   });
 
   it.effect.each([

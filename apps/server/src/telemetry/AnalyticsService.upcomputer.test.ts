@@ -277,8 +277,8 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("telemetry prefer
           return { initial, lowered, preference, synced, raised };
         }),
       );
-      const on = { effectiveTier: "minimal", configuredTier: "minimal" };
-      const off = { effectiveTier: "off", configuredTier: "off" };
+      const on = { effectiveTier: "minimal", configuredTier: "minimal" } as const;
+      const off = { effectiveTier: "off", configuredTier: "off" } as const;
       assert.deepEqual(result, {
         initial: on,
         lowered: off,

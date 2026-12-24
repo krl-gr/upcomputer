@@ -3341,7 +3341,7 @@ export const layerWithOptions = (
             const seq = replaceByThread?.get(id);
             return seq === undefined ? [] : [seq];
           });
-          return yield* writeProviderSessionEvents({
+          const written = yield* writeProviderSessionEvents({
             runtime: entry.runtime,
             threadIds: current.attachedThreadIds,
             type: "provider-session.updated",
@@ -3358,6 +3358,7 @@ export const layerWithOptions = (
             { discard: true },
           );
           if (mcp !== undefined) reportedMcp.set(entry, mcp);
+          return written;
         },
         (effect, entry) =>
           effect.pipe(

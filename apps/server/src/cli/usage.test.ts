@@ -354,7 +354,7 @@ describe("t3 usage", () => {
         if (result._tag !== "Failure") continue;
         if (mode === "empty")
           assert.include(String(result.failure), "did not return a limits snapshot");
-        else assert.propertyVal(result.failure.cause, "message", "fixture denied");
+        else assert.propertyVal((result.failure as Error).cause, "message", "fixture denied");
       }
     }).pipe(Effect.scoped, Effect.provide(testLayer)),
   );

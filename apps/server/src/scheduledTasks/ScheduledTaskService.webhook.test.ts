@@ -15,6 +15,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Queue from "effect/Queue";
 import * as Schema from "effect/Schema";
+import * as Stream from "effect/Stream";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as TestClock from "effect/testing/TestClock";
 import * as Tracer from "effect/Tracer";
@@ -170,6 +171,12 @@ const withService = <A, E>(
                       options.events?.push({ event, properties });
                       return true;
                     }),
+                  status: Effect.succeed({ effectiveTier: "minimal", configuredTier: "minimal" }),
+                  statusChanges: Stream.empty,
+                  setTier: () =>
+                    Effect.succeed({ effectiveTier: "minimal", configuredTier: "minimal" }),
+                  recordError: () => Effect.succeed(false),
+                  watchOwners: () => Effect.void,
                   recordMilestone: () => Effect.void,
                   flush: Effect.void,
                   recordOwners: () => Effect.void,

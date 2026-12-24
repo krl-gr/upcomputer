@@ -12,8 +12,10 @@ import * as HttpBody from "effect/http/HttpBody";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpRouter from "effect/http/HttpRouter";
 
+import * as ServerConfig from "../config.ts";
 import * as GitManager from "../git/GitManager.ts";
 import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
+import * as PullRequestSyncReactor from "../orchestration-v2/PullRequestSyncReactor.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
 import { ServerProduct, composeExperimentalServerFeatures } from "../product/ServerProduct.ts";
 import * as ProjectService from "../project/ProjectService.ts";
@@ -71,13 +73,17 @@ const serverLayer = McpHttpServer.layerMcpTransport(
       Layer.mock(WorkspaceFolders.WorkspaceFolders)({}),
       Layer.mock(GitManager.GitManager)({}),
       Layer.mock(PullRequestReviewGuideService.PullRequestReviewGuideService)({}),
-      Layer.mock(PullRequestService.PullRequestService)({}),
+      Layer.mock(PullRequestService.PullRequestService)({ pollsChecks: () => false }),
+      Layer.mock(PullRequestSyncReactor.PullRequestSyncReactor)({}),
       Layer.mock(Orchestrator.OrchestratorV2)({}),
       Layer.mock(ProjectionStore.ProjectionStoreV2)({
         getThreadShell: () => Effect.succeed(null),
       }),
       NodeServices.layer,
       NodeCrypto.layer,
+      ServerConfig.layerTest(process.cwd(), { prefix: "t3-mcp-exposure-" }).pipe(
+        Layer.provide(NodeServices.layer),
+      ),
     ),
   ),
 );

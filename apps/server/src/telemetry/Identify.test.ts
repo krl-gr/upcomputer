@@ -118,7 +118,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("telemetry identi
         touched.filter((filePath) => filePath.startsWith(homeDirectory)),
         [],
       );
-    }).pipe(Effect.provide(layerIdentity("t3-telemetry-identify-no-provider-files-"))),
+    }).pipe(Effect.provide(layerIdentity)),
   );
 
   it.effect("drops the id an earlier build pinned from a provider account", () =>
@@ -133,6 +133,6 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("telemetry identi
 
       assert.deepEqual(yield* Identify.getTelemetryIdentity, { distinctId: installId, installId });
       assert.isFalse(yield* fileSystem.exists(pinnedPath));
-    }).pipe(Effect.provide(layerIdentity("t3-telemetry-identify-legacy-pin-"))),
+    }).pipe(Effect.provide(layerIdentity)),
   );
 });

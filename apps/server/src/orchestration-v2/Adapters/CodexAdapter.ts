@@ -989,7 +989,7 @@ function codexRuntimeModeTurnDefaults(runtimeMode: RuntimeMode): {
 
 /** Linked project folders become extra writable roots of a workspace-write sandbox. */
 function withLinkedProjectWritableRoots<
-  Policy extends CodexSchema.V2TurnStartParams__SandboxPolicy | null | undefined,
+  Policy extends CodexSchema.V2SandboxPolicy | null | undefined,
 >(policy: Policy, additionalDirectories: ReadonlyArray<string> | undefined): Policy {
   if (policy?.type !== "workspaceWrite" || !additionalDirectories?.length) return policy;
   const writableRoots = [...new Set([...(policy.writableRoots ?? []), ...additionalDirectories])];
