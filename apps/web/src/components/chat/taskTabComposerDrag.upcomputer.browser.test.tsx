@@ -166,7 +166,17 @@ describe("dragging a task's tab into the composer", () => {
     const { screen, moves, overStates, drops, tab } = await setup();
     await using _screen = screen;
 
-    await dragTo(tab("Ship the release notes"), tab("Fix the flaky upload"));
+    const from = tab("Ship the release notes");
+    const target = tab("Fix the flaky upload");
+    const left = () => target.element().getBoundingClientRect().left;
+    const leftAtRest = left();
+    await from.hover();
+    await commands.pointerDown();
+    await from.hover({ position: { x: 4, y: 2 }, force: true });
+    // One jump to the middle: the target makes room as soon as it is over, so a second
+    // hover would aim at its new place, next to Diff.
+    await target.hover({ force: true });
+    await vi.waitFor(() => expect(left()).toBeLessThan(leftAtRest));
     await commands.pointerUp();
 
     await vi.waitFor(() =>
