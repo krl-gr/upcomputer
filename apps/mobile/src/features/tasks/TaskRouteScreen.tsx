@@ -50,13 +50,14 @@ import {
 import { usePlannerAvailability } from "./planner/plannerData";
 import { PlannerTaskSchedule } from "./planner/PlannerTaskSchedule";
 import { useOpenThreadLink } from "../threads/useOpenThreadLink";
-import { TaskMarkdown } from "./TaskMarkdown";
+import { CitableTaskOutput } from "./CitableTaskOutput";
 import { TaskRunsSection } from "./TaskRunsSection";
 import { taskStatusChoices } from "./taskListState";
 import { taskStatusTone } from "./taskPresentation";
 import { TaskTagChip } from "./TaskTagChip";
 import { readTasksClient, useTasksAccess } from "./tasksRpc";
 import { TaskTabContext } from "./taskTabs";
+import { useCiteTaskOutput } from "./useCiteTaskOutput";
 import { useTaskRuns } from "./useTaskRuns";
 import { useTaskDetail, useTaskWorkflow } from "./useTasks";
 
@@ -67,6 +68,8 @@ export type TaskRouteParams = {
   readonly title?: string;
   /** A run count's status: the page opens on the runs in it. */
   readonly runStatus?: string;
+  /** The chat it is open beside, `environment:thread`, where quotes from its output go. */
+  readonly chat?: string;
 };
 
 // Selecting another task reuses this route, so its busy state and errors are keyed.
@@ -127,6 +130,12 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
   const project = useProjects().find(
     (entry) => entry.environmentId === environmentId && entry.id === task?.projectId,
   );
+  const cite = useCiteTaskOutput({
+    environmentId,
+    task,
+    chatKey: params.chat ?? null,
+    projectTitle: project?.title,
+  });
   const [refreshing, setRefreshing] = useState(false);
   const [busyField, setBusyField] = useState<string | null>(null);
   // A task's own tab in the side panel: no bar, and the tab shows the title.
@@ -382,7 +391,13 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
               {output !== null ? (
                 <TaskPageSection title={gt`Output`}>
                   <View className="px-1">
-                    <TaskMarkdown markdown={output} environmentId={environmentId} cwd={cwd} />
+                    <CitableTaskOutput
+                      output={output}
+                      environmentId={environmentId}
+                      cwd={cwd}
+                      task={task}
+                      onCite={cite}
+                    />
                   </View>
                 </TaskPageSection>
               ) : null}

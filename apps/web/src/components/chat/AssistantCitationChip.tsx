@@ -8,6 +8,7 @@ import {
   assistantCitationLabel,
   serializeAssistantCitation,
 } from "@t3tools/shared/assistantCitations";
+import { isTaskTitleCitation } from "@t3tools/shared/taskTitleCitation";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useOpenTask } from "@t3tools/tasks-web/openTask";
 import { useGT } from "gt-react";
@@ -72,12 +73,6 @@ function useCitationSourceLinkProps(citation: AssistantCitation) {
 }
 
 const flat = (text: string) => text.replace(/\s+/g, " ");
-
-const isTitleOnlyTaskCitation = (citation: AssistantCitation): boolean =>
-  isTaskOutputCitation(citation) &&
-  citation.prefix === "" &&
-  citation.suffix === "" &&
-  flat(citation.text) === flat(citation.taskTitle);
 
 export const citationCardClassName =
   "block min-w-0 rounded-lg bg-black/10 px-2.5 py-1.5 text-start text-sm text-muted-foreground! no-underline! wrap-break-word hover:bg-black/14 focus-visible:outline-2 focus-visible:outline-ring dark:bg-black/35 dark:hover:bg-black/50";
@@ -160,7 +155,7 @@ export function AssistantCitationEmbed({
 }) {
   const gt = useGT();
   const wholeResponse = citation.prefix === "" && citation.suffix === "";
-  const titleOnlyTask = isTitleOnlyTaskCitation(citation);
+  const titleOnlyTask = isTaskTitleCitation(citation);
   const { comment, ...quoted } = citation;
   return (
     <ResponseCard
@@ -333,7 +328,7 @@ export function AssistantCitationChip({
       {...sourceLinkProps}
       className="inline-flex min-w-0 items-center gap-[0.2em] self-baseline text-inherit no-underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current rounded-sm"
       aria-label={
-        isTitleOnlyTaskCitation(citation)
+        isTaskTitleCitation(citation)
           ? gt`View cited task: ${{ label }}`
           : isTaskOutputCitation(citation)
             ? gt`View cited task output: ${{ label }}`

@@ -10146,7 +10146,9 @@
   "515074fe681f38bb": "Retour à l’accueil",
   "ca91bde751481f6e": "Route introuvable",
   "fa7ad42d8043440e": "Retour à l’accueil",
+  "148dd9019473948b": ["Tâche : ", ["title"]],
   "398d542a78877bd4": "Commenter la citation",
+  "b348a393617fb057": "Ouvrir la tâche",
   "cf063d4a1ffd5c6e": "Avec ce commentaire, le message est trop long pour être envoyé. Raccourcissez-le pour enregistrer et fermer.",
   "359a378d204fef31": "Dev",
   "5d4dcc8a1fbee6bf": "Aperçu",
@@ -10360,6 +10362,7 @@
       "v": "v"
     }
   ],
+  "fad8811002016a65": "Citation d’une tâche",
   "53f8c86c48b6c357": "Citation de l’assistant",
   "6c2de1d96da46394": "Ouvrir la citation",
   "08423c29da470aa7": "Envoyer le message",

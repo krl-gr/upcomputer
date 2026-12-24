@@ -17,6 +17,9 @@ it("offers distinct source choices within a block and maps recursive folds witho
   expect(second?.selector.start).toBe(rendered.lastIndexOf("quote"));
   // Identical context on both sides stays ambiguous rather than guessing.
   expect(findAssistantCitationText(rendered, second!.selector)).toBeNull();
+  // A task's output is one block, folds and all.
+  const whole = collectMobileAssistantTextSelectors(markdown, null, "quote");
+  expect(whole.map(({ selector }) => selector)).toEqual([first!.selector, second!.selector]);
   const markers = [first!, second!].map(({ selector }) =>
     serializeAssistantCitation({
       version: 1,

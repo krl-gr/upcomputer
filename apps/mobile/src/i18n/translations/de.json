@@ -10126,7 +10126,9 @@
   "515074fe681f38bb": "Zur Startseite",
   "ca91bde751481f6e": "Route nicht gefunden",
   "fa7ad42d8043440e": "Zur Startseite",
+  "148dd9019473948b": ["Aufgabe: ", ["title"]],
   "398d542a78877bd4": "Kommentar zum Zitat",
+  "b348a393617fb057": "Aufgabe öffnen",
   "cf063d4a1ffd5c6e": "Durch diesen Kommentar wird die Nachricht zu lang zum Senden. Kürze ihn, um zu speichern und zu schließen.",
   "359a378d204fef31": "Dev",
   "5d4dcc8a1fbee6bf": "Vorschau",
@@ -10331,6 +10333,7 @@
       "v": "v"
     }
   ],
+  "fad8811002016a65": "Zitat aus Aufgabe",
   "53f8c86c48b6c357": "Zitat des Assistenten",
   "6c2de1d96da46394": "Zitat öffnen",
   "08423c29da470aa7": "Nachricht senden",

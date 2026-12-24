@@ -10117,7 +10117,9 @@
   "515074fe681f38bb": "Volver al inicio",
   "ca91bde751481f6e": "Ruta no encontrada",
   "fa7ad42d8043440e": "Volver al inicio",
+  "148dd9019473948b": ["Tarea: ", ["title"]],
   "398d542a78877bd4": "Comentar la cita",
+  "b348a393617fb057": "Abrir tarea",
   "cf063d4a1ffd5c6e": "Este comentario hace que el mensaje sea demasiado largo para enviarlo. Acórtalo para guardar y cerrar.",
   "359a378d204fef31": "Dev",
   "5d4dcc8a1fbee6bf": "Vista previa",
@@ -10323,6 +10325,7 @@
       "v": "v"
     }
   ],
+  "fad8811002016a65": "Cita de una tarea",
   "53f8c86c48b6c357": "Cita del asistente",
   "6c2de1d96da46394": "Abrir cita",
   "08423c29da470aa7": "Enviar mensaje",

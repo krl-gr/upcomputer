@@ -1,0 +1,36 @@
+import { StackActions, useNavigation, useRoute, type Route } from "@react-navigation/native";
+import { use } from "react";
+import { Keyboard } from "react-native";
+
+import { botChatKey, setBotChatPanelOpen } from "../bots/chat/botChatChrome";
+import { BotChatScreenContext } from "../bots/chat/botChatPanelContext";
+import { openSidePanelTaskTab, updateSidePanel } from "../side-panel/sidePanelState";
+
+/**
+ * Opens the task a chat names: beside the messages of a phone's bot chat as a tab of its side
+ * panel, and on a page of its own elsewhere, whose quotes go back to that chat. Inside the panel,
+ * the panel makes a tab of the page.
+ */
+export function useOpenTask() {
+  const navigation = useNavigation();
+  const { name, params } =
+    useRoute<Route<string, { environmentId?: string; threadId?: string } | undefined>>();
+  const chat =
+    name === "Thread" && params?.environmentId && params.threadId
+      ? botChatKey(params.environmentId, params.threadId)
+      : null;
+  const inBotChat = use(BotChatScreenContext) !== null;
+  return (task: {
+    readonly environmentId: string;
+    readonly taskId: string;
+    readonly title: string;
+  }) => {
+    Keyboard.dismiss();
+    if (inBotChat && chat !== null) {
+      updateSidePanel(chat, (state) => openSidePanelTaskTab(state, task));
+      setBotChatPanelOpen(chat, true);
+      return;
+    }
+    navigation.dispatch(StackActions.push("Task", { ...task, ...(chat === null ? {} : { chat }) }));
+  };
+}
