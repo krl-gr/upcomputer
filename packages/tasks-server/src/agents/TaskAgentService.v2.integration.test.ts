@@ -2107,7 +2107,11 @@ const secondTurnWithOneDelegateLeft = Effect.fnUntraced(function* (
   {
     createTaskWith,
     finishTurn,
-  }: Pick<Parameters<Parameters<typeof runSlice>[1]>[0], "createTaskWith" | "finishTurn">,
+    started,
+  }: Pick<
+    Parameters<Parameters<typeof runSlice>[1]>[0],
+    "createTaskWith" | "finishTurn" | "started"
+  >,
   firstReply: string,
 ) {
   const run = yield* createTaskWith(`Delegate. ${GATE}`);
@@ -2118,6 +2122,13 @@ const secondTurnWithOneDelegateLeft = Effect.fnUntraced(function* (
   yield* settledTurns(run.threadId, 1);
   yield* finishTurn(done, { reply: `First part. ${GATE}` });
   yield* runningTurn(run.threadId);
+  // The run reads as running before the provider has its turn.
+  yield* eventually(
+    "the provider's second turn",
+    turnsIn(started, run.threadId).pipe(
+      Effect.map((turns) => (turns.length === 2 ? Option.some(true) : Option.none())),
+    ),
+  );
   return { run, working };
 });
 
