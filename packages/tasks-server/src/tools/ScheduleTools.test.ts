@@ -13,6 +13,7 @@ import {
   ThreadManagementService,
 } from "../../../../apps/server/src/extensionApi.ts";
 import * as ServerSettings from "../../../../apps/server/src/serverSettings.ts";
+import { RemoteTaskAgentRuns } from "../agents/RemoteTaskAgentRuns.ts";
 import { TaskAgentService, type TaskAgentServiceShape } from "../agents/TaskAgentService.ts";
 import {
   TaskToolContextResolver,
@@ -58,6 +59,7 @@ const layer = TaskToolServiceLive.pipe(
       Layer.succeed(TaskAgentService, {
         scheduleTaskChanged: () => Effect.void,
       } as unknown as TaskAgentServiceShape),
+      Layer.succeed(RemoteTaskAgentRuns, {} as never),
       Layer.succeed(ThreadManagementService, {} as never),
       Layer.succeed(InstructionUpdatesService, {} as never),
       Layer.succeed(BotService, {} as never),
@@ -362,6 +364,7 @@ it.effect("a task-agent run may write the schedule without listing the tools", (
       createdAt: timestamp,
       updatedAt: timestamp,
       archivedAt: null,
+      runOn: null,
     });
     yield* repository.createAgentRun({
       id: TaskAgentRunId.make("run-1"),
@@ -374,6 +377,8 @@ it.effect("a task-agent run may write the schedule without listing the tools", (
       completedAt: null,
       triggerRunId: null,
       continuesRunId: null,
+      environmentId: null,
+      remoteThreadId: null,
     });
     const added = yield* ok("task_schedule_add", { taskIds: ["a"], date: "2026-10-08" }, agentRun);
     const id = added.entries[0].id;

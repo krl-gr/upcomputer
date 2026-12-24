@@ -135,6 +135,16 @@ const verboseAgent = {
   type: "boolean",
   description: "true: reply with the whole agent, instructions included, as agent_get returns it.",
 } as const;
+const runOn = {
+  type: ["string", "null"],
+  description:
+    "The computer the agent's runs work on: an environmentId from t3_environment_links, or null for this one, the default. The task stays here; the run reports at its end. Only when the user asks.",
+} as const;
+const machineNote = {
+  type: "string",
+  description:
+    "What every agent that runs on the computer in runOn must know about it: paths, where tools are, rules. Added to the first message of each run there. Replaces the whole note, shared by all agents that run there; an empty string removes it. agent_get returns the current one.",
+} as const;
 /** What the short reply of task_update and task_create holds, for their descriptions. */
 const SHORT_TASK_REPLY =
   "the task's id, title, status, audience, kind, tags, notBefore and updatedAt, and for description and output only their length (and output's first line)";
@@ -443,7 +453,7 @@ export const TASK_TOOL_SPECS: ReadonlyArray<TaskToolSpec> = [
     mutation: "read",
     name: "agent_get",
     description:
-      "Load one task-agent definition. An archived agent loads only with includeArchived: true; read one only when the user asks about it.",
+      "Load one task-agent definition, with machineNote when it runs on a linked computer. An archived agent loads only with includeArchived: true; read one only when the user asks about it.",
     inputSchema: object({ id, includeArchived: { type: "boolean" } }, ["id"]),
   },
   {
@@ -488,6 +498,8 @@ export const TASK_TOOL_SPECS: ReadonlyArray<TaskToolSpec> = [
         tools: tags,
         skills: tags,
         instructions: id,
+        runOn,
+        machineNote,
         verbose: verboseAgent,
       },
       ["name"],
@@ -525,6 +537,8 @@ export const TASK_TOOL_SPECS: ReadonlyArray<TaskToolSpec> = [
           description:
             "true archives the agent: it never starts runs and leaves agent lists, and keeps its enabled state, runs and tasks. false unarchives it in that state; an enabled agent then starts on its matching tasks. Only when the user asks.",
         },
+        runOn,
+        machineNote,
         verbose: verboseAgent,
       },
       ["id"],
