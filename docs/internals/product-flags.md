@@ -37,6 +37,7 @@ The web composition carries the flags too. Upstream files call `apps/web/src/pro
 - The sidebar has no Settled section and no bulk Settle. Settings, Threads shows Auto-settle only while a connected server still advertises `threadAutoSettlement` (`product/autoSettleSettings.ts`; the mobile Threads page checks the same capability).
 - Without `terminal`, Settings, Projects edits only the worktree setup action, the one action that still runs (`projectSetupActions/`): no icon, shortcut, preview or settle fields, and manual actions stay stored but unlisted.
 - Thread search (sidebar and command palette) does not match pull request numbers, and the matched PR number is not shown (`Sidebar.logic.ts`, `CommandPalette.logic.ts`, `ThreadSearchPullRequestNumber`).
+- `threadSettlement`: `up thread settle` and `unsettle` are not listed in the help, and a thread group's menu in the phone apps has no "Settle group".
 - `mcpOAuth`: `/connect-agent` redirects home.
 - `scheduledTaskWebhooks`: Scheduled prompts offer no "On webhook" trigger (an existing webhook task keeps its own), and Connections hides "Hold webhooks while offline".
 - `cliCommand`: no `up` command row in Settings, General.

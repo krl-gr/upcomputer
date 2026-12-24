@@ -25,9 +25,11 @@ import {
 } from "@t3tools/contracts/orchestratorMcp";
 import { ProjectTrackedFolders } from "@t3tools/contracts/project";
 import * as HostProcess from "@t3tools/shared/HostProcess";
+import { UPCOMPUTER_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
 import * as Console from "effect/Console";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
+import * as Function from "effect/Function";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -1541,6 +1543,8 @@ const makeSettlementCommand = (action: "settle" | "unsettle") =>
         );
       }).pipe(reportThreadErrors),
     ),
+    // Up.computer has no settled threads; the commands still answer, so scripts keep working.
+    UPCOMPUTER_PRODUCT_FLAGS.threadSettlement ? Function.identity : Command.unlisted,
   );
 
 export const threadCommand = Command.make("thread").pipe(

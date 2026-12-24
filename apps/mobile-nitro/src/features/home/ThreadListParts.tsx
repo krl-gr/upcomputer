@@ -10,6 +10,7 @@ import {
 import { threadGroupPinnable } from "@t3tools/client-runtime/state/thread-groups";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
 import { flattenThemeColor, themeColorWithAlpha } from "@t3tools/shared/mobileTheme";
+import { UPCOMPUTER_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
 import { msg, plural, part } from "gt-i18n";
 import { useNavigation, type StackNavigationProp } from "nitro-ui-navigation";
 import type { DetailRoutes } from "../../routes.ts";
@@ -169,12 +170,17 @@ export function ThreadGroupHeader(props: {
           },
         ]
       : []),
-    {
-      id: GROUP_MENU_ACTION_IDS.settle,
-      title: settled ? m(msg("Reopen group")) : m(msg("Settle group")),
-      systemImage: settled ? "arrow.uturn.backward" : "checkmark",
-      disabled: !props.canSettle,
-    },
+    // Up.computer has no settled threads.
+    ...(UPCOMPUTER_PRODUCT_FLAGS.threadSettlement
+      ? [
+          {
+            id: GROUP_MENU_ACTION_IDS.settle,
+            title: settled ? m(msg("Reopen group")) : m(msg("Settle group")),
+            systemImage: settled ? "arrow.uturn.backward" : "checkmark",
+            disabled: !props.canSettle,
+          },
+        ]
+      : []),
   ];
   const editEntries: ReadonlyArray<MenuEntry> = [
     {

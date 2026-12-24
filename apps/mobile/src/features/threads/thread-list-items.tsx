@@ -43,6 +43,7 @@ import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import { toServerClock } from "@t3tools/client-runtime/clock";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { issueChoiceLabels } from "@t3tools/client-runtime/issue-presentation";
+import { UPCOMPUTER_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
 import { canMarkThreadUnread } from "@t3tools/client-runtime/state/thread-selection";
@@ -830,12 +831,17 @@ export const ThreadListGroupHeader = memo(function ThreadListGroupHeader(props: 
           } satisfies MenuAction,
         ]
       : []),
-    {
-      id: GROUP_MENU_ACTION_IDS.settle,
-      title: settled ? gt`Reopen group` : gt`Settle group`,
-      image: settled ? "arrow.uturn.backward" : "checkmark",
-      attributes: { disabled: !props.canSettle },
-    },
+    // Up.computer has no settled threads.
+    ...(UPCOMPUTER_PRODUCT_FLAGS.threadSettlement
+      ? [
+          {
+            id: GROUP_MENU_ACTION_IDS.settle,
+            title: settled ? gt`Reopen group` : gt`Settle group`,
+            image: settled ? "arrow.uturn.backward" : "checkmark",
+            attributes: { disabled: !props.canSettle },
+          } satisfies MenuAction,
+        ]
+      : []),
     snoozed
       ? {
           id: GROUP_MENU_ACTION_IDS.wake,
