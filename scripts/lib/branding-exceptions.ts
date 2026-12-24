@@ -520,4 +520,9 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     line: /Regularly synced T3 Code fork/,
     reason: "The home page says that Up.computer is a fork of T3 Code (the user's decision).",
   },
+  {
+    path: "apps/marketing/src/pages/index.astro",
+    line: /Regularly synced T3 Code fork/,
+    reason: "The link preview of the home page says the same as the page itself.",
+  },
 ];
