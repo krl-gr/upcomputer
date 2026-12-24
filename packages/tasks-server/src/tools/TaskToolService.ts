@@ -53,6 +53,7 @@ import {
   type BotWriteInput,
   type TaskAgent,
   type TaskAgentRun,
+  type TaskEvent,
   type TaskAudience,
   type TaskAutomation,
   type InstructionsField,
@@ -83,6 +84,7 @@ import {
 import type { TaskToolInvocationContext } from "./TaskToolTypes.ts";
 
 import { agentRunModes, broaderRunMode, type RunModes } from "../agents/runModes.ts";
+import { isRecord, REMOTE_RUN_EVENT_KINDS } from "../agents/TaskAgentRunContext.ts";
 import {
   agentWorks,
   nextAgentArchivedAt,
@@ -295,6 +297,18 @@ function buildRemoteRunTranscript(
 }
 
 const TRANSCRIPT_TAIL = 40;
+
+/** The run's own lines among its task's events, which come newest first, oldest first. */
+function remoteRunEvents(events: ReadonlyArray<TaskEvent>, runId: TaskAgentRunId) {
+  return events
+    .flatMap(({ kind, createdAt, payload }) =>
+      // Agents can append events of any kind, with any payload or none.
+      isRecord(payload) && payload.agentRunId === runId
+        ? [{ at: createdAt, kind, text: payload.text }]
+        : [],
+    )
+    .toReversed();
+}
 
 function newestEntries(entries: ReadonlyArray<TranscriptEntry>, input: AgentRunTranscriptInput) {
   // Walk newest first so the character budget keeps the most recent entries.
@@ -1697,9 +1711,20 @@ const make = Effect.gen(function* () {
         case "agent_run_get": {
           const input = yield* decoders.agent_run_get(args);
           const run = yield* repository.getAgentRunById(input);
-          return Option.isSome(run)
-            ? { isError: false, text: json({ run: run.value }) }
-            : { isError: true, text: `Agent run '${input.id}' was not found.` };
+          if (Option.isNone(run))
+            return { isError: true, text: `Agent run '${input.id}' was not found.` };
+          if (run.value.remoteEnvironmentId === null)
+            return { isError: false, text: json({ run: run.value }) };
+          // The app does not show these, so an agent must be able to tell the person.
+          const { events } = yield* repository.events({
+            taskId: run.value.taskId,
+            kinds: REMOTE_RUN_EVENT_KINDS,
+            limit: 200,
+          });
+          return {
+            isError: false,
+            text: json({ run: run.value, events: remoteRunEvents(events, input.id) }),
+          };
         }
         case "agent_run_search": {
           return {
