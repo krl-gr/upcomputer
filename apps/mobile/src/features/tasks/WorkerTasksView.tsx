@@ -248,7 +248,7 @@ export function WorkerTasksView(props: {
         filterCount={appliedCount}
       />
       <BotChatTaskListDrag>
-        {(scrollEnabled) => (
+        {(scrollEnabled, onScroll) => (
           <LegendList
             ref={listRef}
             scrollEnabled={scrollEnabled}
@@ -285,6 +285,7 @@ export function WorkerTasksView(props: {
               paddingBottom: Math.max(bottomSafeArea, workspace?.bottomClearance ?? 0),
             }}
             onScroll={(event) => {
+              onScroll?.();
               workspace?.recordScrollOffset(
                 "tasks",
                 Math.max(0, event.nativeEvent.contentOffset.y + contentTopInset),

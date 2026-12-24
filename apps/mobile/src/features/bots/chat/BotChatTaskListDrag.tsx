@@ -17,8 +17,10 @@ import {
 const HOLD_MS = 220;
 const LIFT_SLOP = 6;
 const SCROLL_SLOP = 10;
+/** A list that scrolled this recently is still moving: the finger came down to stop it. */
+const SCROLLING_MS = 100;
 
-type ListOf = (scrollEnabled: boolean) => ReactNode;
+type ListOf = (scrollEnabled: boolean, onScroll?: () => void) => ReactNode;
 
 /**
  * In a phone bot chat's panel, the Tasks list whose rows can be dragged to the composer: hold a
@@ -41,6 +43,9 @@ function DragArea(props: { readonly threadKey: string; readonly children: ListOf
   // and the scroll takes the finger away from the drag.
   const [holding, setHolding] = useState(false);
   const held = useSharedValue(false);
+  /** Whether the gesture follows the touch. Once it has failed, a second finger still reaches a row. */
+  const following = useSharedValue(false);
+  const scrolledAt = useRef(0);
   const start = useSharedValue({ x: 0, y: 0 });
   const active = useSharedValue(false);
   const lift = useEffectEvent((x: number, y: number) => {
@@ -57,10 +62,15 @@ function DragArea(props: { readonly threadKey: string; readonly children: ListOf
       .manualActivation(true)
       .maxPointers(1)
       .shouldCancelWhenOutside(false)
-      .onTouchesDown((event) => {
+      .onTouchesDown((event, manager) => {
+        if (event.numberOfTouches > 1) {
+          if (!active.value) manager.fail();
+          return;
+        }
         const touch = event.allTouches[0];
         if (!touch) return;
-        active.value = false;
+        following.value = true;
+        held.value = false;
         start.value = { x: touch.absoluteX, y: touch.absoluteY };
       })
       .onTouchesMove((event, manager) => {
@@ -79,16 +89,22 @@ function DragArea(props: { readonly threadKey: string; readonly children: ListOf
         taskDragPoint.y.value = event.absoluteY;
       })
       .onFinalize((event, success) => {
+        following.value = false;
         runOnJS(release)();
         if (!active.value) return;
         active.value = false;
         runOnJS(endTaskDrag)(success ? event.absoluteY : null);
       });
   });
+  const [onScroll] = useState(() => () => {
+    scrolledAt.current = Date.now();
+  });
   const [grab] = useState(() => (task: DraggedTask) => {
-    touched.current = task;
     clearTimeout(holdTimer.current);
+    if (Date.now() - scrolledAt.current < SCROLLING_MS) return;
+    touched.current = task;
     holdTimer.current = setTimeout(() => {
+      if (!following.get()) return;
       held.set(true);
       setHolding(true);
     }, HOLD_MS);
@@ -99,7 +115,7 @@ function DragArea(props: { readonly threadKey: string; readonly children: ListOf
     <TaskRowGrabContext value={grab}>
       <GestureDetector gesture={gesture}>
         <View collapsable={false} className="flex-1">
-          {props.children(!holding)}
+          {props.children(!holding, onScroll)}
         </View>
       </GestureDetector>
     </TaskRowGrabContext>
