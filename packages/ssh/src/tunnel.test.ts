@@ -250,6 +250,62 @@ describe("ssh tunnel scripts", () => {
     },
   );
 
+  // Another tool is also called up: it reads its input and rejects --version.
+  const OTHER_UP = `#!/bin/sh\ncat >"$HOME/up-stdin"\necho "unknown flag: $1" >&2\nexit 2\n`;
+  const hostCommand = (name: string, version: string) =>
+    `#!/bin/sh\ncase "$1" in --version) echo "up v${version}" ;; *) echo "host ${name} $*" ;; esac\n`;
+  it.each([
+    { name: "a matching up before t3", up: "match", t3: true, output: "host up serve\n" },
+    { name: "up at another version", up: "9.9.9", t3: true, output: "host t3 serve\n" },
+    { name: "another program called up", up: "other", t3: true, output: "host t3 serve\n" },
+    { name: "another program called up, no t3", up: "other", t3: false, output: null },
+  ])("looks for the host's up command, then t3: $name", ({ up, t3, output }) => {
+    const root = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-ssh-runner-"));
+    try {
+      const bin = NodePath.join(root, "bin");
+      const home = NodePath.join(root, "home");
+      NodeFS.mkdirSync(bin);
+      NodeFS.mkdirSync(home);
+      // A host the release archive cannot run on, so only reuse can succeed.
+      NodeFS.writeFileSync(
+        NodePath.join(bin, "uname"),
+        `#!/bin/sh\ncase "$1" in -s) echo Darwin ;; -m) echo x86_64 ;; esac\n`,
+        { mode: 0o755 },
+      );
+      NodeFS.writeFileSync(
+        NodePath.join(bin, "up"),
+        up === "other" ? OTHER_UP : hostCommand("up", up === "match" ? ARCHIVE.archiveVersion : up),
+        { mode: 0o755 },
+      );
+      if (t3) {
+        NodeFS.writeFileSync(NodePath.join(bin, "t3"), hostCommand("t3", ARCHIVE.archiveVersion), {
+          mode: 0o755,
+        });
+      }
+      const runner = NodePath.join(root, "run-t3.sh");
+      NodeFS.writeFileSync(runner, SshTunnel.buildRemoteT3RunnerScript(ARCHIVE));
+      // The SSH session's input stays open in a launch: the other up must not read it.
+      const result = NodeChildProcess.spawnSync("sh", [runner, "serve"], {
+        encoding: "utf8",
+        input: "from ssh\n",
+        timeout: 10_000,
+        env: { HOME: home, PATH: `${bin}:${process.env.PATH ?? ""}` },
+      });
+      if (output === null) {
+        assert.notEqual(result.status, 0);
+        assert.include(result.stderr, "has no t3 release archive.");
+      } else {
+        assert.equal(result.status, 0, result.stderr);
+        assert.equal(result.stdout, output);
+      }
+      if (up === "other") {
+        assert.equal(NodeFS.readFileSync(NodePath.join(home, "up-stdin"), "utf8"), "");
+      }
+    } finally {
+      NodeFS.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it("retries when a readiness reply is cut off mid-body", async () => {
     const launch = SshTunnel.buildRemoteLaunchScript({ nodeScriptPath: "/fake/server.ts" });
     const waitReady = /node - "\$REMOTE_PORT"[^\n]*<<'NODE'\n([\s\S]*?)\nNODE\n/.exec(launch)?.[1];
