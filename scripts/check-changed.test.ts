@@ -112,6 +112,33 @@ describe("check:changed", () => {
     // A script-only change still builds the app it opens.
     assert.isTrue(decide(["scripts/smoke-desktop-app.ts"], packages, false).outputs.build);
   });
+
+  it("skips the product jobs only when every changed file belongs to the website", () => {
+    const packages = readWorkspace();
+    const site = "apps/marketing/src/pages/index.astro";
+    const siteOnly = (files: ReadonlyArray<string> | null, full = false) =>
+      decide(files, packages, full).outputs.site_only;
+    assert.isTrue(siteOnly([site, "apps/marketing/public/robots.txt"]));
+    for (const file of [
+      "apps/web/src/main.tsx",
+      "apps/marketing/package.json",
+      "apps/marketing/vite.config.ts",
+      "docs/README.md",
+      "pnpm-lock.yaml",
+      ".github/workflows/ci.yml",
+    ]) {
+      assert.isFalse(siteOnly([site, file]), file);
+    }
+    assert.isFalse(siteOnly([]), "empty diff");
+    assert.isFalse(siteOnly(null), "unknown diff");
+    assert.isFalse(siteOnly([site], true), "push to main");
+    const withSite = (change: { hasTest?: boolean; deps?: ReadonlyArray<string> }, name: string) =>
+      packages.map((pkg) => (pkg.name === name ? { ...pkg, ...change } : pkg));
+    const tested = withSite({ hasTest: true }, "@upcomputer/marketing");
+    assert.isFalse(decide([site], tested, false).outputs.site_only, "the site has tests");
+    const imported = withSite({ deps: ["@upcomputer/marketing"] }, "@t3tools/web");
+    assert.isFalse(decide([site], imported, false).outputs.site_only, "a package uses the site");
+  });
 });
 
 // Hooks export GIT_DIR and GIT_INDEX_FILE, and user config or the default
