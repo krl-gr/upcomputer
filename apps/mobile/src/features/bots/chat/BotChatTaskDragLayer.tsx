@@ -1,4 +1,3 @@
-import { useGT } from "gt-react-native";
 import { useEffect, useEffectEvent } from "react";
 import { useWindowDimensions, View } from "react-native";
 import { useReanimatedKeyboardAnimation } from "react-native-keyboard-controller";
@@ -9,31 +8,26 @@ import Animated, {
   useSharedValue,
   type SharedValue,
 } from "react-native-reanimated";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { AssistantCitation, EnvironmentId } from "@t3tools/contracts";
+import { taskTitleCitation } from "@t3tools/shared/taskTitleCitation";
 
 import { AppText as Text } from "../../../components/ui/AppText";
 import { UpIcon } from "../../../components/up-icons/UpIcon";
-import {
-  captureComposerDraftInsertion,
-  insertComposerDraftText,
-} from "../../../state/use-composer-drafts";
 import { TaskProjectBadge } from "../../tasks/TaskProjectBadge";
 import {
-  endTaskDrag,
+  leaveTaskDrag,
   registerTaskDropTarget,
   setTaskDragOver,
   taskDragPoint,
   taskDragPresence,
-  taskQuote,
   useTaskDrag,
   type DraggedTask,
 } from "./botChatTaskDrag";
 import { useBotChatRaisedStyle, useBotChatSurface } from "./botChatSurface";
+import { composerTop, isOverComposer, type ComposerPlace } from "./floatingControlLayout";
 
 /** The card floats this far over the finger, which would hide it. */
 const FINGER_GAP = 18;
-/** The composer takes the task a little before the finger reaches it. */
-const DROP_SLOP = 12;
 const SCREEN_EDGE = 12;
 const CARD_MAX_WIDTH = 300;
 const CARD_ICON = 24;
@@ -44,59 +38,59 @@ const CARD_ICON = 24;
  */
 export function BotChatTaskDragLayer(props: {
   readonly threadKey: string;
-  /** The draft a dropped task is quoted in, as the composer edits it. */
-  readonly draftKey: string;
+  /** Quotes a dropped task in the message; absent while the composer takes no quotes. */
+  readonly onQuote: ((citation: AssistantCitation) => void) | undefined;
+  /** The composer's height above the screen's bottom edge, with the cards above it. */
   readonly composerHeight: SharedValue<number>;
+  readonly cardsHeight: SharedValue<number>;
   /** How much of that height slides under the keyboard. */
   readonly keyboardOffset: number;
 }) {
-  const { threadKey, draftKey, composerHeight, keyboardOffset } = props;
+  const { threadKey, onQuote, composerHeight, cardsHeight, keyboardOffset } = props;
   const { height: screenHeight, width: screenWidth } = useWindowDimensions();
   const { height: keyboard } = useReanimatedKeyboardAnimation();
   const drag = useTaskDrag(threadKey);
-  const composerTop = () =>
-    screenHeight - composerHeight.value - Math.max(0, -keyboard.value - keyboardOffset);
-  const contains = useEffectEvent((y: number) => y > composerTop() - DROP_SLOP);
-  const landing = useEffectEvent(() => ({ x: screenWidth / 2, y: composerTop() + 60 }));
+  const place = (): ComposerPlace => {
+    "worklet";
+    return {
+      screenHeight,
+      height: composerHeight.value,
+      cardsHeight: cardsHeight.value,
+      bottomInset: keyboardOffset,
+      keyboardHeight: -keyboard.value,
+    };
+  };
+  const contains = useEffectEvent((y: number) => isOverComposer(y, place()));
+  const landing = useEffectEvent(() => ({ x: screenWidth / 2, y: composerTop(place()) + 60 }));
   const add = useEffectEvent((task: DraggedTask) => {
-    const quote = taskQuote(task);
-    if (quote === null) return;
-    const target = captureComposerDraftInsertion(draftKey);
-    const spaced = target.start > 0 && !/\s/.test(target.text[target.start - 1]!);
-    insertComposerDraftText(draftKey, spaced ? ` ${quote}` : quote, target);
+    const citation = taskTitleCitation(task);
+    if (citation) onQuote?.(citation);
   });
+  const takesQuotes = onQuote !== undefined;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- offers this chat's composer to the drag, which starts in the panel
   useEffect(() => {
-    const unregister = registerTaskDropTarget(threadKey, {
+    if (!takesQuotes) return;
+    return registerTaskDropTarget(threadKey, {
       contains: (y) => contains(y),
       landing: () => landing(),
       add: (task) => add(task),
     });
-    return () => {
-      unregister();
-      endTaskDrag(null);
-    };
-  }, [threadKey]);
+  }, [threadKey, takesQuotes]);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a chat left during a drag takes the gesture with it, so nothing else would end the drag
+  useEffect(() => () => leaveTaskDrag(threadKey), [threadKey]);
   const held = drag?.held === true;
   useAnimatedReaction(
-    () =>
-      held &&
-      taskDragPoint.y.value >
-        screenHeight -
-          composerHeight.value -
-          Math.max(0, -keyboard.value - keyboardOffset) -
-          DROP_SLOP,
+    () => held && takesQuotes && isOverComposer(taskDragPoint.y.value, place()),
     (over, was) => {
       if (over !== was) runOnJS(setTaskDragOver)(over);
     },
-    [held, screenHeight, keyboardOffset],
+    [held, takesQuotes, screenHeight, keyboardOffset],
   );
-  return drag ? <LiftedTask task={drag.task} over={drag.over} /> : null;
+  return drag ? <LiftedTask task={drag.task} /> : null;
 }
 
-function LiftedTask(props: { readonly task: DraggedTask; readonly over: boolean }) {
-  const { task, over } = props;
-  const gt = useGT();
+function LiftedTask(props: { readonly task: DraggedTask }) {
+  const { task } = props;
   const raised = useBotChatRaisedStyle();
   const surface = useBotChatSurface();
   const { width: screenWidth } = useWindowDimensions();
@@ -138,16 +132,12 @@ function LiftedTask(props: { readonly task: DraggedTask; readonly over: boolean 
             size={CARD_ICON}
           />
         )}
-        <View className="min-w-0 shrink">
-          <Text numberOfLines={1} className="text-[17px] font-t3-medium text-foreground">
-            {task.title}
-          </Text>
-          {over ? (
-            <Text numberOfLines={1} className="text-sm text-primary-text">
-              {gt`Let go to add to your message`}
-            </Text>
-          ) : null}
-        </View>
+        <Text
+          numberOfLines={1}
+          className="min-w-0 shrink text-[17px] font-t3-medium text-foreground"
+        >
+          {task.title}
+        </Text>
       </View>
     </Animated.View>
   );

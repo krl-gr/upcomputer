@@ -1,4 +1,4 @@
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { AssistantCitation, EnvironmentId, ThreadId } from "@t3tools/contracts";
 import * as Haptics from "expo-haptics";
 import { useGT } from "gt-react-native";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
@@ -76,24 +76,25 @@ export function BotChatBar(props: {
   readonly threadId: ThreadId;
   /** The composer's height above the screen's bottom edge, keyboard closed. */
   readonly composerHeight: SharedValue<number>;
+  /** The part of it that the cards above the composer take, such as an approval. */
+  readonly cardsHeight: SharedValue<number>;
   /** How much of that height slides under the keyboard. */
   readonly keyboardOffset: number;
-  /** The draft the composer edits, where a dragged task is quoted. */
-  readonly draftKey: string | null;
+  /** Quotes a dropped task in the message; absent while the composer takes no quotes. */
+  readonly onQuoteTask: ((citation: AssistantCitation) => void) | undefined;
 }) {
   const chrome = useBotChatChrome(props.environmentId, props.threadId);
   if (chrome === null) return null;
   return (
     <>
       <Bar threadKey={chrome.threadKey} composerHeight={props.composerHeight} />
-      {props.draftKey === null ? null : (
-        <BotChatTaskDragLayer
-          threadKey={chrome.threadKey}
-          draftKey={props.draftKey}
-          composerHeight={props.composerHeight}
-          keyboardOffset={props.keyboardOffset}
-        />
-      )}
+      <BotChatTaskDragLayer
+        threadKey={chrome.threadKey}
+        onQuote={props.onQuoteTask}
+        composerHeight={props.composerHeight}
+        cardsHeight={props.cardsHeight}
+        keyboardOffset={props.keyboardOffset}
+      />
     </>
   );
 }

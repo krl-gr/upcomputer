@@ -1,4 +1,4 @@
-import { use, useEffectEvent, useRef, useState, type ReactNode } from "react";
+import { use, useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { runOnJS, useSharedValue } from "react-native-reanimated";
@@ -6,6 +6,7 @@ import { runOnJS, useSharedValue } from "react-native-reanimated";
 import { BotChatPanelContext } from "./botChatPanelContext";
 import {
   endTaskDrag,
+  leaveTaskDrag,
   liftTask,
   taskDragPoint,
   TaskRowGrabContext,
@@ -33,6 +34,7 @@ export function BotChatTaskListDrag(props: { readonly children: ListOf }) {
 }
 
 function DragArea(props: { readonly threadKey: string; readonly children: ListOf }) {
+  const { threadKey } = props;
   const touched = useRef<DraggedTask | null>(null);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // The list stops scrolling once a row is held: a quick move would otherwise scroll it too,
@@ -42,7 +44,7 @@ function DragArea(props: { readonly threadKey: string; readonly children: ListOf
   const start = useSharedValue({ x: 0, y: 0 });
   const active = useSharedValue(false);
   const lift = useEffectEvent((x: number, y: number) => {
-    if (touched.current) liftTask(props.threadKey, touched.current, x, y);
+    if (touched.current) liftTask(threadKey, touched.current, x, y);
   });
   const [release] = useState(() => () => {
     clearTimeout(holdTimer.current);
@@ -91,6 +93,8 @@ function DragArea(props: { readonly threadKey: string; readonly children: ListOf
       setHolding(true);
     }, HOLD_MS);
   });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- another tab opened during a drag takes the list and its gesture away, so nothing else would end the drag
+  useEffect(() => () => leaveTaskDrag(threadKey), [threadKey]);
   return (
     <TaskRowGrabContext value={grab}>
       <GestureDetector gesture={gesture}>

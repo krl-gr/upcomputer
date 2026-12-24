@@ -1,14 +1,4 @@
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
-import {
-  ASSISTANT_CITATION_MAX_TEXT_LENGTH,
-  ASSISTANT_CITATION_TASK_TITLE_LENGTH,
-  TaskOutputCitation,
-} from "@t3tools/contracts";
-import {
-  serializeAssistantCitation,
-  splitsSurrogatePair,
-} from "@t3tools/shared/assistantCitations";
-import { Option, Schema } from "effect";
 import * as Haptics from "expo-haptics";
 import { createContext, useSyncExternalStore } from "react";
 import { makeMutable, withTiming } from "react-native-reanimated";
@@ -45,7 +35,10 @@ let origin = { x: 0, y: 0 };
 const targets = new Map<string, TaskDropTarget>();
 const listeners = new Set<() => void>();
 
-/** A bot chat's composer: whether a point is over it, where a task lands, and adding the task. */
+/**
+ * A bot chat's composer: whether a point is over it, where a task lands, and adding the task.
+ * Registered only while the composer takes quotes, so a locked one shows and takes nothing.
+ */
 export interface TaskDropTarget {
   readonly contains: (y: number) => boolean;
   readonly landing: () => { readonly x: number; readonly y: number };
@@ -66,8 +59,11 @@ function set(next: TaskDrag | null) {
 
 export function registerTaskDropTarget(threadKey: string, target: TaskDropTarget) {
   targets.set(threadKey, target);
+  set(drag);
   return () => {
-    if (targets.get(threadKey) === target) targets.delete(threadKey);
+    if (targets.get(threadKey) !== target) return;
+    targets.delete(threadKey);
+    set(drag);
   };
 }
 
@@ -111,6 +107,11 @@ export function endTaskDrag(y: number | null) {
   }, duration);
 }
 
+/** Puts the task back when its chat or list goes away, and the gesture that would end the drag. */
+export function leaveTaskDrag(threadKey: string) {
+  if (drag?.threadKey === threadKey) endTaskDrag(null);
+}
+
 export function useTaskDrag(threadKey: string) {
   const read = () => (drag?.threadKey === threadKey ? drag : null);
   return useSyncExternalStore(subscribe, read, read);
@@ -119,7 +120,7 @@ export function useTaskDrag(threadKey: string) {
 /** What the composer shows: "ready" while a task is held, "over" while letting go adds it. */
 export function useTaskDropState(threadKey: string) {
   const read = () =>
-    drag?.threadKey !== threadKey || !drag.held
+    drag?.threadKey !== threadKey || !drag.held || !targets.has(threadKey)
       ? null
       : drag.over
         ? ("over" as const)
@@ -138,30 +139,3 @@ export function useIsTaskLifted(taskId: string) {
  * down on, which the list's one drag gesture then lifts.
  */
 export const TaskRowGrabContext = createContext<((task: DraggedTask) => void) | null>(null);
-
-const decodeCitation = Schema.decodeOption(TaskOutputCitation);
-
-function clip(value: string, maxLength: number): string {
-  if (value.length <= maxLength) return value;
-  return value.slice(0, splitsSurrogatePair(value, maxLength) ? maxLength - 1 : maxLength);
-}
-
-/** The task as a quote in a draft: the desktop's citation, with the title as its text. */
-export function taskQuote(task: DraggedTask): string | null {
-  const title = task.title.trim();
-  const text = clip(title, ASSISTANT_CITATION_MAX_TEXT_LENGTH);
-  const citation = Option.getOrNull(
-    decodeCitation({
-      version: 1,
-      environmentId: task.environmentId,
-      taskId: task.taskId,
-      taskTitle: clip(title, ASSISTANT_CITATION_TASK_TITLE_LENGTH),
-      text,
-      start: 0,
-      end: text.length,
-      prefix: "",
-      suffix: "",
-    }),
-  );
-  return citation && `${serializeAssistantCitation(citation)} `;
-}
