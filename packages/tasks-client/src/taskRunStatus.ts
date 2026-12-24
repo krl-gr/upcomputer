@@ -1,3 +1,5 @@
+import { statusGroupKey } from "./taskStatusGroups.ts";
+
 /** Run-count status for a blocked run that is no longer its task's latest run. */
 const SUPERSEDED_BLOCKED_RUN_STATUS = "blocked:superseded";
 
@@ -16,7 +18,7 @@ const FINISHED_RUN_STATUSES = new Set([
 
 /**
  * A finished run is history: a thread row counts it only until the thread is seen. Running,
- * finalizing and awaiting-input runs are active and always count. Mirrors the server's rule.
+ * finalizing and a task's latest blocked run are active and always count. Mirrors the server's rule.
  */
 export function isFinishedRunStatus(status: string): boolean {
   return FINISHED_RUN_STATUSES.has(status);
@@ -39,9 +41,30 @@ export type TaskRunState =
   | { readonly kind: TaskRunKind }
   | { readonly kind: "other"; readonly label: string };
 
+/** Statuses a worker that asks the person something gives its task: Needs You, Needs Input in workflow 1. */
+const ASKING_TASK_STATUSES = new Set(["needs you", "needs input"]);
+
+/** Whether a task's status says its worker asks the person something. */
+function taskAsksPerson(taskStatus: string | null | undefined): boolean {
+  return taskStatus != null && ASKING_TASK_STATUSES.has(statusGroupKey(taskStatus));
+}
+
+/**
+ * Whether the first run of a task's run list, newest first, is the task's latest run: in the list
+ * of every run, and in the one a `blocked` count opens, which counts only the latest run.
+ */
+export function runListStartsWithLatestRun(runCountFilter: string | null): boolean {
+  return runCountFilter === null || runCountFilter === "blocked";
+}
+
+/**
+ * `taskStatus` is the status of the run's task, given only where the run is its task's latest run
+ * (as every `blocked` run count is): a blocked run awaits input only while its task asks the person.
+ */
 export function taskRunState(
   runStatus: string | null | undefined,
   hasPendingApproval: boolean,
+  taskStatus?: string | null,
 ): TaskRunState | null {
   if (hasPendingApproval) return { kind: "approval" };
   const normalized = runStatus?.trim().toLowerCase();
@@ -61,7 +84,7 @@ export function taskRunState(
     case "running":
       return { kind: "working" };
     case "blocked":
-      return { kind: "awaitingInput" };
+      return { kind: taskAsksPerson(taskStatus) ? "awaitingInput" : "blocked" };
     // A blocked run a newer run replaced: history, not a call to action.
     case SUPERSEDED_BLOCKED_RUN_STATUS:
       return { kind: "blocked" };

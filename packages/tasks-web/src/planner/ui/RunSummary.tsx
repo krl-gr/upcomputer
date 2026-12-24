@@ -21,8 +21,8 @@ export function RunSummary(props: { readonly task: PlannerTask }) {
   const m = useMessages();
   const { triggerTags, openInTable } = usePlanner();
   const { task } = props;
-  const latest = taskRunPresentation(task.latestRunStatus ?? undefined, false);
-  const groups = groupTaskRunCounts(task.runCounts);
+  const latest = taskRunPresentation(task.latestRunStatus ?? undefined, false, task.status);
+  const groups = groupTaskRunCounts(task.runCounts, task.status);
   return (
     <>
       {task.audience === "agent" ? (

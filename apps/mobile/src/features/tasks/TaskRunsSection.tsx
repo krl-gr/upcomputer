@@ -1,6 +1,7 @@
 import { StackActions, useNavigation } from "@react-navigation/native";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { canStopRun } from "@t3tools/tasks-client/runs/taskRuns";
+import { runListStartsWithLatestRun } from "@t3tools/tasks-client/taskRunStatus";
 import type { TaskAgentRun } from "@t3tools/tasks-contracts/v1";
 import { useGT, useMessages } from "gt-react-native";
 import { Platform, Pressable, View } from "react-native";
@@ -34,6 +35,8 @@ export function TaskRunsSection(props: {
   readonly data: TaskRunsData;
   /** The run-count status a run count opened the page with; null shows every run. */
   readonly filter: string | null;
+  /** The task's status: its latest blocked run awaits input only while the task asks the person. */
+  readonly taskStatus: string;
   readonly onShowAll: () => void;
   readonly canMutate: boolean;
 }) {
@@ -42,7 +45,9 @@ export function TaskRunsSection(props: {
   const { data } = props;
   if (data.status === "unavailable") return null;
   const filterLabel =
-    props.filter === null ? null : (taskRunPresentation(props.filter, messages)?.label ?? null);
+    props.filter === null
+      ? null
+      : (taskRunPresentation(props.filter, messages, props.taskStatus)?.label ?? null);
   const note = (text: string) => (
     <Text className="px-1 text-base text-foreground-muted">{text}</Text>
   );
@@ -77,11 +82,14 @@ export function TaskRunsSection(props: {
           <>
             {data.status === "error" ? note(gt`Could not refresh runs.`) : null}
             <GroupedCard>
-              {data.runs.map((run) => (
+              {data.runs.map((run, index) => (
                 <TaskRunRow
                   key={run.id}
                   environmentId={props.environmentId}
                   run={run}
+                  {...(index === 0 && runListStartsWithLatestRun(props.filter)
+                    ? { taskStatus: props.taskStatus }
+                    : {})}
                   workerName={data.workers.get(String(run.agentId))?.name ?? null}
                   canMutate={props.canMutate}
                   onChanged={data.refresh}
@@ -108,6 +116,8 @@ export function TaskRunsSection(props: {
 function TaskRunRow(props: {
   readonly environmentId: EnvironmentId;
   readonly run: TaskAgentRun;
+  /** Given only when the run is its task's latest. */
+  readonly taskStatus?: string;
   readonly workerName: string | null;
   readonly canMutate: boolean;
   readonly onChanged: () => void;
@@ -118,7 +128,7 @@ function TaskRunRow(props: {
   const ripple = useResolveClassNames("bg-subtle-strong");
   const providers = useServerConfigs().get(props.environmentId)?.providers ?? [];
   const { run } = props;
-  const state = taskRunPresentation(run.status, messages);
+  const state = taskRunPresentation(run.status, messages, props.taskStatus);
   const stateLabel = state?.label ?? run.status;
   const worker = props.workerName ?? gt`Worker run`;
   const model = modelSelectionLabel(providers, run.modelSelection);

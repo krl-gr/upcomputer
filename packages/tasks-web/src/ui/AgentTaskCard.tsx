@@ -136,7 +136,7 @@ export function AgentTaskCard(props: {
   const m = useMessages();
   const archivedLabel = gt({ context: "status of an archived task" })`Archived`;
   const { task } = props;
-  const runs = groupTaskRunCounts(task.runCounts);
+  const runs = groupTaskRunCounts(task.runCounts, task.status);
   const archived = task.archivedAt !== null;
   const dragFromControl = useRef(false);
   return (
