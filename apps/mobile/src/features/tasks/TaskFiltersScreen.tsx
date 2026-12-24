@@ -76,10 +76,12 @@ export function TaskFiltersScreen() {
   const projects = allProjects.filter((project) => project.environmentId === environmentId);
   const filters = workerFiltersFor(workerFilters, projects);
 
-  // The choices follow the project and Show only, so a status or a tag never hides the others.
+  // Without the chosen tags and last run, so neither hides the other tags and statuses. The chosen
+  // status stays: tasks of a folded group, such as Done, load only with their status.
   const choicesOf: WorkerTaskFilters = {
     ...DEFAULT_WORKER_TASK_FILTERS,
     projectId: filters.projectId,
+    status: filters.status,
     archive: filters.archive,
   };
   const inTasks = view === "workers";
