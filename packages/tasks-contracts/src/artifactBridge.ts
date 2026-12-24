@@ -163,24 +163,19 @@ export const ARTIFACT_BRIDGE = `(boot) => {
     event.type === "click" && !event.defaultPrevented
       ? event.composedPath().find((node) => node instanceof Element && node.matches("a[href],area[href]"))
       : undefined;
-  /** Keeps the frame on the page, and says where an outside link leads. */
-  const stay = (event, link) => {
-    apply(preventDefault, event, []);
-    const href = link.getAttribute("href");
-    if (!href.startsWith("#")) return href;
-    const id = decodeURIComponent(href.slice(1));
-    (id ? document.getElementById(id) : document.documentElement)?.scrollIntoView();
-  };
   addEventListener("click", (event) => {
     const link = linkOf(event);
-    const href = link && stay(event, link);
-    if (href) post("link", { href });
+    if (!link) return;
+    apply(preventDefault, event, []);
+    const href = link.getAttribute("href");
+    if (!href.startsWith("#")) return post("link", { href });
+    const id = decodeURIComponent(href.slice(1));
+    (id ? document.getElementById(id) : document.documentElement)?.scrollIntoView();
   });
   // A page that stops the click before it gets here has handled the link itself, so nothing opens.
   // Left to the browser, the frame would leave the page then, and take what it just posted along.
   const handled = (event) => {
-    const link = linkOf(event);
-    if (link) stay(event, link);
+    if (linkOf(event)) apply(preventDefault, event, []);
   };
   Event.prototype.stopPropagation = function () {
     handled(this);
