@@ -32,6 +32,7 @@ The desktop app does not move itself to the other track. To switch, pick the tra
 | Situation                           | Action                                                                                                |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | Background service / desktop server | Click **Update server** in **Settings → Environments** (desktop hosts relaunch automatically).        |
+| Foreground `up serve`               | Update Up.computer on that machine, then restart `up serve`.                                          |
 | Installed `up` CLI                  | Run `up update <version>` on the host (then `up service restart` if you declined the restart prompt). |
 
 Up.computer is not published to npm. The desktop app and its server update from

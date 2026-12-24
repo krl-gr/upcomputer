@@ -7713,20 +7713,20 @@
   "bc5b3e98befaf0e5": ["Umgebung ", ["environmentId"], " ist offline."],
   "a73d2c3ed489108b": ["Umgebung ", ["environmentId"], " ist blockiert."],
   "c1600e511e771dce": ["Umgebung ", ["environmentId"], " ist nicht verbunden."],
-  "90164b8a5bf68c9f": [
-    "Es konnte nicht bestätigt werden, dass der Server mit t3@",
+  "49c2eda5fd5d1557": [
+    "Es konnte nicht bestätigt werden, dass der Server mit Up.computer ",
     ["version"],
     " weiterläuft. Verbinde dich erneut, um das Ergebnis des Updates zu prüfen."
   ],
-  "0c081aa150cccda2": [
-    "Das Update auf t3@",
+  "333cdc9dec5d53b6": [
+    "Das Update auf Up.computer ",
     ["version"],
     " wurde beendet, bevor der Server den Neustart angenommen hat."
   ],
   "a21dc78925a16ea3": "Die Desktop-App wurde fortgesetzt, ohne das vorbereitete Update zu installieren.",
-  "a39fc2719a7760d6": ["Das Update auf t3@", ["version"], " wurde übernommen."],
-  "94a4108f41bb9fa7": ["Das Update auf t3@", ["version"], " wurde zurückgerollt."],
-  "b0e78051d0f50f7d": ["Das Update auf t3@", ["version"], " ist fehlgeschlagen."],
+  "5cdf54bf1f92db26": ["Das Update auf Up.computer ", ["version"], " wurde übernommen."],
+  "81c3a470c2fe7205": ["Das Update auf Up.computer ", ["version"], " wurde zurückgerollt."],
+  "72e33a68e2687a87": ["Das Update auf Up.computer ", ["version"], " ist fehlgeschlagen."],
   "271334d88b8554f9": "Server-Update fehlgeschlagen.",
   "bea831d808c58a30": "Server-Update fehlgeschlagen:",
   "bccbfbd8aa1dd5bc": "Up.computer-Tools",

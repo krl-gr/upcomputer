@@ -7750,20 +7750,20 @@
   "bc5b3e98befaf0e5": ["L’environnement ", ["environmentId"], " est hors ligne."],
   "a73d2c3ed489108b": ["L’environnement ", ["environmentId"], " est bloqué."],
   "c1600e511e771dce": ["L’environnement ", ["environmentId"], " n’est pas connecté."],
-  "90164b8a5bf68c9f": [
-    "Impossible de confirmer que le serveur a redémarré sur t3@",
+  "49c2eda5fd5d1557": [
+    "Impossible de confirmer que le serveur a redémarré sur Up.computer ",
     ["version"],
     ". Reconnectez-vous pour vérifier le résultat de la mise à jour."
   ],
-  "0c081aa150cccda2": [
-    "La mise à jour t3@",
+  "333cdc9dec5d53b6": [
+    "La mise à jour Up.computer ",
     ["version"],
     " s’est arrêtée avant que le serveur n’accepte le redémarrage."
   ],
   "a21dc78925a16ea3": "L’app de bureau a repris sans installer la mise à jour préparée.",
-  "a39fc2719a7760d6": ["La mise à jour t3@", ["version"], " a été validée."],
-  "94a4108f41bb9fa7": ["La mise à jour t3@", ["version"], " a été annulée."],
-  "b0e78051d0f50f7d": ["La mise à jour t3@", ["version"], " a échoué."],
+  "5cdf54bf1f92db26": ["La mise à jour Up.computer ", ["version"], " a été validée."],
+  "81c3a470c2fe7205": ["La mise à jour Up.computer ", ["version"], " a été annulée."],
+  "72e33a68e2687a87": ["La mise à jour Up.computer ", ["version"], " a échoué."],
   "271334d88b8554f9": "Échec de la mise à jour du serveur.",
   "bea831d808c58a30": "Échec de la mise à jour du serveur :",
   "bccbfbd8aa1dd5bc": "Outils Up.computer",
