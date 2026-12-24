@@ -102,7 +102,7 @@ function ThreadTasksMenuItems({
     >
       <span className="min-w-0 flex-1 truncate">{task.title}</span>
       <span className="inline-flex shrink-0 items-center gap-1 tabular-nums">
-        <RunCountNumbers groups={groupTaskRunCounts(task.runCounts)} />
+        <RunCountNumbers groups={groupTaskRunCounts(task.runCounts, task.status)} />
       </span>
     </MenuItem>
   ));

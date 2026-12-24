@@ -34,6 +34,7 @@ import { themeColorWithAlpha } from "../../../lib/mobileTheme";
 import { useAppearancePreferences } from "../../settings/appearance/AppearancePreferencesProvider";
 import { LimitsTabMeter, useLimitsMeterSummary } from "../../usage/LimitsMeter";
 import { useWorkspaceBackNavigation } from "../../layout/workspace/useAndroidWorkspaceNavigation";
+import { goBackInBotChatPanel } from "./botChatBack";
 import {
   BOT_CHAT_BAR_DROP,
   BOT_CHAT_BAR_HEIGHT,
@@ -81,11 +82,12 @@ function Bar(props: { readonly threadKey: string; readonly composerHeight: Share
   const menu = useBotChatMenu(threadKey);
   const closeMenu = () => setBotChatMenu(threadKey, null);
   // With no Back button in the top bar, UIKit turns its own swipe back off. This one keeps the
-  // swipe's meaning: from a panel tab it goes to the chat, and from the chat to the list. With
-  // the keyboard up it only closes the keyboard, so typing is never lost to a stray swipe.
+  // swipe's meaning: from a panel tab it goes where the person came from, and from the chat to the
+  // list. An open menu or keyboard closes first.
   const swipeBack = useEffectEvent(() => {
-    if (KeyboardController.isVisible()) void KeyboardController.dismiss();
-    else if (panelOpen) setBotChatPanelOpen(threadKey, false);
+    if (menu !== null) closeMenu();
+    else if (panelOpen) goBackInBotChatPanel(threadKey);
+    else if (KeyboardController.isVisible()) void KeyboardController.dismiss();
     else goBack();
   });
   const [edgeSwipe] = useState(() =>
@@ -119,7 +121,7 @@ function Bar(props: { readonly threadKey: string; readonly composerHeight: Share
   const pill = dragged ?? (menu === null ? selected : menu.kind === "add" ? ADD_TAB : menu.id);
   return (
     <>
-      {/* Android's own back gesture and button do the same: close the panel, then the list. */}
+      {/* Android's own back gesture and button do the same. */}
       {Platform.OS === "ios" ? (
         <GestureDetector gesture={edgeSwipe}>
           <View className="absolute top-0 bottom-0 left-0" style={{ width: EDGE_SWIPE_WIDTH }} />

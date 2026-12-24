@@ -19,6 +19,8 @@ export interface TaskThreadLinkProps {
   /** A second line under the label, e.g. the harness and model. */
   readonly detail?: string;
   readonly runStatus?: string;
+  /** The run's task's status, only when the run is the task's latest: a blocked run then may await input. */
+  readonly taskStatus?: string;
   readonly timestamp?: string;
   /** Reads the title of a thread the shell leaves out. One read per link, so single links only. */
   readonly loadOmitted?: boolean;
@@ -46,6 +48,7 @@ export function TaskThreadLink(props: TaskThreadLinkProps) {
   const runStatusPresentation = taskRunPresentation(
     props.runStatus,
     thread?.hasPendingApprovals ?? false,
+    props.taskStatus,
   );
   const timestamp = props.timestamp ?? thread?.updatedAt ?? thread?.createdAt;
   const timeLabel = timestamp ? formatRelativeTimeLabel(timestamp, m) : null;

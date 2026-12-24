@@ -3,6 +3,7 @@ import {
   TASK_STATUS_CHANGED_EVENT,
   TaskEventId,
   TaskStatusChangedPayload,
+  type Task,
   type TaskAgentRunId,
   type TaskId,
 } from "@t3tools/tasks-contracts/v1";
@@ -50,15 +51,24 @@ const runChangedTaskStatus = (
     ),
   );
 
-/** Whether anyone changed the task status after a run on a linked computer started. */
-const statusChangedSince = (repository: TaskRepositoryShape, taskId: TaskId, startedAt: string) =>
-  repository
-    .events({ taskId, kinds: [TASK_STATUS_CHANGED_EVENT], limit: 1 })
-    .pipe(
-      Effect.map(({ events: [latest] }) =>
-        latest === undefined ? false : Date.parse(latest.createdAt) > Date.parse(startedAt),
-      ),
-    );
+/**
+ * Whether anyone changed the task status after a run on a linked computer started. The run saw
+ * the task only as it started, so that status stays whatever the run ends with.
+ */
+export const statusSetDuringRemoteRun = (
+  repository: TaskRepositoryShape,
+  task: Pick<Task, "id" | "status">,
+  startedAt: string,
+) =>
+  sameTaskStatus(task.status, RESUMED_TASK_STATUS)
+    ? Effect.succeed(false)
+    : repository
+        .events({ taskId: task.id, kinds: [TASK_STATUS_CHANGED_EVENT], limit: 1 })
+        .pipe(
+          Effect.map(({ events: [latest] }) =>
+            latest === undefined ? false : Date.parse(latest.createdAt) > Date.parse(startedAt),
+          ),
+        );
 
 export function appendToOutput(output: string | null, addition: string): string {
   const current = output?.trim() ?? "";
@@ -155,10 +165,8 @@ export const makeTaskAgentResultConsumer =
       const remote = run.remoteEnvironmentId !== null;
       // The result block reports; it never overwrites a status the run set
       // itself during the run, and a respelling of the current status is no change.
-      // A remote run saw the task only as it started, so a status set since then stays too.
       const keepsStatus = remote
-        ? !sameTaskStatus(task.status, RESUMED_TASK_STATUS) &&
-          (yield* statusChangedSince(repository, task.id, run.startedAt))
+        ? yield* statusSetDuringRemoteRun(repository, task, run.startedAt)
         : yield* runChangedTaskStatus(repository, task.id, run.id);
       const targetStatus =
         reportedStatus === null || sameTaskStatus(reportedStatus, task.status) || keepsStatus

@@ -4,6 +4,8 @@ import {
   TaskAgentId,
   TaskAgentRun,
   TaskAgentRunId,
+  TaskAgentRunRemoteStop,
+  TaskAgentRunRemoteWait,
   AUTOMATION_TASK_CREATOR_PREFIX,
   automationTaskCreator,
   TaskAutomation,
@@ -180,6 +182,9 @@ const TaskAgentRunDbRow = Schema.Struct({
   continuesRunId: TaskAgentRun.fields.continuesRunId,
   remoteEnvironmentId: Schema.NullOr(EnvironmentId),
   remoteThreadId: Schema.NullOr(TaskAgentRun.fields.threadId),
+  remoteContactLostAt: Schema.NullOr(TaskAgentRun.fields.startedAt),
+  remoteWaitingFor: Schema.NullOr(TaskAgentRunRemoteWait),
+  remoteStop: Schema.NullOr(TaskAgentRunRemoteStop),
 });
 
 const TaskAutomationDbRow = Schema.Struct({
@@ -1281,6 +1286,7 @@ const makeTaskRepository = Effect.gen(function* () {
     Request: Schema.Struct({
       ...PersistTaskAgentRunInput.fields,
       startableAt: Schema.NullOr(Schema.String),
+      remoteMessage: Schema.optional(Schema.String),
     }),
     Result: Schema.Struct({ id: TaskAgentRunId }),
     execute: (run) =>
@@ -1298,6 +1304,7 @@ const makeTaskRepository = Effect.gen(function* () {
           continues_run_id,
           environment_id,
           remote_thread_id,
+          remote_message,
           output_at_remote_start
         )
         SELECT
@@ -1313,6 +1320,7 @@ const makeTaskRepository = Effect.gen(function* () {
           ${run.continuesRunId},
           ${run.remoteEnvironmentId},
           ${run.remoteThreadId},
+          ${run.remoteMessage ?? null},
           CASE WHEN ${run.remoteEnvironmentId} IS NULL THEN NULL
             ELSE (SELECT output FROM tasks WHERE id = ${run.taskId}) END
         WHERE EXISTS (
@@ -1356,7 +1364,10 @@ const makeTaskRepository = Effect.gen(function* () {
           trigger_run_id AS "triggerRunId",
           continues_run_id AS "continuesRunId",
           environment_id AS "remoteEnvironmentId",
-          remote_thread_id AS "remoteThreadId"
+          remote_thread_id AS "remoteThreadId",
+          remote_contact_lost_at AS "remoteContactLostAt",
+          remote_waiting_for AS "remoteWaitingFor",
+          remote_stop AS "remoteStop"
         FROM task_agent_runs
         WHERE id = ${id}
         LIMIT 1
@@ -1380,7 +1391,10 @@ const makeTaskRepository = Effect.gen(function* () {
           trigger_run_id AS "triggerRunId",
           continues_run_id AS "continuesRunId",
           environment_id AS "remoteEnvironmentId",
-          remote_thread_id AS "remoteThreadId"
+          remote_thread_id AS "remoteThreadId",
+          remote_contact_lost_at AS "remoteContactLostAt",
+          remote_waiting_for AS "remoteWaitingFor",
+          remote_stop AS "remoteStop"
         FROM task_agent_runs
         WHERE task_id = ${taskId}
           AND agent_id = ${agentId}
@@ -1407,7 +1421,10 @@ const makeTaskRepository = Effect.gen(function* () {
           trigger_run_id AS "triggerRunId",
           continues_run_id AS "continuesRunId",
           environment_id AS "remoteEnvironmentId",
-          remote_thread_id AS "remoteThreadId"
+          remote_thread_id AS "remoteThreadId",
+          remote_contact_lost_at AS "remoteContactLostAt",
+          remote_waiting_for AS "remoteWaitingFor",
+          remote_stop AS "remoteStop"
         FROM task_agent_runs
         WHERE thread_id = ${threadId}
           AND completed_at IS NULL
@@ -1433,7 +1450,10 @@ const makeTaskRepository = Effect.gen(function* () {
           trigger_run_id AS "triggerRunId",
           continues_run_id AS "continuesRunId",
           environment_id AS "remoteEnvironmentId",
-          remote_thread_id AS "remoteThreadId"
+          remote_thread_id AS "remoteThreadId",
+          remote_contact_lost_at AS "remoteContactLostAt",
+          remote_waiting_for AS "remoteWaitingFor",
+          remote_stop AS "remoteStop"
         FROM task_agent_runs
         WHERE thread_id = ${threadId}
         ORDER BY started_at DESC, id ASC
@@ -1458,7 +1478,10 @@ const makeTaskRepository = Effect.gen(function* () {
           trigger_run_id AS "triggerRunId",
           continues_run_id AS "continuesRunId",
           environment_id AS "remoteEnvironmentId",
-          remote_thread_id AS "remoteThreadId"
+          remote_thread_id AS "remoteThreadId",
+          remote_contact_lost_at AS "remoteContactLostAt",
+          remote_waiting_for AS "remoteWaitingFor",
+          remote_stop AS "remoteStop"
         FROM task_agent_runs
         WHERE task_id = ${id}
           AND completed_at IS NULL
@@ -1483,7 +1506,10 @@ const makeTaskRepository = Effect.gen(function* () {
           trigger_run_id AS "triggerRunId",
           continues_run_id AS "continuesRunId",
           environment_id AS "remoteEnvironmentId",
-          remote_thread_id AS "remoteThreadId"
+          remote_thread_id AS "remoteThreadId",
+          remote_contact_lost_at AS "remoteContactLostAt",
+          remote_waiting_for AS "remoteWaitingFor",
+          remote_stop AS "remoteStop"
         FROM task_agent_runs
         WHERE completed_at IS NULL
         ORDER BY started_at ASC, id ASC
@@ -1525,7 +1551,8 @@ const makeTaskRepository = Effect.gen(function* () {
     execute: ({ id, finalizingStatus, status, completedAt }) =>
       sql`
         UPDATE task_agent_runs
-        SET status = ${status}, completed_at = ${completedAt}
+        SET status = ${status}, completed_at = ${completedAt},
+          remote_contact_lost_at = NULL, remote_waiting_for = NULL
         WHERE id = ${id}
           AND status = ${finalizingStatus}
           AND completed_at IS NULL
@@ -1558,7 +1585,10 @@ const makeTaskRepository = Effect.gen(function* () {
           trigger_run_id AS "triggerRunId",
           continues_run_id AS "continuesRunId",
           environment_id AS "remoteEnvironmentId",
-          remote_thread_id AS "remoteThreadId"
+          remote_thread_id AS "remoteThreadId",
+          remote_contact_lost_at AS "remoteContactLostAt",
+          remote_waiting_for AS "remoteWaitingFor",
+          remote_stop AS "remoteStop"
         FROM task_agent_runs
         WHERE (${taskId} IS NULL OR task_id = ${taskId})
           AND (${agentId} IS NULL OR agent_id = ${agentId})
@@ -1593,7 +1623,10 @@ const makeTaskRepository = Effect.gen(function* () {
           r.trigger_run_id AS "triggerRunId",
           r.continues_run_id AS "continuesRunId",
           r.environment_id AS "remoteEnvironmentId",
-          r.remote_thread_id AS "remoteThreadId"
+          r.remote_thread_id AS "remoteThreadId",
+          r.remote_contact_lost_at AS "remoteContactLostAt",
+          r.remote_waiting_for AS "remoteWaitingFor",
+          r.remote_stop AS "remoteStop"
         FROM task_agent_runs r
         WHERE r.task_id = ${taskId}
           AND r.agent_id <> ${agentId}
@@ -3506,7 +3539,8 @@ const makeTaskRepository = Effect.gen(function* () {
       .withTransaction(
         Effect.gen(function* () {
           const recorded = yield* sql`
-            UPDATE task_agent_runs SET remote_thread_id = ${input.remoteThreadId}
+            UPDATE task_agent_runs
+            SET remote_thread_id = ${input.remoteThreadId}, remote_message = NULL
             WHERE id = ${input.id} AND completed_at IS NULL AND status NOT LIKE 'finalizing:%'
             RETURNING id
           `;
@@ -3540,6 +3574,79 @@ const makeTaskRepository = Effect.gen(function* () {
     `.pipe(
       Effect.map((rows) => rows[0]?.output ?? ""),
       Effect.mapError(toTaskPersistenceSqlError("TaskRepository.outputAtRemoteStart:query")),
+    );
+
+  const remoteStartMessage: TaskRepositoryShape["remoteStartMessage"] = ({ id }) =>
+    sql<{ readonly message: string | null }>`
+      SELECT remote_message AS message FROM task_agent_runs WHERE id = ${id}
+    `.pipe(
+      Effect.map((rows) => rows[0]?.message ?? null),
+      Effect.mapError(toTaskPersistenceSqlError("TaskRepository.remoteStartMessage:query")),
+    );
+
+  const recordRemoteStartSent: TaskRepositoryShape["recordRemoteStartSent"] = ({ id }) =>
+    sql`
+      UPDATE task_agent_runs SET remote_start_sent = 1
+      WHERE id = ${id} AND completed_at IS NULL AND status NOT LIKE 'finalizing:%'
+      RETURNING id
+    `.pipe(
+      Effect.map((rows) => rows.length > 0),
+      Effect.mapError(toTaskPersistenceSqlError("TaskRepository.recordRemoteStartSent:query")),
+    );
+
+  const addRemoteContactLoss: TaskRepositoryShape["addRemoteContactLoss"] = ({ id, ms }) =>
+    sql<{ readonly total: number }>`
+      UPDATE task_agent_runs SET remote_unreachable_ms = remote_unreachable_ms + ${Math.round(ms)}
+      WHERE id = ${id}
+      RETURNING remote_unreachable_ms AS total
+    `.pipe(
+      Effect.map((rows) => rows[0]?.total ?? 0),
+      Effect.mapError(toTaskPersistenceSqlError("TaskRepository.addRemoteContactLoss:query")),
+    );
+
+  const recordRemoteContact: TaskRepositoryShape["recordRemoteContact"] = ({ id, lostAt }) =>
+    sql`
+      UPDATE task_agent_runs
+      SET remote_contact_lost_at = ${lostAt},
+        remote_unreachable_ms = CASE WHEN ${lostAt} IS NULL THEN 0 ELSE remote_unreachable_ms END
+      WHERE id = ${id} AND completed_at IS NULL
+    `.pipe(
+      Effect.asVoid,
+      Effect.mapError(toTaskPersistenceSqlError("TaskRepository.recordRemoteContact:query")),
+    );
+
+  const recordRemoteWait: TaskRepositoryShape["recordRemoteWait"] = ({ id, waitingFor }) =>
+    sql`
+      UPDATE task_agent_runs SET remote_waiting_for = ${waitingFor}
+      WHERE id = ${id} AND completed_at IS NULL
+    `.pipe(
+      Effect.asVoid,
+      Effect.mapError(toTaskPersistenceSqlError("TaskRepository.recordRemoteWait:query")),
+    );
+
+  const requestRemoteStop: TaskRepositoryShape["requestRemoteStop"] = ({ id }) =>
+    sql`
+      UPDATE task_agent_runs SET remote_stop = COALESCE(remote_stop, 'requested')
+      WHERE id = ${id} AND environment_id IS NOT NULL
+        AND (remote_thread_id IS NOT NULL OR remote_start_sent = 1)
+      RETURNING id
+    `.pipe(
+      Effect.map((rows) => rows.length > 0),
+      Effect.mapError(toTaskPersistenceSqlError("TaskRepository.requestRemoteStop:query")),
+    );
+
+  const recordRemoteStop: TaskRepositoryShape["recordRemoteStop"] = ({ id, stop }) =>
+    sql`UPDATE task_agent_runs SET remote_stop = ${stop} WHERE id = ${id}`.pipe(
+      Effect.asVoid,
+      Effect.mapError(toTaskPersistenceSqlError("TaskRepository.recordRemoteStop:query")),
+    );
+
+  const listRemoteStops: TaskRepositoryShape["listRemoteStops"] = () =>
+    sql<{ readonly id: string }>`
+      SELECT id FROM task_agent_runs WHERE remote_stop IS NOT NULL
+    `.pipe(
+      Effect.map((rows) => rows.map(({ id }) => TaskAgentRunId.make(id))),
+      Effect.mapError(toTaskPersistenceSqlError("TaskRepository.listRemoteStops:query")),
     );
 
   const getMachineNote: TaskRepositoryShape["getMachineNote"] = (environmentId) =>
@@ -4184,6 +4291,15 @@ const makeTaskRepository = Effect.gen(function* () {
     recordRemoteStart: (input) =>
       withChanges(recordRemoteStart(input), (recorded) => (recorded ? [input.taskId] : []), true),
     outputAtRemoteStart,
+    remoteStartMessage,
+    recordRemoteStartSent,
+    addRemoteContactLoss,
+    recordRemoteContact: (input) =>
+      withChanges(recordRemoteContact(input), () => [input.taskId], true),
+    recordRemoteWait: (input) => withChanges(recordRemoteWait(input), () => [input.taskId], true),
+    requestRemoteStop,
+    recordRemoteStop: (input) => withChanges(recordRemoteStop(input), () => [input.taskId], true),
+    listRemoteStops,
     getMachineNote,
     setMachineNote,
     getAgentRunById,

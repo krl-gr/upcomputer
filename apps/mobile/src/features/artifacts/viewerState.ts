@@ -35,3 +35,26 @@ export function nextPageRun(run: ArtifactPageRun, upFor: number): ArtifactPageRu
   const settled = upFor >= SETTLED_MS;
   return !settled && run.retry ? null : { id: run.id + 1, retry: !settled };
 }
+
+/** Long enough for a large page on a slow phone; a page that takes longer still gets its place. */
+export const PAGE_QUIET_MS = 20_000;
+
+/**
+ * Tells when a page has been silent for too long before it was ready, and when it speaks after
+ * all: a page that never starts says nothing, and a slow one cannot say that it is slow.
+ */
+export function watchPage(onQuiet: (quiet: boolean) => void) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let ready = false;
+  const stop = () => clearTimeout(timer);
+  return {
+    /** The page or the document around it said something; `isReady` when nothing more is awaited. */
+    heard: (isReady: boolean) => {
+      stop();
+      ready ||= isReady;
+      onQuiet(false);
+      if (!ready) timer = setTimeout(() => onQuiet(true), PAGE_QUIET_MS);
+    },
+    stop,
+  };
+}

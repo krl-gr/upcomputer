@@ -23,6 +23,7 @@ import {
   type TaskEvent,
 } from "@t3tools/tasks-contracts/v1";
 import { taskRunPresentation, groupTaskRunCounts } from "./taskRunPresentation.ts";
+import { runListStartsWithLatestRun } from "@t3tools/tasks-client/taskRunStatus";
 import type { ScopedTaskListItem } from "@t3tools/tasks-client/state/taskPages";
 import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
@@ -1235,7 +1236,7 @@ export function TasksView(props: TasksViewProps) {
         </td>
         <td className="py-4 pl-4 text-right align-middle whitespace-nowrap">
           <TableRunCounts
-            groups={groupTaskRunCounts(task.runCounts)}
+            groups={groupTaskRunCounts(task.runCounts, task.status)}
             onSelect={(group) => openTask(task, group.status)}
           />
         </td>
@@ -1710,7 +1711,9 @@ export function TasksView(props: TasksViewProps) {
               >
                 {runFilter !== ALL_FILTER ? (
                   <div className="flex items-center justify-between px-2 py-2 text-sm">
-                    <span>{m(taskRunPresentation(runFilter, false)?.label)}</span>
+                    <span>
+                      {m(taskRunPresentation(runFilter, false, selectedTask.status)?.label)}
+                    </span>
                     <button
                       type="button"
                       className="hover:underline"
@@ -1742,7 +1745,7 @@ export function TasksView(props: TasksViewProps) {
                       </p>
                     ) : null}
                     <div className="flex min-w-0 flex-col gap-0.5">
-                      {taskThreads.map((run) => {
+                      {taskThreads.map((run, index) => {
                         const { agentName, modelLabel } = getTaskRunAgentPresentation(
                           run,
                           props.agents,
@@ -1758,6 +1761,10 @@ export function TasksView(props: TasksViewProps) {
                             label={agentName}
                             detail={modelLabel}
                             runStatus={run.status}
+                            {...(index === 0 &&
+                            runListStartsWithLatestRun(runFilter === ALL_FILTER ? null : runFilter)
+                              ? { taskStatus: selectedTask.status }
+                              : {})}
                             timestamp={run.startedAt}
                             onOpen={props.onOpenThread}
                           />

@@ -9,7 +9,6 @@ import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "r
 import { Animated as RNAnimated, Platform } from "react-native";
 import {
   KeyboardContext,
-  KeyboardController,
   useKeyboardContext,
   useReanimatedKeyboardAnimation,
 } from "react-native-keyboard-controller";
@@ -29,6 +28,7 @@ import { InspectorCloseContext } from "../../layout/inspector-bar-store";
 import { BOT_CHAT_FADE_SHARE, BotChatBottomFade } from "./BotChatEdgeFade";
 import { BotChatPanelContext, BotChatScreenContext } from "./botChatPanelContext";
 import { ContentUnderBarsContext } from "./contentUnderBars";
+import { goBackInBotChatPanel } from "./botChatBack";
 import {
   botChatKey,
   publishBotChatPanel,
@@ -111,18 +111,17 @@ function Layer(props: {
     const idle = requestIdleCallback(() => setWarm(true), { timeout: 2_000 });
     return () => cancelIdleCallback(idle);
   }, [hasPanel]);
-  // A native swipe back on a panel tab goes to the Chat tab. Any other way off the chat, such as
-  // a link popping to its parent thread, closes the panel and goes on.
+  // A native swipe back on a panel tab goes where the person came from. Any other way off the
+  // chat, such as a link popping to its parent thread, closes the panel and goes on.
   usePreventRemove(open, ({ data }) => {
+    if (data.action.type === "GO_BACK") return goBackInBotChatPanel(threadKey);
     close();
-    if (data.action.type !== "GO_BACK") navigation.dispatch(data.action);
+    navigation.dispatch(data.action);
   });
   // Android's Back resets the stack to the list rather than removing this route, which the guard
-  // above does not see; on a panel tab, Back goes to the Chat tab.
+  // above does not see.
   useHardwareBack(open, () => {
-    // With the keyboard up, Back closes only the keyboard.
-    if (KeyboardController.isVisible()) void KeyboardController.dismiss();
-    else close();
+    goBackInBotChatPanel(threadKey);
     return true;
   });
   const { height: keyboard } = useReanimatedKeyboardAnimation();

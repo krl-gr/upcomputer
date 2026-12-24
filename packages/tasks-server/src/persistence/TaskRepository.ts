@@ -5,6 +5,8 @@ import {
   TaskAgentId,
   TaskAgentRun,
   TaskAgentRunId,
+  type TaskAgentRunRemoteStop,
+  type TaskAgentRunRemoteWait,
   TaskAgentRunSearchInput,
   TaskAgentSearchInput,
   TaskActor,
@@ -421,6 +423,8 @@ export interface TaskRepositoryShape {
        * to `to` without moving triggerChangedAt.
        */
       readonly reopenTaskStatus?: { readonly from: string; readonly to: string };
+      /** What a run that continues a chat on a linked computer starts with; kept until it arrived. */
+      readonly remoteMessage?: string;
     },
   ) => Effect.Effect<Option.Option<TaskAgentRun>, TaskRepositoryError>;
   /**
@@ -443,6 +447,45 @@ export interface TaskRepositoryShape {
   readonly outputAtRemoteStart: (input: {
     readonly id: TaskAgentRunId;
   }) => Effect.Effect<string, TaskRepositoryError>;
+  /** The message a continuation still has to deliver to its chat there; null otherwise. */
+  readonly remoteStartMessage: (input: {
+    readonly id: TaskAgentRunId;
+  }) => Effect.Effect<string | null, TaskRepositoryError>;
+  /**
+   * Notes that a run's start is about to be sent: from here on it may work there, confirmed or
+   * not. False when the run ended, or began to end, first.
+   */
+  readonly recordRemoteStartSent: (input: {
+    readonly id: TaskAgentRunId;
+  }) => Effect.Effect<boolean, TaskRepositoryError>;
+  /** Adds to the time a run's linked computer could not be reached; returns the total. */
+  readonly addRemoteContactLoss: (input: {
+    readonly id: TaskAgentRunId;
+    readonly ms: number;
+  }) => Effect.Effect<number, TaskRepositoryError>;
+  /** Since when an active run's linked computer cannot be reached; null once it answers. */
+  readonly recordRemoteContact: (input: {
+    readonly id: TaskAgentRunId;
+    readonly taskId: TaskId;
+    readonly lostAt: string | null;
+  }) => Effect.Effect<void, TaskRepositoryError>;
+  readonly recordRemoteWait: (input: {
+    readonly id: TaskAgentRunId;
+    readonly taskId: TaskId;
+    readonly waitingFor: TaskAgentRunRemoteWait | null;
+  }) => Effect.Effect<void, TaskRepositoryError>;
+  /** Asks for a run's chat there to be stopped; false when none can have started. */
+  readonly requestRemoteStop: (input: {
+    readonly id: TaskAgentRunId;
+  }) => Effect.Effect<boolean, TaskRepositoryError>;
+  /** How far that stop got; null once nothing is left to stop. */
+  readonly recordRemoteStop: (input: {
+    readonly id: TaskAgentRunId;
+    readonly taskId: TaskId;
+    readonly stop: TaskAgentRunRemoteStop | null;
+  }) => Effect.Effect<void, TaskRepositoryError>;
+  /** The runs whose chat there is still to be stopped. */
+  readonly listRemoteStops: () => Effect.Effect<ReadonlyArray<TaskAgentRunId>, TaskRepositoryError>;
   /** The note for runs that work on a linked computer; empty when it has none. */
   readonly getMachineNote: (
     environmentId: EnvironmentId,

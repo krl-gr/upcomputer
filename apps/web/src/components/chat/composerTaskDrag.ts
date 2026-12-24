@@ -22,7 +22,8 @@ export const ComposerTaskDragData = Schema.Struct({
   environmentId: EnvironmentId.check(Schema.isMaxLength(ASSISTANT_CITATION_MAX_ID_LENGTH)),
   taskId: TaskId.check(Schema.isMaxLength(TASK_CITATION_MAX_ID_LENGTH)),
   title: TrimmedNonEmptyString,
-  kind: TaskKind,
+  // A task's own tab knows only its id and title.
+  kind: Schema.optionalKey(TaskKind),
 });
 export type ComposerTaskDragData = typeof ComposerTaskDragData.Type;
 
@@ -37,7 +38,7 @@ export interface ComposerTaskDragInput {
   readonly environmentId: EnvironmentId;
   readonly taskId: TaskId;
   readonly title: string;
-  readonly kind: TaskKind;
+  readonly kind?: TaskKind;
 }
 
 function clipPreservingSurrogatePair(value: string, maxLength: number): string {
@@ -56,7 +57,7 @@ export function buildComposerTaskDragData(
       environmentId: input.environmentId,
       taskId: input.taskId,
       title,
-      kind: input.kind,
+      ...(input.kind === undefined ? {} : { kind: input.kind }),
     }),
   );
 }
@@ -105,7 +106,7 @@ export function composerTaskDropTargetProps() {
   return { [DROP_TARGET_ATTRIBUTE]: "true" } as const;
 }
 
-function findComposerTaskDropTarget(point: { x: number; y: number }): HTMLElement | null {
+function elementUnderDrag(point: { x: number; y: number }): Element | null {
   if (typeof document === "undefined") return null;
   const hit =
     typeof document.elementsFromPoint === "function"
@@ -113,14 +114,23 @@ function findComposerTaskDropTarget(point: { x: number; y: number }): HTMLElemen
       : [document.elementFromPoint(point.x, point.y)].filter(
           (element): element is Element => element !== null,
         );
-  for (const element of hit) {
-    if (element.closest(`[${COMPOSER_TASK_DRAG_OVERLAY_ATTRIBUTE}]`) !== null) continue;
-    if (element.closest("[inert]") !== null) return null;
-    if (isInsideRestingComposerControlScope(element)) return null;
-    const target = element.closest<HTMLElement>(`[${DROP_TARGET_ATTRIBUTE}]`);
-    return target && target.closest("[inert]") === null ? target : null;
-  }
-  return null;
+  return (
+    hit.find((element) => element.closest(`[${COMPOSER_TASK_DRAG_OVERLAY_ATTRIBUTE}]`) === null) ??
+    null
+  );
+}
+
+function findComposerTaskDropTarget(point: { x: number; y: number }): HTMLElement | null {
+  const element = elementUnderDrag(point);
+  if (!element || element.closest("[inert]") !== null) return null;
+  if (isInsideRestingComposerControlScope(element)) return null;
+  const target = element.closest<HTMLElement>(`[${DROP_TARGET_ATTRIBUTE}]`);
+  return target && target.closest("[inert]") === null ? target : null;
+}
+
+/** Whether the point is over a composer at all, its controls included. */
+export function isOverComposerTaskDropTarget(point: { x: number; y: number }): boolean {
+  return (elementUnderDrag(point)?.closest(`[${DROP_TARGET_ATTRIBUTE}]`) ?? null) !== null;
 }
 
 let overTarget: HTMLElement | null = null;

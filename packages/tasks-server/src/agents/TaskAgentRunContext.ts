@@ -11,9 +11,9 @@ const RECENT_EVENTS_BUDGET = 4_000;
 const EVENT_TEXT_MAX_LENGTH = 1_200;
 
 /**
- * Server snapshots of status and tags after every change, and run starts: the
- * status changes, run results and the previous-run section already carry what
- * they would say.
+ * Server snapshots of status and tags after every change, and what a run went
+ * through on its way: the status changes, run results and the previous-run
+ * section already carry what matters of it.
  */
 const NOISE_EVENT_KINDS: ReadonlySet<string> = new Set([
   "task.created",
@@ -23,6 +23,9 @@ const NOISE_EVENT_KINDS: ReadonlySet<string> = new Set([
   "task.tag-removed",
   "task.not-before-reached",
   "task.agent-started",
+  "task.agent-contact-lost",
+  "task.agent-contact-restored",
+  "task.agent-waiting",
 ]);
 
 /** Payload fields shown as the event's author rather than its text. */

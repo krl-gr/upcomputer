@@ -65,6 +65,12 @@ export const TaskAgent = Schema.Struct({
 });
 export type TaskAgent = typeof TaskAgent.Type;
 
+export const TaskAgentRunRemoteWait = Schema.Literals(["approval", "answer"]);
+export type TaskAgentRunRemoteWait = typeof TaskAgentRunRemoteWait.Type;
+
+export const TaskAgentRunRemoteStop = Schema.Literals(["requested", "unreachable"]);
+export type TaskAgentRunRemoteStop = typeof TaskAgentRunRemoteStop.Type;
+
 export const TaskAgentRun = Schema.Struct({
   id: TaskAgentRunId,
   taskId: TaskId,
@@ -86,6 +92,15 @@ export const TaskAgentRun = Schema.Struct({
     Schema.withDecodingDefaultKey(Effect.succeed(null)),
   ),
   remoteThreadId: Schema.NullOr(ThreadId).pipe(Schema.withDecodingDefaultKey(Effect.succeed(null))),
+  /** Since when an active run's linked computer cannot be reached; the run goes on meanwhile. */
+  remoteContactLostAt: Schema.optional(Schema.NullOr(IsoDateTime)),
+  /** What an active run waits for in its chat on the linked computer. */
+  remoteWaitingFor: Schema.optional(Schema.NullOr(TaskAgentRunRemoteWait)),
+  /**
+   * A run that ended here but may still work there: its stop was just `requested`, or that
+   * computer is `unreachable` and is asked again until it answers.
+   */
+  remoteStop: Schema.optional(Schema.NullOr(TaskAgentRunRemoteStop)),
 });
 export type TaskAgentRun = typeof TaskAgentRun.Type;
 

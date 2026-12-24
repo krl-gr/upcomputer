@@ -170,3 +170,18 @@ Task system protocol. It replaces what the instructions and guidance above say a
 {"status":"<the status Your instructions name, else the one from the guidance>","output":"<task output>","summary":"<outcome>","blocked":false,"events":[]}
 ~~~`.trim();
 }
+
+/** The message that continues an ended run in its chat on a linked computer. */
+export function remoteContinuation(input: {
+  readonly task: Task;
+  readonly previousRun: TaskAgentRun;
+  readonly message: string;
+}): string {
+  const { task, previousRun, message } = input;
+  return `This chat continues its ended run (status "${previousRun.status}") as a new run on the same task.
+The task now has the status "${task.status}".
+${outputSection(task)}
+Finish as before, with one fenced task_agent_result JSON block at the end of your last message. Its "output" replaces the current output, so repeat what must stay. The task tools here still act on this computer's own board, so never call them.
+
+${message}`;
+}
