@@ -1,5 +1,6 @@
 import { statusGroupKey } from "@t3tools/tasks-client/taskStatusGroups";
 import { taskRunState, type TaskRunKind } from "@t3tools/tasks-client/taskRunStatus";
+import type { TaskAgentRun } from "@t3tools/tasks-contracts/v1";
 import { msg, type Msg } from "gt-react-native";
 
 import type { UpIconName } from "../../components/up-icons/UpIcon";
@@ -116,14 +117,16 @@ export interface TaskRunPresentation extends TaskTone {
 
 /**
  * The worker run indicator: the latest run's state, worded and colored. `taskStatus` is the run's
- * task's, only where the run is the task's latest (see `taskRunState`).
+ * task's, only where the run is the task's latest, and `waitingFor` what it waits for on a linked
+ * computer (see `taskRunState`).
  */
 export function taskRunPresentation(
   runStatus: string | null | undefined,
   resolve: MessageResolver,
   taskStatus?: string,
+  waitingFor?: TaskAgentRun["remoteWaitingFor"],
 ): TaskRunPresentation | null {
-  const state = taskRunState(runStatus, false, taskStatus);
+  const state = taskRunState(runStatus, false, taskStatus, waitingFor);
   if (state === null) return null;
   if (state.kind === "other") return { ...NEUTRAL, icon: "hammer", label: state.label };
   return { ...RUN_TONES[state.kind], label: resolve(RUN_LABELS[state.kind]) };

@@ -8,6 +8,8 @@ import { readTasksClient } from "./tasksRpc";
 
 export interface TaskRunsData {
   readonly runs: readonly TaskAgentRun[];
+  /** The task's newest run, also when a filter leaves it out of `runs`. */
+  readonly newest: TaskAgentRun | null;
   /** unavailable: this computer's grant (or an older server) can't read worker runs. */
   readonly status: "loading" | "ready" | "error" | "unavailable";
   readonly hasMore: boolean;
@@ -20,6 +22,7 @@ export interface TaskRunsData {
 interface RunsSnapshot {
   readonly key: string;
   readonly runs: readonly TaskAgentRun[];
+  readonly newest: TaskAgentRun | null;
   readonly status: "loading" | "ready" | "error";
   readonly hasMore: boolean;
 }
@@ -61,14 +64,20 @@ export function useTaskRuns(
         if (append) pages.current += 1;
         const runs = mergeTaskRuns(runsRef.current, result.runs, append);
         runsRef.current = runs;
-        setSnapshot({ key, runs, status: "ready", hasMore: result.hasMore });
+        setSnapshot((previous) => ({
+          key,
+          runs,
+          newest: result.newest === undefined ? (previous?.newest ?? null) : result.newest,
+          status: "ready",
+          hasMore: result.hasMore,
+        }));
       },
       () => {
         if (request.current !== current) return;
         setSnapshot((previous) =>
           previous?.key === key
             ? { ...previous, status: "error" }
-            : { key, runs: [], status: "error", hasMore: false },
+            : { key, runs: [], newest: previous?.newest ?? null, status: "error", hasMore: false },
         );
       },
     );
@@ -123,6 +132,8 @@ export function useTaskRuns(
   const unavailable = !enabled && access !== null && access.availability !== "loading";
   return {
     runs: current?.runs ?? [],
+    // Of the last snapshot, so another filter does not blank it while its runs load.
+    newest: snapshot?.newest?.taskId === taskId ? snapshot.newest : null,
     status: unavailable ? "unavailable" : (current?.status ?? "loading"),
     hasMore: current?.hasMore ?? false,
     workers:
