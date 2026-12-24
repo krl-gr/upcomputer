@@ -641,7 +641,7 @@ it.layer(NodeServices.layer)("up update checks the database before switching", (
       launcherProtocol: 3,
       preflight: preflightOutput("", 1),
       failure:
-        "t3@0.0.1 could not confirm it supports this database (its check exited with code 1), so up did not switch to it.",
+        "Up.computer 0.0.1 could not confirm it supports this database (its check exited with code 1), so up did not switch to it.",
     },
     {
       // Newer builds keep accepting the current launcher protocol, which may drop 3.
