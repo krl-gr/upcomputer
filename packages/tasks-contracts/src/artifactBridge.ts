@@ -158,14 +158,45 @@ export const ARTIFACT_BRIDGE = `(boot) => {
   });
 
   // The frame may not leave the page, and following a link there would only show an error.
-  addEventListener("click", (event) => {
-    const link = event.composedPath().find((node) => node instanceof Element && node.matches("a[href],area[href]"));
-    if (!link || event.defaultPrevented) return;
-    event.preventDefault();
+  const { preventDefault, stopPropagation, stopImmediatePropagation } = Event.prototype;
+  const linkOf = (event) =>
+    event.type === "click" && !event.defaultPrevented
+      ? event.composedPath().find((node) => node instanceof Element && node.matches("a[href],area[href]"))
+      : undefined;
+  /** Keeps the frame on the page, and says where an outside link leads. */
+  const stay = (event, link) => {
+    apply(preventDefault, event, []);
     const href = link.getAttribute("href");
-    if (!href.startsWith("#")) return post("link", { href });
+    if (!href.startsWith("#")) return href;
     const id = decodeURIComponent(href.slice(1));
     (id ? document.getElementById(id) : document.documentElement)?.scrollIntoView();
+  };
+  addEventListener("click", (event) => {
+    const link = linkOf(event);
+    const href = link && stay(event, link);
+    if (href) post("link", { href });
+  });
+  // A page that stops the click before it gets here has handled the link itself, so nothing opens.
+  // Left to the browser, the frame would leave the page then, and take what it just posted along.
+  const handled = (event) => {
+    const link = linkOf(event);
+    if (link) stay(event, link);
+  };
+  Event.prototype.stopPropagation = function () {
+    handled(this);
+    return apply(stopPropagation, this, []);
+  };
+  Event.prototype.stopImmediatePropagation = function () {
+    handled(this);
+    return apply(stopImmediatePropagation, this, []);
+  };
+  const cancelBubble = Object.getOwnPropertyDescriptor(Event.prototype, "cancelBubble");
+  Object.defineProperty(Event.prototype, "cancelBubble", {
+    ...cancelBubble,
+    set(value) {
+      if (value) handled(this);
+      apply(cancelBubble.set, this, [value]);
+    },
   });
 
   // Annotate: outline what is under the pointer, and hand the picked element to the host.
