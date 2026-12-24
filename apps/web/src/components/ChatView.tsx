@@ -398,6 +398,7 @@ import { CONVERSATION_UNDER_HIDDEN_HEADER_CLASS } from "./chat/chatHeaderLayout"
 import { isFailedHistoryLoad } from "./chat/MessagesTimeline.logic";
 import { ThreadTimeline } from "./chat/ThreadTimeline";
 import { answeringAgentSetupOffer, useAgentSetupOffer } from "../onboardingSurface/AgentSetupOffer";
+import { StarterPrompts } from "../onboardingSurface/StarterPrompts";
 import { NativeChildWorkDialog } from "./chat/NativeChildWorkDialog";
 import { ProviderSubagentBar } from "./chat/ProviderSubagentBar";
 import { getTriggerDisplayModelName } from "./chat/providerIconUtils";
@@ -3840,7 +3841,7 @@ export default function ChatView(props: ChatViewProps) {
   };
   const onWorktreeSetupWorkLocallyStable = useStableCallback(onWorktreeSetupWorkLocally);
   const onComposerSendStable = useStableCallback(answeringAgentSetupOffer(agentSetupOffer, onSend));
-  const sendAgentSetupReplyStable = useStableCallback((text: string) => {
+  const sendOfferedTextStable = useStableCallback((text: string) => {
     promptRef.current = text;
     useComposerDraftStore.getState().setPrompt(composerDraftTarget, text);
     void onSend();
@@ -4407,7 +4408,7 @@ export default function ChatView(props: ChatViewProps) {
                   leadingEntries={agentSetupOffer?.entries ?? null}
                   assistantMessageFooter={
                     agentSetupOffer?.messageFooter({
-                      send: sendAgentSetupReplyStable,
+                      send: sendOfferedTextStable,
                       focusComposer: focusComposerStable,
                     }) ?? null
                   }
@@ -4919,6 +4920,17 @@ export default function ChatView(props: ChatViewProps) {
                         <div className="absolute inset-x-0 top-full flex flex-col gap-1 pt-4 [@media(max-height:34rem)]:static">
                           <ComposerBannerStack items={composerBannerItems} detached />
                         </div>
+                      ) : null}
+                      {/* UpComputer: examples for a person who has not sent a message yet. */}
+                      {isDraftHeroState &&
+                      activeProjectIsScratch &&
+                      canOperateThread &&
+                      composerBannerItems.length === 0 ? (
+                        <StarterPrompts
+                          draftId={draftId}
+                          provider={activeProviderStatus}
+                          onPick={sendOfferedTextStable}
+                        />
                       ) : null}
                     </div>
                     <div
