@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 export interface TasksAppBarProps {
   readonly title: string;
+  readonly titleContent?: ReactNode;
   readonly create: {
     readonly accessibilityLabel: string;
     readonly disabled: boolean;

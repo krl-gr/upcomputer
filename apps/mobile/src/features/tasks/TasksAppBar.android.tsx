@@ -37,7 +37,15 @@ export function TasksAppBar(props: TasksAppBarProps) {
     actions: menuActionsFromAppBarItems(items),
     onSelect: (id: string) => findAppBarMenuItem(items, id)?.onPress(),
   };
-  if (ownsBar) return <WorkspaceAppBar title={props.title} create={props.create} filter={filter} />;
+  if (ownsBar)
+    return (
+      <WorkspaceAppBar
+        title={props.title}
+        titleContent={props.titleContent}
+        create={props.create}
+        filter={filter}
+      />
+    );
   if (!inPanel) return null;
   // The iPhone's order: the menu in the corner, + inward. In the bot chat, in the capsule the
   // other views' buttons sit in.

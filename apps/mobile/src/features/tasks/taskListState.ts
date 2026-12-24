@@ -171,6 +171,21 @@ export function workerTagOptions(
   );
 }
 
+/**
+ * The Project filter's choices: the projects known to have worker tasks and the chosen one, then
+ * the computer's other projects, each A to Z so a project keeps its place.
+ */
+export function projectsForFilter<P extends { readonly id: string; readonly title: string }>(
+  projects: readonly P[],
+  withTasks: readonly string[],
+  chosen: string | null,
+): { readonly withTasks: readonly P[]; readonly others: readonly P[] } {
+  const known = new Set(withTasks);
+  const sorted = [...projects].sort((left, right) => left.title.localeCompare(right.title));
+  const first = (project: P) => known.has(project.id) || project.id === chosen;
+  return { withTasks: sorted.filter(first), others: sorted.filter((project) => !first(project)) };
+}
+
 export interface TaskListSection<T> {
   readonly key: string;
   /** Empty for the one section of an ungrouped list. */

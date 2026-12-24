@@ -1,6 +1,6 @@
 import { msg, useMessages } from "gt-react-native";
 import { use, useLayoutEffect, type ReactNode } from "react";
-import { Platform } from "react-native";
+import { Platform, View } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import {
@@ -12,9 +12,11 @@ import { Toolbar } from "../../components/ui/Toolbar";
 import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
 import { useControlTheme } from "../../components/ui/useControlTheme";
 import { BotChatTabActionsContext } from "../bots/chat/botChatPanelContext";
+import { TaskProjectTitle, useHeaderTitleMaxWidth } from "./TaskFilterRow";
 import { TasksAppBar } from "./TasksAppBar";
 import { trackedPress } from "../observability/uiAnalytics";
 import { updateTasksPreferences, useTasksPreferences, type TasksView } from "./tasksPreferences";
+import { useTaskProjectFilter } from "./useTaskProjectFilter";
 
 const TOOLBAR_MENU_TYPES = { menu: Toolbar.Menu, action: Toolbar.MenuAction };
 
@@ -55,6 +57,23 @@ export function renderTasksHeaderTitle() {
   return <TasksHeaderTitle />;
 }
 
+/** The iPhone's native header title in the `title` draft: the view, and its project under it. */
+export function TasksNativeHeaderTitle(props: { readonly columnWidth: number }) {
+  const title = useTasksHeaderTitle();
+  const { view } = useTasksPreferences();
+  const filter = useTaskProjectFilter();
+  const maxWidth = useHeaderTitleMaxWidth(props.columnWidth);
+  return (
+    <View style={{ width: maxWidth, minHeight: 44, justifyContent: "center" }}>
+      {view === "workers" ? (
+        <TaskProjectTitle title={title} filter={filter} maxWidth={maxWidth} />
+      ) : (
+        <TasksHeaderTitle />
+      )}
+    </View>
+  );
+}
+
 /**
  * The Tasks tab's header buttons: + and one menu that picks the view and holds its filters or
  * list options, as the desktop's header does at narrow width. `sections` are menu items: build
@@ -70,6 +89,8 @@ export function TasksToolbar(props: {
   /** Filters differ from their defaults: the button shows it, as the desktop's count does. */
   readonly applied: boolean;
   readonly sections?: ReactNode;
+  /** Android's own bar: a title of the view's, in place of its name. */
+  readonly titleContent?: ReactNode;
 }) {
   const messages = useMessages();
   const { view } = useTasksPreferences();
@@ -122,6 +143,7 @@ export function TasksToolbar(props: {
     return (
       <TasksAppBar
         title={title}
+        titleContent={props.titleContent}
         create={{
           accessibilityLabel: props.createLabel,
           disabled: props.createDisabled,

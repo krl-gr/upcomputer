@@ -33,7 +33,8 @@ import { WorkspaceConnectionTitle } from "../../home/WorkspaceConnectionTitle";
 import { useAdaptiveWorkspaceLayout } from "../AdaptiveWorkspaceLayout";
 import { PullRequestsScreen } from "../../pull-requests/PullRequestsScreen";
 import { IssuesScreen } from "../../issues/IssuesScreen";
-import { useTasksHeaderTitle } from "../../tasks/TasksHeader";
+import { TasksNativeHeaderTitle, useTasksHeaderTitle } from "../../tasks/TasksHeader";
+import { TASK_FILTER_DRAFT } from "../../tasks/taskFilterDraft";
 import { TasksScreen } from "../../tasks/TasksScreen";
 import {
   WorkspaceTabsContext,
@@ -134,6 +135,7 @@ function WorkspaceRootContent() {
   // Settings is a workspace tab too; its list takes the place of the selected tab's.
   const settingsOpen = workspace.settingsOpen;
   const headerOnly = use(NativeWorkspaceTabActivityContext)?.headerOnly === true;
+  const renderTasksTitle = () => <TasksNativeHeaderTitle columnWidth={width} />;
   const renderHeaderTitle = (statusOnly?: boolean) => (
     <WorkspaceRootTitle
       columnWidth={width}
@@ -216,7 +218,9 @@ function WorkspaceRootContent() {
               ? () => renderHeaderTitle()
               : phoneChats
                 ? () => renderHeaderTitle(true)
-                : undefined,
+                : phoneTasks && TASK_FILTER_DRAFT === "title"
+                  ? renderTasksTitle
+                  : undefined,
           }}
         />
         <SafeAreaInsetsContext value={compactTabs ? { ...insets, bottom: 0 } : insets}>

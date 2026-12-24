@@ -6,7 +6,8 @@ import type { ScopedTaskListItem } from "@t3tools/tasks-client/state/taskPages";
 import { OPEN_ALL_CONFIRM_ABOVE, openAllOfGroup } from "@t3tools/tasks-client/taskStatusGroups";
 import { CURRENT_TASK_WORKFLOW_VERSION } from "@t3tools/tasks-contracts/v1";
 import { useGT, useMessages } from "gt-react-native";
-import { use, useRef, useState, type ReactNode } from "react";
+import type { MenuAction } from "@react-native-menu/menu";
+import { use, useEffect, useRef, useState, type ReactNode } from "react";
 import { Keyboard, Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -27,6 +28,19 @@ import {
   useSelectWorkspaceDetail,
 } from "../layout/workspace/useSelectWorkspaceDetail";
 import { useWorkspaceTabs } from "../layout/workspace/WorkspaceTabsContext";
+import { useInBotChatPanel } from "../bots/chat/botChatPanelContext";
+import { SidePanelTitle } from "../side-panel/sidePanelBar";
+import { TASK_FILTER_DRAFT } from "./taskFilterDraft";
+import {
+  projectPillBadge,
+  TASK_FILTER_ROW_HEIGHT,
+  TaskFilterPills,
+  TaskListTopEdge,
+  TaskProjectChips,
+  TaskProjectTitle,
+  useProjectMenu,
+  type TaskFilterPill,
+} from "./TaskFilterRow";
 import { TaskListRow } from "./TaskListRow";
 import {
   appliedWorkerTaskFilterCount,
@@ -43,11 +57,15 @@ import {
   type tasksEnvironments,
   type WorkerTaskFilters,
 } from "./taskListState";
-import { TasksToolbar } from "./TasksHeader";
+import { TasksToolbar, useTasksHeaderTitle } from "./TasksHeader";
 import { updateTasksPreferences, useTasksPreferences } from "./tasksPreferences";
 import { readTasksClient, useTasksAccess } from "./tasksRpc";
 import { TaskTabsContext, type TaskTabTarget } from "./taskTabs";
+import { useTaskProjectFilter } from "./useTaskProjectFilter";
 import { useTaskList, useTaskListSettings } from "./useTasks";
+
+/** The id of a filter menu's first row, which turns the filter off. */
+const ANY = "\u0000any";
 
 type TaskListEntry =
   | {
@@ -80,11 +98,12 @@ export function WorkerTasksView(props: {
   const allProjects = useProjects();
   const { environmentId, environment, connected, sidebar } = props;
   const insets = useSafeAreaInsets();
-  const contentTopInset = useContentTopInset();
+  const barInset = useContentTopInset();
   const columnSafeBottom = useNativeColumnLayoutMetrics()?.safeArea.bottom;
   const bottomSafeArea =
     Platform.OS === "ios" ? (columnSafeBottom ?? insets.bottom) : insets.bottom;
   const listRef = useRef<LegendListRef>(null);
+  const tasksTitle = useTasksHeaderTitle();
   const [initialScrollOffset] = useState(() => workspace?.getScrollOffset("tasks") ?? 0);
   const access = useTasksAccess(connected ? environmentId : null);
   const listSettings = useTaskListSettings(environmentId, access);
@@ -100,15 +119,37 @@ export function WorkerTasksView(props: {
     saved.projectId !== null && !projectById.has(saved.projectId)
       ? { ...saved, projectId: null }
       : saved;
-  const setFilters = (next: WorkerTaskFilters) => {
-    updateTasksPreferences({ workerFilters: next });
+  const setFilters = (next: WorkerTaskFilters) => updateTasksPreferences({ workerFilters: next });
+  const projectFilter = useTaskProjectFilter();
+  const projectMenu = useProjectMenu(projectFilter);
+  // The bot chat's panel and the phone's own Tasks screen have a title of the view's.
+  const titled = useInBotChatPanel() || (workspace !== null && !sidebar);
+  const hasRow = TASK_FILTER_DRAFT !== "title" && projects.length > 1;
+  const contentTopInset = barInset + (hasRow ? TASK_FILTER_ROW_HEIGHT : 0);
+  // A new filter starts at the list's top, wherever it was set.
+  const filterKey = JSON.stringify(filters);
+  const shownFilterKey = useRef(filterKey);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- scrolls the native list when the filters change, here or in the header
+  useEffect(() => {
+    if (shownFilterKey.current === filterKey) return;
+    shownFilterKey.current = filterKey;
     void listRef.current?.scrollToOffset({ offset: -contentTopInset, animated: false });
-  };
+  }, [filterKey, contentTopInset]);
   // Collapsed groups load nothing until opened; their counts still show.
   const collapsed = collapsedTaskStatuses(filters, listSettings.settings);
   const list = useTaskList(connected ? environmentId : null, access, filters, collapsed);
   const counts = list.counts?.counts ?? [];
   const page = list.page?.page;
+  // The same rule as the Tags filter's choices, remembered so a chosen project hides none.
+  const known = useTasksPreferences().projectsWithTasks;
+  const seen = [
+    ...new Set([...known, ...(page?.tasks ?? []).map((task) => String(task.projectId))]),
+  ];
+  const newlySeen = seen.length > known.length ? seen.join(" ") : null;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- stores the projects this page showed tasks of
+  useEffect(() => {
+    if (newlySeen !== null) updateTasksPreferences({ projectsWithTasks: newlySeen.split(" ") });
+  }, [newlySeen]);
   const sections = taskListSections({
     tasks: page?.tasks ?? [],
     counts,
@@ -212,78 +253,104 @@ export function WorkerTasksView(props: {
 
   const statusOptions = workerStatusOptions(counts, workflowVersion, filters.status);
   const tagOptions = workerTagOptions(page?.tasks ?? [], filters.tags);
+  const lastRunLabel = LAST_RUN_OPTIONS.find((option) => option.value === filters.lastRun)?.label;
+  const lastRunValue = lastRunLabel === undefined ? null : messages(lastRunLabel);
+  const archiveLabel = ARCHIVE_OPTIONS.find((option) => option.value === filters.archive)?.label;
+  const showLabel = gt({
+    context: "filter label: which tasks to show, active or archived",
+  })`Show`;
+  /** A filter's row in the menu, with what it is set to. */
+  const rowTitle = (label: string, value: string | null) =>
+    value === null ? label : `${label}: ${value}`;
+  const projectInMenu = TASK_FILTER_DRAFT === "title" && !titled;
+  const othersInMenu = TASK_FILTER_DRAFT !== "bar";
   const filterSections = (
     <Toolbar.Menu inline title={gt`Filters`}>
-      <Toolbar.Menu title={gt`Project`}>
-        <Toolbar.MenuAction
-          isOn={filters.projectId === null}
-          onPress={() => setFilters({ ...filters, projectId: null })}
-        >
-          {gt`All projects`}
-        </Toolbar.MenuAction>
-        {projects.map((project) => (
+      {projectInMenu ? (
+        <Toolbar.Menu title={rowTitle(gt`Project`, projectFilter.selected?.title ?? null)}>
           <Toolbar.MenuAction
-            key={project.id}
-            isOn={filters.projectId === project.id}
-            onPress={() => setFilters({ ...filters, projectId: project.id })}
+            isOn={filters.projectId === null}
+            onPress={() => setFilters({ ...filters, projectId: null })}
           >
-            {project.title}
+            {gt`All projects`}
           </Toolbar.MenuAction>
-        ))}
-      </Toolbar.Menu>
-      <Toolbar.Menu title={gt`Status`}>
-        <Toolbar.MenuAction
-          isOn={filters.status === null}
-          onPress={() => setFilters({ ...filters, status: null })}
-        >
-          {gt`All statuses`}
-        </Toolbar.MenuAction>
-        {statusOptions.map((status) => (
+          {[...projectFilter.withTasks, ...projectFilter.others].map((project) => (
+            <Toolbar.MenuAction
+              key={project.id}
+              isOn={filters.projectId === project.id}
+              onPress={() => setFilters({ ...filters, projectId: project.id })}
+            >
+              {project.title}
+            </Toolbar.MenuAction>
+          ))}
+        </Toolbar.Menu>
+      ) : null}
+      {othersInMenu ? (
+        <Toolbar.Menu title={rowTitle(gt`Status`, filters.status)}>
           <Toolbar.MenuAction
-            key={status}
-            isOn={filters.status === status}
-            onPress={() => setFilters({ ...filters, status })}
+            isOn={filters.status === null}
+            onPress={() => setFilters({ ...filters, status: null })}
           >
-            {status}
+            {gt`All statuses`}
           </Toolbar.MenuAction>
-        ))}
-      </Toolbar.Menu>
-      <Toolbar.Menu title={gt`Last run`}>
-        <Toolbar.MenuAction
-          isOn={filters.lastRun === null}
-          onPress={() => setFilters({ ...filters, lastRun: null })}
-        >
-          {gt`Any last run`}
-        </Toolbar.MenuAction>
-        {LAST_RUN_OPTIONS.map((option) => (
+          {statusOptions.map((status) => (
+            <Toolbar.MenuAction
+              key={status}
+              isOn={filters.status === status}
+              onPress={() => setFilters({ ...filters, status })}
+            >
+              {status}
+            </Toolbar.MenuAction>
+          ))}
+        </Toolbar.Menu>
+      ) : null}
+      {othersInMenu ? (
+        <Toolbar.Menu title={rowTitle(gt`Last run`, lastRunValue)}>
           <Toolbar.MenuAction
-            key={option.value}
-            isOn={filters.lastRun === option.value}
-            onPress={() => setFilters({ ...filters, lastRun: option.value })}
+            isOn={filters.lastRun === null}
+            onPress={() => setFilters({ ...filters, lastRun: null })}
           >
-            {messages(option.label)}
+            {gt`Any last run`}
           </Toolbar.MenuAction>
-        ))}
-      </Toolbar.Menu>
-      <Toolbar.Menu title={gt`Tags`}>
-        <Toolbar.MenuAction
-          isOn={filters.tags.length === 0}
-          onPress={() => setFilters({ ...filters, tags: [] })}
+          {LAST_RUN_OPTIONS.map((option) => (
+            <Toolbar.MenuAction
+              key={option.value}
+              isOn={filters.lastRun === option.value}
+              onPress={() => setFilters({ ...filters, lastRun: option.value })}
+            >
+              {messages(option.label)}
+            </Toolbar.MenuAction>
+          ))}
+        </Toolbar.Menu>
+      ) : null}
+      {othersInMenu ? (
+        <Toolbar.Menu
+          title={rowTitle(gt`Tags`, filters.tags.length > 0 ? filters.tags.join(", ") : null)}
         >
-          {gt`All tags`}
-        </Toolbar.MenuAction>
-        {tagOptions.map((tag) => (
           <Toolbar.MenuAction
-            key={tag}
-            isOn={filters.tags.includes(tag)}
-            onPress={() => setFilters({ ...filters, tags: toggledTag(filters.tags, tag) })}
+            isOn={filters.tags.length === 0}
+            onPress={() => setFilters({ ...filters, tags: [] })}
           >
-            {tag}
+            {gt`All tags`}
           </Toolbar.MenuAction>
-        ))}
-      </Toolbar.Menu>
+          {tagOptions.map((tag) => (
+            <Toolbar.MenuAction
+              key={tag}
+              isOn={filters.tags.includes(tag)}
+              onPress={() => setFilters({ ...filters, tags: toggledTag(filters.tags, tag) })}
+            >
+              {tag}
+            </Toolbar.MenuAction>
+          ))}
+        </Toolbar.Menu>
+      ) : null}
       <Toolbar.Menu
-        title={gt({ context: "filter label: which tasks to show, active or archived" })`Show`}
+        title={rowTitle(
+          showLabel,
+          filters.archive === "active" || archiveLabel === undefined
+            ? null
+            : messages(archiveLabel),
+        )}
       >
         {ARCHIVE_OPTIONS.map((option) => (
           <Toolbar.MenuAction
@@ -303,6 +370,63 @@ export function WorkerTasksView(props: {
       </Toolbar.MenuAction>
     </Toolbar.Menu>
   );
+  // The sliders button shows the accent for the filters its menu holds; the others show themselves.
+  const menuCount =
+    TASK_FILTER_DRAFT === "bar"
+      ? Number(filters.archive !== "active")
+      : appliedCount - Number(filters.projectId !== null && !projectInMenu);
+  const option = (id: string, title: string, on: boolean): MenuAction => ({
+    id,
+    title,
+    state: on ? "on" : "off",
+  });
+  const pills: readonly TaskFilterPill[] = [
+    {
+      key: "project",
+      label: gt`Project`,
+      value: projectFilter.selected?.title ?? null,
+      leading: projectPillBadge(projectFilter.selected),
+      actions: projectMenu.actions,
+      onSelect: projectMenu.onSelect,
+      onClear: () => setFilters({ ...filters, projectId: null }),
+    },
+    {
+      key: "status",
+      label: gt`Status`,
+      value: filters.status,
+      actions: [
+        option(ANY, gt`All statuses`, filters.status === null),
+        ...statusOptions.map((status) => option(status, status, filters.status === status)),
+      ],
+      onSelect: (id) => setFilters({ ...filters, status: id === ANY ? null : id }),
+      onClear: () => setFilters({ ...filters, status: null }),
+    },
+    {
+      key: "tags",
+      label: gt`Tags`,
+      value: filters.tags.length > 0 ? filters.tags.join(", ") : null,
+      actions: [
+        option(ANY, gt`All tags`, filters.tags.length === 0),
+        ...tagOptions.map((tag) => option(tag, tag, filters.tags.includes(tag))),
+      ],
+      onSelect: (id) =>
+        setFilters({ ...filters, tags: id === ANY ? [] : toggledTag(filters.tags, id) }),
+      onClear: () => setFilters({ ...filters, tags: [] }),
+    },
+    {
+      key: "last-run",
+      label: gt`Last run`,
+      value: lastRunValue,
+      actions: [
+        option(ANY, gt`Any last run`, filters.lastRun === null),
+        ...LAST_RUN_OPTIONS.map((entry) =>
+          option(entry.value, messages(entry.label), filters.lastRun === entry.value),
+        ),
+      ],
+      onSelect: (id) => setFilters({ ...filters, lastRun: id === ANY ? null : id }),
+      onClear: () => setFilters({ ...filters, lastRun: null }),
+    },
+  ];
 
   return (
     <View className={sidebar ? "flex-1 bg-drawer" : "flex-1 bg-screen"}>
@@ -317,8 +441,13 @@ export function WorkerTasksView(props: {
             ...(overPage ? { overPage: true } : {}),
           })
         }
-        menuLabel={appliedCount > 0 ? gt`Filters, ${{ count: appliedCount }} applied` : gt`Filters`}
-        applied={appliedCount > 0}
+        menuLabel={menuCount > 0 ? gt`Filters, ${{ count: menuCount }} applied` : gt`Filters`}
+        applied={menuCount > 0}
+        titleContent={
+          TASK_FILTER_DRAFT === "title" ? (
+            <TaskProjectTitle title={tasksTitle} filter={projectFilter} />
+          ) : undefined
+        }
         sections={
           <>
             {filterSections}
@@ -326,6 +455,11 @@ export function WorkerTasksView(props: {
           </>
         }
       />
+      {TASK_FILTER_DRAFT === "title" ? (
+        <SidePanelTitle>
+          <TaskProjectTitle title={tasksTitle} filter={projectFilter} />
+        </SidePanelTitle>
+      ) : null}
       <LegendList
         ref={listRef}
         data={entries}
@@ -342,7 +476,7 @@ export function WorkerTasksView(props: {
           <RefreshControl
             refreshing={false}
             onRefresh={list.refresh}
-            progressViewOffset={Platform.OS === "ios" ? 60 : undefined}
+            progressViewOffset={Platform.OS === "ios" ? 60 : contentTopInset}
           />
         }
         alwaysBounceVertical
@@ -353,9 +487,9 @@ export function WorkerTasksView(props: {
         contentInset={Platform.OS === "ios" ? { top: contentTopInset } : undefined}
         // In the side panel's tabs the list runs under floating controls on both edges.
         scrollIndicatorInsets={
-          taskTabs ? { top: contentTopInset, bottom: bottomSafeArea } : undefined
+          taskTabs || hasRow ? { top: contentTopInset, bottom: bottomSafeArea } : undefined
         }
-        automaticallyAdjustsScrollIndicatorInsets={taskTabs === null}
+        automaticallyAdjustsScrollIndicatorInsets={taskTabs === null && !hasRow}
         initialScrollOffset={
           initialScrollOffset > 0 ? initialScrollOffset - contentTopInset : undefined
         }
@@ -414,6 +548,18 @@ export function WorkerTasksView(props: {
         }
         ListEmptyComponent={<TaskListEmpty state={emptyState} error={error} />}
       />
+      <View pointerEvents="box-none" className="absolute top-0 right-0 left-0">
+        {contentTopInset > 0 ? <TaskListTopEdge cover={contentTopInset} sidebar={sidebar} /> : null}
+        {hasRow ? (
+          <View style={{ marginTop: barInset, height: TASK_FILTER_ROW_HEIGHT }}>
+            {TASK_FILTER_DRAFT === "bar" ? (
+              <TaskFilterPills pills={pills} />
+            ) : (
+              <TaskProjectChips filter={projectFilter} />
+            )}
+          </View>
+        ) : null}
+      </View>
     </View>
   );
 }
