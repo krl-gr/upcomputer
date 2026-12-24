@@ -44,6 +44,7 @@ function phone(rows: Array<{ id: string; status: string; projectId?: string }>) 
     })),
     latency: (_input: TaskPageInput) => 300,
     error: null as Error | null,
+    countsError: null as Error | null,
     pages: [] as TaskPageInput[],
     listeners: [] as Array<(change: TaskChange) => void>,
   };
@@ -70,6 +71,7 @@ function phone(rows: Array<{ id: string; status: string; projectId?: string }>) 
         }),
         statusCounts: (input: TaskStatusCountsInput) =>
           answer(100, () => {
+            if (computer.countsError) throw computer.countsError;
             const counts = new Map<string, number>();
             for (const { status } of matching(input))
               counts.set(status, (counts.get(status) ?? 0) + 1);
@@ -83,6 +85,7 @@ function phone(rows: Array<{ id: string; status: string; projectId?: string }>) 
             const all = matching(input).filter(
               (row) =>
                 (input.status === undefined || row.status === input.status) &&
+                !input.excludeStatuses?.includes(statusGroupKey(row.status)) &&
                 (input.cursor === undefined || row.rank > input.cursor.rank),
             );
             const tasks = all.slice(0, input.limit);
@@ -310,4 +313,38 @@ it("loads an ungrouped list as one", async () => {
   await list.settled();
   expect(list.view()?.tasks.map((task) => task.id)).toEqual(["a", "b", "c", "d"]);
   expect([...list.view()!.paging.keys()]).toEqual([WHOLE_LIST]);
+});
+
+it("one status of an ungrouped list pages as the whole list, also after grouping changes", async () => {
+  const list = phone(
+    Array.from({ length: 180 }, (_, index) => ({ id: `d${index}`, status: "Done" })),
+  );
+  list.show({ status: "Done", settings: { groupByStatus: false, statusGroupOpen: {} } });
+  await list.settled();
+  expect([...list.view()!.paging]).toEqual([[WHOLE_LIST, { hasMore: true, loading: false }]]);
+  list.store.loadMore(WHOLE_LIST);
+  await list.settled();
+  expect(list.view()!.tasks).toHaveLength(100);
+  list.show(list.fold({}));
+  await list.settled();
+  expect([...list.view()!.paging.keys()]).toEqual(["done"]);
+  list.store.loadMore("done");
+  await list.settled();
+  expect(list.view()!.tasks).toHaveLength(150);
+});
+
+it("without counts, folded groups take no places and the rows stay while others load", async () => {
+  const done = Array.from({ length: 60 }, (_, index) => ({ id: `d${index}`, status: "Done" }));
+  const list = phone([...done, ...TASKS.slice(0, 3)]);
+  list.computer.countsError = new Error("Counts failed");
+  list.show({});
+  expect((await list.settled()).at(-1)).toBe("In Progress 1: a | To Do 2: b c");
+  expect(list.view()?.paging.get(WHOLE_LIST)?.hasMore).toBe(false);
+  list.show(list.fold({ "in progress": false }));
+  expect(await list.settled()).toEqual(["In Progress 1 | To Do 2: b c", "To Do 2: b c"]);
+  list.show(list.fold({}));
+  expect(await list.settled()).toEqual(["In Progress 1: a | To Do 2: b c"]);
+  list.computer.countsError = null;
+  list.store.refresh();
+  expect(await list.settled()).toEqual(["In Progress 1: a | To Do 2: b c | Done 60"]);
 });

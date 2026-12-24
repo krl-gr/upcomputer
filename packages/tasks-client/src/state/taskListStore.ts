@@ -14,7 +14,7 @@ import {
   type TaskStatusCountsState,
 } from "./taskStatusCounts.ts";
 import type { TasksStateTarget } from "./tasksState.ts";
-import { isStatusGroupOpen, statusGroupKey } from "../taskStatusGroups.ts";
+import { foldedStatusGroups, isStatusGroupOpen, statusGroupKey } from "../taskStatusGroups.ts";
 import type {
   TaskChange,
   TaskListSettings,
@@ -63,8 +63,17 @@ const FIRST_LOAD: TaskPageLoadState = {
 };
 
 /** The query without its status and open groups: what the counts cover. */
-function baseLane(target: TasksStateTarget, filter: TaskStatusCountsInput): TaskQueryLane {
-  const search: TaskPageInput = { ...filter, omitText: true, limit: PAGE_SIZE };
+function baseLane(
+  target: TasksStateTarget,
+  filter: TaskStatusCountsInput,
+  excludeStatuses: readonly string[] = [],
+): TaskQueryLane {
+  const search: TaskPageInput = {
+    ...filter,
+    omitText: true,
+    limit: PAGE_SIZE,
+    ...(excludeStatuses.length > 0 ? { excludeStatuses } : {}),
+  };
   return {
     key: JSON.stringify([target.environmentId, search.projectId ?? null, search]),
     target,
@@ -87,11 +96,17 @@ export function taskListScope(
 /** One lane per open group, as on the desktop, so opening one never takes another's places. */
 function planLanes(
   base: TaskQueryLane,
-  { status, settings }: TaskListQuery,
+  { filter, status, settings }: TaskListQuery,
   counts: readonly TaskStatusCount[] | null | undefined,
 ): readonly TaskQueryLane[] {
-  if (status !== null) return [laneOfStatus(base, status, statusGroupKey(status))];
+  if (status !== null)
+    return [
+      laneOfStatus(base, status, settings.groupByStatus ? statusGroupKey(status) : undefined),
+    ];
   if (!settings.groupByStatus) return [base];
+  // Without counts the open groups load as one, and folded ones must not take their places.
+  if (counts === null)
+    return [baseLane(base.target, filter, foldedStatusGroups(settings.statusGroupOpen))];
   return planStatusGroupLanes({
     lanes: [base],
     counts: counts === undefined ? {} : { [base.key]: counts },
@@ -236,8 +251,9 @@ export class TaskListStore {
   }
 
   loadMore(key: string) {
-    for (const { lane, loader } of this.pageLoaders.values())
-      if ((lane.group ?? WHOLE_LIST) === key) loader.loadMore();
+    // A kept loader's own lane can carry the group it had under another grouping.
+    for (const lane of this.lanes)
+      if ((lane.group ?? WHOLE_LIST) === key) this.pageLoaders.get(lane.key)?.loader.loadMore();
   }
 
   refresh() {
@@ -337,7 +353,8 @@ export class TaskListStore {
     if (this.query === null || this.counts === null) return;
     const { held } = this;
     if (changed && held?.pages.has(changed.key)) return;
-    if (this.view?.scope !== this.scope) {
+    // Rows that load as one are replaced as one, also when the counts they lacked arrive.
+    if (this.view?.scope !== this.scope || this.view.paging.has(WHOLE_LIST)) {
       const loading = [this.counts, ...this.pages.values()].some((state) => state.initialLoading);
       if (loading) return;
     }
