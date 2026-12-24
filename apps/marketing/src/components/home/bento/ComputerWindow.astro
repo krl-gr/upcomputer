@@ -1,0 +1,234 @@
+---
+/**
+ * The top left corner of the app's window, a fifth larger than life, with the computers in its
+ * sidebar. The card cuts the rest. The sidebar is scrolled to Computers: in the app everything
+ * under the window buttons scrolls as one, so Search, Tasks and Artifacts are above the edge.
+ */
+const computers = [
+  { name: "All computers" },
+  { name: "This Mac", working: 1, icon: '<path d="M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"/><path d="M20.054 15.987H3.946"/>' },
+  { name: "Office PC", working: 1, icon: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>' },
+  { name: "Linux box", working: 2, icon: '<rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/>' },
+];
+const projects = [
+  { name: "Kite", image: "kite" },
+  { name: "Kite Site", image: "kite-site" },
+  { name: "Lisbon", image: "lisbon" },
+];
+const tiles =
+  '<svg class="tiles" viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>';
+const chevron = '<svg class="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+---
+
+<div class="window">
+  <div class="side">
+    <div class="lights"><i></i><i></i><i></i></div>
+    <div class="body">
+      <p class="label">Computers<Fragment set:html={chevron} /></p>
+      {computers.map(({ name, icon, working }) => (
+        <p class:list={["row", { "is-active": !icon }]}>
+          <span class="icon">
+            {icon ? <><svg class="machine" viewBox="0 0 24 24" set:html={icon} /><i></i></> : <Fragment set:html={tiles} />}
+          </span>
+          <span class="name">{name}</span>
+          {working && <span class="count">{working}</span>}
+        </p>
+      ))}
+      <p class="label">Projects<Fragment set:html={chevron} /></p>
+      <p class="row is-active"><span class="icon"><Fragment set:html={tiles} /></span><span class="name">All projects</span></p>
+      {projects.map(({ name, image }) => (
+        <p class="row"><img src={`/demo/${image}.webp`} alt="" width="72" height="72" loading="lazy" /><span class="name">{name}</span></p>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  /* The app's own font, sizes and colors. */
+  .window {
+    --ink: rgba(0, 0, 0, 0.88);
+    --row-ink: rgba(0, 0, 0, 0.7);
+    --icon-ink: rgba(0, 0, 0, 0.6);
+    --dim: rgba(0, 0, 0, 0.56);
+    --row-on: rgba(0, 0, 0, 0.05);
+    --blue: #1447e6;
+    --green: #00bc7d;
+    --page: #fdfdfd;
+    --rim: rgba(0, 0, 0, 0.2);
+    /* Frosted: the meadow behind the window tints the sidebar. */
+    --glass:
+      radial-gradient(110% 60% at 0 0, #cfe6ef, transparent 70%),
+      radial-gradient(90% 50% at 100% 34%, #f3ebeb, transparent 75%),
+      linear-gradient(#e0ecee, #eceee0);
+    display: grid;
+    /* The rest is the chat, where the card cuts off all but its margin. */
+    grid-template-columns: 256px minmax(0, 1fr);
+    zoom: var(--zoom);
+    border-radius: 14px 0 0;
+    box-shadow:
+      0 0 0 0.5px var(--rim),
+      0 14px 34px -14px var(--shadow, rgba(16, 44, 60, 0.42));
+    font: 400 14px/20px -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif;
+    letter-spacing: 0;
+    color: var(--row-ink);
+    background: var(--page);
+    overflow: clip;
+  }
+
+  .side {
+    position: relative;
+    border-right: 1px solid rgba(0, 0, 0, 0.06);
+    background: var(--glass);
+  }
+
+  .lights {
+    position: absolute;
+    top: 19px;
+    left: 16px;
+    display: flex;
+    gap: 9px;
+  }
+
+  .lights i {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ff5f57;
+    box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.14);
+  }
+
+  .lights i:nth-child(2) {
+    background: #febc2e;
+  }
+
+  .lights i:nth-child(3) {
+    background: #28c840;
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 54px 8px 0;
+  }
+
+  .row,
+  .label {
+    display: flex;
+    align-items: center;
+    height: 32px;
+    flex: none;
+    padding: 0 8px;
+    white-space: nowrap;
+  }
+
+  .row {
+    gap: 8px;
+    border-radius: 8px;
+  }
+
+  .row.is-active {
+    color: var(--ink);
+    background: var(--row-on);
+  }
+
+  .label {
+    gap: 4px;
+    color: var(--dim);
+  }
+
+  .body .row + .label {
+    margin-top: 4px;
+  }
+
+  .label :global(.chevron) {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .icon {
+    position: relative;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--icon-ink);
+  }
+
+  .icon :global(svg) {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+
+  .icon :global(.tiles) {
+    fill: currentColor;
+    opacity: 0.32;
+  }
+
+  /* The status dot sits in a gap cut out of the icon, as in the app. */
+  .machine {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    -webkit-mask-image: radial-gradient(circle at calc(100% - 1.5px) calc(100% - 1.5px), transparent 5px, #000 5.5px);
+    mask-image: radial-gradient(circle at calc(100% - 1.5px) calc(100% - 1.5px), transparent 5px, #000 5.5px);
+  }
+
+  .icon i {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+
+  .name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .count {
+    color: var(--blue);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .row img {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    border-radius: 5px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .window {
+      --ink: rgba(255, 255, 255, 0.95);
+      --row-ink: rgba(255, 255, 255, 0.85);
+      --icon-ink: rgba(255, 255, 255, 0.8);
+      --dim: rgba(255, 255, 255, 0.6);
+      --row-on: rgba(255, 255, 255, 0.07);
+      --blue: #51a2ff;
+      --page: #131313;
+      --rim: rgba(255, 255, 255, 0.22);
+      --shadow: rgba(0, 0, 0, 0.8);
+      --glass:
+        radial-gradient(110% 60% at 0 0, #23343c, transparent 70%),
+        radial-gradient(90% 50% at 100% 34%, #322c2d, transparent 75%),
+        linear-gradient(#232b2d, #2a2b23);
+    }
+
+    .side {
+      border-right-color: rgba(255, 255, 255, 0.05);
+    }
+  }
+</style>

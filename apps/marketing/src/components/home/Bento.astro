@@ -5,11 +5,12 @@ import AgentCards from "./bento/AgentCards.astro";
 import BotCrew from "./bento/BotCrew.astro";
 import ComputerDesk from "./bento/ComputerDesk.astro";
 import ComputerList from "./bento/ComputerList.astro";
+import ComputerWindow from "./bento/ComputerWindow.astro";
 import LocalSearch from "./bento/LocalSearch.astro";
 import MeadowScene from "./bento/MeadowScene.astro";
 import PhoneCapture from "./bento/PhoneCapture.astro";
 
-/** Draft switch, gone once a version is picked: `PUBLIC_COMPUTERS=desk astro build`. */
+/** Draft switch, gone once a version is picked: `PUBLIC_COMPUTERS=desk astro build`, or `window`. */
 const version: string = import.meta.env.PUBLIC_COMPUTERS ?? "list";
 ---
 
@@ -22,14 +23,14 @@ const version: string = import.meta.env.PUBLIC_COMPUTERS ?? "list";
     <BotCrew />
   </article>
 
-  {version === "list" ? (
-    <article class="card is-computers">
+  {version !== "desk" ? (
+    <article class:list={["card is-computers", { "is-window": version === "window" }]}>
       <div class="copy">
         <h3>All your computers in one app</h3>
         <p>Run chats on your Mac, Windows and Linux computers, even from your phone.</p>
         <p class="also">Under the hood it’s <a href={T3_CODE_REPOSITORY_URL} target="_blank" rel="noopener noreferrer">T3 Code</a>. Up.computer is an unofficial fork, synced with upstream regularly.</p>
       </div>
-      <div class="sketch"><ComputerList /></div>
+      {version === "window" ? <div class="sketch" aria-hidden="true"><ComputerWindow /></div> : <div class="sketch"><ComputerList /></div>}
     </article>
   ) : (
     <article class="card is-computers is-desk">
@@ -149,6 +150,42 @@ const version: string = import.meta.env.PUBLIC_COMPUTERS ?? "list";
   .is-computers:not(.is-desk) .sketch > :global(.app) {
     position: absolute;
     inset: 0 0 -20px;
+  }
+
+  /* The window runs past the right edge too. All the computers fit above the bottom one. */
+  .is-computers.is-window {
+    --zoom: 1.2;
+  }
+
+  .is-computers.is-window .sketch {
+    min-height: 286px;
+  }
+
+  .is-computers .sketch > :global(.window) {
+    position: absolute;
+    inset: 0 calc(var(--pad) / var(--zoom) * -1) -20px 0;
+  }
+
+  /* The chat is as white as the page, so a hairline keeps the card's corner. */
+  .is-computers.is-window .sketch::after {
+    content: "";
+    position: absolute;
+    inset: 0 calc(var(--pad) * -1) 0 calc(256px * var(--zoom));
+    border: solid var(--line);
+    border-width: 0 1px 1px 0;
+    border-radius: 0 0 20px;
+    pointer-events: none;
+  }
+
+  /* The title takes two lines here, so the window is smaller and the row keeps its height. */
+  @media (min-width: 1101px) and (max-width: 1250px) {
+    .is-computers.is-window {
+      --zoom: 1.04;
+    }
+
+    .is-computers.is-window .sketch {
+      min-height: 250px;
+    }
   }
 
   .is-computers :is(.copy, .hood) a {
