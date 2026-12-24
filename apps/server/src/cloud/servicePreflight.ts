@@ -38,11 +38,12 @@ import {
 
 // A staged runtime's cold start can take over a minute on a loaded, swapping host.
 const PREFLIGHT_TIMEOUT = Duration.minutes(3);
+// UpComputer: both thresholds are our releases. Upstream's numbers run ahead of ours.
 // Protocol-3 launchers from before this release roll back a trial that is not prepared
 // within 2 minutes; later ones allow 30.
-const FIRST_LAUNCHER_WITH_LONG_TRIAL_DEADLINE = "0.0.46-nightly.20261014.3105";
+const FIRST_LAUNCHER_WITH_LONG_TRIAL_DEADLINE = "0.0.35";
 // The first nightly whose rollback both snapshots the WAL and restores under a lock.
-const FIRST_LAUNCHER_WITH_SAFE_ROLLBACK = "0.1.17-nightly.20261217.6373";
+const FIRST_LAUNCHER_WITH_SAFE_ROLLBACK = "0.0.44-nightly.20261220.793";
 // Previews share the nightlies' date and run number, but sort after every nightly.
 const rollsBackSafely = (version: string) =>
   isExactServiceVersion(version) &&
@@ -291,7 +292,7 @@ export const runningLauncherVersion = Effect.gen(function* () {
   });
   const { ino } = yield* fs.stat(program);
   if (probe.code === 0 && Option.isSome(ino) && image?.ino === String(ino.value)) {
-    return probe.stdout.trim().replace(/^t3 v/, "");
+    return probe.stdout.trim().replace(/^(?:t3|up) v/, "");
   }
   // An update replaced the file under the running launcher, as every remote update does. Its own
   // PATH normally names the runtime it was installed from, and remote updates only move forward.
@@ -385,7 +386,7 @@ export const runStagedServicePreflight = Effect.fn("cloud.service_preflight.run_
     readonly launcherProtocol?: SupportedLauncherProtocol;
   }) {
     // Local installs bring their own launcher. Older builds may predate protocol 4,
-    // but every stable release since 0.0.43 accepts 3.
+    // but every stable release since 0.0.33 accepts 3.
     const launcherProtocol =
       input.launcherProtocol ??
       (compareExactServiceVersions(input.targetVersion, packageJson.version) < 0

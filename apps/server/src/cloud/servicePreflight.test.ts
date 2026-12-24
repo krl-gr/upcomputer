@@ -71,18 +71,8 @@ const timedOut = {
 // regression: #38526 a launcher that allows 2 minutes rolled back every update that had to migrate
 // regression: #59919 a trial on a large database outlasted the launcher's 30 minutes, every retry
 it.each([
-  [
-    "a launcher from before 0.0.46-nightly.20261014.3105",
-    "blocked",
-    3,
-    { launcherVersion: "0.0.46-nightly.20261014.3093" },
-  ],
-  [
-    "the first launcher that allows 30 minutes",
-    "ready",
-    3,
-    { launcherVersion: "0.0.46-nightly.20261014.3105" },
-  ],
+  ["a launcher from before 0.0.35", "blocked", 3, { launcherVersion: "0.0.34" }],
+  ["the first launcher that allows 30 minutes", "ready", 3, { launcherVersion: "0.0.35" }],
   ["a rollback after prepared-timeout", "blocked", 4, { lastUpdate: timedOut }],
   [
     "a large database that does not fit in memory",
@@ -112,8 +102,8 @@ it.each([
   [
     "an old launcher whose installed service already starts a safe one",
     {
-      runningLauncherVersion: "0.1.17-nightly.20261217.6347",
-      nextLauncherVersion: "0.1.18-nightly.20261223.6656",
+      runningLauncherVersion: "0.0.43",
+      nextLauncherVersion: "0.0.44",
       restartCommand: "up service restart --base-dir /home/me/.t3",
     },
     "Run `up service restart --base-dir /home/me/.t3`",
@@ -121,11 +111,11 @@ it.each([
   [
     "an old launcher whose service would start an old launcher again",
     {
-      runningLauncherVersion: "0.1.17-nightly.20261217.6347",
-      nextLauncherVersion: "0.1.17-nightly.20261217.6347",
+      runningLauncherVersion: "0.0.43",
+      nextLauncherVersion: "0.0.43",
       restartCommand: "up service restart --base-dir /home/me/.t3",
     },
-    "The running Up.computer 0.1.17-nightly.20261217.6347 service launcher cannot update safely.",
+    "The running Up.computer 0.0.43 service launcher cannot update safely.",
   ],
   [
     "an unverified running launcher",
