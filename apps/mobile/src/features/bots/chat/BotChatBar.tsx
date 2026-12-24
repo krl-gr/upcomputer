@@ -1,3 +1,4 @@
+import type { AssistantCitation } from "@t3tools/contracts/assistantCitations";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Haptics from "expo-haptics";
 import { useGT } from "gt-react-native";
@@ -31,6 +32,7 @@ import { AppText as Text } from "../../../components/ui/AppText";
 import { UpIcon, type UpIconName } from "../../../components/up-icons/UpIcon";
 import { useHardwareBack } from "../../../lib/backHandler";
 import { themeColorWithAlpha } from "../../../lib/mobileTheme";
+import { useScreenReaderEnabled } from "../../../lib/screenReader";
 import { useAppearancePreferences } from "../../settings/appearance/AppearancePreferencesProvider";
 import { LimitsTabMeter, useLimitsMeterSummary } from "../../usage/LimitsMeter";
 import { useWorkspaceBackNavigation } from "../../layout/workspace/useAndroidWorkspaceNavigation";
@@ -49,6 +51,14 @@ import {
   type BotChatMenu,
   type BotChatTabs,
 } from "./botChatChrome";
+import { BotChatTaskDragLayer } from "./BotChatTaskDragLayer";
+import {
+  endTaskDrag,
+  liftTask,
+  taskDragPoint,
+  useIsTaskLifted,
+  type DraggedTask,
+} from "./botChatTaskDrag";
 import type { BotChatMenuRow } from "./botChatPanelContext";
 import { useBotChatRaisedStyle, useBotChatSurface } from "./botChatSurface";
 import { ChromeCapsule } from "./ChromeCapsule";
@@ -59,7 +69,8 @@ const ADD_TAB = "add";
 
 /**
  * A bot chat's tabs on the phone, in one row under the composer: chat, the panel's tabs, "+".
- * A long press opens a tab's menu above the composer; moving on from it drags the tab instead.
+ * A long press opens a tab's menu above the composer; moving on from it drags the tab instead,
+ * and a task's tab goes on up to the composer, which quotes the task.
  * Fixed to the bottom edge, so the keyboard covers it while the composer rides above.
  */
 export function BotChatBar(props: {
@@ -67,9 +78,27 @@ export function BotChatBar(props: {
   readonly threadId: ThreadId;
   /** The composer's height above the screen's bottom edge, keyboard closed. */
   readonly composerHeight: SharedValue<number>;
+  /** The part of it that the cards above the composer take, such as an approval. */
+  readonly cardsHeight: SharedValue<number>;
+  /** How much of that height slides under the keyboard. */
+  readonly keyboardOffset: number;
+  /** Quotes a dropped task in the message; absent while the composer takes no quotes. */
+  readonly onQuoteTask: ((citation: AssistantCitation) => void) | undefined;
 }) {
   const chrome = useBotChatChrome(props.environmentId, props.threadId);
-  return chrome ? <Bar threadKey={chrome.threadKey} composerHeight={props.composerHeight} /> : null;
+  if (chrome === null) return null;
+  return (
+    <>
+      <Bar threadKey={chrome.threadKey} composerHeight={props.composerHeight} />
+      <BotChatTaskDragLayer
+        threadKey={chrome.threadKey}
+        onQuote={props.onQuoteTask}
+        composerHeight={props.composerHeight}
+        cardsHeight={props.cardsHeight}
+        keyboardOffset={props.keyboardOffset}
+      />
+    </>
+  );
 }
 
 function Bar(props: { readonly threadKey: string; readonly composerHeight: SharedValue<number> }) {
@@ -80,6 +109,7 @@ function Bar(props: { readonly threadKey: string; readonly composerHeight: Share
   const panelOpen = useBotChatPanelOpen(threadKey);
   const model = useBotChatTabs(threadKey);
   const menu = useBotChatMenu(threadKey);
+  const screenReader = useScreenReaderEnabled();
   const closeMenu = () => setBotChatMenu(threadKey, null);
   // With no Back button in the top bar, UIKit turns its own swipe back off. This one keeps the
   // swipe's meaning: from a panel tab it goes where the person came from, and from the chat to the
@@ -154,6 +184,11 @@ function Bar(props: { readonly threadKey: string; readonly composerHeight: Share
             setDragged(null);
             if (index !== null) model?.onMove(id, index);
           }}
+          onLift={(task, x, y) => {
+            // The tab is back in its place, so the pill is again the tab's on screen.
+            setDragged(null);
+            liftTask(threadKey, task, x, y);
+          }}
           tabs={[
             {
               id: CHAT_TAB,
@@ -184,6 +219,8 @@ function Bar(props: { readonly threadKey: string; readonly composerHeight: Share
               ),
               drag: {
                 label: tab.title,
+                // Drifting up in a screen reader's double-tap and hold must leave the menu open.
+                task: screenReader ? undefined : tab.task,
                 meter: tab.meter,
                 selected: selected === tab.id,
                 onPress: () => {
@@ -234,6 +271,8 @@ interface DragTab {
   /** The Limits tab, whose meter a screen reader hears as each subscription's shares. */
   readonly meter?: "limits" | undefined;
   readonly selected: boolean;
+  /** A task's own tab, which can also be dragged up to the composer. */
+  readonly task?: DraggedTask | undefined;
   readonly onPress: () => void;
   readonly onHold: () => void;
 }
@@ -265,6 +304,8 @@ function TabRow(props: {
   readonly onDragStart: (id: string) => void;
   /** Ends a drag, with the tab's new place among the panel's tabs, or null when cancelled. */
   readonly onDrop: (id: string, index: number | null) => void;
+  /** A task's tab left the row upward: the task goes on to the composer, the tab stays. */
+  readonly onLift: (task: DraggedTask, x: number, y: number) => void;
 }) {
   const scroll = useRef<ScrollViewInstance>(null);
   const frames = useRef(new Map<string, TabFrame>());
@@ -409,6 +450,13 @@ function TabRow(props: {
                     current ? aim(tab.id, dx, current.from, current.scroll) : current,
                   )
                 }
+                onLift={(task, x, y) => {
+                  // Held at its own place, the others slide back into theirs.
+                  setDrag((current) =>
+                    current ? aim(tab.id, 0, current.scroll, current.scroll) : current,
+                  );
+                  props.onLift(task, x, y);
+                }}
                 onDragEnd={(cancelled) => {
                   const target = drag?.target ?? null;
                   setDrag(null);
@@ -432,6 +480,8 @@ const AUTO_SCROLL_EDGE = 32;
 const AUTO_SCROLL_STEP = 6;
 /** How far the finger moves after the long press before it drags rather than opens the menu. */
 const DRAG_SLOP = 10;
+/** How far up the finger goes before a task's tab leaves the row for the composer. */
+const LEAVE_ROW = 28;
 
 /**
  * A panel tab's touch: a tap selects it; a long press opens its menu, and moving on from there
@@ -446,31 +496,57 @@ function DraggableTab(props: {
   readonly onLayout: (event: LayoutChangeEvent) => void;
   readonly onDragStart: () => void;
   readonly onDragMove: (dx: number) => void;
+  readonly onLift: (task: DraggedTask, x: number, y: number) => void;
   readonly onDragEnd: (cancelled: boolean) => void;
   readonly children: ReactNode;
 }) {
   const { tab, lifted, shift, dragging } = props;
+  const quoting = useIsTaskLifted(tab.task?.taskId ?? "");
   const meterSummary = useLimitsMeterSummary(tab.meter === "limits");
   const [pressed, setPressed] = useState(false);
   const moving = useRef(false);
+  // Out of the row, on its way to the composer.
+  const out = useRef(false);
   const onTap = useEffectEvent(() => tab.onPress());
   const onHold = useEffectEvent(() => {
     moving.current = false;
+    out.current = false;
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     tab.onHold();
   });
-  const onMove = useEffectEvent((dx: number) => {
+  const onMove = useEffectEvent((dx: number, dy: number, x: number, y: number) => {
+    const { task } = tab;
     if (!moving.current) {
-      if (Math.abs(dx) < DRAG_SLOP) return;
+      if (Math.abs(dx) < DRAG_SLOP && !(task && dy < -DRAG_SLOP)) return;
       moving.current = true;
       props.onDragStart();
     }
+    if (out.current) {
+      if (dy < -LEAVE_ROW + DRAG_SLOP) {
+        taskDragPoint.x.set(x);
+        taskDragPoint.y.set(y);
+        return;
+      }
+      out.current = false;
+      endTaskDrag(null);
+      props.onDragStart();
+    } else if (task && dy < -LEAVE_ROW) {
+      out.current = true;
+      props.onLift(task, x, y);
+      return;
+    }
     props.onDragMove(dx);
   });
-  const onEnd = useEffectEvent((cancelled: boolean) => {
+  const onEnd = useEffectEvent((cancelled: boolean, y: number) => {
     setPressed(false);
     if (!moving.current) return;
     moving.current = false;
+    if (out.current) {
+      out.current = false;
+      endTaskDrag(cancelled ? null : y);
+      props.onDragEnd(true);
+      return;
+    }
     if (!cancelled) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     props.onDragEnd(cancelled);
   });
@@ -485,8 +561,10 @@ function DraggableTab(props: {
         .runOnJS(true)
         .onBegin(() => onPressed(true))
         .onStart(() => onHold())
-        .onUpdate((event) => onMove(event.translationX))
-        .onFinalize((_event, success) => onEnd(!success)),
+        .onUpdate((event) =>
+          onMove(event.translationX, event.translationY, event.absoluteX, event.absoluteY),
+        )
+        .onFinalize((event, success) => onEnd(!success, event.absoluteY)),
       Gesture.Tap()
         .runOnJS(true)
         .onEnd(() => onTap()),
@@ -514,7 +592,10 @@ function DraggableTab(props: {
         }}
         // Half the gap to the composer above, so no two targets overlap.
         hitSlop={TAB_HIT_SLOP}
-        style={[style, { zIndex: lifted ? 1 : 0, opacity: pressed && !lifted ? 0.6 : 1 }]}
+        style={[
+          style,
+          { zIndex: lifted ? 1 : 0, opacity: quoting ? 0.4 : pressed && !lifted ? 0.6 : 1 },
+        ]}
       >
         {props.children}
       </Animated.View>

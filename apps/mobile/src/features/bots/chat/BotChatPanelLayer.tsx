@@ -145,8 +145,8 @@ function Layer(props: {
     },
   );
   const panel = useMemo(
-    () => ({ composerHeight, composerInset, shown: open, warm }),
-    [composerHeight, composerInset, open, warm],
+    () => ({ threadKey, composerHeight, composerInset, shown: open, warm }),
+    [threadKey, composerHeight, composerInset, open, warm],
   );
   return (
     <>

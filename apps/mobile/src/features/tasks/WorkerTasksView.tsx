@@ -22,6 +22,7 @@ import { useContentTopInset } from "../../components/ui/useBarInset";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { useNativeColumnLayoutMetrics } from "../../native/native-layout-metrics";
 import { useProjects } from "../../state/entities";
+import { BotChatTaskListDrag } from "../bots/chat/BotChatTaskListDrag";
 import {
   useSelectsDetailOverPage,
   useSelectWorkspaceDetail,
@@ -246,84 +247,92 @@ export function WorkerTasksView(props: {
         }
         filterCount={appliedCount}
       />
-      <LegendList
-        ref={listRef}
-        data={entries}
-        extraData={selectedKey}
-        keyExtractor={(entry) => entry.key}
-        getItemType={(entry) => entry.type}
-        estimatedItemSize={64}
-        drawDistance={1_000}
-        refreshControl={
-          <RefreshControl
-            refreshing={false}
-            onRefresh={list.refresh}
-            progressViewOffset={Platform.OS === "ios" ? 60 : undefined}
+      <BotChatTaskListDrag>
+        {(scrollEnabled, onScroll) => (
+          <LegendList
+            ref={listRef}
+            scrollEnabled={scrollEnabled}
+            data={entries}
+            extraData={selectedKey}
+            keyExtractor={(entry) => entry.key}
+            getItemType={(entry) => entry.type}
+            estimatedItemSize={64}
+            drawDistance={1_000}
+            refreshControl={
+              <RefreshControl
+                refreshing={false}
+                onRefresh={list.refresh}
+                progressViewOffset={Platform.OS === "ios" ? 60 : undefined}
+              />
+            }
+            alwaysBounceVertical
+            showsVerticalScrollIndicator={Platform.OS !== "android"}
+            recycleItems
+            renderScrollComponent={Platform.OS === "ios" ? NativeScrollView : undefined}
+            contentInsetAdjustmentBehavior="never"
+            contentInset={Platform.OS === "ios" ? { top: contentTopInset } : undefined}
+            // In the side panel's tabs the list runs under floating controls on both edges.
+            scrollIndicatorInsets={
+              taskTabs ? { top: contentTopInset, bottom: bottomSafeArea } : undefined
+            }
+            automaticallyAdjustsScrollIndicatorInsets={taskTabs === null}
+            initialScrollOffset={
+              initialScrollOffset > 0 ? initialScrollOffset - contentTopInset : undefined
+            }
+            contentContainerStyle={{
+              // Android has no content inset; 0 there unless the list runs under floating controls.
+              paddingTop: 4 + (Platform.OS === "android" ? contentTopInset : 0),
+              paddingBottom: Math.max(bottomSafeArea, workspace?.bottomClearance ?? 0),
+            }}
+            onScroll={(event) => {
+              onScroll?.();
+              workspace?.recordScrollOffset(
+                "tasks",
+                Math.max(0, event.nativeEvent.contentOffset.y + contentTopInset),
+              );
+            }}
+            renderItem={({ item }) =>
+              item.type === "section" ? (
+                <StatusGroupHeader
+                  title={item.title}
+                  count={item.count}
+                  open={item.open}
+                  onToggle={() => listSettings.setGroupOpen(item.key.slice(2), !item.open)}
+                  onOpenAll={taskTabs && item.tasks.length > 0 ? () => openGroup(item) : undefined}
+                />
+              ) : item.type === "more" ? (
+                <MoreTasksRow
+                  key={item.group}
+                  group={item.group}
+                  loaded={item.loaded}
+                  loading={item.loading}
+                  onLoad={list.loadMore}
+                />
+              ) : (
+                <TaskListRow
+                  task={item.task}
+                  project={projectById.get(item.task.projectId) ?? null}
+                  onSelect={selectTask}
+                  statusChoices={
+                    canCreate ? taskStatusChoices(workflowVersion, item.task.status) : []
+                  }
+                  onMoveStatus={moveStatus}
+                  selected={taskTabs === null && selectedKey === item.key}
+                  sidebar={sidebar}
+                />
+              )
+            }
+            ListHeaderComponent={
+              entries.length > 0 && error ? (
+                <Text selectable className="px-4 py-1.5 text-sm text-foreground-muted">
+                  {error}
+                </Text>
+              ) : undefined
+            }
+            ListEmptyComponent={<TaskListEmpty state={emptyState} error={error} />}
           />
-        }
-        alwaysBounceVertical
-        showsVerticalScrollIndicator={Platform.OS !== "android"}
-        recycleItems
-        renderScrollComponent={Platform.OS === "ios" ? NativeScrollView : undefined}
-        contentInsetAdjustmentBehavior="never"
-        contentInset={Platform.OS === "ios" ? { top: contentTopInset } : undefined}
-        // In the side panel's tabs the list runs under floating controls on both edges.
-        scrollIndicatorInsets={
-          taskTabs ? { top: contentTopInset, bottom: bottomSafeArea } : undefined
-        }
-        automaticallyAdjustsScrollIndicatorInsets={taskTabs === null}
-        initialScrollOffset={
-          initialScrollOffset > 0 ? initialScrollOffset - contentTopInset : undefined
-        }
-        contentContainerStyle={{
-          // Android has no content inset; 0 there unless the list runs under floating controls.
-          paddingTop: 4 + (Platform.OS === "android" ? contentTopInset : 0),
-          paddingBottom: Math.max(bottomSafeArea, workspace?.bottomClearance ?? 0),
-        }}
-        onScroll={(event) => {
-          workspace?.recordScrollOffset(
-            "tasks",
-            Math.max(0, event.nativeEvent.contentOffset.y + contentTopInset),
-          );
-        }}
-        renderItem={({ item }) =>
-          item.type === "section" ? (
-            <StatusGroupHeader
-              title={item.title}
-              count={item.count}
-              open={item.open}
-              onToggle={() => listSettings.setGroupOpen(item.key.slice(2), !item.open)}
-              onOpenAll={taskTabs && item.tasks.length > 0 ? () => openGroup(item) : undefined}
-            />
-          ) : item.type === "more" ? (
-            <MoreTasksRow
-              key={item.group}
-              group={item.group}
-              loaded={item.loaded}
-              loading={item.loading}
-              onLoad={list.loadMore}
-            />
-          ) : (
-            <TaskListRow
-              task={item.task}
-              project={projectById.get(item.task.projectId) ?? null}
-              onSelect={selectTask}
-              statusChoices={canCreate ? taskStatusChoices(workflowVersion, item.task.status) : []}
-              onMoveStatus={moveStatus}
-              selected={taskTabs === null && selectedKey === item.key}
-              sidebar={sidebar}
-            />
-          )
-        }
-        ListHeaderComponent={
-          entries.length > 0 && error ? (
-            <Text selectable className="px-4 py-1.5 text-sm text-foreground-muted">
-              {error}
-            </Text>
-          ) : undefined
-        }
-        ListEmptyComponent={<TaskListEmpty state={emptyState} error={error} />}
-      />
+        )}
+      </BotChatTaskListDrag>
       {contentTopInset > 0 ? <TaskListTopEdge cover={contentTopInset} sidebar={sidebar} /> : null}
     </View>
   );

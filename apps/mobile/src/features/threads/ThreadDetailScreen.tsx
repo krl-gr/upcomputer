@@ -1722,8 +1722,8 @@ function ThreadDetailBody(
     !props.isSavingQueuedEdit &&
     !props.draftMode?.interactionLocked &&
     pendingSendOwnerKey !== props.composerDraftKey;
-  const handleCiteAssistantText = useStableCallback((citation: AssistantCitation) => {
-    if (!canCiteAssistantText || props.composerDraftKey === null) return;
+  const insertCitation = useStableCallback((citation: AssistantCitation): boolean => {
+    if (!canCiteAssistantText || props.composerDraftKey === null) return false;
     const target = captureComposerDraftInsertion(props.composerDraftKey);
     const prefix = target.start > 0 && !/\s/.test(target.text[target.start - 1]!) ? " " : "";
     const value = `${prefix}${serializeAssistantCitation(citation)} `;
@@ -1733,10 +1733,13 @@ function ThreadDetailBody(
         gt`Could not add quote`,
         gt`This quote would make the message too long to send. Shorten the draft or select less text.`,
       );
-      return;
+      return false;
     }
     insertComposerDraftText(props.composerDraftKey, value, target);
-    composerEditorRef.current?.focus();
+    return true;
+  });
+  const handleCiteAssistantText = useStableCallback((citation: AssistantCitation) => {
+    if (insertCitation(citation)) composerEditorRef.current?.focus();
   });
 
   const handleUseArtifactTemplate = useStableCallback((template: CodexArtifactTemplate) => {
@@ -2427,6 +2430,9 @@ function ThreadDetailBody(
         environmentId={props.environmentId}
         threadId={props.selectedThread.id}
         composerHeight={contentInsetEndAdjustment}
+        keyboardOffset={composerKeyboardOffset}
+        cardsHeight={composerPanelsHeight}
+        onQuoteTask={canCiteAssistantText ? insertCitation : undefined}
       />
       {goalSheetOpen ? (
         <ThreadGoalSheet
