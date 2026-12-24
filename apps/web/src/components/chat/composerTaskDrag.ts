@@ -1,12 +1,9 @@
 import {
   ASSISTANT_CITATION_MAX_ID_LENGTH,
-  ASSISTANT_CITATION_MAX_TEXT_LENGTH,
-  ASSISTANT_CITATION_TASK_TITLE_LENGTH,
   EnvironmentId,
-  TaskOutputCitation,
   TrimmedNonEmptyString,
 } from "@t3tools/contracts";
-import { splitsSurrogatePair } from "@t3tools/shared/assistantCitations";
+import { taskTitleCitation } from "@t3tools/shared/taskTitleCitation";
 import { TaskId, TaskKind } from "@t3tools/tasks-contracts/v1";
 import { Option, Schema } from "effect";
 import { type RefObject, useEffect, useEffectEvent } from "react";
@@ -29,7 +26,6 @@ export type ComposerTaskDragData = typeof ComposerTaskDragData.Type;
 
 const TaskDragPayload = Schema.fromJsonString(ComposerTaskDragData);
 const decodeTaskDragData = Schema.decodeOption(ComposerTaskDragData);
-const decodeTaskOutputCitation = Schema.decodeOption(TaskOutputCitation);
 
 export const encodeTaskDragPayload = Schema.encodeSync(TaskDragPayload);
 export const decodeTaskDragPayload = Schema.decodeUnknownOption(TaskDragPayload);
@@ -39,12 +35,6 @@ export interface ComposerTaskDragInput {
   readonly taskId: TaskId;
   readonly title: string;
   readonly kind?: TaskKind;
-}
-
-function clipPreservingSurrogatePair(value: string, maxLength: number): string {
-  if (value.length <= maxLength) return value;
-  const end = splitsSurrogatePair(value, maxLength) ? maxLength - 1 : maxLength;
-  return value.slice(0, end);
 }
 
 export function buildComposerTaskDragData(
@@ -73,26 +63,8 @@ export function setComposerTaskDragData(
   return true;
 }
 
-export function taskDragCitation(task: ComposerTaskDragData): TaskOutputCitation | null {
-  const title = task.title.trim();
-  const text = clipPreservingSurrogatePair(title, ASSISTANT_CITATION_MAX_TEXT_LENGTH);
-  return Option.getOrNull(
-    decodeTaskOutputCitation({
-      version: 1,
-      environmentId: task.environmentId,
-      taskId: task.taskId,
-      taskTitle: clipPreservingSurrogatePair(title, ASSISTANT_CITATION_TASK_TITLE_LENGTH),
-      text,
-      start: 0,
-      end: text.length,
-      prefix: "",
-      suffix: "",
-    }),
-  );
-}
-
 export function formatComposerTaskQuote(task: ComposerTaskDragData): string | null {
-  const citation = taskDragCitation(task);
+  const citation = taskTitleCitation(task);
   return citation ? formatAssistantCitationForComposer(citation) : null;
 }
 

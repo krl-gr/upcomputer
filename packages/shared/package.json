@@ -385,6 +385,10 @@
       "types": "./src/assistantCitations.ts",
       "import": "./src/assistantCitations.ts"
     },
+    "./taskTitleCitation": {
+      "types": "./src/taskTitleCitation.ts",
+      "import": "./src/taskTitleCitation.ts"
+    },
     "./promptLinks": {
       "types": "./src/promptLinks.ts",
       "import": "./src/promptLinks.ts"
