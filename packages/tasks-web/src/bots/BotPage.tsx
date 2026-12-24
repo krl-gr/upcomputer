@@ -88,7 +88,7 @@ import {
   botAppearanceCatalog,
 } from "../../../../apps/web/src/components/bot-character-configurable/ConfigurableBotCharacter.tsx";
 import { useExperimentalFeatureRpcPermission } from "../../../../apps/web/src/extensionApi.ts";
-import { formatRelativeTimeLabel } from "../../../../apps/web/src/timestampFormat.ts";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { ensureLocalApi } from "../../../../apps/web/src/localApi.ts";
 import { cn, randomUUID } from "../../../../apps/web/src/lib/utils.ts";
 import { readTasksWebClient } from "../environmentApi.ts";
@@ -1128,6 +1128,7 @@ function MemoryEntry({
   readonly onDelete: () => void;
 }) {
   const gt = useGT();
+  const m = useMessages();
   const [text, setText] = useState<string | null>(null);
   // Saving or cancelling removes the field, which can blur it once more.
   const open = useRef(false);
@@ -1184,7 +1185,7 @@ function MemoryEntry({
           </button>
         )}
         <p className="truncate text-xs text-muted-foreground">
-          {editing ? gt`Enter to save · Esc to cancel` : formatRelativeTimeLabel(entry.updatedAt)}
+          {editing ? gt`Enter to save · Esc to cancel` : formatRelativeTimeLabel(entry.updatedAt, m)}
         </p>
       </div>
       {editing ? null : (

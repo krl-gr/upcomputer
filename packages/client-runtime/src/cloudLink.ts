@@ -656,7 +656,9 @@ export async function reconcileCloudLink(
     ) {
       if (!client.canConfigureRelay()) {
         return refused(
-          msg("This connection needs the relay configuration permission to configure UpComputer Connect."),
+          msg(
+            "This connection needs the relay configuration permission to configure UpComputer Connect.",
+          ),
         );
       }
       const linked = await client.link({

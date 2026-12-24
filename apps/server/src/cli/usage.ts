@@ -169,7 +169,8 @@ const runUsage = Effect.fn("cli.usage")(
     const state = yield* readLiveServerRuntimeState(config.serverRuntimeStatePath);
     if (Option.isNone(state)) {
       return yield* new UsageCommandError({
-        message: "Usage requires a running Up.computer server. Start Up.computer or select its --base-dir.",
+        message:
+          "Usage requires a running Up.computer server. Start Up.computer or select its --base-dir.",
       });
     }
     const url = new URL("/ws", state.value.origin);

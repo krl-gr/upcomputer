@@ -223,14 +223,17 @@ describe("readCloudLinkState", () => {
         location: { origin: "t3code://app" },
         desktopBridge: {
           getLocalEnvironmentBearerToken: vi.fn().mockResolvedValue("desktop-bearer-token"),
-        } as unknown as DesktopBridge,
+        },
       });
 
       const error = yield* withServices(
-        unlinkEnvironmentFromCloud({
-          target: { environmentId: EnvironmentId.make(TARGET.environmentId) },
-          clerkToken: "clerk-token",
-        }),
+        unlinkEnvironmentFromCloud(
+          { relayUrl: "https://relay.example.test", m: mSource, prepareTunnel: () => Effect.void },
+          {
+            target: { environmentId: EnvironmentId.make(TARGET.environmentId) },
+            clerkToken: "clerk-token",
+          },
+        ),
       ).pipe(Effect.flip);
 
       expect(fetchMock.mock.calls.map(([input]) => String(input))).toEqual([

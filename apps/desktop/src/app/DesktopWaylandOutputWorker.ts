@@ -25,7 +25,10 @@ const { args, canRestart } = NodeWorkerThreads.workerData as DesktopWaylandOutpu
 
 function report(message: string): void {
   try {
-    NodeFS.writeSync(2, `Up.computer cannot start on Wayland: no display is connected. ${message}\n`);
+    NodeFS.writeSync(
+      2,
+      `Up.computer cannot start on Wayland: no display is connected. ${message}\n`,
+    );
   } catch {
     // A closed stderr must not prevent the restart.
   }

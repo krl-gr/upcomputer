@@ -265,7 +265,9 @@ export function managedCodexStatus(
   }
   const version = installation?.installedVersion;
   if (version == null) {
-    return installation?.message ?? resolve(msg("Up.computer downloads and manages Codex for you."));
+    return (
+      installation?.message ?? resolve(msg("Up.computer downloads and manages Codex for you."))
+    );
   }
   return resolve(
     installation?.source === "local"

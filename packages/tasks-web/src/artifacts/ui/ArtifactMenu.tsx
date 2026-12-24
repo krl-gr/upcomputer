@@ -25,7 +25,7 @@ import {
   ToggleGroupItem,
 } from "../../../../../apps/web/src/components/ui/toggle-group.tsx";
 import { cn } from "../../../../../apps/web/src/lib/utils.ts";
-import { formatRelativeTimeLabel } from "../../../../../apps/web/src/timestampFormat.ts";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { ProjectTile } from "../../ui/AgentTaskCard.tsx";
 import type { ScopedArtifact } from "../artifactData.ts";
 import { useArtifactProject } from "../artifactLists.ts";
@@ -112,7 +112,7 @@ export function ArtifactMenu(
             <span className="flex min-w-0 items-center gap-1.5">
               <ArtifactAuthor author={change.author} environmentId={artifact.environmentId} />
               <span className="shrink-0">
-                {formatRelativeTimeLabel(change.createdAt, undefined, m)}
+                {formatRelativeTimeLabel(change.createdAt, m)}
               </span>
             </span>
           </div>

@@ -1056,7 +1056,11 @@ const AGENT_FEEDBACK_CHOICES: ReadonlyArray<{
   readonly title: string;
   readonly description: string;
 }> = [
-  { mode: "off", title: msg("Off"), description: msg("Agents send no feedback to the Up.computer team.") },
+  {
+    mode: "off",
+    title: msg("Off"),
+    description: msg("Agents send no feedback to the Up.computer team."),
+  },
   {
     mode: "on-request",
     title: msg("When I ask"),

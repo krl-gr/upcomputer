@@ -57,7 +57,8 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
   {
     path: "packages/client-runtime/src/appStore.ts",
     line: /PLAY_STORE_PAGE/,
-    reason: "T3 Code's store listing, which the `appStores` product flag keeps the phone from opening.",
+    reason:
+      "T3 Code's store listing, which the `appStores` product flag keeps the phone from opening.",
   },
   {
     path: "packages/contracts/src/relay.ts",

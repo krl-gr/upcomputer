@@ -185,7 +185,11 @@ function McpServerForm({ editor }: { readonly editor: Editor }) {
           }
           footer={[
             mode.kind === "import"
-              ? m(msg("Every agent gets it from Up.computer. The agent's own config stays as it is."))
+              ? m(
+                  msg(
+                    "Every agent gets it from Up.computer. The agent's own config stays as it is.",
+                  ),
+                )
               : several
                 ? m(msg("Every agent on the environments you choose gets it."))
                 : m(

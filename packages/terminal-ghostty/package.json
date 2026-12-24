@@ -7,6 +7,7 @@
     "./host": "./src/host.ts",
     "./keyCodes": "./src/keyCodes.ts",
     "./links": "./src/links.ts",
+    "./promptHandoff": "./src/promptHandoff.ts",
     "./renderer": "./src/renderer.ts",
     "./runtime": "./src/runtime.ts",
     "./surface": "./src/surface.ts",

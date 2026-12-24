@@ -720,11 +720,6 @@ export default defineConfig({
           "packages/tasks-web/**",
           "packages/tasks-client/**",
           "packages/computer-use-web/**",
-        ],
-        files: [
-          "apps/web/**",
-          "apps/mobile/**",
-          "apps/mobile-nitro/**",
           "packages/terminal-ghostty/**",
         ],
         rules: {
