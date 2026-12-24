@@ -19,6 +19,22 @@ export interface XPost {
 
 export const xPosts: XPost[] = [
   {
+    text: "andriod app is better ui than t3 itself is sick, congratulations on lunch",
+    name: "zeko",
+    handle: "mans_xdn",
+    date: "2026-12-22",
+    url: "https://x.com/mans_xdn/status/2135465564877299912",
+    avatar: "/x-avatars/mans_xdn.webp",
+  },
+  {
+    text: "This is interesting as shit!!!",
+    name: "Todd Johnson 🇦🇺",
+    handle: "toddajohnson93",
+    date: "2026-12-23",
+    url: "https://x.com/toddajohnson93/status/2135648642652668375",
+    avatar: "/x-avatars/toddajohnson93.webp",
+  },
+  {
     text: 'Each worker agent carrying its own instructions, CLI and model, and just asking "what\'s the status?" from any thread instead of managing it: such a clean orchestration model. Nice build, Kirill 🙌',
     name: "Jean Vargas",
     handle: "JE4NVRG",
