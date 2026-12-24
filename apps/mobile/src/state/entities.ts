@@ -78,6 +78,14 @@ const threadTitleAtom = Atom.family((key: string) => {
   }).pipe(Atom.withLabel(`mobile-thread-title:${key}`));
 });
 
+const NO_THREAD_TITLE_ATOM = Atom.make<ThreadLinkTitle | null>(null);
+
+/** A thread's title, also when the shell leaves it out: empty until known, null once it is gone. */
+export function useOmittedThreadTitle(ref: ScopedThreadRef | null): string | null {
+  const title = useAtomValue(ref === null ? NO_THREAD_TITLE_ATOM : threadTitleAtom(threadKey(ref)));
+  return title === FALLBACK_THREAD_TITLE ? "" : title;
+}
+
 const decodeThreadKeys = Schema.decodeUnknownSync(Schema.Array(Schema.String));
 
 const threadLinkTitlesAtom = Atom.family((key: string) => {

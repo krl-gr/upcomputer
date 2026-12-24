@@ -146,16 +146,11 @@ import { useAppearancePreferences } from "../settings/appearance/AppearancePrefe
 import { collectProviderUsageLimits } from "@t3tools/shared/usageLimits";
 import type { ComposerEditorHandle } from "../../components/ComposerEditor";
 import type { StatusTone } from "../../components/StatusPill";
-import {
-  captureComposerDraftInsertion,
-  getComposerDraftSnapshot,
-  setFreshSessionPending,
-  insertComposerDraftText,
-} from "../../state/use-composer-drafts";
-import { assistantCitationDraftWithinLimit } from "../../lib/composerContext";
+import { getComposerDraftSnapshot, setFreshSessionPending } from "../../state/use-composer-drafts";
 import type { AttachPreviewFile } from "../../lib/mediaActionsSource";
 import type { ComposerMediaSource } from "../../lib/composerImages";
-import { serializeAssistantCitation } from "@t3tools/shared/assistantCitations";
+import { usePublishChatQuotes } from "./chatQuotes";
+import { useInsertDraftQuote } from "./useInsertDraftQuote";
 import type { AssistantCitation } from "@t3tools/contracts";
 import { RenderErrorBoundary, RenderFailureView } from "../../components/RenderErrorBoundary";
 import {
@@ -1642,25 +1637,20 @@ function ThreadDetailBody(
     !props.isSavingQueuedEdit &&
     !props.draftMode?.interactionLocked &&
     pendingSendOwnerKey !== props.composerDraftKey;
+  const insertDraftQuote = useInsertDraftQuote();
   const insertCitation = (citation: AssistantCitation): boolean => {
     if (!canCiteAssistantText || props.composerDraftKey === null) return false;
-    const target = captureComposerDraftInsertion(props.composerDraftKey);
-    const prefix = target.start > 0 && !/\s/.test(target.text[target.start - 1]!) ? " " : "";
-    const value = `${prefix}${serializeAssistantCitation(citation)} `;
-    const text = target.text.slice(0, target.start) + value + target.text.slice(target.end);
-    if (!assistantCitationDraftWithinLimit(text)) {
-      Dialog.alert(
-        gt`Could not add quote`,
-        gt`This quote would make the message too long to send. Shorten the draft or select less text.`,
-      );
-      return false;
-    }
-    insertComposerDraftText(props.composerDraftKey, value, target);
-    return true;
+    return insertDraftQuote(props.composerDraftKey, citation);
   };
   const handleCiteAssistantText = (citation: AssistantCitation) => {
     if (insertCitation(citation)) composerEditorRef.current?.focus();
   };
+  usePublishChatQuotes(
+    selectedThreadKey,
+    canCiteAssistantText
+      ? { add: insertCitation, focus: () => composerEditorRef.current?.focus() }
+      : null,
+  );
 
   const handleUseArtifactTemplate = (template: CodexArtifactTemplate) => {
     const draftMessage =

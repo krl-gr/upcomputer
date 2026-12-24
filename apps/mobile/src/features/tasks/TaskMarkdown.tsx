@@ -35,6 +35,8 @@ export function TaskMarkdown(props: {
   readonly environmentId: EnvironmentId;
   /** The task's project folder; null while the project is unknown on this device. */
   readonly cwd: string | null;
+  /** Adds Cite to the menu of selected text. */
+  readonly onCiteText?: ((text: string) => void) | undefined;
 }) {
   const gt = useGT();
   const navigation = useNavigation();
@@ -103,6 +105,7 @@ export function TaskMarkdown(props: {
     <>
       <SelectableMarkdownText
         markdown={props.markdown}
+        onCiteText={props.onCiteText}
         fileEmbedLabel={(href) => markdownFileEmbedLabel(href, context, false)}
         onLinkPress={(href) => {
           if (!openArtifactLink(href) && !openFile(href))

@@ -1,9 +1,7 @@
 import { modelChipIcon } from "../lib/contextChipIconSource";
 import { useMemo } from "react";
-import {
-  assistantCitationLabel,
-  parseAssistantCitationHref,
-} from "@t3tools/shared/assistantCitations";
+import { parseAssistantCitationHref } from "@t3tools/shared/assistantCitations";
+import { citationChipLabel } from "../lib/citationChipLabel";
 import { Image } from "react-native";
 import type { LinkPillContent, MarkdownStyle } from "react-native-enriched-markdown";
 import type { ComposerContextRecord } from "@t3tools/contracts";
@@ -76,7 +74,7 @@ function presentation(
   const citation = parseAssistantCitationHref(url);
   if (citation)
     return {
-      label: assistantCitationLabel(citation),
+      label: citationChipLabel(citation),
       icon: CONTEXT_CHIP_ICON_SOURCES["message-circle"],
       chip: { accent: contextChipPresentation("citation").accent, tintsIcon: true },
     };
