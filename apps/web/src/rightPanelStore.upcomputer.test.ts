@@ -78,3 +78,87 @@ describe("thread details card under the UpComputer product", () => {
     expect(visibility(refA)).toEqual({ inlineOpen: false, popoverOpen: true });
   });
 });
+
+describe("closing the tab on screen", () => {
+  const panel = () => useRightPanelStore.getState().byThreadKey["env-1:thread-A"];
+  const task = (id: string) => `feature:tasks.task:env-1:${id}` as const;
+  const openTasks = () => {
+    const store = useRightPanelStore.getState();
+    store.open(refA, "diff");
+    store.openFeature(refA, "tasks");
+    store.openFeature(refA, "tasks.task:env-1:a");
+    store.openFeature(refA, "tasks.task:env-1:b");
+  };
+
+  it("goes back to the tab shown before it, whatever their order", () => {
+    openTasks();
+    const store = useRightPanelStore.getState();
+    store.activateSurface(refA, task("a"));
+    store.moveSurface(refA, task("b"), 0);
+    store.closeSurface(refA, task("a"));
+    expect(panel()?.activeSurfaceId).toBe(task("b"));
+    store.closeSurface(refA, task("b"));
+    expect(panel()?.activeSurfaceId).toBe("feature:tasks");
+    // Closing a tab not on screen keeps the one that is.
+    store.closeSurface(refA, "diff");
+    expect(panel()?.activeSurfaceId).toBe("feature:tasks");
+  });
+
+  it("skips tabs opened behind it", () => {
+    const store = useRightPanelStore.getState();
+    store.open(refA, "diff");
+    store.openFeature(refA, "tasks.task:env-1:a");
+    store.reconcileBrowserSurfaces(refA, ["background"]);
+    expect(panel()?.activeSurfaceId).toBe(task("a"));
+    // By place, the browser tab after it would show.
+    store.closeSurface(refA, task("a"));
+    expect(panel()?.activeSurfaceId).toBe("diff");
+  });
+
+  it("closing several tabs at once shows the latest earlier tab still open", () => {
+    openTasks();
+    const store = useRightPanelStore.getState();
+    store.activateSurface(refA, task("a"));
+    store.closeSurfaces(refA, [task("a"), task("b")]);
+    expect(panel()?.activeSurfaceId).toBe("feature:tasks");
+    expect(panel()?.surfaces.map((surface) => surface.id)).toEqual(["diff", "feature:tasks"]);
+  });
+
+  it("shows the tab in its place when no earlier one is known, as after a start", () => {
+    useRightPanelStore.setState({
+      byThreadKey: {
+        "env-1:thread-A": {
+          isOpen: true,
+          activeSurfaceId: task("a"),
+          surfaces: [
+            { id: "diff", kind: "diff" },
+            { id: task("a"), kind: "feature", featureSurfaceId: "tasks.task:env-1:a" },
+            { id: task("b"), kind: "feature", featureSurfaceId: "tasks.task:env-1:b" },
+          ],
+        },
+      },
+    });
+    useRightPanelStore.getState().closeSurface(refA, task("a"));
+    expect(panel()?.activeSurfaceId).toBe(task("b"));
+  });
+
+  it("counts the tab a saved panel shows as shown before the next one", () => {
+    useRightPanelStore.setState({
+      byThreadKey: {
+        "env-1:thread-A": {
+          isOpen: true,
+          activeSurfaceId: "diff",
+          surfaces: [
+            { id: "diff", kind: "diff" },
+            { id: task("a"), kind: "feature", featureSurfaceId: "tasks.task:env-1:a" },
+            { id: task("b"), kind: "feature", featureSurfaceId: "tasks.task:env-1:b" },
+          ],
+        },
+      },
+    });
+    const store = useRightPanelStore.getState();
+    store.activateSurface(refA, task("a"));
+    store.closeSurface(refA, task("a"));
+    expect(panel()?.activeSurfaceId).toBe("diff");
+  });
+});

@@ -27,6 +27,7 @@ import {
   type LinkedThreadSurface,
 } from "./linkedThreadSurface";
 import type { ThreadPanelPresentation } from "./rightPanelLayout";
+import { carryRightPanelVisits, showPreviousRightPanelTab } from "./rightPanelVisits";
 import { threadDetailsCardOpenByDefault } from "./threadDetailsCard/threadDetailsCard";
 import type { ChatFileAttachment } from "./types";
 
@@ -610,6 +611,7 @@ const updateThread = (
   const current = state.byThreadKey[threadKey] ?? EMPTY_THREAD_STATE;
   const byThreadKey = updateThreadStateMap(state.byThreadKey, threadKey, updater);
   const next = byThreadKey[threadKey] ?? EMPTY_THREAD_STATE;
+  carryRightPanelVisits(current, next);
   let threadPanelVisibilityByThreadKey = state.threadPanelVisibilityByThreadKey;
 
   if (!current.isOpen && next.isOpen) {
@@ -675,7 +677,9 @@ const userActionOnThread = (
   closesView: boolean,
 ): Partial<RightPanelStoreState> => {
   const updated = updateThread(state, threadKey, (current) => {
-    const next = updater(current);
+    const next = closesView
+      ? showPreviousRightPanelTab(current, updater(current))
+      : updater(current);
     if (next === current) return current;
     const removedDevices = current.surfaces.filter(
       (surface) =>
