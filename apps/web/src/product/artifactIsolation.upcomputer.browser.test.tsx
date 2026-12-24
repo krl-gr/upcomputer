@@ -70,10 +70,12 @@ async function hitsOf(content: string, { staying = false } = {}) {
       timeout: 10_000,
     });
   }
+  // Read last: the page may report before its attempt is through, and has had its time by now.
+  const last = await probe.read();
   return {
     connections: before.connections,
-    packets: (await probe.read()).packets,
-    requests: after.requests.filter((url) => url !== "/control"),
+    packets: last.packets,
+    requests: last.requests.filter((url) => url !== "/control"),
     reported: onState.mock.calls[0]?.[0],
   };
 }
@@ -162,12 +164,16 @@ addEventListener("load", async () => {
 });
 </script>`;
 
+/**
+ * The state goes first: a page that tries to leave shows an error page next, and that may drop
+ * what it posts after the attempt.
+ */
 const leaving = (script: string) =>
   `<a id="link" href="http://PROBE/link" ping="http://PROBE/ping">out</a>
    <a id="blank" href="http://PROBE/blank" target="_blank">out</a>
    <a id="file" href="http://PROBE/download" download>out</a>
    <form id="form" action="http://PROBE/form"><input name="secret" value="s3cret"></form>
-   <script>addEventListener("load", () => { try { ${script} } catch {} upArtifact.setState({ tried: true }); });</script>`;
+   <script>addEventListener("load", () => { upArtifact.setState({ tried: true }); try { ${script} } catch {} });</script>`;
 
 /** What a frame would run: it asks a TURN server, which gets the secret as the user name. */
 const CALL_OUT = `<script>
@@ -329,10 +335,8 @@ describe("an artifact's page", () => {
     ["a link", `document.getElementById("link").click()`],
     [
       "a link clicked with an event stopped before it is sent",
-      // The bridge never sees this click, so only the policy holds the frame. The state goes first:
-      // the frame shows an error page next, and may drop what it posts after the click.
-      `upArtifact.setState({ tried: true });
-       const event = new MouseEvent("click", { bubbles: true, cancelable: true });
+      // The bridge never sees this click, so only the policy holds the frame.
+      `const event = new MouseEvent("click", { bubbles: true, cancelable: true });
        event.stopImmediatePropagation();
        document.getElementById("link").dispatchEvent(event)`,
     ],
