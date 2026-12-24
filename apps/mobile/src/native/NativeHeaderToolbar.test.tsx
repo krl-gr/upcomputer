@@ -166,3 +166,18 @@ it("isolates toolbar handlers and ignores retained actions after their toolbar u
   second.onPress?.();
   expect(onPress).not.toHaveBeenCalled();
 });
+
+it("shows a button's new count in the header", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  root = createRoot(document.createElement("div"));
+  for (const count of [1, 2]) {
+    act(() =>
+      root!.render(
+        <NativeHeaderToolbar placement="right">
+          <NativeHeaderToolbar.Button label="Filters" badge={{ value: count }} />
+        </NativeHeaderToolbar>,
+      ),
+    );
+    expect(harness.renderedItems).toMatchObject([{ badge: { value: count } }]);
+  }
+});

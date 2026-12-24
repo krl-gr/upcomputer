@@ -9,6 +9,7 @@ import { StyleSheet } from "react-native";
 import { KeyboardController, useKeyboardState } from "react-native-keyboard-controller";
 import { isDuoDevice } from "../lib/device-type";
 import { useMobileNavigationTheme } from "../lib/useMobileNavigationTheme";
+import { BadgedHeaderButton, drawsBadge } from "./BadgedHeaderButton";
 import { useDeviceType, useNativeLayoutMetrics } from "./native-layout-metrics";
 import { HeaderItemsWidthContext } from "./header-items-width";
 import {
@@ -132,6 +133,8 @@ function convertItems(items: NativeStackHeaderItem[], prefix: string): HeaderIte
           hidesSharedBackground: item.hidesSharedBackground,
         };
       case "button":
+        if (drawsBadge(item))
+          return { type: "item", id, render: () => <BadgedHeaderButton item={item} /> };
         return {
           type: "item",
           id,

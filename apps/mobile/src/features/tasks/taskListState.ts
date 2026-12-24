@@ -70,6 +70,16 @@ export const DEFAULT_WORKER_TASK_FILTERS: WorkerTaskFilters = {
   archive: "active",
 };
 
+/** The saved filters on one computer: another's project is no filter there, and stays saved. */
+export function workerFiltersFor(
+  saved: WorkerTaskFilters,
+  projects: readonly { readonly id: string }[],
+): WorkerTaskFilters {
+  return saved.projectId === null || projects.some((project) => project.id === saved.projectId)
+    ? saved
+    : { ...saved, projectId: null };
+}
+
 /** How many filters differ from their defaults, as the desktop's Filters button counts them. */
 export function appliedWorkerTaskFilterCount(filters: WorkerTaskFilters): number {
   return [
@@ -169,6 +179,21 @@ export function workerTagOptions(
   return [...new Set([...tasks.flatMap((task) => task.tags), ...chosen])].sort((left, right) =>
     left.localeCompare(right),
   );
+}
+
+/**
+ * The Project filter's choices: the projects known to have worker tasks and the chosen one, then
+ * the computer's other projects, each A to Z so a project keeps its place.
+ */
+export function projectsForFilter<P extends { readonly id: string; readonly title: string }>(
+  projects: readonly P[],
+  withTasks: readonly string[],
+  chosen: string | null,
+): { readonly withTasks: readonly P[]; readonly others: readonly P[] } {
+  const known = new Set(withTasks);
+  const sorted = [...projects].sort((left, right) => left.title.localeCompare(right.title));
+  const first = (project: P) => known.has(project.id) || project.id === chosen;
+  return { withTasks: sorted.filter(first), others: sorted.filter((project) => !first(project)) };
 }
 
 export interface TaskListSection<T> {

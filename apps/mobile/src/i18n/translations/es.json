@@ -14832,10 +14832,23 @@
   "d6aea0c65ecc78f6": "Todos los estados",
   "658e08b27c9e0eeb": "Última ejecución",
   "a75b55f28234cb98": "Cualquier última ejecución",
+  "b44f28432855bd3c": "Cargando etiquetas",
   "2a2714241a93ff0b": "Todas las etiquetas",
   "256c13ce072cd267": "Este chat",
   "b27e930ba50ceb72": "Mostrar archivados",
   "14322c8678eaea19": "Mostrar",
+  "9d12ea7f913aeea7": "Las automatizaciones no tienen filtros.",
+  "89d98dbc09a3a507": "Mostrar menos proyectos",
+  "614776c991fe2e0b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Mostrar ", ["count"], " proyecto más"],
+        "other": ["Mostrar ", ["count"], " proyectos más"]
+      }
+    ]
+  ],
   "b35f3e01cce70c76": "Restablecer",
   "25ed1e2724eee94f": ["No se pudo restaurar v", ["version"]],
   "c84627a459326c6c": "No se pudo archivar el artefacto",
@@ -15009,7 +15022,6 @@
   "37f3f1d66901b377": "Crea una tarea",
   "b8280dcc9dac7ca8": "Título",
   "71b21096ae0610c2": "Nueva automatización",
-  "a384589a356e3bb4": "Vistas",
   "cc4ffd30ba5a629e": "Las automatizaciones no se cargaron",
   "46c8ce703f36e3d1": "Aún no hay automatizaciones",
   "a50befd94a6ea93e": "Una automatización crea una tarea para los workers según un horario.",

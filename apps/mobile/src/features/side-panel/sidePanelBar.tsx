@@ -24,6 +24,7 @@ import {
 } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
+import { CountBadge } from "../../components/ui/CountBadge";
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";
 import { Menu } from "../../components/ui/Menu";
 import { SearchField } from "../../components/ui/SearchField";
@@ -259,6 +260,7 @@ function BarItem(props: { readonly item: NativeStackHeaderItem; readonly itemKey
           label={item.accessibilityLabel ?? item.label}
           icon={item.icon}
           tintColor={item.tintColor}
+          badge={item.badge?.value}
           disabled={item.disabled}
           onPress={item.onPress}
         />
@@ -294,6 +296,7 @@ function BarButton(props: {
   readonly label: string;
   readonly icon: HeaderIcon;
   readonly tintColor?: unknown;
+  readonly badge?: number | string | undefined;
   readonly disabled?: boolean;
   readonly onPress?: () => void;
 }) {
@@ -312,6 +315,7 @@ function BarButton(props: {
       <GlassCapsule>
         <BarIcon icon={props.icon} label={props.label} tintColor={props.tintColor} />
       </GlassCapsule>
+      <CountBadge count={Number(props.badge ?? 0)} />
     </Pressable>
   );
 }

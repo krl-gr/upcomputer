@@ -28,7 +28,6 @@ import Animated, {
 
 import { useComposerBottomInset } from "../../../components/ComposerSurface";
 import { AppText as Text } from "../../../components/ui/AppText";
-import { Menu } from "../../../components/ui/Menu";
 import { UpIcon, type UpIconName } from "../../../components/up-icons/UpIcon";
 import { useHardwareBack } from "../../../lib/backHandler";
 import { themeColorWithAlpha } from "../../../lib/mobileTheme";
@@ -731,22 +730,6 @@ function MenuRow(props: { readonly row: BotChatMenuRow; readonly onClose: () => 
       </View>
     </View>
   );
-  const { menu } = row;
-  if (menu)
-    return (
-      <Menu
-        accessible
-        accessibilityRole="button"
-        accessibilityLabel={row.title}
-        actions={menu.actions}
-        onPressAction={({ nativeEvent }) => {
-          onClose();
-          menu.onAction(nativeEvent.event);
-        }}
-      >
-        {content}
-      </Menu>
-    );
   return (
     <Pressable
       accessibilityRole="menuitem"

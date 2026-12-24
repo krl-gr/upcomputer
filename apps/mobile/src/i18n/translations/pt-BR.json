@@ -14810,10 +14810,23 @@
   "d6aea0c65ecc78f6": "Todos os status",
   "658e08b27c9e0eeb": "Última execução",
   "a75b55f28234cb98": "Qualquer última execução",
+  "b44f28432855bd3c": "Carregando tags",
   "2a2714241a93ff0b": "Todas as tags",
   "256c13ce072cd267": "Este chat",
   "b27e930ba50ceb72": "Mostrar arquivados",
   "14322c8678eaea19": "Mostrar",
+  "9d12ea7f913aeea7": "As automações não têm filtros.",
+  "89d98dbc09a3a507": "Mostrar menos projetos",
+  "614776c991fe2e0b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Mostrar mais ", ["count"], " projeto"],
+        "other": ["Mostrar mais ", ["count"], " projetos"]
+      }
+    ]
+  ],
   "b35f3e01cce70c76": "Redefinir",
   "25ed1e2724eee94f": ["Não foi possível restaurar v", ["version"]],
   "c84627a459326c6c": "Não foi possível arquivar o artefato",
@@ -14987,7 +15000,6 @@
   "37f3f1d66901b377": "Cria uma tarefa",
   "b8280dcc9dac7ca8": "Título",
   "71b21096ae0610c2": "Nova automação",
-  "a384589a356e3bb4": "Visualizações",
   "cc4ffd30ba5a629e": "As automações não carregaram",
   "46c8ce703f36e3d1": "Nenhuma automação ainda",
   "a50befd94a6ea93e": "Uma automação cria uma tarefa para workers em um agendamento.",

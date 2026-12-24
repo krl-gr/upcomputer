@@ -5,8 +5,8 @@ import type { EnvironmentId } from "@t3tools/contracts";
 import type { ScopedTaskListItem } from "@t3tools/tasks-client/state/taskPages";
 import { OPEN_ALL_CONFIRM_ABOVE, openAllOfGroup } from "@t3tools/tasks-client/taskStatusGroups";
 import { CURRENT_TASK_WORKFLOW_VERSION } from "@t3tools/tasks-contracts/v1";
-import { useGT, useMessages } from "gt-react-native";
-import { use, useRef, useState, type ReactNode } from "react";
+import { useGT } from "gt-react-native";
+import { use, useEffect, useRef, useState } from "react";
 import { Keyboard, Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -17,7 +17,6 @@ import { Button } from "../../components/ui/Button";
 import * as Dialog from "../../components/ui/Dialog";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { RefreshControl } from "../../components/ui/RefreshControl";
-import { Toolbar } from "../../components/ui/Toolbar";
 import { useContentTopInset } from "../../components/ui/useBarInset";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { useNativeColumnLayoutMetrics } from "../../native/native-layout-metrics";
@@ -28,20 +27,15 @@ import {
 } from "../layout/workspace/useSelectWorkspaceDetail";
 import { useWorkspaceTabs } from "../layout/workspace/WorkspaceTabsContext";
 import { TaskListRow } from "./TaskListRow";
+import { TaskListTopEdge } from "./TaskListTopEdge";
 import {
   appliedWorkerTaskFilterCount,
-  ARCHIVE_OPTIONS,
   collapsedTaskStatuses,
-  DEFAULT_WORKER_TASK_FILTERS,
-  LAST_RUN_OPTIONS,
   taskListEmptyState,
   taskListSections,
   taskStatusChoices,
-  toggledTag,
-  workerStatusOptions,
-  workerTagOptions,
+  workerFiltersFor,
   type tasksEnvironments,
-  type WorkerTaskFilters,
 } from "./taskListState";
 import { TasksToolbar } from "./TasksHeader";
 import { updateTasksPreferences, useTasksPreferences } from "./tasksPreferences";
@@ -62,18 +56,15 @@ type TaskListEntry =
 
 /**
  * Tasks: one computer's worker tasks in the desktop's narrow table, grouped by status in
- * the user's order, with the desktop's filters in the header menu.
+ * the user's order. The desktop's filters are on their own screen, which the header opens.
  */
 export function WorkerTasksView(props: {
   readonly environmentId: EnvironmentId | null;
   readonly environment: ReturnType<typeof tasksEnvironments>[number] | null;
   readonly connected: boolean;
   readonly sidebar: boolean;
-  /** The computer picker for the header menu, when there is more than one. */
-  readonly environmentMenu: ReactNode;
 }) {
   const gt = useGT();
-  const messages = useMessages();
   const navigation = useNavigation();
   // Absent in the chat's side panel, which shows these views outside the workspace tabs.
   const workspace = useWorkspaceTabs();
@@ -94,21 +85,31 @@ export function WorkerTasksView(props: {
   const projectById = new Map<string, EnvironmentProject>(
     projects.map((project) => [project.id, project]),
   );
-  const saved = useTasksPreferences().workerFilters;
-  // A project of another computer is no filter here; it stays saved for that computer.
-  const filters: WorkerTaskFilters =
-    saved.projectId !== null && !projectById.has(saved.projectId)
-      ? { ...saved, projectId: null }
-      : saved;
-  const setFilters = (next: WorkerTaskFilters) => {
-    updateTasksPreferences({ workerFilters: next });
+  const { workerFilters, projectsWithTasks: known } = useTasksPreferences();
+  const filters = workerFiltersFor(workerFilters, projects);
+  // A new filter starts at the list's top, also when set on the filters screen over it.
+  const filterKey = JSON.stringify(filters);
+  const shownFilterKey = useRef(filterKey);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- scrolls the native list when the filters change on their own screen
+  useEffect(() => {
+    if (shownFilterKey.current === filterKey) return;
+    shownFilterKey.current = filterKey;
     void listRef.current?.scrollToOffset({ offset: -contentTopInset, animated: false });
-  };
+  }, [filterKey, contentTopInset, listRef, shownFilterKey]);
   // Collapsed groups load nothing until opened; their counts still show.
   const collapsed = collapsedTaskStatuses(filters, listSettings.settings);
   const list = useTaskList(connected ? environmentId : null, access, filters, collapsed);
   const counts = list.counts?.counts ?? [];
   const page = list.page?.page;
+  // The projects the Project filter lists first, remembered so a chosen one hides none.
+  const seen = [
+    ...new Set([...known, ...(page?.tasks ?? []).map((task) => String(task.projectId))]),
+  ];
+  const newlySeen = seen.length > known.length ? seen.join(" ") : null;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- stores the projects this page showed tasks of
+  useEffect(() => {
+    if (newlySeen !== null) updateTasksPreferences({ projectsWithTasks: newlySeen.split(" ") });
+  }, [newlySeen]);
   const sections = taskListSections({
     tasks: page?.tasks ?? [],
     counts,
@@ -210,100 +211,6 @@ export function WorkerTasksView(props: {
       );
   };
 
-  const statusOptions = workerStatusOptions(counts, workflowVersion, filters.status);
-  const tagOptions = workerTagOptions(page?.tasks ?? [], filters.tags);
-  const filterSections = (
-    <Toolbar.Menu inline title={gt`Filters`}>
-      <Toolbar.Menu title={gt`Project`}>
-        <Toolbar.MenuAction
-          isOn={filters.projectId === null}
-          onPress={() => setFilters({ ...filters, projectId: null })}
-        >
-          {gt`All projects`}
-        </Toolbar.MenuAction>
-        {projects.map((project) => (
-          <Toolbar.MenuAction
-            key={project.id}
-            isOn={filters.projectId === project.id}
-            onPress={() => setFilters({ ...filters, projectId: project.id })}
-          >
-            {project.title}
-          </Toolbar.MenuAction>
-        ))}
-      </Toolbar.Menu>
-      <Toolbar.Menu title={gt`Status`}>
-        <Toolbar.MenuAction
-          isOn={filters.status === null}
-          onPress={() => setFilters({ ...filters, status: null })}
-        >
-          {gt`All statuses`}
-        </Toolbar.MenuAction>
-        {statusOptions.map((status) => (
-          <Toolbar.MenuAction
-            key={status}
-            isOn={filters.status === status}
-            onPress={() => setFilters({ ...filters, status })}
-          >
-            {status}
-          </Toolbar.MenuAction>
-        ))}
-      </Toolbar.Menu>
-      <Toolbar.Menu title={gt`Last run`}>
-        <Toolbar.MenuAction
-          isOn={filters.lastRun === null}
-          onPress={() => setFilters({ ...filters, lastRun: null })}
-        >
-          {gt`Any last run`}
-        </Toolbar.MenuAction>
-        {LAST_RUN_OPTIONS.map((option) => (
-          <Toolbar.MenuAction
-            key={option.value}
-            isOn={filters.lastRun === option.value}
-            onPress={() => setFilters({ ...filters, lastRun: option.value })}
-          >
-            {messages(option.label)}
-          </Toolbar.MenuAction>
-        ))}
-      </Toolbar.Menu>
-      <Toolbar.Menu title={gt`Tags`}>
-        <Toolbar.MenuAction
-          isOn={filters.tags.length === 0}
-          onPress={() => setFilters({ ...filters, tags: [] })}
-        >
-          {gt`All tags`}
-        </Toolbar.MenuAction>
-        {tagOptions.map((tag) => (
-          <Toolbar.MenuAction
-            key={tag}
-            isOn={filters.tags.includes(tag)}
-            onPress={() => setFilters({ ...filters, tags: toggledTag(filters.tags, tag) })}
-          >
-            {tag}
-          </Toolbar.MenuAction>
-        ))}
-      </Toolbar.Menu>
-      <Toolbar.Menu
-        title={gt({ context: "filter label: which tasks to show, active or archived" })`Show`}
-      >
-        {ARCHIVE_OPTIONS.map((option) => (
-          <Toolbar.MenuAction
-            key={option.value}
-            isOn={filters.archive === option.value}
-            onPress={() => setFilters({ ...filters, archive: option.value })}
-          >
-            {messages(option.label)}
-          </Toolbar.MenuAction>
-        ))}
-      </Toolbar.Menu>
-      <Toolbar.MenuAction
-        disabled={appliedCount === 0}
-        onPress={() => setFilters(DEFAULT_WORKER_TASK_FILTERS)}
-      >
-        {gt`Reset`}
-      </Toolbar.MenuAction>
-    </Toolbar.Menu>
-  );
-
   return (
     <View className={sidebar ? "flex-1 bg-drawer" : "flex-1 bg-screen"}>
       <TasksToolbar
@@ -317,14 +224,7 @@ export function WorkerTasksView(props: {
             ...(overPage ? { overPage: true } : {}),
           })
         }
-        menuLabel={appliedCount > 0 ? gt`Filters, ${{ count: appliedCount }} applied` : gt`Filters`}
-        applied={appliedCount > 0}
-        sections={
-          <>
-            {filterSections}
-            {props.environmentMenu}
-          </>
-        }
+        filterCount={appliedCount}
       />
       <LegendList
         ref={listRef}
@@ -414,6 +314,7 @@ export function WorkerTasksView(props: {
         }
         ListEmptyComponent={<TaskListEmpty state={emptyState} error={error} />}
       />
+      {contentTopInset > 0 ? <TaskListTopEdge cover={contentTopInset} sidebar={sidebar} /> : null}
     </View>
   );
 }

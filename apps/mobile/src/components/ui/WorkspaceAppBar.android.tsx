@@ -16,6 +16,7 @@ import { NativeWorkspaceTabActivityContext } from "../../native/v5-workspace-con
 import { AndroidAnchoredMenu } from "./AndroidAnchoredMenu.android";
 import { AndroidHeaderIconButton } from "./AndroidScreenHeader.android";
 import { AppText } from "./AppText";
+import { CountBadge } from "./CountBadge";
 import { NativeAppBar } from "./NativeAppBar.android";
 import { useControlTheme } from "./useControlTheme";
 import { useToolbarLayout } from "./useToolbarLayout";
@@ -32,6 +33,8 @@ const PLUS_ICON = require("../../../assets/icons/plus.xml");
 // Material TopAppBar: 48dp icon buttons, the last one 4dp from the end.
 const ACTION_SIZE = 48;
 const ACTION_END_INSET = 4;
+// Material centers the bar's icons in its own 64dp, not in the taller bar large fonts ask for.
+const MATERIAL_BAR_HEIGHT = 64;
 
 export interface WorkspaceAppBarProps {
   readonly title: string;
@@ -57,9 +60,11 @@ export interface WorkspaceAppBarProps {
     readonly customized: boolean;
     /** Sliders, as iOS's view and filter menus, tint when customized instead of filling. */
     readonly icon?: "filter" | "sliders";
-    readonly actions: MenuAction[];
-    readonly onSelect: (id: string) => void;
-  };
+  } & (
+    | { readonly actions: MenuAction[]; readonly onSelect: (id: string) => void }
+    // Opens a screen of filters instead of a menu, as Tasks does; `count` of them are on.
+    | { readonly onPress: () => void; readonly count: number }
+  );
 }
 
 function createWorkspaceAppBarStore() {
@@ -172,38 +177,44 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
   const flat = useFlatWorkspaceChrome();
   const sliders = filter?.icon === "sliders";
   const { height, paddingTop, paddingBottom } = useToolbarLayout();
-  const filterMenu = filter ? (
+  const actionTop = (Math.min(height, MATERIAL_BAR_HEIGHT) - ACTION_SIZE) / 2;
+  const filterButton = (open: () => void) =>
+    !filter ? null : searching ? (
+      <AndroidHeaderIconButton
+        accessibilityLabel={filter.accessibilityLabel}
+        icon={
+          sliders
+            ? "up.sliders"
+            : filter.customized
+              ? "line.3.horizontal.decrease.circle.fill"
+              : "line.3.horizontal.decrease.circle"
+        }
+        tinted={sliders && filter.customized}
+        onPress={open}
+      />
+    ) : (
+      // The bar draws the icon; this takes the touch so the menu can anchor to the slot.
+      <Pressable
+        accessibilityLabel={filter.accessibilityLabel}
+        accessibilityRole="button"
+        android_ripple={{ borderless: true, radius: 20 }}
+        onPress={open}
+        style={{ width: ACTION_SIZE, height: ACTION_SIZE }}
+      />
+    );
+  const filterMenu = !filter ? null : "onPress" in filter ? (
+    <View>
+      {filterButton(filter.onPress)}
+      <CountBadge count={filter.count} />
+    </View>
+  ) : (
     <AndroidAnchoredMenu
       actions={filter.actions}
       onPressAction={({ nativeEvent }) => filter.onSelect(nativeEvent.event)}
     >
-      {(open) =>
-        searching ? (
-          <AndroidHeaderIconButton
-            accessibilityLabel={filter.accessibilityLabel}
-            icon={
-              sliders
-                ? "up.sliders"
-                : filter.customized
-                  ? "line.3.horizontal.decrease.circle.fill"
-                  : "line.3.horizontal.decrease.circle"
-            }
-            tinted={sliders && filter.customized}
-            onPress={open}
-          />
-        ) : (
-          // The bar draws the icon; this takes the touch so the menu can anchor to the slot.
-          <Pressable
-            accessibilityLabel={filter.accessibilityLabel}
-            accessibilityRole="button"
-            android_ripple={{ borderless: true, radius: 20 }}
-            onPress={open}
-            style={{ width: ACTION_SIZE, height: ACTION_SIZE }}
-          />
-        )
-      }
+      {filterButton}
     </AndroidAnchoredMenu>
-  ) : null;
+  );
   // The bar draws the filter's glyph; the menu's button laid over it takes the touch. The glyph has
   // no semantics, so TalkBack only meets that button. Like the iPhone, the item in the corner comes
   // first: search, or else the filter. The glyph's two slots keep their place and only one has a
@@ -313,7 +324,7 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
               // Search sits in the corner; create sits inside the filter's corner slot, as its glyph does.
               style={{
                 right: ACTION_END_INSET + (search ? 0 : ACTION_SIZE),
-                top: (height - ACTION_SIZE) / 2,
+                top: actionTop,
                 width: ACTION_SIZE,
                 height: ACTION_SIZE,
               }}
@@ -324,7 +335,7 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
               className="absolute"
               style={{
                 right: ACTION_END_INSET + (search ? ACTION_SIZE : 0),
-                top: (height - ACTION_SIZE) / 2,
+                top: actionTop,
               }}
             >
               {filterMenu}

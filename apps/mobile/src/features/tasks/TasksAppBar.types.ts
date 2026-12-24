@@ -1,5 +1,3 @@
-import type { ReactNode } from "react";
-
 export interface TasksAppBarProps {
   readonly title: string;
   readonly create: {
@@ -7,10 +5,10 @@ export interface TasksAppBarProps {
     readonly disabled: boolean;
     readonly onPress: () => void;
   };
-  /** The iOS toolbar's menu elements: the view picker, then the view's filters or options. */
-  readonly menu: {
+  /** Opens the filters screen; `count` filters are on. */
+  readonly filters: {
     readonly accessibilityLabel: string;
-    readonly applied: boolean;
-    readonly sections: ReactNode;
+    readonly count: number;
+    readonly onPress: () => void;
   };
 }

@@ -15962,10 +15962,25 @@
   "d6aea0c65ecc78f6": "Wszystkie statusy",
   "658e08b27c9e0eeb": "Ostatnie uruchomienie",
   "a75b55f28234cb98": "Dowolne ostatnie uruchomienie",
+  "b44f28432855bd3c": "Wczytywanie tagów",
   "2a2714241a93ff0b": "Wszystkie tagi",
   "256c13ce072cd267": "Ten czat",
   "b27e930ba50ceb72": "Pokaż zarchiwizowane",
   "14322c8678eaea19": "Pokaż",
+  "9d12ea7f913aeea7": "Automatyzacje nie mają filtrów.",
+  "89d98dbc09a3a507": "Pokaż mniej projektów",
+  "614776c991fe2e0b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Pokaż jeszcze ", ["count"], " projekt"],
+        "few": ["Pokaż jeszcze ", ["count"], " projekty"],
+        "many": ["Pokaż jeszcze ", ["count"], " projektów"],
+        "other": ["Pokaż jeszcze ", ["count"], " projektu"]
+      }
+    ]
+  ],
   "b35f3e01cce70c76": "Resetuj",
   "25ed1e2724eee94f": ["Nie udało się przywrócić v", ["version"]],
   "c84627a459326c6c": "Nie udało się zarchiwizować artefaktu",
@@ -16141,7 +16156,6 @@
   "37f3f1d66901b377": "Tworzy zadanie",
   "b8280dcc9dac7ca8": "Tytuł",
   "71b21096ae0610c2": "Nowa automatyzacja",
-  "a384589a356e3bb4": "Widoki",
   "cc4ffd30ba5a629e": "Automatyzacje się nie wczytały",
   "46c8ce703f36e3d1": "Brak automatyzacji",
   "a50befd94a6ea93e": "Automatyzacja tworzy zadanie dla workerów według harmonogramu.",

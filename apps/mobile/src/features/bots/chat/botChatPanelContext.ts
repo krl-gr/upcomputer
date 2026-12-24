@@ -1,4 +1,3 @@
-import type { MenuAction } from "@react-native-menu/menu";
 import { createContext, use } from "react";
 import type { SharedValue } from "react-native-reanimated";
 
@@ -82,9 +81,4 @@ export interface BotChatMenuRow {
   /** Why a disabled row can't be picked. */
   readonly hint?: string;
   readonly onPress?: () => void;
-  /** A row that opens a menu of its own, such as the Tasks filter. */
-  readonly menu?: {
-    readonly actions: MenuAction[];
-    readonly onAction: (id: string) => void;
-  };
 }

@@ -13,7 +13,7 @@ export type NavigationWithFinishTransitioning = {
 const SHEET_DISMISSAL_KEYBOARD_OVERLAP_MS = 300;
 
 /** Gesture dismissal completes before router pop; recent completion means keyboard restoration need not wait again. */
-const NATIVE_DISMISSAL_ECHO_WINDOW_MS = 150;
+export const NATIVE_DISMISSAL_ECHO_WINDOW_MS = 150;
 
 /** Blur/focus costs two keyboard animations; inputView overrides also replay show when removed. */
 export function useThreadSettingsSheetPresentation(input: {

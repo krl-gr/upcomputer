@@ -20,6 +20,7 @@ import { useSelectWorkspaceDetail } from "../../layout/workspace/useSelectWorksp
 import { useWorkspaceTabs } from "../../layout/workspace/WorkspaceTabsContext";
 import { RowControl } from "../RowControl";
 import { TaskProjectBadge } from "../TaskProjectBadge";
+import { TaskListTopEdge } from "../TaskListTopEdge";
 import { TasksToolbar } from "../TasksHeader";
 import type { tasksEnvironments } from "../taskListState";
 import { useTasksAccess } from "../tasksRpc";
@@ -35,7 +36,6 @@ export function AutomationsView(props: {
   readonly environment: ReturnType<typeof tasksEnvironments>[number] | null;
   readonly connected: boolean;
   readonly sidebar: boolean;
-  readonly environmentMenu: ReactNode;
 }) {
   const gt = useGT();
   const { environmentId, connected } = props;
@@ -48,9 +48,7 @@ export function AutomationsView(props: {
       createDisabled
       onCreate={() => undefined}
       createTrack="automations.create"
-      menuLabel={gt({ context: "menu that switches the Tasks tab's view" })`Views`}
-      applied={false}
-      sections={props.environmentMenu}
+      filterCount={0}
     />
   );
   if (!ready || environmentId === null)
@@ -190,6 +188,9 @@ function AutomationsShell(props: {
         renderItem={({ item }) => <>{props.renderRow?.(item)}</>}
         ListEmptyComponent={<>{props.children}</>}
       />
+      {contentTopInset > 0 ? (
+        <TaskListTopEdge cover={contentTopInset} sidebar={props.sidebar} />
+      ) : null}
     </View>
   );
 }

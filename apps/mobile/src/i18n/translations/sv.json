@@ -14673,10 +14673,23 @@
   "d6aea0c65ecc78f6": "Alla statusar",
   "658e08b27c9e0eeb": "Senaste körning",
   "a75b55f28234cb98": "Valfri senaste körning",
+  "b44f28432855bd3c": "Läser in taggar",
   "2a2714241a93ff0b": "Alla taggar",
   "256c13ce072cd267": "Den här chatten",
   "b27e930ba50ceb72": "Visa arkiverade",
   "14322c8678eaea19": "Visa",
+  "9d12ea7f913aeea7": "Automatiseringar har inga filter.",
+  "89d98dbc09a3a507": "Visa färre projekt",
+  "614776c991fe2e0b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Visa ", ["count"], " projekt till"],
+        "other": ["Visa ", ["count"], " projekt till"]
+      }
+    ]
+  ],
   "b35f3e01cce70c76": "Återställ",
   "25ed1e2724eee94f": ["Det gick inte att återställa v", ["version"]],
   "c84627a459326c6c": "Det gick inte att arkivera artefakten",
@@ -14850,7 +14863,6 @@
   "37f3f1d66901b377": "Skapar en uppgift",
   "b8280dcc9dac7ca8": "Titel",
   "71b21096ae0610c2": "Ny automatisering",
-  "a384589a356e3bb4": "Vyer",
   "cc4ffd30ba5a629e": "Automatiseringarna lästes inte in",
   "46c8ce703f36e3d1": "Inga automatiseringar än",
   "a50befd94a6ea93e": "En automatisering skapar en uppgift åt workers enligt ett schema.",
