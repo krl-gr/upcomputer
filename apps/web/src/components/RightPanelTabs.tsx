@@ -126,6 +126,7 @@ import { previewBridge } from "./preview/previewBridge";
 import { dispatchPreviewAction } from "./preview/previewActionBus";
 import { preventThumbButtonFocus, takeThumbButtonNavigation } from "./preview/thumbButtons";
 import { PierreEntryIcon } from "./chat/PierreEntryIcon";
+import { outsideComposer, TaskTabComposerDrag } from "./chat/taskTabComposerDrag";
 import { resolvePullRequestState } from "./pullRequest/pullRequestPresentation";
 import { resolvePullRequestReferenceHost } from "./pullRequest/pullRequestDetail.logic";
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
@@ -1075,13 +1076,14 @@ function SortableTabList(props: {
   return (
     <DndContext
       sensors={sensors}
-      collisionDetection={closestCenter}
+      collisionDetection={outsideComposer(closestCenter)}
       modifiers={TAB_DRAG_MODIFIERS}
       onDragStart={({ active }) => {
         if (mounted.current && !selectedIds.includes(String(active.id))) props.onClearSelection();
       }}
       onDragEnd={handleDragEnd}
     >
+      <TaskTabComposerDrag surfaces={props.surfaces} selectedIds={selectedIds} />
       <SortableContext items={surfaceIds} strategy={strategy}>
         {props.children}
       </SortableContext>

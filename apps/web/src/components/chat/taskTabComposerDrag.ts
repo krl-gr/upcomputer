@@ -1,0 +1,124 @@
+import { type CollisionDetection, useDndContext, useDndMonitor } from "@dnd-kit/core";
+import { getEventCoordinates } from "@dnd-kit/utilities";
+import { taskOfTabSurface } from "@t3tools/tasks-web/openTask";
+import { useEffect, useEffectEvent, useRef } from "react";
+
+import type { RightPanelSurface } from "~/rightPanelStore";
+import {
+  buildComposerTaskDragData,
+  type ComposerTaskDragData,
+  dropComposerTask,
+  endComposerTaskDrag,
+  isOverComposerTaskDropTarget,
+  moveComposerTaskDrag,
+} from "./composerTaskDrag";
+
+type Point = { x: number; y: number };
+
+interface TabDrag {
+  readonly tasks: readonly ComposerTaskDragData[];
+  point: Point | null;
+  stop: () => void;
+}
+
+/** A tab let go over the composer keeps its place in the row. */
+export function outsideComposer(detection: CollisionDetection): CollisionDetection {
+  return (args) =>
+    args.pointerCoordinates !== null && isOverComposerTaskDropTarget(args.pointerCoordinates)
+      ? []
+      : detection(args);
+}
+
+function taskTabDragData(surface: RightPanelSurface): ComposerTaskDragData | null {
+  if (surface.kind !== "feature") return null;
+  const task = taskOfTabSurface(surface.featureSurfaceId);
+  return task && buildComposerTaskDragData(task);
+}
+
+function backgroundBehind(node: Element): string {
+  for (let element: Element | null = node; element; element = element.parentElement) {
+    const color = getComputedStyle(element).backgroundColor;
+    if (color !== "transparent" && color !== "rgba(0, 0, 0, 0)") return color;
+  }
+  return "";
+}
+
+// The tab row clips and holds its tabs to the row, so a copy of the tab follows the pointer out.
+function tabGhost(node: HTMLElement): HTMLElement {
+  const rect = node.getBoundingClientRect();
+  const ghost = node.cloneNode(true) as HTMLElement;
+  ghost.setAttribute("aria-hidden", "true");
+  Object.assign(ghost.style, {
+    position: "fixed",
+    top: "0",
+    left: "0",
+    width: `${rect.width}px`,
+    height: `${rect.height}px`,
+    margin: "0",
+    zIndex: "100",
+    pointerEvents: "none",
+    transition: "none",
+    backgroundColor: backgroundBehind(node),
+  });
+  node.ownerDocument.body.append(ghost);
+  return ghost;
+}
+
+/**
+ * Lets the tabs of tasks be dragged out of the tab row into the chat's composer as task quotes.
+ * Render it inside the tab row's `DndContext`.
+ */
+export function TaskTabComposerDrag(props: {
+  surfaces: readonly RightPanelSurface[];
+  selectedIds: readonly string[];
+}) {
+  const { draggableNodes } = useDndContext();
+  const drag = useRef<TabDrag | null>(null);
+  const finish = (drop: boolean) => {
+    const current = drag.current;
+    if (!current) return;
+    drag.current = null;
+    current.stop();
+    if (drop && current.point) dropComposerTask(current.point, current.tasks);
+    else endComposerTaskDrag();
+  };
+  useDndMonitor({
+    onDragStart: ({ active, activatorEvent }) => {
+      finish(false);
+      const activeId = String(active.id);
+      const moving = props.selectedIds.includes(activeId) ? props.selectedIds : [activeId];
+      const tasks = props.surfaces.flatMap((surface) =>
+        moving.includes(surface.id) ? (taskTabDragData(surface) ?? []) : [],
+      );
+      const node = draggableNodes.get(active.id)?.node.current;
+      const start = activatorEvent ? getEventCoordinates(activatorEvent) : null;
+      if (tasks.length === 0 || !node || !start) return;
+      const rect = node.getBoundingClientRect();
+      const doc = node.ownerDocument;
+      const current: TabDrag = { tasks, point: null, stop: () => {} };
+      let ghost: HTMLElement | null = null;
+      const onMove = (event: PointerEvent) => {
+        const point = { x: event.clientX, y: event.clientY };
+        current.point = point;
+        moveComposerTaskDrag(point);
+        const outside = point.y < rect.top || point.y > rect.bottom;
+        if (outside) ghost ??= tabGhost(node);
+        if (!ghost) return;
+        ghost.style.visibility = outside ? "" : "hidden";
+        ghost.style.transform = `translate(${rect.left + point.x - start.x}px, ${rect.top + point.y - start.y}px)`;
+      };
+      current.stop = () => {
+        doc.removeEventListener("pointermove", onMove);
+        ghost?.remove();
+      };
+      doc.addEventListener("pointermove", onMove, { passive: true });
+      drag.current = current;
+    },
+    onDragEnd: () => finish(true),
+    onDragCancel: () => finish(false),
+  });
+  const cancelOnUnmount = useEffectEvent(() => finish(false));
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a row that unmounts mid-drag still removes its pointer listener and the tab's copy
+  useEffect(() => () => cancelOnUnmount(), []);
+  return null;
+}

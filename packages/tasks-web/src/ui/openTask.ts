@@ -1,5 +1,6 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
+import type { TaskId } from "@t3tools/tasks-contracts/v1";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import type { MouseEvent } from "react";
 
@@ -18,6 +19,21 @@ export interface TaskTabTarget {
 }
 
 const taskTabSurface = (key: string) => `${TASK_TAB_FAMILY}:${key}`;
+
+/** The task a side-panel tab of its own shows, with the title the tab has; null for other tabs. */
+export function taskOfTabSurface(featureSurfaceId: string) {
+  const family = `${TASK_TAB_FAMILY}:`;
+  if (!featureSurfaceId.startsWith(family)) return null;
+  const key = featureSurfaceId.slice(family.length);
+  const separator = key.indexOf(":");
+  const title = taskTabTitles.read(key);
+  if (separator < 1 || title === undefined) return null;
+  return {
+    environmentId: key.slice(0, separator) as EnvironmentId,
+    taskId: key.slice(separator + 1) as TaskId,
+    title,
+  };
+}
 
 /** Opens a task as a side-panel tab of its own and shows it. A task that has a tab keeps it. */
 export function openTaskTab(panelRef: ScopedThreadRef, task: TaskTabTarget) {
