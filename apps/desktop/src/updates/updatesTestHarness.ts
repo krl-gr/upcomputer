@@ -293,15 +293,14 @@ export function makeHarness(options: UpdatesHarnessOptions = {}) {
             }),
           ),
     readFileString: (path) => {
-      const marker = updateMarkerContents.get(path);
-      if (marker !== undefined) return Effect.succeed(marker);
-      const installRecord = isInstallRecord(path)
-        ? (installRecords.get(path) ?? previousInstallRecord)
-        : undefined;
-      if (installRecord !== undefined) return Effect.succeed(installRecord);
-      if (path === "/missing/resources/app-update.yml" && options.appUpdateYml !== undefined) {
-        return Effect.succeed(options.appUpdateYml);
-      }
+      const written =
+        updateMarkerContents.get(path) ??
+        (isInstallRecord(path)
+          ? (installRecords.get(path) ?? previousInstallRecord)
+          : path === "/missing/resources/app-update.yml"
+            ? options.appUpdateYml
+            : undefined);
+      if (written !== undefined) return Effect.succeed(written);
       return path === "/missing/resources/package-type" && options.packageType !== undefined
         ? Effect.succeed(options.packageType)
         : Effect.fail(
