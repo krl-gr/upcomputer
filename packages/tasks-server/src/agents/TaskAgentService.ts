@@ -1120,15 +1120,24 @@ const make = Effect.gen(function* () {
         ? { type: "missing-thread" }
         : threadRunState(records.value.runs, run);
       let delegates: ReadonlyArray<OrchestrationV2Subagent> = [];
+      let stoppedV2Runs: ReadonlySet<OrchestrationV2Run["id"] | null> = new Set();
       if (state.type === "ended") {
+        const ownedIds = state.owned.map(({ id }) => id);
         // One snapshot, so a wake that starts meanwhile shows as a run or as owed.
-        const { runs, subagents } = yield* threads.getThreadRecords(
+        const { runs, subagents, turnItems } = yield* threads.getThreadRecords(
           run.threadId,
-          ["runs", "subagents"],
-          { subagentRunIds: state.owned.map(({ id }) => id) },
+          ["runs", "subagents", "turnItems"],
+          {
+            subagentRunIds: ownedIds,
+            turnItemRunIds: ownedIds,
+            turnItemTypes: ["run_interrupt_request"],
+          },
         );
         state = threadRunState(runs, run);
         delegates = subagents.filter((subagent) => subagent.origin === "app_owned");
+        stoppedV2Runs = new Set(
+          turnItems.filter((item) => item.status !== "cancelled").map((item) => item.runId),
+        );
       }
       const runAgeMs = Date.parse(timestamp) - Date.parse(run.startedAt);
       switch (state.type) {
@@ -1169,8 +1178,9 @@ const make = Effect.gen(function* () {
           const { latest, owned } = state;
           const endedAt = latest.completedAt === null ? timestamp : iso(latest.completedAt);
           const graceExpired = Date.parse(timestamp) - Date.parse(endedAt) > waits.resultGraceMs;
-          // A person's Stop during the wait ended the delegates, not the turn itself.
-          if (delegates.length > 0 && latest.delegatedCompletion?.disposition === "stopped") {
+          // A Stop during the wait leaves the last turn completed and marks it, whichever
+          // turn started the delegates. A turn after the Stop has no mark and counts.
+          if (delegates.length > 0 && stoppedV2Runs.has(latest.id)) {
             if (graceExpired) yield* stopActiveRun(run, "turn-interrupted");
             return;
           }
@@ -1191,7 +1201,13 @@ const make = Effect.gen(function* () {
               return;
             }
             if (!graceExpired) return;
-            if (delegates.length > 0 && (yield* consumeHeldResult(run.threadId, owned, timestamp)))
+            const sinceStop = owned.slice(
+              owned.findLastIndex(({ id }) => stoppedV2Runs.has(id)) + 1,
+            );
+            if (
+              delegates.length > 0 &&
+              (yield* consumeHeldResult(run.threadId, sinceStop, timestamp))
+            )
               return;
             yield* finishUnrecoverableRun({
               run,

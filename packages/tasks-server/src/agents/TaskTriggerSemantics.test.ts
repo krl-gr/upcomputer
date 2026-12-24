@@ -543,6 +543,7 @@ function fakeThreads() {
         return {
           ...found,
           subagents: [],
+          turnItems: [],
           messages:
             runIds === undefined
               ? found.messages

@@ -2102,6 +2102,81 @@ waitEnds("Stop in its chat", "stopped", ({ run, threads }) =>
   }),
 );
 
+/** Two delegates, of which the first finished and woke a second turn that is still running. */
+const secondTurnWithOneDelegateLeft = Effect.fnUntraced(function* (
+  {
+    createTaskWith,
+    finishTurn,
+  }: Pick<Parameters<Parameters<typeof runSlice>[1]>[0], "createTaskWith" | "finishTurn">,
+  firstReply: string,
+) {
+  const run = yield* createTaskWith(`Delegate. ${GATE}`);
+  const done = yield* delegateHere(run.threadId);
+  const working = yield* delegateHere(run.threadId);
+  yield* runningTurn(working);
+  yield* finishTurn(run.threadId, { reply: firstReply });
+  yield* settledTurns(run.threadId, 1);
+  yield* finishTurn(done, { reply: `First part. ${GATE}` });
+  yield* runningTurn(run.threadId);
+  return { run, working };
+});
+
+it.live.each([
+  {
+    name: "held from the first turn",
+    first: resultReply("Partial"),
+    second: "Waiting for the other.",
+  },
+  { name: "in the second turn", first: "Waiting.", second: resultReply("Partial") },
+])("Stop after a second turn stops the run despite a result $name", ({ name, first, second }) =>
+  runSlice(
+    `task-agent-v2-delegates-stop-${name.replaceAll(" ", "-")}`,
+    (services) =>
+      Effect.gen(function* () {
+        const { runWithStatus, repository, threads, finishTurn } = services;
+        const { run } = yield* secondTurnWithOneDelegateLeft(services, first);
+        yield* finishTurn(run.threadId, { reply: second });
+        yield* settledTurns(run.threadId, 2);
+        yield* threads.dispatch({
+          type: "thread.stop",
+          commandId: CommandId.make("command:person-stop"),
+          threadId: run.threadId,
+        });
+        yield* eventually("the run to be stopped", runWithStatus(run.id, "stopped"));
+        const stopped = Option.getOrThrow(yield* repository.getById({ id: task.id }));
+        assert.strictEqual(stopped.status, "To Do");
+        assert.isNull(stopped.output);
+      }),
+    { waits: DELEGATE_WAITS },
+  ),
+);
+
+it.live("a turn after a Stop decides the run, not a result held from before it", () =>
+  runSlice(
+    "task-agent-v2-delegates-continue-after-stop",
+    (services) =>
+      Effect.gen(function* () {
+        const { runsOf, runWithStatus, repository, threads, taskAgents, finishTurn } = services;
+        const { run } = yield* secondTurnWithOneDelegateLeft(services, resultReply("Partial"));
+        yield* finishTurn(run.threadId, { reply: "Waiting for the other." });
+        yield* settledTurns(run.threadId, 2);
+        yield* threads.dispatch({
+          type: "thread.stop",
+          commandId: CommandId.make("command:person-stop"),
+          threadId: run.threadId,
+        });
+        // Within the grace period the message continues the same run.
+        assert.isTrue((yield* taskAgents.messageRun({ id: run.id, text: `Go on. ${GATE}` })).ok);
+        yield* finishTurn(run.threadId, { reply: "No result here." });
+        yield* eventually("the run to fail", runWithStatus(run.id, "failed"));
+        assert.lengthOf(yield* runsOf, 1);
+        const failed = Option.getOrThrow(yield* repository.getById({ id: task.id }));
+        assert.notInclude(failed.output ?? "", "Partial");
+      }),
+    { waits: { resultGraceMs: 6_000, unreachablePasses: 3_600 } },
+  ),
+);
+
 it.live("after a restart a waiting run still gets its delegate's result", () =>
   runSlice(
     "task-agent-v2-delegates-restart",
