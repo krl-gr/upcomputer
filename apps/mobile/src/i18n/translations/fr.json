@@ -14857,9 +14857,22 @@
   "d6aea0c65ecc78f6": "Tous les statuts",
   "658e08b27c9e0eeb": "Dernière exécution",
   "a75b55f28234cb98": "Toute dernière exécution",
+  "b44f28432855bd3c": "Chargement des tags",
   "2a2714241a93ff0b": "Tous les tags",
   "b27e930ba50ceb72": "Afficher les archivés",
   "14322c8678eaea19": "Afficher",
+  "9d12ea7f913aeea7": "Les automatisations n'ont pas de filtres.",
+  "89d98dbc09a3a507": "Afficher moins de projets",
+  "614776c991fe2e0b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Afficher ", ["count"], " projet de plus"],
+        "other": ["Afficher ", ["count"], " projets de plus"]
+      }
+    ]
+  ],
   "b35f3e01cce70c76": "Réinitialiser",
   "25ed1e2724eee94f": ["Impossible de restaurer la v", ["version"]],
   "c84627a459326c6c": "Impossible d'archiver l'artefact",
@@ -15033,7 +15046,6 @@
   "37f3f1d66901b377": "Crée une tâche",
   "b8280dcc9dac7ca8": "Titre",
   "71b21096ae0610c2": "Nouvelle automatisation",
-  "a384589a356e3bb4": "Vues",
   "cc4ffd30ba5a629e": "Les automatisations ne se sont pas chargées",
   "46c8ce703f36e3d1": "Aucune automatisation pour l'instant",
   "a50befd94a6ea93e": "Une automatisation crée une tâche pour les workers selon un calendrier.",

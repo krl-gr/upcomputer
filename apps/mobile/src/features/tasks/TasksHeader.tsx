@@ -6,7 +6,6 @@ import { Platform } from "react-native";
 import { AppText as Text } from "../../components/ui/AppText";
 import { Toolbar } from "../../components/ui/Toolbar";
 import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
-import { useControlTheme } from "../../components/ui/useControlTheme";
 import { BotChatTabActionsContext } from "../bots/chat/botChatPanelContext";
 import { TasksAppBar } from "./TasksAppBar";
 import { trackedPress } from "../observability/uiAnalytics";
@@ -63,7 +62,6 @@ export function TasksToolbar(props: {
 }) {
   const gt = useGT();
   const navigation = useNavigation();
-  const { colors } = useControlTheme();
   const title = useTasksHeaderTitle();
   const onCreate = trackedPress("button", props.createTrack, props.onCreate);
   const openFilters = () => navigation.navigate("TaskFilters");
@@ -106,17 +104,7 @@ export function TasksToolbar(props: {
         identifier="tasks-filters"
         accessibilityLabel={filtersLabel}
         icon="up.sliders"
-        badge={
-          filterCount > 0
-            ? {
-                value: filterCount,
-                style: {
-                  color: colors["--color-primary-foreground"],
-                  backgroundColor: colors["--color-primary"],
-                },
-              }
-            : undefined
-        }
+        badge={filterCount > 0 ? { value: filterCount } : undefined}
         onPress={openFilters}
       />
       <Toolbar.Button

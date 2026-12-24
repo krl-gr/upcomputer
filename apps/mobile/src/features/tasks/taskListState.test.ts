@@ -12,6 +12,7 @@ import {
   chooseTasksEnvironment,
   collapsedTaskStatuses,
   DEFAULT_WORKER_TASK_FILTERS,
+  projectsForFilter,
   taskListCountsInput,
   taskListEmptyState,
   taskListPageInput,
@@ -19,6 +20,7 @@ import {
   tasksEnvironments,
   taskStatusChoices,
   toggledTag,
+  workerFiltersFor,
   workerStatusOptions,
   workerTagOptions,
 } from "./taskListState";
@@ -102,6 +104,31 @@ describe("worker task filters", () => {
     ]);
     expect(toggledTag(["bug"], "web")).toEqual(["bug", "web"]);
     expect(toggledTag(["bug", "web"], "bug")).toEqual(["web"]);
+  });
+});
+
+describe("project filter", () => {
+  const projects = [
+    { id: "shop", title: "Shop" },
+    { id: "blog", title: "Blog" },
+    { id: "archive", title: "Archive" },
+  ];
+  const titles = (known: string[], chosen: string | null) => {
+    const { withTasks, others } = projectsForFilter(projects, known, chosen);
+    return [withTasks, others].map((group) => group.map((project) => project.title));
+  };
+
+  it("puts projects with tasks first, and never folds the chosen one away", () => {
+    expect(titles(["shop"], null)).toEqual([["Shop"], ["Archive", "Blog"]]);
+    expect(titles(["shop"], "blog")).toEqual([["Blog", "Shop"], ["Archive"]]);
+    expect(titles(["shop"], "another-computers")).toEqual([["Shop"], ["Archive", "Blog"]]);
+  });
+
+  it("leaves another computer's project out of this one's filters and count", () => {
+    const saved = { ...filters, projectId: "films", status: "Done" };
+    expect(workerFiltersFor(saved, projects)).toEqual({ ...saved, projectId: null });
+    expect(appliedWorkerTaskFilterCount(workerFiltersFor(saved, projects))).toBe(1);
+    expect(workerFiltersFor({ ...saved, projectId: "shop" }, projects).projectId).toBe("shop");
   });
 });
 

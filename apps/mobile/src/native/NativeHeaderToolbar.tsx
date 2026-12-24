@@ -291,7 +291,7 @@ function NativeHeaderToolbarRoot(props: {
 function NativeHeaderToolbarButton(_props: {
   readonly accessibilityLabel?: string;
   readonly axisBehavior?: NativeStackHeaderAxisBehavior;
-  /** A count on the button's corner, from iOS 26. */
+  /** A count on the corner of a button with an image icon; its style is the app's own. */
   readonly badge?: NativeStackHeaderBadge;
   readonly disabled?: boolean;
   readonly icon?: string | Extract<NativeStackHeaderIcon, { type: "image" }>;

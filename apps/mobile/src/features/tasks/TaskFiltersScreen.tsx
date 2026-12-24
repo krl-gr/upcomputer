@@ -1,6 +1,6 @@
 import { useNavigation } from "@react-navigation/native";
 import { CURRENT_TASK_WORKFLOW_VERSION } from "@t3tools/tasks-contracts/v1";
-import { useGT, useMessages } from "gt-react-native";
+import { part, plural, useGT, useMessages } from "gt-react-native";
 import { useState, type ReactNode } from "react";
 import { Platform, Pressable, View } from "react-native";
 import Animated, { FadeIn, LayoutAnimationConfig, LinearTransition } from "react-native-reanimated";
@@ -35,7 +35,14 @@ import {
   type WorkerTaskFilters,
 } from "./taskListState";
 import { TASKS_VIEWS } from "./TasksHeader";
-import { updateTasksPreferences, useTasksPreferences } from "./tasksPreferences";
+import {
+  chooseTasksView,
+  chooseWorkerFilters,
+  resetWorkerFilters,
+  toggleFilterSection,
+  updateTasksPreferences,
+  useTasksPreferences,
+} from "./tasksPreferences";
 import { useTasksAccess } from "./tasksRpc";
 import { useTaskList, useTaskListSettings } from "./useTasks";
 import { useTasksEnvironment } from "./useTasksEnvironment";
@@ -68,8 +75,6 @@ export function TaskFiltersScreen() {
   const allProjects = useProjects();
   const projects = allProjects.filter((project) => project.environmentId === environmentId);
   const filters = workerFiltersFor(workerFilters, projects);
-  const set = (patch: Partial<WorkerTaskFilters>) =>
-    updateTasksPreferences({ workerFilters: { ...filters, ...patch } });
 
   // The choices follow the project and Show only, so a status or a tag never hides the others.
   const choicesOf: WorkerTaskFilters = {
@@ -92,20 +97,24 @@ export function TaskFiltersScreen() {
     filters.status,
   );
   const tags = workerTagOptions(list.page?.page?.tasks ?? [], filters.tags);
-  const loadingTags = connected && list.page?.page === undefined && !list.page?.error;
+  const loadingTags =
+    connected &&
+    access?.availability !== "unavailable" &&
+    list.page?.page === undefined &&
+    !list.page?.error;
 
-  // Kept while the rows are on screen: a choice never moves the row under the finger.
-  const [order, setOrder] = useState({ known: projectsWithTasks, chosen: filters.projectId });
+  // Kept while the rows are on screen: a choice never moves the row under the finger. The saved
+  // project rather than this computer's, so it also comes first on the computer it belongs to.
+  const [order, setOrder] = useState({
+    known: projectsWithTasks,
+    chosen: workerFilters.projectId,
+  });
   const { withTasks, others } = projectsForFilter(projects, order.known, order.chosen);
   const isOpen = (id: FilterSectionId) => openFilterSections.includes(id);
   const toggle = (id: FilterSectionId) => {
     // Folding or unfolding redraws the rows anyway, and a chosen project never folds away.
-    setOrder({ known: projectsWithTasks, chosen: filters.projectId });
-    updateTasksPreferences({
-      openFilterSections: isOpen(id)
-        ? openFilterSections.filter((open) => open !== id)
-        : [...openFilterSections, id],
-    });
+    setOrder({ known: projectsWithTasks, chosen: workerFilters.projectId });
+    toggleFilterSection(id);
   };
   const section = (id: FilterSectionId) => ({ open: isOpen(id), onToggle: () => toggle(id) });
   // Projects the list has shown no tasks of fold away, once there are others to put first.
@@ -121,7 +130,6 @@ export function TaskFiltersScreen() {
     return option === undefined ? null : messages(option.label);
   };
   const canReset = inTasks && appliedWorkerTaskFilterCount(filters) > 0;
-  const reset = () => updateTasksPreferences({ workerFilters: DEFAULT_WORKER_TASK_FILTERS });
 
   return (
     <SettingsScreen
@@ -129,9 +137,9 @@ export function TaskFiltersScreen() {
       onClose={() => navigation.goBack()}
       trailing={
         Platform.OS === "ios" ? (
-          <Toolbar.Button label={gt`Reset`} disabled={!canReset} onPress={reset} />
+          <Toolbar.Button label={gt`Reset`} disabled={!canReset} onPress={resetWorkerFilters} />
         ) : (
-          <Button label={gt`Reset`} tone="text" disabled={!canReset} onPress={reset} />
+          <Button label={gt`Reset`} tone="text" disabled={!canReset} onPress={resetWorkerFilters} />
         )
       }
     >
@@ -150,12 +158,7 @@ export function TaskFiltersScreen() {
             label: messages(entry.title),
           }))}
           selected={view}
-          onSelect={(next) => {
-            if (next === view) return;
-            // Another list, not a filter: go to it.
-            updateTasksPreferences({ view: next });
-            navigation.goBack();
-          }}
+          onSelect={(next) => chooseTasksView(next, () => navigation.goBack())}
           className="pb-1"
         />
         <LayoutAnimationConfig skipEntering>
@@ -183,7 +186,7 @@ export function TaskFiltersScreen() {
                           />
                         }
                         selected={filters.projectId === null}
-                        onPress={() => set({ projectId: null })}
+                        onPress={() => chooseWorkerFilters({ projectId: null })}
                       />
                       {shownProjects.map((project) => (
                         <ListChoiceRow
@@ -198,7 +201,7 @@ export function TaskFiltersScreen() {
                             />
                           }
                           selected={filters.projectId === project.id}
-                          onPress={() => set({ projectId: project.id })}
+                          onPress={() => chooseWorkerFilters({ projectId: project.id })}
                         />
                       ))}
                       {foldsOthers ? (
@@ -222,14 +225,14 @@ export function TaskFiltersScreen() {
                       off
                       label={gt`All statuses`}
                       selected={filters.status === null}
-                      onPress={() => set({ status: null })}
+                      onPress={() => chooseWorkerFilters({ status: null })}
                     />
                     {statuses.map((status) => (
                       <Choice
                         key={status}
                         label={status}
                         selected={filters.status === status}
-                        onPress={() => set({ status })}
+                        onPress={() => chooseWorkerFilters({ status })}
                       />
                     ))}
                   </Choices>
@@ -245,14 +248,14 @@ export function TaskFiltersScreen() {
                       off
                       label={gt`Any last run`}
                       selected={filters.lastRun === null}
-                      onPress={() => set({ lastRun: null })}
+                      onPress={() => chooseWorkerFilters({ lastRun: null })}
                     />
                     {LAST_RUN_OPTIONS.map((option) => (
                       <Choice
                         key={option.value}
                         label={messages(option.label)}
                         selected={filters.lastRun === option.value}
-                        onPress={() => set({ lastRun: option.value })}
+                        onPress={() => chooseWorkerFilters({ lastRun: option.value })}
                       />
                     ))}
                   </Choices>
@@ -268,7 +271,7 @@ export function TaskFiltersScreen() {
                       off
                       label={gt`All tags`}
                       selected={filters.tags.length === 0}
-                      onPress={() => set({ tags: [] })}
+                      onPress={() => chooseWorkerFilters({ tags: [] })}
                     />
                     {tags.map((tag) => (
                       <Choice
@@ -276,7 +279,7 @@ export function TaskFiltersScreen() {
                         several
                         label={tag}
                         selected={filters.tags.includes(tag)}
-                        onPress={() => set({ tags: toggledTag(filters.tags, tag) })}
+                        onPress={() => chooseWorkerFilters({ tags: toggledTag(filters.tags, tag) })}
                       />
                     ))}
                     {loadingTags ? (
@@ -305,7 +308,7 @@ export function TaskFiltersScreen() {
                         off={option.value === "active"}
                         label={messages(option.label)}
                         selected={filters.archive === option.value}
-                        onPress={() => set({ archive: option.value })}
+                        onPress={() => chooseWorkerFilters({ archive: option.value })}
                       />
                     ))}
                   </Choices>
@@ -407,6 +410,7 @@ function MoreRow(props: {
   readonly onPress: () => void;
 }) {
   const gt = useGT();
+  const { count } = props;
   return (
     <RowPressable
       accessibilityRole="button"
@@ -423,7 +427,9 @@ function MoreRow(props: {
           />
         </View>
         <Text className="min-w-0 flex-1 text-base text-foreground-muted">
-          {props.open ? gt`Show fewer projects` : gt`Show ${{ count: props.count }} more projects`}
+          {props.open
+            ? gt`Show fewer projects`
+            : gt`${plural({ count }, { one: part`Show ${{ count }} more project`, other: part`Show ${{ count }} more projects` })}`}
         </Text>
       </View>
     </RowPressable>

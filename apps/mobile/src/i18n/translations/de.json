@@ -14857,9 +14857,22 @@
   "d6aea0c65ecc78f6": "Alle Status",
   "658e08b27c9e0eeb": "Letzte Ausführung",
   "a75b55f28234cb98": "Beliebiger letzter Lauf",
+  "b44f28432855bd3c": "Tags werden geladen",
   "2a2714241a93ff0b": "Alle Tags",
   "b27e930ba50ceb72": "Archivierte anzeigen",
   "14322c8678eaea19": "Anzeigen",
+  "9d12ea7f913aeea7": "Automatisierungen haben keine Filter.",
+  "89d98dbc09a3a507": "Weniger Projekte anzeigen",
+  "614776c991fe2e0b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " weiteres Projekt anzeigen"],
+        "other": [["count"], " weitere Projekte anzeigen"]
+      }
+    ]
+  ],
   "b35f3e01cce70c76": "Zurücksetzen",
   "25ed1e2724eee94f": ["v", ["version"], " konnte nicht wiederhergestellt werden"],
   "c84627a459326c6c": "Das Artefakt konnte nicht archiviert werden",
@@ -15033,7 +15046,6 @@
   "37f3f1d66901b377": "Erstellt eine Aufgabe",
   "b8280dcc9dac7ca8": "Titel",
   "71b21096ae0610c2": "Neue Automatisierung",
-  "a384589a356e3bb4": "Ansichten",
   "cc4ffd30ba5a629e": "Automatisierungen wurden nicht geladen",
   "46c8ce703f36e3d1": "Noch keine Automatisierungen",
   "a50befd94a6ea93e": "Eine Automatisierung erstellt nach Zeitplan eine Aufgabe für Worker.",

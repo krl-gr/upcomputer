@@ -118,6 +118,30 @@ export function updateTasksPreferences(patch: Partial<TasksPreferences>) {
   void SecureStore.setItemAsync(STORAGE_KEY, JSON.stringify(current)).catch(() => undefined);
 }
 
+/** Changes some of the filters. Another computer's project stays its filter unless one is chosen. */
+export function chooseWorkerFilters(patch: Partial<WorkerTaskFilters>) {
+  updateTasksPreferences({ workerFilters: { ...read().workerFilters, ...patch } });
+}
+
+export function resetWorkerFilters() {
+  updateTasksPreferences({ workerFilters: DEFAULT_WORKER_TASK_FILTERS });
+}
+
+/** Folds or unfolds a section of the filters screen. */
+export function toggleFilterSection(id: string) {
+  const open = read().openFilterSections;
+  updateTasksPreferences({
+    openFilterSections: open.includes(id) ? open.filter((other) => other !== id) : [...open, id],
+  });
+}
+
+/** Shows the other list, for which the filters screen closes: it is no filter of this one. */
+export function chooseTasksView(view: TasksView, closeFilters: () => void) {
+  if (view === read().view) return;
+  updateTasksPreferences({ view });
+  closeFilters();
+}
+
 export function useTasksPreferences(): TasksPreferences {
   return useSyncExternalStore(subscribe, read, read);
 }

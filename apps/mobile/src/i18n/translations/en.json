@@ -14571,9 +14571,22 @@
   "d6aea0c65ecc78f6": "All statuses",
   "658e08b27c9e0eeb": "Last run",
   "a75b55f28234cb98": "Any last run",
+  "b44f28432855bd3c": "Loading tags",
   "2a2714241a93ff0b": "All tags",
   "b27e930ba50ceb72": "Show archived",
   "14322c8678eaea19": "Show",
+  "9d12ea7f913aeea7": "Automations have no filters.",
+  "89d98dbc09a3a507": "Show fewer projects",
+  "614776c991fe2e0b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Show ", ["count"], " more project"],
+        "other": ["Show ", ["count"], " more projects"]
+      }
+    ]
+  ],
   "b35f3e01cce70c76": "Reset",
   "25ed1e2724eee94f": ["Couldn't restore v", ["version"]],
   "c84627a459326c6c": "Couldn't archive the artifact",
@@ -14747,7 +14760,6 @@
   "37f3f1d66901b377": "Creates a task",
   "b8280dcc9dac7ca8": "Title",
   "71b21096ae0610c2": "New automation",
-  "a384589a356e3bb4": "Views",
   "cc4ffd30ba5a629e": "Automations didn't load",
   "46c8ce703f36e3d1": "No automations yet",
   "a50befd94a6ea93e": "An automation creates a task for workers on a schedule.",

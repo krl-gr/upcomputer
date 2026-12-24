@@ -58,12 +58,10 @@ export interface WorkspaceAppBarProps {
     readonly customized: boolean;
     /** Sliders, as iOS's view and filter menus, tint when customized instead of filling. */
     readonly icon?: "filter" | "sliders";
-    /** A count on the button's corner. */
-    readonly count?: number;
   } & (
     | { readonly actions: MenuAction[]; readonly onSelect: (id: string) => void }
-    // Opens a screen of filters instead of a menu, as Tasks does.
-    | { readonly onPress: () => void }
+    // Opens a screen of filters instead of a menu, as Tasks does; `count` of them are on.
+    | { readonly onPress: () => void; readonly count: number }
   );
 }
 
@@ -178,36 +176,34 @@ function WorkspaceAppBarView(props: WorkspaceAppBarProps) {
   const sliders = filter?.icon === "sliders";
   const { height, paddingTop, paddingBottom } = useToolbarLayout();
   const filterButton = (open: () => void) =>
-    !filter ? null : (
-      <View>
-        {searching ? (
-          <AndroidHeaderIconButton
-            accessibilityLabel={filter.accessibilityLabel}
-            icon={
-              sliders
-                ? "up.sliders"
-                : filter.customized
-                  ? "line.3.horizontal.decrease.circle.fill"
-                  : "line.3.horizontal.decrease.circle"
-            }
-            tinted={sliders && filter.customized}
-            onPress={open}
-          />
-        ) : (
-          // The bar draws the icon; this takes the touch so the menu can anchor to the slot.
-          <Pressable
-            accessibilityLabel={filter.accessibilityLabel}
-            accessibilityRole="button"
-            android_ripple={{ borderless: true, radius: 20 }}
-            onPress={open}
-            style={{ width: ACTION_SIZE, height: ACTION_SIZE }}
-          />
-        )}
-        <CountBadge count={filter.count ?? 0} />
-      </View>
+    !filter ? null : searching ? (
+      <AndroidHeaderIconButton
+        accessibilityLabel={filter.accessibilityLabel}
+        icon={
+          sliders
+            ? "up.sliders"
+            : filter.customized
+              ? "line.3.horizontal.decrease.circle.fill"
+              : "line.3.horizontal.decrease.circle"
+        }
+        tinted={sliders && filter.customized}
+        onPress={open}
+      />
+    ) : (
+      // The bar draws the icon; this takes the touch so the menu can anchor to the slot.
+      <Pressable
+        accessibilityLabel={filter.accessibilityLabel}
+        accessibilityRole="button"
+        android_ripple={{ borderless: true, radius: 20 }}
+        onPress={open}
+        style={{ width: ACTION_SIZE, height: ACTION_SIZE }}
+      />
     );
   const filterMenu = !filter ? null : "onPress" in filter ? (
-    filterButton(filter.onPress)
+    <View>
+      {filterButton(filter.onPress)}
+      <CountBadge count={filter.count} />
+    </View>
   ) : (
     <AndroidAnchoredMenu
       actions={filter.actions}
