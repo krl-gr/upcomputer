@@ -1,3 +1,4 @@
+import type { TaskAgentRun } from "@t3tools/tasks-contracts/v1";
 import { taskRunState, type TaskRunKind } from "@t3tools/tasks-client/taskRunStatus";
 import { msg } from "gt-react";
 
@@ -24,13 +25,14 @@ const PRESENTATION: Record<TaskRunKind, TaskRunPresentation> = {
   completed: { label: msg("Completed"), className: "text-emerald-600 dark:text-emerald-300/90" },
 };
 
-/** `taskStatus`: the run's task's, only where the run is its task's latest (see `taskRunState`). */
+/** For `taskStatus` and `waitingFor`, see `taskRunState`. */
 export function taskRunPresentation(
   runStatus: string | undefined,
   hasPendingApproval: boolean,
   taskStatus?: string,
+  waitingFor?: TaskAgentRun["remoteWaitingFor"],
 ): TaskRunPresentation | null {
-  const state = taskRunState(runStatus, hasPendingApproval, taskStatus);
+  const state = taskRunState(runStatus, hasPendingApproval, taskStatus, waitingFor);
   if (state === null) return null;
   return state.kind === "other"
     ? { label: state.label, className: "text-muted-foreground dark:text-white/64" }

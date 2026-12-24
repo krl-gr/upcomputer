@@ -2,6 +2,7 @@
 import { useMemo } from "react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { TaskAgentRun } from "@t3tools/tasks-contracts/v1";
 import { useGT, useMessages } from "gt-react";
 
 import { formatRelativeTimeLabel } from "../../../../apps/web/src/timestampFormat.ts";
@@ -21,6 +22,10 @@ export interface TaskThreadLinkProps {
   readonly runStatus?: string;
   /** The run's task's status, only when the run is the task's latest: a blocked run then may await input. */
   readonly taskStatus?: string;
+  /** What the run waits for in its chat on a linked computer. */
+  readonly waitingFor?: TaskAgentRun["remoteWaitingFor"];
+  /** False while there is no chat to open yet. */
+  readonly canOpen?: boolean;
   readonly timestamp?: string;
   /** Reads the title of a thread the shell leaves out. One read per link, so single links only. */
   readonly loadOmitted?: boolean;
@@ -44,11 +49,12 @@ export function TaskThreadLink(props: TaskThreadLinkProps) {
   );
   const thread = useOmittedThreadShell(threadRef, props.loadOmitted === true);
   const unavailable = thread?.deletedAt != null;
-  const available = !unavailable;
+  const available = !unavailable && props.canOpen !== false;
   const runStatusPresentation = taskRunPresentation(
     props.runStatus,
     thread?.hasPendingApprovals ?? false,
     props.taskStatus,
+    props.waitingFor,
   );
   const timestamp = props.timestamp ?? thread?.updatedAt ?? thread?.createdAt;
   const timeLabel = timestamp ? formatRelativeTimeLabel(timestamp) : null;
@@ -64,7 +70,9 @@ export function TaskThreadLink(props: TaskThreadLinkProps) {
         props.detail ? "items-start py-1" : "h-8 items-center",
         available
           ? "cursor-pointer hover:bg-accent hover:text-foreground dark:hover:text-white/92"
-          : "cursor-wait opacity-70",
+          : unavailable
+            ? "cursor-wait opacity-70"
+            : "cursor-default",
       )}
       onClick={() => available && props.onOpen(props.environmentId, props.threadId)}
     >

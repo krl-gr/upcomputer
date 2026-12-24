@@ -8,6 +8,7 @@ export const TASK_RUNS_PAGE_SIZE = 100;
 /**
  * A task's worker runs, newest first: `pages` pages after `after`, or from the newest.
  * `status` is a run-count status, as a click on a task's run count picks it; null is all runs.
+ * `newest` is the task's newest run whatever `status` is; undefined for pages after the first.
  * Paging stops early once `isCurrent` says a newer request replaced this one.
  */
 export async function fetchTaskRuns(
@@ -19,7 +20,11 @@ export async function fetchTaskRuns(
     readonly pages: number;
     readonly isCurrent?: () => boolean;
   },
-): Promise<{ readonly runs: TaskAgentRun[]; readonly hasMore: boolean }> {
+): Promise<{
+  readonly runs: TaskAgentRun[];
+  readonly hasMore: boolean;
+  readonly newest: TaskAgentRun | null | undefined;
+}> {
   const runs: TaskAgentRun[] = [];
   let cursor = input.after ? { startedAt: input.after.startedAt, id: input.after.id } : undefined;
   let hasMore = false;
@@ -37,7 +42,12 @@ export async function fetchTaskRuns(
     if (!hasMore || !tail) break;
     cursor = { startedAt: tail.startedAt, id: tail.id };
   }
-  return { runs, hasMore };
+  if (input.after) return { runs, hasMore, newest: undefined };
+  const newestOfAll =
+    input.status === null
+      ? runs
+      : (await client.agents.searchRuns({ taskId: input.taskId, limit: 1 })).runs;
+  return { runs, hasMore, newest: newestOfAll[0] ?? null };
 }
 
 /** Loaded runs after a fetch: the next page appended, or a reload replacing them; one per id. */
