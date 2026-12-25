@@ -156,6 +156,25 @@ it.for([
   await vi.waitFor(() => expect(captured.events).toEqual([failed(reason)]));
 });
 
+it("the app sends neither event while the person's own server shares no usage data", async () => {
+  using _environment = installFakeEnvironment([], {
+    providers: [{ ...CODEX_PROVIDER, models: [], installed: false, status: "error" }],
+    usageDataOff: true,
+  });
+  using typing = captureEvents("app.first_message_typed");
+  using connect = vi.spyOn(composerAnalytics, "connect");
+  using reported = vi.spyOn(composerAnalytics, "sendFailed");
+  await using _app = await openDraft("opted-out");
+  await vi.waitFor(() =>
+    expect(connect).toHaveBeenLastCalledWith([ENVIRONMENT_ID], false, expect.any(Function)),
+  );
+  using captured = captureEvents("composer.send_failed");
+  await insertText("a");
+  await pressSend();
+  await vi.waitFor(() => expect(reported).toHaveBeenCalledWith(ENVIRONMENT_ID, "no_agent"));
+  expect([...typing.events, ...captured.events]).toEqual([]);
+});
+
 it("a message over the length limit reports too_long, and an empty box nothing", async () => {
   using _environment = installFakeEnvironment([]);
   using captured = captureEvents("composer.send_failed");
@@ -319,7 +338,7 @@ it("the hosted app, which has no server of its own, reports to the chat's server
     });
     // This page connects the reporter itself, not the earlier one.
     await vi.waitFor(() =>
-      expect(connect).toHaveBeenCalledWith([ENVIRONMENT_ID], expect.any(Function)),
+      expect(connect).toHaveBeenCalledWith([ENVIRONMENT_ID], true, expect.any(Function)),
     );
     await pressSend();
     await vi.waitFor(() => expect(captured.events).toEqual([failed("no_agent")]));

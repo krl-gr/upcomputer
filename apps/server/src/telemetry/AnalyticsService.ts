@@ -69,7 +69,10 @@ export interface RecordOptions {
   /** A fixed id makes PostHog keep one copy of an event sent more than once. */
   readonly uuid?: string;
   readonly anonymous?: boolean;
-  /** How long ago a client saw the event. Dropped when that was before this server had consent. */
+  /**
+   * How long ago a client saw the event, which dates it. Dropped when that was before this server
+   * had consent.
+   */
   readonly ageMs?: number;
 }
 
@@ -642,11 +645,13 @@ export const make = Effect.gen(function* () {
 
   const startedAtMs = yield* Clock.currentTimeMillis;
   // An earlier run may have been opted out, so consent is known only from this start on.
-  let consentSinceMs = startedAtMs;
+  // Monotonic: a change of the computer's clock must not move an event across an opt-in.
+  const monotonicMs = Effect.map(Clock.monotonicTimeNanos, (nanos) => Number(nanos) / 1_000_000);
+  let consentSinceMs = yield* monotonicMs;
   const predatesConsent = ({ ageMs }: Pick<RecordOptions, "ageMs"> = {}) =>
     ageMs === undefined
       ? Effect.succeed(false)
-      : Effect.map(Clock.currentTimeMillis, (now) => now - ageMs < consentSinceMs);
+      : Effect.map(monotonicMs, (now) => now - ageMs < consentSinceMs);
   const enabled =
     environmentAllowsAtStartup && policyAllows && !userOptedOut && distinctId !== null;
   const { quietUntilMs, markerError, uncleanExit } = enabled
@@ -670,7 +675,14 @@ export const make = Effect.gen(function* () {
       const projected = projectWithoutFull(event, given);
       if (projected === undefined) return false;
       const properties = given === undefined ? undefined : projected.properties;
-      const options = projected.omitInstallId ? { ...givenOptions, anonymous: true } : givenOptions;
+      const datedOptions =
+        givenOptions?.ageMs === undefined
+          ? givenOptions
+          : {
+              ...givenOptions,
+              capturedAtMs: (yield* Clock.currentTimeMillis) - givenOptions.ageMs,
+            };
+      const options = projected.omitInstallId ? { ...datedOptions, anonymous: true } : datedOptions;
 
       // Catch Node UUID defects too; best-effort telemetry drops events without UUIDs.
       const uuid =
@@ -794,7 +806,9 @@ export const make = Effect.gen(function* () {
     "AnalyticsService.recordMilestone",
   )(function* (event, properties, options) {
     if (!enabled || userOptedOut || (yield* predatesConsent(options))) return;
-    if (yield* claimMarker(path.join(milestonesDir, event))) yield* record(event, properties);
+    if (yield* claimMarker(path.join(milestonesDir, event))) {
+      yield* record(event, properties, options);
+    }
   });
 
   const startupContext = Option.getOrUndefined(telemetryConfig.desktopStartup);
@@ -846,7 +860,7 @@ export const make = Effect.gen(function* () {
     "AnalyticsService.setUserEnabled",
   )(function* (on) {
     yield* TelemetryOptOut.save(!on).pipe(Effect.provideContext(identityContext));
-    const now = yield* Clock.currentTimeMillis;
+    const now = yield* monotonicMs;
     if (on && userOptedOut) consentSinceMs = now;
     userOptedOut = !on;
     if (!on) {
@@ -918,16 +932,22 @@ export const make = Effect.gen(function* () {
   });
 });
 
-/** Records a client's UI event. First typing goes through its once-per-install marker. */
+/**
+ * Records a client's UI event. First typing goes through its once-per-install marker, so it and
+ * failed sends count only from someone who may send messages: a read-only visitor can type too.
+ */
 export const recordClientEvent = (
   analytics: Pick<AnalyticsService["Service"], "record" | "recordMilestone">,
   input: ClientTelemetryEvent,
   originProps: Readonly<Record<string, unknown>>,
+  maySendMessages: boolean,
 ): Effect.Effect<unknown> => {
   if (input.event === "app.first_message_typed") {
+    if (!maySendMessages) return Effect.void;
     return analytics.recordMilestone(input.event, originProps, { ageMs: input.ageMs });
   }
   if (input.event === "composer.send_failed") {
+    if (!maySendMessages) return Effect.void;
     const { event, ageMs, ...properties } = input;
     return analytics.record(event, { ...originProps, ...properties }, { ageMs });
   }

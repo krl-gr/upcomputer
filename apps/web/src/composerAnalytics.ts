@@ -1,5 +1,8 @@
 import { EnvironmentRpcUnavailableError, isLostTransportCause } from "@t3tools/client-runtime/rpc";
-import type { AtomCommandResult } from "@t3tools/client-runtime/state/runtime";
+import {
+  type AtomCommandResult,
+  isAtomCommandOutcomeUnknown,
+} from "@t3tools/client-runtime/state/runtime";
 import { EnvironmentAuthorizationError } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { OrchestrationDispatchCommandError } from "@t3tools/contracts/orchestrationDispatch";
@@ -13,6 +16,7 @@ import type {
   ServerProvider,
 } from "@t3tools/contracts/server";
 import * as Cause from "effect/Cause";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Schema from "effect/Schema";
 
 import { composerDraftContentChanged } from "./components/chat/composerSend.logic";
@@ -50,8 +54,9 @@ const isServerRefusal = Schema.is(
 /** The category of a failed send, from the error's type only: its text can name files and people. */
 export function sendErrorReason(cause: Cause.Cause<unknown>): ComposerSendFailureReason {
   if (isLostTransportCause(cause)) return "not_connected";
+  if (isAtomCommandOutcomeUnknown(AsyncResult.failure(cause))) return "unconfirmed";
   const error = Cause.squash(cause);
-  if (isUnavailable(error)) return error.outcomeUnknown ? "unconfirmed" : "not_connected";
+  if (isUnavailable(error)) return "not_connected";
   if (isAuthorizationError(error)) return "not_allowed";
   return isServerRefusal(error) ? "rejected" : "other";
 }
@@ -90,30 +95,46 @@ const REPEAT_WINDOW_MS = 1_000;
 // Presses without a connection wait for it; the oldest are dropped past this.
 const MAX_HELD_EVENTS = 20;
 
+interface Moment {
+  readonly wall: number;
+  readonly monotonic: number;
+}
+const readClocks = (): Moment => ({ wall: Date.now(), monotonic: performance.now() });
+
 /**
  * Reports typing and failed sends to the composer's own environment. Unlike clicks, events are
  * held in memory while it is disconnected: a lost connection is one of the failures to count.
+ * They are also held until this person's own server says whether it shares usage data, and dropped
+ * when it does not, whichever server the chat is on.
  */
-export function createComposerAnalytics(now: () => number = Date.now) {
+export function createComposerAnalytics(now: () => Moment = readClocks) {
+  // The wall clock can be changed and the monotonic one can stop during sleep. The larger age is
+  // the safe one: an event looks older, never younger than an opt-in.
+  const ageOf = (at: Moment) => {
+    const { wall, monotonic } = now();
+    return Math.ceil(Math.max(0, wall - at.wall, monotonic - at.monotonic));
+  };
   const typedIn = new Set<EnvironmentId>();
-  let lastFailure: { readonly key: string; readonly at: number } | null = null;
+  let lastFailure: { readonly key: string; readonly at: Moment } | null = null;
   let held: Array<{
     readonly environmentId: EnvironmentId;
     readonly event: HeldEvent;
-    readonly at: number;
+    readonly at: Moment;
   }> = [];
   let connectedIds: ReadonlyArray<EnvironmentId> = [];
   let send: SendEvent | null = null;
+  let usageDataAllowed: boolean | null = null;
 
-  const hold = (environmentId: EnvironmentId, event: HeldEvent, at: number) => {
+  const hold = (environmentId: EnvironmentId, event: HeldEvent, at: Moment) => {
+    if (usageDataAllowed === false) return;
     held = [...held, { environmentId, event, at }].slice(-MAX_HELD_EVENTS);
   };
-  const report = (environmentId: EnvironmentId, event: HeldEvent, at: number) => {
-    if (send === null || !connectedIds.includes(environmentId)) {
+  const report = (environmentId: EnvironmentId, event: HeldEvent, at: Moment) => {
+    if (send === null || usageDataAllowed !== true || !connectedIds.includes(environmentId)) {
       hold(environmentId, event, at);
       return;
     }
-    void send(environmentId, { ...event, ageMs: Math.max(0, now() - at) }).then((result) => {
+    void send(environmentId, { ...event, ageMs: ageOf(at) }).then((result) => {
       // Any other failure may have reached the server, so sending again could count twice.
       if (result._tag === "Failure" && isUnavailable(Cause.squash(result.cause))) {
         hold(environmentId, event, at);
@@ -124,20 +145,28 @@ export function createComposerAnalytics(now: () => number = Date.now) {
   return {
     /** The server keeps the once-per-install mark; this only saves it a message per key press. */
     typed(environmentId: EnvironmentId) {
-      if (typedIn.has(environmentId)) return;
+      if (usageDataAllowed === false || typedIn.has(environmentId)) return;
       typedIn.add(environmentId);
       report(environmentId, { event: "app.first_message_typed" }, now());
     },
     sendFailed(environmentId: EnvironmentId, reason: ComposerSendFailureReason) {
       const at = now();
       const key = `${environmentId} ${reason}`;
-      const repeated = lastFailure?.key === key && at - lastFailure.at < REPEAT_WINDOW_MS;
+      const repeated = lastFailure?.key === key && ageOf(lastFailure.at) < REPEAT_WINDOW_MS;
       lastFailure = { key, at };
       if (!repeated) report(environmentId, { event: "composer.send_failed", reason }, at);
     },
-    connect(environmentIds: ReadonlyArray<EnvironmentId>, sender: SendEvent) {
+    /** `allowed` is the answer of this person's own server, null while it is not known. */
+    connect(
+      environmentIds: ReadonlyArray<EnvironmentId>,
+      allowed: boolean | null,
+      sender: SendEvent,
+    ) {
       connectedIds = environmentIds;
+      usageDataAllowed = allowed;
       send = sender;
+      // Typing after a later opt-in counts again.
+      if (allowed === false) typedIn.clear();
       const pending = held;
       held = [];
       for (const { environmentId, event, at } of pending) report(environmentId, event, at);

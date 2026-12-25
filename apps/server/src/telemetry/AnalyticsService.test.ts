@@ -568,6 +568,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
           analytics,
           { event: "app.first_message_typed", ageMs: 0 },
           originProps,
+          true,
         );
       const typedInTwoWindows = (analytics: AnalyticsService.AnalyticsService["Service"]) =>
         Effect.all(
@@ -600,7 +601,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
               { event: "app.first_message_typed", ageMs: 0 },
               { event: "composer.send_failed", reason: "no_agent", ageMs: 0 },
             ] as const,
-            (event) => AnalyticsService.recordClientEvent(analytics, event, {}),
+            (event) => AnalyticsService.recordClientEvent(analytics, event, {}, true),
             { discard: true },
           );
         const names = () =>
@@ -635,7 +636,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
             { event: "app.first_message_typed", ageMs },
             { event: "composer.send_failed", reason: "not_connected", ageMs },
           ] as const,
-          (event) => AnalyticsService.recordClientEvent(analytics, event, {}),
+          (event) => AnalyticsService.recordClientEvent(analytics, event, {}, true),
           { discard: true },
         );
       yield* runDesktopServer(baseDir, events, (analytics) =>
@@ -659,6 +660,67 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
         ["test.boundary", "app.first_message_typed", "composer.send_failed"],
       );
       assert.notProperty(held[2]!.properties, "ageMs");
+    }),
+  );
+
+  it.effect("dates a held event when it happened, also after the clock was set back", () =>
+    Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem;
+      const baseDir = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "t3-telemetry-held-dates-",
+      });
+      const events: Array<DesktopEvent> = [];
+      yield* TestClock.setTime(Date.UTC(2026, 0, 1, 12));
+      yield* runDesktopServer(baseDir, events, (analytics) =>
+        Effect.gen(function* () {
+          yield* TestClock.adjust("1 minute");
+          yield* TestClock.setTime(Date.UTC(2026, 0, 1, 11));
+          for (const event of [
+            { event: "app.first_message_typed", ageMs: 20_000 },
+            { event: "composer.send_failed", reason: "not_connected", ageMs: 5_000 },
+          ] as const) {
+            yield* AnalyticsService.recordClientEvent(analytics, event, {}, true);
+          }
+        }),
+      );
+      assert.deepEqual(
+        events
+          .filter((event) => /typed|send_failed/.test(event.event))
+          .map((event) => [event.event, event.timestamp]),
+        [
+          ["app.first_message_typed", "2026-01-01T10:59:40.000Z"],
+          ["composer.send_failed", "2026-01-01T10:59:55.000Z"],
+        ],
+      );
+    }),
+  );
+
+  it.effect("a visitor who may not send messages does not use up the first typing", () =>
+    Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem;
+      const baseDir = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "t3-telemetry-read-only-",
+      });
+      const events: Array<DesktopEvent> = [];
+      yield* runDesktopServer(baseDir, events, (analytics) =>
+        Effect.gen(function* () {
+          const typed = { event: "app.first_message_typed", ageMs: 0 } as const;
+          const failed = {
+            event: "composer.send_failed",
+            reason: "not_allowed",
+            ageMs: 0,
+          } as const;
+          yield* AnalyticsService.recordClientEvent(analytics, typed, { surface: "web" }, false);
+          yield* AnalyticsService.recordClientEvent(analytics, failed, { surface: "web" }, false);
+          yield* AnalyticsService.recordClientEvent(analytics, typed, { surface: "desktop" }, true);
+        }),
+      );
+      assert.deepEqual(
+        events
+          .filter((event) => /typed|send_failed/.test(event.event))
+          .map((event) => [event.event, event.properties.surface]),
+        [["app.first_message_typed", "desktop"]],
+      );
     }),
   );
 

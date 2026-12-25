@@ -58,6 +58,11 @@ relay traces stop at once, events waiting to be sent are dropped, and nothing an
 change. The choice is kept across restarts and updates. Turning it back on resumes with the same
 installation identifier.
 
+Each server has its own switch. If you also use chats on other servers, turning off the switch on
+your own server (the one your app or page belongs to) also stops two events for those chats: when
+you first type in a message box and when a message could not be sent. Other product events follow
+the switch of the server that sends them.
+
 You can also set `UPCOMPUTER_TELEMETRY_ENABLED=false` (or `T3CODE_TELEMETRY_ENABLED=false`) or
 `DO_NOT_TRACK=1` in the server's environment before starting it. `DO_NOT_TRACK=1` wins over a
 variable that turns telemetry on. The desktop app reads these from your shell profile (for

@@ -4540,7 +4540,12 @@ const layerWsRpc = (
               const where = originProps.surface === "mobile" ? "mobile" : "web";
               return errorTelemetry.reportError(where, report, originProps).pipe(Effect.as({}));
             }
-            return AnalyticsService.recordClientEvent(analytics, input, originProps).pipe(
+            return AnalyticsService.recordClientEvent(
+              analytics,
+              input,
+              originProps,
+              currentSession.scopes.includes(AuthOrchestrationOperateScope),
+            ).pipe(
               Effect.andThen(
                 input.event === "app.view.opened"
                   ? Ref.update(viewsOpened, (views) =>

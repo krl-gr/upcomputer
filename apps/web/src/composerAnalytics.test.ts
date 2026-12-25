@@ -60,6 +60,14 @@ describe("sendErrorReason", () => {
         commandId,
         commandType: "message.dispatch",
         message: PRIVATE,
+        cause: new Error(PRIVATE),
+      }),
+      // The server failed while taking the message, so it may have it.
+      new OrchestrationV2DispatchCommandError({
+        commandId,
+        commandType: "message.dispatch",
+        message: PRIVATE,
+        cause: Object.assign(new Error(PRIVATE), { name: "OrchestratorDispatchError" }),
       }),
       new OrchestrationV2ThreadLaunchError({
         commandId,
@@ -74,6 +82,7 @@ describe("sendErrorReason", () => {
       "unconfirmed",
       "not_allowed",
       "rejected",
+      "unconfirmed",
       "rejected",
       "rejected",
       "other",
@@ -148,11 +157,16 @@ it("only key presses and IME text are typing", () => {
 describe("createComposerAnalytics", () => {
   function setup() {
     const sent: Array<readonly [EnvironmentId, unknown]> = [];
-    const clock = { now: 0 };
-    const analytics = createComposerAnalytics(() => clock.now);
+    // `wallOffset` is what the computer's clock was changed by.
+    const clock = { now: 0, wallOffset: 0 };
+    const analytics = createComposerAnalytics(() => ({
+      wall: clock.now + clock.wallOffset,
+      monotonic: clock.now,
+    }));
     let unavailable = false;
+    let usageDataAllowed: boolean | null = true;
     const connect = (...ids: EnvironmentId[]) =>
-      analytics.connect(ids, async (environmentId, event) => {
+      analytics.connect(ids, usageDataAllowed, async (environmentId, event) => {
         if (unavailable) {
           return AsyncResult.failure(
             Cause.fail(new EnvironmentRpcUnavailableError({ environmentId, message: PRIVATE })),
@@ -168,6 +182,10 @@ describe("createComposerAnalytics", () => {
       sent,
       setUnavailable: (value: boolean) => {
         unavailable = value;
+      },
+      /** What this person's own server says, as of the next `connect`. */
+      setUsageDataAllowed: (value: boolean | null) => {
+        usageDataAllowed = value;
       },
     };
   }
@@ -209,6 +227,60 @@ describe("createComposerAnalytics", () => {
     clock.now += 1_000;
     analytics.sendFailed(HOME, "no_agent");
     expect(sent).toHaveLength(2);
+  });
+
+  it("counts a later press after the computer's clock was set back", () => {
+    const { analytics, clock, connect, sent } = setup();
+    connect(HOME);
+    analytics.sendFailed(HOME, "no_agent");
+    clock.now += 5_000;
+    clock.wallOffset = -3_600_000;
+    analytics.sendFailed(HOME, "no_agent");
+    expect(sent).toHaveLength(2);
+  });
+
+  it("dates a held event by whichever clock says it is older", () => {
+    const { analytics, clock, connect, sent } = setup();
+    analytics.typed(HOME);
+    clock.now = 5_000;
+    clock.wallOffset = -3_600_000;
+    connect(HOME);
+    analytics.connect([], true, async () => AsyncResult.success({}));
+    analytics.sendFailed(HOME, "not_connected");
+    // The clock moves ahead of the monotonic one, as it does over a sleep.
+    clock.wallOffset = -3_600_000 + 20_000;
+    connect(HOME);
+    expect(sent.map(([, event]) => (event as { ageMs: number }).ageMs)).toEqual([5_000, 20_000]);
+  });
+
+  it("sends nothing to any server while the person's own server shares no usage data", () => {
+    const { analytics, connect, sent, setUsageDataAllowed } = setup();
+    // Its answer is not known yet, though the chat's server is connected.
+    setUsageDataAllowed(null);
+    connect(LAPTOP);
+    analytics.typed(LAPTOP);
+    analytics.sendFailed(LAPTOP, "no_agent");
+    setUsageDataAllowed(false);
+    connect(HOME, LAPTOP);
+    analytics.typed(LAPTOP);
+    analytics.sendFailed(LAPTOP, "no_model");
+    // An opt-in brings back nothing from before it.
+    setUsageDataAllowed(true);
+    connect(HOME, LAPTOP);
+    expect(sent).toEqual([]);
+    analytics.typed(LAPTOP);
+    expect(sent).toEqual([[LAPTOP, { event: "app.first_message_typed", ageMs: 0 }]]);
+  });
+
+  it("sends what it held once the person's own server says it shares usage data", () => {
+    const { analytics, clock, connect, sent, setUsageDataAllowed } = setup();
+    setUsageDataAllowed(null);
+    connect(LAPTOP);
+    analytics.typed(LAPTOP);
+    clock.now = 2_000;
+    setUsageDataAllowed(true);
+    connect(HOME, LAPTOP);
+    expect(sent).toEqual([[LAPTOP, { event: "app.first_message_typed", ageMs: 2_000 }]]);
   });
 
   it("holds what happens without a connection for that environment, once, with its age", async () => {

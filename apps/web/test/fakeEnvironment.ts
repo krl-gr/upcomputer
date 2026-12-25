@@ -139,6 +139,7 @@ const makeServerConfig = (
       localTracingEnabled: false,
       otlpTracesEnabled: false,
       otlpMetricsEnabled: false,
+      telemetry: { effectiveTier: "minimal", configuredTier: "minimal" },
     },
     settings,
     threadSnapshotPagination: true,
@@ -638,6 +639,8 @@ export function installFakeEnvironment(
     readonly scratchWorkspaceRoot?: string;
     /** Server capabilities on top of the defaults. */
     readonly capabilities?: Partial<ServerConfig["environment"]["capabilities"]>;
+    /** The server's usage data switch is off. */
+    readonly usageDataOff?: boolean;
   },
 ): Disposable {
   threads = fixtures;
@@ -653,6 +656,14 @@ export function installFakeEnvironment(
       ...config.environment,
       capabilities: { ...config.environment.capabilities, ...options?.capabilities },
     },
+    ...(options?.usageDataOff
+      ? {
+          observability: {
+            ...config.observability,
+            telemetry: { effectiveTier: "off", configuredTier: "off" },
+          },
+        }
+      : {}),
     keybindings: options?.keybindings ?? DEFAULT_RESOLVED_KEYBINDINGS,
   };
   dispatched = [];
@@ -732,6 +743,8 @@ export async function rejectPendingCommand(message: string): Promise<void> {
         commandId: pending.command.commandId,
         commandType: pending.command.type,
         message,
+        // A refusal carries the server's reason; without one the outcome is unknown.
+        cause: new Error(message),
       }),
     ),
   );

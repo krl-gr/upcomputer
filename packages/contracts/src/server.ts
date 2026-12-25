@@ -2065,7 +2065,7 @@ export const ComposerSendFailureReason = Schema.Literals([
   "still_sending",
   /** No connection to the server, or it was lost before the server answered. */
   "not_connected",
-  /** The server did not answer in time over a live connection; it may have taken the message. */
+  /** The server did not answer in time, or failed while taking the message; it may have it. */
   "unconfirmed",
   /** An attachment or attached context cannot be sent. */
   "attachment",
@@ -2078,7 +2078,7 @@ export type ComposerSendFailureReason = typeof ComposerSendFailureReason.Type;
 
 /**
  * How long a client held an event before sending it. The server drops one from before the person
- * last turned analytics on, and does not record the age.
+ * last turned analytics on, and records the rest at the time they happened, without the age.
  */
 const ClientEventAgeMs = NonNegativeInt;
 
