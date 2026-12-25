@@ -1,0 +1,144 @@
+/* The chat on the bots page: the visitor asks in a bubble on the right, the bot answers in plain text on the left. */
+
+.bc-talk {
+  display: flex;
+  flex-direction: column;
+  /* Both sides write in the same type. */
+  font-size: clamp(20px, 2.1vw, 28px);
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+
+/* Narrower than the page, whichever of the two styles loads last. */
+.home-container.bc-talk {
+  max-width: calc(1000px + var(--gutter) * 2);
+}
+
+.bot-hero ~ .bc-talk {
+  padding-top: clamp(40px, 3vw, 48px);
+}
+
+.bc-q {
+  align-self: flex-end;
+  max-width: 94%;
+  padding: 16px 26px;
+  border-radius: 32px 32px 8px;
+  background: var(--btn-soft-bg);
+  font-size: inherit;
+  font-weight: 400;
+  line-height: 1.25;
+  text-wrap: pretty;
+}
+
+.bc-a {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 24px;
+  margin: 28px 0 72px;
+}
+
+.bc-a:last-child {
+  margin-bottom: 0;
+}
+
+.bc-a > .face {
+  width: 64px;
+  margin-top: -5px;
+}
+
+.bc-a > div > p {
+  text-wrap: pretty;
+}
+
+.bc-a > div > p + p {
+  margin-top: 0.8em;
+}
+
+.bc-a > div > p strong {
+  font-weight: 600;
+}
+
+/* A picture lies on the page, on the same two columns in every answer. */
+.bc-pic {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 24px;
+  font-size: 17px;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.bc-pic:not(:last-child) {
+  margin-bottom: 36px;
+}
+
+.bc-pic.is-one {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* A piece of the app's window, in the app's type. */
+.bc-app {
+  container-type: inline-size;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  font-size: 16px;
+  padding: 28px clamp(14px, 3vw, 28px);
+  border-radius: 24px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.bc-app .bk-you {
+  background: color-mix(in srgb, var(--fg) 7%, transparent);
+}
+
+/* Until it comes into view, a played picture stands at its first frame. */
+.is-live:not(.is-playing),
+.is-live:not(.is-playing) * {
+  animation-play-state: paused !important;
+}
+
+/* What the bot keeps has its color. */
+.bc-kept {
+  --kept: #1687fb;
+  padding: 22px 24px 24px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--kept) 11%, var(--bg));
+}
+
+.bc-facts li {
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+  text-wrap: pretty;
+}
+
+.bc-facts li:last-child {
+  padding-bottom: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  .bc-app {
+    background: #1c1c1a;
+  }
+
+  .bc-kept {
+    background: color-mix(in srgb, var(--kept) 18%, var(--bg));
+  }
+}
+
+@media (max-width: 760px) {
+  .bc-a {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-bottom: 52px;
+  }
+
+  .bc-pic.is-stacked {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The face now stands above the text, so its left edge does too. */
+  .bc-a > .face {
+    margin-left: -10px;
+  }
+}

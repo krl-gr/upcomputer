@@ -1,0 +1,41 @@
+---
+/** Two bots, each with its own list. */
+import Face from "../kit/Face.astro";
+import { BOTS } from "../kit/bots";
+
+const bots = [
+  {
+    bot: "inbox",
+    facts: ["Newsletters can wait until Friday.", "Mail from the accountant is always important.", "Keep replies under five lines."],
+  },
+  {
+    bot: "apartments",
+    facts: ["Two bedrooms, not on the ground floor.", "At most 40 minutes to work.", "A balcony is nice, but not a must."],
+  },
+] as const;
+---
+
+<div class="bc-pic is-stacked">
+  {bots.map(({ bot, facts }) => (
+    <div class:list={["bc-kept", bot]}>
+      <h3><Face bot={bot} size={44} />{BOTS[bot].name}</h3>
+      <ul class="bc-facts">{facts.map((fact) => <li>{fact}</li>)}</ul>
+    </div>
+  ))}
+</div>
+
+<style>
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: -4px 0 12px -6px;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .apartments {
+    --kept: #eab308;
+  }
+</style>

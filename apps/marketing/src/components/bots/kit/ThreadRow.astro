@@ -1,0 +1,37 @@
+---
+/** A thread as the app's sidebar lists it: the project's icon and its title. */
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<span class="row">
+  <img src="/demo/kite.webp" alt="" width="72" height="72" />
+  <span class="title">{title}</span>
+</span>
+
+<style>
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  img {
+    width: 1.3em;
+    height: 1.3em;
+    flex: none;
+    border-radius: 0.36em;
+  }
+
+  .title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+</style>

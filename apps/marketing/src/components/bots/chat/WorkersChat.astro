@@ -1,0 +1,43 @@
+---
+/** The page about workers. A worker has no face and no chat of its own to say hello in, so the bot tells about them. */
+import Answer from "./Answer.astro";
+import Handoff from "./Handoff.astro";
+import Loop from "./Loop.astro";
+import Topic from "./Topic.astro";
+import WorkerCards from "./WorkerCards.astro";
+---
+
+<Topic question="What is a worker?">
+  <Answer>
+    <p>When you work with threads in a regular app, you do the following: create a thread, pick the model and its effort, give the instructions and the task.</p>
+    <p>When you do many repeating tasks, for example create a design prototype, develop a task or write an article, you usually have preferences for each type of task: how you want to see the output and what to pay attention to. So that you don’t have to repeat the ritual every time, Up.computer has workers: a worker is a set of settings, the model and the instructions.</p>
+    <p>Workers are made to do tasks, that’s why they are called that. You can configure them by hand, there is a separate menu for that, but you don’t have to. You just tell me what needs to be done, and I suggest which workers to use for the task, and create a new one if none fits.</p>
+    <WorkerCards />
+  </Answer>
+
+  <h2 class="bc-q">How is it different from you?</h2>
+  <Answer>
+    <p>Workers and I are very similar: we both have a model configuration and instructions. But workers have no memory. It’s the same as calling a Claude Code agent directly, except that you don’t fill in its instructions by hand.</p>
+    <p>I’m here to delegate work to workers. I have memory, I keep the process consistent, and based on the rest of our chat I manage tasks more and more precisely every time.</p>
+    <p>Besides my memory, there is one more difference. Workers have a trigger field. In fact, it’s not me who triggers a worker, but Up.computer itself. I create the worker, I create the task, and creating the task triggers the worker.</p>
+    <p>So without the orchestrator (that’s me), a worker that hands over its work and changes the status of its task can trigger another worker. And that means a big process can run without constantly pulling the orchestrator in.</p>
+    <Loop />
+  </Answer>
+
+  <h2 class="bc-q">How do you give a task to a worker?</h2>
+  <Answer>
+    <p>You tell me what you need. I write the task and suggest a worker for it. Say yes, and it starts.</p>
+    <Handoff />
+    <p>Meanwhile we can keep talking. When the worker is done, its result comes back to our chat.</p>
+  </Answer>
+
+  <h2 class="bc-q">Where do I find my workers?</h2>
+  <Answer>
+    <p>You find them all on the Workers page. Its button is at the bottom of the sidebar, next to Settings. There you can change what a worker does, give it another model or pause it.</p>
+  </Answer>
+
+  <h2 class="bc-q">Can I see what they’re doing?</h2>
+  <Answer>
+    <p>Yes. Open Tasks in the sidebar, next to a chat or in the phone app. Every task shows its status and its result, and from there you can open the worker’s chat and write to it. A finished task waits in “To Verify” until you’ve checked it.</p>
+  </Answer>
+</Topic>

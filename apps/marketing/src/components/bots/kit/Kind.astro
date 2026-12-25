@@ -1,0 +1,66 @@
+---
+/** The word for bots or threads, always in the same look: a bot's tag has eyes, a thread's has lines of text. */
+interface Props {
+  is: "bot" | "thread";
+  text: string;
+}
+
+const { is, text } = Astro.props;
+---
+
+<span class:list={["kind", `is-${is}`]}>
+  <svg viewBox="0 0 16 16" aria-hidden="true">
+    {is === "bot" ? (
+      <><rect x="3.4" y="3.5" width="3.4" height="9" rx="1.7" /><rect x="9.2" y="3.5" width="3.4" height="9" rx="1.7" /></>
+    ) : (
+      <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h6.5" />
+    )}
+  </svg>
+  {text}
+</span>
+
+<style>
+  .kind {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    flex: none;
+    padding: 0 12px 0 9px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .kind svg {
+    width: 14px;
+    height: 14px;
+    flex: none;
+  }
+
+  .is-bot {
+    border-radius: 999px;
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+  }
+
+  .is-bot svg {
+    fill: currentColor;
+  }
+
+  .is-thread {
+    border-radius: 7px;
+    background: var(--bg);
+    color: var(--fg);
+    box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  }
+
+  .is-thread svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+</style>
