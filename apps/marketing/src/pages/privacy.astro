@@ -37,28 +37,42 @@ import { GITHUB_REPOSITORY_URL } from "../lib/site";
       </li>
       <li>
         <strong>Agent work:</strong> the provider and model, reasoning level, permission mode, how
-        each turn ended, a category of why it failed, durations, token counts, and how often agents
-        call each of the app’s own tools.
+        each turn ended, a category of why it failed, durations, token counts, how often agents
+        call each of the app’s own tools, and when they hand work to another agent. It also includes
+        how many of your own MCP servers failed to connect, never their names.
       </li>
       <li>
-        <strong>What you use:</strong> which screens you open, which buttons you click, and when you
-        first do things such as create a task, bot, or artifact. It also includes rough counts of
-        your tasks, workers, and bots. A button is reported by a fixed name from the app’s code,
+        <strong>Workers and schedules:</strong> how each worker run ended, what started it, and how
+        long it took, and whether automations, scheduled tasks, and webhooks ran.
+      </li>
+      <li>
+        <strong>What you use:</strong> which screens you open, how long a window stays open, which
+        buttons you click, which features you use, such as opening a terminal, forking a chat,
+        reviewing a pull request, or sharing a chat with a guest, and when you first do things such
+        as create a task, bot, or artifact. A button is reported by a fixed name from the app’s code,
         never by the text on screen.
       </li>
       <li>
-        <strong>Setup:</strong> which setup steps you reached, whether each agent is installed and
-        signed in, its version, and whether pairing a phone worked.
+        <strong>How much you have:</strong> the exact number of your chats and projects, and rough
+        counts of your tasks, workers, bots, automations, scheduled tasks, webhooks, and working
+        agents. It also includes whether remote access is on.
+      </li>
+      <li>
+        <strong>Setup:</strong> which setup steps you reached, how many chats you imported, whether
+        each agent is installed and signed in, its version, how many ChatGPT accounts you connected
+        in the app, and whether pairing a phone worked.
       </li>
       <li>
         <strong>Updates, crashes, and errors:</strong> whether an update was found, downloaded, and
-        installed, when the app crashes, and the kind of error, the name of the app file it came
-        from, and a fingerprint of the code path, never the error message.
+        installed, how long the app ran, when it crashes, and the kind of error, the name of the app
+        file it came from, and a fingerprint of the code path, never the error message.
       </li>
     </ul>
     <p>
       It also sends when you first type in a chat’s message box, never what you type, and, when a
-      message can’t be sent, a category of why.
+      message can’t be sent, a category of why. The{" "}
+      <a href={`${GITHUB_REPOSITORY_URL}/blob/main/docs/user/telemetry.md`} target="_blank" rel="noopener noreferrer">usage data guide</a>{" "}
+      describes each of these in more detail.
     </p>
     <p>
       Usage data never includes prompts, responses, file contents, file paths, credentials, or the
