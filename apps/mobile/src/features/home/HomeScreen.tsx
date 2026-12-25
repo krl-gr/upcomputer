@@ -1019,7 +1019,8 @@ export function HomeScreen(props: HomeScreenProps) {
       contentInsetAdjustmentBehavior="never"
       contentInset={Platform.OS === "ios" ? { top: contentTopInset } : undefined}
       contentContainerStyle={{
-        paddingTop: 8,
+        // Up.computer: Android has no content inset, so the room under the floating bar is padding.
+        paddingTop: 8 + (Platform.OS === "android" ? contentTopInset : 0),
         paddingBottom: listPaddingBottom,
         paddingLeft: contentSideInsets?.left ?? 0,
         paddingRight: contentSideInsets?.right ?? 0,

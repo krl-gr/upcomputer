@@ -38,7 +38,10 @@ export function RecentSearchList(props: {
     <View
       accessibilityViewIsModal
       className={cn(
-        "absolute inset-0 z-10",
+        "absolute inset-0",
+        // Up.computer: on Android z-10 would lift the list over the floating bar with the
+        // search field. It is drawn last, so it covers the rows without it.
+        Platform.OS !== "android" && "z-10",
         props.surface === "drawer" ? "bg-drawer" : "bg-screen",
       )}
     >
