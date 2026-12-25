@@ -351,6 +351,12 @@ const PAIRING_TOKEN_PATTERN = new RegExp(
   "i",
 );
 
+/** People type codes in groups such as XXXX-XXXX-XXXX. */
+export const normalizePairingCode = (credential: string) =>
+  credential.replace(/[\s-]/g, "").toUpperCase();
+export const isPairingCode = (credential: string) =>
+  PAIRING_TOKEN_PATTERN.test(normalizePairingCode(credential));
+
 const make = Effect.gen(function* () {
   const random = yield* SecureRandom.SecureRandom;
   const config = yield* ServerConfig.ServerConfig;
