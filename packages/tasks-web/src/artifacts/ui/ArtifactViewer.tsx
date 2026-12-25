@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { MousePointerClickIcon } from "lucide-react";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import {
   artifactDataMarkdown,
   type ArtifactPick,

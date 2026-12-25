@@ -1,4 +1,4 @@
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useGT } from "gt-react";
 
 import { LazyMarkdownEditor } from "../../markdown/LazyMarkdownEditor.tsx";

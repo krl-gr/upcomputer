@@ -1,8 +1,5 @@
-import type {
-  ModelSelection,
-  ProviderOptionDescriptor,
-  ProviderOptionSelection,
-} from "@t3tools/contracts";
+import type { ProviderOptionDescriptor, ProviderOptionSelection } from "@t3tools/contracts/model";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import { getProviderOptionCurrentLabel, getProviderOptionDescriptors } from "@t3tools/shared/model";
 import { type useGT } from "gt-react";
 import { gtFallback } from "@t3tools/client-runtime/gtFallback";

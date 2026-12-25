@@ -422,7 +422,7 @@ Dev-runner servers, servers on CI runners (`isCiEnvironment` in
 turn telemetry off, which also stops relay tracing, because each would count as a new install. Set
 `T3CODE_TELEMETRY_ENABLED=true` to test analytics or relay tracing from a dev server.
 
-Upstream's opt-in `agent.feedback` ([FeedbackService](../../apps/server/src/feedback/FeedbackService.ts))
+Upstream's `agent.feedback` ([FeedbackService](../../apps/server/src/feedback/FeedbackService.ts))
 is the one event that may carry conversation traces, scrubbed, and only after the user previews and
 sends them. Each report goes under its own id without `installId` or host properties, in a request
 of its own, so it links to no install or other report.

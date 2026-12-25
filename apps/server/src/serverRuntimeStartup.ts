@@ -1,15 +1,14 @@
+import { CommandId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { DEFAULT_MODEL } from "@t3tools/contracts/model";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { Project } from "@t3tools/contracts/project";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { DEFAULT_PROVIDER_INTERACTION_MODE } from "@t3tools/contracts/providerPolicy";
 import {
-  CommandId,
   DEFAULT_AUTOMATIC_GIT_FETCH_INTERVAL,
-  DEFAULT_MODEL,
-  DEFAULT_PROVIDER_INTERACTION_MODE,
   DEFAULT_SERVER_SETTINGS,
-  type ModelSelection,
-  type Project,
-  ProjectId,
-  ProviderInstanceId,
-  ThreadId,
-} from "@t3tools/contracts";
+  resolveProviderInstanceEnabled,
+} from "@t3tools/contracts/settings";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import * as Cause from "effect/Cause";
 import * as Console from "effect/Console";
@@ -23,10 +22,12 @@ import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Queue from "effect/Queue";
 import * as Ref from "effect/Ref";
 import * as Schema from "effect/Schema";
+import * as Struct from "effect/Struct";
 
 import * as BackgroundPolicy from "./background/BackgroundPolicy.ts";
 import * as ServerConfig from "./config.ts";
@@ -48,12 +49,14 @@ import * as GitWorkflowService from "./git/GitWorkflowService.ts";
 import { VcsAutomaticFetchInterval } from "./vcs/VcsAutomaticFetchInterval.ts";
 import { remoteRefreshFailureDelay } from "./vcs/VcsStatusBroadcaster.ts";
 import * as ProjectionStore from "./orchestration-v2/ProjectionStore.ts";
+import * as SqlitePersistence from "./persistence/Sqlite.ts";
 import * as ProjectStore from "./orchestration-v2/ProjectStore.ts";
 import * as AgentAwarenessRelay from "./relay/AgentAwarenessRelay.ts";
 import * as ServerLifecycleEvents from "./serverLifecycleEvents.ts";
 import * as ServerSettings from "./serverSettings.ts";
 import { forkParked, forkParkedFiber } from "./serverActivation.ts";
 import * as AnalyticsService from "./telemetry/AnalyticsService.ts";
+import * as HealthTelemetry from "./telemetry/HealthTelemetry.ts";
 import { getServerOwners } from "./telemetry/Identify.ts";
 import * as StartupHeartbeat from "./telemetry/StartupHeartbeat.ts";
 import * as ServerEnvironment from "./environment/ServerEnvironment.ts";
@@ -153,6 +156,9 @@ export const makeCommandGate = Effect.gen(function* () {
 
 const recordStartupHeartbeat = Effect.gen(function* () {
   const analytics = yield* AnalyticsService.AnalyticsService;
+  // UpComputer: a start still waiting for the login shell keeps its heartbeat until that answers.
+  const tier = (yield* analytics.status).effectiveTier;
+  if (tier === "off") return;
   const projects = yield* ProjectService.ProjectService;
   const threads = yield* ThreadManagement.ThreadManagementService;
 
@@ -180,8 +186,37 @@ const recordStartupHeartbeat = Effect.gen(function* () {
     threadCount,
     projectCount,
     ...(yield* StartupHeartbeat.heartbeatFeatureProperties),
+    ...(tier === "full" ? yield* fullStartupProperties : {}),
   });
   yield* analytics.recordOwners(yield* getServerOwners, "server");
+});
+
+const fullStartupProperties = Effect.gen(function* () {
+  const settings = yield* Effect.serviceOption(ServerSettings.ServerSettingsService).pipe(
+    Effect.flatMap(
+      Option.match({
+        onNone: () => Effect.succeed(DEFAULT_SERVER_SETTINGS),
+        onSome: (service) => service.getSettings,
+      }),
+    ),
+    Effect.orElseSucceed(() => DEFAULT_SERVER_SETTINGS),
+  );
+  const instances = Object.values(settings.providerInstances);
+  return {
+    providerInstanceCount: instances.length,
+    enabledDrivers: [
+      ...new Set(instances.filter(resolveProviderInstanceEnabled).map(({ driver }) => driver)),
+    ].toSorted(),
+    nonDefaultSettingKeys: Struct.keys(DEFAULT_SERVER_SETTINGS)
+      .filter(
+        (key) =>
+          !key.startsWith("telemetryTier") &&
+          JSON.stringify(settings[key]) !== JSON.stringify(DEFAULT_SERVER_SETTINGS[key]),
+      )
+      .toSorted(),
+    dbSetupMs: SqlitePersistence.lastSetup.durationMs,
+    dbMigrated: SqlitePersistence.lastSetup.migrated,
+  };
 });
 
 const getAutoBootstrapThreadModelSelection = (): ModelSelection => ({
@@ -232,6 +267,9 @@ export const autoPullProjects = Effect.fn("autoPullProjects")(function* (
     (cwd) =>
       Effect.gen(function* () {
         const startedAtMs = yield* Clock.currentTimeMillis;
+        // The driver reports a missing or non-Git folder as a successful non-repository status,
+        // so it backs off like a failure without being logged as one.
+        let notARepository = false;
         const failure = yield* Effect.gen(function* () {
           // Startup checks once, so it waits for the fetch rather than reading the old references.
           // The remote status is cheap; the working-tree scan runs only for a checkout that is behind.
@@ -240,7 +278,10 @@ export const autoPullProjects = Effect.fn("autoPullProjects")(function* (
             .pipe(Effect.provideService(GitVcsDriver.AwaitStatusFetch, true));
           const skip = (reason: string) =>
             Effect.logDebug("Skipped automatic project pull", { cwd, reason });
-          if (!remote.isRepo) return yield* skip("not-a-repository");
+          if (!remote.isRepo) {
+            notARepository = true;
+            return yield* skip("not-a-repository");
+          }
           if (!remote.isDefaultBranch || remote.branch === null)
             return yield* skip("not-on-default-branch");
           if (!remote.hasUpstream) return yield* skip("no-upstream");
@@ -264,7 +305,8 @@ export const autoPullProjects = Effect.fn("autoPullProjects")(function* (
           return;
         }
         const finishedAtMs = yield* Clock.currentTimeMillis;
-        const consecutiveFailures = failure
+        const backOff = failure !== undefined || notARepository;
+        const consecutiveFailures = backOff
           ? (pacing.roots.get(cwd)?.consecutiveFailures ?? 0) + 1
           : 0;
         const nextDelayMs = Math.max(
@@ -272,7 +314,7 @@ export const autoPullProjects = Effect.fn("autoPullProjects")(function* (
             (finishedAtMs - startedAtMs) * AUTO_PULL_DURATION_PACING_FACTOR,
             Duration.toMillis(AUTO_PULL_MAX_PACING_DELAY),
           ),
-          failure
+          backOff
             ? Duration.toMillis(remoteRefreshFailureDelay(consecutiveFailures, pacing.interval))
             : 0,
         );
@@ -507,6 +549,7 @@ const make = Effect.fn("serverRuntimeStartup.make")(function* (options?: Startup
   const serverEnvironment = yield* ServerEnvironment.ServerEnvironment;
   const random = yield* SecureRandom.SecureRandom;
   const launcher = yield* ServiceLauncherClient.ServiceLauncherClient;
+  const healthTelemetry = yield* Effect.serviceOption(HealthTelemetry.HealthTelemetry);
 
   const commandGate = yield* makeCommandGate;
   const httpListening = yield* Deferred.make<void>();
@@ -720,6 +763,9 @@ const make = Effect.fn("serverRuntimeStartup.make")(function* (options?: Startup
     yield* runStartupPhase("auxiliary-roots.parked", options?.awaitAuxiliaryParked ?? Effect.void);
 
     const updateOutcome = yield* launcher.prepareTrial({ baseDir: serverConfig.baseDir });
+    if (updateOutcome !== undefined && Option.isSome(healthTelemetry)) {
+      yield* healthTelemetry.value.updateSettled(updateOutcome);
+    }
 
     yield* Effect.logDebug("startup phase: publishing welcome event", {
       environmentId: environment.environmentId,

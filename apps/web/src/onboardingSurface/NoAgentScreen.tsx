@@ -1,4 +1,5 @@
-import { type NoAgentScreenFailure, ProviderDriverKind } from "@t3tools/contracts";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import type { NoAgentScreenFailure } from "@t3tools/contracts/server";
 import { useGT, useMessages } from "gt-react";
 import { CheckIcon, ChevronRightIcon, CopyIcon, PlugIcon } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";

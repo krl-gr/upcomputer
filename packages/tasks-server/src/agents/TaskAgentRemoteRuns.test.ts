@@ -3,11 +3,11 @@ import { assert, it } from "@effect/vitest";
 import {
   EnvironmentId,
   ProjectId,
-  ProviderInstanceId,
   RunId,
   RuntimeRequestId,
   ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import {
   DEFAULT_TASK_PROMPT_SETTINGS,

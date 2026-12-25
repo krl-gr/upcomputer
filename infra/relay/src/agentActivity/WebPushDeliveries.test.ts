@@ -1,4 +1,4 @@
-import { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { RelayAgentActivityState } from "@t3tools/contracts/relay";
 import * as NodeCryptoLayer from "@effect/platform-node/NodeCrypto";
 import { describe, expect, it } from "@effect/vitest";
@@ -65,6 +65,7 @@ const baseConfig = {
   apnsDeliveryJobSigningSecret: Redacted.make("unused"),
   cloudMintPrivateKey: Redacted.make("unused"),
   cloudMintPublicKey: "unused",
+  managedEndpointConnectorTokenKey: Redacted.make("unused"),
   managedEndpointBaseDomain: undefined,
   managedEndpointNamespace: undefined,
 } satisfies RelayConfiguration.RelayConfiguration["Service"];
@@ -120,8 +121,7 @@ function harness(configuration: RelayConfiguration.RelayConfiguration["Service"]
       pruneTokenless: Effect.succeed(0),
     }),
     Layer.succeed(AgentActivityRows.AgentActivityRows, {
-      upsert: () => Effect.void,
-      remove: () => Effect.void,
+      write: () => Effect.succeed(true),
       prune: Effect.void,
       listForUser: () => Effect.succeed([]),
       getForUserThread: () => Effect.sync(() => current.state),
@@ -142,6 +142,7 @@ function harness(configuration: RelayConfiguration.RelayConfiguration["Service"]
       updateLiveActivityPreference: () => Effect.die("unexpected Live Activity preference update"),
       revokeForUser: () => Effect.succeed(false),
       pruneRevoked: Effect.succeed(0),
+      getWithAllocationForUser: () => Effect.succeed(null),
       getForUser: (input) =>
         Effect.sync(() =>
           current.linked

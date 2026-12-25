@@ -8,7 +8,7 @@ import {
   TooltipTrigger,
 } from "../../../../../apps/web/src/components/ui/tooltip.tsx";
 import { cn } from "../../../../../apps/web/src/lib/utils.ts";
-import { formatRelativeTimeLabel } from "../../../../../apps/web/src/timestampFormat.ts";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { ROW_CLASS, ROW_HOVER_CLASS, ROW_TITLE_CLASS } from "../../planner/ui/rowShell.ts";
 import { ProjectTile } from "../../ui/AgentTaskCard.tsx";
 import type { TasksWebProject } from "../../ui/shared.ts";
@@ -106,7 +106,7 @@ export function ArtifactRow(props: {
         <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs leading-4 text-muted-foreground">
           <ArtifactTags tags={artifact.tags} />
           <ArtifactAuthor author={author} environmentId={artifact.environmentId} />
-          <span className="shrink-0">{formatRelativeTimeLabel(createdAt, undefined, m)}</span>
+          <span className="shrink-0">{formatRelativeTimeLabel(createdAt, m)}</span>
           <ArchivedMark artifact={artifact} />
         </div>
       </div>

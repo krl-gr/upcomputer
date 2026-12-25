@@ -5,13 +5,14 @@ import { activityPhasePriority, aggregateExpiresAt } from "./agentActivityAggreg
 
 /**
  * Lets the device ignore pushes for an account it no longer has without FCM
- * seeing the account id. Builds before 2.4.0 only match the raw `user_id`.
+ * seeing the account id. UpComputer: our APKs read the hash from 0.0.42 on
+ * (T3 Code's from 2.4.0). Older builds only match the raw `user_id`.
  */
 export function androidRecipientData(userId: string, deviceId: string, appVersion: string | null) {
   const readsHash =
     appVersion !== null &&
     parseSemver(appVersion) !== null &&
-    compareSemverVersions(appVersion, "2.4.0") >= 0;
+    compareSemverVersions(appVersion, "0.0.42-nightly.20261202.781") >= 0;
   return {
     device_id: deviceId,
     user_hash: hashTelemetryId(`${userId}:${deviceId}`),

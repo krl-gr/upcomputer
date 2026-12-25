@@ -1,4 +1,5 @@
-import { COMPOSER_CONTEXT_REVIEW_DIFF_MAX_CHARS, type ScopedThreadRef } from "@t3tools/contracts";
+import { COMPOSER_CONTEXT_REVIEW_DIFF_MAX_CHARS } from "@t3tools/contracts/composerContext";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useGT } from "gt-react";
 import { QuoteIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";

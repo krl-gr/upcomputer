@@ -1,21 +1,35 @@
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- runs the installed launcher like a terminal would.
+import * as NodeChildProcess from "node:child_process";
+
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
+import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
+import * as Random from "effect/Random";
 import * as Sink from "effect/Sink";
 import * as Stream from "effect/Stream";
+import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
+import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
+import * as DesktopWslEnvironment from "../wsl/DesktopWslEnvironment.ts";
 import * as DesktopCliCommand from "./DesktopCliCommand.ts";
 import * as DesktopCliShim from "./DesktopCliShim.ts";
 import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 
 const environmentFor = (
   path: Path.Path,
-  input: { home: string; baseDir: string; platform?: NodeJS.Platform; isPackaged?: boolean },
+  input: {
+    home: string;
+    baseDir: string;
+    platform?: NodeJS.Platform;
+    isPackaged?: boolean;
+    resourcesPath?: string;
+  },
 ) =>
   DesktopEnvironment.DesktopEnvironment.of({
     path,
@@ -25,6 +39,7 @@ const environmentFor = (
     baseDir: input.baseDir,
     stateDir: path.join(input.baseDir, "userdata"),
     desktopSettingsPath: path.join(input.baseDir, "userdata", "desktop-settings.json"),
+    resourcesPath: input.resourcesPath,
     serverRoot: "/opt/Up.computer/resources/app.asar",
     appImagePath: Option.none(),
   } as unknown as DesktopEnvironment.DesktopEnvironment["Service"]);
@@ -36,20 +51,46 @@ const commandIn = (
     platform?: NodeJS.Platform;
     isPackaged?: boolean;
     env?: NodeJS.ProcessEnv;
+    /** Turns WSL-only mode on for this distro. */
+    wslOnly?: string;
+    localEnvironmentEnabled?: boolean;
+    /** Whether the app ships its Linux runtime for WSL; Up.computer's releases do not. */
+    wslRuntimeBundled?: boolean;
   },
   spawner?: ChildProcessSpawner.ChildProcessSpawner["Service"],
+  userPathStore?: DesktopCliCommand.WindowsUserPathStoreService,
 ) =>
   Effect.gen(function* () {
     const path = yield* Path.Path;
     const fs = yield* FileSystem.FileSystem;
     const baseDir = input.baseDir ?? path.join(input.home, ".t3");
     yield* fs.makeDirectory(path.join(baseDir, "userdata"), { recursive: true });
+    const resourcesPath = path.join(baseDir, "resources");
+    if (input.wslRuntimeBundled) {
+      const archive = path.join(resourcesPath, "wsl-runtime.tar.gz");
+      yield* fs.makeDirectory(resourcesPath, { recursive: true });
+      yield* fs.writeFileString(archive, "");
+      yield* fs.writeFileString(`${archive}.sha256`, `${"a".repeat(64)}\n`);
+    }
     const make = DesktopCliCommand.make.pipe(
       Effect.provideService(
         DesktopEnvironment.DesktopEnvironment,
-        environmentFor(path, { ...input, baseDir }),
+        environmentFor(path, { ...input, baseDir, resourcesPath }),
       ),
       Effect.provideService(HostProcess.Environment, input.env ?? { PATH: "", SHELL: "/bin/zsh" }),
+      Effect.provideService(DesktopCliCommand.WindowsUserPathStore, userPathStore),
+      Effect.provide(
+        Layer.mergeAll(
+          DesktopAppSettings.layerTest({
+            ...DesktopAppSettings.DEFAULT_DESKTOP_SETTINGS,
+            ...(input.wslOnly === undefined
+              ? {}
+              : { wslOnly: true, wslBackendEnabled: true, wslDistro: input.wslOnly }),
+            localEnvironmentEnabled: input.localEnvironmentEnabled ?? true,
+          }),
+          DesktopWslEnvironment.layerTest({ isAvailable: true }),
+        ),
+      ),
     );
     return yield* spawner
       ? make.pipe(Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner))
@@ -106,6 +147,8 @@ const fakePowerShell = (initial: string, inherited: Record<string, string> = {})
   );
   return { registry, spawner };
 };
+
+const hasPosixShell = NodeChildProcess.spawnSync("sh", ["-c", "true"]).status === 0;
 
 it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
   it.effect("links the launcher onto PATH and removes only that link", () =>
@@ -464,5 +507,178 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       yield* reader.install;
       expect(inherited.registry).toMatchObject({ path: `${userPath};${launcherDir}`, writes: 1 });
     }),
+  );
+
+  it.effect("uses the native user PATH store and falls back to PowerShell when it fails", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const home = yield* fs.makeTempDirectoryScoped();
+      const launcherDir = DesktopCliShim.launcherPath(
+        environmentFor(path, { home, baseDir: `${home}/.t3`, platform: "win32" }),
+      ).replace(/[\\/]up\.cmd$/, "");
+      const native = { path: "C:\\Tools", fail: false };
+      const store: DesktopCliCommand.WindowsUserPathStoreService = {
+        read: async () => {
+          if (native.fail) throw new Error("native read failed");
+          return native.path;
+        },
+        write: async (value) => {
+          if (native.fail) throw new Error("native write failed");
+          native.path = value;
+        },
+      };
+      const noSpawn = ChildProcessSpawner.make(() =>
+        Effect.die("PowerShell should not be spawned when the native store works"),
+      );
+      const command = yield* commandIn({ home, platform: "win32" }, noSpawn, store);
+      yield* command.install;
+      expect(native.path).toBe(`C:\\Tools;${launcherDir}`);
+      yield* command.uninstall;
+      expect(native.path).toBe("C:\\Tools");
+
+      native.fail = true;
+      const { registry, spawner } = fakePowerShell("C:\\Tools");
+      yield* (yield* commandIn({ home, platform: "win32" }, spawner, store)).install;
+      expect(registry).toMatchObject({ path: `C:\\Tools;${launcherDir}`, writes: 1 });
+    }),
+  );
+
+  it.effect("round-trips an unexpanded user PATH through the Win32 registry", () =>
+    Effect.gen(function* () {
+      if ((yield* HostProcess.Platform) !== "win32") return;
+      // A throwaway HKCU subkey, never the real HKCU\Environment.
+      const subKey = `Software\\T3CodeCliPathTest_${yield* Random.nextIntBetween(0, 0xffffff)}`;
+      const koffi = yield* Effect.promise(() => import("koffi"));
+      const deleteKey = koffi
+        .load("advapi32.dll")
+        .func("__stdcall", "RegDeleteKeyW", "int32", ["intptr_t", "str16"]);
+      yield* Effect.addFinalizer(() => Effect.sync(() => deleteKey(-0x7fffffff, subKey)));
+      const store = DesktopCliCommand.makeWindowsUserPathStore(() => import("koffi"), subKey);
+      expect(yield* Effect.promise(() => store.read())).toBe("");
+      yield* Effect.promise(() => store.write("C:\\Alpha;%USERPROFILE%\\Beta"));
+      expect(yield* Effect.promise(() => store.read())).toBe("C:\\Alpha;%USERPROFILE%\\Beta");
+    }),
+  );
+  it.effect.skipIf(!hasPosixShell)(
+    "in WSL-only mode installs up in the distro, where it follows the backend's runtime",
+    () =>
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const home = yield* fs.makeTempDirectoryScoped();
+        const linuxHome = yield* fs.makeTempDirectoryScoped();
+        const aliasDir = `${linuxHome}/alias`;
+        const distroPath = `${aliasDir}:${linuxHome}/.local/bin:/usr/bin:/bin`;
+        const distroEnv = { HOME: linuxHome, PATH: distroPath, WSL_DISTRO_NAME: "Ubuntu" };
+        for (const profile of [".profile", ".zprofile"]) {
+          yield* fs.writeFileString(path.join(linuxHome, profile), "echo 'Welcome to Ubuntu'\n");
+        }
+        // Stands in for wsl.exe: the script runs in a real shell, and nothing else may be spawned.
+        const real = yield* ChildProcessSpawner.ChildProcessSpawner;
+        const wslArgs: Array<ReadonlyArray<unknown>> = [];
+        const spawner = ChildProcessSpawner.make((command) => {
+          const { command: file, args, options } = command as ChildProcess.StandardCommand;
+          if (file !== "wsl.exe") return Effect.die(`spawned ${file}`);
+          wslArgs.push(args);
+          return real.spawn(
+            ChildProcess.make("sh", ["-s"], { ...options, env: distroEnv, extendEnv: false }),
+          );
+        });
+        const command = yield* commandIn(
+          { home, platform: "win32", wslOnly: "Ubuntu", wslRuntimeBundled: true },
+          spawner,
+        );
+        const installed = `${linuxHome}/.local/bin/up`;
+        const runT3 = () =>
+          NodeChildProcess.spawnSync(installed, ["--version"], {
+            env: distroEnv,
+            encoding: "utf8",
+          });
+
+        expect(yield* command.state).toEqual({
+          supported: true,
+          installedPath: null,
+          onPath: false,
+          launcherPath: null,
+          wslDistro: "Ubuntu",
+        });
+        expect(yield* command.install).toMatchObject({ installedPath: installed, onPath: true });
+        expect(wslArgs[0]).toEqual(["-d", "Ubuntu", "--exec", "sh", "-s"]);
+        expect(runT3()).toMatchObject({ status: 127 });
+
+        // A link to the launcher earlier on PATH is the launcher, not another t3.
+        yield* fs.makeDirectory(aliasDir);
+        yield* fs.symlink(installed, `${aliasDir}/up`);
+        expect(yield* command.state).toMatchObject({ installedPath: installed, onPath: true });
+        expect(yield* command.install).toMatchObject({ installedPath: installed, onPath: true });
+        yield* fs.remove(aliasDir, { recursive: true });
+
+        // Each app version stages a new runtime and prunes old ones; the backend moves `current`.
+        const runtimes = path.join(linuxHome, ".upcomputer", "upcomputer-wsl-runtime");
+        for (const id of ["sha256-old", "sha256-new"]) {
+          yield* fs.makeDirectory(path.join(runtimes, id), { recursive: true });
+          yield* fs.writeFileString(
+            path.join(runtimes, id, "t3"),
+            `#!/bin/sh\necho "$0 $* via $T3CODE_CLI_PATH"\n`,
+            { mode: 0o755 },
+          );
+          yield* fs.remove(path.join(runtimes, "current")).pipe(Effect.ignore);
+          yield* fs.symlink(id, path.join(runtimes, "current"));
+        }
+        yield* fs.remove(path.join(runtimes, "sha256-old"), { recursive: true });
+        // Pruning spares a runtime only while a process names its real folder.
+        expect(runT3().stdout).toBe(
+          `${path.join(yield* fs.realPath(runtimes), "sha256-new", "t3")} --version via ${installed}\n`,
+        );
+
+        const theirs = path.join(linuxHome, "bin", "up");
+        yield* fs.makeDirectory(path.dirname(theirs), { recursive: true });
+        yield* fs.writeFileString(theirs, "npm's t3\n");
+        expect(yield* command.uninstall).toMatchObject({ installedPath: null, onPath: false });
+        expect(yield* fs.exists(installed)).toBe(false);
+        expect(yield* fs.readFileString(theirs)).toBe("npm's t3\n");
+        // The launcher the Windows command uses is never written in WSL-only mode.
+        expect(yield* fs.exists(path.join(home, ".t3", "bin", "up.cmd"))).toBe(false);
+      }),
+  );
+  it.effect.skipIf(!hasPosixShell)(
+    "in WSL-only mode keeps the Windows launcher when WSL is off or does not answer",
+    () =>
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const home = yield* fs.makeTempDirectoryScoped();
+        const launcher = path.join(home, ".t3", "bin", "up.cmd");
+        yield* fs.makeDirectory(path.dirname(launcher), { recursive: true });
+        yield* fs.writeFileString(launcher, "");
+        // A distro that fails to start prints nothing.
+        const real = yield* ChildProcessSpawner.ChildProcessSpawner;
+        const spawned: Array<string> = [];
+        const spawner = ChildProcessSpawner.make((command) => {
+          spawned.push((command as ChildProcess.StandardCommand).command);
+          return real.spawn(ChildProcess.make("sh", ["-c", "exit 1"]));
+        });
+
+        const failing = yield* commandIn(
+          { home, platform: "win32", wslOnly: "Ubuntu", wslRuntimeBundled: true },
+          spawner,
+        );
+        expect(yield* failing.state).toEqual({
+          supported: false,
+          installedPath: null,
+          onPath: false,
+          launcherPath: launcher,
+        });
+        expect(spawned).toEqual(["wsl.exe"]);
+
+        // With the local environment off the app runs remote-only and manages the Windows command.
+        const remoteOnly = yield* commandIn(
+          { home, platform: "win32", wslOnly: "Ubuntu", localEnvironmentEnabled: false },
+          spawner,
+        );
+        expect(yield* remoteOnly.state).toMatchObject({ supported: true, launcherPath: launcher });
+        expect(spawned).toEqual(["wsl.exe"]);
+      }),
   );
 });

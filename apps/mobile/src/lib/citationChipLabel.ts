@@ -1,4 +1,7 @@
-import { type AssistantCitation, isTaskOutputCitation } from "@t3tools/contracts";
+import {
+  type AssistantCitation,
+  isTaskOutputCitation,
+} from "@t3tools/contracts/assistantCitations";
 import { assistantCitationLabel, splitsSurrogatePair } from "@t3tools/shared/assistantCitations";
 import { isTaskTitleCitation } from "@t3tools/shared/taskTitleCitation";
 

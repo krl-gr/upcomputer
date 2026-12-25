@@ -8,7 +8,8 @@ import Animated, {
   useSharedValue,
   type SharedValue,
 } from "react-native-reanimated";
-import type { AssistantCitation, EnvironmentId } from "@t3tools/contracts";
+import type { AssistantCitation } from "@t3tools/contracts/assistantCitations";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { taskTitleCitation } from "@t3tools/shared/taskTitleCitation";
 
 import { AppText as Text } from "../../../components/ui/AppText";

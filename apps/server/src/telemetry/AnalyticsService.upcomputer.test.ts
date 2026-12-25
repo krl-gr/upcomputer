@@ -1,7 +1,7 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import type { ManagedPolicyDocument } from "@t3tools/contracts";
+import type { ManagedPolicyDocument } from "@t3tools/contracts/managedPolicy";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Effect from "effect/Effect";
@@ -21,7 +21,13 @@ const SentBatch = Schema.fromJsonString(
       Schema.Struct({
         event: Schema.String,
         distinct_id: Schema.String,
-        properties: Schema.Struct({ installId: Schema.optionalKey(Schema.String) }),
+        properties: Schema.Struct({
+          installId: Schema.optionalKey(Schema.String),
+          model: Schema.optionalKey(Schema.String),
+          rawModel: Schema.optionalKey(Schema.String),
+          ttftMs: Schema.optionalKey(Schema.Number),
+          expected: Schema.optionalKey(Schema.String),
+        }),
       }),
     ),
   }),
@@ -214,6 +220,79 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("telemetry prefer
       assert.equal(backOn[0]?.distinct_id, installId);
       assert.isFalse(restarted.sent.some((event) => event.event === "test.while_off"));
       assert.isFalse(restarted.sent.some((event) => event.event === "server.started"));
+    }),
+  );
+
+  it.effect("upstream's Full events and fields never leave, and feedback links to no install", () =>
+    Effect.gen(function* () {
+      const baseDir = yield* tempBaseDir;
+      const { sent } = yield* runServer(baseDir, (analytics) =>
+        Effect.gen(function* () {
+          assert.isFalse(
+            yield* analytics.recordError({
+              runtime: "server",
+              source: "defect",
+              errorTag: "TypeError",
+            }),
+          );
+          assert.isFalse(yield* analytics.record("perf.signal", { kind: "event_loop_stall" }));
+          yield* analytics.record("provider.turn.completed", {
+            model: "custom:codex",
+            rawModel: "acme-internal-model",
+            ttftMs: 850,
+          });
+          yield* analytics.record("agent.feedback", {
+            kind: "bug",
+            expected: "text the user did not approve",
+            userRequested: false,
+          });
+          yield* analytics.flush;
+        }),
+      );
+      const turn = sent.find((event) => event.event === "provider.turn.completed");
+      assert.equal(turn?.properties.model, "custom:codex");
+      assert.equal(turn?.properties.ttftMs, 850);
+      assert.isUndefined(turn?.properties.rawModel);
+      const feedback = sent.find((event) => event.event === "agent.feedback");
+      assert.isDefined(feedback);
+      assert.isUndefined(feedback?.properties.installId);
+      assert.isUndefined(feedback?.properties.expected);
+      assert.notEqual(feedback?.distinct_id, turn?.distinct_id);
+      assert.isFalse(sent.some((event) => event.event === "perf.signal"));
+    }),
+  );
+
+  it.effect("upstream's tier choice works the same switch and never reaches Full", () =>
+    Effect.gen(function* () {
+      const baseDir = yield* tempBaseDir;
+      const { result } = yield* runServer(baseDir, (analytics) =>
+        Effect.gen(function* () {
+          const initial = yield* analytics.status;
+          const lowered = yield* analytics.setTier({ tier: "off" }).pipe(Effect.orDie);
+          const preference = yield* analytics.preference;
+          const synced = yield* analytics
+            .setTier({ tier: "minimal", raise: true, source: "fleet_sync" })
+            .pipe(Effect.orDie);
+          const raised = yield* analytics.setTier({ tier: "full", raise: true }).pipe(Effect.orDie);
+          return { initial, lowered, preference, synced, raised };
+        }),
+      );
+      const on = { effectiveTier: "minimal", configuredTier: "minimal" } as const;
+      const off = { effectiveTier: "off", configuredTier: "off" } as const;
+      assert.deepEqual(result, {
+        initial: on,
+        lowered: off,
+        preference: { enabled: false, lockedBy: null },
+        synced: off,
+        raised: on,
+      });
+
+      const locked = yield* runServer(
+        baseDir,
+        (analytics) => Effect.flip(analytics.setTier({ tier: "off" })),
+        { policy: POLICY_OFF },
+      );
+      assert.equal(locked.result._tag, "TelemetryLockedError");
     }),
   );
 });

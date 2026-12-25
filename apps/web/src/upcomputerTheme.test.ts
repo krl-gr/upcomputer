@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import { isReservedThemeId } from "@t3tools/shared/themeFile";
 import { BUILT_IN_THEME_IDS } from "@t3tools/shared/themePalettes";
 
 import {
@@ -8,7 +9,6 @@ import {
   getThemeModes,
   installCustomTheme,
   isKnownThemePreference,
-  isReservedThemeId,
   parseThemeFile,
   resolveThemeAppearance,
   T3_CHAT_THEME,

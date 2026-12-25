@@ -4,7 +4,7 @@ import type {
   SidebarRowLayout,
   StoredSidebarRowLayout,
 } from "@t3tools/client-runtime/thread-row-layout";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useMemo } from "react";
 
 import { useServerConfigs } from "../../../state/entities";

@@ -1,19 +1,21 @@
 import type { TaskAgentRunId, TaskAgentRunRemoteWait } from "@t3tools/tasks-contracts/v1";
+import type {
+  EnvironmentId,
+  ProjectId,
+  RunId,
+  RuntimeRequestId,
+  ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import { canonicalJsonDigest } from "@t3tools/contracts/canonicalDigest";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import {
-  canonicalJsonDigest,
-  type EnvironmentId,
-  type ModelSelection,
   OrchestratorMcpCapabilitiesInput,
   OrchestratorMcpCapabilitiesResult,
   OrchestratorMcpFailure,
   OrchestratorMcpThreadSendInput,
   OrchestratorMcpThreadSendResult,
   type OrchestratorMcpThreadTimelineItem,
-  type ProjectId,
-  type RunId,
-  type RuntimeRequestId,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestratorMcp";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";

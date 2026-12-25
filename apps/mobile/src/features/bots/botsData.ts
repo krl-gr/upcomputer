@@ -1,5 +1,5 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { createBotLists } from "@t3tools/tasks-client/bots/botList";
 import type { Bot } from "@t3tools/tasks-contracts/v1";
 import { useCallback, useMemo, useSyncExternalStore } from "react";

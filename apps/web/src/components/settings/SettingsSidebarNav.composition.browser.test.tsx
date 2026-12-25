@@ -23,7 +23,6 @@ function setup(items: ReadonlyArray<SettingsSearchItem> = [THEME_ITEM]) {
 vi.mock("./useAvailableSettingsSearchItems", () => ({
   useAvailableSettingsSearchItems: () => settingsSearch.items,
   useHasSecretProvidersEnvironment: () => false,
-  useHasMcpGatewayEnvironment: () => false,
 }));
 vi.mock("../chat/GlobalVoiceInputIndicator", () => ({ GlobalVoiceInputIndicator: () => null }));
 
@@ -190,7 +189,7 @@ it("moves Tab through every settings section", async () => {
   await userEvent.click(page.getByRole("combobox", { name: "Search settings" }));
 
   // UpComputer: hidden pages leave the nav, and the product's pages follow the Agents group.
-  const sections = settingsNavGroups(false, false).flatMap((group) => [
+  const sections = settingsNavGroups(false).flatMap((group) => [
     ...group.paths.filter(isSettingsPathShown).map((to) => SETTINGS_SECTION_LABELS[to]),
     ...(group.paths.includes("/settings/providers")
       ? WEB_PRODUCT.settings.map((settingsPage) => settingsPage.label)

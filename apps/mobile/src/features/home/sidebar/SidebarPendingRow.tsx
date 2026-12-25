@@ -1,6 +1,6 @@
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import type { SidebarRowLayout } from "@t3tools/client-runtime/thread-row-layout";
-import type { EnvironmentMachineKind } from "@t3tools/contracts";
+import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
 import { T, useGT } from "gt-react-native";
 import { memo, type ComponentProps } from "react";
 import { useWindowDimensions, View } from "react-native";
@@ -29,6 +29,7 @@ export const SidebarPendingRow = memo(function SidebarPendingRow(props: {
   readonly pendingTask: PendingQueuedTask;
   readonly rowLayout: SidebarRowLayout;
   readonly project: EnvironmentProject | null;
+  readonly projectDisplayName: string | null;
   readonly projectIconFallbacks?: ReadonlyArray<EnvironmentProject> | undefined;
   readonly scratch: boolean;
   readonly environmentLabel: string | null;
@@ -68,6 +69,7 @@ export const SidebarPendingRow = memo(function SidebarPendingRow(props: {
     title: pendingTask.title,
     titleClassName: cn("text-base", foreground),
     project,
+    projectDisplayName: props.projectDisplayName,
     projectIconFallbacks: props.projectIconFallbacks,
     branch: pendingTask.branch,
     isWorktree: false,
