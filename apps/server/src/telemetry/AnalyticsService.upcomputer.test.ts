@@ -14,6 +14,7 @@ import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as ServerConfig from "../config.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
 import * as AnalyticsService from "./AnalyticsService.ts";
+import { countryOnlyProperties } from "./country.ts";
 
 const SentBatch = Schema.fromJsonString(
   Schema.Struct({
@@ -27,6 +28,9 @@ const SentBatch = Schema.fromJsonString(
           rawModel: Schema.optionalKey(Schema.String),
           ttftMs: Schema.optionalKey(Schema.Number),
           expected: Schema.optionalKey(Schema.String),
+          $ip: Schema.optionalKey(Schema.String),
+          $geoip_disable: Schema.optionalKey(Schema.Boolean),
+          $geoip_country_code: Schema.optionalKey(Schema.String),
         }),
       }),
     ),
@@ -220,6 +224,32 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("telemetry prefer
       assert.equal(backOn[0]?.distinct_id, installId);
       assert.isFalse(restarted.sent.some((event) => event.event === "test.while_off"));
       assert.isFalse(restarted.sent.some((event) => event.event === "server.started"));
+    }),
+  );
+
+  it.effect("every event withholds the address, and only the country says where it came from", () =>
+    Effect.gen(function* () {
+      const baseDir = yield* tempBaseDir;
+      const { sent } = yield* runServer(baseDir, (analytics) =>
+        Effect.gen(function* () {
+          yield* analytics.record("agent.feedback", { kind: "bug" });
+          yield* analytics.sendNow("survey sent", {});
+          yield* analytics.flush;
+        }),
+      );
+      const country = countryOnlyProperties().$geoip_country_code;
+      assert.includeMembers(
+        sent.map(({ event }) => event),
+        ["server.started", "survey sent", "agent.feedback"],
+      );
+      for (const { event, properties } of sent) {
+        assert.equal(properties.$ip, "127.0.0.1");
+        assert.isTrue(properties.$geoip_disable);
+        assert.equal(
+          properties.$geoip_country_code,
+          event === "agent.feedback" ? undefined : country,
+        );
+      }
     }),
   );
 

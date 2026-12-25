@@ -46,6 +46,7 @@ import packageJson from "../../package.json" with { type: "json" };
 import * as ServerConfig from "../config.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
 import { projectWithoutFull } from "./eventProjection.ts";
+import { countryOnlyProperties, WITHOUT_PLACE } from "./country.ts";
 import { getTelemetryIdentity, type TelemetryOwner } from "./Identify.ts";
 import * as TelemetryOptOut from "./TelemetryOptOut.ts";
 import * as UncleanExit from "./UncleanExit.ts";
@@ -113,15 +114,10 @@ function retryDelayMs(failures: number, random: number): number {
   return Math.round(ceiling / 2 + (ceiling / 2) * random);
 }
 
-/**
- * For an answer sent with analytics off. PostHog fills `$ip` from the request unless the
- * event carries a non-empty one (`sanitizeEvent` in PostHog's ingestion), so this is the
- * value PostHog writes for its own server-side events; `$geoip_disable` skips the location.
- */
+/** For an answer sent with analytics off, and any other event that carries no install id. */
 const ANONYMOUS_EVENT_PROPERTIES = {
   $process_person_profile: false,
-  $ip: "127.0.0.1",
-  $geoip_disable: true,
+  ...WITHOUT_PLACE,
 } as const;
 
 const UPCOMPUTER_POSTHOG_PROJECT_KEY = "phc_uqRUAQavAKuUny7uFxm8tqr6nyVDpdoSARKsWNzs8wBx";
@@ -393,6 +389,7 @@ export const make = Effect.gen(function* () {
   const hostArchitecture = yield* HostProcess.Architecture;
   const isDesktopBackend = serverConfig.mode === "desktop";
   const buildKind = yield* serverBuildKind;
+  const countryOnly = countryOnlyProperties();
   // Random per app launch (desktop) or per server start; never derived from the install.
   const desktopSessionId = isDesktopBackend
     ? Option.filter(telemetryConfig.desktopSessionId, (id) => UUID_PATTERN.test(id))
@@ -474,7 +471,6 @@ export const make = Effect.gen(function* () {
         properties: event.anonymous
           ? {
               ...event.properties,
-              // Events go straight to PostHog, which would otherwise keep the request's IP.
               ...ANONYMOUS_EVENT_PROPERTIES,
               t3CodeVersion: packageJson.version,
               telemetryChannel: ServerConfig.telemetryChannel,
@@ -482,6 +478,7 @@ export const make = Effect.gen(function* () {
           : {
               ...event.properties,
               ...(installId === null ? {} : { installId }),
+              ...countryOnly,
               $process_person_profile: false,
               platform: hostPlatform,
               wsl: wslDistro,
