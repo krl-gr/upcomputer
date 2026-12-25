@@ -49,6 +49,7 @@ import { traceAuthenticatedRelayRequest, traceRelayRequest } from "../cloud/trac
 import { deriveAuthClientMetadata } from "./utils.ts";
 import { checkRequestDpopProof } from "./dpop.ts";
 import { requestUrl } from "../requestUrl.ts";
+import * as PairingTelemetry from "../telemetry/PairingTelemetry.ts";
 
 const CREDENTIAL_RESPONSE_HEADERS = {
   "cache-control": "no-store",
@@ -302,6 +303,7 @@ export const layer = HttpApiBuilder.group(
   Effect.fnUntraced(function* (handlers) {
     const serverAuth = yield* EnvironmentAuth.EnvironmentAuth;
     const sessions = yield* SessionStore.SessionStore;
+    const pairing = yield* PairingTelemetry.make;
 
     return handlers
       .handle(
@@ -379,6 +381,7 @@ export const layer = HttpApiBuilder.group(
             yield* appendCredentialResponseHeaders;
             return result.response;
           },
+          (exchange, { payload }) => pairing.finished(exchange, payload.credential),
           Effect.catchIf(EnvironmentAuth.isServerAuthCredentialError, (error) =>
             failEnvironmentAuthInvalid(
               EnvironmentAuth.serverAuthCredentialReason(error),
@@ -457,6 +460,8 @@ export const layer = HttpApiBuilder.group(
             );
           },
           traceRelayRequest,
+          (exchange, { payload }) =>
+            pairing.finished(exchange, payload.subject_token, payload.client_device_type),
           Effect.catchIf(EnvironmentAuth.isServerAuthCredentialError, (error) =>
             failEnvironmentAuthInvalid(
               EnvironmentAuth.serverAuthCredentialReason(error),
@@ -538,11 +543,13 @@ export const layer = HttpApiBuilder.group(
             if (bindToSessionKey && !session.proofKeyThumbprint) {
               return yield* failEnvironmentInvalidRequest("session_key_required");
             }
-            return yield* serverAuth.issuePairingCredential(
-              args.payload,
-              bindToSessionKey ? session.proofKeyThumbprint : undefined,
-              session.sessionId,
-            );
+            return yield* serverAuth
+              .issuePairingCredential(
+                args.payload,
+                bindToSessionKey ? session.proofKeyThumbprint : undefined,
+                session.sessionId,
+              )
+              .pipe(Effect.tap(() => pairing.codeShown(args.payload)));
           },
           Effect.catchIf(EnvironmentAuth.isServerAuthCredentialError, (error) =>
             failEnvironmentAuthInvalid(

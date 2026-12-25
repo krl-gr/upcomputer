@@ -8,7 +8,7 @@ import { GITHUB_REPOSITORY_URL } from "../lib/site";
   <LegalPage
     title="Privacy Policy"
     description="What the Up.computer app and this website collect, and what they don’t."
-    effectiveDate="November 25, 2026"
+    effectiveDate="December 25, 2026"
   >
     <h2>Who operates Up.computer</h2>
     <p>
@@ -25,41 +25,95 @@ import { GITHUB_REPOSITORY_URL } from "../lib/site";
       under OpenCode’s terms. Some of these models may keep data.
     </p>
 
-    <h2>App telemetry</h2>
+    <h2>App usage data</h2>
     <p>
-      The app sends usage events to PostHog: app version, operating system, processor architecture,
-      provider, model, interaction and access mode, counts, durations, and error categories. During
-      setup it also sends which setup steps you reached and whether each agent CLI is installed, its
-      version, and whether it is signed in. In the app it sends which sections you open, such as
-      Tasks, Agents, or Settings, which buttons you click, and when you first create a task, agent,
-      or automation. A button is reported by a fixed name from the app’s code, never by the text on
-      screen. Events never include prompts, responses, file contents, file paths, credentials, or the
-      names of your chats, tasks, projects, or agents. They are tied to a pseudonymous install ID: a
-      SHA-256 hash of a random ID the app creates. To count one person across several installs, the
-      app also sends SHA-256 hashes of your UpComputer Connect account and the devices you connect.
-      Usage data never includes identifiers from your provider accounts, such as your OpenAI or
-      Claude account, and the app never reads them for it. Raw IDs and tokens never leave your
-      computer.
+      The app sends usage data to PostHog, which stores it on servers in the United States. This is
+      on for everyone until you turn it off. It includes:
+    </p>
+    <ul>
+      <li>
+        <strong>Your app and device:</strong> app version, operating system and its version,
+        processor type, browser, phone model, how a device connects, and your country.
+      </li>
+      <li>
+        <strong>Agent work:</strong> the provider and model, reasoning level, permission mode, how
+        each turn ended, a category of why it failed, durations, token counts, how often agents
+        call each of the app’s own tools, and when they hand work to another agent. It also includes
+        how many of your own MCP servers failed to connect, never their names.
+      </li>
+      <li>
+        <strong>Workers and schedules:</strong> how each worker run ended, what started it, and how
+        long it took, and whether automations, scheduled tasks, and webhooks ran.
+      </li>
+      <li>
+        <strong>What you use:</strong> which screens you open, how long a window stays open, which
+        buttons you click, which features you use, such as opening a terminal, forking a chat,
+        reviewing a pull request, or sharing a chat with a guest, and when you first do things such
+        as create a task, bot, or artifact. A button is reported by a fixed name from the app’s code,
+        never by the text on screen.
+      </li>
+      <li>
+        <strong>How much you have:</strong> the exact number of your chats and projects, and rough
+        counts of your tasks, workers, bots, automations, scheduled tasks, webhooks, and working
+        agents. It also includes whether remote access is on.
+      </li>
+      <li>
+        <strong>Setup:</strong> which setup steps you reached, how many chats you imported, whether
+        each agent is installed and signed in, its version, how many ChatGPT accounts you connected
+        in the app, and whether pairing a phone worked.
+      </li>
+      <li>
+        <strong>Updates, crashes, and errors:</strong> whether an update was found, downloaded, and
+        installed, how long the app ran, when it crashes, and the kind of error, the name of the app
+        file it came from, and a fingerprint of the code path, never the error message.
+      </li>
+    </ul>
+    <p>
+      It also sends when you first type in a chat’s message box, never what you type, and, when a
+      message can’t be sent, a category of why. The{" "}
+      <a href={`${GITHUB_REPOSITORY_URL}/blob/main/docs/user/telemetry.md`} target="_blank" rel="noopener noreferrer">usage data guide</a>{" "}
+      describes each of these in more detail.
     </p>
     <p>
-      To turn telemetry off, turn off <strong>Share anonymous usage data</strong> in Settings, under
-      About. You can also set <code>UPCOMPUTER_TELEMETRY_ENABLED=false</code> (or{" "}
-      <code>T3CODE_TELEMETRY_ENABLED=false</code>) before starting the app, and an organization can
-      turn it off with a managed policy. The code is{" "}
+      Usage data never includes prompts, responses, file contents, file paths, credentials, or the
+      names of your chats, tasks, projects, files, workers, or bots.
+    </p>
+    <p>
+      <strong>Your location:</strong> we keep only the country. The app works it out from your
+      computer’s time zone and tells PostHog not to store your IP address or look up your location.
+    </p>
+    <p>
+      <strong>Your identity:</strong> usage data is tied to a pseudonymous install ID, a SHA-256 hash
+      of a random ID the app creates. It stays the same until you delete the app’s data. To count one
+      person across several installs, the app also sends SHA-256 hashes of your UpComputer Connect
+      account and of a random ID for each device you connect. It never uses your provider accounts,
+      such as your OpenAI or Claude account, to identify you. Raw IDs and tokens never leave your
+      computer for usage data.
+    </p>
+    <p>
+      <strong>Older versions:</strong> app versions released before this policy also let PostHog store
+      your IP address and approximate location, such as your city. Versions up to 0.0.40 could send a hash of your OpenAI or
+      Claude account.
+    </p>
+    <p>
+      To turn usage data off, turn off <strong>Share usage data</strong> in Settings, under About. You
+      can also set <code>UPCOMPUTER_TELEMETRY_ENABLED=false</code>,{" "}
+      <code>T3CODE_TELEMETRY_ENABLED=false</code>, or <code>DO_NOT_TRACK=1</code> before starting the
+      app, and an organization can turn it off with a managed policy. The code is{" "}
       <a href={`${GITHUB_REPOSITORY_URL}/tree/main/apps/server/src/telemetry`} target="_blank" rel="noopener noreferrer">open source</a>.
     </p>
 
     <h2>Connection diagnostics</h2>
     <p>
       When you use UpComputer Connect, the app sends traces of relay connections, with timing and
-      errors but not your content, to Axiom so we can fix connection problems. Turning telemetry off
+      errors but not your content, to Axiom so we can fix connection problems. Turning usage data off
       stops them too, as does <code>OTEL_SDK_DISABLED=true</code>.
     </p>
 
     <h2>Surveys and feedback</h2>
     <p>
       Answers to in-app surveys, and feedback sent with “Include system info”, are tied to the same
-      pseudonymous ID. With telemetry off, or without system info, they are sent under a one-time
+      pseudonymous ID. With usage data off, or without system info, they are sent under a one-time
       random ID, without IP address or location.
     </p>
 
@@ -73,9 +127,10 @@ import { GITHUB_REPOSITORY_URL } from "../lib/site";
 
     <h2>Retention and your choices</h2>
     <p>
-      Local data stays until you delete it. Telemetry is kept only as long as it helps operate and
-      improve the app. Data held by providers follows their policies. Send access or deletion
-      requests to the contact above.
+      Local data stays until you delete it. Usage data is kept only as long as it helps operate and
+      improve the app. PostHog deletes usage events after one year; removal can take up to two more
+      months, and backups another two weeks. Data held by providers follows their policies. Send
+      access or deletion requests to the contact above.
     </p>
 
     <h2>Changes</h2>

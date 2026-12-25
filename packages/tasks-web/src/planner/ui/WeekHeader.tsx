@@ -356,6 +356,7 @@ export function WeekHeader(props: {
       <div className="flex items-center gap-1">
         <IconAction
           label={gt`Previous week`}
+          track="planner.change_day"
           variant="outline"
           size="icon-sm"
           onClick={() => props.onNavigate("previous-week")}
@@ -364,6 +365,7 @@ export function WeekHeader(props: {
         </IconAction>
         <IconAction
           label={gt`Previous day`}
+          track="planner.change_day"
           variant="outline"
           size="icon-sm"
           className="@max-[22rem]:hidden"
@@ -371,11 +373,17 @@ export function WeekHeader(props: {
         >
           <ChevronLeftIcon />
         </IconAction>
-        <Button size="sm" variant="outline" onClick={() => props.onNavigate("today")}>
+        <Button
+          size="sm"
+          variant="outline"
+          data-track="planner.change_day"
+          onClick={() => props.onNavigate("today")}
+        >
           {gt`Today`}
         </Button>
         <IconAction
           label={gt`Next day`}
+          track="planner.change_day"
           variant="outline"
           size="icon-sm"
           className="@max-[22rem]:hidden"
@@ -385,6 +393,7 @@ export function WeekHeader(props: {
         </IconAction>
         <IconAction
           label={gt`Next week`}
+          track="planner.change_day"
           variant="outline"
           size="icon-sm"
           onClick={() => props.onNavigate("next-week")}
@@ -393,7 +402,14 @@ export function WeekHeader(props: {
         </IconAction>
         <Popover open={menuOpen} onOpenChange={setMenuOpen}>
           <PopoverTrigger
-            render={<Button size="icon-sm" variant="outline" aria-label={gt`View options`} />}
+            render={
+              <Button
+                size="icon-sm"
+                variant="outline"
+                aria-label={gt`View options`}
+                data-track="planner.view_options"
+              />
+            }
           >
             <MoreHorizontalIcon />
           </PopoverTrigger>

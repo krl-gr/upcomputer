@@ -42,6 +42,7 @@ export const MessageCopyButton = memo(function MessageCopyButton({
       render={
         <Button
           aria-label={label}
+          data-track="thread.copy_message"
           onClick={() => copyToClipboard(text)}
           ref={ref}
           type="button"

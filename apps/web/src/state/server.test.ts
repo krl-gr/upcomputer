@@ -29,6 +29,7 @@ import {
   createShortcutKeybindingsAtom,
   latestProviderCheckedAt,
   primaryRelayTracingAllowedAtom,
+  primaryUsageDataAllowedAtom,
   providerManualRefreshStampAtom,
   serverEnvironment,
 } from "./server";
@@ -355,6 +356,50 @@ it("resumes relay tracing when the session's server goes from Off to Minimal", (
   registry.set(liveConfig, config([], false));
 
   expect(answers).toEqual([false, true, false]);
+});
+
+it("knows whether the person's own server shares usage data only once it has answered", () => {
+  const report = (effectiveTier: "off" | "minimal", paused = false) =>
+    ({
+      ...config([]),
+      observability: {
+        telemetry: { effectiveTier, configuredTier: effectiveTier, ...(paused ? { paused } : {}) },
+      },
+    }) as unknown as ServerConfig;
+  const session = Atom.make<ServerConfig | null>(null);
+  using _session = vi.spyOn(environmentSession, "initialConfigValueAtom").mockReturnValue(session);
+  // Left over from before this session, so it does not count as an answer.
+  const live = Atom.make<ServerConfig | null>(report("minimal"));
+  using _live = vi.spyOn(serverEnvironment, "configValueAtom").mockReturnValue(live);
+  const registry = AtomRegistry.make({ initialValues: [[primaryEnvironmentIdAtom, PRIMARY]] });
+  registries.push(registry);
+  const answers: Array<boolean | null> = [];
+  registry.subscribe(primaryUsageDataAllowedAtom, (answer) => answers.push(answer), {
+    immediate: true,
+  });
+
+  registry.set(session, report("minimal", true));
+  registry.set(live, report("minimal"));
+  registry.set(live, report("off"));
+  registry.set(session, null);
+
+  expect(answers).toEqual([null, true, false, null]);
+});
+
+it("asks no server about usage data only where the person can have none of their own", () => {
+  const answer = () => {
+    const registry = AtomRegistry.make({ initialValues: [[primaryEnvironmentIdAtom, null]] });
+    registries.push(registry);
+    return registry.get(primaryUsageDataAllowedAtom);
+  };
+  // This page's server is still being looked up.
+  expect(answer()).toBe(null);
+  vi.stubEnv("VITE_HOSTED_APP_CHANNEL", "latest");
+  try {
+    expect(answer()).toBe(true);
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });
 
 describe("web server config subscription options", () => {

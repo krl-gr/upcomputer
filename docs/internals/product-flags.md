@@ -43,7 +43,7 @@ The web composition carries the flags too. Upstream files call `apps/web/src/pro
 - `cliCommand`: no `up` command row in Settings, General.
 - `mcpApps`: MCP app results show as ordinary tool calls instead of inline apps (`session-logic.ts`).
 - `usageDataNotice`: onboarding shows no note on usage data and Settings no privacy policy row. Both link `PRIVACY_POLICY_URL` in `apps/web/src/legalLinks.ts`, which points at Up.computer's policy, so their copy describes Up.computer's telemetry rather than upstream's.
-- `telemetryLevels`: Settings, General has no Off, Minimal and Full telemetry levels. "Share anonymous usage data" in Settings, About is the one switch.
+- `telemetryLevels`: Settings, General has no Off, Minimal and Full telemetry levels. "Share usage data" in Settings, About is the one switch.
 - `t3Chat`: no T3 Chat page in the UpComputer Connect account menu and no T3 Chat upgrade links under the tunnel meter. Our relay has no T3 Chat link secret, so the link is off there anyway.
 - `fleetTrackSwitch`: Settings, Update track only saves this app's track (`updateTrack/switchDesktopUpdateChannel.ts`), with no npm lookup of the `t3` package, no `UpdateTrackSwitchDialog` and no count of machines left on the other track. Up.computer publishes no npm package, so upstream's lookup would find T3 Code's releases. Without that lookup no release floor is set, so the updater never crosses tracks: the track mismatch text (`client-runtime/src/state/upcomputerTrackDownload.ts`, and its copies in the desktop updater and app menu) points to a download of the saved track instead of upstream's Review.
 - `standaloneCli`: the hosted app's "Run on your computer" steps show the command with the desktop download link, not upstream's `t3.codes/install.sh` installer.

@@ -133,7 +133,16 @@ export function ListActions(props: ListActionsProps) {
   );
   const menu = (
     <Menu>
-      <MenuTrigger render={<Button size={size} variant={variant} aria-label={gt`List options`} />}>
+      <MenuTrigger
+        render={
+          <Button
+            size={size}
+            variant={variant}
+            aria-label={gt`List options`}
+            data-track="planner.list_options"
+          />
+        }
+      >
         <MoreHorizontalIcon />
       </MenuTrigger>
       <MenuPopup align="end">
@@ -171,6 +180,7 @@ export function ListActions(props: ListActionsProps) {
   const week = props.canHideWeek ? (
     <IconAction
       label={props.weekHidden ? gt`Show the week` : gt`Hide the week`}
+      track="planner.toggle_week"
       variant={variant}
       size={size}
       onClick={props.onToggleWeek}

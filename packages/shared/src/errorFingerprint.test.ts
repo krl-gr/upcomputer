@@ -98,7 +98,7 @@ describe("fingerprintError", () => {
 
   it("handles values that are not errors", () => {
     expect(fingerprintError("boom")).toEqual(fingerprintError(42));
-    expect(fingerprintError(undefined).errorClass).toBe("other");
+    expect(fingerprintError(undefined).errorClass).toBe("NotAnError");
     expect(fingerprintError(null).module).toBeUndefined();
   });
 });
@@ -115,7 +115,8 @@ describe("errorClassOf", () => {
     class CustomerAcmeError extends Error {}
     expect(errorClassOf(new CustomerAcmeError("x"))).toBe("other");
     expect(errorClassOf({ _tag: "acme/secret-project" })).toBe("other");
-    expect(errorClassOf(Object.create(null))).toBe("other");
-    expect(errorClassOf("TypeError")).toBe("other");
+    expect(errorClassOf({ message: "Kim's plan" })).toBe("PlainObject");
+    expect(errorClassOf(Object.create(null))).toBe("PlainObject");
+    expect(errorClassOf("TypeError")).toBe("NotAnError");
   });
 });

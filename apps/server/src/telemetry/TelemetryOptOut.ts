@@ -5,7 +5,7 @@ import * as Path from "effect/Path";
 import * as ServerConfig from "../config.ts";
 
 /**
- * The user's own "Share anonymous usage data" choice, kept as a marker in the
+ * The user's own "Share usage data" choice, kept as a marker in the
  * state directory, which updates keep.
  */
 const TELEMETRY_OPT_OUT_FILE = "telemetry-opt-out";

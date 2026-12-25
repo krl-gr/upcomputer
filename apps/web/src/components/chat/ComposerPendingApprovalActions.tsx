@@ -44,6 +44,14 @@ const DEFAULT_APPROVAL_OPTIONS = [
   },
 ] satisfies ReadonlyArray<Unresolved<ProviderApprovalOption>>;
 
+const APPROVAL_TRACK: Record<ProviderApprovalDecision, string> = {
+  accept: "approval.accept",
+  acceptForSession: "approval.accept_session",
+  acceptAlways: "approval.accept_always",
+  decline: "approval.decline",
+  cancel: "approval.cancel",
+};
+
 export const ComposerPendingApprovalActions = memo(function ComposerPendingApprovalActions({
   environmentId,
   requestId,
@@ -74,6 +82,7 @@ export const ComposerPendingApprovalActions = memo(function ComposerPendingAppro
     <>
       {primaryOptions.map((option) => {
         const buttonProps = {
+          "data-track": APPROVAL_TRACK[option.decision],
           disabled: disabled || isResponding || !canRespond,
           "aria-description": option.warning,
           onClick: () => {
@@ -109,7 +118,12 @@ export const ComposerPendingApprovalActions = memo(function ComposerPendingAppro
           <MenuTrigger
             disabled={disabled || isResponding || !canRespond}
             render={
-              <Button size="icon-sm" variant="outline" aria-label={gt`More approval options`} />
+              <Button
+                size="icon-sm"
+                variant="outline"
+                aria-label={gt`More approval options`}
+                data-track="approval.more"
+              />
             }
           >
             <EllipsisIcon />
@@ -119,6 +133,7 @@ export const ComposerPendingApprovalActions = memo(function ComposerPendingAppro
               const item = (
                 <MenuItem
                   key={option.decision}
+                  data-track={APPROVAL_TRACK[option.decision]}
                   disabled={disabled || isResponding || !canRespond}
                   aria-description={option.warning}
                   onClick={() => {

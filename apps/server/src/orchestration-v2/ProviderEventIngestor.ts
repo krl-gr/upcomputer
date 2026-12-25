@@ -39,6 +39,8 @@ import {
   type ProviderTurnReport,
 } from "../telemetry/ProviderUsageAnalytics.ts";
 import { TOOL_COUNT_FIELDS, type ToolCountField } from "../telemetry/eventProjection.ts";
+import { OwnToolCounts } from "../telemetry/OwnToolCounts.ts";
+import { providerFailureReason } from "../telemetry/providerFailureReason.ts";
 import { countToolNames, toolNameKey } from "../telemetry/toolNames.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
@@ -126,8 +128,10 @@ function providerTurnFailureAnalytics(
   terminal: ProviderTurnTerminal,
 ): ProviderTurnFailureAnalytics | undefined {
   if (terminal.status === "failed") {
+    const failureReason = providerFailureReason(terminal.failure);
     return {
       failureClass: terminal.failure.class,
+      ...(failureReason === undefined ? {} : { failureReason }),
       ...(terminal.failure.retryable === null ? {} : { retryable: terminal.failure.retryable }),
     };
   }
@@ -356,6 +360,7 @@ export const layer: Layer.Layer<
     const idAllocator = yield* IdAllocator.IdAllocatorV2;
     const threadCommands = yield* ThreadCommandExecutor.ThreadCommandExecutor;
     const analytics = yield* ProviderTurnAnalytics;
+    const ownToolCounts = yield* OwnToolCounts;
     const agentScope = yield* AgentScope;
     const instances = yield* ProviderInstanceRegistry.ProviderInstanceRegistry;
     const usageLimitResets = yield* UsageLimitResetFallback;
@@ -1268,6 +1273,9 @@ export const layer: Layer.Layer<
                     driver: input.event.driver,
                     providerTurn,
                     toolCounts,
+                    ...(input.analyticsContext?.segment === "native_child"
+                      ? {}
+                      : { toolSuccessCounts: ownToolCounts.take(input.threadId) }),
                     toolNameCounts: countToolNames(
                       counted.flatMap(({ name }) => (name === undefined ? [] : [name])),
                     ),

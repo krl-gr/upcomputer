@@ -1462,6 +1462,7 @@ function RevertUserMessageButton({
           size="xs"
           variant="ghost"
           disabled={activity.isRevertingCheckpoint || activity.isWorking}
+          data-track="thread.edit_message"
           onClick={() => ctx.onRevertToTurnCount(turnCount, messageId)}
           aria-label={gt`Edit from here`}
         />

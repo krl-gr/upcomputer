@@ -3,6 +3,7 @@ import {
   DESKTOP_UPDATE_IN_PROGRESS_MARKER_FILE,
   DESKTOP_UPDATE_IN_PROGRESS_TTL_MS,
 } from "@t3tools/contracts/desktopBootstrap";
+import type { DesktopUpdateFailureReason } from "@t3tools/contracts/errorTelemetry";
 import {
   DesktopUpdateChannelSchema,
   type DesktopRuntimeInfo,
@@ -69,6 +70,7 @@ import {
   reduceDesktopUpdateStateOnUpdateAvailable,
   resolveNotAppliedInstallVersion,
 } from "./updateMachine.ts";
+import * as UpdateTelemetry from "./UpdateTelemetry.ts";
 
 const CHANNEL_CHANGE_RETRY_DELAY = Duration.seconds(1);
 const CHANNEL_CHANGE_RETRIES = 30;
@@ -109,6 +111,7 @@ const DesktopUpdateInstallRecord = Schema.fromJsonString(
     fromVersion: Schema.String,
     targetVersion: Schema.String,
     startedAt: Schema.optional(Schema.Number),
+    reported: Schema.optional(Schema.Boolean),
   }),
 );
 const decodeInstallRecord = Schema.decodeUnknownEffect(DesktopUpdateInstallRecord);
@@ -316,19 +319,13 @@ function summarizeCause(cause: unknown, depth: number): string {
 
 /** electron-updater failures read as a reason a person can act on. */
 function plainUpdateReason(cause: unknown): string | undefined {
-  const text = describeUpdateErrorCause(cause).toLowerCase();
-  if (
-    /enotfound|eai_again|econnrefused|econnreset|etimedout|net::err|network|socket hang up/u.test(
-      text,
-    )
-  )
-    return "it couldn't reach the update server";
-  if (/signature|code sign|not signed|checksum|sha512/u.test(text))
-    return "the download didn't pass its signature check";
-  if (/enospc|no space/u.test(text)) return "the disk is full";
-  if (/eacces|eperm|permission denied|read-only/u.test(text))
-    return "it wasn't allowed to replace the app files";
-  return undefined;
+  const phrases: Partial<Record<DesktopUpdateFailureReason, string>> = {
+    network: "it couldn't reach the update server",
+    signature: "the download didn't pass its signature check",
+    disk_full: "the disk is full",
+    permission: "it wasn't allowed to replace the app files",
+  };
+  return phrases[UpdateTelemetry.updateFailureReason(describeUpdateErrorCause(cause))];
 }
 
 function updateFailureSentence(action: string, cause: unknown): string {
@@ -491,6 +488,7 @@ export const make = Effect.gen(function* () {
     ),
   );
 
+  const telemetry = yield* UpdateTelemetry.make(environment.appVersion);
   const stateChanges = yield* PubSub.sliding<DesktopUpdateState>(16);
   // Serialize writes and publishes against subscription so snapshots cannot overlap the first change.
   const stateMutex = yield* Semaphore.make(1);
@@ -504,7 +502,7 @@ export const make = Effect.gen(function* () {
       .withPermits(1)(
         Ref.set(updateStateRef, state).pipe(Effect.andThen(PubSub.publish(stateChanges, state))),
       )
-      .pipe(Effect.andThen(emitState));
+      .pipe(Effect.andThen(emitState), Effect.andThen(telemetry.observe(state)));
 
   const updateState = (
     f: (state: DesktopUpdateState) => DesktopUpdateState,
@@ -734,6 +732,7 @@ export const make = Effect.gen(function* () {
             "desktop.updates.handleCheckForUpdatesFailure",
           )(function* (error) {
             yield* Ref.set(lastCheckFailedRef, true);
+            yield* telemetry.failed("check", describeUpdateErrorCause(error.cause));
             const failedAt = yield* currentIsoTimestamp;
             yield* updateState((current) =>
               // A failed check does not withdraw the offer an earlier check found.
@@ -762,6 +761,7 @@ export const make = Effect.gen(function* () {
 
   const failDownload = Effect.fn("desktop.updates.failDownload")(function* (message: string) {
     yield* updateState((current) => reduceDesktopUpdateStateOnDownloadFailure(current, message));
+    yield* telemetry.failed("download", message);
     yield* logUpdaterWarning(message);
   });
 
@@ -904,6 +904,7 @@ export const make = Effect.gen(function* () {
         ElectronUpdaterDownloadUpdateError: Effect.fn("desktop.updates.handleDownloadFailure")(
           function* (error) {
             const cause = describeUpdateErrorCause(error.cause);
+            yield* telemetry.failed("download", cause);
             yield* updateState((current) =>
               reduceDesktopUpdateStateOnDownloadFailure(current, `${error.message} ${cause}`),
             );
@@ -927,6 +928,7 @@ export const make = Effect.gen(function* () {
         }
         const error = new DesktopUpdateUnexpectedActionError({ action: "download", cause });
         return Effect.gen(function* () {
+          yield* telemetry.failed("download", describeUpdateErrorCause(cause));
           yield* updateState((current) =>
             reduceDesktopUpdateStateOnDownloadFailure(current, error.message),
           );
@@ -1019,6 +1021,7 @@ export const make = Effect.gen(function* () {
     );
     if (Option.isNone(record) || Option.isNone(version)) {
       yield* removeInstallRecord;
+      if (Option.isSome(record)) yield* telemetry.settled(record.value);
       return { version, pendingMs: 0 };
     }
     const { startedAt } = record.value;
@@ -1029,8 +1032,29 @@ export const make = Effect.gen(function* () {
         : Math.min(INSTALL_APPLY_GRACE_MS, Math.max(0, startedAt + INSTALL_APPLY_GRACE_MS - now));
     return { version, pendingMs };
   });
+  // The record outlives this run to keep the notice, so it also says that the failure was counted.
+  const reportNotAppliedInstall = Effect.gen(function* () {
+    const record = yield* fileSystem
+      .readFileString(installRecordPath)
+      .pipe(Effect.flatMap(decodeInstallRecord));
+    if (record.reported === true) return;
+    yield* telemetry.settled(record);
+    yield* fileSystem.writeFileString(
+      installRecordPath,
+      yield* encodeInstallRecord({ ...record, reported: true }),
+    );
+  });
   const flagNotAppliedInstall = (version: string) =>
     Ref.set(notAppliedVersionRef, Option.some(version)).pipe(
+      Effect.andThen(
+        reportNotAppliedInstall.pipe(
+          Effect.catch((error) =>
+            logUpdaterWarning("Could not mark the update install as reported.", {
+              errorTag: error._tag,
+            }),
+          ),
+        ),
+      ),
       Effect.andThen(
         logUpdaterWarning("the last update install did not apply", {
           version: environment.appVersion,
@@ -1200,6 +1224,7 @@ export const make = Effect.gen(function* () {
           Effect.catchTags({
             ElectronUpdaterQuitAndInstallError: Effect.fn("desktop.updates.handleInstallFailure")(
               function* (error) {
+                yield* telemetry.failed("install", describeUpdateErrorCause(error.cause));
                 yield* recoverFailedInstall(error.message);
                 yield* logUpdaterError(error.message, {
                   errorTag: error._tag,
@@ -1219,6 +1244,7 @@ export const make = Effect.gen(function* () {
                 return yield* Effect.failCause(cause);
               }
               const error = new DesktopUpdateUnexpectedActionError({ action: "install", cause });
+              yield* telemetry.failed("install", describeUpdateErrorCause(cause));
               yield* recoverFailedInstall(error.message);
               yield* logUpdaterError(error.message, {
                 errorTag: error._tag,
@@ -1476,6 +1502,7 @@ export const make = Effect.gen(function* () {
       cause,
     });
     if (Option.isSome(activeAction) && activeAction.value === "install") {
+      yield* telemetry.failed("install", describeUpdateErrorCause(cause));
       yield* recoverFailedInstall(error.message);
       yield* logUpdaterError(error.message, {
         errorTag: error._tag,
@@ -1486,6 +1513,7 @@ export const make = Effect.gen(function* () {
     }
 
     if (Option.isNone(activeAction)) {
+      yield* telemetry.failed("check", describeUpdateErrorCause(cause));
       const checkedAt = yield* currentIsoTimestamp;
       yield* updateState(({ trackMismatch: _trackMismatch, ...current }) => ({
         ...current,

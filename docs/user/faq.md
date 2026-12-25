@@ -91,7 +91,7 @@ tunnel that runs on your computer. The relay does not carry your sessions.
 
 Up.computer does send basic product usage events, such as which provider and model ran and token
 totals. They never include prompts, replies or file contents. To turn them off, turn off
-**Share anonymous usage data** in **Settings > About**, or set `T3CODE_TELEMETRY_ENABLED=false` or
+**Share usage data** in **Settings > About**, or set `T3CODE_TELEMETRY_ENABLED=false` or
 `DO_NOT_TRACK=1` before starting the server. See
 [Product usage data](./telemetry.md) for the full list.
 

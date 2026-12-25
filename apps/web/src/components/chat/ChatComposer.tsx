@@ -72,7 +72,11 @@ import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { OrchestrationV2Run } from "@t3tools/contracts/orchestrationV2";
 import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
-import { type ServerProvider, toTelemetryProvider } from "@t3tools/contracts/server";
+import {
+  type ComposerSendFailureReason,
+  type ServerProvider,
+  toTelemetryProvider,
+} from "@t3tools/contracts/server";
 import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 import type {
   EnvironmentConnectionPresentation,
@@ -374,6 +378,13 @@ import {
   resolveProviderSlashCommandsForCwd,
 } from "@t3tools/client-runtime/providerSkills";
 import { useRecordClientEvent } from "../../hooks/useRecordClientEvent";
+import {
+  blockedProviderReason,
+  composerAnalytics,
+  isDraftBeingSent,
+  isTypedInput,
+  noAgentReason,
+} from "../../composerAnalytics";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { Kbd } from "../ui/kbd";
 import { fillPendingSecretRequest } from "./SecretRequestCard";
@@ -534,6 +545,8 @@ export interface ChatComposerHandle {
     selectedModelSelection: ModelSelection;
     multipleModelSelections: ReadonlyArray<ModelSelection> | null;
     providerAvailable: boolean;
+    /** Why `providerAvailable` is false. */
+    providerFailureReason: ComposerSendFailureReason | null;
     selectedProvider: ProviderDriverKind;
     selectedModel: string;
     selectedProviderModels: ReadonlyArray<ServerProvider["models"][number]>;
@@ -574,6 +587,8 @@ export interface ChatComposerProps {
   canResume: boolean;
   isRevertingCheckpoint?: boolean;
   sendDisabledReason: string | null;
+  /** The missing folder is what `sendDisabledReason` says. */
+  workspaceMissing?: boolean;
   isPreparingWorktree: boolean;
   canSteer: boolean;
   bannerItems: readonly ComposerBannerStackItem[];
@@ -805,6 +820,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     canResume,
     isRevertingCheckpoint = false,
     sendDisabledReason: externalSendDisabledReason,
+    workspaceMissing = false,
     isPreparingWorktree,
     canSteer,
     environmentUnavailable,
@@ -1450,6 +1466,21 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     (selectedProviderEntry?.driverKind === "opencode" && selectedModel.trim().length === 0
       ? gt`Choose an OpenCode model before sending.`
       : null);
+  const providerFailureReason = noProviderAvailable
+    ? noAgentReason({
+        catalogPending: providerCatalogPending,
+        firstRunAgent: firstRunAgentStatus,
+        providers: providerInstanceEntries
+          .filter(
+            (entry) =>
+              unavailableProviderInstanceId === undefined ||
+              entry.instanceId === unavailableProviderInstanceId,
+          )
+          .map((entry) => entry.snapshot),
+      })
+    : multipleModelSelections === null && providerSendBlockReason !== null && selectedProviderEntry
+      ? blockedProviderReason(selectedProviderEntry.snapshot)
+      : null;
   const sendDisabledReason =
     externalSendDisabledReason ??
     (multipleModelSelections?.length === 0 ? gt`Select at least one model.` : null) ??
@@ -3044,6 +3075,24 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     return hasMessageToSend;
   };
 
+  const reportBlockedSend = (reason: ComposerSendFailureReason) => {
+    // Answers and edits of a queued message are not new messages.
+    if (activePendingProgress || isEditingQueuedMessage) return;
+    if (promptRef.current.trim().length === 0 && !hasMessageToSend) return;
+    if (isDraftBeingSent(composerDraftTarget)) return;
+    composerAnalytics.sendFailed(environmentId, reason);
+  };
+  const blockedSendReason = (): ComposerSendFailureReason => {
+    if (environmentUnavailable !== null) return "not_connected";
+    if (!readEnvironmentScope(environmentId, AuthOrchestrationOperateScope)) return "not_allowed";
+    if (workspaceMissing) return "workspace_missing";
+    if (externalSendDisabledReason !== null) return "not_ready";
+    if (providerFailureReason !== null) return providerFailureReason;
+    if (multipleModelSelections?.length === 0) return "no_model";
+    if (keys.length > 0) return "needs_choice";
+    if (attachmentBlockReason !== null) return "attachment";
+    return runtimeModeCeilingDenial === undefined ? "other" : "not_allowed";
+  };
   const submitComposerRef = useRef<
     (
       dispatchMode?: ComposerDispatchMode,
@@ -3168,6 +3217,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       submissionBlocked ||
       !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope)
     ) {
+      reportBlockedSend(blockedSendReason());
       event?.preventDefault();
       return false;
     }
@@ -3185,6 +3235,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       return false;
     }
     if (notifyIfDraftWorkPending(attachmentTargetKey, m)) {
+      reportBlockedSend("not_ready");
       event?.preventDefault();
       return false;
     }
@@ -3244,6 +3295,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       },
     });
     setComposerSubmissionError(submission.validationMessage);
+    if (submission.validationMessage !== null) reportBlockedSend("too_long");
     if (!submission.didDispatch) return false;
     onTypingGuardSend();
     if (shouldBlurMobileComposerOnSubmit()) {
@@ -3593,6 +3645,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           onClick={firstRunAgent.retry}
           disabled={firstRunAgent.retrying}
           data-chat-first-run-agent="failed"
+          data-track="onboarding.first_run_agent.retry"
           className="shrink-0"
         >
           <RefreshCwIcon className="size-4" />
@@ -3607,6 +3660,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
             });
             void navigate({ to: "/welcome" });
           }}
+          data-track="onboarding.first_run_agent.connect_other"
           className="shrink-0"
         >
           {gt`Connect another agent`}
@@ -5031,6 +5085,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         providerAvailable:
           multipleModelSelections !== null ||
           (!noProviderAvailable && providerSendBlockReason === null),
+        providerFailureReason,
         selectedProvider,
         selectedModel,
         selectedProviderModels,
@@ -5119,6 +5174,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       routeKind,
       noProviderAvailable,
       providerSendBlockReason,
+      providerFailureReason,
       selectedPromptEffort,
       selectedProvider,
       selectedProviderModels,
@@ -5290,6 +5346,15 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     <form
       ref={composerFormRef}
       onSubmit={submitComposerStable}
+      onInput={(event) => {
+        if (
+          isTypedInput(event.nativeEvent) &&
+          event.target instanceof Element &&
+          event.target.closest('[data-testid="composer-editor"]')
+        ) {
+          composerAnalytics.typed(environmentId);
+        }
+      }}
       onPointerDownCapture={(event) => {
         // A click anywhere on the compact row but its own controls puts the caret in its prompt.
         if (!isComposerCompactRow) return;

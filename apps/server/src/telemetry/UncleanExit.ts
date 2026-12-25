@@ -81,6 +81,8 @@ type UncleanExitReason =
   | "suspended"
   | "renderer_gone"
   | "backend_exited"
+  /** The app was running and ended with no word from the OS: killed, crashed or lost power. */
+  | "app_ended"
   | "unknown";
 
 /**
@@ -114,7 +116,7 @@ function explainUncleanExit(
         ...(last.signal === null ? {} : { exitSignal: last.signal }),
       };
     case "running":
-      return { reason: "unknown" };
+      return { reason: "app_ended" };
   }
 }
 

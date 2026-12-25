@@ -178,7 +178,7 @@ function firstRunAgentAutoRetry(setup: {
 }
 
 /** A user message in any thread means a turn was requested. */
-const turnRequestedAtom = Atom.make((get) =>
+export const turnRequestedAtom = Atom.make((get) =>
   get(environmentThreadShells.threadShellsAtom).some(
     (thread) => thread.latestUserMessageAt !== null,
   ),

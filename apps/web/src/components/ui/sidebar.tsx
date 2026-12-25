@@ -467,6 +467,7 @@ function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<t
       )}
       data-sidebar="trigger"
       data-slot="sidebar-trigger"
+      data-track="sidebar.toggle"
       aria-pressed={isOpen}
       onClick={(event) => {
         onClick?.(event);

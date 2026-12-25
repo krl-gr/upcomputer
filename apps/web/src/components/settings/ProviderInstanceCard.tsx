@@ -155,6 +155,7 @@ function ProviderVersionUpdateAction(props: {
         variant="outline"
         className={cn(stretch ? "w-full" : "w-fit")}
         disabled={isUpdating}
+        data-track="settings.providers.update"
         onClick={onRun}
       >
         {isUpdating ? <Spinner /> : <DownloadIcon />}

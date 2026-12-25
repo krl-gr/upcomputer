@@ -46,11 +46,22 @@ Every id is SHA-256 hashed with [one helper](../../packages/shared/src/telemetry
 on both sides, so a Connect account hashes the same on the client and the server.
 The server accepts only hashes from clients.
 
+## Place
+
+Only the country is kept, and the server works it out itself, from its time zone
+([country.ts](../../apps/server/src/telemetry/country.ts)). PostHog could derive it from the
+request's address, but then the city, postal code and coordinates arrive with it, and keeping
+them out would depend on project settings and a transformation that lets events through when it
+fails. So every event withholds the address and turns the lookup off, and puts the country where
+reports already read it, `$geoip_country_code`. The time zone is the server's: a VPN no longer
+changes the country, and a rented server (often set to UTC) has none. Do not send the time zone
+or the region: both are finer than the country.
+
 ## Opt-out
 
 Four things turn analytics off: `T3CODE_TELEMETRY_ENABLED=false`, `DO_NOT_TRACK=1` (which wins
 over `T3CODE_TELEMETRY_ENABLED=true`), a managed policy with `telemetry: false`, and the user's
-**Share anonymous usage data** switch, saved as a `telemetry-opt-out` marker in the state
+**Share usage data** switch, saved as a `telemetry-opt-out` marker in the state
 directory. The variables and the policy win; the switch then shows locked. Switching off drops the buffer and the failed batch and sends no event about
 it. Relay tracing reads the same marker through
 [TelemetryOptOut](../../apps/server/src/telemetry/TelemetryOptOut.ts), and the server reports
@@ -159,7 +170,11 @@ fields unknown; a missing origin is never a person.
 ## Onboarding funnel
 
 Measure a new install with ordered steps for one identity, not period-wide counts.
-`app.first_launch` starts it. `app.launched` is a desktop launch and
+`app.first_launch` starts it. A server run without the desktop app has a funnel of its own,
+`server.first_launch` and then `server.first_*` for the same steps, so the two never mix. It
+starts only where no install id existed, so older servers stay out. A container without a kept
+home is new at every start, and a server the desktop app starts over SSH counts too: divide by
+installs that also reached `server.first_message_sent`. `app.launched` is a desktop launch and
 `server.started` with `startupContext: "restart"` is a backend restart inside one.
 `server.stopped.uptimeMs` is the desktop session length, and
 `client.disconnected.connectedMs` covers a closed window or tab.
@@ -262,6 +277,69 @@ which is also why tool events carry no per-thread sequence. A handoff to several
 threads, such as `create_threads`, records one `mcp.tool.invoked` per target, each
 repeating the call's outcome and duration, so event counts are not call counts.
 
+## Typing and failed sends
+
+`app.first_message_typed` and `composer.send_failed` split installs that never send a message
+into those that had nothing to ask and those that tried. Both go to the environment the composer
+belongs to, the one that records `app.first_message_sent`, so hosted pages and desktops with
+their local environment off send them too. Two opt-outs apply: that server's, and the primary
+environment's, which the client checks, so a person who opted out at home sends neither from chats
+on other servers. Until the primary environment has answered in this session the client holds them.
+Only someone who may send messages counts: a read-only visitor can type in the box too, and would
+use up the install's one typing mark.
+
+`app.first_message_typed` is a milestone: the client may repeat it, and the server's marker file
+keeps it to one per install. Only a key press or IME text in the message box counts. A restored
+draft, text the app inserts, a paste, a drop and app dictation do not, so an install can send its
+first message without it. An install that already sent messages before updating reports it at its
+next typing, after its `app.first_message_sent`: order the funnel from `app.first_launch`.
+
+`composer.send_failed` is one press of send, with something to send, that ended without the
+message accepted. `client.turn.requested` counts only accepted messages, so one press is in both
+only in three cases: the connection dropped after the server accepted it and before it answered
+(`not_connected`), the server accepted it but did not answer in time or failed while taking it
+(`unconfirmed`), or the send compacted the chat first, which is an accepted message of its own,
+and the message then failed. What goes wrong after acceptance belongs to
+`provider.readiness.failed` and `provider.turn.completed`. The app's own resends after a dropped
+socket are part of the same press; a person pressing send again is a new one, unless the same
+draft is still going out, and the same reason within a second is folded. For a send to several
+models it counts only when none started. Answers to an agent's question, feedback on an approval, edits of a queued message,
+Codex feedback and sends the person cancelled do not count, and a click on a disabled send
+button is not seen.
+
+Three failures are missed. The message that starts a chat has no time limit, unlike later ones, so
+a server that hangs on it reports nothing. A press with only expired terminal context to send
+counts as empty. A dictated message refused before it is sent, because the person left the chat
+before the dictation finished, is not counted.
+
+`reason` comes from the app's state or the error's type, never its text:
+
+| `reason`            | Meaning                                                                       |
+| ------------------- | ----------------------------------------------------------------------------- |
+| `no_agent`          | No agent is installed, turned on or working                                   |
+| `agent_starting`    | The agent is still being installed, started or checked                        |
+| `signed_out`        | The agent is installed but signed out                                         |
+| `no_model`          | No usable model is chosen                                                     |
+| `no_project`        | The draft's project is gone                                                   |
+| `workspace_missing` | The chat's folder is gone                                                     |
+| `needs_choice`      | The app asks for a machine, a base branch, a single bot or a pasted key first |
+| `not_allowed`       | A managed policy, or a permission beyond sending messages, forbids it         |
+| `not_ready`         | The app is busy, such as loading the chat or preparing its worktree           |
+| `still_sending`     | Another message is still going out                                            |
+| `not_connected`     | No connection, or it dropped before the server answered                       |
+| `unconfirmed`       | No answer in time, or an internal error; the server may have the message      |
+| `attachment`        | An attachment or attached context cannot be sent                              |
+| `too_long`          | The message is over the length limit                                          |
+| `rejected`          | The server refused the message                                                |
+| `other`             | Anything else, such as a draft edited while it was being sent                 |
+
+Unlike clicks, these two wait in memory for the environment to connect (at most 20, lost when
+the app closes), because a lost connection is one of the reasons. Each carries its age, which
+dates it, and the server drops one from before the person last turned analytics on or from before
+the server started, since an earlier run may have been opted out. So failures while the server
+itself was down are missing, and typing the server dropped counts again only after the app is
+reopened. The phone app sends neither: its own composer queues messages while offline.
+
 ## Failure categories
 
 `provider.readiness.failed.errorCategory` is read from error tags, JSON-RPC and errno
@@ -354,8 +432,9 @@ lifecycle change in `telemetry-desktop-state` beside the marker, written synchro
 because Windows may end the process as soon as a session-end listener returns. The
 next desktop backend turns it into `reason`: `os_shutdown`, `suspended`,
 `renderer_gone` (with `rendererReason` and `exitCode`), `backend_exited` (with
-`exitCode` or `exitSignal`), or `unknown` when nothing was recorded after that backend
-started, which includes a force-quit app and every non-desktop server. A main window
+`exitCode` or `exitSignal`), `app_ended` when the app's last word was that it was
+running (a force-quit or a killed app; older builds sent `unknown`), or `unknown`
+when it left nothing, which includes every non-desktop server. A main window
 that reloads after its renderer crash records `running` again, so a later force-quit
 is not blamed on that crash. Nothing replaces `os_shutdown` in its session, since the
 OS then also kills the renderer and the backend. Crash rates should leave out
@@ -376,7 +455,8 @@ but the control's role and its `data-track` name. Our buttons, links and their
 labels, titles and hrefs carry thread, task and project names and ids, so text-based
 capture, PostHog autocapture or session replay would leak them. A control without a
 valid name counts as `untracked`, which still shows click volume per view; name a
-control by adding `data-track="area.action"` where it is rendered. The view comes from
+control by adding `data-track="area.action"` where it is rendered. Name what it does, not where
+it sits (`projects.pick`, `bots.create`), so the name survives a redesign; `view` says where. The view comes from
 the route's shape, never its params; a section the URL does not tell apart names
 itself with `useAnalyticsView`, as `/tasks` does for automations. Clicks
 are counted only while the primary environment is connected, folded when the same
@@ -402,9 +482,8 @@ methods and removals, passes `track={null}` and names each choice in its handler
 
 ## Delivery
 
-The server sends batches to the ingest endpoint at `ingest.t3.codes`, which archives
-every event and forwards some of them to PostHog. A send can fail after the endpoint
-has stored the batch, so every retry is a copy.
+The server sends batches straight to PostHog's US host, `us.i.posthog.com`. A send can fail
+after the endpoint has stored the batch, so every retry is a copy.
 [Delivery](../../apps/server/src/telemetry/AnalyticsService.ts) gives each event a
 uuid when it is recorded (the endpoint rejects events without one), backs off after
 a failed send, and drops a batch after a few tries. Without these limits, one stuck

@@ -200,7 +200,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("UserSurveys", (i
       // With analytics on, the answer carries the usual app details.
       assert.strictEqual(sent!.properties.$process_person_profile, false);
       assert.isString(sent!.properties.t3CodeVersion);
-      assert.notProperty(sent!.properties, "$ip");
+      assert.strictEqual(sent!.properties.$ip, "127.0.0.1");
     }),
   );
 
@@ -400,7 +400,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("UserSurveys", (i
 
       // System info with analytics on: identified, with the usual app details and the kernel version.
       const withInfo = yield* send({ text: "Idea", systemInfo: SYSTEM_INFO }, true);
-      assert.notProperty(withInfo.properties, "$ip");
+      assert.strictEqual(withInfo.properties.$ip, "127.0.0.1");
       assert.notProperty(withInfo.properties, "email");
       assert.isString(withInfo.properties.t3CodeVersion);
       assert.strictEqual(withInfo.properties.appVersion, "0.0.40");

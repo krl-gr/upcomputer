@@ -38,6 +38,7 @@ import * as SqlitePersistence from "../persistence/Sqlite.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import * as AnalyticsService from "../telemetry/AnalyticsService.ts";
+import { OwnToolCounts } from "../telemetry/OwnToolCounts.ts";
 import * as ProviderUsageAnalytics from "../telemetry/ProviderUsageAnalytics.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as EventSink from "./EventSink.ts";
@@ -433,6 +434,7 @@ it.effect("times a turn's first model output and claims the first completed turn
       ...base,
       event: { type: "turn_item.updated", driver: CODEX_DRIVER, turnItem: item(1, 850) },
     });
+    (yield* OwnToolCounts).succeeded(threadEvent.threadId, "task_create");
     // A later item, or the same one streaming on, does not move the first output.
     yield* ingestor.ingestNormalized({
       ...base,
@@ -452,6 +454,8 @@ it.effect("times a turn's first model output and claims the first completed turn
       ["provider.turn.completed", "app.first_turn_completed"],
     );
     assert.include(events[0]?.properties as object, { ttftMs: 850, durationMs: 2_000 });
+    assert.deepNestedInclude(events[0]?.properties, { toolSuccessCounts: { task_create: 1 } });
+    assert.isUndefined((yield* OwnToolCounts).take(threadEvent.threadId));
     assert.deepEqual(events[1]?.properties, { provider: CODEX_DRIVER });
   }).pipe(
     Effect.provide(

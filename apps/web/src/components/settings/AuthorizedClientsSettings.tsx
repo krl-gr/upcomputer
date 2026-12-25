@@ -305,6 +305,7 @@ export const PairingLinkListRow = memo(function PairingLinkListRow({
               variant="outline"
               aria-expanded={isQrPanelOpen}
               aria-controls={qrPanelId}
+              data-track="settings.connections.show_qr"
               onClick={() => setIsQrPanelOpen((open) => !open)}
             >
               <QrCodeIcon aria-hidden />
@@ -587,7 +588,12 @@ export const CreatePairingLink = memo(function CreatePairingLink({
         {pairingDenial === undefined ? (
           <DialogTrigger
             render={
-              <Button size="xs-multiline" className="max-w-full" variant="default">
+              <Button
+                size="xs-multiline"
+                className="max-w-full"
+                variant="default"
+                data-track="settings.connections.create_link"
+              >
                 <PlusIcon className="size-3" />
                 <T>Create link</T>
               </Button>

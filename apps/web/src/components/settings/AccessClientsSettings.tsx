@@ -213,7 +213,9 @@ export function AccessClientsSettings(props: {
               props.createLink
             ) : linkable.length === 0 ? null : (
               <Menu>
-                <MenuTrigger render={<Button size="xs" />}>
+                <MenuTrigger
+                  render={<Button size="xs" data-track="settings.connections.create_link" />}
+                >
                   <PlusIcon aria-hidden className="size-3" />
                   <T>Create link</T>
                 </MenuTrigger>

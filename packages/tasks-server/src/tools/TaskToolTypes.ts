@@ -3,6 +3,8 @@ import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ProviderInteractionMode, RuntimeMode } from "@t3tools/contracts/providerPolicy";
 
+import type { ToolFailureCode } from "../mcp/toolFailureCode.ts";
+
 /**
  * A task tool as the MCP server lists it. These replace the V1 fork's dynamic
  * tool API: upstream v2 gives every provider the core MCP server, so the task
@@ -39,4 +41,6 @@ export interface TaskToolInvocationContext {
 export interface TaskToolCallResult {
   readonly isError: boolean;
   readonly text: string;
+  /** Set when an error, not a refusal, ended the call. */
+  readonly failure?: ToolFailureCode;
 }

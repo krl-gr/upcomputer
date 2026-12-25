@@ -446,7 +446,12 @@ export function UsagePage() {
             }}
           >
             {WINDOW_OPTIONS.map((option) => (
-              <Toggle key={option.days} value={String(option.days)} title={shortcutTitle(option)}>
+              <Toggle
+                key={option.days}
+                value={String(option.days)}
+                title={shortcutTitle(option)}
+                data-track="usage.period"
+              >
                 {m(option.label)}
               </Toggle>
             ))}
@@ -462,12 +467,18 @@ export function UsagePage() {
           }}
         >
           {METRIC_OPTIONS.map((option) => (
-            <Toggle key={option.value} value={option.value} title={shortcutTitle(option)}>
+            <Toggle
+              key={option.value}
+              value={option.value}
+              title={shortcutTitle(option)}
+              data-track={`usage.${option.value}`}
+            >
               {m(option.label)}
             </Toggle>
           ))}
         </ToggleGroup>
         <Button
+          data-track="usage.refresh"
           onClick={refreshWindow}
           aria-label={showingLimits ? gt`Refresh limits` : gt`Refresh usage`}
           aria-busy={isRefreshing}
@@ -483,6 +494,7 @@ export function UsagePage() {
           <Select value={String(windowDays)} onValueChange={(value) => selectWindow(Number(value))}>
             <SelectTrigger
               aria-label={gt`Usage period`}
+              data-track="usage.period"
               size="compact"
               variant="ghost"
               className="w-auto min-w-0"
@@ -510,6 +522,7 @@ export function UsagePage() {
         >
           <SelectTrigger
             aria-label={gt`Usage metric`}
+            data-track="usage.metric"
             size="compact"
             variant="ghost"
             className="w-auto min-w-0"
@@ -525,6 +538,7 @@ export function UsagePage() {
           </SelectPopup>
         </Select>
         <Button
+          data-track="usage.refresh"
           onClick={refreshWindow}
           aria-label={showingLimits ? gt`Refresh limits` : gt`Refresh usage`}
           aria-busy={isRefreshing}
@@ -939,7 +953,7 @@ function UsageOverview({
                 { value: "time", label: shownHourly ? gt`Hour` : gt`Day` },
               ] as const
             ).map((option) => (
-              <Toggle key={option.value} value={option.value}>
+              <Toggle key={option.value} value={option.value} data-track="usage.breakdown">
                 {option.label}
               </Toggle>
             ))}

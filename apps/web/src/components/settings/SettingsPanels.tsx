@@ -374,6 +374,7 @@ function AboutVersionSection() {
                   size="sm"
                   variant="outline"
                   disabled={buttonDisabled || isUpdateActionPending}
+                  data-track="settings.about.update"
                   onClick={handleButtonClick}
                 >
                   {buttonLabel}

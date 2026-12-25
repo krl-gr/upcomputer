@@ -285,6 +285,7 @@ export function ComposerControlsBar(props: {
         }
       }}
       data-chat-provider-unavailable="true"
+      data-track="settings.providers.open"
       className="shrink-0"
     >
       <CircleAlertIcon className="size-4" />
