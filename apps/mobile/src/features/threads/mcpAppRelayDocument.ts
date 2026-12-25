@@ -1,11 +1,16 @@
-import { MCP_APP_DOCUMENT_MESSAGE, MCP_APP_DOCUMENT_TIMEOUT_MS } from "@t3tools/shared/mcpApp";
+import {
+  MCP_APP_COLOR_SCHEME_PARAM,
+  MCP_APP_DOCUMENT_MESSAGE,
+  MCP_APP_DOCUMENT_TIMEOUT_MS,
+} from "@t3tools/shared/mcpApp";
 
 // Android exposes ReactNativeWebView to every frame. Only the relay knows the secret and can attest activation.
 export function mcpAppRelayDocument(src: string, allow: string, secret: string, proof: string) {
   const scriptValue = (value: string) => JSON.stringify(value).replace(/</g, "\\u003c");
+  // A frame is see-through only while its color scheme matches this page's, so both follow the phone from the first paint.
   // oxlint-disable-next-line t3code/no-untranslated-copy -- The relay contains only HTML and JavaScript.
   return `<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1">
-<style>html,body{margin:0;height:100%;background:transparent}iframe{border:0;display:block;width:100%;height:100%}</style></head>
+<style>:root{color-scheme:light dark}html,body{margin:0;height:100%;background:transparent}iframe{border:0;display:block;width:100%;height:100%}</style></head>
 <body><script>(function(){
 var frame=document.createElement("iframe"),secret=${scriptValue(secret)},proof=${scriptValue(proof)};
 var port,live=true,loaded=false,timeout,unconfirmed=new Map(),probe=0;
@@ -53,7 +58,9 @@ window.__t3McpAppReceive=function(m){if(live&&port)port.postMessage({message:m,o
 frame.setAttribute("sandbox","allow-scripts allow-forms");
 frame.setAttribute("allow",${scriptValue(allow)});
 frame.setAttribute("referrerpolicy","no-referrer");
-frame.src=${scriptValue(src)};
+var url=new URL(${scriptValue(src)});
+url.searchParams.set(${scriptValue(MCP_APP_COLOR_SCHEME_PARAM)},window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+frame.src=url.href;
 document.body.append(frame);
 })();</script></body></html>`;
 }

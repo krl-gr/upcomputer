@@ -10,7 +10,7 @@ const REQUEST = { jsonrpc: "2.0", id: 1, method: "resources/read", params: { uri
 type Listener = (event: unknown) => void;
 
 // Runs the relay page's script against stand-ins for the page, its app frame and React Native.
-function runRelay() {
+function runRelay({ dark = false } = {}) {
   const html = mcpAppRelayDocument("https://environment.test/app", "", SECRET, PROOF);
   const script = /<script>([\s\S]*)<\/script>/.exec(html)![1]!;
   const relayed: Array<unknown> = [];
@@ -30,6 +30,7 @@ function runRelay() {
     },
   };
   const page = {
+    matchMedia: () => ({ matches: dark }),
     ReactNativeWebView: {
       postMessage: (text: string) => {
         const envelope = JSON.parse(text) as { readonly secret: string; readonly message: unknown };
@@ -49,6 +50,7 @@ function runRelay() {
     { origin: "null" },
   );
   return {
+    frame,
     relayed,
     toFrameWindow,
     fromFrame: (data: unknown, ports: ReadonlyArray<unknown> = []) =>
@@ -127,4 +129,14 @@ it("relays confirmed messages only while the document is live", () => {
   expect(relay.relayed).toEqual([REQUEST, { t3: "navigated" }]);
   expect(toPort).toHaveLength(3);
   expect(relay.toFrameWindow).toEqual([]);
+});
+
+it("opens the app in the phone's color scheme, so its page stays see-through", () => {
+  expect(mcpAppRelayDocument("https://environment.test/app", "", SECRET, PROOF)).toContain(
+    ":root{color-scheme:light dark}",
+  );
+  expect(runRelay({ dark: true }).frame.src).toBe(
+    "https://environment.test/app?t3-color-scheme=dark",
+  );
+  expect(runRelay().frame.src).toBe("https://environment.test/app?t3-color-scheme=light");
 });
