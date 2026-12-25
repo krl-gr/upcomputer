@@ -2061,10 +2061,12 @@ export const ComposerSendFailureReason = Schema.Literals([
   "not_allowed",
   /** The app is busy with something else, such as loading the chat or preparing its worktree. */
   "not_ready",
-  /** The previous message is still being sent; may be a second press for the same message. */
+  /** Another message is still being sent. A second press for that same message is not a failure. */
   "still_sending",
   /** No connection to the server, or it was lost before the server answered. */
   "not_connected",
+  /** The server did not answer in time over a live connection; it may have taken the message. */
+  "unconfirmed",
   /** An attachment or attached context cannot be sent. */
   "attachment",
   "too_long",
@@ -2073,6 +2075,12 @@ export const ComposerSendFailureReason = Schema.Literals([
   "other",
 ]);
 export type ComposerSendFailureReason = typeof ComposerSendFailureReason.Type;
+
+/**
+ * How long a client held an event before sending it. The server drops one from before the person
+ * last turned analytics on, and does not record the age.
+ */
+const ClientEventAgeMs = NonNegativeInt;
 
 /**
  * UI events the server records as product telemetry, so they share the
@@ -2177,10 +2185,12 @@ export const ClientTelemetryEvent = Schema.Union([
      * records it once per install.
      */
     event: Schema.Literal("app.first_message_typed"),
+    ageMs: ClientEventAgeMs,
   }),
   Schema.Struct({
     /** A person pressed send and the message was not accepted. */
     event: Schema.Literal("composer.send_failed"),
+    ageMs: ClientEventAgeMs,
     reason: ComposerSendFailureReason,
   }),
   Schema.Struct({

@@ -381,6 +381,7 @@ import { useRecordClientEvent } from "../../hooks/useRecordClientEvent";
 import {
   blockedProviderReason,
   composerAnalytics,
+  isDraftBeingSent,
   isTypedInput,
   noAgentReason,
 } from "../../composerAnalytics";
@@ -3078,6 +3079,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     // Answers and edits of a queued message are not new messages.
     if (activePendingProgress || isEditingQueuedMessage) return;
     if (promptRef.current.trim().length === 0 && !hasMessageToSend) return;
+    if (isDraftBeingSent(composerDraftTarget)) return;
     composerAnalytics.sendFailed(environmentId, reason);
   };
   const blockedSendReason = (): ComposerSendFailureReason => {
@@ -3087,6 +3089,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     if (externalSendDisabledReason !== null) return "not_ready";
     if (providerFailureReason !== null) return providerFailureReason;
     if (multipleModelSelections?.length === 0) return "no_model";
+    if (keys.length > 0) return "needs_choice";
     if (attachmentBlockReason !== null) return "attachment";
     return runtimeModeCeilingDenial === undefined ? "other" : "not_allowed";
   };

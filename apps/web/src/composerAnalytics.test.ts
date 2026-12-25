@@ -46,6 +46,12 @@ describe("sendErrorReason", () => {
     const commandId = CommandId.make("command-1");
     const reasons = [
       new EnvironmentRpcUnavailableError({ environmentId: HOME, message: PRIVATE }),
+      // What a send gets when a live connection does not answer it in time.
+      new EnvironmentRpcUnavailableError({
+        environmentId: HOME,
+        message: PRIVATE,
+        outcomeUnknown: true,
+      }),
       new EnvironmentAuthorizationError({
         message: PRIVATE,
         requiredScope: "orchestration:operate",
@@ -65,6 +71,7 @@ describe("sendErrorReason", () => {
     ].map((error) => sendErrorReason(Cause.fail(error)));
     expect(reasons).toEqual([
       "not_connected",
+      "unconfirmed",
       "not_allowed",
       "rejected",
       "rejected",
@@ -174,19 +181,19 @@ describe("createComposerAnalytics", () => {
     connect(HOME, LAPTOP);
     analytics.typed(HOME);
     expect(sent).toEqual([
-      [HOME, { event: "app.first_message_typed" }],
-      [LAPTOP, { event: "app.first_message_typed" }],
+      [HOME, { event: "app.first_message_typed", ageMs: 0 }],
+      [LAPTOP, { event: "app.first_message_typed", ageMs: 0 }],
     ]);
   });
 
-  it("sends every reason with nothing but the reason", () => {
+  it("sends every reason with nothing but the reason and its age", () => {
     const { analytics, connect, sent } = setup();
     connect(HOME);
     for (const reason of ComposerSendFailureReason.literals) analytics.sendFailed(HOME, reason);
     expect(sent).toEqual(
       ComposerSendFailureReason.literals.map((reason) => [
         HOME,
-        { event: "composer.send_failed", reason },
+        { event: "composer.send_failed", reason, ageMs: 0 },
       ]),
     );
   });
@@ -204,9 +211,10 @@ describe("createComposerAnalytics", () => {
     expect(sent).toHaveLength(2);
   });
 
-  it("holds what happens without a connection for that environment, once", async () => {
-    const { analytics, connect, sent, setUnavailable } = setup();
+  it("holds what happens without a connection for that environment, once, with its age", async () => {
+    const { analytics, clock, connect, sent, setUnavailable } = setup();
     analytics.typed(HOME);
+    clock.now = 1_000;
     connect(LAPTOP);
     analytics.sendFailed(HOME, "not_connected");
     expect(sent).toEqual([]);
@@ -217,12 +225,13 @@ describe("createComposerAnalytics", () => {
     await Promise.resolve();
     expect(sent).toEqual([]);
 
+    clock.now = 60_000;
     setUnavailable(false);
     connect(HOME, LAPTOP);
     connect(HOME, LAPTOP);
     expect(sent).toEqual([
-      [HOME, { event: "app.first_message_typed" }],
-      [HOME, { event: "composer.send_failed", reason: "not_connected" }],
+      [HOME, { event: "app.first_message_typed", ageMs: 60_000 }],
+      [HOME, { event: "composer.send_failed", reason: "not_connected", ageMs: 59_000 }],
     ]);
   });
 });

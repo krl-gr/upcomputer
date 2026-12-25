@@ -238,7 +238,8 @@ repeating the call's outcome and duration, so event counts are not call counts.
 
 `app.first_message_typed` and `composer.send_failed` split installs that never send a message
 into those that had nothing to ask and those that tried. Both go to the environment the composer
-belongs to, the one that records `app.first_message_sent`.
+belongs to, the one that records `app.first_message_sent`, so hosted pages and desktops with
+their local environment off send them too. That server's opt-out applies.
 
 `app.first_message_typed` is a milestone: the client may repeat it, and the server's marker file
 keeps it to one per install. Only a key press or IME text in the message box counts. A restored
@@ -247,38 +248,45 @@ first message without it. An install that already sent messages before updating 
 next typing, after its `app.first_message_sent`: order the funnel from `app.first_launch`.
 
 `composer.send_failed` is one press of send, with something to send, that ended without the
-message accepted. `client.turn.requested` counts only accepted messages, so one press is never in
-both, except when the connection drops after the server accepted it and before it answered
-(`not_connected`). What goes wrong after acceptance belongs to `provider.readiness.failed` and
-`provider.turn.completed`. The app's own resends after a dropped socket are part of the same press;
-a person pressing send again is a new one, and the same reason within a second is folded. For a
-send to several models it counts only when none started. Answers to an agent's question, edits of
-a queued message, Codex feedback and sends the person cancelled do not count, and a click on a
-disabled send button is not seen.
+message accepted. `client.turn.requested` counts only accepted messages, so one press is in both
+only in three cases: the connection dropped after the server accepted it and before it answered
+(`not_connected`), the server accepted it but did not answer in time (`unconfirmed`), or the
+send compacted the chat first, which is an accepted message of its own, and the message then
+failed. What goes wrong after acceptance belongs to `provider.readiness.failed` and
+`provider.turn.completed`. The app's own resends after a dropped socket are part of the same
+press; a person pressing send again is a new one, unless the same draft is still going out, and
+the same reason within a second is folded. For a send to several models it counts only when none
+started. Answers to an agent's question, feedback on an approval, edits of a queued message,
+Codex feedback and sends the person cancelled do not count, and a click on a disabled send
+button is not seen.
 
 `reason` comes from the app's state or the error's type, never its text:
 
-| `reason`            | Meaning                                                                         |
-| ------------------- | ------------------------------------------------------------------------------- |
-| `no_agent`          | No agent is installed, turned on or working                                     |
-| `agent_starting`    | The agent is still being installed, started or checked                          |
-| `signed_out`        | The agent is installed but signed out                                           |
-| `no_model`          | No usable model is chosen                                                       |
-| `no_project`        | The draft's project is gone                                                     |
-| `workspace_missing` | The chat's folder is gone                                                       |
-| `needs_choice`      | The app asks for a machine, a base branch or a single bot first                 |
-| `not_allowed`       | The connection's permissions or a managed policy forbid it                      |
-| `not_ready`         | The app is busy, such as loading the chat or preparing its worktree             |
-| `still_sending`     | The previous message is still going out; can be a second press for the same one |
-| `not_connected`     | No connection, or it dropped before the server answered                         |
-| `attachment`        | An attachment or attached context cannot be sent                                |
-| `too_long`          | The message is over the length limit                                            |
-| `rejected`          | The server refused the message                                                  |
-| `other`             | Anything else, such as a draft edited while it was being sent                   |
+| `reason`            | Meaning                                                                       |
+| ------------------- | ----------------------------------------------------------------------------- |
+| `no_agent`          | No agent is installed, turned on or working                                   |
+| `agent_starting`    | The agent is still being installed, started or checked                        |
+| `signed_out`        | The agent is installed but signed out                                         |
+| `no_model`          | No usable model is chosen                                                     |
+| `no_project`        | The draft's project is gone                                                   |
+| `workspace_missing` | The chat's folder is gone                                                     |
+| `needs_choice`      | The app asks for a machine, a base branch, a single bot or a pasted key first |
+| `not_allowed`       | The connection's permissions or a managed policy forbid it                    |
+| `not_ready`         | The app is busy, such as loading the chat or preparing its worktree           |
+| `still_sending`     | Another message is still going out                                            |
+| `not_connected`     | No connection, or it dropped before the server answered                       |
+| `unconfirmed`       | The server did not answer in time and may have taken the message              |
+| `attachment`        | An attachment or attached context cannot be sent                              |
+| `too_long`          | The message is over the length limit                                          |
+| `rejected`          | The server refused the message                                                |
+| `other`             | Anything else, such as a draft edited while it was being sent                 |
 
-Unlike clicks, these two wait in memory for the environment to connect (at most 20, lost when the
-app closes), because a lost connection is one of the reasons. The phone app sends neither: its
-own composer queues messages while offline.
+Unlike clicks, these two wait in memory for the environment to connect (at most 20, lost when
+the app closes), because a lost connection is one of the reasons. Each carries its age, and the
+server drops one from before the person last turned analytics on or from before the server
+started, since an earlier run may have been opted out. So failures while the server itself was
+down are missing, and typing that was dropped counts again only after the app is reopened. The
+phone app sends neither: its own composer queues messages while offline.
 
 ## Failure categories
 
@@ -395,7 +403,7 @@ labels, titles and hrefs carry thread, task and project names and ids, so text-b
 capture, PostHog autocapture or session replay would leak them. A control without a
 valid name counts as `untracked`, which still shows click volume per view; name a
 control by adding `data-track="area.action"` where it is rendered. Name what it does, not where
-it sits (`projects.pick`, `projects.add`), so the name survives a redesign; `view` says where. The view comes from
+it sits (`projects.pick`, `bots.create`), so the name survives a redesign; `view` says where. The view comes from
 the route's shape, never its params; a section the URL does not tell apart names
 itself with `useAnalyticsView`, as `/tasks` does for automations. Clicks
 are counted only while the primary environment is connected, folded when the same

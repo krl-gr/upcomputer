@@ -5,8 +5,11 @@ import { useConnectedEnvironmentIds } from "../state/environments";
 import { serverEnvironment } from "../state/server";
 import { useAtomCommand } from "../state/use-atom-command";
 
-/** Sends what the composers report, now or once the environment it belongs to connects. */
-export function useComposerAnalyticsSender() {
+/**
+ * Sends what the composers report, now or once the environment it belongs to connects. That
+ * environment's server applies its own telemetry opt-out.
+ */
+export function ComposerAnalyticsCoordinator() {
   const connectedEnvironmentIds = useConnectedEnvironmentIds();
   const record = useAtomCommand(serverEnvironment.recordClientEvent, {
     reportFailure: false,
@@ -18,4 +21,6 @@ export function useComposerAnalyticsSender() {
       record({ environmentId, input }),
     );
   }, [connectedEnvironmentIds, record]);
+
+  return null;
 }

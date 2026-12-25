@@ -140,7 +140,10 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
           m(msg("Draft changed while preparing this message. Review it and send again.")),
         );
       const fileBlockReason = readFileBlockReason();
-      if (fileBlockReason !== null) throw new Error(fileBlockReason);
+      if (fileBlockReason !== null) {
+        failureReason = "attachment";
+        throw new Error(fileBlockReason);
+      }
       const context = buildOutgoingMessageContext(
         boundAttachmentIds(attachments, attachmentsSnapshot),
       );

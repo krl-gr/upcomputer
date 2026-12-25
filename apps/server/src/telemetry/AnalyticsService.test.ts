@@ -566,7 +566,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
       ) =>
         AnalyticsService.recordClientEvent(
           analytics,
-          { event: "app.first_message_typed" },
+          { event: "app.first_message_typed", ageMs: 0 },
           originProps,
         );
       const typedInTwoWindows = (analytics: AnalyticsService.AnalyticsService["Service"]) =>
@@ -597,8 +597,8 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
         const report = (analytics: AnalyticsService.AnalyticsService["Service"]) =>
           Effect.forEach(
             [
-              { event: "app.first_message_typed" },
-              { event: "composer.send_failed", reason: "no_agent" },
+              { event: "app.first_message_typed", ageMs: 0 },
+              { event: "composer.send_failed", reason: "no_agent", ageMs: 0 },
             ] as const,
             (event) => AnalyticsService.recordClientEvent(analytics, event, {}),
             { discard: true },
@@ -620,6 +620,46 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
         yield* runDesktopServer(baseDir, events, report);
         assert.deepEqual(names(), ["app.first_message_typed", "composer.send_failed"]);
       }),
+  );
+
+  it.effect("drops what a client held from before the last opt-in or this start", () =>
+    Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem;
+      const baseDir = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "t3-telemetry-held-events-",
+      });
+      const events: Array<DesktopEvent> = [];
+      const report = (analytics: AnalyticsService.AnalyticsService["Service"], ageMs: number) =>
+        Effect.forEach(
+          [
+            { event: "app.first_message_typed", ageMs },
+            { event: "composer.send_failed", reason: "not_connected", ageMs },
+          ] as const,
+          (event) => AnalyticsService.recordClientEvent(analytics, event, {}),
+          { discard: true },
+        );
+      yield* runDesktopServer(baseDir, events, (analytics) =>
+        Effect.gen(function* () {
+          yield* TestClock.adjust("1 minute");
+          // Held since before this server started, when it could have been opted out.
+          yield* report(analytics, 61_000);
+          yield* analytics.setUserEnabled(false);
+          yield* TestClock.adjust("1 minute");
+          // Another window opts back in; this one reconnects ten seconds later.
+          yield* analytics.setUserEnabled(true);
+          yield* TestClock.adjust("10 seconds");
+          yield* report(analytics, 10_001);
+          yield* analytics.record("test.boundary");
+          yield* report(analytics, 9_999);
+        }).pipe(Effect.orDie),
+      );
+      const held = events.filter((event) => /typed|send_failed|boundary/.test(event.event));
+      assert.deepEqual(
+        held.map((event) => event.event),
+        ["test.boundary", "app.first_message_typed", "composer.send_failed"],
+      );
+      assert.notProperty(held[2]!.properties, "ageMs");
+    }),
   );
 
   it.effect("tells an app launch from a backend restart and tags the desktop build", () =>

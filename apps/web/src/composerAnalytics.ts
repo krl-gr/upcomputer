@@ -15,6 +15,13 @@ import type {
 import * as Cause from "effect/Cause";
 import * as Schema from "effect/Schema";
 
+import { composerDraftContentChanged } from "./components/chat/composerSend.logic";
+import {
+  type ComposerThreadDraftState,
+  composerTargetKey,
+  type ComposerThreadTarget,
+  useComposerDraftStore,
+} from "./composerDraftStore";
 import { getOnboardingProviderState } from "./onboarding/providerReadiness.logic";
 import type { FirstRunAgentStatus } from "./onboardingSurface/upComputerOnboarding.logic";
 
@@ -22,6 +29,9 @@ type ComposerEvent = Extract<
   ClientTelemetryEvent,
   { event: "app.first_message_typed" | "composer.send_failed" }
 >;
+type HeldEvent =
+  | { readonly event: "app.first_message_typed" }
+  | { readonly event: "composer.send_failed"; readonly reason: ComposerSendFailureReason };
 type SendEvent = (
   environmentId: EnvironmentId,
   event: ComposerEvent,
@@ -41,7 +51,7 @@ const isServerRefusal = Schema.is(
 export function sendErrorReason(cause: Cause.Cause<unknown>): ComposerSendFailureReason {
   if (isLostTransportCause(cause)) return "not_connected";
   const error = Cause.squash(cause);
-  if (isUnavailable(error)) return "not_connected";
+  if (isUnavailable(error)) return error.outcomeUnknown ? "unconfirmed" : "not_connected";
   if (isAuthorizationError(error)) return "not_allowed";
   return isServerRefusal(error) ? "rejected" : "other";
 }
@@ -87,22 +97,26 @@ const MAX_HELD_EVENTS = 20;
 export function createComposerAnalytics(now: () => number = Date.now) {
   const typedIn = new Set<EnvironmentId>();
   let lastFailure: { readonly key: string; readonly at: number } | null = null;
-  let held: Array<{ readonly environmentId: EnvironmentId; readonly event: ComposerEvent }> = [];
+  let held: Array<{
+    readonly environmentId: EnvironmentId;
+    readonly event: HeldEvent;
+    readonly at: number;
+  }> = [];
   let connectedIds: ReadonlyArray<EnvironmentId> = [];
   let send: SendEvent | null = null;
 
-  const hold = (environmentId: EnvironmentId, event: ComposerEvent) => {
-    held = [...held, { environmentId, event }].slice(-MAX_HELD_EVENTS);
+  const hold = (environmentId: EnvironmentId, event: HeldEvent, at: number) => {
+    held = [...held, { environmentId, event, at }].slice(-MAX_HELD_EVENTS);
   };
-  const report = (environmentId: EnvironmentId, event: ComposerEvent) => {
+  const report = (environmentId: EnvironmentId, event: HeldEvent, at: number) => {
     if (send === null || !connectedIds.includes(environmentId)) {
-      hold(environmentId, event);
+      hold(environmentId, event, at);
       return;
     }
-    void send(environmentId, event).then((result) => {
+    void send(environmentId, { ...event, ageMs: Math.max(0, now() - at) }).then((result) => {
       // Any other failure may have reached the server, so sending again could count twice.
       if (result._tag === "Failure" && isUnavailable(Cause.squash(result.cause))) {
-        hold(environmentId, event);
+        hold(environmentId, event, at);
       }
     });
   };
@@ -112,23 +126,46 @@ export function createComposerAnalytics(now: () => number = Date.now) {
     typed(environmentId: EnvironmentId) {
       if (typedIn.has(environmentId)) return;
       typedIn.add(environmentId);
-      report(environmentId, { event: "app.first_message_typed" });
+      report(environmentId, { event: "app.first_message_typed" }, now());
     },
     sendFailed(environmentId: EnvironmentId, reason: ComposerSendFailureReason) {
       const at = now();
       const key = `${environmentId} ${reason}`;
       const repeated = lastFailure?.key === key && at - lastFailure.at < REPEAT_WINDOW_MS;
       lastFailure = { key, at };
-      if (!repeated) report(environmentId, { event: "composer.send_failed", reason });
+      if (!repeated) report(environmentId, { event: "composer.send_failed", reason }, at);
     },
     connect(environmentIds: ReadonlyArray<EnvironmentId>, sender: SendEvent) {
       connectedIds = environmentIds;
       send = sender;
       const pending = held;
       held = [];
-      for (const { environmentId, event } of pending) report(environmentId, event);
+      for (const { environmentId, event, at } of pending) report(environmentId, event, at);
     },
   };
 }
 
 export const composerAnalytics = createComposerAnalytics();
+
+const draftOf = (target: ComposerThreadTarget) =>
+  useComposerDraftStore.getState().getComposerDraft(target);
+const sendingDrafts = new Set<{
+  readonly targetKey: string;
+  readonly draft: ComposerThreadDraftState | null;
+}>();
+
+/** Marks the draft as going out until the returned function runs. */
+export function startSendingDraft(target: ComposerThreadTarget): () => void {
+  const entry = { targetKey: composerTargetKey(target), draft: draftOf(target) };
+  sendingDrafts.add(entry);
+  return () => void sendingDrafts.delete(entry);
+}
+
+/** Whether an earlier press is already sending this same draft, so another one is no failure. */
+export function isDraftBeingSent(target: ComposerThreadTarget): boolean {
+  const targetKey = composerTargetKey(target);
+  const draft = draftOf(target);
+  return [...sendingDrafts].some(
+    (entry) => entry.targetKey === targetKey && !composerDraftContentChanged(entry.draft, draft),
+  );
+}

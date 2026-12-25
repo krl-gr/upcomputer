@@ -233,7 +233,7 @@ export const ThreadHeaderProjects = memo(function ThreadHeaderProjects(props: {
               ) : null}
               <button
                 type="button"
-                data-track="projects.add"
+                data-track="sidebar.add_project"
                 className="flex h-7 w-full items-center rounded-sm px-2 text-left text-muted-foreground text-sm hover:bg-accent hover:text-accent-foreground"
                 onClick={() => {
                   close();

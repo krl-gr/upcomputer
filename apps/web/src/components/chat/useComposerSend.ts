@@ -82,7 +82,12 @@ import {
 } from "@t3tools/shared/composerContextClipboard";
 import { newMessageId, newThreadId } from "~/lib/utils";
 import { planAdvanceToNextThread } from "../../advanceToNextThread";
-import { composerAnalytics, sendErrorReason } from "../../composerAnalytics";
+import {
+  composerAnalytics,
+  isDraftBeingSent,
+  sendErrorReason,
+  startSendingDraft,
+} from "../../composerAnalytics";
 import { useNewThreadHandler } from "../../hooks/useHandleNewThread";
 import { readPendingWorkspaceDefault } from "../../lib/draftWorkspaceDefaults";
 import { buildThreadRouteParams } from "../../threadRoutes";
@@ -497,12 +502,29 @@ export function useComposerSend(input: ComposerSendInput) {
       readonly prompt: string;
       readonly sendContext: ReturnType<NonNullable<ComposerHandleRef["current"]>["getSendContext"]>;
     },
+    /** The same draft is already going out from an earlier press. */
+    repeatsPress = false,
   ) => {
     e?.preventDefault();
     // What the user pressed send on; uploads below can take a while, and a redirect must not
     // decline approvals for a draft that changed meanwhile.
     let promptAtSend = detachedOverride ? detachedOverride.prompt : promptRef.current;
     const isCurrentRouteThread = () => currentRouteThreadKeyRef.current === routeThreadKey;
+    const hasMessage =
+      directAnnotation !== undefined ||
+      promptAtSend.trim().length > 0 ||
+      draftHasNonPromptContent(composerDraftTarget) ||
+      countPreparingComposerImages(composerTargetKey(composerDraftTarget)) > 0;
+    // Called once for a press that ends without its message accepted, and not for one the person
+    // took back, a repeat of one still going out, or an edit of a queued message.
+    const sendFailed = (reason: ComposerSendFailureReason) => {
+      if (!hasMessage || repeatsPress || queuedRunEdit.isEditing) return;
+      // Losing the connection also takes away the scope and fails uploads.
+      const connectionLost =
+        (reason === "not_allowed" || reason === "attachment") &&
+        readEnvironmentPresentation(environmentId)?.connection.phase !== "connected";
+      composerAnalytics.sendFailed(environmentId, connectionLost ? "not_connected" : reason);
+    };
     const fork =
       !queuedRunEdit.isEditing &&
       !activePendingUserInput &&
@@ -535,6 +557,7 @@ export function useComposerSend(input: ComposerSendInput) {
         return;
       }
       if (!isCurrentRouteThread() || !onForkLatest) {
+        sendFailed("other");
         toastManager.add({ type: "info", title: m(FORK_UNAVAILABLE) });
         return;
       }
@@ -546,18 +569,6 @@ export function useComposerSend(input: ComposerSendInput) {
     let sendCtx = detachedOverride
       ? detachedOverride.sendContext
       : composerRef.current?.getSendContext();
-    const hasMessage =
-      directAnnotation !== undefined ||
-      promptAtSend.trim().length > 0 ||
-      draftHasNonPromptContent(composerDraftTarget) ||
-      countPreparingComposerImages(composerTargetKey(composerDraftTarget)) > 0;
-    // Called once for a press that ends without its message accepted, and not for one the person
-    // took back or for an edit of a queued message.
-    const sendFailed = (reason: ComposerSendFailureReason) => {
-      if (hasMessage && !queuedRunEdit.isEditing) {
-        composerAnalytics.sendFailed(environmentId, reason);
-      }
-    };
     // `/side` beats an open question and a plan follow-up, which would send the text to main.
     const sideChatCommand =
       sendCtx && !directAnnotation && !queuedRunEdit.isEditing
@@ -602,9 +613,7 @@ export function useComposerSend(input: ComposerSendInput) {
     ) {
       sendFailed(
         !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope)
-          ? activeEnvironmentUnavailable
-            ? "not_connected"
-            : "not_allowed"
+          ? "not_allowed"
           : input.workspaceMissing
             ? "workspace_missing"
             : "not_ready",
@@ -2158,7 +2167,8 @@ export function useComposerSend(input: ComposerSendInput) {
     return { result, draftReady: draftStatus === "ready", sameRoute };
   };
   // The draft or its machine changed during a wait before `onSend`, which counts its own failures.
-  const reportNotSent = () => {
+  const reportNotSent = (repeatsPress = false) => {
+    if (repeatsPress) return;
     const draft = useComposerDraftStore.getState().getComposerDraft(composerDraftTarget);
     if (composerDraftHasUserContent(draft)) composerAnalytics.sendFailed(environmentId, "other");
   };
@@ -2169,13 +2179,13 @@ export function useComposerSend(input: ComposerSendInput) {
         : refreshBeforeSend(isGitRepo);
     if (refresh === null) return onSend(...args);
     const { result, draftReady } = await waitBeforeSend(refresh);
-    if (!draftReady) return reportNotSent();
+    if (!draftReady) return reportNotSent(args[5]);
     if (result === "changed") {
-      reportNotSent();
+      reportNotSent(args[5]);
       return reportDraftChangedBeforeSend();
     }
     if (result) return onSendLatest(...args);
-    reportNotSent();
+    reportNotSent(args[5]);
   };
   const sendWithEnvironmentRefreshLatest = useStableCallback(sendWithEnvironmentRefresh);
   const onSendWithRouting = async (...args: Parameters<typeof onSend>) => {
@@ -2186,13 +2196,31 @@ export function useComposerSend(input: ComposerSendInput) {
     const { result, draftReady, sameRoute } = await waitBeforeSend(workspaceDefault);
     if (result === "moved") reportDraftChangedBeforeSend();
     if (result === false || result === "moved" || !draftReady || !sameRoute) {
-      reportNotSent();
+      reportNotSent(args[5]);
       return;
     }
     return sendWithEnvironmentRefreshLatest(...args);
   };
+  const onSendPress = async (...args: Parameters<typeof onSend>) => {
+    // An annotation sent on its own is a message of its own.
+    const repeatsPress = args[3] === undefined && isDraftBeingSent(composerDraftTarget);
+    const doneSending = repeatsPress ? undefined : startSendingDraft(composerDraftTarget);
+    const [event, dispatchMode, submissionIntent, annotation, detached] = args;
+    try {
+      await onSendWithRouting(
+        event,
+        dispatchMode,
+        submissionIntent,
+        annotation,
+        detached,
+        repeatsPress,
+      );
+    } finally {
+      doneSending?.();
+    }
+  };
   // No load-balancing refresh: it bails once the draft is no longer displayed, which is the
   // only time a detached send runs, so the draft keeps the environment it was dictated for.
   const captureDetachedSend = useStableCallback(() => onSend);
-  return { onSend: onSendWithRouting, captureDetachedSend };
+  return { onSend: onSendPress, captureDetachedSend };
 }

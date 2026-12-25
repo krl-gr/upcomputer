@@ -237,7 +237,7 @@ export function DraftHeroHeadline({
   ) : (
     <button
       type="button"
-      data-track="projects.add"
+      data-track="sidebar.add_project"
       onClick={openAddProject}
       className="pointer-events-auto inline min-w-0 max-w-full cursor-pointer border-muted-foreground/35 border-b border-dotted text-muted-foreground/60 transition-colors hover:border-muted-foreground/60 hover:text-muted-foreground/80 focus-visible:rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
     >
@@ -299,7 +299,7 @@ export function DraftHeroHeadline({
       className="pointer-events-auto"
       onClick={addProject}
       data-draft-project-line=""
-      data-track="projects.add"
+      data-track="sidebar.add_project"
     >
       <T>or add a project</T>
     </InlineButton>
