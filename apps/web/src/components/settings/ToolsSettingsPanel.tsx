@@ -306,7 +306,13 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
         headerAction={
           canManage ? (
             <EditControl lockedReason={addLockedReason} disabledReason={editDisabledReason}>
-              <Button size="sm" variant="outline" disabled={!canEdit} onClick={servers.add}>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!canEdit}
+                data-track="settings.tools.add_server"
+                onClick={servers.add}
+              >
                 <PlusIcon aria-hidden />
                 <T>Add server</T>
               </Button>

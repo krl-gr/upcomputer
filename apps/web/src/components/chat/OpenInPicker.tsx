@@ -264,6 +264,7 @@ export const OpenInPicker = memo(function OpenInPicker({
               render={
                 <ThreadDetailsControl
                   aria-label={gt`Choose editor`}
+                  data-track="thread.choose_editor"
                   data-toolbar-control=""
                   size={isPanel ? "sm" : "icon-xs"}
                   variant={isPanel ? "ghost" : "outline"}

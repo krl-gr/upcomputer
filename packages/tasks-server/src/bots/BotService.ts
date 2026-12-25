@@ -923,6 +923,7 @@ const make = Effect.gen(function* () {
     // A saved bot has its chat and its name again.
     yield* resolve(restoreNotice(input.id));
     yield* resolve(nameNotice(input.id));
+    if (!existing) yield* recordFirstUse("app.first_bot_created");
     return bot;
   });
   // Only the bot's own chat can open its settings from the thread; a task run's thread is

@@ -49,6 +49,7 @@ export function ProjectPinButton(props: {
       <Button
         size="icon-xs"
         variant="ghost-muted"
+        data-track="projects.pin"
         tabIndex={-1}
         aria-hidden="true"
         title={

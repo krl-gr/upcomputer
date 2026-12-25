@@ -391,6 +391,8 @@ export function projectEvent(
 
 /** Fields upstream sends at Full only that Up.computer's events carried before the tiers. */
 const UPCOMPUTER_FIELDS: ReadonlySet<string> = new Set(["ttftMs"]);
+/** Full events our switch covers too: whether an update applied, next to `desktop.update`. */
+const UPCOMPUTER_EVENTS: ReadonlySet<string> = new Set(["server.update.settled"]);
 
 /**
  * UpComputer: what `event` sends while the Settings switch is on. Events and fields upstream
@@ -403,6 +405,7 @@ export function projectWithoutFull(
 ): ProjectedEvent | undefined {
   const spec = Object.hasOwn(EVENTS, event) ? EVENTS[event] : undefined;
   if (spec === undefined) return { properties, omitInstallId: false };
+  if (UPCOMPUTER_EVENTS.has(event)) return projectEvent("full", event, properties);
   if (spec.fullOnly || spec.omitInstallId) return projectEvent("minimal", event, properties);
   const fullFields = spec.full ?? {};
   return {

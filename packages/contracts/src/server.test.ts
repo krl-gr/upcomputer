@@ -1057,6 +1057,28 @@ describe("ClientTelemetryEvent", () => {
     expect(decode(idle)._tag).toBe("Failure");
   });
 
+  it("carries nothing on first typing and only a listed reason on a failed send", () => {
+    const typed = decode({
+      event: "app.first_message_typed",
+      ageMs: 0,
+      text: "Fix login bug",
+    });
+    expect(typed._tag === "Success" ? typed.value : null).toEqual({
+      event: "app.first_message_typed",
+      ageMs: 0,
+    });
+    const failed = { event: "composer.send_failed", ageMs: 1_500 };
+    const known = decode({ ...failed, reason: "rejected", message: "No file /home/jane/acme" });
+    expect(known._tag === "Success" ? known.value : null).toEqual({
+      ...failed,
+      reason: "rejected",
+    });
+    expect(decode({ ...failed, reason: "No file /home/jane/acme" })._tag).toBe("Failure");
+    expect(decode(failed)._tag).toBe("Failure");
+    // Without its age, an event held since before an opt-in could not be told apart.
+    expect(decode({ event: "composer.send_failed", reason: "rejected" })._tag).toBe("Failure");
+  });
+
   it("bounds the no-agent screen's events to their reasons and counts", () => {
     const screen = { event: "onboarding.no_agent_screen" };
     expect(decode({ ...screen, action: "try_again_clicked", reason: "models" })._tag).toBe(

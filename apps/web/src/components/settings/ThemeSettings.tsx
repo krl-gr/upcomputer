@@ -740,6 +740,7 @@ export function ThemeLibrary({
                 ? "border-transparent bg-accent/30 ring-2 ring-inset ring-ring forced-colors:bg-[Highlight]"
                 : "border-border/70 bg-card/60 hover:bg-accent/10",
             )}
+            data-track={`settings.appearance.${mode}`}
             key={mode}
             onClick={() => setMode(mode)}
             type="button"
@@ -904,7 +905,12 @@ export function ThemeLibrary({
             <PaintbrushIcon />
             <T>Create theme</T>
           </Button>
-          <Button size="xs" variant="outline" onClick={() => onImportOpenChange(true)}>
+          <Button
+            size="xs"
+            variant="outline"
+            data-track="settings.appearance.add_theme"
+            onClick={() => onImportOpenChange(true)}
+          >
             <PlusIcon />
             <T>Add theme</T>
           </Button>

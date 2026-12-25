@@ -159,7 +159,7 @@ function AppSettingsSection() {
         label={gt`Open source licenses`}
         target="SettingsOpenSourceLicenses"
       />
-      <SettingsRow icon="doc.text" label={gt`Legal`} fullScreenTarget="SettingsLegal" />
+      <SettingsRow icon="doc.text" label={gt`Privacy policy`} fullScreenTarget="SettingsLegal" />
     </>
   );
 

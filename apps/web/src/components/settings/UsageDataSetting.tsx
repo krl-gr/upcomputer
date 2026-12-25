@@ -33,7 +33,7 @@ export function useTelemetryPreference(environmentId: EnvironmentId) {
   return [preference, setPreference] as const;
 }
 
-/** The install's "Share anonymous usage data" switch, kept by this computer's server. */
+/** The install's "Share usage data" switch, kept by this computer's server. */
 export function UsageDataSettingRow({ environmentId }: { readonly environmentId: EnvironmentId }) {
   const gt = useGT();
   const messages = useMessages();
@@ -48,7 +48,7 @@ export function UsageDataSettingRow({ environmentId }: { readonly environmentId:
 
   const lockedReason =
     preference?.lockedBy === "policy"
-      ? (policyOff ?? gt`Your organization turned off anonymous usage data.`)
+      ? (policyOff ?? gt`Your organization turned off usage data.`)
       : preference?.lockedBy === "environment"
         ? gt`Turned off by the UPCOMPUTER_TELEMETRY_ENABLED environment variable.`
         : undefined;
@@ -76,7 +76,7 @@ export function UsageDataSettingRow({ environmentId }: { readonly environmentId:
         <Switch
           checked={preference?.enabled === true}
           disabled={preference === null || preference.lockedBy !== null || saving || !canEdit}
-          aria-label={gt`Share anonymous usage data`}
+          aria-label={gt`Share usage data`}
           onCheckedChange={(checked) => {
             setSaving(true);
             // The React Compiler skips components with try/finally.

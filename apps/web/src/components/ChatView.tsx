@@ -422,6 +422,8 @@ import { CONVERSATION_UNDER_HIDDEN_HEADER_CLASS } from "./chat/chatHeaderLayout"
 import { isFailedHistoryLoad } from "./chat/MessagesTimeline.logic";
 import { ThreadTimeline } from "./chat/ThreadTimeline";
 import { answeringAgentSetupOffer, useAgentSetupOffer } from "../onboardingSurface/AgentSetupOffer";
+import { StarterPrompts } from "../onboardingSurface/StarterPrompts";
+import { FirstRunTelemetryNotice } from "../onboardingSurface/TelemetryNotice";
 import { NativeChildWorkDialog } from "./chat/NativeChildWorkDialog";
 import { ProviderSubagentBar } from "./chat/ProviderSubagentBar";
 import { getTriggerDisplayModelName } from "./chat/providerIconUtils";
@@ -3904,7 +3906,7 @@ export default function ChatView(props: ChatViewProps) {
   };
   const onWorktreeSetupWorkLocallyStable = useStableCallback(onWorktreeSetupWorkLocally);
   const onComposerSendStable = useStableCallback(answeringAgentSetupOffer(agentSetupOffer, onSend));
-  const sendAgentSetupReplyStable = useStableCallback((text: string) => {
+  const sendOfferedTextStable = useStableCallback((text: string) => {
     promptRef.current = text;
     useComposerDraftStore.getState().setPrompt(composerDraftTarget, text);
     void onSend();
@@ -4497,7 +4499,7 @@ export default function ChatView(props: ChatViewProps) {
                   leadingEntries={agentSetupOffer?.entries ?? null}
                   assistantMessageFooter={
                     agentSetupOffer?.messageFooter({
-                      send: sendAgentSetupReplyStable,
+                      send: sendOfferedTextStable,
                       focusComposer: focusComposerStable,
                     }) ?? null
                   }
@@ -4607,7 +4609,7 @@ export default function ChatView(props: ChatViewProps) {
                   onFooterGrow={onTimelineFooterGrowStable}
                   hideEmptyPlaceholder={isDraftHeroState || threadDetailLoading}
                   emptyPlaceholderInset={composerReservedHeight}
-                  onSendFirstMessage={sendAgentSetupReplyStable}
+                  onSendFirstMessage={sendOfferedTextStable}
                   topFadeEnabled={!hasTimelineTopBanner}
                   {...(threadHistoryControls === undefined
                     ? {}
@@ -4766,6 +4768,9 @@ export default function ChatView(props: ChatViewProps) {
                                 }
                                 canResume={canResume && missingWorkspace === null}
                                 isRevertingCheckpoint={isRevertingCheckpoint}
+                                workspaceMissing={
+                                  missingWorkspace !== null && !queuedRunEdit.isEditing
+                                }
                                 sendDisabledReason={
                                   !canOperateThread
                                     ? gt`This connection cannot change threads.`
@@ -5022,6 +5027,17 @@ export default function ChatView(props: ChatViewProps) {
                           <ComposerBannerStack items={composerBannerItems} detached />
                         </div>
                       ) : null}
+                      {/* UpComputer: examples for a person who has not sent a message yet. */}
+                      {isDraftHeroState &&
+                      activeProjectIsScratch &&
+                      canOperateThread &&
+                      composerBannerItems.length === 0 ? (
+                        <StarterPrompts
+                          draftId={draftId}
+                          provider={activeProviderStatus}
+                          onPick={sendOfferedTextStable}
+                        />
+                      ) : null}
                     </div>
                     <div
                       aria-hidden
@@ -5033,6 +5049,12 @@ export default function ChatView(props: ChatViewProps) {
                   </div>
                 </div>
               </div>
+              {isDraftHeroState && !embedded ? (
+                <FirstRunTelemetryNotice
+                  environmentId={environmentId}
+                  className="pointer-events-auto mt-auto px-6 pb-4 text-center"
+                />
+              ) : null}
             </div>
 
             {canOperatePreview && activeThreadRef && activeEnvironmentServerBrowser ? (

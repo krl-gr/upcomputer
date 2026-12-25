@@ -272,7 +272,6 @@ const SETTINGS_SEARCH_TERMS = {
     msg({ context: "settings search keyword" })`cache`,
     msg({ context: "settings search keyword" })`legal`,
     msg({ context: "settings search keyword" })`privacy`,
-    msg({ context: "settings search keyword" })`terms`,
     msg({ context: "settings search keyword" })`open source licenses`,
   ],
 } satisfies Partial<Record<SettingsPageTarget | "account", readonly (string | Msg)[]>>;

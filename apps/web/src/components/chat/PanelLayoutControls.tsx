@@ -70,6 +70,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
       pressed={threadPanelOpen}
       onPressedChange={threadPanelPresentation === "popover" ? undefined : onToggleThreadPanel}
       aria-label={gt`Toggle thread details panel`}
+      data-track="thread.toggle_details"
       variant="ghost"
       size="sm"
     >
@@ -159,6 +160,7 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
             }}
             aria-label={gt`Toggle right panel`}
             data-right-panel-toggle
+            data-track="thread.toggle_panel"
             variant="ghost"
             size="sm"
             disabled={!rightPanelAvailable}

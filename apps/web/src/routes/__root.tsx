@@ -39,6 +39,7 @@ import { SnapShotCoordinator } from "../components/desktop/SnapShotCoordinator";
 import { DesktopAppActivationCoordinator } from "../components/desktop/DesktopAppActivationCoordinator";
 import { DesktopWebLinkCoordinator } from "../components/desktop/DesktopWebLinkCoordinator";
 import { RunningThreadKeepAlive } from "../components/desktop/RunningThreadKeepAlive";
+import { ComposerAnalyticsCoordinator } from "../components/ComposerAnalyticsCoordinator";
 import { UiAnalyticsCoordinator } from "../components/UiAnalyticsCoordinator";
 import { ProductCoordinators } from "../product/ProductSlots";
 import { productSurface } from "../product/productFlags";
@@ -221,6 +222,8 @@ function RootRouteBranch() {
         <DesktopWebLinkCoordinator />
       ) : null}
       {isElectron ? <RunningThreadKeepAlive /> : null}
+      {/* Without a local server too: each event goes to the server its composer belongs to. */}
+      <ComposerAnalyticsCoordinator />
       <RelayClientInstallDialog />
       {productSurface("connectOnboarding") === "upcomputer" ? (
         <ConnectSignIn />

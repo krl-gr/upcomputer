@@ -265,7 +265,12 @@ function LoadingBotsSection({ rows }: { readonly rows: number }) {
         <div className={`${SIDEBAR_SECTION_HEADER_GAP} ${SIDEBAR_MENU_SCOPE}`}>
           <SidebarMenu>
             {rows === 0 ? (
-              <SidebarEmptyRow label={gt`New bot`} disabled onClick={() => {}} />
+              <SidebarEmptyRow
+                label={gt`New bot`}
+                track="bots.create"
+                disabled
+                onClick={() => {}}
+              />
             ) : (
               Array.from({ length: rows }, (_, index) => (
                 <SidebarMenuItem key={index}>
@@ -470,7 +475,12 @@ export function BotsSection({ lists }: { readonly lists: ReadonlyArray<BotSectio
                 {canWrite && readyBots.offers ? (
                   <ReadyBotsCard environmentId={createOn} onClose={readyBots.close} />
                 ) : null}
-                <SidebarEmptyRow label={gt`New bot`} disabled={!canWrite} onClick={create} />
+                <SidebarEmptyRow
+                  label={gt`New bot`}
+                  track="bots.create"
+                  disabled={!canWrite}
+                  onClick={create}
+                />
               </>
             )}
           </SidebarMenu>

@@ -257,7 +257,7 @@ const ROUTE_TITLES: Readonly<Record<string, string | Msg>> = {
   AddProject: msg("Add project"),
   ThreadFiles: msg("Files"),
   WorkflowRun: msg({ context: "noun, page title for one workflow run" })`Run`,
-  SettingsLegal: msg("Legal"),
+  SettingsLegal: msg("Privacy policy"),
   ConnectOnboarding: msg`Set up ${{ product: "UpComputer Connect" }}`,
   Connections: msg("Environments"),
   ConnectionsNew: msg("Add Environment"),

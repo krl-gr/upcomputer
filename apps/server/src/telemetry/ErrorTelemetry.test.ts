@@ -342,7 +342,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("ErrorTelemetry",
       );
 
       const crashes = events.filter(
-        (event) => event.event !== "server.started" && event.event !== "server.stopped",
+        ({ event }) => !["server.started", "server.first_launch", "server.stopped"].includes(event),
       );
       assert.deepEqual(
         crashes.map((event) => event.event),

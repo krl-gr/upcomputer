@@ -172,6 +172,7 @@ function EntryButtons(props: {
     >
       <IconAction
         label={entry.status === "done" ? gt`Mark as not done` : gt`Mark as done`}
+        track="planner.mark_done"
         size="icon-micro"
         onClick={(event) => {
           event.stopPropagation();

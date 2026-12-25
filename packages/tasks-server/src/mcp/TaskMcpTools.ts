@@ -9,12 +9,14 @@ import {
   latestActiveRun,
   McpInvocationContext,
   McpToolAccess,
+  noteToolFailure,
   resultToolkitRegistration,
   ThreadManagementService,
 } from "../../../../apps/server/src/extensionApi.ts";
 import { TASK_TOOL_SPECS } from "../tools/TaskToolDefinitions.ts";
 import { TaskToolService } from "../tools/TaskToolServiceTag.ts";
 import type { TaskToolInvocationContext } from "../tools/TaskToolTypes.ts";
+import { refusalCode } from "./toolFailureCode.ts";
 
 /**
  * Builds the task tools' invocation context from the calling MCP session: its
@@ -92,6 +94,11 @@ const TaskToolkitHandlersLive = McpToolAccess.toLayer(
                 args: (payload ?? {}) as Record<string, unknown>,
                 context,
               }),
+            ),
+            Effect.tap((result) =>
+              result.isError
+                ? noteToolFailure(result.failure ?? refusalCode(result.text))
+                : Effect.void,
             ),
             Effect.map(
               (result) =>

@@ -113,6 +113,9 @@ describe("appViewForPathname", () => {
     expect(appViewForPathname("/agents")).toBe("agents");
     expect(appViewForPathname("/workers")).toBe("agents");
     expect(appViewForPathname("/settings/providers")).toBe("settings");
+    expect(appViewForPathname("/issues")).toBe("issues");
+    expect(appViewForPathname("/workflows")).toBe("workflows");
+    expect(appViewForPathname("/artifacts")).toBe("artifacts");
     expect(appViewForPathname("/projects/acme-repo")).toBe("projects");
     expect(appViewForPathname("/acme/thread/extra")).toBe("other");
   });

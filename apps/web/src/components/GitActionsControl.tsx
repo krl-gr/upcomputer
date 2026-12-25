@@ -1762,6 +1762,7 @@ function CheckoutGitActionsControl({
                   part="primary"
                   panel
                   disabled={!canWriteSourceControl || isGitActionRunning || quickAction.disabled}
+                  data-track="thread.git_action"
                   onClick={runQuickAction}
                 />
               }
@@ -1810,6 +1811,7 @@ function CheckoutGitActionsControl({
                       render={
                         <ThreadDetailsControl
                           aria-label={gt`Git action options`}
+                          data-track="thread.git_options"
                           data-toolbar-control=""
                           size="sm"
                           variant="ghost"
@@ -1850,6 +1852,7 @@ function CheckoutGitActionsControl({
                 size="sm"
                 part="row"
                 disabled={!onOpenChanges}
+                data-track="thread.open_changes"
                 onClick={onOpenChanges}
               />
             }

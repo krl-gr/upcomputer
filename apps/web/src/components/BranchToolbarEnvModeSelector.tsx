@@ -132,6 +132,7 @@ export const BranchToolbarEnvModeSelector = memo(function BranchToolbarEnvModeSe
             className="min-w-0 shrink"
             aria-label={gt`Workspace`}
             data-composer-shortcut="composer.workspace"
+            data-track="composer.workspace"
             data-composer-context-control
             onMouseDownCapture={stopContextMenuMouseDown}
           />

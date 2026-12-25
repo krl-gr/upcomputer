@@ -37,6 +37,7 @@ export function ScrollToEndButton(props: {
       <Button
         data-scroll-to-end="true"
         onPointerDown={(event) => event.preventDefault()}
+        data-track="thread.scroll_to_end"
         onClick={props.onScrollToEnd}
         className="pointer-events-auto"
         size="xs"

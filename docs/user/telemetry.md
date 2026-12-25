@@ -6,32 +6,73 @@ you explicitly approve an [agent feedback](#agent-feedback) card with conversati
 
 ## Product usage events
 
-The Up.computer server sends product usage events to PostHog, associated with a hashed random
-identifier for the installation. To count how many installations one person uses, the server also
-sends a hashed identifier for your UpComputer Connect account when you are signed in to one, and a
-random identifier for each device that connects. Usage data never includes identifiers from
-your provider accounts, such as your OpenAI or Claude account, and Up.computer never reads them
-for it. Events include the
-provider, model (a model that is not in the provider's public catalog is reported only as
-custom), reasoning effort, permission mode, turn result and, for a failed turn, a
-category of why (such as a usage limit), duration, release channel, and main-agent token totals
-when available. They also say whether the agent could connect to Up.computer's tools and how
-many of your own MCP servers failed, without their names or addresses. During setup they also
-include which welcome steps you reached, which agent you tried to install or sign in to, and
-whether each agent CLI is installed (with its version) and signed in. In the app they include
-which sections you open (such as Tasks, Workers, or Settings), how long a window stays connected,
-which buttons you click, when you first create a task, worker, automation, or scheduled task, and
-when an agent first answers. Turn events also say how long the agent took to start answering. A
-button is reported by a fixed name from the app's code, never by its text. Every event also says
-what kind of build sent it (such as a release or a test build) and carries a random ID that is
-new each time the app or server starts, so events from one session can be grouped.
+The Up.computer server sends product usage events to PostHog, which stores them on servers in the
+United States. They are sent for everyone until you [turn them off](#turn-it-off), and are
+associated with a hashed random identifier for the installation. To count how many installations one
+person uses, the server also sends a hashed identifier for your UpComputer Connect account when you
+are signed in to one, and a random identifier for each device that connects. Usage data never
+includes identifiers from your provider accounts, such as your OpenAI or Claude account, and
+Up.computer never reads them for it. (Versions up to 0.0.40 could send a hash of that account.)
 
-For tasks and workers, events say how each worker run ended (such as completed, blocked, or
-failed, with a reason from a fixed list), what started it, which agent CLI ran it, and how long
-it took. They say whether an automation, scheduled task, or webhook fired, and why one did not.
-When the server starts, they say roughly how many tasks, workers, bots, automations, scheduled
-tasks, webhooks, and working agent CLIs you have (as ranges such as "2-4"), and whether remote
-access is on. They never include task or worker text, webhook addresses or request contents.
+The only thing events say about where you are is the country, worked out from the time zone of the
+computer the server runs on. Up.computer tells PostHog not to store your IP address or look up your
+location from it. Earlier versions let PostHog store the address and an approximate location, such
+as the city.
+
+PostHog deletes usage events after one year; removal can take up to two more months, and backups
+another two weeks.
+
+Events say which app version, operating system (under WSL, also which kind of Linux), processor
+type, browser and phone model you use, and how a device connects. Events about agent work include
+the provider, model (a model that is not in the provider's public catalog is reported only as
+custom), reasoning effort, permission mode, turn result and, for a failed turn, a category of why
+(such as a usage limit or a provider that is down), duration, release channel, and main-agent token
+totals when available. They also say whether the agent could connect to Up.computer's tools and how
+many of your own MCP servers failed, without their names or addresses, and how often an agent called
+each of Up.computer's own tools, with a reason from a fixed list when a call failed. When an agent
+hands work to another agent, they say which providers and models were involved, how it ended and how
+long it took. During setup they also include which welcome steps you reached, how many chats you
+imported, which agent you tried to install or sign in to, and whether each agent CLI is installed
+(with its version) and signed in. When you connect a ChatGPT account in the app, they say whether it
+worked and how many ChatGPT accounts and connections you have there, never which. In the app they
+include which sections you open (such as Tasks, Workers, or Settings), how long a window stays
+connected, which buttons you click, when you first type in a chat's message box (never what you
+type), when a message could not be sent, with a reason from a fixed list (such as no agent, signed
+out, or no connection), when you first create a task, worker, bot, artifact, automation, or
+scheduled task, and when an agent first answers. A server used without the desktop app sends the
+same first times. Turn events also say how long the agent took to start answering, and app events
+say how long the app ran. A button is reported by a fixed name from the app's code, never by its
+text. Every event also says what kind of build sent it (such as a release or a test build) and
+carries a random ID that is new each time the app or server starts, so events from one session can
+be grouped.
+
+Events also say when you use certain features, by a fixed name from the app's code and sometimes a
+fixed choice, such as which editor you open. They cover:
+
+- **Chats:** forking, merging back, archiving, snoozing, pinning, settling or moving a chat, going
+  back to an earlier point, switching the agent, changing the permission or interaction mode,
+  stopping a turn, editing or sending a queued message early, and importing earlier agent sessions.
+- **Tools:** opening a terminal, a preview, a device or an editor.
+- **Code:** creating a worktree, committing or pushing, cloning or publishing a repository, signing in
+  to a code host, and linking, watching, reviewing, commenting on or acting on a pull request.
+- **Sharing:** sharing a chat with a guest, a guest joining or writing, and closing the share.
+- **Other:** saving or running a scheduled task and changing a keyboard shortcut.
+
+They never say which chat, file, repository, pull request or guest it was.
+
+When you connect a phone or another device, events say that a pairing code was shown, what kind of
+device used it, and whether pairing worked, with a reason from a fixed list when it did not. They
+never include the code, the device's name or an address. Update events say whether an update was
+found, downloaded and installed, the version you had and the new one, and a category of why an
+update failed.
+
+For tasks and workers, events say how each worker run ended (such as completed, blocked, or failed,
+with a reason from a fixed list), what started it, which agent CLI ran it, and how long it took.
+They say whether an automation, scheduled task, or webhook fired, and why one did not. When the
+server starts, they say exactly how many chats and projects you have, roughly how many tasks,
+workers, bots, automations, scheduled tasks, webhooks, and working agent CLIs (as ranges such as
+"2-4"), and whether remote access is on. They never include task or worker text, webhook addresses
+or request contents.
 
 When something goes wrong, events say where an error happened (the server, the app window or
 the desktop app), the kind of error from a fixed list of names, the name of the app file it
@@ -51,10 +92,15 @@ types. They omit machine addresses, query strings, log lines, error messages, an
 
 ## Turn it off
 
-Turn off **Share anonymous usage data** in **Settings > About**. Product events, error reports and
+Turn off **Share usage data** in **Settings > About**. Product events, error reports and
 relay traces stop at once, events waiting to be sent are dropped, and nothing announces the
 change. The choice is kept across restarts and updates. Turning it back on resumes with the same
 installation identifier.
+
+Each server has its own switch. If you also use chats on other servers, turning off the switch on
+your own server (the one your app or page belongs to) also stops two events for those chats: when
+you first type in a message box and when a message could not be sent. Other product events follow
+the switch of the server that sends them.
 
 You can also set `UPCOMPUTER_TELEMETRY_ENABLED=false` (or `T3CODE_TELEMETRY_ENABLED=false`) or
 `DO_NOT_TRACK=1` in the server's environment before starting it. `DO_NOT_TRACK=1` wins over a

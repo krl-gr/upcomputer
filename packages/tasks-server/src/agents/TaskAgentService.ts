@@ -2039,6 +2039,7 @@ const make = Effect.gen(function* () {
         total: globallyOrderedTasks.length,
       };
       const events = yield* recentTaskEvents(task);
+      const botRows = yield* sql`SELECT 1 FROM bots WHERE agent_id = ${agent.id}`;
       // Task-agent threads run in the project root and stay out of thread
       // lists; the task UI links to them.
       yield* threads.dispatch({
@@ -2063,6 +2064,7 @@ const make = Effect.gen(function* () {
         messageId: taskAgentRunMessageId(run.id),
         text: prompt({
           agent,
+          isBot: botRows.length > 0,
           task: startedTask,
           runId: run.id,
           threadId,

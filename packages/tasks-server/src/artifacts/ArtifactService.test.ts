@@ -14,10 +14,12 @@ import * as SqlClient from "effect/sql/SqlClient";
 import * as Stream from "effect/Stream";
 
 import {
+  AnalyticsService,
   HtmlRender,
   runExperimentalFeatureMigrations,
   ServerConfig,
 } from "../../../../apps/server/src/extensionApi.ts";
+import { makeTestAnalytics } from "../../../../apps/server/testkit/AnalyticsFixtures.ts";
 import { TASK_MIGRATION_CONTRIBUTION } from "../persistence/migrations/index.ts";
 import * as Artifacts from "./ArtifactService.ts";
 import { ArtifactThumbnails, make as makeThumbnails } from "./ArtifactThumbnails.ts";
@@ -40,8 +42,15 @@ const PIXEL =
 const isConflict = Schema.is(ArtifactConflict);
 
 const previews: Array<string> = [];
+const firstUses: Array<unknown> = [];
 const services = Layer.effect(ArtifactThumbnails, makeThumbnails).pipe(
   Layer.provideMerge(Artifacts.layer),
+  Layer.provide(
+    Layer.succeed(AnalyticsService, {
+      ...makeTestAnalytics(() => Effect.succeed(true)),
+      recordMilestone: (...first) => Effect.sync(() => void firstUses.push(first)),
+    }),
+  ),
   Layer.provide(
     Layer.succeed(HtmlRender.HtmlRender, {
       preview: (input: { readonly html: string }) => {
@@ -272,4 +281,18 @@ it.effect("the migration adds the tables to an install that has tasks", () =>
     assert.deepEqual(yield* sql`SELECT * FROM artifacts`, []);
     assert.deepEqual(yield* sql`SELECT * FROM artifact_versions`, []);
   }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
+);
+
+it.effect("a new artifact is a first use, by whoever made it and with nothing it says", () =>
+  Effect.gen(function* () {
+    const artifacts = yield* Artifacts.ArtifactService;
+    firstUses.length = 0;
+    const { id } = yield* artifacts.create(page, Artifacts.ARTIFACT_PERSON);
+    yield* artifacts.update({ id, baseVersion: 1, content: "<p>2</p>" }, bot);
+    yield* artifacts.create(page, bot);
+    assert.deepEqual(firstUses, [
+      ["app.first_artifact_created", { via: "app" }],
+      ["app.first_artifact_created", { via: "agent" }],
+    ]);
+  }).pipe(Effect.provide(services)),
 );

@@ -46,6 +46,8 @@ import type { WsRpcProtocolClient } from "@t3tools/client-runtime/rpc";
 import { DEFAULT_RESOLVED_KEYBINDINGS } from "@t3tools/shared/keybindings";
 import { TASKS_RPC_METHODS } from "@t3tools/tasks-contracts/v1";
 import { APP_VERSION } from "~/branding";
+// Not from the package entry: it loads the driver, whose mock is waiting for this file.
+import { ConnectionTransientError } from "../../../packages/client-runtime/src/connection/model.ts";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -137,6 +139,7 @@ const makeServerConfig = (
       localTracingEnabled: false,
       otlpTracesEnabled: false,
       otlpMetricsEnabled: false,
+      telemetry: { effectiveTier: "minimal", configuredTier: "minimal" },
     },
     settings,
     threadSnapshotPagination: true,
@@ -435,6 +438,20 @@ const shellSnapshot = (): OrchestrationV2ShellStreamItem => ({
     projects,
     threads: threads.filter((thread) => !thread.olderSettled && !thread.deleted).map(shellOf),
     archivedThreads: [],
+    ...(threads.some((thread) => thread.olderSettled)
+      ? {
+          olderSettled: {
+            before: "2026-03-18T00:00:00.000Z",
+            asOfSequence: sequence,
+            counts: [
+              {
+                projectId: PROJECT_ID,
+                count: threads.filter((thread) => thread.olderSettled).length,
+              },
+            ],
+          },
+        }
+      : {}),
   },
 });
 const publishSnapshots = () => {
@@ -576,14 +593,19 @@ const session: EnvironmentConnectionLease["session"] = {
   closed: Effect.never,
 };
 
+const offline = () =>
+  new ConnectionTransientError({ reason: "transport", detail: "The fake connection is down." });
+let connectionDown = false;
+let connectionLost = Deferred.makeUnsafe<never, ConnectionAttemptError>();
+
 /** Stands in for client-runtime's ConnectionDriver: every connection opens the session above. */
 export const fakeDriver = {
   connect: (
     entry: ConnectionCatalogEntry,
   ): Effect.Effect<EnvironmentConnectionLease, ConnectionAttemptError, Scope.Scope> =>
     // Like the real driver, a connection is not up until its session is ready.
-    session.ready.pipe(
-      Effect.as({
+    Effect.suspend(() => (connectionDown ? Effect.fail(offline()) : session.ready)).pipe(
+      Effect.map(() => ({
         prepared: {
           environmentId: ENVIRONMENT_ID,
           label: descriptor.label,
@@ -592,9 +614,9 @@ export const fakeDriver = {
           httpAuthorization: null,
           target: entry.target,
         },
-        session,
+        session: { ...session, closed: Deferred.await(connectionLost) },
         refusedRouteIds: [],
-      }),
+      })),
     ),
   preflight: () => Effect.succeed(true),
   checkHost: () => Effect.succeed<RouteCheck>("unchecked"),
@@ -629,16 +651,33 @@ export function installFakeEnvironment(
     readonly providers?: ReadonlyArray<unknown>;
     readonly settings?: Record<string, unknown>;
     readonly scratchWorkspaceRoot?: string;
+    /** Server capabilities on top of the defaults. */
+    readonly capabilities?: Partial<ServerConfig["environment"]["capabilities"]>;
+    /** The server's usage data switch is off. */
+    readonly usageDataOff?: boolean;
   },
 ): Disposable {
   threads = fixtures;
+  const config = makeServerConfig(
+    options?.providers ?? [CODEX_PROVIDER],
+    fixtures.some((thread) => (thread.issues?.length ?? 0) > 0),
+    options?.settings,
+    options?.scratchWorkspaceRoot,
+  );
   baseServerConfig = {
-    ...makeServerConfig(
-      options?.providers ?? [CODEX_PROVIDER],
-      fixtures.some((thread) => (thread.issues?.length ?? 0) > 0),
-      options?.settings,
-      options?.scratchWorkspaceRoot,
-    ),
+    ...config,
+    environment: {
+      ...config.environment,
+      capabilities: { ...config.environment.capabilities, ...options?.capabilities },
+    },
+    ...(options?.usageDataOff
+      ? {
+          observability: {
+            ...config.observability,
+            telemetry: { effectiveTier: "off", configuredTier: "off" },
+          },
+        }
+      : {}),
     keybindings: options?.keybindings ?? DEFAULT_RESOLVED_KEYBINDINGS,
   };
   dispatched = [];
@@ -696,6 +735,18 @@ export function pushThreadEvent(event: OrchestrationV2DomainEvent): void {
   Effect.runSync(Queue.offer(subscriber, { kind: "event", sequence, event }));
 }
 
+/** Closes the open connection and refuses new ones until disposed. */
+export function dropConnection(): Disposable {
+  connectionDown = true;
+  Effect.runSync(Deferred.fail(connectionLost, offline()));
+  return {
+    [Symbol.dispose]: () => {
+      connectionDown = false;
+      connectionLost = Deferred.makeUnsafe();
+    },
+  };
+}
+
 export async function rejectPendingCommand(message: string): Promise<void> {
   const pending = pendingDispatches.shift();
   if (!pending) throw new Error("No pending command");
@@ -706,6 +757,8 @@ export async function rejectPendingCommand(message: string): Promise<void> {
         commandId: pending.command.commandId,
         commandType: pending.command.type,
         message,
+        // A refusal carries the server's reason; without one the outcome is unknown.
+        cause: new Error(message),
       }),
     ),
   );

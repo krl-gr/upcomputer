@@ -19,6 +19,7 @@ import {
   useStartFirstRunAgent,
 } from "./FirstRunAgent";
 import { NoAgentScreen } from "./NoAgentScreen";
+import { TelemetryNotice } from "./TelemetryNotice";
 import {
   readNoAgentScreenRecord,
   updateNoAgentScreenRecord,
@@ -124,6 +125,7 @@ function NoAgentFirstRunScreen({ environmentId }: { readonly environmentId: Envi
       view={view}
       place={place}
       freeAgentReady={freeAgentReady}
+      notice={<TelemetryNotice environmentId={environmentId} className="px-6 pb-4 text-center" />}
       onInstall={() => {
         const attempt = setup.installClicks + 1;
         record({ action: "install_clicked", attempt });

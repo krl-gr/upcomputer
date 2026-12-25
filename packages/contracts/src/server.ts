@@ -948,7 +948,7 @@ export class TelemetryInternalDeviceError extends Schema.TaggedError<TelemetryIn
 }
 
 /**
- * The install's "Share anonymous usage data" switch. `lockedBy` names what keeps it off
+ * The install's "Share usage data" switch. `lockedBy` names what keeps it off
  * whatever the user picks: an environment variable or the organization's managed policy.
  */
 export const TelemetryPreference = Schema.Struct({
@@ -2021,10 +2021,11 @@ export const AppView = Schema.Literals([
   "usage",
   "projects",
   "pull_requests",
-  "onboarding",
-  // Phone screens desktop shows inside another view.
   "issues",
   "workflows",
+  "artifacts",
+  "onboarding",
+  // Phone screens desktop shows inside another view.
   "notifications",
   "more",
   "connections",
@@ -2068,6 +2069,45 @@ export const NoAgentScreenFailure = Schema.Literals([
   "models",
 ]);
 export type NoAgentScreenFailure = typeof NoAgentScreenFailure.Type;
+
+/** Why a chat message was not accepted after a person pressed send. */
+export const ComposerSendFailureReason = Schema.Literals([
+  /** No coding agent is installed, turned on or working. */
+  "no_agent",
+  /** The agent is still being installed, started or checked. */
+  "agent_starting",
+  /** The agent is installed but signed out. */
+  "signed_out",
+  "no_model",
+  "no_project",
+  /** The chat's folder is gone. */
+  "workspace_missing",
+  /** The app asks to choose something first: a machine, a base branch, one bot. */
+  "needs_choice",
+  /** The connection's permissions or an administrator's policy forbid it. */
+  "not_allowed",
+  /** The app is busy with something else, such as loading the chat or preparing its worktree. */
+  "not_ready",
+  /** Another message is still being sent. A second press for that same message is not a failure. */
+  "still_sending",
+  /** No connection to the server, or it was lost before the server answered. */
+  "not_connected",
+  /** The server did not answer in time, or failed while taking the message; it may have it. */
+  "unconfirmed",
+  /** An attachment or attached context cannot be sent. */
+  "attachment",
+  "too_long",
+  /** The server refused the message. */
+  "rejected",
+  "other",
+]);
+export type ComposerSendFailureReason = typeof ComposerSendFailureReason.Type;
+
+/**
+ * How long a client held an event before sending it. The server drops one from before the person
+ * last turned analytics on, and records the rest at the time they happened, without the age.
+ */
+const ClientEventAgeMs = NonNegativeInt;
 
 /**
  * UI events the server records as product telemetry, so they share the
@@ -2165,6 +2205,20 @@ export const ClientTelemetryEvent = Schema.Union([
     event: Schema.Literals(["composer.provider_setup.shown", "composer.provider_setup.clicked"]),
     /** The provider "Open provider settings" leads to, if any. */
     target: Schema.optionalKey(TelemetryProvider),
+  }),
+  Schema.Struct({
+    /**
+     * A person typed in a chat's message box. Clients may send it again; the server
+     * records it once per install.
+     */
+    event: Schema.Literal("app.first_message_typed"),
+    ageMs: ClientEventAgeMs,
+  }),
+  Schema.Struct({
+    /** A person pressed send and the message was not accepted. */
+    event: Schema.Literal("composer.send_failed"),
+    ageMs: ClientEventAgeMs,
+    reason: ComposerSendFailureReason,
   }),
   Schema.Struct({
     /** First-run setup finished in this window, then no turn within `thresholdMs`. */

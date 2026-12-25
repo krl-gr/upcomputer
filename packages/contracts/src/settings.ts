@@ -993,9 +993,25 @@ export const ClaudeSettings = makeProviderSettingsSchema(
         },
       }),
     ),
+    publishToClaudeAi: Schema.Boolean.pipe(
+      Schema.withDecodingDefault(Effect.succeed(false)),
+      Schema.annotateKey({
+        title: "Publish to claude.ai",
+        description:
+          "Let Claude publish pages to claude.ai with its own artifact tool. Up.computer's Artifacts always work.",
+        providerSettingsForm: { control: "switch" },
+      }),
+    ),
   },
   {
-    order: ["binaryPath", "homePath", "autoCompactWindow", "idleCompaction", "launchArgs"],
+    order: [
+      "binaryPath",
+      "homePath",
+      "autoCompactWindow",
+      "idleCompaction",
+      "publishToClaudeAi",
+      "launchArgs",
+    ],
   },
 );
 export type ClaudeSettings = typeof ClaudeSettings.Type;

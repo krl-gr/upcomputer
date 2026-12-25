@@ -409,6 +409,20 @@ test("a run prompt gets the global taskExecution plus its project's, from real s
   NodeAssert.ok(!turn?.includes("Other project rule."));
 });
 
+test("a run with an empty taskExecution still learns how a run ends", async () => {
+  const turn = await firstTurn({ taskExecution: [{ projectId: null, text: "" }] });
+  NodeAssert.ok(turn !== undefined);
+  NodeAssert.ok(turn.includes("Task execution guidance:\n(none)\n\nAssigned task:"), turn);
+  const protocol = turn.slice(turn.indexOf("Task system protocol:"));
+  NodeAssert.ok(
+    protocol.includes("task_update with the final status and assigneeAgentRunId null"),
+    protocol,
+  );
+  NodeAssert.ok(protocol.includes('With status "Blocked" the run ends as blocked'), protocol);
+  NodeAssert.ok(protocol.includes("While an agent started with delegate_task works"), protocol);
+  NodeAssert.ok(/~~~task_agent_result\n\{"status":.*\}\n~~~$/.test(protocol), protocol);
+});
+
 function taskEvent(kind: string, payload: unknown, createdAt: string): TaskEvent {
   return {
     id: TaskEventId.make(`event-${createdAt}`),
@@ -425,8 +439,10 @@ test("a first run without events gets no event or previous-run section", async (
   NodeAssert.ok(!turn.includes("Recent task events"), turn);
   NodeAssert.ok(!turn.includes("Your previous run"), turn);
   NodeAssert.ok(turn.includes("Metadata:\n(none)\n\nAgent run identity:"), turn);
-  NodeAssert.ok(turn.includes("so do not call task_get at the start"), turn);
-  NodeAssert.ok(turn.includes('Claim the task by setting assigneeAgentRunId to "task-agent-run-'));
+  NodeAssert.match(
+    turn,
+    /This run does not hold the task\. Setting assigneeAgentRunId to "task-agent-run-[^"]+" claims it\./,
+  );
 });
 
 test("a repeat run's first message carries recent events and its previous run, deterministically", async () => {

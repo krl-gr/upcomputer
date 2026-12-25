@@ -125,6 +125,7 @@ import {
   shortAgentReply,
   shortTaskReply,
 } from "./TaskToolReplies.ts";
+import { toolFailureCode } from "../mcp/toolFailureCode.ts";
 import { TaskToolService, type TaskToolServiceShape } from "./TaskToolServiceTag.ts";
 import { setTasksArchived } from "../taskArchive.ts";
 import { makeFirstUseRecorder } from "../telemetry/firstUse.ts";
@@ -2227,6 +2228,7 @@ const make = Effect.gen(function* () {
         Effect.catch((cause) =>
           Effect.succeed({
             isError: true,
+            failure: toolFailureCode(cause),
             // The person reads the first line; the agent also gets the exact reason.
             text: `Couldn't run ${name}, so nothing was changed.${
               cause instanceof Error && cause.message.trim().length > 0
