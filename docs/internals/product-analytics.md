@@ -46,6 +46,17 @@ Every id is SHA-256 hashed with [one helper](../../packages/shared/src/telemetry
 on both sides, so a Connect account hashes the same on the client and the server.
 The server accepts only hashes from clients.
 
+## Place
+
+Only the country is kept, and the server works it out itself, from its time zone
+([country.ts](../../apps/server/src/telemetry/country.ts)). PostHog could derive it from the
+request's address, but then the city, postal code and coordinates arrive with it, and keeping
+them out would depend on project settings and a transformation that lets events through when it
+fails. So every event withholds the address and turns the lookup off, and puts the country where
+reports already read it, `$geoip_country_code`. The time zone is the server's: a VPN no longer
+changes the country, and a rented server (often set to UTC) has none. Do not send the time zone
+or the region: both are finer than the country.
+
 ## Opt-out
 
 Four things turn analytics off: `T3CODE_TELEMETRY_ENABLED=false`, `DO_NOT_TRACK=1` (which wins
@@ -471,9 +482,8 @@ methods and removals, passes `track={null}` and names each choice in its handler
 
 ## Delivery
 
-The server sends batches to the ingest endpoint at `ingest.t3.codes`, which archives
-every event and forwards some of them to PostHog. A send can fail after the endpoint
-has stored the batch, so every retry is a copy.
+The server sends batches straight to PostHog's US host, `us.i.posthog.com`. A send can fail
+after the endpoint has stored the batch, so every retry is a copy.
 [Delivery](../../apps/server/src/telemetry/AnalyticsService.ts) gives each event a
 uuid when it is recorded (the endpoint rejects events without one), backs off after
 a failed send, and drops a batch after a few tries. Without these limits, one stuck
