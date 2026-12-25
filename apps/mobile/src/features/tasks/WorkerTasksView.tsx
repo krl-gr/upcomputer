@@ -29,7 +29,6 @@ import {
 } from "../layout/workspace/useSelectWorkspaceDetail";
 import { useWorkspaceTabs } from "../layout/workspace/WorkspaceTabsContext";
 import { TaskListRow } from "./TaskListRow";
-import { TaskListTopEdge } from "./TaskListTopEdge";
 import {
   appliedWorkerTaskFilterCount,
   taskListEmptyState,
@@ -333,7 +332,6 @@ export function WorkerTasksView(props: {
           />
         )}
       </BotChatTaskListDrag>
-      {contentTopInset > 0 ? <TaskListTopEdge cover={contentTopInset} sidebar={sidebar} /> : null}
     </View>
   );
 }

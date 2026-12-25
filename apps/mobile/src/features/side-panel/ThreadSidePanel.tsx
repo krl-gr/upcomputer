@@ -33,7 +33,6 @@ import {
 import {
   publishBotChatTabActions,
   publishBotChatTabs,
-  BOT_CHAT_TOP_BAR_HEIGHT,
   setBotChatPanelOpen,
   type BotChatTabs,
 } from "../bots/chat/botChatChrome";
@@ -539,8 +538,8 @@ const TOP_ROW_EDGE = 16;
 const TOP_ROW_HEIGHT = (Platform.OS === "android" ? 48 : 44) + TOP_ROW_GAP + 8;
 /** A task's page below the status bar, where the other views' title row is. */
 const TASK_TOP_GAP = 8;
-/** How much further than the status bar a task's top fade reaches: the chat's bot pill row. */
-const TASK_FADE_EXTRA = Platform.OS === "android" ? BOT_CHAT_TOP_BAR_HEIGHT : 0;
+/** How much further than the status bar a task's top fade reaches: just above its first line. */
+const TASK_FADE_EXTRA = Platform.OS === "android" ? 22 : 0;
 
 /** Views whose lists inset themselves on Android too, so they scroll under the controls there. */
 const SCROLLS_UNDER_CONTROLS = new Set<SidePanelTabId>([
