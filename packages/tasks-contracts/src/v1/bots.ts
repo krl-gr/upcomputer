@@ -215,6 +215,12 @@ export const Bot = Schema.Struct({
    * wait while the bot is archived. Absent from older servers.
    */
   openTaskCount: Schema.optional(Schema.Number),
+  /**
+   * The bot's place in the order its computer keeps, lowest first; the list comes sorted by it.
+   * Null for a bot added since the last reorder, and for every bot until the first one. Absent
+   * from older servers, which keep no order.
+   */
+  order: Schema.optional(Schema.NullOr(Schema.Number)),
 });
 export type Bot = typeof Bot.Type;
 
@@ -259,8 +265,18 @@ export const BotUpdateInput = Schema.Struct({
   instructions: Schema.optional(TrimmedNonEmptyString),
   ...BotToolFields,
   archived: Schema.optional(Schema.Boolean),
+  /** Its place among the bots listed under Bots, from 1; past the last one is the end. */
+  position: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1))),
 });
 export type BotUpdateInput = typeof BotUpdateInput.Type;
+
+export const BotOrderInput = Schema.Struct({
+  /** The computer's bots, first to last. Bots left out follow in the order they were added. */
+  agentIds: Schema.Array(TaskAgentId),
+  /** Changes nothing once the computer has an order: a client offering the one it kept itself. */
+  onlyIfUnset: Schema.optional(Schema.Boolean),
+});
+export type BotOrderInput = typeof BotOrderInput.Type;
 
 export const BotMemory = Schema.Struct({
   id: TrimmedNonEmptyString,
@@ -359,6 +375,7 @@ export const BOTS_RPC_METHODS = {
   extract: `${BOTS_RPC_NAMESPACE}.extract`,
   mention: `${BOTS_RPC_NAMESPACE}.mention`,
   setArchived: `${BOTS_RPC_NAMESPACE}.setArchived`,
+  setOrder: `${BOTS_RPC_NAMESPACE}.setOrder`,
 } as const;
 const agentInput = Schema.Struct({ agentId: TaskAgentId });
 const entryInput = Schema.Struct({ ...agentInput.fields, id: TrimmedNonEmptyString });
@@ -379,6 +396,7 @@ export const BotsRpcGroup = RpcGroup.make(
     success: Bot,
     error: TaskError,
   }),
+  Rpc.make(BOTS_RPC_METHODS.setOrder, { payload: BotOrderInput, error: TaskError }),
   Rpc.make(BOTS_RPC_METHODS.memory, {
     payload: agentInput,
     success: Schema.Array(BotMemory),

@@ -574,6 +574,12 @@ export const TASK_TOOL_SPECS: ReadonlyArray<TaskToolSpec> = [
           description:
             "true archives the bot: it leaves Bots and @ and starts no new work, and its open tasks wait. Its chat still answers, and its memory and tasks stay. false unarchives it and its waiting tasks start. Only when the user asks.",
         },
+        position: {
+          type: "integer",
+          minimum: 1,
+          description:
+            "Moves the bot to this place under Bots, on every device: 1 is the top. A number past the last bot puts it at the end.",
+        },
       },
       ["id"],
     ),

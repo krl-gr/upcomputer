@@ -987,6 +987,19 @@ it.effect(
         runtimeMode: "full-access",
         interactionMode: "default",
       });
+      // bot_update moves a bot among the ones listed under Bots; archived ones do not count.
+      const order = sql<{ readonly agentId: string }>`
+      SELECT agent_id AS "agentId" FROM bots ORDER BY sort_order`.pipe(
+        Effect.map((rows) => rows.map(({ agentId }) => agentId)),
+      );
+      const toTop = yield* call("bot_update", { id: supervisedBot.agent.id, position: 1 });
+      assert.isFalse(toTop.isError, toTop.text);
+      assert.deepStrictEqual(yield* order, [supervisedBot.agent.id, bot.agent.id]);
+      yield* call("bot_update", { id: bot.agent.id, archived: true, position: 1 });
+      const toEnd = yield* call("bot_update", { id: supervisedBot.agent.id, position: 2 });
+      assert.isFalse(toEnd.isError, toEnd.text);
+      assert.deepStrictEqual(yield* order, [bot.agent.id, supervisedBot.agent.id]);
+
       const divergedUpdate = yield* call(
         "bot_update",
         { id: supervisedBot.agent.id, instructions: "Injected." },

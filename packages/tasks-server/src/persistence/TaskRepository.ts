@@ -403,6 +403,8 @@ export interface TaskRepositoryShape {
     input: TaskAgentSearchInput,
   ) => Effect.Effect<ReadonlyArray<TaskAgent>, TaskRepositoryError>;
   readonly listAllAgents: () => Effect.Effect<ReadonlyArray<TaskAgent>, TaskRepositoryError>;
+  /** Tells clients to load their bots again after a change that saves no agent. */
+  readonly announceAgentsChanged: Effect.Effect<void>;
   readonly deleteAgent: (input: TaskAgentDeleteInput) => Effect.Effect<void, TaskRepositoryError>;
   readonly createAgentRun: (
     input: PersistTaskAgentRunInput,
