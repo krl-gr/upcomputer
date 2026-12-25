@@ -1,5 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
+import { enabledEnvironmentIds } from "@t3tools/client-runtime/state/connections";
 import type { ServerProvider } from "@t3tools/contracts/server";
+import * as Option from "effect/Option";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 import { msg, useGT, useMessages } from "gt-react";
 import { ActivityIcon, CompassIcon, LightbulbIcon, type LucideIcon } from "lucide-react";
@@ -9,9 +12,11 @@ import {
   type DraftId,
   useComposerDraftStore,
 } from "../composerDraftStore";
+import { environmentCatalog } from "../connection/catalog";
 import { getOnboardingProviderState } from "../onboarding/providerReadiness.logic";
-import { allEnvironmentShellsBootstrappedAtom } from "../state/shell";
-import { environmentThreadShells } from "../state/threads";
+import { orchestrationEnvironment } from "../state/orchestration";
+import { allEnvironmentShellsBootstrappedAtom, environmentShell } from "../state/shell";
+import { turnRequestedAtom } from "./FirstRunAgent";
 
 /**
  * Sent as written, as the user's own message. Each works without a project,
@@ -26,14 +31,26 @@ const STARTER_PROMPTS: ReadonlyArray<{ readonly icon: LucideIcon; readonly text:
   { icon: CompassIcon, text: msg("I'm new here. What are five useful things you can do for me?") },
 ];
 
-/** No chat holds a user message. False until every chat list is loaded, so nobody else sees a flash. */
-const neverSentMessageAtom = Atom.make(
-  (get) =>
-    get(allEnvironmentShellsBootstrappedAtom) &&
-    get(environmentThreadShells.threadShellsAtom).every(
-      (thread) => thread.latestUserMessageAt === null,
-    ),
-).pipe(Atom.withLabel("web-never-sent-message"));
+/**
+ * No chat on any of the user's computers holds a message. Archived chats and ones settled long ago
+ * are not in the chat list, so it alone would take a returning user for a new one. Anything still
+ * unknown, such as a computer that is offline, counts as used: nobody else may see a flash.
+ */
+const neverSentMessageAtom = Atom.make((get) => {
+  if (!get(allEnvironmentShellsBootstrappedAtom) || get(turnRequestedAtom)) return false;
+  return [...enabledEnvironmentIds(get(environmentCatalog.catalogValueAtom))].every(
+    (environmentId) => {
+      const shell = Option.getOrNull(get(environmentShell.stateValueAtom(environmentId)).snapshot);
+      if (shell === null || shell.olderSettled?.counts.some(({ count }) => count > 0)) return false;
+      const archived = Option.getOrNull(
+        AsyncResult.value(
+          get(orchestrationEnvironment.archivedShellSnapshot({ environmentId, input: {} })),
+        ),
+      );
+      return archived?.threads.every((thread) => thread.latestUserMessageAt === null) === true;
+    },
+  );
+}).pipe(Atom.withLabel("web-never-sent-message"));
 
 /**
  * Three examples under the first empty chat's composer. They leave once the
@@ -65,6 +82,7 @@ export function StarterPrompts({
           <li key={text}>
             <button
               type="button"
+              data-track="starter_prompts.send"
               onClick={() => onPick(m(text))}
               className="flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-xl px-4 py-2 text-start text-foreground/80 text-sm outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset pointer-coarse:min-h-11"
             >

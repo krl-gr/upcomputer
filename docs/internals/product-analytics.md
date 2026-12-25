@@ -290,8 +290,8 @@ use up the install's one typing mark.
 
 `app.first_message_typed` is a milestone: the client may repeat it, and the server's marker file
 keeps it to one per install. Only a key press or IME text in the message box counts. A restored
-draft, text the app inserts, a paste, a drop and app dictation do not, so an install can send its
-first message without it. An install that already sent messages before updating reports it at its
+draft, text the app inserts, a paste, a drop, app dictation and a click on a starter prompt
+(`ui.click` with `starter_prompts.send`) do not, so an install can send its first message without it. An install that already sent messages before updating reports it at its
 next typing, after its `app.first_message_sent`: order the funnel from `app.first_launch`.
 
 `composer.send_failed` is one press of send, with something to send, that ended without the

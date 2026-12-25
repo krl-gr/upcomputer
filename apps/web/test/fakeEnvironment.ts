@@ -438,6 +438,20 @@ const shellSnapshot = (): OrchestrationV2ShellStreamItem => ({
     projects,
     threads: threads.filter((thread) => !thread.olderSettled && !thread.deleted).map(shellOf),
     archivedThreads: [],
+    ...(threads.some((thread) => thread.olderSettled)
+      ? {
+          olderSettled: {
+            before: "2026-03-18T00:00:00.000Z",
+            asOfSequence: sequence,
+            counts: [
+              {
+                projectId: PROJECT_ID,
+                count: threads.filter((thread) => thread.olderSettled).length,
+              },
+            ],
+          },
+        }
+      : {}),
   },
 });
 const publishSnapshots = () => {
