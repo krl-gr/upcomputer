@@ -182,15 +182,20 @@ export function useAddReadyBots(environmentId: EnvironmentId) {
   const findProject = useReadyBotProject(environmentId);
   const model = useDefaultBotModel(environmentId);
   const { isMobile, setOpenMobile } = useSidebar();
-  const add = async (ready: ReadonlyArray<ReadyBot>, opens = true): Promise<void> => {
+  // Each bot keeps one id across retries, so a save whose answer was lost is repaired, not doubled.
+  const add = async (
+    ready: ReadonlyArray<{ readonly bot: ReadyBot; readonly id: TaskAgentId }>,
+    opens = true,
+  ): Promise<void> => {
     const projectId = await findProject();
     if (projectId === null || model === null) return;
     const selection = model.selectionFor(readProject({ environmentId, projectId })) ?? undefined;
     const { defaultRuntimeMode } = resolveProjectSettings(model.settings, projectId).settings;
     let first: Bot | undefined;
-    for (const [index, { name, look, instructions }] of ready.entries()) {
+    for (const [index, { bot, id }] of ready.entries()) {
+      const { name, look, instructions } = bot;
       const input = botWriteInput({
-        id: TaskAgentId.make(`bot:${randomUUID()}`),
+        id,
         name: m(name),
         appearance: { ...look, accessory: "none" },
         instructions,
@@ -213,7 +218,7 @@ export function useAddReadyBots(environmentId: EnvironmentId) {
             description: errorToastDescription(
               cause,
               undefined,
-              gt`Couldn't add ${{ names: left.map((bot) => m(bot.name)).join(", ") }}: ${{ reason: errorReason(cause, gt) }}. Try again.`,
+              gt`Couldn't add ${{ names: left.map((entry) => m(entry.bot.name)).join(", ") }}: ${{ reason: errorReason(cause, gt) }}. Try again.`,
             ),
             actionProps: { children: gt`Retry`, onClick: () => void add(left, retryOpens) },
           });
@@ -230,5 +235,6 @@ export function useAddReadyBots(environmentId: EnvironmentId) {
     if (isMobile) setOpenMobile(false);
     await navigate({ to: "/$environmentId/$threadId", params: { environmentId, threadId } });
   };
-  return (ready: ReadonlyArray<ReadyBot>) => add(ready);
+  return (ready: ReadonlyArray<ReadyBot>) =>
+    add(ready.map((bot) => ({ bot, id: TaskAgentId.make(`bot:${randomUUID()}`) })));
 }
