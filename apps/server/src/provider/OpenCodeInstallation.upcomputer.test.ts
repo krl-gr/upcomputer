@@ -14,6 +14,7 @@ import * as Stream from "effect/Stream";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
+import * as ModelManifest from "./ModelManifest.ts";
 import * as OpenCodeInstallation from "./OpenCodeInstallation.ts";
 
 const archive = new TextEncoder().encode("archive");
@@ -27,6 +28,8 @@ const install = Effect.fn("test.installOpenCode")(function* (behavior: {
   readonly locked?: boolean;
   /** What `--version` prints for the OpenCode on PATH. */
   readonly local?: string;
+  /** A manifest the app downloaded after it was built. */
+  readonly manifest?: ModelManifest.ModelManifestData;
 }) {
   const fs = yield* FileSystem.FileSystem;
   const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-opencode-Łukasz-" });
@@ -69,6 +72,7 @@ const install = Effect.fn("test.installOpenCode")(function* (behavior: {
       });
     }),
   );
+  const manifest = behavior.manifest ?? ModelManifest.BUNDLED_MODEL_MANIFEST;
   const installation = yield* OpenCodeInstallation.makeOpenCodeInstallation({
     baseDir,
     releaseAsset: {
@@ -78,6 +82,13 @@ const install = Effect.fn("test.installOpenCode")(function* (behavior: {
       archiveBytes: archive.length,
     },
   }).pipe(
+    Effect.provideService(ModelManifest.ModelManifest, {
+      current: Effect.succeed(manifest),
+      refresh: Effect.succeed(manifest),
+      forceRefresh: Effect.succeed(manifest),
+      refreshOnDemand: Effect.succeed(manifest),
+      refreshInBackground: Effect.void,
+    }),
     Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
     Effect.provideService(HostProcess.Platform, "win32"),
     Effect.provideService(HostProcess.Architecture, "x64"),
@@ -139,6 +150,25 @@ it.effect.each([
   Effect.gen(function* () {
     const { state } = yield* install({ local });
     expect(state).toMatchObject({ phase: "succeeded", source });
+  }).pipe(Effect.scoped, Effect.provide(layer)),
+);
+
+it.effect("does not take an OpenCode on PATH that a newer manifest withdrew", () =>
+  Effect.gen(function* () {
+    const { state } = yield* install({
+      local: "opencode v2.0.18",
+      manifest: {
+        ...ModelManifest.BUNDLED_MODEL_MANIFEST,
+        compatibility: [
+          {
+            driver: "opencode",
+            t3CodeRange: ">=0.0.42",
+            ranges: [{ range: ">=2.0.0", status: "unsupported" }],
+          },
+        ],
+      },
+    });
+    expect(state).toMatchObject({ phase: "succeeded", source: "managed" });
   }).pipe(Effect.scoped, Effect.provide(layer)),
 );
 

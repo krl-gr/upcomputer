@@ -18,6 +18,7 @@ import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as TestClock from "effect/testing/TestClock";
 import * as ServerSettings from "../serverSettings.ts";
 import { resolveCodexReleaseAsset } from "./CodexInstallation.ts";
+import * as ModelManifest from "./ModelManifest.ts";
 import * as OpenCodeInstallation from "./OpenCodeInstallation.ts";
 
 // A tar.gz holding one `opencode` script that prints 1.19.3.
@@ -56,6 +57,7 @@ const makeHarness = Effect.fn("test.makeOpenCodeInstallation")(function* (
       archiveBytes: archive.length,
     },
   }).pipe(
+    Effect.provide(ModelManifest.layerTest),
     Effect.provideService(HostProcess.Platform, "darwin"),
     Effect.provideService(HostProcess.Architecture, "arm64"),
     Effect.provideService(HostProcess.Environment, { PATH: input.local ? localDirectory : "" }),

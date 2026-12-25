@@ -9,8 +9,7 @@ const PROVIDER_NAME_TIMEOUT = "3 seconds";
 // A settled catalog needs two reads inside the probe's 5 second budget, so this must stay short.
 const DEFAULT_MODEL_TIMEOUT = "1 second";
 
-// UpComputer: OpenCode lists these whenever they run on this computer. Only one the user connected
-// with a key keeps an integration.
+// UpComputer: OpenCode lists these whenever they run on this computer.
 const DISCOVERED_PROVIDERS: ReadonlySet<string> = new Set(["ollama", "lmstudio"]);
 
 const locationOf = (directory: string | undefined) =>
@@ -27,32 +26,68 @@ const readDefaultModel = (client: OpenCodeClient, directory: string | undefined)
     Effect.orElseSucceed(() => undefined),
   );
 
+interface ListedProvider {
+  readonly id: string;
+  readonly name: string;
+  readonly integrationID?: string | undefined;
+}
+
+/**
+ * UpComputer: the listed model servers nobody connected with a key, defined in OpenCode's settings
+ * or picked a model of there. None when the settings cannot be read, so a user's own keep their place.
+ */
+const readDiscovered = (
+  client: OpenCodeClient,
+  directory: string | undefined,
+  providers: ReadonlyArray<ListedProvider>,
+) => {
+  const unconnected = providers.flatMap(({ id, integrationID }) =>
+    DISCOVERED_PROVIDERS.has(id) && !integrationID ? [id] : [],
+  );
+  if (unconnected.length === 0) return Effect.succeed(new Set<string>());
+  return client.config.get(locationOf(directory)).pipe(
+    Effect.map((entries) => {
+      const configured = new Set<string>(
+        entries.flatMap((entry) => {
+          if (entry.type !== "document") return [];
+          const { providers: defined, model, agents } = entry.info;
+          const chosen = [model, ...Object.values(agents ?? {}).map((agent) => agent.model)];
+          return [
+            ...Object.keys(defined ?? {}),
+            ...chosen.flatMap((selection) => selection?.providerID ?? []),
+          ];
+        }),
+      );
+      return new Set(unconnected.filter((id) => !configured.has(id)));
+    }),
+    Effect.timeout(DEFAULT_MODEL_TIMEOUT),
+    Effect.orElseSucceed(() => new Set<string>()),
+  );
+};
+
 const readCatalog = <E>(
   client: OpenCodeClient,
   directory: string | undefined,
-  providers: Effect.Effect<
-    ReadonlyArray<{
-      readonly id: string;
-      readonly name: string;
-      readonly integrationID?: string | undefined;
-    }>,
-    E
-  >,
+  providers: Effect.Effect<ReadonlyArray<ListedProvider>, E>,
 ): Effect.Effect<ReadonlyArray<OpenCode2Model>, OpenCodeRuntime.OpenCodeRuntimeError> =>
   Effect.all(
     {
       // Callers bound the read: a busy host can hold it past OpenCode's own activation wait.
       models: client.model.list(locationOf(directory)).pipe(Effect.map((list) => list.data)),
-      providers,
+      providers: providers.pipe(
+        Effect.flatMap((list) =>
+          Effect.map(readDiscovered(client, directory, list), (discovered) => ({
+            list,
+            discovered,
+          })),
+        ),
+      ),
       defaultModel: readDefaultModel(client, directory),
     },
     { concurrency: "unbounded" },
   ).pipe(
-    Effect.map(({ models, providers, defaultModel }) => {
-      const providerNames = new Map(providers.map((provider) => [provider.id, provider.name]));
-      const integrated = new Set(
-        providers.filter((provider) => provider.integrationID).map((provider) => provider.id),
-      );
+    Effect.map(({ models, providers: { list, discovered }, defaultModel }) => {
+      const providerNames = new Map(list.map((provider) => [provider.id, provider.name]));
       return models.map((model) => {
         const providerName = providerNames.get(model.providerID);
         const baseCost = model.cost.find((cost) => cost.tier === undefined);
@@ -69,9 +104,7 @@ const readCatalog = <E>(
           ...(model.providerID === defaultModel?.providerID && model.id === defaultModel.id
             ? { isDefault: true }
             : {}),
-          ...(DISCOVERED_PROVIDERS.has(model.providerID) && !integrated.has(model.providerID)
-            ? { discovered: true }
-            : {}),
+          ...(discovered.has(model.providerID) ? { discovered: true } : {}),
         };
       });
     }),

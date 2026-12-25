@@ -18,7 +18,8 @@ except the copy the desktop app installs, a 1.x release that Up.computer pins an
 - When you steer an active turn in OpenCode 2, Up.computer asks OpenCode to move blocking shell commands and eligible Code Mode scripts to the background. OpenCode can then read your message while the work continues. Queuing a message leaves the work in the foreground.
 - The copy the desktop app installs works beside an OpenCode 2 you install, on macOS, Windows and Linux. When OpenCode 2 already keeps its data on the computer, that copy uses a database of its own, `opencode-upcomputer.db` in OpenCode's data directory, so neither lists the other's sessions.
 - Do not run an OpenCode 1.x you installed yourself beside 2.x: they share one database, and OpenCode 2 converts it on first run. Existing 1.x threads continue on 2.x.
-- Until you pick a model, OpenCode 2 threads use the `model` set in `opencode.json`, then a provider you signed in to, then a free model. OpenCode 2 also lists the models of an Ollama or LM Studio running on the computer, but Up.computer uses one only if you choose it, or if nothing else is available.
+- Until you pick a model, OpenCode 2 threads use a provider you signed in to or set up, and a free model only when there is none. With several, the provider of OpenCode's own default model comes first: the `model` in `opencode.json`, or else, in newer OpenCode releases, the model of your last OpenCode session.
+- OpenCode 2 also lists the models of an Ollama or LM Studio it finds running on the computer. If you have only those and the free models, a free model is the default. To make the local ones the default, define the provider or set `model` in `opencode.json`.
 
 ## Local or external server
 

@@ -9,7 +9,11 @@ import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 import * as TestClock from "effect/testing/TestClock";
 
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
+
 import { OpenCodeSettings } from "../settings.ts";
+import { loadOpenCode2Catalog } from "./openCode2Catalog.ts";
 import * as OpenCodeRuntime from "./OpenCodeRuntime.ts";
 import * as OpenCodeServerOwner from "./OpenCodeServerOwner.ts";
 import {
@@ -17,6 +21,7 @@ import {
   openCode2ProviderModels,
   type OpenCode2Model,
 } from "./status.ts";
+import * as OpenCode2Client from "./v2/OpenCode2Client.ts";
 import type { ProbedOpenCode } from "./versionProbe.ts";
 
 const decodeOpenCodeSettings = Schema.decodeSync(OpenCodeSettings);
@@ -220,28 +225,190 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
   },
 );
 
-const openCode2Model = (slug: string, rest: Partial<OpenCode2Model> = {}): OpenCode2Model => {
+const listed = (slug: string, released: number, rest: Record<string, unknown> = {}) => {
   const [providerID = "", id = ""] = slug.split("/");
-  return { providerID, id, name: id, variants: [], ...rest };
+  return {
+    id,
+    modelID: id,
+    providerID,
+    name: id,
+    capabilities: { tools: true, input: ["text"], output: ["text"] },
+    variants: [],
+    time: { released },
+    cost: [{ input: 0, output: 0, cache: { read: 0, write: 0 } }],
+    status: "active",
+    enabled: true,
+    limit: { context: 1000, output: 1000 },
+    ...rest,
+  };
 };
-const newestZen = openCode2Model("opencode/deepseek-v4.1-flash-free");
-const olderZen = openCode2Model("opencode/big-pickle");
-const ollama = openCode2Model("ollama/codellama", { discovered: true });
-const claude = openCode2Model("anthropic/claude-sonnet-5-6");
-const named = (model: OpenCode2Model) => ({ ...model, isDefault: true });
+const paid = { cost: [{ input: 1, output: 2, cache: { read: 0, write: 0 } }] };
+const free = "opencode/deepseek-v4.1-flash-free";
+const zen = [listed(free, 3), listed("opencode/big-pickle", 2)];
+const claude = "anthropic/claude-sonnet-5-6";
+const openai = "openai/gpt-6";
+const ollama = "ollama/codellama";
+const lmstudio = "lmstudio/qwen3";
+const custom = "mine/m1";
+// OpenCode dates a model server's own models 0, so they come last.
+const found = [...zen, listed(ollama, 0)];
+const signedIn = [listed(claude, 4, paid), ...found];
+const document = (info: Record<string, unknown>) => [{ type: "document", path: "/c.json", info }];
+const providerDefinition = { ollama: { settings: { baseURL: "http://127.0.0.1:11434/v1" } } };
 
-it.each<readonly [string, ReadonlyArray<OpenCode2Model>, string]>([
-  ["a new user with Ollama running", [named(newestZen), olderZen, ollama], newestZen.id],
-  ["the same when OpenCode names no default", [newestZen, olderZen, ollama], newestZen.id],
-  ["a user signed in to a provider", [named(newestZen), claude, ollama], claude.id],
-  ["a user who chose the Ollama model", [newestZen, claude, named(ollama)], ollama.id],
-  ["a user who chose a free model", [newestZen, claude, named(olderZen)], olderZen.id],
-  ["a user whose only models are Ollama's", [named(ollama)], ollama.id],
-  ["a user who connected Ollama", [named(newestZen), openCode2Model("ollama/qwen3")], "qwen3"],
-])("picks the default OpenCode 2 model for %s", (_name, catalog, expected) => {
-  const models = openCode2ProviderModels({ customModels: [] }, catalog);
-  NodeAssert.deepEqual(
-    models.filter((model) => model.isDefault).map((model) => model.name),
-    [expected],
-  );
-});
+interface Person {
+  readonly models: ReadonlyArray<ReturnType<typeof listed>>;
+  /** What OpenCode names: the configured model, else the last session's, else the first listed. */
+  readonly named?: string;
+  /** Undefined when OpenCode does not answer in time. */
+  readonly config?: ReadonlyArray<Record<string, unknown>> | undefined;
+  readonly integrations?: ReadonlyArray<string>;
+  readonly providersFail?: boolean;
+  readonly before: string;
+  readonly after: string;
+}
+
+const unchanged = (slug: string) => ({ before: slug, after: slug });
+
+it.effect.each<readonly [string, Person]>([
+  ["nothing but free models", { models: zen, ...unchanged(free) }],
+  ["Ollama found by itself", { models: found, before: ollama, after: free }],
+  [
+    "LM Studio found by itself",
+    { models: [...zen, listed(lmstudio, 0)], before: lmstudio, after: free },
+  ],
+  [
+    "a last session on a found Ollama",
+    { models: found, named: ollama, before: ollama, after: free },
+  ],
+  ["nothing but a found Ollama", { models: [listed(ollama, 0)], ...unchanged(ollama) }],
+  [
+    "a found Ollama and no live free model",
+    {
+      models: [listed(free, 3, { status: "deprecated" }), listed(ollama, 0)],
+      ...unchanged(ollama),
+    },
+  ],
+  [
+    "Ollama in opencode.json",
+    { models: found, config: document({ providers: providerDefinition }), ...unchanged(ollama) },
+  ],
+  [
+    "an Ollama model set in opencode.json",
+    { models: found, named: ollama, config: document({ model: ollama }), ...unchanged(ollama) },
+  ],
+  [
+    "an agent on an Ollama model",
+    {
+      models: found,
+      config: document({ agents: { build: { model: ollama } } }),
+      ...unchanged(ollama),
+    },
+  ],
+  [
+    "Ollama connected with a key",
+    { models: found, integrations: ["ollama"], ...unchanged(ollama) },
+  ],
+  ["settings that cannot be read", { models: found, config: undefined, ...unchanged(ollama) }],
+  ["a provider list that fails", { models: found, providersFail: true, ...unchanged(ollama) }],
+  ["a sign-in", { models: signedIn, ...unchanged(claude) }],
+  [
+    "a sign-in and a last session on Ollama",
+    { models: signedIn, named: ollama, ...unchanged(ollama) },
+  ],
+  [
+    "a sign-in and an environment key",
+    { models: [listed(claude, 5, paid), listed(openai, 4, paid), ...found], ...unchanged(claude) },
+  ],
+  [
+    "a last session on another sign-in",
+    {
+      models: [listed(claude, 5, paid), listed(openai, 4, paid), ...found],
+      named: openai,
+      ...unchanged(openai),
+    },
+  ],
+  [
+    "a model set in opencode.json",
+    {
+      models: [listed(claude, 5, paid), listed(openai, 4, paid), ...found],
+      named: openai,
+      config: document({ model: openai }),
+      ...unchanged(openai),
+    },
+  ],
+  ["an environment key", { models: [listed(openai, 4, paid), ...found], ...unchanged(openai) }],
+  ["a Zen key", { models: [listed("opencode/gpt-6", 4, paid), ...found], ...unchanged(ollama) }],
+  [
+    "a custom provider",
+    {
+      models: [...zen, listed(custom, 0)],
+      config: document({ providers: { mine: {} } }),
+      ...unchanged(custom),
+    },
+  ],
+  [
+    "a custom provider listed after a found Ollama",
+    {
+      models: [...found, listed(custom, 0)],
+      config: document({ providers: { mine: {} } }),
+      ...unchanged(ollama),
+    },
+  ],
+])("keeps the default OpenCode 2 model of a user with %s", ([, person]) =>
+  Effect.gen(function* () {
+    const { models, integrations = [], before, after } = person;
+    const config = "config" in person ? person.config : [];
+    const location = { directory: "/project" };
+    const providers = [...new Set(models.map((model) => model.providerID))].map((id) => ({
+      id,
+      name: id,
+      activation: "enabled",
+      package: "",
+      ...(integrations.includes(id) || !["ollama", "lmstudio", "mine"].includes(id)
+        ? { integrationID: id }
+        : {}),
+    }));
+    const replies: Readonly<Record<string, unknown>> = {
+      "/api/model": { location, data: models },
+      "/api/model/default": {
+        location,
+        data:
+          models.find((model) => `${model.providerID}/${model.id}` === person.named) ?? models[0],
+      },
+      "/api/provider": person.providersFail ? undefined : { location, data: providers },
+      "/api/config": config,
+    };
+    const http = HttpClient.make((request) => {
+      const reply = replies[new URL(request.url).pathname];
+      return reply === undefined
+        ? Effect.never
+        : Effect.succeed(HttpClientResponse.fromWeb(request, Response.json(reply)));
+    });
+    const fiber = yield* Effect.gen(function* () {
+      const opencode = yield* OpenCode2Client.OpenCode2Client;
+      const { client } = yield* opencode.connect({
+        baseUrl: "http://127.0.0.1:4096",
+        password: "secret",
+      });
+      return yield* loadOpenCode2Catalog(client, "/project");
+    }).pipe(
+      Effect.provide(
+        OpenCode2Client.layer.pipe(Layer.provide(Layer.succeed(HttpClient.HttpClient, http))),
+      ),
+      Effect.forkChild,
+    );
+    yield* TestClock.adjust("5 seconds");
+    const catalog = yield* Fiber.join(fiber);
+
+    const defaultOf = (listing: ReadonlyArray<OpenCode2Model>) =>
+      openCode2ProviderModels({ customModels: [] }, listing)
+        .filter((model) => model.isDefault)
+        .map((model) => model.slug);
+    // The order from before found model servers were told apart.
+    NodeAssert.deepEqual(defaultOf(catalog.map((model) => ({ ...model, discovered: false }))), [
+      before,
+    ]);
+    NodeAssert.deepEqual(defaultOf(catalog), [after]);
+  }),
+);

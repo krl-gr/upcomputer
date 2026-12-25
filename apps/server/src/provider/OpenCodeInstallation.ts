@@ -34,7 +34,7 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as NodeCrypto from "node:crypto";
 import * as ServerConfig from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
-import { BUNDLED_MODEL_MANIFEST, providerCompatibility } from "./ModelManifest.ts";
+import * as ModelManifest from "./ModelManifest.ts";
 
 /*
  * UpComputer: a new user's first agent. The app downloads a pinned OpenCode
@@ -194,6 +194,7 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
   const crypto = yield* SecureRandom.SecureRandom;
   const http = yield* HttpClient.HttpClient;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const manifestService = yield* ModelManifest.ModelManifest;
   const serviceScope = yield* Effect.scope;
   const platform = yield* HostProcess.Platform;
   const environment = yield* HostProcess.Environment;
@@ -314,7 +315,8 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
       const version = parseVersion(yield* runCommand(executablePath, ["--version"]));
       if (version === undefined) return null;
       // The same policy that later rates the running provider.
-      const rating = providerCompatibility(BUNDLED_MODEL_MANIFEST, DRIVER, version)?.status;
+      const manifest = yield* manifestService.current;
+      const rating = ModelManifest.providerCompatibility(manifest, DRIVER, version)?.status;
       if (rating !== "supported" && rating !== "graceful") return null;
       return { executablePath, source: "local", version } satisfies OpenCodeExecutable;
     },

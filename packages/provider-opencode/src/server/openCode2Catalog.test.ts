@@ -103,29 +103,6 @@ describe("loadOpenCode2Catalog", () => {
     }),
   );
 
-  // Recorded from OpenCode 2.6.7: Ollama it found by itself has no integration, a connected one does.
-  it.effect("tells a model server OpenCode found by itself from a connected one", () =>
-    Effect.gen(function* () {
-      const [listed] = JSON.parse(MODELS_BODY).data;
-      const discovered = (provider: Readonly<Record<string, string>>) =>
-        readCatalog({
-          "/api/model": JSON.stringify({
-            location: { directory: "/project" },
-            data: [{ ...listed, providerID: "ollama" }],
-          }),
-          "/api/provider": JSON.stringify({
-            location: { directory: "/project" },
-            data: [
-              { id: "ollama", name: "Ollama", activation: "enabled", package: "", ...provider },
-            ],
-          }),
-        }).pipe(Effect.map(([model]) => model?.discovered));
-
-      assert.isTrue(yield* discovered({}));
-      assert.isUndefined(yield* discovered({ integrationID: "ollama" }));
-    }),
-  );
-
   // regression: #30251 a busy cold OpenCode 2 holds each model read past 5 seconds, then 503s
   it.effect("lists models once OpenCode 2 finishes activating its plugins", () =>
     Effect.gen(function* () {
