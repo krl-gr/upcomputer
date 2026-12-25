@@ -10,7 +10,7 @@ import * as HttpClientRequest from "effect/http/HttpClientRequest";
 
 import * as OpenCodeRuntime from "./OpenCodeRuntime.ts";
 import {
-  parseGenericCliVersion,
+  parseCliVersionResult,
   resolveProviderProbeTimeoutMs,
   VERSION_PROBE_TIMEOUT_MS,
 } from "@t3tools/provider-core/server/snapshotProbe";
@@ -37,9 +37,6 @@ function probed(version: string | null | undefined): ProbedOpenCode | undefined 
   if (!version || major === undefined) return undefined;
   return { generation: major >= 2 ? "v2" : "v1", version };
 }
-
-export const classifyOpenCodeCliVersion = (output: string) =>
-  probed(parseGenericCliVersion(output));
 
 // Cross-version paths return HTML 200s, so require JSON; either version returns 401 for bad passwords.
 function classifyOpenCodeProbeResponse(
@@ -70,7 +67,7 @@ export const probeOpenCodeBinary = Effect.fn("probeOpenCodeBinary")(function* (
     OPENCODE_VERSION_PROBE_TIMEOUT_MS,
     environment,
   );
-  const { stdout } = yield* runtime
+  const commandResult = yield* runtime
     .runOpenCodeCommand({
       binaryPath,
       args: ["--version"],
@@ -89,7 +86,7 @@ export const probeOpenCodeBinary = Effect.fn("probeOpenCodeBinary")(function* (
           ),
       }),
     );
-  const result = classifyOpenCodeCliVersion(stdout);
+  const result = probed(parseCliVersionResult(commandResult));
   if (result) return result;
   return yield* new OpenCodeRuntime.OpenCodeRuntimeError({
     operation: "probeOpenCodeBinary",

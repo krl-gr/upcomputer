@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { BOTS_RPC_METHODS } from "@t3tools/tasks-contracts/v1";
 import { addressableBots } from "@t3tools/tasks-client/bots/bots";
 import { msg } from "gt-react";

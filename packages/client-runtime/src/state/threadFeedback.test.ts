@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import * as Cause from "effect/Cause";
-import { MessageId } from "@t3tools/contracts";
-import { AsyncResult } from "effect/reactivity";
+import { MessageId } from "@t3tools/contracts/baseSchemas";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 import {
   codexFeedbackNotice,

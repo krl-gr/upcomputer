@@ -1,7 +1,7 @@
 import { useNavigation } from "@react-navigation/native";
 import { plainErrorSentence } from "@t3tools/client-runtime/errors";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useGT } from "gt-react-native";
 import { useState } from "react";
 import { Platform, Pressable, View } from "react-native";

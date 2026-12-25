@@ -11,13 +11,15 @@ import {
 import {
   CommandId,
   type EnvironmentId,
-  isOrchestrationV2WorkActive,
   MessageId,
   type NodeId,
   ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import {
+  isOrchestrationV2WorkActive,
   type OrchestrationV2Run,
   type OrchestrationV2Subagent,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import { taskAgentRunEndInterruptReason } from "@t3tools/shared/taskAgentRunInterrupt";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";

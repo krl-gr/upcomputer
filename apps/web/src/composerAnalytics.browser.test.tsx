@@ -5,17 +5,16 @@ import {
   scopeThreadRef,
 } from "@t3tools/client-runtime/environment";
 import { EnvironmentRpcUnavailableError } from "@t3tools/client-runtime/rpc";
+import { EnvironmentAuthorizationError } from "@t3tools/contracts/auth";
+import { ThreadId, TurnItemId } from "@t3tools/contracts/baseSchemas";
+import { PROVIDER_SEND_TURN_MAX_INPUT_CHARS } from "@t3tools/contracts/chatAttachment";
 import {
-  EnvironmentAuthorizationError,
   missingWorkspaceMessage,
   ORCHESTRATION_V2_WS_METHODS,
-  PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
-  ThreadId,
-  TurnItemId,
   type OrchestrationV2TurnItem,
   WORKSPACE_MISSING_ERROR_CODE,
-  WS_METHODS,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import type * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

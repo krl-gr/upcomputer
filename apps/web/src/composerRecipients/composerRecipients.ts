@@ -1,5 +1,6 @@
 import type { NavigateOptions } from "@tanstack/react-router";
-import type { ComposerSendFailureReason, EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ComposerSendFailureReason } from "@t3tools/contracts/server";
 import * as Cause from "effect/Cause";
 import { getMessages, type M, msg, useGT, useMessages } from "gt-react";
 import { BotIcon } from "lucide-react";

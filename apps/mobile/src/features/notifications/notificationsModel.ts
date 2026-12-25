@@ -1,9 +1,7 @@
-import {
-  PROVIDER_DISPLAY_NAMES,
-  type EnvironmentId,
-  type ProviderDriverKind,
-  type ServerProvider,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts/model";
+import type { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider } from "@t3tools/contracts/server";
 
 import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 

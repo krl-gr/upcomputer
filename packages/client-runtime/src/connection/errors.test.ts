@@ -1,4 +1,4 @@
-import { EnvironmentAuthInvalidError } from "@t3tools/contracts";
+import { EnvironmentAuthInvalidError } from "@t3tools/contracts/environmentHttp";
 import {
   RelayAuthInvalidError,
   RelayEnvironmentConnectNotAuthorizedError,

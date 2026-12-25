@@ -1,9 +1,9 @@
+import type { AppErrorKind } from "@t3tools/contracts/errorTelemetry";
 import {
   UI_TRACK_TARGET_PATTERN,
   UI_UNTRACKED_TARGET,
-  type AppErrorKind,
   type ClientTelemetryEvent,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/server";
 import { fingerprintError } from "@t3tools/shared/errorFingerprint";
 
 export type UiClickEvent = Extract<ClientTelemetryEvent, { event: "ui.click" }>;

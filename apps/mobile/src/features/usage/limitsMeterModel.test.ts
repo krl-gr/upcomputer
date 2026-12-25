@@ -1,4 +1,5 @@
-import { EnvironmentId, ProviderDriverKind } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import { collectLimitPools, type LimitAccount } from "@t3tools/shared/usageLimits";
 import { mSource } from "gt-react-native";
 import { describe, expect, it } from "vite-plus/test";

@@ -1,4 +1,4 @@
-import type { DesktopUpdateChannel } from "@t3tools/contracts";
+import type { DesktopUpdateChannel } from "@t3tools/contracts/ipc";
 import { upcomputerTrackDownloadUrl } from "@t3tools/shared/upcomputerIdentity";
 import { getMessages, msg } from "gt-react";
 

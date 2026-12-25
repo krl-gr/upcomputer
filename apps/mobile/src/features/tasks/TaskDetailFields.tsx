@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { descriptionToSave, singleLineTitle, titleToSave } from "@t3tools/tasks-client/taskEdits";
 import { useGT } from "gt-react-native";
 import { Children, Fragment, isValidElement, useId, useRef, useState, type ReactNode } from "react";

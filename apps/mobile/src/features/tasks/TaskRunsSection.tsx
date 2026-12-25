@@ -1,5 +1,5 @@
 import { StackActions, useNavigation } from "@react-navigation/native";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { runChat } from "@t3tools/tasks-client/runs/remoteRun";
 import { canStopRun } from "@t3tools/tasks-client/runs/taskRuns";
 import { runListStartsWithLatestRun } from "@t3tools/tasks-client/taskRunStatus";
@@ -15,7 +15,7 @@ import * as Dialog from "../../components/ui/Dialog";
 import { Menu } from "../../components/ui/Menu";
 import { UpIcon } from "../../components/up-icons/UpIcon";
 import { cn } from "../../lib/cn";
-import { relativeTime } from "../../lib/time";
+import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
 import { useServerConfigs } from "../../state/entities";
 import { useOpenThreadLink } from "../threads/useOpenThreadLink";
 import { modelSelectionLabel } from "../workers/modelLabel";
@@ -135,8 +135,8 @@ function TaskRunRow(props: {
   const worker = props.workerName ?? gt`Worker run`;
   const model = modelSelectionLabel(providers, run.modelSelection);
   const times = run.completedAt
-    ? gt`Started ${{ started: relativeTime(run.startedAt, undefined, messages) }}, ended ${{ ended: relativeTime(run.completedAt, undefined, messages) }}`
-    : gt`Started ${{ started: relativeTime(run.startedAt, undefined, messages) }}`;
+    ? gt`Started ${{ started: formatCompactRelativeTime(run.startedAt, messages) }}, ended ${{ ended: formatCompactRelativeTime(run.completedAt, messages) }}`
+    : gt`Started ${{ started: formatCompactRelativeTime(run.startedAt, messages) }}`;
   const stoppable = props.canMutate && canStopRun(run);
 
   const openThreadLink = useOpenThreadLink(props.environmentId);
@@ -208,7 +208,7 @@ function TaskRunRow(props: {
           </Text>
         </View>
         <Text className="shrink-0 text-sm text-foreground-tertiary">
-          {relativeTime(run.startedAt, undefined, messages)}
+          {formatCompactRelativeTime(run.startedAt, messages)}
         </Text>
         {props.canMutate ? null : (
           <UpIcon name="chevron-right" size={15} tintColorClassName="accent-icon-muted" />

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { Link } from "@tanstack/react-router";
 import {
   type ArtifactLink,
@@ -17,7 +17,7 @@ import {
   ThreadHoverCardPopup,
 } from "../../../../../apps/web/src/components/ThreadHoverCard.tsx";
 import { Tooltip, TooltipTrigger } from "../../../../../apps/web/src/components/ui/tooltip.tsx";
-import { formatRelativeTimeLabel } from "../../../../../apps/web/src/timestampFormat.ts";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { type ScopedArtifact, useArtifact, useArtifactHistory } from "../artifactData.ts";
 import { ArtifactAuthor } from "./ArtifactAuthor.tsx";
 import { ArtifactKindIcon, ArtifactTags } from "./ArtifactRow.tsx";
@@ -111,7 +111,7 @@ function Card(props: {
               environmentId={artifact.environmentId}
               size={12}
             />
-            <span>{formatRelativeTimeLabel(change.createdAt, undefined, m)}</span>
+            <span>{formatRelativeTimeLabel(change.createdAt, m)}</span>
           </div>
         </>
       ) : null}

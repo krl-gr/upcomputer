@@ -1,4 +1,6 @@
-import { PROVIDER_DISPLAY_NAMES, ProjectId, ProviderDriverKind } from "@t3tools/contracts";
+import { ProjectId } from "@t3tools/contracts/baseSchemas";
+import { PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts/model";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import {
   ARTIFACT_MAX_ASSET_BYTES,
   ArtifactConflict,
@@ -14,7 +16,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
-import { McpSchema } from "effect/ai";
+import * as McpSchema from "effect/ai/McpSchema";
 
 import {
   latestActiveRun,

@@ -18,7 +18,7 @@ import { RefreshControl } from "../../components/ui/RefreshControl";
 import { useContentBottomInset, useContentTopInset } from "../../components/ui/useBarInset";
 import { UpIcon } from "../../components/up-icons/UpIcon";
 import { useNowMinuteMs } from "../../lib/clock";
-import { relativeTime } from "../../lib/time";
+import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { useProjects } from "../../state/entities";
 import { useWorkspaceState } from "../../state/workspace";
@@ -182,7 +182,7 @@ interface ArtifactItemProps {
 function useItemTime(artifact: ScopedArtifact) {
   const m = useMessages();
   const now = useNowMinuteMs();
-  return relativeTime(artifact.lastChange.createdAt, now, m);
+  return formatCompactRelativeTime(artifact.lastChange.createdAt, m, now);
 }
 
 function ArchivedMark() {

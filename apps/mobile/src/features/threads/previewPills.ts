@@ -1,4 +1,4 @@
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as SecureStore from "expo-secure-store";
 
 import { useThreadDevicePreviewCount } from "../../state/device";

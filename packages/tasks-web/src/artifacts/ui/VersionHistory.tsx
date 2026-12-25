@@ -5,7 +5,7 @@ import type { ArtifactVersionInfo } from "@t3tools/tasks-contracts/v1";
 import { Button } from "../../../../../apps/web/src/components/ui/button.tsx";
 import { SharedTooltipTrigger } from "../../../../../apps/web/src/components/ui/shared-tooltip.tsx";
 import { cn } from "../../../../../apps/web/src/lib/utils.ts";
-import { formatRelativeTimeLabel } from "../../../../../apps/web/src/timestampFormat.ts";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import {
   artifactStore,
   type ScopedArtifact,
@@ -99,9 +99,7 @@ function VersionRow(
               environmentId={artifact.environmentId}
               size={12}
             />
-            <span className="shrink-0">
-              {formatRelativeTimeLabel(version.createdAt, undefined, m)}
-            </span>
+            <span className="shrink-0">{formatRelativeTimeLabel(version.createdAt, m)}</span>
           </span>
         </span>
         <span className="mt-0.5 line-clamp-2 text-xs leading-4 text-muted-foreground group-hover/version:text-foreground">

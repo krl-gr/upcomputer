@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useGT } from "gt-react";
 
 import { EnvironmentMachineIcon } from "../../../../apps/web/src/components/EnvironmentMachineIcon.tsx";

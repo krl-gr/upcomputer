@@ -1,4 +1,4 @@
-import { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { mergeWithDefaultKeybindings } from "@t3tools/shared/keybindings";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
@@ -52,7 +52,7 @@ vi.mock("./productEntry", async () => {
 });
 
 // A fake Ghostty surface: no WASM, it records what the terminal writes to it.
-vi.mock("~/terminal/ghostty/surface", () => ({
+vi.mock("@t3tools/terminal-ghostty/surface", () => ({
   GhosttyTerminalSurface: {
     create: async (_mount: HTMLElement, options: { onData: (data: string) => void }) => {
       fakes.surfaceOptions = options;

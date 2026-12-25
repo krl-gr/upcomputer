@@ -40,7 +40,7 @@ See [Install Up.computer](./install.md#command-line) for installation.
 | `up environment` | Name this environment on every device (`up environment name "Big Box"`, `--reset`), or link peer environments (`link <addr> --pairing-code <code> --access <mode>`, `--from <file>`). |
 | `up auth`        | Manage pairing codes, sessions, and UpComputer Connect device approvals (`pairing create`, `session list/revoke/issue`, `connect-device list/approve/revoke`).                        |
 | `up theme`       | Manage server-published themes (`set <id>`, `clear`, `show`). See [Appearance](./appearance.md#environment-themes).                                                                   |
-| `up policy`      | Validate, inspect, and generate MDM/GPO templates for [managed policies](./managed-policy.md) (`check`, `show`, `settings`, `templates`).                                             |
+| `up policy`      | Validate, inspect, sign, and generate MDM/GPO templates for [managed policies](./managed-policy.md) (`check`, `show`, `settings`, `templates`, `sign`).                               |
 
 ## Diagnostics and maintenance
 

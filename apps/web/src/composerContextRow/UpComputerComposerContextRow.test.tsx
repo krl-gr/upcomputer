@@ -128,7 +128,7 @@ vi.mock("../components/BranchToolbarBranchSelector", () => ({
   },
 }));
 
-import { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 
 import type { BranchToolbarHandle } from "../components/BranchToolbar";
 import type { UpComputerComposerContextRowProps } from "./UpComputerComposerContextRow";

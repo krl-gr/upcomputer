@@ -1,6 +1,6 @@
 import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/native";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { EnvironmentId, type ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import { offersLinkedEnvironments } from "@t3tools/client-runtime/link-request";
 import { runChat } from "@t3tools/tasks-client/runs/remoteRun";
 import { taskHistoryRecords, type TaskHistoryRecord } from "@t3tools/tasks-client/taskHistory";
@@ -30,7 +30,7 @@ import { useFormattingLocale } from "../../i18n/formattingLocale";
 import type { MessageResolver } from "../../i18n/messages";
 import { cn } from "../../lib/cn";
 import { copyTextWithHaptic } from "../../lib/copyTextWithHaptic";
-import { relativeTime } from "../../lib/time";
+import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { useProjects, useQuietThreadShell, useServerConfigs } from "../../state/entities";
 import { useEnvironments } from "../../state/environments";
@@ -758,7 +758,7 @@ function TaskHistorySection(props: {
                     {text.title}
                   </Text>
                   <Text className="shrink-0 text-sm text-foreground-tertiary">
-                    {relativeTime(record.at, undefined, messages)}
+                    {formatCompactRelativeTime(record.at, messages)}
                   </Text>
                 </View>
                 <Text selectable className="text-sm text-foreground-muted">

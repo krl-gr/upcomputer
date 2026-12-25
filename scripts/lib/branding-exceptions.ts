@@ -50,6 +50,17 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
 
   // Protocol identity and internal ids.
   {
+    path: "docs/user/updating.md",
+    line: /com\.t3tools\.t3code\.service/,
+    reason: "The launchd label the background service is installed under (bootService.ts).",
+  },
+  {
+    path: "packages/client-runtime/src/appStore.ts",
+    line: /PLAY_STORE_PAGE/,
+    reason:
+      "T3 Code's store listing, which the `appStores` product flag keeps the phone from opening.",
+  },
+  {
     path: "packages/contracts/src/relay.ts",
     reason: "The relay contract follows upstream's relay, which Up.computer runs as is.",
   },
@@ -87,11 +98,6 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     path: "apps/server/src/cli/up.connect.test.ts",
     line: /^it\.layer\(.*\("t3 up", |^ {2}"t3 up with /,
     reason: "Suite titles of upstream's `t3 up` tests; renaming them reflows the whole suite.",
-  },
-  {
-    path: "apps/desktop/src/wsl/DesktopWslBackend.ts",
-    line: /npx t3@latest/,
-    reason: "A WSL distro has no `up` launcher; the hint names upstream's npm `t3` there.",
   },
   {
     path: "packages/ssh/src/tunnel.ts",
@@ -508,10 +514,6 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     path: "infra/relay/scripts/android-push-smoke.ts",
     line: /T3 Code Android push test/,
     reason: "A maintainer's push smoke test.",
-  },
-  {
-    path: "apps/server/scripts/acp-mock-agent.ts",
-    reason: "The ACP mock agent's canned output, which is test data.",
   },
   {
     path: "apps/server/scripts/migrate-dev-db.ts",

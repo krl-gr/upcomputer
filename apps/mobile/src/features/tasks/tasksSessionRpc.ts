@@ -1,4 +1,4 @@
-import { RpcScopeAuthorization, WsRpcGroup } from "@t3tools/contracts";
+import { RpcScopeAuthorization, WsRpcGroup } from "@t3tools/contracts/rpc";
 import { TasksWebRpcGroup } from "@t3tools/tasks-client/rpc";
 import * as RpcClient from "effect/rpc/RpcClient";
 

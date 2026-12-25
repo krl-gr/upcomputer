@@ -1,5 +1,5 @@
 import { EnvironmentRpcUnavailableError } from "@t3tools/client-runtime/rpc";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   type Artifact,
   type ArtifactChange,

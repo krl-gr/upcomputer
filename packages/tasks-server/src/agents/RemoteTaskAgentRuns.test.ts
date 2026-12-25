@@ -1,13 +1,13 @@
 import { assert, it } from "@effect/vitest";
 import {
   EnvironmentId,
-  OrchestratorMcpFailure,
   ProjectId,
-  ProviderInstanceId,
   RunId,
   RuntimeRequestId,
   ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { TaskAgentRunId } from "@t3tools/tasks-contracts/v1";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";

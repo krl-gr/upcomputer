@@ -1,6 +1,8 @@
 import type { EnvironmentConnectionPresentation } from "@t3tools/client-runtime/connection";
 import { desktopTrackMismatchText } from "@t3tools/client-runtime/state/server";
-import type { BackgroundNotice, DesktopUpdateState, EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { DesktopUpdateState } from "@t3tools/contracts/ipc";
+import type { BackgroundNotice } from "@t3tools/contracts/server";
 import type { useGT } from "gt-react";
 import { n, part as gtPart, plural } from "gt-react";
 
@@ -338,9 +340,13 @@ export function describeUpdateRun(
   if (updateRunFailed(run)) {
     return { title: gt`Update everything failed`, detail: gt`Some updates did not finish.` };
   }
-  if (run.machines.some((machine) => machine.result === null)) {
+  const pending = run.machines.filter((machine) => machine.result === null);
+  if (pending.length > 0) {
+    // Upstream updates provider CLIs and servers at the same time.
     return running(
-      run.phase === "providers" ? gt`Updating provider CLIs first.` : gt`Updating servers.`,
+      pending.every((machine) => machine.server === null && machine.handedOffVersion === null)
+        ? gt`Updating provider CLIs.`
+        : gt`Updating servers.`,
     );
   }
   return running(run.localVersion === null ? gt`Finishing up.` : gt`Downloading the app update.`);

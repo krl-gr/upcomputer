@@ -21,7 +21,7 @@ import {
   type TaskScheduleUpdateInput,
 } from "@t3tools/tasks-contracts/v1";
 import { plainErrorSentence } from "@t3tools/client-runtime/errors";
-import type { ProjectId } from "@t3tools/contracts";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 
 import type { TasksWebRpcClient } from "../rpc/index.ts";
 import {

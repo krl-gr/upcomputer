@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent } from "react";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ArtifactCreated } from "@t3tools/tasks-client/artifacts/artifactStore";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 
