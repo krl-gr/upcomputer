@@ -7273,6 +7273,8 @@
   "b502327429c3d723": "Feedback zatwierdzenia",
   "95954cda3130bded": "Wyślij feedback zatwierdzenia bez załączników ani dodanego kontekstu.",
   "3dc87739c7bec663": "Nie udało się edytować wiadomości",
+  "310b9f04f3616a70": "Wiadomość jest za długa",
+  "746aa0c43ced6a9a": ["Skróć szkic, a potem ponownie dodaj ", ["title"], "."],
   "2d70e3b344c65591": "Nie udało się wyświetlić rozmowy",
   "3931dd33281646aa": "Uruchamianie zadania…",
   "1e4799a24780496c": "Kopiuj link do promptu",

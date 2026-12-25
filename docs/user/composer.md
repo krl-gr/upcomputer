@@ -78,6 +78,7 @@ Mobile keeps local copies of draft attachments so you can preview them and queue
 - **Mobile**: Long-press an assistant response or proposed plan, select text, and tap **Cite**. Tap a quote chip to edit its comment, remove it, or jump to the source.
 - **A task's output**: Select text in it and choose **Cite**. With the task open beside a chat, the quote goes to that chat. From the Tasks page it goes to the chat the task started from, or to a new chat in the task's project.
 - **A whole task**: Drag a task from the task list, or its open tab, onto the composer. On a phone this works in a bot chat: hold the task briefly, then move it. Holding longer opens its menu. A tab let go above the composer closes instead.
+- **An artifact**: On a phone, drag it to a bot chat's composer the same way, from **Artifacts** or its open tab. The bot opens the latest version. This works for artifacts on the chat's own computer.
 
 Quoted text and comments count toward the message length limit and are preserved across copy/paste and [stashed prompts](#prompt-stash).
 

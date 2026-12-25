@@ -6804,6 +6804,8 @@
   "b502327429c3d723": "Comentarios de la aprobación",
   "95954cda3130bded": "Envía los comentarios de aprobación sin adjuntos ni contexto añadido.",
   "3dc87739c7bec663": "No se pudo editar el mensaje",
+  "310b9f04f3616a70": "El mensaje es demasiado largo",
+  "746aa0c43ced6a9a": ["Acorta el borrador y vuelve a añadir ", ["title"], "."],
   "2d70e3b344c65591": "No se pudo mostrar la conversación",
   "3931dd33281646aa": "Iniciando la tarea…",
   "1e4799a24780496c": "Copiar enlace del prompt",

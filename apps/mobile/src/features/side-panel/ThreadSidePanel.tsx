@@ -356,7 +356,7 @@ export function ThreadSidePanel(props: {
           // Without its title there is nothing to quote yet.
           ...(tab.task.title
             ? {
-                task: {
+                item: {
                   environmentId: tab.task.environmentId,
                   taskId: tab.task.taskId,
                   title: tab.task.title,
@@ -370,6 +370,16 @@ export function ThreadSidePanel(props: {
           title: tab.artifact.title ?? gt`Artifact`,
           icon: "shapes",
           titled: true,
+          // The link names no computer, so only an artifact of the chat's own can be read there.
+          ...(tab.artifact.title && tab.artifact.environmentId === String(thread.environmentId)
+            ? {
+                item: {
+                  artifactId: tab.artifact.artifactId,
+                  title: tab.artifact.title,
+                  icon: "shapes" as const,
+                },
+              }
+            : {}),
         };
       return {
         id: tab.id,

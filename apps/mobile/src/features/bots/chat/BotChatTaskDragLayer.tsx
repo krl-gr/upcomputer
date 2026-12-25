@@ -8,9 +8,7 @@ import Animated, {
   useSharedValue,
   type SharedValue,
 } from "react-native-reanimated";
-import type { AssistantCitation } from "@t3tools/contracts/assistantCitations";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { taskTitleCitation } from "@t3tools/shared/taskTitleCitation";
 
 import { AppText as Text } from "../../../components/ui/AppText";
 import { UpIcon } from "../../../components/up-icons/UpIcon";
@@ -22,8 +20,8 @@ import {
   taskDragPoint,
   taskDragPresence,
   useTaskDrag,
-  type DraggedTask,
 } from "./botChatTaskDrag";
+import type { DraggedItem } from "./draggedItem";
 import { useBotChatRaisedStyle, useBotChatSurface } from "./botChatSurface";
 import { composerTop, isOverComposer, type ComposerPlace } from "./floatingControlLayout";
 
@@ -34,20 +32,20 @@ const CARD_MAX_WIDTH = 300;
 const CARD_ICON = 24;
 
 /**
- * The task a finger holds over a phone's bot chat, above the panel, the composer and the tab row:
- * the row or the tab as one raised card. The composer shows by itself that it takes the task.
+ * The task or artifact a finger holds over a phone's bot chat, above the panel, the composer and the tab row:
+ * the row or the tab as one raised card. The composer shows by itself that it takes it.
  */
 export function BotChatTaskDragLayer(props: {
   readonly threadKey: string;
-  /** Quotes a dropped task in the message; absent while the composer takes no quotes. */
-  readonly onQuote: ((citation: AssistantCitation) => void) | undefined;
+  /** Adds a dropped item to the message; absent while the composer takes no quotes. */
+  readonly onAdd: ((item: DraggedItem) => void) | undefined;
   /** The composer's height above the screen's bottom edge, with the cards above it. */
   readonly composerHeight: SharedValue<number>;
   readonly cardsHeight: SharedValue<number>;
   /** How much of that height slides under the keyboard. */
   readonly keyboardOffset: number;
 }) {
-  const { threadKey, onQuote, composerHeight, cardsHeight, keyboardOffset } = props;
+  const { threadKey, onAdd, composerHeight, cardsHeight, keyboardOffset } = props;
   const { height: screenHeight, width: screenWidth } = useWindowDimensions();
   const { height: keyboard } = useReanimatedKeyboardAnimation();
   const drag = useTaskDrag(threadKey);
@@ -63,18 +61,15 @@ export function BotChatTaskDragLayer(props: {
   };
   const contains = useEffectEvent((y: number) => isOverComposer(y, place()));
   const landing = useEffectEvent(() => ({ x: screenWidth / 2, y: composerTop(place()) + 60 }));
-  const add = useEffectEvent((task: DraggedTask) => {
-    const citation = taskTitleCitation(task);
-    if (citation) onQuote?.(citation);
-  });
-  const takesQuotes = onQuote !== undefined;
+  const add = useEffectEvent((item: DraggedItem) => onAdd?.(item));
+  const takesQuotes = onAdd !== undefined;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- offers this chat's composer to the drag, which starts in the panel
   useEffect(() => {
     if (!takesQuotes) return;
     return registerTaskDropTarget(threadKey, {
       contains: (y) => contains(y),
       landing: () => landing(),
-      add: (task) => add(task),
+      add: (item) => add(item),
     });
   }, [threadKey, takesQuotes]);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a chat left during a drag takes the gesture with it, so nothing else would end the drag
@@ -87,11 +82,11 @@ export function BotChatTaskDragLayer(props: {
     },
     [held, takesQuotes, screenHeight, keyboardOffset],
   );
-  return drag ? <LiftedTask task={drag.task} /> : null;
+  return drag ? <LiftedItem item={drag.item} /> : null;
 }
 
-function LiftedTask(props: { readonly task: DraggedTask }) {
-  const { task } = props;
+function LiftedItem(props: { readonly item: DraggedItem }) {
+  const { item } = props;
   const raised = useBotChatRaisedStyle();
   const surface = useBotChatSurface();
   const { width: screenWidth } = useWindowDimensions();
@@ -124,12 +119,16 @@ function LiftedTask(props: { readonly task: DraggedTask }) {
       }}
     >
       <View style={[raised, CARD, { boxShadow: surface.lifted }]}>
-        {task.project === undefined ? (
-          <UpIcon name="square-check" size={22} tintColorClassName="accent-icon" />
+        {!("taskId" in item) || item.project === undefined ? (
+          <UpIcon
+            name={"taskId" in item ? "square-check" : item.icon}
+            size={22}
+            tintColorClassName="accent-icon"
+          />
         ) : (
           <TaskProjectBadge
-            environmentId={task.environmentId as EnvironmentId}
-            project={task.project}
+            environmentId={item.environmentId as EnvironmentId}
+            project={item.project}
             size={CARD_ICON}
           />
         )}
@@ -137,7 +136,7 @@ function LiftedTask(props: { readonly task: DraggedTask }) {
           numberOfLines={1}
           className="min-w-0 shrink text-[17px] font-t3-medium text-foreground"
         >
-          {task.title}
+          {item.title}
         </Text>
       </View>
     </Animated.View>

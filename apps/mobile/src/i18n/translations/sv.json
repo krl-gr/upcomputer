@@ -6589,6 +6589,8 @@
   "b502327429c3d723": "Feedback på godkännande",
   "95954cda3130bded": "Skicka feedback om godkännandet utan bilagor eller tillagd kontext.",
   "3dc87739c7bec663": "Kunde inte redigera meddelandet",
+  "310b9f04f3616a70": "Meddelandet är för långt",
+  "746aa0c43ced6a9a": ["Korta ner utkastet och lägg sedan till ", ["title"], " igen."],
   "2d70e3b344c65591": "Konversationen kunde inte visas",
   "3931dd33281646aa": "Startar uppgiften…",
   "1e4799a24780496c": "Kopiera promptlänk",
