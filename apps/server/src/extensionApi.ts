@@ -39,6 +39,7 @@ export {
   type RestartContinuationGate,
 } from "./orchestration-v2/RestartContinuationGate.ts";
 export { ServerSettingsService } from "./serverSettings.ts";
+export { noteToolFailure } from "./mcp/noteToolFailure.ts";
 export { AnalyticsService, type TelemetryMilestone } from "./telemetry/AnalyticsService.ts";
 export { registerHeartbeatCounts } from "./telemetry/HeartbeatCounts.ts";
 export { registerTurnContextResolver, TurnContextRefusal } from "./orchestration-v2/TurnContext.ts";

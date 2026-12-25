@@ -29,6 +29,7 @@ import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import * as AnalyticsService from "./AnalyticsService.ts";
 import type { ToolCountField } from "./eventProjection.ts";
 import { modelLabel, providerAuthKind } from "./ProviderDimensions.ts";
+import type { ProviderFailureReason } from "./providerFailureReason.ts";
 
 // Bump when a field changes meaning, so reports can split old and new rows.
 const REPORT_VERSION = 2;
@@ -65,6 +66,7 @@ export interface ProviderTurnAnalyticsContext {
 export interface ProviderTurnFailureAnalytics {
   readonly failureClass: string;
   readonly retryable?: boolean;
+  readonly failureReason?: ProviderFailureReason;
 }
 
 export interface ProviderTurnReport {
@@ -78,6 +80,8 @@ export interface ProviderTurnReport {
   readonly toolCounts?: Readonly<Partial<Record<ToolCountField, number>>>;
   /** Generic tool calls the turn made, by a key from the closed list in `toolNames.ts`. Full only. */
   readonly toolNameCounts?: Readonly<Record<string, number>>;
+  /** Successful calls of this server's own tools since the thread's last answer. */
+  readonly toolSuccessCounts?: Readonly<Record<string, number>> | undefined;
 }
 
 export interface RunSettledReport {
@@ -223,6 +227,7 @@ export function providerTurnProperties(
     ttftMs: report.ttftMs,
     ...report.toolCounts,
     toolNameCounts: report.toolNameCounts,
+    toolSuccessCounts: report.toolSuccessCounts,
     durationMs:
       providerTurn.startedAt && providerTurn.completedAt
         ? Math.max(

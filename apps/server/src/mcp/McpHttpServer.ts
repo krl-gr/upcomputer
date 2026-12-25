@@ -66,6 +66,7 @@ import * as McpClientInput from "./McpClientInput.ts";
 import * as McpInvocationContext from "./McpInvocationContext.ts";
 import * as McpToolAccess from "./McpToolAccess.ts";
 import * as McpToolExposure from "./McpToolExposure.ts";
+import * as OwnToolCounts from "../telemetry/OwnToolCounts.ts";
 import * as ToolFailures from "./ToolFailures.ts";
 import * as McpWebhookTransport from "./McpWebhookTransport.ts";
 import { HTML_RENDER_TOOL_NAME } from "@t3tools/shared/htmlRender";
@@ -1234,7 +1235,7 @@ const exitFailureCode = (cause: Cause.Cause<unknown>): string | undefined => {
 };
 
 /** Tool analytics must never include IDs, prompts or free text. */
-const withToolAnalytics =
+export const withToolAnalytics =
   /* Request instrumentation already owns the span; keep this helper in that context. */
   Effect.fnUntraced(function* <A, E, R>(registration: Effect.Effect<A, E, R>) {
     const server = yield* McpServer.McpServer;
@@ -1380,7 +1381,11 @@ const withToolAnalytics =
                       record(options.tool.name, payload, result, endedAt - startedAt, declared),
                     ),
                     Effect.forkDetach,
-                    Effect.asVoid,
+                    Effect.andThen(
+                      toolOutcome(result, declared).outcome === "ok"
+                        ? OwnToolCounts.countSuccess(options.tool.name)
+                        : Effect.void,
+                    ),
                   );
                 }),
               );

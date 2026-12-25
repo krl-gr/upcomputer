@@ -23,10 +23,12 @@ import {
   makeIsServerInternalPath,
   McpInvocationContext,
   McpToolAccess,
+  noteToolFailure,
   ProjectStoreV2,
   resultToolkitRegistration,
   ThreadManagementService,
 } from "../../../../apps/server/src/extensionApi.ts";
+import { toolFailureCode } from "../mcp/toolFailureCode.ts";
 import { BotService } from "../bots/BotService.ts";
 import { TaskRepository } from "../persistence/TaskRepository.ts";
 import { ArtifactService, type ArtifactOrigin } from "./ArtifactService.ts";
@@ -45,6 +47,7 @@ const reply = (value: unknown, isError = false) =>
 
 const result = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
   effect.pipe(
+    Effect.tapError((cause) => noteToolFailure(toolFailureCode(cause))),
     Effect.match({
       onFailure: (cause) =>
         isConflict(cause)

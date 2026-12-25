@@ -10,6 +10,7 @@ import {
   McpInvocationContext,
   ThreadManagementService,
 } from "../../../../apps/server/src/extensionApi.ts";
+import { ToolCallFailure } from "../../../../apps/server/src/mcp/ToolFailures.ts";
 import { TaskToolService } from "../tools/TaskToolServiceTag.ts";
 import { TaskMcpToolsLive } from "./TaskMcpTools.ts";
 
@@ -39,6 +40,8 @@ const layer = TaskMcpToolsLive.pipe(
     Layer.mock(TaskToolService)({
       call: ({ name }) => {
         calls.push(name);
+        if (name === "task_get")
+          return Effect.succeed({ isError: true, text: "Task 'Kim's launch' was not found." });
         return Effect.succeed({ isError: false, text: `${name} ok` });
       },
     }),
@@ -71,5 +74,25 @@ it.effect("a task tool call through the MCP server returns the tool's result", (
       ["task_context ok"],
     );
     assert.deepStrictEqual(calls, ["task_context"]);
+  }).pipe(Effect.provide(layer)),
+);
+
+it.effect("a refused task tool call names the reason, not the task", () =>
+  Effect.gen(function* () {
+    const server = yield* McpServer.McpServer;
+    const failure: { code?: string } = {};
+    yield* server.callTool({ name: "task_get", arguments: { id: "Kim's launch" } }).pipe(
+      Effect.provideService(ToolCallFailure, failure),
+      Effect.provideService(McpInvocationContext, {
+        environmentId: EnvironmentId.make("environment-1"),
+        requestNamespace: "session-1",
+        thread: undefined,
+        client: undefined,
+        capabilities: new Set<never>(),
+        issuedAt: 0,
+      }),
+      Effect.provideService(McpSchema.McpServerClient, mcpClient),
+    );
+    assert.deepStrictEqual(failure, { code: "not_found" });
   }).pipe(Effect.provide(layer)),
 );
