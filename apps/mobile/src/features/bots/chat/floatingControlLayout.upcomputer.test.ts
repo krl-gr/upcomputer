@@ -5,6 +5,8 @@ import {
   COMPOSER_CAPSULE_INSET,
   floatingControlLayout,
   isOverComposer,
+  tabDragZone,
+  type TabDragZone,
 } from "./floatingControlLayout";
 
 it.each([52, 38.5])("keeps the bar's gap between a %dpt control and the composer", (height) => {
@@ -41,4 +43,16 @@ it.each([
   },
 ])("a task let go $finger: quoted $over", ({ y, place, over }) => {
   expect(isOverComposer(y, place)).toBe(over);
+});
+
+// The composer's top edge is at 650: on it a task's tab is added to the message, above it closed.
+it.each([
+  { finger: "up on the composer", path: [770, 690], zone: "composer" },
+  { finger: "up to the composer's edge", path: [690, 640, 636, 639], zone: "composer" },
+  { finger: "up past the composer", path: [690, 500], zone: "above" },
+  { finger: "back down on the composer", path: [500, 690], zone: "composer" },
+  { finger: "back down to the tabs", path: [500, 690, 790], zone: "between" },
+] as const)("a tab dragged $finger is $zone", ({ path, zone }) => {
+  const last = path.reduce<TabDragZone>((was, y) => tabDragZone(y, PLACE, was), "between");
+  expect(last).toBe(zone);
 });

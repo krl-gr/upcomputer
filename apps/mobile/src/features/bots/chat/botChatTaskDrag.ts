@@ -3,12 +3,12 @@ import * as Haptics from "expo-haptics";
 import { createContext, useSyncExternalStore } from "react";
 import { makeMutable, withTiming } from "react-native-reanimated";
 
-/** A task being dragged to a phone bot chat's composer, from the Tasks list or from its tab. */
+/** A task being dragged to a phone bot chat's composer from its Tasks list. */
 export interface DraggedTask {
   readonly environmentId: string;
   readonly taskId: string;
   readonly title: string;
-  /** From the list: the project whose badge the row shows. A task's tab shows the task icon. */
+  /** The project whose badge the row shows. */
   readonly project?: EnvironmentProject | null;
 }
 
@@ -31,6 +31,8 @@ const DROP_MS = 140;
 const RETURN_MS = 200;
 
 let drag: TaskDrag | null = null;
+/** The chat whose composer a task's tab is over. */
+let tabOver: string | null = null;
 let origin = { x: 0, y: 0 };
 const targets = new Map<string, TaskDropTarget>();
 const listeners = new Set<() => void>();
@@ -84,6 +86,16 @@ export function setTaskDragOver(over: boolean) {
   set({ ...drag, over });
 }
 
+/**
+ * Shows the composer of this chat as taking the task whose tab is over it, or none. A tab has no
+ * "ready" look: it also closes above the composer, which must not look like a way to add it.
+ */
+export function setTaskTabOver(threadKey: string | null) {
+  if (tabOver === threadKey) return;
+  tabOver = threadKey;
+  set(drag);
+}
+
 /** Lets the task go: over the composer it is quoted there, anywhere else it goes back. */
 export function endTaskDrag(y: number | null) {
   if (drag === null || !drag.held) return;
@@ -120,15 +132,17 @@ export function useTaskDrag(threadKey: string) {
 /** What the composer shows: "ready" while a task is held, "over" while letting go adds it. */
 export function useTaskDropState(threadKey: string) {
   const read = () =>
-    drag?.threadKey !== threadKey || !drag.held || !targets.has(threadKey)
-      ? null
-      : drag.over
-        ? ("over" as const)
-        : ("ready" as const);
+    tabOver === threadKey
+      ? ("over" as const)
+      : drag?.threadKey !== threadKey || !drag.held || !targets.has(threadKey)
+        ? null
+        : drag.over
+          ? ("over" as const)
+          : ("ready" as const);
   return useSyncExternalStore(subscribe, read, read);
 }
 
-/** Whether this task is the one being dragged; its row or tab dims in place. */
+/** Whether this task is the one being dragged from the list; its row and its tab dim in place. */
 export function useIsTaskLifted(taskId: string) {
   const read = () => drag?.task.taskId === taskId;
   return useSyncExternalStore(subscribe, read, read);

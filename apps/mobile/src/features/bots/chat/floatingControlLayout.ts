@@ -43,3 +43,20 @@ export function isOverComposer(y: number, place: ComposerPlace) {
   const bottom = place.screenHeight - Math.max(place.keyboardHeight, place.bottomInset);
   return y > composerTop(place) - DROP_SLOP && y < bottom + DROP_SLOP;
 }
+
+/** Where a dragged tab is: in its row, on the composer, above it, or between the two. */
+export type TabDragZone = "row" | "between" | "composer" | "above";
+
+/** How much further up than the composer's own edge a tab goes before letting go closes it. */
+const ABOVE_HOLD = 10;
+
+/**
+ * Where a tab that has left its row is. On the way up the composer's edge holds on a little, so a
+ * finger resting there never changes between adding the task and closing its tab.
+ */
+export function tabDragZone(y: number, place: ComposerPlace, was: TabDragZone): TabDragZone {
+  "worklet";
+  const edge = composerTop(place) - DROP_SLOP;
+  if (y <= (was === "above" ? edge : edge - ABOVE_HOLD)) return "above";
+  return y <= edge || isOverComposer(y, place) ? "composer" : "between";
+}
