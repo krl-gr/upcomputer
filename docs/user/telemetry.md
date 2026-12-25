@@ -19,6 +19,9 @@ computer the server runs on. Up.computer tells PostHog not to store your IP addr
 location from it. Earlier versions let PostHog store the address and an approximate location, such
 as the city.
 
+PostHog deletes usage events after one year; removal can take up to two more months, and backups
+another two weeks.
+
 Events say which app version, operating system (under WSL, also which kind of Linux), processor
 type, browser and phone model you use, and how a device connects. Events about agent work include
 the provider, model (a model that is not in the provider's public catalog is reported only as
