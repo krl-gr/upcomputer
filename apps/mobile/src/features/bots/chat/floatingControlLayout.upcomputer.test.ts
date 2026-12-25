@@ -4,6 +4,7 @@ import {
   BOT_CHAT_GAP,
   COMPOSER_CAPSULE_INSET,
   floatingControlLayout,
+  gapOverComposer,
   isOverComposer,
   tabDragZone,
   type TabDragZone,
@@ -15,6 +16,14 @@ it.each([52, 38.5])("keeps the bar's gap between a %dpt control and the composer
   expect(controlBottom + COMPOSER_CAPSULE_INSET).toBe(BOT_CHAT_GAP);
   // The last message stops short of the control's top edge.
   expect(coverage).toBeGreaterThan(overlayOffset);
+});
+
+// The composer's own padding is part of the gap. A card over the composer has none.
+it.each([
+  { over: "the composer", cardsHeight: 0, padding: COMPOSER_CAPSULE_INSET },
+  { over: "a card on it", cardsHeight: 120, padding: 0 },
+])("keeps the bar's gap between an open artifact and $over", ({ cardsHeight, padding }) => {
+  expect(gapOverComposer(cardsHeight) + padding).toBe(BOT_CHAT_GAP);
 });
 
 const PLACE = {

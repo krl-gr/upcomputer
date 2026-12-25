@@ -1988,6 +1988,7 @@ function ThreadDetailBody(
           environmentId={props.environmentId}
           threadId={props.selectedThread.id}
           composerHeight={contentInsetEndAdjustment}
+          cardsHeight={composerPanelsHeight}
           keyboardOffset={composerKeyboardOffset}
         />
       ) : null}

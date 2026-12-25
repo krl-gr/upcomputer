@@ -82,6 +82,8 @@ export function BotChatPanelLayer(props: {
   readonly threadId: ThreadId;
   /** The composer's height above the screen's bottom edge, keyboard closed. */
   readonly composerHeight: SharedValue<number>;
+  /** The part of it that the cards above the composer take, such as an approval. */
+  readonly cardsHeight: SharedValue<number>;
   /** How much of that height slides under the keyboard. */
   readonly keyboardOffset: number;
 }) {
@@ -92,9 +94,10 @@ export function BotChatPanelLayer(props: {
 function Layer(props: {
   readonly threadKey: string;
   readonly composerHeight: SharedValue<number>;
+  readonly cardsHeight: SharedValue<number>;
   readonly keyboardOffset: number;
 }) {
-  const { threadKey, composerHeight, keyboardOffset } = props;
+  const { threadKey, composerHeight, cardsHeight, keyboardOffset } = props;
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const open = useBotChatPanelOpen(threadKey);
@@ -124,13 +127,14 @@ function Layer(props: {
     goBackInBotChatPanel(threadKey);
     return true;
   });
-  const { height: keyboard } = useReanimatedKeyboardAnimation();
+  const { height: keyboard, progress } = useReanimatedKeyboardAnimation();
   const shown = useDerivedValue(() =>
     PANEL_FADES ? withTiming(open ? 1 : 0, { duration: open ? 140 : 120 }) : open ? 1 : 0,
   );
-  // The keyboard lifts the composer; the panel ends where the lifted composer's own bottom is.
+  // The keyboard lifts the composer; the panel ends where the lifted composer's own bottom is, on
+  // the way there too: the sticky view takes the offset off by the keyboard's progress.
   const panelStyle = useAnimatedStyle(() => ({
-    paddingBottom: Math.max(0, -keyboard.value - keyboardOffset),
+    paddingBottom: Math.max(0, -keyboard.value - progress.value * keyboardOffset),
     opacity: shown.value,
   }));
   const fadeStyle = useAnimatedStyle(() => ({
@@ -145,8 +149,8 @@ function Layer(props: {
     },
   );
   const panel = useMemo(
-    () => ({ threadKey, composerHeight, composerInset, shown: open, warm }),
-    [threadKey, composerHeight, composerInset, open, warm],
+    () => ({ threadKey, composerHeight, cardsHeight, composerInset, shown: open, warm }),
+    [threadKey, composerHeight, cardsHeight, composerInset, open, warm],
   );
   return (
     <>
