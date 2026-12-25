@@ -115,7 +115,7 @@ const recordTwentyEvents = Effect.gen(function* () {
   }
 });
 
-const LIFECYCLE_EVENTS = new Set(["server.started", "server.stopped"]);
+const LIFECYCLE_EVENTS = new Set(["server.first_launch", "server.started", "server.stopped"]);
 // The server reports its own start and stop around every run.
 const withoutLifecycle = (batches: ReadonlyArray<ReadonlyArray<SentEvent>>) =>
   batches.flat().filter((event) => !LIFECYCLE_EVENTS.has(event.event));

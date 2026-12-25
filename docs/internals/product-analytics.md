@@ -159,7 +159,11 @@ fields unknown; a missing origin is never a person.
 ## Onboarding funnel
 
 Measure a new install with ordered steps for one identity, not period-wide counts.
-`app.first_launch` starts it. `app.launched` is a desktop launch and
+`app.first_launch` starts it. A server run without the desktop app has a funnel of its own,
+`server.first_launch` and then `server.first_*` for the same steps, so the two never mix. It
+starts only where no install id existed, so older servers stay out. A container without a kept
+home is new at every start, and a server the desktop app starts over SSH counts too: divide by
+installs that also reached `server.first_message_sent`. `app.launched` is a desktop launch and
 `server.started` with `startupContext: "restart"` is a backend restart inside one.
 `server.stopped.uptimeMs` is the desktop session length, and
 `client.disconnected.connectedMs` covers a closed window or tab.

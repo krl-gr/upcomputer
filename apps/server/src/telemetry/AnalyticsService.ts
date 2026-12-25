@@ -196,6 +196,9 @@ const INTERNAL_DEVICE_MARKER_FILE = "telemetry-internal-device";
 // Created together with the first-launch claim. Installs that were first launched by an
 // older build have threads already, so their next thread is not their first one.
 const MILESTONES_DIR = "telemetry-milestones";
+// The same for a server run without the desktop app. Its marks are `server.first_*`, so they
+// never mix into the desktop funnel, and exist only where no install id was there before.
+const SERVER_MILESTONES_DIR = "telemetry-server-milestones";
 
 // Users name or import their own distros, so only well-known families are reported.
 const WSL_DISTRO_FAMILIES = [
@@ -374,11 +377,14 @@ export const make = Effect.gen(function* () {
   const identityContext = yield* Effect.context<
     Effect.Services<typeof getTelemetryIdentity> | Effect.Services<typeof TelemetryOptOut.save>
   >();
+  const fileSystem = yield* FileSystem.FileSystem;
+  const hadInstallId = yield* fileSystem
+    .exists(serverConfig.anonymousIdPath)
+    .pipe(Effect.catchCause(() => Effect.succeed(true)));
   let { distinctId, installId } =
     environmentAllowsAtStartup && policyAllows && !userOptedOut
       ? yield* getTelemetryIdentity
       : { distinctId: null as string | null, installId: null as string | null };
-  const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const crypto = yield* SecureRandom.SecureRandom;
   const bufferRef = yield* Ref.make<ReadonlyArray<BufferedAnalyticsEvent>>([]);
@@ -794,6 +800,18 @@ export const make = Effect.gen(function* () {
   ).pipe(Effect.forkScoped);
 
   const milestonesDir = path.join(serverConfig.stateDir, MILESTONES_DIR);
+  const serverMilestonesDir = path.join(serverConfig.stateDir, SERVER_MILESTONES_DIR);
+  const firstServerStart = enabled && !isDesktopBackend && !hadInstallId;
+  if (firstServerStart) {
+    yield* fileSystem
+      .makeDirectory(serverMilestonesDir, { recursive: true })
+      .pipe(Effect.ignoreCause);
+  }
+  const marksServerOnly =
+    !isDesktopBackend &&
+    (yield* fileSystem
+      .exists(serverMilestonesDir)
+      .pipe(Effect.catchCause(() => Effect.succeed(false))));
   // "wx" fails when the marker exists, so concurrent claims report one event.
   const claimMarker = (markerPath: string) =>
     fileSystem.writeFileString(markerPath, "1\n", { flag: "wx" }).pipe(
@@ -805,8 +823,11 @@ export const make = Effect.gen(function* () {
     "AnalyticsService.recordMilestone",
   )(function* (event, properties, options) {
     if (!enabled || userOptedOut || (yield* predatesConsent(options))) return;
-    if (yield* claimMarker(path.join(milestonesDir, event))) {
-      yield* record(event, properties, options);
+    const name = marksServerOnly ? event.replace(/^app\./, "server.") : event;
+    if (
+      yield* claimMarker(path.join(marksServerOnly ? serverMilestonesDir : milestonesDir, name))
+    ) {
+      yield* record(name, properties, options);
     }
   });
 
@@ -818,6 +839,7 @@ export const make = Effect.gen(function* () {
   if (Option.isSome(uncleanExit)) {
     yield* record("app.unclean_exit", uncleanExit.value.properties, uncleanExit.value.options);
   }
+  if (firstServerStart) yield* record("server.first_launch");
   // Opted-out launches never write the marker: enabling telemetry later makes the
   // next desktop launch the first measured one.
   if (enabled && serverConfig.mode === "desktop") {
