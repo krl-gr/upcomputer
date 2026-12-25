@@ -502,8 +502,8 @@ it("checks an agent again once its install command finishes in the setup termina
 });
 
 it.each([
-  [null, "Anonymous usage data is off."],
-  ["environment", "Anonymous usage data is turned off by the UPCOMPUTER_TELEMETRY_ENABLED"],
+  [null, "Usage data is off."],
+  ["environment", "Usage data is turned off by the UPCOMPUTER_TELEMETRY_ENABLED"],
 ] as const)("says usage data is off when it is (locked by %s)", async (lockedBy, notice) => {
   using _now = setup();
   state.getTelemetryPreference.mockResolvedValue({

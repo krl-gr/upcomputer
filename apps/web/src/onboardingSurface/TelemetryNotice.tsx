@@ -25,11 +25,11 @@ export function TelemetryNotice({
   const telemetryOff =
     managedTelemetryOffMessage(useManagedPolicy(environmentId), messages) ??
     (preference?.lockedBy === "policy"
-      ? gt`Your organization turned off anonymous usage data.`
+      ? gt`Your organization turned off usage data.`
       : preference?.lockedBy === "environment"
-        ? gt`Anonymous usage data is turned off by the UPCOMPUTER_TELEMETRY_ENABLED environment variable.`
+        ? gt`Usage data is turned off by the UPCOMPUTER_TELEMETRY_ENABLED environment variable.`
         : preference?.enabled === false
-          ? gt`Anonymous usage data is off.`
+          ? gt`Usage data is off.`
           : lockedOff);
   return (
     <p className={cn("text-2xs leading-relaxed text-muted-foreground/70", className)}>

@@ -6,7 +6,7 @@ import { UsageDataSettingRow } from "../components/settings/UsageDataSetting";
 import { captureUiStateSheet, type UiState } from "./uiStateSheet";
 
 /*
- * The "Share anonymous usage data" switch in Settings > About: on, off, and
+ * The "Share usage data" switch in Settings > About: on, off, and
  * locked by an environment variable or an organization's policy.
  */
 
@@ -79,7 +79,7 @@ it("usage-data-setting", async () => {
     "usage-data-setting",
     [
       {
-        title: "Share anonymous usage data",
+        title: "Share usage data",
         states: [
           state("on", { enabled: true, lockedBy: null }),
           state("off", { enabled: false, lockedBy: null }),

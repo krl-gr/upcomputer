@@ -51,7 +51,7 @@ types. They omit machine addresses, query strings, log lines, error messages, an
 
 ## Turn it off
 
-Turn off **Share anonymous usage data** in **Settings > About**. Product events, error reports and
+Turn off **Share usage data** in **Settings > About**. Product events, error reports and
 relay traces stop at once, events waiting to be sent are dropped, and nothing announces the
 change. The choice is kept across restarts and updates. Turning it back on resumes with the same
 installation identifier.

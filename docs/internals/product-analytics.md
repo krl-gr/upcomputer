@@ -50,7 +50,7 @@ The server accepts only hashes from clients.
 
 Four things turn analytics off: `T3CODE_TELEMETRY_ENABLED=false`, `DO_NOT_TRACK=1` (which wins
 over `T3CODE_TELEMETRY_ENABLED=true`), a managed policy with `telemetry: false`, and the user's
-**Share anonymous usage data** switch, saved as a `telemetry-opt-out` marker in the state
+**Share usage data** switch, saved as a `telemetry-opt-out` marker in the state
 directory. The variables and the policy win; the switch then shows locked. Switching off drops the buffer and the failed batch and sends no event about
 it. Relay tracing reads the same marker through
 [TelemetryOptOut](../../apps/server/src/telemetry/TelemetryOptOut.ts), and the server reports

@@ -1329,10 +1329,10 @@ export const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "usage-data",
-    title: msg("Share anonymous usage data"),
+    title: msg("Share usage data"),
     to: "/settings/about",
     primaryEnvironmentOnly: true,
-    searchTerms: [msg("telemetry analytics usage data tracking privacy opt out")],
+    searchTerms: [msg("telemetry analytics anonymous usage data tracking privacy opt out")],
   },
   {
     id: "privacy-policy",

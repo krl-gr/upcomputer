@@ -948,7 +948,7 @@ export class TelemetryInternalDeviceError extends Schema.TaggedError<TelemetryIn
 }
 
 /**
- * The install's "Share anonymous usage data" switch. `lockedBy` names what keeps it off
+ * The install's "Share usage data" switch. `lockedBy` names what keeps it off
  * whatever the user picks: an environment variable or the organization's managed policy.
  */
 export const TelemetryPreference = Schema.Struct({

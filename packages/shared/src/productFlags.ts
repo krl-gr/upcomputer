@@ -53,7 +53,7 @@ export interface ProductFlags {
   readonly usageDataNotice: boolean;
   /**
    * Upstream's Off, Minimal and Full telemetry levels in Settings, General. Up.computer has one
-   * switch instead, "Share anonymous usage data" in Settings, About.
+   * switch instead, "Share usage data" in Settings, About.
    */
   readonly telemetryLevels: boolean;
   /** Linking a T3 Chat account for more Connect tunnels: the account page and upgrade links. */
