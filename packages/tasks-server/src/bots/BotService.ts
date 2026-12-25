@@ -4,13 +4,12 @@ import type { OrchestrationV2AppThreadJson } from "@t3tools/contracts/orchestrat
 import { DEFAULT_RUNTIME_MODE } from "@t3tools/contracts/providerPolicy";
 import {
   BOT_MEMORY_CONTEXT_BUDGET,
-  botChatThreadId,
   BotAppearance,
   BotAppearanceStyle,
   BotPortraitId,
   type BotMemoryMode,
   BotWriteInput,
-  defaultBotAppearance,
+  newBotAppearance,
   BotMemory,
   BotMemoryProposal,
   BotMemoryWriteInput,
@@ -32,6 +31,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as PubSub from "effect/PubSub";
+import * as Random from "effect/Random";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 import * as SqlClient from "effect/sql/SqlClient";
@@ -729,7 +729,7 @@ const make = Effect.gen(function* () {
       return yield* fail("The working project was deleted.");
     const threadId = existing
       ? ThreadId.make(existing.threadId)
-      : (input.threadId ?? botChatThreadId(input.id));
+      : (input.threadId ?? ThreadId.make(`bot-chat:${input.id}`));
     if (existing && input.threadId !== undefined && input.threadId !== threadId)
       return yield* fail("A bot has one permanent chat.");
     if (!existing && input.threadId !== undefined) {
@@ -810,7 +810,15 @@ const make = Effect.gen(function* () {
       input.appearance === undefined
         ? existing
           ? undefined
-          : defaultBotAppearance(input.id)
+          : newBotAppearance(
+              yield* Effect.forEach(stored, (row) =>
+                decodeAppearance(row.appearance).pipe(
+                  Effect.orElseSucceed(() => null),
+                  Effect.map((appearance) => ({ id: row.agentId, appearance })),
+                ),
+              ),
+              yield* Random.next,
+            )
         : input.appearance && {
             // Older clients send only the shape character; keep the choices they cannot see.
             ...(previous?.appearance?.style ? { style: previous.appearance.style } : {}),
