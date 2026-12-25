@@ -166,7 +166,11 @@ export function AssistantCitationSheet(props: {
               <Text textRole="footnote" className="font-t3-medium text-foreground-muted">
                 {gt({ context: "noun" })`Comment`}
               </Text>
-              <Text selectable textRole="body" className="text-foreground">
+              <Text
+                selectable={shown || Platform.OS !== "android"}
+                textRole="body"
+                className="text-foreground"
+              >
                 {citation.comment}
               </Text>
             </View>
