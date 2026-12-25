@@ -135,6 +135,7 @@ import { chatsBotEnvironmentIds, useWithoutBotChats } from "../bots/botsData";
 import { sidebarListItemsAreEqual, type SidebarListItem } from "./sidebar/sidebarListItems";
 import { useChatsSidebarList } from "./sidebar/useChatsSidebarList";
 import type { OpenThread } from "./HostPressurePill";
+import { ListRowDragContext, useListRowDrag } from "./listRowDrag";
 import { ThreadUndoNotice } from "./ThreadUndoNotice";
 import {
   useThreadListSelection,
@@ -675,6 +676,7 @@ export function HomeScreen(props: HomeScreenProps) {
         ? workspace.bottomClearance
         : Math.max(insets.bottom, 16, (fabTop ?? 0) + 12),
   );
+  const rowDrag = useListRowDrag(listRef, { top: contentTopInset, bottom: listPaddingBottom });
   const listMounted = hasAnyThreads && (Platform.OS !== "android" || threadListItems.length > 0);
   // Android unmounts the list for an empty search. A remount measures rows afresh, so a pixel
   // offset drifts; anchor on the row that was at the top when returning to the unfiltered list.
@@ -1099,7 +1101,7 @@ export function HomeScreen(props: HomeScreenProps) {
   const listHeader = (
     <>
       {topSpacer}
-      {sidebar.header}
+      <ListRowDragContext value={rowDrag.value}>{sidebar.header}</ListRowDragContext>
     </>
   );
 
@@ -1182,6 +1184,7 @@ export function HomeScreen(props: HomeScreenProps) {
                 keyboardDismissMode="on-drag"
                 keyboardShouldPersistTaps="handled"
                 {...scrollGateHandlers}
+                scrollEnabled={rowDrag.scrollEnabled}
                 scrollEventThrottle={16}
                 contentContainerStyle={{
                   paddingLeft:
