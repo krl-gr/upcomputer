@@ -1,0 +1,54 @@
+---
+/** A cover from public/blog/covers. The title next to it says what the page is, so it has no alt text. */
+interface Props {
+  name: string;
+  /** 5 by 2, across the whole list. The others are 3 by 2. */
+  wide?: boolean;
+}
+
+const { name, wide = false } = Astro.props;
+const widths = wide ? [960, 1600, 2400] : [800, 1200, 1800];
+const largest = widths.at(-1)!;
+const sizes = wide
+  ? "(max-width: 720px) 167vw, 1252px"
+  : "(max-width: 720px) 100vw, 618px";
+const from = (format: string) =>
+  widths.map((width) => `/blog/covers/${name}-${width}.${format} ${width}w`).join(", ");
+---
+
+<picture class:list={["cover", { wide }]}>
+  <source type="image/avif" srcset={from("avif")} sizes={sizes} />
+  <img
+    src={`/blog/covers/${name}-${widths[1]}.webp`}
+    srcset={from("webp")}
+    sizes={sizes}
+    width={largest}
+    height={wide ? (largest / 5) * 2 : (largest / 3) * 2}
+    alt=""
+    loading={wide ? "eager" : "lazy"}
+    fetchpriority={wide ? "high" : undefined}
+    decoding="async"
+  />
+</picture>
+
+<style>
+  .cover img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+
+  .cover.wide img {
+    aspect-ratio: 5 / 2;
+  }
+
+  /* On a phone the wide one takes the shape of the others and keeps the bot in view. */
+  @media (max-width: 720px) {
+    .cover.wide img {
+      aspect-ratio: 3 / 2;
+      object-position: 92% 50%;
+    }
+  }
+</style>

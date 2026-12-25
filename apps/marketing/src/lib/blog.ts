@@ -4,6 +4,44 @@ export type BlogPost = CollectionEntry<"blog">;
 
 export const SITE_URL = "https://up.computer";
 
+/** A page of the site that the blog lists next to its posts, with a cover of its own. */
+export interface BlogPage {
+  path: string;
+  title: string;
+  description: string;
+  date: Date;
+  /** File name in public/blog/covers, without the width. */
+  cover: string;
+}
+
+/** Newest first. Title and description are the page's own, word for word. */
+export const BLOG_PAGES: readonly BlogPage[] = [
+  {
+    path: "/bots",
+    title: "Bots",
+    description:
+      "A bot is one lasting chat with a job, its own instructions and its own memory. How it differs from a thread, and when to make one.",
+    date: new Date("2026-12-26"),
+    cover: "bots",
+  },
+  {
+    path: "/bots/workers",
+    title: "What is a worker?",
+    description:
+      "A worker is a set of settings, a model and instructions for tasks that repeat. How it differs from a bot, and how it gets a task.",
+    date: new Date("2026-12-26"),
+    cover: "workers",
+  },
+  {
+    path: "/bots/memory",
+    title: "How a bot’s memory works",
+    description:
+      "A bot keeps a list of up to 200 facts next to its chat. How a fact gets on the list, and how you change it.",
+    date: new Date("2026-12-26"),
+    cover: "memory",
+  },
+];
+
 export function blogPostPath(post: BlogPost): string {
   return `/blog/${post.id}/`;
 }
