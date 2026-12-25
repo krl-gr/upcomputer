@@ -256,14 +256,28 @@ const signedIn = [listed(claude, 4, paid), ...found];
 const document = (info: Record<string, unknown>) => [{ type: "document", path: "/c.json", info }];
 const providerDefinition = { ollama: { settings: { baseURL: "http://127.0.0.1:11434/v1" } } };
 
+const buildAgent = (slug: string | undefined) => {
+  const [providerID, id] = slug?.split("/") ?? [];
+  return {
+    id: "build",
+    name: "Build",
+    request: { settings: {}, headers: {}, body: {} },
+    mode: "primary",
+    hidden: false,
+    permissions: [],
+    ...(slug === undefined ? {} : { model: { providerID, id } }),
+  };
+};
+
 interface Person {
   readonly models: ReadonlyArray<ReturnType<typeof listed>>;
   /** What OpenCode names: the configured model, else the last session's, else the first listed. */
   readonly named?: string;
-  /** Undefined when OpenCode does not answer in time. */
-  readonly config?: ReadonlyArray<Record<string, unknown>> | undefined;
+  readonly config?: ReadonlyArray<Record<string, unknown>>;
+  /** The model of the build agent, as its Markdown file sets it. */
+  readonly agentModel?: string;
   readonly integrations?: ReadonlyArray<string>;
-  readonly providersFail?: boolean;
+  readonly unread?: Readonly<Record<string, "fails" | "hangs">>;
   readonly before: string;
   readonly after: string;
 }
@@ -277,10 +291,7 @@ it.effect.each<readonly [string, Person]>([
     "LM Studio found by itself",
     { models: [...zen, listed(lmstudio, 0)], before: lmstudio, after: free },
   ],
-  [
-    "a last session on a found Ollama",
-    { models: found, named: ollama, before: ollama, after: free },
-  ],
+  ["a last session on a found Ollama", { models: found, named: ollama, ...unchanged(ollama) }],
   ["nothing but a found Ollama", { models: [listed(ollama, 0)], ...unchanged(ollama) }],
   [
     "a found Ollama and no live free model",
@@ -305,12 +316,38 @@ it.effect.each<readonly [string, Person]>([
       ...unchanged(ollama),
     },
   ],
+  ["an agent file on an Ollama model", { models: found, agentModel: ollama, ...unchanged(ollama) }],
+  [
+    "an agent file on a free model",
+    { models: found, agentModel: free, before: ollama, after: free },
+  ],
+  [
+    "a command on an Ollama model",
+    {
+      models: found,
+      config: document({ commands: { fix: { template: "Fix it", model: ollama } } }),
+      ...unchanged(ollama),
+    },
+  ],
   [
     "Ollama connected with a key",
     { models: found, integrations: ["ollama"], ...unchanged(ollama) },
   ],
-  ["settings that cannot be read", { models: found, config: undefined, ...unchanged(ollama) }],
-  ["a provider list that fails", { models: found, providersFail: true, ...unchanged(ollama) }],
+  ...(["/api/config", "/api/agent", "/api/model/default", "/api/provider"] as const).flatMap(
+    (path) =>
+      (["fails", "hangs"] as const).map((how): readonly [string, Person] => [
+        `Ollama while ${path} ${how}`,
+        { models: found, unread: { [path]: how }, ...unchanged(ollama) },
+      ]),
+  ),
+  [
+    "Ollama while no optional read answers",
+    {
+      models: found,
+      unread: { "/api/config": "hangs", "/api/agent": "hangs", "/api/model/default": "hangs" },
+      ...unchanged(ollama),
+    },
+  ],
   ["a sign-in", { models: signedIn, ...unchanged(claude) }],
   [
     "a sign-in and a last session on Ollama",
@@ -357,8 +394,7 @@ it.effect.each<readonly [string, Person]>([
   ],
 ])("keeps the default OpenCode 2 model of a user with %s", ([, person]) =>
   Effect.gen(function* () {
-    const { models, integrations = [], before, after } = person;
-    const config = "config" in person ? person.config : [];
+    const { models, config = [], integrations = [], unread = {}, before, after } = person;
     const location = { directory: "/project" };
     const providers = [...new Set(models.map((model) => model.providerID))].map((id) => ({
       id,
@@ -376,14 +412,17 @@ it.effect.each<readonly [string, Person]>([
         data:
           models.find((model) => `${model.providerID}/${model.id}` === person.named) ?? models[0],
       },
-      "/api/provider": person.providersFail ? undefined : { location, data: providers },
+      "/api/provider": { location, data: providers },
       "/api/config": config,
+      "/api/agent": { location, data: [buildAgent(person.agentModel)] },
     };
     const http = HttpClient.make((request) => {
-      const reply = replies[new URL(request.url).pathname];
-      return reply === undefined
-        ? Effect.never
-        : Effect.succeed(HttpClientResponse.fromWeb(request, Response.json(reply)));
+      const path = new URL(request.url).pathname;
+      if (unread[path] === "hangs") return Effect.never;
+      const status = unread[path] === "fails" ? 500 : 200;
+      return Effect.succeed(
+        HttpClientResponse.fromWeb(request, Response.json(replies[path] ?? null, { status })),
+      );
     });
     const fiber = yield* Effect.gen(function* () {
       const opencode = yield* OpenCode2Client.OpenCode2Client;
@@ -398,7 +437,8 @@ it.effect.each<readonly [string, Person]>([
       ),
       Effect.forkChild,
     );
-    yield* TestClock.adjust("5 seconds");
+    // The optional reads share one second; only the provider names may take longer.
+    yield* TestClock.adjust(unread["/api/provider"] ? "3 seconds" : "1 second");
     const catalog = yield* Fiber.join(fiber);
 
     const defaultOf = (listing: ReadonlyArray<OpenCode2Model>) =>

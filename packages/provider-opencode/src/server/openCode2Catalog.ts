@@ -1,5 +1,6 @@
 import type { OpenCodeClient } from "@opencode/client/effect";
 import * as Effect from "effect/Effect";
+import * as Option from "effect/Option";
 
 import * as OpenCodeRuntime from "./OpenCodeRuntime.ts";
 import { openCodePrice, type OpenCode2Model } from "./status.ts";
@@ -18,12 +19,15 @@ const locationOf = (directory: string | undefined) =>
 const listProviders = (client: OpenCodeClient, directory: string | undefined) =>
   client.provider.list(locationOf(directory)).pipe(Effect.map((list) => list.data));
 
-/** OpenCode's own pick (configured default, else its fallback); optional, so it cannot stall models. */
+/**
+ * OpenCode's own pick (configured default, else the last session's model from 2.4.5 on, else its
+ * fallback). None when it does not say in time, so it cannot stall models.
+ */
 const readDefaultModel = (client: OpenCodeClient, directory: string | undefined) =>
   client.model.default(locationOf(directory)).pipe(
     Effect.map((result) => result.data),
     Effect.timeout(DEFAULT_MODEL_TIMEOUT),
-    Effect.orElseSucceed(() => undefined),
+    Effect.option,
   );
 
 interface ListedProvider {
@@ -32,38 +36,37 @@ interface ListedProvider {
   readonly integrationID?: string | undefined;
 }
 
-/**
- * UpComputer: the listed model servers nobody connected with a key, defined in OpenCode's settings
- * or picked a model of there. None when the settings cannot be read, so a user's own keep their place.
- */
-const readDiscovered = (
-  client: OpenCodeClient,
-  directory: string | undefined,
-  providers: ReadonlyArray<ListedProvider>,
-) => {
-  const unconnected = providers.flatMap(({ id, integrationID }) =>
+const unconnectedServers = (providers: ReadonlyArray<ListedProvider>) =>
+  providers.flatMap(({ id, integrationID }) =>
     DISCOVERED_PROVIDERS.has(id) && !integrationID ? [id] : [],
   );
-  if (unconnected.length === 0) return Effect.succeed(new Set<string>());
-  return client.config.get(locationOf(directory)).pipe(
-    Effect.map((entries) => {
-      const configured = new Set<string>(
-        entries.flatMap((entry) => {
-          if (entry.type !== "document") return [];
-          const { providers: defined, model, agents } = entry.info;
-          const chosen = [model, ...Object.values(agents ?? {}).map((agent) => agent.model)];
-          return [
-            ...Object.keys(defined ?? {}),
-            ...chosen.flatMap((selection) => selection?.providerID ?? []),
-          ];
-        }),
-      );
-      return new Set(unconnected.filter((id) => !configured.has(id)));
+
+/**
+ * UpComputer: the providers OpenCode's settings define or pick a model of. The config leaves out
+ * agents kept in Markdown files, so the agents are read too. None when either cannot be read.
+ */
+const readChosenProviders = (client: OpenCodeClient, directory: string | undefined) =>
+  Effect.all([client.config.get(locationOf(directory)), client.agent.list(locationOf(directory))], {
+    concurrency: "unbounded",
+  }).pipe(
+    Effect.map(([entries, agents]) => {
+      const settings = entries.flatMap((entry) => (entry.type === "document" ? [entry.info] : []));
+      const models = [
+        ...agents.data.map((agent) => agent.model),
+        ...settings.flatMap((info) => [
+          info.model,
+          ...Object.values(info.agents ?? {}).map((agent) => agent.model),
+          ...Object.values(info.commands ?? {}).map((command) => command.model),
+        ]),
+      ];
+      return new Set<string>([
+        ...settings.flatMap((info) => Object.keys(info.providers ?? {})),
+        ...models.flatMap((model) => model?.providerID ?? []),
+      ]);
     }),
     Effect.timeout(DEFAULT_MODEL_TIMEOUT),
-    Effect.orElseSucceed(() => new Set<string>()),
+    Effect.option,
   );
-};
 
 const readCatalog = <E>(
   client: OpenCodeClient,
@@ -76,17 +79,28 @@ const readCatalog = <E>(
       models: client.model.list(locationOf(directory)).pipe(Effect.map((list) => list.data)),
       providers: providers.pipe(
         Effect.flatMap((list) =>
-          Effect.map(readDiscovered(client, directory, list), (discovered) => ({
-            list,
-            discovered,
-          })),
+          Effect.map(
+            unconnectedServers(list).length > 0
+              ? readChosenProviders(client, directory)
+              : Effect.succeedNone,
+            (chosen) => ({ list, chosen }),
+          ),
         ),
       ),
       defaultModel: readDefaultModel(client, directory),
     },
     { concurrency: "unbounded" },
   ).pipe(
-    Effect.map(({ models, providers: { list, discovered }, defaultModel }) => {
+    Effect.map(({ models, providers: { list, chosen }, defaultModel: named }) => {
+      const defaultModel = Option.getOrUndefined(named);
+      // Unless every read answered, a server may be the user's own choice and keeps its place.
+      const discovered = new Set(
+        Option.isSome(chosen) && Option.isSome(named)
+          ? unconnectedServers(list).filter(
+              (id) => !chosen.value.has(id) && id !== defaultModel?.providerID,
+            )
+          : [],
+      );
       const providerNames = new Map(list.map((provider) => [provider.id, provider.name]));
       return models.map((model) => {
         const providerName = providerNames.get(model.providerID);
