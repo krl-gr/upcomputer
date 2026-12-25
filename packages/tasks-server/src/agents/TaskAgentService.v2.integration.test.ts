@@ -32,7 +32,6 @@ import {
   BOTS_RPC_METHODS,
   BotsRpcGroup,
   BotWriteInput,
-  defaultBotAppearance,
   TASKS_RPC_METHODS,
   TaskAgentId,
   TaskId,
@@ -3348,7 +3347,14 @@ it.live(
           },
         };
         const first = yield* writer[BOTS_RPC_METHODS.save](input);
-        assert.deepStrictEqual(first.appearance, defaultBotAppearance(input.id));
+        const another = yield* writer[BOTS_RPC_METHODS.save]({
+          ...input,
+          id: TaskAgentId.make("appearance-bot-2"),
+        });
+        assert.equal(first.appearance?.accessory, "none");
+        assert.notEqual(another.appearance?.shape, first.appearance?.shape);
+        assert.notEqual(another.appearance?.color, first.appearance?.color);
+        yield* writer[BOTS_RPC_METHODS.remove]({ agentId: another.agent.id });
         yield* bots.remember(
           {
             agentId: first.agent.id,

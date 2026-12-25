@@ -17,6 +17,7 @@ import { msg } from "gt-react";
 import {
   defineExperimentalWebFeature,
   type ExperimentalWebArchiveSectionProps,
+  type ExperimentalWebEmptyChatProps,
   type ExperimentalWebNotificationCardProps,
   type ExperimentalWebThreadAccessoryProps,
   type ExperimentalWebThreadRowAccessoryProps,
@@ -85,6 +86,19 @@ export const isBotChatThread = (thread: ExperimentalWebThreadAccessoryProps) =>
 const LazyBotHeader = lazy(() =>
   import("./bots/Bots.tsx").then((module) => ({ default: module.BotHeader })),
 );
+
+const LazyBotEmptyChat = lazy(() =>
+  import("./bots/BotEmptyChat.tsx").then((module) => ({ default: module.BotEmptyChat })),
+);
+
+/** A bot's chat before its first message. Every other chat keeps the host's empty state. */
+function BotEmptyChatSlot(props: ExperimentalWebEmptyChatProps) {
+  return (
+    <Suspense fallback={null}>
+      <LazyBotEmptyChat {...props} />
+    </Suspense>
+  );
+}
 
 const LazyBotMentionNotificationCard = lazy(() =>
   import("./bots/BotMentionNotificationCard.tsx").then((module) => ({
@@ -170,6 +184,7 @@ export const TASKS_WEB_FEATURE = defineExperimentalWebFeature({
   rpcGroups: [TasksWebRpcGroup],
   threadRowAccessory: ThreadRowRunCounts,
   chatHeaderAccessory: ChatHeaderRunCounts,
+  emptyChat: BotEmptyChatSlot,
   threadActions: (thread) => botMenu?.botThreadActions(thread) ?? [],
   composerRecipients: (context) => botRecipients?.botComposerRecipients(context) ?? [],
   subscribeComposerRecipients: subscribeBotRecipients,
