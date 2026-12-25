@@ -1,4 +1,4 @@
-import { COMPOSER_CONTEXT_PREVIEW_COMMENT_MAX_CHARS } from "@t3tools/contracts";
+import { COMPOSER_CONTEXT_PREVIEW_COMMENT_MAX_CHARS } from "@t3tools/contracts/composerContext";
 import { useGT } from "gt-react-native";
 import { useState } from "react";
 import { Pressable } from "react-native";

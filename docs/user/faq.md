@@ -127,8 +127,8 @@ as failed is the cause. Tailscale is a good fallback if Connect keeps dropping. 
 
 ## Worktrees are eating my disk. How do I clean them up?
 
-Open **Settings → Worktrees** and turn on **Automatic worktree cleanup**. You can also run a cleanup
-from there right away. See [Storage cleanup](./project-settings.md#storage-cleanup).
+Open **Settings → Worktrees** and turn on **Automatic worktree cleanup**. To run a cleanup right
+away, choose **Delete now** in **Settings → Maintenance → Cleanup**. See [Storage cleanup](./project-settings.md#storage-cleanup).
 
 ## Will my computer sleep in the middle of a long run?
 

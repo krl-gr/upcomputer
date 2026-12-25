@@ -1,4 +1,4 @@
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { threadRunCountsStore } from "@t3tools/tasks-client/state/threadRunCounts";
 import type { TaskRunCount } from "@t3tools/tasks-contracts/v1";
 import { useMessages } from "gt-react-native";

@@ -6,6 +6,7 @@ import type { SettingsPageTarget } from "../settings/components/settings-page-ta
  */
 const SETTINGS_NAV_PAGES: Readonly<Record<SettingsPageTarget, string>> = {
   SettingsEnvironments: "connections",
+  SettingsAccess: "access",
   SettingsNotifications: "notifications",
   SettingsThreads: "threads",
   SettingsAbout: "about",
@@ -25,6 +26,7 @@ const SETTINGS_NAV_PAGES: Readonly<Record<SettingsPageTarget, string>> = {
   SettingsVoice: "voice",
   SettingsFollowUp: "chat",
   SettingsScheduledTasks: "scheduled-tasks",
+  SettingsTools: "tools",
   SettingsProjectGrouping: "project_grouping",
   SettingsClientStorage: "storage",
   SettingsDiagnostics: "diagnostics",

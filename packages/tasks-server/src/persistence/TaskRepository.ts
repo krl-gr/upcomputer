@@ -64,7 +64,7 @@ import {
   ProjectId,
   ThreadId,
   TrimmedNonEmptyString,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
 import * as Context from "effect/Context";
 import type * as Stream from "effect/Stream";
 import type * as Effect from "effect/Effect";

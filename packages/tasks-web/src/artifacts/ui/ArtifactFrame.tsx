@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { artifactDocument } from "@t3tools/tasks-contracts/artifactDocument";
 import type { ArtifactPage } from "@t3tools/tasks-client/artifacts/artifactStore";
 import {

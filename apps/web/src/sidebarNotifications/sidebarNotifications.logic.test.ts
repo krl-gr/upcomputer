@@ -2,7 +2,9 @@ import { gtFallback } from "@t3tools/client-runtime/gtFallback";
 import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import { describe, expect, it } from "vite-plus/test";
 
-import { EnvironmentId, type BackgroundNotice, type DesktopUpdateState } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { DesktopUpdateState } from "@t3tools/contracts/ipc";
+import type { BackgroundNotice } from "@t3tools/contracts/server";
 
 import { mSource as m } from "gt-react";
 import {
@@ -242,7 +244,7 @@ describe("hasFailedUpdate", () => {
     failure: null,
     providerFailure: null,
   });
-  const run = (phase: "servers" | "countdown", ...results: Array<"done" | "failed" | null>) => ({
+  const run = (phase: "updating" | "countdown", ...results: Array<"done" | "failed" | null>) => ({
     localVersion: null,
     phase,
     restartAt: null,
@@ -259,10 +261,10 @@ describe("hasFailedUpdate", () => {
     ],
     // Update everything stands in for the other cards: failed only once every machine answered.
     [
-      { app: { ...app, kind: "failed" }, providerStatuses: [], run: run("servers", "done", null) },
+      { app: { ...app, kind: "failed" }, providerStatuses: [], run: run("updating", "done", null) },
       false,
     ],
-    [{ app: null, providerStatuses: [], run: run("servers", "done", "failed") }, true],
+    [{ app: null, providerStatuses: [], run: run("updating", "done", "failed") }, true],
     [{ app: null, providerStatuses: [], run: run("countdown", "failed") }, false],
   ] as const)("%j", (input, failed) => {
     expect(hasFailedUpdate(input)).toBe(failed);

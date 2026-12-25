@@ -1,19 +1,16 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
-  ASSISTANT_CITATION_TASK_TITLE_LENGTH,
-  EnvironmentId,
-  MessageId,
-  ThreadId,
   type AssistantCitation,
+  ASSISTANT_CITATION_TASK_TITLE_LENGTH,
   type TaskOutputCitation,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/assistantCitations";
+import { EnvironmentId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   assistantCitationsToPlainText,
   collectAssistantCitations,
   expandAssistantCitationsForProvider,
   formatAssistantCitationHref,
   parseAssistantCitationHref,
-  renderAssistantCitationsAsText,
   serializeAssistantCitation,
   withAssistantCitationComment,
 } from "./assistantCitations.ts";
@@ -128,7 +125,6 @@ describe("assistant citation references", () => {
     expect(collectAssistantCitations(prompt)).toEqual([]);
     expect(assistantCitationsToPlainText(prompt)).toBe(prompt);
     expect(expandAssistantCitationsForProvider(prompt)).toBe(prompt);
-    expect(renderAssistantCitationsAsText(prompt)).toBe(prompt);
   });
 
   it("edits only the bound comment and trims only its outer whitespace", () => {
@@ -193,9 +189,6 @@ describe("assistant citation references", () => {
     expect(readProviderContext(expanded)).toStrictEqual([
       { id: "assistant-quote-1", citation: taskCitation },
     ]);
-    expect(renderAssistantCitationsAsText(serializeAssistantCitation(taskCitation))).toContain(
-      "> Task quote:\n",
-    );
   });
 
   it("replaces each marker once, including adjacent and repeated citations", () => {

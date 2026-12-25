@@ -3,7 +3,7 @@ import type {
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
 import type { SidebarRowLayout } from "@t3tools/client-runtime/thread-row-layout";
-import type { EnvironmentMachineKind } from "@t3tools/contracts";
+import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
 import { useMessages } from "gt-react-native";
 
 import type { ThreadListProvider } from "../../../state/thread-list-environments";
@@ -36,6 +36,7 @@ export function SidebarThreadRowPreview(props: {
     <SidebarThreadRowSurface
       thread={props.thread}
       project={props.project}
+      projectDisplayName={props.project.title}
       projectByKey={EMPTY_PROJECT_MAP}
       scratchWorkspaceRoot={undefined}
       rowLayout={props.rowLayout}

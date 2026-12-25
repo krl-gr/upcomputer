@@ -1,6 +1,6 @@
 // A Tasks server that keeps artifacts in memory. The app's own Tasks client and artifact store
 // talk to it, so a test drives what a bot does and reads what the server was told.
-import { ProjectId, type ThreadId } from "@t3tools/contracts";
+import { ProjectId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   type Artifact,
   ARTIFACTS_RPC_METHODS,

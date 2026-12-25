@@ -1,12 +1,11 @@
-import {
-  type BackgroundNotice,
-  type DesktopUpdateState,
-  EnvironmentId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type ServerProvider,
-  type ServerProviderUpdateState,
-} from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { DesktopUpdateState } from "@t3tools/contracts/ipc";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type {
+  BackgroundNotice,
+  ServerProvider,
+  ServerProviderUpdateState,
+} from "@t3tools/contracts/server";
 import { it, vi } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
@@ -479,19 +478,19 @@ const EVERYTHING_STATES: ReadonlyArray<UiState> = [
 const RUN_STATES: ReadonlyArray<UiState> = [
   bell("Update all running: one card with upstream's capsule", {
     providers: PROVIDERS,
-    run: runOn("providers"),
+    run: runOn("updating"),
   }),
   bell("Update all waiting to restart: Later", {
     update: DOWNLOADED,
     run: runOn("countdown", { restartInMs: 30_000 }),
   }),
   bell("Update all with a failure: Dismiss", {
-    run: runOn("servers", { failure: "Claude: npm exited with code 1." }),
+    run: runOn("updating", { failure: "Claude: npm exited with code 1." }),
   }),
   bell("Update all running beside an alert", {
     providers: PROVIDERS,
     notices: [WARNING],
-    run: runOn("providers"),
+    run: runOn("updating"),
   }),
 ];
 

@@ -12,6 +12,7 @@ import {
   SidebarListSectionMarker,
   SidebarSectionPlaceholder,
 } from "../components/sidebar/SidebarListMarkers";
+import { createSearchHighlight } from "../components/sidebar/SidebarSearchResults";
 import { SidebarThreadHeader } from "../components/sidebar/SidebarThreadHeader";
 import { SidebarContent, SidebarGroup, SidebarProvider } from "../components/ui/sidebar";
 import { ProductSidebarNavigation } from "../product/ProductSlots";
@@ -220,10 +221,11 @@ function WholeSidebar(props: {
                 searchInputRef={{ current: null }}
                 searchQuery=""
                 onSearchQueryChange={noop}
+                onSearchFocus={noop}
                 onSearchKeyDown={noop}
                 isSearching={false}
-                searchResultCount={0}
-                activeSearchResultIndex={0}
+                searchResultKeys={[]}
+                searchHighlight={createSearchHighlight()}
                 onClearSearch={noop}
               />
               <ProductSidebarNavigation />

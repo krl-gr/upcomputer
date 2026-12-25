@@ -22,7 +22,9 @@ Install the `up` CLI first ([Command line](./install.md#command-line)), then run
 
 ## Local network access
 
-New services bind to localhost only. Run `up remote --lan` (sets `T3CODE_LAN=true` in `service.env`) to listen on LAN and Tailscale addresses for direct desktop/mobile connections, or `up remote --no-lan` to disable it. Anyone on that network can reach the port (gated by pairing). `T3CODE_HOST` overrides `T3CODE_LAN`. Hosted `app.up.computer` always uses UpComputer Connect.
+With UpComputer Connect on, your devices connect through its tunnel. To let your signed-in desktop and mobile apps connect directly over your LAN or Tailscale when they can reach the host there, turn on **Direct connections** in **Settings → Sharing & access** on any connected device. It is off by default, and switching it needs no restart. Direct connections use plain HTTP, so leave it off on a network you don't trust. A Linux virtual machine opens only Tailscale this way, because its other network can belong to a hosting provider. If it is on your own LAN, run `up remote --lan`. `T3CODE_HOST=127.0.0.1` in `service.env` rules out direct connections whatever the setting says. Hosted `app.up.computer` always uses UpComputer Connect.
+
+To pair devices over your LAN or tailnet without UpComputer Connect, run `up remote --lan` (sets `T3CODE_LAN=true` in `service.env`), or `up remote --no-lan` to stop. `T3CODE_HOST` overrides `T3CODE_LAN`.
 
 ## Configure the service environment
 
@@ -57,7 +59,8 @@ It previews system changes, asks for confirmation and `sudo`, and optionally pro
 When the host is in trouble, the sidebar (or a pill at the bottom of the thread
 list on mobile) says so: **Low on memory** (this can happen before
 memory runs out), **Almost out of disk space** (where Up.computer keeps its data and
-worktrees), or **Machine overloaded** (work waiting for a CPU or for the disk).
+worktrees), **Machine overloaded** (work waiting for a CPU), or **Disk I/O waits**
+(some tasks are waiting for disk reads or writes).
 A machine that is merely busy shows nothing. With several machines in trouble,
 one notice covers them all. On Linux the warning names the agents using the most
 memory or CPU, and you can force stop one there to free the machine for the
@@ -88,7 +91,17 @@ For UpComputer Connect issues, see [UpComputer Connect troubleshooting](./t3-con
 
 ## Reclaim database space
 
-Up.computer automatically prunes old internal history while keeping conversations. Older databases that still hold freed space show a **Reclaim** button in **Settings → Maintenance** when at least 1 GiB is reclaimable (pauses the server/agents during repair).
+Up.computer automatically prunes old internal history while keeping conversations. To keep large databases small, turn on **Settings → Labs → Delete old tool calls** on each machine. Once its database passes 1 GiB, Up.computer then permanently deletes tool calls, their output and reasoning that nobody has needed for a while:
+
+- **Subagents:** after 2 days without activity. The parent thread keeps the prompt and the answer.
+- **Other threads:** after 30 days without activity.
+- **Compacted threads:** 2 days after a compaction, long tool input and output from before it goes. The calls stay with the start and end of a long input, and commands keep the last 2,000 characters of their output.
+
+Messages, answers, plans, failed steps, checkpoints, rendered pages, side chats and anything a live fork still shows stay. Turning it off stops the deletion but does not bring anything back. The provider's own session files are separate and are not changed.
+
+With or without it, very long tool input and output is shortened when it is saved.
+
+Up.computer returns freed space to the disk in the background while you keep working. With 1 GiB or more to return, that takes minutes to a few hours. To get it back at once, use **Reclaim** in **Settings → Maintenance** on any client. Up.computer on that machine goes offline for a few minutes, and running agents stop. Databases from older versions never shrink on their own until you do this once.
 
 For manually started servers (or CLI use), stop any hand-started server or desktop app and run:
 
@@ -99,4 +112,4 @@ up doctor --fix    # Non-interactive recommended repairs
 ```
 
 - Needs free disk space of ~2× active data size (in `TMPDIR`/`/var/tmp` and beside the database). Large databases can take over an hour.
-- `up doctor` optionally offers to remove the legacy pre-0.1.0 `state.sqlite` backup only when all active projects and threads exist in the current database (`--fix` never deletes it automatically).
+- `up doctor` optionally offers to remove the legacy pre-0.0.33 `state.sqlite` backup only when all active projects and threads exist in the current database (`--fix` never deletes it automatically).

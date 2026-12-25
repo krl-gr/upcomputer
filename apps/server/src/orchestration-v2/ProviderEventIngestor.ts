@@ -1,26 +1,28 @@
 import {
   NodeId,
   CommandId,
-  isOrchestrationV2WorkActive,
-  OrchestrationV2DomainEvent,
-  OrchestrationV2StoredEvent,
-  type OrchestrationV2PlanArtifact,
-  type OrchestrationV2Run,
-  type OrchestrationV2Subagent,
-  type OrchestrationV2ThreadProjection,
-  type OrchestrationV2TurnItem,
-  type ModelSelection,
-  OrchestrationV2ProviderTurn,
-  ProviderInstanceId,
   ProviderSessionId,
   ProviderThreadId,
   ProviderTurnId,
   RawEventId,
   RunAttemptId,
   RunId,
-  type RuntimeRequestId,
   ThreadId,
-} from "@t3tools/contracts";
+  type RuntimeRequestId,
+} from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import {
+  isOrchestrationV2WorkActive,
+  OrchestrationV2DomainEvent,
+  OrchestrationV2StoredEvent,
+  OrchestrationV2ProviderTurn,
+  type OrchestrationV2PlanArtifact,
+  type OrchestrationV2Run,
+  type OrchestrationV2Subagent,
+  type OrchestrationV2ThreadProjection,
+  type OrchestrationV2TurnItem,
+} from "@t3tools/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -36,11 +38,14 @@ import {
   type ProviderTurnFailureAnalytics,
   type ProviderTurnReport,
 } from "../telemetry/ProviderUsageAnalytics.ts";
+import { TOOL_COUNT_FIELDS, type ToolCountField } from "../telemetry/eventProjection.ts";
+import { countToolNames, toolNameKey } from "../telemetry/toolNames.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as ProviderInstanceRegistry from "../provider/ProviderInstanceRegistry.ts";
 import { UsageLimitResetFallback } from "../usage/UsageLimitSources.ts";
 import * as EventSink from "./EventSink.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
+import { isLaunchNoticeItem } from "./NotificationMailbox.ts";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import {
@@ -49,6 +54,7 @@ import {
 } from "@t3tools/provider-core/server/failure";
 import * as ThreadCommandExecutor from "./ThreadCommandExecutor.ts";
 import { stripUnservedToolOutputImageBytes } from "./toolOutputImageBytes.ts";
+import { capToolItemForStorage } from "./toolItemStorage.ts";
 import { boundFileChangeForStorage } from "./WireProjection.ts";
 
 export class ProviderEventNormalizeError extends Schema.TaggedError<ProviderEventNormalizeError>()(
@@ -355,8 +361,18 @@ export const layer: Layer.Layer<
     const usageLimitResets = yield* UsageLimitResetFallback;
     const scope = yield* Effect.scope;
     const completedTurnAnalytics = new Set<string>();
-    // When each running turn's first model output arrived, for its time to first token.
-    const turnFirstOutputAt = new Map<string, DateTime.Utc>();
+    // Events built here pass the domain schema; events assembled elsewhere (rewind retirements) do not.
+    const decodedEvents = new WeakSet<OrchestrationV2DomainEvent>();
+    // When each open provider turn first produced any output, tool calls included, for `ttftMs`.
+    const firstOutputAt = new Map<string, number>();
+    // The tool call items each open provider turn made, by item id, for the Full tool counts.
+    // A generic tool call also keeps the key its name is counted under.
+    interface CountedTool {
+      readonly field: ToolCountField;
+      readonly name?: string;
+    }
+    const toolItems = new Map<string, Map<string, CountedTool>>();
+    const MAX_COUNTED_TOOL_ITEMS = 10_000;
     // `provider_turn.updated` carries the turn's usage and `turn.terminal` its failure, in
     // either order, so a failed or interrupted turn is recorded once both have arrived.
     const turnsAwaitingTerminal = new Map<string, ProviderTurnReport>();
@@ -414,7 +430,7 @@ export const layer: Layer.Layer<
           providerSessionId: input.providerSessionId,
         });
         const occurredAt = payloadInput.occurredAt ?? (yield* DateTime.now);
-        return yield* decodeDomainEvent(
+        const event = yield* decodeDomainEvent(
           compactUndefined({
             id: eventId,
             type: payloadInput.type,
@@ -428,6 +444,8 @@ export const layer: Layer.Layer<
             payload: payloadInput.payload,
           }),
         );
+        decodedEvents.add(event);
+        return event;
       });
 
     const dismissNativeRequests = Effect.fn("ProviderEventIngestor.dismissNativeRequests")(
@@ -847,18 +865,48 @@ export const layer: Layer.Layer<
                   nodeId: input.event.message.nodeId,
                 }),
               ];
-            case "turn_item.updated":
+            case "turn_item.updated": {
+              const { type, providerTurnId } = input.event.turnItem;
+              const outputKey = `${input.providerInstanceId}:${providerTurnId}`;
+              // A late update of a turn already reported must not start its entries again.
+              const open = providerTurnId != null && !completedTurnAnalytics.has(outputKey);
+              if (open && MODEL_OUTPUT_ITEM_TYPES.has(type) && !firstOutputAt.has(outputKey)) {
+                const { startedAt, updatedAt } = input.event.turnItem;
+                rememberBounded(
+                  firstOutputAt,
+                  outputKey,
+                  DateTime.toEpochMillis(startedAt ?? updatedAt),
+                );
+              }
+              if (open && Object.hasOwn(TOOL_COUNT_FIELDS, type)) {
+                const items = toolItems.get(outputKey) ?? new Map<string, CountedTool>();
+                const { turnItem } = input.event;
+                // Each update of an item arrives here, so the count is by item id, up to a cap.
+                if (items.size < MAX_COUNTED_TOOL_ITEMS || items.has(turnItem.id)) {
+                  items.set(turnItem.id, {
+                    field: TOOL_COUNT_FIELDS[type as keyof typeof TOOL_COUNT_FIELDS],
+                    ...(turnItem.type === "dynamic_tool"
+                      ? { name: toolNameKey(turnItem.toolName) }
+                      : {}),
+                  });
+                }
+                toolItems.set(outputKey, items);
+                if (toolItems.size > 4096) toolItems.delete(toolItems.keys().next().value!);
+              }
               return [
                 yield* makeDomainEvent(input, {
                   type: "turn-item.updated",
                   threadId: input.event.turnItem.threadId,
-                  payload: boundFileChangeForStorage(
-                    stripUnservedToolOutputImageBytes(input.event.turnItem),
+                  payload: capToolItemForStorage(
+                    boundFileChangeForStorage(
+                      stripUnservedToolOutputImageBytes(input.event.turnItem),
+                    ),
                   ),
                   runId: input.event.turnItem.runId,
                   nodeId: input.event.turnItem.nodeId,
                 }),
               ];
+            }
             case "runtime_request.updated":
               return [
                 yield* makeDomainEvent(input, {
@@ -907,7 +955,9 @@ export const layer: Layer.Layer<
                 (item?.type !== "user_message" && item?.type !== "notification") ||
                 item.runId !== input.event.runId ||
                 item.status === input.event.status ||
-                (item.status !== "pending" && item.status !== "completed")
+                (item.status !== "pending" && item.status !== "completed") ||
+                // A launch notice the provider dropped unread stays pending so it is requeued.
+                (input.event.status === "cancelled" && isLaunchNoticeItem(item))
               ) {
                 return [];
               }
@@ -1070,6 +1120,7 @@ export const layer: Layer.Layer<
               return yield* eventSink
                 .write({
                   ...(compareAtCommit && { skipUnchangedNode: true }),
+                  ...(events.every((event) => decodedEvents.has(event)) && { decoded: true }),
                   guardPendingRequestCancellations,
                   ...(input.commandId === undefined ? {} : { commandId: input.commandId }),
                   ...(input.event.type === "steer.updated" &&
@@ -1176,16 +1227,6 @@ export const layer: Layer.Layer<
               ),
               Effect.tap((storedEvents) =>
                 Effect.gen(function* () {
-                  if (input.event.type === "turn_item.updated") {
-                    const item = input.event.turnItem;
-                    if (item.providerTurnId === null || !MODEL_OUTPUT_ITEM_TYPES.has(item.type))
-                      return;
-                    const key = `${input.providerInstanceId}:${item.providerTurnId}`;
-                    if (!turnFirstOutputAt.has(key) && !completedTurnAnalytics.has(key)) {
-                      rememberBounded(turnFirstOutputAt, key, item.startedAt ?? item.updatedAt);
-                    }
-                    return;
-                  }
                   if (input.event.type === "turn.terminal") {
                     // The failure completes a turn already waiting for it, or waits for the turn,
                     // which this terminal may also end below.
@@ -1215,15 +1256,32 @@ export const layer: Layer.Layer<
                     const oldest = completedTurnAnalytics.values().next().value;
                     if (oldest !== undefined) completedTurnAnalytics.delete(oldest);
                   }
-                  const firstOutputAt = turnFirstOutputAt.get(key);
-                  turnFirstOutputAt.delete(key);
+                  const outputAt = firstOutputAt.get(key);
+                  firstOutputAt.delete(key);
+                  const counted = [...(toolItems.get(key)?.values() ?? [])];
+                  const toolCounts: Partial<Record<ToolCountField, number>> = {};
+                  for (const { field } of counted) {
+                    toolCounts[field] = (toolCounts[field] ?? 0) + 1;
+                  }
+                  toolItems.delete(key);
                   const report: ProviderTurnReport = {
                     driver: input.event.driver,
                     providerTurn,
+                    toolCounts,
+                    toolNameCounts: countToolNames(
+                      counted.flatMap(({ name }) => (name === undefined ? [] : [name])),
+                    ),
+                    ...(outputAt === undefined || providerTurn.startedAt === null
+                      ? {}
+                      : {
+                          ttftMs: Math.max(
+                            0,
+                            outputAt - DateTime.toEpochMillis(providerTurn.startedAt),
+                          ),
+                        }),
                     ...(input.analyticsContext === undefined
                       ? {}
                       : { context: input.analyticsContext }),
-                    ...(firstOutputAt === undefined ? {} : { firstOutputAt }),
                   };
                   yield* providerTurn.status === "failed" || providerTurn.status === "interrupted"
                     ? recordUnfinishedTurn(key, report)

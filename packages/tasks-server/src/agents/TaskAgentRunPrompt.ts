@@ -6,7 +6,7 @@ import type {
   TaskEvent,
   TaskPromptSettings,
 } from "@t3tools/tasks-contracts/v1";
-import type { ThreadId } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 
 import { BLOCKED_TASK_STATUS, RESUMED_TASK_STATUS } from "./runStatuses.ts";
 import { previousRunSection, recentEventsSection } from "./TaskAgentRunContext.ts";

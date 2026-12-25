@@ -27,8 +27,8 @@ import * as HostProcess from "@t3tools/shared/HostProcess";
 import {
   DESKTOP_SESSION_STATE_FILE,
   type DesktopSessionState,
-  type ManagedPolicyDocument,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/errorTelemetry";
+import type { ManagedPolicyDocument } from "@t3tools/contracts/managedPolicy";
 
 import * as ServerConfig from "../config.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";

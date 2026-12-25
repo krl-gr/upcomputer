@@ -1,4 +1,4 @@
-import type { AssistantCitation } from "@t3tools/contracts";
+import type { AssistantCitation } from "@t3tools/contracts/assistantCitations";
 import { useEffect, useEffectEvent, useSyncExternalStore } from "react";
 
 /** A mounted chat whose composer takes quotes from a page beside it or over it. */

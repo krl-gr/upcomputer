@@ -1,5 +1,5 @@
 import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/native";
-import { EnvironmentId, type ProjectId } from "@t3tools/contracts";
+import { EnvironmentId, type ProjectId } from "@t3tools/contracts/baseSchemas";
 import { DEFAULT_TASK_STATUS } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react-native";
 import { useRef, useState } from "react";

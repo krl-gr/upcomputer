@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { localeWeekStart, type DateKey } from "@t3tools/tasks-client/planner/dates";
 import { errorMessage, type PlannerStore } from "@t3tools/tasks-client/planner/plannerStore";
 import type {

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { createShownVersions } from "@t3tools/tasks-client/artifacts/artifactKeys";
 import {
   createArtifactListsSource,

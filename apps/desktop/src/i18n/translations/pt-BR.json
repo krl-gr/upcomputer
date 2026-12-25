@@ -1,20 +1,10 @@
 {
   "a296e790f9a214aa": ["Mudar para ", ["requestedApp"], "?"],
-  "0ce4afa127b42905": [
-    "Ao mudar, ",
-    ["runningApp"],
-    " será fechado. Os comandos nos terminais locais vão parar, e os agentes em execução podem ser interrompidos."
-  ],
+  "0ce4afa127b42905": ["Ao mudar, ", ["runningApp"], " será fechado. Os comandos nos terminais locais vão parar, e os agentes em execução podem ser interrompidos."],
   "ca6445ddae9080f7": ["Mudar para ", ["requestedApp"]],
   "a1f25b9eb19f653d": ["Não é possível mudar para ", ["requestedApp"]],
   "e596d72661bcd5cc": "Verifique se o aplicativo ainda está instalado e se você tem permissão para abri-lo.",
-  "bc6141a0927f0417": [
-    "Depois desta mensagem, ",
-    ["runningApp"],
-    " será fechado. Abra ",
-    ["requestedApp"],
-    " manualmente para continuar."
-  ],
+  "bc6141a0927f0417": ["Depois desta mensagem, ", ["runningApp"], " será fechado. Abra ", ["requestedApp"], " manualmente para continuar."],
   "be9c862bf6362cf6": "Digite o caminho completo de uma pasta de compilação com index.html.",
   "2fcf62b16083c240": "Não foi possível salvar a preferência da interface",
   "e65bbe9fcd576a10": "OK",
@@ -28,7 +18,7 @@
   "2a1bb6d6e945a5e9": "Copiar detalhes",
   "36376190a4b2e0fa": "Sair",
   "8ac85f6f6b935f15": "O servidor não gerou saída.",
-  "1487e91b42c0be12": "Esta versão do Up.computer não é compatível com o histórico de migrações do banco de dados. Use a versão que gravou dados nele pela última vez ou instale uma atualização compatível.",
+  "7ac6c5e098aabe51": "O tempo de espera do wslpath pela resposta do WSL se esgotou.",
   "4b99117c06a10209": ["Versão ", ["version"], ". Logs: ", ["logDir"]],
   "8d0e24a49eef1cd1": "Verifique o servidor de desenvolvimento e tente novamente.",
   "84da4a267b180590": "Compile o app web nesta pasta. A janela recarrega quando o index.html aparecer.",
@@ -60,10 +50,7 @@
   "68efd8afc5acda41": "Permitir",
   "b99b41c2bbd45a69": "Bloquear",
   "50f30c68d9047924": [["origin"], " quer saber sua localização"],
-  "d2531b5fc19c58b3": [
-    ["origin"],
-    " quer ver textos e imagens copiados para a área de transferência"
-  ],
+  "d2531b5fc19c58b3": [["origin"], " quer ver textos e imagens copiados para a área de transferência"],
   "3dc72d36f773ee32": "Sair",
   "21da1557b49dac2b": "Permanecer",
   "91e43e48467582a4": "Sair desta página?",
@@ -147,68 +134,26 @@
   "c38ec1ad5100c82e": "Atualização manual necessária",
   "50423d47fe8e463f": "Esta cópia não pode instalar atualizações. Execute o AppImage diretamente ou instale o pacote .deb no Ubuntu ou Debian.",
   "9836bb67559ddebc": "Abrir página de downloads",
+  "1487e91b42c0be12": "Esta versão do Up.computer não é compatível com o histórico de migrações do banco de dados. Use a versão que gravou dados nele pela última vez ou instale uma atualização compatível.",
   "387fc76d5a69dd0f": "Não foi possível iniciar o Up.computer",
-  "5f78375b944120c7": [
-    "Não foi possível iniciar o Up.computer",
-    ["reason"],
-    ". Reinstale a versão mais recente e, se isso não resolver, envie para nós o log que está em ",
-    ["logDir"],
-    ".\n\nEtapa: ",
-    ["stage"]
-  ],
-  "79071b2dcf22fd93": [
-    "Não foi possível iniciar o Up.computer",
-    ["reason"],
-    ". Reinstale a versão mais recente e, se isso não resolver, envie o log para nós.\n\nEtapa: ",
-    ["stage"]
-  ],
+  "5f78375b944120c7": ["Não foi possível iniciar o Up.computer", ["reason"], ". Reinstale a versão mais recente e, se isso não resolver, envie para nós o log que está em ", ["logDir"], ".\n\nEtapa: ", ["stage"]],
+  "79071b2dcf22fd93": ["Não foi possível iniciar o Up.computer", ["reason"], ". Reinstale a versão mais recente e, se isso não resolver, envie o log para nós.\n\nEtapa: ", ["stage"]],
   "6ef34e4975bbe3d8": "Este Up.computer home não está disponível",
   "b229593917579f7e": "Digite a URL raiz de um servidor de desenvolvimento do Up.computer em execução neste dispositivo, na sua LAN ou na sua tailnet.",
   "93c549f4843756b5": "A política gerenciada da sua organização impediu o Up.computer de iniciar. Envie os detalhes abaixo para o administrador de TI.",
   "1aaa751d394564a6": "O Up.computer não pôde iniciar",
-  "8066cd5c0881cbf7": [
-    "Versão ",
-    ["version"],
-    ". O Up.computer tenta novamente em segundo plano. Logs: ",
-    ["logDir"]
-  ],
+  "8066cd5c0881cbf7": ["Versão ", ["version"], ". O Up.computer tenta novamente em segundo plano. Logs: ", ["logDir"]],
   "b3b32bfa7854fcce": "O WSL não está disponível",
-  "828925a7162b3b02": [
-    "Não foi possível iniciar o Up.computer no WSL (",
-    ["reason"],
-    "), então ele está rodando no Windows nesta execução. Ele tentará o WSL de novo na próxima vez que o app iniciar."
-  ],
-  "9eb32f42d444bf4e": [
-    "Não foi possível iniciar o Up.computer no WSL (",
-    ["reason"],
-    "), então ele está rodando no Windows por enquanto. Corrija o WSL e ative-o de novo em Configurações > Compartilhamento e acesso."
-  ],
+  "828925a7162b3b02": ["Não foi possível iniciar o Up.computer no WSL (", ["reason"], "), então ele está rodando no Windows nesta execução. Ele tentará o WSL de novo na próxima vez que o app iniciar."],
+  "9eb32f42d444bf4e": ["Não foi possível iniciar o Up.computer no WSL (", ["reason"], "), então ele está rodando no Windows por enquanto. Corrija o WSL e ative-o de novo em Configurações > Compartilhamento e acesso."],
   "20beba5888ab1f1e": "Outro servidor do Up.computer, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `up update`. Se o inicializador mais antigo não conseguir atualizar, execute `up service uninstall` e, se quiser, reinstale com `up service install` a partir de uma CLI atual. Passe `--base-dir` com o Up.computer home do serviço em cada comando. Depois, reabra o Up.computer. Você também pode definir um UPCOMPUTER_HOME separado e parear com o servidor em execução.",
   "ea8f25763a2870bb": [
     "Outro servidor do Up.computer, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `up update`. Se o inicializador mais antigo não conseguir atualizar, execute `up service uninstall` e, se quiser, reinstale com `up service install` a partir de uma CLI atual. Passe `",
     ["flag"],
     "` em cada comando. Depois, reabra o Up.computer. Você também pode definir um UPCOMPUTER_HOME separado e parear com o servidor em execução."
   ],
-  "c8dd0b5acdd26f6d": [
-    "O serviço em segundo plano do Up.computer está usando este Up.computer home (PID ",
-    ["pid"],
-    ", porta ",
-    ["port"],
-    ", versão ",
-    ["version"],
-    "). Pare-o com `",
-    ["command"],
-    "` e reabra o Up.computer. Você também pode definir um UPCOMPUTER_HOME separado e parear com o servidor em execução."
-  ],
-  "eaaa27c08f18fcd0": [
-    "O serviço em segundo plano do Up.computer está usando este Up.computer home (PID ",
-    ["pid"],
-    ", porta ",
-    ["port"],
-    "). Pare-o com `",
-    ["command"],
-    "` e reabra o Up.computer. Você também pode definir um UPCOMPUTER_HOME separado e parear com o servidor em execução."
-  ],
+  "c8dd0b5acdd26f6d": ["O serviço em segundo plano do Up.computer está usando este Up.computer home (PID ", ["pid"], ", porta ", ["port"], ", versão ", ["version"], "). Pare-o com `", ["command"], "` e reabra o Up.computer. Você também pode definir um UPCOMPUTER_HOME separado e parear com o servidor em execução."],
+  "eaaa27c08f18fcd0": ["O serviço em segundo plano do Up.computer está usando este Up.computer home (PID ", ["pid"], ", porta ", ["port"], "). Pare-o com `", ["command"], "` e reabra o Up.computer. Você também pode definir um UPCOMPUTER_HOME separado e parear com o servidor em execução."],
   "2f42d5fffb886294": [
     "Outro servidor do Up.computer (por exemplo, `up serve` ou um iniciado por SSH) está usando este Up.computer home (PID ",
     ["pid"],

@@ -1,6 +1,6 @@
 import * as Effect from "effect/Effect";
 
-import type { DesktopUpdateChannel } from "@t3tools/contracts";
+import type { DesktopUpdateChannel } from "@t3tools/contracts/ipc";
 import { upcomputerTrackDownloadUrl } from "@t3tools/shared/upcomputerIdentity";
 import { msg } from "gt-i18n";
 

@@ -1,6 +1,6 @@
 import * as NodeAssert from "node:assert/strict";
 import { test } from "vite-plus/test";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 import { resolveTasksWebAccess, type TasksWebRpcClient } from "@t3tools/tasks-client/rpc";
 import type { TasksStateTarget } from "@t3tools/tasks-client/state/tasksState";

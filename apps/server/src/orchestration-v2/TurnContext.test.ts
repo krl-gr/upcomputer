@@ -1,5 +1,5 @@
 import { assert, it } from "@effect/vitest";
-import { ProviderThreadId, RunAttemptId, RunId } from "@t3tools/contracts";
+import { ProviderThreadId, RunAttemptId, RunId } from "@t3tools/contracts/baseSchemas";
 
 import { deliveredTurnContextMarker } from "./TurnContext.ts";
 
