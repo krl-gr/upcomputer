@@ -273,8 +273,11 @@ export function ComposerEditor({
       : () => {
           const range = liveRange();
           if (range) {
-            changeText(range.current.slice(0, range.start) + range.current.slice(range.end));
-            props.onSelectionChange?.({ start: range.start, end: range.start });
+            const { current, start } = range;
+            // The space a quote was added with leaves with it.
+            const spaced = current[range.end] === " " && !/\S/.test(current[start - 1] ?? "");
+            changeText(current.slice(0, start) + current.slice(range.end + (spaced ? 1 : 0)));
+            props.onSelectionChange?.({ start, end: start });
           }
           closeQuote();
         };
