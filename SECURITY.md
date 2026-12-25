@@ -87,7 +87,8 @@ revocation and ceilings hold, not what a full-scope session can do once issued.
 - `filesystem:read` reads anything the server's OS user can read, including
   paths outside projects.
 - Plain HTTP on a LAN or tailnet. T3 Connect devices use it when they can reach
-  the host on a private network, unless `T3CODE_HOST` keeps the server on
+  the host on a private network, but only after the user turns on
+  `allowDirectConnections`, and never while `T3CODE_HOST` keeps the server on
   loopback. DPoP protects their credentials there, not the traffic. `t3 serve`
   warns when advertising a non-loopback HTTP address. The iOS app allows
   arbitrary loads so it can reach these addresses.
