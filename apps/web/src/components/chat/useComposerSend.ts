@@ -2206,18 +2206,15 @@ export function useComposerSend(input: ComposerSendInput) {
     const repeatsPress = args[3] === undefined && isDraftBeingSent(composerDraftTarget);
     const doneSending = repeatsPress ? undefined : startSendingDraft(composerDraftTarget);
     const [event, dispatchMode, submissionIntent, annotation, detached] = args;
-    try {
-      await onSendWithRouting(
-        event,
-        dispatchMode,
-        submissionIntent,
-        annotation,
-        detached,
-        repeatsPress,
-      );
-    } finally {
-      doneSending?.();
-    }
+    // Not try/finally, which React Compiler cannot compile.
+    await onSendWithRouting(
+      event,
+      dispatchMode,
+      submissionIntent,
+      annotation,
+      detached,
+      repeatsPress,
+    ).finally(() => doneSending?.());
   };
   // No load-balancing refresh: it bails once the draft is no longer displayed, which is the
   // only time a detached send runs, so the draft keeps the environment it was dictated for.
