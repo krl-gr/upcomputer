@@ -28,7 +28,10 @@ function variables(
     if (entry.length === 1 && typeof head === "string") {
       names.add(head);
     } else if (typeof head === "string" && ARGUMENT_KINDS.has(kind) && isRecord(cases)) {
-      for (const branch of Object.values(cases)) variables(branch, names, head);
+      // A case is a list of parts, so a lone string such as ["Jede Minute"] is text.
+      for (const branch of Object.values(cases)) {
+        for (const part of Array.isArray(branch) ? branch : [branch]) variables(part, names, head);
+      }
     } else {
       for (const part of entry) variables(part, names, count);
     }

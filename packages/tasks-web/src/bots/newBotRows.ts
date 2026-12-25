@@ -1,4 +1,5 @@
-import type { EnvironmentId, ProjectId, ScopedProjectRef, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedProjectRef } from "@t3tools/contracts/environment";
 import type { TaskAgentId } from "@t3tools/tasks-contracts/v1";
 import type { DraftId } from "../../../../apps/web/src/composerDraftStore.ts";
 

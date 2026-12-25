@@ -1,11 +1,7 @@
-import {
-  EnvironmentId,
-  type FirstRunAgentFailureReason,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type ProviderInstallState,
-  type ServerProvider,
-} from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ProviderInstallState } from "@t3tools/contracts/providerSetup";
+import type { FirstRunAgentFailureReason, ServerProvider } from "@t3tools/contracts/server";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 const surface = vi.hoisted(() => ({ variant: "upcomputer" as "upstream" | "upcomputer" }));
@@ -232,6 +228,9 @@ describe("first-run agent status", () => {
     expect(
       status({ install: install({ phase: "failed", message: "Check your connection." }) }),
     ).toEqual({ kind: "failed", message: "Check your connection.", reason: "install" });
+    expect(
+      status({ install: install({ phase: "failed", failureReason: "install_unpack" }) }),
+    ).toMatchObject({ reason: "install_unpack" });
     expect(status({ startError: "Could not start." })).toEqual({
       kind: "failed",
       message: "Could not start.",
@@ -317,9 +316,23 @@ describe("first-run agent status", () => {
       });
     });
 
-    it("leaves a sign-in or a missing model list to the user", () => {
+    it("installs again when the installed program is what failed", () => {
+      const gone = openCode({ ...missing, statusReason: "not_found" });
+      const input = { install: done, provider: gone, startup: startup() };
+      expect(run(input)).toBe("install");
+      expect(status({ ...input, autoRetry: available })).toMatchObject({ kind: "preparing" });
+      // Claimed, and the server still reports the install it replaces.
+      const used = { kind: "used", failedInstallId: "operation" } as const;
+      expect(status({ ...input, autoRetry: used })).toMatchObject({ kind: "preparing" });
+      expect(
+        status({ ...input, autoRetry: { ...used, failedInstallId: "earlier" } }),
+      ).toMatchObject({ kind: "failed", reason: "not_found" });
+    });
+
+    it("leaves what fails the same way again to the user", () => {
       for (const provider of [
         openCode(signedOut),
+        openCode({ status: "error", statusReason: "config_invalid" }),
         openCode({ status: "warning", statusReason: "models_missing" }),
       ]) {
         expect(run({ install: done, provider, startup: startup() })).toBeNull();
@@ -568,17 +581,23 @@ describe("no-agent screen", () => {
     expect(retrying({ retriedInstallId: undefined, install: install("next") })).toBe(false);
   });
 
-  it("tells three failures apart, and reads the rest as no answer", () => {
+  it("tells the person what failed, and never reads a stop as a slow start", () => {
     const reasons: ReadonlyArray<[FirstRunAgentFailureReason, string]> = [
       ["install", "install"],
+      ["install_download", "download"],
+      ["install_check", "blocked"],
+      ["install_locked", "locked"],
+      ["not_found", "blocked"],
+      ["config_invalid", "settings"],
+      ["data_unusable", "data"],
       ["models_missing", "models"],
       ["startup_timeout", "timeout"],
-      ["auth", "timeout"],
       ["migration", "timeout"],
-      ["unknown", "timeout"],
+      ["exited", "stopped"],
+      ["unknown", "stopped"],
     ];
     for (const [reason, shown] of reasons) {
-      expect(view({ status: failed(reason), installed: reason !== "install" })).toEqual({
+      expect(view({ status: failed(reason), installed: !reason.startsWith("install") })).toEqual({
         kind: "failed",
         reason: shown,
       });

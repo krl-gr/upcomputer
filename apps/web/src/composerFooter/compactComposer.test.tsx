@@ -37,7 +37,7 @@ const {
   useIsCompactComposerChat,
 } = await import("./compactComposer");
 const { scopedThreadKey, scopeThreadRef } = await import("@t3tools/client-runtime/environment");
-const { EnvironmentId, ThreadId } = await import("@t3tools/contracts");
+const { EnvironmentId, ThreadId } = await import("@t3tools/contracts/baseSchemas");
 type CompactComposerInput = import("./compactComposer").CompactComposerInput;
 
 const idle: CompactComposerInput = {

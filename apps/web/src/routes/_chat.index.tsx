@@ -1,4 +1,5 @@
 import { workspaceAreaProps } from "../lib/workspaceFocus";
+import { readNewThreadProjectRef } from "../lib/newThreadProject";
 import { RefreshIcon } from "~/components/ui/refresh-icon";
 import { deadlineAfter } from "@t3tools/client-runtime/clock";
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
@@ -10,14 +11,12 @@ import { isElectron } from "../env";
 import { BlankWorkspacePage } from "../components/BlankWorkspacePage";
 import { HostedEmptyState } from "../components/HostedEmptyState";
 import { NoProjectsHero } from "../components/NoProjectsHero";
-import {
-  describeWorkspaceWaiting,
-  sortScopedProjectsForSidebar,
-} from "../components/Sidebar.logic";
+import { describeWorkspaceWaiting } from "../components/Sidebar.logic";
 import { Button } from "../components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "../components/ui/empty";
 import { SidebarInset } from "../components/ui/sidebar";
 import { WorkspacePageHeader } from "../components/WorkspacePageHeader";
+import { pickHomeProject } from "../homeDraft";
 import { useDeadlinePassed } from "../hooks/useDeadline";
 import { useNewThreadHandler } from "../hooks/useHandleNewThread";
 import { useScratchProject } from "../hooks/useScratchProject";
@@ -110,21 +109,15 @@ function IndexDraftLanding() {
   const timedOut = useDeadlinePassed(waitingForPrimary ? deadline : null);
   const primaryPending = waitingForPrimary && !timedOut;
 
-  const recentProjects = projectsKnown
-    ? sortScopedProjectsForSidebar(
-        projects.filter((project) => project.archivedAt == null),
+  const homeProject = projectsKnown
+    ? pickHomeProject({
+        projects,
         threads,
-        "updated_at",
-      )
-    : [];
-  // Keep the primary's cached projects usable while it connects. If every
-  // machine is offline, preserve the existing recency order.
-  const availableProject = recentProjects.find(
-    (project) =>
-      connected.includes(project.environmentId) ||
-      (starting && project.environmentId === primary?.environmentId),
-  );
-  const mostRecentProject = primaryPending ? null : (availableProject ?? recentProjects[0] ?? null);
+        connectedEnvironmentIds: connected,
+        primary,
+      })
+    : null;
+  const mostRecentProject = primaryPending ? null : homeProject;
   // UpComputer: with no projects yet, home is a chat without a project, the
   // draft New thread opens, instead of upstream's "add a project" hero.
   const scratchTarget =
@@ -176,7 +169,7 @@ function IndexDraftLanding() {
     }
     startingRef.current = true;
     startedAttemptRef.current = attempt;
-    void handleNewThread(projectRef, { replace: true })
+    void handleNewThread(readNewThreadProjectRef(projectRef), { replace: true })
       .then((opened) => {
         if (opened === null) {
           startingRef.current = false;

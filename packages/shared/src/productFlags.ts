@@ -8,7 +8,7 @@
  * web compositions. The hook points are listed in
  * `docs/internals/product-flags.md`.
  */
-import type { ExecutionEnvironmentCapabilities } from "@t3tools/contracts";
+import type { ExecutionEnvironmentCapabilities } from "@t3tools/contracts/environment";
 
 export interface ProductFlags {
   /**
@@ -51,6 +51,11 @@ export interface ProductFlags {
   readonly mcpApps: boolean;
   /** The notes on usage data, in onboarding and in Settings, with the privacy policy link. */
   readonly usageDataNotice: boolean;
+  /**
+   * Upstream's Off, Minimal and Full telemetry levels in Settings, General. Up.computer has one
+   * switch instead, "Share anonymous usage data" in Settings, About.
+   */
+  readonly telemetryLevels: boolean;
   /** Linking a T3 Chat account for more Connect tunnels: the account page and upgrade links. */
   readonly t3Chat: boolean;
   /** Triage an issue from the command palette; its playbook files reports upstream. */
@@ -67,6 +72,11 @@ export interface ProductFlags {
   readonly mobileApp: boolean;
   /** Upstream's standalone `t3` installer (t3.codes/install.sh), offered where a computer needs the CLI. */
   readonly standaloneCli: boolean;
+  /**
+   * App store listings: the phone's "Update available" and "Rate" rows and the rating prompt.
+   * They point at T3 Code's listings; Up.computer has none yet, and Android updates itself.
+   */
+  readonly appStores: boolean;
   /**
    * Upstream's Issues: the Issues page and its sidebar and command palette entries, issue panels,
    * linked issue rows, and issue links opening in the app. Off makes them opt-in: the user turns
@@ -97,11 +107,13 @@ export const UPSTREAM_PRODUCT_FLAGS: ProductFlags = Object.freeze({
   cliCommand: true,
   mcpApps: true,
   usageDataNotice: true,
+  telemetryLevels: true,
   t3Chat: true,
   triage: true,
   fleetTrackSwitch: true,
   mobileApp: true,
   standaloneCli: true,
+  appStores: true,
   issues: true,
   subagents: true,
 });
@@ -119,11 +131,13 @@ export const UPCOMPUTER_PRODUCT_FLAGS: ProductFlags = Object.freeze({
   cliCommand: true,
   mcpApps: true,
   usageDataNotice: true,
+  telemetryLevels: false,
   t3Chat: false,
   triage: false,
   fleetTrackSwitch: false,
   mobileApp: true,
   standaloneCli: false,
+  appStores: false,
   issues: false,
   subagents: false,
 });
@@ -348,6 +362,12 @@ const HIDDEN_PIECES: Readonly<Record<ProductFlag, HiddenPieces>> = {
     settingsSearchIds: ["privacy-policy"],
     rightPanelSurfaces: [],
   },
+  telemetryLevels: {
+    capabilities: [],
+    keybindingCommands: [],
+    settingsSearchIds: ["telemetry"],
+    rightPanelSurfaces: [],
+  },
   t3Chat: {
     capabilities: [],
     keybindingCommands: [],
@@ -373,6 +393,12 @@ const HIDDEN_PIECES: Readonly<Record<ProductFlag, HiddenPieces>> = {
     rightPanelSurfaces: [],
   },
   standaloneCli: {
+    capabilities: [],
+    keybindingCommands: [],
+    settingsSearchIds: [],
+    rightPanelSurfaces: [],
+  },
+  appStores: {
     capabilities: [],
     keybindingCommands: [],
     settingsSearchIds: [],

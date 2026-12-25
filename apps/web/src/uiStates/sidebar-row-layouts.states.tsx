@@ -3,7 +3,8 @@ import {
   type SidebarRowLayout,
   type StoredSidebarRowLayout,
 } from "@t3tools/client-runtime/thread-row-layout";
-import { GitRefName, ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts";
+import { GitRefName } from "@t3tools/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { it, vi } from "vite-plus/test";
 
 import { SidebarDraftBlock } from "../components/sidebar/SidebarDraftBlock";

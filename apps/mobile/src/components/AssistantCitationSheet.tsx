@@ -2,7 +2,7 @@ import {
   ASSISTANT_CITATION_MAX_COMMENT_LENGTH,
   type AssistantCitation,
   isTaskOutputCitation,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/assistantCitations";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { isTaskTitleCitation } from "@t3tools/shared/taskTitleCitation";
 import { useState } from "react";
@@ -68,6 +68,7 @@ export function AssistantCitationSheet(props: {
       <ScrollView
         contentInsetAdjustmentBehavior={Platform.OS === "ios" ? "automatic" : "never"}
         automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           paddingHorizontal: 20,
           paddingTop: 12,

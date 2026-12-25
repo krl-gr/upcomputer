@@ -2,8 +2,8 @@ import {
   ASSISTANT_CITATION_MAX_TEXT_LENGTH,
   ASSISTANT_CITATION_TASK_TITLE_LENGTH,
   type AssistantCitation,
-  type EnvironmentId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/assistantCitations";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { Task } from "@t3tools/tasks-contracts/v1";
 import { useGT, useMessages } from "gt-react-native";
 import { useState } from "react";

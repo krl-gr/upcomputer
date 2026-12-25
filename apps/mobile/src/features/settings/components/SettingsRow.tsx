@@ -9,7 +9,7 @@ import { cn } from "../../../lib/cn";
 import { useSelectedRowColor } from "../../home/sidebar/sidebarSurface";
 import type { SettingsLegalDocumentTarget, SettingsPageTarget } from "./settings-page-targets";
 import { SettingsSidebarContext } from "./SettingsSection";
-import { openSettings } from "../settings-navigation";
+import { openSettings, pushSettingsPage } from "../settings-navigation";
 import { settingsNavTrack } from "../../observability/settingsNavTrack";
 
 export function SettingsRow(props: {
@@ -43,7 +43,7 @@ export function SettingsRow(props: {
   const onPress = () => {
     if (props.target) {
       if (inList) openSettings(navigation, props.target);
-      else navigation.navigate(props.target);
+      else pushSettingsPage(navigation, props.target);
     } else if (props.fullScreenTarget) {
       navigation.navigate(props.fullScreenTarget);
     } else {

@@ -1,11 +1,7 @@
-import {
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type ProviderInstallState,
-  ProviderSessionId,
-  ProviderSetupError,
-  type ServerProvider,
-} from "@t3tools/contracts";
+import { ProviderSessionId } from "@t3tools/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { type ProviderInstallState, ProviderSetupError } from "@t3tools/contracts/providerSetup";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import { assert, describe, it } from "@effect/vitest";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as OpenCodeRuntime from "@t3tools/provider-opencode/server/OpenCodeRuntime";
@@ -333,6 +329,12 @@ it.effect("records each provider's state once, then again only when it changes",
                   event === "provider.status.observed" && properties !== undefined
                     ? Queue.offer(recorded, properties).pipe(Effect.as(true))
                     : Effect.succeed(false),
+                status: Effect.succeed({ effectiveTier: "minimal", configuredTier: "minimal" }),
+                statusChanges: Stream.empty,
+                setTier: () =>
+                  Effect.succeed({ effectiveTier: "minimal", configuredTier: "minimal" }),
+                recordError: () => Effect.succeed(false),
+                watchOwners: () => Effect.void,
                 recordMilestone: () => Effect.void,
                 recordOwners: () => Effect.void,
                 flush: Effect.void,
@@ -365,6 +367,7 @@ it.effect("reports a managed download as started, then finished with its outcome
       installedVersion: null,
       canRemove: false,
       message: phase === "failed" ? "Download failed for /Users/someone/.upcomputer" : null,
+      ...(phase === "failed" ? { failureReason: "install_unpack" } : {}),
     });
 
     yield* ProviderTelemetry.recordInstallTransitions(
@@ -390,5 +393,6 @@ it.effect("reports a managed download as started, then finished with its outcome
       ],
     );
     assert.isTrue(recorded.every(([, properties]) => !("message" in properties)));
+    assert.equal(recorded.at(-1)?.[1].reason, "install_unpack");
   }),
 );

@@ -1,4 +1,4 @@
-import { EnvironmentAuthorizationError } from "@t3tools/contracts";
+import { EnvironmentAuthorizationError } from "@t3tools/contracts/auth";
 import { DEFAULT_TASK_LIST_SETTINGS, type TaskListSettings } from "@t3tools/tasks-contracts/v1";
 import * as Schema from "effect/Schema";
 

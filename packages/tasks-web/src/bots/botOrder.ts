@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 export const BOTS_ORDER_STORAGE_KEY = "upcomputer:bots-order";
 

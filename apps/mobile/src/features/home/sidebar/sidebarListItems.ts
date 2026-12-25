@@ -1,4 +1,15 @@
-import { threadListRowsAreEqual, type ThreadListRowItem } from "../../threads/threadList";
+import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
+import { threadListRowsAreEqual } from "@t3tools/client-runtime/state/thread-list";
+import type { MessageResolver } from "../../../i18n/messages";
+
+import type { ThreadListRowItem as UpstreamRowItem } from "../../threads/threadList";
+
+type ThreadListRowItem =
+  | Exclude<UpstreamRowItem, { readonly type: "list-thread" }>
+  | (Extract<UpstreamRowItem, { readonly type: "list-thread" }> & {
+      /** On the item, so an open list redraws its snooze times each minute. */
+      readonly snoozePresetMinute?: string;
+    });
 
 /** The header of the desktop sidebar's Pinned or Threads group, as a row of the chats list. */
 export interface SidebarGroupHeaderItem {
@@ -90,7 +101,36 @@ export function sidebarListItemsAreEqual(previous: SidebarListItem, item: Sideba
       previous.open === item.open &&
       previous.emptyHint === item.emptyHint
     );
-  return previous.type !== "sidebar-group" && threadListRowsAreEqual(previous, item);
+  if (previous.type === "sidebar-group" || !threadListRowsAreEqual(previous, item)) return false;
+  return (
+    item.type !== "list-thread" ||
+    previous.type !== "list-thread" ||
+    previous.snoozePresetMinute === item.snoozePresetMinute
+  );
+}
+
+/** The desktop's row always shows the time, even beside a status word, where upstream's is blank. */
+export function withSidebarRowTimes(
+  rows: ReadonlyArray<UpstreamRowItem>,
+  input: {
+    readonly nowMs: number;
+    readonly snoozePresetMinute: string;
+    readonly resolve: MessageResolver;
+  },
+): ReadonlyArray<ThreadListRowItem> {
+  return rows.map((row) =>
+    row.type === "list-thread"
+      ? {
+          ...row,
+          timeLabel: formatCompactRelativeTime(
+            row.item.thread.latestUserMessageAt ?? row.item.thread.updatedAt,
+            input.resolve,
+            input.nowMs,
+          ),
+          snoozePresetMinute: input.snoozePresetMinute,
+        }
+      : row,
+  );
 }
 
 /** As on the desktop: three projects, the picked one taking the last place, then More. */

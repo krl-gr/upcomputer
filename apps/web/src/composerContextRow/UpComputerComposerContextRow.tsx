@@ -1,6 +1,6 @@
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { type Ref, memo, useImperativeHandle, useRef } from "react";
 
 import type { BranchToolbarHandle } from "../components/BranchToolbar";
@@ -35,6 +35,8 @@ export interface UpComputerComposerContextRowProps {
   envMode: EnvMode;
   onEnvModeChange: (mode: EnvMode) => void;
   envLocked: boolean;
+  /** The machine alone is fixed: a key secured in the draft is stored on it. */
+  machineLocked?: boolean;
   activeThreadBranchOverride?: string | null;
   onActiveThreadBranchOverrideChange?: (branch: string | null) => void;
   startFromOrigin: boolean;
@@ -67,6 +69,7 @@ export const UpComputerComposerContextRow = memo(function UpComputerComposerCont
   envMode,
   onEnvModeChange,
   envLocked,
+  machineLocked = envLocked,
   activeThreadBranchOverride,
   onActiveThreadBranchOverrideChange,
   startFromOrigin,
@@ -181,7 +184,7 @@ export const UpComputerComposerContextRow = memo(function UpComputerComposerCont
               <BranchToolbarEnvironmentSelector
                 autoEnvironmentLabel={autoEnvironmentLabel}
                 onAutoEnvironment={onAutoEnvironment}
-                envLocked={envLocked}
+                envLocked={machineLocked}
                 environmentId={environmentId}
                 availableEnvironments={availableEnvironments}
                 {...(showEnvironmentPicker && onEnvironmentChange ? { onEnvironmentChange } : {})}

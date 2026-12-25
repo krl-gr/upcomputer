@@ -1,4 +1,4 @@
-import { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   CURRENT_TASK_WORKFLOW_VERSION,
   DEFAULT_TASK_LIST_SETTINGS,

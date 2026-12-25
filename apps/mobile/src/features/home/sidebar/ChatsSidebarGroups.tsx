@@ -1,4 +1,5 @@
-import type { EnvironmentId, ScopedProjectRef } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedProjectRef } from "@t3tools/contracts/environment";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 
 import { BotsSection } from "../../bots/BotsSection";

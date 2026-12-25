@@ -1,11 +1,6 @@
 import { assert, it } from "@effect/vitest";
-import {
-  MessageId,
-  ProjectId,
-  RunId,
-  ThreadId,
-  type OrchestrationV2DomainEvent,
-} from "@t3tools/contracts";
+import { MessageId, ProjectId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2DomainEvent } from "@t3tools/contracts/orchestrationV2";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import { TaskAgentId } from "@t3tools/tasks-contracts/v1";
 import * as DateTime from "effect/DateTime";

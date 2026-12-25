@@ -1,8 +1,5 @@
-import {
-  AuthOrchestrationOperateScope,
-  AuthSettingsWriteScope,
-  WS_METHODS,
-} from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope, AuthSettingsWriteScope } from "@t3tools/contracts/auth";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import { describe, it } from "@effect/vitest";
 
 import * as Story from "../../testkit/story/Story.ts";

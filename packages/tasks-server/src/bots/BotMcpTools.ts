@@ -1,12 +1,13 @@
-import { TurnItemId } from "@t3tools/contracts";
+import { TurnItemId } from "@t3tools/contracts/baseSchemas";
 import { TaskError } from "@t3tools/tasks-contracts/v1";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
+import * as McpSchema from "effect/ai/McpSchema";
 // oxlint-disable-next-line t3code/no-raw-mcp-registration -- registers nothing: only hides memory tools and sends tools/list_changed
-import { McpSchema, McpServer } from "effect/ai";
+import * as McpServer from "effect/ai/McpServer";
 import {
   McpInvocationContext,
   McpToolAccess,

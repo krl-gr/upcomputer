@@ -1,17 +1,18 @@
 import { assert, it } from "@effect/vitest";
 import {
-  DEFAULT_CUSTOM_INSTRUCTIONS,
   CommandId,
   MessageId,
   ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
   ProviderThreadId,
   ProviderTurnId,
   ThreadId,
-  type OrchestrationV2DomainEvent,
-  type OrchestrationV2ProviderThread,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import type {
+  OrchestrationV2DomainEvent,
+  OrchestrationV2ProviderThread,
+} from "@t3tools/contracts/orchestrationV2";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { DEFAULT_CUSTOM_INSTRUCTIONS } from "@t3tools/contracts/settings";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
@@ -244,6 +245,9 @@ it.effect("a card recorded while the provider starts reaches the next prompt", (
         assert.isTrue(harness.prompts[1]!.endsWith("User message:\nsecond"));
         yield* send("third");
         assert.strictEqual(harness.prompts[2], "third");
+        // By now a turn start no longer reads the run that told about the card.
+        yield* send("fourth");
+        assert.strictEqual(harness.prompts[3], "fourth");
       }).pipe(Effect.provide(harness.layer));
     }),
   ),

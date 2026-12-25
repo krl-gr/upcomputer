@@ -1,15 +1,20 @@
 import { expect, it } from "@effect/vitest";
-import { NodeHttpServer } from "@effect/platform-node";
+import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { EnvironmentId, ProviderInstanceId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { UPCOMPUTER_PRODUCT_FLAGS, UPSTREAM_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
-import { HttpBody, HttpClient, HttpRouter } from "effect/http";
+import * as HttpBody from "effect/http/HttpBody";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpRouter from "effect/http/HttpRouter";
 
+import * as ServerConfig from "../config.ts";
 import * as GitManager from "../git/GitManager.ts";
 import * as Orchestrator from "../orchestration-v2/Orchestrator.ts";
+import * as PullRequestSyncReactor from "../orchestration-v2/PullRequestSyncReactor.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
 import { ServerProduct, composeExperimentalServerFeatures } from "../product/ServerProduct.ts";
 import * as ProjectService from "../project/ProjectService.ts";
@@ -51,7 +56,8 @@ const listToolsAsAgent = Effect.gen(function* () {
         Layer.mock(WorkspaceFolders.WorkspaceFolders)({}),
         Layer.mock(GitManager.GitManager)({}),
         Layer.mock(PullRequestReviewGuideService.PullRequestReviewGuideService)({}),
-        Layer.mock(PullRequestService.PullRequestService)({}),
+        Layer.mock(PullRequestService.PullRequestService)({ pollsChecks: () => false }),
+        Layer.mock(PullRequestSyncReactor.PullRequestSyncReactor)({}),
         Layer.mock(Orchestrator.OrchestratorV2)({}),
         // The auth middleware reads the thread's forge on every request.
         Layer.mock(ProjectionStore.ProjectionStoreV2)({
@@ -59,6 +65,9 @@ const listToolsAsAgent = Effect.gen(function* () {
         }),
         NodeServices.layer,
         NodeCrypto.layer,
+        ServerConfig.layerTest(process.cwd(), { prefix: "t3-mcp-pr-tools-" }).pipe(
+          Layer.provide(NodeServices.layer),
+        ),
       ),
     ),
   );

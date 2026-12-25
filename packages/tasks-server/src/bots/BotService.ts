@@ -1,12 +1,7 @@
 import * as NodeCrypto from "node:crypto";
-import {
-  CommandId,
-  DEFAULT_RUNTIME_MODE,
-  MessageId,
-  type OrchestrationV2AppThreadJson,
-  ProjectId,
-  ThreadId,
-} from "@t3tools/contracts";
+import { CommandId, MessageId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2AppThreadJson } from "@t3tools/contracts/orchestrationV2";
+import { DEFAULT_RUNTIME_MODE } from "@t3tools/contracts/providerPolicy";
 import {
   BOT_MEMORY_CONTEXT_BUDGET,
   botChatThreadId,

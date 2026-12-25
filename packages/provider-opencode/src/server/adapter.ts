@@ -14,34 +14,38 @@ import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as KeyedLock from "@t3tools/shared/KeyedLock";
 import { getModelSelectionStringOptionValue, trimMessageText } from "@t3tools/shared/model";
 import { causeErrorTag } from "@t3tools/shared/observability";
+import { mcpServerVariableRecord } from "@t3tools/contracts/agentTools";
+import type {
+  PlanId,
+  ProviderSessionId,
+  RuntimeRequestId,
+  ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type {
+  OrchestrationV2AppThread,
+  OrchestrationV2ConversationMessage,
+  OrchestrationV2ExecutionNode,
+  OrchestrationV2PlanStep,
+  OrchestrationV2ProviderFailure,
+  OrchestrationV2ProviderRef,
+  OrchestrationV2ProviderRetry,
+  OrchestrationV2ProviderSession,
+  OrchestrationV2ProviderThread,
+  OrchestrationV2ProviderTurn,
+  OrchestrationV2RuntimeRequest,
+  OrchestrationV2Subagent,
+  OrchestrationV2TurnItem,
+} from "@t3tools/contracts/orchestrationV2";
 import {
-  type AgentFeedbackMode,
   defaultInstanceIdForDriver,
-  type ModelSelection,
-  type OrchestrationV2AppThread,
-  type OrchestrationV2ConversationMessage,
-  type OrchestrationV2ExecutionNode,
-  type OrchestrationV2PlanStep,
-  type OrchestrationV2ProviderFailure,
-  type OrchestrationV2ProviderRetry,
-  type OrchestrationV2ProviderRef,
-  type OrchestrationV2ProviderSession,
-  type OrchestrationV2ProviderThread,
-  type OrchestrationV2ProviderTurn,
-  type OrchestrationV2RuntimeRequest,
-  type OrchestrationV2Subagent,
-  type OrchestrationV2TurnItem,
-  type PlanId,
   ProviderDriverKind,
-  ProviderSetupError,
   type ProviderInstanceId,
-  type ProviderRequestKind,
-  type ProviderSessionId,
-  mcpServerVariableRecord,
-  type RuntimeRequestId,
-  type ThreadId,
-  settingsSecretLiteral,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerInstance";
+import type { ProviderRequestKind } from "@t3tools/contracts/providerPolicy";
+import { ProviderSetupError } from "@t3tools/contracts/providerSetup";
+import type { AgentFeedbackMode } from "@t3tools/contracts/settings";
+import { settingsSecretLiteral } from "@t3tools/contracts/settingsSecretValue";
 import type { OpenCodeSettings } from "../settings.ts";
 import * as Cause from "effect/Cause";
 import * as Digest from "effect/crypto/Digest";
@@ -65,8 +69,8 @@ import { brokenVersionDetail } from "@t3tools/provider-core/server/compatibility
 import * as ProviderHost from "@t3tools/provider-core/server/ProviderHost";
 import { mcpToolPresentation } from "@t3tools/provider-core/server/mcpToolPresentation";
 import { resolveOpenCodeServedModel, type ServedModelCache } from "./automaticModels.ts";
-import * as McpProviderSession from "@t3tools/provider-core/server/mcpSession";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
+import * as McpProviderSession from "@t3tools/provider-core/server/mcpSession";
 import * as ProviderEventLoggers from "@t3tools/provider-core/server/ProviderEventLoggers";
 import {
   structuralProtocolMethod,
@@ -134,6 +138,63 @@ type TerminalTurnStatus = Extract<
   OrchestrationV2ProviderTurn["status"],
   "completed" | "interrupted" | "failed" | "cancelled"
 >;
+
+type OpenCodeRetryStatus = Extract<
+  Extract<OpenCodeEvent, { type: "session.status" }>["properties"]["status"],
+  { type: "retry" }
+>;
+
+interface ActiveOpenCodeRetry {
+  readonly retry: OrchestrationV2ProviderRetry;
+  readonly failure: OrchestrationV2ProviderFailure;
+  readonly startedAt: DateTime.Utc;
+}
+
+const isUsageLimitMessage = (message: string) =>
+  /^You've hit your [^\n·]*\blimit\b/.test(message) ||
+  /\b(?:usage|rate)[ _-]?limit\b|\btoo[ _]many[ _]requests\b|\bquota\b|\busage exceeded\b|\bfree messages\b/iu.test(
+    message,
+  );
+
+// OpenCode may run in a different time zone, so only accept an explicit offset or UTC.
+const explicitResetAt = (message: string) =>
+  /\bResets at (\d{4}-\d\d-\d\dT[\d:.]+(?:Z|[+-]\d\d:\d\d))\.?\s*$/iu.exec(message)?.[1] ?? null;
+
+const withRetryResetAt = (
+  failure: OrchestrationV2ProviderFailure,
+  retryFailure: OrchestrationV2ProviderFailure | undefined,
+): OrchestrationV2ProviderFailure =>
+  failure.class === "usage_limit" &&
+  failure.resetAt === undefined &&
+  retryFailure?.resetAt !== undefined
+    ? { ...failure, resetAt: retryFailure.resetAt }
+    : failure;
+
+const openCodeRetryFailure = (
+  status: OpenCodeRetryStatus,
+  nowMs: number,
+): Pick<ActiveOpenCodeRetry, "failure"> & { readonly retryDelayMs: number } => {
+  const message = readableProviderErrorMessage(status.message);
+  const reason = status.action?.reason;
+  const usageLimit =
+    reason === "account_rate_limit" ||
+    reason === "free_tier_limit" ||
+    isUsageLimitMessage(message ?? "");
+  // OpenCode may use retry-after-ms for next and retry-after for the reset message.
+  const next = Number.isFinite(status.next) ? status.next : nowMs;
+  return {
+    failure: makeProviderFailure({
+      driver: OPENCODE_PROVIDER,
+      message: sentence(status.action?.message ?? message ?? status.message),
+      detail: status.message,
+      code: reason ?? null,
+      class: usageLimit ? "usage_limit" : "provider_error",
+      retryable: true,
+      resetAt: usageLimit ? explicitResetAt(message ?? "") : null,
+    }),
+    retryDelayMs: Math.max(0, Math.trunc(next - nowMs)),
+  };
+};
 
 type OpenCodeStepUsage = Pick<
   Extract<OpenCodePart, { readonly type: "step-finish" }>,
@@ -373,6 +434,18 @@ const openCodeTokenEstimate = (text: string) => Math.round(text.length / 4);
 // Summarizing a large session takes minutes; one still running after this is stuck.
 const OPENCODE_BACKGROUND_COMPACTION_TIMEOUT = "20 minutes";
 
+// OpenCode 1.x sends a delta per model chunk; running text is republished at most this often.
+const OPENCODE_TEXT_COALESCE_WINDOW = "50 millis";
+
+type OpenCodeTextPart = Extract<OpenCodePart, { type: "text" | "reasoning" }>;
+
+// Other running node fields are fixed by the turn and part ID.
+const runningTextNodeKey = (
+  state: OpenCodeThreadState,
+  part: OpenCodeTextPart,
+  startedAtMs: number,
+) => `${part.id}\u0000${part.type}\u0000${startedAtMs}\u0000${state.providerThread.id}`;
+
 interface ActiveOpenCodeTurn {
   readonly usage: OpenCodeTurnTokenUsageAccumulator;
   readonly isRoot: boolean;
@@ -398,6 +471,8 @@ interface ActiveOpenCodeTurn {
   readonly openToolParts: Map<string, ToolPart>;
   mcpServerNames?: ReadonlyArray<string>;
   readonly providerTurn: OrchestrationV2ProviderTurn;
+  // The last running text or reasoning node sent; deltas repeat it until the part completes.
+  lastRunningTextNode: string | null;
   nextItemOrdinal: number;
   nativeUserMessageId: string | null;
   unsentRootPromptId: string | null;
@@ -409,12 +484,6 @@ interface ActiveOpenCodeTurn {
   stoppedByDecline: boolean;
   finalized: boolean;
   contextOverflow: OrchestrationV2ProviderFailure | null;
-  /** OpenCode is waiting to retry the model request. */
-  providerRetry: {
-    readonly retry: OrchestrationV2ProviderRetry;
-    readonly failure: OrchestrationV2ProviderFailure;
-    readonly startedAt: DateTime.Utc;
-  } | null;
   /** Why the adapter stopped this turn instead of letting OpenCode retry. */
   retryStop: OrchestrationV2ProviderFailure | null;
   planId: PlanId | null;
@@ -428,6 +497,7 @@ interface ActiveOpenCodeTurn {
   admissionStatusSequence: number;
   admissionSettled: Deferred.Deferred<void>;
   admissionAbortController: AbortController | null;
+  retry: ActiveOpenCodeRetry | null;
 }
 
 type OpenCodeAdmissionSignal =
@@ -1164,6 +1234,31 @@ function sessionWorkEventSessionId(event: OpenCodeEvent): string | undefined {
   }
 }
 
+// Which pending running text must be published before this event's output: none for events
+// that emit nothing, one session's for its own part, message and todo updates, else all.
+function textFlushScope(event: OpenCodeEvent): { readonly sessionId?: string } | null {
+  switch (event.type) {
+    case "message.part.updated":
+      return { sessionId: event.properties.part.sessionID };
+    case "message.updated":
+    case "todo.updated":
+    case "session.compacted":
+      return { sessionId: event.properties.sessionID };
+    case "session.status":
+    case "session.idle":
+    case "session.error":
+    case "session.deleted":
+    case "permission.asked":
+    case "question.asked":
+    case "permission.replied":
+    case "question.replied":
+    case "question.rejected":
+      return {};
+    default:
+      return null;
+  }
+}
+
 function isMessageAbortedError(event: Extract<OpenCodeEvent, { type: "session.error" }>): boolean {
   return event.properties.error?.name === "MessageAbortedError";
 }
@@ -1279,6 +1374,10 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
         const scope = yield* Effect.scope;
         const cwd = input.runtimePolicy.cwd ?? host.paths.cwd;
         const backgroundCompactionEnabled = input.backgroundCompaction ?? Effect.succeed(false);
+        const environment = {
+          ...options.environment,
+          ...ProviderAdapter.runtimePolicyEnvironment(input.runtimePolicy),
+        };
         const connection = yield* runtime.connectToOpenCodeServer({
           binaryPath: options.settings.binaryPath,
           directory: cwd,
@@ -1286,7 +1385,8 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
           ...(settingsSecretLiteral(options.settings.serverPassword)
             ? { serverPassword: settingsSecretLiteral(options.settings.serverPassword) }
             : {}),
-          environment: options.environment,
+          // An external server keeps the environment it was started with.
+          environment,
         });
         const broken = brokenVersionDetail({
           name: "OpenCode",
@@ -1333,7 +1433,13 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
         // that switched them off, so it gets none, like T3's own. One that fails
         // to register must not stop the session.
         yield* Effect.forEach(
-          connection.external ? [] : (mcpSession?.tools?.servers ?? []),
+          connection.external
+            ? []
+            : ((yield* McpProviderSession.withCommandsOnFirstUse(mcpSession, {
+                agent: "opencode",
+                cwd,
+                environment,
+              }))?.tools?.servers ?? []),
           (server) =>
             OpenCodeRuntime.runOpenCodeSdk("mcp.add", () =>
               client.mcp.add({
@@ -1368,8 +1474,12 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
                   reasonCount: cause.reasons.length,
                 }),
               ),
+              // OpenCode answers when the server is up, or after 30 seconds or more. The session waits
+              // as long as Codex does for a cold npx or uvx server, a later one still joins.
+              Effect.forkIn(scope, { startImmediately: true }),
+              Effect.flatMap((start) => Effect.timeoutOption(Fiber.await(start), "10 seconds")),
             ),
-          { concurrency: 8, discard: true },
+          { concurrency: "unbounded", discard: true },
         );
 
         const now = yield* DateTime.now;
@@ -1626,6 +1736,67 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
           });
         });
 
+        const emitRetry = Effect.fnUntraced(function* (
+          state: OpenCodeThreadState,
+          turn: ActiveOpenCodeTurn,
+          status: "running" | TerminalTurnStatus,
+          failure?: OrchestrationV2ProviderFailure,
+        ) {
+          const retry = turn.retry;
+          const reason = failure ?? retry?.failure;
+          if (retry === null || reason === undefined) return;
+          const now = yield* DateTime.now;
+          yield* emitProviderEvent({
+            type: "turn_item.updated",
+            driver: OPENCODE_PROVIDER,
+            turnItem: makeProviderRetryTurnItem({
+              driver: OPENCODE_PROVIDER,
+              failure: reason,
+              threadId: turn.threadId,
+              runId: turn.runId,
+              nodeId: turn.rootNodeId,
+              providerThreadId: state.providerThread.id,
+              providerTurnId: turn.providerTurnId,
+              itemOrdinal: itemOrdinal(turn, `terminal-failure:${turn.providerTurnId}`),
+              retry: retry.retry,
+              status,
+              startedAt: retry.startedAt,
+              updatedAt: now,
+            }),
+          });
+        });
+
+        const updateRetry = Effect.fnUntraced(function* (
+          state: OpenCodeThreadState,
+          turn: ActiveOpenCodeTurn,
+          status: OpenCodeRetryStatus,
+        ) {
+          const now = yield* DateTime.now;
+          const nowMs = DateTime.toEpochMillis(now);
+          const { failure, retryDelayMs } = openCodeRetryFailure(status, nowMs);
+          turn.retry = {
+            retry: {
+              attempt: Number.isFinite(status.attempt)
+                ? Math.max(1, Math.trunc(status.attempt))
+                : 1,
+              maxAttempts: null,
+              retryDelayMs,
+            },
+            failure: withRetryResetAt(failure, turn.retry?.failure),
+            startedAt: turn.retry?.startedAt ?? now,
+          };
+          yield* emitRetry(state, turn, "running");
+        });
+
+        const settleRetry = Effect.fnUntraced(function* (
+          state: OpenCodeThreadState,
+          turn: ActiveOpenCodeTurn,
+        ) {
+          if (turn.retry === null) return;
+          yield* emitRetry(state, turn, "completed");
+          turn.retry = null;
+        });
+
         // Background compaction starts from usage a running turn reports after each step.
         const reportRunningUsage = Effect.fnUntraced(function* (
           state: OpenCodeThreadState,
@@ -1644,11 +1815,14 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
         const emitTextPart = Effect.fnUntraced(function* (
           state: OpenCodeThreadState,
           turn: ActiveOpenCodeTurn,
-          part: Extract<OpenCodePart, { type: "text" | "reasoning" }>,
+          part: OpenCodeTextPart,
           forceCompleted = false,
+          coalesced = false,
         ) {
           if (part.type === "text" && (part.ignored === true || part.synthetic === true)) return;
           if (part.text.length === 0) return;
+          // Completion replays parts that may predate the retry.
+          if (!forceCompleted && turn.retry !== null) yield* settleRetry(state, turn);
           const emittedAt = yield* DateTime.now;
           const isCompleted = forceCompleted || part.time?.end !== undefined;
           const startedAt = dateTimeFromEpoch(part.time?.start, emittedAt);
@@ -1663,27 +1837,35 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
             nativeItemId: part.id,
           });
           const ordinal = itemOrdinal(turn, part.id);
-          yield* emitProviderEvent({
-            type: "node.updated",
-            driver: OPENCODE_PROVIDER,
-            node: {
-              id: nodeId,
-              threadId: turn.threadId,
-              runId: turn.runId,
-              parentNodeId: turn.rootNodeId,
-              rootNodeId: turn.rootNodeId,
-              kind: part.type === "text" ? "assistant_message" : "reasoning",
-              status: isCompleted ? "completed" : "running",
-              countsForRun: false,
-              providerThreadId: state.providerThread.id,
-              providerTurnId: turn.providerTurnId,
-              nativeItemRef,
-              runtimeRequestId: null,
-              checkpointScopeId: null,
-              startedAt,
-              completedAt,
-            },
-          });
+          const kind = part.type === "text" ? "assistant_message" : "reasoning";
+          const runningNode = isCompleted
+            ? null
+            : runningTextNodeKey(state, part, DateTime.toEpochMillis(startedAt));
+          const out: Array<ProviderAdapter.ProviderAdapterEvent> = [];
+          const sendsNode = runningNode === null || runningNode !== turn.lastRunningTextNode;
+          if (sendsNode) {
+            out.push({
+              type: "node.updated",
+              driver: OPENCODE_PROVIDER,
+              node: {
+                id: nodeId,
+                threadId: turn.threadId,
+                runId: turn.runId,
+                parentNodeId: turn.rootNodeId,
+                rootNodeId: turn.rootNodeId,
+                kind,
+                status: isCompleted ? "completed" : "running",
+                countsForRun: false,
+                providerThreadId: state.providerThread.id,
+                providerTurnId: turn.providerTurnId,
+                nativeItemRef,
+                runtimeRequestId: null,
+                checkpointScopeId: null,
+                startedAt,
+                completedAt,
+              },
+            });
+          }
           if (part.type === "text") {
             const messageId = idAllocator.derive.messageFromProviderItem({
               driver: OPENCODE_PROVIDER,
@@ -1703,12 +1885,12 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
               createdAt: startedAt,
               updatedAt: emittedAt,
             };
-            yield* emitProviderEvent({
+            out.push({
               type: "message.updated",
               driver: OPENCODE_PROVIDER,
               message,
             });
-            yield* emitProviderEvent({
+            out.push({
               type: "turn_item.updated",
               driver: OPENCODE_PROVIDER,
               turnItem: {
@@ -1732,31 +1914,82 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
                 streaming: !isCompleted,
               },
             });
-            return;
+          } else {
+            out.push({
+              type: "turn_item.updated",
+              driver: OPENCODE_PROVIDER,
+              turnItem: {
+                id: turnItemId,
+                threadId: turn.threadId,
+                runId: turn.runId,
+                nodeId,
+                providerThreadId: state.providerThread.id,
+                providerTurnId: turn.providerTurnId,
+                nativeItemRef,
+                parentItemId: null,
+                ordinal,
+                status: isCompleted ? "completed" : "running",
+                title: null,
+                startedAt,
+                completedAt,
+                updatedAt: emittedAt,
+                type: "reasoning",
+                text: part.text,
+                streaming: !isCompleted,
+              },
+            });
           }
-          yield* emitProviderEvent({
-            type: "turn_item.updated",
-            driver: OPENCODE_PROVIDER,
-            turnItem: {
-              id: turnItemId,
-              threadId: turn.threadId,
-              runId: turn.runId,
-              nodeId,
-              providerThreadId: state.providerThread.id,
-              providerTurnId: turn.providerTurnId,
-              nativeItemRef,
-              parentItemId: null,
-              ordinal,
-              status: isCompleted ? "completed" : "running",
-              title: null,
-              startedAt,
-              completedAt,
-              updatedAt: emittedAt,
-              type: "reasoning",
-              text: part.text,
-              streaming: !isCompleted,
-            },
+          // A deferred snapshot is published in one step so it never lands after the turn's completion.
+          yield* Effect.sync(() => {
+            if (coalesced && turn.finalized) return;
+            Queue.offerAllUnsafe(events, out);
+            if (sendsNode) turn.lastRunningTextNode = runningNode;
           });
+        });
+
+        // Running text deltas of the part last sent wait here; the latest snapshot is sent once per
+        // window, and before any other native event or a switch to another part.
+        const pendingText = new Map<
+          ActiveOpenCodeTurn,
+          { readonly state: OpenCodeThreadState; readonly part: OpenCodeTextPart }
+        >();
+        let textFlusher: object | null = null;
+
+        const flushPendingText = Effect.fnUntraced(function* (sessionId?: string) {
+          for (const [turn, { state, part }] of Array.from(pendingText)) {
+            if (sessionId !== undefined && state.nativeSessionId !== sessionId) continue;
+            if (pendingText.get(turn)?.part !== part) continue;
+            pendingText.delete(turn);
+            yield* emitTextPart(state, turn, part, false, true);
+          }
+        });
+
+        const scheduleTextFlush = Effect.suspend(() => {
+          if (textFlusher !== null) return Effect.void;
+          const flusher = {};
+          textFlusher = flusher;
+          return Effect.gen(function* () {
+            while (true) {
+              yield* Effect.sleep(OPENCODE_TEXT_COALESCE_WINDOW);
+              const clean = yield* eventPermit.withPermit(
+                Effect.suspend(() => {
+                  if (pendingText.size > 0) return flushPendingText().pipe(Effect.as(false));
+                  // Released under the permit, so the next deferred delta starts a new flusher.
+                  textFlusher = null;
+                  return Effect.succeed(true);
+                }),
+              );
+              if (clean) return;
+            }
+          }).pipe(
+            Effect.ensuring(
+              Effect.sync(() => {
+                if (textFlusher === flusher) textFlusher = null;
+              }),
+            ),
+            Effect.forkIn(scope),
+            Effect.asVoid,
+          );
         });
 
         // A child turn's ordinal never exceeds its user message's position in the session, and that
@@ -2216,39 +2449,6 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
             driver: OPENCODE_PROVIDER,
             turnItem,
           });
-        });
-
-        const emitProviderRetry = (
-          turn: ActiveOpenCodeTurn,
-          retry: NonNullable<ActiveOpenCodeTurn["providerRetry"]>,
-          status: "running" | "completed" | "interrupted" | "cancelled",
-          updatedAt: DateTime.Utc,
-        ) =>
-          emitProviderEvent({
-            type: "turn_item.updated",
-            driver: OPENCODE_PROVIDER,
-            turnItem: makeProviderRetryTurnItem({
-              driver: OPENCODE_PROVIDER,
-              threadId: turn.threadId,
-              runId: turn.runId,
-              nodeId: turn.rootNodeId,
-              providerThreadId: turn.providerThreadId,
-              providerTurnId: turn.providerTurnId,
-              itemOrdinal: itemOrdinal(turn, `terminal-failure:${turn.providerTurnId}`),
-              failure: retry.failure,
-              retry: retry.retry,
-              status,
-              startedAt: retry.startedAt,
-              updatedAt,
-            }),
-          });
-
-        // OpenCode sends nothing when a retry goes through; busy again or new output marks it.
-        const settleProviderRetry = Effect.fnUntraced(function* (turn: ActiveOpenCodeTurn) {
-          const retry = turn.providerRetry;
-          if (retry === null || turn.finalized) return;
-          turn.providerRetry = null;
-          yield* emitProviderRetry(turn, retry, "completed", yield* DateTime.now);
         });
 
         const emitTodo = Effect.fnUntraced(function* (
@@ -2711,7 +2911,15 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
                 terminal = { failure: turn.retryStop };
                 lastError = turn.retryStop.message;
               }
+              if (status === "failed" && terminal?.failure !== undefined) {
+                terminal = {
+                  ...terminal,
+                  failure: withRetryResetAt(terminal.failure, turn.retry?.failure),
+                };
+              }
               turn.finalized = true;
+              // Its completed parts below replace any deferred running text.
+              pendingText.delete(turn);
               if (turn.priorWakeSettled !== null)
                 yield* Deferred.succeed(turn.priorWakeSettled, undefined);
               const completedAt = yield* DateTime.now;
@@ -2745,11 +2953,14 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
                   ),
                 ).pipe(Effect.exit);
               }
-              const providerRetry = turn.providerRetry;
-              if (providerRetry !== null && status !== "failed")
-                yield* emitProviderRetry(turn, providerRetry, status, completedAt);
               // OpenCode can save a submitted prompt after acknowledging Stop.
               const promptDropped = status === "interrupted" && turn.unsentRootPromptId !== null;
+              yield* emitRetry(
+                state,
+                turn,
+                status,
+                status === "failed" ? terminal?.failure : undefined,
+              );
               yield* emitProviderTurn(state, turn, status, completedAt, promptDropped);
               const threadDisposition = terminal?.threadDisposition ?? "reusable";
               yield* updateProviderThread(state, {
@@ -2810,9 +3021,9 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
                           driver: OPENCODE_PROVIDER,
                           text: sessionEntity.lastError,
                         }),
-                      ...(providerRetry === null
+                      ...(turn.retry === null
                         ? {}
-                        : { retry: providerRetry.retry, retryStartedAt: providerRetry.startedAt }),
+                        : { retry: turn.retry.retry, retryStartedAt: turn.retry.startedAt }),
                       threadDisposition,
                     }
                   : {
@@ -2970,6 +3181,7 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
             toolInputsByCallId: new Map(),
             openToolParts: new Map(),
             providerTurn,
+            lastRunningTextNode: null,
             nextItemOrdinal: 1,
             nativeUserMessageId: message.id,
             unsentRootPromptId: null,
@@ -2980,7 +3192,6 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
             stoppedByDecline: false,
             finalized: false,
             contextOverflow: null,
-            providerRetry: null,
             retryStop: null,
             planId: null,
             admissionGeneration: 0,
@@ -2993,6 +3204,7 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
             admissionStatusSequence: 0,
             admissionSettled: Deferred.makeUnsafe<void>(),
             admissionAbortController: null,
+            retry: null,
           };
           state.activeTurn = turn;
           state.providerTurns.set(String(providerTurnId), providerTurn);
@@ -3222,11 +3434,10 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
           switch (part.type) {
             case "text":
             case "reasoning":
-              yield* settleProviderRetry(turn);
               yield* emitTextPart(state, turn, part);
               return;
             case "tool":
-              yield* settleProviderRetry(turn);
+              yield* settleRetry(state, turn);
               yield* emitToolPart(state, turn, part);
               return;
             default:
@@ -3237,7 +3448,7 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
         const handlePartDelta = Effect.fnUntraced(function* (
           event: Extract<OpenCodeEvent, { type: "message.part.delta" }>,
         ) {
-          if (event.properties.field !== "text") return;
+          if (event.properties.field !== "text" || event.properties.delta.length === 0) return;
           const state = threads.get(event.properties.sessionID);
           const turn = state?.activeTurn;
           const current = turn?.parts.get(event.properties.partID);
@@ -3252,6 +3463,24 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
           }
           const updated = { ...current, text: current.text + event.properties.delta };
           turn.parts.set(updated.id, updated);
+          const start = updated.time?.start;
+          const pending = pendingText.get(turn);
+          // Later deltas of the running part last sent only change its text.
+          if (
+            start !== undefined &&
+            updated.time?.end === undefined &&
+            turn.retry === null &&
+            !turn.finalized &&
+            turn.lastRunningTextNode === runningTextNodeKey(state, updated, start)
+          ) {
+            pendingText.set(turn, { state, part: updated });
+            yield* scheduleTextFlush;
+            return;
+          }
+          if (pending !== undefined) {
+            pendingText.delete(turn);
+            if (pending.part.id !== updated.id) yield* emitTextPart(state, turn, pending.part);
+          }
           yield* emitTextPart(state, turn, updated);
         });
 
@@ -3360,54 +3589,31 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
             onRunEndedWithoutStarting: () => stopWake(state, wake),
           });
 
-        // OpenCode's retry state otherwise looks like a busy turn that never answers.
-        const handleRetryStatus = Effect.fnUntraced(function* (
+        // OpenCode would retry hours after its free limit, so stop there and let the user choose
+        // what's next. True when the turn takes no retry: it is stopping or already ended.
+        const stopAtFreeLimit = Effect.fnUntraced(function* (
           state: OpenCodeThreadState,
-          status: Extract<OpenCodeSessionStatus, { type: "retry" }>,
+          turn: ActiveOpenCodeTurn,
+          status: OpenCodeRetryStatus,
         ) {
-          const turn = state.activeTurn;
-          if (turn === null || !turn.isRoot || turn.finalized || turn.interrupted) return;
-          const now = yield* DateTime.now;
-          const retryDelayMs = Math.max(0, Math.round(status.next - DateTime.toEpochMillis(now)));
-          if (status.action?.reason === "free_tier_limit") {
-            if (turn.retryStop !== null) return;
-            // OpenCode would retry hours later, so stop here and let the user choose what's next.
-            turn.retryStop = openCodeFreeLimitFailure(
-              status,
-              retryDelayMs > 0 ? status.next : null,
+          if (turn.finalized || turn.interrupted || turn.retryStop !== null) return true;
+          if (!turn.isRoot || status.action?.reason !== "free_tier_limit") return false;
+          const now = DateTime.toEpochMillis(yield* DateTime.now);
+          turn.retryStop = openCodeFreeLimitFailure(status, status.next > now ? status.next : null);
+          yield* runtimeSession
+            .interruptTurn({
+              providerThread: state.providerThread,
+              providerTurnId: turn.providerTurnId,
+            })
+            .pipe(
+              Effect.catchCause((cause) =>
+                Effect.logWarning("OpenCode could not stop a turn at its free limit", {
+                  cause,
+                }).pipe(Effect.andThen(finalizeTurn(state, turn, "failed"))),
+              ),
+              Effect.forkIn(scope),
             );
-            yield* runtimeSession
-              .interruptTurn({
-                providerThread: state.providerThread,
-                providerTurnId: turn.providerTurnId,
-              })
-              .pipe(
-                Effect.catchCause((cause) =>
-                  Effect.logWarning("OpenCode could not stop a turn at its free limit", {
-                    cause,
-                  }).pipe(Effect.andThen(finalizeTurn(state, turn, "failed"))),
-                ),
-                Effect.forkIn(scope),
-              );
-            return;
-          }
-          turn.providerRetry = {
-            retry: {
-              attempt: Math.max(1, Math.trunc(status.attempt)),
-              maxAttempts: null,
-              retryDelayMs,
-            },
-            failure: makeProviderFailure({
-              driver: OPENCODE_PROVIDER,
-              class: "provider_error",
-              code: status.action?.reason ?? null,
-              retryable: true,
-              message: sentence(status.action?.message ?? status.message),
-              detail: status.message,
-            }),
-            startedAt: turn.providerRetry?.startedAt ?? now,
-          };
-          yield* emitProviderRetry(turn, turn.providerRetry, "running", now);
+          return true;
         });
 
         // Callers hold eventPermit. A root user message with no T3 turn starts a wake; its work stays
@@ -3535,6 +3741,10 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
               event.type === "session.error")
           )
             return;
+          if (pendingText.size > 0) {
+            const flush = textFlushScope(event);
+            if (flush !== null) yield* flushPendingText(flush.sessionId);
+          }
           switch (event.type) {
             case "server.connected":
               if (hasConnected) {
@@ -3629,13 +3839,20 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
               if (state.activeTurn?.admissionPending) {
                 state.activeTurn.admissionStatusSequence++;
               }
-              if (event.properties.status.type === "retry") {
-                yield* handleRetryStatus(state, event.properties.status);
+              if (event.properties.status.type === "busy") {
+                // OpenCode sends nothing else when a retry goes through.
+                if (state.activeTurn !== null && !state.activeTurn.finalized)
+                  yield* settleRetry(state, state.activeTurn);
+                yield* updateProviderThread(state, { status: "active" });
                 return;
               }
-              if (event.properties.status.type === "busy") {
-                if (state.activeTurn !== null) yield* settleProviderRetry(state.activeTurn);
-                yield* updateProviderThread(state, { status: "active" });
+              if (event.properties.status.type === "retry") {
+                if (state.activeTurn !== null) {
+                  if (yield* stopAtFreeLimit(state, state.activeTurn, event.properties.status))
+                    return;
+                  yield* updateProviderThread(state, { status: "active" });
+                  yield* updateRetry(state, state.activeTurn, event.properties.status);
+                }
                 return;
               }
               if (event.properties.status.type === "idle" && state.activeTurn !== null) {
@@ -3713,14 +3930,19 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
                       (state): state is OpenCodeThreadState => state !== undefined,
                     );
               const error = event.properties.error;
-              const usageLimit = error?.name === "APIError" && error.data.statusCode === 429;
               const message = openCodeErrorMessage(event);
+              const usageLimit =
+                error?.name === "APIError"
+                  ? error.data.statusCode === 429 ||
+                    (error.data.statusCode !== 402 && isUsageLimitMessage(message))
+                  : error?.name === "UnknownError" && isUsageLimitMessage(message);
               const failure = usageLimit
                 ? makeProviderFailure({
                     driver: OPENCODE_PROVIDER,
                     class: "usage_limit",
                     code: error?.name ?? null,
                     retryable: true,
+                    resetAt: explicitResetAt(message),
                     message: usageLimitMessage("OpenCode", message),
                     detail: message,
                   })
@@ -4053,22 +4275,25 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
           return {
             ...(agent === undefined ? {} : { agent }),
             ...(variant === undefined ? {} : { variant }),
-            system: [
-              orchestrationSystemPrompt,
-              hasT3Mcp ? OPENCODE_T3_TOOL_SEARCH_INSTRUCTIONS : undefined,
-              buildRuntimeInstructions({
-                harness: "OpenCode",
-                model: turn.modelSelection.model,
-                agentFeedback: hasT3Mcp ? turn.agentFeedback : "off",
-                runtimePolicy: turn.runtimePolicy,
-              }),
-              currentFreeAgentSetupBlock(turn.modelSelection.model),
-              turn.turnInstructions,
-            ]
-              .filter(Boolean)
-              .join("\n\n"),
           };
         };
+        // Built from the variant actually sent, which drops one the catalog does not list.
+        const turnSystemPrompt = (turn: ActiveOpenCodeTurn, variant: string | undefined) =>
+          [
+            orchestrationSystemPrompt,
+            hasT3Mcp ? OPENCODE_T3_TOOL_SEARCH_INSTRUCTIONS : undefined,
+            buildRuntimeInstructions({
+              harness: "OpenCode",
+              model: turn.modelSelection.model,
+              reasoningEffort: variant,
+              agentFeedback: hasT3Mcp ? turn.agentFeedback : "off",
+              runtimePolicy: turn.runtimePolicy,
+            }),
+            currentFreeAgentSetupBlock(turn.modelSelection.model),
+            turn.turnInstructions,
+          ]
+            .filter(Boolean)
+            .join("\n\n");
 
         // Native commands await generation; user-message receipts admit their background requests.
         const submitPrompt = Effect.fn("OpenCode.submitPrompt")(function* (
@@ -4080,6 +4305,9 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
           },
           abortController: AbortController,
           messageText: string,
+          onPromptOffer: NonNullable<
+            ProviderAdapter.ProviderAdapterTurnInput["onPromptOffer"]
+          > = Effect.void,
         ) {
           const sendIfLive =
             <A>(send: (signal: AbortSignal) => Promise<A>) =>
@@ -4116,6 +4344,7 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
           const payload = {
             ...payloadWithoutModel,
             ...(model === undefined ? {} : { model }),
+            system: turnSystemPrompt(turn, selectedVariant),
             ...(selectedVariant === undefined ? {} : { variant: selectedVariant }),
           };
           const match = messageText.trim().match(/^\/(\S+)(?:\s+([\s\S]*))?$/);
@@ -4125,6 +4354,7 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
                 Effect.orElseSucceed(() => []),
               )).find((entry) => entry.name === match[1])
             : undefined;
+          yield* onPromptOffer;
           if (!command) {
             return yield* sdkCall(
               "session.promptAsync",
@@ -5034,6 +5264,7 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
                 toolInputsByCallId: new Map(),
                 openToolParts: new Map(),
                 providerTurn,
+                lastRunningTextNode: null,
                 nextItemOrdinal: turnInput.providerTurnOrdinal * 100 + 1,
                 nativeUserMessageId: null,
                 unsentRootPromptId: isCompaction ? null : admissionMessageId,
@@ -5044,7 +5275,6 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
                 stoppedByDecline: false,
                 finalized: false,
                 contextOverflow: null,
-                providerRetry: null,
                 retryStop: null,
                 planId: null,
                 admissionGeneration: state.nextAdmissionGeneration++,
@@ -5060,6 +5290,7 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
                   ? null
                   : // oxlint-disable-next-line effecttsgo/abort-controller-in-effect -- Turn interruption owns prompt admission cancellation.
                     new AbortController(),
+                retry: null,
               };
               if (turn.admissionMessageId !== null)
                 turn.usage.promptMessageIds.add(turn.admissionMessageId);
@@ -5210,6 +5441,7 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
                 },
                 admissionAbortController!,
                 turnInput.message.text,
+                turnInput.onPromptOffer,
               ).pipe(
                 Effect.tapError((cause) =>
                   admissionAbortController!.signal.aborted
@@ -5600,13 +5832,27 @@ export const makeOpenCodeAdapter = Effect.fn("makeOpenCodeAdapter")(function* (
               }
               const messages = yield* readMessages(sessionId);
               let boundaryMessageId: string | undefined;
-              if (rollbackInput.target.type === "thread_start") {
-                boundaryMessageId = messages.find(({ info }) => info.role === "user")?.info.id;
-              } else {
+              if (rollbackInput.target.type === "provider_turn") {
                 boundaryMessageId = openCodeBoundaryAfterProviderTurn(
                   rollbackInput.providerThreadTurns,
                   rollbackInput.target.providerTurn.id,
                 );
+              } else if (rollbackInput.providerThread.forkedFrom !== null) {
+                // A native fork starts with inherited messages, before its first local turn.
+                // Dropped prompts never reached OpenCode, so they cannot mark that point.
+                const localTurns = rollbackInput.providerThreadTurns;
+                const [first] = localTurns
+                  .filter((turn) => !turn.promptDropped)
+                  .toSorted((left, right) => left.ordinal - right.ordinal);
+                boundaryMessageId = first?.nativeTurnRef?.nativeId ?? undefined;
+                const nothingSent = first === undefined && localTurns.length > 0;
+                if (boundaryMessageId === undefined && !nothingSent) {
+                  return yield* protocolError(
+                    "Cannot locate the first prompt in this OpenCode fork.",
+                  );
+                }
+              } else {
+                boundaryMessageId = messages.find(({ info }) => info.role === "user")?.info.id;
               }
               let retainedThread = rollbackInput.providerThread;
               if (boundaryMessageId !== undefined) {

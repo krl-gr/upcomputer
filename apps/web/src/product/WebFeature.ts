@@ -1,13 +1,11 @@
 import type { ComponentType, ReactNode } from "react";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
-  ModelSelection,
   OrchestrationV2NotificationSource,
   OrchestrationV2TurnItem,
-  ProjectId,
-  RuntimeMode,
-  ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
 import type { NavigateOptions } from "@tanstack/react-router";
 import * as Schema from "effect/Schema";

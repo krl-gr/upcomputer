@@ -1,13 +1,13 @@
 import {
   type WorkflowCounts,
   type WorkflowHook,
-  WorkflowQuestion,
   type WorkflowRunReference,
   type WorkflowRunsAboutInput,
-  applyWorkflowRunsUpdate,
   type WorkflowRunsSnapshot,
   type WorkflowRunsUpdate,
-} from "@t3tools/contracts";
+  WorkflowQuestion,
+  applyWorkflowRunsUpdate,
+} from "@t3tools/contracts/workflow";
 import { UPCOMPUTER_HOME_DIRECTORY_NAME } from "@t3tools/shared/upcomputerIdentity";
 import * as Context from "effect/Context";
 import type * as Duration from "effect/Duration";

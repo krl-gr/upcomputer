@@ -1,5 +1,5 @@
 import { StackActions } from "@react-navigation/native";
-import { MessageId, type EnvironmentId, type ThreadId } from "@t3tools/contracts";
+import { MessageId, type EnvironmentId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { Bot } from "@t3tools/tasks-contracts/v1";
 import { getMessages, msg } from "gt-react-native";
 

@@ -1,7 +1,7 @@
 import { useMessages } from "gt-react";
 
 import { cn } from "../../../../../apps/web/src/lib/utils.ts";
-import { formatRelativeTime } from "../../../../../apps/web/src/timestampFormat.ts";
+import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
 import type { ScopedArtifact } from "../artifactData.ts";
 import { artifactKey } from "../artifactTabs.ts";
 import { ArchivedMark } from "./ArtifactRow.tsx";
@@ -30,7 +30,7 @@ function ArtifactTile(props: { readonly artifact: ScopedArtifact; readonly onOpe
         {artifact.title}
       </span>
       <span className="flex gap-1.5 px-1 text-xs leading-4 text-muted-foreground">
-        <span>{formatRelativeTime(artifact.lastChange.createdAt, undefined, m)?.value}</span>
+        <span>{formatCompactRelativeTime(artifact.lastChange.createdAt, m)}</span>
         <ArchivedMark artifact={artifact} />
       </span>
     </button>

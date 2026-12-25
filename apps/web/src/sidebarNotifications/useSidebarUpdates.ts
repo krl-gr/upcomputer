@@ -1,9 +1,6 @@
 import { plainErrorSentence } from "@t3tools/client-runtime/errors";
-import {
-  type DesktopBridge,
-  type DesktopUpdateState,
-  PROVIDER_DISPLAY_NAMES,
-} from "@t3tools/contracts";
+import type { DesktopBridge, DesktopUpdateState } from "@t3tools/contracts/ipc";
+import { PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts/model";
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { type ReactNode, useState } from "react";
 import { getMessages, useGT } from "gt-react";
@@ -22,7 +19,7 @@ import {
   collectProviderUpdateCandidates,
   hasOneClickUpdateProviderCandidate,
   type ProviderUpdateCandidate,
-} from "../components/ProviderUpdateLaunchNotification.logic";
+} from "@t3tools/client-runtime/provider-update-all";
 import { stackedThreadToast, toastManager } from "../components/ui/toast";
 import { ensureLocalApi } from "../localApi";
 import { appAtomRegistry } from "../rpc/atomRegistry";

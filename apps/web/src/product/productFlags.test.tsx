@@ -1,4 +1,5 @@
-import { DEFAULT_CLIENT_SETTINGS, EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import {
   DEFAULT_RESOLVED_KEYBINDINGS,
   mergeWithDefaultKeybindings,
@@ -7,6 +8,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { RightPanelTabs } from "../components/RightPanelTabs";
+import { createSearchHighlight } from "../components/sidebar/SidebarSearchResults";
 import { SidebarThreadHeader } from "../components/sidebar/SidebarThreadHeader";
 import { SidebarProvider } from "../components/ui/sidebar";
 import { OwnerWindowContext } from "../lib/ownerWindow";
@@ -174,9 +176,10 @@ describe("hidden upstream features in the web app", () => {
         "pull-request-links-open-in-app",
         "keep-threads-with-pull-requests",
         "composer-context",
+        "telemetry",
       ]),
     );
-    expect(hidden.filter((id) => !id.startsWith("keybinding-"))).toHaveLength(12);
+    expect(hidden.filter((id) => !id.startsWith("keybinding-"))).toHaveLength(13);
     expect(all.find((item) => item.id === "code-font")).toBeDefined();
     expect(isProductSettingsSearchItemVisible({ id: "code-font" })).toBe(true);
   });
@@ -331,10 +334,11 @@ function renderSidebarHeader() {
         searchInputRef={{ current: null }}
         searchQuery=""
         onSearchQueryChange={() => undefined}
+        onSearchFocus={() => undefined}
         onSearchKeyDown={() => undefined}
         isSearching={false}
-        searchResultCount={0}
-        activeSearchResultIndex={0}
+        searchResultKeys={[]}
+        searchHighlight={createSearchHighlight()}
         onClearSearch={() => undefined}
       />
     </SidebarProvider>,

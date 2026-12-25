@@ -1,5 +1,6 @@
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import type { AppView, ClientTelemetryEvent, EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { AppView, ClientTelemetryEvent } from "@t3tools/contracts/server";
 
 import { appAtomRegistry } from "../../state/atom-registry";
 import { connectedEnvironmentIdsAtom } from "../../state/presentation";

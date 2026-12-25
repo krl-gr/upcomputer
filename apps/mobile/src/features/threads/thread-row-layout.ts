@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import { DEFAULT_THREAD_SWIPES } from "@t3tools/client-runtime/state/thread-list";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 import { mobilePreferencesAtom } from "../../state/preferences";
 import { usePhoneRowLayout } from "../home/sidebar/usePhoneRowLayout";

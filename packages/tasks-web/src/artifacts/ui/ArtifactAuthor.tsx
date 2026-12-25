@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ArtifactAuthor as Author } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react";
 import { BotIcon, MessageSquareIcon, UserIcon } from "lucide-react";
