@@ -46,8 +46,8 @@ ${here ? "Inspect it with agent_run_transcript when that tool is available. " : 
  */
 export function claimLine(task: Task, runId: TaskAgentRunId): string {
   return task.assigneeAgentRunId === runId
-    ? `- This run holds the task: the server set assigneeAgentRunId to "${runId}" when the run started. Do not claim it again.`
-    : `- Claim the task by setting assigneeAgentRunId to "${runId}".`;
+    ? `- This run holds the task: the server set assigneeAgentRunId to "${runId}" when the run started.`
+    : `- This run does not hold the task. Setting assigneeAgentRunId to "${runId}" claims it.`;
 }
 
 /** The task's output when the run started, so the agent need not fetch it. */
@@ -57,9 +57,9 @@ function outputSection(task: Task): string {
 }
 
 /**
- * `task` and `events` are read after the run started, so they show the run's
- * claim, current output and recent events. Nothing here depends on the time
- * the message is built.
+ * The protocol at the end states only what a run cannot end without; how to work and end
+ * belongs in the editable `taskExecution` text. `task` and `events` are read after the run
+ * started, so they show its claim, and nothing here depends on the time it is built.
  */
 export function prompt(input: {
   readonly agent: TaskAgent;
@@ -100,18 +100,14 @@ Agent run identity:
 - threadId: ${threadId}
 ${triggerSection(trigger)}
 Task system protocol:
-- Work only on the assigned task. The task above, its output and its recent events are current as of this run's start, so do not call task_get at the start. Call it only right before changing the task, when another run may have changed it since.
 ${claimLine(task, runId)}
-- Update task status and append concise findings as work proceeds.
-- Keep task output synchronized with the latest concise result when explicitly continuing work in this thread.
-- Downstream task ancestry is recorded automatically from this thread by the server.
-- Set the task's final status yourself with task_update, as your last call and with assigneeAgentRunId null in the same update. Releasing the task ends this run at once, so do everything else first; nothing is needed after it.
-- To use the result of an agent you started with delegate_task, end your turn without releasing the task and without a result block: this run stays active, and you continue in it when that agent finishes.
-- If you cannot continue, make that final update with status "${BLOCKED_TASK_STATUS}" and the blocker and what you need in the output. The run then ends as blocked, which reports it to the chat that created the task and to agents that handle blocked runs.
-- If you end without releasing the task, finish with a fenced task_agent_result JSON block. Its "status" never overrides a status you set during this run; add it, with an existing status name, only if you did not set one.
+- This run gives the task its final status and ends in one of two ways. With neither, it fails.
+  1. task_update with the final status and assigneeAgentRunId null. It releases the task and ends this run at once. With status "${BLOCKED_TASK_STATUS}" the run ends as blocked, and the task's output goes to the chat that created the task and to agents that handle blocked runs as the reason.
+  2. A fenced task_agent_result JSON block, shaped as below, at the end of the last message. Its "status" is an existing status name and never overrides a status set during this run.
+- While an agent started with delegate_task works, a turn that ends without a release leaves this run active, and it continues here when that agent finishes.
 
 ~~~task_agent_result
-{"summary":"Outcome summary.","blocked":false,"events":[]}
+{"status":"<final task status>","summary":"Outcome summary.","blocked":false,"events":[]}
 ~~~`.trim();
 }
 
