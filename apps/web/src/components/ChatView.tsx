@@ -4762,6 +4762,9 @@ export default function ChatView(props: ChatViewProps) {
                                 }
                                 canResume={canResume && missingWorkspace === null}
                                 isRevertingCheckpoint={isRevertingCheckpoint}
+                                workspaceMissing={
+                                  missingWorkspace !== null && !queuedRunEdit.isEditing
+                                }
                                 sendDisabledReason={
                                   !canOperateThread
                                     ? gt`This connection cannot change threads.`

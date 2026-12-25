@@ -454,6 +454,7 @@ const TraitsMenuContent = memo(function TraitsMenuContentImpl({
                 <MenuRadioItem
                   key={option.id}
                   value={option.id}
+                  data-track="model_traits.pick"
                   hideIndicator
                   closeOnClick={closeOnClick}
                   disabled={ultrathinkInBodyText && descriptor.id === primarySelectDescriptor?.id}
@@ -487,7 +488,13 @@ const TraitsMenuContent = memo(function TraitsMenuContentImpl({
               onValueChange={(value) => traits.changeBoolean(descriptor.id, value === "on")}
             >
               {(["on", "off"] as const).map((value) => (
-                <MenuRadioItem key={value} value={value} hideIndicator closeOnClick={closeOnClick}>
+                <MenuRadioItem
+                  key={value}
+                  value={value}
+                  data-track="model_traits.pick"
+                  hideIndicator
+                  closeOnClick={closeOnClick}
+                >
                   <span className="flex w-full min-w-0 items-center justify-between gap-3">
                     <span>
                       {value === "on" ? (
@@ -552,6 +559,7 @@ export const TraitsPicker = memo(function TraitsPicker({
               <ComposerControl
                 disabled={disabled}
                 aria-label={triggerLabel}
+                data-track="model_traits.open"
                 size={size}
                 className={cn(
                   isCodexStyle

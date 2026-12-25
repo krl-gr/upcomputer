@@ -192,6 +192,7 @@ function NewThreadRow(
       <SidebarMenu>
         <SidebarEmptyRow
           label={named ? gt`New thread in ${{ project: project.displayName }}` : gt`New thread`}
+          track="sidebar.new_thread"
           onClick={() => {
             if (!project) return withoutProject.start();
             if (isMobile) setOpenMobile(false);

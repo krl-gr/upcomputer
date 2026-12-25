@@ -553,6 +553,177 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
     }),
   );
 
+  it.effect("records first typing once per install, across windows and restarts", () =>
+    Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem;
+      const baseDir = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "t3-telemetry-first-typed-",
+      });
+      const events: Array<DesktopEvent> = [];
+      const typed = (
+        analytics: AnalyticsService.AnalyticsService["Service"],
+        originProps: { readonly surface: string },
+      ) =>
+        AnalyticsService.recordClientEvent(
+          analytics,
+          { event: "app.first_message_typed", ageMs: 0 },
+          originProps,
+          true,
+        );
+      const typedInTwoWindows = (analytics: AnalyticsService.AnalyticsService["Service"]) =>
+        Effect.all(
+          [typed(analytics, { surface: "desktop" }), typed(analytics, { surface: "web" })],
+          { concurrency: "unbounded", discard: true },
+        );
+
+      yield* runDesktopServer(baseDir, events, typedInTwoWindows);
+      yield* runDesktopServer(baseDir, events, typedInTwoWindows);
+
+      assert.lengthOf(
+        events.filter((event) => event.event === "app.first_message_typed"),
+        1,
+      );
+    }),
+  );
+
+  it.effect(
+    "sends no typing or failed send while opted out, and keeps first typing for later",
+    () =>
+      Effect.gen(function* () {
+        const fileSystem = yield* FileSystem.FileSystem;
+        const baseDir = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "t3-telemetry-typed-opt-out-",
+        });
+        const events: Array<DesktopEvent> = [];
+        const report = (analytics: AnalyticsService.AnalyticsService["Service"]) =>
+          Effect.forEach(
+            [
+              { event: "app.first_message_typed", ageMs: 0 },
+              { event: "composer.send_failed", reason: "no_agent", ageMs: 0 },
+            ] as const,
+            (event) => AnalyticsService.recordClientEvent(analytics, event, {}, true),
+            { discard: true },
+          );
+        const names = () =>
+          events.map((event) => event.event).filter((name) => /typed|send_failed/.test(name));
+
+        yield* runDesktopServer(baseDir, events, (analytics) =>
+          analytics.setUserEnabled(false).pipe(
+            Effect.orDie,
+            Effect.andThen(() => report(analytics)),
+          ),
+        );
+        assert.deepEqual(names(), []);
+
+        yield* runDesktopServer(baseDir, events, (analytics) =>
+          analytics.setUserEnabled(true).pipe(Effect.orDie, Effect.asVoid),
+        );
+        yield* runDesktopServer(baseDir, events, report);
+        assert.deepEqual(names(), ["app.first_message_typed", "composer.send_failed"]);
+      }),
+  );
+
+  it.effect("drops what a client held from before the last opt-in or this start", () =>
+    Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem;
+      const baseDir = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "t3-telemetry-held-events-",
+      });
+      const events: Array<DesktopEvent> = [];
+      const report = (analytics: AnalyticsService.AnalyticsService["Service"], ageMs: number) =>
+        Effect.forEach(
+          [
+            { event: "app.first_message_typed", ageMs },
+            { event: "composer.send_failed", reason: "not_connected", ageMs },
+          ] as const,
+          (event) => AnalyticsService.recordClientEvent(analytics, event, {}, true),
+          { discard: true },
+        );
+      yield* runDesktopServer(baseDir, events, (analytics) =>
+        Effect.gen(function* () {
+          yield* TestClock.adjust("1 minute");
+          // Held since before this server started, when it could have been opted out.
+          yield* report(analytics, 61_000);
+          yield* analytics.setUserEnabled(false);
+          yield* TestClock.adjust("1 minute");
+          // Another window opts back in; this one reconnects ten seconds later.
+          yield* analytics.setUserEnabled(true);
+          yield* TestClock.adjust("10 seconds");
+          yield* report(analytics, 10_001);
+          yield* analytics.record("test.boundary");
+          yield* report(analytics, 9_999);
+        }).pipe(Effect.orDie),
+      );
+      const held = events.filter((event) => /typed|send_failed|boundary/.test(event.event));
+      assert.deepEqual(
+        held.map((event) => event.event),
+        ["test.boundary", "app.first_message_typed", "composer.send_failed"],
+      );
+      assert.notProperty(held[2]!.properties, "ageMs");
+    }),
+  );
+
+  it.effect("dates a held event when it happened, also after the clock was set back", () =>
+    Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem;
+      const baseDir = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "t3-telemetry-held-dates-",
+      });
+      const events: Array<DesktopEvent> = [];
+      yield* TestClock.setTime(Date.UTC(2026, 0, 1, 12));
+      yield* runDesktopServer(baseDir, events, (analytics) =>
+        Effect.gen(function* () {
+          yield* TestClock.adjust("1 minute");
+          yield* TestClock.setTime(Date.UTC(2026, 0, 1, 11));
+          for (const event of [
+            { event: "app.first_message_typed", ageMs: 20_000 },
+            { event: "composer.send_failed", reason: "not_connected", ageMs: 5_000 },
+          ] as const) {
+            yield* AnalyticsService.recordClientEvent(analytics, event, {}, true);
+          }
+        }),
+      );
+      assert.deepEqual(
+        events
+          .filter((event) => /typed|send_failed/.test(event.event))
+          .map((event) => [event.event, event.timestamp]),
+        [
+          ["app.first_message_typed", "2026-01-01T10:59:40.000Z"],
+          ["composer.send_failed", "2026-01-01T10:59:55.000Z"],
+        ],
+      );
+    }),
+  );
+
+  it.effect("a visitor who may not send messages does not use up the first typing", () =>
+    Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem;
+      const baseDir = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "t3-telemetry-read-only-",
+      });
+      const events: Array<DesktopEvent> = [];
+      yield* runDesktopServer(baseDir, events, (analytics) =>
+        Effect.gen(function* () {
+          const typed = { event: "app.first_message_typed", ageMs: 0 } as const;
+          const failed = {
+            event: "composer.send_failed",
+            reason: "not_allowed",
+            ageMs: 0,
+          } as const;
+          yield* AnalyticsService.recordClientEvent(analytics, typed, { surface: "web" }, false);
+          yield* AnalyticsService.recordClientEvent(analytics, failed, { surface: "web" }, false);
+          yield* AnalyticsService.recordClientEvent(analytics, typed, { surface: "desktop" }, true);
+        }),
+      );
+      assert.deepEqual(
+        events
+          .filter((event) => /typed|send_failed/.test(event.event))
+          .map((event) => [event.event, event.properties.surface]),
+        [["app.first_message_typed", "desktop"]],
+      );
+    }),
+  );
+
   it.effect("tells an app launch from a backend restart and tags the desktop build", () =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;

@@ -20,7 +20,9 @@ many of your own MCP servers failed, without their names or addresses. During se
 include which welcome steps you reached, which agent you tried to install or sign in to, and
 whether each agent CLI is installed (with its version) and signed in. In the app they include
 which sections you open (such as Tasks, Workers, or Settings), how long a window stays connected,
-which buttons you click, when you first create a task, worker, automation, or scheduled task, and
+which buttons you click, when you first type in a chat's message box (never what you type), when
+a message could not be sent, with a reason from a fixed list (such as no agent, signed out, or no
+connection), when you first create a task, worker, automation, or scheduled task, and
 when an agent first answers. Turn events also say how long the agent took to start answering. A
 button is reported by a fixed name from the app's code, never by its text. Every event also says
 what kind of build sent it (such as a release or a test build) and carries a random ID that is
@@ -55,6 +57,11 @@ Turn off **Share usage data** in **Settings > About**. Product events, error rep
 relay traces stop at once, events waiting to be sent are dropped, and nothing announces the
 change. The choice is kept across restarts and updates. Turning it back on resumes with the same
 installation identifier.
+
+Each server has its own switch. If you also use chats on other servers, turning off the switch on
+your own server (the one your app or page belongs to) also stops two events for those chats: when
+you first type in a message box and when a message could not be sent. Other product events follow
+the switch of the server that sends them.
 
 You can also set `UPCOMPUTER_TELEMETRY_ENABLED=false` (or `T3CODE_TELEMETRY_ENABLED=false`) or
 `DO_NOT_TRACK=1` in the server's environment before starting it. `DO_NOT_TRACK=1` wins over a

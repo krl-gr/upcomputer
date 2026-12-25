@@ -500,6 +500,7 @@ function BotForm({
                     variant="ghost-muted"
                     className="absolute top-3 right-3"
                     aria-label={gt`Randomize appearance`}
+                    data-track="bots.randomize_appearance"
                     disabled={!editable}
                     onClick={() => setAppearance(randomBotAppearance())}
                   >
@@ -602,7 +603,11 @@ function BotForm({
                   if (value) setRuntimeMode(value);
                 }}
               >
-                <SelectTrigger size="sm" aria-label={gt`Permissions`}>
+                <SelectTrigger
+                  size="sm"
+                  aria-label={gt`Permissions`}
+                  data-track="bots.runtime_mode"
+                >
                   <PermissionIcon className="size-3.5 shrink-0 text-muted-foreground" />
                   <SelectValue>{m(runtimeModeConfig[runtimeMode].label)}</SelectValue>
                 </SelectTrigger>
@@ -643,7 +648,11 @@ function BotForm({
                   if (next && next !== selectedProjectOption) setProjectId(next.id);
                 }}
               >
-                <SelectTrigger aria-label={gt`Project`} className="min-w-48">
+                <SelectTrigger
+                  aria-label={gt`Project`}
+                  data-track="bots.project"
+                  className="min-w-48"
+                >
                   <SelectValue>
                     {selectedProject ? (
                       <ProjectLabel project={selectedProject} />
@@ -838,6 +847,7 @@ function CharacterPreview({
 /** A picture option, styled like the project icon picker's tiles. */
 function Tile({
   label,
+  track,
   selected,
   disabled,
   round = false,
@@ -845,6 +855,7 @@ function Tile({
   children,
 }: {
   readonly label: string;
+  readonly track: string;
   readonly selected: boolean;
   readonly disabled: boolean;
   readonly round?: boolean;
@@ -858,6 +869,7 @@ function Tile({
           <button
             type="button"
             aria-label={label}
+            data-track={track}
             aria-pressed={selected}
             disabled={disabled}
             className={cn(
@@ -895,6 +907,7 @@ function AppearancePicker({
             <Tile
               key={shape.id}
               label={m(shape.label)}
+              track="bots.shape"
               selected={appearance.shape === shape.id}
               disabled={disabled}
               onSelect={() => onAppearanceChange({ ...appearance, shape: shape.id })}
@@ -915,6 +928,7 @@ function AppearancePicker({
             <Tile
               key={color.id}
               label={m(color.label)}
+              track="bots.color"
               round
               selected={appearance.color === color.id}
               disabled={disabled}
@@ -935,6 +949,7 @@ function AppearancePicker({
             <Tile
               key={accessory.id}
               label={m(accessory.label)}
+              track="bots.accessory"
               selected={appearance.accessory === accessory.id}
               disabled={disabled}
               onSelect={() => onAppearanceChange({ ...appearance, accessory: accessory.id })}

@@ -4540,19 +4540,21 @@ const layerWsRpc = (
               const where = originProps.surface === "mobile" ? "mobile" : "web";
               return errorTelemetry.reportError(where, report, originProps).pipe(Effect.as({}));
             }
-            const { event, ...properties } = input;
-            return analytics
-              .record(event, { ...originProps, ...properties })
-              .pipe(
-                Effect.andThen(
-                  input.event === "app.view.opened"
-                    ? Ref.update(viewsOpened, (views) =>
-                        views.includes(input.view) ? views : [...views, input.view],
-                      )
-                    : Effect.void,
-                ),
-                Effect.as({}),
-              );
+            return AnalyticsService.recordClientEvent(
+              analytics,
+              input,
+              originProps,
+              currentSession.scopes.includes(AuthOrchestrationOperateScope),
+            ).pipe(
+              Effect.andThen(
+                input.event === "app.view.opened"
+                  ? Ref.update(viewsOpened, (views) =>
+                      views.includes(input.view) ? views : [...views, input.view],
+                    )
+                  : Effect.void,
+              ),
+              Effect.as({}),
+            );
           },
           [WS_METHODS.serverGetTelemetryInternalDevice]: (_input) =>
             analytics.internalDevice.pipe(Effect.map((enabled) => ({ enabled }))),

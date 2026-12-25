@@ -24,6 +24,8 @@ import * as Atom from "effect/reactivity/Atom";
 import { isConnectedWithConfig } from "../components/settings/scopedSettings";
 import { environmentCatalog } from "../connection/catalog";
 import { connectionAtomRuntime } from "../connection/runtime";
+import { isHostedStaticApp } from "../hostedPairing";
+import { isLocalEnvironmentDisabled } from "../localEnvironment";
 import { withoutHiddenProductKeybindings } from "../product/productFlags";
 import { pullRequestsOptInAtom } from "../pullRequestsSetting/pullRequestsOptIn";
 import { environmentAtomList } from "./environmentAtomList";
@@ -98,10 +100,11 @@ const primaryRelayTracingSessionAtom = Atom.make((get) => {
     get.self<{
       readonly initial: ServerConfig | null;
       readonly staleLive: ServerConfig["observability"] | null;
-      readonly allowed: boolean | null;
+      /** What the server last said. All of them must allow; null while it has said nothing. */
+      readonly reports: ReadonlyArray<ServerConfig["observability"]> | null;
     }>(),
   );
-  if (initial === null) return { initial, staleLive: live, allowed: null };
+  if (initial === null) return { initial, staleLive: live, reports: null };
   // A new session starts from its own config. The live config it finds can be the last value of
   // the session before, so it counts only after it changes.
   if (previous?.initial !== initial) {
@@ -109,17 +112,33 @@ const primaryRelayTracingSessionAtom = Atom.make((get) => {
       initial,
       staleLive: live,
       // A live Off counts at once, also when it may be the last value of the session before.
-      allowed:
-        initial.observability.relayTracingAllowed !== false && live?.relayTracingAllowed !== false,
+      reports: live === null ? [initial.observability] : [initial.observability, live],
     };
   }
   if (live === null || live === previous.staleLive) return previous;
-  return { initial, staleLive: null, allowed: live.relayTracingAllowed !== false };
+  return { initial, staleLive: null, reports: [live] };
 }).pipe(Atom.withLabel("web-primary-relay-tracing-session"));
 
 export const primaryRelayTracingAllowedAtom = Atom.make(
-  (get): boolean | null => get(primaryRelayTracingSessionAtom).allowed,
+  (get): boolean | null =>
+    get(primaryRelayTracingSessionAtom).reports?.every(
+      (report) => report.relayTracingAllowed !== false,
+    ) ?? null,
 ).pipe(Atom.withLabel("web-primary-relay-tracing-allowed"));
+
+/**
+ * Whether this person's own server shares usage data. Null until it has answered in this session.
+ * A hosted page and a desktop with its local environment off have no server of their own to ask.
+ */
+export const primaryUsageDataAllowedAtom = Atom.make((get): boolean | null => {
+  if (get(primaryEnvironmentIdAtom) === null) {
+    return isHostedStaticApp() || isLocalEnvironmentDisabled() ? true : null;
+  }
+  const statuses = get(primaryRelayTracingSessionAtom).reports?.map((report) => report.telemetry);
+  if (statuses?.some((status) => status?.effectiveTier === "off")) return false;
+  // Paused: the login shell may still hold an opt-out.
+  return statuses?.every((status) => status !== undefined && status.paused !== true) ? true : null;
+}).pipe(Atom.withLabel("web-primary-usage-data-allowed"));
 
 export const primaryServerConfigEventAtom = Atom.make(
   (get): ServerConfigStreamEvent | null => get(primaryServerStateAtom).latestEvent,

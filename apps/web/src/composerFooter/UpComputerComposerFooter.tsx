@@ -74,6 +74,7 @@ function AttachControl(props: { open: () => void }) {
           <button
             type="button"
             data-composer-footer-attach=""
+            data-track="composer.attach"
             aria-label={gt`Attach files`}
             className={COMPOSER_CONTROL_ICON_TRIGGER_CLASS}
             onPointerDown={(event) => event.preventDefault()}

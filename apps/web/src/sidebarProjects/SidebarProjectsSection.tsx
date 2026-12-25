@@ -326,7 +326,11 @@ export function SidebarProjectsSection(props: {
               ) : null}
               {/* "No project" alone is still an empty list of projects. */}
               {listedGroups.every(isScratchGroup) ? (
-                <SidebarEmptyRow label={gt`New project`} onClick={onAddProject} />
+                <SidebarEmptyRow
+                  label={gt`New project`}
+                  track="sidebar.add_project"
+                  onClick={onAddProject}
+                />
               ) : null}
             </SidebarMenu>
           </div>
