@@ -1,6 +1,7 @@
 import type { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { msg } from "gt-react-native";
 import { assistantCitationsToPlainText } from "@t3tools/shared/assistantCitations";
+import { artifactLinksToPlainText } from "@t3tools/tasks-contracts/v1";
 import {
   isAttachmentOnlyBootstrapPrompt,
   replaceComposerContextReferences,
@@ -51,7 +52,9 @@ export function resolveThreadQueueRowControls(input: {
       ? ""
       : assistantCitationsToPlainText(
           composerFileLinksToPlainText(
-            replaceComposerContextReferences(input.text, (reference) => reference.label),
+            artifactLinksToPlainText(
+              replaceComposerContextReferences(input.text, (reference) => reference.label),
+            ),
           ),
         ).trim(),
     isEditing,
