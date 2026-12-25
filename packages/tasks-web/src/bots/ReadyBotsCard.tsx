@@ -31,7 +31,7 @@ import { READY_BOTS, READY_BOTS_TICKED, type ReadyBot } from "./readyBots.ts";
 
 const CLOSED_STORAGE_KEY = "upcomputer:ready-bots-closed";
 
-/** Whether the person closed the card. New bot still offers the ready bots in its chat. */
+/** Whether the person closed the card, which this browser remembers. */
 export function useReadyBotsClosed() {
   return useLocalStorage(CLOSED_STORAGE_KEY, false, Schema.Boolean);
 }
@@ -64,7 +64,7 @@ export function ReadyBotsCard({
       void add(READY_BOTS.filter((bot) => ticked.includes(bot.id))).finally(() => setAdding(false));
     },
     onClose: () => {
-      // To the New bot row below, the way back to these bots. Lost focus would go to Search.
+      // To the New bot row below. Lost focus would go to Search.
       tile.current?.nextElementSibling?.querySelector("button")?.focus();
       onClose();
     },
@@ -144,6 +144,7 @@ function ReadyBotsChecklist({
         <button
           type="button"
           aria-label={gt`Close ready bots`}
+          data-track="ready_bots.close"
           className={SIDEBAR_ACTION_BUTTON}
           onClick={onClose}
         >
@@ -201,6 +202,7 @@ function ReadyBotsChecklist({
         <button
           type="button"
           disabled={count === 0 || adding}
+          data-track={`ready_bots.add_${count}`}
           className={cn(ADD_BUTTON, count === 0 ? ADD_BUTTON_OFF : ADD_BUTTON_ON)}
           onClick={onAdd}
         >

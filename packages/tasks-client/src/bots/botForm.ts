@@ -2,6 +2,8 @@ import type { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import {
+  AUTOMATIC_BOT_COLORS,
+  AUTOMATIC_BOT_SHAPES,
   BotAppearance,
   type Bot,
   type BotMemoryMode,
@@ -62,46 +64,13 @@ export function botWriteInput(
 const pick = <T>(values: ReadonlyArray<T>, random: () => number): T =>
   values[Math.min(values.length - 1, Math.floor(random() * values.length))]!;
 
-/** Randomize appearance: any shape, color and accessory. */
+/** Randomize appearance: any accessory, and any shape and color the app may pick. */
 export function randomBotAppearance(random: () => number = Math.random): BotAppearance {
-  const { shape, color, accessory } = BotAppearance.fields;
   return {
-    shape: pick(shape.literals, random),
-    color: pick(color.literals, random),
-    accessory: pick(accessory.literals, random),
+    shape: pick(AUTOMATIC_BOT_SHAPES, random),
+    color: pick(AUTOMATIC_BOT_COLORS, random),
+    accessory: pick(BotAppearance.fields.accessory.literals, random),
   };
-}
-
-/** The values drawn least often in `used`: the unused ones while there are any. */
-function leastUsed<T>(values: ReadonlyArray<T>, used: ReadonlyArray<T>): ReadonlyArray<T> {
-  const counts = values.map((value) => used.filter((other) => other === value).length);
-  const least = Math.min(...counts);
-  return values.filter((_, index) => counts[index] === least);
-}
-
-/**
- * The look a new bot starts with: a shape and a color the bots in `used` have not taken, or the
- * least taken ones once all are, paired as no other bot is where that is possible. Accessories
- * are the person's own choice, so it has none.
- */
-export function newBotAppearance(
-  used: ReadonlyArray<Pick<BotAppearance, "shape" | "color">>,
-  random: () => number = Math.random,
-): BotAppearance {
-  const { shape, color } = BotAppearance.fields;
-  const shapes = leastUsed(
-    shape.literals,
-    used.map((look) => look.shape),
-  );
-  const colors = leastUsed(
-    color.literals,
-    used.map((look) => look.color),
-  );
-  const pairs = shapes.flatMap((shape) => colors.map((color) => ({ shape, color })));
-  const free = pairs.filter(
-    (pair) => !used.some((look) => look.shape === pair.shape && look.color === pair.color),
-  );
-  return { ...pick(free.length > 0 ? free : pairs, random), accessory: "none" };
 }
 
 /**

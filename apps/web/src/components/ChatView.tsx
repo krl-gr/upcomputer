@@ -273,7 +273,6 @@ import {
   threadHandoffSendBlockReason,
   useThreadHandoffBannerItem,
 } from "./chat/ThreadHandoffBanner";
-import { isFeatureDraftThread } from "~/product/draftThreads";
 import { isProductFeatureShown } from "~/product/productFlags";
 import { useIssuesShown } from "~/issuesSetting/issuesShown";
 import { useSubagentsShown } from "~/subagentsSetting/subagentsShown";
@@ -2059,10 +2058,8 @@ export default function ChatView(props: ChatViewProps) {
   const [dockedDraftHeroThreadKey, setDockedDraftHeroThreadKey] = useState<string | null>(null);
   const draftHeroDockRequested =
     activeThreadKey !== null && dockedDraftHeroThreadKey === activeThreadKey;
-  // UpComputer: a new bot's chat opens as an empty chat, not as the new thread page.
-  const isFeatureDraft = isFeatureDraftThread(threadId);
   const isDraftHeroState = resolveDraftHeroState({
-    isLocalDraftThread: isLocalDraftThread && !isFeatureDraft,
+    isLocalDraftThread,
     hasTimelineEntries: draftTimelineEntries.length > 0 || agentSetupOffer !== null,
     isWorking,
     draftHeroDockRequested,
@@ -4609,7 +4606,6 @@ export default function ChatView(props: ChatViewProps) {
                   onFooterGrow={onTimelineFooterGrowStable}
                   hideEmptyPlaceholder={isDraftHeroState || threadDetailLoading}
                   emptyPlaceholderInset={composerReservedHeight}
-                  onSendFirstMessage={sendOfferedTextStable}
                   topFadeEnabled={!hasTimelineTopBanner}
                   {...(threadHistoryControls === undefined
                     ? {}
@@ -4730,7 +4726,6 @@ export default function ChatView(props: ChatViewProps) {
                                 reportedModelSelection={reportedModelSelection}
                                 multipleModelSelections={multipleModelSelections}
                                 supportsMultipleModels={
-                                  !isFeatureDraft &&
                                   serverConfig?.environment.capabilities
                                     .requiredWorktreeBootstrap === true
                                 }

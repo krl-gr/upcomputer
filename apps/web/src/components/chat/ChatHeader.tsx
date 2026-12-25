@@ -48,7 +48,6 @@ import {
 } from "../WorkspaceBreadcrumb";
 import { observeResize } from "~/lib/observeResize";
 import { cn } from "~/lib/utils";
-import { isFeatureDraftThread } from "~/product/draftThreads";
 import { ProductChatHeaderAccessory } from "~/product/ProductSlots";
 import { showsUpComputerComposerContextRow } from "~/composerContextRow/composerContextRowSurface";
 import { ThreadHeaderProjects } from "~/composerContextRow/ThreadHeaderProjects";
@@ -456,7 +455,7 @@ export const ChatHeader = memo(function ChatHeader({
               <WorkspaceBreadcrumbText>{activeThreadTitle}</WorkspaceBreadcrumbText>
             </SharedTooltipTrigger>
           )}
-          {isServerThread || isFeatureDraftThread(activeThreadId) ? (
+          {isServerThread ? (
             <ProductChatHeaderAccessory
               environmentId={activeThreadEnvironmentId}
               threadId={activeThreadId}

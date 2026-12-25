@@ -23,7 +23,6 @@ import {
   type ExperimentalWebThreadRowAccessoryProps,
 } from "../../../apps/web/src/product/WebFeature.ts";
 import { TasksWebRpcGroup } from "@t3tools/tasks-client/rpc";
-import { botIdOfChat } from "@t3tools/tasks-contracts/v1";
 import { RememberedBotChatsHold } from "./bots/rememberedBotChats.ts";
 import { TASK_TAB_FAMILY, taskTabTitles } from "./ui/taskTabTitles.ts";
 
@@ -95,7 +94,7 @@ const LazyBotEmptyChat = lazy(() =>
 /** A bot's chat before its first message. Every other chat keeps the host's empty state. */
 function BotEmptyChatSlot(props: ExperimentalWebEmptyChatProps) {
   return (
-    <Suspense fallback={botIdOfChat(props.threadId) === null ? props.fallback : null}>
+    <Suspense fallback={null}>
       <LazyBotEmptyChat {...props} />
     </Suspense>
   );
@@ -186,15 +185,6 @@ export const TASKS_WEB_FEATURE = defineExperimentalWebFeature({
   threadRowAccessory: ThreadRowRunCounts,
   chatHeaderAccessory: ChatHeaderRunCounts,
   emptyChat: BotEmptyChatSlot,
-  draftThreads: {
-    owns: (threadId) => botIdOfChat(threadId) !== null,
-    // Not in the import's `then`: Vite takes a rejection there for a failed download, and the page
-    // reloads without the message.
-    create: async (draft) => {
-      const { createNewBotForMessage } = await import("./bots/newBot.ts");
-      await createNewBotForMessage(draft);
-    },
-  },
   threadActions: (thread) => botMenu?.botThreadActions(thread) ?? [],
   composerRecipients: (context) => botRecipients?.botComposerRecipients(context) ?? [],
   subscribeComposerRecipients: subscribeBotRecipients,

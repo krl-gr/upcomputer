@@ -103,7 +103,8 @@ import {
   ChevronDownIcon,
   ChevronRightIcon,
 } from "lucide-react";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty";
+import { EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty";
+import { ProductEmptyChat } from "../../product/ProductSlots";
 import { Skeleton } from "../ui/skeleton";
 import { ExpandedImagePreview } from "./ExpandedImagePreview";
 import {
@@ -204,7 +205,6 @@ import { useClientSettings } from "../../hooks/useSettings";
 import { useSubagentsShown } from "../../subagentsSetting/subagentsShown";
 import { useAtomValue } from "@effect/atom-react";
 import { serverEnvironment } from "../../state/server";
-import { ProductEmptyChat } from "../../product/ProductSlots";
 
 function timelineListStateFor(identity: string): {
   readonly identity: string;
@@ -411,8 +411,6 @@ interface MessagesTimelineProps {
   hideEmptyPlaceholder?: boolean;
   /** Composer space to center the empty state against; held steady through collapse. */
   emptyPlaceholderInset: number;
-  /** UpComputer: sends a first message the empty chat offers. */
-  onSendFirstMessage?: (text: string) => void;
   topFadeEnabled?: boolean;
   historyControls?: MessagesTimelineHistoryControls | undefined;
   findExpanded?: boolean;
@@ -534,7 +532,6 @@ const ConversationTimeline = memo(function ConversationTimeline({
   onFooterGrow,
   hideEmptyPlaceholder = false,
   emptyPlaceholderInset,
-  onSendFirstMessage,
   topFadeEnabled = false,
   historyControls,
 }: MessagesTimelineProps) {
@@ -1948,22 +1945,19 @@ const ConversationTimeline = memo(function ConversationTimeline({
             </div>
           )}
           {hideEmptyPlaceholder ? null : (
-            // UpComputer: a feature's own chat, such as a bot's, introduces itself instead.
-            <ProductEmptyChat threadRef={citationThreadRef} onSend={onSendFirstMessage}>
-              <Empty size="compact">
-                <EmptyMedia variant="icon">
-                  <MessageSquareIcon />
-                </EmptyMedia>
-                <EmptyHeader>
-                  <EmptyTitle>
-                    <T>No messages yet</T>
-                  </EmptyTitle>
-                  <EmptyDescription>
-                    <T>Send a message to start the conversation.</T>
-                  </EmptyDescription>
-                </EmptyHeader>
-                <FirstRunTelemetryNotice environmentId={activeThreadEnvironmentId} />
-              </Empty>
+            <ProductEmptyChat threadRef={citationThreadRef}>
+              <EmptyMedia variant="icon">
+                <MessageSquareIcon />
+              </EmptyMedia>
+              <EmptyHeader>
+                <EmptyTitle>
+                  <T>No messages yet</T>
+                </EmptyTitle>
+                <EmptyDescription>
+                  <T>Send a message to start the conversation.</T>
+                </EmptyDescription>
+              </EmptyHeader>
+              <FirstRunTelemetryNotice environmentId={activeThreadEnvironmentId} />
             </ProductEmptyChat>
           )}
         </div>

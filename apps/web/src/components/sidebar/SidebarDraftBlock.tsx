@@ -41,7 +41,6 @@ import {
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { resolveSidebarRowLines, type SidebarRowLayout } from "./sidebarRowLayout";
 import { SidebarCompactDraftRow } from "../../sidebarThreadRow/SidebarCompactDraftRow";
-import { isFeatureDraftThread } from "../../product/draftThreads";
 import { useSidebarThreadRowSurface } from "../../sidebarThreadRow/threadListSetting";
 
 /**
@@ -333,11 +332,7 @@ export function useSidebarDrafts(
     useShallow((store) => {
       const listed: [string, DraftSessionState][] = [];
       for (const [draftKey, session] of Object.entries(store.draftThreadsByThreadKey)) {
-        if (
-          session.promotedTo != null ||
-          excludedEnvironmentIds?.has(session.environmentId) ||
-          isFeatureDraftThread(session.threadId)
-        )
+        if (session.promotedTo != null || excludedEnvironmentIds?.has(session.environmentId))
           continue;
         if (
           scopedProjectKeys !== null &&

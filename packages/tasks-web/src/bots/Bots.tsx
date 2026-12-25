@@ -78,7 +78,6 @@ import {
   sidebarListRowTitleClassName,
 } from "../../../../apps/web/src/sidebarThreadRow/sidebarListRow.tsx";
 import { cn } from "../../../../apps/web/src/lib/utils.ts";
-import { discardComposerDraft } from "../../../../apps/web/src/lib/discardComposerDraft.ts";
 import { toastManager } from "../../../../apps/web/src/components/ui/toast.tsx";
 import { errorToastDescription } from "../../../../apps/web/src/components/errors/ErrorDetails.tsx";
 import { useEnvironmentScope } from "../../../../apps/web/src/state/session.ts";
@@ -125,9 +124,6 @@ import {
   type BotSectionList,
 } from "./botData.tsx";
 import { useCanAddReadyBots } from "./addReadyBots.ts";
-import { useIsNewBotChat, useNewBots, useOpenNewBot } from "./newBot.ts";
-import { shownNewBots } from "./newBotRows.ts";
-import { NewBotRow } from "./NewBotRow.tsx";
 import { ReadyBotsCard, useReadyBotsClosed } from "./ReadyBotsCard.tsx";
 import { BOT_CHATS_STORAGE_KEY, BotChats } from "./rememberedBotChats.ts";
 
@@ -204,18 +200,9 @@ function useIsBotActive() {
         : null;
     },
   });
-  return (
-    environmentId: EnvironmentId,
-    bot: {
-      readonly id: string;
-      readonly threadId: ThreadId;
-      readonly draftId?: string | undefined;
-    },
-  ) =>
-    pageBot === `${environmentId}\t${bot.id}` ||
-    (params.threadId === bot.threadId && params.environmentId === environmentId) ||
-    // A new bot's chat keeps its draft address until its first message is saved.
-    (bot.draftId !== undefined && params.draftId === bot.draftId);
+  return (environmentId: EnvironmentId, bot: Bot) =>
+    pageBot === `${environmentId}\t${bot.agent.id}` ||
+    (params.threadId === bot.threadId && params.environmentId === environmentId);
 }
 
 function openBotChat(
@@ -356,14 +343,6 @@ export function BotsSection({ lists }: { readonly lists: ReadonlyArray<BotSectio
   const gt = useGT();
   const [order, setOrder] = useBotOrder();
   const shown = orderBots(useShownBots(lists), order);
-  const isActive = useIsBotActive();
-  const newBots = useNewBots();
-  const shownNew = shownNewBots({
-    newBots,
-    lists,
-    scope: useSidebarProjectScope(),
-    isOpen: (bot) => isActive(bot.environmentId, { ...bot, id: bot.botId }),
-  });
   const sensors = useSensors(useSensor(PointerSensor, DRAG_SENSOR_OPTIONS));
   const handleDragEnd = (event: DragEndEvent) => {
     if (event.over === null) return;
@@ -380,23 +359,21 @@ export function BotsSection({ lists }: { readonly lists: ReadonlyArray<BotSectio
   const createOn = lists[0]!.environmentId;
   const canWrite = useExperimentalFeatureRpcPermission(createOn, BOTS_RPC_METHODS.save);
   const navigate = useNavigate();
-  const openNewBot = useOpenNewBot(createOn, lists);
+  const isActive = useIsBotActive();
   const readyBots = useOffersReadyBots(lists, createOn);
   const [open, setOpen] = useLocalStorage(BOTS_OPEN_STORAGE_KEY, true, Schema.Boolean);
   const botArchive = useBotArchive();
   // Each bot's chat belongs here, so Threads leaves it out, even while the Projects filter
   // hides its bot or the bot is archived; a removed bot's chat returns there with the next list.
-  // A new bot's chat counts from the start: it reaches the client before the list names its bot.
-  const chatKeys = [
-    ...lists.flatMap(({ environmentId, bots }) =>
+  const chatKeys = lists
+    .flatMap(({ environmentId, bots }) =>
       bots.map((bot) => scopedThreadKey(scopeThreadRef(environmentId, bot.threadId))),
-    ),
-    ...newBots.map((bot) => scopedThreadKey(scopeThreadRef(bot.environmentId, bot.threadId))),
-  ].join("\n");
+    )
+    .join("\n");
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- holds the claims registry entry while mounted
   useEffect(() => claimSidebarThreads("bots", chatKeys ? chatKeys.split("\n") : []), [chatKeys]);
   const create = () => {
-    if (canWrite) void openNewBot();
+    if (canWrite) void navigate(botPage(createOn));
   };
   return (
     <Collapsible open={open}>
@@ -434,11 +411,7 @@ export function BotsSection({ lists }: { readonly lists: ReadonlyArray<BotSectio
                     <BotRow
                       environmentId={environmentId}
                       bot={bot}
-                      active={isActive(environmentId, {
-                        id: bot.agent.id,
-                        threadId: bot.threadId,
-                        draftId: newBots.find((item) => item.botId === bot.agent.id)?.draftId,
-                      })}
+                      active={isActive(environmentId, bot)}
                       onOpen={() => openBotChat(navigate, environmentId, bot)}
                       onSettings={() => {
                         void navigate(botPage(environmentId, { bot: bot.agent.id }));
@@ -449,24 +422,8 @@ export function BotsSection({ lists }: { readonly lists: ReadonlyArray<BotSectio
                 ))}
               </SortableContext>
             </DndContext>
-            {shownNew.map((bot) => (
-              <NewBotRow
-                key={bot.draftId}
-                bot={bot}
-                active={isActive(bot.environmentId, { ...bot, id: bot.botId })}
-                onOpen={() => {
-                  void navigate({ to: "/draft/$draftId", params: { draftId: bot.draftId } });
-                }}
-                onSettings={() => {
-                  void navigate(botPage(bot.environmentId, { bot: bot.botId }));
-                }}
-                onDiscard={() => discardComposerDraft(bot.draftId)}
-              />
-            ))}
             {/* The section always shows; the Projects filter only picks its rows. */}
-            {shown.length + shownNew.length > 0 ? null : lists.some(
-                (list) => activeBots(list.bots).length > 0,
-              ) ? (
+            {shown.length > 0 ? null : lists.some((list) => activeBots(list.bots).length > 0) ? (
               <li className="px-3 py-1 text-xs text-sidebar-muted-foreground [[data-sidebar-compact=true]_&]:hidden">
                 {gt`No bots in this project`}
               </li>
@@ -753,8 +710,7 @@ export function BotHeader({
 }) {
   const { bots, loaded, enabled } = useBots(environmentId);
   const bot = enabled && loaded ? bots.find((item) => item.threadId === threadId) : undefined;
-  const isNewBotChat = useIsNewBotChat(environmentId, threadId);
-  const isBotChat = bot !== undefined || isNewBotChat;
+  const isBotChat = bot !== undefined;
   useArchivedBotChatNotice(environmentId, bot);
   const chatKey = isBotChat ? scopedThreadKey(scopeThreadRef(environmentId, threadId)) : null;
   // A bot chat runs for days: its minimap shows one tick per day.

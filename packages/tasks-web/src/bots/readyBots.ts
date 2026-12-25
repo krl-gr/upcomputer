@@ -1,7 +1,7 @@
 import type { BotAppearance } from "@t3tools/tasks-contracts/v1";
 import { msg } from "gt-react";
 
-/** A bot offered in the empty Bots section and in a new bot's chat, with all of this filled in. */
+/** A bot the empty Bots section offers, with all of this filled in. */
 export interface ReadyBot {
   readonly id: string;
   /** This and the line are `msg` copy: show them through `m()`. */
