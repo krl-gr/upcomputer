@@ -62,6 +62,8 @@ export type ComposerEditorProps = NativeComposerEditorProps & {
   readonly acceptPendingContextPaste?: boolean;
   readonly onContextPasteStart?: () => (success: boolean) => void;
   readonly draftKey?: string | null;
+  /** The chat this composer writes to, where an artifact opens; null for a chat that does not exist yet. */
+  readonly chatKey?: string | null;
   readonly hidden?: boolean;
   readonly environmentId?: EnvironmentId;
   readonly onOpenMention?: (path: string) => void;
@@ -74,6 +76,7 @@ export function ComposerEditor({
   acceptPendingContextPaste,
   onContextPasteStart,
   draftKey,
+  chatKey = null,
   hidden,
   environmentId,
   onOpenMention,
@@ -219,7 +222,7 @@ export function ComposerEditor({
         })
       : "";
   const openThreadLink = useOpenThreadLink(environmentId ?? null);
-  const openArtifact = useOpenArtifact(draftKey ?? null);
+  const openArtifact = useOpenArtifact(chatKey);
   const selectedReference = selected
     ? collectComposerContextReferences(selected.source)[0]
     : undefined;
