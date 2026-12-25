@@ -9,19 +9,16 @@ helper" or "Research assistant", and say in the instructions what the job covers
 
 ## Create a bot
 
-- From scratch: click **+** next to **Bots** in the sidebar and write your first message, which
-  creates the bot. If you leave without writing, nothing is added. To name the bot or change its
-  look, open [its page](#change-a-bot), before or after that message.
-- From ready bots: while you have no bots, the **Bots** section lists ready ones, such as Developer
-  or Personal assistant. Tick the ones you want and add them together. Each has a name, a look and
-  instructions, uses your default model, and starts by asking what it needs to know when you first
-  open its chat. A new bot's chat offers the same bots, one click each. Everything about them can be
-  changed later.
+- From scratch: click **+** next to **Bots** in the sidebar. Set it up on the **New bot** page and
+  click **Create bot**. Its chat opens.
+- From ready bots: while you have no bots, the **Bots** section offers ready ones, such as Developer
+  or Personal assistant. Tick the ones you want and add them together. They use your default model.
+  The first one's chat opens and it asks what it needs to know; each of the others does so when you
+  first open its chat. You can change everything about them later.
 - From an existing chat: right-click the chat in the sidebar, or click its title in the chat
   header, and choose **Turn into bot**. The chat keeps its history, model and permissions. A chat
   that is still running, archived, or a worker's run can't become a bot.
-- On your phone: tap **+** next to **Bots** in the **Chats** tab, set the bot up and tap
-  **Create bot**.
+- On your phone: tap **+** next to **Bots** in the **Chats** tab.
 - By asking: tell a bot or any chat to create a bot, such as "make me a release helper bot".
   The agent creates it with the same settings, and can also change bots when you ask.
 
