@@ -5,7 +5,10 @@ import { ContentUnderBarsContext } from "../../features/bots/chat/contentUnderBa
 import { useAdaptiveWorkspaceLayout } from "../../features/layout/adaptive-workspace-context";
 import { KeyboardPaddedBody } from "./KeyboardPaddedBody";
 import { useFlatWorkspaceChrome } from "../../features/layout/workspace/flatWorkspaceChrome";
-import { useFlatScreenChrome } from "../../features/layout/workspace/flatScreenChrome";
+import {
+  useFlatScreenChrome,
+  useFlatSheetChrome,
+} from "../../features/layout/workspace/flatScreenChrome";
 
 const SURFACE_CLASS_NAMES = {
   sheet: "bg-sheet-solid",
@@ -35,17 +38,23 @@ export function ScreenContent({
   readonly onLayout?: (event: LayoutChangeEvent) => void;
 }) {
   const { layout } = useAdaptiveWorkspaceLayout();
-  // Up.computer: under a phone bot chat's floating controls, and on a phone's main tabs, the body
-  // runs full bleed, as on iOS. So do Settings' pages there.
+  // Up.computer: the body runs full bleed on every phone page, as on iOS, and in every Android
+  // sheet. Under floating controls it takes no keyboard padding.
   const underBars = use(ContentUnderBarsContext) !== null;
   const flatTab = useFlatWorkspaceChrome();
   const flatPage = useFlatScreenChrome();
+  const inSheet = useFlatSheetChrome();
   const fullBleed = flatTab || flatPage || underBars;
+  const padsKeyboard = avoidsKeyboard && (inSheet || !(flatTab || underBars));
   if (Platform.OS === "android" && fullBleed) {
     const size = fitToContents ? "shrink" : "flex-1";
     return (
       <View className={`${size} ${SURFACE_CLASS_NAMES[surface]}`} onLayout={onLayout}>
-        {children}
+        {padsKeyboard && !fitToContents ? (
+          <KeyboardPaddedBody>{children}</KeyboardPaddedBody>
+        ) : (
+          children
+        )}
       </View>
     );
   }

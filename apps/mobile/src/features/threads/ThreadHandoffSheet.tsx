@@ -163,7 +163,7 @@ export function ThreadHandoffSheet({ route }: StaticScreenProps<HandoffTarget>) 
   }
 
   return (
-    <View collapsable={false} className="flex-1 bg-header">
+    <View collapsable={false} className="flex-1 bg-sheet">
       <NativeStackScreenOptions options={{ sheetCornerRadius: 28 }} />
       <AppBar sheet title={m(TITLE)} hideBottomBorder onBack={close} />
       <ScreenContent>{content}</ScreenContent>

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { AppBarConfirm } from "./AppBar.types";
+import type { AppBarConfirm, AppBarMenu } from "./AppBar.types";
 
 /** A page pushed over a sheet's content, with its own title and a back button. */
 export interface SheetPage {
@@ -30,6 +30,10 @@ export interface SheetProps {
   readonly onCloseRequest?: (() => void) | undefined;
   /** The trailing action of a form, such as Save. The close button then leads and cancels. */
   readonly confirm?: AppBarConfirm;
+  /** The header's last button, for a sheet without `confirm`. The close button then leads. */
+  readonly menu?: AppBarMenu;
+  /** Android closes it with an X, as sheets with a route of their own do, not a back arrow. */
+  readonly closeIcon?: "xmark";
   /** Opens at full height, for a long form. */
   readonly fullHeight?: boolean;
   /** From the first pushed to the one on top. */

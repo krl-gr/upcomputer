@@ -32,7 +32,8 @@ export function materialYouPaletteToMobileThemeVariables(
 
   return {
     ...base,
-    "--color-screen": palette.surface,
+    // The sheet's shade, so a phone page and the bar over it are one color.
+    "--color-screen": palette.surfaceContainerLow,
     "--color-sheet": withAlpha(palette.surfaceContainerLow, 0.98),
     "--color-sheet-solid": palette.surfaceContainerLow,
     "--color-card": palette.surfaceContainer,

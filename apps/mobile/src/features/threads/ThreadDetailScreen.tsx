@@ -164,7 +164,7 @@ import type { StatusTone } from "../../components/StatusPill";
 import { getComposerDraftSnapshot, setFreshSessionPending } from "../../state/use-composer-drafts";
 import type { AttachPreviewFile } from "../../lib/mediaActionsSource";
 import type { ComposerMediaSource } from "../../lib/composerImages";
-import { usePublishChatQuotes } from "./chatQuotes";
+import { useFocusComposerWhenShown, usePublishChatQuotes } from "./chatQuotes";
 import { draggedItemSource, type DraggedItem } from "../bots/chat/draggedItem";
 import { insertDraftReference, useInsertDraftQuote } from "./useInsertDraftQuote";
 import { RenderErrorBoundary, RenderFailureView } from "../../components/RenderErrorBoundary";
@@ -1731,7 +1731,10 @@ function ThreadDetailBody(
   const addDraggedItem = useStableCallback((item: DraggedItem) => {
     const source = draggedItemSource(item);
     if (!canCiteAssistantText || props.composerDraftKey === null || source === null) return;
-    if (insertDraftReference(props.composerDraftKey, source)) return;
+    if (insertDraftReference(props.composerDraftKey, source)) {
+      composerEditorRef.current?.focus();
+      return;
+    }
     Dialog.alert(
       gt`Message is too long`,
       gt`Shorten the draft, then add ${{ title: item.title }} again.`,
@@ -1742,6 +1745,9 @@ function ThreadDetailBody(
     canCiteAssistantText
       ? { add: insertCitation, focus: () => composerEditorRef.current?.focus() }
       : null,
+  );
+  useFocusComposerWhenShown(canCiteAssistantText ? props.composerDraftKey : null, () =>
+    composerEditorRef.current?.focus(),
   );
 
   const handleUseArtifactTemplate = useStableCallback((template: CodexArtifactTemplate) => {

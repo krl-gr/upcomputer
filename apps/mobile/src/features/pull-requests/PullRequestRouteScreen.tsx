@@ -97,6 +97,7 @@ import { AppBar, type AppBarMenu } from "../../components/ui/AppBar";
 import { useContentTopInset } from "../../components/ui/useBarInset";
 import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
 import { useAdaptiveWorkspaceLayout } from "../layout/AdaptiveWorkspaceLayout";
+import { useFlatScreenChrome } from "../layout/workspace/flatScreenChrome";
 import { useAndroidWorkspaceBack } from "../layout/workspace/useAndroidWorkspaceNavigation";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { SegmentedControl } from "../../components/ui/SegmentedControl";
@@ -1261,6 +1262,7 @@ function PullRequestFileRouteContent({ route }: PullRequestFileRouteProps) {
   const messages = useMessages();
   const insets = useSafeAreaInsets();
   const contentTopInset = useContentTopInset();
+  const flat = useFlatScreenChrome();
   const [toolbarHeight, setToolbarHeight] = usePullRequestToolbarHeight(insets.bottom);
   const commit = route.params.commit;
   const detail = useEnvironmentQuery(composerPullRequests.detail(requestTarget(route.params)));
@@ -1612,7 +1614,7 @@ function PullRequestFileRouteContent({ route }: PullRequestFileRouteProps) {
     ],
   };
   return (
-    <View className="flex-1 android:bg-header ios:bg-screen">
+    <View className={flat ? "flex-1 bg-sheet-solid" : "flex-1 android:bg-header ios:bg-screen"}>
       <AppBar
         title={title}
         subtitle={`${commit ? commit.slice(0, 7) : `#${route.params.number}`} · ${gt`${plural(

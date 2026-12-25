@@ -1,5 +1,5 @@
 import { useRoute } from "@react-navigation/native";
-import type { ReactNode } from "react";
+import { use, type ReactNode } from "react";
 import { Platform, View } from "react-native";
 
 import type { AppBarProps } from "../../../components/ui/AppBar.types";
@@ -11,7 +11,10 @@ import { useCompactWorkspaceTabs } from "../../layout/workspace/useSystemWorkspa
 import { useSelectWorkspaceTab } from "../../layout/workspace/useSelectWorkspaceTab";
 import { MORE_TAB } from "../../layout/workspace/moreTab";
 import { useSettingsPageBack } from "../useSettingsPageBack";
-import { FlatSettingsChrome, useFlatScreenChrome } from "../../layout/workspace/flatScreenChrome";
+import {
+  FlatScreenChromeContext,
+  FlatSettingsChrome,
+} from "../../layout/workspace/flatScreenChrome";
 import { useFlatWorkspaceChrome } from "../../layout/workspace/flatWorkspaceChrome";
 import { FloatingTopBar } from "../../layout/workspace/FloatingTopBar";
 import {
@@ -67,7 +70,7 @@ function SettingsScreenView(
   const surfaceClassName = workspaceRoot || cover ? "bg-screen" : "bg-sheet";
   // A main tab's page, such as Limits, shows its title in the tab's bar, which floats already.
   const inWorkspaceBar = useFlatWorkspaceChrome();
-  const floatingBar = useFlatScreenChrome() && !inWorkspaceBar;
+  const floatingBar = use(FlatScreenChromeContext) && !inWorkspaceBar;
 
   return (
     <View collapsable={false} className={`flex-1 ${surfaceClassName}`}>

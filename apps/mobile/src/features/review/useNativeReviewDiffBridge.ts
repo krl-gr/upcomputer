@@ -7,6 +7,7 @@ import { useAppearancePreferences } from "../settings/appearance/AppearancePrefe
 import { useNativeReviewDiffHighlighting } from "./useNativeReviewDiffHighlighting";
 import { buildNativeReviewTokensResetKey } from "./reviewDiffBridgeKeys";
 import { useUniwindTheme } from "../../lib/useUniwindTheme";
+import { useCodePageTheme } from "../layout/workspace/flatScreenChrome";
 
 export function useNativeReviewDiffBridge(input: {
   readonly threadKey: string | null;
@@ -30,7 +31,7 @@ export function useNativeReviewDiffBridge(input: {
   } = input;
   const { nativeReviewDiffStyle } = useAppearanceCodeSurface();
   const { themeAppearance: scheme, themeId } = useAppearancePreferences();
-  const appTheme = useUniwindTheme();
+  const appTheme = useCodePageTheme(useUniwindTheme());
   const [surfaceGeneration, setSurfaceGeneration] = useState(0);
   const hasMountedContentRef = useRef(false);
   const [collapsedCommentIds, setCollapsedCommentIds] = useState<ReadonlySet<string>>(

@@ -7,13 +7,14 @@ import { AppBar } from "./AppBar";
 import { BottomSheetContext } from "./BottomSheetContext";
 import { RoutedFormSheetContext } from "./RoutedFormSheetContext";
 import { ScreenContent } from "./ScreenContent";
+import { SheetEdge } from "./SheetEdge.android";
 import { SheetOpenContext } from "./SheetOpenContext";
 import { SheetOverPage } from "../../features/layout/workspace/sheetOverPage";
 import type { SheetProps } from "./Sheet.types";
 export type { SheetProps } from "./Sheet.types";
 
 export function Sheet(props: SheetProps) {
-  const containerStyle = useResolveClassNames("bg-header");
+  const containerStyle = useResolveClassNames("bg-sheet-solid");
   const gt = useGT();
   const [kept, setKept] = useState(true);
   const isOpen = kept && props.open !== false;
@@ -42,7 +43,7 @@ export function Sheet(props: SheetProps) {
       <BottomSheetContext value>
         <RoutedFormSheetContext value={false}>
           {/* Android FormSheet does not bound flex children. */}
-          <View collapsable={false} className="absolute inset-0 bg-header">
+          <View collapsable={false} className="absolute inset-0 bg-sheet-solid">
             {page ? (
               <AppBar
                 sheet
@@ -56,9 +57,12 @@ export function Sheet(props: SheetProps) {
                 sheet
                 title={props.title}
                 hideBottomBorder
+                menus={props.menu ? [props.menu] : undefined}
                 {...(confirm
                   ? { confirm, onClose: close, closeAccessibilityLabel: gt`Cancel` }
-                  : { onBack: close })}
+                  : props.closeIcon
+                    ? { onClose: close }
+                    : { onBack: close })}
               />
             )}
             {/* Up.computer: drawn over the window, not under the page's floating bars. */}
@@ -81,6 +85,7 @@ export function Sheet(props: SheetProps) {
                 </SheetOpenContext>
               </ScreenContent>
             </SheetOverPage>
+            <SheetEdge />
             <View
               pointerEvents="none"
               className="absolute top-1 h-1 w-8 self-center rounded-full bg-header-foreground/40"

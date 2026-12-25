@@ -99,6 +99,7 @@ function RawView({
 
 vi.mock("expo", () => ({ requireNativeView: () => RawView }));
 vi.mock("react-native", () => ({
+  Platform: { OS: "ios" },
   StyleSheet: { absoluteFill: {} },
   View: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
 }));

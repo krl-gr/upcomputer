@@ -668,7 +668,9 @@ public final class T3ComposerEditorView: ExpoView, UITextViewDelegate, UITextDro
   private var iconImages: [String: UIImage] = [:]
   private var pendingIconUris = Set<String>()
   private var tokensNeedRebuild = false
-  private var chipsNeedMeasuredWidth = false
+  // The widest chip before any cap, and the width chips are capped to on screen.
+  private var widestChip: CGFloat = 0
+  private var chipWidthCap: CGFloat = 0
   private var hasDeferredForcedRebuild = false
   private var pendingContentOffset: CGPoint?
   private var needsSelectionReveal = false
@@ -839,8 +841,9 @@ public final class T3ComposerEditorView: ExpoView, UITextViewDelegate, UITextDro
     super.layoutSubviews()
     let previousSize = textView.bounds.size
     textView.frame = bounds
-    if chipsNeedMeasuredWidth, bounds.width > 0 {
-      chipsNeedMeasuredWidth = false
+    // Chips can be drawn before the first layout, from a provisional width, and the composer
+    // narrows when it folds. Redraw only when a chip's cap changes: a rebuild drops UIKit's Redo.
+    if bounds.width > 0, min(widestChip, chipWidthCap) != min(widestChip, availableChipWidth()) {
       applyControlledDocument(force: true)
     }
     if textView.isScrollEnabled, bounds.width > 0, bounds.height > 0 {
@@ -1224,7 +1227,15 @@ public final class T3ComposerEditorView: ExpoView, UITextViewDelegate, UITextDro
     isApplyingControlledValue = false
   }
 
+  private func availableChipWidth() -> CGFloat {
+    textView.textContainer.size.width > 0
+      ? textView.textContainer.size.width - textView.textContainer.lineFragmentPadding * 2
+      : (textView.window?.bounds.width ?? bounds.width)
+  }
+
   private func makeAttributedDocument() -> NSAttributedString {
+    widestChip = 0
+    chipWidthCap = availableChipWidth()
     let result = NSMutableAttributedString()
     let source = value as NSString
     var cursor = 0
@@ -1322,14 +1333,10 @@ public final class T3ComposerEditorView: ExpoView, UITextViewDelegate, UITextDro
     // A long path would otherwise draw a chip wider than the composer and clip. Cap the label
     // to the text the editor can actually show and truncate inside it, as Android's
     // `maximumWidth` does, so the chip always fits the line it sits on.
-    let availableWidth = textView.textContainer.size.width > 0
-      ? textView.textContainer.size.width - textView.textContainer.lineFragmentPadding * 2
-      : (textView.window?.bounds.width ?? bounds.width)
-    if availableWidth <= 0 {
-      chipsNeedMeasuredWidth = true
-    }
-    let maximumLabelWidth = max(font.pointSize * 3, availableWidth - padding * 2 - iconSlot)
-    let labelWidth = min(attributedLabel.size().width, maximumLabelWidth)
+    let maximumLabelWidth = max(font.pointSize * 3, chipWidthCap - padding * 2 - iconSlot)
+    let fullLabelWidth = attributedLabel.size().width
+    widestChip = max(widestChip, ceil(padding * 2 + iconSlot + fullLabelWidth))
+    let labelWidth = min(fullLabelWidth, maximumLabelWidth)
     let width = ceil(padding * 2 + iconSlot + labelWidth)
     let format = UIGraphicsImageRendererFormat.preferred()
     format.opaque = false

@@ -9,7 +9,13 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { StyleSheet, View, type NativeSyntheticEvent, type ViewProps } from "react-native";
+import {
+  Platform,
+  StyleSheet,
+  View,
+  type NativeSyntheticEvent,
+  type ViewProps,
+} from "react-native";
 import { requireNativeView } from "expo";
 import { msg, useMessages } from "gt-react-native";
 
@@ -191,8 +197,9 @@ interface NativeReviewDiffViewRef {
 
 type NativeReviewDiffRawViewProps = Omit<
   NativeReviewDiffViewProps,
-  "nativeViewRef" | "rowsJson" | "tokensJson" | "tokensPatchJson"
+  "nativeViewRef" | "rowsJson" | "tokensJson" | "tokensPatchJson" | "appearanceScheme"
 > & {
+  readonly appearanceScheme: "light" | "dark" | undefined;
   readonly refreshEnabled: boolean;
   readonly ref?: Ref<NativeReviewDiffViewRef>;
 };
@@ -421,6 +428,8 @@ function NativeReviewDiffContent(
   /* oxlint-disable react/refs -- The native view receives this ref; only event callbacks access its current value. */
   const nativeView = createElement(RawNativeView, {
     ...nativeProps,
+    // Android resets the colours to its own for the scheme, at times after it has read themeJson.
+    appearanceScheme: Platform.OS === "android" ? undefined : props.appearanceScheme,
     style: StyleSheet.absoluteFill,
     refreshEnabled: props.onPullToRefresh !== undefined,
     onDebug: (event) => {
