@@ -13,7 +13,7 @@ import type { SheetProps } from "./Sheet.types";
 export type { SheetProps } from "./Sheet.types";
 
 export function Sheet(props: SheetProps) {
-  const containerStyle = useResolveClassNames("bg-header");
+  const containerStyle = useResolveClassNames("bg-sheet-solid");
   const gt = useGT();
   const [kept, setKept] = useState(true);
   const isOpen = kept && props.open !== false;
@@ -42,7 +42,7 @@ export function Sheet(props: SheetProps) {
       <BottomSheetContext value>
         <RoutedFormSheetContext value={false}>
           {/* Android FormSheet does not bound flex children. */}
-          <View collapsable={false} className="absolute inset-0 bg-header">
+          <View collapsable={false} className="absolute inset-0 bg-sheet-solid">
             {page ? (
               <AppBar
                 sheet

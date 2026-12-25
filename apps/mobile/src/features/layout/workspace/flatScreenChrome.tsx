@@ -11,7 +11,7 @@ import { useAdaptiveWorkspaceLayout } from "../adaptive-workspace-context";
  */
 export const FlatScreenChromeContext = createContext(false);
 
-/** Flat on an Android phone's page; split view and sheets keep the band and the card. */
+/** Flat on an Android phone's page; split view keeps the band and the card. */
 export function FlatSettingsChrome(props: { readonly children: ReactNode }) {
   const { layout } = useAdaptiveWorkspaceLayout();
   const inSheet = use(BottomSheetContext) || use(RoutedFormSheetContext);
@@ -19,11 +19,17 @@ export function FlatSettingsChrome(props: { readonly children: ReactNode }) {
   return <FlatScreenChromeContext value={flat}>{props.children}</FlatScreenChromeContext>;
 }
 
-/** Whether this bar or body is on a flat page, and not in a sheet opened over one. */
-export function useFlatScreenChrome() {
-  const flat = use(FlatScreenChromeContext);
+/** Up.computer: every Android sheet is one colour, as on iOS, with no band over a rounded card. */
+export function useFlatSheetChrome() {
   const inSheet = use(BottomSheetContext) || use(RoutedFormSheetContext);
-  return flat && !inSheet;
+  return Platform.OS === "android" && inSheet;
+}
+
+/** Whether this bar and body share one colour: on a flat page, and in every Android sheet. */
+export function useFlatScreenChrome() {
+  const flatPage = use(FlatScreenChromeContext);
+  const flatSheet = useFlatSheetChrome();
+  return flatPage || flatSheet;
 }
 
 /** How far a floating top bar covers the content under it; 0 where the bar is in flow. */
