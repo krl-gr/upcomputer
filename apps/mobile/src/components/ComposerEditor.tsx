@@ -11,7 +11,9 @@ import { useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { useMessages, T, useGT, plural, part } from "gt-react-native";
-import { useEffect, useState } from "react";
+import { useEffect, useImperativeHandle, useRef, useState } from "react";
+import { Platform } from "react-native";
+import { KeyboardController } from "react-native-keyboard-controller";
 import { encodeComposerContextFragment } from "@t3tools/shared/composerContextClipboard";
 import { collectComposerContextReferences } from "@t3tools/shared/composerContextReferences";
 import { resolveComposerChipRange } from "@t3tools/shared/composerInlineTokens";
@@ -22,7 +24,10 @@ import {
 } from "@t3tools/shared/assistantCitations";
 import { AssistantCitationSheet } from "./AssistantCitationSheet";
 import { ComposerEditor as NativeComposerEditor } from "../native/T3ComposerEditor";
-import type { ComposerEditorProps as NativeComposerEditorProps } from "../native/T3ComposerEditor";
+import type {
+  ComposerEditorHandle,
+  ComposerEditorProps as NativeComposerEditorProps,
+} from "../native/T3ComposerEditor";
 import {
   appendComposerDraftAttachments,
   composerContextImportsAtom,
@@ -108,7 +113,15 @@ export function ComposerEditor({
     end: number;
     original: string;
     generation: number;
+    typing: boolean;
   } | null>(null);
+  const editorRef = useRef<ComposerEditorHandle>(null);
+  useImperativeHandle(props.ref, () => ({
+    focus: () => editorRef.current?.focus(),
+    blur: () => editorRef.current?.blur(),
+    setSelection: (selection) => editorRef.current?.setSelection(selection),
+    flushPendingInput: async () => (await editorRef.current?.flushPendingInput()) ?? false,
+  }));
   const selected = opened && opened.generation === readResetGeneration() ? opened : null;
   const linkedEnvironments = useLinkedEnvironments(environmentId ?? null);
   const models = useModelMentions(environmentId ?? draft.project?.environmentId, props.value);
@@ -239,6 +252,15 @@ export function ComposerEditor({
     const current = draftKey ? getComposerDraftSnapshot(draftKey).text : props.value;
     return resolveComposerChipRange(selected.original, current, selected);
   };
+  // On iPhone, a message field that keeps the cursor brings its keyboard up over the quote's sheet
+  // when the sheet's menu opens, so the cursor leaves it until the sheet closes.
+  const leaveEditor = () => {
+    if (opened?.typing) editorRef.current?.blur();
+  };
+  const closeQuote = () => {
+    setOpened(null);
+    if (opened?.typing) editorRef.current?.focus();
+  };
   const removeSelected =
     props.readOnly || props.editable === false
       ? undefined
@@ -248,7 +270,7 @@ export function ComposerEditor({
             changeText(range.current.slice(0, range.start) + range.current.slice(range.end));
             props.onSelectionChange?.({ start: range.start, end: range.start });
           }
-          setOpened(null);
+          closeQuote();
         };
   const draftWithComment = (comment: string) => {
     const range = liveRange();
@@ -286,6 +308,7 @@ export function ComposerEditor({
       <NativeComposerEditor
         key={hidden ? "hidden" : "visible"}
         {...props}
+        ref={editorRef}
         models={models}
         enterBehavior={props.enterBehavior ?? preferredEnterBehavior}
         onChangeText={changeText}
@@ -320,7 +343,12 @@ export function ComposerEditor({
             onOpenAttachment(document);
             return;
           }
-          setOpened({ ...selection, original: props.value, generation: readResetGeneration() });
+          setOpened({
+            ...selection,
+            original: props.value,
+            generation: readResetGeneration(),
+            typing: Platform.OS === "ios" && KeyboardController.isVisible(),
+          });
         }}
         onSelectionChange={(selection) => {
           if (draftKey)
@@ -340,7 +368,8 @@ export function ComposerEditor({
       {selectedCitation ? (
         <AssistantCitationSheet
           citation={selectedCitation}
-          onClose={() => setOpened(null)}
+          onShown={leaveEditor}
+          onClose={closeQuote}
           onRemove={removeSelected}
           onCommentChange={commentSelectedCitation}
           canChangeComment={

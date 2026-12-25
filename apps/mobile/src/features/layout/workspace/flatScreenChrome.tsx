@@ -3,11 +3,12 @@ import { Platform } from "react-native";
 
 import { BottomSheetContext } from "../../../components/ui/BottomSheetContext";
 import { RoutedFormSheetContext } from "../../../components/ui/RoutedFormSheetContext";
+import type { MobileThemeVariables } from "../../../lib/mobileTheme";
 import { useAdaptiveWorkspaceLayout } from "../adaptive-workspace-context";
 
 /**
- * Up.computer: a pushed screen whose bar and body share the screen's colour on an Android phone,
- * as the main tabs do, instead of a header band over a rounded card.
+ * Up.computer: a Settings page on an Android phone, whose bar has no colour of its own because it
+ * floats over the page, as on the main tabs.
  */
 export const FlatScreenChromeContext = createContext(false);
 
@@ -25,11 +26,28 @@ export function useFlatSheetChrome() {
   return Platform.OS === "android" && inSheet;
 }
 
-/** Whether this bar and body share one colour: on a flat page, and in every Android sheet. */
+/**
+ * Whether this bar and body share one colour, instead of a header band over a rounded card: on
+ * every page of an Android phone, and in every Android sheet. Split view keeps the band and card.
+ */
 export function useFlatScreenChrome() {
-  const flatPage = use(FlatScreenChromeContext);
+  const { layout } = useAdaptiveWorkspaceLayout();
   const flatSheet = useFlatSheetChrome();
-  return flatPage || flatSheet;
+  return (Platform.OS === "android" && !layout.usesSplitView) || flatSheet;
+}
+
+/** An Android bar's background: the header's, or the colour of the flat page or sheet under it. */
+export function useBarClassName() {
+  const flat = useFlatScreenChrome();
+  const floating = use(FlatScreenChromeContext);
+  if (!flat) return "border-b border-header-border bg-header";
+  return floating ? undefined : "bg-sheet-solid";
+}
+
+/** The theme for a page of code: where bar and body share one colour, the code shares it too. */
+export function useCodePageTheme(theme: MobileThemeVariables): MobileThemeVariables {
+  const flat = useFlatScreenChrome();
+  return flat ? { ...theme, "--color-md-code-bg": theme["--color-sheet-solid"] } : theme;
 }
 
 /** How far a floating top bar covers the content under it; 0 where the bar is in flow. */

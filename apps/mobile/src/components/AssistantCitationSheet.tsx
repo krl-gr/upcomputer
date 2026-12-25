@@ -10,16 +10,13 @@ import { type ReactNode, useState } from "react";
 import { T, useGT } from "gt-react-native";
 import { Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useResolveClassNames } from "uniwind";
 import { ContentUnderBarsContext } from "../features/bots/chat/contentUnderBars";
 import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";
 import { useOpenTask } from "../features/tasks/openTask";
 import { useOpenLinkedThread } from "../features/threads/useOpenLinkedThread";
 import { requestThreadMessageJump } from "../features/threads/threadMessageJump";
-import { cn } from "../lib/cn";
 import { contextChipAccent, contextChipPresentation } from "../lib/composerChipPresentation";
 import { copyTextWithHaptic } from "../lib/copyTextWithHaptic";
-import { SymbolView, type AppSymbolName } from "./ui/AppSymbol";
 import { AppText as Text, AppTextInput as TextInput } from "./ui/AppText";
 import { Button } from "./ui/Button";
 import { Sheet } from "./ui/Sheet";
@@ -48,6 +45,7 @@ function contextAfter({ suffix }: AssistantCitation) {
 
 export function AssistantCitationSheet(props: {
   readonly citation: AssistantCitation;
+  readonly onShown?: () => void;
   readonly onClose: () => void;
   readonly onRemove?: () => void;
   readonly onCommentChange?: (comment: string) => void;
@@ -59,6 +57,7 @@ export function AssistantCitationSheet(props: {
   const { citation, onRemove } = props;
   const [comment, setComment] = useState(citation.comment ?? "");
   const [open, setOpen] = useState(true);
+  const [shown, setShown] = useState(false);
   const commentChanged = comment.trim() !== (citation.comment ?? "");
   const commentTooLong = commentChanged && props.canChangeComment?.(comment) === false;
   const close = () => {
@@ -89,33 +88,44 @@ export function AssistantCitationSheet(props: {
         open={open}
         title={gt({ context: "noun, a quoted passage" })`Quote`}
         closeIcon="xmark"
+        menu={{
+          title: gt`More actions`,
+          icon: "up.more-horizontal",
+          items: [
+            {
+              id: "source",
+              title: isTaskOutputCitation(citation) ? gt`Open task` : gt`Go to message`,
+              icon: "arrow.up.right",
+              onPress: goToSource,
+            },
+            {
+              id: "copy",
+              title: gt({ context: "verb" })`Copy`,
+              icon: "doc.on.doc",
+              onPress: () => copyTextWithHaptic(citation.text),
+            },
+            ...(onRemove
+              ? [
+                  {
+                    id: "remove",
+                    title: gt`Remove`,
+                    icon: "trash",
+                    destructive: true,
+                    onPress: onRemove,
+                  },
+                ]
+              : []),
+          ],
+        }}
+        onShown={() => {
+          setShown(true);
+          props.onShown?.();
+        }}
         onClose={close}
         dismissDisabled={commentTooLong}
       >
         <QuoteSheetBody>
-          <QuotedPassage citation={citation} />
-          <View className="flex-row gap-2">
-            <QuoteAction
-              icon="arrow.up.right"
-              label={isTaskOutputCitation(citation) ? gt`Open task` : gt`Go to message`}
-              onPress={goToSource}
-            />
-            <QuoteAction
-              icon="doc.on.doc"
-              label={gt({ context: "verb" })`Copy`}
-              accessibilityLabel={gt`Copy quote`}
-              onPress={() => copyTextWithHaptic(citation.text)}
-            />
-            {onRemove ? (
-              <QuoteAction
-                icon="trash"
-                danger
-                label={gt`Remove`}
-                accessibilityLabel={gt`Remove from draft`}
-                onPress={onRemove}
-              />
-            ) : null}
-          </View>
+          <QuotedPassage citation={citation} shown={shown} />
           {props.onCommentChange ? (
             // Done follows the comment: at half height, Android lays the sheet's end out of sight.
             <View className="gap-2">
@@ -186,7 +196,13 @@ function QuoteSheetBody(props: { readonly children: ReactNode }) {
 }
 
 /** The quote as its chip marks it: the chip's color, where it is from, and the words around it. */
-function QuotedPassage({ citation }: { readonly citation: AssistantCitation }) {
+function QuotedPassage({
+  citation,
+  shown,
+}: {
+  readonly citation: AssistantCitation;
+  readonly shown: boolean;
+}) {
   const gt = useGT();
   const { themeVariables } = useAppearancePreferences();
   const before = contextBefore(citation);
@@ -217,7 +233,8 @@ function QuotedPassage({ citation }: { readonly citation: AssistantCitation }) {
               : gt`Task: ${{ title: citation.taskTitle }}`}
         </Text>
         <Text
-          selectable={!folded}
+          // Android focuses, and highlights, text that is already selectable as the sheet opens.
+          selectable={!folded && (shown || Platform.OS !== "android")}
           numberOfLines={folded ? FOLDED_LINES : undefined}
           textRole="body"
           className="text-foreground-muted"
@@ -240,41 +257,5 @@ function QuotedPassage({ citation }: { readonly citation: AssistantCitation }) {
         ) : null}
       </View>
     </View>
-  );
-}
-
-function QuoteAction(props: {
-  readonly icon: AppSymbolName;
-  readonly label: string;
-  readonly accessibilityLabel?: string;
-  readonly danger?: boolean;
-  readonly onPress: () => void;
-}) {
-  const ripple = useResolveClassNames("bg-subtle-strong");
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={props.accessibilityLabel ?? props.label}
-      android_ripple={{ color: ripple.backgroundColor }}
-      onPress={props.onPress}
-      className="min-h-16 min-w-0 flex-1 items-center justify-center gap-1.5 overflow-hidden rounded-[20px] border-continuous bg-grouped-card px-2 py-2.5 ios:active:opacity-70"
-    >
-      <SymbolView
-        name={props.icon}
-        size={20}
-        type="monochrome"
-        weight="regular"
-        tintColorClassName={props.danger ? "accent-danger-foreground" : "accent-icon"}
-      />
-      <Text
-        textRole="label"
-        className={cn(
-          "text-center font-t3-medium",
-          props.danger ? "text-danger-foreground" : "text-foreground",
-        )}
-      >
-        {props.label}
-      </Text>
-    </Pressable>
   );
 }

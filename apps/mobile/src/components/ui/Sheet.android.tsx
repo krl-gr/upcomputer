@@ -7,6 +7,7 @@ import { AppBar } from "./AppBar";
 import { BottomSheetContext } from "./BottomSheetContext";
 import { RoutedFormSheetContext } from "./RoutedFormSheetContext";
 import { ScreenContent } from "./ScreenContent";
+import { SheetEdge } from "./SheetEdge.android";
 import { SheetOpenContext } from "./SheetOpenContext";
 import { SheetOverPage } from "../../features/layout/workspace/sheetOverPage";
 import type { SheetProps } from "./Sheet.types";
@@ -56,6 +57,7 @@ export function Sheet(props: SheetProps) {
                 sheet
                 title={props.title}
                 hideBottomBorder
+                menus={props.menu ? [props.menu] : undefined}
                 {...(confirm
                   ? { confirm, onClose: close, closeAccessibilityLabel: gt`Cancel` }
                   : props.closeIcon
@@ -83,6 +85,7 @@ export function Sheet(props: SheetProps) {
                 </SheetOpenContext>
               </ScreenContent>
             </SheetOverPage>
+            <SheetEdge />
             <View
               pointerEvents="none"
               className="absolute top-1 h-1 w-8 self-center rounded-full bg-header-foreground/40"

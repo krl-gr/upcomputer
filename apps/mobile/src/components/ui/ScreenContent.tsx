@@ -38,18 +38,19 @@ export function ScreenContent({
   readonly onLayout?: (event: LayoutChangeEvent) => void;
 }) {
   const { layout } = useAdaptiveWorkspaceLayout();
-  // Up.computer: under a phone bot chat's floating controls, and on a phone's main tabs, the body
-  // runs full bleed, as on iOS. So do Settings' pages there, and every Android sheet.
+  // Up.computer: the body runs full bleed on every phone page, as on iOS, and in every Android
+  // sheet. Under floating controls it takes no keyboard padding.
   const underBars = use(ContentUnderBarsContext) !== null;
   const flatTab = useFlatWorkspaceChrome();
   const flatPage = useFlatScreenChrome();
   const inSheet = useFlatSheetChrome();
   const fullBleed = flatTab || flatPage || underBars;
+  const padsKeyboard = avoidsKeyboard && (inSheet || !(flatTab || underBars));
   if (Platform.OS === "android" && fullBleed) {
     const size = fitToContents ? "shrink" : "flex-1";
     return (
       <View className={`${size} ${SURFACE_CLASS_NAMES[surface]}`} onLayout={onLayout}>
-        {inSheet && avoidsKeyboard && !fitToContents ? (
+        {padsKeyboard && !fitToContents ? (
           <KeyboardPaddedBody>{children}</KeyboardPaddedBody>
         ) : (
           children
