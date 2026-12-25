@@ -46,6 +46,20 @@ the bot's chat, where you give it.
 A bot's chat uses a compact one-line composer. To get the full composer with its model controls,
 turn on **Settings → Chat → Full composer in bot chats**.
 
+## Order your bots
+
+Drag a bot to a new place under **Bots**. On your phone, hold the bot, then move it; with a screen
+reader on, use the row's **Move up** and **Move down** actions. You can also ask a bot or any chat
+to put a bot first.
+
+The computer keeps the order, so every app connected to it shows the same one. A new bot goes to
+the end.
+
+With several computers, each keeps the order of its own bots. How bots of different computers mix
+in the desktop or web sidebar is saved in that app only, and your phone lists the bots computer by
+computer. A computer with an older version of Up.computer keeps no order: update it to share the
+order and to move its bots on your phone.
+
 ## Change a bot
 
 Hover the bot's row and click its settings button to open its page. There you change:
