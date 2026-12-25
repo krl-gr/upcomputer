@@ -1,8 +1,5 @@
-import {
-  AuthTerminalOperateScope,
-  AuthTerminalReadScope,
-  type ScopedThreadRef,
-} from "@t3tools/contracts";
+import { AuthTerminalOperateScope, AuthTerminalReadScope } from "@t3tools/contracts/auth";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { isAtomCommandInterrupted } from "@t3tools/client-runtime/state/runtime";
 import { projectScriptCwd, projectScriptRuntimeEnv } from "@t3tools/shared/projectScripts";
@@ -20,7 +17,7 @@ import { holdTerminalSpawn } from "../../state/terminalSpawnGate.upcomputer";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { selectThreadTerminalUiState, useTerminalUiStateStore } from "../../terminalUiStateStore";
 import { closingTerminalIds, holdTerminalIdWhileClosing } from "./closingTerminals";
-import { terminalInputWriter } from "./terminalInputWriter";
+import { isLegacyPlainWriteAbort, terminalInputWriter } from "./terminalInputWriter";
 
 // Long enough for a first viewport to load the terminal renderer and measure itself.
 const VIEWPORT_GRID_TIMEOUT_MS = 2_000;
@@ -159,7 +156,7 @@ export function useThreadTerminalActions(threadRef: ScopedThreadRef | null) {
   };
 
   /** Splits input longer than one `terminal.write`, queued behind input typed into the drawer. */
-  const writeToTerminal = async (terminalId: string, data: string) => {
+  const writeToTerminal = async (terminalId: string, data: string, onBlocked: () => void) => {
     if (!threadRef || !canWrite()) return null;
     const { environmentId, threadId } = threadRef;
     const results: Array<Awaited<ReturnType<typeof writeTerminal>>> = [];
@@ -170,11 +167,19 @@ export function useThreadTerminalActions(threadRef: ScopedThreadRef | null) {
           environmentId,
           input: { threadId, terminalId, data: chunk, ...framing },
         });
-        results.push(result);
+        if (framing?.plainWrite === "abort" && isLegacyPlainWriteAbort(result)) return true;
+        const phase = framing?.plainWrite ?? framing?.bracketedPaste;
+        if (phase === undefined || phase === "end" || result._tag === "Failure") {
+          results.push(result);
+        }
         return result._tag === "Success";
       },
+      undefined,
+      () => {
+        if (results.length === 0) onBlocked();
+      },
     );
-    return results.find((result) => result._tag === "Failure") ?? results.at(-1) ?? null;
+    return results[0] ?? null;
   };
 
   return {

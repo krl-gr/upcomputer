@@ -1,7 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
-import { toTelemetryProvider, type EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { toTelemetryProvider } from "@t3tools/contracts/server";
 import { useNavigate } from "@tanstack/react-router";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
 
 import { BootSplash } from "../components/BootSplash";
@@ -18,6 +19,7 @@ import {
   useStartFirstRunAgent,
 } from "./FirstRunAgent";
 import { NoAgentScreen } from "./NoAgentScreen";
+import { TelemetryNotice } from "./TelemetryNotice";
 import {
   readNoAgentScreenRecord,
   updateNoAgentScreenRecord,
@@ -123,6 +125,7 @@ function NoAgentFirstRunScreen({ environmentId }: { readonly environmentId: Envi
       view={view}
       place={place}
       freeAgentReady={freeAgentReady}
+      notice={<TelemetryNotice environmentId={environmentId} className="px-6 pb-4 text-center" />}
       onInstall={() => {
         const attempt = setup.installClicks + 1;
         record({ action: "install_clicked", attempt });

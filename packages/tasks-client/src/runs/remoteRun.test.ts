@@ -1,5 +1,5 @@
 import * as NodeAssert from "node:assert/strict";
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { test } from "vite-plus/test";
 
 import { runChat } from "./remoteRun.ts";

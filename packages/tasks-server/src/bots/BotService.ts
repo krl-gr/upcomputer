@@ -1,12 +1,7 @@
 import * as NodeCrypto from "node:crypto";
-import {
-  CommandId,
-  DEFAULT_RUNTIME_MODE,
-  MessageId,
-  type OrchestrationV2AppThreadJson,
-  ProjectId,
-  ThreadId,
-} from "@t3tools/contracts";
+import { CommandId, MessageId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2AppThreadJson } from "@t3tools/contracts/orchestrationV2";
+import { DEFAULT_RUNTIME_MODE } from "@t3tools/contracts/providerPolicy";
 import {
   BOT_MEMORY_CONTEXT_BUDGET,
   BotAppearance,
@@ -927,6 +922,7 @@ const make = Effect.gen(function* () {
     // A saved bot has its chat and its name again.
     yield* resolve(restoreNotice(input.id));
     yield* resolve(nameNotice(input.id));
+    if (!existing) yield* recordFirstUse("app.first_bot_created");
     return bot;
   });
   // Only the bot's own chat can open its settings from the thread; a task run's thread is

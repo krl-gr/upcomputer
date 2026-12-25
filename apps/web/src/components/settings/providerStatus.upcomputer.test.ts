@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import type { ServerProvider } from "@t3tools/contracts";
+import { providerAuthLabel } from "@t3tools/client-runtime/provider-status";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider } from "@t3tools/contracts/server";
 
 import {
-  providerAuthLabel,
+  isManagedOpenCodeBinaryPath,
   providerCompatibilityRowHint,
   providerRowCanUpdateAll,
+  withoutManagedOpenCodeNote,
 } from "./providerStatus";
 
 describe("an old provider version's row", () => {
@@ -67,5 +70,64 @@ describe("a provider's sign-in method", () => {
       "Grok Build API key",
     );
     expect(providerAuthLabel({ type: "customEndpoint" })).toBe("Custom API endpoint");
+  });
+});
+
+describe("isManagedOpenCodeBinaryPath", () => {
+  it("recognizes only the OpenCode the app installed", () => {
+    expect(isManagedOpenCodeBinaryPath("/Users/a/.upcomputer/tools/opencode/1.19.3/opencode")).toBe(
+      true,
+    );
+    expect(
+      isManagedOpenCodeBinaryPath(
+        "C:\\Users\\a\\.upcomputer\\tools\\opencode\\1.19.3\\opencode.exe",
+      ),
+    ).toBe(true);
+    expect(isManagedOpenCodeBinaryPath("/Users/a/.opencode/bin/opencode")).toBe(false);
+    expect(isManagedOpenCodeBinaryPath("opencode")).toBe(false);
+  });
+});
+
+describe("withoutManagedOpenCodeNote", () => {
+  const openCode: ServerProvider = {
+    instanceId: ProviderInstanceId.make("opencode"),
+    driver: ProviderDriverKind.make("opencode"),
+    enabled: true,
+    installed: true,
+    status: "ready",
+    auth: { status: "unknown" },
+    checkedAt: "2026-08-23T00:00:00.000Z",
+    models: [],
+    slashCommands: [],
+    skills: [],
+    version: "1.19.3",
+    compatibilityAdvisory: {
+      status: "graceful",
+      message: "This provider version has limited compatibility with this Up.computer release.",
+      recommendedVersion: null,
+      recommendedRange: null,
+    },
+  };
+  const managed =
+    "/Users/me/Library/Application Support/Up.computer/tools/opencode/1.19.3/opencode";
+
+  it("drops the 1.x note for the OpenCode the app pinned and installed", () => {
+    expect(withoutManagedOpenCodeNote(openCode, managed)?.compatibilityAdvisory).toBeUndefined();
+    expect(
+      withoutManagedOpenCodeNote(openCode, "C:\\Up\\tools\\opencode\\1.19.3\\opencode.exe")
+        ?.compatibilityAdvisory,
+    ).toBeUndefined();
+  });
+
+  it("keeps it for the user's own OpenCode and for any other advisory", () => {
+    expect(withoutManagedOpenCodeNote(openCode, "")).toBe(openCode);
+    expect(withoutManagedOpenCodeNote(openCode, "/Users/me/.opencode/bin/opencode")).toBe(openCode);
+    const other = { ...openCode, version: "1.19.4" };
+    expect(withoutManagedOpenCodeNote(other, managed)).toBe(other);
+    const broken = {
+      ...openCode,
+      compatibilityAdvisory: { ...openCode.compatibilityAdvisory!, status: "broken" as const },
+    };
+    expect(withoutManagedOpenCodeNote(broken, managed)).toBe(broken);
   });
 });

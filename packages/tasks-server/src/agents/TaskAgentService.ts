@@ -11,13 +11,15 @@ import {
 import {
   CommandId,
   type EnvironmentId,
-  isOrchestrationV2WorkActive,
   MessageId,
   type NodeId,
   ThreadId,
+} from "@t3tools/contracts/baseSchemas";
+import {
+  isOrchestrationV2WorkActive,
   type OrchestrationV2Run,
   type OrchestrationV2Subagent,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import { taskAgentRunEndInterruptReason } from "@t3tools/shared/taskAgentRunInterrupt";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
@@ -2037,6 +2039,7 @@ const make = Effect.gen(function* () {
         total: globallyOrderedTasks.length,
       };
       const events = yield* recentTaskEvents(task);
+      const botRows = yield* sql`SELECT 1 FROM bots WHERE agent_id = ${agent.id}`;
       // Task-agent threads run in the project root and stay out of thread
       // lists; the task UI links to them.
       yield* threads.dispatch({
@@ -2061,6 +2064,7 @@ const make = Effect.gen(function* () {
         messageId: taskAgentRunMessageId(run.id),
         text: prompt({
           agent,
+          isBot: botRows.length > 0,
           task: startedTask,
           runId: run.id,
           threadId,

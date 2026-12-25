@@ -9,13 +9,19 @@ import { SidebarMenuButton, SidebarMenuItem } from "../components/ui/sidebar";
  */
 export function SidebarEmptyRow(props: {
   readonly label: string;
+  /** The name its clicks are counted under. */
+  readonly track: string;
   readonly onClick: () => void;
   readonly disabled?: boolean;
 }) {
   return (
     <SidebarMenuItem>
       <SidebarCompactTooltip label={props.label}>
-        <SidebarMenuButton disabled={props.disabled} onClick={props.onClick}>
+        <SidebarMenuButton
+          data-track={props.track}
+          disabled={props.disabled}
+          onClick={props.onClick}
+        >
           <PlusIcon />
           <span className="flex-1 truncate">{props.label}</span>
         </SidebarMenuButton>

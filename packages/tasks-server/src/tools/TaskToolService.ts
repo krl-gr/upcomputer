@@ -69,13 +69,11 @@ import * as Option from "effect/Option";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 
-import {
-  CUSTOM_INSTRUCTIONS_MAX_CHARS,
-  DEFAULT_PROVIDER_INTERACTION_MODE,
-  ProjectId,
-  type ModelSelection,
-  type OrchestrationV2ThreadProjection,
-} from "@t3tools/contracts";
+import { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
+import { DEFAULT_PROVIDER_INTERACTION_MODE } from "@t3tools/contracts/providerPolicy";
+import { CUSTOM_INSTRUCTIONS_MAX_CHARS } from "@t3tools/contracts/settings";
 
 import {
   ProjectStoreV2,
@@ -127,6 +125,7 @@ import {
   shortAgentReply,
   shortTaskReply,
 } from "./TaskToolReplies.ts";
+import { toolFailureCode } from "../mcp/toolFailureCode.ts";
 import { TaskToolService, type TaskToolServiceShape } from "./TaskToolServiceTag.ts";
 import { setTasksArchived } from "../taskArchive.ts";
 import { makeFirstUseRecorder } from "../telemetry/firstUse.ts";
@@ -2229,6 +2228,7 @@ const make = Effect.gen(function* () {
         Effect.catch((cause) =>
           Effect.succeed({
             isError: true,
+            failure: toolFailureCode(cause),
             // The person reads the first line; the agent also gets the exact reason.
             text: `Couldn't run ${name}, so nothing was changed.${
               cause instanceof Error && cause.message.trim().length > 0

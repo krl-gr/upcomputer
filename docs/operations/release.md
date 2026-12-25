@@ -541,8 +541,13 @@ the archive in place through Electron. Packaged Windows builds also ship
 by the Linux desktop job and handed to the Windows desktop build as
 `--wsl-runtime`, copied in verbatim so WSL runs the exact bytes a Linux user
 downloads. WSL verifies and extracts that archive
-into `~/.t3/wsl-runtime/sha256-<archive-digest>` inside the selected distro,
+into `~/.upcomputer/upcomputer-wsl-runtime/sha256-<archive-digest>` inside the selected distro,
 then reuses it for later launches of the same update.
+
+Our `release.yml` does not build that archive, so our Windows releases start the
+WSL server from the unpacked Windows files, and Settings installs the `up`
+command on Windows, also with **WSL only** on. A build that ships the archive
+installs `up` in the distro instead; change `docs/user/install.md` with it.
 
 Windows keeps JavaScript and package metadata inside `app.asar` and unpacks only
 native libraries and helper executables. Avoid enabling whole-package smart

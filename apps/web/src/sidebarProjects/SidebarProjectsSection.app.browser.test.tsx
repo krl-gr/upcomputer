@@ -1,5 +1,5 @@
 import { createMemoryHistory } from "@tanstack/react-router";
-import { ProjectId } from "@t3tools/contracts";
+import { ProjectId } from "@t3tools/contracts/baseSchemas";
 import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import { isMacPlatform } from "@t3tools/shared/keybindings";
 import type * as Context from "effect/Context";
@@ -113,7 +113,7 @@ async function mountApp(sidebarProjectSortOrder: "updated_at" | "manual" = "upda
   container.style.cssText = "height: 900px; width: 1400px;";
   const screen = await render(<AppRoot router={router} />, { container, router: false });
   await expect.element(page.getByText("All projects", { exact: true })).toBeVisible();
-  return screen;
+  return Object.assign(screen, { router });
 }
 
 describe("Projects section More", () => {
@@ -124,6 +124,22 @@ describe("Projects section More", () => {
     // The thread list follows the pick, and nothing widens the scope back to All projects.
     await expect.poll(listedThreads).toEqual(["thread-delta"]);
     expect(scope()).toEqual([`${ENVIRONMENT_ID}:/workspace/delta`]);
+  });
+
+  it("selects All projects when a chat of another project opens", async () => {
+    await using app = await mountApp();
+    await userEvent.click(page.getByText("More", { exact: true }));
+    await userEvent.click(page.getByRole("option", { name: /delta/ }));
+    await expect.poll(listedThreads).toEqual(["thread-delta"]);
+    await act(() =>
+      app.router.navigate({
+        to: "/$environmentId/$threadId",
+        params: { environmentId: ENVIRONMENT_ID, threadId: "thread-alpha" },
+      }),
+    );
+    // The section highlights one row, so the list may not hold two projects under delta's.
+    await expect.poll(scope).toEqual([]);
+    await expect.poll(() => listedThreads().length).toBe(NAMES.length + 1);
   });
 
   it("drags All projects among the projects in the manual order", async () => {

@@ -1,6 +1,7 @@
 import { StackActions, useNavigation } from "@react-navigation/native";
 import { parseScopedThreadKey, scopedThreadKey } from "@t3tools/client-runtime/environment";
-import type { AssistantCitation, EnvironmentId } from "@t3tools/contracts";
+import type { AssistantCitation } from "@t3tools/contracts/assistantCitations";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { taskQuoteTarget } from "@t3tools/tasks-client/taskQuoteTarget";
 import type { Task } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react-native";

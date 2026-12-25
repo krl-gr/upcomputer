@@ -1,5 +1,5 @@
 import type { StaticScreenProps } from "@react-navigation/native";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { shortDateTime } from "@t3tools/tasks-client/automations/cronSchedule";
 import { n, part, plural, useGT, useLocale, useMessages } from "gt-react-native";
 import { Alert, View } from "react-native";

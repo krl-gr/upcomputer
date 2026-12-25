@@ -1,6 +1,6 @@
 import "~/index.css";
 
-import { ThreadId } from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ArtifactId } from "@t3tools/tasks-contracts/v1";
 import {
   createMemoryHistory,

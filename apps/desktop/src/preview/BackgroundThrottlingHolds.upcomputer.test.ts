@@ -1,7 +1,8 @@
 import * as NodeEvents from "node:events";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import { keepDrivenGuestPainting, setFrameCaptureThrottling } from "./BackgroundThrottlingHolds.ts";
+import { holdBackgroundThrottlingOff } from "../window/backgroundThrottling.ts";
+import { keepDrivenGuestPainting } from "./BackgroundThrottlingHolds.ts";
 
 let nextId = 1;
 
@@ -75,26 +76,28 @@ describe("keepDrivenGuestPainting", () => {
     expect(guest.calls).toEqual([[false]]);
   });
 
-  it("leaves frame capture's throttling off until both it and the hold end, in either order", () => {
+  it("shares the app window's switch with frame capture and pop-outs, in any order", () => {
     const host = makeContents();
     const guest = makeContents({ host: host.contents });
 
     keepDrivenGuestPainting(guest.guest, true, "win32");
-    setFrameCaptureThrottling(guest.contents, false);
-    setFrameCaptureThrottling(host.contents, false);
+    holdBackgroundThrottlingOff(guest.contents, "frame-capture", true);
+    holdBackgroundThrottlingOff(host.contents, "frame-capture", true);
+    holdBackgroundThrottlingOff(host.contents, "thread-popouts", true);
     keepDrivenGuestPainting(guest.guest, false, "win32");
-    expect(guest.calls).toEqual([[false], [false]]);
-    expect(host.calls).toEqual([[false], [false]]);
-    setFrameCaptureThrottling(guest.contents, true);
-    setFrameCaptureThrottling(host.contents, true);
-    expect(guest.calls).toEqual([[false], [false], [true]]);
-    expect(host.calls).toEqual([[false], [false], [true]]);
+    holdBackgroundThrottlingOff(host.contents, "frame-capture", false);
+    expect(guest.calls).toEqual([[false]]);
+    expect(host.calls).toEqual([[false]]);
+    holdBackgroundThrottlingOff(guest.contents, "frame-capture", false);
+    holdBackgroundThrottlingOff(host.contents, "thread-popouts", false);
+    expect(guest.calls).toEqual([[false], [true]]);
+    expect(host.calls).toEqual([[false], [true]]);
 
+    holdBackgroundThrottlingOff(host.contents, "thread-popouts", true);
     keepDrivenGuestPainting(guest.guest, true, "win32");
-    setFrameCaptureThrottling(guest.contents, false);
-    setFrameCaptureThrottling(guest.contents, true);
-    expect(guest.calls.slice(3)).toEqual([[false], [false]]);
+    holdBackgroundThrottlingOff(host.contents, "thread-popouts", false);
+    expect(host.calls.slice(2)).toEqual([[false]]);
     keepDrivenGuestPainting(guest.guest, false, "win32");
-    expect(guest.calls.slice(3)).toEqual([[false], [false], [true]]);
+    expect(host.calls.slice(2)).toEqual([[false], [true]]);
   });
 });

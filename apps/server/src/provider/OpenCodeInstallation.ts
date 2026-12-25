@@ -2,11 +2,12 @@
 import {
   defaultInstanceIdForDriver,
   ProviderDriverKind,
-  type ProviderInstallState,
-} from "@t3tools/contracts";
-import { MINIMUM_OPENCODE_VERSION } from "@t3tools/provider-opencode/server";
+} from "@t3tools/contracts/providerInstance";
+import type {
+  ProviderInstallFailureReason,
+  ProviderInstallState,
+} from "@t3tools/contracts/providerSetup";
 import { cliArchiveTarCommand } from "@t3tools/shared/cliRelease";
-import { compareSemverVersions } from "@t3tools/shared/semver";
 import { VERSION_PROBE_TIMEOUT_MS } from "@t3tools/provider-core/server/snapshotProbe";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { resolveCommandPath, resolveSpawnCommand } from "@t3tools/shared/shell";
@@ -25,11 +26,15 @@ import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
-import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientRequest from "effect/http/HttpClientRequest";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
+import * as ChildProcess from "effect/process/ChildProcess";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as NodeCrypto from "node:crypto";
 import * as ServerConfig from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
+import * as ModelManifest from "./ModelManifest.ts";
 
 /*
  * UpComputer: a new user's first agent. The app downloads a pinned OpenCode
@@ -120,6 +125,22 @@ const installationError = (operation: string, detail: string, cause?: unknown) =
 const wrapFailure = (operation: string, detail: string) => (cause: unknown) =>
   isInstallationError(cause) ? cause : installationError(operation, detail, cause);
 
+/** The step an error's `operation` belongs to, for the state's `failureReason`. */
+const INSTALL_FAILURE_REASONS: Readonly<Record<string, ProviderInstallFailureReason>> = {
+  download: "install_download",
+  extract: "install_unpack",
+  verify: "install_check",
+  install: "install_write",
+  replace: "install_locked",
+};
+const DOWNLOAD_FAILED = "Could not download OpenCode. Check your connection and try again.";
+const WRITE_FAILED =
+  "Could not install OpenCode. Check disk space and directory access, then try again.";
+const LOCKED =
+  "Another program is using OpenCode's files. Close it or restart the computer, then try again.";
+const RUNTIME_FAILED = "The downloaded OpenCode runtime could not start.";
+const UNPACK_FAILED = "Could not unpack the downloaded OpenCode package.";
+
 interface OpenCodeExecutable {
   readonly executablePath: string;
   readonly source: "managed" | "local";
@@ -161,7 +182,9 @@ export interface OpenCodeInstallationOptions {
 const isRunning = (state: ProviderInstallState) =>
   ["downloading", "extracting", "verifying"].includes(state.phase);
 
-const parseVersion = (output: string) => /^v?(\d+\.\d+\.\d+)\s*$/u.exec(output.trim())?.[1];
+// OpenCode 1 prints `1.19.3`, OpenCode 2 `opencode v2.6.7`.
+const parseVersion = (output: string) =>
+  /^(?:opencode\s+)?v?(\d+\.\d+\.\d+)\s*$/u.exec(output.trim())?.[1];
 
 export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(function* (
   options: OpenCodeInstallationOptions,
@@ -171,6 +194,7 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
   const crypto = yield* SecureRandom.SecureRandom;
   const http = yield* HttpClient.HttpClient;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+  const manifestService = yield* ModelManifest.ModelManifest;
   const serviceScope = yield* Effect.scope;
   const platform = yield* HostProcess.Platform;
   const environment = yield* HostProcess.Environment;
@@ -250,12 +274,13 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
   const runCommand = Effect.fn("OpenCodeInstallation.runCommand")(function* (
     command: string,
     args: ReadonlyArray<string>,
+    options: { readonly cwd?: string } = {},
   ) {
     const resolved = yield* resolveSpawnCommand(command, args).pipe(
       Effect.provideService(HostProcess.Platform, platform),
     );
     const child = yield* spawner.spawn(
-      ChildProcess.make(resolved.command, resolved.args, { shell: resolved.shell }),
+      ChildProcess.make(resolved.command, resolved.args, { shell: resolved.shell, ...options }),
     );
     const [output, , exitCode] = yield* Effect.all(
       [
@@ -266,10 +291,7 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
       { concurrency: "unbounded" },
     );
     if (exitCode !== 0)
-      return yield* installationError(
-        "verify",
-        "Could not unpack or start the downloaded OpenCode package.",
-      );
+      return yield* installationError("verify", "The downloaded OpenCode package did not run.");
     return output;
   }, Effect.scoped);
 
@@ -291,8 +313,11 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
       )
         return null;
       const version = parseVersion(yield* runCommand(executablePath, ["--version"]));
-      if (version === undefined || compareSemverVersions(version, MINIMUM_OPENCODE_VERSION) < 0)
-        return null;
+      if (version === undefined) return null;
+      // The same policy that later rates the running provider.
+      const manifest = yield* manifestService.current;
+      const rating = ModelManifest.providerCompatibility(manifest, DRIVER, version)?.status;
+      if (rating !== "supported" && rating !== "graceful") return null;
       return { executablePath, source: "local", version } satisfies OpenCodeExecutable;
     },
     Effect.timeout(VERSION_PROBE_TIMEOUT_MS),
@@ -312,6 +337,7 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
           executablePath: executable.executablePath,
           downloadedBytes: executable.source === "local" ? 0 : current.downloadedBytes,
           message: null,
+          failureReason: undefined,
         }) satisfies ProviderInstallState,
     );
 
@@ -326,8 +352,26 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
             "The downloaded OpenCode executable has the wrong version.",
           );
       },
-      Effect.mapError(wrapFailure("verify", "The downloaded OpenCode runtime could not start.")),
+      Effect.mapError(wrapFailure("verify", RUNTIME_FAILED)),
     );
+
+  /** Moves a directory of the managed copy, waiting out Defender's brief hold on its program. */
+  const moveDirectory = (from: string, to: string) => {
+    const rename = fs.rename(from, to);
+    return (
+      platform === "win32"
+        ? rename.pipe(Effect.retry({ times: 10, schedule: Schedule.spaced("100 millis") }))
+        : rename
+    ).pipe(
+      Effect.mapError((cause) =>
+        // Windows reports an open file inside as a denied permission.
+        cause.reason._tag === "Busy" ||
+        (platform === "win32" && cause.reason._tag === "PermissionDenied")
+          ? installationError("replace", LOCKED, cause)
+          : cause,
+      ),
+    );
+  };
 
   const install = Effect.fn("OpenCodeInstallation.install")(
     function* (release: OpenCodeReleaseAsset, operationId: string) {
@@ -377,7 +421,7 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
         // Quarantined or half-deleted: set it aside under a staging name, which
         // startup removes after a day if it cannot be removed now, and download again.
         const damaged = path.join(managedDirectory, `.install-damaged-${operationId}`);
-        yield* fs.rename(destination, damaged);
+        yield* moveDirectory(destination, damaged);
         yield* fs.remove(damaged, { recursive: true, force: true }).pipe(Effect.ignore);
       }
       const staging = yield* fs.makeTempDirectoryScoped({
@@ -401,12 +445,7 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
           duration: DOWNLOAD_STALL_TIMEOUT,
           orElse: () => Effect.fail(stalled()),
         }),
-        Effect.mapError(
-          wrapFailure(
-            "download",
-            "Could not download OpenCode. Check your connection and try again.",
-          ),
-        ),
+        Effect.mapError(wrapFailure("download", DOWNLOAD_FAILED)),
       );
       yield* response.stream.pipe(
         Stream.timeoutOrElse({
@@ -430,11 +469,11 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
           }),
         ),
         Stream.run(fs.sink(archivePath, { flag: "wx", mode: 0o600 })),
-        Effect.mapError(
-          wrapFailure(
-            "download",
-            "Could not download OpenCode. Check your connection and try again.",
-          ),
+        // Only writing the archive fails with a PlatformError; the connection has its own errors.
+        Effect.mapError((cause) =>
+          cause._tag === "PlatformError"
+            ? installationError("install", WRITE_FAILED, cause)
+            : wrapFailure("download", DOWNLOAD_FAILED)(cause),
         ),
       );
       if (downloadedBytes !== release.archiveBytes || hash.digest("hex") !== release.sha256)
@@ -453,13 +492,21 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
       );
       // bsdtar (macOS, Windows System32) reads the zip archives; Linux gets tar.gz.
       const tarCommand = cliArchiveTarCommand(platform, environment);
-      const entries = (yield* runCommand(tarCommand, ["-tf", archivePath]))
+      // Windows' tar reads its arguments in the system code page, so it cannot open a path with
+      // letters outside it, such as a Cyrillic user folder. Run in the staging folder instead,
+      // it needs plain names only.
+      const unpack = (args: ReadonlyArray<string>) =>
+        runCommand(tarCommand, args, { cwd: staging }).pipe(
+          Effect.mapError((cause) => installationError("extract", UNPACK_FAILED, cause)),
+        );
+      const archiveName = path.basename(archivePath);
+      const entries = (yield* unpack(["-tf", archiveName]))
         .trim()
         .split(/\r?\n/u)
         .map((entry) => entry.replace(/^\.\//u, ""));
       if (entries.length !== 1 || entries[0] !== executableName)
         return yield* installationError("extract", "The OpenCode archive has unexpected entries.");
-      yield* runCommand(tarCommand, ["-xf", archivePath, "-C", runtime]);
+      yield* unpack(["-xf", archiveName, "-C", path.basename(runtime)]);
       yield* SubscriptionRef.update(
         state,
         (current) =>
@@ -469,28 +516,22 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
             message: "Checking OpenCode.",
           }) satisfies ProviderInstallState,
       );
-      yield* validate(yield* executableIn(runtime), release.version).pipe(
+      // Antivirus can take the program away between these steps, or hold it past the timeout.
+      yield* executableIn(runtime).pipe(
+        Effect.flatMap((executablePath) => validate(executablePath, release.version)),
         Effect.timeout("90 seconds"),
+        Effect.mapError(wrapFailure("verify", RUNTIME_FAILED)),
       );
       yield* fs.writeFileString(
         path.join(runtime, ".install-complete.json"),
         yield* encodeRecord({ version: release.version, sha256: release.sha256 }),
         { flag: "wx", mode: 0o600 },
       );
-      // On Windows, Defender can briefly hold the verified executable open after `--version`.
-      const renameRuntime = fs.rename(runtime, destination);
-      yield* platform === "win32"
-        ? renameRuntime.pipe(Effect.retry({ times: 10, schedule: Schedule.spaced("100 millis") }))
-        : renameRuntime;
+      yield* moveDirectory(runtime, destination);
       yield* activate();
     },
     Effect.scoped,
-    Effect.mapError(
-      wrapFailure(
-        "install",
-        "Could not install OpenCode. Check disk space and directory access, then try again.",
-      ),
-    ),
+    Effect.mapError(wrapFailure("install", WRITE_FAILED)),
   );
 
   const start = gate
@@ -528,6 +569,9 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
               if (value.operationId !== operationId || value.phase === "succeeded") return value;
               const error = Cause.findErrorOption(cause);
               const cancelled = Cause.hasInterruptsOnly(cause);
+              const failureReason = Option.isSome(error)
+                ? INSTALL_FAILURE_REASONS[error.value.operation]
+                : undefined;
               return {
                 ...value,
                 phase: cancelled ? "cancelled" : "failed",
@@ -536,6 +580,7 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
                   : Option.isSome(error)
                     ? error.value.detail
                     : "Could not finish the OpenCode installation.",
+                ...(cancelled || failureReason === undefined ? {} : { failureReason }),
               } satisfies ProviderInstallState;
             }),
           ),
@@ -616,7 +661,8 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
 
 /**
  * Turns on the default OpenCode instance once a started install finishes. A
- * managed runtime is written as its binary path; a custom path is never replaced.
+ * managed runtime is written as its binary path, and cleared for a local one, since
+ * the copy it named may be gone; a custom path is never replaced.
  */
 export const activateOpenCodeInstance = Effect.fn("OpenCodeInstallation.activateInstance")(
   function* (installed: ProviderInstallState, managedDirectory: string) {
@@ -631,14 +677,14 @@ export const activateOpenCodeInstance = Effect.fn("OpenCodeInstallation.activate
         ? (instance.config as Record<string, unknown>)
         : {};
     const configured = typeof config.binaryPath === "string" ? config.binaryPath.trim() : "";
-    const replaceable =
-      configured === "" ||
-      configured === DEFAULT_BINARY ||
-      configured.startsWith(`${managedDirectory}${path.sep}`);
+    const managed = configured.startsWith(`${managedDirectory}${path.sep}`);
+    const replaceable = configured === "" || configured === DEFAULT_BINARY || managed;
     const binaryPath =
       installed.source === "managed" && installed.executablePath && replaceable
         ? installed.executablePath
-        : configured || undefined;
+        : installed.source === "local" && managed
+          ? undefined
+          : configured || undefined;
     if (instance.enabled === true && config.enabled !== false && configured === (binaryPath ?? ""))
       return;
     const { binaryPath: _previous, ...rest } = config;

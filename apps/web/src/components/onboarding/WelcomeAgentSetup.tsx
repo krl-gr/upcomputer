@@ -1,12 +1,10 @@
+import { textDirection } from "~/textDirection";
 import { providerStatusText } from "@t3tools/client-runtime/provider-status-text";
-import type {
-  EnvironmentId,
-  ProviderAuthState,
-  ProviderInstallState,
-  ProviderInstanceId,
-  ServerProvider,
-  ServerSettings,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ProviderAuthState, ProviderInstallState } from "@t3tools/contracts/providerSetup";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import type { ServerSettings } from "@t3tools/contracts/settings";
 import { resolveProviderInstanceDisplayName as agentName } from "@t3tools/client-runtime/state/provider-instance-display";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import {
@@ -14,13 +12,14 @@ import {
   squashAtomCommandFailure,
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
+import { vendorInstallerNote } from "@t3tools/client-runtime/provider-install";
 import { vendorCliInstallCommand } from "@t3tools/shared/vendorCliInstall";
-import type { Atom } from "effect/reactivity";
+import type * as Atom from "effect/reactivity/Atom";
 import { type M, msg, T, useGT, useMessages } from "gt-react";
 import { CheckIcon, CopyIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { isWebUrl } from "../../browser/webUrl";
+import { isWebUrl } from "@t3tools/shared/url";
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { ensureLocalApi } from "../../localApi";
 import { cn } from "../../lib/utils";
@@ -791,8 +790,18 @@ function StepTitle({ children, done }: { readonly children: ReactNode; readonly 
   );
 }
 
-function StepText({ children }: { readonly children: ReactNode }) {
-  return <p className="mt-0.5 text-muted-foreground">{children}</p>;
+function StepText({
+  children,
+  dir,
+}: {
+  readonly children: ReactNode;
+  readonly dir?: ReturnType<typeof textDirection>;
+}) {
+  return (
+    <p dir={dir} className="mt-0.5 text-muted-foreground">
+      {children}
+    </p>
+  );
 }
 
 function StepActions({ children }: { readonly children: ReactNode }) {
@@ -952,6 +961,7 @@ function StepBody({
       const running = isInstallRunning(install);
       const startError = setup.installErrors.get(instanceId) ?? null;
       const failed = startError !== null || install?.phase === "failed";
+      const installerNote = vendorInstallerNote(provider, install);
       const command = isFirstClassAgentDriver(provider.driver)
         ? vendorCliInstallCommand(provider.driver, platform)
         : null;
@@ -973,15 +983,18 @@ function StepBody({
               {startError ?? install?.message ?? gt`Could not install.`}
             </p>
           ) : (
-            <StepText>
+            <>
               {running ? (
-                <InstallProgressText install={install} />
+                <StepText>
+                  <InstallProgressText install={install} />
+                </StepText>
               ) : setup.preparing.has(instanceId) ? (
-                gt`Starting the official installer…`
-              ) : (
-                gt`Installs with the official installer.`
-              )}
-            </StepText>
+                <StepText>{gt`Starting the official installer…`}</StepText>
+              ) : null}
+            </>
+          )}
+          {installerNote === null ? null : (
+            <StepText dir={textDirection(m(installerNote))}>{m(installerNote)}</StepText>
           )}
           <StepActions>
             {!running && !setup.preparing.has(instanceId) ? (
@@ -1053,11 +1066,12 @@ function StepBody({
             </p>
           ) : (
             <StepText>
-              {step.status === "verifying"
-                ? gt`Checking your sign-in…`
-                : step.status === "stopped" && !starting
-                  ? gt`Sign-in stopped.`
-                  : gt`Getting the sign-in page ready…`}
+              {step.message ??
+                (step.status === "verifying"
+                  ? gt`Checking your sign-in…`
+                  : step.status === "stopped" && !starting
+                    ? gt`Sign-in stopped.`
+                    : gt`Getting the sign-in page ready…`)}
             </StepText>
           )}
           <StepActions>

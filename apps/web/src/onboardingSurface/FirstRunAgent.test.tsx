@@ -1,13 +1,10 @@
 // @vitest-environment jsdom
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
-import {
-  EnvironmentId,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type ProviderInstallState,
-  type ServerProvider,
-} from "@t3tools/contracts";
-import { AtomRegistry } from "effect/reactivity";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ProviderInstallState } from "@t3tools/contracts/providerSetup";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, useEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
@@ -29,6 +26,7 @@ const mocks = await vi.hoisted(async () => {
       install: Atom.make<ProviderInstallState | null>(null).pipe(Atom.keepAlive),
       otherProviders: Atom.make<ReadonlyArray<ServerProvider> | null>(null).pipe(Atom.keepAlive),
       otherInstall: Atom.make<ProviderInstallState | null>(null).pipe(Atom.keepAlive),
+      providersByEnvironment: Atom.make(new Map()),
       threads: Atom.make<ReadonlyArray<{ latestUserMessageAt: string | null }>>([]).pipe(
         Atom.keepAlive,
       ),
@@ -37,6 +35,7 @@ const mocks = await vi.hoisted(async () => {
 });
 
 vi.mock("../state/server", () => ({
+  providersByEnvironmentIgnoringCheckedAtAtom: mocks.atoms.providersByEnvironment,
   serverEnvironment: {
     providersValueAtom: (environmentId: string) =>
       environmentId === "other" ? mocks.atoms.otherProviders : mocks.atoms.providers,
@@ -306,6 +305,36 @@ it("retries a failed download once by itself before it offers Retry", async () =
   expect(committed.at(-1)).toMatchObject({ kind: "failed", reason: "install" });
   expect(mocks.startInstall.mock.calls.length).toBe(installs + 1);
   expect(retriedEvents()).toEqual([autoRetried]);
+});
+
+it("puts a removed program back on Try again, and checks the new copy", async () => {
+  const gone = (checkedAt: string) =>
+    openCode({ status: "error", installed: false, statusReason: "not_found", checkedAt });
+  await startInstalled("removed");
+  const attempts = mocks.startInstall.mock.calls.length;
+  await update(() => registry.set(testAtoms.providers, [gone("2026-10-25T00:00:01.000Z")]));
+  expect(mocks.startInstall.mock.calls.length).toBe(attempts + 1);
+  // The app's own second attempt downloads it again, and it is removed again.
+  await update(() =>
+    registry.set(testAtoms.install, installState("removed-2", { phase: "succeeded" })),
+  );
+  // Nothing else would check the new copy.
+  expect(mocks.startInstall.mock.calls.length).toBe(attempts + 2);
+  expect(committed.every((status) => status?.kind !== "failed")).toBe(true);
+  await update(() => registry.set(testAtoms.providers, [gone("2026-10-25T00:00:09.000Z")]));
+  expect(committed.at(-1)).toMatchObject({ kind: "failed", reason: "not_found" });
+  expect(failedEvents()).toEqual([failedOf("not_found"), failedOf("not_found")]);
+
+  await update(() => retry());
+  expect(retrying).toBe(true);
+  await update(() =>
+    registry.set(testAtoms.install, installState("removed-3", { phase: "succeeded" })),
+  );
+  // The old copy's failure says nothing about this one, which is checked before it is judged.
+  expect(committed.at(-1)).toMatchObject({ kind: "preparing" });
+  expect(failedEvents()).toHaveLength(2);
+  await update(() => registry.set(testAtoms.providers, [openCode()]));
+  expect(committed.at(-1)).toBeNull();
 });
 
 it("offers Try again again at the timeout when a retried install's request never answers", async () => {

@@ -1,20 +1,10 @@
 {
   "a296e790f9a214aa": ["切换到 ", ["requestedApp"], "？"],
-  "0ce4afa127b42905": [
-    "切换将关闭 ",
-    ["runningApp"],
-    "。本地终端中的命令将停止，正在运行的智能体可能会被中断。"
-  ],
+  "0ce4afa127b42905": ["切换将关闭 ", ["runningApp"], "。本地终端中的命令将停止，正在运行的智能体可能会被中断。"],
   "ca6445ddae9080f7": ["切换到 ", ["requestedApp"]],
   "a1f25b9eb19f653d": ["无法切换到 ", ["requestedApp"]],
   "e596d72661bcd5cc": "请确认该应用仍已安装，并且你有权限打开它。",
-  "bc6141a0927f0417": [
-    "此消息之后，",
-    ["runningApp"],
-    " 将关闭。请手动打开 ",
-    ["requestedApp"],
-    " 以继续。"
-  ],
+  "bc6141a0927f0417": ["此消息之后，", ["runningApp"], " 将关闭。请手动打开 ", ["requestedApp"], " 以继续。"],
   "be9c862bf6362cf6": "请输入包含 index.html 的构建目录的完整路径。",
   "2fcf62b16083c240": "无法保存前端偏好设置",
   "e65bbe9fcd576a10": "确定",
@@ -28,7 +18,7 @@
   "2a1bb6d6e945a5e9": "复制详情",
   "36376190a4b2e0fa": "退出",
   "8ac85f6f6b935f15": "服务器没有输出任何内容。",
-  "1487e91b42c0be12": "此版本的 Up.computer 不支持该数据库的迁移历史记录。请使用上次向此数据库写入数据的版本，或安装兼容的更新。",
+  "7ac6c5e098aabe51": "wslpath 等待 WSL 响应超时。",
   "4b99117c06a10209": ["版本 ", ["version"], "。日志：", ["logDir"]],
   "8d0e24a49eef1cd1": "请检查开发服务器，然后重试。",
   "84da4a267b180590": "将 Web 应用构建到此文件夹。出现 index.html 后窗口会重新加载。",
@@ -144,63 +134,26 @@
   "c38ec1ad5100c82e": "需要手动更新",
   "50423d47fe8e463f": "此副本无法安装更新。请直接运行 AppImage，或在 Ubuntu 或 Debian 上安装 .deb 软件包。",
   "9836bb67559ddebc": "打开下载页面",
+  "1487e91b42c0be12": "此版本的 Up.computer 不支持该数据库的迁移历史记录。请使用上次向此数据库写入数据的版本，或安装兼容的更新。",
   "387fc76d5a69dd0f": "Up.computer 无法启动",
-  "5f78375b944120c7": [
-    "Up.computer 无法启动",
-    ["reason"],
-    "。请重新安装最新版本；如果仍无法解决，请将 ",
-    ["logDir"],
-    " 中的日志发送给我们。\n\n步骤：",
-    ["stage"]
-  ],
-  "79071b2dcf22fd93": [
-    "Up.computer 无法启动",
-    ["reason"],
-    "。请重新安装最新版本；如果仍无法解决，请将日志发送给我们。\n\n步骤：",
-    ["stage"]
-  ],
+  "5f78375b944120c7": ["Up.computer 无法启动", ["reason"], "。请重新安装最新版本；如果仍无法解决，请将 ", ["logDir"], " 中的日志发送给我们。\n\n步骤：", ["stage"]],
+  "79071b2dcf22fd93": ["Up.computer 无法启动", ["reason"], "。请重新安装最新版本；如果仍无法解决，请将日志发送给我们。\n\n步骤：", ["stage"]],
   "6ef34e4975bbe3d8": "此 Up.computer 主目录不可用",
   "b229593917579f7e": "输入在此设备、你的局域网或 tailnet 上运行的 Up.computer 开发服务器的根 URL。",
   "93c549f4843756b5": "你的组织托管策略阻止了 Up.computer 启动。请将以下详细信息发送给你的 IT 管理员。",
   "1aaa751d394564a6": "Up.computer 无法启动",
   "8066cd5c0881cbf7": ["版本 ", ["version"], "。Up.computer 会在后台重试。日志：", ["logDir"]],
   "b3b32bfa7854fcce": "WSL 不可用",
-  "828925a7162b3b02": [
-    "Up.computer 无法在 WSL 中启动（",
-    ["reason"],
-    "），因此本次在 Windows 上运行。下次启动应用时会再次尝试 WSL。"
-  ],
-  "9eb32f42d444bf4e": [
-    "Up.computer 无法在 WSL 中启动（",
-    ["reason"],
-    "），因此暂时在 Windows 上运行。请修复 WSL，然后在“设置 > 共享与访问”中重新开启。"
-  ],
+  "828925a7162b3b02": ["Up.computer 无法在 WSL 中启动（", ["reason"], "），因此本次在 Windows 上运行。下次启动应用时会再次尝试 WSL。"],
+  "9eb32f42d444bf4e": ["Up.computer 无法在 WSL 中启动（", ["reason"], "），因此暂时在 Windows 上运行。请修复 WSL，然后在“设置 > 共享与访问”中重新开启。"],
   "20beba5888ab1f1e": "另一个 Up.computer 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `up update`。如果旧版启动器无法更新，请运行 `up service uninstall`，并可使用当前 CLI 运行 `up service install` 重新安装。请在每条命令中通过 `--base-dir` 指定该服务的 Up.computer 主目录。然后重新打开 Up.computer。你也可以设置单独的 UPCOMPUTER_HOME，并与正在运行的服务器配对。",
   "ea8f25763a2870bb": [
     "另一个 Up.computer 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `up update`。如果旧版启动器无法更新，请运行 `up service uninstall`，并可使用当前 CLI 运行 `up service install` 重新安装。请在每条命令中传入 `",
     ["flag"],
     "`。然后重新打开 Up.computer。你也可以设置单独的 UPCOMPUTER_HOME，并与正在运行的服务器配对。"
   ],
-  "c8dd0b5acdd26f6d": [
-    "Up.computer 后台服务正在使用此 Up.computer 主目录（PID ",
-    ["pid"],
-    "，端口 ",
-    ["port"],
-    "，版本 ",
-    ["version"],
-    "）。请使用 `",
-    ["command"],
-    "` 停止它，然后重新打开 Up.computer。你也可以设置单独的 UPCOMPUTER_HOME 并与正在运行的服务器配对。"
-  ],
-  "eaaa27c08f18fcd0": [
-    "Up.computer 后台服务正在使用此 Up.computer 主目录（PID ",
-    ["pid"],
-    "，端口 ",
-    ["port"],
-    "）。请使用 `",
-    ["command"],
-    "` 停止它，然后重新打开 Up.computer。你也可以设置单独的 UPCOMPUTER_HOME 并与正在运行的服务器配对。"
-  ],
+  "c8dd0b5acdd26f6d": ["Up.computer 后台服务正在使用此 Up.computer 主目录（PID ", ["pid"], "，端口 ", ["port"], "，版本 ", ["version"], "）。请使用 `", ["command"], "` 停止它，然后重新打开 Up.computer。你也可以设置单独的 UPCOMPUTER_HOME 并与正在运行的服务器配对。"],
+  "eaaa27c08f18fcd0": ["Up.computer 后台服务正在使用此 Up.computer 主目录（PID ", ["pid"], "，端口 ", ["port"], "）。请使用 `", ["command"], "` 停止它，然后重新打开 Up.computer。你也可以设置单独的 UPCOMPUTER_HOME 并与正在运行的服务器配对。"],
   "2f42d5fffb886294": [
     "另一个 Up.computer 服务器（例如 `up serve`，或通过 SSH 启动的服务器）正在使用此 Up.computer 主目录（PID ",
     ["pid"],

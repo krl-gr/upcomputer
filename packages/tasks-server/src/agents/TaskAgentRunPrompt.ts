@@ -6,7 +6,7 @@ import type {
   TaskEvent,
   TaskPromptSettings,
 } from "@t3tools/tasks-contracts/v1";
-import type { ThreadId } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 
 import { BLOCKED_TASK_STATUS, RESUMED_TASK_STATUS } from "./runStatuses.ts";
 import { previousRunSection, recentEventsSection } from "./TaskAgentRunContext.ts";
@@ -63,6 +63,8 @@ function outputSection(task: Task): string {
  */
 export function prompt(input: {
   readonly agent: TaskAgent;
+  /** Every turn of a bot carries its instructions in the bot block, before this message. */
+  readonly isBot: boolean;
   readonly task: Task;
   readonly runId: TaskAgentRunId;
   readonly threadId: ThreadId;
@@ -73,7 +75,7 @@ export function prompt(input: {
   readonly previousRun: TaskAgentRun | null;
 }): string {
   const { agent, task, runId, threadId, settings, globalPosition, trigger } = input;
-  return `${agent.config.instructions.trim()}
+  return `${input.isBot ? "" : agent.config.instructions.trim()}
 
 Task execution guidance:
 ${settings.taskExecution.trim() || "(none)"}

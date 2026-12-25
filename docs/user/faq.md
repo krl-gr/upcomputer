@@ -91,7 +91,7 @@ tunnel that runs on your computer. The relay does not carry your sessions.
 
 Up.computer does send basic product usage events, such as which provider and model ran and token
 totals. They never include prompts, replies or file contents. To turn them off, turn off
-**Share anonymous usage data** in **Settings > About**, or set `T3CODE_TELEMETRY_ENABLED=false` or
+**Share usage data** in **Settings > About**, or set `T3CODE_TELEMETRY_ENABLED=false` or
 `DO_NOT_TRACK=1` before starting the server. See
 [Product usage data](./telemetry.md) for the full list.
 
@@ -127,8 +127,8 @@ as failed is the cause. Tailscale is a good fallback if Connect keeps dropping. 
 
 ## Worktrees are eating my disk. How do I clean them up?
 
-Open **Settings → Worktrees** and turn on **Automatic worktree cleanup**. You can also run a cleanup
-from there right away. See [Storage cleanup](./project-settings.md#storage-cleanup).
+Open **Settings → Worktrees** and turn on **Automatic worktree cleanup**. To run a cleanup right
+away, choose **Delete now** in **Settings → Maintenance → Cleanup**. See [Storage cleanup](./project-settings.md#storage-cleanup).
 
 ## Will my computer sleep in the middle of a long run?
 

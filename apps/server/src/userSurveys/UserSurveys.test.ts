@@ -1,7 +1,8 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import type { ManagedPolicyDocument, UserFeedback, UserSurveyReport } from "@t3tools/contracts";
+import type { ManagedPolicyDocument } from "@t3tools/contracts/managedPolicy";
+import type { UserFeedback, UserSurveyReport } from "@t3tools/contracts/userSurvey";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import type { UpcomputerBuildKind } from "@t3tools/shared/upcomputerIdentity";
 import * as ConfigProvider from "effect/ConfigProvider";
@@ -199,7 +200,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("UserSurveys", (i
       // With analytics on, the answer carries the usual app details.
       assert.strictEqual(sent!.properties.$process_person_profile, false);
       assert.isString(sent!.properties.t3CodeVersion);
-      assert.notProperty(sent!.properties, "$ip");
+      assert.strictEqual(sent!.properties.$ip, "127.0.0.1");
     }),
   );
 
@@ -399,7 +400,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("UserSurveys", (i
 
       // System info with analytics on: identified, with the usual app details and the kernel version.
       const withInfo = yield* send({ text: "Idea", systemInfo: SYSTEM_INFO }, true);
-      assert.notProperty(withInfo.properties, "$ip");
+      assert.strictEqual(withInfo.properties.$ip, "127.0.0.1");
       assert.notProperty(withInfo.properties, "email");
       assert.isString(withInfo.properties.t3CodeVersion);
       assert.strictEqual(withInfo.properties.appVersion, "0.0.40");

@@ -2,6 +2,7 @@ import { defaultBotAppearance } from "@t3tools/tasks-contracts/v1";
 import { EllipsisIcon } from "lucide-react";
 import { it, vi } from "vite-plus/test";
 
+import { createSearchHighlight } from "../components/sidebar/SidebarSearchResults";
 import { SidebarThreadHeader } from "../components/sidebar/SidebarThreadHeader";
 import {
   SidebarMenu,
@@ -127,10 +128,11 @@ const TOP_MENU_STATES: ReadonlyArray<UiState> = [
         searchInputRef={searchInputRef}
         searchQuery=""
         onSearchQueryChange={noop}
+        onSearchFocus={noop}
         onSearchKeyDown={noop}
         isSearching={false}
-        searchResultCount={0}
-        activeSearchResultIndex={0}
+        searchResultKeys={[]}
+        searchHighlight={createSearchHighlight()}
         onClearSearch={noop}
       />
     ),

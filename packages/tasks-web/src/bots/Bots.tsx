@@ -28,11 +28,8 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import {
-  AuthOrchestrationOperateScope,
-  type EnvironmentId,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { BOTS_RPC_METHODS, type Bot } from "@t3tools/tasks-contracts/v1";
 import * as Schema from "effect/Schema";
 import {
@@ -237,7 +234,12 @@ function LoadingBotsSection({ rows }: { readonly rows: number }) {
         <div className={`${SIDEBAR_SECTION_HEADER_GAP} ${SIDEBAR_MENU_SCOPE}`}>
           <SidebarMenu>
             {rows === 0 ? (
-              <SidebarEmptyRow label={gt`New bot`} disabled onClick={() => {}} />
+              <SidebarEmptyRow
+                label={gt`New bot`}
+                track="bots.create"
+                disabled
+                onClick={() => {}}
+              />
             ) : (
               Array.from({ length: rows }, (_, index) => (
                 <SidebarMenuItem key={index}>
@@ -407,7 +409,12 @@ export function BotsSection({ lists }: { readonly lists: ReadonlyArray<BotSectio
                 {gt`No bots in this project`}
               </li>
             ) : (
-              <SidebarEmptyRow label={gt`New bot`} disabled={!canWrite} onClick={create} />
+              <SidebarEmptyRow
+                label={gt`New bot`}
+                track="bots.create"
+                disabled={!canWrite}
+                onClick={create}
+              />
             )}
           </SidebarMenu>
         </div>

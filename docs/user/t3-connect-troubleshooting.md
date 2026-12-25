@@ -32,6 +32,14 @@ The tunnel is up, but Up.computer didn't respond on `127.0.0.1` (crashed, starti
 
 Restart Up.computer on the host (`up service restart` for a background service) and run `up connect status`.
 
+## Up.computer on the host returned an error
+
+The host answered but couldn't complete the request. A full disk on the host is one cause.
+
+1. Check that the host has free disk space.
+2. Restart Up.computer on the host (`up service restart` for a background service).
+3. If it keeps failing, copy the diagnostics from **Details** and look for the trace ID in Up.computer's log on the host.
+
 <a id="the-t3-connect-address-does-not-resolve-or-answer"></a>
 
 ## The UpComputer Connect address does not resolve or answer

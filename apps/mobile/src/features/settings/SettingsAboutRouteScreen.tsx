@@ -1,3 +1,6 @@
+import { useAtomValue } from "@effect/atom-react";
+import { storeReviewUrl } from "@t3tools/client-runtime/app-store";
+import { UPCOMPUTER_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
 import { T, useGT } from "gt-react-native";
 import * as Dialog from "../../components/ui/Dialog";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
@@ -10,7 +13,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView } from "../../components/ui/AppSymbol";
+import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 import { useDeadlinePassed } from "../../lib/clock";
+import { openStorePage, storePlatform, storeUpdateAtom } from "../app-store/storeUpdate";
 import {
   type AppUpdateCheckState,
   isAppUpdateCheckAvailable,
@@ -53,6 +58,7 @@ function AppSettingsSection() {
   const updateState =
     checkState.state === "current" && confirmationExpired ? "idle" : checkState.state;
   const androidUpdate = useAndroidUpdate();
+  const storeUpdate = useAtomValue(storeUpdateAtom);
   const updateInFlight = useRef(false);
   const hiddenUpdateTapCount = useRef(0);
 
@@ -105,7 +111,7 @@ function AppSettingsSection() {
           ? gt`Update ready`
           : updateState === "restarting"
             ? gt`Restarting…`
-            : updateState === "current"
+            : updateState === "current" && storeUpdate === null
               ? gt`Up to date`
               : null;
 
@@ -132,6 +138,20 @@ function AppSettingsSection() {
 
   const appRows = (
     <>
+      {storeUpdate === null ? null : (
+        <SettingsRow
+          icon="arrow.down.circle"
+          label={gt`Update available`}
+          onPress={openStorePage}
+        />
+      )}
+      {UPCOMPUTER_PRODUCT_FLAGS.appStores ? (
+        <SettingsRow
+          icon="star"
+          label={gt`Rate Up.computer`}
+          onPress={() => void tryOpenExternalUrl(storeReviewUrl(storePlatform))}
+        />
+      ) : null}
       <SettingsRow icon="internaldrive" label={gt`Client Storage`} target="SettingsClientStorage" />
       <SettingsRow icon="stethoscope" label={gt`Diagnostics`} target="SettingsDiagnostics" />
       <SettingsRow
@@ -139,7 +159,7 @@ function AppSettingsSection() {
         label={gt`Open source licenses`}
         target="SettingsOpenSourceLicenses"
       />
-      <SettingsRow icon="doc.text" label={gt`Legal`} fullScreenTarget="SettingsLegal" />
+      <SettingsRow icon="doc.text" label={gt`Privacy policy`} fullScreenTarget="SettingsLegal" />
     </>
   );
 

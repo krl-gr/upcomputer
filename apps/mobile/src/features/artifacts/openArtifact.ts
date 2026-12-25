@@ -1,5 +1,5 @@
 import { StackActions, useNavigation } from "@react-navigation/native";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ArtifactTarget } from "@t3tools/tasks-client/artifacts/artifactKeys";
 import { parseArtifactHref } from "@t3tools/tasks-contracts/v1";
 import { use } from "react";

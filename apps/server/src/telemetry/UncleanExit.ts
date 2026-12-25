@@ -2,7 +2,7 @@
  * The session marker behind `app.unclean_exit`: written at start, removed at a
  * clean stop, so a start that finds it knows the previous one did not stop.
  */
-import { DESKTOP_SESSION_STATE_FILE, DesktopSessionState } from "@t3tools/contracts";
+import { DESKTOP_SESSION_STATE_FILE, DesktopSessionState } from "@t3tools/contracts/errorTelemetry";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -81,6 +81,8 @@ type UncleanExitReason =
   | "suspended"
   | "renderer_gone"
   | "backend_exited"
+  /** The app was running and ended with no word from the OS: killed, crashed or lost power. */
+  | "app_ended"
   | "unknown";
 
 /**
@@ -114,7 +116,7 @@ function explainUncleanExit(
         ...(last.signal === null ? {} : { exitSignal: last.signal }),
       };
     case "running":
-      return { reason: "unknown" };
+      return { reason: "app_ended" };
   }
 }
 

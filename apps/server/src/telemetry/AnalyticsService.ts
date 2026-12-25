@@ -1,14 +1,23 @@
 /**
- * Events go straight to the Up.computer PostHog project. Each event carries a
- * uuid, so PostHog can tell a retried copy from a new event.
+ * Events go straight to the Up.computer PostHog project, each with a uuid so a retried copy is
+ * recognized. Upstream's tiers and ingest are not used: the switch is on or off, and `status`,
+ * `setTier` and `recordError` answer upstream's callers in terms of it.
  */
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import {
   resolveUpcomputerBuildKind,
   type UpcomputerBuildKind,
 } from "@t3tools/shared/upcomputerIdentity";
-import { isCiEnvironment, isDoNotTrackSet } from "@t3tools/shared/otelEnvironment";
-import type { ClientOs, TelemetryPreference } from "@t3tools/contracts";
+import { resolveTelemetryStatus } from "@t3tools/shared/otelEnvironment";
+import type { ClientOs } from "@t3tools/contracts/baseSchemas";
+import {
+  type ClientTelemetryEvent,
+  TelemetryLockedError,
+  type ServerSetTelemetryTierInput,
+  type ServerTelemetryStatus,
+  type TelemetryPreference,
+} from "@t3tools/contracts/server";
+import { ServerSettingsError } from "@t3tools/contracts/settings";
 import * as Clock from "effect/Clock";
 import * as Config from "effect/Config";
 import * as ConfigProvider from "effect/ConfigProvider";
@@ -16,6 +25,7 @@ import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
+import * as Equal from "effect/Equal";
 import * as Exit from "effect/Exit";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
@@ -25,7 +35,10 @@ import type * as PlatformError from "effect/PlatformError";
 import * as Random from "effect/Random";
 import * as Ref from "effect/Ref";
 import * as Result from "effect/Result";
+import type * as Scope from "effect/Scope";
 import * as Semaphore from "effect/Semaphore";
+import * as Stream from "effect/Stream";
+import * as SubscriptionRef from "effect/SubscriptionRef";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
@@ -33,6 +46,8 @@ import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import packageJson from "../../package.json" with { type: "json" };
 import * as ServerConfig from "../config.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
+import { projectWithoutFull } from "./eventProjection.ts";
+import { countryOnlyProperties, WITHOUT_PLACE } from "./country.ts";
 import { getTelemetryIdentity, type TelemetryOwner } from "./Identify.ts";
 import * as TelemetryOptOut from "./TelemetryOptOut.ts";
 import * as UncleanExit from "./UncleanExit.ts";
@@ -55,6 +70,21 @@ export interface RecordOptions {
   /** A fixed id makes PostHog keep one copy of an event sent more than once. */
   readonly uuid?: string;
   readonly anonymous?: boolean;
+  /**
+   * How long ago a client saw the event, which dates it. Dropped when that was before this server
+   * had consent.
+   */
+  readonly ageMs?: number;
+}
+
+/** Upstream's automatic error report. Ours is `app.error`, sent by `ErrorTelemetry`. */
+interface AnalyticsErrorReport {
+  readonly runtime: "server" | "web" | "desktop";
+  readonly source: string;
+  readonly errorTag: string;
+  readonly appFrames?: ReadonlyArray<string> | undefined;
+  readonly provider?: string | undefined;
+  readonly rawModel?: string | undefined;
 }
 
 interface DeliveryState {
@@ -90,15 +120,10 @@ function retryDelayMs(failures: number, random: number): number {
   return Math.round(ceiling / 2 + (ceiling / 2) * random);
 }
 
-/**
- * For an answer sent with analytics off. PostHog fills `$ip` from the request unless the
- * event carries a non-empty one (`sanitizeEvent` in PostHog's ingestion), so this is the
- * value PostHog writes for its own server-side events; `$geoip_disable` skips the location.
- */
+/** For an answer sent with analytics off, and any other event that carries no install id. */
 const ANONYMOUS_EVENT_PROPERTIES = {
   $process_person_profile: false,
-  $ip: "127.0.0.1",
-  $geoip_disable: true,
+  ...WITHOUT_PLACE,
 } as const;
 
 const UPCOMPUTER_POSTHOG_PROJECT_KEY = "phc_uqRUAQavAKuUny7uFxm8tqr6nyVDpdoSARKsWNzs8wBx";
@@ -151,6 +176,7 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 
 export type TelemetryMilestone =
   | "app.first_thread_created"
+  | "app.first_message_typed"
   | "app.first_message_sent"
   | "app.first_turn_completed"
   | "app.first_task_created"
@@ -158,7 +184,9 @@ export type TelemetryMilestone =
   | "app.first_agent_run"
   | "app.first_automation_created"
   | "app.first_scheduled_task_created"
-  | "app.first_bot_chat";
+  | "app.first_bot_chat"
+  | "app.first_bot_created"
+  | "app.first_artifact_created";
 
 // 0.0.32 wrote this marker, so installs upgraded from it never report a second first launch.
 const FIRST_LAUNCH_MARKER_FILE = "telemetry-first-launch-v1";
@@ -168,6 +196,9 @@ const INTERNAL_DEVICE_MARKER_FILE = "telemetry-internal-device";
 // Created together with the first-launch claim. Installs that were first launched by an
 // older build have threads already, so their next thread is not their first one.
 const MILESTONES_DIR = "telemetry-milestones";
+// The same for a server run without the desktop app. Its marks are `server.first_*`, so they
+// never mix into the desktop funnel, and exist only where no install id was there before.
+const SERVER_MILESTONES_DIR = "telemetry-server-milestones";
 
 // Users name or import their own distros, so only well-known families are reported.
 const WSL_DISTRO_FAMILIES = [
@@ -197,6 +228,23 @@ const wslDistroFamily = (distroName: string): string | undefined => {
 export class AnalyticsService extends Context.Service<
   AnalyticsService,
   {
+    /**
+     * This server's switch in upstream's terms: `minimal` while it is on, `off` otherwise, never
+     * `full`. `paused` while the desktop login shell may still hold an opt-out.
+     */
+    readonly status: Effect.Effect<ServerTelemetryStatus>;
+    /** Emits the status now and after each change. */
+    readonly statusChanges: Stream.Stream<ServerTelemetryStatus>;
+    /**
+     * Upstream's tier choice, applied to the switch: `off` turns it off, any other tier turns it
+     * on when the user asked to raise it here. Another device's choice can only turn it off.
+     */
+    readonly setTier: (
+      input: ServerSetTelemetryTierInput,
+    ) => Effect.Effect<ServerTelemetryStatus, TelemetryLockedError | ServerSettingsError>;
+    /** Always false: upstream's `error.reported` is a Full event. `app.error` covers errors. */
+    readonly recordError: (report: AnalyticsErrorReport) => Effect.Effect<boolean>;
+
     /** Whether the event was queued to send; false when telemetry is off. */
     readonly record: (
       event: string,
@@ -208,6 +256,7 @@ export class AnalyticsService extends Context.Service<
     readonly recordMilestone: (
       event: TelemetryMilestone,
       properties?: Readonly<Record<string, unknown>>,
+      options?: Pick<RecordOptions, "ageMs">,
     ) => Effect.Effect<void>;
 
     readonly flush: Effect.Effect<void>;
@@ -221,6 +270,14 @@ export class AnalyticsService extends Context.Service<
       owners: ReadonlyArray<TelemetryOwner>,
       observedBy: "server" | "client",
     ) => Effect.Effect<void>;
+    /**
+     * `recordOwners` for owners that stay observed until the scope closes, such as a connected
+     * client's. They are observed again when telemetry is turned back on.
+     */
+    readonly watchOwners: (
+      owners: ReadonlyArray<TelemetryOwner>,
+      observedBy: "server" | "client",
+    ) => Effect.Effect<void, never, Scope.Scope>;
     /**
      * Sends one event now and says whether PostHog took it. Only for what the user chose
      * to send, so with analytics off (or `anonymous`) it still goes, carrying just
@@ -270,37 +327,44 @@ export const make = Effect.gen(function* () {
   const telemetryConfig = yield* TelemetryEnvConfig;
   const hostEnvironment = yield* HostProcess.Environment;
   const awaitingShellConsent = hostEnvironment.T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING === "1";
-  const enabledByDefault = !isCiEnvironment(hostEnvironment);
-  const enabledAtStartup = Option.getOrElse(telemetryConfig.enabled, () => enabledByDefault);
-  const environmentAllowsAtStartup = enabledAtStartup && !isDoNotTrackSet(hostEnvironment);
+  // `DO_NOT_TRACK`, CI and upstream's T3CODE_TELEMETRY_TIER are read live, in upstream's order.
+  const environmentAllows = (enabled: Option.Option<boolean>) =>
+    resolveTelemetryStatus({
+      env: {
+        ...hostEnvironment,
+        T3CODE_TELEMETRY_ENABLED: Option.getOrUndefined(Option.map(enabled, String)),
+      },
+    }).effectiveTier !== "off";
+  const environmentAllowsAtStartup = environmentAllows(telemetryConfig.enabled);
   // A managed policy can switch analytics off over the environment, never on.
-  const policyAllows =
-    ManagedPolicy.deniedBy(yield* ManagedPolicy.ManagedPolicy, "telemetry") === undefined;
+  const deniedByPolicy = ManagedPolicy.deniedBy(yield* ManagedPolicy.ManagedPolicy, "telemetry");
+  const policyAllows = deniedByPolicy === undefined;
   const shellConsentPending = Effect.sync(
     () => awaitingShellConsent && hostEnvironment.T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING === "1",
   );
   // True once the environment turns telemetry off. The desktop starts this server from its
   // shell-env cache, so after discovery the live value wins, in either direction.
   const environmentOptOut = Effect.suspend(() => {
-    // DO_NOT_TRACK turns telemetry off, also when only the login shell sets it.
-    if (isDoNotTrackSet(hostEnvironment)) return Effect.succeed(true);
     if (!awaitingShellConsent || hostEnvironment.T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING === "1")
-      return Effect.succeed(!enabledAtStartup);
+      return Effect.succeed(!environmentAllows(telemetryConfig.enabled));
     const preference = hostEnvironment.T3CODE_TELEMETRY_ENABLED;
     return Config.Boolean("T3CODE_TELEMETRY_ENABLED").pipe(
-      Config.withDefault(enabledByDefault),
+      Config.option,
       Effect.provideService(
         ConfigProvider.ConfigProvider,
         ConfigProvider.fromEnv({
           env: preference === undefined ? {} : { T3CODE_TELEMETRY_ENABLED: preference },
         }),
       ),
-      Effect.map((enabled) => !enabled),
+      Effect.map((enabled) => !environmentAllows(enabled)),
       Effect.orElseSucceed(() => true),
     );
   });
   const userOptOut = yield* TelemetryOptOut.load;
   let userOptedOut = userOptOut.optedOut;
+  // Turning the switch off ends consent for a send still waiting for its answer, also when the
+  // switch is back on by then.
+  let optOuts = 0;
   const telemetryEnabled = Effect.suspend(() => {
     if (!policyAllows || userOptedOut) return Effect.succeed(false);
     if (awaitingShellConsent && hostEnvironment.T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING === "1")
@@ -313,11 +377,14 @@ export const make = Effect.gen(function* () {
   const identityContext = yield* Effect.context<
     Effect.Services<typeof getTelemetryIdentity> | Effect.Services<typeof TelemetryOptOut.save>
   >();
+  const fileSystem = yield* FileSystem.FileSystem;
+  const hadInstallId = yield* fileSystem
+    .exists(serverConfig.anonymousIdPath)
+    .pipe(Effect.catchCause(() => Effect.succeed(true)));
   let { distinctId, installId } =
     environmentAllowsAtStartup && policyAllows && !userOptedOut
       ? yield* getTelemetryIdentity
       : { distinctId: null as string | null, installId: null as string | null };
-  const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const crypto = yield* SecureRandom.SecureRandom;
   const bufferRef = yield* Ref.make<ReadonlyArray<BufferedAnalyticsEvent>>([]);
@@ -338,6 +405,7 @@ export const make = Effect.gen(function* () {
   const hostArchitecture = yield* HostProcess.Architecture;
   const isDesktopBackend = serverConfig.mode === "desktop";
   const buildKind = yield* serverBuildKind;
+  const countryOnly = countryOnlyProperties();
   // Random per app launch (desktop) or per server start; never derived from the install.
   const desktopSessionId = isDesktopBackend
     ? Option.filter(telemetryConfig.desktopSessionId, (id) => UUID_PATTERN.test(id))
@@ -419,7 +487,6 @@ export const make = Effect.gen(function* () {
         properties: event.anonymous
           ? {
               ...event.properties,
-              // Events go straight to PostHog, which would otherwise keep the request's IP.
               ...ANONYMOUS_EVENT_PROPERTIES,
               t3CodeVersion: packageJson.version,
               telemetryChannel: ServerConfig.telemetryChannel,
@@ -427,6 +494,7 @@ export const make = Effect.gen(function* () {
           : {
               ...event.properties,
               ...(installId === null ? {} : { installId }),
+              ...countryOnly,
               $process_person_profile: false,
               platform: hostPlatform,
               wsl: wslDistro,
@@ -509,6 +577,7 @@ export const make = Effect.gen(function* () {
         return;
       }
 
+      const optOutsBefore = optOuts;
       const sent = yield* Effect.result(sendBatch(batch));
       if (Result.isSuccess(sent)) {
         yield* Ref.set(deliveryRef, {
@@ -519,6 +588,16 @@ export const make = Effect.gen(function* () {
           retryAt: 0,
         });
         continue;
+      }
+      if (optOuts !== optOutsBefore) {
+        yield* Ref.set(deliveryRef, {
+          failedBatch: [],
+          batchAttempts: 0,
+          firstFailedAt: 0,
+          failures: 0,
+          retryAt: 0,
+        });
+        return;
       }
 
       const now = yield* Clock.currentTimeMillis;
@@ -570,6 +649,14 @@ export const make = Effect.gen(function* () {
   });
 
   const startedAtMs = yield* Clock.currentTimeMillis;
+  // An earlier run may have been opted out, so consent is known only from this start on.
+  // Monotonic: a change of the computer's clock must not move an event across an opt-in.
+  const monotonicMs = Effect.map(Clock.monotonicTimeNanos, (nanos) => Number(nanos) / 1_000_000);
+  let consentSinceMs = yield* monotonicMs;
+  const predatesConsent = ({ ageMs }: Pick<RecordOptions, "ageMs"> = {}) =>
+    ageMs === undefined
+      ? Effect.succeed(false)
+      : Effect.map(monotonicMs, (now) => now - ageMs < consentSinceMs);
   const enabled =
     environmentAllowsAtStartup && policyAllows && !userOptedOut && distinctId !== null;
   const { quietUntilMs, markerError, uncleanExit } = enabled
@@ -583,11 +670,24 @@ export const make = Effect.gen(function* () {
     : { quietUntilMs: 0, markerError: undefined, uncleanExit: Option.none() };
 
   const record: AnalyticsService["Service"]["record"] = Effect.fn("AnalyticsService.record")(
-    function* (event, properties, options) {
+    function* (event, given, givenOptions) {
       if (!environmentAllowsAtStartup || !policyAllows || userOptedOut || !distinctId) return false;
+      if (yield* predatesConsent(givenOptions)) return false;
       // Startup events wait in the buffer for shell consent; flush sends or drops them then.
       if (!(yield* shellConsentPending) && !(yield* telemetryEnabled)) return false;
       if (quietUntilMs > 0 && (yield* Clock.currentTimeMillis) < quietUntilMs) return false;
+
+      const projected = projectWithoutFull(event, given);
+      if (projected === undefined) return false;
+      const properties = given === undefined ? undefined : projected.properties;
+      const datedOptions =
+        givenOptions?.ageMs === undefined
+          ? givenOptions
+          : {
+              ...givenOptions,
+              capturedAtMs: (yield* Clock.currentTimeMillis) - givenOptions.ageMs,
+            };
+      const options = projected.omitInstallId ? { ...datedOptions, anonymous: true } : datedOptions;
 
       // Catch Node UUID defects too; best-effort telemetry drops events without UUIDs.
       const uuid =
@@ -629,18 +729,89 @@ export const make = Effect.gen(function* () {
           Effect.flatMap((isNew) =>
             isNew
               ? record("install.owner_observed", { ownerSource: source, ownerId, observedBy })
-              : Effect.void,
+              : Effect.succeed(true),
+          ),
+          // A link that was not queued is not recorded, so its next observation sends it.
+          Effect.flatMap((queued) =>
+            queued
+              ? Effect.void
+              : Ref.update(recordedOwnersRef, (recorded) => {
+                  const seen = new Set(recorded[observedBy]);
+                  seen.delete(`${source}:${ownerId}`);
+                  return { ...recorded, [observedBy]: seen };
+                }),
           ),
         ),
       { discard: true },
     ),
   );
 
-  yield* Effect.forever(Effect.sleep(FLUSH_INTERVAL_MS).pipe(Effect.andThen(flushWhenDue)), {
-    disableYield: true,
-  }).pipe(Effect.forkScoped);
+  const watched = new Set<{
+    readonly owners: ReadonlyArray<TelemetryOwner>;
+    readonly observedBy: "server" | "client";
+  }>();
+  const watchOwners: AnalyticsService["Service"]["watchOwners"] = (owners, observedBy) =>
+    Effect.acquireRelease(
+      Effect.sync(() => {
+        const entry = { owners, observedBy };
+        watched.add(entry);
+        return entry;
+      }),
+      (entry) => Effect.sync(() => watched.delete(entry)),
+    ).pipe(Effect.andThen(recordOwners(owners, observedBy)));
+
+  const preference: AnalyticsService["Service"]["preference"] = Effect.map(
+    environmentOptOut,
+    (environmentOff): TelemetryPreference => {
+      const lockedBy = !policyAllows ? "policy" : environmentOff ? "environment" : null;
+      return { enabled: lockedBy === null && !userOptedOut, lockedBy };
+    },
+  );
+  const readStatus = Effect.gen(function* () {
+    const { enabled: on, lockedBy } = yield* preference;
+    const organization = lockedBy === "policy" ? (deniedByPolicy?.trim() ?? "") : "";
+    return {
+      effectiveTier: on ? "minimal" : "off",
+      configuredTier: userOptedOut ? "off" : "minimal",
+      ...(lockedBy === null
+        ? {}
+        : { lockedBy: lockedBy === "policy" ? "managed_policy" : "environment" }),
+      ...(organization === "" ? {} : { lockDetail: organization }),
+      ...(on && (yield* shellConsentPending) ? { paused: true } : {}),
+    } satisfies ServerTelemetryStatus;
+  });
+  const statusRef = yield* SubscriptionRef.make<ServerTelemetryStatus>(yield* readStatus);
+  const syncStatus = Effect.gen(function* () {
+    const status: ServerTelemetryStatus = yield* readStatus;
+    if (!Equal.equals(status, yield* SubscriptionRef.get(statusRef))) {
+      yield* SubscriptionRef.set(statusRef, status);
+    }
+    return status;
+  });
+  // The only place a finished desktop shell discovery is noticed without a request.
+  const syncShellConsent = awaitingShellConsent ? syncStatus : Effect.void;
+
+  yield* Effect.forever(
+    Effect.sleep(FLUSH_INTERVAL_MS).pipe(
+      Effect.andThen(syncShellConsent),
+      Effect.andThen(flushWhenDue),
+    ),
+    { disableYield: true },
+  ).pipe(Effect.forkScoped);
 
   const milestonesDir = path.join(serverConfig.stateDir, MILESTONES_DIR);
+  const serverMilestonesDir = path.join(serverConfig.stateDir, SERVER_MILESTONES_DIR);
+  const firstServerStart = enabled && !isDesktopBackend && !hadInstallId;
+  if (firstServerStart) {
+    yield* fileSystem
+      .makeDirectory(serverMilestonesDir, { recursive: true })
+      .pipe(Effect.ignoreCause);
+  }
+  const marksServerOnly =
+    !isDesktopBackend &&
+    (yield* fileSystem
+      .exists(serverMilestonesDir)
+      .pipe(Effect.catchCause(() => Effect.succeed(false))));
   // "wx" fails when the marker exists, so concurrent claims report one event.
   const claimMarker = (markerPath: string) =>
     fileSystem.writeFileString(markerPath, "1\n", { flag: "wx" }).pipe(
@@ -648,14 +819,17 @@ export const make = Effect.gen(function* () {
       Effect.catchCause(() => Effect.succeed(false)),
     );
 
-  const recordMilestone: AnalyticsService["Service"]["recordMilestone"] = (event, properties) =>
-    enabled && !userOptedOut
-      ? claimMarker(path.join(milestonesDir, event)).pipe(
-          Effect.flatMap((claimed) =>
-            claimed ? Effect.asVoid(record(event, properties)) : Effect.void,
-          ),
-        )
-      : Effect.void;
+  const recordMilestone: AnalyticsService["Service"]["recordMilestone"] = Effect.fn(
+    "AnalyticsService.recordMilestone",
+  )(function* (event, properties, options) {
+    if (!enabled || userOptedOut || (yield* predatesConsent(options))) return;
+    const name = marksServerOnly ? event.replace(/^app\./, "server.") : event;
+    if (
+      yield* claimMarker(path.join(marksServerOnly ? serverMilestonesDir : milestonesDir, name))
+    ) {
+      yield* record(name, properties, options);
+    }
+  });
 
   const startupContext = Option.getOrUndefined(telemetryConfig.desktopStartup);
   yield* record("server.started", {
@@ -665,6 +839,7 @@ export const make = Effect.gen(function* () {
   if (Option.isSome(uncleanExit)) {
     yield* record("app.unclean_exit", uncleanExit.value.properties, uncleanExit.value.options);
   }
+  if (firstServerStart) yield* record("server.first_launch");
   // Opted-out launches never write the marker: enabling telemetry later makes the
   // next desktop launch the first measured one.
   if (enabled && serverConfig.mode === "desktop") {
@@ -702,20 +877,15 @@ export const make = Effect.gen(function* () {
     ),
   );
 
-  const preference: AnalyticsService["Service"]["preference"] = Effect.map(
-    environmentOptOut,
-    (environmentOff): TelemetryPreference => {
-      const lockedBy = !policyAllows ? "policy" : environmentOff ? "environment" : null;
-      return { enabled: lockedBy === null && !userOptedOut, lockedBy };
-    },
-  );
-
   const setUserEnabled: AnalyticsService["Service"]["setUserEnabled"] = Effect.fn(
     "AnalyticsService.setUserEnabled",
   )(function* (on) {
     yield* TelemetryOptOut.save(!on).pipe(Effect.provideContext(identityContext));
+    const now = yield* monotonicMs;
+    if (on && userOptedOut) consentSinceMs = now;
     userOptedOut = !on;
     if (!on) {
+      optOuts += 1;
       // Nothing recorded before the switch goes out after it.
       yield* Ref.set(bufferRef, []);
       yield* Ref.update(deliveryRef, (delivery) => ({
@@ -723,19 +893,56 @@ export const make = Effect.gen(function* () {
         failedBatch: [],
         batchAttempts: 0,
       }));
+      yield* Ref.set(recordedOwnersRef, { server: new Set<string>(), client: new Set<string>() });
     } else if (distinctId === null && environmentAllowsAtStartup && policyAllows) {
       const identity = yield* getTelemetryIdentity.pipe(Effect.provideContext(identityContext));
       distinctId = identity.distinctId;
       installId = identity.installId;
     }
+    yield* syncStatus;
+    if (on) {
+      for (const { owners, observedBy } of watched) yield* recordOwners(owners, observedBy);
+    }
     return yield* preference;
   });
 
+  const setTier: AnalyticsService["Service"]["setTier"] = Effect.fn("AnalyticsService.setTier")(
+    function* (input) {
+      const before = yield* syncStatus;
+      if (before.lockedBy !== undefined) {
+        return yield* new TelemetryLockedError({
+          lockedBy: before.lockedBy,
+          ...(before.lockDetail === undefined ? {} : { lockDetail: before.lockDetail }),
+          effectiveTier: before.effectiveTier,
+        });
+      }
+      const on = input.tier !== "off";
+      if (on === (before.configuredTier !== "off")) return before;
+      if (on && (input.raise !== true || input.source === "fleet_sync")) return before;
+      yield* setUserEnabled(on).pipe(
+        Effect.mapError(
+          (cause) =>
+            new ServerSettingsError({
+              settingsPath: userOptOut.filePath,
+              operation: "write-file",
+              cause,
+            }),
+        ),
+      );
+      return yield* syncStatus;
+    },
+  );
+
   return AnalyticsService.of({
+    status: syncStatus,
+    statusChanges: SubscriptionRef.changes(statusRef),
+    setTier,
+    recordError: Effect.fn("AnalyticsService.recordError")(() => Effect.succeed(false)),
     record,
     recordMilestone,
     flush,
     recordOwners,
+    watchOwners,
     sendNow,
     enabled,
     preference,
@@ -745,5 +952,28 @@ export const make = Effect.gen(function* () {
     setInternalDevice,
   });
 });
+
+/**
+ * Records a client's UI event. First typing goes through its once-per-install marker, so it and
+ * failed sends count only from someone who may send messages: a read-only visitor can type too.
+ */
+export const recordClientEvent = (
+  analytics: Pick<AnalyticsService["Service"], "record" | "recordMilestone">,
+  input: ClientTelemetryEvent,
+  originProps: Readonly<Record<string, unknown>>,
+  maySendMessages: boolean,
+): Effect.Effect<unknown> => {
+  if (input.event === "app.first_message_typed") {
+    if (!maySendMessages) return Effect.void;
+    return analytics.recordMilestone(input.event, originProps, { ageMs: input.ageMs });
+  }
+  if (input.event === "composer.send_failed") {
+    if (!maySendMessages) return Effect.void;
+    const { event, ageMs, ...properties } = input;
+    return analytics.record(event, { ...originProps, ...properties }, { ageMs });
+  }
+  const { event, ...properties } = input;
+  return analytics.record(event, { ...originProps, ...properties });
+};
 
 export const layer = Layer.effect(AnalyticsService, make);

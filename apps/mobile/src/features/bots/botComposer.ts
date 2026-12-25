@@ -1,5 +1,5 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { withoutComposerRecipientChats } from "@t3tools/tasks-client/composerRecipients";
 import { msg, useMessages } from "gt-react-native";
 import { useMemo } from "react";

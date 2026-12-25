@@ -1,11 +1,7 @@
 import { assert, it } from "@effect/vitest";
-import {
-  MessageId,
-  ProjectId,
-  ProviderInstanceId,
-  ThreadId,
-  type OrchestrationV2DomainEvent,
-} from "@t3tools/contracts";
+import { MessageId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2DomainEvent } from "@t3tools/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import {
   BOT_MEMORY_CONTEXT_BUDGET,
@@ -29,6 +25,7 @@ import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
 
 import {
+  AnalyticsService,
   ManagedProjectFolders,
   ProjectStoreV2,
   runExperimentalFeatureMigrations,
@@ -60,6 +57,7 @@ interface Dispatched {
     | undefined;
 }
 const project = ProjectId.make("project-bot");
+const firstUses: Array<unknown> = [];
 const modelSelection = { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" };
 const config = { role: "Assistant", modelSelection, instructions: "Help." };
 const botId = TaskAgentId.make("bot:seeded");
@@ -139,6 +137,13 @@ const harness = Effect.gen(function* () {
     Layer.provideMerge(TaskRepositoryLive),
     Layer.provideMerge(database),
     Layer.provide(threads),
+    Layer.provide(
+      Layer.mock(AnalyticsService)({
+        enabled: true,
+        sessionId: undefined,
+        recordMilestone: (event) => Effect.sync(() => void firstUses.push(event)),
+      }),
+    ),
     Layer.provide(
       Layer.mock(ManagedProjectFolders)({
         isScratchProject: (projectId) => Effect.succeed(projectId === scratch),
@@ -1508,4 +1513,16 @@ it.effect("a bot follows its chat to the project a workspace move put it in", ()
       assert.include(text, "<upcomputer_bot>");
     }).pipe(Effect.provide(services));
   }),
+);
+
+it.effect("a new bot is a first use; saving it again is not", () =>
+  runRecorded(() =>
+    Effect.gen(function* () {
+      const bots = yield* BotService;
+      firstUses.length = 0;
+      yield* bots.save(newBot());
+      yield* bots.save({ ...newBot(), name: "Renamed" });
+      assert.deepStrictEqual(firstUses, ["app.first_bot_created"]);
+    }),
+  ),
 );

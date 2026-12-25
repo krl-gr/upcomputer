@@ -1,18 +1,18 @@
 import {
   AuthAdministrativeClientScopes,
   AuthStandardClientScopes,
+  mcpApprovalCode,
+  PAIRING_CODE_ALPHABET,
+  PAIRING_CODE_LENGTH,
+  parseMcpApprovalCode,
+  connectDeviceVerificationCode,
   type AuthClientMetadata,
   type AuthConnectDevice,
   type AuthEnvironmentScope,
   type AuthMcpClientAccess,
   type AuthPairingLink,
-  mcpApprovalCode,
-  PAIRING_CODE_ALPHABET,
-  PAIRING_CODE_LENGTH,
-  parseMcpApprovalCode,
   type ServerAuthBootstrapMethod,
-  connectDeviceVerificationCode,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/auth";
 import {
   DESKTOP_BOOTSTRAP_TOKEN_WINDOW_MS,
   isValidDesktopBootstrapToken,
@@ -350,6 +350,12 @@ const PAIRING_TOKEN_PATTERN = new RegExp(
   `^[${PAIRING_CODE_ALPHABET}]{${PAIRING_CODE_LENGTH}}$`,
   "i",
 );
+
+/** People type codes in groups such as XXXX-XXXX-XXXX. */
+export const normalizePairingCode = (credential: string) =>
+  credential.replace(/[\s-]/g, "").toUpperCase();
+export const isPairingCode = (credential: string) =>
+  PAIRING_TOKEN_PATTERN.test(normalizePairingCode(credential));
 
 const make = Effect.gen(function* () {
   const random = yield* SecureRandom.SecureRandom;

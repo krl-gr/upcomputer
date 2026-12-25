@@ -3,7 +3,7 @@ import { ComposerContextLabel } from "./ComposerContextLabel";
 import { useAtomValue } from "@effect/atom-react";
 import { shortcutLabelForCommand } from "../keybindings";
 import { primaryServerKeybindingsAtom } from "../state/server";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { PlusIcon, ScaleIcon } from "lucide-react";
 import { Fragment, memo, useState } from "react";
 import { T, useGT } from "gt-react";
@@ -129,6 +129,7 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
             className="min-w-0 max-w-full"
             aria-label={gt`Run on`}
             data-composer-shortcut="composer.host"
+            data-track="composer.machine"
             data-composer-context-control
           />
         }

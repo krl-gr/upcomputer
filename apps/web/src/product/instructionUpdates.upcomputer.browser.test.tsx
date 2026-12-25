@@ -1,7 +1,7 @@
 import "~/index.css";
 
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type {
   Bot,
   InstructionUpdates,

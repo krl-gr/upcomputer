@@ -1,8 +1,10 @@
 import { useAtomValue } from "@effect/atom-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import type { EnvironmentId, OrchestrationV2TurnItem } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2TurnItem } from "@t3tools/contracts/orchestrationV2";
 import { useGT } from "gt-react";
 import { CheckIcon, CircleStopIcon, XIcon, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { environmentThreadDetails } from "../../state/threads";
 import { TimelineSystemDivider } from "./TimelineSystemDivider";
@@ -21,6 +23,8 @@ const ICONS: Record<RunInterruptResultKind, LucideIcon> = {
 export function RunInterruptResultDivider(props: {
   readonly item: Extract<OrchestrationV2TurnItem, { readonly type: "run_interrupt_result" }>;
   readonly environmentId: EnvironmentId;
+  /** Names the thread whose agent stopped the run, when a person did not. */
+  readonly stoppedBy?: ReactNode;
 }) {
   const { item } = props;
   // The timeline hides the request row, but the thread keeps it next to its result.
@@ -37,13 +41,18 @@ export function RunInterruptResultDivider(props: {
     },
   );
   return (
-    <RunInterruptResultDividerView resultMessage={item.message} requestMessage={requestMessage} />
+    <RunInterruptResultDividerView
+      resultMessage={item.message}
+      requestMessage={requestMessage}
+      stoppedBy={props.stoppedBy}
+    />
   );
 }
 
 function RunInterruptResultDividerView(props: {
   readonly resultMessage: string;
   readonly requestMessage: string | null;
+  readonly stoppedBy?: ReactNode;
 }) {
   const gt = useGT();
   const presentation = runInterruptResultPresentation(props, gt);
@@ -51,7 +60,12 @@ function RunInterruptResultDividerView(props: {
     <TimelineSystemDivider
       label={presentation.label}
       // A string detail truncates; the request message is read whole.
-      detail={<span className="wrap-anywhere whitespace-pre-wrap">{presentation.detail}</span>}
+      detail={
+        <span className="wrap-anywhere whitespace-pre-wrap">
+          {presentation.detail}
+          {presentation.kind === "interrupted" && props.stoppedBy ? <> {props.stoppedBy}</> : null}
+        </span>
+      }
       tone={presentation.tone}
       icon={ICONS[presentation.kind]}
     />

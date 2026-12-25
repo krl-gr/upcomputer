@@ -37,6 +37,56 @@ export const APP_ERROR_CLASSES = [
   "ProviderAdapterOpenSessionError",
   "ProviderSetupError",
   "BackendProcessExitStatusError",
+  // Ours, inside the server
+  "TurnContextError",
+  "TurnContextRefusal",
+  "OrchestrationEffectExecutionError",
+  "OrchestrationEffectWorkerError",
+  "EventSinkWriteError",
+  "EventSinkStreamError",
+  "OrchestratorDispatchError",
+  "OrchestratorProjectionError",
+  "OrchestratorCommandRejectedError",
+  "OrchestratorProviderAdapterError",
+  "ProviderSessionOpenError",
+  "ProviderSessionLookupError",
+  "ProviderAdapterTurnStartError",
+  "ProviderAdapterEventStreamError",
+  "ProviderAdapterResumeThreadError",
+  "RunExecutionStartError",
+  "RunExecutionIngestError",
+  "TaskPersistenceSqlError",
+  "TaskPersistenceDecodeError",
+  "TaskError",
+  // Ours, between a client and its server
+  "EnvironmentRpcUnavailableError",
+  "EnvironmentAuthorizationError",
+  "EnvironmentNotRegisteredError",
+  "EnvironmentAuthInvalidError",
+  "EnvironmentInternalError",
+  "ConnectionBlockedError",
+  "ConnectionTransientError",
+  "ConnectionPersistenceError",
+  "RemoteEnvironmentAuthFetchError",
+  "RemoteEnvironmentAuthTimeoutError",
+  "RemoteEnvironmentAuthInvalidJsonError",
+  "RemoteEnvironmentAuthUndeclaredStatusError",
+  "ManagedRelayRequestFailedError",
+  "ManagedRelayRequestTimeoutError",
+  "OrchestrationV2DispatchCommandError",
+  "OrchestrationV2ThreadLaunchError",
+  "ShellSyncError",
+  "ThreadSyncError",
+  "DiffWorkerError",
+  "PrimaryEnvironmentRequestError",
+  "PrimaryEnvironmentAuthSessionTimeoutError",
+  "PrimaryEnvironmentPairingCredentialRejectedError",
+  "PrimaryEnvironmentPairingCredentialRequiredError",
+  "PrimaryEnvironmentDisabledError",
+  "DesktopEnvironmentBootstrapIncompleteError",
+  // Thrown values that are no error: text, nothing, or a plain object
+  "NotAnError",
+  "PlainObject",
 ] as const;
 
 export const AppErrorClass = Schema.Literals([...APP_ERROR_CLASSES, "other"]);
@@ -114,6 +164,33 @@ const BackendExitCode = Schema.NullOr(
   Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 255 })),
 );
 
+export const DesktopUpdateFailureReason = Schema.Literals([
+  "network",
+  "signature",
+  "disk_full",
+  "permission",
+  /** The installer ran, and the old version started again. */
+  "not_applied",
+  "other",
+]);
+export type DesktopUpdateFailureReason = typeof DesktopUpdateFailureReason.Type;
+
+/** A release this project published, or `other`. */
+const ReleaseVersion = Schema.String.check(
+  Schema.isPattern(/^(?:other|\d{1,5}\.\d{1,5}\.\d{1,5}(?:-nightly\.[0-9.]{1,32})?)$/),
+);
+
+export const DesktopUpdateEvent = Schema.Struct({
+  event: Schema.Literal("desktop.update"),
+  result: Schema.Literals(["found", "downloaded", "installed", "failed"]),
+  fromVersion: ReleaseVersion,
+  /** Absent when a check failed before any version was offered. */
+  toVersion: Schema.optionalKey(ReleaseVersion),
+  stage: Schema.optionalKey(Schema.Literals(["check", "download", "install"])),
+  reason: Schema.optionalKey(DesktopUpdateFailureReason),
+});
+export type DesktopUpdateEvent = typeof DesktopUpdateEvent.Type;
+
 /**
  * Product events the desktop app's main process records through its primary
  * backend, which owns the install's telemetry identity and opt-out.
@@ -137,6 +214,7 @@ export const DesktopProductEvent = Schema.Union([
     surface: DesktopRendererSurface,
     exitCode: Schema.Int,
   }),
+  DesktopUpdateEvent,
 ]);
 export type DesktopProductEvent = typeof DesktopProductEvent.Type;
 

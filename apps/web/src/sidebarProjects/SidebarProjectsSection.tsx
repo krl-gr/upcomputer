@@ -17,7 +17,7 @@ import { restrictToParentElement, restrictToVerticalAxis } from "@dnd-kit/modifi
 import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { type AnyRouter, useRouter } from "@tanstack/react-router";
-import { isListedThreadLineage } from "@t3tools/contracts";
+import { isListedThreadLineage } from "@t3tools/contracts/orchestrationV2";
 import * as Schema from "effect/Schema";
 import { T, useGT } from "gt-react";
 import { CopyIcon, EllipsisIcon, PinIcon, PinOffIcon, PlusIcon, SettingsIcon } from "lucide-react";
@@ -326,7 +326,11 @@ export function SidebarProjectsSection(props: {
               ) : null}
               {/* "No project" alone is still an empty list of projects. */}
               {listedGroups.every(isScratchGroup) ? (
-                <SidebarEmptyRow label={gt`New project`} onClick={onAddProject} />
+                <SidebarEmptyRow
+                  label={gt`New project`}
+                  track="sidebar.add_project"
+                  onClick={onAddProject}
+                />
               ) : null}
             </SidebarMenu>
           </div>

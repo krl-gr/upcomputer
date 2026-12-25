@@ -1,5 +1,5 @@
 import { type StaticScreenProps } from "@react-navigation/native";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { tagSuggestions, tagsWithAdded } from "@t3tools/tasks-client/tags/tagSuggestions";
 import { TaskId, type Task, type TaskAgent } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react-native";

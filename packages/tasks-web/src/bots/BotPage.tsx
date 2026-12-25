@@ -11,15 +11,10 @@ import { ArchiveIcon, ArrowLeftIcon, BanIcon, DicesIcon, InfoIcon, XIcon } from 
 import { n as gtN, part, plural, useGT, useMessages } from "gt-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { describeError } from "@t3tools/client-runtime/errors";
-import {
-  DEFAULT_RUNTIME_MODE,
-  EnvironmentId,
-  ProjectId,
-  ThreadId,
-  type ModelSelection,
-  type RuntimeMode,
-  type ServerProvider,
-} from "@t3tools/contracts";
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import { DEFAULT_RUNTIME_MODE, type RuntimeMode } from "@t3tools/contracts/providerPolicy";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import {
   BOTS_RPC_METHODS,
   botMemoryContext,
@@ -93,7 +88,7 @@ import {
   botAppearanceCatalog,
 } from "../../../../apps/web/src/components/bot-character-configurable/ConfigurableBotCharacter.tsx";
 import { useExperimentalFeatureRpcPermission } from "../../../../apps/web/src/extensionApi.ts";
-import { formatRelativeTimeLabel } from "../../../../apps/web/src/timestampFormat.ts";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { ensureLocalApi } from "../../../../apps/web/src/localApi.ts";
 import { cn, randomUUID } from "../../../../apps/web/src/lib/utils.ts";
 import { readTasksWebClient } from "../environmentApi.ts";
@@ -505,6 +500,7 @@ function BotForm({
                     variant="ghost-muted"
                     className="absolute top-3 right-3"
                     aria-label={gt`Randomize appearance`}
+                    data-track="bots.randomize_appearance"
                     disabled={!editable}
                     onClick={() => setAppearance(randomBotAppearance())}
                   >
@@ -607,7 +603,11 @@ function BotForm({
                   if (value) setRuntimeMode(value);
                 }}
               >
-                <SelectTrigger size="sm" aria-label={gt`Permissions`}>
+                <SelectTrigger
+                  size="sm"
+                  aria-label={gt`Permissions`}
+                  data-track="bots.runtime_mode"
+                >
                   <PermissionIcon className="size-3.5 shrink-0 text-muted-foreground" />
                   <SelectValue>{m(runtimeModeConfig[runtimeMode].label)}</SelectValue>
                 </SelectTrigger>
@@ -648,7 +648,11 @@ function BotForm({
                   if (next && next !== selectedProjectOption) setProjectId(next.id);
                 }}
               >
-                <SelectTrigger aria-label={gt`Project`} className="min-w-48">
+                <SelectTrigger
+                  aria-label={gt`Project`}
+                  data-track="bots.project"
+                  className="min-w-48"
+                >
                   <SelectValue>
                     {selectedProject ? (
                       <ProjectLabel project={selectedProject} />
@@ -843,6 +847,7 @@ function CharacterPreview({
 /** A picture option, styled like the project icon picker's tiles. */
 function Tile({
   label,
+  track,
   selected,
   disabled,
   round = false,
@@ -850,6 +855,7 @@ function Tile({
   children,
 }: {
   readonly label: string;
+  readonly track: string;
   readonly selected: boolean;
   readonly disabled: boolean;
   readonly round?: boolean;
@@ -863,6 +869,7 @@ function Tile({
           <button
             type="button"
             aria-label={label}
+            data-track={track}
             aria-pressed={selected}
             disabled={disabled}
             className={cn(
@@ -900,6 +907,7 @@ function AppearancePicker({
             <Tile
               key={shape.id}
               label={m(shape.label)}
+              track="bots.shape"
               selected={appearance.shape === shape.id}
               disabled={disabled}
               onSelect={() => onAppearanceChange({ ...appearance, shape: shape.id })}
@@ -920,6 +928,7 @@ function AppearancePicker({
             <Tile
               key={color.id}
               label={m(color.label)}
+              track="bots.color"
               round
               selected={appearance.color === color.id}
               disabled={disabled}
@@ -940,6 +949,7 @@ function AppearancePicker({
             <Tile
               key={accessory.id}
               label={m(accessory.label)}
+              track="bots.accessory"
               selected={appearance.accessory === accessory.id}
               disabled={disabled}
               onSelect={() => onAppearanceChange({ ...appearance, accessory: accessory.id })}
@@ -1133,6 +1143,7 @@ function MemoryEntry({
   readonly onDelete: () => void;
 }) {
   const gt = useGT();
+  const m = useMessages();
   const [text, setText] = useState<string | null>(null);
   // Saving or cancelling removes the field, which can blur it once more.
   const open = useRef(false);
@@ -1189,7 +1200,9 @@ function MemoryEntry({
           </button>
         )}
         <p className="truncate text-xs text-muted-foreground">
-          {editing ? gt`Enter to save · Esc to cancel` : formatRelativeTimeLabel(entry.updatedAt)}
+          {editing
+            ? gt`Enter to save · Esc to cancel`
+            : formatRelativeTimeLabel(entry.updatedAt, m)}
         </p>
       </div>
       {editing ? null : (

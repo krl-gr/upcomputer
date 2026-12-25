@@ -15,11 +15,9 @@ export const layer = McpToolAccess.toLayer(ToolSearchToolkit, {
       );
       const exposure = yield* McpToolExposure.McpToolExposure;
       // Loaded tools are kept per thread, so a restarted provider session keeps them.
-      return {
-        tools: yield* exposure.search(scope.thread.threadId, query, {
-          mode: scope.toolExposure,
-        }),
-      };
+      return yield* exposure.search(scope.thread.threadId, query, {
+        mode: scope.toolExposure,
+      });
     }),
   ),
 });

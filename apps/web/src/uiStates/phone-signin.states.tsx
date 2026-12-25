@@ -1,6 +1,6 @@
 import "../index.css";
 
-import { ProviderDriverKind } from "@t3tools/contracts";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import { ChevronDownIcon, PlusIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
