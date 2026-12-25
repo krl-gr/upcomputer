@@ -20,7 +20,6 @@ import { useSelectWorkspaceDetail } from "../../layout/workspace/useSelectWorksp
 import { useWorkspaceTabs } from "../../layout/workspace/WorkspaceTabsContext";
 import { RowControl } from "../RowControl";
 import { TaskProjectBadge } from "../TaskProjectBadge";
-import { TaskListTopEdge } from "../TaskListTopEdge";
 import { TasksToolbar } from "../TasksHeader";
 import type { tasksEnvironments } from "../taskListState";
 import { useTasksAccess } from "../tasksRpc";
@@ -188,9 +187,6 @@ function AutomationsShell(props: {
         renderItem={({ item }) => <>{props.renderRow?.(item)}</>}
         ListEmptyComponent={<>{props.children}</>}
       />
-      {contentTopInset > 0 ? (
-        <TaskListTopEdge cover={contentTopInset} sidebar={props.sidebar} />
-      ) : null}
     </View>
   );
 }
