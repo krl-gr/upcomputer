@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
@@ -22,6 +23,8 @@ import {
 } from "../../../../apps/web/src/composerFooter/composerShownModel.ts";
 import { cn } from "../../../../apps/web/src/lib/utils.ts";
 import type { ExperimentalWebEmptyChatProps } from "../../../../apps/web/src/product/WebFeature.ts";
+import { useThreadShell } from "../../../../apps/web/src/state/entities.ts";
+import { startReadyBot, useReadyBotWaits } from "./addReadyBots.ts";
 import { BOT_MODEL_SECTION, BotAvatar, botPage, useBots } from "./botData.tsx";
 import { useIsNewBotChat } from "./newBot.ts";
 import { startAsReadyBot, useNewBotStart } from "./newBotStart.ts";
@@ -31,7 +34,7 @@ const NO_BOT = TaskAgentId.make("none");
 
 /**
  * A bot's chat before its first message: who it is, what a bot is for and its model. A new bot's
- * also offers ready bots to start with.
+ * also offers ready bots to start with. One added from the sidebar's card starts as it opens.
  */
 export function BotEmptyChat({
   environmentId,
@@ -47,11 +50,32 @@ export function BotEmptyChat({
   const id = bot?.agent.id ?? botIdOfChat(threadId);
   const start = useNewBotStart(id ?? NO_BOT);
   const model = useComposerShownModel(environmentId, threadId);
+  const canStart = model?.kind === "model" && model.name !== null && model.available;
+  const waits = useReadyBotWaits(id ?? NO_BOT);
+  const written = useIsWritten(environmentId, threadId);
+  const thread = useThreadShell(scopeThreadRef(environmentId, threadId));
+  const starts =
+    bot !== undefined &&
+    waits &&
+    canStart &&
+    !written &&
+    onSend !== undefined &&
+    thread?.latestUserMessageAt === null;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- opening the chat is what sends the added bot's first message
+  useEffect(() => {
+    if (!starts || id === null) return;
+    // The composer takes over the chat's draft in this same commit; the message goes after it.
+    const timer = setTimeout(() => {
+      void startReadyBot(scopeThreadRef(environmentId, threadId), id, () =>
+        onSend?.(m(READY_BOT_STARTER)),
+      );
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [starts, id, environmentId, threadId, onSend, m]);
   if (id === null || (bot === undefined && !isNew)) {
     // A saved bot's name comes with the list; a removed bot's chat is an ordinary one.
     return id !== null && !loaded ? null : fallback;
   }
-  const canStart = model?.kind === "model" && model.name !== null && model.available;
   return (
     <div className="@container/bot-intro max-h-full w-full overflow-y-auto" data-bot-intro="">
       <Empty size="compact">
@@ -82,6 +106,13 @@ export function BotEmptyChat({
         ) : null}
       </Empty>
     </div>
+  );
+}
+
+/** Whether something waits in the chat's composer. */
+function useIsWritten(environmentId: EnvironmentId, threadId: ThreadId): boolean {
+  return useComposerDraftStore((store) =>
+    composerDraftHasUserContent(store.getComposerDraft(scopeThreadRef(environmentId, threadId))),
   );
 }
 
@@ -141,9 +172,7 @@ function ReadyBots({
 }) {
   const gt = useGT();
   const m = useMessages();
-  const written = useComposerDraftStore((store) =>
-    composerDraftHasUserContent(store.getComposerDraft(scopeThreadRef(environmentId, threadId))),
-  );
+  const written = useIsWritten(environmentId, threadId);
   return (
     <div className={cn("mt-4 w-full", written && "invisible")} data-ready-bots="">
       <p className="mb-2 text-xs text-muted-foreground">{gt`Or start with a ready bot`}</p>

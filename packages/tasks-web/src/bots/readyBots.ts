@@ -1,7 +1,7 @@
 import type { BotAppearance } from "@t3tools/tasks-contracts/v1";
 import { msg } from "gt-react";
 
-/** A bot offered in a new bot's chat. One click fills in all of this and starts the chat. */
+/** A bot offered in the empty Bots section and in a new bot's chat, with all of this filled in. */
 export interface ReadyBot {
   readonly id: string;
   /** This and the line are `msg` copy: show them through `m()`. */
@@ -104,3 +104,6 @@ If they want practice every day, offer to schedule a prompt in this chat at a ti
 Say when you are not sure about a rule. Explain in the person's own language until they ask otherwise.`,
   },
 ];
+
+/** The ready bots ticked when the sidebar's card first shows: the two widest jobs. */
+export const READY_BOTS_TICKED: ReadonlyArray<string> = ["developer", "personal-assistant"];

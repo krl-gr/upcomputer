@@ -49,7 +49,7 @@ const creations = new Map<TaskAgentId, Promise<Bot>>();
 /** Whether this client has sent the bot to its computer, whose list may not have it yet. */
 export const isNewBotCreated = (id: TaskAgentId) => creations.has(id);
 
-function saveNewBot(environmentId: EnvironmentId, input: BotWriteInput): Promise<Bot> {
+export function saveNewBot(environmentId: EnvironmentId, input: BotWriteInput): Promise<Bot> {
   const saving = readTasksWebClient(environmentId).bots.save(input);
   creations.set(input.id, saving);
   return saving.then(
@@ -131,9 +131,8 @@ function prepareNewBotChat(
   return draftId;
 }
 
-/** Opens the computer's new bot chat, ready to type in. `lists` are the bots it should not look like. */
-export function useOpenNewBot(environmentId: EnvironmentId, lists: ReadonlyArray<BotSectionList>) {
-  const navigate = useNavigate();
+/** Finds the project a new bot on the computer starts in, making one when there is none. */
+export function useNewBotProject(environmentId: EnvironmentId) {
   const { openScratchProject } = useScratchProject();
   // The bot's own computer, even when the sidebar shows another one.
   const snapshots = useSidebarProjectSnapshots(false);
@@ -143,15 +142,20 @@ export function useOpenNewBot(environmentId: EnvironmentId, lists: ReadonlyArray
       taskProjectsOf(snapshots).filter((project) => project.environmentId === environmentId),
     );
     const project = newBotProject(options, scope) ?? (await openScratchProject(environmentId));
-    if (!project) return;
+    return project ? scopeProjectRef(environmentId, ProjectId.make(project.id)) : null;
+  };
+}
+
+/** Opens the computer's new bot chat, ready to type in. `lists` are the bots it should not look like. */
+export function useOpenNewBot(environmentId: EnvironmentId, lists: ReadonlyArray<BotSectionList>) {
+  const navigate = useNavigate();
+  const findProject = useNewBotProject(environmentId);
+  return async () => {
+    const project = await findProject();
+    if (project === null) return;
     await navigate({
       to: "/draft/$draftId",
-      params: {
-        draftId: prepareNewBotChat(
-          scopeProjectRef(environmentId, ProjectId.make(project.id)),
-          lists,
-        ),
-      },
+      params: { draftId: prepareNewBotChat(project, lists) },
     });
   };
 }
