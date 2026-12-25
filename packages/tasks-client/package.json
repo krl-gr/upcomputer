@@ -83,6 +83,10 @@
       "types": "./src/bots/botList.ts",
       "import": "./src/bots/botList.ts"
     },
+    "./bots/botOrder": {
+      "types": "./src/bots/botOrder.ts",
+      "import": "./src/bots/botOrder.ts"
+    },
     "./bots/botStatus": {
       "types": "./src/bots/botStatus.ts",
       "import": "./src/bots/botStatus.ts"

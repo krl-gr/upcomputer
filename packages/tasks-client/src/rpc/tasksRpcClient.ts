@@ -52,6 +52,7 @@ export interface TasksWebRpcClient {
     readonly save: RpcUnaryMethod<typeof BOTS_RPC_METHODS.save>;
     readonly remove: RpcUnaryMethod<typeof BOTS_RPC_METHODS.remove>;
     readonly setArchived: RpcUnaryMethod<typeof BOTS_RPC_METHODS.setArchived>;
+    readonly setOrder: RpcUnaryMethod<typeof BOTS_RPC_METHODS.setOrder>;
     readonly memory: RpcUnaryMethod<typeof BOTS_RPC_METHODS.memory>;
     readonly remember: RpcUnaryMethod<typeof BOTS_RPC_METHODS.remember>;
     readonly forget: RpcUnaryMethod<typeof BOTS_RPC_METHODS.forget>;
@@ -259,6 +260,8 @@ export function createTasksWebRpcClient(
       remove: (input) => request("bots.remove", "canMutateAgents", BOTS_RPC_METHODS.remove, input),
       setArchived: (input) =>
         request("bots.setArchived", "canMutateAgents", BOTS_RPC_METHODS.setArchived, input),
+      setOrder: (input) =>
+        request("bots.setOrder", "canMutateAgents", BOTS_RPC_METHODS.setOrder, input),
       memory: (input) => request("bots.memory", "canReadAgents", BOTS_RPC_METHODS.memory, input),
       remember: (input) =>
         request("bots.remember", "canMutateAgents", BOTS_RPC_METHODS.remember, input),

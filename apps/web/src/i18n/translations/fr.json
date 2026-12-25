@@ -12952,6 +12952,7 @@
   "03027d58fe8e299a": "Bots",
   "0d5432b6e48ca69f": ["Les bots nécessitent une version plus récente d'Up.computer sur ", ["name"], "."],
   "46ad0d4055830170": "Les bots nécessitent une version plus récente d'Up.computer sur cet ordinateur.",
+  "878edc8902d88df8": "Impossible d’enregistrer l’ordre des bots",
   "06c1a04130f6efb3": "Aucun bot dans ce projet",
   "314a589f073103b2": "Le nom du bot ne peut pas être vide",
   "70c4276eea57cad1": "Nom du bot",

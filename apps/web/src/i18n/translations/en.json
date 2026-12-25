@@ -12372,6 +12372,7 @@
   "03027d58fe8e299a": "Bots",
   "0d5432b6e48ca69f": ["Bots need a newer Up.computer on ", ["name"], "."],
   "46ad0d4055830170": "Bots need a newer Up.computer on this computer.",
+  "878edc8902d88df8": "Couldn't save the order of bots",
   "06c1a04130f6efb3": "No bots in this project",
   "314a589f073103b2": "Bot name cannot be empty",
   "70c4276eea57cad1": "Bot name",

@@ -30,6 +30,10 @@ vi.mock("../../../../packages/tasks-web/src/environmentApi.ts", async (importOri
     useTasksWebAccessRevision: () => 0,
   };
 });
+vi.mock("./FeatureRpc", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useExperimentalFeatureRpcPermission: () => true,
+}));
 
 const BOTS = [
   bot("bot-scout", "Scout"),

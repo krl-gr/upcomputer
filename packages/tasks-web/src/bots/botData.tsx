@@ -18,7 +18,10 @@ import { useUiStateStore } from "../../../../apps/web/src/uiStateStore.ts";
 import { ConfigurableBotCharacter } from "../../../../apps/web/src/components/bot-character-configurable/ConfigurableBotCharacter.tsx";
 import { holdClientNotice } from "../../../../apps/web/src/sidebarNotifications/clientNotices.ts";
 import { allSidebarThreadsClaimKey } from "../../../../apps/web/src/product/sidebarThreadClaims.ts";
-import { writeLocalStorageValue } from "../../../../apps/web/src/hooks/useLocalStorage.ts";
+import {
+  readLocalStorageValue,
+  writeLocalStorageValue,
+} from "../../../../apps/web/src/hooks/useLocalStorage.ts";
 import {
   readTasksWebAccess,
   readTasksWebClient,
@@ -28,6 +31,7 @@ import {
 import { createBotLists, EMPTY_BOT_LIST } from "@t3tools/tasks-client/bots/botList";
 import { isBotAgent } from "@t3tools/tasks-client/bots/bots";
 import { useOmittedThreadShell } from "../ui/useOmittedThreadShell.ts";
+import { BOTS_ORDER_STORAGE_KEY, BotsOrder, carriedOverBotOrder } from "./botOrder.ts";
 import {
   BOT_CHATS_STORAGE_KEY,
   BotChats,
@@ -53,6 +57,20 @@ function rememberBotChats(environmentId: EnvironmentId, bots: ReadonlyArray<Bot>
     {},
     BotChats,
   );
+}
+
+/** Gives a computer that keeps no order yet the one the user dragged in this browser. */
+function carryOverBotOrder(environmentId: EnvironmentId, bots: ReadonlyArray<Bot>) {
+  const agentIds = carriedOverBotOrder(
+    environmentId,
+    bots,
+    readLocalStorageValue(BOTS_ORDER_STORAGE_KEY, [], BotsOrder),
+  );
+  if (agentIds === null) return;
+  // This browser shows its own order meanwhile, so a failure waits for the list's next load.
+  readTasksWebClient(environmentId)
+    .bots.setOrder({ agentIds, onlyIfUnset: true })
+    .catch(() => undefined);
 }
 
 /**
@@ -138,7 +156,10 @@ function releaseNotice(environmentId: EnvironmentId) {
  */
 const botLists = createBotLists({
   client: readTasksWebClient,
-  onLoad: rememberBotChats,
+  onLoad: (environmentId, bots) => {
+    rememberBotChats(environmentId, bots);
+    carryOverBotOrder(environmentId, bots);
+  },
   onSettle: releaseNotice,
   onFailure: (environmentId, cause, retry) => {
     const previous = releaseNotices.get(environmentId);
@@ -162,6 +183,9 @@ const botLists = createBotLists({
 
 /** Refetches every shown bot list after a write from this client. */
 export const botsChanged = botLists.refreshShown;
+
+/** Saves the order of a computer's bots there, for every client. */
+export const reorderBots = botLists.reorder;
 
 /** Whether the environment's server answered that it predates bots. */
 export function readBotsUnsupported(environmentId: EnvironmentId) {
