@@ -111,6 +111,7 @@ const DesktopUpdateInstallRecord = Schema.fromJsonString(
     fromVersion: Schema.String,
     targetVersion: Schema.String,
     startedAt: Schema.optional(Schema.Number),
+    reported: Schema.optional(Schema.Boolean),
   }),
 );
 const decodeInstallRecord = Schema.decodeUnknownEffect(DesktopUpdateInstallRecord);
@@ -1031,10 +1032,28 @@ export const make = Effect.gen(function* () {
         : Math.min(INSTALL_APPLY_GRACE_MS, Math.max(0, startedAt + INSTALL_APPLY_GRACE_MS - now));
     return { version, pendingMs };
   });
+  // The record outlives this run to keep the notice, so it also says that the failure was counted.
+  const reportNotAppliedInstall = Effect.gen(function* () {
+    const record = yield* fileSystem
+      .readFileString(installRecordPath)
+      .pipe(Effect.flatMap(decodeInstallRecord));
+    if (record.reported === true) return;
+    yield* telemetry.settled(record);
+    yield* fileSystem.writeFileString(
+      installRecordPath,
+      yield* encodeInstallRecord({ ...record, reported: true }),
+    );
+  });
   const flagNotAppliedInstall = (version: string) =>
     Ref.set(notAppliedVersionRef, Option.some(version)).pipe(
       Effect.andThen(
-        telemetry.settled({ fromVersion: environment.appVersion, targetVersion: version }),
+        reportNotAppliedInstall.pipe(
+          Effect.catch((error) =>
+            logUpdaterWarning("Could not mark the update install as reported.", {
+              errorTag: error._tag,
+            }),
+          ),
+        ),
       ),
       Effect.andThen(
         logUpdaterWarning("the last update install did not apply", {

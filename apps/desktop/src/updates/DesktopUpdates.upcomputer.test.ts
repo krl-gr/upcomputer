@@ -59,8 +59,8 @@ describe("DesktopUpdates usage data", () => {
       updates: DesktopUpdates.DesktopUpdates["Service"],
       harness: ReturnType<typeof makeHarness>,
     ) => Effect.Effect<unknown>,
+    harness = makeHarness(options),
   ) => {
-    const harness = makeHarness(options);
     const events: Array<unknown> = [];
     const layerEvents = Layer.succeed(DesktopProductEvents.DesktopProductEvents, {
       record: (event) => Effect.sync(() => void events.push(event)),
@@ -162,6 +162,24 @@ describe("DesktopUpdates usage data", () => {
         () => Effect.void,
       );
       assert.deepEqual(events, expected as unknown as Array<unknown>);
+    }),
+  );
+
+  it.effect("counts an install that did not apply once, however often the app starts", () =>
+    Effect.gen(function* () {
+      const options = {
+        installRecord: JSON.stringify({ fromVersion: "1.2.3", targetVersion: "1.2.4" }),
+      };
+      const harness = makeHarness(options);
+      const start = () =>
+        reported(
+          options,
+          (updates) =>
+            Effect.map(updates.getState, (state) => assert.equal(state.notAppliedVersion, "1.2.4")),
+          harness,
+        );
+      assert.lengthOf(yield* start(), 1);
+      assert.deepEqual(yield* start(), []);
     }),
   );
 });
