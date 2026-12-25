@@ -114,6 +114,33 @@ const BackendExitCode = Schema.NullOr(
   Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 255 })),
 );
 
+export const DesktopUpdateFailureReason = Schema.Literals([
+  "network",
+  "signature",
+  "disk_full",
+  "permission",
+  /** The installer ran, and the old version started again. */
+  "not_applied",
+  "other",
+]);
+export type DesktopUpdateFailureReason = typeof DesktopUpdateFailureReason.Type;
+
+/** A release this project published, or `other`. */
+const ReleaseVersion = Schema.String.check(
+  Schema.isPattern(/^(?:other|\d{1,5}\.\d{1,5}\.\d{1,5}(?:-nightly\.[0-9.]{1,32})?)$/),
+);
+
+export const DesktopUpdateEvent = Schema.Struct({
+  event: Schema.Literal("desktop.update"),
+  result: Schema.Literals(["found", "downloaded", "installed", "failed"]),
+  fromVersion: ReleaseVersion,
+  /** Absent when a check failed before any version was offered. */
+  toVersion: Schema.optionalKey(ReleaseVersion),
+  stage: Schema.optionalKey(Schema.Literals(["check", "download", "install"])),
+  reason: Schema.optionalKey(DesktopUpdateFailureReason),
+});
+export type DesktopUpdateEvent = typeof DesktopUpdateEvent.Type;
+
 /**
  * Product events the desktop app's main process records through its primary
  * backend, which owns the install's telemetry identity and opt-out.
@@ -137,6 +164,7 @@ export const DesktopProductEvent = Schema.Union([
     surface: DesktopRendererSurface,
     exitCode: Schema.Int,
   }),
+  DesktopUpdateEvent,
 ]);
 export type DesktopProductEvent = typeof DesktopProductEvent.Type;
 
