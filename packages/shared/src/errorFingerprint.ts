@@ -21,9 +21,10 @@ interface StackFrame {
 
 /** A constructor name or `_tag` from the whitelist, otherwise `other`. */
 export function errorClassOf(error: unknown): AppErrorClass {
-  if (typeof error !== "object" || error === null) return "other";
+  if (typeof error !== "object" || error === null) return "NotAnError";
   const tag = (error as { readonly _tag?: unknown })._tag;
   const name = typeof tag === "string" ? tag : error.constructor?.name;
+  if (tag === undefined && (name === "Object" || name === undefined)) return "PlainObject";
   return name !== undefined && KNOWN_ERROR_CLASSES.has(name) ? (name as AppErrorClass) : "other";
 }
 

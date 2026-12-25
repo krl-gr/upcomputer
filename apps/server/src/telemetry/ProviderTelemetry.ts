@@ -46,6 +46,10 @@ export type ReadinessErrorCategory =
   | "version_unsupported"
   | "spawn_failed"
   | "config_invalid"
+  /** The agent's app is there but could not be read, prepared or downloaded. */
+  | "install_broken"
+  /** The agent program started and answered with an error of its own. */
+  | "agent_error"
   | "unknown";
 
 type Classified = ReadinessErrorCategory | undefined;
@@ -188,7 +192,14 @@ function classifyFallback(error: unknown): Classified {
     case "CodexAppServerSpawnError":
     case "AcpProcessExitedError":
     case "CodexAppServerProcessExitedError":
+    case "AntigravityHelperResourceError":
       return "spawn_failed";
+    case "AntigravityInstallationError":
+      return "install_broken";
+    case "AcpRequestError":
+    case "CodexAppServerRequestError":
+    case "AntigravityProbeIncompatibility":
+      return "agent_error";
     case "OpenCodeRuntimeError":
       return Predicate.isObject(error) &&
         stringField(error, "operation") === "startOpenCodeServerProcess"

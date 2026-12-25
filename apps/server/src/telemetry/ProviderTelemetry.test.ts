@@ -229,6 +229,16 @@ describe("readinessErrorCategory", () => {
       ),
       "network",
     );
+    assert.equal(
+      category(
+        openFailure("antigravity", { _tag: "AcpRequestError", code: -32603, message: "boom" }),
+      ),
+      "agent_error",
+    );
+    assert.equal(
+      category(openFailure("antigravity", { _tag: "AntigravityInstallationError", detail: "x" })),
+      "install_broken",
+    );
     assert.equal(category(openFailure("cursor", new Error("boom"))), "unknown");
   });
 

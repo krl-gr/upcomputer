@@ -1108,7 +1108,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
           unclean("backend_exited", { exitSignal: "SIGKILL" }),
         ],
         // Resumed, or the state of a backend that died before this one started.
-        [seen({ state: "running" }), unclean("unknown")],
+        [seen({ state: "running" }), unclean("app_ended")],
         [seen({ state: "suspended" }, startedAtMs - 1), unclean("unknown")],
         [
           { ...seen({ state: "os_shutdown" }), sessionId: "4a5b6c7d-8e9f-4a0b-8c1d-2e3f4a5b6c7d" },
