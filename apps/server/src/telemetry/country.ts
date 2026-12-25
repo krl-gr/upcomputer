@@ -1,3 +1,9 @@
+/** Node 22 has the list only as the older `timeZones` property. */
+type ZonedLocale = Omit<Intl.Locale, "getTimeZones"> & {
+  readonly getTimeZones?: () => ReadonlyArray<string> | undefined;
+  readonly timeZones?: ReadonlyArray<string>;
+};
+
 const LETTERS = Array.from({ length: 26 }, (_, index) => String.fromCharCode(65 + index));
 
 /**
@@ -10,10 +16,11 @@ export function countryOfTimeZone(timeZone: string | undefined): string | undefi
     const zone = new Intl.DateTimeFormat("en", { timeZone }).resolvedOptions().timeZone;
     for (const first of LETTERS) {
       for (const second of LETTERS) {
-        const locale = new Intl.Locale(`und-${first}${second}`);
+        const locale: ZonedLocale = new Intl.Locale(`und-${first}${second}`);
         // Retired codes keep their zones, and Intl does not replace the Soviet Union's.
         if (locale.region !== `${first}${second}` || locale.region === "SU") continue;
-        if (locale.getTimeZones()?.includes(zone)) return locale.region;
+        const zones = locale.getTimeZones?.() ?? locale.timeZones;
+        if (zones?.includes(zone)) return locale.region;
       }
     }
   } catch {
