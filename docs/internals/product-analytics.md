@@ -480,6 +480,12 @@ whose choices do different things, such as a provider's "Sign in with" menu with
 methods and removals, passes `track={null}` and names each choice in its handler
 (`settings.providers.sign_in`, `settings.providers.remove`).
 
+A choice worth counting may carry a small number in its name, when our code fixes every value it
+can have. The ready bots card in the sidebar does: `ready_bots.add_1` to `ready_bots.add_6` say how
+many bots were added, never which, and `ready_bots.close` is the card closed. Each bot added there
+sends its first message as the person when its chat first opens, so it counts in
+`client.turn.requested` and can be an install's `app.first_message_sent` with nothing typed.
+
 ## Delivery
 
 The server sends batches straight to PostHog's US host, `us.i.posthog.com`. A send can fail

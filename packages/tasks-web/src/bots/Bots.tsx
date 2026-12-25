@@ -123,6 +123,9 @@ import {
   useRememberedBotCount,
   type BotSectionList,
 } from "./botData.tsx";
+import { useCanAddReadyBots } from "./addReadyBots.ts";
+import { ReadyBotsCard, useReadyBotsClosed } from "./ReadyBotsCard.tsx";
+import { BOT_CHATS_STORAGE_KEY, BotChats } from "./rememberedBotChats.ts";
 
 export { BOTS_ORDER_STORAGE_KEY, botOrderKey };
 
@@ -169,6 +172,21 @@ function useBotOrder() {
 }
 const NO_ORDER: ReadonlyArray<string> = [];
 const botOrderSchema = Schema.Array(Schema.String);
+
+/**
+ * Whether the section offers the ready bots: until the person has a bot, on any computer this
+ * browser has seen, archived ones too, or closes the card.
+ */
+function useOffersReadyBots(lists: ReadonlyArray<BotSectionList>, createOn: EnvironmentId) {
+  const [closed, setClosed] = useReadyBotsClosed();
+  const [remembered] = useLocalStorage(BOT_CHATS_STORAGE_KEY, NO_BOT_CHATS, BotChats);
+  const canAdd = useCanAddReadyBots(createOn);
+  const hasBots =
+    lists.some((list) => !list.loaded || list.bots.length > 0) ||
+    Object.values(remembered).some((chats) => chats.length > 0);
+  return { offers: canAdd && !closed && !hasBots, close: () => setClosed(true) };
+}
+const NO_BOT_CHATS: typeof BotChats.Type = {};
 
 /** Whether a bot is the one on screen: its page or its chat. */
 function useIsBotActive() {
@@ -342,6 +360,7 @@ export function BotsSection({ lists }: { readonly lists: ReadonlyArray<BotSectio
   const canWrite = useExperimentalFeatureRpcPermission(createOn, BOTS_RPC_METHODS.save);
   const navigate = useNavigate();
   const isActive = useIsBotActive();
+  const readyBots = useOffersReadyBots(lists, createOn);
   const [open, setOpen] = useLocalStorage(BOTS_OPEN_STORAGE_KEY, true, Schema.Boolean);
   const botArchive = useBotArchive();
   // Each bot's chat belongs here, so Threads leaves it out, even while the Projects filter
@@ -409,12 +428,17 @@ export function BotsSection({ lists }: { readonly lists: ReadonlyArray<BotSectio
                 {gt`No bots in this project`}
               </li>
             ) : (
-              <SidebarEmptyRow
-                label={gt`New bot`}
-                track="bots.create"
-                disabled={!canWrite}
-                onClick={create}
-              />
+              <>
+                {canWrite && readyBots.offers ? (
+                  <ReadyBotsCard environmentId={createOn} onClose={readyBots.close} />
+                ) : null}
+                <SidebarEmptyRow
+                  label={gt`New bot`}
+                  track="bots.create"
+                  disabled={!canWrite}
+                  onClick={create}
+                />
+              </>
             )}
           </SidebarMenu>
         </div>

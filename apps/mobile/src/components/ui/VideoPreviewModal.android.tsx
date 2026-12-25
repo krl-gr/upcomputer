@@ -20,6 +20,7 @@ import { useAssetUrlState, useRefreshAssetUrl } from "../../state/assets";
 import { usePreparedConnection } from "../../state/session";
 import { AppText } from "./AppText";
 import { MediaPreviewHeader } from "../MediaPreviewHeader";
+import { MediaSourceCaption } from "../MediaSourceCaption";
 import { MediaVideoPlayer } from "../MediaVideoPlayer";
 
 export type { VideoPreviewSource } from "../../lib/videoPreviewSource";
@@ -141,6 +142,7 @@ function OpenVideoPreviewModal(props: {
           closeAccessibilityLabel={gt`Close video`}
           onClose={props.onRequestClose}
         />
+        <MediaSourceCaption source={mediaActions.title} />
         {playback.uri === null && !playback.unavailable ? (
           <View className="flex-1 items-center justify-center gap-3 px-6">
             <AppActivityIndicator color="#ffffff" />

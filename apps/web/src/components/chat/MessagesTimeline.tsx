@@ -103,7 +103,8 @@ import {
   ChevronDownIcon,
   ChevronRightIcon,
 } from "lucide-react";
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty";
+import { EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty";
+import { ProductEmptyChat } from "../../product/ProductSlots";
 import { Skeleton } from "../ui/skeleton";
 import { ExpandedImagePreview } from "./ExpandedImagePreview";
 import {
@@ -1944,7 +1945,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
             </div>
           )}
           {hideEmptyPlaceholder ? null : (
-            <Empty size="compact">
+            <ProductEmptyChat threadRef={citationThreadRef}>
               <EmptyMedia variant="icon">
                 <MessageSquareIcon />
               </EmptyMedia>
@@ -1957,7 +1958,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
                 </EmptyDescription>
               </EmptyHeader>
               <FirstRunTelemetryNotice environmentId={activeThreadEnvironmentId} />
-            </Empty>
+            </ProductEmptyChat>
           )}
         </div>
       </>

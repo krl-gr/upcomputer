@@ -138,6 +138,11 @@ export interface ExperimentalWebThreadRowAccessoryProps extends ExperimentalWebT
   readonly fallback: ReactNode;
 }
 
+export interface ExperimentalWebEmptyChatProps extends ExperimentalWebThreadAccessoryProps {
+  /** The host's "No messages yet". Render it for a chat that is not the feature's. */
+  readonly fallback: ReactNode;
+}
+
 export interface ExperimentalWebArchiveSectionProps {
   /** No thread is archived in the page's scope, so the page shows the section's own empty state. */
   readonly threadsEmpty: boolean;
@@ -201,6 +206,8 @@ export interface ExperimentalWebFeatureContribution {
   readonly threadRowAccessory?: ComponentType<ExperimentalWebThreadRowAccessoryProps>;
   /** Follows the open thread's title in the chat header. */
   readonly chatHeaderAccessory?: ComponentType<ExperimentalWebThreadAccessoryProps>;
+  /** Replaces what a chat shows before its first message. */
+  readonly emptyChat?: ComponentType<ExperimentalWebEmptyChatProps>;
   /**
    * Entries for a thread's action menu, asked each time it opens. The menu shows at once, so
    * answer from state the feature already holds. Like the menu's other thread changes they

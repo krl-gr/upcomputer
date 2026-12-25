@@ -24,6 +24,7 @@ import {
   type BotMemory,
   type BotMemoryMode,
   defaultBotAppearance,
+  newBotAppearance,
 } from "@t3tools/tasks-contracts/v1";
 import {
   useServerConfigs,
@@ -31,6 +32,7 @@ import {
   waitForThreadShell,
 } from "../../../../apps/web/src/state/entities.ts";
 import {
+  useConnectedEnvironmentIds,
   useEnvironmentProviders,
   usePrimaryEnvironmentId,
 } from "../../../../apps/web/src/state/environments.ts";
@@ -114,6 +116,7 @@ import {
   errorReason,
   errorText,
   useBots,
+  useBotSectionLists,
   useBotStatus,
 } from "./botData.tsx";
 import { type BotCharacterState } from "./botStatus.ts";
@@ -223,9 +226,15 @@ function BotForm({
     setSavedName(bot.agent.name);
     if (name === savedName) setName(bot.agent.name);
   }
-  const [appearance, setAppearance] = useState<BotAppearance>(
-    () => bot?.appearance ?? defaultBotAppearance(id),
-  );
+  // A new bot starts unlike the person's other bots, whose lists may load after this page.
+  const [roll] = useState(() => Math.random());
+  const otherBots = useBotSectionLists(useConnectedEnvironmentIds())
+    .flatMap((list) => list.bots)
+    .filter((other) => other.agent.id !== id)
+    .map((other) => ({ id: other.agent.id, appearance: other.appearance }));
+  const [chosenAppearance, setAppearance] = useState(bot?.appearance);
+  const appearance: BotAppearance =
+    chosenAppearance ?? (bot ? defaultBotAppearance(id) : newBotAppearance(otherBots, roll));
   const [instructions, setInstructions] = useState(
     bot?.agent.config.instructions ?? DEFAULT_BOT_INSTRUCTIONS,
   );
