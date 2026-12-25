@@ -10,10 +10,11 @@ import { GITHUB_REPOSITORY_URL } from "../lib/site";
     description="What the Up.computer app and this website collect, and what they don’t."
     effectiveDate="December 25, 2026"
   >
+    {/* email_off stops Cloudflare hiding the address: the phone app shows this page without JavaScript. */}
     <h2>Who operates Up.computer</h2>
     <p>
       Up.computer is operated by Kirill Gurianov. Privacy and data requests can be sent to{" "}
-      <a href="mailto:support@up.computer">support@up.computer</a>.
+      <!--email_off--><a href="mailto:support@up.computer">support@up.computer</a><!--/email_off-->.
     </p>
 
     <h2>Your data stays on your computer</h2>
