@@ -106,6 +106,25 @@ describe("ProviderSettingsForm helpers", () => {
       nextProviderConfigWithFieldValue({ launchArgs: "--x" }, autoCompactWindow!, "300000"),
     ).toEqual({ launchArgs: "--x", autoCompactWindow: "300000" });
   });
+
+  it("offers Claude's claude.ai publishing as a switch that is off until turned on", () => {
+    const claude = providerClients.get(ProviderDriverKind.make("claudeAgent"));
+    const field = deriveProviderSettingsFields(claude!).find(
+      (candidate) => candidate.key === "publishToClaudeAi",
+    );
+    expect(field).toMatchObject({ control: "switch", defaultBooleanValue: false });
+    expect(nextProviderConfigWithFieldValue({ launchArgs: "--x" }, field!, true)).toEqual({
+      launchArgs: "--x",
+      publishToClaudeAi: true,
+    });
+    expect(
+      nextProviderConfigWithFieldValue(
+        { launchArgs: "--x", publishToClaudeAi: true },
+        field!,
+        false,
+      ),
+    ).toEqual({ launchArgs: "--x" });
+  });
 });
 
 describe("reconcileRowsDraft", () => {
