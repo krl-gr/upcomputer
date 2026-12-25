@@ -308,6 +308,36 @@ it("retries a failed download once by itself before it offers Retry", async () =
   expect(retriedEvents()).toEqual([autoRetried]);
 });
 
+it("puts a removed program back on Try again, and checks the new copy", async () => {
+  const gone = (checkedAt: string) =>
+    openCode({ status: "error", installed: false, statusReason: "not_found", checkedAt });
+  await startInstalled("removed");
+  const attempts = mocks.startInstall.mock.calls.length;
+  await update(() => registry.set(testAtoms.providers, [gone("2026-10-25T00:00:01.000Z")]));
+  expect(mocks.startInstall.mock.calls.length).toBe(attempts + 1);
+  // The app's own second attempt downloads it again, and it is removed again.
+  await update(() =>
+    registry.set(testAtoms.install, installState("removed-2", { phase: "succeeded" })),
+  );
+  // Nothing else would check the new copy.
+  expect(mocks.startInstall.mock.calls.length).toBe(attempts + 2);
+  expect(committed.every((status) => status?.kind !== "failed")).toBe(true);
+  await update(() => registry.set(testAtoms.providers, [gone("2026-10-25T00:00:09.000Z")]));
+  expect(committed.at(-1)).toMatchObject({ kind: "failed", reason: "not_found" });
+  expect(failedEvents()).toEqual([failedOf("not_found"), failedOf("not_found")]);
+
+  await update(() => retry());
+  expect(retrying).toBe(true);
+  await update(() =>
+    registry.set(testAtoms.install, installState("removed-3", { phase: "succeeded" })),
+  );
+  // The old copy's failure says nothing about this one, which is checked before it is judged.
+  expect(committed.at(-1)).toMatchObject({ kind: "preparing" });
+  expect(failedEvents()).toHaveLength(2);
+  await update(() => registry.set(testAtoms.providers, [openCode()]));
+  expect(committed.at(-1)).toBeNull();
+});
+
 it("offers Try again again at the timeout when a retried install's request never answers", async () => {
   await render();
   await update(() => registry.set(testAtoms.install, installState("first", { phase: "failed" })));

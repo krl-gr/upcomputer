@@ -365,6 +365,7 @@ it.effect("reports a managed download as started, then finished with its outcome
       installedVersion: null,
       canRemove: false,
       message: phase === "failed" ? "Download failed for /Users/someone/.upcomputer" : null,
+      ...(phase === "failed" ? { failureReason: "install_unpack" } : {}),
     });
 
     yield* ProviderTelemetry.recordInstallTransitions(
@@ -390,5 +391,6 @@ it.effect("reports a managed download as started, then finished with its outcome
       ],
     );
     assert.isTrue(recorded.every(([, properties]) => !("message" in properties)));
+    assert.equal(recorded.at(-1)?.[1].reason, "install_unpack");
   }),
 );

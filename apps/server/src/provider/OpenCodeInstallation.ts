@@ -2,6 +2,7 @@
 import {
   defaultInstanceIdForDriver,
   ProviderDriverKind,
+  type ProviderInstallFailureReason,
   type ProviderInstallState,
 } from "@t3tools/contracts";
 import { MINIMUM_OPENCODE_VERSION } from "@t3tools/provider-opencode/server";
@@ -120,6 +121,19 @@ const installationError = (operation: string, detail: string, cause?: unknown) =
 const wrapFailure = (operation: string, detail: string) => (cause: unknown) =>
   isInstallationError(cause) ? cause : installationError(operation, detail, cause);
 
+/** The step an error's `operation` belongs to, for the state's `failureReason`. */
+const INSTALL_FAILURE_REASONS: Readonly<Record<string, ProviderInstallFailureReason>> = {
+  download: "install_download",
+  extract: "install_unpack",
+  verify: "install_check",
+  install: "install_write",
+};
+const DOWNLOAD_FAILED = "Could not download OpenCode. Check your connection and try again.";
+const WRITE_FAILED =
+  "Could not install OpenCode. Check disk space and directory access, then try again.";
+const RUNTIME_FAILED = "The downloaded OpenCode runtime could not start.";
+const UNPACK_FAILED = "Could not unpack the downloaded OpenCode package.";
+
 interface OpenCodeExecutable {
   readonly executablePath: string;
   readonly source: "managed" | "local";
@@ -161,7 +175,9 @@ export interface OpenCodeInstallationOptions {
 const isRunning = (state: ProviderInstallState) =>
   ["downloading", "extracting", "verifying"].includes(state.phase);
 
-const parseVersion = (output: string) => /^v?(\d+\.\d+\.\d+)\s*$/u.exec(output.trim())?.[1];
+// OpenCode 1 prints `1.19.3`, OpenCode 2 `opencode v2.6.7`.
+const parseVersion = (output: string) =>
+  /^(?:opencode\s+)?v?(\d+\.\d+\.\d+)\s*$/u.exec(output.trim())?.[1];
 
 export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(function* (
   options: OpenCodeInstallationOptions,
@@ -250,12 +266,13 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
   const runCommand = Effect.fn("OpenCodeInstallation.runCommand")(function* (
     command: string,
     args: ReadonlyArray<string>,
+    options: { readonly cwd?: string } = {},
   ) {
     const resolved = yield* resolveSpawnCommand(command, args).pipe(
       Effect.provideService(HostProcess.Platform, platform),
     );
     const child = yield* spawner.spawn(
-      ChildProcess.make(resolved.command, resolved.args, { shell: resolved.shell }),
+      ChildProcess.make(resolved.command, resolved.args, { shell: resolved.shell, ...options }),
     );
     const [output, , exitCode] = yield* Effect.all(
       [
@@ -266,10 +283,7 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
       { concurrency: "unbounded" },
     );
     if (exitCode !== 0)
-      return yield* installationError(
-        "verify",
-        "Could not unpack or start the downloaded OpenCode package.",
-      );
+      return yield* installationError("verify", "The downloaded OpenCode package did not run.");
     return output;
   }, Effect.scoped);
 
@@ -312,6 +326,7 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
           executablePath: executable.executablePath,
           downloadedBytes: executable.source === "local" ? 0 : current.downloadedBytes,
           message: null,
+          failureReason: undefined,
         }) satisfies ProviderInstallState,
     );
 
@@ -326,7 +341,7 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
             "The downloaded OpenCode executable has the wrong version.",
           );
       },
-      Effect.mapError(wrapFailure("verify", "The downloaded OpenCode runtime could not start.")),
+      Effect.mapError(wrapFailure("verify", RUNTIME_FAILED)),
     );
 
   const install = Effect.fn("OpenCodeInstallation.install")(
@@ -401,12 +416,7 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
           duration: DOWNLOAD_STALL_TIMEOUT,
           orElse: () => Effect.fail(stalled()),
         }),
-        Effect.mapError(
-          wrapFailure(
-            "download",
-            "Could not download OpenCode. Check your connection and try again.",
-          ),
-        ),
+        Effect.mapError(wrapFailure("download", DOWNLOAD_FAILED)),
       );
       yield* response.stream.pipe(
         Stream.timeoutOrElse({
@@ -430,11 +440,11 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
           }),
         ),
         Stream.run(fs.sink(archivePath, { flag: "wx", mode: 0o600 })),
-        Effect.mapError(
-          wrapFailure(
-            "download",
-            "Could not download OpenCode. Check your connection and try again.",
-          ),
+        // Only writing the archive fails with a PlatformError; the connection has its own errors.
+        Effect.mapError((cause) =>
+          cause._tag === "PlatformError"
+            ? installationError("install", WRITE_FAILED, cause)
+            : wrapFailure("download", DOWNLOAD_FAILED)(cause),
         ),
       );
       if (downloadedBytes !== release.archiveBytes || hash.digest("hex") !== release.sha256)
@@ -453,13 +463,21 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
       );
       // bsdtar (macOS, Windows System32) reads the zip archives; Linux gets tar.gz.
       const tarCommand = cliArchiveTarCommand(platform, environment);
-      const entries = (yield* runCommand(tarCommand, ["-tf", archivePath]))
+      // Windows' tar reads its arguments in the system code page, so it cannot open a path with
+      // letters outside it, such as a Cyrillic user folder. Run in the staging folder instead,
+      // it needs plain names only.
+      const unpack = (args: ReadonlyArray<string>) =>
+        runCommand(tarCommand, args, { cwd: staging }).pipe(
+          Effect.mapError((cause) => installationError("extract", UNPACK_FAILED, cause)),
+        );
+      const archiveName = path.basename(archivePath);
+      const entries = (yield* unpack(["-tf", archiveName]))
         .trim()
         .split(/\r?\n/u)
         .map((entry) => entry.replace(/^\.\//u, ""));
       if (entries.length !== 1 || entries[0] !== executableName)
         return yield* installationError("extract", "The OpenCode archive has unexpected entries.");
-      yield* runCommand(tarCommand, ["-xf", archivePath, "-C", runtime]);
+      yield* unpack(["-xf", archiveName, "-C", path.basename(runtime)]);
       yield* SubscriptionRef.update(
         state,
         (current) =>
@@ -469,8 +487,11 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
             message: "Checking OpenCode.",
           }) satisfies ProviderInstallState,
       );
-      yield* validate(yield* executableIn(runtime), release.version).pipe(
+      // Antivirus can take the program away between these steps, or hold it past the timeout.
+      yield* executableIn(runtime).pipe(
+        Effect.flatMap((executablePath) => validate(executablePath, release.version)),
         Effect.timeout("90 seconds"),
+        Effect.mapError(wrapFailure("verify", RUNTIME_FAILED)),
       );
       yield* fs.writeFileString(
         path.join(runtime, ".install-complete.json"),
@@ -485,12 +506,7 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
       yield* activate();
     },
     Effect.scoped,
-    Effect.mapError(
-      wrapFailure(
-        "install",
-        "Could not install OpenCode. Check disk space and directory access, then try again.",
-      ),
-    ),
+    Effect.mapError(wrapFailure("install", WRITE_FAILED)),
   );
 
   const start = gate
@@ -528,6 +544,9 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
               if (value.operationId !== operationId || value.phase === "succeeded") return value;
               const error = Cause.findErrorOption(cause);
               const cancelled = Cause.hasInterruptsOnly(cause);
+              const failureReason = Option.isSome(error)
+                ? INSTALL_FAILURE_REASONS[error.value.operation]
+                : undefined;
               return {
                 ...value,
                 phase: cancelled ? "cancelled" : "failed",
@@ -536,6 +555,7 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
                   : Option.isSome(error)
                     ? error.value.detail
                     : "Could not finish the OpenCode installation.",
+                ...(cancelled || failureReason === undefined ? {} : { failureReason }),
               } satisfies ProviderInstallState;
             }),
           ),

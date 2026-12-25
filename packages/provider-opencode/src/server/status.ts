@@ -48,6 +48,7 @@ import type { ProbedOpenCode } from "./versionProbe.ts";
 import type { Agent, ProviderListResponse } from "@opencode-ai/sdk/v2";
 import * as Predicate from "effect/Predicate";
 import * as OpenCodeServerOwner from "./OpenCodeServerOwner.ts";
+import { OPENCODE_START_FAILURE_MESSAGES } from "./OpenCodeStartupFailure.ts";
 
 const OPENCODE_PRESENTATION = {
   displayName: "OpenCode",
@@ -92,6 +93,7 @@ function formatOpenCodeProbeError(input: {
   readonly isExternalServer: boolean;
   readonly phase: "version" | "inventory";
   readonly serverUrl: string;
+  readonly reason: ServerProviderStatusReason;
 }): {
   readonly installed: boolean;
   readonly message: string;
@@ -140,7 +142,14 @@ function formatOpenCodeProbeError(input: {
     };
   }
 
-  if (lower.includes("enoent") || lower.includes("notfound")) {
+  // UpComputer: a reason read from the failure decides before its text, which can name any file.
+  const startFailure = Object.entries(OPENCODE_START_FAILURE_MESSAGES).find(
+    ([reason]) => reason === input.reason,
+  )?.[1];
+  if (
+    startFailure === undefined &&
+    (input.reason === "not_found" || lower.includes("enoent") || lower.includes("notfound"))
+  ) {
     return {
       installed: false,
       message:
@@ -165,6 +174,7 @@ function formatOpenCodeProbeError(input: {
   }
 
   // The raw detail can be CLI output; it stays in the server log.
+  if (startFailure !== undefined) return { installed: true, message: startFailure };
   return {
     installed: true,
     message:
@@ -194,8 +204,8 @@ function openCodeStatusReason(
     if (OpenCodeRuntime.isOpenCodeRuntimeError(current)) {
       if (current.reason === "databaseLocked") return "migration";
       if (current.reason === "timeout") return "startup_timeout";
-      if (current.reason === "version_unsupported") return "unknown";
-      // A serve that exited, found no port or could not spawn never got to list models.
+      if (current.reason !== undefined) return current.reason;
+      // A serve that found no port never got to list models.
       if (current.operation === "startOpenCodeServerProcess") return "unknown";
     }
     current = "cause" in current ? current.cause : undefined;
@@ -1136,11 +1146,13 @@ export const checkOpenCodeProviderStatus = Effect.fn("checkOpenCodeProviderStatu
     version: string | null = null,
     phase: "version" | "inventory" = "version",
   ) => {
+    const reason = openCodeStatusReason(cause, phase);
     const failure = formatOpenCodeProbeError({
       cause,
       isExternalServer,
       phase,
       serverUrl: openCodeSettings.serverUrl,
+      reason,
     });
     return buildServerProvider({
       presentation: OPENCODE_PRESENTATION,
@@ -1154,8 +1166,7 @@ export const checkOpenCodeProviderStatus = Effect.fn("checkOpenCodeProviderStatu
         auth: { status: failure.authStatus ?? "unknown" },
         message: failure.message,
       },
-      statusReason:
-        failure.authStatus === "unauthenticated" ? "auth" : openCodeStatusReason(cause, phase),
+      statusReason: failure.authStatus === "unauthenticated" ? "auth" : reason,
     });
   };
 
@@ -1216,7 +1227,7 @@ export const checkOpenCodeProviderStatus = Effect.fn("checkOpenCodeProviderStatu
             auth: { status: "unknown" },
             message: broken,
           },
-          statusReason: "unknown",
+          statusReason: "version_unsupported",
         });
   });
   const refused = yield* refuseBroken(probed.version);

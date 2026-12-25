@@ -79,6 +79,7 @@ export const hydrateCachedProvider = (input: {
   const {
     message: _fallbackMessage,
     statusPending: _fallbackStatusPending,
+    statusReason: _fallbackStatusReason,
     ...fallbackWithoutMessage
   } = input.fallbackProvider;
   const hydratedProvider: ServerProvider = {
@@ -91,6 +92,9 @@ export const hydrateCachedProvider = (input: {
     checkedAt: input.cachedProvider.checkedAt,
     slashCommands: input.cachedProvider.slashCommands,
     skills: input.cachedProvider.skills,
+    ...(input.cachedProvider.statusReason === undefined
+      ? {}
+      : { statusReason: input.cachedProvider.statusReason }),
   };
 
   return input.cachedProvider.message

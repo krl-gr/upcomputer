@@ -102,22 +102,24 @@ const terminalState = (installation: OpenCodeInstallation.OpenCodeInstallation["
     Effect.map(Option.getOrThrow),
   );
 
-it.effect.each(["1.14.19", "1.19.3", "2.0.1"])(
-  "uses an installed OpenCode %s and downloads nothing",
-  (version) =>
-    Effect.gen(function* () {
-      const h = yield* makeHarness({ local: version });
-      const state = yield* h.installation.start;
-      expect(state).toMatchObject({
-        phase: "succeeded",
-        source: "local",
-        installedVersion: version,
-        executablePath: h.localBinaryPath,
-      });
-      expect(state.operationId).not.toBeNull();
-      expect(h.downloads()).toBe(0);
-      expect(yield* h.fs.exists(h.installation.managedDirectory)).toBe(false);
-    }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+it.effect.each([
+  ["1.14.19", "1.14.19"],
+  ["1.19.3", "1.19.3"],
+  ["2.6.7", "opencode v2.6.7"],
+] as const)("uses an installed OpenCode %s and downloads nothing", ([version, printed]) =>
+  Effect.gen(function* () {
+    const h = yield* makeHarness({ local: printed });
+    const state = yield* h.installation.start;
+    expect(state).toMatchObject({
+      phase: "succeeded",
+      source: "local",
+      installedVersion: version,
+      executablePath: h.localBinaryPath,
+    });
+    expect(state.operationId).not.toBeNull();
+    expect(h.downloads()).toBe(0);
+    expect(yield* h.fs.exists(h.installation.managedDirectory)).toBe(false);
+  }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
 );
 
 it.effect("downloads the pinned release past an old OpenCode and reuses it next launch", () =>
@@ -182,6 +184,7 @@ it.effect("rejects a corrupted download without installing anything", () =>
     const failed = yield* terminalState(h.installation);
     expect(failed.phase).toBe("failed");
     expect(failed.message).toContain("SHA-256");
+    expect(failed.failureReason).toBe("install_download");
     expect(yield* h.fs.exists(`${h.installation.managedDirectory}/1.19.3`)).toBe(false);
     expect(yield* h.fs.exists(`${h.installation.managedDirectory}/active.json`)).toBe(false);
   }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),

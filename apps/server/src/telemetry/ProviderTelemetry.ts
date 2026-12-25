@@ -321,7 +321,8 @@ const isInstalling = (state: ProviderInstallState | undefined) =>
 /**
  * Records the app-managed downloads (Codex for "Continue with ChatGPT", and
  * Antigravity): `provider.install.started`, then `provider.install.finished`
- * with outcome succeeded, failed or cancelled and durationMs.
+ * with outcome succeeded, failed or cancelled, durationMs, and a failed OpenCode
+ * download's reason.
  */
 export const recordInstallTransitions = (
   changes: Stream.Stream<ProviderInstallState>,
@@ -345,6 +346,9 @@ export const recordInstallTransitions = (
         yield* record("provider.install.finished", {
           provider: next.driver,
           outcome: next.phase,
+          ...(next.phase === "failed" && next.failureReason !== undefined
+            ? { reason: next.failureReason }
+            : {}),
           durationMs: (yield* Clock.currentTimeMillis) - startedAtMs,
         });
       }

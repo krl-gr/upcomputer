@@ -166,8 +166,8 @@ Measure a new install with ordered steps for one identity, not period-wide count
 
 Read the latest `provider.status.observed` per provider to tell "no CLI", "CLI but
 signed out" and "ready" apart; it is sent when the state changes, so an install or
-login landing shows up as a change. OpenCode adds `statusReason`, the same categories, when its
-check does not reach `ready`. First-run setup sends `onboarding.*` events per
+login landing shows up as a change. OpenCode adds `statusReason`, the start categories below, when
+its check does not reach `ready`. First-run setup sends `onboarding.*` events per
 step and per agent action, and `flow` says which screens sent them. Without it they
 come from upstream's wizard (builds before the agent table): `step` is `connection`,
 `agents`, then `import`, always in that order. `flow: "upcomputer"` was our agent table
@@ -180,16 +180,43 @@ with what it imported. From 0.0.44 the optional phone sign-in step before it sen
 workspace directly and installs OpenCode, sending `onboarding.first_run_agent` with
 `outcome` `started`, then `ready` (followed by `onboarding.completed`) or `failed`, and
 `retried` or `connect_other` from the composer's buttons. `failed` carries a `reason`
-(older builds send none, and `failed` only for install failures): `install` for a
-download or install that failed, otherwise the installed OpenCode's start failed. It is
-OpenCode's own status category (`migration`, `startup_timeout` for its own start
-deadlines, `models_missing`, `auth`, `unknown`), or `startup_timeout` when OpenCode
-answered nothing within the composer's 90 s start timeout.
+(older builds send none, and `failed` only for install failures), always from this closed
+list and never text from the computer. The install failed:
+
+- `install_download`: the download failed, stalled, or did not match its checksum.
+- `install_unpack`: the archive did not unpack.
+- `install_check`: the unpacked program was removed or did not run.
+- `install_write`: its folder could not be written.
+- `install`: the install did not say why, for example its request failed. Builds before the
+  four above send it for every install failure.
+
+Or the installed OpenCode's start failed, with OpenCode's own status category:
+
+- `startup_timeout`: OpenCode's own start deadlines passed, or it answered nothing within
+  the composer's 90 s start timeout.
+- `migration`: its database stayed locked, usually by another first start.
+- `config_invalid`: its settings file has a mistake.
+- `data_unusable`: its database is damaged or belongs to another OpenCode version.
+- `folder_unusable`: a folder it needs cannot be made or written, or the disk is full.
+- `not_found`: the program is gone, for example removed by antivirus.
+- `blocked`: the computer refused to run the program.
+- `exited`: it stopped while starting and its output matched none of these.
+- `version_unsupported`: its version is unreadable or one the app refuses.
+- `models_missing`: it started but listed no models.
+- `auth`: a configured server rejected the password.
+- `unknown`: none of these. Builds before this list sent it for every one but
+  `startup_timeout`, `migration`, `models_missing` and `auth`.
+
+`provider.install.finished` carries the same `install_*` value as `reason` when OpenCode's
+download failed. `onboarding.no_agent_screen` reports what the person read instead, in
+groups: `download`, `install`, `blocked`, `settings`, `data`, `stopped`, `timeout`, `models`.
 `started` is sent once per install operation and an install `failed` once per operation, so
 a Retry that downloads again sends both again; a start `failed` is sent once per attempt,
-and a Retry after a good install is a new attempt. After the first `failed` other than
-`auth` or `models_missing`, the app tries once more by itself and sends `retried` with
-`automatic: true`; a `ready` after it is that second try working. A `failed` is not final:
+and a Retry after a good install is a new attempt. After the first `failed` that another try can
+fix (not `auth`, `models_missing`, `config_invalid`, `data_unusable`, `folder_unusable` or
+`version_unsupported`), the app tries once more by itself and sends `retried` with
+`automatic: true`; a `ready` after it is that second try working. After `not_found` or `blocked`
+that try, like **Try again**, installs OpenCode again. A `failed` is not final:
 a slow start or a later recheck can still turn the same attempt `ready`, so count an
 attempt as failed only when no `ready` follows. `started`
 means the app began installing its own OpenCode; `ready` without `started` is a new user

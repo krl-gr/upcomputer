@@ -9,6 +9,7 @@ import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 
 import * as OpenCodeRuntime from "./OpenCodeRuntime.ts";
+import { classifyOpenCodeOutput } from "./OpenCodeStartupFailure.ts";
 import {
   parseGenericCliVersion,
   resolveProviderProbeTimeoutMs,
@@ -70,7 +71,7 @@ export const probeOpenCodeBinary = Effect.fn("probeOpenCodeBinary")(function* (
     OPENCODE_VERSION_PROBE_TIMEOUT_MS,
     environment,
   );
-  const { stdout } = yield* runtime
+  const { stdout, stderr, code } = yield* runtime
     .runOpenCodeCommand({
       binaryPath,
       args: ["--version"],
@@ -94,6 +95,7 @@ export const probeOpenCodeBinary = Effect.fn("probeOpenCodeBinary")(function* (
   return yield* new OpenCodeRuntime.OpenCodeRuntimeError({
     operation: "probeOpenCodeBinary",
     detail: "Unable to determine OpenCode version from `opencode --version` output.",
+    reason: classifyOpenCodeOutput(stderr) ?? (code === 0 ? "version_unsupported" : "exited"),
   });
 });
 

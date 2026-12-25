@@ -234,13 +234,41 @@ export type FirstRunAgentAutoRetry =
   | { readonly kind: "used"; readonly failedInstallId: string | null }
   | { readonly kind: "off" };
 
-/** A sign-in or an empty model list fails the same way again, so those wait for the user. */
-const AUTO_RETRY_REASONS: ReadonlySet<FirstRunAgentFailureReason> = new Set([
+/** The download or install failed, so the next attempt is another install. */
+const INSTALL_REASONS: ReadonlySet<FirstRunAgentFailureReason> = new Set([
   "install",
+  "install_download",
+  "install_unpack",
+  "install_check",
+  "install_write",
+]);
+
+/** The installed program is gone or does not run: only another install can put it back. */
+const REINSTALL_REASONS: ReadonlySet<FirstRunAgentFailureReason> = new Set([
+  "not_found",
+  "blocked",
+]);
+
+/**
+ * A sign-in, an empty model list, a broken settings file or unreadable data fails the same
+ * way again, so those wait for the user.
+ */
+const AUTO_RETRY_REASONS: ReadonlySet<FirstRunAgentFailureReason> = new Set([
+  ...INSTALL_REASONS,
+  ...REINSTALL_REASONS,
   "startup_timeout",
   "migration",
+  "exited",
   "unknown",
 ]);
+
+/** Whether an attempt after this failure installs again; otherwise it rechecks OpenCode. */
+export function firstRunAgentRetryInstalls(status: FirstRunAgentStatus | null): boolean {
+  return (
+    status?.kind === "failed" &&
+    (INSTALL_REASONS.has(status.reason) || REINSTALL_REASONS.has(status.reason))
+  );
+}
 
 export function firstRunAgentStartupPhase(elapsedMs: number): "starting" | "slow" | "timedOut" {
   if (elapsedMs >= FIRST_RUN_AGENT_START_TIMEOUT_MS) return "timedOut";
@@ -334,14 +362,21 @@ function resolveFirstRunAgentOwnStatus(
       return {
         kind: "failed",
         message: install.message ?? FIRST_RUN_SETUP_FAILED,
-        reason: "install",
+        reason: install.failureReason ?? "install",
       };
-    case "succeeded":
-      return resolveInstalledAgentStatus(
+    case "succeeded": {
+      const { startup } = input;
+      const recorded = startup?.operationId === install.operationId;
+      const status = resolveInstalledAgentStatus(
         input.provider,
-        input.startup?.operationId === install.operationId ? input.startup : null,
+        recorded ? startup : null,
         input.starterRunning,
       );
+      // A reinstall, a render before the starter records it: the failure is of the copy it replaced.
+      return status?.kind === "failed" && !recorded && startup !== null && input.starterRunning
+        ? preparing(null)
+        : status;
+    }
     default:
       return input.requested ? preparing(null) : null;
   }
@@ -354,11 +389,12 @@ export function resolveFirstRunAgentAutoRetry(
   if (input.autoRetry.kind !== "available") return null;
   const status = resolveFirstRunAgentOwnStatus(input);
   if (status?.kind !== "failed" || !AUTO_RETRY_REASONS.has(status.reason)) return null;
-  if (status.reason === "install") return "install";
+  if (INSTALL_REASONS.has(status.reason)) return "install";
   // The starter records the attempt a render after the install; the retry is its next one.
-  return input.startup !== null && input.startup.operationId === input.install?.operationId
-    ? "start"
-    : null;
+  if (input.startup === null || input.startup.operationId !== input.install?.operationId) {
+    return null;
+  }
+  return firstRunAgentRetryInstalls(status) ? "install" : "start";
 }
 
 export function resolveFirstRunAgentStatus(
@@ -372,10 +408,10 @@ export function resolveFirstRunAgentStatus(
     autoRetry.kind === "available" ||
     (autoRetry.kind === "used" &&
       input.startError === null &&
-      (install?.phase === "failed" || install?.phase === "cancelled") &&
+      install != null &&
       install.operationId !== null &&
       install.operationId === autoRetry.failedInstallId);
-  return retrying ? preparing(null, status.reason !== "install") : status;
+  return retrying ? preparing(null, !INSTALL_REASONS.has(status.reason)) : status;
 }
 
 /**
@@ -419,7 +455,7 @@ export function noAgentScreenDownloadPercent(progress: number | null): number {
 /**
  * Try again shows "Trying again" while its request runs, and after a failed
  * install until the new download's line would read at least 1%. `retriedInstallId`
- * is the failed install it retried, `undefined` for a retry of OpenCode's start.
+ * is the install it replaces, `undefined` for a retry of OpenCode's start.
  */
 export function firstRunAgentRetrying(input: {
   readonly requestRunning: boolean;
@@ -437,11 +473,27 @@ export function firstRunAgentRetrying(input: {
     : install.downloadedBytes === 0;
 }
 
-/** `startup_timeout`, `auth`, `migration` and `unknown` all read as "OpenCode didn't respond". */
-function noAgentScreenFailure(reason: FirstRunAgentFailureReason): NoAgentScreenFailure {
-  if (reason === "install") return "install";
-  return reason === "models_missing" ? "models" : "timeout";
-}
+/** What the screen says for each reason: several read the same to the person. */
+const NO_AGENT_SCREEN_FAILURES: Readonly<Record<FirstRunAgentFailureReason, NoAgentScreenFailure>> =
+  {
+    install: "install",
+    install_download: "download",
+    install_unpack: "install",
+    install_check: "blocked",
+    install_write: "install",
+    not_found: "blocked",
+    blocked: "blocked",
+    config_invalid: "settings",
+    data_unusable: "data",
+    folder_unusable: "data",
+    exited: "stopped",
+    version_unsupported: "stopped",
+    auth: "stopped",
+    unknown: "stopped",
+    startup_timeout: "timeout",
+    migration: "timeout",
+    models_missing: "models",
+  };
 
 /** The screen after "Install a free agent", from the first-run setup's status. */
 export function resolveNoAgentScreenInstallView(input: {
@@ -457,7 +509,7 @@ export function resolveNoAgentScreenInstallView(input: {
   if (status?.kind === "failed") {
     return retrying
       ? installing("retrying")
-      : { kind: "failed", reason: noAgentScreenFailure(status.reason) };
+      : { kind: "failed", reason: NO_AGENT_SCREEN_FAILURES[status.reason] };
   }
   // No status left means OpenCode works: the screen closes.
   if (status === null) return installing(retrying ? "retrying" : "starting");

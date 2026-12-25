@@ -51,7 +51,29 @@ export const NO_AGENT_COPY = {
   failed: {
     install: {
       title: msg("Couldn't install OpenCode"),
-      line: msg("Something went wrong while installing. Check your connection and try again."),
+      line: msg("Something went wrong while installing. Check your free disk space and try again."),
+    },
+    download: {
+      title: msg("Couldn't download OpenCode"),
+      line: msg("Check your internet connection and try again."),
+    },
+    blocked: {
+      title: msg("OpenCode was blocked or removed"),
+      line: msg("Your antivirus may have stopped it. Allow OpenCode there and try again."),
+    },
+    settings: {
+      title: msg("OpenCode can't read its settings"),
+      line: msg("There's a mistake in its opencode.json file. Fix the file and try again."),
+    },
+    data: {
+      title: msg("OpenCode can't use its files"),
+      line: msg(
+        "The files it saved on this computer are damaged or can't be opened. Try again, or set up another way.",
+      ),
+    },
+    stopped: {
+      title: msg("OpenCode didn't start"),
+      line: msg("It stopped while starting. Try again, or set up another way."),
     },
     timeout: {
       title: msg("OpenCode didn't respond"),

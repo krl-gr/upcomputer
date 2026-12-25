@@ -17,10 +17,7 @@ import type { ProbedOpenCode } from "./versionProbe.ts";
 
 const decodeOpenCodeSettings = Schema.decodeSync(OpenCodeSettings);
 
-const runtimeError = (
-  operation: string,
-  reason?: "databaseLocked" | "timeout" | "version_unsupported",
-) =>
+const runtimeError = (operation: string, reason?: OpenCodeRuntime.OpenCodeStartupFailureReason) =>
   new OpenCodeRuntime.OpenCodeRuntimeError({
     operation,
     // Paths and CLI output stay in `detail`, never in the category.
@@ -117,9 +114,14 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
     it.effect.each<{ readonly name: string; readonly reason: string | undefined } & Fixture>([
       { name: "a ready check", reason: undefined },
       {
-        name: "a failed version probe",
-        reason: "unknown",
-        probe: Effect.fail(runtimeError("runOpenCodeCommand")),
+        name: "a program that is gone",
+        reason: "not_found",
+        probe: Effect.fail(runtimeError("runOpenCodeCommand", "not_found")),
+      },
+      {
+        name: "a program the computer refused to run",
+        reason: "blocked",
+        probe: Effect.fail(runtimeError("runOpenCodeCommand", "blocked")),
       },
       {
         name: "a timed-out version probe",
@@ -138,8 +140,13 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
       },
       {
         name: "a serve that exited during startup",
-        reason: "unknown",
-        start: Effect.fail(runtimeError("startOpenCodeServerProcess")),
+        reason: "exited",
+        start: Effect.fail(runtimeError("startOpenCodeServerProcess", "exited")),
+      },
+      {
+        name: "a serve that could not read its settings",
+        reason: "config_invalid",
+        start: Effect.fail(runtimeError("startOpenCodeServerProcess", "config_invalid")),
       },
       {
         name: "a failed model list",
@@ -179,6 +186,9 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
 
         NodeAssert.equal(snapshot.status === "ready", reason === undefined);
         NodeAssert.equal(snapshot.statusReason, reason);
+        NodeAssert.doesNotMatch(snapshot.message ?? "", /someone/u);
+        // Only a missing program reads as "not installed".
+        NodeAssert.equal(snapshot.installed, reason !== "not_found");
       }),
     );
 

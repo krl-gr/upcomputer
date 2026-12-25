@@ -153,6 +153,17 @@ export type ProviderAuthCancelInput = typeof ProviderAuthCancelInput.Type;
 
 const ByteCount = Schema.Int.check(Schema.isGreaterThanOrEqualTo(0));
 
+/** UpComputer: the step of an app-managed install that failed, in categories only. */
+export const ProviderInstallFailureReason = Schema.Literals([
+  "install_download",
+  "install_unpack",
+  // The unpacked program was removed, or did not run.
+  "install_check",
+  // Its folder could not be written.
+  "install_write",
+]);
+export type ProviderInstallFailureReason = typeof ProviderInstallFailureReason.Type;
+
 export const ProviderInstallState = Schema.Struct({
   driver: ProviderDriverKind,
   operationId: Schema.NullOr(SetupOperationId),
@@ -173,6 +184,8 @@ export const ProviderInstallState = Schema.Struct({
   source: Schema.optionalKey(Schema.NullOr(Schema.Literals(["managed", "local"]))),
   canRemove: Schema.Boolean,
   message: Schema.NullOr(Schema.String),
+  /** With `failed`. */
+  failureReason: ForwardCompatibleOptional(ProviderInstallFailureReason),
 });
 export type ProviderInstallState = typeof ProviderInstallState.Type;
 

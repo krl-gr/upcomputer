@@ -1,4 +1,4 @@
-import { ProviderDriverKind } from "@t3tools/contracts";
+import { type NoAgentScreenFailure, ProviderDriverKind } from "@t3tools/contracts";
 import { useGT, useMessages } from "gt-react";
 import { CheckIcon, ChevronRightIcon, CopyIcon, PlugIcon } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
@@ -320,7 +320,7 @@ function Failed({
   onTryAgain,
   onSetUpAnotherWay,
 }: {
-  readonly reason: "install" | "timeout" | "models";
+  readonly reason: NoAgentScreenFailure;
   readonly onTryAgain: () => void;
   readonly onSetUpAnotherWay: () => void;
 }) {
