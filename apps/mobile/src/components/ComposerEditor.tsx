@@ -22,6 +22,7 @@ import {
   serializeAssistantCitation,
   withAssistantCitationComment,
 } from "@t3tools/shared/assistantCitations";
+import { collectArtifactLinks } from "@t3tools/tasks-contracts/v1";
 import { AssistantCitationSheet } from "./AssistantCitationSheet";
 import { ComposerEditor as NativeComposerEditor } from "../native/T3ComposerEditor";
 import type {
@@ -50,6 +51,7 @@ import { queuedEditAttachmentIds } from "../state/queued-run-edit";
 import { enrichedModelDetails, enrichedModelReference } from "../lib/enrichedLinkPresentation";
 import { useModelMentions } from "../state/model-mentions";
 import { mobilePreferencesAtom } from "../state/preferences";
+import { useOpenArtifact } from "../features/artifacts/openArtifact";
 import { useOpenThreadLink } from "../features/threads/useOpenThreadLink";
 import { useLinkedEnvironments } from "../state/peerLinks";
 import { ComposerContextSheet } from "./ComposerContextSheet";
@@ -65,6 +67,8 @@ export type ComposerEditorProps = NativeComposerEditorProps & {
   readonly acceptPendingContextPaste?: boolean;
   readonly onContextPasteStart?: () => (success: boolean) => void;
   readonly draftKey?: string | null;
+  /** The chat this composer writes to, where an artifact opens; null for a chat that does not exist yet. */
+  readonly chatKey?: string | null;
   readonly hidden?: boolean;
   readonly environmentId?: EnvironmentId;
   readonly onOpenMention?: (path: string) => void;
@@ -77,6 +81,7 @@ export function ComposerEditor({
   acceptPendingContextPaste,
   onContextPasteStart,
   draftKey,
+  chatKey = null,
   hidden,
   environmentId,
   onOpenMention,
@@ -230,6 +235,7 @@ export function ComposerEditor({
         })
       : "";
   const openThreadLink = useOpenThreadLink(environmentId ?? null);
+  const openArtifact = useOpenArtifact(chatKey);
   const selectedReference = selected
     ? collectComposerContextReferences(selected.source)[0]
     : undefined;
@@ -326,6 +332,11 @@ export function ComposerEditor({
           const path = composerMentionPath(selection.source, draft.context);
           if (path && onOpenMention) {
             onOpenMention(path);
+            return;
+          }
+          const artifact = collectArtifactLinks(selection.source)[0];
+          if (artifact && environmentId) {
+            openArtifact({ environmentId, ...artifact.link });
             return;
           }
           const [secret] = pastedSecretReferenceFiles(selection.source);

@@ -165,7 +165,8 @@ import { getComposerDraftSnapshot, setFreshSessionPending } from "../../state/us
 import type { AttachPreviewFile } from "../../lib/mediaActionsSource";
 import type { ComposerMediaSource } from "../../lib/composerImages";
 import { useFocusComposerWhenShown, usePublishChatQuotes } from "./chatQuotes";
-import { useInsertDraftQuote } from "./useInsertDraftQuote";
+import { draggedItemSource, type DraggedItem } from "../bots/chat/draggedItem";
+import { insertDraftReference, useInsertDraftQuote } from "./useInsertDraftQuote";
 import { RenderErrorBoundary, RenderFailureView } from "../../components/RenderErrorBoundary";
 import {
   ANDROID_READING_MAX_WIDTH,
@@ -1727,6 +1728,18 @@ function ThreadDetailBody(
   const handleCiteAssistantText = useStableCallback((citation: AssistantCitation) => {
     if (insertCitation(citation)) composerEditorRef.current?.focus();
   });
+  const addDraggedItem = useStableCallback((item: DraggedItem) => {
+    const source = draggedItemSource(item);
+    if (!canCiteAssistantText || props.composerDraftKey === null || source === null) return;
+    if (insertDraftReference(props.composerDraftKey, source)) {
+      composerEditorRef.current?.focus();
+      return;
+    }
+    Dialog.alert(
+      gt`Message is too long`,
+      gt`Shorten the draft, then add ${{ title: item.title }} again.`,
+    );
+  });
   usePublishChatQuotes(
     selectedThreadKey,
     canCiteAssistantText
@@ -2427,7 +2440,7 @@ function ThreadDetailBody(
         composerHeight={contentInsetEndAdjustment}
         keyboardOffset={composerKeyboardOffset}
         cardsHeight={composerPanelsHeight}
-        onQuoteTask={canCiteAssistantText ? handleCiteAssistantText : undefined}
+        onAddItem={canCiteAssistantText ? addDraggedItem : undefined}
       />
       {goalSheetOpen ? (
         <ThreadGoalSheet

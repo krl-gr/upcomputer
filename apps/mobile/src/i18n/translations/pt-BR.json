@@ -6756,6 +6756,8 @@
   "b502327429c3d723": "Feedback da aprovação",
   "95954cda3130bded": "Envie o feedback da aprovação sem anexos nem contexto adicional.",
   "3dc87739c7bec663": "Não foi possível editar a mensagem",
+  "310b9f04f3616a70": "A mensagem é longa demais",
+  "746aa0c43ced6a9a": ["Encurte o rascunho e adicione ", ["title"], " novamente."],
   "2d70e3b344c65591": "Não foi possível exibir a conversa",
   "3931dd33281646aa": "Iniciando a tarefa…",
   "1e4799a24780496c": "Copiar link do prompt",

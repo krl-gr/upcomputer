@@ -1214,6 +1214,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                 <ComposerEditor
                   hidden={props.hidden}
                   draftKey={composerDraftKey}
+                  chatKey={props.isDraft ? null : composerOwnerKey}
                   environmentId={props.environmentId}
                   onOpenMention={(path) => {
                     Keyboard.dismiss();

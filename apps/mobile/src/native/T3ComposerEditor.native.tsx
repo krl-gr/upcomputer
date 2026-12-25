@@ -3,7 +3,11 @@ import { PROVIDER_SEND_TURN_MAX_INPUT_CHARS } from "@t3tools/contracts/chatAttac
 import { collectComposerInlineTokens } from "@t3tools/shared/composerInlineTokens";
 import { markdownMathRanges } from "@t3tools/shared/markdownMath";
 import { fileDisplayName } from "@t3tools/shared/path";
-import { composerContextEditorTokens, composerSkillLabels } from "../lib/composerContext";
+import {
+  composerContextEditorTokens,
+  composerSkillLabels,
+  isSelfContainedToken,
+} from "../lib/composerContext";
 import { DEFAULT_COMPOSER_ENTER_BEHAVIOR } from "../lib/composerEnterBehavior";
 import { useComposerModelTokens } from "./useComposerModelTokens";
 import { requireNativeView } from "expo";
@@ -182,7 +186,7 @@ export function ComposerEditor({
           type:
             token.type === "model"
               ? "skill"
-              : token.type === "citation" || token.type === "secret"
+              : isSelfContainedToken(token.type)
                 ? "context"
                 : token.type,
           source: token.source,
@@ -200,7 +204,7 @@ export function ComposerEditor({
                 ? model.label
                 : token.type === "context"
                   ? contextChipLabel(token.label, record !== undefined, messages)
-                  : token.type === "citation" || token.type === "secret"
+                  : isSelfContainedToken(token.type)
                     ? token.value
                     : fileDisplayName(token.value),
           detail: token.type === "context" ? composerChipSizeSuffix(record, messages, locale) : "",

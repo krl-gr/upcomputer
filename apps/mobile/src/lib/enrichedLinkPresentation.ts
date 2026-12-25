@@ -55,13 +55,15 @@ export function enrichedThreadLinkPresentation(
   };
 }
 
-/** An artifact link, in the color the desktop gives its chip. */
 export function enrichedArtifactLinkPresentation(
   href: string,
 ): { accent?: string; icon: ContextChipIconRef } | undefined {
   if (!parseArtifactHref(href)) return undefined;
-  const { accent } = contextChipPresentation("thread");
-  return { ...(accent ? { accent } : {}), icon: { kind: "chip", name: "shapes" } };
+  const presentation = contextChipPresentation("artifact");
+  return {
+    ...(presentation.accent ? { accent: presentation.accent } : {}),
+    icon: contextChipIcon(presentation, ""),
+  };
 }
 
 export interface ThreadChipTarget {
