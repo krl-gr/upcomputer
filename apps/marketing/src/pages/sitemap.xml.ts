@@ -1,7 +1,15 @@
 import type { APIRoute } from "astro";
 import { SITE_URL, blogPostPath, getPublishedBlogPosts } from "../lib/blog";
 
-const STATIC_PATHS = ["/", "/download/", "/atlas/", "/privacy/"];
+const STATIC_PATHS = [
+  "/",
+  "/bots/",
+  "/bots/workers/",
+  "/bots/memory/",
+  "/download/",
+  "/atlas/",
+  "/privacy/",
+];
 
 // Generated so each published blog post joins the sitemap on its own; drafts stay out.
 // The blog index joins with the first published post, like the Blog link in the layout.

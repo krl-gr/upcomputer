@@ -1,0 +1,70 @@
+---
+/** Two tasks in one chat: the first time the person explains and chooses, the second time the bot knows the worker. */
+import Brain from "../kit/Brain.astro";
+---
+
+<div class="bc-pic is-one">
+  <div
+    class="bc-app"
+    role="img"
+    aria-label="A chat with a bot. The first time you explain the task, the bot suggests the worker Analyst, and you write “Remember: Analyst handles my offers.” The second time you only write “Compare these two offers.”, and the bot gives the task to Analyst without asking."
+  >
+    <div class="chat">
+      <p class="when">The first time</p>
+      <p class="bk-you">Compare these three offers. Put the prices, the terms and the catches into one table.</p>
+      <p><strong>Analyst</strong> fits this best. Should it take the task?</p>
+      <p class="bk-you">Remember: Analyst handles my offers.</p>
+      <p class="bk-saved"><Brain /><span>Saved: Analyst handles my offers.</span></p>
+      <p>Got it. <strong>Analyst</strong> is on it.</p>
+      <p class="when">The second time</p>
+      <p class="bk-you">Compare these two offers.</p>
+      <p><strong>Analyst</strong> is on it.</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .chat {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 660px;
+    margin-inline: auto;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  .bk-you {
+    max-width: min(88%, 430px);
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  .when {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--fg-muted);
+    font-size: 14px;
+  }
+
+  .when:not(:first-child) {
+    margin-top: 14px;
+  }
+
+  .when::before,
+  .when::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .bk-saved + p {
+    margin-top: -6px;
+  }
+</style>

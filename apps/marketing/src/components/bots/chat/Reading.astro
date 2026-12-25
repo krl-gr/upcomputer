@@ -1,0 +1,48 @@
+---
+/** Where to read on: first the blog, then the bot's own two pages. */
+const pages = [
+  {
+    href: "/blog/short-history-of-ai-tools/",
+    title: "A short history of AI tools",
+    about: "What came before bots, and which tool to use for what.",
+  },
+  {
+    href: "/blog/task-management-for-ai-agents/",
+    title: "Why task management should be the agents’ job",
+    about: "How one chat turns your requests into tasks for other agents.",
+  },
+  {
+    href: "/bots/workers/",
+    title: "How workers work",
+    about: "Who does the bigger jobs while we talk, and on which model.",
+  },
+  {
+    href: "/bots/memory/",
+    title: "How my memory works",
+    about: "What I save, what happens in a long chat, and how you change a fact.",
+  },
+];
+---
+
+<ul>
+  {pages.map(({ href, title, about }) => (
+    <li><a class="page-link" href={href}>{title}</a><span>{about}</span></li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    display: grid;
+    gap: 22px;
+    margin-top: 24px;
+  }
+
+  span {
+    display: block;
+    margin-top: 6px;
+    color: var(--fg-muted);
+    font-size: 17px;
+    line-height: 1.45;
+    letter-spacing: 0;
+  }
+</style>
