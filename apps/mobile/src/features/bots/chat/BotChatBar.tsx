@@ -158,11 +158,10 @@ function Bar(props: {
   const tabs = model?.tabs ?? [];
   const taskOf = (id: string) => tabs.find((tab) => tab.id === id)?.task;
   // The order the row is to take before it draws a tab let go in a new place by itself.
-  const moving = useRef<{ readonly id: string; readonly order: string | null } | null>(null);
+  const landing = useRef<string | null>(null);
   const order = tabs.map((tab) => tab.id).join("\n");
   const drag = useBotChatTabDrag(props, held !== null, {
     onStart: (id) => {
-      moving.current = { id, order: null };
       closeMenu();
       setHeld({ id, dragged: true });
     },
@@ -182,34 +181,34 @@ function Bar(props: {
     onLanded: (id, index) => {
       const next = tabs.flatMap((tab) => (tab.id === id ? [] : [tab.id]));
       next.splice(index, 0, id);
-      moving.current = { id, order: next.join("\n") };
+      landing.current = next.join("\n");
       model?.onMove(id, index);
     },
     onDone: () => {
-      moving.current = null;
+      landing.current = null;
       setTaskTabOver(null);
       setHeld(null);
     },
   });
   const { settle } = drag;
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hands a dragged tab back to the row, on the UI thread, once the row has it in its new place or no longer has it
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hands a dragged tab back to the row, on the UI thread, once the row has it in its new place
   useLayoutEffect(() => {
-    const tab = moving.current;
-    if (tab && (tab.order === order || !order.split("\n").includes(tab.id))) settle();
+    if (landing.current === order) settle();
   }, [order, settle]);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a chat left during a drag takes the gesture with it, so nothing else would reset the composer's look
   useEffect(() => () => setTaskTabOver(null), []);
   const heldTab = held ? tabs.find((tab) => tab.id === held.id) : undefined;
   const selected = panelOpen && model?.active ? model.active : CHAT_TAB;
   // The tab whose menu is open takes the pill while it is, as "+" does for its own, and so does
-  // a tab being dragged.
-  const pill = held?.dragged
-    ? held.id
-    : menu === null
-      ? selected
-      : menu.kind === "add"
-        ? ADD_TAB
-        : menu.id;
+  // a tab being dragged, until it is closed.
+  const pill =
+    held?.dragged && heldTab
+      ? held.id
+      : menu === null
+        ? selected
+        : menu.kind === "add"
+          ? ADD_TAB
+          : menu.id;
   return (
     <>
       {/* Android's own back gesture and button do the same. */}
@@ -379,10 +378,16 @@ function TabRow(props: {
     if (Math.abs(to - from) >= 1) scroller.current?.scrollTo({ x: to });
   });
   const selectedWidth = widths[selected];
+  // A tab that came on screen during a drag, as when the one before it was dragged out, is
+  // revealed after it. A drag that changed nothing on screen leaves the row where it was let go.
+  const revealed = useRef("");
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- scrolls the row, a native scroll view, to the tab that came on screen, once it is laid out
   useEffect(() => {
+    const next = `${selected} ${selectedWidth}`;
+    if (dragging || revealed.current === next) return;
+    revealed.current = next;
     reveal(selected, selectedWidth);
-  }, [selected, selectedWidth]);
+  }, [dragging, selected, selectedWidth]);
   const lastStyle = useAnimatedStyle(() => {
     const tab = current.value;
     return { marginLeft: tab === null ? 0 : (tab.gaps[LAST_GAP]?.at ?? 0) * tab.width };
@@ -446,7 +451,7 @@ function DraggableTab(props: {
 }) {
   const { tab, drag } = props;
   const { id } = tab;
-  const { current, hold, move, release } = drag;
+  const { current, hold, move, release, remove } = drag;
   const quoting = useIsTaskLifted(tab.taskId ?? "");
   const meterSummary = useLimitsMeterSummary(tab.meter === "limits");
   const pressed = useSharedValue(false);
@@ -476,6 +481,8 @@ function DraggableTab(props: {
       Gesture.Tap().onEnd(() => runOnJS(onTap)()),
     ),
   );
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- tells the drag, on the UI thread, that a tab closed under a finger is gone, since its gesture may never report an end
+  useLayoutEffect(() => () => remove(id), [id, remove]);
   // The room before a tab is real room in the row, so a tab let go lies where the row then has it.
   // The dragged tab itself takes none: the gap that follows the finger is its place.
   const style = useAnimatedStyle(() => {

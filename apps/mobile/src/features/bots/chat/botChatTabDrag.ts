@@ -57,9 +57,10 @@ interface Finger {
 
 /**
  * Let go, a tab lands in the row, sinks into the composer (quoted) or goes in smoke (closed).
- * Landed and closed last until the row has the tab in that place, or no longer has it.
+ * Landed lasts until the row has the tab in that place, closed until the row no longer has it.
+ * Removed then lasts until the room it left has closed.
  */
-type TabDragPhase = "held" | "landing" | "quoted" | "closed" | "landed";
+type TabDragPhase = "held" | "landing" | "quoted" | "closed" | "landed" | "removed";
 
 /**
  * One tab's drag. The tab is drawn over the row at `left`, `top` on the screen, which come from
@@ -269,7 +270,7 @@ export function stepTabDrag(
     zone = out ? tabDragZone(finger.y, place, zone) : "row";
   }
   // A tab about to go leaves no room behind, as in the Dock; anywhere else its place waits.
-  const leaving = zone === "above" && (held || phase === "closed");
+  const leaving = phase === "removed" || (zone === "above" && (held || phase === "closed"));
 
   let shares = 0;
   for (const key in drag.gaps) shares += drag.gaps[key]!.at;
@@ -345,7 +346,7 @@ export function stepTabDrag(
   for (const key in drag.gaps) step(key);
   if (open !== null && drag.gaps[open] === undefined) step(open);
 
-  const gone = phase === "closed" || phase === "quoted";
+  const gone = phase === "closed" || phase === "quoted" || phase === "removed";
   // Its place shows once the room for it is there, never over a neighbour still moving aside.
   const roomy = open !== null && (gaps[open]?.at ?? 0) > 0.9;
   const aside = held && zone !== "row" && roomy;

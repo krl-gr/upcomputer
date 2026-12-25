@@ -106,7 +106,12 @@ export function useBotChatTabDrag(
       canLeave.value,
       Math.min(LONGEST_FRAME, (frame.timeSincePreviousFrame ?? 16) / 1000),
     );
-    if (next === tab) return;
+    if (next === tab) {
+      if (tab.phase !== "removed") return;
+      current.set(null);
+      runOnJS(onDone)();
+      return;
+    }
     if (next.scroll !== tab.scroll) {
       scroll.set(next.scroll);
       scrollTo(scroller, next.scroll, 0, false);
@@ -167,7 +172,7 @@ export function useBotChatTabDrag(
       current.set(next);
       runOnJS(onLetGo)(next.id, next.phase as "landing" | "quoted" | "closed");
     },
-    /** The row has the tab in its new place, or no longer has it: the row draws all of it again. */
+    /** The row has the tab in its new place: the row draws all of it again. */
     settle: () => {
       runOnUI(() => {
         "worklet";
@@ -175,6 +180,23 @@ export function useBotChatTabDrag(
         current.set(null);
         held.set(null);
         runOnJS(onDone)();
+      })();
+    },
+    /**
+     * The row no longer has the tab. One held or let go leaves its room to close, and its gesture
+     * may end without a word, so nothing waits for that.
+     */
+    remove: (id: string) => {
+      runOnUI(() => {
+        "worklet";
+        const tab = current.value;
+        if (tab?.id === id) {
+          held.set(null);
+          current.set({ ...tab, phase: "removed" });
+        } else if (held.value?.id === id) {
+          held.set(null);
+          runOnJS(onDone)();
+        }
       })();
     },
   }));
