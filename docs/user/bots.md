@@ -9,12 +9,14 @@ helper" or "Research assistant", and say in the instructions what the job covers
 
 ## Create a bot
 
-- From scratch: click **+** next to **Bots** in the sidebar. Set it up on the **New bot** page and
-  click **Create bot**. Its chat opens.
+- From scratch: click **+** next to **Bots** in the sidebar and write your first message, which
+  creates the bot. If you leave without writing, nothing is added. To name the bot or change its
+  look, open [its page](#change-a-bot), before or after that message.
 - From an existing chat: right-click the chat in the sidebar, or click its title in the chat
   header, and choose **Turn into bot**. The chat keeps its history, model and permissions. A chat
   that is still running, archived, or a worker's run can't become a bot.
-- On your phone: tap **+** next to **Bots** in the **Chats** tab.
+- On your phone: tap **+** next to **Bots** in the **Chats** tab, set the bot up and tap
+  **Create bot**.
 - By asking: tell a bot or any chat to create a bot, such as "make me a release helper bot".
   The agent creates it with the same settings, and can also change bots when you ask.
 

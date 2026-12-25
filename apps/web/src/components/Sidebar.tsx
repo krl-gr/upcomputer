@@ -173,6 +173,7 @@ import {
 import { environmentPresentations } from "../state/presentation";
 import { allReachableShellsLiveAtom } from "../state/shell";
 import { primaryServerKeybindingsAtom } from "../state/server";
+import { isFeatureDraftThread } from "../product/draftThreads";
 import { isProductFeatureShown, productSurface } from "../product/productFlags";
 import { environmentProjects, projectIconFallbacksByKeyAtom } from "../state/projects";
 import { threadEnvironment } from "../state/threads";
@@ -2562,6 +2563,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       !Object.entries(store.draftThreadsByThreadKey).some(
         ([draftKey, session]) =>
           session.promotedTo == null &&
+          !isFeatureDraftThread(session.threadId) &&
           // UpComputer: drafts outside the computer scope stay out, as in the draft rows.
           (draftProjectKeys === null ||
             draftProjectKeys.has(`${session.environmentId}:${session.projectId}`)) &&

@@ -9,6 +9,7 @@ import {
 } from "@t3tools/contracts";
 import {
   BOT_MEMORY_CONTEXT_BUDGET,
+  botChatThreadId,
   BotAppearance,
   BotAppearanceStyle,
   BotPortraitId,
@@ -733,7 +734,7 @@ const make = Effect.gen(function* () {
       return yield* fail("The working project was deleted.");
     const threadId = existing
       ? ThreadId.make(existing.threadId)
-      : (input.threadId ?? ThreadId.make(`bot-chat:${input.id}`));
+      : (input.threadId ?? botChatThreadId(input.id));
     if (existing && input.threadId !== undefined && input.threadId !== threadId)
       return yield* fail("A bot has one permanent chat.");
     if (!existing && input.threadId !== undefined) {

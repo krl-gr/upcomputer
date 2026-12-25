@@ -174,6 +174,18 @@ export const Bot = Schema.Struct({
 });
 export type Bot = typeof Bot.Type;
 
+const BOT_CHAT_ID_PREFIX = "bot-chat:";
+
+/** The id of the chat made for a new bot. A chat turned into a bot keeps its own id. */
+export const botChatThreadId = (botId: TaskAgentId): ThreadId =>
+  ThreadId.make(`${BOT_CHAT_ID_PREFIX}${botId}`);
+
+/** The bot a chat was made for, from the chat's id alone; null for any other thread. */
+export const botIdOfChat = (threadId: ThreadId): TaskAgentId | null =>
+  threadId.startsWith(BOT_CHAT_ID_PREFIX) && threadId.length > BOT_CHAT_ID_PREFIX.length
+    ? TaskAgentId.make(threadId.slice(BOT_CHAT_ID_PREFIX.length))
+    : null;
+
 export const BotWriteInput = Schema.Struct({
   id: TaskAgentId,
   threadId: Schema.optional(ThreadId),

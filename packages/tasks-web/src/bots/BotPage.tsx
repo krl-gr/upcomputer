@@ -6,7 +6,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from "react";
-import { useCanGoBack, useLocation, useNavigate } from "@tanstack/react-router";
+import { Navigate, useCanGoBack, useLocation, useNavigate } from "@tanstack/react-router";
 import { ArchiveIcon, ArrowLeftIcon, BanIcon, DicesIcon, InfoIcon, XIcon } from "lucide-react";
 import { n as gtN, part, plural, useGT, useMessages } from "gt-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
@@ -22,6 +22,7 @@ import {
 } from "@t3tools/contracts";
 import {
   BOTS_RPC_METHODS,
+  botChatThreadId,
   botMemoryContext,
   TaskAgentId,
   type Bot,
@@ -122,6 +123,12 @@ import {
   useBotStatus,
 } from "./botData.tsx";
 import { type BotCharacterState } from "./botStatus.ts";
+import {
+  createNewBotFromSettings,
+  isNewBotCreated,
+  readNewBotSettings,
+  useIsNewBotChat,
+} from "./newBot.ts";
 
 const NO_SERVER_PROVIDERS: ReadonlyArray<ServerProvider> = [];
 
@@ -131,8 +138,8 @@ const readSearchString = (search: Record<string, unknown>, key: string) => {
 };
 
 /**
- * `/bots`: one bot's page. `bot` opens a saved bot, `thread` turns that chat
- * into a bot (or opens its bot), and neither creates a new one.
+ * `/bots`: one bot's page. `bot` opens a bot, saved or new, and `thread` turns that chat
+ * into a bot (or opens its bot).
  */
 export default function BotRoute() {
   const search = useLocation({ select: (location) => location.search as Record<string, unknown> });
@@ -165,12 +172,23 @@ function BotRouteContent({
   const bot = bots.find((item) =>
     botId ? item.agent.id === botId : threadId !== null && item.threadId === threadId,
   );
+  const newBotId = botId === null ? null : TaskAgentId.make(botId);
+  const isNewBotChat = useIsNewBotChat(
+    environmentId,
+    newBotId === null ? NO_THREAD : botChatThreadId(newBotId),
+  );
   const back = () => {
     if (canGoBack) window.history.back();
     else void navigate({ to: "/" });
   };
   if (bot) {
     return <BotForm key={bot.agent.id} environmentId={environmentId} bot={bot} onBack={back} />;
+  }
+  // The same key as the saved bot's form: the first change creates the bot under the open page.
+  if (newBotId !== null && (isNewBotChat || isNewBotCreated(newBotId))) {
+    return (
+      <BotForm key={newBotId} environmentId={environmentId} newBotId={newBotId} onBack={back} />
+    );
   }
   if (botId) {
     return (
@@ -182,25 +200,32 @@ function BotRouteContent({
     );
   }
   // A chat may already be a bot; wait for the list before offering to convert it.
-  if (threadId && !loaded) return null;
+  if (threadId === null) return <Navigate to="/" replace />;
+  if (!loaded) return null;
   return (
     <BotForm
-      key={threadId ?? "new"}
+      key={threadId}
       environmentId={environmentId}
-      {...(threadId ? { threadId: ThreadId.make(threadId) } : {})}
+      threadId={ThreadId.make(threadId)}
       onBack={back}
     />
   );
 }
 
+const NO_THREAD = ThreadId.make("none");
+
 function BotForm({
   environmentId,
   bot,
+  newBotId,
   threadId,
   onBack,
 }: {
   readonly environmentId: EnvironmentId;
   readonly bot?: Bot;
+  /** A new bot with no message yet: its first change here creates it. */
+  readonly newBotId?: TaskAgentId;
+  /** A chat to turn into a bot. */
   readonly threadId?: ThreadId;
   readonly onBack: () => void;
 }) {
@@ -218,7 +243,10 @@ function BotForm({
   const navigate = useNavigate();
   const client = readTasksWebClient(environmentId).bots;
   const [id] = useState(
-    () => bot?.agent.id ?? TaskAgentId.make(threadId ? `bot:${threadId}` : `bot:${randomUUID()}`),
+    () => bot?.agent.id ?? newBotId ?? TaskAgentId.make(`bot:${threadId ?? randomUUID()}`),
+  );
+  const [chatSettings] = useState(() =>
+    newBotId === undefined ? null : readNewBotSettings(environmentId, newBotId),
   );
   const [name, setName] = useState(bot?.agent.name ?? source?.title ?? gt`New bot`);
   // A rename made elsewhere, such as in the chat or by an agent, shows here unless the field
@@ -234,7 +262,8 @@ function BotForm({
   const [instructions, setInstructions] = useState(
     bot?.agent.config.instructions ?? DEFAULT_BOT_INSTRUCTIONS,
   );
-  const initialProject = bot?.projectId ?? source?.projectId ?? projectOptions[0]?.id ?? null;
+  const initialProject =
+    bot?.projectId ?? source?.projectId ?? chatSettings?.projectId ?? projectOptions[0]?.id ?? null;
   const [projectId, setProjectId] = useState<ProjectId | null>(initialProject);
   // The chat's workspace actions move the bot too; left stale, the next save moves the chat back.
   const [projectSync, setProjectSync] = useState<BotProjectSync>({
@@ -257,7 +286,8 @@ function BotForm({
   const [selectedOverride, setSelection] = useState<ModelSelection | undefined>(
     bot?.agent.config.modelSelection ??
       source?.modelSelection ??
-      projectOptions[0]?.defaultModelSelection ??
+      chatSettings?.modelSelection ??
+      projectOptions.find((project) => project.id === initialProject)?.defaultModelSelection ??
       undefined,
   );
   const [memoryMode, setMemoryMode] = useState<BotMemoryMode>(bot?.memoryMode ?? "upcomputer");
@@ -269,7 +299,10 @@ function BotForm({
   }
   // A chat turned into a bot keeps its permissions; a new bot gets a new thread's.
   const [runtimeMode, setRuntimeMode] = useState<RuntimeMode>(
-    bot?.agent.config.runtimeMode ?? source?.runtimeMode ?? DEFAULT_RUNTIME_MODE,
+    bot?.agent.config.runtimeMode ??
+      source?.runtimeMode ??
+      chatSettings?.runtimeMode ??
+      DEFAULT_RUNTIME_MODE,
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -326,13 +359,28 @@ function BotForm({
     },
     bot?.agent,
   );
+  // Opening a new bot's settings creates nothing. Models load late, so only the person's own
+  // changes count, not every difference in `draft`.
+  const changes = JSON.stringify([
+    name,
+    appearance,
+    instructions,
+    projectId,
+    selectedOverride,
+    runtimeMode,
+  ]);
+  const [untouched] = useState(changes);
+  const [creating, setCreating] = useState(false);
+  const saves =
+    bot !== undefined || (newBotId !== undefined && (creating || changes !== untouched));
   // The failure toast's Retry runs after render, once `autosave` exists.
   const retrySave = useRef(() => {});
-  // An existing bot saves as it changes; a new one waits for Create.
-  const autosave = useAutosave(bot ? draft : null, async (input) => {
+  // A bot saves as it changes; a chat being turned into one waits for Create.
+  const autosave = useAutosave(saves ? draft : null, async (input) => {
     try {
       setProjectSync((sync) => botProjectSent(sync, input.projectId));
-      await client.save(input);
+      setCreating(true);
+      await (bot ? client.save(input) : createNewBotFromSettings(environmentId, input));
       setProjectSync((sync) => botProjectSaveEnded(sync, input.projectId, true));
       setError(null);
       botsChanged();
@@ -430,7 +478,7 @@ function BotForm({
         onClick: onBack,
       }}
       action={
-        bot
+        bot || newBotId !== undefined
           ? undefined
           : {
               ariaLabel: gt`Create bot`,

@@ -57,6 +57,7 @@ import { createModelSelection } from "@t3tools/shared/model";
 import { type SetStateAction, useLayoutEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import { setDraftFirstSendPending } from "../../draftFirstSend";
+import { createFeatureDraftThread, isFeatureDraftThread } from "../../product/draftThreads";
 import { useNavigate } from "@tanstack/react-router";
 import {
   isAtomCommandInterrupted,
@@ -1051,6 +1052,7 @@ export function useComposerSend(input: ComposerSendInput) {
       return;
     }
     const threadIdForSend = activeThread.id;
+    const createsThread = isLocalDraftThread && !isFeatureDraftThread(threadIdForSend);
     const sendSnapshot = snapshotComposerSend({
       prompt: promptForSend,
       images: composerImages,
@@ -1574,7 +1576,7 @@ export function useComposerSend(input: ComposerSendInput) {
     };
     if (draftHeroDocked) flushSync(showSentMessage);
     else showSentMessage();
-    if (draftId && isLocalDraftThread && submissionIntent !== "background") {
+    if (draftId && createsThread && submissionIntent !== "background") {
       setDraftFirstSendPending(draftId, true);
     }
     setThreadError(threadIdForSend, null);
@@ -1613,6 +1615,20 @@ export function useComposerSend(input: ComposerSendInput) {
     );
 
     let failure: AtomCommandResult<unknown, unknown> | null = null;
+
+    // UpComputer: a new bot's first message creates the bot, and its thread with it.
+    if (isLocalDraftThread && !createsThread) {
+      const created = await settlePromise(() =>
+        createFeatureDraftThread({
+          environmentId,
+          threadId: threadIdForSend,
+          projectId: activeProject.id,
+          modelSelection: threadCreateModelSelection,
+          runtimeMode,
+        }),
+      );
+      if (created._tag === "Failure") failure = created;
+    }
 
     if (failure === null && isServerThread) {
       const settingsResult = await persistThreadSettingsForNextTurn({
@@ -1674,9 +1690,9 @@ export function useComposerSend(input: ComposerSendInput) {
     if (failure === null && turnAttachmentsResult._tag === "Success") {
       const sendGroup = draftSendGroup(draftThread?.group, environmentId);
       const bootstrap =
-        isLocalDraftThread || prepareWorktree
+        createsThread || prepareWorktree
           ? {
-              ...(isLocalDraftThread
+              ...(createsThread
                 ? {
                     createThread: {
                       projectId: activeProject.id,

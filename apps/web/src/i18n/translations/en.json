@@ -23010,6 +23010,7 @@
   "5b086041be5dbb82": "Couldn't load bots.",
   "bccdf22bdb40394c": "This bot no longer exists.",
   "22bce906cfb793b2": "New bot",
+  "39166f42c6212a7b": "A bot looks after one job, such as release notes or research, and remembers what you tell it.",
   "00ad8151518aedc1": "Couldn't save the bot",
   "f682c81a436217f1": ["Couldn't save ", ["name"], "'s settings: ", ["reason"], ". Try again."],
   "f5ae99c6706e8070": "The bot was saved, but its chat has not reached this client. Reconnect and open it from Bots.",

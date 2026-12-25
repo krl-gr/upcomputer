@@ -281,10 +281,10 @@ export function useBotSectionLists(
   );
 }
 
-/** Navigation to a bot's page: an existing bot, a chat to turn into one, or a new bot. */
+/** Navigation to a bot's page, saved or new, or to turning a chat into a bot. */
 export function botPage(
   environmentId: EnvironmentId,
-  target: { readonly bot: TaskAgentId } | { readonly thread: ThreadId } | null = null,
+  target: { readonly bot: TaskAgentId } | { readonly thread: ThreadId },
 ) {
   return { to: "/bots", search: { environment: environmentId, ...target } } as never;
 }

@@ -194,6 +194,7 @@ import { useClientSettings } from "../../hooks/useSettings";
 import { useSubagentsShown } from "../../subagentsSetting/subagentsShown";
 import { useAtomValue } from "@effect/atom-react";
 import { serverEnvironment } from "../../state/server";
+import { ProductEmptyChat } from "../../product/ProductSlots";
 
 function timelineListStateFor(identity: string): {
   readonly identity: string;
@@ -1958,19 +1959,22 @@ const ConversationTimeline = memo(function ConversationTimeline({
             </div>
           )}
           {hideEmptyPlaceholder ? null : (
-            <Empty size="compact">
-              <EmptyMedia variant="icon">
-                <MessageSquareIcon />
-              </EmptyMedia>
-              <EmptyHeader>
-                <EmptyTitle>
-                  <T>No messages yet</T>
-                </EmptyTitle>
-                <EmptyDescription>
-                  <T>Send a message to start the conversation.</T>
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
+            // UpComputer: a feature's own chat, such as a bot's, introduces itself instead.
+            <ProductEmptyChat threadRef={citationThreadRef}>
+              <Empty size="compact">
+                <EmptyMedia variant="icon">
+                  <MessageSquareIcon />
+                </EmptyMedia>
+                <EmptyHeader>
+                  <EmptyTitle>
+                    <T>No messages yet</T>
+                  </EmptyTitle>
+                  <EmptyDescription>
+                    <T>Send a message to start the conversation.</T>
+                  </EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            </ProductEmptyChat>
           )}
         </div>
       </>

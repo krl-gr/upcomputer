@@ -3334,6 +3334,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     hasAttachments: composerContextRecords.size > 0 || pendingSnapShotIds.length > 0,
     hasPendingRequest: showComposerTopDrawer,
     hasExpandedChrome:
+      // The compact row would hide the way to set an agent up.
+      showProviderUnavailable ||
       isComposerModelPickerOpen ||
       isDragOverComposer ||
       composerSubmissionError !== null ||
