@@ -236,6 +236,44 @@ Reviewer, started by its own tag or status:
       "If editedFields does not list agentCreation, save the After text above with instructions_update. If the user edited agentCreation, add the opening Bot or worker paragraph at the top and keep the rest of their text.",
     ],
   },
+  {
+    id: "worker-run-rules-task-execution",
+    release: "0.0.45",
+    title: "Worker run rules moved to your Task execution text",
+    briefName: "Worker run rules update",
+    summary:
+      "The rules for how workers handle a task and end a run are now all in text you can edit.",
+    why: "Each worker got these rules twice: in the Task execution instructions, and in a fixed copy that nobody could edit. The fixed copy is gone, so your text decides. The new default adds the few rules that only the fixed copy had. Workers still get the technical facts they need to end a run.",
+    changes: [
+      {
+        kind: "prompt",
+        field: "taskExecution",
+        before: `Your agent's own instructions come first; where they differ from this, follow them.
+- Start from this prompt: it carries the task, its output, its recent events and whether your run already holds the task. Do not call task_get at the start; call it only right before changing the task, when another run may have changed it.
+- Keep the task status and output current, so a person can evaluate the result without reading the thread.
+- Run every command in the foreground and wait for it; start no background processes.
+- Record blockers with evidence. On quota, rate-limit or auth failures, stop and report them; do not retry.
+- If your instructions define a queue hand-off, do it before the final update.
+- Do everything else first, then make exactly one final task_update with assigneeAgentRunId: null. It ends the run. When the work is finished, give that update the status To Verify so a person checks it. When a person must decide something first, give it Needs You with the question at the top of the output. If you cannot continue, give it the status Blocked and the blocker in the output; the run then ends as blocked.`,
+        after: `Your agent's own instructions come first; where they differ from this, follow them.
+- Work only on the assigned task. Start from this prompt: it carries the task, its output and its recent events as the run started, and says whether your run already holds the task. If it does not, claim it first. Do not call task_get at the start; call it only right before changing the task, when another run may have changed it.
+- Keep the task status and output current with concise findings as you work, also when you continue in this thread later, so a person can evaluate the result without reading the thread.
+- Run every command in the foreground and wait for it; start no background processes.
+- Record blockers with evidence. On quota, rate-limit or auth failures, stop and report them; do not retry.
+- To use the result of an agent you started with delegate_task, end your turn without the final task_update and without a task_agent_result block. Your run stays active, and you continue in it when that agent finishes.
+- If your instructions define a queue hand-off, do it before the final update.
+- Do everything else first, then make exactly one final task_update with assigneeAgentRunId: null, as your last call. It ends the run. When the work is finished, give that update the status To Verify so a person checks it. When a person must decide something first, give it Needs You with the question at the top of the output. If you cannot continue, give it the status Blocked, with the blocker and what you need in the output; the run then ends as blocked.
+- If you end without that update, finish your last message with the task_agent_result block shown at the end of this prompt. Give it a status only if you did not set one.`,
+      },
+    ],
+    look: [
+      "Call instruction_updates_get to see whether the user edited taskExecution (editedFields).",
+      "Call instructions_get to read the current global taskExecution text.",
+    ],
+    apply: [
+      "If editedFields does not list taskExecution, save the After text above with instructions_update. If the user edited it, keep their text and add only the rules from the After text that it lacks: work only on the assigned task, claim it first when the run does not hold it, keep the output current also when continuing in the thread later, how to wait for a delegate_task agent, what a blocked task's output needs, and the task_agent_result block when ending without the final task_update. Leave out any rule their text decides differently, and keep the status names their text uses.",
+    ],
+  },
 ];
 
 export function instructionUpdateById(id: string): InstructionUpdateEntry | undefined {

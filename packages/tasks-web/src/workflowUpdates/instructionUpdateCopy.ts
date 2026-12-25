@@ -46,6 +46,13 @@ export function instructionUpdateCopy(
         why: gt`Agents can now create and edit bots with bot_create and bot_update. Without this note in the agent creation guidance, a chat asked to make a bot could still create a background worker with agent_create instead.`,
         statusNotes: {},
       };
+    case "worker-run-rules-task-execution":
+      return {
+        title: gt`Worker run rules moved to your Task execution text`,
+        summary: gt`The rules for how workers handle a task and end a run are now all in text you can edit.`,
+        why: gt`Each worker got these rules twice: in the Task execution instructions, and in a fixed copy that nobody could edit. The fixed copy is gone, so your text decides. The new default adds the few rules that only the fixed copy had. Workers still get the technical facts they need to end a run.`,
+        statusNotes: {},
+      };
     default:
       return { title: entry.title, summary: entry.summary, why: entry.why, statusNotes: {} };
   }
