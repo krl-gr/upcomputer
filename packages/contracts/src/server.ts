@@ -32,6 +32,7 @@ import { ModelCapabilities, ModelCapabilityProfiles, ProviderOptionDescriptor } 
 import { RuntimeMode } from "./providerPolicy.ts";
 import { HostPressure } from "./resourceTelemetry.ts";
 import { ProviderDriverKind, ProviderInstanceId } from "./providerInstance.ts";
+import { ProviderInstallFailureReason } from "./providerSetup.ts";
 import {
   ServerProviderUsageLimits,
   type UsageLimitSourceSnapshot,
@@ -76,6 +77,19 @@ export const ServerProviderStatusReason = Schema.Literals([
   "startup_timeout",
   "models_missing",
   "auth",
+  // The agent's settings file has a mistake.
+  "config_invalid",
+  // Its saved data is damaged, or belongs to another version of it.
+  "data_unusable",
+  // A folder it needs is missing, full, or not writable.
+  "folder_unusable",
+  // Its program is gone, for example removed by antivirus.
+  "not_found",
+  // The computer refused to run its program.
+  "blocked",
+  // It stopped while starting, for a reason none of these name.
+  "exited",
+  "version_unsupported",
   "unknown",
 ]);
 export type ServerProviderStatusReason = typeof ServerProviderStatusReason.Type;
@@ -2034,13 +2048,25 @@ export const UI_TRACK_TARGET_PATTERN = /^[a-z0-9_.-]{1,64}$/;
 export const UI_UNTRACKED_TARGET = "untracked";
 
 export const FirstRunAgentFailureReason = Schema.Literals([
+  // The install did not say why: its request failed, or the server is older.
   "install",
+  ...ProviderInstallFailureReason.literals,
   ...ServerProviderStatusReason.literals,
 ]);
 export type FirstRunAgentFailureReason = typeof FirstRunAgentFailureReason.Type;
 
 /** The failures the no-agent screen tells apart. */
-export const NoAgentScreenFailure = Schema.Literals(["install", "timeout", "models"]);
+export const NoAgentScreenFailure = Schema.Literals([
+  "install",
+  "download",
+  "locked",
+  "blocked",
+  "settings",
+  "data",
+  "stopped",
+  "timeout",
+  "models",
+]);
 export type NoAgentScreenFailure = typeof NoAgentScreenFailure.Type;
 
 /**

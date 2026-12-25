@@ -38,6 +38,12 @@ import { signalProcessGroup } from "@t3tools/provider-core/server/processGroup";
 import { isWindowsCommandNotFound } from "@t3tools/provider-core/server/snapshotProbe";
 import * as OpenCodeServerLedger from "./OpenCodeServerLedger.ts";
 import { makeOpenCodeConfigDependencies } from "./OpenCodeConfigDependencies.ts";
+import { makeOpenCodeManagedDatabase } from "./OpenCodeManagedDatabase.ts";
+import {
+  classifyOpenCodeOutput,
+  classifyOpenCodeSpawnError,
+  OpenCodeStartFailure,
+} from "./OpenCodeStartupFailure.ts";
 import { collectStreamAsString } from "@t3tools/provider-core/server/snapshotProbe";
 import * as NetService from "@t3tools/shared/Net";
 import { trackAgentProcess, AgentScope } from "@t3tools/shared/AgentScope";
@@ -52,9 +58,6 @@ import { resolveSpawnCommand } from "@t3tools/shared/shell";
 const encodeUnknownJsonStringExit = Schema.encodeUnknownExit(Schema.fromJsonString(Schema.Unknown));
 const OPENCODE_EMPTY_CONFIG_CONTENT = "{}";
 
-// UpComputer: the oldest local OpenCode the managed installer accepts in place of its own copy.
-// Runtime refusals come from the compatibility manifest.
-export const MINIMUM_OPENCODE_VERSION = "1.14.19";
 const OPENCODE_HEALTH_TIMEOUT_MS = 5_000;
 
 const OpenCodeHealthSchema = Schema.Struct({
@@ -120,6 +123,7 @@ const OpenCodeStartupFailureReason = Schema.Literals([
   "databaseLocked",
   "timeout",
   "version_unsupported",
+  ...OpenCodeStartFailure.literals,
 ]);
 export type OpenCodeStartupFailureReason = typeof OpenCodeStartupFailureReason.Type;
 
@@ -140,7 +144,7 @@ export class OpenCodeRuntimeError extends Schema.TaggedError<OpenCodeRuntimeErro
 export function classifyStartupExit(stderr: string): OpenCodeStartupFailureReason | undefined {
   return /SQLITE_BUSY|database is locked|Failed query:\s*(?:CREATE|ALTER|DROP)\s/i.test(stderr)
     ? "databaseLocked"
-    : undefined;
+    : classifyOpenCodeOutput(stderr);
 }
 
 export const isOpenCodeRuntimeError = (u: unknown): u is OpenCodeRuntimeError =>
@@ -544,10 +548,11 @@ function ensureRuntimeError(
   operation: OpenCodeRuntimeError["operation"],
   detail: string,
   cause: unknown,
+  reason?: OpenCodeStartupFailureReason,
 ): OpenCodeRuntimeError {
   return isOpenCodeRuntimeError(cause)
     ? cause
-    : new OpenCodeRuntimeError({ operation, detail, cause });
+    : new OpenCodeRuntimeError({ operation, detail, cause, ...(reason ? { reason } : {}) });
 }
 
 const makeOpenCodeRuntime = Effect.gen(function* () {
@@ -592,6 +597,7 @@ const makeOpenCodeRuntime = Effect.gen(function* () {
         return yield* new OpenCodeRuntimeError({
           operation: "runOpenCodeCommand",
           detail: `spawn ${input.binaryPath} ENOENT`,
+          reason: "not_found",
         });
       }
       return {
@@ -608,6 +614,7 @@ const makeOpenCodeRuntime = Effect.gen(function* () {
             "runOpenCodeCommand",
             `Failed to execute '${input.binaryPath} ${input.args.join(" ")}': ${openCodeRuntimeErrorDetail(cause)}`,
             cause,
+            classifyOpenCodeSpawnError(cause),
           ),
         ),
       ),
@@ -615,6 +622,8 @@ const makeOpenCodeRuntime = Effect.gen(function* () {
 
   // UpComputer: keeps OpenCode 1.x from running its own memory-hungry first-run install.
   const configDependencies = yield* makeOpenCodeConfigDependencies(runOpenCodeCommand);
+  // UpComputer: keeps the app's OpenCode 1.x working beside an OpenCode 2 on the same computer.
+  const managedDatabase = yield* makeOpenCodeManagedDatabase;
 
   const createOpenCodeSdkClient: OpenCodeRuntime["Service"]["createOpenCodeSdkClient"] = Effect.fn(
     "OpenCodeRuntime.createOpenCodeSdkClient",
@@ -709,13 +718,13 @@ const makeOpenCodeRuntime = Effect.gen(function* () {
       )
       .pipe(
         Effect.provideService(Scope.Scope, runtimeScope),
-        Effect.mapError(
-          (cause) =>
-            new OpenCodeRuntimeError({
-              operation: "startOpenCodeServerProcess",
-              detail: `Failed to spawn OpenCode server process: ${openCodeRuntimeErrorDetail(cause)}`,
-              cause,
-            }),
+        Effect.mapError((cause) =>
+          ensureRuntimeError(
+            "startOpenCodeServerProcess",
+            `Failed to spawn OpenCode server process: ${openCodeRuntimeErrorDetail(cause)}`,
+            cause,
+            classifyOpenCodeSpawnError(cause),
+          ),
         ),
       );
 
@@ -784,12 +793,12 @@ const makeOpenCodeRuntime = Effect.gen(function* () {
           const stdout = (yield* Ref.get(stdoutRef)) ?? "";
           const stderr = (yield* Ref.get(stderrRef)) ?? "";
           const exitCode = Number(code);
-          const reason = classifyStartupExit(stderr);
+          const reason = classifyStartupExit(stderr) ?? "exited";
           yield* Deferred.fail(
             readyDeferred,
             new OpenCodeRuntimeError({
               operation: "startOpenCodeServerProcess",
-              ...(reason ? { reason } : {}),
+              reason,
               detail: [
                 `OpenCode server exited before startup completed (code: ${String(exitCode)}).`,
                 stdout.trim() ? `stdout:\n${stdout.trim()}` : null,
@@ -862,8 +871,9 @@ const makeOpenCodeRuntime = Effect.gen(function* () {
   });
 
   const startOpenCodeServerProcess: OpenCodeRuntime["Service"]["startOpenCodeServerProcess"] =
-    Effect.fn("OpenCodeRuntime.startOpenCodeServerProcess")(function* (input) {
+    Effect.fn("OpenCodeRuntime.startOpenCodeServerProcess")(function* (request) {
       const ownerScope = yield* Scope.Scope;
+      const input = yield* managedDatabase.withDatabase(request);
       yield* configDependencies.prepare(input);
       const attempt = Effect.gen(function* () {
         const attemptScope = yield* Scope.fork(ownerScope);
@@ -963,7 +973,8 @@ const makeOpenCodeRuntime = Effect.gen(function* () {
   return {
     startOpenCodeServerProcess,
     connectToOpenCodeServer,
-    runOpenCodeCommand: configDependencies.runOpenCodeCommand,
+    runOpenCodeCommand: (input) =>
+      Effect.flatMap(managedDatabase.withDatabase(input), configDependencies.runOpenCodeCommand),
     createOpenCodeSdkClient,
     loadOpenCodeInventory,
     loadOpenCodeSkills,

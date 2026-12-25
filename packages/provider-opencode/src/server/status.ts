@@ -47,6 +47,7 @@ import type { ProbedOpenCode } from "./versionProbe.ts";
 import type { Agent, ProviderListResponse } from "@opencode-ai/sdk/v2";
 import * as Predicate from "effect/Predicate";
 import * as OpenCodeServerOwner from "./OpenCodeServerOwner.ts";
+import { OPENCODE_START_FAILURE_MESSAGES } from "./OpenCodeStartupFailure.ts";
 
 const OPENCODE_PRESENTATION = {
   displayName: "OpenCode",
@@ -91,6 +92,7 @@ function formatOpenCodeProbeError(input: {
   readonly isExternalServer: boolean;
   readonly phase: "version" | "inventory";
   readonly serverUrl: string;
+  readonly reason: ServerProviderStatusReason;
 }): {
   readonly installed: boolean;
   readonly message: string;
@@ -139,7 +141,14 @@ function formatOpenCodeProbeError(input: {
     };
   }
 
-  if (lower.includes("enoent") || lower.includes("notfound")) {
+  // UpComputer: a reason read from the failure decides before its text, which can name any file.
+  const startFailure = Object.entries(OPENCODE_START_FAILURE_MESSAGES).find(
+    ([reason]) => reason === input.reason,
+  )?.[1];
+  if (
+    startFailure === undefined &&
+    (input.reason === "not_found" || lower.includes("enoent") || lower.includes("notfound"))
+  ) {
     return {
       installed: false,
       message:
@@ -164,6 +173,7 @@ function formatOpenCodeProbeError(input: {
   }
 
   // The raw detail can be CLI output; it stays in the server log.
+  if (startFailure !== undefined) return { installed: true, message: startFailure };
   return {
     installed: true,
     message:
@@ -193,8 +203,8 @@ function openCodeStatusReason(
     if (OpenCodeRuntime.isOpenCodeRuntimeError(current)) {
       if (current.reason === "databaseLocked") return "migration";
       if (current.reason === "timeout") return "startup_timeout";
-      if (current.reason === "version_unsupported") return "unknown";
-      // A serve that exited, found no port or could not spawn never got to list models.
+      if (current.reason !== undefined) return current.reason;
+      // A serve that found no port never got to list models.
       if (current.operation === "startOpenCodeServerProcess") return "unknown";
     }
     current = "cause" in current ? current.cause : undefined;
@@ -633,6 +643,8 @@ export interface OpenCode2Model extends OpenCodeRelease {
   readonly variants: ReadonlyArray<{ readonly id: string }>;
   /** The model OpenCode itself would start a session with. */
   readonly isDefault?: boolean | undefined;
+  /** UpComputer: of a model server OpenCode found running here, which nobody set up or chose. */
+  readonly discovered?: boolean | undefined;
 }
 
 // Sub-provider names distinguish overlapping catalog entries.
@@ -660,6 +672,7 @@ const catalogFingerprint = (models: ReadonlyArray<OpenCode2Model>) =>
         model.deprecated,
         model.price,
         model.isDefault,
+        model.discovered,
       ]),
     )
     .toSorted()
@@ -1035,6 +1048,14 @@ export function openCode2ProviderModels(
   for (const model of defaultModel ? [defaultModel, ...catalog] : []) {
     defaults[model.providerID] ??= model.id;
   }
+  // UpComputer: a running Ollama is no sign-in, and its first model may not even take tools. So a
+  // free model beats it, but only for a user with nothing else. Paid Zen models mean a Zen key.
+  const isZen = (model: OpenCode2Model) => model.providerID === ZEN_PROVIDER_ID;
+  const onlyFree =
+    catalog.some((model) => isZen(model) && !model.deprecated && isFreeZenModel(model.id)) &&
+    catalog.every(
+      (model) => model.discovered || (isZen(model) && (model.price ?? "0/0").startsWith("0/")),
+    );
   return providerModelsFromSettings(
     markOpenCodeDefaultModel(
       markOpenCodeLegacy(
@@ -1053,7 +1074,7 @@ export function openCode2ProviderModels(
         }),
       ).toSorted((left, right) => left.name.localeCompare(right.name)),
       // OpenCode 2 lists only connected providers' models; its default's provider comes first.
-      Object.keys(defaults),
+      onlyFree ? [ZEN_PROVIDER_ID] : Object.keys(defaults),
       defaults,
       (slug) => isFreeZenModel(slug),
     ),
@@ -1150,11 +1171,13 @@ export const checkOpenCodeProviderStatus = Effect.fn("checkOpenCodeProviderStatu
     version: string | null = null,
     phase: "version" | "inventory" = "version",
   ) => {
+    const reason = openCodeStatusReason(cause, phase);
     const failure = formatOpenCodeProbeError({
       cause,
       isExternalServer,
       phase,
       serverUrl: openCodeSettings.serverUrl,
+      reason,
     });
     return buildServerProvider({
       presentation: OPENCODE_PRESENTATION,
@@ -1168,8 +1191,7 @@ export const checkOpenCodeProviderStatus = Effect.fn("checkOpenCodeProviderStatu
         auth: { status: failure.authStatus ?? "unknown" },
         message: failure.message,
       },
-      statusReason:
-        failure.authStatus === "unauthenticated" ? "auth" : openCodeStatusReason(cause, phase),
+      statusReason: failure.authStatus === "unauthenticated" ? "auth" : reason,
     });
   };
 
@@ -1230,7 +1252,7 @@ export const checkOpenCodeProviderStatus = Effect.fn("checkOpenCodeProviderStatu
             auth: { status: "unknown" },
             message: broken,
           },
-          statusReason: "unknown",
+          statusReason: "version_unsupported",
         });
   });
   const refused = yield* refuseBroken(probed.version);

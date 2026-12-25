@@ -23,6 +23,7 @@ import {
   FIRST_RUN_AGENT_SLOW_START_MS,
   FIRST_RUN_AGENT_START_TIMEOUT_MS,
   FIRST_SCREEN_IDLE_THRESHOLD_MS,
+  firstRunAgentRetryInstalls,
   firstRunAgentRetrying,
   firstRunAgentStartupPhase,
   latchFirstRunAgentStart,
@@ -237,27 +238,36 @@ export function FirstRunAgentStarter({
     if (startDecision === "install") void start(null);
   }, [setSetup, setup.start, start, startDecision]);
 
+  const openCode = providers?.find(
+    (provider) => provider.instanceId === FIRST_RUN_AGENT_INSTANCE_ID,
+  );
+  const failedCheckedAt = openCode?.checkedAt ?? null;
+  const runAttempt = useRunFirstRunAgentAttempt(environmentId);
   const succeededOperation = install?.phase === "succeeded" ? install.operationId : null;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- starts the clock of a start attempt when the server reports the install done
   useEffect(() => {
     if (succeededOperation === null) return;
-    setSetup((current) =>
-      current.startup?.operationId === succeededOperation
-        ? current
-        : {
-            ...current,
-            startup: {
-              operationId: succeededOperation,
-              attempt: 0,
-              startedAt: Date.now(),
-              retriedCheckedAt: null,
-              phase: "starting",
-              automatic: false,
-              sawEnabled: false,
-            },
-          },
-    );
-  }, [setSetup, succeededOperation]);
+    let reinstalled = false;
+    setSetup((current) => {
+      if (current.startup?.operationId === succeededOperation) return current;
+      reinstalled = current.startup !== null;
+      return {
+        ...current,
+        startup: {
+          operationId: succeededOperation,
+          attempt: 0,
+          startedAt: Date.now(),
+          // What OpenCode last reported is of the copy this install replaced.
+          retriedCheckedAt: reinstalled ? failedCheckedAt : null,
+          phase: "starting",
+          automatic: false,
+          sawEnabled: false,
+        },
+      };
+    });
+    // OpenCode is already on at this path, so nothing else would check the new copy.
+    if (reinstalled) void runAttempt(true, setup.source);
+  }, [failedCheckedAt, runAttempt, setSetup, setup.source, succeededOperation]);
 
   const { startup } = setup;
   // The attempt's identity, not each phase it moves through, restarts its timers.
@@ -285,9 +295,6 @@ export function FirstRunAgentStarter({
     return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, [setSetup, timedAttemptNumber, timedOperationId, timedStartedAt]);
 
-  const openCode = providers?.find(
-    (provider) => provider.instanceId === FIRST_RUN_AGENT_INSTANCE_ID,
-  );
   const openCodeReady = getOnboardingProviderState(openCode) === "ready";
   const openCodeOn = openCode?.enabled === true;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- records what the server reports of OpenCode during the attempt: on, then ready
@@ -310,12 +317,18 @@ export function FirstRunAgentStarter({
     recordClientEvent(environmentId, {
       event: "onboarding.first_run_agent",
       outcome: "failed",
-      reason: "install",
+      reason: install.failureReason ?? "install",
       ...sourceProps(setup.source),
     });
-  }, [environmentId, install?.operationId, install?.phase, recordClientEvent, setup.source]);
+  }, [
+    environmentId,
+    install?.failureReason,
+    install?.operationId,
+    install?.phase,
+    recordClientEvent,
+    setup.source,
+  ]);
 
-  const runAttempt = useRunFirstRunAgentAttempt(environmentId);
   const autoRetryRun = resolveFirstRunAgentAutoRetry({
     requested: setup.start === "wait" || setup.start === "install",
     startError: setup.startError,
@@ -326,7 +339,6 @@ export function FirstRunAgentStarter({
     autoRetry: firstRunAgentAutoRetry(setup),
   });
   const failedInstallId = install?.operationId ?? null;
-  const failedCheckedAt = openCode?.checkedAt ?? null;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- runs the first run's one automatic retry when an attempt fails
   useEffect(() => {
     if (autoRetryRun === null) return;
@@ -504,35 +516,6 @@ export function useFirstRunAgentStatus(
     (provider) => provider.instanceId === FIRST_RUN_AGENT_INSTANCE_ID,
   );
   const setSetup = useAtomSet(firstRunAgentAtom(environmentId));
-  const retry = () => {
-    recordClientEvent(environmentId, {
-      event: "onboarding.first_run_agent",
-      outcome: "retried",
-      ...sourceProps(setup.source),
-    });
-    setRequestRunning(true);
-    setRetriedInstallId(installSucceeded ? undefined : (install?.operationId ?? null));
-    if (installSucceeded) {
-      setSetup((current) =>
-        current.startup === null || current.startup.operationId !== install.operationId
-          ? current
-          : {
-              ...current,
-              startup: retriedStartup(current.startup, openCode?.checkedAt ?? null, false),
-            },
-      );
-    }
-    // Once installed, a failure is OpenCode's own check; installing again would not rerun it.
-    const attempt = runAttempt(installSucceeded, setup.source);
-    const after = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
-    // The attempt's own timeout offers Retry again, even if its request never returns.
-    const timedOut = after(FIRST_RUN_AGENT_START_TIMEOUT_MS).then(() => "timedOut" as const);
-    void Promise.all([Promise.race([attempt, timedOut]), after(RETRY_FEEDBACK_MS)])
-      .then(([result]) => {
-        if (result === "timedOut") setRetriedInstallId(undefined);
-      })
-      .finally(() => setRequestRunning(false));
-  };
   const resolved = active
     ? resolveFirstRunAgentStatus({
         requested: setup.start === "wait" || setup.start === "install",
@@ -544,6 +527,37 @@ export function useFirstRunAgentStatus(
         autoRetry: firstRunAgentAutoRetry(setup),
       })
     : null;
+  const retry = () => {
+    // Once installed, a failure is OpenCode's own check, and installing again would not rerun
+    // it, unless the installed program is what failed.
+    const recheck = installSucceeded && !firstRunAgentRetryInstalls(resolved);
+    recordClientEvent(environmentId, {
+      event: "onboarding.first_run_agent",
+      outcome: "retried",
+      ...sourceProps(setup.source),
+    });
+    setRequestRunning(true);
+    setRetriedInstallId(recheck ? undefined : (install?.operationId ?? null));
+    if (recheck) {
+      setSetup((current) =>
+        current.startup === null || current.startup.operationId !== install.operationId
+          ? current
+          : {
+              ...current,
+              startup: retriedStartup(current.startup, openCode?.checkedAt ?? null, false),
+            },
+      );
+    }
+    const attempt = runAttempt(recheck, setup.source);
+    const after = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
+    // The attempt's own timeout offers Retry again, even if its request never returns.
+    const timedOut = after(FIRST_RUN_AGENT_START_TIMEOUT_MS).then(() => "timedOut" as const);
+    void Promise.all([Promise.race([attempt, timedOut]), after(RETRY_FEEDBACK_MS)])
+      .then(([result]) => {
+        if (result === "timedOut") setRetriedInstallId(undefined);
+      })
+      .finally(() => setRequestRunning(false));
+  };
   const status =
     resolved?.kind === "failed" && OWN_FAILURE_MESSAGES.has(resolved.message)
       ? { ...resolved, message: m(resolved.message) }

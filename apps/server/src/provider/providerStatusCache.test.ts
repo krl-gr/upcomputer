@@ -45,6 +45,8 @@ it.layer(NodeServices.layer)("providerStatusCache", (it) => {
         },
       ],
       message: "Cached message",
+      status: "error",
+      statusReason: "not_found",
       skills: [
         {
           name: "github:gh-fix-ci",
@@ -101,6 +103,7 @@ it.layer(NodeServices.layer)("providerStatusCache", (it) => {
         skills: cachedCodex.skills,
         modelsIncomplete: true,
         message: cachedCodex.message,
+        statusReason: "not_found",
       },
     );
   });

@@ -11,12 +11,14 @@ import * as Hex from "effect/encoding/Hex";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as Path from "effect/Path";
 import * as Stream from "effect/Stream";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as TestClock from "effect/testing/TestClock";
 import * as ServerSettings from "../serverSettings.ts";
 import { resolveCodexReleaseAsset } from "./CodexInstallation.ts";
+import * as ModelManifest from "./ModelManifest.ts";
 import * as OpenCodeInstallation from "./OpenCodeInstallation.ts";
 
 // A tar.gz holding one `opencode` script that prints 1.19.3.
@@ -55,6 +57,7 @@ const makeHarness = Effect.fn("test.makeOpenCodeInstallation")(function* (
       archiveBytes: archive.length,
     },
   }).pipe(
+    Effect.provide(ModelManifest.layerTest),
     Effect.provideService(HostProcess.Platform, "darwin"),
     Effect.provideService(HostProcess.Architecture, "arm64"),
     Effect.provideService(HostProcess.Environment, { PATH: input.local ? localDirectory : "" }),
@@ -100,22 +103,24 @@ const terminalState = (installation: OpenCodeInstallation.OpenCodeInstallation["
     Effect.map(Option.getOrThrow),
   );
 
-it.effect.each(["1.14.19", "1.19.3", "2.0.1"])(
-  "uses an installed OpenCode %s and downloads nothing",
-  (version) =>
-    Effect.gen(function* () {
-      const h = yield* makeHarness({ local: version });
-      const state = yield* h.installation.start;
-      expect(state).toMatchObject({
-        phase: "succeeded",
-        source: "local",
-        installedVersion: version,
-        executablePath: h.localBinaryPath,
-      });
-      expect(state.operationId).not.toBeNull();
-      expect(h.downloads()).toBe(0);
-      expect(yield* h.fs.exists(h.installation.managedDirectory)).toBe(false);
-    }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+it.effect.each([
+  ["1.14.19", "1.14.19"],
+  ["1.19.3", "1.19.3"],
+  ["2.6.7", "opencode v2.6.7"],
+] as const)("uses an installed OpenCode %s and downloads nothing", ([version, printed]) =>
+  Effect.gen(function* () {
+    const h = yield* makeHarness({ local: printed });
+    const state = yield* h.installation.start;
+    expect(state).toMatchObject({
+      phase: "succeeded",
+      source: "local",
+      installedVersion: version,
+      executablePath: h.localBinaryPath,
+    });
+    expect(state.operationId).not.toBeNull();
+    expect(h.downloads()).toBe(0);
+    expect(yield* h.fs.exists(h.installation.managedDirectory)).toBe(false);
+  }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
 );
 
 it.effect("downloads the pinned release past an old OpenCode and reuses it next launch", () =>
@@ -180,6 +185,7 @@ it.effect("rejects a corrupted download without installing anything", () =>
     const failed = yield* terminalState(h.installation);
     expect(failed.phase).toBe("failed");
     expect(failed.message).toContain("SHA-256");
+    expect(failed.failureReason).toBe("install_download");
     expect(yield* h.fs.exists(`${h.installation.managedDirectory}/1.19.3`)).toBe(false);
     expect(yield* h.fs.exists(`${h.installation.managedDirectory}/active.json`)).toBe(false);
   }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
@@ -249,6 +255,24 @@ it.effect("turns on a local OpenCode without pinning its path", () =>
     );
     expect(instance?.enabled).toBe(true);
     expect(instance?.config).toEqual({});
+  }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+);
+
+it.effect("lets go of the removed managed copy when a local OpenCode takes over", () =>
+  Effect.gen(function* () {
+    const path = yield* Path.Path;
+    const local = succeeded({ source: "local", executablePath: "/usr/local/bin/opencode" });
+    const configured = (binaryPath: string) => ({
+      providerInstances: {
+        [openCodeId]: { driver: openCode, enabled: true, config: { binaryPath, serverUrl: "" } },
+      },
+    });
+    const managed = `/home/.t3/tools/opencode${path.sep}1.19.3${path.sep}opencode`;
+    expect((yield* activate(local, configured(managed)))?.config).toEqual({ serverUrl: "" });
+    expect((yield* activate(local, configured("/opt/opencode")))?.config).toEqual({
+      binaryPath: "/opt/opencode",
+      serverUrl: "",
+    });
   }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
 );
 

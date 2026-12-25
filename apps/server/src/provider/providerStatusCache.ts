@@ -81,6 +81,7 @@ export const hydrateCachedProvider = (input: {
   const {
     message: _fallbackMessage,
     statusPending: _fallbackStatusPending,
+    statusReason: _fallbackStatusReason,
     ...fallbackWithoutMessage
   } = input.fallbackProvider;
   const models = mergeProviderModels(input.fallbackProvider.models, input.cachedProvider.models);
@@ -98,6 +99,9 @@ export const hydrateCachedProvider = (input: {
     checkedAt: input.cachedProvider.checkedAt,
     slashCommands: input.cachedProvider.slashCommands,
     skills: input.cachedProvider.skills,
+    ...(input.cachedProvider.statusReason === undefined
+      ? {}
+      : { statusReason: input.cachedProvider.statusReason }),
     // Not from a probe of this run. An older build can have saved it without an endpoint marker,
     // so analytics does not trust its model names. The first probe replaces it.
     modelsIncomplete: true,
