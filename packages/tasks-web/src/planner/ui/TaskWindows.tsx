@@ -249,6 +249,7 @@ export function TaskDetailWindow(
               <>
                 <IconAction
                   label={gt`Mark as done`}
+                  track="planner.mark_done"
                   variant="outline"
                   onClick={() => void store.markDone([task.id])}
                 >
@@ -256,6 +257,7 @@ export function TaskDetailWindow(
                 </IconAction>
                 <IconAction
                   label={gt({ context: "button that archives the task" })`Archive`}
+                  track="planner.archive"
                   variant="outline"
                   onClick={() => void store.archive([task.id])}
                 >
@@ -267,6 +269,7 @@ export function TaskDetailWindow(
             {props.queueDate && preferences.weekViewMode === "queue" ? (
               <IconAction
                 label={gt`Add to queue for ${{ date: props.queueDate }}`}
+                track="planner.add_to_queue"
                 variant="outline"
                 onClick={() =>
                   void store.addEntries({ taskIds: [task.id], date: props.queueDate! })

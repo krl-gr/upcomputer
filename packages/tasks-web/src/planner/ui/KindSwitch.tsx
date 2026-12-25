@@ -30,10 +30,10 @@ export function KindSwitch(props: {
         if (next) props.onChange(next);
       }}
     >
-      <ToggleGroupItem value="task" aria-label={labels.task}>
+      <ToggleGroupItem value="task" data-track="planner.tasks" aria-label={labels.task}>
         <HeaderSwitchLabel icon={ListTodoIcon} label={labels.task} compactBelow="listHeader" />
       </ToggleGroupItem>
-      <ToggleGroupItem value="routine" aria-label={labels.routine}>
+      <ToggleGroupItem value="routine" data-track="planner.routines" aria-label={labels.routine}>
         <HeaderSwitchLabel icon={RepeatIcon} label={labels.routine} compactBelow="listHeader" />
       </ToggleGroupItem>
     </ToggleGroup>
