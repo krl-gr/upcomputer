@@ -5,16 +5,15 @@ import type { ScopedProjectRef } from "@t3tools/contracts/environment";
 import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
-import { botWriteInput, DEFAULT_BOT_INSTRUCTIONS } from "@t3tools/tasks-client/bots/botForm";
+import { botWriteInput } from "@t3tools/tasks-client/bots/botForm";
 import {
   botChatThreadId,
   botIdOfChat,
-  defaultBotAppearance,
   TaskAgentId,
   type Bot,
   type BotWriteInput,
 } from "@t3tools/tasks-contracts/v1";
-import { getMessages, msg } from "gt-react";
+import { getMessages } from "gt-react";
 
 import {
   composerDraftHasUserContent,
@@ -22,6 +21,7 @@ import {
   finalizePromotedDraftThreadByRef,
   useComposerDraftStore,
 } from "../../../../apps/web/src/composerDraftStore.ts";
+import { readComposerShownModel } from "../../../../apps/web/src/composerFooter/composerShownModel.ts";
 import { useScratchProject } from "../../../../apps/web/src/hooks/useScratchProject.ts";
 import { hasExplicitComposerModelSelection } from "../../../../apps/web/src/lib/chatThreadActions.ts";
 import { newDraftId, randomUUID } from "../../../../apps/web/src/lib/utils.ts";
@@ -33,8 +33,9 @@ import { environmentServerConfigsAtom } from "../../../../apps/web/src/state/ser
 import { readTasksWebClient } from "../environmentApi.ts";
 import { pickerProjects, taskProjectsOf } from "../ui/taskProjects.ts";
 import { useSidebarProjectSnapshots } from "../ui/useWorkspaceData.ts";
-import { botsChanged } from "./botData.tsx";
+import { botsChanged, type BotSectionList } from "./botData.tsx";
 import { newBotProject, type NewBot } from "./newBotRows.ts";
+import { chooseNewBotLook, readNewBotStart } from "./newBotStart.ts";
 
 /*
  * A new bot is an unsent chat until the person does something with it: its first message, or the
@@ -82,11 +83,12 @@ export async function createNewBotForMessage(draft: ExperimentalWebDraftThread):
     return;
   }
   const m = await getMessages();
+  const start = readNewBotStart(id);
   const input = botWriteInput({
     id,
-    name: m(msg("New bot")),
-    appearance: defaultBotAppearance(id),
-    instructions: DEFAULT_BOT_INSTRUCTIONS,
+    name: m(start.name),
+    appearance: start.look,
+    instructions: start.instructions,
     projectId: draft.projectId,
     selection: draft.modelSelection,
     runtimeMode: draft.runtimeMode,
@@ -96,7 +98,10 @@ export async function createNewBotForMessage(draft: ExperimentalWebDraftThread):
 }
 
 /** The computer's new bot chat to open: the untouched one it already has, else a fresh one. */
-function prepareNewBotChat(project: ScopedProjectRef): DraftId {
+function prepareNewBotChat(
+  project: ScopedProjectRef,
+  lists: ReadonlyArray<BotSectionList>,
+): DraftId {
   const { environmentId, projectId } = project;
   const store = useComposerDraftStore.getState();
   const key = `new-bot:${environmentId}`;
@@ -114,8 +119,10 @@ function prepareNewBotChat(project: ScopedProjectRef): DraftId {
     appAtomRegistry.get(environmentServerConfigsAtom).get(environmentId)?.settings ??
     DEFAULT_SERVER_SETTINGS;
   const draftId = untouched?.draftId ?? newDraftId();
+  const botId = (untouched && storedId) ?? TaskAgentId.make(`bot:${randomUUID()}`);
+  chooseNewBotLook(botId, lists, isNewBotCreated);
   store.setLogicalProjectDraftThreadId(key, project, draftId, {
-    threadId: untouched?.threadId ?? botChatThreadId(TaskAgentId.make(`bot:${randomUUID()}`)),
+    threadId: botChatThreadId(botId),
     // The bot lives on the computer it was opened on, not on whichever one has room.
     environmentSelection: "manual",
     envMode: "local",
@@ -124,8 +131,8 @@ function prepareNewBotChat(project: ScopedProjectRef): DraftId {
   return draftId;
 }
 
-/** Opens the computer's new bot chat, ready to type in. */
-export function useOpenNewBot(environmentId: EnvironmentId) {
+/** Opens the computer's new bot chat, ready to type in. `lists` are the bots it should not look like. */
+export function useOpenNewBot(environmentId: EnvironmentId, lists: ReadonlyArray<BotSectionList>) {
   const navigate = useNavigate();
   const { openScratchProject } = useScratchProject();
   // The bot's own computer, even when the sidebar shows another one.
@@ -140,7 +147,10 @@ export function useOpenNewBot(environmentId: EnvironmentId) {
     await navigate({
       to: "/draft/$draftId",
       params: {
-        draftId: prepareNewBotChat(scopeProjectRef(environmentId, ProjectId.make(project.id))),
+        draftId: prepareNewBotChat(
+          scopeProjectRef(environmentId, ProjectId.make(project.id)),
+          lists,
+        ),
       },
     });
   };
@@ -194,13 +204,17 @@ export function useIsNewBotChat(environmentId: EnvironmentId, threadId: ThreadId
   );
 }
 
-/** What a new bot's settings start from: its chat's project and what its composer has picked. */
+/** What a new bot's settings start from: its chat's project and what its composer shows. */
 export function readNewBotSettings(environmentId: EnvironmentId, botId: TaskAgentId) {
   const store = useComposerDraftStore.getState();
   const chat = scopeThreadRef(environmentId, botChatThreadId(botId));
   const session = store.getDraftSessionByRef(chat);
   if (session === null) return null;
   const draft = store.getComposerDraft(chat);
+  const shown = readComposerShownModel(environmentId, session.threadId);
+  const settings =
+    appAtomRegistry.get(environmentServerConfigsAtom).get(environmentId)?.settings ??
+    DEFAULT_SERVER_SETTINGS;
   const runtimeMode: RuntimeMode = draft?.runtimeMode ?? session.runtimeMode;
   return {
     projectId: session.projectId,
@@ -208,6 +222,12 @@ export function readNewBotSettings(environmentId: EnvironmentId, botId: TaskAgen
     modelSelection:
       draft?.activeProvider && hasExplicitComposerModelSelection(draft)
         ? draft.modelSelectionByProvider[draft.activeProvider]
-        : undefined,
+        : shown?.kind === "model"
+          ? shown.selection
+          : undefined,
+    // Opened without its chat, as after a reload here.
+    defaultModelSelection:
+      resolveProjectSettings(settings, session.projectId).settings.defaultModelSelection ??
+      undefined,
   };
 }

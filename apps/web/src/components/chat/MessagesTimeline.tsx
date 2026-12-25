@@ -410,6 +410,8 @@ interface MessagesTimelineProps {
   hideEmptyPlaceholder?: boolean;
   /** Composer space to center the empty state against; held steady through collapse. */
   emptyPlaceholderInset: number;
+  /** UpComputer: sends a first message the empty chat offers. */
+  onSendFirstMessage?: (text: string) => void;
   topFadeEnabled?: boolean;
   historyControls?: MessagesTimelineHistoryControls | undefined;
   findExpanded?: boolean;
@@ -531,6 +533,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
   onFooterGrow,
   hideEmptyPlaceholder = false,
   emptyPlaceholderInset,
+  onSendFirstMessage,
   topFadeEnabled = false,
   historyControls,
 }: MessagesTimelineProps) {
@@ -1945,7 +1948,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
           )}
           {hideEmptyPlaceholder ? null : (
             // UpComputer: a feature's own chat, such as a bot's, introduces itself instead.
-            <ProductEmptyChat threadRef={citationThreadRef}>
+            <ProductEmptyChat threadRef={citationThreadRef} onSend={onSendFirstMessage}>
               <Empty size="compact">
                 <EmptyMedia variant="icon">
                   <MessageSquareIcon />

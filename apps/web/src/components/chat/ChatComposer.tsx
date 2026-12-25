@@ -409,6 +409,10 @@ import {
   useCompactPromptReachesFade,
   useIsCompactComposerChat,
 } from "../../composerFooter/compactComposer";
+import {
+  resolveComposerShownModel,
+  useShareComposerShownModel,
+} from "../../composerFooter/composerShownModel";
 import type { ReviewCommentContext } from "../../reviewCommentContext";
 import { useComposerRestingTransition } from "./useComposerRestingTransition";
 import {
@@ -3519,6 +3523,18 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const hasBlockingComposerTopDrawer = pendingUserInputs.length > 0;
   const composerControlsCollapsed = isComposerCollapsedMobile;
   const isBotChat = useIsCompactComposerChat(environmentId, activeThreadId);
+  useShareComposerShownModel(
+    environmentId,
+    isBotChat ? activeThreadId : null,
+    providerCatalogPending
+      ? null
+      : resolveComposerShownModel({
+          entries: providerInstanceEntries,
+          entry: showProviderUnavailable ? undefined : selectedProviderEntry,
+          selection: selectedModelSelection,
+          options: modelOptionsByInstance.get(selectedInstanceId) ?? [],
+        }),
+  );
   const isComposerCompactRow = isComposerCompact({
     isBotChat,
     enabled: settings.composerCompact,

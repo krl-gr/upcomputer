@@ -1,5 +1,5 @@
 import { SettingsIcon, XIcon } from "lucide-react";
-import { useGT } from "gt-react";
+import { useGT, useMessages } from "gt-react";
 
 import {
   MenuItem,
@@ -28,6 +28,7 @@ import {
 } from "../../../../apps/web/src/sidebarThreadRow/ThreadStatusLabel.tsx";
 import { BotAvatar } from "./botData.tsx";
 import type { NewBot } from "./newBotRows.ts";
+import { useNewBotStart } from "./newBotStart.ts";
 
 /**
  * A new bot's row before its first message, as the bot's own row will look: face, name and
@@ -47,7 +48,9 @@ export function NewBotRow({
   readonly onDiscard: () => void;
 }) {
   const gt = useGT();
-  const name = gt`New bot`;
+  const m = useMessages();
+  const start = useNewBotStart(bot.botId);
+  const name = m(start.name);
   return (
     <SidebarMenuItem data-new-bot="">
       <SidebarRowContextMenu>
@@ -74,7 +77,7 @@ export function NewBotRow({
                 }}
               >
                 <span className={SIDEBAR_BOT_FACE_SLOT}>
-                  <BotAvatar id={bot.botId} appearance={null} state="idle" size={20} />
+                  <BotAvatar id={bot.botId} appearance={start.look} state="idle" size={20} />
                 </span>
                 {bot.written && !active ? <ThreadStatusLabel status={DRAFT_STATUS_LABEL} /> : null}
                 <span className={sidebarListRowTitleClassName(active)}>{name}</span>

@@ -12,6 +12,9 @@ helper" or "Research assistant", and say in the instructions what the job covers
 - From scratch: click **+** next to **Bots** in the sidebar and write your first message, which
   creates the bot. If you leave without writing, nothing is added. To name the bot or change its
   look, open [its page](#change-a-bot), before or after that message.
+- From a ready bot: a new bot's chat also offers ready bots, such as Developer or Personal
+  assistant. Click one and it is created with a name, a look and instructions, and starts by asking
+  what it needs to know. Everything about it can be changed later.
 - From an existing chat: right-click the chat in the sidebar, or click its title in the chat
   header, and choose **Turn into bot**. The chat keeps its history, model and permissions. A chat
   that is still running, archived, or a worker's run can't become a bot.

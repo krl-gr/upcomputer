@@ -357,7 +357,7 @@ export function BotsSection({ lists }: { readonly lists: ReadonlyArray<BotSectio
   const createOn = lists[0]!.environmentId;
   const canWrite = useExperimentalFeatureRpcPermission(createOn, BOTS_RPC_METHODS.save);
   const navigate = useNavigate();
-  const openNewBot = useOpenNewBot(createOn);
+  const openNewBot = useOpenNewBot(createOn, lists);
   const [open, setOpen] = useLocalStorage(BOTS_OPEN_STORAGE_KEY, true, Schema.Boolean);
   const botArchive = useBotArchive();
   // Each bot's chat belongs here, so Threads leaves it out, even while the Projects filter

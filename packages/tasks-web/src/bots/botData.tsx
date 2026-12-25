@@ -281,12 +281,20 @@ export function useBotSectionLists(
   );
 }
 
+/** The bot page's model row, for a link that opens the page there. */
+export const BOT_MODEL_SECTION = "bot-model";
+
 /** Navigation to a bot's page, saved or new, or to turning a chat into a bot. */
 export function botPage(
   environmentId: EnvironmentId,
   target: { readonly bot: TaskAgentId } | { readonly thread: ThreadId },
+  section?: typeof BOT_MODEL_SECTION,
 ) {
-  return { to: "/bots", search: { environment: environmentId, ...target } } as never;
+  return {
+    to: "/bots",
+    search: { environment: environmentId, ...target },
+    ...(section ? { hash: section, hashScrollIntoView: false } : {}),
+  } as never;
 }
 
 export { isBotAgent };

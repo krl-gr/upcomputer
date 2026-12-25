@@ -72,6 +72,38 @@ export function randomBotAppearance(random: () => number = Math.random): BotAppe
   };
 }
 
+/** The values drawn least often in `used`: the unused ones while there are any. */
+function leastUsed<T>(values: ReadonlyArray<T>, used: ReadonlyArray<T>): ReadonlyArray<T> {
+  const counts = values.map((value) => used.filter((other) => other === value).length);
+  const least = Math.min(...counts);
+  return values.filter((_, index) => counts[index] === least);
+}
+
+/**
+ * The look a new bot starts with: a shape and a color the bots in `used` have not taken, or the
+ * least taken ones once all are, paired as no other bot is where that is possible. Accessories
+ * are the person's own choice, so it has none.
+ */
+export function newBotAppearance(
+  used: ReadonlyArray<Pick<BotAppearance, "shape" | "color">>,
+  random: () => number = Math.random,
+): BotAppearance {
+  const { shape, color } = BotAppearance.fields;
+  const shapes = leastUsed(
+    shape.literals,
+    used.map((look) => look.shape),
+  );
+  const colors = leastUsed(
+    color.literals,
+    used.map((look) => look.color),
+  );
+  const pairs = shapes.flatMap((shape) => colors.map((color) => ({ shape, color })));
+  const free = pairs.filter(
+    (pair) => !used.some((look) => look.shape === pair.shape && look.color === pair.color),
+  );
+  return { ...pick(free.length > 0 ? free : pairs, random), accessory: "none" };
+}
+
 /**
  * The bot's project as the settings form last saw it, the projects the form has sent since
  * then that the bot has not shown yet, and whether a save is running.

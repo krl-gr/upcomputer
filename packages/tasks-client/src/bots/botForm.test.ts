@@ -1,6 +1,6 @@
 import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import { TaskAgentId } from "@t3tools/tasks-contracts/v1";
+import { BotAppearance, TaskAgentId } from "@t3tools/tasks-contracts/v1";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { createAutosave } from "./botAutosave.ts";
@@ -11,6 +11,7 @@ import {
   botWriteInput,
   type BotProjectSync,
   DEFAULT_BOT_INSTRUCTIONS,
+  newBotAppearance,
   randomBotAppearance,
   type BotForm,
 } from "./botForm.ts";
@@ -226,5 +227,42 @@ describe("bot project sync", () => {
   it("keeps a pick not saved yet over a move made elsewhere", () => {
     const next = botProjectSynced({ saved: a, sent: [], saving: false }, c, b);
     expect(next).toEqual({ sync: { saved: c, sent: [], saving: false }, picked: b });
+  });
+});
+
+describe("newBotAppearance", () => {
+  const { shape, color } = BotAppearance.fields;
+  // Every choice the picker could make, not one lucky draw.
+  const looks = (used: Parameters<typeof newBotAppearance>[0]) =>
+    Array.from({ length: 200 }, (_, index) => newBotAppearance(used, () => index / 200));
+
+  it("takes a shape and a color no bot has, and no accessory", () => {
+    const used = [
+      { shape: "star", color: "red" },
+      { shape: "blob", color: "teal" },
+    ] as const;
+    for (const look of looks(used)) {
+      expect(["star", "blob"]).not.toContain(look.shape);
+      expect(["red", "teal"]).not.toContain(look.color);
+      expect(look.accessory).toBe("none");
+    }
+  });
+
+  it("takes the least used shape and color once every one is taken", () => {
+    const used = [
+      ...shape.literals.map((value) => ({ shape: value, color: "blue" as const })),
+      ...color.literals.map((value) => ({ shape: "star" as const, color: value })),
+    ];
+    for (const look of looks(used)) {
+      expect(look.shape).not.toBe("star");
+      expect(look.color).not.toBe("blue");
+    }
+  });
+
+  it("gives as many bots in a row different looks as there are shapes and colors", () => {
+    const made: ReturnType<typeof newBotAppearance>[] = [];
+    for (let index = 0; index < 12; index += 1) made.push(newBotAppearance(made));
+    expect(new Set(made.map((look) => look.shape)).size).toBe(12);
+    expect(new Set(made.map((look) => look.color)).size).toBe(12);
   });
 });

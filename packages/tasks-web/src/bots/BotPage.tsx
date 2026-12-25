@@ -51,6 +51,7 @@ import {
 import { ProjectFavicon } from "../../../../apps/web/src/components/ProjectFavicon.tsx";
 import { WorkspacePageContainer } from "../../../../apps/web/src/components/WorkspacePageContainer.tsx";
 import {
+  scrollToSettingsTarget,
   SettingsRow,
   SettingsSection,
 } from "../../../../apps/web/src/components/settings/settingsLayout.tsx";
@@ -110,6 +111,7 @@ import { isBotArchived } from "@t3tools/tasks-client/bots/bots";
 import { useBotArchive } from "./botArchive.tsx";
 import { useAutosave } from "./botAutosave.ts";
 import {
+  BOT_MODEL_SECTION,
   botsChanged,
   errorCode,
   errorReason,
@@ -124,6 +126,7 @@ import {
   readNewBotSettings,
   useIsNewBotChat,
 } from "./newBot.ts";
+import { readNewBotStart } from "./newBotStart.ts";
 
 const NO_SERVER_PROVIDERS: ReadonlyArray<ServerProvider> = [];
 
@@ -243,7 +246,10 @@ function BotForm({
   const [chatSettings] = useState(() =>
     newBotId === undefined ? null : readNewBotSettings(environmentId, newBotId),
   );
-  const [name, setName] = useState(bot?.agent.name ?? source?.title ?? gt`New bot`);
+  const [start] = useState(() => (newBotId === undefined ? null : readNewBotStart(newBotId)));
+  const [name, setName] = useState(
+    bot?.agent.name ?? source?.title ?? (start ? m(start.name) : gt`New bot`),
+  );
   // A rename made elsewhere, such as in the chat or by an agent, shows here unless the field
   // holds typing not saved yet. Left stale, the next save of another field would undo it.
   const [savedName, setSavedName] = useState(bot?.agent.name);
@@ -252,10 +258,10 @@ function BotForm({
     if (name === savedName) setName(bot.agent.name);
   }
   const [appearance, setAppearance] = useState<BotAppearance>(
-    () => bot?.appearance ?? defaultBotAppearance(id),
+    () => bot?.appearance ?? start?.look ?? defaultBotAppearance(id),
   );
   const [instructions, setInstructions] = useState(
-    bot?.agent.config.instructions ?? DEFAULT_BOT_INSTRUCTIONS,
+    bot?.agent.config.instructions ?? start?.instructions ?? DEFAULT_BOT_INSTRUCTIONS,
   );
   const initialProject =
     bot?.projectId ?? source?.projectId ?? chatSettings?.projectId ?? projectOptions[0]?.id ?? null;
@@ -283,7 +289,7 @@ function BotForm({
       source?.modelSelection ??
       chatSettings?.modelSelection ??
       projectOptions.find((project) => project.id === initialProject)?.defaultModelSelection ??
-      undefined,
+      chatSettings?.defaultModelSelection,
   );
   const [memoryMode, setMemoryMode] = useState<BotMemoryMode>(bot?.memoryMode ?? "upcomputer");
   // A switch made elsewhere, such as by an agent, shows here; left stale, the next save undoes it.
@@ -410,6 +416,12 @@ function BotForm({
     // oxlint-disable-next-line react/exhaustive-effect-dependencies -- The key is the change that schedules a save.
   }, [autosave, choiceKey]);
   const saveNow = () => autosave.schedule(0);
+
+  const section = useLocation({ select: (location) => location.hash });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- scrolls once the page is on screen
+  useEffect(() => {
+    if (section === BOT_MODEL_SECTION) scrollToSettingsTarget(section);
+  }, [section]);
 
   const act = async (run: () => Promise<unknown>) => {
     setBusy(true);
@@ -595,7 +607,7 @@ function BotForm({
           </SettingsRow>
         </SettingsSection>
 
-        <SettingsSection title={gt`Model`} hideTitle>
+        <SettingsSection id={BOT_MODEL_SECTION} title={gt`Model`} hideTitle>
           <SettingsRow
             title={gt`Model`}
             control={

@@ -143,6 +143,8 @@ export interface ExperimentalWebThreadRowAccessoryProps extends ExperimentalWebT
 export interface ExperimentalWebEmptyChatProps extends ExperimentalWebThreadAccessoryProps {
   /** The host's "No messages yet". Render it for a chat that is not the feature's. */
   readonly fallback: ReactNode;
+  /** Sends the chat's first message as the person's own, as its composer would. Absent read-only. */
+  readonly onSend?: ((text: string) => void) | undefined;
 }
 
 /** A feature's unsent draft as its first message leaves the composer. */

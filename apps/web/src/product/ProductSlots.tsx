@@ -198,14 +198,15 @@ export function ProductChatHeaderAccessory(props: ExperimentalWebThreadAccessory
 /** What a chat shows before its first message: `children`, or a feature's own for its chats. */
 export function ProductEmptyChat(props: {
   readonly threadRef: ScopedThreadRef | null;
+  readonly onSend?: ((text: string) => void) | undefined;
   readonly children: ReactNode;
 }) {
-  const { threadRef } = props;
+  const { threadRef, onSend } = props;
   if (threadRef === null) return props.children;
   return WEB_PRODUCT.features.reduceRight<ReactNode>(
     (fallback, feature) =>
       feature.emptyChat
-        ? createElement(feature.emptyChat, { ...threadRef, fallback, key: feature.id })
+        ? createElement(feature.emptyChat, { ...threadRef, fallback, onSend, key: feature.id })
         : fallback,
     props.children,
   );
