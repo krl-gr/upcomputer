@@ -222,12 +222,14 @@ Reviewer, started by its own tag or status:
 - End with one task_update that hands the task to a person: To Verify, your trigger tag removed, and assigneeAgentRunId: null.`,
   automationCreation: `Create an automation only for genuinely recurring work. Use the user's timezone, make the generated task template self-contained, avoid duplicate open work when appropriate, and leave agent-created automations as drafts for human review.`,
   taskExecution: `Your agent's own instructions come first; where they differ from this, follow them.
-- Start from this prompt: it carries the task, its output, its recent events and whether your run already holds the task. Do not call task_get at the start; call it only right before changing the task, when another run may have changed it.
-- Keep the task status and output current, so a person can evaluate the result without reading the thread.
+- Work only on the assigned task. Start from this prompt: it carries the task, its output and its recent events as the run started, and says whether your run already holds the task. If it does not, claim it first. Do not call task_get at the start; call it only right before changing the task, when another run may have changed it.
+- Keep the task status and output current with concise findings as you work, also when you continue in this thread later, so a person can evaluate the result without reading the thread.
 - Run every command in the foreground and wait for it; start no background processes.
 - Record blockers with evidence. On quota, rate-limit or auth failures, stop and report them; do not retry.
+- To use the result of an agent you started with delegate_task, end your turn without the final task_update and without a task_agent_result block. Your run stays active, and you continue in it when that agent finishes.
 - If your instructions define a queue hand-off, do it before the final update.
-- Do everything else first, then make exactly one final task_update with assigneeAgentRunId: null. It ends the run. When the work is finished, give that update the status To Verify so a person checks it. When a person must decide something first, give it Needs You with the question at the top of the output. If you cannot continue, give it the status Blocked and the blocker in the output; the run then ends as blocked.`,
+- Do everything else first, then make exactly one final task_update with assigneeAgentRunId: null, as your last call. It ends the run. When the work is finished, give that update the status To Verify so a person checks it. When a person must decide something first, give it Needs You with the question at the top of the output. If you cannot continue, give it the status Blocked, with the blocker and what you need in the output; the run then ends as blocked.
+- If you end without that update, finish your last message with the task_agent_result block shown at the end of this prompt. Give it a status only if you did not set one.`,
 };
 
 export function defaultTaskPromptSettings(version: TaskWorkflowVersion): TaskPromptSettings {

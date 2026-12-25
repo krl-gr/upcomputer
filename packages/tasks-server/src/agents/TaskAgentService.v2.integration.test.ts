@@ -994,7 +994,7 @@ it.live("a started run holds its task and ends when its final update releases it
         `This run holds the task: the server set assigneeAgentRunId to "${run.id}"`,
       );
       assert.include(firstTurn.text, "Current output:\nReviewer: the README example is wrong.");
-      assert.notInclude(firstTurn.text, "Claim the task by setting");
+      assert.notInclude(firstTurn.text, "This run does not hold the task");
 
       const released = yield* callTaskTool(run.threadId, "task_update", {
         id: task.id,

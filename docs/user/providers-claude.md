@@ -49,6 +49,12 @@ Add a second Claude instance with **Add provider** in **Settings → Providers**
 - **Skills**: Loaded from `<CLAUDE_CONFIG_DIR>/skills`, the project's `.claude/skills` (config dir wins on name collisions), and enabled Claude plugins (e.g. `plugin:review`). Invoke via `$`. Send `disable-model-invocation` skills one per message.
 - **MCP OAuth**: When a Claude MCP server needs sign-in, open **Settings → Tools**, select **Sign in** next to the server, approve in your browser, and paste the final redirect URL into Up.computer (**Finish sign-in**). Connectors added on `claude.ai` authenticate there instead.
 
+## Publish to claude.ai
+
+Claude Code has its own artifact tool, which publishes pages to claude.ai. It is off in Up.computer, so Claude uses Up.computer's Artifacts instead, and each new chat starts with a smaller first request. It is also off in the Claude subagents and workers Up.computer starts.
+
+To use it, open **Settings → Providers**, select your Claude instance, and turn on **Publish to claude.ai**. This also brings back the Claude Code commands that need it, such as `/design`, `/slides`, and `/whiteboard`. Agents that another agent starts with `delegate_task` stay without the tool. If you turned artifacts off in Claude Code's own settings, they stay off.
+
 ## Claude in Chrome
 
 When the [Claude in Chrome extension](https://code.claude.com/docs/en/chrome) is installed in a common Chrome, Edge, Brave, or other Chromium browser profile on the machine that runs Claude, new Claude sessions start with Claude in Chrome on. Ask Claude to use your browser when a task needs your signed-in sites. Claude still uses Up.computer's own browser for normal preview work.
