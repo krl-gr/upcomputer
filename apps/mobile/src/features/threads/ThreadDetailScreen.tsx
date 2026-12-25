@@ -164,7 +164,7 @@ import type { StatusTone } from "../../components/StatusPill";
 import { getComposerDraftSnapshot, setFreshSessionPending } from "../../state/use-composer-drafts";
 import type { AttachPreviewFile } from "../../lib/mediaActionsSource";
 import type { ComposerMediaSource } from "../../lib/composerImages";
-import { usePublishChatQuotes } from "./chatQuotes";
+import { useFocusComposerWhenShown, usePublishChatQuotes } from "./chatQuotes";
 import { useInsertDraftQuote } from "./useInsertDraftQuote";
 import { RenderErrorBoundary, RenderFailureView } from "../../components/RenderErrorBoundary";
 import {
@@ -1733,6 +1733,9 @@ function ThreadDetailBody(
       ? { add: insertCitation, focus: () => composerEditorRef.current?.focus() }
       : null,
   );
+  useFocusComposerWhenShown(canCiteAssistantText ? props.composerDraftKey : null, () =>
+    composerEditorRef.current?.focus(),
+  );
 
   const handleUseArtifactTemplate = useStableCallback((template: CodexArtifactTemplate) => {
     const draftMessage =
@@ -2424,7 +2427,7 @@ function ThreadDetailBody(
         composerHeight={contentInsetEndAdjustment}
         keyboardOffset={composerKeyboardOffset}
         cardsHeight={composerPanelsHeight}
-        onQuoteTask={canCiteAssistantText ? insertCitation : undefined}
+        onQuoteTask={canCiteAssistantText ? handleCiteAssistantText : undefined}
       />
       {goalSheetOpen ? (
         <ThreadGoalSheet

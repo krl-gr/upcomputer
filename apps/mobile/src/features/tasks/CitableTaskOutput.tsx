@@ -7,12 +7,9 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { Task } from "@t3tools/tasks-contracts/v1";
 import { useGT, useMessages } from "gt-react-native";
 import { useState } from "react";
-import { ScrollView } from "react-native";
 
+import { QuotePlaceSheet } from "../../components/QuotePlaceSheet";
 import * as Dialog from "../../components/ui/Dialog";
-import { ListActionRow } from "../../components/ui/ListActionRow";
-import { ListSection } from "../../components/ui/ListSection";
-import { Sheet } from "../../components/ui/Sheet";
 import { collectMobileAssistantTextSelectors } from "../../lib/assistantCitationSelection";
 import { TaskMarkdown } from "./TaskMarkdown";
 
@@ -72,25 +69,7 @@ export function CitableTaskOutput(props: {
         onCiteText={onCite && citeText}
       />
       {places !== null && onCite ? (
-        <Sheet title={gt`Choose quote source`} onClose={() => setPlaces(null)}>
-          <ScrollView
-            contentInsetAdjustmentBehavior="automatic"
-            contentContainerStyle={{ padding: 20 }}
-          >
-            <ListSection
-              title={gt`This text appears more than once. Choose the passage you selected.`}
-            >
-              {places.found.map((place) => (
-                <ListActionRow
-                  key={place.selector.start}
-                  label={gt`Occurrence ${{ index: place.index + 1 }} of ${{ count: place.count }}`}
-                  description={`${place.selector.prefix}${place.selector.text}${place.selector.suffix}`}
-                  onPress={() => cite(place)}
-                />
-              ))}
-            </ListSection>
-          </ScrollView>
-        </Sheet>
+        <QuotePlaceSheet places={places.found} onPick={cite} onClose={() => setPlaces(null)} />
       ) : null}
     </>
   );

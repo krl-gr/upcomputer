@@ -58,7 +58,9 @@ export function Sheet(props: SheetProps) {
                 hideBottomBorder
                 {...(confirm
                   ? { confirm, onClose: close, closeAccessibilityLabel: gt`Cancel` }
-                  : { onBack: close })}
+                  : props.closeIcon
+                    ? { onClose: close }
+                    : { onBack: close })}
               />
             )}
             {/* Up.computer: drawn over the window, not under the page's floating bars. */}

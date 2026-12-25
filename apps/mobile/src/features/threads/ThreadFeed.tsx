@@ -21,9 +21,7 @@ import {
 import { resolveWorktreeSetupAnchorIndex } from "./worktree-setup-state";
 import { blankCodexQuestionFences } from "@t3tools/shared/codexQuestionBlocks";
 import { formatDuration } from "@t3tools/shared/orchestrationTimingCopy";
-import { Sheet } from "../../components/ui/Sheet";
-import { ListActionRow } from "../../components/ui/ListActionRow";
-import { ListSection } from "../../components/ui/ListSection";
+import { QuotePlaceSheet } from "../../components/QuotePlaceSheet";
 import { collectMobileAssistantTextSelectors } from "../../lib/assistantCitationSelection";
 import { Button } from "../../components/ui/Button";
 import * as Dialog from "../../components/ui/Dialog";
@@ -188,7 +186,6 @@ import {
 } from "react";
 import {
   Image,
-  ScrollView,
   Platform,
   type LayoutChangeEvent,
   type NativeScrollEvent,
@@ -1600,25 +1597,11 @@ const AssistantMarkdownContent = memo(function AssistantMarkdownContent(props: {
         }
       />
       {quoteChoices.length > 0 && props.onCiteAssistantText ? (
-        <Sheet title={gt`Choose quote source`} onClose={() => setQuoteSelection(null)}>
-          <ScrollView
-            contentInsetAdjustmentBehavior="automatic"
-            contentContainerStyle={{ padding: 20 }}
-          >
-            <ListSection
-              title={gt`This text appears more than once. Choose the passage you selected.`}
-            >
-              {quoteChoices.map((choice) => (
-                <ListActionRow
-                  key={choice.selector.start}
-                  label={gt`Occurrence ${{ index: choice.index + 1 }} of ${{ count: choice.count }}`}
-                  description={`${choice.selector.prefix}${choice.selector.text}${choice.selector.suffix}`}
-                  onPress={() => cite(choice)}
-                />
-              ))}
-            </ListSection>
-          </ScrollView>
-        </Sheet>
+        <QuotePlaceSheet
+          places={quoteChoices}
+          onPick={cite}
+          onClose={() => setQuoteSelection(null)}
+        />
       ) : null}
     </>
   );

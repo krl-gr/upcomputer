@@ -10,14 +10,26 @@ import { themeColorWithAlpha } from "../../../lib/mobileTheme";
 import { useBotChatRaisedStyle } from "./botChatSurface";
 import { useTaskDropState } from "./botChatTaskDrag";
 
+/** Drawn inside, so nothing moves. */
+const ring = (width: number, color: string): ViewStyle["boxShadow"] => [
+  { inset: true, offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: width, color },
+];
+
 /**
  * A row of 44pt controls in a 60pt pill: 8pt around it on iOS, 7dp and the 1dp edge of the
- * raised surface on Android.
+ * raised surface on Android. The ring a dragged task brings is there from the start on iOS, unseen:
+ * a clipped view that gets its first shadow moves its children to a new parent, and the message
+ * field would lose the keyboard as the task lifts.
  */
 const ROOMY_SURFACE: ViewStyle =
   Platform.OS === "android"
     ? { borderRadius: 30, paddingVertical: 7, paddingHorizontal: 7 }
-    : { borderRadius: 30, paddingVertical: 8, paddingHorizontal: 8 };
+    : {
+        borderRadius: 30,
+        paddingVertical: 8,
+        paddingHorizontal: 8,
+        boxShadow: ring(1, "transparent"),
+      };
 
 /**
  * A phone bot chat's composer floats over the messages: one tall pill, 40pt circles, larger
@@ -64,12 +76,9 @@ export function useRoomyBotComposer(
 
 /**
  * The composer while a task is dragged in the chat: a hairline ring marks where it can go, and
- * over it the desktop's drop state, a full ring and a tint. Drawn inside, so nothing moves.
+ * over it the desktop's drop state, a full ring and a tint.
  */
 function dropLook(drop: "ready" | "over", primary: string): ViewStyle {
-  const ring = (width: number, color: string): ViewStyle["boxShadow"] => [
-    { inset: true, offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: width, color },
-  ];
   return drop === "over"
     ? {
         backgroundColor: themeColorWithAlpha(primary, 0.12),

@@ -12,7 +12,7 @@ import { useOmittedThreadTitle } from "../../state/entities";
 import { createNewTaskDraft, waitForComposerDraftsLoaded } from "../../state/use-composer-drafts";
 import { useReturnToComposer } from "../artifacts/returnToComposer";
 import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
-import { useChatQuotes } from "../threads/chatQuotes";
+import { focusComposerWhenShown, useChatQuotes } from "../threads/chatQuotes";
 import { useOpenThread } from "../threads/thread-inspector-navigation";
 import { useInsertDraftQuote } from "../threads/useInsertDraftQuote";
 
@@ -55,6 +55,7 @@ export function useCiteTaskOutput(input: {
       const { projectId } = task;
       const draftId = createNewTaskDraft({ environmentId, projectId });
       if (!insertDraftQuote(draftId, citation)) return;
+      focusComposerWhenShown(draftId);
       navigation.dispatch(
         StackActions.push("Thread", {
           draft: { environmentId, projectId, draftId, title: projectTitle },
@@ -64,9 +65,13 @@ export function useCiteTaskOutput(input: {
     }
     const key = scopedThreadKey(target.threadRef);
     if (!(chat ? chat.add(citation) : insertDraftQuote(key, citation, { atEnd: true }))) return;
-    if (target.kind === "root") openThread(target.threadRef);
     // The panel has the chat's composer under it; a page of its own gives way to the chat.
-    else if (inPanel) chat?.focus();
+    if (target.kind !== "root" && inPanel) {
+      chat?.focus();
+      return;
+    }
+    focusComposerWhenShown(key);
+    if (target.kind === "root") openThread(target.threadRef);
     else returnToComposer(key);
   };
   return (citation) =>
