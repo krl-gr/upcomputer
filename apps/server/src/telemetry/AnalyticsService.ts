@@ -8,7 +8,7 @@ import {
   type UpcomputerBuildKind,
 } from "@t3tools/shared/upcomputerIdentity";
 import { isCiEnvironment, isDoNotTrackSet } from "@t3tools/shared/otelEnvironment";
-import type { ClientOs, TelemetryPreference } from "@t3tools/contracts";
+import type { ClientOs, ClientTelemetryEvent, TelemetryPreference } from "@t3tools/contracts";
 import * as Clock from "effect/Clock";
 import * as Config from "effect/Config";
 import * as ConfigProvider from "effect/ConfigProvider";
@@ -151,6 +151,7 @@ const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
 
 export type TelemetryMilestone =
   | "app.first_thread_created"
+  | "app.first_message_typed"
   | "app.first_message_sent"
   | "app.first_turn_completed"
   | "app.first_task_created"
@@ -745,5 +746,15 @@ export const make = Effect.gen(function* () {
     setInternalDevice,
   });
 });
+
+/** Records a client's UI event. First typing goes through its once-per-install marker. */
+export const recordClientEvent = (
+  analytics: Pick<AnalyticsService["Service"], "record" | "recordMilestone">,
+  { event, ...properties }: ClientTelemetryEvent,
+  originProps: Readonly<Record<string, unknown>>,
+): Effect.Effect<unknown> =>
+  event === "app.first_message_typed"
+    ? analytics.recordMilestone(event, originProps)
+    : analytics.record(event, { ...originProps, ...properties });
 
 export const layer = Layer.effect(AnalyticsService, make);

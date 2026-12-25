@@ -1,5 +1,6 @@
 import { useMessages, msg, plural, part } from "gt-react";
 import {
+  type ComposerSendFailureReason,
   type EnvironmentId,
   type ModelSelection,
   type RuntimeMode,
@@ -10,6 +11,7 @@ import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import { useNavigate } from "@tanstack/react-router";
 import { newMessageId } from "~/lib/utils";
+import { sendErrorReason } from "../../composerAnalytics";
 import { collapseExpandedComposerCursor } from "../../composer-logic";
 import {
   type ComposerThreadTarget,
@@ -64,7 +66,8 @@ interface MultipleModelSendInput {
 /**
  * Starts one background thread per selected model, each in its own worktree. Failed models
  * stay selected and the prompt comes back, either straight into this composer or, when the
- * user has moved on, through a "Restore prompt" toast.
+ * user has moved on, through a "Restore prompt" toast. Resolves to why nothing started, or
+ * null once at least one thread did.
  */
 export function useMultipleModelSend(input: MultipleModelSendInput) {
   const m = useMessages();
@@ -122,17 +125,19 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
     /** False once a newer send from this composer started. */
     readonly isCurrentSend: () => boolean;
     readonly draftChangedDuringPreparation: () => boolean;
-  }) => {
+  }): Promise<ComposerSendFailureReason | null> => {
     const { attachments: attachmentsSnapshot } = sendSnapshot;
     const failedSelections: ModelSelection[] = [];
     let clearedDraft = false;
     let releasedComposer = false;
     let canRestoreDraft = () => false;
     let startedCount = 0;
+    let failureReason: ComposerSendFailureReason = "attachment";
     // Anything thrown here (an attachment the server can no longer take)
     // fails every selection; the draft restore below still runs.
     const sendResult = await settlePromise(async () => {
       const attachments = await attachmentsPromise;
+      failureReason = "other";
       if (draftChangedDuringPreparation())
         throw new Error(
           m(msg("Draft changed while preparing this message. Review it and send again.")),
@@ -178,8 +183,8 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
             ]),
             model: target.selection.model,
             uncertainSubmissions: uncertainSubmissionsRef.current,
-            start: (targetThreadId) => {
-              return startThreadTurn({
+            start: async (targetThreadId) => {
+              const result = await startThreadTurn({
                 environmentId,
                 input: {
                   threadId: targetThreadId,
@@ -220,6 +225,8 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
                   createdAt: createdAt,
                 },
               });
+              if (result._tag === "Failure") failureReason = sendErrorReason(result.cause);
+              return result;
             },
             openThread: (threadId) =>
               void navigate({
@@ -327,5 +334,6 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
       sendInFlightRef.current = false;
       resetLocalDispatch();
     }
+    return startedCount > 0 ? null : failureReason;
   };
 }

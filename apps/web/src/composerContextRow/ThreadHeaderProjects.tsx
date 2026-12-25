@@ -175,6 +175,7 @@ export const ThreadHeaderProjects = memo(function ThreadHeaderProjects(props: {
                   }
                   aria-label={gt`Projects: ${{ projects: label }}`}
                   data-thread-header-projects=""
+                  data-track="projects.pick"
                 />
               }
             >
@@ -232,6 +233,7 @@ export const ThreadHeaderProjects = memo(function ThreadHeaderProjects(props: {
               ) : null}
               <button
                 type="button"
+                data-track="projects.add"
                 className="flex h-7 w-full items-center rounded-sm px-2 text-left text-muted-foreground text-sm hover:bg-accent hover:text-accent-foreground"
                 onClick={() => {
                   close();

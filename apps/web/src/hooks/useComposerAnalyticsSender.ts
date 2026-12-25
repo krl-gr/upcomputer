@@ -1,0 +1,21 @@
+import { useEffect } from "react";
+
+import { composerAnalytics } from "../composerAnalytics";
+import { useConnectedEnvironmentIds } from "../state/environments";
+import { serverEnvironment } from "../state/server";
+import { useAtomCommand } from "../state/use-atom-command";
+
+/** Sends what the composers report, now or once the environment it belongs to connects. */
+export function useComposerAnalyticsSender() {
+  const connectedEnvironmentIds = useConnectedEnvironmentIds();
+  const record = useAtomCommand(serverEnvironment.recordClientEvent, {
+    reportFailure: false,
+    reportDefect: false,
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hands the module-level reporter the live connections to send over
+  useEffect(() => {
+    composerAnalytics.connect(connectedEnvironmentIds, (environmentId, input) =>
+      record({ environmentId, input }),
+    );
+  }, [connectedEnvironmentIds, record]);
+}

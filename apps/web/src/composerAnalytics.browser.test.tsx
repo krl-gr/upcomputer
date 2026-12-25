@@ -1,0 +1,303 @@
+import { createMemoryHistory } from "@tanstack/react-router";
+import {
+  scopedThreadKey,
+  scopeProjectRef,
+  scopeThreadRef,
+} from "@t3tools/client-runtime/environment";
+import { EnvironmentRpcUnavailableError } from "@t3tools/client-runtime/rpc";
+import {
+  EnvironmentAuthorizationError,
+  missingWorkspaceMessage,
+  ORCHESTRATION_V2_WS_METHODS,
+  PROVIDER_SEND_TURN_MAX_INPUT_CHARS,
+  ThreadId,
+  TurnItemId,
+  type OrchestrationV2TurnItem,
+  WORKSPACE_MISSING_ERROR_CODE,
+  WS_METHODS,
+} from "@t3tools/contracts";
+import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
+import type * as Context from "effect/Context";
+import * as Effect from "effect/Effect";
+import * as Schema from "effect/Schema";
+import * as Stream from "effect/Stream";
+import { expect, it, vi } from "vite-plus/test";
+import { cdp, page, userEvent } from "vite-plus/test/browser";
+
+import { AppRoot } from "~/AppRoot";
+// Loaded here so its first transform stays out of a test's timeout.
+import "~/components/ChatView";
+import { composerAnalytics } from "~/composerAnalytics";
+import { draftFanoutSelectionsAtom } from "~/components/chat/chatViewSend";
+import { DraftId, useComposerDraftStore } from "~/composerDraftStore";
+import { __setClientSettingsForTests } from "~/hooks/useSettings";
+import { getRouter } from "~/router";
+import { appAtomRegistry } from "~/rpc/atomRegistry";
+import {
+  answerRpc,
+  CODEX_PROVIDER,
+  ENVIRONMENT_ID,
+  type FakeDriver,
+  installFakeEnvironment,
+  PROJECT_ID,
+  rejectPendingCommand,
+  threadWithHistory,
+} from "../test/fakeEnvironment";
+import { render } from "../test/render";
+
+// oxlint-disable-next-line t3code/no-mock-soup-in-tests -- the socket is the only fake layer; the app has no other seam for it
+vi.mock("../../../packages/client-runtime/src/connection/driver.ts", async (importOriginal) => {
+  const [actual, { fakeDriver }, Layer] = await Promise.all([
+    importOriginal<{ readonly ConnectionDriver: Context.Key<unknown, FakeDriver> }>(),
+    import("../test/fakeEnvironment"),
+    import("effect/Layer"),
+  ]);
+  return { ...actual, layer: Layer.succeed(actual.ConnectionDriver, fakeDriver) };
+});
+
+const insertText = (text: string) => cdp().send("Input.insertText", { text });
+const SECRET = "Fix login for Jane in acme";
+class Unexpected extends Schema.TaggedError<Unexpected>()("Unexpected", {
+  message: Schema.String,
+}) {}
+
+/** Every `name` event the app sends, exactly as it goes to the server. */
+function captureEvents(name: "app.first_message_typed" | "composer.send_failed") {
+  const events: unknown[] = [];
+  const answer = answerRpc(WS_METHODS.serverRecordClientEvent, (input: { event: string }) => {
+    if (input.event === name) events.push(input);
+    return Effect.succeed({});
+  });
+  return { events, [Symbol.dispose]: () => answer[Symbol.dispose]() };
+}
+
+const failed = (reason: string) => ({ event: "composer.send_failed", reason });
+
+async function openApp(path: string) {
+  __setClientSettingsForTests({
+    ...DEFAULT_CLIENT_SETTINGS,
+    onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
+  });
+  const router = getRouter(createMemoryHistory({ initialEntries: [path] }));
+  await router.load();
+  const app = await render(<AppRoot router={router} />, { router: false });
+  await expect.element(page.getByTestId("composer-editor")).toBeVisible();
+  return app;
+}
+
+/** An unsent chat whose saved draft already holds a message, open in the real app. */
+async function openDraft(name: string, prompt = SECRET) {
+  const draftId = DraftId.make(name);
+  const store = useComposerDraftStore.getState();
+  store.setProjectDraftThreadId(scopeProjectRef(ENVIRONMENT_ID, PROJECT_ID), draftId, {
+    threadId: ThreadId.make(`thread-${name}`),
+  });
+  store.setPrompt(draftId, prompt);
+  const app = await openApp(`/draft/${draftId}`);
+  if (prompt.length < 1_000) {
+    await expect.element(page.getByTestId("composer-editor")).toHaveTextContent(prompt);
+  }
+  return app;
+}
+
+async function pressSend() {
+  await userEvent.click(page.getByTestId("composer-editor"));
+  await userEvent.keyboard("{Enter}");
+}
+
+it("a restored draft, text the app inserts and a paste are not typing; a key press is, once", async () => {
+  using _environment = installFakeEnvironment([]);
+  using captured = captureEvents("app.first_message_typed");
+  using typed = vi.spyOn(composerAnalytics, "typed");
+  await using _app = await openDraft("typing");
+  const editor = page.getByTestId("composer-editor");
+
+  await userEvent.click(editor);
+  const clipboardData = new DataTransfer();
+  clipboardData.setData("text/plain", " pasted");
+  editor
+    .element()
+    .dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
+  await vi.waitFor(() => expect(editor.element().textContent).toContain("pasted"));
+  // Reported synchronously with the input event, so nothing is still on its way.
+  expect(typed).not.toHaveBeenCalled();
+
+  await insertText("a");
+  await vi.waitFor(() => expect(captured.events).toEqual([{ event: "app.first_message_typed" }]));
+  await userEvent.keyboard("bc");
+  await vi.waitFor(() => expect(editor.element().textContent).toContain("abc"));
+  expect(captured.events).toHaveLength(1);
+});
+
+it.for([
+  ["no_agent", { installed: false, status: "error" }],
+  ["signed_out", { auth: { status: "unauthenticated" }, status: "error" }],
+  ["agent_starting", { installed: false, status: "warning", auth: { status: "unknown" } }],
+] as const)("a press with no agent to send to reports %s", async ([reason, state]) => {
+  using _environment = installFakeEnvironment([], {
+    providers: [{ ...CODEX_PROVIDER, models: [], ...state }],
+  });
+  using captured = captureEvents("composer.send_failed");
+  await using _app = await openDraft(`agent-${reason}`);
+  await pressSend();
+  await vi.waitFor(() => expect(captured.events).toEqual([failed(reason)]));
+});
+
+it("a message over the length limit reports too_long, and an empty box nothing", async () => {
+  using _environment = installFakeEnvironment([]);
+  using captured = captureEvents("composer.send_failed");
+  await using _app = await openDraft("long", "a".repeat(PROVIDER_SEND_TURN_MAX_INPUT_CHARS + 1));
+  await pressSend();
+  await vi.waitFor(() => expect(captured.events).toEqual([failed("too_long")]));
+  useComposerDraftStore.getState().setPrompt(DraftId.make("long"), "");
+  await expect.element(page.getByTestId("composer-editor")).toHaveTextContent("");
+  await pressSend();
+  expect(captured.events).toHaveLength(1);
+});
+
+it("a draft with no chosen model or an unmet choice says which", async () => {
+  using _environment = installFakeEnvironment([], {
+    capabilities: { requiredWorktreeBootstrap: true },
+  });
+  using captured = captureEvents("composer.send_failed");
+  await using _app = await openDraft("choices");
+  const selections = draftFanoutSelectionsAtom(
+    scopedThreadKey(scopeThreadRef(ENVIRONMENT_ID, ThreadId.make("thread-choices"))),
+  );
+  appAtomRegistry.set(selections, []);
+  await pressSend();
+  await vi.waitFor(() => expect(captured.events).toEqual([failed("no_model")]));
+  appAtomRegistry.set(selections, [
+    { instanceId: CODEX_PROVIDER.instanceId, model: "gpt-5.4" },
+  ] as never);
+  await pressSend();
+  await vi.waitFor(() =>
+    expect(captured.events).toEqual([failed("no_model"), failed("needs_choice")]),
+  );
+});
+
+it("a refused message reports rejected, and a press while it is on its way still_sending", async () => {
+  const thread = threadWithHistory("refused", 1);
+  using _environment = installFakeEnvironment([thread], {
+    acceptCommands: true,
+    holdCommand: (command) => command.type === "message.dispatch",
+  });
+  using captured = captureEvents("composer.send_failed");
+  await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
+  await expect.element(page.getByText(`Answer 0 for ${thread.id}.`)).toBeVisible();
+  await userEvent.click(page.getByTestId("composer-editor"));
+  await insertText(SECRET);
+  await userEvent.keyboard("{Enter}");
+  await expect.element(page.getByText(SECRET).first()).toBeVisible();
+  await insertText("Another");
+  await userEvent.keyboard("{Enter}");
+  await vi.waitFor(() => expect(captured.events).toEqual([failed("still_sending")]));
+  await vi.waitFor(() => rejectPendingCommand(`No access to /home/jane/${SECRET}`));
+  await vi.waitFor(() =>
+    expect(captured.events).toEqual([failed("still_sending"), failed("rejected")]),
+  );
+});
+
+it.for([
+  [
+    "not_allowed",
+    Effect.fail(
+      new EnvironmentAuthorizationError({
+        message: SECRET,
+        requiredScope: "orchestration:operate",
+      }),
+    ),
+  ],
+  [
+    "not_connected",
+    Effect.fail(
+      new EnvironmentRpcUnavailableError({ environmentId: ENVIRONMENT_ID, message: SECRET }),
+    ),
+  ],
+  ["other", Effect.fail(new Unexpected({ message: SECRET }))],
+] as const)("a send that ends in another failure reports %s", async ([reason, end]) => {
+  using _environment = installFakeEnvironment([]);
+  using _launch = answerRpc(ORCHESTRATION_V2_WS_METHODS.launchThread, () => end);
+  using captured = captureEvents("composer.send_failed");
+  await using _app = await openDraft(`launch-${reason}`);
+  await pressSend();
+  await vi.waitFor(() => expect(captured.events).toEqual([failed(reason)]));
+});
+
+it("an attachment that cannot upload reports attachment", async () => {
+  using _environment = installFakeEnvironment([]);
+  using _upload = answerRpc(WS_METHODS.attachmentsCreateUploadUrl, () =>
+    Effect.fail(new Unexpected({ message: SECRET })),
+  );
+  using captured = captureEvents("composer.send_failed");
+  await using _app = await openDraft("attachment");
+  const clipboardData = new DataTransfer();
+  clipboardData.items.add(
+    new File([new Uint8Array([1, 2, 3])], "jane.txt", { type: "text/plain" }),
+  );
+  const editor = page.getByTestId("composer-editor");
+  await userEvent.click(editor);
+  editor
+    .element()
+    .dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }));
+  await expect.element(page.getByText("jane.txt").first()).toBeVisible();
+  await userEvent.keyboard("{Enter}");
+  await vi.waitFor(() => expect(captured.events).toEqual([failed("attachment")]));
+});
+
+it("a chat that is still loading reports not_ready", async () => {
+  const thread = threadWithHistory("loading", 1);
+  using _environment = installFakeEnvironment([thread]);
+  using _load = answerRpc(ORCHESTRATION_V2_WS_METHODS.subscribeThread, () => Stream.never);
+  using captured = captureEvents("composer.send_failed");
+  useComposerDraftStore.getState().setPrompt(scopeThreadRef(ENVIRONMENT_ID, thread.id), SECRET);
+  await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
+  await pressSend();
+  await vi.waitFor(() => expect(captured.events).toEqual([failed("not_ready")]));
+});
+
+it("a chat whose folder is gone reports workspace_missing", async () => {
+  const history = threadWithHistory("folder", 1);
+  const run = { ...history.runs[0]!, status: "failed" as const };
+  const thread = {
+    ...history,
+    runs: [run],
+    items: [
+      ...history.items,
+      {
+        ...history.items[1]!,
+        id: TurnItemId.make("folder-error"),
+        ordinal: 2,
+        nodeId: run.rootNodeId,
+        type: "error" as const,
+        status: "failed" as const,
+        failure: {
+          class: "provider_error" as const,
+          message: missingWorkspaceMessage("/workspace/render"),
+          code: WORKSPACE_MISSING_ERROR_CODE,
+          retryable: true,
+        },
+      } as OrchestrationV2TurnItem,
+    ],
+  };
+  using _environment = installFakeEnvironment([thread]);
+  using captured = captureEvents("composer.send_failed");
+  await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
+  await expect.element(page.getByText(`Answer 0 for ${thread.id}.`)).toBeVisible();
+  await userEvent.click(page.getByTestId("composer-editor"));
+  await insertText(SECRET);
+  await userEvent.keyboard("{Enter}");
+  await vi.waitFor(() => expect(captured.events).toEqual([failed("workspace_missing")]));
+});
+
+it("names every control on the empty chat", async () => {
+  using _environment = installFakeEnvironment([]);
+  await using _app = await openDraft("names", "");
+  await expect.element(page.getByText("render", { exact: true }).first()).toBeVisible();
+  const composer = document.querySelector("[data-chat-composer-overlay]")!;
+  const names = [...composer.querySelectorAll("button, a[href], [role=button]")].map((control) =>
+    control.getAttribute("data-track"),
+  );
+  expect(names).toEqual(expect.arrayContaining(["composer.attach", "composer.send"]));
+  expect(names.filter((name) => name === null)).toEqual([]);
+});

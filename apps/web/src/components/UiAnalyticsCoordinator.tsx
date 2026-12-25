@@ -3,6 +3,7 @@ import { useLocation } from "@tanstack/react-router";
 import { useEffect, useEffectEvent, useRef } from "react";
 
 import { useAppErrorTelemetrySender } from "../hooks/useAppErrorTelemetrySender";
+import { useComposerAnalyticsSender } from "../hooks/useComposerAnalyticsSender";
 import { useRecordClientEvent } from "../hooks/useRecordClientEvent";
 import { useConnectedEnvironmentIds, usePrimaryEnvironmentId } from "../state/environments";
 import {
@@ -30,6 +31,7 @@ export function UiAnalyticsCoordinator() {
   const recordClientEvent = useRecordClientEvent();
   const lastSentView = useRef<AppView | null>(null);
   useAppErrorTelemetrySender();
+  useComposerAnalyticsSender();
 
   useEffect(() => {
     if (!connected) {

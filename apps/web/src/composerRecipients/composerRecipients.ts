@@ -1,5 +1,6 @@
 import type { NavigateOptions } from "@tanstack/react-router";
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { ComposerSendFailureReason, EnvironmentId, ThreadId } from "@t3tools/contracts";
+import * as Cause from "effect/Cause";
 import { getMessages, type M, msg, useGT, useMessages } from "gt-react";
 import { BotIcon } from "lucide-react";
 import { createElement, useSyncExternalStore } from "react";
@@ -10,6 +11,7 @@ import type { ComposerCommandItem } from "../components/chat/ComposerCommandMenu
 import { errorToastDescription } from "../components/errors/ErrorDetails";
 import { toastManager } from "../components/ui/toast";
 import { stackedThreadToast } from "../components/ui/toastHelpers";
+import { sendErrorReason } from "../composerAnalytics";
 import { type ComposerThreadTarget, useComposerDraftStore } from "../composerDraftStore";
 import { filterTerminalContextsWithText } from "../lib/terminalContext";
 import { WEB_PRODUCT } from "../product/productEntry";
@@ -201,6 +203,7 @@ async function sendComposerRecipientMessage(input: {
   readonly sendContext: ReturnType<ChatComposerHandle["getSendContext"]>;
   readonly draftTarget: ComposerThreadTarget;
   readonly navigate: (options: NavigateOptions) => Promise<void>;
+  readonly onRefused: (reason: ComposerSendFailureReason) => void;
 }): Promise<boolean> {
   // The guard below runs after this await, and nothing awaits again before it claims the key.
   const m = await getMessages();
@@ -212,6 +215,7 @@ async function sendComposerRecipientMessage(input: {
         description: m(msg("Wait a moment for the earlier mention to finish sending.")),
       }),
     );
+    input.onRefused("still_sending");
     return false;
   }
   if ("recipients" in input.message) {
@@ -223,6 +227,7 @@ async function sendComposerRecipientMessage(input: {
         description: m(msg`This message mentions ${{ names }}. Send each its own message.`),
       }),
     );
+    input.onRefused("needs_choice");
     return false;
   }
   const { recipient, text } = input.message;
@@ -235,6 +240,7 @@ async function sendComposerRecipientMessage(input: {
         description: m(msg("Remove the attachments and context, then send it again.")),
       }),
     );
+    input.onRefused("attachment");
     return false;
   }
   if (text === "") {
@@ -258,6 +264,7 @@ async function sendComposerRecipientMessage(input: {
         description: errorToastDescription(error),
       }),
     );
+    input.onRefused(sendErrorReason(Cause.fail(error)));
     return false;
   } finally {
     sendingThreads.delete(input.sendKey);
@@ -295,6 +302,7 @@ export async function trySendComposerRecipient(input: {
   readonly composerRef: { readonly current: ChatComposerHandle | null };
   readonly setPrompt: (target: ComposerThreadTarget, prompt: string) => void;
   readonly navigate: (options: NavigateOptions) => Promise<void>;
+  readonly onRefused: (reason: ComposerSendFailureReason) => void;
 }): Promise<boolean> {
   if (!input.sendContext || input.blocked) return false;
   const message = parseComposerRecipientMessage(
@@ -308,6 +316,7 @@ export async function trySendComposerRecipient(input: {
     sendContext: input.sendContext,
     draftTarget: input.draftTarget,
     navigate: input.navigate,
+    onRefused: input.onRefused,
   });
   if (
     sent &&

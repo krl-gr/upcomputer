@@ -553,6 +553,75 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
     }),
   );
 
+  it.effect("records first typing once per install, across windows and restarts", () =>
+    Effect.gen(function* () {
+      const fileSystem = yield* FileSystem.FileSystem;
+      const baseDir = yield* fileSystem.makeTempDirectoryScoped({
+        prefix: "t3-telemetry-first-typed-",
+      });
+      const events: Array<DesktopEvent> = [];
+      const typed = (
+        analytics: AnalyticsService.AnalyticsService["Service"],
+        originProps: { readonly surface: string },
+      ) =>
+        AnalyticsService.recordClientEvent(
+          analytics,
+          { event: "app.first_message_typed" },
+          originProps,
+        );
+      const typedInTwoWindows = (analytics: AnalyticsService.AnalyticsService["Service"]) =>
+        Effect.all(
+          [typed(analytics, { surface: "desktop" }), typed(analytics, { surface: "web" })],
+          { concurrency: "unbounded", discard: true },
+        );
+
+      yield* runDesktopServer(baseDir, events, typedInTwoWindows);
+      yield* runDesktopServer(baseDir, events, typedInTwoWindows);
+
+      assert.lengthOf(
+        events.filter((event) => event.event === "app.first_message_typed"),
+        1,
+      );
+    }),
+  );
+
+  it.effect(
+    "sends no typing or failed send while opted out, and keeps first typing for later",
+    () =>
+      Effect.gen(function* () {
+        const fileSystem = yield* FileSystem.FileSystem;
+        const baseDir = yield* fileSystem.makeTempDirectoryScoped({
+          prefix: "t3-telemetry-typed-opt-out-",
+        });
+        const events: Array<DesktopEvent> = [];
+        const report = (analytics: AnalyticsService.AnalyticsService["Service"]) =>
+          Effect.forEach(
+            [
+              { event: "app.first_message_typed" },
+              { event: "composer.send_failed", reason: "no_agent" },
+            ] as const,
+            (event) => AnalyticsService.recordClientEvent(analytics, event, {}),
+            { discard: true },
+          );
+        const names = () =>
+          events.map((event) => event.event).filter((name) => /typed|send_failed/.test(name));
+
+        yield* runDesktopServer(baseDir, events, (analytics) =>
+          analytics.setUserEnabled(false).pipe(
+            Effect.orDie,
+            Effect.andThen(() => report(analytics)),
+          ),
+        );
+        assert.deepEqual(names(), []);
+
+        yield* runDesktopServer(baseDir, events, (analytics) =>
+          analytics.setUserEnabled(true).pipe(Effect.orDie, Effect.asVoid),
+        );
+        yield* runDesktopServer(baseDir, events, report);
+        assert.deepEqual(names(), ["app.first_message_typed", "composer.send_failed"]);
+      }),
+  );
+
   it.effect("tells an app launch from a backend restart and tags the desktop build", () =>
     Effect.gen(function* () {
       const fileSystem = yield* FileSystem.FileSystem;
