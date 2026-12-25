@@ -2021,10 +2021,11 @@ export const AppView = Schema.Literals([
   "usage",
   "projects",
   "pull_requests",
-  "onboarding",
-  // Phone screens desktop shows inside another view.
   "issues",
   "workflows",
+  "artifacts",
+  "onboarding",
+  // Phone screens desktop shows inside another view.
   "notifications",
   "more",
   "connections",
