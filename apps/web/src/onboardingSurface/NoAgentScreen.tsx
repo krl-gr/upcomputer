@@ -42,6 +42,7 @@ export function NoAgentScreen({
   onSetUpAnotherWay,
   onSetUpMyself,
   onCopyPrompt,
+  notice,
 }: {
   readonly view: NoAgentScreenView;
   readonly place: NoAgentScreenPlace;
@@ -54,6 +55,8 @@ export function NoAgentScreen({
   readonly onSetUpAnotherWay: () => void;
   readonly onSetUpMyself: () => void;
   readonly onCopyPrompt: () => void;
+  /** Sits quietly at the bottom of the window in every state. */
+  readonly notice?: ReactNode;
 }) {
   const m = useMessages();
   const offer = view.kind === "offer";
@@ -110,6 +113,7 @@ export function NoAgentScreen({
           )}
         </section>
       </div>
+      {notice}
     </main>
   );
 }

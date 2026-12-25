@@ -5,6 +5,7 @@ import { MessageSquareDashedIcon, PlusIcon } from "lucide-react";
 import { openCommandPalette } from "../commandPaletteBus";
 import { isElectron } from "../env";
 import { useScratchProject } from "../hooks/useScratchProject";
+import { FirstRunTelemetryNotice } from "../onboardingSurface/TelemetryNotice";
 import { usePrimaryEnvironmentId } from "../state/environments";
 import { Button } from "./ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "./ui/empty";
@@ -57,6 +58,12 @@ export function NoProjectsHero() {
             </EmptyHeader>
           </div>
         </Empty>
+        {primaryEnvironmentId === null ? null : (
+          <FirstRunTelemetryNotice
+            environmentId={primaryEnvironmentId}
+            className="px-6 pb-4 text-center"
+          />
+        )}
       </div>
     </SidebarInset>
   );
