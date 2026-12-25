@@ -9,7 +9,7 @@ import { AppText as Text } from "../../components/ui/AppText";
 import { Menu } from "../../components/ui/Menu";
 import { copyTextWithHaptic } from "../../lib/copyTextWithHaptic";
 import { cn } from "../../lib/cn";
-import { TaskRowGrabContext, useIsTaskLifted } from "../bots/chat/botChatTaskDrag";
+import { TaskRowGrabContext, useIsItemLifted } from "../bots/chat/botChatTaskDrag";
 import { useSelectedRowColor } from "../home/sidebar/sidebarSurface";
 import { selectedThreadRowColors } from "../threads/thread-list-row-appearance";
 import { TaskProjectBadge } from "./TaskProjectBadge";
@@ -51,7 +51,7 @@ export const TaskListRow = memo(function TaskListRow(props: {
   const [pressed, setPressed] = useState(false);
   // In a bot chat's panel, holding a row and moving on drags its task to the composer.
   const grab = use(TaskRowGrabContext);
-  const lifted = useIsTaskLifted(task.id);
+  const lifted = useIsItemLifted(task.id);
   const selectedRowColor = useSelectedRowColor();
   const selectedColor = props.selected ? selectedRowColor : undefined;
   // Beside the row's button, not in it: a menu nested in the row's button never gets the tap.

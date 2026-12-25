@@ -6347,6 +6347,8 @@
   "b502327429c3d723": "Approval feedback",
   "95954cda3130bded": "Send approval feedback without attachments or added context.",
   "3dc87739c7bec663": "Could not edit message",
+  "310b9f04f3616a70": "Message is too long",
+  "746aa0c43ced6a9a": ["Shorten the draft, then add ", ["title"], " again."],
   "2d70e3b344c65591": "The conversation couldn't be displayed",
   "3931dd33281646aa": "Starting the task…",
   "1e4799a24780496c": "Copy prompt link",

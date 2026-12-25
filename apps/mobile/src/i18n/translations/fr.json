@@ -6832,6 +6832,8 @@
   "b502327429c3d723": "Retour sur l’approbation",
   "95954cda3130bded": "Envoyez votre réponse à l’approbation sans pièces jointes ni contexte ajouté.",
   "3dc87739c7bec663": "Impossible de modifier le message",
+  "310b9f04f3616a70": "Le message est trop long",
+  "746aa0c43ced6a9a": ["Raccourcissez le brouillon, puis ajoutez de nouveau ", ["title"], "."],
   "2d70e3b344c65591": "La conversation n’a pas pu être affichée",
   "3931dd33281646aa": "Démarrage de la tâche…",
   "1e4799a24780496c": "Copier le lien du prompt",

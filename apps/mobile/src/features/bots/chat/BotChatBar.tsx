@@ -1,4 +1,3 @@
-import type { AssistantCitation } from "@t3tools/contracts/assistantCitations";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Haptics from "expo-haptics";
 import { useGT } from "gt-react-native";
@@ -26,7 +25,6 @@ import Animated, {
   useSharedValue,
   type SharedValue,
 } from "react-native-reanimated";
-import { taskTitleCitation } from "@t3tools/shared/taskTitleCitation";
 
 import { useComposerBottomInset } from "../../../components/ComposerSurface";
 import { AppText as Text } from "../../../components/ui/AppText";
@@ -55,7 +53,8 @@ import {
 import { BotChatLiftedTab } from "./BotChatLiftedTab";
 import { ICON_TAB_WIDTH, LAST_GAP, revealTab, ROW_EDGE } from "./botChatTabDrag";
 import { BotChatTaskDragLayer } from "./BotChatTaskDragLayer";
-import { setTaskTabOver, useIsTaskLifted } from "./botChatTaskDrag";
+import { setTaskTabOver, useIsItemLifted } from "./botChatTaskDrag";
+import { draggedItemId, type DraggedItem } from "./draggedItem";
 import type { BotChatMenuRow } from "./botChatPanelContext";
 import { useBotChatRaisedStyle, useBotChatSurface } from "./botChatSurface";
 import { ChromeCapsule } from "./ChromeCapsule";
@@ -68,7 +67,7 @@ const ADD_TAB = "add";
 /**
  * A bot chat's tabs on the phone, in one row under the composer, which the keyboard covers. A
  * long press opens a tab's menu; moving on from it drags the tab instead: along the row to another
- * place, onto the composer, which quotes a task's tab, or above it, where letting go closes the tab.
+ * place, onto the composer, which takes a task's or an artifact's tab, or above it, where letting go closes the tab.
  */
 export function BotChatBar(props: {
   readonly environmentId: EnvironmentId;
@@ -79,8 +78,8 @@ export function BotChatBar(props: {
   readonly cardsHeight: SharedValue<number>;
   /** How much of that height slides under the keyboard. */
   readonly keyboardOffset: number;
-  /** Quotes a dropped task in the message; absent while the composer takes no quotes. */
-  readonly onQuoteTask: ((citation: AssistantCitation) => void) | undefined;
+  /** Adds a dropped task or artifact to the message; absent while the composer takes no quotes. */
+  readonly onAddItem: ((item: DraggedItem) => void) | undefined;
 }) {
   const chrome = useBotChatChrome(props.environmentId, props.threadId);
   if (chrome === null) return null;
@@ -91,11 +90,11 @@ export function BotChatBar(props: {
         composerHeight={props.composerHeight}
         cardsHeight={props.cardsHeight}
         keyboardOffset={props.keyboardOffset}
-        onQuoteTask={props.onQuoteTask}
+        onAddItem={props.onAddItem}
       />
       <BotChatTaskDragLayer
         threadKey={chrome.threadKey}
-        onQuote={props.onQuoteTask}
+        onAdd={props.onAddItem}
         composerHeight={props.composerHeight}
         cardsHeight={props.cardsHeight}
         keyboardOffset={props.keyboardOffset}
@@ -109,9 +108,9 @@ function Bar(props: {
   readonly composerHeight: SharedValue<number>;
   readonly cardsHeight: SharedValue<number>;
   readonly keyboardOffset: number;
-  readonly onQuoteTask: ((citation: AssistantCitation) => void) | undefined;
+  readonly onAddItem: ((item: DraggedItem) => void) | undefined;
 }) {
-  const { threadKey, onQuoteTask } = props;
+  const { threadKey, onAddItem } = props;
   const gt = useGT();
   const bottomInset = useComposerBottomInset();
   const goBack = useWorkspaceBackNavigation();
@@ -156,7 +155,7 @@ function Bar(props: {
   // The tab under a long press, whose copy waits over the row, and whether the finger moved on.
   const [held, setHeld] = useState<{ readonly id: string; readonly dragged: boolean } | null>(null);
   const tabs = model?.tabs ?? [];
-  const taskOf = (id: string) => tabs.find((tab) => tab.id === id)?.task;
+  const itemOf = (id: string) => tabs.find((tab) => tab.id === id)?.item;
   // The order the row is to take before it draws a tab let go in a new place by itself.
   const landing = useRef<string | null>(null);
   const order = tabs.map((tab) => tab.id).join("\n");
@@ -166,16 +165,15 @@ function Bar(props: {
       setHeld({ id, dragged: true });
     },
     onZone: (id, zone) => {
-      const quotes = zone === "composer" && onQuoteTask !== undefined && taskOf(id) !== undefined;
+      const quotes = zone === "composer" && onAddItem !== undefined && itemOf(id) !== undefined;
       setTaskTabOver(quotes ? threadKey : null);
       if (quotes || zone === "above") void Haptics.selectionAsync();
     },
     onLetGo: (id, how) => {
       setTaskTabOver(null);
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      const task = taskOf(id);
-      const citation = how === "quoted" && task ? taskTitleCitation(task) : null;
-      if (citation) onQuoteTask?.(citation);
+      const item = itemOf(id);
+      if (how === "quoted" && item) onAddItem?.(item);
       if (how === "closed") model?.onClose(id);
     },
     onLanded: (id, index) => {
@@ -255,8 +253,8 @@ function Bar(props: {
           tabs={tabs.map((tab) => ({
             id: tab.id,
             label: tab.title,
-            taskId: tab.task?.taskId,
-            quotable: tab.task !== undefined && onQuoteTask !== undefined,
+            itemId: tab.item && draggedItemId(tab.item),
+            quotable: tab.item !== undefined && onAddItem !== undefined,
             meter: tab.meter,
             node: (
               <TabButton
@@ -327,8 +325,8 @@ interface RowTab {
   readonly id: string;
   readonly label: string;
   readonly node: ReactNode;
-  readonly taskId: string | undefined;
-  /** A task's own tab, which the composer takes. */
+  readonly itemId: string | undefined;
+  /** A task's or an artifact's own tab, which the composer takes. */
   readonly quotable: boolean;
   /** The Limits tab, whose meter a screen reader hears as each subscription's shares. */
   readonly meter: "limits" | undefined;
@@ -452,7 +450,7 @@ function DraggableTab(props: {
   const { tab, drag } = props;
   const { id } = tab;
   const { current, hold, move, release, remove } = drag;
-  const quoting = useIsTaskLifted(tab.taskId ?? "");
+  const quoting = useIsItemLifted(tab.itemId);
   const meterSummary = useLimitsMeterSummary(tab.meter === "limits");
   const pressed = useSharedValue(false);
   const onTap = useEffectEvent(() => tab.onPress());

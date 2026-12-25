@@ -35,6 +35,7 @@ import {
   type ComposerInlineToken,
 } from "@t3tools/shared/composerInlineTokens";
 import { markdownMathRanges } from "@t3tools/shared/markdownMath";
+import { collectArtifactLinks } from "@t3tools/tasks-contracts/v1";
 import { citationChipLabel } from "./citationChipLabel";
 
 export { reidentifyComposerContext } from "@t3tools/shared/composerContextReferences";
@@ -165,6 +166,10 @@ export function collectComposerModelTokens(
   );
 }
 
+/** A chip whose text is all there is to it: it names itself, and needs no context record. */
+export const isSelfContainedToken = (type: string) =>
+  type === "citation" || type === "secret" || type === "artifact";
+
 export function composerContextEditorTokens(
   text: string,
   tokens: readonly ComposerInlineToken[],
@@ -174,7 +179,8 @@ export function composerContextEditorTokens(
   const references = collectComposerContextReferences(text);
   const citations = collectAssistantCitations(text);
   const secrets = pastedSecretReferenceFiles(text);
-  const links = [...references, ...citations, ...secrets];
+  const artifacts = collectArtifactLinks(text);
+  const links = [...references, ...citations, ...secrets, ...artifacts];
   const inlineTokens = excludeOverlappingRanges(
     // `$HOME` and other `$name` text that is not one of the provider's skills stays prose.
     tokens.filter((token) => token.type !== "skill" || knownSkills.has(token.value)),
@@ -197,6 +203,11 @@ export function composerContextEditorTokens(
     ...citations.map((ref) => ({
       type: "citation" as const,
       value: citationChipLabel(ref.citation),
+      ...ref,
+    })),
+    ...artifacts.map((ref) => ({
+      type: "artifact" as const,
+      value: ref.title,
       ...ref,
     })),
     ...secrets.map((ref) => ({

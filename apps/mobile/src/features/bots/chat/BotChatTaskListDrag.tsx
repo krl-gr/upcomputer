@@ -11,10 +11,10 @@ import {
   liftTask,
   taskDragPoint,
   TaskRowGrabContext,
-  type DraggedTask,
 } from "./botChatTaskDrag";
+import type { DraggedItem } from "./draggedItem";
 
-/** How long a finger rests on a row before moving on lifts the task rather than scrolls. */
+/** How long a finger rests on a row before moving on lifts it rather than scrolls. */
 const HOLD_MS = 220;
 const LIFT_SLOP = 6;
 const SCROLL_SLOP = 10;
@@ -24,7 +24,7 @@ const SCROLLING_MS = 100;
 type ListOf = (scrollEnabled: boolean, onScroll?: () => void) => ReactNode;
 
 /**
- * In a phone bot chat's panel, the Tasks list whose rows can be dragged to the composer: hold a
+ * In a phone bot chat's panel, the Tasks or Artifacts list whose rows can be dragged to the composer: hold a
  * row, then move. One gesture for the whole list, so the rows stay as light as elsewhere.
  * With a screen reader on no row lifts: a finger drifting in its double-tap and hold would
  * otherwise close the row's menu.
@@ -41,7 +41,7 @@ export function BotChatTaskListDrag(props: { readonly children: ListOf }) {
 function DragArea(props: { readonly threadKey: string; readonly children: ListOf }) {
   const { threadKey } = props;
   const screenReader = useScreenReaderEnabled();
-  const touched = useRef<DraggedTask | null>(null);
+  const touched = useRef<DraggedItem | null>(null);
   const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   // The list stops scrolling once a row is held: a quick move would otherwise scroll it too,
   // and the scroll takes the finger away from the drag.
@@ -103,10 +103,10 @@ function DragArea(props: { readonly threadKey: string; readonly children: ListOf
   const [onScroll] = useState(() => () => {
     scrolledAt.current = Date.now();
   });
-  const [grab] = useState(() => (task: DraggedTask) => {
+  const [grab] = useState(() => (item: DraggedItem) => {
     clearTimeout(holdTimer.current);
     if (Date.now() - scrolledAt.current < SCROLLING_MS) return;
-    touched.current = task;
+    touched.current = item;
     holdTimer.current = setTimeout(() => {
       if (!following.get()) return;
       held.set(true);

@@ -18,11 +18,14 @@ import { RefreshControl } from "../../components/ui/RefreshControl";
 import { useContentBottomInset, useContentTopInset } from "../../components/ui/useBarInset";
 import { UpIcon } from "../../components/up-icons/UpIcon";
 import { useNowMinuteMs } from "../../lib/clock";
+import { cn } from "../../lib/cn";
 import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { useProjects } from "../../state/entities";
 import { useWorkspaceState } from "../../state/workspace";
 import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
+import { TaskRowGrabContext, useIsItemLifted } from "../bots/chat/botChatTaskDrag";
+import { BotChatTaskListDrag } from "../bots/chat/BotChatTaskListDrag";
 import { tasksEnvironments } from "../tasks/taskListState";
 import { TaskTagChip } from "../tasks/TaskTagChip";
 import { artifactStore, useArtifacts, useChatArtifacts } from "./artifactData";
@@ -107,76 +110,99 @@ export function ArtifactsView(props: {
         }}
         menus={[menu]}
       />
-      <LegendList
-        // Another look or another filter starts the list from its top.
-        key={JSON.stringify([view, filters, projectKey])}
-        data={artifacts}
-        keyExtractor={(artifact) => `${artifact.environmentId}:${artifact.id}`}
-        estimatedItemSize={view === "grid" ? 330 : 72}
-        // A card that scrolls near loads its picture; a recycled one would show the last card's.
-        recycleItems={false}
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        alwaysBounceVertical
-        showsVerticalScrollIndicator={!android}
-        renderScrollComponent={android ? undefined : NativeScrollView}
-        contentInsetAdjustmentBehavior={insets ? "never" : "automatic"}
-        contentInset={android ? undefined : insets}
-        scrollIndicatorInsets={insets}
-        automaticallyAdjustsScrollIndicatorInsets={insets === undefined}
-        refreshControl={
-          <RefreshControl
-            refreshing={false}
-            onRefresh={retry}
-            progressViewOffset={android ? insets?.top : undefined}
-          />
-        }
-        contentContainerStyle={{
-          paddingTop: 8 + (android ? (insets?.top ?? 0) : 0),
-          paddingBottom: 24 + (android ? (insets?.bottom ?? 0) : 0),
-        }}
-        renderItem={({ item }) =>
-          view === "grid" ? (
-            <ArtifactCard artifact={item} onOpen={open} />
-          ) : (
-            <ArtifactRow
-              artifact={item}
-              project={
-                projectKey === null
-                  ? projectOf.get(
-                      artifactProjectKey({
-                        environmentId: item.environmentId,
-                        id: item.projectId,
-                      }),
-                    )?.title
-                  : undefined
-              }
-              onOpen={open}
-            />
-          )
-        }
-        ListEmptyComponent={
-          <ArtifactsEmpty
-            state={
-              environments.length === 0
-                ? "no-computer"
-                : reachable.length === 0
-                  ? "offline"
-                  : all.unsupported
-                    ? "unsupported"
-                    : artifactListStatus(all, artifacts)
+      <BotChatTaskListDrag>
+        {(scrollEnabled, onScroll) => (
+          <LegendList
+            scrollEnabled={scrollEnabled}
+            onScroll={onScroll}
+            // Another look or another filter starts the list from its top.
+            key={JSON.stringify([view, filters, projectKey])}
+            data={artifacts}
+            keyExtractor={(artifact) => `${artifact.environmentId}:${artifact.id}`}
+            estimatedItemSize={view === "grid" ? 330 : 72}
+            // A card that scrolls near loads its picture; a recycled one would show the last card's.
+            recycleItems={false}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            alwaysBounceVertical
+            showsVerticalScrollIndicator={!android}
+            renderScrollComponent={android ? undefined : NativeScrollView}
+            contentInsetAdjustmentBehavior={insets ? "never" : "automatic"}
+            contentInset={android ? undefined : insets}
+            scrollIndicatorInsets={insets}
+            automaticallyAdjustsScrollIndicatorInsets={insets === undefined}
+            refreshControl={
+              <RefreshControl
+                refreshing={false}
+                onRefresh={retry}
+                progressViewOffset={android ? insets?.top : undefined}
+              />
             }
-            onRetry={retry}
+            contentContainerStyle={{
+              paddingTop: 8 + (android ? (insets?.top ?? 0) : 0),
+              paddingBottom: 24 + (android ? (insets?.bottom ?? 0) : 0),
+            }}
+            renderItem={({ item }) =>
+              view === "grid" ? (
+                <ArtifactCard artifact={item} chat={chat} onOpen={open} />
+              ) : (
+                <ArtifactRow
+                  artifact={item}
+                  chat={chat}
+                  project={
+                    projectKey === null
+                      ? projectOf.get(
+                          artifactProjectKey({
+                            environmentId: item.environmentId,
+                            id: item.projectId,
+                          }),
+                        )?.title
+                      : undefined
+                  }
+                  onOpen={open}
+                />
+              )
+            }
+            ListEmptyComponent={
+              <ArtifactsEmpty
+                state={
+                  environments.length === 0
+                    ? "no-computer"
+                    : reachable.length === 0
+                      ? "offline"
+                      : all.unsupported
+                        ? "unsupported"
+                        : artifactListStatus(all, artifacts)
+                }
+                onRetry={retry}
+              />
+            }
           />
-        }
-      />
+        )}
+      </BotChatTaskListDrag>
     </View>
   );
 }
 
 interface ArtifactItemProps {
   readonly artifact: ScopedArtifact;
+  readonly chat: ArtifactChat;
   readonly onOpen: (artifact: ScopedArtifact) => void;
+}
+
+/**
+ * In a bot chat's panel, holding an item and moving on drags its artifact to the composer. Not one
+ * from another computer: the link in the message names none, so the chat's bot could not read it.
+ */
+function useItemDrag(artifact: ScopedArtifact, chat: ArtifactChat) {
+  const grab = use(TaskRowGrabContext);
+  const lifted = useIsItemLifted(artifact.id);
+  const { id, title, kind } = artifact;
+  const onTouchStart =
+    grab && artifact.environmentId === chat.environmentId
+      ? () => grab({ artifactId: id, title, icon: artifactKindIcon(kind) })
+      : undefined;
+  return { onTouchStart, lifted };
 }
 
 function useItemTime(artifact: ScopedArtifact) {
@@ -197,14 +223,16 @@ function ArchivedMark() {
   );
 }
 
-function ArtifactCard({ artifact, onOpen }: ArtifactItemProps) {
+function ArtifactCard({ artifact, chat, onOpen }: ArtifactItemProps) {
   const time = useItemTime(artifact);
+  const { onTouchStart, lifted } = useItemDrag(artifact, chat);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${artifact.title}, ${time}`}
       onPress={() => onOpen(artifact)}
-      className="mx-5 mb-7 active:opacity-70"
+      onTouchStart={onTouchStart}
+      className={cn("mx-5 mb-7", lifted ? "opacity-40" : "active:opacity-70")}
     >
       <ArtifactThumbnail artifact={artifact} />
       <View className="gap-0.5 px-1 pt-3">
@@ -223,12 +251,17 @@ function ArtifactCard({ artifact, onOpen }: ArtifactItemProps) {
 function ArtifactRow(props: ArtifactItemProps & { readonly project: string | undefined }) {
   const { artifact } = props;
   const time = useItemTime(artifact);
+  const { onTouchStart, lifted } = useItemDrag(artifact, props.chat);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={[artifact.title, props.project, time].filter(Boolean).join(", ")}
       onPress={() => props.onOpen(artifact)}
-      className="mx-2 min-h-[52px] flex-row items-start gap-3 rounded-xl px-3 py-2.5 active:bg-foreground/5"
+      onTouchStart={onTouchStart}
+      className={cn(
+        "mx-2 min-h-[52px] flex-row items-start gap-3 rounded-xl px-3 py-2.5",
+        lifted ? "opacity-40" : "active:bg-foreground/5",
+      )}
     >
       <View className="h-[22px] justify-center">
         <UpIcon
