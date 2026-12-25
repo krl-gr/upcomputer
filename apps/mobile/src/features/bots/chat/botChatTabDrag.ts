@@ -146,6 +146,14 @@ function extent(row: TabRowLayout, tabs: number) {
   };
 }
 
+/** The room the gaps take together, as a share of the dragged tab's width. */
+function openShare(gaps: TabDrag["gaps"]) {
+  "worklet";
+  let share = 0;
+  for (const key in gaps) share += gaps[key]!.at;
+  return Math.min(1, share);
+}
+
 function clamp(value: number, low: number, high: number) {
   "worklet";
   return Math.max(low, Math.min(high, value));
@@ -272,9 +280,7 @@ export function stepTabDrag(
   // A tab about to go leaves no room behind, as in the Dock; anywhere else its place waits.
   const leaving = phase === "removed" || (zone === "above" && (held || phase === "closed"));
 
-  let shares = 0;
-  for (const key in drag.gaps) shares += drag.gaps[key]!.at;
-  const { first, maxScroll } = extent(row, room + width * Math.min(1, shares));
+  const { first, maxScroll } = extent(row, room + width * openShare(drag.gaps));
 
   let { scroll, scrollSpeed, slot, follows } = drag;
   let x = drag.left;
@@ -303,8 +309,6 @@ export function stepTabDrag(
     slot = slotAt(row, others, x + scroll - first, slot);
   } else {
     scrollSpeed = 0;
-    // A row that got shorter ends at the screen's side, not before it.
-    scroll = Math.min(scroll, maxScroll);
     if (held) {
       follows = "finger";
       slot = drag.home;
@@ -345,6 +349,9 @@ export function stepTabDrag(
   };
   for (const key in drag.gaps) step(key);
   if (open !== null && drag.gaps[open] === undefined) step(open);
+  // A row that gets shorter ends at the screen's side, not before it: by the gaps this frame
+  // draws, as the last frame's would leave its end short of there while they close.
+  scroll = Math.min(scroll, extent(row, room + width * openShare(gaps)).maxScroll);
 
   const gone = phase === "closed" || phase === "quoted" || phase === "removed";
   // Its place shows once the room for it is there, never over a neighbour still moving aside.
