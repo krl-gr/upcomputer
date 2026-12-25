@@ -246,7 +246,7 @@ it("offers a way back when the environment filter hides every thread", async () 
 });
 
 // regression: #33251 opening a thread outside the project filter reset it to All projects
-it("keeps unrelated projects filtered out when a thread outside the filter opens", async () => {
+it("selects All projects when a thread outside the filter opens", async () => {
   using stack = new DisposableStack();
   const ui = useUiStateStore.getState();
   stack.defer(() => useUiStateStore.setState(ui, true));
@@ -284,8 +284,9 @@ it("keeps unrelated projects filtered out when a thread outside the filter opens
   });
   await screen.rerender(sidebar());
   await expect.element(screen.getByText("Thread 1").first()).toBeInTheDocument();
-  expect(useUiStateStore.getState().sidebarProjectScopeKeys).not.toEqual([]);
-  await expect.element(screen.getByText("Thread 2")).not.toBeInTheDocument();
+  // Upstream adds the thread's project to the filter; our Projects section selects one or all.
+  expect(useUiStateStore.getState().sidebarProjectScopeKeys).toEqual([]);
+  await expect.element(screen.getByText("Thread 2").first()).toBeInTheDocument();
 });
 
 // regression: #38623 unsent drafts are listed above threads but mod+1..9 skipped them

@@ -1082,6 +1082,9 @@ function checkThreadOperations(
   return false;
 }
 
+/** The stored scope that lists every project's threads. */
+const ALL_PROJECTS_SCOPE: readonly string[] = [];
+
 const SIDEBAR_DRAG_DISTANCE = 6;
 
 // dnd-kit's 20% edge zone at full speed runs the list away while the pointer rests near the bottom.
@@ -1379,23 +1382,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         : undefined,
     projectsReady: reachableShellsLive,
   });
-  const revealProjectGroup =
-    revealHiddenThread === null
-      ? undefined
-      : scopeGroups.find((group) =>
-          group.memberProjectRefs.some(
-            (ref) =>
-              ref.environmentId === revealHiddenThread.environmentId &&
-              ref.projectId === revealHiddenThread.projectId,
-          ),
-        );
-  // A thread of an archived or missing project has no scope to add, so all projects show.
-  const widenedProjectScopeKeys =
-    revealHiddenThread === null
-      ? null
-      : revealProjectGroup === undefined
-        ? []
-        : [...persistedProjectScopeKeys, revealProjectGroup.projectKey];
+  // Our Projects section selects one project or All projects, so a hidden thread opens All
+  // projects. Upstream adds its project to the scope instead, which that section can't show.
+  const widenedProjectScopeKeys = revealHiddenThread === null ? null : ALL_PROJECTS_SCOPE;
   const {
     projectScopeKeys,
     projectGroups: scopedProjectGroups,
