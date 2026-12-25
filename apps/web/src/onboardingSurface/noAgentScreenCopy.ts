@@ -57,6 +57,10 @@ export const NO_AGENT_COPY = {
       title: msg("Couldn't download OpenCode"),
       line: msg("Check your internet connection and try again."),
     },
+    locked: {
+      title: msg("OpenCode's files are in use"),
+      line: msg("Another program is using them. Close it or restart the computer, then try again."),
+    },
     blocked: {
       title: msg("OpenCode was blocked or removed"),
       line: msg("Your antivirus may have stopped it. Allow OpenCode there and try again."),

@@ -13739,6 +13739,8 @@
   "6981e7ffcd9b196d": "Un problème est survenu pendant l'installation. Vérifiez l'espace disque disponible et réessayez.",
   "09989dd9907175ec": "Impossible de télécharger OpenCode",
   "050f1ebb04ddec9a": "Vérifiez votre connexion Internet et réessayez.",
+  "ab67c992e9a4f9f1": "Les fichiers d'OpenCode sont en cours d'utilisation",
+  "e7932424165bf02c": "Un autre programme les utilise. Fermez-le ou redémarrez l'ordinateur, puis réessayez.",
   "c9876695deeca852": "OpenCode a été bloqué ou supprimé",
   "38d2afb72b45fcdf": "Votre antivirus l'a peut-être arrêté. Autorisez-y OpenCode et réessayez.",
   "29b15e4481e37243": "OpenCode ne peut pas lire ses paramètres",

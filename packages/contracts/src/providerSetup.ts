@@ -161,6 +161,8 @@ export const ProviderInstallFailureReason = Schema.Literals([
   "install_check",
   // Its folder could not be written.
   "install_write",
+  // Another program held its files open.
+  "install_locked",
 ]);
 export type ProviderInstallFailureReason = typeof ProviderInstallFailureReason.Type;
 

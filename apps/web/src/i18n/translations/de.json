@@ -13971,6 +13971,8 @@
   "6981e7ffcd9b196d": "Bei der Installation ist etwas schiefgelaufen. Prüfe den freien Speicherplatz und versuch es noch einmal.",
   "09989dd9907175ec": "OpenCode konnte nicht heruntergeladen werden",
   "050f1ebb04ddec9a": "Prüfe deine Internetverbindung und versuch es noch einmal.",
+  "ab67c992e9a4f9f1": "Die Dateien von OpenCode werden gerade verwendet",
+  "e7932424165bf02c": "Ein anderes Programm verwendet sie. Schließe es oder starte den Computer neu und versuch es dann noch einmal.",
   "c9876695deeca852": "OpenCode wurde blockiert oder entfernt",
   "38d2afb72b45fcdf": "Möglicherweise hat dein Virenschutz es gestoppt. Lass OpenCode dort zu und versuch es noch einmal.",
   "29b15e4481e37243": "OpenCode kann seine Einstellungen nicht lesen",

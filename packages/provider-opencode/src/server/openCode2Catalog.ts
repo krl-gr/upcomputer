@@ -9,6 +9,10 @@ const PROVIDER_NAME_TIMEOUT = "3 seconds";
 // A settled catalog needs two reads inside the probe's 5 second budget, so this must stay short.
 const DEFAULT_MODEL_TIMEOUT = "1 second";
 
+// UpComputer: OpenCode lists these whenever they run on this computer. Only one the user connected
+// with a key keeps an integration.
+const DISCOVERED_PROVIDERS: ReadonlySet<string> = new Set(["ollama", "lmstudio"]);
+
 const locationOf = (directory: string | undefined) =>
   directory === undefined ? {} : { location: { directory } };
 
@@ -26,7 +30,14 @@ const readDefaultModel = (client: OpenCodeClient, directory: string | undefined)
 const readCatalog = <E>(
   client: OpenCodeClient,
   directory: string | undefined,
-  providers: Effect.Effect<ReadonlyArray<{ readonly id: string; readonly name: string }>, E>,
+  providers: Effect.Effect<
+    ReadonlyArray<{
+      readonly id: string;
+      readonly name: string;
+      readonly integrationID?: string | undefined;
+    }>,
+    E
+  >,
 ): Effect.Effect<ReadonlyArray<OpenCode2Model>, OpenCodeRuntime.OpenCodeRuntimeError> =>
   Effect.all(
     {
@@ -39,6 +50,9 @@ const readCatalog = <E>(
   ).pipe(
     Effect.map(({ models, providers, defaultModel }) => {
       const providerNames = new Map(providers.map((provider) => [provider.id, provider.name]));
+      const integrated = new Set(
+        providers.filter((provider) => provider.integrationID).map((provider) => provider.id),
+      );
       return models.map((model) => {
         const providerName = providerNames.get(model.providerID);
         const baseCost = model.cost.find((cost) => cost.tier === undefined);
@@ -54,6 +68,9 @@ const readCatalog = <E>(
           ...(baseCost ? { price: openCodePrice(baseCost) } : {}),
           ...(model.providerID === defaultModel?.providerID && model.id === defaultModel.id
             ? { isDefault: true }
+            : {}),
+          ...(DISCOVERED_PROVIDERS.has(model.providerID) && !integrated.has(model.providerID)
+            ? { discovered: true }
             : {}),
         };
       });

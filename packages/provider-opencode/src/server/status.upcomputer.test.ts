@@ -12,7 +12,11 @@ import * as TestClock from "effect/testing/TestClock";
 import { OpenCodeSettings } from "../settings.ts";
 import * as OpenCodeRuntime from "./OpenCodeRuntime.ts";
 import * as OpenCodeServerOwner from "./OpenCodeServerOwner.ts";
-import { checkOpenCodeProviderStatus, type OpenCode2Model } from "./status.ts";
+import {
+  checkOpenCodeProviderStatus,
+  openCode2ProviderModels,
+  type OpenCode2Model,
+} from "./status.ts";
 import type { ProbedOpenCode } from "./versionProbe.ts";
 
 const decodeOpenCodeSettings = Schema.decodeSync(OpenCodeSettings);
@@ -215,3 +219,29 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
     );
   },
 );
+
+const openCode2Model = (slug: string, rest: Partial<OpenCode2Model> = {}): OpenCode2Model => {
+  const [providerID = "", id = ""] = slug.split("/");
+  return { providerID, id, name: id, variants: [], ...rest };
+};
+const newestZen = openCode2Model("opencode/deepseek-v4.1-flash-free");
+const olderZen = openCode2Model("opencode/big-pickle");
+const ollama = openCode2Model("ollama/codellama", { discovered: true });
+const claude = openCode2Model("anthropic/claude-sonnet-5-6");
+const named = (model: OpenCode2Model) => ({ ...model, isDefault: true });
+
+it.each<readonly [string, ReadonlyArray<OpenCode2Model>, string]>([
+  ["a new user with Ollama running", [named(newestZen), olderZen, ollama], newestZen.id],
+  ["the same when OpenCode names no default", [newestZen, olderZen, ollama], newestZen.id],
+  ["a user signed in to a provider", [named(newestZen), claude, ollama], claude.id],
+  ["a user who chose the Ollama model", [newestZen, claude, named(ollama)], ollama.id],
+  ["a user who chose a free model", [newestZen, claude, named(olderZen)], olderZen.id],
+  ["a user whose only models are Ollama's", [named(ollama)], ollama.id],
+  ["a user who connected Ollama", [named(newestZen), openCode2Model("ollama/qwen3")], "qwen3"],
+])("picks the default OpenCode 2 model for %s", (_name, catalog, expected) => {
+  const models = openCode2ProviderModels({ customModels: [] }, catalog);
+  NodeAssert.deepEqual(
+    models.filter((model) => model.isDefault).map((model) => model.name),
+    [expected],
+  );
+});

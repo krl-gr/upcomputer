@@ -13414,6 +13414,8 @@
   "6981e7ffcd9b196d": "Något gick fel under installationen. Kontrollera ledigt diskutrymme och försök igen.",
   "09989dd9907175ec": "Kunde inte ladda ner OpenCode",
   "050f1ebb04ddec9a": "Kontrollera internetanslutningen och försök igen.",
+  "ab67c992e9a4f9f1": "OpenCodes filer används",
+  "e7932424165bf02c": "Ett annat program använder dem. Stäng det eller starta om datorn och försök sedan igen.",
   "c9876695deeca852": "OpenCode blockerades eller togs bort",
   "38d2afb72b45fcdf": "Ditt antivirusprogram kan ha stoppat det. Tillåt OpenCode där och försök igen.",
   "29b15e4481e37243": "OpenCode kan inte läsa sina inställningar",

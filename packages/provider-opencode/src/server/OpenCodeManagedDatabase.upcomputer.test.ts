@@ -2,6 +2,7 @@ import * as NodeSqlite from "node:sqlite";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
+import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";
@@ -32,6 +33,32 @@ it.layer(NodeServices.layer)("OpenCode managed database", (it) => {
     };
   });
   const managed = "C:\\h\\tools\\opencode\\1.19.3\\opencode.exe";
+
+  it.effect.each([
+    ["win32", "USERPROFILE", managed],
+    ["darwin", "HOME", "/Users/me/.upcomputer/tools/opencode/1.19.3/opencode"],
+    ["linux", "HOME", "/home/me/.upcomputer/tools/opencode/1.19.3/opencode"],
+  ] as const)("finds OpenCode's database under the home folder on %s", ([platform, home, binary]) =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const folder = yield* fs.makeTempDirectoryScoped({ prefix: "t3-opencode-home-" });
+      const directory = path.join(folder, ".local", "share", "opencode");
+      yield* fs.makeDirectory(directory, { recursive: true });
+      const database = new NodeSqlite.DatabaseSync(path.join(directory, "opencode.db"));
+      database.exec("CREATE TABLE session_v2 (id TEXT)");
+      database.close();
+
+      const { withDatabase } = yield* makeOpenCodeManagedDatabase.pipe(
+        Effect.provideService(HostProcess.Platform, platform),
+      );
+      const { environment } = yield* withDatabase<Parameters<typeof withDatabase>[0]>({
+        binaryPath: binary,
+        environment: { [home]: folder },
+      });
+      assert.equal(environment?.OPENCODE_DB, MANAGED_DATABASE_NAME);
+    }),
+  );
 
   it.effect("moves only the app's own 1.x off a database OpenCode 2 made", () =>
     Effect.gen(function* () {

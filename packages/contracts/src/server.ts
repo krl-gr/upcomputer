@@ -2059,6 +2059,7 @@ export type FirstRunAgentFailureReason = typeof FirstRunAgentFailureReason.Type;
 export const NoAgentScreenFailure = Schema.Literals([
   "install",
   "download",
+  "locked",
   "blocked",
   "settings",
   "data",

@@ -487,13 +487,15 @@ function flattenOpenCodeModels(
  * by name, which moves as OpenCode's catalog grows. A provider the user signed
  * in to wins, with OpenCode's own default for it where OpenCode names one. Zen,
  * connected for everyone, gets a free model instead (`automaticZenModel`). A
- * deprecated or superseded model is never automatic.
+ * deprecated or superseded model is never automatic. A model the user chose in
+ * OpenCode's own settings (`chosen`) beats all of these.
  */
 function markOpenCodeDefaultModel(
   models: ReadonlyArray<ServerProviderModel>,
   connected: ReadonlyArray<string>,
   defaults: Readonly<Record<string, string>>,
   isFree: (slug: string) => boolean,
+  chosen?: string,
 ): ReadonlyArray<ServerProviderModel> {
   const listed = new Set(models.filter((model) => !model.isLegacy).map((model) => model.slug));
   const automatic = (slug: string | undefined) =>
@@ -504,6 +506,7 @@ function markOpenCodeDefaultModel(
     );
   const signedIn = connected.filter((providerId) => providerId !== ZEN_PROVIDER_ID);
   const defaultSlug =
+    chosen ??
     signedIn.map(openCodeDefault).find((slug) => slug !== undefined) ??
     signedIn
       .map(
@@ -643,6 +646,8 @@ export interface OpenCode2Model extends OpenCodeRelease {
   readonly variants: ReadonlyArray<{ readonly id: string }>;
   /** The model OpenCode itself would start a session with. */
   readonly isDefault?: boolean | undefined;
+  /** UpComputer: of a model server OpenCode found running here, which nobody signed in to. */
+  readonly discovered?: boolean | undefined;
 }
 
 // Sub-provider names distinguish overlapping catalog entries.
@@ -670,6 +675,7 @@ const catalogFingerprint = (models: ReadonlyArray<OpenCode2Model>) =>
         model.deprecated,
         model.price,
         model.isDefault,
+        model.discovered,
       ]),
     )
     .toSorted()
@@ -1039,12 +1045,19 @@ export function openCode2ProviderModels(
 ): ReadonlyArray<ServerProviderModel> {
   // OpenCode lists newest first and falls back to its first text model, so without its answer
   // the listed order beats the name sort below, which would put any "B..." model first.
-  const defaultModel = catalog.find((model) => model.isDefault) ?? catalog[0];
+  const named = catalog.find((model) => model.isDefault);
+  const defaultModel = named ?? catalog[0];
   // UpComputer: the same per provider, for the "Automatic" pick below.
   const defaults: Record<string, string> = {};
   for (const model of defaultModel ? [defaultModel, ...catalog] : []) {
     defaults[model.providerID] ??= model.id;
   }
+  // UpComputer: a running Ollama is no sign-in, and its first model may not even take tools.
+  const discovered = new Set(
+    catalog.filter((model) => model.discovered).map((model) => model.providerID),
+  );
+  const providers = Object.keys(defaults);
+  const connected = providers.filter((providerID) => !discovered.has(providerID));
   return providerModelsFromSettings(
     markOpenCodeDefaultModel(
       markOpenCodeLegacy(
@@ -1063,9 +1076,11 @@ export function openCode2ProviderModels(
         }),
       ).toSorted((left, right) => left.name.localeCompare(right.name)),
       // OpenCode 2 lists only connected providers' models; its default's provider comes first.
-      Object.keys(defaults),
+      connected.length > 0 ? connected : providers,
       defaults,
       (slug) => isFreeZenModel(slug),
+      // With nothing configured OpenCode names the first model it lists, so any other was chosen.
+      named === undefined || named === catalog[0] ? undefined : `${named.providerID}/${named.id}`,
     ),
     settings.customModels,
     DEFAULT_OPENCODE_MODEL_CAPABILITIES,

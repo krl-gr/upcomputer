@@ -586,6 +586,7 @@ describe("no-agent screen", () => {
       ["install", "install"],
       ["install_download", "download"],
       ["install_check", "blocked"],
+      ["install_locked", "locked"],
       ["not_found", "blocked"],
       ["config_invalid", "settings"],
       ["data_unusable", "data"],

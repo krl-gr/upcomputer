@@ -243,6 +243,7 @@ const INSTALL_REASONS: ReadonlySet<FirstRunAgentFailureReason> = new Set([
   "install_unpack",
   "install_check",
   "install_write",
+  "install_locked",
 ]);
 
 /** The installed program is gone or does not run: only another install can put it back. */
@@ -483,6 +484,7 @@ const NO_AGENT_SCREEN_FAILURES: Readonly<Record<FirstRunAgentFailureReason, NoAg
     install_unpack: "install",
     install_check: "blocked",
     install_write: "install",
+    install_locked: "locked",
     not_found: "blocked",
     blocked: "blocked",
     config_invalid: "settings",

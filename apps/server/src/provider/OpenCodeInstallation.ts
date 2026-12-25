@@ -7,9 +7,7 @@ import type {
   ProviderInstallFailureReason,
   ProviderInstallState,
 } from "@t3tools/contracts/providerSetup";
-import { MINIMUM_OPENCODE_VERSION } from "@t3tools/provider-opencode/server";
 import { cliArchiveTarCommand } from "@t3tools/shared/cliRelease";
-import { compareSemverVersions } from "@t3tools/shared/semver";
 import { VERSION_PROBE_TIMEOUT_MS } from "@t3tools/provider-core/server/snapshotProbe";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { resolveCommandPath, resolveSpawnCommand } from "@t3tools/shared/shell";
@@ -36,6 +34,7 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as NodeCrypto from "node:crypto";
 import * as ServerConfig from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
+import { BUNDLED_MODEL_MANIFEST, providerCompatibility } from "./ModelManifest.ts";
 
 /*
  * UpComputer: a new user's first agent. The app downloads a pinned OpenCode
@@ -132,10 +131,13 @@ const INSTALL_FAILURE_REASONS: Readonly<Record<string, ProviderInstallFailureRea
   extract: "install_unpack",
   verify: "install_check",
   install: "install_write",
+  replace: "install_locked",
 };
 const DOWNLOAD_FAILED = "Could not download OpenCode. Check your connection and try again.";
 const WRITE_FAILED =
   "Could not install OpenCode. Check disk space and directory access, then try again.";
+const LOCKED =
+  "Another program is using OpenCode's files. Close it or restart the computer, then try again.";
 const RUNTIME_FAILED = "The downloaded OpenCode runtime could not start.";
 const UNPACK_FAILED = "Could not unpack the downloaded OpenCode package.";
 
@@ -310,8 +312,10 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
       )
         return null;
       const version = parseVersion(yield* runCommand(executablePath, ["--version"]));
-      if (version === undefined || compareSemverVersions(version, MINIMUM_OPENCODE_VERSION) < 0)
-        return null;
+      if (version === undefined) return null;
+      // The same policy that later rates the running provider.
+      const rating = providerCompatibility(BUNDLED_MODEL_MANIFEST, DRIVER, version)?.status;
+      if (rating !== "supported" && rating !== "graceful") return null;
       return { executablePath, source: "local", version } satisfies OpenCodeExecutable;
     },
     Effect.timeout(VERSION_PROBE_TIMEOUT_MS),
@@ -348,6 +352,24 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
       },
       Effect.mapError(wrapFailure("verify", RUNTIME_FAILED)),
     );
+
+  /** Moves a directory of the managed copy, waiting out Defender's brief hold on its program. */
+  const moveDirectory = (from: string, to: string) => {
+    const rename = fs.rename(from, to);
+    return (
+      platform === "win32"
+        ? rename.pipe(Effect.retry({ times: 10, schedule: Schedule.spaced("100 millis") }))
+        : rename
+    ).pipe(
+      Effect.mapError((cause) =>
+        // Windows reports an open file inside as a denied permission.
+        cause.reason._tag === "Busy" ||
+        (platform === "win32" && cause.reason._tag === "PermissionDenied")
+          ? installationError("replace", LOCKED, cause)
+          : cause,
+      ),
+    );
+  };
 
   const install = Effect.fn("OpenCodeInstallation.install")(
     function* (release: OpenCodeReleaseAsset, operationId: string) {
@@ -397,7 +419,7 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
         // Quarantined or half-deleted: set it aside under a staging name, which
         // startup removes after a day if it cannot be removed now, and download again.
         const damaged = path.join(managedDirectory, `.install-damaged-${operationId}`);
-        yield* fs.rename(destination, damaged);
+        yield* moveDirectory(destination, damaged);
         yield* fs.remove(damaged, { recursive: true, force: true }).pipe(Effect.ignore);
       }
       const staging = yield* fs.makeTempDirectoryScoped({
@@ -503,11 +525,7 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
         yield* encodeRecord({ version: release.version, sha256: release.sha256 }),
         { flag: "wx", mode: 0o600 },
       );
-      // On Windows, Defender can briefly hold the verified executable open after `--version`.
-      const renameRuntime = fs.rename(runtime, destination);
-      yield* platform === "win32"
-        ? renameRuntime.pipe(Effect.retry({ times: 10, schedule: Schedule.spaced("100 millis") }))
-        : renameRuntime;
+      yield* moveDirectory(runtime, destination);
       yield* activate();
     },
     Effect.scoped,
@@ -641,7 +659,8 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
 
 /**
  * Turns on the default OpenCode instance once a started install finishes. A
- * managed runtime is written as its binary path; a custom path is never replaced.
+ * managed runtime is written as its binary path, and cleared for a local one, since
+ * the copy it named may be gone; a custom path is never replaced.
  */
 export const activateOpenCodeInstance = Effect.fn("OpenCodeInstallation.activateInstance")(
   function* (installed: ProviderInstallState, managedDirectory: string) {
@@ -656,14 +675,14 @@ export const activateOpenCodeInstance = Effect.fn("OpenCodeInstallation.activate
         ? (instance.config as Record<string, unknown>)
         : {};
     const configured = typeof config.binaryPath === "string" ? config.binaryPath.trim() : "";
-    const replaceable =
-      configured === "" ||
-      configured === DEFAULT_BINARY ||
-      configured.startsWith(`${managedDirectory}${path.sep}`);
+    const managed = configured.startsWith(`${managedDirectory}${path.sep}`);
+    const replaceable = configured === "" || configured === DEFAULT_BINARY || managed;
     const binaryPath =
       installed.source === "managed" && installed.executablePath && replaceable
         ? installed.executablePath
-        : configured || undefined;
+        : installed.source === "local" && managed
+          ? undefined
+          : configured || undefined;
     if (instance.enabled === true && config.enabled !== false && configured === (binaryPath ?? ""))
       return;
     const { binaryPath: _previous, ...rest } = config;

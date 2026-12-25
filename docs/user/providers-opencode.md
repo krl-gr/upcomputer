@@ -16,7 +16,9 @@ except the copy the desktop app installs, a 1.x release that Up.computer pins an
 
 - OpenCode 2 ships as a separate package (`@opencode/cli`, e.g. `npm install -g @opencode/cli`). Up.computer's provider updates upgrade your installed package without switching 1.x to 2.x.
 - When you steer an active turn in OpenCode 2, Up.computer asks OpenCode to move blocking shell commands and eligible Code Mode scripts to the background. OpenCode can then read your message while the work continues. Queuing a message leaves the work in the foreground.
-- Do not run 1.x and 2.x side by side on the same machine: OpenCode 2 converts the shared database on first run. Existing 1.x threads continue on 2.x.
+- The copy the desktop app installs works beside an OpenCode 2 you install, on macOS, Windows and Linux. When OpenCode 2 already keeps its data on the computer, that copy uses a database of its own, `opencode-upcomputer.db` in OpenCode's data directory, so neither lists the other's sessions.
+- Do not run an OpenCode 1.x you installed yourself beside 2.x: they share one database, and OpenCode 2 converts it on first run. Existing 1.x threads continue on 2.x.
+- Until you pick a model, OpenCode 2 threads use the `model` set in `opencode.json`, then a provider you signed in to, then a free model. OpenCode 2 also lists the models of an Ollama or LM Studio running on the computer, but Up.computer uses one only if you choose it, or if nothing else is available.
 
 ## Local or external server
 

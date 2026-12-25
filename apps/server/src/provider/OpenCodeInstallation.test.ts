@@ -11,6 +11,7 @@ import * as Hex from "effect/encoding/Hex";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as Path from "effect/Path";
 import * as Stream from "effect/Stream";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
@@ -252,6 +253,24 @@ it.effect("turns on a local OpenCode without pinning its path", () =>
     );
     expect(instance?.enabled).toBe(true);
     expect(instance?.config).toEqual({});
+  }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+);
+
+it.effect("lets go of the removed managed copy when a local OpenCode takes over", () =>
+  Effect.gen(function* () {
+    const path = yield* Path.Path;
+    const local = succeeded({ source: "local", executablePath: "/usr/local/bin/opencode" });
+    const configured = (binaryPath: string) => ({
+      providerInstances: {
+        [openCodeId]: { driver: openCode, enabled: true, config: { binaryPath, serverUrl: "" } },
+      },
+    });
+    const managed = `/home/.t3/tools/opencode${path.sep}1.19.3${path.sep}opencode`;
+    expect((yield* activate(local, configured(managed)))?.config).toEqual({ serverUrl: "" });
+    expect((yield* activate(local, configured("/opt/opencode")))?.config).toEqual({
+      binaryPath: "/opt/opencode",
+      serverUrl: "",
+    });
   }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
 );
 

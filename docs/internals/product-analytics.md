@@ -187,8 +187,9 @@ list and never text from the computer. The install failed:
 - `install_unpack`: the archive did not unpack.
 - `install_check`: the unpacked program was removed or did not run.
 - `install_write`: its folder could not be written.
+- `install_locked`: another program held its files open.
 - `install`: the install did not say why, for example its request failed. Builds before the
-  four above send it for every install failure.
+  ones above send it for every install failure.
 
 Or the installed OpenCode's start failed, with OpenCode's own status category:
 
@@ -209,7 +210,7 @@ Or the installed OpenCode's start failed, with OpenCode's own status category:
 
 `provider.install.finished` carries the same `install_*` value as `reason` when OpenCode's
 download failed. `onboarding.no_agent_screen` reports what the person read instead, in
-groups: `download`, `install`, `blocked`, `settings`, `data`, `stopped`, `timeout`, `models`.
+groups: `download`, `install`, `locked`, `blocked`, `settings`, `data`, `stopped`, `timeout`, `models`.
 `started` is sent once per install operation and an install `failed` once per operation, so
 a Retry that downloads again sends both again; a start `failed` is sent once per attempt,
 and a Retry after a good install is a new attempt. After the first `failed` that another try can
