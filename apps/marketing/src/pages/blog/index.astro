@@ -1,6 +1,7 @@
 ---
+import Cover from "../../components/blog/Cover.astro";
 import Layout from "../../layouts/Layout.astro";
-import { blogPostPath, formatPostDate, getBlogPosts } from "../../lib/blog";
+import { BLOG_PAGES, blogPostPath, formatPostDate, getBlogPosts } from "../../lib/blog";
 
 const posts = await getBlogPosts();
 ---
@@ -19,13 +20,25 @@ const posts = await getBlogPosts();
         </p>
       </header>
 
-      {posts.length === 0 ? (
-        <p class="blog-empty">No posts yet.</p>
-      ) : (
-        <ol class="post-list">
-          {posts.map((post) => (
-            <li>
-              <a class="post-card" href={blogPostPath(post)}>
+      <ol class="post-list">
+        {BLOG_PAGES.map(({ path, title, description, date, cover }, index) => (
+          <li class:list={{ "is-lead": index === 0 }}>
+            <a class="post-card has-cover" href={path}>
+              <Cover name={cover} wide={index === 0} />
+              <div class="post-text">
+                <p class="post-meta">
+                  <time datetime={date.toISOString()}>{formatPostDate(date)}</time>
+                </p>
+                <h2>{title}</h2>
+                <p class="post-summary">{description}</p>
+              </div>
+            </a>
+          </li>
+        ))}
+        {posts.map((post) => (
+          <li>
+            <a class="post-card" href={blogPostPath(post)}>
+              <div class="post-text">
                 <p class="post-meta">
                   {post.data.draft && (
                     <span class="post-draft">{post.data.releaseCandidate ? "Release candidate" : "Draft"}</span>
@@ -34,21 +47,16 @@ const posts = await getBlogPosts();
                 </p>
                 <h2>{post.data.title}</h2>
                 <p class="post-summary">{post.data.description}</p>
-              </a>
-            </li>
-          ))}
-        </ol>
-      )}
+              </div>
+            </a>
+          </li>
+        ))}
+      </ol>
     </div>
   </section>
 </Layout>
 
 <style>
-  .blog-empty {
-    margin-top: clamp(28px, 4vw, 48px);
-    color: var(--fg-muted);
-  }
-
   .post-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -60,12 +68,15 @@ const posts = await getBlogPosts();
     display: flex;
   }
 
+  .is-lead {
+    grid-column: 1 / -1;
+  }
+
   .post-card {
     display: flex;
     flex-direction: column;
-    gap: 12px;
     width: 100%;
-    padding: clamp(22px, 2.6vw, 32px);
+    overflow: hidden;
     border-radius: 20px;
     background: var(--bg-soft);
     transition:
@@ -76,6 +87,13 @@ const posts = await getBlogPosts();
   .post-card:hover {
     background: color-mix(in srgb, var(--bg-soft) 92%, var(--fg));
     transform: translateY(-2px);
+  }
+
+  .post-text {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: clamp(22px, 2.6vw, 32px);
   }
 
   .post-meta {

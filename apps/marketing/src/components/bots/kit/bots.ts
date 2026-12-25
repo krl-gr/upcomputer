@@ -14,7 +14,10 @@ export const BOTS = {
 } as const satisfies Record<string, { name: string; shape: Shape; color: Color }>;
 export type BotId = keyof typeof BOTS;
 
-/** The state names the app gives a bot, in plain words. */
+/**
+ * Plain words for a bot's states, chosen for these pages. The app's own labels differ for the last
+ * two: "Awaiting Input" ("Needs you" only while it waits for an action of yours) and "Completed".
+ */
 export const STATE_LABELS: Record<FaceState, string> = {
   idle: "Idle",
   working: "Working",
