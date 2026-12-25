@@ -4,7 +4,6 @@ import { part, plural, useGT, useMessages } from "gt-react";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as Schema from "effect/Schema";
 
-import { Button } from "../../../../apps/web/src/components/ui/button.tsx";
 import { CheckboxMark } from "../../../../apps/web/src/components/ui/checkbox.tsx";
 import {
   Popover,
@@ -114,6 +113,12 @@ function ReadyBotFace({ bot, size }: { readonly bot: ReadyBot; readonly size: nu
   );
 }
 
+/** Button's small size. Its variants are outlined or blue; this one inverts the theme. */
+const ADD_BUTTON =
+  "relative inline-flex h-8 cursor-pointer items-center justify-center rounded-[var(--control-radius)] px-2.5 text-base font-medium whitespace-nowrap outline-none transition-[background-color,scale] active:scale-[0.97] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-background focus-visible:ring-offset-1 focus-visible:ring-offset-ring disabled:pointer-events-none sm:h-7 sm:text-sm";
+const ADD_BUTTON_ON = "bg-foreground text-background hover:bg-foreground/85 disabled:opacity-64";
+const ADD_BUTTON_OFF = "border border-foreground/16 text-foreground/64";
+
 function ReadyBotsChecklist({
   ticked,
   adding,
@@ -180,7 +185,8 @@ function ReadyBotsChecklist({
                 >
                   {m(bot.name)}
                 </span>
-                <span className="flex size-5 items-center justify-center">
+                {/* The tick inverts the theme, as the button below does. */}
+                <span className="flex size-5 items-center justify-center [--primary-foreground:var(--background)] [--primary:var(--contrast-foreground)]">
                   <CheckboxMark checked={checked} variant={checked ? "default" : "contrast"} />
                 </span>
               </TooltipTrigger>
@@ -192,16 +198,16 @@ function ReadyBotsChecklist({
         })}
       </div>
       <div className="grid p-1 pt-2">
-        <Button
-          size="sm"
-          variant={count === 0 ? "outline" : "default"}
+        <button
+          type="button"
           disabled={count === 0 || adding}
+          className={cn(ADD_BUTTON, count === 0 ? ADD_BUTTON_OFF : ADD_BUTTON_ON)}
           onClick={onAdd}
         >
           {count === 0
             ? gt`Add bots`
             : gt`${plural({ count }, { one: part`Add ${{ count }} bot`, other: part`Add ${{ count }} bots` })}`}
-        </Button>
+        </button>
       </div>
     </div>
   );
