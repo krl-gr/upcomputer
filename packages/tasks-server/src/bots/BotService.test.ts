@@ -885,6 +885,54 @@ it.effect("an archived bot counts its open tasks and takes no new work until una
   ),
 );
 
+it.effect("the computer keeps one order of its bots, new ones last, and tells clients", () =>
+  Effect.gen(function* () {
+    const { gate, services } = yield* harness;
+    yield* Deferred.succeed(gate, undefined);
+    yield* Effect.gen(function* () {
+      const bots = yield* BotService;
+      yield* seedBot;
+      const added = (name: string) =>
+        Effect.map(
+          bots.save({ ...newBot(), id: TaskAgentId.make(`bot:${name}`) }),
+          (bot) => bot.agent.id,
+        );
+      const b = yield* added("b");
+      const c = yield* added("c");
+      const listed = Effect.map(bots.list, (items) =>
+        items.map(({ agent, order }) => [agent.id, order]),
+      );
+      assert.deepStrictEqual(yield* listed, [
+        [botId, null],
+        [b, null],
+        [c, null],
+      ]);
+
+      const changed = yield* nextAgentChange;
+      yield* bots.setOrder({ agentIds: [c, botId, b], onlyIfUnset: true });
+      yield* changed;
+      // A second client offers the order it kept itself: the first one stays.
+      yield* bots.setOrder({ agentIds: [b, c, botId], onlyIfUnset: true });
+      const d = yield* added("d");
+      assert.deepStrictEqual(yield* listed, [
+        [c, 0],
+        [botId, 1],
+        [b, 2],
+        [d, null],
+      ]);
+
+      // A client that has not seen the newest bot yet, and still names a removed one.
+      yield* bots.remove(c);
+      yield* bots.setOrder({ agentIds: [b, c, botId] });
+      assert.deepStrictEqual(yield* listed, [
+        [b, 0],
+        [botId, 2],
+        [d, null],
+      ]);
+    }).pipe(Effect.provide(services));
+  }),
+);
+
 it.effect("the bot list names the active runs of every task its chat started", () =>
   run(
     Effect.gen(function* () {

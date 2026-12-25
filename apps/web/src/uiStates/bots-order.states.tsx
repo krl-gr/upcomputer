@@ -10,7 +10,10 @@ import { act } from "../../test/render";
 import { ENVIRONMENT_ID, bot } from "./sidebarRowFixtures";
 import { captureUiStateSheet, type UiState } from "./uiStateSheet";
 
-/* The sidebar's Bots section, full and as the icon column, before, during and after a drag. */
+/*
+ * The sidebar's Bots section, full and as the icon column, before, during and after a drag. The
+ * computer here is an older one that keeps no order of its bots, so the order is this browser's.
+ */
 
 // Data sources, not UI: bot chat shells and the Tasks server's run counts, as in sidebar-scroll.
 vi.mock("../state/entities", async (importOriginal) => {
@@ -45,6 +48,10 @@ vi.mock("../../../../packages/tasks-web/src/environmentApi.ts", async (importOri
     useTasksWebAccessRevision: () => 0,
   };
 });
+vi.mock("../product/FeatureRpc", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useExperimentalFeatureRpcPermission: () => true,
+}));
 
 const SCOUT = bot("bot-idle", "Scout");
 const BUILDER = bot("bot-working", "Builder");

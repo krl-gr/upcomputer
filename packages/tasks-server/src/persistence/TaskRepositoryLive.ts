@@ -4277,6 +4277,7 @@ const makeTaskRepository = Effect.gen(function* () {
     appendEvent,
     events: listTaskEvents,
     upsertAgent,
+    announceAgentsChanged: agentsChanged,
     getAgentById,
     searchAgents,
     listAllAgents,

@@ -1687,6 +1687,7 @@ const make = Effect.gen(function* () {
                 dryRun: true,
                 bot,
                 ...(input.archived === undefined ? {} : { archived: input.archived }),
+                ...(input.position === undefined ? {} : { position: input.position }),
               }),
             };
           const refusal = yield* botEditRefusal(
@@ -1697,15 +1698,20 @@ const make = Effect.gen(function* () {
           );
           if (refusal !== null) return { isError: true, text: refusal };
           const saved = yield* bots.save(bot);
-          return {
-            isError: false,
-            text: json({
-              bot:
-                input.archived === undefined
-                  ? saved
-                  : yield* bots.setArchived(saved.agent.id, input.archived),
-            }),
-          };
+          const placed =
+            input.archived === undefined
+              ? saved
+              : yield* bots.setArchived(saved.agent.id, input.archived);
+          if (input.position === undefined) return { isError: false, text: json({ bot: placed }) };
+          // Places count the bots the user sees; archived ones keep theirs between them.
+          const others = (yield* bots.list).filter((item) => item.agent.id !== bot.id);
+          const next = others.filter((item) => item.agent.archivedAt === null)[input.position - 1];
+          yield* bots.setOrder({
+            agentIds: others
+              .toSpliced(next === undefined ? others.length : others.indexOf(next), 0, placed)
+              .map((item) => item.agent.id),
+          });
+          return { isError: false, text: json({ bot: yield* bots.get(bot.id) }) };
         }
         case "agent_run_get": {
           const input = yield* decoders.agent_run_get(args);
