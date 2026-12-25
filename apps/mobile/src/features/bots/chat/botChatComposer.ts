@@ -9,6 +9,7 @@ import { useAppearancePreferences } from "../../settings/appearance/AppearancePr
 import { themeColorWithAlpha } from "../../../lib/mobileTheme";
 import { useBotChatRaisedStyle } from "./botChatSurface";
 import { useTaskDropState } from "./botChatTaskDrag";
+import { BOT_CHAT_COMPOSER_RADIUS } from "./floatingControlLayout";
 
 /** Drawn inside, so nothing moves. */
 const ring = (width: number, color: string): ViewStyle["boxShadow"] => [
@@ -23,9 +24,9 @@ const ring = (width: number, color: string): ViewStyle["boxShadow"] => [
  */
 const ROOMY_SURFACE: ViewStyle =
   Platform.OS === "android"
-    ? { borderRadius: 30, paddingVertical: 7, paddingHorizontal: 7 }
+    ? { borderRadius: BOT_CHAT_COMPOSER_RADIUS, paddingVertical: 7, paddingHorizontal: 7 }
     : {
-        borderRadius: 30,
+        borderRadius: BOT_CHAT_COMPOSER_RADIUS,
         paddingVertical: 8,
         paddingHorizontal: 8,
         boxShadow: ring(1, "transparent"),

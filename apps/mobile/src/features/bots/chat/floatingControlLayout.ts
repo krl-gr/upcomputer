@@ -5,6 +5,9 @@
  */
 export const BOT_CHAT_GAP = 8;
 
+/** The corners of a phone bot chat's composer, and of the card a panel's page sits in over it. */
+export const BOT_CHAT_COMPOSER_RADIUS = 30;
+
 /** The composer's own padding above its capsule, which the gap over it already includes. */
 export const COMPOSER_CAPSULE_INSET = 6;
 
@@ -15,6 +18,15 @@ const MESSAGE_GAP = 10;
 export function floatingControlLayout(height: number) {
   const overlayOffset = height + BOT_CHAT_GAP - COMPOSER_CAPSULE_INSET;
   return { overlayOffset, coverage: overlayOffset + MESSAGE_GAP };
+}
+
+/**
+ * What to add to the composer's height for a gap over it. The composer's own padding is part of the
+ * gap; the cards over it, such as an approval, have none.
+ */
+export function gapOverComposer(cardsHeight: number) {
+  "worklet";
+  return cardsHeight > 0 ? BOT_CHAT_GAP : BOT_CHAT_GAP - COMPOSER_CAPSULE_INSET;
 }
 
 /** The composer takes the task a little before the finger reaches it. */

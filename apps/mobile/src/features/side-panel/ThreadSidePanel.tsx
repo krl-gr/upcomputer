@@ -37,6 +37,7 @@ import {
   setBotChatPanelOpen,
   type BotChatTabs,
 } from "../bots/chat/botChatChrome";
+import { BotChatPanelCard } from "../bots/chat/BotChatPanelCard";
 import { BotChatPanelContext, BotChatTabActionsContext } from "../bots/chat/botChatPanelContext";
 import { ContentUnderBarsContext } from "../bots/chat/contentUnderBars";
 import { ArtifactRouteScreen } from "../artifacts/ArtifactRouteScreen";
@@ -109,7 +110,7 @@ export function ThreadSidePanel(props: {
   const [topChrome, setTopChrome] = useState(insets.top + TOP_ROW_HEIGHT);
   // What a view must keep clear of: null outside the chat layer, where nothing floats over it.
   // The browser's own address bar is its top row, and the planner's week header is its own; a
-  // task's page starts with its own title, and an artifact's is all its own.
+  // task's page starts with its own title, and an artifact's sits in a card, clear of both.
   const paneInsets = (id: SidePanelTabId) =>
     chatLayer && {
       top: OWN_TOP_ROW.has(id)
@@ -214,14 +215,14 @@ export function ThreadSidePanel(props: {
                     </PaneInsets>
                   </TaskTabContext>
                 ) : tab.artifact ? (
-                  <PaneInsets insets={paneInsets(tab.id)}>
+                  <ArtifactPane top={insets.top + TOP_ROW_GAP}>
                     <ArtifactRouteScreen
                       route={{ params: { ...tab.artifact, chat: threadKey } }}
                       onTitle={(title) =>
                         update((state) => setSidePanelTabTitle(state, tab.id, title))
                       }
                     />
-                  </PaneInsets>
+                  </ArtifactPane>
                 ) : isSurfaceTabId(tab.id) ? (
                   <TaskTabsContext
                     value={
@@ -445,9 +446,9 @@ export function ThreadSidePanel(props: {
               style={{ paddingTop: insets.top + TOP_ROW_GAP, paddingHorizontal: TOP_ROW_EDGE }}
             />
           </View>
-        ) : current !== null && !isSurfaceTabId(current.id) ? (
-          // A task's or an artifact's page has no title row: it scrolls under the status bar, into
-          // the chat's own fade on Android, which its first line sits just below at rest.
+        ) : current?.task ? (
+          // A task's page has no title row: it scrolls under the status bar, into the chat's own
+          // fade on Android, which its first line sits just below at rest.
           <BotChatTopFade cover={insets.top + TASK_FADE_EXTRA} />
         ) : null}
         <ComposerEdge composerHeight={chatLayer.composerHeight} />
@@ -588,6 +589,21 @@ function PaneInsets(props: {
         <ContentUnderBarsContext value={insets}>{props.children}</ContentUnderBarsContext>
       </NativeColumnLayoutMetricsContext>
     </SafeAreaInsetsContext>
+  );
+}
+
+/** An artifact's page in the chat layer: a card of its own between the status bar and the composer. */
+function ArtifactPane(props: { readonly top: number; readonly children: ReactNode }) {
+  const chatLayer = use(BotChatPanelContext);
+  if (chatLayer === null) return props.children;
+  return (
+    <BotChatPanelCard
+      top={props.top}
+      composerHeight={chatLayer.composerHeight}
+      cardsHeight={chatLayer.cardsHeight}
+    >
+      <PaneInsets insets={NO_INSETS}>{props.children}</PaneInsets>
+    </BotChatPanelCard>
   );
 }
 

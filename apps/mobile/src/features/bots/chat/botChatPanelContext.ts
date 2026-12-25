@@ -11,6 +11,8 @@ import { floatingControlLayout } from "./floatingControlLayout";
 export const BotChatPanelContext = createContext<{
   readonly threadKey: string;
   readonly composerHeight: SharedValue<number>;
+  /** The part of it that the cards above the composer take, such as an approval. */
+  readonly cardsHeight: SharedValue<number>;
   /** The same height for layout, such as a list's bottom inset. */
   readonly composerInset: number;
   /** A panel tab is on screen; false while the chat is. */
