@@ -12,7 +12,7 @@ import PhoneCapture from "./bento/PhoneCapture.astro";
   <article class="card is-bots">
     <div class="copy">
       <h3>Bots with their own instructions and memory</h3>
-      <p>A nicer way to manage agents’ work: your rules don’t get lost when a chat gets long.</p>
+      <p>A nicer way to manage agents’ work: your rules don’t get lost when a chat gets long. <a href="/bots">Learn more about bots</a></p>
     </div>
     <BotCrew />
   </article>
@@ -186,8 +186,18 @@ import PhoneCapture from "./bento/PhoneCapture.astro";
     text-decoration-color: currentColor;
   }
 
-  .copy a:focus-visible {
+  .is-meadow .copy a:focus-visible {
     outline-color: #fff;
+  }
+
+  /* The text's end, in the color of the headline. */
+  .is-bots .copy a {
+    color: var(--fg);
+    text-decoration-color: currentColor;
+  }
+
+  .is-bots .copy a:hover {
+    text-decoration-thickness: 2px;
   }
 
   /* The phone stands in the grass and runs past the card's bottom edge. */
