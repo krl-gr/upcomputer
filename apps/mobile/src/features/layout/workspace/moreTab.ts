@@ -17,6 +17,15 @@ export function openedFromMore(tab: NavigationTab, settingsOpen: boolean) {
 }
 
 /**
+ * What an iPhone's More slot shows as a native stack: More alone, or More with the section it
+ * opened over it. Null for the other tabs.
+ */
+export function moreStackCards(tab: NavigationTab, settingsOpen: boolean) {
+  if (openedFromMore(tab, settingsOpen)) return "section";
+  return tab === MORE_TAB ? "more" : null;
+}
+
+/**
  * The tab the fifth (settings) slot shows. Upstream's slot shows the fifth enabled tab, which is
  * always More here, so the sections More opens take the slot while they are selected.
  */

@@ -23,6 +23,7 @@ import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { useNativeColumnLayoutMetrics } from "../../native/native-layout-metrics";
 import { useProjects } from "../../state/entities";
 import { BotChatTaskListDrag } from "../bots/chat/BotChatTaskListDrag";
+import { useAdaptiveWorkspaceLayout } from "../layout/adaptive-workspace-context";
 import {
   useSelectsDetailOverPage,
   useSelectWorkspaceDetail,
@@ -204,6 +205,7 @@ export function WorkerTasksView(props: {
 
   const selectDetail = useSelectWorkspaceDetail();
   const overPage = useSelectsDetailOverPage();
+  const { layout } = useAdaptiveWorkspaceLayout();
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const selectTask = (task: ScopedTaskListItem, runStatus?: string) => {
     Keyboard.dismiss();
@@ -252,7 +254,7 @@ export function WorkerTasksView(props: {
             ref={listRef}
             scrollEnabled={scrollEnabled}
             data={entries}
-            extraData={selectedKey}
+            extraData={layout.usesSplitView ? selectedKey : null}
             keyExtractor={(entry) => entry.key}
             getItemType={(entry) => entry.type}
             estimatedItemSize={64}
@@ -316,7 +318,8 @@ export function WorkerTasksView(props: {
                     canCreate ? taskStatusChoices(workflowVersion, item.task.status) : []
                   }
                   onMoveStatus={moveStatus}
-                  selected={taskTabs === null && selectedKey === item.key}
+                  // Beside its page only: on a phone the page covers the list, and Back returns to it.
+                  selected={layout.usesSplitView && taskTabs === null && selectedKey === item.key}
                   sidebar={sidebar}
                 />
               )

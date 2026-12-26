@@ -1,5 +1,6 @@
 import { useNavigation } from "@react-navigation/native";
 import { useGT } from "gt-react-native";
+import { createContext, use } from "react";
 import { Platform, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -13,6 +14,9 @@ import { MORE_PAGE_COLUMN, MORE_TAB, openedFromMore } from "./moreTab";
 import type { NavigationTab } from "./navigation-tab-order";
 import { useSelectWorkspaceTab } from "./useSelectWorkspaceTab";
 import { useWorkspaceTabs } from "./WorkspaceTabsContext";
+
+/** True inside a stack that puts More under its sections, so UIKit draws their Back. */
+export const InMoreStackContext = createContext(false);
 
 /** The More tab: the desktop's sections the bar leaves out. */
 export function MoreScreen() {
@@ -72,11 +76,12 @@ export function MoreScreen() {
   );
 }
 
-/** Back to More, for the sections More opens in its own slot. */
+/** Back to More, for the sections More opens in its own slot. None in a stack with its own. */
 export function useBackToMoreHeaderItems(tab: NavigationTab, settingsOpen: boolean) {
   const gt = useGT();
   const selectTab = useSelectWorkspaceTab();
-  if (!openedFromMore(tab, settingsOpen)) return [];
+  const nativeBack = use(InMoreStackContext);
+  if (nativeBack || !openedFromMore(tab, settingsOpen)) return [];
   const label = gt({ context: "navigation tab, list of further sections" })`More`;
   return [
     withNativeGlassHeaderItem({
