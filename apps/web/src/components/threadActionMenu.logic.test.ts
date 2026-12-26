@@ -102,6 +102,32 @@ describe("buildThreadActionMenuItems", () => {
 });
 
 describe("buildSidebarThreadMenuItems", () => {
+  it("keeps product actions sendable to the native menu", () => {
+    // What the product composition collects: menu fields plus its own runner.
+    const featureActions = [
+      {
+        id: "feature:move" as const,
+        label: "Move to project",
+        icon: "folder",
+        children: [{ id: "feature:move/demo" as const, label: "Demo" }],
+        run: () => {},
+        choiceIds: new Set(["demo"]),
+      },
+    ];
+    const items = buildSidebarThreadMenuItems({
+      ...baseState,
+      confirmsDelete: true,
+      featureActions,
+    });
+    // Windows and Linux send the items over Electron IPC, which clones them.
+    expect(structuredClone(items)).toContainEqual({
+      id: "feature:move",
+      label: "Move to project",
+      separatorBefore: true,
+      children: [{ id: "feature:move/demo", label: "Demo" }],
+    });
+  });
+
   it("keeps guest sharing, copying and triage open to read-only clients", () => {
     const items = buildSidebarThreadMenuItems({
       ...baseState,

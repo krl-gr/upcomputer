@@ -525,7 +525,12 @@ export function buildSidebarThreadMenuItems(
       },
     ],
     // UpComputer: product features' entries, such as turning a chat into a bot.
-    (state.featureActions ?? []).map(({ icon: _icon, ...action }) => action),
+    // Only menu fields: actions also carry `run`, and Electron's native menu call rejects functions.
+    (state.featureActions ?? []).map(({ id, label, children }) => ({
+      id,
+      label,
+      ...(children === undefined ? {} : { children }),
+    })),
     [
       {
         id: "archive",
