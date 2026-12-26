@@ -292,7 +292,7 @@ function makeSubcommandEntries(
     {
       name: "install",
       description: "Install this version as the `up` command.",
-      // UpComputer: `install` links upstream's npm `t3`; the desktop app installs `up` instead.
+      // UpComputer: only the standalone server can run it; the desktop app installs `up` from Settings.
       unlisted: true,
       load: () => import("./cli/install.ts").then((m) => m.installCommand.pipe(Command.unlisted)),
     },
