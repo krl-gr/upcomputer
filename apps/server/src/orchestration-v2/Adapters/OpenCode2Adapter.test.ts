@@ -5,6 +5,7 @@ import {
   EnvironmentId,
   MessageId,
   NodeId,
+  ProjectId,
   ProviderSessionId,
   ProviderThreadId,
   ProviderTurnId,
@@ -30,6 +31,7 @@ import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import * as ProviderContinuationRequests from "@t3tools/provider-core/server/ProviderContinuationRequests";
 import { buildRuntimeInstructions } from "@t3tools/provider-core/server/runtimeInstructions";
+import { setProjectUserInstructions } from "@t3tools/provider-core/server/userInstructions";
 import {
   OPENCODE_2_STILL_STOPPING,
   OPENCODE_PROVIDER,
@@ -3167,6 +3169,11 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
           },
         });
         const prompts: Array<unknown> = [];
+        const projectId = ProjectId.make("project-opencode2-instructions");
+        setProjectUserInstructions(projectId, "Use pnpm.");
+        yield* Effect.addFinalizer(() =>
+          Effect.sync(() => setProjectUserInstructions(projectId, "")),
+        );
         const { thread } = yield* openResumed(
           [
             addT3,
@@ -3178,7 +3185,11 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
             ...req("session.instructions.entry.put", {
               sessionID: SESSION,
               key: "t3-code",
-              value: buildRuntimeInstructions({ harness: "OpenCode", model: bigPickle.model }),
+              value: buildRuntimeInstructions({
+                harness: "OpenCode",
+                model: bigPickle.model,
+                runtimePolicy: { cwd: WORK, projectId },
+              }),
             }),
             ...promptSeq(),
             execOk(),
@@ -3187,7 +3198,9 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
           { onPrompt: (i) => prompts.push(i) },
         );
         for (let i = 0; i < 2; i++) {
-          const started = yield* thread.startTurn("hi").pipe(Effect.forkScoped);
+          const started = yield* thread
+            .startTurn("hi", { runtimePolicy: { projectId } })
+            .pipe(Effect.forkScoped);
           if (i === 0) {
             yield* TestClock.adjust("249 millis");
             assert.lengthOf(prompts, 0);

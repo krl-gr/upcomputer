@@ -5,6 +5,7 @@ import {
   EnvironmentId,
   MessageId,
   NodeId,
+  ProjectId,
   ProviderSessionId,
   ProviderThreadId,
   ProviderTurnId,
@@ -28,6 +29,7 @@ import { PROMPT_SUGGESTION_INSTRUCTION } from "@t3tools/provider-core/server/pro
 import { handoffBudget } from "@t3tools/provider-core/server/handoffBudget";
 import {
   USER_INSTRUCTIONS_HEADING,
+  setProjectUserInstructions,
   setUserInstructions,
 } from "@t3tools/provider-core/server/userInstructions";
 import * as AdapterHarness from "@t3tools/provider-testing/adapterHarness";
@@ -3295,9 +3297,10 @@ describe("PiAdapter", () => {
       const path = fake.lastSpawn().env.T3_PI_USER_INSTRUCTIONS_PATH;
       if (typeof path !== "string") return assert.fail("expected a plain instructions path");
       assert.isUndefined(fake.lastSpawn().env.T3_MCP_URL);
+      const projectId = ProjectId.make("project-pi-instructions");
       const promptWith = Effect.fnUntraced(function* (instructions: string) {
         setUserInstructions(instructions);
-        const turn = yield* thread.startTurn("Hello");
+        const turn = yield* thread.startTurn("Hello", { runtimePolicy: { projectId } });
         yield* fake.takeRequest("prompt");
         const written = yield* fileSystem.readFileString(path);
         yield* fake.emitTurnEnd();
@@ -3308,6 +3311,9 @@ describe("PiAdapter", () => {
       // Changed after the process started, then cleared.
       assert.equal(yield* promptWith("Be brief."), `# ${USER_INSTRUCTIONS_HEADING}\n\nBe brief.`);
       assert.equal(yield* promptWith(""), "");
+      setProjectUserInstructions(projectId, "Use pnpm.");
+      assert.include(yield* promptWith("Be brief."), "Be brief.\n\nFor this project:\n\nUse pnpm.");
+      setProjectUserInstructions(projectId, "");
     }).pipe(Effect.ensuring(Effect.sync(() => setUserInstructions("")))),
   );
 

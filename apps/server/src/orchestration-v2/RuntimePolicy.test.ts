@@ -319,11 +319,14 @@ it.layer(layerTaskFolderPolicy)("RuntimePolicyV2 in a task folder", (it) => {
         ],
       });
 
-      const { workspace } = yield* policy.resolve({
+      const resolved = yield* policy.resolve({
         thread: makeThread({ now: yield* DateTime.now, worktreePath }),
         modelSelection,
       });
+      const { workspace } = resolved;
 
+      // The worktree's thread still names its project, whose instructions it gets.
+      assert.deepEqual([resolved.cwd, resolved.projectId], [worktreePath, projectId]);
       assert.deepEqual(
         { folders: workspace?.folders.map((folder) => folder.path), roots: workspace?.extraRoots },
         { folders: ["/worktrees/task/tracked/api"], roots: ["/worktrees/task/tracked/api"] },

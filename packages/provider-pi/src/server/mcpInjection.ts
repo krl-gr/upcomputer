@@ -259,26 +259,25 @@ export const materializePiT3McpExtension = Effect.fn("materializePiT3McpExtensio
   return dest;
 });
 
-const PI_T3_USER_INSTRUCTIONS_FILENAME = "pi-t3-user-instructions.md";
-
-/** Where the extension next to `extensionPath` reads the user's instructions. */
-export function piUserInstructionsPath(extensionPath: string): string {
+/** Where a session's extension reads the user's instructions; per session, as projects differ. */
+export function piUserInstructionsPath(extensionPath: string, sessionId: string): string {
   const normalized = extensionPath.replace(/\\/g, "/");
-  return `${normalized.slice(0, normalized.lastIndexOf("/") + 1)}${PI_T3_USER_INSTRUCTIONS_FILENAME}`;
+  const encoded = Buffer.from(sessionId, "utf8").toString("base64url");
+  return `${normalized.slice(0, normalized.lastIndexOf("/") + 1)}pi-t3-user-instructions-${encoded}.md`;
 }
 
 /**
- * Writes the current "all chats" instructions for the extension next to
- * `extensionPath`, empty when there are none. Sessions share the file, as they
- * share the instructions; the rename keeps a concurrent read from seeing half a file.
+ * Writes the current "all chats" instructions of the session's project to
+ * `dest`, empty when there are none. The rename keeps a concurrent read from
+ * seeing half a file.
  */
 export const writePiUserInstructions = Effect.fn("writePiUserInstructions")(function* (
-  extensionPath: string,
+  dest: string,
+  projectId: string | undefined,
 ) {
   const fs = yield* FileSystem.FileSystem;
-  const dest = piUserInstructionsPath(extensionPath);
   const temporary = `${dest}.${yield* randomUuidV4}.tmp`;
-  yield* fs.writeFileString(temporary, currentUserInstructionsBlock() ?? "");
+  yield* fs.writeFileString(temporary, currentUserInstructionsBlock(projectId) ?? "");
   yield* fs.rename(temporary, dest);
 });
 
@@ -308,6 +307,7 @@ export function buildPiRpcLaunch(input: {
   readonly environment: NodeJS.ProcessEnv;
   readonly mcpSession: McpProviderSessionConfig | undefined;
   readonly extensionPath: string | undefined;
+  readonly userInstructionsPath?: string | undefined;
   readonly turnInstructionsPath?: string | undefined;
   readonly sessionPath?: string | undefined;
   readonly ephemeral?: boolean;
@@ -367,7 +367,9 @@ export function buildPiRpcLaunch(input: {
       ...(hasT3Extension && input.extensionPath !== undefined
         ? {
             [T3_PI_MCP_EXTENSION_PATH_ENV]: input.extensionPath,
-            [T3_PI_USER_INSTRUCTIONS_PATH_ENV]: piUserInstructionsPath(input.extensionPath),
+            ...(input.userInstructionsPath !== undefined
+              ? { [T3_PI_USER_INSTRUCTIONS_PATH_ENV]: input.userInstructionsPath }
+              : {}),
             ...(input.turnInstructionsPath !== undefined
               ? { [T3_PI_TURN_INSTRUCTIONS_PATH_ENV]: input.turnInstructionsPath }
               : {}),
