@@ -216,7 +216,8 @@ Or the installed OpenCode's start failed, with OpenCode's own status category:
 - `folder_unusable`: a folder it needs cannot be made or written, or the disk is full.
 - `not_found`: the program is gone, for example removed by antivirus.
 - `blocked`: the computer refused to run the program.
-- `exited`: it stopped while starting and its output matched none of these.
+- `exited`: it stopped, or the system killed it, while starting and its output matched none of
+  these.
 - `version_unsupported`: its version is unreadable or one the app refuses.
 - `models_missing`: it started but listed no models.
 - `auth`: a configured server rejected the password.

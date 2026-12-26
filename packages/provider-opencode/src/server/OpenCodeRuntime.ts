@@ -589,7 +589,22 @@ const makeOpenCodeRuntime = Effect.gen(function* () {
             });
       yield* Effect.addFinalizer(() => terminateCommandGroup.pipe(Effect.ignore));
       const [stdout, stderr, code] = yield* Effect.all(
-        [collectStreamAsString(child.stdout), collectStreamAsString(child.stderr), child.exitCode],
+        [
+          collectStreamAsString(child.stdout),
+          collectStreamAsString(child.stderr),
+          // Effect fails `exitCode` for a process a signal ended.
+          child.exitCode.pipe(
+            Effect.mapError(
+              (cause) =>
+                new OpenCodeRuntimeError({
+                  operation: "runOpenCodeCommand",
+                  detail: `'${input.binaryPath} ${input.args.join(" ")}' was stopped: ${openCodeRuntimeErrorDetail(cause)}`,
+                  reason: "exited",
+                  cause,
+                }),
+            ),
+          ),
+        ],
         { concurrency: "unbounded" },
       );
       const exitCode = Number(code);
@@ -781,7 +796,10 @@ const makeOpenCodeRuntime = Effect.gen(function* () {
     );
 
     const exitFiber = yield* child.exitCode.pipe(
-      Effect.flatMap((code) =>
+      Effect.map(Number),
+      // A signal leaves no exit code; without this the start would wait for its timeout.
+      Effect.orElseSucceed(() => null),
+      Effect.flatMap((exitCode) =>
         Effect.gen(function* () {
           // Allow trailing diagnostics to drain, but descendants can keep pipes open.
           const drained = yield* Fiber.joinAll([stdoutFiber, stderrFiber]).pipe(
@@ -792,7 +810,6 @@ const makeOpenCodeRuntime = Effect.gen(function* () {
           }
           const stdout = (yield* Ref.get(stdoutRef)) ?? "";
           const stderr = (yield* Ref.get(stderrRef)) ?? "";
-          const exitCode = Number(code);
           const reason = classifyStartupExit(stderr) ?? "exited";
           yield* Deferred.fail(
             readyDeferred,
