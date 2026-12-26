@@ -1,12 +1,17 @@
-const listeners = new Set<() => void>();
+type SendFeedbackListener = (text?: string) => void;
 
-/** Opens the feedback form in the notifications popover, from anywhere in the app. */
-export function requestSendFeedback(): void {
-  for (const listener of listeners) listener();
+const listeners = new Set<SendFeedbackListener>();
+
+/**
+ * Opens the feedback form in the notifications popover, from anywhere in the app.
+ * `text` starts an empty form; it never replaces what the person wrote.
+ */
+export function requestSendFeedback(text?: string): void {
+  for (const listener of listeners) listener(text);
 }
 
 /** Called on each request; the notifications button listens while it is mounted. */
-export function onSendFeedbackRequest(listener: () => void): () => void {
+export function onSendFeedbackRequest(listener: SendFeedbackListener): () => void {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
