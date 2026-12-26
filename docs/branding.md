@@ -82,7 +82,7 @@ literals against it and against the electron-builder config.
 | Prompt links            | `upcomputer://new`, `https://app.up.computer/new`                                                  | `packages/shared/src/promptLinks.ts`, `apps/web/src/components/promptLinks/`                                                                                                                      |
 | Worktree branch prefix  | `upcomputer/`                                                                                      | `packages/shared/src/git.ts`, `packages/contracts/src/settings.ts`                                                                                                                                |
 | Release links           | `krl-gr/upcomputer` releases, `core-v` tags                                                        | `apps/web/src/components/desktopUpdate.logic.ts`                                                                                                                                                  |
-| CLI archives            | `krl-gr/upcomputer` (not published yet, fails closed)                                              | `packages/shared/src/cliRelease.ts`                                                                                                                                                               |
+| Server archives         | `krl-gr/upcomputer` nightlies, Linux only; Stable tags are `core-v`, not upstream's `v`            | `packages/shared/src/cliRelease.ts`, `scripts/install.sh`, `packages/ssh/src/tunnel.ts`                                                                                                           |
 
 ## iPhone and Android app
 

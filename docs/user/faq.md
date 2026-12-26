@@ -113,7 +113,8 @@ and notarized.
 
 Your agents run wherever Up.computer runs: your desktop, a server or a VPS. You connect to it from
 elsewhere. UpComputer Connect is the easy path: sign in on both sides and link the computer. Pairing
-over your local network and Tailscale work too. On a server without the desktop app, run
+over your local network and Tailscale work too. On a Linux server without the desktop app,
+[install the server on its own](./install.md#linux-server-without-a-desktop), then run
 `up remote`. See [Remote access](./remote-access.md).
 
 There are phone apps too, in beta: iPhone through TestFlight and Android as an APK. Get both from

@@ -159,7 +159,7 @@ When `maxRuntimeMode` is set, users cannot modify provider launch settings (`bin
 ### Updates
 
 - `mode`: `"auto"` or `"off"` (when updates are managed externally).
-- `feedUrl`: Custom update mirror matching GitHub Release layout (`latest*.yml` and installers at root, where desktop apps update from). `up update` and background services look for `t3-*` archives and `SHA256SUMS` under `v<version>/`, but Up.computer releases do not include CLI archives yet, so those updates cannot come from a mirror.
+- `feedUrl`: Custom update mirror matching GitHub Release layout (`latest*.yml` and installers at root, where desktop apps update from). `up update` and background services look for `t3-*` archives and `SHA256SUMS` under the release's tag: `v<version>/` for Nightly, `core-v<version>/` for Stable. Only Nightly releases for Linux include these archives for now.
 - `allowNightly: false`: Disables the nightly channel.
 
 ## What a policy does not cover

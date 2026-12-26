@@ -36,9 +36,10 @@ The desktop app does not move itself to the other track. To switch, pick the tra
 | Installed `up` CLI                  | Run `up update <version>` on the host (then `up service restart` if you declined the restart prompt). |
 
 Up.computer is not published to npm. The desktop app and its server update from
-[GitHub Releases](https://github.com/krl-gr/upcomputer/releases). Release
-downloads for servers that run without the desktop app are not published yet, so
-updating such a server fails and it keeps running its current version.
+[GitHub Releases](https://github.com/krl-gr/upcomputer/releases). So does a
+[Linux server without the desktop app](./install.md#linux-server-without-a-desktop),
+to Nightly versions only for now. Updating a server to a version without a server
+download fails, and it keeps running its current version.
 
 Providers installed with npm check for updates through the server's own npm, so
 those checks use npm's configured registry, authentication, and proxy settings.
