@@ -421,6 +421,11 @@ import { CONVERSATION_UNDER_HIDDEN_HEADER_CLASS } from "./chat/chatHeaderLayout"
 import { isFailedHistoryLoad } from "./chat/MessagesTimeline.logic";
 import { ThreadTimeline } from "./chat/ThreadTimeline";
 import { answeringAgentSetupOffer, useAgentSetupOffer } from "../onboardingSurface/AgentSetupOffer";
+import {
+  FirstRunAgentLineSlot,
+  FirstRunAgentPageSlot,
+  useFirstRunAgentDesign,
+} from "../onboardingSurface/FirstRunAgentSetupState";
 import { StarterPrompts } from "../onboardingSurface/StarterPrompts";
 import { FirstRunTelemetryNotice } from "../onboardingSurface/TelemetryNotice";
 import { NativeChildWorkDialog } from "./chat/NativeChildWorkDialog";
@@ -2066,6 +2071,7 @@ export default function ChatView(props: ChatViewProps) {
     backgroundSubmissionPending,
     hasWorktreeSetupCard: worktreeSetup !== null,
   });
+  const firstRunAgentDesign = useFirstRunAgentDesign();
   const {
     transitionGroupRef: draftHeroTransitionGroupRef,
     composerAnchorRef: draftHeroComposerAnchorRef,
@@ -4656,7 +4662,7 @@ export default function ChatView(props: ChatViewProps) {
                     <div className="absolute inset-x-0 bottom-full">
                       <div
                         // The dictation level pill floats in the same spot, so the headline steps up for it.
-                        className="pb-4 group-has-data-[composer-shoulder-tab]/composer-stack:pb-0 group-has-data-[chat-composer-dictation-pill]/composer-stack:pb-14"
+                        className="pb-4 group-has-data-[first-run-agent-page]/composer-stack:invisible group-has-data-[composer-shoulder-tab]/composer-stack:pb-0 group-has-data-[chat-composer-dictation-pill]/composer-stack:pb-14"
                         style={
                           forceExpandedMobileComposer
                             ? { viewTransitionName: MOBILE_DRAFT_HEADLINE_VIEW_TRANSITION_NAME }
@@ -4684,7 +4690,14 @@ export default function ChatView(props: ChatViewProps) {
                       threadRef={activeThreadRef}
                       onOpenThread={onOpenRelatedThreadStable}
                     />
-                    <div className="relative">
+                    {isDraftHeroState && composerBannerItems.length === 0 ? (
+                      <FirstRunAgentPageSlot
+                        environmentId={environmentId}
+                        provider={activeProviderStatus}
+                        catalogKnown={serverConfig !== null}
+                      />
+                    ) : null}
+                    <div className="relative group-has-data-[first-run-agent-page]/composer-stack:invisible">
                       <ComposerSurface.Shell
                         contextRow={showComposerContextStrip}
                         className={composerLookClass("shell")}
@@ -4818,6 +4831,11 @@ export default function ChatView(props: ChatViewProps) {
                                 lockedProvider={modelPickerLockedProvider}
                                 providerStatuses={providerStatuses as ServerProvider[]}
                                 providerCatalogKnown={serverConfig !== null}
+                                firstRunAgentShownOutside={
+                                  isDraftHeroState &&
+                                  composerBannerItems.length === 0 &&
+                                  firstRunAgentDesign !== "today"
+                                }
                                 activeProjectDefaultModelSelection={
                                   activeProjectDefaultModelSelection
                                 }
@@ -5022,16 +5040,21 @@ export default function ChatView(props: ChatViewProps) {
                           <ComposerBannerStack items={composerBannerItems} detached />
                         </div>
                       ) : null}
-                      {/* UpComputer: examples for a person who has not sent a message yet. */}
-                      {isDraftHeroState &&
-                      activeProjectIsScratch &&
-                      canOperateThread &&
-                      composerBannerItems.length === 0 ? (
-                        <StarterPrompts
-                          draftId={draftId}
+                      {/* UpComputer: the first agent's setup, then examples for a person who has not sent a message yet. */}
+                      {isDraftHeroState && composerBannerItems.length === 0 ? (
+                        <FirstRunAgentLineSlot
+                          environmentId={environmentId}
                           provider={activeProviderStatus}
-                          onPick={sendOfferedTextStable}
-                        />
+                          catalogKnown={serverConfig !== null}
+                        >
+                          {activeProjectIsScratch && canOperateThread ? (
+                            <StarterPrompts
+                              draftId={draftId}
+                              provider={activeProviderStatus}
+                              onPick={sendOfferedTextStable}
+                            />
+                          ) : null}
+                        </FirstRunAgentLineSlot>
                       ) : null}
                     </div>
                     <div

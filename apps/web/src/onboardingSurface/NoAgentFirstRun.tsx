@@ -20,6 +20,8 @@ import {
 } from "./FirstRunAgent";
 import { NoAgentScreen } from "./NoAgentScreen";
 import { TelemetryNotice } from "./TelemetryNotice";
+import { useFirstRunAgentDesign } from "./FirstRunAgentSetupState";
+import { useFirstRunAgentPreview } from "./firstRunAgentPreview";
 import {
   readNoAgentScreenRecord,
   updateNoAgentScreenRecord,
@@ -60,6 +62,15 @@ export function FirstRunAgentSetup({
     setSetup((current) => ({ ...current, screen: "closed" }));
   }, [screenOpen, setSetup, setup.screen]);
 
+  const preview = useFirstRunAgentPreview();
+  if (preview !== null) {
+    return preview.place === "screen" ? (
+      <NoAgentFirstRunScreen environmentId={environmentId} />
+    ) : (
+      children
+    );
+  }
+
   const waiting = setup.start === null || setup.start === "wait";
   return (
     <>
@@ -86,8 +97,10 @@ function NoAgentFirstRunScreen({ environmentId }: { readonly environmentId: Envi
     setup.start === "install",
   );
   const place = useNoAgentScreenPlace(environmentId);
+  const design = useFirstRunAgentDesign();
+  const preview = useFirstRunAgentPreview();
   const view: NoAgentScreenView =
-    setup.screen === "install"
+    setup.screen === "install" || preview !== null
       ? resolveNoAgentScreenInstallView({ status, installed, retrying })
       : { kind: "offer" };
   const record = (action: ScreenAction) =>
@@ -125,6 +138,7 @@ function NoAgentFirstRunScreen({ environmentId }: { readonly environmentId: Envi
       view={view}
       place={place}
       freeAgentReady={freeAgentReady}
+      quiet={design === "page"}
       notice={<TelemetryNotice environmentId={environmentId} className="px-6 pb-4 text-center" />}
       onInstall={() => {
         const attempt = setup.installClicks + 1;
@@ -140,7 +154,8 @@ function NoAgentFirstRunScreen({ environmentId }: { readonly environmentId: Envi
           ...current,
           start: "install",
           source: "no_agent_screen",
-          screen: "install",
+          // The chat opens at once and shows the setup itself.
+          screen: design === "line" ? "closed" : "install",
           installClicks: attempt,
         }));
         // Back from "Set up another way": the install went on, and a failed one runs again.

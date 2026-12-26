@@ -13,6 +13,7 @@ import { environmentThreadShells } from "../state/threads";
 import { useAtomCommand } from "../state/use-atom-command";
 import { getOnboardingProviderState } from "../onboarding/providerReadiness.logic";
 import { shouldCreateAgentSetupOffer, updateAgentSetupOfferRecord } from "./agentSetupOffer.logic";
+import { previewFirstRunAgentStatus, useFirstRunAgentPreview } from "./firstRunAgentPreview";
 import { updateNoAgentScreenRecord } from "./noAgentScreenRecord";
 import {
   countReadyOnboardingProviders,
@@ -61,6 +62,9 @@ const firstRunAgentAtom = Atom.family((_environmentId: EnvironmentId) =>
     readonly startup: FirstRunAgentStartup | null;
     /** Set once the automatic retry ran, with the failed install it replaced, if any. */
     readonly autoRetry: { readonly failedInstallId: string | null } | null;
+    /** The person's own retry, shared so the chat shows one that began on the no-agent screen. */
+    readonly retryRunning: boolean;
+    readonly retriedInstallId: string | null | undefined;
     /** When this window finished first-run onboarding, if it did. */
     readonly onboardedAt: number | null;
     readonly firstScreenIdleReported: boolean;
@@ -77,6 +81,8 @@ const firstRunAgentAtom = Atom.family((_environmentId: EnvironmentId) =>
     startError: null,
     startup: null,
     autoRetry: null,
+    retryRunning: false,
+    retriedInstallId: undefined,
     onboardedAt: null,
     firstScreenIdleReported: false,
     source: null,
@@ -509,8 +515,6 @@ export function useFirstRunAgentStatus(
   ).data;
   const runAttempt = useRunFirstRunAgentAttempt(environmentId);
   const recordClientEvent = useRecordClientEvent();
-  const [requestRunning, setRequestRunning] = useState(false);
-  const [retriedInstallId, setRetriedInstallId] = useState<string | null | undefined>(undefined);
   const installSucceeded = install?.phase === "succeeded";
   const openCode = providers?.find(
     (provider) => provider.instanceId === FIRST_RUN_AGENT_INSTANCE_ID,
@@ -536,8 +540,11 @@ export function useFirstRunAgentStatus(
       outcome: "retried",
       ...sourceProps(setup.source),
     });
-    setRequestRunning(true);
-    setRetriedInstallId(recheck ? undefined : (install?.operationId ?? null));
+    setSetup((current) => ({
+      ...current,
+      retryRunning: true,
+      retriedInstallId: recheck ? undefined : (install?.operationId ?? null),
+    }));
     if (recheck) {
       setSetup((current) =>
         current.startup === null || current.startup.operationId !== install.operationId
@@ -554,19 +561,23 @@ export function useFirstRunAgentStatus(
     const timedOut = after(FIRST_RUN_AGENT_START_TIMEOUT_MS).then(() => "timedOut" as const);
     void Promise.all([Promise.race([attempt, timedOut]), after(RETRY_FEEDBACK_MS)])
       .then(([result]) => {
-        if (result === "timedOut") setRetriedInstallId(undefined);
+        if (result === "timedOut") {
+          setSetup((current) => ({ ...current, retriedInstallId: undefined }));
+        }
       })
-      .finally(() => setRequestRunning(false));
+      .finally(() => setSetup((current) => ({ ...current, retryRunning: false })));
   };
   const status =
     resolved?.kind === "failed" && OWN_FAILURE_MESSAGES.has(resolved.message)
       ? { ...resolved, message: m(resolved.message) }
       : resolved;
   const retrying = firstRunAgentRetrying({
-    requestRunning,
-    retriedInstallId,
+    requestRunning: setup.retryRunning,
+    retriedInstallId: setup.retriedInstallId,
     startError: setup.startError,
     install,
   });
+  const preview = useFirstRunAgentPreview();
+  if (preview !== null) return previewFirstRunAgentStatus(preview);
   return { status, installed: installSucceeded, retrying, retry };
 }

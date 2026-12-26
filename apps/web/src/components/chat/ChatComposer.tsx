@@ -621,6 +621,8 @@ export interface ChatComposerProps {
   lockedProvider: ProviderDriverKind | null;
   providerStatuses: ServerProvider[];
   providerCatalogKnown: boolean;
+  /** UpComputer: the empty chat shows the first agent's setup itself, outside this composer. */
+  firstRunAgentShownOutside?: boolean;
   activeProjectDefaultModelSelection: ModelSelection | null | undefined;
   activeThreadModelSelection: ModelSelection | null | undefined;
   reportedModelSelection?: ModelSelection | null;
@@ -1373,6 +1375,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         : multipleModelSelections === null && isFirstRunAgentChecking(selectedProviderEntry)),
   );
   const firstRunAgentStatus = firstRunAgent.status;
+  const firstRunAgentShownOutside =
+    props.firstRunAgentShownOutside === true && firstRunAgentStatus !== null;
   const noProviderAvailable = noSelectableProvider || firstRunAgentStatus !== null;
   const providerCatalogPending = noProviderAvailable && !providerCatalogKnown;
   const showProviderUnavailable = noProviderAvailable && !providerCatalogPending;
@@ -3672,7 +3676,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const composerControlsBar = (
     <ComposerControlsBar
       environmentId={environmentId}
-      firstRunAgentControls={firstRunAgentControls}
+      firstRunAgentControls={firstRunAgentShownOutside ? <></> : firstRunAgentControls}
       providerSetupTarget={providerSetupTarget}
       workspaceCwd={gitCwd}
       routeKind={typeof composerDraftTarget === "string" ? "draft" : routeKind}
@@ -5519,7 +5523,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                       contextRecords={composerContextRecords}
                       theme={resolvedTheme}
                     />
-                  ) : showProviderUnavailable ? (
+                  ) : showProviderUnavailable && !firstRunAgentShownOutside ? (
                     (firstRunAgentPlaceholder ?? gt`Enable a provider in Settings`)
                   ) : prompt.length === 0 && offeredPromptSuggestion !== null ? (
                     <span dir="auto" className="block truncate text-start">
@@ -5742,7 +5746,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                               : gt`Type your own answer, or leave this blank to use the selected option`
                           : projectSelectionRequired
                             ? gt`Choose a project above to start a thread`
-                            : showProviderUnavailable
+                            : showProviderUnavailable && !firstRunAgentShownOutside
                               ? (firstRunAgentPlaceholder ??
                                 gt`Enable a provider in Settings to send a message`)
                               : (agentSetupOfferPlaceholder ??

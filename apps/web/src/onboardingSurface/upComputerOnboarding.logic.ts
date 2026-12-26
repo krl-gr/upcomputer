@@ -86,7 +86,12 @@ export const FIRST_RUN_AGENT_INSTANCE_ID = defaultInstanceIdForDriver(
  */
 export function isFirstRunAgentChecking(entry: ProviderInstanceEntry | undefined): boolean {
   if (entry?.instanceId !== FIRST_RUN_AGENT_INSTANCE_ID) return false;
-  const { snapshot } = entry;
+  return isFirstRunAgentCheckingSnapshot(entry.snapshot);
+}
+
+export function isFirstRunAgentCheckingSnapshot(
+  snapshot: Pick<ServerProvider, "enabled" | "status" | "statusPending">,
+): boolean {
   return snapshot.statusPending === true || !snapshot.enabled || snapshot.status === "disabled";
 }
 

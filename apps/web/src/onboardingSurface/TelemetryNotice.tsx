@@ -8,6 +8,7 @@ import { useTelemetryPreference } from "../components/settings/UsageDataSetting"
 import { PRIVACY_POLICY_URL } from "../legalLinks";
 import { cn } from "../lib/utils";
 import { managedTelemetryOffMessage, useManagedPolicy } from "../state/managedPolicy";
+import { useFirstRunAgentPreview } from "./firstRunAgentPreview";
 import { turnRequestedAtom, useFirstRunAgentSetup } from "./FirstRunAgent";
 
 /** What the app collects and how to turn it off, on every first screen a new user can see. */
@@ -22,7 +23,9 @@ export function TelemetryNotice({
   const messages = useMessages();
   const [preference] = useTelemetryPreference(environmentId);
   const lockedOff = useTelemetryLockedOffMessage();
-  const telemetryOff =
+  // A dev server always has usage data off; the preview shows what a new user reads.
+  const preview = useFirstRunAgentPreview() !== null;
+  const offMessage =
     managedTelemetryOffMessage(useManagedPolicy(environmentId), messages) ??
     (preference?.lockedBy === "policy"
       ? gt`Your organization turned off usage data.`
@@ -31,6 +34,7 @@ export function TelemetryNotice({
         : preference?.enabled === false
           ? gt`Usage data is off.`
           : lockedOff);
+  const telemetryOff = preview ? undefined : offMessage;
   return (
     <p className={cn("text-2xs leading-relaxed text-muted-foreground/70", className)}>
       {telemetryOff === undefined ? (
@@ -82,5 +86,8 @@ export function FirstRunTelemetryNotice(props: {
 }) {
   const [{ start }] = useFirstRunAgentSetup(props.environmentId);
   const turnRequested = useAtomValue(turnRequestedAtom);
-  return start === null || turnRequested ? null : <TelemetryNotice {...props} />;
+  const preview = useFirstRunAgentPreview();
+  return (start === null && preview === null) || turnRequested ? null : (
+    <TelemetryNotice {...props} />
+  );
 }

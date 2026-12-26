@@ -13,6 +13,7 @@ import { Spinner } from "../components/ui/spinner";
 import { isElectron } from "../env";
 import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
 import { cn } from "../lib/utils";
+import { FirstRunAgentPage } from "./FirstRunAgentSetupState";
 import { NO_AGENT_COPY } from "./noAgentScreenCopy";
 import {
   noAgentScreenDownloadPercent,
@@ -43,6 +44,7 @@ export function NoAgentScreen({
   onSetUpMyself,
   onCopyPrompt,
   notice,
+  quiet = false,
 }: {
   readonly view: NoAgentScreenView;
   readonly place: NoAgentScreenPlace;
@@ -57,6 +59,8 @@ export function NoAgentScreen({
   readonly onCopyPrompt: () => void;
   /** Sits quietly at the bottom of the window in every state. */
   readonly notice?: ReactNode;
+  /** Installing and a failure as the chat's own setup page shows them, without the picture. */
+  readonly quiet?: boolean;
 }) {
   const m = useMessages();
   const offer = view.kind === "offer";
@@ -77,41 +81,49 @@ export function NoAgentScreen({
         <div className="drag-region h-(--workspace-topbar-height) shrink-0" aria-hidden />
       ) : null}
       <div className="flex min-h-0 flex-1 items-center-safe justify-center overflow-y-auto scrollbar-gutter-both px-4 py-8 [@media(max-height:34rem)]:py-2 sm:px-6">
-        <section className="w-full max-w-lg text-center" aria-labelledby="no-agent-screen-title">
-          {/* A short window drops the picture so the three cards stay in view. */}
-          <div className={cn("mb-8", offer && "[@media(max-height:42rem)]:hidden")}>
-            <AgentIconStack />
-          </div>
+        {quiet && view.kind !== "offer" ? (
+          <FirstRunAgentPage
+            view={view.kind === "installing" ? { ...view, kind: "working" } : view}
+            actions={{ tryAgain: onTryAgain, connectAnother: onSetUpAnotherWay, report: null }}
+            leaveWhileWorking
+          />
+        ) : (
+          <section className="w-full max-w-lg text-center" aria-labelledby="no-agent-screen-title">
+            {/* A short window drops the picture so the three cards stay in view. */}
+            <div className={cn("mb-8", offer && "[@media(max-height:42rem)]:hidden")}>
+              <AgentIconStack />
+            </div>
 
-          <h1
-            id="no-agent-screen-title"
-            className="text-2xl font-semibold tracking-tight text-foreground [@media(max-height:34rem)]:text-xl"
-          >
-            {m(title)}
-          </h1>
-          {view.kind === "offer" ? (
-            <Offer
-              place={place}
-              freeAgentReady={freeAgentReady}
-              copied={copiedOverride}
-              onInstall={onInstall}
-              onSetUpMyself={onSetUpMyself}
-              onCopyPrompt={onCopyPrompt}
-            />
-          ) : view.kind === "installing" ? (
-            <Installing
-              phase={view.phase}
-              progress={view.progress}
-              onSetUpAnotherWay={onSetUpAnotherWay}
-            />
-          ) : (
-            <Failed
-              reason={view.reason}
-              onTryAgain={onTryAgain}
-              onSetUpAnotherWay={onSetUpAnotherWay}
-            />
-          )}
-        </section>
+            <h1
+              id="no-agent-screen-title"
+              className="text-2xl font-semibold tracking-tight text-foreground [@media(max-height:34rem)]:text-xl"
+            >
+              {m(title)}
+            </h1>
+            {view.kind === "offer" ? (
+              <Offer
+                place={place}
+                freeAgentReady={freeAgentReady}
+                copied={copiedOverride}
+                onInstall={onInstall}
+                onSetUpMyself={onSetUpMyself}
+                onCopyPrompt={onCopyPrompt}
+              />
+            ) : view.kind === "installing" ? (
+              <Installing
+                phase={view.phase}
+                progress={view.progress}
+                onSetUpAnotherWay={onSetUpAnotherWay}
+              />
+            ) : (
+              <Failed
+                reason={view.reason}
+                onTryAgain={onTryAgain}
+                onSetUpAnotherWay={onSetUpAnotherWay}
+              />
+            )}
+          </section>
+        )}
       </div>
       {notice}
     </main>
