@@ -40,6 +40,8 @@ threads come with them, and settled threads go to the archive.
 - Settings and keyboard shortcuts you already changed in Up.computer stay as they are.
 - Sign-ins, API keys, scheduled prompts and running work are not copied. If an agent asks
   you to sign in, do it in **Settings → Providers**.
+- An extra provider account that used environment variables or an API key arrives turned off. Add
+  what is missing in **Settings → Providers**, then turn it on.
 - Importing again later adds only new threads. New messages in threads you already imported are
   not added.
 

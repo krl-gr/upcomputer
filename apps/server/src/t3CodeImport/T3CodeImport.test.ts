@@ -324,6 +324,16 @@ const makeFixture = Effect.fn(function* () {
           environment: [{ name: "OPENAI_API_KEY", value: "sk-leaked", sensitive: true }],
           config: { binaryPath: "/opt/codex", apiKey: "sk-leaked" },
         },
+        claude_args: {
+          driver: "claudeAgent",
+          config: { homePath: "/opt/claude", launchArgs: "--settings token=leaked-argument" },
+        },
+        claude_plain: { driver: "claudeAgent", config: { launchArgs: "--chrome" } },
+        // Turned off, this would take away the Claude that works here.
+        claudeAgent: {
+          driver: "claudeAgent",
+          environment: [{ name: "CLAUDE_CONFIG_DIR", value: "/work", sensitive: false }],
+        },
       },
     }),
   );
@@ -507,8 +517,19 @@ it.effect(
           const saved: ServerSettingsValue = yield* settings.getSettings;
           assert.equal(saved.branchNamePrefix, "mine");
           assert.equal(saved.threadTitleInstructions, "Ours");
-          assert.include(JSON.stringify(saved.providerInstances), "/opt/codex");
-          assert.notInclude(JSON.stringify(saved), "sk-leaked");
+          assert.deepEqual(saved.providerInstances as unknown, {
+            codex_work: {
+              driver: "codex",
+              enabled: false,
+              config: { binaryPath: "/opt/codex" },
+            },
+            claude_args: {
+              driver: "claudeAgent",
+              enabled: false,
+              config: { homePath: "/opt/claude" },
+            },
+            claude_plain: { driver: "claudeAgent", config: { launchArgs: "--chrome" } },
+          });
           const keybindings = yield* Keybindings.Keybindings;
           assert.include(
             JSON.stringify((yield* keybindings.loadConfigState).keybindings),

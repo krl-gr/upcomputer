@@ -15,7 +15,11 @@ import {
   type ClientSettings,
   type ServerSettingsPatch,
 } from "@t3tools/contracts/settings";
-import { ProviderInstanceConfig, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import {
+  defaultInstanceIdForDriver,
+  ProviderInstanceConfig,
+  ProviderInstanceId,
+} from "@t3tools/contracts/providerInstance";
 import { containsSecretReference } from "@t3tools/contracts/settingsSecretValue";
 import type { T3CodeChangeCounts } from "@t3tools/contracts/t3CodeImport";
 import { CLIENT_SETTINGS_FILE_NAME } from "@t3tools/shared/clientSettingsFile";
@@ -232,30 +236,58 @@ export function planServerSettings(raw: JsonObject, current: ServerSettings) {
 
 /** Whatever reads like a credential stays behind, also where no schema marks it as one. */
 const CREDENTIAL_NAME = /key|token|secret|password|credential|auth|header|cookie/i;
+const CREDENTIAL_VALUE =
+  /\b(?:sk-|gh[pousr]_|github_pat_|glpat-|xox[abprs]-|AIza|AKIA)[\w-]{8,}|:\/\/[^\s/@]+@/;
+/** These name a way to sign in. */
+const SIGN_IN_METHODS = new Set(["authMethod", "authMethodId"]);
+/** Command lines, where a credential's name is part of the text. */
+const ARGUMENTS = new Set(["launchArgs", "commandArgs"]);
 
-/** T3 Code's provider instances without their environment, credentials and usage answers. */
+function isCredential(field: string, value: unknown) {
+  const text = JSON.stringify(value) ?? "";
+  return (
+    (CREDENTIAL_NAME.test(field) && !SIGN_IN_METHODS.has(field)) ||
+    (ARGUMENTS.has(field) && CREDENTIAL_NAME.test(text)) ||
+    CREDENTIAL_VALUE.test(text) ||
+    containsSecretReference(value)
+  );
+}
+
+/**
+ * T3 Code's provider instances without their environment, credentials and usage answers. What stays
+ * behind can choose the account or the gateway, so an instance that lost any of it arrives turned
+ * off instead of running as another account. A driver's default instance is then left out, because
+ * turned off it would take away the one that works here.
+ */
 export function importedInstances(raw: JsonObject): Record<string, ProviderInstanceConfig> {
   if (!isObject(raw.providerInstances)) return {};
   return Object.fromEntries(
     Object.entries(raw.providerInstances).flatMap(([key, entry]) => {
       const id = Option.getOrUndefined(decodeInstanceId(key));
       if (id === undefined || !isObject(entry)) return [];
-      const { environment: _environment, usageAccess: _usageAccess, config, ...rest } = entry;
+      const { environment, usageAccess: _usageAccess, config, ...rest } = entry;
       const instance = Option.getOrUndefined(decodeInstance(rest));
       if (instance === undefined) return [];
       const secrets = providerSecretFields.get(instance.driver);
       // A driver this build does not know may keep a credential under any name.
-      const kept =
-        secrets === undefined || !isObject(config)
-          ? []
-          : Object.entries(config).filter(
-              ([field, value]) =>
-                !secrets.includes(field) &&
-                !CREDENTIAL_NAME.test(field) &&
-                !containsSecretReference(value),
-            );
+      const fields = isObject(config)
+        ? Object.entries(config).filter(([, value]) => !isUnset(value, ""))
+        : [];
+      const kept = fields.filter(
+        ([field, value]) =>
+          secrets !== undefined && !secrets.includes(field) && !isCredential(field, value),
+      );
+      const incomplete = !isUnset(environment, "") || kept.length < fields.length;
+      if (incomplete && id === defaultInstanceIdForDriver(instance.driver)) return [];
       return [
-        [id, kept.length === 0 ? instance : { ...instance, config: Object.fromEntries(kept) }],
+        [
+          id,
+          {
+            ...instance,
+            ...(kept.length === 0 ? {} : { config: Object.fromEntries(kept) }),
+            ...(incomplete ? { enabled: false } : {}),
+          },
+        ],
       ];
     }),
   );
