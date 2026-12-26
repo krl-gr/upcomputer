@@ -42,6 +42,7 @@ import {
   ComposerToolbarRow,
   ComposerToolbarScroller,
 } from "../../components/ComposerToolbar";
+import { BottomSheetContext } from "../../components/ui/BottomSheetContext";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { GlassSurface } from "../../components/ui/GlassSurface";
 import { LoadingScreen } from "../../components/LoadingScreen";
@@ -631,6 +632,8 @@ function ThreadTerminal(props: {
   // the keyboard itself, so the terminal keeps the composer's inset and adds no keyboard height.
   const botChatPanel = use(BotChatPanelContext);
   const inBotChatPanel = botChatPanel !== null;
+  // Up.computer: Android's sheet around a regular chat's panel shrinks for the keyboard too.
+  const inShrinkingSheet = use(BottomSheetContext) && Platform.OS === "android";
   const keyboardHeight = useKeyboardState((state) => state.height);
   const keyboardShowEpoch = useSyncExternalStore(subscribeKeyboardShowing, getKeyboardShowEpoch);
   // The accessory follows the keyboard, except that the dismiss and show
@@ -648,7 +651,7 @@ function ThreadTerminal(props: {
         (!SHOWCASE_ENABLED || keyboardFocusRequest > 0 || isKeyboardVisible)
       : !SHOWCASE_ENABLED;
   const terminalBottomInset =
-    (isKeyboardVisible && !inBotChatPanel ? keyboardHeight : 0) +
+    (isKeyboardVisible && !inBotChatPanel && !inShrinkingSheet ? keyboardHeight : 0) +
     (isAccessoryVisible ? TERMINAL_ACCESSORY_HEIGHT : 0);
 
   const terminalMenuSessions: ReadonlyArray<TerminalMenuSession> = buildTerminalMenuSessions(
@@ -1085,6 +1088,7 @@ function ThreadTerminal(props: {
               ) : null}
               {isAccessoryVisible ? (
                 <KeyboardStickyView
+                  enabled={!inShrinkingSheet}
                   style={{
                     position: "absolute",
                     bottom: inBotChatPanel ? insets.bottom : 0,

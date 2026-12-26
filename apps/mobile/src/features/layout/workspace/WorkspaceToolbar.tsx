@@ -10,6 +10,10 @@ import { useSettingsEnvironmentMenu } from "../../settings/components/SettingsEn
 import type { SearchBarCommands } from "react-native-screens";
 
 import { NATIVE_LIQUID_GLASS_SUPPORTED } from "../../../native/native-glass";
+import {
+  SearchCloseObserver,
+  type SearchCloseObserverCommands,
+} from "../../../native/SearchCloseObserver";
 import { NativeStackScreenOptions } from "../../../native/StackHeader";
 import {
   NativePrimaryColumnContext,
@@ -56,6 +60,7 @@ export function WorkspaceToolbar(props: {
   const { layout, togglePrimarySidebar } = useAdaptiveWorkspaceLayout();
   const { panes } = useWorkspacePaneState();
   const searchRef = useRef<SearchBarCommands>(null);
+  const searchCloseRef = useRef<SearchCloseObserverCommands>(null);
   const openPullRequestReference = useOpenPullRequestReference();
   const settingsMenu = useSettingsEnvironmentMenu();
   // The Settings list takes the selected tab's place, so search follows it.
@@ -107,10 +112,11 @@ export function WorkspaceToolbar(props: {
     lastNativeQueryRef.current = "";
     workspace.cancelSearch(selectedTab);
   };
-  const searchFocused = () =>
-    tab.searchMode === "resting"
-      ? enterSearch()
-      : workspace.dispatch({ type: "search", tab: selectedTab });
+  const searchFocused = () => {
+    searchCloseRef.current?.watch();
+    if (tab.searchMode === "resting") enterSearch();
+    else workspace.dispatch({ type: "search", tab: selectedTab });
+  };
   useHardwareKeyboardCommand("focusSearch", focusSearch);
   // Home draws the Settings list under the `Settings` route, which holds navigation focus.
   const settingsListOnTop = useNavigationState(
@@ -136,6 +142,7 @@ export function WorkspaceToolbar(props: {
       // which would hide the query that still filters the list.
       if (NATIVE_LIQUID_GLASS_SUPPORTED) {
         searchRef.current?.setActive(true);
+        searchCloseRef.current?.watch();
         if (tab.searchMode === "active") searchRef.current?.focus();
       }
     }
@@ -187,6 +194,9 @@ export function WorkspaceToolbar(props: {
   ) : null;
   return (
     <>
+      {NATIVE_LIQUID_GLASS_SUPPORTED && deviceType === "phone" ? (
+        <SearchCloseObserver ref={searchCloseRef} onClose={cancelSearch} />
+      ) : null}
       <NativeStackScreenOptions
         optionsVersion={[selectedTab, tab.searchMode]}
         listeners={{ transitionEnd: restoreSearch }}

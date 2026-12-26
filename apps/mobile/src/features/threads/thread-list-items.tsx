@@ -2023,6 +2023,17 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       handOff: handOffActions,
     };
     const trailingWithArchive = [...copyActions, ...autoSettleMenuItems, archiveAction];
+    const snoozeActions: MenuAction[] =
+      swipeActions.secondary === "snooze"
+        ? [
+            {
+              id: "snooze",
+              title: gt({ context: "verb, thread action" })`Snooze`,
+              image: "clock",
+              subactions: snoozePresetActions,
+            },
+          ]
+        : [];
     if (snoozedRow) {
       return layoutThreadListRowMenuActions(
         {
@@ -2039,7 +2050,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       return layoutThreadListRowMenuActions(
         {
           ...shared,
-          direct: [archiveAction, ...pinMenuItems, ...quickTail],
+          direct: [archiveAction, ...snoozeActions, ...pinMenuItems, ...quickTail],
           organize: [...organizeBase, ...reorderMenuItems],
           trailing: copyActions,
           destructive: [localized(LEGACY_MENU_ACTIONS[1]!)],
@@ -2067,21 +2078,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     return layoutThreadListRowMenuActions(
       {
         ...shared,
-        direct: [
-          localized(CARD_MENU_ACTIONS[0]!),
-          ...(swipeActions.secondary === "snooze"
-            ? [
-                {
-                  id: "snooze",
-                  title: gt({ context: "verb, thread action" })`Snooze`,
-                  image: "clock",
-                  subactions: snoozePresetActions,
-                },
-              ]
-            : []),
-          ...pinMenuItems,
-          ...quickTail,
-        ],
+        direct: [localized(CARD_MENU_ACTIONS[0]!), ...snoozeActions, ...pinMenuItems, ...quickTail],
         organize: [...organizeBase, ...reorderMenuItems],
         trailing: trailingWithArchive,
         destructive: [localized(CARD_MENU_ACTIONS[1]!)],
@@ -2272,13 +2269,20 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     swipeActions.primary,
     thread.title,
   ]);
-  const buttons = resolveThreadSwipeButtons(
+  const resolvedButtons = resolveThreadSwipeButtons(
     swipeActions,
     props.threadSwipes,
     thread,
     canOperateThread,
     props.pinningSupported,
   );
+  // Archive needs the server, unlike the Settle it stands in for; Snooze still works offline.
+  const offered = (id: typeof resolvedButtons.primary) =>
+    id === "archive" && !canOperateThread ? null : id;
+  const buttons = {
+    primary: offered(resolvedButtons.primary),
+    secondary: offered(resolvedButtons.secondary),
+  };
   function swipeButton(id: typeof buttons.primary) {
     if (id === null) return null;
     if (id === swipeActions.primary) return defaultAction;
@@ -2332,7 +2336,9 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   const primaryAction = swipeButton(buttons.primary ?? buttons.secondary);
   const secondaryAction = buttons.primary === null ? null : swipeButton(buttons.secondary);
   const canUseMenu =
-    canOperateThread || (triageOnly && TRIAGE_MENU_ACTION_IDS.has(swipeActions.primary));
+    canOperateThread ||
+    (triageOnly &&
+      (TRIAGE_MENU_ACTION_IDS.has(swipeActions.primary) || swipeActions.secondary !== null));
 
   const projectIconFallbacks = props.projectIconFallbacks ?? [];
   const muteTitle =

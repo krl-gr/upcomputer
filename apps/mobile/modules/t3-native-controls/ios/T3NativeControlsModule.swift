@@ -62,6 +62,12 @@ public final class T3NativeControlsModule: Module {
       ViewName("ScrollEdgeBleed")
     }
 
+    View(UpSearchCloseObserverView.self) {
+      ViewName("SearchCloseObserver")
+      Events("onClose")
+      AsyncFunction("watch") { (view: UpSearchCloseObserverView) in view.watch() }
+    }
+
     AsyncFunction("generateDpopKey") { T3DpopKeys.generate() }
 
     AsyncFunction("dpopKeyMatches") { (privateKey: Data, publicKey: Data) in
