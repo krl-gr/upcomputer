@@ -1,4 +1,6 @@
+import { SERVER_EXIT_CODE_INCOMPATIBLE_DATABASE } from "@t3tools/contracts/desktopBootstrap";
 import * as Effect from "effect/Effect";
+import * as Runtime from "effect/Runtime";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as Schema from "effect/Schema";
 
@@ -45,7 +47,12 @@ export class FeatureMigrationError extends Schema.TaggedError<FeatureMigrationEr
     namespace: Schema.optional(Schema.String),
     version: Schema.optional(Schema.Number),
   },
-) {}
+) {
+  /** Another build wrote the history, so starting this one again cannot help. */
+  override readonly [Runtime.errorExitCode] = this.code.startsWith("history-")
+    ? SERVER_EXIT_CODE_INCOMPATIBLE_DATABASE
+    : 1;
+}
 
 export interface ExperimentalPlannedFeatureMigration<
   E,

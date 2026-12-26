@@ -1,8 +1,10 @@
 import { assert, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
+import * as Runtime from "effect/Runtime";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 
+import { SERVER_EXIT_CODE_INCOMPATIBLE_DATABASE } from "@t3tools/contracts/desktopBootstrap";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import {
   FeatureMigrationError,
@@ -130,6 +132,8 @@ layer("feature migrations", (it) => {
       assert.isTrue(isFeatureMigrationError(error));
       if (isFeatureMigrationError(error)) {
         assert.equal(error.code, "history-ahead");
+        // The desktop app then says so instead of restarting the same build forever.
+        assert.equal(Runtime.getErrorExitCode(error), SERVER_EXIT_CODE_INCOMPATIBLE_DATABASE);
       }
     }),
   );
