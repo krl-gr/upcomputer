@@ -26,13 +26,13 @@ const IDLE_HOST_RESOURCES_ATOM = Atom.make(
   AsyncResult.initial<HostResourcesSnapshot, never>(),
 ).pipe(Atom.withLabel("thread-details:machine-load:idle"));
 
-function subscribeDocumentVisibility(onStoreChange: () => void): () => void {
+export function subscribeDocumentVisibility(onStoreChange: () => void): () => void {
   if (typeof document === "undefined") return () => {};
   document.addEventListener("visibilitychange", onStoreChange);
   return () => document.removeEventListener("visibilitychange", onStoreChange);
 }
 
-function readDocumentVisible(): boolean {
+export function readDocumentVisible(): boolean {
   return typeof document === "undefined" || document.visibilityState !== "hidden";
 }
 

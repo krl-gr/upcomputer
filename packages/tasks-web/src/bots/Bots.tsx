@@ -143,6 +143,7 @@ import { ReadyBotsCard, useReadyBotsClosed } from "./ReadyBotsCard.tsx";
 import { BOT_CHATS_STORAGE_KEY, BotChats } from "./rememberedBotChats.ts";
 
 export { BOTS_ORDER_STORAGE_KEY, botOrderKey };
+export { BotAvatar, useBots } from "./botData.tsx";
 
 /** A bot's row with message previews: its face, then its name and the time over its last message. */
 const BOT_TWO_LINE_ROW = cn(SIDEBAR_LIST_ROW, SIDEBAR_BOT_ROW_HEIGHT, "gap-3 overflow-visible");
