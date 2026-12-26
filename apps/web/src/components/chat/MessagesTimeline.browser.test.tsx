@@ -1920,7 +1920,8 @@ describe("MessagesTimeline automation prompts", () => {
 });
 
 const SENDER_THREAD_ID = ThreadId.make("thread-sender");
-const AGENT_MESSAGE = "Review finished\n\nThe migration drops the index before backfilling it.";
+const AGENT_MESSAGE =
+  "Review finished: [Weekly \\[Q4\\] metrics](artifact://metrics)\n\nThe migration drops the index before backfilling it.";
 
 describe("MessagesTimeline agent messages", () => {
   it("folds a message from another agent into a one-line preview", async () => {
@@ -1954,7 +1955,7 @@ describe("MessagesTimeline agent messages", () => {
       SENDER_THREAD_ID,
       EnvironmentId.make("environment-linked"),
     );
-    const row = screen.button("Review finished");
+    const row = screen.button("Review finished: Weekly [Q4] metrics");
     expect(row.getAttribute("aria-expanded")).toBe("false");
     expect(screen.text()).not.toContain("drops the index");
 

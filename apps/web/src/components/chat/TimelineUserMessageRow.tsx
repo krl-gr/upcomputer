@@ -30,6 +30,7 @@ import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
 import { replaceComposerContextReferences } from "@t3tools/shared/composerContextReferences";
 import { composerFileLinksToPlainText } from "@t3tools/shared/composerInlineTokens";
+import { artifactLinksToPlainText } from "@t3tools/tasks-contracts/v1";
 import { memo, use, useState, type ReactNode } from "react";
 import {
   createMessageAttachmentPreviewProjector,
@@ -492,7 +493,7 @@ function AutomationMessageRow({
   const { text, scheduledTaskId } = resolveUserMessagePresentation(row.message);
   const summary =
     useScheduledTaskTitle(ctx.activeThreadEnvironmentId, scheduledTaskId) ??
-    text.trim().split(/\r?\n/, 1)[0] ??
+    artifactLinksToPlainText(text).trim().split(/\r?\n/, 1)[0] ??
     "";
 
   const revertTurnCount = row.revertTurnCount;
@@ -831,7 +832,7 @@ function UserTimelineRow({
   const promptLink = promptLinkFor(plainText);
   const foldSummary = folded
     ? composerFileLinksToPlainText(
-        plainText
+        artifactLinksToPlainText(plainText)
           .split(/\r?\n/)
           .find((line) => line.trim().length > 0)
           ?.trim() ?? "",
