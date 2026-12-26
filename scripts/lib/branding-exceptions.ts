@@ -343,6 +343,11 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     reason: "Demo rows that only screenshot builds show.",
   },
 
+  {
+    path: "apps/web/src/t3CodeImport/",
+    reason: "The import from T3 Code names the app and the folder it reads from.",
+  },
+
   // Hidden by a product flag.
   {
     path: "packages/source-control-github/src/shared/definition.ts",

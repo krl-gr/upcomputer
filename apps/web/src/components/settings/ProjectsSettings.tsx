@@ -1,7 +1,7 @@
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { Link } from "@tanstack/react-router";
-import { T, useGT } from "gt-react";
+import { T, useGT, Var } from "gt-react";
 import { FolderOpenIcon, FolderPlusIcon, LayersIcon, Trash2Icon } from "lucide-react";
 
 import { openCommandPalette } from "../../commandPaletteBus";
@@ -21,6 +21,7 @@ import {
   projectScopeMenuGroups,
   selectEnvironmentAxis,
 } from "./settingsScopeAxis";
+import { T3CodeImportSettingsRow } from "~/t3CodeImport/T3CodeImportSettingsRow";
 import { textDirection } from "~/textDirection";
 
 export function ProjectsSettings() {
@@ -147,7 +148,12 @@ function ImportProjectsSection() {
     <SettingsSection title={title} hideTitle>
       <SettingsRow
         title={title}
-        description={<span dir={textDirection(environment.label)}>{environment.label}</span>}
+        description={
+          <T>
+            From Claude Code, Codex and Pi on{" "}
+            <Var>{<span dir={textDirection(environment.label)}>{environment.label}</span>}</Var>
+          </T>
+        }
         control={
           <Button
             size="sm"
@@ -158,6 +164,7 @@ function ImportProjectsSection() {
           </Button>
         }
       />
+      <T3CodeImportSettingsRow />
     </SettingsSection>
   );
 }
