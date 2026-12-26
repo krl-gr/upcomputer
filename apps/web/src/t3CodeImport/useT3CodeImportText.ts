@@ -38,10 +38,6 @@ export function useT3CodeImportText() {
     threads,
     newThreads,
     /** All there is to import: "12 projects, 187 threads". */
-    summary: (data: T3CodeData) => {
-      const counts = openCounts(data);
-      return gt`${{ projects: projects(counts.projects) }}, ${{ threads: threads(counts.threads) }}`;
-    },
     found: (data: T3CodeData) => {
       const counts = openCounts(data);
       return gt`Found ${{ projects: projects(counts.projects) }} and ${{ threads: threads(counts.threads) }}.`;

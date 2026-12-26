@@ -20,6 +20,10 @@ import { cn } from "../../../../apps/web/src/lib/utils.ts";
 import {
   SIDEBAR_ACTION_BUTTON,
   SIDEBAR_BOT_FACE_SLOT,
+  SIDEBAR_CARD,
+  SIDEBAR_CARD_BUTTON,
+  SIDEBAR_CARD_BUTTON_ON,
+  SIDEBAR_CARD_TITLE,
   SIDEBAR_ICON_GAP,
   SIDEBAR_ROW_HEIGHT,
   SIDEBAR_ROW_TEXT,
@@ -73,7 +77,7 @@ export function ReadyBotsCard({
     <>
       <li
         data-ready-bots-card=""
-        className="rounded-xl border border-sidebar-border bg-sidebar-row-hover/45 [[data-sidebar-compact=true]_&]:hidden"
+        className={cn(SIDEBAR_CARD, "[[data-sidebar-compact=true]_&]:hidden")}
       >
         <ReadyBotsChecklist {...checklist} />
       </li>
@@ -113,10 +117,6 @@ function ReadyBotFace({ bot, size }: { readonly bot: ReadyBot; readonly size: nu
   );
 }
 
-/** Button's small size. Its variants are outlined or blue; this one inverts the theme. */
-const ADD_BUTTON =
-  "relative inline-flex h-8 cursor-pointer items-center justify-center rounded-[var(--control-radius)] px-2.5 text-base font-medium whitespace-nowrap outline-none transition-[background-color,scale] active:scale-[0.97] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-background focus-visible:ring-offset-1 focus-visible:ring-offset-ring disabled:pointer-events-none sm:h-7 sm:text-sm";
-const ADD_BUTTON_ON = "bg-foreground text-background hover:bg-foreground/85 disabled:opacity-64";
 const ADD_BUTTON_OFF = "border border-foreground/16 text-foreground/64";
 
 function ReadyBotsChecklist({
@@ -138,9 +138,7 @@ function ReadyBotsChecklist({
   return (
     <div className="grid w-full p-[3px]">
       <div className={cn("flex items-center gap-1 ps-1 pe-1", SIDEBAR_ROW_HEIGHT)}>
-        <span className="min-w-0 flex-1 truncate text-[0.8125rem] font-medium text-sidebar-foreground">
-          {gt`Pick bots to start with`}
-        </span>
+        <span className={SIDEBAR_CARD_TITLE}>{gt`Pick bots to start with`}</span>
         <button
           type="button"
           aria-label={gt`Close ready bots`}
@@ -203,7 +201,7 @@ function ReadyBotsChecklist({
           type="button"
           disabled={count === 0 || adding}
           data-track={`ready_bots.add_${count}`}
-          className={cn(ADD_BUTTON, count === 0 ? ADD_BUTTON_OFF : ADD_BUTTON_ON)}
+          className={cn(SIDEBAR_CARD_BUTTON, count === 0 ? ADD_BUTTON_OFF : SIDEBAR_CARD_BUTTON_ON)}
           onClick={onAdd}
         >
           {count === 0

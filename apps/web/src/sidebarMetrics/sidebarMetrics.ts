@@ -133,3 +133,15 @@ export const SIDEBAR_DIM_TEXT = "text-sidebar-muted-foreground/80";
  * Its icon is a fixed 16px, smaller than the row icons, set here so every action's icon matches.
  */
 export const SIDEBAR_ACTION_BUTTON = `inline-flex size-5 shrink-0 [&>svg]:size-4 cursor-pointer items-center justify-center rounded-md ${SIDEBAR_DIM_TEXT} outline-none hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring`;
+
+/** A card in the sidebar: the ready bots, and an import on offer. */
+export const SIDEBAR_CARD = "rounded-xl border border-sidebar-border bg-sidebar-row-hover/45";
+
+export const SIDEBAR_CARD_TITLE =
+  "min-w-0 flex-1 truncate text-[0.8125rem] font-medium text-sidebar-foreground";
+
+/** Button's small size. Its variants are outlined or blue; the card's one inverts the theme. */
+export const SIDEBAR_CARD_BUTTON =
+  "relative inline-flex h-8 cursor-pointer items-center justify-center rounded-[var(--control-radius)] px-2.5 text-base font-medium whitespace-nowrap outline-none transition-[background-color,scale] active:scale-[0.97] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-background focus-visible:ring-offset-1 focus-visible:ring-offset-ring disabled:pointer-events-none sm:h-7 sm:text-sm";
+export const SIDEBAR_CARD_BUTTON_ON =
+  "bg-foreground text-background hover:bg-foreground/85 disabled:opacity-64";
