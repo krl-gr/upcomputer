@@ -336,7 +336,11 @@ export function ThreadSidePanel(props: {
                   render: () => <SurfaceLauncher entries={entries} onOpen={open} />,
                 },
               ]),
-          ...panel.tabs.map((tab) => ({ key: tab.id, render: () => renderTab(tab) })),
+          ...panel.tabs.map((tab) => ({
+            key: tab.id,
+            heavy: tab.artifact !== undefined,
+            render: () => renderTab(tab),
+          })),
         ],
       }}
       onClose={() => closePanel?.()}

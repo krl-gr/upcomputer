@@ -2,12 +2,14 @@ import type { ArtifactPage } from "@t3tools/tasks-client/artifacts/artifactStore
 import type { ArtifactPageMessage } from "@t3tools/tasks-client/artifacts/pageMessages";
 import { artifactPageParts, artifactShell } from "@t3tools/tasks-contracts/artifactDocument";
 import { useGT } from "gt-react-native";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { use, useEffect, useEffectEvent, useRef, useState } from "react";
 import { View } from "react-native";
 import { WebView } from "react-native-webview";
 
+import { useAppForeground } from "../../lib/appState";
 import { uuidv4 } from "../../lib/uuid";
 import { webViewDecelerationRate } from "../../lib/webViewDecelerationRate";
+import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
 import { useHtmlRenderTheme } from "../threads/HtmlRenderWebView";
 import { ArtifactNotice } from "./ArtifactNotice";
 import {
@@ -41,6 +43,13 @@ interface ArtifactPageViewProps {
 /** One version of an HTML artifact, in a web view that reaches nothing but `upArtifact`. */
 export function ArtifactPageView(props: ArtifactPageViewProps) {
   const [run, setRun] = useState(FIRST_PAGE_RUN);
+  // Android stops every page at once when it needs their memory. Only the one on screen loads
+  // again right away: all of them together would take that memory straight back.
+  const panelShown = use(BotChatPanelContext)?.shown ?? true;
+  const onScreen = useAppForeground() && panelShown;
+  const [started, setStarted] = useState(run.id);
+  if (onScreen && started !== run.id) setStarted(run.id);
+  if (started !== run.id) return null;
   return (
     <PageWebView
       // A running page keeps its own state, so only another version or a stop loads it again.
