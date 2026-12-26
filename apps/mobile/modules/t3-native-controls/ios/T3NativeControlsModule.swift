@@ -65,7 +65,7 @@ public final class T3NativeControlsModule: Module {
     View(UpSearchCloseObserverView.self) {
       ViewName("SearchCloseObserver")
       Events("onClose")
-      Prop("watching") { (view: UpSearchCloseObserverView, value: Bool) in view.watching = value }
+      AsyncFunction("watch") { (view: UpSearchCloseObserverView) in view.watch() }
     }
 
     AsyncFunction("generateDpopKey") { T3DpopKeys.generate() }

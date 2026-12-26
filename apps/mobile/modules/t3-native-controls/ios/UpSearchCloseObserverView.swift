@@ -7,10 +7,9 @@ final class UpSearchCloseObserverView: ExpoView {
   let onClose = EventDispatcher()
   private let watcher = UpSearchCloseWatcher()
 
-  /// Set while the search is open, which is when its controller is sure to exist.
-  var watching = false {
-    didSet { if watching { watcher.watch(from: self) } }
-  }
+  /// Finds the search around this view. Called whenever a search opens or is restored, because the
+  /// screen can get its search controller after this view mounts.
+  func watch() { watcher.watch(from: self) }
 
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
