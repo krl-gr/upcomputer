@@ -619,6 +619,14 @@ export const DesktopTelemetryControlMessage = Schema.Union([
 ]);
 export type DesktopTelemetryControlMessage = typeof DesktopTelemetryControlMessage.Type;
 
+/** The agent whose own process this is: what launched it, and the chat it works for. */
+export const ResourceTelemetryAgent = Schema.Struct({
+  agent: TrimmedNonEmptyString,
+  /** Null for a process several chats share, such as a Codex app-server. */
+  threadId: Schema.NullOr(ThreadId),
+});
+export type ResourceTelemetryAgent = typeof ResourceTelemetryAgent.Type;
+
 export const ResourceTelemetryProcess = Schema.Struct({
   identity: ResourceTelemetryProcessIdentity,
   ppid: NonNegativeInt,
@@ -628,6 +636,8 @@ export const ResourceTelemetryProcess = Schema.Struct({
   command: Schema.String,
   status: Schema.String,
   category: ResourceTelemetryProcessCategory,
+  /** Set on an agent's own process; its children have none. Absent from older servers. */
+  agent: Schema.optionalKey(ResourceTelemetryAgent),
   electronType: Schema.optionalKey(DesktopElectronProcessType),
   electronServiceName: Schema.optionalKey(Schema.String),
   cpuPercent: Schema.Number,
