@@ -1,7 +1,7 @@
 ---
 /**
- * The same work twice, from top to bottom. The usual loop passes everything through the orchestrator.
- * In Up.computer the workers have lines of their own beside the orchestrator's, like branches in git:
+ * The same work twice, from top to bottom. The usual way passes everything through the bot.
+ * In Up.computer the workers have lines of their own beside the bot's, like branches in git:
  * they leave it at the start, hand the task to each other, and join it again with the result.
  */
 import Face from "../kit/Face.astro";
@@ -11,7 +11,7 @@ import WorkerIcon from "../kit/WorkerIcon.astro";
 const LANES = [16, 50, 84] as const;
 const [LEFT, MIDDLE, RIGHT] = LANES;
 /** The height of a step, and of the whole path of eight. */
-const STEP = 46;
+const STEP = 42;
 const HEIGHT = 8 * STEP;
 
 const zigzag = [MIDDLE, LEFT, MIDDLE, RIGHT, MIDDLE, LEFT, MIDDLE, RIGHT, MIDDLE];
@@ -30,7 +30,7 @@ const handovers = turns.slice(1).map(({ x, step }, index) => {
   const half = ((from.step + step) / 2) * STEP;
   return `M${from.x} ${from.step * STEP}C${from.x} ${half} ${x} ${half} ${x} ${step * STEP}`;
 });
-/** The developer's line leaves the orchestrator's with the task, the reviewer's joins it with the result. */
+/** The developer's line leaves the bot's with the task, the reviewer's joins it with the result. */
 const lines = [
   `M${LEFT} 0H${MIDDLE - 5}Q${MIDDLE} 0 ${MIDDLE} 18V${5 * STEP}`,
   `M${RIGHT} ${3 * STEP}V${HEIGHT - 18}Q${RIGHT} ${HEIGHT} ${RIGHT - 5} ${HEIGHT}H${LEFT}`,
@@ -40,49 +40,49 @@ const at = (x: number, step: number) => `left: ${x}%; top: ${step * STEP + 22}px
 
 <div class="bc-pic loops">
   <figure>
-    <h3>The usual loop</h3>
+    <h3>The usual way</h3>
     <div
       role="img"
-      aria-label="The orchestrator is called five times: at the start, after each step of the developer and the reviewer, and for the result."
+      aria-label="The bot steps in five times: at the start, after each step of the developer and the reviewer, and for the result."
     >
-      <p class="lanes"><span>Developer</span><span>Orchestrator</span><span>Reviewer</span></p>
+      <p class="lanes"><span>Developer</span><span>Bot</span><span>Reviewer</span></p>
       <div class="path" style={`height: ${HEIGHT + 44}px`}>
         <svg viewBox={`0 0 100 ${HEIGHT}`} preserveAspectRatio="none" style={`height: ${HEIGHT}px`}>
           <polyline points={zigzag.map((x, step) => `${x},${step * STEP}`).join(" ")} />
         </svg>
         {zigzag.map((x, step) => (
           <span class:list={["stop", { worker: x !== MIDDLE }]} style={at(x, step)}>
-            {x === MIDDLE ? <Face bot="inbox" size={52} /> : <WorkerIcon />}
+            {x === MIDDLE ? <Face bot="inbox" size={46} /> : <WorkerIcon />}
           </span>
         ))}
         <span class="end" style={at(MIDDLE, 0)}>Task</span>
         <span class="end" style={at(MIDDLE, 8)}>Result</span>
       </div>
     </div>
-    <figcaption><strong>5 calls to the orchestrator</strong>The developer and the reviewer keep talking through the orchestrator.</figcaption>
+    <figcaption><strong>The bot steps in 5 times</strong>Every step goes back through it.</figcaption>
   </figure>
   <figure>
-    <h3>Up.computer</h3>
+    <h3>In Up.computer</h3>
     <div
       role="img"
-      aria-label="Three lines run side by side. The orchestrator’s line has two stops, the task and the result. Beside it the developer and the reviewer hand the task to each other through the statuses In Review, To Do and In Review, and join the orchestrator’s line only with the result."
+      aria-label="Three lines run side by side. The bot’s line has two stops, the task and the result. Beside it the developer and the reviewer hand the task to each other through the statuses In Review, To Do and In Review, and join the bot’s line only with the result."
     >
-      <p class="lanes"><span>Orchestrator</span><span>Developer</span><span>Reviewer</span></p>
+      <p class="lanes"><span>Bot</span><span>Developer</span><span>Reviewer</span></p>
       <div class="path" style={`height: ${HEIGHT + 44}px`}>
         <svg viewBox={`0 0 100 ${HEIGHT}`} preserveAspectRatio="none" style={`height: ${HEIGHT}px`}>
           {handovers.map((d) => <path d={d} />)}
           {lines.map((d) => <path class="line" d={d} />)}
           <path class="line main" d={`M${LEFT} 0V${HEIGHT}`} />
         </svg>
-        <span class="stop" style={at(LEFT, 0)}><Face bot="inbox" size={52} /></span>
+        <span class="stop" style={at(LEFT, 0)}><Face bot="inbox" size={46} /></span>
         {turns.map(({ x, step }) => <span class="stop worker" style={at(x, step)}><WorkerIcon /></span>)}
         {statuses.map((status, index) => <b class="stop" style={at((MIDDLE + RIGHT) / 2, index * 2 + 2)}>{status}</b>)}
-        <span class="stop" style={at(LEFT, 8)}><Face bot="inbox" size={52} /></span>
+        <span class="stop" style={at(LEFT, 8)}><Face bot="inbox" size={46} /></span>
         <span class="end above" style={at(LEFT, 0)}>Task</span>
         <span class="end above" style={at(LEFT, 8)}>Result</span>
       </div>
     </div>
-    <figcaption><strong>2 calls to the orchestrator</strong>They hand over the result at the end and save the tokens on calling the orchestrator.</figcaption>
+    <figcaption><strong>The bot steps in 2 times</strong>Once at the start, once with the result.</figcaption>
   </figure>
 </div>
 
@@ -94,15 +94,12 @@ const at = (x: number, step: number) => `left: ${x}%; top: ${step * STEP + 22}px
   figure {
     display: flex;
     flex-direction: column;
-    padding: 22px 24px 24px;
-    border-radius: 24px;
+    padding: 18px 20px 20px;
+    border-radius: 20px;
     box-shadow: inset 0 0 0 1px var(--line-strong);
   }
 
   h3 {
-    font-size: 17px;
-    font-weight: 600;
-    letter-spacing: -0.015em;
   }
 
   .lanes {
@@ -110,7 +107,7 @@ const at = (x: number, step: number) => `left: ${x}%; top: ${step * STEP + 22}px
     grid-template-columns: 32% 36% 32%;
     margin: 18px 0 12px;
     color: var(--fg-muted);
-    font-size: 15px;
+    font-size: 14px;
     text-align: center;
   }
 
@@ -152,37 +149,37 @@ const at = (x: number, step: number) => `left: ${x}%; top: ${step * STEP + 22}px
   }
 
   .worker {
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
     background: var(--bg);
     box-shadow: inset 0 0 0 1.5px var(--line-strong);
   }
 
   .worker :global(svg) {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
   }
 
   b {
-    padding: 3px 11px;
+    padding: 3px 9px;
     border-radius: 999px;
     background: var(--btn-soft-bg);
     box-shadow: 0 0 0 4px var(--bg);
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 500;
     white-space: nowrap;
   }
 
   .end {
     position: absolute;
-    translate: 32px -50%;
+    translate: 28px -50%;
     color: var(--fg-muted);
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .above {
-    translate: 32px calc(-100% - 2px);
+    translate: 28px calc(-100% - 1px);
   }
 
   figcaption {
@@ -195,7 +192,7 @@ const at = (x: number, step: number) => `left: ${x}%; top: ${step * STEP + 22}px
     font-weight: 600;
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 720px) {
     .loops {
       grid-template-columns: minmax(0, 1fr);
     }

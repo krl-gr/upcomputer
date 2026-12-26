@@ -1,43 +1,48 @@
 ---
-/** The page about workers. A worker has no face and no chat of its own to say hello in, so the bot tells about them. */
+/** The page about workers, in the same chat as the bots page. */
 import Answer from "./Answer.astro";
 import Handoff from "./Handoff.astro";
 import Loop from "./Loop.astro";
+import Reading from "./Reading.astro";
 import Topic from "./Topic.astro";
 import WorkerCards from "./WorkerCards.astro";
 ---
 
 <Topic question="What is a worker?">
   <Answer>
-    <p>When you work with threads in a regular app, you do the following: create a thread, pick the model and its effort, give the instructions and the task.</p>
-    <p>When you do many repeating tasks, for example create a design prototype, develop a task or write an article, you usually have preferences for each type of task: how you want to see the output and what to pay attention to. So that you don’t have to repeat the ritual every time, Up.computer has workers: a worker is a set of settings, the model and the instructions.</p>
-    <p>Workers are made to do tasks, that’s why they are called that. You can configure them by hand, there is a separate menu for that, but you don’t have to. You just tell me what needs to be done, and I suggest which workers to use for the task, and create a new one if none fits.</p>
+    <p>A worker does one kind of task for you, in the background. Its model and its instructions are already set, so all it needs is the task.</p>
+    <p>In a thread, you start from zero every time: pick a model, explain how you like things done, then describe the task. That’s fine once. But when you keep asking for the same kind of thing, like a prototype, a code change or an article, you keep explaining the same preferences. A worker has them written down.</p>
+    <p>You don’t have to set up workers yourself. Tell a bot what you need, and it suggests a worker, or creates a new one if none fits.</p>
     <WorkerCards />
   </Answer>
 
-  <h2 class="bc-q">How is it different from you?</h2>
+  <h2 class="bc-q">How is it different from bots?</h2>
   <Answer>
-    <p>Workers and I are very similar: we both have a model configuration and instructions. But workers have no memory. It’s the same as calling a Claude Code agent directly, except that you don’t fill in its instructions by hand.</p>
-    <p>I’m here to delegate work to workers. I have memory, I keep the process consistent, and based on the rest of our chat I manage tasks more and more precisely every time.</p>
-    <p>Besides my memory, there is one more difference. Workers have a trigger field. In fact, it’s not me who triggers a worker, but Up.computer itself. I create the worker, I create the task, and creating the task triggers the worker.</p>
-    <p>So without the orchestrator (that’s me), a worker that hands over its work and changes the status of its task can trigger another worker. And that means a big process can run without constantly pulling the orchestrator in.</p>
+    <p>You talk to bots, and bots give tasks to workers. Both have a model and instructions, but there are two differences.</p>
+    <p><strong>A worker has no memory.</strong> It starts fresh every time and knows only its instructions and what’s written in the task. The bot remembers what you like and what you decided, and puts what matters into the task.</p>
+    <p><strong>A worker starts by itself.</strong> Every task has tags and a status, like “To Do” or “In Review”. When they match what a worker is waiting for, Up.computer starts that worker.</p>
+    <p>That’s how workers can pass a task to each other. For example, a developer finishes a change and sets the task to “In Review”, and that starts the reviewer. The bot doesn’t have to step in.</p>
     <Loop />
+    <p>It also saves AI usage. Each time the bot steps in, the model reads the bot’s long chat again.</p>
   </Answer>
 
-  <h2 class="bc-q">How do you give a task to a worker?</h2>
+  <h2 class="bc-q">How do I give a worker a task?</h2>
   <Answer>
-    <p>You tell me what you need. I write the task and suggest a worker for it. Say yes, and it starts.</p>
+    <p>Ask a bot for what you need. It writes the task and suggests a worker. Say yes, and the worker starts. If you tell the bot to remember your choice, it won’t ask next time.</p>
     <Handoff />
-    <p>Meanwhile we can keep talking. When the worker is done, its result comes back to our chat.</p>
+    <p>While the worker is busy, you can keep talking to the bot. It lets you know when the result is ready.</p>
   </Answer>
 
   <h2 class="bc-q">Where do I find my workers?</h2>
   <Answer>
-    <p>You find them all on the Workers page. Its button is at the bottom of the sidebar, next to Settings. There you can change what a worker does, give it another model or pause it.</p>
+    <p>On the Workers page. Its button is at the bottom of the sidebar, next to Settings. There you can change a worker’s instructions, give it another model or pause it.</p>
   </Answer>
 
   <h2 class="bc-q">Can I see what they’re doing?</h2>
   <Answer>
-    <p>Yes. Open Tasks in the sidebar, next to a chat or in the phone app. Every task shows its status and its result, and from there you can open the worker’s chat and write to it. A finished task waits in “To Verify” until you’ve checked it.</p>
+    <p>Yes, in Tasks. You find it in the sidebar, in the panel next to a chat and in the phone app. Every task shows its status and its result, and you can open the worker’s chat and write to it.</p>
+    <p>A finished task waits in “To Verify” until you’ve checked it.</p>
   </Answer>
+
+  <Reading here="workers" />
 </Topic>

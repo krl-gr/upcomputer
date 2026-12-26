@@ -4,10 +4,10 @@ import Face from "../kit/Face.astro";
 import { STATE_LABELS, type FaceState } from "../kit/bots";
 
 const states: { state: FaceState; means: string }[] = [
-  { state: "idle", means: "I’m free." },
-  { state: "working", means: "I’m on it." },
-  { state: "attention", means: "I have a question." },
-  { state: "done", means: "There’s a reply for\u00a0you." },
+  { state: "idle", means: "Free right now." },
+  { state: "working", means: "Busy right now." },
+  { state: "attention", means: "Has a question." },
+  { state: "done", means: "Has a reply for\u00a0you." },
 ];
 ---
 
@@ -20,12 +20,12 @@ const states: { state: FaceState; means: string }[] = [
 <style>
   .states {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 24px;
+    gap: 20px;
   }
 
   .states :global(.face) {
-    max-width: 176px;
-    margin-left: -20px;
+    max-width: 116px;
+    margin-left: -13px;
   }
 
   strong,
@@ -41,7 +41,7 @@ const states: { state: FaceState; means: string }[] = [
     color: var(--fg-muted);
   }
 
-  @media (max-width: 760px) {
+  @media (max-width: 720px) {
     .states {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
