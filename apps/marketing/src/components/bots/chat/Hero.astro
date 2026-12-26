@@ -1,7 +1,9 @@
 ---
 /**
- * The first screen: a blue ball grows out of the page's top left corner, opens its eyes, blinks,
- * looks to the right, and there its first words appear. With reduced motion it is all there at once.
+ * The first screen: a plain blue ball grows out of the page's top left corner. Once it is there, two
+ * dots appear on it and stretch into eyes. They look to the right, and the first words come in where
+ * they look. A blink ends it, and only then the chat below starts: the first question, then its
+ * answer. With reduced motion it is all there at once.
  */
 import { botColors } from "../../../data/botCatalog";
 
@@ -87,6 +89,11 @@ const { fill } = botColors.find(({ id }) => id === "blue")!;
       height: 116vw;
     }
 
+    /* The words stand below the ball here, so it looks down to them. */
+    .gaze {
+      transform: translate(4px, 4px);
+    }
+
     h1 {
       font-size: 13.4vw;
     }
@@ -94,21 +101,24 @@ const { fill } = botColors.find(({ id }) => id === "blue")!;
 
   @media (prefers-reduced-motion: no-preference) {
     .ball {
-      animation: grow 1s cubic-bezier(0.3, 1.28, 0.5, 1) backwards;
+      animation: grow 0.9s cubic-bezier(0.3, 1.24, 0.5, 1) backwards;
     }
 
     .eye {
+      transform-box: fill-box;
+      transform-origin: center;
       animation:
-        wake 0.4s 1.05s cubic-bezier(0.3, 1.5, 0.5, 1) backwards,
-        blink 0.24s 1.75s ease-in-out;
+        appear 0.22s 0.85s cubic-bezier(0.3, 1.4, 0.5, 1) backwards,
+        open 0.4s 1s cubic-bezier(0.3, 1.45, 0.5, 1) backwards,
+        blink 0.24s 2.75s linear;
     }
 
     .gaze {
-      animation: look 0.4s 2.05s cubic-bezier(0.3, 1.2, 0.5, 1) backwards;
+      animation: look 0.45s 1.6s cubic-bezier(0.35, 1.15, 0.5, 1) backwards;
     }
 
     h1 {
-      animation: say 0.6s 2.15s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+      animation: say 0.6s 1.72s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
     }
   }
 
@@ -118,16 +128,29 @@ const { fill } = botColors.find(({ id }) => id === "blue")!;
     }
   }
 
-  /* A closed eye is a thin line. */
-  @keyframes wake {
+  /* Until its turn an eye is not there at all. It comes as a dot, never as a thin line: that looks like squinting. */
+  @keyframes appear {
     from {
-      y: 71.8px;
-      height: 2.4px;
-      rx: 1.2px;
+      transform: scale(0);
     }
   }
 
+  @keyframes open {
+    from {
+      y: 68px;
+      height: 10px;
+    }
+  }
+
+  /* The lids meet over the same dot the eyes came from, so the ends stay round all the way. */
   @keyframes blink {
+    36%,
+    64% {
+      y: 68px;
+      height: 10px;
+      rx: 5px;
+    }
+
     50% {
       y: 71.8px;
       height: 2.4px;
@@ -150,6 +173,24 @@ const { fill } = botColors.find(({ id }) => id === "blue")!;
 </style>
 
 <style is:global>
+  /* The first screen has the page to itself until the blink is over, at 2.99s. */
+  @media (prefers-reduced-motion: no-preference) {
+    .bot-hero ~ .bc-talk > .bc-q:first-child {
+      animation: bot-hero-next 0.45s 3.05s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    }
+
+    .bot-hero ~ .bc-talk > .bc-q:first-child + .bc-a {
+      animation: bot-hero-next 0.45s 3.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    }
+  }
+
+  @keyframes bot-hero-next {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
   @media (scripting: enabled) {
     .home:has(.bot-hero:not(.is-past)) .home-nav::before,
     .home:has(.bot-hero:not(.is-past)) .home-nav::after {

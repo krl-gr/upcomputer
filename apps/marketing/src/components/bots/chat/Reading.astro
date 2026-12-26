@@ -1,48 +1,42 @@
 ---
-/** Where to read on: first the blog, then the bot's own two pages. */
+/** The end of each of the three pages about bots: the visitor asks what to read next, and gets the other two. */
+import Answer from "./Answer.astro";
+
 const pages = [
-  {
-    href: "/blog/short-history-of-ai-tools/",
-    title: "A short history of AI tools",
-    about: "What came before bots, and which tool to use for what.",
-  },
-  {
-    href: "/blog/task-management-for-ai-agents/",
-    title: "Why task management should be the agents’ job",
-    about: "How one chat turns your requests into tasks for other agents.",
-  },
-  {
-    href: "/bots/workers/",
-    title: "How workers work",
-    about: "Who does the bigger jobs while we talk, and on which model.",
-  },
-  {
-    href: "/bots/memory/",
-    title: "How my memory works",
-    about: "What I save, what happens in a long chat, and how you change a fact.",
-  },
-];
+  { id: "bots", href: "/bots/", title: "How bots differ from threads", about: "When a regular chat is enough, and when a bot is better." },
+  { id: "workers", href: "/bots/workers/", title: "How workers take on bigger jobs", about: "They work in the background while you keep talking to the bot." },
+  { id: "memory", href: "/bots/memory/", title: "How a bot’s memory works", about: "What it saves, what happens in a long chat, and how to change a fact." },
+] as const;
+
+interface Props {
+  /** The page it stands on, which it leaves out. */
+  here: (typeof pages)[number]["id"];
+}
+
+const { here } = Astro.props;
 ---
 
-<ul>
-  {pages.map(({ href, title, about }) => (
-    <li><a class="page-link" href={href}>{title}</a><span>{about}</span></li>
-  ))}
-</ul>
+<h2 class="bc-q">What should I read next?</h2>
+<Answer>
+  <ul>
+    {pages.filter(({ id }) => id !== here).map(({ href, title, about }) => (
+      <li><a class="page-link" href={href}>{title}</a><span>{about}</span></li>
+    ))}
+  </ul>
+</Answer>
 
 <style>
   ul {
     display: grid;
-    gap: 22px;
-    margin-top: 24px;
+    gap: 14px;
   }
 
   span {
     display: block;
-    margin-top: 6px;
+    margin-top: 2px;
     color: var(--fg-muted);
-    font-size: 17px;
-    line-height: 1.45;
+    font-size: 15px;
+    line-height: 1.5;
     letter-spacing: 0;
   }
 </style>

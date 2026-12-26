@@ -3,53 +3,57 @@
 import Answer from "./Answer.astro";
 import FactEdit from "./FactEdit.astro";
 import Memories from "./Memories.astro";
+import Reading from "./Reading.astro";
 import Remember from "./Remember.astro";
 import Topic from "./Topic.astro";
 ---
 
-<Topic question="What is your memory, exactly?">
+<Topic question="What does a bot remember?">
   <Answer>
-    <p>A list of up to 200 facts. It sits next to our chat, not inside it. Every bot has a list of its own.</p>
+    <p>Facts you don’t want to repeat, like “Keep replies under five lines.” Every bot has its own list, with up to 200 of them.</p>
+    <p>The list is separate from the chat, so a fact doesn’t get buried in old messages.</p>
     <Memories />
   </Answer>
 
   <h2 class="bc-q">How does a fact get on the list?</h2>
   <Answer>
-    <p>In two ways. When I learn something useful that will last, I save it myself. Or you tell me: start a message with “Remember:”. Don’t leave out the colon.</p>
+    <p>In two ways. The bot saves a fact by itself when it learns something that will be useful later. Or you just tell it what to remember, in plain language. Any wording works.</p>
     <Remember />
-    <p>Either way, you see in our chat what was saved.</p>
+    <p>Either way, the chat shows you what was saved.</p>
   </Answer>
 
-  <h2 class="bc-q">What happens when our chat gets very long?</h2>
+  <h2 class="bc-q">What happens when a chat gets very long?</h2>
   <Answer>
-    <p>It’s shortened, because a model can only read so much at once. That’s when a thread starts to forget. My chat is shortened too, but then I get my instructions and my facts again.</p>
-    <p>The full chat isn’t gone either. I can search it when I need something old.</p>
+    <p>An AI model can only read so much text at once. When a chat gets too long for it, the older part is replaced with a short summary, and details get lost. That’s why a long thread starts to forget.</p>
+    <p>A bot’s chat is summarized too. But right after that, the bot reads its instructions and its facts again, so they aren’t lost. The full chat is still there as well, and the bot can search it.</p>
   </Answer>
 
-  <h2 class="bc-q">Do you always have all 200 facts in mind?</h2>
+  <h2 class="bc-q">Does a bot keep all 200 facts in mind?</h2>
   <Answer>
-    <p>No. When the list is long, I get as many as fit into about 12,000 characters: yours first, then my newest. The rest are dimmed in the list, and I can still look them up.</p>
+    <p>Not if the list is very long. The bot gets as many facts as fit into about 12,000 characters, roughly four pages of text. Facts you edited come first, then the newest ones. The rest are dimmed in the list, and the bot can still look them up.</p>
   </Answer>
 
   <h2 class="bc-q">Can I see the list and change it?</h2>
   <Answer>
-    <p>Yes. Open my settings and scroll down to Memory. Click a fact to edit it, or delete it.</p>
+    <p>Yes. Open the bot’s settings and scroll down to Memory. Click a fact to edit it, or delete it.</p>
     <FactEdit />
-    <p>I can forget the facts I saved myself. The ones you wrote or edited are yours. I can’t change or delete them.</p>
+    <p>The bot can change or delete the facts it saved. Once you edit a fact, it’s yours: the bot can’t touch it anymore.</p>
   </Answer>
 
-  <h2 class="bc-q">What if I change your model, or remove you?</h2>
+  <h2 class="bc-q">What if I change the model or remove the bot?</h2>
   <Answer>
-    <p>A new model or another project changes nothing, the memory stays the same. If you remove me, it’s deleted.</p>
+    <p>The memory stays the same when you change the model or the project. If you remove the bot, its memory is deleted.</p>
   </Answer>
 
-  <h2 class="bc-q">Do others know what you know?</h2>
+  <h2 class="bc-q">Can other bots or workers see it?</h2>
   <Answer>
-    <p>Other bots don’t. And when I hand a task to a worker, it gets the task, not my memory. The result comes back to our chat, and there I decide what’s worth remembering.</p>
+    <p>No. A bot sees only its own memory, and a worker sees only its task. When the worker’s result comes back, the bot decides what’s worth remembering.</p>
   </Answer>
 
-  <h2 class="bc-q">Where is it all kept?</h2>
+  <h2 class="bc-q">Where is it stored?</h2>
   <Answer>
-    <p>On the computer where Up.computer runs, together with our chat. The model I use gets the facts along with your messages.</p>
+    <p>On the computer where Up.computer runs, together with the chat. The facts are sent to the AI model you chose, along with your messages.</p>
   </Answer>
+
+  <Reading here="memory" />
 </Topic>

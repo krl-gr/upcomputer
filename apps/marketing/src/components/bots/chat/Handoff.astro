@@ -1,5 +1,5 @@
 ---
-/** Two tasks in one chat: the first time the person explains and chooses, the second time the bot knows the worker. */
+/** Two tasks in one chat: the first time the bot asks and notes the choice by itself, the second time it knows the worker. */
 import Brain from "../kit/Brain.astro";
 ---
 
@@ -7,15 +7,15 @@ import Brain from "../kit/Brain.astro";
   <div
     class="bc-app"
     role="img"
-    aria-label="A chat with a bot. The first time you explain the task, the bot suggests the worker Analyst, and you write “Remember: Analyst handles my offers.” The second time you only write “Compare these two offers.”, and the bot gives the task to Analyst without asking."
+    aria-label="A chat with a bot. The first time you explain the task, the bot suggests the worker Analyst, and you say yes. The bot saves by itself that Analyst handles offers. The second time you only write “Compare these two offers.”, and the bot gives the task to Analyst without asking."
   >
     <div class="chat">
       <p class="when">The first time</p>
       <p class="bk-you">Compare these three offers. Put the prices, the terms and the catches into one table.</p>
       <p><strong>Analyst</strong> fits this best. Should it take the task?</p>
-      <p class="bk-you">Remember: Analyst handles my offers.</p>
-      <p class="bk-saved"><Brain /><span>Saved: Analyst handles my offers.</span></p>
-      <p>Got it. <strong>Analyst</strong> is on it.</p>
+      <p class="bk-you">Yes, go ahead.</p>
+      <p class="bk-saved"><Brain /><span>Saved: Analyst handles offers.</span></p>
+      <p><strong>Analyst</strong> is on it.</p>
       <p class="when">The second time</p>
       <p class="bk-you">Compare these two offers.</p>
       <p><strong>Analyst</strong> is on it.</p>
@@ -27,8 +27,8 @@ import Brain from "../kit/Brain.astro";
   .chat {
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    max-width: 660px;
+    gap: 16px;
+    max-width: 560px;
     margin-inline: auto;
   }
 
@@ -49,7 +49,7 @@ import Brain from "../kit/Brain.astro";
     align-items: center;
     gap: 14px;
     color: var(--fg-muted);
-    font-size: 14px;
+    font-size: 13px;
   }
 
   .when:not(:first-child) {

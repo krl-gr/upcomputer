@@ -1,7 +1,7 @@
 ---
 /**
- * The bots page as a chat with a bot. It says hello, then answers what people ask: first in simple
- * words, then the technical part, and at the end where to read on.
+ * The bots page as a chat. A bot says hello, then people's questions are answered: first in simple
+ * words, then the technical part, and at the end where to read on. The answers talk about bots, not as one.
  */
 import Answer from "./Answer.astro";
 import Hero from "./Hero.astro";
@@ -17,41 +17,41 @@ import "./chat.css";
 <section class="home-container bc-talk">
   <h2 class="bc-q">What’s the difference between bots and threads?</h2>
   <Answer>
-    <p>Think of me as a pinned thread that does routines instead of tasks. If you need something <strong>once</strong>, like planning a trip, use a thread. If you need it <strong>regularly</strong>, like sorting your email, create a bot.</p>
-    <p>Don’t overthink it. For the most part, I’m just a pinned thread with a cute icon.</p>
+    <p>A thread is a regular chat. You open one, get something done and move on. A bot is a chat you keep, for work that comes back again and again.</p>
+    <p>If you need something <strong>once</strong>, like planning a trip, start a thread. If you need it <strong>regularly</strong>, like sorting your email, create a bot.</p>
   </Answer>
 
-  <h2 class="bc-q">So why not just use regular threads?</h2>
+  <h2 class="bc-q">Why not use regular threads for everything?</h2>
   <Answer>
-    <p>You can. But if you use one thread for a very long time, small things start to annoy you. First, it starts to forget facts. Then you want it to have an icon. With unique icons the sidebar can be compact. With text titles it can’t.</p>
+    <p>You can. But when you use one thread for a long time, small things start to annoy you. First, it forgets what you told it.</p>
+    <p>Then you run out of space. When a few chats stay with you for weeks, you want a compact view: a narrow sidebar, and more room for the chat, where the real work happens. But in a narrow sidebar, thread titles get cut off. Every bot has its own icon, so you can tell them apart at a glance.</p>
     <Sidebars />
-    <p>The icon also shows what a bot is doing.</p>
+    <p>The icon also shows what the bot is doing, so you don’t have to open the chat to find out.</p>
     <States />
-    <p>And then there’s the model. In a new thread you want to pick it right where you type. In a bot that only gets in the way.</p>
-    <p>Each of us can do the other’s job. Each is just better at its own.</p>
+    <p>Then there’s the model, the AI that answers you. With a bot, you rarely want to switch it. So the model picker is tucked away in the settings, and the box you type in stays clean and compact.</p>
+    <p>All of these are small touches. Together they make a big difference in everyday work: a bot simply feels better to use.</p>
+    <p>Each can do the other’s job. Each is better at its own.</p>
   </Answer>
 
   <h2 class="bc-q">And technically?</h2>
   <Answer>
-    <p>Under the hood we’re pretty much the same. I’m a long-lived thread with a memory and instructions of my own. You pick a thread’s model in the composer. Mine is in my settings, next to the instructions and the memory.</p>
+    <p>They’re almost the same. A bot is a permanent thread with its own instructions, model and memory. You find all three in the bot’s settings.</p>
     <Settings />
-    <p>Change the model, and the chat and the memory stay. Each bot has one chat, and it doesn’t end. If you want a developer, a designer and a writer on one project, make three bots.</p>
+    <p>You can change the model or the project later. The chat and the memory stay.</p>
+    <p>A bot always has one chat. So if you want a developer, a designer and a writer on one project, create three bots.</p>
   </Answer>
 
-  <h2 class="bc-q">Do you start on your own?</h2>
+  <h2 class="bc-q">Does a bot start on its own?</h2>
   <Answer>
-    <p>Only on a schedule you asked for. Otherwise I wait until you write. For a routine, ask me to schedule it, like “Every weekday at 8:00, sort my email.” Then that message comes into this chat by itself, as long as Up.computer is running.</p>
+    <p>Only on a schedule you asked for. The rest of the time, it waits for your message.</p>
+    <p>Tell it something like “Every weekday at 8:00, sort my email.” At 8:00 it gets to work, as long as Up.computer is running.</p>
   </Answer>
 
   <h2 class="bc-q">Can I turn a thread into a bot?</h2>
   <Answer>
-    <p>Yes. I’m basically a pinned thread that grew up. Right-click a thread in the sidebar and choose “Turn into bot”. It keeps its history, model and permissions.</p>
-    <p>It works the other way too. If you remove a bot, its memory is deleted, and its chat goes back to your threads.</p>
+    <p>Yes. A bot is basically a pinned thread that grew up. Right-click the thread in the sidebar and choose “Turn into bot”. It keeps its history, model and permissions.</p>
+    <p>It works the other way too. When you remove a bot, its chat goes back to your threads, and its memory is deleted.</p>
   </Answer>
 
-  <h2 class="bc-q">What else should I read?</h2>
-  <Answer>
-    <p>That depends on what you want to know.</p>
-    <Reading />
-  </Answer>
+  <Reading here="bots" />
 </section>
