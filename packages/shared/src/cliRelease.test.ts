@@ -31,7 +31,9 @@ describe("cliRelease", () => {
       { tag_name: "v1.2.4-preview.20260912.8" },
       { tag_name: "v1.2.4-nightly.20260912.7" },
       { tag_name: "desktop-preview" },
-      { tag_name: "v1.2.3" },
+      { tag_name: "core-v1.2.4-rc.1" },
+      { tag_name: "v1.2.4" },
+      { tag_name: "core-v1.2.3" },
       { tag_name: "v1.2.3-nightly.20260911.2" },
     ];
     expect(newestCliReleaseVersion(releases, "preview")).toBe("1.2.4-preview.20260912.8");
@@ -40,6 +42,6 @@ describe("cliRelease", () => {
     );
     expect(newestCliReleaseVersion(releases, "nightly")).toBe("1.2.4-nightly.20260912.7");
     expect(newestCliReleaseVersion(releases, "stable")).toBe("1.2.3");
-    expect(newestCliReleaseVersion([{ tag_name: "v1.2.3" }], "preview")).toBeUndefined();
+    expect(newestCliReleaseVersion([{ tag_name: "core-v1.2.3" }], "preview")).toBeUndefined();
   });
 });

@@ -4,13 +4,18 @@ import * as Schema from "effect/Schema";
 import { compareSemverVersions } from "./semver.ts";
 import { UPCOMPUTER_UPDATE_REPOSITORY } from "./upcomputerIdentity.ts";
 
-// Up.computer releases. CLI archives are not published there yet, so SSH
-// remotes and self-updates fail closed instead of running upstream builds.
+// Up.computer releases. Only nightlies carry CLI archives so far (Linux x64 and arm64);
+// for any other version SSH remotes and self-updates fail on the missing download.
 const CLI_RELEASE_REPOSITORY = UPCOMPUTER_UPDATE_REPOSITORY;
 /** @public Used by apps/mobile, which Up.computer keeps outside the pnpm workspace. */
 export const CLI_RELEASES_PAGE_URL = `https://github.com/${CLI_RELEASE_REPOSITORY}/releases`;
 export const CLI_RELEASE_CHECKSUMS_FILE = "SHA256SUMS";
 export const CLI_RELEASE_BASE_URL_ENV = "T3CODE_RELEASE_BASE_URL";
+
+/** Up.computer tags nightlies `v<version>` and Stable releases, with their RCs, `core-v<version>`. */
+export function cliReleaseTag(version: string): string {
+  return `${cliReleaseChannelOf(version) === "stable" ? "core-v" : "v"}${version}`;
+}
 
 // Keep archive keys aligned with the Linux matrix, Windows ARM64 build, and cli_archive rows in release.yml,
 // and with the SSH runner's host check in packages/ssh/src/tunnel.ts.
@@ -52,7 +57,7 @@ export function cliReleaseDownloadBaseUrl(
   version: string,
   baseUrl: string | undefined = CLI_RELEASE_DEFAULT_BASE_URL,
 ): string {
-  return `${(baseUrl?.trim() || CLI_RELEASE_DEFAULT_BASE_URL).replace(/\/+$/, "")}/v${version}`;
+  return `${(baseUrl?.trim() || CLI_RELEASE_DEFAULT_BASE_URL).replace(/\/+$/, "")}/${cliReleaseTag(version)}`;
 }
 
 /** `segments` added to `baseUrl`'s path, keeping its query, such as a signed mirror URL's token. */
@@ -68,7 +73,11 @@ export function cliReleaseAssetUrl(
   fileName: string,
   baseUrl: string | undefined = CLI_RELEASE_DEFAULT_BASE_URL,
 ): string {
-  return releaseAssetUrl(baseUrl?.trim() || CLI_RELEASE_DEFAULT_BASE_URL, `v${version}`, fileName);
+  return releaseAssetUrl(
+    baseUrl?.trim() || CLI_RELEASE_DEFAULT_BASE_URL,
+    cliReleaseTag(version),
+    fileName,
+  );
 }
 
 export function parseChecksums(text: string): ReadonlyMap<string, string> {
@@ -157,8 +166,10 @@ export function newestCliReleaseVersion(
 ): string | undefined {
   for (const release of releases) {
     if (release.draft && options?.includeDrafts !== true) continue;
-    const version = /^v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.exec(release.tag_name)?.[1];
-    if (version === undefined) continue;
+    const version = /^(?:core-)?v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)$/.exec(release.tag_name)?.[1];
+    // Plain `vX.Y.Z` tags are Up.computer's V1 releases, and RCs are never offered as updates.
+    if (version === undefined || release.tag_name !== cliReleaseTag(version)) continue;
+    if (channel === "stable" && version.includes("-")) continue;
     if (cliReleaseChannelOf(version) === channel) return version;
   }
   return undefined;
