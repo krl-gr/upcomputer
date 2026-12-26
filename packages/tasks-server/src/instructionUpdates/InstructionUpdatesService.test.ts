@@ -63,6 +63,7 @@ const layer = () => {
         Layer.succeed(AllChatsInstructions, {
           get: Effect.sync(() => allChats),
           set: (text) => Effect.sync(() => void (allChats = text)),
+          applyProject: () => Effect.void,
         }),
         Layer.succeed(TaskAgentService, { scheduleAgentChanged: () => Effect.void } as never),
         NodeCrypto.layer,

@@ -32,8 +32,8 @@ import {
   InstructionUpdatesUpdateInput,
 } from "./instructionUpdates.ts";
 import {
-  TaskPromptSettings,
   TaskPromptSettingsGetInput,
+  TaskPromptSettingsGetResult,
   TaskPromptSettingsUpdateInput,
   TaskPromptSettingsUpdateResult,
 } from "./prompts.ts";
@@ -276,7 +276,7 @@ export const TasksUnarchiveRpc = Rpc.make(TASKS_RPC_METHODS.unarchive, {
 });
 export const TasksGetPromptSettingsRpc = Rpc.make(TASKS_RPC_METHODS.getPromptSettings, {
   payload: TaskPromptSettingsGetInput,
-  success: TaskPromptSettings,
+  success: TaskPromptSettingsGetResult,
   error: TaskError,
 });
 export const TasksUpdatePromptSettingsRpc = Rpc.make(TASKS_RPC_METHODS.updatePromptSettings, {

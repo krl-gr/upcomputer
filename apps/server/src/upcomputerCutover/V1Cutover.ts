@@ -671,6 +671,8 @@ function settingsFileAllChats(settingsPath: string) {
           pending = text;
         }),
       ),
+      // The v2 server reads projects' additions from the database when it starts.
+      applyProject: Effect.fn("AllChatsInstructions.applyProject")(() => Effect.void),
     }),
     write: () => {
       if (pending === undefined) return;

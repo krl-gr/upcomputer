@@ -39,8 +39,19 @@ import {
   type TaskToolContextResolverShape,
 } from "../context/TaskToolContextResolver.ts";
 import { TASK_MIGRATION_CONTRIBUTION } from "../persistence/migrations/index.ts";
-import { AllChatsInstructionsLive } from "../persistence/AllChatsInstructions.ts";
-import { TaskPromptSettingsStoreLive } from "../persistence/TaskPromptSettingsStore.ts";
+import {
+  currentUserInstructionsBlock,
+  setProjectUserInstructions,
+} from "../../../provider-core/src/server/userInstructions.ts";
+import {
+  type AllChatsInstructions,
+  AllChatsInstructionsLive,
+} from "../persistence/AllChatsInstructions.ts";
+import {
+  ProjectAllChatsLive,
+  type TaskPromptSettingsStore,
+  TaskPromptSettingsStoreLive,
+} from "../persistence/TaskPromptSettingsStore.ts";
 import { TaskRepository } from "../persistence/TaskRepository.ts";
 import { TaskRepositoryLive } from "../persistence/TaskRepositoryLive.ts";
 import { TASKS_RPC_CONTRIBUTION } from "../rpc/contributions.ts";
@@ -142,8 +153,13 @@ async function harness(options: { readonly allChats?: string } = {}) {
       ),
     ),
   );
-  const run = <A, E>(effect: Effect.Effect<A, E, TaskToolService | TaskRepository>) =>
-    Effect.runPromise(effect.pipe(Effect.provide(layer)));
+  const run = <A, E>(
+    effect: Effect.Effect<
+      A,
+      E,
+      TaskToolService | TaskRepository | TaskPromptSettingsStore | AllChatsInstructions
+    >,
+  ) => Effect.runPromise(effect.pipe(Effect.provide(layer)));
   const call = async (
     name: string,
     args: Record<string, unknown> = {},
@@ -1261,9 +1277,12 @@ test("project additions are stored, edited, listed and reverted apart from globa
   NodeAssert.deepEqual(initial.body.project, { id: "project-a", title: "Alpha" });
   NodeAssert.equal(initial.body.revision, 0);
   NodeAssert.equal(initial.body.fields.taskCreation.text, "");
-  NodeAssert.equal(initial.body.fields.allChats, undefined);
+  NodeAssert.equal(initial.body.fields.allChats.text, "");
   NodeAssert.match(initial.body.fields.taskCreation.use, /added after the global text/);
-  NodeAssert.deepEqual(initial.body.global.fields, DEFAULT_TASK_PROMPT_SETTINGS);
+  NodeAssert.deepEqual(initial.body.global.fields, {
+    allChats: "",
+    ...DEFAULT_TASK_PROMPT_SETTINGS,
+  });
 
   const updated = await call("instructions_update", {
     ...a,
@@ -1333,25 +1352,61 @@ test("project additions are stored, edited, listed and reverted apart from globa
   NodeAssert.equal((await call("instructions_get")).body.fields.taskExecution.text, "Global rule");
 });
 
-test("project scope refuses allChats and unknown projects", async () => {
-  const { call } = await harness({ allChats: "Every chat" });
-  for (const [name, args] of [
-    [
-      "instructions_update",
-      {
-        projectId: "project-a",
-        field: "allChats",
-        text: "Project chats",
-        reason: "no",
-        expectedRevision: 0,
-      },
-    ],
-    ["instructions_history", { projectId: "project-a", field: "allChats" }],
-  ] as const) {
-    const refused = await call(name, args);
-    NodeAssert.equal(refused.isError, true);
-    NodeAssert.match(refused.text, /allChats is global/);
-  }
+test("a project's allChats is stored, delivered to its chats, listed and reverted apart from the global one", async () => {
+  const { call, run, allChats } = await harness({ allChats: "Every chat" });
+  const a = { projectId: "project-a" };
+  const block = (projectId?: string) => currentUserInstructionsBlock(projectId);
+  setProjectUserInstructions("project-a", "");
+
+  const write = {
+    ...a,
+    field: "allChats",
+    text: "  Use pnpm here.\n",
+    reason: "project rule",
+    expectedRevision: 0,
+  };
+  const preview = await call("instructions_update", write, readOnlyChat);
+  NodeAssert.equal(preview.body.dryRun, true);
+  NodeAssert.equal(block("project-a"), undefined);
+
+  const updated = await call("instructions_update", write);
+  NodeAssert.equal(updated.isError, false, updated.text);
+  const got = (await call("instructions_get", a)).body;
+  NodeAssert.equal(got.revision, 1);
+  NodeAssert.equal(got.fields.allChats.text, "Use pnpm here.");
+  NodeAssert.match(got.fields.allChats.use, /for chats and task-agent runs in this project/);
+  NodeAssert.equal(got.global.fields.allChats, "Every chat");
+  NodeAssert.equal(await allChats(), "Every chat");
+  NodeAssert.equal((await call("instructions_get")).body.revision, 0);
+  NodeAssert.match(block("project-a") ?? "", /For this project:\n\nUse pnpm here\.$/);
+  NodeAssert.equal(block("project-b"), undefined);
+
+  // A restart reads the stored addition back.
+  setProjectUserInstructions("project-a", "");
+  await run(Effect.void.pipe(Effect.provide(ProjectAllChatsLive)));
+  NodeAssert.match(block("project-a") ?? "", /Use pnpm here\.$/);
+
+  const tooLong = await call("instructions_update", {
+    ...write,
+    text: "x".repeat(20_001),
+    expectedRevision: 1,
+  });
+  NodeAssert.match(tooLong.text, /allChats is limited to/);
+
+  const [change] = (await call("instructions_history", { ...a, field: "allChats" })).body.changes;
+  NodeAssert.equal(change.newText, "Use pnpm here.");
+  NodeAssert.deepEqual(
+    (await call("instructions_history", { field: "allChats" })).body.changes,
+    [],
+  );
+  const reverted = await call("instructions_revert", { ...a, changeId: change.changeId });
+  NodeAssert.equal(reverted.isError, false, reverted.text);
+  NodeAssert.equal((await call("instructions_get", a)).body.fields.allChats.text, "");
+  NodeAssert.equal(block("project-a"), undefined);
+});
+
+test("project scope refuses unknown projects", async () => {
+  const { call } = await harness();
   for (const [name, args] of [
     ["instructions_get", { projectId: "project-deleted" }],
     [
@@ -1447,15 +1502,15 @@ test("project writes keep the run restriction and dry runs", async () => {
   );
 });
 
-test("settings page saves a project's additions with per-scope conflicts and no allChats", async () => {
+test("settings page saves a project's additions with per-scope conflicts", async () => {
   const { call, settingsPage, allChats } = await harness({ allChats: "Every chat" });
   const save = async (input: TaskPromptSettingsUpdateInput) =>
     (await settingsPage(input)) as TaskPromptSettingsUpdateResult;
 
-  NodeAssert.deepEqual(
-    await settingsPage(undefined, { projectId: "project-a" }),
-    EMPTY_TASK_PROMPT_SETTINGS,
-  );
+  NodeAssert.deepEqual(await settingsPage(undefined, { projectId: "project-a" }), {
+    ...EMPTY_TASK_PROMPT_SETTINGS,
+    allChats: "",
+  });
   const saved = await save({
     projectId: "project-a",
     taskCreation: "Page rule",
@@ -1467,10 +1522,10 @@ test("settings page saves a project's additions with per-scope conflicts and no 
     conflicts: [],
   });
   NodeAssert.deepEqual(await settingsPage(), DEFAULT_TASK_PROMPT_SETTINGS);
-  NodeAssert.deepEqual(
-    await settingsPage(undefined, { projectId: "project-b" }),
-    EMPTY_TASK_PROMPT_SETTINGS,
-  );
+  NodeAssert.deepEqual(await settingsPage(undefined, { projectId: "project-b" }), {
+    ...EMPTY_TASK_PROMPT_SETTINGS,
+    allChats: "",
+  });
 
   // A chat edits the project field after the page loaded it: the page save is refused.
   const chatEdit = await call("instructions_update", {
@@ -1496,9 +1551,24 @@ test("settings page saves a project's additions with per-scope conflicts and no 
   });
   NodeAssert.deepEqual(globalSave.conflicts, []);
 
+  const projectChats = await save({
+    projectId: "project-a",
+    allChats: " Project chats ",
+    base: { allChats: "" },
+  });
+  NodeAssert.deepEqual(projectChats.conflicts, []);
+  NodeAssert.equal(projectChats.allChats, "Project chats");
+  const stale = await save({
+    projectId: "project-a",
+    allChats: "Stale chats",
+    base: { allChats: "" },
+  });
+  NodeAssert.deepEqual(stale.conflicts, ["allChats"]);
+  NodeAssert.equal(stale.allChats, "Project chats");
   await NodeAssert.rejects(
-    save({ projectId: "project-a", allChats: "Project chats", base: { allChats: "Every chat" } }),
-    /All chats is global/,
+    save({ projectId: "project-a", allChats: "x".repeat(20_001) }),
+    /limited to 20000 characters/,
   );
+  setProjectUserInstructions("project-a", "");
   NodeAssert.equal(await allChats(), "Every chat");
 });

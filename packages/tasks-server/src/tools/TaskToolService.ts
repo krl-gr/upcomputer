@@ -24,7 +24,6 @@ import {
   InstructionsRevertInput,
   InstructionsUpdateInput,
   INSTRUCTIONS_FIELDS,
-  TASK_PROMPT_FIELDS,
   TaskAppendEventInput,
   TaskArchiveInput,
   TaskDeleteInput,
@@ -338,11 +337,8 @@ const INSTRUCTION_FIELD_USE: Record<InstructionsField, string> = {
   taskExecution: "Part of the prompt of every task-agent run.",
 };
 
-const PROJECT_FIELD_NOTE =
-  "This project's text is added after the global text, under a heading, for tasks in this project.";
-
-const ALL_CHATS_IS_GLOBAL =
-  "allChats is global: every chat gets it, and a project has no allChats text. Leave out projectId to read or edit it.";
+const projectFieldNote = (field: InstructionsField) =>
+  `This project's text is added after the global text, under a heading, for ${field === "allChats" ? "chats and task-agent runs" : "tasks"} in this project.`;
 
 /** Above this, allChats or taskExecution noticeably grows every prompt they are part of. */
 const EVERY_PROMPT_LARGE_CHARS = 2_000;
@@ -2044,14 +2040,15 @@ const make = Effect.gen(function* () {
                 project,
                 revision: projectState.revision,
                 fields: Object.fromEntries(
-                  TASK_PROMPT_FIELDS.map((field) => {
-                    const text = projectState.settings[field];
+                  INSTRUCTIONS_FIELDS.map((field) => {
+                    const text =
+                      field === "allChats" ? projectState.allChats : projectState.settings[field];
                     return [
                       field,
                       {
                         text,
                         length: text.length,
-                        use: `${INSTRUCTION_FIELD_USE[field]} ${PROJECT_FIELD_NOTE}`,
+                        use: `${INSTRUCTION_FIELD_USE[field]} ${projectFieldNote(field)}`,
                       },
                     ];
                   }),
@@ -2059,7 +2056,7 @@ const make = Effect.gen(function* () {
                 global: {
                   note: "The global texts these are added to, for context. Edit them without projectId.",
                   revision: state.revision,
-                  fields: state.settings,
+                  fields: { allChats: state.allChats, ...state.settings },
                 },
                 triggerRules: {
                   editable: false,
@@ -2091,8 +2088,6 @@ const make = Effect.gen(function* () {
           const input = yield* decoders.instructions_update(args);
           const access = yield* instructionsWriteAccess(name, context);
           if (access.refusal !== null) return { isError: true, text: access.refusal };
-          if (input.projectId !== undefined && input.field === "allChats")
-            return { isError: true, text: ALL_CHATS_IS_GLOBAL };
           const { project, error } = yield* instructionsProject(input.projectId);
           if (error !== null) return { isError: true, text: error };
           if (
@@ -2139,8 +2134,6 @@ const make = Effect.gen(function* () {
         }
         case "instructions_history": {
           const input = yield* decoders.instructions_history(args);
-          if (input.projectId !== undefined && input.field === "allChats")
-            return { isError: true, text: ALL_CHATS_IS_GLOBAL };
           const { project, error } = yield* instructionsProject(input.projectId);
           if (error !== null) return { isError: true, text: error };
           const changes = yield* promptSettings.history({
