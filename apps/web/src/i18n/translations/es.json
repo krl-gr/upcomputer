@@ -12963,6 +12963,7 @@
   "4b718301d03d4ea5": "Tabla",
   "b5e22bb307f1cc2d": "Bloque de código",
   "bc7c4ef1e8152753": "Todos los chats",
+  "14b4f7a7098dc8cc": "Instrucciones globales para todos los chats, que van primero",
   "125d5d2054173c6c": "Creación de tareas",
   "c8c55138e72e41a0": "Instrucciones globales para crear tareas, que van primero",
   "593470b8d343604c": "Creación de trabajadores",
@@ -12996,7 +12997,7 @@
     " ",
     "“Todos los chats” se aplica a todos los agentes en cada chat y cada ejecución de tarea. Las demás pestañas se aplican cuando los agentes crean tareas, trabajadores o automatizaciones, y cuando ejecutan una tarea. Se añaden después de las instrucciones propias de cada agente."
   ],
-  "c2e2c48d081e4082": ["Se añade después de las instrucciones globales, solo para tareas en", " ", { "t": "span", "i": 1, "c": { "i": 2, "v": "v" } }, "."],
+  "f37334720cf1c678": ["Se añade después de las instrucciones globales, solo para chats y tareas en", " ", { "t": "span", "i": 1, "c": { "i": 2, "v": "v" } }, "."],
   "d7fd5405856262ab": "Bandeja de entrada",
   "e13121c85b52f04a": "Proyecto desconocido",
   "4485dd8cebc1792a": "Archivada",

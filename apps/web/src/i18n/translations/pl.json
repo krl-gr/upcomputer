@@ -13743,6 +13743,7 @@
   "4b718301d03d4ea5": "Tabela",
   "b5e22bb307f1cc2d": "Blok kodu",
   "bc7c4ef1e8152753": "Wszystkie czaty",
+  "14b4f7a7098dc8cc": "Globalne instrukcje dla wszystkich czatów, które są stosowane jako pierwsze",
   "125d5d2054173c6c": "Tworzenie zadań",
   "c8c55138e72e41a0": "Globalne instrukcje tworzenia zadań, które są stosowane jako pierwsze",
   "593470b8d343604c": "Tworzenie workerów",
@@ -13776,7 +13777,7 @@
     " ",
     "„Wszystkie czaty” dotyczą każdego agenta w każdym czacie i uruchomieniu zadania. Pozostałe karty obowiązują, gdy agenci tworzą zadania, workery lub automatyzacje oraz gdy wykonują zadanie. Są dodawane po własnych instrukcjach agenta."
   ],
-  "c2e2c48d081e4082": ["Dodawane po instrukcjach globalnych, tylko dla zadań w", " ", { "t": "span", "i": 1, "c": { "i": 2, "v": "v" } }, "."],
+  "f37334720cf1c678": ["Dodawane po instrukcjach globalnych, tylko dla czatów i zadań w", " ", { "t": "span", "i": 1, "c": { "i": 2, "v": "v" } }, "."],
   "d7fd5405856262ab": "Skrzynka odbiorcza",
   "e13121c85b52f04a": "Nieznany projekt",
   "4485dd8cebc1792a": "Zarchiwizowane",
