@@ -1095,6 +1095,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("AnalyticsService
         // An OS shutdown that cut the stop short is not a crash and does not feed the crash loop.
         [seen({ state: "os_shutdown" }), unclean("os_shutdown", { uncleanStarts: 2 })],
         [seen({ state: "suspended" }), unclean("suspended")],
+        [seen({ state: "stopping" }), unclean("stopping")],
         [
           seen({ state: "renderer_gone", reason: "crashed", exitCode: 5 }),
           unclean("renderer_gone", { rendererReason: "crashed", exitCode: 5 }),

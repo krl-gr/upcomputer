@@ -618,7 +618,8 @@ describe("DesktopBackendManager", () => {
       Effect.gen(function* () {
         const recorded = yield* Queue.unbounded<DesktopProductEvent>();
         const exits = [
-          Effect.succeed(ChildProcessSpawner.ExitCode(1)),
+          // A Windows access violation, which must not be cut to 255.
+          Effect.succeed(ChildProcessSpawner.ExitCode(0xc000_0005)),
           Effect.fail(
             PlatformError.systemError({
               _tag: "Unknown",
@@ -656,7 +657,7 @@ describe("DesktopBackendManager", () => {
               : event.event,
           ),
           [
-            ["primary", 1, null, false, true],
+            ["primary", 0xc000_0005, null, false, true],
             ["primary", null, "SIGKILL", false, true],
           ],
         );

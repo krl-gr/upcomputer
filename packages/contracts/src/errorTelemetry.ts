@@ -44,6 +44,7 @@ export const APP_ERROR_CLASSES = [
   "OrchestrationEffectWorkerError",
   "EventSinkWriteError",
   "EventSinkStreamError",
+  "FeatureMigrationError",
   "OrchestratorDispatchError",
   "OrchestratorProjectionError",
   "OrchestratorCommandRejectedError",
@@ -159,9 +160,11 @@ export const DesktopRendererSurface = Schema.Literals([
   "devtools",
 ]);
 
+/** Windows exit codes are unsigned 32-bit: a native crash is an NTSTATUS such as 0xC0000005. */
+export const MAX_BACKEND_EXIT_CODE = 0xffff_ffff;
 /** Null when a signal ended the backend. */
 const BackendExitCode = Schema.NullOr(
-  Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: 255 })),
+  Schema.Int.check(Schema.isBetween({ minimum: 0, maximum: MAX_BACKEND_EXIT_CODE })),
 );
 
 export const DesktopUpdateFailureReason = Schema.Literals([
@@ -223,7 +226,7 @@ export const DESKTOP_SESSION_STATE_FILE = "telemetry-desktop-state";
 
 /** The last lifecycle change the desktop app saw in one app session. */
 export const DesktopSessionStateEntry = Schema.Union([
-  Schema.Struct({ state: Schema.Literals(["running", "suspended", "os_shutdown"]) }),
+  Schema.Struct({ state: Schema.Literals(["running", "stopping", "suspended", "os_shutdown"]) }),
   Schema.Struct({
     state: Schema.Literal("renderer_gone"),
     reason: DesktopRendererGoneReason,

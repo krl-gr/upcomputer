@@ -27,6 +27,7 @@ import {
   DesktopBackendBootstrap,
   type DesktopBackendBootstrap as DesktopBackendBootstrapValue,
 } from "@t3tools/contracts/desktopBootstrap";
+import { MAX_BACKEND_EXIT_CODE } from "@t3tools/contracts/errorTelemetry";
 import { PRIMARY_LOCAL_ENVIRONMENT_ID } from "@t3tools/contracts/ipc";
 import {
   DesktopTelemetryControlMessage,
@@ -1165,7 +1166,7 @@ export const makeBackendInstance = Effect.fn("makeBackendInstance")(function* (
                       instance: spec.id === PRIMARY_INSTANCE_ID ? "primary" : "other",
                       code:
                         exitCode !== undefined && Number.isInteger(exitCode) && exitCode >= 0
-                          ? Math.min(exitCode, 255)
+                          ? Math.min(exitCode, MAX_BACKEND_EXIT_CODE)
                           : null,
                       signal: DesktopProductEvents.backendExitSignal(
                         exitError ?? { message: reason },

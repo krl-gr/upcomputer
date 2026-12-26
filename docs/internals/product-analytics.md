@@ -438,9 +438,12 @@ lifecycle change in `telemetry-desktop-state` beside the marker, written synchro
 because Windows may end the process as soon as a session-end listener returns. The
 next desktop backend turns it into `reason`: `os_shutdown`, `suspended`,
 `renderer_gone` (with `rendererReason` and `exitCode`), `backend_exited` (with
-`exitCode` or `exitSignal`), `app_ended` when the app's last word was that it was
-running (a force-quit or a killed app; older builds sent `unknown`), or `unknown`
-when it left nothing, which includes every non-desktop server. A main window
+`exitCode` or `exitSignal`), `stopping` when the app was quitting, updating or
+restarting the backend and it did not finish in time, `app_ended` when the app's last
+word was that it was running (a force-quit or a killed app), or `unknown` when it left
+nothing, such as a kill before the backend was ready, and for every non-desktop server.
+Builds up to 0.0.44 sent `unknown` for `stopping` and most `app_ended`, and cut exit
+codes to 255, so 255 from them can be any Windows crash code. A main window
 that reloads after its renderer crash records `running` again, so a later force-quit
 is not blamed on that crash. Nothing replaces `os_shutdown` in its session, since the
 OS then also kills the renderer and the backend. Crash rates should leave out

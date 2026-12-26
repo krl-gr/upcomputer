@@ -79,6 +79,8 @@ const tryMarkerOperation = (operation: Effect.Effect<void, PlatformError.Platfor
 type UncleanExitReason =
   | "os_shutdown"
   | "suspended"
+  /** The app was stopping the backend, which did not finish in time. */
+  | "stopping"
   | "renderer_gone"
   | "backend_exited"
   /** The app was running and ended with no word from the OS: killed, crashed or lost power. */
@@ -106,6 +108,7 @@ function explainUncleanExit(
   switch (last.state) {
     case "os_shutdown":
     case "suspended":
+    case "stopping":
       return { reason: last.state };
     case "renderer_gone":
       return { reason: "renderer_gone", rendererReason: last.reason, exitCode: last.exitCode };
