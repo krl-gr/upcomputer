@@ -17,9 +17,14 @@ vi.mock("react-native-keyboard-controller/src/bindings", () => ({
   },
   KeyboardControllerNative: { dismiss: () => {} },
 }));
+// The package's entry loads React Native; the hook under test needs only this.
+vi.mock("react-native-keyboard-controller", () =>
+  vi.importActual("react-native-keyboard-controller/src/hooks/useKeyboardState"),
+);
 
 import { useKeyboardState } from "react-native-keyboard-controller/src/hooks/useKeyboardState";
 import { KeyboardController } from "react-native-keyboard-controller/src/module";
+import { useAdjustsForKeyboard } from "./useAdjustsForKeyboard";
 
 function emit(name: string, height: number) {
   const event: KeyboardEventData = {
@@ -66,4 +71,26 @@ it("reports the keyboard shown after Android repairs the IME inset without keybo
     height: KeyboardController.state().height,
     hook: JSON.parse(screen.container.textContent ?? ""),
   }).toEqual({ isVisible: true, height: 376, hook: { isVisible: true, height: 376 } });
+});
+
+// Up.computer: a new task's page opens while its form's keyboard is still closing.
+it("adjusts a page for the keyboard only once the last page's keyboard has hidden", () => {
+  using _keyboard = setup();
+  const container = document.createElement("div");
+  const root = createRoot(container);
+  function Page() {
+    return <output>{String(useAdjustsForKeyboard())}</output>;
+  }
+  emit("keyboardWillShow", 336);
+  emit("keyboardDidShow", 336);
+  act(() => root.render(<Page />));
+  expect(container.textContent).toBe("false");
+  emit("keyboardWillHide", 0);
+  expect(container.textContent).toBe("false");
+  emit("keyboardDidHide", 0);
+  expect(container.textContent).toBe("true");
+  // The page's own fields then get their keyboard.
+  emit("keyboardWillShow", 336);
+  expect(container.textContent).toBe("true");
+  act(() => root.unmount());
 });
