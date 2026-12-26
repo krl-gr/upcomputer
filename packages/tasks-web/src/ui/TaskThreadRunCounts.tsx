@@ -42,6 +42,7 @@ import {
   type ThreadRunCountsStore,
 } from "@t3tools/tasks-client/state/threadRunCounts";
 import { taskKey } from "./shared.ts";
+import { cn } from "../../../../apps/web/src/lib/utils.ts";
 import {
   onLightRunCountGroup,
   RUN_COUNT_PILL,
@@ -298,9 +299,16 @@ export function TaskThreadTasksButton(props: {
 }
 
 /**
- * Over the bot's top right in its 60px compact target, with a dot towards its head. The pill
- * starts 16px right of centre and moves left rather than past the 92px column when its counts are wide.
+ * Over the top right of the bot's face, with a dot towards its head. The pill moves left when
+ * its counts are wide, rather than over the row's text or past the 92px compact column.
  */
+const PILL_DOT =
+  "top-[13px] left-[37px] size-1 [[data-sidebar-compact=true]_&]:top-[10px] [[data-sidebar-compact=true]_&]:left-[calc(50%+13px)] [[data-sidebar-compact=true]_&]:size-[5px]";
+const PILL_PLACE =
+  "-top-px left-1 w-[52px] justify-end [[data-sidebar-compact=true]_&]:justify-start [[data-sidebar-compact=true]_&]:-top-[7px] [[data-sidebar-compact=true]_&]:left-[calc(50%-20px)] [[data-sidebar-compact=true]_&]:w-16";
+const PILL_SIZE =
+  "h-4 px-[5px] text-[10.5px] leading-4 [[data-sidebar-compact=true]_&]:h-[18px] [[data-sidebar-compact=true]_&]:px-[5.5px] [[data-sidebar-compact=true]_&]:text-[11.5px] [[data-sidebar-compact=true]_&]:leading-[18px]";
+
 function RunPill({
   client,
   store,
@@ -320,13 +328,17 @@ function RunPill({
   if (groups.length === 0) return null;
   const summary = runCountSummary(groups, m);
   return (
-    <span className="hidden [[data-sidebar-compact=true]_&]:contents">
+    <>
       <span
         aria-hidden
-        className={`pointer-events-none absolute top-[10px] left-[calc(50%+13px)] size-[5px] rounded-full ${RUN_COUNT_PILL_SURFACE}`}
+        className={cn(
+          "pointer-events-none absolute rounded-full",
+          PILL_DOT,
+          RUN_COUNT_PILL_SURFACE,
+        )}
       />
-      <span className="pointer-events-none absolute -top-[7px] left-[calc(50%-20px)] flex w-16">
-        <span className="basis-9" />
+      <span className={cn("pointer-events-none absolute flex", PILL_PLACE)}>
+        <span className="basis-[34px] [[data-sidebar-compact=true]_&]:basis-9" />
         <ThreadTasksMenu
           client={client}
           environmentId={environmentId}
@@ -341,7 +353,11 @@ function RunPill({
                         type="button"
                         data-bot-run-pill={threadId}
                         aria-label={gt`Tasks for ${{ name }}: ${{ summary }}`}
-                        className={`pointer-events-auto cursor-pointer outline-none hover:bg-neutral-300 focus-visible:ring-1 focus-visible:ring-ring dark:hover:bg-white ${RUN_COUNT_PILL}`}
+                        className={cn(
+                          RUN_COUNT_PILL,
+                          PILL_SIZE,
+                          "pointer-events-auto cursor-pointer outline-none hover:bg-neutral-300 focus-visible:ring-1 focus-visible:ring-ring dark:hover:bg-white",
+                        )}
                         onPointerDown={stopRowEvent}
                         onClick={stopRowEvent}
                         onKeyDown={stopRowKeyActivation}
@@ -357,13 +373,13 @@ function RunPill({
           }
         />
       </span>
-    </span>
+    </>
   );
 }
 
 /**
- * A bot's run counts as a pill for the compact sidebar, where its row shows only the face.
- * It opens the same tasks menu as the counts in the full row. Completed runs are left out.
+ * A bot's run counts as a pill on its face, in the full and the compact sidebar. It opens the
+ * chat's tasks menu. Completed runs are left out: the bot's own Done sign says those.
  */
 export function TaskThreadRunPill(props: {
   readonly environmentId: EnvironmentId;
