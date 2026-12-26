@@ -164,7 +164,10 @@ function ImportProjectsSection() {
           </Button>
         }
       />
-      <T3CodeImportSettingsRow />
+      <T3CodeImportSettingsRow
+        key={environment.environmentId}
+        environmentId={environment.environmentId}
+      />
     </SettingsSection>
   );
 }

@@ -114,7 +114,9 @@ function featureRpcPermissions(method: string) {
 export const useExperimentalFeatureRpcPermission = (
   environmentId: EnvironmentId | null,
   method: string,
-) => useAtomValue(featureRpcPermissions(method).permissionAtom(environmentId));
+  /** For a method that needs more access for some inputs. */
+  input?: unknown,
+) => useAtomValue(featureRpcPermissions(method).permissionAtom(environmentId, input));
 
 export const readExperimentalFeatureRpcPermission = (
   environmentId: EnvironmentId | null,

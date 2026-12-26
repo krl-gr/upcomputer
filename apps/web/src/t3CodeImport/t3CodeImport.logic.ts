@@ -1,76 +1,72 @@
-/** How a project in T3 Code relates to the ones Up.computer already has, matched by folder. */
-export type T3CodeProjectState =
-  | "new"
-  /** The folder is a project here too, so its threads join that project. */
-  | "here"
-  /** Every thread was imported before. */
-  | "upToDate"
-  /** The folder is gone from this computer. */
-  | "missing";
+import {
+  type ClientSettings,
+  type ClientSettingsPatch,
+  ClientSettingsSchema,
+  DEFAULT_CLIENT_SETTINGS,
+} from "@t3tools/contracts/settings";
+import type {
+  T3CodeChangeCounts,
+  T3CodeImportJob,
+  T3CodeProject,
+  T3CodeScan as T3CodeServerScan,
+} from "@t3tools/contracts/t3CodeImport";
+import * as Equal from "effect/Equal";
+import * as Option from "effect/Option";
+import * as Schema from "effect/Schema";
 
-export interface T3CodeProject {
-  readonly id: string;
-  readonly title: string;
-  readonly path: string;
-  /** Threads that are not in Up.computer yet. */
-  readonly threads: number;
-  readonly state: T3CodeProjectState;
-}
+type T3CodeServerData = Extract<T3CodeServerScan, { kind: "found" }>["data"];
 
-export interface T3CodeData {
-  readonly folder: string;
-  readonly lastUsedAt: string;
-  readonly projects: ReadonlyArray<T3CodeProject>;
-  /** Null when T3 Code still has its defaults. */
-  readonly settings: { readonly changed: number; readonly keptHere: number } | null;
-  readonly shortcuts: { readonly changed: number; readonly keptHere: number } | null;
-  /** When this computer last imported from this folder. */
-  readonly importedAt: string | null;
+export interface T3CodeData extends Omit<T3CodeServerData, "settings" | "shortcuts"> {
+  /** Null when there is nothing to bring over. */
+  readonly settings: T3CodeChangeCounts | null;
+  readonly shortcuts: T3CodeChangeCounts | null;
 }
 
 export type T3CodeScan =
-  | { readonly kind: "found"; readonly data: T3CodeData }
-  | {
-      readonly kind: "notFound";
-      readonly folder: string;
-      /** True once a folder the user picked holds no T3 Code data either. */
-      readonly picked: boolean;
-    }
-  | {
-      readonly kind: "blocked";
-      readonly folder: string;
-      /** `newer`: a later T3 Code wrote the data than this Up.computer can read. */
-      readonly reason: "newer" | "unreadable";
-    };
+  | Exclude<T3CodeServerScan, { kind: "found" }>
+  | { readonly kind: "found"; readonly data: T3CodeData };
 
-export interface T3CodeImportResult {
-  readonly projects: number;
-  readonly joined: number;
-  readonly threads: number;
-  readonly archived: number;
-  readonly failedThreads: number;
-  readonly settings: number;
-  readonly settingsKept: number;
-  readonly shortcuts: number;
-  /** Imported threads that still work in a folder T3 Code made. */
-  readonly worktrees: number;
+/** T3 Code's settings for this client: what is still untouched here and differs. */
+export function planClientSettings(
+  imported: Readonly<Record<string, unknown>>,
+  current: ClientSettings,
+) {
+  const patch: Record<string, unknown> = {};
+  let changed = 0;
+  let keptHere = 0;
+  for (const [name, raw] of Object.entries(imported)) {
+    if (!Object.hasOwn(ClientSettingsSchema.fields, name)) continue;
+    const key = name as keyof ClientSettings;
+    const field = ClientSettingsSchema.fields[key] as Schema.Top as Schema.Codec<unknown>;
+    const value = Schema.decodeUnknownOption(field)(raw);
+    if (Option.isNone(value) || Equal.equals(value.value, current[key])) continue;
+    changed += 1;
+    if (Equal.equals(current[key], DEFAULT_CLIENT_SETTINGS[key])) patch[key] = value.value;
+    else keptHere += 1;
+  }
+  return { patch: patch as ClientSettingsPatch, counts: { changed, keptHere } };
 }
 
-export type T3CodeImportJob =
-  | {
-      readonly kind: "running";
-      readonly step: "reading" | "threads" | "settings";
-      readonly done: number;
-      readonly total: number;
-    }
-  | { readonly kind: "stopped"; readonly done: number; readonly total: number }
-  | { readonly kind: "done"; readonly result: T3CodeImportResult }
-  | {
-      readonly kind: "failed";
-      readonly reason: "diskFull" | "interrupted";
-      /** Set for `diskFull`, ready to show. */
-      readonly needed?: string;
-    };
+/** The server's scan with the settings only this client can compare. */
+export function t3CodeScan(
+  scan: T3CodeServerScan,
+  current: ClientSettings,
+  canImportSettings: boolean,
+): T3CodeScan {
+  if (scan.kind !== "found") return scan;
+  const { counts } = planClientSettings(scan.data.clientSettings, current);
+  const settings = {
+    changed: scan.data.settings.changed + counts.changed,
+    keptHere: scan.data.settings.keptHere + counts.keptHere,
+  };
+  // Without anything left to add, ticking the row would do nothing.
+  const offered = (change: T3CodeChangeCounts) =>
+    canImportSettings && change.changed > change.keptHere ? change : null;
+  return {
+    kind: "found",
+    data: { ...scan.data, settings: offered(settings), shortcuts: offered(scan.data.shortcuts) },
+  };
+}
 
 export interface T3CodeSelection {
   readonly projectIds: ReadonlySet<string>;

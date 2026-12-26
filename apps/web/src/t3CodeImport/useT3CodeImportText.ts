@@ -1,7 +1,8 @@
+import type { T3CodeImportJob } from "@t3tools/contracts/t3CodeImport";
 import { part, plural, useGT } from "gt-react";
 
 import { useFormattingLocale } from "../i18n/I18nProvider";
-import { openCounts, type T3CodeData, type T3CodeImportJob } from "./t3CodeImport.logic";
+import { openCounts, type T3CodeData } from "./t3CodeImport.logic";
 
 /** Counts and short sentences that the card, the dialog and Settings say the same way. */
 export function useT3CodeImportText() {
@@ -33,7 +34,10 @@ export function useT3CodeImportText() {
       },
     )}`;
 
+  const reading = gt`Reading T3 Code's data`;
+
   return {
+    reading,
     projects,
     threads,
     newThreads,
@@ -49,7 +53,7 @@ export function useT3CodeImportText() {
     },
     progress: (job: Extract<T3CodeImportJob, { kind: "running" | "stopped" }>) =>
       job.kind === "running" && job.step === "reading"
-        ? gt`Reading T3 Code's data`
+        ? reading
         : job.kind === "running" && job.step === "settings"
           ? gt`Adding settings and shortcuts`
           : gt`${{ done: format(job.done) }} of ${{ total: threads(job.total) }}`,

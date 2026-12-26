@@ -1,4 +1,7 @@
-import { T, useGT, Var } from "gt-react";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { T3CodeImportJob, T3CodeImportResult } from "@t3tools/contracts/t3CodeImport";
+import { useNavigate } from "@tanstack/react-router";
+import { part, plural, T, useGT, Var } from "gt-react";
 import { CheckIcon, TriangleAlertIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
@@ -16,32 +19,37 @@ import {
   DialogTitle,
 } from "../components/ui/dialog";
 import { Input } from "../components/ui/input";
+import { toastManager } from "../components/ui/toast";
+import { formatBytes } from "../lib/formatBytes";
+import { isLocalEnvironmentDisabled } from "../localEnvironment";
+import { useRemoteOpenState } from "../remoteOpen";
+import { useDesktopUpdateState } from "../state/desktopUpdate";
+import { usePrimaryEnvironmentId } from "../state/environments";
 import {
   defaultSelection,
   isUpToDate,
   jobFraction,
   selectionIsEmpty,
   type T3CodeData,
-  type T3CodeImportJob,
-  type T3CodeImportResult,
   type T3CodeScan,
 } from "./t3CodeImport.logic";
-import type { T3CodeImport } from "./t3CodeImportPreview";
 import { T3CodeImportReview } from "./T3CodeImportReview";
+import type { T3CodeImport } from "./useT3CodeImport";
 import { useT3CodeImportText } from "./useT3CodeImportText";
 
 /** The app's blue accent is for messages; here the filled button and checks follow the text color. */
-export const NEUTRAL_ACCENT =
-  "[--primary:var(--foreground)] [--primary-foreground:var(--background)]";
+const NEUTRAL_ACCENT = "[--primary:var(--foreground)] [--primary-foreground:var(--background)]";
 
 /**
  * Every step of the import. Closing it never stops a running import: the sidebar card, Settings and
  * this dialog all show the same job.
  */
 export function T3CodeImportDialog({
+  environmentId,
   t3CodeImport,
   onClose,
 }: {
+  readonly environmentId: EnvironmentId;
   readonly t3CodeImport: T3CodeImport;
   readonly onClose: () => void;
 }) {
@@ -50,29 +58,42 @@ export function T3CodeImportDialog({
   const close = () => {
     onClose();
     if (job !== null && job.kind !== "running") t3CodeImport.clearJob();
-    if (job?.kind === "done") t3CodeImport.closeOffer();
+  };
+  const tryAgain = () => {
+    t3CodeImport.clearJob();
+    t3CodeImport.readAgain();
   };
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : close())}>
-      <DialogPopup className="max-w-lg" data-t3-code-import-dialog={job?.kind ?? scan.kind}>
+      <DialogPopup
+        className="max-w-lg"
+        data-t3-code-import-dialog={job?.kind ?? scan?.kind ?? "reading"}
+      >
         <div className={`flex min-h-0 flex-col ${NEUTRAL_ACCENT}`}>
           {job?.kind === "running" ? (
             <RunningStep job={job} onStop={t3CodeImport.stop} />
           ) : job?.kind === "stopped" ? (
-            <StoppedStep job={job} onContinue={t3CodeImport.clearJob} />
+            <StoppedStep job={job} onContinue={tryAgain} />
           ) : job?.kind === "done" ? (
             <DoneStep
               result={job.result}
-              onRetry={t3CodeImport.clearJob}
-              onOpenLatestThread={() => {
-                onClose();
-                t3CodeImport.openLatestThread();
-              }}
+              onRetry={tryAgain}
+              onOpenLatestThread={
+                t3CodeImport.openLatestThread === null
+                  ? null
+                  : () => {
+                      onClose();
+                      t3CodeImport.openLatestThread?.();
+                    }
+              }
             />
           ) : job?.kind === "failed" ? (
-            <FailedStep job={job} onRetry={t3CodeImport.clearJob} />
+            <FailedStep job={job} onRetry={tryAgain} />
+          ) : scan === null ? (
+            <ReadingStep />
           ) : choosingFolder || scan.kind === "notFound" ? (
             <FolderStep
+              environmentId={environmentId}
               scan={scan}
               onUse={(folder) => {
                 t3CodeImport.readFolder(folder);
@@ -81,7 +102,13 @@ export function T3CodeImportDialog({
               onBack={scan.kind === "notFound" ? null : () => setChoosingFolder(false)}
             />
           ) : scan.kind === "blocked" ? (
-            <BlockedStep scan={scan} onChangeFolder={() => setChoosingFolder(true)} />
+            <BlockedStep
+              environmentId={environmentId}
+              scan={scan}
+              onChangeFolder={() => setChoosingFolder(true)}
+              onRetry={t3CodeImport.readAgain}
+              onClose={onClose}
+            />
           ) : isUpToDate(scan.data) ? (
             <UpToDateStep data={scan.data} onChangeFolder={() => setChoosingFolder(true)} />
           ) : (
@@ -95,6 +122,25 @@ export function T3CodeImportDialog({
         </div>
       </DialogPopup>
     </Dialog>
+  );
+}
+
+function ReadingStep() {
+  const text = useT3CodeImportText();
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>
+          <T>Import from T3 Code</T>
+        </DialogTitle>
+        <DialogDescription role="status">{text.reading}</DialogDescription>
+      </DialogHeader>
+      <DialogFooter variant="bare">
+        <DialogClose render={<Button variant="outline" />}>
+          <T>Cancel</T>
+        </DialogClose>
+      </DialogFooter>
+    </>
   );
 }
 
@@ -221,8 +267,8 @@ function StoppedStep({
         </DialogTitle>
         <DialogDescription>
           <T>
-            <Var>{text.threads(job.done)}</Var> already arrived and stay here. Continue any time to
-            bring the rest.
+            <Var>{text.threads(job.done)}</Var> already arrived. Continue any time to bring the
+            rest.
           </T>
         </DialogDescription>
       </DialogHeader>
@@ -245,7 +291,8 @@ function DoneStep({
 }: {
   readonly result: T3CodeImportResult;
   readonly onRetry: () => void;
-  readonly onOpenLatestThread: () => void;
+  /** Null when every imported thread is in the archive. */
+  readonly onOpenLatestThread: (() => void) | null;
 }) {
   const gt = useGT();
   const text = useT3CodeImportText();
@@ -265,7 +312,9 @@ function DoneStep({
           {result.projects > 0 ? (
             <ResultLine
               note={
-                result.joined > 0 ? gt`${{ count: result.joined }} were already here` : undefined
+                result.joined > 0
+                  ? gt`${plural({ count: result.joined }, { one: part`${{ count: result.joined }} was already here`, other: part`${{ count: result.joined }} were already here` })}`
+                  : undefined
               }
             >
               {text.projects(result.projects)}
@@ -288,19 +337,19 @@ function DoneStep({
                   : undefined
               }
             >
-              {gt`${{ count: result.settings }} settings`}
+              {gt`${plural({ count: result.settings }, { one: part`${{ count: result.settings }} setting`, other: part`${{ count: result.settings }} settings` })}`}
             </ResultLine>
           ) : null}
           {result.shortcuts > 0 ? (
-            <ResultLine>{gt`${{ count: result.shortcuts }} keyboard shortcuts`}</ResultLine>
+            <ResultLine>{gt`${plural({ count: result.shortcuts }, { one: part`${{ count: result.shortcuts }} keyboard shortcut`, other: part`${{ count: result.shortcuts }} keyboard shortcuts` })}`}</ResultLine>
           ) : null}
           {result.failedThreads > 0 ? (
             <li className="flex items-start gap-2.5 text-sm">
               <TriangleAlertIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-warning" />
               <span className="min-w-0 text-pretty">
                 <T>
-                  <Var>{text.threads(result.failedThreads)}</Var> could not be read. They are still
-                  in T3 Code.
+                  <Var>{text.threads(result.failedThreads)}</Var> could not be read. Nothing was
+                  lost in T3 Code.
                 </T>
               </span>
             </li>
@@ -309,8 +358,8 @@ function DoneStep({
         {result.worktrees > 0 ? (
           <p className="text-pretty text-xs leading-relaxed text-muted-foreground">
             <T>
-              <Var>{text.threads(result.worktrees)}</Var> still work in folders under
-              ~/.t3/worktrees. Keep that folder while you use them.
+              Keep the ~/.t3/worktrees folder: <Var>{text.threads(result.worktrees)}</Var> will go
+              on working there.
             </T>
           </p>
         ) : null}
@@ -320,7 +369,7 @@ function DoneStep({
           <Button variant="outline" onClick={onRetry}>
             <T>Try again</T>
           </Button>
-        ) : hasThreads ? (
+        ) : onOpenLatestThread !== null ? (
           <Button variant="outline" onClick={onOpenLatestThread}>
             <T>Open latest thread</T>
           </Button>
@@ -369,7 +418,7 @@ function FailedStep({
         </DialogTitle>
         <DialogDescription>
           {job.reason === "diskFull"
-            ? gt`Up.computer needs about ${{ size: job.needed ?? "" }} free to copy your threads. Nothing was changed. Free some space, then try again.`
+            ? gt`Up.computer needs about ${{ size: formatBytes(job.neededBytes ?? 0) }} free to copy your threads. Nothing was changed. Free some space, then try again.`
             : gt`Something interrupted it. What already arrived is safe, and nothing in T3 Code changed. Trying again adds only what is missing.`}
         </DialogDescription>
       </DialogHeader>
@@ -386,14 +435,30 @@ function FailedStep({
 }
 
 function BlockedStep({
+  environmentId,
   scan,
   onChangeFolder,
+  onRetry,
+  onClose,
 }: {
+  readonly environmentId: EnvironmentId;
   readonly scan: Extract<T3CodeScan, { kind: "blocked" }>;
   readonly onChangeFolder: () => void;
+  readonly onRetry: () => void;
+  readonly onClose: () => void;
 }) {
   const gt = useGT();
+  const navigate = useNavigate();
+  const updates = useDesktopUpdateState();
+  const isThisComputer = useRemoteOpenState(environmentId).mode === "local-exec";
   const newer = scan.reason === "newer";
+  const canUpdate = isThisComputer && updates !== null && updates.status !== "disabled";
+  const checkForUpdates = () => {
+    onClose();
+    // About shows what the check finds, with its Download and Restart.
+    void window.desktopBridge?.checkForUpdate().catch(() => undefined);
+    void navigate({ to: "/settings/about" });
+  };
   return (
     <>
       <DialogHeader>
@@ -410,7 +475,19 @@ function BlockedStep({
         <Button variant="outline" onClick={onChangeFolder}>
           <T>Change folder</T>
         </Button>
-        <DialogAction>{newer ? gt`Check for updates` : gt`Try again`}</DialogAction>
+        {!newer ? (
+          <DialogAction onClick={onRetry}>
+            <T>Try again</T>
+          </DialogAction>
+        ) : canUpdate ? (
+          <DialogAction onClick={checkForUpdates}>
+            <T>Check for updates</T>
+          </DialogAction>
+        ) : (
+          <DialogClose render={<DialogAction />}>
+            <T>Close</T>
+          </DialogClose>
+        )}
       </DialogFooter>
     </>
   );
@@ -448,20 +525,46 @@ function UpToDateStep({
   );
 }
 
+/** The system's folder picker, which names folders on this computer only; null elsewhere. */
+function useFolderPicker(environmentId: EnvironmentId) {
+  const primaryEnvironmentId = usePrimaryEnvironmentId();
+  const [localEnvironmentDisabled] = useState(isLocalEnvironmentDisabled);
+  const isThisComputer = useRemoteOpenState(environmentId).mode === "local-exec";
+  const pickFolder = window.desktopBridge?.pickFolder;
+  return pickFolder !== undefined &&
+    isThisComputer &&
+    environmentId === primaryEnvironmentId &&
+    !localEnvironmentDisabled
+    ? pickFolder
+    : null;
+}
+
 function FolderStep({
+  environmentId,
   scan,
   onUse,
   onBack,
 }: {
+  readonly environmentId: EnvironmentId;
   readonly scan: T3CodeScan;
   readonly onUse: (folder: string) => void;
   /** Null when there is no import to go back to. */
   readonly onBack: (() => void) | null;
 }) {
   const gt = useGT();
+  const pickFolder = useFolderPicker(environmentId);
   const notFound = scan.kind === "notFound";
   const [folder, setFolder] = useState(notFound && scan.picked ? scan.folder : "");
   const failed = notFound && scan.picked && folder === scan.folder;
+  const browse = () =>
+    void pickFolder?.().then(
+      (picked) => {
+        if (picked !== null) setFolder(picked);
+      },
+      () => {
+        toastManager.add({ type: "error", title: gt`Couldn't open the folder picker` });
+      },
+    );
   return (
     <form
       className="contents"
@@ -491,9 +594,11 @@ function FolderStep({
               placeholder="~/.t3"
               spellCheck={false}
             />
-            <Button variant="outline" data-t3-code-import="pick-folder">
-              <T>Browse</T>
-            </Button>
+            {pickFolder === null ? null : (
+              <Button variant="outline" onClick={browse} data-t3-code-import="pick-folder">
+                <T>Browse</T>
+              </Button>
+            )}
           </div>
           {failed ? (
             <p role="alert" className="text-sm text-destructive">

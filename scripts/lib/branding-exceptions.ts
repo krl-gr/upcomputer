@@ -41,6 +41,37 @@ const NPM_PACKAGE =
 const GITHUB_APP =
   "T3's GitHub app sign-in, off without the github_app_client_id flag; it needs our own app, link and icon before anyone turns it on.";
 
+const T3_CODE_IMPORT = "The import from T3 Code names the app and the folder it reads from.";
+// Listed one by one, so that new upstream copy in the catalogs is still rebranded.
+const T3_CODE_IMPORT_MESSAGES = [
+  "0c0d83d9b91cf6df",
+  "0e95b259c43cb22a",
+  "2ace6b1307748c4c",
+  "350c2d4b0751ff10",
+  "45f4c0787067ee36",
+  "502baaebeb2747af",
+  "516d7b82d1b587a9",
+  "5bccdb0544f77e15",
+  "5e3bbb7c9ae2debb",
+  "62c8510f3b58c2fd",
+  "6846b72cbe36f611",
+  "91152619a3162c92",
+  "99e3de5237f32424",
+  "9c96b3f16a281009",
+  "a217366c1af34e28",
+  "ab1537ba50c3e0ce",
+  "b48381ca6b9241f7",
+  "bc1f09fd4cdb38e6",
+  "c2df14dcec36a019",
+  "c7e6e6a3b2de69e7",
+  "d16c4e0dce811413",
+  "de8276009c9ce2a0",
+  "dfb3277b28e5be2b",
+  "e59f42871a298ced",
+  "f29fa3d96bd63b99",
+  "fca6a85d10229d4d",
+];
+
 export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
   {
     path: "apps/desktop/resources/linux/com.t3tools.t3code.metainfo.xml",
@@ -343,9 +374,22 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     reason: "Demo rows that only screenshot builds show.",
   },
 
+  { path: "apps/web/src/t3CodeImport/", reason: T3_CODE_IMPORT },
+  { path: "apps/server/src/t3CodeImport/", reason: T3_CODE_IMPORT },
   {
-    path: "apps/web/src/t3CodeImport/",
-    reason: "The import from T3 Code names the app and the folder it reads from.",
+    path: "apps/web/src/components/settings/settingsSearch.ts",
+    line: /"Import from T3 Code"/,
+    reason: T3_CODE_IMPORT,
+  },
+  {
+    path: "apps/web/src/i18n/translations/",
+    line: new RegExp(`"(?:${T3_CODE_IMPORT_MESSAGES.join("|")})":`),
+    reason: T3_CODE_IMPORT,
+  },
+  {
+    path: "docs/user/getting-started.md",
+    line: /^## Coming from T3 Code$|^If T3 Code's data|Import from T3 Code\*\*|^- T3 Code is only read/,
+    reason: T3_CODE_IMPORT,
   },
 
   // Hidden by a product flag.

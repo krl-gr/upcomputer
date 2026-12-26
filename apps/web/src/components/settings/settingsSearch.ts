@@ -352,6 +352,13 @@ export const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "t3-code-import",
+    title: msg("Import from T3 Code"),
+    to: "/settings/projects",
+    environmentOnly: true,
+    searchTerms: [msg("t3code migrate move switch copy threads projects settings shortcuts")],
+  },
+  {
     id: "default-model",
     title: msg("Default model"),
     to: "/settings/threads",

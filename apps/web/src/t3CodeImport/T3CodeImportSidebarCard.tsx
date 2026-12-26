@@ -1,9 +1,12 @@
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useGT } from "gt-react";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 import { XIcon } from "lucide-react";
 
+import { toastManager } from "../components/ui/toast";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../components/ui/tooltip";
 import { cn } from "../lib/utils";
+import { useRemoteOpenState } from "../remoteOpen";
 import {
   SIDEBAR_ACTION_BUTTON,
   SIDEBAR_CARD,
@@ -12,9 +15,10 @@ import {
   SIDEBAR_CARD_TITLE,
   SIDEBAR_ROW_HEIGHT,
 } from "../sidebarMetrics/sidebarMetrics";
+import { usePrimaryEnvironmentId } from "../state/environments";
 import { jobFraction } from "./t3CodeImport.logic";
 import { T3CodeImportBar, T3CodeImportDialog } from "./T3CodeImportDialog";
-import { useT3CodeImport } from "./t3CodeImportPreview";
+import { useT3CodeImport } from "./useT3CodeImport";
 
 /**
  * Above the sidebar's footer buttons: the offer to import from T3 Code, then the running import once
@@ -22,12 +26,51 @@ import { useT3CodeImport } from "./t3CodeImportPreview";
  * notice; Settings, Projects always has the import.
  */
 export function T3CodeImportSidebarCard() {
+  const environmentId = usePrimaryEnvironmentId();
+  const isThisComputer = useRemoteOpenState(environmentId).mode === "local-exec";
+  return environmentId === null || !isThisComputer ? null : (
+    <Card key={environmentId} environmentId={environmentId} />
+  );
+}
+
+function Card({ environmentId }: { readonly environmentId: EnvironmentId }) {
   const gt = useGT();
-  const t3CodeImport = useT3CodeImport();
   const [open, setOpen] = useState(false);
+  const t3CodeImport = useT3CodeImport(environmentId, open);
   const card = useRef<HTMLElement>(null);
+  const jobKind = t3CodeImport?.job?.kind;
+
+  const reportHidden = useEffectEvent((ended: "done" | "failed") => {
+    const shown = card.current?.checkVisibility() && card.current.closest("[inert]") === null;
+    if (open || shown) return;
+    const openLatestThread = t3CodeImport?.openLatestThread ?? null;
+    toastManager.add(
+      ended === "failed"
+        ? { type: "error", title: gt`Import did not finish` }
+        : {
+            type: "success",
+            title: gt`Imported from T3 Code`,
+            ...(openLatestThread === null
+              ? {}
+              : {
+                  actionProps: {
+                    children: gt`Open latest thread`,
+                    onClick: openLatestThread,
+                  },
+                }),
+          },
+    );
+  });
+  const lastJobKind = useRef(jobKind);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the import ends on the server, and a hidden sidebar cannot show it
+  useEffect(() => {
+    const wasRunning = lastJobKind.current === "running";
+    lastJobKind.current = jobKind;
+    if (wasRunning && (jobKind === "done" || jobKind === "failed")) reportHidden(jobKind);
+  }, [jobKind]);
+
   if (t3CodeImport === null) return null;
-  const { scan, job, offerOpen } = t3CodeImport;
+  const { job, offerOpen } = t3CodeImport;
 
   const openWindow = () => setOpen(true);
   const dismiss = () => {
@@ -36,8 +79,8 @@ export function T3CodeImportSidebarCard() {
       ?.closest('[data-sidebar="footer"]')
       ?.querySelector<HTMLElement>('[data-track="sidebar.settings"]')
       ?.focus();
-    t3CodeImport.clearJob();
-    t3CodeImport.closeOffer();
+    if (job !== null) t3CodeImport.clearJob();
+    if (offerOpen) t3CodeImport.dismissOffer();
   };
 
   let content: ReactNode = null;
@@ -60,11 +103,7 @@ export function T3CodeImportSidebarCard() {
         </span>
       </button>
     );
-  } else if (
-    job?.kind === "done" ||
-    job?.kind === "failed" ||
-    (offerOpen && scan.kind !== "notFound")
-  ) {
+  } else if (job?.kind === "done" || job?.kind === "failed" || offerOpen) {
     const ended = job?.kind === "done" || job?.kind === "failed";
     content = (
       <div className="grid p-0.75">
@@ -122,7 +161,7 @@ export function T3CodeImportSidebarCard() {
         <section
           ref={card}
           aria-label={gt`Import from T3 Code`}
-          data-t3-code-import-card={job?.kind ?? scan.kind}
+          data-t3-code-import-card={job?.kind ?? "offer"}
           className={cn(
             SIDEBAR_CARD,
             "shrink-0 transition-[opacity,translate] duration-180 ease-drawer starting:translate-y-1.5 starting:opacity-0 motion-reduce:transition-none",
@@ -132,7 +171,11 @@ export function T3CodeImportSidebarCard() {
         </section>
       )}
       {open ? (
-        <T3CodeImportDialog t3CodeImport={t3CodeImport} onClose={() => setOpen(false)} />
+        <T3CodeImportDialog
+          environmentId={environmentId}
+          t3CodeImport={t3CodeImport}
+          onClose={() => setOpen(false)}
+        />
       ) : null}
     </>
   );

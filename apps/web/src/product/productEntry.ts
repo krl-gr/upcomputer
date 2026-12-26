@@ -7,6 +7,7 @@ import {
 } from "@t3tools/shared/productFlags";
 
 import { LINKED_PROJECTS_WEB_FEATURE } from "../linkedProjects/feature";
+import { T3_CODE_IMPORT_WEB_FEATURE } from "../t3CodeImport/feature";
 import { THREAD_PROJECT_MOVE_WEB_FEATURE } from "../threadProjectMove/feature";
 import { USER_SURVEYS_WEB_FEATURE } from "../userSurvey/feature";
 import { composeExperimentalWebFeatures } from "./WebProduct";
@@ -25,6 +26,7 @@ export const WEB_PRODUCT = composeExperimentalWebFeatures(
     TASKS_WEB_FEATURE,
     ARTIFACTS_WEB_FEATURE,
     USER_SURVEYS_WEB_FEATURE,
+    T3_CODE_IMPORT_WEB_FEATURE,
   ],
   { flags: UPCOMPUTER_PRODUCT_FLAGS, surfaces: UPCOMPUTER_PRODUCT_SURFACES },
 );

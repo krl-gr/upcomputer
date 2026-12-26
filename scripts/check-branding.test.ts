@@ -78,6 +78,7 @@ describe("check-branding", () => {
       keywords: "managed tunnel cloud other devices remote tunnels limit t3 chat",
       thread: [["status", "select", { completed: "Started an Up.computer thread" }]],
       home: "Set T3CODE_HOME to move the Up.computer home.",
+      "516d7b82d1b587a9": "Import from T3 Code",
     });
     write("de", {
       team: "Diesen Bericht an das T3-Team senden?",
@@ -87,7 +88,11 @@ describe("check-branding", () => {
       thread: [["status", "select", { completed: "T3-Thread gestartet" }]],
       home: "Setze T3CODE_HOME, um den Up.computer-Home-Ordner zu verschieben.",
     });
-    write("fr", { team: "Envoyer ce rapport à l'équipe T3 ?", chat: "Compte T3 Chat illisible." });
+    write("fr", {
+      team: "Envoyer ce rapport à l'équipe T3 ?",
+      chat: "Compte T3 Chat illisible.",
+      "516d7b82d1b587a9": "Importer depuis T3 Code",
+    });
     write("ko", { team: "이 보고서를 T3 팀에 보낼까요?", keywords: "터널 한도 T3 Chat" });
 
     const paths = ["en", "de", "fr", "ko"].map(

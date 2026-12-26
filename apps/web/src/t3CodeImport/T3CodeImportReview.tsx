@@ -1,3 +1,4 @@
+import type { T3CodeProject } from "@t3tools/contracts/t3CodeImport";
 import { part, plural, T, useGT, Var } from "gt-react";
 import { ChevronDownIcon, FolderIcon } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
@@ -10,7 +11,6 @@ import {
   importableProjects,
   selectedCounts,
   type T3CodeData,
-  type T3CodeProject,
   type T3CodeSelection,
 } from "./t3CodeImport.logic";
 import { useT3CodeImportText } from "./useT3CodeImportText";
