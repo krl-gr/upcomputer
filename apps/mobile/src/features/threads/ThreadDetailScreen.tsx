@@ -1044,6 +1044,7 @@ function ThreadDetailBody(
                     message: gt`It has not answered Stop. Force stop ends the turn and kills the agent's processes, unless other working threads share them.`,
                     confirmText: gt`Force stop`,
                     destructive: true,
+                    icon: "stop",
                     onConfirm: () => void forceStop(runStop.runId),
                   }),
               }
