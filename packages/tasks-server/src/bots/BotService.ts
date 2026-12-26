@@ -855,7 +855,8 @@ const make = Effect.gen(function* () {
             name: input.name,
             config,
             enabled: true,
-            startStatuses: ["To Do"],
+            // Not in the bot's settings, so a save keeps what agent_update set.
+            startStatuses: Option.isSome(oldAgent) ? oldAgent.value.startStatuses : ["To Do"],
             startTags: [TaskTag.make(`bot:${input.id}`)],
             startRunStatuses: [],
             createdAt: Option.isSome(oldAgent) ? oldAgent.value.createdAt : at,
