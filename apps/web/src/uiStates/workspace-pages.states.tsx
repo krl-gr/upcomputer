@@ -116,6 +116,7 @@ function Frame(props: { readonly frame: Frame; readonly children: ReactNode }) {
 }
 
 const noop = () => undefined;
+const ALL = { mode: "except", values: [] } as const;
 
 function states(frame: Frame): ReadonlyArray<UiState> {
   const framed = (name: string, render: () => ReactNode): UiState => ({
@@ -130,8 +131,7 @@ function states(frame: Frame): ReadonlyArray<UiState> {
         tasks={TASKS}
         statuses={["To Do", "In Progress", "Needs Review", "Done"]}
         projectFilter={null}
-        projectSelect={<span className="text-sm">upcomputer</span>}
-        filters={{ status: "__all__", lastRun: "__all__", tags: [], archive: "active" }}
+        filters={{ status: ALL, lastRun: ALL, tags: ALL, archive: "active" }}
         onFiltersChange={noop}
         hasMore={false}
         loadingMore={false}

@@ -119,6 +119,7 @@ function Frame(props: { readonly frame: Frame; readonly children: ReactNode }) {
 }
 
 const noop = () => undefined;
+const ALL = { mode: "except", values: [] } as const;
 
 const workersSwitch = (section: "tasks" | "automations") => (
   <TableSectionSwitch value={section} onChange={noop} />
@@ -139,11 +140,10 @@ function TasksTable(props: {
       statuses={["In Progress"]}
       projectFilter={null}
       viewSwitch={workersSwitch("tasks")}
-      projectSelect={<span className="text-sm">All projects</span>}
       filters={{
-        status: props.filtered ? "In Progress" : "__all__",
-        lastRun: "__all__",
-        tags: props.filtered ? ["dev-2"] : [],
+        status: props.filtered ? { mode: "only", values: ["In Progress"] } : ALL,
+        lastRun: ALL,
+        tags: props.filtered ? { mode: "only", values: ["dev-2"] } : ALL,
         archive: "active",
       }}
       onFiltersChange={noop}

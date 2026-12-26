@@ -47,15 +47,11 @@ export function useTaskList(
     const open = JSON.parse(openKey) as Record<string, boolean>;
     return (key: string) => isStatusGroupOpen(open, key) || kept.keys.has(key);
   }, [kept.keys, openKey, settings.groupByStatus]);
-  const pages = useTaskPages(
-    targets,
-    projectFilter,
-    filters.status,
-    filters.tags,
-    filters.archive ?? "active",
-    filters.lastRun,
-    groupOpen,
-  );
+  const pages = useTaskPages(targets, projectFilter, filters, groupOpen);
+  // Tags stay on offer once seen, so picking one does not take the others away.
+  const [knownTags, setKnownTags] = useState<readonly string[]>([]);
+  const newTags = pages.loadedTags.filter((tag) => !knownTags.includes(tag));
+  if (newTags.length > 0) setKnownTags([...knownTags, ...newTags]);
   const grouping: TasksViewGrouping = {
     settings,
     onSettingsChange: update,
@@ -63,5 +59,5 @@ export function useTaskList(
     paging: pages.groupPaging,
     onLoadGroup: pages.loadGroup,
   };
-  return { pages, grouping };
+  return { pages, grouping, knownTags };
 }

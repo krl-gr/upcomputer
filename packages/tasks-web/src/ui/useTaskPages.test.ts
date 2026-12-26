@@ -30,6 +30,8 @@ test("grouped, an open group pages by itself and a collapsed group loads only it
   vi.stubGlobal("document", Object.assign(new EventTarget(), { visibilityState: "visible" }));
   const { create } = await import("react-test-renderer");
   const { useTaskPages } = await import("./useTaskPages.ts");
+  const { DEFAULT_TASKS_PAGE_FILTERS } = await import("./pageFilters.ts");
+  const { onlyChoice } = await import("@t3tools/tasks-client/filterChoice");
   const { createTaskChangeSubscription } = await import("@t3tools/tasks-client/rpc");
 
   const pages: TaskPageInput[] = [];
@@ -64,7 +66,9 @@ test("grouped, an open group pages by itself and a collapsed group loads only it
               rank: String(from + offset).padStart(16, "0"),
               title: `${status} ${from + offset}`,
               status,
-              runCounts: [],
+              tags: [],
+              latestRunStatus: "failed",
+              runCounts: [{ status: "failed", count: 1 }],
             })) as unknown as TaskPageResult["tasks"];
             const last = tasks.at(-1);
             return {
@@ -79,11 +83,12 @@ test("grouped, an open group pages by itself and a collapsed group loads only it
       projectNameById: new Map(),
     },
   ] as never;
-  const tags: string[] = [];
+  const hidden = { mode: "except", values: ["ui"] } as const;
+  const filters = { ...DEFAULT_TASKS_PAGE_FILTERS, lastRun: onlyChoice(["failed"]), tags: hidden };
   let open = (key: string) => key !== "done";
   const results: ReturnType<typeof useTaskPages>[] = [];
   function List() {
-    results.push(useTaskPages(targets, null, "__all__", tags, "active", "failed", open));
+    results.push(useTaskPages(targets, null, filters, open));
     return null;
   }
   const result = () => results.at(-1)!;
@@ -93,13 +98,14 @@ test("grouped, an open group pages by itself and a collapsed group loads only it
   });
   await settle(5);
 
-  NodeAssert.deepEqual(counts, [{ audience: "agent", lastRun: "failed" }]);
+  NodeAssert.deepEqual(counts, [{ audience: "agent", lastRun: "failed", tagChoice: hidden }]);
   NodeAssert.deepEqual(
     pages.map(({ status, cursor }) => [status, cursor ?? null]),
     [["To Do", null]],
     "Done is collapsed: no rows asked for",
   );
   NodeAssert.equal(pages[0]?.lastRun, "failed", "the group's lane keeps the list's filters");
+  NodeAssert.deepEqual(pages[0]?.tagChoice, hidden);
   NodeAssert.deepEqual(Object.fromEntries(result().groupCounts!), { "to do": 150, done: 300 });
   NodeAssert.equal(result().tasks.length, 100);
   NodeAssert.deepEqual(result().groupPaging.get("to do"), { hasMore: true, loading: false });

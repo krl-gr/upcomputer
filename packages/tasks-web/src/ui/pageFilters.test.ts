@@ -2,6 +2,14 @@ import * as NodeAssert from "node:assert/strict";
 import { createElement, act } from "react";
 import { afterEach, test, vi } from "vite-plus/test";
 
+import {
+  ALL_CHOICE,
+  type FilterChoice,
+  NO_CHOICE,
+  onlyChoice,
+  toggledChoice,
+} from "@t3tools/tasks-client/filterChoice";
+
 function memoryStorage(): Storage {
   const store = new Map<string, string>();
   return {
@@ -33,10 +41,10 @@ test("the project choice is shared by the pages, and all filters survive a remou
   const filters = await import("./pageFilters.ts");
 
   const seen: Record<string, unknown> = {};
-  let setProject: (key: string | null) => void = () => undefined;
+  let setProject: (choice: FilterChoice) => void = () => undefined;
   let setTaskFilters: (value: typeof filters.DEFAULT_TASKS_PAGE_FILTERS) => void = () => undefined;
   function TasksPage() {
-    const [project, set] = filters.usePagesProjectKey();
+    const [project, set] = filters.usePagesProjectChoice();
     const [taskFilters, setFilters] = filters.useTasksPageFilters();
     setProject = set;
     setTaskFilters = setFilters;
@@ -45,11 +53,11 @@ test("the project choice is shared by the pages, and all filters survive a remou
     return null;
   }
   function AgentsPage() {
-    seen.agentsProject = filters.usePagesProjectKey()[0];
+    seen.agentsProject = filters.usePagesProjectChoice()[0];
     return null;
   }
   function AutomationsPage() {
-    seen.automationsProject = filters.usePagesProjectKey()[0];
+    seen.automationsProject = filters.usePagesProjectChoice()[0];
     return null;
   }
 
@@ -63,23 +71,28 @@ test("the project choice is shared by the pages, and all filters survive a remou
       ]),
     );
   });
-  NodeAssert.equal(seen.tasksProject, null, "All projects by default");
+  NodeAssert.deepEqual(seen.tasksProject, ALL_CHOICE, "All projects by default");
   NodeAssert.deepEqual(seen.taskFilters, filters.DEFAULT_TASKS_PAGE_FILTERS);
 
-  const chosen = { status: "To Do", lastRun: "failed", tags: ["browser-use", "ui"] };
+  const chosen = {
+    status: { mode: "except", values: ["Done", "Cancelled"] },
+    lastRun: onlyChoice(["failed"]),
+    tags: onlyChoice(["browser-use", "ui"]),
+  } as const;
+  const project = onlyChoice(["repo:upcomputer"]);
   await act(async () => {
-    setProject("repo:upcomputer");
+    setProject(project);
     setTaskFilters(chosen);
   });
-  NodeAssert.equal(seen.agentsProject, "repo:upcomputer", "Agents follow the choice on Tasks");
-  NodeAssert.equal(seen.automationsProject, "repo:upcomputer");
+  NodeAssert.deepEqual(seen.agentsProject, project, "Agents follow the choice on Tasks");
+  NodeAssert.deepEqual(seen.automationsProject, project);
   await act(async () => pages.unmount());
 
   for (const key of Object.keys(seen)) delete seen[key];
   await act(async () => {
     pages = create(createElement(TasksPage));
   });
-  NodeAssert.equal(seen.tasksProject, "repo:upcomputer", "the project survives a remount");
+  NodeAssert.deepEqual(seen.tasksProject, project, "the project survives a remount");
   NodeAssert.deepEqual(seen.taskFilters, chosen, "the Tasks filters survive a remount");
   NodeAssert.deepEqual(
     [...Array(storage.length).keys()].map((index) => storage.key(index)).toSorted(),
@@ -87,24 +100,27 @@ test("the project choice is shared by the pages, and all filters survive a remou
     "stored under the pages' own keys, apart from the sidebar's state",
   );
 
-  await act(async () => setProject(null));
-  NodeAssert.equal(seen.tasksProject, null, "All projects clears the choice");
+  await act(async () => setProject(ALL_CHOICE));
+  NodeAssert.deepEqual(seen.tasksProject, ALL_CHOICE, "All projects clears the choice");
   await act(async () => pages.unmount());
 });
 
-test("filters saved before archiving existed still load, showing active tasks", async () => {
+test("filters saved with one value each still load, showing active tasks", async () => {
   const storage = memoryStorage();
   storage.setItem(
     "upcomputer:tasks:filters",
     JSON.stringify({ status: "To Do", lastRun: "__all__", tags: ["ui"] }),
   );
+  storage.setItem("upcomputer:pages:project", JSON.stringify("repo:upcomputer"));
   vi.stubGlobal("window", Object.assign(new EventTarget(), { localStorage: storage }));
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const { create } = await import("react-test-renderer");
   const filters = await import("./pageFilters.ts");
   let seen: unknown;
+  let project: unknown;
   function TasksPage() {
     seen = filters.useTasksPageFilters()[0];
+    project = filters.usePagesProjectChoice()[0];
     return null;
   }
   let page!: ReturnType<typeof create>;
@@ -113,9 +129,10 @@ test("filters saved before archiving existed still load, showing active tasks", 
   });
   NodeAssert.deepEqual(
     seen,
-    { status: "To Do", lastRun: "__all__", tags: ["ui"] },
-    "kept as saved; no archive choice reads as active",
+    { status: onlyChoice(["To Do"]), lastRun: ALL_CHOICE, tags: onlyChoice(["ui"]) },
+    "the same picks; no archive choice reads as active",
   );
+  NodeAssert.deepEqual(project, onlyChoice(["repo:upcomputer"]));
   await act(async () => page.unmount());
 });
 
@@ -137,20 +154,80 @@ test("the filter button counts each filter that is off its default", async () =>
   const { appliedTaskFilterCount, DEFAULT_TASKS_PAGE_FILTERS } = await import("./pageFilters.ts");
   NodeAssert.equal(appliedTaskFilterCount(DEFAULT_TASKS_PAGE_FILTERS, false), 0);
   NodeAssert.equal(
-    appliedTaskFilterCount({ status: "__all__", lastRun: "__all__", tags: [] }, false),
+    appliedTaskFilterCount({ status: ALL_CHOICE, lastRun: ALL_CHOICE, tags: ALL_CHOICE }, false),
     0,
     "no archive choice reads as Active",
   );
   NodeAssert.equal(
-    appliedTaskFilterCount({ ...DEFAULT_TASKS_PAGE_FILTERS, status: "To Do", tags: ["ui"] }, false),
+    appliedTaskFilterCount(
+      {
+        ...DEFAULT_TASKS_PAGE_FILTERS,
+        status: { mode: "except", values: ["Done", "Cancelled"] },
+        tags: onlyChoice(["ui"]),
+      },
+      false,
+    ),
     2,
   );
   NodeAssert.equal(
     appliedTaskFilterCount(
-      { status: "Done", lastRun: "failed", tags: ["ui", "dev-2"], archive: "all" },
+      {
+        status: onlyChoice(["Done"]),
+        lastRun: onlyChoice(["failed"]),
+        tags: onlyChoice(["ui", "dev-2"]),
+        archive: "all",
+      },
       true,
     ),
     5,
     "several tags count once, and so does the project",
   );
+});
+
+test("a task passes with any picked tag, and hiding tags hides exactly those tasks", async () => {
+  const { DEFAULT_TASKS_PAGE_FILTERS, matchesTaskFilters } = await import("./pageFilters.ts");
+  const task = (tags: string[], status = "To Do") => ({ status, tags, runCounts: [] });
+  const tasks = [
+    task(["ui"]),
+    task(["ui", "bug"]),
+    task(["sync"]),
+    task([]),
+    task(["bug"], "done"),
+    // A status nobody had when the filter was saved.
+    task([], "Needs review"),
+  ];
+  const passing = (filters: Partial<typeof DEFAULT_TASKS_PAGE_FILTERS>) =>
+    tasks.flatMap((candidate, index) =>
+      matchesTaskFilters(candidate, { ...DEFAULT_TASKS_PAGE_FILTERS, ...filters }) ? [index] : [],
+    );
+  const picked = onlyChoice(["ui", "bug"]);
+  NodeAssert.deepEqual(passing({}), [0, 1, 2, 3, 4, 5]);
+  NodeAssert.deepEqual(passing({ tags: picked }), [0, 1, 4]);
+  NodeAssert.deepEqual(
+    passing({ tags: { mode: "except", values: picked.values } }),
+    [2, 3, 5],
+    "untagged tasks too",
+  );
+  NodeAssert.deepEqual(passing({ tags: NO_CHOICE }), [], "no tag on shows nothing");
+  NodeAssert.deepEqual(
+    passing({ status: { mode: "except", values: ["Done"] } }),
+    [0, 1, 2, 3, 5],
+    "statuses compare whatever their case, and a new one shows",
+  );
+  NodeAssert.deepEqual(
+    passing({ lastRun: onlyChoice(["failed", "__none__"]) }),
+    [0, 1, 2, 3, 4, 5],
+  );
+});
+
+test("an option switches alone, and every one on or off is All or nothing", () => {
+  const options = ["To Do", "Done", "Cancelled"];
+  const pick = (choice: FilterChoice, value: string) => toggledChoice(choice, value, options);
+  const rest = pick(pick(ALL_CHOICE, "Done"), "Cancelled");
+  NodeAssert.deepEqual(rest, { mode: "except", values: ["Done", "Cancelled"] });
+  NodeAssert.deepEqual(pick(pick(rest, "Done"), "Cancelled"), ALL_CHOICE);
+  NodeAssert.deepEqual(pick(rest, "To Do"), NO_CHOICE, "the last one off is nothing");
+  const two = pick(pick(NO_CHOICE, "Done"), "Cancelled");
+  NodeAssert.deepEqual(two, onlyChoice(["Done", "Cancelled"]));
+  NodeAssert.deepEqual(pick(two, "To Do"), ALL_CHOICE, "every one on is All");
 });

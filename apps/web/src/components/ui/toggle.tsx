@@ -22,6 +22,9 @@ const toggleVariants = cva(
         xs: "h-7 min-w-7 px-[calc(--spacing(1)-1px)] sm:h-6 sm:min-w-6 rounded-md",
       },
       variant: {
+        // Fork: one pill of a filter's choices. On stays quiet, as many can be on at once.
+        choice:
+          "rounded-full border-border bg-popover px-2.5 font-normal text-muted-foreground transition-colors before:hidden hover:border-foreground/28 hover:bg-popover data-pressed:border-transparent data-pressed:bg-foreground/10 data-pressed:text-foreground dark:not-data-pressed:border-foreground/16 dark:not-data-pressed:bg-transparent",
         default: "border-transparent",
         pill: "border-transparent rounded-full px-3 font-normal text-muted-foreground data-pressed:text-foreground",
         ghost:

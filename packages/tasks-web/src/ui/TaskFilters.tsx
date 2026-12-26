@@ -1,35 +1,65 @@
-import type { ReactNode } from "react";
-import { ListFilterIcon } from "lucide-react";
-import { useGT, useMessages } from "gt-react";
-import type { TaskArchiveFilter } from "@t3tools/tasks-contracts/v1";
+import { useState, type ReactNode } from "react";
+import { CheckIcon, ChevronDownIcon, ChevronUpIcon, ListFilterIcon } from "lucide-react";
+import { part, plural, useGT, useMessages } from "gt-react";
 
-import { Button } from "../../../../apps/web/src/components/ui/button.tsx";
+import { Button, InlineButton } from "../../../../apps/web/src/components/ui/button.tsx";
+import {
+  Collapsible,
+  CollapsiblePanel,
+} from "../../../../apps/web/src/components/ui/collapsible.tsx";
 import {
   Popover,
   PopoverPopup,
+  PopoverTitle,
   PopoverTrigger,
 } from "../../../../apps/web/src/components/ui/popover.tsx";
+import { Toggle } from "../../../../apps/web/src/components/ui/toggle.tsx";
 import {
-  Select,
-  SelectItem,
-  SelectPopup,
-  SelectTrigger,
-  SelectValue,
-} from "../../../../apps/web/src/components/ui/select.tsx";
+  SIDEBAR_ROW_HEIGHT,
+  SIDEBAR_ROW_INSET,
+  SIDEBAR_SECTION_GAP,
+  SIDEBAR_SECTION_HEADER_GAP,
+} from "../../../../apps/web/src/sidebarMetrics/sidebarMetrics.ts";
+import { SidebarSectionHeader } from "../../../../apps/web/src/sidebarProjects/SidebarSectionHeader.tsx";
+import { cn } from "../../../../apps/web/src/lib/utils.ts";
 import {
-  ALL_FILTER,
+  ALL_CHOICE,
+  choiceShows,
+  type FilterChoice,
+  isAllChoice,
+  isNoChoice,
+  NO_CHOICE,
+  toggledChoice,
+} from "@t3tools/tasks-client/filterChoice";
+import {
   ARCHIVE_OPTIONS,
   DEFAULT_TASKS_PAGE_FILTERS,
   LAST_RUN_OPTIONS,
   appliedTaskFilterCount,
   type TasksPageFilters,
+  useOpenFilterSections,
 } from "./pageFilters.ts";
 import { useFloatingActions } from "./FloatingActions.tsx";
-import { TagFilterCombobox } from "./TagFilterCombobox.tsx";
 
-interface TaskFilterSelectsProps {
+export interface ProjectFilterOption {
+  readonly value: string;
+  readonly label: string;
+  readonly icon: ReactNode;
+  /** The list has shown tasks of it; the others fold under More. */
+  readonly used: boolean;
+}
+
+/** The projects the filters offer, and which of them show. */
+export interface TaskProjectFilter {
+  readonly options: readonly ProjectFilterOption[];
+  readonly choice: FilterChoice;
+  readonly onChange: (choice: FilterChoice) => void;
+}
+
+interface TaskFiltersProps {
   readonly filters: TasksPageFilters;
   readonly onFiltersChange: (filters: TasksPageFilters) => void;
+  readonly projects?: TaskProjectFilter | undefined;
   readonly statusOptions: readonly string[];
   readonly tagOptions: readonly string[];
   /**
@@ -40,205 +70,391 @@ interface TaskFilterSelectsProps {
   readonly onGroupByStatusChange?: (groupByStatus: boolean) => void;
 }
 
-function Field(props: { readonly label: string; readonly children: ReactNode }) {
-  return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <span className="text-xs text-muted-foreground">{props.label}</span>
-      {props.children}
-    </div>
-  );
+interface Option {
+  readonly value: string;
+  readonly label: string;
 }
 
 /**
- * The status, last-run, tag and archive filters of the agents' tasks: in a row
- * in the wide header, or stacked under their labels in the filter popover.
- */
-function TaskFilterSelects(props: TaskFilterSelectsProps & { readonly stacked: boolean }) {
-  const gt = useGT();
-  const m = useMessages();
-  const { filters, onFiltersChange, stacked } = props;
-  const archiveFilter: TaskArchiveFilter = filters.archive ?? "active";
-  const width = (header: string) => (stacked ? "w-full" : `${header} shrink-0`);
-  const field = (label: string, control: ReactNode) =>
-    stacked ? <Field label={label}>{control}</Field> : control;
-  return (
-    <>
-      {field(
-        gt`Status`,
-        <Select
-          value={filters.status}
-          onValueChange={(value) => {
-            if (value) onFiltersChange({ ...filters, status: value });
-          }}
-        >
-          <SelectTrigger className={width("w-40")} size="sm" aria-label={gt`Filter by status`}>
-            <SelectValue>
-              {filters.status === ALL_FILTER ? gt`All statuses` : filters.status}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectPopup>
-            <SelectItem value={ALL_FILTER}>{gt`All statuses`}</SelectItem>
-            {props.statusOptions.map((status) => (
-              <SelectItem key={status} value={status}>
-                {status}
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>,
-      )}
-      {field(
-        gt`Last run`,
-        <Select
-          value={filters.lastRun}
-          onValueChange={(value) => {
-            if (value) onFiltersChange({ ...filters, lastRun: value });
-          }}
-        >
-          <SelectTrigger
-            className={width("w-36")}
-            size="sm"
-            aria-label={gt`Filter by last run`}
-            title={gt`Status of each task's latest run`}
-          >
-            <SelectValue>
-              {filters.lastRun === ALL_FILTER
-                ? gt`Any last run`
-                : (m(LAST_RUN_OPTIONS.find((option) => option.value === filters.lastRun)?.label) ??
-                  filters.lastRun)}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectPopup>
-            <SelectItem value={ALL_FILTER}>{gt`Any last run`}</SelectItem>
-            {LAST_RUN_OPTIONS.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {m(option.label)}
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>,
-      )}
-      {field(
-        gt`Tags`,
-        <TagFilterCombobox
-          tags={props.tagOptions}
-          value={filters.tags}
-          onChange={(tags) => onFiltersChange({ ...filters, tags })}
-          className={width("w-40")}
-        />,
-      )}
-      {field(
-        gt({ context: "filter label: which tasks to show, active or archived" })`Show`,
-        <Select
-          value={archiveFilter}
-          onValueChange={(value) => {
-            const option = ARCHIVE_OPTIONS.find((candidate) => candidate.value === value);
-            if (option) onFiltersChange({ ...filters, archive: option.value });
-          }}
-        >
-          <SelectTrigger className={width("w-44")} size="sm" aria-label={gt`Filter by archive`}>
-            <SelectValue>
-              {m(ARCHIVE_OPTIONS.find((option) => option.value === archiveFilter)?.label)}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectPopup>
-            {ARCHIVE_OPTIONS.map((option) => (
-              <SelectItem key={option.value} value={option.value}>
-                {m(option.label)}
-              </SelectItem>
-            ))}
-          </SelectPopup>
-        </Select>,
-      )}
-      {props.onGroupByStatusChange === undefined
-        ? null
-        : field(
-            "Group",
-            <Select
-              value={props.groupByStatus ? "status" : "none"}
-              onValueChange={(value) => {
-                if (value) props.onGroupByStatusChange?.(value === "status");
-              }}
-            >
-              <SelectTrigger className={width("w-36")} size="sm" aria-label="Group tasks">
-                <SelectValue>
-                  {stacked ? null : "Group: "}
-                  {props.groupByStatus ? "Status" : "None"}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectPopup>
-                <SelectItem value="status">Status</SelectItem>
-                <SelectItem value="none">None</SelectItem>
-              </SelectPopup>
-            </Select>,
-          )}
-    </>
-  );
-}
-
-/** The wide header's filters, in a row after the project select. */
-export function TaskFilterRow(props: TaskFilterSelectsProps) {
-  return <TaskFilterSelects {...props} stacked={false} />;
-}
-
-/**
- * The narrow header's one filter button: the icon and how many filters are
- * applied, opening the project select and the four filters stacked, with Reset.
+ * The one Filters button of every Tasks list: how many filters are on, opening
+ * them in one column of sections that unfold in place, as on the phone.
  */
 export function TaskFiltersButton(
-  props: TaskFilterSelectsProps & {
-    /** The shared project select; it fills the popover's width. */
-    readonly projectSelect: ReactNode;
-    readonly projectChosen: boolean;
-    readonly onProjectReset: () => void;
+  props: TaskFiltersProps & {
+    /** Says "Filters" beside the icon, where the header has the room. */
+    readonly labelled?: boolean;
   },
 ) {
   const gt = useGT();
-  const count = appliedTaskFilterCount(props.filters, props.projectChosen);
   const floating = useFloatingActions();
+  const count = appliedTaskFilterCount(
+    props.filters,
+    props.projects !== undefined && !isAllChoice(props.projects.choice),
+  );
   return (
     <Popover>
       <PopoverTrigger
         render={
           <Button
             variant={floating ? "floating" : "outline"}
-            size={floating ? "icon-floating" : count > 0 ? "sm" : "icon-sm"}
+            size={floating ? "icon-floating" : props.labelled || count > 0 ? "sm" : "icon-sm"}
             aria-label={count > 0 ? gt`Filters, ${{ count }} applied` : gt`Filters`}
             data-task-filters-button=""
           />
         }
       >
         <ListFilterIcon />
+        {props.labelled && !floating ? gt`Filters` : null}
         {count === 0 ? null : floating ? (
           // A round button has no room beside its icon: the count sits on its edge.
-          <span className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-primary px-1 text-[11px] leading-none font-medium text-primary-foreground tabular-nums">
+          <span className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-foreground px-1 text-[11px] leading-none font-medium text-background tabular-nums">
             {count}
           </span>
         ) : (
           <span className="text-muted-foreground tabular-nums">{count}</span>
         )}
       </PopoverTrigger>
-      <PopoverPopup align="end" padding="compact">
-        <div className="flex w-56 flex-col gap-3 py-1">
-          {props.projectSelect ? (
-            <div className="contents [&_[data-slot=select-trigger]]:w-full">
-              <Field label={gt`Project`}>{props.projectSelect}</Field>
-            </div>
-          ) : null}
-          <TaskFilterSelects {...props} stacked />
-          <Button
-            variant="link"
-            size="xs"
-            className="self-start"
-            disabled={count === 0}
-            onClick={() => {
-              props.onFiltersChange(DEFAULT_TASKS_PAGE_FILTERS);
-              if (props.projectChosen) props.onProjectReset();
-            }}
-          >
-            {gt`Reset`}
-          </Button>
-        </div>
+      <PopoverPopup align="end" width="md" padding="none">
+        <TaskFiltersPanel {...props} canReset={count > 0} />
       </PopoverPopup>
     </Popover>
+  );
+}
+
+/** Every filter in one column. A choice applies at once and the popover stays open for the next. */
+function TaskFiltersPanel(props: TaskFiltersProps & { readonly canReset: boolean }) {
+  const gt = useGT();
+  const m = useMessages();
+  const { filters, onFiltersChange, projects } = props;
+  const [openSections, setOpenSections] = useOpenFilterSections();
+  const section = (id: string) => ({
+    open: openSections.includes(id),
+    onOpenChange: (open: boolean) =>
+      setOpenSections((ids) => [...ids.filter((other) => other !== id), ...(open ? [id] : [])]),
+  });
+  const plainOptions = (values: readonly string[]): readonly Option[] =>
+    values.map((value) => ({ value, label: value }));
+  const lastRunOptions = LAST_RUN_OPTIONS.map(({ value, label }) => ({ value, label: m(label) }));
+  const archive = filters.archive ?? "active";
+  const archiveOptions = ARCHIVE_OPTIONS.map(({ value, label }) => ({ value, label: m(label) }));
+  const groupOptions = [
+    { value: "status", label: gt`Status` },
+    { value: "none", label: gt({ context: "the task list is not grouped" })`None` },
+  ];
+  return (
+    <div className="flex flex-col p-2">
+      <div
+        className={cn(
+          "flex items-center justify-between text-xs",
+          SIDEBAR_ROW_HEIGHT,
+          SIDEBAR_ROW_INSET,
+        )}
+      >
+        <PopoverTitle>{gt`Filters`}</PopoverTitle>
+        <InlineButton
+          tone="muted"
+          touchTarget="padded"
+          disabled={!props.canReset}
+          onClick={() => {
+            onFiltersChange(DEFAULT_TASKS_PAGE_FILTERS);
+            projects?.onChange(ALL_CHOICE);
+          }}
+        >
+          {gt`Reset`}
+        </InlineButton>
+      </div>
+      {projects === undefined ? null : (
+        <ChoiceSection
+          {...section("project")}
+          title={gt`Project`}
+          all={gt`All projects`}
+          options={projects.options}
+          choice={projects.choice}
+          onChange={projects.onChange}
+        >
+          <ProjectRows {...projects} more={section("otherProjects")} />
+        </ChoiceSection>
+      )}
+      <ChoiceSection
+        {...section("status")}
+        title={gt`Status`}
+        all={gt`All statuses`}
+        options={plainOptions(props.statusOptions)}
+        choice={filters.status}
+        onChange={(status) => onFiltersChange({ ...filters, status })}
+      />
+      <ChoiceSection
+        {...section("lastRun")}
+        title={gt`Last run`}
+        all={gt`Any last run`}
+        options={lastRunOptions}
+        choice={filters.lastRun}
+        onChange={(lastRun) => onFiltersChange({ ...filters, lastRun })}
+      />
+      <ChoiceSection
+        {...section("tags")}
+        title={gt`Tags`}
+        all={gt`All tags`}
+        options={plainOptions(props.tagOptions)}
+        choice={filters.tags}
+        onChange={(tags) => onFiltersChange({ ...filters, tags })}
+      />
+      <FilterSection
+        {...section("show")}
+        title={gt({ context: "filter label: which tasks to show, active or archived" })`Show`}
+        summary={archiveOptions.find((option) => option.value === archive)?.label ?? ""}
+        applied={archive !== "active"}
+      >
+        <Pills>
+          {ARCHIVE_OPTIONS.map(({ value, label }) => (
+            <Pill
+              key={value}
+              label={m(label)}
+              on={value === archive}
+              onPress={() => onFiltersChange({ ...filters, archive: value })}
+            />
+          ))}
+        </Pills>
+      </FilterSection>
+      {props.onGroupByStatusChange === undefined ? null : (
+        <FilterSection
+          {...section("group")}
+          title={gt({ context: "label: what the task list is grouped by" })`Group`}
+          summary={groupOptions[props.groupByStatus ? 0 : 1]!.label}
+        >
+          <Pills>
+            {groupOptions.map(({ value, label }) => (
+              <Pill
+                key={value}
+                label={label}
+                on={(value === "status") === (props.groupByStatus ?? false)}
+                onPress={() => props.onGroupByStatusChange?.(value === "status")}
+              />
+            ))}
+          </Pills>
+        </FilterSection>
+      )}
+    </div>
+  );
+}
+
+interface SectionProps {
+  readonly title: string;
+  readonly open: boolean;
+  readonly onOpenChange: (open: boolean) => void;
+}
+
+/**
+ * One filter, under the header the sidebar and the grouped list give their sections. While
+ * folded, the header ends in what the filter shows.
+ */
+function FilterSection(
+  props: SectionProps & {
+    readonly summary: string;
+    /** The filter narrows the list, so its summary stands out. */
+    readonly applied?: boolean;
+    /** Ends the header while the section is open. */
+    readonly action?: ReactNode;
+    readonly children: ReactNode;
+  },
+) {
+  const { open } = props;
+  return (
+    <div role="group" aria-label={props.title} className={SIDEBAR_SECTION_GAP}>
+      <SidebarSectionHeader
+        title={props.title}
+        open={open}
+        onToggle={() => props.onOpenChange(!open)}
+        detail={
+          open ? null : (
+            <span
+              dir="auto"
+              className={cn(
+                "min-w-0 flex-1 truncate ps-3 text-end",
+                props.applied && "text-foreground",
+              )}
+            >
+              {props.summary}
+            </span>
+          )
+        }
+        action={
+          open && props.action ? (
+            <span className="flex shrink-0 items-center text-xs">{props.action}</span>
+          ) : null
+        }
+      />
+      <Collapsible open={open}>
+        <CollapsiblePanel>
+          <div className={SIDEBAR_SECTION_HEADER_GAP}>{props.children}</div>
+        </CollapsiblePanel>
+      </Collapsible>
+    </div>
+  );
+}
+
+/** A filter that shows any number of its options, with one button for all of them or none. */
+function ChoiceSection(
+  props: SectionProps & {
+    /** What the filter is called while it is off. */
+    readonly all: string;
+    readonly options: readonly Option[];
+    readonly choice: FilterChoice;
+    readonly onChange: (choice: FilterChoice) => void;
+    /** Shows the options another way than as pills. */
+    readonly children?: ReactNode;
+  },
+) {
+  const gt = useGT();
+  const { all, options, choice, onChange, children, ...section } = props;
+  const values = options.map((option) => option.value);
+  const isAll = isAllChoice(choice);
+  const names = choice.values
+    .map((value) => options.find((option) => option.value === value)?.label ?? value)
+    .join(", ");
+  return (
+    <FilterSection
+      {...section}
+      summary={
+        isAll
+          ? all
+          : isNoChoice(choice)
+            ? gt({ context: "a filter with none of its options selected" })`None`
+            : choice.mode === "only"
+              ? names
+              : gt`All except ${{ names }}`
+      }
+      applied={!isAll}
+      action={
+        options.length === 0 ? null : (
+          <InlineButton
+            tone="muted"
+            touchTarget="padded"
+            onClick={() => onChange(isAll ? NO_CHOICE : ALL_CHOICE)}
+          >
+            {isAll ? gt`Deselect all` : gt`Select all`}
+          </InlineButton>
+        )
+      }
+    >
+      {options.length === 0 ? (
+        <p className={cn("pb-1 text-sm text-muted-foreground", SIDEBAR_ROW_INSET)}>
+          {gt({
+            context: "a filter without options, such as Tags before any task has one",
+          })`None yet`}
+        </p>
+      ) : (
+        (children ?? (
+          <Pills>
+            {options.map((option) => (
+              <Pill
+                key={option.value}
+                label={option.label}
+                on={choiceShows(choice, option.value)}
+                onPress={() => onChange(toggledChoice(choice, option.value, values))}
+              />
+            ))}
+          </Pills>
+        ))
+      )}
+    </FilterSection>
+  );
+}
+
+function Pills(props: { readonly children: ReactNode }) {
+  return (
+    <div className={cn("flex flex-wrap gap-1.5 pb-1", SIDEBAR_ROW_INSET)}>{props.children}</div>
+  );
+}
+
+function Pill(props: {
+  readonly label: string;
+  readonly on: boolean;
+  readonly onPress: () => void;
+}) {
+  return (
+    <Toggle variant="choice" size="compact" pressed={props.on} onPressedChange={props.onPress}>
+      <span className="max-w-60 truncate">{props.label}</span>
+    </Toggle>
+  );
+}
+
+/** The projects as rows with their badges, those without tasks folded under More. */
+function ProjectRows(
+  props: TaskProjectFilter & {
+    readonly more: Pick<SectionProps, "open" | "onOpenChange">;
+  },
+) {
+  const gt = useGT();
+  const { options, choice, onChange, more } = props;
+  const values = options.map((option) => option.value);
+  // Kept while the rows are on screen: a pick never moves the row under the pointer.
+  const [first] = useState(
+    () =>
+      new Set(
+        options
+          .filter((option) => option.used || choice.values.includes(option.value))
+          .map((option) => option.value),
+      ),
+  );
+  const used = options.filter((option) => first.has(option.value));
+  const others = options.filter((option) => !first.has(option.value));
+  const folds = used.length > 0 && others.length > 0;
+  const count = others.length;
+  return (
+    <div className="flex flex-col">
+      {(folds && !more.open ? used : [...used, ...others]).map((option) => (
+        <ProjectRow
+          key={option.value}
+          label={option.label}
+          icon={option.icon}
+          on={choiceShows(choice, option.value)}
+          onPress={() => onChange(toggledChoice(choice, option.value, values))}
+        />
+      ))}
+      {folds ? (
+        <button
+          type="button"
+          aria-expanded={more.open}
+          onClick={() => more.onOpenChange(!more.open)}
+          className={cn(ROW_CLASS, "text-muted-foreground")}
+        >
+          <span className="flex size-4 shrink-0 items-center justify-center">
+            {more.open ? (
+              <ChevronUpIcon className="size-3.5" />
+            ) : (
+              <ChevronDownIcon className="size-3.5" />
+            )}
+          </span>
+          {more.open
+            ? gt`Show fewer projects`
+            : gt`${plural({ count }, { one: part`Show ${{ count }} more project`, other: part`Show ${{ count }} more projects` })}`}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+const ROW_CLASS =
+  "flex h-8 w-full cursor-pointer items-center gap-2 rounded-md px-2 text-start text-sm outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring pointer-coarse:h-11";
+
+function ProjectRow(props: {
+  readonly label: string;
+  readonly icon: ReactNode;
+  readonly on: boolean;
+  readonly onPress: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={props.on}
+      onClick={props.onPress}
+      className={cn(ROW_CLASS, !props.on && "text-muted-foreground")}
+    >
+      <span className="flex size-4 shrink-0 items-center justify-center">{props.icon}</span>
+      <span className="min-w-0 flex-1 truncate">{props.label}</span>
+      {props.on ? <CheckIcon aria-hidden className="size-3.5 shrink-0" /> : null}
+    </button>
   );
 }

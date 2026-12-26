@@ -84,7 +84,6 @@ export function useArtifactBrowser(chat: ArtifactChat | null) {
           group
             ? {
                 key: group.projectKey,
-                label: group.displayName,
                 projectRefs: group.memberProjectRefs,
               }
             : null,

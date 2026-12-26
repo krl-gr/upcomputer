@@ -12,6 +12,8 @@ import { page, userEvent } from "vite-plus/test/browser";
 import "~/index.css";
 import { render } from "../../test/render";
 
+const ALL = { mode: "except", values: [] } as const;
+
 // No connection here, so no link has a name: a linked computer reads "Another computer".
 const HOME = EnvironmentId.make("environment-home");
 const BOX = EnvironmentId.make("environment-box");
@@ -130,7 +132,7 @@ function taskPage(runs: readonly unknown[], onOpenThread = vi.fn()) {
         tasks={[TASK]}
         statuses={["To Do", "In Progress"]}
         projectFilter={null}
-        filters={{ status: "__all__", lastRun: "__all__", tags: [], archive: "active" }}
+        filters={{ status: ALL, lastRun: ALL, tags: ALL, archive: "active" }}
         onFiltersChange={() => undefined}
         hasMore={false}
         loadingMore={false}

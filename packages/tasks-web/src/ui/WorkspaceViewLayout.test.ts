@@ -42,25 +42,18 @@ test("page content sits inside the header's gutters", () => {
   }
 });
 
-test("the Tasks header keeps its project, status, last-run and tag filters", () => {
+test("the Tasks header has one Filters button, wide or narrow", () => {
   const tasksView = NodeFS.readFileSync(new URL("./TasksView.tsx", import.meta.url), "utf8");
   const toolbar = tasksView.slice(
     tasksView.indexOf("toolbar={"),
     tasksView.indexOf("onNavigateBack={"),
   );
-  NodeAssert.match(toolbar, /\{props\.projectSelect\}/);
-  NodeAssert.match(toolbar, /<TaskFilterRow/);
-  NodeAssert.match(toolbar, /<TaskFiltersButton/);
-  const filters = NodeFS.readFileSync(new URL("./TaskFilters.tsx", import.meta.url), "utf8");
-  NodeAssert.match(filters, /aria-label=\{gt`Filter by status`\}/);
-  NodeAssert.match(filters, /aria-label=\{gt`Filter by last run`\}/);
-  NodeAssert.match(filters, /<TagFilterCombobox/);
+  NodeAssert.equal(toolbar.match(/<TaskFiltersButton/g)?.length, 1);
 });
 
-test("Tasks has a project select apart from the sidebar's scope, and Agents has none", () => {
+test("Tasks has a project filter apart from the sidebar's scope, and Agents has none", () => {
   const tasksRoute = NodeFS.readFileSync(new URL("./TasksRoute.tsx", import.meta.url), "utf8");
   NodeAssert.match(tasksRoute, /usePagesProjectFilter\(\)/);
-  NodeAssert.match(tasksRoute, /<ProjectFilterSelect/);
   for (const file of ["AgentsRoute.tsx", "AgentsView.tsx"]) {
     const agentsSource = NodeFS.readFileSync(new URL(`./${file}`, import.meta.url), "utf8");
     NodeAssert.doesNotMatch(

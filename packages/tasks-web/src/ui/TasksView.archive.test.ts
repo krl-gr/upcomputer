@@ -8,7 +8,7 @@ import { create, type ReactTestInstance, type ReactTestRenderer } from "react-te
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 
 import type { ScopedTaskListItem } from "@t3tools/tasks-client/state/taskPages";
-import type { TasksPageFilters } from "./pageFilters.ts";
+import { DEFAULT_TASKS_PAGE_FILTERS, type TasksPageFilters } from "./pageFilters.ts";
 
 const passthrough = vi.hoisted(
   () =>
@@ -42,6 +42,29 @@ vi.mock("../../../../apps/web/src/components/ui/collapsible.tsx", () => ({
   Collapsible: passthrough("section"),
   CollapsibleTrigger: passthrough("div"),
   CollapsibleContent: passthrough("div"),
+  CollapsiblePanel: passthrough("div"),
+}));
+vi.mock("../../../../apps/web/src/components/ui/popover.tsx", () => ({
+  Popover: passthrough("div"),
+  PopoverTrigger: passthrough("div"),
+  PopoverPopup: passthrough("div"),
+  PopoverTitle: passthrough("span"),
+}));
+vi.mock("../../../../apps/web/src/components/ui/toggle.tsx", () => ({
+  Toggle: ({
+    children,
+    pressed,
+    onPressedChange,
+  }: {
+    children: ReactNode;
+    pressed: boolean;
+    onPressedChange: () => void;
+  }) =>
+    createElement(
+      "button",
+      { "aria-pressed": pressed, onClick: () => onPressedChange() },
+      children,
+    ),
 }));
 vi.mock("../../../../apps/web/src/components/ui/menu.tsx", () => ({
   Menu: passthrough("div"),
@@ -108,7 +131,6 @@ vi.mock("./ProjectIconCell.tsx", () => ({
   ProjectIconCell: () => null,
   ProjectIconHeader: () => null,
 }));
-vi.mock("./TagFilterCombobox.tsx", () => ({ TagFilterCombobox: () => null }));
 vi.mock("./RunCountNumbers.tsx", () => ({ TableRunCounts: () => null }));
 vi.mock("./TaskTagChips.tsx", () => ({ TaskTagChips: () => null }));
 
@@ -215,6 +237,15 @@ beforeEach(() => {
     addEventListener: () => {},
     removeEventListener: () => {},
   });
+  vi.stubGlobal("window", {
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    matchMedia: () => ({
+      matches: false,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }),
+  });
   stored = task();
   searchRunsImpl = async () => ({ runs: [] });
   updateImpl = async (input) => {
@@ -247,7 +278,7 @@ async function render(
         tasks: [stored],
         statuses: ["To Do", "done"],
         projectFilter: null,
-        filters: props.filters ?? { status: "__all__", lastRun: "__all__", tags: [] },
+        filters: props.filters ?? DEFAULT_TASKS_PAGE_FILTERS,
         onFiltersChange,
         hasMore: false,
         loadingMore: false,
@@ -285,21 +316,27 @@ const text = (node: ReactTestInstance): string =>
 
 it("the archive filter offers active, archived and all, and starts at active", async () => {
   const { onFiltersChange } = await render();
-  const archive = selectLabelled("Filter by archive");
-  expect(archive.props.value).toBe("active");
-  expect(text(archive)).toContain("Active and archived");
+  const pill = (label: string) =>
+    renderer.root.find(
+      (node) =>
+        node.type === "button" && node.props["aria-pressed"] !== undefined && text(node) === label,
+    );
+  expect(pill("Active").props["aria-pressed"]).toBe(true);
+  expect(pill("Archived").props["aria-pressed"]).toBe(false);
+  expect(pill("Done"), "a lowercase status lists in its canonical spelling").toBeTruthy();
 
-  await act(async () => archive.props.onValueChange("archived"));
-  expect(onFiltersChange).toHaveBeenLastCalledWith(
-    expect.objectContaining({ archive: "archived", status: "__all__" }),
-  );
-  await act(async () => archive.props.onValueChange("all"));
+  await act(async () => pill("Archived").props.onClick());
+  expect(onFiltersChange).toHaveBeenLastCalledWith({
+    ...DEFAULT_TASKS_PAGE_FILTERS,
+    archive: "archived",
+  });
+  await act(async () => pill("Active and archived").props.onClick());
   expect(onFiltersChange).toHaveBeenLastCalledWith(expect.objectContaining({ archive: "all" }));
 });
 
 it("an archived row is marked in the table when archived tasks are shown", async () => {
   stored = task({ archivedAt: "2026-10-07T10:00:00.000Z" });
-  await render({ filters: { status: "__all__", lastRun: "__all__", tags: [], archive: "all" } });
+  await render({ filters: { ...DEFAULT_TASKS_PAGE_FILTERS, archive: "all" } });
   const row = renderer.root.find((node) => node.type === "tr" && text(node).includes("Tidy"));
   expect(text(row)).toContain("Archived");
 });
@@ -376,7 +413,7 @@ it("the detail edits the wrapping title heading in place, guards IME, preserves 
       tasks: [stored],
       statuses: ["To Do", "done"],
       projectFilter: null,
-      filters: { status: "__all__", lastRun: "__all__", tags: [] },
+      filters: DEFAULT_TASKS_PAGE_FILTERS,
       onFiltersChange: () => {},
       hasMore: false,
       loadingMore: false,

@@ -6,6 +6,8 @@ import { page, userEvent } from "vite-plus/test/browser";
 import "~/index.css";
 import { render } from "../../test/render";
 
+const ALL = { mode: "except", values: [] } as const;
+
 const ENVIRONMENT_ID = EnvironmentId.make("environment-detail-accordions");
 const PROJECT: TasksViewProps["projects"][number] = {
   environmentId: ENVIRONMENT_ID,
@@ -127,7 +129,7 @@ function DetailHarness(props: {
         tasks={[props.task]}
         statuses={["To Do", "In Progress", "In Review", "Done"]}
         projectFilter={null}
-        filters={{ status: "__all__", lastRun: "__all__", tags: [], archive: "active" }}
+        filters={{ status: ALL, lastRun: ALL, tags: ALL, archive: "active" }}
         onFiltersChange={() => undefined}
         hasMore={false}
         loadingMore={false}

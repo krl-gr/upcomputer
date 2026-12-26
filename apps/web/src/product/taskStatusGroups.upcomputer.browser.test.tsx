@@ -2,7 +2,7 @@ import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { TasksView, type TasksViewProps } from "@t3tools/tasks-web";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
-import { userEvent } from "vite-plus/test/browser";
+import { page, userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
 import { render } from "../../test/render";
@@ -61,6 +61,13 @@ function tasks(status: string, count: number): TasksViewProps["tasks"] {
 }
 
 const TO_DO = tasks("To Do", 2);
+const ALL = { mode: "except", values: [] } as const;
+const ALL_FILTERS: TasksViewProps["filters"] = {
+  status: ALL,
+  lastRun: ALL,
+  tags: ALL,
+  archive: "active",
+};
 
 /**
  * The panel's list grouped by status, as `useTaskList` feeds it: a closed group has its
@@ -73,6 +80,7 @@ function GroupedList(props: {
   readonly onLoadGroup?: (key: string) => void;
 }) {
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  const [filters, setFilters] = useState(ALL_FILTERS);
   const doneOpen = open.done ?? false;
   return (
     <div style={{ width: 420, height: 800 }} className="flex flex-col">
@@ -82,9 +90,8 @@ function GroupedList(props: {
         tasks={doneOpen ? [...TO_DO, ...props.done] : TO_DO}
         statuses={["To Do", "Done"]}
         projectFilter={null}
-        projectSelect={null}
-        filters={{ status: "__all__", lastRun: "__all__", tags: [], archive: "active" }}
-        onFiltersChange={() => undefined}
+        filters={filters}
+        onFiltersChange={setFilters}
         hasMore={false}
         loadingMore={false}
         onLoadMore={() => undefined}
@@ -174,5 +181,39 @@ describe("the task list's status groups", () => {
     expect(screen.getByRole("button", { name: /Show more/ }).element().textContent).toBe(
       "Show more50",
     );
+  });
+
+  it("filters by any number of statuses: none, one, all again, and Reset", async () => {
+    using _storage = {
+      [Symbol.dispose]: () => localStorage.removeItem("upcomputer:tasks:open-filter-sections"),
+    };
+    await using screen = await render(<GroupedList done={[]} doneCount={5} />);
+    const { container } = screen;
+    const status = page.getByRole("group", { name: "Status" });
+    const nothing = screen.getByText("No tasks match the current filters");
+    await userEvent.click(screen.getByRole("button", { name: "Filters", exact: true }));
+    await userEvent.click(status.getByRole("button", { name: /^Status/ }));
+
+    await userEvent.click(status.getByRole("button", { name: "Deselect all" }));
+    await expect.element(nothing).toBeVisible();
+    await expect
+      .element(container.querySelector<HTMLElement>("[data-task-filters-button]"))
+      .toHaveAttribute("aria-label", "Filters, 1 applied");
+
+    await userEvent.click(status.getByRole("button", { name: "To Do", exact: true }));
+    await expect.element(screen.getByText("To Do task 1")).toBeVisible();
+    expect(groupHeader(container, "done")).toBeNull();
+
+    await userEvent.click(status.getByRole("button", { name: "Select all" }));
+    await expect.element(groupHeader(container, "done")).toBeVisible();
+
+    await userEvent.click(status.getByRole("button", { name: "Deselect all" }));
+    await userEvent.click(status.getByRole("button", { name: /^Status/ }));
+    await expect.element(status.getByText("None", { exact: true })).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "Reset" }));
+    await expect.element(screen.getByText("To Do task 1")).toBeVisible();
+    await expect
+      .element(container.querySelector<HTMLElement>("[data-task-filters-button]"))
+      .toHaveAttribute("aria-label", "Filters");
   });
 });
