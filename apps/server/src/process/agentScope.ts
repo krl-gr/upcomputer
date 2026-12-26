@@ -122,15 +122,49 @@ const MAX_TRACKED_THREADS = 500;
 const unitName = (name: string, suffix: string) =>
   `t3code-${name}-${NodeCrypto.randomUUID().slice(0, 8)}.${suffix}`;
 
+const agentOfUnit = (unit: string) => /^t3code-(.+)-[0-9a-f]{8}\.(?:scope|job)$/.exec(unit)?.[1];
+
+function makeAgentProcesses(now: () => number) {
+  const roots = new Map<number, AgentProcess>();
+  const releases = new Map<string, () => void>();
+  const register = (pid: number, agent: string, threadId?: string) => {
+    const entry = { agent, threadId, registeredAt: now() };
+    roots.set(pid, entry);
+    return () => {
+      if (roots.get(pid) === entry) roots.delete(pid);
+    };
+  };
+  return {
+    processes: { roots, register },
+    /** The first process held in a unit is the agent; others are helpers it is charged for. */
+    hold: (unit: string, pid: number, threadId: string | undefined) => {
+      const agent = agentOfUnit(unit);
+      if (agent === undefined || releases.has(unit)) return;
+      releases.set(unit, register(pid, agent, threadId));
+    },
+    release: (unit: string) => {
+      releases.get(unit)?.();
+      releases.delete(unit);
+    },
+  };
+}
+
 // A job is created only once the agent runs, so a unit that is never held costs nothing.
-function makeWindows(): AgentScopeShape {
+function makeWindows(agents: ReturnType<typeof makeAgentProcesses>): AgentScopeShape {
   const jobs = new Map<string, WindowsKillJob>();
+  const threadByUnit = new Map<string, string>();
   return {
     ...AgentScope.defaultValue(),
-    wrap: ({ command, args, name }) =>
-      Effect.sync(() => ({ command, args, unit: unitName(name, "job") })),
+    processes: agents.processes,
+    wrap: ({ command, args, name, threadId, shared }) =>
+      Effect.sync(() => {
+        const unit = unitName(name, "job");
+        if (threadId !== undefined && shared !== true) threadByUnit.set(unit, threadId);
+        return { command, args, unit };
+      }),
     hold: (unit, pid) =>
       Effect.sync(() => {
+        agents.hold(unit, pid, threadByUnit.get(unit));
         const existing = jobs.get(unit);
         if (existing) {
           existing.add(pid);
@@ -141,6 +175,8 @@ function makeWindows(): AgentScopeShape {
       }),
     windowsJobPids: (unit) => jobs.get(unit)?.pids() ?? [],
     stop: (unit, options) => {
+      agents.release(unit);
+      threadByUnit.delete(unit);
       const stopJob = Effect.sync(() => {
         const job = jobs.get(unit);
         jobs.delete(unit);
@@ -153,25 +189,14 @@ function makeWindows(): AgentScopeShape {
 
 export const make = Effect.gen(function* () {
   const platform = yield* HostProcess.Platform;
-  if (platform === "win32") return makeWindows();
-  if (platform === "darwin") {
-    const clock = yield* Clock.Clock;
-    const roots = new Map<number, AgentProcess>();
-    return {
-      ...AgentScope.defaultValue(),
-      processes: {
-        roots,
-        register(pid, agent, threadId) {
-          const entry = { agent, threadId, registeredAt: clock.currentTimeMillisUnsafe() };
-          roots.set(pid, entry);
-          return () => {
-            if (roots.get(pid) === entry) roots.delete(pid);
-          };
-        },
-      },
-    } satisfies AgentScopeShape;
+  const clock = yield* Clock.Clock;
+  const agents = makeAgentProcesses(() => clock.currentTimeMillisUnsafe());
+  if (platform === "win32") return makeWindows(agents);
+  if (platform !== "linux") {
+    return platform === "darwin"
+      ? ({ ...AgentScope.defaultValue(), processes: agents.processes } satisfies AgentScopeShape)
+      : AgentScope.defaultValue();
   }
-  if (platform !== "linux") return AgentScope.defaultValue();
 
   const runner = yield* ProcessRunner.ProcessRunner;
   const fileSystem = yield* FileSystem.FileSystem;
@@ -580,6 +605,7 @@ export const make = Effect.gen(function* () {
 
   const stop: AgentScopeShape["stop"] = Effect.fn("AgentScope.stop")(function* (unit, options) {
     if (!unit.startsWith("t3code-") || !unit.endsWith(".scope")) return;
+    agents.release(unit);
     const scope = yield* systemd;
     if (scope === undefined) return;
     if (yield* stopExited(scope, unit, options)) return;
@@ -658,7 +684,7 @@ export const make = Effect.gen(function* () {
     return {
       slice: sliceControlGroup,
       scopes: entries.flatMap((unit) => {
-        const agent = /^t3code-(.+)-[0-9a-f]{8}\.scope$/.exec(unit)?.[1];
+        const agent = agentOfUnit(unit);
         return agent === undefined
           ? []
           : [{ path: path.join(ownedControlGroup, unit), threadId: threadByUnit.get(unit), agent }];
@@ -673,6 +699,7 @@ export const make = Effect.gen(function* () {
   });
 
   return {
+    processes: agents.processes,
     wrap: Effect.fn("AgentScope.wrap")(function* ({
       command,
       args,
@@ -727,6 +754,7 @@ export const make = Effect.gen(function* () {
       Effect.sync(() => {
         const owner = findByUnit(unit);
         if (owner !== undefined) owner[1].pid = pid;
+        agents.hold(unit, pid, owner?.[1].shared === false ? owner[0] : undefined);
       }),
     kill,
     controlGroups,

@@ -296,6 +296,35 @@ describe("AgentScope service", () => {
       ),
   );
 
+  it.effect("knows each scoped agent by its PID until it stops", () =>
+    withFakeSystemd(({ scope }) =>
+      Effect.gen(function* () {
+        const claude = yield* scope.wrap({
+          command: "agent",
+          args: [],
+          name: "claude",
+          threadId: "a",
+        });
+        const codex = yield* launchCodex(scope, "b");
+        yield* scope.hold(unitOf(claude), 100);
+        yield* scope.hold(unitOf(codex), 200);
+        const known = () =>
+          [...(scope.processes?.roots ?? [])].map(([pid, { agent, threadId }]) => ({
+            pid,
+            agent,
+            threadId,
+          }));
+        // The launch thread does not own a server several threads share.
+        expect(known()).toEqual([
+          { pid: 100, agent: "claude", threadId: "a" },
+          { pid: 200, agent: "codex", threadId: undefined },
+        ]);
+        yield* scope.stop(unitOf(codex));
+        expect(known().map(({ pid }) => pid)).toEqual([100]);
+      }),
+    ),
+  );
+
   it.effect("labels a continuing scope only for the agent's own OOM kill", () =>
     withFakeSystemd(({ scope, units, cgroupRoot }) =>
       Effect.gen(function* () {

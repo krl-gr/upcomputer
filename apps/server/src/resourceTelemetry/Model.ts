@@ -6,6 +6,7 @@ import type {
   ResourceMonitorProcessSample,
   ResourceMonitorProcessTableEntry,
   ResourceMonitorSnapshotEvent,
+  ResourceTelemetryAgent,
   ResourceTelemetryAggregate,
   ResourceTelemetryProcess,
   ResourceTelemetryProcessCategory,
@@ -16,6 +17,8 @@ import * as Option from "effect/Option";
 
 export const MAX_DELTA_INTERVAL_MS = 30_000;
 const ELECTRON_IDENTITY_TOLERANCE_MS = 2_000;
+/** Linux derives a start time from the boot time in whole seconds, so it can read a little late. */
+const AGENT_START_TOLERANCE_MS = 2_000;
 const SCRIPT_RUNTIME = /^(?:node|bun|deno)(?:\.exe)?$/;
 const PROVIDER_GROUPS = [
   [/codex/, "codex"],
@@ -81,6 +84,21 @@ export function macAgentUsage(
   return [...totals.values()].filter((agent) => agent.memoryBytes > 0);
 }
 
+/** The agent this process itself is. A reused PID started after the agent was registered. */
+function agentOfProcess(
+  roots: ReadonlyMap<number, AgentProcess> | undefined,
+  process: ResourceMonitorProcessSample,
+): ResourceTelemetryAgent | undefined {
+  const root = roots?.get(process.pid);
+  if (root === undefined || process.startTimeMs > root.registeredAt + AGENT_START_TOLERANCE_MS) {
+    return undefined;
+  }
+  return {
+    agent: root.agent,
+    threadId: root.threadId === undefined ? null : ThreadId.make(root.threadId),
+  };
+}
+
 export interface ProcessState {
   readonly process: ResourceTelemetryProcess;
   readonly sampledAtMs: number;
@@ -118,6 +136,7 @@ export interface MergeProcessesInput {
   readonly desktopSnapshot: Option.Option<DesktopHostTelemetrySnapshot>;
   readonly electronRootPids?: ReadonlySet<number>;
   readonly electronRootStartTimes?: ReadonlyMap<number, number>;
+  readonly agentRoots?: ReadonlyMap<number, AgentProcess> | undefined;
   readonly previous: ReadonlyMap<string, ProcessState>;
   readonly counters: TelemetryCounters;
   readonly updatePrevious: boolean;
@@ -487,6 +506,7 @@ export function sampleProcessDelta(input: {
   readonly depth: number;
   readonly command: string;
   readonly electronMetric: DesktopElectronProcessMetric | undefined;
+  readonly agent?: ResourceTelemetryAgent | undefined;
   readonly updatePrevious: boolean;
 }): ProcessDelta {
   const { process, previous, electronMetric } = input;
@@ -531,6 +551,7 @@ export function sampleProcessDelta(input: {
     command: input.command,
     status: process.status,
     category: input.category,
+    ...(input.agent === undefined ? {} : { agent: input.agent }),
     cpuPercent: finiteNonNegative(cpuPercent),
     cpuTimeMs: process.cpuTimeMs,
     residentBytes: process.residentBytes,
@@ -745,6 +766,7 @@ export function mergeProcesses(input: MergeProcessesInput): MergeProcessesResult
       depth: depths.get(process.pid) ?? 0,
       command: processCommandLabel(process.name, process.command),
       electronMetric,
+      agent: agentOfProcess(input.agentRoots, process),
       updatePrevious: input.updatePrevious,
     });
     nextPrevious.set(identityKey, {

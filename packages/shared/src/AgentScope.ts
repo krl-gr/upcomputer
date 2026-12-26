@@ -11,7 +11,7 @@ export interface AgentProcess {
 }
 
 export interface AgentScopeShape {
-  /** On macOS the native monitor can only identify an agent tree by its live root PID. */
+  /** Live agents by their own PID, however they were launched. Unset where nothing tracks them. */
   readonly processes?: {
     readonly roots: ReadonlyMap<number, AgentProcess>;
     readonly register: (pid: number, agent: string, threadId?: string) => () => void;

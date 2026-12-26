@@ -103,6 +103,7 @@ function desktopSnapshot(
 }
 
 function merge(input: {
+  readonly agentRoots?: Parameters<typeof mergeProcesses>[0]["agentRoots"];
   readonly native: ResourceMonitorSnapshotEvent;
   readonly desktop?: DesktopHostTelemetrySnapshot;
   readonly previous?: MergeProcessesResult;
@@ -117,6 +118,7 @@ function merge(input: {
     previous: input.previous?.previous ?? new Map(),
     counters: input.previous?.counters ?? emptyTelemetryCounters(),
     updatePrevious: true,
+    agentRoots: input.agentRoots,
   });
 }
 
@@ -146,6 +148,37 @@ describe("resource telemetry process model", () => {
       { agent: "claude", threadId: "thread", memoryBytes: 275, cpuCores: null },
       { agent: "codex", threadId: null, memoryBytes: 100, cpuCores: null },
     ]);
+  });
+
+  it("names the agent and chat on an agent's own process only", () => {
+    const registeredAt = 5_000;
+    const result = merge({
+      agentRoots: new Map([
+        [200, { agent: "claude", threadId: "first", registeredAt }],
+        [300, { agent: "claude", threadId: "second", registeredAt }],
+        [400, { agent: "codex", registeredAt }],
+        [500, { agent: "claude", threadId: "ended", registeredAt }],
+      ]),
+      native: nativeSnapshot(BASE_TIME_MS, [
+        processSample({ pid: SERVER_PID, ppid: 1, startTimeMs: 1_000 }),
+        processSample({ pid: 200, ppid: SERVER_PID, startTimeMs: 5_000 }),
+        processSample({ pid: 201, ppid: 200, startTimeMs: 6_000 }),
+        processSample({ pid: 300, ppid: SERVER_PID, startTimeMs: 5_000 }),
+        processSample({ pid: 400, ppid: SERVER_PID, startTimeMs: 5_000 }),
+        // The PID of an agent that has exited, now a tool of another.
+        processSample({ pid: 500, ppid: 200, startTimeMs: 60_000 }),
+      ]),
+    });
+    expect(
+      Object.fromEntries(result.processes.map((entry) => [entry.identity.pid, entry.agent])),
+    ).toEqual({
+      [SERVER_PID]: undefined,
+      200: { agent: "claude", threadId: "first" },
+      201: undefined,
+      300: { agent: "claude", threadId: "second" },
+      400: { agent: "codex", threadId: null },
+      500: undefined,
+    });
   });
 
   it("builds complete descendant depths and isolates monitor overhead", () => {

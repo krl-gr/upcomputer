@@ -7,6 +7,7 @@ import type {
   ResourceTelemetryRetryResult,
   ResourceTelemetrySnapshot,
 } from "@t3tools/contracts/resourceTelemetry";
+import { AgentScope } from "@t3tools/shared/AgentScope";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -143,6 +144,7 @@ export const make = Effect.fn("resourceTelemetry.resourceTelemetry.make")(functi
   const nativeClient = yield* NativeTelemetryClient.NativeTelemetryClient;
   const desktopReceiver = yield* DesktopTelemetryReceiver.DesktopTelemetryReceiver;
   const attribution = yield* ResourceAttribution.ResourceAttribution;
+  const agentScope = yield* AgentScope;
   const mutex = yield* Semaphore.make(1);
   const changes = yield* PubSub.sliding<ResourceTelemetrySnapshot>(8);
   const initialReadAt = yield* DateTime.now;
@@ -285,6 +287,7 @@ export const make = Effect.fn("resourceTelemetry.resourceTelemetry.make")(functi
           desktopSnapshot,
           electronRootPids,
           electronRootStartTimes,
+          agentRoots: agentScope.processes?.roots,
           previous: current.previous,
           counters: current.counters,
           updatePrevious: input.updatePrevious,
