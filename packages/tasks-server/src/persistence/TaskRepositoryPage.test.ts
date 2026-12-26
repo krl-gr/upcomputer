@@ -376,6 +376,63 @@ it.layer(TestLayer)("TaskRepository list items", (it) => {
   );
 });
 
+it.layer(TestLayer)("TaskRepository filters of several values", (it) => {
+  it.effect("filter by several tags, last runs and projects, with counts that match the rows", () =>
+    Effect.gen(function* () {
+      const repository = yield* TaskRepository;
+      const other = ProjectId.make("other");
+      const tagged = (id: string, tags: string[], overrides: Partial<PersistTaskInput> = {}) =>
+        repository.upsert(task(id, tags, overrides));
+      yield* tagged("ui", ["ui"]);
+      yield* tagged("both", ["ui", "bug"]);
+      yield* tagged("bug-done", ["bug"], { status: "Done" });
+      yield* tagged("plain", [], { projectId: other, status: "Elsewhere" });
+      yield* repository.createAgentRun(run("r1", "ui", "failed", timestamp));
+      yield* repository.createAgentRun(run("r2", "both", "completed", timestamp));
+
+      type Filters = Parameters<typeof repository.statusCounts>[0];
+      const only = (...values: string[]) => ({ mode: "only", values }) as const;
+      const except = (...values: string[]) => ({ mode: "except", values }) as const;
+      const ids = Effect.fnUntraced(function* (filters: Filters) {
+        const rows = (yield* repository.page({ limit: 500, ...filters })).tasks;
+        const { counts } = yield* repository.statusCounts(filters);
+        const expected: Record<string, number> = {};
+        for (const { status } of rows) expected[status] = (expected[status] ?? 0) + 1;
+        assert.deepStrictEqual(
+          Object.fromEntries(counts.map(({ status, count }) => [status, count])),
+          expected,
+        );
+        return rows.map(({ id }) => id as string).toSorted();
+      });
+      assert.deepStrictEqual(yield* ids({ tagChoice: only("ui", "bug") }), [
+        "both",
+        "bug-done",
+        "ui",
+      ]);
+      assert.deepStrictEqual(
+        yield* ids({ tagChoice: except("ui") }),
+        ["bug-done", "plain"],
+        "a hidden tag hides every task that has it, and untagged tasks stay",
+      );
+      assert.deepStrictEqual(yield* ids({ tagChoice: only() }), []);
+      assert.deepStrictEqual(yield* ids({ lastRunChoice: only("failed", TASK_LAST_RUN_NONE) }), [
+        "bug-done",
+        "plain",
+        "ui",
+      ]);
+      assert.deepStrictEqual(yield* ids({ lastRunChoice: except(TASK_LAST_RUN_NONE, "failed") }), [
+        "both",
+      ]);
+      assert.deepStrictEqual(
+        yield* ids({ projectChoice: except(other), lastRunChoice: except("failed") }),
+        ["both", "bug-done"],
+      );
+      const facets = yield* repository.page({ projectChoice: except(other) });
+      assert.notInclude(facets.statuses, "Elsewhere", "facets follow the projects");
+    }),
+  );
+});
+
 it.layer(TestLayer)("TaskRepository list settings", (it) => {
   it.effect("start as the defaults, save a change, merge open groups and announce each save", () =>
     Effect.gen(function* () {

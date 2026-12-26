@@ -6,7 +6,7 @@ import {
   type LiveLane,
   type TaskQueryLane,
 } from "./taskLanes.ts";
-import { TaskPageLoader, type TaskPageLoadState } from "./taskPageLoader.ts";
+import { filtersByLastRun, TaskPageLoader, type TaskPageLoadState } from "./taskPageLoader.ts";
 import { recentTaskPages, type ScopedTaskListItem } from "./taskPages.ts";
 import {
   recentStatusCounts,
@@ -308,7 +308,7 @@ export class TaskListStore {
     if (
       change.kind === "sync" ||
       change.listChanged ||
-      (change.runsChanged && this.query?.filter.lastRun !== undefined)
+      (change.runsChanged && this.query !== null && filtersByLastRun(this.query.filter))
     )
       this.hold();
   }
