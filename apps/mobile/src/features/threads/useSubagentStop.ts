@@ -87,6 +87,7 @@ export function useSubagentStop(props: {
         message: workflow ? gt`Every running agent in ${{ label }} stops.` : gt`Stop ${{ label }}?`,
         confirmText: gt({ context: "verb, confirm button" })`Stop`,
         destructive: true,
+        icon: "stop",
         onCancel: () => setPhase("idle"),
         onConfirm: () => void stop(),
       });

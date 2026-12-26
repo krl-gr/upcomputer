@@ -1446,6 +1446,7 @@ function ThreadRouteContent(
       message: gt`Stop ${{ label: selectedThread.title }}?`,
       confirmText: gt({ context: "verb, confirm button" })`Stop`,
       destructive: true,
+      icon: "stop",
       onConfirm: () => void stopConfirmedRun(stopTarget),
     });
   };

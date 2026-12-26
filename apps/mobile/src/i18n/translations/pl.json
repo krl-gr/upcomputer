@@ -3058,7 +3058,7 @@
   "e2b87d2ef6a9ce0d": [["count", "plural", { "few": ["Nie zapisano w ", ["count"], " środowiskach"], "many": ["Nie zapisano w ", ["count"], " środowiskach"], "one": ["Nie zapisano w ", ["count"], " środowisku"], "other": ["Nie zapisano w ", ["count"], " środowiska"] }]],
   "a01dd5f8cb988636": ["Zapisano w: ", ["environments"]],
   "a279312cbf1d834e": "Oczekiwanie w oryginalnym wątku",
-  "ba8d5d38bac36bdf": "Wysłano",
+  "1a49f7b1d3e7bff6": "W kolejce do wysłania",
   "d9fb5f81e4193e31": "Niewysłane",
   "f41c35d5ff8f3efe": "Zamknięto bez wysyłania",
   "d71f604a01deec35": "Błąd",

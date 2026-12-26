@@ -8,6 +8,7 @@ import {
   type ViewStyle,
   View,
 } from "react-native";
+import { useKeyboardState } from "react-native-keyboard-controller";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText } from "../../components/ui/AppText";
@@ -25,6 +26,10 @@ export function RecentSearchList(props: {
 }) {
   const gt = useGT();
   const { queries, clear } = useThreadSearchHistory();
+  // Up.computer: Android's keyboard covers the list instead of shortening it.
+  const keyboardCover = useKeyboardState((keyboard) =>
+    Platform.OS === "android" ? keyboard.height : 0,
+  );
   if (!props.active || queries.length === 0) return null;
 
   const horizontalPadding = Platform.OS === "ios" && props.surface !== "drawer" ? 30 : 20;
@@ -53,7 +58,10 @@ export function RecentSearchList(props: {
         showsVerticalScrollIndicator={false}
         contentInsetAdjustmentBehavior={props.contentInsetAdjustmentBehavior}
         contentInset={props.contentInset}
-        contentContainerStyle={props.contentContainerStyle}
+        contentContainerStyle={[
+          props.contentContainerStyle,
+          keyboardCover > 0 && { paddingBottom: keyboardCover + 16 },
+        ]}
       >
         {queries.map((query) => (
           <Pressable

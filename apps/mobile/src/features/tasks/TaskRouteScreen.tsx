@@ -32,6 +32,7 @@ import { cn } from "../../lib/cn";
 import { copyTextWithHaptic } from "../../lib/copyTextWithHaptic";
 import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
+import { useAdjustsForKeyboard } from "../keyboard/useAdjustsForKeyboard";
 import { useProjects, useQuietThreadShell, useServerConfigs } from "../../state/entities";
 import { useEnvironments } from "../../state/environments";
 import { peerLinkEnvironment, useLinkedEnvironments } from "../../state/peerLinks";
@@ -155,6 +156,7 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
     ) === "enabled";
   const archived = task?.archivedAt != null;
   const scrollRef = useRef<ScrollViewInstance>(null);
+  const adjustsForKeyboard = useAdjustsForKeyboard();
   const scrolledToRuns = useRef(params.runStatus === undefined);
   // Android's bar shows the title once the page's own title has scrolled under it.
   const [titleBottom, setTitleBottom] = useState(0);
@@ -291,7 +293,7 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
           scrollIndicatorInsets={tabInsets}
           automaticallyAdjustsScrollIndicatorInsets={tabInsets === undefined}
           keyboardShouldPersistTaps="handled"
-          automaticallyAdjustKeyboardInsets
+          automaticallyAdjustKeyboardInsets={adjustsForKeyboard}
           scrollEventThrottle={Platform.OS === "android" ? 32 : undefined}
           onScroll={
             Platform.OS === "android"

@@ -3055,7 +3055,7 @@
   "e2b87d2ef6a9ce0d": [["count", "plural", { "one": ["Not saved on ", ["count"], " environment"], "other": ["Not saved on ", ["count"], " environments"] }]],
   "a01dd5f8cb988636": ["Saved on: ", ["environments"]],
   "a279312cbf1d834e": "Waiting in the original thread",
-  "ba8d5d38bac36bdf": "Sent",
+  "1a49f7b1d3e7bff6": "Queued to send",
   "d9fb5f81e4193e31": "Not sent",
   "f41c35d5ff8f3efe": "Closed without sending",
   "d71f604a01deec35": "Bug",

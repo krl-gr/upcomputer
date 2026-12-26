@@ -146,12 +146,13 @@
   "b3b32bfa7854fcce": "WSL är inte tillgängligt",
   "828925a7162b3b02": ["Up.computer kunde inte starta i WSL (", ["reason"], "), så den körs i Windows vid den här starten. Den försöker med WSL igen nästa gång appen startar."],
   "9eb32f42d444bf4e": ["Up.computer kunde inte starta i WSL (", ["reason"], "), så den körs i Windows tills vidare. Åtgärda WSL och slå sedan på det igen i Inställningar > Delning och åtkomst."],
-  "20beba5888ab1f1e": "En annan Up.computer-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `up update`. Om den äldre startaren inte kan uppdatera kör du `up service uninstall` och installerar eventuellt om med `up service install` från ett aktuellt CLI. Skicka med `--base-dir` med tjänstens Up.computer-hemkatalog till varje kommando. Öppna sedan Up.computer igen. Du kan också ange en separat UPCOMPUTER_HOME och parkoppla med servern som körs.",
   "ea8f25763a2870bb": [
     "En annan Up.computer-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `up update`. Om den äldre startaren inte kan uppdatera kör du `up service uninstall` och installerar eventuellt om med `up service install` från ett aktuellt CLI. Skicka med `",
     ["flag"],
     "` till varje kommando. Öppna sedan Up.computer igen. Du kan också ange en separat UPCOMPUTER_HOME och parkoppla med servern som körs."
   ],
+  "10da47300fd8637c": "En annan Up.computer-server i WSL använder distributionens Up.computer-hemkatalog, eller så är en bakgrundstjänst konfigurerad för den. Stoppa den servern. Om det är en bakgrundstjänst kör du `systemctl --user disable --now t3code.service` i distributionen. Öppna sedan Up.computer igen.",
+  "bad09273c0be8abc": ["En annan Up.computer-server i WSL använder ", ["home"], ", eller så är en bakgrundstjänst konfigurerad för den. Stoppa den servern. Om det är en bakgrundstjänst kör du `systemctl --user disable --now t3code.service` i distributionen. Öppna sedan Up.computer igen."],
   "c8dd0b5acdd26f6d": ["Bakgrundstjänsten för Up.computer använder den här Up.computer-hemkatalogen (PID ", ["pid"], ", port ", ["port"], ", version ", ["version"], "). Stoppa den med `", ["command"], "` och öppna Up.computer igen. Du kan också ange en separat UPCOMPUTER_HOME och parkoppla med servern som körs."],
   "eaaa27c08f18fcd0": ["Bakgrundstjänsten för Up.computer använder den här Up.computer-hemkatalogen (PID ", ["pid"], ", port ", ["port"], "). Stoppa den med `", ["command"], "` och öppna Up.computer igen. Du kan också ange en separat UPCOMPUTER_HOME och parkoppla med servern som körs."],
   "2f42d5fffb886294": [

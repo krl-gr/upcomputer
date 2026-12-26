@@ -24,8 +24,9 @@ export function feedbackRequestDisplay(
       return visibility === "local"
         ? { kind: "pending" }
         : { kind: "pending-elsewhere", label: resolve(msg("Waiting in the original thread")) };
+    // UpComputer: the server settles the card once the report is queued, and never learns more.
     case "sent":
-      return { kind: "answered", outcome: "sent", label: resolve(msg("Sent")) };
+      return { kind: "answered", outcome: "sent", label: resolve(msg("Queued to send")) };
     case "declined":
       return { kind: "answered", outcome: "not-sent", label: resolve(msg("Not sent")) };
     case "cancelled":

@@ -382,6 +382,7 @@ function HostPressureAgentRow(props: {
               message: gt`Force stop kills ${{ name }}'s processes and ends its turn.`,
               confirmText: gt`Force stop`,
               destructive: true,
+              icon: "stop",
               onConfirm: () => void forceStop(threadId, runId),
             });
           }}

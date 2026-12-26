@@ -146,12 +146,13 @@
   "b3b32bfa7854fcce": "WSL no está disponible",
   "828925a7162b3b02": ["Up.computer no se pudo iniciar en WSL (", ["reason"], "), así que esta vez se ejecuta en Windows. Volverá a intentar WSL la próxima vez que se inicie la app."],
   "9eb32f42d444bf4e": ["Up.computer no se pudo iniciar en WSL (", ["reason"], "), así que por ahora se ejecuta en Windows. Soluciona el problema de WSL y vuelve a activarlo en Ajustes > Compartir y acceso."],
-  "20beba5888ab1f1e": "Otro servidor de Up.computer, como el servicio en segundo plano, está usando este directorio de datos, o hay configurado un servicio en segundo plano antiguo para él. Detén ese servidor o prueba `up update`. Si el lanzador antiguo no puede actualizarse, ejecuta `up service uninstall` y, si quieres, reinstálalo con `up service install` desde una CLI actual. Pasa `--base-dir` con el directorio de Up.computer del servicio a cada comando. Después vuelve a abrir Up.computer. También puedes definir otro UPCOMPUTER_HOME y emparejarte con el servidor en ejecución.",
   "ea8f25763a2870bb": [
     "Otro servidor de Up.computer, como el servicio en segundo plano, está usando este directorio de datos, o hay configurado un servicio en segundo plano antiguo para él. Detén ese servidor o prueba `up update`. Si el lanzador antiguo no puede actualizarse, ejecuta `up service uninstall` y, si quieres, reinstálalo con `up service install` desde una CLI actual. Pasa `",
     ["flag"],
     "` a cada comando. Después vuelve a abrir Up.computer. También puedes definir otro UPCOMPUTER_HOME y emparejarte con el servidor en ejecución."
   ],
+  "10da47300fd8637c": "Otro servidor de Up.computer en WSL está usando el directorio de Up.computer de esta distribución, o hay configurado un servicio en segundo plano para él. Detén ese servidor. Si es un servicio en segundo plano, ejecuta `systemctl --user disable --now t3code.service` en la distribución. Después vuelve a abrir Up.computer.",
+  "bad09273c0be8abc": ["Otro servidor de Up.computer en WSL está usando ", ["home"], ", o hay configurado un servicio en segundo plano para él. Detén ese servidor. Si es un servicio en segundo plano, ejecuta `systemctl --user disable --now t3code.service` en la distribución. Después vuelve a abrir Up.computer."],
   "c8dd0b5acdd26f6d": [
     "El servicio en segundo plano de Up.computer está usando este directorio de Up.computer (PID ",
     ["pid"],

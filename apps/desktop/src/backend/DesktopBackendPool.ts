@@ -281,7 +281,7 @@ export const layer = Layer.effect(
                   ),
                   environment.baseDir,
                 )
-              : DesktopHomeOwner.unknownHomeOwnerMessage(run.wslT3Home ?? null);
+              : DesktopHomeOwner.wslHomeOwnedMessage(run.wslT3Home ?? null);
           yield* electronDialog.showErrorBox(
             m(msg("This Up.computer home is unavailable")),
             message,

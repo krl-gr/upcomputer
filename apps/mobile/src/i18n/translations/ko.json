@@ -3051,7 +3051,7 @@
   "e2b87d2ef6a9ce0d": [["count", "plural", { "other": [["count"], "개 환경에 저장하지 못했습니다"] }]],
   "a01dd5f8cb988636": ["저장된 환경: ", ["environments"]],
   "a279312cbf1d834e": "원래 스레드에서 대기 중",
-  "ba8d5d38bac36bdf": "보냄",
+  "1a49f7b1d3e7bff6": "전송 대기 중",
   "d9fb5f81e4193e31": "보내지 않음",
   "f41c35d5ff8f3efe": "보내지 않고 닫음",
   "d71f604a01deec35": "버그",

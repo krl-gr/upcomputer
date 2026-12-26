@@ -37,6 +37,9 @@ import { scopedThreadKey } from "../../lib/scopedEntities";
 import { WorkspaceTabsProvider, useWorkspaceTabs } from "./workspace/WorkspaceTabsContext";
 import { WorkspaceNativeTabs } from "./workspace/WorkspaceNativeTabs.ios";
 import { WorkspaceTabDock } from "./workspace/WorkspaceTabDock";
+import { moreStack } from "./workspace/MoreStack.ios";
+import { MORE_TAB } from "./workspace/moreTab";
+import { useSelectWorkspaceTab } from "./workspace/useSelectWorkspaceTab";
 import { NAVIGATION_TAB_ORDER } from "./workspace/navigation-tab-order";
 import { workspaceUsesColumns } from "./workspace/workspace-tabs-state";
 import { useWorkspaceCompose } from "./workspace/useWorkspaceCompose";
@@ -522,6 +525,7 @@ function WorkspaceStackView(props: ViewProps & { readonly nativeColumns: boolean
   const { layout } = useAdaptiveWorkspaceLayout();
   const deviceType = useDeviceType();
   const workspace = useWorkspaceTabs()!;
+  const selectTab = useSelectWorkspaceTab();
   // Native dismiss commits the route pop after the transition. Restore the dock
   // when the primary screen starts appearing, including interactive back gestures.
   const [primaryVisible, setPrimaryVisible] = useState(false);
@@ -578,6 +582,13 @@ function WorkspaceStackView(props: ViewProps & { readonly nativeColumns: boolean
             page && !descriptors[page.key]
               ? { ...descriptors, [page.key]: props.describe(page, true) }
               : descriptors;
+          const more = moreStack({
+            home: primaryRoute,
+            homeDescriptor: primaryDescriptor,
+            workspace: slotWorkspace,
+            nativeColumns: props.nativeColumns,
+          });
+          const cards = [...(more?.routes ?? [primaryRoute]), ...detail];
           return props.nativeColumns &&
             workspaceUsesColumns(slotWorkspace.state.selectedTab, slotWorkspace.settingsOpen) ? (
             <WorkspaceColumns
@@ -591,11 +602,13 @@ function WorkspaceStackView(props: ViewProps & { readonly nativeColumns: boolean
               {...props}
               onRootVisibilityChange={setPrimaryVisible}
               onNativePopChange={followNativeCardPop}
-              descriptors={slotDescriptors}
+              descriptors={more ? { ...slotDescriptors, ...more.descriptors } : slotDescriptors}
+              rootKey={more ? primaryRoute.key : undefined}
+              onRootDismiss={() => selectTab(MORE_TAB)}
               state={{
                 ...props.state,
-                routes: [primaryRoute, ...detail],
-                index: detail.length,
+                routes: cards,
+                index: cards.length - 1,
                 preloadedRoutes: [],
               }}
             />

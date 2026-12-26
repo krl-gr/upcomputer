@@ -61,6 +61,10 @@ export function V5CardStackView(
     readonly onRootVisibilityChange?: (visible: boolean) => void;
     /** The card native Back is popping, which the router still shows until the pop finishes. */
     readonly onNativePopChange?: (key: string | null) => void;
+    /** Up.computer: the workspace's root when a card that is no route, such as More, lies under it. */
+    readonly rootKey?: string;
+    /** Native Back took the root off that card. The router keeps its route, so the caller moves on. */
+    readonly onRootDismiss?: () => void;
   },
 ) {
   const { preventedRoutes } = usePreventRemoveContext();
@@ -72,7 +76,7 @@ export function V5CardStackView(
   const nativePopSource = useRef<string | null>(null);
   // Back reveals the card beneath; a full-screen presentation covers the card without revealing one.
   const cardRevealed = useRef(false);
-  const { onNativePopChange } = props;
+  const { onNativePopChange, rootKey, onRootDismiss } = props;
   const setNativePopSource = useCallback(
     (key: string | null) => {
       nativePopSource.current = key;
@@ -127,7 +131,7 @@ export function V5CardStackView(
   const nativeDismiss = useCallback(
     (key: string) => {
       const state = props.navigation.getState();
-      const attached = state.routes.some((route) => route.key === key);
+      const attached = key !== rootKey && state.routes.some((route) => route.key === key);
       setScreens((current) => {
         const completedNativeDismissals = new Set(current.completedNativeDismissals);
         const nativeCompletingPops = new Set(current.nativeCompletingPops);
@@ -151,13 +155,15 @@ export function V5CardStackView(
       if (nativePopSource.current === key) setNativePopSource(null);
       const action = nativeStackPopAction(state, key);
       if (action) props.navigation.dispatch(action);
+      if (key === rootKey) onRootDismiss?.();
     },
-    [props.navigation, setNativePopSource, setScreens],
+    [props.navigation, setNativePopSource, setScreens, rootKey, onRootDismiss],
   );
   const removeDismissed = (key: string) => {
     // A card JS detached mid-pop reports the pop's end here instead of as a native dismissal.
     if (nativePopSource.current === key) setNativePopSource(null);
-    if (!props.navigation.getState().routes.some((route) => route.key === key)) {
+    const routes = key === rootKey ? props.state.routes : props.navigation.getState().routes;
+    if (!routes.some((route) => route.key === key)) {
       setScreens((current) => {
         const descriptors = { ...current.descriptors };
         delete descriptors[key];
@@ -177,6 +183,7 @@ export function V5CardStackView(
           if (!descriptor) return null;
           const options = slotScreenOptions(slot, route.key, descriptor.options);
           const attached = props.state.routes.some((current) => current.key === route.key);
+          const isRoot = index === 0 || route.key === rootKey;
           return (
             <Stack.Screen
               key={route.key}
@@ -194,7 +201,7 @@ export function V5CardStackView(
               }}
               onWillAppear={() => {
                 cardRevealed.current = true;
-                if (isActiveTabSlot()) props.onRootVisibilityChange?.(index === 0);
+                if (isActiveTabSlot()) props.onRootVisibilityChange?.(isRoot);
                 props.navigation.emit({
                   type: "transitionStart",
                   target: route.key,
@@ -202,7 +209,7 @@ export function V5CardStackView(
                 });
               }}
               onDidAppear={() => {
-                if (index > 0 && isActiveTabSlot()) props.onRootVisibilityChange?.(false);
+                if (!isRoot && isActiveTabSlot()) props.onRootVisibilityChange?.(false);
                 const source = nativePopSource.current;
                 if (source === route.key) {
                   setNativePopSource(null);
@@ -233,7 +240,7 @@ export function V5CardStackView(
                 });
               }}
               onWillDisappear={() => {
-                if (index === 0 && isActiveTabSlot()) props.onRootVisibilityChange?.(false);
+                if (isRoot && isActiveTabSlot()) props.onRootVisibilityChange?.(false);
                 const state = props.navigation.getState();
                 // Only native Back leaves the disappearing card active; JS navigation already changed history.
                 if (

@@ -3055,7 +3055,7 @@
   "e2b87d2ef6a9ce0d": [["count", "plural", { "one": ["Sparades inte på ", ["count"], " miljö"], "other": ["Sparades inte på ", ["count"], " miljöer"] }]],
   "a01dd5f8cb988636": ["Sparat på: ", ["environments"]],
   "a279312cbf1d834e": "Väntar i den ursprungliga tråden",
-  "ba8d5d38bac36bdf": "Skickat",
+  "1a49f7b1d3e7bff6": "I kö för att skickas",
   "d9fb5f81e4193e31": "Inte skickat",
   "f41c35d5ff8f3efe": "Stängd utan att skickas",
   "d71f604a01deec35": "Bugg",
