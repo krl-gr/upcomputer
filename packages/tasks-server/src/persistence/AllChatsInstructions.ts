@@ -2,16 +2,22 @@ import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import { ServerSettingsService } from "../../../../apps/server/src/extensionApi.ts";
+import {
+  ServerSettingsService,
+  setProjectUserInstructions,
+} from "../../../../apps/server/src/extensionApi.ts";
 
 /**
- * Where the "all chats" instructions live: the core `customInstructions`
- * server setting, which core adds to every provider session. Their history
- * is kept with the other instruction fields in TaskPromptSettingsStore.
+ * Core's side of the "all chats" instructions, which it adds to every provider
+ * session. The global text lives there, as the `customInstructions` server
+ * setting. A project's addition lives in TaskPromptSettingsStore, which hands
+ * it over here, and so does the history of both.
  */
 export interface AllChatsInstructionsShape {
   readonly get: Effect.Effect<string, AllChatsInstructionsError>;
   readonly set: (text: string) => Effect.Effect<void, AllChatsInstructionsError>;
+  /** Gives core a project's addition for the project's next sessions and turns. */
+  readonly applyProject: (projectId: string, text: string) => Effect.Effect<void>;
 }
 
 export interface AllChatsInstructionsError {
@@ -45,6 +51,9 @@ export const AllChatsInstructionsLive = Layer.effect(
           .updateSettings({ customInstructions: text })
           .pipe(Effect.mapError(settingsError));
       }),
+      applyProject: Effect.fn("AllChatsInstructions.applyProject")((projectId, text) =>
+        Effect.sync(() => setProjectUserInstructions(projectId, text)),
+      ),
     };
   }),
 );

@@ -12417,6 +12417,7 @@
   "4b718301d03d4ea5": "Table",
   "b5e22bb307f1cc2d": "Code block",
   "bc7c4ef1e8152753": "All chats",
+  "14b4f7a7098dc8cc": "Global All chats instructions, which come first",
   "125d5d2054173c6c": "Task creation",
   "c8c55138e72e41a0": "Global task creation instructions, which come first",
   "593470b8d343604c": "Worker creation",
@@ -12450,7 +12451,7 @@
     " ",
     "“All chats” applies to every agent in every chat and task run. The other tabs apply when agents create tasks, workers, or automations, and when they run a task. They're added after an agent's own instructions."
   ],
-  "c2e2c48d081e4082": ["Added after the global instructions, only for tasks in", " ", { "t": "span", "i": 1, "c": { "i": 2, "v": "v" } }, "."],
+  "f37334720cf1c678": ["Added after the global instructions, only for chats and tasks in", " ", { "t": "span", "i": 1, "c": { "i": 2, "v": "v" } }, "."],
   "d7fd5405856262ab": "Inbox",
   "e13121c85b52f04a": "Unknown project",
   "4485dd8cebc1792a": "Archived",

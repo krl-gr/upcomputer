@@ -29,6 +29,7 @@ import {
   EMPTY_MCP_PROVIDER_SESSION_TOOLS,
   type McpProviderSessionTools,
 } from "@t3tools/provider-core/server/mcpSession";
+import { setProjectUserInstructions } from "@t3tools/provider-core/server/userInstructions";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as ProviderContinuationRequests from "@t3tools/provider-core/server/ProviderContinuationRequests";
 import * as ProviderHost from "@t3tools/provider-core/server/ProviderHost";
@@ -4449,11 +4450,17 @@ it.layer(NodeCrypto.layer)("OpenCodeAdapter (Up.computer)", (it) => {
           {},
           { external: false },
         );
-        yield* harness.startTurn();
+        const projectId = ProjectId.make(`project-${suffix}`);
+        setProjectUserInstructions(projectId, "Use pnpm.");
+        yield* Effect.addFinalizer(() =>
+          Effect.sync(() => setProjectUserInstructions(projectId, "")),
+        );
+        yield* harness.startTurn("hello", harness.providerThread, { ...harness.policy, projectId });
         const { system } = yield* Effect.promise(() => prompted.promise);
 
         assert.isTrue(mcpAdded);
         assert.include(system ?? "", "<runtime_info>");
+        assert.include(system ?? "", "For this project:\n\nUse pnpm.");
         if (orchestrationInstructions) assert.include(system ?? "", "Up.computer orchestration");
         else assert.notInclude(system ?? "", "Up.computer orchestration");
       }).pipe(

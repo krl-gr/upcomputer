@@ -12672,6 +12672,7 @@
   "4b718301d03d4ea5": "Tabell",
   "b5e22bb307f1cc2d": "Kodblock",
   "bc7c4ef1e8152753": "Alla chattar",
+  "14b4f7a7098dc8cc": "Globala instruktioner för alla chattar, som kommer först",
   "125d5d2054173c6c": "Skapa uppgifter",
   "c8c55138e72e41a0": "Globala instruktioner för att skapa uppgifter, som kommer först",
   "593470b8d343604c": "Skapa arbetare",
@@ -12705,7 +12706,7 @@
     " ",
     "”Alla chattar” gäller för alla agenter i varje chatt och uppgiftskörning. De andra flikarna gäller när agenter skapar uppgifter, arbetare eller automatiseringar och när de kör en uppgift. De läggs till efter agentens egna instruktioner."
   ],
-  "c2e2c48d081e4082": ["Läggs till efter de globala instruktionerna, bara för uppgifter i", " ", { "t": "span", "i": 1, "c": { "i": 2, "v": "v" } }, "."],
+  "f37334720cf1c678": ["Läggs till efter de globala instruktionerna, bara för chattar och uppgifter i", " ", { "t": "span", "i": 1, "c": { "i": 2, "v": "v" } }, "."],
   "d7fd5405856262ab": "Inkorg",
   "e13121c85b52f04a": "Okänt projekt",
   "4485dd8cebc1792a": "Arkiverat",

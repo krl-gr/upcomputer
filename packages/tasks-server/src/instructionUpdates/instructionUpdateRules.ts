@@ -30,7 +30,11 @@ export interface EditedText {
 export interface UserTexts {
   readonly prompts: TaskPromptSettings;
   readonly allChats: string;
-  readonly projects: ReadonlyArray<{ readonly id: string; readonly settings: TaskPromptSettings }>;
+  readonly projects: ReadonlyArray<{
+    readonly id: string;
+    readonly settings: TaskPromptSettings;
+    readonly allChats: string;
+  }>;
   readonly workers: ReadonlyArray<{
     readonly id: string;
     readonly name: string;
@@ -152,7 +156,10 @@ export function editedTextOf(
     const allChats = namedStatuses(texts.allChats, old);
     if (allChats.length > 0) mentions.push({ where: "allChats", statuses: allChats });
     for (const project of texts.projects) {
-      const statuses = namedStatuses(Object.values(project.settings).join("\n"), old);
+      const statuses = namedStatuses(
+        [...Object.values(project.settings), project.allChats].join("\n"),
+        old,
+      );
       if (statuses.length > 0) mentions.push({ where: "project", id: project.id, statuses });
     }
     for (const worker of texts.workers) {

@@ -6,6 +6,7 @@ import {
   MessageId,
   NodeId,
   PositiveInt,
+  ProjectId,
   ProviderSessionId,
   ProviderThreadId,
   ProviderTurnId,
@@ -74,6 +75,8 @@ export const ProviderAdapterRuntimePolicy = Schema.Struct({
   runtimeMode: RuntimeMode,
   interactionMode: ProviderInteractionMode,
   cwd: Schema.NullOr(Schema.String),
+  /** UpComputer: the thread's project, whose "all chats" addition its instructions carry. */
+  projectId: Schema.optional(ProjectId),
   /** Folders of the thread's linked projects, granted next to cwd where the provider supports it. */
   additionalDirectories: Schema.optional(Schema.Array(Schema.String)),
   approvalPolicy: Schema.optional(Schema.Unknown),

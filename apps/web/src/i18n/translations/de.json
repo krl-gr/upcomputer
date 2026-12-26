@@ -13229,6 +13229,7 @@
   "4b718301d03d4ea5": "Tabelle",
   "b5e22bb307f1cc2d": "Codeblock",
   "bc7c4ef1e8152753": "Alle Chats",
+  "14b4f7a7098dc8cc": "Globale Anweisungen für alle Chats, die zuerst gelten",
   "125d5d2054173c6c": "Aufgabenerstellung",
   "c8c55138e72e41a0": "Globale Anweisungen zur Aufgabenerstellung, die zuerst gelten",
   "593470b8d343604c": "Worker-Erstellung",
@@ -13262,7 +13263,7 @@
     " ",
     "„Alle Chats“ gilt für jeden Agenten in jedem Chat und jedem Aufgabenlauf. Die anderen Tabs gelten, wenn Agenten Aufgaben, Worker oder Automatisierungen erstellen und wenn sie eine Aufgabe ausführen. Sie werden nach den eigenen Anweisungen eines Agenten angefügt."
   ],
-  "c2e2c48d081e4082": ["Wird nach den globalen Anweisungen hinzugefügt, nur für Aufgaben in", " ", { "t": "span", "i": 1, "c": { "i": 2, "v": "v" } }, "."],
+  "f37334720cf1c678": ["Wird nach den globalen Anweisungen hinzugefügt, nur für Chats und Aufgaben in", " ", { "t": "span", "i": 1, "c": { "i": 2, "v": "v" } }, "."],
   "d7fd5405856262ab": "Posteingang",
   "e13121c85b52f04a": "Unbekanntes Projekt",
   "4485dd8cebc1792a": "Archiviert",

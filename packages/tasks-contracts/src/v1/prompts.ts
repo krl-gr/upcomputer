@@ -23,12 +23,23 @@ export type TaskPromptSettings = typeof TaskPromptSettings.Type;
 
 /**
  * Without `projectId`, the global texts. With it, that project's additions,
- * which are added after the global texts for the project's tasks.
+ * which are added after the global texts for the project's chats and tasks.
  */
 export const TaskPromptSettingsGetInput = Schema.Struct({
   projectId: Schema.optional(TrimmedNonEmptyString),
 });
 export type TaskPromptSettingsGetInput = typeof TaskPromptSettingsGetInput.Type;
+
+/**
+ * `allChats` comes with a project's additions only; clients read the global text
+ * from the `customInstructions` setting. A server from before per-project All
+ * chats leaves it out, and then refuses to save it.
+ */
+export const TaskPromptSettingsGetResult = Schema.Struct({
+  ...TaskPromptSettings.fields,
+  allChats: Schema.optional(Schema.String),
+});
+export type TaskPromptSettingsGetResult = typeof TaskPromptSettingsGetResult.Type;
 
 export const TASK_PROMPT_FIELDS = [
   "taskCreation",
@@ -41,7 +52,8 @@ export type TaskPromptField = typeof TaskPromptField.Type;
 
 /**
  * The fields the instructions tools edit: the four task fields and `allChats`,
- * the core `customInstructions` setting that every chat and task run gets.
+ * which every chat and task run gets. Its global text is the core
+ * `customInstructions` setting; a project's addition is stored with its task fields.
  */
 export const INSTRUCTIONS_FIELDS = ["allChats", ...TASK_PROMPT_FIELDS] as const;
 export const InstructionsField = Schema.Literals(INSTRUCTIONS_FIELDS);
@@ -56,12 +68,11 @@ const InstructionsTexts = Schema.Struct({
 });
 
 /**
- * The settings page save; fields left out stay as they are. `allChats` is the
- * core `customInstructions` setting: saving it here records it in the
+ * The settings page save; fields left out stay as they are. The global `allChats`
+ * is the core `customInstructions` setting: saving it here records it in the
  * instructions history. `base` holds the text a field had when the page loaded
  * it: a field whose current text differs was changed elsewhere and is not saved.
- * With `projectId` the save edits that project's additions; `allChats` is
- * global only and is refused then.
+ * With `projectId` the save edits that project's additions.
  */
 export const TaskPromptSettingsUpdateInput = Schema.Struct({
   projectId: Schema.optional(TrimmedNonEmptyString),

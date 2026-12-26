@@ -33,6 +33,7 @@ export {
   namesOrchestrationTool,
   registerOrchestrationInstructionsResolver,
 } from "@t3tools/provider-core/server/orchestrationInstructions";
+export { setProjectUserInstructions } from "@t3tools/provider-core/server/userInstructions";
 export { registerToolCallHintsResolver, type ToolCallHint } from "./provider/ToolCallHints.ts";
 export {
   registerRestartContinuationGate,

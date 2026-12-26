@@ -7,6 +7,7 @@ import { McpServerName } from "@t3tools/contracts/agentTools";
 import {
   CheckpointId,
   EnvironmentId,
+  ProjectId,
   ProviderSessionId,
   ThreadId,
 } from "@t3tools/contracts/baseSchemas";
@@ -55,6 +56,7 @@ import {
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import { t3AcpPromptWithInstructions } from "@t3tools/provider-core/server/orchestrationInstructions";
 import { buildRuntimeInstructions } from "@t3tools/provider-core/server/runtimeInstructions";
+import { setProjectUserInstructions } from "@t3tools/provider-core/server/userInstructions";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import type * as ProviderContinuationRequests from "@t3tools/provider-core/server/ProviderContinuationRequests";
@@ -1047,6 +1049,15 @@ describe("AcpAdapter", () => {
         });
         assert.equal(switched.textBlockCount, 2);
         assert.include(switched.prompt, "as composer-2");
+
+        const projectId = ProjectId.make("project-acp-instructions");
+        setProjectUserInstructions(projectId, "Use pnpm.");
+        const inProject = yield* runTurn("Follow the project.", {
+          modelSelection: { instanceId, model: "composer-2" },
+          runtimePolicy: { projectId },
+        });
+        setProjectUserInstructions(projectId, "");
+        assert.include(inProject.prompt, "For this project:\n\nUse pnpm.");
       }).pipe(Effect.provide(layerTest)),
   );
 

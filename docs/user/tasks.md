@@ -137,10 +137,11 @@ the planner. Reminders are on by default, 10 minutes before.
 - **Worker creation**: how a chat sets up new workers.
 - **Automation creation**: how a chat sets up automations.
 - **Task execution**: how workers behave on a task.
-- **All chats**: text added to every chat.
+- **All chats**: text added to every chat and task run, with any provider.
 
 Edit them to match how you work. Choose a project in the settings scope to add text for that
-project only.
+project only: its chats and tasks get the global text first, then the project's. A change applies
+to new sessions, and to most open chats from their next message.
 
 ### Instruction updates
 

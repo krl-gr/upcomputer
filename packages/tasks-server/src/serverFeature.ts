@@ -24,6 +24,7 @@ import {
 import { TaskMcpToolsLive } from "./mcp/TaskMcpTools.ts";
 import {
   AllChatsInstructionsLive,
+  ProjectAllChatsLive,
   TASK_MIGRATION_CONTRIBUTION,
   TaskPromptSettingsStoreLive,
   TaskRepositoryLive,
@@ -108,6 +109,7 @@ export const TASKS_SERVER_FEATURE = defineExperimentalServerFeature({
           TaskChatToolHintsLive,
           BotContextLive,
           TaskFeatureCountsLive,
+          ProjectAllChatsLive.pipe(Layer.provide(AllChatsInstructionsLive)),
         ).pipe(Layer.provideMerge(TaskServicesLive)),
       ),
     },

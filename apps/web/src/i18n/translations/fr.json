@@ -12997,6 +12997,7 @@
   "4b718301d03d4ea5": "Tableau",
   "b5e22bb307f1cc2d": "Bloc de code",
   "bc7c4ef1e8152753": "Toutes les discussions",
+  "14b4f7a7098dc8cc": "Instructions globales pour toutes les discussions, appliquées en premier",
   "125d5d2054173c6c": "Création de tâches",
   "c8c55138e72e41a0": "Instructions globales de création de tâches, appliquées en premier",
   "593470b8d343604c": "Création d'exécutants",
@@ -13030,7 +13031,7 @@
     " ",
     "« Toutes les discussions » s'applique à chaque agent dans chaque discussion et chaque exécution de tâche. Les autres onglets s'appliquent quand les agents créent des tâches, des exécutants ou des automatisations, et quand ils exécutent une tâche. Elles sont ajoutées après les instructions propres à l'agent."
   ],
-  "c2e2c48d081e4082": ["Ajouté après les instructions globales, uniquement pour les tâches dans", " ", { "t": "span", "i": 1, "c": { "i": 2, "v": "v" } }, "."],
+  "f37334720cf1c678": ["Ajouté après les instructions globales, uniquement pour les discussions et les tâches dans", " ", { "t": "span", "i": 1, "c": { "i": 2, "v": "v" } }, "."],
   "d7fd5405856262ab": "Boîte de réception",
   "e13121c85b52f04a": "Projet inconnu",
   "4485dd8cebc1792a": "Archivée",

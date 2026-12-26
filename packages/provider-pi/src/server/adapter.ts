@@ -97,6 +97,7 @@ import {
   buildPiRpcLaunch,
   materializePiT3McpExtension,
   piTurnInstructionsPath,
+  piUserInstructionsPath,
   writePiTurnInstructions,
   writePiUserInstructions,
   resolvePiLaunchArgs,
@@ -487,8 +488,11 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
         materializePiT3McpExtension(host.paths.providerStatusCacheDir),
       );
       const turnInstructionsPath = piTurnInstructionsPath(extensionPath, input.providerSessionId);
+      const userInstructionsPath = piUserInstructionsPath(extensionPath, input.providerSessionId);
       yield* Effect.addFinalizer(() =>
-        fileSystem.remove(turnInstructionsPath, { force: true }).pipe(Effect.ignore),
+        Effect.forEach([turnInstructionsPath, userInstructionsPath], (file) =>
+          fileSystem.remove(file, { force: true }).pipe(Effect.ignore),
+        ),
       );
       const resolvedLaunchArgs = resolvePiLaunchArgs(options.settings.launchArgs);
       if (!resolvedLaunchArgs.ok) {
@@ -533,6 +537,7 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
             },
             mcpSession,
             extensionPath,
+            userInstructionsPath,
             turnInstructionsPath,
             sessionPath,
             runtimeMode: input.runtimePolicy.runtimeMode,
@@ -3442,6 +3447,7 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
                 },
                 mcpSession,
                 extensionPath,
+                userInstructionsPath,
                 // Approvals would wait on a user no one asks; the guard blocks every call instead.
                 runtimeMode: "full-access" as const,
               }
@@ -4384,7 +4390,10 @@ export const makePiAdapter = Effect.fn("makePiAdapter")(function* (options: PiAd
             // The extension reads the user's instructions on each prompt, so
             // a long-lived Pi process picks up a change or a clear here.
             if (payload !== null) {
-              yield* writePiUserInstructions(extensionPath).pipe(
+              yield* writePiUserInstructions(
+                userInstructionsPath,
+                turnInput.runtimePolicy.projectId,
+              ).pipe(
                 Effect.provideService(FileSystem.FileSystem, fileSystem),
                 Effect.catchCause((cause) =>
                   Effect.logWarning("Could not refresh Pi's user instructions", { cause }),

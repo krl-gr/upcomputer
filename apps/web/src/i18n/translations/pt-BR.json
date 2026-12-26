@@ -12924,6 +12924,7 @@
   "4b718301d03d4ea5": "Tabela",
   "b5e22bb307f1cc2d": "Bloco de código",
   "bc7c4ef1e8152753": "Todos os chats",
+  "14b4f7a7098dc8cc": "Instruções globais de todos os chats, que vêm primeiro",
   "125d5d2054173c6c": "Criação de tarefas",
   "c8c55138e72e41a0": "Instruções globais de criação de tarefas, que vêm primeiro",
   "593470b8d343604c": "Criação de workers",
@@ -12957,7 +12958,7 @@
     " ",
     "“Todos os chats” vale para todos os agentes em todos os chats e execuções de tarefas. As outras abas valem quando os agentes criam tarefas, workers ou automações, e quando executam uma tarefa. Elas são adicionadas depois das instruções próprias de cada agente."
   ],
-  "c2e2c48d081e4082": ["Adicionado depois das instruções globais, só para tarefas em", " ", { "t": "span", "i": 1, "c": { "i": 2, "v": "v" } }, "."],
+  "f37334720cf1c678": ["Adicionado depois das instruções globais, só para chats e tarefas em", " ", { "t": "span", "i": 1, "c": { "i": 2, "v": "v" } }, "."],
   "d7fd5405856262ab": "Caixa de entrada",
   "e13121c85b52f04a": "Projeto desconhecido",
   "4485dd8cebc1792a": "Arquivada",

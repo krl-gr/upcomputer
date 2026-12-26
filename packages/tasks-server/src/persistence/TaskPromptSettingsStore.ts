@@ -30,19 +30,14 @@ export interface TaskPromptSettingsState {
 }
 
 /**
- * The task fields plus `allChats`, which is not stored here: it is the core
- * "all chats" instructions, read and written through AllChatsInstructions.
- * Its history and the shared revision are kept here.
+ * One scope's texts: the global ones, or a project's additions. The global
+ * `allChats` is not stored here: it is the core "all chats" instructions, read
+ * and written through AllChatsInstructions. Its history and the shared revision
+ * are kept here.
  */
 export interface InstructionsState extends TaskPromptSettingsState {
   readonly allChats: string;
 }
-
-/**
- * The texts an edit applies to: the global ones with `allChats`, or a project's
- * additions, which have no `allChats`.
- */
-export type ScopedInstructionsState = TaskPromptSettingsState & { readonly allChats?: string };
 
 /** The project whose additions an edit targets; null for the global texts. */
 export type InstructionsScope = string | null;
@@ -59,7 +54,7 @@ export interface TaskPromptChangeOrigin {
 export type TaskPromptFieldUpdateResult =
   | {
       readonly ok: true;
-      readonly state: ScopedInstructionsState;
+      readonly state: InstructionsState;
       readonly change: TaskPromptSettingsChange | null;
     }
   | { readonly ok: false; readonly reason: "stale-revision"; readonly currentRevision: number };
@@ -67,7 +62,7 @@ export type TaskPromptFieldUpdateResult =
 export type TaskPromptRevertResult =
   | {
       readonly ok: true;
-      readonly state: ScopedInstructionsState;
+      readonly state: InstructionsState;
       readonly reverted: TaskPromptSettingsChange;
       readonly change: TaskPromptSettingsChange | null;
     }
@@ -83,14 +78,17 @@ export interface TaskPromptSettingsStoreShape {
   /** The task fields only, without reading core settings. */
   readonly get: Effect.Effect<TaskPromptSettings, TaskRepositoryError>;
   readonly getState: Effect.Effect<InstructionsState, InstructionsStoreError>;
-  /** A project's additions to the task fields; empty texts and revision 0 until edited. */
-  readonly getProject: (
-    projectId: string,
-  ) => Effect.Effect<TaskPromptSettingsState, TaskRepositoryError>;
+  /** A project's additions; empty texts and revision 0 until edited. */
+  readonly getProject: (projectId: string) => Effect.Effect<InstructionsState, TaskRepositoryError>;
+  /** Every project's additions. */
+  readonly listProjects: Effect.Effect<
+    ReadonlyArray<InstructionsState & { readonly projectId: string }>,
+    TaskRepositoryError
+  >;
   /**
    * The settings page save: records each field that changed as a settings-page change.
    * A field whose current text differs from its `base` is left as it is and reported.
-   * With `projectId` it edits that project's additions; callers refuse `allChats` then.
+   * With `projectId` it edits that project's additions.
    */
   readonly update: (
     input: TaskPromptSettingsUpdateInput,
@@ -98,7 +96,7 @@ export interface TaskPromptSettingsStoreShape {
   /**
    * Replaces one field when `expectedRevision` is the scope's current revision.
    * A dry run checks and previews only. `allChats` is stored trimmed, like every
-   * core settings write, and is global only.
+   * core settings write.
    */
   readonly updateField: (input: {
     readonly projectId: InstructionsScope;
@@ -142,15 +140,15 @@ const SETTINGS_PAGE_ORIGIN: TaskPromptChangeOrigin = {
 
 const StateRow = Schema.Struct({ ...TaskPromptSettings.fields, revision: Schema.Number });
 const decodeStateRow = Schema.decodeUnknownEffect(StateRow);
+const decodeProjectRows = Schema.decodeUnknownEffect(
+  Schema.Array(
+    Schema.Struct({ ...StateRow.fields, projectId: Schema.String, allChats: Schema.String }),
+  ),
+);
 const decodeChanges = Schema.decodeUnknownEffect(Schema.Array(TaskPromptSettingsChange));
 
-const textOf = (state: ScopedInstructionsState, field: InstructionsField) =>
-  field === "allChats" ? (state.allChats ?? "") : state.settings[field];
-
-const globalOnly = (projectId: InstructionsScope, field: InstructionsField) =>
-  projectId !== null && field === "allChats"
-    ? Effect.die(new Error("allChats is global; a project has no allChats text."))
-    : Effect.void;
+const textOf = (state: InstructionsState, field: InstructionsField) =>
+  field === "allChats" ? state.allChats : state.settings[field];
 
 /**
  * The texts an agent gets: each global text, followed by the project's
@@ -231,32 +229,51 @@ const make = Effect.gen(function* () {
     return { ...state, allChats };
   });
 
+  const projectColumns = sql`
+    project_id AS "projectId",
+    task_creation AS "taskCreation",
+    agent_creation AS "agentCreation",
+    automation_creation AS "automationCreation",
+    task_execution AS "taskExecution",
+    all_chats AS "allChats",
+    revision
+  `;
+
+  const decodedProjects = (rows: ReadonlyArray<unknown>) =>
+    decodeProjectRows(rows).pipe(
+      Effect.mapError(toTaskPersistenceDecodeError("decode project task prompt settings")),
+      Effect.map((projects) =>
+        projects.map(({ projectId, revision, allChats, ...settings }) => ({
+          projectId,
+          settings,
+          allChats,
+          revision,
+        })),
+      ),
+    );
+
   const getProject: TaskPromptSettingsStoreShape["getProject"] = (projectId) =>
     sql`
-      SELECT
-        task_creation AS "taskCreation",
-        agent_creation AS "agentCreation",
-        automation_creation AS "automationCreation",
-        task_execution AS "taskExecution",
-        revision
-      FROM task_project_prompt_settings
-      WHERE project_id = ${projectId}
+      SELECT ${projectColumns} FROM task_project_prompt_settings WHERE project_id = ${projectId}
     `.pipe(
       Effect.mapError(toTaskPersistenceSqlError("get project task prompt settings")),
-      Effect.flatMap((rows) => {
-        const row = rows[0];
-        return row === undefined
-          ? Effect.succeed({ settings: EMPTY_TASK_PROMPT_SETTINGS, revision: 0 })
-          : decodeStateRow(row).pipe(
-              Effect.mapError(toTaskPersistenceDecodeError("decode project task prompt settings")),
-              Effect.map(({ revision, ...settings }) => ({ settings, revision })),
-            );
-      }),
+      Effect.flatMap(decodedProjects),
+      Effect.map(
+        ([project]) =>
+          project ?? { settings: EMPTY_TASK_PROMPT_SETTINGS, allChats: "", revision: 0 },
+      ),
     );
+
+  const listProjects: TaskPromptSettingsStoreShape["listProjects"] = sql`
+    SELECT ${projectColumns} FROM task_project_prompt_settings ORDER BY project_id
+  `.pipe(
+    Effect.mapError(toTaskPersistenceSqlError("list project task prompt settings")),
+    Effect.flatMap(decodedProjects),
+  );
 
   const readState = (
     projectId: InstructionsScope,
-  ): Effect.Effect<ScopedInstructionsState, InstructionsStoreError> =>
+  ): Effect.Effect<InstructionsState, InstructionsStoreError> =>
     projectId === null ? getState : getProject(projectId);
 
   const writeState = (state: TaskPromptSettingsState) =>
@@ -284,7 +301,7 @@ const make = Effect.gen(function* () {
         revision = excluded.revision
     `.pipe(Effect.mapError(toTaskPersistenceSqlError("update task prompt settings")));
 
-  const writeProjectState = (projectId: string, state: TaskPromptSettingsState) =>
+  const writeProjectState = (projectId: string, state: InstructionsState) =>
     sql`
       INSERT INTO task_project_prompt_settings (
         project_id,
@@ -292,6 +309,7 @@ const make = Effect.gen(function* () {
         agent_creation,
         automation_creation,
         task_execution,
+        all_chats,
         revision
       ) VALUES (
         ${projectId},
@@ -299,6 +317,7 @@ const make = Effect.gen(function* () {
         ${state.settings.agentCreation},
         ${state.settings.automationCreation},
         ${state.settings.taskExecution},
+        ${state.allChats},
         ${state.revision}
       )
       ON CONFLICT (project_id) DO UPDATE SET
@@ -306,6 +325,7 @@ const make = Effect.gen(function* () {
         agent_creation = excluded.agent_creation,
         automation_creation = excluded.automation_creation,
         task_execution = excluded.task_execution,
+        all_chats = excluded.all_chats,
         revision = excluded.revision
     `.pipe(Effect.mapError(toTaskPersistenceSqlError("update project task prompt settings")));
 
@@ -393,12 +413,12 @@ const make = Effect.gen(function* () {
 
   /**
    * Applies one field change on top of `state`; writes nothing on a dry run.
-   * `allChats` is written to core settings last, so a failed write rolls back
-   * the recorded change with the transaction.
+   * `allChats` is handed to core last, so a failed write rolls back the
+   * recorded change with the transaction.
    */
   const applyFieldChange = Effect.fn("TaskPromptSettingsStore.applyFieldChange")(function* (input: {
     readonly projectId: InstructionsScope;
-    readonly state: ScopedInstructionsState;
+    readonly state: InstructionsState;
     readonly field: InstructionsField;
     readonly text: string;
     readonly reason: string | null;
@@ -406,7 +426,6 @@ const make = Effect.gen(function* () {
     readonly revertsChangeId: string | null;
     readonly dryRun: boolean;
   }) {
-    yield* globalOnly(input.projectId, input.field);
     const change = yield* newChange({
       projectId: input.projectId,
       revision: input.state.revision + 1,
@@ -417,7 +436,7 @@ const make = Effect.gen(function* () {
       origin: input.origin,
       revertsChangeId: input.revertsChangeId,
     });
-    const state: ScopedInstructionsState =
+    const state: InstructionsState =
       input.field === "allChats"
         ? { ...input.state, allChats: input.text, revision: change.revision }
         : {
@@ -430,7 +449,10 @@ const make = Effect.gen(function* () {
     if (input.projectId === null) yield* writeState(state);
     else yield* writeProjectState(input.projectId, state);
     yield* insertChange(change);
-    if (input.field === "allChats") yield* allChatsInstructions.set(input.text);
+    if (input.field === "allChats")
+      yield* input.projectId === null
+        ? allChatsInstructions.set(input.text)
+        : allChatsInstructions.applyProject(input.projectId, input.text);
     return { state, change };
   });
 
@@ -443,7 +465,6 @@ const make = Effect.gen(function* () {
         // allChats last: its core settings write is the one step outside SQL.
         for (const field of [...TASK_PROMPT_FIELDS, "allChats"] as const) {
           const requested = input[field];
-          if (requested !== undefined) yield* globalOnly(projectId, field);
           if (requested === undefined) continue;
           const text = normalizeText(field, requested);
           const current = textOf(state, field);
@@ -476,7 +497,6 @@ const make = Effect.gen(function* () {
   const updateField: TaskPromptSettingsStoreShape["updateField"] = (input) =>
     transaction(
       Effect.gen(function* () {
-        yield* globalOnly(input.projectId, input.field);
         const state = yield* readState(input.projectId);
         if (state.revision !== input.expectedRevision)
           return {
@@ -527,6 +547,7 @@ const make = Effect.gen(function* () {
     get,
     getState,
     getProject,
+    listProjects,
     update,
     updateField,
     revert,
@@ -535,3 +556,17 @@ const make = Effect.gen(function* () {
 });
 
 export const TaskPromptSettingsStoreLive = Layer.effect(TaskPromptSettingsStore, make);
+
+/** Hands core every project's stored "all chats" addition when the server starts. */
+export const ProjectAllChatsLive = Layer.effectDiscard(
+  Effect.gen(function* () {
+    const store = yield* TaskPromptSettingsStore;
+    const allChats = yield* AllChatsInstructions;
+    for (const project of yield* store.listProjects)
+      yield* allChats.applyProject(project.projectId, project.allChats);
+  }).pipe(
+    Effect.catch((cause) =>
+      Effect.logWarning("Project All chats instructions unavailable", { cause }),
+    ),
+  ),
+);

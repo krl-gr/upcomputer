@@ -1,7 +1,10 @@
 import type { AgentFeedbackMode } from "@t3tools/contracts/settings";
 import type { V2AdditionalContextEntry } from "effect-codex-app-server/schema";
 import { buildRuntimeInstructions } from "@t3tools/provider-core/server/runtimeInstructions";
-import { currentUserInstructionsBlock } from "@t3tools/provider-core/server/userInstructions";
+import {
+  currentProjectInstructionsBlock,
+  currentUserInstructionsBlock,
+} from "@t3tools/provider-core/server/userInstructions";
 
 import {
   T3_CODE_BROWSER_TOOL_INSTRUCTIONS,
@@ -58,6 +61,7 @@ export interface CodexRuntimeInfo {
   readonly model: string;
   readonly modelName?: string | undefined;
   readonly reasoningEffort?: string | undefined;
+  readonly projectId?: string | undefined;
 }
 
 /** Keep this outside collaboration mode; model-catalog mode text overrides client developer_instructions. */
@@ -70,6 +74,7 @@ export function buildCodexAdditionalContext(
   const orchestration = availability.orchestration !== false;
   const toolCallHints = availability.toolCallHints ?? [];
   const userInstructions = currentUserInstructionsBlock();
+  const projectInstructions = currentProjectInstructionsBlock(runtime.projectId);
   // Split values to fit per-entry caps; number keys because Codex emits them in key order.
   return {
     ...(orchestration
@@ -98,6 +103,9 @@ export function buildCodexAdditionalContext(
       : {}),
     ...(userInstructions
       ? { user_instructions: { kind: "application", value: userInstructions } }
+      : {}),
+    ...(projectInstructions
+      ? { user_instructions_project: { kind: "application", value: projectInstructions } }
       : {}),
   };
 }

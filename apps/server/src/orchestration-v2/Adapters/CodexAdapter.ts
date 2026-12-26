@@ -1159,6 +1159,7 @@ export const buildCodexTurnStartParams = Effect.fn("CodexAdapter.buildCodexTurnS
               model: input.modelSelection.model,
               reasoningEffort: effort ?? undefined,
               agentFeedback: input.agentFeedback ?? "off",
+              projectId: input.runtimePolicy.projectId,
             },
             {
               browser: input.browserToolsAvailable ?? true,
