@@ -178,7 +178,8 @@ export const makeCursorAgentSdkProcessRunner = Effect.fn("makeCursorAgentSdkProc
         const wrapped = yield* agentScope.wrap({
           command: launch.command,
           args: launch.args,
-          name: "cursor-sdk",
+          // Names the agent in resource readings, as the tracked process below does.
+          name: "cursor",
           env,
           shared: true,
         });

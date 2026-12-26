@@ -364,7 +364,7 @@ describe("CursorAgentSdkProcessRunner", () => {
           assert.isFalse(session.isAlive?.());
 
           assert.deepEqual(unregisteredPids, registeredPids);
-          assert.deepEqual(stoppedUnits, ["unit-cursor-sdk"]);
+          assert.deepEqual(stoppedUnits, ["unit-cursor"]);
           assert.include(protocolEvents, "agent.open");
           assert.include(protocolEvents, "agent.opened");
           assert.include(protocolEvents, "run.started");

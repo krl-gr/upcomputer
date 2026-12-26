@@ -5,7 +5,7 @@ import * as NodePath from "node:path";
 
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, expect, it } from "@effect/vitest";
-import { AgentScope } from "@t3tools/shared/AgentScope";
+import { AgentScope, trackAgentProcess } from "@t3tools/shared/AgentScope";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -322,6 +322,28 @@ describe("AgentScope service", () => {
         yield* scope.stop(unitOf(codex));
         expect(known().map(({ pid }) => pid)).toEqual([100]);
       }),
+    ),
+  );
+
+  it.effect("keeps the name of an agent that is tracked and then held", () =>
+    withFakeSystemd(({ scope }) =>
+      Effect.gen(function* () {
+        // As the Cursor runner does it.
+        const cursor = yield* scope.wrap({
+          command: "agent",
+          args: [],
+          name: "cursor",
+          shared: true,
+        });
+        yield* trackAgentProcess(scope, yield* Effect.scope, 300, "cursor");
+        yield* scope.hold(unitOf(cursor), 300);
+        expect(scope.processes?.roots.get(300)).toMatchObject({
+          agent: "cursor",
+          threadId: undefined,
+        });
+        yield* scope.stop(unitOf(cursor));
+        expect(scope.processes?.roots.has(300)).toBe(false);
+      }).pipe(Effect.scoped),
     ),
   );
 
