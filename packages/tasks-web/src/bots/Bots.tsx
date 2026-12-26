@@ -62,7 +62,9 @@ import {
   SidebarSectionHeader,
   SidebarSectionHeaderAction,
 } from "../../../../apps/web/src/sidebarProjects/SidebarSectionHeader.tsx";
+import { useBotMessagePreviews } from "../../../../apps/web/src/product/botRowLayout.ts";
 import {
+  SIDEBAR_BOT_FACE_SLOT,
   SIDEBAR_BOT_ROW_FACE_SLOT,
   SIDEBAR_BOT_ROW_HEIGHT,
   SIDEBAR_MENU_SCOPE,
@@ -73,9 +75,11 @@ import {
   SIDEBAR_LIST_ROW,
   SIDEBAR_LIST_ROW_ACTIVE,
   SIDEBAR_LIST_ROW_REST,
+  SidebarListRowEnd,
   sidebarListRowActionClassName,
   sidebarListRowExtraActionClassName,
   sidebarListRowFadingLabelClassName,
+  sidebarListRowTitleClassName,
 } from "../../../../apps/web/src/sidebarThreadRow/sidebarListRow.tsx";
 import { CompactRelativeTime } from "../../../../apps/web/src/sidebarThreadRow/SidebarCompactThreadRow.tsx";
 import { useThreadShell } from "../../../../apps/web/src/state/entities.ts";
@@ -140,8 +144,8 @@ import { BOT_CHATS_STORAGE_KEY, BotChats } from "./rememberedBotChats.ts";
 
 export { BOTS_ORDER_STORAGE_KEY, botOrderKey };
 
-/** A bot's row: its face, then its name and the time over its last message. */
-const BOT_ROW = cn(SIDEBAR_LIST_ROW, SIDEBAR_BOT_ROW_HEIGHT, "gap-3 overflow-visible");
+/** A bot's row with message previews: its face, then its name and the time over its last message. */
+const BOT_TWO_LINE_ROW = cn(SIDEBAR_LIST_ROW, SIDEBAR_BOT_ROW_HEIGHT, "gap-3 overflow-visible");
 const BOT_ROW_TEXT = "flex min-w-0 flex-1 flex-col gap-px";
 const BOT_ROW_NAME = "min-w-0 flex-1 truncate text-sm font-medium text-sidebar-foreground";
 
@@ -246,6 +250,7 @@ export function SidebarBots() {
 function LoadingBotsSection({ rows }: { readonly rows: number }) {
   const gt = useGT();
   const [open] = useLocalStorage(BOTS_OPEN_STORAGE_KEY, true, Schema.Boolean);
+  const [twoLine] = useBotMessagePreviews();
   return (
     <div aria-hidden inert data-bots-loading="">
       <div className={SIDEBAR_SECTION_GAP}>
@@ -273,8 +278,13 @@ function LoadingBotsSection({ rows }: { readonly rows: number }) {
             ) : (
               Array.from({ length: rows }, (_, index) => (
                 <SidebarMenuItem key={index}>
-                  <div className={cn(BOT_ROW, SIDEBAR_LIST_ROW_REST)}>
-                    <span className={SIDEBAR_BOT_ROW_FACE_SLOT} />
+                  <div
+                    className={cn(
+                      twoLine ? BOT_TWO_LINE_ROW : SIDEBAR_LIST_ROW,
+                      SIDEBAR_LIST_ROW_REST,
+                    )}
+                  >
+                    <span className={twoLine ? SIDEBAR_BOT_ROW_FACE_SLOT : SIDEBAR_BOT_FACE_SLOT} />
                   </div>
                 </SidebarMenuItem>
               ))
@@ -300,6 +310,7 @@ function UnavailableComputerBots({ environmentId }: { readonly environmentId: En
   useTasksWebAccessRevision();
   const name = useComputerName(environmentId);
   const [order] = useBotOrder();
+  const [twoLine] = useBotMessagePreviews();
   const unsupported =
     connected && (readBotsUnsupported(environmentId) || access.availability === "unavailable");
   if (connected && !unsupported) return null;
@@ -324,8 +335,15 @@ function UnavailableComputerBots({ environmentId }: { readonly environmentId: En
             <SidebarMenu>
               {lastBots.map((bot) => (
                 <SidebarMenuItem key={bot.agent.id}>
-                  <div data-sidebar-list-row="" className={BOT_ROW}>
-                    <span className={SIDEBAR_BOT_ROW_FACE_SLOT}>
+                  <div
+                    {...(twoLine
+                      ? { "data-sidebar-list-row": "", "data-bot-two-line": "" }
+                      : undefined)}
+                    className={
+                      twoLine ? BOT_TWO_LINE_ROW : cn(SIDEBAR_LIST_ROW, "text-sidebar-foreground")
+                    }
+                  >
+                    <span className={twoLine ? SIDEBAR_BOT_ROW_FACE_SLOT : SIDEBAR_BOT_FACE_SLOT}>
                       <BotAvatar
                         id={bot.agent.id}
                         appearance={bot.appearance}
@@ -333,10 +351,14 @@ function UnavailableComputerBots({ environmentId }: { readonly environmentId: En
                         size={20}
                       />
                     </span>
-                    <span className={BOT_ROW_TEXT}>
-                      <span className={BOT_ROW_NAME}>{bot.agent.name}</span>
-                      <BotLastMessageLine bot={bot} />
-                    </span>
+                    {twoLine ? (
+                      <span className={BOT_ROW_TEXT}>
+                        <span className={BOT_ROW_NAME}>{bot.agent.name}</span>
+                        <BotLastMessageLine bot={bot} active={false} />
+                      </span>
+                    ) : (
+                      <span className={sidebarListRowTitleClassName(false)}>{bot.agent.name}</span>
+                    )}
                   </div>
                 </SidebarMenuItem>
               ))}
@@ -508,8 +530,12 @@ function SortableBotItem(props: {
   );
 }
 
+/** The message and time of a two-line row. The selected row's fill takes contrast from the usual grey. */
+const botRowMetaClassName = (active: boolean) =>
+  active ? "text-sidebar-foreground/70" : "text-secondary-label";
+
 /** The last message in one line; nothing where the bot's computer does not send it. */
-function BotLastMessageLine({ bot }: { readonly bot: Bot }) {
+function BotLastMessageLine({ bot, active }: { readonly bot: Bot; readonly active: boolean }) {
   const gt = useGT();
   const { lastMessage } = bot;
   if (lastMessage === undefined) return null;
@@ -519,7 +545,7 @@ function BotLastMessageLine({ bot }: { readonly bot: Bot }) {
       : botPreviewText(lastMessage.text) ||
         gt({ context: "a message that is only files or images" })`Attachment`;
   return (
-    <span className="truncate text-xs text-secondary-label" data-bot-last-message="">
+    <span className={cn("truncate text-xs", botRowMetaClassName(active))} data-bot-last-message="">
       {lastMessage?.role === "user"
         ? gt({ context: "the last message of a chat, written by the reader" })`You: ${{ message }}`
         : message}
@@ -535,10 +561,9 @@ function BotRowTime(props: { readonly environmentId: EnvironmentId; readonly bot
 }
 
 /**
- * A bot's two-line sidebar row: its face with the run counts at its top right, then its name
- * and the time over the last message. The face shows its state, which the name's tooltip says.
- * Hover swaps the time for tasks and settings buttons. Double-click renames it. Right-click
- * offers tasks, settings and Archive, which the compact sidebar has no buttons for.
+ * A bot's sidebar row from the compact thread row's parts. A chat with tasks but no run counts
+ * offers its tasks menu from an icon next to settings. Right-click offers tasks, settings and
+ * Archive, which the compact sidebar has no buttons for.
  */
 export function BotRow({
   environmentId,
@@ -560,6 +585,7 @@ export function BotRow({
   const status = useBotStatus(environmentId, bot);
   const detail = m(status.detail);
   const dragging = useContext(BotDragging);
+  const [twoLine] = useBotMessagePreviews();
   const compact = useSidebarCompact();
   const canRename = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope) && !compact;
   const updateThreadMetadata = useOrchestrationCommand(threadEnvironment.updateMetadata, {
@@ -604,6 +630,61 @@ export function BotRow({
   };
   const isRowEvent = (event: ReactMouseEvent | ReactKeyboardEvent) =>
     (event.target as Element).closest("button, input") === null;
+  const nameClassName = twoLine ? BOT_ROW_NAME : sidebarListRowTitleClassName(active);
+  const name =
+    renaming !== null ? (
+      <input
+        autoFocus
+        value={renaming}
+        aria-label={gt`Bot name`}
+        onChange={(event) => setRenaming(event.target.value)}
+        onFocus={(event) => event.currentTarget.select()}
+        onKeyDown={(event) => {
+          event.stopPropagation();
+          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+          if (event.key === "Enter") {
+            event.preventDefault();
+            commitRename(renaming);
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            renameDone.current = true;
+            setRenaming(null);
+          }
+        }}
+        onBlur={() => {
+          if (!renameDone.current) commitRename(renaming);
+        }}
+        className="min-w-0 flex-1 rounded-sm border border-input bg-card px-1 text-sm text-card-foreground outline-none focus:border-foreground"
+      />
+    ) : detail ? (
+      <Tooltip disabled={dragging}>
+        <TooltipTrigger render={<span className={nameClassName} />}>
+          {bot.agent.name}
+        </TooltipTrigger>
+        <TooltipPopup side="top">{detail}</TooltipPopup>
+      </Tooltip>
+    ) : (
+      <span className={nameClassName}>{bot.agent.name}</span>
+    );
+  const tasksButton = (
+    <TaskThreadTasksButton
+      environmentId={environmentId}
+      threadId={bot.threadId}
+      label={gt`Tasks for ${{ name: bot.agent.name }}`}
+      className={sidebarListRowExtraActionClassName(tasksMenuOpen)}
+      onOpenChange={setTasksMenuOpen}
+    />
+  );
+  const settingsButton = (
+    <button
+      type="button"
+      aria-label={gt`Settings for ${{ name: bot.agent.name }}`}
+      className={sidebarListRowActionClassName(tasksMenuOpen)}
+      onClick={onSettings}
+    >
+      <SettingsIcon />
+    </button>
+  );
   return (
     <>
       <SidebarRowContextMenu disabled={renaming !== null}>
@@ -618,8 +699,9 @@ export function BotRow({
                 tabIndex={0}
                 aria-current={active ? "page" : undefined}
                 data-sidebar-list-row=""
+                data-bot-two-line={twoLine ? "" : undefined}
                 className={cn(
-                  BOT_ROW,
+                  twoLine ? BOT_TWO_LINE_ROW : SIDEBAR_LIST_ROW,
                   active ? SIDEBAR_LIST_ROW_ACTIVE : SIDEBAR_LIST_ROW_REST,
                   // Lifted under the pointer, as a dragged thread row is.
                   "group-data-[dragging]/menu-item:bg-sidebar group-data-[dragging]/menu-item:bg-linear-to-b group-data-[dragging]/menu-item:from-sidebar-row-active group-data-[dragging]/menu-item:to-sidebar-row-active group-data-[dragging]/menu-item:opacity-100 group-data-[dragging]/menu-item:shadow-lg",
@@ -641,7 +723,8 @@ export function BotRow({
                   onOpen();
                 }}
               >
-                <span className={SIDEBAR_BOT_ROW_FACE_SLOT}>
+                {/* Switching styles moves nothing: each layout's slot keeps its size. */}
+                <span className={twoLine ? SIDEBAR_BOT_ROW_FACE_SLOT : SIDEBAR_BOT_FACE_SLOT}>
                   <BotAvatar
                     id={bot.agent.id}
                     appearance={bot.appearance}
@@ -649,81 +732,49 @@ export function BotRow({
                     size={20}
                   />
                 </span>
-                <span className={BOT_ROW_TEXT}>
-                  <span className="flex h-5 items-center gap-2">
-                    {renaming !== null ? (
-                      <input
-                        autoFocus
-                        value={renaming}
-                        aria-label={gt`Bot name`}
-                        onChange={(event) => setRenaming(event.target.value)}
-                        onFocus={(event) => event.currentTarget.select()}
-                        onKeyDown={(event) => {
-                          event.stopPropagation();
-                          if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-                          if (event.key === "Enter") {
-                            event.preventDefault();
-                            commitRename(renaming);
-                          } else if (event.key === "Escape") {
-                            event.preventDefault();
-                            renameDone.current = true;
-                            setRenaming(null);
-                          }
-                        }}
-                        onBlur={() => {
-                          if (!renameDone.current) commitRename(renaming);
-                        }}
-                        className="min-w-0 flex-1 rounded-sm border border-input bg-card px-1 text-sm text-card-foreground outline-none focus:border-foreground"
-                      />
-                    ) : detail ? (
-                      <Tooltip disabled={dragging}>
-                        <TooltipTrigger render={<span className={BOT_ROW_NAME} />}>
-                          {bot.agent.name}
-                        </TooltipTrigger>
-                        <TooltipPopup side="top">{detail}</TooltipPopup>
-                      </Tooltip>
-                    ) : (
-                      <span className={BOT_ROW_NAME}>{bot.agent.name}</span>
-                    )}
-                    <span className="relative flex h-5 min-w-5 shrink-0 items-center justify-end gap-1">
-                      {bot.chatHasTasks ? (
-                        <TaskThreadTasksButton
-                          environmentId={environmentId}
-                          threadId={bot.threadId}
-                          label={gt`Tasks for ${{ name: bot.agent.name }}`}
-                          className={sidebarListRowExtraActionClassName(tasksMenuOpen)}
-                          onOpenChange={setTasksMenuOpen}
-                        />
-                      ) : null}
-                      <span
-                        className={cn(
-                          "min-w-5 text-end text-xs tabular-nums text-secondary-label",
-                          sidebarListRowFadingLabelClassName(tasksMenuOpen),
-                        )}
-                      >
-                        <BotRowTime environmentId={environmentId} bot={bot} />
+                {twoLine ? (
+                  <span className={BOT_ROW_TEXT}>
+                    <span className="flex h-5 items-center gap-2">
+                      {name}
+                      <span className="relative flex h-5 min-w-5 shrink-0 items-center justify-end gap-1">
+                        {bot.chatHasTasks ? tasksButton : null}
+                        <span
+                          className={cn(
+                            "min-w-5 text-end text-xs tabular-nums",
+                            botRowMetaClassName(active),
+                            sidebarListRowFadingLabelClassName(tasksMenuOpen),
+                          )}
+                        >
+                          <BotRowTime environmentId={environmentId} bot={bot} />
+                        </span>
+                        {settingsButton}
                       </span>
-                      <button
-                        type="button"
-                        aria-label={gt`Settings for ${{ name: bot.agent.name }}`}
-                        className={sidebarListRowActionClassName(tasksMenuOpen)}
-                        onClick={onSettings}
-                      >
-                        <SettingsIcon />
-                      </button>
+                    </span>
+                    <span className="flex h-4 items-center justify-end gap-2 text-xs font-medium empty:hidden">
+                      {bot.lastMessage === undefined ? null : (
+                        <span className="flex min-w-0 flex-1 flex-col font-normal">
+                          <BotLastMessageLine bot={bot} active={active} />
+                        </span>
+                      )}
+                      <TaskThreadRunCounts
+                        environmentId={environmentId}
+                        threadId={bot.threadId}
+                        fallback={null}
+                      />
                     </span>
                   </span>
-                  <span className="flex h-4 items-center gap-2 text-xs font-medium">
-                    <span className="flex min-w-0 flex-1 flex-col font-normal">
-                      <BotLastMessageLine bot={bot} />
-                    </span>
-                    <TaskThreadRunCounts
-                      environmentId={environmentId}
-                      threadId={bot.threadId}
-                      fallback={null}
-                    />
-                  </span>
-                </span>
+                ) : (
+                  <>
+                    {name}
+                    <SidebarListRowEnd pinned={tasksMenuOpen} action={settingsButton}>
+                      <TaskThreadRunCounts
+                        environmentId={environmentId}
+                        threadId={bot.threadId}
+                        fallback={bot.chatHasTasks ? tasksButton : null}
+                      />
+                    </SidebarListRowEnd>
+                  </>
+                )}
               </div>
             }
           />

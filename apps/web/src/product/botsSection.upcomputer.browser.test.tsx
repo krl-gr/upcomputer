@@ -9,6 +9,8 @@ import { page, userEvent } from "vite-plus/test/browser";
 import { SIDEBAR_COMPACT_WIDTH } from "../adaptiveSidebar/sidebarWidthMode";
 import { useCloseMobileSidebarOnNavigate } from "../components/sidebar/closeMobileSidebarOnNavigate.upcomputer";
 import { Sidebar as SidebarSheet, SidebarProvider, useSidebar } from "../components/ui/sidebar";
+import { BotMessagePreviewsRow } from "./BotMessagePreviewsRow";
+import { BOT_MESSAGE_PREVIEWS_KEY } from "./botRowLayout";
 import { ProductSidebarNavigation } from "./ProductSlots";
 import { bot } from "../uiStates/sidebarRowFixtures";
 import { render } from "../../test/render";
@@ -41,7 +43,11 @@ const BOTS = [
   bot("bot-writer", "Writer"),
 ];
 
-function Sidebar(props: { readonly environmentId: EnvironmentId; readonly compact: boolean }) {
+function Sidebar(props: {
+  readonly environmentId: EnvironmentId;
+  readonly compact: boolean;
+  readonly bots?: typeof BOTS;
+}) {
   return (
     <SidebarProvider data-sidebar-compact={props.compact ? "true" : "false"}>
       <div
@@ -50,7 +56,9 @@ function Sidebar(props: { readonly environmentId: EnvironmentId; readonly compac
         style={props.compact ? { width: SIDEBAR_COMPACT_WIDTH } : undefined}
       >
         <div data-sidebar="sidebar" className="bg-sidebar">
-          <BotsSection lists={[{ environmentId: props.environmentId, bots: BOTS, loaded: true }]} />
+          <BotsSection
+            lists={[{ environmentId: props.environmentId, bots: props.bots ?? BOTS, loaded: true }]}
+          />
         </div>
       </div>
     </SidebarProvider>
@@ -91,6 +99,54 @@ describe("Bots section order", () => {
       expect(names()).toEqual(["Builder", "Writer", "Scout"]);
     },
   );
+});
+
+describe("Bot message previews", () => {
+  it("bot rows take a second line only while the Appearance switch is on", async () => {
+    localStorage.removeItem(BOT_MESSAGE_PREVIEWS_KEY);
+    using _previews = {
+      [Symbol.dispose]: () => localStorage.removeItem(BOT_MESSAGE_PREVIEWS_KEY),
+    };
+    const at = "2026-01-01T09:00:00.000Z";
+    const bots = [
+      {
+        ...bot("bot-scout", "Scout"),
+        lastMessage: { role: "assistant" as const, text: "The **build** is green.", at },
+      },
+      {
+        ...bot("bot-builder", "Builder"),
+        lastMessage: { role: "user" as const, text: "Ship it", at },
+      },
+      { ...bot("bot-writer", "Writer"), lastMessage: { role: "user" as const, text: "", at } },
+      { ...bot("bot-new", "Newbie"), lastMessage: null },
+    ];
+    await using screen = await render(
+      <>
+        <BotMessagePreviewsRow />
+        <Sidebar
+          environmentId={EnvironmentId.make("environment-previews")}
+          compact={false}
+          bots={bots}
+        />
+      </>,
+    );
+    const messages = () =>
+      rows().map((row) => row.querySelector("[data-bot-last-message]")?.textContent);
+    const heights = () => rows().map((row) => row.offsetHeight);
+    const oneLine = heights();
+    expect(names()).toEqual(["Scout", "Builder", "Writer", "Newbie"]);
+
+    const previews = screen.getByRole("switch", { name: "Bot message previews" });
+    await userEvent.click(previews);
+    await expect
+      .poll(messages)
+      .toEqual(["The build is green.", "You: Ship it", "You: Attachment", "No messages yet"]);
+    expect(Math.min(...heights())).toBeGreaterThan(Math.max(...oneLine));
+
+    await userEvent.click(previews);
+    await expect.poll(names).toEqual(["Scout", "Builder", "Writer", "Newbie"]);
+    expect(heights()).toEqual(oneLine);
+  });
 });
 
 function PhoneSidebar(props: { readonly environmentId: EnvironmentId }) {

@@ -41,13 +41,13 @@ export const SIDEBAR_SECTION_CHEVRON_SIZE = "size-3.5";
 export const SIDEBAR_BOT_FACE_SLOT =
   "flex size-(--sidebar-icon-size) shrink-0 items-center justify-center [&>svg.cbc]:size-[calc(var(--sidebar-icon-size)*1.5)]";
 
-/** A bot's two-line row: its name over its last message. */
+/** A bot's row with message previews on: its name over its last message. */
 export const SIDEBAR_BOT_ROW_HEIGHT = "h-14";
 
 /**
  * The face in a two-line bot row. The character overflows the slot, since its drawing leaves
  * room around the body for signs, and a tall hat rises a little above it. `adaptiveSidebar.css`
- * zooms this slot for the compact column, and `TaskThreadRunPill` sits at its top right.
+ * zooms this slot for the compact column.
  */
 export const SIDEBAR_BOT_ROW_FACE_SLOT =
   "flex size-10 shrink-0 items-center justify-center [&>svg.cbc]:size-[54px] [&>svg.cbc]:overflow-visible! [&>svg.cbc]:[clip-path:inset(-6px_0_0)]";

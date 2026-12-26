@@ -31,9 +31,21 @@
   display: none;
 }
 
-/* Glyphs and project tiles keep their standard size; bot faces grow from about 40px to 50px. */
+/* Glyphs and project tiles keep their standard size; bot faces about 50px (drawn at 20px in a 16px slot). */
 [data-sidebar-compact="true"] [data-app-sidebar] [data-sidebar-list-row] > :first-child {
+  zoom: 2.53;
+}
+/* A two-line bot row already draws its face at about 40px. */
+[data-sidebar-compact="true"]
+  [data-app-sidebar]
+  [data-sidebar-list-row][data-bot-two-line]
+  > :first-child {
   zoom: 1.265;
+}
+/* A tall hat rises a little above the face's box; what else overflows it stays cut. */
+[data-sidebar-compact="true"] [data-app-sidebar] [data-sidebar-list-row] > :first-child > svg.cbc {
+  overflow: visible;
+  clip-path: inset(-11% 0 0);
 }
 /* A bot's target is as wide as the traffic lights (60px), its face about 50px. */
 [data-sidebar-compact="true"] [data-app-sidebar] [data-sidebar-list-row] {

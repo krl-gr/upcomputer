@@ -424,6 +424,12 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: ["sidebar threads compact detailed rows cards density"],
   },
   {
+    id: "bot-message-previews",
+    title: msg("Bot message previews"),
+    to: "/settings/appearance",
+    searchTerms: [msg("sidebar bots rows two lines last message preview messenger")],
+  },
+  {
     id: "sidebar-planner",
     title: msg("Planner in the sidebar"),
     to: "/settings/appearance",
