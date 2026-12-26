@@ -242,6 +242,38 @@ describe("readinessErrorCategory", () => {
     assert.equal(category(openFailure("cursor", new Error("boom"))), "unknown");
   });
 
+  it("tells a refused model, a missing sign-in and broken settings apart from bad parameters", () => {
+    const rejected = EffectAcpErrors.AcpRequestError.invalidParams("Unknown model ID: secret");
+    // What agy printing a Google link becomes: only the adapter's flag says it is a sign-in.
+    const browserSignIn = new EffectAcpErrors.AcpTransportError({ detail: "x", cause: undefined });
+    assert.equal(category(openFailure("antigravity", rejected)), "config_invalid");
+    assert.equal(
+      category(openFailure("antigravity", { _tag: "AcpModelSelectionError", cause: rejected })),
+      "model_unavailable",
+    );
+    assert.equal(category(openFailure("antigravity", browserSignIn)), "unknown");
+    assert.equal(
+      category(
+        new ProviderAdapter.ProviderAdapterOpenSessionError({
+          driver: ProviderDriverKind.make("antigravity"),
+          providerSessionId: sessionId,
+          requiresSignIn: true,
+          cause: browserSignIn,
+        }),
+      ),
+      "not_authenticated",
+    );
+    assert.equal(
+      category(
+        openFailure(
+          "antigravity",
+          new EffectAcpErrors.AcpTransportError({ detail: "x", cause: setupFailure("configure") }),
+        ),
+      ),
+      "config_invalid",
+    );
+  });
+
   it("never classifies by error text", () => {
     assert.equal(
       category(openFailure("codex", "spawn codex ENOENT: not found on PATH")),

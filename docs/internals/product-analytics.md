@@ -351,6 +351,11 @@ the outermost decisive error. A new failure that only its message tells apart ne
 structured field, as `OpenCodeRuntimeError.reason` has. Claude and Cursor open sessions
 lazily, so their missing CLI or sign-in failures show up at the first turn instead.
 
+`config_invalid` means settings that cannot work, or a request whose parameters the agent
+refused. Builds up to 0.0.44 also sent it for a chosen model the agent or the account does not
+offer, which is `model_unavailable` now, and sent `unknown` for an Antigravity that asked for a
+Google sign-in, which is `not_authenticated` now.
+
 `provider.mcp.attach` is sent when a session's MCP status changes: `server: "t3"` for
 our own server, with `outcome` `attached`, `failed`, `timeout` or `disconnected` and a
 bounded `reason`, and `server: "user"` when the user's own servers start failing, fail

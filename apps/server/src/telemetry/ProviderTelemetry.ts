@@ -46,6 +46,8 @@ export type ReadinessErrorCategory =
   | "version_unsupported"
   | "spawn_failed"
   | "config_invalid"
+  /** The agent, or the list it gave for this account, refused the chosen model. */
+  | "model_unavailable"
   /** The agent's app is there but could not be read, prepared or downloaded. */
   | "install_broken"
   /** The agent program started and answered with an error of its own. */
@@ -116,6 +118,10 @@ function httpStatusCategory(status: number | undefined): Classified {
 function classifyError(error: unknown): Classified {
   if (!Predicate.isObject(error)) return undefined;
   if (Cause.isTimeoutError(error)) return "timeout";
+  // The adapter recognised its agent's own way of asking for a sign-in.
+  if (Predicate.hasProperty(error, "requiresSignIn") && error.requiresSignIn === true) {
+    return "not_authenticated";
+  }
   switch (tagOf(error)) {
     case "ProviderCommandNotFoundError":
       return "cli_missing";
@@ -132,9 +138,15 @@ function classifyError(error: unknown): Classified {
           return "not_authenticated";
         case "runtime":
           return "spawn_failed";
+        case "configure":
+          return "config_invalid";
         default:
           return undefined;
       }
+    // Wraps the agent's -32602, which alone would read as "config_invalid".
+    case "AcpModelSelectionError":
+    case "CursorModelUnavailableError":
+      return "model_unavailable";
     case "AcpRequestError":
       return jsonRpcCategory(numberField(error, "code"), true);
     case "CodexAppServerRequestError":

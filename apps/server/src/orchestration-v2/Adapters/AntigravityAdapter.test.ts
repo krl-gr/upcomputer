@@ -66,6 +66,7 @@ import * as SqlitePersistence from "../../persistence/Sqlite.ts";
 import { normalizeAntigravitySessionUpdate } from "../../provider/acp/AntigravityProtocol.ts";
 import { ANTIGRAVITY_SIGN_IN_REQUIRED_MESSAGE } from "../../provider/antigravityAuthSupport.ts";
 import * as ProviderInstanceRegistry from "../../provider/ProviderInstanceRegistry.ts";
+import * as ProviderTelemetry from "../../telemetry/ProviderTelemetry.ts";
 import * as GitVcsDriver from "../../vcs/GitVcsDriver.ts";
 import * as EventSink from "../EventSink.ts";
 import * as EventStore from "../EventStore.ts";
@@ -1135,6 +1136,25 @@ describe("AntigravityAdapter session open", () => {
         error._tag === "ProviderAdapterOpenSessionError" && error.requiresSignIn,
         requiresSignIn,
       );
+    }).pipe(Effect.provide(layerSession)),
+  );
+
+  it.effect("reports a model the agent refuses at session start as unavailable", () =>
+    Effect.gen(function* () {
+      const error = yield* openAgyHarness({
+        modelSelection: {
+          instanceId: ProviderInstanceId.make("antigravity-test"),
+          model: "gemini-removed",
+        },
+        runtime: {
+          onSetConfigOption: () =>
+            Effect.fail(
+              EffectAcpErrors.AcpRequestError.invalidParams("Unknown model ID: gemini-removed"),
+            ),
+        },
+      }).pipe(Effect.flip);
+
+      assert.equal(ProviderTelemetry.readinessErrorCategory(error), "model_unavailable");
     }).pipe(Effect.provide(layerSession)),
   );
 });
