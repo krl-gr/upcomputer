@@ -1,3 +1,4 @@
+import { useAtomValue } from "@effect/atom-react";
 import { useEnvironmentSymbol } from "../../state/environmentSymbol";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { ChatGptUsageSummary } from "./ChatGptUsageSummary";
@@ -61,10 +62,12 @@ import { useFormattingLocale } from "../../i18n/formattingLocale";
 import type { MessageResolver } from "../../i18n/messages";
 import { SettingsScreen } from "../settings/components/SettingsScreen";
 import { NativeWorkspaceTabActivityContext } from "../../native/v5-workspace-context";
+import { environmentPresentations } from "../../state/presentation";
 import { useUsage, type EnvironmentUsageStatus } from "../../state/usage";
 import { SettingsSection } from "../settings/components/SettingsSection";
 import { usageAxisDayLabel, usageAxisHourLabel } from "./usageAxisLabels";
 import type { UsageAccessPrompt } from "@t3tools/client-runtime/state/usage-access";
+import { limitsAccessPrompts } from "./limitsAccess";
 import { UsageAccessCard } from "./UsageAccessCard";
 import { UsageDailyChart } from "./UsageDailyChart";
 import { toggleUsageEnvironment } from "./usageEnvironmentSelection";
@@ -195,6 +198,10 @@ function UsageScreen(props: {
       environmentId: environment.environmentId,
       environmentLabel: environment.label,
     })),
+  );
+  const limitsPrompts = limitsAccessPrompts(
+    accessPrompts,
+    useAtomValue(environmentPresentations.providersByEnvironmentAtom),
   );
 
   const days = enumerateDays(window.sinceDay, window.untilDay);
@@ -362,7 +369,7 @@ function UsageScreen(props: {
               entering={FadeIn.duration(160).reduceMotion(ReduceMotion.System)}
               className="gap-4"
             >
-              {accessPrompts.length > 0 ? (
+              {accessPrompts.length > 0 && !showingLimits ? (
                 <UsageAccessCard prompts={accessPrompts} />
               ) : environments.length === 0 ? (
                 <EmptyState
@@ -371,12 +378,15 @@ function UsageScreen(props: {
                   detail={gt`Add an environment in Settings to see its usage and limits.`}
                 />
               ) : showingLimits ? (
-                <UsageLimitsSection
-                  now={limits.now}
-                  failedLabels={limits.failedLabels}
-                  selectedEnvironmentIds={selectedEnvironmentIds}
-                  wide={wide}
-                />
+                <>
+                  <UsageLimitsSection
+                    now={limits.now}
+                    failedLabels={limits.failedLabels}
+                    selectedEnvironmentIds={selectedEnvironmentIds}
+                    wide={wide}
+                  />
+                  {limitsPrompts.length > 0 ? <UsageAccessCard prompts={limitsPrompts} /> : null}
+                </>
               ) : (
                 <>
                   {wide ? null : (
