@@ -10,9 +10,9 @@ import WorkerCards from "./WorkerCards.astro";
 
 <Topic question="What is a worker?">
   <Answer>
-    <p>A worker does one kind of task for you, in the background. Its model and its instructions are already set, so all it needs is the task.</p>
-    <p>In a thread, you start from zero every time: pick a model, explain how you like things done, then describe the task. That’s fine once. But when you keep asking for the same kind of thing, like a prototype, a code change or an article, you keep explaining the same preferences. A worker has them written down.</p>
-    <p>You don’t have to set up workers yourself. Tell a bot what you need, and it suggests a worker, or creates a new one if none fits.</p>
+    <p>When you work with threads in a regular app, you do the following: create a thread, pick the model and its effort, give the instructions and the task.</p>
+    <p>When you do many repeating tasks, for example create a design prototype, develop a feature or write an article, you usually have preferences for each type of task: how you want to see the output and what to pay attention to. So that you don’t have to repeat the ritual every time, Up.computer has workers. A worker is a set of settings: the model and the instructions.</p>
+    <p>Workers are made to do tasks, that’s why they’re called that. You can configure them by hand, there’s a separate menu for that, but you don’t have to. You just tell a bot what needs to be done, and it suggests which workers to use for the task, and creates a new one if none fits.</p>
     <WorkerCards />
   </Answer>
 
@@ -28,7 +28,7 @@ import WorkerCards from "./WorkerCards.astro";
 
   <h2 class="bc-q">How do I give a worker a task?</h2>
   <Answer>
-    <p>Ask a bot for what you need. It writes the task and suggests a worker. Say yes, and the worker starts. If you tell the bot to remember your choice, it won’t ask next time.</p>
+    <p>Ask a bot for what you need. It writes the task and suggests a worker. Say yes, and the worker starts. Over time, the bot learns on its own which worker to call, and stops asking.</p>
     <Handoff />
     <p>While the worker is busy, you can keep talking to the bot. It lets you know when the result is ready.</p>
   </Answer>

@@ -2,7 +2,8 @@
 /**
  * The first screen: a plain blue ball grows out of the page's top left corner. Once it is there, two
  * dots appear on it and stretch into eyes. They look to the right, and the first words come in where
- * they look. A blink ends it. With reduced motion it is all there at once.
+ * they look. A blink ends it, and only then the chat below starts: the first question, then its
+ * answer. With reduced motion it is all there at once.
  */
 import { botColors } from "../../../data/botCatalog";
 
@@ -172,6 +173,24 @@ const { fill } = botColors.find(({ id }) => id === "blue")!;
 </style>
 
 <style is:global>
+  /* The first screen has the page to itself until the blink is over, at 2.99s. */
+  @media (prefers-reduced-motion: no-preference) {
+    .bot-hero ~ .bc-talk > .bc-q:first-child {
+      animation: bot-hero-next 0.45s 3.05s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    }
+
+    .bot-hero ~ .bc-talk > .bc-q:first-child + .bc-a {
+      animation: bot-hero-next 0.45s 3.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    }
+  }
+
+  @keyframes bot-hero-next {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
   @media (scripting: enabled) {
     .home:has(.bot-hero:not(.is-past)) .home-nav::before,
     .home:has(.bot-hero:not(.is-past)) .home-nav::after {

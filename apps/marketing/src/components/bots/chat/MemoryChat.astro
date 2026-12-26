@@ -17,7 +17,7 @@ import Topic from "./Topic.astro";
 
   <h2 class="bc-q">How does a fact get on the list?</h2>
   <Answer>
-    <p>In two ways. The bot saves a fact by itself when it learns something that will be useful later. Or you start a message with “Remember:”, including the colon.</p>
+    <p>In two ways. The bot saves a fact by itself when it learns something that will be useful later. Or you just tell it what to remember, in plain language. Any wording works.</p>
     <Remember />
     <p>Either way, the chat shows you what was saved.</p>
   </Answer>
@@ -30,14 +30,14 @@ import Topic from "./Topic.astro";
 
   <h2 class="bc-q">Does a bot keep all 200 facts in mind?</h2>
   <Answer>
-    <p>Not if the list is very long. The bot gets as many facts as fit into about 12,000 characters, roughly four pages of text. Facts you wrote come first, then the newest ones. The rest are dimmed in the list, and the bot can still look them up.</p>
+    <p>Not if the list is very long. The bot gets as many facts as fit into about 12,000 characters, roughly four pages of text. Facts you edited come first, then the newest ones. The rest are dimmed in the list, and the bot can still look them up.</p>
   </Answer>
 
   <h2 class="bc-q">Can I see the list and change it?</h2>
   <Answer>
     <p>Yes. Open the bot’s settings and scroll down to Memory. Click a fact to edit it, or delete it.</p>
     <FactEdit />
-    <p>The bot can delete facts it saved itself. Facts you wrote or edited are yours: the bot can’t change or delete them.</p>
+    <p>The bot can change or delete the facts it saved. Once you edit a fact, it’s yours: the bot can’t touch it anymore.</p>
   </Answer>
 
   <h2 class="bc-q">What if I change the model or remove the bot?</h2>
