@@ -51,7 +51,7 @@ import { ThreadTerminalRouteScreen } from "../terminal/ThreadTerminalRouteScreen
 import { ThreadMergeBackContext } from "../threads/ThreadGitControls";
 import { ThreadPullRequestsSheet } from "../threads/ThreadPullRequestsSheet";
 import { LimitsPanelView } from "../usage/LimitsPanelView";
-import { saveTabs } from "./savedSidePanelTabs";
+import { readSavedTabs, saveTabs } from "./savedSidePanelTabs";
 import { createSidePanelBarStore, SidePanelBarSlot, SidePanelHeaderRow } from "./sidePanelBar";
 import { sidePanelNavigation } from "./sidePanelNavigation";
 import { isSidePanelTabDeleted } from "./sidePanelTabDeleted";
@@ -158,7 +158,6 @@ export function ThreadSidePanel(props: {
 
   const [barStore] = useState(createSidePanelBarStore);
   const current = panel.tabs.find((tab) => tab.id === panel.active) ?? null;
-  const currentEntry = current && isSurfaceTabId(current.id) ? entryOf(current.id) : undefined;
 
   const renderTab = (tab: SidePanelTab) => {
     const taskOpener = tab.id === "tasks" ? tab.id : undefined;
@@ -277,6 +276,18 @@ export function ThreadSidePanel(props: {
     );
   };
 
+  const titleOf = (tab: SidePanelTab) => {
+    if (tab.task) return tab.task.title ?? gt`Task`;
+    if (tab.artifact) return tab.artifact.title ?? gt`Artifact`;
+    return (isSurfaceTabId(tab.id) ? entryOf(tab.id)?.label : undefined) ?? tab.id;
+  };
+  // A task's or an artifact's own tab has its list's icon.
+  const listEntryOf = (tab: SidePanelTab) => {
+    if (tab.task) return entryOf("tasks");
+    if (tab.artifact) return entryOf("artifacts");
+    return isSurfaceTabId(tab.id) ? entryOf(tab.id) : undefined;
+  };
+
   const openActions: MenuAction[] = entries.map((entry) => ({
     id: `open:${entry.surface}`,
     title: entry.label,
@@ -291,15 +302,12 @@ export function ThreadSidePanel(props: {
             id: "views",
             title: "",
             displayInline: true,
-            subactions: panel.tabs.map((tab) => {
-              const entry = isSurfaceTabId(tab.id) ? entryOf(tab.id) : undefined;
-              return {
-                id: `show:${tab.id}`,
-                title: entry?.label ?? tab.id,
-                image: entry?.symbol,
-                state: tab.id === current?.id ? ("on" as const) : ("off" as const),
-              };
-            }),
+            subactions: panel.tabs.map((tab) => ({
+              id: `show:${tab.id}`,
+              title: titleOf(tab),
+              image: listEntryOf(tab)?.symbol,
+              state: tab.id === current?.id ? ("on" as const) : ("off" as const),
+            })),
           },
           {
             id: "manage",
@@ -316,13 +324,12 @@ export function ThreadSidePanel(props: {
       if (current) closeTab(current.id);
       return;
     }
-    const [kind, surface] = id.split(":") as [string, SurfaceEntry["surface"] | undefined];
-    if (surface === undefined) return;
-    if (kind === "open") open(surface);
-    else if (kind === "show" && surface !== "pullRequest")
-      update((state) => showSidePanelTab(state, surface));
+    // A task's or an artifact's tab id has colons of its own.
+    const [kind, target] = [id.slice(0, id.indexOf(":")), id.slice(id.indexOf(":") + 1)];
+    if (kind === "open") open(target as SurfaceEntry["surface"]);
+    else if (kind === "show") update((state) => showSidePanelTab(state, target as SidePanelTabId));
   };
-  const selectTitle = currentEntry?.label ?? current?.id ?? gt`Open view`;
+  const selectTitle = current ? titleOf(current) : gt`Open view`;
 
   const panes = (
     <InspectorPanes
@@ -356,7 +363,7 @@ export function ThreadSidePanel(props: {
       if (tab.task)
         return {
           id: tab.id,
-          title: tab.task.title ?? gt`Task`,
+          title: titleOf(tab),
           icon: "square-check",
           titled: true,
           // Without its title there is nothing to quote yet.
@@ -373,7 +380,7 @@ export function ThreadSidePanel(props: {
       if (tab.artifact)
         return {
           id: tab.id,
-          title: tab.artifact.title ?? gt`Artifact`,
+          title: titleOf(tab),
           icon: "shapes",
           titled: true,
           // The link names no computer, so only an artifact of the chat's own can be read there.
@@ -389,7 +396,7 @@ export function ThreadSidePanel(props: {
         };
       return {
         id: tab.id,
-        title: entry?.label ?? tab.id,
+        title: titleOf(tab),
         icon: entry?.icon ?? "plus",
         titled: false,
         ...(tab.id === "limits" ? { meter: "limits" as const } : {}),
@@ -432,7 +439,8 @@ export function ThreadSidePanel(props: {
   const { tabs } = panel;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps a bot chat's tabs on the phone, wherever they were opened or closed from
   useEffect(() => {
-    if (inChatLayer) saveTabs(threadKey, tabs);
+    // Unfolded, the same chat has no layer, but a tab closed there must stay closed.
+    if (inChatLayer || readSavedTabs(threadKey).length > 0) saveTabs(threadKey, tabs);
   }, [inChatLayer, threadKey, tabs]);
   // The tabs from before this chat opened, whose task or artifact may be gone by now.
   const [earlierTabs] = useState(tabs);
@@ -498,7 +506,7 @@ export function ThreadSidePanel(props: {
           >
             <GlassCapsule wide>
               <UpIcon
-                name={currentEntry?.icon ?? "plus"}
+                name={(current && listEntryOf(current)?.icon) ?? "plus"}
                 size={18}
                 tintColorClassName="accent-icon"
               />
