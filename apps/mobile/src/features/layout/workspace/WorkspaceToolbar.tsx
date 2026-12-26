@@ -10,6 +10,7 @@ import { useSettingsEnvironmentMenu } from "../../settings/components/SettingsEn
 import type { SearchBarCommands } from "react-native-screens";
 
 import { NATIVE_LIQUID_GLASS_SUPPORTED } from "../../../native/native-glass";
+import { SearchCloseObserver } from "../../../native/SearchCloseObserver";
 import { NativeStackScreenOptions } from "../../../native/StackHeader";
 import {
   NativePrimaryColumnContext,
@@ -187,6 +188,9 @@ export function WorkspaceToolbar(props: {
   ) : null;
   return (
     <>
+      {NATIVE_LIQUID_GLASS_SUPPORTED && deviceType === "phone" ? (
+        <SearchCloseObserver watching={tab.searchMode !== "resting"} onClose={cancelSearch} />
+      ) : null}
       <NativeStackScreenOptions
         optionsVersion={[selectedTab, tab.searchMode]}
         listeners={{ transitionEnd: restoreSearch }}
