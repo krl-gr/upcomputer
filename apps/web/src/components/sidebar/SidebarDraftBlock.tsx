@@ -3,6 +3,7 @@ import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ContextMenuSource } from "@t3tools/contracts/ipc";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 import { assistantCitationsToPlainText } from "@t3tools/shared/assistantCitations";
+import { artifactLinksToPlainText } from "@t3tools/tasks-contracts/v1";
 import { replaceComposerContextReferences } from "@t3tools/shared/composerContextReferences";
 import { composerFileLinksToPlainText } from "@t3tools/shared/composerInlineTokens";
 import { T, useGT, useMessages, plural, part } from "gt-react";
@@ -154,7 +155,7 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
     assistantCitationsToPlainText(
       composerFileLinksToPlainText(
         replaceComposerContextReferences(
-          composer.prompt,
+          artifactLinksToPlainText(composer.prompt),
           (occurrence) =>
             (occurrence.kind === "terminal"
               ? terminalLabels.get(occurrence.contextId)

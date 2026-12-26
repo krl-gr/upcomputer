@@ -12,6 +12,7 @@ import {
   excludeOverlappingRanges,
   type ComposerInlineToken,
 } from "@t3tools/shared/composerInlineTokens";
+import { type ArtifactLink, collectArtifactLinks } from "@t3tools/tasks-contracts/v1";
 import { markdownMathRanges } from "./markdownMath.ts";
 
 export type ComposerPromptSegment =
@@ -43,6 +44,12 @@ export type ComposerPromptSegment =
   | {
       type: "citation";
       citation: AssistantCitation;
+      source: string;
+    }
+  | {
+      type: "artifact";
+      link: ArtifactLink;
+      title: string;
       source: string;
     }
   | {
@@ -100,7 +107,7 @@ function forEachMentionMatch(
 function collectModelTokens(
   text: string,
   inlineTokens: ReadonlyArray<{ start: number; end: number }>,
-  references: ContextReferences,
+  references: ReadonlyArray<{ start: number; end: number }>,
 ) {
   const mentions = collectComposerModelMentions(text).filter((mention) =>
     /\s/.test(text[mention.end] ?? ""),
@@ -136,25 +143,30 @@ export function collectComposerPromptInlineTokens(
   text: string,
   references: ContextReferences = collectComposerContextReferences(text),
 ) {
+  const citations = collectAssistantCitations(text);
+  const artifacts = excludeOverlappingRanges(collectArtifactLinks(text), [
+    ...citations,
+    ...references,
+  ]);
   const inlineTokens = withPastedSecretFiles(
     text,
     collectComposerInlineTokens(text, {
       findMath: markdownMathRanges,
-      contextReferences: references,
+      contextReferences: [...references, ...artifacts],
     }),
   );
-  const models = collectModelTokens(text, inlineTokens, references);
+  const models = collectModelTokens(text, inlineTokens, [...references, ...artifacts]);
   const tokens =
     models.length === 0
       ? inlineTokens
       : [...inlineTokens, ...models].sort((left, right) => left.start - right.start);
-  const citations = collectAssistantCitations(text);
-  if (citations.length === 0 && references.length === 0) return tokens;
+  if (citations.length === 0 && references.length === 0 && artifacts.length === 0) return tokens;
 
   // An unfinished @ mention can otherwise consume the start of a link label.
   const links = [
     ...citations.map((match) => ({ ...match, type: "citation" as const })),
     ...references.map((match) => ({ ...match, type: "context-reference" as const })),
+    ...artifacts.map((match) => ({ ...match, type: "artifact" as const })),
   ];
   return [...excludeOverlappingRanges(tokens, links), ...links].sort(
     (left, right) => left.start - right.start,
@@ -183,6 +195,13 @@ function splitPromptTextIntoComposerSegments(
 
     if (match.type === "citation") {
       segments.push({ type: "citation", citation: match.citation, source: match.source });
+    } else if (match.type === "artifact") {
+      segments.push({
+        type: "artifact",
+        link: match.link,
+        title: match.title,
+        source: match.source,
+      });
     } else if (match.type === "context-reference") {
       segments.push({
         type: "context-reference",

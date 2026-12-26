@@ -6,6 +6,7 @@ import { mSource, msg, T, useGT, useMessages, Var, plural, part } from "gt-react
 import { BookmarkIcon, FileIcon, FileTextIcon } from "lucide-react";
 import { memo, useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
 import { assistantCitationsToPlainText } from "@t3tools/shared/assistantCitations";
+import { artifactLinksToPlainText } from "@t3tools/tasks-contracts/v1";
 import { replaceComposerContextReferences } from "@t3tools/shared/composerContextReferences";
 import { composerFileLinksToPlainText } from "@t3tools/shared/composerInlineTokens";
 
@@ -74,7 +75,10 @@ export function stashEntrySnippet(
   const lines = assistantCitationsToPlainText(
     composerModelMentionsToPlainText(
       composerFileLinksToPlainText(
-        replaceComposerContextReferences(entry.prompt, (reference) => reference.label),
+        replaceComposerContextReferences(
+          artifactLinksToPlainText(entry.prompt),
+          (reference) => reference.label,
+        ),
       ),
       (_source, { instanceId, model }) =>
         modelKeys.has(modelMentionKey(instanceId, model)) ? model : undefined,

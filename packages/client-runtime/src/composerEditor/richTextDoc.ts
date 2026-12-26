@@ -56,6 +56,7 @@ import {
   type ComposerContextReferenceOccurrence,
 } from "@t3tools/shared/composerContextReferences";
 import { composerMathRanges } from "@t3tools/shared/composerInlineTokens";
+import { collectArtifactLinks } from "@t3tools/tasks-contracts/v1";
 import { markdownMathRanges } from "./markdownMath.ts";
 
 export type SkillMeta = { label: string; description: string | null };
@@ -874,6 +875,12 @@ function atomJsonForSegment(
       attrs: { citation: segment.citation, source: segment.source, citeKey: randomNodeKey() },
     };
   }
+  if (segment.type === "artifact") {
+    return {
+      type: "composer-artifact",
+      attrs: { link: segment.link, title: segment.title, source: segment.source },
+    };
+  }
   return {
     type: "composer-context-reference",
     attrs: {
@@ -972,7 +979,10 @@ export function buildTiptapContent(
   const literal = value.slice(0, options?.literalLength ?? 0);
   const remainder = value.slice(literal.length);
   // A ```math fence is a code block when block syntax is on; leave it to the fence loop.
-  const formulas = composerMathRanges(remainder, markdownMathRanges).filter((formula) => {
+  const formulas = composerMathRanges(remainder, markdownMathRanges, undefined, [
+    ...collectComposerContextReferences(remainder),
+    ...collectArtifactLinks(remainder),
+  ]).filter((formula) => {
     const start = literal.length + formula.start;
     if (!blockSyntax || (start > 0 && value[start - 1] !== "\n")) return true;
     const lineEnd = remainder.indexOf("\n", formula.start);
@@ -1264,6 +1274,7 @@ function readAtomSource(node: ProseMirrorNode): string {
     case "composer-mention":
     case "composer-model":
     case "composer-citation":
+    case "composer-artifact":
     case "composer-context-reference":
       return typeof attrs.source === "string" ? attrs.source : "";
     case "composer-skill": {

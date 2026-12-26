@@ -2,6 +2,7 @@ import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
 import { assistantCitationsToPlainText } from "@t3tools/shared/assistantCitations";
+import { artifactLinksToPlainText } from "@t3tools/tasks-contracts/v1";
 import { replaceComposerContextReferences } from "@t3tools/shared/composerContextReferences";
 import { composerFileLinksToPlainText } from "@t3tools/shared/composerInlineTokens";
 import { voiceMessageDuration } from "@t3tools/shared/speech";
@@ -39,7 +40,7 @@ function attachedImagesTitle(count: number, resolve: M): string {
 /** @public Used by apps/mobile, which Up.computer keeps outside the pnpm workspace. */
 export function threadTitleTextFromPrompt(value: string, resolve: M = mSource): string {
   const imageIds = new Set<string>();
-  const prose = replaceComposerContextReferences(value, (reference) => {
+  const prose = replaceComposerContextReferences(artifactLinksToPlainText(value), (reference) => {
     if (reference.kind === "image") {
       imageIds.add(reference.contextId);
       return "";

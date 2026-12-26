@@ -12,6 +12,8 @@ import {
   collectAssistantCitations,
 } from "@t3tools/shared/assistantCitations";
 import { collectComposerModelMentions } from "@t3tools/client-runtime/composer-model-mentions";
+import { ArtifactMarkdownLink } from "@t3tools/tasks-web/artifactLink";
+import { artifactLinksToPlainText, collectArtifactLinks } from "@t3tools/tasks-contracts/v1";
 import { isSlashCommand } from "@t3tools/shared/composerTrigger";
 import {
   isAttachmentOnlyBootstrapPrompt,
@@ -569,6 +571,20 @@ function QueuedMessageText(props: {
   for (const { citation, start, end } of collectAssistantCitations(text)) {
     chips.push({ start, end, node: <AssistantCitationChip key={start} citation={citation} /> });
   }
+  for (const { link, title, start, end } of collectArtifactLinks(text)) {
+    chips.push({
+      start,
+      end,
+      node: (
+        <ArtifactMarkdownLink
+          key={start}
+          environmentId={props.environmentId}
+          link={link}
+          label={title}
+        />
+      ),
+    });
+  }
   for (const mention of collectComposerModelMentions(text)) {
     chips.push({
       start: mention.start,
@@ -624,7 +640,7 @@ function QueuedMessage(props: {
   const senderTitle = useThreadTitle(senderRef, props.environmentId) || sender?.title?.trim();
   const summaryText =
     attribution === "automation" || attribution === "agent"
-      ? assistantCitationsToPlainText(props.previewText).trim()
+      ? assistantCitationsToPlainText(artifactLinksToPlainText(props.previewText)).trim()
       : "";
   const fold =
     attribution === "automation"

@@ -2,6 +2,7 @@ import type { SidebarRowLayout, SidebarRowToken } from "@t3tools/client-runtime/
 import type { ContextMenuSource } from "@t3tools/contracts/ipc";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import { assistantCitationsToPlainText } from "@t3tools/shared/assistantCitations";
+import { artifactLinksToPlainText } from "@t3tools/tasks-contracts/v1";
 import { replaceComposerContextReferences } from "@t3tools/shared/composerContextReferences";
 import { n as gtN, part, plural, useGT } from "gt-react";
 import { EllipsisIcon } from "lucide-react";
@@ -51,7 +52,10 @@ function draftPreview(
   if (composer === null) return terminalLabel ?? "";
   const prompt =
     assistantCitationsToPlainText(
-      replaceComposerContextReferences(composer.prompt, (occurrence) => occurrence.label),
+      replaceComposerContextReferences(
+        artifactLinksToPlainText(composer.prompt),
+        (occurrence) => occurrence.label,
+      ),
     )
       .trim()
       .split("\n", 1)[0] ?? "";

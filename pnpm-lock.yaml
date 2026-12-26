@@ -1895,6 +1895,9 @@ importers:
       '@t3tools/source-control-definitions':
         specifier: workspace:*
         version: link:../source-control-definitions
+      '@t3tools/tasks-contracts':
+        specifier: workspace:*
+        version: link:../tasks-contracts
       '@tiptap/core':
         specifier: ^3.31.3
         version: 3.31.3(@tiptap/pm@3.31.3)
