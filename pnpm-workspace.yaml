@@ -300,6 +300,8 @@ patchedDependencies:
   react-native-gesture-handler@3.5.0: patches/react-native-gesture-handler@3.5.0.patch
   # Screens v5 stack, split and tab screens leave at once, like legacy screens. Exiting animations
   # inside one otherwise hold its removal for a later mount, after its stack has moved on.
+  # Android: stopping a frame callback whose registration is still queued no longer throws, which
+  # crashed the app when a phone folded with a bot chat's side panel sheet open.
   react-native-reanimated@4.8.0: patches/react-native-reanimated@4.8.0.patch
   # iOS: the frame queue's display link stays running through a few idle frames, so mappers fed by
   # scroll events no longer toggle it every vsync and halve ProMotion scrolling to 30 Hz.

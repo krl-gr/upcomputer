@@ -1,5 +1,5 @@
 diff --git a/Common/cpp/reanimated/LayoutAnimations/LayoutAnimationsUtils.h b/Common/cpp/reanimated/LayoutAnimations/LayoutAnimationsUtils.h
-index cda418f..ec40403 100644
+index cda418f2f0fa35550f72d9f82a35dc01a2237bfe..ec404030ba6ff68579acdf7405dc830a7f652854 100644
 --- a/Common/cpp/reanimated/LayoutAnimations/LayoutAnimationsUtils.h
 +++ b/Common/cpp/reanimated/LayoutAnimations/LayoutAnimationsUtils.h
 @@ -460,7 +460,9 @@ static inline bool isRNSScreenOrStack(const std::shared_ptr<LightNode> &node) {
@@ -13,3 +13,22 @@ index cda418f..ec40403 100644
  }
  
  static inline bool isRNSScreen(const std::shared_ptr<LightNode> &node) {
+diff --git a/src/frameCallback/FrameCallbackRegistryUI.native.ts b/src/frameCallback/FrameCallbackRegistryUI.native.ts
+index d1a7f32b3a3cf0e66787dc24982fe83420da26c6..aba772f1d9c40e516826234c4e2b23ad31a78601 100644
+--- a/src/frameCallback/FrameCallbackRegistryUI.native.ts
++++ b/src/frameCallback/FrameCallbackRegistryUI.native.ts
+@@ -91,8 +91,12 @@ export function prepareUIRegistry() {
+           this.runCallbacks(this.nextCallId);
+         }
+       } else {
+-        const callback = this.frameCallbackRegistry.get(callbackId)!;
+-        callback.startTime = null;
++        // JS running on the UI thread (a sheet's synchronous layout) runs its worklets at once, ahead
++        // of a registration the JS thread has queued. Throwing here crashes the app.
++        const callback = this.frameCallbackRegistry.get(callbackId);
++        if (callback) {
++          callback.startTime = null;
++        }
+ 
+         this.activeFrameCallbacks.delete(callbackId);
+         if (this.activeFrameCallbacks.size === 0) {
