@@ -4,7 +4,7 @@ const listeners = new Set<SendFeedbackListener>();
 
 /**
  * Opens the feedback form in the notifications popover, from anywhere in the app.
- * `text` starts an empty form; it never replaces what the person wrote.
+ * `text` starts the form, also over an earlier `text`; it never replaces what the person wrote.
  */
 export function requestSendFeedback(text?: string): void {
   for (const listener of listeners) listener(text);

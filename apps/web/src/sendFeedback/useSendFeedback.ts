@@ -98,11 +98,18 @@ export type SendFeedbackForm = ReturnType<typeof useSendFeedbackForm>;
 /** The draft and the send status, kept by whoever outlives the form, so closing keeps the text. */
 export function useSendFeedbackForm(source: SendFeedbackSource) {
   const [draft, setDraft] = useState(EMPTY_FEEDBACK_DRAFT);
+  const [startingText, setStartingText] = useState("");
   const [status, setStatus] = useState<UserSurveyStatus>({ kind: "editing" });
   return {
     draft,
     status,
     setDraft,
+    /** Fills in a starting text, over an empty form or an earlier starting text left as it was. */
+    startWith: (text: string) => {
+      if (draft.text !== "" && draft.text !== startingText) return;
+      setStartingText(text);
+      setDraft({ ...draft, text });
+    },
     submit: (accountEmail: string | null) => {
       setStatus({ kind: "submitting" });
       void source

@@ -205,9 +205,7 @@ export const SidebarNotifications = memo(function SidebarNotifications() {
   const sidebar = useSidebar();
   const openFeedbackForm = useEffectEvent((text?: string) => {
     if (!feedbackSource.available) return;
-    if (text !== undefined && feedback.draft.text === "") {
-      feedback.setDraft({ ...feedback.draft, text: `${text}\n` });
-    }
+    if (text !== undefined) feedback.startWith(`${text}\n`);
     if (sidebar.isMobile) sidebar.setOpenMobile(true);
     else if (!sidebar.open) sidebar.setOpen(true);
     setView("feedback");
