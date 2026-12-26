@@ -97,6 +97,7 @@ export function WorkspaceViewLayout({
   inset = true,
   header = true,
   floatingControls = false,
+  headerDivider = true,
   variant = "page",
 }: WorkspaceViewHeading & {
   readonly action?: WorkspaceViewAction | undefined;
@@ -122,6 +123,8 @@ export function WorkspaceViewLayout({
    * control or a title (a task's details, a create form) keeps the header.
    */
   readonly floatingControls?: boolean;
+  /** The panel header's bottom line. The page header never has one. */
+  readonly headerDivider?: boolean;
   readonly variant?: "page" | "panel" | undefined;
 }) {
   const navigateBack = useCallback(() => onNavigateBack(), [onNavigateBack]);
@@ -196,7 +199,7 @@ export function WorkspaceViewLayout({
           // The planner list header's frame, so Me and Workers share one header.
           <WorkspacePageHeader
             clearCollapsedSidebar={false}
-            className={`${TASKS_HEADER_CONTAINER_CLASS} border-b border-border`}
+            className={`${TASKS_HEADER_CONTAINER_CLASS} ${headerDivider ? "border-b border-border" : ""}`}
           >
             {leading}
             <div className="flex min-w-0 flex-1 items-center gap-1">{headerBody}</div>

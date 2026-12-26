@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { ArrowLeftIcon, GripVerticalIcon, MoreHorizontalIcon } from "lucide-react";
+import { ArrowLeftIcon, GripVerticalIcon, MoreHorizontalIcon, XIcon } from "lucide-react";
 import { msg, useGT, useMessages } from "gt-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
@@ -246,6 +246,10 @@ const DESCRIPTION_EDITOR_CLASS =
 const DETAIL_DESCRIPTION_EDITOR_CLASS =
   "min-h-10 w-full px-3 py-1.5 text-sm leading-relaxed text-foreground";
 
+/** A wrapping title at the top of a task's main column. */
+const TITLE_TEXTAREA_CLASS =
+  "field-sizing-content block w-full resize-none overflow-hidden border-0 bg-transparent py-0.5 text-xl font-semibold leading-snug text-foreground shadow-none outline-none placeholder:text-muted-foreground disabled:opacity-60";
+
 type TitleDraftState =
   | { readonly kind: "editing"; readonly text: string; readonly dirty: boolean }
   | { readonly kind: "saving"; readonly base: string; readonly text: string };
@@ -312,7 +316,7 @@ function DetailTitleHeading(props: {
       disabled={props.disabled}
       aria-label={gt`Task title`}
       placeholder={gt`Task title…`}
-      className="field-sizing-content mb-2 block w-full resize-none overflow-hidden border-0 bg-transparent px-2 py-0.5 text-xl font-semibold leading-snug text-foreground shadow-none outline-none placeholder:text-muted-foreground disabled:opacity-60"
+      className={`${TITLE_TEXTAREA_CLASS} mb-2 px-2`}
       onFocus={() => {
         cancelledRef.current = false;
         setDraft({ kind: "editing", text: value, dirty: false });
@@ -1376,6 +1380,7 @@ export function TasksView(props: TasksViewProps) {
     <WorkspaceViewLayout
       variant={props.layout}
       floatingControls={props.floatingControls === true}
+      headerDivider={!createModeOpen}
       {...(selectedTask
         ? {}
         : createModeOpen
@@ -1423,7 +1428,11 @@ export function TasksView(props: TasksViewProps) {
               ariaLabel: selectedTask ? gt`Back to tasks` : gt`Cancel task creation`,
               track: selectedTask ? "tasks.back" : "tasks.create_cancel",
               disabled: createModeOpen && saving,
-              icon: <ArrowLeftIcon className="size-4" />,
+              icon: selectedTask ? (
+                <ArrowLeftIcon className="size-4" />
+              ) : (
+                <XIcon className="size-4" />
+              ),
               onClick: selectedTask
                 ? props.onNavigateBack
                 : () => {
@@ -1821,6 +1830,22 @@ export function TasksView(props: TasksViewProps) {
                   : "flex min-h-0 min-w-0 flex-1 flex-col"
               }
             >
+              <textarea
+                autoFocus
+                rows={1}
+                className={`${TITLE_TEXTAREA_CLASS} shrink-0 px-3`}
+                value={form.title}
+                placeholder={gt`Task title…`}
+                aria-label={gt`Task title`}
+                onChange={(event) => {
+                  const title = singleLineTitle(event.currentTarget.value);
+                  setForm((current) => ({ ...current, title }));
+                }}
+                onKeyDown={(event) => {
+                  if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+                  if (event.key === "Enter") event.preventDefault();
+                }}
+              />
               <LazyMarkdownEditor
                 value={form.description}
                 placeholder={gt`Description…`}
@@ -1832,18 +1857,6 @@ export function TasksView(props: TasksViewProps) {
             <DetailColumn stacked={stackedDetail}>
               <DetailSidebarSection title={gt`Details`}>
                 <dl className="flex min-w-0 flex-col gap-0.5">
-                  <DetailSidebarRow label={gt`Title`} controlSelector="input">
-                    <input
-                      autoFocus
-                      className={DETAIL_INPUT_CLASS}
-                      value={form.title}
-                      placeholder={gt`Task title…`}
-                      aria-label={gt`Task title`}
-                      onChange={(event) =>
-                        setForm((current) => ({ ...current, title: event.target.value }))
-                      }
-                    />
-                  </DetailSidebarRow>
                   <DetailSidebarRow label={gt`Project`} controlSelector="button">
                     <Select
                       value={

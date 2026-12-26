@@ -120,6 +120,8 @@ function DetailHarness(props: {
   readonly layout?: "page" | "panel";
   readonly width?: number;
   readonly canMutate?: boolean;
+  /** Off shows the task list, without a task open. */
+  readonly selected?: boolean;
 }) {
   return (
     <div style={{ width: props.width ?? 960, height: 700 }} className="flex flex-col">
@@ -138,7 +140,9 @@ function DetailHarness(props: {
         runs={[]}
         providerEntriesByEnvironment={new Map()}
         status="ready"
-        initialSelectedTaskKey={`${ENVIRONMENT_ID}:${props.task.id}`}
+        {...(props.selected === false
+          ? {}
+          : { initialSelectedTaskKey: `${ENVIRONMENT_ID}:${props.task.id}` })}
         canMutateEnvironment={() => props.canMutate ?? true}
         getClient={() => props.client}
         onReload={() => undefined}
@@ -461,5 +465,51 @@ describe("task detail status picker", () => {
     await vi.waitFor(() => expect(onUpdate).toHaveBeenCalledWith({ id: task.id, status: "Done" }));
     await expect.element(status).toHaveAttribute("aria-expanded", "false");
     await expect.element(page.getByRole("listbox")).not.toBeInTheDocument();
+  });
+});
+
+describe("create task form", () => {
+  it.each(["page", "panel"] as const)(
+    "puts the title above the description under an undivided header with a close button (%s)",
+    async (layout) => {
+      const task = makeTask("task-create");
+      const client = makeClient(async () => task);
+      await using screen = await renderDetail({ task, client, layout, selected: false });
+
+      await userEvent.click(screen.getByRole("button", { name: "Create task" }));
+      const title = screen.getByRole("textbox", { name: "Task title" });
+      const description = screen.getByRole("textbox", { name: "Task description" });
+      await expect.element(description).toBeVisible();
+      await expect.element(title).toHaveFocus();
+      const main = title.element().closest("main")!;
+      expect(main.contains(description.element())).toBe(true);
+      expect(title.element().getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        description.element().getBoundingClientRect().top,
+      );
+      const rows = [...screen.container.querySelectorAll("aside dt")].map((row) => row.textContent);
+      expect(rows).toEqual(["Project", "Status", "Tags"]);
+
+      // The title wraps but stays one line of text.
+      await userEvent.keyboard("Fix{Enter} login");
+      await expect.element(title).toHaveValue("Fix login");
+
+      const close = screen.getByRole("button", { name: "Cancel task creation" });
+      const header = close.element().closest("header")!;
+      expect(close.element().querySelector(".lucide-x")).not.toBeNull();
+      expect(getComputedStyle(header).borderBottomWidth).toBe("0px");
+      await userEvent.click(close);
+      await expect.element(title).not.toBeInTheDocument();
+    },
+  );
+
+  it("leaves the back arrow and the panel header's divider on a task's details", async () => {
+    const task = makeTask("task-back");
+    const client = makeClient(async () => task);
+    await using screen = await renderDetail({ task, client, layout: "panel" });
+
+    const back = screen.getByRole("button", { name: "Back to tasks" });
+    await expect.element(back).toBeVisible();
+    expect(back.element().querySelector(".lucide-arrow-left")).not.toBeNull();
+    expect(getComputedStyle(back.element().closest("header")!).borderBottomWidth).toBe("1px");
   });
 });
