@@ -9,7 +9,7 @@ import { ScreenScrollView as ScrollView } from "../../../components/ui/ScreenScr
 import { upBarIcon } from "../../../components/up-icons/upBarIcons";
 import { SettingsRow } from "../../settings/components/SettingsRow";
 import { withNativeGlassHeaderItem } from "../native-glass-header-items";
-import { MORE_TAB, openedFromMore } from "./moreTab";
+import { MORE_PAGE_COLUMN, MORE_TAB, openedFromMore } from "./moreTab";
 import type { NavigationTab } from "./navigation-tab-order";
 import { useSelectWorkspaceTab } from "./useSelectWorkspaceTab";
 import { useWorkspaceTabs } from "./WorkspaceTabsContext";
@@ -31,6 +31,7 @@ export function MoreScreen() {
         className="flex-1 bg-screen"
         contentContainerClassName="gap-4 px-5 pt-4"
         contentContainerStyle={{
+          ...MORE_PAGE_COLUMN,
           paddingBottom:
             Math.max(Math.max(insets.bottom, 18) + 18, bottomClearance) -
             (Platform.OS === "ios" ? insets.bottom : 0),

@@ -57,6 +57,9 @@ export function nativeSlotSymbol(tab: NavigationTab | "settings", badgedTabs: re
   return badgedTabs.includes(tab) ? "bell.badge" : null;
 }
 
+/** Notifications, More and Workers are one column, which stops growing here on a wide window. */
+export const MORE_PAGE_COLUMN = { width: "100%", maxWidth: 640, alignSelf: "center" } as const;
+
 /** Tabs the bar leaves out that More lists, so the Settings list doesn't list them again. */
 export function listedInMore(tab: NavigationTab) {
   return tab === MORE_TAB || openedFromMore(tab, false);
