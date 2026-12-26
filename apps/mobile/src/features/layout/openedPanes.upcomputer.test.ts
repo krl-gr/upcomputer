@@ -1,6 +1,6 @@
 import { expect, it } from "vite-plus/test";
 
-import { openedPanes } from "./inspector-panes";
+import { openedPanes } from "./openedPanes";
 
 it("keeps the last three web pages on screen mounted and every other pane", () => {
   const panes = ["tasks", "a", "b", "c", "d"].map((key) => ({
