@@ -1883,7 +1883,7 @@ const make = Effect.gen(function* () {
     "TaskFolders.worktreeThreadIds",
   )(function* (worktreePath) {
     const bindings = yield* projections
-      .getThreadWorktreePaths({ includeArchived: true })
+      .getThreadWorktreePaths({ includeArchived: true, includeT3Code: true })
       .pipe(Effect.mapError(fail("read", "Could not list the threads' worktrees")));
     return yield* findWorktreeThreadIds(bindings, worktreePath).pipe(
       Effect.provideService(FileSystem.FileSystem, fileSystem),

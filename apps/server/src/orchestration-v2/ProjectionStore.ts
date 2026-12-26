@@ -137,6 +137,7 @@ import {
 import { normalizeProjectPathForComparison } from "@t3tools/shared/path";
 import { TURN_FOLD_CLASSIFICATION_TEXT_MAX_CHARS } from "@t3tools/shared/turnFoldReplies";
 import { threadHtmlRenderAttachmentIds } from "../attachmentStore.ts";
+import { t3CodeWorktrees } from "../t3CodeImport/worktrees.ts";
 import { DELEGATED_TASK_MESSAGE_CONDITION } from "./delegatedTaskMessage.ts";
 import {
   DEFERRED_COMMAND_MESSAGE_CONDITION,
@@ -1117,6 +1118,8 @@ export interface ProjectionStoreV2Shape {
   ) => Effect.Effect<Record<ThreadId, string>, ProjectionStoreV2Error>;
   readonly getThreadWorktreePaths: (options?: {
     readonly includeArchived?: boolean;
+    /** Also the worktrees that threads still use in T3 Code after their import from there. */
+    readonly includeT3Code?: boolean;
   }) => Effect.Effect<
     ReadonlyArray<{ readonly threadId: ThreadId; readonly worktreePath: string }>,
     ProjectionStoreV2Error
@@ -14032,6 +14035,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         WHERE deleted_at IS NULL
           ${options?.includeArchived === true ? sql`` : sql`AND archived_at IS NULL`}
           AND CASE WHEN json_valid(payload_json) THEN json_extract(payload_json, '$.worktreePath') END IS NOT NULL
+        ${options?.includeT3Code === true ? sql`UNION ALL ${t3CodeWorktrees(sql)}` : sql``}
       `.pipe(
         Effect.map((rows) =>
           rows.map((row) => ({

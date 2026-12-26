@@ -42,6 +42,7 @@ threads come with them, and settled threads go to the archive.
   you to sign in, do it in **Settings → Providers**.
 - An extra provider account that used environment variables or an API key arrives turned off. Add
   what is missing in **Settings → Providers**, then turn it on.
+- Deleting an imported thread leaves its worktree in place, because the original thread still uses it.
 - Importing again later adds only new threads. New messages in threads you already imported are
   not added.
 

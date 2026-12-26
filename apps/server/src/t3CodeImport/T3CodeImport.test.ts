@@ -42,9 +42,12 @@ import * as ServerConfig from "../config.ts";
 import * as GitWorkflow from "../git/GitWorkflowService.ts";
 import * as Keybindings from "../keybindings.ts";
 import * as EventSink from "../orchestration-v2/EventSink.ts";
+import * as ProjectionMaintenance from "../orchestration-v2/ProjectionMaintenance.ts";
 import * as ProjectionStore from "../orchestration-v2/ProjectionStore.ts";
+import * as ProjectStore from "../orchestration-v2/ProjectStore.ts";
 import * as RuntimeLayer from "../orchestration-v2/runtimeLayer.ts";
 import * as SqlitePersistence from "../persistence/Sqlite.ts";
+import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
 import * as ManagedProjectFolders from "../project/ManagedProjectFolders.ts";
 import * as ProjectEnrichmentService from "../project/ProjectEnrichmentService.ts";
 import * as ProjectFaviconResolver from "../project/ProjectFaviconResolver.ts";
@@ -54,6 +57,9 @@ import * as ServerSettings from "../serverSettings.ts";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
+import * as LayoutCommandApprovals from "../workspace/LayoutCommandApprovals.ts";
+import * as TaskFolders from "../workspace/TaskFolders.ts";
+import * as TaskFolderStore from "../workspace/TaskFolderStore.ts";
 import * as WorkspacePaths from "../workspace/WorkspacePaths.ts";
 import * as T3CodeImport from "./T3CodeImport.ts";
 import { importedThreadId } from "./threadEvents.ts";
@@ -103,6 +109,18 @@ const layerApp = (
     Layer.provideMerge(layerServices),
   );
 };
+
+const layerTaskFolders = TaskFolders.layer.pipe(
+  Layer.provide(
+    Layer.mergeAll(
+      TaskFolderStore.layer,
+      LayoutCommandApprovals.layer,
+      ManagedPolicy.layerTest(),
+      ProjectStore.layer,
+      VcsProcess.layer,
+    ),
+  ),
+);
 
 function thread(
   id: string,
@@ -584,6 +602,36 @@ it.effect("reads a newer T3 Code while what it needs is still there", () =>
           reason: "newer",
         });
       }),
+    );
+  }).pipe(Effect.scoped, Effect.provide(layerServices)),
+);
+
+it.effect("keeps the worktree of an imported thread that is deleted here", () =>
+  Effect.gen(function* () {
+    const fixture = yield* makeFixture();
+    const worktree = NodePath.join(fixture.t3Home, "worktrees", "fresh", "settled");
+    yield* runServer(
+      fixture,
+      Effect.fn(function* (service) {
+        yield* importAll(service);
+        const threadId = importedThreadId("settled");
+        const projections = yield* ProjectionStore.ProjectionStoreV2;
+        const { thread: copy } = yield* projections.getThreadProjection(threadId);
+        yield* writeThreads([
+          {
+            id: EventId.make("settled:deleted"),
+            type: "thread.deleted",
+            threadId,
+            occurredAt: at,
+            payload: { ...copy, deletedAt: at },
+          },
+        ]);
+        yield* Effect.flatMap(ProjectionMaintenance.ProjectionMaintenanceV2, (maintenance) =>
+          maintenance.purgeDeletedThread(threadId),
+        ).pipe(Effect.provide(ProjectionMaintenance.layer));
+        const { worktreeThreadIds } = yield* TaskFolders.TaskFolders;
+        assert.lengthOf(yield* worktreeThreadIds(worktree), 1);
+      }, Effect.provide(layerTaskFolders)),
     );
   }).pipe(Effect.scoped, Effect.provide(layerServices)),
 );
