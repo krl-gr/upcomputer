@@ -2,6 +2,7 @@ import { assert, it } from "@effect/vitest";
 import { MessageId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { OrchestrationV2DomainEvent } from "@t3tools/contracts/orchestrationV2";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { ATTACHMENT_ONLY_BOOTSTRAP_PROMPT } from "@t3tools/shared/composerContextReferences";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import {
   BOT_MEMORY_CONTEXT_BUDGET,
@@ -13,6 +14,7 @@ import {
   type TaskChange,
 } from "@t3tools/tasks-contracts/v1";
 import * as SecureRandom from "effect/crypto/SecureRandom";
+import type * as Cause from "effect/Cause";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -37,6 +39,7 @@ import {
   BackgroundNotices,
   layer as BackgroundNoticesLayer,
 } from "../../../../apps/server/src/background/BackgroundNotices.ts";
+import { runMigrations } from "../../../../apps/server/src/persistence/Migrations.ts";
 import type { TurnContextInput } from "../../../../apps/server/src/orchestration-v2/TurnContext.ts";
 import { TaskAgentService } from "../agents/TaskAgentService.ts";
 import { TASK_MIGRATION_CONTRIBUTION } from "../persistence/migrations/index.ts";
@@ -88,7 +91,7 @@ const harness = Effect.gen(function* () {
   const sent = yield* Queue.unbounded<Dispatched>();
   /** Thread commands of these types fail, as when the chat cannot be written. */
   const failing = new Set<string>();
-  const domainEvents = yield* Queue.unbounded<OrchestrationV2DomainEvent>();
+  const domainEvents = yield* Queue.unbounded<OrchestrationV2DomainEvent, Cause.Done>();
   const chats = new Map<ThreadId, ChatState>();
   /** Folders that exist on disk. */
   const folders = new Set<string>();
@@ -130,7 +133,9 @@ const harness = Effect.gen(function* () {
       } as never),
   });
   const database = Layer.effectDiscard(
-    runExperimentalFeatureMigrations([TASK_MIGRATION_CONTRIBUTION]),
+    runMigrations().pipe(
+      Effect.andThen(runExperimentalFeatureMigrations([TASK_MIGRATION_CONTRIBUTION])),
+    ),
   ).pipe(Layer.provideMerge(NodeSqliteClient.layer({ filename: ":memory:" })));
   const services = BotServiceLayer.pipe(
     Layer.provideMerge(BackgroundNoticesLayer),
@@ -1384,6 +1389,112 @@ const nextAgentChange = Effect.gen(function* () {
   return Deferred.await(changed);
 });
 
+interface SeededMessage {
+  readonly role?: "user" | "assistant";
+  readonly text: string;
+  readonly createdBy?: "user" | "agent";
+  readonly streaming?: boolean;
+  readonly runId?: string;
+  readonly fields?: object;
+}
+
+it.effect("a bot's last message is the last finished one the person or the bot wrote", () =>
+  run(
+    Effect.gen(function* () {
+      const bots = yield* BotService;
+      const sql = yield* SqlClient.SqlClient;
+      yield* seedBot;
+      const lastMessage = Effect.map(bots.list, ([listed]) => listed?.lastMessage);
+      let minute = 0;
+      const say = (message: SeededMessage) => {
+        const { role = "user", text, createdBy = "user", streaming = false, runId } = message;
+        const at = `2026-10-23T11:${String(++minute).padStart(2, "0")}:00.000Z`;
+        const payload = { text, createdBy, attachments: [], ...message.fields };
+        return sql`INSERT INTO orchestration_v2_projection_messages
+          (message_id, thread_id, run_id, role, streaming, created_at, updated_at, payload_json)
+          VALUES (${`said-${minute}`}, ${botThread}, ${runId ?? null}, ${role},
+            ${streaming ? 1 : 0}, ${at}, ${at}, ${JSON.stringify(payload)})`.pipe(Effect.as(at));
+      };
+      const seedRun = (id: string, ordinal: number, status: string, startedAt: string | null) =>
+        sql`INSERT INTO orchestration_v2_projection_runs
+          (run_id, thread_id, ordinal, provider, status, requested_at, payload_json)
+          VALUES (${id}, ${botThread}, ${ordinal}, 'codex', ${status}, ${timestamp},
+            ${JSON.stringify({ startedAt })})`;
+      assert.strictEqual(yield* lastMessage, null);
+
+      const asked = { role: "user", text: "Ship **it**", at: yield* say({ text: "Ship **it**" }) };
+      assert.deepStrictEqual(yield* lastMessage, asked);
+
+      yield* seedRun("rewound", 1, "rolled_back", timestamp);
+      yield* seedRun("unqueued", 2, "cancelled", null);
+      const left: ReadonlyArray<SeededMessage> = [
+        { role: "assistant", text: "Half an ans", createdBy: "agent", streaming: true },
+        { role: "assistant", text: " \n", createdBy: "agent" },
+        { text: "A worker finished", createdBy: "agent", fields: { notification: {} } },
+        { text: "Another agent asks", createdBy: "agent", fields: { senderThreadId: plainThread } },
+        { text: "Daily report", fields: { scheduledTaskId: "schedule-1" } },
+        { text: "/compact", fields: { idleCompaction: "onReturn" } },
+        { text: "Guest Ann says hi", fields: { context: { guest: { name: "Ann", text: "hi" } } } },
+        { text: "Rewound", runId: "rewound" },
+        { text: "Taken back from the queue", runId: "unqueued" },
+      ];
+      for (const message of left) {
+        yield* say(message);
+        assert.deepStrictEqual(yield* lastMessage, asked, message.text);
+      }
+
+      const long = "a".repeat(400);
+      const answered = yield* say({ role: "assistant", text: long, createdBy: "agent" });
+      assert.deepStrictEqual(yield* lastMessage, {
+        role: "assistant",
+        text: long.slice(0, 300),
+        at: answered,
+      });
+
+      const fields = { attachments: [{ type: "image" }] };
+      for (const text of ["", ATTACHMENT_ONLY_BOOTSTRAP_PROMPT]) {
+        const at = yield* say({ text, fields });
+        assert.deepStrictEqual(yield* lastMessage, { role: "user", text: "", at });
+      }
+    }),
+  ),
+);
+
+it.effect.each([
+  { name: "streamed text", role: "assistant", createdBy: "agent", streaming: true, reloads: 0 },
+  { name: "a reply", role: "assistant", createdBy: "agent", streaming: false, reloads: 1 },
+  { name: "the person's message", role: "user", createdBy: "user", streaming: false, reloads: 1 },
+  { name: "an agent's wake", role: "user", createdBy: "agent", streaming: false, reloads: 0 },
+])(
+  "clients reload bots $reloads times on $name in a bot's chat",
+  ({ name: _, reloads, ...payload }) =>
+    Effect.gen(function* () {
+      const { gate, domainEvents, services } = yield* harness;
+      yield* Deferred.succeed(gate, undefined);
+      yield* Effect.gen(function* () {
+        const bots = yield* BotService;
+        const repository = yield* TaskRepository;
+        yield* seedBot;
+        yield* bots.recover;
+        // A new subscription starts with the number of changes so far.
+        const changes = repository.changes.pipe(
+          Stream.runHead,
+          Effect.map((change) => Option.getOrThrow(change).sequence),
+        );
+        const before = yield* changes;
+        for (const threadId of [botThread, plainThread])
+          yield* Queue.offer(domainEvents, {
+            type: "message.updated",
+            threadId,
+            payload,
+          } as unknown as OrchestrationV2DomainEvent);
+        yield* Queue.end(domainEvents);
+        yield* bots.followChats;
+        assert.strictEqual((yield* changes) - before, reloads);
+      }).pipe(Effect.provide(services));
+    }),
+);
+
 const agentName = (id: TaskAgentId) =>
   Effect.map(
     Effect.flatMap(TaskRepository, (repository) => repository.getAgentById({ id })),
@@ -1400,7 +1511,7 @@ it.effect("renaming a bot's chat renames the bot; other threads touch no agent",
       yield* seedTaskRun;
       yield* bots.recover;
       const changed = yield* nextAgentChange;
-      yield* bots.followChatRenames.pipe(Effect.forkScoped);
+      yield* bots.followChats.pipe(Effect.forkScoped);
       // A run's metadata event repeats the bot chat's title: no rename.
       yield* Queue.offer(domainEvents, titled(botThread, "Seeded bot"));
       yield* Queue.offer(domainEvents, titled(taskThread, "Renamed run"));
@@ -1430,7 +1541,7 @@ it.effect("an event still carrying a bot's old name does not undo its rename", (
       yield* seedBot;
       yield* bots.save(newBot());
       yield* bots.recover;
-      yield* bots.followChatRenames.pipe(Effect.forkScoped);
+      yield* bots.followChats.pipe(Effect.forkScoped);
       yield* bots.save({ ...newBot(), name: "Renamed bot" });
       const changed = yield* nextAgentChange;
       // Emitted by a turn before the rename, then the seeded bot's chat is renamed.
@@ -1459,7 +1570,7 @@ it.effect("a first message's title seed and generated title leave the bot's name
       yield* bots.recover;
       // The chat drifted to "Saved bot", so recovery renamed it.
       assert.equal((yield* keptName).title, "Seeded bot");
-      yield* bots.followChatRenames.pipe(Effect.forkScoped);
+      yield* bots.followChats.pipe(Effect.forkScoped);
       const kept = {
         threadId: botThread,
         title: "Seeded bot",
@@ -1548,7 +1659,7 @@ it.effect("a bot follows its chat to the project a workspace move put it in", ()
       assert.equal(yield* botProject, scratch);
       const other = ProjectId.make("project-other");
       const changed = yield* nextAgentChange;
-      yield* bots.followChatRenames.pipe(Effect.forkScoped);
+      yield* bots.followChats.pipe(Effect.forkScoped);
       chats.set(botThread, { projectId: other, worktreePath: null });
       yield* Queue.offer(domainEvents, {
         type: "thread.metadata-updated",

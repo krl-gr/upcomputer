@@ -183,9 +183,9 @@ export function newBotAppearance(
 export const BotMemoryMode = Schema.Literals(["upcomputer", "agent"]);
 export type BotMemoryMode = typeof BotMemoryMode.Type;
 
-/** The last message a person sees in a bot's chat, for the bot's row. */
+/** The last finished message of a bot's chat that the person or the bot wrote, for the bot's row. */
 export const BotLastMessage = Schema.Struct({
-  /** "user" only for what the person wrote: wakes and other agents' messages are not theirs. */
+  /** "user" is the person. Wakes, schedules and other agents' messages are left out. */
   role: Schema.Literals(["user", "assistant"]),
   /** The start of the message, as markdown. Empty when it is only attachments. */
   text: Schema.String,

@@ -19,6 +19,7 @@ import {
   ThreadManagementService,
   ThreadWorkspaceService,
 } from "../../../../apps/server/src/extensionApi.ts";
+import { runMigrations } from "../../../../apps/server/src/persistence/Migrations.ts";
 import * as ServerSettings from "../../../../apps/server/src/serverSettings.ts";
 import { RemoteTaskAgentRuns } from "../agents/RemoteTaskAgentRuns.ts";
 import {
@@ -135,7 +136,9 @@ function harness(
       }),
   };
   const database = Layer.effectDiscard(
-    runExperimentalFeatureMigrations([TASK_MIGRATION_CONTRIBUTION]),
+    runMigrations().pipe(
+      Effect.andThen(runExperimentalFeatureMigrations([TASK_MIGRATION_CONTRIBUTION])),
+    ),
   ).pipe(Layer.provideMerge(NodeSqliteClient.layer({ filename: ":memory:" })));
   const storage = Layer.mergeAll(TaskRepositoryLive, TaskPromptSettingsStoreLive).pipe(
     Layer.provideMerge(AllChatsInstructionsLive),

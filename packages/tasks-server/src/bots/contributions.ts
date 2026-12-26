@@ -28,7 +28,7 @@ export const BotContextLive = Layer.effectDiscard(
     yield* forkParked(
       bots.recover.pipe(
         Effect.catch((cause) => Effect.logError("Bot chat recovery failed", { cause })),
-        Effect.andThen(retryOperational(bots.followChatRenames, { operation: "bot-chat-renames" })),
+        Effect.andThen(retryOperational(bots.followChats, { operation: "bot-chats" })),
       ),
     );
     // A reply's command id names the mention and run, so both posting one records it once.

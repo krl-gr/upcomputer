@@ -1,7 +1,11 @@
 import * as NodeCrypto from "node:crypto";
 import { CommandId, MessageId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import type { OrchestrationV2AppThreadJson } from "@t3tools/contracts/orchestrationV2";
+import type {
+  OrchestrationV2AppThreadJson,
+  OrchestrationV2DomainEvent,
+} from "@t3tools/contracts/orchestrationV2";
 import { DEFAULT_RUNTIME_MODE } from "@t3tools/contracts/providerPolicy";
+import { isAttachmentOnlyBootstrapPrompt } from "@t3tools/shared/composerContextReferences";
 import {
   BOT_MEMORY_CONTEXT_BUDGET,
   BotAppearance,
@@ -22,6 +26,7 @@ import {
   TaskId,
   TaskTag,
   type Bot,
+  type BotLastMessage,
   type Task,
 } from "@t3tools/tasks-contracts/v1";
 import * as Context from "effect/Context";
@@ -54,6 +59,17 @@ import type {
 import { makeFirstUseRecorder } from "../telemetry/firstUse.ts";
 
 const now = Effect.map(DateTime.now, DateTime.formatIso);
+
+/** Characters of a chat's last message its bot's row gets: more than any row shows. */
+const LAST_MESSAGE_LENGTH = 300;
+
+/** Whether an event can change what `lastMessageOf` returns. Streamed text never does. */
+const changesLastMessage = (event: OrchestrationV2DomainEvent) =>
+  event.type === "message.updated"
+    ? !event.payload.streaming &&
+      (event.payload.role === "assistant" || event.payload.createdBy === "user")
+    : event.type === "run.updated" &&
+      (event.payload.status === "rolled_back" || event.payload.status === "cancelled");
 const decodeProjects = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Array(ProjectId)));
 const decodeMemories = Schema.decodeUnknownEffect(Schema.Array(BotMemory));
 const decodeProposals = Schema.decodeUnknownEffect(Schema.Array(BotMemoryProposal));
@@ -179,10 +195,11 @@ export class BotService extends Context.Service<
      */
     readonly nameChat: (agentId: TaskAgentId) => Effect.Effect<void>;
     /**
-     * Renaming a bot's chat renames the bot. Runs for as long as the server does, from
-     * after `recover`, which gives drifted chats their bot's name.
+     * Renaming a bot's chat renames the bot, and a finished message there tells clients to load
+     * their bots again. Runs for as long as the server does, from after `recover`, which gives
+     * drifted chats their bot's name.
      */
-    readonly followChatRenames: Effect.Effect<void, TaskError>;
+    readonly followChats: Effect.Effect<void, TaskError>;
     readonly remove: (agentId: TaskAgentId) => Effect.Effect<void, TaskError>;
     /**
      * Archived, the bot leaves lists and starts no task runs; its chat, memory and tasks stay,
@@ -704,8 +721,10 @@ const make = Effect.gen(function* () {
       ),
     );
   });
-  const followChatRenames = Stream.suspend(() => threads.streamDomainEvents).pipe(
+  const followChats = Stream.suspend(() => threads.streamDomainEvents).pipe(
     Stream.runForEach((event) => {
+      if (changesLastMessage(event))
+        return chatTitles.has(event.threadId) ? repository.announceAgentsChanged : Effect.void;
       if (event.type !== "thread.metadata-updated") return Effect.void;
       const known = chatTitles.get(event.threadId);
       if (known === undefined) return Effect.void;
@@ -718,6 +737,37 @@ const make = Effect.gen(function* () {
       );
     }),
   );
+  /**
+   * The last thing the person or the bot said, by the chat's own order. Left out: messages of
+   * agents, schedules and guests, idle compactions, unfinished text, and what the chat hides
+   * (rewound turns, and queued ones cancelled before they started).
+   */
+  const lastMessageOf = Effect.fn("BotService.lastMessageOf")(function* (threadId: ThreadId) {
+    const [message] = yield* sql<BotLastMessage>`
+      SELECT m.role, m.created_at AS "at",
+        substr(json_extract(m.payload_json, '$.text'), 1, ${LAST_MESSAGE_LENGTH}) AS "text"
+      FROM orchestration_v2_projection_messages m
+      LEFT JOIN orchestration_v2_projection_runs r ON r.run_id = m.run_id
+      WHERE m.thread_id = ${threadId} AND m.streaming = 0
+        AND (m.role = 'assistant' OR (
+          m.role = 'user'
+          AND json_extract(m.payload_json, '$.createdBy') = 'user'
+          AND json_extract(m.payload_json, '$.scheduledTaskId') IS NULL
+          AND json_extract(m.payload_json, '$.idleCompaction') IS NULL
+          AND json_extract(m.payload_json, '$.context.guest') IS NULL
+        ))
+        AND (
+          trim(json_extract(m.payload_json, '$.text'), char(9, 10, 13, 32)) <> ''
+          OR json_array_length(m.payload_json, '$.attachments') > 0
+        )
+        AND (r.status IS NULL OR NOT (
+          r.status = 'rolled_back'
+          OR (r.status = 'cancelled' AND json_extract(r.payload_json, '$.startedAt') IS NULL)
+        ))
+      ORDER BY m.created_at DESC, m.message_id DESC LIMIT 1`;
+    if (message === undefined) return null;
+    return isAttachmentOnlyBootstrapPrompt(message.text) ? { ...message, text: "" } : message;
+  });
   const save = Effect.fn("BotService.save")(function* (raw: BotWriteInput) {
     const input = yield* decodeBotWrite(raw);
     const stored = yield* rows;
@@ -1125,6 +1175,7 @@ const make = Effect.gen(function* () {
               activeTaskRunThreadIds: active.map((row) => ThreadId.make(row.threadId)),
               chatHasTasks: tasks?.found === 1,
               openTaskCount: open?.count ?? 0,
+              lastMessage: yield* lastMessageOf(bot.threadId),
               ...(run === undefined
                 ? {}
                 : {
@@ -1142,7 +1193,7 @@ const make = Effect.gen(function* () {
     ),
     recover: rows.pipe(
       // Chats that drifted while nothing kept them in step take their bot's name. This sets
-      // every bot's baseline for `followChatRenames`, so it runs even when a chat is missing.
+      // every bot's baseline for `followChats`, so it runs even when a chat is missing.
       Effect.tap((items) =>
         Effect.forEach(
           items,
@@ -1257,7 +1308,7 @@ const make = Effect.gen(function* () {
           ),
         ),
     ),
-    followChatRenames: followChatRenames.pipe(Effect.mapError(asError)),
+    followChats: followChats.pipe(Effect.mapError(asError)),
     get: Effect.fn("BotService.getBot")(function* (agentId) {
       return yield* get(agentId);
     }, Effect.mapError(asError)),
