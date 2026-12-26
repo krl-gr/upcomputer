@@ -1,6 +1,6 @@
 import { isMacPlatform } from "@t3tools/shared/keybindings";
 import { useNavigate } from "@tanstack/react-router";
-import { T, useMessages } from "gt-react";
+import { T } from "gt-react";
 
 import { WorkspacePageContainer } from "../components/WorkspacePageContainer";
 import { WorkspacePageHeader } from "../components/WorkspacePageHeader";
@@ -10,12 +10,8 @@ import { SidebarInset } from "../components/ui/sidebar";
 import { isElectron } from "../env";
 import { ComputerIcon } from "../sidebarComputers/SidebarComputersSection";
 import { useSidebarComputerSelection } from "../sidebarComputers/sidebarComputerSelection";
-import {
-  computerRunCountGroups,
-  computerShortcutLabel,
-} from "../sidebarComputers/sidebarComputers.logic";
+import { computerShortcutLabel } from "../sidebarComputers/sidebarComputers.logic";
 import { useSidebarComputers, type SidebarComputer } from "../sidebarComputers/useSidebarComputers";
-import { runCountSummary } from "../sidebarThreadRow/runCountBadge";
 import { textDirection } from "../textDirection";
 import { ComputerFacts } from "./ComputerFacts";
 import { ComputerNotices } from "./ComputerNotice";
@@ -64,27 +60,20 @@ function ComputerView(props: {
   readonly shortcut: string | null;
 }) {
   const { computer, shortcut } = props;
-  const m = useMessages();
   const activity = useComputerActivity(computer);
   const reach = computerReach(computer.presentation.connection);
-  const groups = computerRunCountGroups(computer.counts);
-  const summary = groups.length > 0 ? runCountSummary(groups, m) : null;
   return (
     <>
       <ComputerPageHeader computer={computer} live={reach === "live"} />
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <WorkspacePageContainer className="@container gap-8">
+        <WorkspacePageContainer width="wide" className="@container gap-8">
           <ComputerNotices computer={computer} reach={reach} pressure={activity.pressure} />
           {reach === "away" ? (
             <LastSeenWorkloads environmentId={computer.environmentId} />
           ) : (
             <>
               <ComputerVitals activity={activity} />
-              <ComputerWorkloads
-                environmentId={computer.environmentId}
-                activity={activity}
-                summary={summary}
-              />
+              <ComputerWorkloads environmentId={computer.environmentId} activity={activity} />
             </>
           )}
           <ComputerFacts

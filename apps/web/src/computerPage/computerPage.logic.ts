@@ -114,26 +114,52 @@ export function groupWorkloads(
 export const usageOf = (usage: Usage, metric: UsageMetric) =>
   metric === "memory" ? usage.memoryBytes : usage.cpuCores;
 
-/** Largest first; Up.computer itself stays last, so the list starts with work a person can stop. */
+/** Whole percents, as shown, so a processor list does not reshuffle over differences nobody sees. */
+function shownCpuPercent(cores: number, totalCores: number): number {
+  const percent = totalCores > 0 ? (cores / totalCores) * 100 : 0;
+  return percent > 0.05 && percent < 1 ? 0.5 : Math.round(percent);
+}
+
+/**
+ * Largest first, and by memory where the processor share is the same. Up.computer itself stays
+ * last, so the list starts with work a person can stop.
+ */
 export function sortWorkloads<T extends { readonly workload: Workload }>(
   rows: ReadonlyArray<T>,
   metric: UsageMetric,
+  totalCores: number,
 ): ReadonlyArray<T> {
+  const cpu = ({ workload }: T) =>
+    metric === "cpu" ? shownCpuPercent(workload.cpuCores, totalCores) : 0;
   return rows.toSorted((left, right) => {
     const leftApp = left.workload.kind === "app";
     if (leftApp !== (right.workload.kind === "app")) return leftApp ? 1 : -1;
-    return usageOf(right.workload, metric) - usageOf(left.workload, metric);
+    return cpu(right) - cpu(left) || right.workload.memoryBytes - left.workload.memoryBytes;
   });
 }
 
-/** The rows in an earlier order, so a list being pointed at does not move; new rows come last. */
-export function keepOrder<T extends { readonly workload: Workload }>(
-  rows: ReadonlyArray<T>,
+/** The agent or shell itself first, then what it started, largest first. */
+export function sortProcesses(
+  processes: ReadonlyArray<ResourceTelemetryProcess>,
+  metric: UsageMetric,
+): ReadonlyArray<ResourceTelemetryProcess> {
+  const usage = (process: ResourceTelemetryProcess) =>
+    metric === "memory" ? process.residentBytes : process.cpuPercent;
+  return [
+    ...processes.slice(0, 1),
+    ...processes.slice(1).toSorted((left, right) => usage(right) - usage(left)),
+  ];
+}
+
+/** Items in an earlier order, so a list being pointed at does not move; new ones come last. */
+export function keepOrder<T>(
+  items: ReadonlyArray<T>,
   order: ReadonlyArray<string>,
+  keyOf: (item: T) => string,
 ): ReadonlyArray<T> {
   const place = new Map(order.map((key, index) => [key, index]));
-  const placeOf = (row: T) => place.get(row.workload.key) ?? order.length;
-  return rows.toSorted((left, right) => placeOf(left) - placeOf(right));
+  const placeOf = (item: T) => place.get(keyOf(item)) ?? order.length;
+  return items.toSorted((left, right) => placeOf(left) - placeOf(right));
 }
 
 export interface MachineUsage {
