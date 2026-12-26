@@ -989,9 +989,9 @@ describe("DesktopBackendManager", () => {
           yield* instance.start;
           yield* Deferred.await(started);
           const stopFiber = yield* instance
-            .stop({ timeout: Duration.seconds(5) })
+            .stop({ timeout: DesktopBackendManager.BACKEND_QUIT_STOP_TIMEOUT })
             .pipe(Effect.forkChild);
-          yield* TestClock.adjust(Duration.millis(2_999));
+          yield* TestClock.adjust(Duration.millis(4_999));
           assert.deepEqual(events, ['{"version":1,"type":"desktopShutdownRequest"}']);
 
           yield* TestClock.adjust(Duration.millis(1));

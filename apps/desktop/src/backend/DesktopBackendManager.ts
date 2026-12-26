@@ -66,9 +66,9 @@ export const BACKEND_QUIT_STOP_TIMEOUT = Duration.sum(
   Duration.seconds(2),
 );
 const DEFAULT_BACKEND_OUTPUT_DRAIN_TIMEOUT = Duration.seconds(5);
-// Quit and update stop each backend within 5 seconds, so a backend that does
-// not answer the request still gets killed inside that bound.
-const BACKEND_SHUTDOWN_REQUEST_TIMEOUT = Duration.seconds(3);
+// The same grace SIGTERM gives elsewhere; the kill after it is immediate on Windows, so a
+// backend that does not answer still ends within BACKEND_QUIT_STOP_TIMEOUT.
+const BACKEND_SHUTDOWN_REQUEST_TIMEOUT = DEFAULT_BACKEND_TERMINATE_GRACE;
 const SHUTDOWN_REQUEST_LINE = new TextEncoder().encode(
   `${Schema.encodeSync(Schema.fromJsonString(DesktopShutdownRequest))({
     version: 1,
