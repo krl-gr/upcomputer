@@ -54,8 +54,10 @@ export function BotChatPanelSource(props: {
   useLayoutEffect(() => {
     publishBotChatPanel(threadKey, render);
   });
+  // A layout effect: folding a phone remounts the route, and a later clean-up would take away the
+  // panel the new route has just published.
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a chat that is left opens on the chat again, not on its panel
-  useEffect(
+  useLayoutEffect(
     () => () => {
       publishBotChatPanel(threadKey, null);
       setBotChatPanelOpen(threadKey, false);
