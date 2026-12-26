@@ -8,18 +8,22 @@
 #   T3CODE_CHANNEL           release train to follow: stable, nightly, or preview
 #                            (default: nightly, the only one with a server download so far)
 #   T3CODE_VERSION           exact version to install (overrides T3CODE_CHANNEL)
-#   T3CODE_HOME              Up.computer home directory (default: ~/.upcomputer)
-#   T3CODE_INSTALL_BIN_DIR   where the `up` command goes (default: ~/.local/bin)
+#   UPCOMPUTER_HOME          Up.computer home directory (default: ~/.upcomputer);
+#                            T3CODE_HOME works too
+#   UPCOMPUTER_INSTALL_BIN_DIR
+#                            where the `up` command goes (default: ~/.local/bin);
+#                            T3CODE_INSTALL_BIN_DIR works too
 #   T3CODE_RELEASE_BASE_URL  mirror for releases/download (default: GitHub)
 #
-# The archive is unpacked into $T3CODE_HOME/runtime/versions/<version>, the
+# The archive is unpacked into <home>/runtime/versions/<version>, the
 # same layout `t3 service install` uses, so the service reuses this download
 # instead of fetching the release again.
 set -eu
 
 repo="krl-gr/upcomputer"
 base_url="${T3CODE_RELEASE_BASE_URL:-https://github.com/${repo}/releases/download}"
-t3_home="${T3CODE_HOME:-$HOME/.upcomputer}"
+# `up` prefers the UPCOMPUTER_ names too (packages/shared/src/upcomputerEnv.ts).
+t3_home="${UPCOMPUTER_HOME:-${T3CODE_HOME:-$HOME/.upcomputer}}"
 case "$t3_home" in
   /*) ;;
   *)
@@ -28,7 +32,7 @@ case "$t3_home" in
     t3_home="${t3_cwd%??}/$t3_home"
     ;;
 esac
-bin_dir="${T3CODE_INSTALL_BIN_DIR:-$HOME/.local/bin}"
+bin_dir="${UPCOMPUTER_INSTALL_BIN_DIR:-${T3CODE_INSTALL_BIN_DIR:-$HOME/.local/bin}}"
 # Trailing slashes would put `//` in the paths the t3 command guard compares.
 while [ "${t3_home%/}" != "$t3_home" ] && [ "$t3_home" != / ]; do t3_home="${t3_home%/}"; done
 while [ "${bin_dir%/}" != "$bin_dir" ] && [ "$bin_dir" != / ]; do bin_dir="${bin_dir%/}"; done

@@ -660,7 +660,7 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
     path: "scripts/install.sh",
     requires: [
       'repo="krl-gr/upcomputer"',
-      "${T3CODE_HOME:-$HOME/.upcomputer}",
+      "${UPCOMPUTER_HOME:-${T3CODE_HOME:-$HOME/.upcomputer}}",
       'tag="core-v${version}"',
     ],
     forbids: ["t3.codes", "pingdotgg"],

@@ -213,6 +213,23 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("install.sh t3 
       expect(relative.code, relative.output).toBe(0);
       expect(relative.output).toContain(`'export PATH="$PATH:$HOME/bin"'`);
 
+      // Like `up` itself, the UPCOMPUTER_ names win over T3CODE_*.
+      const named = await installOver({
+        script: "install.sh",
+        home,
+        binDir,
+        env: {
+          T3CODE_HOME: NodePath.join(root, "ignored-home"),
+          T3CODE_INSTALL_BIN_DIR: NodePath.join(root, "ignored-bin"),
+          UPCOMPUTER_HOME: home,
+          UPCOMPUTER_INSTALL_BIN_DIR: NodePath.join(root, "named-bin"),
+        },
+      });
+      expect(named.code, named.output).toBe(0);
+      expect(await NodeFSP.readFile(NodePath.join(root, "named-bin/up"), "utf8")).toBe(
+        launcherScript(NodePath.join(home, "runtime/versions/1.2.3/t3")),
+      );
+
       // A launcher script someone edited is theirs now.
       const edited = `${launcherScript(NodePath.join(home, "runtime/versions/1.2.3/t3"))}# mine\n`;
       await NodeFSP.writeFile(link, edited);
