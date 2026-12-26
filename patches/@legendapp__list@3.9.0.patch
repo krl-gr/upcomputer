@@ -1,5 +1,5 @@
 diff --git a/react-native.js b/react-native.js
-index 785118ab1ac204e831ea6167331a6e8dbc34ed98..6716f967020436c59ed4626c3096e73d1ef217fd 100644
+index 785118ab1ac204e831ea6167331a6e8dbc34ed98..acaa0cb8eee17ba595dd85b5a28a1a677f5a7685 100644
 --- a/react-native.js
 +++ b/react-native.js
 @@ -1344,7 +1344,8 @@ function checkAtBottom(ctx, allowedEdge, allowGateCreatedInCurrentCheck) {
@@ -12,7 +12,17 @@ index 785118ab1ac204e831ea6167331a6e8dbc34ed98..6716f967020436c59ed4626c3096e73d
      const isAtEnd = isContentLess || distanceFromEnd <= EDGE_POSITION_EPSILON;
      const deferEndExit = !isAtEnd && state.measuringContainersInLayout && (maintainingScrollAtEnd === "pending-instant" || maintainingScrollAtEnd === "pending-animated") && !state.endFollowInterrupted && peek$(ctx, "isAtEnd");
      if (!deferEndExit) set$(ctx, "isAtEnd", isAtEnd);
-@@ -7486,6 +7487,10 @@ function handleLayout(ctx, layoutParam, setCanRender) {
+@@ -2502,6 +2503,9 @@ function finishScrollTo(ctx) {
+   var _a3, _b, _c;
+   const state = ctx.state;
+   if (state == null ? void 0 : state.scrollingTo) {
++    // Up.computer patch, from 3.9.2: the initial scroll's retry steps 1 short of its target and back a
++    // frame later. Dropping the way back reads as the user leaving the end, and stops end following.
++    state.scheduledWork.flush("checkFinishedScrollRetryFrame");
+     cancelScrollCompletionChecks(state);
+     const resolvePendingScroll = ((_a3 = ctx.scrollRequestTracker) == null ? void 0 : _a3.isWaitingToRun()) ? void 0 : state.pendingScrollResolve;
+     if (resolvePendingScroll) {
+@@ -7486,6 +7490,10 @@ function handleLayout(ctx, layoutParam, setCanRender) {
      if (state) {
        const crossAxisPadding = state.props.horizontal ? (state.props.stylePaddingTop || 0) + (state.props.stylePaddingBottom || 0) : (state.props.stylePaddingLeft || 0) + (state.props.stylePaddingRight || 0);
        state.needsOtherAxisSize = otherAxisSize - crossAxisPadding < 10;
@@ -23,7 +33,54 @@ index 785118ab1ac204e831ea6167331a6e8dbc34ed98..6716f967020436c59ed4626c3096e73d
      }
      if (IS_DEV && measuredLength === 0) {
        warnDevOnce(
-@@ -8288,7 +8293,10 @@ function createImperativeHandle(ctx, scheduleImperativeScrollCommit) {
+@@ -7570,6 +7578,7 @@ function saveItemSizeEstimates(ctx, owner) {
+ }
+ 
+ // src/core/onScroll.ts
++var INSET_SHIFT_SETTLE_MS = 250;
+ function trackInitialScrollNativeProgress(state, newScroll) {
+   const initialNativeScrollWatchdog = initialScrollWatchdog.get(state);
+   const didInitialScrollReachTarget = !!initialNativeScrollWatchdog && initialScrollWatchdog.didReachTarget(newScroll, initialNativeScrollWatchdog);
+@@ -7628,7 +7637,16 @@ function onScroll(ctx, event, notify = true) {
+   if (shouldIgnoreNegativeInsetChange) {
+     return;
+   }
+-  let nativeGeometryChanged = insetChanged;
++  // Up.computer patch: Android applies insets as padding, so its scroll events never carry one. The scrolls
++  // the keyboard view makes for a new inset are not the user leaving the end; return once they settle.
++  const shiftedByInset = Platform.OS === "android" && !state.isDragging && peek$(ctx, "isFollowingEnd") && Date.now() - (state.insetShiftTime || 0) < INSET_SHIFT_SETTLE_MS;
++  let nativeGeometryChanged = insetChanged || shiftedByInset;
++  if (shiftedByInset) {
++    state.insetShiftTime = Date.now();
++    state.scheduledWork.timeout(() => {
++      if (peek$(ctx, "isFollowingEnd")) doMaintainScrollAtEnd(ctx);
++    }, INSET_SHIFT_SETTLE_MS, "insetShiftSettle");
++  }
+   const nativeScreenReaderEnabled = Platform.OS !== "web" && isScreenReaderEnabled();
+   if (Platform.OS !== "web") {
+     const axis = state.props.horizontal ? "width" : "height";
+@@ -7750,7 +7768,7 @@ var ScheduledWork = class {
+   }
+   frame(callback, key) {
+     this.cancel(key);
+-    const work = { cancel: () => cancelAnimationFrame(handle) };
++    const work = { callback, cancel: () => cancelAnimationFrame(handle) };
+     this.work.set(key, work);
+     const handle = requestAnimationFrame(() => {
+       if (this.work.get(key) === work) {
+@@ -7770,6 +7788,11 @@ var ScheduledWork = class {
+       work.cancel();
+     }
+   }
++  flush(key) {
++    const work = this.work.get(key);
++    this.cancel(key);
++    if (work && work.callback) work.callback();
++  }
+   has(key) {
+     return this.work.has(key);
+   }
+@@ -8288,7 +8311,10 @@ function createImperativeHandle(ctx, scheduleImperativeScrollCommit) {
        contentLength: getContentSize(ctx),
        data: state.props.data,
        dataKey: state.props.dataKey,
@@ -35,8 +92,16 @@ index 785118ab1ac204e831ea6167331a6e8dbc34ed98..6716f967020436c59ed4626c3096e73d
        elementAtIndex: (index) => {
          var _a3;
          return (_a3 = ctx.viewRefs.get(findContainerId(ctx, getId(state, index)))) == null ? void 0 : _a3.current;
+@@ -8329,6 +8355,7 @@ function createImperativeHandle(ctx, scheduleImperativeScrollCommit) {
+         return;
+       }
+       state.viewabilityInsetEnd = next;
++      state.insetShiftTime = Date.now();
+       if (isScreenReaderEnabled()) armAppScrollRearm(ctx);
+       if (state.viewabilityConfigCallbackPairs && state.startNoBuffer != null && state.endNoBuffer != null) {
+         updateViewableItems(
 diff --git a/react-native.mjs b/react-native.mjs
-index 8aae009e1fcd890150e5f216c488ef8ee1747940..ab32020e23a18cddeb06730786cd6d4ada6bb3cb 100644
+index 8aae009e1fcd890150e5f216c488ef8ee1747940..34e544afbfec77cd169b021e6df3c1f778908863 100644
 --- a/react-native.mjs
 +++ b/react-native.mjs
 @@ -1323,7 +1323,8 @@ function checkAtBottom(ctx, allowedEdge, allowGateCreatedInCurrentCheck) {
@@ -49,7 +114,17 @@ index 8aae009e1fcd890150e5f216c488ef8ee1747940..ab32020e23a18cddeb06730786cd6d4a
      const isAtEnd = isContentLess || distanceFromEnd <= EDGE_POSITION_EPSILON;
      const deferEndExit = !isAtEnd && state.measuringContainersInLayout && (maintainingScrollAtEnd === "pending-instant" || maintainingScrollAtEnd === "pending-animated") && !state.endFollowInterrupted && peek$(ctx, "isAtEnd");
      if (!deferEndExit) set$(ctx, "isAtEnd", isAtEnd);
-@@ -7465,6 +7466,10 @@ function handleLayout(ctx, layoutParam, setCanRender) {
+@@ -2481,6 +2482,9 @@ function finishScrollTo(ctx) {
+   var _a3, _b, _c;
+   const state = ctx.state;
+   if (state == null ? void 0 : state.scrollingTo) {
++    // Up.computer patch, from 3.9.2: the initial scroll's retry steps 1 short of its target and back a
++    // frame later. Dropping the way back reads as the user leaving the end, and stops end following.
++    state.scheduledWork.flush("checkFinishedScrollRetryFrame");
+     cancelScrollCompletionChecks(state);
+     const resolvePendingScroll = ((_a3 = ctx.scrollRequestTracker) == null ? void 0 : _a3.isWaitingToRun()) ? void 0 : state.pendingScrollResolve;
+     if (resolvePendingScroll) {
+@@ -7465,6 +7469,10 @@ function handleLayout(ctx, layoutParam, setCanRender) {
      if (state) {
        const crossAxisPadding = state.props.horizontal ? (state.props.stylePaddingTop || 0) + (state.props.stylePaddingBottom || 0) : (state.props.stylePaddingLeft || 0) + (state.props.stylePaddingRight || 0);
        state.needsOtherAxisSize = otherAxisSize - crossAxisPadding < 10;
@@ -60,7 +135,54 @@ index 8aae009e1fcd890150e5f216c488ef8ee1747940..ab32020e23a18cddeb06730786cd6d4a
      }
      if (IS_DEV && measuredLength === 0) {
        warnDevOnce(
-@@ -8267,7 +8272,10 @@ function createImperativeHandle(ctx, scheduleImperativeScrollCommit) {
+@@ -7549,6 +7557,7 @@ function saveItemSizeEstimates(ctx, owner) {
+ }
+ 
+ // src/core/onScroll.ts
++var INSET_SHIFT_SETTLE_MS = 250;
+ function trackInitialScrollNativeProgress(state, newScroll) {
+   const initialNativeScrollWatchdog = initialScrollWatchdog.get(state);
+   const didInitialScrollReachTarget = !!initialNativeScrollWatchdog && initialScrollWatchdog.didReachTarget(newScroll, initialNativeScrollWatchdog);
+@@ -7607,7 +7616,16 @@ function onScroll(ctx, event, notify = true) {
+   if (shouldIgnoreNegativeInsetChange) {
+     return;
+   }
+-  let nativeGeometryChanged = insetChanged;
++  // Up.computer patch: Android applies insets as padding, so its scroll events never carry one. The scrolls
++  // the keyboard view makes for a new inset are not the user leaving the end; return once they settle.
++  const shiftedByInset = Platform.OS === "android" && !state.isDragging && peek$(ctx, "isFollowingEnd") && Date.now() - (state.insetShiftTime || 0) < INSET_SHIFT_SETTLE_MS;
++  let nativeGeometryChanged = insetChanged || shiftedByInset;
++  if (shiftedByInset) {
++    state.insetShiftTime = Date.now();
++    state.scheduledWork.timeout(() => {
++      if (peek$(ctx, "isFollowingEnd")) doMaintainScrollAtEnd(ctx);
++    }, INSET_SHIFT_SETTLE_MS, "insetShiftSettle");
++  }
+   const nativeScreenReaderEnabled = Platform.OS !== "web" && isScreenReaderEnabled();
+   if (Platform.OS !== "web") {
+     const axis = state.props.horizontal ? "width" : "height";
+@@ -7729,7 +7747,7 @@ var ScheduledWork = class {
+   }
+   frame(callback, key) {
+     this.cancel(key);
+-    const work = { cancel: () => cancelAnimationFrame(handle) };
++    const work = { callback, cancel: () => cancelAnimationFrame(handle) };
+     this.work.set(key, work);
+     const handle = requestAnimationFrame(() => {
+       if (this.work.get(key) === work) {
+@@ -7749,6 +7767,11 @@ var ScheduledWork = class {
+       work.cancel();
+     }
+   }
++  flush(key) {
++    const work = this.work.get(key);
++    this.cancel(key);
++    if (work && work.callback) work.callback();
++  }
+   has(key) {
+     return this.work.has(key);
+   }
+@@ -8267,7 +8290,10 @@ function createImperativeHandle(ctx, scheduleImperativeScrollCommit) {
        contentLength: getContentSize(ctx),
        data: state.props.data,
        dataKey: state.props.dataKey,
@@ -72,6 +194,14 @@ index 8aae009e1fcd890150e5f216c488ef8ee1747940..ab32020e23a18cddeb06730786cd6d4a
        elementAtIndex: (index) => {
          var _a3;
          return (_a3 = ctx.viewRefs.get(findContainerId(ctx, getId(state, index)))) == null ? void 0 : _a3.current;
+@@ -8308,6 +8334,7 @@ function createImperativeHandle(ctx, scheduleImperativeScrollCommit) {
+         return;
+       }
+       state.viewabilityInsetEnd = next;
++      state.insetShiftTime = Date.now();
+       if (isScreenReaderEnabled()) armAppScrollRearm(ctx);
+       if (state.viewabilityConfigCallbackPairs && state.startNoBuffer != null && state.endNoBuffer != null) {
+         updateViewableItems(
 diff --git a/react-native.web.js b/react-native.web.js
 index ca0217afce6086dcd0bb6d50492abd7a624cd2ae..43db6848f3303fe6628e2402ce6d7df6c1b06c53 100644
 --- a/react-native.web.js
