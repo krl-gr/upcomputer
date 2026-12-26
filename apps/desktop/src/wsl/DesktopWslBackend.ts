@@ -11,6 +11,7 @@ import * as NetService from "@t3tools/shared/Net";
 import * as DesktopObservability from "../app/DesktopObservability.ts";
 import * as DesktopBackendConfiguration from "../backend/DesktopBackendConfiguration.ts";
 import * as DesktopBackendPool from "../backend/DesktopBackendPool.ts";
+import * as DesktopHomeOwner from "../backend/DesktopHomeOwner.ts";
 import * as DesktopServerExposure from "../backend/DesktopServerExposure.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopWslEnvironment from "./DesktopWslEnvironment.ts";
@@ -126,10 +127,8 @@ export const layer = Layer.effect(
             Ref.set(preflightErrorRef, Option.some(failure.reason)).pipe(Effect.as(false)),
           onStartupFailure: (failure) =>
             failure.kind === "incompatible-database" ? recordRefusal(failure.reason) : Effect.void,
-          onStateDirOwned: () =>
-            recordRefusal(
-              "Another Up.computer server is using this distro's Up.computer home, or an older background service is set up for it. Stop that server or pair with it, or try `up update` in the distro. If the older launcher cannot update, run `up service uninstall` and optionally reinstall with `up service install` from a current CLI in the distro. Pass `--base-dir` with the service's Up.computer home to each command.",
-            ),
+          onStateDirOwned: (run) =>
+            recordRefusal(DesktopHomeOwner.wslHomeOwnedMessage(run.wslT3Home ?? null)),
           onReady: () =>
             Ref.set(refusedInstanceRef, Option.none()).pipe(
               Effect.andThen(Ref.set(preflightErrorRef, Option.none())),

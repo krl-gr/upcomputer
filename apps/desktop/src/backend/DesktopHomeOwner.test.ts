@@ -206,11 +206,10 @@ describe("DesktopHomeOwner.homeOwnedMessage", () => {
     assert.include(message, 'up service uninstall --base-dir "C:\\Users\\me\\.t3"');
   });
 
-  it("names a known home when no owner is recorded, and stays generic when the home is unknown", () => {
+  it("names a known home when no owner is recorded", () => {
     assert.include(
       DesktopHomeOwner.unknownHomeOwnerMessage("/home/me/.t3"),
       '`--base-dir "/home/me/.t3"`',
     );
-    assert.notInclude(DesktopHomeOwner.unknownHomeOwnerMessage(null), '--base-dir "');
   });
 });

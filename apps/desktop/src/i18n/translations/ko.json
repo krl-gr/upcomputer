@@ -146,12 +146,13 @@
   "b3b32bfa7854fcce": "WSL을 사용할 수 없습니다",
   "828925a7162b3b02": ["Up.computer를 WSL에서 시작할 수 없어(", ["reason"], ") 이번 실행에서는 Windows에서 실행됩니다. 다음에 앱을 시작할 때 WSL을 다시 시도합니다."],
   "9eb32f42d444bf4e": ["Up.computer를 WSL에서 시작할 수 없어(", ["reason"], ") 당분간 Windows에서 실행됩니다. WSL 문제를 해결한 다음 설정 > 공유 및 액세스에서 다시 켜세요."],
-  "20beba5888ab1f1e": "백그라운드 서비스 같은 다른 Up.computer 서버가 이 데이터 디렉터리를 사용 중이거나, 이 디렉터리에 이전 백그라운드 서비스가 설정되어 있습니다. 해당 서버를 중지하거나 `up update`를 실행해 보세요. 이전 실행기를 업데이트할 수 없으면 `up service uninstall`을 실행하고, 필요하면 최신 CLI에서 `up service install`로 다시 설치하세요. 각 명령에 서비스의 Up.computer 홈과 함께 `--base-dir`을 전달하세요. 그런 다음 Up.computer를 다시 여세요. 별도의 UPCOMPUTER_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다.",
   "ea8f25763a2870bb": [
     "백그라운드 서비스 같은 다른 Up.computer 서버가 이 데이터 디렉터리를 사용 중이거나, 이 디렉터리에 이전 백그라운드 서비스가 설정되어 있습니다. 해당 서버를 중지하거나 `up update`를 실행해 보세요. 이전 실행기를 업데이트할 수 없으면 `up service uninstall`을 실행하고, 필요하면 최신 CLI에서 `up service install`로 다시 설치하세요. 각 명령에 `",
     ["flag"],
     "`을(를) 전달하세요. 그런 다음 Up.computer를 다시 여세요. 별도의 UPCOMPUTER_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."
   ],
+  "10da47300fd8637c": "WSL의 다른 Up.computer 서버가 이 배포판의 Up.computer 홈을 사용 중이거나, 이 홈에 백그라운드 서비스가 설정되어 있습니다. 해당 서버를 중지하세요. 백그라운드 서비스라면 배포판에서 `systemctl --user disable --now t3code.service`를 실행하세요. 그런 다음 Up.computer를 다시 여세요.",
+  "bad09273c0be8abc": ["WSL의 다른 Up.computer 서버가 사용 중인 홈: ", ["home"], ". 또는 이 홈에 백그라운드 서비스가 설정되어 있습니다. 해당 서버를 중지하세요. 백그라운드 서비스라면 배포판에서 `systemctl --user disable --now t3code.service`를 실행하세요. 그런 다음 Up.computer를 다시 여세요."],
   "c8dd0b5acdd26f6d": ["Up.computer 백그라운드 서비스가 이 Up.computer 홈을 사용 중입니다(PID ", ["pid"], ", 포트 ", ["port"], ", 버전 ", ["version"], "). `", ["command"], "`로 중지한 후 Up.computer를 다시 여세요. 별도의 UPCOMPUTER_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."],
   "eaaa27c08f18fcd0": ["Up.computer 백그라운드 서비스가 이 Up.computer 홈을 사용 중입니다(PID ", ["pid"], ", 포트 ", ["port"], "). `", ["command"], "`로 중지한 후 Up.computer를 다시 여세요. 별도의 UPCOMPUTER_HOME을 설정하고 실행 중인 서버와 페어링할 수도 있습니다."],
   "2f42d5fffb886294": [
