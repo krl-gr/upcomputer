@@ -1574,3 +1574,27 @@ it.effect("a new bot is a first use; saving it again is not", () =>
     }),
   ),
 );
+
+it.effect("saving a bot's settings keeps its start statuses; a new bot starts on To Do", () =>
+  runRecorded(() =>
+    Effect.gen(function* () {
+      const bots = yield* BotService;
+      const repository = yield* TaskRepository;
+      const created = yield* bots.save(newBot());
+      assert.deepStrictEqual(created.agent.startStatuses, ["To Do"]);
+      // Set outside Bot Settings, as agent_update does.
+      const startStatuses = ["To Do", "Scheduled"];
+      yield* repository.upsertAgent({ ...created.agent, startStatuses });
+      const newer = { ...modelSelection, model: "gpt-5.5" };
+      for (const changes of [
+        { name: "Renamed" },
+        { name: "Renamed", config: { ...config, instructions: "Be brief." } },
+        { name: "Renamed", config: { ...config, modelSelection: newer } },
+      ]) {
+        const { agent } = yield* bots.save({ ...newBot(), ...changes });
+        assert.deepInclude(agent, { name: "Renamed", startStatuses });
+        if (changes.config) assert.deepInclude(agent.config, changes.config);
+      }
+    }),
+  ),
+);
