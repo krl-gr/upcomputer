@@ -1,5 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
-import { saveMobilePreferences, usageLimitsShowUsedAtom } from "../../state/preferences";
+import {
+  botMessagePreviewsAtom,
+  saveMobilePreferences,
+  usageLimitsShowUsedAtom,
+} from "../../state/preferences";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
 import { useGT } from "gt-react-native";
@@ -21,6 +25,7 @@ export function SettingsAppearanceRouteScreen() {
   const gt = useGT();
   const insets = useSafeAreaInsets();
   const showUsed = useAtomValue(usageLimitsShowUsedAtom);
+  const botMessagePreviews = useAtomValue(botMessagePreviewsAtom);
   const savePreferences = useAtomCommand(saveMobilePreferences);
 
   return (
@@ -49,6 +54,13 @@ export function SettingsAppearanceRouteScreen() {
             onValueChange={(value) => void savePreferences({ usageLimitsShowUsed: value })}
           />
           <SettingsRow icon="text.alignleft" label={gt`Thread rows`} target="SettingsThreadRows" />
+          <SettingsSwitchRow
+            label={gt`Bot message previews`}
+            subtitle={gt`Give each bot in Chats a second line with its last message and task runs.`}
+            disabled={botMessagePreviews === null}
+            value={botMessagePreviews === true}
+            onValueChange={(value) => void savePreferences({ botMessagePreviews: value })}
+          />
         </SettingsSection>
       </ScrollView>
     </SettingsScreen>

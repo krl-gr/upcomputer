@@ -1,9 +1,12 @@
+import { useAtomValue } from "@effect/atom-react";
 import { useNavigation } from "@react-navigation/native";
+import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedProjectRef } from "@t3tools/contracts/environment";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import { keepsBotOrder, moveKey } from "@t3tools/tasks-client/bots/botOrder";
+import { botPreviewText } from "@t3tools/tasks-client/bots/botPreview";
 import type { Bot } from "@t3tools/tasks-contracts/v1";
 import { useGT, useMessages } from "gt-react-native";
 import { use } from "react";
@@ -14,10 +17,12 @@ import { AppText as Text } from "../../components/ui/AppText";
 import * as Dialog from "../../components/ui/Dialog";
 import { Menu } from "../../components/ui/Menu";
 import { useControlTheme } from "../../components/ui/useControlTheme";
+import { RelativeTime } from "../../components/RelativeTime";
 import { cn } from "../../lib/cn";
 import { scopedThreadKey } from "../../lib/scopedEntities";
 import { NativePrimaryColumnContext } from "../../native/v5-workspace-context";
 import { useThreadShells } from "../../state/entities";
+import { botMessagePreviewsAtom } from "../../state/preferences";
 import { useEnvironmentsWithScope } from "../../state/session";
 import { useWorkspaceState } from "../../state/workspace";
 import { SidebarGroupHeader } from "../home/sidebar/SidebarGroupHeader";
@@ -38,7 +43,8 @@ const errorMessage = (cause: unknown) => (cause instanceof Error ? cause.message
 /**
  * The desktop sidebar's Bots group in the Chats list: its header with New bot, and the bots of
  * the computers Chats shows, one line each (the character showing its state, the name, the run
- * counts), each opening its chat. Hold a bot and move it to change the order its computer keeps.
+ * counts), or two with message previews on, each opening its chat. Hold a bot and move it to
+ * change the order its computer keeps.
  */
 export function BotsSection(props: {
   readonly environmentIds: ReadonlyArray<EnvironmentId>;
@@ -62,6 +68,7 @@ export function BotsSection(props: {
     shells.map((shell) => [scopedThreadKey(shell.environmentId, shell.id), shell]),
   );
   const selectedThreadKey = use(NativePrimaryColumnContext)?.selectedThreadKey ?? null;
+  const twoLine = useAtomValue(botMessagePreviewsAtom) === true;
   const searching = props.query.trim() !== "";
   if (sections.length === 0 || (searching && bots.length === 0)) return null;
   const several = sections.length > 1;
@@ -123,15 +130,20 @@ export function BotsSection(props: {
                 computer={several ? label(environmentId) : null}
                 shell={shellOf(environmentId)}
                 selected={selectedThreadKey === scopedThreadKey(environmentId, bot.threadId)}
+                twoLine={twoLine}
                 drag={drag}
               />
             )}
             renderLifted={({ environmentId, bot }) => (
-              <View className="min-h-[48px] flex-row items-center gap-3 px-5 py-2">
+              <View
+                className={cn(rowHeightClassName(twoLine), "flex-row items-center gap-3 px-5 py-2")}
+              >
                 <BotRowContent
                   environmentId={environmentId}
                   bot={bot}
                   status={botStatusOf(bot, shellOf(environmentId))}
+                  at={lastMessageAt(bot, shellOf(environmentId))}
+                  twoLine={twoLine}
                 />
               </View>
             )}
@@ -167,6 +179,26 @@ export function BotsSection(props: {
   );
 }
 
+/** A dragged row's lifted copy has the same height as the row, or it would jump. */
+const rowHeightClassName = (twoLine: boolean) => (twoLine ? "min-h-[64px]" : "min-h-[48px]");
+
+/** When the bot's chat last had a message; an older server only tells when the person wrote. */
+const lastMessageAt = (bot: Bot, shell: (threadId: ThreadId) => EnvironmentThreadShell | null) =>
+  bot.lastMessage?.at ?? shell(bot.threadId)?.latestUserMessageAt ?? null;
+
+/** The last message in one line; null where the bot's computer does not send it. */
+function useLastMessageText({ lastMessage }: Bot) {
+  const gt = useGT();
+  if (lastMessage === undefined) return null;
+  if (lastMessage === null) return gt`No messages yet`;
+  const message =
+    botPreviewText(lastMessage.text) ||
+    gt({ context: "a message that is only files or images" })`Attachment`;
+  return lastMessage.role === "user"
+    ? gt({ context: "the last message of a chat, written by the reader" })`You: ${{ message }}`
+    : message;
+}
+
 function BotRow(props: {
   readonly environmentId: EnvironmentId;
   readonly bot: Bot;
@@ -174,6 +206,7 @@ function BotRow(props: {
   readonly computer: string | null;
   readonly shell: (threadId: ThreadId) => EnvironmentThreadShell | null;
   readonly selected: boolean;
+  readonly twoLine: boolean;
   readonly drag: BotRowDrag;
 }) {
   const gt = useGT();
@@ -185,7 +218,9 @@ function BotRow(props: {
   const { colors } = useControlTheme();
   const sidebar = useSidebarSurface();
   const selectedColor = useSelectedRowColor();
-  const { bot, drag } = props;
+  const { bot, drag, twoLine } = props;
+  const lastMessage = useLastMessageText(bot);
+  const at = lastMessageAt(bot, props.shell);
   const status = botStatusOf(bot, props.shell);
   const runCounts = useThreadRunCounts(props.environmentId, bot.threadId);
   const tone = status === null ? null : BOT_STATUS_TONES[status.kind];
@@ -251,6 +286,8 @@ function BotRow(props: {
               accessibilityLabel={[
                 bot.agent.name,
                 statusText,
+                twoLine ? lastMessage : null,
+                twoLine && at !== null ? formatCompactRelativeTime(at, messages) : null,
                 props.computer,
                 runCounts.length > 0
                   ? gt`Runs: ${{ counts: runCounts.map((count) => `${count.label} ${count.count}`).join(", ") }}`
@@ -272,7 +309,8 @@ function BotRow(props: {
                 openChat();
               }}
               className={cn(
-                "min-h-[48px] flex-row items-center gap-3 py-2",
+                rowHeightClassName(twoLine),
+                "flex-row items-center gap-3 py-2",
                 sidebar
                   ? cn(
                       "mx-2 rounded-xl px-3",
@@ -289,7 +327,13 @@ function BotRow(props: {
                 props.selected && selectedColor ? { backgroundColor: selectedColor } : undefined
               }
             >
-              <BotRowContent environmentId={props.environmentId} bot={bot} status={status} />
+              <BotRowContent
+                environmentId={props.environmentId}
+                bot={bot}
+                status={status}
+                at={at}
+                twoLine={twoLine}
+              />
             </Pressable>
           </Menu>
         )}
@@ -302,18 +346,50 @@ function BotRowContent(props: {
   readonly environmentId: EnvironmentId;
   readonly bot: Bot;
   readonly status: ReturnType<typeof botStatusOf>;
+  readonly at: string | null;
+  readonly twoLine: boolean;
 }) {
-  const { bot, status } = props;
+  const { bot, status, at } = props;
+  const lastMessage = useLastMessageText(bot);
   const runCounts = useThreadRunCounts(props.environmentId, bot.threadId);
+  const state = status === null ? "idle" : BOT_CHARACTER_STATES[status.kind];
+  if (props.twoLine)
+    return (
+      <>
+        <View className="size-[44px] items-center justify-center">
+          <BotCharacter id={bot.agent.id} appearance={bot.appearance} size={50} state={state} />
+        </View>
+        <View className="min-w-0 flex-1">
+          <View className="flex-row items-center gap-2">
+            <Text
+              className="min-w-0 flex-1 text-base font-t3-medium text-foreground"
+              numberOfLines={1}
+            >
+              {bot.agent.name}
+            </Text>
+            {at === null ? null : (
+              <Text className="shrink-0 text-sm tabular-nums text-foreground-tertiary">
+                <RelativeTime timestamp={at} />
+              </Text>
+            )}
+          </View>
+          {lastMessage === null && runCounts.length === 0 ? null : (
+            <View className="flex-row items-center gap-2">
+              <Text className="min-w-0 flex-1 text-sm text-foreground-muted" numberOfLines={1}>
+                {lastMessage}
+              </Text>
+              {runCounts.length > 0 ? (
+                <ThreadRunCountNumbers counts={runCounts} textClassName="text-sm" />
+              ) : null}
+            </View>
+          )}
+        </View>
+      </>
+    );
   return (
     <>
       <View className="w-[22px] items-center justify-center">
-        <BotCharacter
-          id={bot.agent.id}
-          appearance={bot.appearance}
-          size={24}
-          state={status === null ? "idle" : BOT_CHARACTER_STATES[status.kind]}
-        />
+        <BotCharacter id={bot.agent.id} appearance={bot.appearance} size={24} state={state} />
       </View>
       <Text className="min-w-0 flex-1 text-base text-foreground" numberOfLines={1}>
         {bot.agent.name}

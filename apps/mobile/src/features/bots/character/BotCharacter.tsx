@@ -26,11 +26,14 @@ const POSES: {
   },
 };
 
+/** Units above the frame that a tall hat rises into. */
+const HAT_ROOM = 12;
+
 /**
  * The desktop's bot character at list size: its shape, color and accessory, framed on the body
  * like the desktop's small avatars. A state shows as the desktop's does once it has settled: the
  * pose, and the laptop, clock, sign or cage beside the bot. A bot that never chose a look draws
- * its id's.
+ * its id's. It takes a square; a tall hat rises above it.
  */
 export function BotCharacter(props: {
   readonly id: string;
@@ -50,12 +53,15 @@ export function BotCharacter(props: {
   // The desktop draws the character a fifth larger than a portrait to look the same size.
   const size = Math.round(props.size * 1.2);
   // The cage is the whole limited picture, so a small avatar frames the cage, not the body.
-  const viewBox = state === "limited" ? "0 0 128 128" : `0 ${shape.centerY - 64} 128 128`;
+  const hatRoom = state === "limited" ? 0 : HAT_ROOM;
+  const top = state === "limited" ? 0 : shape.centerY - 64;
+  const rise = (size * hatRoom) / 128;
   return (
     <Svg
       width={size}
-      height={size}
-      viewBox={viewBox}
+      height={size + rise}
+      viewBox={`0 ${top - hatRoom} 128 ${128 + hatRoom}`}
+      style={{ marginTop: -rise }}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >

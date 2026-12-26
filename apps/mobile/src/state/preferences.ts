@@ -131,6 +131,11 @@ export const usageLimitsShowUsedAtom = Atom.make((get): boolean | null => {
   if (!AsyncResult.isSuccess(preferences) || preferences.waiting) return null;
   return preferences.value.usageLimitsShowUsed === true;
 });
+/** Whether bot rows show the last message; null until the preferences have loaded. */
+export const botMessagePreviewsAtom = Atom.make((get): boolean | null => {
+  const preferences = get(mobilePreferencesAtom);
+  return AsyncResult.isSuccess(preferences) ? preferences.value.botMessagePreviews === true : null;
+});
 
 export function resizeImageAttachmentsFromPreferences(
   preferences: MobilePreferences.Preferences | undefined,
