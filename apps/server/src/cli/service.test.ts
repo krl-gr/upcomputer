@@ -124,7 +124,10 @@ it.layer(layerTest)("service commands", (it) => {
         baseDir,
       ]).pipe(
         Effect.andThen(
-          Effect.all([TestConsole.logLines, resolveHostCliCommand("up", ["--base-dir", baseDir])]),
+          Effect.all([
+            TestConsole.logLines,
+            resolveHostCliCommand("remote", ["--base-dir", baseDir]),
+          ]),
         ),
         Effect.provideService(BootService.BootService, service),
         Effect.provideService(HostProcess.Environment, {}),

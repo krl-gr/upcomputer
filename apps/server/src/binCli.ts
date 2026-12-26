@@ -291,7 +291,7 @@ function makeSubcommandEntries(
     },
     {
       name: "install",
-      description: "Install this version as the `t3` command.",
+      description: "Install this version as the `up` command.",
       // UpComputer: `install` links upstream's npm `t3`; the desktop app installs `up` instead.
       unlisted: true,
       load: () => import("./cli/install.ts").then((m) => m.installCommand.pipe(Command.unlisted)),

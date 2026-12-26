@@ -25,7 +25,7 @@ const SCHEMA_URL =
   "The t3.json JSON Schema id that editors fetch; upstream hosts it, up.computer serves only the older upcomputer.json.";
 const MOBILE_TOOLING = "Maintainer mobile tooling that drives upstream's dev builds; not shipped.";
 const CLI_INSTALLER =
-  "Upstream's CLI installer and npm launcher; Up.computer publishes neither yet (cliRelease fails closed).";
+  "Upstream's Windows CLI installer and npm launcher; Up.computer publishes neither.";
 const AUDIO_CPP =
   "Voice runtime and voice downloads from upstream's audio.cpp releases, accepted in audit M1: no user data.";
 const RELAY_STACK =
@@ -35,7 +35,7 @@ const AGENT_TOOLS =
 const POWERSHELL_TYPE = "The namespace of a type that a PowerShell script compiles for itself.";
 const TRIAGE_COMMAND = "Triage on the phone, which the `triage` product flag hides.";
 const CLI_INSTALL =
-  "The unlisted `install` command, which links upstream's npm `t3`; the desktop app installs `up`.";
+  "The `install` command on Windows, where Up.computer has no server download and upstream's `t3.cmd` stays.";
 const NPM_PACKAGE =
   "The npm package spec, for a server that a package runner started from upstream's `t3` package.";
 const GITHUB_APP =
@@ -311,11 +311,6 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     line: /`t3`|npx t3\.|Could not install t3:/,
     reason: CLI_INSTALL,
   },
-  {
-    path: "apps/server/src/binCli.ts",
-    line: /"Install this version as the `t3` command\."/,
-    reason: CLI_INSTALL,
-  },
 
   {
     path: "apps/server/src/cli/invocation.ts",
@@ -550,7 +545,6 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
   },
   { path: "scripts/build-npm-launcher.ts", line: /T3 Code CLI\./, reason: CLI_INSTALLER },
   { path: "scripts/npm-launcher/", reason: CLI_INSTALLER },
-  { path: "scripts/install.sh", reason: CLI_INSTALLER },
   { path: "scripts/install.ps1", reason: CLI_INSTALLER },
   {
     path: "scripts/generate-release-notes.ts",
