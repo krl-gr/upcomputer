@@ -7,6 +7,7 @@ import { isElectron } from "../../env";
 import { undoLatestThreadAction } from "../../hooks/showThreadUndoNotice";
 import { cn } from "../../lib/utils";
 import { useDesktopUpdateState } from "../../state/desktopUpdate";
+import { T3CodeImportSidebarCard } from "../../t3CodeImport/T3CodeImportSidebarCard";
 import { confirmAndInstallLocalUpdate } from "../../sidebarNotifications/useSidebarUpdates";
 import {
   getArm64IntelBuildWarningDescription,
@@ -190,6 +191,8 @@ export function SidebarFooterNotices() {
     <>
       {isElectron ? <SidebarArchitecturePill /> : null}
       <SidebarUndoNoticePill />
+      {/* Last, so a notice that comes and goes above it never moves its buttons. */}
+      <T3CodeImportSidebarCard />
     </>
   );
 }
