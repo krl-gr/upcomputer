@@ -147,8 +147,8 @@ export const MCP_APPS: readonly McpApp[] = [
       commands: (url) => [
         // Its MCP commands refuse to write while the Gateway runs.
         "openclaw gateway stop",
-        `openclaw mcp add t3code --url ${url} --transport streamable-http --auth oauth`,
-        "openclaw mcp login t3code",
+        `openclaw mcp add upcomputer --url ${url} --transport streamable-http --auth oauth`,
+        "openclaw mcp login upcomputer",
         "openclaw gateway start",
       ],
     },
@@ -168,12 +168,14 @@ export const MCP_APPS: readonly McpApp[] = [
       commands: (url) => [
         // `add` signs in on its first connection (30 s by default, too short to get a code);
         // `login` would clear that sign-in and need a second code.
-        `hermes mcp add t3code --url ${url} --auth oauth --connect-timeout 315`,
+        `hermes mcp add upcomputer --url ${url} --auth oauth --connect-timeout 315`,
       ],
     },
     steps: [
-      msg("Add t3code under mcp_servers in ~/.hermes/config.yaml, with the URL and auth: oauth."),
-      msg("Run hermes mcp login t3code."),
+      msg(
+        "Add upcomputer under mcp_servers in ~/.hermes/config.yaml, with the URL and auth: oauth.",
+      ),
+      msg("Run hermes mcp login upcomputer."),
     ],
     note: msg("On a remote host, paste the final URL back when asked."),
     docs: "https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp",

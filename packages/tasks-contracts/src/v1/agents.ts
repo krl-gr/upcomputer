@@ -1,13 +1,13 @@
 import {
-  ProviderInteractionMode,
+  EnvironmentId,
   IsoDateTime,
-  ModelSelection,
   PositiveInt,
   ProjectId,
-  RuntimeMode,
   ThreadId,
   TrimmedNonEmptyString,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import { ModelSelection } from "@t3tools/contracts/modelSelection";
+import { ProviderInteractionMode, RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 
@@ -25,6 +25,12 @@ export type TaskAgentRunId = typeof TaskAgentRunId.Type;
  */
 export const TaskAgentRunTriggerStatus = Schema.Literals(["failed", "interrupted", "blocked"]);
 export type TaskAgentRunTriggerStatus = typeof TaskAgentRunTriggerStatus.Type;
+
+/**
+ * What an agent must know about one linked computer (paths, tool locations, rules). It goes into
+ * the first message of every run that starts there; empty removes it.
+ */
+export const MachineNote = Schema.String.check(Schema.isMaxLength(10_000));
 
 export const TaskAgentConfig = Schema.Struct({
   role: TrimmedNonEmptyString,
@@ -54,8 +60,16 @@ export const TaskAgent = Schema.Struct({
    * agent searches leave it out unless asked. Absent from task agents RPC version 4 and older.
    */
   archivedAt: Schema.NullOr(IsoDateTime).pipe(Schema.withDecodingDefaultKey(Effect.succeed(null))),
+  /** The linked computer its runs work on; null: this one. Absent from RPC version 5 and older. */
+  runOn: Schema.NullOr(EnvironmentId).pipe(Schema.withDecodingDefaultKey(Effect.succeed(null))),
 });
 export type TaskAgent = typeof TaskAgent.Type;
+
+export const TaskAgentRunRemoteWait = Schema.Literals(["approval", "answer"]);
+export type TaskAgentRunRemoteWait = typeof TaskAgentRunRemoteWait.Type;
+
+export const TaskAgentRunRemoteStop = Schema.Literals(["requested", "unreachable"]);
+export type TaskAgentRunRemoteStop = typeof TaskAgentRunRemoteStop.Type;
 
 export const TaskAgentRun = Schema.Struct({
   id: TaskAgentRunId,
@@ -70,6 +84,23 @@ export const TaskAgentRun = Schema.Struct({
   triggerRunId: Schema.NullOr(TaskAgentRunId),
   /** The ended run this one continues in the same thread (agent_run_message or a person's message there); null otherwise. */
   continuesRunId: Schema.NullOr(TaskAgentRunId),
+  /**
+   * The linked computer the run works on; null: this one. Its chat is `remoteThreadId` there,
+   * null until that computer confirmed the start, and `threadId` names no chat here.
+   */
+  remoteEnvironmentId: Schema.NullOr(EnvironmentId).pipe(
+    Schema.withDecodingDefaultKey(Effect.succeed(null)),
+  ),
+  remoteThreadId: Schema.NullOr(ThreadId).pipe(Schema.withDecodingDefaultKey(Effect.succeed(null))),
+  /** Since when an active run's linked computer cannot be reached; the run goes on meanwhile. */
+  remoteContactLostAt: Schema.optional(Schema.NullOr(IsoDateTime)),
+  /** What an active run waits for in its chat on the linked computer. */
+  remoteWaitingFor: Schema.optional(Schema.NullOr(TaskAgentRunRemoteWait)),
+  /**
+   * A run that ended here but may still work there: its stop was just `requested`, or that
+   * computer is `unreachable` and is asked again until it answers.
+   */
+  remoteStop: Schema.optional(Schema.NullOr(TaskAgentRunRemoteStop)),
 });
 export type TaskAgentRun = typeof TaskAgentRun.Type;
 
@@ -84,6 +115,8 @@ export const TaskAgentUpsertInput = Schema.Struct({
   config: TaskAgentConfig,
   /** true archives the agent, false unarchives it; absent keeps its archived state. */
   archived: Schema.optional(Schema.Boolean),
+  /** The linked computer its runs work on, null for this one; absent keeps the current one. */
+  runOn: Schema.optional(Schema.NullOr(EnvironmentId)),
 });
 export type TaskAgentUpsertInput = typeof TaskAgentUpsertInput.Type;
 
@@ -111,6 +144,9 @@ export const AgentCreateInput = Schema.Struct({
   tools: Schema.optional(Schema.Array(TrimmedNonEmptyString)),
   skills: Schema.optional(Schema.Array(TrimmedNonEmptyString)),
   instructions: Schema.optional(TrimmedNonEmptyString),
+  runOn: Schema.optional(Schema.NullOr(EnvironmentId)),
+  /** The note for the computer the agent runs on, shared by every agent that runs there. */
+  machineNote: Schema.optional(MachineNote),
 });
 export type AgentCreateInput = typeof AgentCreateInput.Type;
 
@@ -133,6 +169,9 @@ export const AgentUpdateInput = Schema.Struct({
   skills: Schema.optional(Schema.Array(TrimmedNonEmptyString)),
   instructions: Schema.optional(TrimmedNonEmptyString),
   archived: Schema.optional(Schema.Boolean),
+  runOn: Schema.optional(Schema.NullOr(EnvironmentId)),
+  /** The note for the computer the agent runs on, shared by every agent that runs there. */
+  machineNote: Schema.optional(MachineNote),
 });
 export type AgentUpdateInput = typeof AgentUpdateInput.Type;
 

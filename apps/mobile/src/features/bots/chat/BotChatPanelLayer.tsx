@@ -1,4 +1,4 @@
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   NavigationProvider,
   useNavigation,
@@ -9,7 +9,6 @@ import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "r
 import { Animated as RNAnimated, Platform } from "react-native";
 import {
   KeyboardContext,
-  KeyboardController,
   useKeyboardContext,
   useReanimatedKeyboardAnimation,
 } from "react-native-keyboard-controller";
@@ -29,6 +28,7 @@ import { InspectorCloseContext } from "../../layout/inspector-bar-store";
 import { BOT_CHAT_FADE_SHARE, BotChatBottomFade } from "./BotChatEdgeFade";
 import { BotChatPanelContext, BotChatScreenContext } from "./botChatPanelContext";
 import { ContentUnderBarsContext } from "./contentUnderBars";
+import { goBackInBotChatPanel } from "./botChatBack";
 import {
   botChatKey,
   publishBotChatPanel,
@@ -82,6 +82,8 @@ export function BotChatPanelLayer(props: {
   readonly threadId: ThreadId;
   /** The composer's height above the screen's bottom edge, keyboard closed. */
   readonly composerHeight: SharedValue<number>;
+  /** The part of it that the cards above the composer take, such as an approval. */
+  readonly cardsHeight: SharedValue<number>;
   /** How much of that height slides under the keyboard. */
   readonly keyboardOffset: number;
 }) {
@@ -92,9 +94,10 @@ export function BotChatPanelLayer(props: {
 function Layer(props: {
   readonly threadKey: string;
   readonly composerHeight: SharedValue<number>;
+  readonly cardsHeight: SharedValue<number>;
   readonly keyboardOffset: number;
 }) {
-  const { threadKey, composerHeight, keyboardOffset } = props;
+  const { threadKey, composerHeight, cardsHeight, keyboardOffset } = props;
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const open = useBotChatPanelOpen(threadKey);
@@ -111,27 +114,27 @@ function Layer(props: {
     const idle = requestIdleCallback(() => setWarm(true), { timeout: 2_000 });
     return () => cancelIdleCallback(idle);
   }, [hasPanel]);
-  // A native swipe back on a panel tab goes to the Chat tab. Any other way off the chat, such as
-  // a link popping to its parent thread, closes the panel and goes on.
+  // A native swipe back on a panel tab goes where the person came from. Any other way off the
+  // chat, such as a link popping to its parent thread, closes the panel and goes on.
   usePreventRemove(open, ({ data }) => {
+    if (data.action.type === "GO_BACK") return goBackInBotChatPanel(threadKey);
     close();
-    if (data.action.type !== "GO_BACK") navigation.dispatch(data.action);
+    navigation.dispatch(data.action);
   });
   // Android's Back resets the stack to the list rather than removing this route, which the guard
-  // above does not see; on a panel tab, Back goes to the Chat tab.
+  // above does not see.
   useHardwareBack(open, () => {
-    // With the keyboard up, Back closes only the keyboard.
-    if (KeyboardController.isVisible()) void KeyboardController.dismiss();
-    else close();
+    goBackInBotChatPanel(threadKey);
     return true;
   });
-  const { height: keyboard } = useReanimatedKeyboardAnimation();
+  const { height: keyboard, progress } = useReanimatedKeyboardAnimation();
   const shown = useDerivedValue(() =>
     PANEL_FADES ? withTiming(open ? 1 : 0, { duration: open ? 140 : 120 }) : open ? 1 : 0,
   );
-  // The keyboard lifts the composer; the panel ends where the lifted composer's own bottom is.
+  // The keyboard lifts the composer; the panel ends where the lifted composer's own bottom is, on
+  // the way there too: the sticky view takes the offset off by the keyboard's progress.
   const panelStyle = useAnimatedStyle(() => ({
-    paddingBottom: Math.max(0, -keyboard.value - keyboardOffset),
+    paddingBottom: Math.max(0, -keyboard.value - progress.value * keyboardOffset),
     opacity: shown.value,
   }));
   const fadeStyle = useAnimatedStyle(() => ({
@@ -146,8 +149,8 @@ function Layer(props: {
     },
   );
   const panel = useMemo(
-    () => ({ composerHeight, composerInset, shown: open, warm }),
-    [composerHeight, composerInset, open, warm],
+    () => ({ threadKey, composerHeight, cardsHeight, composerInset, shown: open, warm }),
+    [threadKey, composerHeight, cardsHeight, composerInset, open, warm],
   );
   return (
     <>

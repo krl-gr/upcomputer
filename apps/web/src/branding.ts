@@ -1,4 +1,4 @@
-import type { DesktopAppBranding } from "@t3tools/contracts";
+import type { DesktopAppBranding } from "@t3tools/contracts/ipc";
 import { UPCOMPUTER_PRODUCT_NAME, UPCOMPUTER_SITE_URL } from "@t3tools/shared/upcomputerIdentity";
 import { formatAppDisplayName, resolveHostedAppChannelLabel } from "./branding.logic";
 

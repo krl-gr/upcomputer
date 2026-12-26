@@ -7,14 +7,10 @@ import type {
   EnvironmentThread,
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
-import {
-  allowsPreviewTunnel,
-  EnvironmentId,
-  ThreadId,
-  type ScopedProjectRef,
-  type ScopedThreadRef,
-  type ServerConfig,
-} from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedProjectRef, ScopedThreadRef } from "@t3tools/contracts/environment";
+import { allowsPreviewTunnel } from "@t3tools/contracts/managedPolicy";
+import type { ServerConfig } from "@t3tools/contracts/server";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { quietThreadShellList } from "@t3tools/client-runtime/state/threads";
 import {
@@ -26,7 +22,8 @@ import {
 } from "@t3tools/shared/threadLinks";
 import { relabelThreadLinks } from "@t3tools/shared/threadLinksCopy";
 import * as Schema from "effect/Schema";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { msg, useGT, useMessages } from "gt-react-native";
 
 import { orchestrationEnvironment } from "./orchestration";
@@ -77,6 +74,14 @@ const threadTitleAtom = Atom.family((key: string) => {
       : FALLBACK_THREAD_TITLE;
   }).pipe(Atom.withLabel(`mobile-thread-title:${key}`));
 });
+
+const NO_THREAD_TITLE_ATOM = Atom.make<ThreadLinkTitle | null>(null);
+
+/** A thread's title, also when the shell leaves it out: empty until known, null once it is gone. */
+export function useOmittedThreadTitle(ref: ScopedThreadRef | null): string | null {
+  const title = useAtomValue(ref === null ? NO_THREAD_TITLE_ATOM : threadTitleAtom(threadKey(ref)));
+  return title === FALLBACK_THREAD_TITLE ? "" : title;
+}
 
 const decodeThreadKeys = Schema.decodeUnknownSync(Schema.Array(Schema.String));
 

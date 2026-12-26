@@ -1,20 +1,10 @@
 {
   "a296e790f9a214aa": ["Przełączyć na ", ["requestedApp"], "?"],
-  "0ce4afa127b42905": [
-    "Przełączenie zamknie ",
-    ["runningApp"],
-    ". Polecenia w lokalnych terminalach zostaną zatrzymane, a uruchomieni agenci mogą zostać przerwani."
-  ],
+  "0ce4afa127b42905": ["Przełączenie zamknie ", ["runningApp"], ". Polecenia w lokalnych terminalach zostaną zatrzymane, a uruchomieni agenci mogą zostać przerwani."],
   "ca6445ddae9080f7": ["Przełącz na ", ["requestedApp"]],
   "a1f25b9eb19f653d": ["Nie można przełączyć na ", ["requestedApp"]],
   "e596d72661bcd5cc": "Sprawdź, czy aplikacja jest nadal zainstalowana i czy masz uprawnienia do jej otwarcia.",
-  "bc6141a0927f0417": [
-    "Po tym komunikacie nastąpi zamknięcie ",
-    ["runningApp"],
-    ". Aby kontynuować, otwórz ",
-    ["requestedApp"],
-    " samodzielnie."
-  ],
+  "bc6141a0927f0417": ["Po tym komunikacie nastąpi zamknięcie ", ["runningApp"], ". Aby kontynuować, otwórz ", ["requestedApp"], " samodzielnie."],
   "be9c862bf6362cf6": "Podaj pełną ścieżkę do folderu kompilacji z plikiem index.html.",
   "2fcf62b16083c240": "Nie udało się zapisać wyboru interfejsu",
   "e65bbe9fcd576a10": "OK",
@@ -28,7 +18,7 @@
   "2a1bb6d6e945a5e9": "Skopiuj szczegóły",
   "36376190a4b2e0fa": "Zakończ",
   "8ac85f6f6b935f15": "Serwer nie zwrócił żadnych komunikatów.",
-  "1487e91b42c0be12": "Ta wersja Up.computer nie obsługuje historii migracji bazy danych. Użyj wersji, która ostatnio zapisała dane w tej bazie, lub zainstaluj zgodną aktualizację.",
+  "7ac6c5e098aabe51": "Upłynął limit czasu oczekiwania programu wslpath na odpowiedź WSL.",
   "4b99117c06a10209": ["Wersja ", ["version"], ". Dzienniki: ", ["logDir"]],
   "8d0e24a49eef1cd1": "Sprawdź serwer deweloperski i spróbuj ponownie.",
   "84da4a267b180590": "Zbuduj aplikację webową do tego folderu. Okno przeładuje się, gdy pojawi się index.html.",
@@ -144,48 +134,25 @@
   "c38ec1ad5100c82e": "Wymagana ręczna aktualizacja",
   "50423d47fe8e463f": "Ta kopia nie może instalować aktualizacji. Uruchom plik AppImage bezpośrednio lub zainstaluj pakiet .deb w Ubuntu lub Debianie.",
   "9836bb67559ddebc": "Otwórz stronę pobierania",
+  "1487e91b42c0be12": "Ta wersja Up.computer nie obsługuje historii migracji bazy danych. Użyj wersji, która ostatnio zapisała dane w tej bazie, lub zainstaluj zgodną aktualizację.",
   "387fc76d5a69dd0f": "Nie udało się uruchomić Up.computer",
-  "5f78375b944120c7": [
-    "Nie udało się uruchomić Up.computer",
-    ["reason"],
-    ". Zainstaluj ponownie najnowszą wersję, a jeśli to nie pomoże, wyślij nam dziennik z folderu ",
-    ["logDir"],
-    ".\n\nKrok: ",
-    ["stage"]
-  ],
-  "79071b2dcf22fd93": [
-    "Nie udało się uruchomić Up.computer",
-    ["reason"],
-    ". Zainstaluj ponownie najnowszą wersję, a jeśli to nie pomoże, wyślij nam dziennik.\n\nKrok: ",
-    ["stage"]
-  ],
+  "5f78375b944120c7": ["Nie udało się uruchomić Up.computer", ["reason"], ". Zainstaluj ponownie najnowszą wersję, a jeśli to nie pomoże, wyślij nam dziennik z folderu ", ["logDir"], ".\n\nKrok: ", ["stage"]],
+  "79071b2dcf22fd93": ["Nie udało się uruchomić Up.computer", ["reason"], ". Zainstaluj ponownie najnowszą wersję, a jeśli to nie pomoże, wyślij nam dziennik.\n\nKrok: ", ["stage"]],
   "6ef34e4975bbe3d8": "Ten katalog domowy Up.computer jest niedostępny",
   "b229593917579f7e": "Wpisz główny URL działającego serwera deweloperskiego Up.computer na tym urządzeniu, w sieci LAN lub w twoim tailnecie.",
   "93c549f4843756b5": "Zarządzana zasada Twojej organizacji zablokowała uruchomienie Up.computer. Przekaż poniższe szczegóły administratorowi IT.",
   "1aaa751d394564a6": "Nie udało się uruchomić Up.computer",
-  "8066cd5c0881cbf7": [
-    "Wersja ",
-    ["version"],
-    ". Up.computer spróbuje ponownie w tle. Dzienniki: ",
-    ["logDir"]
-  ],
+  "8066cd5c0881cbf7": ["Wersja ", ["version"], ". Up.computer spróbuje ponownie w tle. Dzienniki: ", ["logDir"]],
   "b3b32bfa7854fcce": "WSL jest niedostępny",
-  "828925a7162b3b02": [
-    "Nie udało się uruchomić Up.computer w WSL (",
-    ["reason"],
-    "), więc przy tym uruchomieniu działa w systemie Windows. Przy następnym starcie aplikacji ponownie spróbuje użyć WSL."
-  ],
-  "9eb32f42d444bf4e": [
-    "Nie udało się uruchomić Up.computer w WSL (",
-    ["reason"],
-    "), więc na razie działa w systemie Windows. Napraw WSL, a potem włącz go ponownie w Ustawienia > Udostępnianie i dostęp."
-  ],
-  "20beba5888ab1f1e": "Inny serwer Up.computer, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `up update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `up service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `up service install` z aktualnego interfejsu CLI. Do każdego polecenia przekaż `--base-dir` z katalogiem domowym Up.computer usługi. Następnie otwórz Up.computer ponownie. Możesz też ustawić oddzielne UPCOMPUTER_HOME i sparować się z uruchomionym serwerem.",
+  "828925a7162b3b02": ["Nie udało się uruchomić Up.computer w WSL (", ["reason"], "), więc przy tym uruchomieniu działa w systemie Windows. Przy następnym starcie aplikacji ponownie spróbuje użyć WSL."],
+  "9eb32f42d444bf4e": ["Nie udało się uruchomić Up.computer w WSL (", ["reason"], "), więc na razie działa w systemie Windows. Napraw WSL, a potem włącz go ponownie w Ustawienia > Udostępnianie i dostęp."],
   "ea8f25763a2870bb": [
     "Inny serwer Up.computer, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `up update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `up service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `up service install` z aktualnego interfejsu CLI. Do każdego polecenia przekaż `",
     ["flag"],
     "`. Następnie otwórz Up.computer ponownie. Możesz też ustawić oddzielne UPCOMPUTER_HOME i sparować się z uruchomionym serwerem."
   ],
+  "10da47300fd8637c": "Inny serwer Up.computer w WSL korzysta z katalogu domowego Up.computer tej dystrybucji albo jest dla niego skonfigurowana usługa w tle. Zatrzymaj ten serwer. W przypadku usługi w tle wykonaj `systemctl --user disable --now t3code.service` w tej dystrybucji. Następnie otwórz Up.computer ponownie.",
+  "bad09273c0be8abc": ["Inny serwer Up.computer w WSL korzysta z ", ["home"], " albo jest dla niego skonfigurowana usługa w tle. Zatrzymaj ten serwer. W przypadku usługi w tle wykonaj `systemctl --user disable --now t3code.service` w tej dystrybucji. Następnie otwórz Up.computer ponownie."],
   "c8dd0b5acdd26f6d": [
     "Usługa w tle Up.computer korzysta z tego katalogu domowego Up.computer (PID ",
     ["pid"],
@@ -197,15 +164,7 @@
     ["command"],
     "`, a następnie otwórz Up.computer ponownie. Możesz też ustawić oddzielne UPCOMPUTER_HOME i sparować się z uruchomionym serwerem."
   ],
-  "eaaa27c08f18fcd0": [
-    "Usługa w tle Up.computer korzysta z tego katalogu domowego Up.computer (PID ",
-    ["pid"],
-    ", port ",
-    ["port"],
-    "). Zatrzymaj ją poleceniem `",
-    ["command"],
-    "`, a następnie otwórz Up.computer ponownie. Możesz też ustawić oddzielne UPCOMPUTER_HOME i sparować się z uruchomionym serwerem."
-  ],
+  "eaaa27c08f18fcd0": ["Usługa w tle Up.computer korzysta z tego katalogu domowego Up.computer (PID ", ["pid"], ", port ", ["port"], "). Zatrzymaj ją poleceniem `", ["command"], "`, a następnie otwórz Up.computer ponownie. Możesz też ustawić oddzielne UPCOMPUTER_HOME i sparować się z uruchomionym serwerem."],
   "2f42d5fffb886294": [
     "Inny serwer Up.computer (na przykład `up serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego Up.computer (PID ",
     ["pid"],

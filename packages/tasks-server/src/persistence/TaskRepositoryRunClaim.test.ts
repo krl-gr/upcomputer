@@ -1,5 +1,6 @@
 import { assert, it } from "@effect/vitest";
-import { ProjectId, ProviderInstanceId, ThreadId } from "@t3tools/contracts";
+import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import { TaskAgentId, TaskAgentRunId, TaskId } from "@t3tools/tasks-contracts/v1";
 import * as Effect from "effect/Effect";
@@ -34,6 +35,7 @@ const agent = (id: string) => ({
   createdAt: timestamp,
   updatedAt: timestamp,
   archivedAt: null,
+  runOn: null,
 });
 
 const run = (id: string, taskId: TaskId, agentId: string, completedAt: string | null = null) => ({
@@ -47,6 +49,8 @@ const run = (id: string, taskId: TaskId, agentId: string, completedAt: string | 
   completedAt,
   triggerRunId: null,
   continuesRunId: null,
+  remoteEnvironmentId: null,
+  remoteThreadId: null,
 });
 
 it.layer(TestLayer)("Starting a task-agent run", (it) => {

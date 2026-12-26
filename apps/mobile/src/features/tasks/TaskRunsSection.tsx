@@ -1,6 +1,8 @@
 import { StackActions, useNavigation } from "@react-navigation/native";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { runChat } from "@t3tools/tasks-client/runs/remoteRun";
 import { canStopRun } from "@t3tools/tasks-client/runs/taskRuns";
+import { runListStartsWithLatestRun } from "@t3tools/tasks-client/taskRunStatus";
 import type { TaskAgentRun } from "@t3tools/tasks-contracts/v1";
 import { useGT, useMessages } from "gt-react-native";
 import { Platform, Pressable, View } from "react-native";
@@ -13,8 +15,9 @@ import * as Dialog from "../../components/ui/Dialog";
 import { Menu } from "../../components/ui/Menu";
 import { UpIcon } from "../../components/up-icons/UpIcon";
 import { cn } from "../../lib/cn";
-import { relativeTime } from "../../lib/time";
+import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
 import { useServerConfigs } from "../../state/entities";
+import { useOpenThreadLink } from "../threads/useOpenThreadLink";
 import { modelSelectionLabel } from "../workers/modelLabel";
 import { GroupedCard, TaskPageSection } from "./TaskDetailFields";
 import { taskRunPresentation } from "./taskPresentation";
@@ -34,6 +37,8 @@ export function TaskRunsSection(props: {
   readonly data: TaskRunsData;
   /** The run-count status a run count opened the page with; null shows every run. */
   readonly filter: string | null;
+  /** The task's status: its latest blocked run awaits input only while the task asks the person. */
+  readonly taskStatus: string;
   readonly onShowAll: () => void;
   readonly canMutate: boolean;
 }) {
@@ -42,7 +47,9 @@ export function TaskRunsSection(props: {
   const { data } = props;
   if (data.status === "unavailable") return null;
   const filterLabel =
-    props.filter === null ? null : (taskRunPresentation(props.filter, messages)?.label ?? null);
+    props.filter === null
+      ? null
+      : (taskRunPresentation(props.filter, messages, props.taskStatus)?.label ?? null);
   const note = (text: string) => (
     <Text className="px-1 text-base text-foreground-muted">{text}</Text>
   );
@@ -77,11 +84,14 @@ export function TaskRunsSection(props: {
           <>
             {data.status === "error" ? note(gt`Could not refresh runs.`) : null}
             <GroupedCard>
-              {data.runs.map((run) => (
+              {data.runs.map((run, index) => (
                 <TaskRunRow
                   key={run.id}
                   environmentId={props.environmentId}
                   run={run}
+                  {...(index === 0 && runListStartsWithLatestRun(props.filter)
+                    ? { taskStatus: props.taskStatus }
+                    : {})}
                   workerName={data.workers.get(String(run.agentId))?.name ?? null}
                   canMutate={props.canMutate}
                   onChanged={data.refresh}
@@ -108,6 +118,8 @@ export function TaskRunsSection(props: {
 function TaskRunRow(props: {
   readonly environmentId: EnvironmentId;
   readonly run: TaskAgentRun;
+  /** Given only when the run is its task's latest. */
+  readonly taskStatus?: string;
   readonly workerName: string | null;
   readonly canMutate: boolean;
   readonly onChanged: () => void;
@@ -118,22 +130,31 @@ function TaskRunRow(props: {
   const ripple = useResolveClassNames("bg-subtle-strong");
   const providers = useServerConfigs().get(props.environmentId)?.providers ?? [];
   const { run } = props;
-  const state = taskRunPresentation(run.status, messages);
+  const state = taskRunPresentation(run.status, messages, props.taskStatus, run.remoteWaitingFor);
   const stateLabel = state?.label ?? run.status;
   const worker = props.workerName ?? gt`Worker run`;
   const model = modelSelectionLabel(providers, run.modelSelection);
   const times = run.completedAt
-    ? gt`Started ${{ started: relativeTime(run.startedAt, undefined, messages) }}, ended ${{ ended: relativeTime(run.completedAt, undefined, messages) }}`
-    : gt`Started ${{ started: relativeTime(run.startedAt, undefined, messages) }}`;
+    ? gt`Started ${{ started: formatCompactRelativeTime(run.startedAt, messages) }}, ended ${{ ended: formatCompactRelativeTime(run.completedAt, messages) }}`
+    : gt`Started ${{ started: formatCompactRelativeTime(run.startedAt, messages) }}`;
   const stoppable = props.canMutate && canStopRun(run);
 
-  const openChat = () =>
+  const openThreadLink = useOpenThreadLink(props.environmentId);
+  const chat = runChat(props.environmentId, run);
+  const openChat = () => {
+    const { environmentId, threadId } = chat;
+    if (threadId === null) return;
+    if (environmentId !== props.environmentId) {
+      openThreadLink({ environmentId, threadId }, worker);
+      return;
+    }
     navigation.dispatch(
       StackActions.push("Thread", {
-        environmentId: String(props.environmentId),
-        threadId: String(run.threadId),
+        environmentId: String(environmentId),
+        threadId: String(threadId),
       }),
     );
+  };
   const message = () =>
     navigation.dispatch(
       StackActions.push("TaskRunMessage", {
@@ -149,6 +170,7 @@ function TaskRunRow(props: {
       message: gt`${{ worker }} stops working on this task now.`,
       confirmText: gt({ context: "button that stops a worker run" })`Stop`,
       destructive: true,
+      icon: "stop",
       onConfirm: () =>
         void readTasksClient(props.environmentId)
           .agents.stopRun({ id: run.id })
@@ -163,6 +185,7 @@ function TaskRunRow(props: {
         accessibilityRole="button"
         accessibilityLabel={[stateLabel, worker, model, times].join(", ")}
         accessibilityHint={gt`Opens the worker's chat for this run`}
+        disabled={chat.threadId === null}
         onPress={openChat}
         android_ripple={{ color: ripple.backgroundColor }}
         className={cn(
@@ -186,7 +209,7 @@ function TaskRunRow(props: {
           </Text>
         </View>
         <Text className="shrink-0 text-sm text-foreground-tertiary">
-          {relativeTime(run.startedAt, undefined, messages)}
+          {formatCompactRelativeTime(run.startedAt, messages)}
         </Text>
         {props.canMutate ? null : (
           <UpIcon name="chevron-right" size={15} tintColorClassName="accent-icon-muted" />
@@ -196,7 +219,9 @@ function TaskRunRow(props: {
         <Menu
           title={worker}
           actions={[
-            { id: "open", title: gt`Open chat`, image: "text.bubble" },
+            ...(chat.threadId === null
+              ? []
+              : [{ id: "open", title: gt`Open chat`, image: "text.bubble" }]),
             {
               id: "message",
               title: gt({ context: "menu item: send a message to a worker run" })`Message`,

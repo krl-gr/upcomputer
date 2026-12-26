@@ -18,6 +18,11 @@ change a lot at once (a test purge, a comment rewrite), one merge commit per sta
 - Commit the merge with its conflict resolutions only, then each fix as its own commit.
 - After the merge: regenerate `apps/web/src/routeTree.gen.ts` and the lockfile, then run
   `node scripts/apply-branding.ts` and `node scripts/check-branding.ts` ([branding](../branding.md)).
+- Set `t3codeVersion` in `apps/server/package.json` to upstream's version, which provider
+  compatibility is matched against.
+- Upstream's release numbers run ahead of ours, so a version threshold it adds (`git grep -nE
+  "0\.[0-9]+\.[0-9]+-nightly"`, `compareExactServiceVersions`) shuts out every Up.computer release.
+  Replace it with our first release that contains the change: `git tag --contains <commit>`.
 - Re-check the product hooks: `git grep -n -e productFlags -e whenProductFeature -e
   isProductFeatureShown -e productSurface` ([product flags](../internals/product-flags.md)). A new
   upstream entry point to a hidden feature gets the same gate.

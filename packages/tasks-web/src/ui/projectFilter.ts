@@ -1,14 +1,14 @@
-import type { EnvironmentId, ProjectId, ScopedProjectRef } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedProjectRef } from "@t3tools/contracts/environment";
 import {
   TASK_LAST_RUN_NONE,
   type TaskArchiveFilter,
   type TaskPageInput,
-  type TaskStatusCount,
 } from "@t3tools/tasks-contracts/v1";
 
+import type { TaskQueryLane } from "@t3tools/tasks-client/state/taskLanes";
 import type { TasksStateTarget } from "@t3tools/tasks-client/state/tasksState";
 import { ALL_FILTER, NO_RUNS_FILTER } from "./pageFilters.ts";
-import { statusGroupKey } from "@t3tools/tasks-client/taskStatusGroups";
 
 /**
  * The logical project chosen in the Tasks, Agents and Automations headers
@@ -80,15 +80,6 @@ export function preferredProject<
   return projects[0];
 }
 
-export interface TaskQueryLane {
-  /** Stable identity of the query lane (environment + optional project + search). */
-  readonly key: string;
-  readonly target: TasksStateTarget;
-  readonly search: TaskPageInput;
-  /** The lane of one status group in a grouped list, which pages by itself. */
-  readonly group?: string;
-}
-
 /**
  * Task page queries for the current filters, of agent tasks only: the
  * person's tasks are the planner's. The task search API takes a single
@@ -136,55 +127,4 @@ export function planTaskQueryLanes(input: {
       return { key: JSON.stringify([target.environmentId, projectId, search]), target, search };
     });
   });
-}
-
-/** The same lane, narrowed to one status. */
-function laneOfStatus(lane: TaskQueryLane, status: string, group?: string): TaskQueryLane {
-  const search: TaskPageInput = { ...lane.search, status };
-  return {
-    key: JSON.stringify([lane.target.environmentId, search.projectId ?? null, search]),
-    target: lane.target,
-    search,
-    ...(group === undefined ? {} : { group }),
-  };
-}
-
-/**
- * A grouped list's page lanes: for each lane without a status, one lane per
- * status it has tasks in (its server counts) whose group is open and passes
- * the status filter. Spellings that differ only in ASCII letter case share one
- * lane. A collapsed group costs nothing but its count. A lane whose counts are
- * unknown (an older server) stays one lane for every status.
- */
-export function planStatusGroupLanes(input: {
-  readonly lanes: ReadonlyArray<TaskQueryLane>;
-  /** Counts by lane key; absent while loading, null when the server has none. */
-  readonly counts: Readonly<Record<string, ReadonlyArray<TaskStatusCount> | null>>;
-  readonly open: (key: string) => boolean;
-  readonly statusFilter: string;
-}): TaskQueryLane[] {
-  const filterKey = input.statusFilter === ALL_FILTER ? null : statusGroupKey(input.statusFilter);
-  return input.lanes.flatMap((lane) => {
-    const counts = input.counts[lane.key];
-    if (counts === undefined) return [];
-    if (counts === null)
-      return [input.statusFilter === ALL_FILTER ? lane : laneOfStatus(lane, input.statusFilter)];
-    // The server matches a status filter case-insensitively, so one lane already
-    // returns every spelling that differs only in letter case: a second lane for
-    // "done" next to "Done" would list the same tasks twice.
-    const seen = new Set<string>();
-    return counts.flatMap(({ status }) => {
-      const key = statusGroupKey(status);
-      if ((filterKey !== null && key !== filterKey) || !input.open(key)) return [];
-      const match = sqliteNoCase(status);
-      if (seen.has(match)) return [];
-      seen.add(match);
-      return [laneOfStatus(lane, status, key)];
-    });
-  });
-}
-
-/** A status as the server's `COLLATE NOCASE` compares it: only ASCII letters fold. */
-function sqliteNoCase(status: string): string {
-  return status.replace(/[A-Z]/g, (letter) => letter.toLowerCase());
 }

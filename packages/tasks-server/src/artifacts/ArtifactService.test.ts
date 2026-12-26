@@ -1,7 +1,7 @@
 import { assert, it } from "@effect/vitest";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { ProjectId, ThreadId } from "@t3tools/contracts";
+import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import { ArtifactConflict, type ArtifactChange } from "@t3tools/tasks-contracts/v1";
 import * as Deferred from "effect/Deferred";
@@ -14,10 +14,12 @@ import * as SqlClient from "effect/sql/SqlClient";
 import * as Stream from "effect/Stream";
 
 import {
+  AnalyticsService,
   HtmlRender,
   runExperimentalFeatureMigrations,
   ServerConfig,
 } from "../../../../apps/server/src/extensionApi.ts";
+import { makeTestAnalytics } from "../../../../apps/server/testkit/AnalyticsFixtures.ts";
 import { TASK_MIGRATION_CONTRIBUTION } from "../persistence/migrations/index.ts";
 import * as Artifacts from "./ArtifactService.ts";
 import { ArtifactThumbnails, make as makeThumbnails } from "./ArtifactThumbnails.ts";
@@ -40,8 +42,15 @@ const PIXEL =
 const isConflict = Schema.is(ArtifactConflict);
 
 const previews: Array<string> = [];
+const firstUses: Array<unknown> = [];
 const services = Layer.effect(ArtifactThumbnails, makeThumbnails).pipe(
   Layer.provideMerge(Artifacts.layer),
+  Layer.provide(
+    Layer.succeed(AnalyticsService, {
+      ...makeTestAnalytics(() => Effect.succeed(true)),
+      recordMilestone: (...first) => Effect.sync(() => void firstUses.push(first)),
+    }),
+  ),
   Layer.provide(
     Layer.succeed(HtmlRender.HtmlRender, {
       preview: (input: { readonly html: string }) => {
@@ -175,6 +184,11 @@ it.effect("lists by project, tags and words, and hides archived ones", () =>
     assert.deepEqual(yield* titles({ includeArchived: true }), ["Notes", "Weekly metrics"]);
     yield* artifacts.setArchived(metrics.id, false);
     assert.deepEqual(yield* titles({}), ["Notes", "Weekly metrics"]);
+
+    const other = ThreadId.make("thread-2");
+    yield* artifacts.create({ ...page, title: "Elsewhere" }, { ...bot, threadId: other });
+    assert.deepEqual(yield* titles({ sourceThreadId: other }), ["Elsewhere"]);
+    assert.deepEqual(yield* titles({ sourceThreadId: thread }), ["Notes", "Weekly metrics"]);
   }).pipe(Effect.provide(services)),
 );
 
@@ -267,4 +281,18 @@ it.effect("the migration adds the tables to an install that has tasks", () =>
     assert.deepEqual(yield* sql`SELECT * FROM artifacts`, []);
     assert.deepEqual(yield* sql`SELECT * FROM artifact_versions`, []);
   }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
+);
+
+it.effect("a new artifact is a first use, by whoever made it and with nothing it says", () =>
+  Effect.gen(function* () {
+    const artifacts = yield* Artifacts.ArtifactService;
+    firstUses.length = 0;
+    const { id } = yield* artifacts.create(page, Artifacts.ARTIFACT_PERSON);
+    yield* artifacts.update({ id, baseVersion: 1, content: "<p>2</p>" }, bot);
+    yield* artifacts.create(page, bot);
+    assert.deepEqual(firstUses, [
+      ["app.first_artifact_created", { via: "app" }],
+      ["app.first_artifact_created", { via: "agent" }],
+    ]);
+  }).pipe(Effect.provide(services)),
 );

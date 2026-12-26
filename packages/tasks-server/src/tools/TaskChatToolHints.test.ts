@@ -1,5 +1,6 @@
 import { assert, it } from "@effect/vitest";
-import { ProjectId, ProviderInstanceId, ThreadId } from "@t3tools/contracts";
+import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import { TaskAgentId, TaskAgentRunId, TaskId } from "@t3tools/tasks-contracts/v1";
 import * as Effect from "effect/Effect";
@@ -72,6 +73,7 @@ it.layer(TestLayer)("Task tool hints", (it) => {
         createdAt: timestamp,
         updatedAt: timestamp,
         archivedAt: null,
+        runOn: null,
       });
       const runThread = ThreadId.make("thread-run");
       yield* repository.createAgentRun({
@@ -85,6 +87,8 @@ it.layer(TestLayer)("Task tool hints", (it) => {
         completedAt: null,
         triggerRunId: null,
         continuesRunId: null,
+        remoteEnvironmentId: null,
+        remoteThreadId: null,
       });
 
       assert.deepStrictEqual(

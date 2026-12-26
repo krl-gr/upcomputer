@@ -53,6 +53,9 @@ env:
   BUNDLE_ID: computer.up.upcomputer.mobile
   # Up.computer's Apple Developer team (the desktop app's signing team).
   T3CODE_IOS_TEAM_ID: 8Q58W69QT4
+  # The iPhone Duo decides by the SDK: 26 and 27.0 leave black bars around the app,
+  # and our fold code compiles only from 27.1. Upstream builds with 27.1 too.
+  XCODE_VERSION: "27.1"
 
 jobs:
   config:
@@ -95,7 +98,7 @@ jobs:
   build:
     name: Build and upload
     needs: config
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 120
     permissions:
       contents: read
@@ -114,13 +117,24 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.sha }}
 
-      # The newest released Xcode: TestFlight refuses beta Xcode builds.
+      # Before setup-vp: a missing Xcode should fail the run in seconds. The runner
+      # links Xcode_X.Y.app to a beta or Release Candidate until the release.
       - name: Select Xcode
         run: |
-          xcode="$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -n 1)"
-          sudo xcode-select -s "$xcode/Contents/Developer"
+          xcode="/Applications/Xcode_$XCODE_VERSION.app"
+          resolved="$(realpath "$xcode" 2> /dev/null || true)"
+          if [[ ! -d "$resolved" ]]; then
+            echo "::error::Xcode $XCODE_VERSION is not on this runner image. Set XCODE_VERSION to a released Xcode, 27.1 or newer: $(ls -d /Applications/Xcode*.app | xargs -n 1 basename | paste -sd ' ' -)"
+            exit 1
+          fi
+          if grep -qiE 'beta|release_candidate|_rc' <<< "$(basename "$resolved")"; then
+            echo "::error::Xcode $XCODE_VERSION is $(basename "$resolved") on this runner image. Only released versions may build for TestFlight."
+            exit 1
+          fi
+          sudo xcode-select -s "$resolved/Contents/Developer"
           xcodebuild -version
-          echo "- Xcode: \`$(basename "$xcode")\`" >> "$GITHUB_STEP_SUMMARY"
+          sdk="$(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "- Xcode: \`$XCODE_VERSION\`, iOS SDK \`$sdk\`" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Setup Vite+
         uses: voidzero-dev/setup-vp@v1

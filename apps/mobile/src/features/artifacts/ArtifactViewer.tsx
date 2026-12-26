@@ -14,7 +14,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import * as Dialog from "../../components/ui/Dialog";
-import { EmptyState } from "../../components/ui/EmptyState";
 import { useBarOverlap, useContentBottomInset } from "../../components/ui/useBarInset";
 import { UpIcon } from "../../components/up-icons/UpIcon";
 import { useHardwareBack } from "../../lib/backHandler";
@@ -35,6 +34,7 @@ import { artifactMarkdown } from "./ArtifactMarkdown";
 import { ArtifactMenu, type ArtifactViewMode } from "./ArtifactMenu";
 import { artifactNote } from "./artifactNote";
 import { ArtifactNoteField } from "./ArtifactNoteField";
+import { ArtifactNotice } from "./ArtifactNotice";
 import { ArtifactPageView } from "./ArtifactPageView";
 import {
   ARTIFACT_CONTROL_HEIGHT,
@@ -48,9 +48,10 @@ import { useOpenArtifactLink } from "./openArtifact";
 import { useReturnToComposer } from "./returnToComposer";
 import { artifactViewerState } from "./viewerState";
 
-/** Between the viewer's controls, and from them to the composer or the screen's bottom edge. */
+/** Between the viewer's controls, and from them to the edges of a bot chat's card or the screen's bottom. */
 const GAP = 8;
-const EDGE = 16;
+/** From the controls to the screen's sides, where the artifact has a page of its own. */
+const SCREEN_EDGE = 16;
 
 const MENU_BUTTON = {
   width: ARTIFACT_CONTROL_HEIGHT,
@@ -97,6 +98,8 @@ export function ArtifactViewer(props: {
   const safeArea = useSafeAreaInsets();
   const bottom = Math.max(useContentBottomInset(), safeArea.bottom);
   const corner = bottom + GAP + ARTIFACT_CONTROL_HEIGHT;
+  // As far from both sides of the card's corner, so the round button follows its curve.
+  const edge = panel ? GAP : SCREEN_EDGE;
   const insets = { top, bottom, corner: corner + GAP };
 
   const stopAnnotating = () => {
@@ -231,7 +234,7 @@ export function ArtifactViewer(props: {
     <View
       pointerEvents="box-none"
       className="absolute items-end"
-      style={{ left: EDGE, right: EDGE, bottom: bottom + GAP, gap: GAP }}
+      style={{ left: edge, right: edge, bottom: bottom + GAP, gap: GAP }}
     >
       <View pointerEvents="box-none" className="flex-row items-center" style={{ gap: GAP }}>
         {pill}
@@ -315,7 +318,7 @@ export function ArtifactViewer(props: {
           view={data === null ? null : view}
           top={top + GAP}
           bottom={corner + GAP}
-          dimBottom={panel ? bottom : 0}
+          edge={edge}
           onClose={() => setMenuOpen(false)}
           onVersions={openVersions}
           onRestore={() => actions.restore(shown)}
@@ -362,26 +365,6 @@ export function ArtifactViewer(props: {
           {controls}
         </KeyboardStickyView>
       )}
-    </View>
-  );
-}
-
-/** In place of an artifact that can't be shown. */
-export function ArtifactNotice(props: {
-  readonly title: string;
-  readonly detail?: string;
-  readonly onRetry?: () => void;
-}) {
-  const gt = useGT();
-  return (
-    <View className="flex-1 justify-center">
-      <EmptyState
-        variant="plain"
-        title={props.title}
-        detail={props.detail ?? ""}
-        actionLabel={props.onRetry ? gt`Retry` : undefined}
-        onAction={props.onRetry}
-      />
     </View>
   );
 }

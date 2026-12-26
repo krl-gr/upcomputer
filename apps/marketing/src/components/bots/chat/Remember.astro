@@ -1,0 +1,265 @@
+---
+/** A fact on its way into the memory, as the app's chat shows it: typed, sent, saved, confirmed. */
+import Brain from "../kit/Brain.astro";
+
+// On a phone the message takes two lines while it is typed, and this is where it breaks.
+const lines = ["Newsletters can always ", "wait until Friday."];
+const message = lines.join("");
+/** Seconds: the first key, the time between two keys, and the moment it is sent. */
+const start = 0.8;
+const key = 0.045;
+const sent = start + message.length * key + 0.5;
+---
+
+<div class="bc-pic is-one">
+  <div
+    class="bc-app"
+    data-play
+    role="img"
+    aria-label={`The chat with a bot. You write “${message}” Below it the chat shows “Saved: newsletters can wait until Friday.”, and the bot confirms it.`}
+    style={`--start: ${start}s; --key: ${key}s; --sent: ${sent}s; --wrapped: ${start + lines[0]!.length * key}s`}
+  >
+    <div class="chat">
+      <p>Your inbox is sorted. The four newsletters are at the top.</p>
+      <p class="you">{message}</p>
+      <p class="saved"><Brain /><span>Saved: newsletters can wait until Friday.</span></p>
+      <p class="confirmed">Got it. The next ones wait until Friday.</p>
+      <div class="dock">
+        <div class="composer">
+          <svg class="clip" viewBox="0 0 24 24"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551" /></svg>
+          <p>
+            <span class="placeholder">Ask for follow-up changes or attach images</span>
+            <span class="typed">{lines.map((line, n) => <span>{[...line].map((letter, index) => <i style={`--i: ${n * lines[0]!.length + index}`}>{letter}</i>)}</span>)}</span>
+          </p>
+          <svg class="send" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" /><path d="m9.5 16 6.5-6.5 6.5 6.5M16 22.5v-13" /></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import "./play";
+</script>
+
+<style>
+  .chat {
+    display: flex;
+    flex-direction: column;
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 8px 0 0;
+  }
+
+  .chat > p {
+    padding-inline: 4px;
+    text-wrap: pretty;
+  }
+
+  .chat > .you {
+    align-self: flex-end;
+    max-width: 86%;
+    margin-top: 28px;
+    padding: 11px 14px;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--fg) 7%, transparent);
+  }
+
+  .saved {
+    display: flex;
+    gap: 10px;
+    margin-top: 24px;
+    color: var(--fg-muted);
+  }
+
+  .saved :global(svg) {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    margin-top: 0.2em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .confirmed {
+    margin-top: 14px;
+  }
+
+  /* The room for a second line is always there. */
+  .dock {
+    display: grid;
+    align-items: end;
+    height: 50px;
+    margin-top: 40px;
+  }
+
+  .composer {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) 34px;
+    gap: 10px;
+    align-items: end;
+    min-height: 50px;
+    padding: 7px 7px 7px 15px;
+    border: 1px solid var(--line-strong);
+    border-radius: 25px;
+  }
+
+  .composer > p {
+    position: relative;
+    align-self: start;
+    height: 24px;
+    margin-top: 5px;
+    line-height: 24px;
+  }
+
+  .placeholder {
+    display: block;
+    overflow: hidden;
+    color: color-mix(in srgb, var(--fg-muted) 62%, var(--bg));
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .typed {
+    position: absolute;
+    inset: 0 0 auto;
+    visibility: hidden;
+  }
+
+  i {
+    font-style: normal;
+  }
+
+  .clip {
+    height: 20px;
+    margin-bottom: 7px;
+    fill: none;
+    stroke: var(--fg-muted);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .send {
+    --send: color-mix(in srgb, var(--fg) 16%, var(--bg));
+    width: 34px;
+    height: 34px;
+  }
+
+  .send circle {
+    fill: var(--send);
+  }
+
+  .send path {
+    fill: none;
+    stroke: var(--bg);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .is-live .typed {
+    animation: shown var(--sent);
+  }
+
+  .is-live .typed i {
+    animation:
+      gone calc(var(--start) + var(--i) * var(--key)),
+      caret var(--hold, var(--key)) calc(var(--start) + var(--i) * var(--key));
+  }
+
+  .typed :last-child > i:last-child {
+    --hold: 0.5s;
+  }
+
+  .is-live .placeholder {
+    animation: gone calc(var(--sent) - var(--start)) var(--start);
+  }
+
+  .is-live .send circle {
+    animation: armed calc(var(--sent) - var(--start)) var(--start);
+  }
+
+  .is-live .send {
+    transform-origin: center;
+    animation: press 0.26s calc(var(--sent) - 0.16s) ease-in-out;
+  }
+
+  .is-live .you {
+    animation: rise 0.4s var(--sent) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  .is-live .saved {
+    animation: rise 0.35s calc(var(--sent) + 0.7s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  .is-live .confirmed {
+    animation: rise 0.35s calc(var(--sent) + 2s) cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  @keyframes shown {
+    from,
+    to {
+      visibility: visible;
+    }
+  }
+
+  @keyframes gone {
+    from,
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes caret {
+    from,
+    to {
+      box-shadow: 1.5px 0 0 var(--fg);
+    }
+  }
+
+  @keyframes armed {
+    from,
+    to {
+      fill: var(--btn-bg);
+    }
+  }
+
+  @keyframes press {
+    50% {
+      transform: scale(0.88);
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+  }
+
+  @keyframes grow {
+    from,
+    to {
+      min-height: 74px;
+    }
+  }
+
+  @container (max-width: 400px) {
+    .dock {
+      height: 74px;
+      margin-top: 20px;
+    }
+
+    .typed > span {
+      display: block;
+    }
+
+    .is-live .composer {
+      animation: grow calc(var(--sent) - var(--wrapped)) var(--wrapped);
+    }
+  }
+</style>

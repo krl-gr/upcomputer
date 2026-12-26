@@ -1,6 +1,8 @@
 import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/native";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { EnvironmentId, type ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, type ThreadId } from "@t3tools/contracts/baseSchemas";
+import { offersLinkedEnvironments } from "@t3tools/client-runtime/link-request";
+import { runChat } from "@t3tools/tasks-client/runs/remoteRun";
 import { taskHistoryRecords, type TaskHistoryRecord } from "@t3tools/tasks-client/taskHistory";
 import {
   PERSON_DONE_STATUS,
@@ -28,9 +30,13 @@ import { useFormattingLocale } from "../../i18n/formattingLocale";
 import type { MessageResolver } from "../../i18n/messages";
 import { cn } from "../../lib/cn";
 import { copyTextWithHaptic } from "../../lib/copyTextWithHaptic";
-import { relativeTime } from "../../lib/time";
+import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
-import { useProjects, useQuietThreadShell } from "../../state/entities";
+import { useAdjustsForKeyboard } from "../keyboard/useAdjustsForKeyboard";
+import { useProjects, useQuietThreadShell, useServerConfigs } from "../../state/entities";
+import { useEnvironments } from "../../state/environments";
+import { peerLinkEnvironment, useLinkedEnvironments } from "../../state/peerLinks";
+import { useEnvironmentQuery } from "../../state/query";
 import { useWorkspaceState } from "../../state/workspace";
 import { useAdaptiveWorkspaceLayout } from "../layout/AdaptiveWorkspaceLayout";
 import { useAndroidWorkspaceBack } from "../layout/workspace/useAndroidWorkspaceNavigation";
@@ -44,13 +50,15 @@ import {
 } from "./TaskDetailFields";
 import { usePlannerAvailability } from "./planner/plannerData";
 import { PlannerTaskSchedule } from "./planner/PlannerTaskSchedule";
-import { TaskMarkdown } from "./TaskMarkdown";
+import { useOpenThreadLink } from "../threads/useOpenThreadLink";
+import { CitableTaskOutput } from "./CitableTaskOutput";
 import { TaskRunsSection } from "./TaskRunsSection";
 import { taskStatusChoices } from "./taskListState";
 import { taskStatusTone } from "./taskPresentation";
 import { TaskTagChip } from "./TaskTagChip";
 import { readTasksClient, useTasksAccess } from "./tasksRpc";
 import { TaskTabContext } from "./taskTabs";
+import { useCiteTaskOutput } from "./useCiteTaskOutput";
 import { useTaskRuns } from "./useTaskRuns";
 import { useTaskDetail, useTaskWorkflow } from "./useTasks";
 
@@ -61,6 +69,8 @@ export type TaskRouteParams = {
   readonly title?: string;
   /** A run count's status: the page opens on the runs in it. */
   readonly runStatus?: string;
+  /** The chat it is open beside, `environment:thread`, where quotes from its output go. */
+  readonly chat?: string;
 };
 
 // Selecting another task reuses this route, so its busy state and errors are keyed.
@@ -121,6 +131,12 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
   const project = useProjects().find(
     (entry) => entry.environmentId === environmentId && entry.id === task?.projectId,
   );
+  const cite = useCiteTaskOutput({
+    environmentId,
+    task,
+    chatKey: params.chat ?? null,
+    projectTitle: project?.title,
+  });
   const [refreshing, setRefreshing] = useState(false);
   const [busyField, setBusyField] = useState<string | null>(null);
   // A task's own tab in the side panel: no bar, and the tab shows the title.
@@ -140,6 +156,7 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
     ) === "enabled";
   const archived = task?.archivedAt != null;
   const scrollRef = useRef<ScrollViewInstance>(null);
+  const adjustsForKeyboard = useAdjustsForKeyboard();
   const scrolledToRuns = useRef(params.runStatus === undefined);
   // Android's bar shows the title once the page's own title has scrolled under it.
   const [titleBottom, setTitleBottom] = useState(0);
@@ -188,7 +205,11 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
         threadId: String(threadId),
       }),
     );
+  const openThreadLink = useOpenThreadLink(environmentId);
   const latestRun = runFilter === null ? (runs.runs[0] ?? null) : null;
+  const latestChat = latestRun === null ? null : runChat(environmentId, latestRun);
+  const transcriptId = latestChat?.threadId ?? null;
+  const runsOn = runs.newest?.remoteEnvironmentId ?? null;
   const workerOfRun = (runId: string) => {
     const run = runs.runs.find((entry) => entry.id === runId);
     return run ? (runs.workers.get(String(run.agentId))?.name ?? null) : null;
@@ -208,13 +229,19 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
     ? gt({ context: "button that unarchives a task" })`Unarchive`
     : gt({ context: "button that archives a task" })`Archive`;
   const moreItems = [
-    ...(latestRun
+    ...(latestChat !== null && transcriptId !== null
       ? [
           {
             id: "transcript",
             title: gt`Open worker transcript`,
             icon: "text.bubble",
-            onPress: () => openThread(latestRun.threadId),
+            onPress: () =>
+              latestChat.environmentId === environmentId
+                ? openThread(transcriptId)
+                : openThreadLink({
+                    environmentId: latestChat.environmentId,
+                    threadId: transcriptId,
+                  }),
           },
         ]
       : []),
@@ -266,7 +293,7 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
           scrollIndicatorInsets={tabInsets}
           automaticallyAdjustsScrollIndicatorInsets={tabInsets === undefined}
           keyboardShouldPersistTaps="handled"
-          automaticallyAdjustKeyboardInsets
+          automaticallyAdjustKeyboardInsets={adjustsForKeyboard}
           scrollEventThrottle={Platform.OS === "android" ? 32 : undefined}
           onScroll={
             Platform.OS === "android"
@@ -366,7 +393,13 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
               {output !== null ? (
                 <TaskPageSection title={gt`Output`}>
                   <View className="px-1">
-                    <TaskMarkdown markdown={output} environmentId={environmentId} cwd={cwd} />
+                    <CitableTaskOutput
+                      output={output}
+                      environmentId={environmentId}
+                      cwd={cwd}
+                      task={task}
+                      onCite={cite}
+                    />
                   </View>
                 </TaskPageSection>
               ) : null}
@@ -430,6 +463,9 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
                       )}
                     </DetailRow>
                   )}
+                  {runsOn === null ? null : (
+                    <RunsOnRow environmentId={environmentId} computerId={runsOn} />
+                  )}
                   {task.sourceThreadId ? (
                     <SourceThreadRow
                       environmentId={environmentId}
@@ -490,6 +526,7 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
                     environmentId={environmentId}
                     data={runs}
                     filter={runFilter}
+                    taskStatus={task.status}
                     onShowAll={() => setRunFilter(null)}
                     canMutate={connected && access?.canMutateTasks === true}
                   />
@@ -620,6 +657,32 @@ function SourceThreadRow(props: {
   );
 }
 
+/** The linked computer the task's newest run works on. */
+function RunsOnRow(props: {
+  readonly environmentId: EnvironmentId;
+  readonly computerId: EnvironmentId;
+}) {
+  const gt = useGT();
+  const linked = useLinkedEnvironments(props.environmentId, [props.computerId]);
+  const offered = offersLinkedEnvironments(useServerConfigs().get(props.environmentId));
+  const names = useEnvironmentQuery(
+    offered ? peerLinkEnvironment.names({ environmentId: props.environmentId, input: {} }) : null,
+  );
+  // The link may be gone while this app still has its own connection to that computer.
+  const own = useEnvironments().environments.find(
+    (environment) => environment.environmentId === props.computerId,
+  );
+  return (
+    <DetailRow label={gt`Runs on`}>
+      <DetailValue>
+        {linked.get(props.computerId) ??
+          own?.label ??
+          (names.isPending ? "" : gt`Another computer`)}
+      </DetailValue>
+    </DetailRow>
+  );
+}
+
 const ACTOR_LABELS = {
   person: msg({ context: "who changed a task: a person" })`Person`,
   "agent-run": msg("Worker run"),
@@ -697,7 +760,7 @@ function TaskHistorySection(props: {
                     {text.title}
                   </Text>
                   <Text className="shrink-0 text-sm text-foreground-tertiary">
-                    {relativeTime(record.at, undefined, messages)}
+                    {formatCompactRelativeTime(record.at, messages)}
                   </Text>
                 </View>
                 <Text selectable className="text-sm text-foreground-muted">

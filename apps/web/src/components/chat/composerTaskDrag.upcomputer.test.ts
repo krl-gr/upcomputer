@@ -1,13 +1,13 @@
 import {
   ASSISTANT_CITATION_MAX_ID_LENGTH,
   ASSISTANT_CITATION_TASK_TITLE_LENGTH,
-  EnvironmentId,
-  TrimmedNonEmptyString,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/assistantCitations";
+import { EnvironmentId, TrimmedNonEmptyString } from "@t3tools/contracts/baseSchemas";
 import { collectAssistantCitations } from "@t3tools/shared/assistantCitations";
+import { taskTitleCitation } from "@t3tools/shared/taskTitleCitation";
 import { TaskId } from "@t3tools/tasks-contracts/v1";
 import { afterEach, describe, expect, it, vi } from "@effect/vitest";
-import { Option } from "effect";
+import * as Option from "effect/Option";
 
 import {
   type ComposerMentionDropHost,
@@ -26,7 +26,6 @@ import {
   endComposerTaskDrag,
   formatComposerTaskQuote,
   moveComposerTaskDrag,
-  taskDragCitation,
 } from "./composerTaskDrag.ts";
 
 const ENV_ID = EnvironmentId.make("env-remote");
@@ -172,7 +171,7 @@ describe("composer task drag payload", () => {
   it("formats a dropped task as a round-tripping TaskOutputCitation without splitting surrogate pairs", () => {
     const emojiTitle = `${"a".repeat(ASSISTANT_CITATION_TASK_TITLE_LENGTH - 1)}😀tail`;
     const task = sampleTask({ title: TrimmedNonEmptyString.make(emojiTitle) });
-    const citation = taskDragCitation(task);
+    const citation = taskTitleCitation(task);
     expect(citation).not.toBeNull();
     expect(citation!.taskTitle).toHaveLength(ASSISTANT_CITATION_TASK_TITLE_LENGTH - 1);
     expect(citation!.taskTitle.endsWith("\ud83d")).toBe(false);
@@ -187,7 +186,7 @@ describe("composer task drag payload", () => {
     expect(formatted!.endsWith(" ")).toBe(true);
     const collected = collectAssistantCitations(formatted!);
     expect(collected).toHaveLength(1);
-    expect(collected[0]?.citation).toEqual(taskDragCitation(sampleTask()));
+    expect(collected[0]?.citation).toEqual(taskTitleCitation(sampleTask()));
   });
 });
 

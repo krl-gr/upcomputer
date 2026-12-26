@@ -1,0 +1,264 @@
+---
+/** The Memory list on the bot's page, as the app shows it: a fact is clicked, rewritten and saved. */
+
+const old = [..."Friday."];
+const fresh = [..."Monday."];
+/** Seconds: the click, the first letter deleted, the first one typed, and Enter. */
+const click = 1.5;
+const erase = 2.2;
+const type = 2.95;
+const save = 4.7;
+const erased = (index: number) => erase + (old.length - 1 - index) * 0.07;
+const typed = (index: number) => type + index * 0.1;
+const at = (from: number, to: number) => `--at: ${from.toFixed(2)}s; --for: ${(to - from).toFixed(2)}s`;
+---
+
+<div class="bc-pic is-one">
+  <div
+    class="bc-app"
+    data-play
+    role="img"
+    aria-label="The Memory list in a bot’s settings. The fact “Newsletters can wait until Friday.” is clicked and changed to “Newsletters can wait until Monday.”"
+    style={`--click: ${click}s; --save: ${save}s; --erase: ${erase}s`}
+  >
+    <div class="memory">
+      <p class="title">Memory<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" /></svg></p>
+      <ul>
+        <li class="edited">
+          <p>
+            Newsletters can wait until <span class="word"
+              ><span class="old">{old.map((letter, index) => <i style={`--until: ${erased(index).toFixed(2)}s; ${at(index === old.length - 1 ? click : erased(index + 1), erased(index))}`}>{letter}</i>)}</span
+              ><span class="gap" style={at(erased(0), type)}></span
+              ><span class="new">{fresh.map((letter, index) => <i style={`--until: ${typed(index).toFixed(2)}s; ${at(typed(index), index === fresh.length - 1 ? save : typed(index + 1))}`}>{letter}</i>)}</span
+              ><svg class="arrow" viewBox="0 0 24 24"><path d="M5.2 2.6v16.2l3.9-3.7 2.5 5.9 3-1.3-2.5-5.8h5.4Z" /></svg
+              ><svg class="beam" viewBox="0 0 12 24"><path d="M2 3q4 0 4 3v12q0 3-4 3M10 3q-4 0-4 3v12q0 3 4 3" /></svg
+            ></span>
+          </p>
+          <small><span class="before">2d ago</span><span class="after">just now</span><span class="hint">Enter to save · Esc to cancel</span></small>
+          <svg class="delete" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></svg>
+        </li>
+        <li><p>Mail from the accountant is always important.</p><small>5d ago</small></li>
+        <li><p>Keep replies under five lines.</p><small>12d ago</small></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  import "./play";
+</script>
+
+<style>
+  .memory {
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 18px 12px;
+    color: var(--fg-muted);
+  }
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .title svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  ul {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+
+  li {
+    position: relative;
+    padding: 12px 52px 12px 18px;
+  }
+
+  li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  small {
+    display: grid;
+    margin-top: 2px;
+    color: var(--fg-muted);
+    font-size: 0.84em;
+  }
+
+  small span {
+    grid-area: 1 / 1;
+  }
+
+  i {
+    font-style: normal;
+  }
+
+  /* The old word and the new one start at the same place. */
+  .word {
+    position: relative;
+    display: inline-grid;
+  }
+
+  .word > span {
+    grid-area: 1 / 1;
+  }
+
+  .gap {
+    width: 0;
+  }
+
+  .delete {
+    position: absolute;
+    top: 14px;
+    right: 18px;
+    width: 18px;
+    height: 18px;
+    color: var(--fg-muted);
+  }
+
+  .arrow,
+  .beam {
+    position: absolute;
+    top: 0.1em;
+    left: 82%;
+    width: 24px;
+    height: 24px;
+    overflow: visible;
+  }
+
+  .arrow {
+    fill: #000;
+    stroke: #fff;
+    stroke-width: 1.5;
+    filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.35));
+  }
+
+  .beam {
+    width: 12px;
+    stroke-width: 1.4;
+  }
+
+  /* As drawn: the fact is open and rewritten, not saved yet. */
+  .edited {
+    background: color-mix(in srgb, var(--fg) 6%, transparent);
+  }
+
+  .new i:last-child {
+    box-shadow: 1.5px 0 0 var(--fg);
+  }
+
+  .old,
+  .before,
+  .after,
+  .delete,
+  .arrow,
+  .beam {
+    opacity: 0;
+  }
+
+  /* Played: it ends saved. What a state shows is laid over that end for as long as it lasts. */
+  .is-live .edited {
+    background: none;
+    animation: tint calc(var(--save) - var(--click)) var(--click);
+  }
+
+  .is-live .hint {
+    opacity: 0;
+    animation: seen calc(var(--save) - var(--click)) var(--click);
+  }
+
+  .is-live .before {
+    animation: seen var(--click);
+  }
+
+  .is-live .after {
+    opacity: 1;
+    animation: gone var(--save);
+  }
+
+  .is-live .old {
+    opacity: 1;
+  }
+
+  .is-live .old i {
+    opacity: 0;
+    animation:
+      seen var(--until),
+      caret var(--for) var(--at);
+  }
+
+  .is-live .new i {
+    box-shadow: none;
+    animation:
+      gone var(--until),
+      caret var(--for) var(--at);
+  }
+
+  .is-live .gap {
+    animation: caret var(--for) var(--at);
+  }
+
+  .is-live .delete {
+    animation: seen calc(var(--click) - 0.95s) 0.95s;
+  }
+
+  .is-live .arrow {
+    animation: arrive 0.9s 0.2s cubic-bezier(0.45, 0.05, 0.2, 1) backwards;
+  }
+
+  .is-live .beam {
+    animation: seen calc(var(--erase) - 1.1s) 1.1s;
+  }
+
+  @keyframes seen {
+    from,
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes gone {
+    from,
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes tint {
+    from,
+    to {
+      background: color-mix(in srgb, var(--fg) 6%, transparent);
+    }
+  }
+
+  @keyframes caret {
+    from,
+    to {
+      box-shadow: 1.5px 0 0 var(--fg);
+    }
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translate(150px, 170px);
+    }
+
+    15%,
+    to {
+      opacity: 1;
+    }
+  }
+</style>

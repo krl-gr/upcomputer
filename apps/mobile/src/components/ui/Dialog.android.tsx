@@ -234,7 +234,11 @@ function DialogPresentation(props: DialogPresentationProps) {
           <Column verticalArrangement={{ spacedBy: 16 }}>
             {destructive ? (
               <Icon
-                source={require("../../../assets/icons/delete.xml")}
+                source={
+                  props.request.icon === "stop"
+                    ? require("../../../assets/icons/stop.xml")
+                    : require("../../../assets/icons/delete.xml")
+                }
                 tint={colors["--color-danger-foreground"]}
                 size={24}
               />
@@ -310,7 +314,7 @@ interface DialogPresentationProps {
   readonly dismissable?: boolean;
   readonly request: Pick<
     ConfirmDialogRequest,
-    "title" | "message" | "cancelText" | "confirmText" | "destructive"
+    "title" | "message" | "cancelText" | "confirmText" | "destructive" | "icon"
   >;
   readonly inputInitialValue?: string;
   readonly inputPlaceholder?: string;

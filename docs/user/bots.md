@@ -11,6 +11,10 @@ helper" or "Research assistant", and say in the instructions what the job covers
 
 - From scratch: click **+** next to **Bots** in the sidebar. Set it up on the **New bot** page and
   click **Create bot**. Its chat opens.
+- From ready bots: while you have no bots, the **Bots** section offers ready ones, such as Developer
+  or Personal assistant. Tick the ones you want and add them together. They use your default model.
+  The first one's chat opens and it asks what it needs to know; each of the others does so when you
+  first open its chat. You can change everything about them later.
 - From an existing chat: right-click the chat in the sidebar, or click its title in the chat
   header, and choose **Turn into bot**. The chat keeps its history, model and permissions. A chat
   that is still running, archived, or a worker's run can't become a bot.
@@ -41,6 +45,20 @@ the bot's chat, where you give it.
 
 A bot's chat uses a compact one-line composer. To get the full composer with its model controls,
 turn on **Settings → Chat → Full composer in bot chats**.
+
+## Order your bots
+
+Drag a bot to a new place under **Bots**. On your phone, hold the bot, then move it; with a screen
+reader on, use the row's **Move up** and **Move down** actions. You can also ask a bot or any chat
+to put a bot first.
+
+The computer keeps the order, so every app connected to it shows the same one. A new bot goes to
+the end.
+
+With several computers, each keeps the order of its own bots. How bots of different computers mix
+in the desktop or web sidebar is saved in that app only, and your phone lists the bots computer by
+computer. A computer with an older version of Up.computer keeps no order: update it to share the
+order and to move its bots on your phone.
 
 ## Change a bot
 

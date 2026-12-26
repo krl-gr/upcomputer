@@ -1,3 +1,4 @@
+import type { TaskAgentRun } from "@t3tools/tasks-contracts/v1";
 import { taskRunState, type TaskRunKind } from "@t3tools/tasks-client/taskRunStatus";
 import { msg } from "gt-react";
 
@@ -24,11 +25,14 @@ const PRESENTATION: Record<TaskRunKind, TaskRunPresentation> = {
   completed: { label: msg("Completed"), className: "text-emerald-600 dark:text-emerald-300/90" },
 };
 
+/** For `taskStatus` and `waitingFor`, see `taskRunState`. */
 export function taskRunPresentation(
   runStatus: string | undefined,
   hasPendingApproval: boolean,
+  taskStatus?: string,
+  waitingFor?: TaskAgentRun["remoteWaitingFor"],
 ): TaskRunPresentation | null {
-  const state = taskRunState(runStatus, hasPendingApproval);
+  const state = taskRunState(runStatus, hasPendingApproval, taskStatus, waitingFor);
   if (state === null) return null;
   return state.kind === "other"
     ? { label: state.label, className: "text-muted-foreground dark:text-white/64" }
@@ -47,9 +51,11 @@ const RUN_LABEL_ORDER = [
 ];
 
 /** Active and actionable runs precede historical successes. */
-export function compareTaskRunStatuses(left: string, right: string): number {
+export function compareTaskRunStatuses(left: string, right: string, taskStatus?: string): number {
   const priority = (status: string) => {
-    const index = RUN_LABEL_ORDER.indexOf(taskRunPresentation(status, false)?.label ?? "");
+    const index = RUN_LABEL_ORDER.indexOf(
+      taskRunPresentation(status, false, taskStatus)?.label ?? "",
+    );
     return index < 0 ? RUN_LABEL_ORDER.length : index;
   };
   return priority(left) - priority(right) || left.localeCompare(right);
@@ -61,13 +67,20 @@ export interface TaskRunCountGroup extends TaskRunPresentation {
   readonly status: string;
 }
 
-/** Nonzero run counts merged by label, in badge order. Shared by sidebar rows and their task menu. */
+/**
+ * Nonzero run counts merged by label, in badge order. Shared by sidebar rows and their task menu.
+ * `taskStatus` is the counted task's; a thread's counts span tasks and leave it out.
+ */
 export function groupTaskRunCounts(
   counts: ReadonlyArray<{ readonly status: string; readonly count: number }>,
+  taskStatus?: string,
 ): TaskRunCountGroup[] {
   const result = new Map<string, TaskRunCountGroup>();
-  for (const count of [...counts].sort((a, b) => compareTaskRunStatuses(a.status, b.status))) {
-    const presentation = taskRunPresentation(count.status, false);
+  const ordered = [...counts].sort((a, b) =>
+    compareTaskRunStatuses(a.status, b.status, taskStatus),
+  );
+  for (const count of ordered) {
+    const presentation = taskRunPresentation(count.status, false, taskStatus);
     if (!presentation || count.count <= 0) continue;
     const previous = result.get(presentation.label);
     result.set(presentation.label, {

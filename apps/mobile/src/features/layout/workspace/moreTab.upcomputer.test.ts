@@ -1,12 +1,18 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { MORE_TAB, settingsSlotTab } from "./moreTab";
+import {
+  MORE_TAB,
+  moreStackCards,
+  nativeSlotSymbol,
+  settingsSlotTab,
+  tabOfNativeSlot,
+} from "./moreTab";
 import {
   effectiveHiddenNavigationTabs,
   enabledNavigationTabs,
   type NavigationTab,
 } from "./navigation-tab-order";
-import { resolveWorkspaceTabOrder } from "./workspace-tabs-state";
+import { resolveWorkspaceTabOrder, workspaceTabForNativeSlot } from "./workspace-tabs-state";
 
 // What the iPhone's native tabs show in the fifth slot, from the same inputs they use.
 function fifthSlot(selected: NavigationTab, settingsOpen = false) {
@@ -28,5 +34,28 @@ describe("the iPhone's fifth tab slot", () => {
     expect(fifthSlot("threads")).toBe(MORE_TAB);
     expect(fifthSlot("notifications")).toBe(MORE_TAB);
     expect(fifthSlot(MORE_TAB, true)).toBe(MORE_TAB);
+  });
+
+  it("keeps More under each section it opens, so native Back returns to it", () => {
+    expect(moreStackCards(MORE_TAB, false)).toBe("more");
+    expect(moreStackCards("pullRequests", false)).toBe("section");
+    expect(moreStackCards("issues", false)).toBe("section");
+    expect(moreStackCards(MORE_TAB, true)).toBe("section");
+    expect(moreStackCards("threads", false)).toBeNull();
+  });
+
+  it("opens More, not Settings, and leaves the other slots alone", () => {
+    const order = resolveWorkspaceTabOrder(undefined).slice(0, 4);
+    const opened = (slot: string) => tabOfNativeSlot(workspaceTabForNativeSlot(order, slot)!);
+    expect(opened("settings")).toBe(MORE_TAB);
+    expect(opened("first")).toBe("threads");
+    expect(opened("fourth")).toBe("notifications");
+  });
+
+  it("draws More as the ellipsis, and a dot on the bell only while notifications wait", () => {
+    expect(nativeSlotSymbol("settings", ["notifications"])).toBe("ellipsis");
+    expect(nativeSlotSymbol("notifications", ["notifications"])).toBe("bell.badge");
+    expect(nativeSlotSymbol("notifications", [])).toBeNull();
+    expect(nativeSlotSymbol("threads", ["notifications"])).toBeNull();
   });
 });

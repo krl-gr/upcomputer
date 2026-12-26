@@ -1,6 +1,7 @@
-import type { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { msg } from "gt-react-native";
 import { assistantCitationsToPlainText } from "@t3tools/shared/assistantCitations";
+import { artifactLinksToPlainText } from "@t3tools/tasks-contracts/v1";
 import {
   isAttachmentOnlyBootstrapPrompt,
   replaceComposerContextReferences,
@@ -25,6 +26,8 @@ export function resolveThreadQueueRowControls(input: {
   /** Something else holds the composer, such as an open question. */
   readonly editBlocked?: boolean;
   readonly isEditing?: boolean;
+  /** An edit save is in flight, so switching edits would discard the saving draft. */
+  readonly isSavingEdit?: boolean;
   /** A guest's message keeps the guest's words; the owner can cancel it, not rewrite it. */
   readonly isGuestMessage?: boolean;
   readonly text: string;
@@ -37,7 +40,11 @@ export function resolveThreadQueueRowControls(input: {
     // Re-opening the row already in the composer would reload it and throw
     // away whatever has been typed since.
     canEdit:
-      mutationEnabled && !isEditing && input.isGuestMessage !== true && input.editBlocked !== true,
+      mutationEnabled &&
+      !isEditing &&
+      input.isSavingEdit !== true &&
+      input.isGuestMessage !== true &&
+      input.editBlocked !== true,
     canSend: mutationEnabled && (input.canPromoteToSteer || input.canSendNow) && !isEditing,
     dismissAccessibilityLabel: REMOVE_QUEUED_MESSAGE_ACCESSIBILITY_LABEL,
     // Editing and sending keep the original text so quoted citations stay linked.
@@ -45,7 +52,9 @@ export function resolveThreadQueueRowControls(input: {
       ? ""
       : assistantCitationsToPlainText(
           composerFileLinksToPlainText(
-            replaceComposerContextReferences(input.text, (reference) => reference.label),
+            artifactLinksToPlainText(
+              replaceComposerContextReferences(input.text, (reference) => reference.label),
+            ),
           ),
         ).trim(),
     isEditing,

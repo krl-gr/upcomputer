@@ -50,6 +50,32 @@ it.layer(NodeServices.layer)("ClaudeHome", (it) => {
     );
   });
 
+  // regression: #63619 Claude Code declares io.modelcontextprotocol/ui to MCP servers only with this set
+  it.effect("launches Claude Code as an MCP Apps host", () =>
+    Effect.gen(function* () {
+      const environment = yield* mergeClaudeProcessEnvironment(
+        { homePath: "", enabled: false },
+        undefined,
+        {},
+      );
+      expect(environment.CLAUDE_CODE_MCP_APPS_HOST).toBe("1");
+    }),
+  );
+
+  it.effect("starts Claude Code without its claude.ai artifact tool until the switch is on", () =>
+    Effect.gen(function* () {
+      const disabled = (config: { readonly publishToClaudeAi?: boolean }) =>
+        mergeClaudeProcessEnvironment(
+          { homePath: "", enabled: false, ...config },
+          undefined,
+          {},
+        ).pipe(Effect.map((environment) => environment.CLAUDE_CODE_DISABLE_ARTIFACT));
+      expect(yield* disabled({})).toBe("1");
+      expect(yield* disabled({ publishToClaudeAi: false })).toBe("1");
+      expect(yield* disabled({ publishToClaudeAi: true })).toBeUndefined();
+    }),
+  );
+
   it.effect(
     "drops the launching Claude session and Electron's run-as-Node flag, and labels processes t3-code unless overridden, without reading settings while turned off",
     () =>
@@ -75,12 +101,16 @@ it.layer(NodeServices.layer)("ClaudeHome", (it) => {
           yield* mergeClaudeProcessEnvironment({ homePath, enabled: true }, undefined, host),
         ).toEqual({
           CLAUDE_CODE_ENTRYPOINT: "t3-code",
+          CLAUDE_CODE_DISABLE_ARTIFACT: "1",
+          CLAUDE_CODE_MCP_APPS_HOST: "1",
           KEEP: "1",
         });
         expect(
           yield* mergeClaudeProcessEnvironment({ homePath, enabled: true }, instance, host),
         ).toEqual({
           CLAUDE_CODE_ENTRYPOINT: "instance",
+          CLAUDE_CODE_DISABLE_ARTIFACT: "1",
+          CLAUDE_CODE_MCP_APPS_HOST: "1",
           CLAUDE_EFFORT: "low",
           KEEP: "1",
         });

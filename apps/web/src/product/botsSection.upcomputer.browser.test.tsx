@@ -1,7 +1,7 @@
 import "~/index.css";
 import "../adaptiveSidebar/adaptiveSidebar.css";
 
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { BOTS_ORDER_STORAGE_KEY, BotsSection } from "@t3tools/tasks-web/bots";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
@@ -30,6 +30,10 @@ vi.mock("../../../../packages/tasks-web/src/environmentApi.ts", async (importOri
     useTasksWebAccessRevision: () => 0,
   };
 });
+vi.mock("./FeatureRpc", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useExperimentalFeatureRpcPermission: () => true,
+}));
 
 const BOTS = [
   bot("bot-scout", "Scout"),

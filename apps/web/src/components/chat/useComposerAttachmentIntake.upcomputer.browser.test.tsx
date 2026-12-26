@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { ThreadId } from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { expect, it } from "vite-plus/test";
 
 import { render } from "../../../test/render";
@@ -10,7 +10,7 @@ import {
 } from "../../composerDraftStore";
 import { confirmDialogsFor } from "../../confirmDialog";
 import { imageContextReference } from "../../lib/composerContextRecords";
-import { formatInlineContextReference } from "../../lib/composerContextReferences";
+import { formatInlineContextReference } from "@t3tools/client-runtime/composer-editor/inline-context-references";
 import { useComposerAttachmentIntake } from "./useComposerAttachmentIntake";
 
 type IntakeInput = Parameters<typeof useComposerAttachmentIntake>[0];
@@ -58,6 +58,7 @@ it("removes a referenced image and its references without asking", async () => {
     attachmentTargetKey: target,
     attachmentDraftTarget: target,
     fileStagingLimit: null,
+    indirectUploadRoute: null,
     promptRef: { current: draft()?.prompt ?? "" },
     composerImagesRef: { current: draft()?.images ?? [] },
     composerFilesRef: { current: [] },

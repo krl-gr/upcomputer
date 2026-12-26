@@ -3,7 +3,7 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Haptics from "expo-haptics";
 import { msg, T, useGT, useMessages } from "gt-react-native";
 import { useState } from "react";
@@ -163,7 +163,7 @@ export function ThreadHandoffSheet({ route }: StaticScreenProps<HandoffTarget>) 
   }
 
   return (
-    <View collapsable={false} className="flex-1 bg-header">
+    <View collapsable={false} className="flex-1 bg-sheet">
       <NativeStackScreenOptions options={{ sheetCornerRadius: 28 }} />
       <AppBar sheet title={m(TITLE)} hideBottomBorder onBack={close} />
       <ScreenContent>{content}</ScreenContent>

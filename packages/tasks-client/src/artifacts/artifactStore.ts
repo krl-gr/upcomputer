@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   type Artifact,
   type ArtifactChange,
@@ -46,6 +46,11 @@ export interface ArtifactKey {
 }
 export interface ArtifactVersionKey extends ArtifactKey {
   readonly version: number;
+}
+/** A chat artifacts are made in. */
+export interface ArtifactChat {
+  readonly environmentId: EnvironmentId;
+  readonly threadId: ThreadId;
 }
 export interface ArtifactThumbnailKey extends ArtifactVersionKey {
   readonly theme: ArtifactTheme;
@@ -230,6 +235,12 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
       }
     },
   });
+  /** Every artifact of a chat, also the ones past the list's limit. */
+  const chats = createKeyedLoads<ArtifactChat, ReadonlyArray<Artifact>>({
+    keyOf: ({ environmentId, threadId }) => `${environmentId}\n${threadId}`,
+    load: ({ environmentId, threadId }) =>
+      rpc(environmentId).list({ sourceThreadId: threadId, includeArchived: true }),
+  });
   const histories = createKeyedLoads({
     // The key holds the current version, so a new one asks for a new history.
     keyOf: versionKey,
@@ -260,6 +271,7 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
         key.environmentId === environmentId &&
         (change.kind === "sync" || change.artifactIds.includes(key.id)),
     );
+    chats.refresh((chat) => chat.environmentId === environmentId);
     void refresh(environmentId, environment);
     if (change.created) for (const listener of environment.created) listener(change.created);
   };
@@ -302,6 +314,9 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
         ? { artifact: newer(single.artifact) }
         : single,
     );
+    chats.update((artifacts, chat) =>
+      chat.environmentId === environmentId ? artifacts.map(newer) : artifacts,
+    );
   };
 
   return {
@@ -317,6 +332,7 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
     retryList: (environmentId: EnvironmentId) =>
       void refresh(environmentId, environmentOf(environmentId)),
     singles,
+    chats,
     pages,
     histories,
     thumbnails,

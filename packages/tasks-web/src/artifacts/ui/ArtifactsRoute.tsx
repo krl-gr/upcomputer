@@ -4,7 +4,7 @@ import { ArrowLeftIcon } from "lucide-react";
 import { useGT, useMessages } from "gt-react";
 
 import { usePrimaryEnvironmentId } from "../../../../../apps/web/src/state/environments.ts";
-import { formatRelativeTimeLabel } from "../../../../../apps/web/src/timestampFormat.ts";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { FLOATING_ACTIONS_CLEARANCE_CLASS, FloatingActions } from "../../ui/FloatingActions.tsx";
 import { ProjectIconCell, ProjectIconHeader } from "../../ui/ProjectIconCell.tsx";
 import { TaskTagChips } from "../../ui/TaskTagChips.tsx";
@@ -82,7 +82,7 @@ function ArtifactsTable(props: { readonly onOpen: (artifact: ScopedArtifact) => 
   const gt = useGT();
   const m = useMessages();
   const navigate = useNavigate();
-  const browser = useArtifactBrowser("page");
+  const browser = useArtifactBrowser(null);
   const { projectKey } = browser;
   const row = (artifact: ScopedArtifact) => {
     const project = projectOf(browser.projects, artifact);
@@ -116,7 +116,7 @@ function ArtifactsTable(props: { readonly onOpen: (artifact: ScopedArtifact) => 
               size={16}
               className="text-foreground"
             />
-            <span className="shrink-0">{formatRelativeTimeLabel(createdAt, undefined, m)}</span>
+            <span className="shrink-0">{formatRelativeTimeLabel(createdAt, m)}</span>
             <ArchivedMark artifact={artifact} />
           </span>
         </td>

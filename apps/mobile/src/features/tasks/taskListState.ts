@@ -1,9 +1,9 @@
 import type { EnvironmentConnectionSummary } from "@t3tools/client-runtime/state/presentation";
-import { ProjectId, type EnvironmentId } from "@t3tools/contracts";
+import { ProjectId, type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { TaskListQuery } from "@t3tools/tasks-client/state/taskListStore";
 import type { ScopedTaskListItem } from "@t3tools/tasks-client/state/taskPages";
 import {
   defaultStatusGroupOrder,
-  isStatusGroupOpen,
   statusGroupKey,
   taskStatusGroups,
 } from "@t3tools/tasks-client/taskStatusGroups";
@@ -12,18 +12,12 @@ import {
   TaskArchiveFilter,
   taskStatusesFor,
   type TaskListSettings,
-  type TaskPageInput,
   type TaskStatusCount,
   type TaskStatusCountsInput,
   type TaskWorkflowVersion,
 } from "@t3tools/tasks-contracts/v1";
 import * as Schema from "effect/Schema";
 import { msg } from "gt-react-native";
-
-/** Statuses whose groups start collapsed, as on the desktop. */
-const CLOSED_STATUS_KEYS: ReadonlySet<string> = new Set(["done", "cancelled"]);
-
-export const TASK_LIST_PAGE_SIZE = 50;
 
 /** The Last run filter's value for tasks that never ran. */
 export const NO_RUNS_FILTER = TASK_LAST_RUN_NONE;
@@ -70,6 +64,16 @@ export const DEFAULT_WORKER_TASK_FILTERS: WorkerTaskFilters = {
   archive: "active",
 };
 
+/** The saved filters on one computer: another's project is no filter there, and stays saved. */
+export function workerFiltersFor(
+  saved: WorkerTaskFilters,
+  projects: readonly { readonly id: string }[],
+): WorkerTaskFilters {
+  return saved.projectId === null || projects.some((project) => project.id === saved.projectId)
+    ? saved
+    : { ...saved, projectId: null };
+}
+
 /** How many filters differ from their defaults, as the desktop's Filters button counts them. */
 export function appliedWorkerTaskFilterCount(filters: WorkerTaskFilters): number {
   return [
@@ -100,40 +104,20 @@ export function taskListCountsInput(filters: WorkerTaskFilters): TaskStatusCount
   };
 }
 
-/**
- * The page the list loads; rows leave out their text. A collapsed group's rows wait until it
- * opens, as on the desktop, so they never take the page's places.
- */
-export function taskListPageInput(
+/** What the list shows for the filters, grouped as the computer's settings say. */
+export function taskListQuery(
   filters: WorkerTaskFilters,
-  collapsed: readonly string[] = [],
-): TaskPageInput {
+  settings: TaskListQuery["settings"],
+): TaskListQuery {
+  const { groupByStatus, statusGroupOpen } = settings;
   return {
-    ...taskListCountsInput(filters),
-    omitText: true,
-    limit: TASK_LIST_PAGE_SIZE,
-    ...(filters.status === null
-      ? collapsed.length > 0
-        ? { excludeStatuses: [...new Set(collapsed)] }
-        : {}
-      : { status: filters.status }),
+    filter: taskListCountsInput(filters),
+    status: filters.status,
+    settings: { groupByStatus, statusGroupOpen },
   };
 }
 
 type GroupSettings = Pick<TaskListSettings, "groupByStatus" | "statusGroupOpen">;
-
-/**
- * The status keys whose groups are collapsed, the user's choice or the desktop's default (Done
- * and Cancelled); none for one status. The server compares statuses without case.
- */
-export function collapsedTaskStatuses(
-  filters: Pick<WorkerTaskFilters, "status">,
-  settings: GroupSettings,
-): readonly string[] {
-  if (filters.status !== null || !settings.groupByStatus) return [];
-  const keys = new Set([...CLOSED_STATUS_KEYS, ...Object.keys(settings.statusGroupOpen)]);
-  return [...keys].filter((key) => !isStatusGroupOpen(settings.statusGroupOpen, key)).sort();
-}
 
 /**
  * The Status filter's choices: the workflow's statuses, then any other status with tasks or the
@@ -171,6 +155,21 @@ export function workerTagOptions(
   );
 }
 
+/**
+ * The Project filter's choices: the projects known to have worker tasks and the chosen one, then
+ * the computer's other projects, each A to Z so a project keeps its place.
+ */
+export function projectsForFilter<P extends { readonly id: string; readonly title: string }>(
+  projects: readonly P[],
+  withTasks: readonly string[],
+  chosen: string | null,
+): { readonly withTasks: readonly P[]; readonly others: readonly P[] } {
+  const known = new Set(withTasks);
+  const sorted = [...projects].sort((left, right) => left.title.localeCompare(right.title));
+  const first = (project: P) => known.has(project.id) || project.id === chosen;
+  return { withTasks: sorted.filter(first), others: sorted.filter((project) => !first(project)) };
+}
+
 export interface TaskListSection<T> {
   readonly key: string;
   /** Empty for the one section of an ungrouped list. */
@@ -183,9 +182,8 @@ export interface TaskListSection<T> {
 }
 
 /**
- * The loaded tasks in one section per status, in the desktop's group order. A status the
- * server counts but no loaded task has yet keeps no section, so the list never shows an empty
- * group.
+ * The loaded tasks in one section per status, in the desktop's group order. A group the server
+ * counts tasks in shows its header before its rows, so opening one answers the tap at once.
  */
 export function taskListSections<T extends Pick<ScopedTaskListItem, "status">>(input: {
   readonly tasks: readonly T[];
@@ -212,7 +210,7 @@ export function taskListSections<T extends Pick<ScopedTaskListItem, "status">>(i
   });
   return groups
     .map((group) => ({ ...group, open: oneStatus || group.open }))
-    .filter((group) => (group.open ? group.tasks.length > 0 : group.count > 0))
+    .filter((group) => group.count > 0 || (group.open && group.tasks.length > 0))
     .map((group) => ({
       key: group.key,
       title: group.title,

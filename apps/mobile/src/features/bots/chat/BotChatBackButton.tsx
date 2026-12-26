@@ -17,7 +17,7 @@ const ROUND_SHAPE = {
 /**
  * Back to the list, in the top left corner of a phone bot chat's Chat tab: a chevron on the
  * iPhone, an arrow on Android, each the platform's own Back. A panel tab has none: the edge
- * swipe and Android's Back take it to the Chat tab.
+ * swipe and Android's Back take it to where the person came from.
  */
 export function BotChatBackButton(props: { readonly onPress: () => void }) {
   const gt = useGT();

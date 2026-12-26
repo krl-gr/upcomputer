@@ -131,7 +131,11 @@ describe("compact sidebar sections", () => {
                 onSelect={() => {}}
                 onNewChat={() => {}}
               />
-              <SidebarEmptyRow label="Add a project" onClick={() => {}} />
+              <SidebarEmptyRow
+                label="Add a project"
+                track="sidebar.add_project"
+                onClick={() => {}}
+              />
             </SidebarMenu>
             <SidebarCompactTooltip label="Ada: Waiting for your answer">
               <div role="button" tabIndex={0} data-sidebar-list-row="">

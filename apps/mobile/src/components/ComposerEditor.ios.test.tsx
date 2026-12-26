@@ -22,6 +22,9 @@ interface NativeProps {
   readonly ref?: Ref<unknown>;
   readonly controlledDocumentJson: string;
   readonly onComposerChange: (event: { readonly nativeEvent: NativeEvent }) => void;
+  readonly onComposerContextPress: (event: {
+    readonly nativeEvent: { readonly source: string; readonly start: number; readonly end: number };
+  }) => void;
 }
 
 // Mirrors the iOS editor's revision and reset bookkeeping (T3ComposerEditorView.setControlledDocumentJson).
@@ -102,7 +105,13 @@ function emit(value: string, resetGeneration = native.resetGeneration) {
 vi.mock("expo", () => ({ requireNativeView: () => NativeView }));
 // Vite resolves the platform-neutral module; the race lives in the iOS editor.
 vi.mock("../native/T3ComposerEditor", () => import("../native/T3ComposerEditor.ios"));
-vi.mock("react-native", () => ({ StyleSheet: { flatten: (style: unknown) => style } }));
+vi.mock("react-native", () => ({
+  Platform: { OS: "ios" },
+  StyleSheet: { flatten: (style: unknown) => style },
+}));
+vi.mock("react-native-keyboard-controller", () => ({
+  KeyboardController: { isVisible: () => false },
+}));
 vi.mock("expo-file-system", () => ({
   Directory: class {
     create() {}
@@ -116,8 +125,15 @@ vi.mock("expo-file-system", () => ({
 vi.mock("./ui/Dialog", () => ({ alert: vi.fn() }));
 vi.mock("./ui/AppText", () => ({ AppText: ({ children }: { children?: ReactNode }) => children }));
 vi.mock("./ComposerContextSheet", () => ({ ComposerContextSheet: () => null }));
-vi.mock("./AssistantCitationSheet", () => ({ AssistantCitationSheet: () => null }));
+const quoteSheet = vi.hoisted(() => ({ remove: null as (() => void) | null }));
+vi.mock("./AssistantCitationSheet", () => ({
+  AssistantCitationSheet: (props: { onRemove?: () => void }) => {
+    quoteSheet.remove = props.onRemove ?? null;
+    return null;
+  },
+}));
 vi.mock("../features/threads/useOpenThreadLink", () => ({ useOpenThreadLink: () => vi.fn() }));
+vi.mock("../features/artifacts/openArtifact", () => ({ useOpenArtifact: () => vi.fn() }));
 vi.mock("../state/peerLinks", () => ({ useLinkedEnvironments: () => [] }));
 vi.mock("../state/model-mentions", () => ({ useModelMentions: () => [] }));
 vi.mock("../state/preferences", async () => {
@@ -150,6 +166,8 @@ vi.mock("@t3tools/client-runtime/state/runtime", () => ({
   settlePromise: vi.fn(),
   squashAtomCommandFailure: vi.fn(),
 }));
+import { serializeAssistantCitation } from "@t3tools/shared/assistantCitations";
+import { taskTitleCitation } from "@t3tools/shared/taskTitleCitation";
 import { appAtomRegistry } from "../state/atom-registry";
 import {
   clearComposerDraftContent,
@@ -300,4 +318,27 @@ it("retains a sent draft's reset generation while its composer is off screen", a
   expect(native.resetGeneration).toBe(generation);
   await act(async () => clearComposerDraftContent(DRAFT_KEY));
   expect(native.resetGeneration).toBeGreaterThan(generation);
+});
+
+it("removes a quote together with the space it was added with", async () => {
+  await using _screen = await renderFlushableComposer();
+  const source = serializeAssistantCitation(
+    taskTitleCitation({ environmentId: "environment", taskId: "task", title: "Fix the cart" })!,
+  );
+  for (const [before, after, left] of [
+    ["", " ", ""],
+    ["See ", " today", "See today"],
+    ["See", " today", "See today"],
+  ] as const) {
+    await act(async () => setComposerDraftText(DRAFT_KEY, before + source + after));
+    const start = before.length;
+    await act(async () =>
+      native.props!.onComposerContextPress({
+        nativeEvent: { source, start, end: start + source.length },
+      }),
+    );
+    await act(async () => quoteSheet.remove!());
+    expect(getComposerDraftSnapshot(DRAFT_KEY).text).toBe(left);
+  }
+  await act(async () => clearComposerDraftContent(DRAFT_KEY));
 });

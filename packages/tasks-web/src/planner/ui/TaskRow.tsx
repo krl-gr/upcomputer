@@ -230,6 +230,7 @@ export const TaskRow = memo(function TaskRow(props: TaskRowProps) {
             <>
               <IconAction
                 label={gt`Mark as done`}
+                track="planner.mark_done"
                 variant="outline"
                 onClick={() => void store.markDone([task.id])}
               >
@@ -237,6 +238,7 @@ export const TaskRow = memo(function TaskRow(props: TaskRowProps) {
               </IconAction>
               <IconAction
                 label={gt({ context: "button that archives the task" })`Archive`}
+                track="planner.archive"
                 variant="outline"
                 onClick={() => void store.archive([task.id])}
               >
@@ -249,6 +251,7 @@ export const TaskRow = memo(function TaskRow(props: TaskRowProps) {
           {props.queueDate && preferences.weekViewMode === "queue" ? (
             <IconAction
               label={gt`Add to queue for ${{ date: props.queueDate }}`}
+              track="planner.add_to_queue"
               variant="outline"
               onClick={() =>
                 void store.addEntries({ taskIds: [task.id as never], date: props.queueDate! })
@@ -259,6 +262,7 @@ export const TaskRow = memo(function TaskRow(props: TaskRowProps) {
           ) : null}
           <IconAction
             label={progress ? gt`Schedule (${{ progress }})` : gt`Schedule`}
+            track="planner.schedule"
             variant="outline"
             size={preferences.showProgress && progress ? "xs" : "icon-xs"}
             onClick={() => windows.openDetail(task.id, "instances")}
@@ -279,6 +283,7 @@ export const TaskRow = memo(function TaskRow(props: TaskRowProps) {
             <>
               <IconAction
                 label={gt`Open details`}
+                track="planner.open_details"
                 variant="outline"
                 onClick={() => windows.openDetail(task.id)}
               >

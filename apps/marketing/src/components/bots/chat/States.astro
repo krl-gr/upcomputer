@@ -1,0 +1,49 @@
+---
+/** The bot's face in each of its states, with the names the app gives them. */
+import Face from "../kit/Face.astro";
+import { STATE_LABELS, type FaceState } from "../kit/bots";
+
+const states: { state: FaceState; means: string }[] = [
+  { state: "idle", means: "Free right now." },
+  { state: "working", means: "Busy right now." },
+  { state: "attention", means: "Has a question." },
+  { state: "done", means: "Has a reply for\u00a0you." },
+];
+---
+
+<ul class="bc-pic states">
+  {states.map(({ state, means }) => (
+    <li><Face bot="inbox" state={state} /><strong>{STATE_LABELS[state]}</strong><span>{means}</span></li>
+  ))}
+</ul>
+
+<style>
+  .states {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .states :global(.face) {
+    max-width: 116px;
+    margin-left: -13px;
+  }
+
+  strong,
+  span {
+    display: block;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  span {
+    color: var(--fg-muted);
+  }
+
+  @media (max-width: 720px) {
+    .states {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

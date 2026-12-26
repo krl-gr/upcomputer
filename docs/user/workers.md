@@ -29,6 +29,8 @@ it was.
 - **Instructions**: what it does and how. Edit them in the worker's details.
 - **Project**: one project, or **All projects**. A worker set to a project only starts on that
   project's tasks.
+- **Runs on**: the computer its runs work on, this one or a linked one. It appears once you
+  [link another environment](./remote-access.md#link-another-environment).
 - **Model** and **Model options**: the agent and model each run uses.
 - **Interaction**: **Default**, or **Plan** to have it plan before acting.
 - **Runtime**: **Supervised** (asks before acting), **Auto-accept edits** or **Full access**. See
@@ -75,7 +77,8 @@ and the task. Runs don't appear in the sidebar's thread list. To open one:
 - From the chat that created the task: click the run counts in its header or sidebar row.
 
 A run shows its state, such as **Working**, **Approval** (it waits for your permission),
-**Awaiting Input** (blocked), **Completed**, **Failed** or **Stopped**.
+**Blocked** (it can't continue), **Completed**, **Failed** or **Stopped**. In its task, a blocked
+run shows **Awaiting Input** instead while the task is in **Needs You**.
 
 ## When a run ends
 
@@ -97,6 +100,9 @@ Open the run and type in it, like any chat.
   change after review.
 
 From another chat, you can also ask the agent to send a message into a run.
+
+The chat of a run on another computer opens read-only, unless this app is already connected to that
+computer. Click **Connect to interact** to type in it.
 
 ## Stop a run
 

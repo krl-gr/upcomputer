@@ -33,12 +33,14 @@ export {
   namesOrchestrationTool,
   registerOrchestrationInstructionsResolver,
 } from "@t3tools/provider-core/server/orchestrationInstructions";
+export { setProjectUserInstructions } from "@t3tools/provider-core/server/userInstructions";
 export { registerToolCallHintsResolver, type ToolCallHint } from "./provider/ToolCallHints.ts";
 export {
   registerRestartContinuationGate,
   type RestartContinuationGate,
 } from "./orchestration-v2/RestartContinuationGate.ts";
 export { ServerSettingsService } from "./serverSettings.ts";
+export { noteToolFailure } from "./mcp/noteToolFailure.ts";
 export { AnalyticsService, type TelemetryMilestone } from "./telemetry/AnalyticsService.ts";
 export { registerHeartbeatCounts } from "./telemetry/HeartbeatCounts.ts";
 export { registerTurnContextResolver, TurnContextRefusal } from "./orchestration-v2/TurnContext.ts";
@@ -54,3 +56,8 @@ export { ServerConfig } from "./config.ts";
 export { makeIsServerInternalPath } from "./auth/serverInternalPaths.ts";
 export * as HtmlRender from "./htmlRender/HtmlRender.ts";
 export * as PreviewBrowser from "./preview/PreviewBrowser.ts";
+export * as PeerForwarding from "./peer/PeerForwarding.ts";
+export * as PeerLinks from "./peer/PeerLinks.ts";
+export * as PeerMcpClient from "./peer/PeerMcpClient.ts";
+export { ProjectToolkit } from "./mcp/toolkits/project/tools.ts";
+export { RepositoryIdentityResolver } from "./project/RepositoryIdentityResolver.ts";

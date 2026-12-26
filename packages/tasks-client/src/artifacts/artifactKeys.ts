@@ -1,4 +1,4 @@
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { ArtifactId } from "@t3tools/tasks-contracts/v1";
 
 /** The tab family of an artifact's own tab beside a chat: `artifacts.artifact:<artifactKey>`. */

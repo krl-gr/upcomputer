@@ -31,7 +31,8 @@ describe("ReadOnlySourcePreview's Quote toolbar", () => {
       screen.container
         .querySelector("diffs-container")
         ?.shadowRoot?.querySelectorAll<HTMLElement>("[data-line]") ?? [];
-    await vi.waitFor(() => expect(rows().length).toBeGreaterThanOrEqual(3));
+    // No row mounts before the diff worker pool has started, which takes over a second on a busy CI machine.
+    await vi.waitFor(() => expect(rows().length).toBeGreaterThanOrEqual(3), { timeout: 10_000 });
     const scroller = screen.container.querySelector<HTMLElement>(".file-preview-virtualizer")!;
     const select = (startRow: number, startOffset: number, endRow: number, endOffset: number) => {
       scroller.dispatchEvent(

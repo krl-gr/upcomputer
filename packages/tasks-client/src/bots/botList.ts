@@ -1,9 +1,10 @@
-import type { EnvironmentId } from "@t3tools/contracts";
-import type { Bot } from "@t3tools/tasks-contracts/v1";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { Bot, TaskAgentId } from "@t3tools/tasks-contracts/v1";
 
 import type { TasksWebRpcClient } from "../rpc/index.ts";
 import { isUnknownMethodError } from "../rpc/unknownMethod.ts";
 import { isDisconnectError } from "../state/taskPageLoader.ts";
+import { botsInOrder } from "./botOrder.ts";
 
 export interface BotList {
   readonly bots: ReadonlyArray<Bot>;
@@ -23,7 +24,7 @@ export const EMPTY_BOT_LIST: BotList = {
 
 export interface BotListsOptions {
   readonly client: (environmentId: EnvironmentId) => {
-    readonly bots: Pick<TasksWebRpcClient["bots"], "list">;
+    readonly bots: Pick<TasksWebRpcClient["bots"], "list" | "setOrder">;
     readonly tasks: Pick<TasksWebRpcClient["tasks"], "subscribe">;
   };
   readonly onLoad?: (environmentId: EnvironmentId, bots: ReadonlyArray<Bot>) => void;
@@ -35,6 +36,10 @@ export interface BotListsOptions {
 
 interface BotListStore {
   list: BotList;
+  /** The bots as their computer last sent them, without the order still being saved. */
+  loaded: ReadonlyArray<Bot>;
+  /** The order the user just chose here, shown until a list loaded after it was saved. */
+  reorder: { readonly agentIds: ReadonlyArray<TaskAgentId>; saved: boolean } | undefined;
   readonly listeners: Set<() => void>;
   /** Counts publishes, so a snapshot can tell a changed list by value. */
   version: number;
@@ -56,6 +61,8 @@ export function createBotLists(options: BotListsOptions) {
     if (!store) {
       store = {
         list: EMPTY_BOT_LIST,
+        loaded: [],
+        reorder: undefined,
         version: 0,
         listeners: new Set(),
         fetching: false,
@@ -79,11 +86,19 @@ export function createBotLists(options: BotListsOptions) {
       return;
     }
     store.fetching = true;
+    const settles = store.reorder?.saved ? store.reorder : undefined;
     try {
       const bots = await options.client(environmentId).bots.list({});
       options.onLoad?.(environmentId, bots);
       options.onSettle?.(environmentId);
-      publish(store, { bots, loaded: true, failed: false, unsupported: false });
+      store.loaded = bots;
+      if (store.reorder === settles) store.reorder = undefined;
+      publish(store, {
+        bots: store.reorder ? botsInOrder(bots, store.reorder.agentIds) : bots,
+        loaded: true,
+        failed: false,
+        unsupported: false,
+      });
     } catch (cause) {
       if (isUnknownMethodError(cause)) {
         options.onSettle?.(environmentId);
@@ -119,6 +134,27 @@ export function createBotLists(options: BotListsOptions) {
     refreshShown: () => {
       for (const [environmentId, store] of stores)
         if (store.listeners.size > 0) void refresh(environmentId, store);
+    },
+    /**
+     * Shows the bots in this order at once and has their computer save it. Rejects, with the
+     * list back as it was, when the computer did not.
+     */
+    reorder: async (environmentId: EnvironmentId, agentIds: ReadonlyArray<TaskAgentId>) => {
+      const store = storeFor(environmentId);
+      const reorder = { agentIds, saved: false };
+      store.reorder = reorder;
+      publish(store, { ...store.list, bots: botsInOrder(store.loaded, agentIds) });
+      try {
+        await options.client(environmentId).bots.setOrder({ agentIds });
+        reorder.saved = true;
+        void refresh(environmentId, store);
+      } catch (cause) {
+        if (store.reorder === reorder) {
+          store.reorder = undefined;
+          publish(store, { ...store.list, bots: store.loaded });
+        }
+        throw cause;
+      }
     },
     subscribe: (environmentId: EnvironmentId, listener: () => void) => {
       const store = storeFor(environmentId);

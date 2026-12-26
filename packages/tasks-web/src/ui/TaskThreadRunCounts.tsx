@@ -11,7 +11,7 @@ import {
 import { useNavigate } from "@tanstack/react-router";
 import { ListTodoIcon } from "lucide-react";
 import { useGT, useMessages } from "gt-react";
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { TaskThreadTasksResult } from "@t3tools/tasks-contracts/v1";
 import type {
   ExperimentalWebThreadAccessoryProps,
@@ -102,7 +102,7 @@ function ThreadTasksMenuItems({
     >
       <span className="min-w-0 flex-1 truncate">{task.title}</span>
       <span className="inline-flex shrink-0 items-center gap-1 tabular-nums">
-        <RunCountNumbers groups={groupTaskRunCounts(task.runCounts)} />
+        <RunCountNumbers groups={groupTaskRunCounts(task.runCounts, task.status)} />
       </span>
     </MenuItem>
   ));

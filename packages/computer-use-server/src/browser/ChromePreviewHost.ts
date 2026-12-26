@@ -10,25 +10,30 @@ import * as Layer from "effect/Layer";
 import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
-import {
-  errors,
-  type BrowserContext,
-  type CDPSession,
-  type Dialog,
-  type Download,
-  type ElementHandle,
-  type FileChooser,
-  type Locator,
-  type Page,
+import type {
+  BrowserContext,
+  CDPSession,
+  Dialog,
+  Download,
+  ElementHandle,
+  FileChooser,
+  Locator,
+  Page,
 } from "playwright-core";
 
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import {
+  isOrchestrationV2WorkActive,
+  type OrchestrationV2DomainEvent,
+} from "@t3tools/contracts/orchestrationV2";
 import {
   FILL_PREVIEW_VIEWPORT,
-  isOrchestrationV2WorkActive,
+  type PreviewViewportSetting,
+  PreviewTabId,
+} from "@t3tools/contracts/preview";
+import {
   PREVIEW_AUTOMATION_V1_OPERATIONS,
   type BrowserNavigationTarget,
-  type EnvironmentId,
-  type OrchestrationV2DomainEvent,
   type PreviewAutomationActionEvent,
   type PreviewAutomationClickInput,
   type PreviewAutomationConsoleEntry,
@@ -55,10 +60,7 @@ import {
   type PreviewAutomationTypeInput,
   type PreviewAutomationUploadInput,
   type PreviewAutomationWaitForInput,
-  type PreviewViewportSetting,
-  type ThreadId,
-  PreviewTabId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/previewAutomation";
 import { normalizePreviewUrl } from "@t3tools/shared/preview";
 import { resolvePreviewViewport } from "@t3tools/shared/previewViewport";
 
@@ -74,6 +76,7 @@ import type { PreviewAutomationServerHost } from "../../../../apps/server/src/mc
 import * as ServerBrowserPage from "../../../../apps/server/src/preview/ServerBrowserPage.ts";
 import { BrowserAutomationService } from "./BrowserAutomationService.ts";
 import { readBrowserUseSettings } from "./BrowserUseSettings.ts";
+import { loadPlaywright } from "./playwright.ts";
 import type { BrowserForAgents } from "@t3tools/computer-use-contracts/rpc";
 
 /** How a failed request is reported to the broker, with the tags desktop hosts use. */
@@ -188,7 +191,7 @@ const locatorFailure = (cause: unknown, input: LocatorInput): Error => {
   if (INVALID_SELECTOR_PATTERN.test(message)) {
     return hostError("PreviewAutomationInvalidSelectorError", message, selectorDiagnostics(input));
   }
-  if (cause instanceof errors.TimeoutError) {
+  if (cause instanceof loadPlaywright().errors.TimeoutError) {
     return hostError("PreviewAutomationTargetNotFoundError", message, selectorDiagnostics(input));
   }
   return hostError("PreviewAutomationExecutionError", message);
@@ -625,7 +628,7 @@ export function createChromePreviewHost(options: ChromePreviewHostOptions): Chro
         ]);
         return;
       }
-      if (cause instanceof errors.TimeoutError) {
+      if (cause instanceof loadPlaywright().errors.TimeoutError) {
         throw hostError(
           "PreviewAutomationTimeoutError",
           `Chrome did not reach ${readiness} readiness for ${url} within ${timeout}ms.`,

@@ -1,0 +1,59 @@
+---
+/** The page about a bot's memory, in the same chat as the bots page. */
+import Answer from "./Answer.astro";
+import FactEdit from "./FactEdit.astro";
+import Memories from "./Memories.astro";
+import Reading from "./Reading.astro";
+import Remember from "./Remember.astro";
+import Topic from "./Topic.astro";
+---
+
+<Topic question="What does a bot remember?">
+  <Answer>
+    <p>Facts you don’t want to repeat, like “Keep replies under five lines.” Every bot has its own list, with up to 200 of them.</p>
+    <p>The list is separate from the chat, so a fact doesn’t get buried in old messages.</p>
+    <Memories />
+  </Answer>
+
+  <h2 class="bc-q">How does a fact get on the list?</h2>
+  <Answer>
+    <p>In two ways. The bot saves a fact by itself when it learns something that will be useful later. Or you just tell it what to remember, in plain language. Any wording works.</p>
+    <Remember />
+    <p>Either way, the chat shows you what was saved.</p>
+  </Answer>
+
+  <h2 class="bc-q">What happens when a chat gets very long?</h2>
+  <Answer>
+    <p>An AI model can only read so much text at once. When a chat gets too long for it, the older part is replaced with a short summary, and details get lost. That’s why a long thread starts to forget.</p>
+    <p>A bot’s chat is summarized too. But right after that, the bot reads its instructions and its facts again, so they aren’t lost. The full chat is still there as well, and the bot can search it.</p>
+  </Answer>
+
+  <h2 class="bc-q">Does a bot keep all 200 facts in mind?</h2>
+  <Answer>
+    <p>Not if the list is very long. The bot gets as many facts as fit into about 12,000 characters, roughly four pages of text. Facts you edited come first, then the newest ones. The rest are dimmed in the list, and the bot can still look them up.</p>
+  </Answer>
+
+  <h2 class="bc-q">Can I see the list and change it?</h2>
+  <Answer>
+    <p>Yes. Open the bot’s settings and scroll down to Memory. Click a fact to edit it, or delete it.</p>
+    <FactEdit />
+    <p>The bot can change or delete the facts it saved. Once you edit a fact, it’s yours: the bot can’t touch it anymore.</p>
+  </Answer>
+
+  <h2 class="bc-q">What if I change the model or remove the bot?</h2>
+  <Answer>
+    <p>The memory stays the same when you change the model or the project. If you remove the bot, its memory is deleted.</p>
+  </Answer>
+
+  <h2 class="bc-q">Can other bots or workers see it?</h2>
+  <Answer>
+    <p>No. A bot sees only its own memory, and a worker sees only its task. When the worker’s result comes back, the bot decides what’s worth remembering.</p>
+  </Answer>
+
+  <h2 class="bc-q">Where is it stored?</h2>
+  <Answer>
+    <p>On the computer where Up.computer runs, together with the chat. The facts are sent to the AI model you chose, along with your messages.</p>
+  </Answer>
+
+  <Reading here="memory" />
+</Topic>

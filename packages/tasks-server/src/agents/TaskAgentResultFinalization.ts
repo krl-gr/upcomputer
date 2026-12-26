@@ -3,10 +3,11 @@ import {
   TASK_STATUS_CHANGED_EVENT,
   TaskEventId,
   TaskStatusChangedPayload,
+  type Task,
   type TaskAgentRunId,
   type TaskId,
 } from "@t3tools/tasks-contracts/v1";
-import type { ThreadId } from "@t3tools/contracts";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -14,6 +15,7 @@ import * as Schema from "effect/Schema";
 import type { TaskRepositoryShape } from "../persistence/TaskRepository.ts";
 import type { AgentRunReasonCode } from "../telemetry/agentRuns.ts";
 import type { TaskChangedInput } from "./TaskAgentService.ts";
+import { RESUMED_TASK_STATUS } from "./runStatuses.ts";
 import {
   parseTaskAgentResultMarkdown,
   type ParsedTaskAgentResultEvent,
@@ -48,6 +50,31 @@ const runChangedTaskStatus = (
       }),
     ),
   );
+
+/**
+ * Whether anyone changed the task status after a run on a linked computer started. The run saw
+ * the task only as it started, so that status stays whatever the run ends with.
+ */
+export const statusSetDuringRemoteRun = (
+  repository: TaskRepositoryShape,
+  task: Pick<Task, "id" | "status">,
+  startedAt: string,
+) =>
+  sameTaskStatus(task.status, RESUMED_TASK_STATUS)
+    ? Effect.succeed(false)
+    : repository
+        .events({ taskId: task.id, kinds: [TASK_STATUS_CHANGED_EVENT], limit: 1 })
+        .pipe(
+          Effect.map(({ events: [latest] }) =>
+            latest === undefined ? false : Date.parse(latest.createdAt) > Date.parse(startedAt),
+          ),
+        );
+
+export function appendToOutput(output: string | null, addition: string): string {
+  const current = output?.trim() ?? "";
+  if (current === "" || addition.includes(current)) return addition;
+  return current.includes(addition) ? current : `${current}\n\n${addition}`;
+}
 
 /** The fields read from a v1 or v2 conversation message. */
 interface AssistantMessageLike {
@@ -86,7 +113,13 @@ export const makeTaskAgentResultConsumer =
       readonly reasonCode: AgentRunReasonCode;
     }) => Effect.Effect<void>;
   }) =>
-  (input: { readonly threadId: ThreadId; readonly markdown: string; readonly createdAt: string }) =>
+  (input: {
+    readonly threadId: ThreadId;
+    readonly markdown: string;
+    readonly createdAt: string;
+    /** The status of a task the server set to In Progress for this run, when the result names none. */
+    readonly statusWhenMissing?: string;
+  }) =>
     Effect.gen(function* () {
       const { repository } = deps;
       const result = parseTaskAgentResultMarkdown(input.markdown);
@@ -121,13 +154,22 @@ export const makeTaskAgentResultConsumer =
         return true;
       }
       const task = taskOption.value;
-      const reportedStatus = result.status ?? (result.blocked ? "blocked" : null);
+      const reportedStatus =
+        result.status ??
+        (result.blocked
+          ? "blocked"
+          : input.statusWhenMissing !== undefined &&
+              sameTaskStatus(task.status, RESUMED_TASK_STATUS)
+            ? input.statusWhenMissing
+            : null);
+      const remote = run.remoteEnvironmentId !== null;
       // The result block reports; it never overwrites a status the run set
       // itself during the run, and a respelling of the current status is no change.
+      const keepsStatus = remote
+        ? yield* statusSetDuringRemoteRun(repository, task, run.startedAt)
+        : yield* runChangedTaskStatus(repository, task.id, run.id);
       const targetStatus =
-        reportedStatus === null ||
-        sameTaskStatus(reportedStatus, task.status) ||
-        (yield* runChangedTaskStatus(repository, task.id, run.id))
+        reportedStatus === null || sameTaskStatus(reportedStatus, task.status) || keepsStatus
           ? null
           : reportedStatus;
       const summary =
@@ -165,6 +207,11 @@ export const makeTaskAgentResultConsumer =
           createdAt: input.createdAt,
         })),
       ];
+      const replacesOutput =
+        !remote ||
+        (result.output !== null &&
+          (task.output ?? "") === (yield* repository.outputAtRemoteStart({ id: run.id })));
+      const report = result.output ?? summary;
       const statusChanged = targetStatus !== null && targetStatus !== task.status;
       const finalized = yield* repository.finalizeAgentRun({
         id: run.id,
@@ -173,7 +220,7 @@ export const makeTaskAgentResultConsumer =
         completedAt: input.createdAt,
         taskId: task.id,
         ...(targetStatus !== null ? { taskStatus: targetStatus } : {}),
-        taskOutput: summary,
+        taskOutput: replacesOutput ? report : appendToOutput(task.output, report),
         releaseAssignment: true,
         events,
       });

@@ -6,7 +6,7 @@ Play workflows (`mobile-eas-*`, `mobile-android-apk.yml`) run only in `pingdotgg
 
 | Workflow                     | Runner         | Result                                                            |
 | ---------------------------- | -------------- | ----------------------------------------------------------------- |
-| `mobile-ios-testflight.yml`  | `macos-26`     | An App Store build uploaded to TestFlight                         |
+| `mobile-ios-testflight.yml`  | `xcode-27`     | An App Store build uploaded to TestFlight                         |
 | `mobile-android-release.yml` | `ubuntu-24.04` | `Up.computer-android.apk`, attached to a release when given a tag |
 
 The release workflow builds the APK beside the desktop apps for every nightly and stable release
@@ -27,6 +27,21 @@ stored counter.
 
 Both builds read UpComputer Connect's public config from the `production` environment, as the
 desktop release does. Without it the app has no sign-in.
+
+## Xcode version
+
+The iPhone workflow builds with the Xcode named in its `XCODE_VERSION`, and fails when the runner
+does not have that version or has only its beta or Release Candidate. Keep it at 27.1 or newer: iOS
+decides by the build SDK how an app fills an iPhone Duo. With the iOS 26 SDK the app sits between
+large black bars, with 27.0 a black strip stays beside the status bar, and only from 27.1 is it full
+screen. Our fold code also compiles only from the 27.1 SDK
+([Apple's guide](https://developer.apple.com/iphone-duo/prepare/)). A newer Xcode on a developer's
+Mac hides the problem, so check the SDK in the run summary, not a local build.
+
+To move to a newer release, pick one from the
+[runner's list](https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md)
+and run the workflow by hand with **upload** off first. The lowest iOS version the app supports is
+separate (`deploymentTarget` in `apps/mobile/app.config.ts`).
 
 ## Credentials
 

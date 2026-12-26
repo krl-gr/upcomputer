@@ -14,7 +14,8 @@ import {
   TASK_STATUS_CHANGED_EVENT,
   type Task,
 } from "@t3tools/tasks-contracts/v1";
-import { ProjectId, ProviderInstanceId, ThreadId } from "@t3tools/contracts";
+import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -101,6 +102,7 @@ test("finalization ownership and task truth commit atomically and idempotently",
         createdAt: timestamp,
         updatedAt: timestamp,
         archivedAt: null,
+        runOn: null,
       });
       yield* repository.createAgentRun({
         id: runId,
@@ -113,6 +115,8 @@ test("finalization ownership and task truth commit atomically and idempotently",
         completedAt: null,
         triggerRunId: null,
         continuesRunId: null,
+        remoteEnvironmentId: null,
+        remoteThreadId: null,
       });
 
       NodeAssert.equal(
@@ -242,6 +246,7 @@ test("a crashed run marks only the agent task it still holds as Failed, and move
         createdAt: timestamp,
         updatedAt: timestamp,
         archivedAt: null,
+        runOn: null,
       });
       for (const [index, { id, audience, holder }] of cases.entries()) {
         const runId = TaskAgentRunId.make(`run-${id}`);
@@ -284,6 +289,8 @@ test("a crashed run marks only the agent task it still holds as Failed, and move
           completedAt: null,
           triggerRunId: null,
           continuesRunId: null,
+          remoteEnvironmentId: null,
+          remoteThreadId: null,
         });
         yield* repository.claimAgentRunFinalization({
           id: runId,

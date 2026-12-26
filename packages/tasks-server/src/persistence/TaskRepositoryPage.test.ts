@@ -1,5 +1,6 @@
 import { assert, it } from "@effect/vitest";
-import { ProjectId, ProviderInstanceId, ThreadId } from "@t3tools/contracts";
+import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import {
   DEFAULT_TASK_LIST_SETTINGS,
@@ -61,6 +62,8 @@ const run = (id: string, taskId: string, status: string, startedAt: string) => (
   completedAt: status === "running" ? null : startedAt,
   triggerRunId: null,
   continuesRunId: null,
+  remoteEnvironmentId: null,
+  remoteThreadId: null,
 });
 
 it.layer(TestLayer)("TaskRepository list items", (it) => {

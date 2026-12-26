@@ -26,10 +26,13 @@ import * as Schema from "effect/Schema";
 import * as Result from "effect/Result";
 import * as Sink from "effect/Sink";
 import * as Stream from "effect/Stream";
-import { TestClock } from "effect/testing";
-import { HttpClient, HttpClientError, HttpClientResponse } from "effect/http";
+import * as TestClock from "effect/testing/TestClock";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientError from "effect/http/HttpClientError";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import * as ChildProcess from "effect/process/ChildProcess";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import { captureLauncher, captureLauncherFor, runLauncher } from "./launcherTestHarness.ts";
 import * as SshAuth from "./auth.ts";
@@ -228,7 +231,7 @@ describe("ssh tunnel scripts", () => {
         );
         NodeFS.writeFileSync(
           NodePath.join(bin, "t3"),
-          `#!/bin/sh\ncase "$1" in --version) echo "t3 v${installed}"; exit ${status} ;; *) echo "host t3 $*" ;; esac\n`,
+          `#!/bin/sh\ncase "$1" in --version) echo "up v${installed}"; exit ${status} ;; *) echo "host t3 $*" ;; esac\n`,
           { mode: 0o755 },
         );
         const runner = NodePath.join(root, "run-t3.sh");
@@ -249,6 +252,62 @@ describe("ssh tunnel scripts", () => {
       }
     },
   );
+
+  // Another tool is also called up: it reads its input and rejects --version.
+  const OTHER_UP = `#!/bin/sh\ncat >"$HOME/up-stdin"\necho "unknown flag: $1" >&2\nexit 2\n`;
+  const hostCommand = (name: string, version: string) =>
+    `#!/bin/sh\ncase "$1" in --version) echo "up v${version}" ;; *) echo "host ${name} $*" ;; esac\n`;
+  it.each([
+    { name: "a matching up before t3", up: "match", t3: true, output: "host up serve\n" },
+    { name: "up at another version", up: "9.9.9", t3: true, output: "host t3 serve\n" },
+    { name: "another program called up", up: "other", t3: true, output: "host t3 serve\n" },
+    { name: "another program called up, no t3", up: "other", t3: false, output: null },
+  ])("looks for the host's up command, then t3: $name", ({ up, t3, output }) => {
+    const root = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-ssh-runner-"));
+    try {
+      const bin = NodePath.join(root, "bin");
+      const home = NodePath.join(root, "home");
+      NodeFS.mkdirSync(bin);
+      NodeFS.mkdirSync(home);
+      // A host the release archive cannot run on, so only reuse can succeed.
+      NodeFS.writeFileSync(
+        NodePath.join(bin, "uname"),
+        `#!/bin/sh\ncase "$1" in -s) echo Darwin ;; -m) echo x86_64 ;; esac\n`,
+        { mode: 0o755 },
+      );
+      NodeFS.writeFileSync(
+        NodePath.join(bin, "up"),
+        up === "other" ? OTHER_UP : hostCommand("up", up === "match" ? ARCHIVE.archiveVersion : up),
+        { mode: 0o755 },
+      );
+      if (t3) {
+        NodeFS.writeFileSync(NodePath.join(bin, "t3"), hostCommand("t3", ARCHIVE.archiveVersion), {
+          mode: 0o755,
+        });
+      }
+      const runner = NodePath.join(root, "run-t3.sh");
+      NodeFS.writeFileSync(runner, SshTunnel.buildRemoteT3RunnerScript(ARCHIVE));
+      // The SSH session's input stays open in a launch: the other up must not read it.
+      const result = NodeChildProcess.spawnSync("sh", [runner, "serve"], {
+        encoding: "utf8",
+        input: "from ssh\n",
+        timeout: 10_000,
+        env: { HOME: home, PATH: `${bin}:${process.env.PATH ?? ""}` },
+      });
+      if (output === null) {
+        assert.notEqual(result.status, 0);
+        assert.include(result.stderr, "has no t3 release archive.");
+      } else {
+        assert.equal(result.status, 0, result.stderr);
+        assert.equal(result.stdout, output);
+      }
+      if (up === "other") {
+        assert.equal(NodeFS.readFileSync(NodePath.join(home, "up-stdin"), "utf8"), "");
+      }
+    } finally {
+      NodeFS.rmSync(root, { recursive: true, force: true });
+    }
+  });
 
   it("retries when a readiness reply is cut off mid-body", async () => {
     const launch = SshTunnel.buildRemoteLaunchScript({ nodeScriptPath: "/fake/server.ts" });
@@ -1180,7 +1239,7 @@ server.listen(Number(flag("--port") ?? 0), host, () => {
         holderPort,
         sshAsLocalShell,
         staleId: staleId === "an unrelated process" ? holder.pid : tid,
-        stateDir: `${home}/.t3/ssh-launch/${yield* remoteStateKey(target)}`,
+        stateDir: `${home}/.upcomputer/ssh-launch/${yield* remoteStateKey(target)}`,
       };
     });
 
@@ -1232,7 +1291,7 @@ server.listen(Number(flag("--port") ?? 0), host, () => {
           "--port",
           "0",
           "--base-dir",
-          `${home}/.t3`,
+          `${home}/.upcomputer`,
         ]),
       );
       const externalPort = Number(
@@ -1251,7 +1310,7 @@ server.listen(Number(flag("--port") ?? 0), host, () => {
               process.kill(
                 Number(
                   JSON.parse(
-                    NodeFS.readFileSync(`${home}/.t3/userdata/server-runtime.json`, "utf8"),
+                    NodeFS.readFileSync(`${home}/.upcomputer/userdata/server-runtime.json`, "utf8"),
                   ).pid,
                 ),
                 "SIGKILL",
@@ -1281,7 +1340,7 @@ server.listen(Number(flag("--port") ?? 0), host, () => {
             launcherId,
           ).pipe(Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, sshAsLocalShell));
         const runtimePid = fs
-          .readFileString(`${home}/.t3/userdata/server-runtime.json`)
+          .readFileString(`${home}/.upcomputer/userdata/server-runtime.json`)
           .pipe(Effect.map((runtime) => Number(JSON.parse(runtime).pid)));
 
         assert.equal((yield* launch("a".repeat(32))).remoteServerKind, "managed");
@@ -1408,7 +1467,7 @@ const canBind = (port) =>
   } else if (helper === "wait-ready") {
     const timeout = path.join(process.env.HOME, "migration-timeouts");
     if (fs.existsSync(timeout)) {
-      const log = path.join(process.env.HOME, ".t3/ssh-launch/test-state/server.log");
+      const log = path.join(process.env.HOME, ".upcomputer/ssh-launch/test-state/server.log");
       fs.appendFileSync(log, "${DATABASE_MIGRATION_PROGRESS_MESSAGE} (4 of 14, long step)\\n");
       const remaining = Number(fs.readFileSync(timeout, "utf8")) - 1;
       if (remaining > 0) fs.writeFileSync(timeout, String(remaining));
@@ -1482,13 +1541,13 @@ const canBind = (port) =>
       const fs = yield* FileSystem.FileSystem;
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-archive-launch-" });
       const home = `${root}/home`;
-      const stateDir = `${home}/.t3/ssh-launch/test-state`;
+      const stateDir = `${home}/.upcomputer/ssh-launch/test-state`;
       const fakeT3 = `${root}/fake-t3.cjs`;
       yield* fs.makeDirectory(stateDir, { recursive: true });
       yield* fs.writeFileString(`${stateDir}/port`, `${yield* freeLoopbackPort}\n`);
       yield* fs.writeFileString(fakeT3, FAKE_T3);
       for (const version of versions) {
-        const runtimeDir = `${home}/.t3/runtime/versions/${version}`;
+        const runtimeDir = `${home}/.upcomputer/runtime/versions/${version}`;
         yield* fs.makeDirectory(runtimeDir, { recursive: true });
         // The runner gets only HOME, so `node` would resolve on sh's default PATH, which may not have it.
         yield* fs.writeFileString(
@@ -1502,7 +1561,7 @@ const canBind = (port) =>
         .readFileString(`${stateDir}/pid`)
         .pipe(Effect.map((pid) => Number(pid.trim())));
       const readServerVersion = fs
-        .readFileString(`${home}/.t3/userdata/server-runtime.json`)
+        .readFileString(`${home}/.upcomputer/userdata/server-runtime.json`)
         .pipe(Effect.map((raw) => (JSON.parse(raw) as { serverVersion: string }).serverVersion));
       // Launched servers outlive the script, so stop each PID it recorded.
       const launchedPids = new Set<number>();
@@ -1511,8 +1570,11 @@ const canBind = (port) =>
           Effect.map((pid) => [...launchedPids, pid]),
           Effect.orElseSucceed(() => [...launchedPids]),
           Effect.map((pids) => {
-            for (const pid of pids) {
-              if (isAlive(pid)) process.kill(pid, "SIGKILL");
+            // The managed PID is usually also in launchedPids, and it can exit between checks.
+            for (const pid of new Set(pids)) {
+              try {
+                process.kill(pid, "SIGKILL");
+              } catch {}
             }
           }),
         ),
@@ -1733,6 +1795,70 @@ describe("SSH launch during desktop update", () => {
     }),
   );
 
+  // The claim names a boot and PID namespace, which only Linux exposes.
+  const noMachineId = !NodeFS.existsSync("/proc/self/ns/pid");
+  const bothLaunchers = Effect.gen(function* () {
+    return [
+      { archive: false, script: yield* captureLauncher },
+      { archive: true, script: yield* captureLauncherFor({ archiveVersion: "1.2.3" }) },
+    ];
+  });
+
+  it.effect.skipIf(noMachineId)(
+    "names the other machine whose server holds a shared home instead of waiting",
+    () =>
+      Effect.gen(function* () {
+        for (const { archive, script } of yield* bothLaunchers) {
+          const result = runLauncher(script, {
+            archive,
+            serverOwner: { machine: "another-boot-pid1@host-a.sqlite", held: true },
+            allowFailure: true,
+          });
+          assert.equal(result.status, 1);
+          assert.include(result.stderr, "runs on host-a, which shares this home directory");
+          assert.equal(result.now, 0);
+          assert.isFalse(result.events.some((event) => event.startsWith("start ")));
+        }
+      }),
+  );
+
+  it.effect.skipIf(noMachineId)(
+    "waits for a local server beside the claim a crashed machine left in a shared home",
+    () =>
+      Effect.gen(function* () {
+        for (const { archive, script } of yield* bothLaunchers) {
+          const result = runLauncher(script, {
+            archive,
+            serverOwner: { machine: "another-boot-pid1@host-a.sqlite", held: false },
+            readyAt: 3_000,
+          });
+          assert.deepEqual(result.output, { remotePort: 4888, serverKind: "external" });
+          assert.equal(result.now, 3_000);
+        }
+      }),
+  );
+
+  it.effect.skipIf(noMachineId)(
+    "waits for this machine's server when it claimed the home under an earlier hostname",
+    () =>
+      Effect.gen(function* () {
+        const machine =
+          `${NodeFS.readFileSync("/proc/sys/kernel/random/boot_id", "utf8").trim()}-${NodeFS.readlinkSync("/proc/self/ns/pid")}`.replace(
+            /[^a-z0-9-]/gi,
+            "",
+          );
+        for (const { archive, script } of yield* bothLaunchers) {
+          const result = runLauncher(script, {
+            archive,
+            serverOwner: { machine: `${machine}@earlier-name.sqlite`, held: true },
+            readyAt: 3_000,
+          });
+          assert.deepEqual(result.output, { remotePort: 4888, serverKind: "external" });
+          assert.equal(result.now, 3_000);
+        }
+      }),
+  );
+
   it.effect("starts immediately without a marker", () =>
     Effect.gen(function* () {
       const result = runLauncher(yield* captureLauncher, {});
@@ -1748,18 +1874,15 @@ describe("SSH launch during desktop update", () => {
     ["dead owner", "99999999\n", 0],
     ["empty file", "", 4_000],
   ] as const)(
-    "fails fast without deleting an abandoned recovery lock (%s)",
+    "launches without deleting an abandoned recovery lock (%s)",
     ([, breakLock, expectedNow]) =>
       Effect.gen(function* () {
         const result = runLauncher(yield* captureLauncher, {
           launchLocks: { lock: "99999999\n", breakLock },
-          allowFailure: true,
         });
-        assert.equal(result.status, 1);
+        assert.deepEqual(result.output, { remotePort: 5999, serverKind: "managed" });
         assert.equal(result.now, expectedNow);
         assert.isTrue(result.breakLockExists);
-        assert.include(result.stderr, "An Up.computer server launch stopped while recovering");
-        assert.include(result.stderr, ".launch.lock.break");
       }),
   );
 
@@ -1784,7 +1907,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("remote stop sc
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-stop-zombie-" });
       const home = `${root}/home`;
       const target = { alias: "devbox", hostname: "devbox", username: null, port: null } as const;
-      const stateDir = `${home}/.t3/ssh-launch/${yield* remoteStateKey(target)}`;
+      const stateDir = `${home}/.upcomputer/ssh-launch/${yield* remoteStateKey(target)}`;
       yield* fs.makeDirectory(stateDir, { recursive: true });
       // The shell starts the server, then becomes a sleep that never waits for it.
       const parent = yield* realSpawner.spawn(

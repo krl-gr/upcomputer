@@ -1,0 +1,61 @@
+---
+/** Two workers with what each has of its own. */
+import AgentMark from "../../home/bento/AgentMark.astro";
+import WorkerIcon from "../kit/WorkerIcon.astro";
+
+const workers = [
+  { name: "Analyst", instructions: "Compare offers. Put the prices, the terms and the catches into one table.", model: "GPT-6.3 Astra", agent: "codex" },
+  { name: "Reader", instructions: "Read long texts and sum them up in ten lines. Say what I have to decide.", model: "Gemini 3.8 Flash", agent: "antigravity" },
+];
+---
+
+<ul class="bc-pic is-stacked">
+  {workers.map(({ name, instructions, model, agent }) => (
+    <li class="bk-thread">
+      <h3><WorkerIcon />{name}</h3>
+      <p>{instructions}</p>
+      <p class="model"><AgentMark id={agent} />{model}</p>
+    </li>
+  ))}
+</ul>
+
+<style>
+  li {
+    display: flex;
+    flex-direction: column;
+    padding: 18px 20px;
+    border-radius: 20px;
+  }
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  h3 :global(svg) {
+    width: 21px;
+    height: 21px;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  .model {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 14px;
+    color: var(--fg-muted);
+  }
+
+  .model :global(.agent-mark) {
+    width: 20px;
+    height: 20px;
+    margin: 0 0.5px;
+    color: var(--fg);
+  }
+</style>

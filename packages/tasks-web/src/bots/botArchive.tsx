@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ArchiveIcon, ArchiveX, BotIcon, CheckCheckIcon, Trash2Icon } from "lucide-react";
 import { n as gtN, part, plural, useGT } from "gt-react";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { isBotArchived } from "@t3tools/tasks-client/bots/bots";
 import { BOTS_RPC_METHODS, type Bot } from "@t3tools/tasks-contracts/v1";
 import {

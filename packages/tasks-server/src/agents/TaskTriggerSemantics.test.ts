@@ -20,14 +20,9 @@ import {
   type TaskAgent,
   type TaskAgentRun,
 } from "@t3tools/tasks-contracts/v1";
-import {
-  MessageId,
-  ProjectId,
-  ProviderInstanceId,
-  RunId,
-  ThreadId,
-  type OrchestrationV2ServerCommand,
-} from "@t3tools/contracts";
+import { MessageId, ProjectId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ServerCommand } from "@t3tools/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
@@ -45,6 +40,7 @@ import {
 } from "../../../../apps/server/src/extensionApi.ts";
 import type { ThreadManagementSendInput } from "../../../../apps/server/src/orchestration-v2/ThreadManagementService.ts";
 import * as ServerSettings from "../../../../apps/server/src/serverSettings.ts";
+import { RemoteTaskAgentRuns } from "./RemoteTaskAgentRuns.ts";
 import { runTaskV1Cutover } from "../cutover/V1Cutover.ts";
 import { AllChatsInstructionsLive } from "../persistence/AllChatsInstructions.ts";
 import { TaskRepository, type TaskRepositoryShape } from "../persistence/TaskRepository.ts";
@@ -153,6 +149,7 @@ function agentInput(id: string, overrides: Partial<TaskAgent> = {}): TaskAgent {
     createdAt: at,
     updatedAt: at,
     archivedAt: null,
+    runOn: null,
     ...overrides,
   };
 }
@@ -174,6 +171,8 @@ function runInput(
     completedAt: null,
     triggerRunId: null,
     continuesRunId: null,
+    remoteEnvironmentId: null,
+    remoteThreadId: null,
     ...overrides,
   };
 }
@@ -542,6 +541,8 @@ function fakeThreads() {
         const runIds = options?.messageRunIds;
         return {
           ...found,
+          subagents: [],
+          turnItems: [],
           messages:
             runIds === undefined
               ? found.messages
@@ -605,12 +606,14 @@ async function withScheduler<E>(
     : repositoryLayer;
   const threads = fakeThreads();
   const dependencies = Layer.mergeAll(
+    repositoryLayer,
     schedulerRepositoryLayer,
     Layer.succeed(TaskPromptSettingsStore, {
       get: Effect.succeed(DEFAULT_TASK_PROMPT_SETTINGS),
       update: () => Effect.succeed(DEFAULT_TASK_PROMPT_SETTINGS),
       getProject: () => Effect.succeed({ settings: EMPTY_TASK_PROMPT_SETTINGS, revision: 0 }),
     } as unknown as TaskPromptSettingsStoreShape),
+    Layer.succeed(RemoteTaskAgentRuns, {} as never),
     Layer.succeed(ThreadManagementService, threads.service as never),
     Layer.succeed(ProjectStoreV2, {
       getShell: () => Effect.succeedNone,
@@ -923,8 +926,9 @@ test("a blocked run refused for its modes leaves an older failure to the same ag
       endRun(build.threadId, "failed", { lastError: "build broke" });
       yield* endedAs(build.id, "failed");
       yield* tick;
+      // Not To Do: that would start `build` again, and its failure would no longer be its latest run.
       endRun(review.threadId, "completed", {
-        reply: { status: "To Do", summary: "Need approval.", blocked: true },
+        reply: { status: "Blocked", summary: "Need approval.", blocked: true },
       });
       yield* endedAs(review.id, "blocked");
 
@@ -1345,6 +1349,7 @@ test("task_create with a tasks list starts one run per task created in a start s
                     resolvedProject: { project: { id: project, title: "Project" } },
                   } as never),
               }),
+              Layer.succeed(RemoteTaskAgentRuns, {} as never),
               Layer.succeed(ThreadManagementService, {} as never),
               Layer.succeed(ProjectStoreV2, {} as never),
               Layer.succeed(InboxProject, {} as never),
@@ -1409,6 +1414,7 @@ test("an agent made broader just before an agent's unarchive commits keeps the t
               Layer.succeed(TaskAgentService, service),
               Layer.succeed(TaskPromptSettingsStore, {} as never),
               Layer.succeed(TaskToolContextResolver, {} as never),
+              Layer.succeed(RemoteTaskAgentRuns, {} as never),
               Layer.succeed(ThreadManagementService, {} as never),
               Layer.succeed(ProjectStoreV2, {} as never),
               Layer.succeed(InboxProject, {} as never),

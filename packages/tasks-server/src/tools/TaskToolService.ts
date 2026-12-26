@@ -24,7 +24,6 @@ import {
   InstructionsRevertInput,
   InstructionsUpdateInput,
   INSTRUCTIONS_FIELDS,
-  TASK_PROMPT_FIELDS,
   TaskAppendEventInput,
   TaskArchiveInput,
   TaskDeleteInput,
@@ -53,6 +52,7 @@ import {
   type BotWriteInput,
   type TaskAgent,
   type TaskAgentRun,
+  type TaskEvent,
   type TaskAudience,
   type TaskAutomation,
   type InstructionsField,
@@ -68,13 +68,11 @@ import * as Option from "effect/Option";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 
-import {
-  CUSTOM_INSTRUCTIONS_MAX_CHARS,
-  DEFAULT_PROVIDER_INTERACTION_MODE,
-  ProjectId,
-  type ModelSelection,
-  type OrchestrationV2ThreadProjection,
-} from "@t3tools/contracts";
+import { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { OrchestrationV2ThreadProjection } from "@t3tools/contracts/orchestrationV2";
+import { DEFAULT_PROVIDER_INTERACTION_MODE } from "@t3tools/contracts/providerPolicy";
+import { CUSTOM_INSTRUCTIONS_MAX_CHARS } from "@t3tools/contracts/settings";
 
 import {
   ProjectStoreV2,
@@ -83,6 +81,7 @@ import {
 import type { TaskToolInvocationContext } from "./TaskToolTypes.ts";
 
 import { agentRunModes, broaderRunMode, type RunModes } from "../agents/runModes.ts";
+import { isRecord, REMOTE_RUN_EVENT_KINDS } from "../agents/TaskAgentRunContext.ts";
 import {
   agentWorks,
   nextAgentArchivedAt,
@@ -91,6 +90,7 @@ import {
   startsForTask,
   TaskAgentService,
 } from "../agents/TaskAgentService.ts";
+import { RemoteTaskAgentRuns, type RemoteTranscript } from "../agents/RemoteTaskAgentRuns.ts";
 import { parseAutomationCron } from "../automations/automationSchedule.ts";
 import { automationToolWriteRefusal } from "../automations/automationToolPolicy.ts";
 import { normalizeAutomationTemplate } from "../automations/automationWrites.ts";
@@ -124,6 +124,7 @@ import {
   shortAgentReply,
   shortTaskReply,
 } from "./TaskToolReplies.ts";
+import { toolFailureCode } from "../mcp/toolFailureCode.ts";
 import { TaskToolService, type TaskToolServiceShape } from "./TaskToolServiceTag.ts";
 import { setTasksArchived } from "../taskArchive.ts";
 import { makeFirstUseRecorder } from "../telemetry/firstUse.ts";
@@ -249,19 +250,6 @@ function buildAgentRunTranscript(
             createdAt: iso(item.startedAt ?? item.updatedAt),
           }))),
   ].sort((left, right) => left.createdAt.localeCompare(right.createdAt));
-  // Walk newest first so the character budget keeps the most recent entries.
-  let budget = input.maxChars ?? 20_000;
-  const kept: TranscriptEntry[] = [];
-  for (const entry of entries.slice(-(input.tail ?? 40)).toReversed()) {
-    if (budget <= 0) break;
-    const limit = Math.min(TRANSCRIPT_ENTRY_MAX_CHARS, budget);
-    const truncated =
-      entry.type === "message"
-        ? { ...entry, text: truncateText(entry.text, limit) }
-        : { ...entry, summary: truncateText(entry.summary, limit) };
-    budget -= truncated.type === "message" ? truncated.text.length : truncated.summary.length;
-    kept.unshift(truncated);
-  }
   return {
     run,
     failureReason: thread.runs.some((v2Run) => v2Run.status === "failed")
@@ -273,6 +261,68 @@ function buildAgentRunTranscript(
           )
           .at(-1) ?? "A run on this thread failed; see the transcript entries.")
       : null,
+    ...newestEntries(entries, input),
+  };
+}
+
+/** The transcript of a run whose chat is on a linked computer. */
+function buildRemoteRunTranscript(
+  run: TaskAgentRun,
+  { items, olderItemsOmitted, failed }: RemoteTranscript,
+  input: AgentRunTranscriptInput,
+) {
+  const entries = items.map((item): TranscriptEntry => {
+    const createdAt = item.updatedAt;
+    return item.type === "user_message" || item.type === "assistant_message"
+      ? {
+          type: "message",
+          role: item.type === "user_message" ? "user" : "assistant",
+          text: item.text ?? "",
+          createdAt,
+        }
+      : { type: "activity", kind: item.type, summary: item.title ?? item.type, createdAt };
+  });
+  const kept = newestEntries(entries, input);
+  return {
+    run,
+    failureReason: failed
+      ? items.findLast(({ type, text }) => type === "error" && text)?.text ||
+        "A run on this thread failed; see the transcript entries."
+      : null,
+    ...kept,
+    olderEntriesOmitted: olderItemsOmitted || kept.olderEntriesOmitted,
+  };
+}
+
+const TRANSCRIPT_TAIL = 40;
+
+/** The run's own lines among its task's events, which come newest first, oldest first. */
+function remoteRunEvents(events: ReadonlyArray<TaskEvent>, runId: TaskAgentRunId) {
+  return events
+    .flatMap(({ kind, createdAt, payload }) =>
+      // Agents can append events of any kind, with any payload or none.
+      isRecord(payload) && payload.agentRunId === runId
+        ? [{ at: createdAt, kind, text: payload.text }]
+        : [],
+    )
+    .toReversed();
+}
+
+function newestEntries(entries: ReadonlyArray<TranscriptEntry>, input: AgentRunTranscriptInput) {
+  // Walk newest first so the character budget keeps the most recent entries.
+  let budget = input.maxChars ?? 20_000;
+  const kept: TranscriptEntry[] = [];
+  for (const entry of entries.slice(-(input.tail ?? TRANSCRIPT_TAIL)).toReversed()) {
+    if (budget <= 0) break;
+    const limit = Math.min(TRANSCRIPT_ENTRY_MAX_CHARS, budget);
+    const truncated =
+      entry.type === "message"
+        ? { ...entry, text: truncateText(entry.text, limit) }
+        : { ...entry, summary: truncateText(entry.summary, limit) };
+    budget -= truncated.type === "message" ? truncated.text.length : truncated.summary.length;
+    kept.unshift(truncated);
+  }
+  return {
     olderEntriesOmitted: kept.length < entries.length,
     entries: kept,
   };
@@ -287,11 +337,8 @@ const INSTRUCTION_FIELD_USE: Record<InstructionsField, string> = {
   taskExecution: "Part of the prompt of every task-agent run.",
 };
 
-const PROJECT_FIELD_NOTE =
-  "This project's text is added after the global text, under a heading, for tasks in this project.";
-
-const ALL_CHATS_IS_GLOBAL =
-  "allChats is global: every chat gets it, and a project has no allChats text. Leave out projectId to read or edit it.";
+const projectFieldNote = (field: InstructionsField) =>
+  `This project's text is added after the global text, under a heading, for ${field === "allChats" ? "chats and task-agent runs" : "tasks"} in this project.`;
 
 /** Above this, allChats or taskExecution noticeably grows every prompt they are part of. */
 const EVERY_PROMPT_LARGE_CHARS = 2_000;
@@ -555,6 +602,7 @@ const make = Effect.gen(function* () {
   const schedule = yield* TaskScheduleService;
   const bots = yield* BotService;
   const instructionUpdates = yield* InstructionUpdatesService;
+  const remoteRuns = yield* RemoteTaskAgentRuns;
   const crypto = yield* SecureRandom.SecureRandom;
   const recordFirstUse = yield* makeFirstUseRecorder;
   const now = Effect.map(DateTime.now, DateTime.formatIso);
@@ -638,6 +686,33 @@ const make = Effect.gen(function* () {
         : `Task-agent run '${run.value.id}' cannot change the shared task instructions: they apply to every agent, and a run may be acting on untrusted content. This also applies after the run ended. Put the suggested change in your task output instead. A person can allow this agent by adding '${name}' to its tools. This guards against accidental or injected writes; it is not a security boundary.`,
     };
   });
+
+  /**
+   * Why a worker cannot be saved with this computer or note; null when it can. The note goes
+   * to every worker that runs there, so writing it needs what the shared instructions need.
+   */
+  const runOnRefusal = Effect.fn("TaskToolService.runOnRefusal")(function* (
+    name: string,
+    context: TaskToolInvocationContext,
+    input: Pick<AgentUpdateInput, "runOn" | "machineNote">,
+    runOn: TaskAgent["runOn"],
+  ) {
+    if (input.runOn && Option.isNone(yield* remoteRuns.computerName(input.runOn)))
+      return `This computer is not linked to '${input.runOn}'. t3_environment_links lists the linked ones; null runs the agent on this computer.`;
+    if (input.machineNote === undefined) return null;
+    if (runOn === null)
+      return "machineNote belongs to a linked computer, and this agent runs on this one. Pass runOn with it.";
+    return (yield* instructionsWriteAccess(name, context)).refusal;
+  });
+  const saveMachineNote = (runOn: TaskAgent["runOn"], note: string | undefined) =>
+    runOn === null || note === undefined
+      ? Effect.void
+      : Effect.flatMap(now, (at) => repository.setMachineNote({ environmentId: runOn, note, at }));
+  /** The note a reply about an agent carries: that of the computer it runs on. */
+  const machineNoteOf = (runOn: TaskAgent["runOn"]) =>
+    runOn === null
+      ? Effect.succeed({})
+      : repository.getMachineNote(runOn).pipe(Effect.map((machineNote) => ({ machineNote })));
 
   /**
    * The project an instructions tool targets: null for the global texts. A
@@ -1217,7 +1292,10 @@ const make = Effect.gen(function* () {
               isError: true,
               text: `Agent '${input.id}' is archived. Pass includeArchived: true to read it.`,
             };
-          return { isError: false, text: json({ agent: agent.value }) };
+          return {
+            isError: false,
+            text: json({ agent: agent.value, ...(yield* machineNoteOf(agent.value.runOn)) }),
+          };
         }
         case "agent_search": {
           return {
@@ -1283,7 +1361,10 @@ const make = Effect.gen(function* () {
             createdAt: timestamp,
             updatedAt: timestamp,
             archivedAt: null,
+            runOn: input.runOn ?? null,
           };
+          const placeRefusal = yield* runOnRefusal("agent_create", context, input, agent.runOn);
+          if (placeRefusal !== null) return { isError: true, text: placeRefusal };
           if (isDryRun)
             return {
               isError: false,
@@ -1298,6 +1379,7 @@ const make = Effect.gen(function* () {
             ? runStartRefusal(context, agentRunModes(agent.config), "Creating an enabled agent")
             : null;
           if (createRefusal !== null) return { isError: true, text: createRefusal };
+          yield* saveMachineNote(agent.runOn, input.machineNote);
           const saved = yield* repository.upsertAgent(agent);
           yield* taskAgents.scheduleAgentChanged({ agent: saved, reason: "upserted" });
           yield* recordFirstUse("app.first_agent_created", { via: "agent" });
@@ -1321,6 +1403,11 @@ const make = Effect.gen(function* () {
             const writeRefusal = yield* botWriteAccess("agent_update", context);
             if (writeRefusal !== null) return { isError: true, text: writeRefusal };
           }
+          if (existingBot !== undefined && input.runOn)
+            return {
+              isError: true,
+              text: `Agent '${input.id}' is the bot ${existingBot.agent.name}. Bots work on this computer only.`,
+            };
           const { startTags } = existing.value;
           if (input.archived === true && existingBot !== undefined)
             return {
@@ -1405,7 +1492,10 @@ const make = Effect.gen(function* () {
               : {}),
             updatedAt: timestamp,
             archivedAt: nextAgentArchivedAt(existing.value.archivedAt, input.archived, timestamp),
+            ...(input.runOn !== undefined ? { runOn: input.runOn } : {}),
           };
+          const placeRefusal = yield* runOnRefusal("agent_update", context, input, agent.runOn);
+          if (placeRefusal !== null) return { isError: true, text: placeRefusal };
           if (isDryRun)
             return {
               isError: false,
@@ -1427,6 +1517,7 @@ const make = Effect.gen(function* () {
                 ? runStartRefusal(context, agentRunModes(agent.config), "Changing an enabled agent")
                 : null;
           if (updateRefusal !== null) return { isError: true, text: updateRefusal };
+          yield* saveMachineNote(agent.runOn, input.machineNote);
           const saved = yield* repository.upsertAgent(agent);
           yield* taskAgents.scheduleAgentChanged({ agent: saved, reason: "upserted" });
           if (saved.name !== existing.value.name) yield* bots.nameChat(saved.id);
@@ -1592,6 +1683,7 @@ const make = Effect.gen(function* () {
                 dryRun: true,
                 bot,
                 ...(input.archived === undefined ? {} : { archived: input.archived }),
+                ...(input.position === undefined ? {} : { position: input.position }),
               }),
             };
           const refusal = yield* botEditRefusal(
@@ -1602,22 +1694,38 @@ const make = Effect.gen(function* () {
           );
           if (refusal !== null) return { isError: true, text: refusal };
           const saved = yield* bots.save(bot);
-          return {
-            isError: false,
-            text: json({
-              bot:
-                input.archived === undefined
-                  ? saved
-                  : yield* bots.setArchived(saved.agent.id, input.archived),
-            }),
-          };
+          const placed =
+            input.archived === undefined
+              ? saved
+              : yield* bots.setArchived(saved.agent.id, input.archived);
+          if (input.position === undefined) return { isError: false, text: json({ bot: placed }) };
+          // Places count the bots the user sees; archived ones keep theirs between them.
+          const others = (yield* bots.list).filter((item) => item.agent.id !== bot.id);
+          const next = others.filter((item) => item.agent.archivedAt === null)[input.position - 1];
+          yield* bots.setOrder({
+            agentIds: others
+              .toSpliced(next === undefined ? others.length : others.indexOf(next), 0, placed)
+              .map((item) => item.agent.id),
+          });
+          return { isError: false, text: json({ bot: yield* bots.get(bot.id) }) };
         }
         case "agent_run_get": {
           const input = yield* decoders.agent_run_get(args);
           const run = yield* repository.getAgentRunById(input);
-          return Option.isSome(run)
-            ? { isError: false, text: json({ run: run.value }) }
-            : { isError: true, text: `Agent run '${input.id}' was not found.` };
+          if (Option.isNone(run))
+            return { isError: true, text: `Agent run '${input.id}' was not found.` };
+          if (run.value.remoteEnvironmentId === null)
+            return { isError: false, text: json({ run: run.value }) };
+          // The app does not show these, so an agent must be able to tell the person.
+          const { events } = yield* repository.events({
+            taskId: run.value.taskId,
+            kinds: REMOTE_RUN_EVENT_KINDS,
+            limit: 200,
+          });
+          return {
+            isError: false,
+            text: json({ run: run.value, events: remoteRunEvents(events, input.id) }),
+          };
         }
         case "agent_run_search": {
           return {
@@ -1644,6 +1752,38 @@ const make = Effect.gen(function* () {
                   ? `Agent run '${input.runId}' was not found.`
                   : `Thread '${input.threadId}' does not belong to a task-agent run.`,
             };
+          if (run.value.remoteEnvironmentId !== null) {
+            const { id, remoteEnvironmentId: environmentId, remoteThreadId: threadId } = run.value;
+            const refuse = (error: string) => ({
+              isError: true,
+              text: json({ error, run: run.value }),
+            });
+            if (threadId === null)
+              return refuse(
+                run.value.completedAt === null
+                  ? "This run works on a linked computer that has not confirmed its start yet."
+                  : "This run ended before its linked computer confirmed the start, so there is no chat to read.",
+              );
+            return yield* remoteRuns
+              .transcript(
+                { runId: id, environmentId, threadId },
+                {
+                  limit: input.tail ?? TRANSCRIPT_TAIL,
+                  messagesOnly: input.includeActivities === false,
+                },
+              )
+              .pipe(
+                Effect.map((transcript) => ({
+                  isError: false,
+                  text: json(buildRemoteRunTranscript(run.value, transcript, input)),
+                })),
+                Effect.catch(({ message }) =>
+                  Effect.succeed(
+                    refuse(`The run's chat on its linked computer couldn't be read: ${message}`),
+                  ),
+                ),
+              );
+          }
           const thread = yield* threads
             .getThreadRecords(run.value.threadId, ["messages", "turnItems", "runs"])
             .pipe(Effect.option);
@@ -1672,8 +1812,18 @@ const make = Effect.gen(function* () {
             };
           if (isDryRun)
             return { isError: false, text: json({ dryRun: true, run: existing.value }) };
-          const run = yield* taskAgents.stopRun(input);
-          return { isError: false, text: json({ run: Option.getOrNull(run) }) };
+          const run = Option.getOrNull(yield* taskAgents.stopRun(input));
+          return {
+            isError: false,
+            text: json({
+              run,
+              ...(run?.remoteStop == null
+                ? {}
+                : {
+                    note: "The run ended here, but its linked computer hasn't confirmed the stop, so the worker may still be working there. It is stopped there as soon as that computer answers.",
+                  }),
+            }),
+          };
         }
         case "agent_run_message": {
           const input = yield* decoders.agent_run_message(args);
@@ -1690,9 +1840,29 @@ const make = Effect.gen(function* () {
           if (Option.isNone(target))
             return { isError: true, text: `Agent run '${input.runId}' was not found.` };
           // The message runs in the run's thread, in that thread's modes.
-          const targetThread = yield* threads
-            .getThreadShell(target.value.threadId)
-            .pipe(Effect.orElseSucceed(() => null));
+          const { id, remoteEnvironmentId, remoteThreadId } = target.value;
+          const remoteModes =
+            remoteEnvironmentId === null || remoteThreadId === null
+              ? null
+              : yield* remoteRuns
+                  .chat({
+                    runId: id,
+                    environmentId: remoteEnvironmentId,
+                    threadId: remoteThreadId,
+                  })
+                  .pipe(Effect.catch(({ message }) => Effect.succeed({ unread: message })));
+          if (remoteModes !== null && "unread" in remoteModes)
+            return {
+              isError: true,
+              text: json({
+                error: `Nothing was sent: the run's chat on its linked computer can't be reached. ${remoteModes.unread}`,
+              }),
+            };
+          const targetThread =
+            remoteModes ??
+            (yield* threads
+              .getThreadShell(target.value.threadId)
+              .pipe(Effect.orElseSucceed(() => null)));
           const messageRefusal = runStartRefusal(
             context,
             // A missing thread is refused by messageRun; until then, fail closed.
@@ -1870,14 +2040,15 @@ const make = Effect.gen(function* () {
                 project,
                 revision: projectState.revision,
                 fields: Object.fromEntries(
-                  TASK_PROMPT_FIELDS.map((field) => {
-                    const text = projectState.settings[field];
+                  INSTRUCTIONS_FIELDS.map((field) => {
+                    const text =
+                      field === "allChats" ? projectState.allChats : projectState.settings[field];
                     return [
                       field,
                       {
                         text,
                         length: text.length,
-                        use: `${INSTRUCTION_FIELD_USE[field]} ${PROJECT_FIELD_NOTE}`,
+                        use: `${INSTRUCTION_FIELD_USE[field]} ${projectFieldNote(field)}`,
                       },
                     ];
                   }),
@@ -1885,7 +2056,7 @@ const make = Effect.gen(function* () {
                 global: {
                   note: "The global texts these are added to, for context. Edit them without projectId.",
                   revision: state.revision,
-                  fields: state.settings,
+                  fields: { allChats: state.allChats, ...state.settings },
                 },
                 triggerRules: {
                   editable: false,
@@ -1917,8 +2088,6 @@ const make = Effect.gen(function* () {
           const input = yield* decoders.instructions_update(args);
           const access = yield* instructionsWriteAccess(name, context);
           if (access.refusal !== null) return { isError: true, text: access.refusal };
-          if (input.projectId !== undefined && input.field === "allChats")
-            return { isError: true, text: ALL_CHATS_IS_GLOBAL };
           const { project, error } = yield* instructionsProject(input.projectId);
           if (error !== null) return { isError: true, text: error };
           if (
@@ -1965,8 +2134,6 @@ const make = Effect.gen(function* () {
         }
         case "instructions_history": {
           const input = yield* decoders.instructions_history(args);
-          if (input.projectId !== undefined && input.field === "allChats")
-            return { isError: true, text: ALL_CHATS_IS_GLOBAL };
           const { project, error } = yield* instructionsProject(input.projectId);
           if (error !== null) return { isError: true, text: error };
           const changes = yield* promptSettings.history({
@@ -2060,6 +2227,7 @@ const make = Effect.gen(function* () {
         Effect.catch((cause) =>
           Effect.succeed({
             isError: true,
+            failure: toolFailureCode(cause),
             // The person reads the first line; the agent also gets the exact reason.
             text: `Couldn't run ${name}, so nothing was changed.${
               cause instanceof Error && cause.message.trim().length > 0

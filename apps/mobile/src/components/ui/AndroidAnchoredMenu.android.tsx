@@ -17,7 +17,9 @@ import {
   deriveMenuVerticalPlacement,
 } from "../../lib/menu-placement";
 import { WindowHingeContext } from "../../native/window-hinge-context";
+import { BottomSheetContext } from "./BottomSheetContext";
 import { OverlayPortal } from "./OverlayPortal";
+import { RoutedFormSheetContext } from "./RoutedFormSheetContext";
 import { useAndroidControlSizing } from "./useAndroidControlSizing";
 import { MenuPopup } from "./MenuPopup";
 
@@ -49,6 +51,7 @@ export type AndroidAnchoredMenuProps = {
   readonly accessibilityState?: AccessibilityProps["accessibilityState"];
   readonly hitSlop?: PressableProps["hitSlop"];
   readonly className?: string;
+  readonly dismissed?: boolean;
   readonly style?: StyleProp<ViewStyle>;
   readonly children: ReactNode | ((open: () => void) => ReactNode);
 };
@@ -163,7 +166,12 @@ export function AndroidAnchoredMenu(props: AndroidAnchoredMenuProps) {
   const [anchorNode, setAnchorNode] = useState<ViewInstance | null>(null);
   const overlayRef = useRef<ViewInstance>(null);
 
-  const keyboardVisible = useKeyboardState((state) => state.isVisible);
+  // Up.computer: a Sheet is a window over the one that holds the in-window menu, which would open
+  // behind it. Its menus use the native popup, which hides the keyboard.
+  const inSheet = use(BottomSheetContext);
+  const inRoutedSheet = use(RoutedFormSheetContext);
+  const keyboardOpen = useKeyboardState((state) => state.isVisible);
+  const keyboardVisible = keyboardOpen && (!inSheet || inRoutedSheet);
   const keyboardHeight = useKeyboardState((state) => state.height);
   const close = () => {
     setAnchor(null);
@@ -174,6 +182,7 @@ export function AndroidAnchoredMenu(props: AndroidAnchoredMenuProps) {
   if (anchor?.keyboardWasVisible === true && !keyboardVisible) {
     close();
   }
+  if (props.dismissed && anchor !== null) close();
 
   const open = () => {
     anchorNode?.measureInWindow((x, y, width, height) => {

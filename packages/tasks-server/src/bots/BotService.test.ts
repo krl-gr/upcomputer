@@ -1,11 +1,7 @@
 import { assert, it } from "@effect/vitest";
-import {
-  MessageId,
-  ProjectId,
-  ProviderInstanceId,
-  ThreadId,
-  type OrchestrationV2DomainEvent,
-} from "@t3tools/contracts";
+import { MessageId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2DomainEvent } from "@t3tools/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import {
   BOT_MEMORY_CONTEXT_BUDGET,
@@ -29,6 +25,7 @@ import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
 
 import {
+  AnalyticsService,
   ManagedProjectFolders,
   ProjectStoreV2,
   runExperimentalFeatureMigrations,
@@ -60,6 +57,7 @@ interface Dispatched {
     | undefined;
 }
 const project = ProjectId.make("project-bot");
+const firstUses: Array<unknown> = [];
 const modelSelection = { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" };
 const config = { role: "Assistant", modelSelection, instructions: "Help." };
 const botId = TaskAgentId.make("bot:seeded");
@@ -140,6 +138,13 @@ const harness = Effect.gen(function* () {
     Layer.provideMerge(database),
     Layer.provide(threads),
     Layer.provide(
+      Layer.mock(AnalyticsService)({
+        enabled: true,
+        sessionId: undefined,
+        recordMilestone: (event) => Effect.sync(() => void firstUses.push(event)),
+      }),
+    ),
+    Layer.provide(
       Layer.mock(ManagedProjectFolders)({
         isScratchProject: (projectId) => Effect.succeed(projectId === scratch),
         namedProjectsRoot: "/projects",
@@ -204,6 +209,7 @@ const seedBot = Effect.gen(function* () {
     createdAt: timestamp,
     updatedAt: timestamp,
     archivedAt: null,
+    runOn: null,
   });
   yield* sql`INSERT INTO bots (agent_id, thread_id, project_id, allowed_projects_json, adopted)
     VALUES (${botId}, ${botThread}, ${project}, ${JSON.stringify([project])}, 0)`;
@@ -226,6 +232,7 @@ const seedTaskRun = Effect.gen(function* () {
     createdAt: timestamp,
     updatedAt: timestamp,
     archivedAt: null,
+    runOn: null,
   });
   yield* repository.upsert({
     id: taskId,
@@ -256,6 +263,8 @@ const seedTaskRun = Effect.gen(function* () {
     completedAt: null,
     triggerRunId: null,
     continuesRunId: null,
+    remoteEnvironmentId: null,
+    remoteThreadId: null,
   });
 });
 
@@ -437,6 +446,8 @@ it.effect("a bot chat in another project stops the turn, and moves only to its b
         completedAt: null,
         triggerRunId: null,
         continuesRunId: null,
+        remoteEnvironmentId: null,
+        remoteThreadId: null,
       });
       const elsewhere = yield* Effect.flip(
         bots.context({ ...turn(taskThread, "Work"), projectId: other }),
@@ -467,6 +478,7 @@ it.effect("one unreadable bot does not keep the others' chats from being restore
         createdAt: timestamp,
         updatedAt: timestamp,
         archivedAt: null,
+        runOn: null,
       });
       // Listed first, so the old code stopped before restoring the seeded bot.
       yield* sql`INSERT INTO bots (agent_id, thread_id, project_id, allowed_projects_json, adopted)
@@ -590,6 +602,8 @@ it.effect(
           completedAt: null,
           triggerRunId: null,
           continuesRunId: null,
+          remoteEnvironmentId: null,
+          remoteThreadId: null,
         });
         const background = (yield* bots.context(turn(taskThread, "Work"))).text;
         assert.include(background, "you manage your own memory");
@@ -710,6 +724,7 @@ it.effect("a busy bot chat on another provider still saves settings that keep th
         createdAt: timestamp,
         updatedAt: timestamp,
         archivedAt: null,
+        runOn: null,
       });
       yield* sql`INSERT INTO bots (agent_id, thread_id, project_id, allowed_projects_json, adopted)
         VALUES (${id}, ${busyChat}, ${project}, ${JSON.stringify([project])}, 0)`;
@@ -761,6 +776,8 @@ it.effect("the bot chat delegates through task agents; a background run does not
         completedAt: null,
         triggerRunId: null,
         continuesRunId: null,
+        remoteEnvironmentId: null,
+        remoteThreadId: null,
       });
       const background = (yield* bots.context(turn(taskThread, "Work"))).text;
       assert.notInclude(background, "task_create");
@@ -797,6 +814,8 @@ it.effect("bot_assign tasks report to the bot chat and count in its run counts",
         completedAt: null,
         triggerRunId: null,
         continuesRunId: null,
+        remoteEnvironmentId: null,
+        remoteThreadId: null,
       });
       const counts = yield* repository.threadRunCounts({ threadIds: [botThread] });
       assert.deepStrictEqual(counts.threads[0]?.runCounts, [{ status: "running", count: 1 }]);
@@ -866,6 +885,54 @@ it.effect("an archived bot counts its open tasks and takes no new work until una
   ),
 );
 
+it.effect("the computer keeps one order of its bots, new ones last, and tells clients", () =>
+  Effect.gen(function* () {
+    const { gate, services } = yield* harness;
+    yield* Deferred.succeed(gate, undefined);
+    yield* Effect.gen(function* () {
+      const bots = yield* BotService;
+      yield* seedBot;
+      const added = (name: string) =>
+        Effect.map(
+          bots.save({ ...newBot(), id: TaskAgentId.make(`bot:${name}`) }),
+          (bot) => bot.agent.id,
+        );
+      const b = yield* added("b");
+      const c = yield* added("c");
+      const listed = Effect.map(bots.list, (items) =>
+        items.map(({ agent, order }) => [agent.id, order]),
+      );
+      assert.deepStrictEqual(yield* listed, [
+        [botId, null],
+        [b, null],
+        [c, null],
+      ]);
+
+      const changed = yield* nextAgentChange;
+      yield* bots.setOrder({ agentIds: [c, botId, b], onlyIfUnset: true });
+      yield* changed;
+      // A second client offers the order it kept itself: the first one stays.
+      yield* bots.setOrder({ agentIds: [b, c, botId], onlyIfUnset: true });
+      const d = yield* added("d");
+      assert.deepStrictEqual(yield* listed, [
+        [c, 0],
+        [botId, 1],
+        [b, 2],
+        [d, null],
+      ]);
+
+      // A client that has not seen the newest bot yet, and still names a removed one.
+      yield* bots.remove(c);
+      yield* bots.setOrder({ agentIds: [b, c, botId] });
+      assert.deepStrictEqual(yield* listed, [
+        [b, 0],
+        [botId, 2],
+        [d, null],
+      ]);
+    }).pipe(Effect.provide(services));
+  }),
+);
+
 it.effect("the bot list names the active runs of every task its chat started", () =>
   run(
     Effect.gen(function* () {
@@ -904,6 +971,8 @@ it.effect("the bot list names the active runs of every task its chat started", (
           completedAt,
           triggerRunId: null,
           continuesRunId: null,
+          remoteEnvironmentId: null,
+          remoteThreadId: null,
         });
       yield* delegated("task-delegated");
       yield* delegated("task-finished");
@@ -1492,4 +1561,40 @@ it.effect("a bot follows its chat to the project a workspace move put it in", ()
       assert.include(text, "<upcomputer_bot>");
     }).pipe(Effect.provide(services));
   }),
+);
+
+it.effect("a new bot is a first use; saving it again is not", () =>
+  runRecorded(() =>
+    Effect.gen(function* () {
+      const bots = yield* BotService;
+      firstUses.length = 0;
+      yield* bots.save(newBot());
+      yield* bots.save({ ...newBot(), name: "Renamed" });
+      assert.deepStrictEqual(firstUses, ["app.first_bot_created"]);
+    }),
+  ),
+);
+
+it.effect("saving a bot's settings keeps its start statuses; a new bot starts on To Do", () =>
+  runRecorded(() =>
+    Effect.gen(function* () {
+      const bots = yield* BotService;
+      const repository = yield* TaskRepository;
+      const created = yield* bots.save(newBot());
+      assert.deepStrictEqual(created.agent.startStatuses, ["To Do"]);
+      // Set outside Bot Settings, as agent_update does.
+      const startStatuses = ["To Do", "Scheduled"];
+      yield* repository.upsertAgent({ ...created.agent, startStatuses });
+      const newer = { ...modelSelection, model: "gpt-5.5" };
+      for (const changes of [
+        { name: "Renamed" },
+        { name: "Renamed", config: { ...config, instructions: "Be brief." } },
+        { name: "Renamed", config: { ...config, modelSelection: newer } },
+      ]) {
+        const { agent } = yield* bots.save({ ...newBot(), ...changes });
+        assert.deepInclude(agent, { name: "Renamed", startStatuses });
+        if (changes.config) assert.deepInclude(agent.config, changes.config);
+      }
+    }),
+  ),
 );

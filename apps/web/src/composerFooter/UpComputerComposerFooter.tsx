@@ -1,4 +1,4 @@
-import type { RuntimeMode } from "@t3tools/contracts";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import { LockIcon, LockOpenIcon, PaperclipIcon } from "lucide-react";
 import { type ReactNode, useEffect, useLayoutEffect, useState } from "react";
 import { T, useGT } from "gt-react";
@@ -74,6 +74,7 @@ function AttachControl(props: { open: () => void }) {
           <button
             type="button"
             data-composer-footer-attach=""
+            data-track="composer.attach"
             aria-label={gt`Attach files`}
             className={COMPOSER_CONTROL_ICON_TRIGGER_CLASS}
             onPointerDown={(event) => event.preventDefault()}

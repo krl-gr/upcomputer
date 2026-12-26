@@ -89,6 +89,7 @@ describe("DesktopWslBackend", () => {
     let registeredSpec: DesktopBackendPool.BackendInstanceSpec | undefined;
     let registeredWsl: DesktopBackendPool.DesktopBackendInstance | undefined;
     let startCount = 0;
+    let wslInstalled = true;
     const primary = makeStubInstance({
       id: DesktopBackendPool.PRIMARY_INSTANCE_ID,
       label: "Windows",
@@ -151,6 +152,9 @@ describe("DesktopWslBackend", () => {
       yield* recordOwnershipFailure({});
       const refusal = yield* backend.lastPreflightError;
       assert.include(Option.getOrThrow(refusal), "Another Up.computer server");
+      assert.include(Option.getOrThrow(refusal), "systemctl --user disable --now t3code.service");
+      assert.notMatch(Option.getOrThrow(refusal), /`up /);
+      assert.notMatch(Option.getOrThrow(refusal), /\bt3\b/);
       yield* backend.reconcile;
       assert.equal(startCount, 1);
       assert.deepEqual(yield* backend.lastPreflightError, refusal);
@@ -179,6 +183,14 @@ describe("DesktopWslBackend", () => {
       yield* backend.reconcile;
       assert.equal(startCount, 3);
       assert.deepEqual(yield* backend.lastPreflightError, Option.none());
+
+      wslInstalled = false;
+      yield* backend.reconcile;
+      assert.isUndefined(registeredWsl);
+      assert.equal(startCount, 3);
+      wslInstalled = true;
+      yield* backend.reconcile;
+      assert.equal(startCount, 4);
     }).pipe(
       Effect.provide(
         DesktopWslBackend.layer.pipe(
@@ -194,7 +206,13 @@ describe("DesktopWslBackend", () => {
               wslOnly: false,
             }),
           ),
-          Layer.provideMerge(DesktopWslEnvironment.layerTest({ isAvailable: true })),
+          // Launched without WSL: only the recheck can see an install, or a removal, made since.
+          Layer.provideMerge(
+            DesktopWslEnvironment.layerTest({
+              isAvailable: false,
+              recheckAvailability: () => wslInstalled,
+            }),
+          ),
         ),
       ),
     );

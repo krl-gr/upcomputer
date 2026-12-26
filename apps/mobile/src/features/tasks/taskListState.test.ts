@@ -1,4 +1,4 @@
-import { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   CURRENT_TASK_WORKFLOW_VERSION,
   DEFAULT_TASK_LIST_SETTINGS,
@@ -10,15 +10,16 @@ import {
   appliedWorkerTaskFilterCount,
   canCreateTask,
   chooseTasksEnvironment,
-  collapsedTaskStatuses,
   DEFAULT_WORKER_TASK_FILTERS,
+  projectsForFilter,
   taskListCountsInput,
   taskListEmptyState,
-  taskListPageInput,
+  taskListQuery,
   taskListSections,
   tasksEnvironments,
   taskStatusChoices,
   toggledTag,
+  workerFiltersFor,
   workerStatusOptions,
   workerTagOptions,
 } from "./taskListState";
@@ -40,7 +41,7 @@ const filters = DEFAULT_WORKER_TASK_FILTERS;
 
 describe("worker task filters", () => {
   it("sends the desktop's filters to the server; counts leave the status out", () => {
-    expect(taskListPageInput(filters)).toEqual({ audience: "agent", omitText: true, limit: 50 });
+    expect(taskListCountsInput(filters)).toEqual({ audience: "agent" });
     const narrowed = {
       projectId: "project-app",
       status: "Needs You",
@@ -55,35 +56,13 @@ describe("worker task filters", () => {
       archive: "all",
       lastRun: "none",
     });
-    expect(taskListPageInput(narrowed, ["done"])).toEqual({
-      ...taskListCountsInput(narrowed),
-      omitText: true,
-      limit: 50,
+    expect(taskListQuery(narrowed, DEFAULT_TASK_LIST_SETTINGS)).toEqual({
+      filter: taskListCountsInput(narrowed),
       status: "Needs You",
+      settings: { groupByStatus: true, statusGroupOpen: {} },
     });
     expect(appliedWorkerTaskFilterCount(filters)).toBe(0);
     expect(appliedWorkerTaskFilterCount(narrowed)).toBe(5);
-  });
-
-  it("leaves collapsed groups out of the page: Done and Cancelled unless opened, and the user's", () => {
-    expect(collapsedTaskStatuses(filters, DEFAULT_TASK_LIST_SETTINGS)).toEqual([
-      "cancelled",
-      "done",
-    ]);
-    expect(taskListPageInput(filters, ["cancelled", "done"]).excludeStatuses).toEqual([
-      "cancelled",
-      "done",
-    ]);
-    expect(
-      collapsedTaskStatuses(filters, {
-        groupByStatus: true,
-        statusGroupOpen: { done: true, "to do": false },
-      }),
-    ).toEqual(["cancelled", "to do"]);
-    expect(collapsedTaskStatuses(filters, { groupByStatus: false, statusGroupOpen: {} })).toEqual(
-      [],
-    );
-    expect(collapsedTaskStatuses({ status: "Done" }, DEFAULT_TASK_LIST_SETTINGS)).toEqual([]);
   });
 
   it("offers the workflow's statuses and any other with tasks, in the desktop's group order", () => {
@@ -102,6 +81,31 @@ describe("worker task filters", () => {
     ]);
     expect(toggledTag(["bug"], "web")).toEqual(["bug", "web"]);
     expect(toggledTag(["bug", "web"], "bug")).toEqual(["web"]);
+  });
+});
+
+describe("project filter", () => {
+  const projects = [
+    { id: "shop", title: "Shop" },
+    { id: "blog", title: "Blog" },
+    { id: "archive", title: "Archive" },
+  ];
+  const titles = (known: string[], chosen: string | null) => {
+    const { withTasks, others } = projectsForFilter(projects, known, chosen);
+    return [withTasks, others].map((group) => group.map((project) => project.title));
+  };
+
+  it("puts projects with tasks first, and never folds the chosen one away", () => {
+    expect(titles(["shop"], null)).toEqual([["Shop"], ["Archive", "Blog"]]);
+    expect(titles(["shop"], "blog")).toEqual([["Blog", "Shop"], ["Archive"]]);
+    expect(titles(["shop"], "another-computers")).toEqual([["Shop"], ["Archive", "Blog"]]);
+  });
+
+  it("leaves another computer's project out of this one's filters and count", () => {
+    const saved = { ...filters, projectId: "films", status: "Done" };
+    expect(workerFiltersFor(saved, projects)).toEqual({ ...saved, projectId: null });
+    expect(appliedWorkerTaskFilterCount(workerFiltersFor(saved, projects))).toBe(1);
+    expect(workerFiltersFor({ ...saved, projectId: "shop" }, projects).projectId).toBe("shop");
   });
 });
 
@@ -135,15 +139,29 @@ describe("task list sections", () => {
     ]);
   });
 
+  it("shows an open group's header before its rows load, and none for a group without tasks", () => {
+    expect(sections({ counts: [...counts, { status: "Blocked", count: 0 }] })).toEqual([
+      ["Needs You", 1, []],
+      ["To Do", 4, []],
+      ["Done", 30, []],
+      ["Waiting on vendor", 2, []],
+    ]);
+  });
+
   it("keeps Done collapsed with its count until opened, and shows one status open", () => {
     const tasks = [row("Ship it", "To Do"), row("Old", "Done")];
-    expect(sections({ tasks })).toEqual([
+    const counts = [
+      { status: "To Do", count: 4 },
+      { status: "Done", count: 30 },
+    ];
+    expect(sections({ tasks, counts })).toEqual([
       ["To Do", 4, ["Ship it"]],
       ["Done", 30, []],
     ]);
     expect(
       sections({
         tasks,
+        counts,
         settings: { ...DEFAULT_TASK_LIST_SETTINGS, statusGroupOpen: { done: true } },
       }),
     ).toEqual([
@@ -162,7 +180,7 @@ describe("task list sections", () => {
         tasks,
         settings: { ...DEFAULT_TASK_LIST_SETTINGS, statusGroupOrder: ["to do"] },
       }).map(([title]) => title),
-    ).toEqual(["To Do", "Needs You", "Done"]);
+    ).toEqual(["To Do", "Needs You", "Done", "Waiting on vendor"]);
     expect(
       sections({ tasks, settings: { ...DEFAULT_TASK_LIST_SETTINGS, groupByStatus: false } }),
     ).toEqual([["", 2, ["Ship it", "Pick a font"]]]);

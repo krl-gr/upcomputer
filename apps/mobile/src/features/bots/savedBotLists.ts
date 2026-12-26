@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { Bot } from "@t3tools/tasks-contracts/v1";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

@@ -1,4 +1,4 @@
-import type { ResolvedKeybindingsConfig } from "@t3tools/contracts";
+import type { ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
 import { useGT } from "gt-react";
 import { PinIcon, PinOffIcon } from "lucide-react";
 import type { KeyboardEvent } from "react";
@@ -49,6 +49,7 @@ export function ProjectPinButton(props: {
       <Button
         size="icon-xs"
         variant="ghost-muted"
+        data-track="projects.pin"
         tabIndex={-1}
         aria-hidden="true"
         title={

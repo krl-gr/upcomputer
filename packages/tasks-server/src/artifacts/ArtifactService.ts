@@ -1,4 +1,4 @@
-import type { RunId, ThreadId } from "@t3tools/contracts";
+import type { RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   Artifact,
   ARTIFACT_LIST_LIMIT,
@@ -37,6 +37,7 @@ import * as SqlClient from "effect/sql/SqlClient";
 import * as Stream from "effect/Stream";
 
 import { ServerConfig } from "../../../../apps/server/src/extensionApi.ts";
+import { makeFirstUseRecorder } from "../telemetry/firstUse.ts";
 import { ARTIFACT_ASSET_EXTENSIONS, artifactMediaType } from "./artifactMedia.ts";
 
 /** Who writes, and the chat and run they write from. */
@@ -142,6 +143,7 @@ const make = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const random = yield* SecureRandom.SecureRandom;
+  const recordFirstUse = yield* makeFirstUseRecorder;
   const digest = yield* Digest.Digest;
   const { stateDir } = yield* ServerConfig;
   const directory = (id: ArtifactId) => path.join(stateDir, "artifacts", id);
@@ -269,6 +271,9 @@ const make = Effect.gen(function* () {
       const pattern = `%${query.replace(/[\\%_]/g, "\\$&")}%`;
       const conditions = [
         ...(input.projectId === undefined ? [] : [sql`a.project_id = ${input.projectId}`]),
+        ...(input.sourceThreadId === undefined
+          ? []
+          : [sql`a.source_thread_id = ${input.sourceThreadId}`]),
         ...(input.includeArchived === true ? [] : [sql`a.archived_at IS NULL`]),
         ...(input.tags ?? []).map(
           (tag) =>
@@ -331,6 +336,9 @@ const make = Effect.gen(function* () {
       yield* publish({
         artifactIds: [id],
         created: { artifactId: id, threadId: origin.threadId, title: input.title },
+      });
+      yield* recordFirstUse("app.first_artifact_created", {
+        via: origin.author.kind === "user" ? "app" : "agent",
       });
       return yield* read(id);
     }, Effect.mapError(asError)),

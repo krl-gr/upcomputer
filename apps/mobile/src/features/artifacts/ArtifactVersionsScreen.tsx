@@ -1,5 +1,5 @@
 import { type StaticScreenProps, useNavigation } from "@react-navigation/native";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedArtifact } from "@t3tools/tasks-client/artifacts/artifactLists";
 import { ArtifactId, type ArtifactVersionInfo } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react-native";
@@ -20,7 +20,7 @@ import {
   useLastValue,
   useShownVersion,
 } from "./artifactData";
-import { ArtifactNotice } from "./ArtifactViewer";
+import { ArtifactNotice } from "./ArtifactNotice";
 
 export type ArtifactVersionsParams = {
   readonly environmentId: string;

@@ -6,15 +6,11 @@ import {
   selectableProviderOptionChoices,
   isReasoningSelect,
 } from "@t3tools/client-runtime/model-traits";
-import {
-  type ModelSelection,
-  type ProviderDriverKind,
-  type ProviderInstanceId,
-  type ProviderOptionDescriptor,
-  type ProviderOptionSelection,
-  type ScopedThreadRef,
-  type ServerProviderModel,
-} from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ProviderOptionDescriptor, ProviderOptionSelection } from "@t3tools/contracts/model";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ServerProviderModel } from "@t3tools/contracts/server";
 import {
   buildProviderOptionSelectionsFromDescriptors,
   getProviderOptionCurrentLabel,
@@ -458,6 +454,7 @@ const TraitsMenuContent = memo(function TraitsMenuContentImpl({
                 <MenuRadioItem
                   key={option.id}
                   value={option.id}
+                  data-track="model_traits.pick"
                   hideIndicator
                   closeOnClick={closeOnClick}
                   disabled={ultrathinkInBodyText && descriptor.id === primarySelectDescriptor?.id}
@@ -491,7 +488,13 @@ const TraitsMenuContent = memo(function TraitsMenuContentImpl({
               onValueChange={(value) => traits.changeBoolean(descriptor.id, value === "on")}
             >
               {(["on", "off"] as const).map((value) => (
-                <MenuRadioItem key={value} value={value} hideIndicator closeOnClick={closeOnClick}>
+                <MenuRadioItem
+                  key={value}
+                  value={value}
+                  data-track="model_traits.pick"
+                  hideIndicator
+                  closeOnClick={closeOnClick}
+                >
                   <span className="flex w-full min-w-0 items-center justify-between gap-3">
                     <span>
                       {value === "on" ? (
@@ -556,6 +559,7 @@ export const TraitsPicker = memo(function TraitsPicker({
               <ComposerControl
                 disabled={disabled}
                 aria-label={triggerLabel}
+                data-track="model_traits.open"
                 size={size}
                 className={cn(
                   isCodexStyle

@@ -1,82 +1,142 @@
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { TaskAgentId } from "@t3tools/tasks-contracts/v1";
 import { describe, expect, it } from "vite-plus/test";
 
-import { botOrderKey, moveBotInOrder, orderBots } from "./botOrder.ts";
+import { botOrderKey, carriedOverBotOrder, moveBotInOrder, shownBotOrder } from "./botOrder.ts";
 
 const here = EnvironmentId.make("env-here");
 const there = EnvironmentId.make("env-there");
-const placed = (environmentId: EnvironmentId, id: string) => ({
-  environmentId,
-  bot: { agent: { id } },
-});
 const key = (environmentId: EnvironmentId, id: string) =>
-  botOrderKey(environmentId, { agent: { id } });
-const ids = (bots: ReadonlyArray<ReturnType<typeof placed>>) =>
-  bots.map(({ environmentId, bot }) => `${environmentId === here ? "" : "there:"}${bot.agent.id}`);
-const lists = (hereIds: ReadonlyArray<string>, thereIds: ReadonlyArray<string> | null = null) => [
-  { environmentId: here, bots: hereIds.map((id) => ({ agent: { id } })), loaded: true },
-  ...(thereIds
-    ? [{ environmentId: there, bots: thereIds.map((id) => ({ agent: { id } })), loaded: true }]
-    : []),
-];
+  botOrderKey(environmentId, { agent: { id: TaskAgentId.make(id) } });
 
-describe("orderBots", () => {
-  const shown = [placed(here, "a"), placed(here, "b"), placed(there, "c"), placed(here, "d")];
+/** A computer's list as it sends it: "saved" keeps an order, "none" has none yet, "old" cannot. */
+const list = (
+  environmentId: EnvironmentId,
+  ids: ReadonlyArray<string>,
+  order: "saved" | "none" | "old",
+  loaded = true,
+) => ({
+  environmentId,
+  loaded,
+  bots: ids.map((id, index) => ({
+    agent: { id: TaskAgentId.make(id) },
+    ...(order === "old" ? {} : { order: order === "saved" ? index : null }),
+  })),
+});
 
-  it("keeps the list order while nothing was moved", () => {
-    expect(ids(orderBots(shown, []))).toEqual(["a", "b", "there:c", "d"]);
+describe("shownBotOrder", () => {
+  it("shows a computer's own order, whatever this browser last had", () => {
+    const local = [key(here, "a"), key(here, "b"), key(here, "c")];
+    expect(shownBotOrder(local, [list(here, ["c", "a", "b"], "saved")])).toEqual([
+      key(here, "c"),
+      key(here, "a"),
+      key(here, "b"),
+    ]);
   });
 
-  it("follows the saved order across computers and puts new bots at the end", () => {
-    const order = [key(there, "c"), key(here, "a"), key(here, "gone")];
-    expect(ids(orderBots(shown, order))).toEqual(["there:c", "a", "b", "d"]);
+  it("keeps how this browser mixed two computers while one is reordered elsewhere", () => {
+    const local = [key(here, "a"), key(there, "x"), key(here, "b"), key(there, "y")];
+    const lists = [list(here, ["b", "a"], "saved"), list(there, ["x", "y"], "saved")];
+    expect(shownBotOrder(local, lists)).toEqual([
+      key(here, "b"),
+      key(there, "x"),
+      key(here, "a"),
+      key(there, "y"),
+    ]);
+  });
+
+  it.each(["none", "old"] as const)(
+    "keeps this browser's order for a computer with none (%s), new bots at the end",
+    (order) => {
+      const local = [key(here, "b"), key(here, "deleted"), key(here, "a")];
+      expect(shownBotOrder(local, [list(here, ["a", "b", "new"], order)])).toEqual([
+        key(here, "b"),
+        key(here, "a"),
+        key(here, "new"),
+      ]);
+    },
+  );
+
+  it("puts a bot added on an ordered computer after every other bot", () => {
+    const local = [key(here, "a"), key(there, "x")];
+    const lists = [list(here, ["a", "new"], "saved"), list(there, ["x"], "saved")];
+    expect(shownBotOrder(local, lists)).toEqual([
+      key(here, "a"),
+      key(there, "x"),
+      key(here, "new"),
+    ]);
   });
 });
 
 describe("moveBotInOrder", () => {
-  const move = (
-    order: ReadonlyArray<string>,
-    current: ReturnType<typeof lists>,
-    activeKey: string,
-    overKey: string,
-  ) => moveBotInOrder({ order, lists: current, activeKey, overKey });
-
-  it("moves a bot down onto another's place, and up again", () => {
-    const down = move([], lists(["a", "b", "c"]), key(here, "a"), key(here, "c"));
-    expect(down).toEqual([key(here, "b"), key(here, "c"), key(here, "a")]);
-    const up = move(down, lists(["a", "b", "c"]), key(here, "a"), key(here, "b"));
-    expect(up).toEqual([key(here, "a"), key(here, "b"), key(here, "c")]);
+  it("has the bot's computer save its new order, archived bots included", () => {
+    const lists = [list(here, ["a", "archived", "b"], "saved")];
+    const move = moveBotInOrder({
+      order: [],
+      lists,
+      activeKey: key(here, "b"),
+      overKey: key(here, "a"),
+    });
+    expect(move?.computer).toEqual({ environmentId: here, agentIds: ["b", "a", "archived"] });
   });
 
-  it("adds bots created since the last move at the end before moving", () => {
-    const order = [key(here, "b"), key(here, "a")];
-    expect(move(order, lists(["a", "b", "new"]), key(here, "new"), key(here, "b"))).toEqual([
-      key(here, "new"),
-      key(here, "b"),
-      key(here, "a"),
-    ]);
+  it("saves nothing on a computer when only the mix with another one changed", () => {
+    const lists = [list(here, ["a"], "saved"), list(there, ["x", "y"], "saved")];
+    const move = moveBotInOrder({
+      order: [],
+      lists,
+      activeKey: key(here, "a"),
+      overKey: key(there, "x"),
+    });
+    expect(move).toEqual({
+      order: [key(there, "x"), key(here, "a"), key(there, "y")],
+      computer: null,
+    });
   });
 
-  it("forgets deleted bots of loaded computers and keeps other computers' places", () => {
+  it("orders an older computer's bots in this browser only", () => {
+    const lists = [list(here, ["a", "b"], "old")];
+    const move = moveBotInOrder({
+      order: [],
+      lists,
+      activeKey: key(here, "a"),
+      overKey: key(here, "b"),
+    });
+    expect(move).toEqual({ order: [key(here, "b"), key(here, "a")], computer: null });
+  });
+
+  it("forgets deleted bots and keeps the places of computers that are not loaded", () => {
     const order = [key(there, "x"), key(here, "deleted"), key(here, "a"), key(here, "b")];
-    const expected = [key(there, "x"), key(here, "b"), key(here, "a")];
-    expect(move(order, lists(["a", "b"]), key(here, "b"), key(here, "a"))).toEqual(expected);
-    // A computer whose list failed to load shows no bots, but they still exist.
-    const failed = [...lists(["a", "b"]), { environmentId: there, bots: [], loaded: false }];
-    expect(move(order, failed, key(here, "b"), key(here, "a"))).toEqual(expected);
+    const lists = [list(here, ["a", "b"], "saved"), list(there, [], "saved", false)];
+    const move = moveBotInOrder({
+      order,
+      lists,
+      activeKey: key(here, "b"),
+      overKey: key(here, "a"),
+    });
+    expect(move?.order).toEqual([key(there, "x"), key(here, "b"), key(here, "a")]);
   });
 
-  it("moves a bot between computers' bots", () => {
-    const order = move([], lists(["a"], ["x", "y"]), key(here, "a"), key(there, "y"));
-    expect(order).toEqual([key(there, "x"), key(there, "y"), key(here, "a")]);
-    expect(
-      ids(orderBots([placed(here, "a"), placed(there, "x"), placed(there, "y")], order)),
-    ).toEqual(["there:x", "there:y", "a"]);
+  it("does nothing for a drop on itself or on a bot no longer listed", () => {
+    const lists = [list(here, ["a", "b"], "saved")];
+    const drop = (overKey: string) =>
+      moveBotInOrder({ order: [], lists, activeKey: key(here, "a"), overKey });
+    expect(drop(key(here, "a"))).toBeNull();
+    expect(drop(key(here, "gone"))).toBeNull();
+  });
+});
+
+describe("carriedOverBotOrder", () => {
+  const local = [key(here, "c"), key(there, "x"), key(here, "a")];
+
+  it("offers this browser's order to a computer nobody ordered yet, all its bots included", () => {
+    const { bots } = list(here, ["a", "b", "c"], "none");
+    expect(carriedOverBotOrder(here, bots, local)).toEqual(["c", "a", "b"]);
   });
 
-  it("leaves the order as it was for a drop on itself or on a bot no longer listed", () => {
-    const order = [key(here, "a"), key(here, "b")];
-    expect(move(order, lists(["a", "b"]), key(here, "a"), key(here, "a"))).toBe(order);
-    expect(move(order, lists(["a"]), key(here, "a"), key(here, "b"))).toBe(order);
+  it("offers nothing to an ordered or older computer, or without an order for its bots", () => {
+    expect(carriedOverBotOrder(here, list(here, ["a", "c"], "saved").bots, local)).toBeNull();
+    expect(carriedOverBotOrder(here, list(here, ["a", "c"], "old").bots, local)).toBeNull();
+    expect(carriedOverBotOrder(here, list(here, ["b"], "none").bots, local)).toBeNull();
   });
 });

@@ -3,7 +3,6 @@ import {
   EMPTY_TASK_PROMPT_SETTINGS,
   INSTRUCTIONS_FIELDS,
   LEGACY_TASK_PROMPT_SETTINGS,
-  TASK_PROMPT_FIELDS,
   type InstructionsField,
   type TaskPromptSettings,
   type TaskPromptSettingsUpdateInput,
@@ -165,7 +164,7 @@ function updateServerTexts(input: TaskPromptSettingsUpdateInput) {
   const conflicts: InstructionsField[] = [];
   if (input.projectId !== undefined) {
     const project = setup.projectServer[input.projectId]!;
-    for (const field of TASK_PROMPT_FIELDS) {
+    for (const field of INSTRUCTIONS_FIELDS) {
       const text = input[field];
       if (text === undefined) continue;
       if (input.base?.[field] !== project[field]) conflicts.push(field);
@@ -247,9 +246,9 @@ describe("InstructionsSettingsPage reloads", () => {
     vi.stubGlobal("window", { addEventListener: () => {}, removeEventListener: () => {} });
     setup.server = { ...original };
     setup.projectServer = {
-      "project-a": { ...EMPTY_TASK_PROMPT_SETTINGS },
-      "project-b": { ...EMPTY_TASK_PROMPT_SETTINGS, taskCreation: "Beta rule" },
-      "project-elsewhere": { ...EMPTY_TASK_PROMPT_SETTINGS },
+      "project-a": { ...EMPTY_TASK_PROMPT_SETTINGS, allChats: "" },
+      "project-b": { ...EMPTY_TASK_PROMPT_SETTINGS, allChats: "", taskCreation: "Beta rule" },
+      "project-elsewhere": { ...EMPTY_TASK_PROMPT_SETTINGS, allChats: "" },
     };
     setup.environmentId = "environment-1";
     setup.writes = [];
@@ -364,11 +363,13 @@ describe("InstructionsSettingsPage reloads", () => {
     expect(setup.getPromptSettings).toHaveBeenLastCalledWith({});
     expect(setup.getPromptSettings).toHaveBeenCalledWith({ projectId: "project-a" });
     expect(tabLabels()).toEqual([
+      "All chats",
       "Task creation",
       "Worker creation",
       "Automation creation",
       "Task execution",
     ]);
+    await openTab("Task creation");
     expect(editorText()).toBe("");
     // The global text it follows is shown for context.
     expect(JSON.stringify(renderer.toJSON())).toContain("Original creation");
@@ -408,12 +409,56 @@ describe("InstructionsSettingsPage reloads", () => {
     expect(editorText()).toBe("Alpha chat rule");
 
     await chooseScope("key-b");
+    await openTab("Task creation");
     expect(editorText()).toBe("Beta rule");
     await chooseScope(undefined);
     expect(tabLabels()).toContain("All chats");
     expect(editorText()).toBe("Original all chats");
     await openTab("Task creation");
     expect(editorText()).toBe("Chat creation");
+  });
+
+  it("edits a project's All chats text in the project, never the global setting", async () => {
+    await render();
+    await chooseScope("key-a");
+    expect(editorText()).toBe("");
+    // The global text it follows is shown for context.
+    expect(JSON.stringify(renderer.toJSON())).toContain("Original all chats");
+
+    await type("Alpha chats");
+    await save();
+    expect(setup.writes.at(-1)?.input).toEqual({
+      projectId: "project-a",
+      allChats: "Alpha chats",
+      base: { allChats: "" },
+    });
+    expect(setup.allChats).toBe("Original all chats");
+    expect(setup.blocker?.disabled).toBe(true);
+
+    await type("Alpha page edit");
+    setup.projectServer["project-a"]!.allChats = "Alpha chat rule";
+    await deliverConfigs();
+    expect(editorText()).toBe("Alpha page edit");
+    await save();
+    expect(errorText()).toContain("All chats changed elsewhere");
+    await act(async () => button("Cancel").props.onClick());
+    expect(editorText()).toBe("Alpha chat rule");
+
+    await act(async () => button("Clear").props.onClick());
+    await save();
+    expect(setup.projectServer["project-a"]!.allChats).toBe("");
+    expect(setup.allChats).toBe("Original all chats");
+  });
+
+  it("offers no project All chats on a server that has none", async () => {
+    delete setup.projectServer["project-a"]!.allChats;
+    await render();
+    await chooseScope("key-a");
+    expect(tabLabels()).not.toContain("All chats");
+    expect(editorText()).toBe("");
+    await type("Alpha rule");
+    await save();
+    expect(setup.projectServer["project-a"]!.taskCreation).toBe("Alpha rule");
   });
 
   it("restores a field's default and shows the editor at the settings text size", async () => {
@@ -443,6 +488,7 @@ describe("InstructionsSettingsPage reloads", () => {
   it("keeps an unsaved project edit bound to its checkout when the scope's environment changes", async () => {
     await render();
     await chooseScope("key-a");
+    await openTab("Task creation");
     await type("Alpha draft");
 
     // The primary environment disconnects without a scope change: Alpha now
@@ -469,11 +515,13 @@ describe("InstructionsSettingsPage reloads", () => {
     expect(setup.getPromptSettings).toHaveBeenCalledWith({ projectId: "project-elsewhere" });
 
     // An edit there, then the primary comes back: the person chooses to drop it.
+    await openTab("Task creation");
     await type("Elsewhere draft");
     setup.environmentId = "environment-1";
     await deliverConfigs();
     expect(editorText()).toBe("Elsewhere draft");
     await act(async () => button("Discard and switch").props.onClick());
+    await openTab("Task creation");
     expect(editorText()).toBe("Alpha draft");
     expect(page()).not.toContain("This scope now reads from");
     expect(setup.writes).toHaveLength(1);

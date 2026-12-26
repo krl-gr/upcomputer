@@ -18,7 +18,8 @@ import {
   taskKindAudienceError,
   type TaskAutomation,
 } from "@t3tools/tasks-contracts/v1";
-import { AuthOrchestrationOperateScope, AuthOrchestrationReadScope } from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope, AuthOrchestrationReadScope } from "@t3tools/contracts/auth";
+import { CUSTOM_INSTRUCTIONS_MAX_CHARS } from "@t3tools/contracts/settings";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -359,17 +360,21 @@ export const TASKS_RPC_CONTRIBUTION = defineNamespacedRpcContribution({
           asTaskRpc(
             Effect.gen(function* () {
               const store = yield* TaskPromptSettingsStore;
-              return input.projectId === undefined
-                ? yield* store.get
-                : (yield* store.getProject(input.projectId)).settings;
+              if (input.projectId === undefined) return yield* store.get;
+              const { settings, allChats } = yield* store.getProject(input.projectId);
+              return { ...settings, allChats };
             }),
           ),
         [TASKS_RPC_METHODS.updatePromptSettings]: (input) =>
           asTaskRpc(
             Effect.gen(function* () {
-              if (input.projectId !== undefined && input.allChats !== undefined)
+              // Core settings check the global text themselves.
+              if (
+                input.projectId !== undefined &&
+                (input.allChats?.trim().length ?? 0) > CUSTOM_INSTRUCTIONS_MAX_CHARS
+              )
                 return yield* taskError(
-                  "All chats is global; a project has no All chats instructions.",
+                  `All chats instructions are limited to ${CUSTOM_INSTRUCTIONS_MAX_CHARS} characters.`,
                 );
               return yield* (yield* TaskPromptSettingsStore).update(input);
             }),
@@ -454,6 +459,12 @@ const TASK_AGENTS_RPC_CONTRIBUTION = defineNamespacedRpcContribution({
                   input.archived,
                   timestamp,
                 ),
+                runOn:
+                  input.runOn === undefined
+                    ? Option.isSome(existing)
+                      ? existing.value.runOn
+                      : null
+                    : input.runOn,
               });
               yield* taskAgents.scheduleAgentChanged({ agent, reason: "upserted" });
               if (Option.isSome(existing) && existing.value.name !== agent.name)

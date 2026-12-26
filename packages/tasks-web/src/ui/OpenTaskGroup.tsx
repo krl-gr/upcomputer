@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { useGT } from "gt-react";
-import type { EnvironmentId, ScopedThreadRef } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import {
   OPEN_ALL_CONFIRM_ABOVE as CONFIRM_ABOVE,
   openAllOfGroup,

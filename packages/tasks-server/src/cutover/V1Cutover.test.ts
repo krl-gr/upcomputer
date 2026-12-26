@@ -1,7 +1,8 @@
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import { ProjectId, ProviderInstanceId, ThreadId } from "@t3tools/contracts";
+import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import { TaskAgentId, TaskAgentRunId, TaskId, type Task } from "@t3tools/tasks-contracts/v1";
 import * as Effect from "effect/Effect";
@@ -115,6 +116,7 @@ it.layer(TestLayer)("runTaskV1Cutover", (it) => {
         createdAt: timestamp,
         updatedAt: timestamp,
         archivedAt: null,
+        runOn: null,
       });
       yield* repository.createAgentRun({
         id: runId,
@@ -127,6 +129,8 @@ it.layer(TestLayer)("runTaskV1Cutover", (it) => {
         completedAt: null,
         triggerRunId: null,
         continuesRunId: null,
+        remoteEnvironmentId: null,
+        remoteThreadId: null,
       });
       const origin = { source: "settings-page", threadId: null, runId: null } as const;
       const global = yield* instructions.getState;

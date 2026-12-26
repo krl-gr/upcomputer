@@ -28,11 +28,8 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import {
-  AuthOrchestrationOperateScope,
-  type EnvironmentId,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { BOTS_RPC_METHODS, type Bot } from "@t3tools/tasks-contracts/v1";
 import * as Schema from "effect/Schema";
 import {
@@ -111,7 +108,14 @@ import {
 import { activeBots } from "@t3tools/tasks-client/bots/bots";
 import { useArchivedBotChatNotice, useBotArchive } from "./botArchive.tsx";
 import { botRowMenuEntries } from "./botMenu.ts";
-import { BOTS_ORDER_STORAGE_KEY, botOrderKey, moveBotInOrder, orderBots } from "./botOrder.ts";
+import {
+  BOTS_ORDER_STORAGE_KEY,
+  BotsOrder,
+  botOrderKey,
+  moveBotInOrder,
+  orderBots,
+  shownBotOrder,
+} from "./botOrder.ts";
 import { botsInProjectScope } from "./botProjectScope.ts";
 import {
   BotAvatar,
@@ -119,6 +123,7 @@ import {
   errorReason,
   readBotsUnsupported,
   readShownBots,
+  reorderBots,
   useBots,
   useBotSectionLists,
   useBotStatus,
@@ -126,6 +131,9 @@ import {
   useRememberedBotCount,
   type BotSectionList,
 } from "./botData.tsx";
+import { useCanAddReadyBots } from "./addReadyBots.ts";
+import { ReadyBotsCard, useReadyBotsClosed } from "./ReadyBotsCard.tsx";
+import { BOT_CHATS_STORAGE_KEY, BotChats } from "./rememberedBotChats.ts";
 
 export { BOTS_ORDER_STORAGE_KEY, botOrderKey };
 
@@ -163,15 +171,26 @@ function useShownBots(lists: ReadonlyArray<BotSectionList>) {
   );
 }
 
-/**
- * The Bots section's order, which the user sets by dragging. It is this browser's, as the
- * Projects section's manual order is: one list across every computer's bots.
- */
+/** This browser's part of the Bots section's order (`BOTS_ORDER_STORAGE_KEY`). */
 function useBotOrder() {
-  return useLocalStorage(BOTS_ORDER_STORAGE_KEY, NO_ORDER, botOrderSchema);
+  return useLocalStorage(BOTS_ORDER_STORAGE_KEY, NO_ORDER, BotsOrder);
 }
 const NO_ORDER: ReadonlyArray<string> = [];
-const botOrderSchema = Schema.Array(Schema.String);
+
+/**
+ * Whether the section offers the ready bots: until the person has a bot, on any computer this
+ * browser has seen, archived ones too, or closes the card.
+ */
+function useOffersReadyBots(lists: ReadonlyArray<BotSectionList>, createOn: EnvironmentId) {
+  const [closed, setClosed] = useReadyBotsClosed();
+  const [remembered] = useLocalStorage(BOT_CHATS_STORAGE_KEY, NO_BOT_CHATS, BotChats);
+  const canAdd = useCanAddReadyBots(createOn);
+  const hasBots =
+    lists.some((list) => !list.loaded || list.bots.length > 0) ||
+    Object.values(remembered).some((chats) => chats.length > 0);
+  return { offers: canAdd && !closed && !hasBots, close: () => setClosed(true) };
+}
+const NO_BOT_CHATS: typeof BotChats.Type = {};
 
 /** Whether a bot is the one on screen: its page or its chat. */
 function useIsBotActive() {
@@ -237,7 +256,12 @@ function LoadingBotsSection({ rows }: { readonly rows: number }) {
         <div className={`${SIDEBAR_SECTION_HEADER_GAP} ${SIDEBAR_MENU_SCOPE}`}>
           <SidebarMenu>
             {rows === 0 ? (
-              <SidebarEmptyRow label={gt`New bot`} disabled onClick={() => {}} />
+              <SidebarEmptyRow
+                label={gt`New bot`}
+                track="bots.create"
+                disabled
+                onClick={() => {}}
+              />
             ) : (
               Array.from({ length: rows }, (_, index) => (
                 <SidebarMenuItem key={index}>
@@ -271,12 +295,11 @@ function UnavailableComputerBots({ environmentId }: { readonly environmentId: En
   const unsupported =
     connected && (readBotsUnsupported(environmentId) || access.availability === "unavailable");
   if (connected && !unsupported) return null;
-  const lastBots = connected
-    ? []
-    : orderBots(
-        activeBots(readShownBots(environmentId) ?? []).map((bot) => ({ environmentId, bot })),
-        order,
-      ).map(({ bot }) => bot);
+  const bots = connected ? [] : (readShownBots(environmentId) ?? []);
+  const lastBots = orderBots(
+    activeBots(bots).map((bot) => ({ environmentId, bot })),
+    shownBotOrder(order, [{ environmentId, bots, loaded: true }]),
+  ).map(({ bot }) => bot);
   if (!connected && lastBots.length === 0) return null;
   return (
     <div className={SIDEBAR_SECTION_GAP} data-computer-bots={connected ? "unsupported" : "offline"}>
@@ -322,24 +345,33 @@ const DRAG_MODIFIERS = [restrictToVerticalAxis, restrictToParentElement];
 export function BotsSection({ lists }: { readonly lists: ReadonlyArray<BotSectionList> }) {
   const gt = useGT();
   const [order, setOrder] = useBotOrder();
-  const shown = orderBots(useShownBots(lists), order);
+  const shown = orderBots(useShownBots(lists), shownBotOrder(order, lists));
   const sensors = useSensors(useSensor(PointerSensor, DRAG_SENSOR_OPTIONS));
   const handleDragEnd = (event: DragEndEvent) => {
     if (event.over === null) return;
-    setOrder(
-      moveBotInOrder({
-        order,
-        lists,
-        activeKey: String(event.active.id),
-        overKey: String(event.over.id),
-      }),
-    );
+    const move = moveBotInOrder({
+      order,
+      lists,
+      activeKey: String(event.active.id),
+      overKey: String(event.over.id),
+    });
+    if (move === null) return;
+    setOrder(move.order);
+    if (move.computer === null) return;
+    reorderBots(move.computer.environmentId, move.computer.agentIds).catch((error: unknown) => {
+      toastManager.add({
+        type: "error",
+        title: gt`Couldn't save the order of bots`,
+        description: errorToastDescription(error),
+      });
+    });
   };
   // New bots go to the first computer shown: this one in All computers.
   const createOn = lists[0]!.environmentId;
   const canWrite = useExperimentalFeatureRpcPermission(createOn, BOTS_RPC_METHODS.save);
   const navigate = useNavigate();
   const isActive = useIsBotActive();
+  const readyBots = useOffersReadyBots(lists, createOn);
   const [open, setOpen] = useLocalStorage(BOTS_OPEN_STORAGE_KEY, true, Schema.Boolean);
   const botArchive = useBotArchive();
   // Each bot's chat belongs here, so Threads leaves it out, even while the Projects filter
@@ -386,6 +418,7 @@ export function BotsSection({ lists }: { readonly lists: ReadonlyArray<BotSectio
                   <SortableBotItem
                     key={botOrderKey(environmentId, bot)}
                     id={botOrderKey(environmentId, bot)}
+                    environmentId={environmentId}
                   >
                     <BotRow
                       environmentId={environmentId}
@@ -407,7 +440,17 @@ export function BotsSection({ lists }: { readonly lists: ReadonlyArray<BotSectio
                 {gt`No bots in this project`}
               </li>
             ) : (
-              <SidebarEmptyRow label={gt`New bot`} disabled={!canWrite} onClick={create} />
+              <>
+                {canWrite && readyBots.offers ? (
+                  <ReadyBotsCard environmentId={createOn} onClose={readyBots.close} />
+                ) : null}
+                <SidebarEmptyRow
+                  label={gt`New bot`}
+                  track="bots.create"
+                  disabled={!canWrite}
+                  onClick={create}
+                />
+              </>
             )}
           </SidebarMenu>
         </div>
@@ -425,9 +468,18 @@ const BotDragging = createContext(false);
  * field keeps the pointer for selecting text. Its row is a stable child, so a pointer move
  * re-renders only this item.
  */
-function SortableBotItem(props: { readonly id: string; readonly children: ReactNode }) {
+function SortableBotItem(props: {
+  readonly id: string;
+  readonly environmentId: EnvironmentId;
+  readonly children: ReactNode;
+}) {
+  const canMove = useExperimentalFeatureRpcPermission(
+    props.environmentId,
+    BOTS_RPC_METHODS.setOrder,
+  );
   const { listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: props.id,
+    disabled: { draggable: !canMove },
   });
   // dnd-kit's sensor swallows the click that ends a drag, so a drop never opens the bot.
   return (

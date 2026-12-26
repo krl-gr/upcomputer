@@ -3,12 +3,10 @@
  * they are signed in, and whether a provider session opens. Only bounded values
  * leave the server: no paths, messages, account details or instance names.
  */
-import type {
-  OrchestrationV2ProviderMcpStatus,
-  ProviderDriverKind,
-  ProviderInstallState,
-  ServerProvider,
-} from "@t3tools/contracts";
+import type { OrchestrationV2ProviderMcpStatus } from "@t3tools/contracts/orchestrationV2";
+import type { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import type { ProviderInstallState } from "@t3tools/contracts/providerSetup";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
@@ -48,6 +46,10 @@ export type ReadinessErrorCategory =
   | "version_unsupported"
   | "spawn_failed"
   | "config_invalid"
+  /** The agent's app is there but could not be read, prepared or downloaded. */
+  | "install_broken"
+  /** The agent program started and answered with an error of its own. */
+  | "agent_error"
   | "unknown";
 
 type Classified = ReadinessErrorCategory | undefined;
@@ -190,7 +192,14 @@ function classifyFallback(error: unknown): Classified {
     case "CodexAppServerSpawnError":
     case "AcpProcessExitedError":
     case "CodexAppServerProcessExitedError":
+    case "AntigravityHelperResourceError":
       return "spawn_failed";
+    case "AntigravityInstallationError":
+      return "install_broken";
+    case "AcpRequestError":
+    case "CodexAppServerRequestError":
+    case "AntigravityProbeIncompatibility":
+      return "agent_error";
     case "OpenCodeRuntimeError":
       return Predicate.isObject(error) &&
         stringField(error, "operation") === "startOpenCodeServerProcess"
@@ -321,7 +330,8 @@ const isInstalling = (state: ProviderInstallState | undefined) =>
 /**
  * Records the app-managed downloads (Codex for "Continue with ChatGPT", and
  * Antigravity): `provider.install.started`, then `provider.install.finished`
- * with outcome succeeded, failed or cancelled and durationMs.
+ * with outcome succeeded, failed or cancelled, durationMs, and a failed OpenCode
+ * download's reason.
  */
 export const recordInstallTransitions = (
   changes: Stream.Stream<ProviderInstallState>,
@@ -345,6 +355,9 @@ export const recordInstallTransitions = (
         yield* record("provider.install.finished", {
           provider: next.driver,
           outcome: next.phase,
+          ...(next.phase === "failed" && next.failureReason !== undefined
+            ? { reason: next.failureReason }
+            : {}),
           durationMs: (yield* Clock.currentTimeMillis) - startedAtMs,
         });
       }

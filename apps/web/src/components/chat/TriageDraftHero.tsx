@@ -52,6 +52,7 @@ export function TriageDraftHero(props: {
             <InlineButton
               tone="muted"
               className="pointer-events-auto"
+              data-track="triage.copy_command"
               onClick={() => copyToClipboard(TRIAGE_CLI_COMMAND, undefined)}
             />
           }

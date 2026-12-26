@@ -85,7 +85,15 @@ export function shortTaskReply(
 /** The agent's fields this write changed, named as agent_update takes them. */
 export function changedAgentFields(before: TaskAgent, after: TaskAgent): ReadonlyArray<string> {
   const top = (
-    ["projectId", "name", "enabled", "startStatuses", "startTags", "startRunStatuses"] as const
+    [
+      "projectId",
+      "name",
+      "enabled",
+      "startStatuses",
+      "startTags",
+      "startRunStatuses",
+      "runOn",
+    ] as const
   ).filter((key) => !same(before[key], after[key]));
   const archived = (before.archivedAt === null) !== (after.archivedAt === null) ? ["archived"] : [];
   const config = Object.keys({ ...before.config, ...after.config }).filter(

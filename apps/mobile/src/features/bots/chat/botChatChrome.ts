@@ -1,4 +1,4 @@
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { useGT } from "gt-react-native";
 import { useSyncExternalStore, type ReactNode } from "react";
 import { Platform } from "react-native";
@@ -10,6 +10,7 @@ import { useAdaptiveWorkspaceLayout } from "../../layout/adaptive-workspace-cont
 import { showSidePanelOverChat, updateSidePanel } from "../../side-panel/sidePanelState";
 import { useThreadBot } from "../botsData";
 import type { BotChatMenuRow } from "./botChatPanelContext";
+import type { DraggedItem } from "./draggedItem";
 import { BOT_CHAT_GAP } from "./floatingControlLayout";
 
 /**
@@ -41,6 +42,8 @@ export interface BotChatTab {
   readonly titled: boolean;
   /** A tab that shows a live meter in place of its icon: the Limits view's subscriptions. */
   readonly meter?: "limits";
+  /** A task's or an artifact's own tab: what dragging the tab to the composer adds. */
+  readonly item?: DraggedItem;
 }
 
 /** What the side panel tells the row under the composer: its tabs and what each can do. */

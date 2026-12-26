@@ -1,4 +1,4 @@
-import type { ServerSelfUpdateOutcome } from "@t3tools/contracts";
+import type { ServerSelfUpdateOutcome } from "@t3tools/contracts/server";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Context from "effect/Context";
 import * as Cause from "effect/Cause";
@@ -8,11 +8,14 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
+import * as Ref from "effect/Ref";
+import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import packageJson from "../../package.json" with { type: "json" };
+import * as DatabaseMigrationProgress from "../persistence/DatabaseMigrationProgress.ts";
 import { boundServiceLog, SERVICE_LOG_CHECK_INTERVAL_MS } from "../serviceLauncher.ts";
 import { bootServiceUnitPath } from "./bootService.ts";
 import {
@@ -126,7 +129,7 @@ export class ServiceLauncherClient extends Context.Service<
       readonly targetVersion: string;
       readonly dbPath: string;
     }) => Effect.Effect<string, ServiceLauncherClientError | ServiceLauncherRejectedError>;
-    /** Owned `t3` launchers move to the new runtime only when this start commits the trial. */
+    /** Owned `up` launchers move to the new runtime only when this start commits the trial. */
     readonly prepareTrial: (input: {
       readonly baseDir: string;
     }) => Effect.Effect<ServerSelfUpdateOutcome | undefined, ServiceLauncherClientError>;
@@ -236,13 +239,13 @@ export const repointLaunchers = Effect.fn("cloud.service_launcher_client.repoint
       environment["T3CODE_INSTALL_BIN_DIR"] ||
       (environment["HOME"] ? path.join(environment["HOME"], ".local", "bin") : undefined);
     const candidates = new Set<string>();
-    if (installBinDir !== undefined) candidates.add(path.join(installBinDir, "t3"));
+    if (installBinDir !== undefined) candidates.add(path.join(installBinDir, "up"));
     const searchPath = environment["PATH"] ?? "";
     const cwd = yield* HostProcess.WorkingDirectory;
     for (const directory of searchPath.split(":")) {
       // Like the shell, an empty entry of a nonempty PATH is the working directory.
       if (directory.length === 0 && searchPath.length === 0) continue;
-      const candidate = path.join(directory || cwd, "t3");
+      const candidate = path.join(directory || cwd, "up");
       if (directory.length === 0) {
         // The shell passes over a working-directory entry it cannot run and keeps searching.
         const info = yield* fs.stat(candidate).pipe(Effect.option);
@@ -255,7 +258,7 @@ export const repointLaunchers = Effect.fn("cloud.service_launcher_client.repoint
       if (
         yield* fs.exists(candidate).pipe(
           Effect.catch((cause) =>
-            Effect.logWarning("Could not check the t3 command on PATH", {
+            Effect.logWarning("Could not check the up command on PATH", {
               launchedAs: candidate,
               cause,
             }).pipe(Effect.as(false)),
@@ -275,7 +278,7 @@ export const repointLaunchers = Effect.fn("cloud.service_launcher_client.repoint
       .readFileString(path.join(path.dirname(versionsDir), "launchers"))
       .pipe(Effect.orElseSucceed(() => ""));
     for (const launcher of recorded.split(/\r?\n/)) {
-      if (path.isAbsolute(launcher) && path.basename(launcher) === "t3") {
+      if (path.isAbsolute(launcher) && path.basename(launcher) === "up") {
         candidates.add(path.resolve(launcher));
       }
     }
@@ -317,7 +320,7 @@ export const repointLaunchers = Effect.fn("cloud.service_launcher_client.repoint
         Effect.catchCause((cause) =>
           Cause.hasInterrupts(cause)
             ? Effect.interrupt
-            : Effect.logWarning("Could not move the t3 command to the updated version", {
+            : Effect.logWarning("Could not move the up command to the updated version", {
                 launchedAs,
                 cause,
               }),
@@ -513,5 +516,31 @@ export const make = Effect.fn("cloud.service_launcher_client.make")(function* (o
     prepareTrial,
   });
 });
+
+// Well inside the launcher's prepared deadline.
+const MIGRATING_REPORT_INTERVAL = "1 minute";
+
+/**
+ * The launcher restarts its prepared deadline on each report, so a long migration is not rolled
+ * back. Built before persistence, unlike the client, so it runs while migrations do.
+ */
+export const layerReportTrialMigrations = Layer.effectDiscard(
+  Effect.gen(function* () {
+    const { host, context } = yield* resolveStartup();
+    const pending = context?.update?.status === "pending" ? context.update : undefined;
+    if (pending === undefined) return;
+    const migration = yield* DatabaseMigrationProgress.DatabaseMigrationProgress;
+    yield* Ref.get(migration.current).pipe(
+      Effect.flatMap((step) =>
+        step === null
+          ? Effect.void
+          : // A closed channel reaches the callback instead of throwing.
+            Effect.sync(() => host.send({ type: "migrating", updateId: pending.id }, () => {})),
+      ),
+      Effect.repeat(Schedule.spaced(MIGRATING_REPORT_INTERVAL)),
+      Effect.forkScoped,
+    );
+  }).pipe(Effect.ignore),
+);
 
 export const layer = Layer.effect(ServiceLauncherClient, make());

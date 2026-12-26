@@ -1,4 +1,4 @@
-import { AuthOrchestrationOperateScope, AuthOrchestrationReadScope } from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope, AuthOrchestrationReadScope } from "@t3tools/contracts/auth";
 import {
   BOTS_RPC_METHODS as M,
   BOTS_RPC_NAMESPACE,
@@ -53,6 +53,7 @@ export const BOTS_RPC_CONTRIBUTION = defineNamespacedRpcContribution({
     [M.save]: AuthOrchestrationOperateScope,
     [M.remove]: AuthOrchestrationOperateScope,
     [M.setArchived]: AuthOrchestrationOperateScope,
+    [M.setOrder]: AuthOrchestrationOperateScope,
     [M.remember]: AuthOrchestrationOperateScope,
     [M.forget]: AuthOrchestrationOperateScope,
     [M.proposals]: AuthOrchestrationReadScope,
@@ -70,6 +71,7 @@ export const BOTS_RPC_CONTRIBUTION = defineNamespacedRpcContribution({
         [M.remove]: (input) => Effect.flatMap(BotService, (bots) => bots.remove(input.agentId)),
         [M.setArchived]: (input) =>
           Effect.flatMap(BotService, (bots) => bots.setArchived(input.agentId, input.archived)),
+        [M.setOrder]: (input) => Effect.flatMap(BotService, (bots) => bots.setOrder(input)),
         [M.memory]: (input) => Effect.flatMap(BotService, (bots) => bots.memory(input.agentId)),
         [M.remember]: (input) =>
           Effect.flatMap(BotService, (bots) =>

@@ -1,0 +1,105 @@
+---
+/** Two sidebars of the same width: titles don't fit into it, faces do. */
+import Face from "../kit/Face.astro";
+import ThreadRow from "../kit/ThreadRow.astro";
+import type { BotId } from "../kit/bots";
+
+// All of one project, so nothing tells them apart once their titles are cut off.
+const threads = ["Fix the login page", "Fix the login email", "Fix the footer", "Fix the menu", "Fix the checkout"];
+const bots: BotId[] = ["inbox", "developer", "writer", "apartments", "release"];
+---
+
+<div class="bc-pic">
+  <figure>
+    <div class="window">
+      <div class="bar">{threads.map((title) => <span class="slot"><ThreadRow title={title} /></span>)}</div>
+      <div class="chat"><i /><i /><i /><i /><i /></div>
+    </div>
+    <figcaption>Threads</figcaption>
+  </figure>
+  <figure>
+    <div class="window">
+      <div class="bar">{bots.map((bot) => <span class="slot is-bot"><Face bot={bot} size={62} /></span>)}</div>
+      <div class="chat"><i /><i /><i /><i /><i /></div>
+    </div>
+    <figcaption>Bots</figcaption>
+  </figure>
+</div>
+
+<style>
+  /* The left edge of the app's window: the narrow sidebar, and a chat that fades out. */
+  .window {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    max-width: 400px;
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    border-right: 0;
+    border-radius: 16px 0 0 16px;
+    mask-image: linear-gradient(to right, #000 50%, transparent);
+  }
+
+  .bar {
+    padding: 12px 0;
+    border-right: 1px solid var(--line-strong);
+    background: var(--bg-soft);
+  }
+
+  .chat {
+    display: grid;
+    align-content: center;
+    gap: 13px;
+    padding-left: 26px;
+  }
+
+  .chat i {
+    width: 88%;
+    height: 8px;
+    border-radius: 4px;
+    background: var(--btn-soft-bg);
+  }
+
+  .chat i:first-child {
+    justify-self: end;
+    width: 58%;
+    height: 32px;
+    margin-bottom: 8px;
+    border-radius: 16px 0 0 16px;
+  }
+
+  .chat i:nth-child(3) {
+    width: 72%;
+  }
+
+  .chat i:last-child {
+    width: 40%;
+  }
+
+  .slot {
+    display: grid;
+    align-items: center;
+    height: 54px;
+    padding: 0 10px;
+    font-size: 14px;
+  }
+
+  .slot.is-bot {
+    justify-items: center;
+    padding: 0;
+  }
+
+  figcaption {
+    margin-top: 10px;
+    color: var(--fg-muted);
+  }
+
+  @media (max-width: 720px) {
+    .window {
+      mask-image: linear-gradient(to right, #000 96px, transparent);
+    }
+
+    .chat {
+      display: none;
+    }
+  }
+</style>

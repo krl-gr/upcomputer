@@ -135,6 +135,16 @@ const verboseAgent = {
   type: "boolean",
   description: "true: reply with the whole agent, instructions included, as agent_get returns it.",
 } as const;
+const runOn = {
+  type: ["string", "null"],
+  description:
+    "The computer the agent's runs work on: an environmentId from t3_environment_links, or null for this one, the default. The task stays here; the run reports at its end. Only when the user asks.",
+} as const;
+const machineNote = {
+  type: "string",
+  description:
+    "What every agent that runs on the computer in runOn must know about it: paths, where tools are, rules. Added to the first message of each run there. Replaces the whole note, shared by all agents that run there; an empty string removes it. agent_get returns the current one.",
+} as const;
 /** What the short reply of task_update and task_create holds, for their descriptions. */
 const SHORT_TASK_REPLY =
   "the task's id, title, status, audience, kind, tags, notBefore and updatedAt, and for description and output only their length (and output's first line)";
@@ -202,13 +212,13 @@ const instructionField = {
 
 /** One line in task_context pointing at the instructions tools. */
 export const PROMPT_GUIDANCE_EDITING =
-  "promptGuidance is the user's task instructions (Settings → Instructions): each global text, followed by the resolved project's addition under a `Project \"<title>\":` heading. Read them, and allChats, the instructions every chat gets, with instructions_get (projectId for a project's additions), see changes with instructions_history, and edit or undo them with instructions_update and instructions_revert only when the user explicitly asks. triggerRules are server behavior and cannot be edited.";
+  "promptGuidance is the user's task instructions (Settings → Instructions): each global text, followed by the resolved project's addition under a `Project \"<title>\":` heading. Read them, and allChats, the instructions every chat gets, with instructions_get (projectId for a project's additions, allChats included), see changes with instructions_history, and edit or undo them with instructions_update and instructions_revert only when the user explicitly asks. triggerRules are server behavior and cannot be edited.";
 
 /** Optional on every instructions tool: without it they act on the global texts. */
 const instructionsProjectId = {
   ...id,
   description:
-    "Act on this project's additions to the four task fields instead of the global texts. A project has no allChats.",
+    "Act on this project's additions to allChats and the four task fields instead of the global texts.",
 } as const;
 
 const INSTRUCTIONS_WRITE_ACCESS =
@@ -443,7 +453,7 @@ export const TASK_TOOL_SPECS: ReadonlyArray<TaskToolSpec> = [
     mutation: "read",
     name: "agent_get",
     description:
-      "Load one task-agent definition. An archived agent loads only with includeArchived: true; read one only when the user asks about it.",
+      "Load one task-agent definition, with machineNote when it runs on a linked computer. An archived agent loads only with includeArchived: true; read one only when the user asks about it.",
     inputSchema: object({ id, includeArchived: { type: "boolean" } }, ["id"]),
   },
   {
@@ -488,6 +498,8 @@ export const TASK_TOOL_SPECS: ReadonlyArray<TaskToolSpec> = [
         tools: tags,
         skills: tags,
         instructions: id,
+        runOn,
+        machineNote,
         verbose: verboseAgent,
       },
       ["name"],
@@ -525,6 +537,8 @@ export const TASK_TOOL_SPECS: ReadonlyArray<TaskToolSpec> = [
           description:
             "true archives the agent: it never starts runs and leaves agent lists, and keeps its enabled state, runs and tasks. false unarchives it in that state; an enabled agent then starts on its matching tasks. Only when the user asks.",
         },
+        runOn,
+        machineNote,
         verbose: verboseAgent,
       },
       ["id"],
@@ -560,6 +574,12 @@ export const TASK_TOOL_SPECS: ReadonlyArray<TaskToolSpec> = [
           description:
             "true archives the bot: it leaves Bots and @ and starts no new work, and its open tasks wait. Its chat still answers, and its memory and tasks stay. false unarchives it and its waiting tasks start. Only when the user asks.",
         },
+        position: {
+          type: "integer",
+          minimum: 1,
+          description:
+            "Moves the bot to this place under Bots, on every device: 1 is the top. A number past the last bot puts it at the end.",
+        },
       },
       ["id"],
     ),
@@ -568,7 +588,8 @@ export const TASK_TOOL_SPECS: ReadonlyArray<TaskToolSpec> = [
     type: "function",
     mutation: "read",
     name: "agent_run_get",
-    description: "Load one task-agent run.",
+    description:
+      "Load one task-agent run. For a run on a linked computer, events lists, oldest first, when that computer couldn't be reached and answered again, when the run waited for the person there, and how its stop went.",
     inputSchema: object({ id }, ["id"]),
   },
   {
@@ -678,14 +699,14 @@ export const TASK_TOOL_SPECS: ReadonlyArray<TaskToolSpec> = [
     mutation: "read",
     name: "instructions_get",
     description:
-      "Read the user's shared instructions (Settings → Instructions): allChats, which is part of the prompt of every chat and every task-agent run; taskCreation, agentCreation and automationCreation, which task_context returns as promptGuidance (the latter two on request); and taskExecution, which is part of every task-agent run's prompt. Returns each field's text and length, the current revision to pass to instructions_update, and the triggerRules, which are server behavior and not editable. With projectId: that project's additions to the four task fields, which are added after the global texts for tasks in that project (empty until written), their own revision, and the global texts for context.",
+      "Read the user's shared instructions (Settings → Instructions): allChats, which is part of the prompt of every chat and every task-agent run; taskCreation, agentCreation and automationCreation, which task_context returns as promptGuidance (the latter two on request); and taskExecution, which is part of every task-agent run's prompt. Returns each field's text and length, the current revision to pass to instructions_update, and the triggerRules, which are server behavior and not editable. With projectId: that project's additions to the same fields, which are added after the global texts for chats (allChats) and tasks (the task fields) in that project (empty until written), their own revision, and the global texts for context.",
     inputSchema: object({ projectId: instructionsProjectId }),
   },
   {
     type: "function",
     mutation: "write",
     name: "instructions_update",
-    description: `Call only when the user explicitly asks in this conversation to save, change or remove an instruction or rule, or says yes after you asked; never on your own initiative, and never to record a preference the user stated only for the current work: follow that now instead. Replace the whole text of one shared instructions field. Call instructions_get first and pass its revision as expectedRevision; if the instructions changed since, the write is refused: read again and redo the edit on the current text. Integrate the user's request into the right field: keep the existing text, add or change only what was asked, keep it concise, and do not rewrite unrelated parts. allChats is in every chat and every task-agent run, and taskExecution in every run: keep both short, put task-only rules in the task fields, and tell the user when one grows large. When the rule concerns one project ("in this project…", or it names a project), write it to that project with its projectId (from task_context; include ["projects"] for another project) and the revision from instructions_get with the same projectId: it is added after the global text for that project's tasks only. Otherwise edit the global fields without projectId. Rules for one specific agent belong in that agent's instructions (agent_update); rules about a repository's code belong in its AGENTS.md. reason says why, in a few words. After writing, tell the user in one or two lines what was added or changed and in which field; instructions_revert undoes it. ${INSTRUCTIONS_WRITE_ACCESS}`,
+    description: `Call only when the user explicitly asks in this conversation to save, change or remove an instruction or rule, or says yes after you asked; never on your own initiative, and never to record a preference the user stated only for the current work: follow that now instead. Replace the whole text of one shared instructions field. Call instructions_get first and pass its revision as expectedRevision; if the instructions changed since, the write is refused: read again and redo the edit on the current text. Integrate the user's request into the right field: keep the existing text, add or change only what was asked, keep it concise, and do not rewrite unrelated parts. allChats is in every chat and every task-agent run, and taskExecution in every run: keep both short, put task-only rules in the task fields, and tell the user when one grows large. When the rule concerns one project ("in this project…", or it names a project), write it to that project with its projectId (from task_context; include ["projects"] for another project) and the revision from instructions_get with the same projectId: it is added after the global text for that project's chats (allChats) or tasks (the task fields) only. Otherwise edit the global fields without projectId. Rules for one specific agent belong in that agent's instructions (agent_update); rules about a repository's code belong in its AGENTS.md. reason says why, in a few words. After writing, tell the user in one or two lines what was added or changed and in which field; instructions_revert undoes it. ${INSTRUCTIONS_WRITE_ACCESS}`,
     inputSchema: object(
       {
         projectId: instructionsProjectId,

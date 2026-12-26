@@ -1,7 +1,7 @@
 import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
-import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { CheckIcon } from "lucide-react";
 import { memo, useRef, useState } from "react";
 import { T, useGT } from "gt-react";
@@ -175,6 +175,7 @@ export const ThreadHeaderProjects = memo(function ThreadHeaderProjects(props: {
                   }
                   aria-label={gt`Projects: ${{ projects: label }}`}
                   data-thread-header-projects=""
+                  data-track="projects.pick"
                 />
               }
             >
@@ -232,6 +233,7 @@ export const ThreadHeaderProjects = memo(function ThreadHeaderProjects(props: {
               ) : null}
               <button
                 type="button"
+                data-track="sidebar.add_project"
                 className="flex h-7 w-full items-center rounded-sm px-2 text-left text-muted-foreground text-sm hover:bg-accent hover:text-accent-foreground"
                 onClick={() => {
                   close();

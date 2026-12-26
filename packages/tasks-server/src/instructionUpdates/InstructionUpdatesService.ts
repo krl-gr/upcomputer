@@ -4,7 +4,6 @@ import {
   InstructionUpdatesMode,
   InstructionUpdateState,
   isPendingInstructionUpdate,
-  TaskPromptSettings,
   type InstructionUpdateEntry,
   type InstructionUpdates,
   type InstructionUpdateStatus,
@@ -12,7 +11,7 @@ import {
   type TaskListSettings,
   type TaskWorkflowVersion,
 } from "@t3tools/tasks-contracts/v1";
-import { IsoDateTime } from "@t3tools/contracts";
+import { IsoDateTime } from "@t3tools/contracts/baseSchemas";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -92,7 +91,6 @@ const Row = Schema.Struct({
 });
 const decodeRows = Schema.decodeUnknownEffect(Schema.Array(Row));
 const decodeMode = Schema.decodeUnknownOption(InstructionUpdatesMode);
-const decodePrompts = Schema.decodeUnknownEffect(TaskPromptSettings);
 
 const make = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
@@ -140,28 +138,18 @@ const make = Effect.gen(function* () {
 
   const userTexts = Effect.gen(function* () {
     const state = yield* prompts.getState;
-    const projectRows = yield* sql<{ id: string }>`
-      SELECT
-        project_id AS id,
-        task_creation AS "taskCreation",
-        agent_creation AS "agentCreation",
-        automation_creation AS "automationCreation",
-        task_execution AS "taskExecution"
-      FROM task_project_prompt_settings
-    `.pipe(sqlError("projects"));
-    const projects = yield* Effect.forEach(projectRows, (row) =>
-      decodePrompts(row).pipe(
-        Effect.map((settings) => ({ id: row.id, settings })),
-        Effect.orElseSucceed(() => null),
-      ),
-    );
+    const projects = yield* prompts.listProjects;
     const workers = (yield* repository.listAllAgents()).filter(
       (agent) => agent.archivedAt === null,
     );
     return {
       prompts: state.settings,
       allChats: state.allChats,
-      projects: projects.filter((project) => project !== null),
+      projects: projects.map(({ projectId, settings, allChats }) => ({
+        id: projectId,
+        settings,
+        allChats,
+      })),
       workers: workers.map((agent) => ({
         id: agent.id,
         name: agent.name,

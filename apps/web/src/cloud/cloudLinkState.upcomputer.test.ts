@@ -1,19 +1,23 @@
-import {
-  EnvironmentId,
-  type EnvironmentCloudLinkStateResult,
-  LINK_KEY_STALE_NOTICE_ID,
-  type ServerConfig,
-} from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentCloudLinkStateResult } from "@t3tools/contracts/environmentHttp";
+import { LINK_KEY_STALE_NOTICE_ID, type ServerConfig } from "@t3tools/contracts/server";
 import * as Effect from "effect/Effect";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 const testState = vi.hoisted(() => ({
   snapshot: null as EnvironmentCloudLinkStateResult | null,
 }));
 
+// Runs the real atom's reads, so its refetch triggers count, and answers in the host's place.
 vi.mock(import("../connection/runtime"), () => ({
-  connectionAtomRuntime: { atom: Atom.make } as never,
+  connectionAtomRuntime: {
+    atom: (read: (get: Atom.AtomContext) => unknown) =>
+      Atom.make((get) => {
+        read(get);
+        return Effect.sync(() => testState.snapshot);
+      }),
+  } as never,
 }));
 vi.mock(import("../state/environments"), () => ({
   usePrimaryEnvironmentId: () => null,
@@ -28,9 +32,6 @@ vi.mock(import("../state/server"), () => ({
       Atom.make<ServerConfig | null>(null),
     ),
   } as never,
-}));
-vi.mock(import("./linkEnvironment"), () => ({
-  readCloudLinkState: (() => Effect.sync(() => testState.snapshot)) as never,
 }));
 
 import { appAtomRegistry } from "../rpc/atomRegistry";

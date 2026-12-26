@@ -1,13 +1,12 @@
 import {
   IsoDateTime,
   MessageId,
-  ModelSelection,
   ProjectId,
-  ProviderInteractionMode,
-  RuntimeMode,
   ThreadId,
   TrimmedNonEmptyString,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import { ModelSelection } from "@t3tools/contracts/modelSelection";
+import { ProviderInteractionMode, RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import * as Schema from "effect/Schema";
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
@@ -133,6 +132,51 @@ export const defaultBotAppearance = (id: string): BotAppearance => ({
 });
 
 /**
+ * What the app may pick for a bot by itself. Black is lost in the dark sidebar and the bean draws
+ * one eye on its edge, so only a person picks those.
+ */
+export const AUTOMATIC_BOT_SHAPES = BotAppearance.fields.shape.literals.filter(
+  (shape) => shape !== "bean",
+);
+export const AUTOMATIC_BOT_COLORS = botColorIds.filter((color) => color !== "black");
+
+/** The values used least often: the unused ones while there are any. */
+function leastUsed<T>(values: ReadonlyArray<T>, used: ReadonlyArray<T>): ReadonlyArray<T> {
+  const counts = values.map((value) => used.filter((other) => other === value).length);
+  const least = Math.min(...counts);
+  return values.filter((_, index) => counts[index] === least);
+}
+
+/**
+ * The look a new bot starts with: a shape and a color the other `bots` have not taken, or the
+ * least taken ones once all are, paired as no other bot is where that is possible. Accessories
+ * are the person's own choice, so it has none. `roll` is from 0 up to 1.
+ */
+export function newBotAppearance(
+  bots: ReadonlyArray<{
+    readonly id: string;
+    readonly appearance: Pick<BotAppearance, "shape" | "color"> | null | undefined;
+  }>,
+  roll: number,
+): BotAppearance {
+  const used = bots.map((bot) => bot.appearance ?? defaultBotAppearance(bot.id));
+  const shapes = leastUsed(
+    AUTOMATIC_BOT_SHAPES,
+    used.map((look) => look.shape),
+  );
+  const colors = leastUsed(
+    AUTOMATIC_BOT_COLORS,
+    used.map((look) => look.color),
+  );
+  const pairs = shapes.flatMap((shape) => colors.map((color) => ({ shape, color })));
+  const free = pairs.filter(
+    (pair) => !used.some((look) => look.shape === pair.shape && look.color === pair.color),
+  );
+  const choices = free.length > 0 ? free : pairs;
+  return { ...choices[Math.floor(roll * choices.length)]!, accessory: "none" };
+}
+
+/**
  * Who keeps the bot's memory. "agent": an agent with a memory of its own keeps it, and
  * Up.computer neither captures, sends nor offers memory tools; saved facts stay for a switch back.
  */
@@ -171,6 +215,12 @@ export const Bot = Schema.Struct({
    * wait while the bot is archived. Absent from older servers.
    */
   openTaskCount: Schema.optional(Schema.Number),
+  /**
+   * The bot's place in the order its computer keeps, lowest first; the list comes sorted by it.
+   * Null for a bot added since the last reorder, and for every bot until the first one. Absent
+   * from older servers, which keep no order.
+   */
+  order: Schema.optional(Schema.NullOr(Schema.Number)),
 });
 export type Bot = typeof Bot.Type;
 
@@ -215,8 +265,18 @@ export const BotUpdateInput = Schema.Struct({
   instructions: Schema.optional(TrimmedNonEmptyString),
   ...BotToolFields,
   archived: Schema.optional(Schema.Boolean),
+  /** Its place among the bots listed under Bots, from 1; past the last one is the end. */
+  position: Schema.optional(Schema.Int.check(Schema.isGreaterThanOrEqualTo(1))),
 });
 export type BotUpdateInput = typeof BotUpdateInput.Type;
+
+export const BotOrderInput = Schema.Struct({
+  /** The computer's bots, first to last. Bots left out follow in the order they were added. */
+  agentIds: Schema.Array(TaskAgentId),
+  /** Changes nothing once the computer has an order: a client offering the one it kept itself. */
+  onlyIfUnset: Schema.optional(Schema.Boolean),
+});
+export type BotOrderInput = typeof BotOrderInput.Type;
 
 export const BotMemory = Schema.Struct({
   id: TrimmedNonEmptyString,
@@ -315,6 +375,7 @@ export const BOTS_RPC_METHODS = {
   extract: `${BOTS_RPC_NAMESPACE}.extract`,
   mention: `${BOTS_RPC_NAMESPACE}.mention`,
   setArchived: `${BOTS_RPC_NAMESPACE}.setArchived`,
+  setOrder: `${BOTS_RPC_NAMESPACE}.setOrder`,
 } as const;
 const agentInput = Schema.Struct({ agentId: TaskAgentId });
 const entryInput = Schema.Struct({ ...agentInput.fields, id: TrimmedNonEmptyString });
@@ -335,6 +396,7 @@ export const BotsRpcGroup = RpcGroup.make(
     success: Bot,
     error: TaskError,
   }),
+  Rpc.make(BOTS_RPC_METHODS.setOrder, { payload: BotOrderInput, error: TaskError }),
   Rpc.make(BOTS_RPC_METHODS.memory, {
     payload: agentInput,
     success: Schema.Array(BotMemory),

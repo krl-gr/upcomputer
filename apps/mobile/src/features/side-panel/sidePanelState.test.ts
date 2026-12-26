@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   EMPTY_SIDE_PANEL,
   closeSidePanelTab,
+  goBackInSidePanel,
   isSidePanelBackOnChat,
   moveSidePanelTab,
   openSidePanelArtifactTab,
@@ -16,6 +17,7 @@ import {
   showSidePanelTab,
   taskTabId,
   updateSidePanel,
+  type SidePanelState,
 } from "./sidePanelState";
 
 describe("side panel tabs", () => {
@@ -87,6 +89,39 @@ describe("side panel tabs", () => {
     // A tab the person went to from another tab goes back to that tab.
     expect(isSidePanelBackOnChat(closeSidePanelTab(onA, a))).toBe(false);
     expect(closeSidePanelTab(onA, a).active).toBe("tasks");
+  });
+
+  it("goes back through the tabs to the chat, closing none", () => {
+    const task = (taskId: string) => ({ environmentId: "env", taskId });
+    const [a, b] = [taskTabId(task("a")), taskTabId(task("b"))];
+    const back = (from: SidePanelState) => {
+      const places: Array<string | null> = [];
+      let state = from;
+      while (!isSidePanelBackOnChat(state)) {
+        state = goBackInSidePanel(state);
+        places.push(isSidePanelBackOnChat(state) ? "chat" : state.active);
+        expect(state.tabs).toBe(from.tabs);
+      }
+      return places;
+    };
+    const onTasks = showSidePanelOverChat(openSidePanelSurface(EMPTY_SIDE_PANEL, "tasks"));
+    const onA = openSidePanelTaskTab(onTasks, task("a"), "tasks");
+    const onB = openSidePanelTaskTab(onA, task("b"));
+    expect(back(onB)).toEqual([a, "tasks", "chat"]);
+    // A, B, A: each place once, so A and B do not lead back to each other.
+    expect(back(openSidePanelTaskTab(onB, task("a")))).toEqual([b, "tasks", "chat"]);
+    // Going back, then on to another tab, leaves out the tab gone back from.
+    const files = openSidePanelSurface(goBackInSidePanel(onB), "files");
+    expect(back(files)).toEqual([a, "tasks", "chat"]);
+    // A tab closed in between is skipped.
+    expect(back(closeSidePanelTab(onB, a))).toEqual(["tasks", "chat"]);
+    // A tab opened from the chat goes back to it, whatever was open before.
+    const fromChat = showSidePanelOverChat(openSidePanelTaskTab(onA, task("b")));
+    expect(back(fromChat)).toEqual(["chat"]);
+    // The row under the composer moves between tabs the same way.
+    expect(back(showSidePanelTab(fromChat, "tasks"))).toEqual([b, "chat"]);
+    // Back on the chat, the panel keeps the tab it showed last.
+    expect(goBackInSidePanel(fromChat).active).toBe(b);
   });
 
   it("keeps a Terminal tab's shell and each chat's tabs apart", () => {

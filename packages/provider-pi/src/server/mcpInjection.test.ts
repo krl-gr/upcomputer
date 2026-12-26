@@ -1,5 +1,6 @@
 import { assert, describe, expect, it } from "@effect/vitest";
-import { EnvironmentId, ProviderInstanceId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 
 import {
   T3_MCP_BEARER_ENV,
@@ -129,11 +130,12 @@ describe("pi T3 MCP injection", () => {
       },
       mcpSession: undefined,
       extensionPath: "/tmp/cache/pi-t3-mcp-extension.ts",
+      userInstructionsPath: "/tmp/cache/pi-t3-user-instructions-session.md",
       turnInstructionsPath: "/tmp/cache/pi-t3-turn-instructions-session.md",
     });
     assert.equal(
       launch.env[T3_PI_USER_INSTRUCTIONS_PATH_ENV],
-      "/tmp/cache/pi-t3-user-instructions.md",
+      "/tmp/cache/pi-t3-user-instructions-session.md",
     );
     assert.equal(
       launch.env[T3_PI_TURN_INSTRUCTIONS_PATH_ENV],

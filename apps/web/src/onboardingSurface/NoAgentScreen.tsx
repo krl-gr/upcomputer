@@ -1,4 +1,5 @@
-import { ProviderDriverKind } from "@t3tools/contracts";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import type { NoAgentScreenFailure } from "@t3tools/contracts/server";
 import { useGT, useMessages } from "gt-react";
 import { CheckIcon, ChevronRightIcon, CopyIcon, PlugIcon } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
@@ -41,6 +42,7 @@ export function NoAgentScreen({
   onSetUpAnotherWay,
   onSetUpMyself,
   onCopyPrompt,
+  notice,
 }: {
   readonly view: NoAgentScreenView;
   readonly place: NoAgentScreenPlace;
@@ -53,6 +55,8 @@ export function NoAgentScreen({
   readonly onSetUpAnotherWay: () => void;
   readonly onSetUpMyself: () => void;
   readonly onCopyPrompt: () => void;
+  /** Sits quietly at the bottom of the window in every state. */
+  readonly notice?: ReactNode;
 }) {
   const m = useMessages();
   const offer = view.kind === "offer";
@@ -109,6 +113,7 @@ export function NoAgentScreen({
           )}
         </section>
       </div>
+      {notice}
     </main>
   );
 }
@@ -320,7 +325,7 @@ function Failed({
   onTryAgain,
   onSetUpAnotherWay,
 }: {
-  readonly reason: "install" | "timeout" | "models";
+  readonly reason: NoAgentScreenFailure;
   readonly onTryAgain: () => void;
   readonly onSetUpAnotherWay: () => void;
 }) {

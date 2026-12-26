@@ -1,6 +1,6 @@
 import type { ArtifactPage } from "@t3tools/tasks-client/artifacts/artifactStore";
 import { inlineArtifactAssets } from "@t3tools/tasks-contracts/artifactDocument";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 import { AssistantMessageMarkdown } from "../../../../../apps/web/src/components/chat/AssistantMessageMarkdown.tsx";
 import { HostImageUrlContext } from "../../../../../apps/web/src/components/chat/hostImageUrl.ts";

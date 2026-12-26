@@ -1,13 +1,11 @@
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
+import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import type { DraftId } from "~/composerDraftStore";
 import { useComposerDraftStore } from "~/composerDraftStore";
-import {
-  resolveEnvironmentMachineKind,
-  type EnvironmentId,
-  type EnvironmentMachineKind,
-  type ResolvedKeybindingsConfig,
-  type ScopedProjectRef,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentMachineKind, ScopedProjectRef } from "@t3tools/contracts/environment";
+import type { ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
+import { resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
 import { scopedProjectKey, scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { T, useGT, Var } from "gt-react";
@@ -21,6 +19,7 @@ import { primaryServerKeybindingsAtom } from "~/state/server";
 import { useNewThreadHandler } from "~/hooks/useHandleNewThread";
 import { useOrderWhileOpen } from "~/hooks/useOrderWhileOpen";
 import { moveDraftToProject } from "~/lib/moveDraftToProject";
+import { readNewThreadProject } from "~/lib/newThreadProject";
 import { useProjectPin } from "~/hooks/useProjectGroupUpdate";
 import { useScratchProject } from "~/hooks/useScratchProject";
 import { textDirection } from "~/textDirection";
@@ -238,6 +237,7 @@ export function DraftHeroHeadline({
   ) : (
     <button
       type="button"
+      data-track="sidebar.add_project"
       onClick={openAddProject}
       className="pointer-events-auto inline min-w-0 max-w-full cursor-pointer border-muted-foreground/35 border-b border-dotted text-muted-foreground/60 transition-colors hover:border-muted-foreground/60 hover:text-muted-foreground/80 focus-visible:rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
     >
@@ -254,6 +254,7 @@ export function DraftHeroHeadline({
             <InlineButton
               tone="muted"
               className="pointer-events-auto"
+              data-track="projects.start_without"
               onClick={() =>
                 void startScratch().then((started) => {
                   if (started) {
@@ -287,6 +288,7 @@ export function DraftHeroHeadline({
       <ComboboxTrigger
         render={<InlineButton tone="muted" className="pointer-events-auto" />}
         data-draft-project-line=""
+        data-track="projects.pick"
       >
         <T>or pick a project</T>
       </ComboboxTrigger>,
@@ -297,6 +299,7 @@ export function DraftHeroHeadline({
       className="pointer-events-auto"
       onClick={addProject}
       data-draft-project-line=""
+      data-track="sidebar.add_project"
     >
       <T>or add a project</T>
     </InlineButton>
@@ -382,7 +385,7 @@ function DraftHeroProjectPicker({
   readonly showNoProjectItem: boolean;
   /** UpComputer: replaces the project-name trigger, for our line under the heading. */
   readonly trigger?: ReactNode;
-  readonly onSelectProject: (project: SidebarProjectPickerEntry["targetProject"]) => void;
+  readonly onSelectProject: (project: EnvironmentProject) => void;
   readonly onOpenAddProject: () => void;
   readonly onStartWithoutProject: () => void;
 }) {
@@ -473,7 +476,7 @@ function DraftHeroProjectPicker({
     if (!entry || key === activeProjectKey) {
       return;
     }
-    onSelectProject(entry.targetProject);
+    onSelectProject(readNewThreadProject(entry.targetProject));
   };
 
   const listExtraData = {
@@ -519,6 +522,7 @@ function DraftHeroProjectPicker({
                 // A combobox is named only by attributes, never by the project name inside it.
                 aria-label={triggerLabel}
                 data-draft-project-trigger=""
+                data-track="projects.pick"
                 className="pointer-events-auto min-w-0 max-w-full align-baseline"
               />
             }

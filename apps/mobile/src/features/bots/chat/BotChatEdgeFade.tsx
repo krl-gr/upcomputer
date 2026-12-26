@@ -10,8 +10,8 @@ import { BotChatPanelContext } from "./botChatPanelContext";
 export const BOT_CHAT_EDGE_FADE = 36;
 
 /**
- * How much of the floating controls' height the fade under them covers, from the screen's edge.
- * Content is fully clear again past it.
+ * How much of the height of the composer and the bar the fade under them covers, from the screen's
+ * edge. Content is fully clear again past it.
  */
 export const BOT_CHAT_FADE_SHARE = 0.7;
 
@@ -28,8 +28,8 @@ function useScreenFade(stops: ReadonlyArray<Stop>): ViewStyle {
 }
 
 /**
- * From the screen's edge inward. Never solid: content stays faintly visible even right behind
- * the controls, and the edge under the status bar is no darker than the rest.
+ * From the screen's bottom edge inward. Never solid: content stays faintly visible even right
+ * behind the controls.
  */
 const EDGE_STOPS: ReadonlyArray<Stop> = [
   [0, 0.88],
@@ -72,17 +72,35 @@ export function BotChatBottomFade(props: { readonly style: AnimatedStyle<ViewSty
   );
 }
 
+/** The top fade ends a little below the controls, so it thins out under the title, not on it. */
+const TOP_FADE_SHARE = 1.1;
+
 /**
- * The same edge under controls that float over the content's top, such as the chat's bot pill
- * or the panel's tabs, which cover `cover` points of the screen's top.
+ * Strong behind the whole title, so a row that stops there doesn't clash with it, then soft.
+ * Never solid: that row stays faintly visible.
+ */
+const TOP_STOPS: ReadonlyArray<Stop> = [
+  [0, 0.9],
+  [0.6, 0.9],
+  [0.7, 0.88],
+  [0.77, 0.79],
+  [0.84, 0.57],
+  [0.9, 0.31],
+  [0.95, 0.11],
+  [1, 0],
+];
+
+/**
+ * The soft edge content scrolls into under a title or controls that float over its top, such as
+ * the chat's bot pill or the panel's title row, which cover `cover` points of the screen's top.
  */
 export function BotChatTopFade(props: { readonly cover: number }) {
-  const fade = useScreenFade(EDGE_STOPS);
+  const fade = useScreenFade(TOP_STOPS);
   return (
     <View
       pointerEvents="none"
       className="absolute top-0 right-0 left-0"
-      style={[{ height: props.cover * BOT_CHAT_FADE_SHARE }, fade]}
+      style={[{ height: props.cover * TOP_FADE_SHARE }, fade]}
     />
   );
 }

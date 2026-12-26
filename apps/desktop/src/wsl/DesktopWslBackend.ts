@@ -11,6 +11,7 @@ import * as NetService from "@t3tools/shared/Net";
 import * as DesktopObservability from "../app/DesktopObservability.ts";
 import * as DesktopBackendConfiguration from "../backend/DesktopBackendConfiguration.ts";
 import * as DesktopBackendPool from "../backend/DesktopBackendPool.ts";
+import * as DesktopHomeOwner from "../backend/DesktopHomeOwner.ts";
 import * as DesktopServerExposure from "../backend/DesktopServerExposure.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopWslEnvironment from "./DesktopWslEnvironment.ts";
@@ -126,10 +127,8 @@ export const layer = Layer.effect(
             Ref.set(preflightErrorRef, Option.some(failure.reason)).pipe(Effect.as(false)),
           onStartupFailure: (failure) =>
             failure.kind === "incompatible-database" ? recordRefusal(failure.reason) : Effect.void,
-          onStateDirOwned: () =>
-            recordRefusal(
-              "Another Up.computer server is using this distro's Up.computer home, or an older background service is set up for it. Stop that server or pair with it, or try `t3 update` in the distro. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI in the distro. Use `npx t3@latest` if `t3` is missing or outdated, and pass `--base-dir` with the service's Up.computer home to each command.",
-            ),
+          onStateDirOwned: (run) =>
+            recordRefusal(DesktopHomeOwner.wslHomeOwnedMessage(run.wslT3Home ?? null)),
           onReady: () =>
             Ref.set(refusedInstanceRef, Option.none()).pipe(
               Effect.andThen(Ref.set(preflightErrorRef, Option.none())),
@@ -154,12 +153,15 @@ export const layer = Layer.effect(
     const reconcileBody = Effect.gen(function* () {
       const settings = yield* appSettings.get;
       if (!settings.localEnvironmentEnabled) return;
-      const available = yield* wslEnvironment.isAvailable;
       const existing = yield* findExistingWslInstance;
       const existingId = Option.map(existing, (instance) => instance.id);
 
       // In wsl-only mode WSL is already primary; do not start a second backend on the same distro.
-      const shouldRun = settings.wslBackendEnabled && available && !settings.wslOnly;
+      // Rechecked, not the startup value: WSL installed since launch must start, removed must not.
+      const shouldRun =
+        settings.wslBackendEnabled &&
+        !settings.wslOnly &&
+        (yield* wslEnvironment.recheckAvailability);
       const targetId = shouldRun
         ? Option.some(resolveTargetInstanceId(settings.wslDistro))
         : Option.none<DesktopBackendPool.BackendInstanceId>();

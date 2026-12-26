@@ -1,17 +1,17 @@
-import {
-  OrchestratorMcpFailure,
-  type ProviderInteractionMode,
-  type RuntimeMode,
-} from "@t3tools/contracts";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
+import type { ProviderInteractionMode, RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import * as Effect from "effect/Effect";
 import type * as JsonSchema from "effect/JsonSchema";
 import * as Schema from "effect/Schema";
-import { McpSchema, Tool, Toolkit } from "effect/ai";
+import * as McpSchema from "effect/ai/McpSchema";
+import * as Tool from "effect/ai/Tool";
+import * as Toolkit from "effect/ai/Toolkit";
 
 import {
   hiddenFromOutsideClients,
   McpInvocationContext,
   McpToolAccess,
+  noteToolFailure,
   resultToolkitRegistration,
   ThreadManagementService,
 } from "../../../../apps/server/src/extensionApi.ts";
@@ -20,6 +20,7 @@ import {
   ComputerUseService,
   type ComputerUseToolResult,
 } from "../computerUse/ComputerUseService.ts";
+import { SCREEN_LOCKED_MESSAGE } from "../computerUse/MacScreenLock.ts";
 import {
   COMPUTER_USE_TOOLS,
   type ComputerUseToolDefinition,
@@ -79,6 +80,7 @@ export const callComputerUseTool = Effect.fn("ComputerUseMcpTools.call")(functio
   const interactionMode = session.interactionMode;
   const denial = computerUseSessionDenial(session);
   if (denial !== undefined || interactionMode === undefined) {
+    yield* noteToolFailure("mode_not_allowed");
     return denied(denial ?? "Computer use is unavailable.");
   }
   return yield* Effect.tryPromise({
@@ -88,8 +90,11 @@ export const callComputerUseTool = Effect.fn("ComputerUseMcpTools.call")(functio
         args,
         interactionMode,
       });
-      if (approval.required) return denied(APPROVAL_REQUIRED_REASON);
-      return computerUse.callTool({ toolName: tool.name, args, interactionMode });
+      if (approval.required) {
+        return { code: "approval_required", result: denied(APPROVAL_REQUIRED_REASON) };
+      }
+      const result = await computerUse.callTool({ toolName: tool.name, args, interactionMode });
+      return { code: "refused", result };
     },
     catch: (cause) => new ComputerUseToolCallError({ toolName: tool.name, cause }),
   }).pipe(
@@ -97,8 +102,16 @@ export const callComputerUseTool = Effect.fn("ComputerUseMcpTools.call")(functio
       Effect.logWarning("Computer-use MCP call failed", {
         toolName: tool.name,
         cause: error.cause,
-      }).pipe(Effect.as(denied(`${tool.name} failed.`))),
+      }).pipe(Effect.as({ code: "failed", result: denied(`${tool.name} failed.`) })),
     ),
+    Effect.tap(({ code, result }) => {
+      if (!result.isError) return Effect.void;
+      const locked = result.content.some(
+        (part) => part.type === "text" && part.text.includes(SCREEN_LOCKED_MESSAGE),
+      );
+      return noteToolFailure(locked ? "screen_locked" : code);
+    }),
+    Effect.map(({ result }) => result),
   );
 });
 

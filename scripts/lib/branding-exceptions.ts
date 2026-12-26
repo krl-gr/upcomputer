@@ -25,7 +25,7 @@ const SCHEMA_URL =
   "The t3.json JSON Schema id that editors fetch; upstream hosts it, up.computer serves only the older upcomputer.json.";
 const MOBILE_TOOLING = "Maintainer mobile tooling that drives upstream's dev builds; not shipped.";
 const CLI_INSTALLER =
-  "Upstream's CLI installer and npm launcher; Up.computer publishes neither yet (cliRelease fails closed).";
+  "Upstream's Windows CLI installer and npm launcher; Up.computer publishes neither.";
 const AUDIO_CPP =
   "Voice runtime and voice downloads from upstream's audio.cpp releases, accepted in audit M1: no user data.";
 const RELAY_STACK =
@@ -35,7 +35,11 @@ const AGENT_TOOLS =
 const POWERSHELL_TYPE = "The namespace of a type that a PowerShell script compiles for itself.";
 const TRIAGE_COMMAND = "Triage on the phone, which the `triage` product flag hides.";
 const CLI_INSTALL =
-  "The unlisted `install` command, which links upstream's npm `t3`; the desktop app installs `up`.";
+  "The `install` command on Windows, where Up.computer has no server download and upstream's `t3.cmd` stays.";
+const NPM_PACKAGE =
+  "The npm package spec, for a server that a package runner started from upstream's `t3` package.";
+const GITHUB_APP =
+  "T3's GitHub app sign-in, off without the github_app_client_id flag; it needs our own app, link and icon before anyone turns it on.";
 
 export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
   {
@@ -45,6 +49,17 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
   },
 
   // Protocol identity and internal ids.
+  {
+    path: "docs/user/updating.md",
+    line: /com\.t3tools\.t3code\.service/,
+    reason: "The launchd label the background service is installed under (bootService.ts).",
+  },
+  {
+    path: "packages/client-runtime/src/appStore.ts",
+    line: /PLAY_STORE_PAGE/,
+    reason:
+      "T3 Code's store listing, which the `appStores` product flag keeps the phone from opening.",
+  },
   {
     path: "packages/contracts/src/relay.ts",
     reason: "The relay contract follows upstream's relay, which Up.computer runs as is.",
@@ -83,11 +98,6 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     path: "apps/server/src/cli/up.connect.test.ts",
     line: /^it\.layer\(.*\("t3 up", |^ {2}"t3 up with /,
     reason: "Suite titles of upstream's `t3 up` tests; renaming them reflows the whole suite.",
-  },
-  {
-    path: "apps/desktop/src/wsl/DesktopWslBackend.ts",
-    line: /npx t3@latest/,
-    reason: "A WSL distro has no `up` launcher; the hint names upstream's npm `t3` there.",
   },
   {
     path: "packages/ssh/src/tunnel.ts",
@@ -301,13 +311,51 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     line: /`t3`|npx t3\.|Could not install t3:/,
     reason: CLI_INSTALL,
   },
+
   {
-    path: "apps/server/src/binCli.ts",
-    line: /"Install this version as the `t3` command\."/,
-    reason: CLI_INSTALL,
+    path: "apps/server/src/cli/invocation.ts",
+    line: /return channel === undefined \? "t3" : `t3@\$\{channel\}`;/,
+    reason: NPM_PACKAGE,
+  },
+  {
+    path: "apps/server/src/cloud/npmRelease.ts",
+    line: /"view", "--global", "--json", `t3@\$\{spec\}`/,
+    reason: NPM_PACKAGE,
+  },
+  {
+    path: "apps/server/src/cloud/npmRelease.test.ts",
+    line: /"view", "--global", "--json", `t3@\$\{fixture\.spec\}`/,
+    reason: NPM_PACKAGE,
+  },
+  {
+    path: "apps/server/src/serviceLauncher.ts",
+    line: /"T3CODE_HOME is required by the Up\.computer service launcher\."/,
+    reason: "The service definition sets this variable by its internal name; users do not.",
+  },
+  {
+    path: "apps/web/src/i18n/translations/",
+    line: /"(?:up t3 cli terminal|report bug problem t3 team|managed tunnel cloud other devices) /,
+    reason: "Settings search words, never shown; people who know T3 find the row by them.",
+  },
+  {
+    path: "apps/mobile/src/features/showcase/showcaseEnvironmentRows.ts",
+    line: /\.t3\.sh\b/,
+    reason: "Demo rows that only screenshot builds show.",
   },
 
   // Hidden by a product flag.
+  {
+    path: "packages/source-control-github/src/shared/definition.ts",
+    line: /github\.com\/apps\/t3-code-for-github\//,
+    reason: GITHUB_APP,
+    todo: true,
+  },
+  {
+    path: "apps/web/src/components/T3AppIcon.tsx",
+    line: /t3-black-web-apple-touch-180\.png/,
+    reason: GITHUB_APP,
+    todo: true,
+  },
   {
     path: "apps/mobile/src/features/triage/useStartTriage.ts",
     line: /CLI_COMMAND = "npx t3 triage"/,
@@ -463,10 +511,6 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     reason: "A maintainer's push smoke test.",
   },
   {
-    path: "apps/server/scripts/acp-mock-agent.ts",
-    reason: "The ACP mock agent's canned output, which is test data.",
-  },
-  {
     path: "apps/server/scripts/migrate-dev-db.ts",
     line: /~\/\.t3/,
     reason:
@@ -501,7 +545,6 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
   },
   { path: "scripts/build-npm-launcher.ts", line: /T3 Code CLI\./, reason: CLI_INSTALLER },
   { path: "scripts/npm-launcher/", reason: CLI_INSTALLER },
-  { path: "scripts/install.sh", reason: CLI_INSTALLER },
   { path: "scripts/install.ps1", reason: CLI_INSTALLER },
   {
     path: "scripts/generate-release-notes.ts",

@@ -1,0 +1,42 @@
+---
+/** The end of each of the three pages about bots: the visitor asks what to read next, and gets the other two. */
+import Answer from "./Answer.astro";
+
+const pages = [
+  { id: "bots", href: "/bots/", title: "How bots differ from threads", about: "When a regular chat is enough, and when a bot is better." },
+  { id: "workers", href: "/bots/workers/", title: "How workers take on bigger jobs", about: "They work in the background while you keep talking to the bot." },
+  { id: "memory", href: "/bots/memory/", title: "How a bot’s memory works", about: "What it saves, what happens in a long chat, and how to change a fact." },
+] as const;
+
+interface Props {
+  /** The page it stands on, which it leaves out. */
+  here: (typeof pages)[number]["id"];
+}
+
+const { here } = Astro.props;
+---
+
+<h2 class="bc-q">What should I read next?</h2>
+<Answer>
+  <ul>
+    {pages.filter(({ id }) => id !== here).map(({ href, title, about }) => (
+      <li><a class="page-link" href={href}>{title}</a><span>{about}</span></li>
+    ))}
+  </ul>
+</Answer>
+
+<style>
+  ul {
+    display: grid;
+    gap: 14px;
+  }
+
+  span {
+    display: block;
+    margin-top: 2px;
+    color: var(--fg-muted);
+    font-size: 15px;
+    line-height: 1.5;
+    letter-spacing: 0;
+  }
+</style>

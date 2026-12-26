@@ -69,9 +69,8 @@ export function UpIconView(props: UpIconProps) {
         strokeLinecap="round"
         strokeLinejoin="round"
         fill="none"
-        transform={
-          icon.rotate === undefined ? undefined : `rotate(${icon.rotate} ${GRID / 2} ${GRID / 2})`
-        }
+        // Always set: a name change that drops the rotation would keep the old one on screen.
+        transform={`rotate(${icon.rotate ?? 0} ${GRID / 2} ${GRID / 2})`}
       >
         {icon.elements.map((element) => (
           <UpIconElementView

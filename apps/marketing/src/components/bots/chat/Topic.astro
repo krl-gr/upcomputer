@@ -1,0 +1,32 @@
+---
+/** A page the bots page links to: the visitor's first question is its headline, and the bot answers. */
+import "./chat.css";
+
+interface Props {
+  question: string;
+}
+
+const { question } = Astro.props;
+---
+
+<section class="home-container bc-talk topic">
+  <h1 class="bc-q">{question}</h1>
+  <slot />
+</section>
+
+<style>
+  .topic {
+    padding-top: clamp(40px, 7vw, 88px);
+  }
+
+  h1.bc-q {
+    margin-bottom: 8px;
+    padding: 0.42em 0.68em 0.48em;
+    border-radius: 0.72em 0.72em 0.2em;
+    font-size: clamp(30px, 4.6vw, 44px);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    word-spacing: 0.05em;
+  }
+</style>

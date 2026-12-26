@@ -1,9 +1,9 @@
 import { StackActions, useNavigation } from "@react-navigation/native";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ArtifactTarget } from "@t3tools/tasks-client/artifacts/artifactKeys";
 import { parseArtifactHref } from "@t3tools/tasks-contracts/v1";
 import { use } from "react";
-import { Keyboard } from "react-native";
+import { KeyboardController } from "react-native-keyboard-controller";
 
 import { setBotChatPanelOpen } from "../bots/chat/botChatChrome";
 import { BotChatScreenContext } from "../bots/chat/botChatPanelContext";
@@ -29,7 +29,7 @@ export function useOpenArtifact(chatKey: string | null) {
       ...(title === undefined ? {} : { title }),
     };
     showVersion(target, target.version);
-    Keyboard.dismiss();
+    void KeyboardController.dismiss();
     if (inBotChat && chatKey !== null) {
       updateSidePanel(chatKey, (state) => openSidePanelArtifactTab(state, params));
       setBotChatPanelOpen(chatKey, true);

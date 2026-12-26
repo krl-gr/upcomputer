@@ -1,6 +1,7 @@
 import { mSource, msg, plural, part as gtPart, select } from "gt-i18n";
 import type { M } from "gt-i18n";
-import type { AgentFeedbackPreview, OrchestrationV2TurnItem } from "@t3tools/contracts";
+import type { AgentFeedbackPreview } from "@t3tools/contracts/agentFeedback";
+import type { OrchestrationV2TurnItem } from "@t3tools/contracts/orchestrationV2";
 
 export type FeedbackRequestItem = Extract<
   OrchestrationV2TurnItem,
@@ -23,8 +24,9 @@ export function feedbackRequestDisplay(
       return visibility === "local"
         ? { kind: "pending" }
         : { kind: "pending-elsewhere", label: resolve(msg("Waiting in the original thread")) };
+    // UpComputer: the server settles the card once the report is queued, and never learns more.
     case "sent":
-      return { kind: "answered", outcome: "sent", label: resolve(msg("Sent")) };
+      return { kind: "answered", outcome: "sent", label: resolve(msg("Queued to send")) };
     case "declined":
       return { kind: "answered", outcome: "not-sent", label: resolve(msg("Not sent")) };
     case "cancelled":

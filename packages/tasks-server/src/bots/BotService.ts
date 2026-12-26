@@ -1,20 +1,16 @@
 import * as NodeCrypto from "node:crypto";
-import {
-  CommandId,
-  DEFAULT_RUNTIME_MODE,
-  MessageId,
-  type OrchestrationV2AppThreadJson,
-  ProjectId,
-  ThreadId,
-} from "@t3tools/contracts";
+import { CommandId, MessageId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2AppThreadJson } from "@t3tools/contracts/orchestrationV2";
+import { DEFAULT_RUNTIME_MODE } from "@t3tools/contracts/providerPolicy";
 import {
   BOT_MEMORY_CONTEXT_BUDGET,
   BotAppearance,
   BotAppearanceStyle,
   BotPortraitId,
   type BotMemoryMode,
+  type BotOrderInput,
   BotWriteInput,
-  defaultBotAppearance,
+  newBotAppearance,
   BotMemory,
   BotMemoryProposal,
   BotMemoryWriteInput,
@@ -36,6 +32,7 @@ import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as PubSub from "effect/PubSub";
+import * as Random from "effect/Random";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 import * as SqlClient from "effect/sql/SqlClient";
@@ -165,6 +162,7 @@ interface BotRow {
   readonly adopted: number;
   readonly appearance: string | null;
   readonly memoryMode: string;
+  readonly order: number | null;
 }
 
 export class BotService extends Context.Service<
@@ -194,6 +192,8 @@ export class BotService extends Context.Service<
       agentId: TaskAgentId,
       archived: boolean,
     ) => Effect.Effect<Bot, TaskError>;
+    /** Saves the order of this computer's bots, which every client lists them in. */
+    readonly setOrder: (input: BotOrderInput) => Effect.Effect<void, TaskError>;
     readonly memory: (agentId: TaskAgentId) => Effect.Effect<ReadonlyArray<BotMemory>, TaskError>;
     /** One bounded page of the memories a turn sees, in selection order. */
     readonly memoryPage: (
@@ -308,7 +308,8 @@ const make = Effect.gen(function* () {
   const memoryModeChanges = yield* PubSub.unbounded<void>();
   const rows = sql<BotRow>`SELECT agent_id AS "agentId", thread_id AS "threadId",
     project_id AS "projectId", allowed_projects_json AS allowed, adopted, appearance_json AS appearance,
-    memory_mode AS "memoryMode" FROM bots`;
+    memory_mode AS "memoryMode", sort_order AS "order" FROM bots
+    ORDER BY sort_order IS NULL, sort_order, rowid`;
   const memoryModeOf = (row: BotRow): BotMemoryMode =>
     row.memoryMode === "agent" ? "agent" : "upcomputer";
   /**
@@ -334,6 +335,7 @@ const make = Effect.gen(function* () {
         ...(isPortrait(appearance.portrait) ? { portrait: appearance.portrait } : {}),
       },
       memoryMode: memoryModeOf(row),
+      order: row.order,
       threadId: ThreadId.make(row.threadId),
       projectId: ProjectId.make(row.projectId),
       allowedProjectIds: yield* decodeProjects(row.allowed).pipe(
@@ -814,7 +816,15 @@ const make = Effect.gen(function* () {
       input.appearance === undefined
         ? existing
           ? undefined
-          : defaultBotAppearance(input.id)
+          : newBotAppearance(
+              yield* Effect.forEach(stored, (row) =>
+                decodeAppearance(row.appearance).pipe(
+                  Effect.orElseSucceed(() => null),
+                  Effect.map((appearance) => ({ id: row.agentId, appearance })),
+                ),
+              ),
+              yield* Random.next,
+            )
         : input.appearance && {
             // Older clients send only the shape character; keep the choices they cannot see.
             ...(previous?.appearance?.style ? { style: previous.appearance.style } : {}),
@@ -845,12 +855,14 @@ const make = Effect.gen(function* () {
             name: input.name,
             config,
             enabled: true,
-            startStatuses: ["To Do"],
+            // Not in the bot's settings, so a save keeps what agent_update set.
+            startStatuses: Option.isSome(oldAgent) ? oldAgent.value.startStatuses : ["To Do"],
             startTags: [TaskTag.make(`bot:${input.id}`)],
             startRunStatuses: [],
             createdAt: Option.isSome(oldAgent) ? oldAgent.value.createdAt : at,
             updatedAt: at,
             archivedAt: Option.isSome(oldAgent) ? oldAgent.value.archivedAt : null,
+            runOn: null,
           });
         if (
           !existing ||
@@ -926,6 +938,7 @@ const make = Effect.gen(function* () {
     // A saved bot has its chat and its name again.
     yield* resolve(restoreNotice(input.id));
     yield* resolve(nameNotice(input.id));
+    if (!existing) yield* recordFirstUse("app.first_bot_created");
     return bot;
   });
   // Only the bot's own chat can open its settings from the thread; a task run's thread is
@@ -1192,6 +1205,26 @@ const make = Effect.gen(function* () {
         const agent = yield* repository.upsertAgent({ ...bot.agent, archivedAt, updatedAt: at });
         yield* taskAgents.scheduleAgentChanged({ agent, reason: "upserted" });
         return { ...bot, agent };
+      },
+      lock.withPermits(1),
+      Effect.mapError(asError),
+    ),
+    setOrder: Effect.fn("BotService.setOrder")(
+      function* (input) {
+        if (input.onlyIfUnset && (yield* rows).some((row) => row.order !== null)) return;
+        yield* sql.withTransaction(
+          sql`UPDATE bots SET sort_order = NULL`.pipe(
+            Effect.andThen(
+              Effect.forEach(
+                input.agentIds,
+                (agentId, index) =>
+                  sql`UPDATE bots SET sort_order = ${index} WHERE agent_id = ${agentId}`,
+                { discard: true },
+              ),
+            ),
+          ),
+        );
+        yield* repository.announceAgentsChanged;
       },
       lock.withPermits(1),
       Effect.mapError(asError),

@@ -1,5 +1,5 @@
 import { assert, it } from "@effect/vitest";
-import { type OrchestrationV2ProviderThread } from "@t3tools/contracts";
+import type { OrchestrationV2ProviderThread } from "@t3tools/contracts/orchestrationV2";
 
 import { shouldPrepareLegacyImportHandoff } from "./Orchestrator.ts";
 

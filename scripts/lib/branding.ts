@@ -39,8 +39,8 @@ const CLI_COMMAND_RULE: CopyRule = {
 
 /**
  * The CLI's own prose names the program too ("Remove t3 from this machine", "t3 is uninstalled.",
- * "Same as `t3`."). Quoted `"t3"`, `t3@channel`, paths, `t3.exe` and object keys are upstream's
- * identifiers and stay.
+ * "Same as `t3`."). Quoted `"t3"`, paths, `t3.exe` and object keys are upstream's identifiers
+ * and stay.
  */
 const CLI_PROSE_RULE: CopyRule = {
   pattern:
@@ -157,6 +157,15 @@ export const COPY_RULES: ReadonlyArray<CopyRule> = [
   { pattern: /\bthe T3 team\b/g, replacement: "the Up.computer team" },
   // Our server asks OpenRouter for zero data retention on cloud voice.
   { pattern: /\bT3 requests\b/g, replacement: "Up.computer requests" },
+  // A release in messages ("Reconnected on t3@${version}"). After a package runner or a variable
+  // it is upstream's npm package, which check-branding reports instead. So is one after an npm
+  // install, written as a command or as an argument list (a lookbehind matches backwards, so its
+  // \1 comes before the group).
+  {
+    pattern:
+      /(?<!\b(?:npx|bunx|dlx) | (?:-y|--yes) |\} |\b(?:npm|pnpm|yarn|bun) (?:.* )?(?:install|i|add)\b.*|\1(?:install|i|add)(["'`]),.*)\bt3@(?=\$\{)/g,
+    replacement: "Up.computer ",
+  },
   // The home folder, as messages and docs name it for users.
   { pattern: /~\/\.t3(?=[/\s`)'"]|$)/g, replacement: "~/.upcomputer" },
   // URL-encoded, as in links that prefill the name in another app.
@@ -211,6 +220,8 @@ const DOC_RULES: ReadonlyArray<CopyRule> = [
     replacement: "Up.computer",
   },
   { pattern: /\bapp\.t3\.codes\b/g, replacement: "app.up.computer" },
+  // The home folder on Windows.
+  { pattern: /(?<=\$HOME|%USERPROFILE%)\\\.t3(?![\w-])/g, replacement: "\\.upcomputer" },
   { pattern: /`t3(?=[ `])/g, replacement: "`up" },
   { pattern: /\$\(t3 /g, replacement: "$(up " },
   { pattern: /\bnpx t3(?= )/g, replacement: "up" },
@@ -259,11 +270,11 @@ export function exceptionCoversAnyOf(
 /**
  * Upstream's names, domains, repository and ids. check-branding looks for them
  * in every tracked text file, not only the copy pass's folders. `$HOME/.t3` in
- * shell code is the runtime folder on a remote host, so only the `~/.t3` that
+ * shell code is the device tools folder on a remote host, so only the `~/.t3` that
  * docs and copy show users counts (and `~/.codex-t3` style shadow homes).
  */
 export const T3_MARKER =
-  /\bT3 (?:Code|Connect|Chat|Tools)\b|(?<![\w-])t3\.(?:codes|chat|gg|tools)\b|\bpingdotgg\/t3code\b|\bT3CodeDev\b|\bcom\.t3tools\b|~\/\.(?:[\w-]*-)?t3(?![\w-])|\bT3's\b|\bT3 (?:shows|wakes)\b/;
+  /\bT3 (?:Code|Connect|Chat|Tools)\b|(?<![\w-])t3\.(?:codes|chat|gg|sh|tools)\b|\bpingdotgg\/t3code\b|\bT3CodeDev\b|\bcom\.t3tools\b|~\/\.(?:[\w-]*-)?t3(?![\w-])|\bT3's\b|\bT3 (?:shows|wakes)\b/;
 
 /**
  * "T3" alone as JSX text or a whole string in the clients and their shared data:
@@ -274,7 +285,17 @@ const BARE_T3 = />\s*T3\s*<|(["'`])T3\1/;
 
 /** "T3" as a word anywhere in the clients' English catalogs ("Searched T3 tools"): all of it is UI copy. */
 const ENGLISH_CATALOG = /^apps\/(web|mobile|desktop)\/src\/i18n\/translations\/en\.json$/;
-const T3_IN_COPY = /(?<![A-Za-z0-9])T3(?![A-Za-z0-9_])/;
+const T3_IN_COPY = /(?<![A-Za-z0-9])T3(?![A-Za-z0-9_])|\bT3CODE_HOME\b/;
+
+/** Upstream's command, package and app name in the web and phone copy; `t3.json` is a file. */
+const CLIENT_ENGLISH_CATALOG = /^apps\/(web|mobile)\/src\/i18n\/translations\/en\.json$/;
+const LOWERCASE_T3_IN_COPY = /(?<![\w./-])t3(?:code)?(?![\w-]|\.\w)/;
+
+/** `T3CODE_HOME` next to a word in the server's code, so in a message; ours is `UPCOMPUTER_HOME`. */
+const SERVER_SOURCE = /^apps\/server\/src\/.+\.[cm]?[jt]sx?$/;
+/** A quoted name counts too when a word follows, unless the word is code (`"T3CODE_HOME" in env`). */
+const HOME_VARIABLE_IN_PROSE =
+  /(?<=[A-Za-z,] |\()T3CODE_HOME\b|\bT3CODE_HOME(?=(?:\\?`|\\["'])? [a-z(]|["'] (?!(?:in|as|satisfies)\b)[a-z(])/;
 
 /**
  * Upstream's app URL schemes in user docs and copy. Ours are `upcomputer://` and
@@ -291,6 +312,13 @@ const UPSTREAM_ORG = /\bpingdotgg\b/;
 
 /** Upstream's npm package as a command: on a user's machine it runs T3 Code, not Up.computer. */
 const UPSTREAM_NPX = /\b(?:npx|bunx|dlx)(?: -y| --yes)? t3\b/;
+
+/** The same package behind a variable (`${runner} t3@${version}`), and T3's own GitHub app. */
+const UPSTREAM_PACKAGE = /\bt3@(?=\$\{)|\bt3-code-for-github\b/;
+
+/** Upstream's app artwork, imported by the web client. */
+const WEB_SOURCE = /^apps\/web\/src\//;
+const UPSTREAM_ARTWORK = /\bt3-black-[\w.-]+/;
 
 /**
  * "T3" as a word in the server's, desktop shell's and packages' code, where errors, notices and
@@ -311,11 +339,18 @@ export function findT3Marker(path: string, line: string): string | undefined {
     T3_MARKER.exec(line)?.[0] ??
     (SOURCE_FOLDER.test(path) ? T3_MARKER.exec(line.replace(HTML_TAG, ""))?.[0] : undefined) ??
     (SHIPPED_SOURCE.test(path)
-      ? (UPSTREAM_ORG.exec(line)?.[0] ?? UPSTREAM_NPX.exec(line)?.[0])
+      ? (UPSTREAM_ORG.exec(line)?.[0] ??
+        UPSTREAM_NPX.exec(line)?.[0] ??
+        UPSTREAM_PACKAGE.exec(line)?.[0])
+      : undefined) ??
+    (WEB_SOURCE.test(path) ? UPSTREAM_ARTWORK.exec(line)?.[0] : undefined) ??
+    (SERVER_SOURCE.test(path)
+      ? HOME_VARIABLE_IN_PROSE.exec(line.replace(TRAILING_COMMENT, ""))?.[0]
       : undefined) ??
     (WORD_T3_FILE.test(path) ? WORD_T3.exec(line.replace(TRAILING_COMMENT, ""))?.[0] : undefined) ??
     (BARE_T3_FILE.test(path) ? BARE_T3.exec(line)?.[0] : undefined) ??
     (ENGLISH_CATALOG.test(path) ? T3_IN_COPY.exec(line)?.[0] : undefined) ??
+    (CLIENT_ENGLISH_CATALOG.test(path) ? LOWERCASE_T3_IN_COPY.exec(line)?.[0] : undefined) ??
     (isCopyFile(path) ? UPSTREAM_SCHEME.exec(line)?.[0] : undefined)
   );
 }
@@ -325,7 +360,10 @@ export function mayHoldT3Marker(path: string, text: string): boolean {
   return (
     T3_MARKER.test(text) ||
     (SOURCE_FOLDER.test(path) && WORD_T3.test(text)) ||
-    (SHIPPED_SOURCE.test(path) && (UPSTREAM_ORG.test(text) || UPSTREAM_NPX.test(text)))
+    (SHIPPED_SOURCE.test(path) &&
+      (UPSTREAM_ORG.test(text) || UPSTREAM_NPX.test(text) || UPSTREAM_PACKAGE.test(text))) ||
+    (WEB_SOURCE.test(path) && UPSTREAM_ARTWORK.test(text)) ||
+    (SERVER_SOURCE.test(path) && HOME_VARIABLE_IN_PROSE.test(text))
   );
 }
 
@@ -613,7 +651,24 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
   },
   {
     path: "packages/shared/src/cliRelease.ts",
-    requires: ["CLI_RELEASE_REPOSITORY = UPCOMPUTER_UPDATE_REPOSITORY"],
+    requires: [
+      "CLI_RELEASE_REPOSITORY = UPCOMPUTER_UPDATE_REPOSITORY",
+      '=== "stable" ? "core-v" : "v"',
+    ],
+  },
+  {
+    path: "scripts/install.sh",
+    requires: [
+      'repo="krl-gr/upcomputer"',
+      "${UPCOMPUTER_HOME:-${T3CODE_HOME:-$HOME/.upcomputer}}",
+      'tag="core-v${version}"',
+    ],
+    forbids: ["t3.codes", "pingdotgg"],
+  },
+  {
+    path: "packages/ssh/src/tunnel.ts",
+    requires: ["$HOME/.upcomputer/", "cliReleaseTag("],
+    forbids: ["$HOME/.t3"],
   },
   { path: "packages/shared/src/git.ts", requires: ['WORKTREE_BRANCH_PREFIX = "upcomputer"'] },
   {
@@ -650,8 +705,8 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
   { path: "scripts/lib/public-config.ts", requires: ["applyUpcomputerEnvAliases("] },
   // Links that send users to a repository: stars, issues and help must reach ours.
   {
-    path: "apps/web/src/components/GitHubStarPrompt.tsx",
-    requires: ['REPOSITORY = "krl-gr/upcomputer"'],
+    path: "packages/client-runtime/src/githubStarPrompt.ts",
+    requires: ["GITHUB_STAR_PROMPT_REPOSITORY = UPCOMPUTER_UPDATE_REPOSITORY"],
     forbids: ["pingdotgg/t3code"],
   },
   {
@@ -811,7 +866,11 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
   // Release and Connect workflows.
   {
     path: ".github/workflows/release.yml",
-    requires: ['echo "tag=core-v$version"', "--filter=@t3tools/scripts..."],
+    requires: [
+      'echo "tag=core-v$version"',
+      "--filter=@t3tools/scripts...",
+      "node scripts/build-cli-archive.ts",
+    ],
     forbids: ["blacksmith-", "app.t3.codes"],
   },
   {

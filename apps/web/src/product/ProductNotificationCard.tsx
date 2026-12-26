@@ -1,7 +1,7 @@
 import type {
   OrchestrationV2NotificationSource,
   OrchestrationV2TurnItem,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import { use } from "react";
 
 import ChatMarkdown from "../components/ChatMarkdown";

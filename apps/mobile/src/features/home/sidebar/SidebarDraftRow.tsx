@@ -1,6 +1,6 @@
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import type { SidebarRowLayout } from "@t3tools/client-runtime/thread-row-layout";
-import type { EnvironmentMachineKind } from "@t3tools/contracts";
+import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
 import { useGT } from "gt-react-native";
 import { memo, type ComponentProps } from "react";
 import { useWindowDimensions, View } from "react-native";
@@ -37,6 +37,7 @@ export const SidebarDraftRow = memo(function SidebarDraftRow(props: {
   readonly draft: PendingDraftTask;
   readonly rowLayout: SidebarRowLayout;
   readonly project: EnvironmentProject | null;
+  readonly projectDisplayName: string | null;
   readonly projectIconFallbacks?: ReadonlyArray<EnvironmentProject> | undefined;
   /** The draft is in no project: the computer's scratch folder. */
   readonly scratch: boolean;
@@ -100,6 +101,7 @@ export const SidebarDraftRow = memo(function SidebarDraftRow(props: {
     title: draft.title,
     titleClassName: cn("text-base", foreground),
     project,
+    projectDisplayName: props.projectDisplayName,
     projectIconFallbacks: props.projectIconFallbacks,
     branch: branch ?? null,
     isWorktree: false,

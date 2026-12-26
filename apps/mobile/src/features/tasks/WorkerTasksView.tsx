@@ -1,12 +1,13 @@
 import { LegendList, type LegendListRef } from "@legendapp/list/react-native";
 import { useNavigation } from "@react-navigation/native";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { WHOLE_LIST } from "@t3tools/tasks-client/state/taskListStore";
 import type { ScopedTaskListItem } from "@t3tools/tasks-client/state/taskPages";
 import { OPEN_ALL_CONFIRM_ABOVE, openAllOfGroup } from "@t3tools/tasks-client/taskStatusGroups";
 import { CURRENT_TASK_WORKFLOW_VERSION } from "@t3tools/tasks-contracts/v1";
-import { useGT, useMessages } from "gt-react-native";
-import { use, useRef, useState, type ReactNode } from "react";
+import { useGT } from "gt-react-native";
+import { use, useEffect, useEffectEvent, useRef, useState } from "react";
 import { Keyboard, Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -17,11 +18,12 @@ import { Button } from "../../components/ui/Button";
 import * as Dialog from "../../components/ui/Dialog";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { RefreshControl } from "../../components/ui/RefreshControl";
-import { Toolbar } from "../../components/ui/Toolbar";
 import { useContentTopInset } from "../../components/ui/useBarInset";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { useNativeColumnLayoutMetrics } from "../../native/native-layout-metrics";
 import { useProjects } from "../../state/entities";
+import { BotChatTaskListDrag } from "../bots/chat/BotChatTaskListDrag";
+import { useAdaptiveWorkspaceLayout } from "../layout/adaptive-workspace-context";
 import {
   useSelectsDetailOverPage,
   useSelectWorkspaceDetail,
@@ -30,18 +32,12 @@ import { useWorkspaceTabs } from "../layout/workspace/WorkspaceTabsContext";
 import { TaskListRow } from "./TaskListRow";
 import {
   appliedWorkerTaskFilterCount,
-  ARCHIVE_OPTIONS,
-  collapsedTaskStatuses,
-  DEFAULT_WORKER_TASK_FILTERS,
-  LAST_RUN_OPTIONS,
   taskListEmptyState,
+  taskListQuery,
   taskListSections,
   taskStatusChoices,
-  toggledTag,
-  workerStatusOptions,
-  workerTagOptions,
+  workerFiltersFor,
   type tasksEnvironments,
-  type WorkerTaskFilters,
 } from "./taskListState";
 import { TasksToolbar } from "./TasksHeader";
 import { updateTasksPreferences, useTasksPreferences } from "./tasksPreferences";
@@ -58,22 +54,27 @@ type TaskListEntry =
       readonly open: boolean;
       readonly tasks: readonly ScopedTaskListItem[];
     }
-  | { readonly type: "task"; readonly key: string; readonly task: ScopedTaskListItem };
+  | { readonly type: "task"; readonly key: string; readonly task: ScopedTaskListItem }
+  | {
+      readonly type: "more";
+      readonly key: string;
+      /** What loads: a status group, or the whole list. */
+      readonly group: string;
+      readonly loaded: number;
+      readonly loading: boolean;
+    };
 
 /**
  * Tasks: one computer's worker tasks in the desktop's narrow table, grouped by status in
- * the user's order, with the desktop's filters in the header menu.
+ * the user's order. The desktop's filters are on their own screen, which the header opens.
  */
 export function WorkerTasksView(props: {
   readonly environmentId: EnvironmentId | null;
   readonly environment: ReturnType<typeof tasksEnvironments>[number] | null;
   readonly connected: boolean;
   readonly sidebar: boolean;
-  /** The computer picker for the header menu, when there is more than one. */
-  readonly environmentMenu: ReactNode;
 }) {
   const gt = useGT();
-  const messages = useMessages();
   const navigation = useNavigation();
   // Absent in the chat's side panel, which shows these views outside the workspace tabs.
   const workspace = useWorkspaceTabs();
@@ -94,30 +95,49 @@ export function WorkerTasksView(props: {
   const projectById = new Map<string, EnvironmentProject>(
     projects.map((project) => [project.id, project]),
   );
-  const saved = useTasksPreferences().workerFilters;
-  // A project of another computer is no filter here; it stays saved for that computer.
-  const filters: WorkerTaskFilters =
-    saved.projectId !== null && !projectById.has(saved.projectId)
-      ? { ...saved, projectId: null }
-      : saved;
-  const setFilters = (next: WorkerTaskFilters) => {
-    updateTasksPreferences({ workerFilters: next });
-    void listRef.current?.scrollToOffset({ offset: -contentTopInset, animated: false });
-  };
+  const { workerFilters, projectsWithTasks: known } = useTasksPreferences();
+  const filters = workerFiltersFor(workerFilters, projects);
   // Collapsed groups load nothing until opened; their counts still show.
-  const collapsed = collapsedTaskStatuses(filters, listSettings.settings);
-  const list = useTaskList(connected ? environmentId : null, access, filters, collapsed);
-  const counts = list.counts?.counts ?? [];
-  const page = list.page?.page;
+  const list = useTaskList(
+    connected ? environmentId : null,
+    access,
+    listSettings.workflowVersion === null ? null : taskListQuery(filters, listSettings.settings),
+  );
+  const { view } = list;
+  const tasks = view?.tasks ?? [];
+  // New filters start at the list's top once their rows replace the previous ones.
+  const scope = view?.scope ?? null;
+  const shownScope = useRef(scope);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- scrolls the native list when the filters change on their own screen
+  useEffect(() => {
+    if (scope === null || shownScope.current === scope) return;
+    const first = shownScope.current === null;
+    shownScope.current = scope;
+    if (!first) void listRef.current?.scrollToOffset({ offset: -contentTopInset, animated: false });
+  }, [scope, contentTopInset, listRef, shownScope]);
+  // The projects the Project filter lists first, remembered so a chosen one hides none.
+  const seen = [...new Set([...known, ...tasks.map((task) => String(task.projectId))])];
+  const newlySeen = seen.length > known.length ? seen.join(" ") : null;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- stores the projects this page showed tasks of
+  useEffect(() => {
+    if (newlySeen !== null) updateTasksPreferences({ projectsWithTasks: newlySeen.split(" ") });
+  }, [newlySeen]);
   const sections = taskListSections({
-    tasks: page?.tasks ?? [],
-    counts,
-    statuses: page?.statuses ?? [],
-    status: filters.status,
+    tasks,
+    counts: view?.counts ?? [],
+    statuses: view?.statuses ?? [],
+    status: view?.status ?? null,
     workflowVersion,
     settings: listSettings.settings,
   });
-  const entries: TaskListEntry[] = sections.flatMap((section) => [
+  /** The row after the loaded tasks of a group, or of the whole list, that has more. */
+  const moreOf = (group: string, loaded: number): TaskListEntry[] => {
+    const paging = view?.paging.get(group);
+    return paging?.hasMore && loaded > 0
+      ? [{ type: "more", key: `m:${group}`, group, loaded, loading: paging.loading }]
+      : [];
+  };
+  const sectionEntries: TaskListEntry[] = sections.flatMap((section) => [
     ...(section.title
       ? [
           {
@@ -131,13 +151,15 @@ export function WorkerTasksView(props: {
         ]
       : []),
     ...section.tasks.map((task) => ({ type: "task" as const, key: `t:${task.id}`, task })),
+    ...moreOf(section.key, section.tasks.length),
   ]);
+  const entries = [...sectionEntries, ...moreOf(WHOLE_LIST, tasks.length)];
   const appliedCount = appliedWorkerTaskFilterCount(filters);
-  const error = list.page?.error ?? list.counts?.error;
+  const error = view?.error;
   const emptyState = taskListEmptyState({
     environment,
     availability: access?.availability ?? null,
-    initialLoading: list.page === null || list.page.initialLoading,
+    initialLoading: list.loading,
     error,
     filtered: appliedCount > 0,
   });
@@ -183,6 +205,7 @@ export function WorkerTasksView(props: {
 
   const selectDetail = useSelectWorkspaceDetail();
   const overPage = useSelectsDetailOverPage();
+  const { layout } = useAdaptiveWorkspaceLayout();
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const selectTask = (task: ScopedTaskListItem, runStatus?: string) => {
     Keyboard.dismiss();
@@ -210,100 +233,6 @@ export function WorkerTasksView(props: {
       );
   };
 
-  const statusOptions = workerStatusOptions(counts, workflowVersion, filters.status);
-  const tagOptions = workerTagOptions(page?.tasks ?? [], filters.tags);
-  const filterSections = (
-    <Toolbar.Menu inline title={gt`Filters`}>
-      <Toolbar.Menu title={gt`Project`}>
-        <Toolbar.MenuAction
-          isOn={filters.projectId === null}
-          onPress={() => setFilters({ ...filters, projectId: null })}
-        >
-          {gt`All projects`}
-        </Toolbar.MenuAction>
-        {projects.map((project) => (
-          <Toolbar.MenuAction
-            key={project.id}
-            isOn={filters.projectId === project.id}
-            onPress={() => setFilters({ ...filters, projectId: project.id })}
-          >
-            {project.title}
-          </Toolbar.MenuAction>
-        ))}
-      </Toolbar.Menu>
-      <Toolbar.Menu title={gt`Status`}>
-        <Toolbar.MenuAction
-          isOn={filters.status === null}
-          onPress={() => setFilters({ ...filters, status: null })}
-        >
-          {gt`All statuses`}
-        </Toolbar.MenuAction>
-        {statusOptions.map((status) => (
-          <Toolbar.MenuAction
-            key={status}
-            isOn={filters.status === status}
-            onPress={() => setFilters({ ...filters, status })}
-          >
-            {status}
-          </Toolbar.MenuAction>
-        ))}
-      </Toolbar.Menu>
-      <Toolbar.Menu title={gt`Last run`}>
-        <Toolbar.MenuAction
-          isOn={filters.lastRun === null}
-          onPress={() => setFilters({ ...filters, lastRun: null })}
-        >
-          {gt`Any last run`}
-        </Toolbar.MenuAction>
-        {LAST_RUN_OPTIONS.map((option) => (
-          <Toolbar.MenuAction
-            key={option.value}
-            isOn={filters.lastRun === option.value}
-            onPress={() => setFilters({ ...filters, lastRun: option.value })}
-          >
-            {messages(option.label)}
-          </Toolbar.MenuAction>
-        ))}
-      </Toolbar.Menu>
-      <Toolbar.Menu title={gt`Tags`}>
-        <Toolbar.MenuAction
-          isOn={filters.tags.length === 0}
-          onPress={() => setFilters({ ...filters, tags: [] })}
-        >
-          {gt`All tags`}
-        </Toolbar.MenuAction>
-        {tagOptions.map((tag) => (
-          <Toolbar.MenuAction
-            key={tag}
-            isOn={filters.tags.includes(tag)}
-            onPress={() => setFilters({ ...filters, tags: toggledTag(filters.tags, tag) })}
-          >
-            {tag}
-          </Toolbar.MenuAction>
-        ))}
-      </Toolbar.Menu>
-      <Toolbar.Menu
-        title={gt({ context: "filter label: which tasks to show, active or archived" })`Show`}
-      >
-        {ARCHIVE_OPTIONS.map((option) => (
-          <Toolbar.MenuAction
-            key={option.value}
-            isOn={filters.archive === option.value}
-            onPress={() => setFilters({ ...filters, archive: option.value })}
-          >
-            {messages(option.label)}
-          </Toolbar.MenuAction>
-        ))}
-      </Toolbar.Menu>
-      <Toolbar.MenuAction
-        disabled={appliedCount === 0}
-        onPress={() => setFilters(DEFAULT_WORKER_TASK_FILTERS)}
-      >
-        {gt`Reset`}
-      </Toolbar.MenuAction>
-    </Toolbar.Menu>
-  );
-
   return (
     <View className={sidebar ? "flex-1 bg-drawer" : "flex-1 bg-screen"}>
       <TasksToolbar
@@ -317,103 +246,95 @@ export function WorkerTasksView(props: {
             ...(overPage ? { overPage: true } : {}),
           })
         }
-        menuLabel={appliedCount > 0 ? gt`Filters, ${{ count: appliedCount }} applied` : gt`Filters`}
-        applied={appliedCount > 0}
-        sections={
-          <>
-            {filterSections}
-            {props.environmentMenu}
-          </>
-        }
+        filterCount={appliedCount}
       />
-      <LegendList
-        ref={listRef}
-        data={entries}
-        extraData={selectedKey}
-        keyExtractor={(entry) => entry.key}
-        getItemType={(entry) => entry.type}
-        estimatedItemSize={64}
-        drawDistance={1_000}
-        onEndReached={() => {
-          if (page?.nextCursor && !list.page?.loadingMore) list.loadMore();
-        }}
-        onEndReachedThreshold={0.5}
-        refreshControl={
-          <RefreshControl
-            refreshing={false}
-            onRefresh={list.refresh}
-            progressViewOffset={Platform.OS === "ios" ? 60 : undefined}
-          />
-        }
-        alwaysBounceVertical
-        showsVerticalScrollIndicator={Platform.OS !== "android"}
-        recycleItems
-        renderScrollComponent={Platform.OS === "ios" ? NativeScrollView : undefined}
-        contentInsetAdjustmentBehavior="never"
-        contentInset={Platform.OS === "ios" ? { top: contentTopInset } : undefined}
-        // In the side panel's tabs the list runs under floating controls on both edges.
-        scrollIndicatorInsets={
-          taskTabs ? { top: contentTopInset, bottom: bottomSafeArea } : undefined
-        }
-        automaticallyAdjustsScrollIndicatorInsets={taskTabs === null}
-        initialScrollOffset={
-          initialScrollOffset > 0 ? initialScrollOffset - contentTopInset : undefined
-        }
-        contentContainerStyle={{
-          // Android has no content inset; 0 there unless the list runs under floating controls.
-          paddingTop: 4 + (Platform.OS === "android" ? contentTopInset : 0),
-          paddingBottom: Math.max(bottomSafeArea, workspace?.bottomClearance ?? 0),
-        }}
-        onScroll={(event) => {
-          workspace?.recordScrollOffset(
-            "tasks",
-            Math.max(0, event.nativeEvent.contentOffset.y + contentTopInset),
-          );
-        }}
-        renderItem={({ item }) =>
-          item.type === "section" ? (
-            <StatusGroupHeader
-              title={item.title}
-              count={item.count}
-              open={item.open}
-              onToggle={() => listSettings.setGroupOpen(item.key.slice(2), !item.open)}
-              onOpenAll={taskTabs && item.tasks.length > 0 ? () => openGroup(item) : undefined}
-            />
-          ) : (
-            <TaskListRow
-              task={item.task}
-              project={projectById.get(item.task.projectId) ?? null}
-              onSelect={selectTask}
-              statusChoices={canCreate ? taskStatusChoices(workflowVersion, item.task.status) : []}
-              onMoveStatus={moveStatus}
-              selected={taskTabs === null && selectedKey === item.key}
-              sidebar={sidebar}
-            />
-          )
-        }
-        ListHeaderComponent={
-          entries.length > 0 && error ? (
-            <Text selectable className="px-4 py-1.5 text-sm text-foreground-muted">
-              {error}
-            </Text>
-          ) : undefined
-        }
-        ListFooterComponent={
-          list.page?.loadingMore ? (
-            <View className="items-center py-5">
-              <AppActivityIndicator
-                colorClassName="accent-icon"
-                accessibilityLabel={gt`Loading more tasks`}
+      <BotChatTaskListDrag>
+        {(scrollEnabled, onScroll) => (
+          <LegendList
+            ref={listRef}
+            scrollEnabled={scrollEnabled}
+            data={entries}
+            extraData={layout.usesSplitView ? selectedKey : null}
+            keyExtractor={(entry) => entry.key}
+            getItemType={(entry) => entry.type}
+            estimatedItemSize={64}
+            drawDistance={1_000}
+            refreshControl={
+              <RefreshControl
+                refreshing={false}
+                onRefresh={list.refresh}
+                progressViewOffset={Platform.OS === "ios" ? 60 : undefined}
               />
-            </View>
-          ) : page?.nextCursor && entries.length > 0 ? (
-            <View className="items-center py-4">
-              <Button label={gt`Load more`} onPress={list.loadMore} />
-            </View>
-          ) : undefined
-        }
-        ListEmptyComponent={<TaskListEmpty state={emptyState} error={error} />}
-      />
+            }
+            alwaysBounceVertical
+            showsVerticalScrollIndicator={Platform.OS !== "android"}
+            recycleItems
+            renderScrollComponent={Platform.OS === "ios" ? NativeScrollView : undefined}
+            contentInsetAdjustmentBehavior="never"
+            contentInset={Platform.OS === "ios" ? { top: contentTopInset } : undefined}
+            // In the side panel's tabs the list runs under floating controls on both edges.
+            scrollIndicatorInsets={
+              taskTabs ? { top: contentTopInset, bottom: bottomSafeArea } : undefined
+            }
+            automaticallyAdjustsScrollIndicatorInsets={taskTabs === null}
+            initialScrollOffset={
+              initialScrollOffset > 0 ? initialScrollOffset - contentTopInset : undefined
+            }
+            contentContainerStyle={{
+              // Android has no content inset; 0 there unless the list runs under floating controls.
+              paddingTop: 4 + (Platform.OS === "android" ? contentTopInset : 0),
+              paddingBottom: Math.max(bottomSafeArea, workspace?.bottomClearance ?? 0),
+            }}
+            onScroll={(event) => {
+              onScroll?.();
+              workspace?.recordScrollOffset(
+                "tasks",
+                Math.max(0, event.nativeEvent.contentOffset.y + contentTopInset),
+              );
+            }}
+            renderItem={({ item }) =>
+              item.type === "section" ? (
+                <StatusGroupHeader
+                  title={item.title}
+                  count={item.count}
+                  open={item.open}
+                  onToggle={() => listSettings.setGroupOpen(item.key.slice(2), !item.open)}
+                  onOpenAll={taskTabs && item.tasks.length > 0 ? () => openGroup(item) : undefined}
+                />
+              ) : item.type === "more" ? (
+                <MoreTasksRow
+                  key={item.group}
+                  group={item.group}
+                  loaded={item.loaded}
+                  loading={item.loading}
+                  onLoad={list.loadMore}
+                />
+              ) : (
+                <TaskListRow
+                  task={item.task}
+                  project={projectById.get(item.task.projectId) ?? null}
+                  onSelect={selectTask}
+                  statusChoices={
+                    canCreate ? taskStatusChoices(workflowVersion, item.task.status) : []
+                  }
+                  onMoveStatus={moveStatus}
+                  // Beside its page only: on a phone the page covers the list, and Back returns to it.
+                  selected={layout.usesSplitView && taskTabs === null && selectedKey === item.key}
+                  sidebar={sidebar}
+                />
+              )
+            }
+            ListHeaderComponent={
+              entries.length > 0 && error ? (
+                <Text selectable className="px-4 py-1.5 text-sm text-foreground-muted">
+                  {error}
+                </Text>
+              ) : undefined
+            }
+            ListEmptyComponent={<TaskListEmpty state={emptyState} error={error} />}
+          />
+        )}
+      </BotChatTaskListDrag>
     </View>
   );
 }
@@ -474,6 +395,35 @@ function StatusGroupHeader(props: {
           </Text>
         </Pressable>
       ) : null}
+    </View>
+  );
+}
+
+/**
+ * The end of a group with more tasks. It loads them as it comes near the screen, so it is rarely
+ * seen; after a failed load its button tries again. One height, so loading moves nothing.
+ */
+function MoreTasksRow(props: {
+  readonly group: string;
+  readonly loaded: number;
+  readonly loading: boolean;
+  readonly onLoad: (group: string) => void;
+}) {
+  const gt = useGT();
+  const { group, loaded } = props;
+  const loadAfter = useEffectEvent((_loaded: number) => props.onLoad(group));
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the list draws this row only when it comes near the screen
+  useEffect(() => loadAfter(loaded), [loaded]);
+  return (
+    <View className="h-20 items-center justify-center">
+      {props.loading ? (
+        <AppActivityIndicator
+          colorClassName="accent-icon"
+          accessibilityLabel={gt`Loading more tasks`}
+        />
+      ) : (
+        <Button label={gt`Load more`} onPress={() => props.onLoad(group)} />
+      )}
     </View>
   );
 }

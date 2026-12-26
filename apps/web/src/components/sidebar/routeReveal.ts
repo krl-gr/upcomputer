@@ -124,13 +124,13 @@ export function resolveSidebarRouteReveal<T extends RevealableThread>(input: {
   readonly findThread: (key: string) => T | undefined;
   /** False while a reachable computer is still connecting, so a stored scope may not resolve yet. */
   readonly projectsReady?: boolean;
-}): { readonly pendingKey: string | null; readonly widensScope: boolean } {
+}): { readonly pendingKey: string | null; readonly hiddenThread: T | null } {
   const { reveal, routeKey, isSearching, scopedProjectKeys, delegatedUnderParent, findThread } =
     input;
   const pendingKey = pendingSidebarRouteReveal(reveal, routeKey, input.routeKeyInPlace);
   // Search results replace the thread list; the reveal waits for it to return.
   const thread = pendingKey === null || isSearching ? undefined : findThread(pendingKey);
-  const widensScope =
+  const hiddenByScope =
     thread !== undefined &&
     reveal.scopeJudged !== true &&
     scopedProjectKeys !== null &&
@@ -138,8 +138,8 @@ export function resolveSidebarRouteReveal<T extends RevealableThread>(input: {
       0 &&
     filterVisibleThreadListThreads([thread], { delegatedUnderParent }).length === 1;
   // A widening is judged on the render after it, once the scope it wrote back is read.
-  if (thread !== undefined && !widensScope && input.projectsReady !== false) {
+  if (thread !== undefined && !hiddenByScope && input.projectsReady !== false) {
     reveal.scopeJudged = true;
   }
-  return { pendingKey, widensScope };
+  return { pendingKey, hiddenThread: hiddenByScope ? thread : null };
 }

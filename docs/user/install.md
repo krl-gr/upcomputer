@@ -10,8 +10,8 @@ You can launch Up.computer first and set up providers from **Settings → Provid
 
 ## Command line
 
-The `up` command comes with the desktop app (see [below](#the-up-command)); a
-standalone download is not published yet.
+The `up` command comes with the desktop app (see [below](#the-up-command)). On a
+Linux server without a desktop, [install it on its own](#linux-server-without-a-desktop).
 
 | Task                                  | Command                                                                 |
 | ------------------------------------- | ----------------------------------------------------------------------- |
@@ -23,6 +23,29 @@ standalone download is not published yet.
 
 If `up` reports a server is already running, connect with `up pair` or pass a separate
 `--base-dir`. Run `up --help` for all commands.
+
+### Linux server without a desktop
+
+For a rented server or a computer without a screen, install only the Up.computer server
+and its `up` command. This download is in Nightly builds only for now, for Linux on x64 and arm64:
+
+```bash
+curl -fsSL https://up.computer/install.sh | sh
+up remote
+```
+
+Run it as your normal user, not as root. `up` goes to `~/.local/bin`; if that folder is not on
+your `PATH`, the installer prints the command that adds it. `up remote` keeps Up.computer running
+in the background and connects your other devices ([Remote access](./remote-access.md)).
+
+- **Use the Nightly desktop app with it.** A Stable app can't update this server to its own version.
+- **Providers**: Install and sign in to your coding agents on the server ([Providers](#providers)).
+- **Browser**: Run `sudo up browser setup` once ([Browser host setup](./remote-access.md#browser-host-setup)).
+- **Not available without a desktop**: computer use. Android devices need the Android tools on the server ([Devices](./devices.md#host-prerequisites)).
+- **System**: It needs glibc, so it does not run on Alpine Linux.
+- **Update or remove**: Run `up update` or `up uninstall`. Your chats and settings stay in `~/.upcomputer/userdata`.
+
+Set `T3CODE_VERSION=<version>` before `sh` to install an exact Nightly version.
 
 ## Desktop app
 
@@ -47,7 +70,7 @@ terminal afterwards. **Remove** takes it off again.
 
 ### Windows Subsystem for Linux
 
-Select a WSL distro in **Settings → Sharing & access** to run agents and projects inside WSL (install provider CLIs inside that distro). Up.computer manages its own server runtime inside WSL automatically.
+Select a WSL distro in **Settings → Sharing & access** to run agents and projects inside WSL (install provider CLIs inside that distro). Up.computer manages its own server runtime inside WSL automatically. The `up` command installs on Windows, also with **WSL only** on.
 
 ## Mobile app
 
@@ -60,7 +83,7 @@ local network or Tailscale. See [Remote access](./remote-access.md).
 
 ## Providers
 
-Open **Settings → Providers** (web or desktop), select the environment, and enable the providers you use. Installation and sign-in always happen on the **environment's machine**.
+Open **Settings → Providers**, select the environment, and enable the providers you use. Installation and sign-in always happen on the **environment's machine**. The mobile app lists each account once for all your environments: tap one, then an environment, to turn it on, sign in, or change its settings and environment variables. **Add provider** adds another account or provider to the environments you choose. If Codex, Claude or Antigravity is missing on an environment, you can install it there as you sign in. The same page updates a provider that is behind, or shows the command to run when Up.computer can't update that installation.
 
 | Provider         | Install and authenticate                                                                                                                | Guide                                     |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |

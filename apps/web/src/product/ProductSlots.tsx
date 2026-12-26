@@ -6,10 +6,12 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useMessages, type M } from "gt-react";
 
 import { BlankWorkspacePage } from "../components/BlankWorkspacePage";
+import { Empty } from "../components/ui/empty";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "../components/ui/sidebar";
 import { SIDEBAR_AFTER_SEARCH_GAP, SIDEBAR_MENU_SCOPE } from "../sidebarMetrics/sidebarMetrics";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../components/ui/tooltip";
@@ -192,6 +194,23 @@ export function ProductArchiveSections(props: ExperimentalWebArchiveSectionProps
 
 export function ProductChatHeaderAccessory(props: ExperimentalWebThreadAccessoryProps) {
   return chatHeaderAccessoryElements(WEB_PRODUCT, props);
+}
+
+/** What a chat shows before its first message: `children`, or a feature's own for its chats. */
+export function ProductEmptyChat(props: {
+  readonly threadRef: ScopedThreadRef | null;
+  readonly children: ReactNode;
+}) {
+  const { threadRef } = props;
+  const empty = <Empty size="compact">{props.children}</Empty>;
+  if (threadRef === null) return empty;
+  return WEB_PRODUCT.features.reduceRight<ReactNode>(
+    (fallback, feature) =>
+      feature.emptyChat
+        ? createElement(feature.emptyChat, { ...threadRef, fallback, key: feature.id })
+        : fallback,
+    empty,
+  );
 }
 
 export function ProductSidebarSections() {

@@ -4,7 +4,7 @@ Drive Up.computer from your phone, browser (`app.up.computer`), or another deskt
 
 ## UpComputer Connect (recommended)
 
-UpComputer Connect links your host to your other devices without router port-forwarding.
+UpComputer Connect links your host to your other devices without router port-forwarding. Everything goes through the UpComputer Connect tunnel unless you allow [direct connections](#connect-directly-on-the-same-network).
 
 - **Desktop host**: Open **Settings → Sharing & access** and sign in. Signing in to the desktop app turns on UpComputer Connect and agent activity for this computer, and adds the other computers on your account, which then show under **Computers**. While UpComputer Connect is on, computers that join your account later are added too, except one you removed on this computer. If your account already has as many computers as it allows, the app says so and leaves this one off. To stop sharing this computer, turn **UpComputer Connect** off in the same place; signing in again later turns it back on. Closing the desktop app's last window stops its local server; use the [background service](./background-service.md) for unattended access.
 - **CLI / headless host**: Run `up remote` (or `up connect` / `up remote --connect --lan --yes` for non-interactive scripts) and complete the printed sign-in link on any device. Check status with `up status [--json]`.
@@ -18,7 +18,11 @@ On the computer you want to add, run this command with a verified email address 
 up connect --for you@example.com
 ```
 
-Save the code the command prints. You can close the terminal. Within 7 days, open your account menu → **UpComputer Connect** on a signed-in device. Check that the code matches before you approve the computer. The background service connects it automatically.
+Save the code the command prints. You can close the terminal. In the Up.computer desktop app, click the UpComputer Connect notification to review the request. The machine supplies its own name. Only select **Add machine** if the code matches the one you saved. The background service connects it automatically.
+
+Closing the notification, selecting **Not now**, or rejecting a request mutes join notifications for this account on this desktop for 24 hours. Requests made during that time stay silent. To turn off these notifications, go to **Settings → General → Notifications → UpComputer Connect join requests**.
+
+To review pending requests on any signed-in device, open your account menu → **UpComputer Connect**. Requests last up to 7 days and can expire earlier if the list fills up. If your request disappears before you approve it, run the command again and compare the new code.
 
 Run `up connect request status` to check progress or `up connect request cancel` to withdraw the request. If setup fails after the computer uses your approval, run the command again and approve the new code.
 
@@ -29,6 +33,16 @@ Environments use their computer's name. To rename one on every device, choose **
 ### Approve new devices
 
 By default, any device signed into your UpComputer Connect account can connect. Turn on **Require approval for new devices** in **Settings → Sharing & access** on the host so new devices must present a short code (valid 10 minutes) that you approve from an existing device or via `up auth connect-device approve <code>`. Revoke devices anytime in **Settings → Sharing & access** or `up auth connect-device revoke <code>`.
+
+### Connect directly on the same network
+
+Turn on **Direct connections** in **Settings → Sharing & access** to let the desktop and mobile apps skip the tunnel when they can reach the host over your LAN or Tailscale. This is faster and allows attachments up to 2 GB. It is off by default, and you can switch it at any time without a restart.
+
+- Devices still need to sign in.
+- The connection is plain HTTP, so on a LAN it is not encrypted. Leave it off on a network you don't trust.
+- While it is off, the host accepts connections only through the tunnel and from the computer itself.
+- The switch appears while UpComputer Connect is on. A host that already listens on the network, through **Network access**, `up remote --lan`, or `T3CODE_HOST`, does not use it.
+- On Windows, allow Up.computer when Windows Firewall asks.
 
 ### Machine limit
 
@@ -43,9 +57,9 @@ Each UpComputer Connect account can link up to **3 host machines** (phones and b
 
 ### Reach one machine several ways
 
-A host can have multiple routes (LAN, Tailscale, VPN, public URL, SSH, UpComputer Connect). Up.computer automatically learns LAN and Tailscale routes when network access is enabled, connects over the fastest working route, and switches back to higher-priority routes when you return home. On Android, connections follow the saved order. For example, placing LAN and Tailscale above UpComputer Connect gives both direct routes time to respond before the app tries the relay. Reorder or add routes in **Settings → Environments** (**Add route**).
+A host can have multiple routes (LAN, Tailscale, VPN, public URL, SSH, UpComputer Connect). Up.computer learns LAN and Tailscale routes from any host that has **Direct connections** or network access on. It reconnects over the route that worked last, then moves to a higher-priority route once that one is connected, so switching never interrupts your session. Reorder or add routes in **Settings → Environments** (**Add route**).
 
-Routes Up.computer finds for a machine you added through UpComputer Connect still sign in through UpComputer Connect, so they stop working if UpComputer Connect is unreachable. To make one independent, choose **Pair directly** on that route while you are connected through UpComputer Connect. The button appears only when the machine runs an Up.computer version that supports it; update the machine if you don't see it. The host then lists this device under **Sharing & access** like any paired device, and you can revoke it there. Signing out of UpComputer Connect, or switching accounts, removes these routes from the device.
+Routes Up.computer finds for a machine you added through UpComputer Connect still sign in through UpComputer Connect, so they stop working within an hour if UpComputer Connect is unreachable. To make one independent, choose **Pair directly** on that route while you are connected through UpComputer Connect. The button appears only when the machine runs an Up.computer version that supports it; update the machine if you don't see it. The host then lists this device under **Sharing & access** like any paired device, and you can revoke it there. Signing out of UpComputer Connect, or switching accounts, removes these routes from the device.
 
 ### Tailscale HTTPS
 
@@ -82,7 +96,7 @@ Up.computer learns which machines stay online. A machine that is online less tha
 
 ## Desktop-managed SSH
 
-In the desktop app, open **Settings → Environments → Add environment → SSH** and enter a host or SSH alias (e.g. `user@example.com`). Up.computer downloads its runtime to `~/.upcomputer/runtime` on the Linux or Apple Silicon macOS host, starts or reuses a server, and manages port forwarding automatically.
+In the desktop app, open **Settings → Environments → Add environment → SSH** and enter a host or SSH alias (e.g. `user@example.com`). The Nightly app downloads its runtime to `~/.upcomputer/runtime` on a Linux host, starts or reuses a server, and manages port forwarding automatically. With the Stable app, or a macOS host, first install the same Up.computer version on the host, with its [`up` command](./install.md#the-up-command).
 
 - Provider CLIs must be on a non-interactive login shell's `PATH` (check with `ssh user@example.com 'sh -lc "command -v claude codex"'`).
 - For 2FA/Duo hosts on macOS/Linux, enable SSH `ControlMaster` in `~/.ssh/config` and open a terminal SSH session first.
@@ -132,9 +146,13 @@ You can also tell the agent to move it, for example "I need to wrap up, move thi
 
 If you choose a machine this app is connected to and it still needs a link, you can set up that link from the move card. If the project is missing, choose **Add project and move** to clone it on the destination as part of the move.
 
-The thread continues there in a new worktree of the project with the same repository, and the copy here becomes read-only with a way to open it there. If the thread's branch is already checked out on the other machine, that checkout is left alone and the new worktree starts without a branch, on the thread's commit. Scheduled tasks that send to the thread stay on this machine and turn off the next time they run, so create them again on the other machine. Ignored files such as `.env` stay behind, and a move larger than 50 MB asks you to push the branch first. A long conversation arrives with its most recent messages. Submodules are checked out on the other machine from their remotes according to its worktree submodule setting (a move with uncommitted submodule or parent gitlink changes is refused if that setting is **Skip**—commit the parent gitlink change or choose another submodule setting on the other machine), so commit and push any changes inside a submodule first; run `git submodule init -- <path>` there if you later run Git submodule commands in the moved worktree.
+A **No project** thread continues in its own new folder under **No project** on the other machine. Update Up.computer on both machines first. The folder can contain up to 10,000 files and folders and must fit in a 50 MiB transfer. Files excluded by `.gitignore`, `.env` files and their variants, and `node_modules` stay behind. The move stops if the folder contains links, special files, nested Git repositories, or names with colons or backslashes. If the other machine treats two names as the same file, the move also stops. In both cases the original thread stays active.
 
-If the other machine's branch is not checked out there and has commits this one lacks, the move is refused and nothing changes on either side. A thread whose folder is not a Git repository with at least one commit cannot move.
+A Git checkout continues in a new worktree of the project with the same repository. After either kind of move, the copy here becomes read-only with a way to open it there.
+
+If the thread's branch is already checked out on the other machine, that checkout is left alone and the new worktree starts without a branch, on the thread's commit. Scheduled tasks that send to the thread stay on this machine and turn off the next time they run, so create them again on the other machine. Ignored files such as `.env` stay behind, and a move larger than 50 MB asks you to push the branch first. A long conversation arrives with its most recent messages. Submodules are checked out on the other machine from their remotes according to its worktree submodule setting (a move with uncommitted submodule or parent gitlink changes is refused if that setting is **Skip**—commit the parent gitlink change or choose another submodule setting on the other machine), so commit and push any changes inside a submodule first; run `git submodule init -- <path>` there if you later run Git submodule commands in the moved worktree.
+
+If the other machine's branch is not checked out there and has commits this one lacks, the move is refused and nothing changes on either side. Outside **No project**, the thread's folder must be a Git repository with at least one commit.
 
 Update Up.computer on both machines before moving a thread with Git LFS files or subagent branches. Stage any renames, copies or deletions of LFS files before moving. Commit and push new or changed LFS content first. LFS files inside a submodule cannot move.
 
@@ -151,6 +169,12 @@ Over a link with less than full access, the thread arrives limited the way that 
 ## Manage or revoke access
 
 Manage pairing links and active client sessions in **Settings → Sharing & access** or via `up auth --help`.
+
+The page covers every environment at once. It lists each client once, with when it last connected to each environment, followed by the pairing links still open. Pick one environment at the top on web and desktop, or in the filter on mobile, to see only that one; on web and desktop this also shows what belongs to that computer, such as network access and its MCP address.
+
+The switches below, such as **Require approval** and the managed tunnel, change every environment shown that allows it. A switch is off and says "Mixed" while environments differ; turning it on turns it on everywhere. Most phones can turn a tunnel off but not on again, so the app asks first.
+
+Open a device to revoke it on every environment shown that lists it and that you can manage. **Sign out all other clients** signs out every client except this one, ends unused pairing links, and breaks the links other machines have to these environments. The app names any environment where a client may still have access, so you can try again there. Clients that only look alike stay separate sessions, because Up.computer can't tell whether they are the same device. If a device you revoke is also listed as a separate client, revoke that one too.
 
 - **Scoped tokens**: Pass `--scope <scope>` (repeatable) to `up pair`, `up auth pairing create`, or `up auth session issue` to restrict permissions (e.g. `orchestration:read`, `source-control:write`, `filesystem:read`, `filesystem:write`, `terminal:operate`, `relay:configure`). Re-pair with a fresh link to change an existing client's scopes.
 - **Deregister from UpComputer Connect**: Open your account menu → **UpComputer Connect → Deregister** (or `up connect unlink` / `up connect logout` on CLI hosts). Idle tunnels are automatically cleaned up after 5–10 minutes offline and recreated on reconnect (hosts on older versions offline for 7+ days need an update first).

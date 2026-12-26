@@ -9,8 +9,13 @@ import * as Effect from "effect/Effect";
 import * as Deferred from "effect/Deferred";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
-import { ChildProcess, ChildProcessSpawner } from "effect/process";
+import * as Ref from "effect/Ref";
+import * as TestClock from "effect/testing/TestClock";
+import * as ChildProcess from "effect/process/ChildProcess";
+import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
+import packageJson from "../../package.json" with { type: "json" };
+import * as DatabaseMigrationProgress from "../persistence/DatabaseMigrationProgress.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import { SERVICE_LOG_MAX_BYTES } from "../serviceLauncher.ts";
 import { BOOT_SERVICE_PLIST_FILE } from "./bootService.ts";
@@ -76,8 +81,8 @@ it.effect.each([
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-trial-" });
       const baseDir = path.join(root, ".t3");
       const exe = (version: string) => path.join(baseDir, "runtime/versions", version, "t3");
-      const installed = path.join(root, ".local/bin/t3");
-      const recordedLauncher = path.join(root, "custom/bin/t3");
+      const installed = path.join(root, ".local/bin/up");
+      const recordedLauncher = path.join(root, "custom/bin/up");
       for (const version of ["1.0.0", "1.1.0"]) {
         const file = exe(version);
         yield* fs.makeDirectory(path.dirname(file), { recursive: true });
@@ -193,6 +198,38 @@ it.effect("returns the launcher-generated ID only after update acceptance", () =
   }),
 );
 
+it.effect("tells the launcher a trial is still migrating, and only then", () =>
+  Effect.gen(function* () {
+    const host = new FakeLauncherProcess({
+      protocol: SERVICE_LAUNCHER_PROTOCOL,
+      childVersion: packageJson.version,
+      update: {
+        id: "update-id",
+        fromVersion: "1.0.0",
+        targetVersion: packageJson.version,
+        dbPath: "/tmp/state.sqlite",
+        status: "pending",
+      },
+    });
+    const progress = yield* DatabaseMigrationProgress.DatabaseMigrationProgress;
+    yield* Layer.build(ServiceLauncherClient.layerReportTrialMigrations).pipe(
+      Effect.provideService(ServiceLauncherClient.ServiceLauncherHostProcess, host),
+      Effect.provideService(HostProcess.Environment, host.env),
+    );
+    yield* TestClock.adjust("1 minute");
+    expect(host.sent).toEqual([]);
+    yield* Ref.set(progress.current, { current: 1, total: 2, long: true });
+    yield* TestClock.adjust("2 minutes");
+    expect(host.sent).toEqual([
+      { type: "migrating", updateId: "update-id" },
+      { type: "migrating", updateId: "update-id" },
+    ]);
+    yield* Ref.set(progress.current, null);
+    yield* TestClock.adjust("2 minutes");
+    expect(host.sent).toHaveLength(2);
+  }).pipe(Effect.provide(DatabaseMigrationProgress.layer)),
+);
+
 it.effect("preserves a launcher rejection as a distinct error", () =>
   Effect.gen(function* () {
     const host = new FakeLauncherProcess({
@@ -257,8 +294,8 @@ it.layer(NodeServices.layer)("self-update launchers", (it) => {
         const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-" });
         const baseDir = path.join(root, ".t3");
         const exe = (version: string) => path.join(baseDir, "runtime/versions", version, "t3");
-        const installed = path.join(root, "custom/bin/t3");
-        const onPath = path.join(root, "bin/t3");
+        const installed = path.join(root, "custom/bin/up");
+        const onPath = path.join(root, "bin/up");
         for (const file of [exe("1.0.0"), exe("1.5.0"), exe("2.0.0")]) {
           yield* fs.makeDirectory(path.dirname(file), { recursive: true });
           yield* fs.writeFileString(file, "");
@@ -346,8 +383,8 @@ it.layer(NodeServices.layer)("self-update launchers", (it) => {
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-" });
       const baseDir = path.join(root, ".t3");
-      const installed = path.join(root, ".local/bin/t3");
-      const onPath = path.join(root, "bin/t3");
+      const installed = path.join(root, ".local/bin/up");
+      const onPath = path.join(root, "bin/up");
       const foreign = path.join(root, "other-home/runtime/versions/1.0.0/t3");
       const target = path.join(baseDir, "runtime/versions/2.0.0/t3");
       for (const file of [installed, foreign, target]) {

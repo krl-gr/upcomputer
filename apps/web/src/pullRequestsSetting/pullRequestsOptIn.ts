@@ -1,4 +1,4 @@
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 
 /*
  * The "Pull requests" switch as the product flag reader sees it. Upstream state

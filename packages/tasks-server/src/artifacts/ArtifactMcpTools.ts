@@ -1,4 +1,6 @@
-import { PROVIDER_DISPLAY_NAMES, ProjectId, ProviderDriverKind } from "@t3tools/contracts";
+import { ProjectId } from "@t3tools/contracts/baseSchemas";
+import { PROVIDER_DISPLAY_NAMES } from "@t3tools/contracts/model";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import {
   ARTIFACT_MAX_ASSET_BYTES,
   ArtifactConflict,
@@ -14,17 +16,19 @@ import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
-import { McpSchema } from "effect/ai";
+import * as McpSchema from "effect/ai/McpSchema";
 
 import {
   latestActiveRun,
   makeIsServerInternalPath,
   McpInvocationContext,
   McpToolAccess,
+  noteToolFailure,
   ProjectStoreV2,
   resultToolkitRegistration,
   ThreadManagementService,
 } from "../../../../apps/server/src/extensionApi.ts";
+import { toolFailureCode } from "../mcp/toolFailureCode.ts";
 import { BotService } from "../bots/BotService.ts";
 import { TaskRepository } from "../persistence/TaskRepository.ts";
 import { ArtifactService, type ArtifactOrigin } from "./ArtifactService.ts";
@@ -43,6 +47,7 @@ const reply = (value: unknown, isError = false) =>
 
 const result = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
   effect.pipe(
+    Effect.tapError((cause) => noteToolFailure(toolFailureCode(cause))),
     Effect.match({
       onFailure: (cause) =>
         isConflict(cause)

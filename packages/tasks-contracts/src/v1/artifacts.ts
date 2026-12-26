@@ -1,4 +1,10 @@
-import { IsoDateTime, ProjectId, RunId, ThreadId, TrimmedNonEmptyString } from "@t3tools/contracts";
+import {
+  IsoDateTime,
+  ProjectId,
+  RunId,
+  ThreadId,
+  TrimmedNonEmptyString,
+} from "@t3tools/contracts/baseSchemas";
 import * as Schema from "effect/Schema";
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
@@ -100,6 +106,8 @@ export type ArtifactVersion = typeof ArtifactVersion.Type;
 
 export const ArtifactListInput = Schema.Struct({
   projectId: Schema.optional(ProjectId),
+  /** Only what was made in this chat. A server that predates this lists every chat's. */
+  sourceThreadId: Schema.optional(ThreadId),
   /** Every tag must be on the artifact. */
   tags: Schema.optional(ArtifactTags),
   /** Matches titles and tags, without regard to case. */
@@ -325,3 +333,39 @@ export const artifactMarkdownLink = (
   link: { readonly id: string; readonly version: number | null },
   title: string,
 ) => `[${title.replace(/[\\[\]`<]/g, "\\$&")}](${artifactHref(link)})`;
+
+const MARKDOWN_LINK = /\[((?:\\.|[^\\[\]])+)\]\((artifact:\/\/[^\s)]+)\)/gi;
+
+export interface ArtifactLinkOccurrence {
+  readonly link: ArtifactLink;
+  readonly title: string;
+  readonly source: string;
+  readonly start: number;
+  readonly end: number;
+}
+
+/** A text for a line that shows no chips: each artifact link as its title. */
+export const artifactLinksToPlainText = (text: string) =>
+  collectArtifactLinks(text).reduceRight(
+    (rest, { start, end, title }) => rest.slice(0, start) + title + rest.slice(end),
+    text,
+  );
+
+/** The artifact links written in a text as `artifactMarkdownLink` writes them. */
+export function collectArtifactLinks(text: string): ArtifactLinkOccurrence[] {
+  return [...text.matchAll(MARKDOWN_LINK)].flatMap((match) => {
+    const [source, label = "", href = ""] = match;
+    const link = parseArtifactHref(href);
+    return link === null
+      ? []
+      : [
+          {
+            link,
+            title: label.replace(/\\(.)/g, "$1"),
+            source,
+            start: match.index,
+            end: match.index + source.length,
+          },
+        ];
+  });
+}

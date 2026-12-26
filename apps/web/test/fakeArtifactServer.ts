@@ -1,6 +1,6 @@
 // A Tasks server that keeps artifacts in memory. The app's own Tasks client and artifact store
 // talk to it, so a test drives what a bot does and reads what the server was told.
-import { ProjectId, type ThreadId } from "@t3tools/contracts";
+import { ProjectId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   type Artifact,
   ARTIFACTS_RPC_METHODS,
@@ -45,7 +45,7 @@ export interface FakeArtifactInput {
   /** Bundled PNG files, all the same pixel. */
   readonly images?: ReadonlyArray<string>;
   readonly archived?: boolean;
-  /** Left out of the list, as an artifact past its limit is. */
+  /** Left out of the full list, as an artifact past its limit is; its chat's list has it. */
   readonly unlisted?: boolean;
 }
 
@@ -106,9 +106,15 @@ export function installFakeArtifactServer() {
   const handlers: Record<string, unknown> = {
     [TASKS_RPC_METHODS.subscribe]: () => Stream.never,
     [TASKS_RPC_METHODS.runCounts]: () => Effect.succeed({}),
-    [ARTIFACTS_RPC_METHODS.list]: () =>
+    [ARTIFACTS_RPC_METHODS.list]: ({ sourceThreadId }: { sourceThreadId?: ThreadId }) =>
       Effect.sync(() =>
-        [...stored.values()].filter((entry) => !entry.unlisted).map((entry) => entry.artifact),
+        [...stored.values()]
+          .filter((entry) =>
+            sourceThreadId === undefined
+              ? !entry.unlisted
+              : entry.artifact.sourceThreadId === sourceThreadId,
+          )
+          .map((entry) => entry.artifact),
       ),
     [ARTIFACTS_RPC_METHODS.get]: (input: { id: string }) =>
       Effect.map(find(input.id), (entry) => entry.artifact),

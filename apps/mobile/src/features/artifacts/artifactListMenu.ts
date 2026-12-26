@@ -3,7 +3,10 @@ import type {
   ArtifactListView,
   ScopedArtifact,
 } from "@t3tools/tasks-client/artifacts/artifactLists";
-import { artifactTags } from "@t3tools/tasks-client/artifacts/artifactLists";
+import {
+  artifactTags,
+  DEFAULT_ARTIFACT_FILTERS,
+} from "@t3tools/tasks-client/artifacts/artifactLists";
 import type { useGT } from "gt-react-native";
 
 import type { AppBarMenu } from "../../components/ui/AppBar.types";
@@ -50,9 +53,12 @@ export function artifactListMenu(
   );
   const projects = input.projects.filter((project) => used.has(artifactProjectKey(project)));
   const tags = [...new Set([...artifactTags(artifacts), ...filters.tags])];
-  const applied = [projectKey !== null, filters.tags.length > 0, filters.archived].filter(
-    Boolean,
-  ).length;
+  const applied = [
+    projectKey !== null,
+    filters.tags.length > 0,
+    filters.thisChat,
+    filters.archived,
+  ].filter(Boolean).length;
   return {
     title: applied > 0 ? gt`View and filters, ${{ count: applied }} applied` : gt`View and filters`,
     icon: "up.more-horizontal",
@@ -134,6 +140,13 @@ export function artifactListMenu(
               ]
             : []),
           {
+            id: "this-chat",
+            title: gt`This chat`,
+            icon: menuIcon("bubble.left"),
+            selected: filters.thisChat,
+            onPress: () => onFilters({ ...filters, thisChat: !filters.thisChat }),
+          },
+          {
             id: "archived",
             title: gt`Show archived`,
             icon: menuIcon("archivebox"),
@@ -149,7 +162,7 @@ export function artifactListMenu(
               title: gt`Reset`,
               icon: menuIcon("arrow.uturn.backward"),
               onPress: () => {
-                onFilters({ tags: [], archived: false });
+                onFilters(DEFAULT_ARTIFACT_FILTERS);
                 onProject(null);
               },
             },

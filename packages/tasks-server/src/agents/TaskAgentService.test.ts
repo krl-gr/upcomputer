@@ -15,12 +15,9 @@ import {
   type TaskEvent,
   TaskEventId,
 } from "@t3tools/tasks-contracts/v1";
-import {
-  ProjectId,
-  ProviderInstanceId,
-  ThreadId,
-  type OrchestrationV2ServerCommand,
-} from "@t3tools/contracts";
+import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ServerCommand } from "@t3tools/contracts/orchestrationV2";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
@@ -35,6 +32,7 @@ import {
 import type { ThreadManagementSendInput } from "../../../../apps/server/src/orchestration-v2/ThreadManagementService.ts";
 import * as ServerSettings from "../../../../apps/server/src/serverSettings.ts";
 import { handOffAgents, handOffPatch } from "../../../tasks-web/src/planner/logic/handOff.ts";
+import { RemoteTaskAgentRuns } from "./RemoteTaskAgentRuns.ts";
 import { AllChatsInstructionsLive } from "../persistence/AllChatsInstructions.ts";
 import { TASK_MIGRATION_CONTRIBUTION } from "../persistence/migrations/index.ts";
 import { TaskRepository, type TaskRepositoryShape } from "../persistence/TaskRepository.ts";
@@ -75,6 +73,7 @@ function agent(overrides: Partial<TaskAgent> = {}): TaskAgent {
     createdAt: now,
     updatedAt: now,
     archivedAt: null,
+    runOn: null,
     ...overrides,
   };
 }
@@ -121,6 +120,8 @@ function run(overrides: Partial<TaskAgentRun> = {}): TaskAgentRun {
     completedAt: "2026-08-04T11:20:00.000Z",
     triggerRunId: null,
     continuesRunId: null,
+    remoteEnvironmentId: null,
+    remoteThreadId: null,
     ...overrides,
   };
 }
@@ -336,6 +337,7 @@ async function firstTurn(input: {
         listAllActiveAgentRuns: () => Effect.succeed([]),
         listAllAgents: () => Effect.succeed([configuredAgent]),
         listAllTasks: () => Effect.succeed([assignedTask]),
+        listRemoteStops: () => Effect.succeed([]),
         listTriggerCandidates: () => Effect.succeed([assignedTask]),
         getById: () => Effect.succeedSome(assignedTask),
         getAgentById: () => Effect.succeedSome(configuredAgent),
@@ -354,8 +356,10 @@ async function firstTurn(input: {
     const layer = TaskAgentServiceLive.pipe(
       Layer.provideMerge(
         Layer.mergeAll(
+          sql,
           store,
           Layer.succeed(TaskRepository, repository),
+          Layer.succeed(RemoteTaskAgentRuns, {} as never),
           Layer.succeed(ThreadManagementService, {
             dispatch: (_command: OrchestrationV2ServerCommand) => Effect.succeed({}),
             sendToThread: (input: ThreadManagementSendInput) =>
@@ -405,6 +409,20 @@ test("a run prompt gets the global taskExecution plus its project's, from real s
   NodeAssert.ok(!turn?.includes("Other project rule."));
 });
 
+test("a run with an empty taskExecution still learns how a run ends", async () => {
+  const turn = await firstTurn({ taskExecution: [{ projectId: null, text: "" }] });
+  NodeAssert.ok(turn !== undefined);
+  NodeAssert.ok(turn.includes("Task execution guidance:\n(none)\n\nAssigned task:"), turn);
+  const protocol = turn.slice(turn.indexOf("Task system protocol:"));
+  NodeAssert.ok(
+    protocol.includes("task_update with the final status and assigneeAgentRunId null"),
+    protocol,
+  );
+  NodeAssert.ok(protocol.includes('With status "Blocked" the run ends as blocked'), protocol);
+  NodeAssert.ok(protocol.includes("While an agent started with delegate_task works"), protocol);
+  NodeAssert.ok(/~~~task_agent_result\n\{"status":.*\}\n~~~$/.test(protocol), protocol);
+});
+
 function taskEvent(kind: string, payload: unknown, createdAt: string): TaskEvent {
   return {
     id: TaskEventId.make(`event-${createdAt}`),
@@ -421,8 +439,10 @@ test("a first run without events gets no event or previous-run section", async (
   NodeAssert.ok(!turn.includes("Recent task events"), turn);
   NodeAssert.ok(!turn.includes("Your previous run"), turn);
   NodeAssert.ok(turn.includes("Metadata:\n(none)\n\nAgent run identity:"), turn);
-  NodeAssert.ok(turn.includes("so do not call task_get at the start"), turn);
-  NodeAssert.ok(turn.includes('Claim the task by setting assigneeAgentRunId to "task-agent-run-'));
+  NodeAssert.match(
+    turn,
+    /This run does not hold the task\. Setting assigneeAgentRunId to "task-agent-run-[^"]+" claims it\./,
+  );
 });
 
 test("a repeat run's first message carries recent events and its previous run, deterministically", async () => {

@@ -3,7 +3,7 @@ import {
   NonNegativeInt,
   PositiveInt,
   TrimmedNonEmptyString,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
 import * as Schema from "effect/Schema";
 
 import { LEGACY_TASK_WORKFLOW_VERSION, type TaskWorkflowVersion } from "./tasks.ts";
@@ -23,12 +23,23 @@ export type TaskPromptSettings = typeof TaskPromptSettings.Type;
 
 /**
  * Without `projectId`, the global texts. With it, that project's additions,
- * which are added after the global texts for the project's tasks.
+ * which are added after the global texts for the project's chats and tasks.
  */
 export const TaskPromptSettingsGetInput = Schema.Struct({
   projectId: Schema.optional(TrimmedNonEmptyString),
 });
 export type TaskPromptSettingsGetInput = typeof TaskPromptSettingsGetInput.Type;
+
+/**
+ * `allChats` comes with a project's additions only; clients read the global text
+ * from the `customInstructions` setting. A server from before per-project All
+ * chats leaves it out, and then refuses to save it.
+ */
+export const TaskPromptSettingsGetResult = Schema.Struct({
+  ...TaskPromptSettings.fields,
+  allChats: Schema.optional(Schema.String),
+});
+export type TaskPromptSettingsGetResult = typeof TaskPromptSettingsGetResult.Type;
 
 export const TASK_PROMPT_FIELDS = [
   "taskCreation",
@@ -41,7 +52,8 @@ export type TaskPromptField = typeof TaskPromptField.Type;
 
 /**
  * The fields the instructions tools edit: the four task fields and `allChats`,
- * the core `customInstructions` setting that every chat and task run gets.
+ * which every chat and task run gets. Its global text is the core
+ * `customInstructions` setting; a project's addition is stored with its task fields.
  */
 export const INSTRUCTIONS_FIELDS = ["allChats", ...TASK_PROMPT_FIELDS] as const;
 export const InstructionsField = Schema.Literals(INSTRUCTIONS_FIELDS);
@@ -56,12 +68,11 @@ const InstructionsTexts = Schema.Struct({
 });
 
 /**
- * The settings page save; fields left out stay as they are. `allChats` is the
- * core `customInstructions` setting: saving it here records it in the
+ * The settings page save; fields left out stay as they are. The global `allChats`
+ * is the core `customInstructions` setting: saving it here records it in the
  * instructions history. `base` holds the text a field had when the page loaded
  * it: a field whose current text differs was changed elsewhere and is not saved.
- * With `projectId` the save edits that project's additions; `allChats` is
- * global only and is refused then.
+ * With `projectId` the save edits that project's additions.
  */
 export const TaskPromptSettingsUpdateInput = Schema.Struct({
   projectId: Schema.optional(TrimmedNonEmptyString),
@@ -222,12 +233,14 @@ Reviewer, started by its own tag or status:
 - End with one task_update that hands the task to a person: To Verify, your trigger tag removed, and assigneeAgentRunId: null.`,
   automationCreation: `Create an automation only for genuinely recurring work. Use the user's timezone, make the generated task template self-contained, avoid duplicate open work when appropriate, and leave agent-created automations as drafts for human review.`,
   taskExecution: `Your agent's own instructions come first; where they differ from this, follow them.
-- Start from this prompt: it carries the task, its output, its recent events and whether your run already holds the task. Do not call task_get at the start; call it only right before changing the task, when another run may have changed it.
-- Keep the task status and output current, so a person can evaluate the result without reading the thread.
+- Work only on the assigned task. Start from this prompt: it carries the task, its output and its recent events as the run started, and says whether your run already holds the task. If it does not, claim it first. Do not call task_get at the start; call it only right before changing the task, when another run may have changed it.
+- Keep the task status and output current with concise findings as you work, also when you continue in this thread later, so a person can evaluate the result without reading the thread.
 - Run every command in the foreground and wait for it; start no background processes.
 - Record blockers with evidence. On quota, rate-limit or auth failures, stop and report them; do not retry.
+- To use the result of an agent you started with delegate_task, end your turn without the final task_update and without a task_agent_result block. Your run stays active, and you continue in it when that agent finishes.
 - If your instructions define a queue hand-off, do it before the final update.
-- Do everything else first, then make exactly one final task_update with assigneeAgentRunId: null. It ends the run. When the work is finished, give that update the status To Verify so a person checks it. When a person must decide something first, give it Needs You with the question at the top of the output. If you cannot continue, give it the status Blocked and the blocker in the output; the run then ends as blocked.`,
+- Do everything else first, then make exactly one final task_update with assigneeAgentRunId: null, as your last call. It ends the run. When the work is finished, give that update the status To Verify so a person checks it. When a person must decide something first, give it Needs You with the question at the top of the output. If you cannot continue, give it the status Blocked, with the blocker and what you need in the output; the run then ends as blocked.
+- If you end without that update, finish your last message with the task_agent_result block shown at the end of this prompt. Give it a status only if you did not set one.`,
 };
 
 export function defaultTaskPromptSettings(version: TaskWorkflowVersion): TaskPromptSettings {

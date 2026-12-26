@@ -1,12 +1,19 @@
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
+import { providerSkillHasFile } from "@t3tools/client-runtime/providerSkills";
+import {
+  pastedSecretReferenceFiles,
+  secretRequestPrivacyNote,
+} from "@t3tools/client-runtime/secret-request";
 import * as Dialog from "./ui/Dialog";
-import { ComposerContextId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { ComposerContextId } from "@t3tools/contracts/composerContext";
 import { useAtomValue } from "@effect/atom-react";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { useMessages, T, useGT, plural, part } from "gt-react-native";
-import { useEffect, useState } from "react";
-import type { EnvironmentId } from "@t3tools/contracts";
+import { useEffect, useImperativeHandle, useRef, useState } from "react";
+import { Platform } from "react-native";
+import { KeyboardController } from "react-native-keyboard-controller";
 import { encodeComposerContextFragment } from "@t3tools/shared/composerContextClipboard";
 import { collectComposerContextReferences } from "@t3tools/shared/composerContextReferences";
 import { resolveComposerChipRange } from "@t3tools/shared/composerInlineTokens";
@@ -15,9 +22,13 @@ import {
   serializeAssistantCitation,
   withAssistantCitationComment,
 } from "@t3tools/shared/assistantCitations";
+import { collectArtifactLinks } from "@t3tools/tasks-contracts/v1";
 import { AssistantCitationSheet } from "./AssistantCitationSheet";
 import { ComposerEditor as NativeComposerEditor } from "../native/T3ComposerEditor";
-import type { ComposerEditorProps as NativeComposerEditorProps } from "../native/T3ComposerEditor";
+import type {
+  ComposerEditorHandle,
+  ComposerEditorProps as NativeComposerEditorProps,
+} from "../native/T3ComposerEditor";
 import {
   appendComposerDraftAttachments,
   composerContextImportsAtom,
@@ -40,6 +51,7 @@ import { queuedEditAttachmentIds } from "../state/queued-run-edit";
 import { enrichedModelDetails, enrichedModelReference } from "../lib/enrichedLinkPresentation";
 import { useModelMentions } from "../state/model-mentions";
 import { mobilePreferencesAtom } from "../state/preferences";
+import { useOpenArtifact } from "../features/artifacts/openArtifact";
 import { useOpenThreadLink } from "../features/threads/useOpenThreadLink";
 import { useLinkedEnvironments } from "../state/peerLinks";
 import { ComposerContextSheet } from "./ComposerContextSheet";
@@ -55,6 +67,8 @@ export type ComposerEditorProps = NativeComposerEditorProps & {
   readonly acceptPendingContextPaste?: boolean;
   readonly onContextPasteStart?: () => (success: boolean) => void;
   readonly draftKey?: string | null;
+  /** The chat this composer writes to, where an artifact opens; null for a chat that does not exist yet. */
+  readonly chatKey?: string | null;
   readonly hidden?: boolean;
   readonly environmentId?: EnvironmentId;
   readonly onOpenMention?: (path: string) => void;
@@ -67,6 +81,7 @@ export function ComposerEditor({
   acceptPendingContextPaste,
   onContextPasteStart,
   draftKey,
+  chatKey = null,
   hidden,
   environmentId,
   onOpenMention,
@@ -103,7 +118,15 @@ export function ComposerEditor({
     end: number;
     original: string;
     generation: number;
+    typing: boolean;
   } | null>(null);
+  const editorRef = useRef<ComposerEditorHandle>(null);
+  useImperativeHandle(props.ref, () => ({
+    focus: () => editorRef.current?.focus(),
+    blur: () => editorRef.current?.blur(),
+    setSelection: (selection) => editorRef.current?.setSelection(selection),
+    flushPendingInput: async () => (await editorRef.current?.flushPendingInput()) ?? false,
+  }));
   const selected = opened && opened.generation === readResetGeneration() ? opened : null;
   const linkedEnvironments = useLinkedEnvironments(environmentId ?? null);
   const models = useModelMentions(environmentId ?? draft.project?.environmentId, props.value);
@@ -212,6 +235,7 @@ export function ComposerEditor({
         })
       : "";
   const openThreadLink = useOpenThreadLink(environmentId ?? null);
+  const openArtifact = useOpenArtifact(chatKey);
   const selectedReference = selected
     ? collectComposerContextReferences(selected.source)[0]
     : undefined;
@@ -222,6 +246,10 @@ export function ComposerEditor({
   const selectedSkill = selectedSkillName
     ? props.skills?.find((skill) => skill.name === selectedSkillName)
     : undefined;
+  const selectedSkillPath =
+    selectedSkill?.path && providerSkillHasFile({ path: selectedSkill.path })
+      ? selectedSkill.path
+      : undefined;
   const record = draft.context?.records.find(
     (entry) => entry.contextId === selectedReference?.contextId,
   );
@@ -230,16 +258,28 @@ export function ComposerEditor({
     const current = draftKey ? getComposerDraftSnapshot(draftKey).text : props.value;
     return resolveComposerChipRange(selected.original, current, selected);
   };
+  // On iPhone, a message field that keeps the cursor brings its keyboard up over the quote's sheet
+  // when the sheet's menu opens, so the cursor leaves it until the sheet closes.
+  const leaveEditor = () => {
+    if (opened?.typing) editorRef.current?.blur();
+  };
+  const closeQuote = () => {
+    setOpened(null);
+    if (opened?.typing) editorRef.current?.focus();
+  };
   const removeSelected =
     props.readOnly || props.editable === false
       ? undefined
       : () => {
           const range = liveRange();
           if (range) {
-            changeText(range.current.slice(0, range.start) + range.current.slice(range.end));
-            props.onSelectionChange?.({ start: range.start, end: range.start });
+            const { current, start } = range;
+            // The space a quote was added with leaves with it.
+            const spaced = current[range.end] === " " && !/\S/.test(current[start - 1] ?? "");
+            changeText(current.slice(0, start) + current.slice(range.end + (spaced ? 1 : 0)));
+            props.onSelectionChange?.({ start, end: start });
           }
-          setOpened(null);
+          closeQuote();
         };
   const draftWithComment = (comment: string) => {
     const range = liveRange();
@@ -277,6 +317,7 @@ export function ComposerEditor({
       <NativeComposerEditor
         key={hidden ? "hidden" : "visible"}
         {...props}
+        ref={editorRef}
         models={models}
         enterBehavior={props.enterBehavior ?? preferredEnterBehavior}
         onChangeText={changeText}
@@ -296,6 +337,16 @@ export function ComposerEditor({
             onOpenMention(path);
             return;
           }
+          const artifact = collectArtifactLinks(selection.source)[0];
+          if (artifact && environmentId) {
+            openArtifact({ environmentId, ...artifact.link });
+            return;
+          }
+          const [secret] = pastedSecretReferenceFiles(selection.source);
+          if (secret) {
+            Dialog.alert(secret.name, secretRequestPrivacyNote({ delivery: "file" }, m));
+            return;
+          }
           const model = enrichedModelReference(selection.source, models);
           if (model) {
             Dialog.alert(model.label, enrichedModelDetails(model));
@@ -306,7 +357,12 @@ export function ComposerEditor({
             onOpenAttachment(document);
             return;
           }
-          setOpened({ ...selection, original: props.value, generation: readResetGeneration() });
+          setOpened({
+            ...selection,
+            original: props.value,
+            generation: readResetGeneration(),
+            typing: Platform.OS === "ios" && KeyboardController.isVisible(),
+          });
         }}
         onSelectionChange={(selection) => {
           if (draftKey)
@@ -326,7 +382,8 @@ export function ComposerEditor({
       {selectedCitation ? (
         <AssistantCitationSheet
           citation={selectedCitation}
-          onClose={() => setOpened(null)}
+          onShown={leaveEditor}
+          onClose={closeQuote}
           onRemove={removeSelected}
           onCommentChange={commentSelectedCitation}
           canChangeComment={
@@ -360,11 +417,11 @@ export function ComposerEditor({
               : undefined)
           }
           {...(selectedSkill?.description ? { skillDescription: selectedSkill.description } : {})}
-          {...(selectedSkill?.path && onOpenMention
+          {...(selectedSkillPath && onOpenMention
             ? {
                 onOpenSkill: () => {
                   setOpened(null);
-                  onOpenMention(selectedSkill.path!);
+                  onOpenMention(selectedSkillPath);
                 },
               }
             : {})}

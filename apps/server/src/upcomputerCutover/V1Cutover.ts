@@ -24,14 +24,13 @@ import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 import * as NodeSqlite from "node:sqlite";
 
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   ComposerContextId,
-  EnvironmentId,
   OrchestrationMessageContext,
-  ServerSettings,
-  ThreadId,
   type ThreadContextRecord,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/composerContext";
+import { ServerSettings } from "@t3tools/contracts/settings";
 import { formatComposerContextReference } from "@t3tools/shared/composerContextReferences";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import { fromJsonStringPretty, fromLenientJson } from "@t3tools/shared/schemaJson";
@@ -672,6 +671,8 @@ function settingsFileAllChats(settingsPath: string) {
           pending = text;
         }),
       ),
+      // The v2 server reads projects' additions from the database when it starts.
+      applyProject: Effect.fn("AllChatsInstructions.applyProject")(() => Effect.void),
     }),
     write: () => {
       if (pending === undefined) return;

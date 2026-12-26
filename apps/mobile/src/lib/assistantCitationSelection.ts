@@ -97,7 +97,8 @@ function occurrences(text: string, quote: string): number[] {
 
 export function collectMobileAssistantTextSelectors(
   markdown: string,
-  path: string,
+  /** The block the text was selected in; null where the whole markdown is one block. */
+  path: string | null,
   text: string,
   m: M = mSource,
 ) {
@@ -107,10 +108,12 @@ export function collectMobileAssistantTextSelectors(
   const segments = citationSegments(markdown, undefined, undefined, m).filter(
     (segment) => segment.text.trim().length > 0,
   );
-  const segmentIndex = segments.findIndex((segment) => segment.path === path);
-  const segment = segments[segmentIndex];
+  const whole = { text: segments.map((entry) => entry.text).join("\n") };
+  const segmentIndex =
+    path === null ? segments.length - 1 : segments.findIndex((segment) => segment.path === path);
+  const segment = path === null ? whole : segments[segmentIndex];
   if (!segment) return [];
-  const fullText = normalize(segments.map((entry) => entry.text).join("\n"));
+  const fullText = normalize(whole.text);
   const throughSegment = segments
     .slice(0, segmentIndex + 1)
     .map((entry) => entry.text)

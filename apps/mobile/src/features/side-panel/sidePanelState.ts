@@ -62,8 +62,8 @@ export interface SidePanelState {
   /** The tab on screen; null is the new tab, which lists the views. */
   readonly active: SidePanelTabId | null;
   /**
-   * Where the person has been, oldest first, each place once. Closing the tab on screen goes
-   * back to the latest of them that is still there. Tabs opened behind it are not visits.
+   * Where the person has been, oldest first, each place once. Back and closing the tab on screen
+   * go to the latest of them that is still there. Tabs opened behind it are not visits.
    */
   readonly visited: ReadonlyArray<SidePanelVisit>;
 }
@@ -105,7 +105,20 @@ export function showSidePanelOverChat(state: SidePanelState): SidePanelState {
   return visited === state.visited ? state : { ...state, visited };
 }
 
-/** Whether the person is back on the chat, as after closing a tab they came to from it. */
+/**
+ * Back from the tab on screen to the place the person came from. The tab stays open but is no
+ * longer a visit, so two tabs never lead back to each other. Back on the chat, the panel keeps
+ * the tab it showed last.
+ */
+export function goBackInSidePanel(state: SidePanelState): SidePanelState {
+  const visited = state.visited.filter((place) => place !== state.active);
+  const previous = visited.at(-1) ?? SIDE_PANEL_CHAT;
+  return previous === SIDE_PANEL_CHAT
+    ? { ...state, visited: visit(visited, SIDE_PANEL_CHAT) }
+    : { ...state, active: previous, visited };
+}
+
+/** Whether the person is back on the chat, as after leaving a tab they came to from it. */
 export function isSidePanelBackOnChat(state: SidePanelState): boolean {
   return state.visited.at(-1) === SIDE_PANEL_CHAT;
 }

@@ -35,6 +35,8 @@ export type AgentRunReasonCode =
   | "continuation_failed"
   | "continuation_interrupted"
   | "provider_failed"
+  // Its linked computer stayed away too long.
+  | "computer_unreachable"
   | "no_result";
 
 const OUTCOMES = new Set(["completed", "failed", "blocked", "interrupted", "stopped"]);

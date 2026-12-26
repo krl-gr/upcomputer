@@ -91,7 +91,7 @@ tunnel that runs on your computer. The relay does not carry your sessions.
 
 Up.computer does send basic product usage events, such as which provider and model ran and token
 totals. They never include prompts, replies or file contents. To turn them off, turn off
-**Share anonymous usage data** in **Settings > About**, or set `T3CODE_TELEMETRY_ENABLED=false` or
+**Share usage data** in **Settings > About**, or set `T3CODE_TELEMETRY_ENABLED=false` or
 `DO_NOT_TRACK=1` before starting the server. See
 [Product usage data](./telemetry.md) for the full list.
 
@@ -113,7 +113,8 @@ and notarized.
 
 Your agents run wherever Up.computer runs: your desktop, a server or a VPS. You connect to it from
 elsewhere. UpComputer Connect is the easy path: sign in on both sides and link the computer. Pairing
-over your local network and Tailscale work too. On a server without the desktop app, run
+over your local network and Tailscale work too. On a Linux server without the desktop app,
+[install the server on its own](./install.md#linux-server-without-a-desktop), then run
 `up remote`. See [Remote access](./remote-access.md).
 
 There are phone apps too, in beta: iPhone through TestFlight and Android as an APK. Get both from
@@ -127,8 +128,8 @@ as failed is the cause. Tailscale is a good fallback if Connect keeps dropping. 
 
 ## Worktrees are eating my disk. How do I clean them up?
 
-Open **Settings → Worktrees** and turn on **Automatic worktree cleanup**. You can also run a cleanup
-from there right away. See [Storage cleanup](./project-settings.md#storage-cleanup).
+Open **Settings → Worktrees** and turn on **Automatic worktree cleanup**. To run a cleanup right
+away, choose **Delete now** in **Settings → Maintenance → Cleanup**. See [Storage cleanup](./project-settings.md#storage-cleanup).
 
 ## Will my computer sleep in the middle of a long run?
 

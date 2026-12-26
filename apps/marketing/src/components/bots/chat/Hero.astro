@@ -1,0 +1,217 @@
+---
+/**
+ * The first screen: a plain blue ball grows out of the page's top left corner. Once it is there, two
+ * dots appear on it and stretch into eyes. They look to the right, and the first words come in where
+ * they look. A blink ends it, and only then the chat below starts: the first question, then its
+ * answer. With reduced motion it is all there at once.
+ */
+import { botColors } from "../../../data/botCatalog";
+
+const { fill } = botColors.find(({ id }) => id === "blue")!;
+---
+
+<section class="bot-hero">
+  <svg class="ball" viewBox="21 34 86 80" aria-hidden="true">
+    <linearGradient id="bot-hero-fill" x1=".3" y1="0" x2=".5" y2="1">
+      <stop stop-color={`color-mix(in srgb, ${fill} 86%, #fff)`} />
+      <stop offset=".7" stop-color={fill} />
+    </linearGradient>
+    <ellipse cx="64" cy="74" rx="43" ry="40" fill="url(#bot-hero-fill)" />
+    <g class="gaze">
+      <rect class="eye" x="49" y="61" width="10" height="24" rx="5" fill="#fff" />
+      <rect class="eye" x="70" y="61" width="10" height="24" rx="5" fill="#fff" />
+    </g>
+  </svg>
+  <h1>Hi, I’m a bot.</h1>
+</section>
+
+<script>
+  // The top bar has no veil while the ball is behind it, and gets it back before text passes under it.
+  const hero = document.querySelector<HTMLElement>(".bot-hero");
+  const words = hero?.querySelector("h1");
+  if (hero && words) {
+    new IntersectionObserver(
+      ([entry]) => hero.classList.toggle("is-past", !entry!.isIntersecting && entry!.boundingClientRect.top < 200),
+      { rootMargin: "-90px 0px 0px", threshold: 1 },
+    ).observe(words);
+  }
+</script>
+
+<style>
+  .bot-hero {
+    /* The ball: its unit, its width, and where its center is. The corner of the page stays inside it. */
+    --u: min(1vw, 1.5svh);
+    --ball: calc(var(--u) * 78);
+    --x: calc(var(--u) * 21);
+    --y: calc(var(--u) * 23);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: min(86svh, 56vw);
+    /* It starts behind the top bar. */
+    margin-top: calc(var(--nav-height) * -1);
+    padding-inline: max(var(--gutter), (100vw - 1252px) / 2);
+  }
+
+  .ball {
+    position: absolute;
+    left: calc(var(--x) - var(--ball) / 2);
+    top: calc(var(--y) - var(--ball) * 40 / 86);
+    width: var(--ball);
+    max-width: none;
+    overflow: visible;
+    /* It grows from the page's corner, so the corner is blue from the first moment. */
+    transform-origin: calc(var(--ball) / 2 - var(--x)) calc(var(--ball) * 40 / 86 - var(--y));
+  }
+
+  .gaze {
+    transform: translate(4px, 1px);
+  }
+
+  h1 {
+    position: relative;
+    font-size: calc(var(--u) * 6.8);
+    font-weight: 500;
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    word-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 720px) {
+    .bot-hero {
+      --u: 1vw;
+      --ball: 118vw;
+      --x: 30vw;
+      --y: 36vw;
+      align-items: flex-end;
+      height: 116vw;
+    }
+
+    /* The words stand below the ball here, so it looks down to them. */
+    .gaze {
+      transform: translate(4px, 4px);
+    }
+
+    h1 {
+      font-size: 13.4vw;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ball {
+      animation: grow 0.9s cubic-bezier(0.3, 1.24, 0.5, 1) backwards;
+    }
+
+    .eye {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation:
+        appear 0.22s 0.85s cubic-bezier(0.3, 1.4, 0.5, 1) backwards,
+        open 0.4s 1s cubic-bezier(0.3, 1.45, 0.5, 1) backwards,
+        blink 0.24s 2.75s linear;
+    }
+
+    .gaze {
+      animation: look 0.45s 1.6s cubic-bezier(0.35, 1.15, 0.5, 1) backwards;
+    }
+
+    h1 {
+      animation: say 0.6s 1.72s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    }
+  }
+
+  @keyframes grow {
+    from {
+      transform: scale(0);
+    }
+  }
+
+  /* Until its turn an eye is not there at all. It comes as a dot, never as a thin line: that looks like squinting. */
+  @keyframes appear {
+    from {
+      transform: scale(0);
+    }
+  }
+
+  @keyframes open {
+    from {
+      y: 68px;
+      height: 10px;
+    }
+  }
+
+  /* The lids meet over the same dot the eyes came from, so the ends stay round all the way. */
+  @keyframes blink {
+    36%,
+    64% {
+      y: 68px;
+      height: 10px;
+      rx: 5px;
+    }
+
+    50% {
+      y: 71.8px;
+      height: 2.4px;
+      rx: 1.2px;
+    }
+  }
+
+  @keyframes look {
+    from {
+      transform: none;
+    }
+  }
+
+  @keyframes say {
+    from {
+      opacity: 0;
+      transform: translateX(-28px);
+    }
+  }
+</style>
+
+<style is:global>
+  /* The first screen has the page to itself until the blink is over, at 2.99s. */
+  @media (prefers-reduced-motion: no-preference) {
+    .bot-hero ~ .bc-talk > .bc-q:first-child {
+      animation: bot-hero-next 0.45s 3.05s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    }
+
+    .bot-hero ~ .bc-talk > .bc-q:first-child + .bc-a {
+      animation: bot-hero-next 0.45s 3.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    }
+  }
+
+  @keyframes bot-hero-next {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  @media (scripting: enabled) {
+    .home:has(.bot-hero:not(.is-past)) .home-nav::before,
+    .home:has(.bot-hero:not(.is-past)) .home-nav::after {
+      opacity: 0;
+    }
+  }
+
+  .home:has(.bot-hero:not(.is-past)) .home-brand:focus-visible {
+    outline-color: currentColor;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .home:has(.bot-hero:not(.is-past)) .home-brand {
+      color: #fff;
+    }
+
+    /* On narrow windows the ball reaches the links too. */
+    @media (max-width: 760px) {
+      .home:has(.bot-hero:not(.is-past)) .home-nav-link {
+        color: #fff;
+      }
+    }
+  }
+</style>

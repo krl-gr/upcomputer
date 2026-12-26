@@ -1,29 +1,15 @@
 {
   "a296e790f9a214aa": ["Byt till ", ["requestedApp"], "?"],
-  "0ce4afa127b42905": [
-    "Vid bytet stängs ",
-    ["runningApp"],
-    ". Kommandon i lokala terminaler stoppas, och agenter som körs kan avbrytas."
-  ],
+  "0ce4afa127b42905": ["Vid bytet stängs ", ["runningApp"], ". Kommandon i lokala terminaler stoppas, och agenter som körs kan avbrytas."],
   "ca6445ddae9080f7": ["Byt till ", ["requestedApp"]],
   "a1f25b9eb19f653d": ["Det går inte att byta till ", ["requestedApp"]],
   "e596d72661bcd5cc": "Kontrollera att appen fortfarande är installerad och att du har behörighet att öppna den.",
-  "bc6141a0927f0417": [
-    "Efter det här meddelandet stängs ",
-    ["runningApp"],
-    ". Öppna ",
-    ["requestedApp"],
-    " själv för att fortsätta."
-  ],
+  "bc6141a0927f0417": ["Efter det här meddelandet stängs ", ["runningApp"], ". Öppna ", ["requestedApp"], " själv för att fortsätta."],
   "be9c862bf6362cf6": "Ange hela sökvägen till en byggmapp med index.html.",
   "2fcf62b16083c240": "Det gick inte att spara valet av gränssnitt",
   "e65bbe9fcd576a10": "OK",
   "0d4569fb5cff90e0": "Söker efter en nyare version…",
-  "be924a534cb8ecc5": [
-    "Version ",
-    ["version"],
-    " är tillgänglig. Den kan innehålla en korrigering."
-  ],
+  "be924a534cb8ecc5": ["Version ", ["version"], " är tillgänglig. Den kan innehålla en korrigering."],
   "72dea87608e4858d": ["Uppdatera till ", ["version"]],
   "6c20f0e321c37953": ["Laddar ner ", ["version"], "."],
   "c94fd55a1205c79a": ["Laddar ner ", ["version"], " (", ["percent"], " %)."],
@@ -32,7 +18,7 @@
   "2a1bb6d6e945a5e9": "Kopiera detaljer",
   "36376190a4b2e0fa": "Avsluta",
   "8ac85f6f6b935f15": "Servern skrev ingen utdata.",
-  "1487e91b42c0be12": "Den här versionen av Up.computer stöder inte databasens migreringshistorik. Använd den version som senast skrev till databasen eller installera en kompatibel uppdatering.",
+  "7ac6c5e098aabe51": "Tidsgränsen för wslpath överskreds i väntan på svar från WSL.",
   "4b99117c06a10209": ["Version ", ["version"], ". Loggar: ", ["logDir"]],
   "8d0e24a49eef1cd1": "Kontrollera utvecklingsservern och försök igen.",
   "84da4a267b180590": "Bygg webbappen till den här mappen. Fönstret laddas om när index.html dyker upp.",
@@ -148,68 +134,27 @@
   "c38ec1ad5100c82e": "Manuell uppdatering krävs",
   "50423d47fe8e463f": "Den här kopian kan inte installera uppdateringar. Kör AppImage-filen direkt eller installera .deb-paketet på Ubuntu eller Debian.",
   "9836bb67559ddebc": "Öppna nedladdningssidan",
+  "1487e91b42c0be12": "Den här versionen av Up.computer stöder inte databasens migreringshistorik. Använd den version som senast skrev till databasen eller installera en kompatibel uppdatering.",
   "387fc76d5a69dd0f": "Up.computer kunde inte starta",
-  "5f78375b944120c7": [
-    "Up.computer kunde inte starta",
-    ["reason"],
-    ". Installera om den senaste versionen, och om det inte hjälper skickar du loggen i ",
-    ["logDir"],
-    " till oss.\n\nSteg: ",
-    ["stage"]
-  ],
-  "79071b2dcf22fd93": [
-    "Up.computer kunde inte starta",
-    ["reason"],
-    ". Installera om den senaste versionen, och om det inte hjälper skickar du loggen till oss.\n\nSteg: ",
-    ["stage"]
-  ],
+  "5f78375b944120c7": ["Up.computer kunde inte starta", ["reason"], ". Installera om den senaste versionen, och om det inte hjälper skickar du loggen i ", ["logDir"], " till oss.\n\nSteg: ", ["stage"]],
+  "79071b2dcf22fd93": ["Up.computer kunde inte starta", ["reason"], ". Installera om den senaste versionen, och om det inte hjälper skickar du loggen till oss.\n\nSteg: ", ["stage"]],
   "6ef34e4975bbe3d8": "Den här Up.computer-hemkatalogen är inte tillgänglig",
   "b229593917579f7e": "Ange rot-URL:en till en körande Up.computer-utvecklingsserver på den här enheten, ditt LAN eller ditt tailnet.",
   "93c549f4843756b5": "Din organisations hanterade policy hindrade Up.computer från att starta. Skicka informationen nedan till din IT-administratör.",
   "1aaa751d394564a6": "Up.computer kunde inte starta",
-  "8066cd5c0881cbf7": [
-    "Version ",
-    ["version"],
-    ". Up.computer försöker igen i bakgrunden. Loggar: ",
-    ["logDir"]
-  ],
+  "8066cd5c0881cbf7": ["Version ", ["version"], ". Up.computer försöker igen i bakgrunden. Loggar: ", ["logDir"]],
   "b3b32bfa7854fcce": "WSL är inte tillgängligt",
-  "828925a7162b3b02": [
-    "Up.computer kunde inte starta i WSL (",
-    ["reason"],
-    "), så den körs i Windows vid den här starten. Den försöker med WSL igen nästa gång appen startar."
-  ],
-  "9eb32f42d444bf4e": [
-    "Up.computer kunde inte starta i WSL (",
-    ["reason"],
-    "), så den körs i Windows tills vidare. Åtgärda WSL och slå sedan på det igen i Inställningar > Delning och åtkomst."
-  ],
-  "20beba5888ab1f1e": "En annan Up.computer-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `up update`. Om den äldre startaren inte kan uppdatera kör du `up service uninstall` och installerar eventuellt om med `up service install` från ett aktuellt CLI. Skicka med `--base-dir` med tjänstens Up.computer-hemkatalog till varje kommando. Öppna sedan Up.computer igen. Du kan också ange en separat UPCOMPUTER_HOME och parkoppla med servern som körs.",
+  "828925a7162b3b02": ["Up.computer kunde inte starta i WSL (", ["reason"], "), så den körs i Windows vid den här starten. Den försöker med WSL igen nästa gång appen startar."],
+  "9eb32f42d444bf4e": ["Up.computer kunde inte starta i WSL (", ["reason"], "), så den körs i Windows tills vidare. Åtgärda WSL och slå sedan på det igen i Inställningar > Delning och åtkomst."],
   "ea8f25763a2870bb": [
     "En annan Up.computer-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `up update`. Om den äldre startaren inte kan uppdatera kör du `up service uninstall` och installerar eventuellt om med `up service install` från ett aktuellt CLI. Skicka med `",
     ["flag"],
     "` till varje kommando. Öppna sedan Up.computer igen. Du kan också ange en separat UPCOMPUTER_HOME och parkoppla med servern som körs."
   ],
-  "c8dd0b5acdd26f6d": [
-    "Bakgrundstjänsten för Up.computer använder den här Up.computer-hemkatalogen (PID ",
-    ["pid"],
-    ", port ",
-    ["port"],
-    ", version ",
-    ["version"],
-    "). Stoppa den med `",
-    ["command"],
-    "` och öppna Up.computer igen. Du kan också ange en separat UPCOMPUTER_HOME och parkoppla med servern som körs."
-  ],
-  "eaaa27c08f18fcd0": [
-    "Bakgrundstjänsten för Up.computer använder den här Up.computer-hemkatalogen (PID ",
-    ["pid"],
-    ", port ",
-    ["port"],
-    "). Stoppa den med `",
-    ["command"],
-    "` och öppna Up.computer igen. Du kan också ange en separat UPCOMPUTER_HOME och parkoppla med servern som körs."
-  ],
+  "10da47300fd8637c": "En annan Up.computer-server i WSL använder distributionens Up.computer-hemkatalog, eller så är en bakgrundstjänst konfigurerad för den. Stoppa den servern. Om det är en bakgrundstjänst kör du `systemctl --user disable --now t3code.service` i distributionen. Öppna sedan Up.computer igen.",
+  "bad09273c0be8abc": ["En annan Up.computer-server i WSL använder ", ["home"], ", eller så är en bakgrundstjänst konfigurerad för den. Stoppa den servern. Om det är en bakgrundstjänst kör du `systemctl --user disable --now t3code.service` i distributionen. Öppna sedan Up.computer igen."],
+  "c8dd0b5acdd26f6d": ["Bakgrundstjänsten för Up.computer använder den här Up.computer-hemkatalogen (PID ", ["pid"], ", port ", ["port"], ", version ", ["version"], "). Stoppa den med `", ["command"], "` och öppna Up.computer igen. Du kan också ange en separat UPCOMPUTER_HOME och parkoppla med servern som körs."],
+  "eaaa27c08f18fcd0": ["Bakgrundstjänsten för Up.computer använder den här Up.computer-hemkatalogen (PID ", ["pid"], ", port ", ["port"], "). Stoppa den med `", ["command"], "` och öppna Up.computer igen. Du kan också ange en separat UPCOMPUTER_HOME och parkoppla med servern som körs."],
   "2f42d5fffb886294": [
     "En annan Up.computer-server (till exempel `up serve` eller en som startats över SSH) använder den här Up.computer-hemkatalogen (PID ",
     ["pid"],

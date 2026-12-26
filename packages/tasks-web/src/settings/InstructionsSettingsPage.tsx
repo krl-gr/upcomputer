@@ -8,12 +8,12 @@ import {
   type TaskWorkflowVersion,
 } from "@t3tools/tasks-contracts/v1";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   CUSTOM_INSTRUCTIONS_MAX_CHARS,
   DEFAULT_CUSTOM_INSTRUCTIONS,
   DEFAULT_SERVER_SETTINGS,
-  type EnvironmentId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
 import { useBlocker } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
@@ -43,9 +43,14 @@ import {
 import { LazyMarkdownEditor } from "../markdown/LazyMarkdownEditor.tsx";
 import { InstructionUpdatesSection } from "../workflowUpdates/InstructionUpdatesSection.tsx";
 
-// "All chats" edits the core `customInstructions` setting, which every agent
-// harness adds to its prompt. The other tabs edit the Tasks prompt settings.
-const ALL_CHATS_TAB = { id: "allChats", label: msg("All chats") } as const;
+// Globally, "All chats" edits the core `customInstructions` setting, which every
+// agent harness adds to its prompt. A project's addition to it and the other
+// tabs are Tasks prompt settings.
+const ALL_CHATS_TAB = {
+  id: "allChats",
+  label: msg("All chats"),
+  globalNote: msg("Global All chats instructions, which come first"),
+} as const;
 
 const PROMPT_TABS = [
   {
@@ -269,6 +274,10 @@ function InstructionsEditor({
   const [workflowVersion, setWorkflowVersion] = useState<TaskWorkflowVersion>(
     LEGACY_TASK_WORKFLOW_VERSION,
   );
+  // The project's saved All chats addition; undefined until loaded, and on a
+  // server that has none.
+  const [projectAllChats, setProjectAllChats] = useState<string>();
+  const savedAllChats = project === null ? savedCustomInstructions : (projectAllChats ?? "");
   // `undefined` shows the saved value, so it follows settings changes until edited.
   const [customInstructionsDraft, setCustomInstructionsDraft] = useState<AllChatsDraft>();
   const [loading, setLoading] = useState(true);
@@ -277,17 +286,20 @@ function InstructionsEditor({
   // Cancel and Restore replace the text even while the editor has focus,
   // which a new editor does and an outside value would not.
   const [resets, setResets] = useState(0);
-  const customInstructions = customInstructionsDraft?.text ?? savedCustomInstructions;
+  const customInstructions = customInstructionsDraft?.text ?? savedAllChats;
   const promptsDirty = !sameSettings(saved, draft);
-  const customInstructionsDirty = customInstructions !== savedCustomInstructions;
+  const customInstructionsDirty = customInstructions !== savedAllChats;
   const dirty = promptsDirty || customInstructionsDirty;
+  // Only the global All chats text can be saved without Tasks.
+  const needsTasks = promptsDirty || project !== null;
   // The editor has no maxLength; All chats is limited where it is stored.
   const allChatsTooLong = customInstructions.length > CUSTOM_INSTRUCTIONS_MAX_CHARS;
-  // A project has no All chats text.
-  const tabs = project === null ? TABS : PROMPT_TABS;
+  const tabs = project === null || loading || projectAllChats !== undefined ? TABS : PROMPT_TABS;
   const tab = tabs.find(({ id }) => id === activeTab) ?? tabs[0];
   const editingAllChats = tab.id === ALL_CHATS_TAB.id;
   const promptDefaults = promptDefaultsFor(project, workflowVersion);
+  const allChatsDefault = project === null ? DEFAULT_CUSTOM_INSTRUCTIONS : "";
+  const globalText = editingAllChats ? savedCustomInstructions : globalPrompts?.[tab.id];
 
   useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
 
@@ -309,8 +321,9 @@ function InstructionsEditor({
       // A server without list settings is on workflow 1.
       api.tasks.getListSettings({}).catch(() => ({})),
     ]).then(
-      ([settings, global, listSettings]) => {
+      ([{ allChats, ...settings }, global, listSettings]) => {
         if (cancelled) return;
+        setProjectAllChats(allChats);
         setServerPrompts(settings);
         setGlobalPrompts(global);
         setWorkflowVersion(taskWorkflowVersionOf(listSettings));
@@ -330,10 +343,10 @@ function InstructionsEditor({
 
   useEffect(() => {
     // Hand back to the saved value once settings catch up with a save.
-    if (customInstructionsDraft?.text === savedCustomInstructions) {
+    if (customInstructionsDraft?.text === savedAllChats) {
       setCustomInstructionsDraft(undefined);
     }
-  }, [customInstructionsDraft, savedCustomInstructions]);
+  }, [customInstructionsDraft, savedAllChats]);
 
   // Leaving the page, including a scope change in the sentence above, asks
   // before dropping unsaved edits.
@@ -344,9 +357,10 @@ function InstructionsEditor({
       !(await ensureLocalApi().dialogs.confirm(m(DISCARD_MESSAGE), { variant: "destructive" })),
   });
 
-  const editorDisabled = saving || (editingAllChats ? environmentId === null : loading || !api);
+  const editorDisabled =
+    saving || (editingAllChats && project === null ? environmentId === null : loading || !api);
   const save = useCallback(async () => {
-    if (!dirty || saving || (promptsDirty && !api) || allChatsTooLong) return;
+    if (!dirty || saving || (needsTasks && !api) || allChatsTooLong) return;
     if (customInstructionsDirty && environmentId === null) return;
     setSaving(true);
     setError(undefined);
@@ -367,11 +381,13 @@ function InstructionsEditor({
         // A refused field's base becomes the newer text, so saving again replaces it.
         setServerPrompts(settings);
         setPrompts({ saved: settings, draft: draftAfterSave(draft, result) });
-        if (allChats !== undefined)
+        if (allChats !== undefined) {
+          if (projectId !== null) setProjectAllChats(allChats);
           setCustomInstructionsDraft({
             text: conflicts.includes("allChats") ? customInstructions : allChats,
             base: allChats,
           });
+        }
         if (conflicts.length > 0) {
           setError({ conflicts });
           toastManager.add({
@@ -413,8 +429,8 @@ function InstructionsEditor({
     environmentId,
     gt,
     m,
+    needsTasks,
     projectId,
-    promptsDirty,
     saved,
     saving,
     updateServerSettings,
@@ -447,7 +463,7 @@ function InstructionsEditor({
           </T>
         ) : (
           <T>
-            Added after the global instructions, only for tasks in{" "}
+            Added after the global instructions, only for chats and tasks in{" "}
             <span className="text-foreground/80">
               <Var>{project.title}</Var>
             </span>
@@ -481,11 +497,11 @@ function InstructionsEditor({
       {/* The actions only show while the editor (or one of its buttons) has focus,
           or while there are unsaved changes. */}
       <div className="group/editor flex min-w-0 flex-1 flex-col gap-2.5">
-        {project !== null && "globalNote" in tab && globalPrompts?.[tab.id].trim() ? (
+        {project !== null && globalText?.trim() ? (
           <details className="px-3 text-xs text-muted-foreground sm:px-4">
             <summary className="cursor-pointer select-none">{m(tab.globalNote)}</summary>
             <p className="mt-2 whitespace-pre-wrap rounded-lg border border-border/60 px-3 py-2 leading-normal">
-              {globalPrompts[tab.id]}
+              {globalText}
             </p>
           </details>
         ) : null}
@@ -500,7 +516,7 @@ function InstructionsEditor({
               editorDisabled && "opacity-60",
             )}
             placeholder={
-              editingAllChats
+              editingAllChats && project === null
                 ? gt`Instructions every agent follows in every chat, e.g. answer in Russian, never commit without asking.`
                 : loading
                   ? gt`Loading…`
@@ -512,7 +528,7 @@ function InstructionsEditor({
               if (editingAllChats) {
                 setCustomInstructionsDraft((current) => ({
                   text: value,
-                  base: current?.base ?? savedCustomInstructions,
+                  base: current?.base ?? savedAllChats,
                 }));
               } else {
                 const promptKey = tab.id;
@@ -551,9 +567,7 @@ function InstructionsEditor({
             className="shrink-0"
             disabled={
               editingAllChats
-                ? environmentId === null ||
-                  saving ||
-                  customInstructions === DEFAULT_CUSTOM_INSTRUCTIONS
+                ? editorDisabled || customInstructions === allChatsDefault
                 : loading || saving || draft[tab.id] === promptDefaults[tab.id]
             }
             onClick={() => {
@@ -561,8 +575,8 @@ function InstructionsEditor({
               setResets((count) => count + 1);
               if (promptKey === ALL_CHATS_TAB.id) {
                 setCustomInstructionsDraft((current) => ({
-                  text: DEFAULT_CUSTOM_INSTRUCTIONS,
-                  base: current?.base ?? savedCustomInstructions,
+                  text: allChatsDefault,
+                  base: current?.base ?? savedAllChats,
                 }));
                 return;
               }
@@ -589,7 +603,7 @@ function InstructionsEditor({
             </Button>
             <Button
               type="button"
-              disabled={!dirty || saving || (promptsDirty && !api) || allChatsTooLong}
+              disabled={!dirty || saving || (needsTasks && !api) || allChatsTooLong}
               onClick={() => void save()}
             >
               {saving ? gt`Saving…` : gt`Save changes`}

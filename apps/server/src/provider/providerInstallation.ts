@@ -1,15 +1,15 @@
 import {
-  AntigravitySettings,
-  ClaudeSettings,
-  CodexSettings,
-  defaultInstanceIdForDriver,
   ProviderDriverKind,
+  type ProviderInstanceId,
+  defaultInstanceIdForDriver,
+} from "@t3tools/contracts/providerInstance";
+import {
   type ProviderInstallCancelInput,
   type ProviderInstallState,
-  type ProviderInstanceId,
-  ProviderSetupError,
   type ProviderSetupInput,
-} from "@t3tools/contracts";
+  ProviderSetupError,
+} from "@t3tools/contracts/providerSetup";
+import { AntigravitySettings, ClaudeSettings, CodexSettings } from "@t3tools/contracts/settings";
 import { resolveCommandPath } from "@t3tools/shared/shell";
 import type { VendorCliInstallDriver } from "@t3tools/shared/vendorCliInstall";
 import * as Context from "effect/Context";

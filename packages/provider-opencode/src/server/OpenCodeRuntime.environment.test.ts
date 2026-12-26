@@ -29,6 +29,11 @@ describe("classifyStartupExit", () => {
     ],
     ["Failed query: select * from `session`\nparams: ", undefined],
     ["Invalid configuration", undefined],
+    // UpComputer: recorded from OpenCode 1.19.3 on Windows.
+    ["Error: Config file at C:\\u\\opencode.json is not valid JSON(C)", "config_invalid"],
+    ["Error: Database is not empty and has no session table", "data_unusable"],
+    ["SQLiteError: file is not a database", "data_unusable"],
+    ["EEXIST: file already exists, mkdir 'C:\\u\\opencode'", "folder_unusable"],
   ])("classifies %j", (stderr, reason) => {
     expect(OpenCodeRuntime.classifyStartupExit(stderr)).toBe(reason);
   });

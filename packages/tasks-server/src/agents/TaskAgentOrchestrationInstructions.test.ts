@@ -1,5 +1,6 @@
 import { assert, it } from "@effect/vitest";
-import { ProjectId, ProviderInstanceId, ThreadId } from "@t3tools/contracts";
+import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import { TaskAgentId, TaskAgentRunId, TaskId } from "@t3tools/tasks-contracts/v1";
 import * as Effect from "effect/Effect";
@@ -66,6 +67,7 @@ it.layer(TestLayer)("Orchestration block for task-agent runs", (it) => {
             createdAt: timestamp,
             updatedAt: timestamp,
             archivedAt: null,
+            runOn: null,
           });
           const threadId = ThreadId.make(`thread-${name}`);
           yield* repository.createAgentRun({
@@ -79,6 +81,8 @@ it.layer(TestLayer)("Orchestration block for task-agent runs", (it) => {
             completedAt: null,
             triggerRunId: null,
             continuesRunId: null,
+            remoteEnvironmentId: null,
+            remoteThreadId: null,
           });
           return threadId;
         });

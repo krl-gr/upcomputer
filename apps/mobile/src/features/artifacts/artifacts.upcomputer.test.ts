@@ -1,23 +1,30 @@
-import { EnvironmentId, OrchestrationMessageContext } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { OrchestrationMessageContext } from "@t3tools/contracts/composerContext";
 import { createShownVersions } from "@t3tools/tasks-client/artifacts/artifactKeys";
 import {
-  type ArtifactFilters,
+  ArtifactFilters,
   type ArtifactListView,
-  DEFAULT_ARTIFACT_FILTERS,
   matchingArtifacts,
   type ScopedArtifact,
 } from "@t3tools/tasks-client/artifacts/artifactLists";
-import { ArtifactId } from "@t3tools/tasks-contracts/v1";
+import { artifactPageParts, inlineArtifactAssets } from "@t3tools/tasks-contracts/artifactDocument";
+import { ARTIFACT_MAX_ASSET_BYTES, ArtifactId } from "@t3tools/tasks-contracts/v1";
 import * as Schema from "effect/Schema";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 
 import type { AppBarMenuItem } from "../../components/ui/AppBar.types";
 import { artifactListMenu } from "./artifactListMenu";
 import { artifactNote } from "./artifactNote";
-import { artifactHostScript, readHostMessage } from "./artifactPageHost";
-import { artifactViewerState } from "./viewerState";
+import {
+  artifactHostScript,
+  artifactPageBatches,
+  loadPageScript,
+  readHostMessage,
+} from "./artifactPageHost";
+import { artifactViewerState, PAGE_QUIET_MS, watchPage } from "./viewerState";
 
 const decodeContext = Schema.decodeUnknownSync(OrchestrationMessageContext);
+const decodeFilters = Schema.decodeSync(ArtifactFilters);
 
 const SECRET = "secret-1";
 const posted = (message: unknown, envelope: object = {}) =>
@@ -60,6 +67,81 @@ describe("what an artifact's page may ask of the app", () => {
     (window.__artifactSend as (message: unknown) => void)({ upArtifact: "annotate", on: true });
     expect(page.postMessage).toHaveBeenCalledWith({ upArtifact: "annotate", on: true }, "*");
   });
+});
+
+it("hands over the largest page in batches a web view takes, and arrives as the same document", () => {
+  // Android's web view shows nothing, and says nothing, for a document over 20 MiB.
+  const file = (letter: string) =>
+    `data:video/mp4;base64,${letter.repeat((ARTIFACT_MAX_ASSET_BYTES * 4) / 3)}`;
+  // "constructor" is a name a file may have.
+  const assets = { "a.mp4": file("A"), "b.mp4": file("B"), constructor: file("C") };
+  const content = `<video src="asset:a.mp4"></video><video src="asset:constructor"></video>${"\u{1F600}".repeat(600_000)}<i>asset:a.mp4 asset:none.png</i>`;
+  const theme = { appearance: "dark", variables: { "--background": "#000" } } as const;
+  const parts = artifactPageParts({
+    version: 1,
+    content,
+    data: '{"text":"</script>"}',
+    state: null,
+    assets,
+    theme,
+  });
+  const asked: string[] = [];
+  const frame = { srcdoc: "", setAttribute: vi.fn() };
+  const add = vi.fn();
+  const window: Record<string, unknown> = {
+    ReactNativeWebView: { postMessage: (raw: string) => asked.push(raw) },
+  };
+  const listeners: Record<string, () => void> = {};
+  new Function("window", "frames", "addEventListener", "document", artifactHostScript(SECRET))(
+    window,
+    [],
+    (type: string, listener: () => void) => (listeners[type] = listener),
+    { createElement: () => frame, body: { appendChild: add } },
+  );
+  listeners.DOMContentLoaded!();
+  const batches = artifactPageBatches(parts, assets);
+  let longest = 0;
+  for (let raw = asked.shift(); raw !== undefined; raw = asked.shift()) {
+    expect(readHostMessage(raw, SECRET)?.type).toBe("batch");
+    const script = loadPageScript(batches.next().value ?? null);
+    longest = Math.max(longest, script.length);
+    new Function("window", script)(window);
+  }
+  expect(longest).toBeLessThan(2 * 1024 * 1024);
+  expect(frame.setAttribute).toHaveBeenCalledWith("sandbox", "allow-scripts");
+  expect(add).toHaveBeenCalledTimes(1);
+  // Compared as booleans: a difference would print the page.
+  expect(
+    frame.srcdoc.endsWith(`<body>${inlineArtifactAssets(content, assets)}</body></html>`),
+  ).toBe(true);
+  const boot = /\}\)\((\{"version".*?\})\)<\/script>/s.exec(frame.srcdoc)![1]!;
+  const { assets: files, ...rest } = JSON.parse(boot) as { readonly assets: typeof assets };
+  expect(rest).toEqual({ version: 1, data: { text: "</script>" }, state: {}, theme });
+  expect(Object.entries(files).every(([name, url]) => assets[name as "a.mp4"] === url)).toBe(true);
+  expect(Object.keys(files)).toEqual(Object.keys(assets));
+});
+
+it("says a page didn't load once it stays silent, and takes that back for one that was only slow", () => {
+  vi.useFakeTimers();
+  onTestFinished(() => void vi.useRealTimers());
+  let failed = false;
+  const watch = watchPage((quiet) => (failed = quiet));
+  const after = (ms: number) => {
+    vi.advanceTimersByTime(ms);
+    return failed;
+  };
+  watch.heard(false);
+  expect(after(PAGE_QUIET_MS - 1)).toBe(false);
+  // Every batch it asks for is a sign of life, however long they take together.
+  watch.heard(false);
+  expect(after(PAGE_QUIET_MS - 1)).toBe(false);
+  // What a document the web view refused does: nothing, for good.
+  expect(after(1)).toBe(true);
+  watch.heard(true);
+  expect(after(PAGE_QUIET_MS * 10)).toBe(false);
+  // A page that is up may be silent, also after it has saved something.
+  watch.heard(false);
+  expect(after(PAGE_QUIET_MS * 10)).toBe(false);
 });
 
 it("a note about an artifact is a context record the server accepts, pinned to its version", () => {
@@ -107,13 +189,15 @@ const artifact = (id: string, title: string, over: Partial<ScopedArtifact> = {})
   }) satisfies ScopedArtifact;
 
 it("the list's one menu holds the look and every filter, and leads back to all of them", () => {
+  const chat = { environmentId, threadId: ThreadId.make("t1") };
   const artifacts = [
     artifact("a1", "Metrics", { tags: ["weekly" as never] }),
-    artifact("a2", "Launch map", { projectId: "p2" as never }),
+    artifact("a2", "Launch map", { projectId: "p2" as never, sourceThreadId: chat.threadId }),
     artifact("a3", "Old plan", { archivedAt: "2026-12-22T11:00:00.000Z" }),
   ];
   let view: ArtifactListView = "grid";
-  let filters: ArtifactFilters = DEFAULT_ARTIFACT_FILTERS;
+  // What a phone stored before This chat existed still counts.
+  let filters = decodeFilters({ tags: [], archived: false });
   let projectKey: string | null = null;
   const gt = ((parts: TemplateStringsArray, ...values: ReadonlyArray<object>) =>
     typeof parts === "object" && "raw" in parts
@@ -141,7 +225,8 @@ it("the list's one menu holds the look and every filter, and leads back to all o
     if (!row || "items" in row) throw new Error(`No choice ${id}`);
     row.onPress();
   };
-  const shown = (query = "") => matchingArtifacts(artifacts, filters, query).map(({ id }) => id);
+  const shown = (query = "") =>
+    matchingArtifacts(artifacts, filters, query, chat).map(({ id }) => id);
 
   expect(menu().title).toBe("View and filters");
   expect(shown()).toEqual(["a1", "a2"]);
@@ -150,6 +235,10 @@ it("the list's one menu holds the look and every filter, and leads back to all o
   expect(rows(menu().items).map((item) => item.id)).not.toContain("project:env:p3");
   choose("view:list");
   expect(view).toBe("list");
+  choose("this-chat");
+  expect(shown()).toEqual(["a2"]);
+  expect(menu().title).toBe("View and filters, 1 applied");
+  choose("this-chat");
   choose("archived");
   expect(shown()).toEqual(["a1", "a2", "a3"]);
   choose("tag:weekly");

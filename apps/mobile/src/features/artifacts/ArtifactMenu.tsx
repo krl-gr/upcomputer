@@ -31,8 +31,8 @@ export function ArtifactMenu(props: {
   /** Where the card may reach: from under the status bar to just above the button. */
   readonly top: number;
   readonly bottom: number;
-  /** The composer under the viewer, which stays usable. */
-  readonly dimBottom: number;
+  /** How far the card keeps from the sides, as the button under it does. */
+  readonly edge: number;
   readonly onClose: () => void;
   readonly onVersions: () => void;
   readonly onRestore: () => void;
@@ -62,8 +62,8 @@ export function ArtifactMenu(props: {
       <Animated.View
         entering={FADES ? FadeIn.duration(120) : undefined}
         exiting={FADES ? FadeOut.duration(100) : undefined}
-        className="absolute top-0 right-0 left-0"
-        style={{ bottom: props.dimBottom, backgroundColor: themeColorWithAlpha(screen, 0.6) }}
+        className="absolute inset-0"
+        style={{ backgroundColor: themeColorWithAlpha(screen, 0.6) }}
       >
         <Pressable accessible={false} className="flex-1" onPress={onClose} />
       </Animated.View>
@@ -71,8 +71,8 @@ export function ArtifactMenu(props: {
         entering={FADES ? FadeIn.duration(140) : undefined}
         exiting={FADES ? FadeOut.duration(100) : undefined}
         pointerEvents="box-none"
-        className="absolute right-4 left-4 items-end justify-end"
-        style={{ top: props.top, bottom: props.bottom }}
+        className="absolute items-end justify-end"
+        style={{ top: props.top, bottom: props.bottom, left: props.edge, right: props.edge }}
         accessibilityViewIsModal
         onAccessibilityEscape={onClose}
       >

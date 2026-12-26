@@ -1,0 +1,96 @@
+---
+/**
+ * A bot's face with its state, drawn as the app draws it (ConfigurableBotCharacter and BotStatusProps):
+ * a laptop while it works, a sign when it needs you or is done.
+ */
+import { botColors, botShapes } from "../../../data/botCatalog";
+import { BOTS, faceId, type BotId, type FaceState } from "./bots";
+
+interface Props {
+  bot: BotId;
+  state?: FaceState;
+  /** Width in px. Without it the face fills its box. */
+  size?: number;
+}
+
+const { bot, state = "idle", size } = Astro.props;
+const { shape, color } = BOTS[bot];
+const { path } = botShapes.find((item) => item.id === shape)!;
+const { fill, shade } = botColors.find((item) => item.id === color)!;
+const id = faceId();
+---
+
+<svg
+  class="bot face"
+  viewBox="0 24 128 104"
+  data-state={state}
+  style={size ? `width:${size}px` : undefined}
+  aria-hidden="true"
+>
+  <linearGradient id={id} x1=".3" y1="0" x2=".5" y2="1">
+    <stop stop-color={`color-mix(in srgb, ${fill} 86%, #fff)`} />
+    <stop offset=".7" stop-color={fill} />
+  </linearGradient>
+  <g class="pose">
+    <path d={path} fill={`url(#${id})`} />
+    <g class="gaze" fill="#fff">
+      <rect x="49" y="61" width="10" height="24" rx="5" />
+      <rect x="70" y="61" width="10" height="24" rx="5" />
+    </g>
+  </g>
+  {state === "working" && (
+    <g>
+      <path d="M29 91Q29 86 34 86H94Q99 86 99 91L96 115H32Z" fill="#9dafc5" stroke="#e1ebf9" stroke-width="1.3" />
+      <path d="M24 115H104Q104 122 97 122H31Q24 122 24 115Z" fill="#7d93af" />
+      <circle cx="64" cy="100" r="3.5" fill="#f4f8ff" />
+    </g>
+  )}
+  {(state === "attention" || state === "done") && (
+    <g transform="rotate(8 100 70)">
+      <rect x="97.5" y="74" width="5.5" height="34" rx="2.75" fill="#9a6a3a" />
+      <rect class="rimmed" x="80" y="45" width="41" height="33" rx="7.5" fill={state === "done" ? "#1fa463" : "#f59e0b"} />
+      <g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+        {state === "attention" ? (
+          <>
+            <path stroke-width="5.5" d="M94.5 56.5Q95 51 100.5 51Q106.5 51 106.5 56.3Q106.5 59.8 102.2 61.6Q100.5 62.4 100.5 65" />
+            <circle cx="100.5" cy="71.5" r="3.3" fill="#fff" stroke="none" />
+          </>
+        ) : (
+          <path d="M90.5 62.5L97 69L109.5 55.5" />
+        )}
+      </g>
+      <circle cx="100.2" cy="93" r="6.6" fill={fill} stroke={shade} stroke-width="1.2" />
+    </g>
+  )}
+</svg>
+
+<style>
+  .face {
+    display: block;
+    width: 100%;
+    height: auto;
+    flex: none;
+    overflow: visible;
+  }
+
+  .pose {
+    transform-origin: 64px 106px;
+  }
+
+  .gaze {
+    transform-origin: 64px 73px;
+  }
+
+  [data-state="working"] .pose { transform: translateY(-2px) rotate(-2deg); }
+  [data-state="working"] .gaze { transform: translateY(7.5px); }
+  :is([data-state="attention"], [data-state="done"]) .pose { transform: translate(-6px, -2px); }
+  :is([data-state="attention"], [data-state="done"]) .gaze { transform: rotate(-14deg); }
+
+  /* A light ring keeps a sign apart from a body of the same color. */
+  .rimmed {
+    paint-order: stroke;
+    stroke: #fff;
+    stroke-opacity: 0.9;
+    stroke-width: 3px;
+  }
+</style>

@@ -1,5 +1,6 @@
 import { assert, it } from "@effect/vitest";
-import { ProviderInstanceId, ThreadId } from "@t3tools/contracts";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import {
   TASK_AGENTS_RPC_METHODS,
   TaskAgentId,
@@ -32,6 +33,8 @@ const run: TaskAgentRun = {
   completedAt: null,
   triggerRunId: null,
   continuesRunId: null,
+  remoteEnvironmentId: null,
+  remoteThreadId: null,
 };
 
 const calls: Array<{ readonly method: string; readonly input: unknown }> = [];

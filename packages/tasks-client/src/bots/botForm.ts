@@ -1,5 +1,9 @@
-import type { ModelSelection, ProjectId, RuntimeMode, ThreadId } from "@t3tools/contracts";
+import type { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import {
+  AUTOMATIC_BOT_COLORS,
+  AUTOMATIC_BOT_SHAPES,
   BotAppearance,
   type Bot,
   type BotMemoryMode,
@@ -60,13 +64,12 @@ export function botWriteInput(
 const pick = <T>(values: ReadonlyArray<T>, random: () => number): T =>
   values[Math.min(values.length - 1, Math.floor(random() * values.length))]!;
 
-/** Randomize appearance: any shape, color and accessory. */
+/** Randomize appearance: any accessory, and any shape and color the app may pick. */
 export function randomBotAppearance(random: () => number = Math.random): BotAppearance {
-  const { shape, color, accessory } = BotAppearance.fields;
   return {
-    shape: pick(shape.literals, random),
-    color: pick(color.literals, random),
-    accessory: pick(accessory.literals, random),
+    shape: pick(AUTOMATIC_BOT_SHAPES, random),
+    color: pick(AUTOMATIC_BOT_COLORS, random),
+    accessory: pick(BotAppearance.fields.accessory.literals, random),
   };
 }
 

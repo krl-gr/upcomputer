@@ -21,8 +21,10 @@ name: Core Release
 # - Phone apps: see docs/operations/upcomputer-mobile-beta.md. The release is
 #   published only with the Android APK; every release uploads to TestFlight.
 #
-# The npm CLI is not published: v2 publishes it from per-platform CLI archives,
-# which this release does not build yet.
+# Nightlies also carry the server for Linux machines without a desktop, as
+# t3-<version>-linux-<arch>.tar.gz with SHA256SUMS. scripts/install.sh, `up update`
+# and SSH environments download it. Stable releases get it after the nightly one
+# has been tested on real servers; the npm CLI is not published.
 on:
   # Scheduled nightlies are paused. To re-enable them, restore this trigger
   # (it only fires from the default branch). Manual nightly dispatch still works.
@@ -678,6 +680,43 @@ jobs:
           path: release-publish/*
           if-no-files-found: error
 
+      # The archive ships the web client that the desktop build above built and
+      # branded in apps/server/dist/client. Steps follow release-desktop.yml.
+      - name: Build server archive
+        if: matrix.platform == 'linux' && needs.preflight.outputs.release_channel == 'nightly'
+        shell: bash
+        env:
+          # The executable bundles the server again, so it needs the same stamp.
+          T3CODE_TELEMETRY_CHANNEL: ${{ github.repository == 'krl-gr/upcomputer' && needs.preflight.outputs.release_channel || 'dev' }}
+          RELEASE_VERSION: ${{ needs.preflight.outputs.version }}
+        run: |
+          set -euo pipefail
+          command -v patchelf || sudo apt-get install -y patchelf
+
+          monitor_dir="$RUNNER_TEMP/cli-resource-monitor"
+          mkdir -p "$monitor_dir/linux-${{ matrix.arch }}"
+          cp "native/resource-monitor/target/${{ matrix.rust_target }}/release/t3-resource-monitor" \
+            "$monitor_dir/linux-${{ matrix.arch }}/"
+
+          node apps/server/scripts/cli.ts build-exe --verbose
+          node scripts/build-cli-archive.ts \
+            --platform linux \
+            --arch "${{ matrix.arch }}" \
+            --version "$RELEASE_VERSION" \
+            --resource-monitor-dir "$monitor_dir" \
+            --output-dir release-cli
+          node scripts/smoke-cli-archive.ts --archive release-cli/* --expect-version "$RELEASE_VERSION"
+
+      - name: Upload server archive
+        if: matrix.platform == 'linux' && needs.preflight.outputs.release_channel == 'nightly'
+        uses: actions/upload-artifact@v7
+        with:
+          name: cli-linux-${{ matrix.arch }}
+          path: release-cli/*
+          if-no-files-found: error
+          # The archive is already gzip.
+          compression-level: 0
+
   # The phone apps (docs/operations/upcomputer-mobile-beta.md). The APK builds
   # beside the desktop apps and is published with them, so the site's
   # releases/latest/download link never points at a release without it.
@@ -736,6 +775,31 @@ jobs:
         with:
           name: android-apk
           path: release-assets
+
+      - name: Download server archives
+        if: needs.preflight.outputs.release_channel == 'nightly'
+        uses: actions/download-artifact@v8
+        with:
+          pattern: cli-*
+          merge-multiple: true
+          path: release-assets
+
+      # Installers check the archives against this file.
+      - name: Write server archive checksums
+        id: server_archives
+        if: needs.preflight.outputs.release_channel == 'nightly'
+        env:
+          RELEASE_VERSION: ${{ needs.preflight.outputs.version }}
+        run: |
+          cd release-assets
+          sha256sum "t3-$RELEASE_VERSION-linux-x64.tar.gz" "t3-$RELEASE_VERSION-linux-arm64.tar.gz" > SHA256SUMS
+          cat SHA256SUMS
+          {
+            echo "files<<EOF"
+            echo "release-assets/t3-*.tar.gz"
+            echo "release-assets/SHA256SUMS"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Merge macOS updater manifests
         run: |
@@ -797,6 +861,7 @@ jobs:
             release-assets/*.blockmap
             release-assets/*.yml
             release-assets/*.apk
+            ${{ steps.server_archives.outputs.files }}
           fail_on_unmatched_files: true
           token: ${{ steps.app_token.outputs.token }}
 
@@ -819,6 +884,7 @@ jobs:
             release-assets/*.blockmap
             release-assets/*.yml
             release-assets/*.apk
+            ${{ steps.server_archives.outputs.files }}
           fail_on_unmatched_files: true
           token: ${{ steps.app_token.outputs.token }}
 

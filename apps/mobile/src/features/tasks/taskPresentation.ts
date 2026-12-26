@@ -1,5 +1,6 @@
 import { statusGroupKey } from "@t3tools/tasks-client/taskStatusGroups";
 import { taskRunState, type TaskRunKind } from "@t3tools/tasks-client/taskRunStatus";
+import type { TaskAgentRun } from "@t3tools/tasks-contracts/v1";
 import { msg, type Msg } from "gt-react-native";
 
 import type { UpIconName } from "../../components/up-icons/UpIcon";
@@ -114,12 +115,18 @@ export interface TaskRunPresentation extends TaskTone {
   readonly label: string;
 }
 
-/** The worker run indicator: the latest run's state, worded and colored. */
+/**
+ * The worker run indicator: the latest run's state, worded and colored. `taskStatus` is the run's
+ * task's, only where the run is the task's latest, and `waitingFor` what it waits for on a linked
+ * computer (see `taskRunState`).
+ */
 export function taskRunPresentation(
   runStatus: string | null | undefined,
   resolve: MessageResolver,
+  taskStatus?: string,
+  waitingFor?: TaskAgentRun["remoteWaitingFor"],
 ): TaskRunPresentation | null {
-  const state = taskRunState(runStatus, false);
+  const state = taskRunState(runStatus, false, taskStatus, waitingFor);
   if (state === null) return null;
   if (state.kind === "other") return { ...NEUTRAL, icon: "hammer", label: state.label };
   return { ...RUN_TONES[state.kind], label: resolve(RUN_LABELS[state.kind]) };
@@ -144,18 +151,22 @@ export interface TaskRunCount extends TaskRunPresentation {
   readonly status: string;
 }
 
-/** A task's runs by state, as the desktop's Runs column counts them. */
+/**
+ * A task's runs by state, as the desktop's Runs column counts them. `taskStatus` is the counted
+ * task's; a thread's counts span tasks and leave it out.
+ */
 export function taskRunCounts(
   counts: ReadonlyArray<{ readonly status: string; readonly count: number }>,
   resolve: MessageResolver,
+  taskStatus?: string,
 ): readonly TaskRunCount[] {
   const byState = new Map<string, TaskRunCount & { readonly rank: number }>();
   for (const { status, count } of counts) {
-    const state = taskRunState(status, false);
+    const state = taskRunState(status, false, taskStatus);
     if (state === null || count <= 0) continue;
     const key = state.kind === "other" ? `other:${state.label}` : state.kind;
     const previous = byState.get(key);
-    const presentation = taskRunPresentation(status, resolve)!;
+    const presentation = taskRunPresentation(status, resolve, taskStatus)!;
     byState.set(key, {
       ...presentation,
       count: (previous?.count ?? 0) + count,

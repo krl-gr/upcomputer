@@ -1,5 +1,5 @@
 import type { StaticScreenProps } from "@react-navigation/native";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { artifactKey } from "@t3tools/tasks-client/artifacts/artifactKeys";
 import { ArtifactId } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react-native";
@@ -11,7 +11,8 @@ import { AppBar } from "../../components/ui/AppBar";
 import { useAdaptiveWorkspaceLayout } from "../layout/adaptive-workspace-context";
 import { useAndroidWorkspaceBack } from "../layout/workspace/useAndroidWorkspaceNavigation";
 import { retryArtifact, useArtifact } from "./artifactData";
-import { ArtifactNotice, ArtifactViewer } from "./ArtifactViewer";
+import { ArtifactNotice } from "./ArtifactNotice";
+import { ArtifactViewer } from "./ArtifactViewer";
 
 export type ArtifactRouteParams = {
   readonly environmentId: string;
