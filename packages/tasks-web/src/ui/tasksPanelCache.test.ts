@@ -45,6 +45,7 @@ async function tableHarness() {
   vi.stubGlobal("document", Object.assign(new EventTarget(), { visibilityState: "visible" }));
   const { create } = await import("react-test-renderer");
   const { useTaskPages } = await import("./useTaskPages.ts");
+  const { DEFAULT_TASKS_PAGE_FILTERS } = await import("./pageFilters.ts");
   const { recentTaskPages } = await import("@t3tools/tasks-client/state/taskPages");
   const { createTaskChangeSubscription } = await import("@t3tools/tasks-client/rpc");
 
@@ -75,10 +76,9 @@ async function tableHarness() {
   });
   const readable = [target(true)] as never;
   const unreadable = [target(false)] as never;
-  const tags: string[] = [];
   let renders: Array<readonly { readonly id: string; readonly title: string }[]> = [];
   function Table(props: { readonly targets: never }) {
-    renders.push(useTaskPages(props.targets, null, "all", tags, "active").tasks);
+    renders.push(useTaskPages(props.targets, null, DEFAULT_TASKS_PAGE_FILTERS).tasks);
     return null;
   }
   let renderer: ReturnType<typeof create> | undefined;

@@ -23,7 +23,7 @@ import { TasksView } from "./TasksView.tsx";
 import { useTasksWorkspaceData } from "./useWorkspaceData.ts";
 import { type TaskFiltersScope, useTasksPageFilters } from "./pageFilters.ts";
 import { usePagesProjectFilter } from "./usePagesProjectFilter.ts";
-import { ProjectFilterSelect } from "./ProjectFilterSelect.tsx";
+import { useTaskProjectChoices } from "./useTaskProjectChoices.tsx";
 
 /** The Planner tab: the person's tasks and routines with the week on top, and the Tasks / Routines switch. */
 export default function PlannerSurfacePanel(props: ExperimentalWebRightPanelSurfaceProps) {
@@ -221,9 +221,11 @@ function TablePanel(props: {
   );
   const data = useTasksWorkspaceData(false);
   const providersByEnvironment = useEnvironmentProviders();
-  const { projectFilter, projectGroups, setProjectKey } = usePagesProjectFilter(props.filtersScope);
+  const projects = usePagesProjectFilter(props.filtersScope);
+  const { projectFilter } = projects;
   const [filters, setFilters] = useTasksPageFilters(props.filtersScope);
-  const { pages, grouping } = useTaskList(data.taskTargets, projectFilter, filters);
+  const { pages, grouping, knownTags } = useTaskList(data.taskTargets, projectFilter, filters);
+  const projectChoices = useTaskProjectChoices(projects, pages.tasks);
   const listTasks = pages.tasks;
   const withTaskTabs = props.taskTabs !== undefined;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the tab strip reads task tab titles from the tab titles store, outside React
@@ -257,14 +259,8 @@ function TablePanel(props: {
         statuses={pages.statuses}
         projectFilter={projectFilter}
         viewSwitch={props.viewSwitch}
-        projectSelect={
-          <ProjectFilterSelect
-            projectGroups={projectGroups}
-            value={projectFilter?.key ?? null}
-            onChange={setProjectKey}
-          />
-        }
-        onProjectFilterReset={() => setProjectKey(null)}
+        projectChoices={projectChoices}
+        knownTags={knownTags}
         filters={filters}
         onFiltersChange={setFilters}
         hasMore={pages.hasMore}

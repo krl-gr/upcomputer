@@ -374,11 +374,26 @@ export type TaskPageCursor = typeof TaskPageCursor.Type;
 export const TASK_LAST_RUN_NONE = "none";
 /** Only tasks whose latest run (latest start) has this raw status, or `none`: never ran. */
 const TaskLastRunFilter = Schema.optional(TrimmedNonEmptyString);
+/** Only the values, or every value except them, which covers values that turn up later. */
+export const TaskListChoice = Schema.Struct({
+  mode: Schema.Literals(["only", "except"]),
+  values: Schema.Array(Schema.String),
+});
+export type TaskListChoice = typeof TaskListChoice.Type;
+/** Filters of several values. An older server ignores them, so a client checks its rows too. */
+const TaskListChoiceFields = {
+  projectChoice: Schema.optional(TaskListChoice),
+  /** A task has a choice's tags when it has any of them. */
+  tagChoice: Schema.optional(TaskListChoice),
+  /** Values as in `lastRun`. */
+  lastRunChoice: Schema.optional(TaskListChoice),
+};
 /** Lists that read a task's text from its own detail read leave it out of every row. */
 const TaskListOmitText = Schema.optional(Schema.Boolean);
 
 export const TaskPageInput = Schema.Struct({
   ...TaskListFilterFields,
+  ...TaskListChoiceFields,
   lastRun: TaskLastRunFilter,
   cursor: Schema.optional(TaskPageCursor),
   omitText: TaskListOmitText,
@@ -392,6 +407,7 @@ export const TaskStatusCountsInput = Schema.Struct({
   archive: TaskListFilterFields.archive,
   audience: TaskListFilterFields.audience,
   kind: TaskListFilterFields.kind,
+  ...TaskListChoiceFields,
   lastRun: TaskLastRunFilter,
 });
 export type TaskStatusCountsInput = typeof TaskStatusCountsInput.Type;

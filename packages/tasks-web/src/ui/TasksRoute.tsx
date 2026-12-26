@@ -15,7 +15,7 @@ import { useTaskList } from "./useTaskList.ts";
 import { TasksView } from "./TasksView.tsx";
 import { useTasksWorkspaceData } from "./useWorkspaceData.ts";
 import { usePagesProjectFilter } from "./usePagesProjectFilter.ts";
-import { ProjectFilterSelect } from "./ProjectFilterSelect.tsx";
+import { useTaskProjectChoices } from "./useTaskProjectChoices.tsx";
 import { useTasksPageFilters } from "./pageFilters.ts";
 
 /**
@@ -107,9 +107,11 @@ function TasksTableRoute(props: {
     },
   });
   const data = useTasksWorkspaceData(false);
-  const { projectFilter, projectGroups, setProjectKey } = usePagesProjectFilter();
+  const projects = usePagesProjectFilter();
+  const { projectFilter } = projects;
   const [filters, setFilters] = useTasksPageFilters();
-  const { pages, grouping } = useTaskList(data.taskTargets, projectFilter, filters);
+  const { pages, grouping, knownTags } = useTaskList(data.taskTargets, projectFilter, filters);
+  const projectChoices = useTaskProjectChoices(projects, pages.tasks);
   const providersByEnvironment = useEnvironmentProviders();
   const providerEntriesByEnvironment = useMemo(
     () =>
@@ -139,14 +141,8 @@ function TasksTableRoute(props: {
       statuses={pages.statuses}
       projectFilter={projectFilter}
       viewSwitch={props.viewSwitch}
-      projectSelect={
-        <ProjectFilterSelect
-          projectGroups={projectGroups}
-          value={projectFilter?.key ?? null}
-          onChange={setProjectKey}
-        />
-      }
-      onProjectFilterReset={() => setProjectKey(null)}
+      projectChoices={projectChoices}
+      knownTags={knownTags}
       filters={filters}
       onFiltersChange={setFilters}
       hasMore={pages.hasMore}

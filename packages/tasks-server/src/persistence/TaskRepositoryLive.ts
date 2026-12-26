@@ -33,7 +33,9 @@ import {
   taskWorkflowVersionOf,
   type TaskThreadTasksInput,
   TASK_LAST_RUN_NONE,
+  TaskListChoice,
   TaskListSettings,
+  type TaskStatusCountsInput,
   DEFAULT_TASK_LIST_SETTINGS,
   TaskRank,
   TaskRunCount,
@@ -63,6 +65,7 @@ import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as SqlError from "effect/sql/SqlError";
 import * as SqlSchema from "effect/sql/SqlSchema";
+import type * as Statement from "effect/sql/Statement";
 
 import {
   TaskPersistenceSqlError,
@@ -328,6 +331,9 @@ const ListConditionFields = Schema.Struct({
   createdBy: Schema.NullOr(Schema.String),
   excludeAutomationTasks: Schema.Number,
   lastRun: Schema.NullOr(Schema.String),
+  projectChoice: Schema.NullOr(TaskListChoice),
+  tagChoice: Schema.NullOr(TaskListChoice),
+  lastRunChoice: Schema.NullOr(TaskListChoice),
 });
 
 const decodeListSettings = Schema.decodeUnknownOption(Schema.fromJsonString(TaskListSettings));
@@ -348,6 +354,16 @@ function listFilters(input: TaskSearchInput) {
     createdBy: input.createdBy ?? null,
     excludeAutomationTasks: input.excludeAutomationTasks === true ? 1 : 0,
   } as const;
+}
+
+/** The filters only pages and their counts take. */
+function pageFilters(input: TaskStatusCountsInput) {
+  return {
+    lastRun: input.lastRun ?? null,
+    projectChoice: input.projectChoice ?? null,
+    tagChoice: input.tagChoice ?? null,
+    lastRunChoice: input.lastRunChoice ?? null,
+  };
 }
 
 function mapAgentRow(row: typeof TaskAgentDbRow.Type): TaskAgent {
@@ -586,14 +602,28 @@ const makeTaskRepository = Effect.gen(function* () {
     return kind === "all" ? audienceCondition : sql`${audienceCondition} AND kind = ${kind}`;
   };
 
+  const latestRunStatus = sql.literal(`(SELECT r.status FROM task_agent_runs r
+    WHERE r.task_id = tasks.id ORDER BY r.started_at DESC, r.id ASC LIMIT 1)`);
+
   /** The latest run (latest start) has this raw status; `none`: the task never ran. */
   const lastRunCondition = (lastRun: string | null) =>
     lastRun === null
       ? sql.literal("1 = 1")
       : lastRun === TASK_LAST_RUN_NONE
         ? sql.literal("NOT EXISTS (SELECT 1 FROM task_agent_runs r WHERE r.task_id = tasks.id)")
-        : sql`(SELECT r.status FROM task_agent_runs r WHERE r.task_id = tasks.id
-            ORDER BY r.started_at DESC, r.id ASC LIMIT 1) = ${lastRun}`;
+        : sql`${latestRunStatus} = ${lastRun}`;
+
+  /** `matches` gets the choice's values as a subquery. */
+  const choiceCondition = (
+    choice: TaskListChoice | null,
+    matches: (values: Statement.Fragment) => Statement.Fragment,
+  ) => {
+    if (choice === null) return sql.literal("1 = 1");
+    const matching = matches(sql`(SELECT value FROM json_each(${JSON.stringify(choice.values)}))`);
+    return choice.mode === "only" ? sql`(${matching})` : sql`NOT (${matching})`;
+  };
+  const projectChoiceCondition = (choice: TaskListChoice | null) =>
+    choiceCondition(choice, (values) => sql`project_id IN ${values}`);
 
   /** A list's filters as a WHERE condition on `tasks`, shared by its pages and its counts. */
   const listCondition = (filter: typeof ListConditionFields.Encoded) => sql`
@@ -616,7 +646,16 @@ const makeTaskRepository = Effect.gen(function* () {
         HAVING COUNT(DISTINCT tag) = ${filter.tagCount}
       )
     )
-    AND ${lastRunCondition(filter.lastRun)}`;
+    AND ${lastRunCondition(filter.lastRun)}
+    AND ${projectChoiceCondition(filter.projectChoice)}
+    AND ${choiceCondition(
+      filter.tagChoice,
+      (values) => sql`id IN (SELECT task_id FROM task_tags WHERE tag IN ${values})`,
+    )}
+    AND ${choiceCondition(
+      filter.lastRunChoice,
+      (values) => sql`COALESCE(${latestRunStatus}, ${TASK_LAST_RUN_NONE}) IN ${values}`,
+    )}`;
 
   /**
    * History events the server records itself. A caller-supplied id makes the
@@ -2188,7 +2227,7 @@ const makeTaskRepository = Effect.gen(function* () {
         tagCount: tags.length,
         archive: input.archive ?? "active",
         ...listFilters(input),
-        lastRun: null,
+        ...pageFilters({}),
         afterRank: null,
         afterId: null,
         fromBottom: input.from === "bottom",
@@ -2293,7 +2332,7 @@ const makeTaskRepository = Effect.gen(function* () {
             tagCount: tags.length,
             archive: input.archive ?? "active",
             ...listFilters(input),
-            lastRun: input.lastRun ?? null,
+            ...pageFilters(input),
             afterRank: input.cursor?.rank ?? null,
             afterId: input.cursor?.id ?? null,
             fromBottom: false,
@@ -2306,6 +2345,7 @@ const makeTaskRepository = Effect.gen(function* () {
           const filters = listFilters(input);
           const statuses = yield* sql<{ status: string }>`SELECT DISTINCT status FROM tasks
         WHERE (${input.projectId ?? null} IS NULL OR project_id = ${input.projectId ?? null})
+          AND ${projectChoiceCondition(input.projectChoice ?? null)}
           AND ${archiveCondition(input.archive ?? "active")}
           AND ${membershipCondition(filters.audience, filters.kind)}
         ORDER BY status`;
@@ -2332,7 +2372,7 @@ const makeTaskRepository = Effect.gen(function* () {
       tagCount: tags.length,
       archive: input.archive ?? "active",
       ...listFilters(input),
-      lastRun: input.lastRun ?? null,
+      ...pageFilters(input),
     }).pipe(
       Effect.map((rows) => ({ counts: rows })),
       Effect.mapError(

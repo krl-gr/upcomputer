@@ -6,11 +6,18 @@ import { planStatusGroupLanes } from "@t3tools/tasks-client/state/taskLanes";
 import type { TasksStateTarget } from "@t3tools/tasks-client/state/tasksState";
 import {
   filterByProjectFilter,
-  orderedProjectFilterKeys,
   planTaskQueryLanes,
   preferredProject,
+  showsNoTasks,
   type ViewProjectFilter,
 } from "./projectFilter.ts";
+import {
+  ALL_CHOICE,
+  type FilterChoice,
+  NO_CHOICE,
+  onlyChoice,
+} from "@t3tools/tasks-client/filterChoice";
+import { DEFAULT_TASKS_PAGE_FILTERS } from "./pageFilters.ts";
 
 const env = (id: string) => id as EnvironmentId;
 const project = (id: string) => id as ProjectId;
@@ -22,7 +29,6 @@ const ref = (environmentId: string, projectId: string) => ({
 // One logical repo checked out twice on the laptop and once on a remote box.
 const repoFilter: ViewProjectFilter = {
   key: "repo:upcomputer",
-  label: "upcomputer",
   projectRefs: [ref("laptop", "p-main"), ref("laptop", "p-worktree"), ref("remote", "p-remote")],
 };
 
@@ -49,22 +55,38 @@ test("agents keep member-project and global agents; automations keep member proj
     "global",
   ]);
   NodeAssert.deepEqual(names(filterByProjectFilter(items, repoFilter)), ["main", "remote"]);
+  NodeAssert.deepEqual(
+    names(filterByProjectFilter(items, { ...repoFilter, except: true })),
+    ["other", "wrong-env"],
+    "hidden projects stay hidden, and any other shows, also one added later",
+  );
   NodeAssert.equal(filterByProjectFilter(items, null), items, "All projects keeps the same array");
 });
 
-test("create forms preselect the first available member project in sidebar order", () => {
+test("create forms preselect the first available project the filter shows", () => {
   const projects = [
     { environmentId: env("laptop"), id: project("p-other") },
     { environmentId: env("remote"), id: project("p-remote") },
     { environmentId: env("laptop"), id: project("p-worktree") },
   ];
-  const keys = orderedProjectFilterKeys(repoFilter);
-  NodeAssert.deepEqual(keys, ["laptop:p-main", "laptop:p-worktree", "remote:p-remote"]);
   // p-main is not mutable/available, so the next member in order wins.
-  NodeAssert.equal(preferredProject(projects, keys), projects[2]);
+  NodeAssert.equal(preferredProject(projects, repoFilter), projects[2]);
   NodeAssert.equal(preferredProject(projects, null), projects[0]);
-  NodeAssert.equal(preferredProject(projects, ["laptop:missing"]), projects[0]);
-  NodeAssert.equal(preferredProject([], keys), undefined);
+  const missing = { key: "missing", projectRefs: [ref("laptop", "missing")] };
+  NodeAssert.equal(preferredProject(projects, missing), projects[0]);
+  NodeAssert.equal(preferredProject([], repoFilter), undefined);
+
+  const hidden = (...projectRefs: ViewProjectFilter["projectRefs"][number][]) => ({
+    key: "hidden",
+    projectRefs,
+    except: true,
+  });
+  NodeAssert.equal(preferredProject(projects, hidden(ref("laptop", "p-other"))), projects[1]);
+  NodeAssert.equal(
+    preferredProject(projects, hidden(...projects.map((p) => ref(p.environmentId, p.id)))),
+    projects[0],
+    "every available one hidden falls back to the first",
+  );
 });
 
 test("task queries run one lane per member project, scoped to its environment, agent tasks only", () => {
@@ -73,16 +95,15 @@ test("task queries run one lane per member project, scoped to its environment, a
     target("remote", ["p-remote"]),
     target("ci", ["p-ci"]),
   ];
-  const lanes = (
-    projectFilter: ViewProjectFilter | null,
-    statusFilter = "__all__",
-    tags: string[] = [],
-  ) =>
-    planTaskQueryLanes({ targets, projectFilter, statusFilter, tags, pageSize: 100 }).map(
-      (lane) => [lane.target.environmentId, lane.search],
-    );
+  const lanes = (projectFilter: ViewProjectFilter | null, status: FilterChoice = ALL_CHOICE) =>
+    planTaskQueryLanes({
+      targets,
+      projectFilter,
+      filters: { ...DEFAULT_TASKS_PAGE_FILTERS, status },
+      pageSize: 100,
+    }).map((lane) => [lane.target.environmentId, lane.search]);
 
-  NodeAssert.deepEqual(lanes(repoFilter, "Backlog"), [
+  NodeAssert.deepEqual(lanes(repoFilter, onlyChoice(["Backlog"])), [
     ["laptop", { projectId: "p-main", audience: "agent", status: "Backlog", limit: 100 }],
     ["laptop", { projectId: "p-worktree", audience: "agent", status: "Backlog", limit: 100 }],
     ["remote", { projectId: "p-remote", audience: "agent", status: "Backlog", limit: 100 }],
@@ -92,11 +113,40 @@ test("task queries run one lane per member project, scoped to its environment, a
     ["remote", { audience: "agent", limit: 100 }],
     ["ci", { audience: "agent", limit: 100 }],
   ]);
+  const except = (...values: string[]) => ({ mode: "except", values });
+  NodeAssert.deepEqual(
+    lanes({ ...repoFilter, except: true }, { mode: "except", values: ["Done"] }),
+    [
+      ["laptop", { projectChoice: except("p-main", "p-worktree"), excludeStatuses: ["Done"] }],
+      ["remote", { projectChoice: except("p-remote"), excludeStatuses: ["Done"] }],
+      ["ci", { excludeStatuses: ["Done"] }],
+    ].map(([id, search]) => [id, { audience: "agent", ...(search as object), limit: 100 }]),
+    "hidden projects leave each environment one lane without its own of them",
+  );
+  NodeAssert.deepEqual(
+    lanes(null, onlyChoice(["To Do", "Blocked"]))
+      .slice(0, 2)
+      .map(([, search]) => search),
+    [
+      { audience: "agent", status: "To Do", limit: 100 },
+      { audience: "agent", status: "Blocked", limit: 100 },
+    ],
+  );
+
+  const noProject: ViewProjectFilter = { key: "none", projectRefs: [] };
+  NodeAssert.deepEqual(
+    lanes(noProject, NO_CHOICE),
+    lanes(null),
+    "with nothing on, the queries stay, so the options do too and the next pick has rows",
+  );
+  NodeAssert.equal(showsNoTasks(noProject, DEFAULT_TASKS_PAGE_FILTERS), true);
+  NodeAssert.equal(showsNoTasks(null, { ...DEFAULT_TASKS_PAGE_FILTERS, tags: NO_CHOICE }), true);
+  NodeAssert.equal(showsNoTasks(repoFilter, DEFAULT_TASKS_PAGE_FILTERS), false);
 
   const keys = planTaskQueryLanes({
     targets,
     projectFilter: repoFilter,
-    statusFilter: "__all__",
+    filters: DEFAULT_TASKS_PAGE_FILTERS,
     pageSize: 100,
   }).map((lane) => lane.key);
   NodeAssert.equal(new Set(keys).size, keys.length, "lane keys are unique per project");
@@ -106,8 +156,7 @@ test("task queries run one lane per member project, scoped to its environment, a
     planTaskQueryLanes({
       targets: [target("laptop", ["p-main"])],
       projectFilter: null,
-      statusFilter: "__all__",
-      archive: mode,
+      filters: { ...DEFAULT_TASKS_PAGE_FILTERS, archive: mode },
       pageSize: 100,
     }).map((lane) => lane.search);
   NodeAssert.deepEqual(archive("active"), [{ audience: "agent", limit: 100 }]);
@@ -117,48 +166,37 @@ test("task queries run one lane per member project, scoped to its environment, a
   NodeAssert.deepEqual(archive("all"), [{ audience: "agent", archive: "all", limit: 100 }]);
 });
 
-test("the tag filter asks the server for tasks with every selected tag", () => {
-  const lanes = planTaskQueryLanes({
-    targets: [target("laptop", ["p-main"])],
-    projectFilter: null,
-    statusFilter: "To Do",
-    tags: ["browser-use", "ui"],
-    pageSize: 100,
-  });
-  // The server's task page requires every tag in `tags` (AND), see TaskRepositoryLive.
-  NodeAssert.deepEqual(
-    lanes.map((lane) => lane.search),
-    [{ audience: "agent", status: "To Do", tags: ["browser-use", "ui"], limit: 100 }],
-  );
-  const withoutTags = planTaskQueryLanes({
-    targets: [target("laptop", ["p-main"])],
-    projectFilter: null,
-    statusFilter: "To Do",
-    tags: [],
-    pageSize: 100,
-  });
-  NodeAssert.notEqual(withoutTags[0]?.key, lanes[0]?.key, "a tag change replaces the query");
-});
-
-test("the last run filter goes to the server, with No runs as none", () => {
-  const search = (lastRun: string) =>
-    planTaskQueryLanes({
+test("tags and last runs go to the server, a lone pick as older servers take it", () => {
+  const search = (filters: Partial<typeof DEFAULT_TASKS_PAGE_FILTERS>) => {
+    const [lane] = planTaskQueryLanes({
       targets: [target("laptop", ["p-main"])],
       projectFilter: null,
-      statusFilter: "__all__",
-      lastRun,
+      filters: { ...DEFAULT_TASKS_PAGE_FILTERS, ...filters },
       pageSize: 100,
-    })[0]?.search;
-  NodeAssert.deepEqual(search("__all__"), { audience: "agent", limit: 100 });
-  NodeAssert.deepEqual(search("failed"), { audience: "agent", lastRun: "failed", limit: 100 });
-  NodeAssert.deepEqual(search("__none__"), { audience: "agent", lastRun: "none", limit: 100 });
+    });
+    const { audience: _, limit: __, ...rest } = lane!.search;
+    return rest;
+  };
+  NodeAssert.deepEqual(search({}), {});
+  // The server's `tags` requires every tag (AND), so several go as a choice.
+  NodeAssert.deepEqual(search({ tags: onlyChoice(["ui"]) }), { tags: ["ui"] });
+  for (const tags of [
+    onlyChoice(["browser-use", "ui"]),
+    { mode: "except", values: ["ui"] },
+  ] as const)
+    NodeAssert.deepEqual(search({ tags }), { tagChoice: tags });
+  NodeAssert.deepEqual(search({ lastRun: onlyChoice(["failed"]) }), { lastRun: "failed" });
+  NodeAssert.deepEqual(search({ lastRun: onlyChoice(["__none__"]) }), { lastRun: "none" });
+  NodeAssert.deepEqual(search({ lastRun: { mode: "except", values: ["__none__", "failed"] } }), {
+    lastRunChoice: { mode: "except", values: ["none", "failed"] },
+  });
 });
 
 test("a grouped list pages each open group with tasks by itself, and a collapsed one not at all", () => {
   const lanes = planTaskQueryLanes({
     targets: [target("laptop", ["p-main"]), target("remote", ["p-remote"])],
     projectFilter: null,
-    statusFilter: "__all__",
+    filters: DEFAULT_TASKS_PAGE_FILTERS,
     pageSize: 100,
   });
   const [laptop, remote] = lanes;

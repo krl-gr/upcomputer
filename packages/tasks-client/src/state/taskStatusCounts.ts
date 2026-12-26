@@ -5,7 +5,7 @@ import type {
 } from "@t3tools/tasks-contracts/v1";
 
 import { RecentMap } from "./recent.ts";
-import { isDisconnectError } from "./taskPageLoader.ts";
+import { filtersByLastRun, isDisconnectError } from "./taskPageLoader.ts";
 import type { TasksStateTarget } from "./tasksState.ts";
 
 export interface TaskStatusCountsState {
@@ -69,7 +69,7 @@ export class TaskStatusCountsLoader {
     if (
       event.kind === "sync" ||
       event.listChanged ||
-      (event.runsChanged && this.query.lastRun !== undefined)
+      (event.runsChanged && filtersByLastRun(this.query))
     ) {
       this.pending = true;
       this.schedule(event.kind === "sync" && !this.state.counts ? 0 : this.batchMs);

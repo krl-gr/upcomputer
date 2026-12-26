@@ -26,13 +26,13 @@ import {
   TaskStatusCountsLoader,
   type TaskStatusCountsState,
 } from "@t3tools/tasks-client/state/taskStatusCounts";
-import type {
-  TaskArchiveFilter,
-  TaskStatusCount,
-  TaskStatusCountsInput,
-} from "@t3tools/tasks-contracts/v1";
-import { planTaskQueryLanes, type ViewProjectFilter } from "./projectFilter.ts";
-import { ALL_FILTER } from "./pageFilters.ts";
+import type { TaskStatusCount, TaskStatusCountsInput } from "@t3tools/tasks-contracts/v1";
+import {
+  filterByProjectFilter,
+  planTaskQueryLanes,
+  type ViewProjectFilter,
+} from "./projectFilter.ts";
+import { choiceShowsStatus, matchesTaskFilters, type TasksPageFilters } from "./pageFilters.ts";
 import { statusGroupKey } from "@t3tools/tasks-client/taskStatusGroups";
 import { resolveTaskPagesStatus, useTasksInitialWaitOver } from "../planner/ui/tasksViewGate.ts";
 
@@ -52,6 +52,7 @@ function loadedState(page: TaskPageState): TaskPageLoadState {
 
 function countsInput(lane: TaskQueryLane): TaskStatusCountsInput {
   const { projectId, tags, archive, audience, kind, lastRun } = lane.search;
+  const { projectChoice, tagChoice, lastRunChoice } = lane.search;
   return {
     ...(projectId === undefined ? {} : { projectId }),
     ...(tags === undefined ? {} : { tags }),
@@ -59,6 +60,9 @@ function countsInput(lane: TaskQueryLane): TaskStatusCountsInput {
     ...(audience === undefined ? {} : { audience }),
     ...(kind === undefined ? {} : { kind }),
     ...(lastRun === undefined ? {} : { lastRun }),
+    ...(projectChoice === undefined ? {} : { projectChoice }),
+    ...(tagChoice === undefined ? {} : { tagChoice }),
+    ...(lastRunChoice === undefined ? {} : { lastRunChoice }),
   };
 }
 
@@ -70,17 +74,16 @@ export interface TaskStatusGroupPaging {
 }
 
 /**
- * Paged task queries for the Tasks view, every filter applied by the server.
- * Grouped by status, the server's counts decide the groups and each open
- * group pages by itself; a collapsed group loads only its count.
+ * Paged task queries for the Tasks view. The server applies the filters. An older
+ * one ignores those of several values, which are checked on the loaded rows, so there
+ * a group's number can be too high until its rows load. Grouped by status, the server's
+ * counts decide the groups and each open group pages by itself; a collapsed
+ * group loads only its count.
  */
 export function useTaskPages(
   targets: readonly TasksStateTarget[],
   projectFilter: ViewProjectFilter | null,
-  statusFilter: string,
-  tags: readonly string[],
-  archive: TaskArchiveFilter,
-  lastRun: string = ALL_FILTER,
+  filters: TasksPageFilters,
   /** Grouped by status: whether a group is open, by status key. Keep it stable. */
   groupOpen: ((key: string) => boolean) | null = null,
 ) {
@@ -90,13 +93,11 @@ export function useTaskPages(
       planTaskQueryLanes({
         targets,
         projectFilter,
-        statusFilter: grouped ? ALL_FILTER : statusFilter,
-        tags,
-        archive,
-        lastRun,
+        filters,
+        anyStatus: grouped,
         pageSize: PAGE_SIZE,
       }),
-    [targets, projectFilter, grouped, statusFilter, tags, archive, lastRun],
+    [targets, projectFilter, grouped, filters],
   );
   const countLanes = useMemo(() => (grouped ? baseLanes : []), [grouped, baseLanes]);
 
@@ -126,11 +127,11 @@ export function useTaskPages(
         ? planStatusGroupLanes({
             lanes: baseLanes,
             counts: countsByLane,
-            open: groupOpen,
-            statusFilter: statusFilter === ALL_FILTER ? null : statusFilter,
+            open: (key) => groupOpen(key) && choiceShowsStatus(filters.status, key),
+            statusFilter: null,
           })
         : baseLanes,
-    [baseLanes, countsByLane, groupOpen, statusFilter],
+    [baseLanes, countsByLane, groupOpen, filters.status],
   );
 
   // A lane seen recently shows its last rows on the first render.
@@ -254,7 +255,13 @@ export function useTaskPages(
     return state ? [{ lane, state }] : [];
   });
   const states = laneStates.map(({ state }) => state);
-  const nextTasks = states.flatMap((state) => state.page?.tasks ?? []).sort(compareScopedTaskOrder);
+  const loaded = states.flatMap((state) => state.page?.tasks ?? []);
+  const shown = new Set(
+    filterByProjectFilter(loaded, projectFilter).filter((task) =>
+      matchesTaskFilters(task, filters),
+    ),
+  );
+  const nextTasks = [...shown].sort(compareScopedTaskOrder);
   // While a replaced query has not produced any page yet, keep the rows already
   // on screen instead of flashing an empty table.
   const awaitingFirstPage =
@@ -266,8 +273,8 @@ export function useTaskPages(
   )
     taskCache.current = nextTasks;
 
-  // Counts per status key: the servers' counts, and the loaded rows of a lane
-  // whose server has none (it pages as one list, with Load more).
+  // Counts per status key: the servers' counts less the loaded rows the filters hide here,
+  // and the shown rows of a lane whose server has none (it pages as one list, with Load more).
   let groupCounts: Map<string, number> | null = null;
   if (grouped) {
     groupCounts = new Map();
@@ -278,7 +285,11 @@ export function useTaskPages(
     for (const counts of Object.values(countsByLane))
       for (const { status, count } of counts ?? []) add(status, count);
     for (const { lane, state } of laneStates)
-      if (lane.group === undefined) for (const task of state.page?.tasks ?? []) add(task.status, 1);
+      for (const task of state.page?.tasks ?? []) {
+        if (lane.group === undefined) {
+          if (shown.has(task)) add(task.status, 1);
+        } else if (!shown.has(task)) add(task.status, -1);
+      }
   }
   const groupPaging = new Map<string, TaskStatusGroupPaging>();
   // A lane the effect has not started yet is loading too: its rows may come from a cache at once.
@@ -331,6 +342,8 @@ export function useTaskPages(
   );
   return {
     tasks: taskCache.current,
+    /** The tags of every loaded task, also of those the filters hide. */
+    loadedTags: [...new Set(loaded.flatMap((task) => task.tags))],
     statuses: [
       ...new Set([
         ...states.flatMap((state) => state.page?.statuses ?? []),

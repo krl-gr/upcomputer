@@ -19,7 +19,6 @@ import {
   taskStatusesFor,
   taskWorkflowVersionOf,
   TaskId,
-  type TaskArchiveFilter,
   type TaskEvent,
 } from "@t3tools/tasks-contracts/v1";
 import { taskRunPresentation, groupTaskRunCounts } from "./taskRunPresentation.ts";
@@ -72,20 +71,18 @@ import { toastAudienceMoved } from "../planner/ui/audienceMoved.ts";
 import { WorkspaceViewLayout } from "./WorkspaceViewLayout.tsx";
 import { FLOATING_ACTIONS_CLEARANCE_CLASS } from "./FloatingActions.tsx";
 import { SHOW_MANUAL_CREATE_ACTIONS } from "./manualCreation.ts";
-import {
-  orderedProjectFilterKeys,
-  preferredProject,
-  type ViewProjectFilter,
-} from "./projectFilter.ts";
+import { preferredProject, showsNoTasks, type ViewProjectFilter } from "./projectFilter.ts";
 import {
   agentTriggerTags,
   ALL_FILTER,
-  matchesLastRunFilter,
+  appliedTaskFilterCount,
+  choiceShowsStatus,
+  matchesTaskFilters,
   type TasksPageFilters,
 } from "./pageFilters.ts";
 import { ProjectIconCell, ProjectIconHeader } from "./ProjectIconCell.tsx";
 import { AgentTaskCard } from "./AgentTaskCard.tsx";
-import { TaskFilterRow, TaskFiltersButton } from "./TaskFilters.tsx";
+import { TaskFiltersButton, type TaskProjectFilter } from "./TaskFilters.tsx";
 import {
   TaskGroupShowMore,
   TaskStatusCardGroup,
@@ -168,16 +165,16 @@ export interface TasksViewProps {
   readonly projects: readonly TasksWebProject[];
   readonly tasks: readonly ScopedTaskListItem[];
   readonly statuses: readonly string[];
-  /** The header's shared project choice; null is All projects. */
+  /** The projects the list shows; null is All projects. */
   readonly projectFilter: ViewProjectFilter | null;
-  /** The shared project select: at the right of the wide header, in the narrow one's filters. */
-  readonly projectSelect?: ReactNode;
-  /** Sets the shared project choice back to All projects, for the filters' Reset. */
-  readonly onProjectFilterReset?: () => void;
+  /** The filters' Project section. */
+  readonly projectChoices?: TaskProjectFilter;
   /** The Tasks / Automations switch, at the left of the header. */
   readonly viewSwitch?: ReactNode;
-  /** Task status, last run, tags (all required) and archive, all applied by the server. */
+  /** Task status, last run, tags (any of them) and archive. */
   readonly filters: TasksPageFilters;
+  /** Tags the list has shown, which the filters offer whatever they show now. */
+  readonly knownTags?: readonly string[];
   readonly onFiltersChange: (filters: TasksPageFilters) => void;
   readonly hasMore: boolean;
   readonly loadingMore: boolean;
@@ -556,8 +553,6 @@ export function TasksView(props: TasksViewProps) {
     });
   }, [listElement]);
   const cards = panel || listLayout === "cards";
-  const statusFilter = filters.status;
-  const archiveFilter: TaskArchiveFilter = filters.archive ?? "active";
   const [history, setHistory] = useState<{
     readonly taskKey: string | null;
     readonly events: readonly TaskEvent[];
@@ -651,33 +646,54 @@ export function TasksView(props: TasksViewProps) {
       taskStatusOptions(
         [
           ...props.statuses,
-          ...(statusFilter === ALL_FILTER ? [] : [statusFilter]),
+          ...filters.status.values,
           ...(selectedTask ? [selectedTask.status] : []),
         ],
         workflowVersion,
       ).sort(compareStatuses),
-    [compareStatuses, props.statuses, selectedTask, statusFilter, workflowVersion],
+    [compareStatuses, filters.status, props.statuses, selectedTask, workflowVersion],
   );
-  // The server applies the last-run filter; an older one does not, so the loaded rows are checked too.
+  // The rows are checked again here: a change made in the list shows before the server answers.
   const filteredTasks = useMemo(
-    () => optimisticTasks.filter((task) => matchesLastRunFilter(task, filters.lastRun)),
-    [filters.lastRun, optimisticTasks],
+    () => optimisticTasks.filter((task) => matchesTaskFilters(task, filters)),
+    [filters, optimisticTasks],
   );
   const grouping = props.grouping;
   const grouped = grouping?.settings.groupByStatus ?? false;
-  const { groups, order: groupOrder } = useMemo(
-    () =>
-      taskStatusGroups({
-        tasks: grouped ? filteredTasks : [],
-        counts: grouping?.counts ?? new Map(),
-        statuses: props.statuses,
-        statusFilter: statusFilter === ALL_FILTER ? null : statusFilter,
-        order: grouping?.settings.statusGroupOrder ?? [],
-        open: grouping?.settings.statusGroupOpen ?? {},
-        workflowVersion,
-      }),
-    [filteredTasks, grouped, grouping, props.statuses, statusFilter, workflowVersion],
-  );
+  const nothingShown = showsNoTasks(projectFilter, filters);
+  const { groups, order: groupOrder } = useMemo(() => {
+    const all = taskStatusGroups({
+      tasks: grouped ? filteredTasks : [],
+      counts: grouping?.counts ?? new Map(),
+      statuses: props.statuses,
+      statusFilter: null,
+      order: grouping?.settings.statusGroupOrder ?? [],
+      open: grouping?.settings.statusGroupOpen ?? {},
+      workflowVersion,
+    });
+    return {
+      ...all,
+      groups: nothingShown
+        ? []
+        : all.groups.filter((group) => choiceShowsStatus(filters.status, group.key)),
+    };
+  }, [
+    filteredTasks,
+    filters.status,
+    nothingShown,
+    grouped,
+    grouping,
+    props.statuses,
+    workflowVersion,
+  ]);
+  // The filters list the statuses as the list does its groups.
+  const filterStatuses = useMemo(() => {
+    const place = (status: string) => {
+      const index = groupOrder.indexOf(statusGroupKey(status));
+      return index < 0 ? groupOrder.length : index;
+    };
+    return statusOptions.toSorted((left, right) => place(left) - place(right));
+  }, [groupOrder, statusOptions]);
   // Open groups whose rows are loaded: only a task that shows up in one of these is new.
   const readyGroups = useMemo(
     () =>
@@ -711,13 +727,18 @@ export function TasksView(props: TasksViewProps) {
   const tagOptions = useMemo(
     () =>
       [
-        ...new Set([...props.tasks.flatMap((task) => task.tags), ...triggerTags, ...filters.tags]),
+        ...new Set([
+          ...(props.knownTags ?? []),
+          ...props.tasks.flatMap((task) => task.tags),
+          ...triggerTags,
+          ...filters.tags.values,
+        ]),
       ].sort((left, right) => left.localeCompare(right)),
-    [filters.tags, props.tasks, triggerTags],
+    [filters.tags, props.knownTags, props.tasks, triggerTags],
   );
   // Hide what the filter already says: the project with one project chosen, and the
   // status in a list grouped by status (a card keeps its status select, which changes it).
-  const showProjectColumn = projectFilter === null;
+  const showProjectColumn = projectFilter === null || projectFilter.several === true;
   const showStatusColumn = !grouped;
 
   const [groupRowLimits, setGroupRowLimits] = useState<Readonly<Record<string, number>>>({});
@@ -801,8 +822,8 @@ export function TasksView(props: TasksViewProps) {
     setDetailRuns([]);
     setDetailRunsStatus("idle");
     selectTaskKey(null);
-    // Preselect the filtered project (its members, in the sidebar's order).
-    setForm(emptyForm(preferredProject(projectOptions, orderedProjectFilterKeys(projectFilter))));
+    // Preselect a project the list shows, so the new task appears in it.
+    setForm(emptyForm(preferredProject(projectOptions, projectFilter)));
     setCreateModeOpen(true);
   }, [projectOptions, projectFilter, selectTaskKey]);
 
@@ -1127,12 +1148,7 @@ export function TasksView(props: TasksViewProps) {
     ? groups.length === 0
     : props.tasks.length === 0 || filteredTasks.length === 0;
   const filtersNarrow =
-    props.tasks.length > 0 ||
-    projectFilter !== null ||
-    statusFilter !== ALL_FILTER ||
-    filters.lastRun !== ALL_FILTER ||
-    filters.tags.length > 0 ||
-    archiveFilter !== "active";
+    props.tasks.length > 0 || appliedTaskFilterCount(filters, projectFilter !== null) > 0;
   const renderCard = (task: ScopedTaskListItem) => (
     <div
       key={taskKey(task)}
@@ -1255,7 +1271,7 @@ export function TasksView(props: TasksViewProps) {
     );
   };
 
-  const groupBySelect = grouping
+  const groupByChoice = grouping
     ? {
         groupByStatus: grouped,
         onGroupByStatusChange: (groupByStatus: boolean) =>
@@ -1431,33 +1447,18 @@ export function TasksView(props: TasksViewProps) {
           </>
         ) : createModeOpen ? undefined : (
           <>
-            {cards ? (
-              // A margin, not a spacer, pushes it right: a spacer adds a gap the phone header lacks.
-              <div className="ms-auto flex shrink-0">
-                <TaskFiltersButton
-                  filters={filters}
-                  onFiltersChange={onFiltersChange}
-                  statusOptions={statusOptions}
-                  tagOptions={tagOptions}
-                  {...groupBySelect}
-                  projectSelect={props.projectSelect}
-                  projectChosen={projectFilter !== null}
-                  onProjectReset={() => props.onProjectFilterReset?.()}
-                />
-              </div>
-            ) : (
-              <>
-                <span className="min-w-0 flex-1" />
-                {props.projectSelect}
-                <TaskFilterRow
-                  filters={filters}
-                  onFiltersChange={onFiltersChange}
-                  statusOptions={statusOptions}
-                  tagOptions={tagOptions}
-                  {...groupBySelect}
-                />
-              </>
-            )}
+            {/* A margin, not a spacer, pushes it right: a spacer adds a gap the phone header lacks. */}
+            <div className="ms-auto flex shrink-0">
+              <TaskFiltersButton
+                labelled={!cards}
+                filters={filters}
+                onFiltersChange={onFiltersChange}
+                projects={props.projectChoices}
+                statusOptions={filterStatuses}
+                tagOptions={tagOptions}
+                {...groupByChoice}
+              />
+            </div>
           </>
         )
       }
@@ -2037,7 +2038,7 @@ export function TasksView(props: TasksViewProps) {
                 </div>
               )}
               {/* Grouped, a group loads as it scrolls; Load more stays for a server without counts. */}
-              {props.hasMore ? (
+              {props.hasMore && !nothingShown ? (
                 cards ? (
                   <div className="flex justify-center py-4">
                     <Button

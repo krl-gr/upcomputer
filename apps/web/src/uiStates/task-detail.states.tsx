@@ -8,6 +8,8 @@ import { TasksView, type TasksViewProps } from "@t3tools/tasks-web";
 import { SidebarProvider } from "../components/ui/sidebar";
 import { captureUiStateSheet, type UiState } from "./uiStateSheet";
 
+const ALL = { mode: "except", values: [] } as const;
+
 /*
  * Worker task detail view: wide page (two columns) and narrow panel (stacked),
  * showing a task with output and runs, a task with no runs, and a running task.
@@ -232,7 +234,7 @@ function DetailFrame(props: { readonly frame: Frame; readonly task: Task }): Rea
           tasks={[props.task]}
           statuses={["Backlog", "To Do", "In Progress", "In Review", "Done"]}
           projectFilter={null}
-          filters={{ status: "__all__", lastRun: "__all__", tags: [], archive: "active" }}
+          filters={{ status: ALL, lastRun: ALL, tags: ALL, archive: "active" }}
           onFiltersChange={noop}
           hasMore={false}
           loadingMore={false}

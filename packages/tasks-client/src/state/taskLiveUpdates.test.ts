@@ -110,6 +110,15 @@ test("idle lists make no requests; row/run changes batch only loaded IDs and pre
   );
 });
 
+test("a run change reloads a list filtered by several last runs, as with one", async (context) => {
+  const h = harness({ limit: 2, lastRunChoice: { mode: "except", values: ["failed"] } });
+  context.onTestFinished(() => h.loader.dispose());
+  h.loader.change(sync);
+  await until(() => !!h.latest()?.page);
+  h.loader.change({ ...changed(["not-loaded"]), runsChanged: true });
+  await until(() => h.requests.length === 2);
+});
+
 test("a status lane reloads only for list changes of tasks that are or can be in it", async (context) => {
   const h = harness({ limit: 2, status: "To Do", omitText: true });
   context.onTestFinished(() => h.loader.dispose());

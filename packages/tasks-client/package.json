@@ -43,6 +43,10 @@
       "types": "./src/state/threadRunCounts.ts",
       "import": "./src/state/threadRunCounts.ts"
     },
+    "./filterChoice": {
+      "types": "./src/filterChoice.ts",
+      "import": "./src/filterChoice.ts"
+    },
     "./taskStatusGroups": {
       "types": "./src/taskStatusGroups.ts",
       "import": "./src/taskStatusGroups.ts"

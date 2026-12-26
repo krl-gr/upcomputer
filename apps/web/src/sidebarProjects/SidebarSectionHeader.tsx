@@ -22,11 +22,13 @@ export function SidebarSectionHeader(props: {
   readonly title: string;
   readonly open: boolean;
   readonly onToggle: () => void;
+  /** At the end of the toggle, such as what a closed filter shows. */
+  readonly detail?: ReactNode;
   /** A `SidebarSectionHeaderAction`. */
   readonly action?: ReactNode;
   readonly testId?: string;
 }) {
-  const { title, open, onToggle, action, testId } = props;
+  const { title, open, onToggle, detail, action, testId } = props;
   return (
     // The title starts where a row's icon does, and the action ends where a row's actions do.
     <div
@@ -35,7 +37,8 @@ export function SidebarSectionHeader(props: {
       className={cn(
         "group/sidebar-section-header flex items-center gap-1",
         SIDEBAR_ROW_HEIGHT,
-        SIDEBAR_ROW_INSET_END,
+        // A detail alone ends where an action would, on the toggle's own inset.
+        (action || !detail) && SIDEBAR_ROW_INSET_END,
       )}
     >
       <button
@@ -59,6 +62,7 @@ export function SidebarSectionHeader(props: {
             open && "rotate-90",
           )}
         />
+        {detail}
       </button>
       {action}
     </div>

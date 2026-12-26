@@ -6,6 +6,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 import type { ScopedTaskListItem } from "@t3tools/tasks-client/state/taskPages";
+import { ALL_CHOICE, ALL_FILTER, onlyChoice } from "@t3tools/tasks-client/filterChoice";
+import { DEFAULT_TASKS_PAGE_FILTERS } from "./pageFilters.ts";
 import { assertTableRowsOneSize } from "./tableRows.testing.ts";
 
 const source = NodeFS.readFileSync(new URL("./TasksView.tsx", import.meta.url), "utf8");
@@ -169,8 +171,7 @@ test("the rendered table preserves global order and exposes accessible isolated 
     status: "ready",
     statuses: ["Backlog", "in progress"],
     projectFilter: null,
-    projectSelect: createElement("button", { "aria-label": "Filter by project" }, "All projects"),
-    filters: { status: "__all__", lastRun: "__all__", tags: [] },
+    filters: DEFAULT_TASKS_PAGE_FILTERS,
     onFiltersChange: () => undefined,
     hasMore: true,
     loadingMore: false,
@@ -188,15 +189,12 @@ test("the rendered table preserves global order and exposes accessible isolated 
   NodeAssert.match(html, /data-run-count="Failed" aria-label="Show Failed runs \(1\)">1</);
   NodeAssert.match(html, /Load more tasks/);
   NodeAssert.doesNotMatch(html, /tasks loaded|More available/);
-  NodeAssert.match(html, /In Progress/, "a lowercase status lists in its canonical spelling");
   NodeAssert.ok(html.indexOf("First") < html.indexOf("Second"));
   NodeAssert.ok(html.indexOf("Second") < html.indexOf("Third"));
   NodeAssert.match(html, /draggable="true"[^>]*aria-label="Reorder First"/);
   NodeAssert.equal(html.match(/aria-label="Reorder /g)?.length, 3);
   NodeAssert.doesNotMatch(html, /draggable="true"[^>]*>First/);
-  NodeAssert.match(html, /aria-label="Filter by project">All projects</);
-  NodeAssert.match(html, /aria-label="Filter by last run"/);
-  NodeAssert.match(html, /aria-label="Filter by tags"/);
+  NodeAssert.equal(html.match(/data-task-filters-button/g)?.length, 1);
   NodeAssert.doesNotMatch(html, /<th[^>]*>Project<\/th>/, "no Project text column");
   NodeAssert.equal(html.match(/data-project-icon=/g)?.length, 3, "a project icon per row");
   NodeAssert.ok(
@@ -215,7 +213,6 @@ test("the rendered table preserves global order and exposes accessible isolated 
   const oneProject = render({
     projectFilter: {
       key: "repo:upcomputer",
-      label: "UpComputer",
       projectRefs: [{ environmentId: "local", projectId: "project-1" }],
     },
   });
@@ -292,7 +289,10 @@ test("the rendered table preserves global order and exposes accessible isolated 
   const lastRun = (value: string) => {
     const markup = render({
       tasks: runs,
-      filters: { status: "__all__", lastRun: value, tags: [] },
+      filters: {
+        ...DEFAULT_TASKS_PAGE_FILTERS,
+        lastRun: value === ALL_FILTER ? ALL_CHOICE : onlyChoice([value]),
+      },
     });
     return ["Retried", "Broken", "Fresh"].filter((title) =>
       markup.includes(`aria-label="Reorder ${title}"`),
@@ -301,7 +301,7 @@ test("the rendered table preserves global order and exposes accessible isolated 
   NodeAssert.deepEqual(lastRun("completed"), ["Retried"]);
   NodeAssert.deepEqual(lastRun("failed"), ["Broken"], "an older failed run does not count");
   NodeAssert.deepEqual(lastRun("__none__"), ["Fresh"]);
-  NodeAssert.deepEqual(lastRun("__all__"), ["Retried", "Broken", "Fresh"]);
+  NodeAssert.deepEqual(lastRun(ALL_FILTER), ["Retried", "Broken", "Fresh"]);
 
   const moves: string[] = [];
   let dragStarts = 0;

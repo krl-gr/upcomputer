@@ -1,5 +1,10 @@
 import { EnvironmentRpcUnavailableError, isRpcClientError } from "@t3tools/client-runtime/rpc";
-import type { TaskChange, TaskId, TaskPageInput } from "@t3tools/tasks-contracts/v1";
+import type {
+  TaskChange,
+  TaskId,
+  TaskPageInput,
+  TaskStatusCountsInput,
+} from "@t3tools/tasks-contracts/v1";
 import * as Schema from "effect/Schema";
 import { TaskChangeStreamEnded } from "../rpc/taskChanges.ts";
 import type { TasksStateTarget } from "./tasksState.ts";
@@ -13,6 +18,10 @@ export interface TaskPageLoadState {
   /** The error is the environment being disconnected; its change stream reloads the lane on reconnect. */
   readonly disconnected: boolean;
 }
+
+/** Whether a run can move a task in or out of the query's list. */
+export const filtersByLastRun = (query: TaskStatusCountsInput) =>
+  query.lastRun !== undefined || query.lastRunChoice !== undefined;
 
 const isEnvironmentRpcUnavailable = Schema.is(EnvironmentRpcUnavailableError);
 const isTaskChangeStreamEnded = Schema.is(TaskChangeStreamEnded);
@@ -78,7 +87,7 @@ export class TaskPageLoader {
 
   change(event: TaskChange) {
     // A run can move a task in or out of a Last run filter's list.
-    if (event.kind === "sync" || (event.runsChanged && this.query.lastRun !== undefined))
+    if (event.kind === "sync" || (event.runsChanged && filtersByLastRun(this.query)))
       this.refreshPending = true;
     // A status lane reloads only for the tasks that are or can be in it; see laneMoved.
     else if (event.listChanged && (this.query.status === undefined || event.taskIds.length === 0))

@@ -9,6 +9,8 @@ import { TableSectionSwitch } from "@t3tools/tasks-web/planner";
 import { SidebarProvider } from "../components/ui/sidebar";
 import { captureUiStateSheet, type UiState } from "./uiStateSheet";
 
+const ALL = { mode: "except", values: [] } as const;
+
 /*
  * The Workers task list as cards, as the right panel shows it: tags under the
  * title, the status select on a row's hover, keyboard focus and open menu, and
@@ -111,7 +113,7 @@ function TaskCards() {
           statuses={["Backlog", "To Do", "In Progress", "Needs Review", "Done"]}
           projectFilter={null}
           viewSwitch={<TableSectionSwitch value="tasks" onChange={noop} />}
-          filters={{ status: "__all__", lastRun: "__all__", tags: [], archive: "active" }}
+          filters={{ status: ALL, lastRun: ALL, tags: ALL, archive: "active" }}
           onFiltersChange={noop}
           hasMore={false}
           loadingMore={false}
