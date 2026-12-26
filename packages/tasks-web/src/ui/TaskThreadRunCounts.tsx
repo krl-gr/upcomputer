@@ -328,7 +328,7 @@ function RunPill({
   if (groups.length === 0) return null;
   const summary = runCountSummary(groups, m);
   return (
-    <>
+    <span className="hidden [[data-sidebar-compact=true]_&]:contents">
       <span
         aria-hidden
         className={cn(
@@ -373,7 +373,7 @@ function RunPill({
           }
         />
       </span>
-    </>
+    </span>
   );
 }
 

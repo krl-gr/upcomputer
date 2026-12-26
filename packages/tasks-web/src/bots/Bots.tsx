@@ -102,6 +102,7 @@ import { useSidebarComputerScope } from "../../../../apps/web/src/sidebarCompute
 import { filterIdsToComputerScope } from "../../../../apps/web/src/sidebarComputers/sidebarComputers.logic.ts";
 import { useComputerName } from "../../../../apps/web/src/sidebarComputers/useSidebarComputers.ts";
 import {
+  TaskThreadRunCounts,
   TaskThreadRunPill,
   TaskThreadTasksButton,
   TaskThreadTasksSubmenu,
@@ -712,7 +713,16 @@ export function BotRow({
                       </button>
                     </span>
                   </span>
-                  <BotLastMessageLine bot={bot} />
+                  <span className="flex h-4 items-center gap-2 text-xs font-medium">
+                    <span className="flex min-w-0 flex-1 flex-col font-normal">
+                      <BotLastMessageLine bot={bot} />
+                    </span>
+                    <TaskThreadRunCounts
+                      environmentId={environmentId}
+                      threadId={bot.threadId}
+                      fallback={null}
+                    />
+                  </span>
                 </span>
               </div>
             }
