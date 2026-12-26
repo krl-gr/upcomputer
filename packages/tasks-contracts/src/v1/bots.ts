@@ -183,6 +183,16 @@ export function newBotAppearance(
 export const BotMemoryMode = Schema.Literals(["upcomputer", "agent"]);
 export type BotMemoryMode = typeof BotMemoryMode.Type;
 
+/** The last message a person sees in a bot's chat, for the bot's row. */
+export const BotLastMessage = Schema.Struct({
+  /** "user" only for what the person wrote: wakes and other agents' messages are not theirs. */
+  role: Schema.Literals(["user", "assistant"]),
+  /** The start of the message, as markdown. Empty when it is only attachments. */
+  text: Schema.String,
+  at: IsoDateTime,
+});
+export type BotLastMessage = typeof BotLastMessage.Type;
+
 export const Bot = Schema.Struct({
   agent: TaskAgent,
   /** Absent from older servers, which always keep the memory. */
@@ -210,6 +220,8 @@ export const Bot = Schema.Struct({
    * sidebar can offer that menu once no run counts show. Absent from older servers.
    */
   chatHasTasks: Schema.optional(Schema.Boolean),
+  /** Null for a chat without messages. Absent from older servers: the row is then one line. */
+  lastMessage: Schema.optional(Schema.NullOr(BotLastMessage)),
   /**
    * The bot's open tasks: those with its tag that are not archived, Done or Cancelled. They
    * wait while the bot is archived. Absent from older servers.
