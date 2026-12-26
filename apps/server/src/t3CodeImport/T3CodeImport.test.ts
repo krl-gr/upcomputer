@@ -588,6 +588,23 @@ it.effect("reads a newer T3 Code while what it needs is still there", () =>
   }).pipe(Effect.scoped, Effect.provide(layerServices)),
 );
 
+it.effect("does not take the data of Up.computer V1 for T3 Code's", () =>
+  Effect.gen(function* () {
+    const fixture = yield* makeFixture();
+    editDatabase(
+      fixture,
+      "UPDATE effect_sql_migrations SET name = 'ProjectionThreadContext' WHERE migration_id = 33",
+    );
+    yield* runServer(
+      fixture,
+      Effect.fn(function* (service) {
+        assert.isFalse(yield* offerOf(service));
+        assert.equal((yield* service.scan({})).kind, "notFound");
+      }),
+    );
+  }).pipe(Effect.scoped, Effect.provide(layerServices)),
+);
+
 it.effect("tells a damaged folder from one without T3 Code's data", () =>
   Effect.gen(function* () {
     const fixture = yield* makeFixture();

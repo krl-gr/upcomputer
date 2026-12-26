@@ -39,12 +39,13 @@ export interface T3CodeFolder {
   readonly databasePath: string;
 }
 
-/** The T3 Code data in `folder`, which may name the home or its `userdata`. Nothing is opened. */
+/** The T3 Code data in `folder`, which may name the home or its `userdata`. */
 export function findT3CodeFolder(folder: string, ownStateDir: string): T3CodeFolder | null {
   for (const userdata of [NodePath.join(folder, USERDATA), folder]) {
     const name = DATABASES.find((entry) => NodeFS.existsSync(NodePath.join(userdata, entry)));
     if (name === undefined || samePath(userdata, ownStateDir)) continue;
-    return { userdata, databasePath: NodePath.join(userdata, name) };
+    const found = { userdata, databasePath: NodePath.join(userdata, name) };
+    if (!isUpComputerV1(found)) return found;
   }
   return null;
 }
@@ -58,31 +59,38 @@ function samePath(left: string, right: string) {
 }
 
 /**
- * Whether the folder is worth an offer. SQLite creates and locks a `-shm` file even for a
- * read-only connection to a live database, so this opens it as immutable, which touches nothing
+ * One row of the live database, null when it cannot be read. SQLite creates and locks a `-shm`
+ * file even for a read-only connection, so this opens the file as immutable, which touches nothing
  * but also misses what is only in the write-ahead log.
  */
-export function holdsT3CodeProjects({ databasePath }: T3CodeFolder): boolean {
+function peek({ databasePath }: T3CodeFolder, query: string) {
   const url = NodeURL.pathToFileURL(databasePath);
   url.searchParams.set("immutable", "1");
   let database: NodeSqlite.DatabaseSync | undefined;
   try {
     database = new NodeSqlite.DatabaseSync(url, { readOnly: true });
-    const ledger = database
-      .prepare("SELECT name FROM effect_sql_migrations WHERE migration_id = ?")
-      .get(UPCOMPUTER_V1_LEDGER_ENTRY.id);
-    if (ledger?.name === UPCOMPUTER_V1_LEDGER_ENTRY.name) return false;
-    if (
-      database.prepare("SELECT 1 FROM projection_projects WHERE deleted_at IS NULL LIMIT 1").get()
-    ) {
-      return true;
-    }
+    return database.prepare(query).get() ?? null;
   } catch {
-    // A torn page or a missing table: the log decides.
+    // A torn page or a missing table.
+    return null;
   } finally {
     database?.close();
   }
-  return (NodeFS.statSync(`${databasePath}-wal`, { throwIfNoEntry: false })?.size ?? 0) > 0;
+}
+
+const isUpComputerV1 = (folder: T3CodeFolder) =>
+  peek(
+    folder,
+    `SELECT 1 FROM effect_sql_migrations
+     WHERE migration_id = ${UPCOMPUTER_V1_LEDGER_ENTRY.id} AND name = '${UPCOMPUTER_V1_LEDGER_ENTRY.name}'`,
+  ) !== null;
+
+/** Whether the folder is worth an offer. Projects can still be only in the write-ahead log. */
+export function holdsT3CodeProjects(folder: T3CodeFolder): boolean {
+  return (
+    peek(folder, "SELECT 1 FROM projection_projects WHERE deleted_at IS NULL LIMIT 1") !== null ||
+    (NodeFS.statSync(`${folder.databasePath}-wal`, { throwIfNoEntry: false })?.size ?? 0) > 0
+  );
 }
 
 export function lastUsedAt({ databasePath }: T3CodeFolder): number {
