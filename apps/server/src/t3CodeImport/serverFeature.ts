@@ -5,12 +5,14 @@ import {
   T3CodeImportRpcGroup,
 } from "@t3tools/contracts/t3CodeImport";
 import * as Effect from "effect/Effect";
+import * as Layer from "effect/Layer";
 
 import {
   defineExperimentalServerFeature,
   defineNamespacedRpcContribution,
   eraseExperimentalServerLayer,
 } from "../extensionApi.ts";
+import { layerEventSink } from "../orchestration-v2/runtimeLayer.ts";
 import * as T3CodeImport from "./T3CodeImport.ts";
 
 const T3_CODE_IMPORT_FEATURE_ID = "upcomputer.t3-code-import";
@@ -24,7 +26,8 @@ export const T3_CODE_IMPORT_SERVER_FEATURE = defineExperimentalServerFeature({
       id: "t3-code-import",
       ownerId: T3_CODE_IMPORT_FEATURE_ID,
       version: 1,
-      layer: eraseExperimentalServerLayer(T3CodeImport.layer),
+      // The runtime keeps its event sink to itself; memoized, this is the same one.
+      layer: eraseExperimentalServerLayer(T3CodeImport.layer.pipe(Layer.provide(layerEventSink))),
     },
   ],
   rpc: [
