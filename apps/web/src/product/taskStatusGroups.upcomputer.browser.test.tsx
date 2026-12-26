@@ -74,6 +74,7 @@ const ALL_FILTERS: TasksViewProps["filters"] = {
  * count only, and an opened one brings its loaded rows (here from the cache, at once).
  */
 function GroupedList(props: {
+  readonly toDo?: TasksViewProps["tasks"];
   readonly done: TasksViewProps["tasks"];
   readonly doneCount: number;
   readonly doneHasMore?: boolean;
@@ -82,12 +83,13 @@ function GroupedList(props: {
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [filters, setFilters] = useState(ALL_FILTERS);
   const doneOpen = open.done ?? false;
+  const toDo = props.toDo ?? TO_DO;
   return (
     <div style={{ width: 420, height: 800 }} className="flex flex-col">
       <TasksView
         layout="panel"
         projects={[PROJECT]}
-        tasks={doneOpen ? [...TO_DO, ...props.done] : TO_DO}
+        tasks={doneOpen ? [...toDo, ...props.done] : toDo}
         statuses={["To Do", "Done"]}
         projectFilter={null}
         filters={filters}
@@ -109,7 +111,7 @@ function GroupedList(props: {
           onSettingsChange: (patch) =>
             setOpen((current) => ({ ...current, ...patch.statusGroupOpen })),
           counts: new Map([
-            ["to do", TO_DO.length],
+            ["to do", toDo.length],
             ["done", props.doneCount],
           ]),
           paging: new Map([
@@ -215,5 +217,24 @@ describe("the task list's status groups", () => {
     await expect
       .element(container.querySelector<HTMLElement>("[data-task-filters-button]"))
       .toHaveAttribute("aria-label", "Filters");
+  });
+  it("keeps untagged tasks out when the only tag is picked", async () => {
+    using _storage = {
+      [Symbol.dispose]: () => localStorage.removeItem("upcomputer:tasks:open-filter-sections"),
+    };
+    const [tagged, untagged] = TO_DO;
+    await using screen = await render(
+      <GroupedList toDo={[{ ...tagged!, tags: ["docs"] }, untagged!]} done={[]} doneCount={0} />,
+    );
+    const tags = page.getByRole("group", { name: "Tags" });
+    await userEvent.click(screen.getByRole("button", { name: "Filters", exact: true }));
+    await userEvent.click(tags.getByRole("button", { name: /^Tags/ }));
+    await userEvent.click(tags.getByRole("button", { name: "Deselect all" }));
+    await userEvent.click(tags.getByRole("button", { name: "docs", exact: true }));
+    await expect.element(screen.getByText("To Do task 1")).toBeVisible();
+    expect(screen.getByText("To Do task 2").query()).toBeNull();
+
+    await userEvent.click(tags.getByRole("button", { name: "Select all" }));
+    await expect.element(screen.getByText("To Do task 2")).toBeVisible();
   });
 });

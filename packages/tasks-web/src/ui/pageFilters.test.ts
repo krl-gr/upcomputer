@@ -231,3 +231,15 @@ test("an option switches alone, and every one on or off is All or nothing", () =
   NodeAssert.deepEqual(two, onlyChoice(["Done", "Cancelled"]));
   NodeAssert.deepEqual(pick(two, "To Do"), ALL_CHOICE, "every one on is All");
 });
+
+test("tags picked one by one stay a pick when every one is on, as a task can have none", () => {
+  const pick = (choice: FilterChoice, value: string, options: readonly string[]) =>
+    toggledChoice(choice, value, options, true);
+  NodeAssert.deepEqual(pick(NO_CHOICE, "docs", ["docs"]), onlyChoice(["docs"]));
+  const both = pick(onlyChoice(["docs"]), "bug", ["bug", "docs"]);
+  NodeAssert.deepEqual(both, onlyChoice(["docs", "bug"]));
+  NodeAssert.deepEqual(pick(both, "docs", ["bug", "docs"]), onlyChoice(["bug"]));
+  const hidden = pick(ALL_CHOICE, "docs", ["bug", "docs"]);
+  NodeAssert.deepEqual(pick(hidden, "docs", ["bug", "docs"]), ALL_CHOICE, "a hidden one back on");
+  NodeAssert.deepEqual(pick(hidden, "bug", ["bug", "docs"]), NO_CHOICE);
+});

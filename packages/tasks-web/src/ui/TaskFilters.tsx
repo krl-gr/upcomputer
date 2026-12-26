@@ -196,6 +196,7 @@ function TaskFiltersPanel(props: TaskFiltersProps & { readonly canReset: boolean
         title={gt`Tags`}
         all={gt`All tags`}
         options={plainOptions(props.tagOptions)}
+        keepOnly
         choice={filters.tags}
         onChange={(tags) => onFiltersChange({ ...filters, tags })}
       />
@@ -301,12 +302,14 @@ function ChoiceSection(
     readonly options: readonly Option[];
     readonly choice: FilterChoice;
     readonly onChange: (choice: FilterChoice) => void;
+    /** As in `toggledChoice`. */
+    readonly keepOnly?: boolean;
     /** Shows the options another way than as pills. */
     readonly children?: ReactNode;
   },
 ) {
   const gt = useGT();
-  const { all, options, choice, onChange, children, ...section } = props;
+  const { all, options, choice, onChange, keepOnly, children, ...section } = props;
   const values = options.map((option) => option.value);
   const isAll = isAllChoice(choice);
   const names = choice.values
@@ -351,7 +354,7 @@ function ChoiceSection(
                 key={option.value}
                 label={option.label}
                 on={choiceShows(choice, option.value)}
-                onPress={() => onChange(toggledChoice(choice, option.value, values))}
+                onPress={() => onChange(toggledChoice(choice, option.value, values, keepOnly))}
               />
             ))}
           </Pills>

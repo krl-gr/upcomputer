@@ -53,12 +53,14 @@ export function choiceShows(choice: FilterChoice, value: string): boolean {
 
 /**
  * One option switched on or off, and no other. Every option on is All again, so it also covers
- * values that turn up later.
+ * values that turn up later. With `keepOnly`, for values a task can lack or that may not all be
+ * offered (tags), options picked one by one stay a pick: All would add the tasks without them.
  */
 export function toggledChoice(
   choice: FilterChoice,
   value: string,
   options: readonly string[],
+  keepOnly = false,
 ): FilterChoice {
   const next: FilterChoice = {
     mode: choice.mode,
@@ -67,5 +69,6 @@ export function toggledChoice(
       : [...choice.values, value],
   };
   const shown = options.filter((option) => choiceShows(next, option)).length;
-  return shown === options.length ? ALL_CHOICE : shown === 0 ? NO_CHOICE : next;
+  if (shown === 0) return NO_CHOICE;
+  return shown === options.length && !(keepOnly && next.mode === "only") ? ALL_CHOICE : next;
 }
