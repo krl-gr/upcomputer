@@ -101,6 +101,11 @@ export function T3CodeImportDialog({
               }}
               onBack={scan.kind === "notFound" ? null : () => setChoosingFolder(false)}
             />
+          ) : scan.kind === "diskFull" ? (
+            <FailedStep
+              job={{ reason: "diskFull", neededBytes: scan.neededBytes }}
+              onRetry={t3CodeImport.readAgain}
+            />
           ) : scan.kind === "blocked" ? (
             <BlockedStep
               environmentId={environmentId}
@@ -404,7 +409,7 @@ function FailedStep({
   job,
   onRetry,
 }: {
-  readonly job: Extract<T3CodeImportJob, { kind: "failed" }>;
+  readonly job: Omit<Extract<T3CodeImportJob, { kind: "failed" }>, "kind">;
   readonly onRetry: () => void;
 }) {
   const gt = useGT();

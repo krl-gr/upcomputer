@@ -280,18 +280,18 @@ const make = Effect.fn("T3CodeImport.make")(function* (free: (directory: string)
         Effect.gen(function* () {
           const error = Cause.squash(cause);
           yield* Effect.logWarning("Could not read T3 Code's data", { cause });
-          if (isDiskFullError(error)) {
-            yield* setJob({
-              kind: "failed",
-              reason: "diskFull",
-              neededBytes: Math.ceil(error.neededBytes),
-            });
-          }
-          return {
-            kind: "blocked" as const,
-            folder: display(folder.userdata),
-            reason: isUnreadable(error) ? error.reason : ("unreadable" as const),
-          };
+          const shown = display(folder.userdata);
+          return isDiskFullError(error)
+            ? {
+                kind: "diskFull" as const,
+                folder: shown,
+                neededBytes: Math.ceil(error.neededBytes),
+              }
+            : {
+                kind: "blocked" as const,
+                folder: shown,
+                reason: isUnreadable(error) ? error.reason : ("unreadable" as const),
+              };
         }),
       ),
     );

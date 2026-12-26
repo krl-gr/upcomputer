@@ -33,6 +33,8 @@ export function T3CodeImportSettingsRow({
       text.reading
     ) : scan.kind === "notFound" ? (
       gt`Not found in ${{ folder: scan.folder }}.`
+    ) : scan.kind === "diskFull" ? (
+      gt`Not enough space to import`
     ) : scan.kind === "blocked" ? (
       scan.reason === "newer" ? (
         gt`This T3 Code is newer than Up.computer can read. Update Up.computer first.`

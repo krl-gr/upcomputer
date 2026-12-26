@@ -63,6 +63,12 @@ export const T3CodeScan = Schema.Union([
     /** `newer`: a later T3 Code wrote the data than this build can read. */
     reason: Schema.Literals(["newer", "unreadable"]),
   }),
+  /** No room for the copy that the data is read from. */
+  Schema.Struct({
+    kind: Schema.Literal("diskFull"),
+    folder: Schema.String,
+    neededBytes: NonNegativeInt,
+  }),
 ]);
 export type T3CodeScan = typeof T3CodeScan.Type;
 

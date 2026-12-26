@@ -697,6 +697,10 @@ it.effect("writes nothing when the disk has no room", () =>
         const job = yield* jobOf(service);
         assert.deepInclude(job, { kind: "failed", reason: "diskFull" });
         assert.isAbove((job.kind === "failed" && job.neededBytes) || 0, 0);
+        yield* service.clear;
+        // Looking is not importing: it leaves no failed import behind.
+        assert.equal((yield* service.scan({})).kind, "diskFull");
+        assert.isNull(Option.getOrThrow(yield* Stream.runHead(service.watch)).job);
         const projects = yield* ProjectService.ProjectService;
         assert.deepEqual(yield* projects.listShells(), []);
       }),
