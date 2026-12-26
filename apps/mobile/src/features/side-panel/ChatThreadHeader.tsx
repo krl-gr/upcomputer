@@ -10,7 +10,8 @@ import { useBotChatChrome, useBotChatPanelOpen } from "../bots/chat/botChatChrom
 import { BotCharacter } from "../bots/character/BotCharacter";
 import { ThreadHeader } from "../threads/ThreadHeader";
 import { useWorkspaceBackNavigation } from "../layout/workspace/useAndroidWorkspaceNavigation";
-import { openSidePanelSurface, updateSidePanel, useSidePanel } from "./sidePanelState";
+import { openSidePanelSurface } from "./sidePanelState";
+import { updateSidePanel, useSidePanel } from "./sidePanelStore";
 import {
   useSidePanelEntries,
   type SidePanelEntriesInput,

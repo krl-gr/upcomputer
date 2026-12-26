@@ -4,7 +4,8 @@ import { Keyboard } from "react-native";
 
 import { botChatKey, setBotChatPanelOpen } from "../bots/chat/botChatChrome";
 import { BotChatScreenContext } from "../bots/chat/botChatPanelContext";
-import { openSidePanelTaskTab, updateSidePanel } from "../side-panel/sidePanelState";
+import { openSidePanelTaskTab } from "../side-panel/sidePanelState";
+import { updateSidePanel } from "../side-panel/sidePanelStore";
 
 /**
  * Opens the task a chat names: beside the messages of a phone's bot chat as a tab of its side

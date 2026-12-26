@@ -1,18 +1,20 @@
 import { ARTIFACT_TAB_FAMILY } from "@t3tools/tasks-client/artifacts/artifactKeys";
-import { useSyncExternalStore } from "react";
+import type { SavedTab } from "./savedSidePanelTabs";
 
 /** The views the desktop's right panel offers beside a chat that the phone opens in a tab. */
-export type SidePanelSurface =
-  | "browser"
-  | "terminal"
-  | "files"
-  | "diff"
-  | "tasks"
-  | "planner"
-  | "artifacts"
-  | "limits"
-  | "linkedItems"
-  | "sideChat";
+const SIDE_PANEL_SURFACES = [
+  "browser",
+  "terminal",
+  "files",
+  "diff",
+  "tasks",
+  "planner",
+  "artifacts",
+  "limits",
+  "linkedItems",
+  "sideChat",
+] as const;
+export type SidePanelSurface = (typeof SIDE_PANEL_SURFACES)[number];
 
 /** The desktop's tab family of a task's own tab: its tabs are `tasks.task:<environment>:<task>`. */
 const TASK_TAB_FAMILY = "tasks.task";
@@ -256,32 +258,46 @@ export function setSidePanelTabTitle(
   };
 }
 
-// Tabs live for the app's session, per chat, so the side panel button reopens the last one.
-const panels = new Map<string, SidePanelState>();
-const listeners = new Set<() => void>();
+/**
+ * The tabs a chat had when the app last ran, in their order, minus views this version does not
+ * have. None is on screen, so none loads before the person opens it.
+ */
+function restoredSidePanel(saved: ReadonlyArray<SavedTab>): SidePanelState {
+  const tabs = saved.flatMap(({ id, opener, task, artifact }): SidePanelTab[] => {
+    const from = opener === undefined ? {} : { opener: opener as SidePanelTabId };
+    if (task) return [{ ...from, id: taskTabId(task), task }];
+    if (artifact) return [{ ...from, id: artifactTabId(artifact), artifact }];
+    const surface = SIDE_PANEL_SURFACES.find((candidate) => candidate === id);
+    return surface ? [{ ...from, id: surface }] : [];
+  });
+  return tabs.length === 0 ? EMPTY_SIDE_PANEL : { ...EMPTY_SIDE_PANEL, tabs };
+}
 
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
+/** Each chat's tabs, so the side panel button reopens the last one; `saved` is what it starts with. */
+export function createSidePanels(saved: (threadKey: string) => ReadonlyArray<SavedTab>) {
+  const panels = new Map<string, SidePanelState>();
+  const listeners = new Set<() => void>();
+  const read = (threadKey: string): SidePanelState => {
+    let panel = panels.get(threadKey);
+    if (panel === undefined) {
+      panel = restoredSidePanel(saved(threadKey));
+      panels.set(threadKey, panel);
+    }
+    return panel;
   };
-}
-
-export function readSidePanel(threadKey: string): SidePanelState {
-  return panels.get(threadKey) ?? EMPTY_SIDE_PANEL;
-}
-
-export function updateSidePanel(
-  threadKey: string,
-  update: (state: SidePanelState) => SidePanelState,
-) {
-  const next = update(readSidePanel(threadKey));
-  if (next === readSidePanel(threadKey)) return;
-  panels.set(threadKey, next);
-  for (const listener of listeners) listener();
-}
-
-export function useSidePanel(threadKey: string): SidePanelState {
-  const read = () => readSidePanel(threadKey);
-  return useSyncExternalStore(subscribe, read, read);
+  return {
+    read,
+    update: (threadKey: string, change: (state: SidePanelState) => SidePanelState) => {
+      const next = change(read(threadKey));
+      if (next === read(threadKey)) return;
+      panels.set(threadKey, next);
+      for (const listener of listeners) listener();
+    },
+    subscribe: (listener: () => void) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
 }

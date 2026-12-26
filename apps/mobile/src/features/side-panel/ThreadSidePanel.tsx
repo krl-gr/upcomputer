@@ -1,8 +1,9 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { NavigationContext, StackActions } from "@react-navigation/native";
 import { useGT } from "gt-react-native";
 import type { MenuAction } from "@react-native-menu/menu";
-import { use, useLayoutEffect, useState, type ReactNode } from "react";
+import { use, useEffect, useEffectEvent, useLayoutEffect, useState, type ReactNode } from "react";
 import { Platform, Pressable, ScrollView, View } from "react-native";
 import { useAnimatedStyle, type SharedValue } from "react-native-reanimated";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
@@ -44,13 +45,16 @@ import { ArtifactsView } from "../artifacts/ArtifactsView";
 import { PlannerView } from "../tasks/planner/PlannerView";
 import { TaskRouteScreen } from "../tasks/TaskRouteScreen";
 import { TasksScreen } from "../tasks/TasksScreen";
+import { useTasksAccess } from "../tasks/tasksRpc";
 import { TaskTabContext, TaskTabsContext } from "../tasks/taskTabs";
 import { ThreadTerminalRouteScreen } from "../terminal/ThreadTerminalRouteScreen";
 import { ThreadMergeBackContext } from "../threads/ThreadGitControls";
 import { ThreadPullRequestsSheet } from "../threads/ThreadPullRequestsSheet";
 import { LimitsPanelView } from "../usage/LimitsPanelView";
+import { saveTabs } from "./savedSidePanelTabs";
 import { createSidePanelBarStore, SidePanelBarSlot, SidePanelHeaderRow } from "./sidePanelBar";
 import { sidePanelNavigation } from "./sidePanelNavigation";
+import { isSidePanelTabDeleted } from "./sidePanelTabDeleted";
 import { useSidePanelEntries, type SurfaceEntry } from "./useSidePanelEntries";
 import {
   closeSidePanelTab,
@@ -61,18 +65,16 @@ import {
   openSidePanelSurface,
   openSidePanelTaskTab,
   openSidePanelTaskTabsBehind,
-  readSidePanel,
   setSidePanelTabTitle,
   setSidePanelTerminal,
   showSidePanelTab,
-  updateSidePanel,
-  useSidePanel,
   type SidePanelArtifact,
   type SidePanelSurface,
   type SidePanelTab,
   type SidePanelTabId,
   type SidePanelTask,
 } from "./sidePanelState";
+import { readSidePanel, updateSidePanel, useSidePanel } from "./sidePanelStore";
 
 /**
  * The desktop's right panel beside a chat: one header row whose select switches between the open
@@ -427,6 +429,14 @@ export function ThreadSidePanel(props: {
     [inChatLayer, threadKey],
   );
 
+  const { tabs } = panel;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps a bot chat's tabs on the phone, wherever they were opened or closed from
+  useEffect(() => {
+    if (inChatLayer) saveTabs(threadKey, tabs);
+  }, [inChatLayer, threadKey, tabs]);
+  // The tabs from before this chat opened, whose task or artifact may be gone by now.
+  const [earlierTabs] = useState(tabs);
+
   if (chatLayer) {
     const topRow = current !== null && !OWN_TOP_ROW.has(current.id) && isSurfaceTabId(current.id);
     return (
@@ -455,6 +465,18 @@ export function ThreadSidePanel(props: {
           <BotChatTopFade cover={insets.top + TASK_FADE_EXTRA} />
         ) : null}
         <ComposerEdge composerHeight={chatLayer.composerHeight} />
+        {earlierTabs.map((tab) => (
+          <DeletedTabCheck
+            key={tab.id}
+            tab={tab}
+            // One on screen stays and says that it is gone.
+            onDeleted={() =>
+              update((state) =>
+                state.active === tab.id ? state : closeSidePanelTab(state, tab.id),
+              )
+            }
+          />
+        ))}
       </View>
     );
   }
@@ -507,6 +529,27 @@ export function ThreadSidePanel(props: {
       <View className="flex-1">{panes}</View>
     </View>
   );
+}
+
+/** Asks the tab's computer, once it can be reached, whether it still has the task or artifact. */
+function DeletedTabCheck(props: { readonly tab: SidePanelTab; readonly onDeleted: () => void }) {
+  const { tab } = props;
+  const own = tab.task ?? tab.artifact;
+  const access = useTasksAccess(own ? EnvironmentId.make(own.environmentId) : null);
+  const reachable = access?.availability === "enabled";
+  const onDeleted = useEffectEvent(props.onDeleted);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- asks the server, which can only be done once it is connected
+  useEffect(() => {
+    if (!reachable) return;
+    let current = true;
+    void isSidePanelTabDeleted(tab).then((deleted) => {
+      if (current && deleted) onDeleted();
+    });
+    return () => {
+      current = false;
+    };
+  }, [reachable, tab]);
+  return null;
 }
 
 /** The panel's bottom edge in the chat layer: the soft edge the view scrolls into under the composer. */

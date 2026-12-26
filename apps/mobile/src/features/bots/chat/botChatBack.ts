@@ -1,11 +1,7 @@
 import { KeyboardController } from "react-native-keyboard-controller";
 
-import {
-  goBackInSidePanel,
-  isSidePanelBackOnChat,
-  readSidePanel,
-  updateSidePanel,
-} from "../../side-panel/sidePanelState";
+import { goBackInSidePanel, isSidePanelBackOnChat } from "../../side-panel/sidePanelState";
+import { readSidePanel, updateSidePanel } from "../../side-panel/sidePanelStore";
 import { setBotChatPanelOpen } from "./botChatChrome";
 
 /**

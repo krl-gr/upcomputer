@@ -2,7 +2,9 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   EMPTY_SIDE_PANEL,
+  artifactTabId,
   closeSidePanelTab,
+  createSidePanels,
   goBackInSidePanel,
   isSidePanelBackOnChat,
   moveSidePanelTab,
@@ -10,13 +12,11 @@ import {
   openSidePanelSurface,
   openSidePanelTaskTab,
   openSidePanelTaskTabsBehind,
-  readSidePanel,
   setSidePanelTabTitle,
   setSidePanelTerminal,
   showSidePanelOverChat,
   showSidePanelTab,
   taskTabId,
-  updateSidePanel,
   type SidePanelState,
 } from "./sidePanelState";
 
@@ -130,9 +130,10 @@ describe("side panel tabs", () => {
       "term-2",
     );
     expect(terminal.tabs).toEqual([{ id: "terminal", terminalId: "term-2" }]);
-    updateSidePanel("env:a", (state) => openSidePanelSurface(state, "tasks"));
-    expect(readSidePanel("env:a").active).toBe("tasks");
-    expect(readSidePanel("env:b")).toBe(EMPTY_SIDE_PANEL);
+    const panels = createSidePanels(() => []);
+    panels.update("env:a", (state) => openSidePanelSurface(state, "tasks"));
+    expect(panels.read("env:a").active).toBe("tasks");
+    expect(panels.read("env:b")).toBe(EMPTY_SIDE_PANEL);
   });
 
   it("puts tasks opened from Tasks after it, in the order they were opened", () => {
@@ -194,9 +195,10 @@ describe("side panel tabs", () => {
       tabs: [{ id: "tasks" }, { id: "planner" }],
       active: "planner",
     });
-    updateSidePanel("env:limits", () => moved);
-    expect(readSidePanel("env:limits")).toBe(moved);
-    expect(readSidePanel("env:other").tabs).not.toContainEqual({ id: "limits" });
+    const panels = createSidePanels(() => []);
+    panels.update("env:limits", () => moved);
+    expect(panels.read("env:limits")).toBe(moved);
+    expect(panels.read("env:other").tabs).not.toContainEqual({ id: "limits" });
   });
 
   it("gives an artifact one tab after its list, whose title a link without one keeps", () => {
@@ -213,5 +215,23 @@ describe("side panel tabs", () => {
     expect(again.active).toBe(id);
     expect(again.tabs).toHaveLength(3);
     expect(again.tabs[1]?.artifact?.title).toBe("Metrics");
+  });
+});
+
+describe("tabs kept on the phone", () => {
+  it("come back in their order with none on screen, minus views this version lacks", () => {
+    const task = { environmentId: "env", taskId: "t1", title: "Fix login" };
+    const artifact = { environmentId: "env", artifactId: "a1" };
+    const saved = [
+      { id: taskTabId(task), opener: "tasks", task },
+      { id: "retired" },
+      { id: "terminal" },
+      { id: artifactTabId(artifact), artifact },
+    ];
+    expect(createSidePanels(() => saved).read("env:bot")).toEqual({
+      tabs: [saved[0], saved[2], saved[3]],
+      active: null,
+      visited: [],
+    });
   });
 });

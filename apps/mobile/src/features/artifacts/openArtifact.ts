@@ -7,7 +7,8 @@ import { KeyboardController } from "react-native-keyboard-controller";
 
 import { setBotChatPanelOpen } from "../bots/chat/botChatChrome";
 import { BotChatScreenContext } from "../bots/chat/botChatPanelContext";
-import { openSidePanelArtifactTab, updateSidePanel } from "../side-panel/sidePanelState";
+import { openSidePanelArtifactTab } from "../side-panel/sidePanelState";
+import { updateSidePanel } from "../side-panel/sidePanelStore";
 import { artifactStore, showVersion } from "./artifactData";
 
 /**
