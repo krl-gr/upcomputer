@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { MORE_TAB, nativeSlotSymbol, settingsSlotTab, tabOfNativeSlot } from "./moreTab";
+import {
+  MORE_TAB,
+  moreStackCards,
+  nativeSlotSymbol,
+  settingsSlotTab,
+  tabOfNativeSlot,
+} from "./moreTab";
 import {
   effectiveHiddenNavigationTabs,
   enabledNavigationTabs,
@@ -28,6 +34,14 @@ describe("the iPhone's fifth tab slot", () => {
     expect(fifthSlot("threads")).toBe(MORE_TAB);
     expect(fifthSlot("notifications")).toBe(MORE_TAB);
     expect(fifthSlot(MORE_TAB, true)).toBe(MORE_TAB);
+  });
+
+  it("keeps More under each section it opens, so native Back returns to it", () => {
+    expect(moreStackCards(MORE_TAB, false)).toBe("more");
+    expect(moreStackCards("pullRequests", false)).toBe("section");
+    expect(moreStackCards("issues", false)).toBe("section");
+    expect(moreStackCards(MORE_TAB, true)).toBe("section");
+    expect(moreStackCards("threads", false)).toBeNull();
   });
 
   it("opens More, not Settings, and leaves the other slots alone", () => {

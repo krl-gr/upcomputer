@@ -183,3 +183,62 @@ it.each<[string, (stack: ReturnType<typeof renderThreadStack>) => void]>([
   end(stack);
   expect(stack.onNativePopChange).toHaveBeenLastCalledWith(null);
 });
+
+// Up.computer: More lies under Home, which the router keeps after its card is gone.
+it("takes a root card off the card under it once, and moves the workspace there", () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  screens.clear();
+  const more = { key: "home:more", name: "Home" };
+  const state = { key: "stack", index: 0, routes: [home] };
+  const navigation = { getState: () => state, emit: vi.fn(), dispatch: vi.fn() };
+  const descriptor = { navigation, options: {}, render: () => null };
+  const onRootVisibilityChange = vi.fn();
+  const root = createRoot(document.createElement("div"));
+  let routes = [more, home];
+  const render = () => {
+    screens.clear();
+    act(() =>
+      root.render(
+        <V5CardStackView
+          {...({
+            state: { ...state, routes, index: routes.length - 1 },
+            navigation,
+            descriptors: Object.fromEntries(
+              routes.map((route) => [route.key, { ...descriptor, route }]),
+            ),
+            describe: () => descriptor,
+          } as unknown as V5StackViewProps)}
+          rootKey="home"
+          onRootVisibilityChange={onRootVisibilityChange}
+          onRootDismiss={() => {
+            routes = [more];
+          }}
+        />,
+      ),
+    );
+  };
+  render();
+  fire("home", "onWillAppear");
+  fire("home", "onDidAppear");
+  expect(onRootVisibilityChange).toHaveBeenLastCalledWith(true);
+
+  fire("home", "onNativeDismiss");
+  expect(navigation.dispatch).not.toHaveBeenCalled();
+  render();
+  expect([...screens.keys()]).toEqual(["home:more"]);
+
+  // The next section reuses Home's key and is a new attached card.
+  routes = [more, home];
+  render();
+  expect(screens.get("home")?.activityMode).toBe("attached");
+
+  // A tap on the More tab: the card stays for UIKit's pop, then goes although Home is still a route.
+  routes = [more];
+  render();
+  expect(screens.get("home")?.activityMode).toBe("detached");
+  fire("home", "onDismiss");
+  render();
+  expect([...screens.keys()]).toEqual(["home:more"]);
+  act(() => root.unmount());
+  vi.unstubAllGlobals();
+});
