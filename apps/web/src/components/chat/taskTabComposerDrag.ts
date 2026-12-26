@@ -62,6 +62,15 @@ function tabGhost(node: HTMLElement): HTMLElement {
   return ghost;
 }
 
+// A framed page keeps the pointer's moves and release from the app, and the way from a tab to the
+// composer crosses the open one. A style rule also covers a frame that mounts mid-drag.
+function letPointerPassFrames(): () => void {
+  const style = document.createElement("style");
+  style.textContent = "iframe, webview { pointer-events: none !important; }";
+  document.head.append(style);
+  return () => style.remove();
+}
+
 /**
  * Lets the tabs of tasks and artifacts be dragged out of the tab row into the chat's composer.
  * Render it inside the tab row's `DndContext`.
@@ -96,6 +105,7 @@ export function TaskTabComposerDrag(props: {
       const rect = node.getBoundingClientRect();
       const current: TabDrag = { items, point: null, stop: () => {} };
       let ghost: HTMLElement | null = null;
+      const restoreFrames = letPointerPassFrames();
       const onMove = (event: PointerEvent) => {
         if (event.buttons === 0) return finish(false);
         const point = { x: event.clientX, y: event.clientY };
@@ -114,6 +124,7 @@ export function TaskTabComposerDrag(props: {
         document.removeEventListener("pointermove", onMove);
         document.removeEventListener("pointerup", onRelease);
         document.removeEventListener("pointercancel", onRelease);
+        restoreFrames();
         ghost?.remove();
       };
       document.addEventListener("pointermove", onMove, { passive: true });
