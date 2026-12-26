@@ -47,6 +47,10 @@ if (!TELEMETRY_CHANNELS.includes(telemetryChannel)) {
   );
 }
 
+// The standalone server may only require() external packages, and the MCP SDK behind computer use
+// imports zod. Bundle zod there; the Cursor SDK keeps the copy installed beside the executable.
+const bundlesZod = (id: string) => packExecutable && /^zod(?:\/|$)/.test(id);
+
 // tsdown SEA needs one chunk (sourcemaps count) and Node >=25.7, so package separately.
 // "bundle" emits the embedded CLI. "1" builds dist-exe/t3 from the bootstrap.
 const packMode = process.env.T3CODE_PACK_EXE;
@@ -176,9 +180,10 @@ export default mergeConfig(
       alias: { "jsonc-parser": "jsonc-parser/lib/esm/main.js" },
       deps: {
         // alwaysBundle=false has no opinion; neverBundle must retain transitive native acceleration.
-        alwaysBundle: shouldBundleCliDependency,
+        alwaysBundle: (id: string) => bundlesZod(id) || shouldBundleCliDependency(id),
         neverBundle: (id: string) =>
-          (packBootstrap && id === "./binMain.ts") || isExternalCliDependency(id),
+          (packBootstrap && id === "./binMain.ts") ||
+          (isExternalCliDependency(id) && !bundlesZod(id)),
         onlyBundle: false,
       },
       banner: {
