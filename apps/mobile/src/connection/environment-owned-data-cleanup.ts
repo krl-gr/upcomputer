@@ -7,6 +7,7 @@ import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 
 import { savedBotLists } from "../features/bots/savedBotLists";
+import { forgetSidePanels } from "../features/side-panel/sidePanelStore";
 import { appAtomRegistry } from "../state/atom-registry";
 import { clearThreadComposerErrorsForEnvironment } from "../state/thread-composer-error";
 import { clearThreadOutboxEnvironment } from "../state/thread-outbox-removal";
@@ -47,6 +48,7 @@ export const layer = Layer.succeed(
           Effect.sync(() => clearThreadComposerErrorsForEnvironment(environmentId)),
           Effect.ignore(mobileThreadTriageOutboxStore.clearEnvironment(environmentId)),
           Effect.sync(() => savedBotLists.forget(environmentId)),
+          Effect.sync(() => forgetSidePanels(environmentId)),
         ],
         { concurrency: "unbounded", discard: true },
       );

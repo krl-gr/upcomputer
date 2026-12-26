@@ -57,5 +57,23 @@ export function saveTabs(threadKey: string, tabs: ReadonlyArray<SavedTab>) {
     ...Object.entries(others).slice(kept.length === 0 ? 0 : 1 - MAX_CHATS),
     ...(kept.length === 0 ? [] : [[threadKey, kept] as const]),
   ]);
+  write();
+}
+
+/** Drops a removed computer's chats, and the tabs other chats have of its tasks and artifacts. */
+export function forgetSavedTabs(environmentId: string) {
+  current = Object.fromEntries(
+    Object.entries(read()).flatMap(([threadKey, tabs]) => {
+      if (threadKey.startsWith(`${environmentId}:`)) return [];
+      const kept = tabs.filter(
+        (tab) => (tab.task ?? tab.artifact)?.environmentId !== environmentId,
+      );
+      return kept.length === 0 ? [] : [[threadKey, kept] as const];
+    }),
+  );
+  write();
+}
+
+function write() {
   void SecureStore.setItemAsync(STORAGE_KEY, JSON.stringify(current)).catch(() => undefined);
 }

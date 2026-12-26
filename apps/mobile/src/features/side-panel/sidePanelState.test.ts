@@ -234,4 +234,19 @@ describe("tabs kept on the phone", () => {
       visited: [],
     });
   });
+
+  it("go with their computer when it is removed, in its chats and in others", () => {
+    const task = (environmentId: string) => ({ environmentId, taskId: "t1", title: "Fix login" });
+    const tabs = ["gone", "kept"].map((env) => ({ id: taskTabId(task(env)), task: task(env) }));
+    let saved: typeof tabs = tabs;
+    const panels = createSidePanels(() => saved);
+    for (const threadKey of ["gone:bot", "kept:bot"])
+      panels.update(threadKey, (state) => showSidePanelTab(state, tabs[0]!.id));
+
+    saved = [];
+    panels.forget("gone");
+
+    expect(panels.read("gone:bot")).toEqual(EMPTY_SIDE_PANEL);
+    expect(panels.read("kept:bot")).toMatchObject({ tabs: [tabs[1]], active: tabs[1]!.id });
+  });
 });

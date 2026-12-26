@@ -293,6 +293,23 @@ export function createSidePanels(saved: (threadKey: string) => ReadonlyArray<Sav
       panels.set(threadKey, next);
       for (const listener of listeners) listener();
     },
+    /** Drops a removed computer's chats, and the tabs other chats have of its tasks and artifacts. */
+    forget: (environmentId: string) => {
+      for (const [threadKey, panel] of panels) {
+        if (threadKey.startsWith(`${environmentId}:`)) {
+          panels.delete(threadKey);
+          continue;
+        }
+        const gone = panel.tabs.filter(
+          (tab) => (tab.task ?? tab.artifact)?.environmentId === environmentId,
+        );
+        panels.set(
+          threadKey,
+          gone.reduce((state, tab) => closeSidePanelTab(state, tab.id), panel),
+        );
+      }
+      for (const listener of listeners) listener();
+    },
     subscribe: (listener: () => void) => {
       listeners.add(listener);
       return () => {
