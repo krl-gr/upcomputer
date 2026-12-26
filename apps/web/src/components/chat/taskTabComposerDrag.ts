@@ -1,12 +1,14 @@
 import { type CollisionDetection, useDndContext, useDndMonitor } from "@dnd-kit/core";
 import { getEventCoordinates } from "@dnd-kit/utilities";
+import { artifactOfTabSurface } from "@t3tools/tasks-web/artifactTabs";
 import { taskOfTabSurface } from "@t3tools/tasks-web/openTask";
 import { useEffect, useEffectEvent, useRef } from "react";
 
 import type { RightPanelSurface } from "~/rightPanelStore";
 import {
+  buildComposerArtifactDragData,
   buildComposerTaskDragData,
-  type ComposerTaskDragData,
+  type ComposerDragItem,
   dropComposerTask,
   endComposerTaskDrag,
   isOverComposerTaskDropTarget,
@@ -16,7 +18,7 @@ import {
 type Point = { x: number; y: number };
 
 interface TabDrag {
-  readonly tasks: readonly ComposerTaskDragData[];
+  readonly items: readonly ComposerDragItem[];
   point: Point | null;
   stop: () => void;
 }
@@ -29,10 +31,12 @@ export function outsideComposer(detection: CollisionDetection): CollisionDetecti
       : detection(args);
 }
 
-function taskTabDragData(surface: RightPanelSurface): ComposerTaskDragData | null {
+function tabDragItem(surface: RightPanelSurface): ComposerDragItem | null {
   if (surface.kind !== "feature") return null;
   const task = taskOfTabSurface(surface.featureSurfaceId);
-  return task && buildComposerTaskDragData(task);
+  if (task) return buildComposerTaskDragData(task);
+  const artifact = artifactOfTabSurface(surface.featureSurfaceId);
+  return artifact && buildComposerArtifactDragData(artifact);
 }
 
 // The tab row clips and holds its tabs to the row, so a copy of the tab follows the pointer out.
@@ -59,7 +63,7 @@ function tabGhost(node: HTMLElement): HTMLElement {
 }
 
 /**
- * Lets the tabs of tasks be dragged out of the tab row into the chat's composer as task quotes.
+ * Lets the tabs of tasks and artifacts be dragged out of the tab row into the chat's composer.
  * Render it inside the tab row's `DndContext`.
  */
 export function TaskTabComposerDrag(props: {
@@ -73,7 +77,7 @@ export function TaskTabComposerDrag(props: {
     if (!current) return;
     drag.current = null;
     current.stop();
-    if (drop && current.point) dropComposerTask(current.point, current.tasks);
+    if (drop && current.point) dropComposerTask(current.point, current.items);
     else endComposerTaskDrag();
   };
   useDndMonitor({
@@ -81,16 +85,16 @@ export function TaskTabComposerDrag(props: {
       finish(false);
       const activeId = String(active.id);
       const moving = props.selectedIds.includes(activeId) ? props.selectedIds : [activeId];
-      const tasks = props.surfaces.flatMap((surface) =>
-        moving.includes(surface.id) ? (taskTabDragData(surface) ?? []) : [],
+      const items = props.surfaces.flatMap((surface) =>
+        moving.includes(surface.id) ? (tabDragItem(surface) ?? []) : [],
       );
       const node = draggableNodes.get(active.id)?.node.current;
       const start = activatorEvent ? getEventCoordinates(activatorEvent) : null;
-      if (tasks.length === 0 || !node || !start) return;
+      if (items.length === 0 || !node || !start) return;
       // The composer is looked up in the main window, so a pop-out's tab would quote into its chat.
       if (node.ownerDocument !== document) return;
       const rect = node.getBoundingClientRect();
-      const current: TabDrag = { tasks, point: null, stop: () => {} };
+      const current: TabDrag = { items, point: null, stop: () => {} };
       let ghost: HTMLElement | null = null;
       const onMove = (event: PointerEvent) => {
         if (event.buttons === 0) return finish(false);

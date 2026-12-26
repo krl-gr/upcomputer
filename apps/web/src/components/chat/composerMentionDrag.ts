@@ -5,8 +5,8 @@ import * as Schema from "effect/Schema";
 
 import {
   COMPOSER_TASK_DRAG_TYPE,
-  type ComposerTaskDragData,
-  decodeTaskDragPayload,
+  type ComposerDragItem,
+  decodeDragItemPayload,
 } from "./composerTaskDrag";
 
 export const COMPOSER_MENTION_DRAG_TYPE = "application/x-t3code-composer-mention";
@@ -51,7 +51,7 @@ interface ComposerMentionDragEvent {
 export interface ComposerMentionDropHost {
   insertMentionAtEnd(text: string): boolean;
   insertPullRequestAtEnd(pullRequest: PullRequestContextMetadata): boolean;
-  insertTaskAtEnd?(task: ComposerTaskDragData): boolean;
+  insertItemAtEnd?(item: ComposerDragItem): boolean;
   setDragActive(active: boolean): void;
   onInsertRejected(): void;
 }
@@ -104,8 +104,8 @@ export function makeComposerMentionDragHandlers(
         return;
       }
       if (event.dataTransfer.types.includes(COMPOSER_TASK_DRAG_TYPE)) {
-        const task = decodeTaskDragPayload(event.dataTransfer.getData(COMPOSER_TASK_DRAG_TYPE));
-        if (Option.isSome(task) && host.insertTaskAtEnd && !host.insertTaskAtEnd(task.value)) {
+        const item = decodeDragItemPayload(event.dataTransfer.getData(COMPOSER_TASK_DRAG_TYPE));
+        if (Option.isSome(item) && host.insertItemAtEnd && !host.insertItemAtEnd(item.value)) {
           host.onInsertRejected();
         }
         return;

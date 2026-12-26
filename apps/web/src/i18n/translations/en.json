@@ -3734,6 +3734,7 @@
   "963954b87cca138e": "Continue import",
   "107939c6a1f8b95e": "This answer requires a selection. Review the pasted keys in your draft after answering.",
   "ceb38970ff933095": "Could not secure all keys. Try again.",
+  "fbd4f53239fe7511": "This artifact is on another computer, so this chat can't open it.",
   "e09777ac514010b6": "Loading thread context…",
   "479375e8d537cea3": [["count", "plural", { "one": ["You can attach up to ", ["count"], " files per message."], "other": ["You can attach up to ", ["count"], " files per message."] }]],
   "b764659e41b91f22": "Unable to read the dropped thread",

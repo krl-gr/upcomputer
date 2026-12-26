@@ -153,9 +153,9 @@ import {
   makeComposerMentionDragHandlers,
 } from "./composerMentionDrag";
 import {
-  type ComposerTaskDragData,
+  type ComposerDragItem,
   composerTaskDropTargetProps,
-  formatComposerTaskQuote,
+  formatComposerDragItem,
   useComposerTaskDrop,
 } from "./composerTaskDrag";
 import { serializeComposerImages } from "./composerImagePersistence";
@@ -4586,11 +4586,20 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       description: gt`The composer is busy; try again once it is ready.`,
     });
   };
-  const insertTaskQuotesAtEnd = (tasks: ReadonlyArray<ComposerTaskDragData>): boolean => {
-    if (isLiteralPendingAnswer || tasks.length === 0) return false;
-    const quotes = tasks.map(formatComposerTaskQuote);
-    if (quotes.some((quote) => quote === null)) return false;
-    return insertComposerTextAtEndStable(quotes.join(""), {
+  const insertDraggedItemsAtEnd = (items: ReadonlyArray<ComposerDragItem>): boolean => {
+    if (isLiteralPendingAnswer || items.length === 0) return false;
+    // An artifact's link names no computer, so an agent can only open one of its own.
+    if (items.some((item) => "artifactId" in item && item.environmentId !== environmentId)) {
+      toastManager.add({
+        type: "error",
+        title: gt`Unable to add to chat`,
+        description: gt`This artifact is on another computer, so this chat can't open it.`,
+      });
+      return true;
+    }
+    const sources = items.map(formatComposerDragItem);
+    if (sources.some((source) => source === null)) return false;
+    return insertComposerTextAtEndStable(sources.join(""), {
       ensureLeadingBoundary: true,
     });
   };
@@ -4609,14 +4618,14 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       }
       return inserted;
     },
-    insertTaskAtEnd: (task) => insertTaskQuotesAtEnd([task]),
+    insertItemAtEnd: (item) => insertDraggedItemsAtEnd([item]),
     setDragActive: setIsDragOverComposer,
     onInsertRejected: onComposerDropInsertRejected,
   });
 
   useComposerTaskDrop(composerFormRef, {
     onDragOver: setIsDragOverComposer,
-    onDropTasks: insertTaskQuotesAtEnd,
+    onDropItems: insertDraggedItemsAtEnd,
     onInsertRejected: onComposerDropInsertRejected,
   });
 

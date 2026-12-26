@@ -27,6 +27,10 @@
       "types": "./src/artifacts/ui/ArtifactFrame.tsx",
       "import": "./src/artifacts/ui/ArtifactFrame.tsx"
     },
+    "./artifactTabs": {
+      "types": "./src/artifacts/artifactTabs.ts",
+      "import": "./src/artifacts/artifactTabs.ts"
+    },
     "./artifactLink": {
       "types": "./src/artifacts/ui/ArtifactLinkChip.tsx",
       "import": "./src/artifacts/ui/ArtifactLinkChip.tsx"

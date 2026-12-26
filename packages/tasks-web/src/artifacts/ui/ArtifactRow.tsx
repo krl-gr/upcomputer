@@ -2,6 +2,7 @@ import { FileTextIcon, ShapesIcon } from "lucide-react";
 import { useGT, useMessages } from "gt-react";
 import type { ArtifactKind } from "@t3tools/tasks-contracts/v1";
 
+import { composerArtifactDragProps } from "../../../../../apps/web/src/components/chat/composerTaskDrag.ts";
 import {
   Tooltip,
   TooltipPopup,
@@ -91,6 +92,7 @@ export function ArtifactRow(props: {
       )}
       data-artifact-row={artifact.id}
       onClick={props.onOpen}
+      {...composerArtifactDragProps(artifact)}
     >
       <ProjectTile project={props.project} name={props.project?.name ?? null} />
       <div className="min-w-0 self-center">

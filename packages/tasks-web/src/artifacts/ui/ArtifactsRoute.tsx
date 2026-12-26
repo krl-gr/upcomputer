@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import { ArrowLeftIcon } from "lucide-react";
 import { useGT, useMessages } from "gt-react";
 
+import { composerArtifactDragProps } from "../../../../../apps/web/src/components/chat/composerTaskDrag.ts";
 import { usePrimaryEnvironmentId } from "../../../../../apps/web/src/state/environments.ts";
 import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { FLOATING_ACTIONS_CLEARANCE_CLASS, FloatingActions } from "../../ui/FloatingActions.tsx";
@@ -92,6 +93,7 @@ function ArtifactsTable(props: { readonly onOpen: (artifact: ScopedArtifact) => 
         key={artifactKey(artifact)}
         className="cursor-pointer border-b border-border transition-colors hover:bg-muted/20"
         onClick={() => props.onOpen(artifact)}
+        {...composerArtifactDragProps(artifact)}
         data-artifact-row={artifact.id}
       >
         {projectKey === null ? (

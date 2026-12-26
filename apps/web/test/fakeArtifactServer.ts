@@ -105,7 +105,7 @@ export function installFakeArtifactServer() {
 
   const handlers: Record<string, unknown> = {
     [TASKS_RPC_METHODS.subscribe]: () => Stream.never,
-    [TASKS_RPC_METHODS.runCounts]: () => Effect.succeed({}),
+    [TASKS_RPC_METHODS.runCounts]: () => Effect.succeed({ runCounts: [] }),
     [ARTIFACTS_RPC_METHODS.list]: ({ sourceThreadId }: { sourceThreadId?: ThreadId }) =>
       Effect.sync(() =>
         [...stored.values()]

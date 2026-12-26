@@ -5,7 +5,7 @@ import {
 import { EnvironmentId, TrimmedNonEmptyString } from "@t3tools/contracts/baseSchemas";
 import { collectAssistantCitations } from "@t3tools/shared/assistantCitations";
 import { taskTitleCitation } from "@t3tools/shared/taskTitleCitation";
-import { TaskId } from "@t3tools/tasks-contracts/v1";
+import { ArtifactId, TaskId } from "@t3tools/tasks-contracts/v1";
 import { afterEach, describe, expect, it, vi } from "@effect/vitest";
 import * as Option from "effect/Option";
 
@@ -18,12 +18,15 @@ import {
   buildComposerTaskDragData,
   COMPOSER_TASK_DRAG_OVERLAY_ATTRIBUTE,
   COMPOSER_TASK_DRAG_TYPE,
+  composerArtifactDragProps,
+  type ComposerDragItem,
   type ComposerTaskDragData,
   composerTaskDropTargetProps,
   decodeTaskDragPayload,
   dropComposerTask,
   encodeTaskDragPayload,
   endComposerTaskDrag,
+  formatComposerDragItem,
   formatComposerTaskQuote,
   moveComposerTaskDrag,
 } from "./composerTaskDrag.ts";
@@ -61,7 +64,7 @@ const makeTaskDragEvent = (
 
 const makeHost = (insertResult = true) => {
   const log: Array<string> = [];
-  const insertedTasks: Array<ComposerTaskDragData> = [];
+  const insertedItems: Array<ComposerDragItem> = [];
   const host: ComposerMentionDropHost = {
     insertMentionAtEnd: (text) => {
       log.push(`mention:${text}`);
@@ -71,15 +74,15 @@ const makeHost = (insertResult = true) => {
       log.push(`pr:${pullRequest.number}`);
       return insertResult;
     },
-    insertTaskAtEnd: (task) => {
-      insertedTasks.push(task);
-      log.push(`task:${task.taskId}`);
+    insertItemAtEnd: (item) => {
+      insertedItems.push(item);
+      log.push("taskId" in item ? `task:${item.taskId}` : `artifact:${item.artifactId}`);
       return insertResult;
     },
     setDragActive: (active) => void log.push(`active:${active}`),
     onInsertRejected: () => void log.push("rejected"),
   };
-  return { host, log, insertedTasks };
+  return { host, log, insertedItems };
 };
 
 class FakeElement extends EventTarget {
@@ -207,14 +210,28 @@ describe("composer mention drag handlers for tasks", () => {
   });
 
   it("decodes and inserts the dropped task and clears drag highlight", () => {
-    const { host, log, insertedTasks } = makeHost(true);
+    const { host, log, insertedItems } = makeHost(true);
     const handlers = makeComposerMentionDragHandlers(host);
     const payload = sampleTask();
     const { event } = makeTaskDragEvent(encodeTaskDragPayload(payload));
 
     handlers.onDrop(event);
-    expect(insertedTasks).toEqual([payload]);
+    expect(insertedItems).toEqual([payload]);
     expect(log).toEqual(["active:false", `task:${payload.taskId}`]);
+  });
+
+  it("inserts a dropped artifact, whose link agents read it by", () => {
+    const { host, log, insertedItems } = makeHost(true);
+    const artifact = { environmentId: ENV_ID, id: ArtifactId.make("a1"), title: " [Draft] Q4 " };
+    const data = new Map<string, string>();
+    composerArtifactDragProps(artifact).onDragStart({
+      dataTransfer: { setData: (type: string, value: string) => void data.set(type, value) },
+    } as never);
+    const { event } = makeTaskDragEvent(data.get(COMPOSER_TASK_DRAG_TYPE)!);
+
+    makeComposerMentionDragHandlers(host).onDrop(event);
+    expect(log).toEqual(["active:false", "artifact:a1"]);
+    expect(insertedItems.map(formatComposerDragItem)).toEqual(["[\\[Draft\\] Q4](artifact://a1) "]);
   });
 
   it("notifies host when task insertion is rejected", () => {
@@ -228,14 +245,14 @@ describe("composer mention drag handlers for tasks", () => {
   });
 
   it("ignores malformed or oversized task payloads without inserting or rejecting", () => {
-    const { host, log, insertedTasks } = makeHost(true);
+    const { host, log, insertedItems } = makeHost(true);
     const handlers = makeComposerMentionDragHandlers(host);
 
     handlers.onDrop(makeTaskDragEvent("{bad json").event);
     handlers.onDrop(
       makeTaskDragEvent(JSON.stringify({ ...sampleTask(), taskId: "x".repeat(600) })).event,
     );
-    expect(insertedTasks).toEqual([]);
+    expect(insertedItems).toEqual([]);
     expect(log).toEqual(["active:false", "active:false"]);
   });
 });

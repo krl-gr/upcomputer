@@ -4203,6 +4203,7 @@
   "963954b87cca138e": "Continuar la importación",
   "107939c6a1f8b95e": "Esta respuesta requiere una selección. Revisa las claves pegadas en el borrador después de responder.",
   "ceb38970ff933095": "No se pudieron proteger todas las claves. Inténtalo de nuevo.",
+  "fbd4f53239fe7511": "Este artefacto está en otro equipo, así que este chat no puede abrirlo.",
   "e09777ac514010b6": "Cargando el contexto del hilo…",
   "479375e8d537cea3": [["count", "plural", { "one": ["Puedes adjuntar hasta ", ["count"], " archivo por mensaje."], "other": ["Puedes adjuntar hasta ", ["count"], " archivos por mensaje."] }]],
   "b764659e41b91f22": "No se puede leer el hilo soltado",

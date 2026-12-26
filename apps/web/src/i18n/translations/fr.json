@@ -4234,6 +4234,7 @@
   "963954b87cca138e": "Continuer l'importation",
   "107939c6a1f8b95e": "Vous devez faire un choix. Vérifiez les clés collées dans votre brouillon après avoir répondu.",
   "ceb38970ff933095": "Certaines clés n’ont pas pu être protégées. Réessayez.",
+  "fbd4f53239fe7511": "Cet artefact se trouve sur un autre ordinateur, cette discussion ne peut donc pas l'ouvrir.",
   "e09777ac514010b6": "Chargement du contexte du fil…",
   "479375e8d537cea3": [["count", "plural", { "one": ["Vous pouvez joindre jusqu’à ", ["count"], " fichier par message."], "other": ["Vous pouvez joindre jusqu’à ", ["count"], " fichiers par message."] }]],
   "b764659e41b91f22": "Impossible de lire le fil déposé",

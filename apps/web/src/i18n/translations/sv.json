@@ -3976,6 +3976,7 @@
   "963954b87cca138e": "Fortsätt importen",
   "107939c6a1f8b95e": "Du måste göra ett val. Granska de inklistrade nycklarna i utkastet när du har svarat.",
   "ceb38970ff933095": "Det gick inte att skydda alla nycklar. Försök igen.",
+  "fbd4f53239fe7511": "Artefakten finns på en annan dator, så den här chatten kan inte öppna den.",
   "e09777ac514010b6": "Läser in trådkontext…",
   "479375e8d537cea3": [["count", "plural", { "one": ["Du kan bifoga upp till ", ["count"], " fil per meddelande."], "other": ["Du kan bifoga upp till ", ["count"], " filer per meddelande."] }]],
   "b764659e41b91f22": "Det gick inte att läsa den släppta tråden",

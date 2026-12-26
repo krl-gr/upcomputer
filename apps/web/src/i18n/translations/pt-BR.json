@@ -4153,6 +4153,7 @@
   "963954b87cca138e": "Continuar importação",
   "107939c6a1f8b95e": "Esta resposta exige uma seleção. Confira as chaves coladas no rascunho depois de responder.",
   "ceb38970ff933095": "Não foi possível proteger todas as chaves. Tente novamente.",
+  "fbd4f53239fe7511": "Este artefato está em outro computador, então este chat não pode abri-lo.",
   "e09777ac514010b6": "Carregando o contexto da thread…",
   "479375e8d537cea3": [["count", "plural", { "one": ["Você pode anexar até ", ["count"], " arquivo por mensagem."], "other": ["Você pode anexar até ", ["count"], " arquivos por mensagem."] }]],
   "b764659e41b91f22": "Não foi possível ler a thread solta",

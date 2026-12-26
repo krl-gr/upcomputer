@@ -4700,6 +4700,7 @@
   "963954b87cca138e": "Kontynuuj import",
   "107939c6a1f8b95e": "Ta odpowiedź wymaga wyboru. Po udzieleniu odpowiedzi sprawdź wklejone klucze w wersji roboczej.",
   "ceb38970ff933095": "Nie udało się zabezpieczyć wszystkich kluczy. Spróbuj ponownie.",
+  "fbd4f53239fe7511": "Ten artefakt jest na innym komputerze, więc ten czat nie może go otworzyć.",
   "e09777ac514010b6": "Wczytywanie kontekstu wątku…",
   "479375e8d537cea3": [
     ["count", "plural", { "few": ["Możesz załączyć do ", ["count"], " plików na wiadomość."], "many": ["Możesz załączyć do ", ["count"], " plików na wiadomość."], "one": ["Możesz załączyć do ", ["count"], " pliku na wiadomość."], "other": ["Możesz załączyć do ", ["count"], " plików na wiadomość."] }]

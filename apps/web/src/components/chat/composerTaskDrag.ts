@@ -1,14 +1,15 @@
 import { ASSISTANT_CITATION_MAX_ID_LENGTH } from "@t3tools/contracts/assistantCitations";
 import { EnvironmentId, TrimmedNonEmptyString } from "@t3tools/contracts/baseSchemas";
 import { taskTitleCitation } from "@t3tools/shared/taskTitleCitation";
-import { TaskId, TaskKind } from "@t3tools/tasks-contracts/v1";
+import { ArtifactId, artifactMarkdownLink, TaskId, TaskKind } from "@t3tools/tasks-contracts/v1";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { type RefObject, useEffect, useEffectEvent } from "react";
+import { type DragEvent, type RefObject, useEffect, useEffectEvent } from "react";
 
 import { formatAssistantCitationForComposer } from "../../composer-logic";
 import { isInsideRestingComposerControlScope } from "./composerEventScope";
 
+/** Carries any `ComposerDragItem`: a task, or an artifact. */
 export const COMPOSER_TASK_DRAG_TYPE = "application/x-t3code-task";
 
 const TASK_CITATION_MAX_ID_LENGTH = 512;
@@ -21,6 +22,21 @@ export const ComposerTaskDragData = Schema.Struct({
   kind: Schema.optionalKey(TaskKind),
 });
 export type ComposerTaskDragData = typeof ComposerTaskDragData.Type;
+
+const ComposerArtifactDragData = Schema.Struct({
+  environmentId: EnvironmentId.check(Schema.isMaxLength(ASSISTANT_CITATION_MAX_ID_LENGTH)),
+  artifactId: ArtifactId.check(Schema.isMaxLength(TASK_CITATION_MAX_ID_LENGTH)),
+  title: TrimmedNonEmptyString,
+});
+export type ComposerArtifactDragData = typeof ComposerArtifactDragData.Type;
+
+const ComposerDragItem = Schema.Union([ComposerTaskDragData, ComposerArtifactDragData]);
+export type ComposerDragItem = typeof ComposerDragItem.Type;
+
+const DragItemPayload = Schema.fromJsonString(ComposerDragItem);
+const encodeDragItemPayload = Schema.encodeSync(DragItemPayload);
+export const decodeDragItemPayload = Schema.decodeUnknownOption(DragItemPayload);
+const decodeArtifactDragData = Schema.decodeOption(ComposerArtifactDragData);
 
 const TaskDragPayload = Schema.fromJsonString(ComposerTaskDragData);
 const decodeTaskDragData = Schema.decodeOption(ComposerTaskDragData);
@@ -61,10 +77,52 @@ export function setComposerTaskDragData(
   return true;
 }
 
+interface ComposerArtifactDragInput {
+  readonly environmentId: EnvironmentId;
+  readonly id: ArtifactId;
+  readonly title: string;
+}
+
+export function buildComposerArtifactDragData(
+  input: ComposerArtifactDragInput,
+): ComposerArtifactDragData | null {
+  const { environmentId, id: artifactId } = input;
+  return Option.getOrNull(
+    decodeArtifactDragData({ environmentId, artifactId, title: input.title.trim() }),
+  );
+}
+
+/** Makes an artifact's card or row draggable into a composer. */
+export function composerArtifactDragProps(artifact: ComposerArtifactDragInput) {
+  return {
+    draggable: true,
+    onDragStart: (event: DragEvent) => {
+      const payload = buildComposerArtifactDragData(artifact);
+      if (!payload) return event.preventDefault();
+      event.dataTransfer.setData(COMPOSER_TASK_DRAG_TYPE, encodeDragItemPayload(payload));
+      event.dataTransfer.effectAllowed = "move";
+    },
+  };
+}
+
+/**
+ * What a dropped item puts in the message: a task's quote, or the link agents read an artifact by.
+ * The link names no version, so the agent gets the latest one.
+ */
+export function formatComposerDragItem(item: ComposerDragItem): string | null {
+  return "taskId" in item
+    ? formatComposerTaskQuote(item)
+    : `${artifactMarkdownLink({ id: item.artifactId, version: null }, item.title)} `;
+}
+
 export function formatComposerTaskQuote(task: ComposerTaskDragData): string | null {
   const citation = taskTitleCitation(task);
   return citation ? formatAssistantCitationForComposer(citation) : null;
 }
+
+// dnd-kit clears every text selection until 50 ms after a drag ends. An insert before that would
+// lose its caret, and the next words typed would land at the start of the message.
+const DND_SELECTION_CLEAR_MS = 60;
 
 const COMPOSER_TASK_DROP_EVENT = "t3-composer-task-drop";
 const COMPOSER_TASK_DRAG_OVER_EVENT = "t3-composer-task-drag-over";
@@ -127,12 +185,12 @@ export function endComposerTaskDrag(): void {
 
 export function dropComposerTask(
   point: { x: number; y: number },
-  tasks: ReadonlyArray<ComposerTaskDragData>,
+  items: ReadonlyArray<ComposerDragItem>,
 ): boolean {
   const target = findComposerTaskDropTarget(point);
   endComposerTaskDrag();
-  if (!target || tasks.length === 0) return false;
-  const encoded = tasks.map((task) => encodeTaskDragPayload(task));
+  if (!target || items.length === 0) return false;
+  const encoded = items.map((item) => encodeDragItemPayload(item));
   target.dispatchEvent(
     new CustomEvent<ReadonlyArray<string>>(COMPOSER_TASK_DROP_EVENT, { detail: encoded }),
   );
@@ -143,17 +201,18 @@ export function useComposerTaskDrop(
   targetRef: RefObject<EventTarget | null>,
   handlers: {
     readonly onDragOver: (active: boolean) => void;
-    readonly onDropTasks: (tasks: ReadonlyArray<ComposerTaskDragData>) => boolean;
+    readonly onDropItems: (items: ReadonlyArray<ComposerDragItem>) => boolean;
     readonly onInsertRejected: () => void;
   },
 ) {
   const handleDragOver = useEffectEvent(handlers.onDragOver);
-  const handleDropTasks = useEffectEvent(handlers.onDropTasks);
+  const handleDropItems = useEffectEvent(handlers.onDropItems);
   const handleInsertRejected = useEffectEvent(handlers.onInsertRejected);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes the composer form to pointer-driven task drop events from the planner
   useEffect(() => {
     const target = targetRef.current;
     if (!target) return;
+    const drops = new Set<number>();
     const onOver = (event: Event) => {
       handleDragOver((event as CustomEvent<boolean>).detail === true);
     };
@@ -161,18 +220,22 @@ export function useComposerTaskDrop(
       handleDragOver(false);
       const raw = (event as CustomEvent<ReadonlyArray<string>>).detail;
       if (!Array.isArray(raw)) return;
-      const decoded: ComposerTaskDragData[] = [];
+      const decoded: ComposerDragItem[] = [];
       for (const entry of raw) {
-        const parsed = decodeTaskDragPayload(entry);
+        const parsed = decodeDragItemPayload(entry);
         if (Option.isSome(parsed)) decoded.push(parsed.value);
       }
-      if (decoded.length > 0 && !handleDropTasks(decoded)) {
-        handleInsertRejected();
-      }
+      if (decoded.length === 0) return;
+      drops.add(
+        window.setTimeout(() => {
+          if (!handleDropItems(decoded)) handleInsertRejected();
+        }, DND_SELECTION_CLEAR_MS),
+      );
     };
     target.addEventListener(COMPOSER_TASK_DRAG_OVER_EVENT, onOver);
     target.addEventListener(COMPOSER_TASK_DROP_EVENT, onDrop);
     return () => {
+      for (const drop of drops) window.clearTimeout(drop);
       target.removeEventListener(COMPOSER_TASK_DRAG_OVER_EVENT, onOver);
       target.removeEventListener(COMPOSER_TASK_DROP_EVENT, onDrop);
     };

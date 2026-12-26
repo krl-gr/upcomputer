@@ -5,12 +5,13 @@ import { useRef } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { commands, page, userEvent, type Locator } from "vite-plus/test/browser";
 
+import { artifactTabTitles } from "../../../../../packages/tasks-web/src/artifacts/artifactTabs.ts";
 import { taskTabTitles } from "../../../../../packages/tasks-web/src/ui/taskTabTitles.ts";
 import type { RightPanelSurface } from "~/rightPanelStore";
 import { render } from "../../../test/render";
 import { RightPanelTabs, type RightPanelTabsProps } from "../RightPanelTabs";
 import {
-  type ComposerTaskDragData,
+  type ComposerDragItem,
   composerTaskDropTargetProps,
   useComposerTaskDrop,
 } from "./composerTaskDrag";
@@ -25,6 +26,12 @@ function taskTab(taskId: string, title: string): RightPanelSurface {
 
 const FIRST_TASK = taskTab("task-1", "Ship the release notes");
 const SECOND_TASK = taskTab("task-2", "Fix the flaky upload");
+artifactTabTitles.remember(`${environmentId}:metrics`, "Weekly metrics");
+const ARTIFACT: RightPanelSurface = {
+  id: `feature:artifacts.artifact:${environmentId}:metrics`,
+  kind: "feature",
+  featureSurfaceId: `artifacts.artifact:${environmentId}:metrics`,
+};
 const DIFF: RightPanelSurface = { id: "diff", kind: "diff" };
 const TASKS_LIST: RightPanelSurface = {
   id: "feature:tasks.workers",
@@ -39,13 +46,13 @@ function quoted(taskId: string, title: string) {
 function Harness(props: {
   readonly onMove: NonNullable<RightPanelTabsProps["onMoveSurfaces"]>;
   readonly onDragOver: (active: boolean) => void;
-  readonly onDropTasks: (tasks: ReadonlyArray<ComposerTaskDragData>) => void;
+  readonly onDropItems: (items: ReadonlyArray<ComposerDragItem>) => void;
 }) {
   const composer = useRef<HTMLFormElement>(null);
   useComposerTaskDrop(composer, {
     onDragOver: props.onDragOver,
-    onDropTasks: (tasks) => {
-      props.onDropTasks(tasks);
+    onDropItems: (items) => {
+      props.onDropItems(items);
       return true;
     },
     onInsertRejected: () => {},
@@ -65,7 +72,7 @@ function Harness(props: {
             isWeb: true,
             isDesktop: false,
           })}
-          surfaces={[FIRST_TASK, DIFF, SECOND_TASK, TASKS_LIST]}
+          surfaces={[FIRST_TASK, DIFF, SECOND_TASK, TASKS_LIST, ARTIFACT]}
           environmentId={environmentId}
           activeSurfaceId={FIRST_TASK.id}
           pendingSurfaceIds={new Set()}
@@ -112,12 +119,12 @@ function Harness(props: {
 async function setup() {
   const moves: Array<{ ids: readonly string[]; target: string }> = [];
   const overStates: boolean[] = [];
-  const drops: ComposerTaskDragData[][] = [];
+  const drops: ComposerDragItem[][] = [];
   const screen = await render(
     <Harness
       onMove={(ids, target) => moves.push({ ids, target })}
       onDragOver={(active) => overStates.push(active)}
-      onDropTasks={(tasks) => drops.push([...tasks])}
+      onDropItems={(items) => drops.push([...items])}
     />,
   );
   const tab = (name: string) => page.getByRole("button", { name, exact: true });
@@ -141,7 +148,7 @@ async function dragTo(from: Locator, to: Locator) {
   await to.hover({ position: { x: 20, y: 14 }, force: true });
 }
 
-describe("dragging a task's tab into the composer", () => {
+describe("dragging a tab into the composer", () => {
   it("quotes the task and leaves the tab where it was", async () => {
     const { screen, moves, overStates, drops, tab, composer } = await setup();
     await using _screen = screen;
@@ -160,6 +167,19 @@ describe("dragging a task's tab into the composer", () => {
     expect(tabCopy()).toBeNull();
     expect(moves).toEqual([]);
     await expect.element(tab("Ship the release notes")).toBeInTheDocument();
+  });
+
+  it("adds an artifact the same way", async () => {
+    const { screen, moves, drops, tab, composer } = await setup();
+    await using _screen = screen;
+
+    await dragTo(tab("Weekly metrics"), composer);
+    await commands.pointerUp();
+
+    await vi.waitFor(() =>
+      expect(drops).toEqual([[{ environmentId, artifactId: "metrics", title: "Weekly metrics" }]]),
+    );
+    expect(moves).toEqual([]);
   });
 
   it("still reorders inside the tab row", async () => {

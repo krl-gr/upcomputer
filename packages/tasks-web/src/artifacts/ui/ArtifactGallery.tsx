@@ -1,5 +1,6 @@
 import { useMessages } from "gt-react";
 
+import { composerArtifactDragProps } from "../../../../../apps/web/src/components/chat/composerTaskDrag.ts";
 import { cn } from "../../../../../apps/web/src/lib/utils.ts";
 import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
 import type { ScopedArtifact } from "../artifactData.ts";
@@ -16,6 +17,7 @@ function ArtifactTile(props: { readonly artifact: ScopedArtifact; readonly onOpe
       type="button"
       className="group/tile flex min-w-0 cursor-pointer flex-col text-left outline-none"
       onClick={props.onOpen}
+      {...composerArtifactDragProps(artifact)}
       data-artifact-tile={artifact.id}
     >
       <span
