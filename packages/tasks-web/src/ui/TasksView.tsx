@@ -71,12 +71,7 @@ import { toastAudienceMoved } from "../planner/ui/audienceMoved.ts";
 import { WorkspaceViewLayout } from "./WorkspaceViewLayout.tsx";
 import { FLOATING_ACTIONS_CLEARANCE_CLASS } from "./FloatingActions.tsx";
 import { SHOW_MANUAL_CREATE_ACTIONS } from "./manualCreation.ts";
-import {
-  orderedProjectFilterKeys,
-  preferredProject,
-  showsNoTasks,
-  type ViewProjectFilter,
-} from "./projectFilter.ts";
+import { preferredProject, showsNoTasks, type ViewProjectFilter } from "./projectFilter.ts";
 import {
   agentTriggerTags,
   ALL_FILTER,
@@ -827,8 +822,8 @@ export function TasksView(props: TasksViewProps) {
     setDetailRuns([]);
     setDetailRunsStatus("idle");
     selectTaskKey(null);
-    // Preselect the filtered project (its members, in the sidebar's order).
-    setForm(emptyForm(preferredProject(projectOptions, orderedProjectFilterKeys(projectFilter))));
+    // Preselect a project the list shows, so the new task appears in it.
+    setForm(emptyForm(preferredProject(projectOptions, projectFilter)));
     setCreateModeOpen(true);
   }, [projectOptions, projectFilter, selectTaskKey]);
 

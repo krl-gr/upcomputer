@@ -6,7 +6,6 @@ import { planStatusGroupLanes } from "@t3tools/tasks-client/state/taskLanes";
 import type { TasksStateTarget } from "@t3tools/tasks-client/state/tasksState";
 import {
   filterByProjectFilter,
-  orderedProjectFilterKeys,
   planTaskQueryLanes,
   preferredProject,
   showsNoTasks,
@@ -64,19 +63,30 @@ test("agents keep member-project and global agents; automations keep member proj
   NodeAssert.equal(filterByProjectFilter(items, null), items, "All projects keeps the same array");
 });
 
-test("create forms preselect the first available member project in sidebar order", () => {
+test("create forms preselect the first available project the filter shows", () => {
   const projects = [
     { environmentId: env("laptop"), id: project("p-other") },
     { environmentId: env("remote"), id: project("p-remote") },
     { environmentId: env("laptop"), id: project("p-worktree") },
   ];
-  const keys = orderedProjectFilterKeys(repoFilter);
-  NodeAssert.deepEqual(keys, ["laptop:p-main", "laptop:p-worktree", "remote:p-remote"]);
   // p-main is not mutable/available, so the next member in order wins.
-  NodeAssert.equal(preferredProject(projects, keys), projects[2]);
+  NodeAssert.equal(preferredProject(projects, repoFilter), projects[2]);
   NodeAssert.equal(preferredProject(projects, null), projects[0]);
-  NodeAssert.equal(preferredProject(projects, ["laptop:missing"]), projects[0]);
-  NodeAssert.equal(preferredProject([], keys), undefined);
+  const missing = { key: "missing", projectRefs: [ref("laptop", "missing")] };
+  NodeAssert.equal(preferredProject(projects, missing), projects[0]);
+  NodeAssert.equal(preferredProject([], repoFilter), undefined);
+
+  const hidden = (...projectRefs: ViewProjectFilter["projectRefs"][number][]) => ({
+    key: "hidden",
+    projectRefs,
+    except: true,
+  });
+  NodeAssert.equal(preferredProject(projects, hidden(ref("laptop", "p-other"))), projects[1]);
+  NodeAssert.equal(
+    preferredProject(projects, hidden(...projects.map((p) => ref(p.environmentId, p.id)))),
+    projects[0],
+    "every available one hidden falls back to the first",
+  );
 });
 
 test("task queries run one lane per member project, scoped to its environment, agent tasks only", () => {

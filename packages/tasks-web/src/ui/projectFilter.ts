@@ -32,13 +32,6 @@ function projectFilterKeys(filter: ViewProjectFilter | null): ReadonlySet<string
     : null;
 }
 
-/** Shown projects' keys in the sidebar's order (primary first); `null` when only some are hidden. */
-export function orderedProjectFilterKeys(filter: ViewProjectFilter | null): string[] | null {
-  return filter && !filter.except
-    ? filter.projectRefs.map((ref) => viewProjectKey(ref.environmentId, ref.projectId))
-    : null;
-}
-
 /**
  * Keeps items of the projects the filter shows. Items with a `null` project
  * (global agents) are kept only when `includeGlobal` is set. Returns the input
@@ -61,23 +54,20 @@ export function filterByProjectFilter<
 }
 
 /**
- * Project to preselect in a create form: the first candidate (in `preferredKeys`
- * order, e.g. the sidebar's member order) that is available, else the first
- * available project.
+ * Project to preselect in a create form: the first available one the filter
+ * shows (chosen ones in the sidebar's member order), else the first available.
  */
 export function preferredProject<
   P extends { readonly environmentId: EnvironmentId; readonly id: ProjectId },
->(projects: ReadonlyArray<P>, preferredKeys: ReadonlyArray<string> | null): P | undefined {
-  if (preferredKeys) {
-    const byKey = new Map(
-      projects.map((project) => [viewProjectKey(project.environmentId, project.id), project]),
-    );
-    for (const key of preferredKeys) {
-      const project = byKey.get(key);
-      if (project) return project;
-    }
-  }
-  return projects[0];
+>(projects: ReadonlyArray<P>, filter: ViewProjectFilter | null): P | undefined {
+  const keyOf = (project: P) => viewProjectKey(project.environmentId, project.id);
+  const keys = [...(projectFilterKeys(filter) ?? [])];
+  const shown = filter?.except
+    ? projects.find((project) => !keys.includes(keyOf(project)))
+    : keys
+        .map((key) => projects.find((project) => keyOf(project) === key))
+        .find((project) => project !== undefined);
+  return shown ?? projects[0];
 }
 
 const showsNoProject = (filter: ViewProjectFilter | null) =>
