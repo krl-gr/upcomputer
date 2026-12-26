@@ -1,4 +1,4 @@
-import { useGT, useMessages } from "gt-react-native";
+import { useMessages } from "gt-react-native";
 import {
   WORKSPACE_TAB_LABELS,
   NAVIGATION_TAB_ICONS,
@@ -35,7 +35,8 @@ import { useCompactWorkspaceTabs, useSystemWorkspaceTabBar } from "./useSystemWo
 import { useControlTheme } from "../../../components/ui/useControlTheme";
 import { useDeviceType } from "../../../native/native-layout-metrics";
 import { WorkspaceTabDock } from "./WorkspaceTabDock";
-import { MORE_TAB, settingsSlotTab } from "./moreTab";
+import { MORE_TAB, nativeSlotSymbol, settingsSlotTab, tabOfNativeSlot } from "./moreTab";
+import { useBottomBarItems } from "./useBottomBarItems";
 import { useAdaptiveWorkspaceLayout, useWorkspacePaneState } from "../AdaptiveWorkspaceLayout";
 import { useSelectWorkspaceTab } from "./useSelectWorkspaceTab";
 
@@ -163,13 +164,13 @@ export function WorkspaceNativeTabs(props: {
   /** The sidebar column draws the tabs itself, so they leave with it. */
   readonly tabsInSidebarColumn?: boolean;
 }) {
-  const gt = useGT();
   const m = useMessages();
   const workspace = useWorkspaceTabs()!;
   const order = useEnabledNavigationTabs();
   const primaryTabs = order.slice(0, 4);
   const overflow = order[4];
   const selectTab = useSelectWorkspaceTab();
+  const { itemLabels, badgedTabs } = useBottomBarItems(["settings"]);
   const [provenance, setProvenance] = useState(0);
   const systemTabBar = useSystemWorkspaceTabBar();
   const deviceType = useDeviceType();
@@ -236,7 +237,7 @@ export function WorkspaceNativeTabs(props: {
             setProvenance(nativeEvent.provenance);
             if (nativeEvent.actionOrigin === "programmaticJs") return;
             const tab = workspaceTabForNativeSlot(primaryTabs, nativeEvent.selectedScreenKey);
-            if (tab) selectTab(tab);
+            if (tab) selectTab(tabOfNativeSlot(tab));
           }}
         >
           {NATIVE_WORKSPACE_TAB_SLOTS.map((slot, index) => {
@@ -245,6 +246,7 @@ export function WorkspaceNativeTabs(props: {
               ? settingsSlotTab(primaryTabs, overflow, selectedTab, workspace.settingsOpen)
               : primaryTabs[index];
             if (!tab) return null;
+            const symbol = nativeSlotSymbol(settings ? "settings" : tab, badgedTabs);
             return (
               <Tabs.Screen
                 // Stable slot controllers keep UIKit's stacks attached when a section moves into Settings.
@@ -252,13 +254,13 @@ export function WorkspaceNativeTabs(props: {
                 screenKey={slot}
                 title=""
                 tabBarItemAccessibilityLabel={
-                  settings ? gt`Settings` : m(WORKSPACE_TAB_LABELS[tab])
+                  settings ? itemLabels.settings : m(WORKSPACE_TAB_LABELS[tab])
                 }
                 ios={{
                   prewarmRequest: prewarmRequests.get(slot) ?? 0,
                   contentReady: mountedSlots.has(slot),
-                  icon: settings
-                    ? { type: "sfSymbol", name: "gearshape" }
+                  icon: symbol
+                    ? { type: "sfSymbol", name: symbol }
                     : tab === "pullRequests"
                       ? {
                           type: "imageSource",

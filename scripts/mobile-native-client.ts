@@ -151,8 +151,11 @@ const clientApps = {
     name: "expo",
     directory: "apps/mobile",
     packageName: "@t3tools/mobile",
-    bundleId: { ios: "com.t3tools.t3code.dev", android: "com.t3tools.t3code.dev" },
-    artifactNames: { ios: "T3CodeDev.app", android: "app-debug.apk" },
+    bundleId: {
+      ios: "computer.up.upcomputer.mobile.dev",
+      android: "computer.up.upcomputer.mobile.dev",
+    },
+    artifactNames: { ios: "UpcomputerDev.app", android: "app-debug.apk" },
     variant: "development",
     install: "vp run mobile:install",
     next: "start Metro with vp run dev:client",
@@ -809,9 +812,9 @@ const buildExpo = Effect.fn("nativeClient.buildExpo")(function* (
     [
       "xcodebuild",
       "-workspace",
-      path.join(app, "ios/T3CodeDev.xcworkspace"),
+      path.join(app, "ios/UpcomputerDev.xcworkspace"),
       "-scheme",
-      "T3CodeDev",
+      "UpcomputerDev",
       ...simulatorBuild,
       "-derivedDataPath",
       output,
@@ -1396,7 +1399,7 @@ const installIntoSession = Effect.fn("nativeClient.installIntoSession")(function
         ...(app.name === "nitro"
           ? ["--relaunch", ...server.flatMap((argument) => ["--launch-args", argument])]
           : [
-              `t3code-dev://expo-development-client/?url=${url}&disableOnboarding=1&disableFab=1&disableAutoLaunch=1`,
+              `upcomputer-dev://expo-development-client/?url=${url}&disableOnboarding=1&disableFab=1&disableAutoLaunch=1`,
             ]),
         ...target,
       ],

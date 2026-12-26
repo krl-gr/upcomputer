@@ -4,7 +4,7 @@ import { isBotAgent } from "@t3tools/tasks-client/bots/bots";
 import type { TaskAgent } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react-native";
 import { useEffect, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { Platform, ScrollView, View } from "react-native";
 
 import * as Dialog from "../../components/ui/Dialog";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
@@ -19,6 +19,7 @@ import { useProjects, useServerConfigs } from "../../state/entities";
 import { useWorkspaceState } from "../../state/workspace";
 import { useAdaptiveWorkspaceLayout } from "../layout/AdaptiveWorkspaceLayout";
 import { ListFilterMenu } from "../layout/workspace/ListFilterMenu";
+import { MORE_PAGE_COLUMN } from "../layout/workspace/moreTab";
 import { useAndroidWorkspaceBack } from "../layout/workspace/useAndroidWorkspaceNavigation";
 import { TaskProjectBadge } from "../tasks/TaskProjectBadge";
 import { readTasksClient, useTasksAccess } from "../tasks/tasksRpc";
@@ -123,7 +124,10 @@ export function WorkersScreen() {
         <NativeScrollView
           className="flex-1"
           contentInsetAdjustmentBehavior="automatic"
-          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 }}
+          contentContainerStyle={[
+            { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 },
+            Platform.OS === "ios" && MORE_PAGE_COLUMN,
+          ]}
         >
           <ScrollView
             horizontal

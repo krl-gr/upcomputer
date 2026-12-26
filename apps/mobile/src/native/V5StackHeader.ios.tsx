@@ -12,6 +12,7 @@ import { BadgedHeaderButton, drawsBadge } from "./BadgedHeaderButton";
 import { useDeviceType, useNativeLayoutMetrics } from "./native-layout-metrics";
 import type { ScreenOptions } from "./StackHeader";
 import { HeaderItemsWidthContext } from "./header-items-width";
+import { duoSidebarItemsWidth } from "./duoSidebarBar";
 import {
   SearchBar,
   Stack,
@@ -326,7 +327,13 @@ export function V5StackHeader(props: {
     subtitleFontColor: options.headerSubtitleStyle?.color,
   };
   return (
-    <HeaderItemsWidthContext value={itemsWidth}>
+    <HeaderItemsWidthContext
+      value={
+        deviceType === "duo-unfolded" && props.column === "primary"
+          ? duoSidebarItemsWidth(itemsWidth)
+          : itemsWidth
+      }
+    >
       <Stack.HeaderConfig
         hidden={options.headerShown === false}
         transparent={options.headerTransparent}

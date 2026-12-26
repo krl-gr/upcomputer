@@ -43,6 +43,23 @@ export const BOTTOM_BAR_ICONS: Readonly<Record<string, string>> = {
   settings: "more",
 };
 
+/** What a tap on the system tab bar opens: its settings slot is More, which lists Settings. */
+export function tabOfNativeSlot<Tab extends string>(tab: Tab | "settings") {
+  return tab === "settings" ? MORE_TAB : tab;
+}
+
+/**
+ * The system tab bar's SF Symbols for the slots it draws differently from upstream: More, and
+ * Notifications, which gets a dot cut into the bell while something is waiting there.
+ */
+export function nativeSlotSymbol(tab: NavigationTab | "settings", badgedTabs: readonly string[]) {
+  if (tab === "settings") return "ellipsis";
+  return badgedTabs.includes(tab) ? "bell.badge" : null;
+}
+
+/** Notifications, More and Workers are one column, which stops growing here on a wide window. */
+export const MORE_PAGE_COLUMN = { width: "100%", maxWidth: 640, alignSelf: "center" } as const;
+
 /** Tabs the bar leaves out that More lists, so the Settings list doesn't list them again. */
 export function listedInMore(tab: NavigationTab) {
   return tab === MORE_TAB || openedFromMore(tab, false);

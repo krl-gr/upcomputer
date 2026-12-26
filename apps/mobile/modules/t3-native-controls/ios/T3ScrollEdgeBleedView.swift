@@ -24,6 +24,7 @@ final class T3ScrollEdgeBleedView: ExpoView {
   /// view's own during a fold; with no size change after that, nothing else would recheck.
   private weak var observedWindow: UIWindow?
   private var windowTraitRegistration: (any UITraitChangeRegistration)?
+  private let topKeeper = UpScrollTopKeeper()
 
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
@@ -93,6 +94,7 @@ final class T3ScrollEdgeBleedView: ExpoView {
     // Without the content view to shift back, bleeding left would move the rows under the bar.
     if content == nil { bleed.left = 0 }
     apply()
+    topKeeper.follow(found)
   }
 
   /// How far the vertical bar's safe area reaches past this view's edge, when this view sits flush

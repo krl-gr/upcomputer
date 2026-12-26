@@ -16,6 +16,7 @@ import { ListSection } from "../../components/ui/ListSection";
 import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { MORE_PAGE_COLUMN } from "../layout/workspace/moreTab";
 import { useWorkspaceTabs } from "../layout/workspace/WorkspaceTabsContext";
 import { openSettings } from "../settings/settings-navigation";
 import type { ProviderUpdate } from "./notificationsModel";
@@ -43,6 +44,7 @@ export function NotificationsScreen() {
         className="flex-1 bg-screen"
         contentContainerClassName="gap-4 px-5 pt-4"
         contentContainerStyle={{
+          ...MORE_PAGE_COLUMN,
           flexGrow: 1,
           paddingBottom:
             Math.max(Math.max(insets.bottom, 18) + 18, bottomClearance) -
