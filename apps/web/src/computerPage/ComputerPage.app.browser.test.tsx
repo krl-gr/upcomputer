@@ -1,3 +1,5 @@
+import { serverUpdateStateAtom } from "@t3tools/client-runtime/state/server";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { ORCHESTRATION_V2_WS_METHODS } from "@t3tools/contracts/orchestrationV2";
 import { WS_METHODS } from "@t3tools/contracts/rpc";
@@ -9,6 +11,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
 
+import { appAtomRegistry } from "~/rpc/atomRegistry";
 import { selectSidebarComputer } from "~/sidebarComputers/sidebarComputerSelection";
 import { reportComputer, saveOfflineComputer, type FakeProcess } from "../../test/fakeComputer";
 import {
@@ -35,8 +38,8 @@ vi.mock("../../../../packages/client-runtime/src/connection/driver.ts", async (i
 });
 
 const MODEL = { instanceId: ProviderInstanceId.make("claudeAgent"), model: "claude-opus-4-6" };
-const workingChat = (id: string, title: string) => ({
-  ...threadWithHistory(id, 1, MODEL),
+const workingChat = (id: string, title: string, model = MODEL) => ({
+  ...threadWithHistory(id, 1, model),
   title,
   shell: { status: "running" as const },
 });
@@ -51,17 +54,23 @@ const claudeOf = (chat: typeof TESTS, pid: number, cpu: number): FakeProcess => 
   agent: { agent: "claude", threadId: chat.id },
 });
 
-function installComputer(processes: ReadonlyArray<FakeProcess>): Disposable {
+const WORK_ACCOUNT = { ...CLAUDE_PROVIDER, instanceId: "claude_work" };
+const REVIEW = workingChat("chat-review", "Review the change", {
+  ...MODEL,
+  instanceId: ProviderInstanceId.make("claude_work"),
+});
+
+function installComputer(processes: ReadonlyArray<FakeProcess>, chats = [TESTS, DOCS]) {
   const stack = new DisposableStack();
   stack.use(
-    installFakeEnvironment([TESTS, DOCS], {
-      providers: [CLAUDE_PROVIDER, CODEX_PROVIDER],
+    installFakeEnvironment(chats, {
+      providers: [CLAUDE_PROVIDER, WORK_ACCOUNT, CODEX_PROVIDER],
       label: "Studio",
       capabilities: { threadForceStop: true },
     }),
   );
-  stack.use(reportComputer(processes));
-  return stack;
+  const { report } = stack.use(reportComputer(processes));
+  return { report, [Symbol.dispose]: () => stack.dispose() };
 }
 
 const card = (name: string) => page.getByRole("region", { name });
@@ -91,15 +100,18 @@ it("says Online under the name, and stacks the chats under the load when narrow"
   expect(tops).toEqual(tops.toSorted((left, right) => left - right));
 });
 
-it("groups the chats an older computer cannot tell apart", async () => {
+it("groups the chats an older computer cannot tell apart, those of every account", async () => {
   await page.viewport(1440, 1000);
-  using _computer = installComputer([
-    { pid: 200, name: "claude", cpu: 100 },
-    { pid: 210, name: "claude", cpu: 60 },
-  ]);
+  using _computer = installComputer(
+    [
+      { pid: 200, name: "claude", cpu: 100 },
+      { pid: 210, name: "claude", cpu: 60 },
+    ],
+    [TESTS, DOCS, REVIEW],
+  );
   await using app = await openApp(PAGE_PATH);
 
-  await row("Claude Shared by 2 chats").click();
+  await row("Claude Shared by 3 chats").click();
   await card("Running now").getByRole("button", { name: "Write the docs" }).click();
   await vi.waitFor(() =>
     expect(app.router.state.location.pathname).toBe(`/${ENVIRONMENT_ID}/${DOCS.id}`),
@@ -150,6 +162,52 @@ it("opens a chat's processes in place, and stops them only once confirmed", asyn
   await vi.waitFor(() =>
     expect(asked[2]).toEqual({ pid: 200, startTimeMs: 200, signal: "SIGKILL" }),
   );
+});
+
+it("sorts by load again once an opened chat has ended", async () => {
+  await page.viewport(1440, 1000);
+  using computer = installComputer([claudeOf(TESTS, 200, 160), claudeOf(DOCS, 210, 40)]);
+  await using _app = await openApp(PAGE_PATH);
+  const order = () =>
+    [...document.querySelectorAll("[data-computer-workload^='thread:']")].map((element) =>
+      element.getAttribute("data-computer-workload")!.slice("thread:".length),
+    );
+
+  await row("Fix flaky tests").click();
+  // Off the list, so only the open row holds the order.
+  await userEvent.hover(page.getByRole("heading", { level: 1, name: "Studio" }));
+  computer.report([claudeOf(TESTS, 200, 40), claudeOf(DOCS, 210, 320)]);
+  await expect.element(row("Write the docs")).toMatchTextContent("20%");
+  expect(order()).toEqual([TESTS.id, DOCS.id]);
+
+  computer.report([claudeOf(DOCS, 210, 320)]);
+  await vi.waitFor(() => expect(order()).toEqual([DOCS.id]));
+  computer.report([claudeOf(DOCS, 210, 40), claudeOf(TESTS, 220, 320)]);
+  await vi.waitFor(() => expect(order()).toEqual([TESTS.id, DOCS.id]));
+  await expect.element(row("Fix flaky tests")).toHaveAttribute("aria-expanded", "false");
+});
+
+it("does not say a computer can't be reached while an update restarts it", async () => {
+  await page.viewport(1440, 1000);
+  using _computer = installComputer([]);
+  await using app = await openApp("/computer");
+  await using _other = await saveOfflineComputer("Laptop");
+  const id = EnvironmentId.make("environment-Laptop");
+  app.router.history.push(`/computer?id=${id}`);
+  const tryNow = page.getByRole("button", { name: "Try now" });
+  await expect.element(tryNow).toBeVisible();
+
+  using _update = {
+    [Symbol.dispose]: () => appAtomRegistry.set(serverUpdateStateAtom(id), { status: "idle" }),
+  };
+  appAtomRegistry.set(serverUpdateStateAtom(id), {
+    status: "running",
+    stage: "resuming",
+    fromVersion: "1.0.0",
+    targetVersion: "1.1.0",
+  });
+  await expect.element(tryNow).not.toBeInTheDocument();
+  await expect.element(page.getByText("Updating", { exact: true }).first()).toBeVisible();
 });
 
 it("keeps the sidebar's computer and the open page together", async () => {

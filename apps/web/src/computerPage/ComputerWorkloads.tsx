@@ -151,6 +151,8 @@ function WorkloadList(props: {
   const [showAll, setShowAll] = useState(false);
   // Readings change every second: rows trade places only while nobody points at or reads one.
   const [order, setOrder] = useState<ReadonlyArray<string> | null>(null);
+  // A row that ended, such as a stopped chat, is no longer being read.
+  if (open !== null && !props.rows.some((row) => row.workload.key === open)) setOpen(null);
   const sorted = sortWorkloads(props.rows, heaviest?.metric ?? "cpu", machine.total.cpuCores);
   const held = order !== null && (pointedAt || open !== null);
   const rows = held ? keepOrder(sorted, order, (row) => row.workload.key) : sorted;

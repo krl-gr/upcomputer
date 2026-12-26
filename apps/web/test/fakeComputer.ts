@@ -20,6 +20,7 @@ import { WS_METHODS } from "@t3tools/contracts/rpc";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
+import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
 
 import { environmentCatalog } from "~/connection/catalog";
@@ -162,16 +163,35 @@ const HOST: HostResourcesSnapshot = {
 };
 
 /** Answers the computer page's reads until disposed: 16 cores and 64 GB, a little under half used. */
-export function reportComputer(processes: ReadonlyArray<FakeProcess>): Disposable {
+export function reportComputer(processes: ReadonlyArray<FakeProcess>): Disposable & {
+  /** Sends the next reading. */
+  readonly report: (processes: ReadonlyArray<FakeProcess>) => void;
+} {
+  let latest = snapshotOf(processes);
+  const subscribers = new Set<Queue.Queue<ResourceTelemetrySnapshot>>();
   const stack = new DisposableStack();
   stack.use(answerRpc(WS_METHODS.serverGetHostResources, () => Effect.succeed(HOST)));
   stack.use(
     answerRpc(WS_METHODS.subscribeResourceTelemetry, () =>
-      Stream.concat(Stream.make(snapshotOf(processes)), Stream.never),
+      Stream.unwrap(
+        Effect.gen(function* () {
+          const queue = yield* Queue.unbounded<ResourceTelemetrySnapshot>();
+          yield* Queue.offer(queue, latest);
+          subscribers.add(queue);
+          yield* Effect.addFinalizer(() => Effect.sync(() => subscribers.delete(queue)));
+          return Stream.fromQueue(queue);
+        }),
+      ),
     ),
   );
   stack.use(answerRpc(WS_METHODS.serverGetResourceTelemetryHistory, () => Effect.succeed(HISTORY)));
-  return stack;
+  return {
+    report: (next) => {
+      latest = snapshotOf(next);
+      for (const queue of subscribers) Effect.runSync(Queue.offer(queue, latest));
+    },
+    [Symbol.dispose]: () => stack.dispose(),
+  };
 }
 
 /** Saves a second computer, which never answers. Call it once the app is open. */

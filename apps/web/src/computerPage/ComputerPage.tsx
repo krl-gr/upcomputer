@@ -68,7 +68,9 @@ function ComputerView(props: {
   const updating =
     useAtomValue(serverEnvironment.updateStateAtom(environmentId)).status === "running";
   const power = activity.telemetry?.power ?? null;
-  const notices = <ComputerNotices computer={computer} reach={reach} activity={activity} />;
+  const notices = (
+    <ComputerNotices computer={computer} reach={reach} updating={updating} activity={activity} />
+  );
   return (
     <>
       <ComputerPageHeader environmentId={environmentId} live={reach === "live"} />

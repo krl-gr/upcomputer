@@ -148,16 +148,21 @@ export function useComputerActivity(computer: SidebarComputer): ComputerActivity
       const thread =
         workload.threadId === null ? null : (threadById.get(workload.threadId) ?? null);
       const provider = providerOf(workload.agent, thread, providers);
+      // Every account of a provider runs the same program, so its processes share the row.
+      const accounts = new Set(
+        providers
+          .filter((candidate) => candidate.driver === provider?.driver)
+          .map((candidate) => candidate.instanceId),
+      );
       return {
         workload,
         thread,
         provider,
         projectTitle: thread === null ? null : (projectTitles.get(thread.projectId) ?? null),
         sharedBy:
-          workload.kind === "agent" && workload.threadId === null && provider !== null
+          workload.kind === "agent" && workload.threadId === null
             ? threads.filter(
-                (candidate) =>
-                  candidate.providerInstanceId === provider.instanceId && isWorking(candidate),
+                (candidate) => accounts.has(candidate.providerInstanceId) && isWorking(candidate),
               )
             : [],
       };

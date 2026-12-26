@@ -81,9 +81,10 @@ function Notice(props: {
 export function ComputerNotices(props: {
   readonly computer: SidebarComputer;
   readonly reach: ComputerReach;
+  readonly updating: boolean;
   readonly activity: ComputerActivity;
 }) {
-  const { computer, reach, activity } = props;
+  const { computer, reach, updating, activity } = props;
   const { pressure } = activity;
   return (
     <>
@@ -99,7 +100,10 @@ export function ComputerNotices(props: {
             />
           ))}
       <VersionNotice computer={computer} />
-      {reach === "away" && !computer.unsupported ? <AwayNotice computer={computer} /> : null}
+      {/* An update restarts the computer, so not reaching it then is expected. */}
+      {reach === "away" && !computer.unsupported && !updating ? (
+        <AwayNotice computer={computer} />
+      ) : null}
     </>
   );
 }
