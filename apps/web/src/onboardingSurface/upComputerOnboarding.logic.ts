@@ -86,12 +86,7 @@ export const FIRST_RUN_AGENT_INSTANCE_ID = defaultInstanceIdForDriver(
  */
 export function isFirstRunAgentChecking(entry: ProviderInstanceEntry | undefined): boolean {
   if (entry?.instanceId !== FIRST_RUN_AGENT_INSTANCE_ID) return false;
-  return isFirstRunAgentCheckingSnapshot(entry.snapshot);
-}
-
-export function isFirstRunAgentCheckingSnapshot(
-  snapshot: Pick<ServerProvider, "enabled" | "status" | "statusPending">,
-): boolean {
+  const { snapshot } = entry;
   return snapshot.statusPending === true || !snapshot.enabled || snapshot.status === "disabled";
 }
 
@@ -444,19 +439,20 @@ export function resolveFirstRunAgentStartupFailure(input: {
  * get one, and OpenCode installs only after "Install a free agent".
  */
 
-export type NoAgentScreenView =
-  | { readonly kind: "offer" }
+/** The first agent's setup as the empty chat's line shows it. */
+export type FirstRunAgentView =
   | {
-      readonly kind: "installing";
+      readonly kind: "working";
       /** `slow` is `starting` past 15 seconds. `retrying` runs from Try again until progress reports. */
       readonly phase: "downloading" | "starting" | "slow" | "retrying";
       /** 0 to 1 while the download reports bytes. */
       readonly progress: number | null;
     }
-  | { readonly kind: "failed"; readonly reason: NoAgentScreenFailure };
+  /** `auth` is a sign-in, which another try cannot fix. */
+  | { readonly kind: "failed"; readonly reason: NoAgentScreenFailure | "auth" };
 
-/** The download's whole percent, as the installing line shows it. */
-export function noAgentScreenDownloadPercent(progress: number | null): number {
+/** The download's whole percent, as the line shows it. */
+export function firstRunAgentDownloadPercent(progress: number | null): number {
   return Math.round((progress ?? 0) * 100);
 }
 
@@ -477,81 +473,75 @@ export function firstRunAgentRetrying(input: {
   if (retriedInstallId !== null && install.operationId === retriedInstallId) return true;
   if (install.phase !== "downloading") return false;
   return install.totalBytes !== null && install.totalBytes > 0
-    ? noAgentScreenDownloadPercent(install.downloadedBytes / install.totalBytes) === 0
+    ? firstRunAgentDownloadPercent(install.downloadedBytes / install.totalBytes) === 0
     : install.downloadedBytes === 0;
 }
 
-/** What the screen says for each reason: several read the same to the person. */
-const NO_AGENT_SCREEN_FAILURES: Readonly<Record<FirstRunAgentFailureReason, NoAgentScreenFailure>> =
-  {
-    install: "install",
-    install_download: "download",
-    install_unpack: "install",
-    install_check: "blocked",
-    install_write: "install",
-    install_locked: "locked",
-    not_found: "blocked",
-    blocked: "blocked",
-    config_invalid: "settings",
-    data_unusable: "data",
-    folder_unusable: "data",
-    exited: "stopped",
-    version_unsupported: "stopped",
-    auth: "stopped",
-    unknown: "stopped",
-    startup_timeout: "timeout",
-    migration: "timeout",
-    models_missing: "models",
-  };
+/** What the person reads for each reason, and what `onboarding.no_agent_screen` reports. */
+export const FIRST_RUN_AGENT_FAILURES: Readonly<
+  Record<FirstRunAgentFailureReason, NoAgentScreenFailure>
+> = {
+  install: "install",
+  install_download: "download",
+  install_unpack: "install",
+  install_check: "blocked",
+  install_write: "install",
+  install_locked: "locked",
+  not_found: "blocked",
+  blocked: "blocked",
+  config_invalid: "settings",
+  data_unusable: "data",
+  folder_unusable: "data",
+  exited: "stopped",
+  version_unsupported: "stopped",
+  auth: "stopped",
+  unknown: "stopped",
+  startup_timeout: "timeout",
+  migration: "timeout",
+  models_missing: "models",
+};
 
-/** The screen after "Install a free agent", from the first-run setup's status. */
-export function resolveNoAgentScreenInstallView(input: {
+export function resolveFirstRunAgentView(input: {
   readonly status: FirstRunAgentStatus | null;
   /** The install finished, so what is left is OpenCode's start. */
   readonly installed: boolean;
   /** Try again ran and its attempt has not answered yet. */
   readonly retrying: boolean;
-}): Exclude<NoAgentScreenView, { readonly kind: "offer" }> {
+}): FirstRunAgentView {
   const { status, installed, retrying } = input;
-  const installing = (phase: "downloading" | "starting" | "slow" | "retrying") =>
-    ({ kind: "installing", phase, progress: null }) as const;
+  const working = (phase: "downloading" | "starting" | "slow" | "retrying") =>
+    ({ kind: "working", phase, progress: null }) as const;
   if (status?.kind === "failed") {
-    return retrying
-      ? installing("retrying")
-      : { kind: "failed", reason: NO_AGENT_SCREEN_FAILURES[status.reason] };
+    if (retrying) return working("retrying");
+    return {
+      kind: "failed",
+      reason: status.reason === "auth" ? "auth" : FIRST_RUN_AGENT_FAILURES[status.reason],
+    };
   }
-  // No status left means OpenCode works: the screen closes.
-  if (status === null) return installing(retrying ? "retrying" : "starting");
+  if (status === null) return working(retrying ? "retrying" : "starting");
   if (!installed) {
-    return retrying && noAgentScreenDownloadPercent(status.progress) === 0
-      ? installing("retrying")
-      : { kind: "installing", phase: "downloading", progress: status.progress };
+    return retrying && firstRunAgentDownloadPercent(status.progress) === 0
+      ? working("retrying")
+      : { kind: "working", phase: "downloading", progress: status.progress };
   }
-  if (retrying) return installing("retrying");
-  return installing(status.slow ? "slow" : "starting");
+  if (retrying) return working("retrying");
+  return working(status.slow ? "slow" : "starting");
 }
 
 /**
- * The screen closes by itself once an agent works: one of the user's own at
- * any time, OpenCode while its install is on the screen. After "Set up another
- * way" a finished install leaves the choice to the user.
+ * The screen closes by itself once one of the user's own agents works. OpenCode
+ * working leaves the choice to the user, who came back here from its setup.
  */
 export function noAgentScreenClosesForAgent(
   providers: ReadonlyArray<ServerProvider> | null | undefined,
-  installOnScreen: boolean,
 ): boolean {
-  return (
-    providers?.some(
-      (provider) =>
-        provider.enabled &&
-        getOnboardingProviderState(provider) === "ready" &&
-        (installOnScreen || provider.instanceId !== FIRST_RUN_AGENT_INSTANCE_ID),
-    ) ?? false
+  return usersOwnAgents(providers).some(
+    (provider) => getOnboardingProviderState(provider) === "ready",
   );
 }
 
 /**
- * OpenCode works, for example after "Set up another way" let its install finish:
+ * OpenCode works, for example after "Connect another agent" and a later recovery:
  * the install card offers it as ready to use.
  */
 export function noAgentScreenFreeAgentReady(

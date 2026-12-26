@@ -1,5 +1,6 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { useNavigate } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";
 import { msg, useMessages } from "gt-react";
 import { useEffect, useRef, useState } from "react";
@@ -13,10 +14,10 @@ import { environmentThreadShells } from "../state/threads";
 import { useAtomCommand } from "../state/use-atom-command";
 import { getOnboardingProviderState } from "../onboarding/providerReadiness.logic";
 import { shouldCreateAgentSetupOffer, updateAgentSetupOfferRecord } from "./agentSetupOffer.logic";
-import { previewFirstRunAgentStatus, useFirstRunAgentPreview } from "./firstRunAgentPreview";
 import { updateNoAgentScreenRecord } from "./noAgentScreenRecord";
 import {
   countReadyOnboardingProviders,
+  FIRST_RUN_AGENT_FAILURES,
   FIRST_RUN_SETUP_FAILED,
   FIRST_RUN_START_TIMED_OUT,
   FIRST_RUN_AGENT_CHECK_WAIT_MS,
@@ -62,7 +63,7 @@ const firstRunAgentAtom = Atom.family((_environmentId: EnvironmentId) =>
     readonly startup: FirstRunAgentStartup | null;
     /** Set once the automatic retry ran, with the failed install it replaced, if any. */
     readonly autoRetry: { readonly failedInstallId: string | null } | null;
-    /** The person's own retry, shared so the chat shows one that began on the no-agent screen. */
+    /** The person's own retry, shared so the chat shows one that began on the no-agent screen's install card. */
     readonly retryRunning: boolean;
     readonly retriedInstallId: string | null | undefined;
     /** When this window finished first-run onboarding, if it did. */
@@ -70,8 +71,8 @@ const firstRunAgentAtom = Atom.family((_environmentId: EnvironmentId) =>
     readonly firstScreenIdleReported: boolean;
     /** Set when the user picked the install on the no-agent screen, for its events. */
     readonly source: FirstRunAgentSource | null;
-    /** The no-agent screen: its cards, the install it shows, or closed for this session. */
-    readonly screen: "offer" | "install" | "closed" | null;
+    /** The no-agent screen: open, or closed for this session. */
+    readonly screen: "offer" | "closed" | null;
     readonly screenShownReported: boolean;
     readonly installClicks: number;
     readonly sawFailure: boolean;
@@ -577,7 +578,45 @@ export function useFirstRunAgentStatus(
     startError: setup.startError,
     install,
   });
-  const preview = useFirstRunAgentPreview();
-  if (preview !== null) return previewFirstRunAgentStatus(preview);
   return { status, installed: installSucceeded, retrying, retry };
+}
+
+/** The two ways on from a failed setup, for the chat's line and the composer's own buttons. */
+export function useFirstRunAgentActions(
+  environmentId: EnvironmentId,
+  { status, retry }: Pick<ReturnType<typeof useFirstRunAgentStatus>, "status" | "retry">,
+) {
+  const navigate = useNavigate();
+  const recordClientEvent = useRecordClientEvent();
+  const [{ source }, setSetup] = useFirstRunAgentSetup(environmentId);
+  const failure = status?.kind === "failed" ? FIRST_RUN_AGENT_FAILURES[status.reason] : null;
+  return {
+    tryAgain: () => {
+      if (source === "no_agent_screen" && failure !== null) {
+        recordClientEvent(environmentId, {
+          event: "onboarding.no_agent_screen",
+          action: "try_again_clicked",
+          reason: failure,
+        });
+      }
+      retry();
+    },
+    connectAnother: () => {
+      if (source === "no_agent_screen") {
+        recordClientEvent(environmentId, {
+          event: "onboarding.no_agent_screen",
+          action: "setup_another_way_clicked",
+          during: failure ?? "installing",
+        });
+        // Back to the three choices the user came from.
+        setSetup((current) => ({ ...current, screen: "offer", sawFailure: failure !== null }));
+        return;
+      }
+      recordClientEvent(environmentId, {
+        event: "onboarding.first_run_agent",
+        outcome: "connect_other",
+      });
+      void navigate({ to: "/welcome" });
+    },
+  };
 }

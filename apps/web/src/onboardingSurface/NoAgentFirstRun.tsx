@@ -19,9 +19,6 @@ import {
   useStartFirstRunAgent,
 } from "./FirstRunAgent";
 import { NoAgentScreen } from "./NoAgentScreen";
-import { TelemetryNotice } from "./TelemetryNotice";
-import { useFirstRunAgentDesign } from "./FirstRunAgentSetupState";
-import { useFirstRunAgentPreview } from "./firstRunAgentPreview";
 import {
   readNoAgentScreenRecord,
   updateNoAgentScreenRecord,
@@ -33,8 +30,6 @@ import {
   noAgentScreenFreeAgentReady,
   noAgentScreenPlace,
   noAgentScreenShownDetails,
-  resolveNoAgentScreenInstallView,
-  type NoAgentScreenView,
 } from "./upComputerOnboarding.logic";
 
 /**
@@ -53,23 +48,12 @@ export function FirstRunAgentSetup({
 }) {
   const [setup, setSetup] = useFirstRunAgentSetup(environmentId);
   const providers = useAtomValue(serverEnvironment.providersValueAtom(environmentId));
-  const screenOpen =
-    (setup.screen === "offer" || setup.screen === "install") &&
-    !noAgentScreenClosesForAgent(providers, setup.screen === "install");
+  const screenOpen = setup.screen === "offer" && !noAgentScreenClosesForAgent(providers);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps the screen closed for the session once an agent worked
   useEffect(() => {
-    if (screenOpen || (setup.screen !== "offer" && setup.screen !== "install")) return;
+    if (screenOpen || setup.screen !== "offer") return;
     setSetup((current) => ({ ...current, screen: "closed" }));
   }, [screenOpen, setSetup, setup.screen]);
-
-  const preview = useFirstRunAgentPreview();
-  if (preview !== null) {
-    return preview.place === "screen" ? (
-      <NoAgentFirstRunScreen environmentId={environmentId} />
-    ) : (
-      children
-    );
-  }
 
   const waiting = setup.start === null || setup.start === "wait";
   return (
@@ -92,17 +76,8 @@ function NoAgentFirstRunScreen({ environmentId }: { readonly environmentId: Envi
   const [setup, setSetup] = useFirstRunAgentSetup(environmentId);
   const providers = useAtomValue(serverEnvironment.providersValueAtom(environmentId));
   const startInstall = useStartFirstRunAgent(environmentId);
-  const { status, installed, retrying, retry } = useFirstRunAgentStatus(
-    environmentId,
-    setup.start === "install",
-  );
+  const { status, retry } = useFirstRunAgentStatus(environmentId, setup.start === "install");
   const place = useNoAgentScreenPlace(environmentId);
-  const design = useFirstRunAgentDesign();
-  const preview = useFirstRunAgentPreview();
-  const view: NoAgentScreenView =
-    setup.screen === "install" || preview !== null
-      ? resolveNoAgentScreenInstallView({ status, installed, retrying })
-      : { kind: "offer" };
   const record = (action: ScreenAction) =>
     recordClientEvent(environmentId, { event: "onboarding.no_agent_screen", ...action });
   const choose = (path: NoAgentScreenPath) =>
@@ -126,20 +101,11 @@ function NoAgentFirstRunScreen({ environmentId }: { readonly environmentId: Envi
   }, [setup.screenShownReported]);
 
   const freeAgentReady = noAgentScreenFreeAgentReady(providers);
-  const failed = view.kind === "failed";
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- remembers a shown failure for the events of later clicks
-  useEffect(() => {
-    if (failed)
-      setSetup((current) => (current.sawFailure ? current : { ...current, sawFailure: true }));
-  }, [failed, setSetup]);
 
   return (
     <NoAgentScreen
-      view={view}
       place={place}
       freeAgentReady={freeAgentReady}
-      quiet={design === "page"}
-      notice={<TelemetryNotice environmentId={environmentId} className="px-6 pb-4 text-center" />}
       onInstall={() => {
         const attempt = setup.installClicks + 1;
         record({ action: "install_clicked", attempt });
@@ -155,24 +121,12 @@ function NoAgentFirstRunScreen({ environmentId }: { readonly environmentId: Envi
           start: "install",
           source: "no_agent_screen",
           // The chat opens at once and shows the setup itself.
-          screen: design === "line" ? "closed" : "install",
+          screen: "closed",
           installClicks: attempt,
         }));
-        // Back from "Set up another way": the install went on, and a failed one runs again.
+        // Back from "Connect another agent": the failed setup runs again.
         if (!running) void startInstall("no_agent_screen");
         else if (status?.kind === "failed") retry();
-      }}
-      onTryAgain={() => {
-        if (view.kind === "failed") record({ action: "try_again_clicked", reason: view.reason });
-        retry();
-      }}
-      onSetUpAnotherWay={() => {
-        record({
-          action: "setup_another_way_clicked",
-          during: view.kind === "failed" ? view.reason : "installing",
-        });
-        // The install goes on, and the install card says when OpenCode is ready.
-        setSetup((current) => ({ ...current, screen: "offer" }));
       }}
       onSetUpMyself={() => {
         record({

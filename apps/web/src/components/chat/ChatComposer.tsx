@@ -345,7 +345,10 @@ import {
   composerProviderSetupInstanceId,
   isFirstRunAgentChecking,
 } from "../../onboardingSurface/upComputerOnboarding.logic";
-import { useFirstRunAgentStatus } from "../../onboardingSurface/FirstRunAgent";
+import {
+  useFirstRunAgentActions,
+  useFirstRunAgentStatus,
+} from "../../onboardingSurface/FirstRunAgent";
 import { ComposerControl } from "./ComposerControl";
 import { isProductFeatureShown } from "../../product/productFlags";
 import {
@@ -1374,6 +1377,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         ? providerCatalogKnown
         : multipleModelSelections === null && isFirstRunAgentChecking(selectedProviderEntry)),
   );
+  const firstRunAgentActions = useFirstRunAgentActions(environmentId, firstRunAgent);
   const firstRunAgentStatus = firstRunAgent.status;
   const firstRunAgentShownOutside =
     props.firstRunAgentShownOutside === true && firstRunAgentStatus !== null;
@@ -3646,7 +3650,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       <>
         <ComposerControl
           type="button"
-          onClick={firstRunAgent.retry}
+          onClick={firstRunAgentActions.tryAgain}
           disabled={firstRunAgent.retrying}
           data-chat-first-run-agent="failed"
           data-track="onboarding.first_run_agent.retry"
@@ -3657,13 +3661,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         </ComposerControl>
         <ComposerControl
           type="button"
-          onClick={() => {
-            recordClientEvent(environmentId, {
-              event: "onboarding.first_run_agent",
-              outcome: "connect_other",
-            });
-            void navigate({ to: "/welcome" });
-          }}
+          onClick={firstRunAgentActions.connectAnother}
           data-track="onboarding.first_run_agent.connect_other"
           className="shrink-0"
         >

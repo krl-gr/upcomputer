@@ -1,7 +1,6 @@
 import { ProviderSignInTimelineRow } from "./ProviderSignInTimelineRow";
 import type { ProviderMentionSkill } from "@t3tools/client-runtime/providerSkills";
 import { readAloudController } from "../../speech/readAloud";
-import { FirstRunTelemetryNotice } from "../../onboardingSurface/TelemetryNotice";
 import { setReadAloudRevealer } from "../../speech/readAloudHighlight";
 import { readAloudSourceAt } from "../../speech/readAloudHighlight";
 import { toastReadAloudError } from "./ReadAloudButton";
@@ -1957,7 +1956,6 @@ const ConversationTimeline = memo(function ConversationTimeline({
                   <T>Send a message to start the conversation.</T>
                 </EmptyDescription>
               </EmptyHeader>
-              <FirstRunTelemetryNotice environmentId={activeThreadEnvironmentId} />
             </ProductEmptyChat>
           )}
         </div>

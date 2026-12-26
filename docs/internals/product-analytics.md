@@ -194,7 +194,7 @@ with what it imported. From 0.0.44 the optional phone sign-in step before it sen
 `flow: "first_run"` is no screen at all: the desktop app opens a new user's
 workspace directly and installs OpenCode, sending `onboarding.first_run_agent` with
 `outcome` `started`, then `ready` (followed by `onboarding.completed`) or `failed`, and
-`retried` or `connect_other` from the composer's buttons. `failed` carries a `reason`
+`retried` or `connect_other` from the chat's setup buttons. `failed` carries a `reason`
 (older builds send none, and `failed` only for install failures), always from this closed
 list and never text from the computer. The install failed:
 
@@ -227,6 +227,8 @@ Or the installed OpenCode's start failed, with OpenCode's own status category:
 `provider.install.finished` carries the same `install_*` value as `reason` when OpenCode's
 download failed. `onboarding.no_agent_screen` reports what the person read instead, in
 groups: `download`, `install`, `locked`, `blocked`, `settings`, `data`, `stopped`, `timeout`, `models`.
+After an install that screen started, the chat's two buttons send its `try_again_clicked` (with
+`retried`) and `setup_another_way_clicked` (instead of `connect_other`, since it leads back there).
 `started` is sent once per install operation and an install `failed` once per operation, so
 a Retry that downloads again sends both again; a start `failed` is sent once per attempt,
 and a Retry after a good install is a new attempt. After the first `failed` that another try can

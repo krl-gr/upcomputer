@@ -2150,7 +2150,11 @@ export const ClientTelemetryEvent = Schema.Union([
     source: Schema.optionalKey(Schema.Literal("no_agent_screen")),
   }),
   Schema.Struct({
-    /** The first-launch screen for a user with no coding agent installed, and each click on it. */
+    /**
+     * The first-launch screen for a user with no coding agent installed, and each click on it.
+     * `try_again_clicked` and `setup_another_way_clicked` come from the chat, which shows the
+     * install the screen started.
+     */
     event: Schema.Literal("onboarding.no_agent_screen"),
     action: Schema.Literals([
       "shown",

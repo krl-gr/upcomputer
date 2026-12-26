@@ -9,12 +9,9 @@ export const FIRST_RUN_AGENT_COPY = {
   working: {
     downloading: msg("Setting up your agent"),
     starting: msg("Starting your agent"),
-    slow: msg("Still starting your agent"),
+    slow: msg("Still starting your agent. The first time can take a minute or two."),
     retrying: msg("Trying again"),
   },
-  /** `slow` in one line, and the line under its title where it has one. */
-  slow: msg("Still starting your agent. The first time can take a minute or two."),
-  slowLine: msg("The first time can take a minute or two."),
   ready: msg("Your agent is ready"),
   failed: {
     timeout: {

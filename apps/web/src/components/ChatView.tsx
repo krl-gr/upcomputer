@@ -421,13 +421,8 @@ import { CONVERSATION_UNDER_HIDDEN_HEADER_CLASS } from "./chat/chatHeaderLayout"
 import { isFailedHistoryLoad } from "./chat/MessagesTimeline.logic";
 import { ThreadTimeline } from "./chat/ThreadTimeline";
 import { answeringAgentSetupOffer, useAgentSetupOffer } from "../onboardingSurface/AgentSetupOffer";
-import {
-  FirstRunAgentLineSlot,
-  FirstRunAgentPageSlot,
-  useFirstRunAgentDesign,
-} from "../onboardingSurface/FirstRunAgentSetupState";
+import { FirstRunAgentLineSlot } from "../onboardingSurface/FirstRunAgentLine";
 import { StarterPrompts } from "../onboardingSurface/StarterPrompts";
-import { FirstRunTelemetryNotice } from "../onboardingSurface/TelemetryNotice";
 import { NativeChildWorkDialog } from "./chat/NativeChildWorkDialog";
 import { ProviderSubagentBar } from "./chat/ProviderSubagentBar";
 import { getTriggerDisplayModelName } from "./chat/providerIconUtils";
@@ -2071,7 +2066,6 @@ export default function ChatView(props: ChatViewProps) {
     backgroundSubmissionPending,
     hasWorktreeSetupCard: worktreeSetup !== null,
   });
-  const firstRunAgentDesign = useFirstRunAgentDesign();
   const {
     transitionGroupRef: draftHeroTransitionGroupRef,
     composerAnchorRef: draftHeroComposerAnchorRef,
@@ -4662,7 +4656,7 @@ export default function ChatView(props: ChatViewProps) {
                     <div className="absolute inset-x-0 bottom-full">
                       <div
                         // The dictation level pill floats in the same spot, so the headline steps up for it.
-                        className="pb-4 group-has-data-[first-run-agent-page]/composer-stack:invisible group-has-data-[composer-shoulder-tab]/composer-stack:pb-0 group-has-data-[chat-composer-dictation-pill]/composer-stack:pb-14"
+                        className="pb-4 group-has-data-[composer-shoulder-tab]/composer-stack:pb-0 group-has-data-[chat-composer-dictation-pill]/composer-stack:pb-14"
                         style={
                           forceExpandedMobileComposer
                             ? { viewTransitionName: MOBILE_DRAFT_HEADLINE_VIEW_TRANSITION_NAME }
@@ -4690,14 +4684,7 @@ export default function ChatView(props: ChatViewProps) {
                       threadRef={activeThreadRef}
                       onOpenThread={onOpenRelatedThreadStable}
                     />
-                    {isDraftHeroState && composerBannerItems.length === 0 ? (
-                      <FirstRunAgentPageSlot
-                        environmentId={environmentId}
-                        provider={activeProviderStatus}
-                        catalogKnown={serverConfig !== null}
-                      />
-                    ) : null}
-                    <div className="relative group-has-data-[first-run-agent-page]/composer-stack:invisible">
+                    <div className="relative">
                       <ComposerSurface.Shell
                         contextRow={showComposerContextStrip}
                         className={composerLookClass("shell")}
@@ -4832,9 +4819,7 @@ export default function ChatView(props: ChatViewProps) {
                                 providerStatuses={providerStatuses as ServerProvider[]}
                                 providerCatalogKnown={serverConfig !== null}
                                 firstRunAgentShownOutside={
-                                  isDraftHeroState &&
-                                  composerBannerItems.length === 0 &&
-                                  firstRunAgentDesign !== "today"
+                                  isDraftHeroState && composerBannerItems.length === 0
                                 }
                                 activeProjectDefaultModelSelection={
                                   activeProjectDefaultModelSelection
@@ -5043,8 +5028,9 @@ export default function ChatView(props: ChatViewProps) {
                       {/* UpComputer: the first agent's setup, then examples for a person who has not sent a message yet. */}
                       {isDraftHeroState && composerBannerItems.length === 0 ? (
                         <FirstRunAgentLineSlot
+                          key={environmentId}
                           environmentId={environmentId}
-                          provider={activeProviderStatus}
+                          providerEntry={selectedProviderEntry}
                           catalogKnown={serverConfig !== null}
                         >
                           {activeProjectIsScratch && canOperateThread ? (
@@ -5067,12 +5053,6 @@ export default function ChatView(props: ChatViewProps) {
                   </div>
                 </div>
               </div>
-              {isDraftHeroState && !embedded ? (
-                <FirstRunTelemetryNotice
-                  environmentId={environmentId}
-                  className="pointer-events-auto mt-auto px-6 pb-4 text-center"
-                />
-              ) : null}
             </div>
 
             {canOperatePreview && activeThreadRef && activeEnvironmentServerBrowser ? (

@@ -29,8 +29,8 @@ import {
   resolveFirstRunAgentStart,
   resolveFirstRunAgentStartupFailure,
   resolveFirstRunAgentStatus,
+  resolveFirstRunAgentView,
   firstRunAgentRetrying,
-  resolveNoAgentScreenInstallView,
 } from "./upComputerOnboarding.logic";
 import { asksAgainForAgent } from "./noAgentScreenRecord";
 
@@ -511,37 +511,35 @@ describe("first-run agent start latch", () => {
   });
 });
 
-describe("no-agent screen", () => {
-  const view = (input: Partial<Parameters<typeof resolveNoAgentScreenInstallView>[0]>) =>
-    resolveNoAgentScreenInstallView({ status: null, installed: false, retrying: false, ...input });
+describe("first agent's setup line", () => {
+  const view = (input: Partial<Parameters<typeof resolveFirstRunAgentView>[0]>) =>
+    resolveFirstRunAgentView({ status: null, installed: false, retrying: false, ...input });
   const preparing = (progress: number | null, slow = false) =>
     ({ kind: "preparing", progress, slow }) as const;
   const failed = (reason: FirstRunAgentFailureReason) =>
     ({ kind: "failed", message: "", reason }) as const;
-  const installing = (phase: string, progress: number | null = null) => ({
-    kind: "installing",
+  const working = (phase: string, progress: number | null = null) => ({
+    kind: "working",
     phase,
     progress,
   });
 
   it("shows the download, then the start, then still starting", () => {
-    expect(view({ status: preparing(null) })).toEqual(installing("downloading"));
-    expect(view({ status: preparing(0.42) })).toEqual(installing("downloading", 0.42));
-    expect(view({ status: preparing(null), installed: true })).toEqual(installing("starting"));
-    expect(view({ status: preparing(null, true), installed: true })).toEqual(installing("slow"));
+    expect(view({ status: preparing(null) })).toEqual(working("downloading"));
+    expect(view({ status: preparing(0.42) })).toEqual(working("downloading", 0.42));
+    expect(view({ status: preparing(null), installed: true })).toEqual(working("starting"));
+    expect(view({ status: preparing(null, true), installed: true })).toEqual(working("slow"));
   });
 
   it("shows trying again from Try again until progress reports", () => {
-    expect(view({ status: failed("install"), retrying: true })).toEqual(installing("retrying"));
-    expect(view({ status: preparing(null), retrying: true })).toEqual(installing("retrying"));
-    expect(view({ status: preparing(0), retrying: true })).toEqual(installing("retrying"));
+    expect(view({ status: failed("install"), retrying: true })).toEqual(working("retrying"));
+    expect(view({ status: preparing(null), retrying: true })).toEqual(working("retrying"));
+    expect(view({ status: preparing(0), retrying: true })).toEqual(working("retrying"));
     // The first bytes would still read "Downloading… 0%".
-    expect(view({ status: preparing(0.004), retrying: true })).toEqual(installing("retrying"));
-    expect(view({ status: preparing(0.1), retrying: true })).toEqual(
-      installing("downloading", 0.1),
-    );
+    expect(view({ status: preparing(0.004), retrying: true })).toEqual(working("retrying"));
+    expect(view({ status: preparing(0.1), retrying: true })).toEqual(working("downloading", 0.1));
     expect(view({ status: preparing(null), installed: true, retrying: true })).toEqual(
-      installing("retrying"),
+      working("retrying"),
     );
   });
 
@@ -595,6 +593,7 @@ describe("no-agent screen", () => {
       ["migration", "timeout"],
       ["exited", "stopped"],
       ["unknown", "stopped"],
+      ["auth", "auth"],
     ];
     for (const [reason, shown] of reasons) {
       expect(view({ status: failed(reason), installed: !reason.startsWith("install") })).toEqual({
@@ -603,16 +602,13 @@ describe("no-agent screen", () => {
       });
     }
   });
+});
 
-  it("closes for the user's own agent at any time, and for OpenCode only while its install shows", () => {
-    const openCodeReady = [provider("codex", missing), provider("opencode")];
-    expect(noAgentScreenClosesForAgent(openCodeReady, true)).toBe(true);
-    expect(noAgentScreenClosesForAgent(openCodeReady, false)).toBe(false);
-    expect(noAgentScreenClosesForAgent([provider("claudeAgent")], false)).toBe(true);
-    expect(noAgentScreenClosesForAgent([provider("claudeAgent", { enabled: false })], true)).toBe(
-      false,
-    );
-    expect(noAgentScreenClosesForAgent([provider("opencode", { statusPending: true })], true)).toBe(
+describe("no-agent screen", () => {
+  it("closes for the user's own agent, and leaves OpenCode working to the user", () => {
+    expect(noAgentScreenClosesForAgent([provider("claudeAgent")])).toBe(true);
+    expect(noAgentScreenClosesForAgent([provider("claudeAgent", { enabled: false })])).toBe(false);
+    expect(noAgentScreenClosesForAgent([provider("codex", missing), provider("opencode")])).toBe(
       false,
     );
   });
