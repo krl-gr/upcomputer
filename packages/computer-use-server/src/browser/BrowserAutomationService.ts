@@ -12,10 +12,10 @@ import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import type { Browser, BrowserContext, Page } from "playwright-core";
-import { chromium } from "playwright-core";
 
 import { ServerConfig } from "../../../../apps/server/src/config.ts";
 import { resolveBrowserProfilePaths } from "./BrowserProfiles.ts";
+import { loadPlaywright } from "./playwright.ts";
 
 const PRODUCT_BASE_NAME = "UpComputer";
 
@@ -472,7 +472,7 @@ async function connectOverCdp(port: number): Promise<{
   readonly browser: Browser;
   readonly context: BrowserContext;
 }> {
-  const browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`);
+  const browser = await loadPlaywright().chromium.connectOverCDP(`http://127.0.0.1:${port}`);
   const context = browser.contexts()[0];
   if (!context) {
     await browser.close().catch(() => undefined);

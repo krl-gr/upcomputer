@@ -96,7 +96,7 @@ Up.computer learns which machines stay online. A machine that is online less tha
 
 ## Desktop-managed SSH
 
-In the desktop app, open **Settings → Environments → Add environment → SSH** and enter a host or SSH alias (e.g. `user@example.com`). Up.computer downloads its runtime to `~/.upcomputer/runtime` on the Linux or Apple Silicon macOS host, starts or reuses a server, and manages port forwarding automatically.
+In the desktop app, open **Settings → Environments → Add environment → SSH** and enter a host or SSH alias (e.g. `user@example.com`). The Nightly app downloads its runtime to `~/.upcomputer/runtime` on a Linux host, starts or reuses a server, and manages port forwarding automatically. With the Stable app, or a macOS host, first install the same Up.computer version on the host, with its [`up` command](./install.md#the-up-command).
 
 - Provider CLIs must be on a non-interactive login shell's `PATH` (check with `ssh user@example.com 'sh -lc "command -v claude codex"'`).
 - For 2FA/Duo hosts on macOS/Linux, enable SSH `ControlMaster` in `~/.ssh/config` and open a terminal SSH session first.

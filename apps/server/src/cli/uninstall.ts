@@ -129,7 +129,7 @@ export const findRecordedLaunchers = Effect.fn("cli.uninstall.find_recorded_laun
 });
 
 /**
- * The `t3` launchers in the install bin dir and on PATH that point into this home's
+ * The `up` launchers in the install bin dir and on PATH that point into this home's
  * runtime/versions. Installs from before launchers were recorded left them unrecorded.
  */
 const findUnrecordedLaunchers = Effect.fn("cli.uninstall.find_unrecorded_launchers")(function* (
@@ -147,7 +147,7 @@ const findUnrecordedLaunchers = Effect.fn("cli.uninstall.find_unrecorded_launche
       .split(platform === "win32" ? ";" : ":")
       .filter((directory) => path.isAbsolute(directory)),
   ]
-    .map((directory) => path.join(directory, platform === "win32" ? "t3.cmd" : "t3"))
+    .map((directory) => path.join(directory, platform === "win32" ? "t3.cmd" : "up"))
     // A version's own entry on PATH goes with the runtime directory.
     .filter((candidate) => !launcherOwnsVersionsDir(path, versionsDir, candidate));
   const owned: Array<string> = [];

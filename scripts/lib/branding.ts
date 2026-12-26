@@ -270,7 +270,7 @@ export function exceptionCoversAnyOf(
 /**
  * Upstream's names, domains, repository and ids. check-branding looks for them
  * in every tracked text file, not only the copy pass's folders. `$HOME/.t3` in
- * shell code is the runtime folder on a remote host, so only the `~/.t3` that
+ * shell code is the device tools folder on a remote host, so only the `~/.t3` that
  * docs and copy show users counts (and `~/.codex-t3` style shadow homes).
  */
 export const T3_MARKER =
@@ -651,7 +651,24 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
   },
   {
     path: "packages/shared/src/cliRelease.ts",
-    requires: ["CLI_RELEASE_REPOSITORY = UPCOMPUTER_UPDATE_REPOSITORY"],
+    requires: [
+      "CLI_RELEASE_REPOSITORY = UPCOMPUTER_UPDATE_REPOSITORY",
+      '=== "stable" ? "core-v" : "v"',
+    ],
+  },
+  {
+    path: "scripts/install.sh",
+    requires: [
+      'repo="krl-gr/upcomputer"',
+      "${UPCOMPUTER_HOME:-${T3CODE_HOME:-$HOME/.upcomputer}}",
+      'tag="core-v${version}"',
+    ],
+    forbids: ["t3.codes", "pingdotgg"],
+  },
+  {
+    path: "packages/ssh/src/tunnel.ts",
+    requires: ["$HOME/.upcomputer/", "cliReleaseTag("],
+    forbids: ["$HOME/.t3"],
   },
   { path: "packages/shared/src/git.ts", requires: ['WORKTREE_BRANCH_PREFIX = "upcomputer"'] },
   {
@@ -849,7 +866,11 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
   // Release and Connect workflows.
   {
     path: ".github/workflows/release.yml",
-    requires: ['echo "tag=core-v$version"', "--filter=@t3tools/scripts..."],
+    requires: [
+      'echo "tag=core-v$version"',
+      "--filter=@t3tools/scripts...",
+      "node scripts/build-cli-archive.ts",
+    ],
     forbids: ["blacksmith-", "app.t3.codes"],
   },
   {
