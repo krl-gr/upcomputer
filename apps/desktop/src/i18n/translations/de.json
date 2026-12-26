@@ -146,12 +146,13 @@
   "b3b32bfa7854fcce": "WSL ist nicht verfügbar",
   "828925a7162b3b02": ["Up.computer konnte nicht in WSL starten (", ["reason"], ") und läuft deshalb bei diesem Start unter Windows. Beim nächsten App-Start wird WSL erneut versucht."],
   "9eb32f42d444bf4e": ["Up.computer konnte nicht in WSL starten (", ["reason"], ") und läuft deshalb vorerst unter Windows. Behebe das Problem mit WSL und schalte es dann unter Einstellungen > Freigabe & Zugriff wieder ein."],
-  "20beba5888ab1f1e": "Ein anderer Up.computer-Server, etwa der Hintergrunddienst, verwendet dieses Datenverzeichnis, oder ein älterer Hintergrunddienst ist dafür eingerichtet. Stoppe diesen Server oder versuche `up update`. Wenn der ältere Launcher sich nicht aktualisieren kann, führe `up service uninstall` aus und installiere ihn optional mit `up service install` aus einer aktuellen CLI neu. Übergib jedem Befehl `--base-dir` mit dem Up.computer-Home des Dienstes. Öffne Up.computer dann erneut. Du kannst auch ein separates UPCOMPUTER_HOME setzen und mit dem laufenden Server koppeln.",
   "ea8f25763a2870bb": [
     "Ein anderer Up.computer-Server, etwa der Hintergrunddienst, verwendet dieses Datenverzeichnis, oder ein älterer Hintergrunddienst ist dafür eingerichtet. Stoppe diesen Server oder versuche `up update`. Wenn der ältere Launcher sich nicht aktualisieren kann, führe `up service uninstall` aus und installiere ihn optional mit `up service install` aus einer aktuellen CLI neu. Übergib jedem Befehl `",
     ["flag"],
     "`. Öffne Up.computer dann erneut. Du kannst auch ein separates UPCOMPUTER_HOME setzen und mit dem laufenden Server koppeln."
   ],
+  "10da47300fd8637c": "Ein anderer Up.computer-Server in WSL verwendet das Up.computer-Home dieser Distribution, oder ein Hintergrunddienst ist dafür eingerichtet. Stoppe diesen Server. Bei einem Hintergrunddienst führe `systemctl --user disable --now t3code.service` in der Distribution aus. Öffne Up.computer dann erneut.",
+  "bad09273c0be8abc": ["Ein anderer Up.computer-Server in WSL verwendet ", ["home"], ", oder ein Hintergrunddienst ist dafür eingerichtet. Stoppe diesen Server. Bei einem Hintergrunddienst führe `systemctl --user disable --now t3code.service` in der Distribution aus. Öffne Up.computer dann erneut."],
   "c8dd0b5acdd26f6d": [
     "Der Up.computer-Hintergrunddienst verwendet dieses Up.computer-Home (PID ",
     ["pid"],

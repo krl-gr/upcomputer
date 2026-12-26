@@ -170,6 +170,7 @@ function TaskRunRow(props: {
       message: gt`${{ worker }} stops working on this task now.`,
       confirmText: gt({ context: "button that stops a worker run" })`Stop`,
       destructive: true,
+      icon: "stop",
       onConfirm: () =>
         void readTasksClient(props.environmentId)
           .agents.stopRun({ id: run.id })

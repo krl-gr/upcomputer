@@ -223,19 +223,25 @@ export const awaitHomeAvailable = Effect.fn("DesktopHomeOwner.awaitHomeAvailable
   return true;
 });
 
+/** For a home whose owner is unknown. `baseDir` is the T3 home itself (not its `userdata`). */
+export const unknownHomeOwnerMessage = (baseDir: string): string =>
+  m(
+    msg`Another Up.computer server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try \`up update\`. If the older launcher cannot update, run \`up service uninstall\` and optionally reinstall with \`up service install\` from a current CLI. Pass \`${{ flag: `--base-dir "${baseDir}"` }}\` to each command. Then reopen Up.computer. You can also set a separate UPCOMPUTER_HOME and pair with the running server.`,
+  );
+
 /**
- * For a home whose owner is unknown. `baseDir` is the T3 home itself (not its `userdata`), or null
- * when the backend's home is not known here, as for a WSL distro without an absolute T3CODE_HOME.
+ * For the home of a WSL distro, or null when it is not known here. Few distros have the `up`
+ * command, so this names systemd's. The server ignores a service that is stopped and disabled.
  */
-export const unknownHomeOwnerMessage = (baseDir: string | null): string =>
-  baseDir === null
+export const wslHomeOwnedMessage = (home: string | null): string =>
+  home === null
     ? m(
         msg(
-          "Another Up.computer server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `up update`. If the older launcher cannot update, run `up service uninstall` and optionally reinstall with `up service install` from a current CLI. Pass `--base-dir` with the service's Up.computer home to each command. Then reopen Up.computer. You can also set a separate UPCOMPUTER_HOME and pair with the running server.",
+          "Another Up.computer server in WSL is using this distro's Up.computer home, or a background service is set up for it. Stop that server. For a background service, run `systemctl --user disable --now t3code.service` in the distro. Then reopen Up.computer.",
         ),
       )
     : m(
-        msg`Another Up.computer server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try \`up update\`. If the older launcher cannot update, run \`up service uninstall\` and optionally reinstall with \`up service install\` from a current CLI. Pass \`${{ flag: `--base-dir "${baseDir}"` }}\` to each command. Then reopen Up.computer. You can also set a separate UPCOMPUTER_HOME and pair with the running server.`,
+        msg`Another Up.computer server in WSL is using ${{ home }}, or a background service is set up for it. Stop that server. For a background service, run \`systemctl --user disable --now t3code.service\` in the distro. Then reopen Up.computer.`,
       );
 
 /** `baseDir` is the T3 home itself, not its `userdata` state directory. */

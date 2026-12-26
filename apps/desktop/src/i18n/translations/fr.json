@@ -146,12 +146,13 @@
   "b3b32bfa7854fcce": "WSL n’est pas disponible",
   "828925a7162b3b02": ["Impossible de démarrer Up.computer dans WSL (", ["reason"], ") : il s’exécute donc sous Windows pour ce lancement. Il réessaiera WSL au prochain démarrage de l’app."],
   "9eb32f42d444bf4e": ["Impossible de démarrer Up.computer dans WSL (", ["reason"], ") : il s’exécute donc sous Windows pour l’instant. Corrigez WSL, puis réactivez-le dans Paramètres > Partage et accès."],
-  "20beba5888ab1f1e": "Un autre serveur Up.computer, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `up update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `up service uninstall` puis, si besoin, réinstallez avec `up service install` depuis une CLI à jour. Passez `--base-dir` avec le home Up.computer du service à chaque commande. Rouvrez ensuite Up.computer. Vous pouvez aussi définir un UPCOMPUTER_HOME distinct et vous appairer avec le serveur en cours d’exécution.",
   "ea8f25763a2870bb": [
     "Un autre serveur Up.computer, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `up update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `up service uninstall` puis, si besoin, réinstallez avec `up service install` depuis une CLI à jour. Passez `",
     ["flag"],
     "` à chaque commande. Rouvrez ensuite Up.computer. Vous pouvez aussi définir un UPCOMPUTER_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
+  "10da47300fd8637c": "Un autre serveur Up.computer dans WSL utilise le home Up.computer de cette distribution, ou un service en arrière-plan est configuré pour lui. Arrêtez ce serveur. S’il s’agit d’un service en arrière-plan, exécutez `systemctl --user disable --now t3code.service` dans la distribution. Rouvrez ensuite Up.computer.",
+  "bad09273c0be8abc": ["Un autre serveur Up.computer dans WSL utilise ", ["home"], ", ou un service en arrière-plan est configuré pour lui. Arrêtez ce serveur. S’il s’agit d’un service en arrière-plan, exécutez `systemctl --user disable --now t3code.service` dans la distribution. Rouvrez ensuite Up.computer."],
   "c8dd0b5acdd26f6d": [
     "Le service en arrière-plan d’Up.computer utilise ce home Up.computer (PID ",
     ["pid"],

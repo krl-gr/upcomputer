@@ -3043,7 +3043,7 @@
   "e2b87d2ef6a9ce0d": [["count", "plural", { "other": ["未保存到 ", ["count"], " 个环境"] }]],
   "a01dd5f8cb988636": ["已保存到：", ["environments"]],
   "a279312cbf1d834e": "正在原始对话中等待",
-  "ba8d5d38bac36bdf": "已发送",
+  "1a49f7b1d3e7bff6": "已排队等待发送",
   "d9fb5f81e4193e31": "未发送",
   "f41c35d5ff8f3efe": "已关闭，未发送",
   "d71f604a01deec35": "错误",

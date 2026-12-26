@@ -152,7 +152,8 @@ describe("DesktopWslBackend", () => {
       yield* recordOwnershipFailure({});
       const refusal = yield* backend.lastPreflightError;
       assert.include(Option.getOrThrow(refusal), "Another Up.computer server");
-      assert.include(Option.getOrThrow(refusal), "`up update`");
+      assert.include(Option.getOrThrow(refusal), "systemctl --user disable --now t3code.service");
+      assert.notMatch(Option.getOrThrow(refusal), /`up /);
       assert.notMatch(Option.getOrThrow(refusal), /\bt3\b/);
       yield* backend.reconcile;
       assert.equal(startCount, 1);
