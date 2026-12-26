@@ -272,6 +272,8 @@ export interface FakeThread {
   readonly runs: ReadonlyArray<OrchestrationV2Run>;
   readonly items: ReadonlyArray<OrchestrationV2TurnItem>;
   readonly runtimeRequests?: OrchestrationV2ThreadProjection["runtimeRequests"];
+  /** Shell fields over the ones the thread's runs give, such as a status of running. */
+  readonly shell?: Partial<OrchestrationV2ThreadShell>;
 }
 
 /** A thread of `turns` user prompts, each answered in markdown with a list and inline code. */
@@ -348,6 +350,7 @@ function shellOf(thread: FakeThread): OrchestrationV2ThreadShell {
     lastVisitedAt: AT,
     deletedAt: null,
     ...(thread.woke ? { snoozedAt: AT, snoozedUntil: WOKE_AT } : {}),
+    ...thread.shell,
   };
 }
 
@@ -603,8 +606,13 @@ export const fakeDriver = {
   connect: (
     entry: ConnectionCatalogEntry,
   ): Effect.Effect<EnvironmentConnectionLease, ConnectionAttemptError, Scope.Scope> =>
-    // Like the real driver, a connection is not up until its session is ready.
-    Effect.suspend(() => (connectionDown ? Effect.fail(offline()) : session.ready)).pipe(
+    // Like the real driver, a connection is not up until its session is ready. Only this
+    // environment answers; any other saved computer is offline.
+    Effect.suspend(() =>
+      connectionDown || entry.target.environmentId !== ENVIRONMENT_ID
+        ? Effect.fail(offline())
+        : session.ready,
+    ).pipe(
       Effect.map(() => ({
         prepared: {
           environmentId: ENVIRONMENT_ID,
@@ -653,6 +661,8 @@ export function installFakeEnvironment(
     readonly scratchWorkspaceRoot?: string;
     /** Server capabilities on top of the defaults. */
     readonly capabilities?: Partial<ServerConfig["environment"]["capabilities"]>;
+    /** The environment's name, over the default. */
+    readonly label?: string;
     /** The server's usage data switch is off. */
     readonly usageDataOff?: boolean;
   },
@@ -668,6 +678,7 @@ export function installFakeEnvironment(
     ...config,
     environment: {
       ...config.environment,
+      ...(options?.label === undefined ? {} : { label: options.label }),
       capabilities: { ...config.environment.capabilities, ...options?.capabilities },
     },
     ...(options?.usageDataOff

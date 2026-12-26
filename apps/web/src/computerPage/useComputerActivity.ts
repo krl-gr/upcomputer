@@ -2,11 +2,12 @@ import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { AuthDiagnosticsReadScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import type {
-  HostPressure,
-  HostResourcesSnapshot,
-  ResourceTelemetryHistoryBucket,
-  ResourceTelemetrySnapshot,
+import {
+  CALM_HOST_PRESSURE,
+  type HostPressure,
+  type HostResourcesSnapshot,
+  type ResourceTelemetryHistoryBucket,
+  type ResourceTelemetrySnapshot,
 } from "@t3tools/contracts/resourceTelemetry";
 import type { ServerProvider } from "@t3tools/contracts/server";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -56,8 +57,10 @@ export interface ComputerActivity {
   readonly hostFailed: boolean;
   readonly telemetry: ResourceTelemetrySnapshot | null;
   readonly history: ReadonlyArray<ResourceTelemetryHistoryBucket>;
+  /** Null when the computer is away or too old to say. */
   readonly pressure: HostPressure | null;
   readonly rows: ReadonlyArray<WorkloadRow>;
+  readonly providers: ReadonlyArray<ServerProvider>;
   /**
    * False when this device may not read what runs there, or the computer cannot measure it: the
    * page then lists the chats at work without their usage.
@@ -107,7 +110,13 @@ export function useComputerActivity(computer: SidebarComputer): ComputerActivity
   );
   const telemetry = useResourceTelemetry(liveId).data;
   const history = useResourceTelemetryHistory(HISTORY, liveId).data;
-  const pressure = useAtomValue(environmentHostPressureAtom, (all) => all.get(environmentId));
+  // A calm computer leaves its pressure out, as does one too old to watch it.
+  const reportedPressure = useAtomValue(environmentHostPressureAtom, (all) =>
+    all.get(environmentId),
+  );
+  const watchesPressure =
+    computer.presentation.serverConfig?.environment.capabilities.hostPressure === true;
+  const pressure = reportedPressure ?? (watchesPressure ? CALM_HOST_PRESSURE : null);
   const providers = useAtomValue(serverEnvironment.providersValueAtom(environmentId)) ?? [];
   const threads = useQuietThreadShells().filter((thread) => thread.environmentId === environmentId);
   const projects = useProjects();
@@ -158,8 +167,9 @@ export function useComputerActivity(computer: SidebarComputer): ComputerActivity
     host: connected ? shown.host : null,
     telemetry: connected ? shown.telemetry : null,
     history: history?.buckets ?? [],
-    pressure: connected ? (pressure ?? null) : null,
+    pressure: connected ? pressure : null,
     rows,
+    providers,
     hostFailed,
     measured:
       canReadProcesses &&

@@ -496,7 +496,9 @@ export function OutdatedServerUpdateAction({
   targetVersion,
   switchedOn,
   label,
-}: {
+  variant = "outline",
+  size = "xs",
+}: Pick<UpdateButtonProps, "variant" | "size"> & {
   readonly environmentId: EnvironmentId;
   readonly serverLabel: string;
   readonly fromVersion: string | undefined;
@@ -542,7 +544,7 @@ export function OutdatedServerUpdateAction({
     return <CrossTrackNote />;
   }
   return (
-    <Button size="xs" variant="outline" onClick={() => void handleUpdate()}>
+    <Button size={size} variant={variant} onClick={() => void handleUpdate()}>
       {label ?? gt({ context: "verb, updates the server" })`Update`}
     </Button>
   );

@@ -194,3 +194,21 @@ html[data-theme-id="upcomputer"]
 [data-visible-animation] {
   animation-play-state: var(--visible-animation-state, paused);
 }
+
+/* The computer page's load scale (`computerPage/`), from room to spare to full. Its bars, disk
+ * gauge and CPU and memory scales mix these steps at runtime. */
+[data-computer-page] {
+  --s0: oklch(0.72 0.145 160);
+  --s1: oklch(0.77 0.15 138);
+  --s2: oklch(0.8 0.155 84);
+  --s3: oklch(0.7 0.18 47);
+  --s4: oklch(0.6 0.21 22);
+
+  @variant dark {
+    --s0: oklch(0.7 0.14 160);
+    --s1: oklch(0.76 0.15 138);
+    --s2: oklch(0.81 0.15 84);
+    --s3: oklch(0.71 0.17 47);
+    --s4: oklch(0.64 0.2 22);
+  }
+}

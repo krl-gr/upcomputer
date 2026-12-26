@@ -1,79 +1,66 @@
 import { useAtomValue } from "@effect/atom-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import { hostReportsMoveBlockers, threadCanMoveNow } from "@t3tools/client-runtime/state/peerLinks";
 import { resolveProviderInstanceDisplayName } from "@t3tools/client-runtime/state/provider-instance-display";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { AuthEnvironmentMaintainScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import {
-  hostPressureRanking,
-  type ResourceTelemetryProcess,
-} from "@t3tools/contracts/resourceTelemetry";
-import type { ServerProcessSignal } from "@t3tools/contracts/server";
+import type { ResourceTelemetryProcess } from "@t3tools/contracts/resourceTelemetry";
+import type { ServerProcessSignal, ServerProvider } from "@t3tools/contracts/server";
 import { formatDuration } from "@t3tools/shared/usageLimitsCopy";
 import { BotAvatar, useBots } from "@t3tools/tasks-web/bots";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import * as Option from "effect/Option";
 import { T, plural, part, useGT, useMessages } from "gt-react";
 import {
   AppWindowIcon,
-  ArrowUpRightIcon,
   BotIcon,
-  ChevronRightIcon,
+  EllipsisIcon,
   LayersIcon,
-  OctagonXIcon,
+  ListIcon,
   SquareTerminalIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { ProviderInstanceIcon } from "../components/chat/ProviderInstanceIcon";
-import { useForceStopThread } from "../components/chat/useForceStopThread";
 import { processIdentityKey } from "../components/settings/ResourceTelemetryDiagnostics.logic";
-import { Button, InlineButton } from "../components/ui/button";
-import { SharedTooltipTrigger } from "../components/ui/shared-tooltip";
+import { InlineButton } from "../components/ui/button";
 import { Skeleton } from "../components/ui/skeleton";
 import { toastManager } from "../components/ui/toast";
 import { formatBytes } from "../lib/formatBytes";
 import { cn } from "../lib/utils";
 import { ensureLocalApi } from "../localApi";
-import { useServerConfigs } from "../state/entities";
 import { serverEnvironment } from "../state/server";
 import { useEnvironmentScope } from "../state/session";
-import { canMoveThreadsAtom, openThreadHandoffDialog } from "../state/threadHandoff";
 import { useAtomCommand } from "../state/use-atom-command";
 import { textDirection } from "../textDirection";
 import { buildThreadRouteParams } from "../threadRoutes";
+import { ChatActions, useOpenChat } from "./ChatActions";
+import { ComputerCard } from "./ComputerCard";
+import { formatCpuShare } from "./computerFormat";
 import {
+  barStarts,
+  foldRows,
+  heaviestRow,
   keepOrder,
+  loadColor,
   machineUsage,
+  shareOf,
   sortProcesses,
   sortWorkloads,
-  usageOf,
+  usageSum,
   type MachineUsage,
+  type Usage,
   type UsageMetric,
 } from "./computerPage.logic";
-import { formatCpuShare } from "./ComputerVitals";
 import { useWorkingThreads, type ComputerActivity, type WorkloadRow } from "./useComputerActivity";
+import { useWorkloadName } from "./useWorkloadName";
 
+const SHOWN_ROWS = 10;
 const SHOWN_PROCESSES = 6;
-/** Takes no room until the row is pointed at or focused, so names stay long. */
-const SHOWN_WITH_ROW =
-  "sr-only group-hover/workload:not-sr-only group-has-[:focus-visible]/workload:not-sr-only";
-const METRICS: ReadonlyArray<UsageMetric> = ["cpu", "memory"];
-
-function useOpenThread(environmentId: EnvironmentId) {
-  const navigate = useNavigate();
-  return (threadId: ThreadId) =>
-    void navigate({
-      to: "/$environmentId/$threadId",
-      params: buildThreadRouteParams(scopeThreadRef(environmentId, threadId)),
-    });
-}
 
 /** The bot whose own chat a row is, so the row wears its face. */
 function useBotByThread(environmentId: EnvironmentId) {
@@ -82,317 +69,255 @@ function useBotByThread(environmentId: EnvironmentId) {
     threadId === null ? undefined : bots.find((bot) => bot.threadId === threadId);
 }
 
-function useWorkloadName() {
-  const gt = useGT();
-  return ({ workload, thread, provider }: WorkloadRow): string => {
-    if (workload.kind === "app") return "Up.computer";
-    if (workload.kind === "terminal") return gt`Terminal`;
-    if (thread !== null) return thread.title;
-    return provider === null
-      ? (workload.agent ?? gt`Agent`)
-      : resolveProviderInstanceDisplayName(provider);
-  };
-}
+const CARD_CLASS = "order-2 col-span-2 @min-[901px]:flex-1";
+/** An icon, a name, and a reading with its bar for each measure. A tiny window drops the bars. */
+const ROW_GRID =
+  "grid grid-cols-[18px_minmax(0,1fr)_36px_64px] items-center gap-x-2.5 @min-[561px]:grid-cols-[18px_minmax(0,1fr)_36px_66px_64px_66px] @min-[1041px]:grid-cols-[18px_minmax(0,1fr)_36px_92px_64px_92px]";
 
-/** One list open at a time: which row, and in which list. */
-interface OpenRow {
-  readonly metric: UsageMetric;
-  readonly key: string;
-}
-
-/**
- * What runs on the computer, once by processor and once by memory. Pointing at a row in one list
- * marks it in the other, and clicking it shows its processes.
- */
-export function ComputerWorkloads(props: {
+/** Everything on the computer, chats first. Clicking a row shows its processes and what helps. */
+export function RunningCard(props: {
   readonly environmentId: EnvironmentId;
   readonly activity: ComputerActivity;
 }) {
   const { environmentId, activity } = props;
-  const { host, pressure, telemetry, measured, rows } = activity;
-  const [hovered, setHovered] = useState<string | null>(null);
-  const [open, setOpen] = useState<OpenRow | null>(null);
-  const strained =
-    pressure !== null &&
-    (pressure.memory === "severe" || pressure.cpu === "severe" || pressure.macOSMemory != null);
-  // Only the list of what the computer is short of warns.
-  const pressing = strained ? hostPressureRanking(pressure) : null;
-  const heaviest = strained ? pressure.heaviestAgents[0] : undefined;
-  const culprit =
-    heaviest === undefined
-      ? undefined
-      : (rows.find((row) => row.workload.key === `thread:${heaviest.threadId}`) ??
-        rows.find(
-          (row) => row.workload.agent === heaviest.agent && row.workload.threadId === null,
-        ));
-  const machine =
-    host === null || telemetry === null
-      ? null
-      : machineUsage(
-          host,
-          rows.map((row) => row.workload),
-        );
+  const { host, telemetry, measured, rows, pressure } = activity;
+  const gt = useGT();
+  const title = gt`Running now`;
+  if (!measured) {
+    return (
+      <ComputerCard icon={ListIcon} title={title} className={CARD_CLASS}>
+        <p className="mb-2 text-sm text-muted-foreground">
+          <T>This computer does not report what each agent uses.</T>
+        </p>
+        <WorkingThreads environmentId={environmentId} providers={activity.providers} />
+      </ComputerCard>
+    );
+  }
   return (
-    <section aria-labelledby="computer-running-heading">
-      <div className="flex min-h-7 flex-wrap items-center justify-between gap-x-6 gap-y-1">
-        <h2 id="computer-running-heading" className="text-sm font-medium">
-          <T>Running now</T>
-        </h2>
-        {measured && machine !== null ? <BandKeys /> : null}
-      </div>
-      {measured ? (
-        <div className="mt-3 grid grid-cols-1 gap-x-10 gap-y-8 @3xl:grid-cols-2">
-          {METRICS.map((metric) => (
-            <section
-              key={metric}
-              aria-labelledby={`computer-usage-${metric}`}
-              data-computer-usage={metric}
-              className={cn("min-w-0", pressing === metric && "order-first @3xl:order-none")}
-            >
-              {machine === null ? (
-                <UsageListPlaceholder metric={metric} />
-              ) : (
-                <UsageList
-                  environmentId={environmentId}
-                  metric={metric}
-                  rows={rows}
-                  machine={machine}
-                  culpritKey={pressing === metric ? (culprit?.workload.key ?? null) : null}
-                  hovered={hovered}
-                  onHover={setHovered}
-                  open={open}
-                  onOpen={setOpen}
-                />
-              )}
-            </section>
-          ))}
+    <ComputerCard
+      icon={ListIcon}
+      title={title}
+      className={CARD_CLASS}
+      aside={
+        <span aria-hidden className="ml-auto flex text-xs @min-[561px]:contents">
+          <span className="ml-auto w-9 shrink-0 text-right @min-[561px]:mr-19 @min-[1041px]:mr-25.5">
+            {gt({ context: "machine load row label" })`CPU`}
+          </span>
+          <span className="ml-2.5 w-16 shrink-0 text-right @min-[561px]:mr-19 @min-[561px]:ml-2.5 @min-[1041px]:mr-25.5">
+            {gt({ context: "machine load row label" })`Memory`}
+          </span>
+        </span>
+      }
+    >
+      {host === null || telemetry === null ? (
+        <div aria-hidden className="flex flex-col gap-6 border-t border-border pt-4">
+          <Skeleton className="h-4 w-3/5" />
+          <Skeleton className="h-4 w-2/5" />
+          <Skeleton className="h-4 w-1/2" />
         </div>
       ) : (
-        <ThreadsWithoutUsage environmentId={environmentId} />
+        <WorkloadList
+          environmentId={environmentId}
+          rows={rows}
+          heaviest={heaviestRow(pressure, rows)}
+          machine={machineUsage(
+            host,
+            rows.map((row) => row.workload),
+          )}
+        />
       )}
-    </section>
+    </ComputerCard>
   );
 }
 
-function UsageListHeading(props: {
-  readonly metric: UsageMetric;
-  readonly agents?: string;
-  readonly free?: string;
-}) {
-  const gt = useGT();
-  return (
-    <div className="flex items-baseline gap-2 text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-      <h3 id={`computer-usage-${props.metric}`} className="font-medium text-foreground">
-        {props.metric === "cpu"
-          ? gt({ context: "machine load row label" })`CPU`
-          : gt({ context: "machine load row label" })`Memory`}
-      </h3>
-      {props.agents === undefined ? null : <span>{gt`Agents ${{ amount: props.agents }}`}</span>}
-      {props.free === undefined ? null : (
-        <span className="ml-auto">
-          {props.metric === "cpu"
-            ? gt`${{ amount: props.free }} idle`
-            : gt`${{ amount: props.free }} free`}
-        </span>
-      )}
-    </div>
-  );
+interface Bars {
+  readonly usage: Usage;
+  readonly cpu: { readonly from: number; readonly share: number };
+  readonly memory: { readonly from: number; readonly share: number };
 }
 
-/** The whole computer by one measure: a bar, and a row for every part of it, largest first. */
-function UsageList(props: {
+function WorkloadList(props: {
   readonly environmentId: EnvironmentId;
-  readonly metric: UsageMetric;
   readonly rows: ReadonlyArray<WorkloadRow>;
+  readonly heaviest: { readonly metric: UsageMetric; readonly row: WorkloadRow } | null;
   readonly machine: MachineUsage;
-  readonly culpritKey: string | null;
-  readonly hovered: string | null;
-  readonly onHover: (key: string | null) => void;
-  readonly open: OpenRow | null;
-  readonly onOpen: (open: OpenRow | null) => void;
 }) {
-  const { environmentId, metric, machine, culpritKey, hovered, onHover, open, onOpen } = props;
+  const { environmentId, heaviest, machine } = props;
+  const gt = useGT();
   const nameOf = useWorkloadName();
   const botOf = useBotByThread(environmentId);
+  const [pointedAt, setPointedAt] = useState(false);
+  const [open, setOpen] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
   // Readings change every second: rows trade places only while nobody points at or reads one.
   const [order, setOrder] = useState<ReadonlyArray<string> | null>(null);
-  const sorted = sortWorkloads(props.rows, metric, machine.total.cpuCores);
-  const held = order !== null && (hovered !== null || open !== null);
+  const sorted = sortWorkloads(props.rows, heaviest?.metric ?? "cpu", machine.total.cpuCores);
+  const held = order !== null && (pointedAt || open !== null);
   const rows = held ? keepOrder(sorted, order, (row) => row.workload.key) : sorted;
   const keys = sorted.map((row) => row.workload.key);
   if (!held && (order === null || order.join("\n") !== keys.join("\n"))) setOrder(keys);
-  const total = usageOf(machine.total, metric);
-  const format = (value: number) =>
-    metric === "memory" ? formatBytes(value) : formatCpuShare(value, total);
-  const sum = (parts: ReadonlyArray<WorkloadRow>) =>
-    parts.reduce((amount, row) => amount + usageOf(row.workload, metric), 0);
-  const other = usageOf(machine.other, metric);
-  return (
-    <>
-      <UsageListHeading
-        metric={metric}
-        agents={format(sum(rows.filter((row) => row.workload.kind === "agent")))}
-        free={format(Math.max(0, total - sum(rows) - other))}
-      />
-      <UsageBand
-        rows={rows}
-        machine={machine}
-        metric={metric}
-        format={format}
-        nameOf={nameOf}
-        culpritKey={culpritKey}
-        hovered={hovered}
-        onHover={onHover}
-      />
-      <ul className="mt-2 divide-y divide-border/50" onPointerLeave={() => onHover(null)}>
-        {rows.map((row) => {
-          const { key } = row.workload;
-          const expanded = open?.metric === metric && open.key === key;
-          return (
-            <WorkloadItem
-              key={key}
-              environmentId={environmentId}
-              row={row}
-              name={nameOf(row)}
-              bot={botOf(row.workload.threadId)}
-              metric={metric}
-              format={format}
-              culprit={culpritKey === key}
-              highlighted={hovered === key || open?.key === key}
-              expanded={expanded}
-              onHover={() => onHover(key)}
-              onToggle={() => onOpen(expanded ? null : { metric, key })}
-            />
-          );
-        })}
-        <li
-          className={cn(
-            "flex h-10 items-center gap-3 rounded-md px-2 text-sm text-muted-foreground transition-colors",
-            hovered === OTHER_KEY && "bg-accent/50",
-          )}
-          onPointerEnter={() => onHover(OTHER_KEY)}
-        >
-          <span className="flex min-w-0 flex-1 items-center gap-2.5 pl-6">
-            <LayersIcon aria-hidden className="size-4 shrink-0" />
-            <span className="truncate">
-              <T>Other apps</T>
-            </span>
-          </span>
-          <span className="shrink-0 text-xs tabular-nums">{format(other)}</span>
-        </li>
-      </ul>
-    </>
-  );
-}
 
-const OTHER_KEY = "other";
-const FREE_KEY = "free";
-const AGENT_SHADE = "bg-foreground/70";
-const APP_SHADE = "bg-foreground/35";
-const OTHER_SHADE = "bg-foreground/20";
-
-/** The whole computer as one bar: a segment for each row below it, and what is left. */
-function UsageBand(props: {
-  readonly rows: ReadonlyArray<WorkloadRow>;
-  readonly machine: MachineUsage;
-  readonly metric: UsageMetric;
-  readonly format: (value: number) => string;
-  readonly nameOf: (row: WorkloadRow) => string;
-  readonly culpritKey: string | null;
-  readonly hovered: string | null;
-  readonly onHover: (key: string | null) => void;
-}) {
-  const { rows, machine, metric, format, nameOf, culpritKey, hovered, onHover } = props;
-  const gt = useGT();
-  const total = usageOf(machine.total, metric);
-  const segments = [
-    ...rows.map((row) => ({
-      key: row.workload.key,
-      name: nameOf(row),
-      value: usageOf(row.workload, metric),
-      className:
-        culpritKey === row.workload.key
-          ? "bg-warning"
-          : row.workload.kind === "agent"
-            ? AGENT_SHADE
-            : APP_SHADE,
-    })),
-    {
-      key: OTHER_KEY,
-      name: gt`Other apps`,
-      value: usageOf(machine.other, metric),
-      className: OTHER_SHADE,
-    },
-  ].filter((segment) => segment.value / total >= 0.002);
-  const used = segments.reduce((sum, segment) => sum + segment.value, 0);
-  return (
-    <div
-      className="mt-2 flex h-3 gap-0.5 overflow-hidden rounded-sm bg-foreground/6"
-      onPointerLeave={() => onHover(null)}
-    >
-      {segments.map((segment) => (
-        <SharedTooltipTrigger
-          key={segment.key}
-          label={`${segment.name}, ${format(segment.value)}`}
-          render={
-            <span
-              className={cn(
-                "min-w-0.5 rounded-xs transition-opacity",
-                segment.className,
-                hovered !== null && hovered !== segment.key && "opacity-45",
-              )}
-              style={{ flexBasis: `${(segment.value / Math.max(total, used)) * 100}%` }}
-              onPointerEnter={() => onHover(segment.key)}
-            />
-          }
-        />
-      ))}
-      <SharedTooltipTrigger
-        label={gt`Free, ${{ amount: format(Math.max(0, total - used)) }}`}
-        render={<span className="flex-1" onPointerEnter={() => onHover(FREE_KEY)} />}
-      />
-    </div>
-  );
-}
-
-/** What the shades of both bars mean. */
-function BandKeys() {
-  const gt = useGT();
-  const keys = [
-    { shade: AGENT_SHADE, name: gt`Agents` },
-    { shade: APP_SHADE, name: "Up.computer" },
-    { shade: OTHER_SHADE, name: gt`Other apps` },
+  const { shown, folded } = foldRows(rows, showAll ? Infinity : SHOWN_ROWS);
+  const foldable = foldRows(rows, SHOWN_ROWS).folded.length > 0;
+  const app = rows.filter((row) => row.workload.kind === "app");
+  // Every bar starts where the one above it ends, the folded and the quiet ones too.
+  const usages: ReadonlyArray<Usage> = [
+    ...shown.map((row) => row.workload),
+    ...(folded.length > 0 ? [usageSum(folded.map((row) => row.workload))] : []),
+    ...app.map((row) => row.workload),
+    machine.other,
   ];
+  const cpuShares = usages.map((usage) => shareOf(usage.cpuCores, machine.total.cpuCores));
+  const memoryShares = usages.map((usage) => shareOf(usage.memoryBytes, machine.total.memoryBytes));
+  const cpuStarts = barStarts(cpuShares);
+  const memoryStarts = barStarts(memoryShares);
+  const barsAt = (index: number): Bars => ({
+    usage: usages[index]!,
+    cpu: { from: cpuStarts[index]!, share: cpuShares[index]! },
+    memory: { from: memoryStarts[index]!, share: memoryShares[index]! },
+  });
+  const item = (row: WorkloadRow, index: number) => {
+    const { key } = row.workload;
+    const expanded = open === key;
+    return (
+      <WorkloadItem
+        key={key}
+        environmentId={environmentId}
+        row={row}
+        name={nameOf(row)}
+        bot={botOf(row.workload.threadId)}
+        bars={barsAt(index)}
+        totalCores={machine.total.cpuCores}
+        metric={heaviest?.metric ?? "cpu"}
+        warns={heaviest?.row.workload.key === key ? heaviest.metric : null}
+        expanded={expanded}
+        onToggle={() => setOpen(expanded ? null : key)}
+      />
+    );
+  };
+  const afterFold = shown.length + (folded.length > 0 ? 1 : 0);
   return (
-    <ul className="flex gap-x-4 text-2xs whitespace-nowrap text-muted-foreground">
-      {keys.map((key) => (
-        <li key={key.name} className="flex items-center gap-1.5">
-          <span aria-hidden className={cn("size-2 rounded-xs", key.shade)} />
-          {key.name}
+    <ul
+      className="-mb-1.5"
+      onPointerEnter={() => setPointedAt(true)}
+      onPointerLeave={() => setPointedAt(false)}
+    >
+      {shown.map(item)}
+      {!foldable ? null : (
+        <li className="border-t border-border">
+          <button
+            type="button"
+            aria-expanded={showAll}
+            className={ROW_BUTTON}
+            onClick={() => setShowAll(!showAll)}
+          >
+            <EllipsisIcon aria-hidden className="size-4 text-muted-foreground" />
+            <span className="truncate text-sm text-muted-foreground">
+              {showAll ? gt`Show fewer` : gt`${{ count: folded.length }} more`}
+            </span>
+            {showAll ? null : (
+              <Readings bars={barsAt(shown.length)} totalCores={machine.total.cpuCores} />
+            )}
+          </button>
         </li>
-      ))}
+      )}
+      {app.map((row, index) => item(row, afterFold + index))}
+      <li
+        data-computer-workload="other"
+        className={cn(ROW_GRID, "h-11 border-t border-border text-muted-foreground")}
+      >
+        <LayersIcon aria-hidden className="size-4" />
+        <span className="truncate text-sm">
+          <T>Other apps</T>
+        </span>
+        <Readings bars={barsAt(usages.length - 1)} totalCores={machine.total.cpuCores} quiet />
+      </li>
     </ul>
   );
 }
 
+const ROW_BUTTON = cn(
+  ROW_GRID,
+  "-mx-2 h-11 w-[calc(100%+1rem)] cursor-pointer rounded-lg px-2 text-left outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+);
+
+function Readings(props: {
+  readonly bars: Bars;
+  readonly totalCores: number;
+  readonly quiet?: boolean;
+  readonly warns?: UsageMetric | null;
+}) {
+  const { bars, totalCores, quiet = false, warns = null } = props;
+  const text = (metric: UsageMetric) =>
+    cn(
+      "text-right text-xs whitespace-nowrap tabular-nums",
+      warns === metric && "font-semibold text-warning-foreground",
+    );
+  return (
+    <>
+      <span className={text("cpu")}>{formatCpuShare(bars.usage.cpuCores, totalCores)}</span>
+      <UsageBar {...bars.cpu} quiet={quiet} />
+      <span className={text("memory")}>{formatBytes(bars.usage.memoryBytes)}</span>
+      <UsageBar {...bars.memory} quiet={quiet} />
+    </>
+  );
+}
+
+/** Colored by how full the computer is by then, and grey where there is nothing to see. */
+function UsageBar(props: {
+  readonly from: number;
+  readonly share: number;
+  readonly quiet: boolean;
+}) {
+  const { from, share, quiet } = props;
+  const colored = !quiet && share >= 0.004;
+  return (
+    <span
+      aria-hidden
+      className="relative hidden h-1.5 rounded-full bg-foreground/8 @min-[561px]:block"
+    >
+      <span
+        className={cn("absolute inset-y-0 rounded-full", !colored && "bg-muted-foreground/60")}
+        style={{
+          // The last 5% keeps room for the smallest bar.
+          left: `${(from * 95).toFixed(2)}%`,
+          width: `max(6px, ${(Math.min(share, 1 - from) * 95).toFixed(2)}%)`,
+          background: colored
+            ? `linear-gradient(90deg, ${loadColor(from)}, ${loadColor(from + share)})`
+            : undefined,
+        }}
+      />
+    </span>
+  );
+}
+
 type Bot = ReturnType<typeof useBots>["bots"][number];
+
+function ProviderIcon(props: { readonly provider: ServerProvider | null }) {
+  const { provider } = props;
+  if (provider === null) return <BotIcon aria-hidden className="size-4 text-muted-foreground" />;
+  return (
+    <ProviderInstanceIcon
+      driverKind={provider.driver}
+      displayName={resolveProviderInstanceDisplayName(provider)}
+      acpRegistryIconUrl={provider.iconUrl}
+      size="compact"
+      iconClassName="size-4"
+    />
+  );
+}
 
 function WorkloadIcon(props: { readonly row: WorkloadRow; readonly bot: Bot | undefined }) {
   const { row, bot } = props;
   if (bot !== undefined) {
     return <BotAvatar id={bot.agent.id} appearance={bot.appearance} state="idle" size={18} />;
   }
-  if (row.workload.kind === "terminal") return <SquareTerminalIcon className="size-4" />;
-  if (row.workload.kind === "app") return <AppWindowIcon className="size-4" />;
-  if (row.provider === null) return <BotIcon className="size-4" />;
-  return (
-    <ProviderInstanceIcon
-      driverKind={row.provider.driver}
-      displayName={resolveProviderInstanceDisplayName(row.provider)}
-      size="compact"
-      iconClassName="size-4"
-    />
-  );
+  if (row.workload.kind === "terminal") {
+    return <SquareTerminalIcon aria-hidden className="size-4 text-muted-foreground" />;
+  }
+  if (row.workload.kind === "app")
+    return <AppWindowIcon aria-hidden className="size-4 text-muted-foreground" />;
+  return <ProviderIcon provider={row.provider} />;
 }
 
 function WorkloadItem(props: {
@@ -400,172 +325,62 @@ function WorkloadItem(props: {
   readonly row: WorkloadRow;
   readonly name: string;
   readonly bot: Bot | undefined;
+  readonly bars: Bars;
+  readonly totalCores: number;
   readonly metric: UsageMetric;
-  readonly format: (value: number) => string;
-  /** The computer is short of what this uses most: what helps stays in view. */
-  readonly culprit: boolean;
-  readonly highlighted: boolean;
+  /** What the computer is short of, when this uses most of it. */
+  readonly warns: UsageMetric | null;
   readonly expanded: boolean;
-  readonly onHover: () => void;
   readonly onToggle: () => void;
 }) {
-  const { environmentId, row, name, bot, metric, format, culprit, highlighted, expanded } = props;
-  const { workload, thread, sharedBy } = row;
+  const { environmentId, row, name, bot, bars, totalCores, metric, warns, expanded } = props;
+  const { workload, sharedBy } = row;
   const gt = useGT();
+  const quiet = workload.kind === "app";
   return (
-    <li
-      data-computer-workload={workload.key}
-      className={cn(culprit && "rounded-md bg-warning-surface")}
-      onPointerEnter={props.onHover}
-    >
-      <div
+    <li data-computer-workload={workload.key} className="border-t border-border">
+      <button
+        type="button"
+        aria-expanded={expanded}
         className={cn(
-          "group/workload relative flex h-10 items-center gap-3 rounded-md px-2 transition-colors",
-          !culprit && highlighted && "bg-accent/50",
+          ROW_BUTTON,
+          quiet && "text-muted-foreground",
+          warns !== null ? "bg-warning-surface hover:bg-warning/16" : expanded && "bg-foreground/5",
         )}
+        onClick={props.onToggle}
       >
-        <button
-          type="button"
-          aria-expanded={expanded}
-          className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left text-sm outline-none before:absolute before:inset-0 before:rounded-md focus-visible:before:ring-2 focus-visible:before:ring-ring focus-visible:before:ring-inset"
-          onClick={props.onToggle}
-        >
-          <ChevronRightIcon
-            aria-hidden
-            className={cn(
-              "size-3.5 shrink-0 text-muted-foreground transition-transform",
-              expanded && "rotate-90",
-            )}
-          />
-          <span className="flex size-4 shrink-0 items-center justify-center text-muted-foreground">
-            <WorkloadIcon row={row} bot={bot} />
-          </span>
-          <span className="flex min-w-0 items-baseline gap-2">
-            <span dir={textDirection(name)} className="truncate">
-              {name}
-            </span>
-            {sharedBy.length > 0 ? (
-              <span className="shrink-0 text-xs text-muted-foreground">
-                {gt`${plural(
-                  { count: sharedBy.length },
-                  {
-                    one: part`Used by ${{ count: sharedBy.length }} chat`,
-                    other: part`Shared by ${{ count: sharedBy.length }} chats`,
-                  },
-                )}`}
-              </span>
-            ) : null}
-          </span>
-        </button>
-        {thread !== null && !culprit ? (
-          <span className={SHOWN_WITH_ROW}>
-            <WorkloadActions environmentId={environmentId} thread={thread} name={name} compact />
-          </span>
-        ) : null}
-        <span
-          className={cn(
-            "shrink-0 text-xs tabular-nums",
-            culprit && "font-medium text-warning-foreground",
-            workload.kind === "app" && "text-muted-foreground",
-          )}
-        >
-          {format(usageOf(workload, metric))}
+        <span className="flex size-4.5 items-center justify-center">
+          <WorkloadIcon row={row} bot={bot} />
         </span>
-      </div>
-      {thread !== null && culprit ? (
-        <div className="pr-2 pb-2.5 pl-14.5">
-          <WorkloadActions environmentId={environmentId} thread={thread} name={name} />
-        </div>
-      ) : null}
+        <span className="flex min-w-0 items-baseline gap-2">
+          <span dir={textDirection(name)} className="truncate text-sm">
+            {name}
+          </span>
+          {sharedBy.length > 0 ? (
+            <span className="shrink-0 text-xs text-muted-foreground">
+              {gt`${plural(
+                { count: sharedBy.length },
+                {
+                  one: part`Used by ${{ count: sharedBy.length }} chat`,
+                  other: part`Shared by ${{ count: sharedBy.length }} chats`,
+                },
+              )}`}
+            </span>
+          ) : null}
+        </span>
+        <Readings bars={bars} totalCores={totalCores} quiet={quiet} warns={warns} />
+      </button>
       {expanded ? (
-        <WorkloadProcesses
+        <WorkloadDetails
           environmentId={environmentId}
           row={row}
+          name={name}
           isBot={bot !== undefined}
           metric={metric}
-          format={format}
+          totalCores={totalCores}
         />
       ) : null}
     </li>
-  );
-}
-
-function WorkloadActions(props: {
-  readonly environmentId: EnvironmentId;
-  readonly thread: EnvironmentThreadShell;
-  readonly name: string;
-  readonly compact?: boolean;
-}) {
-  const { environmentId, thread, name, compact = false } = props;
-  const gt = useGT();
-  const openThread = useOpenThread(environmentId);
-  const forceStop = useForceStopThread(environmentId);
-  const reportsBlockers = hostReportsMoveBlockers(useServerConfigs().get(environmentId));
-  const canMoveHere = useAtomValue(canMoveThreadsAtom(environmentId));
-  const stopping = forceStop.stoppingThreadId === thread.id;
-  const canMove = canMoveHere && reportsBlockers && threadCanMoveNow(thread);
-  const stop = async () => {
-    const confirmed = await ensureLocalApi().dialogs.confirm(
-      gt`Force stop the agent in ${{ name }}? Its current turn ends and everything it started is closed. The chat stays.`,
-      { variant: "destructive" },
-    );
-    if (confirmed) await forceStop.forceStopThread(thread.id);
-  };
-  if (!compact) {
-    return (
-      <span className="flex flex-wrap items-center gap-1">
-        {forceStop.canForceStop ? (
-          <Button size="xs" variant="outline" disabled={stopping} onClick={() => void stop()}>
-            {stopping ? <T>Force stopping...</T> : <T>Force stop</T>}
-          </Button>
-        ) : null}
-        <Button size="xs" variant="ghost" onClick={() => openThread(thread.id)}>
-          <T>Open chat</T>
-        </Button>
-        {canMove ? (
-          <Button
-            size="xs"
-            variant="ghost"
-            onClick={() => openThreadHandoffDialog(scopeThreadRef(environmentId, thread.id))}
-          >
-            <T>Move</T>
-          </Button>
-        ) : null}
-      </span>
-    );
-  }
-  return (
-    <span className="relative flex items-center">
-      {forceStop.canForceStop ? (
-        <SharedTooltipTrigger
-          label={gt`Force stop`}
-          render={
-            <Button
-              size="icon-xs"
-              variant="ghost-muted"
-              aria-label={gt`Force stop ${{ name }}`}
-              disabled={stopping}
-              onClick={() => void stop()}
-            >
-              <OctagonXIcon />
-            </Button>
-          }
-        />
-      ) : null}
-      <SharedTooltipTrigger
-        label={gt`Open chat`}
-        render={
-          <Button
-            size="icon-xs"
-            variant="ghost-muted"
-            aria-label={gt`Open ${{ name }}`}
-            onClick={() => openThread(thread.id)}
-          >
-            <ArrowUpRightIcon />
-          </Button>
-        }
-      />
-    </span>
   );
 }
 
@@ -573,7 +388,9 @@ function useQuitProcess(environmentId: EnvironmentId) {
   const gt = useGT();
   const m = useMessages();
   const signalProcess = useAtomCommand(serverEnvironment.signalProcess, { reportFailure: false });
-  const [quitting, setQuitting] = useState<ReadonlySet<string>>(() => new Set());
+  const [quitting, setQuitting] = useState<ReadonlyMap<string, ServerProcessSignal>>(
+    () => new Map(),
+  );
   const failed = (description: string | undefined) =>
     toastManager.add({ type: "error", title: gt`Could not quit the process`, description });
   const quit = async (process: ResourceTelemetryProcess, signal: ServerProcessSignal) => {
@@ -587,34 +404,36 @@ function useQuitProcess(environmentId: EnvironmentId) {
     ) {
       return;
     }
-    setQuitting((current) => new Set(current).add(key));
+    setQuitting((current) => new Map(current).set(key, signal));
     const result = await signalProcess({ environmentId, input: { ...process.identity, signal } });
     if (result._tag === "Failure") {
-      setQuitting((current) => new Set([...current].filter((entry) => entry !== key)));
+      setQuitting((current) => new Map([...current].filter(([entry]) => entry !== key)));
       if (isAtomCommandInterrupted(result)) return;
       failed(thrownErrorMessage(squashAtomCommandFailure(result), m) ?? undefined);
     } else if (!result.value.signaled) {
-      setQuitting((current) => new Set([...current].filter((entry) => entry !== key)));
+      setQuitting((current) => new Map([...current].filter(([entry]) => entry !== key)));
       failed(Option.getOrUndefined(result.value.message));
     }
   };
   return { quitting, quit };
 }
 
-/** What a row is made of: the chats that share it and the processes it started. */
-function WorkloadProcesses(props: {
+/** What a row is made of: the chats that share it, its processes, and what can be done. */
+function WorkloadDetails(props: {
   readonly environmentId: EnvironmentId;
   readonly row: WorkloadRow;
+  readonly name: string;
   readonly isBot: boolean;
   readonly metric: UsageMetric;
-  readonly format: (value: number) => string;
+  readonly totalCores: number;
 }) {
-  const { environmentId, row, isBot, metric, format } = props;
+  const { environmentId, row, name, isBot, metric, totalCores } = props;
   const { workload, thread, sharedBy, provider, projectTitle } = row;
   const gt = useGT();
   const m = useMessages();
-  const openThread = useOpenThread(environmentId);
-  const canSignal = useEnvironmentScope(environmentId, AuthEnvironmentMaintainScope);
+  const openChat = useOpenChat(environmentId);
+  const canSignal =
+    useEnvironmentScope(environmentId, AuthEnvironmentMaintainScope) && workload.kind !== "app";
   const { quitting, quit } = useQuitProcess(environmentId);
   const [showAll, setShowAll] = useState(false);
   // Kept as it was when opened, so no process moves away from under the pointer.
@@ -624,36 +443,28 @@ function WorkloadProcesses(props: {
   const hidden = ordered.length - processes.length;
   const root = workload.processes[0];
   const facts = [
-    isBot ? gt`Bot` : thread?.sidebarHidden === true ? gt`Task agent` : null,
+    isBot ? gt`Bot` : thread?.sidebarHidden === true ? gt`Worker` : null,
     isBot ? null : projectTitle,
     provider !== null && workload.threadId !== null
       ? resolveProviderInstanceDisplayName(provider)
       : null,
-    gt`${plural(
-      { count: workload.processes.length },
-      {
-        one: part`${{ count: workload.processes.length }} process`,
-        other: part`${{ count: workload.processes.length }} processes`,
-      },
-    )}`,
     root === undefined ? null : gt`running for ${{ time: formatDuration(root.runTimeMs, m) }}`,
   ].filter((fact) => fact !== null);
   return (
-    <div className="pt-1 pr-2 pb-3 pl-14.5 text-xs">
-      <p className="text-muted-foreground">{facts.join(" · ")}</p>
+    <div className="pt-1.5 pb-3.5 pl-7 text-xs">
+      <p className="truncate text-muted-foreground">{facts.join(" · ")}</p>
       {sharedBy.length > 0 ? (
-        <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
-          {sharedBy.map((thread) => (
-            <InlineButton key={thread.id} onClick={() => openThread(thread.id)}>
-              {thread.title}
+        <p className="mt-1.5 flex min-w-0 flex-wrap gap-x-3 gap-y-1">
+          {sharedBy.map((entry) => (
+            <InlineButton key={entry.id} onClick={() => openChat(entry.id)}>
+              {entry.title}
             </InlineButton>
           ))}
         </p>
       ) : null}
-      <ul className="mt-1.5">
+      <ul className="mt-1">
         {processes.map((process) => {
           const key = processIdentityKey(process);
-          const isQuitting = quitting.has(key);
           return (
             <li key={key} className="group/process flex h-7 items-center gap-3">
               <span className="flex min-w-0 flex-1 items-baseline gap-2">
@@ -662,30 +473,29 @@ function WorkloadProcesses(props: {
                   {process.command}
                 </span>
               </span>
-              <span
-                className={cn(
-                  "whitespace-nowrap",
-                  !isQuitting &&
-                    "sr-only group-focus-within/process:not-sr-only group-hover/process:not-sr-only",
-                )}
-              >
-                {!canSignal || workload.kind === "app" ? null : isQuitting ? (
-                  <span className="text-muted-foreground">
-                    <T>Quitting...</T>
-                  </span>
-                ) : (
-                  <span className="flex gap-2.5">
+              {quitting.has(key) ? (
+                <span className="text-muted-foreground">
+                  <T>Quitting...</T>
+                </span>
+              ) : null}
+              {/* A process may ignore Quit, so Force quit stays until that was tried. */}
+              {canSignal && quitting.get(key) !== "SIGKILL" ? (
+                <span className="sr-only flex gap-2.5 group-focus-within/process:not-sr-only group-hover/process:not-sr-only">
+                  {quitting.has(key) ? null : (
                     <InlineButton tone="muted" onClick={() => void quit(process, "SIGINT")}>
                       <T>Quit</T>
                     </InlineButton>
-                    <InlineButton tone="muted" onClick={() => void quit(process, "SIGKILL")}>
-                      <T>Force quit</T>
-                    </InlineButton>
-                  </span>
-                )}
+                  )}
+                  <InlineButton tone="muted" onClick={() => void quit(process, "SIGKILL")}>
+                    <T>Force quit</T>
+                  </InlineButton>
+                </span>
+              ) : null}
+              <span className="w-9 shrink-0 text-right text-muted-foreground tabular-nums">
+                {formatCpuShare(process.cpuPercent / 100, totalCores)}
               </span>
-              <span className="shrink-0 text-muted-foreground tabular-nums">
-                {format(metric === "memory" ? process.residentBytes : process.cpuPercent / 100)}
+              <span className="w-16 shrink-0 text-right text-muted-foreground tabular-nums">
+                {formatBytes(process.residentBytes)}
               </span>
             </li>
           );
@@ -696,68 +506,74 @@ function WorkloadProcesses(props: {
           {gt`Show ${{ count: hidden }} more`}
         </InlineButton>
       ) : null}
+      {thread === null ? null : (
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          <ChatActions environmentId={environmentId} thread={thread} name={name} />
+        </div>
+      )}
     </div>
   );
 }
 
 /** The chats at work when their usage is unknown: the computer is away or does not measure it. */
-function ThreadsWithoutUsage(props: {
+function WorkingThreads(props: {
   readonly environmentId: EnvironmentId;
-  readonly away?: boolean;
+  readonly providers: ReadonlyArray<ServerProvider>;
+  readonly empty?: ReactNode;
 }) {
   const threads = useWorkingThreads(props.environmentId);
+  const botOf = useBotByThread(props.environmentId);
+  if (threads.length === 0) return props.empty ?? null;
   return (
-    <>
-      {props.away ? null : (
-        <p className="mt-0.5 text-xs text-muted-foreground">
-          <T>This computer does not report what each agent uses.</T>
-        </p>
-      )}
-      <ul className="mt-2 divide-y divide-border/50">
-        {threads.map((thread) => (
-          <li key={thread.id}>
+    <ul className="-mb-1.5">
+      {threads.map((thread) => {
+        const bot = botOf(thread.id);
+        return (
+          <li key={thread.id} className="border-t border-border">
             <Link
               to="/$environmentId/$threadId"
               params={buildThreadRouteParams(scopeThreadRef(thread.environmentId, thread.id))}
-              className="flex h-10 items-center rounded-md px-2 text-sm outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              className="-mx-2 flex h-10 items-center gap-2.5 rounded-lg px-2 text-sm outline-none hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             >
+              <span className="flex size-4.5 shrink-0 items-center justify-center">
+                {bot === undefined ? (
+                  <ProviderIcon
+                    provider={
+                      props.providers.find(
+                        (provider) => provider.instanceId === thread.providerInstanceId,
+                      ) ?? null
+                    }
+                  />
+                ) : (
+                  <BotAvatar id={bot.agent.id} appearance={bot.appearance} state="idle" size={18} />
+                )}
+              </span>
               <span dir={textDirection(thread.title)} className="truncate">
                 {thread.title}
               </span>
             </Link>
           </li>
-        ))}
-      </ul>
-    </>
+        );
+      })}
+    </ul>
   );
 }
 
 /** What was at work when the computer was last connected; the agents may still be running. */
-export function LastSeenWorkloads(props: { readonly environmentId: EnvironmentId }) {
-  const threads = useWorkingThreads(props.environmentId);
-  if (threads.length === 0) return null;
+export function LastSeenCard(props: { readonly environmentId: EnvironmentId }) {
+  const gt = useGT();
+  const providers = useAtomValue(serverEnvironment.providersValueAtom(props.environmentId)) ?? [];
   return (
-    <section>
-      <h2 className="flex h-7 items-center text-sm font-medium">
-        <T>Running when it last connected</T>
-      </h2>
-      <ThreadsWithoutUsage environmentId={props.environmentId} away />
-    </section>
-  );
-}
-
-function UsageListPlaceholder(props: { readonly metric: UsageMetric }) {
-  return (
-    <>
-      <UsageListHeading metric={props.metric} />
-      <div aria-hidden>
-        <Skeleton className="mt-2 h-3" />
-        <div className="mt-6 flex flex-col gap-6 px-2">
-          <Skeleton className="h-4 w-3/5" />
-          <Skeleton className="h-4 w-2/5" />
-          <Skeleton className="h-4 w-1/2" />
-        </div>
-      </div>
-    </>
+    <ComputerCard icon={ListIcon} title={gt`Running when it last connected`}>
+      <WorkingThreads
+        environmentId={props.environmentId}
+        providers={providers}
+        empty={
+          <p className="text-sm text-muted-foreground">
+            <T>No chats were working.</T>
+          </p>
+        }
+      />
+    </ComputerCard>
   );
 }

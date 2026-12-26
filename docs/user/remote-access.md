@@ -79,9 +79,11 @@ unnoticed. When the section is collapsed, its title names the computer the sideb
 shows. Opening a thread from another computer switches the sidebar to it.
 
 The dot on a computer's icon shows whether it is online, offline or needs an update.
-Hover its row and select the info button for its version and status, and for
-**Update** or **Connections**. An offline computer still shows what it had when it
-was last connected, dimmed.
+Hover its row and select the info button to open the computer's page. It shows how
+busy the computer is and what each chat uses there. Select a chat to see its
+processes, open it, or force stop it when it slows the computer down. A computer on
+an older version may show the chats of one agent together. An offline computer still
+shows what it had when it was last connected.
 
 On a Mac, press **Ctrl+1** to **Ctrl+9** to pick a computer and **Ctrl+0** for All
 computers; on Windows and Linux, add **Alt**.

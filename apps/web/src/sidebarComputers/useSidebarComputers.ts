@@ -24,6 +24,13 @@ import {
 /** online: connected and current; outdated: connected but older, or too old to connect. */
 export type ComputerStatus = "online" | "outdated" | "connecting" | "offline";
 
+export const COMPUTER_STATUS_DOT_CLASS: Record<ComputerStatus, string> = {
+  online: "bg-success",
+  outdated: "bg-warning",
+  connecting: "bg-info",
+  offline: "ring-1 ring-inset ring-muted-foreground",
+};
+
 export interface SidebarComputer {
   readonly environmentId: EnvironmentId;
   readonly name: string;

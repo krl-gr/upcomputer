@@ -1,12 +1,14 @@
 import { useAtomValue } from "@effect/atom-react";
 import { connectionErrorText } from "@t3tools/client-runtime/connection";
+import { hostPressureExplanation } from "@t3tools/client-runtime/host-pressure-dismissals";
 import {
-  hostPressureExplanation,
-  hostPressureTitle,
-} from "@t3tools/client-runtime/host-pressure-dismissals";
-import { hostPressureWarningKinds, type HostPressure } from "@t3tools/contracts/resourceTelemetry";
+  hostPressureWarningKinds,
+  type HostPressure,
+  type HostPressureKind,
+} from "@t3tools/contracts/resourceTelemetry";
 import { useNavigate } from "@tanstack/react-router";
 import { T, useGT, useMessages } from "gt-react";
+import { CircleArrowUpIcon, TriangleAlertIcon, UnplugIcon, type LucideIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { APP_VERSION } from "../branding";
@@ -17,7 +19,6 @@ import {
 } from "../components/ServerUpdateAction";
 import { useConnectionDiagnosis } from "../components/settings/ConnectionDiagnosisDetails";
 import { Button } from "../components/ui/button";
-import type { ComputerReach } from "./computerPage.logic";
 import { environmentCatalog } from "../connection/catalog";
 import { formatBytes } from "../lib/formatBytes";
 import { cn } from "../lib/utils";
@@ -29,30 +30,49 @@ import {
   resolveServerSelfUpdateCapability,
   supportsDesktopAppUpdate,
 } from "../versionSkew";
+import { ChatActions } from "./ChatActions";
+import { formatCpuShare } from "./computerFormat";
+import { heaviestRow, type ComputerReach } from "./computerPage.logic";
+import type { ComputerActivity } from "./useComputerActivity";
+import { useWorkloadName } from "./useWorkloadName";
 
 function Notice(props: {
-  readonly tone: "warning" | "neutral";
+  readonly icon: LucideIcon;
+  readonly warning?: boolean;
   readonly title: string;
   readonly children: ReactNode;
   readonly actions?: ReactNode;
 }) {
+  const { icon: Icon, warning = false, title, children, actions } = props;
   return (
     <div
-      role={props.tone === "warning" ? "alert" : "status"}
+      role={warning ? "alert" : "status"}
       className={cn(
-        "flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border px-4 py-3",
-        props.tone === "warning"
-          ? "border-warning/32 bg-warning-surface"
-          : "border-border/60 bg-card/40",
+        "col-span-full flex flex-wrap items-center gap-x-3.5 gap-y-3 rounded-xl border px-4 py-3.5",
+        warning ? "border-warning/32 bg-warning-surface" : "border-border bg-card shadow-xs/5",
       )}
     >
-      <div className="min-w-0 flex-1 basis-80">
-        <p className="text-sm font-medium">{props.title}</p>
-        <div className="mt-0.5 text-xs text-pretty text-muted-foreground">{props.children}</div>
+      <Icon
+        aria-hidden
+        className={cn(
+          "size-5 shrink-0",
+          warning ? "text-warning-foreground" : "text-muted-foreground",
+        )}
+      />
+      <div className="min-w-0 flex-1 basis-64">
+        <p className="text-sm font-semibold">{title}</p>
+        <div
+          className={cn(
+            "text-sm text-pretty",
+            warning ? "text-foreground/76" : "text-muted-foreground",
+          )}
+        >
+          {children}
+        </div>
       </div>
-      {props.actions !== undefined ? (
-        <div className="flex shrink-0 items-center gap-1.5">{props.actions}</div>
-      ) : null}
+      {actions === undefined ? null : (
+        <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
+      )}
     </div>
   );
 }
@@ -61,12 +81,23 @@ function Notice(props: {
 export function ComputerNotices(props: {
   readonly computer: SidebarComputer;
   readonly reach: ComputerReach;
-  readonly pressure: HostPressure | null;
+  readonly activity: ComputerActivity;
 }) {
-  const { computer, reach, pressure } = props;
+  const { computer, reach, activity } = props;
+  const { pressure } = activity;
   return (
     <>
-      <PressureNotice computer={computer} pressure={pressure} />
+      {pressure === null
+        ? null
+        : hostPressureWarningKinds(pressure).map((kind) => (
+            <PressureNotice
+              key={kind}
+              kind={kind}
+              computer={computer}
+              pressure={pressure}
+              activity={activity}
+            />
+          ))}
       <VersionNotice computer={computer} />
       {reach === "away" && !computer.unsupported ? <AwayNotice computer={computer} /> : null}
     </>
@@ -74,39 +105,63 @@ export function ComputerNotices(props: {
 }
 
 function PressureNotice(props: {
+  readonly kind: HostPressureKind;
   readonly computer: SidebarComputer;
-  readonly pressure: HostPressure | null;
+  readonly pressure: HostPressure;
+  readonly activity: ComputerActivity;
 }) {
-  const { computer, pressure } = props;
+  const { kind, computer, pressure, activity } = props;
+  const { environmentId } = computer;
+  const gt = useGT();
   const m = useMessages();
   const navigate = useNavigate();
-  const kinds = pressure === null ? [] : hostPressureWarningKinds(pressure);
-  const kind = kinds[0];
-  if (pressure === null || kind === undefined) return null;
+  const nameOf = useWorkloadName();
+  const heaviest = heaviestRow(pressure, activity.rows);
+  const row = heaviest?.metric === kind ? heaviest.row : null;
+  const name = row === null ? "" : nameOf(row);
+  if (kind === "disk" || kind === "io") {
+    return (
+      <Notice
+        warning
+        icon={TriangleAlertIcon}
+        title={kind === "disk" ? gt`Almost out of disk space` : gt`Waiting for the disk`}
+        actions={
+          kind === "disk" ? (
+            <Button
+              size="sm"
+              variant="inverted"
+              onClick={() =>
+                void navigate({ to: "/settings/maintenance", search: { machine: environmentId } })
+              }
+            >
+              <T>Free up space</T>
+            </Button>
+          ) : undefined
+        }
+      >
+        {m(hostPressureExplanation(kind, pressure, formatBytes))}
+      </Notice>
+    );
+  }
+  const memory = kind === "memory";
   return (
     <Notice
-      tone="warning"
-      title={m(hostPressureTitle(kind, computer.name))}
+      warning
+      icon={TriangleAlertIcon}
+      title={memory ? gt`Low on memory` : gt`CPU overloaded`}
       actions={
-        kinds.includes("disk") ? (
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() =>
-              void navigate({
-                to: "/settings/storage",
-                search: { machine: computer.environmentId },
-              })
-            }
-          >
-            <T>Free up space</T>
-          </Button>
-        ) : undefined
+        row === null || row.thread === null ? undefined : (
+          <ChatActions environmentId={environmentId} thread={row.thread} name={name} inNotice />
+        )
       }
     >
-      {kinds.map((entry) => (
-        <p key={entry}>{m(hostPressureExplanation(entry, pressure, formatBytes))}</p>
-      ))}
+      {row === null
+        ? memory
+          ? m(hostPressureExplanation(kind, pressure, formatBytes))
+          : gt`Chats may answer slowly.`
+        : memory
+          ? gt`Chats may stop answering. ${{ name }} uses ${{ amount: formatBytes(row.workload.memoryBytes) }}.`
+          : gt`Chats may answer slowly. ${{ name }} uses ${{ amount: formatCpuShare(row.workload.cpuCores, activity.host?.cpuCount ?? 0) }} of the CPU.`}
     </Notice>
   );
 }
@@ -129,6 +184,8 @@ function VersionNotice(props: { readonly computer: SidebarComputer }) {
         targetVersion={APP_VERSION}
         switchedOn={presentation.entry.enabled}
         label={label}
+        variant="inverted"
+        size="sm"
       />
     ) : undefined
   ) : mismatch ? (
@@ -140,30 +197,34 @@ function VersionNotice(props: { readonly computer: SidebarComputer }) {
       desktopAppUpdate={supportsDesktopAppUpdate(presentation.serverConfig)}
       targetVersion={mismatch.clientVersion}
       label={label}
+      variant="inverted"
+      size="sm"
     />
   ) : undefined;
   return (
     <Notice
-      tone="neutral"
+      icon={CircleArrowUpIcon}
       title={
         updating
-          ? gt`Updating ${{ name: computer.name }}`
-          : computer.unsupported
-            ? gt`${{ name: computer.name }} needs an update to connect`
-            : gt`An update is available for ${{ name: computer.name }}`
+          ? gt`Updating`
+          : updateState.status === "failed"
+            ? gt`The update did not finish`
+            : computer.unsupported
+              ? gt`Update needed`
+              : gt`Update available`
       }
       actions={action}
     >
       {updateState.status === "idle" ? (
         computer.unsupported ? (
           <T>
-            It runs an older Up.computer. Until it is updated, this page shows what it had when it
-            last connected.
+            This computer runs an older Up.computer. Until it is updated, this page shows what it
+            had when it last connected.
           </T>
         ) : computer.serverVersion === null ? (
-          gt`It runs an older version of Up.computer. Update it to ${{ appVersion: APP_VERSION }} so everything works.`
+          gt`This computer runs an older version of Up.computer. Update it to ${{ appVersion: APP_VERSION }} so everything works.`
         ) : (
-          gt`It runs Up.computer ${{ version: computer.serverVersion }}. Update it to ${{ appVersion: APP_VERSION }} so everything works.`
+          gt`This computer runs Up.computer ${{ version: computer.serverVersion }}. Update it to ${{ appVersion: APP_VERSION }} so everything works.`
         )
       ) : (
         <ServerUpdateProgress state={updateState} />
@@ -183,32 +244,32 @@ function AwayNotice(props: { readonly computer: SidebarComputer }) {
   const { connection } = computer.presentation;
   if (connection.awaitingApproval) {
     return (
-      <Notice tone="neutral" title={gt`${{ name: computer.name }} has to approve this device`}>
+      <Notice icon={UnplugIcon} title={gt`${{ name: computer.name }} has to approve this device`}>
         {connectionErrorText(connection, m)}
       </Notice>
     );
   }
   return (
     <Notice
-      tone="neutral"
+      icon={UnplugIcon}
       title={diagnosis?.headline ?? gt`${{ name: computer.name }} can't be reached`}
       actions={
         <Button
           size="sm"
-          variant="outline"
+          variant="inverted"
           disabled={retrying}
           onClick={() => {
             setRetrying(true);
             void retryNow(computer.environmentId).finally(() => setRetrying(false));
           }}
         >
-          {retrying ? <T>Trying...</T> : <T>Try again</T>}
+          {retrying ? <T>Trying...</T> : <T>Try now</T>}
         </Button>
       }
     >
       {diagnosis?.steps[0] !== undefined ? <p>{diagnosis.steps[0]}</p> : null}
       <p>
-        <T>New chats and bots wait until it is back. Up.computer keeps trying.</T>
+        <T>New chats and bots wait until it is back.</T>
       </p>
     </Notice>
   );
