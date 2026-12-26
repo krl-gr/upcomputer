@@ -5,6 +5,11 @@ import type {
   OrchestrationV2DomainEvent,
 } from "@t3tools/contracts/orchestrationV2";
 import { DEFAULT_RUNTIME_MODE } from "@t3tools/contracts/providerPolicy";
+import {
+  assistantCitationsToPlainText,
+  collectAssistantCitations,
+  splitsSurrogatePair,
+} from "@t3tools/shared/assistantCitations";
 import { isAttachmentOnlyBootstrapPrompt } from "@t3tools/shared/composerContextReferences";
 import {
   BOT_MEMORY_CONTEXT_BUDGET,
@@ -62,6 +67,19 @@ const now = Effect.map(DateTime.now, DateTime.formatIso);
 
 /** Characters of a chat's last message its bot's row gets: more than any row shows. */
 const LAST_MESSAGE_LENGTH = 300;
+
+/**
+ * The start of a message for its bot's row. Quotes are links that hold the whole quoted text, so
+ * they go before the cut: the row shows what was written about them, or a quote sent on its own.
+ */
+const lastMessageText = (message: string) => {
+  let written = message;
+  for (const { source, citation } of collectAssistantCitations(message))
+    written = written.replace(source, () => (citation.comment ? `${citation.comment} ` : ""));
+  const text = (written.trim() ? written : assistantCitationsToPlainText(message)).trimStart();
+  const end = LAST_MESSAGE_LENGTH;
+  return text.slice(0, splitsSurrogatePair(text, end) ? end - 1 : end);
+};
 
 /** Whether an event can change what `lastMessageOf` returns. Streamed text never does. */
 const changesLastMessage = (event: OrchestrationV2DomainEvent) =>
@@ -744,8 +762,7 @@ const make = Effect.gen(function* () {
    */
   const lastMessageOf = Effect.fn("BotService.lastMessageOf")(function* (threadId: ThreadId) {
     const [message] = yield* sql<BotLastMessage>`
-      SELECT m.role, m.created_at AS "at",
-        substr(json_extract(m.payload_json, '$.text'), 1, ${LAST_MESSAGE_LENGTH}) AS "text"
+      SELECT m.role, m.created_at AS "at", json_extract(m.payload_json, '$.text') AS "text"
       FROM orchestration_v2_projection_messages m
       LEFT JOIN orchestration_v2_projection_runs r ON r.run_id = m.run_id
       WHERE m.thread_id = ${threadId} AND m.streaming = 0
@@ -766,7 +783,8 @@ const make = Effect.gen(function* () {
         ))
       ORDER BY m.created_at DESC, m.message_id DESC LIMIT 1`;
     if (message === undefined) return null;
-    return isAttachmentOnlyBootstrapPrompt(message.text) ? { ...message, text: "" } : message;
+    const attachmentsOnly = isAttachmentOnlyBootstrapPrompt(message.text);
+    return { ...message, text: attachmentsOnly ? "" : lastMessageText(message.text) };
   });
   const save = Effect.fn("BotService.save")(function* (raw: BotWriteInput) {
     const input = yield* decodeBotWrite(raw);

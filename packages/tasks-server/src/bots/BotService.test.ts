@@ -1,7 +1,8 @@
 import { assert, it } from "@effect/vitest";
-import { MessageId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { EnvironmentId, MessageId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { OrchestrationV2DomainEvent } from "@t3tools/contracts/orchestrationV2";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { serializeAssistantCitation } from "@t3tools/shared/assistantCitations";
 import { ATTACHMENT_ONLY_BOOTSTRAP_PROMPT } from "@t3tools/shared/composerContextReferences";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import {
@@ -1450,6 +1451,32 @@ it.effect("a bot's last message is the last finished one the person or the bot w
         text: long.slice(0, 300),
         at: answered,
       });
+
+      // Cutting between the two halves of an emoji would show a broken character.
+      yield* say({ role: "assistant", text: `${"a".repeat(299)}😀`, createdBy: "agent" });
+      assert.strictEqual((yield* lastMessage)?.text, "a".repeat(299));
+
+      const quote = (comment?: string) =>
+        serializeAssistantCitation({
+          version: 1,
+          environmentId: EnvironmentId.make("local"),
+          threadId: botThread,
+          messageId: MessageId.make("said-1"),
+          text: `The build is ready. ${"More about it. ".repeat(40)}`,
+          start: 0,
+          end: 620,
+          prefix: "",
+          suffix: "",
+          ...(comment === undefined ? {} : { comment }),
+        });
+      for (const [text, shown] of [
+        [`${quote()} Ship it`, "Ship it"],
+        [`${quote("Which one?")}${quote("And when?")}`, "Which one? And when? "],
+        [quote(), `The build is ready. ${"More about it. ".repeat(40)}`.slice(0, 300)],
+      ] as const) {
+        yield* say({ text });
+        assert.strictEqual((yield* lastMessage)?.text, shown);
+      }
 
       const fields = { attachments: [{ type: "image" }] };
       for (const text of ["", ATTACHMENT_ONLY_BOOTSTRAP_PROMPT]) {
