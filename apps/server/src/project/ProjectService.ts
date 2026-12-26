@@ -57,6 +57,8 @@ import * as WorkspacePaths from "../workspace/WorkspacePaths.ts";
 export interface ProjectCreateInput extends ProjectCreatePayload {
   readonly commandId: CommandId;
   readonly projectId: ProjectId;
+  /** Imports only: the folder may be gone, and the project then shows as missing. */
+  readonly allowMissingWorkspaceRoot?: boolean;
 }
 
 export interface ProjectUpdateInput extends ProjectUpdatePayload {
@@ -654,11 +656,13 @@ export const make = Effect.gen(function* () {
   const create: ProjectService["Service"]["create"] = Effect.fn("ProjectService.create")(
     function* (input) {
       yield* rejectWslSharePath(input.projectId, input.workspaceRoot);
-      const workspaceRoot = yield* normalizeWorkspaceRoot({
-        projectId: input.projectId,
-        workspaceRoot: input.workspaceRoot,
-        createIfMissing: input.createWorkspaceRootIfMissing ?? false,
-      });
+      const workspaceRoot = input.allowMissingWorkspaceRoot
+        ? path.resolve(input.workspaceRoot)
+        : yield* normalizeWorkspaceRoot({
+            projectId: input.projectId,
+            workspaceRoot: input.workspaceRoot,
+            createIfMissing: input.createWorkspaceRootIfMissing ?? false,
+          });
       yield* rejectWorktreeContainer(input.projectId, workspaceRoot);
       const trackedFolders = yield* normalizeTrackedFolders(
         input.projectId,

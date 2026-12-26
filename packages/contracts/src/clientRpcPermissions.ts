@@ -16,6 +16,7 @@ import {
 import { PeerLinkLinkPairingInput } from "./peerLink.ts";
 import { ORCHESTRATION_V2_WS_METHODS } from "./orchestrationV2.ts";
 import { WS_METHODS } from "./rpc.ts";
+import { T3_CODE_IMPORT_RPC_METHODS, T3CodeImportStart } from "./t3CodeImport.ts";
 
 /** Incremental client enforcement; the server still authorizes every request. */
 export const CLIENT_GUARDED_RPC_SCOPES = {
@@ -137,12 +138,18 @@ const CLIENT_GUARDED_FEATURE_RPC_SCOPES = {
   "upcomputer.bots.v1.assign": AuthOrchestrationOperateScope,
   "upcomputer.bots.v1.extract": AuthOrchestrationOperateScope,
   "upcomputer.bots.v1.mention": AuthOrchestrationOperateScope,
+  "upcomputer.t3-code-import.v1.start": AuthOrchestrationOperateScope,
+  "upcomputer.t3-code-import.v1.stop": AuthOrchestrationOperateScope,
+  "upcomputer.t3-code-import.v1.clear": AuthOrchestrationOperateScope,
+  "upcomputer.t3-code-import.v1.dismiss": AuthOrchestrationOperateScope,
+  "upcomputer.t3-code-import.v1.scan": AuthOrchestrationOperateScope,
   "upcomputer.user-surveys.v1.report": AuthOrchestrationOperateScope,
   "upcomputer.user-surveys.v1.feedback": AuthOrchestrationOperateScope,
 } as const;
 
 const decodePrepareThread = Schema.decodeUnknownSync(GitPreparePullRequestThreadInput);
 const decodeStackedAction = Schema.decodeUnknownSync(GitRunStackedActionInput);
+const decodeT3CodeImportStart = Schema.decodeUnknownSync(T3CodeImportStart);
 const decodeLinkPairing = Schema.decodeUnknownSync(PeerLinkLinkPairingInput);
 
 export function clientRpcRequiredScopes(
@@ -161,6 +168,15 @@ export function clientRpcRequiredScopes(
       (payload.action === "create_pr" || payload.action === "commit_push_pr")
     )
       return [AuthSourceControlWriteScope, AuthOrchestrationReadScope];
+  }
+  if (method === T3_CODE_IMPORT_RPC_METHODS.start && input !== undefined) {
+    const { settings, shortcuts } = decodeT3CodeImportStart(input);
+    return [
+      AuthOrchestrationOperateScope,
+      ...(settings || shortcuts ? [AuthSettingsWriteScope] : []),
+      // Settings bring the provider instances, which name commands to run.
+      ...(settings ? [AuthProvidersManageScope] : []),
+    ];
   }
   // Handing out access takes holding it: the caller gets back a credential it can spend itself.
   if (method === WS_METHODS.peerLinksPairLink && input !== undefined) {

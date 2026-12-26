@@ -48,7 +48,7 @@ import { randomUuidV4 } from "@t3tools/provider-core/server/randomUuid";
 const IMPORT_EVENT_PREFIX = "migration:v1";
 const TRANSCRIPT_MESSAGE_BATCH_SIZE = 50;
 
-interface LegacyThreadRow {
+export interface LegacyThreadRow {
   readonly thread_id: string;
   readonly project_id: string;
   readonly title: string;
@@ -86,7 +86,7 @@ interface LegacyRepairRow extends LegacyThreadRow {
   readonly projection_updated_at: string;
 }
 
-interface LegacyMessageRow {
+export interface LegacyMessageRow {
   readonly message_id: string;
   readonly thread_id: string;
   readonly role: "user" | "assistant";
@@ -267,7 +267,10 @@ function importedPiProviderThread(
   };
 }
 
-function importedThread(row: LegacyThreadRow, importedAt: DateTime.Utc): OrchestrationV2AppThread {
+export function importedThread(
+  row: LegacyThreadRow,
+  importedAt: DateTime.Utc,
+): OrchestrationV2AppThread {
   const createdAt = dateTimeOr(row.created_at, dateTimeOr(row.updated_at, importedAt));
   const updatedAt = dateTimeOr(row.updated_at, createdAt);
   const threadId = ThreadId.make(row.thread_id);
@@ -330,7 +333,7 @@ function importedThread(row: LegacyThreadRow, importedAt: DateTime.Utc): Orchest
   };
 }
 
-function messageEvents(
+export function messageEvents(
   row: LegacyMessageRow,
   importedAt: DateTime.Utc,
 ): ReadonlyArray<OrchestrationV2DomainEvent> {
