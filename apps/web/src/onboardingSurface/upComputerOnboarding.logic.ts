@@ -79,15 +79,27 @@ export const FIRST_RUN_AGENT_INSTANCE_ID = defaultInstanceIdForDriver(
 );
 
 /**
- * OpenCode turns selectable as soon as settings turn it on, but lists no models
- * until its first check answers, and for a moment the stream still holds the
- * snapshot from while it was off. The composer keeps the setup state until
- * then, so its model picker never flashes "Choose model" in between.
+ * OpenCode turns selectable before its first check lists models, and stays selectable when
+ * the check ends in a warning, such as no models. Until this window's own install has
+ * worked, both are still its setup, so the composer never asks to choose a model.
  */
-export function isFirstRunAgentChecking(entry: ProviderInstanceEntry | undefined): boolean {
-  if (entry?.instanceId !== FIRST_RUN_AGENT_INSTANCE_ID) return false;
+export function isFirstRunAgentSettingUp(
+  entry: ProviderInstanceEntry,
+  setup: {
+    readonly start: "wait" | FirstRunAgentStart | null;
+    readonly startup: Pick<FirstRunAgentStartup, "phase"> | null;
+  },
+): boolean {
+  if (entry.instanceId !== FIRST_RUN_AGENT_INSTANCE_ID) return false;
   const { snapshot } = entry;
-  return snapshot.statusPending === true || !snapshot.enabled || snapshot.status === "disabled";
+  if (snapshot.statusPending === true || !snapshot.enabled || snapshot.status === "disabled") {
+    return true;
+  }
+  return (
+    setup.start === "install" &&
+    setup.startup?.phase !== "ready" &&
+    getOnboardingProviderState(snapshot) !== "ready"
+  );
 }
 
 /**

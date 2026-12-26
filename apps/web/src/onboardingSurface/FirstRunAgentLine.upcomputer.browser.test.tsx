@@ -16,6 +16,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 import "~/components/ChatView";
 import { DraftId, useComposerDraftStore } from "~/composerDraftStore";
 import { __setClientSettingsForTests } from "~/hooks/useSettings";
+import { appAtomRegistry } from "~/rpc/atomRegistry";
 import {
   answerRpc,
   CODEX_PROVIDER,
@@ -70,15 +71,32 @@ const installState = (
   ...overrides,
 });
 
+/** What the server reports, with OpenCode on, once it runs but lists no models. */
+const OPENCODE_WITHOUT_MODELS = {
+  ...OPENCODE_OFF,
+  enabled: true,
+  installed: true,
+  version: "2.0.0",
+  status: "warning",
+  statusReason: "models_missing",
+};
+
 /** A new user's first launch on a computer without agents. */
-async function openWithoutAgents() {
+async function openWithoutAgents(openCode: { readonly enabled: boolean } = OPENCODE_OFF) {
   const stack = new AsyncDisposableStack();
+  // The setup's state outlives the app, so the next test would start in the middle of it.
+  stack.defer(() => appAtomRegistry.reset());
   stack.defer(() => updateNoAgentScreenRecord(() => null));
   stack.use(
     installFakeEnvironment([], {
       extraProjects: [SCRATCH],
       scratchWorkspaceRoot: "/workspace/scratch",
-      providers: [NO_CODEX, OPENCODE_OFF],
+      providers: [NO_CODEX, openCode],
+      settings: {
+        providerInstances: {
+          opencode: { driver: "opencode", enabled: openCode.enabled, config: {} },
+        },
+      },
     }),
   );
   // The server says it made the one project itself, so the workspace is a new user's.
@@ -144,10 +162,8 @@ async function openWithoutAgents() {
   return {
     events,
     nextInstall: (next: Partial<ProviderInstallState>) => (outcome = next),
-    failInstall: () =>
-      push(
-        installState(`install-${attempts}`, { phase: "failed", failureReason: "install_download" }),
-      ),
+    failInstall: (failureReason: ProviderInstallState["failureReason"]) =>
+      push(installState(`install-${attempts}`, { phase: "failed", failureReason })),
     [Symbol.asyncDispose]: () => stack.disposeAsync(),
   };
 }
@@ -170,9 +186,11 @@ it("opens the chat on Install, says there what failed, and leads on from it", as
   await userEvent.keyboard("Hello");
   await expect.element(page.getByTestId("composer-editor")).toHaveTextContent("Hello");
 
-  await userEvent.click(page.getByRole("button", { name: "Report a problem" }));
+  const report = page.getByRole("button", { name: "Report a problem" });
+  const feedback = page.getByRole("textbox", { name: "Your feedback" });
+  await userEvent.click(report);
   await expect
-    .element(page.getByRole("textbox", { name: "Your feedback" }))
+    .element(feedback)
     .toHaveValue("Setting up my first agent failed: install_download\n");
   await userEvent.keyboard("{Escape}");
 
@@ -182,7 +200,11 @@ it("opens the chat on Install, says there what failed, and leads on from it", as
     .element(page.getByRole("status").filter({ hasText: "Setting up your agent" }))
     .toHaveTextContent("Setting up your agent 42%");
 
-  app.failInstall();
+  app.failInstall("install_locked");
+  // The app's own text from the first report gives way to the new reason.
+  await userEvent.click(report);
+  await expect.element(feedback).toHaveValue("Setting up my first agent failed: install_locked\n");
+  await userEvent.keyboard("{Escape}");
   await userEvent.click(page.getByRole("button", { name: "Connect another agent" }));
   await expect.element(install).toBeVisible();
   expect(app.events).toEqual(
@@ -191,8 +213,20 @@ it("opens the chat on Install, says there what failed, and leads on from it", as
       {
         event: "onboarding.no_agent_screen",
         action: "setup_another_way_clicked",
-        during: "download",
+        during: "locked",
       },
     ]),
   );
+});
+
+it("says so in the line alone when the installed agent lists no models", async () => {
+  await using app = await openWithoutAgents(OPENCODE_WITHOUT_MODELS);
+  app.nextInstall({ phase: "succeeded" });
+  await userEvent.click(page.getByRole("button", { name: /Install a free agent/ }));
+
+  const failure = page.getByRole("alert").filter({ hasText: "Free models aren't available" });
+  await expect.element(failure).toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Try again" })).toBeVisible();
+  await expect.element(page.getByText("needs attention")).not.toBeInTheDocument();
+  await expect.element(page.getByText("Choose model")).not.toBeInTheDocument();
 });

@@ -421,6 +421,7 @@ import { CONVERSATION_UNDER_HIDDEN_HEADER_CLASS } from "./chat/chatHeaderLayout"
 import { isFailedHistoryLoad } from "./chat/MessagesTimeline.logic";
 import { ThreadTimeline } from "./chat/ThreadTimeline";
 import { answeringAgentSetupOffer, useAgentSetupOffer } from "../onboardingSurface/AgentSetupOffer";
+import { useFirstRunAgentSettingUp } from "../onboardingSurface/FirstRunAgent";
 import { FirstRunAgentLineSlot } from "../onboardingSurface/FirstRunAgentLine";
 import { StarterPrompts } from "../onboardingSurface/StarterPrompts";
 import { NativeChildWorkDialog } from "./chat/NativeChildWorkDialog";
@@ -2180,12 +2181,21 @@ export default function ChatView(props: ChatViewProps) {
     activeProviderStatus,
   );
   const providerStatusDismissed = useProviderStatusBannerDismissed(providerStatusDismissalKey);
-  const visibleProviderStatus = shouldShowProviderStatusBanner(
-    activeProviderStatus,
-    providerStatusDismissed,
-  )
-    ? activeProviderStatus
-    : null;
+  // UpComputer: the first agent's setup says itself what failed, in the chat or its composer.
+  const firstRunAgentSettingUp = useFirstRunAgentSettingUp(
+    environmentId,
+    selectedProviderEntry,
+    serverConfig !== null,
+  );
+  const firstRunAgentShown =
+    firstRunAgentSettingUp &&
+    modelPickerLockedProvider === null &&
+    multipleModelSelections === null;
+  const visibleProviderStatus =
+    !firstRunAgentShown &&
+    shouldShowProviderStatusBanner(activeProviderStatus, providerStatusDismissed)
+      ? activeProviderStatus
+      : null;
   const hasTimelineTopBanner = Boolean(timelineThreadError) || visibleProviderStatus !== null;
   const activeProjectCwd = activeProject?.workspaceRoot ?? null;
   const activeThreadWorktreePath = activeThread?.worktreePath ?? null;

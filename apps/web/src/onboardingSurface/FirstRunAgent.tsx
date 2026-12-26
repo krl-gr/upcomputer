@@ -13,6 +13,7 @@ import { serverEnvironment } from "../state/server";
 import { environmentThreadShells } from "../state/threads";
 import { useAtomCommand } from "../state/use-atom-command";
 import { getOnboardingProviderState } from "../onboarding/providerReadiness.logic";
+import type { ProviderInstanceEntry } from "../providerInstances";
 import { shouldCreateAgentSetupOffer, updateAgentSetupOfferRecord } from "./agentSetupOffer.logic";
 import { updateNoAgentScreenRecord } from "./noAgentScreenRecord";
 import {
@@ -28,6 +29,7 @@ import {
   firstRunAgentRetryInstalls,
   firstRunAgentRetrying,
   firstRunAgentStartupPhase,
+  isFirstRunAgentSettingUp,
   latchFirstRunAgentStart,
   resolveFirstRunAgentAutoRetry,
   resolveFirstRunAgentStartupFailure,
@@ -487,6 +489,19 @@ export function useFirstRunAgentStarterEnvironment(
   const [kept, setKept] = useState<EnvironmentId | null>(null);
   if (kept === null && requested !== null) setKept(requested);
   return kept ?? requested;
+}
+
+/**
+ * Whether a chat with this agent selected shows the first agent's setup: its line, the
+ * composer's own state, and no general banner about the same agent.
+ */
+export function useFirstRunAgentSettingUp(
+  environmentId: EnvironmentId,
+  entry: ProviderInstanceEntry | undefined,
+  catalogKnown: boolean,
+): boolean {
+  const setup = useAtomValue(firstRunAgentAtom(environmentId));
+  return entry === undefined ? catalogKnown : isFirstRunAgentSettingUp(entry, setup);
 }
 
 /**

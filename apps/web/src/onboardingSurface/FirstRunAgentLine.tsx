@@ -10,11 +10,14 @@ import { getOnboardingProviderState } from "../onboarding/providerReadiness.logi
 import type { ProviderInstanceEntry } from "../providerInstances";
 import { requestSendFeedback } from "../sendFeedback/sendFeedbackStore";
 import { useSendFeedbackAvailable } from "../sendFeedback/useSendFeedback";
-import { useFirstRunAgentActions, useFirstRunAgentStatus } from "./FirstRunAgent";
+import {
+  useFirstRunAgentActions,
+  useFirstRunAgentSettingUp,
+  useFirstRunAgentStatus,
+} from "./FirstRunAgent";
 import { FIRST_RUN_AGENT_COPY as COPY } from "./firstRunAgentCopy";
 import {
   firstRunAgentDownloadPercent,
-  isFirstRunAgentChecking,
   resolveFirstRunAgentView,
   type FirstRunAgentView,
 } from "./upComputerOnboarding.logic";
@@ -46,7 +49,7 @@ export function FirstRunAgentLineSlot({
   const canReport = useSendFeedbackAvailable();
   const firstRunAgent = useFirstRunAgentStatus(
     environmentId,
-    providerEntry === undefined ? catalogKnown : isFirstRunAgentChecking(providerEntry),
+    useFirstRunAgentSettingUp(environmentId, providerEntry, catalogKnown),
   );
   const actions = useFirstRunAgentActions(environmentId, firstRunAgent);
   const { status, retrying } = firstRunAgent;

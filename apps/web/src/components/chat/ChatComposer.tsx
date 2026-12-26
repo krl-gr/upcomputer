@@ -341,12 +341,10 @@ import { Button } from "../ui/button";
 import { closeOpenPopups } from "../ui/open-popups";
 import { Spinner } from "../ui/spinner";
 import { useManagedPolicy } from "../../state/managedPolicy";
-import {
-  composerProviderSetupInstanceId,
-  isFirstRunAgentChecking,
-} from "../../onboardingSurface/upComputerOnboarding.logic";
+import { composerProviderSetupInstanceId } from "../../onboardingSurface/upComputerOnboarding.logic";
 import {
   useFirstRunAgentActions,
+  useFirstRunAgentSettingUp,
   useFirstRunAgentStatus,
 } from "../../onboardingSurface/FirstRunAgent";
 import { ComposerControl } from "./ComposerControl";
@@ -1370,12 +1368,14 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   });
   const noSelectableProvider =
     selectedProviderEntry === undefined && multipleModelSelections === null;
+  const firstRunAgentSettingUp = useFirstRunAgentSettingUp(
+    environmentId,
+    selectedProviderEntry,
+    providerCatalogKnown,
+  );
   const firstRunAgent = useFirstRunAgentStatus(
     environmentId,
-    lockedProvider === null &&
-      (noSelectableProvider
-        ? providerCatalogKnown
-        : multipleModelSelections === null && isFirstRunAgentChecking(selectedProviderEntry)),
+    lockedProvider === null && multipleModelSelections === null && firstRunAgentSettingUp,
   );
   const firstRunAgentActions = useFirstRunAgentActions(environmentId, firstRunAgent);
   const firstRunAgentStatus = firstRunAgent.status;

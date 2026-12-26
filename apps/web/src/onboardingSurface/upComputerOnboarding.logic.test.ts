@@ -19,7 +19,7 @@ import {
   FIRST_RUN_AGENT_START_TIMEOUT_MS,
   firstRunAgentStartupPhase,
   type FirstRunAgentStartup,
-  isFirstRunAgentChecking,
+  isFirstRunAgentSettingUp,
   latchFirstRunAgentStart,
   noAgentScreenClosesForAgent,
   noAgentScreenFreeAgentReady,
@@ -687,7 +687,7 @@ describe("firstRunWorkspaceProjects", () => {
   });
 });
 
-describe("isFirstRunAgentChecking", () => {
+describe("isFirstRunAgentSettingUp", () => {
   const entry = (snapshot: ServerProvider): ProviderInstanceEntry => ({
     instanceId: snapshot.instanceId,
     driverKind: snapshot.driver,
@@ -701,17 +701,27 @@ describe("isFirstRunAgentChecking", () => {
     models: [],
   });
 
+  const settingUp = (
+    snapshot: ServerProvider,
+    setup: Parameters<typeof isFirstRunAgentSettingUp>[1] = { start: "skip", startup: null },
+  ) => isFirstRunAgentSettingUp(entry(snapshot), setup);
+
   it("holds the composer only for OpenCode before its first check answers", () => {
-    expect(isFirstRunAgentChecking(entry(provider("opencode", { statusPending: true })))).toBe(
-      true,
-    );
-    expect(isFirstRunAgentChecking(entry(provider("opencode")))).toBe(false);
+    expect(settingUp(provider("opencode", { statusPending: true }))).toBe(true);
+    expect(settingUp(provider("opencode"))).toBe(false);
     // Settings turned it on, but the stream still holds the snapshot from while it was off.
-    expect(isFirstRunAgentChecking(entry(provider("opencode", { enabled: false })))).toBe(true);
-    expect(isFirstRunAgentChecking(entry(provider("opencode", { status: "disabled" })))).toBe(true);
-    expect(isFirstRunAgentChecking(entry(provider("claudeAgent", { statusPending: true })))).toBe(
-      false,
-    );
-    expect(isFirstRunAgentChecking(undefined)).toBe(false);
+    expect(settingUp(provider("opencode", { enabled: false }))).toBe(true);
+    expect(settingUp(provider("opencode", { status: "disabled" }))).toBe(true);
+    expect(settingUp(provider("claudeAgent", { statusPending: true }))).toBe(false);
+  });
+
+  it("keeps a warning from this window's own install as setup until OpenCode has worked", () => {
+    const noModels = provider("opencode", { status: "warning", statusReason: "models_missing" });
+    const install = { start: "install", startup: { phase: "starting" } } as const;
+    expect(settingUp(noModels, install)).toBe(true);
+    expect(settingUp(noModels, { ...install, startup: { phase: "ready" } })).toBe(false);
+    expect(settingUp(noModels, { start: "skip", startup: null })).toBe(false);
+    // The server restarted before the window saw the install end, and OpenCode works.
+    expect(settingUp(provider("opencode"), { start: "install", startup: null })).toBe(false);
   });
 });
