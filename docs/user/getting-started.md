@@ -30,6 +30,19 @@ To use your own subscription, sign in to its agent and turn it on in **Settings 
 
 Other agents are listed in the [provider setup table](./install.md#providers).
 
+## Coming from T3 Code
+
+If T3 Code's data is on this computer, the sidebar offers to import it once. You can also start
+from **Settings → Projects → Import from T3 Code** at any time. Pick the projects to bring. Their
+threads come with them, and settled threads go to the archive.
+
+- T3 Code is only read, never changed, so you can keep using both apps.
+- Settings and keyboard shortcuts you already changed in Up.computer stay as they are.
+- Sign-ins, API keys, scheduled prompts and running work are not copied. If an agent asks
+  you to sign in, do it in **Settings → Providers**.
+- Importing again later adds only new threads. New messages in threads you already imported are
+  not added.
+
 ## Your first chat
 
 Type a message in the composer and send it. A chat (a thread) can work in one of your projects,
