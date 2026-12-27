@@ -418,6 +418,7 @@ import {
   resolveWorkspaceFilePath,
   resolveWorkspaceRelativeFilePath,
 } from "../files/filePath";
+import { useDelayedThinkingRow } from "./useDelayedThinkingRow";
 import { useForkFromRun } from "./useForkFromRun";
 import { resolveUserMessageIntentBadge } from "./userMessageIntentBadge";
 import {
@@ -3543,7 +3544,7 @@ function useThreadFeedPresentation(
   const [feedCache] = useState(createThreadFeedCache);
   const messages = useMessages();
   const locale = useLocale();
-  const presentation = appendPendingThreadMessages(
+  const derived = appendPendingThreadMessages(
     deriveThreadFeedPresentation(
       props.feed,
       props.latestRun,
@@ -3571,6 +3572,7 @@ function useThreadFeedPresentation(
     props.feed,
     props.queuedMessages,
   );
+  const presentation = useDelayedThinkingRow(derived);
   const failedRunIds = failedFeedRunIds(props.feed, props.latestRun, feedCache);
   return { presentation, failedRunIds };
 }
