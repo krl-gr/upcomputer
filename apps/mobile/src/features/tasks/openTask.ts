@@ -1,6 +1,6 @@
 import { StackActions, useNavigation, useRoute, type Route } from "@react-navigation/native";
 import { use } from "react";
-import { Keyboard } from "react-native";
+import { KeyboardController } from "react-native-keyboard-controller";
 
 import { botChatKey, setBotChatPanelOpen } from "../bots/chat/botChatChrome";
 import { BotChatScreenContext } from "../bots/chat/botChatPanelContext";
@@ -26,7 +26,8 @@ export function useOpenTask() {
     readonly taskId: string;
     readonly title: string;
   }) => {
-    Keyboard.dismiss();
+    // React Native's own dismiss does not reach the composer's native field.
+    void KeyboardController.dismiss();
     if (inBotChat && chat !== null) {
       updateSidePanel(chat, (state) => openSidePanelTaskTab(state, task));
       setBotChatPanelOpen(chat, true);

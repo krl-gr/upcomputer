@@ -5,9 +5,11 @@ import {
   splitMarkdown,
   withMarkdownDefinitions,
 } from "@t3tools/shared/markdownChunks";
+import { use } from "react";
 import { Platform, View } from "react-native";
 
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
+import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
 import { useMarkdownPreviewStyles } from "../files/FileMarkdownPreview";
 import { SourceFileSurface } from "../files/SourceFileSurface";
 import { ArtifactMarkdown } from "./ArtifactMarkdown";
@@ -21,6 +23,7 @@ export function ArtifactDocument(props: {
   readonly onLinkPress: (href: string) => void;
 }) {
   const { insets } = props;
+  const leaveComposer = use(BotChatPanelContext)?.leaveComposer;
   const styles = useMarkdownPreviewStyles();
   // Only chunks near the viewport mount, so only they pay for the native parse.
   const { chunks, definitions } = splitMarkdown(props.markdown);
@@ -37,6 +40,7 @@ export function ArtifactDocument(props: {
   return (
     <LegendList
       renderScrollComponent={NativeScrollView}
+      onScrollBeginDrag={leaveComposer}
       style={{ flex: 1 }}
       contentInsetAdjustmentBehavior="never"
       contentInset={android ? undefined : { top: insets.top, bottom: insets.bottom }}

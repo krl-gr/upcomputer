@@ -68,11 +68,11 @@ export function ArtifactsView(props: {
       artifactProjectKey({ environmentId: artifact.environmentId, id: artifact.projectId }) ===
         projectKey,
   );
-  const inPanel = use(BotChatPanelContext) !== null;
+  const panel = use(BotChatPanelContext);
   const top = useContentTopInset();
   const bottom = useContentBottomInset();
   const android = Platform.OS === "android";
-  const insets = inPanel ? { top, bottom } : undefined;
+  const insets = panel ? { top, bottom } : undefined;
 
   const retry = () => {
     for (const { environmentId } of reachable) artifactStore.retryList(environmentId);
@@ -115,6 +115,7 @@ export function ArtifactsView(props: {
           <LegendList
             scrollEnabled={scrollEnabled}
             onScroll={onScroll}
+            onScrollBeginDrag={panel?.leaveComposer}
             // Another look or another filter starts the list from its top.
             key={JSON.stringify([view, filters, projectKey])}
             data={artifacts}

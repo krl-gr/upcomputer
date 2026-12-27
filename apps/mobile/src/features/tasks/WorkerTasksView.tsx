@@ -8,7 +8,8 @@ import { OPEN_ALL_CONFIRM_ABOVE, openAllOfGroup } from "@t3tools/tasks-client/ta
 import { CURRENT_TASK_WORKFLOW_VERSION } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react-native";
 import { use, useEffect, useEffectEvent, useRef, useState } from "react";
-import { Keyboard, Platform, Pressable, View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
+import { KeyboardController } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
@@ -22,6 +23,7 @@ import { useContentTopInset } from "../../components/ui/useBarInset";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { useNativeColumnLayoutMetrics } from "../../native/native-layout-metrics";
 import { useProjects } from "../../state/entities";
+import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
 import { BotChatTaskListDrag } from "../bots/chat/BotChatTaskListDrag";
 import { useAdaptiveWorkspaceLayout } from "../layout/adaptive-workspace-context";
 import {
@@ -166,6 +168,7 @@ export function WorkerTasksView(props: {
 
   // The chat's side panel, where a task opens as a tab: "Open all" on a group's header.
   const taskTabs = use(TaskTabsContext);
+  const leaveComposer = use(BotChatPanelContext)?.leaveComposer;
   const openGroup = (group: {
     readonly title: string;
     readonly count: number;
@@ -208,7 +211,8 @@ export function WorkerTasksView(props: {
   const { layout } = useAdaptiveWorkspaceLayout();
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const selectTask = (task: ScopedTaskListItem, runStatus?: string) => {
-    Keyboard.dismiss();
+    // React Native's own dismiss does not reach a chat composer's native field.
+    void KeyboardController.dismiss();
     setSelectedKey(`t:${task.id}`);
     selectDetail({
       name: "Task",
@@ -285,6 +289,7 @@ export function WorkerTasksView(props: {
               paddingTop: 4 + (Platform.OS === "android" ? contentTopInset : 0),
               paddingBottom: Math.max(bottomSafeArea, workspace?.bottomClearance ?? 0),
             }}
+            onScrollBeginDrag={leaveComposer}
             onScroll={(event) => {
               onScroll?.();
               workspace?.recordScrollOffset(

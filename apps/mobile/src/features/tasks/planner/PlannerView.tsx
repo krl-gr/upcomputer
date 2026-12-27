@@ -23,17 +23,10 @@ import {
 } from "@t3tools/tasks-contracts/v1";
 import { n, part as gtPart, plural, useGT, useLocale } from "gt-react-native";
 import type { MenuAction } from "@react-native-menu/menu";
-import { memo, useEffectEvent, useMemo, useState } from "react";
-import {
-  Alert,
-  Keyboard,
-  Platform,
-  Pressable,
-  ScrollView,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { memo, use, useEffectEvent, useMemo, useState } from "react";
+import { Alert, Platform, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { KeyboardController } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppActivityIndicator } from "../../../components/ui/AppActivityIndicator";
@@ -49,6 +42,7 @@ import { NativeScrollView } from "../../../native/NativeScrollViewMarker";
 import { useNativeColumnLayoutMetrics } from "../../../native/native-layout-metrics";
 import { useProjects } from "../../../state/entities";
 import { useWorkspaceState } from "../../../state/workspace";
+import { BotChatPanelContext } from "../../bots/chat/botChatPanelContext";
 import { useSelectWorkspaceDetail } from "../../layout/workspace/useSelectWorkspaceDetail";
 import { trackedPress } from "../../observability/uiAnalytics";
 import { RowControl } from "../RowControl";
@@ -209,8 +203,10 @@ function PlannerBody(props: {
     const task = snapshot.view.tasks.get(id);
     return task ? [task] : [];
   });
+  const leaveComposer = use(BotChatPanelContext)?.leaveComposer;
   const openTask = (taskId: string, title: string) => {
-    Keyboard.dismiss();
+    // React Native's own dismiss does not reach a chat composer's native field.
+    void KeyboardController.dismiss();
     selectDetail({
       name: "Task",
       params: { environmentId: String(props.environmentId), taskId, title },
@@ -557,6 +553,7 @@ function PlannerBody(props: {
             recycleItems
             showsVerticalScrollIndicator={Platform.OS !== "android"}
             renderScrollComponent={Platform.OS === "ios" ? NativeScrollView : undefined}
+            onScrollBeginDrag={leaveComposer}
             style={{ flex: 1 }}
             contentContainerStyle={{ paddingTop: 8, paddingBottom: bottomInset + 8 }}
             onEndReached={() => {

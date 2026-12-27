@@ -38,6 +38,7 @@ import {
   useBotChatPanelOpen,
   useBotChatPanelSource,
 } from "./botChatChrome";
+import { watchTaps } from "./panelTaps";
 
 /**
  * Hands the chat route's side panel to the layer inside the chat screen. The route builds the
@@ -88,6 +89,8 @@ export function BotChatPanelLayer(props: {
   readonly cardsHeight: SharedValue<number>;
   /** How much of that height slides under the keyboard. */
   readonly keyboardOffset: number;
+  /** Takes the cursor out of the composer; the same function on every render. */
+  readonly leaveComposer: () => void;
 }) {
   const chrome = useBotChatChrome(props.environmentId, props.threadId);
   return chrome ? <Layer {...props} threadKey={chrome.threadKey} /> : null;
@@ -98,8 +101,9 @@ function Layer(props: {
   readonly composerHeight: SharedValue<number>;
   readonly cardsHeight: SharedValue<number>;
   readonly keyboardOffset: number;
+  readonly leaveComposer: () => void;
 }) {
-  const { threadKey, composerHeight, cardsHeight, keyboardOffset } = props;
+  const { threadKey, composerHeight, cardsHeight, keyboardOffset, leaveComposer } = props;
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const open = useBotChatPanelOpen(threadKey);
@@ -151,9 +155,20 @@ function Layer(props: {
     },
   );
   const panel = useMemo(
-    () => ({ threadKey, composerHeight, cardsHeight, composerInset, shown: open, warm }),
-    [threadKey, composerHeight, cardsHeight, composerInset, open, warm],
+    () => ({
+      threadKey,
+      composerHeight,
+      cardsHeight,
+      composerInset,
+      shown: open,
+      warm,
+      leaveComposer,
+    }),
+    [threadKey, composerHeight, cardsHeight, composerInset, open, warm, leaveComposer],
   );
+  // A dropped task or a quote opens the keyboard over the tab row. A tap in the panel closes it,
+  // as a tap on the messages does.
+  const taps = useMemo(() => watchTaps(leaveComposer), [leaveComposer]);
   return (
     <>
       <BotChatBottomFade style={fadeStyle} />
@@ -164,6 +179,7 @@ function Layer(props: {
           pointerEvents={open ? "auto" : "none"}
           accessibilityElementsHidden={!open}
           importantForAccessibility={open ? "auto" : "no-hide-descendants"}
+          {...taps}
         >
           <BotChatPanelContext value={panel}>
             <InspectorCloseContext value={close}>

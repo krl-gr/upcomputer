@@ -1710,9 +1710,9 @@ function ThreadDetailBody(
     }
   };
 
-  const collapseComposer = () => {
+  const collapseComposer = useStableCallback(() => {
     composerEditorRef.current?.blur();
-  };
+  });
 
   const canCiteAssistantText =
     props.composerDraftKey !== null &&
@@ -1991,6 +1991,7 @@ function ThreadDetailBody(
           composerHeight={contentInsetEndAdjustment}
           cardsHeight={composerPanelsHeight}
           keyboardOffset={composerKeyboardOffset}
+          leaveComposer={collapseComposer}
         />
       ) : null}
       {showContent ? (

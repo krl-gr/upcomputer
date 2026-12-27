@@ -19,6 +19,11 @@ export const BotChatPanelContext = createContext<{
   readonly shown: boolean;
   /** The panel's views may mount: it is shown, or the chat has settled since it opened. */
   readonly warm: boolean;
+  /**
+   * Takes the cursor out of the chat's composer, whose keyboard covers the tab row. A field in the
+   * panel keeps its own. A list or page calls it as a finger starts to scroll it.
+   */
+  readonly leaveComposer: () => void;
 } | null>(null);
 
 /**

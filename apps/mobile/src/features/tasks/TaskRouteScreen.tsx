@@ -38,6 +38,7 @@ import { useEnvironments } from "../../state/environments";
 import { peerLinkEnvironment, useLinkedEnvironments } from "../../state/peerLinks";
 import { useEnvironmentQuery } from "../../state/query";
 import { useWorkspaceState } from "../../state/workspace";
+import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
 import { useAdaptiveWorkspaceLayout } from "../layout/AdaptiveWorkspaceLayout";
 import { useAndroidWorkspaceBack } from "../layout/workspace/useAndroidWorkspaceNavigation";
 import {
@@ -156,6 +157,7 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
     ) === "enabled";
   const archived = task?.archivedAt != null;
   const scrollRef = useRef<ScrollViewInstance>(null);
+  const leaveComposer = use(BotChatPanelContext)?.leaveComposer;
   const adjustsForKeyboard = useAdjustsForKeyboard();
   const scrolledToRuns = useRef(params.runStatus === undefined);
   // Android's bar shows the title once the page's own title has scrolled under it.
@@ -294,6 +296,7 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
           automaticallyAdjustsScrollIndicatorInsets={tabInsets === undefined}
           keyboardShouldPersistTaps="handled"
           automaticallyAdjustKeyboardInsets={adjustsForKeyboard}
+          onScrollBeginDrag={leaveComposer}
           scrollEventThrottle={Platform.OS === "android" ? 32 : undefined}
           onScroll={
             Platform.OS === "android"
