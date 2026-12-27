@@ -1,5 +1,5 @@
 diff --git a/react-native.js b/react-native.js
-index 785118ab1ac204e831ea6167331a6e8dbc34ed98..acaa0cb8eee17ba595dd85b5a28a1a677f5a7685 100644
+index 785118ab1ac204e831ea6167331a6e8dbc34ed98..0c371feea70a1693b8f6c40ff0f2ba8cac2d21c1 100644
 --- a/react-native.js
 +++ b/react-native.js
 @@ -1344,7 +1344,8 @@ function checkAtBottom(ctx, allowedEdge, allowGateCreatedInCurrentCheck) {
@@ -12,7 +12,58 @@ index 785118ab1ac204e831ea6167331a6e8dbc34ed98..acaa0cb8eee17ba595dd85b5a28a1a67
      const isAtEnd = isContentLess || distanceFromEnd <= EDGE_POSITION_EPSILON;
      const deferEndExit = !isAtEnd && state.measuringContainersInLayout && (maintainingScrollAtEnd === "pending-instant" || maintainingScrollAtEnd === "pending-animated") && !state.endFollowInterrupted && peek$(ctx, "isAtEnd");
      if (!deferEndExit) set$(ctx, "isAtEnd", isAtEnd);
-@@ -2502,6 +2503,9 @@ function finishScrollTo(ctx) {
+@@ -1836,6 +1837,35 @@ function resolvePendingNativeMVCPAdjust(ctx, newScroll) {
+   }
+   return false;
+ }
++// Up.computer patch: a shrink counts on iOS clamping the offset, and a growth moves it by a relative adjust. When
++// one task does both, iOS may mount them together, clamp nothing and end up past the end until the next follow
++// scroll some frames later. Whether it does is not visible here, so land on the end right after the mount.
++function settleIosEndFollow(ctx, didShrink, didGrow) {
++  const state = ctx.state;
++  const pass = state.iosEndFollowPass || (state.iosEndFollowPass = { didGrow: false, didShrink: false });
++  pass.didShrink = pass.didShrink || didShrink;
++  pass.didGrow = pass.didGrow || didGrow;
++  state.scheduledWork.microtask(() => {
++    var _a3;
++    state.iosEndFollowPass = void 0;
++    if (!pass.didShrink || !pass.didGrow || state.isDragging || state.userScrollContentSize !== void 0 || state.scrollingTo || !peek$(ctx, "isFollowingEnd")) return;
++    (_a3 = state.refScroller.current) == null ? void 0 : _a3.scrollTo({ animated: false, ...getNativeScrollPoint(ctx, getScrollRangeEnd(ctx)) });
++  }, "iosEndFollowPass");
++}
++// Up.computer patch: a new row counts with the average size of its type until it is measured. Android can draw a
++// frame in between, so following that guess lifts the feed by it and drops it again. Follow once it is measured.
++function getUnmeasuredEndSize(ctx, idsInView) {
++  const state = ctx.state;
++  if (Platform.OS !== "android") return 0;
++  const firstVisibleId = idsInView.find((id) => state.indexByKey.get(id) !== void 0);
++  if (firstVisibleId === void 0) return 0;
++  let size = 0;
++  for (let index = state.indexByKey.get(firstVisibleId) + 1; index < state.props.data.length; index++) {
++    const id = getId(state, index);
++    if (!state.sizesKnown.has(id)) size += state.sizes.get(id) || 0;
++  }
++  return size;
++}
+ function prepareMVCP(ctx, dataChanged, adjustmentSource) {
+   var _a3, _b, _c;
+   const state = ctx.state;
+@@ -2017,11 +2047,13 @@ function prepareMVCP(ctx, dataChanged, adjustmentSource) {
+       const shouldMaintainEnd = follow && !follow.animated && (dataChanged ? shouldMaintainScrollAtEndOnDataChange(state) : adjustmentSource === "item-size" ? follow.onItemLayout : adjustmentSource === "layout" && follow.onLayout) && state.didFinishInitialScroll && !state.isDragging && state.userScrollContentSize === void 0 && !state.visibleContentAnchor && !state.scrollingTo && !((_a4 = ctx.scrollRequestTracker) == null ? void 0 : _a4.isWaitingToRun()) && peek$(ctx, "isFollowingEnd");
+       if (shouldMaintainEnd) {
+         const endOffset = getScrollRangeEnd(ctx);
++        const didShrink = state.scroll > endOffset + MVCP_POSITION_EPSILON;
+         if (state.scroll > endOffset) {
+           state.scroll = endOffset;
+           state.scrollPending = endOffset;
+         }
+-        positionDiff = endOffset - state.scroll;
++        positionDiff = Math.max(0, endOffset - getUnmeasuredEndSize(ctx, idsInView) - state.scroll);
++        if (Platform.OS === "ios") settleIosEndFollow(ctx, didShrink, positionDiff > MVCP_POSITION_EPSILON);
+       }
+       if (Platform.OS === "android" && !dataChanged && scrollTarget === void 0) {
+         const maxScroll = getScrollRangeEnd(ctx);
+@@ -2502,6 +2534,9 @@ function finishScrollTo(ctx) {
    var _a3, _b, _c;
    const state = ctx.state;
    if (state == null ? void 0 : state.scrollingTo) {
@@ -22,7 +73,7 @@ index 785118ab1ac204e831ea6167331a6e8dbc34ed98..acaa0cb8eee17ba595dd85b5a28a1a67
      cancelScrollCompletionChecks(state);
      const resolvePendingScroll = ((_a3 = ctx.scrollRequestTracker) == null ? void 0 : _a3.isWaitingToRun()) ? void 0 : state.pendingScrollResolve;
      if (resolvePendingScroll) {
-@@ -7486,6 +7490,10 @@ function handleLayout(ctx, layoutParam, setCanRender) {
+@@ -7486,6 +7521,10 @@ function handleLayout(ctx, layoutParam, setCanRender) {
      if (state) {
        const crossAxisPadding = state.props.horizontal ? (state.props.stylePaddingTop || 0) + (state.props.stylePaddingBottom || 0) : (state.props.stylePaddingLeft || 0) + (state.props.stylePaddingRight || 0);
        state.needsOtherAxisSize = otherAxisSize - crossAxisPadding < 10;
@@ -33,7 +84,7 @@ index 785118ab1ac204e831ea6167331a6e8dbc34ed98..acaa0cb8eee17ba595dd85b5a28a1a67
      }
      if (IS_DEV && measuredLength === 0) {
        warnDevOnce(
-@@ -7570,6 +7578,7 @@ function saveItemSizeEstimates(ctx, owner) {
+@@ -7570,6 +7609,7 @@ function saveItemSizeEstimates(ctx, owner) {
  }
  
  // src/core/onScroll.ts
@@ -41,7 +92,7 @@ index 785118ab1ac204e831ea6167331a6e8dbc34ed98..acaa0cb8eee17ba595dd85b5a28a1a67
  function trackInitialScrollNativeProgress(state, newScroll) {
    const initialNativeScrollWatchdog = initialScrollWatchdog.get(state);
    const didInitialScrollReachTarget = !!initialNativeScrollWatchdog && initialScrollWatchdog.didReachTarget(newScroll, initialNativeScrollWatchdog);
-@@ -7628,7 +7637,16 @@ function onScroll(ctx, event, notify = true) {
+@@ -7628,7 +7668,16 @@ function onScroll(ctx, event, notify = true) {
    if (shouldIgnoreNegativeInsetChange) {
      return;
    }
@@ -59,7 +110,7 @@ index 785118ab1ac204e831ea6167331a6e8dbc34ed98..acaa0cb8eee17ba595dd85b5a28a1a67
    const nativeScreenReaderEnabled = Platform.OS !== "web" && isScreenReaderEnabled();
    if (Platform.OS !== "web") {
      const axis = state.props.horizontal ? "width" : "height";
-@@ -7750,7 +7768,7 @@ var ScheduledWork = class {
+@@ -7750,7 +7799,7 @@ var ScheduledWork = class {
    }
    frame(callback, key) {
      this.cancel(key);
@@ -68,7 +119,7 @@ index 785118ab1ac204e831ea6167331a6e8dbc34ed98..acaa0cb8eee17ba595dd85b5a28a1a67
      this.work.set(key, work);
      const handle = requestAnimationFrame(() => {
        if (this.work.get(key) === work) {
-@@ -7770,6 +7788,11 @@ var ScheduledWork = class {
+@@ -7770,6 +7819,11 @@ var ScheduledWork = class {
        work.cancel();
      }
    }
@@ -80,7 +131,7 @@ index 785118ab1ac204e831ea6167331a6e8dbc34ed98..acaa0cb8eee17ba595dd85b5a28a1a67
    has(key) {
      return this.work.has(key);
    }
-@@ -8288,7 +8311,10 @@ function createImperativeHandle(ctx, scheduleImperativeScrollCommit) {
+@@ -8288,7 +8342,10 @@ function createImperativeHandle(ctx, scheduleImperativeScrollCommit) {
        contentLength: getContentSize(ctx),
        data: state.props.data,
        dataKey: state.props.dataKey,
@@ -92,7 +143,7 @@ index 785118ab1ac204e831ea6167331a6e8dbc34ed98..acaa0cb8eee17ba595dd85b5a28a1a67
        elementAtIndex: (index) => {
          var _a3;
          return (_a3 = ctx.viewRefs.get(findContainerId(ctx, getId(state, index)))) == null ? void 0 : _a3.current;
-@@ -8329,6 +8355,7 @@ function createImperativeHandle(ctx, scheduleImperativeScrollCommit) {
+@@ -8329,6 +8386,7 @@ function createImperativeHandle(ctx, scheduleImperativeScrollCommit) {
          return;
        }
        state.viewabilityInsetEnd = next;
@@ -101,7 +152,7 @@ index 785118ab1ac204e831ea6167331a6e8dbc34ed98..acaa0cb8eee17ba595dd85b5a28a1a67
        if (state.viewabilityConfigCallbackPairs && state.startNoBuffer != null && state.endNoBuffer != null) {
          updateViewableItems(
 diff --git a/react-native.mjs b/react-native.mjs
-index 8aae009e1fcd890150e5f216c488ef8ee1747940..34e544afbfec77cd169b021e6df3c1f778908863 100644
+index 8aae009e1fcd890150e5f216c488ef8ee1747940..d7a33f261b5cadd0695882e03873a9324b972615 100644
 --- a/react-native.mjs
 +++ b/react-native.mjs
 @@ -1323,7 +1323,8 @@ function checkAtBottom(ctx, allowedEdge, allowGateCreatedInCurrentCheck) {
@@ -114,7 +165,58 @@ index 8aae009e1fcd890150e5f216c488ef8ee1747940..34e544afbfec77cd169b021e6df3c1f7
      const isAtEnd = isContentLess || distanceFromEnd <= EDGE_POSITION_EPSILON;
      const deferEndExit = !isAtEnd && state.measuringContainersInLayout && (maintainingScrollAtEnd === "pending-instant" || maintainingScrollAtEnd === "pending-animated") && !state.endFollowInterrupted && peek$(ctx, "isAtEnd");
      if (!deferEndExit) set$(ctx, "isAtEnd", isAtEnd);
-@@ -2481,6 +2482,9 @@ function finishScrollTo(ctx) {
+@@ -1815,6 +1816,35 @@ function resolvePendingNativeMVCPAdjust(ctx, newScroll) {
+   }
+   return false;
+ }
++// Up.computer patch: a shrink counts on iOS clamping the offset, and a growth moves it by a relative adjust. When
++// one task does both, iOS may mount them together, clamp nothing and end up past the end until the next follow
++// scroll some frames later. Whether it does is not visible here, so land on the end right after the mount.
++function settleIosEndFollow(ctx, didShrink, didGrow) {
++  const state = ctx.state;
++  const pass = state.iosEndFollowPass || (state.iosEndFollowPass = { didGrow: false, didShrink: false });
++  pass.didShrink = pass.didShrink || didShrink;
++  pass.didGrow = pass.didGrow || didGrow;
++  state.scheduledWork.microtask(() => {
++    var _a3;
++    state.iosEndFollowPass = void 0;
++    if (!pass.didShrink || !pass.didGrow || state.isDragging || state.userScrollContentSize !== void 0 || state.scrollingTo || !peek$(ctx, "isFollowingEnd")) return;
++    (_a3 = state.refScroller.current) == null ? void 0 : _a3.scrollTo({ animated: false, ...getNativeScrollPoint(ctx, getScrollRangeEnd(ctx)) });
++  }, "iosEndFollowPass");
++}
++// Up.computer patch: a new row counts with the average size of its type until it is measured. Android can draw a
++// frame in between, so following that guess lifts the feed by it and drops it again. Follow once it is measured.
++function getUnmeasuredEndSize(ctx, idsInView) {
++  const state = ctx.state;
++  if (Platform.OS !== "android") return 0;
++  const firstVisibleId = idsInView.find((id) => state.indexByKey.get(id) !== void 0);
++  if (firstVisibleId === void 0) return 0;
++  let size = 0;
++  for (let index = state.indexByKey.get(firstVisibleId) + 1; index < state.props.data.length; index++) {
++    const id = getId(state, index);
++    if (!state.sizesKnown.has(id)) size += state.sizes.get(id) || 0;
++  }
++  return size;
++}
+ function prepareMVCP(ctx, dataChanged, adjustmentSource) {
+   var _a3, _b, _c;
+   const state = ctx.state;
+@@ -1996,11 +2026,13 @@ function prepareMVCP(ctx, dataChanged, adjustmentSource) {
+       const shouldMaintainEnd = follow && !follow.animated && (dataChanged ? shouldMaintainScrollAtEndOnDataChange(state) : adjustmentSource === "item-size" ? follow.onItemLayout : adjustmentSource === "layout" && follow.onLayout) && state.didFinishInitialScroll && !state.isDragging && state.userScrollContentSize === void 0 && !state.visibleContentAnchor && !state.scrollingTo && !((_a4 = ctx.scrollRequestTracker) == null ? void 0 : _a4.isWaitingToRun()) && peek$(ctx, "isFollowingEnd");
+       if (shouldMaintainEnd) {
+         const endOffset = getScrollRangeEnd(ctx);
++        const didShrink = state.scroll > endOffset + MVCP_POSITION_EPSILON;
+         if (state.scroll > endOffset) {
+           state.scroll = endOffset;
+           state.scrollPending = endOffset;
+         }
+-        positionDiff = endOffset - state.scroll;
++        positionDiff = Math.max(0, endOffset - getUnmeasuredEndSize(ctx, idsInView) - state.scroll);
++        if (Platform.OS === "ios") settleIosEndFollow(ctx, didShrink, positionDiff > MVCP_POSITION_EPSILON);
+       }
+       if (Platform.OS === "android" && !dataChanged && scrollTarget === void 0) {
+         const maxScroll = getScrollRangeEnd(ctx);
+@@ -2481,6 +2513,9 @@ function finishScrollTo(ctx) {
    var _a3, _b, _c;
    const state = ctx.state;
    if (state == null ? void 0 : state.scrollingTo) {
@@ -124,7 +226,7 @@ index 8aae009e1fcd890150e5f216c488ef8ee1747940..34e544afbfec77cd169b021e6df3c1f7
      cancelScrollCompletionChecks(state);
      const resolvePendingScroll = ((_a3 = ctx.scrollRequestTracker) == null ? void 0 : _a3.isWaitingToRun()) ? void 0 : state.pendingScrollResolve;
      if (resolvePendingScroll) {
-@@ -7465,6 +7469,10 @@ function handleLayout(ctx, layoutParam, setCanRender) {
+@@ -7465,6 +7500,10 @@ function handleLayout(ctx, layoutParam, setCanRender) {
      if (state) {
        const crossAxisPadding = state.props.horizontal ? (state.props.stylePaddingTop || 0) + (state.props.stylePaddingBottom || 0) : (state.props.stylePaddingLeft || 0) + (state.props.stylePaddingRight || 0);
        state.needsOtherAxisSize = otherAxisSize - crossAxisPadding < 10;
@@ -135,7 +237,7 @@ index 8aae009e1fcd890150e5f216c488ef8ee1747940..34e544afbfec77cd169b021e6df3c1f7
      }
      if (IS_DEV && measuredLength === 0) {
        warnDevOnce(
-@@ -7549,6 +7557,7 @@ function saveItemSizeEstimates(ctx, owner) {
+@@ -7549,6 +7588,7 @@ function saveItemSizeEstimates(ctx, owner) {
  }
  
  // src/core/onScroll.ts
@@ -143,7 +245,7 @@ index 8aae009e1fcd890150e5f216c488ef8ee1747940..34e544afbfec77cd169b021e6df3c1f7
  function trackInitialScrollNativeProgress(state, newScroll) {
    const initialNativeScrollWatchdog = initialScrollWatchdog.get(state);
    const didInitialScrollReachTarget = !!initialNativeScrollWatchdog && initialScrollWatchdog.didReachTarget(newScroll, initialNativeScrollWatchdog);
-@@ -7607,7 +7616,16 @@ function onScroll(ctx, event, notify = true) {
+@@ -7607,7 +7647,16 @@ function onScroll(ctx, event, notify = true) {
    if (shouldIgnoreNegativeInsetChange) {
      return;
    }
@@ -161,7 +263,7 @@ index 8aae009e1fcd890150e5f216c488ef8ee1747940..34e544afbfec77cd169b021e6df3c1f7
    const nativeScreenReaderEnabled = Platform.OS !== "web" && isScreenReaderEnabled();
    if (Platform.OS !== "web") {
      const axis = state.props.horizontal ? "width" : "height";
-@@ -7729,7 +7747,7 @@ var ScheduledWork = class {
+@@ -7729,7 +7778,7 @@ var ScheduledWork = class {
    }
    frame(callback, key) {
      this.cancel(key);
@@ -170,7 +272,7 @@ index 8aae009e1fcd890150e5f216c488ef8ee1747940..34e544afbfec77cd169b021e6df3c1f7
      this.work.set(key, work);
      const handle = requestAnimationFrame(() => {
        if (this.work.get(key) === work) {
-@@ -7749,6 +7767,11 @@ var ScheduledWork = class {
+@@ -7749,6 +7798,11 @@ var ScheduledWork = class {
        work.cancel();
      }
    }
@@ -182,7 +284,7 @@ index 8aae009e1fcd890150e5f216c488ef8ee1747940..34e544afbfec77cd169b021e6df3c1f7
    has(key) {
      return this.work.has(key);
    }
-@@ -8267,7 +8290,10 @@ function createImperativeHandle(ctx, scheduleImperativeScrollCommit) {
+@@ -8267,7 +8321,10 @@ function createImperativeHandle(ctx, scheduleImperativeScrollCommit) {
        contentLength: getContentSize(ctx),
        data: state.props.data,
        dataKey: state.props.dataKey,
@@ -194,7 +296,7 @@ index 8aae009e1fcd890150e5f216c488ef8ee1747940..34e544afbfec77cd169b021e6df3c1f7
        elementAtIndex: (index) => {
          var _a3;
          return (_a3 = ctx.viewRefs.get(findContainerId(ctx, getId(state, index)))) == null ? void 0 : _a3.current;
-@@ -8308,6 +8334,7 @@ function createImperativeHandle(ctx, scheduleImperativeScrollCommit) {
+@@ -8308,6 +8365,7 @@ function createImperativeHandle(ctx, scheduleImperativeScrollCommit) {
          return;
        }
        state.viewabilityInsetEnd = next;
