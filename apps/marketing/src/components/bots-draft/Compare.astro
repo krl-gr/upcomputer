@@ -1,14 +1,19 @@
 ---
 /** Up.computer beside five others. From their public pages and docs, see bot-sites-refs/assets/features.json. */
+interface Props {
+  /** Round 3: two cells about OpenBot corrected from its source code and README, and our "No" says what a schedule does. */
+  corrected?: boolean;
+}
+const { corrected = false } = Astro.props;
 const products = ["Up.computer", "OpenBot", "Hermes", "Grok Bot", "Dots", "Duet"];
 /** y: yes, p: partly, n: no. The rows where others are ahead are part of it on purpose. */
 const rows: [string, [string, string][]][] = [
   ["You choose the model", [["y", "For each bot"], ["y", "Yes"], ["y", "Yes"], ["n", "Grok Bot picks"], ["n", "OpenAI picks"], ["p", "Only Claude"]]],
   ["Runs on the AI plans you have", [["y", "Claude, ChatGPT and others"], ["y", "Claude, ChatGPT and others"], ["p", "ChatGPT. Claude for extra credits"], ["p", "X, SuperGrok or Cursor"], ["p", "ChatGPT"], ["p", "Claude"]]],
-  ["Where it runs", [["", "Your computer or server"], ["", "Your computer, or a paid server"], ["", "Your computer, server or their cloud"], ["", "Their cloud"], ["", "Their cloud"], ["", "Their cloud"]]],
-  ["You can edit its memory", [["y", "Line by line"], ["p", "See it. Editing: not found"], ["y", "Text files"], ["p", "By asking in chat"], ["n", "No"], ["y", "In Claude’s settings"]]],
+  ["Where it runs", [["", "Your computer or server"], ["", corrected ? "Your computer, server or their cloud" : "Your computer, or a paid server"], ["", "Your computer, server or their cloud"], ["", "Their cloud"], ["", "Their cloud"], ["", "Their cloud"]]],
+  ["You can edit its memory", [["y", "Line by line"], corrected ? ["y", "In its settings"] : ["p", "See it. Editing: not found"], ["y", "Text files"], ["p", "By asking in chat"], ["n", "No"], ["y", "In Claude’s settings"]]],
   ["Several bots", [["y", "As many as you want"], ["y", "Yes"], ["y", "Yes"], ["y", "Yes"], ["n", "One"], ["n", "One, with channels"]]],
-  ["Offers help before you ask", [["n", "No"], ["y", "Yes"], ["y", "Yes"], ["y", "Yes"], ["y", "Yes"], ["y", "Yes"]]],
+  ["Offers help before you ask", [["n", corrected ? "No, only on your schedule" : "No"], ["y", "Yes"], ["y", "Yes"], ["y", "Yes"], ["y", "Yes"], ["y", "Yes"]]],
   ["Live voice talk", [["n", "No, only dictation"], ["y", "Yes"], ["y", "Yes"], ["y", "Yes"], ["y", "Yes"], ["y", "Yes"]]],
   ["In Slack or WhatsApp", [["n", "No"], ["y", "Yes"], ["y", "Yes"], ["y", "Slack"], ["y", "Slack"], ["n", "No"]]],
   ["Open source", [["y", "Yes, MIT"], ["p", "Public, not free for work"], ["y", "Yes, MIT"], ["", "Not stated"], ["n", "No"], ["n", "No"]]],

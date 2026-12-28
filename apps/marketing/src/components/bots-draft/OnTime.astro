@@ -1,11 +1,16 @@
 ---
 /** A chat with a bot on two days: the time is set once, then the bot writes first at that time. */
+interface Props {
+  /** Leaves out "while Up.computer is running" where the text above already says it. */
+  brief?: boolean;
+}
+const { brief = false } = Astro.props;
 ---
 <div class="bc-pic is-one">
   <div class="bc-app" role="img" aria-label="A chat with a bot. You ask it to check on your long run every Sunday at 19:00. On Sunday at 19:00 it asks how the run went.">
     <div class="chat">
       <p class="bk-you">Every Sunday at 19:00, ask me how the long run went.</p>
-      <p>Done. I’ll ask here every Sunday at 19:00, while Up.computer is running.</p>
+      <p>{brief ? "Done. I’ll ask here every Sunday at 19:00." : "Done. I’ll ask here every Sunday at 19:00, while Up.computer is running."}</p>
       <p class="when">Sunday, 19:00</p>
       <p>How did the 10 km go?</p>
       <p class="bk-you">Good, but slow. My knee hurt a bit at the end.</p>
