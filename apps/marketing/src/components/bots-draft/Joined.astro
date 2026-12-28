@@ -16,6 +16,7 @@ import AgentCards from "../home/bento/AgentCards.astro";
 import ComputerWindow from "../home/bento/ComputerWindow.astro";
 import Bot from "./Bot.astro";
 import Compare from "./Compare.astro";
+import FourCards from "./FourCards.astro";
 import KeepsMemory from "./KeepsMemory.astro";
 import Mention from "./Mention.astro";
 import Modes from "./Modes.astro";
@@ -26,8 +27,10 @@ import "./draft.css";
 interface Props {
   /** One sentence under the greeting. Not one of the picked parts: an option. */
   line?: string;
+  /** Round 4: what a bot does as four cards. Without it, four chats in the reading column, as in Round 3. */
+  cards?: boolean;
 }
-const { line } = Astro.props;
+const { line, cards = false } = Astro.props;
 
 const pages = [
   { image: "icon", bot: ["blob", "purple", "Product Designer"], ask: "Kite needs a new app icon. Give me something I can play with, not ten PNGs.", about: "A page with the new app icon of Kite: a large preview, its sizes, and sliders to change it." },
@@ -38,7 +41,7 @@ const pages = [
 
 <div class="opening"><Hero />{line && <p class="line">{line}</p>}</div>
 
-<section class="page-column does">
+{cards ? <div class="cards"><FourCards /></div> : <section class="page-column does">
   <article>
     <h2>Tell it once</h2>
     <p>When you use one thread for a long time, it forgets what you told it. A bot keeps a list of facts next to the chat. Say it in plain words, or let the bot save it by itself.</p>
@@ -59,7 +62,7 @@ const pages = [
     <p>Some jobs take an hour. The bot hands them to a worker, and you keep talking. Over time, it learns on its own which worker to call, and stops asking.</p>
     <Handoff />
   </article>
-</section>
+</section>}
 
 <section class="home-section">
   <div class="home-container">
@@ -149,6 +152,8 @@ const pages = [
 
   /* What it does: four chats in the reading column. The first heading stands whole at the bottom of the first screen. */
   .does { font-size: 18px; line-height: 1.6; letter-spacing: -0.005em; padding-top: clamp(56px, 8svh, 88px); }
+  /* The ball hangs out of its section, so the cards keep their distance from the ball itself. Their first heading stands whole at the bottom of the first screen. */
+  .cards { padding-top: calc(min(59.3vw, 88.9svh) - min(56vw, 86svh) + clamp(28px, 3.4svh, 40px)); }
   .does article + article { margin-top: clamp(64px, 7vw, 96px); }
   .does h2 { margin-bottom: 12px; font-size: clamp(26px, 3vw, 34px); font-weight: 500; line-height: 1.12; letter-spacing: -0.03em; }
   .does p { text-wrap: pretty; }
@@ -180,11 +185,12 @@ const pages = [
   @media (prefers-reduced-motion: no-preference) {
     /* As on today's page: the first screen has the page to itself until the bot has blinked. */
     .line { animation: bot-hero-next 0.45s 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-    .does > :first-child { animation: bot-hero-next 0.45s 3.05s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+    .does > :first-child, .cards { animation: bot-hero-next 0.45s 3.05s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
   }
   @media (max-width: 900px) { .setup { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 560px) { .setup.setup :global(dl > div) { flex-wrap: nowrap; } .setup.setup :global(dd) { flex-direction: column; align-items: flex-end; } .setup :global(dd span) { white-space: nowrap; } }
   /* Too little room for words beside the sidebar. */
   @media (min-width: 901px) and (max-width: 1140px) { .said { display: none; } }
+  @media (max-width: 720px) { .cards { padding-top: 40px; } }
   @media (max-width: 720px) { .line { position: static; width: 62vw; margin: 14px var(--gutter) 0 auto; font-size: 17px; } .does { font-size: 17px; } .surface.computers { height: 330px; } .said { display: none; } }
 </style>

@@ -1,0 +1,37 @@
+---
+/** The chat of Handoff.astro as two windows. The second one is short, and that is the point: the slot takes the room it leaves. */
+import Brain from "../bots/kit/Brain.astro";
+---
+<div class="bc-pic twice">
+  <div class="bc-app" role="img" aria-label="A chat with a bot, the first time. You explain the task, the bot suggests the worker Analyst, and you say yes. The bot saves by itself that Analyst handles offers.">
+    <div class="chat">
+      <p class="when">The first time</p>
+      <p class="bk-you">Compare these three offers. Put the prices, the terms and the catches into one table.</p>
+      <p><strong>Analyst</strong> fits this best. Should it take the task?</p>
+      <p class="bk-you">Yes, go ahead.</p>
+      <p class="bk-saved"><Brain /><span>Saved: Analyst handles offers.</span></p>
+      <p><strong>Analyst</strong> is on it.</p>
+    </div>
+  </div>
+  <div class="second">
+  <div class="bc-app" role="img" aria-label="The same chat, the second time. You only write “Compare these two offers.”, and the bot gives the task to Analyst without asking.">
+    <div class="chat">
+      <p class="when">The second time</p>
+      <p class="bk-you">Compare these two offers.</p>
+      <p><strong>Analyst</strong> is on it.</p>
+    </div>
+  </div>
+  <div class="rest"><slot /></div>
+  </div>
+</div>
+<style>
+  .second { display: flex; flex-direction: column; }
+  .rest { flex: 1; display: grid; place-items: center; padding-top: 20px; }
+  .chat { display: flex; flex-direction: column; gap: 24px; }
+  p { text-wrap: pretty; }
+  strong { font-weight: 600; }
+  .when { display: flex; align-items: center; gap: 14px; color: var(--fg-muted); font-size: 13px; }
+  .when::before, .when::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .bk-saved + p { margin-top: -14px; }
+  @media (max-width: 1100px) { .twice { grid-template-columns: minmax(0, 1fr); } .rest { display: none; } }
+</style>
