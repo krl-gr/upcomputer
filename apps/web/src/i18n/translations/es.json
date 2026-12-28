@@ -9011,6 +9011,7 @@
   "200ff55eaf23c2f1": [["provider"], " no está disponible."],
   "97c143e17621f8a1": "No se guardó el modelo predeterminado",
   "c64ab020a8d1c210": "Modelo",
+  "fb9b6de39b8a8925": "El chat aún usa su modelo anterior. Cambiará a este cuando termine un turno.",
   "3ff3dc70aa94787d": "Modelo para los nuevos hilos de este proyecto.",
   "d7aedaf2fd73c419": "Modelo predeterminado para los nuevos hilos, seleccionado automáticamente. Los proyectos pueden anularlo.",
   "da6b32170d640ab8": "Modelo predeterminado para los nuevos hilos. Los proyectos pueden anularlo.",

@@ -708,6 +708,44 @@ describe("Spec: Turn Lifecycle, Runtime Requests & Provider Switch", () => {
   });
 });
 
+describe("Spec: Provider Switch Under Background Work", () => {
+  const story = Story.make({
+    name: "provider-switch-background-work",
+    defaultModel: {
+      instanceId: ProviderInstanceId.make("claude"),
+      model: "claude-sonnet-4-6",
+    },
+    providers: {
+      claude: {
+        driver: "claudeAgent",
+        capabilities: { sessions: { supportsMultipleProviderThreadsPerSession: false } },
+        hasPendingBackgroundWork: Effect.succeed(true),
+      },
+      codex: { driver: "codex" },
+    },
+  });
+  const { codex } = story.providers;
+
+  it.effect("a new provider's model is accepted and the busy session stays up", () => {
+    const t1 = Thread.ref("switch-under-background-work");
+    const codexModel = { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" };
+    return story(
+      Story.runningTurn(t1, "start the dev server"),
+      Story.emit(Provider.turnCompleted(t1)),
+      Story.when(Thread.setModel(t1, codexModel)),
+      Story.projection(t1, (p) => {
+        assert.deepStrictEqual(
+          p.providerSessions.map((session) => session.providerInstanceId),
+          ["claude"],
+        );
+      }),
+      Story.when(Thread.send(t1, "continue on codex")),
+      Story.turnStarts(t1, /continue on codex/, { provider: codex, model: "gpt-5.4" }),
+      Story.emit(Provider.turnCompleted(t1)),
+    );
+  });
+});
+
 /**
  * High-consequence regression guards migrated from legacy ProviderSwitch & ThreadFork suites.
  */

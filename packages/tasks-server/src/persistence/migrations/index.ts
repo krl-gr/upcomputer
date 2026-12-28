@@ -16,6 +16,7 @@ import { ArtifactsMigration } from "./047_Artifacts.ts";
 import { RemoteAgentRunsMigration } from "./048_RemoteAgentRuns.ts";
 import { RemoteRunContactMigration } from "./049_RemoteRunContact.ts";
 import { BotOrderMigration } from "./050_BotOrder.ts";
+import { BotModelPendingMigration } from "./052_BotModelPending.ts";
 import { ProjectAllChatsMigration } from "./051_ProjectAllChats.ts";
 import { TasksNewestFirstMigration } from "./031_TasksNewestFirst.ts";
 import { BotsMigration } from "./033_Bots.ts";
@@ -164,5 +165,6 @@ export const TASK_MIGRATION_CONTRIBUTION = {
     { version: 49, name: "RemoteRunContact", run: RemoteRunContactMigration },
     { version: 50, name: "BotOrder", run: BotOrderMigration },
     { version: 51, name: "ProjectAllChats", run: ProjectAllChatsMigration },
+    { version: 52, name: "BotModelPending", run: BotModelPendingMigration },
   ],
 } as const;

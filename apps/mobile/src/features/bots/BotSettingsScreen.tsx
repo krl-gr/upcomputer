@@ -438,6 +438,11 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
         <SettingRow
           title={gt`Model`}
           value={modelLabel ?? gt`Configure a provider first`}
+          {...(bot?.modelPending
+            ? {
+                hint: gt`The chat still uses its previous model. It switches to this one when a turn ends.`,
+              }
+            : {})}
           disabled={!editable || selection === undefined}
           onPress={() => {
             Keyboard.dismiss();
@@ -538,21 +543,31 @@ function Divider() {
 function SettingRow(props: {
   readonly title: string;
   readonly value: string;
+  /** A line under the title and value. */
+  readonly hint?: string;
   readonly disabled?: boolean;
   readonly onPress: () => void;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={props.value ? `${props.title}, ${props.value}` : props.title}
+      accessibilityLabel={[props.title, props.value, props.hint].filter(Boolean).join(", ")}
       disabled={props.disabled}
       onPress={props.onPress}
       className="min-h-14 flex-row items-center gap-3 px-4 py-3 active:bg-subtle disabled:opacity-45"
     >
-      <Text className="text-base text-foreground">{props.title}</Text>
-      <Text className="min-w-0 flex-1 text-right text-base text-foreground-muted" numberOfLines={1}>
-        {props.value}
-      </Text>
+      <View className="min-w-0 flex-1 gap-0.5">
+        <View className="flex-row items-center gap-3">
+          <Text className="text-base text-foreground">{props.title}</Text>
+          <Text
+            className="min-w-0 flex-1 text-right text-base text-foreground-muted"
+            numberOfLines={1}
+          >
+            {props.value}
+          </Text>
+        </View>
+        {props.hint ? <Text className="text-sm text-foreground-muted">{props.hint}</Text> : null}
+      </View>
       <UpIcon name="chevron-right" size={18} tintColorClassName="accent-chevron" />
     </Pressable>
   );

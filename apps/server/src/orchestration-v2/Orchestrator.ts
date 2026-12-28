@@ -6121,6 +6121,11 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         .pipe(mapDispatchError(command));
       for (const session of liveSessions) {
         if (yield* sessionHasBackgroundWork(session, providerThreads)) {
+          // A handoff starts its own session, so the busy one stays up, as when a message switches.
+          if (providerSwitchPlan?.transition.type === "create_with_handoff") {
+            detachSessionIds.delete(session.id);
+            continue;
+          }
           return yield* new OrchestratorDispatchError({
             commandId: command.commandId,
             commandType: command.type,
@@ -7270,7 +7275,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
 
     if (liveSessions.length > 0) {
       yield* Effect.forEach(
-        liveSessions,
+        liveSessions.filter((session) => detachSessionIds.has(session.id)),
         (session) =>
           Effect.gen(function* () {
             // Delegates auto-settle as soon as the parent receives their result. Keep the
