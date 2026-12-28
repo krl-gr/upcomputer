@@ -317,6 +317,11 @@ export const Bot = Schema.Struct({
   /** Missing or null draws `defaultBotAppearance` for older bots and servers. */
   appearance: Schema.optional(Schema.NullOr(BotAppearance)),
   threadId: ThreadId,
+  /**
+   * Whether the chat still runs on its previous model: a new one on another provider reaches it
+   * once its current work finishes. Absent from older servers, which refuse such a change.
+   */
+  modelPending: Schema.optional(Schema.Boolean),
   projectId: ProjectId,
   allowedProjectIds: Schema.Array(ProjectId),
   latestTaskRun: Schema.optional(

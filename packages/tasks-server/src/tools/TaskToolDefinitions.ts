@@ -563,7 +563,7 @@ export const TASK_TOOL_SPECS: ReadonlyArray<TaskToolSpec> = [
     type: "function",
     mutation: "write",
     name: "bot_update",
-    description: `Change a bot's settings, as its settings page does. Fields left out stay as they are. A change of working project or provider waits until the bot is idle. ${INSTRUCTIONS_WRITE_ACCESS}`,
+    description: `Change a bot's settings, as its settings page does. Fields left out stay as they are. A change of working project is refused until the bot is idle. A model on another provider is saved at once and reaches the bot's chat when its current work finishes; until then the bot has modelPending: true. ${INSTRUCTIONS_WRITE_ACCESS}`,
     inputSchema: object(
       {
         id,

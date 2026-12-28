@@ -71,8 +71,9 @@ Hover the bot's row and click its settings button to open its page. There you ch
 - **Project**: where the bot works. Its chat moves with it, and its memory stays the same.
 
 Changes save automatically and apply from the bot's next turn. Its access to files follows the
-permissions you choose here. A change of project or provider
-waits until the bot is idle. A bot works in one project; to tell it about others, write it in its
+permissions you choose here. You can change the model at any time. If the bot is working and the
+new model is from another agent, its chat finishes that work, queued messages included, and then
+switches. You can change the project only while the bot is idle. A bot works in one project; to tell it about others, write it in its
 instructions. If its chat's folder goes missing and you choose **Continue without project**, the
 bot moves to **No project** with its chat.
 

@@ -94,6 +94,8 @@ const harness = Effect.gen(function* () {
   const failing = new Set<string>();
   const domainEvents = yield* Queue.unbounded<OrchestrationV2DomainEvent, Cause.Done>();
   const chats = new Map<ThreadId, ChatState>();
+  /** Chats with a turn under way. */
+  const running = new Set<ThreadId>([busyChat]);
   /** Folders that exist on disk. */
   const folders = new Set<string>();
   const workspaceMoves: Array<{ readonly threadId: ThreadId; readonly projectId: ProjectId }> = [];
@@ -129,7 +131,7 @@ const harness = Effect.gen(function* () {
               }
             : {}),
         },
-        runs: threadId === busyChat ? [{ status: "running" }] : [],
+        runs: running.has(threadId) ? [{ status: "running" }] : [],
         runtimeRequests: [],
       } as never),
   });
@@ -193,6 +195,7 @@ const harness = Effect.gen(function* () {
     failing,
     domainEvents,
     chats,
+    running,
     folders,
     workspaceMoves,
     moveRefusal,
@@ -708,9 +711,11 @@ it.effect("a model picked in the chat stays until the bot's model setting change
   ),
 );
 
-it.effect("a busy bot chat on another provider still saves settings that keep the model", () =>
-  runRecorded(() =>
-    Effect.gen(function* () {
+it.effect("a busy bot's model on another provider is saved, and its chat gets it when idle", () =>
+  Effect.gen(function* () {
+    const { gate, dispatched, failing, domainEvents, running, services } = yield* harness;
+    yield* Deferred.succeed(gate, undefined);
+    yield* Effect.gen(function* () {
       const bots = yield* BotService;
       const repository = yield* TaskRepository;
       const sql = yield* SqlClient.SqlClient;
@@ -737,13 +742,74 @@ it.effect("a busy bot chat on another provider still saves settings that keep th
       const save = (changes: Partial<typeof saved>) =>
         bots.save({ ...newBot(), id, name: "Busy bot", config: { ...saved, ...changes } });
       yield* save({ instructions: "Be brief." });
-      const refused = yield* Effect.flip(save({ modelSelection: { ...claude, model: "sonnet" } }));
-      assert.equal(
-        refused.message,
-        "Wait until the bot is idle to change its working project or provider.",
+      const sonnet = { ...claude, model: "sonnet" };
+      const switches = () =>
+        dispatched.flatMap((command) =>
+          command.type === "thread.model-selection.set" ? [command.modelSelection] : [],
+        );
+      const saving = yield* save({ modelSelection: sonnet });
+      assert.deepStrictEqual(saving.agent.config.modelSelection, sonnet);
+      assert.isTrue(saving.modelPending);
+      // Saving another field meanwhile neither fails nor forgets the switch.
+      assert.isTrue(
+        (yield* save({ modelSelection: sonnet, instructions: "Be brief." })).modelPending,
       );
-    }),
-  ),
+      yield* bots.recover;
+      assert.deepStrictEqual(switches(), []);
+      const ended = {
+        type: "run.updated",
+        threadId: busyChat,
+        payload: { status: "completed" },
+      } as unknown as OrchestrationV2DomainEvent;
+      // Another turn was queued, so the first one's end changes nothing.
+      yield* Queue.offer(domainEvents, ended);
+      yield* Queue.end(domainEvents);
+      yield* bots.followChats;
+      assert.isTrue((yield* bots.get(id)).modelPending);
+      running.delete(busyChat);
+      // A switch that fails says so and stays pending, so saving again retries it.
+      failing.add("thread.model-selection.set");
+      yield* Effect.flip(save({ modelSelection: sonnet }));
+      assert.isTrue((yield* bots.get(id)).modelPending);
+      failing.clear();
+      yield* bots.recover;
+      assert.isFalse((yield* bots.get(id)).modelPending);
+      assert.deepStrictEqual(switches(), [sonnet]);
+    }).pipe(Effect.provide(services));
+  }),
+);
+
+it.effect("a bot's chat switches to its pending model when its turn ends", () =>
+  Effect.gen(function* () {
+    const { gate, dispatched, domainEvents, running, services } = yield* harness;
+    yield* Deferred.succeed(gate, undefined);
+    yield* Effect.gen(function* () {
+      const bots = yield* BotService;
+      const created = yield* bots.save(newBot());
+      const claude = { instanceId: ProviderInstanceId.make("claudeAgent"), model: "opus" };
+      running.add(created.threadId);
+      yield* bots.save({
+        ...newBot(),
+        config: { ...created.agent.config, modelSelection: claude },
+      });
+      running.delete(created.threadId);
+      for (const status of ["running", "completed", "completed"])
+        yield* Queue.offer(domainEvents, {
+          type: "run.updated",
+          threadId: created.threadId,
+          payload: { status },
+        } as unknown as OrchestrationV2DomainEvent);
+      yield* Queue.end(domainEvents);
+      yield* bots.followChats;
+      assert.isFalse((yield* bots.get(created.agent.id)).modelPending);
+      assert.deepStrictEqual(
+        dispatched.flatMap((command) =>
+          command.type === "thread.model-selection.set" ? [command.modelSelection] : [],
+        ),
+        [claude],
+      );
+    }).pipe(Effect.provide(services));
+  }),
 );
 
 it.effect("the bot chat delegates through task agents; a background run does not", () =>

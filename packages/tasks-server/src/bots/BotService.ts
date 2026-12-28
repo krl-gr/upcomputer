@@ -1,8 +1,9 @@
 import * as NodeCrypto from "node:crypto";
 import { CommandId, MessageId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import type {
-  OrchestrationV2AppThreadJson,
-  OrchestrationV2DomainEvent,
+import {
+  ORCHESTRATION_V2_HANDOFF_BLOCKING_RUN_STATUSES,
+  type OrchestrationV2AppThreadJson,
+  type OrchestrationV2DomainEvent,
 } from "@t3tools/contracts/orchestrationV2";
 import { DEFAULT_RUNTIME_MODE } from "@t3tools/contracts/providerPolicy";
 import {
@@ -197,7 +198,18 @@ interface BotRow {
   readonly appearance: string | null;
   readonly memoryMode: string;
   readonly order: number | null;
+  readonly modelPending: number;
 }
+
+const isUnfinished = (status: string) =>
+  ORCHESTRATION_V2_HANDOFF_BLOCKING_RUN_STATUSES.some((unfinished) => unfinished === status);
+/** Whether the chat has a turn under way or queued, or waits for an answer. */
+const isBusy = (records: {
+  readonly runs: ReadonlyArray<{ readonly status: string }>;
+  readonly runtimeRequests: ReadonlyArray<{ readonly status: string }>;
+}) =>
+  records.runtimeRequests.some((request) => request.status === "pending") ||
+  records.runs.some((run) => isUnfinished(run.status));
 
 export class BotService extends Context.Service<
   BotService,
@@ -343,7 +355,7 @@ const make = Effect.gen(function* () {
   const memoryModeChanges = yield* PubSub.unbounded<void>();
   const rows = sql<BotRow>`SELECT agent_id AS "agentId", thread_id AS "threadId",
     project_id AS "projectId", allowed_projects_json AS allowed, adopted, appearance_json AS appearance,
-    memory_mode AS "memoryMode", sort_order AS "order" FROM bots
+    memory_mode AS "memoryMode", sort_order AS "order", model_pending AS "modelPending" FROM bots
     ORDER BY sort_order IS NULL, sort_order, rowid`;
   const memoryModeOf = (row: BotRow): BotMemoryMode =>
     row.memoryMode === "agent" ? "agent" : "upcomputer";
@@ -373,6 +385,7 @@ const make = Effect.gen(function* () {
       memoryMode: memoryModeOf(row),
       order: row.order,
       threadId: ThreadId.make(row.threadId),
+      modelPending: row.modelPending === 1,
       projectId: ProjectId.make(row.projectId),
       allowedProjectIds: yield* decodeProjects(row.allowed).pipe(
         lenient ? Effect.orElseSucceed(() => [ProjectId.make(row.projectId)]) : (effect) => effect,
@@ -637,6 +650,39 @@ const make = Effect.gen(function* () {
     if (Option.isSome(agent))
       yield* repository.upsertAgent({ ...agent.value, updatedAt: yield* now });
   });
+  /**
+   * Switches the bot's chat to the bot's saved model and clears `model_pending`. False while a
+   * turn keeps the provider it started with; `followChats` tries again when that turn ends.
+   */
+  const applyModel = Effect.fn("BotService.applyModel")(function* (bot: Bot) {
+    const { modelSelection } = bot.agent.config;
+    const state = yield* threads.getThreadRecords(bot.threadId, ["runs", "runtimeRequests"], {
+      runStatuses: ORCHESTRATION_V2_HANDOFF_BLOCKING_RUN_STATUSES,
+      runtimeRequestStatuses: ["pending"],
+    });
+    if (canonical(state.thread.modelSelection) !== canonical(modelSelection)) {
+      if (state.thread.modelSelection.instanceId !== modelSelection.instanceId && isBusy(state))
+        return false;
+      yield* threads.dispatch({
+        type: "thread.model-selection.set",
+        commandId: CommandId.make(`bot:model:${bot.agent.id}:${yield* crypto.uuidV4()}`),
+        threadId: bot.threadId,
+        modelSelection,
+      });
+    }
+    yield* sql`UPDATE bots SET model_pending = 0 WHERE agent_id = ${bot.agent.id}`;
+    return true;
+  });
+  const applyPendingModel = Effect.fn("BotService.applyPendingModel")(
+    function* (threadId: ThreadId) {
+      const row = (yield* rows).find((item) => item.threadId === threadId);
+      if (row?.modelPending !== 1) return;
+      if (yield* applyModel(yield* decode(row))) yield* repository.announceAgentsChanged;
+    },
+    Effect.catch((cause) =>
+      Effect.logWarning("Could not switch a bot's chat to its new model", { cause }),
+    ),
+  );
   const ensureThread = Effect.fn("BotService.ensureThread")(function* (bot: Bot, adopted: boolean) {
     if (adopted) return;
     if (yield* threads.hasReceipt(CommandId.make(`bot:create:${bot.agent.id}`))) return;
@@ -742,6 +788,17 @@ const make = Effect.gen(function* () {
   });
   const followChats = Stream.suspend(() => threads.streamDomainEvents).pipe(
     Stream.runForEach((event) => {
+      if (
+        event.type === "run.updated" &&
+        !isUnfinished(event.payload.status) &&
+        chatTitles.has(event.threadId)
+      )
+        return applyPendingModel(event.threadId).pipe(
+          lock.withPermits(1),
+          Effect.andThen(
+            changesLastMessage(event) ? repository.announceAgentsChanged : Effect.void,
+          ),
+        );
       if (changesLastMessage(event))
         return chatTitles.has(event.threadId) ? repository.announceAgentsChanged : Effect.void;
       if (event.type !== "thread.metadata-updated") return Effect.void;
@@ -820,11 +877,7 @@ const make = Effect.gen(function* () {
         return yield* cannotAdopt("it is a helper chat of another chat", "Choose a main chat");
       if (runtimeRequests.some((request) => request.status === "pending"))
         return yield* cannotAdopt("it is waiting for your approval", "Answer it");
-      if (
-        runs.some((run) =>
-          ["running", "starting", "preparing", "waiting", "queued"].includes(run.status),
-        )
-      )
+      if (runs.some((run) => isUnfinished(run.status)))
         return yield* cannotAdopt("it is still running", "Wait for it to finish");
       if (thread.projectId !== input.projectId && (yield* keepsWorktree(thread)))
         return yield* cannotAdopt(
@@ -843,19 +896,9 @@ const make = Effect.gen(function* () {
       const state = yield* threads.getThreadRecords(threadId, ["runs", "runtimeRequests"]);
       const moving = state.thread.projectId !== input.projectId;
       // Other settings apply from the bot's next turn or task run, so they save at
-      // any time. A running turn keeps the project and provider it started with.
-      const busy =
-        state.runtimeRequests.some((request) => request.status === "pending") ||
-        state.runs.some((run) =>
-          ["running", "starting", "preparing", "waiting", "queued"].includes(run.status),
-        );
-      if (
-        busy &&
-        (moving ||
-          (modelSettingChanged &&
-            state.thread.modelSelection.instanceId !== input.config.modelSelection.instanceId))
-      )
-        return yield* fail("Wait until the bot is idle to change its working project or provider.");
+      // any time. A running turn keeps the project it started with.
+      if (moving && isBusy(state))
+        return yield* fail("Wait until the bot is idle to change its working project.");
       if (moving && (yield* keepsWorktree(state.thread)))
         return yield* fail("A chat with a worktree cannot change its working project.");
     }
@@ -909,6 +952,8 @@ const make = Effect.gen(function* () {
     const allowed = JSON.stringify([input.projectId]);
     const appearanceJson = appearance == null ? null : JSON.stringify(appearance);
     const memoryMode = input.memoryMode ?? (existing ? memoryModeOf(existing) : "upcomputer");
+    // Saved with the settings, so a switch the chat cannot take now is not lost.
+    const modelPending = modelSettingChanged || existing?.modelPending === 1 ? 1 : 0;
     const memoryModeChanged = (existing ? memoryModeOf(existing) : "upcomputer") !== memoryMode;
     const at = yield* now;
     yield* sql.withTransaction(
@@ -943,12 +988,13 @@ const make = Effect.gen(function* () {
           existing.projectId !== input.projectId ||
           existing.allowed !== allowed ||
           memoryModeChanged ||
+          existing.modelPending !== modelPending ||
           (appearance !== undefined && existing.appearance !== appearanceJson)
         )
-          yield* sql`INSERT INTO bots (agent_id, thread_id, project_id, allowed_projects_json, adopted, appearance_json, memory_mode)
-        VALUES (${input.id}, ${threadId}, ${input.projectId}, ${allowed}, ${input.threadId === undefined ? 0 : 1}, ${appearanceJson}, ${memoryMode})
+          yield* sql`INSERT INTO bots (agent_id, thread_id, project_id, allowed_projects_json, adopted, appearance_json, memory_mode, model_pending)
+        VALUES (${input.id}, ${threadId}, ${input.projectId}, ${allowed}, ${input.threadId === undefined ? 0 : 1}, ${appearanceJson}, ${memoryMode}, ${modelPending})
         ON CONFLICT(agent_id) DO UPDATE SET project_id = excluded.project_id, allowed_projects_json = excluded.allowed_projects_json,
-        memory_mode = excluded.memory_mode,
+        memory_mode = excluded.memory_mode, model_pending = excluded.model_pending,
         appearance_json = CASE WHEN ${appearance === undefined ? 0 : 1} = 1 THEN excluded.appearance_json ELSE bots.appearance_json END`;
       }),
     );
@@ -975,16 +1021,7 @@ const make = Effect.gen(function* () {
       });
     // Like the permission mode below: a model picked in the chat's composer stays until the
     // bot's model setting changes, so saving another field does not undo it.
-    if (
-      modelSettingChanged &&
-      canonical(thread.modelSelection) !== canonical(input.config.modelSelection)
-    )
-      yield* threads.dispatch({
-        type: "thread.model-selection.set",
-        commandId: CommandId.make(`bot:model:${input.id}:${commandSuffix}`),
-        threadId,
-        modelSelection: input.config.modelSelection,
-      });
+    const modelApplied = modelPending === 1 && (yield* applyModel(bot));
     // The chat follows a changed permission setting; a mode picked in the chat's own
     // composer stays until the setting changes again.
     if (
@@ -1013,7 +1050,7 @@ const make = Effect.gen(function* () {
     yield* resolve(restoreNotice(input.id));
     yield* resolve(nameNotice(input.id));
     if (!existing) yield* recordFirstUse("app.first_bot_created");
-    return bot;
+    return modelApplied ? { ...bot, modelPending: false } : bot;
   });
   // Only the bot's own chat can open its settings from the thread; a task run's thread is
   // not the bot's, so its code offers no button.
@@ -1231,6 +1268,7 @@ const make = Effect.gen(function* () {
                   ),
                 ),
               ),
+              Effect.andThen(applyPendingModel(ThreadId.make(row.threadId))),
             ),
           { discard: true },
         ).pipe(lock.withPermits(1)),

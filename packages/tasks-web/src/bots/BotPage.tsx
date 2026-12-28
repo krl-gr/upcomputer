@@ -529,6 +529,11 @@ function BotForm({
         <SettingsSection title={gt`Model`} hideTitle>
           <SettingsRow
             title={gt`Model`}
+            description={
+              bot?.modelPending
+                ? gt`The chat switches to this model when its current work finishes.`
+                : undefined
+            }
             control={
               selection ? (
                 <div className="flex items-center gap-1">

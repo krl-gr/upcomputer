@@ -94,6 +94,7 @@ function harness(
           title: "Old title",
           projectId: project,
           deletedAt: null,
+          modelSelection: { instanceId: "codex", model: "gpt-5.4" },
           ...(threadModes.get(threadId) ?? {
             runtimeMode: "approval-required",
             interactionMode: "default",
