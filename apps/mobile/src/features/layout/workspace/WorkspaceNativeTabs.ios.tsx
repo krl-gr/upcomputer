@@ -14,7 +14,7 @@ import {
   type ReactNode,
   type SetStateAction,
 } from "react";
-import { View, type NativeSyntheticEvent } from "react-native";
+import { View, type ImageSourcePropType, type NativeSyntheticEvent } from "react-native";
 import { Tabs, type TabSelectedEvent, type TabSelectionRejectedEvent } from "react-native-screens";
 
 import { WorkspaceTabsContext, useWorkspaceTabs } from "./WorkspaceTabsContext";
@@ -35,13 +35,23 @@ import { useCompactWorkspaceTabs, useSystemWorkspaceTabBar } from "./useSystemWo
 import { useControlTheme } from "../../../components/ui/useControlTheme";
 import { useDeviceType } from "../../../native/native-layout-metrics";
 import { WorkspaceTabDock } from "./WorkspaceTabDock";
-import { MORE_TAB, nativeSlotSymbol, settingsSlotTab, tabOfNativeSlot } from "./moreTab";
+import { MORE_TAB, nativeSlotIcon, settingsSlotTab, tabOfNativeSlot } from "./moreTab";
 import { useBottomBarItems } from "./useBottomBarItems";
 import { useAdaptiveWorkspaceLayout, useWorkspacePaneState } from "../AdaptiveWorkspaceLayout";
 import { useSelectWorkspaceTab } from "./useSelectWorkspaceTab";
 
 const PULL_REQUEST_ICON = require("../../../../assets/icons/pull-request.png");
 const ISSUE_ICON = require("../../../../assets/icons/issue.png");
+// The files WorkspaceTabDock's native bar draws, so both bars share one icon set. The bar cuts
+// the bell's dot at run time (`dottedIcon`); the system bar takes it as an image.
+const SLOT_ICONS = {
+  chats: require("../../../../modules/t3-native-controls/ios/Resources/Icons/chats.png"),
+  tasks: require("../../../../modules/t3-native-controls/ios/Resources/Icons/tasks.png"),
+  limits: require("../../../../modules/t3-native-controls/ios/Resources/Icons/limits.png"),
+  notifications: require("../../../../modules/t3-native-controls/ios/Resources/Icons/notifications.png"),
+  "notifications-badged": require("../../../../assets/up-icons/notifications-badged.png"),
+  more: require("../../../../modules/t3-native-controls/ios/Resources/Icons/more.png"),
+} satisfies Record<NonNullable<ReturnType<typeof nativeSlotIcon>>, ImageSourcePropType>;
 
 /** Retain each native controller tree; removing its root can leave RNS's stack empty. */
 function RetainedWorkspaceTab(props: {
@@ -226,7 +236,7 @@ export function WorkspaceNativeTabs(props: {
           ios={{
             tabBarControllerMode: "tabBar",
             tabBarMinimizeBehavior: "never",
-            tabBarTintColor: colors["--color-primary"],
+            tabBarTintColor: colors["--color-foreground"],
           }}
           onTabSelectionRejected={({
             nativeEvent,
@@ -246,7 +256,7 @@ export function WorkspaceNativeTabs(props: {
               ? settingsSlotTab(primaryTabs, overflow, selectedTab, workspace.settingsOpen)
               : primaryTabs[index];
             if (!tab) return null;
-            const symbol = nativeSlotSymbol(settings ? "settings" : tab, badgedTabs);
+            const slotIcon = nativeSlotIcon(settings ? "settings" : tab, badgedTabs);
             return (
               <Tabs.Screen
                 // Stable slot controllers keep UIKit's stacks attached when a section moves into Settings.
@@ -259,8 +269,12 @@ export function WorkspaceNativeTabs(props: {
                 ios={{
                   prewarmRequest: prewarmRequests.get(slot) ?? 0,
                   contentReady: mountedSlots.has(slot),
-                  icon: symbol
-                    ? { type: "sfSymbol", name: symbol }
+                  icon: slotIcon
+                    ? {
+                        type: "imageSource",
+                        imageSource: SLOT_ICONS[slotIcon],
+                        renderingMode: "template",
+                      }
                     : tab === "pullRequests"
                       ? {
                           type: "imageSource",
@@ -274,10 +288,6 @@ export function WorkspaceNativeTabs(props: {
                             renderingMode: "template",
                           }
                         : { type: "sfSymbol", name: NAVIGATION_TAB_ICONS[tab] },
-                  selectedIcon:
-                    !settings && tab === "threads"
-                      ? { type: "sfSymbol", name: "text.bubble.fill" }
-                      : undefined,
                   overrideScrollViewContentInsetAdjustmentBehavior: false,
                 }}
               >
