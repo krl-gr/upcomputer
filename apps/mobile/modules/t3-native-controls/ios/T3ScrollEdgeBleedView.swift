@@ -94,7 +94,7 @@ final class T3ScrollEdgeBleedView: ExpoView {
     // Without the content view to shift back, bleeding left would move the rows under the bar.
     if content == nil { bleed.left = 0 }
     apply()
-    topKeeper.follow(found)
+    topKeeper.follow(found, in: parent)
   }
 
   /// How far the vertical bar's safe area reaches past this view's edge, when this view sits flush
@@ -172,6 +172,7 @@ final class T3ScrollEdgeBleedView: ExpoView {
 
   private func detach() {
     guard scrollView != nil else { return }
+    topKeeper.stopListening()
     bleed = .zero
     apply()
     scrollView = nil
