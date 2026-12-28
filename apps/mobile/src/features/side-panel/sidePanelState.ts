@@ -104,6 +104,15 @@ export function shownSidePanelTab(state: SidePanelState, beside: boolean): SideP
   return active ?? (beside ? state.tabs[0] : undefined) ?? null;
 }
 
+/**
+ * Records the tab the column shows by itself as the one on screen, so moving another tab in front
+ * of it does not switch the view, and a check for deleted tasks knows it is being looked at.
+ */
+export function settleSidePanelBeside(state: SidePanelState): SidePanelState {
+  const shown = shownSidePanelTab(state, true);
+  return shown === null || shown.id === state.active ? state : showSidePanelTab(state, shown.id);
+}
+
 /** Shows a tab that is open. */
 export function showSidePanelTab(state: SidePanelState, id: SidePanelTabId): SidePanelState {
   return { ...state, active: id, visited: visit(state.visited, id) };

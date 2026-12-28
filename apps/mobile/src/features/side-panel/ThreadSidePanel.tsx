@@ -77,6 +77,7 @@ import {
   setSidePanelTabTitle,
   setSidePanelTerminal,
   showSidePanelTab,
+  settleSidePanelBeside,
   shownSidePanelTab,
   type SidePanelArtifact,
   type SidePanelSurface,
@@ -187,6 +188,11 @@ function SidePanel(props: ThreadSidePanelProps) {
 
   const [barStore] = useState(createSidePanelBarStore);
   const current = shownSidePanelTab(panel, beside);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a chat's saved tabs have none on screen until its column shows one, and the store outlives the column
+  useLayoutEffect(() => {
+    if (beside && settleSidePanelBeside(panel) !== panel)
+      updateSidePanel(threadKey, settleSidePanelBeside);
+  }, [beside, threadKey, panel]);
 
   const renderTab = (tab: SidePanelTab) => {
     const taskOpener = tab.id === "tasks" ? tab.id : undefined;

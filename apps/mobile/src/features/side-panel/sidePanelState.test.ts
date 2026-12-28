@@ -17,6 +17,7 @@ import {
   setSidePanelTerminal,
   showSidePanelOverChat,
   showSidePanelTab,
+  settleSidePanelBeside,
   shownSidePanelTab,
   taskTabId,
   type SidePanelState,
@@ -63,6 +64,16 @@ describe("side panel tabs", () => {
     // A task opened from the messages in split view is a tab of its own, and the one on screen.
     const opened = openSidePanelTaskTab(panel, { ...task, taskId: "b" });
     expect(shownSidePanelTab(opened, true)?.task?.taskId).toBe("b");
+    // The first tab then counts as on screen: a tab moved in front of it does not take its place.
+    const settled = settleSidePanelBeside(panel);
+    expect(settled.active).toBe("tasks");
+    const moved = settleSidePanelBeside(moveSidePanelTab(settled, taskTabId(task), 0));
+    expect(moved.tabs[0]?.id).toBe(taskTabId(task));
+    expect(shownSidePanelTab(moved, true)?.id).toBe("tasks");
+    // A deleted task that is the first tab is the active one, which the check for deleted ones keeps.
+    const gone = createSidePanels(() => [{ id: taskTabId(task), task }]).read("env:gone");
+    expect(settleSidePanelBeside(gone).active).toBe(taskTabId(task));
+    expect(settleSidePanelBeside(EMPTY_SIDE_PANEL)).toBe(EMPTY_SIDE_PANEL);
   });
 
   it("closing the tab on screen goes back to the tab shown before it", () => {
