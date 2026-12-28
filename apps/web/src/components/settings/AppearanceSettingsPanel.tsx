@@ -37,6 +37,7 @@ import { useSearchableSetting } from "./settingsSearch";
 import { AdvancedSettings } from "./AdvancedSettings";
 import { PanelAnimationsPreview } from "./PanelAnimationsPreview";
 import { TypographySection } from "./TypographySettings";
+import { NewYearThemeSettingsRow } from "../../newYearTheme/NewYearThemeSettingsRow";
 import { ThreadListSettingsRow } from "../../sidebarThreadRow/ThreadListSettingsRow";
 import { ThreadDetailsItemsRow } from "./ThreadDetailsItemsRow";
 import { RightPanelSurfacesSettingsSection } from "../../product/RightPanelSurfacesSettingsSection";
@@ -191,6 +192,7 @@ export function AppearanceSettingsPanel() {
       </SettingsSection>
 
       <SettingsSection id="appearance-interface" title={gt`Interface`}>
+        <NewYearThemeSettingsRow />
         <SettingsRow
           {...searchableSetting("setting-appearance-contrast")}
           description={gt`Adjust the contrast of colors and borders across the interface.`}

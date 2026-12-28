@@ -24,6 +24,12 @@ Turn on **Settings → Appearance → Render math** (per device) to render LaTeX
 
 Sidebars and the right panel open immediately by default. Adjust **Settings → Appearance → Panel animations** (0–400 ms) to enable transitions, unless OS reduced motion is enabled.
 
+## New Year theme
+
+On web and desktop, turn on a winter scene from the **New Year theme** card above the sidebar's bottom buttons, or in **Settings → Appearance**. Pick **Dusk**, a cabin by a frozen lake, or **Night Train**, a train passing through a snowy forest. Each has a light and a dark version that follows your light, dark, or system mode.
+
+The scene covers a new thread in full and fades behind an open chat. It stops moving when the window is in the background or your system asks for reduced motion. While it is on, it covers your own theme, which comes back when you turn it off or pick another theme. Closing the card hides it for good on that device. The setting stays in **Settings → Appearance**.
+
 ## Custom themes
 
 On web and desktop, choose **Create theme** in **Settings → Appearance** to edit a palette, import an Up.computer or VS Code theme, or export your theme as JSON. An imported VS Code theme also colors code with its syntax colors.

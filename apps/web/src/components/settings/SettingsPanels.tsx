@@ -532,6 +532,9 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(theme !== DEFAULT_THEME_PREFERENCE ? [gt`Theme`] : []),
     ...(!followSystem ? [gt`Follow system`] : []),
     ...(themeHalves !== null ? [gt`Theme mix`] : []),
+    ...(settings.newYearTheme !== DEFAULT_UNIFIED_SETTINGS.newYearTheme
+      ? [gt`New Year theme`]
+      : []),
     ...(settings.appearanceContrast !== DEFAULT_UNIFIED_SETTINGS.appearanceContrast
       ? [gt`Contrast`]
       : []),
@@ -789,6 +792,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       return;
     }
     updateSettings({
+      newYearTheme: DEFAULT_UNIFIED_SETTINGS.newYearTheme,
       appearanceContrast: DEFAULT_UNIFIED_SETTINGS.appearanceContrast,
       diffColorScheme: DEFAULT_UNIFIED_SETTINGS.diffColorScheme,
       chatWidth: DEFAULT_UNIFIED_SETTINGS.chatWidth,

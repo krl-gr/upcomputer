@@ -96,6 +96,18 @@ describe("restoring V2 settings", () => {
     expect(state.update.mock.calls[0]?.[0].wakeChatOnTaskCompletion).toBe(true);
   });
 
+  it("turns the New Year theme off", async () => {
+    setup();
+    state.settings = { ...DEFAULT_UNIFIED_SETTINGS, newYearTheme: "dusk" };
+    await using screen = await renderRestore();
+    const { restore } = screen;
+
+    expect(restore.changedSettingLabels).toEqual(["New Year theme"]);
+    await act(() => restore.restoreDefaults());
+
+    expect(state.update.mock.calls[0]?.[0].newYearTheme).toBe("off");
+  });
+
   it("restores the thread details card after it was turned off", async () => {
     setup();
     state.settings = { ...DEFAULT_UNIFIED_SETTINGS, threadDetailsEnabled: false };

@@ -6,6 +6,7 @@ import { T, useGT } from "gt-react";
 import { isElectron } from "../../env";
 import { undoLatestThreadAction } from "../../hooks/showThreadUndoNotice";
 import { cn } from "../../lib/utils";
+import { NewYearThemeCard } from "../../newYearTheme/NewYearThemeCard";
 import { useDesktopUpdateState } from "../../state/desktopUpdate";
 import { T3CodeImportSidebarCard } from "../../t3CodeImport/T3CodeImportSidebarCard";
 import { confirmAndInstallLocalUpdate } from "../../sidebarNotifications/useSidebarUpdates";
@@ -191,8 +192,9 @@ export function SidebarFooterNotices() {
     <>
       {isElectron ? <SidebarArchitecturePill /> : null}
       <SidebarUndoNoticePill />
-      {/* Last, so a notice that comes and goes above it never moves its buttons. */}
+      {/* The cards come last, so a notice that comes and goes above never moves their buttons. */}
       <T3CodeImportSidebarCard />
+      <NewYearThemeCard />
     </>
   );
 }
