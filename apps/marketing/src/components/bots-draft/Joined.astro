@@ -37,8 +37,10 @@ interface Props {
   objects?: boolean;
   /** Round 9: the greeting of all bots, and six of them on the small cards. Goes with "objects". */
   crew?: boolean;
+  /** Round 10: a new heading over the choices, four of them without the permission modes, and a yes for the schedule in the table. */
+  flexible?: boolean;
 }
-const { line, cards = false, objects = false, crew = false } = Astro.props;
+const { line, cards = false, objects = false, crew = false, flexible = false } = Astro.props;
 
 const pages = [
   { image: "icon", bot: ["blob", "purple", "Product Designer"], ask: "Kite needs a new app icon. Give me something I can play with, not ten PNGs.", about: "A page with the new app icon of Kite: a large preview, its sizes, and sliders to change it." },
@@ -74,7 +76,7 @@ const pages = [
 
 <section class="home-section">
   <div class="home-container">
-    <header class="bd-head"><h2 class="home-h2">Five things you decide.</h2></header>
+    <header class="bd-head"><h2 class="home-h2">{flexible ? "Enjoy the most flexible bot app." : "Five things you decide."}</h2></header>
     <div class="bd-row">
       <div class="text"><h3>Which model answers</h3><p>Each bot has its own. It runs through the agent’s official CLI, signed in with your account.</p><p>No subscription yet? On first launch the app sets up OpenCode with a free model.</p></div>
       <div class="surface hand"><AgentCards /></div>
@@ -87,10 +89,10 @@ const pages = [
       <div class="text"><h3>Who keeps the memory</h3><p>Some agents, like Hermes, have a memory of their own. Let the agent keep it, and you won’t have two that drift apart.</p></div>
       <div class="surface"><KeepsMemory /></div>
     </div>
-    <div class="bd-row">
+    {!flexible && <div class="bd-row">
       <div class="text"><h3>What it may do without asking</h3><p>Four modes, for each bot. New chats start with Full access, so pick another one if you want to be asked.</p></div>
       <div class="surface"><Modes /></div>
-    </div>
+    </div>}
     <div class="bd-row">
       <div class="text"><h3>Where it runs</h3><p>On your laptop, the PC in the office or a server. The chats and the memory are stored there. They don’t go to us.</p></div>
       <div class="surface computers">
@@ -144,9 +146,9 @@ const pages = [
   <div class="home-container">
     <header class="bd-head">
       <h2 class="home-h2">How it compares.</h2>
-      <p class="home-lead">Including what we don’t have: live voice, Slack, and a bot that offers help before you ask.</p>
+      <p class="home-lead">{flexible ? "Including what we don’t have: live voice and Slack." : "Including what we don’t have: live voice, Slack, and a bot that offers help before you ask."}</p>
     </header>
-    <Compare corrected />
+    <Compare corrected scheduled={flexible} />
     <p class="source">From public pages and docs, read on December 28, 2026. We didn’t test the other products. OpenBot here is openbot.run.</p>
   </div>
 </section>
@@ -182,7 +184,7 @@ const pages = [
   .said p { text-wrap: pretty; }
   .said p:first-child { padding: 10px 13px; border-radius: 16px; background: var(--btn-soft-bg); }
 
-  /* The five choices as one person made them, so it stays close to them and on the same two columns. */
+  /* The choices as one person made them, so it stays close to them and on the same two columns. */
   .setup { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px clamp(32px, 6vw, 88px); margin-top: clamp(40px, 5vw, 72px); }
   .setup header { display: flex; flex-direction: column; gap: 16px; }
 
