@@ -13675,6 +13675,8 @@
   "98bd0a5827a6775e": "Cette tâche et son planning seront supprimés. Cette action est irréversible.",
   "c041831f76b5cd91": "Les tâches sélectionnées et leurs plannings seront supprimés. Cette action est irréversible.",
   "05e9d1750f13c22d": "Le titre ne peut pas être vide",
+  "d4e30cb569b82db4": "Impossible de renommer l'artefact",
+  "72faf8d1783fd539": "Titre de l'artefact",
   "f2e2d67579d4758f": "Restaurer",
   "80b3bec2c31146dc": "Archiver",
   "8c731eb1ae13f894": ["Planning (", ["progress"], ")"],

@@ -14421,6 +14421,8 @@
   "98bd0a5827a6775e": "To zadanie i jego harmonogram zostaną usunięte. Tej operacji nie można cofnąć.",
   "c041831f76b5cd91": "Wybrane zadania i ich harmonogramy zostaną usunięte. Tej operacji nie można cofnąć.",
   "05e9d1750f13c22d": "Tytuł nie może być pusty",
+  "d4e30cb569b82db4": "Nie udało się zmienić nazwy artefaktu",
+  "72faf8d1783fd539": "Tytuł artefaktu",
   "f2e2d67579d4758f": "Przywróć",
   "80b3bec2c31146dc": "Archiwizuj",
   "8c731eb1ae13f894": ["Harmonogram (", ["progress"], ")"],

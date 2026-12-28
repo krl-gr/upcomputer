@@ -31,6 +31,7 @@ import { ArtifactFrame } from "./ArtifactFrame.tsx";
 import { ArtifactMenu, type ArtifactMenuPage, type ArtifactView } from "./ArtifactMenu.tsx";
 import { ArtifactPill, ArtifactPillButton, PillDot } from "./ArtifactPill.tsx";
 import { useOpenArtifact, useOpenSourceChat } from "./openArtifact.ts";
+import { useToggleArchived } from "./useToggleArchived.ts";
 
 function LoadFailed(props: { readonly title: string; readonly onRetry: () => void }) {
   const gt = useGT();
@@ -88,6 +89,7 @@ function Viewer(props: {
   const page = useLastValue(loaded?.value);
   const { open: openArtifact } = useOpenArtifact();
   const openSourceChat = useOpenSourceChat(artifact, threadRef);
+  const toggleArchived = useToggleArchived();
   const [menuPage, setMenuPage] = useState<ArtifactMenuPage>(null);
   const [view, setView] = useState<ArtifactView>("preview");
   const [annotating, setAnnotating] = useState(false);
@@ -116,16 +118,6 @@ function Viewer(props: {
           title: gt`Couldn't restore v${{ version }}`,
           description: errorText(error, gt),
         }),
-    );
-  };
-  const archive = () => {
-    const archived = artifact.archivedAt === null;
-    void artifactStore.setArchived(environmentId, id, archived).catch((error: unknown) =>
-      toastManager.add({
-        type: "error",
-        title: archived ? gt`Couldn't archive the artifact` : gt`Couldn't unarchive the artifact`,
-        description: errorText(error, gt),
-      }),
     );
   };
   const followLink = (href: string) => {
@@ -273,7 +265,7 @@ function Viewer(props: {
               )
             }
             onOpenChat={openSourceChat}
-            onArchive={archive}
+            onArchive={() => toggleArchived(artifact)}
             onShow={show}
             onRestore={restore}
           />

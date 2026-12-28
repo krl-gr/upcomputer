@@ -122,6 +122,16 @@ export function installFakeArtifactServer() {
     [ARTIFACTS_RPC_METHODS.getVersion]: versionOf,
     [ARTIFACTS_RPC_METHODS.listVersions]: (input: { id: string }) =>
       Effect.map(find(input.id), (entry) => entry.versions.toReversed()),
+    [ARTIFACTS_RPC_METHODS.update]: Effect.fnUntraced(function* (input: {
+      id: string;
+      baseVersion: number;
+      title: string;
+    }) {
+      const entry = yield* find(input.id);
+      entry.artifact = { ...entry.artifact, title: input.title, updatedAt: tick() };
+      publish({ kind: "changed", artifactIds: [entry.artifact.id] });
+      return entry.artifact;
+    }),
     [ARTIFACTS_RPC_METHODS.restoreVersion]: Effect.fnUntraced(function* (input: {
       id: string;
       version: number;
@@ -244,6 +254,7 @@ export function installFakeArtifactServer() {
       add(entry, { ...next, author: BOT });
       publish({ kind: "changed", artifactIds: [id] });
     },
+    artifact: (id: ArtifactId): Artifact | undefined => stored.get(id)?.artifact,
     versions: (id: ArtifactId): ReadonlyArray<ArtifactVersion> => stored.get(id)?.versions ?? [],
   };
 }
