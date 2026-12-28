@@ -19,6 +19,14 @@ vi.mock("../../components/ui/ScreenContent", () => ({
 vi.mock("../bots/chat/BotChatScreenBody", () => ({
   BotChatScreenBody: ({ children }: { children: ReactNode }) => children,
 }));
+vi.mock("../layout/workspace/SplitChatTopBar", () => ({
+  SplitChatTopBar: ({ bar, children }: { bar: ReactNode; children: ReactNode }) => (
+    <>
+      {bar}
+      {children}
+    </>
+  ),
+}));
 vi.mock("./ThreadDetailScreen", () => ({
   ThreadDetailScreen: (props: Record<string, unknown>) => {
     screen.renders += 1;

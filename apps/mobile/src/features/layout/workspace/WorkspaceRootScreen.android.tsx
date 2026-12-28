@@ -149,7 +149,12 @@ function WorkspaceRoot() {
             {layout.usesSplitView ? <View className="flex-1 bg-screen" /> : <WorkspaceNoTabs />}
           </SafeAreaInsetsContext>
         ) : (
-          <WorkspaceAppBarScope enabled={!layout.usesSplitView}>
+          <WorkspaceAppBarScope
+            // Up.computer: beside a list the detail draws its own bar, with the sidebar's toggle.
+            enabled={
+              !layout.usesSplitView || !workspaceUsesColumns(tab) || androidWorkspacePageTab(tab)
+            }
+          >
             <WorkspaceTabPanes
               tabs={TABS}
               selected={tab}

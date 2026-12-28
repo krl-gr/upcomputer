@@ -465,7 +465,7 @@ function ReviewFileNavigator({ files, sectionId, onSelectFile, ref }: ReviewFile
         )}`}
         hideBottomBorder
       />
-      <ScreenContent insetHorizontal>
+      <ScreenContent>
         <LegendList
           renderScrollComponent={NativeScrollView}
           data={files}

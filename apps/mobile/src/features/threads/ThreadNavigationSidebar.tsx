@@ -10,10 +10,7 @@ import { useActiveNewTask } from "../../state/active-new-task";
 import { ThreadUndoNotice } from "../home/ThreadUndoNotice";
 import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
 import { pickableProjectGroups } from "@t3tools/client-runtime/state/project-grouping";
-import {
-  useAppearancePreferences,
-  useAndroidFloatingTabs,
-} from "../settings/appearance/AppearancePreferencesProvider";
+import { useAndroidFloatingTabs } from "../settings/appearance/AppearancePreferencesProvider";
 import type {
   EnvironmentProject,
   EnvironmentThreadShell,
@@ -40,7 +37,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";
-import { useBarInset } from "../../components/ui/useBarInset";
+import { useBarInset, useContentTopInset } from "../../components/ui/useBarInset";
 import { scopedProjectKey, scopedThreadKey } from "../../lib/scopedEntities";
 import { useProjects } from "../../state/entities";
 import {
@@ -170,11 +167,12 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
   const threadSwipes = useThreadSwipes();
   const messages = useMessages();
   const floatingTabsEnabled = useAndroidFloatingTabs();
-  const { themeVariables: materialTheme } = useAppearancePreferences();
-  const drawerColor = materialTheme["--color-drawer"];
 
   const insets = useSafeAreaInsets();
   const barInset = useBarInset();
+  // Up.computer: Android's bar floats over the list, as on the folded phone.
+  const contentTopInset = useContentTopInset();
+  const androidTopInset = Platform.OS === "android" ? contentTopInset : 0;
   const { fabSize } = useAndroidControlSizing();
   const workspace = useWorkspaceTabControls();
   const listRef = useRef<LegendListRef>(null);
@@ -859,10 +857,10 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     <RecentSearchList
       active={searchActive && !searching}
       onSelect={props.onSearchQueryChange}
-      surface="drawer"
+      surface={Platform.OS === "ios" ? "drawer" : "screen"}
       contentInsetAdjustmentBehavior={Platform.OS === "ios" ? "automatic" : "never"}
       contentContainerStyle={{
-        paddingTop: 6,
+        paddingTop: 6 + androidTopInset,
         paddingBottom: Platform.OS === "ios" ? iosListPaddingBottom : androidListPaddingBottom,
       }}
     />
@@ -927,19 +925,8 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
 
   // Android: the bar floats below the list.
   return (
-    <View testID="thread-navigation-sidebar" className="flex-1 bg-header">
-      <View
-        ref={bindContainer}
-        className="flex-1"
-        style={{
-          marginHorizontal: 4,
-          paddingBottom: insets.bottom,
-          backgroundColor: drawerColor,
-          borderTopLeftRadius: 28,
-          borderTopRightRadius: 28,
-          overflow: "hidden",
-        }}
-      >
+    <View testID="thread-navigation-sidebar" className="flex-1 bg-screen">
+      <View ref={bindContainer} className="flex-1" style={{ paddingBottom: insets.bottom }}>
         {listItems.length === 0 ? (
           <View className="flex-1 items-center justify-center">{listEmpty}</View>
         ) : (
@@ -964,7 +951,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
                 renderItem={renderListItem}
                 contentContainerStyle={{
                   paddingBottom: androidListPaddingBottom,
-                  paddingTop: 6,
+                  paddingTop: 6 + androidTopInset,
                 }}
                 keyboardDismissMode="on-drag"
                 keyboardShouldPersistTaps="handled"

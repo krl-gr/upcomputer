@@ -21,7 +21,6 @@ import { NativeAppBar } from "./NativeAppBar.android";
 import { useControlTheme } from "./useControlTheme";
 import { useToolbarLayout } from "./useToolbarLayout";
 import { trackedPress } from "../../features/observability/uiAnalytics";
-import { useAdaptiveWorkspaceLayout } from "../../features/layout/adaptive-workspace-context";
 import { BottomSheetContext } from "./BottomSheetContext";
 import { FloatingTopBar } from "../../features/layout/workspace/FloatingTopBar";
 
@@ -111,9 +110,8 @@ export function WorkspaceAppBarScope(props: {
 }) {
   const [store] = useState(createWorkspaceAppBarStore);
   const enabled = props.enabled ?? true;
-  // Up.computer: on a phone's flat main tabs the bar floats over the panes.
-  const { layout } = useAdaptiveWorkspaceLayout();
-  const floating = enabled && !layout.usesSplitView && !use(BottomSheetContext);
+  // Up.computer: on the flat main tabs the bar floats over the panes.
+  const floating = enabled && !use(BottomSheetContext);
   return (
     <WorkspaceAppBarStoreContext value={enabled ? store : null}>
       <FloatingTopBar floating={floating} bar={enabled ? <WorkspaceAppBarHost /> : null}>
@@ -134,14 +132,13 @@ export function useHasWorkspaceAppBar() {
 }
 
 /**
- * Up.computer: on an Android phone's main tabs the bar and body share the screen's colour, as on
- * iOS, instead of a header band over a rounded card. Not in split view or a sheet over a tab.
+ * Up.computer: on Android's main tabs the bar and body share the screen's colour, as on iOS,
+ * instead of a header band over a rounded card. Not in a sheet over a tab.
  */
 export function useFlatWorkspaceChrome() {
   const hasBar = useHasWorkspaceAppBar();
-  const { layout } = useAdaptiveWorkspaceLayout();
   const inSheet = use(BottomSheetContext);
-  return hasBar && !layout.usesSplitView && !inSheet;
+  return hasBar && !inSheet;
 }
 
 /** Shows a tab's header in the enclosing scope's bar, or inline outside one. */

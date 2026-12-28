@@ -589,7 +589,7 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
         onClose={isInspector ? undefined : () => navigation.goBack()}
         refresh={refresh}
       />
-      <ScreenContent insetHorizontal={isInspector ? true : undefined}>{content}</ScreenContent>
+      <ScreenContent>{content}</ScreenContent>
     </SheetPane>
   );
 }

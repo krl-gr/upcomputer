@@ -100,9 +100,7 @@ export function ThreadFileNavigatorPane(props: {
         }}
         refresh={{ accessibilityLabel: gt`Refresh files`, onPress: entriesQuery.refresh }}
       />
-      <ScreenContent insetHorizontal avoidsKeyboard>
-        {fileTree}
-      </ScreenContent>
+      <ScreenContent avoidsKeyboard>{fileTree}</ScreenContent>
     </SheetPane>
   );
 }

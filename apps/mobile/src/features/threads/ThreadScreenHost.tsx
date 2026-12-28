@@ -9,6 +9,7 @@ import {
 import { View } from "react-native";
 
 import { BotChatScreenBody } from "../bots/chat/BotChatScreenBody";
+import { SplitChatTopBar } from "../layout/workspace/SplitChatTopBar";
 import { ThreadDetailScreen, type ThreadDetailScreenProps } from "./ThreadDetailScreen";
 
 type ThreadScreenContent =
@@ -118,15 +119,14 @@ function ThreadScreenOutlet() {
   const screenProps = "props" in content ? content.props : null;
   const fallback = "fallback" in content ? content.fallback : null;
   return (
-    <>
-      {content.header}
+    <SplitChatTopBar bar={content.header}>
       <BotChatScreenBody
         environmentId={screenProps?.environmentId ?? null}
         threadId={screenProps?.selectedThread.id ?? null}
       >
         {screenProps === null ? fallback : <ThreadDetailScreen {...screenProps} />}
       </BotChatScreenBody>
-    </>
+    </SplitChatTopBar>
   );
 }
 
@@ -137,7 +137,7 @@ export function ThreadScreenHost({ children }: { readonly children: ReactNode })
   return (
     <ThreadScreenContext.Provider value={store}>
       {children}
-      <View className="flex-1 bg-screen android:bg-header">
+      <View className="flex-1 bg-screen">
         <ThreadScreenOutlet />
       </View>
     </ThreadScreenContext.Provider>

@@ -6,6 +6,7 @@ import { View } from "react-native";
 import { AppText } from "../../components/ui/AppText";
 import { PaneContext } from "../../components/ui/Pane";
 import { useAdaptiveWorkspaceLayout } from "../layout/adaptive-workspace-context";
+import { FlatColumnDivider } from "../layout/workspace/FlatColumnDivider";
 import { useAndroidWorkspaceRoot } from "../layout/workspace/AndroidWorkspaceTabsProvider";
 import { SettingsListScreen } from "./SettingsRouteScreen";
 import { SettingsScreen } from "./components/SettingsScreen";
@@ -59,6 +60,7 @@ export function SettingsWorkspaceLayout(props: { readonly children: ReactNode })
             </NavigationRouteContext>
           </View>
         ) : null}
+        {split ? <FlatColumnDivider /> : null}
       </View>
     </View>
   );

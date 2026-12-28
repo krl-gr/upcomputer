@@ -109,6 +109,7 @@ import {
 import { RenderErrorBoundary, RenderFailureView } from "../../components/RenderErrorBoundary";
 import { PaneContext } from "../../components/ui/Pane";
 import { WORKSPACE_PANE_TIMING } from "./workspace-pane-animation";
+import { FlatColumnDivider } from "./workspace/FlatColumnDivider";
 import { WorkspaceInspectorPane } from "./workspace-inspector-pane";
 import { WorkspaceInspectorSheet } from "./workspace-inspector-sheet";
 import type { InspectorContent } from "./inspector-panes";
@@ -696,8 +697,6 @@ function AdaptiveWorkspaceLayoutContent(
   const inspectorColumnTargetWidth = panes.auxiliaryPaneVisible
     ? (panes.auxiliaryPaneWidth ?? 0)
     : 0;
-  // Android's split content is a rounded card: keep it off the screen edge like the list card.
-  const contentEndGap = Platform.OS === "android" && layout.usesSplitView ? 4 : 0;
   // Android's split is one strip: a sidebar slot of fixed width, then the detail pane. The
   // sidebar never resizes; both slide by one offset, so together they always fill the width.
   const stripSidebar =
@@ -714,9 +713,7 @@ function AdaptiveWorkspaceLayoutContent(
     ? null
     : Math.max(
         0,
-        (contentSpansSidebar ? width : panes.contentPaneWidth) -
-          inspectorColumnTargetWidth -
-          contentEndGap,
+        (contentSpansSidebar ? width : panes.contentPaneWidth) - inspectorColumnTargetWidth,
       );
   // A workspace page (Usage) lays out at this width even while hidden behind another tab, so
   // opening it widens nothing it measured.
@@ -726,9 +723,7 @@ function AdaptiveWorkspaceLayoutContent(
       ? contentTargetWidth
       : Math.max(
           0,
-          viewportWidth -
-            (shouldRenderNavigationRail ? ANDROID_WORKSPACE_RAIL_WIDTH : 0) -
-            contentEndGap,
+          viewportWidth - (shouldRenderNavigationRail ? ANDROID_WORKSPACE_RAIL_WIDTH : 0),
         );
   const [listPaneSizing, setListPaneSizing] = useState({
     viewportWidth,
@@ -1040,7 +1035,7 @@ function AdaptiveWorkspaceLayoutContent(
   const renderColumns = (children: ReactNode, sidebar?: ReactNode) => (
     <View
       testID="adaptive-workspace-layout"
-      className={Platform.OS === "android" ? "flex-1 flex-row bg-header" : "flex-1 flex-row"}
+      className={Platform.OS === "android" ? "flex-1 flex-row bg-screen" : "flex-1 flex-row"}
     >
       <AndroidHingeObserver onChange={handleHingeChange} />
       {shouldRenderNavigationRail ? (
@@ -1096,7 +1091,7 @@ function AdaptiveWorkspaceLayoutContent(
       <Animated.View
         className={
           Platform.OS === "android"
-            ? "max-w-full shrink-0 overflow-hidden bg-header"
+            ? "max-w-full shrink-0 overflow-hidden bg-screen"
             : "flex-1 overflow-hidden bg-screen"
         }
         style={Platform.OS === "android" ? androidContentSlotStyle : undefined}
@@ -1113,7 +1108,6 @@ function AdaptiveWorkspaceLayoutContent(
                   width: contentTargetWidth,
                   // The strip's column is wider than the pane; the pane sits at its start.
                   alignSelf: contentAnchor.end && !stripSidebar ? "flex-end" : "flex-start",
-                  marginRight: contentAnchor.end && !stripSidebar ? contentEndGap : 0,
                 }
               : { flex: 1 },
             Platform.OS === "android" ? androidNavigatorLimit : undefined,
@@ -1170,6 +1164,7 @@ function AdaptiveWorkspaceLayoutContent(
             </WorkspaceSettledContentWidthContext>
           </WorkspaceContentWidthContext>
         </Animated.View>
+        {androidSplit && !workspacePage ? <FlatColumnDivider /> : null}
       </Animated.View>
       {sidebarFloats ? (
         <Animated.View
