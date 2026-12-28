@@ -8438,7 +8438,7 @@
   "0e41d5b23fff4d46": "Instrucciones",
   "226b4655952f7853": "Qué hace el bot y cómo",
   "6f8c205c6a41e1a5": "Primero configura un proveedor",
-  "2d74eb6f869461e8": "El chat cambiará a este modelo cuando termine su trabajo actual.",
+  "fb9b6de39b8a8925": "El chat aún usa su modelo anterior. Cambiará a este cuando termine un turno.",
   "1ba4cee176c6e66f": "Para el chat del bot y sus tareas en segundo plano.",
   "835a454213c2538d": "Dónde trabaja el bot. Su chat se mueve con él y su memoria no cambia.",
   "9a7160012020a576": "Memoria",

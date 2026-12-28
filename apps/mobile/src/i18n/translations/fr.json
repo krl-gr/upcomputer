@@ -8427,7 +8427,7 @@
   "0e41d5b23fff4d46": "Instructions",
   "226b4655952f7853": "Ce que fait le bot, et comment",
   "6f8c205c6a41e1a5": "Configurez d'abord un fournisseur",
-  "2d74eb6f869461e8": "La discussion passera à ce modèle une fois son travail en cours terminé.",
+  "fb9b6de39b8a8925": "La discussion utilise encore son modèle précédent. Elle passera à celui-ci à la fin d’un tour.",
   "1ba4cee176c6e66f": "Pour la discussion du bot et ses tâches en arrière-plan.",
   "835a454213c2538d": "Là où le bot travaille. Sa discussion le suit et sa mémoire reste la même.",
   "9a7160012020a576": "Mémoire",

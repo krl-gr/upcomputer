@@ -318,8 +318,8 @@ export const Bot = Schema.Struct({
   appearance: Schema.optional(Schema.NullOr(BotAppearance)),
   threadId: ThreadId,
   /**
-   * Whether the chat still runs on its previous model: a new one on another provider reaches it
-   * once its current work finishes. Absent from older servers, which refuse such a change.
+   * Whether the chat still runs on its previous model: a new one it could not take yet reaches
+   * it when a turn ends and none is queued. Absent from older servers, which refuse such a change.
    */
   modelPending: Schema.optional(Schema.Boolean),
   projectId: ProjectId,

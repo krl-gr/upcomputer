@@ -7934,7 +7934,7 @@
   "0e41d5b23fff4d46": "Instructions",
   "226b4655952f7853": "What the bot does and how",
   "6f8c205c6a41e1a5": "Configure a provider first",
-  "2d74eb6f869461e8": "The chat switches to this model when its current work finishes.",
+  "fb9b6de39b8a8925": "The chat still uses its previous model. It switches to this one when a turn ends.",
   "1ba4cee176c6e66f": "For the bot's chat and its background tasks.",
   "835a454213c2538d": "Where the bot works. Its chat moves with it, and its memory stays the same.",
   "9a7160012020a576": "Memory",

@@ -9231,7 +9231,7 @@
   "200ff55eaf23c2f1": [["provider"], " ist nicht verfügbar."],
   "97c143e17621f8a1": "Standardmodell nicht gespeichert",
   "c64ab020a8d1c210": "Modell",
-  "2d74eb6f869461e8": "Der Chat wechselt zu diesem Modell, sobald seine aktuelle Arbeit fertig ist.",
+  "fb9b6de39b8a8925": "Der Chat verwendet noch sein bisheriges Modell. Er wechselt zu diesem, wenn eine Runde endet.",
   "3ff3dc70aa94787d": "Modell für neue Threads in diesem Projekt.",
   "d7aedaf2fd73c419": "Standardmodell für neue Threads, automatisch ausgewählt. Projekte können es überschreiben.",
   "da6b32170d640ab8": "Standardmodell für neue Threads. Projekte können es überschreiben.",

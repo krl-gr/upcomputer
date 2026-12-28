@@ -96,6 +96,8 @@ const harness = Effect.gen(function* () {
   const chats = new Map<ThreadId, ChatState>();
   /** Chats with a turn under way. */
   const running = new Set<ThreadId>([busyChat]);
+  /** Models of the messages queued in a running chat. */
+  const queuedModels = new Map<ThreadId, ReadonlyArray<typeof modelSelection>>();
   /** Folders that exist on disk. */
   const folders = new Set<string>();
   const workspaceMoves: Array<{ readonly threadId: ThreadId; readonly projectId: ProjectId }> = [];
@@ -131,7 +133,15 @@ const harness = Effect.gen(function* () {
               }
             : {}),
         },
-        runs: running.has(threadId) ? [{ status: "running" }] : [],
+        runs: running.has(threadId)
+          ? [
+              { status: "running", modelSelection },
+              ...(queuedModels.get(threadId) ?? []).map((queued) => ({
+                status: "queued",
+                modelSelection: queued,
+              })),
+            ]
+          : [],
         runtimeRequests: [],
       } as never),
   });
@@ -196,6 +206,7 @@ const harness = Effect.gen(function* () {
     domainEvents,
     chats,
     running,
+    queuedModels,
     folders,
     workspaceMoves,
     moveRefusal,
@@ -767,10 +778,9 @@ it.effect("a busy bot's model on another provider is saved, and its chat gets it
       yield* bots.followChats;
       assert.isTrue((yield* bots.get(id)).modelPending);
       running.delete(busyChat);
-      // A switch that fails says so and stays pending, so saving again retries it.
+      // A switch that still fails stays pending, so the next save or turn retries it.
       failing.add("thread.model-selection.set");
-      yield* Effect.flip(save({ modelSelection: sonnet }));
-      assert.isTrue((yield* bots.get(id)).modelPending);
+      assert.isTrue((yield* save({ modelSelection: sonnet })).modelPending);
       failing.clear();
       yield* bots.recover;
       assert.isFalse((yield* bots.get(id)).modelPending);
@@ -811,6 +821,99 @@ it.effect("a bot's chat switches to its pending model when its turn ends", () =>
     }).pipe(Effect.provide(services));
   }),
 );
+
+it.effect("a model switch that keeps failing does not hold back the bot's other settings", () =>
+  runRecorded((dispatched, failing) =>
+    Effect.gen(function* () {
+      const bots = yield* BotService;
+      const created = yield* bots.save(newBot("full-access"));
+      const claude = { instanceId: ProviderInstanceId.make("claudeAgent"), model: "opus" };
+      const switched = { ...created.agent.config, modelSelection: claude };
+      failing.add("thread.model-selection.set");
+      // The save that changes the model says why the chat cannot take it.
+      yield* Effect.flip(bots.save({ ...newBot(), config: switched }));
+      const saved = yield* bots.save({
+        ...newBot(),
+        config: { ...switched, runtimeMode: "approval-required" },
+      });
+      assert.isTrue(saved.modelPending);
+      assert.deepStrictEqual(runtimeModes(dispatched).slice(-1), ["approval-required"]);
+      // Changed together with the model, permissions reach the chat even when the model cannot.
+      const count = dispatched.length;
+      yield* Effect.flip(
+        bots.save({
+          ...newBot(),
+          config: {
+            ...switched,
+            modelSelection: { ...claude, model: "sonnet" },
+            runtimeMode: "full-access",
+          },
+        }),
+      );
+      assert.deepStrictEqual(runtimeModes(dispatched.slice(count)).slice(-1), ["full-access"]);
+    }),
+  ),
+);
+
+it.effect("clients that read a bot during a model switch are told when it is done", () =>
+  runRecorded(() =>
+    Effect.gen(function* () {
+      const bots = yield* BotService;
+      const repository = yield* TaskRepository;
+      const created = yield* bots.save(newBot());
+      const seen: Array<boolean | undefined> = [];
+      yield* repository.changes.pipe(
+        Stream.runForEach(() =>
+          bots.get(created.agent.id).pipe(Effect.map((bot) => void seen.push(bot.modelPending))),
+        ),
+        Effect.forkChild({ startImmediately: true }),
+      );
+      yield* bots.save({
+        ...newBot(),
+        config: {
+          ...created.agent.config,
+          modelSelection: { ...modelSelection, model: "gpt-5.5" },
+        },
+      });
+      yield* Effect.yieldNow;
+      assert.isFalse(seen.at(-1));
+    }),
+  ),
+);
+
+it.effect("only a model picked in the chat later wins over a bot's pending model", () => {
+  const claude = { instanceId: ProviderInstanceId.make("claudeAgent"), model: "opus" };
+  const cursor = { instanceId: ProviderInstanceId.make("cursor"), model: "auto" };
+  /** Whether a busy bot's change to Claude still waits after the chat's own model changed. */
+  const waitsAfter = (selection: typeof modelSelection, driver?: string) =>
+    Effect.gen(function* () {
+      const { gate, domainEvents, running, queuedModels, services } = yield* harness;
+      yield* Deferred.succeed(gate, undefined);
+      return yield* Effect.gen(function* () {
+        const bots = yield* BotService;
+        const { agent, threadId } = yield* bots.save(newBot());
+        running.add(threadId);
+        // Queued before the setting changes, so its model is the older choice.
+        queuedModels.set(threadId, [cursor]);
+        yield* bots.save({ ...newBot(), config: { ...agent.config, modelSelection: claude } });
+        yield* Queue.offer(domainEvents, {
+          type: "thread.provider-switched",
+          threadId,
+          ...(driver === undefined ? {} : { driver }),
+          payload: { modelSelection: selection },
+        } as unknown as OrchestrationV2DomainEvent);
+        yield* Queue.end(domainEvents);
+        yield* bots.followChats;
+        return (yield* bots.get(agent.id)).modelPending;
+      }).pipe(Effect.provide(services));
+    });
+  return Effect.gen(function* () {
+    assert.isFalse(yield* waitsAfter({ ...cursor, model: "composer" }));
+    assert.isTrue(yield* waitsAfter(cursor));
+    // The provider corrected the model it runs.
+    assert.isTrue(yield* waitsAfter({ ...modelSelection, model: "gpt-5.4-fallback" }, "codex"));
+  });
+});
 
 it.effect("the bot chat delegates through task agents; a background run does not", () =>
   run(

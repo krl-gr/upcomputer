@@ -1,5 +1,6 @@
 import * as NodeCrypto from "node:crypto";
 import { CommandId, MessageId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import {
   ORCHESTRATION_V2_HANDOFF_BLOCKING_RUN_STATUSES,
   type OrchestrationV2AppThreadJson,
@@ -198,8 +199,15 @@ interface BotRow {
   readonly appearance: string | null;
   readonly memoryMode: string;
   readonly order: number | null;
-  readonly modelPending: number;
+  /** `modelKey`s the chat had or had queued when the unapplied model was saved, as JSON. */
+  readonly modelPending: string | null;
 }
+
+const modelKey = (selection: { readonly instanceId: string; readonly model: string }) =>
+  `${selection.instanceId}/${selection.model}`;
+const decodeModelKeys = Schema.decodeUnknownEffect(
+  Schema.fromJsonString(Schema.Array(Schema.String)),
+);
 
 const isUnfinished = (status: string) =>
   ORCHESTRATION_V2_HANDOFF_BLOCKING_RUN_STATUSES.some((unfinished) => unfinished === status);
@@ -385,7 +393,7 @@ const make = Effect.gen(function* () {
       memoryMode: memoryModeOf(row),
       order: row.order,
       threadId: ThreadId.make(row.threadId),
-      modelPending: row.modelPending === 1,
+      modelPending: row.modelPending !== null,
       projectId: ProjectId.make(row.projectId),
       allowedProjectIds: yield* decodeProjects(row.allowed).pipe(
         lenient ? Effect.orElseSucceed(() => [ProjectId.make(row.projectId)]) : (effect) => effect,
@@ -650,6 +658,11 @@ const make = Effect.gen(function* () {
     if (Option.isSome(agent))
       yield* repository.upsertAgent({ ...agent.value, updatedAt: yield* now });
   });
+  /** Announced, as other clients may have read the bot while its model was pending. */
+  const clearPendingModel = (agentId: string) =>
+    sql`UPDATE bots SET model_pending = NULL WHERE agent_id = ${agentId}`.pipe(
+      Effect.andThen(repository.announceAgentsChanged),
+    );
   /**
    * Switches the bot's chat to the bot's saved model and clears `model_pending`. False while a
    * turn keeps the provider it started with; `followChats` tries again when that turn ends.
@@ -670,17 +683,31 @@ const make = Effect.gen(function* () {
         modelSelection,
       });
     }
-    yield* sql`UPDATE bots SET model_pending = 0 WHERE agent_id = ${bot.agent.id}`;
+    yield* clearPendingModel(bot.agent.id);
     return true;
   });
   const applyPendingModel = Effect.fn("BotService.applyPendingModel")(
     function* (threadId: ThreadId) {
       const row = (yield* rows).find((item) => item.threadId === threadId);
-      if (row?.modelPending !== 1) return;
-      if (yield* applyModel(yield* decode(row))) yield* repository.announceAgentsChanged;
+      if (row === undefined || row.modelPending === null) return;
+      yield* applyModel(yield* decode(row));
     },
     Effect.catch((cause) =>
       Effect.logWarning("Could not switch a bot's chat to its new model", { cause }),
+    ),
+  );
+  /** A model picked in the chat after the bot's setting changed wins over the waiting setting. */
+  const keepChatModel = Effect.fn("BotService.keepChatModel")(
+    function* (threadId: ThreadId, picked: ModelSelection) {
+      const row = (yield* rows).find((item) => item.threadId === threadId);
+      if (row === undefined || row.modelPending === null) return;
+      const { agent } = yield* decode(row);
+      const older = yield* decodeModelKeys(row.modelPending);
+      if ([modelKey(agent.config.modelSelection), ...older].includes(modelKey(picked))) return;
+      yield* clearPendingModel(row.agentId);
+    },
+    Effect.catch((cause) =>
+      Effect.logWarning("Could not keep the model picked in a bot's chat", { cause }),
     ),
   );
   const ensureThread = Effect.fn("BotService.ensureThread")(function* (bot: Bot, adopted: boolean) {
@@ -799,6 +826,16 @@ const make = Effect.gen(function* () {
             changesLastMessage(event) ? repository.announceAgentsChanged : Effect.void,
           ),
         );
+      // An event with a driver is the provider correcting its own model, not someone's pick.
+      if (
+        (event.type === "thread.model-selection-updated" ||
+          event.type === "thread.provider-switched") &&
+        event.driver === undefined &&
+        chatTitles.has(event.threadId)
+      )
+        return keepChatModel(event.threadId, event.payload.modelSelection).pipe(
+          lock.withPermits(1),
+        );
       if (changesLastMessage(event))
         return chatTitles.has(event.threadId) ? repository.announceAgentsChanged : Effect.void;
       if (event.type !== "thread.metadata-updated") return Effect.void;
@@ -902,10 +939,13 @@ const make = Effect.gen(function* () {
       if (moving && (yield* keepsWorktree(state.thread)))
         return yield* fail("A chat with a worktree cannot change its working project.");
     }
-    const current =
+    const chat =
       existing || input.threadId !== undefined
-        ? (yield* threads.getThreadRecords(threadId, [])).thread
+        ? yield* threads.getThreadRecords(threadId, ["runs"], {
+            runStatuses: ORCHESTRATION_V2_HANDOFF_BLOCKING_RUN_STATUSES,
+          })
         : null;
+    const current = chat?.thread ?? null;
     if (!existing && Option.isSome(yield* repository.getAgentById({ id: input.id })))
       return yield* fail("This agent already exists. Create a new bot identity.");
     // The plain move keeps the chat's folder, which only a chat without one may do. A No
@@ -953,7 +993,13 @@ const make = Effect.gen(function* () {
     const appearanceJson = appearance == null ? null : JSON.stringify(appearance);
     const memoryMode = input.memoryMode ?? (existing ? memoryModeOf(existing) : "upcomputer");
     // Saved with the settings, so a switch the chat cannot take now is not lost.
-    const modelPending = modelSettingChanged || existing?.modelPending === 1 ? 1 : 0;
+    const modelPending = modelSettingChanged
+      ? JSON.stringify(
+          chat === null
+            ? []
+            : [chat.thread, ...chat.runs].map((item) => modelKey(item.modelSelection)),
+        )
+      : (existing?.modelPending ?? null);
     const memoryModeChanged = (existing ? memoryModeOf(existing) : "upcomputer") !== memoryMode;
     const at = yield* now;
     yield* sql.withTransaction(
@@ -1019,9 +1065,6 @@ const make = Effect.gen(function* () {
         threadId,
         title: input.name,
       });
-    // Like the permission mode below: a model picked in the chat's composer stays until the
-    // bot's model setting changes, so saving another field does not undo it.
-    const modelApplied = modelPending === 1 && (yield* applyModel(bot));
     // The chat follows a changed permission setting; a mode picked in the chat's own
     // composer stays until the setting changes again.
     if (
@@ -1046,6 +1089,21 @@ const make = Effect.gen(function* () {
         threadId,
         interactionMode: config.interactionMode,
       });
+    // Like the permission mode above: a model picked in the chat's composer stays until the
+    // bot's model setting changes, so saving another field does not undo it. This comes last,
+    // and only a save that changes the model fails with it, so a chat that cannot switch still
+    // gets every other setting.
+    const modelApplied =
+      modelPending !== null &&
+      (yield* applyModel(bot).pipe(
+        Effect.catch((cause) =>
+          modelSettingChanged
+            ? Effect.fail(cause)
+            : Effect.logWarning("Could not switch a bot's chat to its new model", { cause }).pipe(
+                Effect.as(false),
+              ),
+        ),
+      ));
     // A saved bot has its chat and its name again.
     yield* resolve(restoreNotice(input.id));
     yield* resolve(nameNotice(input.id));

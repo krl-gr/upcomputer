@@ -439,7 +439,9 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
           title={gt`Model`}
           value={modelLabel ?? gt`Configure a provider first`}
           {...(bot?.modelPending
-            ? { hint: gt`The chat switches to this model when its current work finishes.` }
+            ? {
+                hint: gt`The chat still uses its previous model. It switches to this one when a turn ends.`,
+              }
             : {})}
           disabled={!editable || selection === undefined}
           onPress={() => {

@@ -8403,7 +8403,7 @@
   "0e41d5b23fff4d46": "Instruções",
   "226b4655952f7853": "O que o bot faz e como",
   "6f8c205c6a41e1a5": "Configure um provedor primeiro",
-  "2d74eb6f869461e8": "O chat muda para este modelo quando terminar o trabalho atual.",
+  "fb9b6de39b8a8925": "O chat ainda usa o modelo anterior. Ele muda para este quando um turno terminar.",
   "1ba4cee176c6e66f": "Para o chat do bot e as tarefas em segundo plano dele.",
   "835a454213c2538d": "Onde o bot trabalha. O chat dele vai junto, e a memória continua a mesma.",
   "9a7160012020a576": "Memória",
