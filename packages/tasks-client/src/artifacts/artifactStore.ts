@@ -1,6 +1,7 @@
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   type Artifact,
+  type ArtifactAsset,
   type ArtifactChange,
   type ArtifactFile,
   type ArtifactId,
@@ -38,6 +39,11 @@ export interface ArtifactPage {
   readonly version: ArtifactVersion;
   /** The version's files as `data:` URLs, by name. */
   readonly assets: Readonly<Record<string, string>>;
+  /**
+   * Goes up when the server had a newer state than the kept page was built with. A running page
+   * keeps its own state, so only one built again shows it.
+   */
+  readonly rebuild?: number;
 }
 
 export interface ArtifactKey {
@@ -57,6 +63,26 @@ export interface ArtifactThumbnailKey extends ArtifactVersionKey {
 }
 export type ArtifactCreated = NonNullable<ArtifactChange["created"]>;
 
+/**
+ * Where versions stay between visits. What it cannot read counts as not there, and a write that
+ * fails is dropped, so it may reject freely.
+ */
+export interface ArtifactCache {
+  readonly readVersion: (key: ArtifactVersionKey) => Promise<ArtifactVersion | undefined>;
+  /** Comes before the version's files: only files a kept version names are kept. */
+  readonly writeVersion: (key: ArtifactVersionKey, version: ArtifactVersion) => Promise<void>;
+  /** Changes the state of a version if it is there. */
+  readonly updateState: (
+    key: ArtifactVersionKey,
+    change: (state: string | null) => string | null,
+  ) => Promise<void>;
+  /** The base64 of the file with this SHA-256. */
+  readonly readAsset: (hash: string) => Promise<string | undefined>;
+  readonly writeAsset: (hash: string, base64: string) => Promise<void>;
+  /** The hashes of the version's files that are not there; undefined when the version is not. */
+  readonly missingAssets: (key: ArtifactVersionKey) => Promise<ReadonlyArray<string> | undefined>;
+}
+
 export interface ArtifactStoreOptions {
   readonly client: (environmentId: EnvironmentId) => {
     readonly artifacts: TasksWebRpcClient["artifacts"];
@@ -64,6 +90,9 @@ export interface ArtifactStoreOptions {
   readonly onLoad?: (environmentId: EnvironmentId, artifacts: ReadonlyArray<Artifact>) => void;
   /** The server refused what a page saved, so it is lost. */
   readonly onSaveRefused: (key: ArtifactVersionKey, cause: unknown) => unknown;
+  readonly cache?: ArtifactCache;
+  /** The pages that stay in memory after they are left, and how long, in characters, one may be. */
+  readonly pageKeep?: { readonly pages: number; readonly maxLength: number };
 }
 
 interface EnvironmentArtifacts {
@@ -95,16 +124,32 @@ interface ArtifactWrites {
 const reaches = (write: Omit<StateWrite, "patch">, version: number) =>
   version === write.version || (write.latest && version > write.version);
 
-const withPatch = (version: ArtifactVersion, patch: StatePatch): ArtifactVersion =>
-  Object.keys(patch).length === 0
-    ? version
-    : {
-        ...version,
-        state: JSON.stringify({
-          ...(version.state === null ? {} : (JSON.parse(version.state) as StatePatch)),
-          ...patch,
-        }),
-      };
+const readState = (state: string | null) =>
+  state === null ? {} : (JSON.parse(state) as StatePatch);
+
+const patchState = (state: string | null, patch: StatePatch) =>
+  Object.keys(patch).length === 0 ? state : JSON.stringify({ ...readState(state), ...patch });
+
+const withPatch = (version: ArtifactVersion, patch: StatePatch): ArtifactVersion => ({
+  ...version,
+  state: patchState(version.state, patch),
+});
+
+/** Whether a page would start the same with either; the order of the keys says nothing. */
+const sameState = (left: string | null, right: string | null) => {
+  if (left === right) return true;
+  const entries = (state: string | null) =>
+    JSON.stringify(Object.entries(readState(state)).sort(([a], [b]) => (a < b ? -1 : 1)));
+  return entries(left) === entries(right);
+};
+
+const pageLength = ({ version, assets }: ArtifactPage) =>
+  [version.content, version.data, version.state, ...Object.values(assets)].reduce(
+    (total, text) => total + (text?.length ?? 0),
+    0,
+  );
+
+const nothing = () => undefined;
 
 const isTaskError = Schema.is(TaskError);
 const artifactKey = (key: ArtifactKey) => `${key.environmentId}\n${key.id}`;
@@ -120,6 +165,14 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
   const writes = new Map<string, ArtifactWrites>();
   /** The versions being read, with what the person did since that the answer may not have. */
   const reading = new Set<{ readonly key: ArtifactVersionKey; patch: StatePatch }>();
+  /** Prefetches that wait until nothing is being read. */
+  const waiting = new Set<() => void>();
+  /** The pages built from what was kept, whose state the server has not confirmed yet. */
+  const unchecked = new Map<
+    string,
+    { readonly key: ArtifactVersionKey; running: Promise<void> | undefined }
+  >();
+  const { cache } = options;
   const rpc = (environmentId: EnvironmentId) => options.client(environmentId).artifacts;
 
   const environmentOf = (environmentId: EnvironmentId) => {
@@ -172,12 +225,27 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
     }
   };
 
+  /** The server has the write now: in its version, and in the current one if the page followed it. */
+  const keepState = ({ environmentId, id }: ArtifactKey, write: StateWrite) => {
+    if (!cache) return;
+    const versions = new Set([write.version]);
+    const current = environments
+      .get(environmentId)
+      ?.list.artifacts.find((artifact) => artifact.id === id)?.currentVersion;
+    if (write.latest && current !== undefined) versions.add(current);
+    for (const version of versions)
+      void cache
+        .updateState({ environmentId, id, version }, (state) => patchState(state, write.patch))
+        .catch(nothing);
+  };
+
   const send = async (saves: ArtifactWrites) => {
     const { environmentId, id } = saves.key;
     for (let write = saves.queue[0]; write; write = saves.queue[0]) {
       saves.sending = write;
       try {
         await rpc(environmentId).updateState({ id, ...write });
+        keepState(saves.key, write);
       } catch (cause) {
         // It stays first in the queue, for the reconnect.
         if (isDisconnectError(cause)) return;
@@ -194,32 +262,85 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
       saves.running = undefined;
     }));
 
+  /** Runs `read` with what the person did in the version that the server may not have yet. */
+  const whileReading = async <Value>(
+    key: ArtifactVersionKey,
+    read: (entry: { readonly patch: StatePatch }) => Promise<Value>,
+  ): Promise<Value> => {
+    const entry = { key, patch: {} as StatePatch };
+    for (const write of writes.get(artifactKey(key))?.queue ?? [])
+      if (reaches(write, key.version)) entry.patch = { ...entry.patch, ...write.patch };
+    reading.add(entry);
+    try {
+      return await read(entry);
+    } finally {
+      reading.delete(entry);
+      if (reading.size === 0) for (const resume of waiting) resume();
+    }
+  };
+
+  /** The version as the server has it, after what was saved here has reached it. */
+  const fetchVersion = async ({ environmentId, id, version }: ArtifactVersionKey) => {
+    const unsaved = writes.get(artifactKey({ environmentId, id }));
+    if (unsaved) await flush(unsaved);
+    return rpc(environmentId).getVersion({ id, version });
+  };
+
+  const readAsset = async (key: ArtifactVersionKey, { name, hash, mediaType }: ArtifactAsset) => {
+    const kept = await cache?.readAsset(hash).catch(nothing);
+    if (kept !== undefined) return dataUrl({ mediaType, base64: kept });
+    const { environmentId, id, version } = key;
+    const file = await rpc(environmentId).asset({ id, version, name });
+    void cache?.writeAsset(hash, file.base64).catch(nothing);
+    return dataUrl(file);
+  };
+
+  /** Asks for the state of a page that is already up. Without an answer the page stays as it is. */
+  const checkState = (key: ArtifactVersionKey) => {
+    const name = versionKey(key);
+    const check = unchecked.get(name) ?? { key, running: undefined };
+    unchecked.set(name, check);
+    check.running ??= whileReading(key, async (entry) => {
+      const fresh = withPatch(await fetchVersion(key), entry.patch);
+      unchecked.delete(name);
+      void cache?.updateState(key, () => fresh.state).catch(nothing);
+      pages.update((page, other) =>
+        versionKey(other) !== name || sameState(page.version.state, fresh.state)
+          ? page
+          : {
+              ...page,
+              version: { ...page.version, state: fresh.state },
+              rebuild: (page.rebuild ?? 0) + 1,
+            },
+      );
+    })
+      .catch(nothing)
+      .finally(() => {
+        check.running = undefined;
+      });
+  };
+
+  const { pageKeep } = options;
   const pages = createKeyedLoads<ArtifactVersionKey, ArtifactPage>({
     keyOf: versionKey,
-    load: async (key) => {
-      const { environmentId, id } = key;
-      const unsaved = writes.get(artifactKey(key));
-      const entry = { key, patch: {} as StatePatch };
-      for (const write of unsaved?.queue ?? [])
-        if (reaches(write, key.version)) entry.patch = { ...entry.patch, ...write.patch };
-      reading.add(entry);
-      try {
-        if (unsaved) await flush(unsaved);
-        const version = await rpc(environmentId).getVersion({ id, version: key.version });
+    load: (key) =>
+      whileReading(key, async (entry) => {
+        const kept = cache && (await cache.readVersion(key).catch(nothing));
+        const version = kept ?? (await fetchVersion(key));
+        if (kept) unchecked.set(versionKey(key), { key, running: undefined });
+        else void cache?.writeVersion(key, withPatch(version, entry.patch)).catch(nothing);
         const files = await Promise.all(
-          version.assets.map(
-            async ({ name }) =>
-              [
-                name,
-                dataUrl(await rpc(environmentId).asset({ id, version: key.version, name })),
-              ] as const,
-          ),
+          version.assets.map(async (asset) => [asset.name, await readAsset(key, asset)] as const),
         );
         return { version: withPatch(version, entry.patch), assets: Object.fromEntries(files) };
-      } finally {
-        reading.delete(entry);
-      }
+      }),
+    onShow: (key, kept) => {
+      if ((kept && pageKeep) || unchecked.has(versionKey(key))) checkState(key);
     },
+    ...(pageKeep && {
+      keep: pageKeep.pages,
+      mayKeep: (page) => page !== undefined && pageLength(page) <= pageKeep.maxLength,
+    }),
   });
   /** Artifacts a view names that the list does not hold: brand new ones, or past its limit. */
   const singles = createKeyedLoads<ArtifactKey, { readonly artifact: Artifact | null }>({
@@ -257,10 +378,59 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
     retryDelay: (attempts) => (attempts < 6 ? 4_000 * 2 ** attempts : null),
   });
 
+  /** Waits until no page is being read; false once `signal` aborts. */
+  const readsAreDone = async (signal: AbortSignal) => {
+    while (reading.size > 0 && !signal.aborted) {
+      const { promise, resolve } = Promise.withResolvers<void>();
+      const resume = () => resolve();
+      waiting.add(resume);
+      signal.addEventListener("abort", resume);
+      await promise;
+      signal.removeEventListener("abort", resume);
+      waiting.delete(resume);
+    }
+    return !signal.aborted;
+  };
+  /**
+   * Brings what is missing of an artifact's current version into the cache, one file at a time, so
+   * that a page the person opens never waits for more than one. Nothing of it stays in memory.
+   */
+  const prefetch = async (
+    environmentId: EnvironmentId,
+    { id, currentVersion, archivedAt }: Artifact,
+    signal: AbortSignal,
+  ) => {
+    if (!cache || archivedAt !== null) return;
+    const key = { environmentId, id, version: currentVersion };
+    const known = await cache.missingAssets(key);
+    if (known?.length === 0 || !(await readsAreDone(signal))) return;
+    let version = known && (await cache.readVersion(key));
+    if (!version) {
+      version = await rpc(environmentId).getVersion({ id, version: currentVersion });
+      await cache.writeVersion(key, version);
+    }
+    const missing = new Set(await cache.missingAssets(key));
+    for (const { name, hash } of version.assets) {
+      if (!missing.delete(hash)) continue;
+      if (!(await readsAreDone(signal))) return;
+      const file = await rpc(environmentId).asset({ id, version: currentVersion, name });
+      await cache.writeAsset(hash, file.base64);
+    }
+  };
+
   const onChange = (environmentId: EnvironmentId, change: ArtifactChange) => {
     const environment = environmentOf(environmentId);
     if (change.kind === "sync") {
       for (const loads of [pages, histories, thumbnails]) loads.retryFailed();
+      for (const [name, { key, running }] of unchecked) {
+        if (key.environmentId !== environmentId) continue;
+        // One that is failing right now ends first.
+        void Promise.resolve(running).then(() => {
+          if (!unchecked.has(name)) return;
+          if (pages.read(key).value === undefined) unchecked.delete(name);
+          else checkState(key);
+        });
+      }
       for (const saves of writes.values())
         // A save that is failing right now ends first.
         if (saves.key.environmentId === environmentId)
@@ -364,6 +534,17 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
       );
       for (const entry of reading) if (holds(entry.key)) entry.patch = { ...entry.patch, ...patch };
     },
+    /** Brings the newest artifact of a chat into the cache. */
+    prefetchNewest: async (chat: ArtifactChat, signal: AbortSignal) => {
+      const { environmentId, threadId } = chat;
+      const newest = await rpc(environmentId).list({ sourceThreadId: threadId, limit: 1 });
+      // A server that predates the filter lists every chat's.
+      const artifact = newest.find(({ sourceThreadId }) => sourceThreadId === threadId);
+      if (artifact) await prefetch(environmentId, artifact, signal);
+    },
+    /** Brings the latest version of an artifact into the cache. */
+    prefetchLatest: async ({ environmentId, id }: ArtifactKey, signal: AbortSignal) =>
+      prefetch(environmentId, await rpc(environmentId).get({ id }), signal),
     restore: async (key: ArtifactVersionKey, baseVersion: number) => {
       const { environmentId, id, version } = key;
       apply(environmentId, await rpc(environmentId).restoreVersion({ id, version, baseVersion }));

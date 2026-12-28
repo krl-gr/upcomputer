@@ -10,7 +10,12 @@ import {
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import type { TasksWebRpcClient } from "../rpc/index.ts";
-import { createArtifactStore } from "./artifactStore.ts";
+import {
+  type ArtifactCache,
+  type ArtifactStoreOptions,
+  type ArtifactVersionKey,
+  createArtifactStore,
+} from "./artifactStore.ts";
 
 const environmentId = EnvironmentId.make("artifact-store-test");
 const id = ArtifactId.make("a1");
@@ -42,7 +47,10 @@ const version: ArtifactVersion = {
   assets: [{ name: "a.png", mediaType: "image/png", size: 1, hash: "h" }],
 };
 
-function harness(updateState: TasksWebRpcClient["artifacts"]["updateState"] = async () => {}) {
+function harness(
+  updateState: TasksWebRpcClient["artifacts"]["updateState"] = async () => {},
+  options: Pick<ArtifactStoreOptions, "cache" | "pageKeep"> = {},
+) {
   let emit: (change: ArtifactChange) => void = () => {};
   const stopped = vi.fn();
   const refused = vi.fn();
@@ -58,15 +66,46 @@ function harness(updateState: TasksWebRpcClient["artifacts"]["updateState"] = as
     updateState: vi.fn(updateState),
     setArchived: vi.fn(async () => artifact(1)),
     thumbnail: vi.fn(async () => null),
-    asset: vi.fn(async () => ({ mediaType: "image/png", base64: "AA==" })),
+    asset: vi.fn(async (_input: { readonly name: string }) => ({
+      mediaType: "image/png",
+      base64: "AA==",
+    })),
     subscribe: vi.fn((listener: (change: ArtifactChange) => void) => {
       emit = listener;
       return stopped;
     }),
   };
-  const store = createArtifactStore({ client: () => ({ artifacts: rpc }), onSaveRefused: refused });
+  const store = createArtifactStore({
+    client: () => ({ artifacts: rpc }),
+    onSaveRefused: refused,
+    ...options,
+  });
   return { emit: (change: ArtifactChange) => emit(change), refused, rpc, stopped, store };
 }
+
+function memoryCache() {
+  const versions = new Map<number, ArtifactVersion>();
+  const assets = new Map<string, string>();
+  const cache: ArtifactCache = {
+    readVersion: async (key: ArtifactVersionKey) => versions.get(key.version),
+    writeVersion: async (key, written) => void versions.set(key.version, written),
+    updateState: async (key, change) => {
+      const kept = versions.get(key.version);
+      if (kept) versions.set(key.version, { ...kept, state: change(kept.state) });
+    },
+    readAsset: async (hash) => assets.get(hash),
+    writeAsset: async (hash, base64) => void assets.set(hash, base64),
+    missingAssets: async (key) =>
+      versions
+        .get(key.version)
+        ?.assets.map(({ hash }) => hash)
+        .filter((hash) => !assets.has(hash)),
+  };
+  return { assets, cache, versions };
+}
+
+const offline = () =>
+  Promise.reject(new EnvironmentRpcUnavailableError({ environmentId, message: "Offline" }));
 
 const sync: ArtifactChange = { kind: "sync", sequence: 0, artifactIds: [] };
 const key = { environmentId, id, version: 1 };
@@ -228,5 +267,141 @@ describe("artifact store", () => {
     emit(sync);
     await vi.waitFor(() => expect(store.readList(environmentId).loaded).toBe(true));
     expect(rpc.updateState).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a kept version before the server answers, then takes its state and keeps new patches", async () => {
+    const kept = memoryCache();
+    kept.versions.set(1, { ...version, state: '{"a":1}' });
+    kept.assets.set("h", "BB==");
+    const answer = Promise.withResolvers<ArtifactVersion>();
+    const { rpc, store } = harness(undefined, { cache: kept.cache });
+    rpc.getVersion.mockReturnValue(answer.promise);
+    store.pages.subscribe(key, () => {});
+    await vi.waitFor(() =>
+      expect(store.pages.read(key).value).toEqual({
+        version: { ...version, state: '{"a":1}' },
+        assets: { "a.png": "data:image/png;base64,BB==" },
+      }),
+    );
+    store.saveState(key, { b: 1 }, true);
+    answer.resolve({ ...version, state: '{"a":2}' });
+    await vi.waitFor(() => expect(store.pages.read(key).value?.rebuild).toBe(1));
+    expect(store.pages.read(key).value?.version.state).toBe('{"a":2,"b":1}');
+    await vi.waitFor(() => expect(kept.versions.get(1)?.state).toBe('{"a":2,"b":1}'));
+    expect(rpc.asset).not.toHaveBeenCalled();
+  });
+
+  it("leaves a running page alone when the server's state is the one it has", async () => {
+    const kept = memoryCache();
+    kept.versions.set(1, { ...version, state: '{"a":1,"b":2}', assets: [] });
+    const { rpc, store } = harness(undefined, { cache: kept.cache });
+    rpc.getVersion.mockResolvedValue({ ...version, state: '{"b":2,"a":1}' });
+    const shown = vi.fn();
+    store.pages.subscribe(key, shown);
+    await vi.waitFor(() => expect(kept.versions.get(1)?.state).toBe('{"b":2,"a":1}'));
+    expect(shown).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a kept version while disconnected and asks for its state on the next sync", async () => {
+    const kept = memoryCache();
+    kept.versions.set(1, { ...version, assets: [] });
+    const { emit, rpc, store } = harness(undefined, { cache: kept.cache });
+    rpc.getVersion.mockImplementation(offline);
+    store.subscribeList(environmentId, () => {});
+    store.pages.subscribe(key, () => {});
+    await vi.waitFor(() => expect(rpc.getVersion).toHaveBeenCalledTimes(1));
+    expect(store.pages.read(key)).toEqual({
+      value: { version: { ...version, assets: [] }, assets: {} },
+      failed: false,
+    });
+    rpc.getVersion.mockResolvedValue({ ...version, state: '{"a":1}' });
+    emit(sync);
+    await vi.waitFor(() => expect(store.pages.read(key).value?.version.state).toBe('{"a":1}'));
+  });
+
+  it("asks a new version only for the files the last one did not have", async () => {
+    const kept = memoryCache();
+    const { rpc, store } = harness(undefined, { cache: kept.cache });
+    store.pages.subscribe(key, () => {});
+    await vi.waitFor(() => expect(kept.assets.has("h")).toBe(true));
+    rpc.asset.mockClear();
+    const [logo] = version.assets;
+    rpc.getVersion.mockResolvedValue({
+      ...version,
+      version: 2,
+      assets: [logo!, { ...logo!, name: "b.png", hash: "h2" }],
+    });
+    const second = { ...key, version: 2 };
+    store.pages.subscribe(second, () => {});
+    await vi.waitFor(() =>
+      expect(Object.keys(store.pages.read(second).value?.assets ?? {})).toEqual(["a.png", "b.png"]),
+    );
+    expect(rpc.asset.mock.calls.map(([input]) => input)).toEqual([
+      { id, version: 2, name: "b.png" },
+    ]);
+  });
+
+  it("loads from the server when the cache fails", async () => {
+    const broken = () => Promise.reject(new Error("disk"));
+    const { rpc, store } = harness(undefined, {
+      cache: {
+        readVersion: broken,
+        writeVersion: broken,
+        updateState: broken,
+        readAsset: broken,
+        writeAsset: broken,
+        missingAssets: broken,
+      },
+    });
+    store.pages.subscribe(key, () => {});
+    await vi.waitFor(() =>
+      expect(store.pages.read(key).value?.assets).toEqual({
+        "a.png": "data:image/png;base64,AA==",
+      }),
+    );
+    expect(rpc.getVersion).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a small page in memory, checks its state on return, and lets a large one go", async () => {
+    const { rpc, store } = harness(undefined, { pageKeep: { pages: 1, maxLength: 100 } });
+    store.pages.subscribe(key, () => {})();
+    const stop = store.pages.subscribe(key, () => {});
+    await vi.waitFor(() => expect(store.pages.read(key).value).toBeDefined());
+    stop();
+    await Promise.resolve();
+    rpc.getVersion.mockResolvedValue({ ...version, state: '{"a":1}' });
+    store.pages.subscribe(key, () => {})();
+    expect(store.pages.read(key).value).toBeDefined();
+    await vi.waitFor(() => expect(store.pages.read(key).value?.version.state).toBe('{"a":1}'));
+
+    const large = { ...key, version: 2 };
+    rpc.getVersion.mockResolvedValue({ ...version, version: 2, content: "x".repeat(200) });
+    const leave = store.pages.subscribe(large, () => {});
+    await vi.waitFor(() => expect(store.pages.read(large).value).toBeDefined());
+    leave();
+    await Promise.resolve();
+    expect(store.pages.read(large).value).toBeUndefined();
+    expect(store.pages.read(key).value).toBeDefined();
+  });
+
+  it("prefetches only while no page is being read, and stops when told to", async () => {
+    const kept = memoryCache();
+    const { rpc, store } = harness(undefined, { cache: kept.cache });
+    const opening = Promise.withResolvers<ArtifactVersion>();
+    rpc.getVersion.mockReturnValueOnce(opening.promise);
+    rpc.get.mockResolvedValue(artifact(2));
+    store.pages.subscribe(key, () => {});
+    await vi.waitFor(() => expect(rpc.getVersion).toHaveBeenCalledTimes(1));
+    const stopped = new AbortController();
+    const abandoned = store.prefetchLatest({ environmentId, id }, stopped.signal);
+    const prefetched = store.prefetchLatest({ environmentId, id }, new AbortController().signal);
+    stopped.abort();
+    await abandoned;
+    expect(rpc.getVersion).toHaveBeenCalledTimes(1);
+    opening.resolve({ ...version, assets: [] });
+    await prefetched;
+    expect(rpc.getVersion).toHaveBeenLastCalledWith({ id, version: 2 });
+    expect(kept.assets.has("h")).toBe(true);
+    expect(store.pages.read({ ...key, version: 2 }).value).toBeUndefined();
   });
 });

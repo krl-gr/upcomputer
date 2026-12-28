@@ -24,6 +24,10 @@ export function createKeyedLoads<Input, Value>(options: {
   readonly load: (input: Input) => Promise<Value | undefined>;
   /** How many values stay after their last reader leaves. None: a new reader loads again. */
   readonly keep?: number;
+  /** Which values may stay at all; without it every one may. */
+  readonly mayKeep?: (value: Value | undefined) => boolean;
+  /** A reader has the value: it just loaded, or it was `kept` since an earlier reader left. */
+  readonly onShow?: (input: Input, kept: boolean) => void;
   /** The wait before asking again after a failure, or null to leave it at that. */
   readonly retryDelay?: (attempts: number) => number | null;
 }) {
@@ -43,6 +47,7 @@ export function createKeyedLoads<Input, Value>(options: {
     if (value !== undefined) {
       entry.attempts = 0;
       publish(entry, { value, failed: false });
+      if (entry.listeners.size > 0) options.onShow?.(entry.input, false);
     }
     if (entry.stale) {
       entry.stale = false;
@@ -58,7 +63,12 @@ export function createKeyedLoads<Input, Value>(options: {
   /** Drops what nothing shows, oldest first, down to what may be kept. */
   const trim = () => {
     const idle = [...entries].filter(([, entry]) => entry.listeners.size === 0);
-    for (const [key, entry] of idle.slice(0, Math.max(0, idle.length - (options.keep ?? 0)))) {
+    let room = options.keep ?? 0;
+    for (const [key, entry] of idle.reverse()) {
+      if (room > 0 && (options.mayKeep?.(entry.loaded.value) ?? true)) {
+        room -= 1;
+        continue;
+      }
       clearTimeout(entry.timer);
       entries.delete(key);
     }
@@ -80,8 +90,10 @@ export function createKeyedLoads<Input, Value>(options: {
       // Set again, so the key counts as the latest used.
       entries.delete(key);
       entries.set(key, entry);
+      const first = entry.listeners.size === 0;
       entry.listeners.add(listener);
       if (entry.loaded.value === undefined) void load(entry);
+      else if (first) options.onShow?.(entry.input, true);
       return () => {
         entry.listeners.delete(listener);
         if (entry.listeners.size > 0) return;
