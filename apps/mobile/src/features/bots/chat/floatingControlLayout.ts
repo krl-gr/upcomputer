@@ -32,8 +32,17 @@ export function gapOverComposer(cardsHeight: number) {
 /** The composer takes the task a little before the finger reaches it. */
 const DROP_SLOP = 12;
 
-/** Where a bot chat's composer is on screen, for telling whether the finger is over it. */
+/** Where the finger is, in the window. */
+export interface DragPoint {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Where a chat's composer is on screen, for telling whether the finger is over it. */
 export interface ComposerPlace {
+  /** Its sides: the screen's, or in split view those of the chat's column beside the panel. */
+  readonly left: number;
+  readonly right: number;
   readonly screenHeight: number;
   /** From the screen's bottom edge up to its top, keyboard closed, with the cards above it. */
   readonly height: number;
@@ -42,6 +51,8 @@ export interface ComposerPlace {
   /** The room under the composer, for the tabs, which slides under the keyboard. */
   readonly bottomInset: number;
   readonly keyboardHeight: number;
+  /** In split view the tabs' row lies beside the composer, not under it: where the row starts. */
+  readonly rowBesideTop?: number | undefined;
 }
 
 export function composerTop(place: ComposerPlace) {
@@ -50,13 +61,17 @@ export function composerTop(place: ComposerPlace) {
   return place.screenHeight - lift - place.height + place.cardsHeight;
 }
 
-export function isOverComposer(y: number, place: ComposerPlace) {
+export function isOverComposer({ x, y }: DragPoint, place: ComposerPlace) {
   "worklet";
+  if (x < place.left || x > place.right) return false;
   const bottom = place.screenHeight - Math.max(place.keyboardHeight, place.bottomInset);
   return y > composerTop(place) - DROP_SLOP && y < bottom + DROP_SLOP;
 }
 
-/** Where a dragged tab is: in its row, on the composer, above it, or between the two. */
+/**
+ * Where a dragged tab is: in its row, on the composer, above it, or between the two. In split
+ * view "above" is up in the panel, over the row, and the chat over the composer is "between".
+ */
 export type TabDragZone = "row" | "between" | "composer" | "above";
 
 /** How much further up than the composer's own edge a tab goes before letting go closes it. */
@@ -66,9 +81,18 @@ const ABOVE_HOLD = 10;
  * Where a tab that has left its row is. On the way up the composer's edge holds on a little, so a
  * finger resting there never changes between adding the task and closing its tab.
  */
-export function tabDragZone(y: number, place: ComposerPlace, was: TabDragZone): TabDragZone {
+export function tabDragZone(
+  finger: DragPoint,
+  place: ComposerPlace,
+  was: TabDragZone,
+): TabDragZone {
   "worklet";
-  const edge = composerTop(place) - DROP_SLOP;
-  if (y <= (was === "above" ? edge : edge - ABOVE_HOLD)) return "above";
-  return y <= edge || isOverComposer(y, place) ? "composer" : "between";
+  const beside = place.rowBesideTop;
+  if (beside !== undefined && finger.x <= place.right) {
+    return isOverComposer(finger, place) ? "composer" : "between";
+  }
+  const edge = (beside ?? composerTop(place)) - DROP_SLOP;
+  if (finger.y <= (was === "above" ? edge : edge - ABOVE_HOLD)) return "above";
+  const onEdge = beside === undefined && finger.y <= edge;
+  return onEdge || isOverComposer(finger, place) ? "composer" : "between";
 }

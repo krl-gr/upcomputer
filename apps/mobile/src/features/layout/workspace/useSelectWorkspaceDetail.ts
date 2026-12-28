@@ -1,7 +1,6 @@
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { StackActions, useNavigation } from "@react-navigation/native";
 import { createContext, use } from "react";
-import { Platform } from "react-native";
 import { useAdaptiveWorkspaceLayout } from "../adaptive-workspace-context";
 import { startOpeningEnvironmentThread } from "../../../state/threads";
 import {
@@ -19,10 +18,8 @@ const first = (value: string | readonly string[] | undefined) =>
  */
 export const SelectsDetailOverPageContext = createContext(false);
 
-/** Over the page on iOS and on an Android phone; Android's split panes keep the detail column. */
 export function useSelectsDetailOverPage() {
-  const { layout } = useAdaptiveWorkspaceLayout();
-  return use(SelectsDetailOverPageContext) && (Platform.OS === "ios" || !layout.usesSplitView);
+  return use(SelectsDetailOverPageContext);
 }
 
 /** Starts loading a selected thread before navigation commits; see `startOpeningEnvironmentThread`. */

@@ -51,12 +51,21 @@ import { ThreadTerminalRouteScreen } from "../terminal/ThreadTerminalRouteScreen
 import { ThreadMergeBackContext } from "../threads/ThreadGitControls";
 import { ThreadPullRequestsSheet } from "../threads/ThreadPullRequestsSheet";
 import { LimitsPanelView } from "../usage/LimitsPanelView";
+import { useThreadBot } from "../bots/botsData";
 import { readSavedTabs, saveTabs } from "./savedSidePanelTabs";
-import { createSidePanelBarStore, SidePanelBarSlot, SidePanelHeaderRow } from "./sidePanelBar";
+import {
+  createSidePanelBarStore,
+  SidePanelBarSlot,
+  SidePanelHeaderRow,
+  SidePanelRailRow,
+} from "./sidePanelBar";
+import { useSidePanelRail } from "./sidePanelRail";
 import { sidePanelNavigation } from "./sidePanelNavigation";
 import { isSidePanelTabDeleted } from "./sidePanelTabDeleted";
+import { SplitPanelLayer } from "./SplitPanelLayer";
 import { useSidePanelEntries, type SurfaceEntry } from "./useSidePanelEntries";
 import {
+  closeOtherSidePanelTabs,
   closeSidePanelTab,
   isSidePanelBackOnChat,
   isSurfaceTabId,
@@ -68,6 +77,7 @@ import {
   setSidePanelTabTitle,
   setSidePanelTerminal,
   showSidePanelTab,
+  shownSidePanelTab,
   type SidePanelArtifact,
   type SidePanelSurface,
   type SidePanelTab,
@@ -76,13 +86,7 @@ import {
 } from "./sidePanelState";
 import { readSidePanel, updateSidePanel, useSidePanel } from "./sidePanelStore";
 
-/**
- * The desktop's right panel beside a chat: one header row whose select switches between the open
- * views, each one of the phone's screens, opens and closes views, and shows the current view's
- * actions; with no view open it lists the views the desktop offers for this chat, minus Device.
- * A sheet on the phone, the inspector column on the iPad.
- */
-export function ThreadSidePanel(props: {
+interface ThreadSidePanelProps {
   readonly thread: EnvironmentThreadShell;
   readonly cwd: string | null;
   readonly projectTitle: string;
@@ -93,7 +97,26 @@ export function ThreadSidePanel(props: {
   /** A page opened from the panel closed its sheet; Back to the chat should bring the sheet back. */
   readonly onLeaveSheet?: () => void;
   readonly renderSideChat: (threadId: string) => ReactNode;
-}) {
+}
+
+/**
+ * The desktop's right panel beside a chat, each view one of the phone's screens: a layer over a
+ * phone's bot chat, a column in split view, both with a row of tabs at the bottom, and a sheet
+ * elsewhere, whose header row has a select of the open views. With no view open it lists the
+ * views the desktop offers for this chat, minus Device.
+ */
+export function ThreadSidePanel(props: ThreadSidePanelProps) {
+  const { environmentId, id } = props.thread;
+  const column = use(BotChatPanelContext) === null && use(InspectorSheetContext) === null;
+  const panel = <SidePanel {...props} />;
+  return column ? (
+    <SplitPanelLayer threadKey={`${environmentId}:${id}`}>{panel}</SplitPanelLayer>
+  ) : (
+    panel
+  );
+}
+
+function SidePanel(props: ThreadSidePanelProps) {
   const gt = useGT();
   const { thread } = props;
   const threadKey = `${thread.environmentId}:${thread.id}`;
@@ -106,16 +129,20 @@ export function ThreadSidePanel(props: {
   // desktop's tabs (a task opens as a tab of its own), which the row under the composer shows.
   const chatLayer = use(BotChatPanelContext);
   const inChatLayer = chatLayer !== null;
+  const beside = chatLayer?.beside === true;
+  const isBotChat = useThreadBot(thread.environmentId, thread.id) !== null;
   const insets = useSafeAreaInsets();
+  const rail = useSidePanelRail() && beside;
+  const topGap = rail ? RAIL_TOP_GAP : beside ? BESIDE_TOP_GAP : TOP_ROW_GAP;
   // The view's title and actions float over the views at the top: this is how much they cover.
-  const [topChrome, setTopChrome] = useState(insets.top + TOP_ROW_HEIGHT);
+  const [topChrome, setTopChrome] = useState(insets.top + topGap + TOP_ROW_HEIGHT);
   // What a view must keep clear of: null outside the chat layer, where nothing floats over it.
   // The browser's own address bar is its top row, and the planner's week header is its own; a
   // task's page starts with its own title, and an artifact's sits in a card, clear of both.
   const paneInsets = (id: SidePanelTabId) =>
     chatLayer && {
       top: OWN_TOP_ROW.has(id)
-        ? insets.top + (id === "planner" ? TOP_ROW_GAP : 0)
+        ? insets.top + (id === "planner" || (beside && Platform.OS === "ios") ? topGap : 0)
         : isSurfaceTabId(id)
           ? topChrome
           : insets.top + TASK_TOP_GAP,
@@ -151,13 +178,15 @@ export function ThreadSidePanel(props: {
     const last = panel.tabs.length === 1 && panel.tabs[0]?.id === id;
     update((state) => closeSidePanelTab(state, id));
     publishBotChatTabActions(threadKey, id, null);
-    if (inChatLayer && (last || isSidePanelBackOnChat(readSidePanel(threadKey))))
+    if (beside || !inChatLayer) {
+      if (last) closePanel?.();
+    } else if (last || isSidePanelBackOnChat(readSidePanel(threadKey))) {
       setBotChatPanelOpen(threadKey, false);
-    else if (last) closePanel?.();
+    }
   };
 
   const [barStore] = useState(createSidePanelBarStore);
-  const current = panel.tabs.find((tab) => tab.id === panel.active) ?? null;
+  const current = shownSidePanelTab(panel, beside);
 
   const renderTab = (tab: SidePanelTab) => {
     const taskOpener = tab.id === "tasks" ? tab.id : undefined;
@@ -215,7 +244,7 @@ export function ThreadSidePanel(props: {
                     </PaneInsets>
                   </TaskTabContext>
                 ) : tab.artifact ? (
-                  <ArtifactPane top={insets.top + TOP_ROW_GAP}>
+                  <ArtifactPane top={insets.top + topGap}>
                     <ArtifactRouteScreen
                       route={{ params: { ...tab.artifact, chat: threadKey } }}
                       onTitle={(title) =>
@@ -239,9 +268,11 @@ export function ThreadSidePanel(props: {
                     <PaneInsets
                       insets={paneInsets(tab.id)}
                       padded={
-                        Platform.OS === "android"
+                        // Its composer ends over the tabs, so the whole chat does.
+                        (beside && tab.id === "sideChat") ||
+                        (Platform.OS === "android"
                           ? !SCROLLS_UNDER_CONTROLS.has(tab.id)
-                          : PADDED_ON_IOS.has(tab.id)
+                          : PADDED_ON_IOS.has(tab.id))
                       }
                     >
                       <SurfaceScreen
@@ -342,7 +373,14 @@ export function ThreadSidePanel(props: {
             : [
                 {
                   key: "new",
-                  render: () => <SurfaceLauncher entries={entries} onOpen={open} />,
+                  render: () => (
+                    <SurfaceLauncher
+                      entries={entries}
+                      onOpen={open}
+                      top={chatLayer ? insets.top + topGap : 0}
+                      bottom={chatLayer?.composerInset ?? 0}
+                    />
+                  ),
                 },
               ]),
           ...panel.tabs.map((tab) => ({
@@ -417,13 +455,19 @@ export function ThreadSidePanel(props: {
     })),
     onAdd: (id) => {
       open(id as SurfaceEntry["surface"]);
-      if (id !== "pullRequest") setBotChatPanelOpen(threadKey, true);
+      if (id !== "pullRequest" && !beside) setBotChatPanelOpen(threadKey, true);
     },
     onSelect: (id) => {
       update((state) => showSidePanelTab(state, id as SidePanelTabId));
-      setBotChatPanelOpen(threadKey, true);
+      if (!beside) setBotChatPanelOpen(threadKey, true);
     },
     onClose: (id) => closeTab(id as SidePanelTabId),
+    onCloseOthers: (id) => {
+      for (const tab of panel.tabs) {
+        if (tab.id !== id) publishBotChatTabActions(threadKey, tab.id, null);
+      }
+      update((state) => closeOtherSidePanelTabs(state, id as SidePanelTabId));
+    },
     onMove: (id, index) => update((state) => moveSidePanelTab(state, id as SidePanelTabId, index)),
   };
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hands the tabs to the row under the composer, which the chat screen draws
@@ -439,19 +483,35 @@ export function ThreadSidePanel(props: {
   const { tabs } = panel;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps a bot chat's tabs on the phone, wherever they were opened or closed from
   useEffect(() => {
-    // Unfolded, the same chat has no layer, but a tab closed there must stay closed.
-    if (inChatLayer || readSavedTabs(threadKey).length > 0) saveTabs(threadKey, tabs);
-  }, [inChatLayer, threadKey, tabs]);
+    // Unfolded too, so that the tabs are the same ones when the phone is folded again.
+    if (isBotChat || readSavedTabs(threadKey).length > 0) saveTabs(threadKey, tabs);
+  }, [isBotChat, threadKey, tabs]);
   // The tabs from before this chat opened, whose task or artifact may be gone by now.
   const [earlierTabs] = useState(tabs);
 
   if (chatLayer) {
-    const topRow = current !== null && !OWN_TOP_ROW.has(current.id) && isSurfaceTabId(current.id);
+    const hasTopRow =
+      current !== null && !OWN_TOP_ROW.has(current.id) && isSurfaceTabId(current.id);
     return (
       <View className="flex-1 bg-sheet">
         {/* The views mount once the chat has settled, not with it. */}
-        {current !== null && (chatLayer.shown || chatLayer.warm) ? panes : null}
-        {topRow ? (
+        {(current !== null || beside) && (chatLayer.shown || chatLayer.warm) ? panes : null}
+        {rail ? (
+          <View
+            className="absolute top-0 right-0 left-0"
+            pointerEvents="box-none"
+            onLayout={(event) =>
+              setTopChrome(event.nativeEvent.layout.height || insets.top + topGap)
+            }
+          >
+            <SidePanelRailRow
+              store={barStore}
+              viewKey={hasTopRow && TOP_ROW_ACTIONS.has(current.id) ? current.id : null}
+              threadKey={threadKey}
+              style={{ paddingTop: insets.top + topGap, paddingHorizontal: TOP_ROW_EDGE }}
+            />
+          </View>
+        ) : hasTopRow ? (
           <View
             className="absolute top-0 right-0 left-0"
             onLayout={(event) => setTopChrome(event.nativeEvent.layout.height)}
@@ -464,15 +524,21 @@ export function ThreadSidePanel(props: {
               title={botChatTabs.tabs.find((tab) => tab.id === current.id)?.title ?? ""}
               leading={null}
               trailing={null}
-              style={{ paddingTop: insets.top + TOP_ROW_GAP, paddingHorizontal: TOP_ROW_EDGE }}
+              style={{ paddingTop: insets.top + topGap, paddingHorizontal: TOP_ROW_EDGE }}
             />
           </View>
         ) : current?.task ? (
           // A task's page has no title row: it scrolls under the status bar, into the chat's own
           // fade on Android, which its first line sits just below at rest.
           <BotChatTopFade cover={insets.top + TASK_FADE_EXTRA} />
+        ) : current?.artifact && beside ? (
+          // The status bar's icons stay readable over an artifact in colours of its own.
+          <BotChatTopFade cover={insets.top} />
         ) : null}
-        <ComposerEdge composerHeight={chatLayer.composerHeight} />
+        <ComposerEdge
+          composerHeight={chatLayer.composerHeight}
+          share={beside ? BESIDE_FADE_SHARE : BOT_CHAT_FADE_SHARE}
+        />
         {earlierTabs.map((tab) => (
           <DeletedTabCheck
             key={tab.id}
@@ -560,11 +626,17 @@ function DeletedTabCheck(props: { readonly tab: SidePanelTab; readonly onDeleted
   return null;
 }
 
+/** Only tabs without a surface of their own lie over the edge in split view, so it covers them all. */
+const BESIDE_FADE_SHARE = 1.15;
+
 /** The panel's bottom edge in the chat layer: the soft edge the view scrolls into under the composer. */
-function ComposerEdge(props: { readonly composerHeight: SharedValue<number> }) {
-  const { composerHeight } = props;
+function ComposerEdge(props: {
+  readonly composerHeight: SharedValue<number>;
+  readonly share: number;
+}) {
+  const { composerHeight, share } = props;
   const fadeStyle = useAnimatedStyle(() => ({
-    height: composerHeight.value * BOT_CHAT_FADE_SHARE,
+    height: composerHeight.value * share,
   }));
   return <BotChatBottomFade style={fadeStyle} />;
 }
@@ -590,7 +662,10 @@ const TOP_ROW_ACTIONS = new Set<SidePanelTabId>([
 // The top row as the chat's bar: its controls this far below the status bar and the screen's sides.
 const TOP_ROW_GAP = Platform.OS === "android" ? 8 : 0;
 const TOP_ROW_EDGE = 16;
-const TOP_ROW_HEIGHT = (Platform.OS === "android" ? 48 : 44) + TOP_ROW_GAP + 8;
+const BESIDE_TOP_GAP = Platform.OS === "android" ? 4 : 0;
+/** With its actions in the side bar the panel has no row, only this much air above its views. */
+const RAIL_TOP_GAP = 8;
+const TOP_ROW_HEIGHT = (Platform.OS === "android" ? 48 : 44) + 8;
 /** A task's page below the status bar, where the other views' title row is. */
 const TASK_TOP_GAP = 8;
 /** How much further than the status bar a task's top fade reaches: just above its first line. */
@@ -646,10 +721,20 @@ function PaneInsets(props: {
   );
 }
 
-/** An artifact's page in the chat layer: a card of its own between the status bar and the composer. */
+/**
+ * An artifact's page: a card of its own between the status bar and the composer over a phone's
+ * chat, and the whole panel, under the tabs, in split view.
+ */
 function ArtifactPane(props: { readonly top: number; readonly children: ReactNode }) {
   const chatLayer = use(BotChatPanelContext);
+  const insets = useSafeAreaInsets();
   if (chatLayer === null) return props.children;
+  if (chatLayer.beside)
+    return (
+      <PaneInsets insets={{ top: insets.top, bottom: chatLayer.composerInset }}>
+        {props.children}
+      </PaneInsets>
+    );
   return (
     <BotChatPanelCard
       top={props.top}
@@ -665,13 +750,19 @@ function ArtifactPane(props: { readonly top: number; readonly children: ReactNod
 function SurfaceLauncher(props: {
   readonly entries: ReadonlyArray<SurfaceEntry>;
   readonly onOpen: (surface: SurfaceEntry["surface"]) => void;
+  /** What floats over the list at its ends, in the chat layer. */
+  readonly top: number;
+  readonly bottom: number;
 }) {
   const insets = useSafeAreaInsets();
   return (
     <ScrollView
       className="flex-1 bg-sheet"
-      contentContainerClassName="gap-2 px-5 pt-5"
-      contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 18) + 18 }}
+      contentContainerClassName="gap-2 px-5"
+      contentContainerStyle={{
+        paddingTop: props.top + 18,
+        paddingBottom: Math.max(insets.bottom, props.bottom, 18) + 18,
+      }}
     >
       {props.entries.map((entry) => (
         <View key={entry.surface} className="overflow-hidden rounded-2xl border-continuous">

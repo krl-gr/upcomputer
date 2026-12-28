@@ -30,6 +30,8 @@ export type AppNativeStackNavigationOptions = Omit<
   readonly unstable_headerCenterItems?: unknown;
   readonly unstable_headerLeftItems?: unknown;
   readonly unstable_headerRightItems?: unknown;
+  /** Up.computer: the side panel's actions, in the iOS V5 header's side bar only. */
+  readonly unstable_headerPanelItems?: unknown;
   readonly unstable_headerSubtitle?: unknown;
   readonly headerTitleMenu?: StackHeaderMenuIOS | undefined;
   /** Read by the iOS V5 header; other headers ignore it. */

@@ -6,7 +6,6 @@ import Animated, {
   useAnimatedReaction,
   useAnimatedStyle,
   useSharedValue,
-  type SharedValue,
 } from "react-native-reanimated";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
@@ -17,13 +16,21 @@ import {
   leaveTaskDrag,
   registerTaskDropTarget,
   setTaskDragOver,
+  taskDragListLeft,
   taskDragPoint,
   taskDragPresence,
   useTaskDrag,
 } from "./botChatTaskDrag";
 import type { DraggedItem } from "./draggedItem";
 import { useBotChatRaisedStyle, useBotChatSurface } from "./botChatSurface";
-import { composerTop, isOverComposer, type ComposerPlace } from "./floatingControlLayout";
+import { DragOverlay } from "./DragOverlay";
+import {
+  composerTop,
+  isOverComposer,
+  type ComposerPlace,
+  type DragPoint,
+} from "./floatingControlLayout";
+import type { BotChatComposerPlace } from "./useBotChatTabDrag";
 
 /** The card floats this far over the finger, which would hide it. */
 const FINGER_GAP = 18;
@@ -39,19 +46,18 @@ export function BotChatTaskDragLayer(props: {
   readonly threadKey: string;
   /** Adds a dropped item to the message; absent while the composer takes no quotes. */
   readonly onAdd: ((item: DraggedItem) => void) | undefined;
-  /** The composer's height above the screen's bottom edge, with the cards above it. */
-  readonly composerHeight: SharedValue<number>;
-  readonly cardsHeight: SharedValue<number>;
-  /** How much of that height slides under the keyboard. */
-  readonly keyboardOffset: number;
+  readonly composer: BotChatComposerPlace;
 }) {
-  const { threadKey, onAdd, composerHeight, cardsHeight, keyboardOffset } = props;
+  const { threadKey, onAdd } = props;
+  const { composerHeight, cardsHeight, keyboardOffset, columnWidth } = props.composer;
   const { height: screenHeight, width: screenWidth } = useWindowDimensions();
   const { height: keyboard } = useReanimatedKeyboardAnimation();
   const drag = useTaskDrag(threadKey);
   const place = (): ComposerPlace => {
     "worklet";
     return {
+      left: columnWidth === undefined ? 0 : taskDragListLeft.value - columnWidth,
+      right: columnWidth === undefined ? screenWidth : taskDragListLeft.value,
       screenHeight,
       height: composerHeight.value,
       cardsHeight: cardsHeight.value,
@@ -59,15 +65,18 @@ export function BotChatTaskDragLayer(props: {
       keyboardHeight: -keyboard.value,
     };
   };
-  const contains = useEffectEvent((y: number) => isOverComposer(y, place()));
-  const landing = useEffectEvent(() => ({ x: screenWidth / 2, y: composerTop(place()) + 60 }));
+  const contains = useEffectEvent((finger: DragPoint) => isOverComposer(finger, place()));
+  const landing = useEffectEvent(() => {
+    const at = place();
+    return { x: (at.left + at.right) / 2, y: composerTop(at) + 60 };
+  });
   const add = useEffectEvent((item: DraggedItem) => onAdd?.(item));
   const takesQuotes = onAdd !== undefined;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- offers this chat's composer to the drag, which starts in the panel
   useEffect(() => {
     if (!takesQuotes) return;
     return registerTaskDropTarget(threadKey, {
-      contains: (y) => contains(y),
+      contains: (finger) => contains(finger),
       landing: () => landing(),
       add: (item) => add(item),
     });
@@ -76,13 +85,20 @@ export function BotChatTaskDragLayer(props: {
   useEffect(() => () => leaveTaskDrag(threadKey), [threadKey]);
   const held = drag?.held === true;
   useAnimatedReaction(
-    () => held && takesQuotes && isOverComposer(taskDragPoint.y.value, place()),
+    () =>
+      held &&
+      takesQuotes &&
+      isOverComposer({ x: taskDragPoint.x.value, y: taskDragPoint.y.value }, place()),
     (over, was) => {
       if (over !== was) runOnJS(setTaskDragOver)(over);
     },
-    [held, takesQuotes, screenHeight, keyboardOffset],
+    [held, takesQuotes, screenWidth, screenHeight, keyboardOffset, columnWidth],
   );
-  return drag ? <LiftedItem item={drag.item} /> : null;
+  return (
+    <DragOverlay over={columnWidth !== undefined} shown={drag !== null}>
+      {drag ? <LiftedItem item={drag.item} /> : null}
+    </DragOverlay>
+  );
 }
 
 function LiftedItem(props: { readonly item: DraggedItem }) {

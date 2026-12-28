@@ -27,6 +27,8 @@ it.each([
 });
 
 const PLACE = {
+  left: 0,
+  right: 400,
   screenHeight: 800,
   height: 150,
   cardsHeight: 0,
@@ -51,7 +53,7 @@ it.each([
     over: true,
   },
 ])("a task let go $finger: quoted $over", ({ y, place, over }) => {
-  expect(isOverComposer(y, place)).toBe(over);
+  expect(isOverComposer({ x: 200, y }, place)).toBe(over);
 });
 
 // The composer's top edge is at 650: on it a task's tab is added to the message, above it closed.
@@ -62,6 +64,69 @@ it.each([
   { finger: "back down on the composer", path: [500, 690], zone: "composer" },
   { finger: "back down to the tabs", path: [500, 690, 790], zone: "between" },
 ] as const)("a tab dragged $finger is $zone", ({ path, zone }) => {
-  const last = path.reduce<TabDragZone>((was, y) => tabDragZone(y, PLACE, was), "between");
+  const last = path.reduce<TabDragZone>(
+    (was, y) => tabDragZone({ x: 200, y }, PLACE, was),
+    "between",
+  );
+  expect(last).toBe(zone);
+});
+
+// Unfolded, the tabs' row (from 710 down) is beside the chat, whose composer ends at x 400.
+const BESIDE = { ...PLACE, rowBesideTop: 710 };
+
+it.each([
+  {
+    finger: "across on the composer",
+    path: [
+      [600, 750],
+      [200, 690],
+    ],
+    zone: "composer",
+  },
+  {
+    finger: "beside the composer, in the panel",
+    path: [
+      [600, 750],
+      [450, 680],
+    ],
+    zone: "above",
+  },
+  {
+    finger: "over the chat's messages",
+    path: [
+      [600, 750],
+      [200, 300],
+    ],
+    zone: "between",
+  },
+  {
+    finger: "up in the panel",
+    path: [
+      [600, 750],
+      [600, 500],
+    ],
+    zone: "above",
+  },
+  {
+    finger: "up in the panel and back",
+    path: [
+      [600, 500],
+      [600, 750],
+    ],
+    zone: "between",
+  },
+  {
+    finger: "from the panel on the composer",
+    path: [
+      [600, 500],
+      [390, 690],
+    ],
+    zone: "composer",
+  },
+] as const)("in split view a tab dragged $finger is $zone", ({ path, zone }) => {
+  const last = path.reduce<TabDragZone>(
+    (was, [x, y]) => tabDragZone({ x, y }, BESIDE, was),
+    "between",
+  );
   expect(last).toBe(zone);
 });

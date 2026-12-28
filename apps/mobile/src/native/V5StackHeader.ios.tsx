@@ -44,6 +44,7 @@ type Options = ScreenOptions & {
   readonly headerSubtitleStyle?: { color?: string; fontSize?: number; fontFamily?: string };
   readonly unstable_headerCenterItems?: () => NativeStackHeaderItem[];
   readonly unstable_headerToolbarItems?: () => ToolbarItem[];
+  readonly unstable_headerPanelItems?: () => NativeStackHeaderItem[];
 };
 
 type MenuElementInput =
@@ -179,6 +180,15 @@ export function V5StackHeader(props: {
     ],
     "trailing",
   );
+  // Up.computer: the side panel's actions, a group of their own under the chat's in the side bar.
+  const panelItems = convertItems(options.unstable_headerPanelItems?.() ?? [], "panel");
+  if (panelItems.length > 0)
+    trailing.unshift(...panelItems, {
+      type: "spacer",
+      id: "panel-group",
+      sizing: "fixed",
+      width: 8,
+    });
   const toolbar = options.unstable_headerToolbarItems?.() ?? [];
   const mailSearch = toolbar.find(
     (item): item is HeaderBarButtonMailSearchToolbarItem => item.type === "mailSearchToolbar",

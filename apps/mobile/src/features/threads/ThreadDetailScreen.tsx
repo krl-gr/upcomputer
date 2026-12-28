@@ -2444,6 +2444,7 @@ function ThreadDetailBody(
         keyboardOffset={composerKeyboardOffset}
         cardsHeight={composerPanelsHeight}
         onAddItem={canCiteAssistantText ? addDraggedItem : undefined}
+        leaveComposer={collapseComposer}
       />
       {goalSheetOpen ? (
         <ThreadGoalSheet

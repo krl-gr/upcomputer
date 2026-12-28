@@ -6,19 +6,21 @@ import { use } from "react";
 import { KeyboardController } from "react-native-keyboard-controller";
 
 import { setBotChatPanelOpen } from "../bots/chat/botChatChrome";
-import { BotChatScreenContext } from "../bots/chat/botChatPanelContext";
+import { BotChatPanelContext, BotChatScreenContext } from "../bots/chat/botChatPanelContext";
 import { openSidePanelArtifactTab } from "../side-panel/sidePanelState";
 import { updateSidePanel } from "../side-panel/sidePanelStore";
+import { hasSplitPanel, revealSplitPanel } from "../side-panel/splitPanelChat";
 import { artifactStore, showVersion } from "./artifactData";
 
 /**
- * Opens an artifact: beside the messages of a phone's bot chat as a tab of its side panel, and on
- * a page of its own elsewhere. `chatKey` names the chat it is opened from, where notes about it
+ * Opens an artifact: beside the messages of a phone's bot chat, and of any chat in split view, as
+ * a tab of its side panel, and on a page of its own elsewhere. `chatKey` names the chat it is opened from, where notes about it
  * go. Inside the panel, the panel makes a tab of the page.
  */
 export function useOpenArtifact(chatKey: string | null) {
   const navigation = useNavigation();
   const inBotChat = use(BotChatScreenContext) !== null;
+  const inPanel = use(BotChatPanelContext) !== null;
   return (target: ArtifactTarget) => {
     const { environmentId, id } = target;
     const title = artifactStore
@@ -34,6 +36,11 @@ export function useOpenArtifact(chatKey: string | null) {
     if (inBotChat && chatKey !== null) {
       updateSidePanel(chatKey, (state) => openSidePanelArtifactTab(state, params));
       setBotChatPanelOpen(chatKey, true);
+      return;
+    }
+    if (chatKey !== null && !inPanel && hasSplitPanel(chatKey)) {
+      updateSidePanel(chatKey, (state) => openSidePanelArtifactTab(state, params));
+      revealSplitPanel(chatKey);
       return;
     }
     navigation.dispatch(

@@ -15,16 +15,18 @@ const SCROLL_SLOP = 10;
 export function useHoldToDrag(input: {
   /** The finger, in the window, kept current while a row is lifted. */
   readonly point: { readonly x: SharedValue<number>; readonly y: SharedValue<number> };
+  /** Where the list starts in the window, kept current from the touch. */
+  readonly listLeft?: SharedValue<number>;
   /**
    * The list must stop scrolling while a row is held: a quick move would otherwise scroll it
    * too, and the scroll takes the finger away from the drag.
    */
   readonly onHoldChange: (holding: boolean) => void;
   readonly onLift: (x: number, y: number) => void;
-  /** Let go at `y`, or null when the system took the touch away. */
-  readonly onEnd: (y: number | null) => void;
+  /** Let go here, or null when the system took the touch away. */
+  readonly onEnd: (at: { readonly x: number; readonly y: number } | null) => void;
 }) {
-  const { point } = input;
+  const { point, listLeft } = input;
   const holdTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const held = useSharedValue(false);
   /** Whether the gesture follows the touch. Once it has failed, a second finger still reaches a row. */
@@ -42,7 +44,7 @@ export function useHoldToDrag(input: {
   });
   const [gesture] = useState(() => {
     const onLift = (x: number, y: number) => lift(x, y);
-    const onEnd = (y: number | null) => end(y);
+    const onEnd = (at: { readonly x: number; readonly y: number } | null) => end(at);
     return Gesture.Pan()
       .manualActivation(true)
       .maxPointers(1)
@@ -56,6 +58,7 @@ export function useHoldToDrag(input: {
         if (!touch) return;
         following.value = true;
         start.value = { x: touch.absoluteX, y: touch.absoluteY };
+        if (listLeft) listLeft.value = touch.absoluteX - touch.x;
       })
       .onTouchesMove((event, manager) => {
         const touch = event.allTouches[0];
@@ -77,7 +80,7 @@ export function useHoldToDrag(input: {
         runOnJS(release)();
         if (!active.value) return;
         active.value = false;
-        runOnJS(onEnd)(success ? event.absoluteY : null);
+        runOnJS(onEnd)(success ? { x: event.absoluteX, y: event.absoluteY } : null);
       });
   });
   const [hold] = useState(() => () => {

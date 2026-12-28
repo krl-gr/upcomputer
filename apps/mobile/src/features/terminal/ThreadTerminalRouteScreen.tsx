@@ -110,6 +110,8 @@ function TerminalHeader(props: {
   readonly onIncreaseFontSize: () => void;
   readonly onOpenNewTerminal: () => void;
   readonly onSelectTerminal: (terminalId: string) => void;
+  /** Up.computer: in split view's side panel, whose title row has no room for the button. */
+  readonly onAttachOutput?: (() => void) | undefined;
 }) {
   const gt = useGT();
   const resolveMessage = useMessages();
@@ -150,6 +152,16 @@ function TerminalHeader(props: {
                 icon: "terminal",
                 status: getTerminalStatusLabel(props.status, resolveMessage),
                 items: [
+                  ...(props.onAttachOutput
+                    ? [
+                        {
+                          id: "attach-output",
+                          title: gt`Attach output`,
+                          icon: "paperclip",
+                          onPress: props.onAttachOutput,
+                        },
+                      ]
+                    : []),
                   {
                     id: "text-size",
                     title: gt`Text size`,
@@ -632,6 +644,7 @@ function ThreadTerminal(props: {
   // the keyboard itself, so the terminal keeps the composer's inset and adds no keyboard height.
   const botChatPanel = use(BotChatPanelContext);
   const inBotChatPanel = botChatPanel !== null;
+  const attachesFromMenu = botChatPanel?.beside === true && hasNativeTerminalSurface();
   // Up.computer: Android's sheet around a regular chat's panel shrinks for the keyboard too.
   const inShrinkingSheet = use(BottomSheetContext) && Platform.OS === "android";
   const keyboardHeight = useKeyboardState((state) => state.height);
@@ -924,6 +937,7 @@ function ThreadTerminal(props: {
         onIncreaseFontSize={handleIncreaseFontSize}
         onOpenNewTerminal={handleOpenNewTerminal}
         onSelectTerminal={handleSelectTerminal}
+        onAttachOutput={attachesFromMenu ? requestCapture : undefined}
       />
 
       <ScreenContent>
@@ -937,7 +951,7 @@ function ThreadTerminal(props: {
             // Measured top reservation is zero when UIKit already inset the body or moved the bar.
             paddingTop: contentTopInset,
             paddingBottom:
-              Platform.OS === "android" && (!isKeyboardVisible || inBotChatPanel)
+              inBotChatPanel || (Platform.OS === "android" && !isKeyboardVisible)
                 ? insets.bottom
                 : 0,
           }}
@@ -1051,7 +1065,7 @@ function ThreadTerminal(props: {
                 <SidePanelLeading // Up.computer: a phone bot chat's panel shows it in its header row.
                   className={`min-h-14 flex-row items-center gap-2 px-2 ${inBotChatPanel ? "" : "bg-card-alt"}`}
                 >
-                  {hasNativeTerminalSurface() ? (
+                  {hasNativeTerminalSurface() && !attachesFromMenu ? (
                     <Button label={gt`Attach output`} tone="text" onPress={requestCapture} />
                   ) : null}
                   {/* Up.computer: in the bot chat's header row a spacer would push out the title. */}
@@ -1063,7 +1077,9 @@ function ThreadTerminal(props: {
                     onPress={handleShowKeyboard}
                   />
                 </SidePanelLeading>
-              ) : inBotChatPanel && !isKeyboardVisible && hasNativeTerminalSurface() ? (
+              ) : attachesFromMenu ? null : inBotChatPanel &&
+                !isKeyboardVisible &&
+                hasNativeTerminalSurface() ? (
                 <SidePanelLeading>
                   <Button label={gt`Attach output`} tone="text" onPress={requestCapture} />
                 </SidePanelLeading>
@@ -1158,7 +1174,7 @@ function ThreadTerminal(props: {
                   accessibilityRole="button"
                   onPress={handleShowKeyboard}
                   style={({ pressed }) => ({
-                    bottom: 16,
+                    bottom: 16 + (inBotChatPanel ? insets.bottom : 0),
                     borderRadius: 28,
                     opacity: pressed ? 0.72 : 1,
                     position: "absolute",

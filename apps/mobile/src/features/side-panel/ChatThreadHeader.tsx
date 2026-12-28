@@ -8,9 +8,14 @@ import { useThreadBot } from "../bots/botsData";
 import { BotChatHeader } from "../bots/chat/BotChatHeader";
 import { useBotChatChrome, useBotChatPanelOpen } from "../bots/chat/botChatChrome";
 import { BotCharacter } from "../bots/character/BotCharacter";
+import {
+  useAdaptiveWorkspaceLayout,
+  useWorkspacePaneState,
+} from "../layout/adaptive-workspace-context";
 import { ThreadHeader } from "../threads/ThreadHeader";
 import { useWorkspaceBackNavigation } from "../layout/workspace/useAndroidWorkspaceNavigation";
 import { openSidePanelSurface } from "./sidePanelState";
+import { SidePanelRailItems, useSidePanelRail } from "./sidePanelRail";
 import { updateSidePanel, useSidePanel } from "./sidePanelStore";
 import {
   useSidePanelEntries,
@@ -34,6 +39,8 @@ export function ChatThreadHeader(
   const underComposer = useBotChatChrome(sidePanel.thread.environmentId, sidePanel.thread.id);
   const panelOpen = useBotChatPanelOpen(underComposer?.threadKey ?? "");
   const leave = useWorkspaceBackNavigation();
+  const rail = useSidePanelRail();
+  const { panes } = useWorkspacePaneState();
   if (bot && underComposer) {
     return (
       <BotChatHeader
@@ -45,7 +52,17 @@ export function ChatThreadHeader(
       />
     );
   }
-  return <ThreadHeader {...headerProps} bot={bot} panelMenu={panelMenu} />;
+  return (
+    <>
+      <ThreadHeader {...headerProps} bot={bot} panelMenu={panelMenu} />
+      {rail ? (
+        <SidePanelRailItems
+          threadKey={`${sidePanel.thread.environmentId}:${sidePanel.thread.id}`}
+          shown={props.inspectorMode === "panel" && panes.auxiliaryPaneVisible}
+        />
+      ) : null}
+    </>
+  );
 }
 
 function useThreadBotPill(thread: SidePanelEntriesInput["thread"]): AppBarTitlePill | undefined {
@@ -78,6 +95,7 @@ function useSidePanelMenu(
   const gt = useGT();
   const threadKey = `${input.thread.environmentId}:${input.thread.id}`;
   const panel = useSidePanel(threadKey);
+  const { layout } = useAdaptiveWorkspaceLayout();
   const { entries, openPullRequest } = useSidePanelEntries(input);
   if (!onOpenSidePanel || panel.tabs.length > 0) return undefined;
   const open = (surface: SurfaceEntry["surface"]) => {
@@ -87,7 +105,7 @@ function useSidePanelMenu(
   };
   return {
     title: gt`Open view`,
-    icon: "up.panel-bottom",
+    icon: layout.usesSplitView ? "sidebar.right" : "up.panel-bottom",
     items: entries.map((entry) => ({
       id: entry.surface,
       title: entry.label,

@@ -1,3 +1,4 @@
+import { ARTIFACT_TAB_FAMILY } from "@t3tools/tasks-client/artifacts/artifactKeys";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Haptics from "expo-haptics";
 import { useGT } from "gt-react-native";
@@ -35,11 +36,13 @@ import { useScreenReaderEnabled } from "../../../lib/screenReader";
 import { useAppearancePreferences } from "../../settings/appearance/AppearancePreferencesProvider";
 import { LimitsTabMeter, useLimitsMeterSummary } from "../../usage/LimitsMeter";
 import { useWorkspaceBackNavigation } from "../../layout/workspace/useAndroidWorkspaceNavigation";
+import { SplitPanelChatSource } from "../../side-panel/SplitPanelChatSource";
 import { goBackInBotChatPanel } from "./botChatBack";
 import {
   BOT_CHAT_BAR_DROP,
   BOT_CHAT_BAR_HEIGHT,
   BOT_CHAT_CONTROL_HEIGHT,
+  botChatKey,
   setBotChatMenu,
   setBotChatPanelOpen,
   useBotChatChrome,
@@ -59,7 +62,13 @@ import type { BotChatMenuRow } from "./botChatPanelContext";
 import { useBotChatRaisedStyle, useBotChatSurface } from "./botChatSurface";
 import { ChromeCapsule } from "./ChromeCapsule";
 import { BOT_CHAT_GAP } from "./floatingControlLayout";
-import { useBotChatTabDrag, type BotChatTabDrag } from "./useBotChatTabDrag";
+import { DragOverlay } from "./DragOverlay";
+import { SMOKE_MS } from "./SmokePuff";
+import {
+  useBotChatTabDrag,
+  type BotChatComposerPlace,
+  type BotChatTabDrag,
+} from "./useBotChatTabDrag";
 
 const CHAT_TAB = "chat";
 const ADD_TAB = "add";
@@ -80,50 +89,54 @@ export function BotChatBar(props: {
   readonly keyboardOffset: number;
   /** Adds a dropped task or artifact to the message; absent while the composer takes no quotes. */
   readonly onAddItem: ((item: DraggedItem) => void) | undefined;
+  /** Takes the cursor out of the composer; the same function on every render. */
+  readonly leaveComposer: () => void;
 }) {
   const chrome = useBotChatChrome(props.environmentId, props.threadId);
-  if (chrome === null) return null;
+  const { composerHeight, cardsHeight, keyboardOffset } = props;
+  const composer = { composerHeight, cardsHeight, keyboardOffset };
+  const bottomInset = useComposerBottomInset();
+  if (chrome === null)
+    return (
+      <SplitPanelChatSource
+        threadKey={botChatKey(props.environmentId, props.threadId)}
+        composer={composer}
+        onAddItem={props.onAddItem}
+        leaveComposer={props.leaveComposer}
+      />
+    );
   return (
     <>
-      <Bar
+      <BotChatTabStrip
         threadKey={chrome.threadKey}
-        composerHeight={props.composerHeight}
-        cardsHeight={props.cardsHeight}
-        keyboardOffset={props.keyboardOffset}
+        bottom={Math.max(bottomInset - BOT_CHAT_BAR_DROP, 8)}
+        menuBottom={composerHeight}
+        composer={composer}
         onAddItem={props.onAddItem}
       />
       <BotChatTaskDragLayer
         threadKey={chrome.threadKey}
         onAdd={props.onAddItem}
-        composerHeight={props.composerHeight}
-        cardsHeight={props.cardsHeight}
-        keyboardOffset={props.keyboardOffset}
+        composer={composer}
       />
     </>
   );
 }
 
-function Bar(props: {
-  readonly threadKey: string;
-  readonly composerHeight: SharedValue<number>;
-  readonly cardsHeight: SharedValue<number>;
-  readonly keyboardOffset: number;
-  readonly onAddItem: ((item: DraggedItem) => void) | undefined;
-}) {
-  const { threadKey, onAddItem } = props;
-  const gt = useGT();
-  const bottomInset = useComposerBottomInset();
+/**
+ * The bot chat's back swipe from the screen's edge. Android's own back gesture and button do the
+ * same.
+ */
+function EdgeSwipe(props: { readonly threadKey: string }) {
+  const { threadKey } = props;
   const goBack = useWorkspaceBackNavigation();
   const panelOpen = useBotChatPanelOpen(threadKey);
-  const model = useBotChatTabs(threadKey);
   const menu = useBotChatMenu(threadKey);
-  const screenReader = useScreenReaderEnabled();
-  const closeMenu = () => setBotChatMenu(threadKey, null);
   // With no Back button in the top bar, UIKit turns its own swipe back off. This one keeps the
   // swipe's meaning: from a panel tab it goes where the person came from, and from the chat to the
   // list. An open menu or keyboard closes first.
   const swipeBack = useEffectEvent(() => {
-    if (menu !== null) closeMenu();
+    if (menu !== null) setBotChatMenu(threadKey, null);
     else if (panelOpen) goBackInBotChatPanel(threadKey);
     else if (KeyboardController.isVisible()) void KeyboardController.dismiss();
     else goBack();
@@ -136,6 +149,36 @@ function Bar(props: {
         if (event.translationX > 48 || event.velocityX > 600) runOnJS(swipeBack)();
       }),
   );
+  return (
+    <GestureDetector gesture={edgeSwipe}>
+      <View className="absolute top-0 bottom-0 left-0" style={{ width: EDGE_SWIPE_WIDTH }} />
+    </GestureDetector>
+  );
+}
+
+/**
+ * The side panel's tabs in one row, with their menu and the drag of one: under the composer in a
+ * phone's bot chat, after the chat's own tab, and at the bottom of the panel in split view
+ * (`beside`), level with the composer next to it.
+ */
+export function BotChatTabStrip(props: {
+  readonly threadKey: string;
+  /** Where the row starts, from the bottom edge. */
+  readonly bottom: number;
+  /** How far up the menu's own bottom edge is, less the gap over the composer. */
+  readonly menuBottom: SharedValue<number>;
+  /** The chat's composer, which takes a task's or an artifact's tab. */
+  readonly composer: BotChatComposerPlace;
+  readonly onAddItem: ((item: DraggedItem) => void) | undefined;
+  readonly beside?: boolean;
+}) {
+  const { threadKey, onAddItem, beside = false } = props;
+  const gt = useGT();
+  const panelOpen = useBotChatPanelOpen(threadKey) || beside;
+  const model = useBotChatTabs(threadKey);
+  const menu = useBotChatMenu(threadKey);
+  const screenReader = useScreenReaderEnabled();
+  const closeMenu = () => setBotChatMenu(threadKey, null);
   useHardwareBack(menu !== null, () => {
     closeMenu();
     return true;
@@ -148,10 +191,15 @@ function Bar(props: {
       if (shown && wasShown === false) runOnJS(setBotChatMenu)(threadKey, null);
     },
   );
-  // Hide under the translucent iOS keyboard so the icons do not show through its bottom row.
-  const rowVisibilityStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(keyboardProgress.value, [0, 0.35], [1, 0], "clamp"),
-  }));
+  // Hide under the translucent iOS keyboard so the icons do not show through its bottom row. A
+  // panel's row slides out below instead: opened over the keyboard, glass in a transparent row
+  // would never draw.
+  const slides = beside && Platform.OS === "ios";
+  const slide = props.bottom + BOT_CHAT_BAR_HEIGHT;
+  const rowVisibilityStyle = useAnimatedStyle(() => {
+    const covered = interpolate(keyboardProgress.value, [0, 0.35], [0, 1], "clamp");
+    return slides ? { transform: [{ translateY: covered * slide }] } : { opacity: 1 - covered };
+  });
   // The tab under a long press, whose copy waits over the row, and whether the finger moved on.
   const [held, setHeld] = useState<{ readonly id: string; readonly dragged: boolean } | null>(null);
   const tabs = model?.tabs ?? [];
@@ -159,7 +207,9 @@ function Bar(props: {
   // The order the row is to take before it draws a tab let go in a new place by itself.
   const landing = useRef<string | null>(null);
   const order = tabs.map((tab) => tab.id).join("\n");
-  const drag = useBotChatTabDrag(props, held !== null, {
+  const place = { ...props.composer, rowBesideBottom: beside ? props.bottom : undefined };
+  const [smoking, setSmoking] = useState(false);
+  const drag = useBotChatTabDrag(place, held !== null, {
     onStart: (id) => {
       closeMenu();
       setHeld({ id, dragged: true });
@@ -174,7 +224,10 @@ function Bar(props: {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       const item = itemOf(id);
       if (how === "quoted" && item) onAddItem?.(item);
-      if (how === "closed") model?.onClose(id);
+      if (how === "closed") {
+        setSmoking(true);
+        model?.onClose(id);
+      }
     },
     onLanded: (id, index) => {
       const next = tabs.flatMap((tab) => (tab.id === id ? [] : [tab.id]));
@@ -195,8 +248,14 @@ function Bar(props: {
   }, [order, settle]);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a chat left during a drag takes the gesture with it, so nothing else would reset the composer's look
   useEffect(() => () => setTaskTabOver(null), []);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- takes the smoke's layer down once the smoke, which runs on the UI thread, has thinned out
+  useEffect(() => {
+    if (!smoking) return;
+    const gone = setTimeout(() => setSmoking(false), 2 * SMOKE_MS);
+    return () => clearTimeout(gone);
+  }, [smoking]);
   const heldTab = held ? tabs.find((tab) => tab.id === held.id) : undefined;
-  const selected = panelOpen && model?.active ? model.active : CHAT_TAB;
+  const selected = panelOpen && model?.active ? model.active : beside ? null : CHAT_TAB;
   // The tab whose menu is open takes the pill while it is, as "+" does for its own, and so does
   // a tab being dragged, until it is closed.
   const pill =
@@ -209,46 +268,43 @@ function Bar(props: {
           : menu.id;
   return (
     <>
-      {/* Android's own back gesture and button do the same. */}
-      {Platform.OS === "ios" ? (
-        <GestureDetector gesture={edgeSwipe}>
-          <View className="absolute top-0 bottom-0 left-0" style={{ width: EDGE_SWIPE_WIDTH }} />
-        </GestureDetector>
-      ) : null}
+      {Platform.OS === "ios" && !beside ? <EdgeSwipe threadKey={threadKey} /> : null}
       {menu && model ? (
         <TabMenu
           threadKey={threadKey}
           menu={menu}
           model={model}
-          composerHeight={props.composerHeight}
+          composerHeight={props.menuBottom}
+          dimsRow={beside}
           onClose={closeMenu}
         />
       ) : null}
       <Animated.View
         pointerEvents="box-none"
         className="absolute right-0 left-0"
-        style={[
-          { bottom: Math.max(bottomInset - BOT_CHAT_BAR_DROP, 8), height: BOT_CHAT_BAR_HEIGHT },
-          rowVisibilityStyle,
-        ]}
+        style={[{ bottom: props.bottom, height: BOT_CHAT_BAR_HEIGHT }, rowVisibilityStyle]}
       >
         <TabRow
           drag={drag}
           selected={selected}
           dragging={held?.dragged === true}
+          // An artifact fills the panel in its own colours, which the screen's would smudge.
+          fades={!(beside && selected?.startsWith(ARTIFACT_TAB_FAMILY))}
           // Drifting up in a screen reader's double-tap and hold must leave the menu open.
           canLeave={!screenReader}
           first={
-            <TabButton
-              icon="message"
-              label={gt`Chat`}
-              pill={pill === CHAT_TAB}
-              selected={selected === CHAT_TAB}
-              onPress={() => {
-                closeMenu();
-                setBotChatPanelOpen(threadKey, false);
-              }}
-            />
+            beside ? null : (
+              <TabButton
+                icon="message"
+                label={gt`Chat`}
+                pill={pill === CHAT_TAB}
+                selected={selected === CHAT_TAB}
+                onPress={() => {
+                  closeMenu();
+                  setBotChatPanelOpen(threadKey, false);
+                }}
+              />
+            )
           }
           tabs={tabs.map((tab) => ({
             id: tab.id,
@@ -289,27 +345,29 @@ function Bar(props: {
           }
         />
       </Animated.View>
-      <BotChatLiftedTab
-        drag={drag}
-        tab={
-          heldTab
-            ? {
-                id: heldTab.id,
-                look: (
-                  <TabButton
-                    icon={heldTab.icon}
-                    label={heldTab.title}
-                    title={heldTab.titled ? heldTab.title : undefined}
-                    meter={heldTab.meter}
-                    pill
-                    lifted
-                    selected={false}
-                  />
-                ),
-              }
-            : null
-        }
-      />
+      <DragOverlay over={beside} shown={heldTab !== undefined || smoking}>
+        <BotChatLiftedTab
+          drag={drag}
+          tab={
+            heldTab
+              ? {
+                  id: heldTab.id,
+                  look: (
+                    <TabButton
+                      icon={heldTab.icon}
+                      label={heldTab.title}
+                      title={heldTab.titled ? heldTab.title : undefined}
+                      meter={heldTab.meter}
+                      pill
+                      lifted
+                      selected={false}
+                    />
+                  ),
+                }
+              : null
+          }
+        />
+      </DragOverlay>
     </>
   );
 }
@@ -342,11 +400,12 @@ interface RowTab {
  */
 function TabRow(props: {
   readonly drag: BotChatTabDrag;
-  readonly selected: string;
+  readonly selected: string | null;
   readonly dragging: boolean;
+  readonly fades: boolean;
   /** Whether a dragged tab can go up out of the row. */
   readonly canLeave: boolean;
-  /** The chat's own tab and "+", which hold the row's ends. */
+  /** The chat's own tab, none in split view, and "+", which hold the row's ends. */
   readonly first: ReactNode;
   readonly tabs: ReadonlyArray<RowTab>;
   readonly last: ReactNode;
@@ -356,26 +415,28 @@ function TabRow(props: {
   const [view, setView] = useState(0);
   const content = useSharedValue(0);
   const [widths, setWidths] = useState<Readonly<Record<string, number>>>({});
+  const lead = props.first === null ? 0 : ICON_TAB_WIDTH;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hands the row's layout to the drag, which runs on the UI thread
   useLayoutEffect(() => {
     drag.canLeave.set(canLeave);
     row.set({
       view,
+      lead,
       widths,
       ids: tabs.map((tab) => tab.id),
       quotable: tabs.flatMap((tab) => (tab.quotable ? [tab.id] : [])),
     });
   });
-  const reveal = useEffectEvent((id: string, width: number | undefined) => {
+  const reveal = useEffectEvent((id: string | null, width: number | undefined) => {
     // A drag scrolls the row itself, and a tab just added has no width yet.
     const ids = tabs.map((tab) => tab.id);
-    if (dragging || view === 0 || (width === undefined && ids.includes(id))) return;
-    const layout = { view, widths, ids, quotable: [] };
+    if (id === null || dragging || view === 0 || (width === undefined && ids.includes(id))) return;
+    const layout = { view, lead, widths, ids, quotable: [] };
     const from = scroll.get();
     const to = revealTab(layout, id, from);
     if (Math.abs(to - from) >= 1) scroller.current?.scrollTo({ x: to });
   });
-  const selectedWidth = widths[selected];
+  const selectedWidth = selected === null ? undefined : widths[selected];
   // A tab that came on screen during a drag, as when the one before it was dragged out, is
   // revealed after it. A drag that changed nothing on screen leaves the row where it was let go.
   const revealed = useRef("");
@@ -431,8 +492,12 @@ function TabRow(props: {
           <Animated.View style={lastStyle}>{props.last}</Animated.View>
         </View>
       </Animated.ScrollView>
-      <EdgeFade side="start" scroll={scroll} content={content} view={view} />
-      <EdgeFade side="end" scroll={scroll} content={content} view={view} />
+      {props.fades ? (
+        <>
+          <EdgeFade side="start" scroll={scroll} content={content} view={view} />
+          <EdgeFade side="end" scroll={scroll} content={content} view={view} />
+        </>
+      ) : null}
     </View>
   );
 }
@@ -666,16 +731,18 @@ function TabMenu(props: {
   readonly menu: BotChatMenu;
   readonly model: BotChatTabs;
   readonly composerHeight: SharedValue<number>;
+  /** No composer to leave clear: the view behind the tabs dims too. */
+  readonly dimsRow: boolean;
   readonly onClose: () => void;
 }) {
   const gt = useGT();
-  const { menu, model, composerHeight, onClose } = props;
+  const { menu, model, composerHeight, dimsRow, onClose } = props;
   const screen = useAppearancePreferences().themeVariables["--color-screen"];
   const raised = useBotChatRaisedStyle();
   const surface = useBotChatSurface();
   const tabId = menu.kind === "tab" ? menu.id : null;
   const own = useBotChatTabActions(props.threadKey, tabId);
-  const dimStyle = useAnimatedStyle(() => ({ bottom: composerHeight.value }));
+  const dimStyle = useAnimatedStyle(() => ({ bottom: dimsRow ? 0 : composerHeight.value }));
   // Over the composer's own 6pt top padding: the bot chat's one gap above the composer.
   const cardStyle = useAnimatedStyle(() => ({
     bottom: composerHeight.value - 6 + BOT_CHAT_GAP,
@@ -685,10 +752,22 @@ function TabMenu(props: {
     tabId === null
       ? model.addRows.map((row) => ({ ...row, onPress: () => model.onAdd(row.id) }))
       : (own ?? []);
-  const close: BotChatMenuRow | null =
+  const closes: ReadonlyArray<BotChatMenuRow> =
     tabId === null
-      ? null
-      : { id: "close", title: gt`Close`, icon: "close", onPress: () => model.onClose(tabId) };
+      ? []
+      : [
+          { id: "close", title: gt`Close`, icon: "close", onPress: () => model.onClose(tabId) },
+          ...(model.tabs.length > 1
+            ? [
+                {
+                  id: "close-others",
+                  title: gt`Close others`,
+                  icon: "close" as const,
+                  onPress: () => model.onCloseOthers(tabId),
+                },
+              ]
+            : []),
+        ];
   const fades = Platform.OS === "ios";
   return (
     <>
@@ -712,14 +791,12 @@ function TabMenu(props: {
           {rows.map((row) => (
             <MenuRow key={row.id} row={row} onClose={onClose} />
           ))}
-          {close ? (
-            <>
-              {rows.length > 0 ? (
-                <View style={{ height: 1, backgroundColor: surface.edge }} />
-              ) : null}
-              <MenuRow row={close} onClose={onClose} />
-            </>
+          {rows.length > 0 && closes.length > 0 ? (
+            <View style={{ height: 1, backgroundColor: surface.edge }} />
           ) : null}
+          {closes.map((row) => (
+            <MenuRow key={row.id} row={row} onClose={onClose} />
+          ))}
         </View>
       </Animated.View>
     </>

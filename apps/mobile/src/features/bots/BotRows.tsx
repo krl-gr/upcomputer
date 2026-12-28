@@ -137,12 +137,12 @@ export function BotRows(props: {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       update({ key, from: keys, keys });
     },
-    onEnd: (y) => {
+    onEnd: (at) => {
       clearInterval(edgeTimer.current);
       const row = lifted.get();
       if (current.current === null || row.height === 0) return;
-      const top = topOf(row, y ?? point.y.get(), scroll.get());
-      if (y === null) update({ ...current.current, keys: current.current.from });
+      const top = topOf(row, at?.y ?? point.y.get(), scroll.get());
+      if (at === null) update({ ...current.current, keys: current.current.from });
       else moveTo(Math.round(top / row.height));
       const { key, from, keys: dropped } = current.current;
       const to = dropped.indexOf(key);

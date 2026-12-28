@@ -70,7 +70,7 @@ export function ThreadHeader(props: {
   const gt = useGT();
   const m = useMessages();
   const goBack = useWorkspaceBackNavigation();
-  const { toggleAuxiliaryPane } = useAdaptiveWorkspaceLayout();
+  const { layout, toggleAuxiliaryPane } = useAdaptiveWorkspaceLayout();
   const { panes } = useWorkspacePaneState();
   const gitMenu = useThreadGitMenuDefinition(props.gitControls);
   const terminalMenu = threadTerminalMenu(props.gitControls, m);
@@ -147,7 +147,7 @@ export function ThreadHeader(props: {
     ? [
         {
           accessibilityLabel: gt`Toggle right panel`,
-          icon: "up.panel-bottom",
+          icon: layout.usesSplitView ? "sidebar.right" : "up.panel-bottom",
           selected: panelVisible,
           onPress: panelVisible ? toggleAuxiliaryPane : props.onOpenSidePanel,
         },

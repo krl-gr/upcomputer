@@ -6,10 +6,12 @@ import { floatingControlLayout } from "./floatingControlLayout";
 
 /**
  * Set inside the phone's bot chat panel layer, which fills the screen: the composer and the tab
- * row float over its bottom edge, and cover this much of it.
+ * row float over its bottom edge, and cover this much of it. In split view (`beside`) the panel is
+ * a column next to the chat, and only the tab row covers it.
  */
 export const BotChatPanelContext = createContext<{
   readonly threadKey: string;
+  readonly beside: boolean;
   readonly composerHeight: SharedValue<number>;
   /** The part of it that the cards above the composer take, such as an approval. */
   readonly cardsHeight: SharedValue<number>;

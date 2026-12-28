@@ -8,7 +8,7 @@ import {
 import { artifactMarkdownLink } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react-native";
 import { use, useState } from "react";
-import { Pressable, View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
 import { KeyboardStickyView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -59,6 +59,9 @@ const MENU_BUTTON = {
   borderRadius: ARTIFACT_CONTROL_HEIGHT / 2,
 } as const;
 
+/** The room between the panel's row of tabs and the round button over it. */
+const OVER_TABS = Platform.OS === "android" ? 16 : 14;
+
 /**
  * One artifact, edge to edge. There is no header: the tab or the page's bar already names it, and
  * the rest sits behind one floating button, with a pill beside it for a temporary state.
@@ -97,9 +100,11 @@ export function ArtifactViewer(props: {
   const top = useBarOverlap();
   const safeArea = useSafeAreaInsets();
   const bottom = Math.max(useContentBottomInset(), safeArea.bottom);
-  const corner = bottom + GAP + ARTIFACT_CONTROL_HEIGHT;
+  // In split view the page fills the panel, and its button floats over the tabs, clear of them.
+  const lift = panel?.beside ? OVER_TABS : GAP;
+  const corner = bottom + lift + ARTIFACT_CONTROL_HEIGHT;
   // As far from both sides of the card's corner, so the round button follows its curve.
-  const edge = panel ? GAP : SCREEN_EDGE;
+  const edge = panel && !panel.beside ? GAP : SCREEN_EDGE;
   const insets = { top, bottom, corner: corner + GAP };
 
   const stopAnnotating = () => {
@@ -234,7 +239,7 @@ export function ArtifactViewer(props: {
     <View
       pointerEvents="box-none"
       className="absolute items-end"
-      style={{ left: edge, right: edge, bottom: bottom + GAP, gap: GAP }}
+      style={{ left: edge, right: edge, bottom: bottom + lift, gap: GAP }}
     >
       <View pointerEvents="box-none" className="flex-row items-center" style={{ gap: GAP }}>
         {pill}

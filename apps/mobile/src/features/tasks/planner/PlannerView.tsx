@@ -274,7 +274,9 @@ function PlannerBody(props: {
 
   // The desktop's stacked layout: the week with its header is hidden, takes 40% of the room under
   // the header, or all of it down to the list header. The handle drags it and it snaps on release.
-  const [paneHeight, setPaneHeight] = useState(window.height);
+  // The panel is a column of the window in split view.
+  const [pane, setPane] = useState({ width: window.width, height: window.height });
+  const paneHeight = pane.height;
   // Kept on the phone, so the week stays where the handle left it when the Planner comes back.
   const stacked = preferences.weekStacked;
   const [dragHeight, setDragHeight] = useState<number | null>(null);
@@ -356,7 +358,9 @@ function PlannerBody(props: {
     <View
       className="flex-1"
       style={{ paddingTop: contentTopInset }}
-      onLayout={(event) => setPaneHeight(event.nativeEvent.layout.height)}
+      onLayout={({ nativeEvent: { layout } }) =>
+        setPane({ width: layout.width, height: layout.height })
+      }
     >
       <View style={{ height: dragHeight ?? stackedHeight }} className="overflow-hidden">
         {weekSelection !== null ? (
@@ -390,7 +394,7 @@ function PlannerBody(props: {
             locale={props.locale}
             dayCount={dayCount}
             calendarView={calendarView}
-            width={window.width}
+            width={pane.width}
             onStep={step}
             onGoToDate={() => setSheet({ kind: "goto" })}
             onSelectItems={() => setWeekSelection(NO_IDS)}
@@ -448,7 +452,7 @@ function PlannerBody(props: {
                 onMark={() => setMarkedDate(day.date)}
                 onRescheduleIncomplete={() => void store.moveOpen(day.date, addDays(today, 1))}
                 onTiming={() => setSheet({ kind: "dayTiming", date: day.date })}
-                narrow={window.width / dayCount < NARROW_DAY_COLUMN}
+                narrow={pane.width / dayCount < NARROW_DAY_COLUMN}
               />
             ))}
           </View>

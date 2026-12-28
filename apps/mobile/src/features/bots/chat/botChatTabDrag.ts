@@ -3,6 +3,7 @@ import {
   COMPOSER_CAPSULE_INSET,
   tabDragZone,
   type ComposerPlace,
+  type DragPoint,
   type TabDragZone,
 } from "./floatingControlLayout";
 
@@ -36,9 +37,14 @@ const COMPOSER_ROW = 60;
 /** Critically damped: about 200 ms from one place to the next, with no overshoot. */
 const STIFFNESS = 28;
 
+/** How far sideways off a row beside the composer the finger goes before a tab leaves it. */
+const LEAVE_SIDE = 12;
+
 /** The row as laid out without a drag: its width and the panel's tabs in order. */
 export interface TabRowLayout {
   readonly view: number;
+  /** The room the chat's own tab takes before them; none in split view, whose chat is beside. */
+  readonly lead: number;
   readonly ids: ReadonlyArray<string>;
   readonly widths: Readonly<Record<string, number>>;
   /** The tabs the composer takes: a task's own, while it takes quotes. */
@@ -48,11 +54,6 @@ export interface TabRowLayout {
 interface Spring {
   readonly at: number;
   readonly speed: number;
-}
-
-interface Finger {
-  readonly x: number;
-  readonly y: number;
 }
 
 /**
@@ -73,12 +74,14 @@ export interface TabDrag {
   readonly phase: TabDragPhase;
   readonly zone: TabDragZone;
   /** Where the finger holds the tab, and where it came down. */
-  readonly grab: Finger;
-  readonly start: Finger;
+  readonly grab: DragPoint;
+  readonly start: DragPoint;
   /** The tab's place among the others when picked up, and the place it would take now. */
   readonly home: number;
   readonly slot: number;
   readonly rowTop: number;
+  /** Where the row starts in the window: the screen's side, or the side panel's. */
+  readonly rowLeft: number;
   readonly left: number;
   readonly top: number;
   /** What the tab's place follows, and what is left of the way there since that changed. */
@@ -138,10 +141,10 @@ function totalWidth(row: TabRowLayout, ids: ReadonlyArray<string>) {
 /** Where the panel's tabs start in the row's content, and how far that content scrolls. */
 function extent(row: TabRowLayout, tabs: number) {
   "worklet";
-  const content = 2 * ICON_TAB_WIDTH + tabs;
+  const content = row.lead + ICON_TAB_WIDTH + tabs;
   const inset = Math.max(ROW_EDGE, (row.view - content) / 2);
   return {
-    first: inset + ICON_TAB_WIDTH,
+    first: inset + row.lead,
     maxScroll: Math.max(0, content + 2 * ROW_EDGE - row.view),
   };
 }
@@ -175,8 +178,7 @@ function scrollShowing(
 export function revealTab(row: TabRowLayout, id: string, scroll: number) {
   const index = row.ids.indexOf(id);
   const { first, maxScroll } = extent(row, totalWidth(row, row.ids));
-  if (index === -1)
-    return scrollShowing(row, first - ICON_TAB_WIDTH, ICON_TAB_WIDTH, scroll, maxScroll);
+  if (index === -1) return scrollShowing(row, first - row.lead, row.lead, scroll, maxScroll);
   const left = first + totalWidth(row, row.ids.slice(0, index));
   return scrollShowing(row, left, widthOf(row, id), scroll, maxScroll);
 }
@@ -204,8 +206,8 @@ function give(value: number, low: number, high: number) {
 
 export function pickUpTab(
   row: TabRowLayout,
-  tab: { readonly id: string; readonly height: number; readonly grab: Finger },
-  start: Finger,
+  tab: { readonly id: string; readonly height: number; readonly grab: DragPoint },
+  start: DragPoint,
   scroll: number,
 ): TabDrag | null {
   "worklet";
@@ -215,6 +217,8 @@ export function pickUpTab(
   const gap = othersOf(row, tab.id)[home] ?? LAST_GAP;
   const left = start.x - tab.grab.x;
   const top = start.y - tab.grab.y;
+  const { first } = extent(row, totalWidth(row, row.ids));
+  const inRow = first + totalWidth(row, row.ids.slice(0, home)) - scroll;
   return {
     id: tab.id,
     width,
@@ -226,6 +230,7 @@ export function pickUpTab(
     home,
     slot: home,
     rowTop: top,
+    rowLeft: left - inRow,
     left,
     top,
     follows: "nothing",
@@ -260,13 +265,13 @@ const LOOK_REST = 0.004;
 export function stepTabDrag(
   drag: TabDrag,
   row: TabRowLayout,
-  finger: Finger,
+  finger: DragPoint,
   place: ComposerPlace,
   canLeave: boolean,
   seconds: number,
 ): TabDrag {
   "worklet";
-  const { width, height, phase } = drag;
+  const { width, height, phase, rowLeft } = drag;
   const held = phase === "held";
   const others = othersOf(row, drag.id);
   const room = totalWidth(row, others);
@@ -274,8 +279,11 @@ export function stepTabDrag(
   let zone = drag.zone;
   if (held) {
     const up = drag.start.y - finger.y;
-    const out = canLeave && up > (zone === "row" ? LEAVE_ROW : REJOIN_ROW);
-    zone = out ? tabDragZone(finger.y, place, zone) : "row";
+    const aside = place.rowBesideTop === undefined ? 0 : rowLeft - finger.x;
+    const out =
+      canLeave &&
+      (up > (zone === "row" ? LEAVE_ROW : REJOIN_ROW) || aside > (zone === "row" ? LEAVE_SIDE : 0));
+    zone = out ? tabDragZone(finger, place, zone) : "row";
   }
   // A tab about to go leaves no room behind, as in the Dock; anywhere else its place waits.
   const leaving = phase === "removed" || (zone === "above" && (held || phase === "closed"));
@@ -287,7 +295,7 @@ export function stepTabDrag(
   let y = drag.top;
   if (held && zone === "row") {
     follows = "row";
-    const free = finger.x - drag.grab.x;
+    const free = finger.x - drag.grab.x - rowLeft;
     const pastStart = SCROLL_ZONE - free;
     const pastEnd = free + width - (row.view - SCROLL_ZONE);
     // Only the way the tab was moved: one picked up at an end does not scroll by itself.
@@ -300,19 +308,24 @@ export function stepTabDrag(
     if (direction === 0 && Math.abs(scrollSpeed) < SCROLL_REST) scrollSpeed = 0;
     scroll = clamp(scroll + scrollSpeed * seconds, 0, maxScroll);
     // The chat's tab and "+" keep their places, so the tab goes no further than next to them.
-    x = give(
+    const along = give(
       free,
       Math.max(SCREEN_EDGE, first - scroll),
       Math.min(row.view - SCREEN_EDGE - width, first + room - scroll),
     );
+    x = rowLeft + along;
     y = drag.rowTop + clamp(finger.y - drag.start.y, -LEAVE_ROW, LEAVE_ROW) / 4;
-    slot = slotAt(row, others, x + scroll - first, slot);
+    slot = slotAt(row, others, along + scroll - first, slot);
   } else {
     scrollSpeed = 0;
     if (held) {
       follows = "finger";
       slot = drag.home;
-      x = clamp(finger.x - drag.grab.x, SCREEN_EDGE, row.view - SCREEN_EDGE - width);
+      x = clamp(
+        finger.x - drag.grab.x,
+        Math.min(place.left, rowLeft) + SCREEN_EDGE,
+        rowLeft + row.view - SCREEN_EDGE - width,
+      );
       y = finger.y - height - FINGER_GAP;
     } else if (phase === "landing" || phase === "landed") {
       follows = "place";
@@ -322,11 +335,11 @@ export function stepTabDrag(
       scroll = near
         ? shown
         : scroll + (shown - scroll) * (1 - Math.exp((-STIFFNESS / 2) * seconds));
-      x = at - shown;
+      x = rowLeft + at - shown;
       y = drag.rowTop;
     } else if (phase === "quoted") {
       follows = "composer";
-      x = (row.view - width) / 2;
+      x = (place.left + place.right - width) / 2;
       y = composerTop(place) + COMPOSER_CAPSULE_INSET + (COMPOSER_ROW - height) / 2;
     } else {
       follows = "nothing";

@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { use, useState, type ReactNode } from "react";
 import { I18nManager, Platform, View, type ViewStyle } from "react-native";
 import Animated, {
   FadeIn,
@@ -14,6 +14,8 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAdaptiveWorkspaceLayout } from "../features/layout/AdaptiveWorkspaceLayout";
+import { BotChatPanelContext } from "../features/bots/chat/botChatPanelContext";
+import { BOT_CHAT_GAP } from "../features/bots/chat/floatingControlLayout";
 import { useSidebarWorkspaceTabs } from "../features/layout/workspace/useSystemWorkspaceTabBar";
 import { useAndroidFloatingTabs } from "../features/settings/appearance/AppearancePreferencesProvider";
 import { compactEditorInsets } from "../features/threads/compactEditorInsets";
@@ -298,6 +300,8 @@ export function useComposerBottomInset() {
     (Platform.OS === "ios" && Platform.isPad
       ? Math.max(bottomSafeArea, 12) - (layout.usesSplitView ? 5 : 0)
       : undefined);
+  // Up.computer: a side chat in split view's side panel ends just over the panel's tabs.
+  if (use(BotChatPanelContext)?.beside) return BOT_CHAT_GAP - COMPOSER_BOTTOM_GUTTER;
   // The Duo's floating sidebar pill ends three points below the composer's usual gutter.
   return Math.max(
     0,

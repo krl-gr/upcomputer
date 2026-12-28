@@ -57,6 +57,7 @@ export interface BotChatTabs {
   readonly onAdd: (id: string) => void;
   readonly onSelect: (id: string) => void;
   readonly onClose: (id: string) => void;
+  readonly onCloseOthers: (id: string) => void;
   /** Puts a tab at this place among the panel's tabs, from dragging it along the row. */
   readonly onMove: (id: string, index: number) => void;
 }

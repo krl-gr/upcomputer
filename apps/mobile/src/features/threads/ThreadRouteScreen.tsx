@@ -1682,6 +1682,7 @@ function ThreadRouteContent(
         environmentId={selectedThread.environmentId}
         threadId={selectedThread.id}
         render={renderSidePanel}
+        onReveal={handleOpenSidePanel}
       />
       <GitActionProgressOverlay
         progress={gitActionProgress}

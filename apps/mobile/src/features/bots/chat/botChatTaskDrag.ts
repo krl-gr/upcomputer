@@ -3,6 +3,7 @@ import { createContext, useSyncExternalStore } from "react";
 import { makeMutable, withTiming } from "react-native-reanimated";
 
 import { draggedItemId, type DraggedItem } from "./draggedItem";
+import type { DragPoint } from "./floatingControlLayout";
 
 /** A task or an artifact held over a phone bot chat, from the list it was lifted out of. */
 export interface TaskDrag {
@@ -16,6 +17,8 @@ export interface TaskDrag {
 
 /** The finger, in the window. One finger drags at a time, so there is one for every chat. */
 export const taskDragPoint = { x: makeMutable(0), y: makeMutable(0) };
+/** Where the list the item came from starts in the window: in split view, where the chat ends. */
+export const taskDragListLeft = makeMutable(0);
 /** 0 before the item is lifted and once it has landed, 1 while it is held. */
 export const taskDragPresence = makeMutable(0);
 
@@ -35,7 +38,7 @@ const listeners = new Set<() => void>();
  * Registered only while the composer takes quotes, so a locked one shows and takes nothing.
  */
 export interface TaskDropTarget {
-  readonly contains: (y: number) => boolean;
+  readonly contains: (finger: DragPoint) => boolean;
   readonly landing: () => { readonly x: number; readonly y: number };
   readonly add: (item: DraggedItem) => void;
 }
@@ -69,7 +72,7 @@ export function liftTask(threadKey: string, item: DraggedItem, x: number, y: num
   taskDragPresence.set(0);
   taskDragPresence.set(withTiming(1, { duration: LIFT_MS }));
   void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-  set({ threadKey, item, over: targets.get(threadKey)?.contains(y) ?? false, held: true });
+  set({ threadKey, item, over: targets.get(threadKey)?.contains(origin) ?? false, held: true });
 }
 
 export function setTaskDragOver(over: boolean) {
@@ -90,10 +93,10 @@ export function setTaskTabOver(threadKey: string | null) {
 }
 
 /** Lets the item go: over the composer it is added there, anywhere else it goes back. */
-export function endTaskDrag(y: number | null) {
+export function endTaskDrag(at: DragPoint | null) {
   if (drag === null || !drag.held) return;
   const target = targets.get(drag.threadKey);
-  const dropped = y !== null && target !== undefined && target.contains(y);
+  const dropped = at !== null && target !== undefined && target.contains(at);
   const { item } = drag;
   const to = dropped ? target.landing() : origin;
   const duration = dropped ? DROP_MS : RETURN_MS;

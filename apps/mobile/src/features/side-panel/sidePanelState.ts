@@ -95,6 +95,15 @@ function visit(
   return [...visited.filter((place) => !places.includes(place)), ...places];
 }
 
+/**
+ * The tab a panel draws. A chat's saved tabs start with none on screen, since a phone opens on the
+ * messages; the open column beside a chat (`beside`) shows its first one instead of nothing.
+ */
+export function shownSidePanelTab(state: SidePanelState, beside: boolean): SidePanelTab | null {
+  const active = state.tabs.find((tab) => tab.id === state.active);
+  return active ?? (beside ? state.tabs[0] : undefined) ?? null;
+}
+
 /** Shows a tab that is open. */
 export function showSidePanelTab(state: SidePanelState, id: SidePanelTabId): SidePanelState {
   return { ...state, active: id, visited: visit(state.visited, id) };
@@ -149,6 +158,17 @@ export function closeSidePanelTab(state: SidePanelState, id: SidePanelTabId): Si
     tabs,
     active: (tabs.find((tab) => tab.id === previous) ?? tabs[index] ?? tabs[index - 1])?.id ?? null,
     visited,
+  };
+}
+
+/** Closes every other tab, and shows this one if one of them was on screen. */
+export function closeOtherSidePanelTabs(state: SidePanelState, id: SidePanelTabId): SidePanelState {
+  const kept = state.tabs.filter((tab) => tab.id === id);
+  if (kept.length === 0 || kept.length === state.tabs.length) return state;
+  return {
+    tabs: kept,
+    active: state.active === null ? null : id,
+    visited: state.visited.filter((place) => place === id || place === SIDE_PANEL_CHAT),
   };
 }
 

@@ -5,7 +5,15 @@ import {
   usePreventRemove,
   useRoute,
 } from "@react-navigation/native";
-import { useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  use,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { Animated as RNAnimated, Platform } from "react-native";
 import {
   KeyboardContext,
@@ -24,7 +32,12 @@ import Animated, {
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useHardwareBack } from "../../../lib/backHandler";
+import {
+  useAdaptiveWorkspaceLayout,
+  useWorkspacePaneState,
+} from "../../layout/adaptive-workspace-context";
 import { InspectorCloseContext } from "../../layout/inspector-bar-store";
+import { publishSplitPanelReveal } from "../../side-panel/splitPanelChat";
 import { BOT_CHAT_FADE_SHARE, BotChatBottomFade } from "./BotChatEdgeFade";
 import { BotChatPanelContext, BotChatScreenContext } from "./botChatPanelContext";
 import { ContentUnderBarsContext } from "./contentUnderBars";
@@ -48,7 +61,10 @@ export function BotChatPanelSource(props: {
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
   readonly render: () => ReactNode;
+  /** Shows the panel in the column beside the chat, where the window has room for one. */
+  readonly onReveal: () => void;
 }) {
+  useSplitPanelReveal(botChatKey(props.environmentId, props.threadId), props.onReveal);
   const threadKey = botChatKey(props.environmentId, props.threadId);
   const { render } = props;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes the route's side panel to the store the chat screen's layer reads
@@ -67,6 +83,19 @@ export function BotChatPanelSource(props: {
     [threadKey],
   );
   return null;
+}
+
+function useSplitPanelReveal(threadKey: string, onReveal: () => void) {
+  const { layout } = useAdaptiveWorkspaceLayout();
+  const { fileInspector } = useWorkspacePaneState();
+  const inPanel = use(BotChatPanelContext) !== null;
+  const hasColumn = layout.usesSplitView && fileInspector.supported && !inPanel;
+  const reveal = useEffectEvent(onReveal);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- offers the panel's column to a task or an artifact opened from the chat's messages
+  useLayoutEffect(
+    () => (hasColumn ? publishSplitPanelReveal(threadKey, () => reveal()) : undefined),
+    [threadKey, hasColumn],
+  );
 }
 
 /**
@@ -157,6 +186,7 @@ function Layer(props: {
   const panel = useMemo(
     () => ({
       threadKey,
+      beside: false,
       composerHeight,
       cardsHeight,
       composerInset,
@@ -227,7 +257,7 @@ const NO_KEYBOARD_HANDLERS = () => () => {};
  * the composer, Scroll to end under the tabs, and a feed scrolled off into blank). Inside, the
  * keyboard reads as closed and never moves; its focused input and the library's switch stay real.
  */
-function StillKeyboard(props: { readonly children: ReactNode }) {
+export function StillKeyboard(props: { readonly children: ReactNode }) {
   const keyboard = useKeyboardContext();
   const progress = useSharedValue(0);
   const height = useSharedValue(0);

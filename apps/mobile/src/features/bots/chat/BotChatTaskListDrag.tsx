@@ -9,6 +9,7 @@ import {
   endTaskDrag,
   leaveTaskDrag,
   liftTask,
+  taskDragListLeft,
   taskDragPoint,
   TaskRowGrabContext,
 } from "./botChatTaskDrag";
@@ -41,6 +42,7 @@ function DragArea(props: { readonly threadKey: string; readonly children: ListOf
   const scrolledAt = useRef(0);
   const { gesture, hold } = useHoldToDrag({
     point: taskDragPoint,
+    listLeft: taskDragListLeft,
     onHoldChange: setHolding,
     onLift: (x, y) => {
       if (touched.current) liftTask(threadKey, touched.current, x, y);

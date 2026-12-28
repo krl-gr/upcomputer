@@ -46,25 +46,35 @@ export interface TabDragEvents {
   readonly onDone: () => void;
 }
 
+/** Where the chat's composer is, for a tab or a list's row dragged to it. */
+export interface BotChatComposerPlace {
+  /** Its height above the screen's bottom edge, keyboard closed, with the cards above it. */
+  readonly composerHeight: SharedValue<number>;
+  readonly cardsHeight: SharedValue<number>;
+  /** How much of that height slides under the keyboard. */
+  readonly keyboardOffset: number;
+  /** In split view, how wide the chat's column is, which ends where the panel starts. */
+  readonly columnWidth?: number | undefined;
+}
+
 /**
  * Dragging a tab of the row under the composer. The finger, the row's scroll and the room between
  * the tabs advance together once a frame on the UI thread, so none can lag behind another.
  */
 export function useBotChatTabDrag(
-  place: {
-    readonly composerHeight: SharedValue<number>;
-    readonly cardsHeight: SharedValue<number>;
-    readonly keyboardOffset: number;
+  place: BotChatComposerPlace & {
+    /** In split view the row lies beside the composer, this far over the bottom edge. */
+    readonly rowBesideBottom: number | undefined;
   },
   /** From the long press until the row draws every tab again. */
   active: boolean,
   events: TabDragEvents,
 ) {
-  const { composerHeight, cardsHeight, keyboardOffset } = place;
-  const { height: screenHeight } = useWindowDimensions();
+  const { composerHeight, cardsHeight, keyboardOffset, columnWidth = 0, rowBesideBottom } = place;
+  const { height: screenHeight, width: screenWidth } = useWindowDimensions();
   const { height: keyboard } = useReanimatedKeyboardAnimation();
   const scroller = useAnimatedRef<Animated.ScrollView>();
-  const row = useSharedValue<TabRowLayout>({ view: 0, ids: [], widths: {}, quotable: [] });
+  const row = useSharedValue<TabRowLayout>({ view: 0, lead: 0, ids: [], widths: {}, quotable: [] });
   const scroll = useSharedValue(0);
   const canLeave = useSharedValue(true);
   const current = useSharedValue<TabDrag | null>(null);
@@ -97,6 +107,12 @@ export function useBotChatTabDrag(
       row.value,
       finger.value,
       {
+        left: rowBesideBottom === undefined ? 0 : tab.rowLeft - columnWidth,
+        right: rowBesideBottom === undefined ? screenWidth : tab.rowLeft,
+        rowBesideTop:
+          rowBesideBottom === undefined
+            ? undefined
+            : screenHeight - rowBesideBottom - BOT_CHAT_CONTROL_HEIGHT,
         screenHeight,
         height: composerHeight.value,
         cardsHeight: cardsHeight.value,

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   EMPTY_SIDE_PANEL,
   artifactTabId,
+  closeOtherSidePanelTabs,
   closeSidePanelTab,
   createSidePanels,
   goBackInSidePanel,
@@ -16,6 +17,7 @@ import {
   setSidePanelTerminal,
   showSidePanelOverChat,
   showSidePanelTab,
+  shownSidePanelTab,
   taskTabId,
   type SidePanelState,
 } from "./sidePanelState";
@@ -39,6 +41,28 @@ describe("side panel tabs", () => {
     expect(last).toEqual({ tabs: [{ id: "files" }], active: "files", visited: [] });
     expect(closeSidePanelTab(last, "files")).toEqual(EMPTY_SIDE_PANEL);
     expect(closeSidePanelTab({ ...three, active: "files" }, "terminal").active).toBe("files");
+  });
+
+  it("Close others keeps the held tab alone and shows it", () => {
+    const three = openSidePanelTaskTab(
+      openSidePanelSurface(openSidePanelSurface(EMPTY_SIDE_PANEL, "files"), "tasks"),
+      { environmentId: "env", taskId: "a" },
+    );
+    const kept = closeOtherSidePanelTabs(three, "tasks");
+    expect(kept).toMatchObject({ tabs: [{ id: "tasks" }], active: "tasks" });
+    // Nothing closed is left to go back to.
+    expect(closeSidePanelTab(kept, "tasks")).toEqual(EMPTY_SIDE_PANEL);
+  });
+
+  it("a column beside the chat shows a saved chat's first tab, and a phone its messages", () => {
+    const task = { environmentId: "env", taskId: "a", title: "A" };
+    const saved = createSidePanels(() => [{ id: "tasks" }, { id: taskTabId(task), task }]);
+    const panel = saved.read("env:chat");
+    expect(shownSidePanelTab(panel, true)?.id).toBe("tasks");
+    expect(shownSidePanelTab(panel, false)).toBeNull();
+    // A task opened from the messages in split view is a tab of its own, and the one on screen.
+    const opened = openSidePanelTaskTab(panel, { ...task, taskId: "b" });
+    expect(shownSidePanelTab(opened, true)?.task?.taskId).toBe("b");
   });
 
   it("closing the tab on screen goes back to the tab shown before it", () => {

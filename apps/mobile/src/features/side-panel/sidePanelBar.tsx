@@ -31,6 +31,7 @@ import { SearchField } from "../../components/ui/SearchField";
 import { UpIcon, type UpIconName } from "../../components/up-icons/UpIcon";
 import { upBarIcon } from "../../components/up-icons/upBarIcons";
 import { GlassCapsule } from "./GlassBarButton";
+import { publishSidePanelRailItems } from "./sidePanelRail";
 import { SidePanelSearchContext } from "./sidePanelSearch";
 import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
 import { WorkspaceSlotOptionsContext } from "../../native/v5-workspace-context";
@@ -136,6 +137,91 @@ export function SidePanelLeading(props: {
   return <View className={props.className}>{props.children}</View>;
 }
 
+/** The view's bar as it is now: its actions, and its search with what is typed in it. */
+function useViewBar(store: SidePanelBarStore, viewKey: string | null) {
+  const gt = useGT();
+  const bars = useSyncExternalStore(store.subscribe, store.getSnapshot);
+  const options = viewKey === null ? undefined : (bars.get(viewKey) as ViewBarOptions | undefined);
+  const items = options?.unstable_headerRightItems?.({ canGoBack: false }) ?? [];
+  const search = searchOf(options);
+  const [searching, setSearching] = useState<{
+    readonly key: string;
+    readonly text: string;
+  } | null>(null);
+  const searchText = search && searching?.key === viewKey ? searching.text : null;
+  const setSearch = (text: string | null) => {
+    if (viewKey === null || search === null) return;
+    setSearching(text === null ? null : { key: viewKey, text });
+    search.onChange(text ?? "");
+  };
+  const button = search && {
+    label: searchText === null ? search.placeholder : gt`Close search`,
+    icon: searchText === null ? ("magnifyingglass" as const) : ("xmark.circle" as const),
+    open: searchText !== null,
+    toggle: () => setSearch(searchText === null ? "" : null),
+  };
+  const field =
+    search && searchText !== null
+      ? { placeholder: search.placeholder, text: searchText, onChange: setSearch }
+      : null;
+  return { options, items, searchButton: button, searchField: field };
+}
+
+function ViewSearchField(props: {
+  readonly field: NonNullable<ReturnType<typeof useViewBar>["searchField"]>;
+}) {
+  const gt = useGT();
+  const { field } = props;
+  const input = useRef<TextInputInstance>(null);
+  return (
+    <SearchField
+      inputRef={input}
+      accessibilityLabel={field.placeholder}
+      clearAccessibilityLabel={gt`Clear search`}
+      placeholder={field.placeholder}
+      value={field.text}
+      onChangeText={field.onChange}
+    />
+  );
+}
+
+/**
+ * The view's actions where the unfolded iPhone has its side bar: they go there, under the button
+ * that closes the panel, and the panel itself only shows the view's search field while it is open.
+ */
+export function SidePanelRailRow(props: {
+  readonly store: SidePanelBarStore;
+  readonly viewKey: string | null;
+  readonly threadKey: string;
+  readonly style?: StyleProp<ViewStyle>;
+}) {
+  const { threadKey } = props;
+  const { items, searchButton, searchField } = useViewBar(props.store, props.viewKey);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hands the view's actions to the side bar, which belongs to the chat's native column
+  useLayoutEffect(() => {
+    publishSidePanelRailItems(threadKey, [
+      ...items,
+      ...(searchButton
+        ? [
+            {
+              type: "button" as const,
+              label: searchButton.label,
+              icon: { type: "sfSymbol" as const, name: searchButton.icon },
+              onPress: searchButton.toggle,
+            },
+          ]
+        : []),
+    ]);
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- takes the actions back out of the side bar when the panel goes
+  useLayoutEffect(() => () => publishSidePanelRailItems(threadKey, []), [threadKey]);
+  return searchField ? (
+    <View className="flex-row pb-2" style={props.style}>
+      <ViewSearchField field={searchField} />
+    </View>
+  ) : null;
+}
+
 /**
  * The panel's one header row: `title` (the phone bot chat's view name) or `leading` (the view
  * select), the view's actions, `trailing`. Beside a title, the view's lifted row joins its actions.
@@ -148,36 +234,19 @@ export function SidePanelHeaderRow(props: {
   readonly trailing: ReactNode;
   readonly style?: StyleProp<ViewStyle>;
 }) {
-  const gt = useGT();
-  const bars = useSyncExternalStore(props.store.subscribe, props.store.getSnapshot);
-  const options =
-    props.viewKey === null ? undefined : (bars.get(props.viewKey) as ViewBarOptions | undefined);
-  const declared = options?.unstable_headerRightItems?.({ canGoBack: false }) ?? [];
+  const {
+    options,
+    items: declared,
+    searchButton,
+    searchField,
+  } = useViewBar(props.store, props.viewKey);
   // UIKit lists trailing items from the edge inward: the bot chat's row keeps the iPhone's order,
   // such as Tasks' menu in the corner and + inward.
   const items =
     Platform.OS === "ios" && props.title !== undefined ? [...declared].reverse() : declared;
   const leading = props.leading ?? options?.leading ?? null;
-  const search = searchOf(options);
-  const [searching, setSearching] = useState<{
-    readonly key: string;
-    readonly text: string;
-  } | null>(null);
-  const searchText = search && searching?.key === props.viewKey ? searching.text : null;
-  const searchInput = useRef<TextInputInstance>(null);
-  const setSearch = (text: string | null) => {
-    if (props.viewKey === null || search === null) return;
-    setSearching(text === null ? null : { key: props.viewKey, text });
-    search.onChange(text ?? "");
-  };
-
   // Android's bot chat row: the view's capsule draws the search button with its own.
   const searchInCapsule = Platform.OS === "android" && props.title !== undefined;
-  const searchButton = search && {
-    label: searchText === null ? search.placeholder : gt`Close search`,
-    open: searchText !== null,
-    toggle: () => setSearch(searchText === null ? "" : null),
-  };
 
   return (
     <View className="pb-2 pl-4 pr-4" style={props.style}>
@@ -201,10 +270,7 @@ export function SidePanelHeaderRow(props: {
         {searchButton && !searchInCapsule ? (
           <BarButton
             label={searchButton.label}
-            icon={{
-              type: "sfSymbol",
-              name: searchButton.open ? "xmark.circle" : "magnifyingglass",
-            }}
+            icon={{ type: "sfSymbol", name: searchButton.icon }}
             onPress={searchButton.toggle}
           />
         ) : null}
@@ -216,16 +282,9 @@ export function SidePanelHeaderRow(props: {
         </SidePanelSearchContext>
         {props.trailing}
       </View>
-      {searchText !== null && search ? (
+      {searchField ? (
         <View className="flex-row pt-2 pr-1">
-          <SearchField
-            inputRef={searchInput}
-            accessibilityLabel={search.placeholder}
-            clearAccessibilityLabel={gt`Clear search`}
-            placeholder={search.placeholder}
-            value={searchText}
-            onChangeText={setSearch}
-          />
+          <ViewSearchField field={searchField} />
         </View>
       ) : null}
     </View>

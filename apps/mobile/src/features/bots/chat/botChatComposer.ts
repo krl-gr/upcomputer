@@ -3,7 +3,8 @@ import { use, useMemo } from "react";
 import { Platform, type ViewStyle } from "react-native";
 
 import type { ScaledTextRole } from "../../settings/appearance/useScaledTextRole";
-import { useBotChatChrome } from "./botChatChrome";
+import { useAdaptiveWorkspaceLayout } from "../../layout/adaptive-workspace-context";
+import { botChatKey, useBotChatChrome } from "./botChatChrome";
 import { BotChatPanelContext } from "./botChatPanelContext";
 import { useAppearancePreferences } from "../../settings/appearance/AppearancePreferencesProvider";
 import { themeColorWithAlpha } from "../../../lib/mobileTheme";
@@ -15,6 +16,9 @@ import { BOT_CHAT_COMPOSER_RADIUS } from "./floatingControlLayout";
 const ring = (width: number, color: string): ViewStyle["boxShadow"] => [
   { inset: true, offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: width, color },
 ];
+
+/** Seen by no one: the surface of a composer that may get a ring as a task is dragged to it. */
+const RESTING_RING: ViewStyle = { boxShadow: ring(1, "transparent") };
 
 /**
  * A row of 44pt controls in a 60pt pill: 8pt around it on iOS, 7dp and the 1dp edge of the
@@ -29,13 +33,14 @@ const ROOMY_SURFACE: ViewStyle =
         borderRadius: BOT_CHAT_COMPOSER_RADIUS,
         paddingVertical: 8,
         paddingHorizontal: 8,
-        boxShadow: ring(1, "transparent"),
+        ...RESTING_RING,
       };
 
 /**
  * A phone bot chat's composer floats over the messages: one tall pill, 40pt circles, larger
  * text; glass on iOS, the raised surface on Android. Elsewhere `floats` is false and the look is
- * the composer's own; a chat inside the bot chat's side panel shows none (`hidden`).
+ * the composer's own; a chat inside the bot chat's side panel shows none (`hidden`), except in
+ * split view, where the panel does not cover its composer.
  */
 export function useRoomyBotComposer(
   environmentId: EnvironmentId,
@@ -44,11 +49,14 @@ export function useRoomyBotComposer(
 ) {
   const chrome = useBotChatChrome(environmentId, threadId);
   const floats = chrome !== null;
-  const drop = useTaskDropState(chrome?.threadKey ?? "");
+  const { layout } = useAdaptiveWorkspaceLayout();
+  const split = layout.usesSplitView;
+  const drop = useTaskDropState(botChatKey(environmentId, threadId));
   const primary = useAppearancePreferences().themeVariables["--color-primary"];
   // A chat shown in the bot chat's side panel, such as a side chat: the bot's composer covers
   // its own, which would only float up over the panel with the keyboard.
-  const hidden = use(BotChatPanelContext) !== null;
+  const panel = use(BotChatPanelContext);
+  const hidden = panel !== null && !panel.beside;
   const raisedStyle = useBotChatRaisedStyle();
   const { fontSize, lineHeight } = text;
   const roomyText = useMemo(
@@ -61,8 +69,10 @@ export function useRoomyBotComposer(
       hidden,
       text,
       controlSize: undefined,
-      raisedStyle: undefined,
-      surfaceStyle: null,
+      // Every chat on an unfolded Android has the white raised pill, as the folded bot chat has.
+      raisedStyle: Platform.OS === "android" && split ? raisedStyle : undefined,
+      // In split view the composer takes tasks and artifacts dragged from the panel beside it.
+      surfaceStyle: !split ? null : drop === null ? RESTING_RING : dropLook(drop, primary),
     };
   }
   return {
