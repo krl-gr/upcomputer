@@ -37,9 +37,10 @@ export const SIDEBAR_SECTION_CHEVRON_SIZE = "size-3.5";
  * A bot's face slot in a sidebar row: the icon size, so names line up with other
  * labels. The face overflows it at 1.25 times the icon size, a shape character at
  * 1.5 (`BotAvatar` draws it a fifth larger). Its pixel `size` still picks its detail.
+ * A tall hat rises 12 of the drawing's 128 units above it, as on the phone.
  */
 export const SIDEBAR_BOT_FACE_SLOT =
-  "flex size-(--sidebar-icon-size) shrink-0 items-center justify-center [&>svg.cbc]:size-[calc(var(--sidebar-icon-size)*1.5)]";
+  "flex size-(--sidebar-icon-size) shrink-0 items-center justify-center [&>svg.cbc]:size-[calc(var(--sidebar-icon-size)*1.5)] [&>svg.cbc]:overflow-visible! [&>svg.cbc]:[clip-path:inset(-9.4%_0_0)]";
 
 /** A bot's row with message previews on: its name over its last message. */
 export const SIDEBAR_BOT_ROW_HEIGHT = "h-14";
