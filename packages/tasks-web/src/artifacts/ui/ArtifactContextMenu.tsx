@@ -63,7 +63,6 @@ function RenameField(props: { readonly artifact: ScopedArtifact; readonly onClos
         else close();
       }}
       onBlur={commit}
-      onClick={(event) => event.stopPropagation()}
       className="block h-5 w-full min-w-0 rounded-sm bg-card px-1 text-sm font-medium text-card-foreground outline-none ring-1 ring-inset ring-input focus:ring-foreground"
     />
   );
@@ -71,7 +70,8 @@ function RenameField(props: { readonly artifact: ScopedArtifact; readonly onClos
 
 /**
  * Right-click on an artifact in a list. The card or row draws itself with the field that stands
- * in for its title while it is renamed, null otherwise.
+ * in for its title while it is renamed, null otherwise. With the field it neither opens nor drags:
+ * a text selection that starts in the field may end on the card, and the browser clicks the card.
  */
 export function ArtifactContextMenu(props: {
   readonly artifact: ScopedArtifact;

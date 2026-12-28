@@ -94,8 +94,9 @@ function ArtifactsTable(props: { readonly onOpen: (artifact: ScopedArtifact) => 
         {(renameField) => (
           <tr
             className="cursor-pointer border-b border-border transition-colors hover:bg-muted/20"
-            onClick={() => props.onOpen(artifact)}
-            {...(renameField ? {} : composerArtifactDragProps(artifact))}
+            {...(renameField
+              ? {}
+              : { onClick: () => props.onOpen(artifact), ...composerArtifactDragProps(artifact) })}
             data-artifact-row={artifact.id}
           >
             {projectKey === null ? (

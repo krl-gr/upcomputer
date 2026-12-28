@@ -18,8 +18,9 @@ function ArtifactTile(props: { readonly artifact: ScopedArtifact; readonly onOpe
       {(renameField) => (
         <div
           className="group/tile flex min-w-0 cursor-pointer flex-col"
-          onClick={props.onOpen}
-          {...(renameField ? {} : composerArtifactDragProps(artifact))}
+          {...(renameField
+            ? {}
+            : { onClick: props.onOpen, ...composerArtifactDragProps(artifact) })}
           data-artifact-tile={artifact.id}
         >
           <span

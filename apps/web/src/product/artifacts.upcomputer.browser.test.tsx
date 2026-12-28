@@ -169,6 +169,13 @@ describe("the Artifacts list", () => {
       await userEvent.click(page.getByRole("menuitem", { name, exact: true }));
     };
     const field = screen.getByRole("textbox", { name: "Artifact title" });
+    /** Selects text in the field and lets go of the mouse above it, still on the card or row. */
+    const selectPastField = () =>
+      userEvent.dragAndDrop(field, item()!, {
+        sourcePosition: { x: 60, y: 10 },
+        targetPosition: { x: 100, y: 3 },
+        steps: 4,
+      });
     await expect.element(screen.getByTitle("X post drafts v1")).toBeVisible();
     await expect.poll(item).not.toBeNull();
     const before = server.artifact(id);
@@ -185,7 +192,11 @@ describe("the Artifacts list", () => {
       .toEqual(["Rename", "Archive"]);
     await userEvent.click(page.getByRole("menuitem", { name: "Rename" }));
     await expect.element(field).toHaveFocus();
-    await userEvent.keyboard("Post ideas{Enter}");
+    await userEvent.keyboard("Post ideas");
+    await selectPastField();
+    expect(beside.panel().tabs).toEqual([]);
+    await expect.element(field).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
     await expect.element(screen.getByTitle("Post ideas v1")).toBeVisible();
     await expect.element(field).not.toBeInTheDocument();
     expect(item()?.textContent).toContain("Post ideas");
@@ -220,6 +231,12 @@ describe("the Artifacts list", () => {
     await choose("Unarchive");
     await expect.poll(() => server.artifact(id)?.archivedAt).toBeNull();
     await expect.poll(() => item()?.querySelector("[data-artifact-archived]")).toBeNull();
+
+    await choose("Rename");
+    await expect.element(field).toHaveFocus();
+    await selectPastField();
+    expect(beside.panel().tabs).toEqual([]);
+    await expect.element(field).toHaveFocus();
   });
 
   it("shows only what this chat made, also past the list's limit", async () => {

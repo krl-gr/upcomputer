@@ -94,8 +94,9 @@ export function ArtifactRow(props: {
             "grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2.5",
           )}
           data-artifact-row={artifact.id}
-          onClick={props.onOpen}
-          {...(renameField ? {} : composerArtifactDragProps(artifact))}
+          {...(renameField
+            ? {}
+            : { onClick: props.onOpen, ...composerArtifactDragProps(artifact) })}
         >
           <ProjectTile project={props.project} name={props.project?.name ?? null} />
           <div className="min-w-0 self-center">
