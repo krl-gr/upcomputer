@@ -38,14 +38,14 @@ const days = ["M", "T", "W", "T", "F", "S", "S"];
   .wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .card { height: 396px; }
   /* The three objects stand on one line. */
-  .slips, .pill, .clock { position: absolute; left: 32px; top: 168px; height: 176px; }
-  .slips { right: 32px; }
+  .slips, .pill, .clock { position: absolute; left: var(--pad); top: 168px; height: 176px; }
+  .slips { right: var(--pad); }
   .slips i, .slip { position: absolute; border-radius: 16px; } .slips i { inset: 0; }
   .slips i:nth-child(1) { inset: 60px 28px 0; } .slips i:nth-child(2) { inset: 40px 14px 13px; } .slip { inset: 0 0 26px; padding: 20px 22px; }
   .saved { display: flex; align-items: center; gap: 8px; color: var(--fg-muted); font-size: 15px; } .fact { margin-top: 12px; font-size: 25px; font-weight: 500; line-height: 1.22; letter-spacing: -0.025em; text-wrap: balance; }
   .pill { right: -60px; display: flex; align-items: center; gap: 12px; top: 204px; height: 104px; padding: 0 26px; border-radius: 52px; white-space: nowrap; }
   .sign { font-size: 48px; font-weight: 400; line-height: 1; margin-top: -10px; color: var(--fg-muted); } .pill .face { width: 64px; flex: none; } .name { font-size: 25px; font-weight: 500; letter-spacing: -0.025em; }
-  .clock { right: 32px; container-type: inline-size; } .clock p { margin: 0 0 0 -2px; font-size: 44.6cqw; font-weight: 500; line-height: 0.86; letter-spacing: -0.035em; white-space: nowrap; } .clock ol { display: flex; justify-content: space-between; margin: 20px 0 0 -11px; }
+  .clock { right: var(--pad); container-type: inline-size; } .clock p { margin: 0 0 0 -2px; font-size: 44.6cqw; font-weight: 500; line-height: 0.86; letter-spacing: -0.035em; white-space: nowrap; } .clock ol { display: flex; justify-content: space-between; margin: 20px 0 0 -11px; }
   .clock li { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--fg-muted); font-size: 15px; font-weight: 500; } .clock .on { background: #1687fb; color: #fff; }
   .is-flag { grid-column: 1 / -1; height: 468px; color: #fff; background: #1f69bb; }
   .is-flag h2 { font-size: 34px; letter-spacing: -0.035em; } .is-flag .copy { max-width: 370px; padding: 8px 0 0 8px; } .is-flag .copy p { margin-top: 14px; color: #fff; }
@@ -53,4 +53,29 @@ const days = ["M", "T", "W", "T", "F", "S", "S"];
   .told { position: absolute; left: 36px; bottom: 34px; display: flex; align-items: flex-end; gap: 12px; } .told .face { width: 124px; } .told p { margin-bottom: 52px; padding: 11px 16px 12px; border-radius: 20px 20px 20px 6px; background: #fff; color: var(--fg); font-size: 16px; line-height: 22px; }
   .tasks { position: absolute; left: 500px; right: 48px; top: 48px; bottom: 0; padding: 14px 28px 0; border-radius: 18px 18px 0 0; background: #fff; color: var(--fg); font-size: 16px; box-shadow: 0 24px 50px -12px rgba(8, 50, 96, 0.4); }
   .group, .task { display: flex; align-items: center; } .group { justify-content: space-between; height: 44px; color: var(--fg-muted); font-size: 15px; } .task { gap: 13px; height: 50px; border-top: 1px solid var(--line); font-weight: 500; } .task img { width: 22px; height: 22px; border-radius: 6px; } .task small { margin-left: auto; color: var(--fg-muted); font-size: 15px; font-weight: 400; }
+
+  /* Round 7: the settled block in dark mode, on a tablet and on a phone. The meadow stays bright, as on the home page. */
+  @media (prefers-color-scheme: dark) {
+    .told p, .tasks { background: #1c1c1a; } .told p { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08); } .tasks { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 50px -12px rgba(0, 0, 0, 0.5); }
+    .slips i:nth-child(1) { background: #222220; } .slips i:nth-child(2) { background: #262624; }
+  }
+  @media (max-width: 1100px) {
+    .wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card:not(.is-flag) { height: 372px; }
+    .is-flag { display: grid; grid-template-columns: minmax(0, 370px) auto; justify-content: space-between; gap: 32px; height: auto; padding-bottom: 0; }
+    .told, .tasks { position: static; } .told { align-self: end; margin-right: 8px; } .tasks { grid-column: 1 / -1; margin-inline: 8px; padding-bottom: 12px; }
+  }
+  /* The bot's name stays whole where the card is narrow. */
+  @media (min-width: 1101px) and (max-width: 1270px), (max-width: 890px) { .pill { gap: min(10px, 2.6vw); padding: 0 min(22px, 5.6vw); } .sign { font-size: min(40px, 10.2vw); } .pill .face { width: min(54px, 13.8vw); } .name { font-size: min(21px, 5.4vw); } }
+  @media (max-width: 760px) {
+    .wide { grid-template-columns: minmax(0, 1fr); } .card:not(.is-flag) { gap: 26px; height: auto; }
+    .slips, .pill { position: relative; inset: auto; } .slips { height: 164px; } .slip { bottom: 26px; } .fact { max-width: 13em; }
+    .pill { width: calc(100% + var(--pad) + 60px); height: 96px; margin-block: 6px 10px; }
+    .is-flag { display: flex; gap: 24px; } .is-flag h2 { font-size: 28px; } .is-flag .copy { padding: 0; } .is-flag .copy p { margin-top: 10px; }
+    .told { align-self: start; margin-left: -4px; } .told .face { width: 104px; } .told p { margin-bottom: 42px; white-space: nowrap; }
+    /* The flowers begin behind the bot, above the list. */
+    .meadow img { position: absolute; bottom: 0; height: 150%; } .meadow::after { background: linear-gradient(#1f69bb 0, color-mix(in srgb, #1f69bb 88%, transparent) 25%, transparent 48%); }
+    .tasks { margin-inline: -8px; padding: 8px 20px 10px; } .tasks > :last-child, .task small { display: none; }
+  }
+  @media (max-width: 374px) { .is-flag h2 { font-size: 24px; } .meadow::after { background: linear-gradient(#1f69bb 0, color-mix(in srgb, #1f69bb 92%, transparent) 33%, transparent 56%); } .told { gap: 8px; } .told .face { width: 92px; } .told p { padding-inline: 13px; } .tasks { padding-inline: 16px; font-size: 15px; } .task { gap: 10px; } }
 </style>

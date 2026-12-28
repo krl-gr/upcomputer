@@ -5,13 +5,14 @@
  */
 import Face from "../../bots/kit/Face.astro";
 import BigBot from "./BigBot.astro";
-interface Props { take: "schedule" | "message" | "morning" }
+/** "start" is the settled card (Round 7): "morning" with larger bots and times, and without the small labels and lines. */
+interface Props { take: "schedule" | "message" | "morning" | "start" }
 const { take } = Astro.props;
 const words = {
   schedule: ["Put it on a schedule", "At that time it starts by itself, as long as Up.computer is running."],
   message: ["Let it write first", "Give it a day and a time. It starts by itself, as long as Up.computer is running."],
   morning: ["Let it start without you", "Give it a time, and it starts by itself, as long as Up.computer is running."],
-}[take];
+}[take === "start" ? "morning" : take];
 const moments = [["7:59", "Idle", "idle"], ["8:00", "Working", "working"], ["8:04", "Done", "done"]] as const;
 ---
 <article class="card">
@@ -27,14 +28,14 @@ const moments = [["7:59", "Idle", "idle"], ["8:00", "Working", "working"], ["8:0
   {take === "message" && (
     <div class="zone writes"><p class="day">Sunday, 19:00</p><div class="line"><span class="face"><BigBot shape="circle" color="blue" look={[5, -5]} /></span><p class="lift bubble">How did the<br />10 km go?</p></div></div>
   )}
-  {take === "morning" && (
-    <ol class="zone moments">{moments.map(([time, label, state]) => <li class:list={[state === "working" && "now"]}><span class="face"><Face bot="inbox" state={state} /></span><strong>{time}</strong><small>{label}</small></li>)}</ol>
+  {(take === "morning" || take === "start") && (
+    <ol class:list={["zone moments", { start: take === "start" }]}>{moments.map(([time, label, state]) => <li class:list={[state === "working" && "now"]}><span class="face"><Face bot="inbox" state={state} /></span><strong>{time}</strong><small>{label}</small></li>)}</ol>
   )}
 </article>
 <style>
   .card { height: 396px; }
   /* The same place as the other two objects of the row. */
-  .zone { position: absolute; left: 32px; right: 32px; top: 168px; height: 176px; }
+  .zone { position: absolute; left: var(--pad); right: var(--pad); top: 168px; height: 176px; }
   .row { position: relative; height: 150px; padding: 20px 22px; border-radius: 16px; }
   .label { display: flex; align-items: center; gap: 8px; color: var(--fg-muted); font-size: 15px; } .mark { display: flex; }
   .title { margin-top: 14px; font-size: 25px; font-weight: 500; line-height: 1.22; letter-spacing: -0.025em; } .when { margin-top: 5px; color: var(--fg-muted); font-size: 17px; line-height: 24px; }
@@ -48,4 +49,13 @@ const moments = [["7:59", "Idle", "idle"], ["8:00", "Working", "working"], ["8:0
   /* The day goes on from one bot to the next. */
   .moments li + li::before { content: ""; position: absolute; left: -22px; top: 129px; width: 44px; height: 1px; background: var(--line-strong); }
   .moments strong { font-size: 20px; font-weight: 500; line-height: 24px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; } .moments small { margin-top: 2px; color: var(--fg-muted); font-size: 15px; line-height: 20px; }
+  /* The settled card: as large and as few things as in the cards beside it. The laptop and the check mark say what the labels said. */
+  .start { align-content: center; margin-inline: -10px 8px; } .start li + li::before { content: none; }
+  .start .face { width: 122%; max-width: 146px; aspect-ratio: 128 / 104; margin: 0 -11% 12px; } .start strong { font-size: 25px; line-height: 30px; letter-spacing: -0.025em; }
+  .start small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 1100px) {
+    .card.card { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 16px 40px; height: auto; }
+    .zone { position: static; } .start { height: auto; margin-inline: 0; padding-block: 8px; }
+  }
+  @media (max-width: 760px) { .card.card { display: flex; align-items: stretch; gap: 26px; } .start { max-width: 420px; margin-inline: -10px 8px; padding: 0; } }
 </style>

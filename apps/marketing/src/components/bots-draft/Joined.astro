@@ -22,6 +22,8 @@ import Mention from "./Mention.astro";
 import Modes from "./Modes.astro";
 import OnTime from "./OnTime.astro";
 import Setup from "./Setup.astro";
+import TimeCard from "./round5/TimeCard.astro";
+import Wide from "./round5/Wide.astro";
 import "./draft.css";
 
 interface Props {
@@ -29,8 +31,10 @@ interface Props {
   line?: string;
   /** Round 4: what a bot does as four cards. Without it, four chats in the reading column, as in Round 3. */
   cards?: boolean;
+  /** Round 7: the settled four cards. Each of the small ones has one object. */
+  objects?: boolean;
 }
-const { line, cards = false } = Astro.props;
+const { line, cards = false, objects = false } = Astro.props;
 
 const pages = [
   { image: "icon", bot: ["blob", "purple", "Product Designer"], ask: "Kite needs a new app icon. Give me something I can play with, not ten PNGs.", about: "A page with the new app icon of Kite: a large preview, its sizes, and sliders to change it." },
@@ -41,7 +45,7 @@ const pages = [
 
 <div class="opening"><Hero />{line && <p class="line">{line}</p>}</div>
 
-{cards ? <div class="cards"><FourCards /></div> : <section class="page-column does">
+{objects ? <div class="cards"><Wide><TimeCard slot="time" take="start" /></Wide></div> : cards ? <div class="cards"><FourCards /></div> : <section class="page-column does">
   <article>
     <h2>Tell it once</h2>
     <p>When you use one thread for a long time, it forgets what you told it. A bot keeps a list of facts next to the chat. Say it in plain words, or let the bot save it by itself.</p>
