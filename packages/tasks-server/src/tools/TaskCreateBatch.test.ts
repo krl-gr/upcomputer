@@ -961,6 +961,17 @@ it.effect(
         ),
       );
 
+      // Agents name any accessory in `accessory`; what older clients get stays out of their way.
+      const look = { shape: "star", color: "navy" };
+      for (const accessory of ["beanie-red", "winter"]) {
+        const dressed = yield* call("bot_update", {
+          id: bot.agent.id,
+          appearance: { ...look, accessory },
+        });
+        assert.isFalse(dressed.isError, dressed.text);
+        assert.deepStrictEqual(JSON.parse(dressed.text).bot.appearance, { ...look, accessory });
+      }
+
       // A bot archives through bot_update; agent_update points there.
       const viaAgent = yield* call("agent_update", { id: bot.agent.id, archived: true });
       assert.isTrue(viaAgent.isError);

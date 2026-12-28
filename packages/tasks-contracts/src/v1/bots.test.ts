@@ -1,9 +1,37 @@
 import * as Schema from "effect/Schema";
 import { assert, test } from "vite-plus/test";
 
-import { BotAppearance, botPortraitIds, defaultBotPortrait, newBotAppearance } from "./bots.ts";
+import {
+  botAccessory,
+  botAccessoryGroups,
+  botAccessoryIds,
+  BotAppearance,
+  botPortraitIds,
+  defaultBotPortrait,
+  newBotAppearance,
+  withBotAccessory,
+} from "./bots.ts";
 
 const decodeAppearance = Schema.decodeUnknownSync(BotAppearance);
+const encodeAppearances = Schema.encodeSync(Schema.Array(BotAppearance));
+
+// The accessories as released before the Winter items, frozen here: a new id in `accessory`
+// fails that client's whole list.
+// prettier-ignore
+const releasedAccessories = [
+  "none", "bowtie", "gentleman", "detective", "chef", "builder", "artist", "graduate", "cowboy",
+  "wizard", "professor", "headphones", "crown", "pirate", "firefighter", "police", "nurse",
+  "scientist", "pilot", "santa", "winter", "summer", "photographer", "bunny",
+] as const;
+const decodeReleasedList = Schema.decodeUnknownSync(
+  Schema.Array(
+    Schema.Struct({
+      shape: BotAppearance.fields.shape,
+      color: BotAppearance.fields.color,
+      accessory: Schema.Literals(releasedAccessories),
+    }),
+  ),
+);
 
 test("a bot without a picked portrait keeps the one its id derives", () => {
   // Pinned so a reordered catalog cannot change the faces of existing bots.
@@ -32,6 +60,51 @@ test("appearance decodes with or without a style, but not an unknown one", () =>
     style: "character",
   });
   assert.throws(() => decodeAppearance({ ...character, style: "unknown" }));
+});
+
+test("every accessory except none is in exactly one group", () => {
+  assert.deepStrictEqual(
+    botAccessoryGroups.flatMap((group) => [...group.accessories]).toSorted(),
+    botAccessoryIds.filter((id) => id !== "none").toSorted(),
+  );
+});
+
+test("a client built before the Winter items reads a bot list that has them", () => {
+  const look = { shape: "capsule", color: "blue" } as const;
+  const sent = encodeAppearances(botAccessoryIds.map((id) => withBotAccessory(look, id)));
+  const drawn = decodeReleasedList(JSON.parse(JSON.stringify(sent)));
+  const drawnFor = Object.fromEntries(
+    botAccessoryIds.map((id, index) => [id, drawn[index]!.accessory]),
+  );
+  assert.include(drawnFor, {
+    "beanie-red": "winter",
+    "beanie-blue": "winter",
+    trapper: "winter",
+    skier: "winter",
+    elf: "santa",
+    snowman: "none",
+    reindeer: "none",
+    fir: "none",
+    cocoa: "none",
+    wizard: "wizard",
+  });
+  // A current client reads back the accessory itself.
+  assert.deepStrictEqual(
+    sent.map((appearance) => botAccessory(decodeAppearance(appearance))),
+    [...botAccessoryIds],
+  );
+});
+
+test("an accessory from a newer client draws as its fallback and is kept", () => {
+  const newer = {
+    shape: "capsule",
+    color: "blue",
+    accessory: "winter",
+    accessoryId: "igloo",
+  } as const;
+  const decoded = decodeAppearance(newer);
+  assert.equal(botAccessory(decoded), "winter");
+  assert.deepStrictEqual(decoded, newer);
 });
 
 // Every choice the picker could make, not one lucky draw.

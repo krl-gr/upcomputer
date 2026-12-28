@@ -1,10 +1,11 @@
 import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import { TaskAgentId } from "@t3tools/tasks-contracts/v1";
+import { botAccessory, TaskAgentId, withBotAccessory } from "@t3tools/tasks-contracts/v1";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { createAutosave } from "./botAutosave.ts";
 import {
+  accessoryPicker,
   botProjectSaveEnded,
   botProjectSent,
   botProjectSynced,
@@ -67,12 +68,49 @@ describe("randomBotAppearance", () => {
       shape: "drop",
       color: "gray",
       accessory: "none",
+      accessoryId: "none",
     });
     expect(randomBotAppearance(() => 0.999999)).toEqual({
       shape: "blob",
       color: "navy",
-      accessory: "bunny",
+      accessory: "none",
+      accessoryId: "cocoa",
     });
+  });
+});
+
+describe("accessoryPicker", () => {
+  const wearing = (accessory: Parameters<typeof withBotAccessory>[1]) =>
+    withBotAccessory({ shape: "capsule", color: "blue" }, accessory);
+
+  it("opens on the worn accessory's group, and marks it once another tab is open", () => {
+    expect(accessoryPicker(wearing("none"), null).group).toBe("classic");
+    const elf = accessoryPicker(wearing("elf"), null);
+    expect(elf.group).toBe("winter");
+    expect(elf.accessories.slice(0, 2)).toEqual(["none", "beanie-red"]);
+    expect(elf.tabs.some((tab) => tab.holdsWorn)).toBe(false);
+
+    const other = accessoryPicker(wearing("elf"), "classic");
+    expect(other.worn).toBe("elf");
+    expect(other.accessories.slice(0, 2)).toEqual(["none", "bowtie"]);
+    expect(other.tabs).toEqual([
+      { id: "classic", holdsWorn: false },
+      { id: "winter", holdsWorn: true },
+    ]);
+  });
+
+  it("keeps the open group for none, and opens the one the dice lands in", () => {
+    const off = accessoryPicker(wearing("beanie-red"), null).wear("none");
+    expect(off).toEqual({ appearance: wearing("none"), opened: "winter" });
+
+    const picker = accessoryPicker(off.appearance, off.opened);
+    const roll = (value: number) => {
+      const { appearance, opened } = picker.randomize(() => value);
+      return [botAccessory(appearance), opened];
+    };
+    expect(roll(0)).toEqual(["none", "winter"]);
+    expect(roll(0.03)).toEqual(["bowtie", "classic"]);
+    expect(roll(0.999)).toEqual(["cocoa", "winter"]);
   });
 });
 

@@ -29,6 +29,7 @@ import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/provi
 import { RpcScopeAuthorization } from "@t3tools/contracts/rpc";
 import type { ServerProvider } from "@t3tools/contracts/server";
 import {
+  botAccessoryIds,
   BOTS_RPC_METHODS,
   BotsRpcGroup,
   BotWriteInput,
@@ -36,6 +37,8 @@ import {
   TaskAgentId,
   TaskId,
   TasksRpcGroup,
+  withBotAccessory,
+  type BotAppearance,
   type Task,
   type TaskAgent,
   type TaskAgentRun,
@@ -3505,6 +3508,39 @@ it.live(
           (yield* bots.list).find((bot) => bot.agent.id === input.id)?.appearance,
           appearance,
         );
+        // An accessory older clients cannot decode travels in `accessoryId`.
+        const saveLook = (look: BotAppearance) =>
+          writer[BOTS_RPC_METHODS.save]({ ...input, appearance: look }).pipe(
+            Effect.map((bot) => bot.appearance),
+          );
+        const { accessory: _, ...bare } = appearance;
+        for (const accessory of botAccessoryIds) {
+          const look = withBotAccessory(bare, accessory);
+          assert.deepStrictEqual(yield* saveLook(look), look);
+          assert.deepStrictEqual(
+            (yield* reader[BOTS_RPC_METHODS.list]({})).find((bot) => bot.agent.id === input.id)
+              ?.appearance,
+            look,
+          );
+        }
+        // An older client sends only `accessory`. Saving something else keeps the beanie it
+        // shows as "winter"; changing the accessory takes the beanie off for good.
+        yield* saveLook(withBotAccessory(bare, "beanie-red"));
+        assert.deepStrictEqual(yield* saveLook({ ...bare, color: "teal", accessory: "winter" }), {
+          ...withBotAccessory(bare, "beanie-red"),
+          color: "teal",
+        });
+        assert.deepStrictEqual(yield* saveLook({ ...bare, accessory: "none" }), {
+          ...bare,
+          accessory: "none",
+        });
+        assert.deepStrictEqual(yield* saveLook({ ...bare, accessory: "winter" }), {
+          ...bare,
+          accessory: "winter",
+        });
+        // An id from a newer client is kept as it came.
+        const newer = { ...bare, accessory: "santa", accessoryId: "igloo" } as const;
+        assert.deepStrictEqual(yield* saveLook(newer), newer);
       }).pipe(Effect.scoped),
     ),
 );

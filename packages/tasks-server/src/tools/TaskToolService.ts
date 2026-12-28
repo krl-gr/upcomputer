@@ -11,6 +11,8 @@ import {
   AgentUpdateInput,
   BotCreateInput,
   BotUpdateInput,
+  botAccessory,
+  withBotAccessory,
   AUTOMATION_DRAFT_LIMIT_PER_PROJECT,
   AutomationCreateInput,
   AutomationDeleteInput,
@@ -49,6 +51,7 @@ import {
   type Task,
   type TaskActor,
   type Bot,
+  type BotToolAppearance,
   type BotWriteInput,
   type TaskAgent,
   type TaskAgentRun,
@@ -131,6 +134,17 @@ import { makeFirstUseRecorder } from "../telemetry/firstUse.ts";
 
 export { TaskToolService } from "./TaskToolServiceTag.ts";
 export type { TaskToolServiceShape } from "./TaskToolServiceTag.ts";
+
+/** The look to save for one an agent names: always the whole choice, its accessory included. */
+const savedLook = (look: BotToolAppearance | null) =>
+  look && withBotAccessory(look, look.accessory);
+
+/** A bot as agents see it: `accessory` is what it wears, as bot_update takes it back. */
+const toolBot = <B extends Pick<Bot, "appearance">>(bot: B) => {
+  if (!bot.appearance) return bot;
+  const { accessoryId: _, ...look } = bot.appearance;
+  return { ...bot, appearance: { ...look, accessory: botAccessory(bot.appearance) } };
+};
 
 const decoders = {
   task_context: Schema.decodeUnknownEffect(TaskToolContextInput),
@@ -1605,14 +1619,14 @@ const make = Effect.gen(function* () {
               modelSelection: modelDecision.modelSelection,
               patch: input,
             }),
-            ...(input.appearance !== undefined ? { appearance: input.appearance } : {}),
+            ...(input.appearance !== undefined ? { appearance: savedLook(input.appearance) } : {}),
             ...(input.memoryMode !== undefined ? { memoryMode: input.memoryMode } : {}),
           };
-          if (isDryRun) return { isError: false, text: json({ dryRun: true, bot }) };
+          if (isDryRun) return { isError: false, text: json({ dryRun: true, bot: toolBot(bot) }) };
           // The bot's own tag starts it on tasks right away, as an enabled agent's would.
           const refusal = runStartRefusal(context, agentRunModes(bot.config), "Creating a bot");
           if (refusal !== null) return { isError: true, text: refusal };
-          return { isError: false, text: json({ bot: yield* bots.save(bot) }) };
+          return { isError: false, text: json({ bot: toolBot(yield* bots.save(bot)) }) };
         }
         case "bot_update": {
           const input = yield* decoders.bot_update(args);
@@ -1673,7 +1687,7 @@ const make = Effect.gen(function* () {
                   patch: input,
                 })
               : existing.agent.config,
-            ...(input.appearance !== undefined ? { appearance: input.appearance } : {}),
+            ...(input.appearance !== undefined ? { appearance: savedLook(input.appearance) } : {}),
             ...(input.memoryMode !== undefined ? { memoryMode: input.memoryMode } : {}),
           };
           if (isDryRun)
@@ -1681,7 +1695,7 @@ const make = Effect.gen(function* () {
               isError: false,
               text: json({
                 dryRun: true,
-                bot,
+                bot: toolBot(bot),
                 ...(input.archived === undefined ? {} : { archived: input.archived }),
                 ...(input.position === undefined ? {} : { position: input.position }),
               }),
@@ -1698,7 +1712,8 @@ const make = Effect.gen(function* () {
             input.archived === undefined
               ? saved
               : yield* bots.setArchived(saved.agent.id, input.archived);
-          if (input.position === undefined) return { isError: false, text: json({ bot: placed }) };
+          if (input.position === undefined)
+            return { isError: false, text: json({ bot: toolBot(placed) }) };
           // Places count the bots the user sees; archived ones keep theirs between them.
           const others = (yield* bots.list).filter((item) => item.agent.id !== bot.id);
           const next = others.filter((item) => item.agent.archivedAt === null)[input.position - 1];
@@ -1707,7 +1722,7 @@ const make = Effect.gen(function* () {
               .toSpliced(next === undefined ? others.length : others.indexOf(next), 0, placed)
               .map((item) => item.agent.id),
           });
-          return { isError: false, text: json({ bot: yield* bots.get(bot.id) }) };
+          return { isError: false, text: json({ bot: toolBot(yield* bots.get(bot.id)) }) };
         }
         case "agent_run_get": {
           const input = yield* decoders.agent_run_get(args);

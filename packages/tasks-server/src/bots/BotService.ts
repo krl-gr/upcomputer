@@ -367,6 +367,7 @@ const make = Effect.gen(function* () {
         shape: appearance.shape,
         color: appearance.color,
         accessory: isAccessory(appearance.accessory) ? appearance.accessory : "none",
+        ...(appearance.accessoryId ? { accessoryId: appearance.accessoryId } : {}),
         ...(isPortrait(appearance.portrait) ? { portrait: appearance.portrait } : {}),
       },
       memoryMode: memoryModeOf(row),
@@ -897,6 +898,11 @@ const make = Effect.gen(function* () {
             // Older clients send only the shape character; keep the choices they cannot see.
             ...(previous?.appearance?.style ? { style: previous.appearance.style } : {}),
             ...(previous?.appearance?.portrait ? { portrait: previous.appearance.portrait } : {}),
+            // They see only `accessory`: unchanged, the bot keeps its newer one; changed, it goes.
+            ...(previous?.appearance?.accessoryId &&
+            previous.appearance.accessory === input.appearance.accessory
+              ? { accessoryId: previous.appearance.accessoryId }
+              : {}),
             ...input.appearance,
           };
     // Older clients may still send more projects; a bot works only in its own.

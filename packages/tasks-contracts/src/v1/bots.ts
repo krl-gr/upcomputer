@@ -69,6 +69,120 @@ export const defaultBotPortrait = (id: string): BotPortraitId => {
   return botPortraitIds[hash % botPortraitIds.length]!;
 };
 
+/**
+ * The accessories every released client can decode. Never add to this list: those clients fail
+ * their whole bot list on an id they do not know. New ones go in `accessoryFallbacks`.
+ */
+const wireAccessoryIds = [
+  "none",
+  "bowtie",
+  "gentleman",
+  "detective",
+  "chef",
+  "builder",
+  "artist",
+  "graduate",
+  "cowboy",
+  "wizard",
+  "professor",
+  "headphones",
+  "crown",
+  "pirate",
+  "firefighter",
+  "police",
+  "nurse",
+  "scientist",
+  "pilot",
+  "santa",
+  "winter",
+  "summer",
+  "photographer",
+  "bunny",
+] as const;
+type WireAccessory = (typeof wireAccessoryIds)[number];
+
+/** Accessories added since, each with the closest one an older client can draw. */
+const accessoryFallbacks = {
+  "beanie-red": "winter",
+  "beanie-mustard": "winter",
+  "beanie-green": "winter",
+  "beanie-plum": "winter",
+  "beanie-blue": "winter",
+  elf: "santa",
+  snowman: "none",
+  reindeer: "none",
+  trapper: "winter",
+  skier: "winter",
+  fir: "none",
+  cocoa: "none",
+} as const satisfies Record<string, WireAccessory>;
+
+export type BotAccessory = WireAccessory | keyof typeof accessoryFallbacks;
+
+/** The accessory picker's groups and items, in order. "none" is in no group. */
+export const botAccessoryGroups = [
+  {
+    id: "classic",
+    accessories: [
+      "bowtie",
+      "gentleman",
+      "detective",
+      "chef",
+      "builder",
+      "artist",
+      "graduate",
+      "cowboy",
+      "wizard",
+      "professor",
+      "headphones",
+      "crown",
+      "pirate",
+      "firefighter",
+      "police",
+      "nurse",
+      "scientist",
+      "pilot",
+      "summer",
+      "photographer",
+      "bunny",
+    ],
+  },
+  {
+    id: "winter",
+    accessories: [
+      "beanie-red",
+      "beanie-mustard",
+      "beanie-green",
+      "beanie-plum",
+      "beanie-blue",
+      "winter",
+      "santa",
+      "elf",
+      "snowman",
+      "reindeer",
+      "trapper",
+      "skier",
+      "fir",
+      "cocoa",
+    ],
+  },
+] as const satisfies ReadonlyArray<{
+  readonly id: string;
+  readonly accessories: ReadonlyArray<Exclude<BotAccessory, "none">>;
+}>;
+export type BotAccessoryGroupId = (typeof botAccessoryGroups)[number]["id"];
+
+export const botAccessoryIds: ReadonlyArray<BotAccessory> = [
+  ...wireAccessoryIds,
+  ...(Object.keys(accessoryFallbacks) as Array<keyof typeof accessoryFallbacks>),
+];
+
+/** The group an accessory is in, or null for "none". Never saved, so items can change groups. */
+export const botAccessoryGroup = (accessory: BotAccessory): BotAccessoryGroupId | null =>
+  botAccessoryGroups.find((group) =>
+    (group.accessories as ReadonlyArray<BotAccessory>).includes(accessory),
+  )?.id ?? null;
+
 export const BotAppearanceStyle = Schema.Literals(["portrait", "character"]);
 
 export const BotAppearance = Schema.Struct({
@@ -92,34 +206,37 @@ export const BotAppearance = Schema.Struct({
     "blob",
   ]),
   color: Schema.Literals(botColorIds),
-  accessory: Schema.Literals([
-    "none",
-    "bowtie",
-    "gentleman",
-    "detective",
-    "chef",
-    "builder",
-    "artist",
-    "graduate",
-    "cowboy",
-    "wizard",
-    "professor",
-    "headphones",
-    "crown",
-    "pirate",
-    "firefighter",
-    "police",
-    "nurse",
-    "scientist",
-    "pilot",
-    "santa",
-    "winter",
-    "summer",
-    "photographer",
-    "bunny",
-  ]),
+  /** The accessory for clients built before `accessoryId`. Read it with `botAccessory`. */
+  accessory: Schema.Literals(wireAccessoryIds),
+  /**
+   * The accessory itself, plain text so an id a client does not know falls back to `accessory`
+   * instead of failing its whole bot list. Write it with `withBotAccessory`.
+   */
+  accessoryId: Schema.optional(Schema.String),
 });
 export type BotAppearance = typeof BotAppearance.Type;
+
+/** What the bot wears: `accessoryId`, or `accessory` when that is missing or not known here. */
+export const botAccessory = (
+  appearance: Pick<BotAppearance, "accessory" | "accessoryId">,
+): BotAccessory =>
+  botAccessoryIds.find((id) => id === appearance.accessoryId) ?? appearance.accessory;
+
+/**
+ * The look wearing `accessory`. It always names the accessory in `accessoryId` too, "none"
+ * included: a save without that field comes from an older client.
+ */
+export const withBotAccessory = <Look extends Pick<BotAppearance, "shape" | "color">>(
+  look: Look,
+  accessory: BotAccessory,
+) => ({
+  ...look,
+  accessory:
+    accessory in accessoryFallbacks
+      ? accessoryFallbacks[accessory as keyof typeof accessoryFallbacks]
+      : (accessory as WireAccessory),
+  accessoryId: accessory,
+});
 
 /** The look of a bot that never chose one: a capsule in a color derived from its id. */
 export const defaultBotAppearance = (id: string): BotAppearance => ({
@@ -250,6 +367,16 @@ export const BotWriteInput = Schema.Struct({
 });
 export type BotWriteInput = typeof BotWriteInput.Type;
 
+/** A look as agents name it: `accessory` takes every accessory, with no older clients to serve. */
+export const BotToolAppearance = Schema.Struct({
+  style: BotAppearance.fields.style,
+  portrait: BotAppearance.fields.portrait,
+  shape: BotAppearance.fields.shape,
+  color: BotAppearance.fields.color,
+  accessory: Schema.Literals(botAccessoryIds),
+});
+export type BotToolAppearance = typeof BotToolAppearance.Type;
+
 /** The bot_create and bot_update tools' settings; the model fields work as agent_create's. */
 const BotToolFields = {
   projectId: Schema.optional(ProjectId),
@@ -259,7 +386,7 @@ const BotToolFields = {
   role: Schema.optional(TrimmedNonEmptyString),
   runtimeMode: Schema.optional(RuntimeMode),
   interactionMode: Schema.optional(ProviderInteractionMode),
-  appearance: Schema.optional(Schema.NullOr(BotAppearance)),
+  appearance: Schema.optional(Schema.NullOr(BotToolAppearance)),
   memoryMode: Schema.optional(BotMemoryMode),
 };
 

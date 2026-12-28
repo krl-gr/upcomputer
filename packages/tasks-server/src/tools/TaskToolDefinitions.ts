@@ -3,6 +3,7 @@ import {
   BotAppearanceStyle,
   BotMemoryMode,
   BotPortraitId,
+  BotToolAppearance,
   TASK_CREATE_BATCH_LIMIT,
   TASK_STATUS_RENAME_IDS_LIMIT,
 } from "@t3tools/tasks-contracts/v1";
@@ -49,7 +50,7 @@ const botAppearance = {
       portrait: literals(BotPortraitId.literals),
       shape: literals(BotAppearance.fields.shape.literals),
       color: literals(BotAppearance.fields.color.literals),
-      accessory: literals(BotAppearance.fields.accessory.literals),
+      accessory: literals(BotToolAppearance.fields.accessory.literals),
     },
     ["shape", "color", "accessory"],
   ),

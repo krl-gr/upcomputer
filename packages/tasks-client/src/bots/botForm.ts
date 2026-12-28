@@ -4,8 +4,15 @@ import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import {
   AUTOMATIC_BOT_COLORS,
   AUTOMATIC_BOT_SHAPES,
-  BotAppearance,
+  botAccessory,
+  botAccessoryGroup,
+  botAccessoryGroups,
+  botAccessoryIds,
+  withBotAccessory,
   type Bot,
+  type BotAccessory,
+  type BotAccessoryGroupId,
+  type BotAppearance,
   type BotMemoryMode,
   type BotWriteInput,
   type TaskAgentId,
@@ -66,10 +73,37 @@ const pick = <T>(values: ReadonlyArray<T>, random: () => number): T =>
 
 /** Randomize appearance: any accessory, and any shape and color the app may pick. */
 export function randomBotAppearance(random: () => number = Math.random): BotAppearance {
+  return withBotAccessory(
+    { shape: pick(AUTOMATIC_BOT_SHAPES, random), color: pick(AUTOMATIC_BOT_COLORS, random) },
+    pick(botAccessoryIds, random),
+  );
+}
+
+/**
+ * The accessory picker: tabs of groups, and the open group's tiles after None. `opened` is the
+ * group the last tab, tile or dice left open; null opens the group of what the bot wears, or
+ * Classic for a bot that wears nothing.
+ */
+export function accessoryPicker(appearance: BotAppearance, opened: BotAccessoryGroupId | null) {
+  const worn = botAccessory(appearance);
+  const wornGroup = botAccessoryGroup(worn);
+  const group = opened ?? wornGroup ?? "classic";
+  // "none" is in no group, so it keeps the open one.
+  const change = (next: BotAppearance) => ({
+    appearance: next,
+    opened: botAccessoryGroup(botAccessory(next)) ?? group,
+  });
   return {
-    shape: pick(AUTOMATIC_BOT_SHAPES, random),
-    color: pick(AUTOMATIC_BOT_COLORS, random),
-    accessory: pick(BotAppearance.fields.accessory.literals, random),
+    worn,
+    group,
+    /** `holdsWorn` marks a group that is closed and has the accessory the bot wears. */
+    tabs: botAccessoryGroups.map(({ id }) => ({ id, holdsWorn: id === wornGroup && id !== group })),
+    accessories: [
+      "none" as const,
+      ...botAccessoryGroups.flatMap((entry) => (entry.id === group ? [...entry.accessories] : [])),
+    ],
+    wear: (accessory: BotAccessory) => change(withBotAccessory(appearance, accessory)),
+    randomize: (random?: () => number) => change(randomBotAppearance(random)),
   };
 }
 
