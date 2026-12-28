@@ -2,7 +2,11 @@
 /** Version B: three small cards with one object each, then one wide card for the big jobs. */
 import Brain from "../../bots/kit/Brain.astro";
 import BigBot from "./BigBot.astro";
+import Pair from "../round9/Pair.astro";
 import "./five.css";
+/** Round 9: "crew" puts two bots on each of the three small cards. */
+interface Props { crew?: boolean }
+const { crew = false } = Astro.props;
 const groups = [
   { status: "Needs You", rows: [["lisbon", "Hotel shortlist for Lisbon", "research"]] },
   { status: "In Progress", rows: [["kite-site", "Compare these three offers", "research"], ["kite-site", "Launch post for Kite 1.4", "copy"], ["kite", "Faster full-text search index", "dev"]] },
@@ -10,15 +14,18 @@ const groups = [
 ];
 const days = ["M", "T", "W", "T", "F", "S", "S"];
 ---
-<section class="home-container v5 wide">
+<section class:list={["home-container v5 wide", crew && "has-crew"]}>
+  {crew && <Pair n={0} />}
   <article class="card">
     <div class="copy"><h2>Tell it once</h2><p>A bot keeps a list of facts next to the chat, so you don’t have to say it twice.</p></div>
     <div class="slips"><i class="lift"></i><i class="lift"></i><div class="lift slip icon"><p class="saved"><Brain />Saved</p><p class="fact">Newsletters can wait until Friday.</p></div></div>
   </article>
+  {crew && <Pair n={1} />}
   <article class="card">
     <div class="copy"><h2>Ask it from any other chat</h2><p>Type @ and pick the bot. It reads that chat and answers right there.</p></div>
     <div class="lift pill"><span class="sign">@</span><span class="face"><BigBot shape="blob" color="purple" look={[-5, 0]} /></span><span class="name">Product Designer</span></div>
   </article>
+  {crew && <Pair n={2} />}
   <slot name="time">
   <article class="card">
     <div class="copy"><h2>Give it a time</h2><p>At that time it gets to work, as long as Up.computer is running.</p></div>

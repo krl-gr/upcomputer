@@ -1,0 +1,44 @@
+---
+/** Two bots that look over the top edge of the card after them. On a wide screen the three pairs stand in one row, on a phone each card keeps its own two. */
+import { bot, type Look } from "../heroes/crowd";
+const crew: { name: string; look: Look; w: number; down: number; cap: number }[] = [
+  { name: "Lead Engineer", look: { shape: "cloud", color: "orange", wears: "builder", gaze: [3, 5] }, w: 262, down: 60, cap: -31 },
+  { name: "Product Designer", look: { shape: "blob", color: "purple", wears: "artist", gaze: [-3, 3] }, w: 252, down: 82, cap: -38 },
+  { name: "Health Assistant", look: { shape: "circle", color: "blue", wears: "nurse", gaze: [0, 6] }, w: 262, down: 78, cap: -24 },
+  { name: "Travel Guide", look: { shape: "star", color: "yellow", wears: "summer", gaze: [0, 0] }, w: 262, down: 48, cap: -31 },
+  { name: "French Tutor", look: { shape: "drop", color: "teal", wears: "professor", gaze: [-4, 2] }, w: 266, down: 80, cap: -72 },
+  { name: "Meal Planner", look: { shape: "squircle", color: "red", wears: "chef", gaze: [-3, 5] }, w: 254, down: 58, cap: -31 },
+];
+interface Props { n: 0 | 1 | 2 }
+const { n } = Astro.props;
+/** The beret is dark blue and stands on the page itself: a second one behind it is its light edge in dark mode. */
+const draw = (look: Look) => bot(look).replace('<use href="#w-artist-hat"/>', '<use class="edge" href="#w-artist-hat"/>$&');
+---
+<div class="pair" style={`--pair:${n}`}>
+  {crew.slice(n * 2, n * 2 + 2).map(({ name, look, w, down, cap }, i) => <figure style={`--w:${w};--down:${down};--cap:${cap};--i:${i}`}><figcaption>{name}</figcaption><svg viewBox="0 -8 128 136" aria-hidden="true" set:html={draw(look)} /></figure>)}
+</div>
+<script>
+  // A pair comes up when its card comes into view, once. Without this script they are there from the start.
+  const seen = new IntersectionObserver((entries) => { for (const { target, isIntersecting } of entries) if (isIntersecting) { target.classList.add("is-in"); seen.unobserve(target); } }, { rootMargin: "0px 0px -8% 0px" });
+  for (const pair of document.querySelectorAll(".pair")) seen.observe(pair);
+</script>
+<style>
+  /* It takes no height: it stands on the top edge of the card below, 16px down, at the end of the gap of the grid. All sizes are in --k, one pixel on a wide screen. */
+  .pair { z-index: 0; grid-row: 1; grid-column: calc(var(--pair) + 1); display: flex; justify-content: center; align-items: flex-end; position: relative; top: 16px; height: 0; }
+  figure { width: calc(194 * var(--k)); flex: none; margin: 0; translate: 0 calc(var(--down) * var(--k)); display: flex; flex-direction: column; align-items: center; }
+  figcaption { margin-bottom: calc(6px + var(--cap) * var(--k)); color: var(--fg-muted); font-size: 16px; white-space: nowrap; }
+  svg { width: calc(var(--w) * var(--k)); max-width: none; height: auto; flex: none; overflow: visible; }
+  @media (max-width: 1100px) { .pair:nth-of-type(3) { grid-row: auto; grid-column: 1 / -1; margin-top: calc(210 * var(--k) + 18px); } }
+  @media (max-width: 760px) { .pair { grid-row: auto; grid-column: 1; } .pair:nth-of-type(n + 2) { margin-top: calc(210 * var(--k) + 18px); } figcaption { font-size: 15px; } }
+  svg :global(.edge) { display: none; }
+  @media (prefers-color-scheme: dark) { svg :global(.edge) { display: inline; stroke: #7189a8; stroke-width: 3px; } }
+  @media (prefers-reduced-motion: no-preference) {
+    figure { --wait: calc(var(--pair) * 0.24s + var(--i) * 0.12s); }
+    svg { animation: rise 0.7s calc(0.3s + var(--wait)) cubic-bezier(0.3, 1.4, 0.5, 1) backwards; }
+    figcaption { animation: say 0.4s calc(0.8s + var(--wait)) backwards; }
+    @media (max-width: 760px) { figure { --wait: calc(var(--i) * 0.12s); } }
+    @media (scripting: enabled) { .pair:not(.is-in) :is(svg, figcaption) { animation-play-state: paused; } }
+  }
+  @keyframes rise { from { translate: 0 calc(240 * var(--k)); } }
+  @keyframes say { from { opacity: 0; } }
+</style>

@@ -32,7 +32,11 @@ export function bot({ shape, color, wears, gaze = [0, 0] }: Look) {
 /** The same bot asleep: a shape in one pale color, eyes shut. */
 export const asleep = (shape: Shape) => `<use href="#s-${shape}"/><path d="M48 74h12M69 74h12" stroke="var(--bg)" stroke-width="5" stroke-linecap="round" fill="none"/>`;
 
-/** Everything a page of bots refers to: bodies, colors, outfits. */
-export const defs = botShapes.map(({ id, path }) => `<path id="s-${id}" d="${path}"/>`).join("") +
-  botColors.map(({ id, fill }) => `<linearGradient id="c-${id}" x1=".3" y1="0" x2=".5" y2="1"><stop stop-color="color-mix(in srgb, ${fill} 86%, #fff)"/><stop offset=".7" stop-color="${fill}"/></linearGradient>`).join("") +
-  Object.entries(data.items).flatMap(([id, parts]) => Object.entries(parts).filter(([, art]) => /<(path|rect|circle|ellipse)/.test(art)).map(([part, art]) => `<g id="w-${id}-${part}">${art}</g>`)).join("");
+/** What a page of bots refers to: bodies, colors, outfits. Without names, all of them. */
+export function art(bodies?: string, colors?: string, wears?: string) {
+  const has = (list: string | undefined, id: string) => !list || list.split(" ").includes(id);
+  return botShapes.filter(({ id }) => has(bodies, id)).map(({ id, path }) => `<path id="s-${id}" d="${path}"/>`).join("") +
+    botColors.filter(({ id }) => has(colors, id)).map(({ id, fill }) => `<linearGradient id="c-${id}" x1=".3" y1="0" x2=".5" y2="1"><stop stop-color="color-mix(in srgb, ${fill} 86%, #fff)"/><stop offset=".7" stop-color="${fill}"/></linearGradient>`).join("") +
+    Object.entries(data.items).filter(([id]) => has(wears, id)).flatMap(([id, parts]) => Object.entries(parts).filter(([, drawing]) => /<(path|rect|circle|ellipse)/.test(drawing)).map(([part, drawing]) => `<g id="w-${id}-${part}">${drawing}</g>`)).join("");
+}
+export const defs = art();

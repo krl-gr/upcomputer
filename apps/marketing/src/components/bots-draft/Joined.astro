@@ -24,6 +24,8 @@ import OnTime from "./OnTime.astro";
 import Setup from "./Setup.astro";
 import TimeCard from "./round5/TimeCard.astro";
 import Wide from "./round5/Wide.astro";
+import { art } from "./heroes/crowd";
+import Opening from "./round9/Opening.astro";
 import "./draft.css";
 
 interface Props {
@@ -33,8 +35,10 @@ interface Props {
   cards?: boolean;
   /** Round 7: the settled four cards. Each of the small ones has one object. */
   objects?: boolean;
+  /** Round 9: the greeting of all bots, and six of them on the small cards. Goes with "objects". */
+  crew?: boolean;
 }
-const { line, cards = false, objects = false } = Astro.props;
+const { line, cards = false, objects = false, crew = false } = Astro.props;
 
 const pages = [
   { image: "icon", bot: ["blob", "purple", "Product Designer"], ask: "Kite needs a new app icon. Give me something I can play with, not ten PNGs.", about: "A page with the new app icon of Kite: a large preview, its sizes, and sliders to change it." },
@@ -43,9 +47,9 @@ const pages = [
 ] as const;
 ---
 
-<div class="opening"><Hero />{line && <p class="line">{line}</p>}</div>
+{crew ? <div class="with-crew"><svg width="0" height="0" class="art" aria-hidden="true"><defs set:html={art("cloud blob circle star drop squircle", "orange purple blue yellow teal red", "builder artist nurse summer professor chef")} /></svg><Opening /><Wide crew><TimeCard slot="time" take="start" /></Wide></div> : <div class="opening"><Hero />{line && <p class="line">{line}</p>}</div>}
 
-{objects ? <div class="cards"><Wide><TimeCard slot="time" take="start" /></Wide></div> : cards ? <div class="cards"><FourCards /></div> : <section class="page-column does">
+{crew ? null : objects ? <div class="cards"><Wide><TimeCard slot="time" take="start" /></Wide></div> : cards ? <div class="cards"><FourCards /></div> : <section class="page-column does">
   <article>
     <h2>Tell it once</h2>
     <p>When you use one thread for a long time, it forgets what you told it. A bot keeps a list of facts next to the chat. Say it in plain words, or let the bot save it by itself.</p>
@@ -158,6 +162,10 @@ const pages = [
   .does { font-size: 18px; line-height: 1.6; letter-spacing: -0.005em; padding-top: clamp(56px, 8svh, 88px); }
   /* The ball hangs out of its section, so the cards keep their distance from the ball itself. Their first heading stands whole at the bottom of the first screen. */
   .cards { padding-top: calc(min(59.3vw, 88.9svh) - min(56vw, 86svh) + clamp(28px, 3.4svh, 40px)); }
+  /* One unit for the opening and its bots: a pixel on a wide screen, less where a card is too narrow for two bots of full size. */
+  .with-crew { --k: min(1px, (100vw - 96px) / 1220); } .art { position: absolute; }
+  @media (max-width: 1100px) { .with-crew { --k: min(1px, (100vw - 80px) / 800); } }
+  @media (max-width: 760px) { .with-crew { --k: min(0.95px, (100vw - 32px) / 440); } }
   .does article + article { margin-top: clamp(64px, 7vw, 96px); }
   .does h2 { margin-bottom: 12px; font-size: clamp(26px, 3vw, 34px); font-weight: 500; line-height: 1.12; letter-spacing: -0.03em; }
   .does p { text-wrap: pretty; }
