@@ -73,12 +73,13 @@ async function openNewThread(settings: Record<string, unknown> = {}) {
     .getState()
     .setProjectDraftThreadId(scopeProjectRef(ENVIRONMENT_ID, PROJECT_ID), DRAFT);
   const app = await openApp(`/draft/${DRAFT}`);
-  const stop = startNewYearTheme();
+  const stopNewYear = startNewYearTheme();
   await expect.element(card()).toBeVisible();
   return {
     router: app.router,
+    stopNewYear,
     [Symbol.asyncDispose]: async () => {
-      stop();
+      stopNewYear();
       await app[Symbol.asyncDispose]();
       environment[Symbol.dispose]();
       // Both keep a copy in memory, past the cleared storage.
@@ -193,14 +194,16 @@ it.each([
     kept: "dusk",
   },
 ])("an agent's $set leaves the New Year theme $kept", async ({ set, kept }) => {
-  await using _app = await openNewThread(set);
+  await using app = await openNewThread(set);
   const ownTheme = readThemePreference();
   installFrost();
   await cardSwitch().click();
   await vi.waitFor(() => expect(readBrowserClientSettings()?.newYearTheme).toBe("dusk"));
   // As at startup, the server's theme can arrive before the saved settings are read.
+  app.stopNewYear();
   __resetClientSettingsPersistenceForTests();
-  const stop = startDefaultThemeAdoption();
+  const stopNewYear = startNewYearTheme();
+  const stopAdoption = startDefaultThemeAdoption();
   try {
     await ensureClientSettingsHydrated();
     await vi.waitFor(() => {
@@ -210,7 +213,8 @@ it.each([
       expect(look()).toBe(kept === "off" ? "frost" : "new-year-dusk-dark");
     });
   } finally {
-    stop();
+    stopAdoption();
+    stopNewYear();
   }
 });
 
