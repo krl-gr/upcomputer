@@ -92,7 +92,13 @@ export function CollapsibleUserMessageBody(props: {
 
   return (
     <View>
-      <View style={clipped ? { maxHeight: FOLDED_HEIGHT, overflow: "scroll" } : undefined}>
+      {/* The clip goes away right after a short message is measured. Android would then flatten this
+          view in the commit after it was created, and React Native before 0.89 loses track of such a
+          view: a later update of the row crashes the app to a white screen. */}
+      <View
+        collapsable={false}
+        style={clipped ? { maxHeight: FOLDED_HEIGHT, overflow: "scroll" } : undefined}
+      >
         <View
           ref={contentRef}
           onLayout={(event: LayoutChangeEvent) => {
