@@ -3,6 +3,8 @@ export interface SegmentedControlProps<Value extends number | string> {
     readonly value: Value;
     readonly label: string;
     readonly accessibilityLabel?: string;
+    /** Fork: a small dot after the label. Say what it means in `accessibilityLabel`. Card only on iOS. */
+    readonly dot?: boolean;
   }[];
   readonly selected: Value;
   readonly onSelect: (value: Value) => void;

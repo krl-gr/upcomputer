@@ -31,9 +31,26 @@ const FRAMES: {
   summer: [17, 2, 94],
   photographer: [30, 67.5, 68],
   bunny: [28.5, -7.9, 71],
+  "beanie-red": [22, -14.7, 84],
+  "beanie-mustard": [22, -14.7, 84],
+  "beanie-green": [22, -14.7, 84],
+  "beanie-plum": [22, -14.7, 84],
+  "beanie-blue": [22, -14.7, 84],
+  elf: [24, -11, 80],
+  snowman: [25, 33.3, 78],
+  reindeer: [23, 35.8, 82],
+  trapper: [22, -3.5, 84],
+  skier: [23, -12.5, 82],
+  fir: [23, -13.7, 82],
+  cocoa: [77, 78, 44.1],
 };
 
-const ICON_HAT_Y: Partial<Record<BotAccessory, number>> = { gentleman: 78, winter: 80 };
+const ICON_HAT_Y: Partial<Record<BotAccessory, number>> = {
+  gentleman: 78,
+  winter: 80,
+  snowman: 80,
+  reindeer: 80,
+};
 
 /** One accessory without a body, as in the desktop's Accessories picker. */
 export function BotAccessoryIcon(props: {

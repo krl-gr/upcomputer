@@ -3,6 +3,7 @@
 import { Circle, Ellipse, G, Path, Rect } from "react-native-svg";
 
 import type { BotAccessory } from "./catalog";
+import { WinterFaceAccessories, WinterHeadwear } from "./WinterAccessories";
 
 const ink = "#263447";
 const gold = "#ffc844";
@@ -184,6 +185,7 @@ export function Headwear({
           <Path d="M40 3Q64-9 88 3" fill="none" stroke={paper} strokeWidth="6" />
         </G>
       )}
+      <WinterHeadwear accessory={accessory} />
     </G>
   );
 }
@@ -264,6 +266,7 @@ export function FaceAccessories({ accessory }: { accessory: BotAccessory }) {
           <Path d="M47 99H53" stroke={red} strokeWidth="3" />
         </G>
       )}
+      <WinterFaceAccessories accessory={accessory} />
     </G>
   );
 }

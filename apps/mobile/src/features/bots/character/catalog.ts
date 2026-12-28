@@ -1,5 +1,3 @@
-import type { BotAppearance } from "@t3tools/tasks-contracts/v1";
-
 // The desktop's bot shapes and colors (apps/web/src/components/bot-character-configurable/catalog.ts),
 // without their picker labels.
 
@@ -93,7 +91,7 @@ export const botColors = [
   { id: "navy", fill: "#334976", shade: "#24355c" },
 ] as const;
 
-export type BotAccessory = BotAppearance["accessory"];
+export type { BotAccessory } from "@t3tools/tasks-contracts/v1";
 
 /** The desktop character's states; each settles into its own pose and prop. */
 export type BotCharacterState =

@@ -1,4 +1,4 @@
-import { BotAppearance } from "@t3tools/tasks-contracts/v1";
+import type { BotAccessory, BotAccessoryGroupId, BotAppearance } from "@t3tools/tasks-contracts/v1";
 import { msg, type Msg } from "gt-react-native";
 
 // The desktop's picker labels for the character catalog
@@ -36,7 +36,7 @@ export const BOT_COLOR_LABELS: Labels<BotAppearance["color"]> = {
   navy: msg("Navy"),
 };
 
-export const BOT_ACCESSORY_LABELS: Labels<BotAppearance["accessory"]> = {
+export const BOT_ACCESSORY_LABELS: Labels<BotAccessory> = {
   none: msg({ context: "no bot accessory" })`None`,
   bowtie: msg("Bow tie"),
   gentleman: msg("Gentleman"),
@@ -57,10 +57,25 @@ export const BOT_ACCESSORY_LABELS: Labels<BotAppearance["accessory"]> = {
   scientist: msg("Scientist"),
   pilot: msg("Pilot"),
   santa: msg("Santa"),
-  winter: msg("Winter"),
+  winter: msg("Hat and scarf"),
   summer: msg("Summer"),
   photographer: msg("Photographer"),
   bunny: msg("Bunny"),
+  "beanie-red": msg("Red beanie"),
+  "beanie-mustard": msg("Mustard beanie"),
+  "beanie-green": msg("Green beanie"),
+  "beanie-plum": msg("Plum beanie"),
+  "beanie-blue": msg("Blue beanie"),
+  elf: msg("Elf"),
+  snowman: msg("Snowman"),
+  reindeer: msg("Reindeer"),
+  trapper: msg({ context: "bot accessory: a trapper hat" })`Trapper`,
+  skier: msg("Skier"),
+  fir: msg("Fir tree"),
+  cocoa: msg("Cocoa"),
 };
 
-export const BOT_ACCESSORIES = BotAppearance.fields.accessory.literals;
+export const BOT_ACCESSORY_GROUP_LABELS: Labels<BotAccessoryGroupId> = {
+  classic: msg("Classic"),
+  winter: msg("Winter"),
+};

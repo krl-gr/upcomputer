@@ -1,4 +1,8 @@
-import { defaultBotAppearance, type BotAppearance } from "@t3tools/tasks-contracts/v1";
+import {
+  botAccessory,
+  defaultBotAppearance,
+  type BotAppearance,
+} from "@t3tools/tasks-contracts/v1";
 import { useId } from "react";
 import Svg, { Defs, G, LinearGradient, Path, Rect, Stop, ClipPath } from "react-native-svg";
 
@@ -48,6 +52,7 @@ export function BotCharacter(props: {
   const state = props.state ?? "idle";
   const pose = POSES[state];
   const look = props.appearance ?? defaultBotAppearance(props.id);
+  const accessory = botAccessory(look);
   const shape = botShapes.find((entry) => entry.id === look.shape) ?? botShapes[4];
   const color = botColors.find((entry) => entry.id === look.color) ?? botColors[4];
   // The desktop draws the character a fifth larger than a portrait to look the same size.
@@ -82,10 +87,10 @@ export function BotCharacter(props: {
             <Rect x="49" y="61" width="11" height="24" rx="5" fill="#fff" />
             <Rect x="70" y="61" width="11" height="24" rx="5" fill="#fff" />
           </G>
-          <EyeAccessories accessory={look.accessory} />
+          <EyeAccessories accessory={accessory} />
         </G>
-        <Headwear accessory={look.accessory} hat={shape.hat} />
-        <FaceAccessories accessory={look.accessory} />
+        <Headwear accessory={accessory} hat={shape.hat} />
+        <FaceAccessories accessory={accessory} />
       </G>
       <BotStatusProp state={state} hand={color} dark={colorScheme === "dark"} />
     </Svg>

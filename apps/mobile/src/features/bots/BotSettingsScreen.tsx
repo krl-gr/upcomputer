@@ -6,11 +6,7 @@ import { DEFAULT_RUNTIME_MODE, type RuntimeMode } from "@t3tools/contracts/provi
 import { buildTraitsTriggerDisplay } from "@t3tools/client-runtime/model-traits";
 import { createAutosave } from "@t3tools/tasks-client/bots/botAutosave";
 import { isBotArchived } from "@t3tools/tasks-client/bots/bots";
-import {
-  botWriteInput,
-  DEFAULT_BOT_INSTRUCTIONS,
-  randomBotAppearance,
-} from "@t3tools/tasks-client/bots/botForm";
+import { botWriteInput, DEFAULT_BOT_INSTRUCTIONS } from "@t3tools/tasks-client/bots/botForm";
 import {
   defaultBotAppearance,
   TaskAgentId,
@@ -18,9 +14,8 @@ import {
   type BotWriteInput,
 } from "@t3tools/tasks-contracts/v1";
 import { n, part, plural, useGT, useMessages } from "gt-react-native";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { Keyboard, Pressable, View } from "react-native";
-import Svg, { Circle, Defs, LinearGradient, Stop } from "react-native-svg";
 
 import * as Dialog from "../../components/ui/Dialog";
 import type { SFSymbol } from "../../components/ui/AppSymbol";
@@ -43,15 +38,7 @@ import {
   RUNTIME_MODE_CHOICES,
   runtimeModeChoicesForSupportedModes,
 } from "../threads/thread-settings-options";
-import { BotAccessoryIcon } from "./character/BotAccessoryIcon";
-import { BotCharacter } from "./character/BotCharacter";
-import {
-  BOT_ACCESSORIES,
-  BOT_ACCESSORY_LABELS,
-  BOT_COLOR_LABELS,
-  BOT_SHAPE_LABELS,
-} from "./character/appearanceLabels";
-import { botColors, botShapes } from "./character/catalog";
+import { BotAppearanceSection } from "./BotAppearanceSection";
 import { changeBotForm, forgetBotForm, useBotFormChanges } from "./botFormStore";
 import { botLists, useBotSections } from "./botsData";
 
@@ -411,79 +398,23 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
         </ListSection>
       ) : null}
 
-      <ListSection title={gt`Appearance`}>
-        <View className="items-center gap-2 px-4 pt-6 pb-4">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={gt`Randomize appearance`}
-            disabled={!editable}
-            hitSlop={8}
-            onPress={() => change({ appearance: randomBotAppearance() })}
-            className="absolute top-3 right-3 size-11 items-center justify-center rounded-full active:bg-subtle disabled:opacity-40"
-          >
-            <UpIcon name="dice-roll" size={24} tintColorClassName="accent-icon-muted" />
-          </Pressable>
-          <BotCharacter id={id} appearance={form.appearance} size={100} />
-          <TextInput
-            accessibilityLabel={gt`Name`}
-            placeholder={gt`Name`}
-            placeholderTextColorClassName="accent-foreground-muted"
-            editable={editable}
-            value={form.name}
-            onChangeText={(name) => change({ name })}
-            onBlur={saveNow}
-            className="min-h-11 w-full border-0 bg-transparent py-1 text-center text-xl font-t3-bold text-foreground"
-          />
-        </View>
-        <PickerRow title={gt`Shape`}>
-          {botShapes.map((shape) => (
-            <Tile
-              key={shape.id}
-              label={m(BOT_SHAPE_LABELS[shape.id])}
-              selected={form.appearance.shape === shape.id}
-              disabled={!editable}
-              onSelect={() => change({ appearance: { ...form.appearance, shape: shape.id } })}
-            >
-              <BotCharacter
-                id={id}
-                appearance={{ ...form.appearance, shape: shape.id, accessory: "none" }}
-                size={27}
-              />
-            </Tile>
-          ))}
-        </PickerRow>
-        <PickerRow title={gt`Color`}>
-          {botColors.map((color) => (
-            <Tile
-              key={color.id}
-              label={m(BOT_COLOR_LABELS[color.id])}
-              round
-              selected={form.appearance.color === color.id}
-              disabled={!editable}
-              onSelect={() => change({ appearance: { ...form.appearance, color: color.id } })}
-            >
-              <ColorDot id={color.id} fill={color.fill} shade={color.shade} />
-            </Tile>
-          ))}
-        </PickerRow>
-        <PickerRow title={gt`Accessories`}>
-          {BOT_ACCESSORIES.map((accessory) => (
-            <Tile
-              key={accessory}
-              label={m(BOT_ACCESSORY_LABELS[accessory])}
-              selected={form.appearance.accessory === accessory}
-              disabled={!editable}
-              onSelect={() => change({ appearance: { ...form.appearance, accessory } })}
-            >
-              {accessory === "none" ? (
-                <UpIcon name="no-entry" size={28} tintColorClassName="accent-icon-muted" />
-              ) : (
-                <BotAccessoryIcon accessory={accessory} size={36} />
-              )}
-            </Tile>
-          ))}
-        </PickerRow>
-      </ListSection>
+      <BotAppearanceSection
+        id={id}
+        appearance={form.appearance}
+        disabled={!editable}
+        onAppearanceChange={(appearance) => change({ appearance })}
+      >
+        <TextInput
+          accessibilityLabel={gt`Name`}
+          placeholder={gt`Name`}
+          placeholderTextColorClassName="accent-foreground-muted"
+          editable={editable}
+          value={form.name}
+          onChangeText={(name) => change({ name })}
+          onBlur={saveNow}
+          className="min-h-11 w-full border-0 bg-transparent py-1 text-center text-xl font-t3-bold text-foreground"
+        />
+      </BotAppearanceSection>
 
       <ListSection>
         <View className="gap-1 px-4 pt-3 pb-2">
@@ -602,67 +533,6 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
 
 function Divider() {
   return <View className="ml-4 h-px bg-border-subtle" />;
-}
-
-function PickerRow(props: { readonly title: string; readonly children: ReactNode }) {
-  return (
-    <View className="gap-2 border-t border-border-subtle px-4 pt-3 pb-3">
-      <Text className="text-base font-t3-medium text-foreground">{props.title}</Text>
-      <View
-        accessibilityRole="radiogroup"
-        accessibilityLabel={props.title}
-        className="flex-row flex-wrap gap-1"
-      >
-        {props.children}
-      </View>
-    </View>
-  );
-}
-
-/** A picture option, as the desktop's tiles: square for shapes and accessories, round for colors. */
-function Tile(props: {
-  readonly label: string;
-  readonly selected: boolean;
-  readonly disabled: boolean;
-  readonly round?: boolean;
-  readonly onSelect: () => void;
-  readonly children: ReactNode;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityLabel={props.label}
-      accessibilityState={{ checked: props.selected, disabled: props.disabled }}
-      disabled={props.disabled}
-      onPress={props.onSelect}
-      className={cn(
-        "items-center justify-center border active:opacity-60 disabled:opacity-40",
-        props.round ? "size-11 rounded-full" : "size-12 rounded-xl",
-        props.selected
-          ? props.round
-            ? "border-foreground-muted"
-            : "border-border bg-subtle"
-          : "border-transparent",
-      )}
-    >
-      {props.children}
-    </Pressable>
-  );
-}
-
-function ColorDot(props: { readonly id: string; readonly fill: string; readonly shade: string }) {
-  const gradient = `bot-color-${props.id}`;
-  return (
-    <Svg width={32} height={32} viewBox="0 0 32 32">
-      <Defs>
-        <LinearGradient id={gradient} x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor={props.fill} />
-          <Stop offset="1" stopColor={props.shade} />
-        </LinearGradient>
-      </Defs>
-      <Circle cx={16} cy={16} r={16} fill={`url(#${gradient})`} />
-    </Svg>
-  );
 }
 
 function SettingRow(props: {

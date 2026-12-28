@@ -15,6 +15,9 @@ import type { SegmentedControlProps } from "./SegmentedControl.types";
 
 export type { SegmentedControlProps } from "./SegmentedControl.types";
 
+/** A dot and the space before it. */
+const DOT_WIDTH = 10;
+
 function computeSegmentWidths(
   innerWidth: number,
   optionCount: number,
@@ -61,7 +64,9 @@ export function SegmentedControl<Value extends string | number>(
   const segmentWidths = computeSegmentWidths(
     innerWidth,
     props.options.length,
-    allMeasured ? props.options.map((_, index) => activeWidths[index]!) : null,
+    allMeasured
+      ? props.options.map((option, index) => activeWidths[index]! + (option.dot ? DOT_WIDTH : 0))
+      : null,
   );
   const segmentOffsets: number[] = [];
   let runningOffset = 0;
@@ -165,7 +170,7 @@ export function SegmentedControl<Value extends string | number>(
               onPress={() => props.onSelect(option.value)}
               className={cn(
                 segmentWidth === undefined && "flex-1",
-                "items-center justify-center rounded-full px-2 py-1 active:opacity-70",
+                "flex-row items-center justify-center rounded-full px-2 py-1 active:opacity-70",
               )}
               style={{
                 minHeight: minHeight - 6,
@@ -181,6 +186,12 @@ export function SegmentedControl<Value extends string | number>(
               >
                 {option.label}
               </AppText>
+              {option.dot ? (
+                <View
+                  className="ms-1 size-1.5 rounded-full"
+                  style={{ backgroundColor: selected ? selectedTextColor : mutedColor }}
+                />
+              ) : null}
             </Pressable>
           );
         })}
