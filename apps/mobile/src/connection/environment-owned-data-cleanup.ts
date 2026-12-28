@@ -6,6 +6,7 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
 
+import { artifactDiskCache } from "../features/artifacts/artifactDiskCache";
 import { savedBotLists } from "../features/bots/savedBotLists";
 import { forgetSidePanels } from "../features/side-panel/sidePanelStore";
 import { appAtomRegistry } from "../state/atom-registry";
@@ -25,7 +26,7 @@ export const layer = Layer.succeed(
     clear: Effect.fn("Persistence.EnvironmentOwnedDataCleanup.clear")(function (environmentId) {
       // Each clear settles on its own: a failure must not interrupt a clear that is still running.
       const settle = (
-        operation: "outbox" | "drafts",
+        operation: "outbox" | "drafts" | "artifacts",
         clear: (environmentId: EnvironmentId) => Promise<void>,
       ) =>
         Effect.tryPromise({
@@ -44,6 +45,7 @@ export const layer = Layer.succeed(
         [
           settle("outbox", clearThreadOutboxEnvironment),
           settle("drafts", clearComposerDraftsEnvironment),
+          settle("artifacts", artifactDiskCache.clearEnvironment),
           Effect.sync(() => clearIssueCommentDraftsEnvironment(appAtomRegistry, environmentId)),
           Effect.sync(() => clearThreadComposerErrorsForEnvironment(environmentId)),
           Effect.ignore(mobileThreadTriageOutboxStore.clearEnvironment(environmentId)),

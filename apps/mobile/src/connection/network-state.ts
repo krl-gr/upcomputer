@@ -39,6 +39,12 @@ function networkStatusFromState(state: Network.NetworkState): NetworkStatus {
   return "unknown";
 }
 
+const UNMETERED_TYPES: ReadonlyArray<string | undefined> = ["WIFI", "ETHERNET"];
+
+/** Whether data can be loaded ahead of need. A path of an unknown kind may be a cellular one. */
+export const isUnmeteredNetwork = (state: Network.NetworkState) =>
+  state.isConnected === true && UNMETERED_TYPES.includes(state.type);
+
 export function createMobileNetworkState(adapter: MobileNetworkAdapter) {
   let order = 0;
   let latestResolved: {
@@ -289,5 +295,6 @@ export function createMobileNetworkState(adapter: MobileNetworkAdapter) {
     layerConnectivity,
     networkPathChanges,
     readNetworkState,
+    subscribeState,
   };
 }

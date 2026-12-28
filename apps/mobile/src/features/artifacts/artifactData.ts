@@ -18,6 +18,7 @@ import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 
 import * as Dialog from "../../components/ui/Dialog";
 import { readTasksAccess, readTasksClient, subscribeTasksAccess } from "../tasks/tasksRpc";
+import { artifactDiskCache } from "./artifactDiskCache";
 
 export const artifactStore = createArtifactStore({
   client: readTasksClient,
@@ -25,6 +26,10 @@ export const artifactStore = createArtifactStore({
     const m = await getMessages();
     Dialog.alert(m(msg("Couldn't save what you changed in this artifact")));
   },
+  cache: artifactDiskCache,
+  // Enough to go back and forth between a few pages. Android runs out of memory with large ones,
+  // which come back from the disk instead.
+  pageKeep: { pages: 3, maxLength: 4 * 1024 * 1024 },
 });
 
 export function useArtifacts(environmentIds: ReadonlyArray<EnvironmentId>): ScopedArtifactList {

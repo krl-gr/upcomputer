@@ -157,6 +157,7 @@ import {
   type ThreadUnavailableReason,
 } from "./thread-route-hydration";
 import { resumeThread } from "@t3tools/client-runtime/state/resume-thread";
+import { ArtifactPrefetcher } from "../artifacts/ArtifactPrefetcher";
 import { ChatThreadHeader } from "../side-panel/ChatThreadHeader";
 import { BotChatPanelSource } from "../bots/chat/BotChatPanelLayer";
 import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
@@ -1676,6 +1677,7 @@ function ThreadRouteContent(
           content={inspectorContent}
         />
       ) : null}
+      <ArtifactPrefetcher thread={selectedThread} />
       <BotChatPanelSource
         environmentId={selectedThread.environmentId}
         threadId={selectedThread.id}

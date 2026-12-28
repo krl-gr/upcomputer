@@ -27,7 +27,7 @@ import * as EnvironmentOwnedDataCleanup from "./environment-owned-data-cleanup";
 import { createMobileNetworkState } from "./network-state";
 import * as ConnectionStorage from "./storage";
 
-const mobileNetworkState = createMobileNetworkState({
+export const mobileNetworkState = createMobileNetworkState({
   getNetworkState: () => Network.getNetworkStateAsync(),
   addNetworkStateListener: (listener) => Network.addNetworkStateListener(listener),
   addAppStateListener: (listener) => AppState.addEventListener("change", listener),

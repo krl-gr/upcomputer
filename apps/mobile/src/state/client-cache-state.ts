@@ -2,6 +2,7 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as Effect from "effect/Effect";
 import * as Atom from "effect/reactivity/Atom";
 
+import { artifactDiskCache } from "../features/artifacts/artifactDiskCache";
 import * as MobileDatabase from "../persistence/mobile-database";
 import { projectFaviconDatabaseCache } from "../lib/projectFaviconDatabaseCache";
 import * as Runtime from "../lib/runtime";
@@ -77,6 +78,13 @@ export const clearClientCacheAtom = clientCacheRuntime
         ? projectFaviconDatabaseCache.clearAll()
         : projectFaviconDatabaseCache.clearEnvironment(scope.environmentId),
     ).pipe(
+      Effect.andThen(
+        Effect.promise(() =>
+          scope.type === "all"
+            ? artifactDiskCache.clearAll()
+            : artifactDiskCache.clearEnvironment(scope.environmentId),
+        ),
+      ),
       Effect.andThen(MobileDatabase.MobileDatabase),
       Effect.flatMap((database) =>
         scope.type === "all"

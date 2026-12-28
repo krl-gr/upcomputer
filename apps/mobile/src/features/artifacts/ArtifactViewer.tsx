@@ -301,7 +301,8 @@ export function ArtifactViewer(props: {
       ) : (
         <ArtifactPageView
           // A running page keeps its own state, so only another version makes another page.
-          key={page.version.version}
+          // One whose state turned out old starts again too.
+          key={`${page.version.version}:${page.rebuild ?? 0}`}
           title={`${artifact.title} v${page.version.version}`}
           page={page}
           insets={insets}
