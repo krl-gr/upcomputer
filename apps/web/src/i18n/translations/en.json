@@ -13095,6 +13095,8 @@
   "98bd0a5827a6775e": "This task and its schedule are deleted. This cannot be undone.",
   "c041831f76b5cd91": "The selected tasks and their schedules are deleted. This cannot be undone.",
   "05e9d1750f13c22d": "Title cannot be empty",
+  "d4e30cb569b82db4": "Couldn't rename the artifact",
+  "72faf8d1783fd539": "Artifact title",
   "f2e2d67579d4758f": "Restore",
   "80b3bec2c31146dc": "Archive",
   "8c731eb1ae13f894": ["Schedule (", ["progress"], ")"],

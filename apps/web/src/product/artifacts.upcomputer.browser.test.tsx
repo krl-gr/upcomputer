@@ -14,6 +14,10 @@ import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 
+import {
+  artifactKey,
+  artifactTabTitles,
+} from "../../../../packages/tasks-web/src/artifacts/artifactTabs";
 import { ArtifactAutoOpen } from "../../../../packages/tasks-web/src/artifacts/ui/ArtifactAutoOpen";
 import ArtifactsPanel, {
   ArtifactTabPanel,
@@ -137,6 +141,104 @@ describe("the Artifacts list", () => {
     });
   });
 
+  it("renames, archives and brings back an artifact from its right-click menu", async () => {
+    using _storage = {
+      [Symbol.dispose]: () => {
+        localStorage.removeItem("upcomputer:artifacts:view");
+        localStorage.removeItem("upcomputer:artifacts:filters:panel");
+        localStorage.removeItem("upcomputer:artifact-tab-titles:v1");
+      },
+    };
+    using _environment = installFakeEnvironment([]);
+    using server = installFakeArtifactServer();
+    using beside = chat("menu-chat");
+    const id = server.create({ id: "drafts", title: "X post drafts", content: "<p>1</p>" });
+    await using screen = await render(
+      <div className="flex">
+        <div className="flex" style={{ width: 520, height: 600 }}>
+          <ArtifactsPanel {...panelProps(beside.threadId)} />
+        </div>
+        <Viewer threadId={beside.threadId} id={id} />
+      </div>,
+    );
+    const list = screen.container.querySelector<HTMLElement>(".flex > .flex")!;
+    const item = () => list.querySelector<HTMLElement>("[data-artifact-tile], [data-artifact-row]");
+    const openMenu = () => userEvent.click(item()!, { button: "right" });
+    const choose = async (name: string) => {
+      await openMenu();
+      await userEvent.click(page.getByRole("menuitem", { name, exact: true }));
+    };
+    const field = screen.getByRole("textbox", { name: "Artifact title" });
+    /** Selects text in the field and lets go of the mouse above it, still on the card or row. */
+    const selectPastField = () =>
+      userEvent.dragAndDrop(field, item()!, {
+        sourcePosition: { x: 60, y: 10 },
+        targetPosition: { x: 100, y: 3 },
+        steps: 4,
+      });
+    await expect.element(screen.getByTitle("X post drafts v1")).toBeVisible();
+    await expect.poll(item).not.toBeNull();
+    const before = server.artifact(id);
+    artifactTabTitles.remember(artifactKey({ environmentId, id }), "X post drafts");
+
+    await openMenu();
+    await expect
+      .poll(() =>
+        page
+          .getByRole("menuitem")
+          .elements()
+          .map((entry) => entry.textContent),
+      )
+      .toEqual(["Rename", "Archive"]);
+    await userEvent.click(page.getByRole("menuitem", { name: "Rename" }));
+    await expect.element(field).toHaveFocus();
+    await userEvent.keyboard("Post ideas");
+    await selectPastField();
+    expect(beside.panel().tabs).toEqual([]);
+    await expect.element(field).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(screen.getByTitle("Post ideas v1")).toBeVisible();
+    await expect.element(field).not.toBeInTheDocument();
+    expect(item()?.textContent).toContain("Post ideas");
+    expect(artifactTabTitles.read(artifactKey({ environmentId, id }))).toBe("Post ideas");
+    expect(server.artifact(id)).toEqual({
+      ...before,
+      title: "Post ideas",
+      updatedAt: expect.any(String),
+    });
+    expect(server.versions(id)).toHaveLength(1);
+
+    await choose("Rename");
+    await expect.element(field).toHaveFocus();
+    await userEvent.keyboard("Never mind{Escape}");
+    await expect.element(field).not.toBeInTheDocument();
+    await choose("Rename");
+    await expect.element(field).toHaveFocus();
+    await userEvent.keyboard("  {Enter}");
+    await expect.element(field).not.toBeInTheDocument();
+    expect(server.artifact(id)?.title).toBe("Post ideas");
+    // Neither the menu nor the field opened the artifact.
+    expect(beside.panel().tabs).toEqual([]);
+
+    await choose("Archive");
+    await expect.poll(item).toBeNull();
+    expect(server.artifact(id)?.archivedAt).not.toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "View and filters" }));
+    await userEvent.click(page.getByRole("switch", { name: "Show archived" }));
+    await userEvent.click(page.getByRole("button", { name: "List", exact: true }));
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => item()?.matches("[data-artifact-row]")).toBe(true);
+    await choose("Unarchive");
+    await expect.poll(() => server.artifact(id)?.archivedAt).toBeNull();
+    await expect.poll(() => item()?.querySelector("[data-artifact-archived]")).toBeNull();
+
+    await choose("Rename");
+    await expect.element(field).toHaveFocus();
+    await selectPastField();
+    expect(beside.panel().tabs).toEqual([]);
+    await expect.element(field).toHaveFocus();
+  });
+
   it("shows only what this chat made, also past the list's limit", async () => {
     using _storage = {
       [Symbol.dispose]: () => localStorage.removeItem("upcomputer:artifacts:filters:panel"),
@@ -215,7 +317,7 @@ describe("the Artifacts page", () => {
       );
     const controls = () =>
       [...screen.container.querySelectorAll("button, input, [role=combobox]")]
-        .filter((control) => control.checkVisibility() && !control.matches("[data-artifact-tile]"))
+        .filter((control) => control.checkVisibility() && !control.closest("[data-artifact-tile]"))
         .map((control) => control.getAttribute("aria-label"));
     await expect.poll(titles).toEqual(["notes", "metrics"]);
     expect(controls()).toEqual(["Search artifacts", "View and filters"]);

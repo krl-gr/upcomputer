@@ -39,6 +39,7 @@ export interface TasksWebRpcClient {
     readonly get: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.get>;
     readonly getVersion: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.getVersion>;
     readonly listVersions: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.listVersions>;
+    readonly update: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.update>;
     readonly restoreVersion: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.restoreVersion>;
     readonly updateState: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.updateState>;
     readonly setArchived: RpcUnaryMethod<typeof ARTIFACTS_RPC_METHODS.setArchived>;
@@ -225,6 +226,8 @@ export function createTasksWebRpcClient(
           ARTIFACTS_RPC_METHODS.listVersions,
           input,
         ),
+      update: (input) =>
+        request("artifacts.update", "canMutateTasks", ARTIFACTS_RPC_METHODS.update, input),
       restoreVersion: (input) =>
         request(
           "artifacts.restoreVersion",

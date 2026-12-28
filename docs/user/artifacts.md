@@ -34,5 +34,6 @@ A copied link opens the latest version. To point at one version, open it first, 
   to update the artifact when you need fresh data. A link to another site asks you before it opens.
 - To comment on a part of a page, open it beside a chat and choose **Annotate** in the `•••` menu.
   Your notes go to that chat.
-- Artifacts you no longer need can be archived in the `•••` menu. To see them again, turn on
-  **Show archived** in the list's `•••` menu.
+- To rename an artifact, right-click it in the list and choose **Rename**. Its links keep working.
+- Artifacts you no longer need can be archived in the same menu, or in the `•••` menu of an open one.
+  To see them again, turn on **Show archived** in the list's `•••` menu.

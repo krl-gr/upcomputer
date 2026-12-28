@@ -14,6 +14,7 @@ import { type ScopedArtifact, showVersion, useArtifact } from "../artifactData.t
 import { projectOf, useArtifactBrowser } from "../artifactLists.ts";
 import { artifactKey, type ArtifactRef, parseArtifactKey } from "../artifactTabs.ts";
 import { ArtifactAuthor } from "./ArtifactAuthor.tsx";
+import { ArtifactContextMenu } from "./ArtifactContextMenu.tsx";
 import { ArtifactListControls } from "./ArtifactFilterControls.tsx";
 import { ArtifactGallery } from "./ArtifactGallery.tsx";
 import { ArchivedMark, ArtifactRow, ArtifactVersionBadge } from "./ArtifactRow.tsx";
@@ -89,43 +90,49 @@ function ArtifactsTable(props: { readonly onOpen: (artifact: ScopedArtifact) => 
     const project = projectOf(browser.projects, artifact);
     const { author, createdAt } = artifact.lastChange;
     return (
-      <tr
-        key={artifactKey(artifact)}
-        className="cursor-pointer border-b border-border transition-colors hover:bg-muted/20"
-        onClick={() => props.onOpen(artifact)}
-        {...composerArtifactDragProps(artifact)}
-        data-artifact-row={artifact.id}
-      >
-        {projectKey === null ? (
-          <ProjectIconCell project={project?.favicon ?? null} name={project?.name ?? null} />
-        ) : null}
-        <td className="py-4 pr-4">
-          <button
-            type="button"
-            className="block max-w-full truncate text-left font-medium text-foreground hover:underline"
+      <ArtifactContextMenu key={artifactKey(artifact)} artifact={artifact}>
+        {(renameField) => (
+          <tr
+            className="cursor-pointer border-b border-border transition-colors hover:bg-muted/20"
+            {...(renameField
+              ? {}
+              : { onClick: () => props.onOpen(artifact), ...composerArtifactDragProps(artifact) })}
+            data-artifact-row={artifact.id}
           >
-            {artifact.title}
-          </button>
-        </td>
-        <td className="px-4 py-3">
-          <TaskTagChips tags={artifact.tags} triggerTags={NO_TAGS} />
-        </td>
-        <td className="px-4 py-3 text-muted-foreground">
-          <span className="flex min-w-0 items-center gap-1.5">
-            <ArtifactAuthor
-              author={author}
-              environmentId={artifact.environmentId}
-              size={16}
-              className="text-foreground"
-            />
-            <span className="shrink-0">{formatRelativeTimeLabel(createdAt, m)}</span>
-            <ArchivedMark artifact={artifact} />
-          </span>
-        </td>
-        <td className="py-3 pl-4 text-right">
-          <ArtifactVersionBadge artifact={artifact} />
-        </td>
-      </tr>
+            {projectKey === null ? (
+              <ProjectIconCell project={project?.favicon ?? null} name={project?.name ?? null} />
+            ) : null}
+            <td className="py-4 pr-4">
+              {renameField ?? (
+                <button
+                  type="button"
+                  className="block max-w-full truncate text-left font-medium text-foreground hover:underline"
+                >
+                  {artifact.title}
+                </button>
+              )}
+            </td>
+            <td className="px-4 py-3">
+              <TaskTagChips tags={artifact.tags} triggerTags={NO_TAGS} />
+            </td>
+            <td className="px-4 py-3 text-muted-foreground">
+              <span className="flex min-w-0 items-center gap-1.5">
+                <ArtifactAuthor
+                  author={author}
+                  environmentId={artifact.environmentId}
+                  size={16}
+                  className="text-foreground"
+                />
+                <span className="shrink-0">{formatRelativeTimeLabel(createdAt, m)}</span>
+                <ArchivedMark artifact={artifact} />
+              </span>
+            </td>
+            <td className="py-3 pl-4 text-right">
+              <ArtifactVersionBadge artifact={artifact} />
+            </td>
+          </tr>
+        )}
+      </ArtifactContextMenu>
     );
   };
   // On a narrow window the same two buttons float within the thumb's reach.

@@ -3,6 +3,7 @@ import {
   type Artifact,
   type ArtifactAsset,
   type ArtifactChange,
+  ArtifactConflict,
   type ArtifactFile,
   type ArtifactId,
   type ArtifactStateInput,
@@ -152,6 +153,7 @@ const pageLength = ({ version, assets }: ArtifactPage) =>
 const nothing = () => undefined;
 
 const isTaskError = Schema.is(TaskError);
+const isConflict = Schema.is(ArtifactConflict);
 const artifactKey = (key: ArtifactKey) => `${key.environmentId}\n${key.id}`;
 const versionKey = (key: ArtifactVersionKey) => `${artifactKey(key)}\n${key.version}`;
 const dataUrl = (file: ArtifactFile) => `data:${file.mediaType};base64,${file.base64}`;
@@ -548,6 +550,16 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
     restore: async (key: ArtifactVersionKey, baseVersion: number) => {
       const { environmentId, id, version } = key;
       apply(environmentId, await rpc(environmentId).restoreVersion({ id, version, baseVersion }));
+    },
+    rename: async ({ environmentId, id, version }: ArtifactVersionKey, title: string) => {
+      const save = (baseVersion: number) => rpc(environmentId).update({ id, baseVersion, title });
+      // A title does not depend on the page, so a version saved meanwhile is no reason to refuse.
+      const artifact = await save(version).catch((cause: unknown) => {
+        if (isConflict(cause)) return save(cause.currentVersion);
+        throw cause;
+      });
+      options.onLoad?.(environmentId, [artifact]);
+      apply(environmentId, artifact);
     },
     setArchived: async (environmentId: EnvironmentId, id: ArtifactId, archived: boolean) =>
       apply(environmentId, await rpc(environmentId).setArchived({ id, archived })),
