@@ -1,0 +1,12 @@
+---
+/** A bot drawn large, looking where it is told to. */
+import { botColors, botShapes } from "../../../data/botCatalog";
+import { faceId } from "../../bots/kit/bots";
+interface Props { shape: string; color: string; look?: [number, number] }
+const { shape, color, look = [0, 0] } = Astro.props;
+const { path } = botShapes.find((item) => item.id === shape)!;
+const { fill } = botColors.find((item) => item.id === color)!;
+const id = faceId();
+---
+<svg class="big-bot" viewBox="8 24 112 100" aria-hidden="true"><linearGradient id={id} x1=".3" y1="0" x2=".5" y2="1"><stop stop-color={`color-mix(in srgb, ${fill} 86%, #fff)`} /><stop offset=".7" stop-color={fill} /></linearGradient><path d={path} fill={`url(#${id})`} /><g fill="#fff" transform={`translate(${look.join(" ")})`}><rect x="49" y="61" width="10" height="24" rx="5" /><rect x="70" y="61" width="10" height="24" rx="5" /></g></svg>
+<style>.big-bot { display: block; width: 100%; height: auto; overflow: visible; }</style>

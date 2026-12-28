@@ -1,0 +1,40 @@
+---
+/** Version C: one row. Four bots of the same size on the same line, and each one says what it does. */
+import Brain from "../../bots/kit/Brain.astro";
+import WorkerIcon from "../../bots/kit/WorkerIcon.astro";
+import BigBot from "./BigBot.astro";
+import "./five.css";
+---
+<section class="home-container v5 faces">
+  <article class="card" style="--bot:#19b4ba">
+    <div class="copy"><h2>Tell it once</h2><p>A bot keeps what you said in a list of facts next to the chat.</p></div>
+    <div class="note icon"><small><Brain />Saved</small><p>Newsletters can wait until Friday.</p></div>
+    <div class="bot"><BigBot shape="dome" color="teal" look={[-5, -4]} /></div>
+  </article>
+  <article class="card" style="--bot:#9b84bb">
+    <div class="copy"><h2>Ask it from any other chat</h2><p>Type @ and pick the bot. It reads that chat and answers there.</p></div>
+    <div class="note"><small>@Product Designer</small><p>Make the matched letters bold.</p></div>
+    <div class="bot"><BigBot shape="blob" color="purple" look={[-5, -4]} /></div>
+  </article>
+  <article class="card" style="--bot:#1687fb">
+    <div class="copy"><h2>Give it a time</h2><p>At that time it gets to work, as long as Up.computer is running.</p></div>
+    <div class="note"><small>Sunday, 19:00</small><p>How did the 10 km go?<br />And your knee?</p></div>
+    <div class="bot"><BigBot shape="circle" color="blue" look={[-5, -4]} /></div>
+  </article>
+  <article class="card" style="--bot:#ff8518">
+    <div class="copy"><h2>Give the big jobs away</h2><p>The bot hands them to a worker, and you keep talking.</p></div>
+    <div class="note icon"><small><WorkerIcon />Compare these three offers</small><p>Analyst is on it. What’s next?</p></div>
+    <div class="bot"><BigBot shape="cloud" color="orange" look={[-5, -4]} /></div>
+  </article>
+</section>
+<style>
+  .faces { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .card { --pad: 22px; height: 484px; background: color-mix(in srgb, var(--bot) 13%, #fff); }
+  h2 { font-size: 21px; white-space: nowrap; }
+  .copy p { color: color-mix(in srgb, var(--fg-muted) 88%, #000); }
+  .note { position: absolute; left: 22px; right: 22px; top: 152px; height: 104px; padding: 14px 17px; border-radius: 18px; background: #fff; }
+  .note::after { content: ""; position: absolute; top: 100%; left: 34px; width: 22px; height: 13px; background: #fff; clip-path: path("M0 0H22C15 1 11 6 8 13C7 6 5 1 0 0Z"); }
+  .note small { display: flex; align-items: center; gap: 6px; height: 20px; color: var(--fg-muted); font-size: 14px; } .note :global(svg) { width: 16px; height: 16px; }
+  .note p { margin-top: 6px; font-size: 18px; font-weight: 500; line-height: 1.28; letter-spacing: -0.015em; text-wrap: balance; }
+  .bot { position: absolute; left: 50%; bottom: -62px; width: 296px; margin-left: -148px; }
+</style>

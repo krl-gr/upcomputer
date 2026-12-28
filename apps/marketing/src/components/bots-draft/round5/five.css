@@ -1,0 +1,9 @@
+/* Round 5: what the three versions of the four cards share. The surface, corners, gaps and type are the home page's. Desktop, light. */
+.v5 { display: grid; gap: 16px; }
+.v5 .card { --pad: 32px; position: relative; isolation: isolate; display: flex; flex-direction: column; padding: var(--pad); border-radius: 20px; background: var(--bg-soft); overflow: hidden; }
+.v5 h2 { font-size: 24px; font-weight: 500; line-height: 1.2; letter-spacing: -0.025em; }
+.v5 .copy p { margin-top: 10px; max-width: 46ch; color: var(--fg-muted); text-wrap: pretty; }
+.v5 strong { font-weight: 600; }
+.v5 .app { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; letter-spacing: 0; }
+.v5 .lift { background: #fff; box-shadow: 0 0 0 1px var(--line), 0 10px 24px -14px rgba(0, 0, 0, 0.18); }
+.v5 .icon svg { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
