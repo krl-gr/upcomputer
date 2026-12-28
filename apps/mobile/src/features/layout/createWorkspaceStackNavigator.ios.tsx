@@ -474,7 +474,8 @@ function WorkspaceColumns(
         </Stack.Host>
       </Split.Column>
       <InspectorColumnScreens
-        content={inspector.content}
+        // Up.computer: a tab that never showed this route's inspector must not mount a second copy.
+        content={ownedRouteKey === inspector.routeKey ? inspector.content : undefined}
         onClose={hideInspector}
         overlay={
           showInspector ? (
