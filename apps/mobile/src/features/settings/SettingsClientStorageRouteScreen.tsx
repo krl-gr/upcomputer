@@ -143,12 +143,13 @@ export function SettingsClientStorageRouteScreen() {
             <SettingsActionRow
               icon="trash"
               label={
-                summary
+                summary && summary.recordCount > 0
                   ? gt`Clear ${{ size: formatBytes(summary.payloadBytes) }}`
                   : gt`Clear caches`
               }
               tone="danger"
-              disabled={isClearing || !summary || summary.recordCount === 0}
+              // Artifacts are cached outside the database, so no records does not mean nothing to clear.
+              disabled={isClearing || !summary}
               loading={isClearing}
               onPress={confirmClearAll}
             />

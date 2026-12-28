@@ -1,4 +1,5 @@
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { safeErrorLogAttributes } from "@t3tools/client-runtime/errors";
 import * as Effect from "effect/Effect";
 import * as Atom from "effect/reactivity/Atom";
 
@@ -79,10 +80,17 @@ export const clearClientCacheAtom = clientCacheRuntime
         : projectFaviconDatabaseCache.clearEnvironment(scope.environmentId),
     ).pipe(
       Effect.andThen(
-        Effect.promise(() =>
-          scope.type === "all"
-            ? artifactDiskCache.clearAll()
-            : artifactDiskCache.clearEnvironment(scope.environmentId),
+        Effect.tryPromise({
+          try: () =>
+            scope.type === "all"
+              ? artifactDiskCache.clearAll()
+              : artifactDiskCache.clearEnvironment(scope.environmentId),
+          catch: safeErrorLogAttributes,
+        }).pipe(
+          // A full disk may refuse this one; the database is cleared all the same.
+          Effect.catch((attributes) =>
+            Effect.logWarning("Could not clear the artifact cache.", attributes),
+          ),
         ),
       ),
       Effect.andThen(MobileDatabase.MobileDatabase),
