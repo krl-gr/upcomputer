@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   MORE_TAB,
   moreStackCards,
-  nativeSlotSymbol,
+  nativeSlotIcon,
   settingsSlotTab,
   tabOfNativeSlot,
 } from "./moreTab";
@@ -52,10 +52,13 @@ describe("the iPhone's fifth tab slot", () => {
     expect(opened("fourth")).toBe("notifications");
   });
 
-  it("draws More as the ellipsis, and a dot on the bell only while notifications wait", () => {
-    expect(nativeSlotSymbol("settings", ["notifications"])).toBe("ellipsis");
-    expect(nativeSlotSymbol("notifications", ["notifications"])).toBe("bell.badge");
-    expect(nativeSlotSymbol("notifications", [])).toBeNull();
-    expect(nativeSlotSymbol("threads", ["notifications"])).toBeNull();
+  it("draws the bar's own icons, and a dot on the bell only while notifications wait", () => {
+    const icons = (badged: readonly string[]) =>
+      [...resolveWorkspaceTabOrder(undefined).slice(0, 4), "settings" as const].map((tab) =>
+        nativeSlotIcon(tab, badged),
+      );
+    expect(icons([])).toEqual(["chats", "tasks", "limits", "notifications", "more"]);
+    expect(icons(["notifications"])[3]).toBe("notifications-badged");
+    expect(nativeSlotIcon("pullRequests", ["notifications"])).toBeNull();
   });
 });

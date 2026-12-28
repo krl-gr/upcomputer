@@ -44,13 +44,13 @@ export function settingsSlotTab(
  * The bar's icons: iconmcp template images in the native module's T3NativeControlIcons bundle
  * (`modules/t3-native-controls/ios/Resources/Icons`). The settings slot is More.
  */
-export const BOTTOM_BAR_ICONS: Readonly<Record<string, string>> = {
+export const BOTTOM_BAR_ICONS = {
   threads: "chats",
   tasks: "tasks",
   usage: "limits",
   notifications: "notifications",
   settings: "more",
-};
+} as const satisfies Partial<Record<NavigationTab | "settings", string>>;
 
 /** What a tap on the system tab bar opens: its settings slot is More, which lists Settings. */
 export function tabOfNativeSlot<Tab extends string>(tab: Tab | "settings") {
@@ -58,12 +58,12 @@ export function tabOfNativeSlot<Tab extends string>(tab: Tab | "settings") {
 }
 
 /**
- * The system tab bar's SF Symbols for the slots it draws differently from upstream: More, and
- * Notifications, which gets a dot cut into the bell while something is waiting there.
+ * The system tab bar's icon for a slot: the bar's own, with a dot cut into the bell while
+ * something is waiting there. Null for the tabs it draws as upstream does.
  */
-export function nativeSlotSymbol(tab: NavigationTab | "settings", badgedTabs: readonly string[]) {
-  if (tab === "settings") return "ellipsis";
-  return badgedTabs.includes(tab) ? "bell.badge" : null;
+export function nativeSlotIcon(tab: NavigationTab | "settings", badgedTabs: readonly string[]) {
+  if (tab === "notifications" && badgedTabs.includes(tab)) return "notifications-badged";
+  return tab in BOTTOM_BAR_ICONS ? BOTTOM_BAR_ICONS[tab as keyof typeof BOTTOM_BAR_ICONS] : null;
 }
 
 /** Notifications, More and Workers are one column, which stops growing here on a wide window. */
