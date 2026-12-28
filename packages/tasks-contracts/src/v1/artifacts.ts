@@ -26,10 +26,13 @@ export const ARTIFACT_MAX_STATE_LENGTH = MIB / 4;
 export const ARTIFACT_MAX_ASSET_BYTES = 5 * MIB;
 export const ARTIFACT_MAX_ASSETS_BYTES = 15 * MIB;
 export const ARTIFACT_MAX_ASSETS = 40;
+export const ARTIFACT_MAX_TITLE_LENGTH = 200;
 export const ARTIFACT_MAX_TAGS = 20;
 export const ARTIFACT_LIST_LIMIT = 500;
 
-export const ArtifactTitle = TrimmedNonEmptyString.check(Schema.isMaxLength(200));
+export const ArtifactTitle = TrimmedNonEmptyString.check(
+  Schema.isMaxLength(ARTIFACT_MAX_TITLE_LENGTH),
+);
 export const ArtifactTags = Schema.Array(TaskTag).check(Schema.isMaxLength(ARTIFACT_MAX_TAGS));
 export const ArtifactContent = Schema.String.check(
   Schema.isMinLength(1),

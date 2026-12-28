@@ -3,7 +3,9 @@ import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   type Artifact,
   type ArtifactChange,
+  ArtifactConflict,
   ArtifactId,
+  type ArtifactUpdateInput,
   type ArtifactVersion,
   TaskError,
 } from "@t3tools/tasks-contracts/v1";
@@ -62,6 +64,17 @@ function harness(
       version: input.version,
     })),
     listVersions: vi.fn(async () => []),
+    update: vi.fn(async (input: Pick<ArtifactUpdateInput, "baseVersion" | "title">) => {
+      if (input.baseVersion !== 2)
+        throw new ArtifactConflict({
+          artifactId: id,
+          baseVersion: input.baseVersion,
+          currentVersion: 2,
+          content: "",
+          data: null,
+        });
+      return { ...artifact(2), title: input.title ?? "Metrics" };
+    }),
     restoreVersion: vi.fn(async () => artifact(4)),
     updateState: vi.fn(updateState),
     setArchived: vi.fn(async () => artifact(1)),
@@ -159,6 +172,21 @@ describe("artifact store", () => {
     await vi.waitFor(() => expect(store.readList(environmentId).loaded).toBe(true));
     await store.restore(key, 3);
     expect(store.readList(environmentId).artifacts[0]?.currentVersion).toBe(4);
+  });
+
+  it("renames an artifact that got a new version meanwhile, and sends nothing but the title", async () => {
+    const { rpc, store } = harness();
+    store.retryList(environmentId);
+    await vi.waitFor(() => expect(store.readList(environmentId).loaded).toBe(true));
+    await store.rename({ environmentId, id, version: 1 }, "Numbers");
+    expect(rpc.update.mock.calls.map(([input]) => input)).toEqual([
+      { id, baseVersion: 1, title: "Numbers" },
+      { id, baseVersion: 2, title: "Numbers" },
+    ]);
+    expect(store.readList(environmentId).artifacts[0]).toMatchObject({
+      title: "Numbers",
+      currentVersion: 2,
+    });
   });
 
   it("sends state patches one at a time, merged, and reads a version only after them", async () => {
