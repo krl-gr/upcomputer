@@ -1,4 +1,9 @@
-import { msg } from "gt-react";
+import type {
+  BotAccessory,
+  BotAccessoryGroupId,
+  BotAppearance as SavedBotAppearance,
+} from "@t3tools/tasks-contracts/v1";
+import { msg, type Msg } from "gt-react";
 
 /**
  * `centerY` is the vertical middle of the body. Small avatars frame on it, so
@@ -108,32 +113,49 @@ export const botColors = [
   { id: "navy", label: msg("Navy"), fill: "#334976", shade: "#24355c" },
 ] as const;
 
-const botAccessories = [
-  { id: "none", label: msg({ context: "no bot accessory" })`None` },
-  { id: "bowtie", label: msg("Bow tie") },
-  { id: "gentleman", label: msg("Gentleman") },
-  { id: "detective", label: msg("Detective") },
-  { id: "chef", label: msg("Chef") },
-  { id: "builder", label: msg("Builder") },
-  { id: "artist", label: msg("Artist") },
-  { id: "graduate", label: msg("Graduate") },
-  { id: "cowboy", label: msg("Cowboy") },
-  { id: "wizard", label: msg("Wizard") },
-  { id: "professor", label: msg("Professor") },
-  { id: "headphones", label: msg("Headphones") },
-  { id: "crown", label: msg("Crown") },
-  { id: "pirate", label: msg("Pirate") },
-  { id: "firefighter", label: msg("Firefighter") },
-  { id: "police", label: msg("Police") },
-  { id: "nurse", label: msg("Nurse") },
-  { id: "scientist", label: msg("Scientist") },
-  { id: "pilot", label: msg("Pilot") },
-  { id: "santa", label: msg("Santa") },
-  { id: "winter", label: msg("Winter") },
-  { id: "summer", label: msg("Summer") },
-  { id: "photographer", label: msg("Photographer") },
-  { id: "bunny", label: msg("Bunny") },
-] as const;
+const accessoryLabels: Record<BotAccessory, string | Msg> = {
+  none: msg({ context: "no bot accessory" })`None`,
+  bowtie: msg("Bow tie"),
+  gentleman: msg("Gentleman"),
+  detective: msg("Detective"),
+  chef: msg("Chef"),
+  builder: msg("Builder"),
+  artist: msg("Artist"),
+  graduate: msg("Graduate"),
+  cowboy: msg("Cowboy"),
+  wizard: msg("Wizard"),
+  professor: msg("Professor"),
+  headphones: msg("Headphones"),
+  crown: msg("Crown"),
+  pirate: msg("Pirate"),
+  firefighter: msg("Firefighter"),
+  police: msg("Police"),
+  nurse: msg("Nurse"),
+  scientist: msg("Scientist"),
+  pilot: msg("Pilot"),
+  santa: msg("Santa"),
+  winter: msg("Hat and scarf"),
+  summer: msg("Summer"),
+  photographer: msg("Photographer"),
+  bunny: msg("Bunny"),
+  "beanie-red": msg("Red beanie"),
+  "beanie-mustard": msg("Mustard beanie"),
+  "beanie-green": msg("Green beanie"),
+  "beanie-plum": msg("Plum beanie"),
+  "beanie-blue": msg("Blue beanie"),
+  elf: msg("Elf"),
+  snowman: msg("Snowman"),
+  reindeer: msg("Reindeer"),
+  trapper: msg({ context: "bot accessory: a trapper hat" })`Trapper`,
+  skier: msg("Skier"),
+  fir: msg("Fir tree"),
+  cocoa: msg("Cocoa"),
+};
+
+const accessoryGroupLabels: Record<BotAccessoryGroupId, string | Msg> = {
+  classic: msg("Classic"),
+  winter: msg("Winter"),
+};
 
 export const botStates = [
   { id: "idle", label: msg("Idle") },
@@ -145,15 +167,17 @@ export const botStates = [
   { id: "limited", label: msg("Provider limit") },
 ] as const;
 
-export type BotShape = (typeof botShapes)[number]["id"];
-export type BotColor = (typeof botColors)[number]["id"];
-export type BotAccessory = (typeof botAccessories)[number]["id"];
+export type { BotAccessory };
 export type BotCharacterState = (typeof botStates)[number]["id"];
-export type BotAppearance = { shape: BotShape; color: BotColor; accessory: BotAccessory };
+export type BotAppearance = Pick<
+  SavedBotAppearance,
+  "shape" | "color" | "accessory" | "accessoryId"
+>;
 
 /** Labels are `msg()` text; whatever shows them translates them with `useMessages()`. */
 export const botAppearanceCatalog = {
   shapes: botShapes,
   colors: botColors,
-  accessories: botAccessories,
+  accessoryLabels,
+  accessoryGroupLabels,
 };

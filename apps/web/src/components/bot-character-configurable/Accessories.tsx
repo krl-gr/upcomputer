@@ -1,5 +1,6 @@
 /* oxlint-disable shadcn/no-unknown-classes, shadcn/no-raw-colors -- SVG artwork uses colocated CSS and fixed illustration colors independent of UI tokens. */
 import type { BotAccessory } from "./catalog";
+import { WinterFaceAccessories, WinterHeadwear } from "./WinterAccessories";
 
 const ink = "#263447";
 const gold = "#ffc844";
@@ -212,6 +213,7 @@ export function Headwear({
           <path d="M40 3Q64-9 88 3" fill="none" stroke={paper} strokeWidth="6" />
         </g>
       )}
+      <WinterHeadwear accessory={accessory} />
     </g>
   );
 }
@@ -308,6 +310,7 @@ export function FaceAccessories({ accessory }: { accessory: BotAccessory }) {
           <path d="M47 99H53" stroke={red} strokeWidth="3" />
         </g>
       )}
+      <WinterFaceAccessories accessory={accessory} />
     </g>
   );
 }

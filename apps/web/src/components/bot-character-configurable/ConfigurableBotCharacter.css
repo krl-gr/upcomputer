@@ -123,7 +123,8 @@
     [data-accessory="graduate"],
     [data-accessory="professor"],
     [data-accessory="pirate"],
-    [data-accessory="photographer"]
+    [data-accessory="photographer"],
+    [data-accessory="snowman"]
   )
   :is(.cbc-headwear, .cbc-eyewear, .cbc-accessory-front) {
   filter: drop-shadow(0 0 0.8px #ffffffa6) drop-shadow(0 0 0.8px #ffffffa6);

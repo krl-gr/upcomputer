@@ -1,4 +1,5 @@
 /* oxlint-disable shadcn/no-unknown-classes, shadcn/no-raw-colors -- SVG artwork uses colocated CSS and fixed illustration colors independent of UI tokens. */
+import { botAccessory } from "@t3tools/tasks-contracts/v1";
 import { useMessages } from "gt-react";
 import { useId, useLayoutEffect, useRef } from "react";
 import { EyeAccessories, FaceAccessories, Headwear } from "./Accessories";
@@ -45,6 +46,7 @@ export function ConfigurableBotCharacter({
   const shape = botShapes.find((entry) => entry.id === appearance.shape) ?? botShapes[4];
   const color = botColors.find((entry) => entry.id === appearance.color) ?? botColors[4];
   const stateLabel = m(botStates.find((entry) => entry.id === state)?.label ?? botStates[0].label);
+  const accessory = botAccessory(appearance);
   const pixels = Number.isFinite(size) ? Math.max(24, size) : 64;
   const compact = botStatusDetail(pixels) === "compact";
   // The cage is the whole limited picture, so a small avatar frames the cage, not the body.
@@ -63,7 +65,7 @@ export function ConfigurableBotCharacter({
       data-detail={botStatusDetail(pixels)}
       data-shape={appearance.shape}
       data-color={appearance.color}
-      data-accessory={appearance.accessory}
+      data-accessory={accessory}
       role={decorative ? undefined : "img"}
       aria-hidden={decorative ? true : undefined}
       aria-labelledby={decorative ? undefined : `${id}-title`}
@@ -108,12 +110,12 @@ export function ConfigurableBotCharacter({
               />
             </g>
             <g className="cbc-eyewear">
-              <EyeAccessories accessory={appearance.accessory} />
+              <EyeAccessories accessory={accessory} />
             </g>
           </g>
-          <Headwear accessory={appearance.accessory} hat={shape.hat} />
+          <Headwear accessory={accessory} hat={shape.hat} />
           <g className="cbc-accessory-front">
-            <FaceAccessories accessory={appearance.accessory} />
+            <FaceAccessories accessory={accessory} />
           </g>
         </g>
         <BotStatusProps hand={color} />
@@ -124,7 +126,12 @@ export function ConfigurableBotCharacter({
 
 // Picker icons have no head between a hat and what is worn below it, so these
 // hats come down onto it and the icon stays one compact, legible outfit.
-const iconHatY: Partial<Record<BotAccessory, number>> = { gentleman: 78, winter: 80 };
+const iconHatY: Partial<Record<BotAccessory, number>> = {
+  gentleman: 78,
+  winter: 80,
+  snowman: 80,
+  reindeer: 80,
+};
 
 /** One accessory without a body, framed to its own bounds. */
 export function BotAccessoryIcon({ accessory, size }: { accessory: BotAccessory; size: number }) {
