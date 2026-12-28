@@ -27,7 +27,7 @@ vi.mock(import("../state/server"), async () => {
 });
 // Client settings as a queue of updates, like the real store: each runs on the settings saved so far.
 const client = vi.hoisted(() => ({
-  settings: { sidebarRowLayout: {} as object, sidebarRowLayoutSetAt: "" },
+  settings: { newYearTheme: "off", sidebarRowLayout: {} as object, sidebarRowLayoutSetAt: "" },
   queue: Promise.resolve(),
   fail: false,
 }));
@@ -36,6 +36,7 @@ vi.mock(
   () =>
     ({
       getClientSettings: () => client.settings,
+      isClientSettingsHydrated: () => true,
       persistClientSettingsUpdate: (update: (settings: typeof client.settings) => object) => {
         const saved = client.queue.then(() => {
           if (client.fail) throw ((client.fail = false), new Error("disk full"));
@@ -154,6 +155,7 @@ describe("adopting both defaults together", () => {
       // A failed save is retried on the next config push.
       await serverSets(["2026-11-29T10:00:00.000Z", agentLayout]);
       expect(client.settings).toEqual({
+        newYearTheme: "off",
         sidebarRowLayout: agentLayout,
         sidebarRowLayoutSetAt: "2026-11-29T10:00:00.000Z",
       });
@@ -161,6 +163,7 @@ describe("adopting both defaults together", () => {
       // An edit saved while a newer set waits in the queue still wins.
       const queued = serverSets(["2026-11-29T10:01:00.000Z", {}]);
       const edited = {
+        newYearTheme: "off",
         sidebarRowLayout: { middle: ["title:wrap"] },
         sidebarRowLayoutSetAt: "2026-11-29T10:02:00.000Z",
       };

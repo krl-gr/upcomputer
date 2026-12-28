@@ -627,10 +627,12 @@ export function ThemeLibrary({
     const removedIds = new Set(themeIdsToRemove);
     if (removedIds.size === 0) return;
     const removesBase = removedIds.has(getThemeDefinition(theme)?.id ?? "");
-    // Read raw halves before persistTheme clears them; themeHalves omits published themes not yet streamed
+    // Read raw halves before setTheme clears them; themeHalves omits published themes not yet streamed
     // in.
     const storedHalves = readThemeHalvesRaw();
-    if (removesBase && !persistTheme(appearanceMode === "system" ? "system" : appearanceMode)) {
+    // Not persistTheme: removing a theme picks no other one, so a New Year theme stays on.
+    if (removesBase && !setTheme(appearanceMode === "system" ? "system" : appearanceMode)) {
+      notifyThemeSaveFailure();
       return;
     }
     for (const appearance of ["light", "dark"] as const) {

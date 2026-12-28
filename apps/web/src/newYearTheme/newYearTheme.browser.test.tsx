@@ -9,7 +9,18 @@ import { cdp, page, userEvent } from "vite-plus/test/browser";
 import "~/components/ChatView";
 import { readBrowserClientSettings } from "~/clientPersistenceStorage";
 import { DraftId, useComposerDraftStore } from "~/composerDraftStore";
-import { readThemePreference } from "~/hooks/useTheme";
+import { startDefaultThemeAdoption } from "~/hooks/useDefaultTheme";
+import {
+  __resetClientSettingsPersistenceForTests,
+  ensureClientSettingsHydrated,
+} from "~/hooks/useSettings";
+import { readThemePreference, setAppearanceMode, setTheme } from "~/hooks/useTheme";
+import {
+  getThemeDefinition,
+  installCustomTheme,
+  parseThemeFile,
+  removeCustomThemes,
+} from "~/themePalette";
 import {
   ENVIRONMENT_ID,
   type FakeDriver,
@@ -41,11 +52,23 @@ const cardSwitch = () => card().getByRole("switch", { name: "New Year theme" });
 const emulate = (features: ReadonlyArray<{ readonly name: string; readonly value: string }>) =>
   cdp().send("Emulation.setEmulatedMedia", { features: [...features] });
 
+/** A saved custom theme with only a dark palette. */
+const installFrost = () =>
+  installCustomTheme(
+    parseThemeFile({
+      version: 1,
+      name: "Frost",
+      appearance: "dark",
+      colors: { canvas: "#101820", accent: "#7aa2f7" },
+    }),
+  );
+
 /** The whole app on a new thread, with the New Year service that `appInit` starts. */
-async function openNewThread() {
+async function openNewThread(settings: Record<string, unknown> = {}) {
   await page.viewport(1280, 860);
   await emulate([{ name: "prefers-color-scheme", value: "light" }]);
-  const environment = installFakeEnvironment([THREAD]);
+  const ownTheme = readThemePreference();
+  const environment = installFakeEnvironment([THREAD], { settings });
   useComposerDraftStore
     .getState()
     .setProjectDraftThreadId(scopeProjectRef(ENVIRONMENT_ID, PROJECT_ID), DRAFT);
@@ -58,6 +81,10 @@ async function openNewThread() {
       stop();
       await app[Symbol.asyncDispose]();
       environment[Symbol.dispose]();
+      // Both keep a copy in memory, past the cleared storage.
+      setTheme(ownTheme);
+      setAppearanceMode("system");
+      removeCustomThemes(["frost"]);
       localStorage.clear();
       await emulate([]);
     },
@@ -157,4 +184,56 @@ it("moves only while it is watched, and never with reduced motion", async () => 
   const canvas = scene()!.querySelector("canvas")!;
   const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
   expect(data.some((value, index) => index % 4 === 3 && value > 0)).toBe(true);
+});
+
+it.each([
+  { set: { defaultTheme: "frost", defaultThemeSetAt: "2026-12-28T10:00:00.000Z" }, kept: "off" },
+  {
+    set: { defaultAppearance: "dark", defaultAppearanceSetAt: "2026-12-28T10:00:00.000Z" },
+    kept: "dusk",
+  },
+])("an agent's $set leaves the New Year theme $kept", async ({ set, kept }) => {
+  await using _app = await openNewThread(set);
+  const ownTheme = readThemePreference();
+  installFrost();
+  await cardSwitch().click();
+  await vi.waitFor(() => expect(readBrowserClientSettings()?.newYearTheme).toBe("dusk"));
+  // As at startup, the server's theme can arrive before the saved settings are read.
+  __resetClientSettingsPersistenceForTests();
+  const stop = startDefaultThemeAdoption();
+  try {
+    await ensureClientSettingsHydrated();
+    await vi.waitFor(() => {
+      expect(readThemePreference()).toBe(kept === "off" ? "frost" : ownTheme);
+      expect(root.classList.contains("dark")).toBe(true);
+      expect(readBrowserClientSettings()?.newYearTheme).toBe(kept);
+      expect(look()).toBe(kept === "off" ? "frost" : "new-year-dusk-dark");
+    });
+  } finally {
+    stop();
+  }
+});
+
+it("stays on when a theme is removed, and turns off when one is saved into another", async () => {
+  await using app = await openNewThread();
+  installFrost();
+  setTheme("frost");
+  await cardSwitch().click();
+  // Frost has no light palette, so the app is dark until it is gone.
+  await vi.waitFor(() => expect(look()).toBe("new-year-dusk-dark"));
+  await app.router.navigate({ to: "/settings/appearance" });
+
+  await page.getByRole("button", { name: "Remove Frost" }).click();
+  await page.getByRole("button", { name: "Remove theme", exact: true }).click();
+  await vi.waitFor(() => expect(getThemeDefinition("frost")).toBeNull());
+  expect(look()).toBe("new-year-dusk-light");
+  expect(readBrowserClientSettings()?.newYearTheme).toBe("dusk");
+
+  installFrost();
+  await page.getByRole("button", { name: "Create theme" }).click();
+  await page.getByRole("textbox", { name: "Theme name" }).fill("Frost");
+  await page.getByRole("button", { name: "Add light palette" }).click();
+  await vi.waitFor(() => expect(look()).toBe("frost"));
+  expect(getThemeDefinition("frost")?.variants?.light).toBeDefined();
+  expect(readBrowserClientSettings()?.newYearTheme).toBe("off");
 });

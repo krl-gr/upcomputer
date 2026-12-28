@@ -3,6 +3,7 @@ import {
   sidebarRowLayoutEditedAt,
 } from "@t3tools/client-runtime/thread-row-layout";
 
+import { leaveNewYearTheme } from "../newYearTheme/newYearTheme";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { localEnvironmentIdAtom } from "../state/primaryEnvironment";
 import { environmentServerConfigsAtom, themeServerSettingsAtom } from "../state/server";
@@ -83,7 +84,8 @@ function adoptDefaultTheme(): void {
   if (generation === null) return;
   if (definition === null) {
     // The stock theme keeps the client's own light, dark, or system mode.
-    if (setTheme(getThemeSnapshot().appearanceMode)) writeAppliedGeneration(storageKey, generation);
+    if (!setTheme(getThemeSnapshot().appearanceMode)) return;
+    if (writeAppliedGeneration(storageKey, generation)) leaveNewYearTheme();
     return;
   }
 
@@ -92,7 +94,7 @@ function adoptDefaultTheme(): void {
   const half = singleAppearanceOf(definition);
   // Only record adoption after both writes succeed, so an appearance failure remains retryable.
   if (half !== null && themeSetsOwnMode(settings) && !setAppearanceMode(half)) return;
-  writeAppliedGeneration(storageKey, generation);
+  if (writeAppliedGeneration(storageKey, generation)) leaveNewYearTheme();
 }
 
 /** Like the theme, the environment's mode applies once per set, then local choices win. */

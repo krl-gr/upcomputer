@@ -48,6 +48,7 @@ export function ThemeEditorHost() {
         );
         return false;
       }
+      leaveNewYearTheme();
       return true;
     }
     if (!created) {

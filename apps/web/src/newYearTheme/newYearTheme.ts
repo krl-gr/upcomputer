@@ -89,9 +89,13 @@ export function setNewYearTheme(newYearTheme: NewYearTheme): void {
   void updateClientSettings({ newYearTheme });
 }
 
-/** Picking a regular theme takes the scene off it, or the pick would change nothing on screen. */
+/**
+ * A newly set regular theme takes the scene off it, or it would change nothing on screen. Until the
+ * saved settings load the choice is unknown, so the update is queued to run after them.
+ */
 export function leaveNewYearTheme(): void {
-  if (getClientSettings().newYearTheme !== "off") setNewYearTheme("off");
+  if (isClientSettingsHydrated() && getClientSettings().newYearTheme === "off") return;
+  setNewYearTheme("off");
 }
 
 /** Puts the saved New Year theme on the document and follows the setting. */
