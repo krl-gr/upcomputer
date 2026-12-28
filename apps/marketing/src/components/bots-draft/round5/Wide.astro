@@ -19,10 +19,12 @@ const days = ["M", "T", "W", "T", "F", "S", "S"];
     <div class="copy"><h2>Ask it from any other chat</h2><p>Type @ and pick the bot. It reads that chat and answers right there.</p></div>
     <div class="lift pill"><span class="sign">@</span><span class="face"><BigBot shape="blob" color="purple" look={[-5, 0]} /></span><span class="name">Product Designer</span></div>
   </article>
+  <slot name="time">
   <article class="card">
     <div class="copy"><h2>Give it a time</h2><p>At that time it gets to work, as long as Up.computer is running.</p></div>
     <div class="clock"><p>19:00</p><ol>{days.map((day, i) => <li class:list={[i === 6 && "on"]}>{day}</li>)}</ol></div>
   </article>
+  </slot>
   <article class="card is-flag">
     <picture class="meadow" aria-hidden="true"><source type="image/avif" srcset="/meadow/meadow-2560.avif" /><img src="/meadow/meadow-2560.webp" alt="" loading="lazy" /></picture>
     <div class="copy"><h2>Give the big jobs away</h2><p>The bot hands them to a worker, and you keep talking. Over time, it learns on its own which worker to call.</p></div>

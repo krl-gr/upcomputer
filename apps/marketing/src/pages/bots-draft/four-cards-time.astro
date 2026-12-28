@@ -1,0 +1,12 @@
+---
+/** Round 6: version B of the four cards with three takes on the card about time. Desktop and light mode. */
+import "../../components/bots/kit/kit.css";
+import "../../components/bots-draft/draft.css";
+import TimeCard from "../../components/bots-draft/round5/TimeCard.astro";
+import Wide from "../../components/bots-draft/round5/Wide.astro";
+import Layout from "../../layouts/Layout.astro";
+const takes = ["schedule", "message", "morning"] as const;
+---
+<Layout title="Bots · Up.computer" description="The card about time, in three versions.">
+  <div style="display:grid;gap:120px;padding:40px 0">{takes.map((take) => <div class={`take-${take}`}><Wide><TimeCard slot="time" take={take} /></Wide></div>)}</div>
+</Layout>
