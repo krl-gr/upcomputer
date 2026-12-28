@@ -1,0 +1,34 @@
+---
+/** D. A crew behind the cards: each bot is dressed for its job and looks over the edge. */
+import { bot, type Look } from "./crowd";
+const crew: { name: string; look: Look; w: number; down: number; cap: number }[] = [
+  { name: "Lead Engineer", look: { shape: "cloud", color: "orange", wears: "builder", gaze: [3, 5] }, w: 262, down: 60, cap: -31 },
+  { name: "Product Designer", look: { shape: "blob", color: "purple", wears: "artist", gaze: [-3, 3] }, w: 252, down: 82, cap: -38 },
+  { name: "Health Assistant", look: { shape: "circle", color: "blue", wears: "nurse", gaze: [0, 6] }, w: 262, down: 78, cap: -24 },
+  { name: "Travel Guide", look: { shape: "star", color: "yellow", wears: "summer", gaze: [0, 0] }, w: 262, down: 48, cap: -31 },
+  { name: "French Tutor", look: { shape: "drop", color: "teal", wears: "professor", gaze: [-4, 2] }, w: 266, down: 80, cap: -72 },
+  { name: "Meal Planner", look: { shape: "squircle", color: "red", wears: "chef", gaze: [-3, 5] }, w: 254, down: 58, cap: -31 },
+];
+---
+<section class="hero behind">
+  <h1>A bot for every job.</h1>
+  <div class="home-container crew">
+    {[0, 2, 4].map((n) => <div class="pair">{crew.slice(n, n + 2).map(({ name, look, w, down, cap }, i) => <figure style={`--w:${w}px;--down:${down}px;--cap:${cap}px;--n:${n + i}`}><figcaption>{name}</figcaption><svg viewBox="0 -8 128 136" aria-hidden="true" set:html={bot(look)} /></figure>)}</div>)}
+  </div>
+</section>
+<style>
+  .behind { position: relative; z-index: 0; display: flex; flex-direction: column; height: 648px; }
+  h1 { margin-top: 76px; text-align: center; font-size: 112px; font-weight: 500; line-height: 1.04; letter-spacing: -0.045em; }
+  .crew { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: end; margin-top: auto; }
+  .pair { display: flex; justify-content: center; align-items: flex-end; height: 0; }
+  figure { width: 194px; flex: none; margin: 0; translate: 0 var(--down); display: flex; flex-direction: column; align-items: center; }
+  figcaption { margin-bottom: calc(6px + var(--cap)); color: var(--fg-muted); font-size: 16px; white-space: nowrap; }
+  svg { width: var(--w); max-width: none; height: auto; flex: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* They come up one after another. */
+    figure svg { animation: rise 0.7s calc(0.3s + var(--n) * 0.12s) cubic-bezier(0.3, 1.4, 0.5, 1) backwards; }
+    figcaption { animation: say 0.4s calc(0.8s + var(--n) * 0.12s) backwards; }
+  }
+  @keyframes rise { from { translate: 0 240px; } }
+  @keyframes say { from { opacity: 0; } }
+</style>
