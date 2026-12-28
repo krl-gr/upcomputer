@@ -1,0 +1,256 @@
+/* What the New Year palettes (`palettes.ts`) cannot hold: the scene behind the app, the surfaces
+ * it shows through, and translucent tones. Every rule needs a New Year palette on the document, so
+ * turning the theme off, or previewing another one in the theme editor, drops all of it. This file
+ * loads with the scene. */
+
+.new-year-scene {
+  position: fixed;
+  /* Under the app, over the page's own color. */
+  z-index: -1;
+  overflow: hidden;
+  contain: strict;
+  pointer-events: none;
+}
+.new-year-scene[hidden],
+html:not([data-theme-id^="new-year-"]) .new-year-scene {
+  display: none;
+}
+
+/* Fades the scene behind an open chat. The sides stay a little clearer than the text column. */
+.new-year-veil {
+  background: var(--background);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  mask-image: linear-gradient(90deg, rgb(0 0 0 / 84%), #000 19%, #000 81%, rgb(0 0 0 / 84%));
+}
+.new-year-noise,
+.new-year-shade {
+  transition: opacity 0.5s ease;
+}
+.new-year-noise {
+  opacity: 0;
+}
+.new-year-scene[data-view="chat"] {
+  & .new-year-veil {
+    opacity: var(--new-year-veil);
+  }
+  & .new-year-noise {
+    opacity: var(--new-year-noise);
+  }
+  & .new-year-shade {
+    opacity: 0;
+  }
+}
+.new-year-shade {
+  background: var(--new-year-shade, none);
+}
+
+.new-year-bot {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 86%;
+}
+.new-year-hop {
+  animation: new-year-hop 0.86s cubic-bezier(0.3, 0.6, 0.4, 1);
+}
+@keyframes new-year-hop {
+  14% {
+    transform: scale(1.1, 0.86);
+  }
+  38% {
+    transform: translateY(-34%) scale(0.95, 1.07);
+  }
+  60% {
+    transform: scale(1.09, 0.88);
+  }
+  76% {
+    transform: translateY(-11%) scale(0.99, 1.02);
+  }
+  90% {
+    transform: scale(1.03, 0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .new-year-scene * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+html[data-theme-id^="new-year-"] {
+  --surface-grain: none;
+  --composer-surface: var(--new-year-composer);
+  --composer-muted: var(--muted-foreground);
+  --composer-bright: var(--foreground);
+  --composer-placeholder: var(--new-year-placeholder);
+  --composer-send: var(--new-year-send);
+  --composer-send-idle: var(--new-year-send);
+  --composer-send-foreground: var(--new-year-on-send);
+  --composer-send-shadow: none;
+  --composer-shadow: var(--new-year-composer-shadow);
+}
+
+/* The page's own color stays on the root; the body would cover the scene. */
+html[data-theme-id^="new-year-"] body {
+  background: transparent !important;
+}
+html[data-theme-id^="new-year-"] [data-new-year-stage] {
+  background: transparent;
+
+  & > .bg-background,
+  & [data-chat-header],
+  & [data-workspace-area="conversation"] {
+    background-color: transparent;
+  }
+}
+
+/* The chat's own fade under the composer is a block with straight sides, which would show on the
+ * scene. Here it is ground mist from edge to edge. */
+html[data-theme-id^="new-year-"] [data-new-year-stage] [data-composer-backdrop-fade] {
+  padding-inline: 0;
+
+  & > * {
+    max-width: none;
+    background-image: linear-gradient(transparent, var(--background) 62%);
+  }
+}
+
+html[data-theme-id^="new-year-"] [data-new-year-stage="hero"] {
+  & h1 {
+    color: var(--new-year-headline);
+    text-shadow: var(--new-year-headline-shadow, none);
+  }
+  & h1 + p,
+  & h1 + p * {
+    color: var(--new-year-subline);
+    text-shadow: var(--new-year-headline-shadow, none);
+  }
+  /* Blurred only here: over messages the card is solid. */
+  & [data-chat-composer-surface] {
+    background-color: var(--new-year-composer-glass);
+    backdrop-filter: blur(24px) saturate(1.2);
+  }
+}
+html[data-theme-id^="new-year-"] [data-chat-composer-surface] {
+  border: 1px solid var(--new-year-composer-border);
+}
+
+html[data-theme-id^="new-year-"] [data-app-sidebar] {
+  border-color: var(--new-year-sidebar-edge);
+
+  & [data-slot="sidebar-inner"] {
+    background-image:
+      linear-gradient(var(--new-year-sidebar-tint) 0 0), var(--new-year-sidebar-image, none);
+    background-position:
+      0 0,
+      var(--new-year-scene-position, 0 0);
+    background-repeat: no-repeat;
+    background-size:
+      auto,
+      var(--new-year-scene-size, cover) auto;
+  }
+}
+
+html[data-theme-id="new-year-dusk-light"] {
+  --new-year-veil: 0.92;
+  --new-year-noise: 1;
+  --new-year-headline: #12244b;
+  --new-year-subline: #24386a;
+  --new-year-composer: #fcfdff;
+  --new-year-composer-glass: rgb(252 253 255 / 84%);
+  --new-year-composer-border: rgb(255 255 255 / 95%);
+  --new-year-composer-shadow:
+    0 20px 46px -14px rgb(52 84 150 / 40%), 0 1px 3px rgb(52 84 150 / 12%);
+  --new-year-placeholder: #56658b;
+  --new-year-send: #dd6242;
+  --new-year-on-send: #ffffff;
+  --new-year-sidebar-tint: rgb(232 241 253 / 70%);
+  --new-year-sidebar-edge: rgb(255 255 255 / 65%);
+}
+html[data-theme-id="new-year-night-train-light"] {
+  --new-year-veil: 0.92;
+  --new-year-noise: 1;
+  --new-year-headline: #142349;
+  --new-year-subline: #263a6b;
+  --new-year-shade: linear-gradient(rgb(232 239 255 / 72%), rgb(232 239 255 / 0%) 110px);
+  --new-year-composer: #fbfcff;
+  --new-year-composer-glass: rgb(250 251 255 / 86%);
+  --new-year-composer-border: rgb(255 255 255 / 90%);
+  --new-year-composer-shadow:
+    0 20px 46px -14px rgb(44 70 140 / 42%), 0 1px 3px rgb(44 70 140 / 12%);
+  --new-year-placeholder: #56658c;
+  --new-year-send: #e8694a;
+  --new-year-on-send: #ffffff;
+  --new-year-sidebar-tint: rgb(226 233 250 / 70%);
+  --new-year-sidebar-edge: rgb(255 255 255 / 60%);
+}
+html[data-theme-id="new-year-dusk-dark"] {
+  --new-year-veil: 0.84;
+  --new-year-noise: 0.2;
+  --new-year-headline: #fdfbff;
+  --new-year-headline-shadow: 0 1px 14px rgb(16 24 66 / 38%);
+  --new-year-subline: #fffdff;
+  --new-year-shade: radial-gradient(
+    760px 250px at 50% calc(50% - 7rem),
+    rgb(40 38 96 / 26%),
+    rgb(40 38 96 / 21%) 30%,
+    rgb(40 38 96 / 11%) 60%,
+    rgb(40 38 96 / 3%) 84%,
+    rgb(40 38 96 / 0%)
+  );
+  --new-year-composer: #3a4476;
+  --new-year-composer-glass: rgb(52 60 114 / 64%);
+  --new-year-composer-border: rgb(214 225 255 / 24%);
+  --new-year-composer-shadow:
+    0 22px 50px -14px rgb(24 24 66 / 50%), inset 0 1px 0 rgb(240 236 255 / 14%);
+  --new-year-placeholder: #d0d0f4;
+  --new-year-send: #ffb592;
+  --new-year-on-send: #451a0c;
+  --new-year-sidebar-tint: rgb(40 50 98 / 74%);
+  --new-year-sidebar-edge: rgb(200 214 255 / 13%);
+}
+html[data-theme-id="new-year-night-train-dark"] {
+  --new-year-veil: 0.82;
+  --new-year-noise: 0.2;
+  --new-year-headline: #f8faff;
+  --new-year-headline-shadow: 0 1px 14px rgb(8 12 42 / 55%);
+  --new-year-subline: #e9eeff;
+  --new-year-composer: #1a2450;
+  --new-year-composer-glass: rgb(20 29 70 / 66%);
+  --new-year-composer-border: rgb(214 225 255 / 24%);
+  --new-year-composer-shadow:
+    0 22px 50px -14px rgb(4 8 30 / 60%), inset 0 1px 0 rgb(220 230 255 / 11%);
+  --new-year-placeholder: #b5c1ea;
+  --new-year-send: #ffae66;
+  --new-year-on-send: #3b1c06;
+  --new-year-sidebar-tint: rgb(13 20 52 / 60%);
+  --new-year-sidebar-edge: rgb(200 214 255 / 13%);
+}
+
+/* The picture is darker than the canvas the muted text is made for. */
+html[data-theme-id^="new-year-"] [data-new-year-stage] [data-chat-header] {
+  --contrast-muted-foreground: var(--new-year-subline);
+}
+/* Rows and hovers tint whatever the picture is under them. */
+html[data-theme-id^="new-year-"] [data-app-sidebar] {
+  --contrast-muted-foreground: var(--contrast-sidebar-muted-foreground);
+  --contrast-secondary-label: var(--contrast-sidebar-muted-foreground);
+  --contrast-icon-muted: var(--contrast-sidebar-muted-foreground);
+  --sidebar-row-hover: rgb(66 112 190 / 13%);
+  --sidebar-row-active: var(--sidebar-row-hover);
+  --sidebar-row-selected: var(--sidebar-row-hover);
+  --sidebar-control-surface: var(--sidebar-row-hover);
+}
+/* Status colors the palette has no role for, light enough for these blues. */
+html:is([data-theme-id="new-year-dusk-dark"], [data-theme-id="new-year-night-train-dark"]) {
+  --success-foreground: #8fe0b4;
+  --info-foreground: #abccff;
+  --guest-foreground: #f5c0ff;
+
+  & [data-app-sidebar] {
+    --sidebar-row-hover: rgb(190 200 255 / 15%);
+  }
+}
+html:is([data-theme-id="new-year-dusk-light"], [data-theme-id="new-year-night-train-light"]) {
+  --success-foreground: #0c6a4a;
+}

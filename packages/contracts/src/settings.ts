@@ -386,6 +386,10 @@ export type ChatWidth = typeof ChatWidth.Type;
 export const HtmlPreviewWidth = Schema.Literals(["chat", "wide", "full"]);
 export type HtmlPreviewWidth = typeof HtmlPreviewWidth.Type;
 
+/** The seasonal look: a winter scene and its colors over the user's own theme. */
+export const NewYearTheme = Schema.Literals(["off", "dusk", "night-train"]);
+export type NewYearTheme = typeof NewYearTheme.Type;
+
 /** How the composer shows reasoning effort: the level's name, or rising bars. */
 export const EffortDisplay = Schema.Literals(["label", "bars"]);
 export type EffortDisplay = typeof EffortDisplay.Type;
@@ -491,6 +495,9 @@ export const ClientSettingsSchema = Schema.Struct({
   htmlPreviewWidth: HtmlPreviewWidth.pipe(
     Schema.withDecodingDefault(Effect.succeed("chat" as const)),
   ),
+  newYearTheme: NewYearTheme.pipe(Schema.withDecodingDefault(Effect.succeed("off" as const))),
+  // The sidebar card that offers it; Settings, Appearance keeps the choice.
+  newYearCardDismissed: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   usageLimitsShowUsed: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   effortDisplay: EffortDisplay.pipe(Schema.withDecodingDefault(Effect.succeed("label" as const))),
   loadBalancingEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),

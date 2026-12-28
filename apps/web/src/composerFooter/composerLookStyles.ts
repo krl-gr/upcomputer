@@ -70,7 +70,7 @@ export const COMPOSER_EDITOR_CLASS = "min-h-8";
  * V1's placeholder: its tone, on one line that ends in an ellipsis when the
  * composer is narrow, so it never wraps into the footer row. Typed text wraps.
  */
-export const COMPOSER_PLACEHOLDER_CLASS = "truncate text-muted-foreground/35";
+export const COMPOSER_PLACEHOLDER_CLASS = "truncate text-(--composer-placeholder)";
 
 /**
  * V1's composer card: opaque, a border in light and an inset highlight in

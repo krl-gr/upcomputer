@@ -12,6 +12,17 @@ describe("ClientSettings compact composer", () => {
   });
 });
 
+describe("ClientSettings New Year theme", () => {
+  it("starts off with its card on offer, and keeps the choice and the closed card", () => {
+    expect(decodeClientSettings({})).toMatchObject({
+      newYearTheme: "off",
+      newYearCardDismissed: false,
+    });
+    const chosen = { newYearTheme: "night-train", newYearCardDismissed: true };
+    expect(decodeClientSettings(chosen)).toMatchObject(chosen);
+  });
+});
+
 describe("defaults that differ between Up.computer and upstream", () => {
   it("opens file links in the side panel and keeps a chosen dialog", () => {
     expect(decodeClientSettings({}).fileLinkOpenTarget).toBe("panel");

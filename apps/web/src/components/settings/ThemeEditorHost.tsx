@@ -9,6 +9,7 @@ import {
   type ThemeAppearance,
   type ThemeDefinition,
 } from "../../themePalette";
+import { leaveNewYearTheme } from "../../newYearTheme/newYearTheme";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { useThemeEditorStore } from "./themeEditorStore";
 
@@ -69,6 +70,7 @@ export function ThemeEditorHost() {
       );
       return false;
     }
+    leaveNewYearTheme();
     return true;
   };
 

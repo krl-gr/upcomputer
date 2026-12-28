@@ -43,6 +43,7 @@ import { Button } from "../ui/button";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { ThemeImportDialog } from "./ThemeImportDialog";
+import { leaveNewYearTheme } from "../../newYearTheme/newYearTheme";
 import { useSearchableSetting } from "./settingsSearch";
 import { useThemeEditorStore } from "./themeEditorStore";
 import {
@@ -607,7 +608,8 @@ export function ThemeLibrary({
 
   const persistTheme = (nextTheme: string) => {
     const didSave = setTheme(nextTheme);
-    if (!didSave) notifyThemeSaveFailure();
+    if (didSave) leaveNewYearTheme();
+    else notifyThemeSaveFailure();
     return didSave;
   };
 
@@ -667,9 +669,8 @@ export function ThemeLibrary({
       }
       return;
     }
-    if (!setThemeHalf(appearance, cardId)) {
-      notifyThemeSaveFailure();
-    }
+    if (setThemeHalf(appearance, cardId)) leaveNewYearTheme();
+    else notifyThemeSaveFailure();
   };
 
   const activeThemeForAppearance =

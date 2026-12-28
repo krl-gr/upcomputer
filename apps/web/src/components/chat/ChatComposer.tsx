@@ -355,6 +355,7 @@ import {
   isComposerCollapsedOnMobile,
   showsUpComputerComposerFooter,
 } from "../../composerFooter/composerFooterSurface";
+import { NewYearComposerSnow } from "../../newYearTheme/NewYearStage";
 import { composerShortcutScope } from "../../composerContextRow/composerContextRowSurface";
 import { type AppModelOption, getAppModelOptionsForInstance } from "../../modelSelection";
 import type { UnifiedSettings } from "@t3tools/contracts/settings";
@@ -5490,6 +5491,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         />
       ) : null}
       <div className="relative">
+        <NewYearComposerSnow />
         <div
           data-chat-composer-main-surface="true"
           className={composerMainSurfaceClassName(composerProviderState.composerFrameClassName)}

@@ -862,6 +862,16 @@ export function applyThemeColorPreview(
   setThemePreviewAppearance(appearance);
 }
 
+let seasonalPalettes: Readonly<Record<ThemeAppearance, ThemeDefinition>> | null = null;
+
+/**
+ * Palettes painted instead of the stored theme, which stays the user's choice. Callers repaint
+ * with `refreshTheme`.
+ */
+export function setSeasonalPalettes(palettes: typeof seasonalPalettes): void {
+  seasonalPalettes = palettes;
+}
+
 export function applyThemePalette(theme: ThemePreference, appearance?: ThemeAppearance): void {
   if (typeof document === "undefined") return;
 
@@ -869,7 +879,7 @@ export function applyThemePalette(theme: ThemePreference, appearance?: ThemeAppe
   if (!root?.style) return;
 
   setThemePreviewAppearance(null);
-  const palette = getThemeDefinition(theme);
+  const palette = seasonalPalettes?.[appearance ?? "light"] ?? getThemeDefinition(theme);
   setAppliedThemeSyntax(palette?.syntax);
   applyThemeCss(palette?.css);
   applyThemeBackground(palette?.id);

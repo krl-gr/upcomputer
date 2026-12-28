@@ -20,6 +20,7 @@
   --composer-muted: var(--muted-foreground);
   --composer-bright: var(--foreground);
   --composer-separator: color-mix(in srgb, var(--foreground) 35%, transparent);
+  --composer-placeholder: color-mix(in oklab, var(--contrast-muted-foreground) 35%, transparent);
   /* The send button when a click would send, and when it would not (at 40% opacity). */
   --composer-send: var(--foreground);
   --composer-send-idle: color-mix(in srgb, var(--foreground) 27%, var(--composer-surface));

@@ -283,6 +283,7 @@ import {
   resolveContextRowControls,
 } from "~/composerContextRow/contextRowControls";
 import { ComposerBackdropFade } from "~/composerFooter/ComposerBackdropFade";
+import { NewYearStage } from "~/newYearTheme/NewYearStage";
 import {
   composerBottomSpaceClass,
   composerLookClass,
@@ -4363,6 +4364,9 @@ export default function ChatView(props: ChatViewProps) {
       ref={setWorkspaceLayoutElement}
       className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden bg-background"
     >
+      {embedded || backgroundThread || poppedOut ? null : (
+        <NewYearStage view={isDraftHeroState ? "hero" : "chat"} />
+      )}
       {embedded ? null : (
         <DeviceSetupDialogHost threadKey={activeThreadKey} threadRef={activeThreadRef} />
       )}
