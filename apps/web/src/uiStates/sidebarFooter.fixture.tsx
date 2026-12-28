@@ -4,6 +4,7 @@ import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { DesktopUpdateState } from "@t3tools/contracts/ipc";
 import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { BackgroundNotice, ServerProvider } from "@t3tools/contracts/server";
+import { DEFAULT_CLIENT_SETTINGS } from "@t3tools/contracts/settings";
 import * as ThreadUndo from "@t3tools/client-runtime/state/thread-undo";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { vi } from "vite-plus/test";
@@ -16,6 +17,10 @@ import { setUpdateEverythingRun } from "../components/sidebar/updateEverythingRu
 import { SidebarProvider } from "../components/ui/sidebar";
 import { isElectron } from "../env";
 import { showThreadUndoNotice, undoLatestThreadAction } from "../hooks/showThreadUndoNotice";
+import {
+  __resetClientSettingsPersistenceForTests,
+  __setClientSettingsForTests,
+} from "../hooks/useSettings";
 import { cn } from "../lib/utils";
 import { AppAtomRegistryProvider } from "../rpc/atomRegistry";
 import { act } from "../../test/render";
@@ -317,6 +322,7 @@ export function footer(name: string, options: FooterOptions = {}): FooterState {
     options,
     render: () => <Footer />,
     setup: () => {
+      __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, newYearCardDismissed: true });
       useFooterMode.setState({ compact: options.compact ?? false, page: options.page ?? false });
       source.update = options.update ?? IDLE;
       source.notices = options.notices ?? [];
@@ -333,6 +339,7 @@ export function footer(name: string, options: FooterOptions = {}): FooterState {
         source.pullRequestsSupported = false;
         source.pathname = "/";
         setUpdateEverythingRun(() => null);
+        __resetClientSettingsPersistenceForTests();
       };
     },
     ...(options.hover ? { hover: options.hover } : {}),
