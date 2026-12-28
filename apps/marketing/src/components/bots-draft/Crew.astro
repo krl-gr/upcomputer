@@ -1,0 +1,26 @@
+---
+/** Three workers: the agent each runs on, and what starts it. */
+import AgentMark from "../home/bento/AgentMark.astro";
+import WorkerIcon from "../bots/kit/WorkerIcon.astro";
+const crew = [
+  { name: "Designer", agent: "claude", model: "Opus 5.6", status: "To Do", tag: "design" },
+  { name: "Developer", agent: "claude", model: "Opus 5.6", status: "To Do", tag: "dev" },
+  { name: "Reviewer", agent: "codex", model: "GPT-6.3 Astra", status: "In Review", tag: "review" },
+];
+---
+<ul class="bd-app crew">
+  {crew.map(({ name, agent, model, status, tag }) => (
+    <li><WorkerIcon /><div><strong>{name}</strong><span class="dim model"><AgentMark id={agent} />{model}</span></div><p><span>{status}</span><span>{tag}</span></p></li>
+  ))}
+</ul>
+<style>
+  li { display: flex; align-items: center; gap: 13px; padding: 13px 18px; }
+  li + li { border-top: 1px solid var(--line); }
+  li > :global(svg) { width: 20px; height: 20px; flex: none; }
+  div { flex: 1; min-width: 0; }
+  .model { display: flex; align-items: center; gap: 6px; margin-top: 1px; white-space: nowrap; }
+  .model :global(svg) { width: 14px; height: 14px; }
+  li p { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  li p span { padding: 2px 9px; border-radius: 999px; background: color-mix(in srgb, var(--fg) 7%, transparent); font-size: 13px; white-space: nowrap; }
+  @media (max-width: 380px) { li p { flex-direction: column; align-items: flex-end; gap: 4px; } }
+</style>

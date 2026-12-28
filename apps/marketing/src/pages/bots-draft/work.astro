@@ -1,0 +1,136 @@
+---
+/** Round 2, direction A: what happens after you send a message. One release, from the first question to the launch page. */
+import Answer from "../../components/bots/chat/Answer.astro";
+import "../../components/bots/chat/chat.css";
+import "../../components/bots/kit/kit.css";
+import Bot from "../../components/bots-draft/Bot.astro";
+import Crew from "../../components/bots-draft/Crew.astro";
+import Decision from "../../components/bots-draft/Decision.astro";
+import Runs from "../../components/bots-draft/Runs.astro";
+import TaskList from "../../components/bots-draft/TaskList.astro";
+import "../../components/bots-draft/draft.css";
+import Closing from "../../components/home/Closing.astro";
+import DownloadButtons from "../../components/home/DownloadButtons.astro";
+import Meadow from "../../components/home/Meadow.astro";
+import Layout from "../../layouts/Layout.astro";
+
+const pages = [
+  { image: "icon", bot: ["blob", "purple", "Product Designer"], ask: "Kite needs a new app icon. Give me something I can play with, not ten PNGs." },
+  { image: "marathon", bot: ["circle", "blue", "Health Assistant"], ask: "Four weeks of half marathon training done. Put the whole plan on one page, so I can tick off every run." },
+  { image: "lisbon", bot: ["star", "yellow", "Travel Guide"], ask: "Friday night to Sunday in Lisbon. Food and views mostly. Put the weekend on one page with a map, so we can tick places off." },
+];
+---
+
+<Layout title="Bots: talk to one, it runs the rest · Up.computer" description="Say what you want to build. The bot writes the tasks, workers do them in the background, and only the decisions come back to you.">
+  <section class="bd-hero">
+    <div class="home-container">
+      <div class="bd-copy">
+        <h1 class="home-h1">Talk to one bot. It runs the rest.</h1>
+        <p class="home-lead">Say what you want to build. The bot writes the tasks, workers do them in the background, and only the decisions come back to you.</p>
+        <DownloadButtons placement="bots_hero" />
+      </div>
+      <div class="bd-stage">
+        <img class="is-wide-only" src="/bots-draft/chat.webp" alt="A chat with the bot Lead Engineer. You ask where Kite 1.4 is. It says four tasks are with the workers right now, and two small things need you." width="2504" height="1559" fetchpriority="high" />
+        <div class="is-phone-only phone"><Meadow position="30% 60%" sizes="100vw" /><img src="/phone/lead-engineer-light.webp" alt="The same bot in the phone app." width="816" height="1721" /></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="home-container">
+      <header class="bd-head">
+        <h2 class="home-h2">You never wait for a task to finish.</h2>
+        <p class="home-lead">The bot gives the work away and stays free to talk, so you can go on to the next idea. Here is how one release gets done.</p>
+      </header>
+      <div class="bd-grid">
+        <article class="bd-card is-wide">
+          <div class="text"><h3>Every request becomes a task</h3><p>You describe it in your own words. The bot writes down everything the worker has to know, and you see every task in one list.</p></div>
+          <TaskList />
+        </article>
+        <article class="bd-card">
+          <div class="text"><h3>The right worker starts by itself</h3><p>A worker is a set of settings: an agent, a model and instructions. It starts when a task gets its status and tag.</p></div>
+          <div class="pic"><Crew /></div>
+        </article>
+        <article class="bd-card">
+          <div class="text"><h3>A second agent checks the first</h3><p>When the developer is done, the reviewer starts. If something is wrong, the task goes back. The bot doesn’t have to step in.</p></div>
+          <div class="pic"><Runs /></div>
+        </article>
+        <article class="bd-card">
+          <div class="text"><h3>Only the decisions come to you</h3><p>When a worker needs your choice, the task moves to Needs You with the question on top. You answer, and it goes on.</p></div>
+          <div class="pic"><Decision /></div>
+        </article>
+        <article class="bd-card is-launch">
+          <div class="text"><h3>You get a page, not a wall of text</h3><p>Ask for a checklist, a table or a weekly report. The bot keeps the same page up to date, and what you ticked stays ticked.</p></div>
+          <div class="pic"><img src="/bots-draft/launch.webp" alt="A page the bot made: the launch checklist of Kite 1.4, 13 of 16 done." width="1282" height="1662" loading="lazy" /></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="home-container night">
+      <div>
+        <h2 class="home-h2">Talk by day.<br />Let it work at night.</h2>
+        <div class="prose">
+          <p>How do you get more out of your subscription when you can’t use up the weekly limits? Keep a backlog.</p>
+          <p>During the day, talk things through with the bot and make sure it got each task right. Then tell it when to start. At night the workers go through the queue one by one, and in the morning you read what got done.</p>
+          <p class="small">The computer has to stay on. Up.computer keeps it awake while agents work, and shows what is left of every limit, on the phone too.</p>
+        </div>
+      </div>
+      <img src="/bots-draft/limits.webp" alt="The Limits screen of the phone app: what is left of the Codex and Claude plans." width="1100" height="1584" loading="lazy" />
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="home-container">
+      <header class="bd-head">
+        <h2 class="home-h2">Not only for code.</h2>
+        <p class="home-lead">Ask any bot for a page, and keep using it. It’s interactive, and the bot changes it when your plans do.</p>
+      </header>
+      <div class="bd-grid">
+        {pages.map(({ image, bot: [shape, color, name], ask }) => (
+          <article class="bd-card is-third made">
+            <p class="bk-you">{ask}</p>
+            <div class="pic"><p class="from"><Bot shape={shape} color={color} size={30} />{name}</p><img src={`/bots-draft/${image}.webp`} alt="" width="1282" height="1662" loading="lazy" /></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="home-section">
+    <div class="home-container bc-talk">
+      <h2 class="bc-q">Do I have to set up the workers myself?</h2>
+      <Answer>
+        <p>You can configure them by hand, there’s a separate menu for that, but you don’t have to. You just tell a bot what needs to be done, and it suggests which workers to use for the task, and creates a new one if none fits.</p>
+      </Answer>
+      <h2 class="bc-q">What if a worker gets stuck?</h2>
+      <Answer>
+        <p>It stops and writes what it needs. The chat that gave it the task tells you. Open the worker’s chat and answer there: it goes on with everything it already knows.</p>
+      </Answer>
+      <h2 class="bc-q">Can I see what they’re doing?</h2>
+      <Answer>
+        <p>Yes, in Tasks. You find it in the sidebar, in the panel next to a chat and in the phone app. Every task shows its status and its result, and you can open the worker’s chat and write to it.</p>
+        <p><a class="bd-link" href="/bots/workers/">How workers take on bigger jobs</a></p>
+      </Answer>
+    </div>
+  </section>
+
+  <Closing />
+</Layout>
+
+<style>
+  .phone { position: relative; height: 560px; }
+  .phone > img { position: relative; width: 78%; height: auto; margin: 32px auto 0; }
+  .is-launch .pic { margin-bottom: calc(var(--pad) * -1); }
+  .is-launch img { height: 330px; object-fit: cover; object-position: top; border-radius: 14px 14px 0 0; box-shadow: 0 0 0 1px var(--line); width: 100%; }
+  .night { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px clamp(32px, 6vw, 96px); align-items: center; }
+  .night img { width: 100%; height: clamp(420px, 48vw, 640px); object-fit: cover; object-position: 50% 0; border-radius: 24px; }
+  .night .prose { margin-top: 28px; max-width: 520px; }
+  .night .small { font-size: 15px; line-height: 1.55; color: var(--fg-muted); }
+  .made { gap: 24px; padding-bottom: 0; }
+  .made .bk-you { max-width: 100%; background: var(--bg); box-shadow: 0 0 0 1px var(--line); }
+  .from { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; font-weight: 500; }
+  .made img { width: 100%; height: 380px; object-fit: cover; object-position: top; border-radius: 14px 14px 0 0; box-shadow: 0 0 0 1px var(--line); }
+  @media (max-width: 900px) { .night { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -1,0 +1,44 @@
+---
+/** Up.computer beside five others. From their public pages and docs, see bot-sites-refs/assets/features.json. */
+const products = ["Up.computer", "OpenBot", "Hermes", "Grok Bot", "Dots", "Duet"];
+/** y: yes, p: partly, n: no. The rows where others are ahead are part of it on purpose. */
+const rows: [string, [string, string][]][] = [
+  ["You choose the model", [["y", "For each bot"], ["y", "Yes"], ["y", "Yes"], ["n", "Grok Bot picks"], ["n", "OpenAI picks"], ["p", "Only Claude"]]],
+  ["Runs on the AI plans you have", [["y", "Claude, ChatGPT and others"], ["y", "Claude, ChatGPT and others"], ["p", "ChatGPT. Claude for extra credits"], ["p", "X, SuperGrok or Cursor"], ["p", "ChatGPT"], ["p", "Claude"]]],
+  ["Where it runs", [["", "Your computer or server"], ["", "Your computer, or a paid server"], ["", "Your computer, server or their cloud"], ["", "Their cloud"], ["", "Their cloud"], ["", "Their cloud"]]],
+  ["You can edit its memory", [["y", "Line by line"], ["p", "See it. Editing: not found"], ["y", "Text files"], ["p", "By asking in chat"], ["n", "No"], ["y", "In Claude’s settings"]]],
+  ["Several bots", [["y", "As many as you want"], ["y", "Yes"], ["y", "Yes"], ["y", "Yes"], ["n", "One"], ["n", "One, with channels"]]],
+  ["Offers help before you ask", [["n", "No"], ["y", "Yes"], ["y", "Yes"], ["y", "Yes"], ["y", "Yes"], ["y", "Yes"]]],
+  ["Live voice talk", [["n", "No, only dictation"], ["y", "Yes"], ["y", "Yes"], ["y", "Yes"], ["y", "Yes"], ["y", "Yes"]]],
+  ["In Slack or WhatsApp", [["n", "No"], ["y", "Yes"], ["y", "Yes"], ["y", "Slack"], ["y", "Slack"], ["n", "No"]]],
+  ["Open source", [["y", "Yes, MIT"], ["p", "Public, not free for work"], ["y", "Yes, MIT"], ["", "Not stated"], ["n", "No"], ["n", "No"]]],
+  ["Price", [["", "Free"], ["", "Free for personal use, paid for work"], ["", "Free"], ["", "From $30 a month"], ["", "With ChatGPT Plus and up"], ["", "With a paid Claude plan"]]],
+];
+const marks: Record<string, string> = { y: '<path d="M3.5 8.5 6.5 11.5 12.5 4.5"/>', p: '<path d="M4 8h8"/>', n: '<path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>' };
+---
+<div class="wrap" tabindex="0" role="region" aria-label="Comparison">
+  <table>
+    <thead><tr><th scope="col"><span class="sr">What</span></th>{products.map((name) => <th scope="col">{name}</th>)}</tr></thead>
+    <tbody>{rows.map(([name, cells]) => <tr><th scope="row">{name}</th>{cells.map(([mark, text]) => <td data-mark={mark || undefined}><div>{mark && <svg viewBox="0 0 16 16" aria-hidden="true" set:html={marks[mark]} />}<span>{text}</span></div></td>)}</tr>)}</tbody>
+  </table>
+</div>
+<style>
+  .wrap { overflow-x: auto; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scrollbar-width: thin; }
+  table { width: 100%; min-width: 1040px; border-collapse: collapse; font-size: 15px; line-height: 1.4; }
+  th, td { padding: 15px 14px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; font-weight: 400; }
+  thead th { border: 0; font-weight: 600; }
+  th:first-child { width: 17%; padding-left: 0; font-weight: 500; }
+  td { width: 13.8%; color: var(--fg-muted); text-wrap: pretty; }
+  td:nth-child(2), thead th:nth-child(2) { background: var(--bg-soft); color: var(--fg); }
+  thead th:nth-child(2) { border-radius: 14px 14px 0 0; }
+  tr:last-child td:nth-child(2) { border-radius: 0 0 14px 14px; }
+  div { display: flex; gap: 7px; }
+  td svg { width: 15px; height: 15px; flex: none; margin-top: 3px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  td[data-mark="y"] svg { color: #1a9d5f; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 720px) {
+    table { min-width: 980px; }
+    th:first-child { position: sticky; left: calc(var(--gutter) * -1); z-index: 1; width: 132px; min-width: 132px; padding-left: var(--gutter); background: var(--bg); }
+    .wrap { padding-left: 0; } th:first-child { left: 0; }
+  }
+</style>

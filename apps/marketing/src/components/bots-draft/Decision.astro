@@ -1,0 +1,19 @@
+---
+/** A task that waits for a choice, and the answer in the bot's chat. */
+---
+<div class="bd-app ask">
+  <p class="dim">Needs You</p>
+  <p><strong>Welcome tour: pick one of three openings</strong></p>
+  <ol>
+    <li><strong>An empty list</strong> with one hint.</li>
+    <li><strong>A short clip</strong> of the command bar.</li>
+    <li><strong>Import first</strong>, so the list is never empty.</li>
+  </ol>
+  <p class="you">2, but under 15 seconds.</p>
+</div>
+<style>
+  .ask { display: grid; gap: 6px; padding: 18px; }
+  ol { display: grid; gap: 6px; margin: 6px 0 12px; counter-reset: n; }
+  li { position: relative; padding-left: 24px; counter-increment: n; }
+  li::before { content: counter(n) "."; position: absolute; left: 2px; color: var(--fg-muted); }
+</style>

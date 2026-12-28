@@ -1,0 +1,14 @@
+---
+/** A bot's face in any of the app's shapes and colors: BOTS in the kit has only five of them. */
+import { botColors, botShapes } from "../../data/botCatalog";
+import { faceId } from "../bots/kit/bots";
+interface Props { shape: string; color: string; size?: number }
+const { shape, color, size = 27 } = Astro.props;
+const { path } = botShapes.find((item) => item.id === shape)!;
+const { fill } = botColors.find((item) => item.id === color)!;
+const id = faceId();
+---
+<svg class="bd-bot" viewBox="8 24 112 100" style={`width:${size}px`} aria-hidden="true"><linearGradient id={id} x1=".3" y1="0" x2=".5" y2="1"><stop stop-color={`color-mix(in srgb, ${fill} 86%, #fff)`} /><stop offset=".7" stop-color={fill} /></linearGradient><path d={path} fill={`url(#${id})`} /><rect x="49" y="61" width="10" height="24" rx="5" fill="#fff" /><rect x="70" y="61" width="10" height="24" rx="5" fill="#fff" /></svg>
+<style>
+  .bd-bot { display: block; flex: none; height: auto; overflow: visible; }
+</style>

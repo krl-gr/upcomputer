@@ -1,0 +1,24 @@
+---
+/** The bot's page on a phone-wide screen: the same bot and facts as in the desktop picture. */
+import AgentMark from "../home/bento/AgentMark.astro";
+import Bot from "./Bot.astro";
+const facts = ["Nothing gets merged on a Friday.", "Kite 1.4 ships on Tuesday, January 12.", "Release notes: five bullets, no more."];
+---
+<div class="page-of">
+  <p class="name"><Bot shape="cloud" color="orange" size={52} /><strong>Lead Engineer</strong></p>
+  <p class="line"><span>Model</span><span class="model"><AgentMark id="claude" />Opus 5.6</span></p>
+  <p class="line"><span>Permissions</span><span>Full access</span></p>
+  <p class="line"><span>Project</span><span class="model"><img src="/demo/kite.webp" alt="" width="72" height="72" />Kite</span></p>
+  <p class="head">Memory</p>
+  <ul>{facts.map((fact) => <li>{fact}</li>)}</ul>
+</div>
+<style>
+  .page-of { position: relative; padding: 18px 18px 22px; border-radius: 16px 16px 0 0; background: #fdfdfd; color: rgba(0, 0, 0, 0.84); font: 400 15px/21px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.22), 0 22px 44px -14px rgba(16, 44, 30, 0.42); }
+  .name { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; font-size: 18px; }
+  .name strong { font-weight: 600; }
+  .line { display: flex; justify-content: space-between; padding: 11px 0; border-top: 1px solid rgba(0, 0, 0, 0.09); }
+  .model { display: flex; align-items: center; gap: 7px; }
+  .model :global(svg), img { width: 17px; height: 17px; border-radius: 5px; }
+  .head { padding: 14px 0 6px; border-top: 1px solid rgba(0, 0, 0, 0.09); font-weight: 600; }
+  li { padding: 8px 0; }
+</style>

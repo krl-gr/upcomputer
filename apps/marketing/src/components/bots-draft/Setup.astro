@@ -1,0 +1,21 @@
+---
+/** One person's real setup: which model does what. */
+import AgentMark from "../home/bento/AgentMark.astro";
+const rows = [
+  { job: "The bot I talk to", models: [["claude", "Claude Opus 5.6"]] },
+  { job: "Development", models: [["claude", "Claude Opus 5.6"]] },
+  { job: "Review", models: [["codex", "GPT-6.3 Astra"], ["codex", "GPT-6.2 Sol"]] },
+  { job: "Research", models: [["codex", "GPT-6.2 Sol"]] },
+  { job: "Simple stuff", models: [["opencode", "GLM-5.3-Flash"]] },
+];
+---
+<dl>{rows.map(({ job, models }) => <div><dt>{job}</dt><dd>{models.map(([agent, model]) => <span><AgentMark id={agent!} />{model}</span>)}</dd></div>)}</dl>
+<style>
+  dl { margin: 0; font-size: clamp(18px, 1.7vw, 21px); letter-spacing: -0.015em; }
+  dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; padding: 18px 0; border-top: 1px solid var(--line); }
+  dl > div:last-child { border-bottom: 1px solid var(--line); }
+  dd { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; }
+  dt { color: var(--fg-muted); }
+  dd span { display: flex; align-items: center; gap: 9px; }
+  dd :global(svg) { width: 20px; height: 20px; }
+</style>

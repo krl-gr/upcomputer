@@ -1,0 +1,23 @@
+---
+/** Round 2, a variant for one picture: today's first screen, kept on top of direction A. */
+import Hero from "../../components/bots/chat/Hero.astro";
+import "../../components/bots-draft/draft.css";
+import DownloadButtons from "../../components/home/DownloadButtons.astro";
+import Layout from "../../layouts/Layout.astro";
+---
+
+<Layout title="Bots · Up.computer" description="Say what you want to build. The bot writes the tasks, workers do them in the background, and only the decisions come back to you.">
+  <Hero />
+  <section class="home-container">
+    <div class="bd-copy">
+      <h2 class="home-h2">Talk to one bot. It runs the rest.</h2>
+      <p class="home-lead">Say what you want to build. The bot writes the tasks, workers do them in the background, and only the decisions come back to you.</p>
+      <DownloadButtons placement="bots_hero" />
+    </div>
+    <div class="bd-stage"><img src="/bots-draft/chat.webp" alt="" width="2504" height="1559" /></div>
+  </section>
+</Layout>
+
+<style>
+  .bd-copy { padding-top: clamp(48px, 6vw, 88px); }
+</style>

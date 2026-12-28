@@ -1,0 +1,22 @@
+---
+/** A chat with a bot on two days: the time is set once, then the bot writes first at that time. */
+---
+<div class="bc-pic is-one">
+  <div class="bc-app" role="img" aria-label="A chat with a bot. You ask it to check on your long run every Sunday at 19:00. On Sunday at 19:00 it asks how the run went.">
+    <div class="chat">
+      <p class="bk-you">Every Sunday at 19:00, ask me how the long run went.</p>
+      <p>Done. I’ll ask here every Sunday at 19:00, while Up.computer is running.</p>
+      <p class="when">Sunday, 19:00</p>
+      <p>How did the 10 km go?</p>
+      <p class="bk-you">Good, but slow. My knee hurt a bit at the end.</p>
+      <p>Then Tuesday is an easy 4 km, and we keep Thursday flat. I moved it in the plan.</p>
+    </div>
+  </div>
+</div>
+<style>
+  .chat { display: flex; flex-direction: column; gap: 16px; max-width: 560px; margin-inline: auto; }
+  p { text-wrap: pretty; }
+  .bk-you { max-width: min(88%, 430px); }
+  .when { display: flex; align-items: center; gap: 14px; margin-top: 14px; color: var(--fg-muted); font-size: 13px; }
+  .when::before, .when::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+</style>

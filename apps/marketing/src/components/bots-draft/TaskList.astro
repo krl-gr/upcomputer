@@ -1,0 +1,32 @@
+---
+/** The Tasks list of the same release the picture above talks about. */
+import Ico from "./Ico.astro";
+const groups = [
+  { status: "Needs You", rows: [["kite", "Welcome tour: pick one of three openings", "design"], ["kite", "Quick capture: choose the shortcut", "design"]] },
+  { status: "In Review", rows: [["kite", "Dark mode switch in the menu bar", "dev"]] },
+  { status: "In Progress", rows: [["kite", "Search that works offline", "dev"], ["kite-site", "Launch page for Kite 1.4", "design"], ["kite-site", "Release notes, five bullets", "copy"]] },
+  { status: "To Verify", rows: [["kite", "Remember window size per display", "dev"]] },
+];
+---
+<div class="bd-app list" role="img" aria-label="The Tasks list. Two tasks need you, one is in review, three are in progress and one waits to be checked.">
+  {groups.map(({ status, rows }) => (
+    <div>
+      <p class="group"><span>{status}<Ico name="chevron" /></span><span>{rows.length}</span></p>
+      {rows.map(([project, title, tag]) => (
+        <p class="task"><img src={`/demo/${project}.webp`} alt="" width="72" height="72" loading="lazy" /><span class="title">{title}</span><span class="tag">{tag}</span></p>
+      ))}
+    </div>
+  ))}
+</div>
+<style>
+  .list { padding: 6px 0 8px; }
+  .group, .task { display: flex; align-items: center; margin: 0 20px; }
+  .group { justify-content: space-between; height: 40px; color: var(--fg-muted); }
+  .group span { display: flex; align-items: center; gap: 4px; }
+  .group :global(.ico) { width: 13px; height: 13px; }
+  .task { gap: 12px; height: 42px; border-top: 1px solid var(--line); }
+  img { width: 18px; height: 18px; border-radius: 5px; }
+  .title { flex: 1; min-width: 0; overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+  .tag { color: var(--fg-muted); }
+  @media (max-width: 720px) { .group, .task { margin: 0 14px; } .tag { display: none; } }
+</style>
