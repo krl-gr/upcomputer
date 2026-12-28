@@ -1,5 +1,5 @@
 import { useGT } from "gt-react-native";
-import { useSyncExternalStore, type ReactNode } from "react";
+import { createContext, use, useSyncExternalStore, type ReactNode } from "react";
 import { Split, Stack } from "react-native-screens";
 
 import { RenderErrorBoundary, RenderFailureView } from "../../components/RenderErrorBoundary";
@@ -22,6 +22,12 @@ import {
 // A pane without an AppBar has no bar; one with it gets the glass the workspace's screens get.
 const PANE_HEADER_OPTIONS = { ...GLASS_HEADER_OPTIONS, headerShown: false };
 
+/**
+ * Set inside a pane, whose body is already clear of the window's sides. A stack of panes inside
+ * it, such as the chat's side panel, must not clear the Duo's side bar a second time.
+ */
+const PaneBodyContext = createContext(false);
+
 function PaneHeader(props: { readonly store: InspectorBarStore }) {
   const options = useSyncExternalStore(props.store.subscribe, props.store.getSnapshot);
   // Its own search identity, so opening the inspector doesn't morph the sidebar's search into it.
@@ -41,6 +47,7 @@ function PaneScreenContent(props: {
 }) {
   const gt = useGT();
   const { store, slot } = useInspectorBarSlot();
+  const nested = use(PaneBodyContext);
   const content = (
     <WorkspaceSlotOptionsContext value={slot}>
       <RenderErrorBoundary
@@ -57,7 +64,9 @@ function PaneScreenContent(props: {
     <InspectorCloseContext value={props.onClose}>
       <PaneContext value="inspector">
         <PaneHeader store={store} />
-        <NativeColumnContent>{content}</NativeColumnContent>
+        <NativeColumnContent insetHorizontally={!nested}>
+          <PaneBodyContext value>{content}</PaneBodyContext>
+        </NativeColumnContent>
       </PaneContext>
     </InspectorCloseContext>
   );
