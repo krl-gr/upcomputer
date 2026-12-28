@@ -1,7 +1,11 @@
-import { useSyncExternalStore } from "react";
+import { createContext, use, useSyncExternalStore } from "react";
 
+import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
 import type { DraggedItem } from "../bots/chat/draggedItem";
 import type { BotChatComposerPlace } from "../bots/chat/useBotChatTabDrag";
+
+/** Around a chat shown without a side panel of its own: a preview beside another chat or maximized. */
+export const ChatPreviewContext = createContext(false);
 
 /** What a chat in split view tells the side panel in the column next to it. */
 export interface SplitPanelChat {
@@ -52,13 +56,10 @@ export function publishSplitPanelReveal(threadKey: string, reveal: () => void) {
   };
 }
 
-/** Shows the panel's column beside this chat; false where the chat has none. */
-export function revealSplitPanel(threadKey: string) {
-  const reveal = reveals.get(threadKey);
-  reveal?.();
-  return reveal !== undefined;
-}
-
-export function hasSplitPanel(threadKey: string) {
-  return reveals.has(threadKey);
+/** Finds what shows the panel's column beside a chat; undefined where the chat has none. */
+export function useFindSplitPanel() {
+  const inPanel = use(BotChatPanelContext) !== null;
+  // The previewed chat may also be on a page under this one, whose column nobody would see.
+  const preview = use(ChatPreviewContext);
+  return (threadKey: string) => (inPanel || preview ? undefined : reveals.get(threadKey));
 }

@@ -3,10 +3,10 @@ import { use } from "react";
 import { KeyboardController } from "react-native-keyboard-controller";
 
 import { botChatKey, setBotChatPanelOpen } from "../bots/chat/botChatChrome";
-import { BotChatPanelContext, BotChatScreenContext } from "../bots/chat/botChatPanelContext";
+import { BotChatScreenContext } from "../bots/chat/botChatPanelContext";
 import { openSidePanelTaskTab } from "../side-panel/sidePanelState";
 import { updateSidePanel } from "../side-panel/sidePanelStore";
-import { hasSplitPanel, revealSplitPanel } from "../side-panel/splitPanelChat";
+import { useFindSplitPanel } from "../side-panel/splitPanelChat";
 
 /**
  * Opens the task a chat names: beside the messages of a phone's bot chat, and of any chat in split
@@ -22,7 +22,7 @@ export function useOpenTask() {
       ? botChatKey(params.environmentId, params.threadId)
       : null;
   const inBotChat = use(BotChatScreenContext) !== null;
-  const inPanel = use(BotChatPanelContext) !== null;
+  const findSplitPanel = useFindSplitPanel();
   return (task: {
     readonly environmentId: string;
     readonly taskId: string;
@@ -35,9 +35,10 @@ export function useOpenTask() {
       setBotChatPanelOpen(chat, true);
       return;
     }
-    if (chat !== null && !inPanel && hasSplitPanel(chat)) {
+    const reveal = chat === null ? undefined : findSplitPanel(chat);
+    if (chat !== null && reveal) {
       updateSidePanel(chat, (state) => openSidePanelTaskTab(state, task));
-      revealSplitPanel(chat);
+      reveal();
       return;
     }
     navigation.dispatch(StackActions.push("Task", { ...task, ...(chat === null ? {} : { chat }) }));

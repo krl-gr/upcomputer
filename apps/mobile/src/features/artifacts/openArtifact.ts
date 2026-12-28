@@ -6,10 +6,10 @@ import { use } from "react";
 import { KeyboardController } from "react-native-keyboard-controller";
 
 import { setBotChatPanelOpen } from "../bots/chat/botChatChrome";
-import { BotChatPanelContext, BotChatScreenContext } from "../bots/chat/botChatPanelContext";
+import { BotChatScreenContext } from "../bots/chat/botChatPanelContext";
 import { openSidePanelArtifactTab } from "../side-panel/sidePanelState";
 import { updateSidePanel } from "../side-panel/sidePanelStore";
-import { hasSplitPanel, revealSplitPanel } from "../side-panel/splitPanelChat";
+import { useFindSplitPanel } from "../side-panel/splitPanelChat";
 import { artifactStore, showVersion } from "./artifactData";
 
 /**
@@ -20,7 +20,7 @@ import { artifactStore, showVersion } from "./artifactData";
 export function useOpenArtifact(chatKey: string | null) {
   const navigation = useNavigation();
   const inBotChat = use(BotChatScreenContext) !== null;
-  const inPanel = use(BotChatPanelContext) !== null;
+  const findSplitPanel = useFindSplitPanel();
   return (target: ArtifactTarget) => {
     const { environmentId, id } = target;
     const title = artifactStore
@@ -38,9 +38,10 @@ export function useOpenArtifact(chatKey: string | null) {
       setBotChatPanelOpen(chatKey, true);
       return;
     }
-    if (chatKey !== null && !inPanel && hasSplitPanel(chatKey)) {
+    const reveal = chatKey === null ? undefined : findSplitPanel(chatKey);
+    if (chatKey !== null && reveal) {
       updateSidePanel(chatKey, (state) => openSidePanelArtifactTab(state, params));
-      revealSplitPanel(chatKey);
+      reveal();
       return;
     }
     navigation.dispatch(

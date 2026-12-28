@@ -161,6 +161,7 @@ import { ArtifactPrefetcher } from "../artifacts/ArtifactPrefetcher";
 import { ChatThreadHeader } from "../side-panel/ChatThreadHeader";
 import { BotChatPanelSource } from "../bots/chat/BotChatPanelLayer";
 import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
+import { ChatPreviewContext } from "../side-panel/splitPanelChat";
 import {
   useAndroidWorkspaceBack,
   useWorkspaceBackNavigation,
@@ -488,16 +489,18 @@ function ReopenedThreadClose(props: {
 
 export function ThreadRouteScreen(props: ThreadRouteScreenProps) {
   return (
-    <ThreadScreenHost>
-      {props.route.params?.draft ? (
-        <NewTaskDraftRouteScreen
-          key={draftRouteIdentity(props.route.params.draft)}
-          route={{ ...props.route, params: props.route.params.draft }}
-        />
-      ) : (
-        <LiveThreadRouteController {...props} />
-      )}
-    </ThreadScreenHost>
+    <ChatPreviewContext value={props.inspectorPresentation !== undefined}>
+      <ThreadScreenHost>
+        {props.route.params?.draft ? (
+          <NewTaskDraftRouteScreen
+            key={draftRouteIdentity(props.route.params.draft)}
+            route={{ ...props.route, params: props.route.params.draft }}
+          />
+        ) : (
+          <LiveThreadRouteController {...props} />
+        )}
+      </ThreadScreenHost>
+    </ChatPreviewContext>
   );
 }
 

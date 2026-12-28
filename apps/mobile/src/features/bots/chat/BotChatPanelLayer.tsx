@@ -37,7 +37,7 @@ import {
   useWorkspacePaneState,
 } from "../../layout/adaptive-workspace-context";
 import { InspectorCloseContext } from "../../layout/inspector-bar-store";
-import { publishSplitPanelReveal } from "../../side-panel/splitPanelChat";
+import { ChatPreviewContext, publishSplitPanelReveal } from "../../side-panel/splitPanelChat";
 import { BOT_CHAT_FADE_SHARE, BotChatBottomFade } from "./BotChatEdgeFade";
 import { BotChatPanelContext, BotChatScreenContext } from "./botChatPanelContext";
 import { ContentUnderBarsContext } from "./contentUnderBars";
@@ -89,7 +89,8 @@ function useSplitPanelReveal(threadKey: string, onReveal: () => void) {
   const { layout } = useAdaptiveWorkspaceLayout();
   const { fileInspector } = useWorkspacePaneState();
   const inPanel = use(BotChatPanelContext) !== null;
-  const hasColumn = layout.usesSplitView && fileInspector.supported && !inPanel;
+  const preview = use(ChatPreviewContext);
+  const hasColumn = layout.usesSplitView && fileInspector.supported && !inPanel && !preview;
   const reveal = useEffectEvent(onReveal);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- offers the panel's column to a task or an artifact opened from the chat's messages
   useLayoutEffect(
