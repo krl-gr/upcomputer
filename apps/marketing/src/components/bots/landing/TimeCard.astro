@@ -1,0 +1,106 @@
+---
+/** The card about time: the same bot before, during and after a job it starts by itself. */
+import Face from "../kit/Face.astro";
+import { STATE_LABELS } from "../kit/bots";
+
+const moments = [
+  { time: "7:59", state: "idle" },
+  { time: "8:00", state: "working" },
+  { time: "8:04", state: "done" },
+] as const;
+---
+
+<article class="card">
+  <div class="copy">
+    <h2>Let it start without you</h2>
+    <p>Give it a time, and it starts by itself, as long as Up.computer is running.</p>
+  </div>
+  <ol>
+    {moments.map(({ time, state }) => (
+      <li><span class="face"><Face bot="inbox" state={state} /></span><strong>{time}</strong><small>{STATE_LABELS[state]}</small></li>
+    ))}
+  </ol>
+</article>
+
+<style>
+  .card {
+    height: 396px;
+  }
+
+  /* The same place as the objects on the other two cards of the row. */
+  ol {
+    position: absolute;
+    left: var(--pad);
+    right: var(--pad);
+    top: 168px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-content: center;
+    height: 176px;
+    margin-inline: -10px 8px;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .face {
+    width: 122%;
+    max-width: 146px;
+    aspect-ratio: 128 / 104;
+    margin: 0 -11% 12px;
+  }
+
+  li strong {
+    font-size: 25px;
+    font-weight: 500;
+    line-height: 30px;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The laptop and the check mark say this to the eye. */
+  small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  @media (max-width: 1100px) {
+    .card.card {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 16px 40px;
+      height: auto;
+    }
+
+    ol {
+      position: static;
+      height: auto;
+      margin-inline: 0;
+      padding-block: 8px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .card.card {
+      display: flex;
+      align-items: stretch;
+      gap: 26px;
+    }
+
+    ol {
+      max-width: 420px;
+      margin-inline: -10px 8px;
+      padding: 0;
+    }
+  }
+</style>

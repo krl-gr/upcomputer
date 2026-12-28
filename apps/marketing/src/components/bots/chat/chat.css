@@ -42,7 +42,8 @@
   margin-bottom: 0;
 }
 
-.bc-a > .face {
+/* Stronger than the face's own width, whichever of the two styles loads last. */
+.bc-talk .bc-a > .face {
   width: 40px;
   margin-top: -2px;
 }

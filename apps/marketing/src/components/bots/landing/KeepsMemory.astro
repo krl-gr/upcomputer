@@ -1,0 +1,126 @@
+---
+/** The switch "Who keeps memory" on the bot's page, open. The words are the app's own. */
+---
+
+<div class="keeps">
+  <div class="top">
+    <p><strong>Who keeps memory</strong><span class="dim">Up.computer saves facts and gives them to the bot in every chat.</span></p>
+    <span class="select">Up.computer memory<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></span>
+  </div>
+  <div class="menu">
+    <p class="on"><span>Up.computer memory</span><span class="dim">Up.computer saves facts and gives them to the bot in every chat.</span></p>
+    <p><span>Managed by the agent</span><span class="dim">For agents with a memory of their own. Up.computer doesn’t save or send facts.</span></p>
+  </div>
+  <ul>
+    <li>Short sentences, no hype.<small>3d ago</small></li>
+    <li>Launch posts go out at 18:00.<small>3d ago</small></li>
+    <li>Screenshots are always in light mode.<small>3d ago</small></li>
+  </ul>
+</div>
+
+<style>
+  /* A piece of the app, in the app's type. */
+  .keeps {
+    border-radius: 14px;
+    background: var(--bg);
+    box-shadow: 0 0 0 1px var(--line);
+    font:
+      400 14px/20px -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      system-ui,
+      sans-serif;
+    letter-spacing: 0;
+    overflow: hidden;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 16px 18px;
+  }
+
+  .top p span,
+  .menu span,
+  small {
+    display: block;
+    font-size: 12.5px;
+    line-height: 18px;
+  }
+
+  .dim,
+  small {
+    color: var(--fg-muted);
+  }
+
+  .select {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    padding: 5px 10px;
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+
+  .select svg {
+    width: 13px;
+    height: 13px;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .menu {
+    width: min(100% - 28px, 400px);
+    margin: -4px 14px 12px auto;
+    padding: 5px;
+    border-radius: 12px;
+    background: var(--bg);
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 14px 34px -12px rgba(0, 0, 0, 0.3);
+  }
+
+  .menu p {
+    padding: 7px 10px 8px;
+    border-radius: 8px;
+  }
+
+  .menu p span:first-child {
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .menu .on {
+    background: color-mix(in srgb, var(--fg) 6%, transparent);
+  }
+
+  li {
+    padding: 10px 18px;
+    border-top: 1px solid var(--line);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .keeps {
+      background: #161615;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .top {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+  }
+</style>

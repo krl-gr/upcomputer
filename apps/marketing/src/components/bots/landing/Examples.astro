@@ -1,0 +1,124 @@
+---
+/** Bots for things other than code: three pages they made, then what people ask about workers. */
+import Answer from "../chat/Answer.astro";
+import Bot from "./Bot.astro";
+import "../chat/chat.css";
+import "../kit/kit.css";
+import "./landing.css";
+
+/** The pictures are in public/bots. */
+const pages = [
+  {
+    image: "icon",
+    bot: { name: "Product Designer", shape: "blob", color: "purple" },
+    ask: "Kite needs a new app icon. Give me something I can play with, not ten PNGs.",
+    about: "A page with the new app icon of Kite: a large preview, its sizes, and sliders to change it.",
+  },
+  {
+    image: "marathon",
+    bot: { name: "Health Assistant", shape: "circle", color: "blue" },
+    ask: "Four weeks of half marathon training done. Put the whole plan on one page, so I can tick off every run.",
+    about: "A page with a training plan: today’s 10 km run, and every week as a bar.",
+  },
+  {
+    image: "lisbon",
+    bot: { name: "Travel Guide", shape: "star", color: "yellow" },
+    ask: "Friday night to Sunday in Lisbon. Food and views mostly. Put the weekend on one page with a map, so we can tick places off.",
+    about: "A page with a drawn map of Lisbon and a list of places to tick off.",
+  },
+] as const;
+---
+
+<section class="home-section">
+  <div class="home-container">
+    <header class="bl-head">
+      <h2 class="home-h2">Not only for code.</h2>
+      <p class="home-lead">Ask any bot for a page, and keep using it. It’s interactive, and the bot changes it when your plans do.</p>
+    </header>
+    <div class="pages">
+      {pages.map(({ image, bot, ask, about }) => (
+        <article>
+          <p class="bk-you ask">{ask}</p>
+          <div class="made">
+            <p class="from"><Bot shape={bot.shape} color={bot.color} size={30} />{bot.name}</p>
+            <img src={`/bots/${image}.webp`} alt={about} width="1282" height="1662" loading="lazy" />
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+  <div class="home-container bc-talk questions">
+    <h2 class="bc-q">Do I have to set up the workers myself?</h2>
+    <Answer>
+      <p>You can configure them by hand, there’s a separate menu for that, but you don’t have to. You just tell a bot what needs to be done, and it suggests which workers to use for the task, and creates a new one if none fits.</p>
+    </Answer>
+    <h2 class="bc-q">What if a worker gets stuck?</h2>
+    <Answer>
+      <p>It stops and writes what it needs. The chat that gave it the task tells you. Open the worker’s chat and answer there: it goes on with everything it already knows.</p>
+    </Answer>
+    <h2 class="bc-q">Can I see what they’re doing?</h2>
+    <Answer>
+      <p>Yes, in Tasks. You find it in the sidebar, in the panel next to a chat and in the phone app. Every task shows its status and its result, and you can open the worker’s chat and write to it.</p>
+      <p><a class="page-link" href="/bots/workers/">How workers take on bigger jobs</a></p>
+    </Answer>
+  </div>
+</section>
+
+<style>
+  .pages {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  article {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: clamp(22px, 2.6vw, 32px);
+    padding-bottom: 0;
+    border-radius: 20px;
+    background: var(--bg-soft);
+    overflow: hidden;
+  }
+
+  .ask.ask {
+    max-width: 100%;
+    background: var(--bg);
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  /* The pages end at the bottom of their cards, whatever the length of the question. */
+  .made {
+    margin-top: auto;
+  }
+
+  .from {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 12px;
+    font-weight: 500;
+  }
+
+  img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1282 / 1540;
+    max-height: 380px;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 0 0 1px var(--line);
+  }
+
+  .questions {
+    margin-top: clamp(64px, 8vw, 112px);
+  }
+
+  @media (max-width: 900px) {
+    .pages {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

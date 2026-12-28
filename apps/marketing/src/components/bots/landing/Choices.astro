@@ -1,0 +1,171 @@
+---
+/** What you decide about a bot: the choice in words on the left, how it looks in the app on the right. */
+import AgentCards from "../../home/bento/AgentCards.astro";
+import ComputerWindow from "../../home/bento/ComputerWindow.astro";
+import FactEdit from "../chat/FactEdit.astro";
+import KeepsMemory from "./KeepsMemory.astro";
+import "../chat/chat.css";
+import "./landing.css";
+---
+
+<section class="home-section">
+  <div class="home-container">
+    <header class="bl-head"><h2 class="home-h2">Enjoy the most flexible bot app.</h2></header>
+    <div class="row">
+      <div class="text">
+        <h3>Which model answers</h3>
+        <p>Each bot has its own. It runs through the agent’s official CLI, signed in with your account.</p>
+        <p>No subscription yet? On first launch the app sets up OpenCode with a free model.</p>
+      </div>
+      <div class="surface hand"><AgentCards /></div>
+    </div>
+    <div class="row">
+      <div class="text">
+        <h3>What it remembers</h3>
+        <p>Every fact is a line you can read. Click one to change it. Once you edit a fact, it’s yours: the bot can’t touch it anymore.</p>
+        <p><a class="page-link" href="/bots/memory/">How a bot’s memory works</a></p>
+      </div>
+      <div class="surface facts"><FactEdit /></div>
+    </div>
+    <div class="row">
+      <div class="text">
+        <h3>Who keeps the memory</h3>
+        <p>Some agents, like Hermes, have a memory of their own. Let the agent keep it, and you won’t have two that drift apart.</p>
+      </div>
+      <div class="surface"><KeepsMemory /></div>
+    </div>
+    <div class="row">
+      <div class="text">
+        <h3>Where it runs</h3>
+        <p>On your laptop, the PC in the office or a server. The chats and the memory are stored there. They don’t go to us.</p>
+      </div>
+      <div class="surface computers">
+        <ComputerWindow />
+        <div class="said">
+          <p>Build the 1.4 beta on the Office PC. I’m on a train, so I’ll watch from my phone.</p>
+          <p>The beta is built and installed on the test machine. All 214 tests pass.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 24px clamp(32px, 6vw, 88px);
+    align-items: center;
+    padding: clamp(32px, 4.4vw, 60px) 0;
+    border-top: 1px solid var(--line);
+  }
+
+  /* The next section brings its own distance. */
+  .row:last-child {
+    padding-bottom: 0;
+  }
+
+  h3 {
+    font-size: clamp(20px, 2vw, 24px);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .text p {
+    margin-top: 10px;
+    max-width: 46ch;
+    color: var(--fg-muted);
+    text-wrap: pretty;
+  }
+
+  .surface {
+    position: relative;
+    padding: clamp(18px, 3vw, 40px);
+    border-radius: 20px;
+    background: var(--bg-soft);
+    overflow: hidden;
+  }
+
+  .surface.hand {
+    --pad: 0px;
+    display: flex;
+    justify-content: center;
+    min-height: 400px;
+    padding: 24px 0 0;
+  }
+
+  .hand > :global(.hand) {
+    max-width: 480px;
+    translate: -9% 0;
+  }
+
+  .surface.facts {
+    padding: clamp(14px, 2.4vw, 32px);
+  }
+
+  .facts :global(.bc-pic) {
+    margin: 0;
+  }
+
+  .facts :global(.bc-app) {
+    box-shadow: 0 0 0 1px var(--line);
+    border-radius: 14px;
+  }
+
+  .surface.computers {
+    --zoom: 1.2;
+    --pad: 0px;
+    height: 360px;
+    padding: 40px 0 0 clamp(20px, 5vw, 64px);
+  }
+
+  .said {
+    position: absolute;
+    top: 88px;
+    right: 26px;
+    left: calc(clamp(20px, 5vw, 64px) + 256px * var(--zoom) + 26px);
+    display: grid;
+    gap: 26px;
+    font:
+      400 14px/20px -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      system-ui,
+      sans-serif;
+  }
+
+  .said p {
+    text-wrap: pretty;
+  }
+
+  .said p:first-child {
+    padding: 10px 13px;
+    border-radius: 16px;
+    background: var(--btn-soft-bg);
+  }
+
+  /* Too little room for words beside the sidebar. */
+  @media (min-width: 901px) and (max-width: 1140px) {
+    .said {
+      display: none;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .surface.computers {
+      height: 330px;
+    }
+
+    .said {
+      display: none;
+    }
+  }
+</style>
