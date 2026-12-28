@@ -327,11 +327,12 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
       whileReading(key, async (entry) => {
         const kept = cache && (await cache.readVersion(key).catch(nothing));
         const version = kept ?? (await fetchVersion(key));
-        if (kept) unchecked.set(versionKey(key), { key, running: undefined });
-        else void cache?.writeVersion(key, withPatch(version, entry.patch)).catch(nothing);
+        if (!kept) void cache?.writeVersion(key, withPatch(version, entry.patch)).catch(nothing);
         const files = await Promise.all(
           version.assets.map(async (asset) => [asset.name, await readAsset(key, asset)] as const),
         );
+        // Only now: a check of an earlier visit that ends during the load says nothing of this page.
+        if (kept) unchecked.set(versionKey(key), { key, running: undefined });
         return { version: withPatch(version, entry.patch), assets: Object.fromEntries(files) };
       }),
     onShow: (key, kept) => {
@@ -426,9 +427,8 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
         if (key.environmentId !== environmentId) continue;
         // One that is failing right now ends first.
         void Promise.resolve(running).then(() => {
-          if (!unchecked.has(name)) return;
-          if (pages.read(key).value === undefined) unchecked.delete(name);
-          else checkState(key);
+          // One that is not up is checked when it is shown.
+          if (unchecked.has(name) && pages.read(key).value !== undefined) checkState(key);
         });
       }
       for (const saves of writes.values())

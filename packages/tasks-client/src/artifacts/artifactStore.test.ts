@@ -319,6 +319,49 @@ describe("artifact store", () => {
     await vi.waitFor(() => expect(store.pages.read(key).value?.version.state).toBe('{"a":1}'));
   });
 
+  it("checks the state of a kept version when a sync comes while its files are read", async () => {
+    const kept = memoryCache();
+    kept.versions.set(1, { ...version, state: '{"a":1}' });
+    const file = Promise.withResolvers<string>();
+    const readAsset = vi.fn(() => file.promise);
+    const { emit, rpc, store } = harness(undefined, { cache: { ...kept.cache, readAsset } });
+    rpc.getVersion.mockResolvedValue({ ...version, state: '{"a":2}' });
+    store.subscribeList(environmentId, () => {});
+    store.pages.subscribe(key, () => {});
+    await vi.waitFor(() => expect(readAsset).toHaveBeenCalled());
+    emit(sync);
+    await vi.waitFor(() => expect(store.readList(environmentId).loaded).toBe(true));
+    expect(rpc.getVersion).not.toHaveBeenCalled();
+    file.resolve("BB==");
+    await vi.waitFor(() => expect(store.pages.read(key).value?.version.state).toBe('{"a":2}'));
+    expect(rpc.getVersion).toHaveBeenCalledTimes(1);
+  });
+
+  it("checks a version opened again when the check of the last visit ends while its files are read", async () => {
+    const kept = memoryCache();
+    kept.versions.set(1, { ...version, state: '{"a":1}' });
+    const file = Promise.withResolvers<string>();
+    const readAsset = vi.fn(async () => "BB==");
+    // The state on disk stays old, as when the visit read it before the check wrote it.
+    const updateState = vi.fn(async () => {});
+    const { rpc, store } = harness(undefined, { cache: { ...kept.cache, readAsset, updateState } });
+    const first = Promise.withResolvers<ArtifactVersion>();
+    rpc.getVersion.mockReturnValueOnce(first.promise);
+    const leave = store.pages.subscribe(key, () => {});
+    await vi.waitFor(() => expect(rpc.getVersion).toHaveBeenCalledTimes(1));
+    leave();
+    await Promise.resolve();
+    readAsset.mockClear();
+    readAsset.mockReturnValue(file.promise);
+    rpc.getVersion.mockResolvedValue({ ...version, state: '{"a":2}' });
+    store.pages.subscribe(key, () => {});
+    await vi.waitFor(() => expect(readAsset).toHaveBeenCalled());
+    first.resolve({ ...version, state: '{"a":2}' });
+    await vi.waitFor(() => expect(updateState).toHaveBeenCalled());
+    file.resolve("BB==");
+    await vi.waitFor(() => expect(store.pages.read(key).value?.version.state).toBe('{"a":2}'));
+  });
+
   it("asks a new version only for the files the last one did not have", async () => {
     const kept = memoryCache();
     const { rpc, store } = harness(undefined, { cache: kept.cache });
