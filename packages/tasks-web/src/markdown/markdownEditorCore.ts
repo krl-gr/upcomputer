@@ -417,6 +417,17 @@ export class MarkdownEditorSession {
     this.#reported = value;
   }
 
+  /** Puts the cursor after the text. */
+  focusEnd() {
+    if (!this.#ready) return;
+    this.editor.action((ctx) => {
+      const view = ctx.get(editorViewCtx);
+      if (!view.editable) return;
+      view.dispatch(view.state.tr.setSelection(TextSelection.atEnd(view.state.doc)));
+      view.focus();
+    });
+  }
+
   destroy() {
     this.#destroyed = true;
     this.#ready = false;
