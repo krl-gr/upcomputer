@@ -106,9 +106,15 @@ export function startNewYearLook(initial: NewYearScene): NewYearLook {
     const left = clamp(box.left + box.width / 2 - FOCUS_X * scale, width - SCENE_WIDTH * scale, 0);
     // The ground stays in view; a wide window crops the sky.
     const top = height - SCENE_HEIGHT * scale;
+    // Windows keeps a few pixels at the window's right edge free for resizing it. The picture has
+    // no controls, so it covers them too.
+    const appBox = document.getElementById("root");
+    const inset = appBox ? Number.parseFloat(getComputedStyle(appBox).paddingRight) || 0 : 0;
+    const beside = width - box.left - box.width;
+    const shownWidth = beside > 0 && beside <= inset ? width - box.left : box.width;
     host.style.left = `${box.left}px`;
     host.style.top = `${box.top}px`;
-    host.style.width = `${box.width}px`;
+    host.style.width = `${shownWidth}px`;
     host.style.height = `${box.height}px`;
     host.style.setProperty(
       "--new-year-space",
