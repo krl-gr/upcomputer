@@ -20,6 +20,7 @@ import {
   ConnectionTracesSwitch,
   connectionTracesAvailable,
 } from "../observability/ConnectionTracesSwitch";
+import { openAccount } from "../layout/account-presentation";
 import { optOutOfConnectOnboarding } from "./connectOnboardingOptOut";
 import { hasCloudPublicConfig } from "./publicConfig";
 
@@ -33,7 +34,7 @@ function ConfiguredConnectOnboardingRouteScreen() {
   const gt = useGT();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
-  const { isSignedIn, userId } = useAuth({ treatPendingAsSignedOut: false });
+  const { isLoaded, isSignedIn, userId } = useAuth({ treatPendingAsSignedOut: false });
   const { connectedEnvironments, onSetEnvironmentEnabled, onRemoveEnvironmentPress } =
     useRemoteConnections();
   const { refreshRelayEnvironments } = useConnectionController();
@@ -100,6 +101,16 @@ function ConfiguredConnectOnboardingRouteScreen() {
             <Text className="text-sm leading-normal text-foreground-muted">
               {gt`Sign in to your Up.computer account to set up ${{ product: "UpComputer Connect" }}.`}
             </Text>
+            <View className="pt-4">
+              <Button
+                fullWidth
+                tone="primary"
+                label={gt`Sign in to ${{ product: "UpComputer Connect" }}`}
+                disabled={!isLoaded}
+                track="connections.sign_in"
+                onPress={openAccount}
+              />
+            </View>
           </View>
         )}
 
