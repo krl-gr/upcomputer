@@ -3785,7 +3785,6 @@
   "22ab13452c9af08b": ["Rozwiąż ", ["term", "select", { "cr": "zgłoszenie zmian", "mr": "merge request", "other": "pull request" }], " w ", ["provider"], ", a następnie utwórz szkic wątku w głównym repozytorium albo w dedykowanym katalogu roboczym."],
   "ecbacbb523d589e4": [["term", "select", { "cr": "zgłoszenie zmian", "mr": "merge request", "other": "pull request" }]],
   "287e7058664a2a5b": [["term", "select", { "cr": "zgłoszenie zmian", "mr": "MR", "other": "PR" }], " URL, polecenie checkoutu lub #42"],
-  "67bc582c6ade2a55": [["state", "select", { "closed": "zamknięty", "merged": "scalony", "open": "otwarty", "other": [["state"]] }]],
   "bc305367f8565619": ["Rozwiązywanie ", ["term", "select", { "cr": "zgłoszenia zmian", "mr": "merge requesta", "other": "pull requesta" }], "..."],
   "599453e38fabc528": "Przygotowywanie lokalnego...",
   "409d4e3b30b7277b": "Lokalnie",
@@ -4004,6 +4003,18 @@
       }
     ]
   ],
+  "c564bbea4da82961": [
+    [
+      "count",
+      "plural",
+      {
+        "few": ["Stos ", ["count"], " ", ["term", "select", { "cr": "zgłoszenia zmian", "mr": "merge requesty", "other": "pull requesty" }], ", w kolejce scalania"],
+        "many": ["Stos ", ["count"], " ", ["term", "select", { "cr": "zgłoszeń zmian", "mr": "merge requestów", "other": "pull requestów" }], ", w kolejce scalania"],
+        "one": ["Stos ", ["count"], " ", ["term", "select", { "cr": "zgłoszenie zmiany", "mr": "merge request", "other": "pull request" }], ", w kolejce scalania"],
+        "other": ["Stos ", ["count"], " ", ["term", "select", { "cr": "zgłoszeń zmian", "mr": "merge requestów", "other": "pull requestów" }], ", w kolejce scalania"]
+      }
+    ]
+  ],
   "2278f65910506846": [
     [
       "count",
@@ -4041,11 +4052,14 @@
     ]
   ],
   "6b76175b7c5c7080": [["others", "plural", { "one": [["tooltip"], " i ", ["others"], " więcej powiązanych; ogólnie otwarty"], "other": [["tooltip"], " i ", ["others"], " więcej powiązanych; ogólnie otwarty"] }]],
+  "80e6cbd27ae47997": [["others", "plural", { "one": [["tooltip"], " i ", ["others"], " więcej powiązanych; ogólnie w kolejce scalania"], "other": [["tooltip"], " i ", ["others"], " więcej powiązanych; ogólnie w kolejce scalania"] }]],
   "0e697d50e6e5b9ae": [["others", "plural", { "one": [["tooltip"], " i ", ["others"], " więcej powiązanych; ogólnie roboczy"], "other": [["tooltip"], " i ", ["others"], " więcej powiązanych; ogólnie roboczy"] }]],
   "4cbc54dbe086dd0b": [["others", "plural", { "one": [["tooltip"], " i ", ["others"], " więcej powiązanych; ogólnie zamknięty"], "other": [["tooltip"], " i ", ["others"], " więcej powiązanych; ogólnie zamknięty"] }]],
   "72d4dd9bec240b93": [["others", "plural", { "one": [["tooltip"], " i ", ["others"], " więcej powiązanych; ogólnie scalony"], "other": [["tooltip"], " i ", ["others"], " więcej powiązanych; ogólnie scalony"] }]],
   "7c626c1b827282e6": [["term", "select", { "cr": "zgłoszenie zmian", "mr": "MR", "other": "PR" }], " otwarty"],
   "67f48ea219837606": [["term", "select", { "cr": "zgłoszenie zmian", "mr": "MR", "other": "PR" }], " #", ["number"], " - Otwarty"],
+  "2fc80eeedafa2ac4": [["term", "select", { "cr": "zgłoszenie zmiany", "mr": "MR", "other": "PR" }], " w kolejce scalania"],
+  "66afc162c98c2bdf": [["term", "select", { "cr": "zgłoszenie zmiany", "mr": "MR", "other": "PR" }], " #", ["number"], " - W kolejce scalania"],
   "439345325a9ae520": [["term", "select", { "cr": "zgłoszenie zmian", "mr": "MR", "other": "PR" }], " roboczy"],
   "aa0228a72764ac78": [["term", "select", { "cr": "zgłoszenie zmian", "mr": "MR", "other": "PR" }], " #", ["number"], " - Roboczy"],
   "3c0c3387a3fc0968": [["term", "select", { "cr": "zgłoszenie zmian", "mr": "MR", "other": "PR" }], " zamknięty"],
@@ -7806,6 +7820,23 @@
   "2533fb04e87ded96": "Przeszukiwanie...",
   "abfc2d0b78393de8": "Nie udało się przeszukać hosta",
   "c697fb7652f28276": "Brak pasujących zgłoszeń lub change requestów",
+  "35500cd19dd9709f": "Czeka na swoją kolej",
+  "953ddb20ffd8c83f": "Trwają testy kolejki",
+  "8e6aa2d1077d22ba": "Gotowe do scalenia",
+  "a0b6d7be55c622d1": "Nie można scalić",
+  "ca7677c8c9ccdfbd": "Zablokowano",
+  "e28362fa12004057": "Scalenie za mniej niż minutę",
+  "dca83ea9cfcc8430": ["Scalenie za około ", ["minutes"], " min"],
+  "bc9e00230744c268": ["Scalenie za około ", ["hours"], " godz."],
+  "1e8e174fe55bb6c3": ["Scalenie za około ", ["hours"], " godz. ", ["minutes"], " min"],
+  "0d13959ec88b5ec3": "Poza kolejnością, scalane osobno",
+  "f5d8cfc3bf3bfc5d": "Poza kolejnością",
+  "ccbdd9f472930a90": "Scalane osobno",
+  "b9b806dd631ee811": "Następne do scalenia",
+  "9bca168850c0a508": [["place"], " z ", ["queueSize"]],
+  "1fec74d5db04285f": ["Dodano do kolejki ", { "i": 1, "v": "v" }, " przez ", { "i": 2, "v": "v" }],
+  "7fa1f74f9dad743b": ["Dodano do kolejki ", { "i": 1, "v": "v" }],
+  "efe958c4de7aa9ee": "Pokaż kolejkę",
   "0637345f4c31d918": [["count", "plural", { "few": ["jeszcze ", ["formatted"], " odpowiedzi"], "many": ["jeszcze ", ["formatted"], " odpowiedzi"], "one": ["jeszcze ", ["formatted"], " odpowiedź"], "other": ["jeszcze ", ["formatted"], " odpowiedzi"] }]],
   "1d152e8d87ec59ff": "Więcej odpowiedzi",
   "8ad6e11f6c70f005": "Zobacz na hoście",
@@ -8113,6 +8144,7 @@
   "5fff69737b24d87d": "Wersja robocza",
   "bcdbd67c1aa33eca": "Zamknięte",
   "a47b852425d1385a": "Scalone",
+  "5df7bfa72cffc476": "W kolejce scalania",
   "1b604ba15b1939c0": "Otwórz na hoście",
   "90affb45e8855742": ["Otwórz na ", ["host"]],
   "3e8600bbd366d3b6": "Kopiuj link",

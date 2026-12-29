@@ -1,3 +1,4 @@
+import { pullRequestInMergeQueue } from "@t3tools/client-runtime/state/pull-requests";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
@@ -120,7 +121,11 @@ function LinkPullRequestPreview({
   );
   if (preview === null) return identity;
   const state = resolvePullRequestState(
-    { state: preview.state, isDraft: preview.isDraft ?? false },
+    {
+      state: preview.state,
+      isDraft: preview.isDraft ?? false,
+      inMergeQueue: pullRequestInMergeQueue(preview),
+    },
     messages,
   );
   const author = preview.author?.login ?? "ghost";

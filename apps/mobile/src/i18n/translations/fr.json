@@ -5674,18 +5674,18 @@
   "0bb45e49433354bd": "Ce message a déjà démarré, la modification a donc été abandonnée.",
   "463fcb12d9b63828": "Impossible d’appliquer le choix du modèle",
   "7e29ccd5cb6fa639": ["Ce choix de modèle n’a pas été enregistré. ", ["detail"]],
-  "9d0c24b338fe5036": [
+  "5f63c6aab8857cef": [
     [
       "term",
       "select",
       {
-        "cr": ["Demande de modification #", ["number"], " ", ["state", "select", { "draft": "brouillon", "merged": "fusionnée", "open": "ouverte", "other": "fermée", "pending": "statut en attente" }]],
-        "mr": ["Merge request #", ["number"], " ", ["state", "select", { "draft": "brouillon", "merged": "fusionnée", "open": "ouverte", "other": "fermée", "pending": "statut en attente" }]],
-        "other": ["Pull request #", ["number"], " ", ["state", "select", { "draft": "brouillon", "merged": "fusionnée", "open": "ouverte", "other": "fermée", "pending": "statut en attente" }]]
+        "cr": ["Demande de modification #", ["number"], " ", ["state", "select", { "draft": "brouillon", "merged": "fusionnée", "open": "ouverte", "other": "fermée", "pending": "statut en attente", "queued": "en file de fusion" }]],
+        "mr": ["Merge request #", ["number"], " ", ["state", "select", { "draft": "brouillon", "merged": "fusionnée", "open": "ouverte", "other": "fermée", "pending": "statut en attente", "queued": "en file de fusion" }]],
+        "other": ["Pull request #", ["number"], " ", ["state", "select", { "draft": "brouillon", "merged": "fusionnée", "open": "ouverte", "other": "fermée", "pending": "statut en attente", "queued": "en file de fusion" }]]
       }
     ]
   ],
-  "8ecfa2d0860e1232": [
+  "5fa514a25df3707c": [
     [
       "term",
       "select",
@@ -5695,8 +5695,8 @@
             "count",
             "plural",
             {
-              "one": [["count"], " demande de modification dans la pile, ", ["state", "select", { "draft": "brouillon", "merged": "fusionnée", "open": "ouverte", "other": "fermée", "pending": "statut en attente" }]],
-              "other": [["count"], " demandes de modification dans la pile, ", ["state", "select", { "draft": "brouillons", "merged": "fusionnées", "open": "ouvertes", "other": "fermées", "pending": "statut en attente" }]]
+              "one": [["count"], " demande de modification dans la pile, ", ["state", "select", { "draft": "brouillon", "merged": "fusionnée", "open": "ouverte", "other": "fermée", "pending": "statut en attente", "queued": "en file de fusion" }]],
+              "other": [["count"], " demandes de modification dans la pile, ", ["state", "select", { "draft": "brouillons", "merged": "fusionnées", "open": "ouvertes", "other": "fermées", "pending": "statut en attente", "queued": "en file de fusion" }]]
             }
           ]
         ],
@@ -5705,8 +5705,8 @@
             "count",
             "plural",
             {
-              "one": [["count"], " merge request dans la pile, ", ["state", "select", { "draft": "brouillon", "merged": "fusionnée", "open": "ouverte", "other": "fermée", "pending": "statut en attente" }]],
-              "other": [["count"], " merge requests dans la pile, ", ["state", "select", { "draft": "brouillons", "merged": "fusionnées", "open": "ouvertes", "other": "fermées", "pending": "statut en attente" }]]
+              "one": [["count"], " merge request dans la pile, ", ["state", "select", { "draft": "brouillon", "merged": "fusionnée", "open": "ouverte", "other": "fermée", "pending": "statut en attente", "queued": "en file de fusion" }]],
+              "other": [["count"], " merge requests dans la pile, ", ["state", "select", { "draft": "brouillons", "merged": "fusionnées", "open": "ouvertes", "other": "fermées", "pending": "statut en attente", "queued": "en file de fusion" }]]
             }
           ]
         ],
@@ -5715,15 +5715,15 @@
             "count",
             "plural",
             {
-              "one": [["count"], " pull request dans la pile, ", ["state", "select", { "draft": "brouillon", "merged": "fusionnée", "open": "ouverte", "other": "fermée", "pending": "statut en attente" }]],
-              "other": [["count"], " pull requests dans la pile, ", ["state", "select", { "draft": "brouillons", "merged": "fusionnées", "open": "ouvertes", "other": "fermées", "pending": "statut en attente" }]]
+              "one": [["count"], " pull request dans la pile, ", ["state", "select", { "draft": "brouillon", "merged": "fusionnée", "open": "ouverte", "other": "fermée", "pending": "statut en attente", "queued": "en file de fusion" }]],
+              "other": [["count"], " pull requests dans la pile, ", ["state", "select", { "draft": "brouillons", "merged": "fusionnées", "open": "ouvertes", "other": "fermées", "pending": "statut en attente", "queued": "en file de fusion" }]]
             }
           ]
         ]
       }
     ]
   ],
-  "dfcd30bae1af67d3": [
+  "8fa0652a65d24bbc": [
     [
       "term",
       "select",
@@ -5733,8 +5733,8 @@
             "count",
             "plural",
             {
-              "one": [["count"], " demande de modification associée, globalement ", ["state", "select", { "draft": "brouillon", "merged": "fusionné", "open": "ouvert", "other": "fermé", "pending": "statut en attente" }]],
-              "other": [["count"], " demandes de modification associées, globalement ", ["state", "select", { "draft": "brouillon", "merged": "fusionné", "open": "ouvert", "other": "fermé", "pending": "statut en attente" }]]
+              "one": [["count"], " demande de modification associée, globalement ", ["state", "select", { "draft": "brouillon", "merged": "fusionné", "open": "ouvert", "other": "fermé", "pending": "statut en attente", "queued": "en file de fusion" }]],
+              "other": [["count"], " demandes de modification associées, globalement ", ["state", "select", { "draft": "brouillon", "merged": "fusionné", "open": "ouvert", "other": "fermé", "pending": "statut en attente", "queued": "en file de fusion" }]]
             }
           ]
         ],
@@ -5743,8 +5743,8 @@
             "count",
             "plural",
             {
-              "one": [["count"], " merge request associée, globalement ", ["state", "select", { "draft": "brouillon", "merged": "fusionné", "open": "ouvert", "other": "fermé", "pending": "statut en attente" }]],
-              "other": [["count"], " merge requests associées, globalement ", ["state", "select", { "draft": "brouillon", "merged": "fusionné", "open": "ouvert", "other": "fermé", "pending": "statut en attente" }]]
+              "one": [["count"], " merge request associée, globalement ", ["state", "select", { "draft": "brouillon", "merged": "fusionné", "open": "ouvert", "other": "fermé", "pending": "statut en attente", "queued": "en file de fusion" }]],
+              "other": [["count"], " merge requests associées, globalement ", ["state", "select", { "draft": "brouillon", "merged": "fusionné", "open": "ouvert", "other": "fermé", "pending": "statut en attente", "queued": "en file de fusion" }]]
             }
           ]
         ],
@@ -5753,8 +5753,8 @@
             "count",
             "plural",
             {
-              "one": [["count"], " pull request associée, globalement ", ["state", "select", { "draft": "brouillon", "merged": "fusionné", "open": "ouvert", "other": "fermé", "pending": "statut en attente" }]],
-              "other": [["count"], " pull requests associées, globalement ", ["state", "select", { "draft": "brouillon", "merged": "fusionné", "open": "ouvert", "other": "fermé", "pending": "statut en attente" }]]
+              "one": [["count"], " pull request associée, globalement ", ["state", "select", { "draft": "brouillon", "merged": "fusionné", "open": "ouvert", "other": "fermé", "pending": "statut en attente", "queued": "en file de fusion" }]],
+              "other": [["count"], " pull requests associées, globalement ", ["state", "select", { "draft": "brouillon", "merged": "fusionné", "open": "ouvert", "other": "fermé", "pending": "statut en attente", "queued": "en file de fusion" }]]
             }
           ]
         ]
@@ -6243,6 +6243,7 @@
   "ebb18a7a7d62c401": "Approuvée",
   "1fa0046331b64509": "Revue",
   "e21086c6eecee99f": [["additions", "plural", { "=1": [["additions"], " ajout"], "other": [["additions"], " ajouts"] }], ", ", ["deletions", "plural", { "=1": [["deletions"], " suppression"], "other": [["deletions"], " suppressions"] }]],
+  "5df7bfa72cffc476": "En file de fusion",
   "653692a820450798": [["passed"], " sur ", ["total"], " réussies"],
   "31d72dc8c4834ab1": [["count", "plural", { "one": [["count"], " terminé"], "other": [["count"], " terminés"] }]],
   "f3174755b76d201b": ["Clos : ", ["title"]],

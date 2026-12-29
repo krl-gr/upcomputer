@@ -79,6 +79,7 @@ import type {
   PullRequestFileStats,
   PullRequestHeads,
   PullRequestMergeRules,
+  PullRequestOverviewFields,
   PullRequestPreview as PullRequestPreviewQuery,
   PullRequestSubject,
   RepositoryAuthors,
@@ -137,6 +138,7 @@ interface ListItemFields {
   readonly latestReviews?: ReadonlyArray<LatestReviewFields> | undefined;
   readonly labels?: ReadonlyArray<LabelFields> | undefined;
   readonly statusCheckRollup?: ReadonlyArray<CheckFields> | null | undefined;
+  readonly isInMergeQueue?: boolean | undefined;
 }
 
 interface LabelFields {
@@ -434,6 +436,8 @@ export interface GitHubPullRequestListItem {
   readonly hasTeamReviewRequest: boolean;
   readonly labels: ReadonlyArray<PullRequestLabel>;
   readonly checksState: PullRequestChecksState | null;
+  /** Absent where the read did not ask (off github.com). */
+  readonly inMergeQueue?: boolean;
 }
 
 export interface GitHubPullRequestDetail extends GitHubPullRequestListItem {
@@ -593,6 +597,7 @@ function autoMergeFields(
   const autoMergeMethod = toMergeMethod(raw.autoMergeRequest?.mergeMethod);
   const entry = raw.isInMergeQueue ? raw.mergeQueueEntry : null;
   return {
+    ...(raw.isInMergeQueue === undefined ? {} : { inMergeQueue: raw.isInMergeQueue }),
     ...(raw.autoMergeRequest === undefined
       ? {}
       : { autoMergeEnabled: raw.autoMergeRequest !== null || raw.isInMergeQueue === true }),
@@ -902,6 +907,7 @@ function toListItem(raw: ListItemFields): GitHubPullRequestListItem {
     hasTeamReviewRequest: hasTeamReviewRequest(raw.reviewRequests),
     labels: toLabels(raw.labels),
     checksState: rollupChecksState(raw.statusCheckRollup),
+    ...(raw.isInMergeQueue === undefined ? {} : { inMergeQueue: raw.isInMergeQueue }),
   };
 }
 
@@ -1047,6 +1053,7 @@ function toRow(
       ...toListItem({
         ...node,
         latestReviews: verdictReviewsOf(node),
+        isInMergeQueue: Exit.isSuccess(dotCom) ? dotCom.value.isInMergeQueue : undefined,
         reviewRequests,
         labels: nodesOf(node.labels),
         statusCheckRollup: Exit.isSuccess(dotCom)
@@ -1113,6 +1120,7 @@ export function pullRequestLookup(changeRequest: {
 }
 
 export interface GitHubPullRequestSummary {
+  readonly inMergeQueue?: boolean;
   readonly number: number;
   readonly title: string;
   readonly url: string;
@@ -1135,7 +1143,8 @@ export interface GitHubPullRequestSummary {
 }
 
 export function toPullRequestSummary(
-  pr: PullRequestSummaryFieldsBase & VerdictReviewFields & Parameters<typeof toStackMembership>[0],
+  pr: PullRequestSummaryFieldsBase & { readonly isInMergeQueue?: boolean } & VerdictReviewFields &
+    Parameters<typeof toStackMembership>[0],
 ): GitHubPullRequestSummary {
   return {
     number: pr.number,
@@ -1145,6 +1154,7 @@ export function toPullRequestSummary(
     baseBranch: pr.baseRefName,
     state: toState(pr),
     isDraft: pr.isDraft,
+    ...(pr.isInMergeQueue === undefined ? {} : { inMergeQueue: pr.isInMergeQueue }),
     closedAt: trimmed(pr.closedAt),
     mergedAt: trimmed(pr.mergedAt),
     updatedAt: pr.updatedAt,
@@ -1260,6 +1270,27 @@ export function toRepositoryMergeCapabilities(
   };
 }
 
+function queueDetails(pr: PullRequestOverviewFields): PullRequestMergeQueueEntry | undefined {
+  const entry = pr.isInMergeQueue ? pr.mergeQueueEntry : null;
+  if (!entry) return undefined;
+  const entries = entry.mergeQueue?.entries;
+  const index = nodesOf(entries).findIndex((node) => node.pullRequest?.number === pr.number);
+  const place = index >= 0 ? index + 1 : Math.max(1, entry.position);
+  return {
+    state: MERGE_QUEUE_STATES[entry.state],
+    position: entry.position,
+    place,
+    ...(entries ? { queueSize: Math.max(place, entries.totalCount) } : {}),
+    enqueuedAt: entry.enqueuedAt,
+    enqueuer: trimmed(entry.enqueuer.login),
+    estimatedSecondsToMerge:
+      entry.estimatedTimeToMerge == null ? null : Math.max(0, entry.estimatedTimeToMerge),
+    jump: entry.jump,
+    solo: entry.solo,
+    queueUrl: trimmed(entry.mergeQueue?.url),
+  };
+}
+
 export function toPullRequestCore(result: CoreResult): GitHubPullRequestCore | null {
   const repository = result.repository;
   const pr = repository?.pullRequest;
@@ -1267,6 +1298,7 @@ export function toPullRequestCore(result: CoreResult): GitHubPullRequestCore | n
   const rollup = nodesOf(pr.commits)[0]?.commit.statusCheckRollup;
   const contexts = rollup?.contexts;
   const removal = "mergeQueueRemovals" in pr ? nodesOf(pr.mergeQueueRemovals).at(-1) : undefined;
+  const mergeQueue = "isInMergeQueue" in pr ? queueDetails(pr) : undefined;
   return {
     ...(removal === undefined || !("id" in removal)
       ? {}
@@ -1314,6 +1346,7 @@ export function toPullRequestCore(result: CoreResult): GitHubPullRequestCore | n
             ]
           : toCheckContexts(nodesOf(contexts)),
     }),
+    ...(mergeQueue === undefined ? {} : { mergeQueue }),
     headRepositoryNameWithOwner: trimmed(pr.headRepository?.nameWithOwner),
     maintainerCanModify: pr.maintainerCanModify,
     canEditMaintainerEdits:

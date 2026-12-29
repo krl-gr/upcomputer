@@ -6053,18 +6053,18 @@
   "0bb45e49433354bd": "Ta wiadomość już się zaczęła, więc edycja została odrzucona.",
   "463fcb12d9b63828": "Nie udało się zastosować wyboru modelu",
   "7e29ccd5cb6fa639": ["Ten wybór modelu nie został zapisany. ", ["detail"]],
-  "9d0c24b338fe5036": [
+  "5f63c6aab8857cef": [
     [
       "term",
       "select",
       {
-        "cr": ["#", ["number"], " zgłoszenie zmiany ", ["state", "select", { "draft": "szkic", "merged": "scalone", "open": "otwarte", "other": "zamknięte", "pending": "status oczekujący" }]],
-        "mr": ["#", ["number"], " merge request ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący" }]],
-        "other": ["#", ["number"], " pull request ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący" }]]
+        "cr": ["#", ["number"], " zgłoszenie zmiany ", ["state", "select", { "draft": "szkic", "merged": "scalone", "open": "otwarte", "other": "zamknięte", "pending": "status oczekujący", "queued": "w kolejce scalania" }]],
+        "mr": ["#", ["number"], " merge request ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący", "queued": "w kolejce scalania" }]],
+        "other": ["#", ["number"], " pull request ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący", "queued": "w kolejce scalania" }]]
       }
     ]
   ],
-  "8ecfa2d0860e1232": [
+  "5fa514a25df3707c": [
     [
       "term",
       "select",
@@ -6074,10 +6074,10 @@
             "count",
             "plural",
             {
-              "few": [["count"], " zgłoszenia zmiany w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalone", "open": "otwarte", "other": "zamknięte", "pending": "status oczekujący" }]],
-              "many": [["count"], " zgłoszeń zmiany w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalone", "open": "otwarte", "other": "zamknięte", "pending": "status oczekujący" }]],
-              "one": [["count"], " zgłoszenie zmiany w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalone", "open": "otwarte", "other": "zamknięte", "pending": "status oczekujący" }]],
-              "other": [["count"], " zgłoszeń zmiany w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalone", "open": "otwarte", "other": "zamknięte", "pending": "status oczekujący" }]]
+              "few": [["count"], " zgłoszenia zmiany w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalone", "open": "otwarte", "other": "zamknięte", "pending": "status oczekujący", "queued": "w kolejce scalania" }]],
+              "many": [["count"], " zgłoszeń zmiany w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalone", "open": "otwarte", "other": "zamknięte", "pending": "status oczekujący", "queued": "w kolejce scalania" }]],
+              "one": [["count"], " zgłoszenie zmiany w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalone", "open": "otwarte", "other": "zamknięte", "pending": "status oczekujący", "queued": "w kolejce scalania" }]],
+              "other": [["count"], " zgłoszeń zmiany w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalone", "open": "otwarte", "other": "zamknięte", "pending": "status oczekujący", "queued": "w kolejce scalania" }]]
             }
           ]
         ],
@@ -6086,10 +6086,10 @@
             "count",
             "plural",
             {
-              "few": [["count"], " merge requesty w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący" }]],
-              "many": [["count"], " merge requestów w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący" }]],
-              "one": [["count"], " merge request w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący" }]],
-              "other": [["count"], " merge requestów w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący" }]]
+              "few": [["count"], " merge requesty w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący", "queued": "w kolejce scalania" }]],
+              "many": [["count"], " merge requestów w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący", "queued": "w kolejce scalania" }]],
+              "one": [["count"], " merge request w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący", "queued": "w kolejce scalania" }]],
+              "other": [["count"], " merge requestów w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący", "queued": "w kolejce scalania" }]]
             }
           ]
         ],
@@ -6098,17 +6098,17 @@
             "count",
             "plural",
             {
-              "few": [["count"], " pull requesty w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący" }]],
-              "many": [["count"], " pull requestów w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący" }]],
-              "one": [["count"], " pull request w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący" }]],
-              "other": [["count"], " pull requestów w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący" }]]
+              "few": [["count"], " pull requesty w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący", "queued": "w kolejce scalania" }]],
+              "many": [["count"], " pull requestów w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący", "queued": "w kolejce scalania" }]],
+              "one": [["count"], " pull request w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący", "queued": "w kolejce scalania" }]],
+              "other": [["count"], " pull requestów w stosie, ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący", "queued": "w kolejce scalania" }]]
             }
           ]
         ]
       }
     ]
   ],
-  "dfcd30bae1af67d3": [
+  "8fa0652a65d24bbc": [
     [
       "term",
       "select",
@@ -6118,10 +6118,10 @@
             "count",
             "plural",
             {
-              "few": [["count"], " podłączone zgłoszenia zmiany, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalone", "open": "otwarte", "other": "zamknięte", "pending": "status oczekujący" }]],
-              "many": [["count"], " podłączonych zgłoszeń zmiany, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalone", "open": "otwarte", "other": "zamknięte", "pending": "status oczekujący" }]],
-              "one": [["count"], " podłączone zgłoszenie zmiany, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalone", "open": "otwarte", "other": "zamknięte", "pending": "status oczekujący" }]],
-              "other": [["count"], " podłączonych zgłoszeń zmiany, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalone", "open": "otwarte", "other": "zamknięte", "pending": "status oczekujący" }]]
+              "few": [["count"], " podłączone zgłoszenia zmiany, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalone", "open": "otwarte", "other": "zamknięte", "pending": "status oczekujący", "queued": "w kolejce scalania" }]],
+              "many": [["count"], " podłączonych zgłoszeń zmiany, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalone", "open": "otwarte", "other": "zamknięte", "pending": "status oczekujący", "queued": "w kolejce scalania" }]],
+              "one": [["count"], " podłączone zgłoszenie zmiany, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalone", "open": "otwarte", "other": "zamknięte", "pending": "status oczekujący", "queued": "w kolejce scalania" }]],
+              "other": [["count"], " podłączonych zgłoszeń zmiany, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalone", "open": "otwarte", "other": "zamknięte", "pending": "status oczekujący", "queued": "w kolejce scalania" }]]
             }
           ]
         ],
@@ -6130,10 +6130,10 @@
             "count",
             "plural",
             {
-              "few": [["count"], " podłączone merge requesty, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący" }]],
-              "many": [["count"], " podłączonych merge requestów, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący" }]],
-              "one": [["count"], " podłączony merge request, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący" }]],
-              "other": [["count"], " podłączonych merge requestów, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący" }]]
+              "few": [["count"], " podłączone merge requesty, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący", "queued": "w kolejce scalania" }]],
+              "many": [["count"], " podłączonych merge requestów, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący", "queued": "w kolejce scalania" }]],
+              "one": [["count"], " podłączony merge request, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący", "queued": "w kolejce scalania" }]],
+              "other": [["count"], " podłączonych merge requestów, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący", "queued": "w kolejce scalania" }]]
             }
           ]
         ],
@@ -6142,10 +6142,10 @@
             "count",
             "plural",
             {
-              "few": [["count"], " podłączone pull requesty, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący" }]],
-              "many": [["count"], " podłączonych pull requestów, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący" }]],
-              "one": [["count"], " podłączony pull request, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący" }]],
-              "other": [["count"], " podłączonych pull requestów, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący" }]]
+              "few": [["count"], " podłączone pull requesty, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący", "queued": "w kolejce scalania" }]],
+              "many": [["count"], " podłączonych pull requestów, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący", "queued": "w kolejce scalania" }]],
+              "one": [["count"], " podłączony pull request, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący", "queued": "w kolejce scalania" }]],
+              "other": [["count"], " podłączonych pull requestów, ogółem ", ["state", "select", { "draft": "szkic", "merged": "scalony", "open": "otwarty", "other": "zamknięty", "pending": "status oczekujący", "queued": "w kolejce scalania" }]]
             }
           ]
         ]
@@ -6662,6 +6662,7 @@
     ", ",
     ["deletions", "plural", { "few": [["deletions"], " usunięcia"], "many": [["deletions"], " usunięć"], "one": [["deletions"], " usunięcie"], "other": [["deletions"], " usunięć"] }]
   ],
+  "5df7bfa72cffc476": "W kolejce scalania",
   "653692a820450798": [["passed"], " z ", ["total"], " przeszło"],
   "31d72dc8c4834ab1": [["count", "plural", { "few": [["count"], " zakończone"], "many": [["count"], " zakończonych"], "one": [["count"], " zakończona"], "other": [["count"], " zakończonych"] }]],
   "f3174755b76d201b": ["Dokończone: ", ["title"]],

@@ -23,6 +23,7 @@ import {
   PULL_REQUEST_PAGE_ROW_CLASS,
   PULL_REQUEST_ROW_CLASS,
   PULL_REQUEST_ROW_NUMBER_CLASS,
+  PULL_REQUEST_ROW_QUEUED_NUMBER_CLASS,
   PullRequestRowAuthor,
   PullRequestRowGlyph,
   PullRequestRowLines,
@@ -91,7 +92,7 @@ function PullRequestRowStatusWord({
 }
 
 /**
- * What an open pull request waits on, in words: failing checks first, then conflicts, requested
+ * What an open pull request waits on, in words: the merge queue first, then failing checks, then conflicts, requested
  * changes, a draft, your review, running checks, a missing review, and last ready or passing.
  * Null when there is nothing to say, so the row keeps its time-only layout.
  */
@@ -109,6 +110,14 @@ function pullRequestRowStatus(entry: EnvironmentPullRequestEntry, resolve: Messa
         label={<span className="truncate">{label}</span>}
       />
     );
+  if (entry.inMergeQueue) {
+    const queued = resolvePullRequestState(entry, resolve);
+    return (
+      <PullRequestRowStatusWord Icon={queued.Icon} toneClassName={queued.toneClassName}>
+        {queued.label}
+      </PullRequestRowStatusWord>
+    );
+  }
   if (entry.checksState === "failing") return checks(<T>Checks failing</T>);
   // A draft's conflict outranks the draft here; the shared resolver hides it for other callers.
   const conflict = resolvePullRequestConflict({ ...entry, isDraft: false }, resolve);
@@ -239,6 +248,7 @@ function PullRequestRowImpl({
         <PullRequestRowGlyph
           state={entry.state}
           isDraft={entry.isDraft}
+          inMergeQueue={entry.inMergeQueue}
           mergeability={entry.mergeability}
           baseBranch={entry.baseBranch}
           className="mt-0.75 self-start"
@@ -246,7 +256,11 @@ function PullRequestRowImpl({
         <PullRequestRowLines
           number={
             <span
-              className={PULL_REQUEST_ROW_NUMBER_CLASS}
+              className={
+                entry.state === "open" && entry.inMergeQueue
+                  ? PULL_REQUEST_ROW_QUEUED_NUMBER_CLASS
+                  : PULL_REQUEST_ROW_NUMBER_CLASS
+              }
               onContextMenu={(event) => {
                 event.preventDefault();
                 event.stopPropagation();

@@ -411,6 +411,51 @@ describe("pull request detail decoding", () => {
     pullRequest?: Record<string, unknown>,
   ) => expectSuccess(decodePullRequestCoreJson(coreJson(rollup, pullRequest)));
 
+  it("places a queued pull request by the queue's own order", () => {
+    const entry = (numbers: ReadonlyArray<number>, position: number) => ({
+      position,
+      state: "AWAITING_CHECKS",
+      enqueuedAt: "2026-07-05T00:00:00Z",
+      estimatedTimeToMerge: 720,
+      jump: false,
+      solo: false,
+      enqueuer: { __typename: "User", login: "octocat" },
+      mergeQueue: {
+        url: "https://github.com/acme/repo/queue/main",
+        entries: {
+          totalCount: numbers.length,
+          nodes: numbers.map((number) => ({ pullRequest: { number } })),
+        },
+      },
+    });
+    const number = detailOf([]).number;
+    expect(
+      detailOf([], {
+        isInMergeQueue: true,
+        mergeQueueEntry: entry([number + 1, number, number + 2], 7),
+      }).mergeQueue,
+    ).toEqual({
+      position: 7,
+      place: 2,
+      queueSize: 3,
+      state: "awaiting-checks",
+      enqueuedAt: "2026-07-05T00:00:00Z",
+      enqueuer: "octocat",
+      estimatedSecondsToMerge: 720,
+      jump: false,
+      solo: false,
+      queueUrl: "https://github.com/acme/repo/queue/main",
+    });
+    // Past the entries read, `position` stands in.
+    expect(
+      detailOf([], { isInMergeQueue: true, mergeQueueEntry: entry([], 4) }).mergeQueue?.place,
+    ).toBe(4);
+    expect(
+      detailOf([], { isInMergeQueue: true, mergeQueueEntry: null }).mergeQueue,
+    ).toBeUndefined();
+    expect(detailOf([]).mergeQueue).toBeUndefined();
+  });
+
   it.each([
     [{}, true],
     [{ headRepositoryOwner: { __typename: "Organization", login: "team" } }, false],

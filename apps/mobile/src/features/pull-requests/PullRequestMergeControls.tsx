@@ -145,8 +145,8 @@ export function PullRequestMergeControls(props: {
               }
             : pr.mergeQueue
               ? {
-                  label: gt`Queued (#${{ position: pr.mergeQueue.position }}, ${select({ state: pr.mergeQueue.state }, { queued: "waiting", mergeable: "ready to merge", unmergeable: "cannot merge", locked: "locked", other: "awaiting checks" })})`,
-                  icon: "clock",
+                  label: gt`Queued (#${{ position: pr.mergeQueue.place ?? Math.max(1, pr.mergeQueue.position) }}, ${select({ state: pr.mergeQueue.state }, { queued: "waiting", mergeable: "ready to merge", unmergeable: "cannot merge", locked: "locked", other: "awaiting checks" })})`,
+                  icon: PullRequestGlyph.queued,
                 }
               : pr.mergeability === "conflicting"
                 ? { label: gt`Resolve conflicts to merge`, icon: PullRequestGlyph.conflicting }

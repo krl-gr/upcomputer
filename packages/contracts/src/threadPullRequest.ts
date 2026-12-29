@@ -56,6 +56,8 @@ export const ThreadPullRequestSnapshot = Schema.Struct({
   checksState: Schema.optional(Schema.NullOr(PullRequestChecksState)),
   mergeability: Schema.optional(PullRequestMergeability),
   rebaseRequired: Schema.optional(Schema.Boolean),
+  /** Absent where the host does not report a merge queue. */
+  inMergeQueue: Schema.optional(Schema.Boolean),
 });
 export type ThreadPullRequestSnapshot = typeof ThreadPullRequestSnapshot.Type;
 

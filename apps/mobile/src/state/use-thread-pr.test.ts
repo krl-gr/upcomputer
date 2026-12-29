@@ -67,6 +67,26 @@ describe("resolveThreadPrSource compatibility", () => {
   });
 });
 
+describe("merge queue badge", () => {
+  const queued = (number: number, state: "open" | "merged" = "open") => {
+    const link = linkedPr(number);
+    return { ...link, snapshot: { ...link.snapshot!, state, inMergeQueue: true } };
+  };
+  const present = (...pullRequests: ThreadPullRequestLink[]) =>
+    resolveThreadPrSource({ pullRequests, linkedPullRequest: null, branchPullRequest: null }, true)
+      .linkedPresentation;
+
+  it("marks one queued pull request, a group with one, and not a merged one", () => {
+    expect(present(queued(1))).toMatchObject({
+      inMergeQueue: true,
+      textClassName: "text-adaptive-orange-600-400",
+      accessibilityLabel: "#1 pull request in merge queue",
+    });
+    expect(present(linkedPr(1), queued(2))).toMatchObject({ state: "open", inMergeQueue: true });
+    expect(present(queued(1, "merged"))).toMatchObject({ state: "merged", inMergeQueue: false });
+  });
+});
+
 describe("git menu linked pull requests", () => {
   it("caps inline items at three, counts open PRs, and suppresses a duplicate open_pr quick action", () => {
     const links = [

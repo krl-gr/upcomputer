@@ -3464,7 +3464,6 @@
   ],
   "ecbacbb523d589e4": [["term", "select", { "cr": "Änderungsanfrage", "mr": "Merge Request", "other": "Pull Request" }]],
   "287e7058664a2a5b": [["term", "select", { "cr": "Änderungsanfrage-URL, Checkout-Befehl oder #42", "mr": "MR-URL, Checkout-Befehl oder #42", "other": "PR-URL, Checkout-Befehl oder #42" }]],
-  "67bc582c6ade2a55": [["state", "select", { "closed": "geschlossen", "merged": "gemergt", "open": "offen", "other": [["state"]] }]],
   "bc305367f8565619": [["term", "select", { "cr": "Änderungsanfrage wird aufgelöst...", "mr": "Merge Request wird aufgelöst...", "other": "Pull Request wird aufgelöst..." }]],
   "599453e38fabc528": "Lokal wird vorbereitet...",
   "409d4e3b30b7277b": "Lokal",
@@ -3678,6 +3677,16 @@
       { "one": ["Stack aus ", ["count"], " ", ["term", "select", { "cr": "Änderungsanfrage", "mr": "Merge Request", "other": "Pull Request" }], ", offen"], "other": ["Stack aus ", ["count"], " ", ["term", "select", { "cr": "Änderungsanfragen", "mr": "Merge Requests", "other": "Pull Requests" }], ", offen"] }
     ]
   ],
+  "c564bbea4da82961": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Stack aus ", ["count"], " ", ["term", "select", { "cr": "Änderungsanfrage", "mr": "Merge Request", "other": "Pull Request" }], ", in der Merge-Warteschlange"],
+        "other": ["Stack aus ", ["count"], " ", ["term", "select", { "cr": "Änderungsanfragen", "mr": "Merge Requests", "other": "Pull Requests" }], ", in der Merge-Warteschlange"]
+      }
+    ]
+  ],
   "2278f65910506846": [
     [
       "count",
@@ -3703,11 +3712,14 @@
     ]
   ],
   "6b76175b7c5c7080": [["others", "plural", { "one": [["tooltip"], " und ", ["others"], " weiterer verknüpft; insgesamt offen"], "other": [["tooltip"], " und ", ["others"], " weitere verknüpft; insgesamt offen"] }]],
+  "80e6cbd27ae47997": [["others", "plural", { "one": [["tooltip"], " und ", ["others"], " weiterer verknüpft; insgesamt in der Merge-Warteschlange"], "other": [["tooltip"], " und ", ["others"], " weitere verknüpft; insgesamt in der Merge-Warteschlange"] }]],
   "0e697d50e6e5b9ae": [["others", "plural", { "one": [["tooltip"], " und ", ["others"], " weiterer verknüpft; insgesamt Entwurf"], "other": [["tooltip"], " und ", ["others"], " weitere verknüpft; insgesamt Entwurf"] }]],
   "4cbc54dbe086dd0b": [["others", "plural", { "one": [["tooltip"], " und ", ["others"], " weiterer verknüpft; insgesamt geschlossen"], "other": [["tooltip"], " und ", ["others"], " weitere verknüpft; insgesamt geschlossen"] }]],
   "72d4dd9bec240b93": [["others", "plural", { "one": [["tooltip"], " und ", ["others"], " weiterer verknüpft; insgesamt gemergt"], "other": [["tooltip"], " und ", ["others"], " weitere verknüpft; insgesamt gemergt"] }]],
   "7c626c1b827282e6": [["term", "select", { "cr": "Änderungsanfrage offen", "mr": "MR offen", "other": "PR offen" }]],
   "67f48ea219837606": [["term", "select", { "cr": ["Änderungsanfrage #", ["number"], " – Offen"], "mr": ["MR #", ["number"], " – Offen"], "other": ["PR #", ["number"], " – Offen"] }]],
+  "2fc80eeedafa2ac4": [["term", "select", { "cr": "Änderungsanfrage", "mr": "MR", "other": "PR" }], " in der Merge-Warteschlange"],
+  "66afc162c98c2bdf": [["term", "select", { "cr": "Änderungsanfrage", "mr": "MR", "other": "PR" }], " #", ["number"], " - In der Merge-Warteschlange"],
   "439345325a9ae520": [["term", "select", { "cr": "Änderungsanfrage Entwurf", "mr": "MR Entwurf", "other": "PR Entwurf" }]],
   "aa0228a72764ac78": [["term", "select", { "cr": ["Änderungsanfrage #", ["number"], " – Entwurf"], "mr": ["MR #", ["number"], " – Entwurf"], "other": ["PR #", ["number"], " – Entwurf"] }]],
   "3c0c3387a3fc0968": [["term", "select", { "cr": "Änderungsanfrage geschlossen", "mr": "MR geschlossen", "other": "PR geschlossen" }]],
@@ -7446,6 +7458,23 @@
   "2533fb04e87ded96": "Wird gesucht...",
   "abfc2d0b78393de8": "Der Host konnte nicht durchsucht werden",
   "c697fb7652f28276": "Keine passenden Issues oder Änderungsanfragen",
+  "35500cd19dd9709f": "Wartet, bis es an der Reihe ist",
+  "953ddb20ffd8c83f": "Prüfungen der Warteschlange laufen",
+  "8e6aa2d1077d22ba": "Bereit zum Mergen",
+  "a0b6d7be55c622d1": "Merge nicht möglich",
+  "ca7677c8c9ccdfbd": "Gesperrt",
+  "e28362fa12004057": "Merge in unter einer Minute",
+  "dca83ea9cfcc8430": ["Merge in etwa ", ["minutes"], " Min."],
+  "bc9e00230744c268": ["Merge in etwa ", ["hours"], " Std."],
+  "1e8e174fe55bb6c3": ["Merge in etwa ", ["hours"], " Std. ", ["minutes"], " Min."],
+  "0d13959ec88b5ec3": "In der Warteschlange vorgezogen, wird einzeln gemergt",
+  "f5d8cfc3bf3bfc5d": "In der Warteschlange vorgezogen",
+  "ccbdd9f472930a90": "Wird einzeln gemergt",
+  "b9b806dd631ee811": "Als Nächstes an der Reihe",
+  "9bca168850c0a508": [["place"], " von ", ["queueSize"]],
+  "1fec74d5db04285f": ["Eingereiht ", { "i": 1, "v": "v" }, " von ", { "i": 2, "v": "v" }],
+  "7fa1f74f9dad743b": ["Eingereiht ", { "i": 1, "v": "v" }],
+  "efe958c4de7aa9ee": "Warteschlange anzeigen",
   "0637345f4c31d918": [["count", "plural", { "one": [["formatted"], " weitere Antwort"], "other": [["formatted"], " weitere Antworten"] }]],
   "1d152e8d87ec59ff": "Weitere Antworten",
   "8ad6e11f6c70f005": "Auf dem Host ansehen",
@@ -7732,6 +7761,7 @@
   "5fff69737b24d87d": "Entwurf",
   "bcdbd67c1aa33eca": "Geschlossen",
   "a47b852425d1385a": "Gemergt",
+  "5df7bfa72cffc476": "In der Merge-Warteschlange",
   "1b604ba15b1939c0": "Auf dem Host öffnen",
   "90affb45e8855742": ["Auf ", ["host"], " öffnen"],
   "3e8600bbd366d3b6": "Link kopieren",

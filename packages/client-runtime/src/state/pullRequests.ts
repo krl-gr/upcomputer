@@ -259,7 +259,10 @@ function clearDisabledAutoMerge<
 >(value: T) {
   if (value.autoMergeEnabled !== false) return value;
   const { autoMergeMethod: _disarmed, mergeQueue: _dequeued, ...rest } = value;
-  return rest;
+  return {
+    ...rest,
+    ...("inMergeQueue" in value ? { inMergeQueue: false } : {}),
+  };
 }
 
 function withEdit<T extends object>(
@@ -271,16 +274,12 @@ function withEdit<T extends object>(
   const changed = fields.filter(
     (field) => edit[field] !== undefined && held[field] !== edit[field],
   );
-  let next =
+  const next =
     changed.length === 0
       ? held
       : { ...held, ...Object.fromEntries(changed.map((field) => [field, edit[field]])) };
-  if (
-    edit.autoMergeEnabled === false &&
-    (next.autoMergeMethod !== undefined || next.mergeQueue !== undefined)
-  ) {
-    const { autoMergeMethod: _disarmed, mergeQueue: _dequeued, ...withoutAutoMerge } = next;
-    next = withoutAutoMerge;
+  if (edit.autoMergeEnabled === false && fields.includes("autoMergeEnabled")) {
+    return clearDisabledAutoMerge({ ...next, autoMergeEnabled: false }) as T;
   }
   return next as T;
 }
@@ -514,7 +513,7 @@ export function newestPullRequestSummary(
 
 export type ObservedPullRequestStatus = Pick<
   PullRequestSummary,
-  "state" | "isDraft" | "title" | "updatedAt"
+  "state" | "isDraft" | "title" | "updatedAt" | "inMergeQueue"
 >;
 
 /**
@@ -537,10 +536,13 @@ export function reconcileThreadPullRequestSnapshots(
     };
     if (comparePullRequestSummaries(saved, answer) < 0) return link;
     const isDraft = answer.isDraft ?? snapshot.isDraft;
+    const inMergeQueue =
+      answer.state === "open" ? (answer.inMergeQueue ?? snapshot.inMergeQueue) : false;
     if (
       answer.state === snapshot.state &&
       isDraft === snapshot.isDraft &&
-      answer.title === snapshot.title
+      answer.title === snapshot.title &&
+      (inMergeQueue ?? false) === (snapshot.inMergeQueue ?? false)
     )
       return link;
     changed = true;
@@ -552,6 +554,7 @@ export function reconcileThreadPullRequestSnapshots(
         isDraft,
         title: answer.title,
         updatedAt: answer.updatedAt,
+        ...(inMergeQueue === undefined ? {} : { inMergeQueue }),
       },
     };
   });
@@ -638,7 +641,11 @@ export function patchPullRequestListEntries<Entry extends PullRequestListEntry>(
         "isDraft",
         "mergeability",
         "updatedAt",
+        "inMergeQueue",
       ]),
+      ...(reply.state !== "open" && entry.inMergeQueue !== undefined
+        ? { inMergeQueue: false }
+        : {}),
     };
     return listKeeps(input, next, pending) ? [next] : [];
   });
@@ -1514,8 +1521,15 @@ export function pullRequestDetailToVcsStatus(
     headRef: detail.headBranch,
     state: detail.state,
     ...(detail.isDraft === true ? { isDraft: true } : {}),
+    ...(pullRequestInMergeQueue(detail) ? { inMergeQueue: true } : {}),
     updatedAt: detail.updatedAt,
   };
+}
+
+export function pullRequestInMergeQueue(
+  value: Pick<PullRequestSummary, "state" | "mergeQueue" | "inMergeQueue">,
+) {
+  return value.state === "open" && (value.inMergeQueue ?? value.mergeQueue !== undefined);
 }
 
 export function createPullRequestEnvironmentAtoms<R, E>(
@@ -1636,6 +1650,7 @@ export function createPullRequestEnvironmentAtoms<R, E>(
         rereads: (value, reply) =>
           !isStalePullRequestReply(value, reply) &&
           ((value.state === "closed" && reply.state === "open") ||
+            (pullRequestInMergeQueue(reply) && value.mergeQueue?.place === undefined) ||
             (reply.headSha !== undefined && reply.headSha !== value.headSha)),
         patch: (_input, value, _reference, reply) => {
           if (isStalePullRequestReply(value, reply)) return value;
@@ -1659,6 +1674,7 @@ export function createPullRequestEnvironmentAtoms<R, E>(
               "autoMergeEnabled",
               "autoMergeMethod",
               "mergeQueue",
+              "inMergeQueue",
             ]),
           };
           return clearDisabledAutoMerge(patched);

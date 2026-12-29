@@ -8,8 +8,9 @@ import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
 import { useDebouncedValue } from "@tanstack/react-pacer";
 import { useRef, useState } from "react";
-import { T, useGT, Var, select, part, useMessages } from "gt-react";
+import { T, useGT, Var, select, useMessages } from "gt-react";
 import { changeRequestTermKind } from "./pullRequest/changeRequestTerm";
+import { resolvePullRequestState } from "./pullRequest/pullRequestPresentation";
 
 import {
   readCachedPullRequestResolution,
@@ -54,19 +55,6 @@ interface PullRequestThreadDialogProps {
     worktreePath: string | null;
     pullRequestUrl: string;
   }) => Promise<void> | void;
-}
-
-function pullRequestStatusTone(state: string | undefined): string {
-  switch (state) {
-    case "merged":
-      return "text-violet-600 dark:text-violet-300/90";
-    case "closed":
-      return "text-zinc-500 dark:text-zinc-400/80";
-    case "open":
-      return "text-emerald-600 dark:text-emerald-300/90";
-    default:
-      return "text-muted-foreground";
-  }
 }
 
 export function PullRequestThreadDialog({
@@ -145,7 +133,16 @@ export function PullRequestThreadDialog({
       parsedReference !== parsedDebouncedReference ||
       pullRequestResolution.isPending ||
       pullRequestResolution.isFetching);
-  const statusTone = pullRequestStatusTone(resolvedPullRequest?.state);
+  const statePresentation = resolvedPullRequest
+    ? resolvePullRequestState(
+        {
+          state: resolvedPullRequest.state,
+          isDraft: resolvedPullRequest.isDraft ?? false,
+          inMergeQueue: resolvedPullRequest.inMergeQueue,
+        },
+        m,
+      )
+    : null;
 
   const handleConfirm = async (mode: "local" | "worktree") => {
     if (!preparePullRequestThreadAction.isAllowed) return;
@@ -319,16 +316,8 @@ export function PullRequestThreadDialog({
                     </T>
                   </p>
                 </div>
-                <span className={cn("shrink-0 text-xs capitalize", statusTone)}>
-                  {gt({ context: "pull request state, capitalized by CSS" })`${select(
-                    { state: resolvedPullRequest.state },
-                    {
-                      open: "open",
-                      closed: "closed",
-                      merged: "merged",
-                      other: part`${{ state: resolvedPullRequest.state }}`,
-                    },
-                  )}`}
+                <span className={cn("shrink-0 text-xs", statePresentation?.toneClassName)}>
+                  {statePresentation?.label}
                 </span>
               </div>
             </div>

@@ -2,6 +2,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import {
   comparePullRequestSummaries,
+  pullRequestInMergeQueue,
   reconcileThreadPullRequestSnapshots,
   type ObservedPullRequestStatus,
 } from "@t3tools/client-runtime/state/pull-requests";
@@ -36,12 +37,22 @@ export function observePullRequestSummary(
   if (link === undefined) return;
   const key = observationKey(environmentId, link);
   const { state, isDraft, title, updatedAt } = summary;
+  const observation: ObservedPullRequestStatus = {
+    state,
+    isDraft,
+    title,
+    updatedAt,
+    // A read that says nothing of the queue keeps what the saved link knows.
+    ...(summary.inMergeQueue === undefined && summary.mergeQueue === undefined
+      ? {}
+      : { inMergeQueue: pullRequestInMergeQueue(summary) }),
+  };
   registry.update(pullRequestObservationsAtom, (current) => {
     const previous = current.get(key);
     // A late answer read before a merge must not reopen it.
     return previous !== undefined && comparePullRequestSummaries(previous, summary) < 0
       ? current
-      : rememberBounded(current, key, { state, isDraft, title, updatedAt }, MAX_OBSERVATIONS);
+      : rememberBounded(current, key, observation, MAX_OBSERVATIONS);
   });
 }
 

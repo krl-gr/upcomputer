@@ -66,7 +66,11 @@ const writes = new Set<string>([
 ]);
 const isRef = Schema.is(PullRequestRef);
 const hasState = Schema.is(
-  Schema.Struct({ state: PullRequestState, isDraft: Schema.optional(Schema.Boolean) }),
+  Schema.Struct({
+    state: PullRequestState,
+    isDraft: Schema.optional(Schema.Boolean),
+    inMergeQueue: Schema.optional(Schema.Boolean),
+  }),
 );
 const isInvalidation = Schema.is(PullRequestInvalidateInput);
 const readTimeout = (environmentId: EnvironmentId, onTimeout?: () => void) =>
@@ -268,11 +272,16 @@ const invalidateTarget = Effect.fn("PullRequestRouting.invalidateTarget")(functi
  */
 const reportState = (
   { allowStale: _allowStale, expectedAccountId: _expectedAccountId, ...reference }: PullRequestRef,
-  status: { readonly state: PullRequestState; readonly isDraft?: boolean | undefined },
+  status: {
+    readonly state: PullRequestState;
+    readonly isDraft?: boolean | undefined;
+    readonly inMergeQueue?: boolean | undefined;
+  },
 ) =>
   request(WS_METHODS.pullRequestsReportState, {
     reference,
     state: status.state,
+    ...(status.inMergeQueue === undefined ? {} : { inMergeQueue: status.inMergeQueue }),
     ...(status.isDraft === undefined ? {} : { isDraft: status.isDraft }),
   }).pipe(Effect.timeoutOption("5 seconds"), Effect.ignore, Effect.forkDetach, Effect.asVoid);
 

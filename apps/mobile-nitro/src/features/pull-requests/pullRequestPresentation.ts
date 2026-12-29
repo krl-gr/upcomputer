@@ -27,12 +27,14 @@ export function mergeMethodKind(method: PullRequestMergeMethod | undefined) {
   return method === "fast-forward" ? "fastForward" : (method ?? "other");
 }
 
-export type Tone = "success" | "merged" | "danger" | "warning" | "muted";
+export type Tone = "success" | "queued" | "merged" | "danger" | "warning" | "muted";
 
 export function toneColor(theme: Theme, tone: Tone): string {
   switch (tone) {
     case "success":
       return theme.online;
+    case "queued":
+      return theme.queued;
     case "merged":
       return theme.merged;
     case "danger":
@@ -45,7 +47,9 @@ export function toneColor(theme: Theme, tone: Tone): string {
 }
 
 /** `label` is a `msg()` string; resolve it where it renders. */
-export function pullRequestStatus(pr: Pick<PullRequestListEntry, "state" | "isDraft">) {
+export function pullRequestStatus(
+  pr: Pick<PullRequestListEntry, "state" | "isDraft" | "inMergeQueue">,
+) {
   if (pr.state === "merged")
     return {
       label: msg({ context: "pull request state" })`Merged`,
@@ -57,6 +61,12 @@ export function pullRequestStatus(pr: Pick<PullRequestListEntry, "state" | "isDr
       label: msg({ context: "pull request state" })`Closed`,
       icon: "git.pull-request.closed",
       tone: "danger",
+    } as const;
+  if (pr.inMergeQueue)
+    return {
+      label: msg({ context: "pull request state" })`In merge queue`,
+      icon: "list.number",
+      tone: "queued",
     } as const;
   if (pr.isDraft)
     return {

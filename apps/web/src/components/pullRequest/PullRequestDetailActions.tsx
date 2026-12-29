@@ -37,7 +37,7 @@ import {
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { toastManager } from "../ui/toast";
 import { readableFailure, type resolvePullRequestPrimaryControl } from "./pullRequestDetail.logic";
-import { PullRequestGlyph } from "./pullRequestIcons";
+import { PULL_REQUEST_STATE_PRESENTATION, PullRequestGlyph } from "./pullRequestIcons";
 import { ApprovalNote, type resolvePullRequestState } from "./pullRequestPresentation";
 import type { PickableEnvironment } from "./pullRequestProjectAssignment.logic";
 import {
@@ -218,12 +218,36 @@ export function PullRequestResolveConflictsButton({
   );
 }
 
+function ArmedAutoMergeBadge({ label, queued }: { label: string; queued: boolean }) {
+  const gt = useGT();
+  const Icon = queued ? PullRequestGlyph.queued : PullRequestGlyph.merged;
+  return (
+    <SharedTooltipTrigger
+      render={
+        <Badge size="control" variant={queued ? "outline" : "info"} role="img" aria-label={label}>
+          <span
+            className={cn(
+              "flex items-center gap-1",
+              queued && PULL_REQUEST_STATE_PRESENTATION.queued.toneClassName,
+            )}
+          >
+            <Icon aria-hidden className="size-3.5" />
+            <span className="@max-[30rem]/pr-header:hidden">{label}</span>
+          </span>
+        </Badge>
+      }
+      label={gt`${{ label }}: the host will merge this on its own once its requirements are met`}
+    />
+  );
+}
+
 /** The header's one prominent control, which depends on where the pull request stands. */
 export function PullRequestPrimaryAction({
   pullRequestKey,
   primaryAction,
   mergeBlockedReason,
   autoMergeArmed,
+  queued = false,
   armedAutoMergeLabel,
   pendingAutoMergeLabel,
   selectedMergeMethod,
@@ -237,6 +261,7 @@ export function PullRequestPrimaryAction({
   primaryAction: ReturnType<typeof resolvePullRequestPrimaryControl> | null;
   mergeBlockedReason: string | null;
   autoMergeArmed: boolean;
+  queued?: boolean;
   armedAutoMergeLabel: string;
   pendingAutoMergeLabel: string;
   selectedMergeMethod: PullRequestMergeMethod;
@@ -253,15 +278,7 @@ export function PullRequestPrimaryAction({
   return (
     <>
       {autoMergeArmed && primaryAction !== "auto-merge-armed" ? (
-        <SharedTooltipTrigger
-          render={
-            <Badge size="control" variant="info" role="img" aria-label={armedAutoMergeLabel}>
-              <PullRequestGlyph.merged aria-hidden className="size-3.5" />
-              <span className="@max-[30rem]/pr-header:hidden">{armedAutoMergeLabel}</span>
-            </Badge>
-          }
-          label={gt`${{ label: armedAutoMergeLabel }}: the host will merge this on its own once its requirements are met`}
-        />
+        <ArmedAutoMergeBadge label={armedAutoMergeLabel} queued={queued} />
       ) : null}
       {primaryAction === "resolve" ? (
         resolveConflicts
@@ -345,15 +362,7 @@ export function PullRequestPrimaryAction({
           }
         />
       ) : primaryAction === "auto-merge-armed" ? (
-        <SharedTooltipTrigger
-          render={
-            <Badge size="control" variant="info" role="img" aria-label={armedAutoMergeLabel}>
-              <PullRequestGlyph.merged aria-hidden className="size-3.5" />
-              <span className="@max-[30rem]/pr-header:hidden">{armedAutoMergeLabel}</span>
-            </Badge>
-          }
-          label={gt`${{ label: armedAutoMergeLabel }}: the host will merge this on its own once its requirements are met`}
-        />
+        <ArmedAutoMergeBadge label={armedAutoMergeLabel} queued={queued} />
       ) : primaryAction === "merge" ? (
         <SharedTooltipTrigger
           render={

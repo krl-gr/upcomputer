@@ -1,3 +1,4 @@
+import { pullRequestInMergeQueue } from "@t3tools/client-runtime/state/pull-requests";
 import { parsePullRequestAnchor } from "@t3tools/shared/pullRequestAnchor";
 import { usePullRequestConnected } from "./usePullRequestConnected";
 import { useAtomValue } from "@effect/atom-react";
@@ -57,7 +58,10 @@ export function PullRequestStatusMenu(props: RowProps) {
   const actions = STATUS_ACTIONS.filter(action.available);
   const gt = useGT();
   const m = useMessages();
-  const status = pullRequestStatus(props.pr, m);
+  const status = pullRequestStatus(
+    { ...props.pr, inMergeQueue: pullRequestInMergeQueue(props.pr) },
+    m,
+  );
   const terminology = sourceControlClients.get(props.pr.provider).changeRequest;
   const term = changeRequestTermKind(terminology);
   const trigger = (

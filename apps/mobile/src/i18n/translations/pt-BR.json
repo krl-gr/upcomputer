@@ -5598,18 +5598,18 @@
   "0bb45e49433354bd": "Essa mensagem já começou, então a edição foi descartada.",
   "463fcb12d9b63828": "Não foi possível aplicar a seleção de modelo",
   "7e29ccd5cb6fa639": ["A escolha de modelo não foi salva. ", ["detail"]],
-  "9d0c24b338fe5036": [
+  "5f63c6aab8857cef": [
     [
       "term",
       "select",
       {
-        "cr": ["Solicitação de alteração #", ["number"], " ", ["state", "select", { "draft": "rascunho", "merged": "mesclada", "open": "aberta", "other": "fechada", "pending": "status pendente" }]],
-        "mr": ["Merge request #", ["number"], " ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente" }]],
-        "other": ["Pull request #", ["number"], " ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente" }]]
+        "cr": ["Solicitação de alteração #", ["number"], " ", ["state", "select", { "draft": "rascunho", "merged": "mesclada", "open": "aberta", "other": "fechada", "pending": "status pendente", "queued": "na fila de merge" }]],
+        "mr": ["Merge request #", ["number"], " ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente", "queued": "na fila de merge" }]],
+        "other": ["Pull request #", ["number"], " ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente", "queued": "na fila de merge" }]]
       }
     ]
   ],
-  "8ecfa2d0860e1232": [
+  "5fa514a25df3707c": [
     [
       "term",
       "select",
@@ -5619,8 +5619,8 @@
             "count",
             "plural",
             {
-              "one": [["count"], " solicitação de alteração na pilha, ", ["state", "select", { "draft": "rascunho", "merged": "mesclada", "open": "aberta", "other": "fechada", "pending": "status pendente" }]],
-              "other": [["count"], " solicitações de alteração na pilha, ", ["state", "select", { "draft": "rascunho", "merged": "mesclada", "open": "aberta", "other": "fechada", "pending": "status pendente" }]]
+              "one": [["count"], " solicitação de alteração na pilha, ", ["state", "select", { "draft": "rascunho", "merged": "mesclada", "open": "aberta", "other": "fechada", "pending": "status pendente", "queued": "na fila de merge" }]],
+              "other": [["count"], " solicitações de alteração na pilha, ", ["state", "select", { "draft": "rascunho", "merged": "mesclada", "open": "aberta", "other": "fechada", "pending": "status pendente", "queued": "na fila de merge" }]]
             }
           ]
         ],
@@ -5629,8 +5629,8 @@
             "count",
             "plural",
             {
-              "one": [["count"], " merge request na pilha, ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente" }]],
-              "other": [["count"], " merge requests na pilha, ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente" }]]
+              "one": [["count"], " merge request na pilha, ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente", "queued": "na fila de merge" }]],
+              "other": [["count"], " merge requests na pilha, ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente", "queued": "na fila de merge" }]]
             }
           ]
         ],
@@ -5639,15 +5639,15 @@
             "count",
             "plural",
             {
-              "one": [["count"], " pull request na pilha, ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente" }]],
-              "other": [["count"], " pull requests na pilha, ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente" }]]
+              "one": [["count"], " pull request na pilha, ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente", "queued": "na fila de merge" }]],
+              "other": [["count"], " pull requests na pilha, ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente", "queued": "na fila de merge" }]]
             }
           ]
         ]
       }
     ]
   ],
-  "dfcd30bae1af67d3": [
+  "8fa0652a65d24bbc": [
     [
       "term",
       "select",
@@ -5657,8 +5657,8 @@
             "count",
             "plural",
             {
-              "one": [["count"], " solicitação de alteração vinculada, no geral ", ["state", "select", { "draft": "rascunho", "merged": "mesclada", "open": "aberta", "other": "fechada", "pending": "status pendente" }]],
-              "other": [["count"], " solicitações de alteração vinculadas, no geral ", ["state", "select", { "draft": "rascunho", "merged": "mesclada", "open": "aberta", "other": "fechada", "pending": "status pendente" }]]
+              "one": [["count"], " solicitação de alteração vinculada, no geral ", ["state", "select", { "draft": "rascunho", "merged": "mesclada", "open": "aberta", "other": "fechada", "pending": "status pendente", "queued": "na fila de merge" }]],
+              "other": [["count"], " solicitações de alteração vinculadas, no geral ", ["state", "select", { "draft": "rascunho", "merged": "mesclada", "open": "aberta", "other": "fechada", "pending": "status pendente", "queued": "na fila de merge" }]]
             }
           ]
         ],
@@ -5667,8 +5667,8 @@
             "count",
             "plural",
             {
-              "one": [["count"], " merge request vinculado, no geral ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente" }]],
-              "other": [["count"], " merge requests vinculados, no geral ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente" }]]
+              "one": [["count"], " merge request vinculado, no geral ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente", "queued": "na fila de merge" }]],
+              "other": [["count"], " merge requests vinculados, no geral ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente", "queued": "na fila de merge" }]]
             }
           ]
         ],
@@ -5677,8 +5677,8 @@
             "count",
             "plural",
             {
-              "one": [["count"], " pull request vinculado, no geral ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente" }]],
-              "other": [["count"], " pull requests vinculados, no geral ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente" }]]
+              "one": [["count"], " pull request vinculado, no geral ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente", "queued": "na fila de merge" }]],
+              "other": [["count"], " pull requests vinculados, no geral ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente", "queued": "na fila de merge" }]]
             }
           ]
         ]
@@ -6165,6 +6165,7 @@
   "ebb18a7a7d62c401": "Aprovado",
   "1fa0046331b64509": "Revisão",
   "e21086c6eecee99f": [["additions", "plural", { "=1": [["additions"], " adição"], "other": [["additions"], " adições"] }], ", ", ["deletions", "plural", { "=1": [["deletions"], " remoção"], "other": [["deletions"], " remoções"] }]],
+  "5df7bfa72cffc476": "Na fila de merge",
   "653692a820450798": [["passed"], " de ", ["total"], " passaram"],
   "31d72dc8c4834ab1": [["count", "plural", { "one": [["count"], " concluído"], "other": [["count"], " concluídos"] }]],
   "f3174755b76d201b": ["Concluída: ", ["title"]],

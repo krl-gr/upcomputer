@@ -5,6 +5,7 @@ import * as Schema from "effect/Schema";
 import { describe, expect, it } from "@effect/vitest";
 
 import {
+  PullRequestMergeQueueEntry,
   type PullRequestDetail,
   PullRequestListResult,
   resolvePullRequestAuthorFilter,
@@ -147,4 +148,23 @@ describe("resolvePullRequestAuthorFilter", () => {
     expect(resolvePullRequestAuthorFilter("me", "bilal")).toBe("bilal");
     expect(resolvePullRequestAuthorFilter(" @Me ", "bilal")).toBe("bilal");
   });
+});
+
+it("accepts both a compact queue action reply and a full queue entry", () => {
+  const decode = Schema.decodeUnknownSync(PullRequestMergeQueueEntry);
+  const action = { state: "queued", position: 0 };
+  const detail = {
+    ...action,
+    place: 1,
+    queueSize: 3,
+    enqueuedAt: "2026-07-05T00:00:00Z",
+    enqueuer: "octocat",
+    jump: false,
+    solo: true,
+    estimatedSecondsToMerge: null,
+    queueUrl: "https://github.com/acme/web/queue/main",
+  };
+  expect(decode(action)).toEqual(action);
+  expect(decode(detail)).toEqual(detail);
+  expect(() => decode({ ...detail, place: 0 })).toThrow();
 });

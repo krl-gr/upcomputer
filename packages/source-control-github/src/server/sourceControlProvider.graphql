@@ -25,6 +25,11 @@ fragment PullRequestNode on PullRequest {
   }
 }
 
+# Merge queue membership is asked of github.com only: Enterprise Server rejects unknown fields.
+fragment PullRequestNodeMergeQueue on PullRequest {
+  isInMergeQueue
+}
+
 query PullRequestsByHead(
   $owner: String!
   $name: String!
@@ -48,10 +53,41 @@ query PullRequestsByHead(
   }
 }
 
+query PullRequestsByHeadWithMergeQueue(
+  $owner: String!
+  $name: String!
+  $head: String!
+  $states: [PullRequestState!]
+  $first: Int!
+) {
+  repository(owner: $owner, name: $name) {
+    pullRequests(
+      headRefName: $head
+      states: $states
+      first: $first
+      orderBy: { field: CREATED_AT, direction: DESC }
+    ) {
+      nodes {
+        ...PullRequestNode
+        ...PullRequestNodeMergeQueue
+      }
+    }
+  }
+}
+
 query PullRequestByNumber($owner: String!, $name: String!, $number: Int!) {
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
       ...PullRequestNode
+    }
+  }
+}
+
+query PullRequestByNumberWithMergeQueue($owner: String!, $name: String!, $number: Int!) {
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $number) {
+      ...PullRequestNode
+      ...PullRequestNodeMergeQueue
     }
   }
 }

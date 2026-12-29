@@ -1,3 +1,4 @@
+import { pullRequestInMergeQueue } from "@t3tools/client-runtime/state/pull-requests";
 import { useAtomValue } from "@effect/atom-react";
 import { mSource, msg, T, useGT, useMessages } from "gt-react";
 import { contextMenuSourceOf } from "../contextMenuSource";
@@ -216,9 +217,13 @@ export interface PullRequestTabStatus {
   number: number;
   state: PullRequestState;
   isDraft: boolean;
+  inMergeQueue?: boolean | undefined;
 }
 
-export type PullRequestTabStatusSeed = Pick<PullRequestTabStatus, "state" | "isDraft">;
+export type PullRequestTabStatusSeed = Pick<
+  PullRequestTabStatus,
+  "state" | "isDraft" | "inMergeQueue"
+>;
 
 function shouldOpenDefaultBrowserProfileFromMenuClick(pointerType: string | undefined): boolean {
   return pointerType !== "touch";
@@ -1012,6 +1017,10 @@ function PullRequestSurfaceIcon({
     {
       state: status.state,
       isDraft: status.isDraft ?? seed?.isDraft ?? false,
+      inMergeQueue: pullRequestInMergeQueue({
+        ...status,
+        inMergeQueue: status.inMergeQueue ?? seed?.inMergeQueue,
+      }),
     },
     m,
   );

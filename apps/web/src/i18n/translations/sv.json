@@ -3097,7 +3097,6 @@
   "22ab13452c9af08b": ["Hämta en ", ["term", "select", { "cr": "ändringsbegäran", "mr": "merge request", "other": "pull request" }], " från ", ["provider"], " och skapa sedan utkasttråden i huvudrepot eller i en egen worktree."],
   "ecbacbb523d589e4": [["term", "select", { "cr": "ändringsbegäran", "mr": "merge request", "other": "pull request" }]],
   "287e7058664a2a5b": ["URL för ", ["term", "select", { "cr": "ändringsbegäran", "mr": "MR", "other": "PR" }], ", checkout-kommando eller #42"],
-  "67bc582c6ade2a55": [["state", "select", { "closed": "stängd", "merged": "mergad", "open": "öppen", "other": [["state"]] }]],
   "bc305367f8565619": ["Hämtar ", ["term", "select", { "cr": "ändringsbegäran", "mr": "merge request", "other": "pull request" }], "..."],
   "599453e38fabc528": "Förbereder lokalt...",
   "409d4e3b30b7277b": "Lokalt",
@@ -3311,6 +3310,16 @@
       { "one": ["Stack med ", ["count"], " ", ["term", "select", { "cr": "ändringsbegäran", "mr": "merge request", "other": "pull request" }], ", öppen"], "other": ["Stack med ", ["count"], " ", ["term", "select", { "cr": "ändringsbegäranden", "mr": "merge requests", "other": "pull requests" }], ", öppen"] }
     ]
   ],
+  "c564bbea4da82961": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Stack med ", ["count"], " ", ["term", "select", { "cr": "ändringsbegäran", "mr": "merge request", "other": "pull request" }], ", i merge-kön"],
+        "other": ["Stack med ", ["count"], " ", ["term", "select", { "cr": "ändringsbegäranden", "mr": "merge requests", "other": "pull requests" }], ", i merge-kön"]
+      }
+    ]
+  ],
   "2278f65910506846": [
     [
       "count",
@@ -3333,11 +3342,14 @@
     ]
   ],
   "6b76175b7c5c7080": [["others", "plural", { "one": [["tooltip"], " och ", ["others"], " till länkad; totalt öppen"], "other": [["tooltip"], " och ", ["others"], " till länkade; totalt öppen"] }]],
+  "80e6cbd27ae47997": [["others", "plural", { "one": [["tooltip"], " och ", ["others"], " till länkad; totalt i merge-kön"], "other": [["tooltip"], " och ", ["others"], " till länkade; totalt i merge-kön"] }]],
   "0e697d50e6e5b9ae": [["others", "plural", { "one": [["tooltip"], " och ", ["others"], " till länkad; totalt utkast"], "other": [["tooltip"], " och ", ["others"], " till länkade; totalt utkast"] }]],
   "4cbc54dbe086dd0b": [["others", "plural", { "one": [["tooltip"], " och ", ["others"], " till länkad; totalt stängd"], "other": [["tooltip"], " och ", ["others"], " till länkade; totalt stängd"] }]],
   "72d4dd9bec240b93": [["others", "plural", { "one": [["tooltip"], " och ", ["others"], " till länkad; totalt mergad"], "other": [["tooltip"], " och ", ["others"], " till länkade; totalt mergad"] }]],
   "7c626c1b827282e6": [["term", "select", { "cr": "Ändringsbegäran", "mr": "MR", "other": "PR" }], " öppen"],
   "67f48ea219837606": [["term", "select", { "cr": "Ändringsbegäran", "mr": "MR", "other": "PR" }], " #", ["number"], " – öppen"],
+  "2fc80eeedafa2ac4": [["term", "select", { "cr": "ändringsbegäran", "mr": "MR", "other": "PR" }], " i merge-kön"],
+  "66afc162c98c2bdf": [["term", "select", { "cr": "ändringsbegäran", "mr": "MR", "other": "PR" }], " #", ["number"], " - I merge-kön"],
   "439345325a9ae520": [["term", "select", { "cr": "Ändringsbegäran", "mr": "MR", "other": "PR" }], " utkast"],
   "aa0228a72764ac78": [["term", "select", { "cr": "Ändringsbegäran", "mr": "MR", "other": "PR" }], " #", ["number"], " – utkast"],
   "3c0c3387a3fc0968": [["term", "select", { "cr": "Ändringsbegäran", "mr": "MR", "other": "PR" }], " stängd"],
@@ -7007,6 +7019,23 @@
   "2533fb04e87ded96": "Söker...",
   "abfc2d0b78393de8": "Kunde inte söka på värden",
   "c697fb7652f28276": "Inga matchande ärenden eller ändringsbegäranden",
+  "35500cd19dd9709f": "Väntar på sin tur",
+  "953ddb20ffd8c83f": "Kör köns kontroller",
+  "8e6aa2d1077d22ba": "Redo att slås ihop",
+  "a0b6d7be55c622d1": "Kan inte slås ihop",
+  "ca7677c8c9ccdfbd": "Låst",
+  "e28362fa12004057": "Slås ihop inom en minut",
+  "dca83ea9cfcc8430": ["Slås ihop om cirka ", ["minutes"], " min"],
+  "bc9e00230744c268": ["Slås ihop om cirka ", ["hours"], " h"],
+  "1e8e174fe55bb6c3": ["Slås ihop om cirka ", ["hours"], " h ", ["minutes"], " min"],
+  "0d13959ec88b5ec3": "Gick före i kön, slås ihop ensam",
+  "f5d8cfc3bf3bfc5d": "Gick före i kön",
+  "ccbdd9f472930a90": "Slås ihop ensam",
+  "b9b806dd631ee811": "Näst på tur att slås ihop",
+  "9bca168850c0a508": [["place"], " av ", ["queueSize"]],
+  "1fec74d5db04285f": ["Köad ", { "i": 1, "v": "v" }, " av ", { "i": 2, "v": "v" }],
+  "7fa1f74f9dad743b": ["Köad ", { "i": 1, "v": "v" }],
+  "efe958c4de7aa9ee": "Visa kön",
   "0637345f4c31d918": [["count", "plural", { "one": [["formatted"], " svar till"], "other": [["formatted"], " svar till"] }]],
   "1d152e8d87ec59ff": "Fler svar",
   "8ad6e11f6c70f005": "Visa på värden",
@@ -7268,6 +7297,7 @@
   "5fff69737b24d87d": "Utkast",
   "bcdbd67c1aa33eca": "Stängd",
   "a47b852425d1385a": "Mergad",
+  "5df7bfa72cffc476": "I merge-kön",
   "1b604ba15b1939c0": "Öppna på värden",
   "90affb45e8855742": ["Öppna på ", ["host"]],
   "3e8600bbd366d3b6": "Kopiera länk",

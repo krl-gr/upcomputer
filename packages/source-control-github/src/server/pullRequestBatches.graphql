@@ -98,6 +98,8 @@ query PullRequestSummaryWithStacks($owner: String!, $name: String!, $number: Int
       stackEntry {
         position
       }
+      # Merge queues, like stacks, are asked of github.com only.
+      isInMergeQueue
     }
   }
 }
@@ -128,6 +130,7 @@ query PullRequestStats($owner: String!, $name: String!, $number: Int!) {
 query PullRequestStackMembership($owner: String!, $name: String!, $number: Int!) {
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
+      isInMergeQueue
       stack {
         number
         size

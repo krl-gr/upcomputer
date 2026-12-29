@@ -57,17 +57,28 @@ export const PullRequestNode = Schema.Struct({
 })
 export interface PullRequestNode extends Schema.Struct.Type<typeof PullRequestNode.fields> {}
 
+/**
+ * `fragment PullRequestNodeMergeQueue on PullRequest`
+ *
+ * A repository pull request.
+ */
+export const PullRequestNodeMergeQueue = Schema.Struct({
+  /** Indicates whether the pull request is in a merge queue */
+  isInMergeQueue: Schema.Boolean
+})
+export interface PullRequestNodeMergeQueue extends Schema.Struct.Type<typeof PullRequestNodeMergeQueue.fields> {}
+
 /** The connection type for PullRequest. */
-export const PullRequestConnection = Schema.Struct({
+export const PullRequestsByHeadRepositoryPullRequestsPullRequestConnection = Schema.Struct({
   /** A list of nodes. */
   nodes: Schema.NullOr(Schema.Array(Schema.NullOr(PullRequestNode)))
 })
-export interface PullRequestConnection extends Schema.Struct.Type<typeof PullRequestConnection.fields> {}
+export interface PullRequestsByHeadRepositoryPullRequestsPullRequestConnection extends Schema.Struct.Type<typeof PullRequestsByHeadRepositoryPullRequestsPullRequestConnection.fields> {}
 
 /** A repository contains the content for a project. */
 export const PullRequestsByHeadRepositoryRepository = Schema.Struct({
   /** A list of pull requests that have been opened in the repository. */
-  pullRequests: PullRequestConnection
+  pullRequests: PullRequestsByHeadRepositoryPullRequestsPullRequestConnection
 })
 export interface PullRequestsByHeadRepositoryRepository extends Schema.Struct.Type<typeof PullRequestsByHeadRepositoryRepository.fields> {}
 
@@ -103,6 +114,62 @@ export const PullRequestsByHead = GraphQL.query("PullRequestsByHead", {
 export declare namespace PullRequestsByHead {
   export type Variables = typeof PullRequestsByHead.variables.Type
   export type Result = typeof PullRequestsByHead.result.Type
+}
+
+/** A repository pull request. */
+export const PullRequest = Schema.Struct({
+  ...PullRequestNode.fields,
+  ...PullRequestNodeMergeQueue.fields
+})
+export interface PullRequest extends Schema.Struct.Type<typeof PullRequest.fields> {}
+
+/** The connection type for PullRequest. */
+export const PullRequestsByHeadWithMergeQueueRepositoryPullRequestsPullRequestConnection = Schema.Struct({
+  /** A list of nodes. */
+  nodes: Schema.NullOr(Schema.Array(Schema.NullOr(PullRequest)))
+})
+export interface PullRequestsByHeadWithMergeQueueRepositoryPullRequestsPullRequestConnection extends Schema.Struct.Type<typeof PullRequestsByHeadWithMergeQueueRepositoryPullRequestsPullRequestConnection.fields> {}
+
+/** A repository contains the content for a project. */
+export const PullRequestsByHeadWithMergeQueueRepositoryRepository = Schema.Struct({
+  /** A list of pull requests that have been opened in the repository. */
+  pullRequests: PullRequestsByHeadWithMergeQueueRepositoryPullRequestsPullRequestConnection
+})
+export interface PullRequestsByHeadWithMergeQueueRepositoryRepository extends Schema.Struct.Type<typeof PullRequestsByHeadWithMergeQueueRepositoryRepository.fields> {}
+
+/** `query PullRequestsByHeadWithMergeQueue` */
+export const PullRequestsByHeadWithMergeQueue = GraphQL.query("PullRequestsByHeadWithMergeQueue", {
+  document: {
+    variables: [
+      { name: "owner", body: "String!" },
+      { name: "name", body: "String!" },
+      { name: "head", body: "String!" },
+      { name: "states", body: "[PullRequestState!]" },
+      { name: "first", body: "Int!" }
+    ],
+    selections: [
+      { name: "repository", body: ["(owner:$", "owner", " name:$", "name", "){pullRequests(headRefName:$", "head", " states:$", "states", " first:$", "first", " orderBy:{field:CREATED_AT direction:DESC}){nodes{...PullRequestNode...PullRequestNodeMergeQueue}}}"] }
+    ],
+    fragments: [
+      { name: "PullRequestNode", body: ["on PullRequest{number title url baseRefName headRefName headRefOid state isDraft mergedAt closedAt updatedAt isCrossRepository headRepository{name nameWithOwner}headRepositoryOwner{__typename login}}"] },
+      { name: "PullRequestNodeMergeQueue", body: ["on PullRequest{isInMergeQueue}"] }
+    ]
+  },
+  variables: {
+    owner: Schema.String,
+    name: Schema.String,
+    head: Schema.String,
+    states: Schema.optional(Schema.NullOr(Schema.Array(Shared.PullRequestState))),
+    first: Shared.Int
+  },
+  result: Schema.Struct({
+    /** Lookup a given repository by the owner and repository name. */
+    repository: Schema.NullOr(PullRequestsByHeadWithMergeQueueRepositoryRepository)
+  })
+})
+export declare namespace PullRequestsByHeadWithMergeQueue {
+  export type Variables = typeof PullRequestsByHeadWithMergeQueue.variables.Type
+  export type Result = typeof PullRequestsByHeadWithMergeQueue.result.Type
 }
 
 /** A repository contains the content for a project. */
@@ -142,5 +209,43 @@ export declare namespace PullRequestByNumber {
   export type Result = typeof PullRequestByNumber.result.Type
 }
 
+/** A repository contains the content for a project. */
+export const PullRequestByNumberWithMergeQueueRepositoryRepository = Schema.Struct({
+  /** Returns a single pull request from the current repository by number. */
+  pullRequest: Schema.NullOr(PullRequest)
+})
+export interface PullRequestByNumberWithMergeQueueRepositoryRepository extends Schema.Struct.Type<typeof PullRequestByNumberWithMergeQueueRepositoryRepository.fields> {}
+
+/** `query PullRequestByNumberWithMergeQueue` */
+export const PullRequestByNumberWithMergeQueue = GraphQL.query("PullRequestByNumberWithMergeQueue", {
+  document: {
+    variables: [
+      { name: "owner", body: "String!" },
+      { name: "name", body: "String!" },
+      { name: "number", body: "Int!" }
+    ],
+    selections: [
+      { name: "repository", body: ["(owner:$", "owner", " name:$", "name", "){pullRequest(number:$", "number", "){...PullRequestNode...PullRequestNodeMergeQueue}}"] }
+    ],
+    fragments: [
+      { name: "PullRequestNode", body: ["on PullRequest{number title url baseRefName headRefName headRefOid state isDraft mergedAt closedAt updatedAt isCrossRepository headRepository{name nameWithOwner}headRepositoryOwner{__typename login}}"] },
+      { name: "PullRequestNodeMergeQueue", body: ["on PullRequest{isInMergeQueue}"] }
+    ]
+  },
+  variables: {
+    owner: Schema.String,
+    name: Schema.String,
+    number: Shared.Int
+  },
+  result: Schema.Struct({
+    /** Lookup a given repository by the owner and repository name. */
+    repository: Schema.NullOr(PullRequestByNumberWithMergeQueueRepositoryRepository)
+  })
+})
+export declare namespace PullRequestByNumberWithMergeQueue {
+  export type Variables = typeof PullRequestByNumberWithMergeQueue.variables.Type
+  export type Result = typeof PullRequestByNumberWithMergeQueue.result.Type
+}
+
 /** Every operation in sourceControlProvider.graphql. */
-export const SourceControlProviderGraphQLGroup = GraphQLGroup.make(PullRequestsByHead, PullRequestByNumber)
+export const SourceControlProviderGraphQLGroup = GraphQLGroup.make(PullRequestsByHead, PullRequestsByHeadWithMergeQueue, PullRequestByNumber, PullRequestByNumberWithMergeQueue)

@@ -5433,18 +5433,18 @@
   "0bb45e49433354bd": "Meddelandet har redan startat, så redigeringen kastades.",
   "463fcb12d9b63828": "Kunde inte tillämpa modellvalet",
   "7e29ccd5cb6fa639": ["Det här modellvalet sparades inte. ", ["detail"]],
-  "9d0c24b338fe5036": [
+  "5f63c6aab8857cef": [
     [
       "term",
       "select",
       {
-        "cr": ["#", ["number"], " ändringsbegäran ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]],
-        "mr": ["#", ["number"], " merge request ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]],
-        "other": ["#", ["number"], " pull request ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]]
+        "cr": ["#", ["number"], " ändringsbegäran ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande", "queued": "i merge-kön" }]],
+        "mr": ["#", ["number"], " merge request ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande", "queued": "i merge-kön" }]],
+        "other": ["#", ["number"], " pull request ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande", "queued": "i merge-kön" }]]
       }
     ]
   ],
-  "8ecfa2d0860e1232": [
+  "5fa514a25df3707c": [
     [
       "term",
       "select",
@@ -5454,8 +5454,8 @@
             "count",
             "plural",
             {
-              "one": [["count"], " ändringsbegäran i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]],
-              "other": [["count"], " ändringsbegäranden i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande" }]]
+              "one": [["count"], " ändringsbegäran i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande", "queued": "i merge-kön" }]],
+              "other": [["count"], " ändringsbegäranden i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande", "queued": "i merge-kön" }]]
             }
           ]
         ],
@@ -5464,8 +5464,8 @@
             "count",
             "plural",
             {
-              "one": [["count"], " merge request i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]],
-              "other": [["count"], " merge requests i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande" }]]
+              "one": [["count"], " merge request i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande", "queued": "i merge-kön" }]],
+              "other": [["count"], " merge requests i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande", "queued": "i merge-kön" }]]
             }
           ]
         ],
@@ -5474,15 +5474,15 @@
             "count",
             "plural",
             {
-              "one": [["count"], " pull request i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]],
-              "other": [["count"], " pull requests i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande" }]]
+              "one": [["count"], " pull request i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande", "queued": "i merge-kön" }]],
+              "other": [["count"], " pull requests i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande", "queued": "i merge-kön" }]]
             }
           ]
         ]
       }
     ]
   ],
-  "dfcd30bae1af67d3": [
+  "8fa0652a65d24bbc": [
     [
       "term",
       "select",
@@ -5492,8 +5492,8 @@
             "count",
             "plural",
             {
-              "one": [["count"], " länkad ändringsbegäran, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]],
-              "other": [["count"], " länkade ändringsbegäranden, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande" }]]
+              "one": [["count"], " länkad ändringsbegäran, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande", "queued": "i merge-kön" }]],
+              "other": [["count"], " länkade ändringsbegäranden, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande", "queued": "i merge-kön" }]]
             }
           ]
         ],
@@ -5502,8 +5502,8 @@
             "count",
             "plural",
             {
-              "one": [["count"], " länkad merge request, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]],
-              "other": [["count"], " länkade merge requests, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande" }]]
+              "one": [["count"], " länkad merge request, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande", "queued": "i merge-kön" }]],
+              "other": [["count"], " länkade merge requests, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande", "queued": "i merge-kön" }]]
             }
           ]
         ],
@@ -5512,8 +5512,8 @@
             "count",
             "plural",
             {
-              "one": [["count"], " länkad pull request, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]],
-              "other": [["count"], " länkade pull requests, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande" }]]
+              "one": [["count"], " länkad pull request, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande", "queued": "i merge-kön" }]],
+              "other": [["count"], " länkade pull requests, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande", "queued": "i merge-kön" }]]
             }
           ]
         ]
@@ -6000,6 +6000,7 @@
   "ebb18a7a7d62c401": "Godkänd",
   "1fa0046331b64509": "Granskning",
   "e21086c6eecee99f": [["additions"], " tillägg, ", ["deletions", "plural", { "one": [["deletions"], " borttagning"], "other": [["deletions"], " borttagningar"] }]],
+  "5df7bfa72cffc476": "I merge-kön",
   "653692a820450798": [["passed"], " av ", ["total"], " godkända"],
   "31d72dc8c4834ab1": [["count", "plural", { "one": [["count"], " slutförd"], "other": [["count"], " slutförda"] }]],
   "f3174755b76d201b": ["Klar: ", ["title"]],

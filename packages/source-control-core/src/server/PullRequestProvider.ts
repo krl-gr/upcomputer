@@ -91,6 +91,7 @@ export interface PullRequestProviderFailure {
 }
 
 export interface ProviderChangeRequest {
+  readonly inMergeQueue?: boolean | undefined;
   readonly stack?: PullRequestStackMembership;
   readonly number: number;
   readonly title: string;
@@ -118,6 +119,7 @@ export interface ProviderChangeRequest {
 }
 
 export interface ProviderChangeRequestSummary {
+  readonly inMergeQueue?: boolean | undefined;
   readonly number: number;
   readonly title: string;
   readonly url: string;

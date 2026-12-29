@@ -125,6 +125,7 @@ fragment PullRequestRowChecks on PullRequest {
 # github.com only. The rollup is the last commit's; asked for here, GitHub does not list the
 # commits of every row first: a hundred rows take 1.9s, not 3.7s.
 fragment PullRequestRowDotCom on PullRequest {
+  isInMergeQueue
   statusCheckRollup {
     state
   }

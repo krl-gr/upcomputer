@@ -5015,36 +5015,36 @@
   "0bb45e49433354bd": "해당 메시지는 이미 시작되어 편집 내용이 삭제되었습니다.",
   "463fcb12d9b63828": "모델 선택을 적용할 수 없습니다",
   "7e29ccd5cb6fa639": ["이 모델 선택은 저장되지 않았습니다. ", ["detail"]],
-  "9d0c24b338fe5036": [
+  "5f63c6aab8857cef": [
     [
       "term",
       "select",
       {
-        "cr": ["#", ["number"], " 변경 요청 ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중" }]],
-        "mr": ["#", ["number"], " 병합 요청 ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중" }]],
-        "other": ["#", ["number"], " 풀 리퀘스트 ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중" }]]
+        "cr": ["#", ["number"], " 변경 요청 ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중", "queued": "병합 대기열에 있음" }]],
+        "mr": ["#", ["number"], " 병합 요청 ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중", "queued": "병합 대기열에 있음" }]],
+        "other": ["#", ["number"], " 풀 리퀘스트 ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중", "queued": "병합 대기열에 있음" }]]
       }
     ]
   ],
-  "8ecfa2d0860e1232": [
+  "5fa514a25df3707c": [
     [
       "term",
       "select",
       {
-        "cr": [["count", "plural", { "other": ["스택의 변경 요청 ", ["count"], "개, ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중" }]] }]],
-        "mr": [["count", "plural", { "other": ["스택의 병합 요청 ", ["count"], "개, ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중" }]] }]],
-        "other": [["count", "plural", { "other": ["스택의 풀 리퀘스트 ", ["count"], "개, ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중" }]] }]]
+        "cr": [["count", "plural", { "other": ["스택의 변경 요청 ", ["count"], "개, ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중", "queued": "병합 대기열에 있음" }]] }]],
+        "mr": [["count", "plural", { "other": ["스택의 병합 요청 ", ["count"], "개, ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중", "queued": "병합 대기열에 있음" }]] }]],
+        "other": [["count", "plural", { "other": ["스택의 풀 리퀘스트 ", ["count"], "개, ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중", "queued": "병합 대기열에 있음" }]] }]]
       }
     ]
   ],
-  "dfcd30bae1af67d3": [
+  "8fa0652a65d24bbc": [
     [
       "term",
       "select",
       {
-        "cr": [["count", "plural", { "other": ["연결된 변경 요청 ", ["count"], "개, 전체 상태 ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중" }]] }]],
-        "mr": [["count", "plural", { "other": ["연결된 병합 요청 ", ["count"], "개, 전체 상태 ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중" }]] }]],
-        "other": [["count", "plural", { "other": ["연결된 풀 리퀘스트 ", ["count"], "개, 전체 상태 ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중" }]] }]]
+        "cr": [["count", "plural", { "other": ["연결된 변경 요청 ", ["count"], "개, 전체 상태 ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중", "queued": "병합 대기열에 있음" }]] }]],
+        "mr": [["count", "plural", { "other": ["연결된 병합 요청 ", ["count"], "개, 전체 상태 ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중", "queued": "병합 대기열에 있음" }]] }]],
+        "other": [["count", "plural", { "other": ["연결된 풀 리퀘스트 ", ["count"], "개, 전체 상태 ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중", "queued": "병합 대기열에 있음" }]] }]]
       }
     ]
   ],
@@ -5528,6 +5528,7 @@
   "ebb18a7a7d62c401": "승인됨",
   "1fa0046331b64509": "검토 필요",
   "e21086c6eecee99f": ["추가 ", ["additions"], "개, 삭제 ", ["deletions"], "개"],
+  "5df7bfa72cffc476": "병합 대기열에 있음",
   "653692a820450798": [["total"], "개 중 ", ["passed"], "개 통과"],
   "31d72dc8c4834ab1": [["count", "plural", { "other": [["count"], "개 완료"] }]],
   "f3174755b76d201b": ["정리됨: ", ["title"]],
