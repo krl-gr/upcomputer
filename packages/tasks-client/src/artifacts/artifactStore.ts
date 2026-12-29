@@ -355,6 +355,8 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
         return { artifact };
       } catch (cause) {
         if (isTaskError(cause) && cause.code === "artifact_not_found") return { artifact: null };
+        // The server predates artifacts, so it has none.
+        if (isUnknownMethodError(cause)) return { artifact: null };
         throw cause;
       }
     },

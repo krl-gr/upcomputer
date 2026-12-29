@@ -1,5 +1,6 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useGT } from "gt-react";
 
 import { Button } from "../../../../../apps/web/src/components/ui/button.tsx";
@@ -7,14 +8,14 @@ import type { ExperimentalWebRightPanelSurfaceProps } from "../../../../../apps/
 import { LIST_CLASS, LIST_SCROLL_CLASS } from "../../planner/ui/rowShell.ts";
 import { FLOATING_ACTIONS_CLEARANCE_CLASS, FloatingActions } from "../../ui/FloatingActions.tsx";
 import { ListEmptyState } from "../../ui/ListEmptyState.tsx";
-import type { ScopedArtifact } from "../artifactData.ts";
+import { type ScopedArtifact, useArtifact } from "../artifactData.ts";
 import { type ArtifactBrowser, projectOf, useArtifactBrowser } from "../artifactLists.ts";
-import { artifactKey, parseArtifactKey } from "../artifactTabs.ts";
+import { artifactKey, type ArtifactRef, parseArtifactKey } from "../artifactTabs.ts";
 import { ArtifactListControls } from "./ArtifactFilterControls.tsx";
 import { ArtifactGallery } from "./ArtifactGallery.tsx";
 import { ArtifactRow } from "./ArtifactRow.tsx";
 import { ArtifactViewer } from "./ArtifactViewer.tsx";
-import { openArtifactTab } from "./openArtifact.ts";
+import { moveArtifactTab, openArtifactTab } from "./openArtifact.ts";
 
 /** What stands in place of the list while it has nothing to show. */
 export function ArtifactListNote(props: { readonly browser: ArtifactBrowser }) {
@@ -90,5 +91,19 @@ export function ArtifactTabPanel(
     [props.environmentId, props.threadId],
   );
   const artifactRef = parseArtifactKey(props.instanceId, props.environmentId);
-  return artifactRef ? <ArtifactViewer artifactRef={artifactRef} threadRef={threadRef} /> : null;
+  return artifactRef ? <ArtifactTab artifactRef={artifactRef} threadRef={threadRef} /> : null;
+}
+
+function ArtifactTab(props: {
+  readonly artifactRef: ArtifactRef;
+  readonly threadRef: ScopedThreadRef;
+}) {
+  const { artifactRef, threadRef } = props;
+  const { artifact } = useArtifact(artifactRef);
+  const elsewhere = artifact && artifact.environmentId !== artifactRef.environmentId;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the panel's store names the tab after the computer, which only the servers' answers tell
+  useEffect(() => {
+    if (elsewhere) moveArtifactTab(threadRef, artifactRef, artifact);
+  });
+  return <ArtifactViewer artifactRef={artifactRef} threadRef={threadRef} />;
 }

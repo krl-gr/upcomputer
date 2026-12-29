@@ -74,6 +74,7 @@ import {
   openSidePanelSurface,
   openSidePanelTaskTab,
   openSidePanelTaskTabsBehind,
+  setSidePanelTabArtifact,
   setSidePanelTabTitle,
   setSidePanelTerminal,
   showSidePanelTab,
@@ -253,8 +254,8 @@ function SidePanel(props: ThreadSidePanelProps) {
                   <ArtifactPane top={insets.top + topGap}>
                     <ArtifactRouteScreen
                       route={{ params: { ...tab.artifact, chat: threadKey } }}
-                      onTitle={(title) =>
-                        update((state) => setSidePanelTabTitle(state, tab.id, title))
+                      onArtifact={(artifact) =>
+                        update((state) => setSidePanelTabArtifact(state, tab.id, artifact))
                       }
                     />
                   </ArtifactPane>

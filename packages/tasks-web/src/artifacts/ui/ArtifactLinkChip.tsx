@@ -34,11 +34,12 @@ export function ArtifactMarkdownLink(props: {
   const { environmentId, link } = props;
   const { artifact, missing } = useArtifact({ environmentId, id: link.id });
   const title = artifact?.title ?? props.label;
+  const target = { environmentId: artifact?.environmentId ?? environmentId, ...link };
   const chip = (
     <ContextChip
       kind="thread"
       {...(missing ? { state: "unresolved" as const } : {})}
-      render={<Link {...linkProps({ environmentId, ...link })} draggable={false} />}
+      render={<Link {...linkProps(target)} draggable={false} />}
       aria-label={gt`Artifact, ${{ title }}`}
       className="no-underline"
       data-artifact-chip={link.id}

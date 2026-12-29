@@ -25,12 +25,15 @@ export function parseArtifactKey(key: string, fallback: EnvironmentId | null): A
   return environmentId === null || id === "" ? null : { environmentId, id: ArtifactId.make(id) };
 }
 
-/** The version each open artifact shows; without an entry it follows the latest. */
+/**
+ * The version each open artifact shows; without an entry it follows the latest. Kept by the id
+ * alone: a link picks the version before it is known which computer has the artifact.
+ */
 export function createShownVersions() {
-  const versions = new Map<string, number>();
+  const versions = new Map<ArtifactId, number>();
   const listeners = new Set<() => void>();
   return {
-    read: (ref: ArtifactRef): number | null => versions.get(artifactKey(ref)) ?? null,
+    read: (ref: ArtifactRef): number | null => versions.get(ref.id) ?? null,
     subscribe: (listener: () => void) => {
       listeners.add(listener);
       return () => {
@@ -38,8 +41,8 @@ export function createShownVersions() {
       };
     },
     show: (ref: ArtifactRef, version: number | null) => {
-      if (version === null) versions.delete(artifactKey(ref));
-      else versions.set(artifactKey(ref), version);
+      if (version === null) versions.delete(ref.id);
+      else versions.set(ref.id, version);
       for (const listener of listeners) listener();
     },
   };

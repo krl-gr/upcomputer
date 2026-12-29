@@ -17,7 +17,6 @@ import { FLOATING_ACTIONS_CLEARANCE_CLASS, FloatingActions } from "../../ui/Floa
 import { ListEmptyState } from "../../ui/ListEmptyState.tsx";
 import {
   artifactStore,
-  retryArtifact,
   type ScopedArtifact,
   showVersion,
   useArtifact,
@@ -54,17 +53,12 @@ export function ArtifactViewer(props: {
 }) {
   const gt = useGT();
   const { artifactRef } = props;
-  const { artifact, missing, failed } = useArtifact(artifactRef);
+  const { artifact, missing, failed, retry } = useArtifact(artifactRef);
   if (artifact) {
     return <Viewer key={artifactKey(artifact)} artifact={artifact} threadRef={props.threadRef} />;
   }
   if (failed) {
-    return (
-      <LoadFailed
-        title={gt`This artifact didn't load`}
-        onRetry={() => retryArtifact(artifactRef)}
-      />
-    );
+    return <LoadFailed title={gt`This artifact didn't load`} onRetry={retry} />;
   }
   if (!missing) return null;
   return (
