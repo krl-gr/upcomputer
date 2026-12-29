@@ -62,6 +62,7 @@ import {
   isPrimarySidebarPinned,
   isWorkspaceListPath,
   nativeInspectorColumnWidth,
+  settingsHasColumns,
 } from "../../lib/layout";
 import type { ThreadListFilters } from "../../persistence/mobile-preferences";
 import { appAtomRegistry } from "../../state/atom-registry";
@@ -589,7 +590,12 @@ function AdaptiveWorkspaceLayoutContent(
       tab,
       currentWorkspaceSelections(),
       {
-        columns: workspaceTabColumns(Platform.OS, tab, options?.columns ?? layout.usesSplitView),
+        columns: workspaceTabColumns(
+          Platform.OS,
+          tab,
+          options?.columns ??
+            (tab === "settings" ? settingsHasColumns(Platform.OS, layout) : layout.usesSplitView),
+        ),
         check: workspaceSelectionCheck,
         overlays,
         seedPullRequest: withKnownPullRequestSummary,

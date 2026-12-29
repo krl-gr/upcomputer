@@ -2,6 +2,8 @@ import { StackActions, useFocusEffect, useNavigation } from "@react-navigation/n
 import { useCallback } from "react";
 import { BackHandler, Keyboard, Platform } from "react-native";
 import { returnToAndroidWorkspaceList } from "../../../lib/android-workspace-navigation";
+import { useAdaptiveWorkspaceLayout } from "../adaptive-workspace-context";
+import { useWorkspaceTabControls } from "./WorkspaceTabsContext";
 
 export function useWorkspaceBackNavigation() {
   const navigation = useNavigation();
@@ -28,4 +30,20 @@ export function useAndroidWorkspaceBack(options?: { readonly enabled?: boolean }
     }, [enabled, goBack]),
   );
   return goBack;
+}
+
+/**
+ * The Back button of a page that has no list of its own beside it, such as a task or an artifact.
+ * iPadOS draws its columns' own bar.
+ */
+export function useWorkspacePageBackButton(goBack: () => void) {
+  const { layout } = useAdaptiveWorkspaceLayout();
+  return Platform.OS === "android" || !layout.usesSplitView ? goBack : undefined;
+}
+
+/** How far a wide Android window's floating tab bar covers the end of a page opened from a tab. */
+export function useFloatingTabsPageInset() {
+  const { layout } = useAdaptiveWorkspaceLayout();
+  const clearance = useWorkspaceTabControls()?.bottomClearance ?? 0;
+  return Platform.OS === "android" && layout.usesSplitView ? clearance : 0;
 }

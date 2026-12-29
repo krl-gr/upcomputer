@@ -17,7 +17,7 @@ export function ComposerSettingsSection() {
     <SettingsSection title={gt({ context: "settings section for the message composer" })`Composer`}>
       <SettingsSwitchRow
         label={gt`Show prompt suggestions`}
-        subtitle={gt`Offer the computer's suggested next prompt in the composer on this phone.`}
+        subtitle={gt`Offer the computer's suggested next prompt in the composer on this device.`}
         value={promptSuggestions}
         onValueChange={setPromptSuggestionsShown}
       />

@@ -30,7 +30,7 @@ vi.mock("../../state/use-remote-environment-registry", () => ({
   pairEnvironment: harness.pair,
 }));
 vi.mock("../layout/workspace/workspace-selection-store", () => ({
-  workspaceHasColumns: () => harness.columns,
+  settingsShowsColumns: () => harness.columns,
 }));
 vi.mock("../../lib/rootNavigation", () => ({
   rootNavigationRef: {

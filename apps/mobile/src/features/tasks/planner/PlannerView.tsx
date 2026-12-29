@@ -23,8 +23,16 @@ import {
 } from "@t3tools/tasks-contracts/v1";
 import { n, part as gtPart, plural, useGT, useLocale } from "gt-react-native";
 import type { MenuAction } from "@react-native-menu/menu";
-import { memo, use, useEffectEvent, useMemo, useState } from "react";
-import { Alert, Platform, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import { memo, use, useEffect, useEffectEvent, useMemo, useState } from "react";
+import {
+  Alert,
+  Dimensions,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { KeyboardController } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -138,6 +146,29 @@ export function PlannerView() {
   );
 }
 
+/**
+ * The Planner settings last on screen, on Android. A turn of the device moves the panel between a sheet and a
+ * column: that closes the settings with it, or drops them, and mounts a new Planner. The new one
+ * opens them again when the window just changed its width.
+ */
+let lastSettings: {
+  readonly environmentId: EnvironmentId;
+  windowWidth: number;
+  /** Null while they are open. */
+  leftAt: number | null;
+} | null = null;
+const REOPENS_WITHIN_MS = 1500;
+/** A sheet that opens while the panel's own comes or goes is closed with it. */
+const PANEL_SETTLES_MS = 1000;
+
+function reopensSettings(environmentId: EnvironmentId) {
+  return (
+    lastSettings?.environmentId === environmentId &&
+    lastSettings.windowWidth !== Dimensions.get("window").width &&
+    (lastSettings.leftAt === null || Date.now() - lastSettings.leftAt < REOPENS_WITHIN_MS)
+  );
+}
+
 interface PlannerEnvironmentOption {
   readonly id: string;
   readonly label: string;
@@ -185,6 +216,46 @@ function PlannerBody(props: {
     | { readonly kind: "dayTiming"; readonly date: DateKey }
     | null
   >(null);
+  const [reopens] = useState(() => reopensSettings(props.environmentId));
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- waits for the native panel to settle after a turn of the device
+  useEffect(() => {
+    if (!reopens) return;
+    const timer = setTimeout(
+      () => setSheet((current) => current ?? { kind: "settings" }),
+      PANEL_SETTLES_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [reopens]);
+  const settingsOpen = sheet?.kind === "settings";
+  const { environmentId } = props;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- tells the Planner a turn of the device mounts in this one's place that the settings are open
+  useEffect(() => {
+    if (!settingsOpen || Platform.OS !== "android") return;
+    const opened: NonNullable<typeof lastSettings> = {
+      environmentId,
+      windowWidth: Dimensions.get("window").width,
+      leftAt: null,
+    };
+    lastSettings = opened;
+    let settles: ReturnType<typeof setTimeout> | undefined;
+    const turns = Dimensions.addEventListener("change", () => {
+      clearTimeout(settles);
+      // Still on screen by then, so this turn did not close them.
+      settles = setTimeout(() => {
+        opened.windowWidth = Dimensions.get("window").width;
+      }, PANEL_SETTLES_MS);
+    });
+    return () => {
+      turns.remove();
+      clearTimeout(settles);
+      opened.leftAt = Date.now();
+    };
+  }, [settingsOpen, environmentId]);
+  const closeSettings = () => {
+    // The person closed them, not a turn: the next Planner leaves them closed.
+    if (lastSettings?.windowWidth === Dimensions.get("window").width) lastSettings = null;
+    setSheet(null);
+  };
   const days = plannerDays(start, dayCount);
   const snapshot = usePlanner({
     store,
@@ -671,7 +742,7 @@ function PlannerBody(props: {
           environmentId={props.environmentId}
           locale={props.locale}
           canEdit={props.canEdit}
-          onClose={() => setSheet(null)}
+          onClose={closeSettings}
         />
       ) : sheet?.kind === "entryTiming" ? (
         <EntryTimingSheet
@@ -1489,6 +1560,7 @@ function GateNotice(props: {
       title: gt`Planner unavailable`,
       detail: gt`This computer runs an older Up.computer without the planner. Update it to plan your week here.`,
     },
+    failed: { title: gt`Couldn't load tasks`, detail: "" },
   }[props.gate];
   return (
     <View className="px-8 py-12">

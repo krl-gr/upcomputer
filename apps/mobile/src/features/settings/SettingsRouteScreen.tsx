@@ -17,17 +17,30 @@ import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScroll
 import { EmptyState } from "../../components/ui/EmptyState";
 import { useAuth, useUser } from "@clerk/expo";
 import { useNavigationState } from "@react-navigation/native";
-import { use, type ComponentProps } from "react";
-import { Platform, View } from "react-native";
+import { use, useEffect, useRef, useState, type ComponentProps } from "react";
+import {
+  Platform,
+  View,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type ScrollViewInstance,
+  type ViewInstance,
+} from "react-native";
 import { useNativeColumnLayoutMetrics } from "../../native/native-layout-metrics";
 import { deriveProjectGroupLabel } from "@t3tools/client-runtime/state/project-grouping";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { hasCloudPublicConfig } from "../cloud/publicConfig";
 import { useAdaptiveWorkspaceLayout } from "../layout/adaptive-workspace-context";
+import { useFloatingTopBarInset } from "../layout/workspace/flatScreenChrome";
 import { useSavedRemoteConnections } from "../../state/use-remote-environment-registry";
 import { SettingsRow } from "./components/SettingsRow";
-import { SettingsSection, SettingsSidebarContext } from "./components/SettingsSection";
+import {
+  SelectedSettingsRowContext,
+  SettingsSection,
+  SettingsSidebarContext,
+} from "./components/SettingsSection";
 import { SettingsScreen } from "./components/SettingsScreen";
 import type { SettingsPageTarget } from "./components/settings-page-targets";
 import { useSettingsEnvironmentMenu } from "./components/SettingsEnvironmentFilterHeader";
@@ -204,9 +217,17 @@ function SettingsList(props: { readonly connections: readonly SettingsListRow[] 
     m,
   );
 
+  const paddingBottom =
+    Platform.OS === "ios"
+      ? Math.max(Math.max(bottomSafeArea, 18) + 18, workspace?.bottomClearance ?? 0) -
+        bottomSafeArea
+      : Math.max(Math.max(insets.bottom, 18) + 18, workspace?.bottomClearance ?? 0);
+  const reveal = useRevealSelectedRow(paddingBottom);
+
   return (
     <View collapsable={false} className="flex-1">
       <ScrollView
+        {...reveal.scrollProps}
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -214,21 +235,19 @@ function SettingsList(props: { readonly connections: readonly SettingsListRow[] 
         contentContainerClassName="gap-4 px-5 pt-4"
         contentContainerStyle={{
           // The workspace's clearance keeps the last row above its search field and keyboard.
-          paddingBottom:
-            Platform.OS === "ios"
-              ? Math.max(Math.max(bottomSafeArea, 18) + 18, workspace?.bottomClearance ?? 0) -
-                bottomSafeArea
-              : Math.max(Math.max(insets.bottom, 18) + 18, workspace?.bottomClearance ?? 0),
+          paddingBottom,
         }}
       >
         {sections.length ? (
-          sections.map((section, index) => (
-            <SettingsSection key={section.title ?? `untitled-${index}`} title={section.title}>
-              {section.rows.map(({ id, ...row }) => (
-                <SettingsRow key={id} {...row} />
-              ))}
-            </SettingsSection>
-          ))
+          <SelectedSettingsRowContext value={reveal.setRow}>
+            {sections.map((section, index) => (
+              <SettingsSection key={section.title ?? `untitled-${index}`} title={section.title}>
+                {section.rows.map(({ id, ...row }) => (
+                  <SettingsRow key={id} {...row} />
+                ))}
+              </SettingsSection>
+            ))}
+          </SelectedSettingsRowContext>
         ) : (
           <EmptyState
             variant="plain"
@@ -239,6 +258,46 @@ function SettingsList(props: { readonly connections: readonly SettingsListRow[] 
       </ScrollView>
     </View>
   );
+}
+
+/**
+ * On Android the floating tab bar covers the end of the list beside a page, and a turned tablet
+ * leaves less of the list on screen: keeps the highlighted row clear of that and of the top bar.
+ */
+function useRevealSelectedRow(covered: number) {
+  const android = Platform.OS === "android";
+  const inSidebar = use(SettingsSidebarContext) !== null;
+  const topInset = useFloatingTopBarInset();
+  const [row, setRow] = useState<ViewInstance | null>(null);
+  const scroller = useRef<ScrollViewInstance>(null);
+  const offset = useRef(0);
+  const [height, setHeight] = useState(0);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- scrolls the list, a native scroll view, to the row highlighted in it once both are laid out
+  useEffect(() => {
+    const list = scroller.current;
+    if (!row || !list || height === 0) return;
+    const content: ViewInstance | null = list.getInnerViewRef();
+    if (!content) return;
+    // In the content's own coordinates: window ones can miss a scroll that has just ended.
+    row.measureLayout(content, (_x, top, _width, rowHeight) => {
+      const above = top - rowHeight / 2 - topInset;
+      const below = top + rowHeight - (height - covered);
+      const y = Math.max(below, Math.min(above, offset.current));
+      if (Math.abs(y - offset.current) >= 1) list.scrollTo({ y, animated: false });
+    });
+  }, [row, height, covered, topInset]);
+  if (!android || !inSidebar) return { setRow: null, scrollProps: undefined };
+  return {
+    setRow,
+    scrollProps: {
+      ref: scroller,
+      scrollEventThrottle: 32,
+      onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+        offset.current = event.nativeEvent.contentOffset.y;
+      },
+      onLayout: (event: LayoutChangeEvent) => setHeight(event.nativeEvent.layout.height),
+    },
+  };
 }
 
 function useSettingsIndexSections(): SettingsListSection[] {

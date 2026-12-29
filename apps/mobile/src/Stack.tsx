@@ -176,7 +176,11 @@ import { SettingsNotificationsRouteScreen } from "./features/settings/SettingsNo
 import { SettingsRouteScreen } from "./features/settings/SettingsRouteScreen";
 import { SettingsLabsRouteScreen } from "./features/settings/ThreadSettingsSections";
 import { SettingsEnvironmentFilterProvider } from "./features/settings/settings-environment-filter";
-import { openSettings, settingsOpenIn } from "./features/settings/settings-navigation";
+import {
+  isSettingsRoute,
+  openSettings,
+  settingsOpenIn,
+} from "./features/settings/settings-navigation";
 import { DEFAULT_SETTINGS_PAGE } from "./features/layout/workspace/workspace-tab-navigation";
 import {
   isWorkspaceOverlayRoute,
@@ -184,7 +188,7 @@ import {
 } from "./features/layout/workspace-overlay-routes";
 import { ShowcaseReadyMarker } from "./features/showcase/ShowcaseCaptureCoordinator";
 import { immersiveRoute, modalRoute, pageRoute, sheetRoute } from "./features/layout/route-options";
-import { deriveLayout } from "./lib/layout";
+import { deriveLayout, settingsHasColumns } from "./lib/layout";
 import { useNativeLayoutMetrics } from "./native/native-layout-metrics";
 import { isPresentedRoute } from "./native/workspace-stack-projection";
 import { workspaceDetailRouter } from "./features/layout/workspace/workspace-detail-selection";
@@ -1071,7 +1075,7 @@ const FULL_SCREEN_MODAL_ROUTES = new Set(
 export const RootStack = RootStackConfig.with(function AdaptiveRootStack({ Navigator }) {
   const { width, height } = useWindowDimensions();
   const nativeMetrics = useNativeLayoutMetrics();
-  const usesSplitView = deriveLayout({ width, height, nativeMetrics }).usesSplitView;
+  const layout = deriveLayout({ width, height, nativeMetrics });
   const resolve = useMessages();
 
   /* oxlint-disable react/no-unstable-nested-components -- React Navigation invokes screenLayout as a render callback. */
@@ -1095,7 +1099,9 @@ export const RootStack = RootStackConfig.with(function AdaptiveRootStack({ Navig
                 animation: androidWorkspaceDestinationAnimation(
                   route,
                   navigation.getState().routes,
-                  usesSplitView,
+                  isSettingsRoute(route.name)
+                    ? settingsHasColumns(Platform.OS, layout)
+                    : layout.usesSplitView,
                 ),
               }
             : {}),

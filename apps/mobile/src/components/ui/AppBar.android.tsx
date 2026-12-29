@@ -23,6 +23,7 @@ import type { AppBarMenuItem, AppBarProps, AppBarSearch } from "./AppBar.types";
 import { useHasWorkspaceAppBar, WorkspaceAppBar } from "./WorkspaceAppBar.android";
 import { withTrackedAppBarMenus } from "./appBarAnalytics";
 import { BotChatPanelContext } from "../../features/bots/chat/botChatPanelContext";
+import { SidePanelViewContext } from "../../features/side-panel/sidePanelSearch";
 import { BotChatPanelAppBar } from "../../features/bots/chat/BotChatPanelAppBar";
 import { useBarClassName } from "../../features/layout/workspace/flatScreenChrome";
 
@@ -42,9 +43,11 @@ interface SearchState {
 
 export function AppBar(barProps: AppBarProps) {
   const { layout } = useAdaptiveWorkspaceLayout();
-  // Up.computer: in a phone bot chat's side panel the panel's tabs stand in for a view's bar. A
+  // Up.computer: in a side panel the panel's tabs or header row stand in for a view's bar. A
   // sheet's own bar stays, or it would overwrite the view's buttons in the panel's row.
-  if (use(BotChatPanelContext) && !barProps.sheet && !barProps.embedded)
+  const inChatPanel = use(BotChatPanelContext) !== null;
+  const inSidePanel = use(SidePanelViewContext);
+  if ((inChatPanel || inSidePanel) && !barProps.sheet && !barProps.embedded)
     return <BotChatPanelAppBar {...barProps} />;
   const props = {
     ...withTrackedAppBarMenus(barProps),

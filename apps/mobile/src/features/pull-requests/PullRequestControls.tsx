@@ -1,3 +1,5 @@
+import { cn } from "../../lib/cn";
+import { useAdaptiveWorkspaceLayout } from "../layout/adaptive-workspace-context";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { changeRequestTermKind } from "../../lib/changeRequestTerm";
 import Animated from "react-native-reanimated";
@@ -128,6 +130,7 @@ export function PullRequestActionToolbar(props: {
 }) {
   const navigation = useNavigation();
   const gt = useGT();
+  const { layout } = useAdaptiveWorkspaceLayout();
   const { draft } = usePullRequestReviewDraft(props.params);
   const { themeVariables: colors } = useAppearancePreferences();
   const insets = useSafeAreaInsets();
@@ -178,8 +181,12 @@ export function PullRequestActionToolbar(props: {
     return (
       <View
         pointerEvents="box-none"
-        className="absolute inset-x-0 bottom-0 z-10 items-center px-4 pt-2"
-        style={{ paddingBottom: insets.bottom + 16 }}
+        // Over a wide page's full lines the bar would hide words mid-text: there the page ends above it.
+        className={cn(
+          "absolute inset-x-0 bottom-0 z-10 items-center px-4 pt-2",
+          layout.usesSplitView && "border-t border-border-subtle bg-sheet-solid",
+        )}
+        style={{ paddingBottom: insets.bottom + (layout.usesSplitView ? 8 : 16) }}
         onLayout={(event) => props.onHeightChange?.(event.nativeEvent.layout.height)}
       >
         <Toolbar>

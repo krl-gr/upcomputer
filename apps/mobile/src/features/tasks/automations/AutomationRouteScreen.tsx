@@ -15,8 +15,11 @@ import { ScreenContent } from "../../../components/ui/ScreenContent";
 import { NativeScrollView } from "../../../native/NativeScrollViewMarker";
 import { useProjects } from "../../../state/entities";
 import { useWorkspaceState } from "../../../state/workspace";
-import { useAdaptiveWorkspaceLayout } from "../../layout/AdaptiveWorkspaceLayout";
-import { useAndroidWorkspaceBack } from "../../layout/workspace/useAndroidWorkspaceNavigation";
+import {
+  useAndroidWorkspaceBack,
+  useFloatingTabsPageInset,
+  useWorkspacePageBackButton,
+} from "../../layout/workspace/useAndroidWorkspaceNavigation";
 import { PullRequestSectionHeading } from "../../pull-requests/PullRequestSectionHeading";
 import { TaskMarkdown } from "../TaskMarkdown";
 import { TaskProjectBadge } from "../TaskProjectBadge";
@@ -43,8 +46,8 @@ export function AutomationRouteScreen({ route }: StaticScreenProps<AutomationRou
   const gt = useGT();
   const messages = useMessages();
   const locale = useLocale();
-  const returnToList = useAndroidWorkspaceBack();
-  const { layout } = useAdaptiveWorkspaceLayout();
+  const onBack = useWorkspacePageBackButton(useAndroidWorkspaceBack());
+  const tabsInset = useFloatingTabsPageInset();
   const params = route.params;
   const environmentId = EnvironmentId.make(params.environmentId);
   const { environments } = useWorkspaceState();
@@ -73,7 +76,7 @@ export function AutomationRouteScreen({ route }: StaticScreenProps<AutomationRou
       <AppBar
         title={automation?.name ?? params.title ?? gt`Automation`}
         subtitle={subtitle}
-        onBack={layout.usesSplitView ? undefined : returnToList}
+        onBack={onBack}
         menus={
           automation && canEdit
             ? [
@@ -117,7 +120,11 @@ export function AutomationRouteScreen({ route }: StaticScreenProps<AutomationRou
         <NativeScrollView
           className="flex-1"
           contentInsetAdjustmentBehavior="automatic"
-          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 }}
+          contentContainerStyle={{
+            paddingHorizontal: 16,
+            paddingTop: 8,
+            paddingBottom: 32 + tabsInset,
+          }}
         >
           {automation === undefined ? (
             !connected ? (

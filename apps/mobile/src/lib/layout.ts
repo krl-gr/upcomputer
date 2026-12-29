@@ -176,6 +176,17 @@ export function deriveLayout(input: {
   };
 }
 
+/**
+ * Whether Settings shows its list beside the page. An upright small tablet or a foldable has room
+ * for only one of them: beside the list the page would be narrower than on a phone.
+ */
+export function settingsHasColumns(
+  platform: string,
+  layout: Pick<Layout, "usesSplitView" | "variant">,
+): boolean {
+  return layout.usesSplitView && !(platform === "android" && layout.variant === "medium");
+}
+
 export interface VerticalHinge {
   readonly x: number;
   readonly width: number;

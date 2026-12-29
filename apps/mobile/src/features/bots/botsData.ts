@@ -1,6 +1,7 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { createBotLists } from "@t3tools/tasks-client/bots/botList";
+import type { TasksWebAvailability } from "@t3tools/tasks-client/rpc";
 import type { Bot } from "@t3tools/tasks-contracts/v1";
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 
@@ -109,7 +110,7 @@ export function useBotSections(
         const [availability, , connected] = snapshot.split("\n")[index]?.split("\t") ?? [];
         const section = botSectionOf(
           environmentId,
-          availability as "loading" | "unavailable" | "enabled",
+          availability as TasksWebAvailability,
           botLists.read(environmentId),
           { saved: savedBotLists.read(environmentId), connected: connected === "true" },
         );

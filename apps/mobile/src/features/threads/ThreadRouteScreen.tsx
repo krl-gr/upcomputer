@@ -346,6 +346,7 @@ function ThreadUnavailableScreen(props: {
   readonly reason: ThreadUnavailableReason;
   readonly environment: string;
   readonly onReconnect: () => void;
+  readonly onBackToList: () => void;
   readonly onOpenConnections: () => void;
   readonly onAddEnvironment: () => void;
 }) {
@@ -394,8 +395,11 @@ function ThreadUnavailableScreen(props: {
     >
       <ThreadRouteButton
         tone="primary"
-        label={switchedOff ? gt({ context: "switch an environment on" })`Turn on` : gt`Reconnect`}
-        onPress={props.onReconnect}
+        // The computer is connected and does not have the thread, so only the list is left to go to.
+        label={
+          switchedOff ? gt({ context: "switch an environment on" })`Turn on` : gt`Back to chats`
+        }
+        onPress={switchedOff ? props.onReconnect : props.onBackToList}
       />
       <ThreadRouteButton
         tone="secondary"
@@ -506,7 +510,7 @@ export function ThreadRouteScreen(props: ThreadRouteScreenProps) {
 
 function LiveThreadRouteController(props: ThreadRouteScreenProps) {
   const gt = useGT();
-  useAndroidWorkspaceBack({ enabled: use(BotChatPanelContext) === null });
+  const goBack = useAndroidWorkspaceBack({ enabled: use(BotChatPanelContext) === null });
   const connectionsReady = useConnectionsReady();
   const { selectedThread, selectedThreadListed } = useThreadSelection();
   const params = props.route.params ?? {};
@@ -703,6 +707,7 @@ function LiveThreadRouteController(props: ThreadRouteScreenProps) {
       })}
       environment={routeEnvironmentPresentation?.entry.target.label ?? environmentId}
       onReconnect={() => onReconnectEnvironment(environmentId)}
+      onBackToList={goBack}
       onOpenConnections={() => {
         void navigation.navigate("Connections");
       }}

@@ -41,8 +41,11 @@ import { peerLinkEnvironment, useLinkedEnvironments } from "../../state/peerLink
 import { useEnvironmentQuery } from "../../state/query";
 import { useWorkspaceState } from "../../state/workspace";
 import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
-import { useAdaptiveWorkspaceLayout } from "../layout/AdaptiveWorkspaceLayout";
-import { useAndroidWorkspaceBack } from "../layout/workspace/useAndroidWorkspaceNavigation";
+import {
+  useAndroidWorkspaceBack,
+  useFloatingTabsPageInset,
+  useWorkspacePageBackButton,
+} from "../layout/workspace/useAndroidWorkspaceNavigation";
 import {
   DetailRow,
   DetailValue,
@@ -119,7 +122,8 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
   const tab = use(TaskTabContext);
   // Up.computer: in the bot chat's side panel, system Back closes the panel, not this tab.
   const returnToList = useAndroidWorkspaceBack({ enabled: tab === null });
-  const { layout } = useAdaptiveWorkspaceLayout();
+  const onBack = useWorkspacePageBackButton(returnToList);
+  const tabsInset = useFloatingTabsPageInset();
   const environmentId = EnvironmentId.make(params.environmentId);
   const taskId = TaskId.make(params.taskId);
   const { environments } = useWorkspaceState();
@@ -278,16 +282,16 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
   ];
 
   return (
-    <View className="flex-1 bg-screen">
+    <View className="flex-1 bg-screen" style={{ paddingBottom: tabsInset }}>
       {tab ? null : (
         <AppBar
           title={task?.title ?? params.title ?? gt`Task`}
           hideTitle={Platform.OS !== "android" || !titleUnderBar}
-          onBack={layout.usesSplitView ? undefined : returnToList}
+          onBack={onBack}
           menus={[{ title: gt`More actions`, icon: "up.more-horizontal", items: moreItems }]}
         />
       )}
-      <ScreenContent>
+      <ScreenContent avoidsKeyboard={tab === null}>
         <NativeScrollView
           ref={scrollRef}
           className="flex-1"
@@ -658,7 +662,7 @@ function SourceThreadRow(props: {
   const thread = useQuietThreadShell(scopeThreadRef(props.environmentId, props.threadId));
   return (
     <DetailRow label={gt`Source thread`} onPress={() => props.onOpen(props.threadId)} chevron>
-      <DetailValue className="text-primary-text">{thread?.title || gt`Source thread`}</DetailValue>
+      <DetailValue className="text-primary-text">{thread?.title || gt`Open chat`}</DetailValue>
     </DetailRow>
   );
 }

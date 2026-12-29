@@ -8,8 +8,10 @@ import { Platform, View } from "react-native";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { AppBar } from "../../components/ui/AppBar";
-import { useAdaptiveWorkspaceLayout } from "../layout/adaptive-workspace-context";
-import { useAndroidWorkspaceBack } from "../layout/workspace/useAndroidWorkspaceNavigation";
+import {
+  useAndroidWorkspaceBack,
+  useWorkspacePageBackButton,
+} from "../layout/workspace/useAndroidWorkspaceNavigation";
 import { useArtifact } from "./artifactData";
 import { ArtifactNotice } from "./ArtifactNotice";
 import { ArtifactViewer } from "./ArtifactViewer";
@@ -35,9 +37,8 @@ export function ArtifactRouteScreen(
   const gt = useGT();
   const { params } = props.route;
   const inTab = props.onArtifact !== undefined;
-  const { layout } = useAdaptiveWorkspaceLayout();
   // In the side panel, system Back closes the panel, not this tab.
-  const returnToList = useAndroidWorkspaceBack({ enabled: !inTab });
+  const onBack = useWorkspacePageBackButton(useAndroidWorkspaceBack({ enabled: !inTab }));
   const ref = {
     environmentId: EnvironmentId.make(params.environmentId),
     id: ArtifactId.make(params.artifactId),
@@ -61,7 +62,7 @@ export function ArtifactRouteScreen(
           title={title ?? params.title ?? gt`Artifact`}
           // The page draws under the iPhone's bar and starts with its own title there.
           hideTitle={Platform.OS === "ios"}
-          onBack={layout.usesSplitView ? undefined : returnToList}
+          onBack={onBack}
         />
       )}
       {artifact ? (

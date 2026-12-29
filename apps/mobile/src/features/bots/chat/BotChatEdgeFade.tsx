@@ -52,14 +52,30 @@ const DARK_BOTTOM_STOPS = BOTTOM_STOPS.map(([at, alpha]): Stop => [
   Math.min(0.93, Math.round((1 - (1 - alpha) ** 2) * 100) / 100),
 ]);
 
+const SOLID_BOTTOM_STOPS: ReadonlyArray<Stop> = [
+  [0, 0],
+  [0.12, 0.6],
+  [0.2, 1],
+  [1, 1],
+];
+
 /**
  * The soft edge content scrolls into under the composer and the bar, which float over it: clear
  * where the content is, softened toward the bottom edge. The caller animates its bottom and its
  * height, `BOT_CHAT_FADE_SHARE` of the composer's.
  */
-export function BotChatBottomFade(props: { readonly style: AnimatedStyle<ViewStyle> }) {
+export function BotChatBottomFade(props: {
+  readonly style: AnimatedStyle<ViewStyle>;
+  readonly solid?: boolean;
+}) {
   const dark = useAppearancePreferences().themeAppearance === "dark";
-  const fade = useScreenFade(Platform.OS === "android" && dark ? DARK_BOTTOM_STOPS : BOTTOM_STOPS);
+  const fade = useScreenFade(
+    props.solid
+      ? SOLID_BOTTOM_STOPS
+      : Platform.OS === "android" && dark
+        ? DARK_BOTTOM_STOPS
+        : BOTTOM_STOPS,
+  );
   return (
     <Animated.View
       pointerEvents="none"
@@ -94,16 +110,31 @@ const TOP_STOPS: ReadonlyArray<Stop> = [
  * The soft edge content scrolls into under a title or controls that float over its top, such as
  * the chat's bot pill or the panel's title row, which cover `cover` points of the screen's top.
  */
-export function BotChatTopFade(props: { readonly cover: number }) {
-  const fade = useScreenFade(TOP_STOPS);
+export function BotChatTopFade(props: { readonly cover: number; readonly solid?: boolean }) {
+  const { cover, solid = false } = props;
+  const height = solid ? cover + SOLID_EDGE : cover * TOP_FADE_SHARE;
+  const fade = useScreenFade(solid ? solidStops(cover / height) : TOP_STOPS);
   return (
     <View
       pointerEvents="none"
       className="absolute top-0 right-0 left-0"
-      style={[{ height: props.cover * TOP_FADE_SHARE }, fade]}
+      style={[{ height }, fade]}
     />
   );
 }
+
+/**
+ * Up.computer: on a wide Android window a page's text is as large as its title and runs the
+ * length of the bar, so the two would read as one: there the bar is solid and only its edge fades.
+ */
+const SOLID_EDGE = 12;
+
+const solidStops = (edge: number): ReadonlyArray<Stop> => [
+  [0, 1],
+  [edge, 1],
+  [edge + (1 - edge) * 0.5, 0.45],
+  [1, 0],
+];
 
 /** An inset view's edge: solid where the view meets the panel's chrome, clear `BOT_CHAT_EDGE_FADE` in. */
 const INSET_TOP_STOPS: ReadonlyArray<Stop> = [

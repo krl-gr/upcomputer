@@ -4,13 +4,13 @@ import { View } from "react-native";
 import { useBarInset } from "../../../components/ui/useBarInset";
 import { BotChatTopFade } from "../../bots/chat/BotChatEdgeFade";
 import { ContentUnderBarsContext } from "../../bots/chat/contentUnderBars";
+import { useAdaptiveWorkspaceLayout } from "../adaptive-workspace-context";
 import { FloatingTopBarInsetContext, useFloatingTopBarInset } from "./flatScreenChrome";
 
 /**
- * Up.computer: on an Android phone's main tabs and Settings pages the bar floats over the content,
- * which starts below it and scrolls under it into the bot chat's light fade. Elsewhere the bar
- * stays in flow above the content. The content keeps its place in the tree either way, so a
- * switch between the two keeps its state.
+ * Up.computer: on Android's main tabs and Settings pages the bar floats over the content, which
+ * scrolls under it into a light fade, or under a solid bar in a wide window. Elsewhere it stays in
+ * flow. The content keeps its place in the tree, so a switch between the two keeps its state.
  */
 export function FloatingTopBar(props: {
   readonly floating: boolean;
@@ -18,6 +18,7 @@ export function FloatingTopBar(props: {
   readonly children: ReactNode;
 }) {
   const estimate = useBarInset();
+  const { layout } = useAdaptiveWorkspaceLayout();
   const [measured, setMeasured] = useState<number | null>(null);
   const parentUnderBars = use(ContentUnderBarsContext);
   const parentInset = use(FloatingTopBarInsetContext);
@@ -32,7 +33,7 @@ export function FloatingTopBar(props: {
           style={{ zIndex: 1 }}
           onLayout={(event) => setMeasured(event.nativeEvent.layout.height)}
         >
-          <BotChatTopFade cover={top} />
+          <BotChatTopFade cover={top} solid={layout.usesSplitView} />
           {props.bar}
         </View>
       ) : (

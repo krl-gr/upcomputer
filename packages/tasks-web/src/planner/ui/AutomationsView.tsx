@@ -40,6 +40,7 @@ import type { PlannerProject } from "./ProjectChip.tsx";
 import { PlannerWindows } from "./TaskWindows.tsx";
 import {
   resolveTasksViewGate,
+  tasksAccessFailed,
   tasksAccessPending,
   useTasksInitialWaitOver,
 } from "./tasksViewGate.ts";
@@ -205,6 +206,7 @@ export function AutomationsView(props: {
     environmentId,
     availability,
     accessPending: tasksAccessPending(props.taskTargets),
+    accessFailed: tasksAccessFailed(props.taskTargets),
     initialWaitOver: useTasksInitialWaitOver(),
   });
   const ready = environmentId !== null && availability === "enabled";
@@ -261,6 +263,8 @@ export function AutomationsView(props: {
       <div className="flex min-h-0 flex-1 flex-col">
         {gate === "none" ? (
           <Notice>{gt`No connected environment serves Tasks.`}</Notice>
+        ) : gate === "failed" ? (
+          <Notice>{gt`Tasks didn't load`}</Notice>
         ) : gate === "loading" ? (
           <Notice>{gt`Loading the automations…`}</Notice>
         ) : gate === "offline" || environmentId === null || windows === null ? (

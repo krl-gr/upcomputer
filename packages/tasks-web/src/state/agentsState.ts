@@ -80,7 +80,7 @@ export async function loadAgentsState(
           target.access.availability === "loading"
             ? { status: "loading", agents: previousAgents, runs: previousRuns }
             : {
-                status: "unavailable",
+                status: target.access.availability === "failed" ? "error" : "unavailable",
                 agents: previousAgents,
                 runs: previousRuns,
                 message: target.access.reason,

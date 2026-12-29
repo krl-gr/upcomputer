@@ -17,7 +17,7 @@ export function SubagentsSection() {
     <SettingsSection title={gt`Subagents`}>
       <SettingsSwitchRow
         label={gt`Show subagents`}
-        subtitle={gt`See the subagents a chat starts on this phone. Subagents work the same when this is off.`}
+        subtitle={gt`See the subagents a chat starts on this device. Subagents work the same when this is off.`}
         value={shown}
         onValueChange={setSubagentsShown}
       />

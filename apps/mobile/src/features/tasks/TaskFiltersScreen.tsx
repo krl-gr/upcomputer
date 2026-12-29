@@ -102,7 +102,11 @@ export function TaskFiltersScreen() {
   const tags = [...workerTagOptions(list.view?.tasks ?? [], filters.tags)].sort((left, right) =>
     tagLabelOf(left).localeCompare(tagLabelOf(right)),
   );
-  const loadingTags = connected && access?.availability !== "unavailable" && list.view === null;
+  const loadingTags =
+    connected &&
+    access?.availability !== "unavailable" &&
+    access?.availability !== "failed" &&
+    list.view === null;
 
   // Kept while the rows are on screen: a choice never moves the row under the finger. The saved
   // project rather than this computer's, so it also comes first on the computer it belongs to.
