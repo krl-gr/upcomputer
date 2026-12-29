@@ -36,6 +36,7 @@
 
 # UpComputer: the template kills the app outright, so the next start reports a crash. Close its windows
 # and let it quit first; the template's kill still follows for what is left after 15 seconds.
+# An open file dialog disables its window, which then ignores CloseMainWindow and is killed too.
 # CIM, because a 32-bit PowerShell cannot read a 64-bit process's path through Get-Process.
 !macro customCloseRunningApp
   ${If} $IsPowerShellAvailable == 0
