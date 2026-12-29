@@ -3036,7 +3036,7 @@ export function AboutSettingsPanel() {
         {isProductFeatureShown("usageDataNotice") ? (
           <SettingsRow
             {...setting("privacy-policy")}
-            description={gt`What Up.computer collects: basic usage stats, never your chats, files or passwords.`}
+            description={gt`What Up.computer collects: basic usage stats and error reports, never your chats, files or passwords.`}
             control={
               <Button
                 render={<a href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer noopener" />}
