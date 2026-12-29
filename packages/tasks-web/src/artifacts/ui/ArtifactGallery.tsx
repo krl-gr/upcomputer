@@ -1,9 +1,13 @@
-import { useMessages } from "gt-react";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { previewStreamHostSetupMessage } from "@t3tools/client-runtime/preview/server-browser-stream";
+import { T, useMessages } from "gt-react";
 
 import { composerArtifactDragProps } from "../../../../../apps/web/src/components/chat/composerTaskDrag.ts";
+import { CommandBlock } from "../../../../../apps/web/src/components/CommandBlock.tsx";
+import { Button } from "../../../../../apps/web/src/components/ui/button.tsx";
 import { cn } from "../../../../../apps/web/src/lib/utils.ts";
 import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
-import type { ScopedArtifact } from "../artifactData.ts";
+import { artifactStore, type ScopedArtifact, useArtifactPreviewSetup } from "../artifactData.ts";
 import { artifactKey } from "../artifactTabs.ts";
 import { ArtifactContextMenu } from "./ArtifactContextMenu.tsx";
 import { ArchivedMark } from "./ArtifactRow.tsx";
@@ -51,29 +55,60 @@ function ArtifactTile(props: { readonly artifact: ScopedArtifact; readonly onOpe
   );
 }
 
+/** Why every picture of a computer is missing, once for all of them, and the command that helps. */
+function PreviewSetupNotice({ environmentId }: { readonly environmentId: EnvironmentId }) {
+  const m = useMessages();
+  const setup = useArtifactPreviewSetup(environmentId);
+  if (setup === null) return null;
+  return (
+    <div role="status" className="mb-6 rounded-xl border border-border p-4 text-sm">
+      <p className="font-medium text-foreground">
+        <T>Artifact previews need one more step</T>
+      </p>
+      <p className="mt-1 text-muted-foreground">{previewStreamHostSetupMessage(setup, m)}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <CommandBlock command={setup.command} className="min-w-0 flex-1 basis-64" />
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => artifactStore.previewSetup.retry(environmentId)}
+        >
+          <T>Try again</T>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 /** As many columns as fit: one or two in the side panel, three or four on the page. */
 export function ArtifactGallery(props: {
   readonly artifacts: ReadonlyArray<ScopedArtifact>;
   readonly onOpen: (artifact: ScopedArtifact) => void;
   readonly size: "panel" | "page";
 }) {
+  const environmentIds = [...new Set(props.artifacts.map(({ environmentId }) => environmentId))];
   return (
-    <div
-      className={cn(
-        "grid",
-        props.size === "panel"
-          ? "grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-x-4 gap-y-6"
-          : "grid-cols-[repeat(auto-fill,minmax(16.5rem,1fr))] gap-x-6 gap-y-9",
-      )}
-      data-artifact-gallery=""
-    >
-      {props.artifacts.map((artifact) => (
-        <ArtifactTile
-          key={artifactKey(artifact)}
-          artifact={artifact}
-          onOpen={() => props.onOpen(artifact)}
-        />
+    <>
+      {environmentIds.map((environmentId) => (
+        <PreviewSetupNotice key={environmentId} environmentId={environmentId} />
       ))}
-    </div>
+      <div
+        className={cn(
+          "grid",
+          props.size === "panel"
+            ? "grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-x-4 gap-y-6"
+            : "grid-cols-[repeat(auto-fill,minmax(16.5rem,1fr))] gap-x-6 gap-y-9",
+        )}
+        data-artifact-gallery=""
+      >
+        {props.artifacts.map((artifact) => (
+          <ArtifactTile
+            key={artifactKey(artifact)}
+            artifact={artifact}
+            onOpen={() => props.onOpen(artifact)}
+          />
+        ))}
+      </div>
+    </>
   );
 }

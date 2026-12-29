@@ -79,7 +79,7 @@ function harness(
     restoreVersion: vi.fn(async () => artifact(4)),
     updateState: vi.fn(updateState),
     setArchived: vi.fn(async () => artifact(1)),
-    thumbnail: vi.fn(async () => null),
+    thumbnail: vi.fn<TasksWebRpcClient["artifacts"]["thumbnail"]>(async () => null),
     asset: vi.fn(async (_input: { readonly name: string }) => ({
       mediaType: "image/png",
       base64: "AA==",
@@ -357,6 +357,34 @@ describe("artifact store", () => {
     own.emit(sync);
     await vi.waitFor(() => expect(nowhere.read()).toMatchObject({ missing: true, failed: false }));
     nowhere.stop();
+  });
+
+  it("shows the setup a computer needs until a picture that waited for it is made", async () => {
+    const { rpc, store } = harness();
+    const setup = { need: "sandbox", command: "sudo up browser setup" } as const;
+    const file = { mediaType: "image/png", base64: "AA==" };
+    let blocked = true;
+    rpc.thumbnail.mockImplementation(async (input) =>
+      input.version === 1 || !blocked ? file : { setup },
+    );
+    const read = () => store.previewSetup.read(environmentId);
+    onTestFinished(store.thumbnails.subscribe({ ...key, version: 2, theme: "dark" }, () => {}));
+    await vi.waitFor(() => expect(read()).toEqual(setup));
+
+    // A picture from before still loads, which does not mean the browser works again.
+    const old = { ...key, theme: "dark" } as const;
+    onTestFinished(store.thumbnails.subscribe(old, () => {}));
+    await vi.waitFor(() => expect(store.thumbnails.read(old).value).toBeDefined());
+    expect(read()).toEqual(setup);
+
+    store.previewSetup.retry(environmentId);
+    await vi.waitFor(() => expect(read()).toEqual(setup));
+    blocked = false;
+    store.previewSetup.retry(environmentId);
+    await vi.waitFor(() =>
+      expect(store.thumbnails.read({ ...old, version: 2 }).value).toBeDefined(),
+    );
+    expect(read()).toBeNull();
   });
 
   it("reports a state the server refuses and does not send it again", async () => {
