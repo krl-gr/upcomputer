@@ -3901,7 +3901,7 @@ export default function ChatView(props: ChatViewProps) {
     handleNewThreadInActiveProject,
     persistThreadSettingsForNextTurn,
     linkCheckoutPullRequest,
-    newThreadTitle: agentSetupOffer?.threadTitle ?? null,
+    newThreadTitle: agentSetupOffer?.threadTitle,
   });
 
   const onWorktreeSetupWorkLocally = () => {

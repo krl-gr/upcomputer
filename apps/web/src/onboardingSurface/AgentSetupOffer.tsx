@@ -130,8 +130,8 @@ export interface AgentSetupOfferTimeline {
   }) => { readonly messageId: MessageId; readonly content: ReactNode } | null;
   /** Called before a send from this chat's composer: any message answers the open offer. */
   readonly beforeSend: () => void;
-  /** The title of the chat a send creates while the offer is open: the setup chat. */
-  readonly threadTitle: string | null;
+  /** The title of the chat a message creates: the setup chat's, if the message names an agent. */
+  readonly threadTitle: (message: string) => string | null;
 }
 
 /**
@@ -229,7 +229,11 @@ export function useAgentSetupOffer(input: {
       setAgentSetupOfferTyping(null);
       answerAgentSetupOffer(threadId, "answered");
     },
-    threadTitle: view.replies ? m(AGENT_SETUP_OFFER_COPY.chatTitle) : null,
+    // Any other question gets a title of its own.
+    threadTitle: (message) =>
+      view.replies && (typing || replies.some((reply) => reply.label === message.trim()))
+        ? m(AGENT_SETUP_OFFER_COPY.chatTitle)
+        : null,
   };
 }
 
