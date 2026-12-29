@@ -279,6 +279,15 @@ export function instructionUpdateById(id: string): InstructionUpdateEntry | unde
   return INSTRUCTION_UPDATES.find((entry) => entry.id === id);
 }
 
+/** The entry replaces default text and nothing else, such as statuses or workflow behavior. */
+export function changesOnlyText(entry: InstructionUpdateEntry): boolean {
+  return (
+    entry.workflowVersion === undefined &&
+    entry.statusRenames === undefined &&
+    entry.changes.every((change) => change.kind === "prompt")
+  );
+}
+
 /**
  * An install's decision on one entry. `dismissed` is still pending: the user
  * hid its notification, and it waits in Settings. `kept` closed it without

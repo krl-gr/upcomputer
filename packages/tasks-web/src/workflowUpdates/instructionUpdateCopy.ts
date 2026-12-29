@@ -1,4 +1,5 @@
 import {
+  changesOnlyText,
   instructionUpdateById,
   type InstructionUpdateChange,
   type InstructionUpdateEntry,
@@ -100,7 +101,7 @@ export function instructionUpdatesNoticeDetail(
       ? gt`Up.computer ${{ release }} changed its defaults. These change your own text, so they wait for you.`
       : gt`Up.computer ${{ release }} changed its defaults. Some change your own text, and the rest build on those, so they wait for you.`;
   }
-  if (mode === "ask" && first.entry.changes.every((change) => change.kind === "prompt")) {
+  if (mode === "ask" && changesOnlyText(first.entry)) {
     return gt`You edited this text, so yours stays as it is until you decide.`;
   }
   const summary = instructionUpdateCopy(gt, first.entry).summary;

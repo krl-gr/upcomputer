@@ -1,4 +1,5 @@
 import {
+  changesOnlyText,
   INSTRUCTION_UPDATES,
   InstructionUpdateDecider,
   InstructionUpdatesMode,
@@ -30,7 +31,6 @@ import {
 import type { TaskRepositoryError } from "../persistence/Errors.ts";
 import {
   appliedAtInstall,
-  changesOnlyText,
   editedTextOf,
   renamedGroupKey,
   shippedGroupOrder,

@@ -110,6 +110,35 @@ describe("the bell's card", () => {
   });
 });
 
+describe("the bell in Ask me mode", () => {
+  const RULES = "worker-run-rules-task-execution";
+  const view = (...statuses: InstructionUpdates["entries"][number][]) =>
+    instructionUpdatesView({ mode: "ask", entries: statuses });
+
+  test("holds new default text only when the user's own edit is what stops it", () => {
+    const rules = status(RULES, "pending");
+    // Put off or kept, the statuses update holds back this one, whose text nobody edited.
+    const waiting = view(status(ENTRY, "dismissed"), { ...rules, waitsFor: ENTRY });
+    const kept = view(status(ENTRY, "kept", "2026-11-23T08:00:00.000Z"), {
+      ...rules,
+      touchesEditedText: true,
+      keptFrom: ENTRY,
+    });
+    for (const { notice, pending } of [waiting, kept]) {
+      assert.deepStrictEqual(notice, []);
+      assert.include(
+        pending.map(({ entry }) => entry.id),
+        RULES,
+      );
+    }
+    const edited = view({ ...rules, touchesEditedText: true });
+    assert.strictEqual(
+      instructionUpdatesNoticeDetail(gtFallback, edited),
+      "You edited this text, so yours stays as it is until you decide.",
+    );
+  });
+});
+
 describe("before and after lists", () => {
   test("mark added and removed names; a name that only moved is not marked", () => {
     const lines = beforeAfterListLines(LEGACY_STATUS_GROUP_ORDER, DEFAULT_STATUS_GROUP_ORDER, {
