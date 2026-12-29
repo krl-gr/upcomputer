@@ -70,7 +70,7 @@ export const TaskListRow = memo(function TaskListRow(props: {
         accessibilityHint={gt`Shows this task's runs`}
         hitSlop={10}
         onPress={() => props.onSelect(task)}
-        style={{ height: ROW_MARK_SIZE }}
+        style={{ minHeight: ROW_MARK_SIZE }}
         className="justify-center rounded-full border border-border px-2 active:opacity-60"
       >
         <Text className={cn("text-xs font-t3-medium", run.text)}>{run.label}</Text>
@@ -218,14 +218,11 @@ function TaskRunCountButton(props: {
       accessibilityHint={gt`Shows this task's runs`}
       hitSlop={10}
       onPress={props.counts.length === 1 ? () => props.onSelect(only?.status) : undefined}
-      style={{ height: ROW_MARK_SIZE, minWidth: ROW_MARK_SIZE }}
+      style={{ minHeight: ROW_MARK_SIZE, minWidth: ROW_MARK_SIZE }}
       className="flex-row items-center justify-center gap-2 rounded-full border border-border px-2 active:opacity-60"
     >
       {props.counts.map((count) => (
-        <Text
-          key={count.label}
-          className={cn("text-sm font-t3-medium tabular-nums leading-4", count.text)}
-        >
+        <Text key={count.label} className={cn("text-sm font-t3-medium tabular-nums", count.text)}>
           {count.count}
         </Text>
       ))}
