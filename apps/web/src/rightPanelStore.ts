@@ -239,7 +239,8 @@ interface RightPanelStoreState {
       | "workflow-run"
     >,
   ) => void;
-  openFeature: (ref: ScopedThreadRef, featureSurfaceId: string) => void;
+  /** `automatic` opens it without a click, so it does not move keyboard focus. */
+  openFeature: (ref: ScopedThreadRef, featureSurfaceId: string, automatic?: boolean) => void;
   /** Opens a side chat or subagent of `ref`'s environment as a tab; `ref` itself has no tab. */
   openThread: (ref: ScopedThreadRef, threadId: ThreadId) => void;
   openLinkedThread: (ref: ScopedThreadRef, target: LinkedThreadTarget) => void;
@@ -1224,9 +1225,9 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
             return upsertSurface(current, singletonSurface(kind));
           }),
         ),
-      openFeature: (ref, featureSurfaceId) =>
+      openFeature: (ref, featureSurfaceId, automatic = false) =>
         set((state) =>
-          userAction(state, scopedThreadKey(ref), (current) =>
+          (automatic ? automaticUpdate : userAction)(state, scopedThreadKey(ref), (current) =>
             upsertSurface(current, {
               id: `feature:${featureSurfaceId}`,
               kind: "feature",
