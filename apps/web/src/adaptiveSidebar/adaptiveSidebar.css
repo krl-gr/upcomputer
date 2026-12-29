@@ -121,6 +121,20 @@
   --sidebar-scroll-top: var(--workspace-topbar-height);
   /* Measured by `observeSidebarFooterHeight`. */
   --sidebar-scroll-bottom: var(--sidebar-footer-height, 0px);
+  /* Rows are gone by the footer's middle, so its icons stay legible. */
+  --sidebar-scroll-fade-above: 0px;
+  --sidebar-scroll-fade-below: calc(var(--sidebar-scroll-bottom) / 2);
+}
+/*
+ * Notices and cards above the footer's buttons are translucent in every theme, so rows are
+ * gone by the first one's top edge (`SidebarFooter`'s `pt-1`). The fade starts in the empty
+ * inset below the last row, which stays whole at the end of the scroll.
+ */
+[data-sidebar-compact="false"]
+  [data-app-sidebar]
+  [data-sidebar="sidebar"]:has([data-sidebar-footer-notices]:not(:empty)) {
+  --sidebar-scroll-fade-above: var(--sidebar-content-inset);
+  --sidebar-scroll-fade-below: 0.25rem;
 }
 [data-sidebar-compact="false"]
   [data-app-sidebar]
@@ -136,17 +150,15 @@
 [data-sidebar-compact="false"]
   [data-app-sidebar]
   [data-slot="scroll-area-viewport"]:has(> [data-slot="sidebar-content"]) {
-  scroll-padding-block: var(--sidebar-scroll-top) var(--sidebar-scroll-bottom);
-  /*
-   * Upstream's edge fade drops while a row has focus; this one stays, rows keep
-   * clear of it. Rows are gone by the footer's middle, so its icons stay legible.
-   */
+  scroll-padding-block: var(--sidebar-scroll-top)
+    calc(var(--sidebar-scroll-bottom) + var(--sidebar-scroll-fade-above));
+  /* Upstream's edge fade drops while a row has focus; this one stays, rows keep clear of it. */
   mask-image: linear-gradient(
     to bottom,
     transparent,
     black var(--sidebar-scroll-top),
-    black calc(100% - var(--sidebar-scroll-bottom)),
-    transparent calc(100% - var(--sidebar-scroll-bottom) / 2)
+    black calc(100% - var(--sidebar-scroll-bottom) - var(--sidebar-scroll-fade-above)),
+    transparent calc(100% - var(--sidebar-scroll-bottom) + var(--sidebar-scroll-fade-below))
   );
 }
 [data-sidebar-compact="false"] [data-app-sidebar] [data-slot="sidebar-content"] {
