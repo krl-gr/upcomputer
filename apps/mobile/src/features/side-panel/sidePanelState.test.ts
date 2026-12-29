@@ -13,6 +13,7 @@ import {
   openSidePanelSurface,
   openSidePanelTaskTab,
   openSidePanelTaskTabsBehind,
+  setSidePanelTabArtifact,
   setSidePanelTabTitle,
   setSidePanelTerminal,
   showSidePanelOverChat,
@@ -250,6 +251,16 @@ describe("side panel tabs", () => {
     expect(again.active).toBe(id);
     expect(again.tabs).toHaveLength(3);
     expect(again.tabs[1]?.artifact?.title).toBe("Metrics");
+
+    // Its computer turns out to be another one: the tab moves there, or gives way to one it has.
+    const found = { environmentId: "other", artifactId: "a1", title: "Metrics" };
+    const next = artifactTabId(found);
+    const moved = setSidePanelTabArtifact(again, id, found);
+    expect(moved.tabs[1]).toEqual({ id: next, opener: "artifacts", artifact: found });
+    expect(moved.active).toBe(next);
+    const reopened = openSidePanelArtifactTab(moved, artifact);
+    expect(reopened.tabs).toHaveLength(4);
+    expect(setSidePanelTabArtifact(reopened, id, found)).toEqual(moved);
   });
 });
 

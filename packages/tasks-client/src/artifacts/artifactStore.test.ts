@@ -11,7 +11,8 @@ import {
 } from "@t3tools/tasks-contracts/v1";
 import { describe, expect, it, vi } from "vite-plus/test";
 
-import type { TasksWebRpcClient } from "../rpc/index.ts";
+import { resolveTasksWebAccess, type TasksWebRpcClient } from "../rpc/index.ts";
+import { createArtifactSource } from "./artifactSource.ts";
 import {
   type ArtifactCache,
   type ArtifactStoreOptions,
@@ -285,6 +286,69 @@ describe("artifact store", () => {
     await vi.waitFor(() =>
       expect(store.singles.read(single).value?.artifact?.currentVersion).toBe(3),
     );
+  });
+
+  it("looks on the other connected computers only for what a link's own computer lacks", async () => {
+    const other = EnvironmentId.make("other-computer");
+    const own = harness();
+    const elsewhere = harness();
+    const servers = new Map([
+      [environmentId, own],
+      [other, elsewhere],
+    ]);
+    const store = createArtifactStore({
+      client: (server) => ({ artifacts: servers.get(server)!.rpc }),
+      onSaveRefused: () => {},
+    });
+    let connected = [environmentId, other];
+    let connectionChanged = () => {};
+    const open = () => {
+      const source = createArtifactSource(
+        {
+          store,
+          readAccess: () => resolveTasksWebAccess({ availability: "enabled" }),
+          subscribeAccess: () => () => {},
+          readConnected: () => connected,
+          subscribeConnected: (listener) => {
+            connectionChanged = listener;
+            return () => {};
+          },
+        },
+        { environmentId, id },
+      );
+      return { ...source, stop: source.subscribe(() => {}) };
+    };
+    const notFound = () =>
+      Promise.reject(new TaskError({ message: "Not here", code: "artifact_not_found" }));
+
+    const usual = open();
+    own.emit(sync);
+    await vi.waitFor(() => expect(usual.read().artifact?.environmentId).toBe(environmentId));
+    expect(elsewhere.rpc.get).not.toHaveBeenCalled();
+    usual.stop();
+
+    own.rpc.list.mockResolvedValue([]);
+    own.rpc.get.mockImplementation(notFound);
+    const moved = open();
+    own.emit(sync);
+    await vi.waitFor(() => expect(moved.read().artifact?.environmentId).toBe(other));
+    // It follows that computer's changes, and stays on screen while the computer is away.
+    elsewhere.rpc.list.mockResolvedValue([artifact(2)]);
+    elsewhere.emit(sync);
+    await vi.waitFor(() => expect(moved.read().artifact?.currentVersion).toBe(2));
+    connected = [environmentId];
+    connectionChanged();
+    expect(moved.read().artifact?.currentVersion).toBe(2);
+    moved.stop();
+
+    elsewhere.rpc.list.mockResolvedValue([]);
+    elsewhere.rpc.get.mockImplementation(notFound);
+    connected = [environmentId, other];
+    const nowhere = open();
+    elsewhere.emit(sync);
+    own.emit(sync);
+    await vi.waitFor(() => expect(nowhere.read()).toMatchObject({ missing: true, failed: false }));
+    nowhere.stop();
   });
 
   it("reports a state the server refuses and does not send it again", async () => {

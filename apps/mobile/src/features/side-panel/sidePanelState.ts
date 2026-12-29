@@ -267,6 +267,33 @@ export function moveSidePanelTab(
   return { ...state, tabs };
 }
 
+/**
+ * An artifact's tab follows its title, and the computer it turned out to be on: one opened from a
+ * link starts at the link's own. If the artifact has a tab there already, that one stays instead.
+ */
+export function setSidePanelTabArtifact(
+  state: SidePanelState,
+  id: SidePanelTabId,
+  artifact: SidePanelArtifact & { readonly title: string },
+): SidePanelState {
+  const next = artifactTabId(artifact);
+  if (next === id) return setSidePanelTabTitle(state, id, artifact.title);
+  if (!state.tabs.some((tab) => tab.id === id)) return state;
+  const shown = state.tabs.some((tab) => tab.id === next) ? next : id;
+  const moved = <Id extends SidePanelVisit>(place: Id) => (place === id ? next : place);
+  return {
+    tabs: state.tabs
+      .filter((tab) => tab.id !== id || shown === id)
+      .map((tab) => ({
+        ...tab,
+        ...(tab.id === shown ? { id: next, artifact } : {}),
+        ...(tab.opener ? { opener: moved(tab.opener) } : {}),
+      })),
+    active: state.active && moved(state.active),
+    visited: state.visited.filter((place) => place !== next).map(moved),
+  };
+}
+
 /** A task's or an artifact's tab follows its title once it loads, or is renamed. */
 export function setSidePanelTabTitle(
   state: SidePanelState,

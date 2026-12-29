@@ -6,6 +6,7 @@ import {
   type ScopedArtifact,
   type ScopedArtifactList,
 } from "@t3tools/tasks-client/artifacts/artifactLists";
+import { createArtifactSource } from "@t3tools/tasks-client/artifacts/artifactSource";
 import {
   type ArtifactChat,
   type ArtifactVersionKey,
@@ -14,6 +15,8 @@ import {
 import { getMessages, msg } from "gt-react";
 
 import { toastManager } from "../../../../apps/web/src/components/ui/toast.tsx";
+import { appAtomRegistry } from "../../../../apps/web/src/rpc/atomRegistry.ts";
+import { environmentSummaries } from "../../../../apps/web/src/state/presentation.ts";
 import {
   readTasksWebAccess,
   readTasksWebClient,
@@ -55,39 +58,32 @@ export function useArtifacts(environmentIds: ReadonlyArray<EnvironmentId>): Scop
   return useSyncExternalStore(source.subscribe, source.read, source.read);
 }
 
+const ARTIFACT_SOURCE: Parameters<typeof createArtifactSource>[0] = {
+  store: artifactStore,
+  readAccess: readTasksWebAccess,
+  subscribeAccess: subscribeTasksWebAccess,
+  readConnected: () => appAtomRegistry.get(environmentSummaries.connectedEnvironmentIdsAtom),
+  subscribeConnected: (listener) =>
+    appAtomRegistry.subscribe(environmentSummaries.connectedEnvironmentIdsAtom, listener),
+};
+
 /**
- * One artifact by its id. The list may not hold it yet, or not at all past its limit, so only the
- * server's own answer makes it `missing`.
+ * One artifact by its id, from the environment named or, when that one does not have it, from
+ * another connected one.
  */
-export function useArtifact(ref: ArtifactRef): {
-  readonly artifact: ScopedArtifact | undefined;
-  readonly missing: boolean;
-  readonly failed: boolean;
-} {
-  const { environmentId, id } = ref;
-  const list = useArtifacts([environmentId]);
-  const listed = list.artifacts.find((artifact) => artifact.id === id);
-  const asks = listed === undefined && list.loaded && !list.unsupported;
-  const single = useKeyedLoad(artifactStore.singles, asks ? { environmentId, id } : null);
-  const found = single?.value?.artifact;
-  const artifact = listed ?? (found ? { ...found, environmentId } : undefined);
-  const missing = artifact === undefined && (list.unsupported || found === null);
-  return {
-    artifact,
-    missing,
-    failed: artifact === undefined && !missing && (list.failed || single?.failed === true),
-  };
+export function useArtifact({ environmentId, id }: ArtifactRef) {
+  const source = useMemo(
+    () => createArtifactSource(ARTIFACT_SOURCE, { environmentId, id }),
+    [environmentId, id],
+  );
+  const found = useSyncExternalStore(source.subscribe, source.read, source.read);
+  return { ...found, retry: source.retry };
 }
 
 /** What the server has for a chat; undefined while nothing asks or it cannot be asked. */
 export function useChatArtifacts(chat: ArtifactChat | null) {
   const list = useArtifacts(chat === null ? [] : [chat.environmentId]);
   return useKeyedLoad(artifactStore.chats, list.loaded && !list.unsupported ? chat : null);
-}
-
-export function retryArtifact(ref: ArtifactRef) {
-  artifactStore.retryList(ref.environmentId);
-  artifactStore.singles.retry(ref);
 }
 
 const doNothing = () => {};

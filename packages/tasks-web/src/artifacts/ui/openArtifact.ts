@@ -30,6 +30,14 @@ export function openArtifactTab(chatRef: ScopedThreadRef, target: ArtifactTarget
   useRightPanelStore.getState().openFeature(chatRef, surfaceOf(target));
 }
 
+/** Gives a tab opened from a link the key of the computer that turned out to have its artifact. */
+export function moveArtifactTab(chatRef: ScopedThreadRef, from: ArtifactRef, to: ScopedArtifact) {
+  artifactTabTitles.remember(artifactKey(to), to.title);
+  const store = useRightPanelStore.getState();
+  store.openFeature(chatRef, surfaceOf(to));
+  store.closeSurface(chatRef, `feature:${surfaceOf(from)}`);
+}
+
 /** Opens a new artifact beside its chat, or behind the tab the person already has open there. */
 export function openCreatedArtifact(chatRef: ScopedThreadRef, ref: ArtifactRef, title: string) {
   artifactTabTitles.remember(artifactKey(ref), title);

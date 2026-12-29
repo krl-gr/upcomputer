@@ -28,6 +28,9 @@ the versions in between stay in the list.
 
 A copied link opens the latest version. To point at one version, open it first, then copy its link.
 
+A link also opens an artifact that is stored on another of your computers, as long as that computer
+is connected.
+
 ## Things to know
 
 - An interactive page cannot use the internet. It shows only what the bot put into it, so ask the bot
