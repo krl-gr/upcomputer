@@ -328,18 +328,27 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
   const { pageKeep } = options;
   const pages = createKeyedLoads<ArtifactVersionKey, ArtifactPage>({
     keyOf: versionKey,
-    load: (key) =>
+    load: (key, signal) =>
       whileReading(key, async (entry) => {
         const kept = cache && (await cache.readVersion(key).catch(nothing));
         const version = kept ?? (await fetchVersion(key));
         if (!kept) void cache?.writeVersion(key, withPatch(version, entry.patch)).catch(nothing);
         const files: Array<readonly [string, string]> = [];
         const unread = version.assets.entries();
+        let failed = false;
         const readNext = async () => {
-          for (const [index, asset] of unread)
-            files[index] = [asset.name, await readAsset(key, asset)];
+          for (const [index, asset] of unread) {
+            if (failed || signal.aborted) return;
+            try {
+              files[index] = [asset.name, await readAsset(key, asset)];
+            } catch (cause) {
+              failed = true;
+              throw cause;
+            }
+          }
         };
         await Promise.all(Array.from({ length: FILES_AT_ONCE }, readNext));
+        if (signal.aborted) return undefined;
         // Only now: a check of an earlier visit that ends during the load says nothing of this page.
         if (kept) unchecked.set(versionKey(key), { key, running: undefined });
         return { version: withPatch(version, entry.patch), assets: Object.fromEntries(files) };

@@ -200,16 +200,22 @@ const make = Effect.gen(function* () {
     );
   });
 
-  const writeAsset = Effect.fnUntraced(function* (id: ArtifactId, input: ArtifactAssetInput) {
-    const mediaType = artifactMediaType(input.name);
+  const decodeAsset = Effect.fnUntraced(function* ({ name, base64 }: ArtifactAssetInput) {
+    const mediaType = artifactMediaType(name);
     if (mediaType === null)
       return yield* fail(
-        `${input.name} can't be bundled. Its name must end in one of: ${ARTIFACT_ASSET_EXTENSIONS}.`,
+        `${name} can't be bundled. Its name must end in one of: ${ARTIFACT_ASSET_EXTENSIONS}.`,
       );
-    const bytes = Buffer.from(input.base64, "base64");
-    if (bytes.byteLength === 0) return yield* fail(`${input.name} is empty or not valid base64.`);
+    const bytes = Buffer.from(base64, "base64");
+    if (bytes.byteLength === 0) return yield* fail(`${name} is empty or not valid base64.`);
     if (bytes.byteLength > ARTIFACT_MAX_ASSET_BYTES)
-      return yield* fail(`${input.name} is over ${ARTIFACT_MAX_ASSET_BYTES / 1024 / 1024} MB.`);
+      return yield* fail(`${name} is over ${ARTIFACT_MAX_ASSET_BYTES / 1024 / 1024} MB.`);
+    return { name, mediaType, bytes };
+  });
+  const writeAsset = Effect.fnUntraced(function* (
+    id: ArtifactId,
+    { name, mediaType, bytes }: Effect.Success<ReturnType<typeof decodeAsset>>,
+  ) {
     const hash = yield* digest.digestHex(Digest.sha256, bytes);
     const target = assetPath(id, hash);
     if (!(yield* fileSystem.exists(target))) {
@@ -218,7 +224,7 @@ const make = Effect.gen(function* () {
       yield* fileSystem.writeFile(partial, bytes);
       yield* fileSystem.rename(partial, target);
     }
-    return { name: input.name, mediaType, size: bytes.byteLength, hash } satisfies ArtifactAsset;
+    return { name, mediaType, size: bytes.byteLength, hash } satisfies ArtifactAsset;
   });
   /** The version's files: the earlier ones, with files of the same name replaced. */
   const mergeAssets = Effect.fnUntraced(function* (
@@ -227,8 +233,9 @@ const make = Effect.gen(function* () {
     added: ReadonlyArray<ArtifactAssetInput>,
   ) {
     // Checked before any file is written: nothing deletes the files of a refused write.
+    const files = yield* Effect.forEach(added, decodeAsset);
     const sizes = new Map(earlier.map(({ name, size }) => [name, size]));
-    for (const { name, base64 } of added) sizes.set(name, Buffer.byteLength(base64, "base64"));
+    for (const { name, bytes } of files) sizes.set(name, bytes.byteLength);
     if (sizes.size > ARTIFACT_MAX_ASSETS)
       return yield* fail(`An artifact holds at most ${ARTIFACT_MAX_ASSETS} files.`);
     if ([...sizes.values()].reduce((total, size) => total + size, 0) > ARTIFACT_MAX_ASSETS_BYTES)
@@ -236,7 +243,7 @@ const make = Effect.gen(function* () {
         `An artifact's files hold at most ${ARTIFACT_MAX_ASSETS_BYTES / 1024 / 1024} MB together.`,
       );
     const merged = new Map(earlier.map((asset) => [asset.name, asset]));
-    for (const input of added) merged.set(input.name, yield* writeAsset(id, input));
+    for (const file of files) merged.set(file.name, yield* writeAsset(id, file));
     return [...merged.values()];
   });
 
@@ -346,6 +353,9 @@ const make = Effect.gen(function* () {
       const { id } = input;
       // Refused before any file is written; the transaction below checks again.
       const before = yield* requireCurrent(id, input.baseVersion);
+      const state = input.state === undefined ? undefined : yield* encodeState(input.state);
+      if ((state?.length ?? 0) > ARTIFACT_MAX_STATE_LENGTH)
+        return yield* fail("The page's state is too large to save.");
       const assets = yield* mergeAssets(id, before.current.assets, input.assets ?? []);
       const changesPage =
         input.content !== undefined ||
@@ -360,16 +370,12 @@ const make = Effect.gen(function* () {
           const { artifact, current } = yield* requireCurrent(id, input.baseVersion);
           const version = artifact.currentVersion + (changesPage ? 1 : 0);
           if (changesPage) {
-            const state =
-              input.state === undefined ? current.state : yield* encodeState(input.state);
-            if ((state?.length ?? 0) > ARTIFACT_MAX_STATE_LENGTH)
-              return yield* fail("The page's state is too large to save.");
             yield* insertVersion({
               artifactId: id,
               version,
               content: input.content ?? current.content,
               data: input.data === undefined ? current.data : input.data || null,
-              state,
+              state: state ?? current.state,
               assets,
               author: origin.author,
               summary: input.summary ?? "",
