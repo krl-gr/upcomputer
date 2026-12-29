@@ -1145,6 +1145,28 @@ function isModelsFetchDisabled(environment: NodeJS.ProcessEnv | undefined): bool
   return value === "true" || value === "1";
 }
 
+/**
+ * UpComputer: `opencode serve` keeps the models.dev catalog it loaded for its first request: the copy
+ * bundled in the binary on a cold cache, else the cached one, however old. Run this before a server
+ * starts, so "Automatic" never names a model that sessions, which start later, reject.
+ */
+export const refreshOpenCodeModelCatalog = (
+  runtime: Pick<OpenCodeRuntime.OpenCodeRuntime["Service"], "runOpenCodeCommand">,
+  binaryPath: string,
+  cwd: string,
+  environment?: NodeJS.ProcessEnv,
+) =>
+  isModelsFetchDisabled(environment)
+    ? Effect.void
+    : runtime
+        .runOpenCodeCommand({
+          binaryPath,
+          args: ["models", ZEN_PROVIDER_ID, "--refresh"],
+          cwd,
+          ...(environment === undefined ? {} : { environment }),
+        })
+        .pipe(Effect.timeoutOption("15 seconds"), Effect.ignore);
+
 export const checkOpenCodeProviderStatus = Effect.fn("checkOpenCodeProviderStatus")(function* (
   openCodeSettings: OpenCodeSettings,
   cwd: string,
@@ -1155,6 +1177,8 @@ export const checkOpenCodeProviderStatus = Effect.fn("checkOpenCodeProviderStatu
   >,
   environment?: NodeJS.ProcessEnv,
   compatibility: ProviderCompatibilityLookup = noCompatibilityPolicy,
+  /** The driver's own refresh, which its server's start waits for too. */
+  sharedCatalogRefresh?: Effect.Effect<void>,
 ): Effect.fn.Return<
   ServerProviderDraft,
   never,
@@ -1290,21 +1314,6 @@ export const checkOpenCodeProviderStatus = Effect.fn("checkOpenCodeProviderStatu
     }
     return inventory.value;
   });
-  // UpComputer: `opencode serve` keeps the models.dev catalog it loaded for its first request:
-  // the copy bundled in the binary on a cold cache, else the cached copy, however old. The fresh
-  // catalog reaches only servers started after its background refresh, such as each session's.
-  // Refreshing first lists what sessions will serve, so "Automatic" never names a model they
-  // reject (ProviderModelNotFoundError). Offline, every server falls back to the same copy.
-  const refreshModelCatalog = isModelsFetchDisabled(environment)
-    ? Effect.void
-    : openCodeRuntime
-        .runOpenCodeCommand({
-          binaryPath: openCodeSettings.binaryPath,
-          args: ["models", ZEN_PROVIDER_ID, "--refresh"],
-          cwd,
-          ...(environment === undefined ? {} : { environment }),
-        })
-        .pipe(Effect.timeoutOption("15 seconds"), Effect.ignore);
   const inventoryEffect = isExternalServer
     ? openCodeRuntime
         .connectToOpenCodeServer({
@@ -1317,7 +1326,10 @@ export const checkOpenCodeProviderStatus = Effect.fn("checkOpenCodeProviderStatu
           ...(environment !== undefined ? { environment } : {}),
         })
         .pipe(Effect.flatMap(loadInventory), Effect.scoped)
-    : refreshModelCatalog.pipe(Effect.andThen(serverOwner.withServer(loadInventory)));
+    : (
+        sharedCatalogRefresh ??
+        refreshOpenCodeModelCatalog(openCodeRuntime, openCodeSettings.binaryPath, cwd, environment)
+      ).pipe(Effect.andThen(serverOwner.withServer(loadInventory)));
   const inventoryExit = yield* Effect.exit(
     inventoryEffect.pipe(
       Effect.mapError(

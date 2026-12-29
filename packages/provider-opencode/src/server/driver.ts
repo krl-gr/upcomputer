@@ -51,6 +51,7 @@ import {
   makeOpenCode2CatalogWatch,
   makeOpenCode2ModelLoader,
   makePendingOpenCodeProvider,
+  refreshOpenCodeModelCatalog,
   openCode2CommandsToServerProviderSlashCommands,
   openCode2ProviderModels,
   openCode2SkillsToServerProviderSkills,
@@ -591,11 +592,22 @@ export const OpenCodeDriver: ProviderDriver<
           return workspace;
         }).pipe(Effect.scoped),
       );
+    // The composer's skills can start the server while the first check still refreshes the catalog,
+    // so both wait for one refresh.
+    const refreshCatalog = yield* Effect.cachedWithTTL(
+      refreshOpenCodeModelCatalog(
+        openCodeRuntime,
+        effectiveConfig.binaryPath,
+        host.paths.cwd,
+        processEnv,
+      ),
+      "1 minute",
+    );
     const serverOwner = yield* OpenCodeServerOwner.make({
       binaryPath: effectiveConfig.binaryPath,
       directory: host.paths.cwd,
       ...(effectiveConfig.serverPassword ? { serverPassword: effectiveConfig.serverPassword } : {}),
-      environment: processEnv,
+      environment: refreshCatalog.pipe(Effect.as(processEnv)),
     });
     const textGeneration = selectOpenCodeRuntimeTextGeneration(
       resolveRuntime,
@@ -687,6 +699,7 @@ export const OpenCodeDriver: ProviderDriver<
           loadOpenCode2Models,
           processEnv,
           host.compatibility,
+          refreshCatalog,
         ).pipe(
           Effect.annotateLogs({ providerInstanceId: instanceId }),
           Effect.annotateSpans({ providerInstanceId: instanceId }),
