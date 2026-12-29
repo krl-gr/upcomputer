@@ -133,7 +133,7 @@ export function taskRunPresentation(
 }
 
 /** The desktop's run badge order: active and actionable runs before finished ones. */
-const RUN_COUNT_ORDER: readonly TaskRunKind[] = [
+export const RUN_COUNT_ORDER: readonly TaskRunKind[] = [
   "working",
   "approval",
   "awaitingInput",

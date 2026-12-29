@@ -1,14 +1,90 @@
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
 import type { ThreadListRowItem } from "../../threads/threadList";
-import { previewProjects, sidebarListItems } from "./sidebarListItems";
+import { previewProjects, sidebarListItems, sidebarListItemsAreEqual } from "./sidebarListItems";
 
-const thread = (key: string, pinned = false) =>
-  ({ type: "list-thread", key, item: { pinned } }) as unknown as ThreadListRowItem;
+const thread = (key: string, pinned = false, groupId?: string) =>
+  ({
+    type: "list-thread",
+    key,
+    item: { pinned, thread: { group: groupId ? { id: groupId } : null } },
+  }) as unknown as ThreadListRowItem;
+function group(
+  section: "pinned" | "active" | "snoozed",
+  id: string,
+  collapsed = false,
+): Extract<ThreadListRowItem, { type: "list-group" }> {
+  const key = `group:${section}:${id}`;
+  return {
+    type: "list-group",
+    key: `list-${key}`,
+    sharedWakeLabelText: undefined,
+    heading: {
+      key,
+      section,
+      group: { id, name: id },
+      collapsed,
+      active: false,
+      count: 2,
+      partial: false,
+      dot: null,
+      pullRequestCount: 0,
+      sharedWakeAt: null,
+      environmentIds: [EnvironmentId.make("local")],
+      threadKeys: [`local:${id}1`, `local:${id}2`],
+    },
+  };
+}
 const shelf = { type: "list-snoozed-shelf", key: "list-snoozed-shelf" } as ThreadListRowItem;
 const keys = (items: ReadonlyArray<{ readonly key: string }>) => items.map((item) => item.key);
 
 describe("chats sidebar list", () => {
+  it("keeps pinned headings with all their members and leaves shelf groups in place", () => {
+    const items = [
+      group("pinned", "p"),
+      thread("p1", true, "p"),
+      thread("p2", false, "p"),
+      group("active", "a"),
+      thread("a1", false, "a"),
+      thread("a2", false, "a"),
+      shelf,
+      group("snoozed", "p", true),
+    ];
+    const rows = (pinned: boolean, threads: boolean) =>
+      keys(sidebarListItems(items, { pinned, threads }, "Empty"));
+    expect(rows(true, false)).toEqual([
+      "group:pinned",
+      "list-group:pinned:p",
+      "p1",
+      "p2",
+      "group:threads",
+      "list-snoozed-shelf",
+      "list-group:snoozed:p",
+    ]);
+    expect(rows(false, true)).toEqual([
+      "group:pinned",
+      "group:threads",
+      "list-group:active:a",
+      "a1",
+      "a2",
+      "list-snoozed-shelf",
+      "list-group:snoozed:p",
+    ]);
+  });
+
+  it("keeps collapsed groups without visible threads and compares their heading data", () => {
+    const row = group("pinned", "p", true);
+    const items = sidebarListItems([row], { pinned: true, threads: true }, "Empty");
+    expect(keys(items)).toEqual(["group:pinned", row.key, "group:threads"]);
+    expect(items[2]).toMatchObject({ emptyHint: null });
+    expect(sidebarListItemsAreEqual(row, group("pinned", "p", true))).toBe(true);
+    expect(sidebarListItemsAreEqual(row, group("pinned", "p"))).toBe(false);
+    expect(
+      sidebarListItemsAreEqual(row, { ...row, heading: { ...row.heading, dot: "failed" } }),
+    ).toBe(false);
+  });
+
   it("heads pinned threads with Pinned and the rest with Threads, before the shelves", () => {
     const items = [thread("a", true), thread("b"), shelf, thread("snoozed")];
     expect(

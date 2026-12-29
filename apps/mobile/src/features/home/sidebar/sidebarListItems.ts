@@ -41,8 +41,22 @@ export function sidebarListItems(
   const shelvesAt = items.findIndex(isShelf);
   const active = shelvesAt < 0 ? items : items.slice(0, shelvesAt);
   const shelves = shelvesAt < 0 ? [] : items.slice(shelvesAt);
-  const pinned = active.filter((item) => item.type === "list-thread" && item.item.pinned);
-  const threads = active.filter((item) => !(item.type === "list-thread" && item.item.pinned));
+  const pinned: ThreadListRowItem[] = [];
+  const threads: ThreadListRowItem[] = [];
+  let pinnedGroupId: string | undefined;
+  for (const row of active) {
+    if (row.type === "list-group") {
+      pinnedGroupId = row.heading.section === "pinned" ? row.heading.group.id : undefined;
+      (pinnedGroupId ? pinned : threads).push(row);
+    } else if (
+      row.type === "list-thread" &&
+      (row.item.pinned || (pinnedGroupId && row.item.thread.group?.id === pinnedGroupId))
+    ) {
+      pinned.push(row);
+    } else {
+      threads.push(row);
+    }
+  }
   return [
     ...(pinned.length > 0
       ? [

@@ -1,7 +1,11 @@
 import { resolveSidebarRowLayout, type SidebarRowLayout } from "../threadRowLayout.ts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedProjectRef } from "@t3tools/contracts/environment";
 import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
-import type { ProjectIconColor } from "@t3tools/contracts/project";
+import { ProjectIconColor } from "@t3tools/contracts/project";
 import { foldSearchText } from "@t3tools/shared/path";
+import { projectMonogram } from "@t3tools/shared/projectMonogram";
+import { scopedProjectKey } from "../environment/scoped.ts";
 import {
   legacyThreadPullRequestKey,
   resolveThreadCurrentPullRequestLink,
@@ -347,6 +351,102 @@ export function threadGroupEditTargets<T extends Listed>(
   groupId: string,
 ): T[] {
   return threads.filter((thread) => thread.group?.id === groupId && thread.archivedAt === null);
+}
+
+export interface ThreadGroupDestination {
+  readonly projectRef: ScopedProjectRef;
+  readonly projectLabel: string;
+  /** The machine's name, when the destinations are on more than one machine. */
+  readonly environmentLabel: string | null;
+}
+
+/**
+ * Where "New thread in group" can start a thread: each project and machine that holds a member
+ * of the group, in member order. `projectLabel` returns null where a thread cannot start: the
+ * project is gone or archived, or its machine is offline, has Thread groups off, or does not
+ * let this client start threads.
+ */
+export function threadGroupDestinations(input: {
+  readonly members: readonly ScopedProjectRef[];
+  readonly projectLabel: (projectRef: ScopedProjectRef) => string | null;
+  readonly environmentLabel: (environmentId: EnvironmentId) => string | null;
+}): ThreadGroupDestination[] {
+  const seen = new Set<string>();
+  const destinations: Array<Omit<ThreadGroupDestination, "environmentLabel">> = [];
+  for (const { environmentId, projectId } of input.members) {
+    const projectRef = { environmentId, projectId };
+    const key = scopedProjectKey(projectRef);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const projectLabel = input.projectLabel(projectRef);
+    if (projectLabel !== null) destinations.push({ projectRef, projectLabel });
+  }
+  const machines = new Set(destinations.map(({ projectRef }) => projectRef.environmentId));
+  return destinations.map((destination) => ({
+    ...destination,
+    environmentLabel:
+      machines.size > 1 ? input.environmentLabel(destination.projectRef.environmentId) : null,
+  }));
+}
+
+export function createThreadGroupDestinationsCache() {
+  let previous: readonly ThreadGroupDestination[] = [];
+  return (input: Parameters<typeof threadGroupDestinations>[0]) => {
+    const destinations = threadGroupDestinations(input);
+    if (
+      destinations.length !== previous.length ||
+      destinations.some(({ projectRef, projectLabel, environmentLabel }, index) => {
+        const last = previous[index]!;
+        return (
+          projectRef.environmentId !== last.projectRef.environmentId ||
+          projectRef.projectId !== last.projectRef.projectId ||
+          projectLabel !== last.projectLabel ||
+          environmentLabel !== last.environmentLabel
+        );
+      })
+    ) {
+      previous = destinations;
+    }
+    return previous;
+  };
+}
+
+/** Resolve the live group even when all its members have settled. */
+export function currentThreadGroup(threads: readonly Listed[], groupId: string) {
+  const members = threadGroupEditTargets(threads, groupId);
+  return members.find((thread) => thread.group?.icon)?.group ?? members[0]?.group ?? null;
+}
+
+export function pickDefaultGroupIcon(name: string, existingGroups: readonly ThreadGroup[]) {
+  const used = new Set<ProjectIconColor>();
+  for (const { icon } of existingGroups) {
+    if (icon && icon.kind !== "emoji") used.add(icon.color);
+  }
+  const color = ProjectIconColor.literals.find((candidate) => !used.has(candidate)) ?? "blue";
+  return { kind: "monogram", text: projectMonogram(name), color } as const;
+}
+
+export function orderedPickerThreadGroups(
+  groups: readonly ThreadGroup[],
+  currentGroupId: string | null | undefined,
+  recentGroupIds: readonly string[],
+) {
+  const remaining = new Map(groups.map((group) => [group.id, group]));
+  const current = currentGroupId ? remaining.get(currentGroupId) : undefined;
+  if (current) remaining.delete(current.id);
+  const recent: ThreadGroup[] = [];
+  for (const id of recentGroupIds) {
+    const group = remaining.get(id);
+    if (!group) continue;
+    recent.push(group);
+    remaining.delete(id);
+    if (recent.length === 3) break;
+  }
+  return [
+    ...(current ? [current] : []),
+    ...recent,
+    ...[...remaining.values()].sort((a, b) => a.name.localeCompare(b.name)),
+  ];
 }
 
 /** A typed group name the contract accepts, or null when nothing is left. */
