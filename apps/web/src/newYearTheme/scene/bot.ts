@@ -8,16 +8,10 @@ const SHAPES = {
     hatY: 43,
     colors: ["#ff806c", "#f36358"],
   },
-  diamond: {
-    path: "M53 37Q64 26 76 38L104 66Q118 79 104 91L76 113Q64 122 52 110L24 86Q12 75 24 63Z",
-    hatY: 42,
-    colors: ["#9b84bb", "#8068a4"],
-  },
 } as const;
 
 const HATS = {
   red: ["#e2434d", "#ff7b7f", "#fff"],
-  mustard: ["#d99a17", "#f5c04a", "#fff6df"],
 } as const;
 
 export interface BotLight {
