@@ -36,6 +36,7 @@ import { artifactNote } from "./artifactNote";
 import { ArtifactNoteField } from "./ArtifactNoteField";
 import { ArtifactNotice } from "./ArtifactNotice";
 import { ArtifactPageView } from "./ArtifactPageView";
+import { ArtifactStatusBar } from "./ArtifactStatusBar";
 import {
   ARTIFACT_CONTROL_HEIGHT,
   ArtifactCapsule,
@@ -93,6 +94,7 @@ export function ArtifactViewer(props: {
     readonly version: number;
   } | null>(null);
   const [stopped, setStopped] = useState<number | null>(null);
+  const [topDark, setTopDark] = useState<boolean | null>(null);
   const data = page?.version.data ?? null;
   const showsData = view === "data" && data !== null;
 
@@ -155,6 +157,8 @@ export function ArtifactViewer(props: {
         return;
       case "escape":
         return reset();
+      case "top":
+        return setTopDark(message.dark);
       case "link":
         return followLink(message.href);
     }
@@ -271,8 +275,15 @@ export function ArtifactViewer(props: {
   );
 
   const failedVersion = loaded?.failed && loaded.value === undefined;
+  const showsPage =
+    !failedVersion &&
+    page !== undefined &&
+    !showsData &&
+    artifact.kind !== "markdown" &&
+    stopped !== page.version.version;
   return (
     <View className="flex-1 bg-screen">
+      {panel === null ? <ArtifactStatusBar dark={showsPage ? topDark : null} /> : null}
       {failedVersion ? (
         <ArtifactNotice
           title={gt`v${{ version: shown }} didn't load`}
