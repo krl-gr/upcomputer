@@ -248,7 +248,7 @@ export function browserImportFailureMessage(
 }
 
 // The server's source-control discovery hints, in the same English; commands and URLs stay as is.
-// The second half is what `sourceControlInstallHintFor` makes of them on Linux and Windows.
+// The second half is what `withInstallHintsForHost` makes of them on Linux and Windows.
 const INSTALL_HINTS = [
   msg`Install Git from ${{ url: "https://git-scm.com/downloads" }} or with your package manager.`,
   msg`Install Jujutsu with ${{ command: "`brew install jj`" }} or from ${{ url: "https://github.com/jj-vcs/jj" }}.`,

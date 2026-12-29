@@ -3,8 +3,7 @@ import type {
   VcsDiscoveryItem,
 } from "@t3tools/contracts/sourceControl";
 import type { VcsDriverKind } from "@t3tools/contracts/vcs";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { sourceControlInstallHintFor } from "@t3tools/shared/sourceControlInstallHint";
+import { withInstallHintsForHost } from "@t3tools/shared/sourceControlInstallHint";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -80,11 +79,6 @@ export const make = Effect.gen(function* () {
   const process = yield* VcsProcess.VcsProcess;
   const sourceControlProviders = yield* SourceControlProviderRegistry.SourceControlProviderRegistry;
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-  const platform = yield* HostProcess.Platform;
-  const forThisSystem = <Item extends { readonly installHint: string }>(item: Item): Item => ({
-    ...item,
-    installHint: sourceControlInstallHintFor(item.installHint, platform),
-  });
   // Discovery re-reads the login shell so a tool installed since launch
   // resolves here and in every later spawn. Thread views, the palette and
   // mobile also run discovery, so one interactive shell serves a short window.
@@ -171,12 +165,7 @@ export const make = Effect.gen(function* () {
         },
         { concurrency: "unbounded" },
       ),
-    ).pipe(
-      Effect.map((found) => ({
-        versionControlSystems: found.versionControlSystems.map(forThisSystem),
-        sourceControlProviders: found.sourceControlProviders.map(forThisSystem),
-      })),
-    ),
+    ).pipe(withInstallHintsForHost),
   });
 });
 

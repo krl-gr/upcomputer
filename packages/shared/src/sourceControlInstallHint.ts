@@ -1,3 +1,7 @@
+import * as Effect from "effect/Effect";
+
+import * as HostProcess from "./HostProcess.ts";
+
 /** What the hints say for a Mac, then what Linux and Windows say instead. Linux keeps `null`. */
 const REPLACEMENTS: ReadonlyArray<readonly [mac: string, linux: string | null, windows: string]> = [
   [" (for example `brew install gh`)", "", " (for example `winget install GitHub.cli`)"],
@@ -19,14 +23,41 @@ const REPLACEMENTS: ReadonlyArray<readonly [mac: string, linux: string | null, w
   ],
 ];
 
-/**
- * A source control tool's install hint for the server's own system. The drivers write theirs for
- * a Mac. Clients translate each result by its exact text (`INSTALL_HINTS` in client-runtime).
- */
-export function sourceControlInstallHintFor(hint: string, platform: NodeJS.Platform): string {
-  if (platform === "darwin") return hint;
-  return REPLACEMENTS.reduce((current, [mac, linux, windows]) => {
-    const replacement = platform === "win32" ? windows : linux;
-    return replacement === null ? current : current.replace(mac, () => replacement);
-  }, hint);
+interface Hinted {
+  readonly installHint: string;
 }
+
+/**
+ * Gives every tool an install hint for the server's own system. The drivers write theirs for a
+ * Mac. Clients translate each result by its exact text (`INSTALL_HINTS` in client-runtime).
+ */
+export const withInstallHintsForHost = Effect.fn("withInstallHintsForHost")(function* <
+  Vcs extends Hinted,
+  Provider extends Hinted,
+  E,
+  R,
+>(
+  discover: Effect.Effect<
+    {
+      readonly versionControlSystems: ReadonlyArray<Vcs>;
+      readonly sourceControlProviders: ReadonlyArray<Provider>;
+    },
+    E,
+    R
+  >,
+) {
+  const found = yield* discover;
+  const platform = yield* HostProcess.Platform;
+  if (platform === "darwin") return found;
+  const forHost = <Item extends Hinted>(item: Item): Item => ({
+    ...item,
+    installHint: REPLACEMENTS.reduce((hint, [mac, linux, windows]) => {
+      const replacement = platform === "win32" ? windows : linux;
+      return replacement === null ? hint : hint.replace(mac, () => replacement);
+    }, item.installHint),
+  });
+  return {
+    versionControlSystems: found.versionControlSystems.map(forHost),
+    sourceControlProviders: found.sourceControlProviders.map(forHost),
+  };
+});
