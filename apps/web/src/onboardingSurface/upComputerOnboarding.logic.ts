@@ -131,6 +131,7 @@ export const FIRST_RUN_AGENT_CHECK_WAIT_MS = 10_000;
  * Waits for each turned-on agent's first check, up to `FIRST_RUN_AGENT_CHECK_WAIT_MS`.
  * With none of the user's agents installed, the no-agent screen asks first (`ask`);
  * one installed but not working, such as signed out, keeps the install that starts by itself.
+ * The user's own OpenCode counts as installed: that install only turns it on.
  */
 export function resolveFirstRunAgentStart(input: {
   readonly providers: ReadonlyArray<ServerProvider> | null | undefined;
@@ -138,7 +139,8 @@ export function resolveFirstRunAgentStart(input: {
 }): "wait" | FirstRunAgentStart {
   const others = usersOwnAgents(input.providers);
   if (others.some((provider) => getOnboardingProviderState(provider) === "ready")) return "skip";
-  const install = others.some(foundInstalled) ? "install" : "ask";
+  const install =
+    others.some(foundInstalled) || hasUnusedOpenCode(input.providers) ? "install" : "ask";
   if (input.waitOver) return install;
   if (!input.providers || others.some((provider) => provider.statusPending === true)) {
     return "wait";
@@ -152,6 +154,18 @@ export function resolveFirstRunAgentStart(input: {
  */
 function foundInstalled(provider: ServerProvider): boolean {
   return provider.installed && (provider.version !== null || provider.auth.status !== "unknown");
+}
+
+/** OpenCode is on this computer but off, as it is until first-run setup turns it on. */
+function hasUnusedOpenCode(providers: ReadonlyArray<ServerProvider> | null | undefined): boolean {
+  return (
+    providers?.some(
+      (provider) =>
+        provider.instanceId === FIRST_RUN_AGENT_INSTANCE_ID &&
+        provider.installed &&
+        !provider.enabled,
+    ) ?? false
+  );
 }
 
 /** The turned-on agents other than the OpenCode first-run setup installs. */
@@ -183,7 +197,9 @@ export function latchFirstRunAgentStart(input: {
   if (input.completed && !input.askAgain) return "skip";
   const next = resolveFirstRunAgentStart(input);
   if (next === "wait") return null;
-  return input.completed && next === "install" ? "skip" : next;
+  return input.completed && next === "install" && !hasUnusedOpenCode(input.providers)
+    ? "skip"
+    : next;
 }
 
 export type FirstRunAgentStatus =

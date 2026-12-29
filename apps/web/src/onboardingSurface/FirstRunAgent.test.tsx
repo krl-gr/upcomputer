@@ -472,7 +472,9 @@ function ScreenInstall() {
 }
 
 it("downloads nothing with no agent installed until the screen's Install, then tags its events", async () => {
-  registry.set(testAtoms.providers, [openCode({ enabled: false, status: "disabled" })]);
+  registry.set(testAtoms.providers, [
+    openCode({ enabled: false, installed: false, status: "disabled" }),
+  ]);
   mocks.startInstall.mockResolvedValue({
     _tag: "Success",
     value: { operationId: "from-screen", phase: "downloading" },
@@ -510,7 +512,9 @@ it("downloads nothing with no agent installed until the screen's Install, then t
 it("reports ready for an install from the screen on a launch after onboarding, without completing it again", async () => {
   // Set up myself, then "Start without an agent": the next launch asks again.
   mocks.onboardingCompletedAt = "2026-11-24T00:00:00.000Z";
-  registry.set(testAtoms.providers, [openCode({ enabled: false, status: "disabled" })]);
+  registry.set(testAtoms.providers, [
+    openCode({ enabled: false, installed: false, status: "disabled" }),
+  ]);
   await act(async () => {
     root.render(
       <RegistryContext.Provider value={registry}>
