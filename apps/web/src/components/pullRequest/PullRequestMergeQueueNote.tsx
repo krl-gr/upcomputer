@@ -18,7 +18,7 @@ const STATE_LABELS = {
   locked: msg({ context: "merge queue status" })`Locked`,
 } satisfies Record<PullRequestMergeQueueEntry["state"], string | Msg>;
 
-export function mergeQueueEstimate(seconds: number, resolve: MessageResolver): string {
+function mergeQueueEstimate(seconds: number, resolve: MessageResolver): string {
   const total = Math.round(seconds / 60);
   if (total < 1) return resolve(msg("Merges in under a minute"));
   if (total < 60) return resolve(msg`Merges in about ${{ minutes: total }} min`);

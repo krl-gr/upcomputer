@@ -1650,7 +1650,9 @@ export function createPullRequestEnvironmentAtoms<R, E>(
         rereads: (value, reply) =>
           !isStalePullRequestReply(value, reply) &&
           ((value.state === "closed" && reply.state === "open") ||
-            (pullRequestInMergeQueue(reply) && value.mergeQueue?.place === undefined) ||
+            (reply.autoMergeEnabled !== false &&
+              pullRequestInMergeQueue(reply) &&
+              value.mergeQueue?.place === undefined) ||
             (reply.headSha !== undefined && reply.headSha !== value.headSha)),
         patch: (_input, value, _reference, reply) => {
           if (isStalePullRequestReply(value, reply)) return value;
