@@ -30,7 +30,6 @@ import { toggleSidebarGroup, useSidebarGroupsOpen } from "../home/sidebar/sideba
 import { ThreadSwipeable } from "../home/thread-swipe-actions";
 import { useSelectedRowColor, useSidebarSurface } from "../home/sidebar/sidebarSurface";
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
-import { useSelectWorkspaceTab } from "../layout/workspace/useSelectWorkspaceTab";
 import { ThreadRunCountNumbers, useThreadRunCounts } from "../tasks/ThreadRunCounts";
 import { BotRows, type BotRowDrag } from "./BotRows";
 import { BotCharacter } from "./character/BotCharacter";
@@ -213,7 +212,6 @@ function BotRow(props: {
   const messages = useMessages();
   const navigation = useNavigation();
   const selectDetail = useSelectWorkspaceDetail();
-  const selectTab = useSelectWorkspaceTab();
   const { width } = useWindowDimensions();
   const { colors } = useControlTheme();
   const sidebar = useSidebarSurface();
@@ -235,7 +233,12 @@ function BotRow(props: {
       name: "Thread",
       params: { environmentId: String(props.environmentId), threadId: String(bot.threadId) },
     });
-  const openTasks = () => selectTab("tasks");
+  const openTasks = () =>
+    navigation.navigate("BotTasks", {
+      environmentId: String(props.environmentId),
+      threadId: String(bot.threadId),
+      name: bot.agent.name,
+    });
   const openSettings = () =>
     navigation.navigate("BotSettings", {
       environmentId: String(props.environmentId),
