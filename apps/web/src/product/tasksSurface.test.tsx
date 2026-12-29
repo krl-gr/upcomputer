@@ -198,6 +198,7 @@ vi.mock("../../../../packages/tasks-web/src/environmentApi.ts", async () => {
   return {
     readTasksWebAccess: () => resolveTasksWebAccess({ availability: "enabled" }),
     readTasksWebClient: () => tasksServer.client,
+    subscribeTasksWebAccess: () => () => undefined,
     readPlannerAvailability: () => "enabled",
     usePlannerAvailability: (environmentId: string | null) =>
       tasksServer.second.on && environmentId === tasksServer.second.environmentId
