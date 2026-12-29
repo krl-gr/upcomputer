@@ -16,6 +16,7 @@ import { selectedThreadRowColors } from "../threads/thread-list-row-appearance";
 import { TaskProjectBadge } from "./TaskProjectBadge";
 import { taskRunCounts, taskRunPresentation, type TaskRunCount } from "./taskPresentation";
 import { TaskTagChip } from "./TaskTagChip";
+import { useTagLabelOf } from "./useTagLabelOf";
 
 /** One size for the badge and the run counts, level with the title's first line. */
 const ROW_MARK_SIZE = 24;
@@ -43,6 +44,7 @@ export const TaskListRow = memo(function TaskListRow(props: {
   const gt = useGT();
   const messages = useMessages();
   const { task } = props;
+  const tagLabelOf = useTagLabelOf(task.environmentId);
   const runCounts = taskRunCounts(task.runCounts, messages, task.status);
   // An older server only names the latest run.
   const run =
@@ -86,7 +88,7 @@ export const TaskListRow = memo(function TaskListRow(props: {
         task.status,
         archived ? gt({ context: "status of an archived task" })`Archived` : null,
         runCounts.length > 0 ? countsLabel : run ? gt`Worker: ${{ state: run.label }}` : null,
-        task.tags.length ? task.tags.join(", ") : null,
+        task.tags.length ? task.tags.map(tagLabelOf).join(", ") : null,
       ]
         .filter(Boolean)
         .join(", ")}
@@ -129,7 +131,7 @@ export const TaskListRow = memo(function TaskListRow(props: {
             </Text>
           ) : null}
           {task.tags.map((tag) => (
-            <TaskTagChip key={tag} tag={tag} />
+            <TaskTagChip key={tag} tag={tagLabelOf(tag)} />
           ))}
         </View>
       ) : null}

@@ -62,6 +62,8 @@ interface TaskFiltersProps {
   readonly projects?: TaskProjectFilter | undefined;
   readonly statusOptions: readonly string[];
   readonly tagOptions: readonly string[];
+  /** A tag as people read it. */
+  readonly tagLabelOf: (tag: string) => string;
   /**
    * Groups the list by status, when the list can be grouped. A view choice,
    * not a filter: Reset and the button's number leave it out.
@@ -132,6 +134,9 @@ function TaskFiltersPanel(props: TaskFiltersProps & { readonly canReset: boolean
     onOpenChange: (open: boolean) =>
       setOpenSections((ids) => [...ids.filter((other) => other !== id), ...(open ? [id] : [])]),
   });
+  const tagOptions = props.tagOptions
+    .map((value) => ({ value, label: props.tagLabelOf(value) }))
+    .sort((left, right) => left.label.localeCompare(right.label));
   const plainOptions = (values: readonly string[]): readonly Option[] =>
     values.map((value) => ({ value, label: value }));
   const lastRunOptions = LAST_RUN_OPTIONS.map(({ value, label }) => ({ value, label: m(label) }));
@@ -195,7 +200,7 @@ function TaskFiltersPanel(props: TaskFiltersProps & { readonly canReset: boolean
         {...section("tags")}
         title={gt`Tags`}
         all={gt`All tags`}
-        options={plainOptions(props.tagOptions)}
+        options={tagOptions}
         keepOnly
         choice={filters.tags}
         onChange={(tags) => onFiltersChange({ ...filters, tags })}

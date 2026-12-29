@@ -1,6 +1,11 @@
 import { type StaticScreenProps } from "@react-navigation/native";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { tagSuggestions, tagsWithAdded } from "@t3tools/tasks-client/tags/tagSuggestions";
+import {
+  tagLabel,
+  tagSuggestions,
+  tagsWithAdded,
+  typedTag,
+} from "@t3tools/tasks-client/tags/tagSuggestions";
 import { TaskId, type Task, type TaskAgent } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react-native";
 import { useEffect, useRef, useState } from "react";
@@ -49,7 +54,7 @@ export function TaskTagsScreen({ route }: StaticScreenProps<TaskTagsParams>) {
     const client = readTasksClient(environmentId);
     Promise.all([
       client.tasks.get({ id: taskId }),
-      client.agents.search({}).then(
+      client.agents.search({ includeArchived: true }).then(
         (result) => result.agents,
         () => [],
       ),
@@ -97,7 +102,8 @@ export function TaskTagsScreen({ route }: StaticScreenProps<TaskTagsParams>) {
   };
 
   const tags = sources?.task.tags ?? [];
-  const suggestions =
+  const labelOf = (tag: string) => tagLabel(tag, sources?.agents ?? [], gt`Bot`);
+  const allSuggestions =
     sources === null
       ? []
       : tagSuggestions({
@@ -106,7 +112,8 @@ export function TaskTagsScreen({ route }: StaticScreenProps<TaskTagsParams>) {
           projectId: sources.task.projectId,
           agents: sources.agents,
           knownTags: sources.knownTags,
-        }).slice(0, SUGGESTION_LIMIT);
+        });
+  const suggestions = allSuggestions.slice(0, SUGGESTION_LIMIT);
 
   return (
     <PullRequestSheetContent title={gt`Tags`} subtitle={route.params.title}>
@@ -136,11 +143,11 @@ export function TaskTagsScreen({ route }: StaticScreenProps<TaskTagsParams>) {
                   className="flex-row items-center gap-1 rounded-full bg-subtle py-1 pl-3 pr-1"
                 >
                   <Text className="text-sm text-foreground" numberOfLines={1}>
-                    {tag}
+                    {labelOf(tag)}
                   </Text>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={gt`Remove tag ${{ tag }}`}
+                    accessibilityLabel={gt`Remove tag ${{ tag: labelOf(tag) }}`}
                     disabled={saving}
                     hitSlop={8}
                     onPress={() => void save(tags.filter((other) => other !== tag))}
@@ -167,7 +174,7 @@ export function TaskTagsScreen({ route }: StaticScreenProps<TaskTagsParams>) {
             submitBehavior="submit"
             value={query}
             onChangeText={setQuery}
-            onSubmitEditing={() => add(query)}
+            onSubmitEditing={() => add(typedTag(query, allSuggestions))}
             className="min-h-12 rounded-[20px] bg-grouped-card px-4 text-base text-foreground"
           />
           {suggestions.length > 0 ? (
@@ -179,7 +186,7 @@ export function TaskTagsScreen({ route }: StaticScreenProps<TaskTagsParams>) {
                 <Pressable
                   key={suggestion.tag}
                   accessibilityRole="button"
-                  accessibilityLabel={[suggestion.tag, ...suggestion.agents].join(", ")}
+                  accessibilityLabel={[suggestion.label, ...suggestion.agents].join(", ")}
                   disabled={saving}
                   onPress={() => add(suggestion.tag)}
                   className={`min-h-11 flex-row items-center gap-3 px-4 active:bg-row-hover ${
@@ -187,7 +194,7 @@ export function TaskTagsScreen({ route }: StaticScreenProps<TaskTagsParams>) {
                   }`}
                 >
                   <Text className="min-w-0 shrink text-base text-foreground" numberOfLines={1}>
-                    {suggestion.tag}
+                    {suggestion.label}
                   </Text>
                   {suggestion.agents.length > 0 ? (
                     <Text

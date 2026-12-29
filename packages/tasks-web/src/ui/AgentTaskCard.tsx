@@ -119,6 +119,8 @@ export function AgentTaskCard(props: {
   /** Off when the list shows one project: the card then starts with its title. */
   readonly showProject?: boolean;
   readonly statuses: readonly string[];
+  /** A tag as people read it. */
+  readonly tagLabelOf: (tag: string) => string;
   readonly canMutate: boolean;
   readonly dragged: boolean;
   /** The whole card drags into the list order, as a planner row does; its controls do not start a drag. */
@@ -223,12 +225,14 @@ export function AgentTaskCard(props: {
                     index > 0 && "ms-1",
                   )}
                 >
-                  {tag}
+                  {props.tagLabelOf(tag)}
                 </span>
               ))}
             </TooltipTrigger>
             <TooltipPopup>
-              {[...(archived ? [archivedLabel] : []), ...task.tags].join(", ")}
+              {[...(archived ? [archivedLabel] : []), ...task.tags.map(props.tagLabelOf)].join(
+                ", ",
+              )}
             </TooltipPopup>
           </Tooltip>
         ) : null}
