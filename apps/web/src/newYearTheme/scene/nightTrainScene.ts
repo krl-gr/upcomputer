@@ -74,6 +74,7 @@ function addDayLight(space: HTMLElement): MovingLight {
 
 /** Fades layers out where they are and in where they are moved next, so nothing drives there. */
 function fadeToNextPlace(layers: ReadonlyArray<HTMLElement>): void {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   for (const each of layers) {
     const { transform } = each.style;
     each.animate(

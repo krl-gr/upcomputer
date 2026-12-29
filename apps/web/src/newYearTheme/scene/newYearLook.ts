@@ -136,7 +136,8 @@ export function startNewYearLook(initial: NewYearScene): NewYearLook {
       onFrame: (draw: (t: number) => void) => void frames.push(draw),
       onQuietFrame: (draw: (step: number) => void) => void quietFrames.push(draw),
       onSend: (react: () => void) => void reactions.push(react),
-      view: () => currentNewYearStage()?.view ?? "hero",
+      // Without a page to show on, it is ready for the last one, which may open again.
+      view: () => currentNewYearStage()?.view ?? (host.dataset.view === "chat" ? "chat" : "hero"),
     };
     if (scene === "dusk") mountDusk(target, light);
     else mountNightTrain(target, light, journey);
