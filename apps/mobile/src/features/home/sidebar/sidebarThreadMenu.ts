@@ -1,4 +1,5 @@
 import type { MenuAction } from "@react-native-menu/menu";
+import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import { mSource, msg } from "gt-react-native";
 
 import type { MessageResolver } from "../../../i18n/messages";
@@ -12,6 +13,11 @@ export interface SidebarThreadMenuInput {
   readonly shareWithGuest: boolean;
   /** The project a filter would pick, or "all" while the list is filtered to it. */
   readonly filter: { readonly project: string } | "all" | null;
+  /** The thread groups it can join and whether it is in one; null while it can't be grouped. */
+  readonly threadGroups: {
+    readonly grouped: boolean;
+    readonly joinable: ReadonlyArray<Pick<ThreadGroup, "id" | "name">>;
+  } | null;
   readonly turnIntoProject: { readonly enabled: boolean } | null;
   /** The chat may become a bot's chat (`canBecomeBotChat`); the desktop hides the item otherwise. */
   readonly turnIntoBot: boolean;
@@ -25,6 +31,32 @@ const inline = (id: string, subactions: MenuAction[]): MenuAction => ({
   displayInline: true,
   subactions,
 });
+
+/** With no group to join, the item asks for a new group's name. */
+function threadGroupActions(
+  { grouped, joinable }: NonNullable<SidebarThreadMenuInput["threadGroups"]>,
+  resolve: MessageResolver,
+): MenuAction[] {
+  const title = grouped
+    ? resolve(msg({ context: "submenu, moves a thread into another thread group" })`Move to group`)
+    : resolve(msg({ context: "submenu, adds a thread to a thread group" })`Add to group`);
+  return [
+    joinable.length === 0
+      ? { id: "group:new", title: `${title}…`, image: "list.bullet.indent" }
+      : {
+          id: "group-menu",
+          title,
+          image: "list.bullet.indent",
+          subactions: [
+            ...joinable.map((group) => ({ id: `group:join:${group.id}`, title: group.name })),
+            { id: "group:new", title: resolve(msg("New group…")), image: "plus" },
+          ],
+        },
+    ...(grouped
+      ? [{ id: "group:remove", title: resolve(msg("Remove from group")), image: "minus" }]
+      : []),
+  ];
+}
 
 /**
  * A thread row's long-press menu: the desktop sidebar's thread menu (`threadActionMenu.logic.ts`)
@@ -94,6 +126,7 @@ export function sidebarThreadMenuActions(
                 image: "folder",
               },
         ]),
+    ...(input.threadGroups ? threadGroupActions(input.threadGroups, resolve) : []),
     ...(input.turnIntoProject
       ? [
           {

@@ -3,8 +3,18 @@ import { describe, expect, it } from "vite-plus/test";
 import type { ThreadListRowItem } from "../../threads/threadList";
 import { previewProjects, sidebarListItems } from "./sidebarListItems";
 
-const thread = (key: string, pinned = false) =>
-  ({ type: "list-thread", key, item: { pinned } }) as unknown as ThreadListRowItem;
+const thread = (key: string, pinned = false, groupId?: string) =>
+  ({
+    type: "list-thread",
+    key,
+    item: { pinned, thread: { group: groupId === undefined ? null : { id: groupId } } },
+  }) as unknown as ThreadListRowItem;
+const heading = (id: string, section: "pinned" | "active") =>
+  ({
+    type: "list-group",
+    key: `list-group:${section}:${id}`,
+    heading: { group: { id }, section },
+  }) as unknown as ThreadListRowItem;
 const shelf = { type: "list-snoozed-shelf", key: "list-snoozed-shelf" } as ThreadListRowItem;
 const keys = (items: ReadonlyArray<{ readonly key: string }>) => items.map((item) => item.key);
 
@@ -14,6 +24,36 @@ describe("chats sidebar list", () => {
     expect(
       keys(sidebarListItems(items, { pinned: true, threads: true }, "No threads yet")),
     ).toEqual(["group:pinned", "a", "group:threads", "b", "list-snoozed-shelf", "snoozed"]);
+  });
+
+  it("keeps a pinned thread group whole under Pinned, with its unpinned members", () => {
+    const items = [
+      heading("g1", "pinned"),
+      thread("a", true, "g1"),
+      thread("b", false, "g1"),
+      heading("g2", "active"),
+      thread("c", false, "g2"),
+      thread("d"),
+    ];
+    const list = (open: boolean) =>
+      keys(sidebarListItems(items, { pinned: open, threads: true }, "No threads yet"));
+    expect(list(true)).toEqual([
+      "group:pinned",
+      "list-group:pinned:g1",
+      "a",
+      "b",
+      "group:threads",
+      "list-group:active:g2",
+      "c",
+      "d",
+    ]);
+    expect(list(false)).toEqual([
+      "group:pinned",
+      "group:threads",
+      "list-group:active:g2",
+      "c",
+      "d",
+    ]);
   });
 
   it("keeps a closed group's header, and shows Pinned only with a pinned thread", () => {
