@@ -11,6 +11,11 @@ export interface SceneContext {
   readonly canvas: CanvasRenderingContext2D;
   /** `t` is the scene's own clock in seconds, which stands still while the scene does. */
   readonly onFrame: (draw: (t: number) => void) => void;
+  /**
+   * For the little that goes on behind an open chat while the rest stands still: a few small draws
+   * a second, `step` seconds apart. It does not get the frames that `onFrame` gets.
+   */
+  readonly onQuietFrame: (draw: (step: number) => void) => void;
   readonly onSend: (react: () => void) => void;
   /** What the scene is behind right now. It is drawn once more when this changes. */
   readonly view: () => NewYearView;

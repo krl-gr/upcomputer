@@ -9,14 +9,16 @@ import { blinkAt, placeBot } from "./bot";
 import { clamp, layer, makeNoise } from "./draw";
 import { addPicture, SCENE_HEIGHT, SCENE_WIDTH, type SceneContext } from "./sceneContext";
 import { addSnowfall } from "./snowfall";
+import { addTrainSmoke } from "./trainSmoke";
 
 /** Where the train is. Kept outside a mount, so it rolls on when Light turns to Dark. */
 export interface TrainJourney {
   x: number;
   speed: number;
+  smokeTime: number;
 }
 
-export const newTrainJourney = (): TrainJourney => ({ x: 420, speed: 15 });
+export const newTrainJourney = (): TrainJourney => ({ x: 420, speed: 15, smokeTime: 0 });
 
 /** The locomotive, at the left end, and five carriages. */
 const TRAIN_WIDTH = 1480;
@@ -124,6 +126,7 @@ export function mountNightTrain(
     [0, 598, TRAIN_WIDTH, 78],
     "will-change:transform",
   );
+  const smoke = addTrainSmoke(space, appearance);
   addPicture(space, night ? nightFrontUrl : dayFrontUrl, [0, 540, SCENE_WIDTH, 150]);
   const light = night ? addNightLight(space) : addDayLight(space);
   const lantern = night ? addLantern(space) : null;
@@ -161,11 +164,19 @@ export function mountNightTrain(
 
   const noise = makeNoise(21);
   let clock: number | null = null;
+  let lean = 0;
+  const drawSmoke = (step: number) => {
+    journey.smokeTime += step;
+    lean += (journey.speed - lean) * step * 1.2;
+    smoke.draw(journey.smokeTime, lean);
+  };
+  scene.onQuietFrame(drawSmoke);
   scene.onSend(bot.hop);
   scene.onFrame((t) => {
     const step = clock === null ? 0 : clamp(t - clock, 0, 0.1);
     if (scene.view() === "chat") {
-      if (journey.x !== STAND_X && clock !== null) fadeToNextPlace([train, haze, ...light.layers]);
+      if (journey.x !== STAND_X && clock !== null)
+        fadeToNextPlace([train, smoke.canvas, haze, ...light.layers]);
       journey.x = STAND_X;
       journey.speed = 0;
     } else {
@@ -173,7 +184,10 @@ export function mountNightTrain(
       journey.x -= journey.speed * step;
       if (journey.x < -TRAIN_WIDTH - 90) journey.x = SCENE_WIDTH + 90;
     }
+    if (clock === null) lean = journey.speed;
     clock = t;
+    drawSmoke(step);
+    smoke.moveTo(journey.x);
     const center = journey.x + TRAIN_WIDTH / 2;
     train.style.transform = `translate(${journey.x}px,${Math.sin(journey.x * 0.11) * 0.25}px)`;
     haze.style.transform = `translateX(${center - hazeWidth / 2}px)`;
