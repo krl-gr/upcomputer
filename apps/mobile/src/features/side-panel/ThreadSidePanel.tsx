@@ -589,7 +589,11 @@ function SidePanel(props: ThreadSidePanelProps) {
                 size={18}
                 tintColorClassName="accent-icon"
               />
-              <Text numberOfLines={1} className="shrink text-[17px] font-t3-medium text-foreground">
+              <Text
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.4}
+                className="shrink text-[17px] font-t3-medium text-foreground"
+              >
                 {selectTitle}
               </Text>
               <UpIcon name="chevron-down" size={14} tintColorClassName="accent-icon-muted" />

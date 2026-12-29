@@ -4,7 +4,7 @@ import type { PlannerTask } from "@t3tools/tasks-client/planner/pendingOps";
 import type { TaskScheduleEntry, TaskScheduleEntryStatus } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react-native";
 import { memo } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, useWindowDimensions, View } from "react-native";
 
 import { AppText as Text } from "../../../components/ui/AppText";
 import { Menu } from "../../../components/ui/Menu";
@@ -106,12 +106,14 @@ export const EntryCard = memo(function EntryCard(props: {
   const timing = entryTimingLabel(entry, look.locale, gt);
   const title = task?.title ?? gt`Loading…`;
   const inCalendar = props.boxHeight !== undefined;
-  const tiny = inCalendar && props.boxHeight! < 24;
-  const singleLine = inCalendar && props.boxHeight! < 44;
+  // Larger text leaves room for less, as a shorter box does.
+  const textRoom = (props.boxHeight ?? 0) / Math.max(1, useWindowDimensions().fontScale);
+  const tiny = inCalendar && textRoom < 24;
+  const singleLine = inCalendar && textRoom < 44;
   // Narrow calendar boxes (overlapping lanes, 3 or 7 days) drop inline buttons so the title fits.
   const narrow = inCalendar && props.boxWidth !== undefined && props.boxWidth < 130;
   const ultraNarrow = inCalendar && props.boxWidth !== undefined && props.boxWidth < 72;
-  const titleLines = !inCalendar ? undefined : props.boxHeight! < 64 ? 1 : 2;
+  const titleLines = !inCalendar ? undefined : textRoom < 64 ? 1 : 2;
   const statusItems = [
     { id: "status:open", title: gt`Not done`, image: "circle", status: "open" as const },
     {

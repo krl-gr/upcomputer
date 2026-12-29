@@ -53,6 +53,7 @@ import { useWorkspaceState } from "../../../state/workspace";
 import { BotChatPanelContext } from "../../bots/chat/botChatPanelContext";
 import { useSelectWorkspaceDetail } from "../../layout/workspace/useSelectWorkspaceDetail";
 import { trackedPress } from "../../observability/uiAnalytics";
+import { useScaledTextRole } from "../../settings/appearance/useScaledTextRole";
 import { RowControl } from "../RowControl";
 import { TaskProjectBadge } from "../TaskProjectBadge";
 import { chooseTasksEnvironment, tasksEnvironments } from "../taskListState";
@@ -85,8 +86,21 @@ const BAR_ROW_HEIGHT = Platform.OS === "android" ? 48 : 44;
 /** The desktop hides the day steps when the week header is narrower than this (22rem). */
 const DAY_STEPS_MIN_WIDTH = 352;
 const LIST_HEADER_HEIGHT = 48;
+/** The Tasks and Routines switch's width at the default text size. */
+const KIND_SWITCH_WIDTH = 176;
 const HANDLE_HEIGHT = 20;
 const HANDLE_HIT_SLOP = { top: 12, bottom: 12, left: 24, right: 24 };
+/** iOS keeps the switch's own size; Android's grows with the text, and its row with it. */
+function useKindSwitchSize() {
+  const { fontScale } = useWindowDimensions();
+  const { lineHeight } = useScaledTextRole("footnote");
+  const scale = Platform.OS === "android" ? Math.max(1, fontScale) : 1;
+  return {
+    width: KIND_SWITCH_WIDTH * scale,
+    rowHeight: Math.max(LIST_HEADER_HEIGHT, Math.ceil(lineHeight * scale) + 22),
+  };
+}
+
 /** A queue column narrower than this stacks its cards' buttons under the title. */
 const NARROW_DAY_COLUMN = 150;
 
@@ -352,10 +366,11 @@ function PlannerBody(props: {
   const stacked = preferences.weekStacked;
   const [dragHeight, setDragHeight] = useState<number | null>(null);
   const weekHeaderHeight = BAR_ROW_HEIGHT + 8;
-  const room = Math.max(0, paneHeight - contentTopInset - bottomInset - LIST_HEADER_HEIGHT);
+  const listHeaderHeight = useKindSwitchSize().rowHeight;
+  const room = Math.max(0, paneHeight - contentTopInset - bottomInset - listHeaderHeight);
   const stackedHeight = {
     hidden: 0,
-    split: weekHeaderHeight + (room + LIST_HEADER_HEIGHT - weekHeaderHeight) * 0.4,
+    split: weekHeaderHeight + (room + listHeaderHeight - weekHeaderHeight) * 0.4,
     full: room,
   }[stacked];
   const clampWeek = (height: number) => Math.max(0, Math.min(room, height));
@@ -798,7 +813,8 @@ function WeekHeader(props: {
           accessibilityRole="header"
           numberOfLines={1}
           adjustsFontSizeToFit
-          minimumFontScale={0.8}
+          maxFontSizeMultiplier={1.4}
+          minimumFontScale={0.55}
           className="text-[17px] text-foreground"
         >
           <Text className="font-t3-bold">{month}</Text>
@@ -911,7 +927,8 @@ function WeekSelectionHeader(props: {
           accessibilityRole="header"
           numberOfLines={1}
           adjustsFontSizeToFit
-          minimumFontScale={0.8}
+          maxFontSizeMultiplier={1.4}
+          minimumFontScale={0.55}
           className="text-[17px] text-foreground"
         >
           <Text className="font-t3-bold">
@@ -970,6 +987,7 @@ function ListHeader(props: {
   readonly onToggleArchive: () => void;
 }) {
   const gt = useGT();
+  const kindSwitch = useKindSwitchSize();
   const actions: MenuAction[] = [
     { id: "select", title: gt({ context: "menu item that turns on select mode" })`Select` },
     { id: "archive", title: gt`Show archive`, state: props.showArchive ? "on" : "off" },
@@ -992,18 +1010,19 @@ function ListHeader(props: {
   return (
     <View
       className="flex-row items-center gap-1 border-b border-border-subtle pl-4 pr-4"
-      style={{ height: LIST_HEADER_HEIGHT }}
+      style={{ height: kindSwitch.rowHeight }}
     >
-      <SegmentedControl
-        size="compact"
-        className="w-44"
-        options={[
-          { value: "task" as const, label: gt`Tasks` },
-          { value: "routine" as const, label: gt`Routines` },
-        ]}
-        selected={props.routines ? "routine" : "task"}
-        onSelect={props.onKind}
-      />
+      <View className="shrink" style={{ width: kindSwitch.width }}>
+        <SegmentedControl
+          size="compact"
+          options={[
+            { value: "task" as const, label: gt`Tasks` },
+            { value: "routine" as const, label: gt`Routines` },
+          ]}
+          selected={props.routines ? "routine" : "task"}
+          onSelect={props.onKind}
+        />
+      </View>
       <View className="flex-1" />
       <RowControl
         outlined
@@ -1156,6 +1175,7 @@ function BulkBar(props: {
   readonly onRun: (action: BulkAction) => void;
 }) {
   const gt = useGT();
+  const kindSwitch = useKindSwitchSize();
   const none = props.selected.length === 0;
   const firstProject = props.selected[0]?.projectId ?? null;
   const mixedProject = props.selected.some((task) => task.projectId !== firstProject);
@@ -1171,7 +1191,7 @@ function BulkBar(props: {
   return (
     <View
       className="flex-row items-center gap-1 border-b border-border-subtle px-4"
-      style={{ height: LIST_HEADER_HEIGHT }}
+      style={{ height: kindSwitch.rowHeight }}
     >
       <Text className="ml-1 flex-1 text-[16px] font-t3-bold tabular-nums text-foreground">
         {props.selected.length}

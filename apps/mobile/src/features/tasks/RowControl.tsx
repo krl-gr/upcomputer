@@ -1,9 +1,13 @@
 import type { ReactNode } from "react";
-import { Pressable, type PressableProps } from "react-native";
+import { Platform, Pressable, useWindowDimensions, type PressableProps } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { UpIcon, type UpIconName } from "../../components/up-icons/UpIcon";
 import { cn } from "../../lib/cn";
+import { useScaledTextRole } from "../settings/appearance/useScaledTextRole";
+
+/** A row holds several controls, so their labels stop growing where the row would run out. */
+const LABEL_MAX_FONT_SCALE = 1.5;
 
 /**
  * A row's small action in iOS's gray capsule style: an icon, and a label or a leading
@@ -34,13 +38,15 @@ export function RowControl({
   readonly danger?: boolean;
   readonly tintClassName?: string;
 }) {
+  const { fontScale } = useWindowDimensions();
+  const { lineHeight } = useScaledTextRole("footnote");
   return (
     <Pressable
       accessibilityRole="button"
       hitSlop={{ top: 6, bottom: 6, left: 2, right: 2 }}
       {...props}
       className={cn(
-        "h-8 min-w-8 flex-row items-center justify-center gap-1.5 rounded-full",
+        "min-h-8 min-w-8 flex-row items-center justify-center gap-1.5 rounded-full",
         outlined ? "border border-border bg-card" : "bg-subtle",
         wide && "shrink",
         label !== undefined || leading !== undefined ? "px-2.5" : "px-2",
@@ -54,6 +60,13 @@ export function RowControl({
       {label !== undefined ? (
         <Text
           numberOfLines={1}
+          maxFontSizeMultiplier={LABEL_MAX_FONT_SCALE}
+          // Android scales lineHeight by the full font scale, past maxFontSizeMultiplier.
+          style={
+            Platform.OS === "android" && fontScale > LABEL_MAX_FONT_SCALE
+              ? { lineHeight: (lineHeight * LABEL_MAX_FONT_SCALE) / fontScale }
+              : undefined
+          }
           className={cn(
             "text-sm font-t3-medium tabular-nums",
             wide ? "shrink" : "max-w-[140px]",
