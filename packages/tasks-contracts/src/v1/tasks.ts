@@ -50,7 +50,7 @@ export const INBOX_FOLDER = "tasks-inbox";
  * a rename keeps that, and a project of the person's own can also be called Inbox.
  */
 export const isInboxProject = (project: { readonly workspaceRoot: string }) =>
-  project.workspaceRoot.split(/[\\/]/).at(-1) === INBOX_FOLDER;
+  project.workspaceRoot.split(/[\\/]/).findLast((part) => part !== "") === INBOX_FOLDER;
 
 /** A routine is a person task planned again and again; it never starts agents. */
 export const TaskKind = Schema.Literals(["task", "routine"]);

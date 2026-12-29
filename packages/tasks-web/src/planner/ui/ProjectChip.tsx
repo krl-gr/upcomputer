@@ -1,3 +1,4 @@
+import { isInboxProject } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react";
 import { FolderIcon, InboxIcon } from "lucide-react";
 
@@ -25,7 +26,7 @@ export interface PlannerProject {
 
 /** The Inbox project lives on `<T3 home>/tasks-inbox` (phase 1); its id is not sent to clients. */
 export function isInboxRoot(workspaceRoot: string): boolean {
-  return /[/\\]tasks-inbox[/\\]?$/.test(workspaceRoot);
+  return isInboxProject({ workspaceRoot });
 }
 
 /** Select value for "Inbox" before the Inbox project exists: create without a project. */
