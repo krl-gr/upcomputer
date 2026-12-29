@@ -220,18 +220,6 @@ export function taskListSections<T extends Pick<ScopedTaskListItem, "status">>(i
     }));
 }
 
-/** The statuses a task can be moved to: the workflow's, plus its own when that is custom. */
-export function taskStatusChoices(
-  workflowVersion: TaskWorkflowVersion,
-  current: string | null,
-): readonly string[] {
-  const statuses = taskStatusesFor(workflowVersion);
-  return current === null ||
-    statuses.some((status) => statusGroupKey(status) === statusGroupKey(current))
-    ? statuses
-    : [...statuses, current];
-}
-
 type TasksEnvironment = Pick<
   EnvironmentConnectionSummary,
   "environmentId" | "environmentLabel" | "connectionState" | "isEnabled"

@@ -12,11 +12,9 @@ import { ArrowLeftIcon, GripVerticalIcon, MoreHorizontalIcon, XIcon } from "luci
 import { msg, useGT, useMessages } from "gt-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
-  AGENT_RESTORED_STATUS,
   DEFAULT_TASK_STATUS,
   sameTaskStatus,
   TASK_HISTORY_EVENT_KINDS,
-  taskStatusesFor,
   taskWorkflowVersionOf,
   TaskId,
   type TaskEvent,
@@ -109,14 +107,9 @@ import { TaskHistory, taskHistoryEntries } from "./TaskHistory.tsx";
 import { TaskTagChips } from "./TaskTagChips.tsx";
 import { TagChipsField } from "./TagChipsField.tsx";
 import { tagSuggestions } from "./tagSuggestions.ts";
+import { statusComparator, taskStatusChoices } from "@t3tools/tasks-client/taskStatusOptions";
 import { LazyMarkdownEditor, preloadMarkdownEditor } from "../markdown/LazyMarkdownEditor.tsx";
-import {
-  splitListInput,
-  taskKey,
-  taskMetadataLabel,
-  taskStatusOptions,
-  type TasksWebProject,
-} from "./shared.ts";
+import { splitListInput, taskKey, taskMetadataLabel, type TasksWebProject } from "./shared.ts";
 import { DetailAutocompleteInput } from "./DetailAutocompleteInput.tsx";
 import { pickerProjectFor, pickerProjects, sameProjectGroup } from "./taskProjects.ts";
 import { ListEmptyState } from "./ListEmptyState.tsx";
@@ -128,21 +121,6 @@ import { plainErrorSentence } from "@t3tools/client-runtime/errors";
 const GROUP_FIRST_ROWS = 20;
 const GROUP_MORE_ROWS = 50;
 const LIST_ONLY: ReadonlySet<string> = new Set([""]);
-
-/** Orders statuses as the workflow's standard ones go, with Restore's status next to To Do. */
-function statusComparator(standard: readonly string[]) {
-  const order = standard.flatMap((status) =>
-    status === DEFAULT_TASK_STATUS ? [status, AGENT_RESTORED_STATUS] : [status],
-  );
-  return (left: string, right: string): number => {
-    const leftIndex = order.findIndex((status) => sameTaskStatus(status, left));
-    const rightIndex = order.findIndex((status) => sameTaskStatus(status, right));
-    if (leftIndex === -1 && rightIndex === -1) return left.localeCompare(right);
-    if (leftIndex === -1) return 1;
-    if (rightIndex === -1) return -1;
-    return leftIndex - rightIndex;
-  };
-}
 
 type InlineTaskUpdate = Partial<
   Pick<ScopedTask, "title" | "description" | "status" | "tags" | "audience" | "projectId">
@@ -641,21 +619,18 @@ export function TasksView(props: TasksViewProps) {
     [projectOptions, selectedProject],
   );
   const workflowVersion = taskWorkflowVersionOf(props.grouping?.settings ?? {});
-  const compareStatuses = useMemo(
-    () => statusComparator(taskStatusesFor(workflowVersion)),
-    [workflowVersion],
-  );
+  const compareStatuses = useMemo(() => statusComparator(workflowVersion), [workflowVersion]);
   const statusOptions = useMemo(
     () =>
-      taskStatusOptions(
+      taskStatusChoices(
         [
           ...props.statuses,
           ...filters.status.values,
           ...(selectedTask ? [selectedTask.status] : []),
         ],
         workflowVersion,
-      ).sort(compareStatuses),
-    [compareStatuses, filters.status, props.statuses, selectedTask, workflowVersion],
+      ),
+    [filters.status, props.statuses, selectedTask, workflowVersion],
   );
   // The rows are checked again here: a change made in the list shows before the server answers.
   const filteredTasks = useMemo(

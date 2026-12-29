@@ -1,10 +1,5 @@
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import {
-  sameTaskStatus,
-  taskStatusesFor,
-  type Task,
-  type TaskWorkflowVersion,
-} from "@t3tools/tasks-contracts/v1";
+import type { Task } from "@t3tools/tasks-contracts/v1";
 
 import type { ProjectFaviconProject } from "../../../../apps/web/src/components/ProjectFavicon.tsx";
 
@@ -22,31 +17,6 @@ export interface TasksWebProject {
   readonly groupKey: string;
   /** The group member a project picker offers. */
   readonly pickId: ProjectId;
-}
-
-/**
- * Each status once, ignoring case and spacing; the spelling of the workflow's
- * standard status wins over a respelling.
- */
-export function uniqueStatuses(
-  statuses: readonly string[],
-  workflowVersion: TaskWorkflowVersion,
-): string[] {
-  const standard = taskStatusesFor(workflowVersion);
-  const unique: string[] = [];
-  for (const value of statuses) {
-    const status = standard.find((canonical) => sameTaskStatus(canonical, value)) ?? value.trim();
-    if (status && !unique.some((seen) => sameTaskStatus(seen, status))) unique.push(status);
-  }
-  return unique;
-}
-
-/** What a status picker offers: the workflow's standard statuses, then custom ones in use. */
-export function taskStatusOptions(
-  inUse: readonly string[],
-  workflowVersion: TaskWorkflowVersion,
-): string[] {
-  return uniqueStatuses([...taskStatusesFor(workflowVersion), ...inUse], workflowVersion);
 }
 
 /**

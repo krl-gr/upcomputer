@@ -98,12 +98,14 @@ export function useTaskList(
 export interface TaskWorkflow {
   /** Null until the computer answers; after a failed read, the current workflow. */
   readonly version: TaskWorkflowVersion | null;
+  /** The statuses worker tasks have when the screen opens, custom ones too. */
+  readonly statusesInUse: readonly string[];
   readonly error: string | null;
 }
 
-const UNKNOWN_WORKFLOW: TaskWorkflow = { version: null, error: null };
+const UNKNOWN_WORKFLOW: TaskWorkflow = { version: null, statusesInUse: [], error: null };
 
-/** The install's task workflow, which decides the statuses and their order. */
+/** The install's task workflow and the statuses in use, for the status pickers. */
 export function useTaskWorkflow(
   environmentId: EnvironmentId | null,
   access: TasksWebAccess | null,
@@ -113,22 +115,27 @@ export function useTaskWorkflow(
     environmentId: EnvironmentId;
     workflow: TaskWorkflow;
   } | null>(null);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reads the environment's list settings once it serves tasks
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reads the environment's list settings and statuses once it serves tasks
   useEffect(() => {
     if (!enabled || environmentId === null) return;
     let cancelled = false;
-    readTasksClient(environmentId)
-      .tasks.getListSettings({})
-      .then(
+    const { tasks } = readTasksClient(environmentId);
+    void Promise.all([
+      tasks.getListSettings({}).then(
         (settings) => ({ version: taskWorkflowVersionOf(settings), error: null }),
         (cause: unknown) => ({
           version: CURRENT_TASK_WORKFLOW_VERSION,
           error: cause instanceof Error ? cause.message : String(cause),
         }),
-      )
-      .then((workflow) => {
-        if (!cancelled) setKnown({ environmentId, workflow });
-      });
+      ),
+      // Without them the pickers still offer the workflow's own statuses.
+      tasks.statusCounts({ audience: "agent" }).then(
+        ({ counts }) => counts.map((count) => count.status),
+        () => [],
+      ),
+    ]).then(([workflow, statusesInUse]) => {
+      if (!cancelled) setKnown({ environmentId, workflow: { ...workflow, statusesInUse } });
+    });
     return () => {
       cancelled = true;
     };

@@ -5,6 +5,7 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { WHOLE_LIST } from "@t3tools/tasks-client/state/taskListStore";
 import type { ScopedTaskListItem } from "@t3tools/tasks-client/state/taskPages";
 import { OPEN_ALL_CONFIRM_ABOVE, openAllOfGroup } from "@t3tools/tasks-client/taskStatusGroups";
+import { taskStatusChoices } from "@t3tools/tasks-client/taskStatusOptions";
 import { CURRENT_TASK_WORKFLOW_VERSION } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react-native";
 import { use, useEffect, useEffectEvent, useRef, useState } from "react";
@@ -37,7 +38,6 @@ import {
   taskListEmptyState,
   taskListQuery,
   taskListSections,
-  taskStatusChoices,
   workerFiltersFor,
   type tasksEnvironments,
 } from "./taskListState";
@@ -156,6 +156,9 @@ export function WorkerTasksView(props: {
     ...moreOf(section.key, section.tasks.length),
   ]);
   const entries = [...sectionEntries, ...moreOf(WHOLE_LIST, tasks.length)];
+  // As text, so every row keeps its props while the list reports the same statuses again.
+  const statusesKey = JSON.stringify(taskStatusChoices(view?.statuses ?? [], workflowVersion));
+  const statusChoices = JSON.parse(statusesKey) as readonly string[];
   const appliedCount = appliedWorkerTaskFilterCount(filters);
   const error = view?.error;
   const emptyState = taskListEmptyState({
@@ -319,9 +322,7 @@ export function WorkerTasksView(props: {
                   task={item.task}
                   project={projectById.get(item.task.projectId) ?? null}
                   onSelect={selectTask}
-                  statusChoices={
-                    canCreate ? taskStatusChoices(workflowVersion, item.task.status) : []
-                  }
+                  statusChoices={canCreate ? statusChoices : []}
                   onMoveStatus={moveStatus}
                   // Beside its page only: on a phone the page covers the list, and Back returns to it.
                   selected={layout.usesSplitView && taskTabs === null && selectedKey === item.key}
