@@ -20,3 +20,10 @@ export type TextInputDialogRequest = {
   readonly onConfirm: (value: string) => void;
   readonly onCancel?: () => void;
 };
+
+/** A confirmation its screen keeps open and can also take back, unlike one from `confirm`. */
+export type ConfirmProps = Omit<ConfirmDialogRequest, "onCancel"> & {
+  readonly open: boolean;
+  /** Any answer closed it. */
+  readonly onClose: () => void;
+};
