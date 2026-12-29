@@ -226,18 +226,18 @@ const make = Effect.gen(function* () {
     earlier: ReadonlyArray<ArtifactAsset>,
     added: ReadonlyArray<ArtifactAssetInput>,
   ) {
-    if (added.length > ARTIFACT_MAX_ASSETS)
+    // Checked before any file is written: nothing deletes the files of a refused write.
+    const sizes = new Map(earlier.map(({ name, size }) => [name, size]));
+    for (const { name, base64 } of added) sizes.set(name, Buffer.byteLength(base64, "base64"));
+    if (sizes.size > ARTIFACT_MAX_ASSETS)
       return yield* fail(`An artifact holds at most ${ARTIFACT_MAX_ASSETS} files.`);
-    const merged = new Map(earlier.map((asset) => [asset.name, asset]));
-    for (const input of added) merged.set(input.name, yield* writeAsset(id, input));
-    const assets = [...merged.values()];
-    if (assets.length > ARTIFACT_MAX_ASSETS)
-      return yield* fail(`An artifact holds at most ${ARTIFACT_MAX_ASSETS} files.`);
-    if (assets.reduce((total, asset) => total + asset.size, 0) > ARTIFACT_MAX_ASSETS_BYTES)
+    if ([...sizes.values()].reduce((total, size) => total + size, 0) > ARTIFACT_MAX_ASSETS_BYTES)
       return yield* fail(
         `An artifact's files hold at most ${ARTIFACT_MAX_ASSETS_BYTES / 1024 / 1024} MB together.`,
       );
-    return assets;
+    const merged = new Map(earlier.map((asset) => [asset.name, asset]));
+    for (const input of added) merged.set(input.name, yield* writeAsset(id, input));
+    return [...merged.values()];
   });
 
   const insertVersion = Effect.fnUntraced(function* (version: ArtifactVersion) {

@@ -3,7 +3,11 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
-import { ArtifactConflict, type ArtifactChange } from "@t3tools/tasks-contracts/v1";
+import {
+  ARTIFACT_MAX_ASSETS,
+  ArtifactConflict,
+  type ArtifactChange,
+} from "@t3tools/tasks-contracts/v1";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
@@ -214,6 +218,26 @@ it.effect("bundled files are kept on disk, carried to later versions and drawn i
       artifacts.update({ id, baseVersion: 2, assets: [{ name: "page.html", base64: PIXEL }] }, bot),
     );
     assert.include(refused.message, "page.html");
+    const kept = yield* fileSystem.readDirectory(artifacts.directory(id), { recursive: true });
+    const tooMany = yield* Effect.flip(
+      artifacts.update(
+        {
+          id,
+          baseVersion: 2,
+          assets: Array.from({ length: ARTIFACT_MAX_ASSETS }, (_, index) => ({
+            name: `${index}.png`,
+            base64: Buffer.from(`${index}`).toString("base64"),
+          })),
+        },
+        bot,
+      ),
+    );
+    assert.include(tooMany.message, `at most ${ARTIFACT_MAX_ASSETS} files`);
+    // Nothing would ever delete what a refused write left behind.
+    assert.deepEqual(
+      yield* fileSystem.readDirectory(artifacts.directory(id), { recursive: true }),
+      kept,
+    );
 
     previews.length = 0;
     const request = { id, version: 2, theme: "dark" } as const;

@@ -62,6 +62,12 @@ export const make = Effect.gen(function* () {
     // Another list may have asked for the same one while this waited.
     if (yield* fileSystem.exists(target)) return png(yield* fileSystem.readFile(target));
     const version = yield* artifacts.version(input.id, input.version);
+    // The browser takes no page this large, and its files would all be in memory to find that out.
+    if (
+      version.assets.reduce((total, { size }) => total + size, 0) * (4 / 3) >
+      HtmlRender.MAX_PAGE_BYTES
+    )
+      return null;
     const files = yield* Effect.forEach(version.assets, ({ name }) =>
       artifacts
         .asset(input.id, input.version, name)
