@@ -509,6 +509,31 @@ it("downloads nothing with no agent installed until the screen's Install, then t
   );
 });
 
+it("asks, and downloads nothing, when the user's own OpenCode cannot be used", async () => {
+  registry.set(testAtoms.providers, [openCode({ enabled: false, status: "disabled" })]);
+  mocks.startInstall.mockResolvedValue({ _tag: "Failure" });
+  let setup: ReturnType<typeof useFirstRunAgentSetup>[0] | undefined;
+  function Setup() {
+    const [current] = useFirstRunAgentSetup(environmentId);
+    useEffect(() => {
+      setup = current;
+    });
+    return null;
+  }
+  await act(async () => {
+    root.render(
+      <RegistryContext.Provider value={registry}>
+        <FirstRunAgentStarter environmentId={environmentId} askAgain={false} />
+        <Setup />
+      </RegistryContext.Provider>,
+    );
+  });
+  expect(mocks.startInstall.mock.calls).toEqual([
+    [{ environmentId, input: { instanceId: "opencode", localOnly: true } }],
+  ]);
+  expect(setup).toMatchObject({ start: "ask", screen: "offer", startError: null });
+});
+
 it("reports ready for an install from the screen on a launch after onboarding, without completing it again", async () => {
   // Set up myself, then "Start without an agent": the next launch asks again.
   mocks.onboardingCompletedAt = "2026-11-24T00:00:00.000Z";

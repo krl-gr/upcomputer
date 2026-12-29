@@ -14,6 +14,13 @@ export const ProviderSetupInput = Schema.Struct({
 });
 export type ProviderSetupInput = typeof ProviderSetupInput.Type;
 
+export const ProviderInstallStartInput = Schema.Struct({
+  ...ProviderSetupInput.fields,
+  /** Use a program that is already on the computer, and fail instead of downloading one. */
+  localOnly: Schema.optionalKey(Schema.Boolean),
+});
+export type ProviderInstallStartInput = typeof ProviderInstallStartInput.Type;
+
 const SetupOperationId = TrimmedNonEmptyString.check(Schema.isMaxLength(128));
 // Environments supply these and clients open them, so a `javascript:` URL would run as the client.
 export const SignInUrl = TrimmedNonEmptyString.check(

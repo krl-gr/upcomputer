@@ -452,9 +452,9 @@ describe("first-run agent start", () => {
     expect(decide([provider("codex", { status: "error" })])).toBe("install");
   });
 
-  it("turns on the user's own OpenCode instead of asking, on a later launch too", () => {
+  it("tries the user's own OpenCode before asking, on a later launch too", () => {
     const providers = [provider("codex", missing), provider("opencode", { enabled: false })];
-    expect(decide(providers)).toBe("install");
+    expect(decide(providers)).toBe("turnOn");
     expect(
       latchFirstRunAgentStart({
         latched: null,
@@ -463,7 +463,7 @@ describe("first-run agent start", () => {
         providers,
         waitOver: false,
       }),
-    ).toBe("install");
+    ).toBe("turnOn");
   });
 
   it("keeps a working agent of the user's and downloads nothing", () => {

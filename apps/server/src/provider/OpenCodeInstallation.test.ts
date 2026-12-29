@@ -123,6 +123,15 @@ it.effect.each([
   }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
 );
 
+it.effect("downloads nothing past an old OpenCode when asked for the local one only", () =>
+  Effect.gen(function* () {
+    const h = yield* makeHarness({ local: "1.14.0" });
+    expect((yield* Effect.flip(h.installation.useLocal))._tag).toBe("OpenCodeInstallationError");
+    expect(yield* h.installation.state).toMatchObject({ phase: "idle", operationId: null });
+    expect(h.downloads()).toBe(0);
+  }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+);
+
 it.effect("downloads the pinned release past an old OpenCode and reuses it next launch", () =>
   Effect.gen(function* () {
     const h = yield* makeHarness({ local: "1.14.0" });
