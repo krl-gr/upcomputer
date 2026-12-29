@@ -1444,20 +1444,15 @@ function ThreadRouteContent(
       composer.interruptibleRunId,
     );
   });
+  // Asked about one run, so the question closes by itself once that run has ended.
+  const [askedStopTarget, setAskedStopTarget] = useState<string | null>(null);
   const handleRequestStopThread = () => {
     if (!selectedThread || stopTarget === null) return;
     if (confirmedStopTargetsRef.current.has(stopTarget)) {
       void stopConfirmedRun(stopTarget);
       return;
     }
-    Dialog.confirm({
-      title: gt`Stop agent?`,
-      message: gt`Stop ${{ label: selectedThread.title }}?`,
-      confirmText: gt({ context: "verb, confirm button" })`Stop`,
-      destructive: true,
-      icon: "stop",
-      onConfirm: () => void stopConfirmedRun(stopTarget),
-    });
+    setAskedStopTarget(stopTarget);
   };
   const startLocalThread = useAtomCommand(threadEnvironment.startTurn, "work locally");
   const localResendBusy = useRef(false);
@@ -1691,6 +1686,18 @@ function ThreadRouteContent(
         threadId={selectedThread.id}
         render={renderSidePanel}
         onReveal={handleOpenSidePanel}
+      />
+      <Dialog.Confirm
+        open={askedStopTarget !== null && askedStopTarget === stopTarget}
+        title={gt`Stop agent?`}
+        message={gt`Stop ${{ label: selectedThread.title }}?`}
+        confirmText={gt({ context: "verb, confirm button" })`Stop`}
+        destructive
+        icon="stop"
+        onConfirm={() => {
+          if (askedStopTarget !== null) void stopConfirmedRun(askedStopTarget);
+        }}
+        onClose={() => setAskedStopTarget(null)}
       />
       <GitActionProgressOverlay
         progress={gitActionProgress}

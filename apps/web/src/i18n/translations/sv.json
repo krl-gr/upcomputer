@@ -1902,6 +1902,8 @@
   "1f04bb13e0cc55da": "Verktyg",
   "58f82f7100dc158f": ["Du stoppade efter ", ["duration"]],
   "78c7ab410041fdc3": "Du stoppade det här svaret",
+  "c72f4b6af4be670c": ["Avbröts efter ", ["duration"]],
+  "8fab25a7a9c3bf33": "Det här svaret avbröts",
   "5adf4a9b90f2f182": ["Arbetade i ", ["duration"]],
   "29b81a372276b911": "Arbetade",
   "dcfb78b72269e855": ["Fortsatte i ", ["duration"]],

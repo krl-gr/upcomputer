@@ -34,17 +34,17 @@ export function AppText({ className, textRole, ...props }: AppTextProps) {
 export const PLAIN_INPUT_CLASS_NAME = "min-h-0 rounded-none border-0 bg-transparent p-0";
 
 /**
- * iOS sets a single-line input's text at the bottom of its line height, below a label beside it.
- * Without one it centers.
+ * iOS sets a single-line input's text at the bottom of its line height, below a label beside it,
+ * and cuts off the tails of letters such as "y". Without one the text centers whole.
  */
-export const PLAIN_INPUT_LINE_STYLE = Platform.OS === "ios" ? { lineHeight: undefined } : undefined;
+const SINGLE_LINE_STYLE = Platform.OS === "ios" ? { lineHeight: undefined } : undefined;
 
 export type AppTextInputProps = Omit<RNTextInputProps, "placeholderTextColor"> & {
   readonly className?: string;
   readonly ref?: React.Ref<TextInputInstance>;
 };
 
-export function AppTextInput({ className, ref, ...props }: AppTextInputProps) {
+export function AppTextInput({ className, ref, style, ...props }: AppTextInputProps) {
   return (
     <RNTextInput
       ref={ref}
@@ -56,6 +56,7 @@ export function AppTextInput({ className, ref, ...props }: AppTextInputProps) {
       selectionColorClassName={"accent-focus/32"}
       cursorColorClassName={"accent-focus"}
       selectionHandleColorClassName={Platform.OS === "android" ? "accent-focus" : undefined}
+      style={props.multiline ? style : [SINGLE_LINE_STYLE, style]}
       {...props}
     />
   );

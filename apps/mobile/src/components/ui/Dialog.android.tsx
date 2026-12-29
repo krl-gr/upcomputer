@@ -19,7 +19,7 @@ import { msg, useGT, useMessages } from "gt-react-native";
 import { useSyncExternalStore } from "react";
 import { themeColorWithContrast } from "../../lib/mobileTheme";
 import type { Alert, AlertButton } from "react-native";
-import type { ConfirmDialogRequest, TextInputDialogRequest } from "./Dialog.types";
+import type { ConfirmDialogRequest, ConfirmProps, TextInputDialogRequest } from "./Dialog.types";
 
 export type { ConfirmDialogRequest, TextInputDialogRequest } from "./Dialog.types";
 
@@ -163,6 +163,19 @@ export function Host() {
       inputPlaceholder={presented.kind === "text-input" ? presented.request.placeholder : undefined}
       onCancel={handleCancel}
       onConfirm={handleConfirm}
+    />
+  ) : null;
+}
+
+export function Confirm({ open, onClose, ...request }: ConfirmProps) {
+  return open ? (
+    <DialogPresentation
+      request={request}
+      onCancel={onClose}
+      onConfirm={() => {
+        onClose();
+        request.onConfirm();
+      }}
     />
   ) : null;
 }

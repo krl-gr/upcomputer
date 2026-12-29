@@ -35,6 +35,11 @@ import {
   commandProgramName,
 } from "@t3tools/client-runtime/work-log/command-label";
 import {
+  type RunEnd,
+  runEndOfInterrupt,
+  runWorkLabel,
+} from "@t3tools/client-runtime/work-log/run-end";
+import {
   commandlessCommandLabel,
   workEntryCommandDescription,
   genericCommandStatusLabel,
@@ -1462,7 +1467,7 @@ function deriveTurnFolds(input: {
   retainedAssistantReplyEntryIds: ReadonlySet<string>;
   resolve: MessageResolver;
 }): ReadonlyMap<string, TurnFold> {
-  const interruptedRunIds = new Set<RunId>();
+  const interruptEndByRunId = new Map<RunId, RunEnd>();
   // Interrupt events stay out of turn groups, but a stopped turn ran until its stop landed.
   const stoppedAtByRunId = new Map<RunId, string>();
   for (const entry of input.timelineEntries) {
@@ -1473,7 +1478,13 @@ function deriveTurnFolds(input: {
         entry.projectedItem.item.type === "run_interrupt_result")
     ) {
       const { runId } = entry.projectedItem.item;
-      interruptedRunIds.add(runId);
+      interruptEndByRunId.set(
+        runId,
+        entry.projectedItem.item.type === "run_interrupt_request" &&
+          entry.projectedItem.item.stoppedBy
+          ? "interrupted"
+          : (interruptEndByRunId.get(runId) ?? runEndOfInterrupt(entry.projectedItem.item.message)),
+      );
       if (entry.projectedItem.item.type === "run_interrupt_result") {
         stoppedAtByRunId.set(
           runId,
@@ -1495,7 +1506,7 @@ function deriveTurnFolds(input: {
     if (
       input.unfoldedRunIds.has(runId) ||
       // A stopped run stays itemized only until a newer run starts.
-      (interruptedRunIds.has(runId) &&
+      (interruptEndByRunId.has(runId) &&
         (input.latestRun === null || input.latestRun.runId === runId)) ||
       (input.runlessWorkActive && runId === runlessKey)
     ) {
@@ -1558,9 +1569,13 @@ function deriveTurnFolds(input: {
       continue;
     }
 
-    const isStoppedTurn =
-      interruptedRunIds.has(runId) ||
-      (input.latestRun?.runId === runId && input.latestRun.status === "interrupted");
+    // A turn cut short without an interrupt item was not stopped by anyone, such as by a restart.
+    const end: RunEnd =
+      interruptEndByRunId.get(runId) ??
+      (input.latestRun?.runId === runId &&
+      (input.latestRun.status === "interrupted" || input.latestRun.status === "cancelled")
+        ? "interrupted"
+        : "finished");
     // A turn cut short by a steer leaves trailing work entries behind its
     // terminal message — take whichever ended last. A subagent card after it was
     // spawned by background work once the turn settled, so it adds no turn time.
@@ -1610,13 +1625,7 @@ function deriveTurnFolds(input: {
     }, 0);
     const { resolve } = input;
     const duration = elapsedMs !== null ? formatDuration(elapsedMs, resolve) : null;
-    const label = isStoppedTurn
-      ? duration
-        ? resolve(msg`You stopped after ${{ duration }}`)
-        : resolve(msg("You stopped this response"))
-      : duration
-        ? resolve(msg`Worked for ${{ duration }}`)
-        : resolve(msg("Worked"));
+    const label = runWorkLabel(end, duration, resolve);
 
     // The top row keeps the whole turn's time, steers included. Work after a
     // steer folds under its own row below that steer, keyed apart from the run

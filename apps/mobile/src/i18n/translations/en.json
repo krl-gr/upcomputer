@@ -4685,6 +4685,8 @@
   "1f04bb13e0cc55da": "Tool",
   "58f82f7100dc158f": ["You stopped after ", ["duration"]],
   "78c7ab410041fdc3": "You stopped this response",
+  "c72f4b6af4be670c": ["Interrupted after ", ["duration"]],
+  "8fab25a7a9c3bf33": "This response was interrupted",
   "5adf4a9b90f2f182": ["Worked for ", ["duration"]],
   "29b81a372276b911": "Worked",
   "dcfb78b72269e855": ["Continued for ", ["duration"]],

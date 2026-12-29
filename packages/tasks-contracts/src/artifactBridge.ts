@@ -122,7 +122,52 @@ export const ARTIFACT_BRIDGE = `(boot) => {
   // The document's first rule: the page's own rules win over it.
   const themeRule = document.styleSheets[0].cssRules[0].cssRules[0].style;
   const broken = new Set();
+  // The phone's status bar lies over the page's top edge, so the app has to know if that is dark.
+  const pixel = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true });
+  let statusBar = false;
+  let topDark;
+  let topAsked = false;
+  // What an element paints, topmost first. A gradient counts as the color at its top; one that
+  // only fills letters or draws a pattern does not cover the element.
+  const paintsOf = (style) => {
+    const covers = style.webkitBackgroundClip !== "text" && !/px/.test(style.backgroundSize);
+    const gradients = covers ? style.backgroundImage.split("-gradient(").slice(1) : [];
+    return [
+      ...gradients.map((gradient) => {
+        const colors = gradient.match(/(rgba?|color|(ok)?(lab|lch))\\([^()]*\\)/g) ?? ["transparent"];
+        return /^(to top|0deg)/.test(gradient) ? colors.at(-1) : colors[0];
+      }),
+      style.backgroundColor,
+    ];
+  };
+  const isTopDark = () => {
+    for (let node = document.elementFromPoint(innerWidth / 2, 1); node; node = node.parentElement)
+      for (const color of paintsOf(getComputedStyle(node))) {
+        pixel.clearRect(0, 0, 1, 1);
+        pixel.fillStyle = color;
+        pixel.fillRect(0, 0, 1, 1);
+        const [red, green, blue, alpha] = pixel.getImageData(0, 0, 1, 1).data;
+        if (alpha >= 128) return red * 0.299 + green * 0.587 + blue * 0.114 < 140;
+      }
+    // Nothing to go by, so the app keeps its own style.
+    return null;
+  };
+  const reportTop = () => {
+    topAsked = false;
+    if (!statusBar) return;
+    const dark = isTopDark();
+    if (dark !== topDark) post("top", { dark: (topDark = dark) });
+  };
+  const askTop = () => {
+    if (topAsked || !statusBar) return;
+    topAsked = true;
+    requestAnimationFrame(reportTop);
+  };
+  for (const type of ["load", "scroll", "resize", "click", "transitionend"])
+    addEventListener(type, askTop, { capture: true, passive: true });
   const applyTheme = (theme) => {
+    statusBar = parseFloat(theme.variables["--inset-top"]) > 0;
+    askTop();
     const root = document.documentElement;
     root.style.colorScheme = theme.appearance;
     root.dataset.theme = theme.appearance;

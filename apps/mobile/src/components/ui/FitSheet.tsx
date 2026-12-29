@@ -17,8 +17,11 @@ export function FitSheet({
   ...scrollProps
 }: FitSheetProps) {
   const insets = useSafeAreaInsets();
+  // Only a footer has to move above the keyboard. Without one the content scrolls clear of it,
+  // which also brings the focused field into view.
+  const insetsForKeyboard = avoidsKeyboard === true && !footer;
   return (
-    <SheetContainer avoidsKeyboard={avoidsKeyboard}>
+    <SheetContainer avoidsKeyboard={avoidsKeyboard && !insetsForKeyboard}>
       {header}
       <ScreenContent>
         <ScrollView
@@ -26,6 +29,7 @@ export function FitSheet({
           nestedScrollEnabled
           contentContainerClassName={contentContainerClassName}
           contentInsetAdjustmentBehavior="automatic"
+          automaticallyAdjustKeyboardInsets={insetsForKeyboard}
           className="flex-1"
           contentContainerStyle={[
             footer ? undefined : { paddingBottom: fitSheetBottomInset(insets.bottom) },
