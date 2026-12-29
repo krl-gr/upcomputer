@@ -10,6 +10,8 @@ export interface SidebarThreadMenuInput {
   /** The snooze presets to offer, or "wake" for a snoozed thread; null when it can't snooze. */
   readonly snooze: ReadonlyArray<MenuAction> | "wake" | null;
   readonly regenerateTitle: "available" | "running" | null;
+  /** Whether the server would read the thread as unread (`canMarkThreadUnread`). */
+  readonly markUnread: boolean;
   readonly shareWithGuest: boolean;
   /** The project a filter would pick, or "all" while the list is filtered to it. */
   readonly filter: { readonly project: string } | "all" | null;
@@ -111,7 +113,9 @@ export function sidebarThreadMenuActions(
           },
         ]
       : []),
-    { id: "mark-unread", title: resolve(msg("Mark unread")), image: "envelope.badge" },
+    ...(input.markUnread
+      ? [{ id: "mark-unread", title: resolve(msg("Mark unread")), image: "envelope.badge" }]
+      : []),
     ...(input.shareWithGuest
       ? [{ id: "share-guest", title: resolve(msg("Share with guest")), image: "person.badge.plus" }]
       : []),

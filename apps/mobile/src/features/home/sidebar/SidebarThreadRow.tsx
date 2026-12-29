@@ -3,6 +3,7 @@ import type {
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
+import { canMarkThreadUnread } from "@t3tools/client-runtime/state/thread-selection";
 import { resolveThreadProjectIconStack } from "@t3tools/client-runtime/thread-project-icons";
 import type { SidebarRowLayout } from "@t3tools/client-runtime/thread-row-layout";
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
@@ -496,6 +497,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
           ? "running"
           : "available"
         : null,
+      markUnread: canMarkThreadUnread(thread),
       shareWithGuest: canShareWithGuest,
       filter: props.projectFiltered
         ? "all"
