@@ -18,6 +18,9 @@ const USER_PROFILE_CUSTOM_PAGES = [
   },
 ] satisfies UserProfileCustomPage[];
 
+/** As wide as a phone's form in a wider window. */
+const SIGN_IN_MAX_WIDTH = 480;
+
 /** Sign-in or the profile. Signing in or out finishes its job, so it closes. */
 export function AccountView(props: { readonly onClose: () => void }) {
   const { isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
@@ -43,7 +46,9 @@ export function AccountView(props: { readonly onClose: () => void }) {
           onHostBack={onClose}
         />
       ) : (
-        <AuthView isDismissible={false} onHostBack={onClose} />
+        <View className="w-full flex-1 self-center" style={{ maxWidth: SIGN_IN_MAX_WIDTH }}>
+          <AuthView isDismissible={false} onHostBack={onClose} />
+        </View>
       )}
     </View>
   );
