@@ -1,3 +1,4 @@
+import type { ExecutionEnvironmentPlatformOs } from "@t3tools/contracts/environment";
 import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import { useGT, useMessages } from "gt-react";
 import { CheckIcon, ChevronRightIcon, CopyIcon, PlugIcon } from "lucide-react";
@@ -13,7 +14,7 @@ import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
 import { cn } from "../lib/utils";
 import { NO_AGENT_COPY } from "./noAgentScreenCopy";
 import type { NoAgentScreenPlace } from "./upComputerOnboarding.logic";
-import { NO_AGENT_SETUP_PROMPT } from "./noAgentSetupPrompt";
+import { noAgentSetupPrompt } from "./noAgentSetupPrompt";
 
 const COPIED_NOTE_MS = 4_000;
 
@@ -59,6 +60,8 @@ export function NoAgentScreen(props: OfferProps) {
 
 interface OfferProps {
   readonly place: NoAgentScreenPlace;
+  /** The system the agent gets installed on, for the prompt the second card copies. */
+  readonly os: ExecutionEnvironmentPlatformOs | null;
   /** OpenCode works already: the install card offers it as ready to use. */
   readonly freeAgentReady: boolean;
   readonly onInstall: () => void;
@@ -66,7 +69,7 @@ interface OfferProps {
   readonly onCopyPrompt: () => void;
 }
 
-function Offer({ place, freeAgentReady, onInstall, onSetUpMyself, onCopyPrompt }: OfferProps) {
+function Offer({ place, os, freeAgentReady, onInstall, onSetUpMyself, onCopyPrompt }: OfferProps) {
   const m = useMessages();
   const { copyToClipboard, isCopied: copied } = useCopyToClipboard<void>({
     timeout: COPIED_NOTE_MS,
@@ -105,7 +108,7 @@ function Offer({ place, freeAgentReady, onInstall, onSetUpMyself, onCopyPrompt }
         <OptionCard
           action="copy-prompt"
           track="onboarding.no_agent.copy_prompt"
-          onClick={() => copyToClipboard(NO_AGENT_SETUP_PROMPT, undefined)}
+          onClick={() => copyToClipboard(noAgentSetupPrompt(os), undefined)}
           icon={
             copied ? (
               <CheckIcon className="size-5 text-success-foreground" />

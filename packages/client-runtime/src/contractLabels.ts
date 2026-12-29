@@ -248,6 +248,7 @@ export function browserImportFailureMessage(
 }
 
 // The server's source-control discovery hints, in the same English; commands and URLs stay as is.
+// The second half is what `sourceControlInstallHintFor` makes of them on Linux and Windows.
 const INSTALL_HINTS = [
   msg`Install Git from ${{ url: "https://git-scm.com/downloads" }} or with your package manager.`,
   msg`Install Jujutsu with ${{ command: "`brew install jj`" }} or from ${{ url: "https://github.com/jj-vcs/jj" }}.`,
@@ -262,6 +263,14 @@ const INSTALL_HINTS = [
   msg`Install ${{ fj: "`fj`" }} 0.6 or later from ${{ fjUrl: "https://codeberg.org/forgejo-contrib/forgejo-cli" }} and run ${{ fjLogin: "`fj --host <server-url> auth add-token`" }}, or install ${{ gt: "`gt`" }} 2.0 or later from ${{ gtUrl: "https://gitea.com/gitea/cli" }} and run ${{ gtLogin: "`gt auth login --host <server-url>`" }} for each Forgejo or Gitea server.`,
   msg`Install the GitCafe CLI with ${{ install: "`bun install -g @gitcafe/cli`" }}, then run ${{ login: "`cafe auth login --host https://git.cafe/api`" }}, save a token in Settings, or set ${{ variable: "CAFE_TOKEN" }} on the server.`,
   msg`Install the TanStack Source CLI with ${{ install: "`curl -fsSL https://source.tanstack.com/install | sh`" }}, then run ${{ login: "`src auth login --web --hostname source.tanstack.com`" }}, save a token in Settings, or set ${{ variable: "SRC_TOKEN" }} on the server.`,
+  msg`Install Jujutsu from ${{ url: "https://github.com/jj-vcs/jj" }}.`,
+  msg`Install the GitHub command-line tool (${{ cli: "`gh`" }}) via ${{ url: "https://cli.github.com/" }} or your package manager.`,
+  msg`Install the GitLab command-line tool (${{ cli: "`glab`" }}) from ${{ url: "https://gitlab.com/gitlab-org/cli" }} or your package manager.`,
+  msg`Install Jujutsu with ${{ command: "`winget install jj-vcs.jj`" }} or from ${{ url: "https://github.com/jj-vcs/jj" }}.`,
+  msg`Install the GitHub command-line tool (${{ cli: "`gh`" }}) via ${{ url: "https://cli.github.com/" }} or your package manager (for example ${{ command: "`winget install GitHub.cli`" }}).`,
+  msg`Install the GitLab command-line tool (${{ cli: "`glab`" }}) from ${{ url: "https://gitlab.com/gitlab-org/cli" }} or your package manager (for example ${{ command: "`winget install GLab.GLab`" }}).`,
+  msg`Install the Origin CLI with ${{ install: "`irm https://downloads.cursor.com/origin/install.ps1 | iex`" }}, then run ${{ login: "`origin auth login`" }}.`,
+  msg`Install the TanStack Source CLI with ${{ install: "`irm https://source.tanstack.com/install.ps1 | iex`" }}, then run ${{ login: "`src auth login --web --hostname source.tanstack.com`" }}, save a token in Settings, or set ${{ variable: "SRC_TOKEN" }} on the server.`,
 ];
 
 /** @public A source-control `installHint`, translated when it is one of the server's fixed hints. */

@@ -6,12 +6,16 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
+import * as SourceControlRateLimit from "@t3tools/source-control-core/server/SourceControlRateLimit";
 import { providerAuth } from "@t3tools/source-control-core/server/discovery";
 import type * as SourceControlHost from "@t3tools/source-control-core/server/SourceControlHost";
 import {
   fakeDiscovery,
   fakeSourceControlProvider,
 } from "@t3tools/source-control-testing/fakeSourceControlDriver";
+import * as FeatureFlags from "@t3tools/shared/FeatureFlags";
+import * as HostProcess from "@t3tools/shared/HostProcess";
 import { SpawnExecutableResolution } from "@t3tools/shared/shell";
 import * as TestSourceControlHost from "@t3tools/source-control-testing/TestSourceControlHost";
 
@@ -19,6 +23,8 @@ import * as ServerConfig from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as VcsDriverRegistry from "../vcs/VcsDriverRegistry.ts";
 import * as VcsProcess from "../vcs/VcsProcess.ts";
+import { sourceControlInstallHintText } from "../../../../packages/client-runtime/src/contractLabels.ts";
+import * as BuiltInDrivers from "./builtInDrivers.ts";
 import * as SourceControlDiscovery from "./SourceControlDiscovery.ts";
 import * as SourceControlProviderRegistry from "./SourceControlProviderRegistry.ts";
 
@@ -137,5 +143,35 @@ it.effect("reports every hosting integration in registry order with its sign-in"
   }).pipe(
     Effect.provide(SourceControlDiscovery.layer.pipe(Layer.provide(layerDiscovery))),
     Effect.provideService(SpawnExecutableResolution, onPath),
+  ),
+);
+
+const layerBuiltInDiscovery = SourceControlDiscovery.layer.pipe(
+  Layer.provide(SourceControlProviderRegistry.layer),
+  Layer.provide(Layer.effect(BuiltInDrivers.SourceControlDrivers, BuiltInDrivers.make)),
+  Layer.provide(
+    Layer.mergeAll(FetchHttpClient.layer, FeatureFlags.layerTest(), SourceControlRateLimit.layer),
+  ),
+  Layer.provide(layerDiscovery),
+);
+
+it.effect.each([
+  { platform: "linux", foreign: /brew|winget|\| iex/ },
+  { platform: "win32", foreign: /brew|\| sh/ },
+] as const)("names only $platform installs, in words the clients translate", (system) =>
+  Effect.gen(function* () {
+    const discovery = yield* SourceControlDiscovery.SourceControlDiscovery;
+    const result = yield* discovery.discover;
+    const items = [...result.versionControlSystems, ...result.sourceControlProviders];
+    assert.isAbove(items.length, 8);
+    for (const { installHint } of items) {
+      assert.notMatch(installHint, system.foreign);
+      const translated = sourceControlInstallHintText(installHint, (() => "translated") as never);
+      assert.strictEqual(translated, "translated", installHint);
+    }
+  }).pipe(
+    Effect.provide(layerBuiltInDiscovery),
+    Effect.provideService(SpawnExecutableResolution, () => undefined),
+    Effect.provideService(HostProcess.Platform, system.platform),
   ),
 );
