@@ -192,6 +192,25 @@ export function WorkspaceToolbar(props: {
       separateBackground
     />
   ) : null;
+  // The folded Duo's bar has room for one button beside Back; more would slide under the tabs.
+  const foldedSettingsMenu = (
+    <Toolbar.Menu
+      title={gt`More actions`}
+      accessibilityLabel={gt`More actions`}
+      icon="ellipsis"
+      separateBackground
+    >
+      <Toolbar.MenuAction icon="magnifyingglass" onPress={focusSearch}>
+        {searchLabel}
+      </Toolbar.MenuAction>
+      {createNativeHeaderMenu(settingsMenu)}
+      {nativeToolbarCompose ? (
+        <Toolbar.MenuAction icon="square.and.pencil" onPress={compose.onPress}>
+          {compose.label}
+        </Toolbar.MenuAction>
+      ) : null}
+    </Toolbar.Menu>
+  );
   return (
     <>
       {NATIVE_LIQUID_GLASS_SUPPORTED && deviceType === "phone" ? (
@@ -253,10 +272,11 @@ export function WorkspaceToolbar(props: {
       {/* UIKit lays trailing items out from the edge inward. */}
       {workspace.settingsOpen ? (
         <Toolbar placement="right">
-          {searchButton}
-          {nativeToolbarCompose && foldedSearch ? <Toolbar.Spacer width={8} /> : null}
-          {createNativeHeaderMenu(settingsMenu)}
-          {nativeToolbarCompose ? composeButton : null}
+          {!foldedSearch
+            ? createNativeHeaderMenu(settingsMenu)
+            : searchVisible
+              ? searchButton
+              : foldedSettingsMenu}
           {headerComposeButton}
         </Toolbar>
       ) : selectedTab === "tasks" ? null /* TasksToolbar: + and the view menu */ : (
