@@ -1,4 +1,5 @@
 import {
+  changesOnlyText,
   instructionUpdateById,
   type InstructionUpdateChange,
   type InstructionUpdateEntry,
@@ -48,9 +49,9 @@ export function instructionUpdateCopy(
       };
     case "worker-run-rules-task-execution":
       return {
-        title: gt`Worker run rules moved to your Task execution text`,
-        summary: gt`The rules for how workers handle a task and end a run are now all in text you can edit.`,
-        why: gt`Each worker got these rules twice: in the Task execution instructions, and in a fixed copy that nobody could edit. The fixed copy is gone, so your text decides. The new default adds the few rules that only the fixed copy had. Workers still get the technical facts they need to end a run.`,
+        title: gt`The default rules for workers changed`,
+        summary: gt`All rules for how workers do a task are now in text you can edit.`,
+        why: gt`Workers also followed a few rules you could not see or edit, and those are now part of this text.`,
         statusNotes: {},
       };
     default:
@@ -99,6 +100,9 @@ export function instructionUpdatesNoticeDetail(
     return notice.every(({ status }) => status.touchesEditedText && status.keptFrom === undefined)
       ? gt`Up.computer ${{ release }} changed its defaults. These change your own text, so they wait for you.`
       : gt`Up.computer ${{ release }} changed its defaults. Some change your own text, and the rest build on those, so they wait for you.`;
+  }
+  if (mode === "ask" && changesOnlyText(first.entry)) {
+    return gt`You edited this text, so yours stays as it is until you decide.`;
   }
   const summary = instructionUpdateCopy(gt, first.entry).summary;
   if (mode === "ask") return gt`${{ summary }} Nothing changes until you decide.`;

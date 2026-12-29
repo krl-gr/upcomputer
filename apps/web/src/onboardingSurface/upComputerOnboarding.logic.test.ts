@@ -430,7 +430,7 @@ describe("first-run agent start", () => {
       decide([
         provider("codex", missing),
         provider("claudeAgent", missing),
-        provider("opencode", { enabled: false }),
+        provider("opencode", { enabled: false, installed: false }),
       ]),
     ).toBe("ask");
     // Turned off in settings is not one of the user's agents; OpenCode is what setup installs.
@@ -450,6 +450,20 @@ describe("first-run agent start", () => {
       ]),
     ).toBe("install");
     expect(decide([provider("codex", { status: "error" })])).toBe("install");
+  });
+
+  it("tries the user's own OpenCode before asking, on a later launch too", () => {
+    const providers = [provider("codex", missing), provider("opencode", { enabled: false })];
+    expect(decide(providers)).toBe("turnOn");
+    expect(
+      latchFirstRunAgentStart({
+        latched: null,
+        completed: true,
+        askAgain: true,
+        providers,
+        waitOver: false,
+      }),
+    ).toBe("turnOn");
   });
 
   it("keeps a working agent of the user's and downloads nothing", () => {

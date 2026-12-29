@@ -5,6 +5,7 @@ import {
 } from "@t3tools/contracts/providerInstance";
 import {
   type ProviderInstallCancelInput,
+  type ProviderInstallStartInput,
   type ProviderInstallState,
   type ProviderSetupInput,
   ProviderSetupError,
@@ -49,7 +50,7 @@ export class ProviderInstallation extends Context.Service<
   ProviderInstallation,
   {
     readonly start: (
-      input: ProviderSetupInput,
+      input: ProviderInstallStartInput,
     ) => Effect.Effect<ProviderInstallState, ProviderSetupError>;
     readonly cancel: (
       input: ProviderInstallCancelInput,
@@ -355,9 +356,22 @@ const make = Effect.fn("makeProviderInstallation")(function* () {
     );
   }
 
-  const start = Effect.fn("ProviderInstallation.start")(function* (input: ProviderSetupInput) {
+  const start = Effect.fn("ProviderInstallation.start")(function* (
+    input: ProviderInstallStartInput,
+  ) {
     const openCode = yield* requireOpenCodeInstance(input.instanceId, "install");
-    if (openCode) return yield* openCode.start.pipe(Effect.mapError(failure(input.instanceId)));
+    if (openCode) {
+      return yield* (input.localOnly === true ? openCode.useLocal : openCode.start).pipe(
+        Effect.mapError(failure(input.instanceId)),
+      );
+    }
+    if (input.localOnly === true) {
+      return yield* new ProviderSetupError({
+        instanceId: input.instanceId,
+        operation: "install",
+        detail: "Only OpenCode can be set up without a download.",
+      });
+    }
     const { route } = yield* requireRoute(input.instanceId, "install", true);
     return yield* route.start.pipe(Effect.mapError(failure(input.instanceId)));
   });
