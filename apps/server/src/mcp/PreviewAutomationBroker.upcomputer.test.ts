@@ -150,7 +150,7 @@ it.effect("a server host's own reason reaches the agent", () =>
             ok: false,
             error: {
               _tag: "PreviewAutomationExecutionError",
-              message: "Unable to find Chrome or Edge for UpComputer browser automation.",
+              message: "Unable to find Chrome or Edge for Up.computer browser automation.",
             },
           })
         : Effect.void,

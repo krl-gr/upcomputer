@@ -191,6 +191,7 @@
     "./gitPatchPath": "./src/gitPatchPath.ts",
     "./providerAuthReturnUrl": "./src/providerAuthReturnUrl.ts",
     "./vendorCliInstall": "./src/vendorCliInstall.ts",
+    "./sourceControlInstallHint": "./src/sourceControlInstallHint.ts",
     "./codexAuthCallback": "./src/codexAuthCallback.ts",
     "./codexAuthHandoff": "./src/codexAuthHandoff.ts",
     "./oauthCallback": "./src/oauthCallback.ts",

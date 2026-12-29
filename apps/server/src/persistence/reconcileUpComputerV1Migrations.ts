@@ -60,7 +60,7 @@ export const reconcileUpComputerV1Migrations = Effect.fn("reconcileUpComputerV1M
         if (unexpected.length > 0) {
           return yield* new Migrator.MigrationError({
             kind: "BadState",
-            message: `Cannot upgrade an UpComputer V1 database with unexpected migrations: ${unexpected
+            message: `Cannot upgrade an Up.computer V1 database with unexpected migrations: ${unexpected
               .map((row) => `${row.migration_id}:${row.name}`)
               .join(", ")}.`,
           });

@@ -3,6 +3,7 @@ import type {
   VcsDiscoveryItem,
 } from "@t3tools/contracts/sourceControl";
 import type { VcsDriverKind } from "@t3tools/contracts/vcs";
+import { withInstallHintsForHost } from "@t3tools/shared/sourceControlInstallHint";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
@@ -164,7 +165,7 @@ export const make = Effect.gen(function* () {
         },
         { concurrency: "unbounded" },
       ),
-    ),
+    ).pipe(withInstallHintsForHost),
   });
 });
 

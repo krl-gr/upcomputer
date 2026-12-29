@@ -45,6 +45,7 @@ const dom = await vi.hoisted(async () => {
     }
   } as unknown as typeof ResizeObserver;
   window.Element.prototype.getAnimations ??= () => [];
+  window.Element.prototype.scrollIntoView ??= () => {};
   // Media queries see a narrow window.
   window.matchMedia ??= (query: string) => ({
     matches: false,

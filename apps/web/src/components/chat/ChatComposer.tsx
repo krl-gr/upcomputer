@@ -351,11 +351,11 @@ import {
 import { ComposerControl } from "./ComposerControl";
 import { isProductFeatureShown } from "../../product/productFlags";
 import {
-  composerIdlePlaceholder,
   composerLookClass,
   isComposerCollapsedOnMobile,
   showsUpComputerComposerFooter,
 } from "../../composerFooter/composerFooterSurface";
+import { useComposerIdlePlaceholder } from "../../composerFooter/useComposerIdlePlaceholder";
 import { NewYearComposerSnow } from "../../newYearTheme/NewYearStage";
 import { composerShortcutScope } from "../../composerContextRow/composerContextRowSurface";
 import { type AppModelOption, getAppModelOptionsForInstance } from "../../modelSelection";
@@ -1424,6 +1424,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const agentSetupOfferPlaceholder = useAgentSetupOfferTyping(routeThreadRef.threadId)
     ? m(AGENT_SETUP_OFFER_COPY.typePlaceholder)
     : null;
+  const idlePlaceholder = useComposerIdlePlaceholder(
+    routeThreadRef,
+    activeThread,
+    routeKind === "server",
+  );
   const firstRunAgentPlaceholder =
     firstRunAgentStatus?.kind === "preparing"
       ? firstRunAgentStatus.slow
@@ -5778,7 +5783,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                                 gt`Enable a provider in Settings to send a message`)
                               : (agentSetupOfferPlaceholder ??
                                 offeredPromptSuggestion ??
-                                m(composerIdlePlaceholder(routeKind === "server")))
+                                idlePlaceholder)
                     }
                     placeholderSuffix={
                       offeredPromptSuggestion !== null ? (

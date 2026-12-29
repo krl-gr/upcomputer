@@ -33,6 +33,7 @@ import {
   firstRunAgentRetrying,
 } from "./upComputerOnboarding.logic";
 import { asksAgainForAgent } from "./noAgentScreenRecord";
+import { noAgentSetupPrompt } from "./noAgentSetupPrompt";
 
 afterEach(() => {
   surface.variant = "upcomputer";
@@ -665,6 +666,16 @@ describe("no-agent screen", () => {
     expect(noAgentScreenPlace({ os: "darwin", local: false, environmentLabel: null })).toEqual({
       kind: "computer",
     });
+  });
+
+  it.each([
+    ["darwin", "on my Mac", /PowerShell|irm |PC|Linux/],
+    ["linux", "on my Linux computer", /PowerShell|irm |PC|Mac|Terminal app/],
+    ["windows", "on my Windows PC", /curl|~\/|Mac|Terminal|Linux/],
+  ] as const)("writes the setup prompt for %s only", (os, machine, foreign) => {
+    const prompt = noAgentSetupPrompt(os);
+    expect(prompt).toContain(machine);
+    expect(prompt).not.toMatch(foreign);
   });
 
   it("comes back on the next launch until an agent worked", () => {

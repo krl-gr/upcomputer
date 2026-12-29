@@ -17,7 +17,7 @@ import { ServerConfig } from "../../../../apps/server/src/config.ts";
 import { resolveBrowserProfilePaths } from "./BrowserProfiles.ts";
 import { loadPlaywright } from "./playwright.ts";
 
-const PRODUCT_BASE_NAME = "UpComputer";
+const PRODUCT_BASE_NAME = "Up.computer";
 
 export type BrowserName = "chrome" | "msedge";
 

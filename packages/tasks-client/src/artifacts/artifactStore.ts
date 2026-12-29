@@ -1,4 +1,5 @@
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { PreviewStreamHostSetup } from "@t3tools/contracts/preview";
 import {
   type Artifact,
   type ArtifactAsset,
@@ -388,11 +389,37 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
     keyOf: versionKey,
     load: ({ environmentId, id }: ArtifactVersionKey) => rpc(environmentId).listVersions({ id }),
   });
+  /** What each computer needs before it can make pictures, and the versions that wait for one. */
+  const setups = new Map<
+    EnvironmentId,
+    { readonly setup: PreviewStreamHostSetup; readonly waiting: Map<ArtifactId, number> }
+  >();
+  const setupListeners = new Set<() => void>();
+  const setSetup = (key: ArtifactThumbnailKey, setup: PreviewStreamHostSetup | undefined) => {
+    const known = setups.get(key.environmentId);
+    if (setup === undefined) {
+      // A picture from before the trouble says nothing: only one that waited, or of a newer version
+      // than the one that waited, shows it is over.
+      if (!known || key.version < (known.waiting.get(key.id) ?? Infinity)) return;
+      setups.delete(key.environmentId);
+    } else {
+      const same = known?.setup.need === setup.need && known.setup.command === setup.command;
+      if (same) {
+        known.waiting.set(key.id, key.version);
+        return;
+      }
+      setups.set(key.environmentId, { setup, waiting: new Map([[key.id, key.version]]) });
+    }
+    for (const listener of setupListeners) listener();
+  };
   const thumbnails = createKeyedLoads({
     keyOf: (key: ArtifactThumbnailKey) => `${versionKey(key)}\n${key.theme}`,
-    load: async ({ environmentId, ...input }) => {
-      const picture = await rpc(environmentId).thumbnail(input);
-      return picture === null ? undefined : dataUrl(picture);
+    load: async (key: ArtifactThumbnailKey) => {
+      const { environmentId, ...input } = key;
+      const picture = await rpc(environmentId).thumbnail({ ...input, setup: true });
+      const setup = picture !== null && "setup" in picture ? picture.setup : undefined;
+      setSetup(key, setup);
+      return picture === null || "setup" in picture ? undefined : dataUrl(picture);
     },
     keep: 200,
     // The server's browser may still be on its way: about four minutes in all.
@@ -526,6 +553,19 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
     pages,
     histories,
     thumbnails,
+    /** The command a computer needs before it can make thumbnails, once it answered so. */
+    previewSetup: {
+      read: (environmentId: EnvironmentId) => setups.get(environmentId)?.setup ?? null,
+      subscribe: (listener: () => void) => {
+        setupListeners.add(listener);
+        return () => void setupListeners.delete(listener);
+      },
+      /** Asks again for the pictures on screen. The command shows again if it is still needed. */
+      retry: (environmentId: EnvironmentId) => {
+        if (setups.delete(environmentId)) for (const listener of setupListeners) listener();
+        thumbnails.retryFailed();
+      },
+    },
     /**
      * Saves a patch of the page's state; patches made while one is on its way go together.
      * `latest` says the page followed the latest version, not one the person picked.

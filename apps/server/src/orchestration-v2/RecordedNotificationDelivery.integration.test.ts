@@ -286,7 +286,7 @@ it.effect(
           assert.strictEqual(harness.prompts[0], "hi");
           assert.isTrue(
             harness.turnInstructions[0]?.startsWith(
-              "[UpComputer onboarding note: this is the user's first conversation",
+              "[Up.computer onboarding note: this is the user's first conversation",
             ),
           );
           yield* send("second");
@@ -298,7 +298,7 @@ it.effect(
           assert.strictEqual(harness.prompts[2], "hello again");
           assert.isTrue(
             harness.turnInstructions[2]?.startsWith(
-              "[UpComputer onboarding note: this is not the user's first conversation",
+              "[Up.computer onboarding note: this is not the user's first conversation",
             ),
           );
         }).pipe(

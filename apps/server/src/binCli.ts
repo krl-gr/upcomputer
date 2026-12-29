@@ -331,7 +331,7 @@ function makeSubcommandEntries(
     {
       name: "cutover-v1",
       description:
-        "Move an UpComputer V1 home onto v2: back up, migrate, import, and write a report.",
+        "Move an Up.computer V1 home onto v2: back up, migrate, import, and write a report.",
       load: () => import("./cli/cutover.ts").then((m) => m.cutoverV1Command),
     },
     {
