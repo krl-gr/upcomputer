@@ -660,7 +660,7 @@ function SourceThreadRow(props: {
   const thread = useQuietThreadShell(scopeThreadRef(props.environmentId, props.threadId));
   return (
     <DetailRow label={gt`Source thread`} onPress={() => props.onOpen(props.threadId)} chevron>
-      <DetailValue className="text-primary-text">{thread?.title || gt`Source thread`}</DetailValue>
+      <DetailValue className="text-primary-text">{thread?.title || gt`Open chat`}</DetailValue>
     </DetailRow>
   );
 }
