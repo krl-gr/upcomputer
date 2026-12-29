@@ -316,11 +316,8 @@ async function findInstalledBrowser(): Promise<BrowserExecutableCandidate | null
 async function resolveInstalledBrowserExecutable(): Promise<BrowserExecutableCandidate> {
   const installed = await findInstalledBrowser();
   if (installed) return installed;
-  const candidates = getInstalledBrowserCandidates();
   throw new Error(
-    `Unable to find Chrome or Edge for ${PRODUCT_BASE_NAME} browser automation. Checked: ${candidates
-      .map((candidate) => candidate.executablePath)
-      .join(", ")}`,
+    `Unable to find Chrome or Edge for ${PRODUCT_BASE_NAME} browser automation. Install one of them and try again.`,
   );
 }
 
