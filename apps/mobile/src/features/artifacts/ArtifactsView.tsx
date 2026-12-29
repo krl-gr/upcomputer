@@ -121,6 +121,8 @@ export function ArtifactsView(props: {
             // Another look or another filter starts the list from its top.
             key={JSON.stringify([view, filters, projectKey])}
             data={artifacts}
+            // Rows name their project, whose name can change while the artifacts stay the same.
+            extraData={projects}
             keyExtractor={(artifact) => `${artifact.environmentId}:${artifact.id}`}
             estimatedItemSize={view === "grid" ? 330 : 72}
             // A card that scrolls near loads its picture; a recycled one would show the last card's.
