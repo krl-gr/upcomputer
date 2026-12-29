@@ -1,6 +1,5 @@
 import { T, Var, msg, useGT, useMessages, type Msg } from "gt-react";
 import { textDirection } from "~/textDirection";
-import { runStopReasonLabel } from "@t3tools/client-runtime/contract-labels";
 import { ThreadHoverCardPopup } from "../ThreadHoverCard";
 import { AgentElapsed } from "./AgentElapsed";
 import { projectedSubagentsToRuntime } from "@t3tools/client-runtime/state/subagentRuntime";
@@ -103,13 +102,12 @@ export function V2LifecycleRow(props: {
 }) {
   const { item } = props;
   const gt = useGT();
-  const m = useMessages();
   if (item.type === "run_interrupt_result") {
     // UpComputer: our divider tells a stopped run from one that finished or failed.
     return (
       <>
         <RunInterruptResultDivider
-          item={{ ...item, message: runStopReasonLabel(item.message, m) }}
+          item={item}
           environmentId={props.environmentId}
           stoppedBy={
             props.stoppedBy ? (
