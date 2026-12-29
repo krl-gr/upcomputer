@@ -15,6 +15,7 @@ import { readThemeHalvesRaw } from "../../hooks/useTheme";
 import { cn } from "../../lib/utils";
 import { textDirection } from "../../textDirection";
 import {
+  DEFAULT_THEME_PREFERENCE,
   getThemeDefinition,
   singleAppearanceOf,
   getThemeModes,
@@ -59,7 +60,6 @@ import { ThemeWireframe } from "./ThemeWireframe";
 import { T, useGT, plural, part } from "gt-react";
 
 const MAINTAINER_THEMES: ReadonlyArray<ThemeDefinition> = [
-  UPCOMPUTER_THEME,
   T3_CHAT_THEME,
   GROVE_THEME,
   OCEAN_THEME,
@@ -109,6 +109,7 @@ function ThemeVariantTooltip({
 function ThemeLibraryCard({
   theme,
   isActive,
+  isDefault = false,
   onUse,
   onUseMode,
   activeModes,
@@ -120,6 +121,7 @@ function ThemeLibraryCard({
 }: {
   theme: ThemeCardDefinition;
   isActive: boolean;
+  isDefault?: boolean;
   onUse: () => void;
   onUseMode: (mode: ThemeMode) => void;
   activeModes: ReadonlyArray<ThemeMode>;
@@ -355,6 +357,11 @@ function ThemeLibraryCard({
                 >
                   {variantNavigation?.collectionLabel ?? theme.label}
                 </button>
+                {isDefault ? (
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    <T context="badge on the app's default color theme">Default</T>
+                  </span>
+                ) : null}
               </div>
             </div>
             {onEdit || onDuplicate || onDownload || onRemove ? (
@@ -777,11 +784,32 @@ export function ThemeLibrary({
       .entries(),
   ];
 
+  const renderMaintainerCard = (maintainerTheme: ThemeDefinition) => (
+    <ThemeLibraryCard
+      activeModes={pickedModesFor(maintainerTheme.id)}
+      isActive={false}
+      isDefault={maintainerTheme.id === DEFAULT_THEME_PREFERENCE}
+      key={maintainerTheme.id}
+      onDuplicate={() =>
+        openThemeEditor({
+          editingThemeId: null,
+          seedThemeId: maintainerTheme.id,
+          seedName: gt`${{ label: maintainerTheme.label }} copy`,
+          initialAppearance,
+        })
+      }
+      onUse={() => persistTheme(maintainerTheme.id)}
+      onUseMode={handlePairPick(maintainerTheme.id)}
+      theme={getThemeCardDefinition(maintainerTheme)}
+    />
+  );
+
   const renderPairGrid = () => (
     <div
       className="grid w-full gap-2"
       style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 16rem), 1fr))" }}
     >
+      {renderMaintainerCard(UPCOMPUTER_THEME)}
       {STANDARD_THEME_CARDS.map((standardTheme) => (
         <ThemeLibraryCard
           activeModes={pickedModesFor(null)}
@@ -800,27 +828,7 @@ export function ThemeLibrary({
           theme={standardTheme}
         />
       ))}
-      {MAINTAINER_THEMES.map((maintainerTheme) => {
-        const card = getThemeCardDefinition(maintainerTheme);
-        return (
-          <ThemeLibraryCard
-            activeModes={pickedModesFor(maintainerTheme.id)}
-            isActive={false}
-            key={maintainerTheme.id}
-            onDuplicate={() =>
-              openThemeEditor({
-                editingThemeId: null,
-                seedThemeId: maintainerTheme.id,
-                seedName: gt`${{ label: maintainerTheme.label }} copy`,
-                initialAppearance,
-              })
-            }
-            onUse={() => persistTheme(maintainerTheme.id)}
-            onUseMode={handlePairPick(maintainerTheme.id)}
-            theme={card}
-          />
-        );
-      })}
+      {MAINTAINER_THEMES.map(renderMaintainerCard)}
       {environmentThemes
         .filter(
           // Saved themes win id resolution; show only their card to avoid duplicate keys.
