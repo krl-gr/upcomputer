@@ -389,31 +389,31 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
     keyOf: versionKey,
     load: ({ environmentId, id }: ArtifactVersionKey) => rpc(environmentId).listVersions({ id }),
   });
-  const thumbnailKey = (key: ArtifactThumbnailKey) => `${versionKey(key)}\n${key.theme}`;
-  /** What each computer needs before it can make pictures, and the pictures that wait for it. */
+  /** What each computer needs before it can make pictures, and the versions that wait for one. */
   const setups = new Map<
     EnvironmentId,
-    { readonly setup: PreviewStreamHostSetup; readonly waiting: Set<string> }
+    { readonly setup: PreviewStreamHostSetup; readonly waiting: Map<ArtifactId, number> }
   >();
   const setupListeners = new Set<() => void>();
   const setSetup = (key: ArtifactThumbnailKey, setup: PreviewStreamHostSetup | undefined) => {
     const known = setups.get(key.environmentId);
     if (setup === undefined) {
-      // A picture made before the trouble says nothing: only one that waited shows it is over.
-      if (!known?.waiting.has(thumbnailKey(key))) return;
+      // A picture from before the trouble says nothing: only one that waited, or of a newer version
+      // than the one that waited, shows it is over.
+      if (!known || key.version < (known.waiting.get(key.id) ?? Infinity)) return;
       setups.delete(key.environmentId);
     } else {
       const same = known?.setup.need === setup.need && known.setup.command === setup.command;
       if (same) {
-        known.waiting.add(thumbnailKey(key));
+        known.waiting.set(key.id, key.version);
         return;
       }
-      setups.set(key.environmentId, { setup, waiting: new Set([thumbnailKey(key)]) });
+      setups.set(key.environmentId, { setup, waiting: new Map([[key.id, key.version]]) });
     }
     for (const listener of setupListeners) listener();
   };
   const thumbnails = createKeyedLoads({
-    keyOf: thumbnailKey,
+    keyOf: (key: ArtifactThumbnailKey) => `${versionKey(key)}\n${key.theme}`,
     load: async (key: ArtifactThumbnailKey) => {
       const { environmentId, ...input } = key;
       const picture = await rpc(environmentId).thumbnail({ ...input, setup: true });

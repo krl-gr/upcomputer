@@ -387,6 +387,21 @@ describe("artifact store", () => {
     expect(read()).toBeNull();
   });
 
+  it("drops the setup when it was run while a waiting picture was off screen", async () => {
+    const { rpc, store } = harness();
+    const setup = { need: "sandbox", command: "sudo up browser setup" } as const;
+    rpc.thumbnail.mockImplementationOnce(async () => ({ setup }));
+    rpc.thumbnail.mockImplementation(async () => ({ mediaType: "image/png", base64: "AA==" }));
+    const read = () => store.previewSetup.read(environmentId);
+    const close = store.thumbnails.subscribe({ ...key, theme: "dark" }, () => {});
+    await vi.waitFor(() => expect(read()).toEqual(setup));
+    close();
+
+    // By the next visit the artifact has a new version, so the one that waited is not asked for.
+    onTestFinished(store.thumbnails.subscribe({ ...key, version: 2, theme: "dark" }, () => {}));
+    await vi.waitFor(() => expect(read()).toBeNull());
+  });
+
   it("reports a state the server refuses and does not send it again", async () => {
     const { emit, refused, rpc, store } = harness(() => Promise.reject(new Error("too large")));
     store.subscribeList(environmentId, () => {});
