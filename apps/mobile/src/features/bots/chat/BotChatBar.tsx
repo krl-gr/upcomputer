@@ -751,6 +751,9 @@ function TabButton(props: {
   );
 }
 
+/** An Android menu taller than the room above the row scrolls instead of running under the clock. */
+const MENU_SCROLLS = Platform.OS === "android";
+
 /**
  * The menu above the composer: "+"'s views to add, or a tab's own rows and then Close. The chat
  * above dims; a tap there closes the menu.
@@ -799,6 +802,19 @@ function TabMenu(props: {
             : []),
         ];
   const fades = Platform.OS === "ios";
+  const items = (
+    <>
+      {rows.map((row) => (
+        <MenuRow key={row.id} row={row} onClose={onClose} />
+      ))}
+      {rows.length > 0 && closes.length > 0 ? (
+        <View style={{ height: 1, backgroundColor: surface.edge }} />
+      ) : null}
+      {closes.map((row) => (
+        <MenuRow key={row.id} row={row} onClose={onClose} />
+      ))}
+    </>
+  );
   return (
     <>
       <Animated.View
@@ -812,26 +828,25 @@ function TabMenu(props: {
       <Animated.View
         entering={fades ? FadeIn.duration(140) : undefined}
         exiting={fades ? FadeOut.duration(100) : undefined}
-        pointerEvents="box-none"
-        className="absolute justify-end"
-        // A list taller than the room above the row scrolls instead of running under the clock.
-        style={[{ left: MENU_SIDE, right: MENU_SIDE, top: topInset + 8 }, cardStyle]}
+        pointerEvents={MENU_SCROLLS ? "box-none" : undefined}
+        className={MENU_SCROLLS ? "absolute justify-end" : "absolute"}
+        style={[
+          { left: MENU_SIDE, right: MENU_SIDE },
+          MENU_SCROLLS ? { top: topInset + 8 } : null,
+          cardStyle,
+        ]}
         accessibilityViewIsModal
         onAccessibilityEscape={onClose}
       >
-        <View className="shrink" style={[raised, MENU_SHAPE]}>
-          <ScrollView bounces={false} showsVerticalScrollIndicator={false} className="grow-0">
-            {rows.map((row) => (
-              <MenuRow key={row.id} row={row} onClose={onClose} />
-            ))}
-            {rows.length > 0 && closes.length > 0 ? (
-              <View style={{ height: 1, backgroundColor: surface.edge }} />
-            ) : null}
-            {closes.map((row) => (
-              <MenuRow key={row.id} row={row} onClose={onClose} />
-            ))}
-          </ScrollView>
-        </View>
+        {MENU_SCROLLS ? (
+          <View className="shrink" style={[raised, MENU_SHAPE]}>
+            <ScrollView bounces={false} showsVerticalScrollIndicator={false} className="grow-0">
+              {items}
+            </ScrollView>
+          </View>
+        ) : (
+          <View style={[raised, MENU_SHAPE]}>{items}</View>
+        )}
       </Animated.View>
     </>
   );

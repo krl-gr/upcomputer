@@ -147,7 +147,7 @@ export function PlannerView() {
 }
 
 /**
- * The Planner settings last on screen. A turn of the device moves the panel between a sheet and a
+ * The Planner settings last on screen, on Android. A turn of the device moves the panel between a sheet and a
  * column: that closes the settings with it, or drops them, and mounts a new Planner. The new one
  * opens them again when the window just changed its width.
  */
@@ -230,7 +230,7 @@ function PlannerBody(props: {
   const { environmentId } = props;
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- tells the Planner a turn of the device mounts in this one's place that the settings are open
   useEffect(() => {
-    if (!settingsOpen) return;
+    if (!settingsOpen || Platform.OS !== "android") return;
     const opened: NonNullable<typeof lastSettings> = {
       environmentId,
       windowWidth: Dimensions.get("window").width,
