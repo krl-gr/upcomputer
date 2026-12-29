@@ -2644,11 +2644,17 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   );
   // The pending Submit button follows the answer's own blockers, matching submitComposer.
   const primaryActionSendDisabledReason =
-    (activePendingProgress ? attachmentBlockReason : sendDisabledReason) ??
-    (speechInput.preparing ? gt`Preparing voice input` : null);
-  const primaryActionEnvironmentUnavailable =
-    environmentUnavailable !== null ||
-    (!activePendingProgress && (noProviderAvailable || projectSelectionRequired));
+    (activePendingProgress
+      ? attachmentBlockReason
+      : (sendDisabledReason ??
+        (projectSelectionRequired
+          ? gt`Choose a project above to start a thread`
+          : providerCatalogPending
+            ? gt`Checking your agents`
+            : noProviderAvailable
+              ? (firstRunAgentPlaceholder ?? gt`Set up an agent to send a message`)
+              : null))) ?? (speechInput.preparing ? gt`Preparing voice input` : null);
+  const primaryActionEnvironmentUnavailable = environmentUnavailable !== null;
   const composerSuggestionsVisible =
     composerMenuOpen && !hiddenThread && !speechInput.freezesEditor;
   const composerSuggestionListVisible = composerSuggestionsVisible && composerMenuItems.length > 0;
