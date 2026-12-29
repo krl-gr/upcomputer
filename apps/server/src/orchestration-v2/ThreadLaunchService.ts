@@ -1529,6 +1529,33 @@ const make = Effect.gen(function* () {
     );
   };
 
+  /** A person's cancel stops the run as Stop does; anything else that ends preparation fails it. */
+  const settleEndedPreparation = Effect.fn("ThreadLaunchService.settleEndedPreparation")(function* (
+    input: PreparationInput,
+    threadId: ThreadId,
+    runId: RunId | null,
+    cause: Cause.Cause<unknown>,
+  ) {
+    const interrupted = Cause.hasInterruptsOnly(cause);
+    const fail = failPreparedRun(
+      input,
+      threadId,
+      runId,
+      interrupted ? "Worktree setup cancelled." : Cause.squash(cause),
+    );
+    if (runId === null || !interrupted || !(yield* setupTracker.wasCancelled(threadId)))
+      return yield* fail;
+    yield* threads
+      .dispatch({
+        type: "run.interrupt",
+        commandId: CommandId.make(`${input.commandId}:cancel`),
+        threadId,
+        runId,
+        holdQueue: true,
+      })
+      .pipe(Effect.catchCause(() => fail));
+  });
+
   const reservePreparation = (commandId: CommandId) =>
     Ref.modify(scheduledLaunches, (scheduled) => {
       if (scheduled.has(commandId)) return [false, scheduled] as const;
@@ -1589,12 +1616,7 @@ const make = Effect.gen(function* () {
           runId === null && holdsWorkspace && !Cause.hasInterruptsOnly(cause)
             ? setupTracker.failWorkspace(threadId, failureDetail(Cause.squash(cause)))
             : Effect.void,
-          failPreparedRun(
-            input,
-            threadId,
-            runId,
-            Cause.hasInterruptsOnly(cause) ? "Worktree setup cancelled." : Cause.squash(cause),
-          ),
+          settleEndedPreparation(input, threadId, runId, cause),
         ),
       ),
       Effect.ignoreCause,
