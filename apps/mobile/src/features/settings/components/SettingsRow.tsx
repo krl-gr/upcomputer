@@ -1,6 +1,6 @@
 import { useNavigation, useRoute } from "@react-navigation/native";
 import { use, type ComponentProps } from "react";
-import { Platform } from "react-native";
+import { Platform, View } from "react-native";
 
 import { ListRow } from "../../../components/ui/ListRow";
 import { ListRowLayout } from "../../../components/ui/ListRowLayout";
@@ -8,7 +8,7 @@ import { RowPressable } from "../../../components/ui/RowPressable";
 import { cn } from "../../../lib/cn";
 import { useSelectedRowColor } from "../../home/sidebar/sidebarSurface";
 import type { SettingsLegalDocumentTarget, SettingsPageTarget } from "./settings-page-targets";
-import { SettingsSidebarContext } from "./SettingsSection";
+import { SelectedSettingsRowContext, SettingsSidebarContext } from "./SettingsSection";
 import { openSettings, pushSettingsPage } from "../settings-navigation";
 import { settingsNavTrack } from "../../observability/settingsNavTrack";
 
@@ -27,6 +27,7 @@ export function SettingsRow(props: {
   const navigation = useNavigation();
   const sidebar = use(SettingsSidebarContext);
   const selectedColor = useSelectedRowColor();
+  const selectedRowRef = use(SelectedSettingsRowContext);
   // The Settings list opens pages in place of the detail column; a page's own rows push below.
   const inList = ["Home", "Settings"].includes(useRoute().name);
   const valueBelow =
@@ -52,7 +53,7 @@ export function SettingsRow(props: {
   };
   if (sidebar) {
     const selected = props.target !== undefined && props.target === sidebar.selected;
-    return (
+    const row = (
       <RowPressable
         accessibilityRole="button"
         accessibilityLabel={[props.label, props.value].filter(Boolean).join(", ")}
@@ -65,6 +66,12 @@ export function SettingsRow(props: {
       >
         <ListRowLayout {...content} />
       </RowPressable>
+    );
+    if (!selectedRowRef) return row;
+    return (
+      <View ref={selected ? selectedRowRef : null} collapsable={false}>
+        {row}
+      </View>
     );
   }
   return <ListRow {...content} onPress={onPress} track={track} />;
