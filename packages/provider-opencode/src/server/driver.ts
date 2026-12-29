@@ -593,7 +593,8 @@ export const OpenCodeDriver: ProviderDriver<
         }).pipe(Effect.scoped),
       );
     // The composer's skills can start the server while the first check still refreshes the catalog,
-    // so both wait for one refresh.
+    // so both wait for one refresh. Only the first start waits: later ones find a catalog on disk,
+    // and offline each would wait out the refresh's whole deadline.
     const refreshCatalog = yield* Effect.cachedWithTTL(
       refreshOpenCodeModelCatalog(
         openCodeRuntime,
@@ -603,11 +604,12 @@ export const OpenCodeDriver: ProviderDriver<
       ),
       "1 minute",
     );
+    const firstCatalogRefresh = yield* Effect.cached(refreshCatalog);
     const serverOwner = yield* OpenCodeServerOwner.make({
       binaryPath: effectiveConfig.binaryPath,
       directory: host.paths.cwd,
       ...(effectiveConfig.serverPassword ? { serverPassword: effectiveConfig.serverPassword } : {}),
-      environment: refreshCatalog.pipe(Effect.as(processEnv)),
+      environment: firstCatalogRefresh.pipe(Effect.as(processEnv)),
     });
     const textGeneration = selectOpenCodeRuntimeTextGeneration(
       resolveRuntime,
