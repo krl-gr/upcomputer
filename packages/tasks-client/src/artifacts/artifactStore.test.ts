@@ -321,6 +321,14 @@ describe("artifact store", () => {
     const notFound = () =>
       Promise.reject(new TaskError({ message: "Not here", code: "artifact_not_found" }));
 
+    // A list that does not load says nothing about the artifact, so its own computer is still asked.
+    own.rpc.list.mockRejectedValueOnce(new Error("No list"));
+    const unlisted = open();
+    own.emit(sync);
+    await vi.waitFor(() => expect(unlisted.read().artifact?.environmentId).toBe(environmentId));
+    expect(elsewhere.rpc.get).not.toHaveBeenCalled();
+    unlisted.stop();
+
     const usual = open();
     own.emit(sync);
     await vi.waitFor(() => expect(usual.read().artifact?.environmentId).toBe(environmentId));

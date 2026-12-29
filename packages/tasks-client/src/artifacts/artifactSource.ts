@@ -94,8 +94,9 @@ export function createArtifactSource(
           wanted.set(artifactKey(key), () => store.singles.subscribe(key, follow));
         };
         wantList(own);
-        // The list may not hold it yet, or not at all past its limit.
-        if (store.readList(own).loaded) wantSingle(own);
+        // The list may not hold it yet, or not at all past its limit, or it did not load.
+        const { loaded, failed } = store.readList(own);
+        if (loaded || failed) wantSingle(own);
         if (at(own).missing) {
           const found = resolve();
           if (found.artifact) {

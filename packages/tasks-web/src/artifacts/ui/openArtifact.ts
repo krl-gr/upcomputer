@@ -3,8 +3,10 @@ import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { type AnyRouter, useNavigate, useRouter } from "@tanstack/react-router";
 import type { MouseEvent } from "react";
 
+import { useClosedViewStore } from "../../../../../apps/web/src/closedViewStore.ts";
 import { useComposerDraftStore } from "../../../../../apps/web/src/composerDraftStore.ts";
 import {
+  rightPanelHostRef,
   selectThreadRightPanelState,
   useRightPanelStore,
 } from "../../../../../apps/web/src/rightPanelStore.ts";
@@ -35,7 +37,14 @@ export function moveArtifactTab(chatRef: ScopedThreadRef, from: ArtifactRef, to:
   artifactTabTitles.remember(artifactKey(to), to.title);
   const store = useRightPanelStore.getState();
   store.openFeature(chatRef, surfaceOf(to));
-  store.closeSurface(chatRef, `feature:${surfaceOf(from)}`);
+  const id = `feature:${surfaceOf(from)}` as const;
+  store.closeSurface(chatRef, id);
+  // Nobody closed that tab. Reopened, it would only move here again, and hide the ones they closed.
+  useClosedViewStore.getState().forget({
+    kind: "panel-tab",
+    threadRef: rightPanelHostRef(chatRef),
+    surface: { id, kind: "feature", featureSurfaceId: surfaceOf(from) },
+  });
 }
 
 /** Opens a new artifact beside its chat, or behind the tab the person already has open there. */
