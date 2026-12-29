@@ -167,7 +167,9 @@ function editorPlugin(hooks: MarkdownEditorHooks) {
       decorations: (state) => {
         const { doc } = state;
         const first = doc.firstChild;
-        if (doc.childCount !== 1 || !first?.isTextblock || first.content.size > 0) return null;
+        if (doc.childCount !== 1 || !first?.isTextblock || first.content.size > 0) {
+          return hiddenMarkers(doc);
+        }
         return DecorationSet.create(doc, [
           Decoration.node(0, first.nodeSize, {
             class: "markdown-editor-placeholder",
@@ -177,6 +179,18 @@ function editorPlugin(hooks: MarkdownEditorHooks) {
       },
     },
   });
+}
+
+const ONBOARDING_MARKER = /^<!-- \/?onboarding\b.*-->$/;
+
+/** Up.computer finds its onboarding block by these comments, so they stay in the text, out of sight. */
+function hiddenMarkers(doc: ProseNode): DecorationSet {
+  const markers: Array<Decoration> = [];
+  doc.descendants((node, pos) => {
+    if (node.type.name !== "html" || !ONBOARDING_MARKER.test(node.attrs.value)) return;
+    markers.push(Decoration.node(pos, pos + node.nodeSize, { class: "hidden" }));
+  });
+  return DecorationSet.create(doc, markers);
 }
 
 /**
