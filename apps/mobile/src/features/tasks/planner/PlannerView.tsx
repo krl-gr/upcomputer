@@ -23,8 +23,16 @@ import {
 } from "@t3tools/tasks-contracts/v1";
 import { n, part as gtPart, plural, useGT, useLocale } from "gt-react-native";
 import type { MenuAction } from "@react-native-menu/menu";
-import { memo, use, useEffectEvent, useMemo, useState } from "react";
-import { Alert, Platform, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import { memo, use, useEffect, useEffectEvent, useMemo, useState } from "react";
+import {
+  Alert,
+  Dimensions,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { KeyboardController } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -138,6 +146,29 @@ export function PlannerView() {
   );
 }
 
+/**
+ * The Planner settings last on screen. A turn of the device moves the panel between a sheet and a
+ * column: that closes the settings with it, or drops them, and mounts a new Planner. The new one
+ * opens them again when the window just changed its width.
+ */
+let lastSettings: {
+  readonly environmentId: EnvironmentId;
+  readonly windowWidth: number;
+  /** Null while they are open. */
+  readonly leftAt: number | null;
+} | null = null;
+const REOPENS_WITHIN_MS = 1500;
+/** A sheet that opens while the panel's own comes or goes is closed with it. */
+const PANEL_SETTLES_MS = 1000;
+
+function reopensSettings(environmentId: EnvironmentId) {
+  return (
+    lastSettings?.environmentId === environmentId &&
+    lastSettings.windowWidth !== Dimensions.get("window").width &&
+    (lastSettings.leftAt === null || Date.now() - lastSettings.leftAt < REOPENS_WITHIN_MS)
+  );
+}
+
 interface PlannerEnvironmentOption {
   readonly id: string;
   readonly label: string;
@@ -185,6 +216,28 @@ function PlannerBody(props: {
     | { readonly kind: "dayTiming"; readonly date: DateKey }
     | null
   >(null);
+  const [reopens] = useState(() => reopensSettings(props.environmentId));
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- waits for the native panel to settle after a turn of the device
+  useEffect(() => {
+    if (!reopens) return;
+    const timer = setTimeout(
+      () => setSheet((current) => current ?? { kind: "settings" }),
+      PANEL_SETTLES_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [reopens]);
+  const settingsOpen = sheet?.kind === "settings";
+  const { environmentId } = props;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- tells the Planner a turn of the device mounts in this one's place that the settings are open
+  useEffect(() => {
+    if (!settingsOpen) return;
+    const opened = { environmentId, windowWidth: Dimensions.get("window").width, leftAt: null };
+    lastSettings = opened;
+    return () => {
+      // The Planner that took over may already have opened its own.
+      if (lastSettings === opened) lastSettings = { ...opened, leftAt: Date.now() };
+    };
+  }, [settingsOpen, environmentId]);
   const days = plannerDays(start, dayCount);
   const snapshot = usePlanner({
     store,
