@@ -63,6 +63,7 @@ import {
   observePullRequestChecks,
   observePullRequestMetadata,
   newestPullRequestSummary,
+  newestRememberedPullRequestSummary,
   newestDisplayedPullRequestSummary,
   rememberPullRequestListAnswer,
   restorePullRequestList,
@@ -123,6 +124,33 @@ describe("pull request summary cache", () => {
     });
     const cleared = observed(summary({ checksState: null, observedAt: 300 }), 300);
     expect(newestPullRequestObservation(list, cleared)?.summary.checksState).toBeNull();
+  });
+
+  it("keeps the merge queue through sparse reads until the host reports the way out", () => {
+    const queued = observed(summary({ inMergeQueue: true, observedAt: 100 }), 100);
+    const next = (overrides: Partial<PullRequestSummary>) =>
+      newestPullRequestObservation(
+        queued,
+        observed(summary({ observedAt: 200, ...overrides }), 200),
+      )?.summary.inMergeQueue;
+    expect(next({})).toBe(true);
+    expect(next({ inMergeQueue: false })).toBe(false);
+    expect(next({ state: "merged" })).toBe(false);
+  });
+
+  it("does not let an older cached detail take a synced link out of the merge queue", () => {
+    const saved = {
+      ...summary({ inMergeQueue: true }),
+      syncedAt: "2026-09-10T00:10:00Z",
+    };
+    const cachedAt = (time: string) =>
+      summary({ inMergeQueue: false, observedAt: Date.parse(time) });
+    expect(
+      newestRememberedPullRequestSummary(saved, cachedAt("2026-09-10T00:05:00Z"))?.inMergeQueue,
+    ).toBe(true);
+    expect(
+      newestRememberedPullRequestSummary(saved, cachedAt("2026-09-10T00:15:00Z"))?.inMergeQueue,
+    ).toBe(false);
   });
 
   it("treats merged as final and otherwise prefers the later host update", () => {

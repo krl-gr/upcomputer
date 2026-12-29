@@ -114,7 +114,7 @@ export function pullRequestGroups({
     groups.flatMap((group) =>
       group.entries.map((entry) => [
         pullRequestSurfaceId(entry),
-        { state: entry.state, isDraft: entry.isDraft },
+        { state: entry.state, isDraft: entry.isDraft, inMergeQueue: entry.inMergeQueue },
       ]),
     ),
   );

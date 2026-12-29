@@ -1,3 +1,4 @@
+import { pullRequestInMergeQueue } from "@t3tools/client-runtime/state/pull-requests";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { PullRequestListEntry, PullRequestSummary } from "@t3tools/contracts/pullRequest";
 import { textDirection } from "~/textDirection";
@@ -140,6 +141,7 @@ export function PullRequestDetailGhost({
         {
           state: seed.state,
           isDraft: seed.isDraft ?? false,
+          inMergeQueue: pullRequestInMergeQueue(seed),
         },
         resolve,
       )

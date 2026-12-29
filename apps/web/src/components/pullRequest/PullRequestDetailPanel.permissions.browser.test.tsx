@@ -461,3 +461,43 @@ it("surfaces activity load failure on Fix findings, refreshes expired cached act
     expect.objectContaining({ refresh: false }),
   );
 });
+
+it("shows queue details until the host reports that the pull request left the queue", async () => {
+  setup();
+  const entry = {
+    state: "awaiting-checks",
+    position: 1,
+    place: 2,
+    queueSize: 5,
+    estimatedSecondsToMerge: 3900,
+    enqueuedAt: "2026-09-01T00:00:00Z",
+    enqueuer: "octocat",
+    jump: true,
+    solo: true,
+    queueUrl: "https://github.com/owner/repo/queue/main",
+  } as const;
+  shown.detail = {
+    ...detail,
+    mergeability: "mergeable",
+    autoMergeEnabled: true,
+    inMergeQueue: true,
+    mergeQueue: entry,
+  };
+  await using screen = await render(panel());
+  await expect.element(screen.getByText("2 of 5")).toBeVisible();
+  await expect.element(screen.getByText("Running queue checks")).toBeVisible();
+  await expect.element(screen.getByText("Merges in about 1 h 5 min")).toBeVisible();
+  await expect.element(screen.getByText(/by octocat/)).toBeVisible();
+  await expect.element(screen.getByText("Jumped the queue, merges alone")).toBeVisible();
+  const link = screen.getByRole("button", { name: "View queue" });
+  await expect.element(link).toBeVisible();
+  shown.detail = { ...shown.detail, mergeQueue: { ...entry, place: 1 } };
+  await screen.rerender(panel());
+  await expect.element(screen.getByText("Next to merge")).toBeVisible();
+  shown.detail = { ...shown.detail, mergeQueue: { state: "queued", position: 0 } };
+  await screen.rerender(panel());
+  expect(screen.container.querySelector("[data-merge-queue-state]")?.textContent).toContain("#1");
+  shown.detail = { ...detail, inMergeQueue: false };
+  await screen.rerender(panel());
+  expect(screen.container.querySelector("[data-merge-queue-state]")).toBeNull();
+});

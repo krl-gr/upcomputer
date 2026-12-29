@@ -201,8 +201,26 @@ fragment PullRequestOverviewFields on PullRequest {
   }
   isInMergeQueue
   mergeQueueEntry {
-    state
     position
+    state
+    enqueuedAt
+    estimatedTimeToMerge
+    jump
+    solo
+    enqueuer {
+      login
+    }
+    mergeQueue {
+      url
+      entries(first: 100) {
+        totalCount
+        nodes {
+          pullRequest {
+            number
+          }
+        }
+      }
+    }
   }
   reviewRequests(first: $requestedReviewers) {
     nodes {
@@ -498,22 +516,35 @@ query PullRequestCheckContextsLegacy(
   }
 }
 
+fragment PullRequestPreviewFields on PullRequest {
+  number
+  title
+  url
+  state
+  isDraft
+  createdAt
+  author {
+    login
+    avatarUrl
+    ... on User {
+      name
+    }
+  }
+}
+
 query PullRequestPreview($owner: String!, $name: String!, $number: Int!) {
   repository(owner: $owner, name: $name) {
     pullRequest(number: $number) {
-      number
-      title
-      url
-      state
-      isDraft
-      createdAt
-      author {
-        login
-        avatarUrl
-        ... on User {
-          name
-        }
-      }
+      ...PullRequestPreviewFields
+    }
+  }
+}
+
+query PullRequestPreviewWithMergeQueue($owner: String!, $name: String!, $number: Int!) {
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $number) {
+      ...PullRequestPreviewFields
+      inMergeQueue: isInMergeQueue
     }
   }
 }

@@ -21,13 +21,16 @@ function presentThreadPrBadge(pullRequests: BadgeThread["pullRequests"]) {
   const linkedCount = badge.kind === "pull-request" && badge.others > 0 ? badge.others + 1 : null;
   const multiple = badge.kind === "stack" || linkedCount !== null;
   const state = multiple
-    ? badge.state === "draft"
+    ? badge.state === "draft" || badge.state === "queued"
       ? "open"
       : badge.state
     : (link.snapshot?.state ?? null);
+  const inMergeQueue = multiple
+    ? badge.state === "queued"
+    : state === "open" && link.snapshot?.inMergeQueue === true;
   const isDraft = multiple
     ? badge.state === "draft"
-    : link.snapshot?.isDraft === true && state === "open";
+    : link.snapshot?.isDraft === true && state === "open" && !inMergeQueue;
   return {
     host: link.host,
     repository: link.repository,
@@ -35,6 +38,7 @@ function presentThreadPrBadge(pullRequests: BadgeThread["pullRequests"]) {
     title: link.snapshot?.title ?? `#${link.number}`,
     state,
     isDraft,
+    inMergeQueue,
     /** A stack or several linked pull requests open the thread's list, like apps/mobile's. */
     opensList: multiple,
     label:
@@ -48,7 +52,7 @@ function presentThreadPrBadge(pullRequests: BadgeThread["pullRequests"]) {
         ? "square.3.layers.3d"
         : state === null
           ? "arrow.triangle.pull"
-          : pullRequestStatus({ state, isDraft }).icon,
+          : pullRequestStatus({ state, isDraft, inMergeQueue }).icon,
   };
 }
 

@@ -2678,8 +2678,15 @@ export const make = Effect.gen(function* () {
                 return GraphQLResolver.request(lookup, stackMembershipResolver).pipe(
                   Effect.map((result) => {
                     const pullRequest = result.repository?.pullRequest;
-                    const stack = pullRequest == null ? undefined : toStackMembership(pullRequest);
-                    return stack === undefined ? item : { ...item, stack };
+                    if (pullRequest == null) return item;
+                    const stack = toStackMembership(pullRequest);
+                    const inMergeQueue = pullRequest.isInMergeQueue;
+                    if (stack === undefined && inMergeQueue === undefined) return item;
+                    return {
+                      ...item,
+                      ...(stack === undefined ? {} : { stack }),
+                      ...(inMergeQueue === undefined ? {} : { inMergeQueue }),
+                    };
                   }),
                   Effect.catch((error) =>
                     Effect.logWarning("Pull request stack membership enrichment failed", {
@@ -2849,13 +2856,15 @@ export const make = Effect.gen(function* () {
       function (input) {
         const { owner, name } = parseRepositorySelector(input.repository);
         const operation = "getPullRequestPreview";
-        return client
-          .PullRequestPreview({ owner, name, number: input.number })
-          .pipe(
-            graphql({ ...input, operation }),
-            Effect.map(toPullRequestPreview),
-            Effect.flatMap(found({ ...input, operation })),
-          );
+        const variables = { owner, name, number: input.number };
+        const read = isCloud(input.host)
+          ? client.PullRequestPreviewWithMergeQueue(variables)
+          : client.PullRequestPreview(variables);
+        return read.pipe(
+          graphql({ ...input, operation }),
+          Effect.map(toPullRequestPreview),
+          Effect.flatMap(found({ ...input, operation })),
+        );
       },
     ),
     listWorkflowRunsRequiringApproval,

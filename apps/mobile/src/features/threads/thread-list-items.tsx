@@ -3114,17 +3114,22 @@ export function threadRowItemNode(
                 ? PullRequestGlyph.stack
                 : pr.state === null
                   ? PullRequestGlyph.pullRequest
-                  : pullRequestStatus({ state: pr.state, isDraft: pr.isDraft }, m).icon
+                  : pullRequestStatus(
+                      { state: pr.state, isDraft: pr.isDraft, inMergeQueue: pr.inMergeQueue },
+                      m,
+                    ).icon
             }
             size={12}
             tintColorClassName={
-              pr.state === null || pr.isDraft
-                ? tone.mutedIcon
-                : pr.state === "open"
-                  ? "accent-adaptive-emerald-600-400"
-                  : pr.state === "closed"
-                    ? "accent-adaptive-rose-600-400"
-                    : "accent-adaptive-violet-600-400"
+              pr.inMergeQueue
+                ? "accent-adaptive-orange-600-400"
+                : pr.state === null || pr.isDraft
+                  ? tone.mutedIcon
+                  : pr.state === "open"
+                    ? "accent-adaptive-emerald-600-400"
+                    : pr.state === "closed"
+                      ? "accent-adaptive-rose-600-400"
+                      : "accent-adaptive-violet-600-400"
             }
           />
           <Text

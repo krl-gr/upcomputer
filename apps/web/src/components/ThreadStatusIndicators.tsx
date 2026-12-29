@@ -268,6 +268,7 @@ function linkedPullRequestSnapshotStatus(
       headRef: snapshot.headBranch,
       baseRef: snapshot.baseBranch,
       ...(snapshot.updatedAt === null ? {} : { updatedAt: snapshot.updatedAt }),
+      ...(snapshot.inMergeQueue ? { inMergeQueue: true } : {}),
     },
     sourceControlProvider: { kind, name: kind, baseUrl: "" },
   };
@@ -312,6 +313,30 @@ function stackBadgeLabel(
                 other: "pull requests",
               },
             )}, open`,
+          },
+        )}`,
+      );
+    case "queued":
+      return resolve(
+        msg`${plural(
+          { count },
+          {
+            one: part`Stack of ${{ count }} ${select(
+              { term },
+              {
+                mr: "merge requests",
+                cr: "change requests",
+                other: "pull requests",
+              },
+            )}, in merge queue`,
+            other: part`Stack of ${{ count }} ${select(
+              { term },
+              {
+                mr: "merge requests",
+                cr: "change requests",
+                other: "pull requests",
+              },
+            )}, in merge queue`,
           },
         )}`,
       );
@@ -407,6 +432,16 @@ function moreLinkedBadgeLabel(
           },
         )}`,
       );
+    case "queued":
+      return resolve(
+        msg`${plural(
+          { others },
+          {
+            one: part`${{ tooltip }}, and ${{ others }} more linked; overall in merge queue`,
+            other: part`${{ tooltip }}, and ${{ others }} more linked; overall in merge queue`,
+          },
+        )}`,
+      );
     case "draft":
       return resolve(
         msg`${plural(
@@ -454,6 +489,15 @@ function prStatusLabels(
         ),
         tooltipLead: resolve(
           msg`${select({ term }, { mr: "MR", cr: "change request", other: "PR" })} #${{ number }} - Open`,
+        ),
+      };
+    case "queued":
+      return {
+        label: resolve(
+          msg`${select({ term }, { mr: "MR", cr: "change request", other: "PR" })} in merge queue`,
+        ),
+        tooltipLead: resolve(
+          msg`${select({ term }, { mr: "MR", cr: "change request", other: "PR" })} #${{ number }} - In merge queue`,
         ),
       };
     case "draft":
@@ -954,7 +998,10 @@ function LinkedPullRequestMiniListItem({
       presentation={
         pr === null
           ? null
-          : resolvePullRequestState({ state: pr.state, isDraft: pr.isDraft ?? false }, m)
+          : resolvePullRequestState(
+              { state: pr.state, isDraft: pr.isDraft ?? false, inMergeQueue: pr.inMergeQueue },
+              m,
+            )
       }
       onOpenPullRequest={onOpenPullRequest}
     />
@@ -1009,6 +1056,12 @@ function ThreadPullRequestMiniListItem({
   );
 }
 
+function displayedPrState(pr: NonNullable<ThreadPr>): PullRequestBadgeState {
+  if (pr.state !== "open") return pr.state;
+  if (pr.inMergeQueue) return "queued";
+  return pr.isDraft ? "draft" : "open";
+}
+
 export function prStatusIndicator(
   pr: ThreadPr,
   provider: VcsStatusResult["sourceControlProvider"] | null | undefined,
@@ -1016,13 +1069,11 @@ export function prStatusIndicator(
 ): PrStatusIndicator | null {
   if (!pr) return null;
   const term = changeRequestTermKind(sourceControlClients.get(provider?.kind).changeRequest);
-  const state = resolvePullRequestState({ state: pr.state, isDraft: pr.isDraft === true }, resolve);
-  const { label, tooltipLead } = prStatusLabels(
-    pr.state === "open" && pr.isDraft === true ? "draft" : pr.state,
-    term,
-    pr.number,
+  const state = resolvePullRequestState(
+    { state: pr.state, isDraft: pr.isDraft === true, inMergeQueue: pr.inMergeQueue },
     resolve,
   );
+  const { label, tooltipLead } = prStatusLabels(displayedPrState(pr), term, pr.number, resolve);
   return {
     label,
     colorClass: state.toneClassName,
@@ -1037,13 +1088,14 @@ export function prStatusIndicator(
 export function ChangeRequestStatusIcon({
   state,
   isDraft = false,
+  inMergeQueue,
   className,
-}: Pick<NonNullable<ThreadPr>, "state"> & {
+}: Pick<NonNullable<ThreadPr>, "state" | "inMergeQueue"> & {
   readonly isDraft?: boolean | undefined;
   readonly className?: string | undefined;
 }) {
   const m = useMessages();
-  const presentation = resolvePullRequestState({ state, isDraft }, m);
+  const presentation = resolvePullRequestState({ state, isDraft, inMergeQueue }, m);
   return <presentation.Icon className={className} />;
 }
 
@@ -1335,7 +1387,12 @@ export function ThreadRowLeadingStatus({ thread }: { thread: SidebarThreadSummar
             </>
           }
         >
-          <ChangeRequestStatusIcon state={pr.state} isDraft={pr.isDraft} className="size-3" />
+          <ChangeRequestStatusIcon
+            state={pr.state}
+            isDraft={pr.isDraft}
+            inMergeQueue={pr.inMergeQueue}
+            className="size-3"
+          />
         </SharedTooltipTrigger>
       ) : null}
       {pendingLink ? (
@@ -1423,6 +1480,8 @@ function settledPrHoverColorClass(state: ThreadPullRequestBadge["state"]): strin
       return "group-hover/sidebar-row:text-zinc-500 dark:group-hover/sidebar-row:text-zinc-400/80";
     case "open":
       return "group-hover/sidebar-row:text-emerald-600 dark:group-hover/sidebar-row:text-emerald-300/90";
+    case "queued":
+      return "group-hover/sidebar-row:text-orange-600 dark:group-hover/sidebar-row:text-orange-300/90";
     case "merged":
       return "group-hover/sidebar-row:text-violet-600 dark:group-hover/sidebar-row:text-violet-300/90";
     case "closed":
@@ -1512,9 +1571,7 @@ export function ThreadSearchPullRequestNumber({
       ? badge.state
       : pr === null || !matchesCurrent
         ? null
-        : pr.state === "open" && pr.isDraft
-          ? "draft"
-          : pr.state;
+        : displayedPrState(pr);
   return (
     <span
       role="img"

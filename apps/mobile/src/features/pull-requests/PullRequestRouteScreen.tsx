@@ -62,6 +62,7 @@ import {
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { RegistryContext, useAtomRefresh, useAtomValue } from "@effect/atom-react";
 import {
+  pullRequestInMergeQueue,
   pullRequestArtifactPage,
   type PullRequestArtifactPage,
   type PullRequestArtifactSelection,
@@ -243,7 +244,14 @@ function PullRequestIdentity(props: {
   const { pr } = props;
   const gt = useGT();
   const messages = useMessages();
-  const status = pullRequestStatus({ state: pr.state, isDraft: pr.isDraft === true }, messages);
+  const status = pullRequestStatus(
+    {
+      state: pr.state,
+      isDraft: pr.isDraft === true,
+      inMergeQueue: pullRequestInMergeQueue(pr),
+    },
+    messages,
+  );
   return (
     <View className="gap-3">
       <View className="flex-row flex-wrap items-center gap-2">

@@ -418,6 +418,7 @@ interface OpenPrInfo {
 interface PullRequestInfo extends OpenPrInfo, PullRequestHeadRemoteInfo {
   state: "open" | "closed" | "merged";
   isDraft?: boolean;
+  inMergeQueue?: boolean;
   closedAt?: string | null;
   mergedAt?: string | null;
   updatedAt: Option.Option<DateTime.Utc>;
@@ -429,14 +430,7 @@ const pullRequestUpdatedAtDescOrder: Order.Order<PullRequestInfo> = Order.mapInp
   (pullRequest) => pullRequest.updatedAt,
 );
 
-interface ResolvedPullRequest {
-  number: number;
-  title: string;
-  url: string;
-  baseBranch: string;
-  headBranch: string;
-  state: "open" | "closed" | "merged";
-}
+type ResolvedPullRequest = GitResolvePullRequestResult["pullRequest"];
 
 interface PullRequestHeadRemoteInfo {
   isCrossRepository?: boolean | undefined;
@@ -651,6 +645,7 @@ function toPullRequestInfo(summary: ChangeRequest): PullRequestInfo {
     ...(summary.headSha !== undefined ? { headSha: summary.headSha } : {}),
     state: summary.state ?? "open",
     ...(summary.isDraft !== undefined ? { isDraft: summary.isDraft } : {}),
+    ...(summary.inMergeQueue === undefined ? {} : { inMergeQueue: summary.inMergeQueue }),
     closedAt: summary.closedAt ?? null,
     mergedAt: summary.mergedAt ?? null,
     updatedAt: summary.updatedAt,
@@ -852,6 +847,7 @@ function toStatusPr(pr: PullRequestInfo): {
   headRef: string;
   state: "open" | "closed" | "merged";
   isDraft?: boolean;
+  inMergeQueue?: boolean;
   updatedAt: string | null;
 } {
   return {
@@ -862,6 +858,7 @@ function toStatusPr(pr: PullRequestInfo): {
     headRef: pr.headRefName,
     state: pr.state,
     ...(pr.isDraft === true ? { isDraft: true } : {}),
+    ...(pr.state === "open" && pr.inMergeQueue === true ? { inMergeQueue: true } : {}),
     updatedAt: Option.match(pr.updatedAt, {
       onNone: () => null,
       onSome: (updatedAt) => DateTime.formatIso(updatedAt),
@@ -875,21 +872,16 @@ function normalizePullRequestReference(reference: string): string {
   return hashNumber?.[1] ?? trimmed;
 }
 
-function toResolvedPullRequest(pr: {
-  number: number;
-  title: string;
-  url: string;
-  baseRefName: string;
-  headRefName: string;
-  state?: "open" | "closed" | "merged";
-}): ResolvedPullRequest {
+function toResolvedPullRequest(pr: ChangeRequest): ResolvedPullRequest {
   return {
     number: pr.number,
     title: pr.title,
     url: pr.url,
     baseBranch: pr.baseRefName,
     headBranch: pr.headRefName,
-    state: pr.state ?? "open",
+    state: pr.state,
+    ...(pr.isDraft === undefined ? {} : { isDraft: pr.isDraft }),
+    ...(pr.inMergeQueue === undefined ? {} : { inMergeQueue: pr.inMergeQueue }),
   };
 }
 
@@ -1786,7 +1778,11 @@ export const make = Effect.gen(function* () {
   const pullRequestStateChanges = yield* PubSub.sliding<ThreadPullRequestKey>(64);
   const lookupStates = new Map<
     string,
-    { readonly state: PullRequestInfo["state"]; readonly isDraft: boolean }
+    {
+      readonly state: PullRequestInfo["state"];
+      readonly isDraft: boolean;
+      readonly inMergeQueue: boolean;
+    }
   >();
   const noteLookupState = (pr: PullRequestInfo) =>
     Effect.suspend(() => {
@@ -1800,9 +1796,11 @@ export const make = Effect.gen(function* () {
         const oldest = lookupStates.keys().next().value;
         if (oldest !== undefined) lookupStates.delete(oldest);
       }
-      lookupStates.set(id, { state: pr.state, isDraft: pr.isDraft === true });
+      const inMergeQueue = pr.state === "open" && pr.inMergeQueue === true;
+      lookupStates.set(id, { state: pr.state, isDraft: pr.isDraft === true, inMergeQueue });
       return (previous?.state ?? "open") === pr.state &&
-        (previous?.isDraft === true) === (pr.isDraft === true)
+        (previous?.isDraft === true) === (pr.isDraft === true) &&
+        (previous?.inMergeQueue === true) === inMergeQueue
         ? Effect.void
         : PubSub.publish(pullRequestStateChanges, key);
     });

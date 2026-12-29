@@ -553,7 +553,7 @@ function preloadRowIcons(theme: Theme, tone: ThreadRowTone) {
     { name: "exclamationmark.triangle", size: 11, color: attention },
     { name: "tray.and.arrow.up", size: 12, color: tone.muted },
     { name: "pin", size: 11, color: tone.muted },
-    ...[theme.muted, theme.online, theme.closed, theme.merged].map((color) => ({
+    ...[theme.muted, theme.online, theme.closed, theme.merged, theme.queued].map((color) => ({
       name: "square.3.layers.3d",
       size: 12,
       color,
@@ -1983,6 +1983,7 @@ const SWIPE_BUTTONS = {
 
 function prColor(theme: Theme, pr: NonNullable<ReturnType<typeof threadPrBadge>>) {
   if (pr.state === null || pr.isDraft) return theme.muted;
+  if (pr.inMergeQueue) return theme.queued;
   return pr.state === "open" ? theme.online : pr.state === "closed" ? theme.closed : theme.merged;
 }
 

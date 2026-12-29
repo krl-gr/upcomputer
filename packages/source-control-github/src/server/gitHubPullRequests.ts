@@ -11,6 +11,7 @@ export interface NormalizedGitHubPullRequestRecord {
   readonly headSha?: string;
   readonly state: "open" | "closed" | "merged";
   readonly isDraft?: boolean;
+  readonly inMergeQueue?: boolean;
   readonly closedAt?: string | null;
   readonly mergedAt?: string | null;
   readonly updatedAt: Option.Option<DateTime.Utc>;
@@ -28,6 +29,7 @@ interface GitHubPullRequestInput {
   readonly headRefOid?: string | null | undefined;
   readonly state?: string | null | undefined;
   readonly isDraft?: boolean | undefined;
+  readonly isInMergeQueue?: boolean | undefined;
   readonly closedAt?: string | null | undefined;
   readonly mergedAt?: string | null | undefined;
   readonly updatedAt?: Option.Option<DateTime.Utc> | undefined;
@@ -89,6 +91,7 @@ export function normalizeGitHubPullRequestRecord(
     ...(headSha ? { headSha } : {}),
     state: normalizeGitHubPullRequestState(raw),
     ...(raw.isDraft === true ? { isDraft: true } : {}),
+    ...(raw.isInMergeQueue === undefined ? {} : { inMergeQueue: raw.isInMergeQueue }),
     closedAt: raw.closedAt ?? null,
     mergedAt: raw.mergedAt ?? null,
     updatedAt: raw.updatedAt ?? Option.none(),

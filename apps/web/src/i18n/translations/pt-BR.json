@@ -3262,7 +3262,6 @@
   "22ab13452c9af08b": ["Resolva ", ["term", "select", { "cr": "uma solicitação de alteração", "mr": "um merge request", "other": "um pull request" }], " do ", ["provider"], " e crie a thread de rascunho no repositório principal ou em um worktree dedicado."],
   "ecbacbb523d589e4": [["term", "select", { "cr": "solicitação de alteração", "mr": "merge request", "other": "pull request" }]],
   "287e7058664a2a5b": ["URL ", ["term", "select", { "cr": "da solicitação de alteração", "mr": "do MR", "other": "do PR" }], ", comando de checkout ou #42"],
-  "67bc582c6ade2a55": [["state", "select", { "closed": "fechado", "merged": "mesclado", "open": "aberto", "other": [["state"]] }]],
   "bc305367f8565619": ["Resolvendo ", ["term", "select", { "cr": "solicitação de alteração", "mr": "merge request", "other": "pull request" }], "..."],
   "599453e38fabc528": "Preparando local...",
   "409d4e3b30b7277b": "Local",
@@ -3479,6 +3478,16 @@
       }
     ]
   ],
+  "c564bbea4da82961": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Pilha de ", ["count"], " ", ["term", "select", { "cr": "solicitações de alteração", "mr": "merge requests", "other": "pull requests" }], ", na fila de merge"],
+        "other": ["Pilha de ", ["count"], " ", ["term", "select", { "cr": "solicitações de alteração", "mr": "merge requests", "other": "pull requests" }], ", na fila de merge"]
+      }
+    ]
+  ],
   "2278f65910506846": [
     [
       "count",
@@ -3510,11 +3519,14 @@
     ]
   ],
   "6b76175b7c5c7080": [["others", "plural", { "one": [["tooltip"], " e mais ", ["others"], " vinculado; no geral aberto"], "other": [["tooltip"], " e mais ", ["others"], " vinculados; no geral aberto"] }]],
+  "80e6cbd27ae47997": [["others", "plural", { "one": [["tooltip"], " e mais ", ["others"], " vinculado; no geral na fila de merge"], "other": [["tooltip"], " e mais ", ["others"], " vinculados; no geral na fila de merge"] }]],
   "0e697d50e6e5b9ae": [["others", "plural", { "one": [["tooltip"], " e mais ", ["others"], " vinculado; no geral rascunho"], "other": [["tooltip"], " e mais ", ["others"], " vinculados; no geral rascunho"] }]],
   "4cbc54dbe086dd0b": [["others", "plural", { "one": [["tooltip"], " e mais ", ["others"], " vinculado; no geral fechado"], "other": [["tooltip"], " e mais ", ["others"], " vinculados; no geral fechado"] }]],
   "72d4dd9bec240b93": [["others", "plural", { "one": [["tooltip"], " e mais ", ["others"], " vinculado; no geral mesclado"], "other": [["tooltip"], " e mais ", ["others"], " vinculados; no geral mesclado"] }]],
   "7c626c1b827282e6": [["term", "select", { "cr": "Solicitação de alteração aberta", "mr": "MR aberto", "other": "PR aberto" }]],
   "67f48ea219837606": [["term", "select", { "cr": "Solicitação de alteração", "mr": "MR", "other": "PR" }], " #", ["number"], " - ", ["term", "select", { "cr": "Aberta", "mr": "Aberto", "other": "Aberto" }]],
+  "2fc80eeedafa2ac4": [["term", "select", { "cr": "solicitação de alteração", "mr": "MR", "other": "PR" }], " na fila de merge"],
+  "66afc162c98c2bdf": [["term", "select", { "cr": "solicitação de alteração", "mr": "MR", "other": "PR" }], " #", ["number"], " - Na fila de merge"],
   "439345325a9ae520": [["term", "select", { "cr": "Solicitação de alteração em rascunho", "mr": "MR em rascunho", "other": "PR em rascunho" }]],
   "aa0228a72764ac78": [["term", "select", { "cr": "Solicitação de alteração", "mr": "MR", "other": "PR" }], " #", ["number"], " - ", ["term", "select", { "cr": "Rascunho", "mr": "Rascunho", "other": "Rascunho" }]],
   "3c0c3387a3fc0968": [["term", "select", { "cr": "Solicitação de alteração fechada", "mr": "MR fechado", "other": "PR fechado" }]],
@@ -7183,6 +7195,23 @@
   "2533fb04e87ded96": "Pesquisando...",
   "abfc2d0b78393de8": "Não foi possível pesquisar no host",
   "c697fb7652f28276": "Nenhuma issue ou solicitação de alteração correspondente",
+  "35500cd19dd9709f": "Aguardando a vez",
+  "953ddb20ffd8c83f": "Executando verificações da fila",
+  "8e6aa2d1077d22ba": "Pronto para mesclar",
+  "a0b6d7be55c622d1": "Não é possível mesclar",
+  "ca7677c8c9ccdfbd": "Bloqueado",
+  "e28362fa12004057": "Merge em menos de um minuto",
+  "dca83ea9cfcc8430": ["Merge em cerca de ", ["minutes"], " min"],
+  "bc9e00230744c268": ["Merge em cerca de ", ["hours"], " h"],
+  "1e8e174fe55bb6c3": ["Merge em cerca de ", ["hours"], " h ", ["minutes"], " min"],
+  "0d13959ec88b5ec3": "Passou à frente na fila, mesclado sozinho",
+  "f5d8cfc3bf3bfc5d": "Passou à frente na fila",
+  "ccbdd9f472930a90": "Mesclado sozinho",
+  "b9b806dd631ee811": "Próximo a ser mesclado",
+  "9bca168850c0a508": [["place"], " de ", ["queueSize"]],
+  "1fec74d5db04285f": ["Na fila ", { "i": 1, "v": "v" }, " por ", { "i": 2, "v": "v" }],
+  "7fa1f74f9dad743b": ["Na fila ", { "i": 1, "v": "v" }],
+  "efe958c4de7aa9ee": "Ver fila",
   "0637345f4c31d918": [["count", "plural", { "one": ["Mais ", ["formatted"], " resposta"], "other": ["Mais ", ["formatted"], " respostas"] }]],
   "1d152e8d87ec59ff": "Mais respostas",
   "8ad6e11f6c70f005": "Ver no host",
@@ -7459,6 +7488,7 @@
   "5fff69737b24d87d": "Rascunho",
   "bcdbd67c1aa33eca": "Fechado",
   "a47b852425d1385a": "Mesclado",
+  "5df7bfa72cffc476": "Na fila de merge",
   "1b604ba15b1939c0": "Abrir no host",
   "90affb45e8855742": ["Abrir no ", ["host"]],
   "3e8600bbd366d3b6": "Copiar link",

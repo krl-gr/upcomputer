@@ -411,7 +411,9 @@ export const PullRequestSummaryWithStacksRepositoryPullRequestPullRequest = Sche
   /** The stack this Pull Request belongs to, or null if it is not part of a stack */
   stack: Schema.NullOr(PullRequestStack),
   /** The stack entry for this Pull Request, or null if it is not part of a stack */
-  stackEntry: Schema.NullOr(PullRequestStackEntry)
+  stackEntry: Schema.NullOr(PullRequestStackEntry),
+  /** Indicates whether the pull request is in a merge queue */
+  isInMergeQueue: Schema.Boolean
 })
 export interface PullRequestSummaryWithStacksRepositoryPullRequestPullRequest extends Schema.Struct.Type<typeof PullRequestSummaryWithStacksRepositoryPullRequestPullRequest.fields> {}
 
@@ -431,7 +433,7 @@ export const PullRequestSummaryWithStacks = GraphQL.query("PullRequestSummaryWit
       { name: "number", body: "Int!" }
     ],
     selections: [
-      { name: "repository", body: ["(owner:$", "owner", " name:$", "name", "){pullRequest(number:$", "number", "){...PullRequestSummaryFields stack{number size baseRefName}stackEntry{position}}}"] }
+      { name: "repository", body: ["(owner:$", "owner", " name:$", "name", "){pullRequest(number:$", "number", "){...PullRequestSummaryFields stack{number size baseRefName}stackEntry{position}isInMergeQueue}}"] }
     ],
     fragments: [
       { name: "PullRequestSummaryFields", body: ["on PullRequest{...PullRequestSummaryFieldsBase latestReviews(first:20){nodes{state isMinimized author{__typename login}}}latestOpinionatedReviews(first:20){nodes{state isMinimized}}}"] },
@@ -550,6 +552,8 @@ export declare namespace PullRequestStats {
 
 /** A repository pull request. */
 export const PullRequestStackMembershipRepositoryPullRequestPullRequest = Schema.Struct({
+  /** Indicates whether the pull request is in a merge queue */
+  isInMergeQueue: Schema.Boolean,
   /** The stack this Pull Request belongs to, or null if it is not part of a stack */
   stack: Schema.NullOr(PullRequestStack),
   /** The stack entry for this Pull Request, or null if it is not part of a stack */
@@ -573,7 +577,7 @@ export const PullRequestStackMembership = GraphQL.query("PullRequestStackMembers
       { name: "number", body: "Int!" }
     ],
     selections: [
-      { name: "repository", body: ["(owner:$", "owner", " name:$", "name", "){pullRequest(number:$", "number", "){stack{number size baseRefName}stackEntry{position}}}"] }
+      { name: "repository", body: ["(owner:$", "owner", " name:$", "name", "){pullRequest(number:$", "number", "){isInMergeQueue stack{number size baseRefName}stackEntry{position}}}"] }
     ],
     fragments: []
   },

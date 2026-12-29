@@ -6,6 +6,7 @@ import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import {
   DEFAULT_PR_LIST_CONTROLS,
   filterPullRequestList,
+  pullRequestListRowsAreEqual,
   type PullRequestListControls,
 } from "./pullRequestList.ts";
 
@@ -65,4 +66,11 @@ describe("filterPullRequestList", () => {
     expect(numbers({ filters: { labels: [["bug", "DOCS"]] } })).toEqual([1, 3]);
     expect(numbers({}, "-label:BUG")).toEqual([2, 3]);
   });
+});
+
+it("redraws a row when only queue membership changes", () => {
+  const row = entry(7, "2026-01-01T00:00:00Z", "2026-01-01T00:00:00Z");
+  const queued = { ...row, inMergeQueue: true };
+  expect(pullRequestListRowsAreEqual(row, queued)).toBe(false);
+  expect(pullRequestListRowsAreEqual(queued, { ...row, inMergeQueue: false })).toBe(false);
 });

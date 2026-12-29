@@ -13,6 +13,7 @@ import {
   comparePullRequestSummaries,
   createLinkedPullRequestSummaryAtomFamily,
   newestPullRequestSummary,
+  pullRequestInMergeQueue,
   createPullRequestEnvironmentAtoms,
   createPullRequestStackAtomFamily,
   pullRequestPendingEditsFor,
@@ -111,6 +112,7 @@ export function pullRequestListEntryToSummary(entry: PullRequestListEntry): Pull
     author: entry.author,
     ...(entry.reviewDecision === undefined ? {} : { reviewDecision: entry.reviewDecision }),
     ...(entry.checksState === undefined ? {} : { checksState: entry.checksState }),
+    ...(entry.inMergeQueue === undefined ? {} : { inMergeQueue: entry.inMergeQueue }),
     mergeability: entry.mergeability,
   };
 }
@@ -187,6 +189,10 @@ export function newestPullRequestObservation(
     order = incoming.observedAt - current.observedAt;
   }
   if (!(order > 0)) return current;
+  // Older servers name only the queue entry, and a sparse read says nothing of the queue.
+  const inMergeQueue =
+    incoming.summary.inMergeQueue ??
+    (incoming.summary.mergeQueue ? true : current.summary.inMergeQueue);
   // A sparse summary must not erase known status, or carry old detail stats into a new list read.
   return {
     ...incoming,
@@ -202,6 +208,9 @@ export function newestPullRequestObservation(
         incoming.summary.checksState === undefined
           ? current.summary.checksState
           : incoming.summary.checksState,
+      ...(inMergeQueue === undefined
+        ? {}
+        : { inMergeQueue: incoming.summary.state === "open" && inMergeQueue }),
     },
   };
 }
@@ -566,7 +575,12 @@ export const pullRequestEnvironment = createPullRequestEnvironmentAtoms(connecti
       observePullRequestSummary(
         registry,
         checkoutObservationKey(registry, environmentId, input),
-        { ...detail, checksState: pullRequestChecksState(detail.checks) },
+        {
+          ...detail,
+          checksState: pullRequestChecksState(detail.checks),
+          // A detail read always reports the queue, so no entry means it left.
+          inMergeQueue: pullRequestInMergeQueue(detail),
+        },
         at,
       );
     }),
@@ -787,6 +801,27 @@ function restoreSharedPullRequestDetail(
   return detail;
 }
 
+/**
+ * A saved link carries the time it was synced, not a read time. Compared without it, an older
+ * cached detail would put back a queue state the link already moved past.
+ */
+export function newestRememberedPullRequestSummary(
+  saved: PullRequestSummary | null,
+  cached: PullRequestSummary | null,
+): PullRequestSummary | null {
+  if (saved === null) return cached;
+  if (cached === null) return saved;
+  const syncedAt =
+    "syncedAt" in saved && typeof saved.syncedAt === "string"
+      ? Date.parse(saved.syncedAt)
+      : Number.NaN;
+  const dated =
+    saved.observedAt === undefined && Number.isFinite(syncedAt)
+      ? { ...saved, observedAt: syncedAt }
+      : saved;
+  return comparePullRequestSummaries(dated, cached) >= 0 ? cached : saved;
+}
+
 const emptyPullRequestSummaryAtom = Atom.make(null);
 
 const sharedPullRequestSummaries = Atom.family((key: string) => {
@@ -804,18 +839,30 @@ const sharedPullRequestSummaries = Atom.family((key: string) => {
     const saved = get(
       savedPullRequestSummaryAtom(savedPullRequestKey(environmentId, observationReference)),
     );
-    const cached = restoreDetail
+    const restored = restoreDetail
       ? restoreSharedPullRequestDetail(environmentId, reference, observationReference, identity)
       : null;
-    const remembered = newestPullRequestSummary(saved, cached);
+    const cached =
+      restored === null ? null : { ...restored, inMergeQueue: pullRequestInMergeQueue(restored) };
+    const remembered = newestRememberedPullRequestSummary(saved, cached);
     const summary = newestPullRequestSummary(remembered, observed);
-    const withDraft =
-      summary !== null && summary.isDraft === undefined && remembered?.isDraft !== undefined
-        ? { ...summary, isDraft: remembered.isDraft }
-        : summary;
+    const isDraft = summary?.isDraft ?? remembered?.isDraft;
+    const inMergeQueue =
+      summary?.inMergeQueue ?? (summary?.mergeQueue ? true : remembered?.inMergeQueue);
+    // Older servers and sparse reads leave these out; what is remembered fills them in.
+    const withKnownFlags =
+      summary === null ||
+      (summary.isDraft === isDraft &&
+        (summary.state !== "open" || summary.inMergeQueue === inMergeQueue))
+        ? summary
+        : {
+            ...summary,
+            ...(isDraft === undefined ? {} : { isDraft }),
+            ...(inMergeQueue === undefined ? {} : { inMergeQueue }),
+          };
     return applyPullRequestSummaryEdits(
       reference,
-      withDraft,
+      withKnownFlags,
       get(pullRequestPendingEditsFor(environmentId, reference)),
     );
   }).pipe(Atom.withEquality((previous, next) => JSON.stringify(previous) === JSON.stringify(next)));

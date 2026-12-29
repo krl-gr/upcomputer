@@ -1,3 +1,4 @@
+import { pullRequestInMergeQueue } from "@t3tools/client-runtime/state/pull-requests";
 import { pullRequestAuthorPriority } from "@t3tools/client-runtime/thread-pull-requests";
 import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
@@ -61,6 +62,7 @@ function watchDetails(link: ThreadPullRequestLink, summary: PullRequestSummary |
     deletions: pr?.deletions ?? link.snapshot?.deletions,
     state: pr?.state ?? "open",
     isDraft: pr?.isDraft ?? link.snapshot?.isDraft ?? false,
+    inMergeQueue: pr != null && pullRequestInMergeQueue(pr),
     mergeability: pr?.mergeability ?? link.snapshot?.mergeability,
     checksState,
     reviewDecision,

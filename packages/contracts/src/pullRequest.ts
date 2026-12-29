@@ -370,6 +370,7 @@ export const PullRequestVisibility = Schema.Literals(["public", "private"]);
 export type PullRequestVisibility = typeof PullRequestVisibility.Type;
 
 export const PullRequestListEntry = Schema.Struct({
+  inMergeQueue: Schema.optional(Schema.Boolean),
   stack: Schema.optional(PullRequestStackMembership),
   /**
    * The login this row was read as, which is what "authored" compares its author with. Absent
@@ -551,6 +552,7 @@ export const PullRequestLinkedThreadsResult = Schema.Struct({
 export type PullRequestLinkedThreadsResult = typeof PullRequestLinkedThreadsResult.Type;
 
 export const PullRequestPreview = Schema.Struct({
+  inMergeQueue: Schema.optional(Schema.Boolean),
   projectId: ProjectId,
   repository: TrimmedNonEmptyString,
   number: PositiveInt,
@@ -565,13 +567,34 @@ export const PullRequestPreview = Schema.Struct({
 });
 export type PullRequestPreview = typeof PullRequestPreview.Type;
 
+export const PullRequestMergeQueueState = Schema.Literals([
+  "queued",
+  "awaiting-checks",
+  "mergeable",
+  "unmergeable",
+  "locked",
+]);
+export type PullRequestMergeQueueState = typeof PullRequestMergeQueueState.Type;
+
+/** Where a pull request waits in the host's merge queue. */
 export const PullRequestMergeQueueEntry = Schema.Struct({
-  state: Schema.Literals(["queued", "awaiting-checks", "mergeable", "unmergeable", "locked"]),
+  /** 1 is next to merge. */
+  place: Schema.optional(PositiveInt),
+  /** Entries in the queue, this one included. */
+  queueSize: Schema.optional(PositiveInt),
+  state: PullRequestMergeQueueState,
   position: NonNegativeInt,
+  enqueuedAt: Schema.optional(IsoDateTime),
+  enqueuer: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
+  estimatedSecondsToMerge: Schema.optional(Schema.NullOr(NonNegativeInt)),
+  jump: Schema.optional(Schema.Boolean),
+  solo: Schema.optional(Schema.Boolean),
+  queueUrl: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
 });
 export type PullRequestMergeQueueEntry = typeof PullRequestMergeQueueEntry.Type;
 
 export const PullRequestSummary = Schema.Struct({
+  inMergeQueue: Schema.optional(Schema.Boolean),
   provider: SourceControlProviderKind,
   projectId: ProjectId,
   repository: TrimmedNonEmptyString,
@@ -690,6 +713,7 @@ export const PullRequestInvalidateInput = Schema.Struct({
 export type PullRequestInvalidateInput = typeof PullRequestInvalidateInput.Type;
 
 export const PullRequestReportStateInput = Schema.Struct({
+  inMergeQueue: Schema.optional(Schema.Boolean),
   reference: PullRequestRef,
   state: PullRequestState,
   isDraft: Schema.optional(Schema.Boolean),
@@ -705,6 +729,7 @@ export const PullRequestMergeQueueRemoval = Schema.Struct({
 export type PullRequestMergeQueueRemoval = typeof PullRequestMergeQueueRemoval.Type;
 
 export const PullRequestDetail = Schema.Struct({
+  inMergeQueue: Schema.optional(Schema.Boolean),
   provider: SourceControlProviderKind,
   capabilities: PullRequestCapabilities,
   viewerPermissions: PullRequestViewerPermissions,

@@ -4,6 +4,7 @@ import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import { describe, expect, it } from "@effect/vitest";
 
 import {
+  prStatusIndicator,
   resolveDisplayedThreadPr,
   resolveDisplayedThreadPrProvider,
 } from "./ThreadStatusIndicators";
@@ -41,6 +42,20 @@ function mergedFeaturePr(): NonNullable<VcsStatusResult["pr"]> {
     state: "merged",
   };
 }
+
+describe("prStatusIndicator", () => {
+  it.each([
+    [{ state: "open", isDraft: true }, "Draft", "zinc"],
+    [{ state: "open" }, "Open", "emerald"],
+    [{ state: "open", isDraft: true, inMergeQueue: true }, "In merge queue", "orange"],
+    [{ state: "merged", inMergeQueue: true }, "Merged", "violet"],
+    [{ state: "closed", inMergeQueue: true }, "Closed", "red"],
+  ] as const)("shows %o as %s", (overrides, label, color) => {
+    const indicator = prStatusIndicator({ ...mergedFeaturePr(), ...overrides }, null);
+    expect(indicator?.tooltipLead).toBe(`PR #42 - ${label}`);
+    expect(indicator?.colorClass).toContain(color);
+  });
+});
 
 describe("resolveDisplayedThreadPr", () => {
   const featureBranch = "feature/current";

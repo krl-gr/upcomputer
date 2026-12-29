@@ -1,7 +1,10 @@
 import { ProjectId } from "@t3tools/contracts/baseSchemas";
+import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import { expect, it } from "@effect/vitest";
 
 import {
+  applyPullRequestSummaryEdits,
+  pullRequestDetailToVcsStatus,
   advanceScopedPullRequestRefreshState,
   appendPullRequestRefreshLog,
   EMPTY_PULL_REQUEST_REFRESH_LOG,
@@ -596,4 +599,34 @@ it("matches Azure DevOps URL, legacy, shorthand, and selector panels against can
   expect(pullRequestRefreshMatchesListStats(coldAzureMutation, { refs: [otherOrgLegacyRef] })).toBe(
     false,
   );
+});
+
+it("shows a queued summary before detail loads and clears queue data on dequeue", () => {
+  const reference = { projectId: ProjectId.make("project"), repository: "acme/web", number: 7 };
+  const summary = {
+    ...reference,
+    provider: SourceControlProviderKind.make("github"),
+    state: "open" as const,
+    title: "Update",
+    url: "https://github.com/acme/web/pull/7",
+    headBranch: "feature",
+    baseBranch: "main",
+    updatedAt: "2026-08-24T12:34:56.000Z",
+    inMergeQueue: true,
+  };
+  expect(pullRequestDetailToVcsStatus(summary).inMergeQueue).toBe(true);
+  const next = applyPullRequestSummaryEdits(
+    reference,
+    {
+      ...summary,
+      autoMergeEnabled: true,
+      mergeQueue: { state: "queued", position: 0, place: 1 },
+    },
+    [{ reference, autoMergeEnabled: false }],
+  );
+  expect(next?.inMergeQueue).toBe(false);
+  expect(next?.mergeQueue).toBeUndefined();
+  expect(
+    pullRequestDetailToVcsStatus({ ...summary, state: "merged" }).inMergeQueue,
+  ).toBeUndefined();
 });

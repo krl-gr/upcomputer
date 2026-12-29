@@ -3338,7 +3338,6 @@
   "22ab13452c9af08b": ["Résolvez une ", ["term", "select", { "cr": "demande de modification", "mr": "merge request", "other": "pull request" }], " ", ["provider"], ", puis créez le fil brouillon dans le dépôt principal ou dans un worktree dédié."],
   "ecbacbb523d589e4": [["term", "select", { "cr": "demande de modification", "mr": "merge request", "other": "pull request" }]],
   "287e7058664a2a5b": ["URL de la ", ["term", "select", { "cr": "demande de modification", "mr": "MR", "other": "PR" }], ", commande d’extraction ou #42"],
-  "67bc582c6ade2a55": [["state", "select", { "closed": "fermée", "merged": "fusionnée", "open": "ouverte", "other": [["state"]] }]],
   "bc305367f8565619": ["Résolution de la ", ["term", "select", { "cr": "demande de modification", "mr": "merge request", "other": "pull request" }], "..."],
   "599453e38fabc528": "Préparation en local...",
   "409d4e3b30b7277b": "Local",
@@ -3555,6 +3554,16 @@
       }
     ]
   ],
+  "c564bbea4da82961": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Pile de ", ["count"], " ", ["term", "select", { "cr": "demandes de modification", "mr": "merge requests", "other": "pull requests" }], ", en file de fusion"],
+        "other": ["Pile de ", ["count"], " ", ["term", "select", { "cr": "demandes de modification", "mr": "merge requests", "other": "pull requests" }], ", en file de fusion"]
+      }
+    ]
+  ],
   "2278f65910506846": [
     [
       "count",
@@ -3586,11 +3595,14 @@
     ]
   ],
   "6b76175b7c5c7080": [["others", "plural", { "one": [["tooltip"], ", et ", ["others"], " autre associée ; globalement ouvert"], "other": [["tooltip"], ", et ", ["others"], " autres associées ; globalement ouvert"] }]],
+  "80e6cbd27ae47997": [["others", "plural", { "one": [["tooltip"], ", et ", ["others"], " autre associée ; globalement en file de fusion"], "other": [["tooltip"], ", et ", ["others"], " autres associées ; globalement en file de fusion"] }]],
   "0e697d50e6e5b9ae": [["others", "plural", { "one": [["tooltip"], ", et ", ["others"], " autre associée ; globalement brouillon"], "other": [["tooltip"], ", et ", ["others"], " autres associées ; globalement brouillon"] }]],
   "4cbc54dbe086dd0b": [["others", "plural", { "one": [["tooltip"], ", et ", ["others"], " autre associée ; globalement fermé"], "other": [["tooltip"], ", et ", ["others"], " autres associées ; globalement fermé"] }]],
   "72d4dd9bec240b93": [["others", "plural", { "one": [["tooltip"], ", et ", ["others"], " autre associée ; globalement fusionné"], "other": [["tooltip"], ", et ", ["others"], " autres associées ; globalement fusionné"] }]],
   "7c626c1b827282e6": [["term", "select", { "cr": "demande de modification", "mr": "MR", "other": "PR" }], " ouverte"],
   "67f48ea219837606": [["term", "select", { "cr": "demande de modification", "mr": "MR", "other": "PR" }], " #", ["number"], " - Ouverte"],
+  "2fc80eeedafa2ac4": [["term", "select", { "cr": "demande de modification", "mr": "MR", "other": "PR" }], " en file de fusion"],
+  "66afc162c98c2bdf": [["term", "select", { "cr": "demande de modification", "mr": "MR", "other": "PR" }], " #", ["number"], " - En file de fusion"],
   "439345325a9ae520": [["term", "select", { "cr": "demande de modification", "mr": "MR", "other": "PR" }], " brouillon"],
   "aa0228a72764ac78": [["term", "select", { "cr": "demande de modification", "mr": "MR", "other": "PR" }], " #", ["number"], " - Brouillon"],
   "3c0c3387a3fc0968": [["term", "select", { "cr": "demande de modification", "mr": "MR", "other": "PR" }], " fermée"],
@@ -7278,6 +7290,23 @@
   "2533fb04e87ded96": "Recherche...",
   "abfc2d0b78393de8": "Impossible de rechercher sur l’hôte",
   "c697fb7652f28276": "Aucun ticket ni aucune demande de modification correspondant",
+  "35500cd19dd9709f": "Attend son tour",
+  "953ddb20ffd8c83f": "Vérifications de la file en cours",
+  "8e6aa2d1077d22ba": "Prête à fusionner",
+  "a0b6d7be55c622d1": "Fusion impossible",
+  "ca7677c8c9ccdfbd": "Verrouillée",
+  "e28362fa12004057": "Fusion dans moins d’une minute",
+  "dca83ea9cfcc8430": ["Fusion dans environ ", ["minutes"], " min"],
+  "bc9e00230744c268": ["Fusion dans environ ", ["hours"], " h"],
+  "1e8e174fe55bb6c3": ["Fusion dans environ ", ["hours"], " h ", ["minutes"], " min"],
+  "0d13959ec88b5ec3": "Passée en tête de file, fusionnée seule",
+  "f5d8cfc3bf3bfc5d": "Passée en tête de file",
+  "ccbdd9f472930a90": "Fusionnée seule",
+  "b9b806dd631ee811": "Prochaine à fusionner",
+  "9bca168850c0a508": [["place"], " sur ", ["queueSize"]],
+  "1fec74d5db04285f": ["Mise en file ", { "i": 1, "v": "v" }, " par ", { "i": 2, "v": "v" }],
+  "7fa1f74f9dad743b": ["Mise en file ", { "i": 1, "v": "v" }],
+  "efe958c4de7aa9ee": "Voir la file",
   "0637345f4c31d918": [["count", "plural", { "one": [["formatted"], " autre réponse"], "other": [["formatted"], " autres réponses"] }]],
   "1d152e8d87ec59ff": "Plus de réponses",
   "8ad6e11f6c70f005": "Voir sur l’hôte",
@@ -7564,6 +7593,7 @@
   "5fff69737b24d87d": "Brouillon",
   "bcdbd67c1aa33eca": "Fermée",
   "a47b852425d1385a": "Fusionnée",
+  "5df7bfa72cffc476": "En file de fusion",
   "1b604ba15b1939c0": "Ouvrir sur l’hôte",
   "90affb45e8855742": ["Ouvrir sur ", ["host"]],
   "3e8600bbd366d3b6": "Copier le lien",

@@ -29,6 +29,7 @@ import { Pressable } from "../../ui/Pressable.tsx";
 import { SegmentedControl } from "../../ui/SegmentedControl.tsx";
 import { colorWithAlpha, useTheme } from "../../ui/theme.ts";
 import { confirmAction, copyText, showAlert } from "../../ui/uikit.ts";
+import { pullRequestInMergeQueue } from "@t3tools/client-runtime/state/pull-requests";
 import { singlePullRequestMergeAllowed } from "@t3tools/client-runtime/pull-request-stack";
 import { labelColor, TextButton } from "../forge/ForgeUI.tsx";
 import { formatRelativeTimeSentence, updatedAgo } from "@t3tools/client-runtime/relative-time";
@@ -111,7 +112,10 @@ function StatusMenu(props: { readonly pr: PullRequestDetail }) {
   const theme = useTheme();
   const m = useMessages();
   const { action } = useOverview();
-  const status = pullRequestStatus(props.pr);
+  const status = pullRequestStatus({
+    ...props.pr,
+    inMergeQueue: pullRequestInMergeQueue(props.pr),
+  });
   const statusLabel = m(status.label);
   const term = changeRequestTermKind(action.term);
   const actions = STATUS_ACTIONS.filter(action.available);
@@ -178,6 +182,7 @@ function StatusBadge(props: { readonly pr: PullRequestHeaderIdentity }) {
   const status = pullRequestStatus({
     state: props.pr.state,
     isDraft: props.pr.isDraft === true,
+    inMergeQueue: pullRequestInMergeQueue(props.pr),
   });
   const color = toneColor(theme, status.tone);
   return (
@@ -630,9 +635,9 @@ function MergeControls(props: { readonly pr: PullRequestDetail }) {
             : pr.mergeQueue
               ? {
                   label: m(
-                    msg`Queued (#${{ position: pr.mergeQueue.position }}, ${select({ state: pr.mergeQueue.state }, { queued: "waiting", mergeable: "ready to merge", unmergeable: "cannot merge", locked: "locked", other: "awaiting checks" })})`,
+                    msg`Queued (#${{ position: pr.mergeQueue.place ?? Math.max(1, pr.mergeQueue.position) }}, ${select({ state: pr.mergeQueue.state }, { queued: "waiting", mergeable: "ready to merge", unmergeable: "cannot merge", locked: "locked", other: "awaiting checks" })})`,
                   ),
-                  icon: "clock",
+                  icon: "list.number",
                 }
               : pr.mergeability === "conflicting"
                 ? { label: m(msg("Resolve conflicts to merge")), icon: "exclamationmark.triangle" }

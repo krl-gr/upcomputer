@@ -4810,36 +4810,36 @@
   "0bb45e49433354bd": "该消息已开始处理，因此编辑已被丢弃。",
   "463fcb12d9b63828": "无法应用所选模型",
   "7e29ccd5cb6fa639": ["此模型选择未保存。", ["detail"]],
-  "9d0c24b338fe5036": [
+  "5f63c6aab8857cef": [
     [
       "term",
       "select",
       {
-        "cr": ["#", ["number"], " change request，", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定" }]],
-        "mr": ["#", ["number"], " MR，", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定" }]],
-        "other": ["#", ["number"], " PR，", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定" }]]
+        "cr": ["#", ["number"], " change request，", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定", "queued": "在合并队列中" }]],
+        "mr": ["#", ["number"], " MR，", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定", "queued": "在合并队列中" }]],
+        "other": ["#", ["number"], " PR，", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定", "queued": "在合并队列中" }]]
       }
     ]
   ],
-  "8ecfa2d0860e1232": [
+  "5fa514a25df3707c": [
     [
       "term",
       "select",
       {
-        "cr": [["count", "plural", { "other": ["堆叠中有 ", ["count"], " 个 change request，", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定" }]] }]],
-        "mr": [["count", "plural", { "other": ["堆叠中有 ", ["count"], " 个 MR，", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定" }]] }]],
-        "other": [["count", "plural", { "other": ["堆叠中有 ", ["count"], " 个 PR，", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定" }]] }]]
+        "cr": [["count", "plural", { "other": ["堆叠中有 ", ["count"], " 个 change request，", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定", "queued": "在合并队列中" }]] }]],
+        "mr": [["count", "plural", { "other": ["堆叠中有 ", ["count"], " 个 MR，", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定", "queued": "在合并队列中" }]] }]],
+        "other": [["count", "plural", { "other": ["堆叠中有 ", ["count"], " 个 PR，", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定", "queued": "在合并队列中" }]] }]]
       }
     ]
   ],
-  "dfcd30bae1af67d3": [
+  "8fa0652a65d24bbc": [
     [
       "term",
       "select",
       {
-        "cr": [["count", "plural", { "other": [["count"], " 个已关联的 change request，整体", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定" }]] }]],
-        "mr": [["count", "plural", { "other": [["count"], " 个已关联的 MR，整体", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定" }]] }]],
-        "other": [["count", "plural", { "other": [["count"], " 个已关联的 PR，整体", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定" }]] }]]
+        "cr": [["count", "plural", { "other": [["count"], " 个已关联的 change request，整体", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定", "queued": "在合并队列中" }]] }]],
+        "mr": [["count", "plural", { "other": [["count"], " 个已关联的 MR，整体", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定", "queued": "在合并队列中" }]] }]],
+        "other": [["count", "plural", { "other": [["count"], " 个已关联的 PR，整体", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定", "queued": "在合并队列中" }]] }]]
       }
     ]
   ],
@@ -5313,6 +5313,7 @@
   "ebb18a7a7d62c401": "已批准",
   "1fa0046331b64509": "待审查",
   "e21086c6eecee99f": [["additions"], " 处新增，", ["deletions"], " 处删除"],
+  "5df7bfa72cffc476": "在合并队列中",
   "653692a820450798": ["已通过 ", ["passed"], "/", ["total"]],
   "31d72dc8c4834ab1": [["count", "plural", { "other": [["count"], " 个已完成"] }]],
   "f3174755b76d201b": ["已搞定：", ["title"]],

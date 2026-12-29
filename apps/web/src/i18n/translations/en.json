@@ -2855,7 +2855,6 @@
   "22ab13452c9af08b": ["Resolve a ", ["provider"], " ", ["term", "select", { "cr": "change request", "mr": "merge request", "other": "pull request" }], ", then create the draft thread in the main repo or in a dedicated worktree."],
   "ecbacbb523d589e4": [["term", "select", { "cr": "change request", "mr": "merge request", "other": "pull request" }]],
   "287e7058664a2a5b": [["term", "select", { "cr": "change request", "mr": "MR", "other": "PR" }], " URL, checkout command, or #42"],
-  "67bc582c6ade2a55": [["state", "select", { "closed": "closed", "merged": "merged", "open": "open", "other": [["state"]] }]],
   "bc305367f8565619": ["Resolving ", ["term", "select", { "cr": "change request", "mr": "merge request", "other": "pull request" }], "..."],
   "599453e38fabc528": "Preparing local...",
   "409d4e3b30b7277b": "Local",
@@ -3069,6 +3068,16 @@
       { "one": ["Stack of ", ["count"], " ", ["term", "select", { "cr": "change requests", "mr": "merge requests", "other": "pull requests" }], ", open"], "other": ["Stack of ", ["count"], " ", ["term", "select", { "cr": "change requests", "mr": "merge requests", "other": "pull requests" }], ", open"] }
     ]
   ],
+  "c564bbea4da82961": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Stack of ", ["count"], " ", ["term", "select", { "cr": "change requests", "mr": "merge requests", "other": "pull requests" }], ", in merge queue"],
+        "other": ["Stack of ", ["count"], " ", ["term", "select", { "cr": "change requests", "mr": "merge requests", "other": "pull requests" }], ", in merge queue"]
+      }
+    ]
+  ],
   "2278f65910506846": [
     [
       "count",
@@ -3091,11 +3100,14 @@
     ]
   ],
   "6b76175b7c5c7080": [["others", "plural", { "one": [["tooltip"], ", and ", ["others"], " more linked; overall open"], "other": [["tooltip"], ", and ", ["others"], " more linked; overall open"] }]],
+  "80e6cbd27ae47997": [["others", "plural", { "one": [["tooltip"], ", and ", ["others"], " more linked; overall in merge queue"], "other": [["tooltip"], ", and ", ["others"], " more linked; overall in merge queue"] }]],
   "0e697d50e6e5b9ae": [["others", "plural", { "one": [["tooltip"], ", and ", ["others"], " more linked; overall draft"], "other": [["tooltip"], ", and ", ["others"], " more linked; overall draft"] }]],
   "4cbc54dbe086dd0b": [["others", "plural", { "one": [["tooltip"], ", and ", ["others"], " more linked; overall closed"], "other": [["tooltip"], ", and ", ["others"], " more linked; overall closed"] }]],
   "72d4dd9bec240b93": [["others", "plural", { "one": [["tooltip"], ", and ", ["others"], " more linked; overall merged"], "other": [["tooltip"], ", and ", ["others"], " more linked; overall merged"] }]],
   "7c626c1b827282e6": [["term", "select", { "cr": "change request", "mr": "MR", "other": "PR" }], " open"],
   "67f48ea219837606": [["term", "select", { "cr": "change request", "mr": "MR", "other": "PR" }], " #", ["number"], " - Open"],
+  "2fc80eeedafa2ac4": [["term", "select", { "cr": "change request", "mr": "MR", "other": "PR" }], " in merge queue"],
+  "66afc162c98c2bdf": [["term", "select", { "cr": "change request", "mr": "MR", "other": "PR" }], " #", ["number"], " - In merge queue"],
   "439345325a9ae520": [["term", "select", { "cr": "change request", "mr": "MR", "other": "PR" }], " draft"],
   "aa0228a72764ac78": [["term", "select", { "cr": "change request", "mr": "MR", "other": "PR" }], " #", ["number"], " - Draft"],
   "3c0c3387a3fc0968": [["term", "select", { "cr": "change request", "mr": "MR", "other": "PR" }], " closed"],
@@ -6751,6 +6763,23 @@
   "2533fb04e87ded96": "Searching...",
   "abfc2d0b78393de8": "Couldn't search the host",
   "c697fb7652f28276": "No matching issues or change requests",
+  "35500cd19dd9709f": "Waiting for its turn",
+  "953ddb20ffd8c83f": "Running queue checks",
+  "8e6aa2d1077d22ba": "Ready to merge",
+  "a0b6d7be55c622d1": "Cannot merge",
+  "ca7677c8c9ccdfbd": "Locked",
+  "e28362fa12004057": "Merges in under a minute",
+  "dca83ea9cfcc8430": ["Merges in about ", ["minutes"], " min"],
+  "bc9e00230744c268": ["Merges in about ", ["hours"], " h"],
+  "1e8e174fe55bb6c3": ["Merges in about ", ["hours"], " h ", ["minutes"], " min"],
+  "0d13959ec88b5ec3": "Jumped the queue, merges alone",
+  "f5d8cfc3bf3bfc5d": "Jumped the queue",
+  "ccbdd9f472930a90": "Merges alone",
+  "b9b806dd631ee811": "Next to merge",
+  "9bca168850c0a508": [["place"], " of ", ["queueSize"]],
+  "1fec74d5db04285f": ["Queued", " ", { "i": 1, "v": "v" }, " ", "by ", { "i": 2, "v": "v" }],
+  "7fa1f74f9dad743b": ["Queued", " ", { "i": 1, "v": "v" }],
+  "efe958c4de7aa9ee": "View queue",
   "0637345f4c31d918": [["count", "plural", { "one": [["formatted"], " more reply"], "other": [["formatted"], " more replies"] }]],
   "1d152e8d87ec59ff": "More replies",
   "8ad6e11f6c70f005": "View on host",
@@ -7006,6 +7035,7 @@
   "5fff69737b24d87d": "Draft",
   "bcdbd67c1aa33eca": "Closed",
   "a47b852425d1385a": "Merged",
+  "5df7bfa72cffc476": "In merge queue",
   "1b604ba15b1939c0": "Open on host",
   "90affb45e8855742": ["Open on ", ["host"]],
   "3e8600bbd366d3b6": "Copy link",

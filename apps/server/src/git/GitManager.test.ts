@@ -1185,6 +1185,7 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
                 headRefName: "feature/saved-branch",
                 headSha: "a".repeat(40),
                 state: "open",
+                inMergeQueue: true,
                 updatedAt: "2026-04-03T15:00:00Z",
               },
             ],
@@ -1205,6 +1206,7 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
         headRef: "feature/saved-branch",
         headSha: "a".repeat(40),
         state: "open",
+        inMergeQueue: true,
         closedAt: null,
         mergedAt: null,
         updatedAt: "2026-04-03T15:00:00.000Z",
@@ -4969,6 +4971,29 @@ it.layer(layerGitManagerTest)("GitManager", (it) => {
       expect(created(calls)).toEqual([
         { baseRefName: "main", headSelector: "octocat:feature/fork-only" },
       ]);
+    }),
+  );
+
+  it.effect("keeps queue membership when resolving a pull request for checkout", () =>
+    Effect.gen(function* () {
+      const cwd = yield* makeTempDir("t3code-git-manager-");
+      yield* initRepo(cwd);
+      const { manager } = yield* makeManager({
+        providerScenario: {
+          pullRequest: {
+            number: 42,
+            title: "Queued change",
+            url: "https://github.com/acme/web/pull/42",
+            baseRefName: "main",
+            headRefName: "feature",
+            state: "open",
+            isDraft: false,
+            inMergeQueue: true,
+          },
+        },
+      });
+      const { pullRequest } = yield* manager.resolvePullRequest({ cwd, reference: "42" });
+      expect(pullRequest).toMatchObject({ state: "open", isDraft: false, inMergeQueue: true });
     }),
   );
 

@@ -1093,3 +1093,30 @@ it.effect.each([{ host: "github.com", resolved: "", envRepository: "", expected:
     );
   },
 );
+
+it.effect("reads merge queue membership on github.com branch and number lookups", () => {
+  const pr = { ...node(42, "feature", "acme"), isInMergeQueue: true };
+  const { layer, graphqlCalls } = harness({
+    remotes: remotesOutput(["origin", "git@github.com:acme/web.git"]),
+    graphql: (_, call) =>
+      call.query.includes("PullRequestByNumber")
+        ? { pullRequest: pr }
+        : { pullRequests: { nodes: [pr] } },
+  });
+  return Effect.gen(function* () {
+    const provider = yield* GitHubSourceControlProvider.make;
+    const listedFiber = yield* provider
+      .listChangeRequests({
+        cwd: "/repo",
+        state: "open",
+        headSelector: "feature",
+      })
+      .pipe(Effect.forkChild);
+    yield* TestClock.adjust("500 millis");
+    const listed = yield* Fiber.join(listedFiber);
+    const byNumber = yield* provider.getChangeRequest({ cwd: "/repo", reference: "42" });
+    assert.strictEqual(listed[0]?.inMergeQueue, true);
+    assert.strictEqual(byNumber.inMergeQueue, true);
+    assert.ok(graphqlCalls.every((call) => call.query.includes("isInMergeQueue")));
+  }).pipe(Effect.provide(layer), Effect.provideService(HostProcess.Environment, {}));
+});

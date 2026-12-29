@@ -3312,7 +3312,6 @@
   "22ab13452c9af08b": ["Resuelve una ", ["term", "select", { "cr": "solicitud de cambios", "mr": "merge request", "other": "pull request" }], " de ", ["provider"], " y crea el hilo borrador en el repositorio principal o en un worktree dedicado."],
   "ecbacbb523d589e4": [["term", "select", { "cr": "solicitud de cambios", "mr": "merge request", "other": "pull request" }]],
   "287e7058664a2a5b": ["URL de ", ["term", "select", { "cr": "solicitud de cambios", "mr": "MR", "other": "PR" }], ", comando de checkout o #42"],
-  "67bc582c6ade2a55": [["state", "select", { "closed": "cerrada", "merged": "fusionada", "open": "abierta", "other": [["state"]] }]],
   "bc305367f8565619": ["Resolviendo ", ["term", "select", { "cr": "solicitud de cambios", "mr": "merge request", "other": "pull request" }], "..."],
   "599453e38fabc528": "Preparando local...",
   "409d4e3b30b7277b": "Local",
@@ -3529,6 +3528,16 @@
       }
     ]
   ],
+  "c564bbea4da82961": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Pila de ", ["count"], " ", ["term", "select", { "cr": "solicitudes de cambios", "mr": "merge requests", "other": "pull requests" }], ", en cola de fusión"],
+        "other": ["Pila de ", ["count"], " ", ["term", "select", { "cr": "solicitudes de cambios", "mr": "merge requests", "other": "pull requests" }], ", en cola de fusión"]
+      }
+    ]
+  ],
   "2278f65910506846": [
     [
       "count",
@@ -3560,11 +3569,14 @@
     ]
   ],
   "6b76175b7c5c7080": [["others", "plural", { "one": [["tooltip"], " y ", ["others"], " vinculada más; en conjunto abierta"], "other": [["tooltip"], " y ", ["others"], " vinculadas más; en conjunto abierta"] }]],
+  "80e6cbd27ae47997": [["others", "plural", { "one": [["tooltip"], " y ", ["others"], " vinculada más; en conjunto en cola de fusión"], "other": [["tooltip"], " y ", ["others"], " vinculadas más; en conjunto en cola de fusión"] }]],
   "0e697d50e6e5b9ae": [["others", "plural", { "one": [["tooltip"], " y ", ["others"], " vinculada más; en conjunto borrador"], "other": [["tooltip"], " y ", ["others"], " vinculadas más; en conjunto borrador"] }]],
   "4cbc54dbe086dd0b": [["others", "plural", { "one": [["tooltip"], " y ", ["others"], " vinculada más; en conjunto cerrada"], "other": [["tooltip"], " y ", ["others"], " vinculadas más; en conjunto cerrada"] }]],
   "72d4dd9bec240b93": [["others", "plural", { "one": [["tooltip"], " y ", ["others"], " vinculada más; en conjunto fusionada"], "other": [["tooltip"], " y ", ["others"], " vinculadas más; en conjunto fusionada"] }]],
   "7c626c1b827282e6": [["term", "select", { "cr": "solicitud de cambios", "mr": "MR", "other": "PR" }], " abierta"],
   "67f48ea219837606": [["term", "select", { "cr": "solicitud de cambios", "mr": "MR", "other": "PR" }], " #", ["number"], " - Abierta"],
+  "2fc80eeedafa2ac4": [["term", "select", { "cr": "solicitud de cambios", "mr": "MR", "other": "PR" }], " en cola de fusión"],
+  "66afc162c98c2bdf": [["term", "select", { "cr": "solicitud de cambios", "mr": "MR", "other": "PR" }], " #", ["number"], " - En cola de fusión"],
   "439345325a9ae520": [["term", "select", { "cr": "solicitud de cambios", "mr": "MR", "other": "PR" }], " en borrador"],
   "aa0228a72764ac78": [["term", "select", { "cr": "solicitud de cambios", "mr": "MR", "other": "PR" }], " #", ["number"], " - Borrador"],
   "3c0c3387a3fc0968": [["term", "select", { "cr": "solicitud de cambios", "mr": "MR", "other": "PR" }], " cerrada"],
@@ -7237,6 +7249,23 @@
   "2533fb04e87ded96": "Buscando...",
   "abfc2d0b78393de8": "No se pudo buscar en el host",
   "c697fb7652f28276": "Ninguna issue ni solicitud de cambios coincide",
+  "35500cd19dd9709f": "Esperando su turno",
+  "953ddb20ffd8c83f": "Ejecutando comprobaciones de la cola",
+  "8e6aa2d1077d22ba": "Lista para fusionar",
+  "a0b6d7be55c622d1": "No se puede fusionar",
+  "ca7677c8c9ccdfbd": "Bloqueada",
+  "e28362fa12004057": "Se fusiona en menos de un minuto",
+  "dca83ea9cfcc8430": ["Se fusiona en unos ", ["minutes"], " min"],
+  "bc9e00230744c268": ["Se fusiona en unas ", ["hours"], " h"],
+  "1e8e174fe55bb6c3": ["Se fusiona en unas ", ["hours"], " h ", ["minutes"], " min"],
+  "0d13959ec88b5ec3": "Adelantada en la cola, se fusiona sola",
+  "f5d8cfc3bf3bfc5d": "Adelantada en la cola",
+  "ccbdd9f472930a90": "Se fusiona sola",
+  "b9b806dd631ee811": "Siguiente en fusionarse",
+  "9bca168850c0a508": [["place"], " de ", ["queueSize"]],
+  "1fec74d5db04285f": ["En cola ", { "i": 1, "v": "v" }, " por ", { "i": 2, "v": "v" }],
+  "7fa1f74f9dad743b": ["En cola ", { "i": 1, "v": "v" }],
+  "efe958c4de7aa9ee": "Ver cola",
   "0637345f4c31d918": [["count", "plural", { "one": [["formatted"], " respuesta más"], "other": [["formatted"], " respuestas más"] }]],
   "1d152e8d87ec59ff": "Más respuestas",
   "8ad6e11f6c70f005": "Ver en el host",
@@ -7512,6 +7541,7 @@
   "5fff69737b24d87d": "Borrador",
   "bcdbd67c1aa33eca": "Cerrada",
   "a47b852425d1385a": "Fusionada",
+  "5df7bfa72cffc476": "En cola de fusión",
   "1b604ba15b1939c0": "Abrir en el host",
   "90affb45e8855742": ["Abrir en ", ["host"]],
   "3e8600bbd366d3b6": "Copiar enlace",

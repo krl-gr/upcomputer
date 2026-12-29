@@ -76,7 +76,7 @@ export interface ThreadPullRequestChain {
 }
 
 export type ThreadPullRequestBadge = {
-  readonly state: "open" | "closed" | "merged" | "draft";
+  readonly state: "open" | "queued" | "closed" | "merged" | "draft";
 } & (
   | {
       readonly kind: "stack";
@@ -364,6 +364,7 @@ export function makeThreadPullRequests(
     status?: (link: ThreadPullRequestLink) => {
       readonly state: NonNullable<ThreadPullRequestLink["snapshot"]>["state"];
       readonly isDraft?: boolean | undefined;
+      readonly inMergeQueue?: boolean | undefined;
     } | null,
   ): ThreadPullRequestBadge | null {
     if (pullRequests === undefined || pullRequests.length === 0) return null;
@@ -380,27 +381,33 @@ export function makeThreadPullRequests(
     status: (link: ThreadPullRequestLink) => {
       readonly state: NonNullable<ThreadPullRequestLink["snapshot"]>["state"];
       readonly isDraft?: boolean | undefined;
+      readonly inMergeQueue?: boolean | undefined;
     } | null,
   ): ThreadPullRequestBadge | null {
     const visible = visibleThreadPullRequests(pullRequests);
     if (visible.length === 0) return null;
     let allDraft = true;
+    let hasQueued = false;
     let hasOpen = false;
     let allMerged = true;
     for (const link of visible) {
       const entry = status(link);
       const linkState = entry?.state ?? "open";
-      if (linkState !== "open" || entry?.isDraft !== true) allDraft = false;
+      const queued = linkState === "open" && entry?.inMergeQueue === true;
+      if (queued) hasQueued = true;
+      if (linkState !== "open" || entry?.isDraft !== true || queued) allDraft = false;
       if (linkState === "open") hasOpen = true;
       if (linkState !== "merged") allMerged = false;
     }
     const state: ThreadPullRequestBadge["state"] = allDraft
       ? "draft"
-      : hasOpen
-        ? "open"
-        : allMerged
-          ? "merged"
-          : "closed";
+      : hasQueued
+        ? "queued"
+        : hasOpen
+          ? "open"
+          : allMerged
+            ? "merged"
+            : "closed";
     return visible.length > 1 && resolveThreadPullRequestChains(pullRequests).length === 1
       ? { kind: "stack", layers: visible.length, state }
       : { kind: "pull-request", others: visible.length - 1, state };

@@ -127,7 +127,7 @@ export interface PullRequestMergeEvent extends PullRequestRef {
 
 type PullRequestReading = Pick<
   PullRequestSummary,
-  "state" | "isDraft" | "updatedAt" | "observedAt"
+  "state" | "isDraft" | "inMergeQueue" | "updatedAt" | "observedAt"
 >;
 
 function supersedesReading(current: PullRequestReading | undefined, next: PullRequestReading) {
@@ -1833,6 +1833,7 @@ const make = Effect.gen(function* () {
       ...(input.item.reviewDecision === undefined || input.item.reviewDecision === null
         ? {}
         : { reviewDecision: input.item.reviewDecision }),
+      ...(input.item.inMergeQueue === undefined ? {} : { inMergeQueue: input.item.inMergeQueue }),
     };
   };
 
@@ -2405,6 +2406,9 @@ const make = Effect.gen(function* () {
     updatedAt: changeRequest.updatedAt,
     observedAt,
     ...(changeRequest.isDraft === undefined ? {} : { isDraft: changeRequest.isDraft }),
+    ...(changeRequest.inMergeQueue === undefined
+      ? {}
+      : { inMergeQueue: changeRequest.inMergeQueue }),
     ...(changeRequest.author === undefined ? {} : { author: changeRequest.author }),
     ...(changeRequest.additions === undefined ? {} : { additions: changeRequest.additions }),
     ...(changeRequest.deletions === undefined ? {} : { deletions: changeRequest.deletions }),
@@ -2533,6 +2537,9 @@ const make = Effect.gen(function* () {
             author: changeRequest.author,
             state: changeRequest.state,
             isDraft: changeRequest.isDraft,
+            ...(changeRequest.inMergeQueue === undefined
+              ? {}
+              : { inMergeQueue: changeRequest.inMergeQueue }),
             mergeability: changeRequest.mergeability,
             ...(changeRequest.rebaseRequired === undefined
               ? {}
@@ -2603,6 +2610,7 @@ const make = Effect.gen(function* () {
     author: value.author,
     state: value.state,
     isDraft: value.isDraft,
+    ...(value.inMergeQueue === undefined ? {} : { inMergeQueue: value.inMergeQueue }),
     createdAt: value.createdAt,
   });
   const previewUncached: PullRequestService["Service"]["preview"] = (input) =>
@@ -4245,6 +4253,7 @@ const make = Effect.gen(function* () {
     mergedAt: detail.mergedAt,
     updatedAt: detail.updatedAt,
     observedAt: detail.observedAt,
+    ...(detail.inMergeQueue === undefined ? {} : { inMergeQueue: detail.inMergeQueue }),
   });
   const shouldReplaceHeldSummary = (key: string, next: PullRequestSummary) =>
     supersedesReading(lastGoodSummary.peek(key), next);
@@ -4263,10 +4272,13 @@ const make = Effect.gen(function* () {
       detailStates.set(scope, {
         state: next.state,
         isDraft: next.isDraft,
+        ...(next.inMergeQueue === undefined ? {} : { inMergeQueue: next.inMergeQueue }),
         updatedAt: next.updatedAt,
         observedAt: next.observedAt,
       });
-      return (current?.state !== next.state || current?.isDraft !== next.isDraft) &&
+      return (current?.state !== next.state ||
+        current?.isDraft !== next.isDraft ||
+        (current?.inMergeQueue ?? false) !== (next.inMergeQueue ?? false)) &&
         ref.host !== undefined
         ? PubSub.publish(stateChanges, {
             host: ref.host,
@@ -4281,6 +4293,7 @@ const make = Effect.gen(function* () {
     {
       readonly state: PullRequestState;
       readonly isDraft: boolean | undefined;
+      readonly inMergeQueue: boolean | undefined;
       readonly atMs: number;
     }
   >();
@@ -4288,6 +4301,7 @@ const make = Effect.gen(function* () {
     reference,
     state,
     isDraft,
+    inMergeQueue,
   }) =>
     Effect.all([canonicalRef(reference), Clock.currentTimeMillis]).pipe(
       Effect.flatMap(([ref, nowMs]) =>
@@ -4297,6 +4311,7 @@ const make = Effect.gen(function* () {
           if (
             reported?.state === state &&
             reported.isDraft === isDraft &&
+            reported.inMergeQueue === inMergeQueue &&
             nowMs - reported.atMs < REPORTED_STATE_DEDUPE_MS
           )
             return Effect.void;
@@ -4305,7 +4320,7 @@ const make = Effect.gen(function* () {
             const oldest = reportedStates.keys().next().value;
             if (oldest !== undefined) reportedStates.delete(oldest);
           }
-          reportedStates.set(scope, { state, isDraft, atMs: nowMs });
+          reportedStates.set(scope, { state, isDraft, inMergeQueue, atMs: nowMs });
           return ref.host === undefined
             ? Effect.void
             : PubSub.publish(stateChanges, {
@@ -5173,20 +5188,24 @@ const make = Effect.gen(function* () {
       project,
       inputRef: input,
     });
+    let replySummary = summary;
     if (input.action === "merge") {
       // A successful merge action can merely enqueue the PR or enable auto-merge.
       const merged = summary?.state === "merged" ? summary : null;
-      const confirmed =
+      const reread =
         merged?.mergedAt != null
           ? merged
           : yield* summaryUncached({ ...input, repository }).pipe(
-              Effect.map((reread) => (reread.state === "merged" ? reread : merged)),
               Effect.catch((error) =>
                 Effect.logWarning("failed to confirm pull request merge", { error }).pipe(
                   Effect.as(merged),
                 ),
               ),
             );
+      if (reread?.state === "open" && reread.inMergeQueue && supersedesReading(summary, reread)) {
+        replySummary = { ...summary, ...reread, autoMergeEnabled: true };
+      }
+      const confirmed = reread?.state === "merged" ? reread : merged;
       if (confirmed?.state === "merged") {
         yield* PubSub.publish(mergedPullRequests, {
           projectId: input.projectId,
@@ -5197,7 +5216,17 @@ const make = Effect.gen(function* () {
         if (input.replyWithSummary === true) return confirmed;
       }
     }
-    return input.replyWithSummary === true ? summary : undefined;
+    if (
+      ref.host !== undefined &&
+      (replySummary?.inMergeQueue || input.action === "disable-auto-merge")
+    ) {
+      yield* PubSub.publish(stateChanges, {
+        host: ref.host,
+        repository: ref.repository,
+        number: ref.number,
+      });
+    }
+    return input.replyWithSummary === true ? replySummary : undefined;
   });
 
   const credentialCached =

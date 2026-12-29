@@ -5191,18 +5191,18 @@
   "0bb45e49433354bd": "That message already started, so the edit was discarded.",
   "463fcb12d9b63828": "Could not apply model selection",
   "7e29ccd5cb6fa639": ["This model pick was not saved. ", ["detail"]],
-  "9d0c24b338fe5036": [
+  "5f63c6aab8857cef": [
     [
       "term",
       "select",
       {
-        "cr": ["#", ["number"], " change request ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending" }]],
-        "mr": ["#", ["number"], " merge request ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending" }]],
-        "other": ["#", ["number"], " pull request ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending" }]]
+        "cr": ["#", ["number"], " change request ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending", "queued": "in merge queue" }]],
+        "mr": ["#", ["number"], " merge request ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending", "queued": "in merge queue" }]],
+        "other": ["#", ["number"], " pull request ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending", "queued": "in merge queue" }]]
       }
     ]
   ],
-  "8ecfa2d0860e1232": [
+  "5fa514a25df3707c": [
     [
       "term",
       "select",
@@ -5212,8 +5212,8 @@
             "count",
             "plural",
             {
-              "one": [["count"], " change requests in stack, ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending" }]],
-              "other": [["count"], " change requests in stack, ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending" }]]
+              "one": [["count"], " change requests in stack, ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending", "queued": "in merge queue" }]],
+              "other": [["count"], " change requests in stack, ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending", "queued": "in merge queue" }]]
             }
           ]
         ],
@@ -5222,8 +5222,8 @@
             "count",
             "plural",
             {
-              "one": [["count"], " merge requests in stack, ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending" }]],
-              "other": [["count"], " merge requests in stack, ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending" }]]
+              "one": [["count"], " merge requests in stack, ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending", "queued": "in merge queue" }]],
+              "other": [["count"], " merge requests in stack, ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending", "queued": "in merge queue" }]]
             }
           ]
         ],
@@ -5232,15 +5232,15 @@
             "count",
             "plural",
             {
-              "one": [["count"], " pull requests in stack, ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending" }]],
-              "other": [["count"], " pull requests in stack, ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending" }]]
+              "one": [["count"], " pull requests in stack, ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending", "queued": "in merge queue" }]],
+              "other": [["count"], " pull requests in stack, ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending", "queued": "in merge queue" }]]
             }
           ]
         ]
       }
     ]
   ],
-  "dfcd30bae1af67d3": [
+  "8fa0652a65d24bbc": [
     [
       "term",
       "select",
@@ -5250,8 +5250,8 @@
             "count",
             "plural",
             {
-              "one": [["count"], " linked change requests, overall ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending" }]],
-              "other": [["count"], " linked change requests, overall ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending" }]]
+              "one": [["count"], " linked change requests, overall ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending", "queued": "in merge queue" }]],
+              "other": [["count"], " linked change requests, overall ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending", "queued": "in merge queue" }]]
             }
           ]
         ],
@@ -5260,8 +5260,8 @@
             "count",
             "plural",
             {
-              "one": [["count"], " linked merge requests, overall ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending" }]],
-              "other": [["count"], " linked merge requests, overall ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending" }]]
+              "one": [["count"], " linked merge requests, overall ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending", "queued": "in merge queue" }]],
+              "other": [["count"], " linked merge requests, overall ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending", "queued": "in merge queue" }]]
             }
           ]
         ],
@@ -5270,8 +5270,8 @@
             "count",
             "plural",
             {
-              "one": [["count"], " linked pull requests, overall ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending" }]],
-              "other": [["count"], " linked pull requests, overall ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending" }]]
+              "one": [["count"], " linked pull requests, overall ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending", "queued": "in merge queue" }]],
+              "other": [["count"], " linked pull requests, overall ", ["state", "select", { "draft": "draft", "merged": "merged", "open": "open", "other": "closed", "pending": "status pending", "queued": "in merge queue" }]]
             }
           ]
         ]
@@ -5758,6 +5758,7 @@
   "ebb18a7a7d62c401": "Approved",
   "1fa0046331b64509": "Review",
   "e21086c6eecee99f": [["additions", "plural", { "one": [["additions"], " addition"], "other": [["additions"], " additions"] }], ", ", ["deletions", "plural", { "one": [["deletions"], " deletion"], "other": [["deletions"], " deletions"] }]],
+  "5df7bfa72cffc476": "In merge queue",
   "653692a820450798": [["passed"], " of ", ["total"], " passed"],
   "31d72dc8c4834ab1": [["count", "plural", { "one": [["count"], " completed"], "other": [["count"], " completed"] }]],
   "f3174755b76d201b": ["Settled: ", ["title"]],

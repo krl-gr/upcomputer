@@ -1,3 +1,4 @@
+import { pullRequestInMergeQueue } from "@t3tools/client-runtime/state/pull-requests";
 import { resolvePullRequestDetailChecks } from "@t3tools/client-runtime/pull-request-checks";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { changeRequestTermKind } from "../pullRequest/changeRequestTerm";
@@ -269,6 +270,7 @@ export function ThreadDetailsPrRow({
           {
             state: detail.state,
             isDraft: detail.isDraft,
+            inMergeQueue: pullRequestInMergeQueue(detail),
           },
           m,
         );
@@ -280,6 +282,8 @@ export function ThreadDetailsPrRow({
   ) : pr && status ? (
     <ChangeRequestStatusIcon
       state={pr.state}
+      isDraft={pr.isDraft}
+      inMergeQueue={pr.inMergeQueue}
       className={cn(THREAD_DETAILS_PANEL_ICON_CLASS, status.colorClass)}
     />
   ) : (
@@ -288,7 +292,12 @@ export function ThreadDetailsPrRow({
 
   const stateLabel = (
     statePresentation ??
-    (pr ? resolvePullRequestState({ state: pr.state, isDraft: pr.isDraft === true }, m) : null)
+    (pr
+      ? resolvePullRequestState(
+          { state: pr.state, isDraft: pr.isDraft === true, inMergeQueue: pr.inMergeQueue },
+          m,
+        )
+      : null)
   )?.label.toLowerCase();
   const title = (detail?.title ?? pr?.title)?.trim();
   const openAriaLabel =

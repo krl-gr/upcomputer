@@ -1,3 +1,4 @@
+import { pullRequestInMergeQueue } from "@t3tools/client-runtime/state/pull-requests";
 import type { PreviewCard as PreviewCardPrimitive } from "@base-ui/react/preview-card";
 import { isAtomCommandInterrupted } from "@t3tools/client-runtime/state/runtime";
 import { T, useMessages, Var } from "gt-react";
@@ -123,7 +124,18 @@ export function PullRequestLinkPreview({
   const state =
     card === null
       ? null
-      : resolvePullRequestState({ state: card.state, isDraft: card.isDraft ?? false }, messages);
+      : resolvePullRequestState(
+          {
+            state: card.state,
+            isDraft: card.isDraft ?? false,
+            inMergeQueue: pullRequestInMergeQueue({
+              ...card,
+              // Older servers leave the queue out of the preview.
+              inMergeQueue: card.inMergeQueue ?? summary?.inMergeQueue,
+            }),
+          },
+          messages,
+        );
   const authorLabel =
     card?.author === null
       ? "ghost"

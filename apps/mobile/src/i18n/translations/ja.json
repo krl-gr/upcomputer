@@ -5692,36 +5692,36 @@
   "0bb45e49433354bd": "そのメッセージはすでに開始されているため、編集内容は破棄されました。",
   "463fcb12d9b63828": "モデルの選択を適用できませんでした",
   "7e29ccd5cb6fa639": ["このモデルの選択は保存されませんでした。", ["detail"]],
-  "9d0c24b338fe5036": [
+  "5f63c6aab8857cef": [
     [
       "term",
       "select",
       {
-        "cr": ["#", ["number"], " 変更リクエスト ", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]],
-        "mr": ["#", ["number"], " マージリクエスト ", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]],
-        "other": ["#", ["number"], " プルリクエスト ", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]]
+        "cr": ["#", ["number"], " 変更リクエスト ", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中", "queued": "マージキュー内" }]],
+        "mr": ["#", ["number"], " マージリクエスト ", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中", "queued": "マージキュー内" }]],
+        "other": ["#", ["number"], " プルリクエスト ", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中", "queued": "マージキュー内" }]]
       }
     ]
   ],
-  "8ecfa2d0860e1232": [
+  "5fa514a25df3707c": [
     [
       "term",
       "select",
       {
-        "cr": [["count", "plural", { "other": ["スタック内の変更リクエスト ", ["count"], " 件、", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]] }]],
-        "mr": [["count", "plural", { "other": ["スタック内のマージリクエスト ", ["count"], " 件、", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]] }]],
-        "other": [["count", "plural", { "other": ["スタック内のプルリクエスト ", ["count"], " 件、", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]] }]]
+        "cr": [["count", "plural", { "other": ["スタック内の変更リクエスト ", ["count"], " 件、", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中", "queued": "マージキュー内" }]] }]],
+        "mr": [["count", "plural", { "other": ["スタック内のマージリクエスト ", ["count"], " 件、", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中", "queued": "マージキュー内" }]] }]],
+        "other": [["count", "plural", { "other": ["スタック内のプルリクエスト ", ["count"], " 件、", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中", "queued": "マージキュー内" }]] }]]
       }
     ]
   ],
-  "dfcd30bae1af67d3": [
+  "8fa0652a65d24bbc": [
     [
       "term",
       "select",
       {
-        "cr": [["count", "plural", { "other": ["リンク済みの変更リクエスト ", ["count"], " 件、全体: ", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]] }]],
-        "mr": [["count", "plural", { "other": ["リンク済みのマージリクエスト ", ["count"], " 件、全体: ", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]] }]],
-        "other": [["count", "plural", { "other": ["リンク済みのプルリクエスト ", ["count"], " 件、全体: ", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]] }]]
+        "cr": [["count", "plural", { "other": ["リンク済みの変更リクエスト ", ["count"], " 件、全体: ", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中", "queued": "マージキュー内" }]] }]],
+        "mr": [["count", "plural", { "other": ["リンク済みのマージリクエスト ", ["count"], " 件、全体: ", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中", "queued": "マージキュー内" }]] }]],
+        "other": [["count", "plural", { "other": ["リンク済みのプルリクエスト ", ["count"], " 件、全体: ", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中", "queued": "マージキュー内" }]] }]]
       }
     ]
   ],
@@ -6215,6 +6215,7 @@
   "ebb18a7a7d62c401": "承認済み",
   "1fa0046331b64509": "要レビュー",
   "e21086c6eecee99f": [["additions"], " 行追加、", ["deletions"], " 行削除"],
+  "5df7bfa72cffc476": "マージキュー内",
   "653692a820450798": [["total"], " 件中 ", ["passed"], " 件が成功"],
   "31d72dc8c4834ab1": [["count", "plural", { "other": [["count"], " 件完了"] }]],
   "f3174755b76d201b": ["対応済み: ", ["title"]],

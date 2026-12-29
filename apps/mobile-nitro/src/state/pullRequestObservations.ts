@@ -3,6 +3,7 @@ import { sourceControlClients } from "@t3tools/client-runtime/source-control-cli
 import {
   comparePullRequestSummaries,
   type ObservedPullRequestStatus,
+  pullRequestInMergeQueue,
   reconcileThreadPullRequestSnapshots,
 } from "@t3tools/client-runtime/state/pull-requests";
 import { threadPullRequestKeyOf } from "@t3tools/client-runtime/thread-pull-requests";
@@ -41,6 +42,15 @@ export function observePullRequestSummary(
   if (link === undefined) return;
   const key = observationKey(environmentId, link);
   const { state, isDraft, title, updatedAt } = summary;
+  const inMergeQueue = pullRequestInMergeQueue(summary);
+  const hasQueueState = summary.inMergeQueue !== undefined || summary.mergeQueue !== undefined;
+  const observation: ObservedPullRequestStatus = {
+    state,
+    isDraft,
+    title,
+    updatedAt,
+    ...(hasQueueState ? { inMergeQueue } : {}),
+  };
   registry.update(pullRequestObservationsAtom, (current) => {
     const previous = current.get(key);
     // A late answer read before a merge must not reopen it.
@@ -49,7 +59,7 @@ export function observePullRequestSummary(
     }
     const next = new Map(current);
     next.delete(key);
-    next.set(key, { state, isDraft, title, updatedAt });
+    next.set(key, observation);
     for (const oldest of next.keys()) {
       if (next.size <= MAX_OBSERVATIONS) break;
       next.delete(oldest);

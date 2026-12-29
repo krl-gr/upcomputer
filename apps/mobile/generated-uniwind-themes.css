@@ -134,6 +134,8 @@
       --color-adaptive-neutral-950-50: oklch(14.5% 0 none);
       --color-adaptive-neutral-950-a5-white-a5: oklch(14.5% 0 none / 5%);
       --color-adaptive-neutral-950-a10-white-a10: oklch(14.5% 0 none / 10%);
+      --color-adaptive-orange-500-a12-a16: oklch(70.5% 0.213 47.604 / 12%);
+      --color-adaptive-orange-600-400: oklch(64.6% 0.222 41.116);
       --color-adaptive-red-50-950-a80: oklch(97.1% 0.013 17.38);
       --color-adaptive-red-200-800: oklch(88.5% 0.062 18.334);
       --color-adaptive-red-600-a80-400-a80: oklch(57.7% 0.245 27.325 / 80%);
@@ -297,6 +299,8 @@
       --color-adaptive-neutral-950-50: oklch(98.5% 0 none);
       --color-adaptive-neutral-950-a5-white-a5: rgb(255 255 255 / 5%);
       --color-adaptive-neutral-950-a10-white-a10: rgb(255 255 255 / 10%);
+      --color-adaptive-orange-500-a12-a16: oklch(70.5% 0.213 47.604 / 16%);
+      --color-adaptive-orange-600-400: oklch(75% 0.183 55.934);
       --color-adaptive-red-50-950-a80: oklch(25.8% 0.092 26.042 / 80%);
       --color-adaptive-red-200-800: oklch(44.4% 0.177 26.899);
       --color-adaptive-red-600-a80-400-a80: oklch(70.4% 0.191 22.216 / 80%);
@@ -460,6 +464,8 @@
       --color-adaptive-neutral-950-50: oklch(14.5% 0 none);
       --color-adaptive-neutral-950-a5-white-a5: oklch(14.5% 0 none / 5%);
       --color-adaptive-neutral-950-a10-white-a10: oklch(14.5% 0 none / 10%);
+      --color-adaptive-orange-500-a12-a16: oklch(70.5% 0.213 47.604 / 12%);
+      --color-adaptive-orange-600-400: oklch(64.6% 0.222 41.116);
       --color-adaptive-red-50-950-a80: oklch(97.1% 0.013 17.38);
       --color-adaptive-red-200-800: oklch(88.5% 0.062 18.334);
       --color-adaptive-red-600-a80-400-a80: oklch(57.7% 0.245 27.325 / 80%);
@@ -623,6 +629,8 @@
       --color-adaptive-neutral-950-50: oklch(98.5% 0 none);
       --color-adaptive-neutral-950-a5-white-a5: rgb(255 255 255 / 5%);
       --color-adaptive-neutral-950-a10-white-a10: rgb(255 255 255 / 10%);
+      --color-adaptive-orange-500-a12-a16: oklch(70.5% 0.213 47.604 / 16%);
+      --color-adaptive-orange-600-400: oklch(75% 0.183 55.934);
       --color-adaptive-red-50-950-a80: oklch(25.8% 0.092 26.042 / 80%);
       --color-adaptive-red-200-800: oklch(44.4% 0.177 26.899);
       --color-adaptive-red-600-a80-400-a80: oklch(70.4% 0.191 22.216 / 80%);
@@ -786,6 +794,8 @@
       --color-adaptive-neutral-950-50: oklch(14.5% 0 none);
       --color-adaptive-neutral-950-a5-white-a5: oklch(14.5% 0 none / 5%);
       --color-adaptive-neutral-950-a10-white-a10: oklch(14.5% 0 none / 10%);
+      --color-adaptive-orange-500-a12-a16: oklch(70.5% 0.213 47.604 / 12%);
+      --color-adaptive-orange-600-400: oklch(64.6% 0.222 41.116);
       --color-adaptive-red-50-950-a80: oklch(97.1% 0.013 17.38);
       --color-adaptive-red-200-800: oklch(88.5% 0.062 18.334);
       --color-adaptive-red-600-a80-400-a80: oklch(57.7% 0.245 27.325 / 80%);
@@ -949,6 +959,8 @@
       --color-adaptive-neutral-950-50: oklch(98.5% 0 none);
       --color-adaptive-neutral-950-a5-white-a5: rgb(255 255 255 / 5%);
       --color-adaptive-neutral-950-a10-white-a10: rgb(255 255 255 / 10%);
+      --color-adaptive-orange-500-a12-a16: oklch(70.5% 0.213 47.604 / 16%);
+      --color-adaptive-orange-600-400: oklch(75% 0.183 55.934);
       --color-adaptive-red-50-950-a80: oklch(25.8% 0.092 26.042 / 80%);
       --color-adaptive-red-200-800: oklch(44.4% 0.177 26.899);
       --color-adaptive-red-600-a80-400-a80: oklch(70.4% 0.191 22.216 / 80%);
@@ -1112,6 +1124,8 @@
       --color-adaptive-neutral-950-50: oklch(14.5% 0 none);
       --color-adaptive-neutral-950-a5-white-a5: oklch(14.5% 0 none / 5%);
       --color-adaptive-neutral-950-a10-white-a10: oklch(14.5% 0 none / 10%);
+      --color-adaptive-orange-500-a12-a16: oklch(70.5% 0.213 47.604 / 12%);
+      --color-adaptive-orange-600-400: oklch(64.6% 0.222 41.116);
       --color-adaptive-red-50-950-a80: oklch(97.1% 0.013 17.38);
       --color-adaptive-red-200-800: oklch(88.5% 0.062 18.334);
       --color-adaptive-red-600-a80-400-a80: oklch(57.7% 0.245 27.325 / 80%);
@@ -1275,6 +1289,8 @@
       --color-adaptive-neutral-950-50: oklch(98.5% 0 none);
       --color-adaptive-neutral-950-a5-white-a5: rgb(255 255 255 / 5%);
       --color-adaptive-neutral-950-a10-white-a10: rgb(255 255 255 / 10%);
+      --color-adaptive-orange-500-a12-a16: oklch(70.5% 0.213 47.604 / 16%);
+      --color-adaptive-orange-600-400: oklch(75% 0.183 55.934);
       --color-adaptive-red-50-950-a80: oklch(25.8% 0.092 26.042 / 80%);
       --color-adaptive-red-200-800: oklch(44.4% 0.177 26.899);
       --color-adaptive-red-600-a80-400-a80: oklch(70.4% 0.191 22.216 / 80%);
@@ -1438,6 +1454,8 @@
       --color-adaptive-neutral-950-50: oklch(14.5% 0 none);
       --color-adaptive-neutral-950-a5-white-a5: oklch(14.5% 0 none / 5%);
       --color-adaptive-neutral-950-a10-white-a10: oklch(14.5% 0 none / 10%);
+      --color-adaptive-orange-500-a12-a16: oklch(70.5% 0.213 47.604 / 12%);
+      --color-adaptive-orange-600-400: oklch(64.6% 0.222 41.116);
       --color-adaptive-red-50-950-a80: oklch(97.1% 0.013 17.38);
       --color-adaptive-red-200-800: oklch(88.5% 0.062 18.334);
       --color-adaptive-red-600-a80-400-a80: oklch(57.7% 0.245 27.325 / 80%);
@@ -1601,6 +1619,8 @@
       --color-adaptive-neutral-950-50: oklch(98.5% 0 none);
       --color-adaptive-neutral-950-a5-white-a5: rgb(255 255 255 / 5%);
       --color-adaptive-neutral-950-a10-white-a10: rgb(255 255 255 / 10%);
+      --color-adaptive-orange-500-a12-a16: oklch(70.5% 0.213 47.604 / 16%);
+      --color-adaptive-orange-600-400: oklch(75% 0.183 55.934);
       --color-adaptive-red-50-950-a80: oklch(25.8% 0.092 26.042 / 80%);
       --color-adaptive-red-200-800: oklch(44.4% 0.177 26.899);
       --color-adaptive-red-600-a80-400-a80: oklch(70.4% 0.191 22.216 / 80%);
@@ -1764,6 +1784,8 @@
       --color-adaptive-neutral-950-50: oklch(14.5% 0 none);
       --color-adaptive-neutral-950-a5-white-a5: oklch(14.5% 0 none / 5%);
       --color-adaptive-neutral-950-a10-white-a10: oklch(14.5% 0 none / 10%);
+      --color-adaptive-orange-500-a12-a16: oklch(70.5% 0.213 47.604 / 12%);
+      --color-adaptive-orange-600-400: oklch(64.6% 0.222 41.116);
       --color-adaptive-red-50-950-a80: oklch(97.1% 0.013 17.38);
       --color-adaptive-red-200-800: oklch(88.5% 0.062 18.334);
       --color-adaptive-red-600-a80-400-a80: oklch(57.7% 0.245 27.325 / 80%);
@@ -1927,6 +1949,8 @@
       --color-adaptive-neutral-950-50: oklch(98.5% 0 none);
       --color-adaptive-neutral-950-a5-white-a5: rgb(255 255 255 / 5%);
       --color-adaptive-neutral-950-a10-white-a10: rgb(255 255 255 / 10%);
+      --color-adaptive-orange-500-a12-a16: oklch(70.5% 0.213 47.604 / 16%);
+      --color-adaptive-orange-600-400: oklch(75% 0.183 55.934);
       --color-adaptive-red-50-950-a80: oklch(25.8% 0.092 26.042 / 80%);
       --color-adaptive-red-200-800: oklch(44.4% 0.177 26.899);
       --color-adaptive-red-600-a80-400-a80: oklch(70.4% 0.191 22.216 / 80%);

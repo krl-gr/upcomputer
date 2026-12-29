@@ -1,3 +1,4 @@
+import { pullRequestInMergeQueue } from "@t3tools/client-runtime/state/pull-requests";
 import { useAtomValue } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
@@ -70,6 +71,7 @@ import { resolveFilterOptions, SORT_OPTIONS } from "./pullRequestListOptions";
 import {
   PULL_REQUEST_ROW_CLASS,
   PULL_REQUEST_ROW_NUMBER_CLASS,
+  PULL_REQUEST_ROW_QUEUED_NUMBER_CLASS,
   PullRequestRowAuthor,
   PullRequestRowBranches,
   PullRequestRowGlyph,
@@ -173,6 +175,7 @@ function LinkRowImpl({
   });
   const status = summary ?? snapshot;
   const isDraft = status?.isDraft ?? snapshot?.isDraft ?? false;
+  const inMergeQueue = status !== null && pullRequestInMergeQueue(status);
   const open = status === null || status.state === "open";
   const { checksState, reviewDecision, additions, deletions, author, updatedAt } =
     linkedPullRequestRowDetails(summary, snapshot);
@@ -228,6 +231,7 @@ function LinkRowImpl({
         <PullRequestRowGlyph
           state={status.state}
           isDraft={isDraft}
+          inMergeQueue={inMergeQueue}
           mergeability={status.mergeability ?? snapshot?.mergeability}
           baseBranch={status.baseBranch}
         />
@@ -263,7 +267,9 @@ function LinkRowImpl({
               render={
                 <span
                   className={cn(
-                    PULL_REQUEST_ROW_NUMBER_CLASS,
+                    inMergeQueue
+                      ? PULL_REQUEST_ROW_QUEUED_NUMBER_CLASS
+                      : PULL_REQUEST_ROW_NUMBER_CLASS,
                     "self-baseline [&+span]:self-baseline",
                   )}
                 />

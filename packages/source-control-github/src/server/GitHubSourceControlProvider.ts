@@ -74,24 +74,47 @@ import * as GitHubClient from "../shared/definition.ts";
 import { makeGhProcess } from "./gitHubCliProcess.ts";
 import {
   PullRequestByNumber,
+  PullRequestByNumberWithMergeQueue,
   PullRequestNode,
+  PullRequestNodeMergeQueue,
   PullRequestsByHead,
+  PullRequestsByHeadWithMergeQueue,
 } from "./sourceControlProvider.graphql.ts";
 
 // Decode rows separately to isolate malformed PRs within shared documents.
+const headLookupResult = Schema.Struct({
+  repository: Schema.NullOr(
+    Schema.Struct({
+      pullRequests: Schema.Struct({ nodes: Schema.NullOr(Schema.Array(Schema.Unknown)) }),
+    }),
+  ),
+});
 const LenientPullRequestsByHead = GraphQL.query(PullRequestsByHead.name, {
   // `GraphQLResolver.aliased` needs a template per lookup.
   document: PullRequestsByHead.template!,
   variables: PullRequestsByHead.variables,
-  result: Schema.Struct({
-    repository: Schema.NullOr(
-      Schema.Struct({
-        pullRequests: Schema.Struct({ nodes: Schema.NullOr(Schema.Array(Schema.Unknown)) }),
-      }),
-    ),
-  }),
+  result: headLookupResult,
 });
+const LenientPullRequestsByHeadWithMergeQueue = GraphQL.query(
+  PullRequestsByHeadWithMergeQueue.name,
+  {
+    document: PullRequestsByHeadWithMergeQueue.template!,
+    variables: PullRequestsByHeadWithMergeQueue.variables,
+    result: headLookupResult,
+  },
+);
+const LenientPullRequestByNumberWithMergeQueue = GraphQL.query(
+  PullRequestByNumberWithMergeQueue.name,
+  {
+    document: PullRequestByNumberWithMergeQueue.template!,
+    variables: PullRequestByNumberWithMergeQueue.variables,
+    result: Schema.Struct({
+      repository: Schema.NullOr(Schema.Struct({ pullRequest: Schema.NullOr(Schema.Unknown) })),
+    }),
+  },
+);
 const decodePullRequestNode = Schema.decodeUnknownOption(PullRequestNode);
+const decodePullRequestNodeMergeQueue = Schema.decodeUnknownOption(PullRequestNodeMergeQueue);
 
 const decodeLinkSubject = Schema.decodeUnknownEffect(
   Schema.fromJsonString(
@@ -565,7 +588,10 @@ function trimmed(value: string): string | null {
 }
 
 /** Null isolates unusable PRs from the rest of a listing. */
-function toPullRequestRecord(node: PullRequestNode): NormalizedGitHubPullRequestRecord | null {
+function toPullRequestRecord(
+  node: PullRequestNode,
+  isInMergeQueue?: boolean | undefined,
+): NormalizedGitHubPullRequestRecord | null {
   const title = trimmed(node.title);
   const url = trimmed(node.url);
   const baseRefName = trimAsciiWhitespace(node.baseRefName) || null;
@@ -575,12 +601,20 @@ function toPullRequestRecord(node: PullRequestNode): NormalizedGitHubPullRequest
   if (Option.isNone(updatedAt)) return null;
   return normalizeGitHubPullRequestRecord({
     ...node,
+    ...(isInMergeQueue === undefined ? {} : { isInMergeQueue }),
     title,
     url,
     baseRefName,
     headRefName,
     updatedAt: Option.some(DateTime.toUtc(updatedAt.value)),
   });
+}
+
+function decodePullRequestRecord(entry: unknown): NormalizedGitHubPullRequestRecord | null {
+  const node = Option.getOrNull(decodePullRequestNode(entry));
+  if (node === null) return null;
+  const mergeQueue = Option.getOrUndefined(decodePullRequestNodeMergeQueue(entry));
+  return toPullRequestRecord(node, mergeQueue?.isInMergeQueue);
 }
 
 function restPullRequestRecord(entry: unknown): NormalizedGitHubPullRequestRecord | null {
@@ -669,9 +703,12 @@ export const make = Effect.gen(function* () {
   );
 
   const client = yield* GraphQLClient.make(
-    GraphQLGroup.make(LenientPullRequestsByHead, PullRequestByNumber).middleware(
-      GitHubGraphQlClient.GitHubGraphQlAuth,
-    ),
+    GraphQLGroup.make(
+      LenientPullRequestsByHead,
+      LenientPullRequestsByHeadWithMergeQueue,
+      PullRequestByNumber,
+      LenientPullRequestByNumberWithMergeQueue,
+    ).middleware(GitHubGraphQlClient.GitHubGraphQlAuth),
   ).pipe(Effect.provide(GitHubGraphQlClient.layer));
 
   const graphqlRead = <A, E, R>(
@@ -710,6 +747,17 @@ export const make = Effect.gen(function* () {
     RequestResolver.setDelay(HEAD_LOOKUP_BATCH_WINDOW),
   );
   const backgroundHeadResolver = headResolver.pipe(
+    RequestResolver.batchN(BACKGROUND_HEAD_LOOKUPS_PER_DOCUMENT),
+    RequestResolver.setDelay(BACKGROUND_HEAD_LOOKUP_BATCH_WINDOW),
+  );
+  const headWithMergeQueueResolver = GraphQLResolver.aliased(
+    client.PullRequestsByHeadWithMergeQueue,
+    { batchKey: GitHubGraphQlClient.batchKey },
+  ).pipe(RequestResolver.batchN(HEAD_LOOKUPS_PER_DOCUMENT));
+  const interactiveHeadWithMergeQueueResolver = headWithMergeQueueResolver.pipe(
+    RequestResolver.setDelay(HEAD_LOOKUP_BATCH_WINDOW),
+  );
+  const backgroundHeadWithMergeQueueResolver = headWithMergeQueueResolver.pipe(
     RequestResolver.batchN(BACKGROUND_HEAD_LOOKUPS_PER_DOCUMENT),
     RequestResolver.setDelay(BACKGROUND_HEAD_LOOKUP_BATCH_WINDOW),
   );
@@ -782,7 +830,13 @@ export const make = Effect.gen(function* () {
             states: GRAPHQL_STATES[input.state],
             first: limit,
           },
-          input.allowReserve ? interactiveHeadResolver : backgroundHeadResolver,
+          locator.host.toLowerCase() === "github.com"
+            ? input.allowReserve
+              ? interactiveHeadWithMergeQueueResolver
+              : backgroundHeadWithMergeQueueResolver
+            : input.allowReserve
+              ? interactiveHeadResolver
+              : backgroundHeadResolver,
         ),
         repositoryUnreadable(locator),
       ),
@@ -797,8 +851,7 @@ export const make = Effect.gen(function* () {
       );
     }
     return (result.repository.pullRequests.nodes ?? []).flatMap((entry) => {
-      const node = Option.getOrNull(decodePullRequestNode(entry));
-      const record = node === null ? null : toPullRequestRecord(node);
+      const record = decodePullRequestRecord(entry);
       return record === null ? [] : [record];
     });
   });
@@ -830,21 +883,20 @@ export const make = Effect.gen(function* () {
       }
       const locator = parsed.kind === "url" ? parsed.locator : yield* resolveRepository(input);
       const decodeDetail = "GitHub returned an invalid pull request.";
+      const variables = { owner: locator.owner, name: locator.name, number: parsed.number };
       const result = yield* asAccountOf(
         locator,
         graphqlRead(
           { host: locator.host, operation: "getPullRequest", allowReserve: true },
           decodeDetail,
-          client.PullRequestByNumber({
-            owner: locator.owner,
-            name: locator.name,
-            number: parsed.number,
-          }),
+          locator.host.toLowerCase() === "github.com"
+            ? client.PullRequestByNumberWithMergeQueue(variables)
+            : client.PullRequestByNumber(variables),
         ),
       );
       const node = result.repository?.pullRequest;
       if (node == null) return yield* notFound("The pull request does not exist.");
-      const record = toPullRequestRecord(node);
+      const record = decodePullRequestRecord(node);
       if (record === null)
         return yield* failure(decodeDetail, new Error("Malformed pull request."));
       return record;

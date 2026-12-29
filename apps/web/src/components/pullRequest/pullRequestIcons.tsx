@@ -5,6 +5,7 @@ import {
   GitPullRequestDraftIcon,
   LayersIcon,
   Link2Icon,
+  ListOrderedIcon,
   Unlink2Icon,
   TriangleAlertIcon,
 } from "lucide-react";
@@ -18,6 +19,7 @@ export const PullRequestGlyph = {
   draft: GitPullRequestDraftIcon,
   closed: GitPullRequestClosedIcon,
   merged: GitMergeIcon,
+  queued: ListOrderedIcon,
   conflicting: TriangleAlertIcon,
   stack: LayersIcon,
   link: Link2Icon,
@@ -53,4 +55,13 @@ export const PULL_REQUEST_STATE_PRESENTATION = {
     toneClassName: "text-violet-600 dark:text-violet-300/90",
     Icon: PullRequestGlyph.merged,
   },
-} as const satisfies Record<PullRequestState | "draft", Unresolved<PullRequestStatePresentation>>;
+  // Its own shape, so it stays apart from open without relying on orange against green.
+  queued: {
+    label: msg({ context: "pull request state" })`In merge queue`,
+    toneClassName: "text-orange-600 dark:text-orange-300/90",
+    Icon: PullRequestGlyph.queued,
+  },
+} as const satisfies Record<
+  PullRequestState | "draft" | "queued",
+  Unresolved<PullRequestStatePresentation>
+>;

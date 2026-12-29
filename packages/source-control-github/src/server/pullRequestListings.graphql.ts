@@ -328,6 +328,8 @@ export interface PullRequestStackEntry extends Schema.Struct.Type<typeof PullReq
  * A repository pull request.
  */
 export const PullRequestRowDotCom = Schema.Struct({
+  /** Indicates whether the pull request is in a merge queue */
+  isInMergeQueue: Schema.Boolean,
   /** Check and Status rollup information for the PR's head ref. */
   statusCheckRollup: Schema.NullOr(StatusCheckRollup),
   /** The stack this Pull Request belongs to, or null if it is not part of a stack */
@@ -643,7 +645,7 @@ export const PullRequestSearchWithStacks = GraphQL.query("PullRequestSearchWithS
     ],
     fragments: [
       { name: "PullRequestRow", body: ["on PullRequest{...", "PullRequestRowFields", "...", "PullRequestRowPages", " additions@include(if:$", "stats", ")deletions@include(if:$", "stats", ")}"] },
-      { name: "PullRequestRowDotCom", body: ["on PullRequest{statusCheckRollup{state}stack{number size baseRefName}stackEntry{position}}"] },
+      { name: "PullRequestRowDotCom", body: ["on PullRequest{isInMergeQueue statusCheckRollup{state}stack{number size baseRefName}stackEntry{position}}"] },
       { name: "PullRequestRowFields", body: ["on PullRequest{id number title url author{__typename login avatarUrl...on User{name}}headRefName baseRefName state isDraft mergeable@skip(if:$", "brief", ")reviewDecision createdAt updatedAt mergedAt repository{nameWithOwner}}"] },
       { name: "PullRequestRowPages", body: ["on PullRequest{...", "PullRequestRowPagesBase", " latestReviews(first:20){nodes{state isMinimized author{__typename login}}}latestOpinionatedReviews(first:20){nodes{state isMinimized}}}"] },
       { name: "PullRequestRowPagesBase", body: ["on PullRequest{reviewRequests(first:20)@skip(if:$", "brief", "){nodes{requestedReviewer{__typename...on User{login}...on Team{slug}}}}labels(first:20)@skip(if:$", "brief", "){nodes{name color description}}}"] }
@@ -730,7 +732,7 @@ export const PullRequestSearchMoved = GraphQL.query("PullRequestSearchMoved", {
     ],
     fragments: [
       { name: "PullRequestRowFields", body: ["on PullRequest{id number title url author{__typename login avatarUrl...on User{name}}headRefName baseRefName state isDraft mergeable@skip(if:$", "brief", ")reviewDecision createdAt updatedAt mergedAt repository{nameWithOwner}}"] },
-      { name: "PullRequestRowDotCom", body: ["on PullRequest{statusCheckRollup{state}stack{number size baseRefName}stackEntry{position}}"] },
+      { name: "PullRequestRowDotCom", body: ["on PullRequest{isInMergeQueue statusCheckRollup{state}stack{number size baseRefName}stackEntry{position}}"] },
       { name: "PullRequestRowPages", body: ["on PullRequest{...", "PullRequestRowPagesBase", " latestReviews(first:20){nodes{state isMinimized author{__typename login}}}latestOpinionatedReviews(first:20){nodes{state isMinimized}}}"] },
       { name: "PullRequestRowPagesBase", body: ["on PullRequest{reviewRequests(first:20)@skip(if:$", "brief", "){nodes{requestedReviewer{__typename...on User{login}...on Team{slug}}}}labels(first:20)@skip(if:$", "brief", "){nodes{name color description}}}"] }
     ]

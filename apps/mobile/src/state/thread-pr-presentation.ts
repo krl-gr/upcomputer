@@ -29,6 +29,7 @@ export interface ThreadPrPresentation {
   readonly kind: "pull-request" | "stack";
   readonly others: number;
   readonly isDraft: boolean;
+  readonly inMergeQueue: boolean;
   readonly updatedAt: string | null;
   readonly url: string;
   readonly changeRequest: ChangeRequestTerminology;
@@ -43,7 +44,9 @@ const PR_STATE_TEXT_CLASS: Record<ThreadPr["state"], string> = {
   closed: "text-adaptive-rose-600-400",
 };
 
-function prStateKey(state: ThreadPr["state"] | "draft" | null) {
+const QUEUED_TEXT_CLASS = "text-adaptive-orange-600-400";
+
+function prStateKey(state: ThreadPr["state"] | "draft" | "queued" | null) {
   return state ?? "pending";
 }
 
@@ -54,13 +57,15 @@ export function presentThreadPr(
   resolve: MessageResolver = mSource,
 ): ThreadPrPresentation {
   const { changeRequest } = sourceControlClients.get(provider?.kind);
-  const isDraft = pr.state === "open" && pr.isDraft === true;
+  const inMergeQueue = pr.state === "open" && pr.inMergeQueue === true;
+  const isDraft = pr.state === "open" && pr.isDraft === true && !inMergeQueue;
   return {
     kind: "pull-request",
     others: 0,
     number: pr.number,
     state: pr.state,
     isDraft,
+    inMergeQueue,
     updatedAt: pr.updatedAt ?? null,
     url: pr.url,
     changeRequest,
@@ -70,31 +75,34 @@ export function presentThreadPr(
         { term: changeRequestTermKind(changeRequest) },
         {
           mr: part`#${{ number: String(pr.number) }} merge request ${select(
-            { state: prStateKey(isDraft ? "draft" : pr.state) },
+            { state: prStateKey(inMergeQueue ? "queued" : isDraft ? "draft" : pr.state) },
             {
               pending: "status pending",
               draft: "draft",
               open: "open",
+              queued: "in merge queue",
               merged: "merged",
               other: "closed",
             },
           )}`,
           cr: part`#${{ number: String(pr.number) }} change request ${select(
-            { state: prStateKey(isDraft ? "draft" : pr.state) },
+            { state: prStateKey(inMergeQueue ? "queued" : isDraft ? "draft" : pr.state) },
             {
               pending: "status pending",
               draft: "draft",
               open: "open",
+              queued: "in merge queue",
               merged: "merged",
               other: "closed",
             },
           )}`,
           other: part`#${{ number: String(pr.number) }} pull request ${select(
-            { state: prStateKey(isDraft ? "draft" : pr.state) },
+            { state: prStateKey(inMergeQueue ? "queued" : isDraft ? "draft" : pr.state) },
             {
               pending: "status pending",
               draft: "draft",
               open: "open",
+              queued: "in merge queue",
               merged: "merged",
               other: "closed",
             },
@@ -102,7 +110,11 @@ export function presentThreadPr(
         },
       )}`,
     ),
-    textClassName: isDraft ? "text-foreground-muted" : PR_STATE_TEXT_CLASS[pr.state],
+    textClassName: inMergeQueue
+      ? QUEUED_TEXT_CLASS
+      : isDraft
+        ? "text-foreground-muted"
+        : PR_STATE_TEXT_CLASS[pr.state],
   };
 }
 
@@ -119,13 +131,16 @@ export function presentThreadLinkedPullRequests(
   const linkedCount = badge.kind === "pull-request" && badge.others > 0 ? badge.others + 1 : null;
   const isMultiple = badge.kind === "stack" || linkedCount !== null;
   const state = isMultiple
-    ? badge.state === "draft"
+    ? badge.state === "draft" || badge.state === "queued"
       ? "open"
       : badge.state
     : (snapshot?.state ?? null);
+  const inMergeQueue = isMultiple
+    ? badge.state === "queued"
+    : snapshot?.inMergeQueue === true && state === "open";
   const isDraft = isMultiple
     ? badge.state === "draft"
-    : snapshot?.isDraft === true && state === "open";
+    : snapshot?.isDraft === true && state === "open" && !inMergeQueue;
   const label =
     badge.kind === "stack"
       ? String(badge.layers)
@@ -138,6 +153,7 @@ export function presentThreadLinkedPullRequests(
     number: link.number,
     state,
     isDraft,
+    inMergeQueue,
     updatedAt: snapshot?.updatedAt ?? null,
     url: link.url,
     changeRequest,
@@ -152,21 +168,23 @@ export function presentThreadLinkedPullRequests(
                   { count: badge.layers },
                   {
                     one: part`${{ count: badge.layers }} merge requests in stack, ${select(
-                      { state: prStateKey(isDraft ? "draft" : state) },
+                      { state: prStateKey(inMergeQueue ? "queued" : isDraft ? "draft" : state) },
                       {
                         pending: "status pending",
                         draft: "draft",
                         open: "open",
+                        queued: "in merge queue",
                         merged: "merged",
                         other: "closed",
                       },
                     )}`,
                     other: part`${{ count: badge.layers }} merge requests in stack, ${select(
-                      { state: prStateKey(isDraft ? "draft" : state) },
+                      { state: prStateKey(inMergeQueue ? "queued" : isDraft ? "draft" : state) },
                       {
                         pending: "status pending",
                         draft: "draft",
                         open: "open",
+                        queued: "in merge queue",
                         merged: "merged",
                         other: "closed",
                       },
@@ -177,21 +195,23 @@ export function presentThreadLinkedPullRequests(
                   { count: badge.layers },
                   {
                     one: part`${{ count: badge.layers }} change requests in stack, ${select(
-                      { state: prStateKey(isDraft ? "draft" : state) },
+                      { state: prStateKey(inMergeQueue ? "queued" : isDraft ? "draft" : state) },
                       {
                         pending: "status pending",
                         draft: "draft",
                         open: "open",
+                        queued: "in merge queue",
                         merged: "merged",
                         other: "closed",
                       },
                     )}`,
                     other: part`${{ count: badge.layers }} change requests in stack, ${select(
-                      { state: prStateKey(isDraft ? "draft" : state) },
+                      { state: prStateKey(inMergeQueue ? "queued" : isDraft ? "draft" : state) },
                       {
                         pending: "status pending",
                         draft: "draft",
                         open: "open",
+                        queued: "in merge queue",
                         merged: "merged",
                         other: "closed",
                       },
@@ -202,21 +222,23 @@ export function presentThreadLinkedPullRequests(
                   { count: badge.layers },
                   {
                     one: part`${{ count: badge.layers }} pull requests in stack, ${select(
-                      { state: prStateKey(isDraft ? "draft" : state) },
+                      { state: prStateKey(inMergeQueue ? "queued" : isDraft ? "draft" : state) },
                       {
                         pending: "status pending",
                         draft: "draft",
                         open: "open",
+                        queued: "in merge queue",
                         merged: "merged",
                         other: "closed",
                       },
                     )}`,
                     other: part`${{ count: badge.layers }} pull requests in stack, ${select(
-                      { state: prStateKey(isDraft ? "draft" : state) },
+                      { state: prStateKey(inMergeQueue ? "queued" : isDraft ? "draft" : state) },
                       {
                         pending: "status pending",
                         draft: "draft",
                         open: "open",
+                        queued: "in merge queue",
                         merged: "merged",
                         other: "closed",
                       },
@@ -240,6 +262,7 @@ export function presentThreadLinkedPullRequests(
                           pending: "status pending",
                           draft: "draft",
                           open: "open",
+                          queued: "in merge queue",
                           merged: "merged",
                           other: "closed",
                         },
@@ -250,6 +273,7 @@ export function presentThreadLinkedPullRequests(
                           pending: "status pending",
                           draft: "draft",
                           open: "open",
+                          queued: "in merge queue",
                           merged: "merged",
                           other: "closed",
                         },
@@ -265,6 +289,7 @@ export function presentThreadLinkedPullRequests(
                           pending: "status pending",
                           draft: "draft",
                           open: "open",
+                          queued: "in merge queue",
                           merged: "merged",
                           other: "closed",
                         },
@@ -275,6 +300,7 @@ export function presentThreadLinkedPullRequests(
                           pending: "status pending",
                           draft: "draft",
                           open: "open",
+                          queued: "in merge queue",
                           merged: "merged",
                           other: "closed",
                         },
@@ -290,6 +316,7 @@ export function presentThreadLinkedPullRequests(
                           pending: "status pending",
                           draft: "draft",
                           open: "open",
+                          queued: "in merge queue",
                           merged: "merged",
                           other: "closed",
                         },
@@ -300,6 +327,7 @@ export function presentThreadLinkedPullRequests(
                           pending: "status pending",
                           draft: "draft",
                           open: "open",
+                          queued: "in merge queue",
                           merged: "merged",
                           other: "closed",
                         },
@@ -314,31 +342,34 @@ export function presentThreadLinkedPullRequests(
                 { term: changeRequestTermKind(changeRequest) },
                 {
                   mr: part`#${{ number: String(link.number) }} merge request ${select(
-                    { state: prStateKey(state === null ? null : isDraft ? "draft" : state) },
+                    { state: prStateKey(inMergeQueue ? "queued" : isDraft ? "draft" : state) },
                     {
                       pending: "status pending",
                       draft: "draft",
                       open: "open",
+                      queued: "in merge queue",
                       merged: "merged",
                       other: "closed",
                     },
                   )}`,
                   cr: part`#${{ number: String(link.number) }} change request ${select(
-                    { state: prStateKey(state === null ? null : isDraft ? "draft" : state) },
+                    { state: prStateKey(inMergeQueue ? "queued" : isDraft ? "draft" : state) },
                     {
                       pending: "status pending",
                       draft: "draft",
                       open: "open",
+                      queued: "in merge queue",
                       merged: "merged",
                       other: "closed",
                     },
                   )}`,
                   other: part`#${{ number: String(link.number) }} pull request ${select(
-                    { state: prStateKey(state === null ? null : isDraft ? "draft" : state) },
+                    { state: prStateKey(inMergeQueue ? "queued" : isDraft ? "draft" : state) },
                     {
                       pending: "status pending",
                       draft: "draft",
                       open: "open",
+                      queued: "in merge queue",
                       merged: "merged",
                       other: "closed",
                     },
@@ -346,7 +377,11 @@ export function presentThreadLinkedPullRequests(
                 },
               )}`,
             ),
-    textClassName: state === null || isDraft ? "text-foreground-muted" : PR_STATE_TEXT_CLASS[state],
+    textClassName: inMergeQueue
+      ? QUEUED_TEXT_CLASS
+      : state === null || isDraft
+        ? "text-foreground-muted"
+        : PR_STATE_TEXT_CLASS[state],
   };
 }
 

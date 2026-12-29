@@ -4,7 +4,10 @@ import {
   resolvePullRequestReviewAnchor,
   type PullRequestAnchor,
 } from "@t3tools/shared/pullRequestAnchor";
-import { PULL_REQUEST_ACTIVITY_STALE_TIME_MS } from "@t3tools/client-runtime/state/pull-requests";
+import {
+  PULL_REQUEST_ACTIVITY_STALE_TIME_MS,
+  pullRequestInMergeQueue,
+} from "@t3tools/client-runtime/state/pull-requests";
 import { normalizeThreadPullRequestKey } from "@t3tools/client-runtime/thread-pull-requests";
 import { useAtomValue } from "@effect/atom-react";
 import { usePullRequestStack } from "~/state/usePullRequestStack";
@@ -128,6 +131,7 @@ import {
   PullRequestResolveConflictsButton,
 } from "./PullRequestDetailActions";
 import { PullRequestBaseBranch } from "./PullRequestBaseBranch";
+import { PullRequestMergeQueueNote } from "./PullRequestMergeQueueNote";
 import { PullRequestDetailCrumbs } from "./PullRequestDetailCrumbs";
 import { PullRequestTitleEditor } from "./PullRequestTitleEditor";
 import { PullRequestActivityUnavailableState } from "./PullRequestActivityUnavailableState";
@@ -1629,9 +1633,10 @@ export function PullRequestDetailPanel({
   const pendingAutoMergeLabel = resolve(AUTO_MERGE_LABELS[selectedMergeMethod]);
   const autoMergeArmed = detail?.state === "open" && detail.autoMergeEnabled === true;
   const armedMergeMethod = detail?.autoMergeMethod;
-  const queue = detail?.mergeQueue;
+  const inMergeQueue = detail !== null && pullRequestInMergeQueue(detail);
+  const queue = inMergeQueue ? detail.mergeQueue : undefined;
   const armedAutoMergeLabel = queue
-    ? gt`Queued (#${{ position: queue.position }}, ${select({ state: queue.state }, { queued: "waiting", mergeable: "ready to merge", unmergeable: "cannot merge", locked: "locked", other: "awaiting checks" })})`
+    ? gt`Queued (#${{ position: queue.place ?? Math.max(1, queue.position) }}, ${select({ state: queue.state }, { queued: "waiting", mergeable: "ready to merge", unmergeable: "cannot merge", locked: "locked", other: "awaiting checks" })})`
     : armedMergeMethod
       ? resolve(AUTO_MERGE_LABELS[armedMergeMethod])
       : gt`Auto-merge`;
@@ -1680,7 +1685,10 @@ export function PullRequestDetailPanel({
     can("merge");
   const showsMergeMethods = !queue && can("merge") && allowedMergeMethods.length > 1;
   const statePresentation = detail
-    ? resolvePullRequestState({ state: detail.state, isDraft: detail.isDraft }, resolve)
+    ? resolvePullRequestState(
+        { state: detail.state, isDraft: detail.isDraft, inMergeQueue },
+        resolve,
+      )
     : null;
   const showsDeleteBranch = can("delete-branch");
   const environmentConnected = environments.some(
@@ -1889,6 +1897,7 @@ export function PullRequestDetailPanel({
                 pullRequestKey={pullRequestKey}
                 primaryAction={primaryAction}
                 autoMergeArmed={autoMergeArmed}
+                queued={queue !== undefined}
                 armedAutoMergeLabel={armedAutoMergeLabel}
                 pendingAutoMergeLabel={pendingAutoMergeLabel}
                 selectedMergeMethod={selectedMergeMethod}
@@ -2189,6 +2198,11 @@ export function PullRequestDetailPanel({
                   />
                 }
               />
+            ) : null}
+            {queue ? (
+              <div className="px-4 pb-3">
+                <PullRequestMergeQueueNote entry={queue} threadRef={threadRef} />
+              </div>
             ) : null}
           </div>
         </div>

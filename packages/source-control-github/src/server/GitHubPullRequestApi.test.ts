@@ -1037,6 +1037,17 @@ layer("GitHubPullRequestApi.layer", (it) => {
       }),
   );
 
+  it.effect("reads merge queue membership in a link preview without loading detail", () =>
+    Effect.gen(function* () {
+      route(["query PullRequestPreviewWithMergeQueue", coreResponse({ inMergeQueue: true })]);
+      const cli = yield* GitHubPullRequestApi.GitHubPullRequestApi;
+      expect(yield* cli.getPullRequestPreview(pullRequestInput)).toMatchObject({
+        number: 7,
+        inMergeQueue: true,
+      });
+    }),
+  );
+
   it.effect("reads linked pull requests on one host together, filed back by position", () =>
     Effect.gen(function* () {
       const node = (number: number) => ({
@@ -1073,6 +1084,7 @@ layer("GitHubPullRequestApi.layer", (it) => {
         closedAt: null,
         commits: { nodes: [{ commit: { statusCheckRollup: { state: "SUCCESS" } } }] },
         stack: number === 7 ? { number: 3, size: 2, baseRefName: "main" } : null,
+        isInMergeQueue: number === 7,
         stackEntry: number === 7 ? { position: 1 } : null,
       });
       mockedExecute.mockReturnValueOnce(
@@ -1102,6 +1114,8 @@ layer("GitHubPullRequestApi.layer", (it) => {
       ).pipe(Effect.forkChild);
       yield* TestClock.adjust("10 millis");
       const [seven, eight] = yield* Fiber.join(reads);
+      expect(seven?.inMergeQueue).toBe(true);
+      expect(eight?.inMergeQueue).toBe(false);
 
       assert.deepStrictEqual(
         {
@@ -1266,6 +1280,7 @@ layer("GitHubPullRequestApi.layer", (it) => {
                       commits: { nodes: [] },
                       stack: null,
                       stackEntry: null,
+                      isInMergeQueue: false,
                     },
                   },
                 },
@@ -1569,6 +1584,7 @@ layer("GitHubPullRequestApi.layer", (it) => {
         __typename: "PullRequest",
         stack: null,
         stackEntry: null,
+        isInMergeQueue: false,
       });
       const asked: Array<string | undefined> = [];
       mockedExecute.mockImplementation((call) => {
@@ -1644,6 +1660,7 @@ layer("GitHubPullRequestApi.layer", (it) => {
               ...searchItem(7, "acme/web", "2026-07-03T00:00:00Z"),
               stack: { number: 3, size: 2, baseRefName: "main" },
               stackEntry: { position: 2 },
+              isInMergeQueue: true,
             },
             searchItem(9, "pingdotgg/t3code", "2026-07-02T00:00:00Z"),
             {},
@@ -1714,8 +1731,9 @@ layer("GitHubPullRequestApi.layer", (it) => {
                               ? {
                                   stack: { number: 3, size: 2, baseRefName: "main" },
                                   stackEntry: { position: 1 },
+                                  isInMergeQueue: true,
                                 }
-                              : { stack: null, stackEntry: null },
+                              : { stack: null, stackEntry: null, isInMergeQueue: false },
                         },
                       ]),
                   ),
@@ -1738,6 +1756,9 @@ layer("GitHubPullRequestApi.layer", (it) => {
       );
       expect(batch.items[0]?.stack).toEqual({ number: 3, size: 2, base: "main", position: 1 });
       expect(batch.items[25]?.stack).toBeUndefined();
+      expect(batch.items[0]?.inMergeQueue).toBe(true);
+      expect(batch.items[1]?.inMergeQueue).toBe(false);
+      expect(batch.items[25]?.inMergeQueue).toBeUndefined();
       expect(batch.truncated).toBe(true);
       expect(batch.continues).toBe(true);
       expect(mockedStackMemberships).toHaveBeenCalledTimes(2);
@@ -2416,6 +2437,7 @@ layer("GitHubPullRequestApi.layer", (it) => {
           author: { login: "alice", name: null, avatarUrl: null },
           headSha: "response-head",
           autoMergeEnabled: queued,
+          inMergeQueue: false,
           ...(queued ? { autoMergeMethod: "merge" } : {}),
         });
         // The action-state read and the mutation; no re-read of the pull request.
@@ -2470,7 +2492,16 @@ layer("GitHubPullRequestApi.layer", (it) => {
         mergeStateStatus: "CLEAN",
         autoMergeRequest: null,
         isInMergeQueue: true,
-        mergeQueueEntry: { state: "AWAITING_CHECKS", position: 1 },
+        mergeQueueEntry: {
+          state: "AWAITING_CHECKS",
+          position: 1,
+          enqueuedAt: "2026-07-05T00:00:00Z",
+          estimatedTimeToMerge: null,
+          jump: false,
+          solo: false,
+          enqueuer: { login: "alice", __typename: "User" },
+          mergeQueue: null,
+        },
       });
       route(
         [
@@ -2503,7 +2534,7 @@ layer("GitHubPullRequestApi.layer", (it) => {
         autoMergeEnabled: true,
         mergeQueue: { state: "awaiting-checks", position: 1 },
       };
-      expect(summary).toMatchObject(queued);
+      expect(summary).toMatchObject({ ...queued, inMergeQueue: true });
       expect(yield* cli.getPullRequestDetail(pullRequestInput)).toMatchObject(queued);
     }),
   );

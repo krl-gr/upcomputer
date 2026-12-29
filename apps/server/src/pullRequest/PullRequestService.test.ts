@@ -1250,7 +1250,12 @@ it.effect("publishes a merge for immediate settlement only after host confirmati
                     detail: "HTTP 504",
                   }),
                 )
-              : Effect.succeed({ ...changeRequest(1, mergedAt), state, mergedAt }),
+              : Effect.succeed({
+                  ...changeRequest(1, mergedAt),
+                  state,
+                  mergedAt,
+                  inMergeQueue: state === "open",
+                }),
         }),
       ],
     });
@@ -1260,6 +1265,14 @@ it.effect("publishes a merge for immediate settlement only after host confirmati
     );
 
     assert.isUndefined(yield* service.runAction({ ...reference, action: "merge" }));
+    const queued = yield* service.runAction({
+      ...reference,
+      action: "merge",
+      replyWithSummary: true,
+    });
+    assert.equal(queued?.state, "open");
+    assert.isTrue(queued?.inMergeQueue);
+    assert.isTrue(queued?.autoMergeEnabled);
     const queuedRefresh = Option.getOrThrow(yield* Stream.runHead(service.subscribeRefreshes));
     confirmationFails = true;
     yield* service.runAction({ ...reference, action: "merge" });
@@ -2382,7 +2395,7 @@ it.effect("rejects mismatched routing credentials before use and preserves actio
   }),
 );
 
-it.effect("deduplicates routed PR reports without dropping draft changes", () =>
+it.effect("deduplicates routed PR reports without dropping draft or queue changes", () =>
   Effect.gen(function* () {
     const reference = { projectId: "p1" as ProjectId, repository: "acme/web", number: 1 };
     const service = yield* makeService({
@@ -2395,13 +2408,16 @@ it.effect("deduplicates routed PR reports without dropping draft changes", () =>
     }
     yield* service.reportState({ reference, state: "open" });
     yield* service.reportState({ reference, state: "open" });
+    for (const inMergeQueue of [true, true, false, false]) {
+      yield* service.reportState({ reference, state: "open", inMergeQueue });
+    }
     yield* service.reportState({ reference: { ...reference, number: 2 }, state: "open" });
     const events = yield* Stream.runCollect(
       changes.pipe(Stream.takeUntil((event) => event.number === 2, { excludeLast: true })),
     );
     assert.deepStrictEqual(
       events.map((event) => event.number),
-      [1, 1, 1, 1],
+      [1, 1, 1, 1, 1, 1],
     );
   }),
 );

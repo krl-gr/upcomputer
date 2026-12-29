@@ -42,16 +42,27 @@ const STATES = {
     text: "text-foreground-muted",
     background: "bg-grouped-card",
   },
+  // Its own shape, so it stays apart from open without relying on orange against green.
+  queued: {
+    label: msg({ context: "pull request state" })`In merge queue`,
+    icon: PullRequestGlyph.queued,
+    tint: "accent-adaptive-orange-600-400",
+    text: "text-adaptive-orange-600-400",
+    background: "bg-adaptive-orange-500-a12-a16",
+  },
 } satisfies Record<
   string,
   { label: string | Msg; icon: AppSymbolName; tint: string; text: string; background: string }
 >;
 
 export function pullRequestStatus(
-  pr: Pick<PullRequestListEntry, "state" | "isDraft">,
+  pr: Pick<PullRequestListEntry, "state" | "isDraft" | "inMergeQueue">,
   resolve: MessageResolver = mSource,
 ) {
-  const status = STATES[pr.isDraft && pr.state === "open" ? "draft" : pr.state];
+  const status =
+    STATES[
+      pr.state !== "open" ? pr.state : pr.inMergeQueue ? "queued" : pr.isDraft ? "draft" : "open"
+    ];
   return { ...status, label: resolve(status.label) };
 }
 
