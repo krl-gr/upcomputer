@@ -49,6 +49,7 @@ export function Menu(props: MenuProps) {
       title={props.title}
       style={props.style}
       onPressAction={onPressAction}
+      rowTrigger
     >
       {props.children}
     </AndroidAnchoredMenu>
