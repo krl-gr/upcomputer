@@ -252,6 +252,11 @@ html:is([data-theme-id="new-year-dusk-dark"], [data-theme-id="new-year-night-tra
   --info-foreground: #abccff;
   --guest-foreground: #f5c0ff;
 
+  /* The palette's red is a light one, for text and icons. Under white text it is a deep one. */
+  & :is(.bg-destructive, .bg-destructive\/90).text-white {
+    --destructive: #c5383f;
+    --color-destructive: var(--destructive);
+  }
   & [data-app-sidebar] {
     --sidebar-row-hover: rgb(190 200 255 / 15%);
   }
