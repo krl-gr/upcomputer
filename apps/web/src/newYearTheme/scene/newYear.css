@@ -132,13 +132,12 @@ html[data-theme-id^="new-year-"] [data-new-year-stage="hero"] {
    * the row under the composer. A glow in the sky's tone keeps it apart from trees and rocks. On
    * the row it is a filter, since the labels in it cut off what leaves their boxes. */
   & :is(h1, :has(> h1)) ~ p,
-  & :is(h1, :has(> h1)) ~ p *,
-  & [data-composer-context-row],
-  & [data-composer-context-row] * {
-    color: var(--new-year-subline);
-  }
-  & :is(h1, :has(> h1)) ~ p,
   & [data-composer-context-row] {
+    --contrast-muted-foreground: var(--new-year-subline);
+    --contrast-foreground: var(--new-year-subline-bright);
+    --composer-muted: var(--new-year-subline);
+    --composer-bright: var(--new-year-subline-bright);
+    color: var(--new-year-subline);
     filter: drop-shadow(0 0 1.5px var(--new-year-glow)) drop-shadow(0 0 4px var(--new-year-glow))
       drop-shadow(0 0 8px var(--new-year-glow));
   }
@@ -175,6 +174,7 @@ html[data-theme-id="new-year-dusk-light"] {
   --new-year-noise: 1;
   --new-year-headline: #12244b;
   --new-year-subline: #24386a;
+  --new-year-subline-bright: #a8330f;
   --new-year-composer: #fcfdff;
   --new-year-composer-glass: rgb(252 253 255 / 84%);
   --new-year-composer-border: rgb(255 255 255 / 95%);
@@ -191,6 +191,7 @@ html[data-theme-id="new-year-night-train-light"] {
   --new-year-noise: 1;
   --new-year-headline: #142349;
   --new-year-subline: #263a6b;
+  --new-year-subline-bright: #a8330f;
   --new-year-shade: linear-gradient(rgb(232 239 255 / 72%), rgb(232 239 255 / 0%) 110px);
   --new-year-composer: #fbfcff;
   --new-year-composer-glass: rgb(250 251 255 / 86%);
@@ -209,6 +210,7 @@ html[data-theme-id="new-year-dusk-dark"] {
   --new-year-headline: #fdfbff;
   --new-year-headline-shadow: 0 1px 14px rgb(16 24 66 / 38%);
   --new-year-subline: #fffdff;
+  --new-year-subline-bright: #ffb592;
   --new-year-shade: radial-gradient(
     760px 250px at 50% calc(50% - 7rem),
     rgb(40 38 96 / 26%),
@@ -234,6 +236,7 @@ html[data-theme-id="new-year-night-train-dark"] {
   --new-year-headline: #f8faff;
   --new-year-headline-shadow: 0 1px 14px rgb(8 12 42 / 55%);
   --new-year-subline: #e9eeff;
+  --new-year-subline-bright: #ffae66;
   --new-year-composer: #1a2450;
   --new-year-composer-glass: rgb(20 29 70 / 66%);
   --new-year-composer-border: rgb(214 225 255 / 24%);
