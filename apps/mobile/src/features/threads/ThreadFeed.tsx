@@ -10,6 +10,7 @@ import { msg, part, plural, T, useGT, useLocale, useMessages } from "gt-react-na
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { toServerClock } from "@t3tools/client-runtime/clock";
 import { useOpenArtifactLink } from "../artifacts/openArtifact";
+import { useThreadBot } from "../bots/botsData";
 import { readAloudController } from "../read-aloud/playback";
 import { ReadAloudButton } from "../read-aloud/ReadAloudButton";
 import { ReadAloudMarkdownText } from "../read-aloud/ReadAloudMarkdownText";
@@ -3533,6 +3534,30 @@ function ThreadFeedPlaceholder(props: {
   );
 }
 
+/** What an empty chat says. A bot's chat is not about a repository, so it names the bot instead. */
+function EmptyThreadPlaceholder(props: {
+  readonly environmentId: EnvironmentId;
+  readonly threadId: ThreadId;
+  readonly bottomInset: number;
+  readonly horizontalPadding: number;
+  readonly topInset: number;
+}) {
+  const gt = useGT();
+  const { environmentId, threadId, ...insets } = props;
+  const bot = useThreadBot(environmentId, threadId);
+  return (
+    <ThreadFeedPlaceholder
+      title={gt`No conversation yet`}
+      detail={
+        bot
+          ? gt`Send ${{ name: bot.agent.name }} a message to start.`
+          : gt`Ask the agent to inspect the repo, run a command, or continue the active thread.`
+      }
+      {...insets}
+    />
+  );
+}
+
 // A hook's return value is frozen to the compiler, so ThreadFeed's later
 // hooks can't drag this derivation into an uncached scope.
 function useThreadFeedPresentation(
@@ -5685,9 +5710,9 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
             pointerEvents="none"
             style={[StyleSheet.absoluteFill, { left: contentLeftInset, right: contentRightInset }]}
           >
-            <ThreadFeedPlaceholder
-              title={gt`No conversation yet`}
-              detail={gt`Ask the agent to inspect the repo, run a command, or continue the active thread.`}
+            <EmptyThreadPlaceholder
+              environmentId={props.environmentId}
+              threadId={props.threadId}
               topInset={topContentInset}
               bottomInset={bottomContentInset}
               horizontalPadding={horizontalPadding}

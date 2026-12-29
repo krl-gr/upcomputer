@@ -6383,6 +6383,7 @@
   "342f4795811eaf33": "Copy context",
   "4409a0724b5312d6": "Could not copy context",
   "980ec2f26bf88a09": "Try copying this context again.",
+  "91f72ecf5954cd6b": ["Send ", ["name"], " a message to start."],
   "0cd2f28e806054ac": "Copy skill",
   "173bb3a942561a0e": "New session",
   "e068ab7312d3a55a": "Context handoff pending",
