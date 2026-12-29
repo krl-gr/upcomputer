@@ -70,7 +70,7 @@ export const UpdateDefaultQueuePromptsMigration = Effect.gen(function* () {
         source, thread_id, run_id, reverts_change_id, created_at
       ) VALUES (
         ${`task-prompt-change-default-update-25-${field}`}, ${next.revision}, ${field},
-        ${previous}, ${next[field]}, ${"New default from an UpComputer update; the field was unedited."},
+        ${previous}, ${next[field]}, ${"New default from an Up.computer update; the field was unedited."},
         ${"unknown"}, NULL, NULL, NULL, ${createdAt}
       )
     `;

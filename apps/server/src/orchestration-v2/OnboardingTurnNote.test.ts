@@ -51,7 +51,7 @@ it.effect("is sent with a person's first message in their first conversation", (
   Effect.gen(function* () {
     assert.include(
       yield* note(),
-      "UpComputer onboarding note: this is the user's first conversation",
+      "Up.computer onboarding note: this is the user's first conversation",
     );
     assert.include(
       yield* note({ message: { createdBy: "user", creationSource: "mobile" } }),
