@@ -1261,6 +1261,7 @@ const PlannerTaskRow = memo(function PlannerTaskRow(props: {
   readonly onCreateNear: (where: "above" | "under") => void;
 }) {
   const gt = useGT();
+  const largeText = useWindowDimensions().fontScale > 1.2;
   const { task, store } = props;
   const finished = isFinishedTask(task);
   const edit = props.canEdit && !task.id.startsWith("pending-");
@@ -1272,6 +1273,7 @@ const PlannerTaskRow = memo(function PlannerTaskRow(props: {
       accessibilityLabel={gt`Project, ${{ project: props.project?.title ?? gt`Unknown project` }}`}
       disabled={!edit}
       picker
+      wide
       leading={
         <TaskProjectBadge environmentId={props.environmentId} project={props.project} size={18} />
       }
@@ -1304,9 +1306,11 @@ const PlannerTaskRow = memo(function PlannerTaskRow(props: {
           {task.title}
         </Text>
       </Pressable>
-      <View className="-ml-1 flex-row flex-wrap items-center gap-1">
+      {/* One line: the project's name gives way to the buttons. Large text needs more lines. */}
+      <View className={cn("-ml-1 flex-row items-center gap-1", largeText && "flex-wrap")}>
         {edit ? (
           <Menu
+            style={{ flexShrink: 1, minWidth: 0 }}
             title={gt`Project`}
             actions={props.projects.map((project) => ({
               id: project.id,
@@ -1349,11 +1353,6 @@ const PlannerTaskRow = memo(function PlannerTaskRow(props: {
             />
           </>
         )}
-        {statusLabel ? (
-          <Text className="rounded-md bg-subtle px-1.5 py-px text-xs text-foreground-muted">
-            {statusLabel}
-          </Text>
-        ) : null}
         {props.queueDate !== null ? (
           <RowControl
             outlined
@@ -1456,6 +1455,11 @@ const PlannerTaskRow = memo(function PlannerTaskRow(props: {
           </>
         )}
       </View>
+      {statusLabel ? (
+        <Text className="self-start rounded-md bg-subtle px-1.5 py-px text-xs text-foreground-muted">
+          {statusLabel}
+        </Text>
+      ) : null}
     </View>
   );
 });
