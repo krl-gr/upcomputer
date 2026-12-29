@@ -13589,6 +13589,7 @@
   "e0bed51b432ceb64": ["Åtkomst: ", ["mode"]],
   "c54e1e3ab0a0dddc": "Fråga vad som helst, @tagga filer/mappar, $använd skills eller / för kommandon",
   "99154900b296068a": "Be om ytterligare ändringar eller bifoga bilder",
+  "91f72ecf5954cd6b": ["Skicka ett meddelande till ", ["name"], " för att börja."],
   "17e4475d5604fac5": "Skickar föregående meddelande",
   "89df2482bcd5f66f": "Vänta ett ögonblick tills det tidigare omnämnandet har skickats klart.",
   "7e2d6ea2c1af1e94": "Nämn en bot per meddelande",

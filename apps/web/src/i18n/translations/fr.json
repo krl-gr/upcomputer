@@ -13914,6 +13914,7 @@
   "e0bed51b432ceb64": ["Accès : ", ["mode"]],
   "c54e1e3ab0a0dddc": "Posez une question, @mentionnez des fichiers/dossiers, $utilisez des skills, ou / pour les commandes",
   "99154900b296068a": "Demandez d'autres modifications ou joignez des images",
+  "91f72ecf5954cd6b": ["Envoyez un message à ", ["name"], " pour commencer."],
   "17e4475d5604fac5": "Envoi du message précédent",
   "89df2482bcd5f66f": "Patientez un instant le temps que la mention précédente finisse d’être envoyée.",
   "7e2d6ea2c1af1e94": "Mentionnez un seul bot par message",

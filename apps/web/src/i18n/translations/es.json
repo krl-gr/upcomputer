@@ -13880,6 +13880,7 @@
   "e0bed51b432ceb64": ["Acceso: ", ["mode"]],
   "c54e1e3ab0a0dddc": "Pregunta lo que quieras, @etiqueta archivos/carpetas, $usa skills o / para comandos",
   "99154900b296068a": "Pide más cambios o adjunta imágenes",
+  "91f72ecf5954cd6b": ["Envía un mensaje a ", ["name"], " para empezar."],
   "17e4475d5604fac5": "Enviando mensaje anterior",
   "89df2482bcd5f66f": "Espera un momento a que termine de enviarse la mención anterior.",
   "7e2d6ea2c1af1e94": "Menciona un solo bot por mensaje",

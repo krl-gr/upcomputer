@@ -13334,6 +13334,7 @@
   "e0bed51b432ceb64": ["Access: ", ["mode"]],
   "c54e1e3ab0a0dddc": "Ask anything, @tag files/folders, $use skills, or / for commands",
   "99154900b296068a": "Ask for follow-up changes or attach images",
+  "91f72ecf5954cd6b": ["Send ", ["name"], " a message to start."],
   "17e4475d5604fac5": "Sending previous message",
   "89df2482bcd5f66f": "Wait a moment for the earlier mention to finish sending.",
   "7e2d6ea2c1af1e94": "Mention one bot per message",
