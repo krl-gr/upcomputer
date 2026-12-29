@@ -11,6 +11,7 @@ import {
 import type {
   ExperimentalWebComposerRecipient,
   ExperimentalWebComposerRecipientContext,
+  ExperimentalWebThreadAccessoryProps,
 } from "../../../../apps/web/src/product/WebFeature.ts";
 import {
   readTasksWebAccess,
@@ -49,6 +50,11 @@ export function subscribeBotRecipients(environmentId: EnvironmentId, onChange: (
     stopPermission();
     stopBots?.();
   };
+}
+
+/** The name of the bot whose own chat this is, by the bot list as last shown. */
+export function readBotChatName({ environmentId, threadId }: ExperimentalWebThreadAccessoryProps) {
+  return readShownBots(environmentId)?.find((bot) => bot.threadId === threadId)?.agent.name ?? null;
 }
 
 /**

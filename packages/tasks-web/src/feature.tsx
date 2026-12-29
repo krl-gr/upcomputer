@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useCallback, useSyncExternalStore } from "react";
 import {
   BotIcon,
   CalendarClockIcon,
@@ -83,6 +83,21 @@ function subscribeBotRecipients(
  */
 export const isBotChatThread = (thread: ExperimentalWebThreadAccessoryProps) =>
   botMenu?.isBotChat(thread) ?? false;
+const noSubscription = () => () => {};
+/** The bot whose own chat `thread` is, by name, kept current; null for other chats and without one. */
+export function useBotChatName(thread: ExperimentalWebThreadAccessoryProps | null) {
+  const environmentId = thread?.environmentId;
+  const subscribe = useCallback(
+    (onChange: () => void) =>
+      environmentId === undefined
+        ? noSubscription()
+        : subscribeBotRecipients(environmentId, onChange),
+    [environmentId],
+  );
+  return useSyncExternalStore(subscribe, () =>
+    thread === null ? null : (botRecipients?.readBotChatName(thread) ?? null),
+  );
+}
 const LazyBotHeader = lazy(() =>
   import("./bots/Bots.tsx").then((module) => ({ default: module.BotHeader })),
 );

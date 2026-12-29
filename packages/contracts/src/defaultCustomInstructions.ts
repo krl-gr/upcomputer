@@ -21,7 +21,7 @@ const SHIPPED_INSTALL_SIGN_IN_LINE_TAIL =
  * is not repeated in later chats while the block waits for an answer.
  */
 const ONBOARDING_TRIGGER_LINE =
-  "Make this offer only when this turn's UpComputer onboarding note asks for it: then, even if the user only greets you, first answer the message and end with the offer. Otherwise do not make the offer; use this block only if the user asks about setting up agents or how to work.";
+  "Make this offer only when this turn's Up.computer onboarding note asks for it: then, even if the user only greets you, first answer the message and end with the offer. Otherwise do not make the offer; use this block only if the user asks about setting up agents or how to work.";
 
 const ONBOARDING_BLOCK_START = "<!-- onboarding: remove after setup -->";
 
@@ -57,8 +57,12 @@ const RETIRED_DEFAULT_LINES: ReadonlyArray<readonly [string, string]> = [
   // A saved copy keeps the old order, where the intro line is the only trigger.
   [
     "One-time onboarding for a conversation with a person; task-agent runs ignore it. After answering the user's first request, offer once, briefly, in the user's language, to agree on how to work:",
-    "One-time onboarding for a conversation with a person; task-agent runs ignore it. Only when this turn's UpComputer onboarding note asks for it, first answer the message, even a greeting, then offer once, briefly, in the user's language, to agree on how to work:",
+    "One-time onboarding for a conversation with a person; task-agent runs ignore it. Only when this turn's Up.computer onboarding note asks for it, first answer the message, even a greeting, then offer once, briefly, in the user's language, to agree on how to work:",
   ],
+  // The product's old spelling.
+  ["In UpComputer, work is delegated.", "In Up.computer, work is delegated."],
+  ["way to work with UpComputer:", "way to work with Up.computer:"],
+  ["this turn's UpComputer onboarding note", "this turn's Up.computer onboarding note"],
 ];
 
 export function upgradeCustomInstructions(text: string): string {
@@ -76,7 +80,7 @@ export function upgradeCustomInstructions(text: string): string {
  * gets it, so it stays short. The onboarding block is meant to be removed by
  * the chat that sets the user up (instructions_update on `allChats`).
  */
-export const DEFAULT_CUSTOM_INSTRUCTIONS = `In UpComputer, work is delegated. When the user describes work in a chat, create a task for a suitable background agent with the task tools (task_context first), unless the user prefers that you do it yourself; a task-agent run does its assigned task itself. Keep talking with the user while agents work.
+export const DEFAULT_CUSTOM_INSTRUCTIONS = `In Up.computer, work is delegated. When the user describes work in a chat, create a task for a suitable background agent with the task tools (task_context first), unless the user prefers that you do it yourself; a task-agent run does its assigned task itself. Keep talking with the user while agents work.
 ${INSTRUCTIONS_EDITING_RULE}
 
 ${ONBOARDING_BLOCK_START}
@@ -88,7 +92,7 @@ To install another agent the user asks for, run its official installer in your s
 When the user agrees, create the agents, then with one instructions_update of allChats add the agreed process to the text above and delete this block. If they decline, record that instead (e.g. "Work directly; delegate only when asked.") and delete the block too. In Plan mode these writes only dry-run: say so, and suggest switching to the default mode.
 The offer, brief and in the user's language, to agree on how to work:
 - I see you're new here; let's agree on the process.
-- The most effective way to work with UpComputer: start a new chat and say what you want done. I create a task and give it to a separate agent, so we keep talking while the work runs in the background.
+- The most effective way to work with Up.computer: start a new chat and say what you want done. I create a task and give it to a separate agent, so we keep talking while the work runs in the background.
 - New tasks queue: each starts when the previous one finishes. You can reorder the queue at any time, or describe a workflow, e.g. one agent implements, a second reviews, then the next task starts.
 - Agents can have their own instructions; I write them for you.
 ${EXAMPLE_AGENTS_LINE}

@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ExecutionEnvironmentPlatformOs } from "@t3tools/contracts/environment";
 import { toTelemetryProvider } from "@t3tools/contracts/server";
 import { useNavigate } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";
@@ -77,7 +78,8 @@ function NoAgentFirstRunScreen({ environmentId }: { readonly environmentId: Envi
   const providers = useAtomValue(serverEnvironment.providersValueAtom(environmentId));
   const startInstall = useStartFirstRunAgent(environmentId);
   const { status, retry } = useFirstRunAgentStatus(environmentId, setup.start === "install");
-  const place = useNoAgentScreenPlace(environmentId);
+  const os = useAtomValue(primaryServerConfigAtom)?.environment.platform.os ?? null;
+  const place = useNoAgentScreenPlace(environmentId, os);
   const record = (action: ScreenAction) =>
     recordClientEvent(environmentId, { event: "onboarding.no_agent_screen", ...action });
   const choose = (path: NoAgentScreenPath) =>
@@ -105,6 +107,7 @@ function NoAgentFirstRunScreen({ environmentId }: { readonly environmentId: Envi
   return (
     <NoAgentScreen
       place={place}
+      os={os}
       freeAgentReady={freeAgentReady}
       onInstall={() => {
         const attempt = setup.installClicks + 1;
@@ -155,15 +158,17 @@ type ScreenAction = Omit<
   "event"
 >;
 
-function useNoAgentScreenPlace(environmentId: EnvironmentId) {
-  const serverConfig = useAtomValue(primaryServerConfigAtom);
+function useNoAgentScreenPlace(
+  environmentId: EnvironmentId,
+  os: ExecutionEnvironmentPlatformOs | null,
+) {
   const { environments } = useEnvironments();
   const [local] = useState(
     () =>
       isElectron || (typeof window !== "undefined" && isLoopbackHostname(window.location.hostname)),
   );
   return noAgentScreenPlace({
-    os: serverConfig?.environment.platform.os ?? null,
+    os,
     local,
     environmentLabel:
       environments.find((environment) => environment.environmentId === environmentId)?.label ??

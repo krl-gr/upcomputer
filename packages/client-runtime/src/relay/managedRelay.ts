@@ -1238,6 +1238,7 @@ export const make = Effect.fn("ManagedRelayClient.make")(function* (
       Effect.withSpan("clientRuntime.managedRelay.registerLiveActivity"),
       withRelayClientTracing,
     ),
+    // Not a relay trace: apps also run this at every start without an account.
     resetTokenCache: Effect.acquireUseRelease(
       Effect.sync(() => {
         resetsInFlight += 1;
@@ -1252,7 +1253,7 @@ export const make = Effect.fn("ManagedRelayClient.make")(function* (
         Effect.sync(() => {
           resetsInFlight -= 1;
         }),
-    ).pipe(Effect.withSpan("clientRuntime.managedRelay.resetTokenCache"), withRelayClientTracing),
+    ).pipe(Effect.withSpan("clientRuntime.managedRelay.resetTokenCache")),
   });
 });
 

@@ -22,6 +22,7 @@ import {
 } from "../../../../apps/web/src/components/settings/settingsLayout.tsx";
 import { cn } from "../../../../apps/web/src/lib/utils.ts";
 import { readLocalApi } from "../../../../apps/web/src/localApi.ts";
+import { usePrimaryEnvironment } from "../../../../apps/web/src/state/environments.ts";
 import { parseLines, useComputerUseApi } from "./useComputerUseApi.ts";
 
 const PERMISSIONS: Readonly<
@@ -82,6 +83,13 @@ function statusSummary(computerUse: ComputerUseRuntimeSnapshot): {
   }
 }
 
+/** Names as the helper lists them: process names on Windows, accessibility names on Linux. */
+function exampleApps(os: string | undefined): string {
+  if (os === "windows") return "Notepad\nchrome\nmsedge";
+  if (os === "linux") return "Firefox\nGoogle Chrome\ngnome-text-editor";
+  return "Xcode\nSimulator\nGoogle Chrome";
+}
+
 const TONE_DOT: Record<ReturnType<typeof statusSummary>["tone"], string> = {
   muted: "bg-muted-foreground/40",
   ok: "bg-emerald-500",
@@ -93,6 +101,8 @@ function ComputerUseSettingsPage() {
   const gt = useGT();
   const m = useMessages();
   const api = useComputerUseApi();
+  const os = usePrimaryEnvironment()?.serverConfig?.environment.platform.os;
+  const isMac = os === "darwin";
   const [snapshot, setSnapshot] = useState<ComputerUseStateSnapshot>();
   const [allowedAppsDraft, setAllowedAppsDraft] = useState("");
   const [busyAction, setBusyAction] = useState<string>();
@@ -174,6 +184,8 @@ function ComputerUseSettingsPage() {
   } else {
     const summary = statusSummary(computerUse);
     const checking = busyAction === "doctor";
+    // Only macOS has permissions to check. Elsewhere the row shows what a failed check said.
+    const checkFailed = (computerUse.doctorStatus ?? "ok") !== "ok";
     // Before the first start no tools are known, so every required one reads as missing.
     const toolsMissing =
       (computerUse.status === "ready" || computerUse.tools.some((tool) => tool.available)) &&
@@ -194,7 +206,7 @@ function ComputerUseSettingsPage() {
             {gt`This Open Computer Use version lacks ${plural({ count: computerUse.missingRequiredTools.length }, { one: part`${gtN} required tool`, other: part`${gtN} required tools` })}. Update Up.computer.`}
           </span>
         ) : null}
-        {computerUse.settings.enabled ? (
+        {computerUse.settings.enabled && (isMac || checkFailed) ? (
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
             {permissions ? (
               permissions.map((permission) => (
@@ -217,7 +229,7 @@ function ComputerUseSettingsPage() {
                   )}
                 </span>
               ))
-            ) : computerUse.doctorStatus && computerUse.doctorStatus !== "ok" ? (
+            ) : checkFailed ? (
               <span className="whitespace-pre-wrap text-orange-600 dark:text-orange-300">
                 {computerUse.doctorMessage ?? gt`The permission check did not pass.`}
               </span>
@@ -266,7 +278,13 @@ function ComputerUseSettingsPage() {
       <SettingsSection title={gt`Computer Use`} hideTitle>
         <SettingsRow
           title={gt`Native desktop access`}
-          description={<T>Let agents see and use apps on this Mac.</T>}
+          description={
+            isMac ? (
+              <T>Let agents see and use apps on this Mac.</T>
+            ) : (
+              <T>Let agents see and use apps on this computer.</T>
+            )
+          }
           status={status}
           control={
             <Switch
@@ -344,7 +362,7 @@ function ComputerUseSettingsPage() {
             <Textarea
               value={allowedAppsDraft}
               onChange={(event) => setAllowedAppsDraft(event.currentTarget.value)}
-              placeholder={"Xcode\nSimulator\nGoogle Chrome"}
+              placeholder={exampleApps(os)}
               className="min-h-28 resize-y font-mono text-xs"
               disabled={unavailable}
             />

@@ -115,6 +115,12 @@ export const useArtifactPicture = (
   key: Parameters<typeof artifactStore.thumbnails.read>[0] | null,
 ) => useKeyedLoad(artifactStore.thumbnails, key);
 
+/** The command an environment's computer needs before it can make thumbnails; null when none. */
+export function useArtifactPreviewSetup(environmentId: EnvironmentId) {
+  const read = () => artifactStore.previewSetup.read(environmentId);
+  return useSyncExternalStore(artifactStore.previewSetup.subscribe, read, read);
+}
+
 /** The last value there was, so what is on screen stays until the next one is ready. */
 export function useLastValue<Value>(value: Value | undefined): Value | undefined {
   const [last, setLast] = useState(value);

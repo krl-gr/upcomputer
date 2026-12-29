@@ -1,5 +1,5 @@
 /**
- * `t3 cutover-v1` - moves an UpComputer V1 home onto v2, once, with the app
+ * `t3 cutover-v1` - moves an Up.computer V1 home onto v2, once, with the app
  * closed. The server does the same on its first start on a V1 home; this is
  * the manual way, and the retry after a failed cutover. It backs up first and
  * prints the command that undoes it. See `upcomputerCutover/V1Cutover.ts`.
@@ -30,7 +30,7 @@ export const cutoverV1Command = Command.make("cutover-v1", {
   ),
 }).pipe(
   Command.withDescription(
-    "Move an UpComputer V1 home onto v2: back up, migrate, import, and write a report.",
+    "Move an Up.computer V1 home onto v2: back up, migrate, import, and write a report.",
   ),
   Command.withHandler((flags) =>
     Effect.gen(function* () {

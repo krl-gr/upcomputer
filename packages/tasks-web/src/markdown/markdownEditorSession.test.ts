@@ -161,7 +161,7 @@ describe("MarkdownEditorSession", () => {
     expect(partly).toContain("<!-- /onboarding -->");
 
     const emptied = remove("Skip the offer", "agents or how to work.");
-    expect(emptied).toContain("In UpComputer, work is delegated.");
+    expect(emptied).toContain("In Up.computer, work is delegated.");
     expect(emptied).not.toContain("onboarding");
   });
 });

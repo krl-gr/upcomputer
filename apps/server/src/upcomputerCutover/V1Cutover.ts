@@ -1,6 +1,6 @@
 // oxlint-disable effecttsgo/node-builtin-import -- a one-off offline command: backups, session files and a restore script
 /**
- * The one-time move of an UpComputer V1 home onto v2. The server runs it on
+ * The one-time move of an Up.computer V1 home onto v2. The server runs it on
  * its first start on a V1 home, before anything opens the v2 database, and
  * `t3 cutover-v1` runs the same code by hand. v2 keeps its database next to
  * V1's (`statev2.sqlite` beside `state.sqlite`) and never writes the V1 file,
@@ -391,7 +391,7 @@ const backUp = Effect.fn("V1Cutover.backUp")(function* (userdata: string, backup
   }
   const restore = [
     "#!/bin/sh",
-    "# Puts the UpComputer V1 data back as it was before the cutover.",
+    "# Puts the Up.computer V1 data back as it was before the cutover.",
     "# Quit Up.computer first. The v2 database is kept in this folder, not deleted.",
     "set -eu",
     `U=${shellQuote(userdata)}`,
@@ -731,7 +731,7 @@ const cutoverHoldingLock = Effect.fn("V1Cutover.cutoverHoldingLock")(function* (
     );
   }
   if (!(yield* isUpcomputerV1Database(v1Path))) {
-    return yield* fail(`${v1Path} is not an UpComputer V1 database.`);
+    return yield* fail(`${v1Path} is not an Up.computer V1 database.`);
   }
 
   // A run that never finished (the app was closed or crashed) changed nothing
@@ -1033,7 +1033,7 @@ const cutoverHoldingLock = Effect.fn("V1Cutover.cutoverHoldingLock")(function* (
 });
 
 /**
- * Runs the cutover on server start when the home holds UpComputer V1 data and
+ * Runs the cutover on server start when the home holds Up.computer V1 data and
  * no v2 database yet. A failed cutover is not retried here: the server stays
  * down with the reason until the person retries (the desktop offers it, or
  * `t3 cutover-v1`).
@@ -1063,7 +1063,7 @@ export const runV1CutoverOnStart = Effect.fn("runV1CutoverOnStart")(function* (
       if (state?.status === "failed") return yield* fail(describeFailedV1Cutover(state));
       // Another starter may have published it between the checks above and the lock.
       if (NodeFS.existsSync(v2Path)) return "not-needed" as const;
-      yield* input.log("This home holds UpComputer V1 data; moving it to v2");
+      yield* input.log("This home holds Up.computer V1 data; moving it to v2");
       const { reportPath } = yield* cutoverHoldingLock({ ...input, homeDir });
       yield* input.log(`Done. Report: ${reportPath}`);
       return "completed" as const;

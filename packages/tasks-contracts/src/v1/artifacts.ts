@@ -5,6 +5,7 @@ import {
   ThreadId,
   TrimmedNonEmptyString,
 } from "@t3tools/contracts/baseSchemas";
+import { PreviewStreamHostSetup } from "@t3tools/contracts/preview";
 import * as Schema from "effect/Schema";
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
@@ -186,11 +187,17 @@ export type ArtifactStateInput = typeof ArtifactStateInput.Type;
 export const ArtifactThumbnailInput = Schema.Struct({
   ...versionInput.fields,
   theme: ArtifactTheme,
+  /** The client shows an `ArtifactPreviewSetup`. Without this it gets null instead, as before. */
+  setup: Schema.optional(Schema.Boolean),
 });
 export type ArtifactThumbnailInput = typeof ArtifactThumbnailInput.Type;
 
 export const ArtifactFile = Schema.Struct({ mediaType: Schema.String, base64: Schema.String });
 export type ArtifactFile = typeof ArtifactFile.Type;
+
+/** No thumbnail until the person runs a command on the server's computer. */
+export const ArtifactPreviewSetup = Schema.Struct({ setup: PreviewStreamHostSetup });
+export type ArtifactPreviewSetup = typeof ArtifactPreviewSetup.Type;
 
 /** `baseVersion` was not the current version: someone else saved first. Nothing was changed. */
 export class ArtifactConflict extends Schema.TaggedError<ArtifactConflict>()("ArtifactConflict", {
@@ -282,7 +289,7 @@ export const ArtifactsRpcGroup = RpcGroup.make(
   Rpc.make(ARTIFACTS_RPC_METHODS.thumbnail, {
     payload: ArtifactThumbnailInput,
     /** Null when this server cannot make one now, as while its browser is being installed. */
-    success: Schema.NullOr(ArtifactFile),
+    success: Schema.NullOr(Schema.Union([ArtifactFile, ArtifactPreviewSetup])),
     error: TaskError,
   }),
   Rpc.make(ARTIFACTS_RPC_METHODS.asset, {

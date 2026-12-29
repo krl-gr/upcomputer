@@ -7,8 +7,11 @@ import { artifactDocument } from "@t3tools/tasks-contracts/artifactDocument";
 import {
   TaskError,
   type ArtifactFile,
+  type ArtifactPreviewSetup,
   type ArtifactThumbnailInput,
 } from "@t3tools/tasks-contracts/v1";
+import * as HostProcess from "@t3tools/shared/HostProcess";
+import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
@@ -18,7 +21,11 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 
-import { HtmlRender, PreviewBrowser } from "../../../../apps/server/src/extensionApi.ts";
+import {
+  HtmlRender,
+  PreviewBrowser,
+  PreviewBrowserHost,
+} from "../../../../apps/server/src/extensionApi.ts";
 import { ArtifactService } from "./ArtifactService.ts";
 
 /** The top of the page as a phone-sized sheet, drawn at twice its size for sharp screens. */
@@ -33,12 +40,35 @@ const REVISION = 2;
 export class ArtifactThumbnails extends Context.Service<
   ArtifactThumbnails,
   {
-    /** Null while this server cannot make one: Markdown, no browser yet, or a page that fails. */
-    readonly get: (input: ArtifactThumbnailInput) => Effect.Effect<ArtifactFile | null, TaskError>;
+    /**
+     * Null while this server cannot make one: Markdown, no browser yet, or a page that fails. A
+     * computer that needs a setup command first gives that, to clients that can show it.
+     */
+    readonly get: (
+      input: ArtifactThumbnailInput,
+    ) => Effect.Effect<ArtifactFile | ArtifactPreviewSetup | null, TaskError>;
   }
 >()("@t3tools/tasks-server/artifacts/ArtifactThumbnails") {}
 
 const isTaskError = Schema.is(TaskError);
+const isHostError = Schema.is(
+  Schema.Union([
+    PreviewBrowserHost.PreviewBrowserSandboxError,
+    PreviewBrowserHost.PreviewBrowserLibrariesError,
+    PreviewBrowserHost.PreviewBrowserRootError,
+  ]),
+);
+
+/** How long a failed browser start speaks for the next pages when nothing cheaper can tell. */
+const BLOCKED_FOR_MS = 10_000;
+
+/** This computer, not a page, kept the browser from starting. */
+interface Blocked {
+  /** Null when no command helps, as for a server that runs as root. */
+  readonly setup: ArtifactPreviewSetup | null;
+  /** Whether it still holds. Each start that fails can take 20 seconds, so it is not just tried. */
+  readonly holds: Effect.Effect<boolean>;
+}
 
 export const make = Effect.gen(function* () {
   const artifacts = yield* ArtifactService;
@@ -46,9 +76,39 @@ export const make = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const random = yield* SecureRandom.SecureRandom;
+  const platform = yield* HostProcess.Platform;
   const captures = yield* Semaphore.make(2);
   /** Pages the browser failed on; asking again before a restart would only fail again. */
   const failed = new Set<string>();
+  let blocked: Blocked | undefined;
+
+  const stillBlocked = Effect.suspend(() => {
+    const current = blocked;
+    if (current === undefined) return Effect.undefined;
+    return Effect.map(current.holds, (holds) => (holds ? current : undefined));
+  });
+
+  const blockedBy = Effect.fn("ArtifactThumbnails.blockedBy")(function* (
+    error: PreviewBrowserHost.PreviewBrowserHostError,
+  ) {
+    if (error._tag === "PreviewBrowserRootError")
+      return { setup: null, holds: Effect.succeed(true) } satisfies Blocked;
+    const sandbox = error._tag === "PreviewBrowserSandboxError";
+    const setup = {
+      setup: {
+        need: sandbox ? ("sandbox" as const) : ("libraries" as const),
+        command: error.setupCommand,
+      },
+    };
+    const sandboxBlocked = PreviewBrowserHost.sandboxBlocked.pipe(
+      Effect.provideService(FileSystem.FileSystem, fileSystem),
+      Effect.provideService(HostProcess.Platform, platform),
+    );
+    // The setup command writes the missing profile, so the next picture after it is tried at once.
+    if (sandbox && (yield* sandboxBlocked)) return { setup, holds: sandboxBlocked };
+    const until = (yield* Clock.currentTimeMillis) + BLOCKED_FOR_MS;
+    return { setup, holds: Effect.map(Clock.currentTimeMillis, (now) => now < until) };
+  });
 
   const png = (bytes: Uint8Array): ArtifactFile => ({
     mediaType: "image/png",
@@ -61,6 +121,9 @@ export const make = Effect.gen(function* () {
   ) {
     // Another list may have asked for the same one while this waited.
     if (yield* fileSystem.exists(target)) return png(yield* fileSystem.readFile(target));
+    // Or its browser may have failed to start for a reason that holds for this page too.
+    const block = yield* stillBlocked;
+    if (block !== undefined) return block.setup;
     const version = yield* artifacts.version(input.id, input.version);
     // The browser takes no page this large, and its files would all be in memory to find that out.
     if (
@@ -97,17 +160,25 @@ export const make = Effect.gen(function* () {
         localImages: false,
       })
       .pipe(
-        Effect.catch((error) => {
-          // The browser may still be on its way; anything else is about this page or host.
-          if (error._tag !== "PreviewBrowserInstallingError") failed.add(target);
-          return Effect.logWarning("Could not make an artifact thumbnail", {
-            artifactId: input.id,
-            version: input.version,
-            reason: error._tag,
-          }).pipe(Effect.as(null));
-        }),
+        Effect.catch((error) =>
+          Effect.gen(function* () {
+            yield* Effect.logWarning("Could not make an artifact thumbnail", {
+              artifactId: input.id,
+              version: input.version,
+              reason: error._tag,
+            });
+            if (isHostError(error)) {
+              blocked = yield* blockedBy(error);
+              return blocked.setup;
+            }
+            // The browser may still be on its way; anything else is about this page.
+            if (error._tag !== "PreviewBrowserInstallingError") failed.add(target);
+            return null;
+          }),
+        ),
       );
-    if (shot === null) return null;
+    if (shot === null || "setup" in shot) return shot;
+    blocked = undefined;
     const bytes = Buffer.from(shot.png, "base64");
     yield* fileSystem.makeDirectory(path.dirname(target), { recursive: true });
     const partial = `${target}.${yield* random.uuidV4()}`;
@@ -128,7 +199,8 @@ export const make = Effect.gen(function* () {
         );
         if (yield* fileSystem.exists(target)) return png(yield* fileSystem.readFile(target));
         if (failed.has(target)) return null;
-        return yield* captures.withPermits(1)(capture(input, target));
+        const made = yield* captures.withPermits(1)(capture(input, target));
+        return made !== null && "setup" in made && !input.setup ? null : made;
       },
       Effect.mapError((cause) =>
         isTaskError(cause)
