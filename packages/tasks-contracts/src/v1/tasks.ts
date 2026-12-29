@@ -42,6 +42,16 @@ export type TaskDateTime = typeof TaskDateTime.Type;
 export const TaskAudience = Schema.Literals(["agent", "person"]);
 export type TaskAudience = typeof TaskAudience.Type;
 
+/** The Inbox project's folder, below the server's home. */
+export const INBOX_FOLDER = "tasks-inbox";
+
+/**
+ * Whether a project is the Inbox, which takes the tasks created without a project. By its folder:
+ * a rename keeps that, and a project of the person's own can also be called Inbox.
+ */
+export const isInboxProject = (project: { readonly workspaceRoot: string }) =>
+  project.workspaceRoot.split(/[\\/]/).at(-1) === INBOX_FOLDER;
+
 /** A routine is a person task planned again and again; it never starts agents. */
 export const TaskKind = Schema.Literals(["task", "routine"]);
 export type TaskKind = typeof TaskKind.Type;
