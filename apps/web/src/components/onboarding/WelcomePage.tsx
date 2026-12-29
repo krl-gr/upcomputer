@@ -99,6 +99,10 @@ import { readProjects, useProjects, waitForProject } from "../../state/entities"
 import { useEnvironmentIdentities, usePrimaryEnvironmentId } from "../../state/environments";
 import { useManagedPolicy } from "../../state/managedPolicy";
 import { appAtomRegistry } from "../../rpc/atomRegistry";
+import {
+  FreeAgentInstallButton,
+  offersFreeAgentInstall,
+} from "../../onboardingSurface/FreeAgentInstall";
 import { TelemetryNotice } from "../../onboardingSurface/TelemetryNotice";
 import { useProjectScans } from "../../onboarding/useProjectScans";
 import { projectEnvironment } from "../../state/projects";
@@ -717,6 +721,19 @@ function AgentsSection({
   const actionFor = (provider: ServerProvider) => {
     const state = stateOf(provider);
     const name = agentName(provider);
+    // UpComputer: turning on a free agent that is not there would leave nothing to install it.
+    if (
+      offersFreeAgentInstall(provider, settings?.providerInstances[provider.instanceId]?.config)
+    ) {
+      return (
+        <FreeAgentInstallButton
+          environmentId={environmentId}
+          agent={name}
+          size="xs"
+          disabled={!canManageProviders}
+        />
+      );
+    }
     if (state === "disabled") {
       return (
         <Button
