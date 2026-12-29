@@ -138,15 +138,19 @@ export function matchingArtifacts(
 
 export type ArtifactListStatus = "loading" | "failed" | "empty" | "no-match" | "ready";
 
-/** What the list says when `shown`, its artifacts that match, has none. */
+/**
+ * What the list says when `shown`, its artifacts that match, has none. `narrowed` is whether a
+ * filter or a search holds some back; without one, archived artifacts alone leave the list empty.
+ */
 export function artifactListStatus(
   all: ScopedArtifactList,
   shown: ReadonlyArray<ScopedArtifact>,
+  narrowed: boolean,
 ): ArtifactListStatus {
   if (shown.length > 0) return "ready";
   if (!all.loaded) return "loading";
   if (all.failed) return "failed";
-  return all.artifacts.length > 0 ? "no-match" : "empty";
+  return narrowed && all.artifacts.length > 0 ? "no-match" : "empty";
 }
 
 /** Every tag in use, whatever the filters. */
