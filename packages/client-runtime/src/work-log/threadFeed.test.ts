@@ -293,19 +293,41 @@ it("keeps the interrupted row for a compaction stopped before its provider start
   ).toContain("run_interrupt_result");
 });
 
-it("shows why a run stopped on its own row, not in the count of the work before it", () => {
+it.each([
+  { request: "Stopped by user", result: "Stopped by user", label: "Stopped by user" },
+  // Older servers wrote the same result for every reason.
+  {
+    request: "Task-agent run completed.",
+    result: "Run interrupted by user",
+    label: "Run finished",
+  },
+  {
+    request: "Stopped by user",
+    result: "Run interrupted before provider start",
+    label: "Stopped by user",
+  },
+])("shows '$label' on its own row for $request / $result", ({ request, result, label }) => {
   const rows = deriveThreadFeedPresentation(
     buildThreadFeed([
       projected(userMessage(), 0),
       projected(command(), 1),
       projected(
         {
-          ...base("interrupt-result", "2026-06-20T00:00:04.000Z", 2),
-          type: "run_interrupt_result",
-          status: "interrupted",
-          message: "Stopped by user",
+          ...base("interrupt-request", "2026-06-20T00:00:04.000Z", 2),
+          type: "run_interrupt_request",
+          status: "completed",
+          message: request,
         },
         2,
+      ),
+      projected(
+        {
+          ...base("interrupt-result", "2026-06-20T00:00:04.000Z", 3),
+          type: "run_interrupt_result",
+          status: "interrupted",
+          message: result,
+        },
+        3,
       ),
     ]),
     {
@@ -322,7 +344,7 @@ it("shows why a run stopped on its own row, not in the count of the work before 
     last?.type === "activity-group"
       ? last.activities.map((activity) => workEntryRowLabel(activity.workEntry))
       : null,
-  ).toEqual(["Stopped by user"]);
+  ).toEqual([label]);
 });
 
 it("folds a stopped run once a newer run has finished after it", () => {

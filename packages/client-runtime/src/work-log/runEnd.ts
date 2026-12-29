@@ -13,6 +13,21 @@ const USER_STOP_REASONS: ReadonlySet<string> = new Set([
   "Force stopped by user",
 ]);
 
+const STOPPED_BEFORE_START_RESULT = "Run interrupted before provider start";
+
+/**
+ * The reason a run was cut short. Its result usually repeats the request's, but older servers wrote
+ * "Run interrupted by user" on every result, and one from before the provider started names none.
+ */
+export function runInterruptReason(request: string | undefined, result: string): string {
+  if (request === undefined) return result;
+  return result === STOPPED_BEFORE_START_RESULT ||
+    USER_STOP_REASONS.has(request) ||
+    parseTaskAgentRunEndInterruptReason(request) !== null
+    ? request
+    : result;
+}
+
 /** Reads who ended a run from the reason on its interrupt item. */
 export function runEndOfInterrupt(reason: string): RunEnd {
   if (USER_STOP_REASONS.has(reason)) return "stopped-by-user";
