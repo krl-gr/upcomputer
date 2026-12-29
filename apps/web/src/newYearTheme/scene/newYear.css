@@ -144,7 +144,8 @@ html[data-theme-id^="new-year-"] [data-chat-composer-surface] {
 }
 
 html[data-theme-id^="new-year-"] [data-app-sidebar] {
-  border-color: var(--new-year-sidebar-edge);
+  /* The right panel's line. `index.css` outranks this rule in the dark looks. */
+  border-color: var(--contrast-border) !important;
 
   & [data-slot="sidebar-inner"] {
     background-image:
@@ -173,7 +174,6 @@ html[data-theme-id="new-year-dusk-light"] {
   --new-year-send: #dd6242;
   --new-year-on-send: #ffffff;
   --new-year-sidebar-tint: rgb(232 241 253 / 70%);
-  --new-year-sidebar-edge: rgb(255 255 255 / 65%);
 }
 html[data-theme-id="new-year-night-train-light"] {
   --new-year-veil: 0.92;
@@ -190,7 +190,6 @@ html[data-theme-id="new-year-night-train-light"] {
   --new-year-send: #e8694a;
   --new-year-on-send: #ffffff;
   --new-year-sidebar-tint: rgb(226 233 250 / 70%);
-  --new-year-sidebar-edge: rgb(255 255 255 / 60%);
 }
 html[data-theme-id="new-year-dusk-dark"] {
   --new-year-veil: 0.84;
@@ -215,7 +214,6 @@ html[data-theme-id="new-year-dusk-dark"] {
   --new-year-send: #ffb592;
   --new-year-on-send: #451a0c;
   --new-year-sidebar-tint: rgb(40 50 98 / 74%);
-  --new-year-sidebar-edge: rgb(200 214 255 / 13%);
 }
 html[data-theme-id="new-year-night-train-dark"] {
   --new-year-veil: 0.82;
@@ -232,7 +230,6 @@ html[data-theme-id="new-year-night-train-dark"] {
   --new-year-send: #ffae66;
   --new-year-on-send: #3b1c06;
   --new-year-sidebar-tint: rgb(13 20 52 / 60%);
-  --new-year-sidebar-edge: rgb(200 214 255 / 13%);
 }
 
 /* The picture is darker than the canvas the muted text is made for. */
