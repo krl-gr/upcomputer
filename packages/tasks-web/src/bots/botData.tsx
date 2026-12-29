@@ -345,11 +345,12 @@ export function BotAvatar({
 const noRequest = () => null;
 
 /**
- * Whether a run of a task from the bot's chat waits for an approval or an answer. Reads only
+ * Whether a task from the bot's chat waits for an approval or an answer. Reads only
  * the shells of the runs the bot list names, and re-renders only when the answer changes.
  */
 function useBotTaskRunRequest(environmentId: EnvironmentId, bot: Bot | undefined) {
   const key = (bot?.activeTaskRunThreadIds ?? []).join("\n");
+  const chatTaskAsks = bot?.chatTaskAsks;
   const atoms = useMemo(
     () =>
       (key ? key.split("\n") : []).map((threadId) =>
@@ -369,8 +370,12 @@ function useBotTaskRunRequest(environmentId: EnvironmentId, bot: Bot | undefined
     [atoms],
   );
   const read = useCallback(
-    () => botTaskRunRequest(atoms.map((atom) => appAtomRegistry.get(atom))),
-    [atoms],
+    () =>
+      botTaskRunRequest(
+        atoms.map((atom) => appAtomRegistry.get(atom)),
+        chatTaskAsks,
+      ),
+    [atoms, chatTaskAsks],
   );
   return botTaskRunRequestStatus(useSyncExternalStore(subscribe, read, noRequest));
 }

@@ -153,7 +153,9 @@ export function botStatusOf(
       completedAt: run?.completedAt,
       lastVisitedAt: chat?.lastVisitedAt,
     }),
-    botTaskRunRequestStatus(botTaskRunRequest((bot.activeTaskRunThreadIds ?? []).map(shell))),
+    botTaskRunRequestStatus(
+      botTaskRunRequest((bot.activeTaskRunThreadIds ?? []).map(shell), bot.chatTaskAsks),
+    ),
   );
 }
 
