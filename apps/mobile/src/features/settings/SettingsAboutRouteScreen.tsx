@@ -116,7 +116,7 @@ function AppSettingsSection() {
               : null;
 
   const versionRow = (
-    <View className="flex-row items-center gap-4 p-4">
+    <View className="flex-row items-center gap-3 p-4">
       <SymbolView
         name="info.circle"
         size={22}
@@ -124,11 +124,13 @@ function AppSettingsSection() {
         type="monochrome"
         weight="regular"
       />
-      <Text className="flex-1 text-lg text-foreground">
+      <Text textRole="body" className="flex-1 text-foreground">
         <T>Version</T>
       </Text>
       <View className="items-end">
-        <Text className="text-lg text-foreground-muted">{versionLabel}</Text>
+        <Text textRole="footnote" className="text-foreground-muted">
+          {versionLabel}
+        </Text>
         {statusLabel ? (
           <Text className="text-xs text-foreground-muted/70">{statusLabel}</Text>
         ) : null}
