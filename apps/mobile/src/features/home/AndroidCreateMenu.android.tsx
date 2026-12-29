@@ -2,7 +2,7 @@ import { useNavigation } from "@react-navigation/native";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useGT } from "gt-react-native";
 import { type ReactNode, useState } from "react";
-import { Pressable, StyleSheet, View, type ViewInstance } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View, type ViewInstance } from "react-native";
 
 import { UpIcon, type UpIconName } from "../../components/up-icons/UpIcon";
 import { AppText } from "../../components/ui/AppText";
@@ -109,6 +109,14 @@ export function AndroidCreateMenu(props: {
   const open = trackedPress("button", "fab.create", () =>
     containerNode?.measureInWindow((x, y, width, height) => setContainer({ x, y, width, height })),
   );
+  // The menu is laid out over the button's place at opening, which a turned or resized window moves.
+  const { width, height } = useWindowDimensions();
+  const windowSize = `${width}x${height}`;
+  const [openedIn, setOpenedIn] = useState(windowSize);
+  if (openedIn !== windowSize) {
+    setOpenedIn(windowSize);
+    close();
+  }
   useHardwareBack(container !== null, () => {
     close();
     return true;
