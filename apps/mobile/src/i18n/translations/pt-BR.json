@@ -2126,6 +2126,7 @@
   "514df1d43762b1f4": "Escolha um ambiente em Transcrever em para gerenciar os modelos e o provedor na nuvem dele.",
   "5e35e364facce359": "Microfones",
   "19263db00cd9f2e1": "Modelos, provedores na nuvem, microfones e leitura em voz alta",
+  "112ed14a0a64cf42": "Configurações avançadas de voz",
   "488fc9e2bd5323f0": ["Baixar ", ["model"]],
   "62f9788402a6a6eb": "A entrada de voz usa o primeiro microfone conectado desta lista. Toque em uma linha para reordená-la. Um microfone com fio ou Bluetooth é adicionado pelo nome quando é detectado ou usado; deslize para a esquerda em um microfone com nome para esquecê-lo.",
   "4e85a11ace639888": "Detectar microfones conectados",

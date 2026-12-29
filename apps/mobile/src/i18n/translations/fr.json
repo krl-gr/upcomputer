@@ -2126,6 +2126,7 @@
   "514df1d43762b1f4": "Choisissez un environnement sous Transcrire sur pour gérer ses modèles et son fournisseur cloud.",
   "5e35e364facce359": "Micros",
   "19263db00cd9f2e1": "Modèles, fournisseurs cloud, micros et lecture à voix haute",
+  "112ed14a0a64cf42": "Paramètres vocaux avancés",
   "488fc9e2bd5323f0": ["Télécharger ", ["model"]],
   "62f9788402a6a6eb": "La saisie vocale utilise le premier micro connecté de cette liste. Touchez une ligne pour la réordonner. Un micro filaire ou Bluetooth est ajouté par son nom lorsqu’il est détecté ou utilisé ; balayez vers la gauche sur un micro nommé pour l’oublier.",
   "4e85a11ace639888": "Détecter les micros connectés",

@@ -2126,6 +2126,7 @@
   "514df1d43762b1f4": "Välj en miljö under Transkribera på för att hantera dess modeller och molnleverantör.",
   "5e35e364facce359": "Mikrofoner",
   "19263db00cd9f2e1": "Modeller, molnleverantörer, mikrofoner och uppläsning",
+  "112ed14a0a64cf42": "Avancerade röstinställningar",
   "488fc9e2bd5323f0": ["Ladda ned ", ["model"]],
   "62f9788402a6a6eb": "Röstinmatning använder den första anslutna mikrofonen i listan. Tryck på en rad för att ändra ordningen. En trådbunden mikrofon eller Bluetooth-mikrofon läggs till med namn när den upptäcks eller används; svep åt vänster på en namngiven mikrofon för att glömma den.",
   "4e85a11ace639888": "Hitta anslutna mikrofoner",

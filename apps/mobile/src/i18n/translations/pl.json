@@ -2126,6 +2126,7 @@
   "514df1d43762b1f4": "Wybierz środowisko w sekcji Transkrybuj na, aby zarządzać jego modelami i dostawcą chmury.",
   "5e35e364facce359": "Mikrofony",
   "19263db00cd9f2e1": "Modele, dostawcy chmury, mikrofony i czytanie na głos",
+  "112ed14a0a64cf42": "Zaawansowane ustawienia głosu",
   "488fc9e2bd5323f0": ["Pobierz ", ["model"]],
   "62f9788402a6a6eb": "Wprowadzanie głosowe używa pierwszego połączonego mikrofonu z tej listy. Stuknij wiersz, aby zmienić kolejność. Mikrofon przewodowy lub Bluetooth jest dodawany z nazwą, gdy zostanie wykryty lub użyty; przesuń w lewo na nazwanym mikrofonie, aby go zapomnieć.",
   "4e85a11ace639888": "Wykryj połączone mikrofony",
