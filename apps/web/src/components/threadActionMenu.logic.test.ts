@@ -106,12 +106,10 @@ describe("buildSidebarThreadMenuItems", () => {
     // What the product composition collects: menu fields plus its own runner.
     const featureActions = [
       {
-        id: "feature:move" as const,
-        label: "Move to project",
-        icon: "folder",
-        children: [{ id: "feature:move/demo" as const, label: "Demo" }],
+        id: "feature:bot" as const,
+        label: "Turn into bot",
+        icon: "bot",
         run: () => {},
-        choiceIds: new Set(["demo"]),
       },
     ];
     const items = buildSidebarThreadMenuItems({
@@ -121,10 +119,9 @@ describe("buildSidebarThreadMenuItems", () => {
     });
     // Windows and Linux send the items over Electron IPC, which clones them.
     expect(structuredClone(items)).toContainEqual({
-      id: "feature:move",
-      label: "Move to project",
+      id: "feature:bot",
+      label: "Turn into bot",
       separatorBefore: true,
-      children: [{ id: "feature:move/demo", label: "Demo" }],
     });
   });
 

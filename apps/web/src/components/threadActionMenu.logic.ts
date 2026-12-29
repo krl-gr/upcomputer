@@ -141,7 +141,6 @@ export interface ThreadActionMenuState {
     readonly id: `feature:${string}`;
     readonly label: string;
     readonly icon?: string;
-    readonly children?: ReadonlyArray<ContextMenuItem<`feature:${string}`>>;
   }>;
   /** Guest links need their own grant, so the caller checks it instead of `canOperate`. */
   readonly canShareWithGuest?: boolean;
@@ -526,11 +525,7 @@ export function buildSidebarThreadMenuItems(
     ],
     // UpComputer: product features' entries, such as turning a chat into a bot.
     // Only menu fields: actions also carry `run`, and Electron's native menu call rejects functions.
-    (state.featureActions ?? []).map(({ id, label, children }) => ({
-      id,
-      label,
-      ...(children === undefined ? {} : { children }),
-    })),
+    (state.featureActions ?? []).map(({ id, label }) => ({ id, label })),
     [
       {
         id: "archive",
@@ -701,7 +696,6 @@ export function buildThreadActionMenuItems(
       id: action.id,
       label: action.label,
       ...(action.icon === undefined ? {} : { icon: action.icon }),
-      ...(action.children === undefined ? {} : { children: action.children }),
       ...(index === 0 ? { separatorBefore: true } : {}),
     })),
     {
