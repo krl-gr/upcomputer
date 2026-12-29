@@ -247,15 +247,17 @@ else
   fetch_status=0
   fetch "${base_url}/${tag}/SHA256SUMS" "${staging}/SHA256SUMS" || fetch_status=$?
   if [ "$fetch_status" -eq 44 ]; then
-    case "$tag" in
-      core-v*) fail "Up.computer ${version} has no server download. Only nightly builds have one so far; set T3CODE_CHANNEL=nightly" ;;
-      *) fail "Up.computer ${version} has no server download. Try a newer nightly build" ;;
-    esac
+    : > "${staging}/SHA256SUMS"
   elif [ "$fetch_status" -ne 0 ]; then
     fail "could not download the release checksums"
   fi
   expected="$(grep " \*\{0,1\}${archive}\$" "${staging}/SHA256SUMS" | cut -d' ' -f1)"
-  [ -n "$expected" ] || fail "Up.computer ${version} has no server download for ${platform}-${arch}"
+  if [ -z "$expected" ]; then
+    case "$tag" in
+      core-v*) fail "Up.computer ${version} has no server download. Only nightly builds have one so far; set T3CODE_CHANNEL=nightly" ;;
+      *) fail "Up.computer ${version} has no server download for ${platform}-${arch}. Try a newer nightly build" ;;
+    esac
+  fi
   download "${base_url}/${tag}/${archive}" "${staging}/${archive}" || fail "could not download ${archive}"
 
   step "Verifying the download..."

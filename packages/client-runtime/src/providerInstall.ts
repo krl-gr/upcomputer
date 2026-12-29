@@ -73,7 +73,7 @@ export function vendorInstallerNote(
     provider.runtimePaths !== undefined ||
     installation?.canRemove === true
     ? null
-    : msg`Runs ${{ vendor }}'s installer, which may also change your shell profile.`;
+    : msg`Runs ${{ vendor }}'s installer, which may also change your PATH.`;
 }
 
 export type ProviderInstallStep =

@@ -15,6 +15,7 @@ import {
 import * as Option from "effect/Option";
 
 import { cn } from "../../lib/utils";
+import { InlineCodeText } from "../InlineCodeText";
 import { formatDesktopSshTarget } from "./EnvironmentRow";
 import { Input } from "../ui/input";
 import { CommandShortcut } from "../ui/command";
@@ -687,11 +688,15 @@ export function AddEnvironmentDialog({
                 : gt`Add Environment`}
           </DialogTitle>
           <DialogDescription>
-            {routeTarget
-              ? gt`Pair this machine again over another address, such as its Tailscale name. It joins the existing routes instead of adding a second machine.`
-              : prefill
-                ? gt`Create a pairing code on ${{ environment: prefill.label }}, in its Settings → Sharing & access or with \`up auth pairing create\`, and enter it here.`
-                : gt`Pair another environment to this client.`}
+            {routeTarget ? (
+              gt`Pair this machine again over another address, such as its Tailscale name. It joins the existing routes instead of adding a second machine.`
+            ) : prefill ? (
+              <InlineCodeText
+                text={gt`Create a pairing code on ${{ environment: prefill.label }}, in its Settings → Sharing & access or with \`up auth pairing create\`, and enter it here.`}
+              />
+            ) : (
+              gt`Pair another environment to this client.`
+            )}
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>

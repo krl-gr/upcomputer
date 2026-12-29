@@ -269,7 +269,7 @@ describe("the row under the composer", () => {
     };
     await render(<UpComputerComposerContextRow {...rowProps({ envLocked: true })} />);
     expect(visibleText(container.querySelector("[data-context-row-workspace]"))).toBe(
-      "Local checkoutmain",
+      "Current checkoutmain",
     );
   });
 

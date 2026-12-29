@@ -11,15 +11,25 @@ history. Only one ready agent is needed to start chatting.
 
 ## First launch of the desktop app
 
-The Up.computer desktop app skips the Welcome page on a new installation and opens
-straight into a chat. While it sets up your first agent, the composer shows
-**Setting up your agent…**. The app downloads OpenCode by itself, about 50 MB,
+The Up.computer desktop app skips the Welcome page on a new installation. On a computer with no
+agent installed it opens on **Let's get you an agent**, with three choices:
+
+- **Install a free agent** opens a new chat and sets up OpenCode there.
+- **Ask your own agent** copies a setup prompt for Claude, ChatGPT or any agent you already use.
+- **Set up myself** opens the Welcome page.
+
+If an agent such as Claude or Codex is installed but not signed in, the app opens on a new chat
+and sets up OpenCode by itself.
+
+While it sets up OpenCode, the composer shows
+**Setting up your agent…**. The app downloads OpenCode, about 50 MB,
 with no terminal and no account. New threads use OpenCode's automatic model, a free
 OpenCode Zen model, which moves to another free model by itself if that one stops
 being free. A model you choose in **Settings → Threads** stays chosen.
 If OpenCode 1.14.19 or newer is already installed, the app uses it and
 downloads nothing. If an agent you already use, such as Claude or Codex, is
-installed and signed in, the app keeps it for new threads and downloads nothing.
+installed and signed in, the app opens on a new chat, keeps that agent for new threads and
+downloads nothing.
 
 If the download or OpenCode's first start fails, for example without a network
 connection, the app tries once more by itself. If that fails too, the composer says

@@ -142,6 +142,18 @@ function editorPlugin(hooks: MarkdownEditorHooks) {
         reportMenu(view);
       },
     }),
+    appendTransaction: (transactions, previous, state) => {
+      if (!transactions.some((transaction) => transaction.docChanged)) return null;
+      const markers = emptyOnboardingMarkers(state.doc);
+      // A text loaded with an empty block is not rewritten by a click.
+      if (markers.length === 0 || emptyOnboardingMarkers(previous.doc).length > 0) return null;
+      return markers.reduceRight((tr, { from, to }) => {
+        const $from = state.doc.resolve(from);
+        return $from.parent.childCount === 1
+          ? tr.delete($from.before(), $from.after())
+          : tr.delete(from, to);
+      }, state.tr);
+    },
     props: {
       handleKeyDown: (view, event) => {
         if (hooks.onKey(event)) return true;
@@ -167,7 +179,9 @@ function editorPlugin(hooks: MarkdownEditorHooks) {
       decorations: (state) => {
         const { doc } = state;
         const first = doc.firstChild;
-        if (doc.childCount !== 1 || !first?.isTextblock || first.content.size > 0) return null;
+        if (doc.childCount !== 1 || !first?.isTextblock || first.content.size > 0) {
+          return hiddenMarkers(doc);
+        }
         return DecorationSet.create(doc, [
           Decoration.node(0, first.nodeSize, {
             class: "markdown-editor-placeholder",
@@ -177,6 +191,49 @@ function editorPlugin(hooks: MarkdownEditorHooks) {
       },
     },
   });
+}
+
+const ONBOARDING_MARKER = /^<!-- (\/?)onboarding\b.*-->$/;
+
+interface OnboardingMarker {
+  readonly from: number;
+  readonly to: number;
+  readonly closing: boolean;
+}
+
+function onboardingMarkers(doc: ProseNode): ReadonlyArray<OnboardingMarker> {
+  const markers: Array<OnboardingMarker> = [];
+  doc.descendants((node, pos) => {
+    const match = node.type.name === "html" ? ONBOARDING_MARKER.exec(node.attrs.value) : null;
+    if (match) markers.push({ from: pos, to: pos + node.nodeSize, closing: match[1] === "/" });
+  });
+  return markers;
+}
+
+/** Up.computer finds its onboarding block by these comments, so they stay in the text, out of sight. */
+function hiddenMarkers(doc: ProseNode): DecorationSet {
+  return DecorationSet.create(
+    doc,
+    onboardingMarkers(doc).map(({ from, to }) => Decoration.node(from, to, { class: "hidden" })),
+  );
+}
+
+/**
+ * The markers of an onboarding block with only blank space left in it. Nobody sees them, so they
+ * must go with its text. A selection past either end of the block deletes one of them itself.
+ */
+function emptyOnboardingMarkers(doc: ProseNode): ReadonlyArray<OnboardingMarker> {
+  const markers = onboardingMarkers(doc);
+  const start = markers.find((marker) => !marker.closing);
+  if (!start) return markers;
+  const end = markers.find((marker) => marker.closing && marker.from >= start.to);
+  let blank = true;
+  doc.nodesBetween(start.to, end?.from ?? doc.content.size, (node) => {
+    if (node.isText ? node.text?.trim() : node.isLeaf && node.type.name !== "hardbreak") {
+      blank = false;
+    }
+  });
+  return blank ? (end ? [start, end] : [start]) : [];
 }
 
 /**
