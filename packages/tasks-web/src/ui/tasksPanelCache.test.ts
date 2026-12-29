@@ -25,6 +25,7 @@ const rows = (count: number, changed?: number) =>
     rank: String(index).padStart(6, "0"),
     title: index === changed ? "Changed" : `Task ${index}`,
     status: "To Do",
+    tags: [],
     runCounts: [],
   })) as unknown as TaskPageResult["tasks"];
 

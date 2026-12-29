@@ -388,6 +388,8 @@ export const TaskPageCursor = Schema.Struct({
 export type TaskPageCursor = typeof TaskPageCursor.Type;
 /** The `lastRun` value for tasks that never ran. */
 export const TASK_LAST_RUN_NONE = "none";
+/** The tag value for tasks without tags. No real tag is empty. */
+export const TASK_TAG_NONE = "";
 /** Only tasks whose latest run (latest start) has this raw status, or `none`: never ran. */
 const TaskLastRunFilter = Schema.optional(TrimmedNonEmptyString);
 /** Only the values, or every value except them, which covers values that turn up later. */
@@ -399,7 +401,7 @@ export type TaskListChoice = typeof TaskListChoice.Type;
 /** Filters of several values. An older server ignores them, so a client checks its rows too. */
 const TaskListChoiceFields = {
   projectChoice: Schema.optional(TaskListChoice),
-  /** A task has a choice's tags when it has any of them. */
+  /** A task passes with any tag that the choice shows; `TASK_TAG_NONE` stands for having none. */
   tagChoice: Schema.optional(TaskListChoice),
   /** Values as in `lastRun`. */
   lastRunChoice: Schema.optional(TaskListChoice),

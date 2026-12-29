@@ -18,6 +18,7 @@ import {
   taskWorkflowVersionOf,
   TaskId,
   type TaskEvent,
+  TASK_TAG_NONE,
 } from "@t3tools/tasks-contracts/v1";
 import { taskRunPresentation, groupTaskRunCounts } from "./taskRunPresentation.ts";
 import { runListStartsWithLatestRun } from "@t3tools/tasks-client/taskRunStatus";
@@ -712,7 +713,9 @@ export function TasksView(props: TasksViewProps) {
           ...triggerTags,
           ...filters.tags.values,
         ]),
-      ].sort((left, right) => left.localeCompare(right)),
+      ]
+        .filter((tag) => tag !== TASK_TAG_NONE)
+        .sort((left, right) => left.localeCompare(right)),
     [filters.tags, props.knownTags, props.tasks, triggerTags],
   );
   const tagLabelOf = (tag: string) => tagLabel(tag, props.agents, gt`Bot`);
