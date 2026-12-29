@@ -9,6 +9,7 @@ import {
 } from "~/state/desktopCliCommand";
 import { useEnvironmentQuery } from "~/state/query";
 import { Button } from "../ui/button";
+import { InlineCodeText } from "../InlineCodeText";
 
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { SettingsRow } from "./settingsLayout";
@@ -102,7 +103,7 @@ export function CliCommandSettingsRow() {
   return (
     <SettingsRow
       {...searchableSetting("cli-command")}
-      description={description}
+      description={<InlineCodeText text={description} />}
       control={
         <div className="flex gap-2">
           {state.pathSetup && !state.pathSetup.added ? (

@@ -31,6 +31,7 @@ import {
 import * as Option from "effect/Option";
 import { mSource, msg, T, useGT, useMessages, plural, part } from "gt-react";
 import type { MessageResolver } from "../../i18n/messages";
+import { InlineCodeText } from "../InlineCodeText";
 
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { cn } from "../../lib/utils";
@@ -908,12 +909,20 @@ function ConfiguredCloudLinkRow({
       ) : linkRevoked ? (
         <SettingsRow
           title={setting("t3-connect").title}
-          description={gt`This environment was removed from UpComputer Connect. Run \`up connect link\` on the host to link it again.`}
+          description={
+            <InlineCodeText
+              text={gt`This environment was removed from UpComputer Connect. Run \`up connect link\` on the host to link it again.`}
+            />
+          }
         />
       ) : (
         <SettingsRow
           title={setting("t3-connect").title}
-          description={gt`Run \`up connect link\` on the host, then restart Up.computer there.`}
+          description={
+            <InlineCodeText
+              text={gt`Run \`up connect link\` on the host, then restart Up.computer there.`}
+            />
+          }
         />
       )}
       {signedOut && showSwitch ? null : (
