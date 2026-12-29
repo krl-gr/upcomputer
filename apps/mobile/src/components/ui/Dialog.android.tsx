@@ -167,7 +167,7 @@ export function Host() {
   ) : null;
 }
 
-export function Confirm({ open, onClose, ...request }: ConfirmProps) {
+export function ConfirmDialog({ open, onClose, ...request }: ConfirmProps) {
   return open ? (
     <DialogPresentation
       request={request}
