@@ -75,6 +75,22 @@ export function workerFiltersFor(
     : { ...saved, projectId: null };
 }
 
+/**
+ * What New task opens with: the project the list shows, so the new task appears in it, as the
+ * desktop's `preferredProject` picks it. Without a project filter the task goes to Inbox.
+ */
+export function newWorkerTaskParams(
+  environmentId: EnvironmentId,
+  saved: WorkerTaskFilters,
+  projects: readonly { readonly id: string; readonly environmentId: EnvironmentId }[],
+): { readonly environmentId: string; readonly projectId?: string } {
+  const { projectId } = workerFiltersFor(
+    saved,
+    projects.filter((project) => project.environmentId === environmentId),
+  );
+  return { environmentId: String(environmentId), ...(projectId === null ? {} : { projectId }) };
+}
+
 /** How many filters differ from their defaults, as the desktop's Filters button counts them. */
 export function appliedWorkerTaskFilterCount(filters: WorkerTaskFilters): number {
   return [

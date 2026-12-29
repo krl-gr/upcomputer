@@ -8,9 +8,14 @@ import { UpIcon, type UpIconName } from "../../components/up-icons/UpIcon";
 import { AppText } from "../../components/ui/AppText";
 import { OverlayPortal } from "../../components/ui/OverlayPortal";
 import { useHardwareBack } from "../../lib/backHandler";
+import { useProjects } from "../../state/entities";
 import { useWorkspaceState } from "../../state/workspace";
 import { useBotSections } from "../bots/botsData";
-import { chooseTasksEnvironment, tasksEnvironments } from "../tasks/taskListState";
+import {
+  chooseTasksEnvironment,
+  newWorkerTaskParams,
+  tasksEnvironments,
+} from "../tasks/taskListState";
 import { useTasksAccess } from "../tasks/tasksRpc";
 import { useTasksPreferences } from "../tasks/tasksPreferences";
 import { trackedPress } from "../observability/uiAnalytics";
@@ -27,7 +32,8 @@ interface CreateChoice {
 
 /**
  * What Chats can start, as the iPhone starts them from its group headers: a chat, a bot on the
- * first computer the Bots group shows, and a worker task on the computer Tasks shows.
+ * first computer the Bots group shows, and a worker task on the computer and in the project
+ * Tasks shows.
  */
 function useCreateChoices(onNewChat: () => void): ReadonlyArray<CreateChoice> {
   const gt = useGT();
@@ -38,6 +44,7 @@ function useCreateChoices(onNewChat: () => void): ReadonlyArray<CreateChoice> {
     .map((environment) => environment.environmentId);
   const botEnvironmentId = useBotSections(connected)[0]?.environmentId ?? null;
   const preferences = useTasksPreferences();
+  const projects = useProjects();
   const taskEnvironmentId = chooseTasksEnvironment(
     tasksEnvironments(environments),
     preferences.environmentId as EnvironmentId | null,
@@ -74,7 +81,10 @@ function useCreateChoices(onNewChat: () => void): ReadonlyArray<CreateChoice> {
       track: "tasks.create",
       onPress: () =>
         taskEnvironmentId !== null &&
-        navigation.navigate("TaskCreate", { environmentId: String(taskEnvironmentId) }),
+        navigation.navigate(
+          "TaskCreate",
+          newWorkerTaskParams(taskEnvironmentId, preferences.workerFilters, projects),
+        ),
     },
   ];
 }

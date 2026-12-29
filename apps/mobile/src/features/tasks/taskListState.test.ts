@@ -10,6 +10,7 @@ import {
   canCreateTask,
   chooseTasksEnvironment,
   DEFAULT_WORKER_TASK_FILTERS,
+  newWorkerTaskParams,
   projectsForFilter,
   taskListCountsInput,
   taskListEmptyState,
@@ -104,6 +105,19 @@ describe("project filter", () => {
     expect(workerFiltersFor(saved, projects)).toEqual({ ...saved, projectId: null });
     expect(appliedWorkerTaskFilterCount(workerFiltersFor(saved, projects))).toBe(1);
     expect(workerFiltersFor({ ...saved, projectId: "shop" }, projects).projectId).toBe("shop");
+  });
+
+  it("starts a new task in the project the list shows, and in Inbox without one", () => {
+    const [here, there] = [EnvironmentId.make("here"), EnvironmentId.make("there")];
+    const known = [
+      { id: "shop", environmentId: here },
+      { id: "films", environmentId: there },
+    ];
+    const params = (projectId: string | null) =>
+      newWorkerTaskParams(here, { ...filters, projectId }, known);
+    expect(params("shop")).toEqual({ environmentId: "here", projectId: "shop" });
+    expect(params("films")).toEqual({ environmentId: "here" });
+    expect(params(null)).toEqual({ environmentId: "here" });
   });
 });
 
