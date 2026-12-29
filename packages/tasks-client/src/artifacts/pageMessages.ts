@@ -20,8 +20,8 @@ export type ArtifactPageMessage =
   | { readonly type: "state"; readonly patch: ArtifactStateInput["patch"] }
   | { readonly type: "pick"; readonly pick: ArtifactPick }
   | { readonly type: "escape" }
-  /** Whether the page is dark where the phone's status bar covers it. */
-  | { readonly type: "top"; readonly dark: boolean }
+  /** Whether the page is dark where the phone's status bar covers it; null when it cannot tell. */
+  | { readonly type: "top"; readonly dark: boolean | null }
   | { readonly type: "link"; readonly href: string };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -62,7 +62,9 @@ export function readArtifactPageMessage(data: unknown): ArtifactPageMessage | nu
     case "pick":
       return { type: "pick", pick: readPick(data) };
     case "top":
-      return typeof data.dark === "boolean" ? { type: "top", dark: data.dark } : null;
+      return typeof data.dark === "boolean" || data.dark === null
+        ? { type: "top", dark: data.dark }
+        : null;
     case "link":
       return typeof data.href === "string" ? { type: "link", href: data.href } : null;
     default:

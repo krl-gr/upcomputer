@@ -125,21 +125,38 @@ export const ARTIFACT_BRIDGE = `(boot) => {
   // The phone's status bar lies over the page's top edge, so the app has to know if that is dark.
   const pixel = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true });
   let statusBar = false;
-  let topDark = null;
+  let topDark;
   let topAsked = false;
+  // What an element paints, topmost first. A gradient counts as the color at its top; one that
+  // only fills letters or draws a pattern does not cover the element.
+  const paintsOf = (style) => {
+    const covers = style.webkitBackgroundClip !== "text" && !/px/.test(style.backgroundSize);
+    const gradients = covers ? style.backgroundImage.split("-gradient(").slice(1) : [];
+    return [
+      ...gradients.map((gradient) => {
+        const colors = gradient.match(/(rgba?|color|(ok)?(lab|lch))\\([^()]*\\)/g) ?? ["transparent"];
+        return /^(to top|0deg)/.test(gradient) ? colors.at(-1) : colors[0];
+      }),
+      style.backgroundColor,
+    ];
+  };
+  const isTopDark = () => {
+    for (let node = document.elementFromPoint(innerWidth / 2, 1); node; node = node.parentElement)
+      for (const color of paintsOf(getComputedStyle(node))) {
+        pixel.clearRect(0, 0, 1, 1);
+        pixel.fillStyle = color;
+        pixel.fillRect(0, 0, 1, 1);
+        const [red, green, blue, alpha] = pixel.getImageData(0, 0, 1, 1).data;
+        if (alpha >= 128) return red * 0.299 + green * 0.587 + blue * 0.114 < 140;
+      }
+    // Nothing to go by, so the app keeps its own style.
+    return null;
+  };
   const reportTop = () => {
     topAsked = false;
     if (!statusBar) return;
-    for (let node = document.elementFromPoint(innerWidth / 2, 1); node; node = node.parentElement) {
-      pixel.clearRect(0, 0, 1, 1);
-      pixel.fillStyle = getComputedStyle(node).backgroundColor;
-      pixel.fillRect(0, 0, 1, 1);
-      const [red, green, blue, alpha] = pixel.getImageData(0, 0, 1, 1).data;
-      if (alpha < 128) continue;
-      const dark = red * 0.299 + green * 0.587 + blue * 0.114 < 140;
-      if (dark !== topDark) post("top", { dark: (topDark = dark) });
-      return;
-    }
+    const dark = isTopDark();
+    if (dark !== topDark) post("top", { dark: (topDark = dark) });
   };
   const askTop = () => {
     if (topAsked || !statusBar) return;
