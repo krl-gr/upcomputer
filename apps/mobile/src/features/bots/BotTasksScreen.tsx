@@ -76,6 +76,17 @@ export function BotTasksScreen({ route }: StaticScreenProps<BotTasksParams>) {
           detail={gt`Reconnect to see this bot's tasks.`}
           variant="plain"
         />
+      ) : load.state === "loading" &&
+        (access?.availability === "failed" || access?.availability === "unavailable") ? (
+        <EmptyState
+          title={gt`Couldn't load tasks`}
+          detail={
+            access.availability === "unavailable"
+              ? gt`Update this computer's Up.computer to see its tasks here.`
+              : ""
+          }
+          variant="plain"
+        />
       ) : load.state === "loading" ? (
         <AppActivityIndicator
           className="my-8"
