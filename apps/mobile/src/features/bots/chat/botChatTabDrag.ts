@@ -45,6 +45,8 @@ export interface TabRowLayout {
   readonly view: number;
   /** The room the chat's own tab takes before them; none in split view, whose chat is beside. */
   readonly lead: number;
+  /** The room "+" takes after them, when it is not an icon tab's own. */
+  readonly last?: number;
   readonly ids: ReadonlyArray<string>;
   readonly widths: Readonly<Record<string, number>>;
   /** The tabs the composer takes: a task's own, while it takes quotes. */
@@ -141,7 +143,7 @@ function totalWidth(row: TabRowLayout, ids: ReadonlyArray<string>) {
 /** Where the panel's tabs start in the row's content, and how far that content scrolls. */
 function extent(row: TabRowLayout, tabs: number) {
   "worklet";
-  const content = row.lead + ICON_TAB_WIDTH + tabs;
+  const content = row.lead + (row.last ?? ICON_TAB_WIDTH) + tabs;
   const inset = Math.max(ROW_EDGE, (row.view - content) / 2);
   return {
     first: inset + row.lead,

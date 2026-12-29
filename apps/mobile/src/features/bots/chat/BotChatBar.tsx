@@ -176,6 +176,12 @@ export function BotChatTabStrip(props: {
   const gt = useGT();
   const panelOpen = useBotChatPanelOpen(threadKey) || beside;
   const model = useBotChatTabs(threadKey);
+  const [rowWidth, setRowWidth] = useState(0);
+  // An Android column's icons move closer together while that keeps the last ones on screen.
+  const iconWidth =
+    beside && Platform.OS === "android" && rowWidth > 0
+      ? besideIconWidth(rowWidth, model?.tabs.length ?? 0)
+      : ICON_TAB_WIDTH;
   const menu = useBotChatMenu(threadKey);
   const screenReader = useScreenReaderEnabled();
   const closeMenu = () => setBotChatMenu(threadKey, null);
@@ -283,10 +289,12 @@ export function BotChatTabStrip(props: {
         pointerEvents="box-none"
         className="absolute right-0 left-0"
         style={[{ bottom: props.bottom, height: BOT_CHAT_BAR_HEIGHT }, rowVisibilityStyle]}
+        onLayout={(event) => setRowWidth(event.nativeEvent.layout.width)}
       >
         <TabRow
           drag={drag}
           selected={selected}
+          iconWidth={iconWidth}
           dragging={held?.dragged === true}
           // An artifact fills the panel in its own colours, which the screen's would smudge.
           fades={!(beside && selected?.startsWith(ARTIFACT_TAB_FAMILY))}
@@ -318,6 +326,7 @@ export function BotChatTabStrip(props: {
                 label={tab.title}
                 title={tab.titled ? tab.title : undefined}
                 meter={tab.meter}
+                iconWidth={iconWidth}
                 pill={pill === tab.id}
                 selected={selected === tab.id}
               />
@@ -336,6 +345,7 @@ export function BotChatTabStrip(props: {
             <TabButton
               icon="plus"
               label={gt`Add a view`}
+              iconWidth={iconWidth}
               pill={pill === ADD_TAB}
               selected={false}
               onPress={() =>
@@ -372,6 +382,15 @@ export function BotChatTabStrip(props: {
   );
 }
 
+/** The narrowest an icon tab gets: Material's touch target, less the row's own height over it. */
+const ICON_TAB_MIN_WIDTH = 44;
+
+/** How wide each icon tab and "+" can be so that all of them fit a column's row. */
+function besideIconWidth(rowWidth: number, tabs: number) {
+  const fitting = Math.floor((rowWidth - 2 * ROW_EDGE) / (tabs + 1));
+  return Math.min(ICON_TAB_WIDTH, Math.max(ICON_TAB_MIN_WIDTH, fitting));
+}
+
 const EDGE_SWIPE_WIDTH = 16;
 const TASK_TAB_MAX_WIDTH = 200;
 const TAB_ICON = 26;
@@ -403,6 +422,8 @@ function TabRow(props: {
   readonly selected: string | null;
   readonly dragging: boolean;
   readonly fades: boolean;
+  /** How wide "+" is. */
+  readonly iconWidth: number;
   /** Whether a dragged tab can go up out of the row. */
   readonly canLeave: boolean;
   /** The chat's own tab, none in split view, and "+", which hold the row's ends. */
@@ -422,6 +443,7 @@ function TabRow(props: {
     row.set({
       view,
       lead,
+      last: props.iconWidth,
       widths,
       ids: tabs.map((tab) => tab.id),
       quotable: tabs.flatMap((tab) => (tab.quotable ? [tab.id] : [])),
@@ -431,7 +453,12 @@ function TabRow(props: {
     // A drag scrolls the row itself, and a tab just added has no width yet.
     const ids = tabs.map((tab) => tab.id);
     if (id === null || dragging || view === 0 || (width === undefined && ids.includes(id))) return;
-    const layout = { view, lead, widths, ids, quotable: [] };
+    // An Android column never leaves half of "+" at its edge behind the last tab.
+    if (Platform.OS === "android" && lead === 0 && id === ids.at(-1)) {
+      scroller.current?.scrollToEnd();
+      return;
+    }
+    const layout = { view, lead, last: props.iconWidth, widths, ids, quotable: [] };
     const from = scroll.get();
     const to = revealTab(layout, id, from);
     if (Math.abs(to - from) >= 1) scroller.current?.scrollTo({ x: to });
@@ -648,6 +675,7 @@ function TabButton(props: {
   readonly title?: string | undefined;
   /** A live meter in place of the icon, as wide as it needs: the Limits tab's subscriptions. */
   readonly meter?: "limits" | undefined;
+  readonly iconWidth?: number;
   readonly pill: boolean;
   /** Held by a finger over everything else: always the raised surface, which can fade and shrink. */
   readonly lifted?: boolean;
@@ -657,12 +685,12 @@ function TabButton(props: {
 }) {
   const raised = useBotChatRaisedStyle();
   const surface = useBotChatSurface();
-  const { title, pill, meter, lifted = false } = props;
+  const { title, pill, meter, lifted = false, iconWidth = ICON_TAB_WIDTH } = props;
   const shape = title
     ? { ...PILL_SHAPE, maxWidth: TASK_TAB_MAX_WIDTH, gap: 8, paddingHorizontal: 16 }
     : meter
-      ? { ...PILL_SHAPE, minWidth: ICON_TAB_WIDTH, paddingHorizontal: METER_TAB_EDGE }
-      : { ...PILL_SHAPE, width: ICON_TAB_WIDTH };
+      ? { ...PILL_SHAPE, minWidth: iconWidth, paddingHorizontal: METER_TAB_EDGE }
+      : { ...PILL_SHAPE, width: iconWidth };
   const iconTint = pill ? "accent-icon" : "accent-icon-muted";
   const content = (
     <>
