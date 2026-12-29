@@ -287,18 +287,20 @@ export const COMPOSER_SNOW: Readonly<
   Record<NewYearScene, Readonly<Record<ThemeAppearance, SnowLook>>>
 > = {
   dusk: {
-    light: { seed: 11, colors: ["#ffffff", "#f6f9ff", "#a9bfe4"] },
+    light: { seed: 11, colors: ["#ffffff", "#f6f9ff", "#a9bfe4"], flake: "#b9cbeb" },
     dark: {
       seed: 11,
       colors: ["#eeeaff", "#c9c6f0", "#9292cc"],
+      flake: "#eeeaff",
       warm: [170, 360, "rgba(255,176,138,.42)"],
     },
   },
   "night-train": {
-    light: { seed: 17, colors: ["#ffffff", "#f1f5ff", "#b4c4ea"] },
+    light: { seed: 17, colors: ["#ffffff", "#f1f5ff", "#b4c4ea"], flake: "#bccbee" },
     dark: {
       seed: 17,
       colors: ["#dfe7ff", "#aebcec", "#6f83c4"],
+      flake: "#dfe7ff",
       warm: [400, 420, "rgba(255,176,110,.34)"],
     },
   },

@@ -49,6 +49,15 @@ const scene = () => document.querySelector<HTMLElement>(".new-year-scene");
 const card = () => page.getByRole("region", { name: "New Year theme" });
 const cardSwitch = () => card().getByRole("switch", { name: "New Year theme" });
 
+const composerCard = () => document.querySelector<HTMLElement>("[data-chat-composer-surface]")!;
+
+/** A move of the pointer `x` pixels along the composer's top edge, met there by `target`. */
+function movePointerOverSnow(target: Element, x: number, pointerType: "mouse" | "touch") {
+  const { left, top } = composerCard().getBoundingClientRect();
+  const at = { clientX: left + x, clientY: top };
+  target.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerType, ...at }));
+}
+
 const emulate = (features: ReadonlyArray<{ readonly name: string; readonly value: string }>) =>
   cdp().send("Emulation.setEmulatedMedia", { features: [...features] });
 
@@ -170,11 +179,12 @@ it("moves only while it is watched, and never with reduced motion", async () => 
     { name: "prefers-reduced-motion", value: "reduce" },
   ]);
   await vi.waitFor(() => expect(scene()?.dataset.motion).toBe("still"));
-  // Neither coming back to the window nor a sent message starts the loop again.
+  // Nothing starts it again: not coming back to the window, a sent message or brushing the snow.
   window.dispatchEvent(new Event("focus"));
   expect(scene()?.dataset.motion).toBe("still");
   const frames = vi.spyOn(window, "requestAnimationFrame");
   noteNewYearSend();
+  movePointerOverSnow(composerCard(), 300, "mouse");
   expect(frames).not.toHaveBeenCalled();
   frames.mockRestore();
   expect(scene()?.dataset.motion).toBe("still");
@@ -185,6 +195,44 @@ it("moves only while it is watched, and never with reduced motion", async () => 
   const canvas = scene()!.querySelector("canvas")!;
   const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
   expect(data.some((value, index) => index % 4 === 3 && value > 0)).toBe(true);
+});
+
+it("lets the mouse brush snow off the composer, which stays as usable, until the snow is back", async () => {
+  await using _app = await openNewThread();
+  await cardSwitch().click();
+  const canvas = () => document.querySelector<HTMLCanvasElement>("[data-new-year-snow] canvas");
+  await vi.waitFor(() => expect(canvas()).not.toBeNull());
+  /** How much snow is painted above the card's edge, `x` pixels along it. */
+  const snowAt = (x: number) => {
+    const ratio = canvas()!.width / canvas()!.offsetWidth;
+    const { data } = canvas()!
+      .getContext("2d")!
+      .getImageData(Math.round((x + 20) * ratio), 0, 1, Math.round(22 * ratio));
+    return data.reduce((sum, value, index) => (index % 4 === 3 ? sum + value : sum), 0);
+  };
+  const [here, there] = [snowAt(300), snowAt(500)];
+  expect(here).toBeGreaterThan(0);
+
+  movePointerOverSnow(composerCard(), 500, "touch");
+  // As over a menu or a dialog that covers the composer.
+  movePointerOverSnow(document.body, 500, "mouse");
+  // Hovering waits until the card itself, not the snow over it, is what the mouse meets.
+  await page.elementLocator(composerCard()).hover({ position: { x: 300, y: 2 } });
+  await vi.waitFor(() => expect(snowAt(300)).toBeLessThan(here / 10));
+  expect(snowAt(500)).toBe(there);
+
+  const editor = page.getByTestId("composer-editor");
+  await editor.click();
+  await userEvent.keyboard("Snow day");
+  await expect.element(editor).toHaveTextContent("Snow day");
+
+  const now = performance.now.bind(performance);
+  const later = vi.spyOn(performance, "now").mockImplementation(() => now() + 90_000);
+  try {
+    await vi.waitFor(() => expect(snowAt(300)).toBe(here), { timeout: 3000 });
+  } finally {
+    later.mockRestore();
+  }
 });
 
 it.each([
