@@ -1,8 +1,8 @@
 import { Pressable, View } from "react-native";
 import { useResolveClassNames } from "uniwind";
 
-import { AppText } from "./AppText";
 import type { AppBarTitlePill } from "./AppBar.types";
+import { TitlePillLabel } from "./TitlePillLabel";
 
 /** Material's top app bar with a leading 40dp avatar beside the title, the whole pair one target. */
 export function HeaderTitlePill(props: AppBarTitlePill) {
@@ -10,9 +10,7 @@ export function HeaderTitlePill(props: AppBarTitlePill) {
   const content = (
     <>
       <View className="size-10 items-center justify-center">{props.icon}</View>
-      <AppText textRole="title" numberOfLines={1} className="shrink text-header-foreground">
-        {props.label}
-      </AppText>
+      <TitlePillLabel label={props.label} large />
     </>
   );
   const className = "h-12 max-w-full flex-row items-center gap-3 self-start rounded-full pr-4";

@@ -3,8 +3,8 @@ import { Pressable, View, useWindowDimensions } from "react-native";
 
 import { HeaderItemsWidthContext } from "../../native/header-items-width";
 import { useNativeColumnLayoutMetrics } from "../../native/native-layout-metrics";
-import { AppText as Text } from "./AppText";
 import type { AppBarTitlePill } from "./AppBar.types";
+import { TitlePillLabel } from "./TitlePillLabel";
 
 // A glass bar button's height and width; the bar counts this item as one button.
 const BAR_BUTTON_SIZE = 44;
@@ -23,13 +23,7 @@ export function HeaderTitlePill(props: AppBarTitlePill) {
   const content = (
     <>
       <View className="shrink-0">{props.icon}</View>
-      <Text
-        numberOfLines={1}
-        ellipsizeMode="tail"
-        className="shrink text-[17px] font-t3-medium text-header-foreground"
-      >
-        {props.label}
-      </Text>
+      <TitlePillLabel label={props.label} />
     </>
   );
   const style = {

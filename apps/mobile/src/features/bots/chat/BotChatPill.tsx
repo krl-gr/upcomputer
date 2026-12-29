@@ -1,7 +1,7 @@
 import { Platform, Pressable, View } from "react-native";
 
 import type { AppBarTitlePill } from "../../../components/ui/AppBar.types";
-import { AppText as Text } from "../../../components/ui/AppText";
+import { TitlePillLabel } from "../../../components/ui/TitlePillLabel";
 import { BOT_CHAT_CONTROL_HEIGHT } from "./botChatChrome";
 import { ChromeCapsule } from "./ChromeCapsule";
 
@@ -40,13 +40,7 @@ export function BotChatPill(props: AppBarTitlePill) {
         isInteractive
       >
         <View className="shrink-0">{props.icon}</View>
-        <Text
-          numberOfLines={1}
-          ellipsizeMode="tail"
-          className="shrink text-[17px] font-t3-medium text-header-foreground"
-        >
-          {props.label}
-        </Text>
+        <TitlePillLabel label={props.label} />
       </ChromeCapsule>
     </Pressable>
   );
