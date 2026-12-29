@@ -9,6 +9,8 @@ import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
+import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
+import type { ProjectIconColor } from "@t3tools/contracts/project";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
 import { StackActions, useNavigation } from "@react-navigation/native";
 import { part, plural, useGT, useMessages } from "gt-react-native";
@@ -39,8 +41,21 @@ import { useThreadPr } from "../../../state/use-thread-pr";
 import { openSettings } from "../../settings/settings-navigation";
 import { ThreadRunCountNumbers, useThreadRunCounts } from "../../tasks/ThreadRunCounts";
 import { CustomSnoozeSheet } from "../../threads/CustomSnoozeSheet";
-import { useThreadRowMetrics, type ThreadRowItemContent } from "../../threads/thread-list-items";
-import { selectedThreadRowColors } from "../../threads/thread-list-row-appearance";
+import {
+  addThreadToNewGroup,
+  joinThreadGroup,
+  removeThreadFromGroup,
+} from "../../threads/threadGroupActions";
+import { ThreadGroupTint } from "../../threads/ThreadGroupEditSheet";
+import {
+  ThreadGroupRail,
+  useThreadRowMetrics,
+  type ThreadRowItemContent,
+} from "../../threads/thread-list-items";
+import {
+  selectedThreadRowColors,
+  THREAD_LIST_GROUP_INSETS,
+} from "../../threads/thread-list-row-appearance";
 import type { ThreadRowProviderInstance } from "../../threads/thread-provider-instance";
 import {
   resolveThreadListProviderStack,
@@ -61,6 +76,9 @@ import { sidebarRowLayoutHasItem } from "./sidebarRowLayout";
 import { useSelectedRowColor, useSidebarSurface } from "./sidebarSurface";
 import { sidebarThreadMenuActions } from "./sidebarThreadMenu";
 import { sidebarThreadStatusWord } from "./sidebarThreadStatus";
+
+/** The `mx-2` around a row on the iOS sidebar. */
+const SIDEBAR_ROW_MARGIN = 8;
 
 export interface SidebarThreadRowActions {
   readonly onSelect: (thread: EnvironmentThreadShell) => void;
@@ -90,6 +108,13 @@ export interface SidebarThreadRowSurfaceProps {
   readonly snoozed: boolean;
   readonly projectFiltered: boolean;
   readonly selected: boolean;
+  /** Listed under a thread group's heading, so the group's line runs beside it. */
+  readonly grouped?: boolean | undefined;
+  readonly groupColor?: ProjectIconColor | undefined;
+  /** The last row its group's heading lists. */
+  readonly groupEnd?: boolean | undefined;
+  /** Its group holds the open thread. */
+  readonly groupActive?: boolean | undefined;
   /** Paint the grouped-card color instead of the screen, for rows inside a Settings card. */
   readonly onGroupedCard?: boolean | undefined;
   readonly providers: ReadonlyArray<ThreadListProvider> | undefined;
@@ -224,6 +249,9 @@ export function SidebarThreadRowSurface(props: SidebarThreadRowSurfaceProps) {
     },
   };
 
+  // Upstream's group line, tint and heading expect rows inset only on Android; ours are inset
+  // only in the iOS sidebar.
+  const groupInset = sidebar ? -SIDEBAR_ROW_MARGIN : THREAD_LIST_GROUP_INSETS.marginLeft;
   const hasRunCounts = props.runCounts.length > 0 && !props.snoozed;
   const accessibilityActions = [
     ...(props.onOpenPullRequests && prBadgeLabel
@@ -247,7 +275,10 @@ export function SidebarThreadRowSurface(props: SidebarThreadRowSurfaceProps) {
               ? "bg-grouped-card"
               : "bg-screen"
       }
-      style={props.selected && selectedColor ? { backgroundColor: selectedColor } : undefined}
+      style={{
+        ...(props.selected && selectedColor ? { backgroundColor: selectedColor } : {}),
+        ...(props.grouped ? { paddingLeft: metrics.projectIconSize + 8 } : {}),
+      }}
       accessibilityRole="button"
       accessibilityState={{ selected: props.selected }}
       accessibilityLabel={[
@@ -276,6 +307,22 @@ export function SidebarThreadRowSurface(props: SidebarThreadRowSurfaceProps) {
       track={props.track}
       onPress={props.onPress}
     >
+      {props.grouped ? (
+        <View
+          pointerEvents="none"
+          className="absolute inset-y-0"
+          style={{ left: groupInset, right: groupInset }}
+        >
+          {props.groupColor ? (
+            <ThreadGroupTint color={props.groupColor} end={props.groupEnd === true} />
+          ) : null}
+          <ThreadGroupRail
+            end={props.groupEnd === true}
+            active={props.groupActive === true}
+            sidebarPane={sidebar !== null}
+          />
+        </View>
+      ) : null}
       <SidebarRowLines
         layout={props.rowLayout}
         sidebar={Boolean(sidebar)}
@@ -362,6 +409,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
   readonly snoozeSupported: boolean;
   readonly pinningSupported: boolean;
   readonly titleRegenerationSupported: boolean;
+  /** The thread groups to offer, or null when this thread can't be grouped. */
+  readonly threadGroups: ReadonlyArray<ThreadGroup> | null;
+  readonly grouped: boolean;
+  readonly groupColor: ProjectIconColor | undefined;
+  readonly groupEnd: boolean;
+  readonly groupActive: boolean;
   readonly turnIntoBotOffered: boolean;
   /** The list shows one project, so rows leave out its icons and the menu offers All projects. */
   readonly projectFiltered: boolean;
@@ -449,6 +502,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
         : props.project && !props.project.isScratch
           ? { project: props.project.title }
           : null,
+      threadGroups: props.threadGroups && {
+        grouped: thread.group != null,
+        joinable: props.threadGroups.filter((group) => group.id !== thread.group?.id),
+      },
       turnIntoProject: canTurnThreadIntoProject(thread)
         ? { enabled: threadCanArchive(thread.runtime) }
         : null,
@@ -475,6 +532,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
       });
     if (event === "filter-project") actions.onFilterProject(thread);
     if (event === "show-all-projects") actions.onFilterProject(null);
+    if (event === "group:new") addThreadToNewGroup(thread, m);
+    if (event === "group:remove") removeThreadFromGroup(thread, m);
+    if (event.startsWith("group:join:"))
+      joinThreadGroup(thread, event.slice("group:join:".length), m);
     if (event === "turn-into-project") void turnThreadIntoProject(thread);
     if (event === "turn-into-bot")
       navigation.navigate("BotSettings", {
@@ -531,6 +592,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
       snoozed={props.snoozed}
       projectFiltered={props.projectFiltered}
       selected={props.selected}
+      grouped={props.grouped}
+      groupColor={props.groupColor}
+      groupEnd={props.groupEnd}
+      groupActive={props.groupActive}
       providers={props.providers}
       providerInstance={props.providerInstance}
       environmentLabel={props.environmentLabel}

@@ -19,6 +19,8 @@ import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time
 import type { PendingNewTask } from "../../../state/pending-new-tasks-model";
 import { useServerConfigs } from "../../../state/entities";
 import { threadListEnvironmentsAtom } from "../../../state/presentation";
+import { threadRowPermissionsAtom } from "../../../state/thread-row-permissions-atom";
+import { environmentThreadShells } from "../../../state/threads";
 import type { ThreadPrPresentation } from "../../../state/thread-pr-presentation";
 import type { WorkspaceEnvironment } from "../../../state/workspaceModel";
 import { chatsBotEnvironmentIds, useBotSections } from "../../bots/botsData";
@@ -109,6 +111,8 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
   );
   const environmentsState = useAtomValue(threadListEnvironmentsAtom);
   const serverConfigs = useServerConfigs();
+  const threadGroups = useAtomValue(environmentThreadShells.listedThreadGroupsAtom);
+  const rowPermissions = useAtomValue(threadRowPermissionsAtom);
   const botEnvironmentIds = chatsBotEnvironmentIds(home.environments, home.selectedEnvironmentId);
   const botSections = useBotSections(botEnvironmentIds);
   const botsByEnvironment = new Map<EnvironmentId, ReadonlyArray<Bot>>(
@@ -280,6 +284,13 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
         titleRegenerationSupported={environmentsState.titleRegenerationEnvironmentIds.has(
           thread.environmentId,
         )}
+        threadGroups={
+          rowPermissions.get(thread.environmentId)?.canGroupThreads === true ? threadGroups : null
+        }
+        grouped={item.item.outline !== undefined}
+        groupColor={item.item.outline?.color}
+        groupEnd={item.item.groupEnd === true}
+        groupActive={item.item.groupActive === true}
         turnIntoBotOffered={bots !== undefined && canBecomeBotChat(thread, bots)}
         projectFiltered={input.scopedProjectGroup !== null}
         selected={scopedThreadKey(thread.environmentId, thread.id) === input.selectedThreadKey}

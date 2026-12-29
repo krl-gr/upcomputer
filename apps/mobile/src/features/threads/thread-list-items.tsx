@@ -700,7 +700,7 @@ const GROUP_RAIL_RADIUS = 4;
  * The web sidebar's group connector: a line under the heading's chevron that branches into the
  * middle of each row with a rounded elbow and ends at the last row's elbow.
  */
-function ThreadGroupRail(props: {
+export function ThreadGroupRail(props: {
   readonly end: boolean;
   readonly active: boolean;
   readonly sidebarPane: boolean;

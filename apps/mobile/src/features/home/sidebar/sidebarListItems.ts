@@ -29,7 +29,7 @@ const isShelf = (item: ThreadListRowItem) =>
   item.type === "list-settled-shelf";
 
 /**
- * The thread list in the desktop sidebar's groups: Pinned (only with a pinned thread), then
+ * The thread list in the desktop sidebar's sections: Pinned (only with a pinned thread), then
  * Threads, each closing to its header. The shelves after them keep their own headers.
  */
 export function sidebarListItems(
@@ -41,8 +41,22 @@ export function sidebarListItems(
   const shelvesAt = items.findIndex(isShelf);
   const active = shelvesAt < 0 ? items : items.slice(0, shelvesAt);
   const shelves = shelvesAt < 0 ? [] : items.slice(shelvesAt);
-  const pinned = active.filter((item) => item.type === "list-thread" && item.item.pinned);
-  const threads = active.filter((item) => !(item.type === "list-thread" && item.item.pinned));
+  // One pinned thread brings its whole thread group into Pinned: the heading and unpinned members.
+  const pinnedGroupIds = new Set(
+    active.flatMap((item) =>
+      item.type === "list-group" && item.heading.section === "pinned"
+        ? [item.heading.group.id]
+        : [],
+    ),
+  );
+  const isPinned = (item: ThreadListRowItem) => {
+    if (item.type === "list-group") return item.heading.section === "pinned";
+    if (item.type !== "list-thread") return false;
+    const groupId = item.item.thread.group?.id;
+    return item.item.pinned || (groupId !== undefined && pinnedGroupIds.has(groupId));
+  };
+  const pinned = active.filter(isPinned);
+  const threads = active.filter((item) => !isPinned(item));
   return [
     ...(pinned.length > 0
       ? [
