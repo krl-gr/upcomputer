@@ -9496,7 +9496,7 @@
   "4a5322248e3eb6a1": "Mise à jour requise",
   "fb86ececef091faa": ["Mettez à jour cet environnement pour gérer ", ["name"], "."],
   "4737b0dad5c901c7": ["Vérification de ", ["name"], "."],
-  "2d2ebf90be26bf17": ["Exécute le programme d’installation de ", ["vendor"], ", qui peut aussi modifier votre profil shell."],
+  "23de6b8baac4ae22": ["Exécute le programme d’installation de ", ["vendor"], ", qui peut aussi modifier votre PATH."],
   "f069a45313594bae": ["S’installe sur ", ["environment"], "."],
   "661c0c350ffee76c": ["Télécharge ", ["size"], " Mo sur ", ["environment"], "."],
   "194825587b4774fd": ["Téléchargement de ", ["downloaded"], " Mo sur ", ["total"], " Mo."],
