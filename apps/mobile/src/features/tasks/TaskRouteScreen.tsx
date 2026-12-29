@@ -285,7 +285,7 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
           menus={[{ title: gt`More actions`, icon: "up.more-horizontal", items: moreItems }]}
         />
       )}
-      <ScreenContent>
+      <ScreenContent avoidsKeyboard={tab === null}>
         <NativeScrollView
           ref={scrollRef}
           className="flex-1"
