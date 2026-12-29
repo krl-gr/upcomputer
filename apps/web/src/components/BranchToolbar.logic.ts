@@ -137,9 +137,7 @@ export function resolveLockedWorkspaceLabel(
 ): string {
   if (activeWorktreePath)
     return activeWorktreePath.split(/[\\/]/).findLast(Boolean) ?? resolve(msg("Worktree"));
-  return effectiveEnvMode === "worktree"
-    ? resolveEnvModeLabel("worktree", resolve)
-    : resolve(msg("Local checkout"));
+  return resolveEnvModeLabel(effectiveEnvMode, resolve);
 }
 
 export interface PreviousWorktreeSeed {
