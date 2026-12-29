@@ -280,10 +280,7 @@ export function AgentTableRow(props: AgentTableRowProps) {
           {agent.name}
         </button>
       </td>
-      <td
-        className="align-middle truncate px-4 py-4 text-muted-foreground"
-        title={agent.config.interactionMode ?? "default"}
-      >
+      <td className="align-middle truncate px-4 py-4 text-muted-foreground" title={modelLabel}>
         {modelLabel}
       </td>
       <td className="align-middle truncate px-4 py-4 text-muted-foreground" title={triggerLabel}>
@@ -1016,7 +1013,7 @@ export function AgentsView(props: AgentsViewProps) {
                             }),
                           });
                         }}
-                        triggerClassName="h-8 w-auto max-w-full border-0 !bg-transparent text-right text-sm font-normal shadow-none [&_[data-composer-control-chevron]]:hidden"
+                        triggerClassName="h-8 w-auto max-w-full sm:max-w-full border-0 !bg-transparent text-right text-sm font-normal shadow-none [&_[data-composer-control-chevron]]:hidden"
                       />
                     ) : (
                       <span className="truncate text-foreground">{detailModelLabel}</span>
@@ -1380,7 +1377,7 @@ export function AgentsView(props: AgentsViewProps) {
                             };
                           })
                         }
-                        triggerClassName="h-8 w-auto max-w-full border-0 !bg-transparent text-right text-sm font-normal shadow-none [&_[data-composer-control-chevron]]:hidden"
+                        triggerClassName="h-8 w-auto max-w-full sm:max-w-full border-0 !bg-transparent text-right text-sm font-normal shadow-none [&_[data-composer-control-chevron]]:hidden"
                       />
                     </DetailSidebarRow>
                   ) : null}
