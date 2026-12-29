@@ -179,7 +179,10 @@ export function SidebarProjectsGroup(props: {
   ];
   const runMenu = (project: EnvironmentProject, event: string) => {
     if (event === "new-chat") props.onNewChat(project);
-    if (event === "settings") openSettings(navigation, "SettingsProjectOverview");
+    if (event === "settings")
+      openSettings(navigation, "SettingsProjectOverview", {
+        project: { environmentId: project.environmentId, projectId: project.id },
+      });
     if (event === "copy-path") copyTextWithHaptic(project.workspaceRoot);
   };
   return (

@@ -556,7 +556,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
       });
     }
     if (event === "copy-thread-id") copyTextWithHaptic(thread.id, { target: "thread-id" });
-    if (event === "project-settings") openSettings(navigation, "SettingsProjectOverview");
+    if (event === "project-settings")
+      openSettings(navigation, "SettingsProjectOverview", {
+        project: { environmentId: thread.environmentId, projectId: thread.projectId },
+      });
     if (event === "archive") actions.onArchive(thread);
     if (event === "delete") actions.onDelete(thread);
     if (event === "snooze:custom") {
