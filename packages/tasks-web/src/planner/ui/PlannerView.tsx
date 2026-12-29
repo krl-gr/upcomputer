@@ -22,7 +22,7 @@ import {
 import { usePlannerAvailability } from "../../environmentApi.ts";
 import type { TasksStateTarget } from "@t3tools/tasks-client/state/tasksState";
 import { FloatingActions } from "../../ui/FloatingActions.tsx";
-import { agentTriggerTags } from "../../ui/pageFilters.ts";
+import { agentTriggerTags } from "../../ui/tagSuggestions.ts";
 import type { HandOffAgent } from "../logic/handOff.ts";
 import type { TasksWebProject } from "../../ui/shared.ts";
 import { WorkspaceViewLayout } from "../../ui/WorkspaceViewLayout.tsx";

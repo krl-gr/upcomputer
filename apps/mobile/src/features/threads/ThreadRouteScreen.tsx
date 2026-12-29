@@ -1,3 +1,4 @@
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import * as Dialog from "../../components/ui/Dialog";
 import { projectPanelPath } from "@t3tools/client-runtime/project-entry-path";
 import { type EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
@@ -1687,7 +1688,7 @@ function ThreadRouteContent(
         render={renderSidePanel}
         onReveal={handleOpenSidePanel}
       />
-      <Dialog.Confirm
+      <ConfirmDialog
         open={askedStopTarget !== null && askedStopTarget === stopTarget}
         title={gt`Stop agent?`}
         message={gt`Stop ${{ label: selectedThread.title }}?`}

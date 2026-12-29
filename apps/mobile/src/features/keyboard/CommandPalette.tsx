@@ -391,8 +391,8 @@ export function CommandPalette(props: {
       {
         key: "scheduledTasks",
         kind: "action",
-        title: gt`Scheduled tasks`,
-        searchTerms: ["schedule", "automations", "recurring"],
+        title: gt`Scheduled prompts`,
+        searchTerms: ["schedule", "scheduled tasks", "automations", "recurring"],
         run: () => openSettings(navigation, "SettingsScheduledTasks"),
       },
       {

@@ -13,7 +13,7 @@ import {
 import type { TaskScheduleEntry } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react-native";
 import { memo, useEffect, useEffectEvent, useRef, useState, type ComponentRef } from "react";
-import { Animated, Pressable, View } from "react-native";
+import { Animated, Pressable, useWindowDimensions, View } from "react-native";
 import { Gesture, GestureDetector, ScrollView } from "react-native-gesture-handler";
 
 import { AppText as Text } from "../../../components/ui/AppText";
@@ -25,6 +25,8 @@ import { formatHourLabel } from "./plannerText";
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 /** The hour labels' column. The desktop's is 72px with the minutes; the phone shows the hour. */
 const TIME_COLUMN = 46;
+/** Past this the days would be too narrow, so the hours stop growing. */
+const HOUR_MAX_FONT_SCALE = 2;
 /** How close to the grid's top or bottom edge a drag scrolls it, and how fast. */
 const EDGE = 36;
 const EDGE_STEP = 10;
@@ -78,6 +80,8 @@ export function WeekCalendar(props: {
 }) {
   const { slotHeight } = props;
   const height = SLOTS_IN_DAY * slotHeight;
+  const hourScale = Math.min(HOUR_MAX_FONT_SCALE, Math.max(1, useWindowDimensions().fontScale));
+  const timeColumn = Math.max(TIME_COLUMN, Math.ceil(8 + 32 * hourScale));
   const [nowMinute, setNowMinute] = useState(minuteOfDay);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- moves the current-time line once a minute
   useEffect(() => {
@@ -130,8 +134,8 @@ export function WeekCalendar(props: {
     const box = frame.current;
     if (!box || props.days.length === 0) return null;
     if (absoluteY < box.y - EDGE || absoluteY > box.y + box.height + EDGE) return null;
-    const columnWidth = (box.width - TIME_COLUMN) / props.days.length;
-    const column = Math.floor((absoluteX - box.x - TIME_COLUMN) / columnWidth);
+    const columnWidth = (box.width - timeColumn) / props.days.length;
+    const column = Math.floor((absoluteX - box.x - timeColumn) / columnWidth);
     const date = props.days[Math.max(0, Math.min(props.days.length - 1, column))]!.date;
     const offsetY = absoluteY - grabY - box.y + scrollY.current;
     return { date, startTime: slotToTime(slotAtOffset(offsetY, height, slotHeight)) };
@@ -218,7 +222,7 @@ export function WeekCalendar(props: {
   return (
     <View ref={root} collapsable={false} onLayout={measure} className="flex-1">
       <View className="flex-row border-b border-border-subtle">
-        <View style={{ width: TIME_COLUMN }} />
+        <View style={{ width: timeColumn }} />
         {props.days.map((day) => (
           <DayHeader
             key={day.date}
@@ -244,12 +248,14 @@ export function WeekCalendar(props: {
           showsVerticalScrollIndicator={false}
         >
           <View className="flex-row" style={{ height }}>
-            <View style={{ width: TIME_COLUMN }}>
+            <View style={{ width: timeColumn }}>
               {HOURS.map((hour) => (
                 <Text
                   key={hour}
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={HOUR_MAX_FONT_SCALE}
                   className="absolute right-1.5 text-[11px] tabular-nums text-foreground-muted"
-                  style={{ top: hour === 0 ? 2 : hour * 4 * slotHeight - 7 }}
+                  style={{ top: hour === 0 ? 2 : hour * 4 * slotHeight - 7 * hourScale }}
                 >
                   {formatHourLabel(hour, props.look.locale)}
                 </Text>

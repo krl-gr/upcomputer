@@ -6,6 +6,7 @@ import { Button } from "../../components/ui/Button";
 import { ProjectFavicon } from "../../components/ProjectFavicon";
 import * as Dialog from "../../components/ui/Dialog";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import type { ScopedProjectRef } from "@t3tools/contracts/environment";
 import { planProjectRemoval } from "@t3tools/client-runtime/state/projects";
 import {
   isAtomCommandInterrupted,
@@ -19,8 +20,8 @@ import {
   type EnvironmentProject,
   shellSnapshotSequence,
 } from "@t3tools/client-runtime/state/shell";
-import { useNavigation } from "@react-navigation/native";
-import { useRef, useState } from "react";
+import { CommonActions, useNavigation, type StaticScreenProps } from "@react-navigation/native";
+import { useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -52,7 +53,10 @@ import { settingsShowsColumns } from "../layout/workspace/workspace-selection-st
 import { DEFAULT_SETTINGS_PAGE } from "../layout/workspace/workspace-tab-navigation";
 import { readUnloadedThreadCount } from "../../state/olderSettledShelf";
 
-export function SettingsProjectOverviewRouteScreen() {
+/** Settings › Projects. `project` sets the Settings filter when the page is opened for one. */
+export function SettingsProjectOverviewRouteScreen({
+  route,
+}: StaticScreenProps<{ readonly project?: ScopedProjectRef } | undefined>) {
   const gt = useGT();
   const environmentMenu = useSettingsEnvironmentMenu();
   const insets = useSafeAreaInsets();
@@ -76,6 +80,22 @@ export function SettingsProjectOverviewRouteScreen() {
     selectProject,
     getSelectedProjectKey,
   } = useSettingsEnvironmentFilter();
+  const opened = route.params?.project;
+  const applyOpened = useEffectEvent((ref: ScopedProjectRef) => {
+    const key = projectGroups.find((entry) =>
+      entry.members.some(
+        ({ project }) =>
+          project.environmentId === ref.environmentId && project.id === ref.projectId,
+      ),
+    )?.key;
+    if (key !== undefined) selectProject(key);
+    // Unfolding mounts the page anew, which must not undo a later pick in the filter.
+    navigation.dispatch(CommonActions.setParams({ project: undefined }));
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the menu that opened the page sets the filter every Settings page shares
+  useLayoutEffect(() => {
+    if (opened !== undefined) applyOpened(opened);
+  }, [opened]);
   // The filter can move to another project while a removal is still running.
   const finishProjectRemoval = (projectKey: string | null) => {
     if (getSelectedProjectKey() !== projectKey) return;

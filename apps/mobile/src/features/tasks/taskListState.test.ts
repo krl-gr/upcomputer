@@ -10,6 +10,7 @@ import {
   canCreateTask,
   chooseTasksEnvironment,
   DEFAULT_WORKER_TASK_FILTERS,
+  newWorkerTaskParams,
   projectsForFilter,
   taskListCountsInput,
   taskListEmptyState,
@@ -19,7 +20,6 @@ import {
   toggledTag,
   workerFiltersFor,
   workerStatusOptions,
-  workerTagOptions,
 } from "./taskListState";
 
 const project = ProjectId.make("project-app");
@@ -59,6 +59,11 @@ describe("worker task filters", () => {
       status: "Needs You",
       settings: { groupByStatus: true, statusGroupOpen: {} },
     });
+    // Any of the tags, as on the desktop: `tags` would ask for all of them.
+    expect(taskListCountsInput({ ...filters, tags: ["ios", "bug"] })).toEqual({
+      audience: "agent",
+      tagChoice: { mode: "only", values: ["ios", "bug"] },
+    });
     expect(appliedWorkerTaskFilterCount(filters)).toBe(0);
     expect(appliedWorkerTaskFilterCount(narrowed)).toBe(5);
   });
@@ -71,12 +76,7 @@ describe("worker task filters", () => {
     expect(options.filter((status) => status.toLowerCase() === "to do")).toHaveLength(1);
   });
 
-  it("offers loaded and chosen tags A to Z, and toggles one", () => {
-    expect(workerTagOptions([{ tags: ["web", "bug"] }, { tags: ["bug"] }], ["ops"])).toEqual([
-      "bug",
-      "ops",
-      "web",
-    ]);
+  it("toggles a tag", () => {
     expect(toggledTag(["bug"], "web")).toEqual(["bug", "web"]);
     expect(toggledTag(["bug", "web"], "bug")).toEqual(["web"]);
   });
@@ -104,6 +104,19 @@ describe("project filter", () => {
     expect(workerFiltersFor(saved, projects)).toEqual({ ...saved, projectId: null });
     expect(appliedWorkerTaskFilterCount(workerFiltersFor(saved, projects))).toBe(1);
     expect(workerFiltersFor({ ...saved, projectId: "shop" }, projects).projectId).toBe("shop");
+  });
+
+  it("starts a new task in the project the list shows, and in Inbox without one", () => {
+    const [here, there] = [EnvironmentId.make("here"), EnvironmentId.make("there")];
+    const known = [
+      { id: "shop", environmentId: here },
+      { id: "films", environmentId: there },
+    ];
+    const params = (projectId: string | null) =>
+      newWorkerTaskParams(here, { ...filters, projectId }, known);
+    expect(params("shop")).toEqual({ environmentId: "here", projectId: "shop" });
+    expect(params("films")).toEqual({ environmentId: "here" });
+    expect(params(null)).toEqual({ environmentId: "here" });
   });
 });
 

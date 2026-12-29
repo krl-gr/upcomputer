@@ -19,7 +19,7 @@ import { useHeldClientNotices } from "../../../../../apps/web/src/sidebarNotific
 import { usePlannerAvailability } from "../../environmentApi.ts";
 import type { TasksStateTarget } from "@t3tools/tasks-client/state/tasksState";
 import { FLOATING_ACTIONS_CLEARANCE_CLASS } from "../../ui/FloatingActions.tsx";
-import { agentTriggerTags } from "../../ui/pageFilters.ts";
+import { agentTriggerTags } from "../../ui/tagSuggestions.ts";
 import type { HandOffAgent } from "../logic/handOff.ts";
 import type { TasksWebProject } from "../../ui/shared.ts";
 import { WorkspaceViewLayout } from "../../ui/WorkspaceViewLayout.tsx";

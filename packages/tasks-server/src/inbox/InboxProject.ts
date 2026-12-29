@@ -1,5 +1,5 @@
 import { ProjectId } from "@t3tools/contracts/baseSchemas";
-import { TaskError } from "@t3tools/tasks-contracts/v1";
+import { INBOX_FOLDER, TaskError } from "@t3tools/tasks-contracts/v1";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -12,8 +12,6 @@ import * as SqlClient from "effect/sql/SqlClient";
 import { makeFeatureProjects, ProjectStoreV2 } from "../../../../apps/server/src/extensionApi.ts";
 
 export const INBOX_PROJECT_TITLE = "Inbox";
-/** The Inbox project's folder, below the T3 home. */
-export const INBOX_FOLDER = "tasks-inbox";
 
 export interface InboxProjectShape {
   /**

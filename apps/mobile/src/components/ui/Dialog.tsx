@@ -1,9 +1,7 @@
-import { Alert as SwiftAlert, Button, Spacer, Text } from "@expo/ui/swift-ui";
-import { getMessages, msg, useGT } from "gt-react-native";
+import { getMessages, msg } from "gt-react-native";
 import { Alert, type AlertButton } from "react-native";
 
-import type { ConfirmDialogRequest, ConfirmProps, TextInputDialogRequest } from "./Dialog.types";
-import { NativeThemeHost } from "./NativeThemeHost";
+import type { ConfirmDialogRequest, TextInputDialogRequest } from "./Dialog.types";
 
 export type { ConfirmDialogRequest, TextInputDialogRequest } from "./Dialog.types";
 
@@ -39,40 +37,6 @@ export async function prompt(request: TextInputDialogRequest): Promise<void> {
     ],
     "plain-text",
     request.initialValue,
-  );
-}
-
-/** The system alert, from SwiftUI: React Native's `Alert` cannot be closed by the app. */
-export function Confirm(props: ConfirmProps) {
-  const gt = useGT();
-  return (
-    <NativeThemeHost pointerEvents="none" style={{ position: "absolute", width: 1, height: 1 }}>
-      <SwiftAlert
-        title={props.title}
-        isPresented={props.open}
-        onIsPresentedChange={(presented) => {
-          if (!presented) props.onClose();
-        }}
-      >
-        {/* Nothing to tap: the screen opens it, but the alert hangs on a view that is there. */}
-        <SwiftAlert.Trigger>
-          <Spacer />
-        </SwiftAlert.Trigger>
-        <SwiftAlert.Actions>
-          <Button role="cancel" label={props.cancelText ?? gt`Cancel`} />
-          <Button
-            role={props.destructive ? "destructive" : "default"}
-            label={props.confirmText}
-            onPress={props.onConfirm}
-          />
-        </SwiftAlert.Actions>
-        {props.message ? (
-          <SwiftAlert.Message>
-            <Text>{props.message}</Text>
-          </SwiftAlert.Message>
-        ) : null}
-      </SwiftAlert>
-    </NativeThemeHost>
   );
 }
 

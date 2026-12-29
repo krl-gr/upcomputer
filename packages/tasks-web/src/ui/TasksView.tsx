@@ -18,7 +18,6 @@ import {
   taskWorkflowVersionOf,
   TaskId,
   type TaskEvent,
-  TASK_TAG_NONE,
 } from "@t3tools/tasks-contracts/v1";
 import { taskRunPresentation, groupTaskRunCounts } from "./taskRunPresentation.ts";
 import { runListStartsWithLatestRun } from "@t3tools/tasks-client/taskRunStatus";
@@ -72,7 +71,6 @@ import { FLOATING_ACTIONS_CLEARANCE_CLASS } from "./FloatingActions.tsx";
 import { SHOW_MANUAL_CREATE_ACTIONS } from "./manualCreation.ts";
 import { preferredProject, showsNoTasks, type ViewProjectFilter } from "./projectFilter.ts";
 import {
-  agentTriggerTags,
   ALL_FILTER,
   appliedTaskFilterCount,
   choiceShowsStatus,
@@ -107,7 +105,7 @@ import { TableRunCounts } from "./RunCountNumbers.tsx";
 import { TaskHistory, taskHistoryEntries } from "./TaskHistory.tsx";
 import { TaskTagChips } from "./TaskTagChips.tsx";
 import { TagChipsField } from "./TagChipsField.tsx";
-import { tagLabel, tagSuggestions } from "./tagSuggestions.ts";
+import { agentTriggerTags, tagFilterOptions, tagLabel, tagSuggestions } from "./tagSuggestions.ts";
 import { statusComparator, taskStatusChoices } from "@t3tools/tasks-client/taskStatusOptions";
 import { LazyMarkdownEditor, preloadMarkdownEditor } from "../markdown/LazyMarkdownEditor.tsx";
 import { splitListInput, taskKey, taskMetadataLabel, type TasksWebProject } from "./shared.ts";
@@ -706,17 +704,12 @@ export function TasksView(props: TasksViewProps) {
   const triggerTags = useMemo(() => agentTriggerTags(props.agents), [props.agents]);
   const tagOptions = useMemo(
     () =>
-      [
-        ...new Set([
-          ...(props.knownTags ?? []),
-          ...props.tasks.flatMap((task) => task.tags),
-          ...triggerTags,
-          ...filters.tags.values,
-        ]),
-      ]
-        .filter((tag) => tag !== TASK_TAG_NONE)
-        .sort((left, right) => left.localeCompare(right)),
-    [filters.tags, props.knownTags, props.tasks, triggerTags],
+      tagFilterOptions({
+        taskTags: [...(props.knownTags ?? []), ...props.tasks.flatMap((task) => task.tags)],
+        agents: props.agents,
+        chosen: filters.tags.values,
+      }),
+    [filters.tags, props.knownTags, props.tasks, props.agents],
   );
   const tagLabelOf = (tag: string) => tagLabel(tag, props.agents, gt`Bot`);
   // Hide what the filter already says: the project with one project chosen, and the

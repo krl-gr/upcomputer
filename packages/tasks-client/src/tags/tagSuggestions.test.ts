@@ -1,7 +1,7 @@
 import * as NodeAssert from "node:assert/strict";
 import { test } from "vite-plus/test";
 
-import { tagLabel, tagSuggestions, typedTag } from "./tagSuggestions.ts";
+import { tagFilterOptions, tagLabel, tagSuggestions, typedTag } from "./tagSuggestions.ts";
 
 const agents = [
   {
@@ -74,5 +74,12 @@ test("a bot's own tag goes by the bot's name, and an unusable bot is not offered
   NodeAssert.deepEqual(
     ["bot:bot:1", "bot:bot:gone", "ui"].map((tag) => tagLabel(tag, [bot], "Bot")),
     ["Assistant", "Bot", "ui"],
+  );
+});
+
+test("the filter also offers tags that only start an agent, and chosen ones", () => {
+  NodeAssert.deepEqual(
+    tagFilterOptions({ taskTags: ["web", "", "dev"], agents, chosen: ["ops"] }),
+    ["dev", "ops", "other", "release", "review", "web"],
   );
 });

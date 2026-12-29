@@ -107,7 +107,12 @@ import {
 import * as DateTime from "effect/DateTime";
 import { mSource, msg, plural, part, type M, type Msg } from "gt-i18n";
 import { runStopReasonLabel } from "../contractLabels.ts";
-import { runEndOfInterrupt, runWorkLabel } from "./runEnd.ts";
+import {
+  interruptResultLabel,
+  runEndOfInterrupt,
+  runInterruptReason,
+  runWorkLabel,
+} from "./runEnd.ts";
 import { IDLE_COMPACTION_TITLES, IDLE_COMPACTING_LABELS } from "../userMessage.ts";
 
 export type PendingApproval = ThreadPendingApproval;
@@ -437,6 +442,7 @@ const projectedEntriesCache = new WeakMap<
   {
     readonly attemptId: RunAttemptId | null;
     readonly locale: string | undefined;
+    readonly stopRequest?: string | undefined;
     readonly entries: ReadonlyArray<RawThreadFeedEntry>;
   }
 >();
@@ -863,8 +869,9 @@ function itemPreview(item: OrchestrationV2TurnItem, resolve: M, locale?: string)
           );
     }
     case "run_interrupt_request":
-    case "run_interrupt_result":
       return item.message ? runStopReasonLabel(item.message, resolve) : null;
+    case "run_interrupt_result":
+      return item.message ? interruptResultLabel(item.message, resolve) : null;
     case "system_notice":
       return item.message || null;
     case "error":
@@ -1341,6 +1348,7 @@ function groupAdjacentActivities(
       entry.activity.workEntry.questionAnswer !== undefined ||
       entry.activity.projectedItem.item.type === "compaction" ||
       entry.activity.projectedItem.item.type === "handoff" ||
+      entry.activity.projectedItem.item.type === "run_interrupt_result" ||
       (entry.activity.projectedItem.item.type === "notification" &&
         (entry.activity.attemptId !== activeAttemptId ||
           !isCommandCompletion(entry.activity.projectedItem.item)));
@@ -3068,7 +3076,10 @@ function appendPresentedFeedEntry(
       (singleActivity.prominent ||
         (singleActivity.projectedItem.item.type === "error" &&
           singleActivity.projectedItem.item.status === "failed") ||
-        singleActivity.projectedItem.item.type === "notification"))
+        singleActivity.projectedItem.item.type === "notification" ||
+        // A grouped row would only count it as an update.
+        (singleActivity.projectedItem.item.type === "run_interrupt_result" &&
+          !turnItemIsWorkspacePreparation(singleActivity.projectedItem.item))))
   ) {
     result.push(entry);
     return;
@@ -3533,6 +3544,7 @@ export function buildThreadFeed(
   // before its provider started has no such row, so it keeps the interrupted one.
   const compactPromptRunIds = new Set<RunId>();
   const compactedRunIds = new Set<RunId>();
+  const stopRequestByRunId = new Map<RunId, string>();
   for (let i = 0; i < visibleTurnItems.length; i += 1) {
     const item = visibleTurnItems[i]!.item;
     if (item.type === "user_input_request" && item.questionAnswer) {
@@ -3555,6 +3567,12 @@ export function buildThreadFeed(
       compactPromptRunIds.add(item.runId);
     } else if (item.type === "compaction" && item.runId !== null) {
       compactedRunIds.add(item.runId);
+    } else if (
+      item.type === "run_interrupt_request" &&
+      item.runId !== null &&
+      item.status !== "cancelled"
+    ) {
+      stopRequestByRunId.set(item.runId, item.message);
     }
   }
 
@@ -3611,8 +3629,16 @@ export function buildThreadFeed(
       continue;
     }
     const attemptId = resolveAttemptId(item);
+    const stopRequest =
+      item.type === "run_interrupt_result" && item.runId !== null
+        ? stopRequestByRunId.get(item.runId)
+        : undefined;
     const cached = projectedEntriesCache.get(row);
-    if (cached?.attemptId === attemptId && cached.locale === locale) {
+    if (
+      cached?.attemptId === attemptId &&
+      cached.locale === locale &&
+      cached.stopRequest === stopRequest
+    ) {
       for (const entry of cached.entries) {
         entries.push(entry);
         entryRows.push(index);
@@ -3715,7 +3741,14 @@ export function buildThreadFeed(
       entryRows.push(index);
       continue;
     }
-    const activity = toFeedActivity(row, attemptId, resolve, locale);
+    const activity = toFeedActivity(
+      item.type === "run_interrupt_result"
+        ? { ...row, item: { ...item, message: runInterruptReason(stopRequest, item.message) } }
+        : row,
+      attemptId,
+      resolve,
+      locale,
+    );
     const rowEntries: RawThreadFeedEntry[] = [
       { type: "activity", id: activity.id, createdAt, runId: item.runId, activity },
     ];
@@ -3734,7 +3767,7 @@ export function buildThreadFeed(
         app,
       });
     }
-    projectedEntriesCache.set(row, { attemptId, locale, entries: rowEntries });
+    projectedEntriesCache.set(row, { attemptId, locale, stopRequest, entries: rowEntries });
     for (const entry of rowEntries) {
       entries.push(entry);
       entryRows.push(index);

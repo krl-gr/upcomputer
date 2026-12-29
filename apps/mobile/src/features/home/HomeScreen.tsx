@@ -563,13 +563,14 @@ export function HomeScreen(props: HomeScreenProps) {
   // Called as `props.onSelectThread(...)`, the compiler would cache this handler on the whole
   // props object, which is new on every render of Home's parent.
   const { onSelectThread, onNewThreadInProject } = props;
+  const searchMatchOf = (thread: EnvironmentThreadShell) => {
+    const key = threadSearchMatchKey({ environmentId: thread.environmentId, threadId: thread.id });
+    return contentOnlyThreadKeys.has(key) ? threadSearchMatchByKey.get(key) : undefined;
+  };
   // A row listed for a message match opens the thread at that message, by
   // tap or by shortcut.
   const selectThread = (thread: EnvironmentThreadShell) => {
-    const key = threadSearchMatchKey({ environmentId: thread.environmentId, threadId: thread.id });
-    const messageId = contentOnlyThreadKeys.has(key)
-      ? threadSearchMatchByKey.get(key)?.messageId
-      : undefined;
+    const messageId = searchMatchOf(thread)?.messageId;
     if (messageId) {
       requestThreadMessageJump(scopedThreadKey(thread.environmentId, thread.id), messageId);
     }
@@ -647,6 +648,8 @@ export function HomeScreen(props: HomeScreenProps) {
     scopedProjectGroup: scopedProjectGroup,
     selectedThreadKey,
     selectedPendingKey: activeNewTask?.pendingKey ?? null,
+    searchMatchOf,
+    searchQuery: threadSearch.query,
     onSelectThread: selectThread,
     onOpenThreadPullRequests: handleOpenThreadPullRequests,
     swipe: {
