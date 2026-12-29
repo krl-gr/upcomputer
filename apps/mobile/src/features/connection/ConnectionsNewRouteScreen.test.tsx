@@ -102,7 +102,7 @@ vi.mock("../settings/settings-navigation", () => ({
   openSettings: vi.fn(),
 }));
 vi.mock("../layout/workspace/workspace-selection-store", () => ({
-  workspaceHasColumns: () => false,
+  settingsShowsColumns: () => false,
 }));
 vi.mock("../cloud/publicConfig", () => ({ hasCloudPublicConfig: () => false }));
 vi.mock("../layout/account-presentation", () => ({ openAccount: vi.fn() }));

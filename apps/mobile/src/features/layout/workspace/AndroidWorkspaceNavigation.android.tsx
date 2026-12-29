@@ -5,6 +5,7 @@ import { useGT } from "gt-react-native";
 import { CommonActions, useNavigation } from "@react-navigation/native";
 import {
   Keyboard,
+  Platform,
   processColor,
   useWindowDimensions,
   View,
@@ -15,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAndroidControlSizing } from "../../../components/ui/useAndroidControlSizing";
 import { useToolbarLayout } from "../../../components/ui/useToolbarLayout";
+import { settingsHasColumns } from "../../../lib/layout";
 import { rootNavigationRef } from "../../../lib/rootNavigation";
 import { useWorkspaceConnectionState } from "../../../state/workspace";
 import { androidWorkspaceNavigationColors } from "./android-workspace-navigation-colors";
@@ -172,7 +174,11 @@ export function AndroidWorkspaceNavigation(props: {
           if (root && rootState && !alreadyHome) {
             navigation.dispatch({
               ...CommonActions.reset(
-                androidWorkspaceTabNavigationState(rootState, tab, layout.usesSplitView),
+                androidWorkspaceTabNavigationState(
+                  rootState,
+                  tab,
+                  settingsHasColumns(Platform.OS, layout),
+                ),
               ),
               target: root.key,
             });

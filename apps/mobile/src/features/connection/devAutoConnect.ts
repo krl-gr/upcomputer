@@ -6,7 +6,7 @@ import { findLinkedRoute, updateLinkedRoute } from "../../lib/appLinking";
 import { rootNavigationRef, whenRootNavigationReady } from "../../lib/rootNavigation";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { leaveSettingsPage } from "../settings/settings-navigation";
-import { workspaceHasColumns } from "../layout/workspace/workspace-selection-store";
+import { settingsShowsColumns } from "../layout/workspace/workspace-selection-store";
 import { pairEnvironment } from "../../state/use-remote-environment-registry";
 
 export type DevAutoConnectAttempt =
@@ -66,7 +66,7 @@ async function connect(pairingUrl: string) {
     // Same exit as the form's own Connect: return to the opener, and on columns show the
     // new environment on Environments instead of an empty detail.
     if (!rootNavigationRef.canGoBack()) rootNavigationRef.dispatch(StackActions.replace("Home"));
-    else leaveSettingsPage(rootNavigationRef, workspaceHasColumns(), "SettingsEnvironments");
+    else leaveSettingsPage(rootNavigationRef, settingsShowsColumns(), "SettingsEnvironments");
   });
 }
 

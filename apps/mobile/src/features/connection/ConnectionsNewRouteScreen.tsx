@@ -38,7 +38,7 @@ import {
 import { linkedEnvironmentPrefillAtom } from "./linkedEnvironmentPrefill";
 import { splitEnvironmentSections } from "./environmentSections";
 import { leaveSettingsPage } from "../settings/settings-navigation";
-import { workspaceHasColumns } from "../layout/workspace/workspace-selection-store";
+import { settingsShowsColumns } from "../layout/workspace/workspace-selection-store";
 import { openAccount } from "../layout/account-presentation";
 import { trackedPress } from "../observability/uiAnalytics";
 
@@ -223,7 +223,7 @@ function PairingForm({
         navigation.dispatch(StackActions.replace("Home"));
       } else {
         // Added from the Settings list, the new environment shows on Environments.
-        leaveSettingsPage(navigation, workspaceHasColumns(), "SettingsEnvironments");
+        leaveSettingsPage(navigation, settingsShowsColumns(), "SettingsEnvironments");
       }
     }
   };

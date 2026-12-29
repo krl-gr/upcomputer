@@ -48,7 +48,10 @@ vi.mock("../../../native/NativeWorkspaceColumns", () => ({
   NATIVE_METRICS_TIMEOUT_MS: 0,
   nativeWorkspaceColumnsSupportedFor: () => true,
 }));
-vi.mock("../../../lib/layout", () => ({ deriveLayout: () => ({ usesSplitView: true }) }));
+vi.mock("../../../lib/layout", () => ({
+  deriveLayout: () => ({ usesSplitView: true }),
+  settingsHasColumns: () => true,
+}));
 // The environment catalog has not loaded yet, as on a cold start.
 vi.mock("../../../connection/catalog", () => ({
   environmentCatalog: { catalogValueAtom: { isReady: false } },

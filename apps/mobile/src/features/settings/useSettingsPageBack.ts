@@ -3,6 +3,7 @@ import { Platform } from "react-native";
 
 import { resetAndroidWorkspace } from "../../lib/android-workspace-navigation";
 import { useHardwareBack } from "../../lib/backHandler";
+import { settingsHasColumns } from "../../lib/layout";
 import { useAdaptiveWorkspaceLayout } from "../layout/adaptive-workspace-context";
 
 /**
@@ -16,7 +17,9 @@ export function useSettingsPageBack() {
   const routes = navigation.getState()?.routes ?? [];
   const below = routes[routes.findIndex((candidate) => candidate.key === route.key) - 1];
   const columnRoot =
-    Platform.OS === "android" && layout.usesSplitView && below?.name === "Settings";
+    Platform.OS === "android" &&
+    settingsHasColumns(Platform.OS, layout) &&
+    below?.name === "Settings";
   useHardwareBack(columnRoot, () => {
     resetAndroidWorkspace(navigation);
     return true;
