@@ -1765,10 +1765,9 @@ export const ServerSettings = Schema.Struct({
   ),
   sidebarAutoSettleOnMerge: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   /**
-   * Whether a chat's model takes a turn when the runs of tasks it created all
-   * complete. Off records them as a card in the chat that the model reads
-   * with its next turn, which saves that turn. Blocked, failed and
-   * interrupted runs wake the chat either way.
+   * Whether a chat's model takes a turn when the runs of tasks it created all complete. Off, it
+   * reads them as a card with its next turn. Runs that are blocked, failed, interrupted or left a
+   * question for the person wake the chat either way.
    */
   wakeChatOnTaskCompletion: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   backgroundActivity: BackgroundActivitySettings,

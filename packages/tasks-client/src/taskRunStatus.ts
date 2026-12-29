@@ -1,6 +1,4 @@
-import type { TaskAgentRun } from "@t3tools/tasks-contracts/v1";
-
-import { statusGroupKey } from "./taskStatusGroups.ts";
+import { taskAsksPerson, type TaskAgentRun } from "@t3tools/tasks-contracts/v1";
 
 /** Run-count status for a blocked run that is no longer its task's latest run. */
 const SUPERSEDED_BLOCKED_RUN_STATUS = "blocked:superseded";
@@ -42,14 +40,6 @@ export type TaskRunKind =
 export type TaskRunState =
   | { readonly kind: TaskRunKind }
   | { readonly kind: "other"; readonly label: string };
-
-/** Statuses a worker that asks the person something gives its task: Needs You, Needs Input in workflow 1. */
-const ASKING_TASK_STATUSES = new Set(["needs you", "needs input"]);
-
-/** Whether a task's status says its worker asks the person something. */
-function taskAsksPerson(taskStatus: string | null | undefined): boolean {
-  return taskStatus != null && ASKING_TASK_STATUSES.has(statusGroupKey(taskStatus));
-}
 
 /**
  * Whether the first run of a task's run list, newest first, is the task's latest run: in the list

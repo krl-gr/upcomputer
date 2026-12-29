@@ -76,8 +76,8 @@ background chat, so your chat stays free.
   tasks and open a run.
 - Open **Tasks** in the sidebar to see every task, its status and its runs.
 - When the run ends, the chat that created the task replies with the result. To save tokens, turn
-  off **Settings → Threads → Wake chat when tasks complete**. Blocked or failed runs still wake the
-  chat.
+  off **Settings → Threads → Wake chat when tasks complete**. Runs that are blocked, fail or
+  need your answer still wake the chat.
 
 A finished task usually ends in **To Verify** with a summary in its **Output**. Read it, check
 the work, and set the status to **Done**.

@@ -92,17 +92,19 @@ export function botTaskStatus(
 export type BotTaskRunRequest = "approval" | "input" | null;
 
 /**
- * Whether a run of a task from the bot's chat, the bot's own or another task agent's, waits
- * for the user. The run's thread holds the request, so opening the bot chat does not answer it.
+ * Whether a task from the bot's chat, the bot's own or another task agent's, waits for the user:
+ * in the thread of a run at work, or because its run ended and left a question
+ * (`chatTaskAsks`). Opening the bot chat answers neither.
  */
 export function botTaskRunRequest(
   runThreads: ReadonlyArray<Pick<
     BotRunThread,
     "hasPendingApprovals" | "hasPendingUserInput"
   > | null>,
+  chatTaskAsks?: boolean,
 ): BotTaskRunRequest {
   if (runThreads.some((thread) => thread?.hasPendingApprovals)) return "approval";
-  if (runThreads.some((thread) => thread?.hasPendingUserInput)) return "input";
+  if (chatTaskAsks || runThreads.some((thread) => thread?.hasPendingUserInput)) return "input";
   return null;
 }
 

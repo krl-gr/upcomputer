@@ -173,6 +173,9 @@ describe("bot status", () => {
     expect(botTaskRunRequest([working, null])).toBeNull();
     expect(botTaskRunRequest([asking, waiting])).toBe("approval");
     expect(botTaskRunRequest([working, asking])).toBe("input");
+    // An ended run left its question in the task.
+    expect(botTaskRunRequest([working], true)).toBe("input");
+    expect(botTaskRunRequest([waiting], true)).toBe("approval");
     // The bot chat is busy waiting on the task, as in the QA run; the approval still wins.
     const status = botStatus(
       botChatStatus({ ...idleChat, runtime: runtime("running") }),

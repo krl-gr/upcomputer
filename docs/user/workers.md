@@ -85,7 +85,8 @@ run shows **Awaiting Input** instead while the task is in **Needs You**.
 By default a worker ends by writing a summary in the task's **Output** and setting the status to
 **To Verify**. Read the output, check the work, and set the task to **Done**, or tell the worker
 what to change. When the worker needs a decision from you first, it sets **Needs You** and puts
-the question at the top of the output.
+the question at the top of the output. The chat that created the task wakes up at once and tells
+you.
 
 If a worker can't continue, it sets **Blocked** and writes what it needs in the output. The chat
 that created the task always wakes up and tells you.

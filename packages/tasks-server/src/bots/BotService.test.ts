@@ -1162,6 +1162,90 @@ it.effect("the bot list names the active runs of every task its chat started", (
   ),
 );
 
+it.effect("the bot list says when an ended run left a question, until the task moves on", () =>
+  run(
+    Effect.scoped(
+      Effect.gen(function* () {
+        const bots = yield* BotService;
+        const repository = yield* TaskRepository;
+        yield* seedBot;
+        yield* seedTaskRun;
+        const asks = Effect.map(bots.list, ([listed]) => listed?.chatTaskAsks);
+        const changes = yield* Queue.unbounded<TaskChange>();
+        const subscribed = yield* Deferred.make<void>();
+        yield* repository.changes.pipe(
+          Stream.runForEach((change) =>
+            change.kind === "sync"
+              ? Deferred.succeed(subscribed, undefined)
+              : Queue.offer(changes, change),
+          ),
+          Effect.forkScoped,
+        );
+        yield* Deferred.await(subscribed);
+        const id = TaskId.make("task-asks");
+        yield* repository.upsert({
+          id,
+          projectId: project,
+          title: "Pick a font",
+          description: "",
+          output: null,
+          status: "In Progress",
+          priority: null,
+          createdBy: "agent",
+          assigneeAgentRunId: null,
+          sourceThreadId: botThread,
+          sourceRunId: null,
+          metadata: null,
+          tags: [],
+          createdAt: timestamp,
+          updatedAt: timestamp,
+          archivedAt: null,
+        });
+        const runId = TaskAgentRunId.make("run-asks");
+        yield* repository.createAgentRun({
+          id: runId,
+          taskId: id,
+          agentId: TaskAgentId.make("plain-agent"),
+          threadId: ThreadId.make("thread-run-asks"),
+          modelSelection,
+          status: "running",
+          startedAt: timestamp,
+          completedAt: null,
+          triggerRunId: null,
+          continuesRunId: null,
+          remoteEnvironmentId: null,
+          remoteThreadId: null,
+        });
+        yield* Queue.takeAll(changes);
+        const setStatus = (status: string) =>
+          repository
+            .update({ id, status, actor: { type: "person" } })
+            .pipe(Effect.andThen(Queue.take(changes)));
+        // The worker is still at it.
+        assert.strictEqual((yield* setStatus("Needs You")).agentsChanged, true);
+        assert.strictEqual(yield* asks, false);
+        yield* repository.claimAgentRunFinalization({ id: runId, finalizingStatus: "finalizing" });
+        yield* repository.finalizeAgentRun({
+          id: runId,
+          finalizingStatus: "finalizing",
+          status: "completed",
+          completedAt: timestamp,
+          taskId: id,
+          releaseAssignment: true,
+          events: [],
+        });
+        assert.strictEqual(yield* asks, true);
+        yield* Queue.takeAll(changes);
+
+        // No run changes when the person moves the task on, so the change itself says so.
+        assert.strictEqual((yield* setStatus("To Do")).agentsChanged, true);
+        assert.strictEqual(yield* asks, false);
+        assert.isUndefined((yield* setStatus("Done")).agentsChanged);
+      }),
+    ),
+  ),
+);
+
 it.effect("the bot list says whether its chat has tasks, and clients hear when that changes", () =>
   run(
     Effect.scoped(
