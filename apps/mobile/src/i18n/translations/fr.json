@@ -5166,6 +5166,8 @@
   "1f04bb13e0cc55da": "Outil",
   "58f82f7100dc158f": ["Vous avez arrêté après ", ["duration"]],
   "78c7ab410041fdc3": "Vous avez arrêté cette réponse",
+  "c72f4b6af4be670c": ["Interrompu après ", ["duration"]],
+  "8fab25a7a9c3bf33": "Cette réponse a été interrompue",
   "5adf4a9b90f2f182": ["A travaillé pendant ", ["duration"]],
   "29b81a372276b911": "A travaillé",
   "dcfb78b72269e855": ["A continué pendant ", ["duration"]],

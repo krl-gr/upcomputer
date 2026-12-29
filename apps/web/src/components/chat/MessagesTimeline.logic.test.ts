@@ -2228,7 +2228,7 @@ describe("v2 run and attempt history", () => {
             completedAt: null,
             updatedAt: {},
             type,
-            message: "Stopped",
+            message: "Stopped by user",
           },
         } as never,
       });

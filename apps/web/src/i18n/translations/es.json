@@ -2117,6 +2117,8 @@
   "1f04bb13e0cc55da": "Herramienta",
   "58f82f7100dc158f": ["Lo detuviste tras ", ["duration"]],
   "78c7ab410041fdc3": "Detuviste esta respuesta",
+  "c72f4b6af4be670c": ["Interrumpido tras ", ["duration"]],
+  "8fab25a7a9c3bf33": "Esta respuesta se interrumpió",
   "5adf4a9b90f2f182": ["Trabajó durante ", ["duration"]],
   "29b81a372276b911": "Trabajó",
   "dcfb78b72269e855": ["Continuó durante ", ["duration"]],

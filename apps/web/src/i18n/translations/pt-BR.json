@@ -2067,6 +2067,8 @@
   "1f04bb13e0cc55da": "Ferramenta",
   "58f82f7100dc158f": ["Você parou após ", ["duration"]],
   "78c7ab410041fdc3": "Você parou esta resposta",
+  "c72f4b6af4be670c": ["Interrompido após ", ["duration"]],
+  "8fab25a7a9c3bf33": "Esta resposta foi interrompida",
   "5adf4a9b90f2f182": ["Trabalhou por ", ["duration"]],
   "29b81a372276b911": "Trabalhou",
   "dcfb78b72269e855": ["Continuou por ", ["duration"]],

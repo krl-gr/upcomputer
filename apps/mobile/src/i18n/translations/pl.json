@@ -5523,6 +5523,8 @@
   "1f04bb13e0cc55da": "Narzędzie",
   "58f82f7100dc158f": ["Zatrzymałeś po ", ["duration"]],
   "78c7ab410041fdc3": "Zatrzymałeś tę odpowiedź",
+  "c72f4b6af4be670c": ["Przerwano po ", ["duration"]],
+  "8fab25a7a9c3bf33": "Ta odpowiedź została przerwana",
   "5adf4a9b90f2f182": ["Pracował przez ", ["duration"]],
   "29b81a372276b911": "Pracował",
   "dcfb78b72269e855": ["Kontynuował przez ", ["duration"]],

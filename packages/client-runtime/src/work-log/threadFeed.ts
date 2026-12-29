@@ -107,6 +107,7 @@ import {
 import * as DateTime from "effect/DateTime";
 import { mSource, msg, plural, part, type M, type Msg } from "gt-i18n";
 import { runStopReasonLabel } from "../contractLabels.ts";
+import { runEndOfInterrupt, runWorkLabel } from "./runEnd.ts";
 import { IDLE_COMPACTION_TITLES, IDLE_COMPACTING_LABELS } from "../userMessage.ts";
 
 export type PendingApproval = ThreadPendingApproval;
@@ -1789,7 +1790,12 @@ function deriveThreadFeedRunFolds(
           entry.type === "activity-group" &&
           entry.activities.some((activity) => matches(activity.projectedItem.item)),
       );
-    const stopped = hasItem((item) => item.type === "run_interrupt_result");
+    let interruptReason: string | null = null;
+    const stopped = hasItem((item) => {
+      if (item.type !== "run_interrupt_result") return false;
+      interruptReason = item.message;
+      return true;
+    });
     if (
       runId === activeRunId ||
       (runlessWorkActive && runId === runlessKey) ||
@@ -1875,17 +1881,18 @@ function deriveThreadFeedRunFolds(
       return total === null || spanMs === null ? null : total + spanMs;
     }, 0);
     const duration = elapsedMs === null ? null : formatDuration(elapsedMs, resolve);
-    const interrupted =
-      stopped ||
-      (latestRunMatches &&
-        (latestRun.status === "interrupted" || latestRun.status === "cancelled"));
-    const label = interrupted
-      ? duration
-        ? resolve(msg`You stopped after ${{ duration }}`)
-        : resolve(msg("You stopped this response"))
-      : duration
-        ? resolve(msg`Worked for ${{ duration }}`)
-        : resolve(msg("Worked"));
+    // A run cut short without an interrupt item was not stopped by anyone, such as by a restart.
+    const cutShort =
+      latestRunMatches && (latestRun.status === "interrupted" || latestRun.status === "cancelled");
+    const label = runWorkLabel(
+      interruptReason !== null
+        ? runEndOfInterrupt(interruptReason)
+        : cutShort
+          ? "interrupted"
+          : "finished",
+      duration,
+      resolve,
+    );
     // The top row keeps the whole turn's time. Work after a steer folds under
     // its own row below that steer, keyed apart so each segment opens alone.
     const segments = [
