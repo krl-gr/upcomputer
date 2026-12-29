@@ -138,7 +138,7 @@ test("filters saved with one value each still load, showing active tasks", async
 });
 
 test("trigger tags come from enabled, unarchived agents only", async () => {
-  const { agentTriggerTags } = await import("./pageFilters.ts");
+  const { agentTriggerTags } = await import("./tagSuggestions.ts");
   NodeAssert.deepEqual(
     [
       ...agentTriggerTags([

@@ -18,6 +18,7 @@ import {
   TASK_HISTORY_EVENT_KINDS,
   taskWorkflowVersionOf,
   type Task,
+  type TaskAgent,
   type TaskEvent,
   type TaskId,
   type TaskListSettings,
@@ -93,6 +94,37 @@ export function useTaskList(
     refresh: () => store.current?.refresh(),
     loadMore: (key) => store.current?.loadMore(key),
   };
+}
+
+const NO_AGENTS: readonly TaskAgent[] = [];
+
+/** The computer's workers and bots, archived ones too, as they are when the screen opens. */
+export function useTaskAgents(
+  environmentId: EnvironmentId | null,
+  access: TasksWebAccess | null,
+): readonly TaskAgent[] {
+  const enabled = access?.availability === "enabled" && access.canReadAgents;
+  const [loaded, setLoaded] = useState<{
+    readonly environmentId: EnvironmentId;
+    readonly agents: readonly TaskAgent[];
+  } | null>(null);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reads the computer's workers once
+  useEffect(() => {
+    if (!enabled || environmentId === null) return;
+    let cancelled = false;
+    readTasksClient(environmentId)
+      .agents.search({ includeArchived: true })
+      .then(
+        ({ agents }) => {
+          if (!cancelled) setLoaded({ environmentId, agents });
+        },
+        () => undefined,
+      );
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled, environmentId]);
+  return loaded !== null && loaded.environmentId === environmentId ? loaded.agents : NO_AGENTS;
 }
 
 export interface TaskWorkflow {

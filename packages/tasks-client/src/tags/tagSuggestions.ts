@@ -1,3 +1,5 @@
+import { TASK_TAG_NONE } from "@t3tools/tasks-contracts/v1";
+
 /**
  * The tag that hands a task to a bot, `bot:<agent id>`. It is internal, so people see the bot's
  * name instead.
@@ -99,4 +101,31 @@ export function splitListInput(value: string): string[] {
 export function tagsWithAdded(tags: readonly string[], text: string): string[] | null {
   const added = splitListInput(text).filter((tag) => !tags.includes(tag));
   return added.length > 0 ? [...tags, ...added] : null;
+}
+
+/** Tags an enabled, unarchived agent starts on; the desktop's table renders them dimmer. */
+export function agentTriggerTags(
+  agents: ReadonlyArray<{
+    readonly enabled: boolean;
+    readonly archivedAt?: string | null;
+    readonly startTags: ReadonlyArray<string>;
+  }>,
+): ReadonlySet<string> {
+  return new Set(
+    agents.flatMap((agent) => (agent.enabled && agent.archivedAt == null ? agent.startTags : [])),
+  );
+}
+
+/**
+ * The Tags filter's choices, A to Z: the tags tasks were seen with, the ones an agent starts on,
+ * which no loaded task may have yet, and the ones chosen.
+ */
+export function tagFilterOptions(input: {
+  readonly taskTags: readonly string[];
+  readonly agents: Parameters<typeof agentTriggerTags>[0];
+  readonly chosen: readonly string[];
+}): string[] {
+  return [...new Set([...input.taskTags, ...agentTriggerTags(input.agents), ...input.chosen])]
+    .filter((tag) => tag !== TASK_TAG_NONE)
+    .sort((left, right) => left.localeCompare(right));
 }

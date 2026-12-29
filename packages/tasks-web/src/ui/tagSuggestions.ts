@@ -1,4 +1,6 @@
 export {
+  agentTriggerTags,
+  tagFilterOptions,
   tagLabel,
   tagSuggestions,
   type TagSuggestion,

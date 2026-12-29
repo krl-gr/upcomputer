@@ -20,7 +20,6 @@ import {
   toggledTag,
   workerFiltersFor,
   workerStatusOptions,
-  workerTagOptions,
 } from "./taskListState";
 
 const project = ProjectId.make("project-app");
@@ -60,6 +59,11 @@ describe("worker task filters", () => {
       status: "Needs You",
       settings: { groupByStatus: true, statusGroupOpen: {} },
     });
+    // Any of the tags, as on the desktop: `tags` would ask for all of them.
+    expect(taskListCountsInput({ ...filters, tags: ["ios", "bug"] })).toEqual({
+      audience: "agent",
+      tagChoice: { mode: "only", values: ["ios", "bug"] },
+    });
     expect(appliedWorkerTaskFilterCount(filters)).toBe(0);
     expect(appliedWorkerTaskFilterCount(narrowed)).toBe(5);
   });
@@ -72,12 +76,7 @@ describe("worker task filters", () => {
     expect(options.filter((status) => status.toLowerCase() === "to do")).toHaveLength(1);
   });
 
-  it("offers loaded and chosen tags A to Z, and toggles one", () => {
-    expect(workerTagOptions([{ tags: ["web", "bug"] }, { tags: ["bug"] }], ["ops"])).toEqual([
-      "bug",
-      "ops",
-      "web",
-    ]);
+  it("toggles a tag", () => {
     expect(toggledTag(["bug"], "web")).toEqual(["bug", "web"]);
     expect(toggledTag(["bug", "web"], "bug")).toEqual(["web"]);
   });

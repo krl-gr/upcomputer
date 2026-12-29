@@ -1,4 +1,4 @@
-import { TaskListChoice } from "@t3tools/tasks-contracts/v1";
+import { TASK_TAG_NONE, TaskListChoice, type TaskPageInput } from "@t3tools/tasks-contracts/v1";
 import * as Schema from "effect/Schema";
 import * as SchemaTransformation from "effect/SchemaTransformation";
 
@@ -49,6 +49,22 @@ export function isNoChoice(choice: FilterChoice): boolean {
 
 export function choiceShows(choice: FilterChoice, value: string): boolean {
   return choice.values.includes(value) === (choice.mode === "only");
+}
+
+/**
+ * The Tags filter as a task query takes it: a task passes with any tag the choice shows. A lone
+ * picked tag goes as the single-value filter, which older servers know too.
+ */
+export function tagSearch(tags: FilterChoice): Pick<TaskPageInput, "tags" | "tagChoice"> {
+  if (isAllChoice(tags) || isNoChoice(tags)) return {};
+  return tags.mode === "only" && tags.values.length === 1 && tags.values[0] !== TASK_TAG_NONE
+    ? { tags: tags.values }
+    : { tagChoice: tags };
+}
+
+/** Whether a loaded task passes the Tags filter, which an older server ignores. */
+export function choiceShowsTags(choice: FilterChoice, tags: readonly string[]): boolean {
+  return (tags.length === 0 ? [TASK_TAG_NONE] : tags).some((tag) => choiceShows(choice, tag));
 }
 
 /**

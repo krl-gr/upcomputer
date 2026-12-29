@@ -1,5 +1,6 @@
 import type { EnvironmentConnectionSummary } from "@t3tools/client-runtime/state/presentation";
 import { ProjectId, type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { onlyChoice, tagSearch } from "@t3tools/tasks-client/filterChoice";
 import type { TaskListQuery } from "@t3tools/tasks-client/state/taskListStore";
 import type { TasksWebAvailability } from "@t3tools/tasks-client/rpc";
 import type { ScopedTaskListItem } from "@t3tools/tasks-client/state/taskPages";
@@ -115,7 +116,7 @@ export function taskListCountsInput(filters: WorkerTaskFilters): TaskStatusCount
   return {
     audience: "agent",
     ...(filters.projectId === null ? {} : { projectId: ProjectId.make(filters.projectId) }),
-    ...(filters.tags.length > 0 ? { tags: [...filters.tags] } : {}),
+    ...tagSearch(onlyChoice(filters.tags)),
     ...(filters.archive === "active" ? {} : { archive: filters.archive }),
     ...(filters.lastRun === null ? {} : { lastRun: filters.lastRun }),
   };
@@ -159,16 +160,6 @@ export function workerStatusOptions(
     if (!byKey.has(statusGroupKey(status))) byKey.set(statusGroupKey(status), status);
   return [...byKey.values()].sort(
     (left, right) => rank(left) - rank(right) || left.localeCompare(right),
-  );
-}
-
-/** The Tags filter's choices: the loaded tasks' tags and the chosen ones, A to Z. */
-export function workerTagOptions(
-  tasks: readonly Pick<ScopedTaskListItem, "tags">[],
-  chosen: readonly string[],
-): readonly string[] {
-  return [...new Set([...tasks.flatMap((task) => task.tags), ...chosen])].sort((left, right) =>
-    left.localeCompare(right),
   );
 }
 

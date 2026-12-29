@@ -14,6 +14,7 @@ import {
   type TaskStatusCountsState,
 } from "./taskStatusCounts.ts";
 import type { TasksStateTarget } from "./tasksState.ts";
+import { choiceShowsTags } from "../filterChoice.ts";
 import { foldedStatusGroups, isStatusGroupOpen, statusGroupKey } from "../taskStatusGroups.ts";
 import type {
   TaskChange,
@@ -137,10 +138,11 @@ function viewOf(
   counts: Pick<TaskStatusCountsState, "counts" | "error">,
 ): TaskListView {
   const states = lanes.map((lane) => pages.get(lane.key) ?? FIRST_LOAD);
+  const { tagChoice } = query.filter;
   return {
     scope,
     status: query.status,
-    tasks: tasksOf(states),
+    tasks: tasksOf(states).filter(({ tags }) => !tagChoice || choiceShowsTags(tagChoice, tags)),
     statuses: [
       ...new Set([
         ...states.flatMap((state) => state.page?.statuses ?? []),
