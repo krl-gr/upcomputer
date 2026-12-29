@@ -34,6 +34,20 @@
   Pop $0
 !macroend
 
+# UpComputer: the template kills the app outright, so the next start reports a crash. Close its windows
+# and let it quit first; the template's kill still follows for what is left after 15 seconds.
+# CIM, because a 32-bit PowerShell cannot read a 64-bit process's path through Get-Process.
+!macro customCloseRunningApp
+  ${If} $IsPowerShellAvailable == 0
+    Push $0
+    System::Call 'kernel32::SetEnvironmentVariable(t "T3CODE_INSTALL_DIR", t "$INSTDIR")'
+    nsExec::Exec /TIMEOUT=${POWERSHELL_TIMEOUT_MS} `"$PowerShellPath" -NoProfile -NonInteractive -C "$$until = (Get-Date).AddSeconds(15); while ((Get-Date) -lt $$until) { $$ids = @(Get-CimInstance -ClassName Win32_Process | Where-Object { $$_.ExecutablePath -and $$_.ExecutablePath.StartsWith($$env:T3CODE_INSTALL_DIR + '\', 'CurrentCultureIgnoreCase') } | ForEach-Object { $$_.ProcessId }); if ($$ids.Count -eq 0) { break }; Get-Process -Id $$ids -ErrorAction SilentlyContinue | ForEach-Object { [void]$$_.CloseMainWindow() }; Start-Sleep -Milliseconds 300 }"`
+    Pop $0
+    System::Call 'kernel32::SetEnvironmentVariable(t "T3CODE_INSTALL_DIR", p 0)'
+    Pop $0
+  ${EndIf}
+!macroend
+
 !macro customInstall
   !ifndef DO_NOT_CREATE_START_MENU_SHORTCUT
     ${IfNot} ${FileExists} "$newStartMenuLink"
