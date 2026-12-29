@@ -70,6 +70,20 @@ describe("Tasks access", () => {
     });
   });
 
+  it("asks again when the connection drops in the middle of a check", async () => {
+    vi.useFakeTimers();
+    rpc.request.mockRejectedValueOnce(new Error("SocketCloseError: 1006"));
+    rpc.request.mockResolvedValueOnce({ runCounts: [] });
+    const environmentId = EnvironmentId.make("environment-dropped-mid-check");
+    readTasksWebAccess(environmentId);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(readTasksWebAccess(environmentId).availability).toBe("loading");
+    await vi.advanceTimersByTimeAsync(250);
+    readTasksWebAccess(environmentId);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(readTasksWebAccess(environmentId).availability).toBe("enabled");
+  });
+
   it("asks again soon after a disconnected environment comes back, then less often", async () => {
     vi.useFakeTimers();
     const disconnected = () =>
