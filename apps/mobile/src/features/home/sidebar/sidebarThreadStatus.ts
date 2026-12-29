@@ -14,6 +14,10 @@ export interface SidebarStatusWord {
 
 /** The desktop sidebar's status words (`THREAD_STATUS_LABELS`), in the phone's matching colors. */
 const STATUS_WORDS: Partial<Record<ThreadListStatus, SidebarStatusWord>> = {
+  preparing: {
+    label: msg({ context: "thread status, its workspace is being set up" })`Setting up`,
+    className: "text-adaptive-sky-600-400",
+  },
   working: {
     label: msg({ context: "thread status" })`Working`,
     className: "text-adaptive-sky-600-400",
