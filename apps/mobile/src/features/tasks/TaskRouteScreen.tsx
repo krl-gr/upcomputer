@@ -41,8 +41,11 @@ import { peerLinkEnvironment, useLinkedEnvironments } from "../../state/peerLink
 import { useEnvironmentQuery } from "../../state/query";
 import { useWorkspaceState } from "../../state/workspace";
 import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
-import { useAdaptiveWorkspaceLayout } from "../layout/AdaptiveWorkspaceLayout";
-import { useAndroidWorkspaceBack } from "../layout/workspace/useAndroidWorkspaceNavigation";
+import {
+  useAndroidWorkspaceBack,
+  useFloatingTabsPageInset,
+  useWorkspacePageBackButton,
+} from "../layout/workspace/useAndroidWorkspaceNavigation";
 import {
   DetailRow,
   DetailValue,
@@ -118,7 +121,8 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
   const tab = use(TaskTabContext);
   // Up.computer: in the bot chat's side panel, system Back closes the panel, not this tab.
   const returnToList = useAndroidWorkspaceBack({ enabled: tab === null });
-  const { layout } = useAdaptiveWorkspaceLayout();
+  const onBack = useWorkspacePageBackButton(returnToList);
+  const tabsInset = useFloatingTabsPageInset();
   const environmentId = EnvironmentId.make(params.environmentId);
   const taskId = TaskId.make(params.taskId);
   const { environments } = useWorkspaceState();
@@ -276,12 +280,12 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
   ];
 
   return (
-    <View className="flex-1 bg-screen">
+    <View className="flex-1 bg-screen" style={{ paddingBottom: tabsInset }}>
       {tab ? null : (
         <AppBar
           title={task?.title ?? params.title ?? gt`Task`}
           hideTitle={Platform.OS !== "android" || !titleUnderBar}
-          onBack={layout.usesSplitView ? undefined : returnToList}
+          onBack={onBack}
           menus={[{ title: gt`More actions`, icon: "up.more-horizontal", items: moreItems }]}
         />
       )}

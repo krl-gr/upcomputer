@@ -17,10 +17,13 @@ import { ThemedSwitch } from "../../components/ui/ThemedSwitch";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { useProjects, useServerConfigs } from "../../state/entities";
 import { useWorkspaceState } from "../../state/workspace";
-import { useAdaptiveWorkspaceLayout } from "../layout/AdaptiveWorkspaceLayout";
 import { ListFilterMenu } from "../layout/workspace/ListFilterMenu";
 import { MORE_PAGE_COLUMN } from "../layout/workspace/moreTab";
-import { useAndroidWorkspaceBack } from "../layout/workspace/useAndroidWorkspaceNavigation";
+import {
+  useAndroidWorkspaceBack,
+  useFloatingTabsPageInset,
+  useWorkspacePageBackButton,
+} from "../layout/workspace/useAndroidWorkspaceNavigation";
 import { TaskProjectBadge } from "../tasks/TaskProjectBadge";
 import { readTasksClient, useTasksAccess } from "../tasks/tasksRpc";
 import { modelSelectionLabel } from "./modelLabel";
@@ -33,8 +36,8 @@ type WorkersState =
 /** The desktop's Workers list: each worker's project, name, model and triggers, and its switch. */
 export function WorkersScreen() {
   const gt = useGT();
-  const returnToList = useAndroidWorkspaceBack();
-  const { layout } = useAdaptiveWorkspaceLayout();
+  const onBack = useWorkspacePageBackButton(useAndroidWorkspaceBack());
+  const tabsInset = useFloatingTabsPageInset();
   const { environments } = useWorkspaceState();
   const connected = environments.filter(
     (environment) => environment.isEnabled && environment.connectionState === "connected",
@@ -119,13 +122,13 @@ export function WorkersScreen() {
 
   return (
     <View className="flex-1 bg-screen">
-      <AppBar title={gt`Workers`} onBack={layout.usesSplitView ? undefined : returnToList} />
+      <AppBar title={gt`Workers`} onBack={onBack} />
       <ScreenContent>
         <NativeScrollView
           className="flex-1"
           contentInsetAdjustmentBehavior="automatic"
           contentContainerStyle={[
-            { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 },
+            { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 32 + tabsInset },
             Platform.OS === "ios" && MORE_PAGE_COLUMN,
           ]}
         >
