@@ -40,8 +40,9 @@ export default function AgentsRoute() {
         readonly modelOptionsByInstance: ReadonlyMap<ProviderInstanceId, readonly AppModelOption[]>;
       }
     >();
+    // Workers can live where no project has a default model yet, and still name theirs.
     for (const environmentId of new Set(
-      data.agentProjects.map((project) => project.environmentId),
+      [...data.agentProjects, ...data.agents.agents].map((item) => item.environmentId),
     )) {
       const environmentProviders = providersByEnvironment.get(environmentId);
       if (!environmentProviders) continue;
@@ -58,7 +59,7 @@ export default function AgentsRoute() {
       catalogs.set(environmentId, { entries, modelOptionsByInstance });
     }
     return catalogs;
-  }, [data.agentProjects, providersByEnvironment, settings]);
+  }, [data.agentProjects, data.agents.agents, providersByEnvironment, settings]);
   const navigateBack = useCallback(() => {
     if (canGoBack) {
       window.history.back();
