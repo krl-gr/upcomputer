@@ -35,7 +35,7 @@ test(
       run("git", ["worktree", "add", "--quiet", "-b", "review-42", worktree], { cwd: project }),
     );
 
-    const prepared: GitPreparePullRequestThreadResult = {
+    const prepared = {
       branch: "review-42",
       worktreePath: worktree,
       isOnPullRequestHead: true,
@@ -47,7 +47,7 @@ test(
         baseBranch: "main",
         state: "open",
       },
-    };
+    } satisfies GitPreparePullRequestThreadResult;
     await browser.addInitScript((value) => {
       const started = Promise.withResolvers<void>();
       const complete = Promise.withResolvers<void>();
