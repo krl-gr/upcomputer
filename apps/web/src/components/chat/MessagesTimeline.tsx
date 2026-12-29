@@ -137,6 +137,7 @@ import {
   isFailedHistoryLoad,
 } from "./MessagesTimeline.logic";
 import { type ThreadFindMatch } from "./threadFind";
+import { THREAD_FIND_BAR_RESERVED_HEIGHT } from "./ThreadFindBar";
 import { useThreadFindNavigation } from "./useThreadFindNavigation";
 import { TooltipProvider, TooltipScrollDismissArea } from "../ui/tooltip";
 import { WorktreeSetupCard } from "./WorktreeSetupCard";
@@ -221,12 +222,9 @@ function timelineListStateFor(identity: string): {
   };
 }
 
-// Under a hidden chat header (see chatHeaderLayout.ts) the first row starts below the bar.
-const TIMELINE_LIST_HEADER = (
-  <div className="h-3 group-has-[[data-chat-header-hidden]]/chat-column:h-[calc(var(--workspace-topbar-height)+0.5rem)] sm:h-4" />
-);
+const TIMELINE_LIST_HEADER = <div className="h-3 sm:h-4" />;
 const TIMELINE_LIST_FADE_HEADER = (
-  <div className="h-[var(--workspace-titlebar-scroll-fade-height)] group-has-[[data-chat-header-hidden]]/chat-column:h-[calc(var(--workspace-topbar-height)+0.5rem)]" />
+  <div className="h-[var(--workspace-titlebar-scroll-fade-height)]" />
 );
 function TimelineListFooter({
   composerInset,
@@ -1692,8 +1690,15 @@ const ConversationTimeline = memo(function ConversationTimeline({
         </div>
       </div>
     );
+  const activeFindRowIndex = activeFindMatch
+    ? rows.findIndex((row) => row.id === activeFindMatch.entryId)
+    : -1;
   const listHeader = (
     <>
+      {/* The list cannot scroll its first row out from under the find bar. */}
+      {activeFindRowIndex === 0 ? (
+        <div style={{ height: THREAD_FIND_BAR_RESERVED_HEIGHT }} />
+      ) : null}
       {parentThreadLink === null ? listHeaderLeadingContent : null}
       {historyControls ? <TimelineHistoryControl {...historyControls} /> : null}
       {parentThreadLink !== null ? listHeaderLeadingContent : null}
@@ -1835,7 +1840,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
     query: normalizedFindQuery,
     match: activeFindMatch,
     navigationId: findNavigationId,
-    rowIndex: activeFindMatch ? rows.findIndex((row) => row.id === activeFindMatch.entryId) : -1,
+    rowIndex: activeFindRowIndex,
     listRef,
     contentInsetEndAdjustment,
   });

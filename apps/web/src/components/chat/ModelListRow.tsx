@@ -70,22 +70,27 @@ export const ModelListRow = memo(function ModelListRow(props: {
         iconClassName="size-4"
         indicatorBackground="var(--popover)"
       />
-      <div className="flex min-w-0 flex-1 items-center gap-2 text-left">
-        <div
-          className="min-w-0 truncate text-sm font-normal leading-snug"
-          // Names the row in full on hover only when it is cut off.
-          onPointerEnter={(event) => {
-            const name = event.currentTarget;
-            name.title = name.scrollWidth > name.clientWidth ? getDisplayModelName(model) : "";
-          }}
-        >
+      <div
+        className="flex min-w-0 flex-1 items-center gap-2 text-left"
+        // Names the model and its provider in full on hover, only when either is cut off.
+        onPointerEnter={(event) => {
+          const texts = event.currentTarget;
+          const isCut = Array.from(texts.querySelectorAll(":scope > .truncate")).some(
+            (text) => text.scrollWidth > text.clientWidth,
+          );
+          texts.title = isCut
+            ? [getDisplayModelName(model), props.subProvider].filter(Boolean).join(" · ")
+            : "";
+        }}
+      >
+        <div className="min-w-0 truncate text-sm font-normal leading-snug">
           {getDisplayModelName(model)}
           {/* The logo is decorative, so name the provider for screen readers. */}
           <span className="sr-only">, {props.providerDisplayName}</span>
         </div>
         {props.isSelected ? <CheckIcon className="size-3.5 shrink-0" aria-hidden="true" /> : null}
         {props.subProvider ? (
-          <span className="min-w-0 shrink truncate text-xs text-muted-foreground/70">
+          <span className="min-w-10 shrink-[999] truncate text-xs text-muted-foreground/70">
             {props.subProvider}
           </span>
         ) : null}

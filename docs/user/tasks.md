@@ -72,8 +72,8 @@ status to retry.
 
 Tags group tasks and decide which worker picks them up. A worker's required tags work like an
 address: a task with the tag `docs` goes to the worker that requires `docs`. Use the tag filter in
-**Tasks** to see one worker's queue. With several tags selected, it shows tasks that have any of
-them.
+**Tasks** to see one worker's queue. It shows the tasks that have at least one of the selected
+tags. **No tags** stands for the tasks without any.
 
 Each task can belong to a project. A worker set to one project only starts on that project's
 tasks. Your own tasks without a project go to an **Inbox** project that Up.computer creates for

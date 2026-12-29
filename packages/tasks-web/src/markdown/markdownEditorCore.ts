@@ -142,6 +142,18 @@ function editorPlugin(hooks: MarkdownEditorHooks) {
         reportMenu(view);
       },
     }),
+    appendTransaction: (transactions, previous, state) => {
+      if (!transactions.some((transaction) => transaction.docChanged)) return null;
+      const markers = emptyOnboardingMarkers(state.doc);
+      // A text loaded with an empty block is not rewritten by a click.
+      if (markers.length === 0 || emptyOnboardingMarkers(previous.doc).length > 0) return null;
+      return markers.reduceRight((tr, { from, to }) => {
+        const $from = state.doc.resolve(from);
+        return $from.parent.childCount === 1
+          ? tr.delete($from.before(), $from.after())
+          : tr.delete(from, to);
+      }, state.tr);
+    },
     props: {
       handleKeyDown: (view, event) => {
         if (hooks.onKey(event)) return true;
@@ -167,7 +179,9 @@ function editorPlugin(hooks: MarkdownEditorHooks) {
       decorations: (state) => {
         const { doc } = state;
         const first = doc.firstChild;
-        if (doc.childCount !== 1 || !first?.isTextblock || first.content.size > 0) return null;
+        if (doc.childCount !== 1 || !first?.isTextblock || first.content.size > 0) {
+          return hiddenMarkers(doc);
+        }
         return DecorationSet.create(doc, [
           Decoration.node(0, first.nodeSize, {
             class: "markdown-editor-placeholder",
@@ -177,6 +191,49 @@ function editorPlugin(hooks: MarkdownEditorHooks) {
       },
     },
   });
+}
+
+const ONBOARDING_MARKER = /^<!-- (\/?)onboarding\b.*-->$/;
+
+interface OnboardingMarker {
+  readonly from: number;
+  readonly to: number;
+  readonly closing: boolean;
+}
+
+function onboardingMarkers(doc: ProseNode): ReadonlyArray<OnboardingMarker> {
+  const markers: Array<OnboardingMarker> = [];
+  doc.descendants((node, pos) => {
+    const match = node.type.name === "html" ? ONBOARDING_MARKER.exec(node.attrs.value) : null;
+    if (match) markers.push({ from: pos, to: pos + node.nodeSize, closing: match[1] === "/" });
+  });
+  return markers;
+}
+
+/** Up.computer finds its onboarding block by these comments, so they stay in the text, out of sight. */
+function hiddenMarkers(doc: ProseNode): DecorationSet {
+  return DecorationSet.create(
+    doc,
+    onboardingMarkers(doc).map(({ from, to }) => Decoration.node(from, to, { class: "hidden" })),
+  );
+}
+
+/**
+ * The markers of an onboarding block with only blank space left in it. Nobody sees them, so they
+ * must go with its text. A selection past either end of the block deletes one of them itself.
+ */
+function emptyOnboardingMarkers(doc: ProseNode): ReadonlyArray<OnboardingMarker> {
+  const markers = onboardingMarkers(doc);
+  const start = markers.find((marker) => !marker.closing);
+  if (!start) return markers;
+  const end = markers.find((marker) => marker.closing && marker.from >= start.to);
+  let blank = true;
+  doc.nodesBetween(start.to, end?.from ?? doc.content.size, (node) => {
+    if (node.isText ? node.text?.trim() : node.isLeaf && node.type.name !== "hardbreak") {
+      blank = false;
+    }
+  });
+  return blank ? (end ? [start, end] : [start]) : [];
 }
 
 /**
@@ -415,6 +472,46 @@ export class MarkdownEditorSession {
     }
     this.#raw = value;
     this.#reported = value;
+  }
+
+  /**
+   * A press beside the text puts the cursor at the nearest place on that line, one below the text at
+   * its end, and a drag from there selects. False when the text cannot take it.
+   */
+  pressBeside(press: MouseEvent): boolean {
+    if (!this.#ready) return false;
+    const view = this.editor.action((ctx) => ctx.get(editorViewCtx));
+    if (!view.editable) return false;
+    const positionAt = ({ clientX, clientY }: MouseEvent) => {
+      const { left, right, top, bottom } = view.dom.getBoundingClientRect();
+      const end = view.state.doc.content.size;
+      if (clientY >= bottom) return end;
+      const near = (value: number, from: number, to: number) =>
+        Math.min(Math.max(value, from + 1), to - 1);
+      return (
+        view.posAtCoords({ left: near(clientX, left, right), top: near(clientY, top, bottom) })
+          ?.pos ?? end
+      );
+    };
+    const select = (from: number, to: number) => {
+      const { doc, tr } = view.state;
+      const size = doc.content.size;
+      const [anchor, head] = [doc.resolve(Math.min(from, size)), doc.resolve(Math.min(to, size))];
+      view.dispatch(tr.setSelection(TextSelection.between(anchor, head)));
+    };
+    const { anchor } = view.state.selection;
+    const start = press.shiftKey ? anchor : positionAt(press);
+    select(start, positionAt(press));
+    view.focus();
+    const page = view.dom.ownerDocument;
+    const drag = new AbortController();
+    const follow = (move: MouseEvent) => {
+      if (view.isDestroyed || (move.buttons & 1) === 0) drag.abort();
+      else select(start, positionAt(move));
+    };
+    page.addEventListener("mousemove", follow, { signal: drag.signal });
+    page.addEventListener("mouseup", () => drag.abort(), { signal: drag.signal });
+    return true;
   }
 
   destroy() {

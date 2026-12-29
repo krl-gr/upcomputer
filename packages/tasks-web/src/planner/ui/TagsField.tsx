@@ -1,6 +1,8 @@
 import { useGT } from "gt-react";
 import { useMemo, useState } from "react";
 
+import { isBotTag } from "@t3tools/tasks-client/tags/tagSuggestions";
+
 import { DetailAutocompleteInput } from "../../ui/DetailAutocompleteInput.tsx";
 import { splitListInput } from "../../ui/shared.ts";
 import { usePlanner } from "./plannerContext.ts";
@@ -21,7 +23,10 @@ export function TagsField(props: {
   const { triggerTags } = usePlanner();
   const [value, setValue] = useState(props.tags.join(", "));
   const options = useMemo(
-    () => [...new Set([...triggerTags, ...props.tags])].sort((a, b) => a.localeCompare(b)),
+    () =>
+      [...new Set([...[...triggerTags].filter((tag) => !isBotTag(tag)), ...props.tags])].sort(
+        (a, b) => a.localeCompare(b),
+      ),
     [triggerTags, props.tags],
   );
   const save = () => {

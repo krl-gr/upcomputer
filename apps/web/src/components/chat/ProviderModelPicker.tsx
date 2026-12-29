@@ -17,6 +17,7 @@ import {
 import { Badge } from "../ui/badge";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { isElementOfAnyWindow } from "~/lib/ownerWindow";
+import { isElectron } from "~/env";
 import { cn } from "~/lib/utils";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { ModelPickerContent, resolveModelPickerSelectedModel } from "./ModelPickerContent";
@@ -497,7 +498,14 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
         // Docked, the popup opens above the composer and slides over it when that space is short,
         // so a short window gets its full height (Floating UI sizes to the viewport) instead of a sliver.
         {...(docked
-          ? { side: "top" as const, collisionAvoidance: { side: "shift", align: "shift" } as const }
+          ? {
+              side: "top" as const,
+              collisionAvoidance: { side: "shift", align: "shift" } as const,
+              // On desktop it stays below the title bar's window buttons.
+              ...(isElectron
+                ? { collisionPadding: { top: 52, right: 5, bottom: 5, left: 5 } }
+                : {}),
+            }
           : {})}
         className="before:hidden"
         padding="none"
@@ -505,7 +513,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
       >
         {props.effortColumn ? (
           <DockedPickerContext value={{ modelLabel: triggerTitle }}>
-            <div className="flex max-h-(--available-height) max-w-(--available-width) flex-col">
+            <div className="flex max-h-(--available-height) max-w-(--available-width) flex-col max-sm:w-96">
               {/* One fixed height, so a model with more options never resizes the popup. Short
                   windows shrink it and keep the footer. */}
               <div className="flex h-86.5 min-h-0 max-sm:h-auto max-sm:flex-col">

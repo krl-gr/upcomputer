@@ -47,14 +47,18 @@ export function moveArtifactTab(chatRef: ScopedThreadRef, from: ArtifactRef, to:
   });
 }
 
-/** Opens a new artifact beside its chat, or behind the tab the person already has open there. */
+/**
+ * Opens a new artifact beside its chat, or behind the tab the person already has open there. Nobody
+ * clicked, so the cursor stays where the person types.
+ */
 export function openCreatedArtifact(chatRef: ScopedThreadRef, ref: ArtifactRef, title: string) {
   artifactTabTitles.remember(artifactKey(ref), title);
   const store = useRightPanelStore.getState();
-  const panel = selectThreadRightPanelState(store.byThreadKey, chatRef);
-  store.openFeature(chatRef, surfaceOf(ref));
+  const hostRef = rightPanelHostRef(chatRef);
+  const panel = selectThreadRightPanelState(store.byThreadKey, hostRef);
+  store.openFeature(hostRef, surfaceOf(ref), true);
   if (panel.isOpen && panel.activeSurfaceId !== null)
-    store.revealSurface(chatRef, panel.activeSurfaceId);
+    store.revealSurface(hostRef, panel.activeSurfaceId);
 }
 
 /** The chat on screen; a new chat counts from its first message, or from its draft. */

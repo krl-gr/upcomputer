@@ -345,8 +345,8 @@ interface ComposerSendInput {
   }) => Promise<AtomCommandResult<void, unknown>>;
   /** Links a checked-out pull request to its thread; best effort, failures only logged. */
   readonly linkCheckoutPullRequest: (threadRef: ScopedThreadRef, url: string) => void;
-  /** UpComputer: a fixed title for the thread this send creates, kept over a generated one. */
-  readonly newThreadTitle?: string | null;
+  /** UpComputer: a fixed title for the thread this message creates, kept over a generated one. */
+  readonly newThreadTitle?: ((message: string) => string | null) | undefined;
 }
 
 /**
@@ -1714,7 +1714,7 @@ export function useComposerSend(input: ComposerSendInput) {
     writeToEditor("");
 
     const title = deriveComposerSendTitle(sendSnapshot, m);
-    const fixedTitle = isLocalDraftThread ? newThreadTitle : null;
+    const fixedTitle = isLocalDraftThread ? newThreadTitle?.(messageTextForSend) : null;
     const threadCreateModelSelection = createModelSelection(
       ctxSelectedModelSelection.instanceId,
       ctxSelectedModel || activeProjectDefaultModelSelection?.model || DEFAULT_MODEL,

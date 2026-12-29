@@ -545,6 +545,7 @@ function BotForm({
                     instanceEntries={providers}
                     modelOptionsByInstance={models}
                     disabled={!editable}
+                    triggerClassName="sm:max-w-80"
                     onInstanceModelChange={(instanceId, model) =>
                       setSelection({ instanceId, model })
                     }

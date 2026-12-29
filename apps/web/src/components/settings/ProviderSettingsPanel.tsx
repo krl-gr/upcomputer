@@ -60,6 +60,10 @@ import * as Arr from "effect/Array";
 import * as Duration from "effect/Duration";
 import * as Result from "effect/Result";
 import { Link } from "@tanstack/react-router";
+import {
+  FreeAgentInstallRow,
+  offersFreeAgentInstall,
+} from "../../onboardingSurface/FreeAgentInstall";
 import { productSurface } from "../../product/productFlags";
 import { BotIcon, PlusIcon } from "lucide-react";
 import { useContext, useRef, useState, type ReactNode } from "react";
@@ -1337,6 +1341,14 @@ function ProviderInstanceRow({
           <SettingsRow
             title={gt`Grok Build account`}
             description={gt`Using a Grok Build API key from this provider's settings or environment. Remove it to use browser sign-in.`}
+          />
+        ) : mode === "editor" &&
+          !readOnly &&
+          liveProvider &&
+          offersFreeAgentInstall(liveProvider, instance.config) ? (
+          <FreeAgentInstallRow
+            environmentId={environmentId}
+            agent={driverOption?.label ?? String(driver)}
           />
         ) : mode === "editor" &&
           driver === "opencode" &&

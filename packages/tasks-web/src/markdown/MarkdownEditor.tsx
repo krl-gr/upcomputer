@@ -154,7 +154,16 @@ export default function MarkdownEditor(props: MarkdownEditorProps) {
   });
 
   return (
-    <div className={cn("markdown-editor", props.className)}>
+    <div
+      className={cn("markdown-editor", props.className)}
+      // The text is only as high and wide as its lines, so a press on the box around it goes there.
+      onMouseDown={(event) => {
+        const text = event.currentTarget.querySelector(".markdown-editor-content");
+        const target = event.target as Node;
+        if (event.button !== 0 || target === text || !target.contains(text)) return;
+        if (sessionRef.current?.pressBeside(event.nativeEvent)) event.preventDefault();
+      }}
+    >
       <EditorArtifactLinks environmentId={props.environmentId}>
         <div ref={rootRef} />
       </EditorArtifactLinks>

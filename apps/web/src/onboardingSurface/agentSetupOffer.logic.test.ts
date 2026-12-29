@@ -4,6 +4,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   answerAgentSetupOffer,
+  closeDismissedAgentSetupOffer,
   markAgentSetupOfferShown,
   readAgentSetupOfferRecord,
   resolveAgentSetupOfferView,
@@ -136,6 +137,18 @@ describe("answerAgentSetupOffer", () => {
     answerAgentSetupOffer("thread-b", "answered");
     answerAgentSetupOffer("thread-a", "answered");
     expect(readAgentSetupOfferRecord()).toMatchObject({ threadId: "thread-a", state: "dismissed" });
+    // New thread reopens this chat, empty after "Not now", as a clean one.
+    closeDismissedAgentSetupOffer("thread-b");
+    expect(readAgentSetupOfferRecord()).toMatchObject({ state: "dismissed" });
+    closeDismissedAgentSetupOffer("thread-a");
+    expect(
+      resolveAgentSetupOfferView({
+        record: readAgentSetupOfferRecord(),
+        threadId: "thread-a",
+        emptyDraft: true,
+        otherAgentReady: false,
+      }),
+    ).toBeNull();
     updateAgentSetupOfferRecord(() => null);
     expect(readAgentSetupOfferRecord()).toBeNull();
   });

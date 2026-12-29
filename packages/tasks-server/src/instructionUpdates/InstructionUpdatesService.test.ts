@@ -323,6 +323,34 @@ it.effect("a worker's own instructions that name an old status count as edited t
   }).pipe(Effect.provide(layer())),
 );
 
+it.effect("a start in Ask mode replaces only default text that nobody edited", () =>
+  Effect.gen(function* () {
+    const id = "worker-run-rules-task-execution";
+    const change = INSTRUCTION_UPDATES.find((entry) => entry.id === id)?.changes[0];
+    if (change?.kind !== "prompt") throw new Error("missing taskExecution change");
+    yield* existingInstall();
+    const sql = yield* SqlClient.SqlClient;
+    const updates = yield* InstructionUpdatesService;
+    const stateOf = Effect.map(
+      updates.get,
+      ({ entries }) => entries.find((entry) => entry.id === id)?.state,
+    );
+    yield* (yield* TaskRepository).setWorkflowVersion({ version: 2 });
+    yield* sql`UPDATE task_instruction_updates SET state = 'applied' WHERE entry_id != ${id}`;
+
+    yield* sql`UPDATE task_prompt_settings SET task_execution = 'My own rules.' WHERE id = 1`;
+    yield* updates.sync;
+    assert.strictEqual(yield* stateOf, "pending");
+
+    yield* sql`UPDATE task_prompt_settings SET task_execution = ${change.before} WHERE id = 1`;
+    yield* sql`UPDATE task_instruction_updates SET state = 'pending' WHERE entry_id = ${ENTRY}`;
+    yield* updates.sync;
+    assert.strictEqual(yield* stateOf, "applied");
+    // The new statuses change more than text, so they still ask.
+    assert.strictEqual((yield* entryOf)?.state, "pending");
+  }).pipe(Effect.provide(layer())),
+);
+
 it.effect("a person dismisses, keeps and reopens; only a chat changes an applied entry", () =>
   Effect.gen(function* () {
     yield* existingInstall();

@@ -1,4 +1,5 @@
 import {
+  changesOnlyText,
   INSTRUCTION_UPDATES,
   InstructionUpdateDecider,
   InstructionUpdatesMode,
@@ -71,9 +72,9 @@ export interface InstructionUpdatesServiceShape {
     readonly decidedBy: InstructionUpdateDecider;
   }) => Effect.Effect<Option.Option<InstructionUpdateStatus>, InstructionUpdatesError>;
   /**
-   * Gives entries a later build added their row, then, in "auto" mode,
-   * applies every pending entry that would not change text the user edited.
-   * Runs when the server starts.
+   * Gives entries a later build added their row, then applies pending entries
+   * that would not change text the user edited: all of them in "auto" mode,
+   * those that only change default text in "ask" mode. Runs when the server starts.
    */
   readonly sync: Effect.Effect<ReadonlyArray<string>, InstructionUpdatesError>;
 }
@@ -261,15 +262,20 @@ const make = Effect.gen(function* () {
     yield* writeRow(entry.id, "applied", { kind: "auto", name: null });
   });
 
-  const applyAutomatically = Effect.gen(function* () {
+  /** In "ask" mode only the server's start applies anything, and only default text nobody edited. */
+  const applyAutomatically = Effect.fn("InstructionUpdatesService.applyAutomatically")(function* (
+    at: "start" | "change",
+  ) {
     const mode = yield* readMode;
-    if (mode !== "auto") return [];
+    if (mode !== "auto" && at !== "start") return [];
     const applied: string[] = [];
     for (const entry of INSTRUCTION_UPDATES) {
       // Re-read per entry so chained updates see what earlier entries just wrote.
       const rows = yield* readRows;
       const row = rows.get(entry.id);
       if (row === undefined || !isPendingInstructionUpdate(row.state)) continue;
+      // One the person put off waits for them, as every change of statuses does.
+      if (mode !== "auto" && (row.state !== "pending" || !changesOnlyText(entry))) continue;
       const texts = yield* userTexts;
       const states = statesOf(rows);
       if (touchesEditedText(editedTextOf(entry, texts, states))) continue;
@@ -300,7 +306,7 @@ const make = Effect.gen(function* () {
         null,
       );
     }
-    const applied = yield* applyAutomatically;
+    const applied = yield* applyAutomatically("start");
     if (missing.length > 0 || applied.length > 0)
       yield* repository.announceInstructionUpdatesChanged();
     return applied;
@@ -324,7 +330,7 @@ const make = Effect.gen(function* () {
         change.state === "kept" ? { kind: "person", name: null } : null,
       );
     }
-    yield* applyAutomatically;
+    yield* applyAutomatically("change");
     yield* repository.announceInstructionUpdatesChanged();
     return yield* get;
   });
@@ -336,7 +342,7 @@ const make = Effect.gen(function* () {
     if (!rows.has(input.id)) return Option.none();
     yield* writeRow(input.id, input.state, input.state === "pending" ? null : input.decidedBy);
     // Applying one entry can free a later one that waited for it.
-    yield* applyAutomatically;
+    yield* applyAutomatically("change");
     yield* repository.announceInstructionUpdatesChanged();
     return yield* statusOf(input.id);
   });

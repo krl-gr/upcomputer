@@ -68,6 +68,8 @@ export function ArtifactsView(props: {
       artifactProjectKey({ environmentId: artifact.environmentId, id: artifact.projectId }) ===
         projectKey,
   );
+  const narrowed =
+    projectKey !== null || only !== null || filters.tags.length > 0 || query.trim() !== "";
   const panel = use(BotChatPanelContext);
   const top = useContentTopInset();
   const bottom = useContentBottomInset();
@@ -173,7 +175,7 @@ export function ArtifactsView(props: {
                       ? "offline"
                       : all.unsupported
                         ? "unsupported"
-                        : artifactListStatus(all, artifacts)
+                        : artifactListStatus(all, artifacts, narrowed)
                 }
                 onRetry={retry}
               />

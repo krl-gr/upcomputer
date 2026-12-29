@@ -44,6 +44,7 @@ import {
   useTasksPreferences,
 } from "./tasksPreferences";
 import { useTasksAccess } from "./tasksRpc";
+import { useTagLabelOf } from "./useTagLabelOf";
 import { useTaskList, useTaskListSettings } from "./useTasks";
 import { useTasksEnvironment } from "./useTasksEnvironment";
 
@@ -97,7 +98,10 @@ export function TaskFiltersScreen() {
     workflowVersion ?? CURRENT_TASK_WORKFLOW_VERSION,
     filters.status,
   );
-  const tags = workerTagOptions(list.view?.tasks ?? [], filters.tags);
+  const tagLabelOf = useTagLabelOf(environmentId);
+  const tags = [...workerTagOptions(list.view?.tasks ?? [], filters.tags)].sort((left, right) =>
+    tagLabelOf(left).localeCompare(tagLabelOf(right)),
+  );
   const loadingTags =
     connected &&
     access?.availability !== "unavailable" &&
@@ -265,7 +269,7 @@ export function TaskFiltersScreen() {
                   {...section("tags")}
                   title={gt`Tags`}
                   none={gt`All tags`}
-                  value={filters.tags.length > 0 ? filters.tags.join(", ") : null}
+                  value={filters.tags.length > 0 ? filters.tags.map(tagLabelOf).join(", ") : null}
                 >
                   <Choices>
                     <Choice
@@ -278,7 +282,7 @@ export function TaskFiltersScreen() {
                       <Choice
                         key={tag}
                         several
-                        label={tag}
+                        label={tagLabelOf(tag)}
                         selected={filters.tags.includes(tag)}
                         onPress={() => chooseWorkerFilters({ tags: toggledTag(filters.tags, tag) })}
                       />

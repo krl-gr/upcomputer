@@ -113,7 +113,7 @@ index 7d08e55f5ddf70e51ebd965803d001561bca6d71..b2c978cf090eb55ebc1fc383a943598d
    ${GetProcessInfo} 0 $pid $1 $2 $3 $4
    ${if} $3 != "${APP_EXECUTABLE_FILENAME}"
      ${if} ${isUpdated}
-@@ -112,17 +130,23 @@
+@@ -112,17 +130,26 @@
  
      !insertmacro FIND_PROCESS "${APP_EXECUTABLE_FILENAME}" $R0
      ${if} $R0 == 0
@@ -136,10 +136,13 @@ index 7d08e55f5ddf70e51ebd965803d001561bca6d71..b2c978cf090eb55ebc1fc383a943598d
  
 -      DetailPrint "$(appClosing)"
 +      DetailPrint "$appClosingMessage"
++      !ifmacrodef customCloseRunningApp
++        !insertmacro customCloseRunningApp
++      !endif
  
        !insertmacro KILL_PROCESS "${APP_EXECUTABLE_FILENAME}" 0
        # to ensure that files are not "in-use"
-@@ -153,7 +177,7 @@
+@@ -153,7 +180,7 @@
          # App likely running with elevated permissions.
          # Ask user to close it manually
          ${if} $R1 > 1

@@ -18,7 +18,7 @@ import { FIRST_RUN_AGENT_INSTANCE_ID } from "./upComputerOnboarding.logic";
 const AgentSetupOfferRecord = Schema.Struct({
   createdAt: Schema.Number,
   threadId: Schema.NullOr(Schema.String),
-  state: Schema.Literals(["open", "answered", "dismissed"]),
+  state: Schema.Literals(["open", "answered", "dismissed", "closed"]),
   /** `onboarding.agent_setup_offer` `shown` went out. */
   shown: Schema.optionalKey(Schema.Boolean),
 });
@@ -69,7 +69,7 @@ export function resolveAgentSetupOfferView(input: {
   readonly otherAgentReady: boolean;
 }): AgentSetupOfferView | null {
   const { record } = input;
-  if (record === null) return null;
+  if (record === null || record.state === "closed") return null;
   const unbound = record.threadId === null;
   if (unbound ? !input.emptyDraft || input.otherAgentReady : record.threadId !== input.threadId) {
     return null;
@@ -116,6 +116,18 @@ export function answerAgentSetupOffer(threadId: string, state: "answered" | "dis
     record === null || record.state !== "open" || (record.threadId ?? threadId) !== threadId
       ? record
       : { ...record, threadId, state },
+  );
+}
+
+/**
+ * New thread reopens a chat with no messages, and after "Not now" that is the offer's own:
+ * the offer leaves it, so the person gets a clean chat.
+ */
+export function closeDismissedAgentSetupOffer(threadId: string): void {
+  updateAgentSetupOfferRecord((record) =>
+    record?.state === "dismissed" && record.threadId === threadId
+      ? { ...record, state: "closed" }
+      : record,
   );
 }
 

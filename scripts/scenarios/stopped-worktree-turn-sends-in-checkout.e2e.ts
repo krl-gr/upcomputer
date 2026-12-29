@@ -39,7 +39,7 @@ test(
     await screen.getByRole("option", /^main\b/).tap();
     // The server has moved the thread to the project checkout before the send.
     await browser
-      .locator('[aria-label^="Run context:"][aria-label$="Local checkout"]')
+      .locator('[aria-label^="Run context:"][aria-label$="Current checkout"]')
       .waitFor({ timeout: 60_000 });
 
     await screen.getByRole("textbox").fill("Once more");

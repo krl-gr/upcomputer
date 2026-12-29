@@ -9,6 +9,7 @@ import { appearanceFontStack } from "../appearanceFonts";
 import { environmentPresentations } from "../state/presentation";
 import { previewEnvironment } from "../state/preview";
 import {
+  getSeasonalThemeColors,
   getStandardThemeColors,
   getThemeColorsForMode,
   getThemeDefinition,
@@ -27,13 +28,16 @@ function resolveActiveThemeColors(
   halves: ThemeHalves | null,
   appearance: ThemeAppearance,
 ) {
+  const seasonal = getSeasonalThemeColors(appearance);
+  if (seasonal !== null) return seasonal;
   const definition = getThemeDefinition(resolveThemeHalf(theme, halves, appearance));
   return definition === null
     ? getStandardThemeColors(appearance)
     : (getThemeColorsForMode(definition, appearance) ?? definition.colors);
 }
 
-export function useHtmlRenderTheme() {
+/** `overScene`: the page sits right on the chat, so a seasonal scene shows through its canvas. */
+export function useHtmlRenderTheme({ overScene = false } = {}) {
   const { theme, resolvedTheme, themeHalves } = useTheme();
   // Custom and published palettes can be edited in place, under an unchanged preference.
   const colors = useSyncExternalStore(
@@ -43,7 +47,7 @@ export function useHtmlRenderTheme() {
   );
   const sans = useClientSettings((settings) => settings.fontFamilySans);
   const mono = useClientSettings((settings) => settings.fontFamilyCode);
-  return htmlRenderTheme(
+  const page = htmlRenderTheme(
     Object.fromEntries(
       Object.entries(colors).map(([role, color]) => [role, themeColorToHex(color) ?? color]),
     ) as typeof colors,
@@ -53,6 +57,9 @@ export function useHtmlRenderTheme() {
       mono: appearanceFontStack(mono, HTML_RENDER_DEFAULT_FONTS.mono),
     },
   );
+  return overScene && getSeasonalThemeColors(resolvedTheme) === colors
+    ? { ...page, variables: { ...page.variables, "--page-background": "transparent" } }
+    : page;
 }
 
 const htmlPreviewThemeEnabledAtom = Atom.family((environmentId: EnvironmentId) =>

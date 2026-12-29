@@ -21,6 +21,8 @@ export function ComposerFooterModelPicker(props: ComponentProps<typeof ProviderM
   return (
     <ProviderModelPicker
       {...props}
+      // The trigger grows to the right here, so only its left edge keeps the popup still.
+      popupAlign="start"
       {...(label === null ? {} : { triggerLabel: label })}
       triggerClassName={cn(COMPOSER_MODEL_PICKER_TRIGGER_CLASS, props.triggerClassName, "ms-0")}
     />

@@ -667,6 +667,14 @@ export function BotRow({
     ) : (
       <span className={nameClassName}>{bot.agent.name}</span>
     );
+  // The face shows the status as a picture, such as a question mark; this says it.
+  const spokenStatus = detail ?? (status.label && m(status.label.label));
+  const nameAndStatus = (
+    <>
+      {name}
+      {spokenStatus ? <span className="sr-only">{spokenStatus}</span> : null}
+    </>
+  );
   const tasksButton = (
     <TaskThreadTasksButton
       environmentId={environmentId}
@@ -736,7 +744,7 @@ export function BotRow({
                 {twoLine ? (
                   <span className={BOT_ROW_TEXT}>
                     <span className="flex h-5 items-center gap-2">
-                      {name}
+                      {nameAndStatus}
                       <span className="relative flex h-5 min-w-5 shrink-0 items-center justify-end gap-1">
                         {bot.chatHasTasks ? tasksButton : null}
                         <span
@@ -766,7 +774,7 @@ export function BotRow({
                   </span>
                 ) : (
                   <>
-                    {name}
+                    {nameAndStatus}
                     <SidebarListRowEnd pinned={tasksMenuOpen} action={settingsButton}>
                       <TaskThreadRunCounts
                         environmentId={environmentId}
@@ -817,8 +825,8 @@ export function BotRow({
 
 /**
  * The chat header accessory. A bot chat has no header: the marker hides the
- * header's content (`ChatHeader`), and the bar floats over the chat with only
- * the window controls (`ChatView`). Its composer rests as the compact row. Other chats are left as they are; the
+ * header's content (`ChatHeader`), and the bar above the chat holds only
+ * the window controls. Its composer rests as the compact row. Other chats are left as they are; the
  * thread's action menu offers turning one into a bot.
  */
 export function BotHeader({

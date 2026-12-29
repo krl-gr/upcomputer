@@ -1,4 +1,4 @@
-import { TaskArchiveFilter } from "@t3tools/tasks-contracts/v1";
+import { TASK_TAG_NONE, TaskArchiveFilter } from "@t3tools/tasks-contracts/v1";
 import * as Schema from "effect/Schema";
 import { msg } from "gt-react";
 
@@ -129,7 +129,9 @@ export function matchesTaskFilters(
   return (
     choiceShowsStatus(filters.status, task.status) &&
     choiceShows(filters.lastRun, lastRun) &&
-    filters.tags.values.some((tag) => task.tags.includes(tag)) === (filters.tags.mode === "only")
+    (task.tags.length === 0 ? [TASK_TAG_NONE] : task.tags).some((tag) =>
+      choiceShows(filters.tags, tag),
+    )
   );
 }
 

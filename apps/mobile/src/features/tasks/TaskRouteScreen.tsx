@@ -61,6 +61,7 @@ import { CitableTaskOutput } from "./CitableTaskOutput";
 import { TaskRunsSection } from "./TaskRunsSection";
 import { taskStatusTone } from "./taskPresentation";
 import { TaskTagChip } from "./TaskTagChip";
+import { useTagLabelOf } from "./useTagLabelOf";
 import { readTasksClient, useTasksAccess } from "./tasksRpc";
 import { TaskTabContext } from "./taskTabs";
 import { useCiteTaskOutput } from "./useCiteTaskOutput";
@@ -129,6 +130,7 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
   const environment = environments.find((entry) => entry.environmentId === environmentId);
   const connected = environment?.connectionState === "connected";
   const access = useTasksAccess(connected ? environmentId : null);
+  const tagLabelOf = useTagLabelOf(environmentId);
   const workflow = useTaskWorkflow(environmentId, access);
   const detail = useTaskDetail(environmentId, taskId, access);
   const [runFilter, setRunFilter] = useState<string | null>(params.runStatus ?? null);
@@ -443,7 +445,7 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
                       label={gt`Tags`}
                       accessibilityValue={
                         task.tags.length > 0
-                          ? task.tags.join(", ")
+                          ? task.tags.map(tagLabelOf).join(", ")
                           : gt({ context: "a task has no tags" })`None`
                       }
                       chevron={canEdit}
@@ -463,7 +465,7 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
                       {task.tags.length > 0 ? (
                         <View className="min-w-0 shrink flex-row flex-wrap justify-end gap-1.5">
                           {task.tags.map((tag) => (
-                            <TaskTagChip key={tag} tag={tag} />
+                            <TaskTagChip key={tag} tag={tagLabelOf(tag)} />
                           ))}
                         </View>
                       ) : (

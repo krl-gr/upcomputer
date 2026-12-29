@@ -299,8 +299,8 @@ export const ChatHeader = memo(function ChatHeader({
   ) : null;
   return (
     // A product accessory can hide this content (a bot chat has no header).
-    // The bar around it then floats over the chat (`ChatView`): it stays the
-    // window drag region and holds the panel controls.
+    // The bar around it stays: it is the window drag region, holds the panel
+    // controls, and keeps the messages below them.
     <div
       ref={breadcrumbContainerRef}
       className={cn(

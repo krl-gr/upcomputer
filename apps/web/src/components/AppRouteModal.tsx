@@ -11,6 +11,7 @@ import {
   type RefObject,
 } from "react";
 
+import { appModalCloseGuard } from "../appModalCloseGuard";
 import { getCommandPaletteOpener } from "../commandPaletteStore";
 import { useNativeTitlebarHeight } from "../lib/windowControlsOverlay";
 import { requestWorkspaceContentFocus, requestWorkspaceFocus } from "../lib/workspaceFocus";
@@ -54,6 +55,23 @@ export function AppRouteModal({
   // 1.5rem and 2.5rem insets are shorter than the strip.
   const nativeTitlebarHeight = useNativeTitlebarHeight();
   const router = useRouter();
+  const askingRef = useRef(false);
+  /** Runs `close` now, or once the page's unsaved changes may go. True when it has to ask. */
+  const closeAfterGuard = (close: () => void) => {
+    const mayClose = appModalCloseGuard();
+    if (mayClose === null) {
+      close();
+      return false;
+    }
+    if (!askingRef.current) {
+      askingRef.current = true;
+      void mayClose().then((may) => {
+        askingRef.current = false;
+        if (may) close();
+      });
+    }
+    return true;
+  };
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- popups opened before a keyboard shortcut opened the modal would stay drawn above it
   useEffect(closeOpenPopups, []);
   // Leaving the page without closing (Navigation: Back) unmounts a focused field during a
@@ -103,9 +121,12 @@ export function AppRouteModal({
         }
         // Closing unmounts a focused field without a blur, so commit-on-blur rows would
         // drop what was typed. Blur first so they commit.
-        blurFocusedWithin(popupRef.current);
-        closeReasonRef.current = eventDetails.reason;
-        setOpen(false);
+        const asks = closeAfterGuard(() => {
+          blurFocusedWithin(popupRef.current);
+          closeReasonRef.current = eventDetails.reason;
+          setOpen(false);
+        });
+        if (asks) eventDetails.cancel();
       }}
       onOpenChangeComplete={(nextOpen) => {
         if (!nextOpen) void closeAppModal();
@@ -133,7 +154,9 @@ export function AppRouteModal({
             if (event.target !== event.currentTarget) backdropPressRef.current = false;
           }}
           onClick={(event) => {
-            if (backdropPressRef.current && event.target === event.currentTarget) setOpen(false);
+            if (backdropPressRef.current && event.target === event.currentTarget) {
+              closeAfterGuard(() => setOpen(false));
+            }
             backdropPressRef.current = false;
           }}
         >

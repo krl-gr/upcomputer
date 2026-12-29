@@ -74,6 +74,7 @@ import {
 import { handleSettingsSectionKeyDown } from "./settingsSectionNavigation";
 import { ProductSettingsNavItems } from "../../product/ProductSlots";
 import { isSettingsPathShown } from "../../product/productFlags";
+import { observeResize } from "../../lib/observeResize";
 import { workspaceAreaProps } from "../../lib/workspaceFocus";
 
 const SnapShotIcon = createLucideIcon("snap-shot", [
@@ -138,6 +139,16 @@ const SETTINGS_DETAIL_PAGE_PARENTS: Readonly<Record<string, SettingsPath>> = {
 // highlight lands on a row, and when a search jump brings the section list back.
 function scrollResultIntoView(row: HTMLElement | null) {
   row?.scrollIntoView({ block: "nearest" });
+}
+
+// The footer's sign-in loads after the list has scrolled, and its height comes off the list.
+function keepSectionInViewAboveFooter(footer: HTMLElement | null) {
+  if (footer === null) return;
+  return observeResize(footer, () =>
+    scrollResultIntoView(
+      footer.parentElement?.querySelector<HTMLElement>('[aria-current="page"]') ?? null,
+    ),
+  );
 }
 
 function SettingsSectionIcon({ to }: { to: SettingsPath }) {
@@ -571,7 +582,7 @@ export function SettingsSidebarNav({ pathname }: { pathname: string }) {
           </div>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="max-md:hidden">
+      <SidebarFooter ref={keepSectionInViewAboveFooter} className="max-md:hidden">
         <Suspense fallback={null}>
           <T3ConnectSidebarSignIn />
         </Suspense>

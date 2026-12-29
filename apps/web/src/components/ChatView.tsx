@@ -418,7 +418,6 @@ import type {
   MessagesTimelineHistoryControls,
   TimelineTurnNavigation,
 } from "./chat/MessagesTimeline";
-import { CONVERSATION_UNDER_HIDDEN_HEADER_CLASS } from "./chat/chatHeaderLayout";
 import { isFailedHistoryLoad } from "./chat/MessagesTimeline.logic";
 import { ThreadTimeline } from "./chat/ThreadTimeline";
 import { answeringAgentSetupOffer, useAgentSetupOffer } from "../onboardingSurface/AgentSetupOffer";
@@ -3901,7 +3900,7 @@ export default function ChatView(props: ChatViewProps) {
     handleNewThreadInActiveProject,
     persistThreadSettingsForNextTurn,
     linkCheckoutPullRequest,
-    newThreadTitle: agentSetupOffer?.threadTitle ?? null,
+    newThreadTitle: agentSetupOffer?.threadTitle,
   });
 
   const onWorktreeSetupWorkLocally = () => {
@@ -4373,7 +4372,7 @@ export default function ChatView(props: ChatViewProps) {
       {rightPanelControlsAtRoot && !embedded ? panelLayoutControls : null}
       <div
         className={cn(
-          "group/chat-column flex min-h-0 min-w-0 flex-col overflow-x-hidden",
+          "flex min-h-0 min-w-0 flex-col overflow-x-hidden",
           rightPanelMaximized ? "w-0 flex-none" : "flex-1",
         )}
         data-chat-column-maximized-away={rightPanelMaximized ? "true" : "false"}
@@ -4401,10 +4400,6 @@ export default function ChatView(props: ChatViewProps) {
                   )
                 : "flex h-[var(--workspace-topbar-height)] min-h-[var(--workspace-topbar-height)] shrink-0 items-center pl-(--workspace-gutter-start) pr-(--workspace-gutter-end)",
               COLLAPSED_SIDEBAR_TITLEBAR_INSET_CLASS,
-              // A header accessory can hide the header's content (a bot chat has
-              // none). The messages then run up under the bar (see the timeline
-              // below): it stays the window drag region, and only its controls take clicks.
-              "has-[[data-chat-header-hidden]]:pointer-events-none has-[[data-chat-header-hidden]]:z-30 has-[[data-chat-header-hidden]]:bg-transparent! has-[[data-chat-header-hidden]]:[&_[data-workspace-titlebar-controls]]:pointer-events-auto",
             )}
           >
             {isElectron && rightPanelControlsAtRoot ? (
@@ -4491,10 +4486,7 @@ export default function ChatView(props: ChatViewProps) {
                 if (!event.isPrimary || event.button !== 0) return;
                 lockSelectionDuringTimelineDrag(composerOverlayElement, view);
               }}
-              className={cn(
-                "relative isolate flex min-h-0 flex-1 flex-col bg-background pt-(--chat-banner-lane-height,0px)",
-                CONVERSATION_UNDER_HIDDEN_HEADER_CLASS,
-              )}
+              className="relative isolate flex min-h-0 flex-1 flex-col bg-background pt-(--chat-banner-lane-height,0px)"
             >
               <ThreadWorkspaceMutationIdProvider workspace={threadWorkspace}>
                 <ThreadTimeline
@@ -4849,6 +4841,7 @@ export default function ChatView(props: ChatViewProps) {
                                 getShortcutContext={getShortcutContextStable}
                                 terminalOpen={Boolean(terminalUiState.terminalOpen)}
                                 gitCwd={gitCwd}
+                                isScratchProject={activeProjectIsScratch}
                                 pullRequestProjectId={
                                   supportsPullRequests ? (activeProject?.id ?? null) : null
                                 }
