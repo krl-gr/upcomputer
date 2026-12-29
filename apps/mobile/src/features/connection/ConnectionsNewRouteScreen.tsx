@@ -16,7 +16,7 @@ import {
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useAtomValue } from "@effect/atom-react";
 import { useEffect, useRef, useState } from "react";
-import { Linking, Pressable, StyleSheet, View } from "react-native";
+import { Linking, Platform, Pressable, StyleSheet, View } from "react-native";
 import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { cn } from "../../lib/cn";
@@ -350,6 +350,7 @@ function PairingScanCard(props: {
 }) {
   const gt = useGT();
   const light = useAppearancePreferences().themeAppearance === "light";
+  const [width, setWidth] = useState(0);
   const hint = gt`On desktop, open Sharing & access or run ${{ command: "up pair" }}.`;
   if (props.compact && !props.cameraActive) {
     return (
@@ -375,8 +376,16 @@ function PairingScanCard(props: {
         light ? "bg-white" : "bg-black",
       )}
       style={{ height: SCAN_CARD_HEIGHT }}
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
     >
-      <Svg accessibilityElementsHidden height="100%" style={StyleSheet.absoluteFill} width="100%">
+      {/* Android keeps drawing the backdrop at the width it was first given. */}
+      <Svg
+        key={Platform.OS === "android" ? width : undefined}
+        accessibilityElementsHidden
+        height="100%"
+        style={StyleSheet.absoluteFill}
+        width="100%"
+      >
         <Defs>
           <RadialGradient id="pairing-scan-backdrop" cx="50%" cy="50%" r="50%">
             <Stop offset="0%" stopColor={light ? "#f4f4f5" : "#2e2e2e"} />
