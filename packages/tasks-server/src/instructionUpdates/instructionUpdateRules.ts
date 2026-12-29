@@ -14,6 +14,15 @@ export function appliedAtInstall(entry: InstructionUpdateEntry, workflowVersion:
   return entry.workflowVersion !== undefined && workflowVersion >= entry.workflowVersion;
 }
 
+/** The entry replaces default text and nothing else, such as statuses or workflow behavior. */
+export function changesOnlyText(entry: InstructionUpdateEntry): boolean {
+  return (
+    entry.workflowVersion === undefined &&
+    entry.statusRenames === undefined &&
+    entry.changes.every((change) => change.kind === "prompt")
+  );
+}
+
 /** What of the user's own text applying an entry would have to change. */
 export interface EditedText {
   /** Global fields whose text is neither the entry's before nor its after. */

@@ -239,11 +239,10 @@ Reviewer, started by its own tag or status:
   {
     id: "worker-run-rules-task-execution",
     release: "0.0.45",
-    title: "Worker run rules moved to your Task execution text",
+    title: "The default rules for workers changed",
     briefName: "Worker run rules update",
-    summary:
-      "The rules for how workers handle a task and end a run are now all in text you can edit.",
-    why: "Each worker got these rules twice: in the Task execution instructions, and in a fixed copy that nobody could edit. The fixed copy is gone, so your text decides. The new default adds the few rules that only the fixed copy had. Workers still get the technical facts they need to end a run.",
+    summary: "All rules for how workers do a task are now in text you can edit.",
+    why: "Workers also followed a few rules you could not see or edit, and those are now part of this text.",
     changes: [
       {
         kind: "prompt",

@@ -67,6 +67,21 @@ function decisionNote(gt: GT, locale: string, status: InstructionUpdateStatus): 
   return today ? gt`Applied today in a chat` : gt`Applied on ${{ date }} in a chat`;
 }
 
+/** The two texts are long and written for agents, so they show only when asked for. */
+function PromptChangeView(props: { readonly before: string; readonly after: string }) {
+  const gt = useGT();
+  const [shown, setShown] = useState(false);
+  return shown ? (
+    <BeforeAfterText {...props} />
+  ) : (
+    <div className="text-xs">
+      <InlineButton tone="muted" onClick={() => setShown(true)}>
+        {gt`Show the full text`}
+      </InlineButton>
+    </div>
+  );
+}
+
 function ChangeView({
   change,
   statusNotes,
@@ -81,7 +96,7 @@ function ChangeView({
     case "groupOrder":
       return <BeforeAfterList before={change.before} after={change.after} />;
     case "prompt":
-      return <BeforeAfterText before={change.before} after={change.after} />;
+      return <PromptChangeView before={change.before} after={change.after} />;
     case "failedOnCrash": {
       const describe = (on: boolean) =>
         on
@@ -268,7 +283,7 @@ export function InstructionUpdatesSection({
         title={gt`Instruction updates`}
         description={
           mode === "ask"
-            ? gt`A new version of Up.computer can change its default instructions and task statuses. Nothing changes until you decide.`
+            ? gt`A new version of Up.computer can change its default instructions and task statuses. Default text you never edited updates by itself, and everything else waits for you.`
             : gt`A new version of Up.computer can change its default instructions and task statuses. Text you edited is never replaced: those updates still wait for you.`
         }
         control={
