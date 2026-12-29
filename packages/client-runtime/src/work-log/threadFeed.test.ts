@@ -293,6 +293,38 @@ it("keeps the interrupted row for a compaction stopped before its provider start
   ).toContain("run_interrupt_result");
 });
 
+it("shows why a run stopped on its own row, not in the count of the work before it", () => {
+  const rows = deriveThreadFeedPresentation(
+    buildThreadFeed([
+      projected(userMessage(), 0),
+      projected(command(), 1),
+      projected(
+        {
+          ...base("interrupt-result", "2026-06-20T00:00:04.000Z", 2),
+          type: "run_interrupt_result",
+          status: "interrupted",
+          message: "Stopped by user",
+        },
+        2,
+      ),
+    ]),
+    {
+      runId,
+      status: "interrupted",
+      startedAt: "2026-06-20T00:00:01.000Z",
+      completedAt: "2026-06-20T00:00:04.000Z",
+    },
+    new Set(),
+  );
+
+  const last = rows.at(-1);
+  expect(
+    last?.type === "activity-group"
+      ? last.activities.map((activity) => workEntryRowLabel(activity.workEntry))
+      : null,
+  ).toEqual(["Stopped by user"]);
+});
+
 it("folds a stopped run once a newer run has finished after it", () => {
   const nextRunId = RunId.make("run-2");
   const next = (item: OrchestrationV2TurnItem) => ({ ...item, runId: nextRunId });

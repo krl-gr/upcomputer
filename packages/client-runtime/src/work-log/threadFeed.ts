@@ -107,7 +107,7 @@ import {
 import * as DateTime from "effect/DateTime";
 import { mSource, msg, plural, part, type M, type Msg } from "gt-i18n";
 import { runStopReasonLabel } from "../contractLabels.ts";
-import { runEndOfInterrupt, runWorkLabel } from "./runEnd.ts";
+import { interruptResultLabel, runEndOfInterrupt, runWorkLabel } from "./runEnd.ts";
 import { IDLE_COMPACTION_TITLES, IDLE_COMPACTING_LABELS } from "../userMessage.ts";
 
 export type PendingApproval = ThreadPendingApproval;
@@ -863,8 +863,9 @@ function itemPreview(item: OrchestrationV2TurnItem, resolve: M, locale?: string)
           );
     }
     case "run_interrupt_request":
-    case "run_interrupt_result":
       return item.message ? runStopReasonLabel(item.message, resolve) : null;
+    case "run_interrupt_result":
+      return item.message ? interruptResultLabel(item.message, resolve) : null;
     case "system_notice":
       return item.message || null;
     case "error":
@@ -1341,6 +1342,7 @@ function groupAdjacentActivities(
       entry.activity.workEntry.questionAnswer !== undefined ||
       entry.activity.projectedItem.item.type === "compaction" ||
       entry.activity.projectedItem.item.type === "handoff" ||
+      entry.activity.projectedItem.item.type === "run_interrupt_result" ||
       (entry.activity.projectedItem.item.type === "notification" &&
         (entry.activity.attemptId !== activeAttemptId ||
           !isCommandCompletion(entry.activity.projectedItem.item)));
@@ -3068,7 +3070,10 @@ function appendPresentedFeedEntry(
       (singleActivity.prominent ||
         (singleActivity.projectedItem.item.type === "error" &&
           singleActivity.projectedItem.item.status === "failed") ||
-        singleActivity.projectedItem.item.type === "notification"))
+        singleActivity.projectedItem.item.type === "notification" ||
+        // A grouped row would only count it as an update.
+        (singleActivity.projectedItem.item.type === "run_interrupt_result" &&
+          !turnItemIsWorkspacePreparation(singleActivity.projectedItem.item))))
   ) {
     result.push(entry);
     return;
