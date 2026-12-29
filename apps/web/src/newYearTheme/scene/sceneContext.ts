@@ -1,3 +1,5 @@
+import type { NewYearView } from "../newYearTheme";
+
 /** The pictures are drawn for a window of this size and scaled to cover the real one. */
 export const SCENE_WIDTH = 1440;
 export const SCENE_HEIGHT = 900;
@@ -9,7 +11,14 @@ export interface SceneContext {
   readonly canvas: CanvasRenderingContext2D;
   /** `t` is the scene's own clock in seconds, which stands still while the scene does. */
   readonly onFrame: (draw: (t: number) => void) => void;
+  /**
+   * For the little that goes on behind an open chat while the rest stands still: a few small draws
+   * a second, `step` seconds apart. It does not get the frames that `onFrame` gets.
+   */
+  readonly onQuietFrame: (draw: (step: number) => void) => void;
   readonly onSend: (react: () => void) => void;
+  /** What the scene is behind right now. It is drawn once more when this changes. */
+  readonly view: () => NewYearView;
 }
 
 export function addPicture(

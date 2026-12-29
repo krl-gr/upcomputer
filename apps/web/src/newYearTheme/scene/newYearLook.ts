@@ -26,6 +26,7 @@ import { SCENE_HEIGHT, SCENE_WIDTH } from "./sceneContext";
 const FOCUS_X = 848;
 /** Snow this slow reads the same at half the usual frame rate, for half the work. */
 const FRAME_MS = 1000 / 30;
+const QUIET_FRAME_MS = 100;
 const BURST_MS = 3200;
 const CROSS_FADE_MS = 700;
 /** A picture that is slow to decode does not hold up the change of light longer than this. */
@@ -46,6 +47,7 @@ interface MountedScene {
   readonly element: HTMLElement;
   readonly ready: Promise<unknown>;
   readonly draw: (t: number) => void;
+  readonly quietFrames: ReadonlyArray<(step: number) => void>;
   readonly react: () => void;
   readonly pictures: ReadonlyArray<HTMLImageElement>;
 }
@@ -86,6 +88,7 @@ export function startNewYearLook(initial: NewYearScene): NewYearLook {
   let time = 6;
   let lastFrame = 0;
   let frame = 0;
+  let quietTimer = 0;
   let fadeTimer = 0;
   /** Until when a chat keeps moving: while it fades in, and while it answers a sent message. */
   let liveUntil = 0;
@@ -125,12 +128,16 @@ export function startNewYearLook(initial: NewYearScene): NewYearLook {
     const { canvas, context } = sceneCanvas(SCENE_WIDTH, SCENE_HEIGHT, density);
     canvas.style.cssText = `position:absolute;left:0;top:0;width:${SCENE_WIDTH}px;height:${SCENE_HEIGHT}px`;
     const frames: Array<(t: number) => void> = [];
+    const quietFrames: Array<(step: number) => void> = [];
     const reactions: Array<() => void> = [];
     const target = {
       space,
       canvas: context,
       onFrame: (draw: (t: number) => void) => void frames.push(draw),
+      onQuietFrame: (draw: (step: number) => void) => void quietFrames.push(draw),
       onSend: (react: () => void) => void reactions.push(react),
+      // Without a page to show on, it is ready for the last one, which may open again.
+      view: () => currentNewYearStage()?.view ?? (host.dataset.view === "chat" ? "chat" : "hero"),
     };
     if (scene === "dusk") mountDusk(target, light);
     else mountNightTrain(target, light, journey);
@@ -151,6 +158,7 @@ export function startNewYearLook(initial: NewYearScene): NewYearLook {
       element,
       pictures,
       draw,
+      quietFrames,
       react: () => {
         for (const each of reactions) each();
       },
@@ -206,21 +214,31 @@ export function startNewYearLook(initial: NewYearScene): NewYearLook {
       mounted?.draw(time);
     }
   };
-  const shouldMove = (now: number) => {
-    const stage = currentNewYearStage();
-    return (
-      !stopped &&
-      stage !== null &&
-      !reducedMotion.matches &&
-      !document.hidden &&
-      document.hasFocus() &&
-      // Behind messages the scene is too faint for its motion to show, so it stands still.
-      (stage.view === "hero" || now < liveUntil)
-    );
+  const isWatched = () =>
+    !stopped &&
+    currentNewYearStage() !== null &&
+    !reducedMotion.matches &&
+    !document.hidden &&
+    document.hasFocus();
+  const shouldMove = (now: number) =>
+    isWatched() &&
+    // Behind messages the scene is too faint for its motion to show, so it stands still.
+    (currentNewYearStage()?.view === "hero" || now < liveUntil);
+  const drawQuietly = () => {
+    for (const each of mounted?.quietFrames ?? []) each(QUIET_FRAME_MS / 1000);
   };
   const updateMotion = () => {
     const moves = shouldMove(performance.now());
-    host.dataset.motion = reducedMotion.matches ? "still" : moves ? "running" : "paused";
+    const quiet = !moves && isWatched() && (mounted?.quietFrames.length ?? 0) > 0;
+    host.dataset.motion = reducedMotion.matches
+      ? "still"
+      : moves
+        ? "running"
+        : quiet
+          ? "quiet"
+          : "paused";
+    clearInterval(quietTimer);
+    if (quiet) quietTimer = window.setInterval(drawQuietly, QUIET_FRAME_MS);
     if (moves && frame === 0) {
       lastFrame = performance.now();
       frame = requestAnimationFrame(tick);
@@ -254,8 +272,13 @@ export function startNewYearLook(initial: NewYearScene): NewYearLook {
       placeScene();
     }
     if (stage) {
-      if (host.dataset.view !== stage.view) liveUntil = performance.now() + 1200;
+      const changed = host.dataset.view !== stage.view;
       host.dataset.view = stage.view;
+      if (changed) {
+        liveUntil = performance.now() + 1200;
+        // Also while nothing moves, or a scene in the background would keep the other view's place.
+        mounted?.draw(time);
+      }
     }
     host.hidden = stage === null;
     syncComposers();
@@ -314,6 +337,7 @@ export function startNewYearLook(initial: NewYearScene): NewYearLook {
       scene = next;
       paint();
       showScene({ fade: true });
+      updateMotion();
     },
     stop: () => {
       stopped = true;
@@ -325,6 +349,7 @@ export function startNewYearLook(initial: NewYearScene): NewYearLook {
       reducedMotion.removeEventListener("change", onReducedMotion);
       stopWatchingArea();
       cancelAnimationFrame(frame);
+      clearInterval(quietTimer);
       clearTimeout(resizeTimer);
       clearTimeout(fadeTimer);
       for (const each of snow.values()) each.remove();
