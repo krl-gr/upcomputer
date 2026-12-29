@@ -30,6 +30,8 @@ export function ThreadGroupTint(props: {
   readonly color: ProjectIconColor;
   readonly heading?: boolean;
   readonly end: boolean;
+  /** How far the tint stays from the row's sides, 0 on a row that is already inset. */
+  readonly inset?: number;
 }) {
   const { colorScheme } = useControlTheme();
   const enabled = useAtomValue(
@@ -42,13 +44,15 @@ export function ThreadGroupTint(props: {
       className="absolute inset-y-0"
       style={{
         opacity: colorScheme === "dark" ? 0.1 : 0.08,
-        left: 8 - THREAD_LIST_GROUP_INSETS.marginLeft,
-        right: props.heading ? 8 : 8 - THREAD_LIST_GROUP_INSETS.marginLeft,
+        left: (props.inset ?? 8) - THREAD_LIST_GROUP_INSETS.marginLeft,
+        right: props.heading
+          ? (props.inset ?? 8)
+          : (props.inset ?? 8) - THREAD_LIST_GROUP_INSETS.marginLeft,
         backgroundColor: PROJECT_ICON_COLORS[props.color],
-        borderTopLeftRadius: props.heading ? 10 : 0,
-        borderTopRightRadius: props.heading ? 10 : 0,
-        borderBottomLeftRadius: props.end ? 10 : 0,
-        borderBottomRightRadius: props.end ? 10 : 0,
+        borderTopLeftRadius: props.heading ? 12 : 0,
+        borderTopRightRadius: props.heading ? 12 : 0,
+        borderBottomLeftRadius: props.end ? 12 : 0,
+        borderBottomRightRadius: props.end ? 12 : 0,
       }}
     />
   ) : null;

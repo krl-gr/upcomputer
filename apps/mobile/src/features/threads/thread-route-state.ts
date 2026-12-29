@@ -1,3 +1,5 @@
+import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
+
 export type NewTaskDraftRouteParams = {
   readonly requestId?: string;
   readonly environmentId?: string | string[];
@@ -8,6 +10,8 @@ export type NewTaskDraftRouteParams = {
   readonly cloning?: string | string[];
   readonly draftId?: string | string[];
   readonly incomingShareId?: string | string[];
+  /** The thread group the new thread starts in. */
+  readonly group?: ThreadGroup;
 };
 
 export function isDraftThreadRoute(

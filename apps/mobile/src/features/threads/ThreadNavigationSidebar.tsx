@@ -7,6 +7,7 @@ import {
 } from "@t3tools/client-runtime/state/thread-list";
 import { useGT, useMessages } from "gt-react-native";
 import { useActiveNewTask } from "../../state/active-new-task";
+import { useOpenThreadGroupPicker } from "../thread-groups/useOpenThreadGroupPicker";
 import { ThreadUndoNotice } from "../home/ThreadUndoNotice";
 import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
 import { pickableProjectGroups } from "@t3tools/client-runtime/state/project-grouping";
@@ -411,6 +412,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
       resolvedSnoozePresets,
       queuedThreadKeys,
       actions: threadListActions,
+      onGroup: useOpenThreadGroupPicker(),
       onBeforeEnterSelection: () => openSwipeableRef.current?.close(),
     });
   const baseListItems: readonly Exclude<SidebarListItem, ThreadListShelfSpacerItem>[] =

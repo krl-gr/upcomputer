@@ -98,6 +98,8 @@ export function useThreadListSelection(input: {
   readonly queuedThreadKeys: ReadonlySet<string>;
   readonly actions: BulkThreadListHandlers;
   readonly onBeforeEnterSelection?: () => void;
+  /** Opens the group picker for the selected threads whose machines have groups on. */
+  readonly onGroup?: (threads: ReadonlyArray<EnvironmentThreadShell>) => void;
 }): {
   readonly selectionMode: boolean;
   readonly selectedThreadKeys: ReadonlySet<string>;
@@ -259,6 +261,20 @@ export function useThreadListSelection(input: {
     cancelSelection();
     void input.actions.archiveThreads(plan.archive);
   };
+  const groupable = input.onGroup
+    ? selectedThreads.filter(
+        (thread) =>
+          input.rowPermissionsByEnvironmentId.get(thread.environmentId)?.canGroupThreads === true,
+      )
+    : EMPTY_THREADS;
+  const groupsOffered = [...input.rowPermissionsByEnvironmentId.values()].some(
+    (permissions) => permissions.canGroupThreads,
+  );
+  const handleGroup = () => {
+    if (deleting || groupable.length === 0) return;
+    cancelSelection();
+    input.onGroup?.(groupable);
+  };
   const handleDelete = () => {
     if (deleting || plan.delete.length === 0) return;
     input.onSelectionChange((current) => beginThreadSelectionDelete(current));
@@ -285,6 +301,8 @@ export function useThreadListSelection(input: {
       onRegenerateTitles={handleRegenerateTitles}
       onMarkUnread={handleMarkUnread}
       onArchive={handleArchive}
+      groupCount={groupable.length}
+      onGroup={input.onGroup && groupsOffered ? handleGroup : undefined}
       onDelete={handleDelete}
     />
   ) : null;
@@ -327,6 +345,8 @@ function ThreadListSelectionBar(props: {
   readonly onRegenerateTitles: () => void;
   readonly onMarkUnread: () => void;
   readonly onArchive: () => void;
+  readonly groupCount: number;
+  readonly onGroup: (() => void) | undefined;
   readonly onDelete: () => void;
 }) {
   const m = useMessages();
@@ -500,20 +520,29 @@ function ThreadListSelectionBar(props: {
           },
         )}`;
 
-  const secondaryButtonFace = (enabled: boolean) => (
+  // Three labels and More only fit a phone's width without their icons.
+  const compact = props.onGroup !== undefined;
+  const groupEnabled = !busy && props.groupCount > 0;
+  const groupLabel = isSubset(props.groupCount)
+    ? gt`Group (${{ count: props.groupCount }})`
+    : gt({ context: "verb, moves the selected threads to a group" })`Group`;
+  const secondaryButtonFace = (enabled: boolean, label = secondaryLabel) => (
     <View
       className={cn(
-        "min-h-[44px] flex-row items-center justify-center gap-1.5 rounded-full px-3.5",
+        "min-h-[44px] flex-row items-center justify-center gap-1.5 rounded-full",
+        compact ? "px-2" : "px-3.5",
         enabled ? "border border-secondary-border bg-secondary" : "bg-subtle-strong",
       )}
     >
-      <SymbolView
-        name="clock"
-        size={15}
-        tintColorClassName={enabled ? "accent-secondary-foreground" : "accent-foreground-muted"}
-        type="monochrome"
-        weight="semibold"
-      />
+      {compact ? null : (
+        <SymbolView
+          name="clock"
+          size={15}
+          tintColorClassName={enabled ? "accent-secondary-foreground" : "accent-foreground-muted"}
+          type="monochrome"
+          weight="semibold"
+        />
+      )}
       <AppText
         textRole="footnote"
         numberOfLines={1}
@@ -522,7 +551,7 @@ function ThreadListSelectionBar(props: {
           enabled ? "text-secondary-foreground" : "text-foreground-muted",
         )}
       >
-        {secondaryLabel}
+        {label}
       </AppText>
     </View>
   );
@@ -608,19 +637,22 @@ function ThreadListSelectionBar(props: {
             disabled={primaryMeta.disabled}
             onPress={primaryMeta.onPress}
             className={cn(
-              "min-h-[44px] flex-1 flex-row items-center justify-center gap-1.5 rounded-full px-3.5 active:opacity-75",
+              "min-h-[44px] flex-1 flex-row items-center justify-center gap-1.5 rounded-full active:opacity-75",
+              compact ? "px-2" : "px-3.5",
               primaryMeta.disabled ? "bg-subtle-strong" : "bg-primary",
             )}
           >
-            <SymbolView
-              name={primaryMeta.icon}
-              size={15}
-              tintColorClassName={
-                primaryMeta.disabled ? "accent-foreground-muted" : "accent-primary-foreground"
-              }
-              type="monochrome"
-              weight="semibold"
-            />
+            {compact ? null : (
+              <SymbolView
+                name={primaryMeta.icon}
+                size={15}
+                tintColorClassName={
+                  primaryMeta.disabled ? "accent-foreground-muted" : "accent-primary-foreground"
+                }
+                type="monochrome"
+                weight="semibold"
+              />
+            )}
             <AppText
               textRole="footnote"
               numberOfLines={1}
@@ -632,6 +664,19 @@ function ThreadListSelectionBar(props: {
               {primaryMeta.label}
             </AppText>
           </Pressable>
+
+          {props.onGroup ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={groupLabel}
+              accessibilityState={{ disabled: !groupEnabled }}
+              disabled={!groupEnabled}
+              onPress={props.onGroup}
+              className="flex-1 active:opacity-75"
+            >
+              {secondaryButtonFace(groupEnabled, groupLabel)}
+            </Pressable>
+          ) : null}
 
           {secondaryIsWake ? (
             <Pressable

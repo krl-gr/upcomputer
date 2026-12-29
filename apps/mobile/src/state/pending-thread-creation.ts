@@ -171,8 +171,9 @@ export function pendingThreadCreationShell(
   if (!creation || !modelSelection) {
     return null;
   }
-  return sharedPendingThreadCreationShell(
+  const shell = sharedPendingThreadCreationShell(
     { ...message, modelSelection, creation },
     deriveUnsentThreadTitle(message, resolve),
   );
+  return creation.group ? { ...shell, group: creation.group } : shell;
 }

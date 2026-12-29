@@ -49,6 +49,7 @@ export function createKeyedLoads<Input, Value>(options: {
     entry.loading = true;
     const value = await options.load(entry.input, entry.dropped.signal).catch(() => undefined);
     entry.loading = false;
+    if (entry.dropped.signal.aborted) return;
     if (value !== undefined) {
       entry.attempts = 0;
       publish(entry, { value, failed: false });

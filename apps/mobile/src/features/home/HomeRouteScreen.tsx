@@ -20,6 +20,7 @@ import { useRememberThreadSearch } from "./useThreadSearchHistory";
 import { useProjects } from "../../state/entities";
 import { readNewThreadProject } from "../../state/new-thread-project";
 import { threadListEnvironmentsAtom } from "../../state/presentation";
+import { threadRowPermissionsAtom } from "../../state/thread-row-permissions-atom";
 import {
   searchThreadShellsAtom,
   steadyNavigationThreadShellsAtom,
@@ -148,6 +149,9 @@ export function HomeRouteScreen() {
     threadListEnvironmentsAtom,
     (state) => state.machineByEnvironmentId,
   );
+  const canGroupThreads = useAtomValue(threadRowPermissionsAtom, (permissions) =>
+    [...permissions.values()].some((permission) => permission.canGroupThreads),
+  );
   const environments = homeListFilterEnvironments(workspaceEnvironments, machines);
   const availableEnvironmentIds = useMemo(
     () => new Set(environments.map((environment) => environment.environmentId)),
@@ -238,6 +242,15 @@ export function HomeRouteScreen() {
               ...(hasSelectableThreads && !effectiveSelection.active
                 ? { onSelectThreads: () => setSelection(enterThreadSelection()) }
                 : {}),
+              ...(canGroupThreads
+                ? {
+                    onNewGroup: () =>
+                      navigation.navigate("ThreadGroupEdit", {
+                        mode: "create",
+                        openComposerOnCreate: true,
+                      }),
+                  }
+                : {}),
             },
             m,
           ),
@@ -281,6 +294,17 @@ export function HomeRouteScreen() {
             },
           });
         }}
+        onNewThreadInGroup={(group, { projectRef, projectLabel }) =>
+          selectThreadRoute({
+            draft: {
+              requestId: uuidv4(),
+              environmentId: String(projectRef.environmentId),
+              projectId: String(projectRef.projectId),
+              title: projectLabel,
+              group,
+            },
+          })
+        }
         onSelectionChange={setSelection}
         onHasSelectableThreadsChange={setHasSelectableThreads}
         onStartNewTask={startNewTask}

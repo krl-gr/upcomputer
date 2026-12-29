@@ -17,6 +17,7 @@ import { AppBar } from "../../components/ui/AppBar";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts/chatAttachment";
+import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import { DEFAULT_PROVIDER_INTERACTION_MODE } from "@t3tools/contracts/providerPolicy";
 import { resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
 
@@ -98,6 +99,7 @@ import {
   useIncomingShare,
 } from "../sharing/IncomingShareProvider";
 import { idleShareFlagAtom, idleShareImportPhaseAtom } from "./incomingShareImport";
+import { DraftThreadGroupChip } from "../thread-groups/DraftThreadGroupChip";
 import { newTaskFlowKey } from "./new-task-flow-state";
 import { EnvironmentMachineSymbol } from "../../components/EnvironmentMachineSymbol";
 import { ConnectionStatusDot } from "../connection/ConnectionStatusDot";
@@ -166,6 +168,7 @@ export function NewTaskDraftScreen(props: {
   };
   readonly draftId?: string;
   readonly incomingShareId?: string;
+  readonly initialGroup?: ThreadGroup | undefined;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -1038,6 +1041,12 @@ export function NewTaskDraftScreen(props: {
         </View>
       ) : null}
       {DRAFT_SHOWS_HERO ? null : shareUnavailableNotice}
+      <DraftThreadGroupChip
+        draftKey={flow.draftKey}
+        environmentId={selectedProject.environmentId}
+        initialGroup={props.initialGroup}
+        disabled={isComposerInteractionLocked}
+      />
       {viewportHeight < SHORT_DRAFT_VIEWPORT_HEIGHT || !DRAFT_SHOWS_HERO ? contextControls : null}
       {flow.canChooseWorkspace ? workspaceControls : null}
     </View>

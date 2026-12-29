@@ -17,6 +17,7 @@ import {
   useWorkspaceTabsSelector,
 } from "../layout/workspace/WorkspaceTabsContext";
 import { StoreUpdateToast } from "../app-store/StoreUpdateToast";
+import { useUngroupedMessage } from "../thread-groups/useUngroupedMessage";
 import { FabTopContext } from "./FabScrollContext";
 import { HostPressurePill, type OpenThread } from "./HostPressurePill";
 import {
@@ -41,6 +42,7 @@ export function ThreadUndoNotice(props: {
   const gt = useGT();
   const floatingTabsEnabled = useAndroidFloatingTabs();
   const notice = useThreadUndoNotice();
+  const ungroupedMessage = useUngroupedMessage(notice?.count ?? 1);
   const insets = useSafeAreaInsets();
   const columnMetrics = useNativeColumnLayoutMetrics();
   const rootMetrics = useNativeLayoutMetrics();
@@ -110,35 +112,37 @@ export function ThreadUndoNotice(props: {
   const undoMessage =
     notice === null
       ? ""
-      : noticeCount > 1
-        ? notice.action === "Settled"
-          ? gt`${plural(
-              { count: noticeCount },
-              {
-                one: part`Settled ${{ count: noticeCount }} thread`,
-                other: part`Settled ${{ count: noticeCount }} threads`,
-              },
-            )}`
-          : notice.action === "Snoozed"
+      : notice.action === "Ungrouped"
+        ? ungroupedMessage
+        : noticeCount > 1
+          ? notice.action === "Settled"
             ? gt`${plural(
                 { count: noticeCount },
                 {
-                  one: part`Snoozed ${{ count: noticeCount }} thread`,
-                  other: part`Snoozed ${{ count: noticeCount }} threads`,
+                  one: part`Settled ${{ count: noticeCount }} thread`,
+                  other: part`Settled ${{ count: noticeCount }} threads`,
                 },
               )}`
-            : gt`${plural(
-                { count: noticeCount },
-                {
-                  one: part`Unpinned ${{ count: noticeCount }} thread`,
-                  other: part`Unpinned ${{ count: noticeCount }} threads`,
-                },
-              )}`
-        : notice.action === "Settled"
-          ? gt`Settled thread`
-          : notice.action === "Snoozed"
-            ? gt`Snoozed thread`
-            : gt`Unpinned thread`;
+            : notice.action === "Snoozed"
+              ? gt`${plural(
+                  { count: noticeCount },
+                  {
+                    one: part`Snoozed ${{ count: noticeCount }} thread`,
+                    other: part`Snoozed ${{ count: noticeCount }} threads`,
+                  },
+                )}`
+              : gt`${plural(
+                  { count: noticeCount },
+                  {
+                    one: part`Unpinned ${{ count: noticeCount }} thread`,
+                    other: part`Unpinned ${{ count: noticeCount }} threads`,
+                  },
+                )}`
+          : notice.action === "Settled"
+            ? gt`Settled thread`
+            : notice.action === "Snoozed"
+              ? gt`Snoozed thread`
+              : gt`Unpinned thread`;
   return (
     <View
       key={hasSelectionBar ? "selection-bar" : instance.key}

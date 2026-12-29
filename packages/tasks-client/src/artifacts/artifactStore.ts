@@ -99,6 +99,7 @@ export interface ArtifactStoreOptions {
 interface EnvironmentArtifacts {
   list: ArtifactList;
   readonly listeners: Set<() => void>;
+  readonly activeReaders: Set<symbol>;
   readonly created: Set<(created: ArtifactCreated) => void>;
   loading: boolean;
   again: boolean;
@@ -158,6 +159,7 @@ const nothing = () => undefined;
 const isTaskError = Schema.is(TaskError);
 const isConflict = Schema.is(ArtifactConflict);
 const artifactKey = (key: ArtifactKey) => `${key.environmentId}\n${key.id}`;
+const chatKey = (chat: ArtifactChat) => `${chat.environmentId}\n${chat.threadId}`;
 const versionKey = (key: ArtifactVersionKey) => `${artifactKey(key)}\n${key.version}`;
 const dataUrl = (file: ArtifactFile) => `data:${file.mediaType};base64,${file.base64}`;
 
@@ -186,6 +188,7 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
       environment = {
         list: EMPTY_LIST,
         listeners: new Set(),
+        activeReaders: new Set(),
         created: new Set(),
         loading: false,
         again: false,
@@ -379,9 +382,21 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
   });
   /** Every artifact of a chat, also the ones past the list's limit. */
   const chats = createKeyedLoads<ArtifactChat, ReadonlyArray<Artifact>>({
-    keyOf: ({ environmentId, threadId }) => `${environmentId}\n${threadId}`,
+    keyOf: chatKey,
     load: ({ environmentId, threadId }) =>
       rpc(environmentId).list({ sourceThreadId: threadId, includeArchived: true }),
+  });
+  /** A chat's artifacts without the archived ones, which would count toward the server's limit. */
+  const activeChats = createKeyedLoads<ArtifactChat, ReadonlyArray<Artifact> | null>({
+    keyOf: chatKey,
+    load: async ({ environmentId, threadId }) => {
+      try {
+        return await rpc(environmentId).list({ sourceThreadId: threadId, includeArchived: false });
+      } catch (cause) {
+        if (isUnknownMethodError(cause)) return null;
+        throw cause;
+      }
+    },
   });
   const histories = createKeyedLoads({
     // The key holds the current version, so a new one asks for a new history.
@@ -439,6 +454,9 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
     }
   };
 
+  const needsList = (environment: EnvironmentArtifacts) =>
+    environment.listeners.size > 0 || environment.created.size > 0;
+
   const onChange = (environmentId: EnvironmentId, change: ArtifactChange) => {
     const environment = environmentOf(environmentId);
     if (change.kind === "sync") {
@@ -461,8 +479,9 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
         key.environmentId === environmentId &&
         (change.kind === "sync" || change.artifactIds.includes(key.id)),
     );
-    chats.refresh((chat) => chat.environmentId === environmentId);
-    void refresh(environmentId, environment);
+    for (const loads of [chats, activeChats])
+      loads.refresh((chat) => chat.environmentId === environmentId);
+    if (needsList(environment)) void refresh(environmentId, environment);
     if (change.created) for (const listener of environment.created) listener(change.created);
   };
 
@@ -473,16 +492,21 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
     listener: Listener,
   ) => {
     const environment = environmentOf(environmentId);
+    const hadListReaders = needsList(environment);
     listeners.add(listener);
+    // A stream opened by a group may have sent its initial sync before a list reader joined.
+    if (environment.stopChanges && !hadListReaders && needsList(environment))
+      void refresh(environmentId, environment);
     environment.stopChanges ??= rpc(environmentId).subscribe(
       (change) => onChange(environmentId, change),
       () => {
-        if (!environment.list.loaded) void refresh(environmentId, environment);
+        if (needsList(environment) && !environment.list.loaded)
+          void refresh(environmentId, environment);
       },
     );
     return () => {
       listeners.delete(listener);
-      if (environment.listeners.size > 0 || environment.created.size > 0) return;
+      if (needsList(environment) || environment.activeReaders.size > 0) return;
       environment.stopChanges?.();
       environment.stopChanges = undefined;
     };
@@ -507,6 +531,9 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
     chats.update((artifacts, chat) =>
       chat.environmentId === environmentId ? artifacts.map(newer) : artifacts,
     );
+    activeChats.update((artifacts, chat) =>
+      chat.environmentId === environmentId && artifacts ? artifacts.map(newer) : artifacts,
+    );
   };
 
   return {
@@ -523,6 +550,22 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
       void refresh(environmentId, environmentOf(environmentId)),
     singles,
     chats,
+    activeChats: {
+      ...activeChats,
+      subscribe: (chat: ArtifactChat, listener: () => void) => {
+        const { environmentId } = chat;
+        const stopChanges = listen(
+          environmentId,
+          environmentOf(environmentId).activeReaders,
+          Symbol(),
+        );
+        const stop = activeChats.subscribe(chat, listener);
+        return () => {
+          stop();
+          stopChanges();
+        };
+      },
+    },
     pages,
     histories,
     thumbnails,

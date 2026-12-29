@@ -21,6 +21,7 @@ import { uuidv4 } from "../../lib/uuid";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { readEnvironmentScope } from "../../state/session";
 import { environmentThreadShells, threadEnvironment } from "../../state/threads";
+import { removeThreadsFromGroup } from "../thread-groups/threadGroupMoves";
 import type { BulkThreadListHandlers } from "./ThreadListSelectionBar";
 
 // Native menus and prompts call these outside React, as the web dialog's actions do.
@@ -104,7 +105,7 @@ export function joinThreadGroup(input: Thread, groupId: string, m: M) {
 export function removeThreadFromGroup(input: Thread, m: M) {
   const thread = liveThread(input);
   if (!thread.group || !canChange([thread], m)) return;
-  void setThreadGroups([{ thread, group: null }]);
+  void removeThreadsFromGroup([thread]);
 }
 
 /** Asks for a name. Typing the name of a listed group joins it. */
@@ -145,17 +146,8 @@ export function editThreadGroup(draft: ReturnType<typeof threadGroupDraft>, m: M
   void setThreadGroups(changes);
 }
 
-export function ungroupThreadGroup(group: ThreadGroup, m: M) {
-  if (!canChange(threadGroupEditTargets(liveThreads(), group.id), m)) return;
-  Dialog.confirm({
-    title: m(msg`Ungroup ${{ name: group.name }}?`),
-    message: m(msg("Threads stay in their current lists.")),
-    confirmText: m(msg("Ungroup threads")),
-    onConfirm: () => {
-      const targets = threadGroupEditTargets(liveThreads(), group.id);
-      void setThreadGroups(targets.map((thread) => ({ thread, group: null })));
-    },
-  });
+export function ungroupThreadGroup(group: ThreadGroup) {
+  void removeThreadsFromGroup(threadGroupEditTargets(liveThreads(), group.id));
 }
 
 export type ThreadGroupHeadingChoice =

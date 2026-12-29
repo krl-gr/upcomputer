@@ -134,7 +134,8 @@ import { deriveHomeEmptyState } from "./home-empty-state";
 import { useOfflineHomeEmptyState } from "./useOfflineHomeEmptyState";
 import { chatsBotEnvironmentIds, useWithoutBotChats } from "../bots/botsData";
 import { sidebarListItemsAreEqual, type SidebarListItem } from "./sidebar/sidebarListItems";
-import { useChatsSidebarList } from "./sidebar/useChatsSidebarList";
+import { useOpenThreadGroupPicker } from "../thread-groups/useOpenThreadGroupPicker";
+import { useChatsSidebarList, type ChatsSidebarHomeProps } from "./sidebar/useChatsSidebarList";
 import type { OpenThread } from "./HostPressurePill";
 import { ListRowDragContext, useListRowDrag } from "./listRowDrag";
 import { ThreadUndoNotice } from "./ThreadUndoNotice";
@@ -199,6 +200,7 @@ interface HomeScreenProps {
   readonly onDeletePendingTask: (pendingTask: PendingNewTask) => void;
   readonly onNewThreadOnBranch: (thread: EnvironmentThreadShell) => void;
   readonly onNewThreadInProject: (project: EnvironmentProject) => void;
+  readonly onNewThreadInGroup: ChatsSidebarHomeProps["onNewThreadInGroup"];
 }
 
 const ESTIMATED_THREAD_LIST_ROW_HEIGHT = 72;
@@ -596,6 +598,7 @@ export function HomeScreen(props: HomeScreenProps) {
       resolvedSnoozePresets,
       queuedThreadKeys,
       actions: props.bulkActions,
+      onGroup: useOpenThreadGroupPicker(),
       onBeforeEnterSelection: () => openSwipeableRef.current?.close(),
     });
   const selectedEnvironmentLabel =
@@ -649,6 +652,14 @@ export function HomeScreen(props: HomeScreenProps) {
     selectedPendingKey: activeNewTask?.pendingKey ?? null,
     onSelectThread: selectThread,
     onOpenThreadPullRequests: handleOpenThreadPullRequests,
+    onToggleThreadGroup: toggleThreadGroup,
+    resolvedSnoozePresets,
+    selection: {
+      active: selectionMode,
+      keys: selectedThreadKeys,
+      onStart: startSelection,
+      onToggle: toggleSelection,
+    },
     swipe: {
       fullSwipeWidth,
       onSwipeableClose: handleSwipeableClose,

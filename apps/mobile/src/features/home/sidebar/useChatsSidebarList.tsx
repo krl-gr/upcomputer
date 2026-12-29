@@ -2,6 +2,11 @@ import type {
   EnvironmentProject,
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
+import {
+  threadGroupHeadingPermissions,
+  type ThreadListGroupHeading,
+} from "@t3tools/client-runtime/state/thread-list";
+import type { SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
 import type { SidebarRowLayout } from "@t3tools/client-runtime/thread-row-layout";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { canBecomeBotChat } from "@t3tools/tasks-client/bots/bots";
@@ -20,8 +25,11 @@ import type { PendingNewTask } from "../../../state/pending-new-tasks-model";
 import { useServerConfigs } from "../../../state/entities";
 import { threadListEnvironmentsAtom } from "../../../state/presentation";
 import type { ThreadPrPresentation } from "../../../state/thread-pr-presentation";
+import { threadRowPermissionsAtom } from "../../../state/thread-row-permissions-atom";
 import type { WorkspaceEnvironment } from "../../../state/workspaceModel";
+import { useThreadGroupDestinations } from "../../thread-groups/useThreadGroupDestinations";
 import { chatsBotEnvironmentIds, useBotSections } from "../../bots/botsData";
+import type { BulkThreadListHandlers } from "../../threads/ThreadListSelectionBar";
 import type { ThreadRowProviderInstance } from "../../threads/thread-provider-instance";
 import type { ThreadListRowItem } from "../../threads/threadList";
 import type { HomeListFilterMenuEnvironment } from "../home-list-filter-menu";
@@ -30,6 +38,7 @@ import { ChatsSidebarGroups } from "./ChatsSidebarGroups";
 import { SidebarDraftRow } from "./SidebarDraftRow";
 import { SidebarGroupHeader } from "./SidebarGroupHeader";
 import { SidebarPendingRow } from "./SidebarPendingRow";
+import { SidebarThreadGroupHeader } from "./SidebarThreadGroupHeader";
 import { SidebarThreadRow, type SidebarThreadRowActions } from "./SidebarThreadRow";
 import { toggleSidebarGroup, useSidebarGroupsOpen } from "./sidebarGroupsOpen";
 import { sidebarListItems, withSidebarRowTimes, type SidebarListItem } from "./sidebarListItems";
@@ -61,6 +70,8 @@ export interface ChatsSidebarHomeProps {
   readonly onNewThreadOnBranch: SidebarThreadRowActions["onNewThreadOnBranch"];
   readonly onSelectPendingTask: (pendingTask: PendingNewTask) => void;
   readonly onDeletePendingTask: (pendingTask: PendingNewTask) => void;
+  readonly bulkActions: BulkThreadListHandlers;
+  readonly onNewThreadInGroup: ComponentProps<typeof SidebarThreadGroupHeader>["onNewThread"];
 }
 
 export interface ChatsSidebarListInput {
@@ -89,6 +100,15 @@ export interface ChatsSidebarListInput {
     thread: EnvironmentThreadShell,
     pr: ThreadPrPresentation,
   ) => void;
+  readonly onToggleThreadGroup: (heading: ThreadListGroupHeading) => void;
+  /** Each machine's snooze choices at the list's clock, for group headings. */
+  readonly resolvedSnoozePresets: ReadonlyMap<EnvironmentId, ReadonlyArray<SnoozePreset>>;
+  readonly selection: {
+    readonly active: boolean;
+    readonly keys: ReadonlySet<string>;
+    readonly onStart: (thread: EnvironmentThreadShell) => void;
+    readonly onToggle: (thread: EnvironmentThreadShell) => void;
+  };
   readonly swipe: Pick<
     RowProps,
     "fullSwipeWidth" | "onSwipeableClose" | "onSwipeableWillOpen" | "simultaneousSwipeGesture"
@@ -109,6 +129,8 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
   );
   const environmentsState = useAtomValue(threadListEnvironmentsAtom);
   const serverConfigs = useServerConfigs();
+  const rowPermissions = useAtomValue(threadRowPermissionsAtom);
+  const destinationsOf = useThreadGroupDestinations(home.threads);
   const botEnvironmentIds = chatsBotEnvironmentIds(home.environments, home.selectedEnvironmentId);
   const botSections = useBotSections(botEnvironmentIds);
   const botsByEnvironment = new Map<EnvironmentId, ReadonlyArray<Bot>>(
@@ -249,10 +271,38 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
         />
       );
     }
+    if (item.type === "list-group") {
+      const { heading } = item;
+      const machine = heading.environmentIds[0]!;
+      return (
+        <SidebarThreadGroupHeader
+          heading={heading}
+          sharedWakeLabelText={item.sharedWakeLabelText}
+          {...threadGroupHeadingPermissions({
+            heading,
+            canOperate: (id) => rowPermissions.get(id)?.canOperateThread === true,
+            canTriage: (id) => {
+              const permissions = rowPermissions.get(id);
+              return permissions?.canOperateThread === true || permissions?.triageOnly === true;
+            },
+            pinningEnvironmentIds: environmentsState.pinningEnvironmentIds,
+            settlementEnvironmentIds: environmentsState.settlementEnvironmentIds,
+            snoozeEnvironmentIds: environmentsState.snoozeEnvironmentIds,
+          })}
+          snoozePresets={input.resolvedSnoozePresets.get(machine)}
+          snoozePresetSettings={environmentsState.snoozePresetsByEnvironmentId.get(machine)}
+          destinations={destinationsOf(heading.group.id)}
+          actions={home.bulkActions}
+          onToggle={input.onToggleThreadGroup}
+          onNewThread={home.onNewThreadInGroup}
+        />
+      );
+    }
     if (item.type !== "list-thread") return null;
     const thread = item.item.thread;
     const scopeKey = scopedProjectKey(thread.environmentId, thread.projectId);
     const bots = botsByEnvironment.get(thread.environmentId);
+    const threadKey = scopedThreadKey(thread.environmentId, thread.id);
     return (
       <SidebarThreadRow
         thread={thread}
@@ -282,7 +332,14 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
         )}
         turnIntoBotOffered={bots !== undefined && canBecomeBotChat(thread, bots)}
         projectFiltered={input.scopedProjectGroup !== null}
-        selected={scopedThreadKey(thread.environmentId, thread.id) === input.selectedThreadKey}
+        selected={threadKey === input.selectedThreadKey}
+        groupColor={item.item.outline?.color}
+        groupEnd={item.item.groupEnd}
+        canGroupThreads={rowPermissions.get(thread.environmentId)?.canGroupThreads === true}
+        selectionMode={input.selection.active}
+        checked={input.selection.keys.has(threadKey)}
+        onStartSelection={input.selection.onStart}
+        onToggleSelection={input.selection.onToggle}
         actions={actions}
         onOpenPullRequests={input.onOpenThreadPullRequests}
         {...input.swipe}

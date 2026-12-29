@@ -8,6 +8,10 @@ export interface SidebarThreadMenuInput {
   readonly pinned: boolean | null;
   /** The snooze presets to offer, or "wake" for a snoozed thread; null when it can't snooze. */
   readonly snooze: ReadonlyArray<MenuAction> | "wake" | null;
+  /** Whether the thread moves between groups or joins its first; null where groups are off. */
+  readonly group?: "move" | "add" | null;
+  /** Offers to start selecting threads with this one. */
+  readonly select?: boolean;
   readonly regenerateTitle: "available" | "running" | null;
   readonly shareWithGuest: boolean;
   /** The project a filter would pick, or "all" while the list is filtered to it. */
@@ -63,6 +67,27 @@ export function sidebarThreadMenuActions(
             },
           ]
         : []),
+    ...(input.group
+      ? [
+          {
+            id: "group",
+            title:
+              input.group === "move"
+                ? resolve(msg("Move to group…"))
+                : resolve(msg("Add to group…")),
+            image: "folder",
+          },
+        ]
+      : []),
+    ...(input.select
+      ? [
+          {
+            id: "select",
+            title: resolve(msg({ context: "verb, enters multi-select mode for threads" })`Select`),
+            image: "checkmark.circle",
+          },
+        ]
+      : []),
   ];
   const thread: MenuAction[] = [
     { id: "rename", title: resolve(msg("Rename thread")), image: "pencil" },

@@ -848,6 +848,10 @@ export function NewTaskFlowProvider(
     }
     const workspaceSelection = resolveWorkspaceSelection(draft.workspaceSelection);
     const mode = workspaceSelection.mode;
+    const group =
+      selectedEnvironmentServerConfig?.settings.threadGroupsEnabled === false
+        ? undefined
+        : draft.threadGroup;
     return {
       environmentId: selectedProject.environmentId,
       threadId: ThreadId.make(metadata.threadId),
@@ -882,6 +886,7 @@ export function NewTaskFlowProvider(
           ? { startFromOrigin: true }
           : {}),
         ...(mode === "worktree" ? worktreeCreation(workspaceSelection.repositories) : {}),
+        ...(group ? { group } : {}),
       },
       createdAt: metadata.createdAt,
     };

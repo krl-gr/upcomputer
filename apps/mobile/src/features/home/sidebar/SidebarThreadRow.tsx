@@ -9,6 +9,7 @@ import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
+import type { ProjectIconColor } from "@t3tools/contracts/project";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
 import { StackActions, useNavigation } from "@react-navigation/native";
 import { part, plural, useGT, useMessages } from "gt-react-native";
@@ -41,6 +42,7 @@ import { ThreadRunCountNumbers, useThreadRunCounts } from "../../tasks/ThreadRun
 import { CustomSnoozeSheet } from "../../threads/CustomSnoozeSheet";
 import { useThreadRowMetrics, type ThreadRowItemContent } from "../../threads/thread-list-items";
 import { selectedThreadRowColors } from "../../threads/thread-list-row-appearance";
+import { ThreadGroupTint } from "../../threads/ThreadGroupEditSheet";
 import type { ThreadRowProviderInstance } from "../../threads/thread-provider-instance";
 import {
   resolveThreadListProviderStack,
@@ -51,15 +53,17 @@ import {
   canTurnThreadIntoProject,
   turnThreadIntoProject,
 } from "../../threads/turnThreadIntoProject";
+import { threadGroupTargets } from "../../thread-groups/threadGroupEditMode";
 import { useCanShareWithGuest } from "../../threads/useCanShareWithGuest";
 import { useSwipeRowDormant } from "../swipe-row-activation";
 import { ThreadSwipeable } from "../thread-swipe-actions";
 import { threadCanArchive } from "../threadArchive";
 import { NoProjectIcon } from "./NoProjectIcon";
-import { SidebarRowLines } from "./SidebarRowLines";
+import { SIDEBAR_PROJECT_ICON_SIZE, SidebarRowLines } from "./SidebarRowLines";
 import { sidebarRowLayoutHasItem } from "./sidebarRowLayout";
 import { useSelectedRowColor, useSidebarSurface } from "./sidebarSurface";
 import { sidebarThreadMenuActions } from "./sidebarThreadMenu";
+import { SidebarSelectionMark } from "./SidebarSelectionMark";
 import { sidebarThreadStatusWord } from "./sidebarThreadStatus";
 
 export interface SidebarThreadRowActions {
@@ -101,6 +105,10 @@ export interface SidebarThreadRowSurfaceProps {
   readonly onOpenIssues?: (() => void) | undefined;
   readonly accessibilityHint?: string | undefined;
   readonly track?: ComponentProps<typeof RowPressable>["track"];
+  /** The color of the thread's group, and whether the group's block ends with this row. */
+  readonly groupTint?: { readonly color: ProjectIconColor; readonly end: boolean } | undefined;
+  /** Set while selecting threads: whether this one is checked. */
+  readonly checked?: boolean | undefined;
   readonly onPress: () => void;
 }
 
@@ -234,22 +242,89 @@ export function SidebarThreadRowSurface(props: SidebarThreadRowSurfaceProps) {
       : []),
   ];
 
+  const { checked } = props;
+  const iconInLayout = sidebarRowLayoutHasItem(props.rowLayout, "projectIcon");
+  const checkbox =
+    checked === undefined
+      ? null
+      : (size: number) => <SidebarSelectionMark checked={checked} size={size} />;
+  const lines = (
+    <SidebarRowLines
+      layout={props.rowLayout}
+      sidebar={Boolean(sidebar)}
+      selected={props.selected}
+      foregroundClassName={foreground}
+      mutedClassName={muted}
+      title={thread.title}
+      titleDimmed={thread.titleRegeneration != null}
+      statusWord={
+        status && statusLabel ? { label: statusLabel, className: status.className } : null
+      }
+      hasProjectIcon={checkbox !== null || hasProjectIcon}
+      projectIconCount={
+        checkbox !== null || projectIcons === null || projectIcons.showScratchIcon
+          ? 1
+          : projectIcons.visibleProjects.length
+      }
+      renderProjectIcon={(size) =>
+        checkbox !== null ? (
+          checkbox(size)
+        ) : projectIcons === null ? null : projectIcons.showScratchIcon ? (
+          <NoProjectIcon size={size} />
+        ) : projectIcons.visibleProjects.length > 0 ? (
+          <View className="flex-row items-center gap-0.5" accessibilityElementsHidden>
+            {projectIcons.visibleProjects.map((project) => (
+              <ProjectFavicon
+                key={project.id}
+                environmentId={project.environmentId}
+                faviconPath={project.faviconPath}
+                projectIcon={project.projectIcon}
+                size={size}
+                projectTitle={project.title}
+                workspaceRoot={project.workspaceRoot}
+                fallbackProjects={
+                  project.id === props.project?.id ? (props.projectIconFallbacks ?? []) : []
+                }
+              />
+            ))}
+          </View>
+        ) : null
+      }
+      projectName={projectName}
+      hasTime={hasRunCounts || props.timeLabel.length > 0}
+      renderTime={(onTitleLine) =>
+        hasRunCounts ? (
+          <ThreadRunCountNumbers
+            counts={props.runCounts}
+            colorClassName={props.selected ? foreground : undefined}
+            textClassName={onTitleLine ? "text-base" : "text-xs"}
+          />
+        ) : (
+          <Text className={cn(onTitleLine ? "text-base" : "text-xs", "tabular-nums", muted)}>
+            {props.timeLabel}
+          </Text>
+        )
+      }
+      itemContent={itemContent}
+    />
+  );
+
   return (
     <RowPressable
       interactionClassName={sidebar ? "bg-thread-hover" : "bg-row-hover"}
       interactionOpacity={props.selected ? 0 : 1}
       className={
         sidebar
-          ? cn("mx-2 rounded-xl", !props.selected && "bg-drawer")
+          ? cn("mx-2 rounded-xl", !props.selected && "bg-drawer active:bg-thread-hover")
           : props.selected
             ? cn(!selectedColor && "bg-thread-selected")
-            : props.onGroupedCard
-              ? "bg-grouped-card"
-              : "bg-screen"
+            : cn(props.onGroupedCard ? "bg-grouped-card" : "bg-screen", "active:bg-row-hover")
       }
       style={props.selected && selectedColor ? { backgroundColor: selectedColor } : undefined}
-      accessibilityRole="button"
-      accessibilityState={{ selected: props.selected }}
+      accessibilityRole={props.checked === undefined ? "button" : "checkbox"}
+      accessibilityState={
+        props.checked === undefined ? { selected: props.selected } : { checked: props.checked }
+      }
       accessibilityLabel={[
         statusLabel,
         thread.title,
@@ -276,62 +351,17 @@ export function SidebarThreadRowSurface(props: SidebarThreadRowSurfaceProps) {
       track={props.track}
       onPress={props.onPress}
     >
-      <SidebarRowLines
-        layout={props.rowLayout}
-        sidebar={Boolean(sidebar)}
-        selected={props.selected}
-        foregroundClassName={foreground}
-        mutedClassName={muted}
-        title={thread.title}
-        titleDimmed={thread.titleRegeneration != null}
-        statusWord={
-          status && statusLabel ? { label: statusLabel, className: status.className } : null
-        }
-        hasProjectIcon={hasProjectIcon}
-        projectIconCount={
-          projectIcons === null || projectIcons.showScratchIcon
-            ? 1
-            : projectIcons.visibleProjects.length
-        }
-        renderProjectIcon={(size) =>
-          projectIcons === null ? null : projectIcons.showScratchIcon ? (
-            <NoProjectIcon size={size} />
-          ) : projectIcons.visibleProjects.length > 0 ? (
-            <View className="flex-row items-center gap-0.5" accessibilityElementsHidden>
-              {projectIcons.visibleProjects.map((project) => (
-                <ProjectFavicon
-                  key={project.id}
-                  environmentId={project.environmentId}
-                  faviconPath={project.faviconPath}
-                  projectIcon={project.projectIcon}
-                  size={size}
-                  projectTitle={project.title}
-                  workspaceRoot={project.workspaceRoot}
-                  fallbackProjects={
-                    project.id === props.project?.id ? (props.projectIconFallbacks ?? []) : []
-                  }
-                />
-              ))}
-            </View>
-          ) : null
-        }
-        projectName={projectName}
-        hasTime={hasRunCounts || props.timeLabel.length > 0}
-        renderTime={(onTitleLine) =>
-          hasRunCounts ? (
-            <ThreadRunCountNumbers
-              counts={props.runCounts}
-              colorClassName={props.selected ? foreground : undefined}
-              textClassName={onTitleLine ? "text-base" : "text-xs"}
-            />
-          ) : (
-            <Text className={cn(onTitleLine ? "text-base" : "text-xs", "tabular-nums", muted)}>
-              {props.timeLabel}
-            </Text>
-          )
-        }
-        itemContent={itemContent}
-      />
+      {props.groupTint && !props.selected ? (
+        <ThreadGroupTint {...props.groupTint} inset={sidebar ? 0 : 8} />
+      ) : null}
+      {checkbox !== null && !iconInLayout ? (
+        <View className="flex-row items-center pl-5">
+          {checkbox(SIDEBAR_PROJECT_ICON_SIZE)}
+          <View className="min-w-0 flex-1">{lines}</View>
+        </View>
+      ) : (
+        lines
+      )}
     </RowPressable>
   );
 }
@@ -369,6 +399,13 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
   readonly fullSwipeWidth: number | undefined;
   readonly actions: SidebarThreadRowActions;
   readonly onOpenPullRequests: (thread: EnvironmentThreadShell, pr: ThreadPrPresentation) => void;
+  readonly groupColor?: ProjectIconColor | undefined;
+  readonly groupEnd?: boolean | undefined;
+  readonly canGroupThreads: boolean;
+  readonly selectionMode: boolean;
+  readonly checked: boolean;
+  readonly onStartSelection: (thread: EnvironmentThreadShell) => void;
+  readonly onToggleSelection: (thread: EnvironmentThreadShell) => void;
   readonly onSwipeableWillOpen: (methods: SwipeableMethods) => void;
   readonly onSwipeableClose: (methods: SwipeableMethods) => void;
   readonly simultaneousSwipeGesture?: ComponentProps<typeof ThreadSwipeable>["simultaneousWith"];
@@ -438,6 +475,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
               { id: "snooze:custom", title: gt({ context: "custom snooze time" })`Custom…` },
             ]
           : null,
+      group: props.canGroupThreads ? (thread.group ? "move" : "add") : null,
+      select: true,
       regenerateTitle: props.titleRegenerationSupported
         ? thread.titleRegeneration != null
           ? "running"
@@ -464,6 +503,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
     if (event === "pin") actions.onPin(thread);
     if (event === "unpin") actions.onUnpin(thread);
     if (event === "unsnooze") actions.onUnsnooze(thread);
+    if (event === "group")
+      navigation.navigate("ThreadGroupPicker", { threads: threadGroupTargets([thread]) });
+    if (event === "select") props.onStartSelection(thread);
     if (event === "rename") actions.onRename(thread);
     if (event === "regenerate-title") actions.onRegenerateTitle(thread);
     if (event === "mark-unread")
@@ -530,24 +572,39 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
       runCounts={runCounts}
       snoozed={props.snoozed}
       projectFiltered={props.projectFiltered}
-      selected={props.selected}
+      selected={props.selected && !props.selectionMode}
+      groupTint={
+        props.groupColor ? { color: props.groupColor, end: props.groupEnd === true } : undefined
+      }
+      checked={props.selectionMode ? props.checked : undefined}
       providers={props.providers}
       providerInstance={props.providerInstance}
       environmentLabel={props.environmentLabel}
       environmentMachine={props.environmentMachine}
       pr={pr}
-      onOpenPullRequests={pr ? () => props.onOpenPullRequests(thread, pr) : undefined}
-      onOpenIssues={issueCount > 0 ? handleOpenIssues : undefined}
-      accessibilityHint={canOperate ? gt`Opens the thread. Swipe left to archive.` : undefined}
+      onOpenPullRequests={
+        pr && !props.selectionMode ? () => props.onOpenPullRequests(thread, pr) : undefined
+      }
+      onOpenIssues={issueCount > 0 && !props.selectionMode ? handleOpenIssues : undefined}
+      accessibilityHint={
+        props.selectionMode
+          ? props.checked
+            ? gt`Deselects this thread.`
+            : gt`Selects this thread.`
+          : canOperate
+            ? gt`Opens the thread. Swipe left to archive.`
+            : undefined
+      }
       track="sidebar.thread"
       onPress={() => {
         close();
-        actions.onSelect(thread);
+        if (props.selectionMode) props.onToggleSelection(thread);
+        else actions.onSelect(thread);
       }}
     />
   );
 
-  if (!canOperate) return row(() => undefined);
+  if (!canOperate || props.selectionMode) return row(() => undefined);
   return (
     <View collapsable={false}>
       {customSnoozeOpen ? (

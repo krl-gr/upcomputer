@@ -96,7 +96,7 @@ export function SettingsLabsRouteScreen() {
           setting="threadGroupsEnabled"
           description={
             !upstreamThreadRows
-              ? gt`To add a thread to a group, use the web or desktop app. Forks and agent-started threads join automatically. Subagents stay separate.`
+              ? gt`Long-press a thread to add it to a group or move it to another. Forks and agent-started threads join automatically. Subagents stay separate.`
               : Platform.OS === "ios"
                 ? gt`Long-press a thread. Choose More → Add to group, or More → Group if already grouped. Forks and agent-started threads join automatically. Subagents stay separate.`
                 : gt`Long-press a thread. Under More (then Organize if shown), choose Add to group or Move to group. Forks and agent-started threads join automatically. Subagents stay separate.`

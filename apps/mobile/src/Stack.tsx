@@ -72,7 +72,9 @@ import { GitConfirmSheet } from "./features/threads/git/GitConfirmSheet";
 import { AndroidUpdateSheet } from "./features/android-update/AndroidUpdateSheet";
 import { GitOverviewSheet } from "./features/threads/git/GitOverviewSheet";
 import { ThreadPullRequestsSheet } from "./features/threads/ThreadPullRequestsSheet";
-import { ThreadGroupEditSheet } from "./features/threads/ThreadGroupEditSheet";
+import { ThreadGroupCreateEditSheet } from "./features/thread-groups/ThreadGroupCreateEditSheet";
+import { ThreadGroupHubScreen } from "./features/thread-groups/ThreadGroupHubScreen";
+import { ThreadGroupPickerSheet } from "./features/thread-groups/ThreadGroupPickerSheet";
 import { ThreadAgentsSheet } from "./features/threads/ThreadAgentsSheet";
 import { LinkedThreadSheet } from "./features/threads/LinkedThreadSheet";
 import { ThreadGuestShareSheet } from "./features/threads/ThreadGuestShareSheet";
@@ -279,6 +281,17 @@ const THREAD_SETTINGS_ROUTE = {
 // Search sheets push on Android like the branch picker; a formSheet there leaves the list's
 // header peeking above it once the keyboard opens.
 const SEARCH_SHEET_ROUTE = sheetRoute({ detent: 0.75, android: "card", itemStyle: "editor" });
+
+const THREAD_GROUP_SCREENS = {
+  ThreadGroupPicker: createNativeStackScreen({
+    screen: ThreadGroupPickerSheet,
+    options: SEARCH_SHEET_ROUTE,
+  }),
+  ThreadGroupHub: createNativeStackScreen({
+    screen: ThreadGroupHubScreen,
+    options: pageRoute(),
+  }),
+};
 
 const SETTINGS_SCREENS = {
   Settings: createNativeStackScreen({
@@ -914,9 +927,10 @@ const RootStackConfig = createWorkspaceStackNavigator({
       options: sheetRoute({ detent: 0.82, androidMaxDetent: 0.95 }),
     }),
     ThreadGroupEdit: createNativeStackScreen({
-      screen: ThreadGroupEditSheet,
-      options: sheetRoute({ detent: 0.82, itemStyle: "editor" }),
+      screen: ThreadGroupCreateEditSheet,
+      options: sheetRoute({ detent: 0.82, androidMaxDetent: 0.95, itemStyle: "editor" }),
     }),
+    ...THREAD_GROUP_SCREENS,
     ThreadAgents: createNativeStackScreen({
       screen: ThreadAgentsSheet,
       options: sheetRoute({ detent: 0.5, androidMaxDetent: 0.9 }),

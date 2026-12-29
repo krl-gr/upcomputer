@@ -20,6 +20,7 @@ import {
   OrchestrationMessageContext,
 } from "@t3tools/contracts/composerContext";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import {
   ProviderOptionSelection as ProviderOptionSelectionSchema,
   type ProviderOptionSelection,
@@ -530,6 +531,8 @@ export interface ComposerDraft {
   readonly freshContext?: boolean;
   readonly workspaceSelection?: ComposerDraftWorkspaceSelection;
   readonly project?: ComposerDraftProject;
+  /** The group a new-task draft's thread starts in. */
+  readonly threadGroup?: ThreadGroup | undefined;
 }
 
 export interface ComposerDraftProject {
@@ -572,6 +575,7 @@ export type ComposerDraftSettingsUpdate = Pick<
   | "freshContext"
   | "workspaceSelection"
   | "project"
+  | "threadGroup"
 >;
 
 const ComposerDraftWorkspaceSelectionSchema = Schema.Struct({
@@ -607,6 +611,7 @@ const ComposerDraftSchema = Schema.Struct({
   freshContext: Schema.optional(Schema.Boolean),
   workspaceSelection: Schema.optional(ComposerDraftWorkspaceSelectionSchema),
   project: Schema.optional(ComposerDraftProjectSchema),
+  threadGroup: Schema.optional(ThreadGroup),
 });
 
 const decodeComposerDraft = Schema.decodeUnknownOption(ComposerDraftSchema);
@@ -839,7 +844,8 @@ function isEmptyDraft(draft: ComposerDraft): boolean {
     draft.runtimeMode === undefined &&
     draft.interactionMode === undefined &&
     draft.freshContext !== true &&
-    draft.workspaceSelection === undefined
+    draft.workspaceSelection === undefined &&
+    draft.threadGroup === undefined
   );
 }
 
@@ -2006,6 +2012,7 @@ export function clearComposerDraftContentState(
     modelSelection,
     workspaceSelection,
     project: _project,
+    threadGroup: _threadGroup,
     ...retained
   } = existing;
   const draft = {
@@ -2171,7 +2178,8 @@ export function sameComposerDraftState(a: ComposerDraft, b: ComposerDraft): bool
     a.runtimeMode === b.runtimeMode &&
     a.interactionMode === b.interactionMode &&
     a.freshContext === b.freshContext &&
-    a.workspaceSelection === b.workspaceSelection
+    a.workspaceSelection === b.workspaceSelection &&
+    a.threadGroup === b.threadGroup
   );
 }
 
@@ -2201,7 +2209,8 @@ export function undoComposerDraftMergeState(
       | "runtimeMode"
       | "interactionMode"
       | "freshContext"
-      | "workspaceSelection",
+      | "workspaceSelection"
+      | "threadGroup",
   >(
     key: K,
   ): ComposerDraft[K] => (existing[key] === merged[key] ? snapshot[key] : existing[key]);
@@ -2223,6 +2232,7 @@ export function undoComposerDraftMergeState(
     interactionMode: undoSetting("interactionMode"),
     freshContext: undoSetting("freshContext"),
     workspaceSelection: undoSetting("workspaceSelection"),
+    threadGroup: undoSetting("threadGroup"),
   };
   return withComposerDraft(current, draftKey, draft);
 }

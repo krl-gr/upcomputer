@@ -1,10 +1,11 @@
 import { EnvironmentRpcUnavailableError } from "@t3tools/client-runtime/rpc";
-import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   type Artifact,
   type ArtifactChange,
   ArtifactConflict,
   ArtifactId,
+  type ArtifactListInput,
   type ArtifactUpdateInput,
   type ArtifactVersion,
   TaskError,
@@ -58,7 +59,7 @@ function harness(
   const stopped = vi.fn();
   const refused = vi.fn();
   const rpc = {
-    list: vi.fn(async () => [artifact(1)] as ReadonlyArray<Artifact>),
+    list: vi.fn(async (_input: ArtifactListInput) => [artifact(1)] as ReadonlyArray<Artifact>),
     get: vi.fn(async () => artifact(1)),
     getVersion: vi.fn(async (input: { readonly version: number }) => ({
       ...version,
@@ -534,6 +535,28 @@ describe("artifact store", () => {
     await settle();
     expect(Object.keys(store.pages.read(key).value?.assets ?? {})).toHaveLength(20);
     expect(rpc.asset).toHaveBeenCalledTimes(20);
+  });
+
+  it("asks for a chat's active artifacts, and not again once the chat was closed", async () => {
+    vi.useFakeTimers();
+    onTestFinished(() => void vi.useRealTimers());
+    const { emit, rpc, store } = harness();
+    const chat = { environmentId, threadId: ThreadId.make("t1") };
+    const settle = () => vi.advanceTimersByTimeAsync(0);
+    const asked = () =>
+      rpc.list.mock.calls.filter(([input]) => input?.sourceThreadId !== undefined);
+    store.subscribeList(environmentId, () => {});
+    const answer = Promise.withResolvers<ReadonlyArray<Artifact>>();
+    rpc.list.mockReturnValueOnce(answer.promise);
+    const close = store.activeChats.subscribe(chat, () => {});
+    expect(asked()).toEqual([[{ sourceThreadId: "t1", includeArchived: false }]]);
+
+    emit({ kind: "changed", sequence: 1, artifactIds: [id] });
+    close();
+    await settle();
+    answer.resolve([artifact(1)]);
+    await settle();
+    expect(asked()).toHaveLength(1);
   });
 
   it("loads from the server when the cache fails", async () => {
