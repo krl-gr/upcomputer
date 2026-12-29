@@ -128,10 +128,19 @@ html[data-theme-id^="new-year-"] [data-new-year-stage="hero"] {
     color: var(--new-year-headline);
     text-shadow: var(--new-year-headline-shadow, none);
   }
-  & h1 + p,
-  & h1 + p * {
+  /* Small text right on the picture, whatever part of it that is: the lines under the headline and
+   * the row under the composer. A glow in the sky's tone keeps it apart from trees and rocks. On
+   * the row it is a filter, since the labels in it cut off what leaves their boxes. */
+  & :is(h1, :has(> h1)) ~ p,
+  & :is(h1, :has(> h1)) ~ p *,
+  & [data-composer-context-row],
+  & [data-composer-context-row] * {
     color: var(--new-year-subline);
-    text-shadow: var(--new-year-headline-shadow, none);
+  }
+  & :is(h1, :has(> h1)) ~ p,
+  & [data-composer-context-row] {
+    filter: drop-shadow(0 0 1.5px var(--new-year-glow)) drop-shadow(0 0 4px var(--new-year-glow))
+      drop-shadow(0 0 8px var(--new-year-glow));
   }
   /* Blurred only here: over messages the card is solid. */
   & [data-chat-composer-surface] {
@@ -161,6 +170,7 @@ html[data-theme-id^="new-year-"] [data-app-sidebar] {
 }
 
 html[data-theme-id="new-year-dusk-light"] {
+  --new-year-glow: rgb(240 246 255 / 90%);
   --new-year-veil: 0.92;
   --new-year-noise: 1;
   --new-year-headline: #12244b;
@@ -176,6 +186,7 @@ html[data-theme-id="new-year-dusk-light"] {
   --new-year-sidebar-tint: rgb(232 241 253 / 70%);
 }
 html[data-theme-id="new-year-night-train-light"] {
+  --new-year-glow: rgb(238 243 255 / 90%);
   --new-year-veil: 0.92;
   --new-year-noise: 1;
   --new-year-headline: #142349;
@@ -192,6 +203,7 @@ html[data-theme-id="new-year-night-train-light"] {
   --new-year-sidebar-tint: rgb(226 233 250 / 70%);
 }
 html[data-theme-id="new-year-dusk-dark"] {
+  --new-year-glow: rgb(38 40 92 / 90%);
   --new-year-veil: 0.84;
   --new-year-noise: 0.2;
   --new-year-headline: #fdfbff;
@@ -216,6 +228,7 @@ html[data-theme-id="new-year-dusk-dark"] {
   --new-year-sidebar-tint: rgb(40 50 98 / 74%);
 }
 html[data-theme-id="new-year-night-train-dark"] {
+  --new-year-glow: rgb(12 18 52 / 90%);
   --new-year-veil: 0.82;
   --new-year-noise: 0.2;
   --new-year-headline: #f8faff;
