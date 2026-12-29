@@ -1,0 +1,41 @@
+---
+/** A bot's face in any of the app's shapes and colors: BOTS in the kit has only five of them. */
+import { botColors, botShapes } from "../../../data/botCatalog";
+import { faceId } from "../kit/bots";
+
+interface Props {
+  shape: (typeof botShapes)[number]["id"];
+  color: (typeof botColors)[number]["id"];
+  /** Where it looks: how far the eyes are moved. */
+  gaze?: readonly [number, number];
+  /** Width in px. Without it the bot fills its box. */
+  size?: number;
+}
+
+const { shape, color, gaze = [0, 0], size } = Astro.props;
+const { path } = botShapes.find((item) => item.id === shape)!;
+const { fill } = botColors.find((item) => item.id === color)!;
+const id = faceId();
+---
+
+<svg viewBox="8 24 112 100" style={size ? `width:${size}px` : undefined} aria-hidden="true">
+  <linearGradient id={id} x1=".3" y1="0" x2=".5" y2="1">
+    <stop stop-color={`color-mix(in srgb, ${fill} 86%, #fff)`} />
+    <stop offset=".7" stop-color={fill} />
+  </linearGradient>
+  <path d={path} fill={`url(#${id})`} />
+  <g fill="#fff" transform={`translate(${gaze.join(" ")})`}>
+    <rect x="49" y="61" width="10" height="24" rx="5" />
+    <rect x="70" y="61" width="10" height="24" rx="5" />
+  </g>
+</svg>
+
+<style>
+  svg {
+    display: block;
+    flex: none;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+</style>

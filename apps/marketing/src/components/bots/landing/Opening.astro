@@ -1,0 +1,58 @@
+---
+/** The top of the page: the greeting, and six bots that stand on the cards about what they do. */
+import Cards from "./Cards.astro";
+---
+
+<div class="opening">
+  <section class="hello"><h1>Hi, we’re bots.</h1></section>
+  <Cards />
+</div>
+
+<style>
+  /* One unit for the greeting and the bots: a pixel on a wide screen, less where a card is too narrow for two bots of full size. */
+  .opening {
+    --k: min(1px, (100vw - 96px) / 1220);
+  }
+
+  /* The greeting stands in the middle between the top bar and the names of the bots. On a low window the cards come up a little. */
+  .hello {
+    display: grid;
+    place-items: center;
+    height: clamp(524px, 100svh - 166px, 632px);
+    padding-bottom: 214px;
+  }
+
+  h1 {
+    font-size: min(136px, 9.6vw);
+    font-weight: 500;
+    line-height: 1.04;
+    letter-spacing: -0.045em;
+    word-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1100px) {
+    .opening {
+      --k: min(1px, (100vw - 80px) / 800);
+    }
+
+    h1 {
+      font-size: 12vw;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .opening {
+      --k: min(0.95px, (100vw - 32px) / 440);
+    }
+
+    .hello {
+      height: auto;
+      padding: 60px 0 calc(210 * var(--k) + 46px);
+    }
+
+    h1 {
+      font-size: min(15.6vw, 92px);
+    }
+  }
+</style>

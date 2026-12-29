@@ -1,0 +1,280 @@
+---
+/**
+ * Up.computer beside five others. The cells about them come from their public pages and docs and were
+ * not tested: read those again before you change one, and move the date under the table.
+ */
+import "./landing.css";
+
+const products = ["Up.computer", "OpenBot", "Hermes", "Grok Bot", "Dots", "Duet"];
+
+type Cell = readonly [mark: "yes" | "partly" | "no" | null, text: string];
+
+/** The rows where others are ahead are part of it on purpose. */
+const rows: readonly { name: string; cells: readonly Cell[] }[] = [
+  {
+    name: "You choose the model",
+    cells: [
+      ["yes", "For each bot"],
+      ["yes", "Yes"],
+      ["yes", "Yes"],
+      ["no", "Grok Bot picks"],
+      ["no", "OpenAI picks"],
+      ["partly", "Only Claude"],
+    ],
+  },
+  {
+    name: "Runs on the AI plans you have",
+    cells: [
+      ["yes", "Claude, ChatGPT and others"],
+      ["yes", "Claude, ChatGPT and others"],
+      ["partly", "ChatGPT. Claude for extra credits"],
+      ["partly", "X or SuperGrok"],
+      ["partly", "ChatGPT"],
+      ["partly", "Claude"],
+    ],
+  },
+  {
+    name: "Where it runs",
+    cells: [
+      [null, "Your computer or server"],
+      [null, "Your computer, server or their cloud"],
+      [null, "Your computer, server or their cloud"],
+      [null, "Their cloud"],
+      [null, "Their cloud"],
+      [null, "Their cloud"],
+    ],
+  },
+  {
+    name: "You can edit its memory",
+    cells: [
+      ["yes", "Line by line"],
+      ["yes", "In its settings"],
+      ["yes", "Text files"],
+      ["partly", "By asking in chat"],
+      ["no", "No"],
+      ["yes", "In Claude’s settings"],
+    ],
+  },
+  {
+    name: "Several bots",
+    cells: [
+      ["yes", "As many as you want"],
+      ["yes", "Yes"],
+      ["yes", "Yes"],
+      ["yes", "Yes"],
+      ["no", "One"],
+      ["no", "One, with channels"],
+    ],
+  },
+  {
+    name: "Offers help before you ask",
+    cells: [
+      ["yes", "Yes, on your schedule"],
+      ["yes", "Yes"],
+      ["yes", "Yes"],
+      ["yes", "Yes"],
+      ["yes", "Yes"],
+      ["yes", "Yes"],
+    ],
+  },
+  {
+    name: "Live voice talk",
+    cells: [
+      ["no", "No, only dictation"],
+      ["yes", "Yes"],
+      ["yes", "Yes"],
+      ["yes", "Yes"],
+      ["yes", "Yes"],
+      ["yes", "Yes"],
+    ],
+  },
+  {
+    name: "In Slack or WhatsApp",
+    cells: [
+      ["no", "No"],
+      ["yes", "Yes"],
+      ["yes", "Yes"],
+      ["yes", "Slack"],
+      ["yes", "Slack"],
+      ["no", "No"],
+    ],
+  },
+  {
+    name: "Open source",
+    cells: [
+      ["yes", "Yes, MIT"],
+      ["partly", "Public, not free for work"],
+      ["yes", "Yes, MIT"],
+      [null, "Not stated"],
+      ["no", "No"],
+      ["no", "No"],
+    ],
+  },
+  {
+    name: "Price",
+    cells: [
+      [null, "Free"],
+      [null, "Free for personal use, paid for work"],
+      [null, "Free"],
+      [null, "From $30 a month"],
+      [null, "With ChatGPT Plus and up"],
+      [null, "With a paid Claude plan"],
+    ],
+  },
+];
+
+const marks = {
+  yes: "M3.5 8.5 6.5 11.5 12.5 4.5",
+  partly: "M4 8h8",
+  no: "M4.5 4.5l7 7M11.5 4.5l-7 7",
+};
+---
+
+<section class="home-section">
+  <div class="home-container">
+    <header class="bl-head">
+      <h2 class="home-h2">How it compares.</h2>
+      <p class="home-lead">Including what we don’t have: live voice and Slack.</p>
+    </header>
+    <div class="scroller" tabindex="0" role="region" aria-label="Comparison">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr">What</span></th>
+            {products.map((name) => <th scope="col">{name}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ name, cells }) => (
+            <tr>
+              <th scope="row">{name}</th>
+              {cells.map(([mark, text]) => (
+                <td data-mark={mark}>
+                  <div>
+                    {mark && <svg viewBox="0 0 16 16" aria-hidden="true"><path d={marks[mark]} /></svg>}
+                    <span>{text}</span>
+                  </div>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="source">From public pages and docs, read on December 28, 2026. We didn’t test the other products. OpenBot here is openbot.run.</p>
+  </div>
+</section>
+
+<style>
+  .scroller {
+    overflow-x: auto;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    scrollbar-width: thin;
+  }
+
+  table {
+    width: 100%;
+    min-width: 1040px;
+    border-collapse: collapse;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  th,
+  td {
+    padding: 15px 14px;
+    border-top: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+    font-weight: 400;
+  }
+
+  thead th {
+    border: 0;
+    font-weight: 600;
+  }
+
+  th:first-child {
+    width: 17%;
+    padding-left: 0;
+    font-weight: 500;
+  }
+
+  td {
+    width: 13.8%;
+    color: var(--fg-muted);
+    text-wrap: pretty;
+  }
+
+  /* Our own column. */
+  td:nth-child(2),
+  thead th:nth-child(2) {
+    background: var(--bg-soft);
+    color: var(--fg);
+  }
+
+  thead th:nth-child(2) {
+    border-radius: 14px 14px 0 0;
+  }
+
+  tr:last-child td:nth-child(2) {
+    border-radius: 0 0 14px 14px;
+  }
+
+  td div {
+    display: flex;
+    gap: 7px;
+  }
+
+  svg {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    margin-top: 3px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  [data-mark="yes"] svg {
+    color: #1a9d5f;
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .source {
+    margin-top: 20px;
+    font-size: 14px;
+    color: var(--fg-muted);
+  }
+
+  /* The names of the rows stay while the table scrolls sideways. */
+  @media (max-width: 720px) {
+    .scroller {
+      padding-left: 0;
+    }
+
+    table {
+      min-width: 980px;
+    }
+
+    th:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      width: 132px;
+      min-width: 132px;
+      padding-left: var(--gutter);
+      background: var(--bg);
+    }
+  }
+</style>

@@ -1,0 +1,52 @@
+/* Shared by the sections of the /bots page. */
+
+/* The heading of a section, with or without a sentence under it. */
+.bl-head {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: clamp(28px, 4vw, 48px);
+}
+
+.bl-head .home-lead {
+  max-width: 620px;
+}
+
+/* The four cards about what a bot does. Surface, corners, gaps and type are the home page's. */
+.bl-cards .card {
+  --pad: 32px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  padding: var(--pad);
+  border-radius: 20px;
+  background: var(--bg-soft);
+  overflow: hidden;
+}
+
+.bl-cards h2 {
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.bl-cards .copy p {
+  margin-top: 10px;
+  max-width: 46ch;
+  color: var(--fg-muted);
+  text-wrap: pretty;
+}
+
+@media (max-width: 1180px) {
+  .bl-cards .card {
+    --pad: 24px;
+  }
+}
+
+@media (max-width: 374px) {
+  .bl-cards h2 {
+    font-size: 22px;
+  }
+}

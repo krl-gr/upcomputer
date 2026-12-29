@@ -3,6 +3,13 @@
 import { GITHUB_REPOSITORY_URL } from "../../lib/site";
 import DownloadButtons from "./DownloadButtons.astro";
 import Meadow from "./Meadow.astro";
+
+interface Props {
+  /** `data-analytics-placement` of the links. */
+  placement?: string;
+}
+
+const { placement = "homepage_final_cta" } = Astro.props;
 ---
 
 <section class="closing">
@@ -14,11 +21,11 @@ import Meadow from "./Meadow.astro";
         <p class="home-lead">
           You keep paying your providers what you pay them today. Up.computer doesn’t resell models or add a markup.
         </p>
-        <DownloadButtons placement="homepage_final_cta" layout="all" tone="onImage" />
+        <DownloadButtons placement={placement} layout="all" tone="onImage" />
         <p class="small">
-          <a href="/download" data-analytics-event="marketing_download_cta_clicked" data-analytics-placement="homepage_final_cta">iPhone and Android betas</a>
+          <a href="/download" data-analytics-event="marketing_download_cta_clicked" data-analytics-placement={placement}>iPhone and Android betas</a>
           <span aria-hidden="true">·</span>
-          <a href={GITHUB_REPOSITORY_URL} target="_blank" rel="noopener noreferrer" data-analytics-event="marketing_github_clicked" data-analytics-placement="homepage_final_cta">Source on GitHub</a>
+          <a href={GITHUB_REPOSITORY_URL} target="_blank" rel="noopener noreferrer" data-analytics-event="marketing_github_clicked" data-analytics-placement={placement}>Source on GitHub</a>
         </p>
       </div>
     </div>

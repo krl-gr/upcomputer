@@ -1,13 +1,20 @@
 ---
-/** What a bot is, how it differs from a thread, and when to make one: a chat with a bot. */
-import BotChat from "../components/bots/chat/BotChat.astro";
-import "../components/bots/kit/kit.css";
+/** What bots are for: the greeting, what they do, what you decide, what they make, and other bots beside them. */
+import Choices from "../components/bots/landing/Choices.astro";
+import Compare from "../components/bots/landing/Compare.astro";
+import Examples from "../components/bots/landing/Examples.astro";
+import Opening from "../components/bots/landing/Opening.astro";
+import Closing from "../components/home/Closing.astro";
 import Layout from "../layouts/Layout.astro";
 ---
 
 <Layout
-  title="Bots and threads: what’s the difference? · Up.computer"
-  description="A thread is a regular chat. A bot is one you keep, with its own instructions and memory. When to use which, and how to turn a thread into a bot."
+  title="Bots · Up.computer"
+  description="Tell it once, ask it from any other chat, let it start without you. You decide which model answers, what it remembers and where it runs. Free and open source."
 >
-  <BotChat />
+  <Opening />
+  <Choices />
+  <Examples />
+  <Compare />
+  <Closing placement="bots_final_cta" />
 </Layout>

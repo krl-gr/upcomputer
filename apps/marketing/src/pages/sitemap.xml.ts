@@ -4,6 +4,7 @@ import { SITE_URL, blogPostPath, getPublishedBlogPosts } from "../lib/blog";
 const STATIC_PATHS = [
   "/",
   "/bots/",
+  "/bots/threads/",
   "/bots/workers/",
   "/bots/memory/",
   "/download/",

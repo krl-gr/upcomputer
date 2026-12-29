@@ -1,0 +1,180 @@
+---
+/**
+ * Two bots that look over the top edge of the card after them. On a wide screen the three pairs stand
+ * in one row, on a phone each card keeps its own two.
+ */
+import { botColors, botShapes } from "../../../data/botCatalog";
+import { faceId } from "../kit/bots";
+import { CREW } from "./crew";
+
+interface Props {
+  /** Which of the three pairs, from left to right. */
+  n: 0 | 1 | 2;
+}
+
+const { n } = Astro.props;
+const pair = CREW.slice(n * 2, n * 2 + 2).map((member) => ({
+  ...member,
+  id: faceId(),
+  path: botShapes.find(({ id }) => id === member.shape)!.path,
+  fill: botColors.find(({ id }) => id === member.color)!.fill,
+}));
+---
+
+<div class="pair" style={`--pair:${n}`}>
+  {pair.map(({ name, id, path, fill, outfit, hat, gaze, rim, width, down, cap }, index) => (
+    <figure style={`--w:${width};--down:${down};--cap:${cap};--i:${index}`}>
+      <figcaption>{name}</figcaption>
+      <svg viewBox="0 -8 128 136" aria-hidden="true">
+        <linearGradient id={id} x1=".3" y1="0" x2=".5" y2="1">
+          <stop stop-color={`color-mix(in srgb, ${fill} 86%, #fff)`} />
+          <stop offset=".7" stop-color={fill} />
+        </linearGradient>
+        <path d={path} fill={`url(#${id})`} />
+        <g transform={`translate(${gaze.join(" ")})`}>
+          <g fill="#fff">
+            <rect x="49" y="61" width="10" height="24" rx="5" />
+            <rect x="70" y="61" width="10" height="24" rx="5" />
+          </g>
+          {outfit.eyes && <g set:html={outfit.eyes} />}
+        </g>
+        {outfit.hat && (
+          <g transform={`translate(${hat.x} ${hat.y}) rotate(${hat.tilt}) translate(-64 0)`} stroke-linejoin="round" stroke-linecap="round">
+            {rim && <g class="rim" set:html={outfit.hat} />}
+            <g set:html={outfit.hat} />
+          </g>
+        )}
+        {outfit.face && <g set:html={outfit.face} />}
+      </svg>
+    </figure>
+  ))}
+</div>
+
+<script>
+  // A pair comes up when its card comes into view, once. Without this script they are there from the start.
+  const seen = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        target.classList.add("is-in");
+        seen.unobserve(target);
+      }
+    },
+    { rootMargin: "0px 0px -8% 0px" },
+  );
+  for (const pair of document.querySelectorAll(".pair")) seen.observe(pair);
+</script>
+
+<style>
+  /* It takes no height: it stands on the top edge of the card below, 16px down, at the end of the gap of the grid. All sizes are in --k, one pixel on a wide screen. */
+  .pair {
+    z-index: 0;
+    grid-row: 1;
+    grid-column: calc(var(--pair) + 1);
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    position: relative;
+    top: 16px;
+    height: 0;
+  }
+
+  figure {
+    width: calc(194 * var(--k));
+    flex: none;
+    margin: 0;
+    translate: 0 calc(var(--down) * var(--k));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  figcaption {
+    margin-bottom: calc(6px + var(--cap) * var(--k));
+    color: var(--fg-muted);
+    font-size: 16px;
+    white-space: nowrap;
+  }
+
+  svg {
+    width: calc(var(--w) * var(--k));
+    max-width: none;
+    height: auto;
+    flex: none;
+    overflow: visible;
+  }
+
+  /* A second hat behind the hat, a little larger. */
+  .rim {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .rim {
+      display: inline;
+      stroke: #7189a8;
+      stroke-width: 3px;
+    }
+  }
+
+  @media (max-width: 1100px) {
+    .pair:nth-of-type(3) {
+      grid-row: auto;
+      grid-column: 1 / -1;
+      margin-top: calc(210 * var(--k) + 18px);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .pair {
+      grid-row: auto;
+      grid-column: 1;
+    }
+
+    .pair:nth-of-type(n + 2) {
+      margin-top: calc(210 * var(--k) + 18px);
+    }
+
+    figcaption {
+      font-size: 15px;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    figure {
+      --wait: calc(var(--pair) * 0.24s + var(--i) * 0.12s);
+    }
+
+    svg {
+      animation: rise 0.7s calc(0.3s + var(--wait)) cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+    }
+
+    figcaption {
+      animation: say 0.4s calc(0.8s + var(--wait)) backwards;
+    }
+
+    @media (max-width: 760px) {
+      figure {
+        --wait: calc(var(--i) * 0.12s);
+      }
+    }
+
+    @media (scripting: enabled) {
+      .pair:not(.is-in) :is(svg, figcaption) {
+        animation-play-state: paused;
+      }
+    }
+  }
+
+  @keyframes rise {
+    from {
+      translate: 0 calc(240 * var(--k));
+    }
+  }
+
+  @keyframes say {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

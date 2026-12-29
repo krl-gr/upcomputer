@@ -17,10 +17,10 @@ export interface BlogPage {
 /** Newest first. Title and description are the page's own, word for word. */
 export const BLOG_PAGES: readonly BlogPage[] = [
   {
-    path: "/bots",
-    title: "Bots",
+    path: "/bots/threads",
+    title: "Bots and threads: what’s the difference?",
     description:
-      "A bot is one lasting chat with a job, its own instructions and its own memory. How it differs from a thread, and when to make one.",
+      "A thread is a regular chat. A bot is one you keep, with its own instructions and memory. When to use which, and how to turn a thread into a bot.",
     date: new Date("2026-12-26"),
     cover: "bots",
   },
