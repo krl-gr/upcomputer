@@ -255,7 +255,10 @@ export const resolveHostCliCommand = Effect.fn("invocation.resolveHostCliCommand
       if (!cwdDependent && !outsideSystemPath)
         return { command: withArgs(command), launcher: false };
       const quoted = hostShellWord(platform, path.resolve(onPath));
-      return { command: withArgs(`${quoted} ${subcommand}`), launcher: false };
+      // These run by absolute path; an npm launcher still needs `node` from PATH.
+      const selfContained =
+        own !== null && !(yield* HostProcess.Environment).T3CODE_NPM_LAUNCHER_PATH?.trim();
+      return { command: withArgs(`${quoted} ${subcommand}`), launcher: selfContained };
     }
   }
   const launcher = yield* resolveInstallLauncher;
@@ -291,7 +294,9 @@ export const resolveRootCliCommand = Effect.fn("invocation.resolveRootCliCommand
   const systemNode = ROOT_PATH_DIRECTORIES.some((directory) =>
     executablePath.startsWith(`${directory}/`),
   );
-  const { command, launcher } = yield* resolveHostCliCommand(subcommand, args, systemNode);
+  // UpComputer: a user's `up` is named in full. The app adds `~/.local/bin` to its own PATH, but
+  // Ubuntu's terminals get it only from the next login after the folder appeared.
+  const { command, launcher } = yield* resolveHostCliCommand(subcommand, args, true);
   return launcher || systemNode ? `sudo ${command}` : `sudo env "PATH=$PATH" ${command}`;
 });
 

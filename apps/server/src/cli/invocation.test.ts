@@ -43,13 +43,14 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
       expect(
         yield* rootCommand({ node: "/home/theo/.nvm/versions/node/v24/bin/node", entry: npx }),
       ).toBe('sudo env "PATH=$PATH" npx t3 browser setup');
+      const bin = yield* pathWithUp;
       expect(
         yield* rootCommand({
           node: "/home/theo/.local/node/bin/node",
           entry: "/home/theo/.local/lib/node_modules/t3/dist/bin.mjs",
-          path: yield* pathWithUp,
+          path: bin,
         }),
-      ).toBe('sudo env "PATH=$PATH" up browser setup');
+      ).toBe(`sudo env "PATH=$PATH" ${bin}/up browser setup`);
     }),
   );
 
@@ -74,11 +75,11 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
         `sudo '${shim}' browser setup`,
       );
 
-      // The link the app installs onto PATH leads to its own launcher, so plain `up` is right.
+      // The app's PATH can have the link's folder before a new terminal does, so it is named in full.
       const linked = yield* fs.makeTempDirectoryScoped();
       yield* fs.symlink(shim, path.join(linked, "up"));
       expect(yield* rootCommand({ ...desktop, path: linked })).toBe(
-        'sudo env "PATH=$PATH" up browser setup',
+        `sudo ${linked}/up browser setup`,
       );
 
       expect(
@@ -115,12 +116,12 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
       yield* fs.writeFileString(installLauncher, posixLauncherScript(runtimeAlias), {
         mode: 0o755,
       });
-      expect(yield* rootCommand(installed)).toBe('sudo env "PATH=$PATH" up browser setup');
+      expect(yield* rootCommand(installed)).toBe(`sudo ${installLauncher} browser setup`);
       const launcherAlias = path.join(home, "launcher-alias");
       yield* fs.makeDirectory(launcherAlias, { recursive: true });
       yield* fs.symlink(installLauncher, path.join(launcherAlias, "up"));
       expect(yield* rootCommand({ ...installed, path: launcherAlias })).toBe(
-        'sudo env "PATH=$PATH" up browser setup',
+        `sudo ${launcherAlias}/up browser setup`,
       );
       yield* fs.writeFileString(installLauncher, posixLauncherScript(otherRuntime), {
         mode: 0o755,
