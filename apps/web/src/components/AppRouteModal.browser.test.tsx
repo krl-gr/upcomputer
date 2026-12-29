@@ -6,7 +6,8 @@ import "~/index.css";
 
 import { render } from "../../test/render";
 import { useCommitOnBlur } from "../hooks/useCommitOnBlur";
-import { AppRouteModal } from "./AppRouteModal";
+import { guardAppModalClose } from "../appModalCloseGuard";
+import { AppRouteModal, AppRouteModalClose } from "./AppRouteModal";
 
 vi.mock("./chat/GlobalVoiceInputIndicator", () => ({ GlobalVoiceInputIndicator: () => null }));
 
@@ -55,6 +56,38 @@ describe("AppRouteModal", () => {
 
     await expect.element(page.getByRole("dialog", { name: "Settings" })).not.toBeInTheDocument();
     expect(onCommit).toHaveBeenCalledWith("Keep titles short");
+  });
+
+  // regression: closing Settings dropped unsaved instructions, since the window left before the route.
+  it("stays open however it is closed until the page lets its changes go", async () => {
+    const viewport = { width: window.innerWidth, height: window.innerHeight };
+    // Wide enough for the window to leave room to click beside it.
+    await page.viewport(1200, 900);
+    await using _viewport = {
+      [Symbol.asyncDispose]: () => page.viewport(viewport.width, viewport.height),
+    };
+    await using _screen = await render(
+      <AppRouteModal label="Settings">
+        <AppRouteModalClose />
+      </AppRouteModal>,
+      { router: "/settings/general" },
+    );
+    const dialog = page.getByRole("dialog", { name: "Settings" });
+    await expect.element(dialog).toBeVisible();
+    const mayClose = vi.fn(async () => false);
+    using _guard = { [Symbol.dispose]: guardAppModalClose(mayClose) };
+
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => mayClose.mock.calls.length).toBe(1);
+    await dialog.getByRole("button", { name: "Close" }).click();
+    await expect.poll(() => mayClose.mock.calls.length).toBe(2);
+    await userEvent.click(dialog.element().parentElement!, { position: { x: 4, y: 4 } });
+    await expect.poll(() => mayClose.mock.calls.length).toBe(3);
+    await expect.element(dialog).toBeVisible();
+
+    mayClose.mockResolvedValue(true);
+    await userEvent.keyboard("{Escape}");
+    await expect.element(dialog).not.toBeInTheDocument();
   });
 
   // regression: #59813. The lg inset (40px) is shorter than the Linux and macOS titlebar (52px).
