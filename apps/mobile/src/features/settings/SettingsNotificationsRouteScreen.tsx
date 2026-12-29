@@ -634,7 +634,11 @@ function ConfiguredSettingsNotificationsRouteScreen() {
             (liveActivityStatus === "enabled" && !deviceRegistered)) ? (
             <SettingsRow
               icon="bolt.circle"
-              label={gt`Turn off Live Activity preference`}
+              label={
+                Platform.OS === "android"
+                  ? gt`Turn off agent activity`
+                  : gt`Turn off Live Activity preference`
+              }
               onPress={() => void handleLiveActivitiesChange(false)}
             />
           ) : null}
