@@ -153,9 +153,9 @@ export function PlannerView() {
  */
 let lastSettings: {
   readonly environmentId: EnvironmentId;
-  readonly windowWidth: number;
+  windowWidth: number;
   /** Null while they are open. */
-  readonly leftAt: number | null;
+  leftAt: number | null;
 } | null = null;
 const REOPENS_WITHIN_MS = 1500;
 /** A sheet that opens while the panel's own comes or goes is closed with it. */
@@ -231,13 +231,31 @@ function PlannerBody(props: {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- tells the Planner a turn of the device mounts in this one's place that the settings are open
   useEffect(() => {
     if (!settingsOpen) return;
-    const opened = { environmentId, windowWidth: Dimensions.get("window").width, leftAt: null };
+    const opened: NonNullable<typeof lastSettings> = {
+      environmentId,
+      windowWidth: Dimensions.get("window").width,
+      leftAt: null,
+    };
     lastSettings = opened;
+    let settles: ReturnType<typeof setTimeout> | undefined;
+    const turns = Dimensions.addEventListener("change", () => {
+      clearTimeout(settles);
+      // Still on screen by then, so this turn did not close them.
+      settles = setTimeout(() => {
+        opened.windowWidth = Dimensions.get("window").width;
+      }, PANEL_SETTLES_MS);
+    });
     return () => {
-      // The Planner that took over may already have opened its own.
-      if (lastSettings === opened) lastSettings = { ...opened, leftAt: Date.now() };
+      turns.remove();
+      clearTimeout(settles);
+      opened.leftAt = Date.now();
     };
   }, [settingsOpen, environmentId]);
+  const closeSettings = () => {
+    // The person closed them, not a turn: the next Planner leaves them closed.
+    if (lastSettings?.windowWidth === Dimensions.get("window").width) lastSettings = null;
+    setSheet(null);
+  };
   const days = plannerDays(start, dayCount);
   const snapshot = usePlanner({
     store,
@@ -724,7 +742,7 @@ function PlannerBody(props: {
           environmentId={props.environmentId}
           locale={props.locale}
           canEdit={props.canEdit}
-          onClose={() => setSheet(null)}
+          onClose={closeSettings}
         />
       ) : sheet?.kind === "entryTiming" ? (
         <EntryTimingSheet
