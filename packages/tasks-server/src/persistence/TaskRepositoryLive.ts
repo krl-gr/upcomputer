@@ -1261,7 +1261,7 @@ const makeTaskRepository = Effect.gen(function* () {
         WHERE (${projectId} IS NULL OR project_id IS NULL OR project_id = ${projectId})
           AND (${enabled} IS NULL OR enabled = ${enabled})
           AND (${includeArchived} = 1 OR archived_at IS NULL)
-        ORDER BY updated_at DESC, created_at DESC, id ASC
+        ORDER BY created_at DESC, id ASC
         LIMIT ${limit}
       `,
   });
