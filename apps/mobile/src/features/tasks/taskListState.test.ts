@@ -2,7 +2,6 @@ import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   CURRENT_TASK_WORKFLOW_VERSION,
   DEFAULT_TASK_LIST_SETTINGS,
-  LEGACY_TASK_WORKFLOW_VERSION,
 } from "@t3tools/tasks-contracts/v1";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -17,7 +16,6 @@ import {
   taskListQuery,
   taskListSections,
   tasksEnvironments,
-  taskStatusChoices,
   toggledTag,
   workerFiltersFor,
   workerStatusOptions,
@@ -184,18 +182,6 @@ describe("task list sections", () => {
     expect(
       sections({ tasks, settings: { ...DEFAULT_TASK_LIST_SETTINGS, groupByStatus: false } }),
     ).toEqual([["", 2, ["Ship it", "Pick a font"]]]);
-  });
-});
-
-describe("task status choices", () => {
-  it("offers the workflow's statuses and keeps a custom one the task already has", () => {
-    expect(taskStatusChoices(LEGACY_TASK_WORKFLOW_VERSION, "Backlog")).toContain("Backlog");
-    expect(taskStatusChoices(CURRENT_TASK_WORKFLOW_VERSION, "to verify")).not.toContain(
-      "to verify",
-    );
-    expect(taskStatusChoices(CURRENT_TASK_WORKFLOW_VERSION, "Waiting on vendor").at(-1)).toBe(
-      "Waiting on vendor",
-    );
   });
 });
 

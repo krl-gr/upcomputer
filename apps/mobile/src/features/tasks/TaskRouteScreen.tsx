@@ -4,9 +4,11 @@ import { EnvironmentId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import { offersLinkedEnvironments } from "@t3tools/client-runtime/link-request";
 import { runChat } from "@t3tools/tasks-client/runs/remoteRun";
 import { taskHistoryRecords, type TaskHistoryRecord } from "@t3tools/tasks-client/taskHistory";
+import { taskStatusChoices } from "@t3tools/tasks-client/taskStatusOptions";
 import {
   PERSON_DONE_STATUS,
   PERSON_OPEN_STATUS,
+  sameTaskStatus,
   TaskId,
   type TaskActor,
   type TaskUpdateInput,
@@ -54,7 +56,6 @@ import { PlannerTaskSchedule } from "./planner/PlannerTaskSchedule";
 import { useOpenThreadLink } from "../threads/useOpenThreadLink";
 import { CitableTaskOutput } from "./CitableTaskOutput";
 import { TaskRunsSection } from "./TaskRunsSection";
-import { taskStatusChoices } from "./taskListState";
 import { taskStatusTone } from "./taskPresentation";
 import { TaskTagChip } from "./TaskTagChip";
 import { readTasksClient, useTasksAccess } from "./tasksRpc";
@@ -224,7 +225,7 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
     : task.audience === "person"
       ? [PERSON_OPEN_STATUS, PERSON_DONE_STATUS]
       : workflow.version !== null
-        ? taskStatusChoices(workflow.version, task.status)
+        ? taskStatusChoices([...workflow.statusesInUse, task.status], workflow.version)
         : [];
 
   const archiveLabel = archived
@@ -594,7 +595,7 @@ function TaskTabActionsRow(props: {
   );
 }
 
-/** The Details Status row: an iOS pop-up button over the workflow's statuses. */
+/** The Details Status row: an iOS pop-up button over the statuses the task can move to. */
 function TaskStatusRow(props: {
   readonly status: string;
   readonly choices: readonly string[];
@@ -634,7 +635,7 @@ function TaskStatusRow(props: {
       actions={props.choices.map((status) => ({
         id: status,
         title: status,
-        state: status === props.status ? "on" : "off",
+        state: sameTaskStatus(status, props.status) ? "on" : "off",
       }))}
       onPressAction={({ nativeEvent }) => {
         if (props.choices.includes(nativeEvent.event)) props.onMove(nativeEvent.event);

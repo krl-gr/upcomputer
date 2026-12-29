@@ -51,6 +51,10 @@
       "types": "./src/taskStatusGroups.ts",
       "import": "./src/taskStatusGroups.ts"
     },
+    "./taskStatusOptions": {
+      "types": "./src/taskStatusOptions.ts",
+      "import": "./src/taskStatusOptions.ts"
+    },
     "./environmentAccess": {
       "types": "./src/environmentAccess.ts",
       "import": "./src/environmentAccess.ts"

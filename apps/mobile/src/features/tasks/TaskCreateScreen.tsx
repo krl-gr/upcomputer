@@ -1,5 +1,6 @@
 import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/native";
 import { EnvironmentId, type ProjectId } from "@t3tools/contracts/baseSchemas";
+import { taskStatusChoices } from "@t3tools/tasks-client/taskStatusOptions";
 import { DEFAULT_TASK_STATUS } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react-native";
 import { useRef, useState } from "react";
@@ -15,7 +16,7 @@ import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspace
 import { PullRequestSheetContent } from "../pull-requests/PullRequestSheetContent";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import { plannerStoreFor } from "./planner/plannerData";
-import { canCreateTask, taskStatusChoices } from "./taskListState";
+import { canCreateTask } from "./taskListState";
 import { readTasksClient, useTasksAccess } from "./tasksRpc";
 import { useTaskWorkflow } from "./useTasks";
 
@@ -189,7 +190,7 @@ export function TaskCreateScreen({ route }: StaticScreenProps<TaskCreateParams>)
             options={
               workflow.version === null
                 ? []
-                : taskStatusChoices(workflow.version, null).map((choice) => ({
+                : taskStatusChoices(workflow.statusesInUse, workflow.version).map((choice) => ({
                     id: choice,
                     title: choice,
                   }))

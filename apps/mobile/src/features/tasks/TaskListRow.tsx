@@ -1,6 +1,7 @@
 import type { MenuAction } from "@react-native-menu/menu";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import type { ScopedTaskListItem } from "@t3tools/tasks-client/state/taskPages";
+import { sameTaskStatus } from "@t3tools/tasks-contracts/v1";
 import { useGT, useMessages } from "gt-react-native";
 import { memo, use, useState } from "react";
 import { Pressable, View } from "react-native";
@@ -146,7 +147,7 @@ export const TaskListRow = memo(function TaskListRow(props: {
             subactions: props.statusChoices.map((status) => ({
               id: `${STATUS_PREFIX}${status}`,
               title: status,
-              state: status === task.status ? ("on" as const) : ("off" as const),
+              state: sameTaskStatus(status, task.status) ? ("on" as const) : ("off" as const),
             })),
           },
         ]
