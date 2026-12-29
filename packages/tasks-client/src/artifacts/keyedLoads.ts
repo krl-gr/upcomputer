@@ -15,13 +15,18 @@ interface Entry<Input, Value> {
   stale: boolean;
   attempts: number;
   timer: ReturnType<typeof setTimeout> | undefined;
+  /** Aborts when the entry is dropped. */
+  readonly dropped: AbortController;
 }
 
 /** Values read by key while something shows them; every reader of a key shares one request. */
 export function createKeyedLoads<Input, Value>(options: {
   readonly keyOf: (input: Input) => string;
-  /** Undefined when there is nothing yet: it counts as a failure, which may be retried. */
-  readonly load: (input: Input) => Promise<Value | undefined>;
+  /**
+   * Undefined when there is nothing yet: it counts as a failure, which may be retried. `signal`
+   * aborts once nobody waits for the answer.
+   */
+  readonly load: (input: Input, signal: AbortSignal) => Promise<Value | undefined>;
   /** How many values stay after their last reader leaves. None: a new reader loads again. */
   readonly keep?: number;
   /** Which values may stay at all; without it every one may. */
@@ -42,7 +47,7 @@ export function createKeyedLoads<Input, Value>(options: {
     if (entry.loading) return;
     clearTimeout(entry.timer);
     entry.loading = true;
-    const value = await options.load(entry.input).catch(() => undefined);
+    const value = await options.load(entry.input, entry.dropped.signal).catch(() => undefined);
     entry.loading = false;
     if (value !== undefined) {
       entry.attempts = 0;
@@ -71,6 +76,7 @@ export function createKeyedLoads<Input, Value>(options: {
       }
       clearTimeout(entry.timer);
       entries.delete(key);
+      entry.dropped.abort();
     }
   };
 
@@ -86,6 +92,7 @@ export function createKeyedLoads<Input, Value>(options: {
         stale: false,
         attempts: 0,
         timer: undefined,
+        dropped: new AbortController(),
       };
       // Set again, so the key counts as the latest used.
       entries.delete(key);

@@ -24,8 +24,9 @@ export const ARTIFACT_MAX_CONTENT_LENGTH = 2 * MIB;
 export const ARTIFACT_MAX_DATA_LENGTH = MIB;
 export const ARTIFACT_MAX_STATE_LENGTH = MIB / 4;
 export const ARTIFACT_MAX_ASSET_BYTES = 5 * MIB;
-export const ARTIFACT_MAX_ASSETS_BYTES = 15 * MIB;
-export const ARTIFACT_MAX_ASSETS = 40;
+/** A page is one document with every file in it, so a phone holds them all in memory while it is open. */
+export const ARTIFACT_MAX_ASSETS_BYTES = 48 * MIB;
+export const ARTIFACT_MAX_ASSETS = 200;
 export const ARTIFACT_MAX_TITLE_LENGTH = 200;
 export const ARTIFACT_MAX_TAGS = 20;
 export const ARTIFACT_LIST_LIMIT = 500;

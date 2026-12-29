@@ -121,6 +121,23 @@ it("hands over the largest page in batches a web view takes, and arrives as the 
   expect(Object.keys(files)).toEqual(Object.keys(assets));
 });
 
+it("holds a file twice only in a page that may ask for it by name", () => {
+  const assets = { "a.png": "data:image/png;base64,AA==", "b.png": "data:image/png;base64,BB==" };
+  const copies = (content: string, data: string | null = null) => {
+    const theme = { appearance: "dark", variables: {} } as const;
+    const parts = artifactPageParts({ version: 1, content, data, state: null, assets, theme });
+    return Object.keys(assets).map(
+      (name) => parts.filter((part) => typeof part !== "string" && part.asset === name).length,
+    );
+  };
+  const picture = '<img src="asset:a.png">';
+  // Only a script can want a file the markup does not name.
+  expect(copies(picture)).toEqual([1, 1]);
+  expect(copies(`${picture}<script>show(upArtifact.asset(name))</script>`)).toEqual([2, 1]);
+  expect(copies(`${picture}<script>const { asset } = upArtifact</script>`)).toEqual([2, 1]);
+  expect(copies(picture, '{"button":"<b onclick=show(upArtifact.asset(1))>"}')).toEqual([2, 1]);
+});
+
 it("says a page didn't load once it stays silent, and takes that back for one that was only slow", () => {
   vi.useFakeTimers();
   onTestFinished(() => void vi.useRealTimers());

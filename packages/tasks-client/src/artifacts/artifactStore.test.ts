@@ -9,7 +9,7 @@ import {
   type ArtifactVersion,
   TaskError,
 } from "@t3tools/tasks-contracts/v1";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 
 import { resolveTasksWebAccess, type TasksWebRpcClient } from "../rpc/index.ts";
 import { createArtifactSource } from "./artifactSource.ts";
@@ -482,6 +482,58 @@ describe("artifact store", () => {
     expect(rpc.asset.mock.calls.map(([input]) => input)).toEqual([
       { id, version: 2, name: "b.png" },
     ]);
+  });
+
+  it("asks for no more files once one failed or the page was closed", async () => {
+    vi.useFakeTimers();
+    onTestFinished(() => void vi.useRealTimers());
+    const { rpc, store } = harness();
+    const assets = Array.from({ length: 20 }, (_, index) => ({
+      ...version.assets[0]!,
+      name: `${index}.png`,
+      hash: `h${index}`,
+    }));
+    rpc.getVersion.mockResolvedValue({ ...version, assets });
+    const file = { mediaType: "image/png", base64: "AA==" };
+    const settle = () => vi.advanceTimersByTimeAsync(0);
+    /** Opens the page and leaves its first files on their way. */
+    const open = async () => {
+      const answers: Array<PromiseWithResolvers<typeof file>> = [];
+      rpc.asset.mockClear();
+      rpc.asset.mockImplementation(() => {
+        const answer = Promise.withResolvers<typeof file>();
+        answers.push(answer);
+        return answer.promise;
+      });
+      const close = store.pages.subscribe(key, () => {});
+      await settle();
+      expect(answers).toHaveLength(6);
+      return { answers, close };
+    };
+
+    const broken = await open();
+    broken.answers[0]!.reject(new Error("Lost"));
+    await settle();
+    expect(store.pages.read(key).failed).toBe(true);
+    for (const answer of broken.answers) answer.resolve(file);
+    await settle();
+    expect(rpc.asset).toHaveBeenCalledTimes(6);
+    broken.close();
+    await settle();
+
+    const left = await open();
+    left.close();
+    await settle();
+    for (const answer of left.answers) answer.resolve(file);
+    await settle();
+    expect(rpc.asset).toHaveBeenCalledTimes(6);
+
+    rpc.asset.mockClear();
+    rpc.asset.mockResolvedValue(file);
+    store.pages.subscribe(key, () => {});
+    await settle();
+    expect(Object.keys(store.pages.read(key).value?.assets ?? {})).toHaveLength(20);
+    expect(rpc.asset).toHaveBeenCalledTimes(20);
   });
 
   it("loads from the server when the cache fails", async () => {

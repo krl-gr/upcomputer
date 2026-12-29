@@ -3,7 +3,13 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
-import { ArtifactConflict, type ArtifactChange } from "@t3tools/tasks-contracts/v1";
+import {
+  ARTIFACT_MAX_ASSET_BYTES,
+  ARTIFACT_MAX_ASSETS,
+  ARTIFACT_MAX_STATE_LENGTH,
+  ArtifactConflict,
+  type ArtifactChange,
+} from "@t3tools/tasks-contracts/v1";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
@@ -210,10 +216,33 @@ it.effect("bundled files are kept on disk, carried to later versions and drawn i
       mediaType: "image/png",
       base64: PIXEL,
     });
-    const refused = yield* Effect.flip(
-      artifacts.update({ id, baseVersion: 2, assets: [{ name: "page.html", base64: PIXEL }] }, bot),
-    );
-    assert.include(refused.message, "page.html");
+
+    // Nothing would ever delete what a refused write left behind.
+    const stored = fileSystem.readDirectory(artifacts.directory(id), { recursive: true });
+    const kept = yield* stored;
+    const text = (value: string) => Buffer.from(value).toString("base64");
+    const good = { name: "good.png", base64: text("good") };
+    const tooLarge = Buffer.alloc(ARTIFACT_MAX_ASSET_BYTES + 1).toString("base64");
+    for (const [change, message] of [
+      [{ assets: [good, { name: "page.html", base64: PIXEL }] }, "page.html can't be bundled"],
+      [{ assets: [good, { name: "empty.png", base64: "" }] }, "empty.png is empty"],
+      [{ assets: [good, { name: "broken.png", base64: "!!!!" }] }, "broken.png is empty"],
+      [{ assets: [good, { name: "large.png", base64: tooLarge }] }, "large.png is over 5 MB"],
+      [
+        {
+          assets: Array.from({ length: ARTIFACT_MAX_ASSETS }, (_, index) => ({
+            name: `${index}.png`,
+            base64: text(`${index}`),
+          })),
+        },
+        `at most ${ARTIFACT_MAX_ASSETS} files`,
+      ],
+      [{ assets: [good], state: { text: "x".repeat(ARTIFACT_MAX_STATE_LENGTH) } }, "state is too"],
+    ] as const) {
+      const refused = yield* Effect.flip(artifacts.update({ id, baseVersion: 2, ...change }, bot));
+      assert.include(refused.message, message);
+      assert.deepEqual(yield* stored, kept, message);
+    }
 
     previews.length = 0;
     const request = { id, version: 2, theme: "dark" } as const;

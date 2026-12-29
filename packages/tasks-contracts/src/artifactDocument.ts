@@ -92,6 +92,20 @@ const scriptJson = (value: unknown) =>
     .replaceAll("\u2028", "\\u2028")
     .replaceAll("\u2029", "\\u2029");
 
+/**
+ * The files `upArtifact.asset` can give. One the markup already holds is left out unless some text
+ * of the page may ask for it by name, since a second copy doubles what a large page costs to open.
+ */
+const assetsToAskFor = (
+  content: ReadonlyArray<ArtifactPagePart>,
+  { assets, data, state }: ArtifactDocumentInput,
+): Assets => {
+  if ([...content, data, state].some((text) => typeof text === "string" && /asset/i.test(text)))
+    return assets;
+  const inMarkup = new Set(content.map((part) => (typeof part === "string" ? null : part.asset)));
+  return Object.fromEntries(Object.entries(assets).filter(([name]) => !inMarkup.has(name)));
+};
+
 /** The files as the text of a script's object. One with a character to escape is written out. */
 const assetsJson = (assets: Assets): ArtifactPagePart[] => [
   "{",
@@ -122,11 +136,12 @@ export const artifactPageParts = (input: ArtifactDocumentInput): ArtifactPagePar
     `<style>@layer{:root{${variables}}}:root{color-scheme:${input.theme.appearance}}${ARTIFACT_BASE_CSS}</style>`,
     `<script>(${ARTIFACT_BRIDGE})(${boot.slice(0, -1)},"assets":`,
   ].join("");
+  const content = contentParts(disarm(input.content), input.assets);
   return [
     head,
-    ...assetsJson(input.assets),
+    ...assetsJson(assetsToAskFor(content, input)),
     "})</script></head><body>",
-    ...contentParts(disarm(input.content), input.assets),
+    ...content,
     "</body></html>",
   ];
 };
@@ -175,6 +190,10 @@ export const artifactDocument = (
   } = {},
 ): string => {
   const { capture } = options;
+  // Escaped piece by piece: the whole of a large page would be copied for every character replaced.
+  const page = artifactPageParts(input)
+    .map((part) => attribute(typeof part === "string" ? part : input.assets[part.asset]!))
+    .join("");
   return outerDocument({
     theme: input.theme,
     size:
@@ -182,6 +201,6 @@ export const artifactDocument = (
         ? FULL_SIZE
         : `body{width:${capture.width * capture.scale}px;height:${capture.height * capture.scale}px;overflow:hidden}iframe{width:${capture.width}px;height:${capture.height}px;transform:scale(${capture.scale});transform-origin:0 0}`,
     script: "",
-    body: `<iframe sandbox="allow-scripts" srcdoc="${attribute(joinParts(artifactPageParts(input), input.assets))}"></iframe>`,
+    body: `<iframe sandbox="allow-scripts" srcdoc="${page}"></iframe>`,
   });
 };
