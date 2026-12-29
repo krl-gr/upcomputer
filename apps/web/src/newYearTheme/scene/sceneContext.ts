@@ -1,3 +1,5 @@
+import type { NewYearView } from "../newYearTheme";
+
 /** The pictures are drawn for a window of this size and scaled to cover the real one. */
 export const SCENE_WIDTH = 1440;
 export const SCENE_HEIGHT = 900;
@@ -10,6 +12,8 @@ export interface SceneContext {
   /** `t` is the scene's own clock in seconds, which stands still while the scene does. */
   readonly onFrame: (draw: (t: number) => void) => void;
   readonly onSend: (react: () => void) => void;
+  /** What the scene is behind right now. It is drawn once more when this changes. */
+  readonly view: () => NewYearView;
 }
 
 export function addPicture(

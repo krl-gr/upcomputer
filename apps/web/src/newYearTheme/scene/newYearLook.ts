@@ -131,6 +131,7 @@ export function startNewYearLook(initial: NewYearScene): NewYearLook {
       canvas: context,
       onFrame: (draw: (t: number) => void) => void frames.push(draw),
       onSend: (react: () => void) => void reactions.push(react),
+      view: () => currentNewYearStage()?.view ?? "hero",
     };
     if (scene === "dusk") mountDusk(target, light);
     else mountNightTrain(target, light, journey);
@@ -254,8 +255,13 @@ export function startNewYearLook(initial: NewYearScene): NewYearLook {
       placeScene();
     }
     if (stage) {
-      if (host.dataset.view !== stage.view) liveUntil = performance.now() + 1200;
+      const changed = host.dataset.view !== stage.view;
       host.dataset.view = stage.view;
+      if (changed) {
+        liveUntil = performance.now() + 1200;
+        // Also while nothing moves, or a scene in the background would keep the other view's place.
+        mounted?.draw(time);
+      }
     }
     host.hidden = stage === null;
     syncComposers();
