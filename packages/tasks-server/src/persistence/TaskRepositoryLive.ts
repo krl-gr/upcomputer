@@ -33,6 +33,7 @@ import {
   taskWorkflowVersionOf,
   type TaskThreadTasksInput,
   TASK_LAST_RUN_NONE,
+  TASK_TAG_NONE,
   TaskListChoice,
   TaskListSettings,
   type TaskStatusCountsInput,
@@ -634,6 +635,17 @@ const makeTaskRepository = Effect.gen(function* () {
     const matching = matches(sql`(SELECT value FROM json_each(${JSON.stringify(choice.values)}))`);
     return choice.mode === "only" ? sql`(${matching})` : sql`NOT (${matching})`;
   };
+  /** The task has a tag that the choice shows, or no tags while it shows those tasks. */
+  const tagChoiceCondition = (choice: TaskListChoice | null) => {
+    if (choice === null) return sql.literal("1 = 1");
+    const { mode, values } = choice;
+    const listed = sql`(SELECT value FROM json_each(${JSON.stringify(values)}))`;
+    const shown = mode === "only" ? sql`tag IN ${listed}` : sql`tag NOT IN ${listed}`;
+    const tagged = sql`id IN (SELECT task_id FROM task_tags WHERE ${shown})`;
+    return values.includes(TASK_TAG_NONE) === (mode === "only")
+      ? sql`(${tagged} OR id NOT IN (SELECT task_id FROM task_tags))`
+      : tagged;
+  };
   const projectChoiceCondition = (choice: TaskListChoice | null) =>
     choiceCondition(choice, (values) => sql`project_id IN ${values}`);
 
@@ -660,10 +672,7 @@ const makeTaskRepository = Effect.gen(function* () {
     )
     AND ${lastRunCondition(filter.lastRun)}
     AND ${projectChoiceCondition(filter.projectChoice)}
-    AND ${choiceCondition(
-      filter.tagChoice,
-      (values) => sql`id IN (SELECT task_id FROM task_tags WHERE tag IN ${values})`,
-    )}
+    AND ${tagChoiceCondition(filter.tagChoice)}
     AND ${choiceCondition(
       filter.lastRunChoice,
       (values) => sql`COALESCE(${latestRunStatus}, ${TASK_LAST_RUN_NONE}) IN ${values}`,

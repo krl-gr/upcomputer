@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon, ListFilterIcon } from "lucide-react";
 import { part, plural, useGT, useMessages } from "gt-react";
+import { TASK_TAG_NONE } from "@t3tools/tasks-contracts/v1";
 
 import { Button, InlineButton } from "../../../../apps/web/src/components/ui/button.tsx";
 import {
@@ -62,6 +63,8 @@ interface TaskFiltersProps {
   readonly projects?: TaskProjectFilter | undefined;
   readonly statusOptions: readonly string[];
   readonly tagOptions: readonly string[];
+  /** A tag as people read it. */
+  readonly tagLabelOf: (tag: string) => string;
   /**
    * Groups the list by status, when the list can be grouped. A view choice,
    * not a filter: Reset and the button's number leave it out.
@@ -132,6 +135,16 @@ function TaskFiltersPanel(props: TaskFiltersProps & { readonly canReset: boolean
     onOpenChange: (open: boolean) =>
       setOpenSections((ids) => [...ids.filter((other) => other !== id), ...(open ? [id] : [])]),
   });
+  // Tasks without tags are an option too, so what is lit says it all.
+  const tagOptions =
+    props.tagOptions.length === 0
+      ? []
+      : [
+          ...props.tagOptions
+            .map((value) => ({ value, label: props.tagLabelOf(value) }))
+            .sort((left, right) => left.label.localeCompare(right.label)),
+          { value: TASK_TAG_NONE, label: gt`No tags` },
+        ];
   const plainOptions = (values: readonly string[]): readonly Option[] =>
     values.map((value) => ({ value, label: value }));
   const lastRunOptions = LAST_RUN_OPTIONS.map(({ value, label }) => ({ value, label: m(label) }));
@@ -195,8 +208,7 @@ function TaskFiltersPanel(props: TaskFiltersProps & { readonly canReset: boolean
         {...section("tags")}
         title={gt`Tags`}
         all={gt`All tags`}
-        options={plainOptions(props.tagOptions)}
-        keepOnly
+        options={tagOptions}
         choice={filters.tags}
         onChange={(tags) => onFiltersChange({ ...filters, tags })}
       />
@@ -302,14 +314,12 @@ function ChoiceSection(
     readonly options: readonly Option[];
     readonly choice: FilterChoice;
     readonly onChange: (choice: FilterChoice) => void;
-    /** As in `toggledChoice`. */
-    readonly keepOnly?: boolean;
     /** Shows the options another way than as pills. */
     readonly children?: ReactNode;
   },
 ) {
   const gt = useGT();
-  const { all, options, choice, onChange, keepOnly, children, ...section } = props;
+  const { all, options, choice, onChange, children, ...section } = props;
   const values = options.map((option) => option.value);
   const isAll = isAllChoice(choice);
   const names = choice.values
@@ -354,7 +364,7 @@ function ChoiceSection(
                 key={option.value}
                 label={option.label}
                 on={choiceShows(choice, option.value)}
-                onPress={() => onChange(toggledChoice(choice, option.value, values, keepOnly))}
+                onPress={() => onChange(toggledChoice(choice, option.value, values))}
               />
             ))}
           </Pills>

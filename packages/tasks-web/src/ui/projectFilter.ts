@@ -1,6 +1,6 @@
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedProjectRef } from "@t3tools/contracts/environment";
-import { TASK_LAST_RUN_NONE, type TaskPageInput } from "@t3tools/tasks-contracts/v1";
+import { TASK_LAST_RUN_NONE, TASK_TAG_NONE, type TaskPageInput } from "@t3tools/tasks-contracts/v1";
 
 import type { TaskQueryLane } from "@t3tools/tasks-client/state/taskLanes";
 import type { TasksStateTarget } from "@t3tools/tasks-client/state/tasksState";
@@ -93,7 +93,7 @@ const MAX_EXCLUDED_STATUSES = 20;
 /** A lone picked value goes as the single-value filter, which older servers know too. */
 function tagSearch(tags: FilterChoice): Pick<TaskPageInput, "tags" | "tagChoice"> {
   if (isAllChoice(tags) || isNoChoice(tags)) return {};
-  return tags.mode === "only" && tags.values.length === 1
+  return tags.mode === "only" && tags.values.length === 1 && tags.values[0] !== TASK_TAG_NONE
     ? { tags: tags.values }
     : { tagChoice: tags };
 }

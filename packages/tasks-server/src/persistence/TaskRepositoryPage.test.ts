@@ -5,6 +5,7 @@ import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import {
   DEFAULT_TASK_LIST_SETTINGS,
   TASK_LAST_RUN_NONE,
+  TASK_TAG_NONE,
   TaskAgentId,
   TaskAgentRunId,
   TaskAutomationId,
@@ -411,9 +412,18 @@ it.layer(TestLayer)("TaskRepository filters of several values", (it) => {
       ]);
       assert.deepStrictEqual(
         yield* ids({ tagChoice: except("ui") }),
-        ["bug-done", "plain"],
-        "a hidden tag hides every task that has it, and untagged tasks stay",
+        ["both", "bug-done", "plain"],
+        "one tag that still shows is enough, and untagged tasks stay",
       );
+      assert.deepStrictEqual(yield* ids({ tagChoice: only("bug", TASK_TAG_NONE) }), [
+        "both",
+        "bug-done",
+        "plain",
+      ]);
+      assert.deepStrictEqual(yield* ids({ tagChoice: except("ui", TASK_TAG_NONE) }), [
+        "both",
+        "bug-done",
+      ]);
       assert.deepStrictEqual(yield* ids({ tagChoice: only() }), []);
       assert.deepStrictEqual(yield* ids({ lastRunChoice: only("failed", TASK_LAST_RUN_NONE) }), [
         "bug-done",

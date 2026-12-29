@@ -46,6 +46,8 @@ export interface ComposerSnow {
   readonly setLook: (look: SnowLook) => void;
   /** Send shakes the snow off; it settles again over the next minute, as brushed snow does. */
   readonly shake: () => void;
+  /** Puts back the last of the snow at once, too little to see after a minute, and stops drawing. */
+  readonly finish: () => void;
   readonly remove: () => void;
 }
 
@@ -330,6 +332,12 @@ export function addComposerSnow(host: HTMLElement, initial: SnowLook): ComposerS
       sentAt = performance.now();
       shaking = true;
       startFall();
+    },
+    finish: () => {
+      if (frame !== 0 || isWhole()) return;
+      clearInterval(timer);
+      depth.fill(1);
+      paint(performance.now());
     },
     remove: () => {
       cancelAnimationFrame(frame);

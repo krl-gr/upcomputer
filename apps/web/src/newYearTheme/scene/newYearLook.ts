@@ -17,6 +17,7 @@ import {
 import { addComposerSnow, type ComposerSnow } from "./composerSnow";
 import { clamp, grainTile, layer, sceneCanvas, stillNoiseTile } from "./draw";
 import { mountDusk } from "./duskScene";
+import { watchIdle } from "./idleWatch";
 import "./newYear.css";
 import { mountNightTrain, newTrainJourney } from "./nightTrainScene";
 import { COMPOSER_SNOW, NEW_YEAR_PALETTES } from "./palettes";
@@ -31,6 +32,11 @@ const BURST_MS = 3200;
 const CROSS_FADE_MS = 700;
 /** A picture that is slow to decode does not hold up the change of light longer than this. */
 const DECODE_WAIT_MS = 1500;
+/** The scene stands still after this long without a touch, and moves again at the next one. */
+const IDLE_MS = 60_000;
+/** It slows down to its stop, and speeds up from there, so nothing jerks. */
+const SLOW_DOWN_SECONDS = 2;
+const SPEED_UP_SECONDS = 0.4;
 const ROOT_VARIABLES = [
   "--new-year-sidebar-image",
   "--new-year-scene-size",
@@ -86,6 +92,8 @@ export function startNewYearLook(initial: NewYearScene): NewYearLook {
   let mounted: MountedScene | null = null;
   let density = 0;
   let time = 6;
+  /** How fast `time` runs: 1 while the scene moves, 0 once it stands still. */
+  let pace = 1;
   let lastFrame = 0;
   let frame = 0;
   let quietTimer = 0;
@@ -106,9 +114,15 @@ export function startNewYearLook(initial: NewYearScene): NewYearLook {
     const left = clamp(box.left + box.width / 2 - FOCUS_X * scale, width - SCENE_WIDTH * scale, 0);
     // The ground stays in view; a wide window crops the sky.
     const top = height - SCENE_HEIGHT * scale;
+    // Windows keeps a few pixels at the window's right edge free for resizing it. The picture has
+    // no controls, so it covers them too.
+    const appBox = document.getElementById("root");
+    const inset = appBox ? Number.parseFloat(getComputedStyle(appBox).paddingRight) || 0 : 0;
+    const beside = width - box.left - box.width;
+    const shownWidth = beside > 0 && beside <= inset ? width - box.left : box.width;
     host.style.left = `${box.left}px`;
     host.style.top = `${box.top}px`;
-    host.style.width = `${box.width}px`;
+    host.style.width = `${shownWidth}px`;
     host.style.height = `${box.height}px`;
     host.style.setProperty(
       "--new-year-space",
@@ -209,7 +223,10 @@ export function startNewYearLook(initial: NewYearScene): NewYearLook {
     frame = requestAnimationFrame(tick);
     // A turn a little early still counts, or jitter on a 60 Hz display would drop it to 20.
     if (now < burstUntil || now - lastFrame >= FRAME_MS - 4) {
-      time += Math.min(0.1, (now - lastFrame) / 1000);
+      const step = Math.min(0.1, (now - lastFrame) / 1000);
+      const rests = idle.isIdle() && now >= liveUntil;
+      pace = clamp(pace + (rests ? -step / SLOW_DOWN_SECONDS : step / SPEED_UP_SECONDS));
+      time += step * pace;
       lastFrame = now;
       mounted?.draw(time);
     }
@@ -223,13 +240,17 @@ export function startNewYearLook(initial: NewYearScene): NewYearLook {
   const shouldMove = (now: number) =>
     isWatched() &&
     // Behind messages the scene is too faint for its motion to show, so it stands still.
-    (currentNewYearStage()?.view === "hero" || now < liveUntil);
+    (now < liveUntil || (currentNewYearStage()?.view === "hero" && !(idle.isIdle() && pace === 0)));
   const drawQuietly = () => {
     for (const each of mounted?.quietFrames ?? []) each(QUIET_FRAME_MS / 1000);
   };
   const updateMotion = () => {
     const moves = shouldMove(performance.now());
-    const quiet = !moves && isWatched() && (mounted?.quietFrames.length ?? 0) > 0;
+    const quiet =
+      !moves &&
+      isWatched() &&
+      currentNewYearStage()?.view === "chat" &&
+      (mounted?.quietFrames.length ?? 0) > 0;
     host.dataset.motion = reducedMotion.matches
       ? "still"
       : moves
@@ -246,6 +267,15 @@ export function startNewYearLook(initial: NewYearScene): NewYearLook {
       cancelAnimationFrame(frame);
       frame = 0;
     }
+  };
+
+  const idle = watchIdle(IDLE_MS, () => {
+    if (idle.isIdle()) for (const each of snow.values()) each.finish();
+    updateMotion();
+  });
+  const onFocus = () => {
+    idle.note();
+    updateMotion();
   };
 
   const syncComposers = () => {
@@ -300,6 +330,7 @@ export function startNewYearLook(initial: NewYearScene): NewYearLook {
   const onSend = () => {
     if (reducedMotion.matches) return;
     const now = performance.now();
+    idle.note();
     burstUntil = liveUntil = now + BURST_MS;
     mounted?.react();
     for (const each of snow.values()) each.shake();
@@ -326,7 +357,7 @@ export function startNewYearLook(initial: NewYearScene): NewYearLook {
     subscribeNewYearSend(onSend),
   ];
   window.addEventListener("resize", onResize);
-  window.addEventListener("focus", updateMotion);
+  window.addEventListener("focus", onFocus);
   window.addEventListener("blur", updateMotion);
   document.addEventListener("visibilitychange", updateMotion);
   reducedMotion.addEventListener("change", onReducedMotion);
@@ -343,10 +374,11 @@ export function startNewYearLook(initial: NewYearScene): NewYearLook {
       stopped = true;
       for (const each of unsubscribe) each();
       window.removeEventListener("resize", onResize);
-      window.removeEventListener("focus", updateMotion);
+      window.removeEventListener("focus", onFocus);
       window.removeEventListener("blur", updateMotion);
       document.removeEventListener("visibilitychange", updateMotion);
       reducedMotion.removeEventListener("change", onReducedMotion);
+      idle.stop();
       stopWatchingArea();
       cancelAnimationFrame(frame);
       clearInterval(quietTimer);

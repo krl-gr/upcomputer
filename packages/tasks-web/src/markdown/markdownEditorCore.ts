@@ -474,6 +474,46 @@ export class MarkdownEditorSession {
     this.#reported = value;
   }
 
+  /**
+   * A press beside the text puts the cursor at the nearest place on that line, one below the text at
+   * its end, and a drag from there selects. False when the text cannot take it.
+   */
+  pressBeside(press: MouseEvent): boolean {
+    if (!this.#ready) return false;
+    const view = this.editor.action((ctx) => ctx.get(editorViewCtx));
+    if (!view.editable) return false;
+    const positionAt = ({ clientX, clientY }: MouseEvent) => {
+      const { left, right, top, bottom } = view.dom.getBoundingClientRect();
+      const end = view.state.doc.content.size;
+      if (clientY >= bottom) return end;
+      const near = (value: number, from: number, to: number) =>
+        Math.min(Math.max(value, from + 1), to - 1);
+      return (
+        view.posAtCoords({ left: near(clientX, left, right), top: near(clientY, top, bottom) })
+          ?.pos ?? end
+      );
+    };
+    const select = (from: number, to: number) => {
+      const { doc, tr } = view.state;
+      const size = doc.content.size;
+      const [anchor, head] = [doc.resolve(Math.min(from, size)), doc.resolve(Math.min(to, size))];
+      view.dispatch(tr.setSelection(TextSelection.between(anchor, head)));
+    };
+    const { anchor } = view.state.selection;
+    const start = press.shiftKey ? anchor : positionAt(press);
+    select(start, positionAt(press));
+    view.focus();
+    const page = view.dom.ownerDocument;
+    const drag = new AbortController();
+    const follow = (move: MouseEvent) => {
+      if (view.isDestroyed || (move.buttons & 1) === 0) drag.abort();
+      else select(start, positionAt(move));
+    };
+    page.addEventListener("mousemove", follow, { signal: drag.signal });
+    page.addEventListener("mouseup", () => drag.abort(), { signal: drag.signal });
+    return true;
+  }
+
   destroy() {
     this.#destroyed = true;
     this.#ready = false;
