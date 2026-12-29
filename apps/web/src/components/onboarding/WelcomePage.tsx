@@ -64,6 +64,7 @@ import { hasCloudPublicConfig } from "../../cloud/publicConfig";
 import { workspaceAreaProps } from "../../lib/workspaceFocus";
 import { retryClerkLoad, useClerkLoadFailed } from "../clerk/clerkLoadFailure";
 import { useT3ConnectAuthPrompt } from "../clerk/useT3ConnectAuthPrompt";
+import { openCommandPalette } from "../../commandPaletteBus";
 import { completeOnboarding } from "../../onboarding/firstRun";
 import {
   groupOnboardingProjects,
@@ -1079,13 +1080,40 @@ function ProjectsSection({
     );
   }
   if (candidates.length === 0) {
-    return scan.data?.truncated ? (
+    return (
       <WelcomeSection title={gt`Projects`}>
-        <p className="text-xs leading-10 text-muted-foreground" role="status">
-          {m(SCAN_LIMIT_MESSAGE)}
-        </p>
+        <div className="flex min-h-10 flex-wrap items-center gap-x-3 gap-y-2 py-1">
+          <RowIcon>
+            <FolderSearchIcon className="size-4" />
+          </RowIcon>
+          <span role="status" className="min-w-0 flex-1">
+            <span className="block text-sm font-medium text-foreground">
+              <T>No projects found</T>
+            </span>
+            <span className="block text-xs text-muted-foreground">
+              {scan.data?.truncated ? (
+                m(SCAN_LIMIT_MESSAGE)
+              ) : (
+                <T>
+                  Your <Var>{importSourcesLabel}</Var> history has no folders to bring in yet. You
+                  can choose one yourself.
+                </T>
+              )}
+            </span>
+          </span>
+          {canWrite ? (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={isImporting}
+              onClick={() => openCommandPalette({ open: "add-project" })}
+            >
+              <T>Choose a folder</T>
+            </Button>
+          ) : null}
+        </div>
       </WelcomeSection>
-    ) : null;
+    );
   }
 
   const allKeys = candidates.map((candidate) => candidate.key);
