@@ -221,12 +221,9 @@ function timelineListStateFor(identity: string): {
   };
 }
 
-// Under a hidden chat header (see chatHeaderLayout.ts) the first row starts below the bar.
-const TIMELINE_LIST_HEADER = (
-  <div className="h-3 group-has-[[data-chat-header-hidden]]/chat-column:h-[calc(var(--workspace-topbar-height)+0.5rem)] sm:h-4" />
-);
+const TIMELINE_LIST_HEADER = <div className="h-3 sm:h-4" />;
 const TIMELINE_LIST_FADE_HEADER = (
-  <div className="h-[var(--workspace-titlebar-scroll-fade-height)] group-has-[[data-chat-header-hidden]]/chat-column:h-[calc(var(--workspace-topbar-height)+0.5rem)]" />
+  <div className="h-[var(--workspace-titlebar-scroll-fade-height)]" />
 );
 function TimelineListFooter({
   composerInset,
