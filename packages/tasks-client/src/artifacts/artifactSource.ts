@@ -46,10 +46,11 @@ export function createArtifactSource(
     const list = store.readList(environmentId);
     const single = store.singles.read({ environmentId, id });
     const artifact = listed(environmentId) ?? single.value?.artifact ?? undefined;
-    const unsupported =
-      list.unsupported || readAccess(environmentId).availability === "unavailable";
+    const { availability } = readAccess(environmentId);
+    const unsupported = list.unsupported || availability === "unavailable";
     const missing = !artifact && (unsupported || single.value?.artifact === null);
-    const failed = single.failed || (environmentId === own && list.failed);
+    const failed =
+      single.failed || availability === "failed" || (environmentId === own && list.failed);
     return { environmentId, artifact, missing, failed: !artifact && !missing && failed };
   };
 

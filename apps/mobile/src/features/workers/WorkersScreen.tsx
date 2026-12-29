@@ -181,6 +181,8 @@ export function WorkersScreen() {
               title={gt`Computer offline`}
               detail={gt`Reconnect to load workers.`}
             />
+          ) : access?.availability === "failed" ? (
+            <EmptyState variant="plain" title={gt`Workers didn't load`} detail="" />
           ) : !readable && access?.availability !== "loading" && access !== null ? (
             <EmptyState
               variant="plain"

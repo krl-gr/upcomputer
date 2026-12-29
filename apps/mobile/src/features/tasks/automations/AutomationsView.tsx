@@ -59,8 +59,8 @@ export function AutomationsView(props: {
               ? "noEnvironment"
               : !connected
                 ? "offline"
-                : access?.availability === "unavailable"
-                  ? "unavailable"
+                : access?.availability === "unavailable" || access?.availability === "failed"
+                  ? access.availability
                   : "loading"
           }
         />
@@ -192,7 +192,7 @@ function AutomationsShell(props: {
 }
 
 function AutomationsGate(props: {
-  readonly state: "noEnvironment" | "offline" | "unavailable" | "loading";
+  readonly state: "noEnvironment" | "offline" | "unavailable" | "failed" | "loading";
 }) {
   const gt = useGT();
   if (props.state === "loading")
@@ -214,6 +214,7 @@ function AutomationsGate(props: {
       title: gt`Tasks unavailable`,
       detail: gt`Update this computer's Up.computer to see its tasks here.`,
     },
+    failed: { title: gt`Automations didn't load`, detail: "" },
   }[props.state];
   return (
     <View className="px-8 py-12">

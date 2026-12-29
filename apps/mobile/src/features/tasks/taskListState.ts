@@ -1,6 +1,7 @@
 import type { EnvironmentConnectionSummary } from "@t3tools/client-runtime/state/presentation";
 import { ProjectId, type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { TaskListQuery } from "@t3tools/tasks-client/state/taskListStore";
+import type { TasksWebAvailability } from "@t3tools/tasks-client/rpc";
 import type { ScopedTaskListItem } from "@t3tools/tasks-client/state/taskPages";
 import {
   defaultStatusGroupOrder,
@@ -262,7 +263,7 @@ export type TaskListEmptyState =
 
 export function taskListEmptyState(input: {
   readonly environment: TasksEnvironment | null;
-  readonly availability: "loading" | "unavailable" | "enabled" | null;
+  readonly availability: TasksWebAvailability | null;
   readonly initialLoading: boolean;
   readonly error: string | undefined;
   /** Filters differ from their defaults. */
@@ -271,6 +272,7 @@ export function taskListEmptyState(input: {
   if (input.environment === null) return "noEnvironment";
   if (input.environment.connectionState !== "connected") return "offline";
   if (input.availability === "unavailable") return "unavailable";
+  if (input.availability === "failed") return "error";
   if (input.availability !== "enabled") return "checking";
   if (input.error !== undefined) return "error";
   if (input.initialLoading) return "loading";

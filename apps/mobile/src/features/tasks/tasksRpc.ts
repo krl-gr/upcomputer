@@ -100,6 +100,7 @@ export const subscribeTasksAccess = tasksAccess.subscribe;
 const ACCESS_BY_AVAILABILITY: Readonly<Record<TasksWebAvailability, TasksWebAccess>> = {
   loading: resolveTasksWebAccess({ availability: "loading" }),
   unavailable: resolveTasksWebAccess({ availability: "unavailable" }),
+  failed: resolveTasksWebAccess({ availability: "failed" }),
   enabled: resolveTasksWebAccess({ availability: "enabled" }),
 };
 

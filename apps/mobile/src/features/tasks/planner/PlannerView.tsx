@@ -1542,6 +1542,7 @@ function GateNotice(props: {
       title: gt`Planner unavailable`,
       detail: gt`This computer runs an older Up.computer without the planner. Update it to plan your week here.`,
     },
+    failed: { title: gt`Couldn't load tasks`, detail: "" },
   }[props.gate];
   return (
     <View className="px-8 py-12">

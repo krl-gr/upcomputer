@@ -5,7 +5,13 @@ import * as Schema from "effect/Schema";
  * product manifest; on v2 the client asks the server once (see
  * `environmentApi.ts`), and the server's scopes still decide every call.
  */
-export type TasksWebAvailability = "loading" | "unavailable" | "enabled";
+export type TasksWebAvailability =
+  | "loading"
+  /** The server predates Tasks: only an update helps. */
+  | "unavailable"
+  /** The server keeps failing the check, or this device may not use Tasks there. */
+  | "failed"
+  | "enabled";
 
 export interface TasksWebAccess {
   readonly availability: TasksWebAvailability;
@@ -26,6 +32,7 @@ export interface ResolveTasksWebAccessInput {
 const DEFAULT_REASONS: Record<TasksWebAvailability, string> = {
   loading: "Checking whether the server has Tasks.",
   unavailable: "The connected server does not serve Tasks.",
+  failed: "The server failed the check for Tasks.",
   enabled: "Tasks are available.",
 };
 

@@ -22,6 +22,7 @@ const UNSUPPORTED: ArtifactList = {
   failed: false,
   unsupported: true,
 };
+const FAILED: ArtifactList = { ...UNSUPPORTED, loaded: false, failed: true, unsupported: false };
 
 /** The environments' lists as one store: each starts once its server is known to have Tasks. */
 export function createArtifactListsSource(
@@ -52,11 +53,11 @@ export function createArtifactListsSource(
       };
     },
     read: (): ScopedArtifactList => {
-      const next = environmentIds.map((environmentId) =>
-        readAccess(environmentId).availability === "unavailable"
-          ? UNSUPPORTED
-          : store.readList(environmentId),
-      );
+      const next = environmentIds.map((environmentId) => {
+        const { availability } = readAccess(environmentId);
+        if (availability === "unavailable") return UNSUPPORTED;
+        return availability === "failed" ? FAILED : store.readList(environmentId);
+      });
       if (merged && next.every((list, index) => list === sources[index])) return merged;
       sources = next;
       merged = {

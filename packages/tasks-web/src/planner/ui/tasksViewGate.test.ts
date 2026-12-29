@@ -46,6 +46,7 @@ test("a disconnected Tasks environment stops loading after the initial wait", ()
       environmentId,
       availability,
       accessPending: tasksAccessPending([target("loading", false)]),
+      accessFailed: false,
       initialWaitOver,
     });
   for (let retry = 0; retry < 4; retry += 1) {
@@ -65,6 +66,7 @@ test("no environment serving Tasks is said at once", () => {
       environmentId: null,
       availability: null,
       accessPending: false,
+      accessFailed: false,
       initialWaitOver: false,
     }),
     "none",

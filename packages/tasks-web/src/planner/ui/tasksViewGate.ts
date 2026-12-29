@@ -16,9 +16,15 @@ export function tasksAccessPending(targets: readonly TasksStateTarget[]): boolea
   return targets.some((target) => target.access.availability === "loading");
 }
 
+/** Whether the check for Tasks access failed on an environment. */
+export function tasksAccessFailed(targets: readonly TasksStateTarget[]): boolean {
+  return targets.some((target) => target.access.availability === "failed");
+}
+
 /**
  * UpComputer: what a Tasks view shows before its environment's answer.
  * - `none`: no environment serves Tasks;
+ * - `failed`: the environment, or with none to choose one of them, failed the check;
  * - `loading`: a probe is running and the initial wait has not passed;
  * - `offline`: a probe is still retrying after the initial wait;
  * - `answered`: the chosen environment answered, enabled or unavailable.
@@ -27,9 +33,12 @@ export function resolveTasksViewGate(input: {
   readonly environmentId: EnvironmentId | null;
   readonly availability: TasksWebAvailability | null;
   readonly accessPending: boolean;
+  readonly accessFailed: boolean;
   readonly initialWaitOver: boolean;
-}): "none" | "loading" | "offline" | "answered" {
-  if (input.environmentId === null && !input.accessPending) return "none";
+}): "none" | "failed" | "loading" | "offline" | "answered" {
+  if (input.environmentId === null && !input.accessPending)
+    return input.accessFailed ? "failed" : "none";
+  if (input.environmentId !== null && input.availability === "failed") return "failed";
   if (input.environmentId !== null && input.availability !== null) {
     if (input.availability !== "loading") return "answered";
   }

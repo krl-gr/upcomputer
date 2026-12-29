@@ -1,3 +1,4 @@
+import { EnvironmentAuthorizationError } from "@t3tools/contracts/auth";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { EnvironmentRpcUnavailableError } from "@t3tools/client-runtime/rpc";
 import { createElement } from "react";
@@ -13,6 +14,7 @@ vi.mock("../../../apps/web/src/extensionApi.ts", () => ({
 import {
   readPlannerAvailability,
   readTasksWebAccess,
+  subscribeTasksWebAccess,
   usePlannerAvailability,
   useTasksWebAccess,
 } from "./environmentApi.ts";
@@ -83,6 +85,45 @@ describe("Tasks access", () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(readTasksWebAccess(environmentId).availability).toBe("enabled");
   });
+
+  it.each([
+    {
+      name: "a server that keeps failing",
+      error: () => new Error("database is locked"),
+      settled: { checks: 4, afterMs: 1_750 },
+      checksInTenMinutes: 26,
+    },
+    {
+      name: "a server that denies access",
+      error: () =>
+        new EnvironmentAuthorizationError({
+          message: "The authenticated token is missing required scope: orchestration:read.",
+          requiredScope: "orchestration:read",
+        }),
+      settled: { checks: 1, afterMs: 0 },
+      checksInTenMinutes: 21,
+    },
+  ])(
+    "stops loading on $name, asks it less often, and recovers",
+    async ({ name, error, settled, checksInTenMinutes }) => {
+      vi.useFakeTimers();
+      rpc.request.mockImplementation(() => Promise.reject(error()));
+      const environmentId = EnvironmentId.make(name);
+      // As a mounted view does: every change reads again.
+      const stop = subscribeTasksWebAccess(() => readTasksWebAccess(environmentId));
+      readTasksWebAccess(environmentId);
+      await vi.advanceTimersByTimeAsync(settled.afterMs);
+      expect(rpc.request).toHaveBeenCalledTimes(settled.checks);
+      expect(readTasksWebAccess(environmentId).availability).toBe("failed");
+      await vi.advanceTimersByTimeAsync(600_000 - settled.afterMs);
+      expect(readTasksWebAccess(environmentId).availability).toBe("failed");
+      expect(rpc.request).toHaveBeenCalledTimes(checksInTenMinutes);
+      rpc.request.mockImplementation(() => Promise.resolve({ runCounts: [] }));
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(readTasksWebAccess(environmentId).availability).toBe("enabled");
+      stop();
+    },
+  );
 
   it("asks again soon after a disconnected environment comes back, then less often", async () => {
     vi.useFakeTimers();
