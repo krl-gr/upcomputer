@@ -104,14 +104,22 @@ html[data-theme-id^="new-year-"] [data-new-year-stage] {
   }
 }
 
-/* The chat's own fade under the composer is a block with straight sides, which would show on the
- * scene. Here it is ground mist from edge to edge. */
-html[data-theme-id^="new-year-"] [data-new-year-stage] [data-composer-backdrop-fade] {
-  padding-inline: 0;
-
-  & > * {
-    max-width: none;
-    background-image: linear-gradient(transparent, var(--background) 62%);
+/* The chat's own fade under the composer is a block of one color, which no part of the scene has.
+ * Here the messages themselves fade out, so the ground shows there as it does beside them. They are
+ * gone from the top of the row under the composer (2.75rem from the bottom) and whole again below
+ * the top of the lowest card, so the change is always behind the card. */
+html[data-theme-id^="new-year-"] [data-new-year-stage] {
+  & [data-composer-backdrop-fade] {
+    display: none;
+  }
+  &
+    div:has(+ [data-chat-composer-overlay] > [data-composer-backdrop-fade])
+    [data-assistant-citation-viewport] {
+    mask-image: linear-gradient(
+      to top,
+      transparent calc(env(safe-area-inset-bottom) + 2.75rem),
+      #000 calc(env(safe-area-inset-bottom) + 3.75rem)
+    );
   }
 }
 
