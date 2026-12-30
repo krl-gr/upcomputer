@@ -82,6 +82,7 @@ import {
   TooltipPopup,
   TooltipTrigger,
 } from "../../../../apps/web/src/components/ui/tooltip.tsx";
+import { Switch } from "../../../../apps/web/src/components/ui/switch.tsx";
 import { toastManager } from "../../../../apps/web/src/components/ui/toast.tsx";
 import { useExperimentalFeatureRpcPermission } from "../../../../apps/web/src/extensionApi.ts";
 import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
@@ -231,6 +232,12 @@ function BotForm({
   const [instructions, setInstructions] = useState(
     bot?.agent.config.instructions ?? DEFAULT_BOT_INSTRUCTIONS,
   );
+  // Changed on another computer, by an agent or in another window; the field's own typing stays.
+  const [savedInstructions, setSavedInstructions] = useState(bot?.agent.config.instructions);
+  if (bot && bot.agent.config.instructions !== savedInstructions) {
+    setSavedInstructions(bot.agent.config.instructions);
+    if (instructions === savedInstructions) setInstructions(bot.agent.config.instructions);
+  }
   const initialProject = bot?.projectId ?? source?.projectId ?? projectOptions[0]?.id ?? null;
   const [projectId, setProjectId] = useState<ProjectId | null>(initialProject);
   // The chat's workspace actions move the bot too; left stale, the next save moves the chat back.
@@ -666,6 +673,15 @@ function BotForm({
               editable={editable}
               onMemoryModeChange={setMemoryMode}
             />
+            {bot.shared === undefined ? null : (
+              <SharingSection
+                bot={bot}
+                disabled={!editable || draft === null}
+                onChange={(shared) => {
+                  if (draft) void act(() => client.save({ ...draft, shared }));
+                }}
+              />
+            )}
             <SettingsSection
               title={gt({
                 context: "settings section that archives or removes a bot",
@@ -749,7 +765,7 @@ function BotForm({
                 remove();
               }}
             >
-              {gt`Delete`}
+              {bot?.shared ? gt`Delete on all computers` : gt`Delete`}
             </Button>
           </AlertDialogFooter>
         </AlertDialogPopup>
@@ -810,6 +826,75 @@ function ProjectLabel({ project }: { readonly project: TasksWebProject }) {
       <ProjectFavicon project={project.favicon} className="size-4 shrink-0" />
       <span className="truncate">{project.name}</span>
     </span>
+  );
+}
+
+/** Whether linked computers keep a copy of the bot, and how each one stands. */
+function SharingSection({
+  bot,
+  disabled,
+  onChange,
+}: {
+  readonly bot: Bot;
+  readonly disabled: boolean;
+  readonly onChange: (shared: boolean) => void;
+}) {
+  const gt = useGT();
+  const navigate = useNavigate();
+  const connected = useConnectedEnvironmentIds();
+  const problems = {
+    unreachable: gt`Can't be reached. It catches up when it is back.`,
+    expired: gt`The link expired. Link it again to update the bot there.`,
+    access: gt`Its link needs full access to share bots.`,
+    outdated: gt`Needs a newer Up.computer there.`,
+  };
+  const computers = bot.sharedWith ?? [];
+  return (
+    <SettingsSection title={gt`Other computers`} data-bot-sharing-section="">
+      <SettingsRow
+        title={gt`Share with linked computers`}
+        description={gt`Keeps this bot, its memory and latest messages on every computer linked with full access. Anyone who controls one of them can change the bot.`}
+        control={
+          <Switch
+            checked={bot.shared === true}
+            disabled={disabled}
+            onCheckedChange={onChange}
+            aria-label={gt`Share with linked computers`}
+          />
+        }
+      />
+      {bot.shared && computers.length === 0 ? (
+        <SettingsRow
+          title={gt`No linked computers yet`}
+          description={gt`Link one in Settings, Environments.`}
+        />
+      ) : null}
+      {computers.map(({ environmentId, label, threadId, problem }) => (
+        <SettingsRow
+          key={environmentId}
+          title={label}
+          description={
+            problem ? problems[problem] : threadId ? gt`Up to date` : gt`Waiting for the first copy`
+          }
+          control={
+            threadId && connected.includes(environmentId) ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  void navigate({
+                    to: "/$environmentId/$threadId",
+                    params: { environmentId, threadId },
+                  })
+                }
+              >
+                {gt`Open chat`}
+              </Button>
+            ) : undefined
+          }
+        />
+      ))}
+    </SettingsSection>
   );
 }
 

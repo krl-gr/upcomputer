@@ -1621,6 +1621,7 @@ const make = Effect.gen(function* () {
             }),
             ...(input.appearance !== undefined ? { appearance: savedLook(input.appearance) } : {}),
             ...(input.memoryMode !== undefined ? { memoryMode: input.memoryMode } : {}),
+            ...(input.shared !== undefined ? { shared: input.shared } : {}),
           };
           if (isDryRun) return { isError: false, text: json({ dryRun: true, bot: toolBot(bot) }) };
           // The bot's own tag starts it on tasks right away, as an enabled agent's would.
@@ -1689,6 +1690,7 @@ const make = Effect.gen(function* () {
               : existing.agent.config,
             ...(input.appearance !== undefined ? { appearance: savedLook(input.appearance) } : {}),
             ...(input.memoryMode !== undefined ? { memoryMode: input.memoryMode } : {}),
+            ...(input.shared !== undefined ? { shared: input.shared } : {}),
           };
           if (isDryRun)
             return {

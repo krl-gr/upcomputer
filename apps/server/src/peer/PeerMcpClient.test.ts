@@ -60,6 +60,7 @@ const layerFixedPeerLink = (
       linkUnlessLinked: () => Effect.die("unused"),
       list: Effect.succeed([]),
       names: Effect.succeed([]),
+      stored: Effect.succeed([]),
       get: () => Effect.succeedNone,
       unlink: () => Effect.die("unused"),
       resolve: () =>

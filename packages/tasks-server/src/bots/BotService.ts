@@ -49,6 +49,7 @@ import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as Stream from "effect/Stream";
+import * as Struct from "effect/Struct";
 import {
   BackgroundNotices,
   ManagedProjectFolders,
@@ -92,6 +93,23 @@ const changesLastMessage = (event: OrchestrationV2DomainEvent) =>
       (event.payload.status === "rolled_back" || event.payload.status === "cancelled");
 const decodeProjects = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Array(ProjectId)));
 const decodeMemories = Schema.decodeUnknownEffect(Schema.Array(BotMemory));
+/** A time another computer sent. Times are compared as text, so only this one form is taken. */
+export const SharedTime = Schema.String.check(
+  Schema.isPattern(/^\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d:[0-5]\d\.\d{3}Z$/),
+);
+
+/** A memory as computers that share the bot exchange it; a deleted one carries no text. */
+export const SharedMemory = Schema.Struct({
+  ...Struct.pick(BotMemory.fields, ["id", "source"]),
+  text: Schema.String.check(Schema.isMaxLength(2000)),
+  owner: Schema.Literals(["user", "bot"]),
+  createdAt: SharedTime,
+  updatedAt: SharedTime,
+  deletedAt: Schema.NullOr(SharedTime),
+});
+export type SharedMemory = typeof SharedMemory.Type;
+
+const decodeSharedMemories = Schema.decodeUnknownEffect(Schema.Array(SharedMemory));
 const decodeProposals = Schema.decodeUnknownEffect(Schema.Array(BotMemoryProposal));
 // A saved accessory, portrait or style may since have been retired; such bots draw without one.
 const decodeAppearance = Schema.decodeUnknownEffect(
@@ -170,6 +188,7 @@ const cannotAdopt = (reason: string, fix: string) =>
 // bot too, so the text names it and keeps "another task agent" apart from its own work.
 const delegation = (bot: Bot) =>
   `You are the bot ${bot.agent.name}, agent id ${bot.agent.id}. agent_search and task_context list you as an agent too, but you are not "another agent". Work that needs more than a quick answer goes one of two ways:\n- Another task agent: when the user asks for another agent, or another agent suits the work, call task_context first and follow the user's task guidance it returns. Pick a suitable enabled agent other than you and task_create a task with its trigger status and tags. If none fits, create one with agent_create and leave runtimeMode out so it runs with full access, unless the user asked for another mode; then create the task.\n- Your own background work: bot_assign, or a To Do task with your own tag bot:${bot.agent.id}. You do that work yourself in a separate background run. Tell the user plainly that you are doing it yourself, never that another agent does it.\nWhen the user asks for a new bot, create it with bot_create, not agent_create: a bot has its own permanent chat and memory and is listed under Bots; a worker from agent_create has no chat and only picks up tasks by tag and status.\nTasks created from this chat report back here; follow each one and tell the user its result when it finishes.\n`;
+/** New facts stop here. Copies of a shared bot that each saved some can hold more together. */
 const MEMORY_LIMIT = 200;
 /** A bot's status reads this many of the active runs its chat's tasks have. */
 const ACTIVE_RUNS_SHOWN = 20;
@@ -201,7 +220,12 @@ interface BotRow {
   readonly order: number | null;
   /** `modelKey`s the chat had or had queued when the unapplied model was saved, as JSON. */
   readonly modelPending: string | null;
+  readonly shared: number;
 }
+
+/** `at`, or just after `previous` when another computer's clock ran ahead, so the edit wins. */
+export const after = (at: string, previous: string | undefined) =>
+  previous === undefined || previous < at ? at : new Date(Date.parse(previous) + 1).toISOString();
 
 const modelKey = (selection: { readonly instanceId: string; readonly model: string }) =>
   `${selection.instanceId}/${selection.model}`;
@@ -225,6 +249,36 @@ export class BotService extends Context.Service<
     readonly list: Effect.Effect<ReadonlyArray<Bot>, TaskError>;
     /** Emits when a bot's memory mode changes, so clients can list its memory tools again. */
     readonly memoryModeChanges: Stream.Stream<void>;
+    /** Emits after a save here or a memory change, which may announce nothing else. */
+    readonly edits: Stream.Stream<void>;
+    /** Every memory of the bot, deleted ones too, for the computers that share it. */
+    readonly sharedMemories: (
+      agentId: TaskAgentId,
+    ) => Effect.Effect<ReadonlyArray<SharedMemory>, TaskError>;
+    /** Takes in another computer's memories: for each, the latest write wins. */
+    readonly mergeMemories: (
+      agentId: TaskAgentId,
+      entries: ReadonlyArray<SharedMemory>,
+    ) => Effect.Effect<void, TaskError>;
+    /** The latest things the person and the bot said in its chat, newest first. */
+    readonly recentMessages: (
+      threadId: ThreadId,
+      limit: number,
+    ) => Effect.Effect<ReadonlyArray<BotLastMessage>, TaskError>;
+    /**
+     * Saves what `change` makes of the bot as it is then, or nothing for null; no other save comes
+     * between. `settle` runs before one can, also when the save failed partway.
+     */
+    readonly merge: (
+      agentId: TaskAgentId,
+      change: (
+        current: Bot | null,
+      ) => Effect.Effect<
+        { readonly input: BotWriteInput; readonly archived: boolean } | null,
+        TaskError
+      >,
+      settle: (saved: Bot, complete: boolean) => Effect.Effect<void, TaskError>,
+    ) => Effect.Effect<void, TaskError>;
     readonly recover: Effect.Effect<void, TaskError>;
     readonly save: (input: BotWriteInput) => Effect.Effect<Bot, TaskError>;
     /**
@@ -361,9 +415,10 @@ const make = Effect.gen(function* () {
   const lock = yield* Semaphore.make(1);
   const memoryLock = yield* Semaphore.make(1);
   const memoryModeChanges = yield* PubSub.unbounded<void>();
+  const edits = yield* PubSub.unbounded<void>();
   const rows = sql<BotRow>`SELECT agent_id AS "agentId", thread_id AS "threadId",
     project_id AS "projectId", allowed_projects_json AS allowed, adopted, appearance_json AS appearance,
-    memory_mode AS "memoryMode", sort_order AS "order", model_pending AS "modelPending" FROM bots
+    memory_mode AS "memoryMode", sort_order AS "order", model_pending AS "modelPending", shared FROM bots
     ORDER BY sort_order IS NULL, sort_order, rowid`;
   const memoryModeOf = (row: BotRow): BotMemoryMode =>
     row.memoryMode === "agent" ? "agent" : "upcomputer";
@@ -392,6 +447,7 @@ const make = Effect.gen(function* () {
       },
       memoryMode: memoryModeOf(row),
       order: row.order,
+      shared: row.shared === 1,
       threadId: ThreadId.make(row.threadId),
       modelPending: row.modelPending !== null,
       projectId: ProjectId.make(row.projectId),
@@ -434,7 +490,7 @@ const make = Effect.gen(function* () {
     return yield* sql`SELECT id, agent_id AS "agentId", project_id AS "projectId", text, source,
       created_at AS "createdAt", updated_at AS "updatedAt", owner FROM bot_memories
       WHERE agent_id = ${agentId} AND status = 'active' AND deleted_at IS NULL
-      ORDER BY updated_at DESC, id ASC LIMIT ${MEMORY_LIMIT}`.pipe(Effect.flatMap(decodeMemories));
+      ORDER BY updated_at DESC, id ASC`.pipe(Effect.flatMap(decodeMemories));
   });
   const proposals = Effect.fn("BotService.proposals")(function* (agentId: TaskAgentId) {
     yield* get(agentId);
@@ -513,7 +569,7 @@ const make = Effect.gen(function* () {
     if (author === "bot" && previous?.owner === "user") return yield* fail(LOCKED);
     if (existing.length === 0 && before.length >= MEMORY_LIMIT)
       return yield* fail("Memory is full (200 entries). Remove an entry first.");
-    const at = yield* now;
+    const at = after(yield* now, previous?.updatedAt);
     yield* sql`INSERT INTO bot_memories (agent_id, id, project_id, text, source, created_at, updated_at, owner)
       VALUES (${input.agentId}, ${input.id}, ${input.projectId}, ${input.text}, ${input.source}, ${at}, ${at}, ${author})
       ON CONFLICT(agent_id, id) DO UPDATE SET project_id = excluded.project_id, text = excluded.text,
@@ -538,7 +594,7 @@ const make = Effect.gen(function* () {
     const bot = yield* get(agentId);
     const entry = (yield* memory(agentId)).find((item) => item.id === id);
     if (author === "bot" && entry?.owner === "user") return yield* fail(LOCKED);
-    const at = yield* now;
+    const at = after(yield* now, entry?.updatedAt);
     yield* sql`UPDATE bot_memories SET deleted_at = ${at}
       WHERE agent_id = ${agentId} AND id = ${id} AND status = 'active' AND deleted_at IS NULL`;
     if (author === "bot" && entry)
@@ -548,6 +604,43 @@ const make = Effect.gen(function* () {
         `Forgotten: ${clip(entry.text)}`,
         entry.text.length > 120 ? `Forgotten: ${entry.text}` : undefined,
       );
+  });
+  const sharedMemories = Effect.fn("BotService.sharedMemories")(function* (agentId: TaskAgentId) {
+    return yield* sql`SELECT id, CASE WHEN deleted_at IS NULL THEN text ELSE '' END AS text, source,
+      owner, created_at AS "createdAt", updated_at AS "updatedAt", deleted_at AS "deletedAt"
+      FROM bot_memories WHERE agent_id = ${agentId} AND status = 'active' ORDER BY id`.pipe(
+      Effect.flatMap(decodeSharedMemories),
+    );
+  });
+  const mergeMemories = Effect.fn("BotService.mergeMemories")(function* (
+    agentId: TaskAgentId,
+    entries: ReadonlyArray<SharedMemory>,
+  ) {
+    const written = (entry: SharedMemory) =>
+      entry.deletedAt !== null && entry.deletedAt > entry.updatedAt
+        ? entry.deletedAt
+        : entry.updatedAt;
+    const held = new Map(
+      (yield* sharedMemories(agentId)).map((entry) => [entry.id, written(entry)] as const),
+    );
+    const newer = entries.filter((entry) => written(entry) > (held.get(entry.id) ?? ""));
+    if (newer.length === 0) return;
+    // The bot's open conversation learns of these by when they arrived, not when they were written.
+    const receivedAt = yield* now;
+    yield* sql.withTransaction(
+      Effect.forEach(
+        newer,
+        (entry) =>
+          sql`INSERT INTO bot_memories (agent_id, id, project_id, text, source, owner, created_at, updated_at, deleted_at, received_at)
+          VALUES (${agentId}, ${entry.id}, NULL, ${entry.text}, ${entry.source}, ${entry.owner}, ${entry.createdAt}, ${entry.updatedAt}, ${entry.deletedAt}, ${receivedAt})
+          ON CONFLICT(agent_id, id) DO UPDATE SET text = excluded.text, source = excluded.source, owner = excluded.owner,
+          updated_at = excluded.updated_at, deleted_at = excluded.deleted_at, received_at = excluded.received_at
+          WHERE bot_memories.status = 'active'`,
+        { discard: true },
+      ),
+    );
+    // On to the computers linked from here.
+    yield* PubSub.publish(edits, undefined);
   });
   const memoryPage = Effect.fn("BotService.memoryPage")(function* (
     agentId: TaskAgentId,
@@ -606,7 +699,10 @@ const make = Effect.gen(function* () {
     const previous = current.find((entry) => entry.id === proposal.targetId);
     if (!previous && current.length >= MEMORY_LIMIT)
       return yield* fail("Memory is full (200 entries). Remove an entry first.");
-    const at = yield* now;
+    const [written] = yield* sql<{ readonly at: string }>`
+      SELECT max(updated_at, coalesce(deleted_at, '')) AS at FROM bot_memories
+      WHERE agent_id = ${agentId} AND id = ${proposal.targetId}`;
+    const at = after(yield* now, written?.at);
     // Accepting is the user's decision, so it may restore an id that was deleted earlier.
     yield* sql.withTransaction(
       Effect.gen(function* () {
@@ -851,12 +947,11 @@ const make = Effect.gen(function* () {
     }),
   );
   /**
-   * The last thing the person or the bot said, by the chat's own order. Left out: messages of
+   * The last things the person or the bot said, by the chat's own order, newest first. Left out: messages of
    * agents, schedules and guests, idle compactions, unfinished text, and what the chat hides
    * (rewound turns, and queued ones cancelled before they started).
    */
-  const lastMessageOf = Effect.fn("BotService.lastMessageOf")(function* (threadId: ThreadId) {
-    const [message] = yield* sql<BotLastMessage>`
+  const recentMessages = (threadId: ThreadId, limit: number) => sql<BotLastMessage>`
       SELECT m.role, m.created_at AS "at", json_extract(m.payload_json, '$.text') AS "text"
       FROM orchestration_v2_projection_messages m
       LEFT JOIN orchestration_v2_projection_runs r ON r.run_id = m.run_id
@@ -876,7 +971,9 @@ const make = Effect.gen(function* () {
           r.status = 'rolled_back'
           OR (r.status = 'cancelled' AND json_extract(r.payload_json, '$.startedAt') IS NULL)
         ))
-      ORDER BY m.created_at DESC, m.message_id DESC LIMIT 1`;
+      ORDER BY m.created_at DESC, m.message_id DESC LIMIT ${limit}`;
+  const lastMessageOf = Effect.fn("BotService.lastMessageOf")(function* (threadId: ThreadId) {
+    const [message] = yield* recentMessages(threadId, 1);
     if (message === undefined) return null;
     const attachmentsOnly = isAttachmentOnlyBootstrapPrompt(message.text);
     return { ...message, text: attachmentsOnly ? "" : lastMessageText(message.text) };
@@ -1000,6 +1097,7 @@ const make = Effect.gen(function* () {
             : [chat.thread, ...chat.runs].map((item) => modelKey(item.modelSelection)),
         )
       : (existing?.modelPending ?? null);
+    const shared = (input.shared ?? existing?.shared === 1) ? 1 : 0;
     const memoryModeChanged = (existing ? memoryModeOf(existing) : "upcomputer") !== memoryMode;
     const at = yield* now;
     yield* sql.withTransaction(
@@ -1034,13 +1132,14 @@ const make = Effect.gen(function* () {
           existing.projectId !== input.projectId ||
           existing.allowed !== allowed ||
           memoryModeChanged ||
+          existing.shared !== shared ||
           existing.modelPending !== modelPending ||
           (appearance !== undefined && existing.appearance !== appearanceJson)
         )
-          yield* sql`INSERT INTO bots (agent_id, thread_id, project_id, allowed_projects_json, adopted, appearance_json, memory_mode, model_pending)
-        VALUES (${input.id}, ${threadId}, ${input.projectId}, ${allowed}, ${input.threadId === undefined ? 0 : 1}, ${appearanceJson}, ${memoryMode}, ${modelPending})
+          yield* sql`INSERT INTO bots (agent_id, thread_id, project_id, allowed_projects_json, adopted, appearance_json, memory_mode, model_pending, shared)
+        VALUES (${input.id}, ${threadId}, ${input.projectId}, ${allowed}, ${input.threadId === undefined ? 0 : 1}, ${appearanceJson}, ${memoryMode}, ${modelPending}, ${shared})
         ON CONFLICT(agent_id) DO UPDATE SET project_id = excluded.project_id, allowed_projects_json = excluded.allowed_projects_json,
-        memory_mode = excluded.memory_mode, model_pending = excluded.model_pending,
+        memory_mode = excluded.memory_mode, shared = excluded.shared, model_pending = excluded.model_pending,
         appearance_json = CASE WHEN ${appearance === undefined ? 0 : 1} = 1 THEN excluded.appearance_json ELSE bots.appearance_json END`;
       }),
     );
@@ -1110,6 +1209,18 @@ const make = Effect.gen(function* () {
     if (!existing) yield* recordFirstUse("app.first_bot_created");
     return modelApplied ? { ...bot, modelPending: false } : bot;
   });
+  const setArchived = Effect.fn("BotService.setArchived")(function* (
+    agentId: TaskAgentId,
+    archived: boolean,
+  ) {
+    const bot = yield* get(agentId);
+    const at = yield* now;
+    const archivedAt = nextAgentArchivedAt(bot.agent.archivedAt, archived, at);
+    if (archivedAt === bot.agent.archivedAt) return bot;
+    const agent = yield* repository.upsertAgent({ ...bot.agent, archivedAt, updatedAt: at });
+    yield* taskAgents.scheduleAgentChanged({ agent, reason: "upserted" });
+    return { ...bot, agent };
+  });
   // Only the bot's own chat can open its settings from the thread; a task run's thread is
   // not the bot's, so its code offers no button.
   const projectChanged = (bot: Bot, detail: string, canonical = true) =>
@@ -1167,8 +1278,10 @@ const make = Effect.gen(function* () {
         true,
       );
       // Recorded off the turn start, which must not wait for another thread command.
-      if (saved.written && saved.entry)
+      if (saved.written && saved.entry) {
+        yield* PubSub.publish(edits, undefined);
         yield* Effect.forkDetach(notifyWrite(bot, saved.previous, saved.entry));
+      }
       if (saved.entry)
         savedNote = `\nThe user's "remember:" message in this turn is already saved as memory "${saved.entry.id}". Do not save it again; confirm it to the user.`;
     }
@@ -1197,7 +1310,8 @@ const make = Effect.gen(function* () {
         readonly deletedAt: string | null;
       }>`SELECT id, updated_at AS "updatedAt", deleted_at AS "deletedAt" FROM bot_memories
         WHERE agent_id = ${bot.agent.id} AND status = 'active'
-        AND (updated_at >= ${delivered.at} OR deleted_at >= ${delivered.at})`)
+        AND (updated_at >= ${delivered.at} OR deleted_at >= ${delivered.at}
+          OR received_at >= ${delivered.at})`)
         .filter(
           (row) =>
             !(
@@ -1268,6 +1382,20 @@ const make = Effect.gen(function* () {
   );
   return BotService.of({
     memoryModeChanges: Stream.fromPubSub(memoryModeChanges),
+    edits: Stream.fromPubSub(edits),
+    sharedMemories: Effect.fn("BotService.sharedMemories")(function* (agentId) {
+      return yield* sharedMemories(agentId);
+    }, Effect.mapError(asError)),
+    mergeMemories: Effect.fn("BotService.mergeMemories")(
+      function* (agentId, entries) {
+        yield* mergeMemories(agentId, entries);
+      },
+      memoryLock.withPermits(1),
+      Effect.mapError(asError),
+    ),
+    recentMessages: Effect.fn("BotService.recentMessages")(function* (threadId, limit) {
+      return yield* recentMessages(threadId, limit);
+    }, Effect.mapError(asError)),
     list: rows.pipe(
       Effect.flatMap((items) =>
         Effect.forEach(items, (row) =>
@@ -1365,17 +1493,28 @@ const make = Effect.gen(function* () {
         return yield* save(input);
       },
       lock.withPermits(1),
+      Effect.tap(() => PubSub.publish(edits, undefined)),
+      Effect.mapError(asError),
+    ),
+    merge: Effect.fn("BotService.merge")(
+      function* (agentId, change, settle) {
+        const held = (yield* rows).find((row) => row.agentId === agentId);
+        const next = yield* change(held ? yield* decode(held, true) : null);
+        if (next === null) return;
+        const saved = yield* save(next.input).pipe(
+          Effect.andThen(setArchived(agentId, next.archived)),
+          Effect.exit,
+        );
+        const row = (yield* rows).find((item) => item.agentId === agentId);
+        if (row) yield* settle(yield* decode(row, true), saved._tag === "Success");
+        yield* saved;
+      },
+      lock.withPermits(1),
       Effect.mapError(asError),
     ),
     setArchived: Effect.fn("BotService.setArchived")(
       function* (agentId, archived) {
-        const bot = yield* get(agentId);
-        const at = yield* now;
-        const archivedAt = nextAgentArchivedAt(bot.agent.archivedAt, archived, at);
-        if (archivedAt === bot.agent.archivedAt) return bot;
-        const agent = yield* repository.upsertAgent({ ...bot.agent, archivedAt, updatedAt: at });
-        yield* taskAgents.scheduleAgentChanged({ agent, reason: "upserted" });
-        return { ...bot, agent };
+        return yield* setArchived(agentId, archived);
       },
       lock.withPermits(1),
       Effect.mapError(asError),
@@ -1447,6 +1586,7 @@ const make = Effect.gen(function* () {
         return yield* remember(input, author);
       },
       memoryLock.withPermits(1),
+      Effect.tap(() => PubSub.publish(edits, undefined)),
       Effect.mapError(asError),
     ),
     forget: Effect.fn("BotService.forget")(
@@ -1454,6 +1594,7 @@ const make = Effect.gen(function* () {
         return yield* forget(agentId, id, author);
       },
       memoryLock.withPermits(1),
+      Effect.tap(() => PubSub.publish(edits, undefined)),
       Effect.mapError(asError),
     ),
     propose: Effect.fn("BotService.propose")(
@@ -1471,6 +1612,7 @@ const make = Effect.gen(function* () {
         return yield* acceptProposal(agentId, id);
       },
       memoryLock.withPermits(1),
+      Effect.tap(() => PubSub.publish(edits, undefined)),
       Effect.mapError(asError),
     ),
     rejectProposal: Effect.fn("BotService.rejectProposal")(
@@ -1488,6 +1630,17 @@ const make = Effect.gen(function* () {
         const bot = yield* get(agentId);
         yield* sql.withTransaction(
           Effect.gen(function* () {
+            // The computers that share it remove their copies; without this they would bring it
+            // back. One no longer shared here leaves theirs, and only stays away.
+            const [row] = yield* sql<{ readonly shared: number; readonly at: string | null }>`
+              SELECT shared, max(coalesce(definition_at, ''), coalesce(ended_at, '')) AS at
+              FROM bots LEFT JOIN bot_endings USING (agent_id) WHERE agent_id = ${agentId}`;
+            const at = after(yield* now, row?.at || undefined);
+            if (row?.shared === 1)
+              yield* sql`INSERT OR REPLACE INTO bot_endings (agent_id, ended_at, removed)
+                VALUES (${agentId}, ${at}, 1)`;
+            else yield* sql`UPDATE bot_endings SET ended_at = ${at} WHERE agent_id = ${agentId}`;
+            yield* sql`DELETE FROM bot_elsewhere WHERE agent_id = ${agentId}`;
             yield* sql`DELETE FROM bot_mentions WHERE agent_id = ${agentId}`;
             yield* sql`DELETE FROM bot_memories WHERE agent_id = ${agentId}`;
             yield* sql`DELETE FROM bots WHERE agent_id = ${agentId}`;

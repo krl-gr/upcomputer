@@ -1,6 +1,7 @@
 import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { TaskAgentId } from "@t3tools/tasks-contracts/v1";
 import { describe, expect, it } from "vite-plus/test";
-import { canBecomeBotChat } from "./bots.ts";
+import { canBecomeBotChat, withoutBotCopies } from "./bots.ts";
 
 const id = ThreadId.make("thread-chat");
 const chat: Parameters<typeof canBecomeBotChat>[0] = {
@@ -37,5 +38,34 @@ describe("turning a chat into a bot", () => {
         },
       ]),
     ).toBe(false);
+  });
+});
+
+describe("a shared bot's copies", () => {
+  const copy = (environmentId: string, at: string | null, shared = true) => ({
+    environmentId,
+    bot: {
+      shared,
+      agent: { id: TaskAgentId.make("bot:nova") },
+      lastMessage: at === null ? null : { role: "user" as const, text: "", at },
+    },
+  });
+  const desktop = copy("desktop", "2026-12-30T10:00:00.000Z");
+  const laptop = copy("laptop", "2026-12-30T09:00:00.000Z");
+  const shown = (...input: Parameters<typeof withoutBotCopies>) =>
+    withoutBotCopies(...input).map(({ environmentId }) => environmentId);
+
+  it("show as one bot, where it was used last among the computers in reach", () => {
+    expect(shown([laptop, copy("new", null), desktop])).toEqual(["desktop"]);
+    expect(shown([laptop, desktop], ({ environmentId }) => environmentId !== "desktop")).toEqual([
+      "laptop",
+    ]);
+  });
+
+  it("show each on its own once the bot is not shared", () => {
+    expect(shown([copy("laptop", null, false), copy("desktop", null, false)])).toEqual([
+      "laptop",
+      "desktop",
+    ]);
   });
 });

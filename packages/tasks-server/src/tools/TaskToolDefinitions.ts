@@ -81,6 +81,11 @@ const botFields = {
     description:
       "Who keeps the bot's memory: upcomputer (default) or agent (for agents with a memory of their own).",
   },
+  shared: {
+    type: "boolean",
+    description:
+      "true keeps a copy of the bot, its memory and its latest messages on every computer linked with full access. Whoever controls one of them can change its instructions on all. false stops that; the copies stay as separate bots. Only when the user asks.",
+  },
 } as const;
 
 const runStatuses = {

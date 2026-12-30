@@ -39,6 +39,7 @@ import {
   runtimeModeChoicesForSupportedModes,
 } from "../threads/thread-settings-options";
 import { BotAppearanceSection } from "./BotAppearanceSection";
+import { SettingsSwitchRow } from "../settings/components/SettingsSwitchRow";
 import { changeBotForm, forgetBotForm, useBotFormChanges } from "./botFormStore";
 import { botLists, useBotSections } from "./botsData";
 
@@ -259,7 +260,7 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
         Dialog.confirm({
           title: gt`Delete bot and its memory?`,
           message: gt`${{ name: bot.agent.name }} is a bot. Deleting it also deletes its ${plural({ count: entries.length }, { one: part`${n} memory`, other: part`${n} memories` })}, and its chat becomes a normal chat.`,
-          confirmText: gt`Delete`,
+          confirmText: bot.shared ? gt`Delete on all computers` : gt`Delete`,
           destructive: true,
           onConfirm: () => {
             // A save that lands after removal would recreate the bot.
@@ -282,6 +283,21 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
         }),
       (cause: unknown) => setError(errorMessage(cause)),
     );
+  };
+
+  const share = (shared: boolean) => {
+    if (!draft) return;
+    setBusy(true);
+    void client
+      .save({ ...draft, shared })
+      .then(
+        () => {
+          setError(null);
+          botLists.refreshShown();
+        },
+        (cause: unknown) => setError(errorMessage(cause)),
+      )
+      .finally(() => setBusy(false));
   };
 
   const unarchive = () => {
@@ -518,6 +534,17 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
               }
             />
           </ListSection>
+          {bot.shared === undefined ? null : (
+            <ListSection title={gt`Other computers`}>
+              <SettingsSwitchRow
+                label={gt`Share with linked computers`}
+                subtitle={gt`Keeps this bot, its memory and latest messages on every computer linked with full access. Anyone who controls one of them can change the bot.`}
+                value={bot.shared}
+                disabled={!editable || draft === null}
+                onValueChange={share}
+              />
+            </ListSection>
+          )}
           <ListSection title={gt({ context: "settings section that removes a bot" })`Remove`}>
             <Pressable
               accessibilityRole="button"
