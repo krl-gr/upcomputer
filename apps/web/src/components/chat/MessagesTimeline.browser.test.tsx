@@ -43,6 +43,7 @@ import { findAssistantCitationSourceAnchor } from "~/lib/assistantTextSelection"
 import { RevertConfirmHost, openRevertConfirm } from "./ChatOverlayHosts";
 import { MessagesTimeline } from "./MessagesTimeline";
 import { SecretRequestCard, fillPendingSecretRequest } from "./SecretRequestCard";
+import { CONVERSATION_UNDER_HIDDEN_HEADER_CLASS } from "./chatHeaderLayout";
 import { TimelineMinimap } from "./TimelineMinimap";
 import { OwnerWindowContext } from "../../lib/ownerWindow";
 import { PortalContainerContext } from "../ui/portal-container";
@@ -2688,6 +2689,34 @@ it("shows an approval's characters that a screen would not draw, and the beginni
     .element(page.elementLocator(cut!).getByText("Scroll each part to read all of it."))
     .toBeVisible();
   expect(cut!.textContent).not.toContain("Scroll to read");
+});
+
+describe("MessagesTimeline history control", () => {
+  // A bot chat hides its header, and the conversation runs up under the bar. On desktop the bar
+  // stays the window's drag region, which takes every click inside it whatever is drawn there.
+  it("keeps Load earlier turns below a hidden chat header at the top of the list", async () => {
+    const onLoadEarlier = vi.fn();
+    await using screen = await renderElement(
+      <div className="group/chat-column flex min-h-0 flex-1 flex-col">
+        <header data-testid="chat-header" className="h-[var(--workspace-topbar-height)] shrink-0">
+          <span hidden data-chat-header-hidden />
+        </header>
+        <div className={`flex min-h-0 flex-1 flex-col ${CONVERSATION_UNDER_HIDDEN_HEADER_CLASS}`}>
+          <MessagesTimeline
+            {...baseProps()}
+            timelineEntries={[message("Latest reply")]}
+            topFadeEnabled
+            historyControls={{ hasMoreHistory: true, loading: false, error: null, onLoadEarlier }}
+          />
+        </div>
+      </div>,
+    );
+    const button = await vi.waitFor(() => screen.button("Load earlier turns"));
+    const header = document.querySelector<HTMLElement>("[data-testid=chat-header]")!;
+    expect(button.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      header.getBoundingClientRect().bottom,
+    );
+  });
 });
 
 it("shows Up.computer's push hooks approval as its own question and another server's as before", async () => {
