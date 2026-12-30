@@ -24,7 +24,7 @@ import {
   ShapesIcon,
   Trash2Icon,
 } from "lucide-react";
-import { type MouseEvent, useRef, useState } from "react";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
 
 import { writeTextToClipboard } from "../../hooks/useCopyToClipboard";
 import { cn } from "../../lib/utils";
@@ -88,6 +88,8 @@ export function ThreadDesignsPanel(props: ThreadDesignsPanelProps) {
   const { rows, overrides, update } = useThreadDesigns(threadRef);
   const [renamingKey, setRenamingKey] = useState<string | null>(null);
   const openTimer = useRef<number | undefined>(undefined);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Cancel a pending single-click open when the panel unmounts.
+  useEffect(() => () => window.clearTimeout(openTimer.current), []);
 
   if (rows.length === 0 && !props.adding) return null;
 
@@ -175,178 +177,182 @@ export function ThreadDesignsPanel(props: ThreadDesignsPanelProps) {
         </Menu>
       }
     >
-      {rows.length > 0 ? (
-        <ul data-thread-designs-panel className="m-0 max-h-[13.5rem] list-none overflow-y-auto p-0">
-          {rows.map((row) => {
-            const Icon = KIND_ICONS[row.kind];
-            const name = designName(row, m);
-            const provider = DESIGN_PROVIDER_NAMES[row.kind];
-            const appOpens = canOpenDesignApp(row);
-            if (renamingKey === row.key) {
-              return (
-                <li
-                  key={row.key}
-                  className={cn("flex items-center", THREAD_DETAILS_PANEL_LOCKED_ROW_CLASS)}
-                >
-                  <Icon aria-hidden className={THREAD_DETAILS_PANEL_ICON_CLASS} />
-                  <Input
-                    size="compact"
-                    aria-label={gt`Design name`}
-                    defaultValue={name}
-                    autoFocus
-                    onFocus={(event) => event.currentTarget.select()}
-                    onBlur={(event) => finishRename(row, event.currentTarget.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") finishRename(row, event.currentTarget.value);
-                      else if (event.key === "Escape") {
-                        event.stopPropagation();
-                        // A blur while the input unmounts then saves the unchanged name.
-                        event.currentTarget.value = name;
-                        setRenamingKey(null);
-                      }
-                    }}
-                  />
-                </li>
-              );
-            }
-            return (
-              <li key={row.key} className="group relative flex items-center rounded-lg">
-                <ThreadDetailsControl
-                  size="sm"
-                  variant="ghost"
-                  part="row"
-                  title={row.url}
-                  onClick={(event) => clickRow(row, event)}
-                  onDoubleClick={() => startRename(row.key)}
-                  onKeyDown={(event) => {
-                    if (event.key !== "F2") return;
-                    event.preventDefault();
-                    startRename(row.key);
-                  }}
-                >
-                  <Icon aria-hidden className={THREAD_DETAILS_PANEL_ICON_CLASS} />
-                  <span className={cn(THREAD_DETAILS_PANEL_LABEL_CLASS, "min-w-0 flex-1 truncate")}>
-                    {name}
-                  </span>
-                  <span className="ms-auto flex min-w-12 shrink-0 items-center justify-end gap-1.5 pe-1.5 text-2xs font-normal tabular-nums text-muted-foreground group-focus-within:opacity-0 group-hover:opacity-0 group-has-data-popup-open:opacity-0">
-                    {row.artboardCount > 1 ? (
-                      <span
-                        aria-label={gt`${{ count: row.artboardCount }} artboards`}
-                        className="text-muted-foreground/70"
-                      >
-                        {row.artboardCount}
-                      </span>
-                    ) : null}
-                    {provider}
-                  </span>
-                </ThreadDetailsControl>
-                <div className="pointer-events-none absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5 opacity-0 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 group-has-data-popup-open:pointer-events-auto group-has-data-popup-open:opacity-100 pointer-coarse:pointer-events-auto pointer-coarse:opacity-100">
-                  <SharedTooltipTrigger
-                    render={
-                      <ThreadDetailsControl
-                        size="icon-xs"
-                        variant="ghost"
-                        part="icon"
-                        aria-label={
-                          appOpens
-                            ? gt`Open ${{ name }} in ${{ app: provider }}`
-                            : gt`Open ${{ name }} in browser`
+      <div data-thread-designs-panel>
+        {rows.length > 0 ? (
+          <ul className="m-0 max-h-[13.5rem] list-none overflow-y-auto p-0">
+            {rows.map((row) => {
+              const Icon = KIND_ICONS[row.kind];
+              const name = designName(row, m);
+              const provider = DESIGN_PROVIDER_NAMES[row.kind];
+              const appOpens = canOpenDesignApp(row);
+              if (renamingKey === row.key) {
+                return (
+                  <li
+                    key={row.key}
+                    className={cn("flex items-center", THREAD_DETAILS_PANEL_LOCKED_ROW_CLASS)}
+                  >
+                    <Icon aria-hidden className={THREAD_DETAILS_PANEL_ICON_CLASS} />
+                    <Input
+                      size="compact"
+                      aria-label={gt`Design name`}
+                      defaultValue={name}
+                      autoFocus
+                      onFocus={(event) => event.currentTarget.select()}
+                      onBlur={(event) => finishRename(row, event.currentTarget.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") finishRename(row, event.currentTarget.value);
+                        else if (event.key === "Escape") {
+                          event.stopPropagation();
+                          // A blur while the input unmounts then saves the unchanged name.
+                          event.currentTarget.value = name;
+                          setRenamingKey(null);
                         }
-                        onClick={(event) => open(row, event.altKey)}
-                      >
-                        {appOpens ? (
-                          <AppWindowIcon className="size-3.5" />
-                        ) : (
-                          <GlobeIcon className="size-3.5" />
-                        )}
-                      </ThreadDetailsControl>
-                    }
-                    label={
-                      appOpens ? (
-                        <T>
-                          Open in <Var>{provider}</Var>
-                        </T>
-                      ) : (
-                        <T>Open in browser</T>
-                      )
-                    }
-                  />
-                  <Menu>
-                    <MenuTrigger
+                      }}
+                    />
+                  </li>
+                );
+              }
+              return (
+                <li key={row.key} className="group relative flex items-center rounded-lg">
+                  <ThreadDetailsControl
+                    size="sm"
+                    variant="ghost"
+                    part="row"
+                    title={row.url}
+                    onClick={(event) => clickRow(row, event)}
+                    onDoubleClick={() => startRename(row.key)}
+                    onKeyDown={(event) => {
+                      if (event.key !== "F2") return;
+                      event.preventDefault();
+                      startRename(row.key);
+                    }}
+                  >
+                    <Icon aria-hidden className={THREAD_DETAILS_PANEL_ICON_CLASS} />
+                    <span
+                      className={cn(THREAD_DETAILS_PANEL_LABEL_CLASS, "min-w-0 flex-1 truncate")}
+                    >
+                      {name}
+                    </span>
+                    <span className="ms-auto flex min-w-12 shrink-0 items-center justify-end gap-1.5 pe-1.5 text-2xs font-normal tabular-nums text-muted-foreground group-focus-within:opacity-0 group-hover:opacity-0 group-has-data-popup-open:opacity-0">
+                      {row.artboardCount > 1 ? (
+                        <span
+                          aria-label={gt`${{ count: row.artboardCount }} artboards`}
+                          className="text-muted-foreground/70"
+                        >
+                          {row.artboardCount}
+                        </span>
+                      ) : null}
+                      {provider}
+                    </span>
+                  </ThreadDetailsControl>
+                  <div className="pointer-events-none absolute right-1 top-1/2 flex -translate-y-1/2 items-center gap-0.5 opacity-0 group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100 group-has-data-popup-open:pointer-events-auto group-has-data-popup-open:opacity-100 pointer-coarse:pointer-events-auto pointer-coarse:opacity-100">
+                    <SharedTooltipTrigger
                       render={
                         <ThreadDetailsControl
                           size="icon-xs"
                           variant="ghost"
                           part="icon"
-                          aria-label={gt`Actions for ${{ name }}`}
-                        />
+                          aria-label={
+                            appOpens
+                              ? gt`Open ${{ name }} in ${{ app: provider }}`
+                              : gt`Open ${{ name }} in browser`
+                          }
+                          onClick={(event) => open(row, event.altKey)}
+                        >
+                          {appOpens ? (
+                            <AppWindowIcon className="size-3.5" />
+                          ) : (
+                            <GlobeIcon className="size-3.5" />
+                          )}
+                        </ThreadDetailsControl>
                       }
-                    >
-                      <EllipsisIcon className="size-3.5" />
-                    </MenuTrigger>
-                    <MenuPopup align="end">
-                      {appOpens ? (
-                        <MenuItem onClick={() => open(row, false)}>
-                          <AppWindowIcon />
-                          <MenuItemLabel>
-                            <T>
-                              Open in <Var>{provider}</Var>
-                            </T>
-                          </MenuItemLabel>
-                        </MenuItem>
-                      ) : null}
-                      <MenuItem onClick={() => open(row, true)}>
-                        <GlobeIcon />
-                        <MenuItemLabel>
+                      label={
+                        appOpens ? (
+                          <T>
+                            Open in <Var>{provider}</Var>
+                          </T>
+                        ) : (
                           <T>Open in browser</T>
-                        </MenuItemLabel>
-                      </MenuItem>
-                      <MenuSeparator />
-                      <MenuItem onClick={() => startRename(row.key)}>
-                        <PencilIcon />
-                        <MenuItemLabel>
-                          <T>Rename</T>
-                        </MenuItemLabel>
-                      </MenuItem>
-                      <MenuItem
-                        onClick={() =>
-                          void writeTextToClipboard(row.url, LINK_CLIPBOARD_TARGET).catch(
-                            (error: unknown) => reportFailure(gt`Unable to copy link`, error),
-                          )
+                        )
+                      }
+                    />
+                    <Menu>
+                      <MenuTrigger
+                        render={
+                          <ThreadDetailsControl
+                            size="icon-xs"
+                            variant="ghost"
+                            part="icon"
+                            aria-label={gt`Actions for ${{ name }}`}
+                          />
                         }
                       >
-                        <CopyIcon />
-                        <MenuItemLabel>
-                          <T>Copy link</T>
-                        </MenuItemLabel>
-                      </MenuItem>
-                      <MenuSeparator />
-                      <MenuItem variant="destructive" onClick={() => remove(row)}>
-                        <Trash2Icon />
-                        <MenuItemLabel>
-                          <T>Remove</T>
-                        </MenuItemLabel>
-                      </MenuItem>
-                    </MenuPopup>
-                  </Menu>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
-      {props.adding ? (
-        <AddDesignForm
-          rows={rows}
-          onCancel={() => props.onAddingChange(false)}
-          onAdd={(url, name) => {
-            const ref = parseDesignUrl(url);
-            if (ref === null) return;
-            update((current) => saveDesign(current, ref, name));
-            props.onAddingChange(false);
-          }}
-        />
-      ) : null}
+                        <EllipsisIcon className="size-3.5" />
+                      </MenuTrigger>
+                      <MenuPopup align="end">
+                        {appOpens ? (
+                          <MenuItem onClick={() => open(row, false)}>
+                            <AppWindowIcon />
+                            <MenuItemLabel>
+                              <T>
+                                Open in <Var>{provider}</Var>
+                              </T>
+                            </MenuItemLabel>
+                          </MenuItem>
+                        ) : null}
+                        <MenuItem onClick={() => open(row, true)}>
+                          <GlobeIcon />
+                          <MenuItemLabel>
+                            <T>Open in browser</T>
+                          </MenuItemLabel>
+                        </MenuItem>
+                        <MenuSeparator />
+                        <MenuItem onClick={() => startRename(row.key)}>
+                          <PencilIcon />
+                          <MenuItemLabel>
+                            <T>Rename</T>
+                          </MenuItemLabel>
+                        </MenuItem>
+                        <MenuItem
+                          onClick={() =>
+                            void writeTextToClipboard(row.url, LINK_CLIPBOARD_TARGET).catch(
+                              (error: unknown) => reportFailure(gt`Unable to copy link`, error),
+                            )
+                          }
+                        >
+                          <CopyIcon />
+                          <MenuItemLabel>
+                            <T>Copy link</T>
+                          </MenuItemLabel>
+                        </MenuItem>
+                        <MenuSeparator />
+                        <MenuItem variant="destructive" onClick={() => remove(row)}>
+                          <Trash2Icon />
+                          <MenuItemLabel>
+                            <T>Remove</T>
+                          </MenuItemLabel>
+                        </MenuItem>
+                      </MenuPopup>
+                    </Menu>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+        {props.adding ? (
+          <AddDesignForm
+            rows={rows}
+            onCancel={() => props.onAddingChange(false)}
+            onAdd={(url, name) => {
+              const ref = parseDesignUrl(url);
+              if (ref === null) return;
+              update((current) => saveDesign(current, ref, name));
+              props.onAddingChange(false);
+            }}
+          />
+        ) : null}
+      </div>
     </ThreadDetailsSection>
   );
 }
@@ -415,7 +421,7 @@ function AddDesignForm(props: {
           <T>Cancel</T>
         </Button>
         <Button type="submit" size="xs" disabled={ref === null}>
-          {existing ? <T>Add to page</T> : <T>Add</T>}
+          {existing ? <T>Save</T> : <T>Add</T>}
         </Button>
       </div>
     </form>
