@@ -71,7 +71,6 @@ import { FLOATING_ACTIONS_CLEARANCE_CLASS } from "./FloatingActions.tsx";
 import { SHOW_MANUAL_CREATE_ACTIONS } from "./manualCreation.ts";
 import { preferredProject, showsNoTasks, type ViewProjectFilter } from "./projectFilter.ts";
 import {
-  agentTriggerTags,
   ALL_FILTER,
   appliedTaskFilterCount,
   choiceShowsStatus,
@@ -106,7 +105,7 @@ import { TableRunCounts } from "./RunCountNumbers.tsx";
 import { TaskHistory, taskHistoryEntries } from "./TaskHistory.tsx";
 import { TaskTagChips } from "./TaskTagChips.tsx";
 import { TagChipsField } from "./TagChipsField.tsx";
-import { tagSuggestions } from "./tagSuggestions.ts";
+import { agentTriggerTags, tagFilterOptions, tagLabel, tagSuggestions } from "./tagSuggestions.ts";
 import { statusComparator, taskStatusChoices } from "@t3tools/tasks-client/taskStatusOptions";
 import { LazyMarkdownEditor, preloadMarkdownEditor } from "../markdown/LazyMarkdownEditor.tsx";
 import { splitListInput, taskKey, taskMetadataLabel, type TasksWebProject } from "./shared.ts";
@@ -705,16 +704,14 @@ export function TasksView(props: TasksViewProps) {
   const triggerTags = useMemo(() => agentTriggerTags(props.agents), [props.agents]);
   const tagOptions = useMemo(
     () =>
-      [
-        ...new Set([
-          ...(props.knownTags ?? []),
-          ...props.tasks.flatMap((task) => task.tags),
-          ...triggerTags,
-          ...filters.tags.values,
-        ]),
-      ].sort((left, right) => left.localeCompare(right)),
-    [filters.tags, props.knownTags, props.tasks, triggerTags],
+      tagFilterOptions({
+        taskTags: [...(props.knownTags ?? []), ...props.tasks.flatMap((task) => task.tags)],
+        agents: props.agents,
+        chosen: filters.tags.values,
+      }),
+    [filters.tags, props.knownTags, props.tasks, props.agents],
   );
+  const tagLabelOf = (tag: string) => tagLabel(tag, props.agents, gt`Bot`);
   // Hide what the filter already says: the project with one project chosen, and the
   // status in a list grouped by status (a card keeps its status select, which changes it).
   const showProjectColumn = projectFilter === null || projectFilter.several === true;
@@ -1147,6 +1144,7 @@ export function TasksView(props: TasksViewProps) {
               ? statusOptions
               : [...statusOptions, task.status].sort(compareStatuses)
           }
+          tagLabelOf={tagLabelOf}
           canMutate={props.canMutateEnvironment(task.environmentId)}
           dragged={draggedTaskKey === taskKey(task)}
           reorderable={props.canMutateEnvironment(task.environmentId)}
@@ -1238,7 +1236,7 @@ export function TasksView(props: TasksViewProps) {
           </td>
         ) : null}
         <td className="max-w-56 px-4 py-4 align-middle">
-          <TaskTagChips tags={task.tags} triggerTags={triggerTags} />
+          <TaskTagChips tags={task.tags} triggerTags={triggerTags} labelOf={tagLabelOf} />
         </td>
         <td className="py-4 pl-4 text-right align-middle whitespace-nowrap">
           <TableRunCounts
@@ -1440,6 +1438,7 @@ export function TasksView(props: TasksViewProps) {
                 projects={props.projectChoices}
                 statusOptions={filterStatuses}
                 tagOptions={tagOptions}
+                tagLabelOf={tagLabelOf}
                 {...groupByChoice}
               />
             </div>
@@ -1632,6 +1631,7 @@ export function TasksView(props: TasksViewProps) {
                       {props.canMutateEnvironment(selectedTask.environmentId) ? (
                         <TagChipsField
                           tags={selectedTask.tags}
+                          labelOf={tagLabelOf}
                           disabled={updatingField === "tags"}
                           suggest={(query) =>
                             tagSuggestions({
@@ -1647,7 +1647,7 @@ export function TasksView(props: TasksViewProps) {
                           onChange={(tags) => void updateTaskInline(selectedTask, "tags", { tags })}
                         />
                       ) : selectedTask.tags.length > 0 ? (
-                        selectedTask.tags.join(", ")
+                        selectedTask.tags.map(tagLabelOf).join(", ")
                       ) : (
                         gt({ context: "a task has no tags" })`None`
                       )}
@@ -1895,6 +1895,7 @@ export function TasksView(props: TasksViewProps) {
                   <DetailSidebarRow label={gt`Tags`}>
                     <TagChipsField
                       tags={splitListInput(form.tags)}
+                      labelOf={tagLabelOf}
                       suggest={(query) =>
                         tagSuggestions({
                           query,

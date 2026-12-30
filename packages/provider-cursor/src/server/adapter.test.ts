@@ -666,7 +666,7 @@ describe("CursorAdapter", () => {
         deletedAt: null,
       };
       const note =
-        "[UpComputer onboarding note: this is the user's first conversation. Make the onboarding offer once.]";
+        "[Up.computer onboarding note: this is the user's first conversation. Make the onboarding offer once.]";
       yield* runtime.startTurn({
         threadId,
         providerThread,

@@ -47,6 +47,7 @@ await vi.hoisted(async () => {
     disconnect() {}
   };
   window.Element.prototype.getAnimations ??= () => [];
+  window.Element.prototype.scrollIntoView ??= () => {};
 });
 
 vi.mock("../components/settings/useScopedSettings", async (importOriginal) => {

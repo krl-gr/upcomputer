@@ -4,6 +4,7 @@ import { threadCanChangeProject } from "@t3tools/client-runtime/state/peerLinks"
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ThreadWorkspaceDestination } from "@t3tools/contracts/rpc";
+import { isBotChatThread } from "@t3tools/tasks-web/feature";
 import * as Atom from "effect/reactivity/Atom";
 
 import {
@@ -82,10 +83,12 @@ export function closeThreadWorkspaceDialog(request: ThreadWorkspaceDialogRequest
 
 /** The limits "Move to project" in the thread menu and a drop on a project folder share. */
 export function canMoveThreadWorkspace(
-  thread: Pick<EnvironmentThreadShell, "environmentId" | "lineage" | "handoff">,
+  thread: Pick<EnvironmentThreadShell, "id" | "environmentId" | "lineage" | "handoff">,
 ) {
   return (
     threadCanChangeProject(thread) &&
+    // A bot's chat stays in its bot's working project.
+    !isBotChatThread({ environmentId: thread.environmentId, threadId: thread.id }) &&
     appAtomRegistry.get(canMoveThreadWorkspaceAtom(thread.environmentId))
   );
 }

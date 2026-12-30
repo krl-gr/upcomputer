@@ -54,6 +54,7 @@ import {
   openDraftMovedIntoProject,
   takeDraftMovingIntoProject,
 } from "../composerContextRow/draftIntoAddedProject";
+import { closeDismissedAgentSetupOffer } from "../onboardingSurface/agentSetupOffer.logic";
 import { getClientSettings, useClientSettings } from "./useSettings";
 import { getLocalStorageItem, useLocalStorage } from "./useLocalStorage";
 import * as Schema from "effect/Schema";
@@ -343,6 +344,8 @@ export function createNewThreadHandler(router: AnyRouter) {
         : getDraftSession(currentRouteTarget.draftId)
       : null;
     if (emptyStoredDraftThread) {
+      // UpComputer: "Not now" on the setup offer leaves this chat empty.
+      closeDismissedAgentSetupOffer(emptyStoredDraftThread.threadId);
       return (async () => {
         const isDraftAlreadyOpen =
           currentRouteTarget?.kind === "draft" &&

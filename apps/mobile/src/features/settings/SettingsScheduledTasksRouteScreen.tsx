@@ -417,10 +417,10 @@ export function SettingsScheduledTasksRouteScreen() {
 
   return (
     <SettingsScreen
-      title={gt`Scheduled tasks`}
+      title={gt`Scheduled prompts`}
       actions={[
         {
-          accessibilityLabel: gt`New task`,
+          accessibilityLabel: gt`New prompt`,
           icon: "plus",
           disabled: visibleEnvironments.length === 0,
           onPress: newTask,
@@ -479,7 +479,7 @@ export function SettingsScheduledTasksRouteScreen() {
         ) : (
           <Text className="px-2 text-base text-foreground-muted">
             {availableTargets.length === 0
-              ? gt`Connect an environment to view and create scheduled tasks.`
+              ? gt`Connect an environment to manage scheduled prompts.`
               : gt`No environments match these filters. Change the filter above.`}
           </Text>
         )}
@@ -492,12 +492,12 @@ export function SettingsScheduledTasksRouteScreen() {
 // this screen opens, so it starts from the default target.
 export function SettingsScheduledTaskNewRouteScreen() {
   const gt = useGT();
-  return <SettingsScheduledTaskEditorScreen title={gt`New scheduled task`} />;
+  return <SettingsScheduledTaskEditorScreen title={gt`New prompt`} />;
 }
 
 export function SettingsScheduledTaskEditRouteScreen() {
   const gt = useGT();
-  return <SettingsScheduledTaskEditorScreen title={gt`Edit scheduled task`} />;
+  return <SettingsScheduledTaskEditorScreen title={gt`Edit prompt`} />;
 }
 
 function SettingsScheduledTaskEditorScreen({ title }: { readonly title: string }) {
@@ -563,7 +563,7 @@ function SettingsScheduledTaskEditorScreen({ title }: { readonly title: string }
       return;
     }
     if (saving) {
-      Dialog.alert(gt`Saving task`, gt`Wait for the task to finish saving before leaving.`);
+      Dialog.alert(gt`Saving prompt`, gt`Wait for the prompt to finish saving before leaving.`);
       return;
     }
     Dialog.alert(
@@ -594,6 +594,7 @@ function SettingsScheduledTaskEditorScreen({ title }: { readonly title: string }
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentInsetAdjustmentBehavior="automatic"
+        automaticallyAdjustKeyboardInsets
         showsVerticalScrollIndicator={false}
         className="flex-1"
         contentContainerClassName="gap-5 px-5 pt-4"
@@ -662,8 +663,8 @@ function SettingsScheduledTaskEditorScreen({ title }: { readonly title: string }
         ) : (
           <Text className="px-2 text-base text-foreground-muted">
             {availableTargets.length === 0
-              ? gt`Connect an environment to create a scheduled task.`
-              : gt`No environments match the current filters. Change the filters to create a task.`}
+              ? gt`Connect an environment to manage scheduled prompts.`
+              : gt`No environments match the current filters. Change the filters to create a prompt.`}
           </Text>
         )}
       </ScrollView>
@@ -818,7 +819,7 @@ function TaskForm({
     if (draft.schedule.mode === "once" && !offersOnce) {
       Dialog.alert(
         gt`Once is not available here`,
-        gt`This environment runs an older ${{ product: "Up.computer" }}. Update it to schedule a one-time task, or pick another schedule.`,
+        gt`This environment runs an older ${{ product: "Up.computer" }}. Update it to schedule a one-time prompt, or pick another schedule.`,
       );
       return;
     }
@@ -849,7 +850,7 @@ function TaskForm({
       (draft.workspace === "existing_worktree" && !draft.checkoutPath.trim())
     ) {
       Dialog.alert(
-        gt`Incomplete task`,
+        gt`Scheduled prompt is incomplete`,
         gt`Add a name, prompt, project, model, valid schedule, and checkout path if needed.`,
       );
       return;
@@ -893,7 +894,7 @@ function TaskForm({
     setSaving(false);
     if (result._tag === "Failure") {
       submissionPending.current = false;
-      failure(gt`Could not save task`, result);
+      failure(gt`Could not save scheduled prompt`, result);
       return;
     }
     onSaved();
@@ -909,7 +910,7 @@ function TaskForm({
       >
         {taskMissing ? (
           <Text className="px-1 text-base text-danger-foreground">
-            <T>This task no longer exists.</T>
+            <T>This scheduled prompt no longer exists.</T>
           </Text>
         ) : null}
 
@@ -948,7 +949,7 @@ function TaskForm({
             }}
           />
         </SettingsSection>
-        <SettingsSection title={gt({ context: "section heading for a scheduled task" })`Task`}>
+        <SettingsSection title={gt`Scheduled prompt`}>
           <FormField
             label={gt`Name`}
             disabled={saving}
@@ -1031,11 +1032,11 @@ function TaskForm({
                 ? gt`Each run starts a new thread.`
                 : draft.threadMode === "continue"
                   ? draft.threadId === null
-                    ? gt`Runs continue one conversation. The first run starts the thread. Deleting it also deletes this task.`
-                    : gt`Runs continue one conversation. Deleting it also deletes this task.`
+                    ? gt`Runs continue one conversation. The first run starts the thread. Deleting it also deletes this prompt.`
+                    : gt`Runs continue one conversation. Deleting it also deletes this prompt.`
                   : draft.threadId === null
-                    ? gt`Runs share one thread, each in a fresh session without earlier runs' context. The first run starts the thread. Deleting it also deletes this task.`
-                    : gt`Runs share one thread, each in a fresh session without earlier runs' context. Deleting it also deletes this task.`
+                    ? gt`Runs share one thread, each in a fresh session without earlier runs' context. The first run starts the thread. Deleting it also deletes this prompt.`
+                    : gt`Runs share one thread, each in a fresh session without earlier runs' context. Deleting it also deletes this prompt.`
             }
           >
             {offersThreadModes ? (
@@ -1298,7 +1299,7 @@ function TaskForm({
             </>
           ) : draft.schedule.mode === "webhook" && webhookDenial !== undefined && draft.enabled ? (
             <Text className="border-t border-border-subtle px-4 py-3 text-sm text-foreground-muted">
-              {gt`${{ reason: webhookDenial }} Switch the task to a timer, or turn it off, to save it.`}
+              {gt`${{ reason: webhookDenial }} Switch this prompt to a time or an interval, or turn it off, to save it.`}
             </Text>
           ) : draft.schedule.mode === "once" ? (
             (["date", "time"] as const).map((field) => {
@@ -1459,8 +1460,8 @@ function TaskForm({
                 draft.task.schedule.everyMs < 60_000 ? (
                 <Text className="px-4 pb-3 text-sm text-foreground-muted">
                   <T>
-                    This task previously ran more than once per minute. Saving requires an interval
-                    of at least 1 minute.
+                    This prompt previously ran more than once per minute. Saving requires an
+                    interval of at least 1 minute.
                   </T>
                 </Text>
               ) : null}
@@ -1487,7 +1488,7 @@ function TaskForm({
               {gt({ context: "switch label, whether the task runs" })`Enabled`}
             </Text>
             <ThemedSwitch
-              accessibilityLabel={gt`Task enabled`}
+              accessibilityLabel={gt`Prompt enabled`}
               value={draft.enabled}
               onValueChange={(enabled) => setDraft((current) => ({ ...current, enabled }))}
             />
@@ -1513,7 +1514,7 @@ function TaskForm({
           (draft.enabled && draft.schedule.mode === "webhook" && webhookDenial !== undefined)
         }
         onPress={() => void save()}
-        label={saving ? gt`Saving…` : draft.task ? gt`Save changes` : gt`Create task`}
+        label={saving ? gt`Saving…` : draft.task ? gt`Save changes` : gt`Create prompt`}
       />
     </View>
   );
@@ -1549,7 +1550,7 @@ function WebhookScheduleDetails({
       </Text>
       {task === null || resolved === null ? (
         <Text className="text-sm text-foreground-muted">
-          <T>Save the task to get its webhook URL.</T>
+          <T>Save the prompt to get its webhook URL.</T>
         </Text>
       ) : (
         <>
@@ -1666,10 +1667,10 @@ function EnvironmentTasks({
           : await remove({ environmentId, input: { id: task.id } });
     failure(
       action === "run"
-        ? gt`Could not run task`
+        ? gt`Could not run scheduled prompt`
         : action === "toggle"
-          ? gt`Could not update task`
-          : gt`Could not delete task`,
+          ? gt`Could not update scheduled prompt`
+          : gt`Could not delete scheduled prompt`,
       result,
     );
   };
@@ -1691,12 +1692,12 @@ function EnvironmentTasks({
         <Text className="p-4 text-base text-danger-foreground">{tasks.error}</Text>
       ) : !tasks.data ? (
         <Text className="p-4 text-base text-foreground-muted">
-          <T>Loading tasks…</T>
+          <T>Loading scheduled prompts…</T>
         </Text>
       ) : visibleTasks?.length === 0 ? (
         <>
           <Text className="p-4 text-base text-foreground-muted">
-            {projectIds === null ? gt`No scheduled tasks yet.` : gt`No tasks in this project.`}
+            {projectIds === null ? gt`No scheduled prompts yet.` : gt`No prompts in this project.`}
           </Text>
           {tasks.data.tasks.length === 0 && canOperate ? (
             <ScheduledTaskTemplates onUseTemplate={onUseTemplate} />
@@ -1776,7 +1777,7 @@ function EnvironmentTasks({
                     },
                   });
                 } else if (action === "delete") {
-                  Dialog.alert(gt`Delete task?`, task.title, [
+                  Dialog.alert(gt`Delete prompt?`, task.title, [
                     { text: gt`Cancel`, style: "cancel" },
                     {
                       text: gt`Delete`,

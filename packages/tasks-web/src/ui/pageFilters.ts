@@ -8,6 +8,7 @@ import { useLocalStorage } from "../../../../apps/web/src/hooks/useLocalStorage.
 import {
   ALL_CHOICE,
   choiceShows,
+  choiceShowsTags,
   FilterChoice,
   isAllChoice,
 } from "@t3tools/tasks-client/filterChoice";
@@ -129,7 +130,7 @@ export function matchesTaskFilters(
   return (
     choiceShowsStatus(filters.status, task.status) &&
     choiceShows(filters.lastRun, lastRun) &&
-    filters.tags.values.some((tag) => task.tags.includes(tag)) === (filters.tags.mode === "only")
+    choiceShowsTags(filters.tags, task.tags)
   );
 }
 
@@ -137,17 +138,4 @@ export function matchesTaskFilters(
 export function choiceShowsStatus(choice: FilterChoice, status: string): boolean {
   const key = statusGroupKey(status);
   return choice.values.some((value) => statusGroupKey(value) === key) === (choice.mode === "only");
-}
-
-/** Tags an enabled, unarchived agent starts on; the table renders them dimmer. */
-export function agentTriggerTags(
-  agents: ReadonlyArray<{
-    readonly enabled: boolean;
-    readonly archivedAt?: string | null;
-    readonly startTags: ReadonlyArray<string>;
-  }>,
-): ReadonlySet<string> {
-  return new Set(
-    agents.flatMap((agent) => (agent.enabled && agent.archivedAt == null ? agent.startTags : [])),
-  );
 }

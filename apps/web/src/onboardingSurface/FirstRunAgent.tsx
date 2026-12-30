@@ -52,6 +52,9 @@ const OWN_FAILURE_MESSAGES: ReadonlySet<string> = new Set([
 /** A Retry that fails at once still shows that it ran. */
 const RETRY_FEEDBACK_MS = 1_000;
 
+/** What the first run settled on; `wait` lasts until then, so also while `turnOn` is tried. */
+type SettledStart = "wait" | Exclude<FirstRunAgentStart, "turnOn"> | null;
+
 /**
  * Set once a new user's window opens, so the composer shows setup at once.
  * `start` is `wait` until the starter decides, then latched for the session,
@@ -60,7 +63,7 @@ const RETRY_FEEDBACK_MS = 1_000;
  */
 const firstRunAgentAtom = Atom.family((_environmentId: EnvironmentId) =>
   Atom.make<{
-    readonly start: "wait" | FirstRunAgentStart | null;
+    readonly start: SettledStart;
     readonly startError: string | null;
     readonly startup: FirstRunAgentStartup | null;
     /** Set once the automatic retry ran, with the failed install it replaced, if any. */
@@ -177,7 +180,7 @@ function retriedStartup(
 }
 
 function firstRunAgentAutoRetry(setup: {
-  readonly start: "wait" | FirstRunAgentStart | null;
+  readonly start: SettledStart;
   readonly autoRetry: { readonly failedInstallId: string | null } | null;
 }): FirstRunAgentAutoRetry {
   if (setup.start !== "install") return { kind: "off" };
@@ -207,6 +210,10 @@ export function FirstRunAgentStarter({
   readonly askAgain: boolean;
 }) {
   const start = useStartFirstRunAgent(environmentId);
+  const turnOnLocal = useAtomCommand(serverEnvironment.startProviderInstall, {
+    reportFailure: false,
+    reportDefect: false,
+  });
   const setup = useAtomValue(firstRunAgentAtom(environmentId));
   const setSetup = useAtomSet(firstRunAgentAtom(environmentId));
   const onboardingCompleted = useClientSettings(
@@ -239,13 +246,22 @@ export function FirstRunAgentStarter({
   useEffect(() => {
     if (startDecision === null || setup.start === startDecision || decided.current) return;
     decided.current = true;
-    setSetup((current) => ({
-      ...current,
-      start: startDecision,
-      screen: startDecision === "ask" ? "offer" : current.screen,
-    }));
+    const settle = (settled: Exclude<FirstRunAgentStart, "turnOn">) =>
+      setSetup((current) => ({
+        ...current,
+        start: settled,
+        screen: settled === "ask" ? "offer" : current.screen,
+      }));
+    if (startDecision === "turnOn") {
+      void turnOnLocal({
+        environmentId,
+        input: { instanceId: FIRST_RUN_AGENT_INSTANCE_ID, localOnly: true },
+      }).then((result) => settle(result._tag === "Success" ? "install" : "ask"));
+      return;
+    }
+    settle(startDecision);
     if (startDecision === "install") void start(null);
-  }, [setSetup, setup.start, start, startDecision]);
+  }, [environmentId, setSetup, setup.start, start, startDecision, turnOnLocal]);
 
   const openCode = providers?.find(
     (provider) => provider.instanceId === FIRST_RUN_AGENT_INSTANCE_ID,

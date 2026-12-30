@@ -4,7 +4,10 @@ import { Platform, View, type LayoutChangeEvent } from "react-native";
 import { ContentUnderBarsContext } from "../../features/bots/chat/contentUnderBars";
 import { KeyboardPaddedBody } from "./KeyboardPaddedBody";
 import { useFlatWorkspaceChrome } from "../../features/layout/workspace/flatWorkspaceChrome";
-import { useFlatSheetChrome } from "../../features/layout/workspace/flatScreenChrome";
+import {
+  FloatingTopBarInsetContext,
+  useFlatSheetChrome,
+} from "../../features/layout/workspace/flatScreenChrome";
 
 const SURFACE_CLASS_NAMES = {
   sheet: "bg-sheet-solid",
@@ -30,8 +33,10 @@ export function ScreenContent({
   readonly avoidsKeyboard?: boolean;
   readonly onLayout?: (event: LayoutChangeEvent) => void;
 }) {
-  // Up.computer: under floating controls the body takes no keyboard padding.
-  const underBars = use(ContentUnderBarsContext) !== null;
+  // Up.computer: a chat's floating controls make room for the keyboard themselves. A page under
+  // only a floating top bar has nothing at its end that does.
+  const underControls =
+    use(ContentUnderBarsContext) !== null && use(FloatingTopBarInsetContext) === 0;
   const flatTab = useFlatWorkspaceChrome();
   const inSheet = useFlatSheetChrome();
   if (Platform.OS !== "android") {
@@ -43,7 +48,7 @@ export function ScreenContent({
       children
     );
   }
-  const padsKeyboard = avoidsKeyboard && (inSheet || !(flatTab || underBars));
+  const padsKeyboard = avoidsKeyboard && (inSheet || !(flatTab || underControls));
   return (
     <View
       className={`${fitToContents ? "shrink" : "flex-1"} ${SURFACE_CLASS_NAMES[surface]}`}

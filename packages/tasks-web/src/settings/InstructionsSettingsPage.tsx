@@ -15,9 +15,10 @@ import {
   DEFAULT_SERVER_SETTINGS,
 } from "@t3tools/contracts/settings";
 import { useBlocker } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 
+import { guardAppModalClose } from "../../../../apps/web/src/appModalCloseGuard.ts";
 import { Button } from "../../../../apps/web/src/components/ui/button.tsx";
 import { toastManager } from "../../../../apps/web/src/components/ui/toast.tsx";
 import { SettingsGroup } from "../../../../apps/web/src/components/settings/SettingsGroup.tsx";
@@ -349,13 +350,19 @@ function InstructionsEditor({
   }, [customInstructionsDraft, savedAllChats]);
 
   // Leaving the page, including a scope change in the sentence above, asks
-  // before dropping unsaved edits.
+  // before dropping unsaved edits. Closing Settings asks here too, once.
+  const discarded = useRef(false);
+  const mayDiscard = async () =>
+    discarded.current ||
+    (await ensureLocalApi().dialogs.confirm(m(DISCARD_MESSAGE), { variant: "destructive" }));
   useBlocker({
     disabled: !dirty,
     enableBeforeUnload: dirty,
-    shouldBlockFn: async () =>
-      !(await ensureLocalApi().dialogs.confirm(m(DISCARD_MESSAGE), { variant: "destructive" })),
+    shouldBlockFn: async () => !(await mayDiscard()),
   });
+  const mayClose = useEffectEvent(async () => (discarded.current = await mayDiscard()));
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the Settings window asks this page before it closes, for as long as there are unsaved edits
+  useEffect(() => (dirty ? guardAppModalClose(() => mayClose()) : undefined), [dirty]);
 
   const editorDisabled =
     saving || (editingAllChats && project === null ? environmentId === null : loading || !api);

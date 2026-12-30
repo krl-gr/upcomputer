@@ -28,6 +28,8 @@ type ThemeCardPreview = {
   mode: ThemeAppearance;
   colors: Readonly<Record<ThemePreviewRole, string>>;
 };
+/** For a look that its colors alone would not tell apart. */
+export type ThemeCardPicture = { mode: ThemeAppearance; picture: string };
 export type ThemeCardDefinition = {
   id: string;
   label: string;
@@ -122,14 +124,10 @@ function themePreviewEdgeShadow(mode: ThemeAppearance): string {
 }
 
 export function ThemePreviewCircle({
-  colors,
-  mode,
   className,
-}: {
-  colors: ThemeCardPreviewColors;
-  mode: ThemeAppearance;
-  className?: string;
-}) {
+  ...preview
+}: (ThemeCardPreview | ThemeCardPicture) & { className?: string }) {
+  const { mode } = preview;
   return (
     <span
       aria-hidden
@@ -139,14 +137,18 @@ export function ThemePreviewCircle({
       )}
       style={{ boxShadow: themePreviewEdgeShadow(mode) }}
     >
-      <span
-        className="absolute inset-0 rounded-full"
-        style={{
-          ...getThemePreviewStyle(colors, mode),
-          filter: `blur(${THEME_PREVIEW_RENDER_SPECS[mode].blurAt56Px}px)`,
-          transform: `scale(${THEME_PREVIEW_RENDER_SPECS[mode].scale})`,
-        }}
-      />
+      {"picture" in preview ? (
+        <img alt="" className="absolute inset-0 size-full" src={preview.picture} />
+      ) : (
+        <span
+          className="absolute inset-0 rounded-full"
+          style={{
+            ...getThemePreviewStyle(preview.colors, mode),
+            filter: `blur(${THEME_PREVIEW_RENDER_SPECS[mode].blurAt56Px}px)`,
+            transform: `scale(${THEME_PREVIEW_RENDER_SPECS[mode].scale})`,
+          }}
+        />
+      )}
     </span>
   );
 }
@@ -159,8 +161,9 @@ export function ThemePreviewCircles({
 }: {
   label: string;
   activeModes: ReadonlyArray<ThemeMode>;
-  onSelectMode: (mode: ThemeMode) => void;
-  previews: ThemeCardDefinition["previews"];
+  /** Left out for a theme that is only used for light and dark together. */
+  onSelectMode?: ((mode: ThemeMode) => void) | undefined;
+  previews: ReadonlyArray<ThemeCardPreview | ThemeCardPicture>;
 }) {
   const gt = useGT();
   return (
@@ -168,6 +171,40 @@ export function ThemePreviewCircles({
       {previews.map((preview) => {
         const mode = preview.mode;
         const isPicked = activeModes.includes(mode);
+        const circle = (
+          <>
+            <ThemePreviewCircle {...preview} />
+            {isPicked ? (
+              <>
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 rounded-full"
+                  style={{ boxShadow: "inset 0 0 0 2px var(--ring)" }}
+                />
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute bottom-0.5 right-0.5 flex size-5 items-center justify-center rounded-full border border-border/70 bg-background text-foreground shadow-sm"
+                >
+                  {mode === "light" ? (
+                    <SunIcon className="size-3" />
+                  ) : (
+                    <MoonIcon className="size-3" />
+                  )}
+                </span>
+              </>
+            ) : null}
+          </>
+        );
+        if (!onSelectMode) {
+          return (
+            <span
+              key={mode}
+              className="relative flex size-[68px] shrink-0 items-center justify-center rounded-full p-1.5"
+            >
+              {circle}
+            </span>
+          );
+        }
         return (
           <SharedTooltipTrigger
             key={mode}
@@ -189,26 +226,7 @@ export function ThemePreviewCircles({
                 }}
                 type="button"
               >
-                <ThemePreviewCircle colors={preview.colors} mode={mode} />
-                {isPicked ? (
-                  <>
-                    <span
-                      aria-hidden
-                      className="pointer-events-none absolute inset-0 rounded-full"
-                      style={{ boxShadow: "inset 0 0 0 2px var(--ring)" }}
-                    />
-                    <span
-                      aria-hidden
-                      className="pointer-events-none absolute bottom-0.5 right-0.5 flex size-5 items-center justify-center rounded-full border border-border/70 bg-background text-foreground shadow-sm"
-                    >
-                      {mode === "light" ? (
-                        <SunIcon className="size-3" />
-                      ) : (
-                        <MoonIcon className="size-3" />
-                      )}
-                    </span>
-                  </>
-                ) : null}
+                {circle}
               </button>
             }
             label={mode === "light" ? gt`Use for light mode only` : gt`Use for dark mode only`}

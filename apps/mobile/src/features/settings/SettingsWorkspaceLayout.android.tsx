@@ -1,8 +1,9 @@
 import { T, useGT } from "gt-react-native";
 import { NavigationRouteContext } from "@react-navigation/native";
 import { Activity, useState, type ReactNode } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 
+import { settingsHasColumns } from "../../lib/layout";
 import { AppText } from "../../components/ui/AppText";
 import { PaneContext } from "../../components/ui/Pane";
 import { useAdaptiveWorkspaceLayout } from "../layout/adaptive-workspace-context";
@@ -17,7 +18,7 @@ export function SettingsWorkspaceLayout(props: { readonly children: ReactNode })
   const gt = useGT();
   const root = useAndroidWorkspaceRoot();
   const { layout } = useAdaptiveWorkspaceLayout();
-  const split = root?.settingsOpen === true && layout.usesSplitView;
+  const split = root?.settingsOpen === true && settingsHasColumns(Platform.OS, layout);
   const [visited, setVisited] = useState(split);
   if (split && !visited) setVisited(true);
   const emptyDetail = split && root.settingsPage === null;

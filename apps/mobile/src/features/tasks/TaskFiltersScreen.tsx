@@ -1,4 +1,5 @@
 import { useNavigation } from "@react-navigation/native";
+import { tagFilterOptions } from "@t3tools/tasks-client/tags/tagSuggestions";
 import { CURRENT_TASK_WORKFLOW_VERSION } from "@t3tools/tasks-contracts/v1";
 import { part, plural, useGT, useMessages } from "gt-react-native";
 import { useState, type ReactNode } from "react";
@@ -31,7 +32,6 @@ import {
   toggledTag,
   workerFiltersFor,
   workerStatusOptions,
-  workerTagOptions,
   type WorkerTaskFilters,
 } from "./taskListState";
 import { TASKS_VIEWS } from "./TasksHeader";
@@ -44,7 +44,8 @@ import {
   useTasksPreferences,
 } from "./tasksPreferences";
 import { useTasksAccess } from "./tasksRpc";
-import { useTaskList, useTaskListSettings } from "./useTasks";
+import { useTagLabelOf } from "./useTagLabelOf";
+import { useTaskAgents, useTaskList, useTaskListSettings } from "./useTasks";
 import { useTasksEnvironment } from "./useTasksEnvironment";
 
 /** The parts that unfold here, by the names `openFilterSections` keeps. */
@@ -97,8 +98,18 @@ export function TaskFiltersScreen() {
     workflowVersion ?? CURRENT_TASK_WORKFLOW_VERSION,
     filters.status,
   );
-  const tags = workerTagOptions(list.view?.tasks ?? [], filters.tags);
-  const loadingTags = connected && access?.availability !== "unavailable" && list.view === null;
+  const tagLabelOf = useTagLabelOf(environmentId);
+  const agents = useTaskAgents(environmentId, access);
+  const tags = tagFilterOptions({
+    taskTags: list.view?.tasks.flatMap((task) => task.tags) ?? [],
+    agents,
+    chosen: filters.tags,
+  }).sort((left, right) => tagLabelOf(left).localeCompare(tagLabelOf(right)));
+  const loadingTags =
+    connected &&
+    access?.availability !== "unavailable" &&
+    access?.availability !== "failed" &&
+    list.view === null;
 
   // Kept while the rows are on screen: a choice never moves the row under the finger. The saved
   // project rather than this computer's, so it also comes first on the computer it belongs to.
@@ -261,7 +272,7 @@ export function TaskFiltersScreen() {
                   {...section("tags")}
                   title={gt`Tags`}
                   none={gt`All tags`}
-                  value={filters.tags.length > 0 ? filters.tags.join(", ") : null}
+                  value={filters.tags.length > 0 ? filters.tags.map(tagLabelOf).join(", ") : null}
                 >
                   <Choices>
                     <Choice
@@ -274,7 +285,7 @@ export function TaskFiltersScreen() {
                       <Choice
                         key={tag}
                         several
-                        label={tag}
+                        label={tagLabelOf(tag)}
                         selected={filters.tags.includes(tag)}
                         onPress={() => chooseWorkerFilters({ tags: toggledTag(filters.tags, tag) })}
                       />

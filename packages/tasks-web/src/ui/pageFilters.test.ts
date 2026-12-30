@@ -9,6 +9,7 @@ import {
   onlyChoice,
   toggledChoice,
 } from "@t3tools/tasks-client/filterChoice";
+import { TASK_TAG_NONE } from "@t3tools/tasks-contracts/v1";
 
 function memoryStorage(): Storage {
   const store = new Map<string, string>();
@@ -137,7 +138,7 @@ test("filters saved with one value each still load, showing active tasks", async
 });
 
 test("trigger tags come from enabled, unarchived agents only", async () => {
-  const { agentTriggerTags } = await import("./pageFilters.ts");
+  const { agentTriggerTags } = await import("./tagSuggestions.ts");
   NodeAssert.deepEqual(
     [
       ...agentTriggerTags([
@@ -232,14 +233,22 @@ test("an option switches alone, and every one on or off is All or nothing", () =
   NodeAssert.deepEqual(pick(two, "To Do"), ALL_CHOICE, "every one on is All");
 });
 
-test("tags picked one by one stay a pick when every one is on, as a task can have none", () => {
-  const pick = (choice: FilterChoice, value: string, options: readonly string[]) =>
-    toggledChoice(choice, value, options, true);
-  NodeAssert.deepEqual(pick(NO_CHOICE, "docs", ["docs"]), onlyChoice(["docs"]));
-  const both = pick(onlyChoice(["docs"]), "bug", ["bug", "docs"]);
-  NodeAssert.deepEqual(both, onlyChoice(["docs", "bug"]));
-  NodeAssert.deepEqual(pick(both, "docs", ["bug", "docs"]), onlyChoice(["bug"]));
-  const hidden = pick(ALL_CHOICE, "docs", ["bug", "docs"]);
-  NodeAssert.deepEqual(pick(hidden, "docs", ["bug", "docs"]), ALL_CHOICE, "a hidden one back on");
-  NodeAssert.deepEqual(pick(hidden, "bug", ["bug", "docs"]), NO_CHOICE);
+test("the same tags on give the same tasks, however they were picked", async () => {
+  const { DEFAULT_TASKS_PAGE_FILTERS, matchesTaskFilters } = await import("./pageFilters.ts");
+  const options = ["docs", "notes", "web", TASK_TAG_NONE];
+  const pick = (choice: FilterChoice, ...values: string[]) =>
+    values.reduce((next, value) => toggledChoice(next, value, options), choice);
+  const tasks = [["docs", "web"], ["notes"], ["web"], []];
+  const passing = (tags: FilterChoice) =>
+    tasks.filter((taskTags) =>
+      matchesTaskFilters(
+        { status: "To Do", tags: taskTags, runCounts: [] },
+        { ...DEFAULT_TASKS_PAGE_FILTERS, tags },
+      ),
+    );
+  const picked = pick(NO_CHOICE, "docs", "notes");
+  const left = pick(ALL_CHOICE, "web", TASK_TAG_NONE);
+  NodeAssert.deepEqual(passing(picked), [["docs", "web"], ["notes"]]);
+  NodeAssert.deepEqual(passing(left), passing(picked));
+  NodeAssert.deepEqual(passing(pick(ALL_CHOICE, "web")), [["docs", "web"], ["notes"], []]);
 });

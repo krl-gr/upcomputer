@@ -9,7 +9,9 @@ import { WebView } from "react-native-webview";
 import { useAppForeground } from "../../lib/appState";
 import { uuidv4 } from "../../lib/uuid";
 import { webViewDecelerationRate } from "../../lib/webViewDecelerationRate";
+import { WebPageEdge } from "../../native/WebPageEdge";
 import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
+import { useAdaptiveWorkspaceLayout } from "../layout/adaptive-workspace-context";
 import { useHtmlRenderTheme } from "../threads/HtmlRenderWebView";
 import { ArtifactNotice } from "./ArtifactNotice";
 import {
@@ -74,6 +76,7 @@ function PageWebView(
 ) {
   const gt = useGT();
   const { page, insets, annotating } = props;
+  const { layout } = useAdaptiveWorkspaceLayout();
   const view = useRef<WebView<object>>(null);
   const appTheme = useHtmlRenderTheme();
   const theme = {
@@ -129,7 +132,11 @@ function PageWebView(
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the running page draws its own outlines
   useEffect(() => send({ upArtifact: "annotate", on: annotating }), [annotating]);
   return (
-    <View className="flex-1" style={{ backgroundColor: appTheme.variables["--background"] }}>
+    <WebPageEdge
+      style={{ flex: 1, backgroundColor: appTheme.variables["--background"] }}
+      // Beside a list the effect is a flat strip in the app's colors.
+      hidesTopEffect={layout.usesSplitView}
+    >
       <WebView<object>
         ref={view}
         source={{ html }}
@@ -164,6 +171,6 @@ function PageWebView(
           <ArtifactNotice title={gt`This artifact didn't load`} onRetry={props.onRetry} />
         </View>
       ) : null}
-    </View>
+    </WebPageEdge>
   );
 }

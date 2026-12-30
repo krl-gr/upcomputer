@@ -64,8 +64,8 @@ export function onboardingTurnNote<E, R>(input: {
   return input.personMessagedElsewhere.pipe(
     Effect.map((elsewhere) =>
       elsewhere
-        ? "[UpComputer onboarding note: this is not the user's first conversation. Do not make the onboarding offer; just answer the message.]"
-        : "[UpComputer onboarding note: this is the user's first conversation. Make the one-time onboarding offer from your instructions in this reply.]",
+        ? "[Up.computer onboarding note: this is not the user's first conversation. Do not make the onboarding offer; just answer the message.]"
+        : "[Up.computer onboarding note: this is the user's first conversation. Make the one-time onboarding offer from your instructions in this reply.]",
     ),
   );
 }

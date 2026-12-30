@@ -174,6 +174,7 @@ export const make = Effect.gen(function* () {
   const path = yield* Path.Path;
   const workspacePaths = yield* WorkspacePaths.WorkspacePaths;
   const workspaceSearchIndexes = yield* WorkspaceSearchIndex.WorkspaceSearchIndexMap;
+  const isWindows = yield* HostProcess.isWindows;
   let pendingSymlinkTargetStats = 0;
   const statSymlinkTarget = (candidate: { readonly name: string; readonly fullPath: string }) => {
     if (pendingSymlinkTargetStats >= MAX_PENDING_SYMLINK_TARGET_STATS) {
@@ -181,10 +182,13 @@ export const make = Effect.gen(function* () {
     }
     pendingSymlinkTargetStats++;
     return NodeFSP.stat(candidate.fullPath)
-      .then(
-        (stats) => (stats.isDirectory() ? candidate : null),
-        () => null,
-      )
+      .then(async (stats) => {
+        if (!stats.isDirectory()) return null;
+        // Windows lets nobody list its hidden links for old programs, such as `Application Data`.
+        if (isWindows) await (await NodeFSP.opendir(candidate.fullPath)).close();
+        return candidate;
+      })
+      .catch(() => null)
       .finally(() => {
         pendingSymlinkTargetStats--;
       });

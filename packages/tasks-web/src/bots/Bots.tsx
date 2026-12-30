@@ -670,6 +670,14 @@ export function BotRow({
     ) : (
       <span className={nameClassName}>{bot.agent.name}</span>
     );
+  // The face shows the status as a picture, such as a question mark; this says it.
+  const spokenStatus = detail ?? (status.label && m(status.label.label));
+  const nameAndStatus = (
+    <>
+      {name}
+      {spokenStatus ? <span className="sr-only">{spokenStatus}</span> : null}
+    </>
+  );
   const tasksButton = (
     <TaskThreadTasksButton
       environmentId={environmentId}
@@ -739,7 +747,7 @@ export function BotRow({
                 {twoLine ? (
                   <span className={BOT_ROW_TEXT}>
                     <span className="flex h-5 items-center gap-2">
-                      {name}
+                      {nameAndStatus}
                       <span className="relative flex h-5 min-w-5 shrink-0 items-center justify-end gap-1">
                         {bot.chatHasTasks ? tasksButton : null}
                         <span
@@ -773,7 +781,7 @@ export function BotRow({
                   </span>
                 ) : (
                   <>
-                    {name}
+                    {nameAndStatus}
                     <SidebarListRowEnd pinned={tasksMenuOpen} action={settingsButton}>
                       <BotStatusLabel status={status} />
                       <TaskThreadRunCounts

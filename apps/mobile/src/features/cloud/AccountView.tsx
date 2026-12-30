@@ -5,7 +5,7 @@ import {
   UserProfileView,
 } from "@clerk/expo/native-components";
 import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 
 import { T3ConnectProfilePage } from "./T3ConnectProfilePage";
 
@@ -17,6 +17,9 @@ const USER_PROFILE_CUSTOM_PAGES = [
     content: <T3ConnectProfilePage />,
   },
 ] satisfies UserProfileCustomPage[];
+
+/** As wide as a phone's form in a wider Android window. */
+const SIGN_IN_MAX_WIDTH = 480;
 
 /** Sign-in or the profile. Signing in or out finishes its job, so it closes. */
 export function AccountView(props: { readonly onClose: () => void }) {
@@ -34,6 +37,7 @@ export function AccountView(props: { readonly onClose: () => void }) {
     if (shownSignedIn !== null && isLoaded && (isSignedIn === true) !== shownSignedIn) onClose();
   }, [isLoaded, isSignedIn, onClose, shownSignedIn]);
 
+  const signIn = <AuthView isDismissible={false} onHostBack={onClose} />;
   return (
     <View collapsable={false} className="flex-1 overflow-hidden bg-sheet">
       {shownSignedIn === null ? null : shownSignedIn ? (
@@ -42,8 +46,12 @@ export function AccountView(props: { readonly onClose: () => void }) {
           isDismissible={false}
           onHostBack={onClose}
         />
+      ) : Platform.OS === "android" ? (
+        <View className="w-full flex-1 self-center" style={{ maxWidth: SIGN_IN_MAX_WIDTH }}>
+          {signIn}
+        </View>
       ) : (
-        <AuthView isDismissible={false} onHostBack={onClose} />
+        signIn
       )}
     </View>
   );

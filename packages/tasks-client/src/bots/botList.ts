@@ -160,9 +160,10 @@ export function createBotLists(options: BotListsOptions) {
       const store = storeFor(environmentId);
       store.listeners.add(listener);
       if (store.listeners.size === 1) {
-        // Whatever changes a bot arrives as a run or agent change. A dropped stream keeps the last
-        // list without an error: its reconnect resyncs, which also asks a server without bots
-        // again. A stream that never connected still asks, so the list loads or says it failed.
+        // Another client's edits and a bot's finished messages arrive as run and agent changes;
+        // task edits never change bots. A dropped stream keeps the last list without an error:
+        // its reconnect resyncs, which also asks a server without bots again. A stream that
+        // never connected still asks, so the list loads or says it failed.
         store.stopChanges = options.client(environmentId).tasks.subscribe(
           (change) => {
             if (

@@ -56,7 +56,7 @@ import { ScreenScrollView } from "../../components/ui/ScreenScrollView";
 import { useBarOverlap } from "../../components/ui/useBarInset";
 import { useEnvironments } from "../../state/environments";
 import { environmentSession } from "../../state/session";
-import { workspaceHasColumns } from "../layout/workspace/workspace-selection-store";
+import { settingsShowsColumns } from "../layout/workspace/workspace-selection-store";
 import { useReasonAlert } from "./components/ProblemRow";
 import { SettingsRow } from "./components/SettingsRow";
 import { SettingsScreen } from "./components/SettingsScreen";
@@ -325,7 +325,7 @@ function ProviderDetail(props: {
           setDraft(clearedProviderDraft);
           if (!row.isDefault && navigation.isFocused()) {
             leavingRef.current = true;
-            leaveSettingsPage(navigation, workspaceHasColumns(), "SettingsProviderAccounts");
+            leaveSettingsPage(navigation, settingsShowsColumns(), "SettingsProviderAccounts");
           }
         });
       },

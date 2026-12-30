@@ -3,6 +3,7 @@ import {
   latestRootProviderFailure,
   latestRootProviderFailureItem,
   latestUnheldRun,
+  orchestrationV2WorktreePending,
   threadErrorSummary,
   usageLimitRunPresentedAsLatest,
   usageLimitNoticeResetAt,
@@ -475,9 +476,11 @@ export function deriveResumableRunId(
   projection: Pick<
     ThreadStructure,
     "runs" | "turnItems" | "attempts" | "providerTurns" | "providerThreads" | "providerSessions"
-  >,
+  > & { readonly thread: Pick<ThreadStructure["thread"], "worktreePath"> },
   runtime: Pick<ThreadStructureRuntime, "lastErrorClass"> | null,
 ): RunId | null {
+  // The server holds a continuation until the worktree exists, so only its setup's Retry helps.
+  if (orchestrationV2WorktreePending(projection.thread.worktreePath, projection.runs)) return null;
   const run = latestExecutedRun(projection.runs);
   const failure = latestRootProviderFailure(run, projection.turnItems);
   const resumable =

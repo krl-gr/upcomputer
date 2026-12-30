@@ -4,8 +4,9 @@ Up.computer ships text and settings that steer agents: the default task instruct
 (`TaskPromptSettings`), the standard task statuses, the Tasks list's default group order and
 workflow behavior such as Failed on crashed runs. Users build on them in different ways: the
 same status can mean "not approved" to one user and "queued for a worker" to another, and even a
-reworded sentence changes what agents do. So no build changes them on an existing install
-silently.
+reworded sentence changes what agents do. So no build changes statuses, workflow behavior or
+anything a user wrote on an existing install without asking. Default text nobody edited follows the
+release: a notice about text the user never saw only made them read our internals.
 
 ## The rule
 
@@ -31,8 +32,10 @@ judges a change small enough to skip it. Bug fixes and other code changes are no
 
 Migration 044 gives every known entry a row: applied on a new install (it was just seeded with
 today's defaults), pending otherwise. When the server starts it gives entries a later build added
-a row (pending, or applied when the install already runs the entry's workflow). In "Apply
-automatically" mode it then applies a pending entry as shipped only when nothing the user wrote
+a row (pending, or applied when the install already runs the entry's workflow). In "Ask me" mode,
+the default, it then applies the pending entries that only change default text the user never
+edited. The user sees them as applied in Settings and can revert the text there. In "Apply
+automatically" mode it applies a pending entry as shipped only when nothing the user wrote
 would change: the entry's prompts still hold their "before" (or "after") text, and no worker
 instructions, project additions or All chats text name a status the entry renames. Everything
 else waits for the user, who applies it with a bot (the brief from `instructionUpdatesBrief`) or

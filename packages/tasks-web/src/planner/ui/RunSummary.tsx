@@ -4,6 +4,7 @@ import { BotIcon } from "lucide-react";
 import { cn } from "../../../../../apps/web/src/lib/utils.ts";
 import { TableRunCounts } from "../../ui/RunCountNumbers.tsx";
 import { TablePill } from "../../ui/TablePill.tsx";
+import { tagLabel } from "../../ui/tagSuggestions.ts";
 import { TaskTagChips } from "../../ui/TaskTagChips.tsx";
 import { groupTaskRunCounts, taskRunPresentation } from "../../ui/taskRunPresentation.ts";
 import type { PlannerTask } from "@t3tools/tasks-client/planner/pendingOps";
@@ -19,7 +20,7 @@ import { usePlanner } from "./plannerContext.ts";
 export function RunSummary(props: { readonly task: PlannerTask }) {
   const gt = useGT();
   const m = useMessages();
-  const { triggerTags, openInTable } = usePlanner();
+  const { triggerTags, agents, openInTable } = usePlanner();
   const { task } = props;
   const latest = taskRunPresentation(task.latestRunStatus ?? undefined, false, task.status);
   const groups = groupTaskRunCounts(task.runCounts, task.status);
@@ -31,7 +32,11 @@ export function RunSummary(props: { readonly task: PlannerTask }) {
             <BotIcon className="size-3.5" aria-hidden />
             {gt`Workers`}
           </TablePill>
-          <TaskTagChips tags={task.tags} triggerTags={triggerTags} />
+          <TaskTagChips
+            tags={task.tags}
+            triggerTags={triggerTags}
+            labelOf={(tag) => tagLabel(tag, agents, gt`Bot`)}
+          />
         </>
       ) : null}
       {latest ? (

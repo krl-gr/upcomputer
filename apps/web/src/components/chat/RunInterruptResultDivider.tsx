@@ -1,8 +1,10 @@
 import { useAtomValue } from "@effect/atom-react";
+import { runStopReasonLabel } from "@t3tools/client-runtime/contract-labels";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { runInterruptReason } from "@t3tools/client-runtime/work-log/run-end";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { OrchestrationV2TurnItem } from "@t3tools/contracts/orchestrationV2";
-import { useGT } from "gt-react";
+import { useGT, useMessages } from "gt-react";
 import { CheckIcon, CircleStopIcon, XIcon, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -27,6 +29,7 @@ export function RunInterruptResultDivider(props: {
   readonly stoppedBy?: ReactNode;
 }) {
   const { item } = props;
+  const m = useMessages();
   // The timeline hides the request row, but the thread keeps it next to its result.
   const requestMessage = useAtomValue(
     environmentThreadDetails.threadAtom(scopeThreadRef(props.environmentId, item.threadId)),
@@ -42,7 +45,10 @@ export function RunInterruptResultDivider(props: {
   );
   return (
     <RunInterruptResultDividerView
-      resultMessage={item.message}
+      resultMessage={runStopReasonLabel(
+        runInterruptReason(requestMessage ?? undefined, item.message),
+        m,
+      )}
       requestMessage={requestMessage}
       stoppedBy={props.stoppedBy}
     />

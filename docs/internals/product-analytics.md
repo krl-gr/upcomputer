@@ -65,7 +65,10 @@ over `T3CODE_TELEMETRY_ENABLED=true`), a managed policy with `telemetry: false`,
 directory. The variables and the policy win; the switch then shows locked. Switching off drops the buffer and the failed batch and sends no event about
 it. Relay tracing reads the same marker through
 [TelemetryOptOut](../../apps/server/src/telemetry/TelemetryOptOut.ts), and the server reports
-the result to browsers as `observability.relayTracingAllowed`.
+the result to browsers as `observability.relayTracingAllowed`. The server also sends no relay
+traces while its computer is not linked to UpComputer Connect
+([relayTracesWanted](../../apps/server/src/cloud/relayTracesWanted.ts)): upstream traces requests
+that every start makes, and our privacy page promises traces only for Connect.
 
 ## Test traffic
 

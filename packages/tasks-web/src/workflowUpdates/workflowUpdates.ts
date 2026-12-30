@@ -1,5 +1,6 @@
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
+  changesOnlyText,
   instructionUpdateById,
   isPendingInstructionUpdate,
   type InstructionUpdateEntry,
@@ -28,9 +29,13 @@ export interface InstructionUpdatesView {
   readonly entries: ReadonlyArray<InstructionUpdateView>;
   /** Waiting for a decision, the dismissed ones included. */
   readonly pending: ReadonlyArray<InstructionUpdateView>;
-  /** The bell's card: pending and not dismissed. */
+  /** The bell's card: pending and not dismissed, less new default text the user never edited. */
   readonly notice: ReadonlyArray<InstructionUpdateView>;
 }
+
+/** Something the user wrote is what the entry waits for, not an earlier entry they left or kept. */
+const heldByUserEdit = (status: InstructionUpdateStatus) =>
+  status.touchesEditedText && status.keptFrom === undefined;
 
 const EMPTY_VIEW: InstructionUpdatesView = { mode: "ask", entries: [], pending: [], notice: [] };
 
@@ -48,7 +53,11 @@ export function instructionUpdatesView(data: InstructionUpdates | null): Instruc
     mode: data.mode,
     entries,
     pending,
-    notice: pending.filter(({ status }) => status.state === "pending"),
+    notice: pending.filter(
+      ({ entry, status }) =>
+        status.state === "pending" &&
+        (data.mode === "auto" || !changesOnlyText(entry) || heldByUserEdit(status)),
+    ),
   };
 }
 

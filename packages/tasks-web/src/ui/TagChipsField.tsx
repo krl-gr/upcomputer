@@ -4,7 +4,7 @@ import { useGT } from "gt-react";
 
 import { Button } from "../../../../apps/web/src/components/ui/button.tsx";
 import { Popover, PopoverPopup } from "../../../../apps/web/src/components/ui/popover.tsx";
-import { tagsWithAdded } from "@t3tools/tasks-client/tags/tagSuggestions";
+import { tagsWithAdded, typedTag } from "@t3tools/tasks-client/tags/tagSuggestions";
 import { TablePill } from "./TablePill.tsx";
 import type { TagSuggestion } from "./tagSuggestions.ts";
 
@@ -17,6 +17,8 @@ import type { TagSuggestion } from "./tagSuggestions.ts";
  */
 export function TagChipsField(props: {
   readonly tags: readonly string[];
+  /** A tag as people read it. */
+  readonly labelOf: (tag: string) => string;
   readonly suggest: (query: string) => readonly TagSuggestion[];
   readonly disabled?: boolean;
   readonly onChange: (tags: string[]) => void;
@@ -47,7 +49,7 @@ export function TagChipsField(props: {
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter") {
       event.preventDefault();
-      add(suggestions[activeIndex]?.tag ?? query);
+      add(suggestions[activeIndex]?.tag ?? typedTag(query, props.suggest(query)));
     } else if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
@@ -66,11 +68,11 @@ export function TagChipsField(props: {
     <div className="flex min-w-0 flex-wrap items-center justify-end gap-1">
       {props.tags.map((tag) => (
         <TablePill key={tag} className="max-w-full pe-0.5">
-          <span className="truncate">{tag}</span>
+          <span className="truncate">{props.labelOf(tag)}</span>
           <button
             type="button"
             className="flex size-4 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground disabled:pointer-events-none"
-            aria-label={gt`Remove tag ${{ tag }}`}
+            aria-label={gt`Remove tag ${{ tag: props.labelOf(tag) }}`}
             disabled={props.disabled}
             onClick={() => props.onChange(props.tags.filter((other) => other !== tag))}
           >
@@ -102,7 +104,7 @@ export function TagChipsField(props: {
             }}
             onKeyDown={onKeyDown}
             onBlur={() => {
-              add(query);
+              add(typedTag(query, props.suggest(query)));
               close();
             }}
           />
@@ -128,7 +130,7 @@ export function TagChipsField(props: {
                   onPointerDown={(event) => event.preventDefault()}
                   onClick={() => add(suggestion.tag)}
                 >
-                  <span className="min-w-0 truncate">{suggestion.tag}</span>
+                  <span className="min-w-0 truncate">{suggestion.label}</span>
                   {suggestion.agents.length > 0 ? (
                     <span className="ms-auto min-w-0 truncate text-xs text-muted-foreground">
                       {suggestion.agents.join(", ")}

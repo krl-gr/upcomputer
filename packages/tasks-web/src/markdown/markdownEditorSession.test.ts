@@ -4,6 +4,7 @@ import { editorViewCtx } from "@milkdown/core";
 import { DOMParser } from "@milkdown/prose/model";
 import type { EditorView } from "@milkdown/prose/view";
 import { TextSelection } from "@milkdown/prose/state";
+import { DEFAULT_CUSTOM_INSTRUCTIONS } from "@t3tools/contracts/settings";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { MarkdownEditorSession } from "./markdownEditorCore.ts";
@@ -136,6 +137,32 @@ describe("MarkdownEditorSession", () => {
     editor.blur();
     expect(editor.text()).toBe("Agent text");
     expect(editor.onChange).not.toHaveBeenCalled();
+  });
+
+  it("keeps the hidden onboarding markers while their block has text, and drops them with it", async () => {
+    const editor = await open(DEFAULT_CUSTOM_INSTRUCTIONS);
+    const remove = (from: string, to: string) => {
+      const { doc, tr } = editor.view.state;
+      let start = 0;
+      let end = 0;
+      doc.descendants((node, pos) => {
+        const text = node.text ?? "";
+        if (text.includes(from)) start = pos + text.indexOf(from);
+        if (text.includes(to)) end = pos + text.indexOf(to) + to.length;
+      });
+      editor.view.dispatch(
+        tr.setSelection(TextSelection.create(doc, start, end)).deleteSelection(),
+      );
+      return editor.onChange.mock.lastCall![0];
+    };
+
+    const partly = remove("One-time onboarding", "ignore it.");
+    expect(partly).toContain("<!-- onboarding: remove after setup -->");
+    expect(partly).toContain("<!-- /onboarding -->");
+
+    const emptied = remove("Skip the offer", "agents or how to work.");
+    expect(emptied).toContain("In Up.computer, work is delegated.");
+    expect(emptied).not.toContain("onboarding");
   });
 });
 

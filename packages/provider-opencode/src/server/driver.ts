@@ -1,6 +1,6 @@
 import { resolveProviderProbeTimeoutMs } from "@t3tools/provider-core/server/snapshotProbe";
 import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
-import type { ServerProviderModel } from "@t3tools/contracts/server";
+import type { ServerProvider, ServerProviderModel } from "@t3tools/contracts/server";
 import { settingsSecretLiteral } from "@t3tools/contracts/settingsSecretValue";
 import { OpenCodeSettings } from "../settings.ts";
 import * as Cause from "effect/Cause";
@@ -35,6 +35,7 @@ import { AgentScope } from "@t3tools/shared/AgentScope";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { compareSemverVersions } from "@t3tools/shared/semver";
 import type * as OpenCodeAdapter from "./adapter.ts";
+import { withLocalOpenCode } from "./localOpenCode.ts";
 import { OpenCode2ProviderCapabilities, OpenCodeProviderCapabilities } from "./capabilities.ts";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import type { ProviderTextGeneration } from "@t3tools/provider-core/server/textGeneration";
@@ -50,6 +51,7 @@ import {
   makeOpenCode2CatalogWatch,
   makeOpenCode2ModelLoader,
   makePendingOpenCodeProvider,
+  refreshOpenCodeModelCatalog,
   openCode2CommandsToServerProviderSlashCommands,
   openCode2ProviderModels,
   openCode2SkillsToServerProviderSkills,
@@ -323,6 +325,14 @@ export const OpenCodeDriver: ProviderDriver<
       // The instance registry has already read a referenced password from its secret provider.
       serverPassword: settingsSecretLiteral(config.serverPassword),
     } satisfies OpenCodeSettings;
+    const findLocalOpenCode = (snapshot: ServerProvider) =>
+      withLocalOpenCode(
+        effectiveConfig,
+        processEnv,
+      )(snapshot).pipe(
+        Effect.provideService(FileSystem.FileSystem, fileSystem),
+        Effect.provideService(Path.Path, pathService),
+      );
     const probeRuntime = (probeEnv: NodeJS.ProcessEnv) =>
       probeOpenCodeRuntime(effectiveConfig, probeEnv).pipe(
         Effect.provideService(HttpClient.HttpClient, httpClient),
@@ -582,11 +592,24 @@ export const OpenCodeDriver: ProviderDriver<
           return workspace;
         }).pipe(Effect.scoped),
       );
+    // The composer's skills can start the server while the first check still refreshes the catalog,
+    // so both wait for one refresh. Only the first start waits: later ones find a catalog on disk,
+    // and offline each would wait out the refresh's whole deadline.
+    const refreshCatalog = yield* Effect.cachedWithTTL(
+      refreshOpenCodeModelCatalog(
+        openCodeRuntime,
+        effectiveConfig.binaryPath,
+        host.paths.cwd,
+        processEnv,
+      ),
+      "1 minute",
+    );
+    const firstCatalogRefresh = yield* Effect.cached(refreshCatalog);
     const serverOwner = yield* OpenCodeServerOwner.make({
       binaryPath: effectiveConfig.binaryPath,
       directory: host.paths.cwd,
       ...(effectiveConfig.serverPassword ? { serverPassword: effectiveConfig.serverPassword } : {}),
-      environment: processEnv,
+      environment: firstCatalogRefresh.pipe(Effect.as(processEnv)),
     });
     const textGeneration = selectOpenCodeRuntimeTextGeneration(
       resolveRuntime,
@@ -678,6 +701,7 @@ export const OpenCodeDriver: ProviderDriver<
           loadOpenCode2Models,
           processEnv,
           host.compatibility,
+          refreshCatalog,
         ).pipe(
           Effect.annotateLogs({ providerInstanceId: instanceId }),
           Effect.annotateSpans({ providerInstanceId: instanceId }),
@@ -692,6 +716,7 @@ export const OpenCodeDriver: ProviderDriver<
         ...(installedVersion === undefined ? {} : { installedVersion }),
       })),
       Effect.map(stampIdentity),
+      Effect.flatMap(findLocalOpenCode),
       Effect.provideService(OpenCodeServerOwner.OpenCodeServerOwner, serverOwner),
       Effect.provideService(OpenCodeRuntime.OpenCodeRuntime, openCodeRuntime),
     );
@@ -814,7 +839,10 @@ export const OpenCodeDriver: ProviderDriver<
         snapshot.status !== "ready" &&
         snapshot.auth.status === "unknown",
       initialSnapshot: (settings) =>
-        makePendingOpenCodeProvider(settings.provider).pipe(Effect.map(stampIdentity)),
+        makePendingOpenCodeProvider(settings.provider).pipe(
+          Effect.map(stampIdentity),
+          Effect.flatMap(findLocalOpenCode),
+        ),
       checkProvider,
       checkUsageLimits,
       recoverUsageOnInterval: true,

@@ -137,6 +137,7 @@ import {
   isFailedHistoryLoad,
 } from "./MessagesTimeline.logic";
 import { type ThreadFindMatch } from "./threadFind";
+import { THREAD_FIND_BAR_RESERVED_HEIGHT } from "./ThreadFindBar";
 import { useThreadFindNavigation } from "./useThreadFindNavigation";
 import { TooltipProvider, TooltipScrollDismissArea } from "../ui/tooltip";
 import { WorktreeSetupCard } from "./WorktreeSetupCard";
@@ -1692,8 +1693,15 @@ const ConversationTimeline = memo(function ConversationTimeline({
         </div>
       </div>
     );
+  const activeFindRowIndex = activeFindMatch
+    ? rows.findIndex((row) => row.id === activeFindMatch.entryId)
+    : -1;
   const listHeader = (
     <>
+      {/* The list cannot scroll its first row out from under the find bar. */}
+      {activeFindRowIndex === 0 ? (
+        <div style={{ height: THREAD_FIND_BAR_RESERVED_HEIGHT }} />
+      ) : null}
       {parentThreadLink === null ? listHeaderLeadingContent : null}
       {historyControls ? <TimelineHistoryControl {...historyControls} /> : null}
       {parentThreadLink !== null ? listHeaderLeadingContent : null}
@@ -1835,7 +1843,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
     query: normalizedFindQuery,
     match: activeFindMatch,
     navigationId: findNavigationId,
-    rowIndex: activeFindMatch ? rows.findIndex((row) => row.id === activeFindMatch.entryId) : -1,
+    rowIndex: activeFindRowIndex,
     listRef,
     contentInsetEndAdjustment,
   });

@@ -2,6 +2,7 @@ import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/model
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedProjectRef } from "@t3tools/contracts/environment";
 import type { BotList } from "@t3tools/tasks-client/bots/botList";
+import type { TasksWebAvailability } from "@t3tools/tasks-client/rpc";
 import { activeBots, addressableBots } from "@t3tools/tasks-client/bots/bots";
 import {
   botTaskRunRequest,
@@ -44,7 +45,7 @@ export type BotSection =
  */
 export function botSectionOf(
   environmentId: EnvironmentId,
-  availability: "loading" | "unavailable" | "enabled",
+  availability: TasksWebAvailability,
   list: BotList,
   known: { readonly saved?: ReadonlyArray<Bot> | null; readonly connected?: boolean } = {},
 ): BotSection | null {
@@ -52,7 +53,8 @@ export function botSectionOf(
   if (list.loaded) return { environmentId, state: "ready", bots: list.bots };
   if (known.saved) return { environmentId, state: "ready", bots: known.saved, saved: true };
   if (known.connected === false) return null;
-  if (availability === "enabled" && list.failed) return { environmentId, state: "failed" };
+  if (availability === "failed" || (availability === "enabled" && list.failed))
+    return { environmentId, state: "failed" };
   return { environmentId, state: "loading" };
 }
 
@@ -153,9 +155,7 @@ export function botStatusOf(
       completedAt: run?.completedAt,
       lastVisitedAt: chat?.lastVisitedAt,
     }),
-    botTaskRunRequestStatus(
-      botTaskRunRequest((bot.activeTaskRunThreadIds ?? []).map(shell), bot.chatTaskAsks),
-    ),
+    botTaskRunRequestStatus(botTaskRunRequest((bot.activeTaskRunThreadIds ?? []).map(shell))),
   );
 }
 

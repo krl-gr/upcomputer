@@ -22,6 +22,7 @@ const UNSUPPORTED: ArtifactList = {
   failed: false,
   unsupported: true,
 };
+const FAILED: ArtifactList = { ...UNSUPPORTED, loaded: false, failed: true, unsupported: false };
 
 /** The environments' lists as one store: each starts once its server is known to have Tasks. */
 export function createArtifactListsSource(
@@ -52,11 +53,11 @@ export function createArtifactListsSource(
       };
     },
     read: (): ScopedArtifactList => {
-      const next = environmentIds.map((environmentId) =>
-        readAccess(environmentId).availability === "unavailable"
-          ? UNSUPPORTED
-          : store.readList(environmentId),
-      );
+      const next = environmentIds.map((environmentId) => {
+        const { availability } = readAccess(environmentId);
+        if (availability === "unavailable") return UNSUPPORTED;
+        return availability === "failed" ? FAILED : store.readList(environmentId);
+      });
       if (merged && next.every((list, index) => list === sources[index])) return merged;
       sources = next;
       merged = {
@@ -138,15 +139,19 @@ export function matchingArtifacts(
 
 export type ArtifactListStatus = "loading" | "failed" | "empty" | "no-match" | "ready";
 
-/** What the list says when `shown`, its artifacts that match, has none. */
+/**
+ * What the list says when `shown`, its artifacts that match, has none. `narrowed` is whether a
+ * filter or a search holds some back; without one, archived artifacts alone leave the list empty.
+ */
 export function artifactListStatus(
   all: ScopedArtifactList,
   shown: ReadonlyArray<ScopedArtifact>,
+  narrowed: boolean,
 ): ArtifactListStatus {
   if (shown.length > 0) return "ready";
   if (!all.loaded) return "loading";
   if (all.failed) return "failed";
-  return all.artifacts.length > 0 ? "no-match" : "empty";
+  return narrowed && all.artifacts.length > 0 ? "no-match" : "empty";
 }
 
 /** Every tag in use, whatever the filters. */

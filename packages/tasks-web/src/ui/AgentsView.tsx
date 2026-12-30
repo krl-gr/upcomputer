@@ -280,10 +280,7 @@ export function AgentTableRow(props: AgentTableRowProps) {
           {agent.name}
         </button>
       </td>
-      <td
-        className="align-middle truncate px-4 py-4 text-muted-foreground"
-        title={agent.config.interactionMode ?? "default"}
-      >
+      <td className="align-middle truncate px-4 py-4 text-muted-foreground" title={modelLabel}>
         {modelLabel}
       </td>
       <td className="align-middle truncate px-4 py-4 text-muted-foreground" title={triggerLabel}>
@@ -1016,7 +1013,7 @@ export function AgentsView(props: AgentsViewProps) {
                             }),
                           });
                         }}
-                        triggerClassName="h-8 w-auto max-w-full border-0 !bg-transparent text-right text-sm font-normal shadow-none [&_[data-composer-control-chevron]]:hidden"
+                        triggerClassName="h-8 w-auto max-w-full sm:max-w-full border-0 !bg-transparent text-right text-sm font-normal shadow-none [&_[data-composer-control-chevron]]:hidden"
                       />
                     ) : (
                       <span className="truncate text-foreground">{detailModelLabel}</span>
@@ -1380,7 +1377,7 @@ export function AgentsView(props: AgentsViewProps) {
                             };
                           })
                         }
-                        triggerClassName="h-8 w-auto max-w-full border-0 !bg-transparent text-right text-sm font-normal shadow-none [&_[data-composer-control-chevron]]:hidden"
+                        triggerClassName="h-8 w-auto max-w-full sm:max-w-full border-0 !bg-transparent text-right text-sm font-normal shadow-none [&_[data-composer-control-chevron]]:hidden"
                       />
                     </DetailSidebarRow>
                   ) : null}
@@ -1528,12 +1525,12 @@ export function AgentsView(props: AgentsViewProps) {
           ) : (
             // A container, so the Archived header can keep the visible width while the table scrolls.
             <div className="@container min-w-0 overflow-x-auto">
-              <table className="w-full min-w-[1000px] table-fixed border-collapse text-left text-sm">
+              <table className="w-full min-w-[640px] table-fixed border-collapse text-left text-sm">
                 <thead className="border-b border-border text-muted-foreground">
                   <tr>
                     <ProjectIconHeader />
                     <th className="w-[22%] py-3 pr-4 font-medium">{gt`Name`}</th>
-                    <th className="w-[25%] px-4 py-3 font-medium">{gt`Model`}</th>
+                    <th className="w-[28%] px-4 py-3 font-medium">{gt`Model`}</th>
                     <th className="px-4 py-3 font-medium">{gt`Triggers`}</th>
                     <th className="w-28 px-4 py-3 text-center font-medium">{gt`Status`}</th>
                   </tr>

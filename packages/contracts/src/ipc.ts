@@ -553,6 +553,9 @@ export interface PickFolderOptions {
   targetEnvironmentId?: string;
 }
 
+/** Marks the file input that `DesktopBridge.pickInputFiles` fills. */
+export const ATTACH_PICKER_TARGET_ATTRIBUTE = "data-attach-picker-target";
+
 export const PickFolderOptionsSchema = Schema.Struct({
   initialPath: Schema.optionalKey(Schema.NullOr(Schema.String)),
   targetEnvironmentId: Schema.optionalKey(Schema.String),
@@ -1262,6 +1265,8 @@ export interface DesktopBridge {
   pickFolder: (options?: PickFolderOptions) => Promise<string | null>;
   /** Maps a Windows path to the one a local backend (`primary` or `wsl:…`) sees; null when it cannot. */
   toLocalBackendPath: (backendId: string, windowsPath: string) => Promise<string | null>;
+  /** Picks files into the input marked with `ATTACH_PICKER_TARGET_ATTRIBUTE`; false when it did not open. */
+  pickInputFiles?: (projectPath: string | null) => Promise<boolean>;
   pickProjectFavicon: (initialPath?: string) => Promise<string | null>;
   pickThemeFiles: () => Promise<readonly PickedThemeFile[] | null>;
   setTheme: (theme: DesktopTheme) => Promise<void>;

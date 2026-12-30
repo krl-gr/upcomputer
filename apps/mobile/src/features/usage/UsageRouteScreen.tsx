@@ -46,7 +46,7 @@ import {
 } from "gt-react-native";
 import { WORKSPACE_TAB_LABELS } from "../layout/workspace/navigation-tabs";
 import { use, useRef, useState, type ReactNode } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { RefreshControl } from "../../components/ui/RefreshControl";
 import Animated, { FadeIn, ReduceMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -221,6 +221,8 @@ function UsageScreen(props: {
   const [refreshingUsage, setRefreshingUsage] = useState(false);
   const refreshingRef = useRef(false);
   const showingLimits = view === "limits";
+  // iPad keeps the switch where the other tabs have it, beside their range control.
+  const centersLimits = showingLimits && Platform.OS === "android";
   const metric: UsageChartMetric = view === "tokens" ? "tokens" : "cost";
   const progress = usageProgress(
     selectedEnvironments,
@@ -335,8 +337,10 @@ function UsageScreen(props: {
         >
           <View className="w-full gap-4 self-center" style={{ maxWidth: MAX_CONTENT_WIDTH }}>
             {wide ? (
-              <View className="flex-row items-center gap-3">
-                {showingLimits ? (
+              <View
+                className={cn("flex-row items-center gap-3", centersLimits && "w-1/2 self-center")}
+              >
+                {centersLimits ? null : showingLimits ? (
                   <View className="flex-1" />
                 ) : (
                   <SegmentedControl

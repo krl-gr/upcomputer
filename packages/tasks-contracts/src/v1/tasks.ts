@@ -42,6 +42,16 @@ export type TaskDateTime = typeof TaskDateTime.Type;
 export const TaskAudience = Schema.Literals(["agent", "person"]);
 export type TaskAudience = typeof TaskAudience.Type;
 
+/** The Inbox project's folder, below the server's home. */
+export const INBOX_FOLDER = "tasks-inbox";
+
+/**
+ * Whether a project is the Inbox, which takes the tasks created without a project. By its folder:
+ * a rename keeps that, and a project of the person's own can also be called Inbox.
+ */
+export const isInboxProject = (project: { readonly workspaceRoot: string }) =>
+  project.workspaceRoot.split(/[\\/]/).findLast((part) => part !== "") === INBOX_FOLDER;
+
 /** A routine is a person task planned again and again; it never starts agents. */
 export const TaskKind = Schema.Literals(["task", "routine"]);
 export type TaskKind = typeof TaskKind.Type;
@@ -98,22 +108,6 @@ export function taskStatusesFor(version: TaskWorkflowVersion): readonly string[]
 export function sameTaskStatus(left: string, right: string): boolean {
   const normalize = (status: string) => status.trim().replace(/\s+/g, " ").toLowerCase();
   return normalize(left) === normalize(right);
-}
-
-/** The status that asks the person to decide, in the install's workflow. */
-export function statusForPerson(version: TaskWorkflowVersion) {
-  return version === LEGACY_TASK_WORKFLOW_VERSION ? "Needs Input" : "Needs You";
-}
-
-/** `statusForPerson` of every workflow: an install that moved on may still have older tasks. */
-export const ASKING_TASK_STATUSES = [
-  statusForPerson(LEGACY_TASK_WORKFLOW_VERSION),
-  statusForPerson(CURRENT_TASK_WORKFLOW_VERSION),
-] as const;
-
-/** Whether a task's status says it waits for the person's answer. */
-export function taskAsksPerson(status: string | null | undefined): boolean {
-  return status != null && ASKING_TASK_STATUSES.some((asking) => sameTaskStatus(asking, status));
 }
 
 /** The statuses the planner sets on person tasks: Restore and Done. */
@@ -388,6 +382,8 @@ export const TaskPageCursor = Schema.Struct({
 export type TaskPageCursor = typeof TaskPageCursor.Type;
 /** The `lastRun` value for tasks that never ran. */
 export const TASK_LAST_RUN_NONE = "none";
+/** The tag value for tasks without tags. No real tag is empty. */
+export const TASK_TAG_NONE = "";
 /** Only tasks whose latest run (latest start) has this raw status, or `none`: never ran. */
 const TaskLastRunFilter = Schema.optional(TrimmedNonEmptyString);
 /** Only the values, or every value except them, which covers values that turn up later. */
@@ -399,7 +395,7 @@ export type TaskListChoice = typeof TaskListChoice.Type;
 /** Filters of several values. An older server ignores them, so a client checks its rows too. */
 const TaskListChoiceFields = {
   projectChoice: Schema.optional(TaskListChoice),
-  /** A task has a choice's tags when it has any of them. */
+  /** A task passes with any tag that the choice shows; `TASK_TAG_NONE` stands for having none. */
   tagChoice: Schema.optional(TaskListChoice),
   /** Values as in `lastRun`. */
   lastRunChoice: Schema.optional(TaskListChoice),
@@ -526,10 +522,7 @@ export const TaskChange = Schema.Struct({
   scheduleDates: Schema.optional(Schema.Array(Schema.String)),
   /** Reminders due now; absent when none are. */
   reminders: Schema.optional(Schema.Array(TaskReminder)),
-  /**
-   * An agent changed, a bot's chat got a finished message, or a task started or stopped waiting
-   * for the person's answer, so bot lists are stale; else absent.
-   */
+  /** An agent changed or a bot's chat got a finished message, so bot lists are stale; else absent. */
   agentsChanged: Schema.optional(Schema.Boolean),
   /** The list settings changed; absent when they did not. */
   listSettingsChanged: Schema.optional(Schema.Boolean),

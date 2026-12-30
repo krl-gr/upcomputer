@@ -421,6 +421,8 @@ export function BotSettingsScreen({ route }: StaticScreenProps<BotSettingsParams
           <Text className="text-base font-t3-medium text-foreground">{gt`Instructions`}</Text>
           <TextInput
             multiline
+            // The field grows with its text and the page scrolls.
+            scrollEnabled={false}
             accessibilityLabel={gt`Instructions`}
             placeholder={gt`What the bot does and how`}
             placeholderTextColorClassName="accent-foreground-muted"

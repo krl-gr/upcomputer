@@ -2,9 +2,10 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { TasksWebAccess } from "@t3tools/tasks-client/rpc";
 import { fetchTaskRuns, mergeTaskRuns } from "@t3tools/tasks-client/runs/taskRuns";
 import type { TaskAgent, TaskAgentRun, TaskId } from "@t3tools/tasks-contracts/v1";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 
 import { readTasksClient } from "./tasksRpc";
+import { useTaskAgents } from "./useTasks";
 
 export interface TaskRunsData {
   readonly runs: readonly TaskAgentRun[];
@@ -41,10 +42,11 @@ export function useTaskRuns(
   const enabled = access?.availability === "enabled" && access.canReadAgents;
   const key = `${environmentId}:${taskId}:${status ?? ""}`;
   const [snapshot, setSnapshot] = useState<RunsSnapshot | null>(null);
-  const [workers, setWorkers] = useState<{
-    readonly environmentId: EnvironmentId;
-    readonly byId: ReadonlyMap<string, TaskAgent>;
-  } | null>(null);
+  const agents = useTaskAgents(environmentId, access);
+  const workers = useMemo(
+    () => new Map(agents.map((agent) => [String(agent.id), agent])),
+    [agents],
+  );
   const request = useRef(0);
   const pages = useRef(1);
   const runsRef = useRef<readonly TaskAgentRun[]>([]);
@@ -107,27 +109,6 @@ export function useTaskRuns(
     };
   }, [enabled, environmentId, taskId, status]);
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- reads the computer's workers once, to name each run's worker
-  useEffect(() => {
-    if (!enabled) return;
-    let cancelled = false;
-    readTasksClient(environmentId)
-      .agents.search({ includeArchived: true })
-      .then(
-        (result) => {
-          if (!cancelled)
-            setWorkers({
-              environmentId,
-              byId: new Map(result.agents.map((agent) => [String(agent.id), agent])),
-            });
-        },
-        () => undefined,
-      );
-    return () => {
-      cancelled = true;
-    };
-  }, [enabled, environmentId]);
-
   const current = snapshot !== null && snapshot.key === key ? snapshot : null;
   const unavailable = !enabled && access !== null && access.availability !== "loading";
   return {
@@ -136,11 +117,8 @@ export function useTaskRuns(
     newest: snapshot?.newest?.taskId === taskId ? snapshot.newest : null,
     status: unavailable ? "unavailable" : (current?.status ?? "loading"),
     hasMore: current?.hasMore ?? false,
-    workers:
-      workers !== null && workers.environmentId === environmentId ? workers.byId : NO_WORKERS,
+    workers,
     loadMore: () => load(true),
     refresh: () => load(false),
   };
 }
-
-const NO_WORKERS: ReadonlyMap<string, TaskAgent> = new Map();

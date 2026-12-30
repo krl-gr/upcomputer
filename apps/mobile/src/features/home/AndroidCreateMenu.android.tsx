@@ -2,15 +2,20 @@ import { useNavigation } from "@react-navigation/native";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useGT } from "gt-react-native";
 import { type ReactNode, useState } from "react";
-import { Pressable, StyleSheet, View, type ViewInstance } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View, type ViewInstance } from "react-native";
 
 import { UpIcon, type UpIconName } from "../../components/up-icons/UpIcon";
 import { AppText } from "../../components/ui/AppText";
 import { OverlayPortal } from "../../components/ui/OverlayPortal";
 import { useHardwareBack } from "../../lib/backHandler";
+import { useProjects } from "../../state/entities";
 import { useWorkspaceState } from "../../state/workspace";
 import { useBotSections } from "../bots/botsData";
-import { chooseTasksEnvironment, tasksEnvironments } from "../tasks/taskListState";
+import {
+  chooseTasksEnvironment,
+  newWorkerTaskParams,
+  tasksEnvironments,
+} from "../tasks/taskListState";
 import { useTasksAccess } from "../tasks/tasksRpc";
 import { useTasksPreferences } from "../tasks/tasksPreferences";
 import { trackedPress } from "../observability/uiAnalytics";
@@ -27,7 +32,8 @@ interface CreateChoice {
 
 /**
  * What Chats can start, as the iPhone starts them from its group headers: a chat, a bot on the
- * first computer the Bots group shows, and a worker task on the computer Tasks shows.
+ * first computer the Bots group shows, and a worker task on the computer and in the project
+ * Tasks shows.
  */
 function useCreateChoices(onNewChat: () => void): ReadonlyArray<CreateChoice> {
   const gt = useGT();
@@ -38,6 +44,7 @@ function useCreateChoices(onNewChat: () => void): ReadonlyArray<CreateChoice> {
     .map((environment) => environment.environmentId);
   const botEnvironmentId = useBotSections(connected)[0]?.environmentId ?? null;
   const preferences = useTasksPreferences();
+  const projects = useProjects();
   const taskEnvironmentId = chooseTasksEnvironment(
     tasksEnvironments(environments),
     preferences.environmentId as EnvironmentId | null,
@@ -74,7 +81,10 @@ function useCreateChoices(onNewChat: () => void): ReadonlyArray<CreateChoice> {
       track: "tasks.create",
       onPress: () =>
         taskEnvironmentId !== null &&
-        navigation.navigate("TaskCreate", { environmentId: String(taskEnvironmentId) }),
+        navigation.navigate(
+          "TaskCreate",
+          newWorkerTaskParams(taskEnvironmentId, preferences.workerFilters, projects),
+        ),
     },
   ];
 }
@@ -109,6 +119,14 @@ export function AndroidCreateMenu(props: {
   const open = trackedPress("button", "fab.create", () =>
     containerNode?.measureInWindow((x, y, width, height) => setContainer({ x, y, width, height })),
   );
+  // The menu is laid out over the button's place at opening, which a turned or resized window moves.
+  const { width, height } = useWindowDimensions();
+  const windowSize = `${width}x${height}`;
+  const [openedIn, setOpenedIn] = useState(windowSize);
+  if (openedIn !== windowSize) {
+    setOpenedIn(windowSize);
+    close();
+  }
   useHardwareBack(container !== null, () => {
     close();
     return true;

@@ -549,14 +549,15 @@ function WorkspaceStackView(props: ViewProps & { readonly nativeColumns: boolean
   const descriptors = props.descriptors;
   const baseRoute = { key: `${props.state.key}:workspace`, name: "Workspace" };
   const visibleRoute = projection.detail.at(-1) ?? primaryRoute;
+  const visibleDescriptor = props.descriptors[visibleRoute.key]!;
   const workspacePage = !workspaceUsesColumns(workspace.state.selectedTab, workspace.settingsOpen);
   const baseDescriptor: Descriptor = {
     ...primaryDescriptor,
-    navigation: props.descriptors[visibleRoute.key]!.navigation,
+    navigation: visibleDescriptor.navigation,
     // Identify the real visible route under the stable envelope key, or useIsFocused closes media viewers.
     route: visibleRoute,
     // iOS takes the status bar style from this envelope screen, not from the screens inside the tabs.
-    options: { headerShown: false, statusBarStyle: primaryDescriptor.options.statusBarStyle },
+    options: { headerShown: false, statusBarStyle: visibleDescriptor.options.statusBarStyle },
     render: () => (
       <WorkspaceNativeTabs
         tabsInSidebarColumn={props.nativeColumns && !workspacePage && deviceType === "pad"}

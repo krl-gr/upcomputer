@@ -32,7 +32,7 @@ import { UpIcon, type UpIconName } from "../../components/up-icons/UpIcon";
 import { upBarIcon } from "../../components/up-icons/upBarIcons";
 import { GlassCapsule } from "./GlassBarButton";
 import { publishSidePanelRailItems } from "./sidePanelRail";
-import { SidePanelSearchContext } from "./sidePanelSearch";
+import { SidePanelSearchContext, SidePanelViewContext } from "./sidePanelSearch";
 import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
 import { WorkspaceSlotOptionsContext } from "../../native/v5-workspace-context";
 
@@ -106,7 +106,9 @@ export function SidePanelBarSlot(props: {
   );
   return (
     <WorkspaceSlotOptionsContext value={slot}>
-      <LeadingContext value={lift}>{props.children}</LeadingContext>
+      <LeadingContext value={lift}>
+        <SidePanelViewContext value>{props.children}</SidePanelViewContext>
+      </LeadingContext>
     </WorkspaceSlotOptionsContext>
   );
 }

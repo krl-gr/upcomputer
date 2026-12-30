@@ -4,6 +4,7 @@ import { useAtomValue } from "@effect/atom-react";
 import * as Option from "effect/Option";
 import { useState, type ReactNode } from "react";
 import { textDirection } from "../../textDirection";
+import { InlineCodeText } from "../InlineCodeText";
 import type {
   SourceControlDiscoveryResult,
   SourceControlProviderAuth,
@@ -168,7 +169,9 @@ function itemSummary({
   readonly authAccount: string | null;
   readonly resolve: MessageResolver;
 }) {
-  const installHint = sourceControlInstallHintText(item.installHint, resolve);
+  const installHint = (
+    <InlineCodeText text={sourceControlInstallHintText(item.installHint, resolve)} />
+  );
   if (isVcsNotReady(item)) {
     return (
       <span>

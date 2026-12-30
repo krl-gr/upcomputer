@@ -2,6 +2,7 @@ import { assert, it } from "@effect/vitest";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 import {
   ARTIFACT_MAX_ASSET_BYTES,
@@ -9,6 +10,7 @@ import {
   ARTIFACT_MAX_STATE_LENGTH,
   ArtifactConflict,
   type ArtifactChange,
+  type ArtifactId,
 } from "@t3tools/tasks-contracts/v1";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -22,6 +24,7 @@ import * as Stream from "effect/Stream";
 import {
   AnalyticsService,
   HtmlRender,
+  PreviewBrowserHost,
   runExperimentalFeatureMigrations,
   ServerConfig,
 } from "../../../../apps/server/src/extensionApi.ts";
@@ -254,6 +257,59 @@ it.effect("bundled files are kept on disk, carried to later versions and drawn i
       "assets",
       "thumbnails",
     ]);
+  }).pipe(Effect.provide(services)),
+);
+
+it.effect("says once why this computer makes no thumbnails, and tries again after its setup", () =>
+  Effect.gen(function* () {
+    const artifacts = yield* Artifacts.ArtifactService;
+    const fileSystem = yield* FileSystem.FileSystem;
+    const error = new PreviewBrowserHost.PreviewBrowserSandboxError({
+      setupCommand: "sudo up browser setup",
+    });
+    const setup = { setup: { need: "sandbox", command: error.setupCommand } } as const;
+    let ready = false;
+    let launches = 0;
+    // Ubuntu's restriction, and the AppArmor profile the setup command writes.
+    const ubuntu: FileSystem.FileSystem = {
+      ...fileSystem,
+      readFileString: (path, encoding) =>
+        path.startsWith("/proc/")
+          ? Effect.succeed("1\n")
+          : fileSystem.readFileString(path, encoding),
+      exists: (path) =>
+        path === PreviewBrowserHost.APPARMOR_PROFILE_PATH
+          ? Effect.sync(() => ready)
+          : fileSystem.exists(path),
+    };
+    const thumbnails = yield* makeThumbnails.pipe(
+      Effect.provideService(FileSystem.FileSystem, ubuntu),
+      Effect.provideService(HostProcess.Platform, "linux"),
+      Effect.provideService(HtmlRender.HtmlRender, {
+        preview: () =>
+          Effect.suspend(() => {
+            launches += 1;
+            return ready ? Effect.succeed({ png: PIXEL }) : Effect.fail(error);
+          }),
+      } as never),
+    );
+    const [first, second] = yield* Effect.all([
+      artifacts.create(page, bot),
+      artifacts.create(page, bot),
+    ]);
+    const get = ({ id }: { readonly id: ArtifactId }, input: { readonly setup?: boolean } = {}) =>
+      thumbnails.get({ id, version: 1, theme: "dark", ...input });
+
+    assert.deepEqual(yield* get(first, { setup: true }), setup);
+    assert.deepEqual(yield* get(second, { setup: true }), setup);
+    // An app from before this answer cannot read it.
+    assert.isNull(yield* get(second));
+    assert.strictEqual(launches, 1);
+
+    ready = true;
+    const picture = { mediaType: "image/png", base64: PIXEL };
+    assert.deepEqual(yield* get(first, { setup: true }), picture);
+    assert.deepEqual(yield* get(second), picture);
   }).pipe(Effect.provide(services)),
 );
 

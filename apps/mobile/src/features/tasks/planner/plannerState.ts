@@ -6,6 +6,7 @@ import {
   type DateKey,
 } from "@t3tools/tasks-client/planner/dates";
 import type { PlannerTask } from "@t3tools/tasks-client/planner/pendingOps";
+import type { TasksWebAvailability } from "@t3tools/tasks-client/rpc";
 import {
   PERSON_DONE_STATUS,
   type TaskScheduleEntry,
@@ -83,17 +84,24 @@ export function plannerProjectColor(
 }
 
 /** What the planner says when it has nothing to show yet. */
-export type PlannerGate = "noEnvironment" | "offline" | "checking" | "unavailable" | "ready";
+export type PlannerGate =
+  | "noEnvironment"
+  | "offline"
+  | "checking"
+  | "unavailable"
+  | "failed"
+  | "ready";
 
 export function plannerGate(input: {
   readonly hasEnvironment: boolean;
   readonly connected: boolean;
-  readonly access: "loading" | "unavailable" | "enabled" | null;
-  readonly planner: "loading" | "unavailable" | "enabled" | null;
+  readonly access: TasksWebAvailability | null;
+  readonly planner: TasksWebAvailability | null;
 }): PlannerGate {
   if (!input.hasEnvironment) return "noEnvironment";
   if (!input.connected) return "offline";
   if (input.access === "unavailable" || input.planner === "unavailable") return "unavailable";
+  if (input.access === "failed" || input.planner === "failed") return "failed";
   if (input.access !== "enabled" || input.planner !== "enabled") return "checking";
   return "ready";
 }

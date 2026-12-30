@@ -3,6 +3,8 @@ import type {
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
+import type { EnvironmentThreadSearchMatch } from "@t3tools/client-runtime/state/thread-search";
+import { canMarkThreadUnread } from "@t3tools/client-runtime/state/thread-selection";
 import { resolveThreadProjectIconStack } from "@t3tools/client-runtime/thread-project-icons";
 import type { SidebarRowLayout } from "@t3tools/client-runtime/thread-row-layout";
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
@@ -57,6 +59,7 @@ import {
   THREAD_LIST_GROUP_INSETS,
 } from "../../threads/thread-list-row-appearance";
 import type { ThreadRowProviderInstance } from "../../threads/thread-provider-instance";
+import { ThreadSearchMatchExcerpt } from "../../threads/thread-search-match";
 import {
   resolveThreadListProviderStack,
   resolveThreadListSnoozeMenuSelection,
@@ -124,6 +127,8 @@ export interface SidebarThreadRowSurfaceProps {
   readonly pr: ThreadPrPresentation | null;
   readonly onOpenPullRequests?: (() => void) | undefined;
   readonly onOpenIssues?: (() => void) | undefined;
+  readonly searchMatch?: EnvironmentThreadSearchMatch | undefined;
+  readonly searchQuery?: string | undefined;
   readonly accessibilityHint?: string | undefined;
   readonly track?: ComponentProps<typeof RowPressable>["track"];
   readonly onPress: () => void;
@@ -287,6 +292,7 @@ export function SidebarThreadRowSurface(props: SidebarThreadRowSurfaceProps) {
         hasRunCounts
           ? gt`Runs: ${{ counts: props.runCounts.map((count) => `${count.label} ${count.count}`).join(", ") }}`
           : props.timeLabel,
+        props.searchMatch?.snippet,
       ]
         .filter(Boolean)
         .join(", ")}
@@ -378,6 +384,16 @@ export function SidebarThreadRowSurface(props: SidebarThreadRowSurfaceProps) {
           )
         }
         itemContent={itemContent}
+        belowTitle={
+          props.searchMatch ? (
+            <ThreadSearchMatchExcerpt
+              sidebar={sidebar !== null}
+              match={props.searchMatch}
+              query={props.searchQuery ?? ""}
+              selected={props.selected}
+            />
+          ) : null
+        }
       />
     </RowPressable>
   );
@@ -420,6 +436,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
   readonly projectFiltered: boolean;
   readonly selected: boolean;
   readonly fullSwipeWidth: number | undefined;
+  /** The message a search listed the thread for, which a tap opens it at. */
+  readonly searchMatch: EnvironmentThreadSearchMatch | undefined;
+  readonly searchQuery: string;
   readonly actions: SidebarThreadRowActions;
   readonly onOpenPullRequests: (thread: EnvironmentThreadShell, pr: ThreadPrPresentation) => void;
   readonly onSwipeableWillOpen: (methods: SwipeableMethods) => void;
@@ -496,6 +515,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
           ? "running"
           : "available"
         : null,
+      markUnread: canMarkThreadUnread(thread),
       shareWithGuest: canShareWithGuest,
       filter: props.projectFiltered
         ? "all"
@@ -556,7 +576,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
       });
     }
     if (event === "copy-thread-id") copyTextWithHaptic(thread.id, { target: "thread-id" });
-    if (event === "project-settings") openSettings(navigation, "SettingsProjectOverview");
+    if (event === "project-settings")
+      openSettings(navigation, "SettingsProjectOverview", {
+        project: { environmentId: thread.environmentId, projectId: thread.projectId },
+      });
     if (event === "archive") actions.onArchive(thread);
     if (event === "delete") actions.onDelete(thread);
     if (event === "snooze:custom") {
@@ -603,6 +626,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
       pr={pr}
       onOpenPullRequests={pr ? () => props.onOpenPullRequests(thread, pr) : undefined}
       onOpenIssues={issueCount > 0 ? handleOpenIssues : undefined}
+      searchMatch={props.searchMatch}
+      searchQuery={props.searchQuery}
       accessibilityHint={canOperate ? gt`Opens the thread. Swipe left to archive.` : undefined}
       track="sidebar.thread"
       onPress={() => {

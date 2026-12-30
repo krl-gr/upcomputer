@@ -58,7 +58,6 @@ import {
   TurnContextRefusal,
 } from "../../../../apps/server/src/extensionApi.ts";
 import { TaskRepository } from "../persistence/TaskRepository.ts";
-import { taskAsksPersonSql } from "../persistence/taskAsksPersonSql.ts";
 import { nextAgentArchivedAt, TaskAgentService } from "../agents/TaskAgentService.ts";
 import type {
   TurnContext,
@@ -1283,21 +1282,9 @@ const make = Effect.gen(function* () {
             ORDER BY r.started_at DESC, r.id ASC LIMIT ${ACTIVE_RUNS_SHOWN}`;
             // The set `threadTasks` lists; a task created, archived or deleted there changes
             // the chat's runs, which every client's bot list refetches on.
-            const [tasks] = yield* sql<{
-              readonly found: number;
-              readonly asks: number;
-            }>`SELECT EXISTS (
+            const [tasks] = yield* sql<{ readonly found: number }>`SELECT EXISTS (
               SELECT 1 FROM tasks WHERE root_thread_id = ${bot.threadId} AND archived_at IS NULL
-            ) AS found, EXISTS (
-              SELECT 1 FROM tasks t
-              WHERE t.root_thread_id = ${bot.threadId} AND t.archived_at IS NULL
-                AND ${taskAsksPersonSql(sql, sql`t.status`)}
-                AND EXISTS (SELECT 1 FROM task_agent_runs r WHERE r.task_id = t.id)
-                AND NOT EXISTS (
-                  SELECT 1 FROM task_agent_runs r
-                  WHERE r.task_id = t.id AND r.completed_at IS NULL
-                )
-            ) AS asks`;
+            ) AS found`;
             const [open] = yield* sql<{ readonly count: number }>`SELECT COUNT(*) AS count
             FROM tasks t JOIN task_tags g ON g.task_id = t.id
             WHERE g.tag = ${`bot:${bot.agent.id}`} AND t.archived_at IS NULL
@@ -1305,7 +1292,6 @@ const make = Effect.gen(function* () {
             return {
               ...bot,
               activeTaskRunThreadIds: active.map((row) => ThreadId.make(row.threadId)),
-              chatTaskAsks: tasks?.asks === 1,
               chatHasTasks: tasks?.found === 1,
               openTaskCount: open?.count ?? 0,
               lastMessage: yield* lastMessageOf(bot.threadId),

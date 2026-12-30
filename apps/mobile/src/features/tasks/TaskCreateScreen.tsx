@@ -1,7 +1,7 @@
 import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/native";
 import { EnvironmentId, type ProjectId } from "@t3tools/contracts/baseSchemas";
 import { taskStatusChoices } from "@t3tools/tasks-client/taskStatusOptions";
-import { DEFAULT_TASK_STATUS } from "@t3tools/tasks-contracts/v1";
+import { DEFAULT_TASK_STATUS, isInboxProject } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react-native";
 import { useRef, useState } from "react";
 import { Keyboard, Pressable, View } from "react-native";
@@ -100,7 +100,9 @@ export function TaskCreateScreen({ route }: StaticScreenProps<TaskCreateParams>)
   const plannerKind = route.params.plannerKind;
   const routine = plannerKind === "routine";
   const draft = { title, description, status };
-  const project = projects.find((entry) => entry.id === projectId) ?? null;
+  // The Inbox is a project of its own once a task without a project has made it.
+  const inbox = projects.find(isInboxProject) ?? null;
+  const project = projects.find((entry) => entry.id === projectId) ?? inbox;
 
   const create = async () => {
     if (!allowed || !canCreateTask(draft) || inFlight.current) return;
@@ -202,13 +204,16 @@ export function TaskCreateScreen({ route }: StaticScreenProps<TaskCreateParams>)
         <MenuField
           label={gt`Project`}
           value={project?.title ?? gt({ context: "the project a task goes to without one" })`Inbox`}
-          selected={projectId}
+          selected={project?.id ?? INBOX}
           options={[
             {
-              id: INBOX,
-              title: gt({ context: "the project a task goes to without one" })`Inbox`,
+              id: inbox?.id ?? INBOX,
+              title:
+                inbox?.title ?? gt({ context: "the project a task goes to without one" })`Inbox`,
             },
-            ...projects.map((entry) => ({ id: String(entry.id), title: entry.title })),
+            ...projects
+              .filter((entry) => entry !== inbox)
+              .map((entry) => ({ id: String(entry.id), title: entry.title })),
           ]}
           disabled={busy}
           onSelect={setProjectId}

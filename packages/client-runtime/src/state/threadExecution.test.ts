@@ -197,6 +197,21 @@ describe("thread execution presentation", () => {
     expect(deriveResumableRunId(projection, null)).toBe(resumes ? stopped.id : null);
   });
 
+  it("leaves a stopped worktree setup to its Retry until the worktree exists", () => {
+    const stopped = {
+      ...run("stopped", 1, "interrupted"),
+      startedAt: null,
+      workspacePreparation: { type: "worktree" as const, baseRef: "main" },
+    };
+    const resumable = (worktreePath: string | null) =>
+      deriveResumableRunId(
+        { ...v2Projection, thread: { ...v2Projection.thread, worktreePath }, runs: [stopped] },
+        null,
+      );
+    expect(resumable(null)).toBeNull();
+    expect(resumable("/worktree")).toBe(stopped.id);
+  });
+
   it("keeps a subscription limit visible while later messages stay queued", () => {
     const failed = {
       ...run("limited", 1, "failed"),

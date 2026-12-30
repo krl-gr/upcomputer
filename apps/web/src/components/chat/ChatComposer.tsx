@@ -105,6 +105,7 @@ import {
 } from "@t3tools/client-runtime/secret-request";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { isTriggerAtPromptStart, serializeComposerFileLink } from "@t3tools/shared/composerTrigger";
+import { openAttachPicker } from "./attachPicker";
 import {
   canFallbackLocalFileToPath,
   type FolderDropTarget,
@@ -350,11 +351,11 @@ import {
 import { ComposerControl } from "./ComposerControl";
 import { isProductFeatureShown } from "../../product/productFlags";
 import {
-  composerIdlePlaceholder,
   composerLookClass,
   isComposerCollapsedOnMobile,
   showsUpComputerComposerFooter,
 } from "../../composerFooter/composerFooterSurface";
+import { useComposerIdlePlaceholder } from "../../composerFooter/useComposerIdlePlaceholder";
 import { NewYearComposerSnow } from "../../newYearTheme/NewYearStage";
 import { composerShortcutScope } from "../../composerContextRow/composerContextRowSurface";
 import { type AppModelOption, getAppModelOptionsForInstance } from "../../modelSelection";
@@ -640,6 +641,8 @@ export interface ChatComposerProps {
   getShortcutContext: (eventTarget: EventTarget | null) => ShortcutMatchContext;
   terminalOpen: boolean;
   gitCwd: string | null;
+  /** The chat works in the app's own folder for chats without a project. */
+  isScratchProject: boolean;
   pullRequestProjectId: ProjectId | null;
   pullRequestRepository: string | null;
   threadPullRequests: ReadonlyArray<ThreadPullRequestLink> | undefined;
@@ -851,6 +854,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     getShortcutContext,
     terminalOpen,
     gitCwd,
+    isScratchProject,
     pullRequestProjectId,
     pullRequestRepository,
     threadPullRequests,
@@ -1420,6 +1424,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const agentSetupOfferPlaceholder = useAgentSetupOfferTyping(routeThreadRef.threadId)
     ? m(AGENT_SETUP_OFFER_COPY.typePlaceholder)
     : null;
+  const idlePlaceholder = useComposerIdlePlaceholder(
+    routeThreadRef,
+    activeThread,
+    routeKind === "server",
+  );
   const firstRunAgentPlaceholder =
     firstRunAgentStatus?.kind === "preparing"
       ? firstRunAgentStatus.slow
@@ -2644,11 +2653,17 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   );
   // The pending Submit button follows the answer's own blockers, matching submitComposer.
   const primaryActionSendDisabledReason =
-    (activePendingProgress ? attachmentBlockReason : sendDisabledReason) ??
-    (speechInput.preparing ? gt`Preparing voice input` : null);
-  const primaryActionEnvironmentUnavailable =
-    environmentUnavailable !== null ||
-    (!activePendingProgress && (noProviderAvailable || projectSelectionRequired));
+    (activePendingProgress
+      ? attachmentBlockReason
+      : (sendDisabledReason ??
+        (projectSelectionRequired
+          ? gt`Choose a project above to start a thread`
+          : providerCatalogPending
+            ? gt`Checking your agents`
+            : noProviderAvailable
+              ? (firstRunAgentPlaceholder ?? gt`Set up an agent to send a message`)
+              : null))) ?? (speechInput.preparing ? gt`Preparing voice input` : null);
+  const primaryActionEnvironmentUnavailable = environmentUnavailable !== null;
   const composerSuggestionsVisible =
     composerMenuOpen && !hiddenThread && !speechInput.freezesEditor;
   const composerSuggestionListVisible = composerSuggestionsVisible && composerMenuItems.length > 0;
@@ -5241,10 +5256,16 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         onRemoveFile={removeComposerFileFromDraft}
       />
     ) : null;
+  const openAttachPickerStable = useStableCallback((input: HTMLInputElement | null) =>
+    openAttachPicker(
+      input,
+      !isScratchProject && resolveFolderTarget(false) === "local" ? gitCwd : null,
+    ),
+  );
   const composerAttachButton =
     showComposerAttachAction && !speechInput.freezesEditor ? (
       <ComposerAttachButton
-        onOpenPicker={() => composerAttachInputRef.current?.click()}
+        onOpenPicker={() => openAttachPickerStable(composerAttachInputRef.current)}
         onPickFolder={canPickLocalFolder ? pickComposerFolderStable : undefined}
         onAddSecret={
           canStorePastedSecrets && !requiresSelections ? () => openAddSecret() : undefined
@@ -5288,7 +5309,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       }}
     />
   );
-  const openComposerAttachmentInput = useStableCallback(() => attachmentInputRef.current?.click());
+  const openComposerAttachmentInput = useStableCallback(() =>
+    openAttachPickerStable(attachmentInputRef.current),
+  );
   // Pending keys block sending until this button stores them, so every footer needs it.
   const secureKeysButton =
     keys.length > 0 ? (
@@ -5760,7 +5783,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                                 gt`Enable a provider in Settings to send a message`)
                               : (agentSetupOfferPlaceholder ??
                                 offeredPromptSuggestion ??
-                                m(composerIdlePlaceholder(routeKind === "server")))
+                                idlePlaceholder)
                     }
                     placeholderSuffix={
                       offeredPromptSuggestion !== null ? (

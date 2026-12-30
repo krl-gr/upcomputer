@@ -11,6 +11,7 @@ import type {
 import { Pressable, ScrollView, View } from "react-native";
 import { useKeyboardState } from "react-native-keyboard-controller";
 
+import { useAdaptiveWorkspaceLayout } from "../../features/layout/adaptive-workspace-context";
 import { useHardwareBack } from "../../lib/backHandler";
 import {
   deriveMenuHorizontalPlacement,
@@ -52,6 +53,8 @@ export type AndroidAnchoredMenuProps = {
   readonly hitSlop?: PressableProps["hitSlop"];
   readonly className?: string;
   readonly dismissed?: boolean;
+  /** The trigger may be a whole row, whose value and chevron are at its end. */
+  readonly rowTrigger?: boolean;
   readonly style?: StyleProp<ViewStyle>;
   readonly children: ReactNode | ((open: () => void) => ReactNode);
 };
@@ -161,6 +164,7 @@ export function AndroidAnchoredMenu(props: AndroidAnchoredMenuProps) {
   const [path, setPath] = useState<readonly MenuAction[]>([]);
   const [overlay, setOverlay] = useState<OverlayFrame | null>(null);
   const windowHinge = use(WindowHingeContext);
+  const { layout } = useAdaptiveWorkspaceLayout();
   // State, not a ref: `open` reaches render-prop children, and the compiler
   // bails out of the whole component when a ref might be read during render.
   const [anchorNode, setAnchorNode] = useState<ViewInstance | null>(null);
@@ -259,6 +263,14 @@ export function AndroidAnchoredMenu(props: AndroidAnchoredMenuProps) {
     }
   };
 
+  // On a tablet a row is much wider than its menu, which would open far from what was tapped.
+  const fromEnd =
+    props.rowTrigger === true &&
+    layout.usesSplitView &&
+    !windowHinge &&
+    local !== null &&
+    local.width >= 1.5 * menuWidth;
+
   // The native popup is hosted on the trigger, so Compose re-places it whenever the trigger moves,
   // as a composer does when the keyboard rises or hides just after opening.
   const nativePopup =
@@ -266,9 +278,9 @@ export function AndroidAnchoredMenu(props: AndroidAnchoredMenuProps) {
       <MenuPopup
         // Compose aligns to the trigger's start if it fits; hinge-safe triggers keep menus on their side.
         anchor={{
-          x: windowHinge ? left - local.x : 0,
+          x: windowHinge ? left - local.x : fromEnd ? local.width - menuWidth : 0,
           y: 0,
-          width: windowHinge ? menuWidth : local.width,
+          width: windowHinge || fromEnd ? menuWidth : local.width,
           height: local.height,
         }}
         menuWidth={menuWidth}

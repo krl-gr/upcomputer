@@ -11,13 +11,18 @@ and other options.
 
 ## Your first agent
 
-You don't need a subscription to start. On first launch the desktop app opens straight into a
-chat and sets up an agent for you:
+You don't need a subscription to start. What the desktop app opens on at first launch depends on
+the agents it finds on your computer:
 
-- If Claude Code or Codex is already installed and signed in on your computer, the app uses it.
-- Otherwise it downloads OpenCode by itself and uses a free OpenCode Zen model, with no account.
+- If an agent such as Claude Code or Codex is installed and signed in, the app opens on a new chat
+  and uses it.
+- If one is installed but not signed in, the app opens on a new chat and downloads OpenCode, which
+  works with a free OpenCode Zen model and no account.
+- If none is installed, the app opens on **Let's get you an agent**. Select **Install a free agent**
+  for the same OpenCode setup, **Ask your own agent** to copy a setup prompt for an agent you
+  already use, or **Set up myself** to install or connect one on the Welcome page.
 
-While this runs, the composer shows **Setting up your agent…**. If it fails, select **Retry**, or
+While OpenCode downloads, the composer shows **Setting up your agent…**. If it fails, select **Retry**, or
 **Connect another agent** to set up a different one. See
 [First launch](./welcome-page.md#first-launch-of-the-desktop-app) for details.
 
@@ -76,8 +81,8 @@ background chat, so your chat stays free.
   tasks and open a run.
 - Open **Tasks** in the sidebar to see every task, its status and its runs.
 - When the run ends, the chat that created the task replies with the result. To save tokens, turn
-  off **Settings → Threads → Wake chat when tasks complete**. Runs that are blocked, fail or
-  need your answer still wake the chat.
+  off **Settings → Threads → Wake chat when tasks complete**. Blocked or failed runs still wake the
+  chat.
 
 A finished task usually ends in **To Verify** with a summary in its **Output**. Read it, check
 the work, and set the status to **Done**.

@@ -340,13 +340,14 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "win32")("install.ps1 t3
 describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer archive", () => {
   it.each([
     ...["home\\data", "home\ndata"].flatMap((homeName) =>
-      [true, false].map((validChecksum) => ({ homeName, validChecksum, cache: "empty" })),
+      ["valid", "wrong"].map((checksum) => ({ homeName, checksum, cache: "empty" })),
     ),
-    { homeName: "home", validChecksum: true, cache: "missing binary" },
-    { homeName: "home", validChecksum: true, cache: "non-executable binary" },
+    { homeName: "home", checksum: "unlisted", cache: "empty" },
+    { homeName: "home", checksum: "valid", cache: "missing binary" },
+    { homeName: "home", checksum: "valid", cache: "non-executable binary" },
   ])(
-    "installs with $cache in $homeName and valid checksum $validChecksum",
-    async ({ homeName, validChecksum, cache }) => {
+    "installs with $cache in $homeName and $checksum checksum",
+    async ({ homeName, checksum, cache }) => {
       const availableTools = ["sha256sum", "shasum"].filter(
         (tool) =>
           NodeChildProcess.spawnSync("sh", ["-c", 'command -v "$1"', "sh", tool]).status === 0,
@@ -409,7 +410,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer arch
           server.on("request", (request, response) => {
             response.end(
               request.url?.endsWith("/SHA256SUMS")
-                ? `${validChecksum ? digest : "0".repeat(64)}  ${archiveName}\n`
+                ? `${checksum === "wrong" ? "0".repeat(64) : digest}  ${checksum === "unlisted" ? "Up.computer.dmg" : archiveName}\n`
                 : archive,
             );
           });
@@ -441,7 +442,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer arch
             },
           );
           const versions = NodePath.join(home, "runtime/versions");
-          if (validChecksum) {
+          if (checksum === "valid") {
             expect(code, `${checksumTool}: ${output}`).toBe(0);
             expect(
               await NodeFSP.readFile(NodePath.join(versions, version, ".install-complete"), "utf8"),
@@ -453,7 +454,9 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer arch
             ).toBe("t3 v1.2.3");
           } else {
             expect(code).not.toBe(0);
-            expect(output).toContain("checksum mismatch");
+            expect(output).toContain(
+              checksum === "unlisted" ? "has no server download" : "checksum mismatch",
+            );
             expect(output).not.toContain("Installed Up.computer");
             expect(await NodeFSP.readdir(versions)).toEqual([]);
           }

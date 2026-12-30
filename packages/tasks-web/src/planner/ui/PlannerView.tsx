@@ -22,7 +22,7 @@ import {
 import { usePlannerAvailability } from "../../environmentApi.ts";
 import type { TasksStateTarget } from "@t3tools/tasks-client/state/tasksState";
 import { FloatingActions } from "../../ui/FloatingActions.tsx";
-import { agentTriggerTags } from "../../ui/pageFilters.ts";
+import { agentTriggerTags } from "../../ui/tagSuggestions.ts";
 import type { HandOffAgent } from "../logic/handOff.ts";
 import type { TasksWebProject } from "../../ui/shared.ts";
 import { WorkspaceViewLayout } from "../../ui/WorkspaceViewLayout.tsx";
@@ -57,6 +57,7 @@ import { TaskList } from "./TaskList.tsx";
 import { PlannerWindows } from "./TaskWindows.tsx";
 import {
   resolveTasksViewGate,
+  tasksAccessFailed,
   tasksAccessPending,
   useTasksInitialWaitOver,
 } from "./tasksViewGate.ts";
@@ -532,6 +533,7 @@ export function PlannerView(props: {
     environmentId,
     availability,
     accessPending: tasksAccessPending(props.taskTargets),
+    accessFailed: tasksAccessFailed(props.taskTargets),
     initialWaitOver: useTasksInitialWaitOver(),
   });
   const [storedKind, setKind] = useStoredPlannerKind();
@@ -612,6 +614,8 @@ export function PlannerView(props: {
       <div className="flex min-h-0 flex-1 flex-col">
         {gate === "none" ? (
           <Notice>{gt`No connected environment serves Tasks.`}</Notice>
+        ) : gate === "failed" ? (
+          <Notice>{gt`Tasks didn't load`}</Notice>
         ) : gate === "loading" ? (
           <Notice>{gt`Loading the planner…`}</Notice>
         ) : gate === "offline" || environmentId === null ? (

@@ -80,7 +80,7 @@ export async function loadAgentsState(
           target.access.availability === "loading"
             ? { status: "loading", agents: previousAgents, runs: previousRuns }
             : {
-                status: "unavailable",
+                status: target.access.availability === "failed" ? "error" : "unavailable",
                 agents: previousAgents,
                 runs: previousRuns,
                 message: target.access.reason,
@@ -136,14 +136,18 @@ export async function loadAgentsState(
     }),
   );
   const byEnvironment = Object.fromEntries(entries);
-  const agents = entries
-    .flatMap(([, state]) => state.agents)
-    .sort((left, right) => right.updatedAt.localeCompare(left.updatedAt));
+  const agents = entries.flatMap(([, state]) => state.agents).sort(newestAgentFirst);
   const runs = entries
     .flatMap(([, state]) => state.runs)
     .sort((left, right) => right.startedAt.localeCompare(left.startedAt));
   return { byEnvironment, agents, runs };
 }
+
+/** Not by last change: switching a worker off or on would move its row. */
+export const newestAgentFirst = (
+  left: { readonly createdAt: string },
+  right: { readonly createdAt: string },
+) => right.createdAt.localeCompare(left.createdAt);
 
 const agentRowKey = (row: { readonly environmentId: string; readonly id: string }) =>
   `${row.environmentId}:${row.id}`;

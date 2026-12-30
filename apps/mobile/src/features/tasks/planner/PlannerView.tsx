@@ -23,8 +23,16 @@ import {
 } from "@t3tools/tasks-contracts/v1";
 import { n, part as gtPart, plural, useGT, useLocale } from "gt-react-native";
 import type { MenuAction } from "@react-native-menu/menu";
-import { memo, use, useEffectEvent, useMemo, useState } from "react";
-import { Alert, Platform, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import { memo, use, useEffect, useEffectEvent, useMemo, useState } from "react";
+import {
+  Alert,
+  Dimensions,
+  Platform,
+  Pressable,
+  ScrollView,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { KeyboardController } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -45,6 +53,7 @@ import { useWorkspaceState } from "../../../state/workspace";
 import { BotChatPanelContext } from "../../bots/chat/botChatPanelContext";
 import { useSelectWorkspaceDetail } from "../../layout/workspace/useSelectWorkspaceDetail";
 import { trackedPress } from "../../observability/uiAnalytics";
+import { useScaledTextRole } from "../../settings/appearance/useScaledTextRole";
 import { RowControl } from "../RowControl";
 import { TaskProjectBadge } from "../TaskProjectBadge";
 import { chooseTasksEnvironment, tasksEnvironments } from "../taskListState";
@@ -77,8 +86,21 @@ const BAR_ROW_HEIGHT = Platform.OS === "android" ? 48 : 44;
 /** The desktop hides the day steps when the week header is narrower than this (22rem). */
 const DAY_STEPS_MIN_WIDTH = 352;
 const LIST_HEADER_HEIGHT = 48;
+/** The Tasks and Routines switch's width at the default text size. */
+const KIND_SWITCH_WIDTH = 176;
 const HANDLE_HEIGHT = 20;
 const HANDLE_HIT_SLOP = { top: 12, bottom: 12, left: 24, right: 24 };
+/** iOS keeps the switch's own size; Android's grows with the text, and its row with it. */
+function useKindSwitchSize() {
+  const { fontScale } = useWindowDimensions();
+  const { lineHeight } = useScaledTextRole("footnote");
+  const scale = Platform.OS === "android" ? Math.max(1, fontScale) : 1;
+  return {
+    width: KIND_SWITCH_WIDTH * scale,
+    rowHeight: Math.max(LIST_HEADER_HEIGHT, Math.ceil(lineHeight * scale) + 22),
+  };
+}
+
 /** A queue column narrower than this stacks its cards' buttons under the title. */
 const NARROW_DAY_COLUMN = 150;
 
@@ -138,6 +160,29 @@ export function PlannerView() {
   );
 }
 
+/**
+ * The Planner settings last on screen, on Android. A turn of the device moves the panel between a sheet and a
+ * column: that closes the settings with it, or drops them, and mounts a new Planner. The new one
+ * opens them again when the window just changed its width.
+ */
+let lastSettings: {
+  readonly environmentId: EnvironmentId;
+  windowWidth: number;
+  /** Null while they are open. */
+  leftAt: number | null;
+} | null = null;
+const REOPENS_WITHIN_MS = 1500;
+/** A sheet that opens while the panel's own comes or goes is closed with it. */
+const PANEL_SETTLES_MS = 1000;
+
+function reopensSettings(environmentId: EnvironmentId) {
+  return (
+    lastSettings?.environmentId === environmentId &&
+    lastSettings.windowWidth !== Dimensions.get("window").width &&
+    (lastSettings.leftAt === null || Date.now() - lastSettings.leftAt < REOPENS_WITHIN_MS)
+  );
+}
+
 interface PlannerEnvironmentOption {
   readonly id: string;
   readonly label: string;
@@ -185,6 +230,46 @@ function PlannerBody(props: {
     | { readonly kind: "dayTiming"; readonly date: DateKey }
     | null
   >(null);
+  const [reopens] = useState(() => reopensSettings(props.environmentId));
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- waits for the native panel to settle after a turn of the device
+  useEffect(() => {
+    if (!reopens) return;
+    const timer = setTimeout(
+      () => setSheet((current) => current ?? { kind: "settings" }),
+      PANEL_SETTLES_MS,
+    );
+    return () => clearTimeout(timer);
+  }, [reopens]);
+  const settingsOpen = sheet?.kind === "settings";
+  const { environmentId } = props;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- tells the Planner a turn of the device mounts in this one's place that the settings are open
+  useEffect(() => {
+    if (!settingsOpen || Platform.OS !== "android") return;
+    const opened: NonNullable<typeof lastSettings> = {
+      environmentId,
+      windowWidth: Dimensions.get("window").width,
+      leftAt: null,
+    };
+    lastSettings = opened;
+    let settles: ReturnType<typeof setTimeout> | undefined;
+    const turns = Dimensions.addEventListener("change", () => {
+      clearTimeout(settles);
+      // Still on screen by then, so this turn did not close them.
+      settles = setTimeout(() => {
+        opened.windowWidth = Dimensions.get("window").width;
+      }, PANEL_SETTLES_MS);
+    });
+    return () => {
+      turns.remove();
+      clearTimeout(settles);
+      opened.leftAt = Date.now();
+    };
+  }, [settingsOpen, environmentId]);
+  const closeSettings = () => {
+    // The person closed them, not a turn: the next Planner leaves them closed.
+    if (lastSettings?.windowWidth === Dimensions.get("window").width) lastSettings = null;
+    setSheet(null);
+  };
   const days = plannerDays(start, dayCount);
   const snapshot = usePlanner({
     store,
@@ -281,10 +366,11 @@ function PlannerBody(props: {
   const stacked = preferences.weekStacked;
   const [dragHeight, setDragHeight] = useState<number | null>(null);
   const weekHeaderHeight = BAR_ROW_HEIGHT + 8;
-  const room = Math.max(0, paneHeight - contentTopInset - bottomInset - LIST_HEADER_HEIGHT);
+  const listHeaderHeight = useKindSwitchSize().rowHeight;
+  const room = Math.max(0, paneHeight - contentTopInset - bottomInset - listHeaderHeight);
   const stackedHeight = {
     hidden: 0,
-    split: weekHeaderHeight + (room + LIST_HEADER_HEIGHT - weekHeaderHeight) * 0.4,
+    split: weekHeaderHeight + (room + listHeaderHeight - weekHeaderHeight) * 0.4,
     full: room,
   }[stacked];
   const clampWeek = (height: number) => Math.max(0, Math.min(room, height));
@@ -671,7 +757,7 @@ function PlannerBody(props: {
           environmentId={props.environmentId}
           locale={props.locale}
           canEdit={props.canEdit}
-          onClose={() => setSheet(null)}
+          onClose={closeSettings}
         />
       ) : sheet?.kind === "entryTiming" ? (
         <EntryTimingSheet
@@ -727,7 +813,8 @@ function WeekHeader(props: {
           accessibilityRole="header"
           numberOfLines={1}
           adjustsFontSizeToFit
-          minimumFontScale={0.8}
+          maxFontSizeMultiplier={1.4}
+          minimumFontScale={0.55}
           className="text-[17px] text-foreground"
         >
           <Text className="font-t3-bold">{month}</Text>
@@ -840,7 +927,8 @@ function WeekSelectionHeader(props: {
           accessibilityRole="header"
           numberOfLines={1}
           adjustsFontSizeToFit
-          minimumFontScale={0.8}
+          maxFontSizeMultiplier={1.4}
+          minimumFontScale={0.55}
           className="text-[17px] text-foreground"
         >
           <Text className="font-t3-bold">
@@ -899,6 +987,7 @@ function ListHeader(props: {
   readonly onToggleArchive: () => void;
 }) {
   const gt = useGT();
+  const kindSwitch = useKindSwitchSize();
   const actions: MenuAction[] = [
     { id: "select", title: gt({ context: "menu item that turns on select mode" })`Select` },
     { id: "archive", title: gt`Show archive`, state: props.showArchive ? "on" : "off" },
@@ -921,18 +1010,19 @@ function ListHeader(props: {
   return (
     <View
       className="flex-row items-center gap-1 border-b border-border-subtle pl-4 pr-4"
-      style={{ height: LIST_HEADER_HEIGHT }}
+      style={{ height: kindSwitch.rowHeight }}
     >
-      <SegmentedControl
-        size="compact"
-        className="w-44"
-        options={[
-          { value: "task" as const, label: gt`Tasks` },
-          { value: "routine" as const, label: gt`Routines` },
-        ]}
-        selected={props.routines ? "routine" : "task"}
-        onSelect={props.onKind}
-      />
+      <View className="shrink" style={{ width: kindSwitch.width }}>
+        <SegmentedControl
+          size="compact"
+          options={[
+            { value: "task" as const, label: gt`Tasks` },
+            { value: "routine" as const, label: gt`Routines` },
+          ]}
+          selected={props.routines ? "routine" : "task"}
+          onSelect={props.onKind}
+        />
+      </View>
       <View className="flex-1" />
       <RowControl
         outlined
@@ -1085,6 +1175,7 @@ function BulkBar(props: {
   readonly onRun: (action: BulkAction) => void;
 }) {
   const gt = useGT();
+  const kindSwitch = useKindSwitchSize();
   const none = props.selected.length === 0;
   const firstProject = props.selected[0]?.projectId ?? null;
   const mixedProject = props.selected.some((task) => task.projectId !== firstProject);
@@ -1100,7 +1191,7 @@ function BulkBar(props: {
   return (
     <View
       className="flex-row items-center gap-1 border-b border-border-subtle px-4"
-      style={{ height: LIST_HEADER_HEIGHT }}
+      style={{ height: kindSwitch.rowHeight }}
     >
       <Text className="ml-1 flex-1 text-[16px] font-t3-bold tabular-nums text-foreground">
         {props.selected.length}
@@ -1261,6 +1352,7 @@ const PlannerTaskRow = memo(function PlannerTaskRow(props: {
   readonly onCreateNear: (where: "above" | "under") => void;
 }) {
   const gt = useGT();
+  const largeText = useWindowDimensions().fontScale > 1.2;
   const { task, store } = props;
   const finished = isFinishedTask(task);
   const edit = props.canEdit && !task.id.startsWith("pending-");
@@ -1272,6 +1364,7 @@ const PlannerTaskRow = memo(function PlannerTaskRow(props: {
       accessibilityLabel={gt`Project, ${{ project: props.project?.title ?? gt`Unknown project` }}`}
       disabled={!edit}
       picker
+      wide
       leading={
         <TaskProjectBadge environmentId={props.environmentId} project={props.project} size={18} />
       }
@@ -1304,9 +1397,11 @@ const PlannerTaskRow = memo(function PlannerTaskRow(props: {
           {task.title}
         </Text>
       </Pressable>
-      <View className="-ml-1 flex-row flex-wrap items-center gap-1">
+      {/* One line: the project's name gives way to the buttons. Large text needs more lines. */}
+      <View className={cn("-ml-1 flex-row items-center gap-1", largeText && "flex-wrap")}>
         {edit ? (
           <Menu
+            style={{ flexShrink: 1, minWidth: 0 }}
             title={gt`Project`}
             actions={props.projects.map((project) => ({
               id: project.id,
@@ -1349,11 +1444,6 @@ const PlannerTaskRow = memo(function PlannerTaskRow(props: {
             />
           </>
         )}
-        {statusLabel ? (
-          <Text className="rounded-md bg-subtle px-1.5 py-px text-xs text-foreground-muted">
-            {statusLabel}
-          </Text>
-        ) : null}
         {props.queueDate !== null ? (
           <RowControl
             outlined
@@ -1456,6 +1546,11 @@ const PlannerTaskRow = memo(function PlannerTaskRow(props: {
           </>
         )}
       </View>
+      {statusLabel ? (
+        <Text className="self-start rounded-md bg-subtle px-1.5 py-px text-xs text-foreground-muted">
+          {statusLabel}
+        </Text>
+      ) : null}
     </View>
   );
 });
@@ -1489,6 +1584,7 @@ function GateNotice(props: {
       title: gt`Planner unavailable`,
       detail: gt`This computer runs an older Up.computer without the planner. Update it to plan your week here.`,
     },
+    failed: { title: gt`Couldn't load tasks`, detail: "" },
   }[props.gate];
   return (
     <View className="px-8 py-12">

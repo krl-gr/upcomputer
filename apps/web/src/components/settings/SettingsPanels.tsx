@@ -2450,7 +2450,7 @@ export function ThreadsSettingsPanel() {
           serverScoped
           settingKeys={["wakeChatOnTaskCompletion"]}
           {...setting("wake-chat-on-task-completion")}
-          description={gt`The chat that created a task replies when its runs complete. Turning this off saves tokens, but the chat ignores completed tasks until you message it. Runs that are blocked, fail or need your answer always wake the chat.`}
+          description={gt`The chat that created a task replies when its runs complete. Turning this off saves tokens, but the chat ignores completed tasks until you message it. Blocked or failed runs always wake the chat.`}
           resetAction={
             settings.wakeChatOnTaskCompletion !==
             DEFAULT_UNIFIED_SETTINGS.wakeChatOnTaskCompletion ? (
@@ -3036,7 +3036,7 @@ export function AboutSettingsPanel() {
         {isProductFeatureShown("usageDataNotice") ? (
           <SettingsRow
             {...setting("privacy-policy")}
-            description={gt`What Up.computer collects: basic usage stats, never your chats, files or passwords.`}
+            description={gt`What Up.computer collects: basic usage stats and error reports, never your chats, files or passwords.`}
             control={
               <Button
                 render={<a href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer noopener" />}

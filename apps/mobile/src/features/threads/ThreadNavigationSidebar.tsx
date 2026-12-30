@@ -37,6 +37,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText as Text } from "../../components/ui/AppText";
 import { Button } from "../../components/ui/Button";
+import { KeyboardPaddedBody } from "../../components/ui/KeyboardPaddedBody";
 import { useBarInset, useContentTopInset } from "../../components/ui/useBarInset";
 import { scopedProjectKey, scopedThreadKey } from "../../lib/scopedEntities";
 import { useProjects } from "../../state/entities";
@@ -928,7 +929,14 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     <View testID="thread-navigation-sidebar" className="flex-1 bg-screen">
       <View ref={bindContainer} className="flex-1" style={{ paddingBottom: insets.bottom }}>
         {listItems.length === 0 ? (
-          <View className="flex-1 items-center justify-center">{listEmpty}</View>
+          <KeyboardPaddedBody>
+            <View
+              className="flex-1 items-center justify-center"
+              style={{ paddingTop: androidTopInset }}
+            >
+              {listEmpty}
+            </View>
+          </KeyboardPaddedBody>
         ) : (
           <SwipeableScrollGateProvider enabled={swipeEnabled}>
             <GestureDetector gesture={sidebarScrollGesture}>

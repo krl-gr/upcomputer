@@ -4,7 +4,12 @@ import { TASK_LAST_RUN_NONE, type TaskPageInput } from "@t3tools/tasks-contracts
 
 import type { TaskQueryLane } from "@t3tools/tasks-client/state/taskLanes";
 import type { TasksStateTarget } from "@t3tools/tasks-client/state/tasksState";
-import { type FilterChoice, isAllChoice, isNoChoice } from "@t3tools/tasks-client/filterChoice";
+import {
+  type FilterChoice,
+  isAllChoice,
+  isNoChoice,
+  tagSearch,
+} from "@t3tools/tasks-client/filterChoice";
 import { NO_RUNS_FILTER, type TasksPageFilters } from "./pageFilters.ts";
 
 /**
@@ -91,13 +96,6 @@ export function showsNoTasks(
 const MAX_EXCLUDED_STATUSES = 20;
 
 /** A lone picked value goes as the single-value filter, which older servers know too. */
-function tagSearch(tags: FilterChoice): Pick<TaskPageInput, "tags" | "tagChoice"> {
-  if (isAllChoice(tags) || isNoChoice(tags)) return {};
-  return tags.mode === "only" && tags.values.length === 1
-    ? { tags: tags.values }
-    : { tagChoice: tags };
-}
-
 function lastRunSearch(choice: FilterChoice): Pick<TaskPageInput, "lastRun" | "lastRunChoice"> {
   if (isAllChoice(choice) || isNoChoice(choice)) return {};
   const values = choice.values.map((value) =>

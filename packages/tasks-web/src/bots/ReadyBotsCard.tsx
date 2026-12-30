@@ -41,9 +41,8 @@ export function useReadyBotsClosed() {
 }
 
 /**
- * The ready bots as a checklist, in an empty Bots section. Its faces and names stand where the
- * bots' own rows will, so adding them moves nothing sideways. The compact sidebar has no room for
- * names: there it is a tile of faces that opens the same card beside it.
+ * The ready bots an empty Bots section offers: one row, so the first chat below stays in view,
+ * that opens the checklist beside it. The compact sidebar has a tile of faces instead.
  */
 export function ReadyBotsCard({
   environmentId,
@@ -56,34 +55,77 @@ export function ReadyBotsCard({
   const add = useAddReadyBots(environmentId);
   const [ticked, setTicked] = useState(READY_BOTS_TICKED);
   const [adding, setAdding] = useState(false);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<"row" | "tile" | null>(null);
   const tile = useRef<HTMLLIElement>(null);
-  const checklist = {
-    ticked,
-    adding,
-    onToggle: (id: string) =>
-      setTicked(ticked.includes(id) ? ticked.filter((other) => other !== id) : [...ticked, id]),
-    onAdd: () => {
-      setAdding(true);
-      void add(READY_BOTS.filter((bot) => ticked.includes(bot.id))).finally(() => setAdding(false));
-    },
-    onClose: () => {
-      // To the New bot row below. Lost focus would go to Search.
-      tile.current?.nextElementSibling?.querySelector("button")?.focus();
-      onClose();
-    },
+  const close = () => {
+    // To the New bot row below. Lost focus would go to Search.
+    tile.current?.nextElementSibling?.querySelector("button")?.focus();
+    onClose();
   };
+  const openFrom = (from: "row" | "tile") => ({
+    open: open === from,
+    onOpenChange: (next: boolean) => setOpen(next ? from : null),
+  });
+  // The row's Close stands between the row and the checklist, which must not cover it.
+  const checklist = (
+    <PopoverPopup
+      side="right"
+      align="start"
+      sideOffset={open === "row" ? 48 : 14}
+      padding="none"
+      width="sm"
+    >
+      <ReadyBotsChecklist
+        ticked={ticked}
+        adding={adding}
+        onToggle={(id) =>
+          setTicked(ticked.includes(id) ? ticked.filter((other) => other !== id) : [...ticked, id])
+        }
+        onAdd={() => {
+          setAdding(true);
+          void add(READY_BOTS.filter((bot) => ticked.includes(bot.id))).finally(() =>
+            setAdding(false),
+          );
+        }}
+        onClose={close}
+      />
+    </PopoverPopup>
+  );
   return (
     <>
       <li
         data-ready-bots-card=""
-        className={cn(SIDEBAR_CARD, "[[data-sidebar-compact=true]_&]:hidden")}
+        className={cn(
+          SIDEBAR_CARD,
+          "flex items-center gap-1 p-[3px] pe-2 [[data-sidebar-compact=true]_&]:hidden",
+        )}
       >
-        <ReadyBotsChecklist {...checklist} />
+        <Popover {...openFrom("row")}>
+          <PopoverTrigger
+            data-ready-bots-row=""
+            data-track="ready_bots.open"
+            className={cn(
+              "flex min-w-0 flex-1 cursor-pointer items-center rounded-lg px-1 text-left outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-popup-open:bg-sidebar-row-hover",
+              SIDEBAR_ROW_HEIGHT,
+              SIDEBAR_ICON_GAP,
+            )}
+          >
+            <span className="flex shrink-0 -space-x-1">
+              {READY_BOTS.slice(0, 3).map((bot) => (
+                <span key={bot.id} className={SIDEBAR_BOT_FACE_SLOT}>
+                  <ReadyBotFace bot={bot} size={20} />
+                </span>
+              ))}
+            </span>
+            <span className={SIDEBAR_CARD_TITLE}>{gt`Pick bots to start with`}</span>
+          </PopoverTrigger>
+          {checklist}
+        </Popover>
+        <CloseReadyBots onClose={close} />
       </li>
       <li ref={tile} className="hidden justify-center [[data-sidebar-compact=true]_&]:flex">
-        <Popover open={open} onOpenChange={setOpen}>
-          <SidebarCompactTooltip label={gt`Ready bots`} disabled={open}>
+        <Popover {...openFrom("tile")}>
+          <SidebarCompactTooltip label={gt`Ready bots`} disabled={open === "tile"}>
             <PopoverTrigger
               data-ready-bots-tile=""
               className="relative size-15 cursor-pointer rounded-[0.875rem] border border-sidebar-border bg-sidebar-row-hover/45 outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-popup-open:bg-sidebar-row-hover"
@@ -95,12 +137,25 @@ export function ReadyBotsCard({
               ))}
             </PopoverTrigger>
           </SidebarCompactTooltip>
-          <PopoverPopup side="right" align="start" sideOffset={14} padding="none" width="sm">
-            <ReadyBotsChecklist {...checklist} />
-          </PopoverPopup>
+          {checklist}
         </Popover>
       </li>
     </>
+  );
+}
+
+function CloseReadyBots({ onClose }: { readonly onClose: () => void }) {
+  const gt = useGT();
+  return (
+    <button
+      type="button"
+      aria-label={gt`Close ready bots`}
+      data-track="ready_bots.close"
+      className={SIDEBAR_ACTION_BUTTON}
+      onClick={onClose}
+    >
+      <XIcon />
+    </button>
   );
 }
 
@@ -139,15 +194,7 @@ function ReadyBotsChecklist({
     <div className="grid w-full p-[3px]">
       <div className={cn("flex items-center gap-1 ps-1 pe-1", SIDEBAR_ROW_HEIGHT)}>
         <span className={SIDEBAR_CARD_TITLE}>{gt`Pick bots to start with`}</span>
-        <button
-          type="button"
-          aria-label={gt`Close ready bots`}
-          data-track="ready_bots.close"
-          className={SIDEBAR_ACTION_BUTTON}
-          onClick={onClose}
-        >
-          <XIcon />
-        </button>
+        <CloseReadyBots onClose={onClose} />
       </div>
       <div role="group" aria-label={gt`Ready bots`} className="grid gap-px">
         {READY_BOTS.map((bot) => {

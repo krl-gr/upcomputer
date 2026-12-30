@@ -339,10 +339,29 @@ async function packetsWithoutTrustedTypes(content: string) {
   return (await probe.read()).packets;
 }
 
-function listen(onMessage: (message: { readonly upArtifact?: string } | null) => void) {
+function listen(
+  onMessage: (message: { readonly upArtifact?: string; readonly dark?: unknown } | null) => void,
+) {
   const listener = (event: MessageEvent) => onMessage(event.data);
   window.addEventListener("message", listener);
   return { [Symbol.dispose]: () => window.removeEventListener("message", listener) };
+}
+
+/** What the page says about its top edge, where the phone's status bar lies over it. */
+async function topOf(content: string) {
+  const { version, data, state } = versionOf("");
+  const theme = { appearance: "light", variables: { "--inset-top": "40px" } } as const;
+  const source = artifactDocument({ version, content, data, state, assets: {}, theme });
+  const reports: unknown[] = [];
+  using _listener = listen((message) => {
+    if (message?.upArtifact === "top") reports.push(message.dark);
+    if (message?.upArtifact === "state") reports.push("done");
+  });
+  await using _screen = await render(
+    <iframe title="Page" sandbox="allow-scripts" srcDoc={source} />,
+  );
+  await vi.waitFor(() => expect(reports).toContain("done"));
+  return reports.slice(0, reports.indexOf("done")).at(-1);
 }
 
 /** The same frame made by the app gets through. It starts last, so an earlier one had its time. */
@@ -432,6 +451,55 @@ describe("an artifact's page", () => {
     );
     expect(hits).toMatchObject({ connections: 0, packets: 0, requests: [] });
     expect(hits.reported).toEqual({ scrollY: 500, thrown: null });
+  });
+
+  const DARK_HEADER = `<header style="height:200px;background:linear-gradient(#111,#345)"></header>`;
+  it.each([
+    ["dark under a solid color", `html { background: #111 }`, "", true],
+    [
+      "dark under a dark gradient header",
+      `html { padding: 0 } body { padding: 0 }`,
+      DARK_HEADER,
+      true,
+    ],
+    [
+      "light under a light gradient",
+      `html { background: linear-gradient(135deg, white, #cde) }`,
+      "",
+      false,
+    ],
+    [
+      "light under a gradient that ends light at the top",
+      `html { background: linear-gradient(to top, #111, white) }`,
+      "",
+      false,
+    ],
+    [
+      "dark behind gradient letters",
+      `html { padding: 0; background: #111 } body { padding: 0 }
+       h1 { background: linear-gradient(white, #cde); -webkit-background-clip: text; color: transparent }`,
+      `<h1>Title</h1>`,
+      true,
+    ],
+    ["unknown without any color", `html { background: none }`, "", null],
+  ])("tells the phone its top is %s", async (_name, css, body, dark) => {
+    const page = `<style>${css}</style>${body}<script>
+      addEventListener("load", () => requestAnimationFrame(() => requestAnimationFrame(() =>
+        upArtifact.setState({ done: true }))));
+    </script>`;
+    expect(await topOf(page)).toBe(dark);
+  });
+
+  it("tells the phone when a dark header scrolls away from a light gradient page", async () => {
+    const page = `<style>html { padding: 0; background: linear-gradient(white, #cde) } body { padding: 0 }</style>
+      ${DARK_HEADER}<div style="height: 3000px"></div><script>
+      const afterFrames = (run) => requestAnimationFrame(() => requestAnimationFrame(run));
+      addEventListener("load", () => afterFrames(() => {
+        scrollTo(0, 500);
+        afterFrames(() => afterFrames(() => upArtifact.setState({ done: true })));
+      }));
+    </script>`;
+    expect(await topOf(page)).toBe(false);
   });
 
   it.each(FRAMES)("calls nobody from %s", async (_name, script) => {

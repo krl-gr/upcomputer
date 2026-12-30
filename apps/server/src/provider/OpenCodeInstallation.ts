@@ -150,6 +150,8 @@ interface OpenCodeExecutable {
 interface OpenCodeInstallationService {
   readonly managedDirectory: string;
   readonly start: Effect.Effect<ProviderInstallState, OpenCodeInstallationError>;
+  /** `start` with the OpenCode on PATH only: fails instead of downloading when it is not usable. */
+  readonly useLocal: Effect.Effect<ProviderInstallState, OpenCodeInstallationError>;
   readonly cancel: (
     operationId: string,
   ) => Effect.Effect<ProviderInstallState, OpenCodeInstallationError>;
@@ -534,69 +536,76 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
     Effect.mapError(wrapFailure("install", WRITE_FAILED)),
   );
 
-  const start = gate
-    .withPermit(
-      Effect.gen(function* () {
-        const current = yield* SubscriptionRef.get(state);
-        if (isRunning(current)) return current;
-        const operationId = yield* crypto.uuidV4();
-        const local = yield* resolveLocal();
-        if (local) {
-          yield* succeed(local, operationId);
-          return yield* SubscriptionRef.get(state);
-        }
-        if (!asset) {
-          return yield* installationError(
-            "start",
-            `OpenCode does not publish a runtime for ${platform}-${arch}. Set a binary path instead.`,
+  const begin = (localOnly: boolean) =>
+    gate
+      .withPermit(
+        Effect.gen(function* () {
+          const current = yield* SubscriptionRef.get(state);
+          if (isRunning(current)) return current;
+          const operationId = yield* crypto.uuidV4();
+          const local = yield* resolveLocal();
+          if (local) {
+            yield* succeed(local, operationId);
+            return yield* SubscriptionRef.get(state);
+          }
+          if (localOnly) {
+            return yield* installationError(
+              "start",
+              "The OpenCode on this computer is missing, too old, or does not run.",
+            );
+          }
+          if (!asset) {
+            return yield* installationError(
+              "start",
+              `OpenCode does not publish a runtime for ${platform}-${arch}. Set a binary path instead.`,
+            );
+          }
+          const next: ProviderInstallState = {
+            driver: DRIVER,
+            operationId,
+            phase: "downloading",
+            downloadedBytes: 0,
+            totalBytes: asset.archiveBytes,
+            version: asset.version,
+            installedVersion: current.installedVersion,
+            canRemove: false,
+            message: "Downloading OpenCode.",
+          };
+          yield* SubscriptionRef.set(state, next);
+          const work = install(asset, operationId).pipe(
+            Effect.onError((cause) =>
+              SubscriptionRef.update(state, (value) => {
+                if (value.operationId !== operationId || value.phase === "succeeded") return value;
+                const error = Cause.findErrorOption(cause);
+                const cancelled = Cause.hasInterruptsOnly(cause);
+                const failureReason = Option.isSome(error)
+                  ? INSTALL_FAILURE_REASONS[error.value.operation]
+                  : undefined;
+                return {
+                  ...value,
+                  phase: cancelled ? "cancelled" : "failed",
+                  message: cancelled
+                    ? "Installation cancelled."
+                    : Option.isSome(error)
+                      ? error.value.detail
+                      : "Could not finish the OpenCode installation.",
+                  ...(cancelled || failureReason === undefined ? {} : { failureReason }),
+                } satisfies ProviderInstallState;
+              }),
+            ),
+            Effect.ignoreCause,
+            Effect.ensuring(
+              Effect.sync(() => {
+                if (running?.operationId === operationId) running = undefined;
+              }),
+            ),
           );
-        }
-        const next: ProviderInstallState = {
-          driver: DRIVER,
-          operationId,
-          phase: "downloading",
-          downloadedBytes: 0,
-          totalBytes: asset.archiveBytes,
-          version: asset.version,
-          installedVersion: current.installedVersion,
-          canRemove: false,
-          message: "Downloading OpenCode.",
-        };
-        yield* SubscriptionRef.set(state, next);
-        const work = install(asset, operationId).pipe(
-          Effect.onError((cause) =>
-            SubscriptionRef.update(state, (value) => {
-              if (value.operationId !== operationId || value.phase === "succeeded") return value;
-              const error = Cause.findErrorOption(cause);
-              const cancelled = Cause.hasInterruptsOnly(cause);
-              const failureReason = Option.isSome(error)
-                ? INSTALL_FAILURE_REASONS[error.value.operation]
-                : undefined;
-              return {
-                ...value,
-                phase: cancelled ? "cancelled" : "failed",
-                message: cancelled
-                  ? "Installation cancelled."
-                  : Option.isSome(error)
-                    ? error.value.detail
-                    : "Could not finish the OpenCode installation.",
-                ...(cancelled || failureReason === undefined ? {} : { failureReason }),
-              } satisfies ProviderInstallState;
-            }),
-          ),
-          Effect.ignoreCause,
-          Effect.ensuring(
-            Effect.sync(() => {
-              if (running?.operationId === operationId) running = undefined;
-            }),
-          ),
-        );
-        const fiber = yield* Effect.forkIn(Effect.interruptible(work), serviceScope);
-        running = { operationId, fiber };
-        return next;
-      }).pipe(Effect.uninterruptible),
-    )
-    .pipe(Effect.mapError(wrapFailure("start", "Could not start the OpenCode installation.")));
+          const fiber = yield* Effect.forkIn(Effect.interruptible(work), serviceScope);
+          running = { operationId, fiber };
+          return next;
+        }).pipe(Effect.uninterruptible),
+      )
+      .pipe(Effect.mapError(wrapFailure("start", "Could not start the OpenCode installation.")));
 
   const cancel = Effect.fn("OpenCodeInstallation.cancel")(function* (operationId: string) {
     return yield* gate.withPermit(
@@ -652,7 +661,8 @@ export const makeOpenCodeInstallation = Effect.fn("makeOpenCodeInstallation")(fu
 
   return OpenCodeInstallation.of({
     managedDirectory,
-    start,
+    start: begin(false),
+    useLocal: begin(true),
     cancel,
     state: SubscriptionRef.get(state),
     changes: SubscriptionRef.changes(state),

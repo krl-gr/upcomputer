@@ -22,8 +22,9 @@ name: Core Release
 #   published only with the Android APK; every release uploads to TestFlight.
 #
 # Nightlies also carry the server for Linux machines without a desktop, as
-# t3-<version>-linux-<arch>.tar.gz with SHA256SUMS. scripts/install.sh, `up update`
-# and SSH environments download it. Stable releases get it after the nightly one
+# t3-<version>-linux-<arch>.tar.gz. scripts/install.sh, `up update` and SSH
+# environments download it and check it against SHA256SUMS, which lists every
+# download of a release. Stable releases get it after the nightly one
 # has been tested on real servers; the npm CLI is not published.
 on:
   # Scheduled nightlies are paused. To re-enable them, restore this trigger
@@ -784,22 +785,22 @@ jobs:
           merge-multiple: true
           path: release-assets
 
-      # Installers check the archives against this file.
-      - name: Write server archive checksums
-        id: server_archives
-        if: needs.preflight.outputs.release_channel == 'nightly'
+      # Lists every download. Installers check the server archives against this file,
+      # so a nightly without both of them must not be published.
+      - name: Write checksums
+        id: checksums
         env:
+          RELEASE_CHANNEL: ${{ needs.preflight.outputs.release_channel }}
           RELEASE_VERSION: ${{ needs.preflight.outputs.version }}
         run: |
           cd release-assets
-          sha256sum "t3-$RELEASE_VERSION-linux-x64.tar.gz" "t3-$RELEASE_VERSION-linux-arm64.tar.gz" > SHA256SUMS
+          downloads=(*.dmg *.zip *.exe *.AppImage *.deb *.apk)
+          if [[ "$RELEASE_CHANNEL" == "nightly" ]]; then
+            downloads+=("t3-$RELEASE_VERSION-linux-x64.tar.gz" "t3-$RELEASE_VERSION-linux-arm64.tar.gz")
+            echo "server_archives=release-assets/t3-*.tar.gz" >> "$GITHUB_OUTPUT"
+          fi
+          sha256sum "${downloads[@]}" > SHA256SUMS
           cat SHA256SUMS
-          {
-            echo "files<<EOF"
-            echo "release-assets/t3-*.tar.gz"
-            echo "release-assets/SHA256SUMS"
-            echo "EOF"
-          } >> "$GITHUB_OUTPUT"
 
       - name: Merge macOS updater manifests
         run: |
@@ -861,7 +862,8 @@ jobs:
             release-assets/*.blockmap
             release-assets/*.yml
             release-assets/*.apk
-            ${{ steps.server_archives.outputs.files }}
+            release-assets/SHA256SUMS
+            ${{ steps.checksums.outputs.server_archives }}
           fail_on_unmatched_files: true
           token: ${{ steps.app_token.outputs.token }}
 
@@ -884,7 +886,8 @@ jobs:
             release-assets/*.blockmap
             release-assets/*.yml
             release-assets/*.apk
-            ${{ steps.server_archives.outputs.files }}
+            release-assets/SHA256SUMS
+            ${{ steps.checksums.outputs.server_archives }}
           fail_on_unmatched_files: true
           token: ${{ steps.app_token.outputs.token }}
 

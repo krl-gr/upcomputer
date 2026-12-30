@@ -6,9 +6,10 @@ import {
 } from "@t3tools/contracts/assistantCitations";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { isTaskTitleCitation } from "@t3tools/shared/taskTitleCitation";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { T, useGT } from "gt-react-native";
-import { Platform, Pressable, ScrollView, View } from "react-native";
+import { Platform, Pressable, ScrollView, type ScrollViewInstance, View } from "react-native";
+import { KeyboardEvents } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ContentUnderBarsContext } from "../features/bots/chat/contentUnderBars";
 import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";
@@ -184,8 +185,19 @@ export function AssistantCitationSheet(props: {
 function QuoteSheetBody(props: { readonly children: ReactNode }) {
   // Read inside the sheet, whose safe area is the window's and not the page's.
   const insets = useSafeAreaInsets();
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  // Android shrinks the body for the keyboard: a short window would leave Done under it.
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- scrolls a native view when the system keyboard has opened
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    const shown = KeyboardEvents.addListener("keyboardDidShow", () => {
+      requestAnimationFrame(() => scrollRef.current?.scrollToEnd());
+    });
+    return () => shown.remove();
+  }, []);
   return (
     <ScrollView
+      ref={scrollRef}
       contentInsetAdjustmentBehavior={Platform.OS === "ios" ? "automatic" : "never"}
       automaticallyAdjustKeyboardInsets
       // As in SheetFormScrollView: with "handled" on iOS, the first tap on Done only closes the keyboard.

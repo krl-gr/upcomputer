@@ -1,3 +1,4 @@
+import { ConfirmDialog } from "../../components/ui/ConfirmDialog";
 import * as Dialog from "../../components/ui/Dialog";
 import { projectPanelPath } from "@t3tools/client-runtime/project-entry-path";
 import { type EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
@@ -346,6 +347,7 @@ function ThreadUnavailableScreen(props: {
   readonly reason: ThreadUnavailableReason;
   readonly environment: string;
   readonly onReconnect: () => void;
+  readonly onBackToList: () => void;
   readonly onOpenConnections: () => void;
   readonly onAddEnvironment: () => void;
 }) {
@@ -394,8 +396,11 @@ function ThreadUnavailableScreen(props: {
     >
       <ThreadRouteButton
         tone="primary"
-        label={switchedOff ? gt({ context: "switch an environment on" })`Turn on` : gt`Reconnect`}
-        onPress={props.onReconnect}
+        // The computer is connected and does not have the thread, so only the list is left to go to.
+        label={
+          switchedOff ? gt({ context: "switch an environment on" })`Turn on` : gt`Back to chats`
+        }
+        onPress={switchedOff ? props.onReconnect : props.onBackToList}
       />
       <ThreadRouteButton
         tone="secondary"
@@ -506,7 +511,7 @@ export function ThreadRouteScreen(props: ThreadRouteScreenProps) {
 
 function LiveThreadRouteController(props: ThreadRouteScreenProps) {
   const gt = useGT();
-  useAndroidWorkspaceBack({ enabled: use(BotChatPanelContext) === null });
+  const goBack = useAndroidWorkspaceBack({ enabled: use(BotChatPanelContext) === null });
   const connectionsReady = useConnectionsReady();
   const { selectedThread, selectedThreadListed } = useThreadSelection();
   const params = props.route.params ?? {};
@@ -703,6 +708,7 @@ function LiveThreadRouteController(props: ThreadRouteScreenProps) {
       })}
       environment={routeEnvironmentPresentation?.entry.target.label ?? environmentId}
       onReconnect={() => onReconnectEnvironment(environmentId)}
+      onBackToList={goBack}
       onOpenConnections={() => {
         void navigation.navigate("Connections");
       }}
@@ -1439,20 +1445,15 @@ function ThreadRouteContent(
       composer.interruptibleRunId,
     );
   });
+  // Asked about one run, so the question closes by itself once that run has ended.
+  const [askedStopTarget, setAskedStopTarget] = useState<string | null>(null);
   const handleRequestStopThread = () => {
     if (!selectedThread || stopTarget === null) return;
     if (confirmedStopTargetsRef.current.has(stopTarget)) {
       void stopConfirmedRun(stopTarget);
       return;
     }
-    Dialog.confirm({
-      title: gt`Stop agent?`,
-      message: gt`Stop ${{ label: selectedThread.title }}?`,
-      confirmText: gt({ context: "verb, confirm button" })`Stop`,
-      destructive: true,
-      icon: "stop",
-      onConfirm: () => void stopConfirmedRun(stopTarget),
-    });
+    setAskedStopTarget(stopTarget);
   };
   const startLocalThread = useAtomCommand(threadEnvironment.startTurn, "work locally");
   const localResendBusy = useRef(false);
@@ -1686,6 +1687,18 @@ function ThreadRouteContent(
         threadId={selectedThread.id}
         render={renderSidePanel}
         onReveal={handleOpenSidePanel}
+      />
+      <ConfirmDialog
+        open={askedStopTarget !== null && askedStopTarget === stopTarget}
+        title={gt`Stop agent?`}
+        message={gt`Stop ${{ label: selectedThread.title }}?`}
+        confirmText={gt({ context: "verb, confirm button" })`Stop`}
+        destructive
+        icon="stop"
+        onConfirm={() => {
+          if (askedStopTarget !== null) void stopConfirmedRun(askedStopTarget);
+        }}
+        onClose={() => setAskedStopTarget(null)}
       />
       <GitActionProgressOverlay
         progress={gitActionProgress}

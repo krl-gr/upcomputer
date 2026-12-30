@@ -132,6 +132,8 @@ function SidePanel(props: ThreadSidePanelProps) {
   const chatLayer = use(BotChatPanelContext);
   const inChatLayer = chatLayer !== null;
   const beside = chatLayer?.beside === true;
+  // A column's rows and code run as wide as its title row and tabs, so they get a solid ground.
+  const solidEdges = beside && Platform.OS === "android";
   const isBotChat = useThreadBot(thread.environmentId, thread.id) !== null;
   const insets = useSafeAreaInsets();
   const rail = useSidePanelRail() && beside;
@@ -523,7 +525,7 @@ function SidePanel(props: ThreadSidePanelProps) {
             className="absolute top-0 right-0 left-0"
             onLayout={(event) => setTopChrome(event.nativeEvent.layout.height)}
           >
-            <BotChatTopFade cover={topChrome} />
+            <BotChatTopFade cover={topChrome} solid={solidEdges} />
             {/* The view's name, then its own actions. Tasks' are in the tab's menu too. */}
             <SidePanelHeaderRow
               store={barStore}
@@ -537,14 +539,18 @@ function SidePanel(props: ThreadSidePanelProps) {
         ) : current?.task ? (
           // A task's page has no title row: it scrolls under the status bar, into the chat's own
           // fade on Android, which its first line sits just below at rest.
-          <BotChatTopFade cover={insets.top + TASK_FADE_EXTRA} />
+          <BotChatTopFade
+            cover={insets.top + (solidEdges ? 0 : TASK_FADE_EXTRA)}
+            solid={solidEdges}
+          />
         ) : current?.artifact && beside ? (
           // The status bar's icons stay readable over an artifact in colours of its own.
-          <BotChatTopFade cover={insets.top} />
+          <BotChatTopFade cover={insets.top} solid={solidEdges} />
         ) : null}
         <ComposerEdge
           composerHeight={chatLayer.composerHeight}
           share={beside ? BESIDE_FADE_SHARE : BOT_CHAT_FADE_SHARE}
+          solid={solidEdges}
         />
         {earlierTabs.map((tab) => (
           <DeletedTabCheck
@@ -583,7 +589,11 @@ function SidePanel(props: ThreadSidePanelProps) {
                 size={18}
                 tintColorClassName="accent-icon"
               />
-              <Text numberOfLines={1} className="shrink text-[17px] font-t3-medium text-foreground">
+              <Text
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.4}
+                className="shrink text-[17px] font-t3-medium text-foreground"
+              >
                 {selectTitle}
               </Text>
               <UpIcon name="chevron-down" size={14} tintColorClassName="accent-icon-muted" />
@@ -640,12 +650,13 @@ const BESIDE_FADE_SHARE = 1.15;
 function ComposerEdge(props: {
   readonly composerHeight: SharedValue<number>;
   readonly share: number;
+  readonly solid: boolean;
 }) {
-  const { composerHeight, share } = props;
+  const { composerHeight, share, solid } = props;
   const fadeStyle = useAnimatedStyle(() => ({
     height: composerHeight.value * share,
   }));
-  return <BotChatBottomFade style={fadeStyle} />;
+  return <BotChatBottomFade style={fadeStyle} solid={solid} />;
 }
 
 /** The views "+" lists first in a bot chat, in this order. */

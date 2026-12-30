@@ -15,6 +15,7 @@ import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as TelemetryOptOut from "../telemetry/TelemetryOptOut.ts";
 import { resolveRelayClientTracingConfig } from "./publicConfig.ts";
+import { relayTracesWanted } from "./relayTracesWanted.ts";
 
 const relayClientTracingConfig = resolveRelayClientTracingConfig();
 
@@ -64,6 +65,7 @@ export const relayLayer = <E, R>(
     Effect.gen(function* () {
       const policy = yield* ManagedPolicy.ManagedPolicy;
       const optOut = yield* TelemetryOptOut.load;
+      const wanted = yield* relayTracesWanted(resource.client);
       // Desktop shell discovery updates this record in place, so it is reread per span.
       const environment = yield* HostProcess.Environment;
       let configuredTier: TelemetryTier = "off";
@@ -71,6 +73,7 @@ export const relayLayer = <E, R>(
       const consent = RelayTracing.makeConsent(
         () =>
           allowedFor(environment, undefined, configuredTier) &&
+          wanted() &&
           !TelemetryOptOut.isOptedOutUnsafe(optOut.filePath),
       );
       yield* savedTier((tier) => {

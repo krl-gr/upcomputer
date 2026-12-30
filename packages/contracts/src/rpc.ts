@@ -71,6 +71,7 @@ import {
   ProviderAuthRemoveMethodInput,
   ProviderAuthRespondInput,
   ProviderInstallCancelInput,
+  ProviderInstallStartInput,
   ProviderInstallState,
   ProviderSetupError,
   ProviderSetupInput,
@@ -997,7 +998,7 @@ const WsProviderAuthSubscribeRpc = Rpc.make(WS_METHODS.providerAuthSubscribe, {
 });
 
 const WsProviderInstallStartRpc = Rpc.make(WS_METHODS.providerInstallStart, {
-  payload: ProviderSetupInput,
+  payload: ProviderInstallStartInput,
   success: ProviderInstallState,
   error: ProviderSetupRpcError,
 });

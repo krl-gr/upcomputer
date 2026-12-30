@@ -7,7 +7,12 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
 import { ProjectId } from "@t3tools/contracts/baseSchemas";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
-import { TASKS_RPC_METHODS, TaskId, TasksRpcGroup } from "@t3tools/tasks-contracts/v1";
+import {
+  INBOX_FOLDER,
+  TASKS_RPC_METHODS,
+  TaskId,
+  TasksRpcGroup,
+} from "@t3tools/tasks-contracts/v1";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -27,7 +32,7 @@ import { TaskRepository } from "../persistence/TaskRepository.ts";
 import { TaskRepositoryLive } from "../persistence/TaskRepositoryLive.ts";
 import { TASKS_RPC_CONTRIBUTION } from "../rpc/contributions.ts";
 import { TaskScheduleService } from "../schedule/TaskScheduleService.ts";
-import { INBOX_FOLDER, InboxProject, InboxProjectLive } from "./InboxProject.ts";
+import { InboxProject, InboxProjectLive } from "./InboxProject.ts";
 import { InstructionUpdatesService } from "../instructionUpdates/InstructionUpdatesService.ts";
 
 const directories: string[] = [];

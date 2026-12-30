@@ -9,6 +9,7 @@ import {
   compareScopedTaskOrder,
   readableAgentsState,
   readableTasksState,
+  newestAgentFirst,
   reuseAgentsState,
   reuseTasksState,
   type AgentsDataState,
@@ -251,7 +252,7 @@ export function useTasksWorkspaceData(loadLegacyTasks = true): TasksWorkspaceDat
         byEnvironment: agentStates,
         agents: Object.values(agentStates)
           .flatMap((state) => state.agents)
-          .sort((left, right) => right.updatedAt.localeCompare(left.updatedAt)),
+          .sort(newestAgentFirst),
         runs: Object.values(agentStates)
           .flatMap((state) => state.runs)
           .sort((left, right) => right.startedAt.localeCompare(left.startedAt)),

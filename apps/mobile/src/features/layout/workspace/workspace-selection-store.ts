@@ -4,7 +4,7 @@ import * as Linking from "expo-linking";
 import { AppState, Dimensions, Platform } from "react-native";
 
 import { environmentCatalog } from "../../../connection/catalog";
-import { deriveLayout } from "../../../lib/layout";
+import { deriveLayout, settingsHasColumns } from "../../../lib/layout";
 import {
   NATIVE_METRICS_TIMEOUT_MS,
   nativeWorkspaceColumnsSupportedFor,
@@ -172,6 +172,15 @@ export function forgetWorkspaceThread(environmentId: EnvironmentId, threadId: Th
 
 /** Whether the window lays the workspace out in columns, by the rule the layout itself uses. */
 export function workspaceHasColumns() {
+  return currentLayout().usesSplitView;
+}
+
+/** Whether Settings has its list beside its page. */
+export function settingsShowsColumns() {
+  return settingsHasColumns(Platform.OS, currentLayout());
+}
+
+function currentLayout() {
   const metrics = currentNativeLayoutMetrics();
   const { width, height } = metrics ?? Dimensions.get("window");
   return deriveLayout({
@@ -179,12 +188,12 @@ export function workspaceHasColumns() {
     height,
     nativeMetrics: metrics,
     nativeWorkspace: nativeWorkspaceColumnsSupportedFor(metrics),
-  }).usesSplitView;
+  });
 }
 
 /** The Settings page a bare `settings` link opens beside the list when there are columns. */
 export function settingsLinkPage() {
-  return REMEMBERS && workspaceHasColumns() ? rememberedSettingsPage(selections) : undefined;
+  return REMEMBERS && settingsShowsColumns() ? rememberedSettingsPage(selections) : undefined;
 }
 
 /**

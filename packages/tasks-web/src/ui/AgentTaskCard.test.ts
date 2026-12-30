@@ -88,6 +88,7 @@ async function render(
         task: item,
         project: null,
         statuses: ["To Do", "Done"],
+        tagLabelOf: (tag) => tag,
         canMutate: options?.reorderable ?? true,
         dragged: false,
         reorderable: options?.reorderable ?? true,

@@ -35,6 +35,7 @@ import { useWorkspaceTabs } from "../layout/workspace/WorkspaceTabsContext";
 import { TaskListRow } from "./TaskListRow";
 import {
   appliedWorkerTaskFilterCount,
+  newWorkerTaskParams,
   taskListEmptyState,
   taskListQuery,
   taskListSections,
@@ -249,7 +250,7 @@ export function WorkerTasksView(props: {
         onCreate={() =>
           environmentId !== null &&
           navigation.navigate("TaskCreate", {
-            environmentId: String(environmentId),
+            ...newWorkerTaskParams(environmentId, workerFilters, allProjects),
             ...(overPage ? { overPage: true } : {}),
           })
         }

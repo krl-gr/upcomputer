@@ -444,7 +444,7 @@ export function SettingsVoiceAdvancedRouteScreen() {
   const dragTo = drag === null ? -1 : dragFrom + dropSteps(dragFrom, drag.translation);
 
   return (
-    <SettingsScreen title={gt`Advanced`}>
+    <SettingsScreen title={gt`Advanced voice settings`}>
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"

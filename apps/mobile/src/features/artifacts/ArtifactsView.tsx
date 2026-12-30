@@ -68,6 +68,8 @@ export function ArtifactsView(props: {
       artifactProjectKey({ environmentId: artifact.environmentId, id: artifact.projectId }) ===
         projectKey,
   );
+  const narrowed =
+    projectKey !== null || only !== null || filters.tags.length > 0 || query.trim() !== "";
   const panel = use(BotChatPanelContext);
   const top = useContentTopInset();
   const bottom = useContentBottomInset();
@@ -119,6 +121,8 @@ export function ArtifactsView(props: {
             // Another look or another filter starts the list from its top.
             key={JSON.stringify([view, filters, projectKey])}
             data={artifacts}
+            // Rows name their project, whose name can change while the artifacts stay the same.
+            extraData={projects}
             keyExtractor={(artifact) => `${artifact.environmentId}:${artifact.id}`}
             estimatedItemSize={view === "grid" ? 330 : 72}
             // A card that scrolls near loads its picture; a recycled one would show the last card's.
@@ -173,7 +177,7 @@ export function ArtifactsView(props: {
                       ? "offline"
                       : all.unsupported
                         ? "unsupported"
-                        : artifactListStatus(all, artifacts)
+                        : artifactListStatus(all, artifacts, narrowed)
                 }
                 onRetry={retry}
               />

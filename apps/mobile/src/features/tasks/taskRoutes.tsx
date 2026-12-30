@@ -5,6 +5,7 @@ import { ArtifactVersionsScreen } from "../artifacts/ArtifactVersionsScreen";
 import { BotMemoryScreen } from "../bots/BotMemoryScreen";
 import { BotModelScreen } from "../bots/BotModelScreen";
 import { BotSettingsScreen } from "../bots/BotSettingsScreen";
+import { BotTasksScreen } from "../bots/BotTasksScreen";
 import { pageRoute, sheetRoute } from "../layout/route-options";
 import { AutomationRouteScreen } from "./automations/AutomationRouteScreen";
 import { TaskCreateScreen } from "./TaskCreateScreen";
@@ -59,6 +60,10 @@ export const TASK_SCREENS = {
   }),
   BotMemory: createNativeStackScreen({
     screen: BotMemoryScreen,
+    options: sheetRoute({ detent: 0.75, androidFit: true }),
+  }),
+  BotTasks: createNativeStackScreen({
+    screen: BotTasksScreen,
     options: sheetRoute({ detent: 0.75, androidFit: true }),
   }),
   BotSettings: createNativeStackScreen({

@@ -2,6 +2,7 @@ import type {
   EnvironmentProject,
   EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
+import type { EnvironmentThreadSearchMatch } from "@t3tools/client-runtime/state/thread-search";
 import type { SidebarRowLayout } from "@t3tools/client-runtime/thread-row-layout";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { canBecomeBotChat } from "@t3tools/tasks-client/bots/bots";
@@ -86,6 +87,12 @@ export interface ChatsSidebarListInput {
   readonly selectedThreadKey: string | null;
   /** The pending task open in the new task composer, as Home's pending rows mark it. */
   readonly selectedPendingKey: string | null;
+  /** The message a search listed the thread for, when its title does not match. */
+  readonly searchMatchOf: (
+    thread: EnvironmentThreadShell,
+  ) => EnvironmentThreadSearchMatch | undefined;
+  /** The query those messages were found with. */
+  readonly searchQuery: string;
   readonly onSelectThread: SidebarThreadRowActions["onSelect"];
   readonly onOpenThreadPullRequests: (
     thread: EnvironmentThreadShell,
@@ -257,6 +264,7 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
     const thread = item.item.thread;
     const scopeKey = scopedProjectKey(thread.environmentId, thread.projectId);
     const bots = botsByEnvironment.get(thread.environmentId);
+    const searchMatch = input.searchMatchOf(thread);
     return (
       <SidebarThreadRow
         thread={thread}
@@ -294,6 +302,9 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
         turnIntoBotOffered={bots !== undefined && canBecomeBotChat(thread, bots)}
         projectFiltered={input.scopedProjectGroup !== null}
         selected={scopedThreadKey(thread.environmentId, thread.id) === input.selectedThreadKey}
+        searchMatch={searchMatch}
+        // Only rows that show the query get it, so a new one does not render the others.
+        searchQuery={searchMatch ? input.searchQuery : ""}
         actions={actions}
         onOpenPullRequests={input.onOpenThreadPullRequests}
         {...input.swipe}

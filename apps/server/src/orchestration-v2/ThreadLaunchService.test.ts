@@ -1,6 +1,7 @@
 import { assert, it } from "@effect/vitest";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import { CommandId, MessageId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { RUN_STOPPED_BY_USER_REASON } from "@t3tools/contracts/orchestrationV2";
 import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
@@ -219,6 +220,7 @@ const preparationSettled = (threadId: ThreadId) =>
     if (
       initialStatus === "starting" ||
       initialStatus === "failed" ||
+      initialStatus === "interrupted" ||
       initialStatus === "cancelled"
     ) {
       return initial;
@@ -227,7 +229,12 @@ const preparationSettled = (threadId: ThreadId) =>
       Stream.filter((stored) => {
         if (stored.event.type !== "run.updated") return false;
         const status = stored.event.payload.status;
-        return status === "starting" || status === "failed" || status === "cancelled";
+        return (
+          status === "starting" ||
+          status === "failed" ||
+          status === "interrupted" ||
+          status === "cancelled"
+        );
       }),
       Stream.take(1),
       Stream.runDrain,
@@ -640,7 +647,6 @@ it.live(
         yield* Effect.gen(function* () {
           const launches = yield* ThreadLaunch.ThreadLaunchService;
           const tracker = yield* WorktreeSetupTracker.WorktreeSetupTracker;
-          const threads = yield* ThreadManagement.ThreadManagementService;
           const outbox = yield* EffectOutbox.EffectOutboxV2;
           const input = launchInput({
             command: "command:launch:cancel-setup",
@@ -653,8 +659,14 @@ it.live(
           assert.equal((yield* tracker.get(launched.threadId))?.phase, "running");
           assert.isTrue(yield* tracker.cancel(launched.threadId));
           assert.equal((yield* tracker.get(launched.threadId))?.phase, "cancelled");
-          const projection = yield* threads.getThreadProjection(launched.threadId);
-          assert.equal(projection.runs[0]?.status, "failed");
+          const projection = yield* preparationSettled(launched.threadId);
+          // A person's cancel reads as their Stop, not as a failure.
+          assert.equal(projection.runs[0]?.status, "interrupted");
+          assert.isFalse(projection.turnItems.some((item) => item.type === "error"));
+          assert.equal(
+            projection.turnItems.find((item) => item.type === "run_interrupt_request")?.message,
+            RUN_STOPPED_BY_USER_REASON,
+          );
           assert.isNull(projection.thread.worktreePath);
           assert.isEmpty(
             yield* outbox.listByCommandId(CommandId.make(`${input.commandId}:release`)),

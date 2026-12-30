@@ -1,6 +1,8 @@
 import type { EnvironmentConnectionSummary } from "@t3tools/client-runtime/state/presentation";
 import { ProjectId, type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { onlyChoice, tagSearch } from "@t3tools/tasks-client/filterChoice";
 import type { TaskListQuery } from "@t3tools/tasks-client/state/taskListStore";
+import type { TasksWebAvailability } from "@t3tools/tasks-client/rpc";
 import type { ScopedTaskListItem } from "@t3tools/tasks-client/state/taskPages";
 import {
   defaultStatusGroupOrder,
@@ -74,6 +76,22 @@ export function workerFiltersFor(
     : { ...saved, projectId: null };
 }
 
+/**
+ * What New task opens with: the project the list shows, so the new task appears in it, as the
+ * desktop's `preferredProject` picks it. Without a project filter the task goes to Inbox.
+ */
+export function newWorkerTaskParams(
+  environmentId: EnvironmentId,
+  saved: WorkerTaskFilters,
+  projects: readonly { readonly id: string; readonly environmentId: EnvironmentId }[],
+): { readonly environmentId: string; readonly projectId?: string } {
+  const { projectId } = workerFiltersFor(
+    saved,
+    projects.filter((project) => project.environmentId === environmentId),
+  );
+  return { environmentId: String(environmentId), ...(projectId === null ? {} : { projectId }) };
+}
+
 /** How many filters differ from their defaults, as the desktop's Filters button counts them. */
 export function appliedWorkerTaskFilterCount(filters: WorkerTaskFilters): number {
   return [
@@ -98,7 +116,7 @@ export function taskListCountsInput(filters: WorkerTaskFilters): TaskStatusCount
   return {
     audience: "agent",
     ...(filters.projectId === null ? {} : { projectId: ProjectId.make(filters.projectId) }),
-    ...(filters.tags.length > 0 ? { tags: [...filters.tags] } : {}),
+    ...tagSearch(onlyChoice(filters.tags)),
     ...(filters.archive === "active" ? {} : { archive: filters.archive }),
     ...(filters.lastRun === null ? {} : { lastRun: filters.lastRun }),
   };
@@ -142,16 +160,6 @@ export function workerStatusOptions(
     if (!byKey.has(statusGroupKey(status))) byKey.set(statusGroupKey(status), status);
   return [...byKey.values()].sort(
     (left, right) => rank(left) - rank(right) || left.localeCompare(right),
-  );
-}
-
-/** The Tags filter's choices: the loaded tasks' tags and the chosen ones, A to Z. */
-export function workerTagOptions(
-  tasks: readonly Pick<ScopedTaskListItem, "tags">[],
-  chosen: readonly string[],
-): readonly string[] {
-  return [...new Set([...tasks.flatMap((task) => task.tags), ...chosen])].sort((left, right) =>
-    left.localeCompare(right),
   );
 }
 
@@ -262,7 +270,7 @@ export type TaskListEmptyState =
 
 export function taskListEmptyState(input: {
   readonly environment: TasksEnvironment | null;
-  readonly availability: "loading" | "unavailable" | "enabled" | null;
+  readonly availability: TasksWebAvailability | null;
   readonly initialLoading: boolean;
   readonly error: string | undefined;
   /** Filters differ from their defaults. */
@@ -271,6 +279,7 @@ export function taskListEmptyState(input: {
   if (input.environment === null) return "noEnvironment";
   if (input.environment.connectionState !== "connected") return "offline";
   if (input.availability === "unavailable") return "unavailable";
+  if (input.availability === "failed") return "error";
   if (input.availability !== "enabled") return "checking";
   if (input.error !== undefined) return "error";
   if (input.initialLoading) return "loading";

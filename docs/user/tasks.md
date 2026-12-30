@@ -60,9 +60,7 @@ has one of the worker's start statuses and all its required tags. See
 [When a worker starts](./workers.md#when-a-worker-starts).
 
 **Blocked** is special: a worker that sets it ends its run as blocked, and the chat that created
-the task always wakes up to tell you, even when **Wake chat when tasks complete** is off. A worker
-that ends with its task in **Needs You** wakes that chat the same way, without waiting for the chat's
-other tasks.
+the task always wakes up to tell you, even when **Wake chat when tasks complete** is off.
 
 **Failed** is set by Up.computer when a worker's run fails or is interrupted while it holds the
 task (not on an install that keeps the earlier statuses). Message the run to continue it, and the task goes back to **In Progress**, or set another
@@ -72,8 +70,8 @@ status to retry.
 
 Tags group tasks and decide which worker picks them up. A worker's required tags work like an
 address: a task with the tag `docs` goes to the worker that requires `docs`. Use the tag filter in
-**Tasks** to see one worker's queue. With several tags selected, it shows tasks that have any of
-them.
+**Tasks** to see one worker's queue. It shows the tasks that have at least one of the selected
+tags. **No tags** stands for the tasks without any.
 
 Each task can belong to a project. A worker set to one project only starts on that project's
 tasks. Your own tasks without a project go to an **Inbox** project that Up.computer creates for

@@ -870,6 +870,13 @@ let seasonalPalettes: Readonly<Record<ThemeAppearance, ThemeDefinition>> | null 
  */
 export function setSeasonalPalettes(palettes: typeof seasonalPalettes): void {
   seasonalPalettes = palettes;
+  notifyCustomThemeListeners();
+}
+
+/** The colors painted instead of the stored theme's, or null while its own are. */
+export function getSeasonalThemeColors(appearance: ThemeAppearance): ThemeColors | null {
+  const palette = seasonalPalettes?.[appearance];
+  return palette ? (getThemeColorsForMode(palette, appearance) ?? palette.colors) : null;
 }
 
 export function applyThemePalette(theme: ThemePreference, appearance?: ThemeAppearance): void {

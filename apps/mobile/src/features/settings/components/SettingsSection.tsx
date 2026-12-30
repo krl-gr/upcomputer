@@ -1,5 +1,5 @@
 import { createContext, use, type ComponentProps } from "react";
-import { View } from "react-native";
+import { View, type ViewInstance } from "react-native";
 
 import { AppText as Text } from "../../../components/ui/AppText";
 import { ListSection } from "../../../components/ui/ListSection";
@@ -11,6 +11,11 @@ import { ListSection } from "../../../components/ui/ListSection";
 export const SettingsSidebarContext = createContext<{ readonly selected: string | null } | null>(
   null,
 );
+
+/** Takes the highlighted row of a sidebar list that scrolls it into view; null elsewhere. */
+export const SelectedSettingsRowContext = createContext<
+  ((row: ViewInstance | null) => void) | null
+>(null);
 
 export function SettingsSection(props: ComponentProps<typeof ListSection>) {
   if (!use(SettingsSidebarContext)) return <ListSection {...props} />;

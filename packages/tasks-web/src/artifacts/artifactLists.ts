@@ -94,9 +94,11 @@ export function useArtifactBrowser(chat: ArtifactChat | null) {
       ),
     [all.artifacts, group, filters, query, chat],
   );
+  /** The filters that hold something back; showing archived ones too is not one. */
+  const narrowing = [group !== undefined, filters.tags.length > 0, only !== null].filter(Boolean);
   return {
     artifacts,
-    status: artifactListStatus(all, artifacts),
+    status: artifactListStatus(all, artifacts, narrowing.length > 0 || query.trim() !== ""),
     tags: artifactTags(all.artifacts),
     projects: projects.byKey,
     projectGroups: projects.groups,
@@ -104,12 +106,7 @@ export function useArtifactBrowser(chat: ArtifactChat | null) {
     projectKey: group ? projectKey : null,
     setProjectKey,
     /** How many filters hold something back or add archived ones; the view is not one. */
-    filterCount: [
-      group !== undefined,
-      filters.tags.length > 0,
-      only !== null,
-      filters.archived,
-    ].filter(Boolean).length,
+    filterCount: narrowing.length + Number(filters.archived),
     /** The list is beside a chat, so it can show that chat's artifacts alone. */
     besideChat: chat !== null,
     filters,

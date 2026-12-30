@@ -62,6 +62,11 @@ public final class T3NativeControlsModule: Module {
       ViewName("ScrollEdgeBleed")
     }
 
+    View(UpWebPageEdgeView.self) {
+      ViewName("WebPageEdge")
+      Prop("hidesTopEffect") { (view: UpWebPageEdgeView, hides: Bool) in view.hidesTopEffect = hides }
+    }
+
     View(UpSearchCloseObserverView.self) {
       ViewName("SearchCloseObserver")
       Events("onClose")

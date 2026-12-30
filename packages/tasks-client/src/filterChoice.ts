@@ -1,4 +1,4 @@
-import { TaskListChoice } from "@t3tools/tasks-contracts/v1";
+import { TASK_TAG_NONE, TaskListChoice, type TaskPageInput } from "@t3tools/tasks-contracts/v1";
 import * as Schema from "effect/Schema";
 import * as SchemaTransformation from "effect/SchemaTransformation";
 
@@ -52,15 +52,29 @@ export function choiceShows(choice: FilterChoice, value: string): boolean {
 }
 
 /**
+ * The Tags filter as a task query takes it: a task passes with any tag the choice shows. A lone
+ * picked tag goes as the single-value filter, which older servers know too.
+ */
+export function tagSearch(tags: FilterChoice): Pick<TaskPageInput, "tags" | "tagChoice"> {
+  if (isAllChoice(tags) || isNoChoice(tags)) return {};
+  return tags.mode === "only" && tags.values.length === 1 && tags.values[0] !== TASK_TAG_NONE
+    ? { tags: tags.values }
+    : { tagChoice: tags };
+}
+
+/** Whether a loaded task passes the Tags filter, which an older server ignores. */
+export function choiceShowsTags(choice: FilterChoice, tags: readonly string[]): boolean {
+  return (tags.length === 0 ? [TASK_TAG_NONE] : tags).some((tag) => choiceShows(choice, tag));
+}
+
+/**
  * One option switched on or off, and no other. Every option on is All again, so it also covers
- * values that turn up later. With `keepOnly`, for values a task can lack or that may not all be
- * offered (tags), options picked one by one stay a pick: All would add the tasks without them.
+ * values that turn up later.
  */
 export function toggledChoice(
   choice: FilterChoice,
   value: string,
   options: readonly string[],
-  keepOnly = false,
 ): FilterChoice {
   const next: FilterChoice = {
     mode: choice.mode,
@@ -70,5 +84,5 @@ export function toggledChoice(
   };
   const shown = options.filter((option) => choiceShows(next, option)).length;
   if (shown === 0) return NO_CHOICE;
-  return shown === options.length && !(keepOnly && next.mode === "only") ? ALL_CHOICE : next;
+  return shown === options.length ? ALL_CHOICE : next;
 }
