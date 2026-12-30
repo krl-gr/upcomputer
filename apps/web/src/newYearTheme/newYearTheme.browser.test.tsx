@@ -163,6 +163,35 @@ it("closes the card for good and leaves the theme to Settings", async () => {
   expect(readBrowserClientSettings()?.newYearCardDismissed).toBe(true);
 });
 
+it("is one of the themes in Settings, in step with the row and the sidebar card", async () => {
+  await using app = await openNewThread();
+  await app.router.navigate({ to: "/settings/appearance" });
+  const themeCard = (name: string) =>
+    page.getByRole("button", { name: new RegExp(`^Use ${name} theme`) });
+  const ownHalf = page.getByRole("button", { name: "Use Up.computer light mode" });
+  const row = page.getByRole("combobox", { name: "New Year theme" });
+  await expect.element(ownHalf).toHaveAttribute("aria-pressed", "true");
+
+  await themeCard("Dusk").click();
+  await vi.waitFor(() => expect(look()).toBe("new-year-dusk-light"));
+  await expect.element(themeCard("Dusk")).toHaveAttribute("aria-pressed", "true");
+  await expect.element(ownHalf).toHaveAttribute("aria-pressed", "false");
+  await expect.element(row).toHaveTextContent("Dusk");
+
+  await app.router.navigate({ to: "/draft/$draftId", params: { draftId: DRAFT } });
+  await expect.element(cardSwitch()).toBeChecked();
+  await card().getByRole("button", { name: "Night Train" }).click();
+  await app.router.navigate({ to: "/settings/appearance" });
+  await expect.element(themeCard("Night Train")).toHaveAttribute("aria-pressed", "true");
+  await expect.element(themeCard("Dusk")).toHaveAttribute("aria-pressed", "false");
+
+  await themeCard("Up.computer").click();
+  await vi.waitFor(() => expect(look()).not.toContain("new-year"));
+  await expect.element(ownHalf).toHaveAttribute("aria-pressed", "true");
+  await expect.element(themeCard("Night Train")).toHaveAttribute("aria-pressed", "false");
+  await expect.element(row).toHaveTextContent("Off");
+});
+
 it("moves only while it is watched, and never with reduced motion", async () => {
   await using _app = await openNewThread();
   await cardSwitch().click();

@@ -26,7 +26,7 @@ Sidebars and the right panel open immediately by default. Adjust **Settings → 
 
 ## New Year theme
 
-On web and desktop, turn on a winter scene from the **New Year theme** card above the sidebar's bottom buttons, or in **Settings → Appearance**. Pick **Dusk**, a cabin by a frozen lake, or **Night Train**, a train passing through a snowy forest. Each has a light and a dark version that follows your light, dark, or system mode.
+On web and desktop, turn on a winter scene from the **New Year theme** card above the sidebar's bottom buttons, or from the themes in **Settings → Appearance**. Pick **Dusk**, a cabin by a frozen lake, or **Night Train**, a train passing through a snowy forest. Each has a light and a dark version that follows your light, dark, or system mode.
 
 The scene covers a new thread in full and fades behind an open chat. On a new thread it stands still after a minute without mouse or keys, and moves again as soon as you touch either. It also stops moving when the window is in the background or your system asks for reduced motion. While it is on, it covers your own theme, which comes back when you turn it off or pick another theme. Closing the card hides it for good on that device. The setting stays in **Settings → Appearance**.
 
