@@ -114,7 +114,11 @@ const MAX_RESPONSE_BYTES = 256 * 1024;
 const TERMINAL_OAUTH_ERRORS: ReadonlySet<string> = new Set(["invalid_grant"]);
 const REQUEST_TIMEOUT = "15 seconds";
 
+const OFFLINE_ACCESS = "offline_access";
+
 const stringOf = (value: unknown) => (typeof value === "string" ? value : undefined);
+const scopeList = (value: unknown) =>
+  Array.isArray(value) ? value.filter((scope): scope is string => typeof scope === "string") : [];
 
 /** The body as text, or undefined once it passes `MAX_RESPONSE_BYTES`; it is read no further. */
 const readCapped = <E>(body: Stream.Stream<Uint8Array, E>) =>
@@ -222,7 +226,7 @@ function discoveryFrom(
   const authorizationEndpoint = endpoint(authServer?.authorization_endpoint);
   const tokenEndpoint = endpoint(authServer?.token_endpoint);
   if (authorizationEndpoint === undefined || tokenEndpoint === undefined) return null;
-  const scopes = protectedResource?.scopes_supported;
+  const scopes = scopeList(protectedResource?.scopes_supported);
   const methods = authServer?.token_endpoint_auth_methods_supported;
   return {
     issuer,
@@ -231,9 +235,15 @@ function discoveryFrom(
     // Like the token endpoint, wherever the issuer's verified metadata puts it: registration
     // sends no secret, and any secret it issues is the issuer's own.
     registrationEndpoint: endpoint(authServer?.registration_endpoint),
-    scopes: Array.isArray(scopes)
-      ? scopes.filter((scope): scope is string => typeof scope === "string")
-      : [],
+    // A resource names only what it needs itself, so an issuer that grants refresh tokens by
+    // scope (Vercel) must be asked for one. Without resource scopes the issuer's defaults apply,
+    // which naming a single scope would replace.
+    scopes:
+      scopes.length > 0 &&
+      !scopes.includes(OFFLINE_ACCESS) &&
+      scopeList(authServer?.scopes_supported).includes(OFFLINE_ACCESS)
+        ? [...scopes, OFFLINE_ACCESS]
+        : scopes,
     // RFC 8414 §2: without the list, the server takes `client_secret_basic`.
     basicAuthOnly:
       methods === undefined ||

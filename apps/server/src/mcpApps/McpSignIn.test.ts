@@ -1074,6 +1074,58 @@ it.effect("signing into an environment server from Settings clears its startup f
 });
 
 it.effect(
+  "signing in from one account's warning clears every account's warning for the server",
+  () =>
+    withToolsHarness(true, {}, ({ service, mcpSessions }) =>
+      Effect.gen(function* () {
+        const warn = Effect.fnUntraced(function* (
+          thread: ThreadId,
+          instance: ProviderInstanceId,
+          providerThread: ProviderThreadId,
+        ) {
+          yield* mcpSessions.set({
+            environmentId: EnvironmentId.make("env-test"),
+            threadId: thread,
+            providerSessionId: `session-${instance}`,
+            providerInstanceId: instance,
+            endpoint: "http://127.0.0.1/mcp",
+            authorizationHeader: "Bearer test",
+            browserToolsAvailable: false,
+            tools: {
+              servers: ["logs", "docs"].map((name) => ({
+                name: McpServerName.make(name),
+                transport: {
+                  type: "http" as const,
+                  url: `https://${name}.example/mcp`,
+                  headers: [],
+                },
+              })),
+              disabledSkills: [],
+              fingerprint: "fp-env",
+            },
+          });
+          yield* mcpSessions.reportStartup(thread, instance, "logs", {
+            canDisable: false,
+            signIn: { threadId: thread, providerThreadId: providerThread },
+          });
+        });
+        const codex = ProviderInstanceId.make("codex");
+        yield* warn(threadId, claude, providerThreadId);
+        yield* warn(otherThreadId, codex, ProviderThreadId.make("provider-thread-b"));
+        yield* mcpSessions.reportStartup(otherThreadId, codex, "docs", { canDisable: false });
+
+        yield* service.start(input);
+        yield* service.complete({ ...input, callbackUrl });
+
+        assert.deepStrictEqual(
+          (yield* mcpSessions.startupFailures).map((failure) => failure.name),
+          ["docs"],
+        );
+      }),
+    ),
+);
+
+it.effect(
   "signing into a project's own server from Settings clears its startup failure and keeps an environment server's failure",
   () => {
     const project = ProjectId.make("project-a");

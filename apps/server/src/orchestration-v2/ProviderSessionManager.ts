@@ -897,6 +897,7 @@ export const layerWithOptions = (
         return {
           gatewaySignInRequired: (server: string) =>
             mcpGateway.value.signInRequired(threadId, server),
+          gatewayRoutes: (server: string) => mcpGateway.value.routes(threadId, server),
           refreshGatewayTools,
           ...(mcpGatewayEnabled && Option.isSome(commandRelay)
             ? { relayCommands: commandRelay.value.relay }

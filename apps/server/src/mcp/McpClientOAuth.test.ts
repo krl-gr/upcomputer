@@ -32,6 +32,9 @@ const oauthServer = (
     readonly issuer?: string;
     readonly basicOnly?: boolean;
     readonly tokenError?: string;
+    /** `scopes_supported` in the resource's metadata and in the authorization server's. */
+    readonly resourceScopes?: ReadonlyArray<string>;
+    readonly issuerScopes?: ReadonlyArray<string>;
     /** Where the metadata lives: the usual well-knowns, only under an issuer's path (OpenID
      * Connect), or only in the challenge to an unauthenticated request. */
     readonly discovery?: "standard" | "oidc-appended" | "challenge";
@@ -71,6 +74,7 @@ const oauthServer = (
               const resourceDocument = {
                 resource: `${base}/mcp`,
                 authorization_servers: [options.authorizationServer ?? issuer],
+                scopes_supported: options.resourceScopes,
               };
               if (path.startsWith("/.well-known/oauth-protected-resource")) {
                 return discovery === "challenge" ? json(404, {}) : json(200, resourceDocument);
@@ -96,6 +100,7 @@ const oauthServer = (
                   authorization_endpoint: `${base}/authorize`,
                   token_endpoint: `${options.tokenEndpointBase ?? base}/token`,
                   registration_endpoint: `${options.tokenEndpointBase ?? base}/register`,
+                  scopes_supported: options.issuerScopes,
                   ...(options.basicOnly
                     ? { token_endpoint_auth_methods_supported: ["client_secret_basic"] }
                     : {}),
@@ -463,6 +468,68 @@ it.effect("refreshes an idle sign-in ahead of its expiry", () =>
     yield* third;
     assert.strictEqual(yield* oauth.accessToken(server), "third");
     assert.deepStrictEqual(mock.grants, ["authorization_code", "refresh_token", "refresh_token"]);
+  }).pipe(Effect.scoped, Effect.provide(layer)),
+);
+
+it.effect("asks for offline access where the issuer grants refresh tokens by scope", () =>
+  Effect.gen(function* () {
+    const oauth = yield* McpClientOAuth.McpClientOAuth;
+    const requested = Effect.fnUntraced(function* (
+      resourceScopes: ReadonlyArray<string> | undefined,
+      issuerScopes: ReadonlyArray<string> | undefined,
+    ) {
+      const mock = yield* oauthServer({
+        ...(resourceScopes === undefined ? {} : { resourceScopes }),
+        ...(issuerScopes === undefined ? {} : { issuerScopes }),
+      });
+      const { authorizationUrl } = yield* oauth.start({
+        name: "scoped",
+        transport: { type: "http", url: mock.url, headers: [] },
+      });
+      return new URL(authorizationUrl).searchParams.get("scope");
+    });
+    // Vercel's metadata, as mcp.vercel.com and vercel.com serve it.
+    const vercel = ["openid", "email", "profile", "offline_access", "ema_issuer:manage"];
+    assert.strictEqual(yield* requested(["openid"], vercel), "openid offline_access");
+    assert.strictEqual(
+      yield* requested(["openid", "offline_access"], vercel),
+      "openid offline_access",
+    );
+    // Not offered by the issuer, or no scopes named at all: asked for exactly as before.
+    assert.strictEqual(yield* requested(["read"], ["read", "write"]), "read");
+    assert.strictEqual(yield* requested(["read"], undefined), "read");
+    assert.isNull(yield* requested(undefined, vercel));
+  }).pipe(Effect.scoped, Effect.provide(layer)),
+);
+
+it.effect("refreshes a sign-in that expired while the server was stopped, and saves it", () =>
+  Effect.gen(function* () {
+    const mock = yield* oauthServer();
+    const server: ResolvedMcpServer = {
+      name: "restarted",
+      transport: { type: "http", url: mock.url, headers: [] },
+    };
+    /** One server run: only the secret store on disk outlives it. */
+    const run = <A, E>(
+      body: (oauth: McpClientOAuth.McpClientOAuth["Service"]) => Effect.Effect<A, E>,
+    ) =>
+      Effect.flatMap(McpClientOAuth.McpClientOAuth, body).pipe(
+        Effect.provide(Layer.fresh(McpClientOAuth.layer)),
+      );
+    yield* run((oauth) =>
+      Effect.flatMap(oauth.start(server), ({ authorizationUrl }) =>
+        oauth.complete(server, approve(authorizationUrl).toString()),
+      ),
+    );
+    yield* TestClock.adjust("2 hours");
+    mock.refresh = {
+      status: 200,
+      body: { access_token: "second", refresh_token: "r2", expires_in: 3600 },
+    };
+    assert.strictEqual(yield* run((oauth) => oauth.accessToken(server)), "second");
+    // The next run reads the refreshed grant from disk and has nothing to refresh.
+    assert.strictEqual(yield* run((oauth) => oauth.accessToken(server)), "second");
+    assert.deepStrictEqual(mock.grants, ["authorization_code", "refresh_token"]);
   }).pipe(Effect.scoped, Effect.provide(layer)),
 );
 
