@@ -50,6 +50,8 @@ describe("designAppUrls", () => {
     "mainframe://file/Stbn2n7db3",
     "mainframe://file/stbn2n7db3?node-id=",
     "mainframe://file/stbn2n7db3?node-id=frame:2",
+    "mainframe://file/stbn2n7db3?node-id=..%2Fsecret",
+    "mainframe://file/stbn2n7db3?node-id=bad+space",
     "mainframe://file/stbn2n7db3?node-id=a&preview=1",
     "mainframe://file/stbn2n7db3?other=1",
     "mainframe://file/stbn2n7db3#hash",

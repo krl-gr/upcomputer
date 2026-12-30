@@ -51,8 +51,7 @@ const PAPER_RAW_PATH = /^https?:\/\/app\.paper\.design(\/[^?#]*)(?:[?#].*)?$/i;
 const PAPER_ID = /^[0-9A-Za-z]+(?:-[0-9A-Za-z]+)*$/;
 const MAINFRAME_URL =
   /^https:\/\/mainframe\.app\/file\/([23456789abcdefghijkmnpqrstuvwxyz]{10})\/?(?:[?#].*)?$/;
-const MAINFRAME_NODE_MAX_LENGTH = 512;
-const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
+const MAINFRAME_NODE_ID = /^[0-9A-Za-z:_-]{1,128}$/;
 const MAGICPATH_ID = /^[A-Za-z0-9_-]+$/;
 const MAGICPATH_PATHS = new Set(["files", "canvas", "c"]);
 
@@ -69,10 +68,7 @@ export function parseDesignUrl(url: string): DesignRef | null {
     const id = MAINFRAME_URL.exec(url.trim())?.[1];
     if (!id) return null;
     const rawNode = parsed.searchParams.get("node-id");
-    const node =
-      rawNode && rawNode.length <= MAINFRAME_NODE_MAX_LENGTH && !CONTROL_CHARS.test(rawNode)
-        ? rawNode
-        : null;
+    const node = rawNode !== null && MAINFRAME_NODE_ID.test(rawNode) ? rawNode : null;
     const appUrl =
       node === null
         ? `mainframe://file/${id}`

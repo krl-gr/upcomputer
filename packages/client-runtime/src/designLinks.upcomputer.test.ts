@@ -204,6 +204,13 @@ describe("Mainframe links", () => {
     expect(rows([file, `[Home](${url})`, `${file}/?node-id=frame:2`, `${file}?node-id=3`])).toEqual(
       [{ key, name: "Home", artboardCount: 2 }],
     );
+    expect(parseDesignUrl(`${file}?node-id=..%2Fbad`)).toEqual({
+      key,
+      kind: "mainframe",
+      url: `${file}?node-id=..%2Fbad`,
+      appUrl: "mainframe://file/stbn2n7db3",
+      node: null,
+    });
   });
 
   it.each([

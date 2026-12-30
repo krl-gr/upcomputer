@@ -4,8 +4,7 @@ const PAPER_DESIGN_PATHNAME = /^\/[0-9A-HJKMNP-TV-Z]{26}(?:\/[0-9A-Za-z]+(?:-[0-
 const PAPER_RAW_PATH = /^paper:\/\/file(\/[^?#]*)(?:[?#].*)?$/i;
 
 const MAINFRAME_DESIGN_PATHNAME = /^\/([23456789abcdefghijkmnpqrstuvwxyz]{10})$/;
-const MAINFRAME_NODE_MAX_LENGTH = 512;
-const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
+const MAINFRAME_NODE_ID = /^[0-9A-Za-z:_-]{1,128}$/;
 
 const hasValidPaperDesignQuery = (searchParams: URLSearchParams) => {
   const [first, second] = searchParams.entries();
@@ -42,12 +41,7 @@ export const isMainframeDesignUrl = (url: URL, rawUrl?: string): boolean => {
   let canonical = `mainframe://file/${id}`;
   if (entries.length === 1) {
     const [key, value] = entries[0]!;
-    if (
-      key !== "node-id" ||
-      value.length === 0 ||
-      value.length > MAINFRAME_NODE_MAX_LENGTH ||
-      CONTROL_CHARS.test(value)
-    ) {
+    if (key !== "node-id" || !MAINFRAME_NODE_ID.test(value)) {
       return false;
     }
     canonical = `${canonical}?${new URLSearchParams({ "node-id": value }).toString()}`;
@@ -57,3 +51,11 @@ export const isMainframeDesignUrl = (url: URL, rawUrl?: string): boolean => {
 
 export const isDesignAppUrl = (url: URL, rawUrl?: string): boolean =>
   isPaperDesignUrl(url, rawUrl) || isMainframeDesignUrl(url, rawUrl);
+
+export const isTrustedDesignAppRedirect = (
+  url: URL,
+  rawUrl: string | undefined,
+  requesterOrigin: string | null,
+): boolean =>
+  (requesterOrigin === "https://app.paper.design" && isPaperDesignUrl(url, rawUrl)) ||
+  (requesterOrigin === "https://mainframe.app" && isMainframeDesignUrl(url, rawUrl));
