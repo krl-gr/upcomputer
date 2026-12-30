@@ -65,6 +65,7 @@ const SEARCH_ONLY_TOOLS: ReadonlySet<string> = new Set([
   // Called by a linked environment's server during a handoff, not by agents.
   "t3_thread_import",
   "linked_activity",
+  "bot_exchange",
   // UpComputer: the bot turns that need it name it.
   "bot_overview",
   // UpComputer: making, reading and changing an artifact stay listed.

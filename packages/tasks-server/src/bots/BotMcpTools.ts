@@ -19,6 +19,7 @@ import {
 import { toolFailureCode } from "../mcp/toolFailureCode.ts";
 import { agentRunModes, broaderRunMode } from "../agents/runModes.ts";
 import { BotService } from "./BotService.ts";
+import { BotSharing } from "./BotSharing.ts";
 import { LinkedActivity } from "./LinkedActivity.ts";
 import { BotToolkit } from "./BotToolDefinitions.ts";
 import { TaskRepository } from "../persistence/TaskRepository.ts";
@@ -32,6 +33,7 @@ const handlers = McpToolAccess.toLayer(
     const repository = yield* TaskRepository;
     const threads = yield* ThreadManagementService;
     const activity = yield* LinkedActivity;
+    const sharing = yield* BotSharing;
     const caller = Effect.fn("BotMcpTools.caller")(function* (write: boolean) {
       const invocation = yield* McpInvocationContext;
       if (!invocation.thread)
@@ -159,6 +161,19 @@ const handlers = McpToolAccess.toLayer(
                 message: "Only a linked computer can ask for this. Call bot_overview instead.",
               });
             return yield* activity.here;
+          }),
+        ),
+      ),
+      bot_exchange: McpToolAccess.writes((input) =>
+        result(
+          Effect.gen(function* () {
+            const { client } = yield* McpInvocationContext;
+            // A copy brings instructions its agent follows here, so no lesser link may leave one.
+            if (client?.linked !== true || client.access !== "full-access")
+              return yield* new TaskError({
+                message: "Only a computer linked with full access can share bots.",
+              });
+            return yield* sharing.exchange(input, client.narrowedTo?.runtimeMode ?? "full-access");
           }),
         ),
       ),

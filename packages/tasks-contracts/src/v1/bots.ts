@@ -1,4 +1,5 @@
 import {
+  EnvironmentId,
   IsoDateTime,
   MessageId,
   ProjectId,
@@ -310,6 +311,17 @@ export const BotLastMessage = Schema.Struct({
 });
 export type BotLastMessage = typeof BotLastMessage.Type;
 
+/** One linked computer a shared bot is on, or why it is not up to date there. */
+export const BotSharedWith = Schema.Struct({
+  environmentId: EnvironmentId,
+  label: Schema.String,
+  /** The bot's chat there; null until the computers have exchanged the bot. */
+  threadId: Schema.NullOr(ThreadId),
+  /** Absent when the last exchange worked, or none was tried since the server started. */
+  problem: Schema.optional(Schema.Literals(["unreachable", "expired", "access", "outdated"])),
+});
+export type BotSharedWith = typeof BotSharedWith.Type;
+
 export const Bot = Schema.Struct({
   agent: TaskAgent,
   /** Absent from older servers, which always keep the memory. */
@@ -355,6 +367,10 @@ export const Bot = Schema.Struct({
    * from older servers, which keep no order.
    */
   order: Schema.optional(Schema.NullOr(Schema.Number)),
+  /** Whether linked computers keep a copy of the bot. Absent from older servers. */
+  shared: Schema.optional(Schema.Boolean),
+  /** The other computers a shared bot is on or should be on. */
+  sharedWith: Schema.optional(Schema.Array(BotSharedWith)),
 });
 export type Bot = typeof Bot.Type;
 
@@ -369,6 +385,8 @@ export const BotWriteInput = Schema.Struct({
   appearance: Schema.optional(Schema.NullOr(BotAppearance)),
   /** Omitted keeps the saved mode; a new bot starts with "upcomputer". */
   memoryMode: Schema.optional(BotMemoryMode),
+  /** Omitted keeps it as it is; a new bot starts on its computer only. */
+  shared: Schema.optional(Schema.Boolean),
 });
 export type BotWriteInput = typeof BotWriteInput.Type;
 
@@ -393,6 +411,7 @@ const BotToolFields = {
   interactionMode: Schema.optional(ProviderInteractionMode),
   appearance: Schema.optional(Schema.NullOr(BotToolAppearance)),
   memoryMode: Schema.optional(BotMemoryMode),
+  shared: Schema.optional(Schema.Boolean),
 };
 
 export const BotCreateInput = Schema.Struct({

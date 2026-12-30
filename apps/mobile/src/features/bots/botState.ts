@@ -3,7 +3,7 @@ import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedProjectRef } from "@t3tools/contracts/environment";
 import type { BotList } from "@t3tools/tasks-client/bots/botList";
 import type { TasksWebAvailability } from "@t3tools/tasks-client/rpc";
-import { activeBots, addressableBots } from "@t3tools/tasks-client/bots/bots";
+import { activeBots, addressableBots, withoutBotCopies } from "@t3tools/tasks-client/bots/bots";
 import {
   botTaskRunRequest,
   botTaskRunRequestStatus,
@@ -86,17 +86,18 @@ export interface ShownBot {
 
 /**
  * The bots the Chats list shows: those not archived, in the chosen project when one is chosen,
- * whose name matches the search.
+ * whose name matches the search. A shared bot shows once, from a connected computer if one has it.
  */
 export function shownBots(
   sections: ReadonlyArray<BotSection>,
   filter: {
     readonly projectRefs: ReadonlyArray<ScopedProjectRef> | null;
     readonly query: string;
+    readonly connected?: (environmentId: EnvironmentId) => boolean;
   },
 ): ReadonlyArray<ShownBot> {
   const query = filter.query.trim().toLocaleLowerCase();
-  return sections.flatMap((section) =>
+  const shown = sections.flatMap((section) =>
     section.state !== "ready"
       ? []
       : activeBots(section.bots)
@@ -111,6 +112,7 @@ export function shownBots(
           )
           .map((bot) => ({ environmentId: section.environmentId, bot })),
   );
+  return withoutBotCopies(shown, ({ environmentId }) => filter.connected?.(environmentId) ?? true);
 }
 
 /** The bot chats of the loaded lists, which Chats leaves to the Bots section as the desktop does. */

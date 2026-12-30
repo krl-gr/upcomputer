@@ -54,8 +54,17 @@ export function BotsSection(props: {
   const navigation = useNavigation();
   const open = useSidebarGroupsOpen().bots;
   const sections = useBotSections(props.environmentIds);
-  const bots = shownBots(sections, { projectRefs: props.projectRefs, query: props.query });
   const { environments } = useWorkspaceState();
+  const bots = shownBots(sections, {
+    projectRefs: props.projectRefs,
+    query: props.query,
+    connected: (environmentId) =>
+      environments.some(
+        (environment) =>
+          environment.environmentId === environmentId &&
+          environment.connectionState === "connected",
+      ),
+  });
   const writable = useEnvironmentsWithScope(environments, AuthOrchestrationOperateScope);
   const label = (environmentId: EnvironmentId) =>
     environments.find((environment) => environment.environmentId === environmentId)

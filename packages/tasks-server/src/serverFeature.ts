@@ -37,6 +37,7 @@ import { TaskToolServiceLive } from "./tools/TaskToolService.ts";
 import { TaskFeatureCountsLive } from "./telemetry/featureCounts.ts";
 import * as Bots from "./bots/BotService.ts";
 import * as LinkedActivity from "./bots/LinkedActivity.ts";
+import * as BotSharing from "./bots/BotSharing.ts";
 import * as BotMentions from "./bots/BotMentions.ts";
 import { BotContextLive, BOTS_RPC_CONTRIBUTION } from "./bots/contributions.ts";
 import { BotMcpToolsLive } from "./bots/BotMcpTools.ts";
@@ -67,7 +68,9 @@ export const TaskServicesLive = TaskToolServiceLive.pipe(
       TaskSourceWakeLive,
       InboxProjectLive,
       TaskScheduleServiceLive,
-      BotMentions.layer.pipe(Layer.provideMerge(Bots.layer)),
+      Layer.merge(BotMentions.layer, BotSharing.layer.pipe(Layer.provide(peersLive))).pipe(
+        Layer.provideMerge(Bots.layer),
+      ),
       LinkedActivity.layer.pipe(Layer.provide(peersLive)),
       InstructionUpdatesServiceLive,
       ArtifactThumbnails.layer.pipe(Layer.provideMerge(Artifacts.layer)),

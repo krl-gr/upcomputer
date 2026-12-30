@@ -2820,6 +2820,7 @@ it.live(
             "bot_history_search",
             "bot_overview",
             "linked_activity",
+            "bot_exchange",
             "bot_assign",
             ...Object.keys(ArtifactToolkit.tools),
           ]),

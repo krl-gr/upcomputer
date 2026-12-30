@@ -16,14 +16,8 @@ import {
   ThreadManagementService,
 } from "../../../../apps/server/src/extensionApi.ts";
 import { TaskRepository } from "../persistence/TaskRepository.ts";
-import {
-  LinkedActivity,
-  layer,
-  overviewNote,
-  splitMarker,
-  withOverviewNote,
-  type ComputerActivity,
-} from "./LinkedActivity.ts";
+import { LinkedActivity, layer, overviewNote, type ComputerActivity } from "./LinkedActivity.ts";
+import { splitMarker, withTurnNotes } from "./turnNotes.ts";
 
 const home = EnvironmentId.make("environment-home");
 const box = EnvironmentId.make("environment-box");
@@ -215,17 +209,17 @@ it("a bot's conversation gets the overview again only when work changed", () => 
     { environmentId: box, label: "Box", status: "online" as const, activity: activity(title, cpu) },
   ];
   const context = { text: "full", marker: '{"own":1}', update: "" };
-  const first = withOverviewNote(context, overviewNote(computers("A", 10), botChat), undefined);
+  const first = withTurnNotes(context, [overviewNote(computers("A", 10), botChat)], []);
   assert.include(first.update, '"title":"A"');
   const { own, seen } = splitMarker(first.marker);
   assert.strictEqual(own, context.marker);
-  const busier = withOverviewNote(context, overviewNote(computers("A", 90), botChat), seen);
+  const busier = withTurnNotes(context, [overviewNote(computers("A", 90), botChat)], seen);
   assert.strictEqual(busier.update, "");
   // A fresh conversation gets `text`, which always carries it.
   assert.include(busier.text, "<linked_computers>");
-  const changed = withOverviewNote(
+  const changed = withTurnNotes(
     context,
-    overviewNote(computers("</linked_computers>", 10), botChat),
+    [overviewNote(computers("</linked_computers>", 10), botChat)],
     seen,
   );
   assert.notInclude(changed.update?.slice(0, -"</linked_computers>".length), "</linked_computers>");

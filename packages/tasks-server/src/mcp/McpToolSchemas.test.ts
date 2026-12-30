@@ -14,6 +14,7 @@ import { ArtifactMcpToolsLive } from "../artifacts/ArtifactMcpTools.ts";
 import { ArtifactService } from "../artifacts/ArtifactService.ts";
 import { BotMcpToolsLive } from "../bots/BotMcpTools.ts";
 import { BotService } from "../bots/BotService.ts";
+import { BotSharing } from "../bots/BotSharing.ts";
 import { LinkedActivity } from "../bots/LinkedActivity.ts";
 import { TaskRepository } from "../persistence/TaskRepository.ts";
 import { TaskToolService } from "../tools/TaskToolServiceTag.ts";
@@ -27,6 +28,7 @@ const layer = Layer.mergeAll(TaskMcpToolsLive, BotMcpToolsLive, ArtifactMcpTools
       Layer.mock(ArtifactService)({ directory: () => "" }),
       Layer.mock(BotService)({}),
       Layer.mock(LinkedActivity)({}),
+      Layer.mock(BotSharing)({}),
       Layer.mock(TaskRepository)({}),
       Layer.mock(TaskToolService)({}),
       Layer.mock(ThreadManagementService)({}),

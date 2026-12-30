@@ -111,7 +111,7 @@ import {
   TaskThreadTasksButton,
   TaskThreadTasksSubmenu,
 } from "../ui/TaskThreadRunCounts.tsx";
-import { activeBots } from "@t3tools/tasks-client/bots/bots";
+import { activeBots, withoutBotCopies } from "@t3tools/tasks-client/bots/bots";
 import { botPreviewText } from "@t3tools/tasks-client/bots/botPreview";
 import { useArchivedBotChatNotice, useBotArchive } from "./botArchive.tsx";
 import { botRowMenuEntries } from "./botMenu.ts";
@@ -176,11 +176,13 @@ function useBotLists() {
 /** Each computer's bots the sidebar's Projects filter leaves, merged in the lists' order. */
 function useShownBots(lists: ReadonlyArray<BotSectionList>) {
   const scope = useSidebarProjectScope();
-  return lists.flatMap(({ environmentId, bots }) =>
-    botsInProjectScope(environmentId, activeBots(bots), scope).map((bot) => ({
-      environmentId,
-      bot,
-    })),
+  return withoutBotCopies(
+    lists.flatMap(({ environmentId, bots }) =>
+      botsInProjectScope(environmentId, activeBots(bots), scope).map((bot) => ({
+        environmentId,
+        bot,
+      })),
+    ),
   );
 }
 

@@ -46,3 +46,32 @@ export function canBecomeBotChat(
     !bots.some((bot) => bot.threadId === thread.id || bot.latestTaskRun?.threadId === thread.id)
   );
 }
+
+/**
+ * One entry per bot: of a shared bot's copies, the one on a computer in reach whose chat was used
+ * last, so opening the bot continues where the conversation is. The copies are chats of their
+ * own, so each keeps its place in the list it comes from.
+ */
+export function withoutBotCopies<
+  Item extends { readonly environmentId: string; readonly bot: SharedCopy },
+>(items: ReadonlyArray<Item>, inReach: (item: Item) => boolean = () => true): ReadonlyArray<Item> {
+  const shown = new Map<string, Item>();
+  for (const item of items) {
+    const { shared, agent } = item.bot;
+    const key = shared ? agent.id : `${item.environmentId}:${agent.id}`;
+    const other = shown.get(key);
+    if (other === undefined || isBetterCopy(item, other, inReach)) shown.set(key, item);
+  }
+  const kept = new Set(shown.values());
+  return items.filter((item) => kept.has(item));
+}
+type SharedCopy = Pick<Bot, "shared" | "lastMessage"> & { readonly agent: Pick<TaskAgent, "id"> };
+
+const isBetterCopy = <Item extends { readonly bot: SharedCopy }>(
+  item: Item,
+  other: Item,
+  inReach: (item: Item) => boolean,
+) =>
+  inReach(item) === inReach(other)
+    ? (item.bot.lastMessage?.at ?? "") > (other.bot.lastMessage?.at ?? "")
+    : inReach(item);

@@ -17,39 +17,48 @@ import type { TurnContextInput } from "../../../../apps/server/src/orchestration
 import { retryOperational } from "../retryOperational.ts";
 import { BotMentions, withMentionNote } from "./BotMentions.ts";
 import { BotService } from "./BotService.ts";
-import { LinkedActivity, overviewNote, splitMarker, withOverviewNote } from "./LinkedActivity.ts";
+import { BotSharing } from "./BotSharing.ts";
+import { LinkedActivity, overviewNote } from "./LinkedActivity.ts";
+import { splitMarker, withTurnNotes } from "./turnNotes.ts";
 
 export const BotContextLive = Layer.effectDiscard(
   Effect.gen(function* () {
     const bots = yield* BotService;
     const mentions = yield* BotMentions;
     const activity = yield* LinkedActivity;
-    /** What runs on the linked computers, for a turn in a bot's own chat. */
-    const overview = Effect.fn("BotContextLive.overview")(
+    const sharing = yield* BotSharing;
+    /** What a turn in a bot's own chat hears of the other computers, always in this order. */
+    const notes = Effect.fn("BotContextLive.notes")(
       function* ({ threadId }: TurnContextInput) {
-        if (!(yield* activity.hasLinks)) return null;
         const bot = yield* bots.forThread(threadId);
-        if (bot?.threadId !== threadId) return null;
-        return overviewNote(yield* activity.overview("turn"), threadId);
+        if (bot?.threadId !== threadId) return [];
+        const work = Effect.map(activity.overview("turn"), (computers) =>
+          overviewNote(computers, threadId),
+        );
+        return yield* Effect.all(
+          [
+            Effect.flatMap(activity.hasLinks, (linked) => (linked ? work : Effect.succeed(null))),
+            sharing.note(bot),
+          ],
+          { concurrency: "unbounded" },
+        );
       },
       Effect.catch((cause) =>
-        Effect.logWarning("Could not add the linked computers to a bot's turn", { cause }).pipe(
-          Effect.as(null),
+        Effect.logWarning("Could not add the other computers to a bot's turn", { cause }).pipe(
+          Effect.as([]),
         ),
       ),
     );
     yield* registerTurnContextResolver((input) => {
       const { own, seen } = splitMarker(input.deliveredMarker);
-      const { deliveredMarker: _both, ...turn } = input;
-      return Effect.zipWith(
+      const { deliveredMarker: _all, ...turn } = input;
+      // The notes first: what other computers send may change the bot's own context.
+      return Effect.flatMap(notes(input), (added) =>
         Effect.zipWith(
           bots.context(own === undefined ? turn : { ...turn, deliveredMarker: own }),
           mentions.note(input),
-          withMentionNote,
+          (context, note) => withTurnNotes(withMentionNote(context, note), added, seen),
         ),
-        overview(input),
-        (context, note) => withOverviewNote(context, note, seen),
-        { concurrent: true },
       );
     });
     yield* registerThreadProjectMoveGate(bots.projectMoveRefusal);
@@ -59,6 +68,7 @@ export const BotContextLive = Layer.effectDiscard(
         Effect.andThen(retryOperational(bots.followChats, { operation: "bot-chats" })),
       ),
     );
+    yield* forkParked(sharing.follow);
     // A reply's command id names the mention and run, so both posting one records it once.
     yield* forkParked(retryOperational(mentions.relay, { operation: "bot-mention-replies" }));
     yield* forkParked(
@@ -94,7 +104,10 @@ export const BOTS_RPC_CONTRIBUTION = defineNamespacedRpcContribution({
   handlers: () =>
     BotsRpcGroup.toLayer(
       BotsRpcGroup.of({
-        [M.list]: () => Effect.flatMap(BotService, (bots) => bots.list),
+        [M.list]: () =>
+          Effect.flatMap(BotSharing, (sharing) =>
+            Effect.flatMap(BotService, (bots) => Effect.flatMap(bots.list, sharing.withSharing)),
+          ),
         [M.save]: (input) => Effect.flatMap(BotService, (bots) => bots.save(input)),
         [M.remove]: (input) => Effect.flatMap(BotService, (bots) => bots.remove(input.agentId)),
         [M.setArchived]: (input) =>

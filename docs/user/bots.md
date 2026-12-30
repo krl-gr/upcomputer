@@ -136,6 +136,30 @@ again. A link with any access is enough, as each lets agents here read. Links go
 other computer's bots to see this one, link it from there too. A computer needs the same or a newer
 version of Up.computer to report its work.
 
+## Use a bot on every computer
+
+Turn on **Share with linked computers** on the bot's page, under **Other computers**, or ask the bot
+to do it. Each computer linked with **Full access** then keeps a copy, so you can go on with the
+bot when the computer it was made on is off. Copies share the name, look, instructions, memory and
+whether the bot is archived. The latest change wins.
+
+Each copy has a chat of its own and knows the latest messages of the others. The bot shows once
+under **Bots**, on the computer where you talked to it last among those you can reach. Every chat
+is on the bot's page. Tasks, automations and unfinished work stay on their computer, so nothing
+runs twice.
+
+The project, model and permissions belong to each computer. A copy starts in the project with the
+same repository, or in **No project**, and with the same provider when there is one. When the link
+goes only from your computer to the other, a copy that comes back over it asks before every step
+until you change its permissions.
+
+Computers catch up when you open the app, write to the bot or change it. The bot's page says which
+one is off, whose link expired, or which needs an update.
+
+Share a bot only with computers you trust: whoever controls one can change the bot's instructions
+and memory on all of them. Turning the switch off leaves the copies as separate bots; to join
+them again, turn it on for each one. Removing a shared bot removes it, with its memory, from every computer.
+
 ## Bot status
 
 A bot's row shows the same statuses as a thread row, and also counts its background work:

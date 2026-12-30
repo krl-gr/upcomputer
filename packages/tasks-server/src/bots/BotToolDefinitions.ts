@@ -9,6 +9,7 @@ import {
   McpInvocationContext,
   ThreadManagementService,
 } from "../../../../apps/server/src/extensionApi.ts";
+import { BotExchange } from "./BotSharing.ts";
 
 const text = Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(2000));
 export const BotToolkit = Toolkit.make(
@@ -77,6 +78,16 @@ export const BotToolkit = Toolkit.make(
   })
     .addDependency(McpInvocationContext)
     .annotate(Tool.Readonly, true)
+    .annotate(McpSchema.EnabledWhen, linkedCallersOnly),
+  // A linked computer's server calls this to share bots; nothing else is offered it.
+  Tool.make("bot_exchange", {
+    description: "Exchange the shared bots with a computer linked to this one.",
+    parameters: BotExchange,
+    success: McpSchema.CallToolResult,
+    failure: OrchestratorMcpFailure,
+  })
+    .addDependency(McpInvocationContext)
+    .addDependency(ThreadManagementService)
     .annotate(McpSchema.EnabledWhen, linkedCallersOnly),
   Tool.make("bot_assign", {
     description:
