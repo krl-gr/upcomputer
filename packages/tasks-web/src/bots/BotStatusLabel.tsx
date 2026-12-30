@@ -33,13 +33,14 @@ const ICONS: {
   draft: null,
 };
 
-/** A bot's status as an icon and its name, both in the status hue a thread row uses. */
+/** A bot's status as an icon and its name, in a thread row's status hue; the row already speaks it. */
 export function BotStatusLabel({ status }: { readonly status: BotStatus }) {
   const m = useMessages();
   if (status.label === null) return null;
   const Icon = ICONS[status.label.kind];
   return (
     <span
+      aria-hidden
       data-bot-status={status.label.kind}
       className={cn(
         "inline-flex shrink-0 items-center gap-1 text-xs whitespace-nowrap",
