@@ -168,9 +168,14 @@ function useBackgroundNotices() {
   ];
   const notices = visibleBackgroundNotices<ListedClientNotice>(
     [
-      ...[...configs].map(([environmentId, config]) =>
-        config.backgroundNotices?.map((notice) => ({ ...notice, environmentId })),
-      ),
+      ...[...configs].map(([environmentId, config]) => {
+        const computer = environments.length > 1 ? nameOf(environmentId) : null;
+        return config.backgroundNotices?.map((notice) => ({
+          ...notice,
+          environmentId,
+          ...(computer === null ? {} : { computer }),
+        }));
+      }),
       local,
     ],
     new Set(dismissedList),
@@ -462,6 +467,7 @@ function NotificationsPanel({
           label: new Date(notice.occurredAt).toLocaleTimeString(undefined, { timeStyle: "short" }),
           dateTime: notice.occurredAt,
         }}
+        computer={notice.computer}
         detail={notice.message}
         details={notice.detail}
         action={

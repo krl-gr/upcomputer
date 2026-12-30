@@ -4428,6 +4428,8 @@ const layerWsRpc = (
             serverSelfUpdate.commitDesktopUpdate(input.requestId),
           [WS_METHODS.serverRunStorageCleanup]: () => storageCleanup.runNow,
           [WS_METHODS.serverGetStorageCleanupReport]: () => storageCleanup.reports,
+          [WS_METHODS.serverRemoveUnusedWorktree]: (input) =>
+            storageCleanup.removeUnusedWorktree(input),
           [WS_METHODS.serverGetDatabaseStorage]: () => databaseStorage.status,
           [WS_METHODS.serverReclaimDatabaseSpace]: () => databaseStorage.requestReclaim,
           [WS_METHODS.peerLinksList]: (_input) =>

@@ -104,5 +104,7 @@ export function useHeldClientNotices(
 /** A client notice as the popover lists it, beside the servers' notices. */
 export type ListedClientNotice = BackgroundNotice & {
   readonly environmentId: EnvironmentId;
+  /** Names the computer on a server's notice; this client's own notices name it in their title. */
+  readonly computer?: string;
   readonly retry?: () => void;
 };

@@ -124,10 +124,13 @@ describe("computer outages", () => {
 });
 
 describe("backgroundNoticeHref", () => {
-  it("opens the link on the computer the notice came from, keeping its own query", () => {
+  it("opens the link on the computer the notice came from, keeping its own query and hash", () => {
     expect(backgroundNoticeHref("/bots?bot=bot%3Aa", EnvironmentId.make("env-1"))).toBe(
       "/bots?bot=bot%3Aa&environment=env-1",
     );
+    expect(
+      backgroundNoticeHref("/settings/maintenance#storage-cleanup", EnvironmentId.make("env-1")),
+    ).toBe("/settings/maintenance?environment=env-1#storage-cleanup");
   });
 });
 

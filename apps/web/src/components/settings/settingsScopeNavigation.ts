@@ -5,13 +5,14 @@ import { movedSettingsPath } from "./settingsSearch";
 
 export function validateSettingsRouteSearch(raw: Record<string, unknown>) {
   const scope = validateSettingsScopeSearch(raw);
-  if (
-    typeof raw.environmentId === "string" &&
-    raw.environmentId.trim().length > 0 &&
-    scope.machine === undefined &&
-    scope.project === undefined
-  ) {
-    return { ...scope, machine: raw.environmentId };
+  const environment =
+    typeof raw.environmentId === "string" && raw.environmentId.trim().length > 0
+      ? raw.environmentId
+      : typeof raw.environment === "string" && raw.environment.trim().length > 0
+        ? raw.environment
+        : null;
+  if (environment !== null && scope.machine === undefined && scope.project === undefined) {
+    return { ...scope, machine: environment };
   }
   return scope;
 }
@@ -21,7 +22,7 @@ const SCOPE_KEYS = [
   "machine",
   "checkout",
 ] as const satisfies readonly (keyof SettingsScopeSearch)[];
-const TARGET_INPUT_KEYS = [...SCOPE_KEYS, "environmentId"];
+const TARGET_INPUT_KEYS = [...SCOPE_KEYS, "environmentId", "environment"];
 
 export const retainSettingsScope: SearchMiddleware<SettingsScopeSearch> = ({ search, next }) => {
   const result = next(search);

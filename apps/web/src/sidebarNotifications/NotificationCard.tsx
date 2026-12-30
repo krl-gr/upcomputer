@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import { CheckIcon, CopyIcon, XIcon } from "lucide-react";
+import { CheckIcon, CopyIcon, MonitorIcon, XIcon } from "lucide-react";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { msg, useGT } from "gt-react";
 
@@ -49,6 +49,7 @@ export function NotificationCard({
   icon,
   title,
   time,
+  computer,
   detail,
   action,
   links,
@@ -60,6 +61,8 @@ export function NotificationCard({
   readonly icon: ReactNode;
   readonly title: string;
   readonly time?: { readonly label: string; readonly dateTime: string } | undefined;
+  /** The computer it came from, when there are several. */
+  readonly computer?: string | undefined;
   readonly detail: string;
   readonly action?: ReactNode;
   readonly links?: ReactNode;
@@ -104,6 +107,12 @@ export function NotificationCard({
         <div className="col-start-3 row-span-2 row-start-1 flex items-center gap-1.5 self-center">
           {action}
         </div>
+      ) : null}
+      {computer ? (
+        <p className="col-start-2 flex min-w-0 items-start gap-1 text-xs leading-4 font-medium text-foreground/80">
+          <MonitorIcon aria-hidden className="mt-0.5 size-3 shrink-0" />
+          <span className="min-w-0 wrap-anywhere">{computer}</span>
+        </p>
       ) : null}
       <p className="col-start-2 text-xs leading-4 wrap-break-word text-muted-foreground">
         {detail}

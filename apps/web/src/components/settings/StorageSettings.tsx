@@ -35,7 +35,12 @@ import {
   NumberFieldIncrement,
   NumberFieldInput,
 } from "../ui/number-field";
-import { SettingResetButton, SettingsRow, SettingsSection } from "./settingsLayout";
+import {
+  SettingResetButton,
+  SettingsRow,
+  SettingsSection,
+  useSettingsSearchTargetId,
+} from "./settingsLayout";
 import { DatabaseStorageNotice } from "./DatabaseStorageNotice";
 import { AdvancedSettings } from "./AdvancedSettings";
 import { FoldedSettingsSection } from "./FoldedSettingsSection";
@@ -44,6 +49,7 @@ import { SettingsGroup } from "./SettingsGroup";
 import type { ScopedSettingsTarget } from "./scopedSettings";
 import { useSettingsScope } from "./SettingsScopeContext";
 import { useSearchableSetting } from "./settingsSearch";
+import { UnusedWorktrees } from "./UnusedWorktrees";
 import {
   useClearScopedSettings,
   useScopedSettings,
@@ -447,6 +453,10 @@ function CleanupSection() {
   const nowMs = Date.parse(`${nowMinute}:00.000Z`);
   const { connectedEnvironments } = useSettingsScope();
   const [pending, setPending] = useState(false);
+  // A cleanup notice links here. The target clears before the report arrives, so remember it.
+  const targeted = useSettingsSearchTargetId() === "storage-cleanup";
+  const [opensFailures, setOpensFailures] = useState(targeted);
+  if (targeted && !opensFailures) setOpensFailures(true);
   const run = useAtomCommand(serverEnvironment.runStorageCleanup);
   const supported = connectedEnvironments.filter(
     (environment) => environment.serverConfig?.environment.capabilities.storageCleanupRun === true,
@@ -570,9 +580,21 @@ function CleanupSection() {
           }
         />
       </SettingsGroup>
+      <UnusedWorktrees
+        machines={summaries.map(({ environment, label, report }) => ({
+          environmentId: environment.environmentId,
+          label,
+          report,
+          canRemove:
+            environment.serverConfig?.environment.capabilities.storageCleanupRemoveUnused === true,
+        }))}
+      />
       {summaries.some(({ report }) => report !== null) && (
         <FoldedSettingsSection
           id="storage-cleanup-last-run"
+          defaultOpen={
+            opensFailures && summaries.some(({ report }) => (report?.counts.failed ?? 0) > 0)
+          }
           title={gt`Last run`}
           headerPlacement="inside"
           summary={lastRunSummary(

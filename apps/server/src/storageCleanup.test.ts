@@ -41,6 +41,7 @@ import {
 import type { TerminalSummary } from "@t3tools/contracts/terminal";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as ServerConfig from "./config.ts";
+import * as BackgroundNotices from "./background/BackgroundNotices.ts";
 import * as StorageCleanup from "./storageCleanup.ts";
 import * as CheckpointCaptureIndex from "./vcs/checkpointCaptureIndex.ts";
 import * as GitVcsDriver from "./vcs/GitVcsDriver.ts";
@@ -2746,6 +2747,7 @@ describe("orphan worktree reports", () => {
               threadTitle: null,
               bytes: sizes.reduce((sum, size) => sum + size, 0),
               files: null,
+              unused: { folderKind: "git-worktree" },
             },
           ]);
           expect(report.bytesFreed).toBe(0);
@@ -2896,6 +2898,136 @@ describe("orphan worktree reports", () => {
         });
         fixture.setPendingSettleScripts([]);
         expect((yield* fixture.service.runNow).entries[0]).toMatchObject({ outcome: "removed" });
+      }),
+    ),
+  );
+
+  it.live("removes a clean unused git worktree, updates the report, and resolves the notice", () =>
+    runCleanupTest(
+      Effect.gen(function* () {
+        const notices = yield* BackgroundNotices.BackgroundNotices;
+        const fixture = yield* cleanupFixture();
+        fixture.setThreads([]);
+        fixture.setStoredWorktreePaths([]);
+        const orphan = `${fixture.config.worktreesDir}/repository/clean-orphan`;
+        yield* fixture.command(fixture.repo, ["worktree", "add", "-b", "clean-orphan", orphan]);
+        yield* fixture.fs.utimes(orphan, 1, 1);
+
+        yield* fixture.activate(Stream.empty);
+        yield* fixture.service.drain;
+
+        const beforeNotices = yield* notices.list;
+        const unusedNotice = beforeNotices.find(
+          (notice) => notice.id === "storage-cleanup:worktrees-unused",
+        );
+        expect(unusedNotice).toMatchObject({
+          title: "Unused worktrees found",
+          link: { label: "Manage worktrees", path: "/settings/maintenance#storage-cleanup" },
+        });
+        expect(unusedNotice?.message).toContain("1 worktree");
+        expect(unusedNotice?.message).toContain("isn't used by any thread");
+        expect(unusedNotice?.message).toContain("Settings, Maintenance");
+
+        const result = yield* fixture.service.removeUnusedWorktree({ path: orphan });
+        expect(result.status).toBe("removed");
+        expect(yield* fixture.fs.exists(orphan)).toBe(false);
+        // Branch is preserved even though the worktree checkout was removed.
+        expect(
+          (yield* fixture.command(fixture.repo, [
+            "branch",
+            "--list",
+            "clean-orphan",
+          ])).stdout.trim(),
+        ).toBe("clean-orphan");
+        const report = yield* fixture.service.latestReport;
+        expect(report?.entries.find((entry) => entry.path === orphan)).toMatchObject({
+          outcome: "removed",
+          reason: "Removed from Maintenance",
+        });
+        const afterNotices = yield* notices.list;
+        expect(
+          afterNotices.find((notice) => notice.id === "storage-cleanup:worktrees-unused"),
+        ).toBeUndefined();
+      }).pipe(Effect.provide(BackgroundNotices.layer)),
+    ),
+  );
+
+  it.live(
+    "requires confirmation for dirty git worktrees and non-git folders before force removal",
+    () =>
+      runCleanupTest(
+        Effect.gen(function* () {
+          const fixture = yield* cleanupFixture();
+          fixture.setThreads([]);
+          fixture.setStoredWorktreePaths([]);
+
+          const dirtyOrphan = `${fixture.config.worktreesDir}/repository/dirty-orphan`;
+          yield* fixture.command(fixture.repo, [
+            "worktree",
+            "add",
+            "-b",
+            "dirty-orphan",
+            dirtyOrphan,
+          ]);
+          yield* fixture.fs.writeFileString(`${dirtyOrphan}/tracked.txt`, "unsaved edit\n");
+
+          const plainOrphan = `${fixture.config.worktreesDir}/repository/plain-folder`;
+          yield* fixture.fs.makeDirectory(plainOrphan, { recursive: true });
+          yield* fixture.fs.writeFileString(`${plainOrphan}/notes.txt`, "important\n");
+
+          const dirtyFirst = yield* fixture.service.removeUnusedWorktree({ path: dirtyOrphan });
+          expect(dirtyFirst).toMatchObject({
+            status: "needs_confirmation",
+            folderKind: "git-worktree",
+          });
+          expect(
+            dirtyFirst.status === "needs_confirmation" && dirtyFirst.warnings.length,
+          ).toBeGreaterThan(0);
+          expect(yield* fixture.fs.exists(dirtyOrphan)).toBe(true);
+
+          const dirtyForced = yield* fixture.service.removeUnusedWorktree({
+            path: dirtyOrphan,
+            force: true,
+          });
+          expect(dirtyForced.status).toBe("removed");
+          expect(yield* fixture.fs.exists(dirtyOrphan)).toBe(false);
+
+          const plainFirst = yield* fixture.service.removeUnusedWorktree({ path: plainOrphan });
+          expect(plainFirst).toMatchObject({
+            status: "needs_confirmation",
+            folderKind: "plain-folder",
+          });
+          expect(yield* fixture.fs.exists(plainOrphan)).toBe(true);
+
+          const plainForced = yield* fixture.service.removeUnusedWorktree({
+            path: plainOrphan,
+            force: true,
+          });
+          expect(plainForced.status).toBe("removed");
+          expect(yield* fixture.fs.exists(plainOrphan)).toBe(false);
+        }),
+      ),
+  );
+
+  it.live("blocks removing paths outside managed roots or owned by a thread", () =>
+    runCleanupTest(
+      Effect.gen(function* () {
+        const fixture = yield* cleanupFixture();
+        const outside = yield* fixture.fs.makeTempDirectoryScoped({ prefix: "cleanup-outside-" });
+
+        const outsideResult = yield* fixture.service.removeUnusedWorktree({
+          path: outside,
+          force: true,
+        });
+        expect(outsideResult.status).toBe("blocked");
+        expect(yield* fixture.fs.exists(outside)).toBe(true);
+
+        const ownedResult = yield* fixture.service.removeUnusedWorktree({
+          path: fixture.worktree,
+          force: true,
+        });
+        expect(ownedResult.status).toBe("blocked");
+        expect(yield* fixture.fs.exists(fixture.worktree)).toBe(true);
       }),
     ),
   );

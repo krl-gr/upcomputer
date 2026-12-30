@@ -1509,6 +1509,18 @@ export function databaseReclaimMinutes(status: DatabaseStorageStatus): number {
   return Math.max(1, Math.ceil(liveGiB / 2));
 }
 
+export const StorageCleanupUnusedWorktreeKind = Schema.Literals([
+  "git-worktree",
+  "scratch-folder",
+  "plain-folder",
+]);
+export type StorageCleanupUnusedWorktreeKind = typeof StorageCleanupUnusedWorktreeKind.Type;
+
+export const StorageCleanupUnusedWorktreeInfo = Schema.Struct({
+  folderKind: StorageCleanupUnusedWorktreeKind,
+});
+export type StorageCleanupUnusedWorktreeInfo = typeof StorageCleanupUnusedWorktreeInfo.Type;
+
 export const StorageCleanupReportEntry = Schema.Struct({
   kind: Schema.Literals(["worktree", "browser-artifacts", "logs"]),
   outcome: Schema.Literals(["removed", "kept", "failed"]),
@@ -1519,8 +1531,49 @@ export const StorageCleanupReportEntry = Schema.Struct({
   threadTitle: Schema.NullOr(Schema.String),
   bytes: Schema.NullOr(Schema.Number).pipe(Schema.withDecodingDefault(Effect.succeed(null))),
   files: Schema.NullOr(Schema.Number).pipe(Schema.withDecodingDefault(Effect.succeed(null))),
+  unused: Schema.optionalKey(StorageCleanupUnusedWorktreeInfo),
 });
 export type StorageCleanupReportEntry = typeof StorageCleanupReportEntry.Type;
+
+export const StorageCleanupRemoveUnusedWorktreeInput = Schema.Struct({
+  path: TrimmedNonEmptyString,
+  force: Schema.optionalKey(Schema.Boolean),
+});
+export type StorageCleanupRemoveUnusedWorktreeInput =
+  typeof StorageCleanupRemoveUnusedWorktreeInput.Type;
+
+export const StorageCleanupRemoveUnusedWorktreeResult = Schema.Union([
+  Schema.Struct({
+    status: Schema.Literal("removed"),
+    bytesFreed: Schema.NullOr(Schema.Number),
+  }),
+  Schema.Struct({
+    status: Schema.Literal("needs_confirmation"),
+    folderKind: StorageCleanupUnusedWorktreeKind,
+    warnings: Schema.Array(Schema.String),
+  }),
+  Schema.Struct({
+    status: Schema.Literal("blocked"),
+    reason: Schema.String,
+  }),
+]);
+export type StorageCleanupRemoveUnusedWorktreeResult =
+  typeof StorageCleanupRemoveUnusedWorktreeResult.Type;
+
+export class StorageCleanupRemoveUnusedWorktreeError extends Schema.TaggedError<StorageCleanupRemoveUnusedWorktreeError>()(
+  "StorageCleanupRemoveUnusedWorktreeError",
+  {
+    path: Schema.String,
+    stage: Schema.Literals(["inspect", "remove"]),
+    cause: Schema.optional(Schema.Defect()),
+  },
+) {
+  override get message(): string {
+    return this.stage === "inspect"
+      ? `Failed to inspect unused worktree at ${this.path}.`
+      : `Failed to remove unused worktree at ${this.path}.`;
+  }
+}
 export const StorageCleanupReport = Schema.Struct({
   trigger: Schema.Literals(["automatic", "manual"]),
   startedAt: Schema.String,

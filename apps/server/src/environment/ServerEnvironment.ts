@@ -253,6 +253,7 @@ export const make = Effect.gen(function* () {
       storageCleanup: true,
       storageCleanupRun: true,
       deleteOldToolCalls: true,
+      storageCleanupRemoveUnused: true,
       databaseStorage: true,
       otlpEndpointCheck: true,
       textGeneratorUpdates: true,

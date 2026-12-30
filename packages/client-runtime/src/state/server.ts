@@ -1573,6 +1573,14 @@ export function createServerEnvironmentAtoms<R, E>(
       tag: WS_METHODS.serverRunStorageCleanup,
       concurrency: { mode: "singleFlight", key: ({ environmentId }) => environmentId },
     }),
+    removeUnusedWorktree: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:remove-unused-worktree",
+      tag: WS_METHODS.serverRemoveUnusedWorktree,
+      concurrency: {
+        mode: "singleFlight",
+        key: ({ environmentId, input }) => `${environmentId}:${input.path}`,
+      },
+    }),
     prepareTriage: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:prepare-triage",
       tag: WS_METHODS.serverPrepareTriage,
