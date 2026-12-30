@@ -133,6 +133,14 @@ import {
   resolveExternalWebLinkHost,
   showExternalLinkContextMenu,
 } from "./chat/externalLinkContextMenu";
+import { parseDesignUrl, removeDesign, saveDesign } from "@t3tools/client-runtime/design-links";
+import {
+  canOpenDesignApp,
+  DESIGN_PROVIDER_NAMES,
+  openDesign,
+  readThreadDesignKeys,
+  updateThreadDesigns,
+} from "./chat/threadDesigns";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 import { Button } from "./ui/button";
 import { stackedThreadToast, toastManager } from "./ui/toast";
@@ -1894,6 +1902,24 @@ const CHAT_MARKDOWN_COMPONENTS = {
               return;
             }
             if (event.defaultPrevented) return;
+            const design = parseDesignUrl(href);
+            // Only a plain desktop click opens the design app; web and modified clicks keep link behavior below.
+            if (
+              isElectron &&
+              design &&
+              canOpenDesignApp(design) &&
+              !(event.altKey || event.metaKey || event.ctrlKey || event.shiftKey)
+            ) {
+              event.preventDefault();
+              event.stopPropagation();
+              void openDesign(design).catch((cause: unknown) =>
+                reportMarkdownActionFailure(
+                  { operation: "open-link-in-design-app", target: href },
+                  cause,
+                ),
+              );
+              return;
+            }
             if (
               resolveLinkTarget({
                 url: href,
@@ -1955,10 +1981,28 @@ const CHAT_MARKDOWN_COMPONENTS = {
                 : resolveThreadPullRequest(href) === null
                   ? undefined
                   : "link-to-thread";
+            const design = parseDesignUrl(href);
+            const designLinkAction =
+              design === null || threadRef === undefined
+                ? undefined
+                : readThreadDesignKeys(threadRef).has(design.key)
+                  ? "remove-design"
+                  : "save-design";
             void showExternalLinkContextMenu({
               href,
               canOpenInPreview,
               threadLinkAction,
+              designLinkAction,
+              designApp:
+                design && canOpenDesignApp(design)
+                  ? { name: DESIGN_PROVIDER_NAMES[design.kind], open: () => openDesign(design) }
+                  : undefined,
+              updateDesignLink: (_href, saved) => {
+                if (design === null || threadRef === undefined) return;
+                updateThreadDesigns(threadRef, (current) =>
+                  saved ? saveDesign(current, design) : removeDesign(current, design.key),
+                );
+              },
               position: { x: event.clientX, y: event.clientY },
               showContextMenu: (items, position) => api.contextMenu.show(items, position, source),
               openInPreview: async (target) => {

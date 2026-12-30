@@ -6,7 +6,12 @@ type ExternalLinkContextMenuAction =
   | "open-external"
   | "copy-link"
   | "link-to-thread"
-  | "unlink-from-thread";
+  | "unlink-from-thread"
+  | "open-in-design-app"
+  | "save-design"
+  | "remove-design";
+
+type DesignLinkAction = "save-design" | "remove-design";
 
 type ExternalLinkContextMenuFailureOperation =
   | "show-link-context-menu"
@@ -14,7 +19,9 @@ type ExternalLinkContextMenuFailureOperation =
   | "open-link-external"
   | "copy-link"
   | "link-pull-request-to-thread"
-  | "unlink-pull-request-from-thread";
+  | "unlink-pull-request-from-thread"
+  | "open-link-in-design-app"
+  | "update-design-link";
 
 const FAILURE_OPERATION_BY_ACTION = {
   "open-in-preview": "open-link-in-preview",
@@ -22,6 +29,9 @@ const FAILURE_OPERATION_BY_ACTION = {
   "copy-link": "copy-link",
   "link-to-thread": "link-pull-request-to-thread",
   "unlink-from-thread": "unlink-pull-request-from-thread",
+  "open-in-design-app": "open-link-in-design-app",
+  "save-design": "update-design-link",
+  "remove-design": "update-design-link",
 } as const satisfies Record<ExternalLinkContextMenuAction, ExternalLinkContextMenuFailureOperation>;
 
 const EXTERNAL_LINK_CONTEXT_MENU_ITEMS = [
@@ -34,14 +44,31 @@ function externalLinkContextMenuItems(
   options: {
     readonly canOpenInPreview: boolean;
     readonly threadLinkAction?: "link-to-thread" | "unlink-from-thread" | undefined;
+    readonly designAppName?: string | undefined;
+    readonly designLinkAction?: DesignLinkAction | undefined;
   },
   m: M,
 ): readonly ContextMenuItem<ExternalLinkContextMenuAction>[] {
-  const items = (
+  const items: ContextMenuItem<ExternalLinkContextMenuAction>[] = (
     options.canOpenInPreview
       ? EXTERNAL_LINK_CONTEXT_MENU_ITEMS
       : EXTERNAL_LINK_CONTEXT_MENU_ITEMS.filter((item) => item.id !== "open-in-preview")
   ).map((item) => ({ id: item.id, label: m(item.label) }));
+  if (options.designAppName !== undefined)
+    items.unshift({
+      id: "open-in-design-app",
+      label: m(msg`Open in ${{ app: options.designAppName }}`),
+    });
+  if (options.designLinkAction !== undefined) {
+    items.push({
+      id: options.designLinkAction,
+      label:
+        options.designLinkAction === "save-design"
+          ? m(msg("Save design"))
+          : m(msg("Remove design")),
+      separatorBefore: true,
+    });
+  }
   if (options.threadLinkAction === undefined) return items;
   return [
     {
@@ -60,6 +87,12 @@ interface ShowExternalLinkContextMenuOptions {
   readonly position: { readonly x: number; readonly y: number };
   readonly canOpenInPreview?: boolean;
   readonly threadLinkAction?: "link-to-thread" | "unlink-from-thread" | undefined;
+  readonly designLinkAction?: DesignLinkAction | undefined;
+  /** Shown as "Open in <app>"; set only for a design the native app can open. */
+  readonly designApp?:
+    | { readonly name: string; readonly open: (href: string) => Promise<void> }
+    | undefined;
+  readonly updateDesignLink?: (href: string, saved: boolean) => void;
   readonly showContextMenu: (
     items: readonly ContextMenuItem<ExternalLinkContextMenuAction>[],
     position: { readonly x: number; readonly y: number },
@@ -98,6 +131,9 @@ export async function showExternalLinkContextMenu({
   position,
   canOpenInPreview = true,
   threadLinkAction,
+  designLinkAction,
+  designApp,
+  updateDesignLink,
   showContextMenu,
   openInPreview,
   openExternal,
@@ -109,7 +145,10 @@ export async function showExternalLinkContextMenu({
   let action: ExternalLinkContextMenuAction | null;
   try {
     action = await showContextMenu(
-      externalLinkContextMenuItems({ canOpenInPreview, threadLinkAction }, m),
+      externalLinkContextMenuItems(
+        { canOpenInPreview, threadLinkAction, designAppName: designApp?.name, designLinkAction },
+        m,
+      ),
       position,
     );
   } catch (cause) {
@@ -126,6 +165,10 @@ export async function showExternalLinkContextMenu({
       await copyLink(href);
     } else if (action === "link-to-thread" || action === "unlink-from-thread") {
       await updateThreadLink?.(href, action === "link-to-thread");
+    } else if (action === "open-in-design-app") {
+      await designApp?.open(href);
+    } else if (action === "save-design" || action === "remove-design") {
+      updateDesignLink?.(href, action === "save-design");
     }
   } catch (cause) {
     if (action) reportFailure(FAILURE_OPERATION_BY_ACTION[action], cause);
