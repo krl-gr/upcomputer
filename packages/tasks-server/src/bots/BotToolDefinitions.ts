@@ -5,6 +5,7 @@ import * as Tool from "effect/ai/Tool";
 import * as Toolkit from "effect/ai/Toolkit";
 import {
   hiddenFromOutsideClients,
+  linkedCallersOnly,
   McpInvocationContext,
   ThreadManagementService,
 } from "../../../../apps/server/src/extensionApi.ts";
@@ -57,6 +58,26 @@ export const BotToolkit = Toolkit.make(
     .addDependency(McpInvocationContext)
     .addDependency(ThreadManagementService)
     .annotate(McpSchema.EnabledWhen, hiddenFromOutsideClients),
+  Tool.make("bot_overview", {
+    description:
+      "What runs now on this computer and every linked one: active threads, open tasks and machine load. A computer that is off shows its last known state with asOf.",
+    // No `parameters`: an empty struct has no JSON Schema type, which MCP requires.
+    success: McpSchema.CallToolResult,
+    failure: OrchestratorMcpFailure,
+  })
+    .addDependency(McpInvocationContext)
+    .addDependency(ThreadManagementService)
+    .annotate(Tool.Readonly, true)
+    .annotate(McpSchema.EnabledWhen, hiddenFromOutsideClients),
+  // A linked computer's bot_overview calls this; nothing else is offered it.
+  Tool.make("linked_activity", {
+    description: "What runs on this computer now, for a computer linked to it.",
+    success: McpSchema.CallToolResult,
+    failure: OrchestratorMcpFailure,
+  })
+    .addDependency(McpInvocationContext)
+    .annotate(Tool.Readonly, true)
+    .annotate(McpSchema.EnabledWhen, linkedCallersOnly),
   Tool.make("bot_assign", {
     description:
       "Your own background work: give this bot itself a background task, which you then do yourself in a separate run. Its progress and result return to the same permanent user chat. For another task agent, use task_create with that agent's triggers instead. Reuse requestId on a retry.",

@@ -124,6 +124,18 @@ and the bot replies when the work finishes. See
 Background tasks can read untrusted pages and files, so they can't save memory. What a task found
 comes back in its result, and the bot decides in its own chat what to remember.
 
+## Work on your other computers
+
+When this computer is [linked to others](./remote-access.md#link-another-environment), each bot knows what runs on all of
+them: active chats, which ones wait for you, agents' open tasks and how loaded each computer is.
+Ask it things like "what is going on on my desktop?" or "does anything wait for me?".
+
+A bot hears about the other computers when you write to it, not in between. A computer that is off
+or asleep shows its last known state, and one whose link expired is named as such until you link it
+again. A link with any access is enough, as each lets agents here read. Links go one way: for the
+other computer's bots to see this one, link it from there too. A computer needs the same or a newer
+version of Up.computer to report its work.
+
 ## Bot status
 
 A bot's row shows the same statuses as a thread row, and also counts its background work:
