@@ -98,11 +98,9 @@
  * row is the window's drag region, and no click or hover reaches a row under
  * either. The stage art stays under the scroll. Nothing paints a background: the
  * content is padded by their heights, so at rest nothing is under them, and a
- * mask fixed to the scroll's box fades rows out as they pass under. They are gone
- * by the bottom edge of the row's buttons and the macOS traffic lights.
+ * mask fixed to the scroll's box fades rows out as they pass under.
  */
 [data-sidebar-compact] [data-app-sidebar] [data-sidebar="sidebar"] {
-  --sidebar-scroll-clear-top: calc(var(--workspace-topbar-height) / 2 + 0.5rem);
   isolation: isolate;
 }
 [data-sidebar-compact]
@@ -157,7 +155,7 @@
   /* Upstream's edge fade drops while a row has focus; this one stays, rows keep clear of it. */
   mask-image: linear-gradient(
     to bottom,
-    transparent var(--sidebar-scroll-clear-top),
+    transparent,
     black var(--sidebar-scroll-top),
     black calc(100% - var(--sidebar-scroll-bottom) - var(--sidebar-scroll-fade-above)),
     transparent calc(100% - var(--sidebar-scroll-bottom) + var(--sidebar-scroll-fade-below))
@@ -193,11 +191,7 @@
 [data-sidebar-compact="true"] [data-app-sidebar] [data-sidebar="sidebar"] {
   padding-top: var(--workspace-topbar-height);
   scroll-padding-top: var(--workspace-topbar-height);
-  mask-image: linear-gradient(
-    to bottom,
-    transparent var(--sidebar-scroll-clear-top),
-    black var(--workspace-topbar-height)
-  );
+  mask-image: linear-gradient(to bottom, transparent, black var(--workspace-topbar-height));
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
