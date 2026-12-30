@@ -6,12 +6,18 @@ import { type NewYearView, registerNewYearComposer, registerNewYearStage } from 
 const isOn = (settings: { readonly newYearTheme: string }) => settings.newYearTheme !== "off";
 
 /** Lets the New Year scene show through the page area this renders in. */
-export function NewYearStage({ view }: { readonly view: NewYearView }) {
+export function NewYearStage({
+  view,
+  besidePanel = false,
+}: {
+  readonly view: NewYearView;
+  readonly besidePanel?: boolean;
+}) {
   const marker = useRef<HTMLSpanElement>(null);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the scene is drawn outside React and follows the open view
   useEffect(
-    () => (marker.current ? registerNewYearStage(marker.current, view) : undefined),
-    [view],
+    () => (marker.current ? registerNewYearStage(marker.current, view, besidePanel) : undefined),
+    [view, besidePanel],
   );
   return <span ref={marker} hidden />;
 }

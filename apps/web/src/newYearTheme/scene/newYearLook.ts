@@ -115,11 +115,12 @@ export function startNewYearLook(initial: NewYearScene): NewYearLook {
     // The ground stays in view; a wide window crops the sky.
     const top = height - SCENE_HEIGHT * scale;
     // Windows keeps a few pixels at the window's right edge free for resizing it. The picture has
-    // no controls, so it covers them too.
+    // no controls, so it covers them too, unless the right panel is between it and them.
     const appBox = document.getElementById("root");
     const inset = appBox ? Number.parseFloat(getComputedStyle(appBox).paddingRight) || 0 : 0;
     const beside = width - box.left - box.width;
-    const shownWidth = beside > 0 && beside <= inset ? width - box.left : box.width;
+    const reachesEdge = !currentNewYearStage()?.besidePanel && beside > 0 && beside <= inset;
+    const shownWidth = reachesEdge ? width - box.left : box.width;
     host.style.left = `${box.left}px`;
     host.style.top = `${box.top}px`;
     host.style.width = `${shownWidth}px`;
@@ -299,8 +300,8 @@ export function startNewYearLook(initial: NewYearScene): NewYearLook {
       stopWatchingArea();
       area = stage?.area ?? null;
       stopWatchingArea = area ? observeResize(area, () => onResize()) : () => {};
-      placeScene();
     }
+    placeScene();
     if (stage) {
       const changed = host.dataset.view !== stage.view;
       host.dataset.view = stage.view;

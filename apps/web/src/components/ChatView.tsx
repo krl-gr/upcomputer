@@ -4365,7 +4365,10 @@ export default function ChatView(props: ChatViewProps) {
       className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden bg-background"
     >
       {embedded || backgroundThread || poppedOut ? null : (
-        <NewYearStage view={isDraftHeroState ? "hero" : "chat"} />
+        <NewYearStage
+          view={isDraftHeroState ? "hero" : "chat"}
+          besidePanel={rightPanelControlsAtRoot}
+        />
       )}
       {embedded ? null : (
         <DeviceSetupDialogHost threadKey={activeThreadKey} threadRef={activeThreadRef} />

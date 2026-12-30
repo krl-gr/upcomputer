@@ -24,6 +24,8 @@ export interface NewYearStageEntry {
   /** The page area the scene shows through. */
   readonly area: HTMLElement;
   readonly view: NewYearView;
+  /** The right panel is open beside the chat, so the picture does not end the page. */
+  readonly besidePanel: boolean;
 }
 
 const stages: NewYearStageEntry[] = [];
@@ -45,10 +47,14 @@ function notifyStage(): void {
 export const currentNewYearStage = (): NewYearStageEntry | null => stages.at(-1) ?? null;
 export const newYearComposers = (): ReadonlySet<HTMLElement> => composers;
 
-export function registerNewYearStage(marker: HTMLElement, view: NewYearView): () => void {
+export function registerNewYearStage(
+  marker: HTMLElement,
+  view: NewYearView,
+  besidePanel: boolean,
+): () => void {
   const area = marker.closest<HTMLElement>('[data-slot="sidebar-inset"]');
   if (!area) return () => {};
-  const entry = { area, view };
+  const entry = { area, view, besidePanel };
   stages.push(entry);
   area.dataset.newYearStage = view;
   notifyStage();
