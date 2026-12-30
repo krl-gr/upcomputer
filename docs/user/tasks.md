@@ -60,9 +60,7 @@ has one of the worker's start statuses and all its required tags. See
 [When a worker starts](./workers.md#when-a-worker-starts).
 
 **Blocked** is special: a worker that sets it ends its run as blocked, and the chat that created
-the task always wakes up to tell you, even when **Wake chat when tasks complete** is off. A worker
-that ends with its task in **Needs You** wakes that chat the same way, without waiting for the chat's
-other tasks.
+the task always wakes up to tell you, even when **Wake chat when tasks complete** is off.
 
 **Failed** is set by Up.computer when a worker's run fails or is interrupted while it holds the
 task (not on an install that keeps the earlier statuses). Message the run to continue it, and the task goes back to **In Progress**, or set another

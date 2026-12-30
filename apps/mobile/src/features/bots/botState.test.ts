@@ -166,13 +166,6 @@ describe("bot status", () => {
       kind: "approval",
       detail: "chatTaskApproval",
     });
-    // A task's run ended with a question, and the chat was opened since.
-    expect(
-      botStatusOf(
-        bot("Nova", { chatTaskAsks: true }),
-        shells({ [nova.threadId]: shell({ lastVisitedAt: "2026-11-26T10:05:00.000Z" }) }),
-      ),
-    ).toEqual({ kind: "input", detail: "chatTaskQuestion" });
     // Idle chat, its own background task still running.
     expect(botStatusOf(busy, shells({}))).toEqual({ kind: "waiting", detail: "taskWaiting" });
   });

@@ -48,7 +48,6 @@ const row = (overrides: Partial<PendingWakeRow>): PendingWakeRow => ({
   sourceThreadId: "thread-chat",
   sourceIsRunThread: 0,
   taskArchived: 0,
-  asksPerson: 0,
   summary: "Fixed it.",
   ...overrides,
 });
@@ -144,7 +143,6 @@ describe("TaskSourceWake", () => {
         false,
       );
     }
-    expect(reportsWithoutWake([...runs, { ...first, asksPerson: 1 }], false)).toBe(false);
     const card = sourceRunsCard([first, ...rest]);
     expect(card.source).toEqual({
       kind: "task_agent_run",
@@ -250,12 +248,7 @@ const finishedRun = (
   sourceThreadId: string,
   status: "completed" | "failed" | "running" = "completed",
   startedAt = at,
-  owner: {
-    readonly agent?: string;
-    readonly task?: string;
-    readonly continues?: string;
-    readonly taskStatus?: string;
-  } = {},
+  owner: { readonly agent?: string; readonly task?: string } = {},
 ) =>
   Effect.gen(function* () {
     const repository = yield* TaskRepository;
@@ -281,7 +274,7 @@ const finishedRun = (
       title: `Task ${id}`,
       description: "",
       output: null,
-      status: owner.taskStatus ?? "Needs Review",
+      status: "Needs Review",
       priority: null,
       createdBy: "agent",
       assigneeAgentRunId: null,
@@ -303,7 +296,7 @@ const finishedRun = (
       startedAt,
       completedAt: status === "running" ? null : at,
       triggerRunId: null,
-      continuesRunId: owner.continues === undefined ? null : TaskAgentRunId.make(owner.continues),
+      continuesRunId: null,
       remoteEnvironmentId: null,
       remoteThreadId: null,
     });
@@ -350,16 +343,6 @@ const handOff = (previous: string, next: string, sourceThreadId: string) =>
     yield* TestClock.adjust(30_000);
     yield* finishNow(previous);
   });
-
-/** The run sets its task's status, as its worker's task_update does. */
-const setStatus = (runId: string, status: string, taskId = `task-${runId}`) =>
-  Effect.flatMap(TaskRepository, (repository) =>
-    repository.update({
-      id: TaskId.make(taskId),
-      status,
-      actor: { type: "agent-run", agentRunId: TaskAgentRunId.make(runId) },
-    }),
-  );
 
 const reportedRuns = (text: string) =>
   text
@@ -472,59 +455,6 @@ describe("TaskSourceWake settling", () => {
           assert.isBelow(message!.text.indexOf("run r3"), message!.text.indexOf("run r1"));
           assert.notInclude(message!.text, "No run for this chat's tasks is in progress now.");
           assert.deepStrictEqual(yield* wakeState, { told: ["r1", "r3"], batches: [] });
-        }),
-        settings,
-      );
-    },
-  );
-
-  it.effect.each([
-    ["on", "Needs You", {}],
-    ["off", "needs input", WAKE_OFF],
-  ] as const)(
-    "a question left in the task wakes its chat at once, and only once (waking %s, %s)",
-    ([, asking, settings]) => {
-      const dispatch = fakeDispatch(() => null);
-      const told = () => dispatch.delivered.map(({ text }) => reportedRuns(text));
-      return withWake(
-        dispatch,
-        Effect.gen(function* () {
-          const wake = yield* TaskSourceWake;
-          yield* startNow("beside", "chat", { agent: "Researcher" });
-          yield* startNow("asks", "chat");
-          yield* TestClock.adjust(60_000);
-          // The worker goes on with its queue while its question waits.
-          yield* setStatus("asks", asking);
-          yield* handOff("asks", "next", "chat");
-          yield* wake.sweep;
-          assert.deepStrictEqual(told(), [["asks"]]);
-          assert.strictEqual(dispatch.delivered[0]!.kind, "wake");
-
-          // Neither the queue's next run nor a later run that leaves the question as it was.
-          yield* setStatus("next", "To Verify");
-          yield* finishNow("next");
-          yield* startNow("look", "chat", {
-            agent: "Reviewer",
-            task: "task-asks",
-            taskStatus: asking,
-          });
-          yield* TestClock.adjust(60_000);
-          yield* finishNow("look");
-          yield* wake.sweep;
-          assert.deepStrictEqual(told(), [["asks"]]);
-
-          // The person answers in the run's chat, and the run it continues as asks again.
-          yield* startNow("answered", "chat", {
-            task: "task-asks",
-            continues: "asks",
-            taskStatus: asking,
-          });
-          yield* wake.sweep;
-          assert.lengthOf(dispatch.delivered, 1);
-          yield* TestClock.adjust(60_000);
-          yield* finishNow("answered");
-          yield* wake.sweep;
-          assert.deepStrictEqual(told(), [["asks"], ["answered", "next", "look"]]);
         }),
         settings,
       );

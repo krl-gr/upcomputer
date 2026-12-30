@@ -110,22 +110,6 @@ export function sameTaskStatus(left: string, right: string): boolean {
   return normalize(left) === normalize(right);
 }
 
-/** The status that asks the person to decide, in the install's workflow. */
-export function statusForPerson(version: TaskWorkflowVersion) {
-  return version === LEGACY_TASK_WORKFLOW_VERSION ? "Needs Input" : "Needs You";
-}
-
-/** `statusForPerson` of every workflow: an install that moved on may still have older tasks. */
-export const ASKING_TASK_STATUSES = [
-  statusForPerson(LEGACY_TASK_WORKFLOW_VERSION),
-  statusForPerson(CURRENT_TASK_WORKFLOW_VERSION),
-] as const;
-
-/** Whether a task's status says it waits for the person's answer. */
-export function taskAsksPerson(status: string | null | undefined): boolean {
-  return status != null && ASKING_TASK_STATUSES.some((asking) => sameTaskStatus(asking, status));
-}
-
 /** The statuses the planner sets on person tasks: Restore and Done. */
 export const PERSON_OPEN_STATUS = DEFAULT_TASK_STATUS;
 export const PERSON_DONE_STATUS = "Done" as const;
@@ -538,10 +522,7 @@ export const TaskChange = Schema.Struct({
   scheduleDates: Schema.optional(Schema.Array(Schema.String)),
   /** Reminders due now; absent when none are. */
   reminders: Schema.optional(Schema.Array(TaskReminder)),
-  /**
-   * An agent changed, a bot's chat got a finished message, or a task started or stopped waiting
-   * for the person's answer, so bot lists are stale; else absent.
-   */
+  /** An agent changed or a bot's chat got a finished message, so bot lists are stale; else absent. */
   agentsChanged: Schema.optional(Schema.Boolean),
   /** The list settings changed; absent when they did not. */
   listSettingsChanged: Schema.optional(Schema.Boolean),
