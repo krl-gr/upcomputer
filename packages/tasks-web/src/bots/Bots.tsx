@@ -825,8 +825,8 @@ export function BotRow({
 
 /**
  * The chat header accessory. A bot chat has no header: the marker hides the
- * header's content (`ChatHeader`), and the bar above the chat holds only
- * the window controls. Its composer rests as the compact row. Other chats are left as they are; the
+ * header's content (`ChatHeader`), and the bar floats over the chat with only
+ * the window controls (`ChatView`). Its composer rests as the compact row. Other chats are left as they are; the
  * thread's action menu offers turning one into a bot.
  */
 export function BotHeader({

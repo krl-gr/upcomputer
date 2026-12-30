@@ -90,6 +90,8 @@ export interface ProductFlags {
    * subagents and the requests a waiting subagent sends to its parent thread stay.
    */
   readonly subagents: boolean;
+  /** The left and right buttons beside overflowing right-panel tabs. The wheel scrolls them too. */
+  readonly panelTabScrollButtons: boolean;
 }
 
 export type ProductFlag = keyof ProductFlags;
@@ -116,6 +118,7 @@ export const UPSTREAM_PRODUCT_FLAGS: ProductFlags = Object.freeze({
   appStores: true,
   issues: true,
   subagents: true,
+  panelTabScrollButtons: true,
 });
 
 export const UPCOMPUTER_PRODUCT_FLAGS: ProductFlags = Object.freeze({
@@ -140,6 +143,7 @@ export const UPCOMPUTER_PRODUCT_FLAGS: ProductFlags = Object.freeze({
   appStores: false,
   issues: false,
   subagents: false,
+  panelTabScrollButtons: false,
 });
 
 /**
@@ -413,6 +417,12 @@ const HIDDEN_PIECES: Readonly<Record<ProductFlag, HiddenPieces>> = {
   },
   // A user setting can turn the Subagents UI back on, so nothing here hides for good.
   subagents: {
+    capabilities: [],
+    keybindingCommands: [],
+    settingsSearchIds: [],
+    rightPanelSurfaces: [],
+  },
+  panelTabScrollButtons: {
     capabilities: [],
     keybindingCommands: [],
     settingsSearchIds: [],
