@@ -54,6 +54,37 @@ describe("ElectronShell", () => {
     }).pipe(Effect.provide(ElectronShell.layer)),
   );
 
+  it.effect("opens Paper and Mainframe design deep links", () =>
+    Effect.gen(function* () {
+      openExternalMock.mockResolvedValue(undefined);
+
+      const allowed = [
+        "paper://file/01M7TKK9B2Y2PSQSPQTQ58NDHZ/Pa2G/a4HO5",
+        "mainframe://file/stbn2n7db3",
+        "mainframe://file/i9wweb7xmn?node-id=frame%3A2",
+      ];
+      const rejected = [
+        "paper://file/01M7TKK9B2Y2PSQSPQTQ58NDHZ/Pa2G/a4HO5/extra",
+        "mainframe://file/stbn2n7db3/extra",
+        "magicpath://auth?token=secret",
+      ];
+      const electronShell = yield* ElectronShell.ElectronShell;
+      const allowedResults = yield* Effect.forEach(allowed, (url) =>
+        electronShell.openExternal(url),
+      );
+      const rejectedResults = yield* Effect.forEach(rejected, (url) =>
+        electronShell.openExternal(url),
+      );
+
+      assert.deepEqual(allowedResults, [true, true, true]);
+      assert.deepEqual(rejectedResults, [false, false, false]);
+      assert.deepEqual(
+        openExternalMock.mock.calls,
+        allowed.map((url) => [url]),
+      );
+    }).pipe(Effect.provide(ElectronShell.layer)),
+  );
+
   it.effect("opens local editor file deep links", () =>
     Effect.gen(function* () {
       openExternalMock.mockResolvedValue(undefined);
