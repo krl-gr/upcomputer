@@ -95,6 +95,7 @@ import * as IdAllocator from "../../../provider-core/src/server/IdAllocator.ts";
 import { limitRecoveryCommand } from "../../../../apps/server/src/orchestration-v2/usageLimitRecovery.ts";
 import { checkpointWorkspace } from "../../../provider-testing/src/replayWorkspace.ts";
 import {
+  HostResources,
   composeExperimentalServerFeatures,
   productFeatureLayer,
   productMcpToolsLayer,
@@ -578,6 +579,7 @@ function makeLayer(
       Layer.mergeAll(
         Layer.mock(ServerSecretStore)({}),
         Layer.mock(RepositoryIdentityResolver)({}),
+        Layer.mock(HostResources)({}),
         Layer.mock(ServerEnvironment)({
           getEnvironmentId: Effect.succeed(EnvironmentId.make("environment:task-agents-v2")),
         }),
@@ -2816,6 +2818,8 @@ it.live(
             "bot_remember",
             "bot_forget",
             "bot_history_search",
+            "bot_overview",
+            "linked_activity",
             "bot_assign",
             ...Object.keys(ArtifactToolkit.tools),
           ]),

@@ -13,17 +13,45 @@ import {
   registerThreadProjectMoveGate,
   registerTurnContextResolver,
 } from "../../../../apps/server/src/extensionApi.ts";
+import type { TurnContextInput } from "../../../../apps/server/src/orchestration-v2/TurnContext.ts";
 import { retryOperational } from "../retryOperational.ts";
 import { BotMentions, withMentionNote } from "./BotMentions.ts";
 import { BotService } from "./BotService.ts";
+import { LinkedActivity, overviewNote, splitMarker, withOverviewNote } from "./LinkedActivity.ts";
 
 export const BotContextLive = Layer.effectDiscard(
   Effect.gen(function* () {
     const bots = yield* BotService;
     const mentions = yield* BotMentions;
-    yield* registerTurnContextResolver((input) =>
-      Effect.zipWith(bots.context(input), mentions.note(input), withMentionNote),
+    const activity = yield* LinkedActivity;
+    /** What runs on the linked computers, for a turn in a bot's own chat. */
+    const overview = Effect.fn("BotContextLive.overview")(
+      function* ({ threadId }: TurnContextInput) {
+        if (!(yield* activity.hasLinks)) return null;
+        const bot = yield* bots.forThread(threadId);
+        if (bot?.threadId !== threadId) return null;
+        return overviewNote(yield* activity.overview("turn"), threadId);
+      },
+      Effect.catch((cause) =>
+        Effect.logWarning("Could not add the linked computers to a bot's turn", { cause }).pipe(
+          Effect.as(null),
+        ),
+      ),
     );
+    yield* registerTurnContextResolver((input) => {
+      const { own, seen } = splitMarker(input.deliveredMarker);
+      const { deliveredMarker: _both, ...turn } = input;
+      return Effect.zipWith(
+        Effect.zipWith(
+          bots.context(own === undefined ? turn : { ...turn, deliveredMarker: own }),
+          mentions.note(input),
+          withMentionNote,
+        ),
+        overview(input),
+        (context, note) => withOverviewNote(context, note, seen),
+        { concurrent: true },
+      );
+    });
     yield* registerThreadProjectMoveGate(bots.projectMoveRefusal);
     yield* forkParked(
       bots.recover.pipe(

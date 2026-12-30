@@ -14,6 +14,7 @@ import { ArtifactMcpToolsLive } from "../artifacts/ArtifactMcpTools.ts";
 import { ArtifactService } from "../artifacts/ArtifactService.ts";
 import { BotMcpToolsLive } from "../bots/BotMcpTools.ts";
 import { BotService } from "../bots/BotService.ts";
+import { LinkedActivity } from "../bots/LinkedActivity.ts";
 import { TaskRepository } from "../persistence/TaskRepository.ts";
 import { TaskToolService } from "../tools/TaskToolServiceTag.ts";
 import { TaskMcpToolsLive } from "./TaskMcpTools.ts";
@@ -25,6 +26,7 @@ const layer = Layer.mergeAll(TaskMcpToolsLive, BotMcpToolsLive, ArtifactMcpTools
     Layer.mergeAll(
       Layer.mock(ArtifactService)({ directory: () => "" }),
       Layer.mock(BotService)({}),
+      Layer.mock(LinkedActivity)({}),
       Layer.mock(TaskRepository)({}),
       Layer.mock(TaskToolService)({}),
       Layer.mock(ThreadManagementService)({}),
@@ -38,7 +40,13 @@ it.effect("task, bot and artifact tools advertise only enums Gemini accepts", ()
   Effect.gen(function* () {
     const { tools } = yield* McpServer.McpServer;
     expect(tools.map(({ tool }) => tool.name)).toEqual(
-      expect.arrayContaining(["task_update", "bot_memory", "bot_create", "artifact_create"]),
+      expect.arrayContaining([
+        "task_update",
+        "bot_memory",
+        "bot_overview",
+        "bot_create",
+        "artifact_create",
+      ]),
     );
     expect(tools.flatMap(({ tool }) => enumsGeminiRejects(tool.name, tool.inputSchema))).toEqual(
       [],

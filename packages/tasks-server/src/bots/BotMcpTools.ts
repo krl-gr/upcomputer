@@ -19,6 +19,7 @@ import {
 import { toolFailureCode } from "../mcp/toolFailureCode.ts";
 import { agentRunModes, broaderRunMode } from "../agents/runModes.ts";
 import { BotService } from "./BotService.ts";
+import { LinkedActivity } from "./LinkedActivity.ts";
 import { BotToolkit } from "./BotToolDefinitions.ts";
 import { TaskRepository } from "../persistence/TaskRepository.ts";
 
@@ -30,6 +31,7 @@ const handlers = McpToolAccess.toLayer(
     const bots = yield* BotService;
     const repository = yield* TaskRepository;
     const threads = yield* ThreadManagementService;
+    const activity = yield* LinkedActivity;
     const caller = Effect.fn("BotMcpTools.caller")(function* (write: boolean) {
       const invocation = yield* McpInvocationContext;
       if (!invocation.thread)
@@ -142,6 +144,21 @@ const handlers = McpToolAccess.toLayer(
                     }),
                   }),
             };
+          }),
+        ),
+      ),
+      bot_overview: McpToolAccess.readsAsCaller(() =>
+        result(Effect.andThen(caller(false), activity.overview("answers"))),
+      ),
+      linked_activity: McpToolAccess.reads(() =>
+        result(
+          Effect.gen(function* () {
+            const { client } = yield* McpInvocationContext;
+            if (client?.linked !== true)
+              return yield* new TaskError({
+                message: "Only a linked computer can ask for this. Call bot_overview instead.",
+              });
+            return yield* activity.here;
           }),
         ),
       ),

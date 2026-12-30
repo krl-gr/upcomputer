@@ -14,7 +14,13 @@ export * from "./product/RpcContribution.ts";
 export * from "./product/ServerProduct.ts";
 export type { AnyProviderDriver, ProviderDriver } from "@t3tools/provider-core/server/driver";
 export type { BuiltInDriversEnv } from "./provider/builtInDrivers.ts";
-export { McpInvocationContext, hiddenFromOutsideClients } from "./mcp/McpInvocationContext.ts";
+export {
+  McpInvocationContext,
+  hiddenFromOutsideClients,
+  linkedCallersOnly,
+} from "./mcp/McpInvocationContext.ts";
+export { LIVE_LISTED_THREAD_STATUSES, threadStatus } from "./mcp/OrchestratorMcpService.ts";
+export { HostResources } from "./resourceTelemetry/HostResources.ts";
 export * as McpToolAccess from "./mcp/McpToolAccess.ts";
 export { registerToolSearchFilter } from "./mcp/McpToolExposure.ts";
 export { resultToolkitRegistration } from "./mcp/McpHttpServer.ts";
