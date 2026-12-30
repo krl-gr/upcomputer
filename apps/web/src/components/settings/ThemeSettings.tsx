@@ -9,8 +9,9 @@ import {
   Trash2Icon,
   UploadIcon,
 } from "lucide-react";
-import { useState, type ReactElement } from "react";
+import { useState, type ComponentProps, type ReactElement } from "react";
 import { useEnvironmentThemeDefinitions } from "../../hooks/useEnvironmentTheme";
+import { useClientSettings } from "../../hooks/useSettings";
 import { readThemeHalvesRaw } from "../../hooks/useTheme";
 import { cn } from "../../lib/utils";
 import { textDirection } from "../../textDirection";
@@ -44,7 +45,8 @@ import { Button } from "../ui/button";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { ThemeImportDialog } from "./ThemeImportDialog";
-import { leaveNewYearTheme } from "../../newYearTheme/newYearTheme";
+import { leaveNewYearTheme, setNewYearTheme } from "../../newYearTheme/newYearTheme";
+import { NEW_YEAR_THEME_CARDS } from "../../newYearTheme/newYearThemeCards";
 import { useSearchableSetting } from "./settingsSearch";
 import { useThemeEditorStore } from "./themeEditorStore";
 import {
@@ -57,7 +59,7 @@ import {
   type ThemeMode,
 } from "./ThemePreviewCircles";
 import { ThemeWireframe } from "./ThemeWireframe";
-import { T, useGT, plural, part } from "gt-react";
+import { T, useGT, useMessages, plural, part } from "gt-react";
 
 const MAINTAINER_THEMES: ReadonlyArray<ThemeDefinition> = [
   T3_CHAT_THEME,
@@ -110,6 +112,7 @@ function ThemeLibraryCard({
   theme,
   isActive,
   isDefault = false,
+  isNewYear = false,
   onUse,
   onUseMode,
   activeModes,
@@ -119,11 +122,14 @@ function ThemeLibraryCard({
   onRemove,
   variantNavigation,
 }: {
-  theme: ThemeCardDefinition;
+  theme: Omit<ThemeCardDefinition, "previews"> & {
+    previews: ComponentProps<typeof ThemePreviewCircles>["previews"];
+  };
   isActive: boolean;
   isDefault?: boolean;
+  isNewYear?: boolean;
   onUse: () => void;
-  onUseMode: (mode: ThemeMode) => void;
+  onUseMode?: (mode: ThemeMode) => void;
   activeModes: ReadonlyArray<ThemeMode>;
   onEdit?: () => void;
   onDuplicate?: () => void;
@@ -335,7 +341,7 @@ function ThemeLibraryCard({
           </div>
           <div className="flex items-center gap-2 px-3 pb-3 pt-2">
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
+              <div className="flex min-h-7 items-center gap-1.5 sm:min-h-6">
                 <button
                   aria-label={
                     variantNavigation
@@ -360,6 +366,11 @@ function ThemeLibraryCard({
                 {isDefault ? (
                   <span className="shrink-0 text-xs text-muted-foreground">
                     <T context="badge on the app's default color theme">Default</T>
+                  </span>
+                ) : null}
+                {isNewYear ? (
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    <T context="badge on a New Year look in the list of color themes">New Year</T>
                   </span>
                 ) : null}
               </div>
@@ -578,6 +589,8 @@ export function ThemeLibrary({
 }) {
   const setting = useSearchableSetting();
   const gt = useGT();
+  const m = useMessages();
+  const newYearTheme = useClientSettings((settings) => settings.newYearTheme);
   const openThemeEditor = useThemeEditorStore((store) => store.openThemeEditor);
   const environmentThemes = useEnvironmentThemeDefinitions();
   const [themeRemovalTarget, setThemeRemovalTarget] = useState<{
@@ -707,6 +720,8 @@ export function ThemeLibrary({
 
   const pickedModesFor = (cardId: string | null): ThemeMode[] => {
     const rings: ThemeMode[] = [];
+    // A New Year look covers the user's own theme, so its card is the one in use.
+    if (newYearTheme !== "off") return rings;
     if (lightOwner === cardId) rings.push("light");
     if (darkOwner === cardId) rings.push("dark");
     return rings;
@@ -810,6 +825,16 @@ export function ThemeLibrary({
       style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 16rem), 1fr))" }}
     >
       {renderMaintainerCard(UPCOMPUTER_THEME)}
+      {NEW_YEAR_THEME_CARDS.map(({ scene, label, previews }) => (
+        <ThemeLibraryCard
+          activeModes={newYearTheme === scene ? ["light", "dark"] : []}
+          isActive={newYearTheme === scene}
+          isNewYear
+          key={scene}
+          onUse={() => setNewYearTheme(scene)}
+          theme={{ id: `new-year-${scene}`, label: m(label), previews }}
+        />
+      ))}
       {STANDARD_THEME_CARDS.map((standardTheme) => (
         <ThemeLibraryCard
           activeModes={pickedModesFor(null)}
