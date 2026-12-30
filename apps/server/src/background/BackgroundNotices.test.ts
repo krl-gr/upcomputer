@@ -79,3 +79,18 @@ it.effect("folds repeated info notices of one kind into one entry", () =>
     );
   }).pipe(Effect.provide(BackgroundNotices.layer)),
 );
+
+it.effect("updateExisting refreshes an active notice without changing occurredAt", () =>
+  Effect.gen(function* () {
+    const notices = yield* BackgroundNotices.BackgroundNotices;
+    yield* notices.updateExisting(notice("missing", "Ignored."));
+    assert.deepStrictEqual(yield* notices.list, []);
+
+    yield* notices.report(notice("a", "2 worktrees"));
+    const [initial] = yield* notices.list;
+    yield* notices.updateExisting(notice("a", "1 worktree"));
+    const [updated] = yield* notices.list;
+    assert.strictEqual(updated?.message, "1 worktree");
+    assert.strictEqual(updated?.occurredAt, initial?.occurredAt);
+  }).pipe(Effect.provide(BackgroundNotices.layer)),
+);

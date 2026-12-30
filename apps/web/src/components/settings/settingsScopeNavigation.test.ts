@@ -113,6 +113,17 @@ describe("settings scope navigation", () => {
     expect(router.state.redirect?.options.href).toBe("/settings/access#authorized-clients");
   });
 
+  it("maps environment query links from notifications onto machine scope", () => {
+    expect(validateSettingsRouteSearch({ environment: "env-remote" })).toEqual({
+      machine: "env-remote",
+    });
+    expect(
+      validateSettingsRouteSearch({ environment: "env-remote", machine: "env-explicit" }),
+    ).toEqual({
+      machine: "env-explicit",
+    });
+  });
+
   it("clears a checkout when selecting all environments and all projects", async () => {
     const router = createSettingsRouter();
     await router.navigate({ to: "/settings/general", search: checkoutSearch, hash: "old-setting" });

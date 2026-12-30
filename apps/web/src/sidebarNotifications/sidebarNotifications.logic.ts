@@ -99,7 +99,7 @@ export function withoutUnreachableComputers<
 export function backgroundNoticeHref(path: string, environmentId: EnvironmentId): string {
   const url = new URL(path, "http://notice.invalid");
   url.searchParams.set("environment", environmentId);
-  return `${url.pathname}${url.search}`;
+  return `${url.pathname}${url.search}${url.hash}`;
 }
 
 /** What the footer button says about updates. A running Update everything has its own capsule. */

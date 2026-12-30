@@ -25,6 +25,8 @@ export class BackgroundNotices extends Context.Service<
   {
     /** Adds the notice, or refreshes the one with the same id. */
     readonly report: (notice: Omit<BackgroundNotice, "occurredAt">) => Effect.Effect<void>;
+    /** Updates an active notice in place without bumping occurredAt (preserves client dismissal). */
+    readonly updateExisting: (notice: Omit<BackgroundNotice, "occurredAt">) => Effect.Effect<void>;
     /** Removes the notice once its problem is gone. */
     readonly resolve: (id: string) => Effect.Effect<void>;
     readonly list: Effect.Effect<ReadonlyArray<BackgroundNotice>>;
@@ -104,6 +106,16 @@ const make = Effect.gen(function* () {
       );
     },
   );
+  const updateExisting: BackgroundNotices["Service"]["updateExisting"] = Effect.fn(
+    "BackgroundNotices.updateExisting",
+  )(function* (notice) {
+    yield* SubscriptionRef.update(notices, (current) => {
+      if (!current.some((entry) => entry.id === notice.id)) return current;
+      return current.map((entry) =>
+        entry.id === notice.id ? { ...notice, occurredAt: entry.occurredAt } : entry,
+      );
+    });
+  });
   const resolve: BackgroundNotices["Service"]["resolve"] = (id) =>
     SubscriptionRef.get(notices).pipe(
       Effect.flatMap((current) =>
@@ -114,6 +126,7 @@ const make = Effect.gen(function* () {
     );
   return BackgroundNotices.of({
     report,
+    updateExisting,
     resolve,
     list: SubscriptionRef.get(notices).pipe(Effect.map(visible)),
     changes: SubscriptionRef.changes(notices).pipe(Stream.map(visible)),

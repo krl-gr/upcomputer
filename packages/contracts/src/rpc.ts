@@ -458,6 +458,9 @@ import {
 import { UsagePricing, UsageReadError, UsageSummary, UsageSummaryInput } from "./usage.ts";
 import {
   StorageCleanupReport,
+  StorageCleanupRemoveUnusedWorktreeError,
+  StorageCleanupRemoveUnusedWorktreeInput,
+  StorageCleanupRemoveUnusedWorktreeResult,
   DatabaseReclaimError,
   DatabaseStorageStatus,
   ServerSettings,
@@ -670,6 +673,7 @@ export const WS_METHODS = {
   serverRecordClientEvent: "server.recordClientEvent",
   serverRunStorageCleanup: "server.runStorageCleanup",
   serverGetStorageCleanupReport: "server.getStorageCleanupReport",
+  serverRemoveUnusedWorktree: "server.removeUnusedWorktree",
   serverGetDatabaseStorage: "server.getDatabaseStorage",
   serverReclaimDatabaseSpace: "server.reclaimDatabaseSpace",
   peerLinksList: "peerLinks.list",
@@ -1070,6 +1074,15 @@ const WsServerGetStorageCleanupReportRpc = Rpc.make(WS_METHODS.serverGetStorageC
   success: Schema.NullOr(StorageCleanupReport),
   stream: true,
   error: EnvironmentAuthorizationError,
+});
+const WsServerRemoveUnusedWorktreeRpc = Rpc.make(WS_METHODS.serverRemoveUnusedWorktree, {
+  payload: StorageCleanupRemoveUnusedWorktreeInput,
+  success: StorageCleanupRemoveUnusedWorktreeResult,
+  error: Schema.Union([
+    StorageCleanupRemoveUnusedWorktreeError,
+    ServerSettingsError,
+    EnvironmentAuthorizationError,
+  ]),
 });
 
 const WsServerGetDatabaseStorageRpc = Rpc.make(WS_METHODS.serverGetDatabaseStorage, {
@@ -2890,6 +2903,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsServerRemoveKeybindingRpc,
   WsServerRunStorageCleanupRpc,
   WsServerGetStorageCleanupReportRpc,
+  WsServerRemoveUnusedWorktreeRpc,
   WsServerGetDatabaseStorageRpc,
   WsServerGetSettingsRpc,
   WsServerReclaimDatabaseSpaceRpc,

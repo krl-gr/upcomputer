@@ -31,6 +31,8 @@ import { captureUiStateSheet, type UiState } from "./uiStateSheet";
 const source = vi.hoisted(() => ({
   update: null as DesktopUpdateState | null,
   notices: [] as ReadonlyArray<BackgroundNotice>,
+  studioNotices: [] as ReadonlyArray<BackgroundNotice>,
+  onlyThisMac: false,
   providers: [] as ReadonlyArray<ServerProvider>,
   servers: [] as UpdateEverythingPlan["servers"],
   outages: [] as ReadonlyArray<{ readonly environmentId: EnvironmentId; readonly since: number }>,
@@ -48,7 +50,10 @@ vi.mock("../state/entities", async (importOriginal) => ({
   useServerConfigs: () =>
     new Map([
       ["environment-ui-states", { backgroundNotices: source.notices }],
-      ["environment-studio", { environment: { serverVersion: "0.9.1" } }],
+      [
+        "environment-studio",
+        { environment: { serverVersion: "0.9.1" }, backgroundNotices: source.studioNotices },
+      ],
     ]),
 }));
 vi.mock("../state/environments", async (importOriginal) => ({
@@ -70,7 +75,7 @@ vi.mock("../state/environments", async (importOriginal) => ({
         label: "Office",
         connection: { phase: "error", error: "This device's pairing was revoked." },
       },
-    ],
+    ].slice(0, source.onlyThisMac ? 1 : undefined),
   }),
   useEnvironmentProviders: () => new Map([["environment-ui-states", source.providers]]),
 }));
@@ -270,6 +275,34 @@ const ERROR: BackgroundNotice = {
   link: { label: "Open automation", path: "/automations/nightly-triage" },
   occurredAt: minutesAgo(3),
 };
+const UNUSED_WORKTREES: BackgroundNotice = {
+  id: "storage-cleanup:worktrees-unused",
+  area: "worktrees",
+  severity: "info",
+  title: "Unused worktrees found",
+  message:
+    "6 worktrees (4210 MB) aren't used by any thread. Review and remove them in Settings, Maintenance.",
+  link: { label: "Manage worktrees", path: "/settings/maintenance#storage-cleanup" },
+  occurredAt: minutesAgo(12),
+};
+const UNUSED_WORKTREE_ON_STUDIO: BackgroundNotice = {
+  ...UNUSED_WORKTREES,
+  message:
+    "1 worktree (815 MB) isn't used by any thread. Review and remove it in Settings, Maintenance.",
+  occurredAt: minutesAgo(31),
+};
+const WORKTREES_NOT_REMOVED: BackgroundNotice = {
+  id: "storage-cleanup:worktrees-failed",
+  area: "worktrees",
+  severity: "warning",
+  title: "Some worktrees weren't removed",
+  message:
+    "Cleanup couldn't remove 2 worktrees, for example /Users/sam/.upcomputer/worktrees/atlas/fix-login. Review them in Settings, Maintenance.",
+  detail:
+    "/Users/sam/.upcomputer/worktrees/atlas/fix-login: Permission denied\n/Users/sam/.upcomputer/worktrees/atlas/new-nav: The folder is in use",
+  link: { label: "Review in Maintenance", path: "/settings/maintenance#storage-cleanup" },
+  occurredAt: minutesAgo(8),
+};
 
 function Bell() {
   return (
@@ -334,6 +367,9 @@ function bell(
   options: {
     readonly update?: DesktopUpdateState | null;
     readonly notices?: ReadonlyArray<BackgroundNotice>;
+    readonly studioNotices?: ReadonlyArray<BackgroundNotice>;
+    /** One computer, so notices don't name it. */
+    readonly onlyThisMac?: boolean;
     readonly providers?: ReadonlyArray<ServerProvider>;
     readonly servers?: UpdateEverythingPlan["servers"];
     readonly run?: () => UpdateEverythingRun;
@@ -349,6 +385,8 @@ function bell(
     setup: () => {
       source.update = options.update === undefined ? IDLE : options.update;
       source.notices = options.notices ?? [];
+      source.studioNotices = options.studioNotices ?? [];
+      source.onlyThisMac = options.onlyThisMac ?? false;
       source.providers = options.providers ?? [];
       source.servers = options.servers ?? [];
       source.outages = (options.outages ?? []).map((environmentId) => ({
@@ -367,6 +405,8 @@ function bell(
         for (const release of releases) release();
         source.update = null;
         source.notices = [];
+        source.studioNotices = [];
+        source.onlyThisMac = false;
         source.providers = [];
         source.servers = [];
         source.outages = [];
@@ -505,6 +545,26 @@ const NOTICE_STATES: ReadonlyArray<UiState> = [
   bell("three notices: Clear all, error, warning, info", { notices: [INFO, WARNING, ERROR] }),
 ];
 
+const WORKTREE_STATES: ReadonlyArray<UiState> = [
+  bell("one computer: Unused worktrees found, Manage worktrees", {
+    notices: [UNUSED_WORKTREES],
+    onlyThisMac: true,
+  }),
+  bell("two computers: each notice names its computer", {
+    notices: [UNUSED_WORKTREES],
+    studioNotices: [UNUSED_WORKTREE_ON_STUDIO],
+  }),
+  bell("some weren't removed: Review in Maintenance and Details", {
+    notices: [WORKTREES_NOT_REMOVED],
+    onlyThisMac: true,
+  }),
+  bell("some weren't removed, Details open", {
+    notices: [WORKTREES_NOT_REMOVED],
+    onlyThisMac: true,
+    inside: expandErrorDetails,
+  }),
+];
+
 const BOTS_DID_NOT_LOAD: ClientNoticeInput = {
   id: "bots:list",
   environmentId: ENVIRONMENT_ID,
@@ -597,6 +657,11 @@ it("sidebar-notifications", async () => {
   await captureUiStateSheet(
     "sidebar-notifications-notices",
     [{ title: "Alerts", states: NOTICE_STATES }],
+    options,
+  );
+  await captureUiStateSheet(
+    "sidebar-notifications-worktrees",
+    [{ title: "Worktree cleanup", states: WORKTREE_STATES }],
     options,
   );
   await captureUiStateSheet(
