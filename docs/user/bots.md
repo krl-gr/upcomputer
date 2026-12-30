@@ -129,8 +129,7 @@ comes back in its result, and the bot decides in its own chat what to remember.
 A bot's row shows the same statuses as a thread row, and also counts its background work:
 **Waiting** while its task runs, **Awaiting Input** when the task is blocked, and **Failed** when it
 fails, until you open the bot's chat. It shows **Pending Approval** or **Awaiting Input** while any
-task started from its chat waits for you. When a worker ended with a question, that lasts until the
-task leaves **Needs You** or a worker is back on it. Hover the bot's name to see why.
+task started from its chat waits for you. Hover the bot's name to see why.
 
 ## Archive a bot
 

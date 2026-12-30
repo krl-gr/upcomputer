@@ -2450,7 +2450,7 @@ export function ThreadsSettingsPanel() {
           serverScoped
           settingKeys={["wakeChatOnTaskCompletion"]}
           {...setting("wake-chat-on-task-completion")}
-          description={gt`The chat that created a task replies when its runs complete. Turning this off saves tokens, but the chat ignores completed tasks until you message it. Runs that are blocked, fail or need your answer always wake the chat.`}
+          description={gt`The chat that created a task replies when its runs complete. Turning this off saves tokens, but the chat ignores completed tasks until you message it. Blocked or failed runs always wake the chat.`}
           resetAction={
             settings.wakeChatOnTaskCompletion !==
             DEFAULT_UNIFIED_SETTINGS.wakeChatOnTaskCompletion ? (

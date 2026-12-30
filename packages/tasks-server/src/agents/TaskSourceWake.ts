@@ -1,7 +1,6 @@
 import { CommandId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { OrchestrationV2Notification } from "@t3tools/contracts/orchestrationV2";
 import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
-import { TASK_STATUS_CHANGED_EVENT } from "@t3tools/tasks-contracts/v1";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -12,7 +11,6 @@ import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
 import * as SqlSchema from "effect/sql/SqlSchema";
-import type * as Statement from "effect/sql/Statement";
 
 import {
   BackgroundNotices,
@@ -20,7 +18,6 @@ import {
   ServerSettingsService,
   ThreadManagementService,
 } from "../../../../apps/server/src/extensionApi.ts";
-import { taskAsksPersonSql } from "../persistence/taskAsksPersonSql.ts";
 
 const SWEEP_INTERVAL = "2 seconds";
 const SWEEP_LIMIT = 200;
@@ -91,8 +88,6 @@ const PendingWakeRow = Schema.Struct({
   sourceIsRunThread: Schema.Number,
   /** The task is archived now, possibly after the run finished. */
   taskArchived: Schema.Number,
-  /** The run completed and left its task waiting for the person's answer. */
-  asksPerson: Schema.Number,
   summary: Schema.NullOr(Schema.String),
 });
 export type PendingWakeRow = typeof PendingWakeRow.Type;
@@ -108,20 +103,12 @@ const OUTCOME: Record<string, { readonly outcome: Outcome; readonly verb: string
   interrupted: { outcome: "failed", verb: "was interrupted" },
 };
 
-const outcomeOf = (run: Pick<PendingWakeRow, "status" | "asksPerson">) =>
-  run.asksPerson === 1
-    ? ({ outcome: "updated", verb: "waits for your answer" } as const)
-    : OUTCOME[run.status]!;
-
 function clip(text: string, max: number): string {
   const flat = text.trim().replace(/\s+/g, " ");
   return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
 }
 
-/**
- * Run endings the chat may need to act on, reported without waiting for its other tasks. A
- * completed run that asks the person (`asksPerson`) is reported at once too.
- */
+/** Run endings the chat may need to act on, reported without waiting for its other tasks. */
 const WAKES_AT_ONCE = ["blocked", "failed", "interrupted"];
 
 /**
@@ -174,9 +161,7 @@ export function reportsWithoutWake(
   runs: ReadonlyArray<WakeRun>,
   wakeOnCompletion: boolean,
 ): boolean {
-  return (
-    !wakeOnCompletion && runs.every((run) => run.status === "completed" && run.asksPerson === 0)
-  );
+  return !wakeOnCompletion && runs.every((run) => run.status === "completed");
 }
 
 /**
@@ -214,7 +199,7 @@ export function sourceWakeMessage(
   readonly notification: OrchestrationV2Notification;
 } {
   const [first] = runs;
-  const outcomes = runs.map((run) => outcomeOf(run).outcome);
+  const outcomes = runs.map((run) => OUTCOME[run.status]!.outcome);
   const outcome: Outcome = outcomes.includes("failed")
     ? "failed"
     : outcomes.every((value) => value === "completed")
@@ -223,7 +208,7 @@ export function sourceWakeMessage(
   const tasks = runTasks(runs);
   const summary =
     runs.length === 1
-      ? `Task "${clip(tasks[0]!.title, 80)}" ${outcomeOf(first).verb}`
+      ? `Task "${clip(tasks[0]!.title, 80)}" ${OUTCOME[first.status]!.verb}`
       : `${runs.length} task runs finished: ${clip(tasks.map((task) => task.title).join(", "), 120)}`;
   const lines = runLines(runs);
   return {
@@ -268,9 +253,9 @@ const WakeBatchRow = Schema.Struct({
  * message that v2's durable queue delivers once the chat is idle. With the
  * `wakeChatOnTaskCompletion` setting off, runs that all completed are instead recorded as a
  * card in the chat without waking its model, which reads them with its next turn; a batch
- * with a blocked, failed or interrupted run, or one that asks the person, still wakes it.
- * Finished runs are swept from storage, so runs that end together reach their chat as one
- * report and a restart loses none.
+ * with a blocked, failed or interrupted run still wakes it. Finished runs are swept from
+ * storage, so runs that end together reach their chat as one report and a restart loses
+ * none.
  *
  * A completed run waits until none of the chat's tasks has had a run in progress for
  * SOURCE_SETTLE_MS, so a chat that queued several tasks hears once at the end; the task
@@ -279,8 +264,8 @@ const WakeBatchRow = Schema.Struct({
  * SOURCE_CHAIN_MAX_WAIT_MS. A successor is a later run of the same task (a review, a
  * retry), a run it triggered or that continues it, or the same agent's next run
  * starting within SOURCE_HANDOFF_MS of its end (a queue hand-off). A blocked, failed or interrupted
- * run, and a completed one that left its task waiting for the person's answer, goes out at
- * once, ahead of the completed runs waiting for the same chat, which go with it.
+ * run goes out at once, ahead of the completed runs waiting for the same chat, which
+ * go with it.
  *
  * Runs are first grouped into batches that are stored before anything is sent. The
  * batch id is the report's command id, so a retry repeats the same report (v2 replays
@@ -291,32 +276,6 @@ export const makeTaskSourceWake = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
   const threads = yield* ThreadManagementService;
   const settings = yield* ServerSettingsService;
-
-  /**
-   * Whether a completed `run` left its `task` waiting for the person: it set the status that
-   * asks, or it continues a run, which someone's message to it did, and the task still asks. A
-   * later run that leaves an open question as it was does not ask it again.
-   */
-  const asksPerson = (run: Statement.Fragment, task: Statement.Fragment) => sql`(
-    ${run}.status = 'completed'
-    AND ${taskAsksPersonSql(sql, sql`${task}.status`)}
-    AND (
-      ${run}.id = (
-        SELECT json_extract(change.payload_json, '$.actor.agentRunId')
-        FROM task_events AS change
-        WHERE change.task_id = ${task}.id AND change.kind = ${TASK_STATUS_CHANGED_EVENT}
-        ORDER BY change.created_at DESC, change.rowid DESC
-        LIMIT 1
-      )
-      OR (
-        ${run}.continues_run_id IS NOT NULL
-        AND NOT EXISTS (
-          SELECT 1 FROM task_agent_runs AS later_run
-          WHERE later_run.task_id = ${task}.id AND later_run.started_at > ${run}.started_at
-        )
-      )
-    )
-  )`;
 
   const runColumns = sql`
     run.id AS "runId",
@@ -332,7 +291,6 @@ export const makeTaskSourceWake = Effect.gen(function* () {
       WHERE source_run.thread_id = task.source_thread_id
     ) AS "sourceIsRunThread",
     task.archived_at IS NOT NULL AS "taskArchived",
-    COALESCE(${asksPerson(sql`run`, sql`task`)}, 0) AS "asksPerson",
     COALESCE(
       json_extract(result.payload_json, '$.summary'),
       json_extract(ending.payload_json, '$.reason')
@@ -347,10 +305,7 @@ export const makeTaskSourceWake = Effect.gen(function* () {
 
   /** Runs the chat may need to act on come first, in a batch and in the sweep window. */
   const runOrder = sql`
-    CASE
-      WHEN ${sql.in("run.status", WAKES_AT_ONCE)} OR ${asksPerson(sql`run`, sql`task`)} THEN 0
-      ELSE 1
-    END,
+    CASE WHEN ${sql.in("run.status", WAKES_AT_ONCE)} THEN 0 ELSE 1 END,
     run.completed_at ASC,
     run.id ASC
   `;
@@ -387,10 +342,7 @@ export const makeTaskSourceWake = Effect.gen(function* () {
         WHERE urgent_run.completed_at IS NOT NULL
           AND urgent_run.source_wake_at IS NULL
           AND urgent_run.source_wake_batch_id IS NULL
-          AND (
-            ${sql.in("urgent_run.status", WAKES_AT_ONCE)}
-            OR ${asksPerson(sql`urgent_run`, sql`urgent_task`)}
-          )
+          AND ${sql.in("urgent_run.status", WAKES_AT_ONCE)}
           AND urgent_task.archived_at IS NULL
       ),
       waited_source AS (

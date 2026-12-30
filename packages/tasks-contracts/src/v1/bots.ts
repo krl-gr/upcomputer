@@ -338,11 +338,6 @@ export const Bot = Schema.Struct({
    */
   activeTaskRunThreadIds: Schema.optional(Schema.Array(ThreadId)),
   /**
-   * Whether a task from the bot's chat waits for the person's answer (`taskAsksPerson`) with no
-   * run at work on it. Absent from older servers.
-   */
-  chatTaskAsks: Schema.optional(Schema.Boolean),
-  /**
    * Whether the bot's chat has tasks, the ones its tasks menu lists (`threadTasks`), so the
    * sidebar can offer that menu once no run counts show. Absent from older servers.
    */

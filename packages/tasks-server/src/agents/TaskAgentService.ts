@@ -1,6 +1,5 @@
 import {
   sameTaskStatus,
-  statusForPerson,
   LEGACY_TASK_WORKFLOW_VERSION,
   type TaskWorkflowVersion,
   TaskAgentRunId,
@@ -65,7 +64,12 @@ import {
   RemoteTaskAgentRuns,
   type RemoteRunTarget,
 } from "./RemoteTaskAgentRuns.ts";
-import { BLOCKED_TASK_STATUS, FAILED_TASK_STATUS, RESUMED_TASK_STATUS } from "./runStatuses.ts";
+import {
+  BLOCKED_TASK_STATUS,
+  FAILED_TASK_STATUS,
+  RESUMED_TASK_STATUS,
+  statusForPerson,
+} from "./runStatuses.ts";
 import {
   appendToOutput,
   latestFinalizedAssistantMessage,

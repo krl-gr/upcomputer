@@ -1,3 +1,8 @@
+import {
+  LEGACY_TASK_WORKFLOW_VERSION,
+  type TaskWorkflowVersion,
+} from "@t3tools/tasks-contracts/v1";
+
 /**
  * The status a run's final, releasing task_update sets to report that it
  * cannot continue: the run then ends as blocked, as a task_agent_result with
@@ -12,3 +17,8 @@ export const BLOCKED_TASK_STATUS = "Blocked";
  */
 export const FAILED_TASK_STATUS = "Failed";
 export const RESUMED_TASK_STATUS = "In Progress";
+
+/** The status that asks the person to decide, in the install's workflow. */
+export function statusForPerson(version: TaskWorkflowVersion): string {
+  return version === LEGACY_TASK_WORKFLOW_VERSION ? "Needs Input" : "Needs You";
+}

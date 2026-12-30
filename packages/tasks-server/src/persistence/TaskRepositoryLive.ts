@@ -50,7 +50,6 @@ import {
   sameTaskStatus,
   personTaskStatusError,
   statusForPersonAudience,
-  taskAsksPerson,
   taskKindAudienceError,
 } from "@t3tools/tasks-contracts/v1";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
@@ -406,12 +405,6 @@ class FollowedScheduleDates extends Context.Reference<string[] | undefined>(
   { defaultValue: () => undefined },
 ) {}
 
-/** Set by a write that moved a task into or out of waiting for the person, which bots show. */
-class BotListsStale extends Context.Reference<{ stale: boolean } | undefined>(
-  "@t3tools/tasks-server/BotListsStale",
-  { defaultValue: () => undefined },
-) {}
-
 class TaskChangeBatch extends Context.Reference<
   | {
       readonly owner: object;
@@ -525,7 +518,6 @@ const makeTaskRepository = Effect.gen(function* () {
     scheduleDates?: (result: A) => ReadonlyArray<string>,
   ) => {
     const followed: string[] = [];
-    const botLists = { stale: false };
     return sql
       .withTransaction(
         Effect.gen(function* () {
@@ -533,10 +525,7 @@ const makeTaskRepository = Effect.gen(function* () {
           const rootsBefore = rootMembershipTaskId
             ? yield* rootsForTasks([rootMembershipTaskId])
             : [];
-          const result = yield* effect.pipe(
-            Effect.provideService(FollowedScheduleDates, followed),
-            Effect.provideService(BotListsStale, botLists),
-          );
+          const result = yield* effect.pipe(Effect.provideService(FollowedScheduleDates, followed));
           const rootsAfter = runsChanged
             ? yield* rootsForTasks(ids(result))
             : rootMembershipTaskId
@@ -567,7 +556,6 @@ const makeTaskRepository = Effect.gen(function* () {
               runsChanged: changedRuns,
               rootThreadIds,
               ...(dates.length > 0 ? { scheduleDates: dates } : {}),
-              ...(botLists.stale ? { agentsChanged: true } : {}),
             };
             const batch = yield* TaskChangeBatch;
             if (batch?.owner === events) batch.events.push(event);
@@ -3094,7 +3082,7 @@ const makeTaskRepository = Effect.gen(function* () {
    * Moves a regular task's entries with a change of its state, inside the
    * write that made it, whoever wrote it (`followTaskState`, doc 5.3). The
    * dates go out with that write's change. Routines are planned day by day
-   * and keep their entries. Also notes when the task starts or stops asking the person.
+   * and keep their entries.
    */
   const followTask = Effect.fn("TaskRepositoryLive.followTask")(function* (input: {
     readonly taskId: TaskId;
@@ -3103,9 +3091,6 @@ const makeTaskRepository = Effect.gen(function* () {
     readonly to: FollowedTaskState;
     readonly at: string;
   }) {
-    const botLists = yield* BotListsStale;
-    if (botLists && taskAsksPerson(input.from.status) !== taskAsksPerson(input.to.status))
-      botLists.stale = true;
     if (input.kind === "routine" || !movesEntries(input.from, input.to)) return;
     const entries = yield* schedule.allForTask(input.taskId);
     if (entries.length === 0) return;
