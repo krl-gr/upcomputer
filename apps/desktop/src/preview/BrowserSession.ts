@@ -18,6 +18,7 @@ import * as SynchronizedRef from "effect/SynchronizedRef";
 
 import * as ElectronApp from "../electron/ElectronApp.ts";
 import * as ElectronDialog from "../electron/ElectronDialog.ts";
+import { isTrustedDesignAppRedirect } from "../electron/designAppUrls.ts";
 import { m } from "../i18n/messages.ts";
 import { resolveSpellCheckerLanguages } from "../window/SpellCheckerLanguages.ts";
 
@@ -415,6 +416,18 @@ export const make = Effect.gen(function* BrowserSessionMake() {
     const url = externalProtocolPromptUrl(rawUrl);
     if (url === null) {
       callback(false);
+      return;
+    }
+    let requesterOrigin: string | null = null;
+    if (requester !== null && !requester.isDestroyed()) {
+      try {
+        requesterOrigin = new URL(requester.getURL()).origin;
+      } catch {
+        requesterOrigin = null;
+      }
+    }
+    if (isTrustedDesignAppRedirect(new URL(url), rawUrl, requesterOrigin)) {
+      callback(true);
       return;
     }
     promptPermission(

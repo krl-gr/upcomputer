@@ -80,6 +80,7 @@
     "./user-message": "./src/userMessage.ts",
     "./new-provider": "./src/newProvider.ts",
     "./prompt-links": "./src/promptLinks.ts",
+    "./design-links": "./src/designLinks.ts",
     "./provider-environment-variables": "./src/providerEnvironmentVariables.ts",
     "./provider-install": "./src/providerInstall.ts",
     "./provider-page-text": "./src/providerPageText.ts",

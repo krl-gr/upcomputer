@@ -426,10 +426,19 @@ describe("BrowserSession", () => {
         sessions.get(partition)?.setPermissionRequestHandler.mock.calls[0]?.[0];
       assert.isFunction(requestHandler);
 
-      const request = (externalURL: string) =>
+      const request = (externalURL: string, requesterUrl?: string) =>
         Effect.callback<boolean>((resume) => {
+          const requester =
+            requesterUrl === undefined
+              ? null
+              : {
+                  isDestroyed: () => false,
+                  getURL: () => requesterUrl,
+                  once: () => undefined,
+                  off: () => undefined,
+                };
           requestHandler(
-            null,
+            requester,
             "openExternal",
             (granted: boolean) => resume(Effect.succeed(granted)),
             { externalURL },
@@ -442,10 +451,68 @@ describe("BrowserSession", () => {
       assert.isFalse(yield* request("zoommtg://zoom.us/join"));
       assert.strictEqual(showMessageBox.mock.calls.length, 2);
 
+      // Same-origin design pages open their own app without prompting.
+      assert.isTrue(
+        yield* request(
+          "paper://file/01M7TKK9B2Y2PSQSPQTQ58NDHZ/p-1C0?node=3K-0",
+          "https://app.paper.design/file/01M7TKK9B2Y2PSQSPQTQ58NDHZ/p-1C0",
+        ),
+      );
+      assert.isTrue(
+        yield* request(
+          "paper://file/01M7TKK9B2Y2PSQSPQTQ58NDHZ/Pa2G/a4HO5",
+          "https://app.paper.design/file/01M7TKK9B2Y2PSQSPQTQ58NDHZ/Pa2G/a4HO5",
+        ),
+      );
+      assert.isTrue(
+        yield* request("mainframe://file/stbn2n7db3", "https://mainframe.app/file/stbn2n7db3"),
+      );
+      assert.isTrue(
+        yield* request(
+          "mainframe://file/stbn2n7db3?node-id=frame%3A2",
+          "https://mainframe.app/file/stbn2n7db3",
+        ),
+      );
+      assert.strictEqual(showMessageBox.mock.calls.length, 2);
+
+      // Untrusted origins and malformed deep links still prompt.
+      showMessageBox.mockReturnValueOnce(1);
+      assert.isFalse(
+        yield* request(
+          "paper://file/01M7TKK9B2Y2PSQSPQTQ58NDHZ/Pa2G/a4HO5",
+          "https://evil.example/page",
+        ),
+      );
+      assert.strictEqual(showMessageBox.mock.calls.length, 3);
+
+      showMessageBox.mockReturnValueOnce(1);
+      assert.isFalse(
+        yield* request("mainframe://file/stbn2n7db3", "https://app.paper.design/file/x"),
+      );
+      assert.strictEqual(showMessageBox.mock.calls.length, 4);
+
+      showMessageBox.mockReturnValueOnce(1);
+      assert.isFalse(
+        yield* request(
+          "paper://file/01M7TKK9B2Y2PSQSPQTQ58NDHZ/Pa2G/a4HO5/extra",
+          "https://app.paper.design/file/01M7TKK9B2Y2PSQSPQTQ58NDHZ/Pa2G",
+        ),
+      );
+      assert.strictEqual(showMessageBox.mock.calls.length, 5);
+
+      showMessageBox.mockReturnValueOnce(1);
+      assert.isFalse(
+        yield* request(
+          "mainframe://file/stbn2n7db3/extra",
+          "https://mainframe.app/file/stbn2n7db3",
+        ),
+      );
+      assert.strictEqual(showMessageBox.mock.calls.length, 6);
+
       for (const url of ["file:///etc/passwd", "javascript:alert(1)", "data:text/html,x"]) {
         assert.isFalse(yield* request(url), `${url} must never open externally`);
       }
-      assert.strictEqual(showMessageBox.mock.calls.length, 2);
+      assert.strictEqual(showMessageBox.mock.calls.length, 6);
     }).pipe(Effect.provide(layer)),
   );
 

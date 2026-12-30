@@ -18,6 +18,7 @@ import { ThreadDetailsCard } from "./ThreadDetailsCard";
 import { OpenInPicker } from "./OpenInPicker";
 import { ThreadDetailsMachineLoad } from "./ThreadDetailsMachineLoad";
 import { ThreadAutomationsPanel } from "./ThreadAutomationsPanel";
+import { ThreadDesignsPanel } from "./ThreadDesignsPanel";
 import { ThreadRelationshipsPanel } from "./ThreadRelationshipsControl";
 import { ThreadRepositorySections } from "./ThreadRepositorySections";
 import { ThreadServersPanel } from "./ThreadServersPanel";
@@ -47,13 +48,13 @@ import { ThreadDetailsThreadIssueRows } from "./ThreadDetailsIssueRows";
 import { ThreadDetailsThreadPrRows } from "./ThreadDetailsPrRows";
 import { shortcutLabelForCommand } from "../../keybindings";
 import { cn } from "../../lib/utils";
-import { SlidersHorizontalIcon } from "lucide-react";
+import { PlusIcon, SlidersHorizontalIcon } from "lucide-react";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
 import {
   THREAD_DETAILS_PANEL_ICON_CLASS,
   THREAD_DETAILS_PANEL_LABEL_CLASS,
 } from "./threadDetailsPanelStyles";
-import { Menu, MenuPopup } from "../ui/menu";
+import { Menu, MenuItem, MenuItemLabel, MenuPopup, MenuSeparator } from "../ui/menu";
 
 interface ThreadDetailsPanelProps extends Pick<
   ComponentProps<typeof ThreadDetailsCard>,
@@ -113,6 +114,8 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
   const visible = useClientSettings(resolveThreadDetailsVisibility);
   const order = useClientSettings(resolveThreadDetailsOrder);
   const [menuPosition, setMenuPosition] = useState<{ x: number; y: number } | null>(null);
+  // Lives here so the card menu can open the form while the Designs section has no rows.
+  const [addingDesignIn, setAddingDesignIn] = useState<ThreadId | null>(null);
   const t3File = useT3ProjectFileState(
     props.environmentId,
     props.activeProjectScripts && visible.scripts ? props.gitCwd : null,
@@ -330,6 +333,15 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 threadId={props.threadId}
               />
             ) : null,
+          designs:
+            density !== "essential" && !props.draftId && visible.designs ? (
+              <ThreadDesignsPanel
+                environmentId={props.environmentId}
+                threadId={props.threadId}
+                adding={addingDesignIn === props.threadId}
+                onAddingChange={(adding) => setAddingDesignIn(adding ? props.threadId : null)}
+              />
+            ) : null,
           relationships:
             density === "full" && !props.draftId && (visible.lineage || visible.sideChats) ? (
               <ThreadRelationshipsPanel
@@ -400,6 +412,17 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 align="start"
                 side="bottom"
               >
+                {density !== "essential" && !props.draftId && visible.designs ? (
+                  <>
+                    <MenuItem onClick={() => setAddingDesignIn(props.threadId)}>
+                      <PlusIcon />
+                      <MenuItemLabel>
+                        <T>Add design link…</T>
+                      </MenuItemLabel>
+                    </MenuItem>
+                    <MenuSeparator />
+                  </>
+                ) : null}
                 <ThreadDetailsItemsMenuItems />
               </MenuPopup>
             </Menu>
