@@ -130,7 +130,7 @@ import { outsideComposer, TaskTabComposerDrag } from "./chat/taskTabComposerDrag
 import { resolvePullRequestState } from "./pullRequest/pullRequestPresentation";
 import { resolvePullRequestReferenceHost } from "./pullRequest/pullRequestDetail.logic";
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
-import { withoutHiddenProductSurfaces } from "~/product/productFlags";
+import { isProductFeatureShown, withoutHiddenProductSurfaces } from "~/product/productFlags";
 import {
   productRightPanelSurface,
   useProductTabTitleMessages,
@@ -1993,7 +1993,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
               ) : null}
             </div>
           </ScrollArea>
-          {tabScrollState.hasOverflow ? (
+          {tabScrollState.hasOverflow && isProductFeatureShown("panelTabScrollButtons") ? (
             <div
               className="flex shrink-0 items-center gap-0.5 [-webkit-app-region:no-drag]"
               role="group"
