@@ -313,6 +313,31 @@ export function productRightPanelSurface(
   };
 }
 
+/** A feature tab's own context menu entries, ready to run. */
+export type ProductTabMenu = (featureSurfaceId: string) => Promise<
+  ReadonlyArray<{
+    readonly id: `feature:${string}`;
+    readonly label: string;
+    readonly run: () => void;
+  }>
+>;
+
+/** What the tabs beside `chat` add to their context menu. One that fails to answer adds nothing. */
+export function useProductTabMenu(chat: ScopedThreadRef): ProductTabMenu {
+  const m = useMessages();
+  const navigate = useNavigate();
+  return async (featureSurfaceId) => {
+    const instance = tabFamilyInstance(featureSurfaceId);
+    const asked = instance?.family.menuActions?.(instance.instanceId, chat);
+    const actions = await (asked ?? Promise.resolve([])).catch(() => []);
+    return actions.map((action) => ({
+      id: `feature:${action.id}` as const,
+      label: m(action.label),
+      run: () => action.run({ navigate }),
+    }));
+  };
+}
+
 // Counts title changes of every tab family, for the tab strip below.
 let tabTitlesRevision = 0;
 const subscribeTabTitles = (listener: () => void) => {

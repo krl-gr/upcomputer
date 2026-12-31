@@ -14,8 +14,9 @@ import { type PlannerKind, useStoredPlannerEnvironment } from "../planner/data/p
 import { AutomationsView } from "../planner/ui/AutomationsView.tsx";
 import { PlannerView } from "../planner/ui/PlannerView.tsx";
 import { windowStoreFor } from "../planner/windows/windowStore.ts";
-import { openTaskTab } from "./openTask.ts";
+import { openTaskTab, threadPage } from "./openTask.ts";
 import { useOpenTaskGroup } from "./OpenTaskGroup.tsx";
+import { taskSources } from "./taskTabMenu.ts";
 import { taskTabTitles } from "./taskTabTitles.ts";
 import { taskKey } from "./shared.ts";
 import { useTaskList } from "./useTaskList.ts";
@@ -228,10 +229,11 @@ function TablePanel(props: {
   const projectChoices = useTaskProjectChoices(projects, pages.tasks);
   const listTasks = pages.tasks;
   const withTaskTabs = props.taskTabs !== undefined;
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the tab strip reads task tab titles from the tab titles store, outside React
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the tab strip reads task tab titles, and a tab's menu its task's source, outside React
   useEffect(() => {
-    if (withTaskTabs)
-      taskTabTitles.refresh(listTasks.map((task) => ({ key: taskKey(task), title: task.title })));
+    if (!withTaskTabs) return;
+    taskTabTitles.refresh(listTasks.map((task) => ({ key: taskKey(task), title: task.title })));
+    taskSources.remember(listTasks);
   }, [listTasks, withTaskTabs]);
   const providerEntriesByEnvironment = useMemo(
     () =>
@@ -281,10 +283,7 @@ function TablePanel(props: {
         onNavigateBack={() => props.onSelectedTaskKeyChange(undefined)}
         onSelectedTaskKeyChange={(taskKey) => props.onSelectedTaskKeyChange(taskKey ?? undefined)}
         onOpenThread={(environmentId, threadId) => {
-          void navigate({
-            to: "/$environmentId/$threadId",
-            params: { environmentId, threadId },
-          });
+          void navigate(threadPage(environmentId, threadId));
         }}
         onOpenInPlanner={props.onOpenInPlanner}
       />

@@ -62,6 +62,7 @@ import { TaskRunsSection } from "./TaskRunsSection";
 import { taskStatusTone } from "./taskPresentation";
 import { TaskTagChip } from "./TaskTagChip";
 import { useTagLabelOf } from "./useTagLabelOf";
+import { pushThread } from "./taskSourceThread";
 import { readTasksClient, useTasksAccess } from "./tasksRpc";
 import { TaskTabContext } from "./taskTabs";
 import { useCiteTaskOutput } from "./useCiteTaskOutput";
@@ -208,12 +209,7 @@ function TaskRoute({ params }: { readonly params: TaskRouteParams }) {
     return detail.refresh();
   };
   const openThread = (threadId: ThreadId) =>
-    navigation.dispatch(
-      StackActions.push("Thread", {
-        environmentId: String(environmentId),
-        threadId: String(threadId),
-      }),
-    );
+    pushThread(navigation, scopeThreadRef(environmentId, threadId));
   const openThreadLink = useOpenThreadLink(environmentId);
   const latestRun = runFilter === null ? (runs.runs[0] ?? null) : null;
   const latestChat = latestRun === null ? null : runChat(environmentId, latestRun);

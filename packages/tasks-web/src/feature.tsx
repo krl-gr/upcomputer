@@ -279,6 +279,8 @@ export const TASKS_WEB_FEATURE = defineExperimentalWebFeature({
       title: taskTabTitles.read,
       subscribeTitles: taskTabTitles.subscribe,
       icon: SquareCheckIcon,
+      menuActions: (key, chat) =>
+        import("./ui/taskTabMenu.ts").then((module) => module.taskTabMenuActions(key, chat)),
       load: () =>
         import("./ui/TasksPanel.tsx").then((module) => ({ default: module.TaskTabPanel })),
     },

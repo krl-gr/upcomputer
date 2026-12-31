@@ -132,6 +132,7 @@ import { resolvePullRequestReferenceHost } from "./pullRequest/pullRequestDetail
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { isProductFeatureShown, withoutHiddenProductSurfaces } from "~/product/productFlags";
 import {
+  type ProductTabMenu,
   productRightPanelSurface,
   useProductTabTitleMessages,
   useShownProductRightPanelSurfaces,
@@ -194,6 +195,8 @@ export interface RightPanelTabsProps {
   onAddDevice: () => void;
   /** Offers the product features' surfaces too; left out where the panel is not beside a thread. */
   onAddFeatureSurface?: (featureSurfaceId: string) => void;
+  /** The entries a feature's tab adds to its context menu. */
+  featureTabMenu?: ProductTabMenu;
   /** Absent where subagents are not offered (e.g. non-thread pages). */
   onAddSubagents?: (() => void) | undefined;
   /** Absent where side chats are not offered. */
@@ -309,7 +312,8 @@ type TabContextMenuAction =
   | "close-selected"
   | "close-others"
   | "close-to-right"
-  | "close-all";
+  | "close-all"
+  | `feature:${string}`;
 
 const TAB_SCROLL_EDGE_TOLERANCE = 1;
 const TAB_DRAG_MODIFIERS = [restrictToHorizontalAxis, restrictToFirstScrollableAncestor];
@@ -1621,7 +1625,12 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
         ),
       });
     }
+    const featureActions =
+      surface.kind === "feature"
+        ? ((await props.featureTabMenu?.(surface.featureSurfaceId)) ?? [])
+        : [];
     items.push(
+      ...featureActions.map(({ id, label }) => ({ id, label })),
       selectedIds.includes(surface.id)
         ? { id: "close-selected", label: gt`Close selected tabs` }
         : { id: "close", label: gt`Close` },
@@ -1696,6 +1705,8 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
         break;
       case null:
         break;
+      default:
+        featureActions.find(({ id }) => id === action)?.run();
     }
   };
   const handleTabAuxClick = (event: ReactMouseEvent, surface: RightPanelSurface) => {

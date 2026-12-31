@@ -176,6 +176,14 @@ export interface ExperimentalWebRightPanelTabFamilyContribution {
   /** Called back when a title changes, so an open tab shows the new one. */
   readonly subscribeTitles: (listener: () => void) => () => void;
   readonly icon: ComponentType<{ readonly className?: string }>;
+  /**
+   * Entries of the tab's context menu above Close. The menu waits for them, so answer soon.
+   * `chat` is the thread the panel is beside.
+   */
+  readonly menuActions?: (
+    instanceId: string,
+    chat: ExperimentalWebThreadAccessoryProps,
+  ) => Promise<ReadonlyArray<ExperimentalWebThreadAction>>;
   readonly load: () => Promise<{
     readonly default: ComponentType<
       ExperimentalWebRightPanelSurfaceProps & { readonly instanceId: string }
