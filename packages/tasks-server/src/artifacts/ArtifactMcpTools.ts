@@ -10,6 +10,7 @@ import {
   TaskError,
   type Artifact,
   type ArtifactAssetInput,
+  type ArtifactLink,
 } from "@t3tools/tasks-contracts/v1";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -24,6 +25,7 @@ import {
   McpInvocationContext,
   McpToolAccess,
   noteToolFailure,
+  PeerLinks,
   ProjectStoreV2,
   resultToolkitRegistration,
   ThreadManagementService,
@@ -33,6 +35,7 @@ import { BotService } from "../bots/BotService.ts";
 import { TaskRepository } from "../persistence/TaskRepository.ts";
 import { ArtifactService, type ArtifactOrigin } from "./ArtifactService.ts";
 import { ArtifactToolkit } from "./ArtifactToolDefinitions.ts";
+import { RemoteArtifacts } from "./RemoteArtifacts.ts";
 
 const DEFAULT_LIST_LIMIT = 30;
 const isTaskError = Schema.is(TaskError);
@@ -45,8 +48,17 @@ const reply = (value: unknown, isError = false) =>
     content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value) }],
   });
 
+/** An agent may keep only the id of a link that names another computer. */
+const explainMissing = <E>(cause: E) =>
+  Effect.map(McpInvocationContext, ({ client }) =>
+    isTaskError(cause) && cause.code === "artifact_not_found" && client?.linked !== true
+      ? fail(`${cause.message} For one on another computer, pass its whole artifact:// link.`)
+      : cause,
+  );
+
 const result = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
   effect.pipe(
+    Effect.catch((cause) => Effect.flatMap(explainMissing(cause), Effect.fail)),
     Effect.tapError((cause) => noteToolFailure(toolFailureCode(cause))),
     Effect.match({
       onFailure: (cause) =>
@@ -73,9 +85,22 @@ const result = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
 
 const given = <T>(value: T | null | undefined) => value ?? undefined;
 
-/** Agents pass back the link they were given as often as the id in it. */
-const reference = (value: string) =>
-  parseArtifactHref(value.trim()) ?? { id: ArtifactId.make(value.trim()), version: null };
+/** An id, or a link in any form: agents pass back either, and people paste the web app's address. */
+const reference = (value: string): ArtifactLink =>
+  parseArtifactHref(value.trim().replace(/^https?:\/\/[^/\s]+(?=\/artifacts\?)/i, "")) ?? {
+    id: ArtifactId.make(value.trim()),
+    version: null,
+  };
+
+type LinkedClient = NonNullable<McpInvocationContext["Service"]["client"]>;
+
+/** The computer a link names, when it is not the one this runs on. */
+const elsewhere = (link: ArtifactLink) =>
+  Effect.map(McpInvocationContext, (scope) =>
+    link.environmentId === undefined || link.environmentId === scope.environmentId
+      ? undefined
+      : { scope, environmentId: link.environmentId },
+  );
 
 const saved = (artifact: Artifact) => ({
   id: artifact.id,
@@ -93,6 +118,7 @@ const handlers = McpToolAccess.toLayer(
   ArtifactToolkit,
   Effect.gen(function* () {
     const artifacts = yield* ArtifactService;
+    const remote = yield* RemoteArtifacts;
     const bots = yield* BotService;
     const repository = yield* TaskRepository;
     const projects = yield* ProjectStoreV2;
@@ -101,11 +127,34 @@ const handlers = McpToolAccess.toLayer(
     const path = yield* Path.Path;
     const isServerInternalPath = yield* makeIsServerInternalPath;
 
+    /** An agent of a linked computer, which that computer names, with the chat it writes from. */
+    const linkedWriter = (client: LinkedClient) => {
+      const computer = client.label.replace(PeerLinks.LINK_CLIENT_NAME_PREFIX, "");
+      const chat = client.senderThread?.title.trim();
+      return {
+        thread: undefined,
+        origin: {
+          author: {
+            kind: "agent",
+            id: null,
+            name: chat ? `${chat} · ${computer}` : computer,
+          },
+          threadId: null,
+          runId: null,
+        } satisfies ArtifactOrigin,
+      };
+    };
+
     /** The calling chat, and who its agent is to the person: a bot, a worker or just the agent. */
     const writer = Effect.fn("ArtifactMcpTools.writer")(function* () {
-      const { thread: caller } = yield* McpInvocationContext;
-      if (caller === undefined)
-        return yield* fail("Artifacts can only be changed from an Up.computer chat.");
+      const { thread: caller, client } = yield* McpInvocationContext;
+      if (caller === undefined) {
+        if (client?.linked !== true)
+          return yield* fail("Artifacts can only be changed from an Up.computer chat.");
+        if (client.narrowedTo?.interactionMode === "plan")
+          return yield* fail("Artifacts can't be changed in plan mode.");
+        return linkedWriter(client);
+      }
       const { threadId } = caller;
       const records = yield* threads.getThreadRecords(threadId, ["runs"]);
       if (records.thread.interactionMode === "plan")
@@ -163,7 +212,7 @@ const handlers = McpToolAccess.toLayer(
     });
     const readAssets = (
       inputs: ReadonlyArray<Parameters<typeof readAsset>[0]> | null | undefined,
-      runtimeMode: string,
+      runtimeMode: string | undefined,
     ): Effect.Effect<ReadonlyArray<ArtifactAssetInput> | undefined, TaskError> =>
       inputs == null
         ? Effect.undefined
@@ -177,6 +226,8 @@ const handlers = McpToolAccess.toLayer(
           result(
             Effect.gen(function* () {
               const { thread, origin } = yield* writer();
+              if (thread === undefined)
+                return yield* fail("Artifacts can only be made from a chat on this computer.");
               const projectId = input.projectId
                 ? ProjectId.make(input.projectId)
                 : thread.projectId;
@@ -205,6 +256,13 @@ const handlers = McpToolAccess.toLayer(
         result(
           Effect.gen(function* () {
             const link = reference(input.id);
+            const away = yield* elsewhere(link);
+            if (away)
+              return yield* remote.call(away.scope, away.environmentId, "artifact_get", {
+                ...input,
+                id: link.id,
+                version: input.version ?? link.version,
+              });
             const artifact = yield* artifacts.get(link.id);
             const {
               content,
@@ -228,17 +286,27 @@ const handlers = McpToolAccess.toLayer(
           result(
             Effect.gen(function* () {
               const { thread, origin } = yield* writer();
+              const link = reference(input.id);
+              // A path names a file on this computer, wherever the artifact is.
+              const assets = yield* readAssets(input.assets, thread?.runtimeMode);
+              const away = yield* elsewhere(link);
+              if (away)
+                return yield* remote.call(away.scope, away.environmentId, "artifact_update", {
+                  ...input,
+                  id: link.id,
+                  assets,
+                });
               return saved(
                 yield* artifacts.update(
                   {
-                    id: reference(input.id).id,
+                    id: link.id,
                     baseVersion: input.baseVersion,
                     title: given(input.title),
                     tags: given(input.tags),
                     content: given(input.content),
                     data: given(input.data),
                     state: given(input.state),
-                    assets: yield* readAssets(input.assets, thread.runtimeMode),
+                    assets,
                     summary: given(input.summary),
                   },
                   origin,
@@ -264,9 +332,16 @@ const handlers = McpToolAccess.toLayer(
       ),
       artifact_versions: McpToolAccess.reads((input) =>
         result(
-          Effect.map(artifacts.versions(reference(input.id).id), (versions) => ({
-            versions: versions.map(({ artifactId: _id, ...version }) => version),
-          })),
+          Effect.gen(function* () {
+            const link = reference(input.id);
+            const away = yield* elsewhere(link);
+            if (away)
+              return yield* remote.call(away.scope, away.environmentId, "artifact_versions", {
+                id: link.id,
+              });
+            const versions = yield* artifacts.versions(link.id);
+            return { versions: versions.map(({ artifactId: _id, ...version }) => version) };
+          }),
         ),
       ),
       artifact_archive: McpToolAccess.writes(
@@ -274,7 +349,14 @@ const handlers = McpToolAccess.toLayer(
           result(
             Effect.gen(function* () {
               yield* writer();
-              const artifact = yield* artifacts.setArchived(reference(input.id).id, input.archived);
+              const link = reference(input.id);
+              const away = yield* elsewhere(link);
+              if (away)
+                return yield* remote.call(away.scope, away.environmentId, "artifact_archive", {
+                  id: link.id,
+                  archived: input.archived,
+                });
+              const artifact = yield* artifacts.setArchived(link.id, input.archived);
               return { ...saved(artifact), archived: artifact.archivedAt !== null };
             }),
           ),

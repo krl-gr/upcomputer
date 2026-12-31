@@ -26,7 +26,8 @@ const optional = <S extends Schema.Top>(schema: S, description: string) =>
   Schema.optional(Schema.NullOr(schema)).annotate({ description });
 
 const id = Schema.String.check(Schema.isMinLength(1)).annotate({
-  description: "The artifact's id, or its artifact:// link.",
+  description:
+    "The artifact's id, or its artifact:// link. For one on another computer, the whole link.",
 });
 const projectId = Schema.String.check(Schema.isMinLength(1));
 const assets = optional(
