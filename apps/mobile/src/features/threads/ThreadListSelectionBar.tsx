@@ -21,7 +21,6 @@ import {
 } from "@t3tools/client-runtime/state/thread-selection";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
-import { UPCOMPUTER_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
 import * as Haptics from "expo-haptics";
 import { part, plural, useGT, useMessages } from "gt-react-native";
 import { useEffect, useState, type ReactNode } from "react";
@@ -47,9 +46,6 @@ import {
   type HardwareKeyboardCommand,
 } from "../keyboard/hardwareKeyboardCommands";
 import { CustomSnoozeSheet } from "./CustomSnoozeSheet";
-
-/** Up.computer has no Settle, so a selection offers Archive instead. */
-const NO_SETTLEMENT: ReadonlySet<EnvironmentId> = new Set();
 
 export interface BulkThreadListHandlers {
   readonly settleThreads: (threads: ReadonlyArray<EnvironmentThreadShell>) => Promise<number>;
@@ -135,9 +131,7 @@ export function useThreadListSelection(input: {
   const plan = resolveBulkThreadActions({
     threads: selectedThreads,
     now: input.now,
-    settlementEnvironmentIds: UPCOMPUTER_PRODUCT_FLAGS.threadSettlement
-      ? input.listEnvironments.settlementEnvironmentIds
-      : NO_SETTLEMENT,
+    settlementEnvironmentIds: input.listEnvironments.settlementEnvironmentIds,
     snoozeEnvironmentIds: input.listEnvironments.snoozeEnvironmentIds,
     pinningEnvironmentIds: input.listEnvironments.pinningEnvironmentIds,
     titleRegenerationEnvironmentIds: input.listEnvironments.titleRegenerationEnvironmentIds,

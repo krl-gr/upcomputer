@@ -7,6 +7,7 @@ import type { MessageResolver } from "../../../i18n/messages";
 export interface SidebarThreadMenuInput {
   readonly branch: string | null;
   readonly pinned: boolean | null;
+  readonly settlement: "settle" | "unsettle" | null;
   /** The snooze presets to offer, or "wake" for a snoozed thread; null when it can't snooze. */
   readonly snooze: ReadonlyArray<MenuAction> | "wake" | null;
   readonly regenerateTitle: "available" | "running" | null;
@@ -62,7 +63,7 @@ function threadGroupActions(
 
 /**
  * A thread row's long-press menu: the desktop sidebar's thread menu (`threadActionMenu.logic.ts`)
- * in its order and words, minus Find in thread and Settle, which the phone doesn't have.
+ * in its order and words, except for Find in thread.
  */
 export function sidebarThreadMenuActions(
   input: SidebarThreadMenuInput,
@@ -84,6 +85,21 @@ export function sidebarThreadMenuActions(
           input.pinned
             ? { id: "unpin", title: resolve(msg("Unpin thread")), image: "pin.slash" }
             : { id: "pin", title: resolve(msg("Pin thread")), image: "pin" },
+        ]),
+    ...(input.settlement === null
+      ? []
+      : [
+          input.settlement === "settle"
+            ? {
+                id: "settle",
+                title: resolve(msg({ context: "verb, thread action" })`Settle`),
+                image: "checkmark",
+              }
+            : {
+                id: "unsettle",
+                title: resolve(msg({ context: "verb, thread action" })`Un-settle`),
+                image: "arrow.uturn.backward",
+              },
         ]),
     ...(input.snooze === "wake"
       ? [{ id: "unsnooze", title: resolve(msg("Wake thread")), image: "clock" }]

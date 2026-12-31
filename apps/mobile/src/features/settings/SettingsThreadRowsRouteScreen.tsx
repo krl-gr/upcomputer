@@ -27,7 +27,6 @@ import {
 } from "@t3tools/client-runtime/thread-row-preview-threads";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import { UPCOMPUTER_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useGT, useMessages } from "gt-react-native";
 import { useState, type ReactNode } from "react";
@@ -54,7 +53,6 @@ import {
 } from "../threads/thread-list-items";
 import { resolveThreadProviderInstance } from "../threads/thread-provider-instance";
 import { SidebarThreadRowPreview } from "../home/sidebar/SidebarThreadRowPreview";
-import { useUpstreamThreadRows } from "../home/sidebar/useUpstreamThreadRows";
 import { usePhoneRowLayoutEditor } from "../home/sidebar/usePhoneRowLayout";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { SettingsSection } from "./components/SettingsSection";
@@ -255,14 +253,10 @@ export function SettingsThreadRowsRouteScreen() {
     random: seed === null ? null : seededPreviewRandom(seed),
   });
 
-  // Up.computer: the Chats list's own rows always swipe to Archive and Delete.
-  const upstreamThreadRows = useUpstreamThreadRows();
   const swipes = (ready ? preferences.value.threadSwipes : undefined) ?? DEFAULT_THREAD_SWIPES;
   const swipeLabels = {
-    // Up.computer has no Settle: the row's first button archives.
-    settle: UPCOMPUTER_PRODUCT_FLAGS.threadSettlement
-      ? gt({ context: "verb, thread action" })`Settle`
-      : gt({ context: "verb, thread action" })`Archive`,
+    settle: gt({ context: "verb, thread action" })`Settle`,
+    archive: gt({ context: "verb, thread action" })`Archive`,
     pin: gt({ context: "verb, thread action" })`Pin`,
     "copy-thread": gt`Copy thread`,
     "mark-unread": gt`Mark unread`,
@@ -468,52 +462,50 @@ export function SettingsThreadRowsRouteScreen() {
             }}
           />
         </View>
-        {upstreamThreadRows ? (
-          <SettingsSection
-            title={gt`Swipe actions`}
-            footer={gt`A full swipe runs the first button. Snooze opens a time picker.`}
-          >
-            {swipeRows.map(({ slot, title, choices }) => (
-              <Menu
-                key={slot}
-                title={title}
-                actions={choices.map((id) => ({
-                  id,
-                  title: swipeLabels[id],
-                  state: id === swipes[slot] ? ("on" as const) : ("off" as const),
-                }))}
-                onPressAction={({ nativeEvent }) => {
-                  const id = nativeEvent.event;
-                  void save({
-                    transform: (current) => ({
-                      threadSwipes: changeThreadSwipe(
-                        current.threadSwipes ?? DEFAULT_THREAD_SWIPES,
-                        slot,
-                        id,
-                      ),
-                    }),
-                  });
-                }}
-              >
-                <SettingsRow
-                  disabled={!ready}
-                  icon={slot === "full" ? "arrow.left" : "ellipsis"}
-                  label={title}
-                  valuePosition="trailing"
-                  value={swipeLabels[swipes[slot]]}
-                />
-              </Menu>
-            ))}
-            {!hasDefaultThreadSwipes(swipes) ? (
-              <Button
-                label={gt`Reset swipe actions`}
-                tone="text"
-                fullWidth
-                onPress={() => void save({ threadSwipes: DEFAULT_THREAD_SWIPES })}
+        <SettingsSection
+          title={gt`Swipe actions`}
+          footer={gt`A full swipe runs the first button. Snooze opens a time picker.`}
+        >
+          {swipeRows.map(({ slot, title, choices }) => (
+            <Menu
+              key={slot}
+              title={title}
+              actions={choices.map((id) => ({
+                id,
+                title: swipeLabels[id],
+                state: id === swipes[slot] ? ("on" as const) : ("off" as const),
+              }))}
+              onPressAction={({ nativeEvent }) => {
+                const id = nativeEvent.event;
+                void save({
+                  transform: (current) => ({
+                    threadSwipes: changeThreadSwipe(
+                      current.threadSwipes ?? DEFAULT_THREAD_SWIPES,
+                      slot,
+                      id,
+                    ),
+                  }),
+                });
+              }}
+            >
+              <SettingsRow
+                disabled={!ready}
+                icon={slot === "full" ? "arrow.left" : "ellipsis"}
+                label={title}
+                valuePosition="trailing"
+                value={swipeLabels[swipes[slot]]}
               />
-            ) : null}
-          </SettingsSection>
-        ) : null}
+            </Menu>
+          ))}
+          {!hasDefaultThreadSwipes(swipes) ? (
+            <Button
+              label={gt`Reset swipe actions`}
+              tone="text"
+              fullWidth
+              onPress={() => void save({ threadSwipes: DEFAULT_THREAD_SWIPES })}
+            />
+          ) : null}
+        </SettingsSection>
       </ScreenScrollView>
       {formToken?.form ? (
         <ItemFormSheet
