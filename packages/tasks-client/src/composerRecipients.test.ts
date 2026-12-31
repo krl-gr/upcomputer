@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   clearComposerRecipientMentions,
+  clearComposerRecipientOfToken,
   composerRecipientMention,
   findComposerRecipient,
   collectComposerRecipientMentions,
@@ -190,6 +191,17 @@ describe("parseComposerRecipientMessage", () => {
     expect(parseComposerRecipientMessage("open @Nova.ts", [{ name: "Nova" }])).toBeNull();
     expect(parseComposerRecipientMessage("@Inbox manager hi", [])).toBeNull();
     expect(parseComposerRecipientMessage('@"Inbox" hi', [inbox])).toBeNull();
+  });
+});
+
+describe("clearComposerRecipientOfToken", () => {
+  it("names a recipient only when the token has no other text a chip would hide", () => {
+    const nova = { id: "feature:upcomputer.tasks.web:bot:nova", name: "Nova" };
+    const named = (value: string) => clearComposerRecipientOfToken(value, [nova, inbox]);
+    expect(["nova", nova.id, inbox.name].map(named)).toEqual([nova, nova, inbox]);
+    expect(
+      ["Nova's", "Nova…next", "nova+page.svelte", `${nova.id}'s`, "Inbox manager's"].map(named),
+    ).toEqual([null, null, null, null, null]);
   });
 });
 

@@ -1,7 +1,7 @@
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   clearComposerRecipientMentions,
-  composerRecipientMention,
+  clearComposerRecipientOfToken,
 } from "@t3tools/tasks-client/composerRecipients";
 import { useNavigate } from "@tanstack/react-router";
 import { NodeViewWrapper } from "@tiptap/react";
@@ -25,20 +25,18 @@ function RecipientChipContent({ recipient }: { readonly recipient: Recipient }) 
   );
 }
 
-/** The recipient a file-like `@` mention names; a file from the `@` menu is a link, not `@name`. */
-const useMentionedRecipient = (environmentId: EnvironmentId | null, path: string) =>
-  clearComposerRecipientMentions(
-    composerRecipientMention(path),
-    useProductComposerRecipients(environmentId, null),
-  )[0]?.recipient ?? null;
-
 /**
  * Reactive recipient chip node for the Tiptap mention view: subscribes to the environment's
  * recipients so restored drafts update once bots load.
  */
 export function useComposerRecipientChipNode(path: string, source: string, className: string) {
   const { environmentId } = use(ComposerContextActionsContext);
-  const recipient = useMentionedRecipient(source.startsWith("[") ? null : environmentId, path);
+  // A file from the `@` menu is a link, not `@name`.
+  const recipients = useProductComposerRecipients(
+    source.startsWith("[") ? null : environmentId,
+    null,
+  );
+  const recipient = clearComposerRecipientOfToken(path, recipients);
   if (recipient === null) return null;
   return (
     <NodeViewWrapper as="span" className={className}>

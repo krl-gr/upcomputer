@@ -176,6 +176,19 @@ export const clearComposerRecipientMentions = <R extends NamedRecipient>(
   );
 
 /**
+ * The recipient an editor's `@` token names with all of its text. The token shows as one chip,
+ * so with more in it, as in "@Nova's", a chip with only the name would hide the rest.
+ */
+export const clearComposerRecipientOfToken = <R extends NamedRecipient>(
+  value: string,
+  recipients: ReadonlyArray<R>,
+): R | null => {
+  const token = composerRecipientMention(value).trimEnd();
+  const mention = clearComposerRecipientMentions(token, recipients)[0];
+  return mention?.start === 0 && mention.end === token.length ? mention.recipient : null;
+};
+
+/**
  * The text as it is sent: a recipient picked from the `@` menu reads as its `@Name`, or as
  * `@` and `sentId` when another recipient shares the name, so whoever reads it can tell which.
  */
