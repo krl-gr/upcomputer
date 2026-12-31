@@ -7450,8 +7450,9 @@
   "b70691c3397cbb6f": ["Repozytorium ", ["repository"]],
   "cd186c9e57ca07aa": ["Model ", ["model"]],
   "0dbc4480080a386e": "Otwórz w aplikacji",
-  "60abb7032bfcfda5": "Otwórz w aplikacji komputerowej",
+  "483a0c115868ff4c": "Otwórz w Up.computer",
   "74da45ffb53c3ab1": "Ten prompt zawierał ukryte znaki, może być złośliwy",
+  "b281ec1ac1e03fbb": "Up.computer się nie otworzył",
   "2053d7c11214c657": "Kontynuuj tutaj",
   "d2e48075c05360e5": "Zapamiętaj mój wybór",
   "f3498c9e655a4498": ["Ten link prosi o ", ["provider"], ", który nie jest tutaj skonfigurowany, więc użyto Twojego domyślnego modelu."],
@@ -15167,6 +15168,8 @@
       }
     ]
   ],
+  "e0e40d12e880c828": "Być może nie jest zainstalowany na tym komputerze. Pobierz Up.computer lub kontynuuj tutaj.",
+  "61dc7c4307452c2a": "Być może nie jest zainstalowany na tym komputerze. Pobierz Up.computer i spróbuj ponownie.",
   "e95ad402a733305a": "Pobierz Up.computer",
   "fc6b5fde44b58dc5": "Ten komputer nie może klonować z linku. Zaktualizuj na nim Up.computer lub sklonuj repozytorium z palety poleceń.",
   "9862d0f2ad262d68": "Up.computer nie otwiera linków do pull requestów.",

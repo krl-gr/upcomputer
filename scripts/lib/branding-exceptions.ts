@@ -262,7 +262,7 @@ export const BRANDING_EXCEPTIONS: ReadonlyArray<BrandingException> = [
     path: "apps/web/public/.well-known/",
     line: /com\.t3tools\.t3code/,
     reason:
-      "Upstream's app association files; ours wait for confirmed bundle ids (docs/branding.md).",
+      "Upstream's app association files; our Vite plugin adds Up.computer's iOS app IDs from T3CODE_IOS_TEAM_ID, and Android assetlinks.json still waits (docs/branding.md).",
   },
   {
     path: "apps/web/public/manifest.webmanifest",

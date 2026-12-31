@@ -20,6 +20,7 @@ import { isHostedStaticApp } from "~/hostedPairing";
 import { useEnvironments } from "~/state/environments";
 
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
+import { watchAppHandoff } from "./appHandoff";
 import { useRawLocationHref } from "./useRawLocationSearch";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
@@ -28,6 +29,12 @@ import { StandalonePage, StandalonePageHeader } from "../ui/standalone-page";
 const OPENER_STORAGE_KEY = "t3code:prompt-link-opener";
 const Opener = Schema.NullOr(Schema.Literals(["app", "browser"]));
 type Opener = typeof Opener.Type;
+
+interface Handoff {
+  readonly status: "idle" | "waiting" | "not-opened";
+  /** Counts launches, so opening the app again restarts the wait. */
+  readonly attempt: number;
+}
 
 // A reload, a tab the browser discarded, and Back all return to the same history entry, while
 // following the link again creates a new one. Only the new visit should launch the app.
@@ -178,6 +185,22 @@ function HostedPromptLinkLanding({
   const deepLink = promptLinkDeepLink(appPath);
   const onPhone = /android|iphone|ipad/i.test(navigator.userAgent);
   const autoOpenedRef = useRef(false);
+  const [handoff, setHandoff] = useState<Handoff>(
+    openOnLoad ? { status: "waiting", attempt: 1 } : { status: "idle", attempt: 0 },
+  );
+  // Still watched after "not-opened", so an app that starts slowly takes the alert back.
+  const watching = handoff.status !== "idle" && summary.ok && !onPhone;
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- listens for the browser losing focus to the app, the only sign that the deep link opened
+  useEffect(() => {
+    if (!watching) return;
+    return watchAppHandoff((outcome) => {
+      setHandoff({
+        status: outcome === "left" ? "idle" : "not-opened",
+        attempt: handoff.attempt,
+      });
+    });
+  }, [handoff.attempt, watching]);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- redirects window.location to the app deep link once when the user chose to always open in the app
   useEffect(() => {
@@ -189,7 +212,10 @@ function HostedPromptLinkLanding({
 
   const choose = (choice: "app" | "browser") => {
     setLastChoice(choice);
-    if (choice === "app") markLaunched(historyEntryKey);
+    if (choice === "app") {
+      markLaunched(historyEntryKey);
+      setHandoff(({ attempt }) => ({ status: "waiting", attempt: attempt + 1 }));
+    }
     if (remember) onOpenerChange(choice);
   };
 
@@ -202,6 +228,7 @@ function HostedPromptLinkLanding({
   }
 
   const { title, description, prompt, details } = summary.value;
+  const notOpened = handoff.status === "not-opened";
   return (
     <StandalonePage>
       <StandalonePageHeader title={title} description={description} />
@@ -231,7 +258,7 @@ function HostedPromptLinkLanding({
       ) : null}
       <div className="mt-6 flex flex-wrap gap-2">
         <Button render={<a href={deepLink} />} onClick={() => choose("app")}>
-          {onPhone ? gt`Open in app` : gt`Open in desktop app`}
+          {onPhone ? gt`Open in app` : gt`Open in Up.computer`}
         </Button>
         {canContinue ? (
           <Button
@@ -244,7 +271,10 @@ function HostedPromptLinkLanding({
             <T>Continue here</T>
           </Button>
         ) : null}
-        <Button variant="ghost" render={<a href={DESKTOP_DOWNLOAD_URL} />}>
+        <Button
+          variant={notOpened ? "outline" : "ghost"}
+          render={<a href={DESKTOP_DOWNLOAD_URL} />}
+        >
           <T>Get Up.computer</T>
         </Button>
       </div>
@@ -258,6 +288,23 @@ function HostedPromptLinkLanding({
         />
         <T>Remember my choice</T>
       </label>
+      {notOpened ? (
+        // Hangs below the centered card: growing the card would move its buttons under the pointer.
+        <div className="absolute -inset-x-px top-full pt-3 pb-10">
+          <div className="rounded-xl bg-background">
+            <Alert>
+              <AlertTitle>
+                <T>Up.computer did not open</T>
+              </AlertTitle>
+              <AlertDescription>
+                {canContinue
+                  ? gt`It may not be installed on this computer. Get Up.computer, or continue here.`
+                  : gt`It may not be installed on this computer. Get Up.computer, then try again.`}
+              </AlertDescription>
+            </Alert>
+          </div>
+        </div>
+      ) : null}
     </StandalonePage>
   );
 }

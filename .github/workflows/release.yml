@@ -966,6 +966,7 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          T3CODE_IOS_TEAM_ID: ${{ vars.T3CODE_IOS_TEAM_ID || '8Q58W69QT4' }}
         run: |
           set -euo pipefail
 
@@ -1012,7 +1013,8 @@ jobs:
               --build-env "T3CODE_RELAY_CLIENT_OTLP_TRACES_DATASET=${T3CODE_RELAY_CLIENT_OTLP_TRACES_DATASET:-}" \
               --build-env "T3CODE_RELAY_CLIENT_OTLP_TRACES_TOKEN=${T3CODE_RELAY_CLIENT_OTLP_TRACES_TOKEN:-}" \
               --build-env "VITE_HOSTED_APP_URL=$router_url" \
-              --build-env "VITE_HOSTED_APP_CHANNEL=$channel_name"
+              --build-env "VITE_HOSTED_APP_CHANNEL=$channel_name" \
+              --build-env "T3CODE_IOS_TEAM_ID=${T3CODE_IOS_TEAM_ID:-}"
           )"
 
           # Vercel CLI 53 prints a JSON summary when stdout is not a terminal, and

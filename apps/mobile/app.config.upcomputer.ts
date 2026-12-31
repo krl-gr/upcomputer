@@ -1,5 +1,10 @@
 import type { ExpoConfig } from "expo/config";
 
+import {
+  UPCOMPUTER_HOSTED_APP_URL,
+  UPCOMPUTER_MOBILE_BUNDLE_IDENTIFIER,
+} from "@t3tools/shared/upcomputerIdentity";
+
 import { rebrandLine } from "../../scripts/lib/branding.ts";
 import {
   UPCOMPUTER_APP_SCHEMES,
@@ -14,10 +19,10 @@ import {
 type AppVariant = UpcomputerAppVariant;
 
 const UPSTREAM_BUNDLE_IDENTIFIER = "com.t3tools.t3code";
-// Proposed, not confirmed: an App Store or TestFlight record fixes it for good.
+const UPCOMPUTER_HOSTED_APP_HOST = new URL(UPCOMPUTER_HOSTED_APP_URL).host;
 // Kept apart from the desktop's computer.up.upcomputer so an iPhone app running
 // on a Mac never shares the desktop app's bundle id, keychain or URL scheme.
-export const UPCOMPUTER_MOBILE_BUNDLE_IDENTIFIER = "computer.up.upcomputer.mobile";
+export { UPCOMPUTER_MOBILE_BUNDLE_IDENTIFIER };
 
 // On Android the whole launcher icon is the send button: the background layer is the button's face,
 // full bleed, so the launcher's mask is the button, and the foreground is its arrow. Production is
@@ -182,7 +187,8 @@ export function applyUpcomputerAppConfig(
 ): ExpoConfig {
   const { owner: _owner, ...upstream } = config;
   const branded = rebrand(upstream) as Omit<ExpoConfig, "owner">;
-  // Universal links and passkeys need our domains' association files (later phase).
+  // Strip upstream's associated domains; universal links for app.up.computer are re-added below
+  // when T3CODE_IOS_TEAM_ID is set (passkeys still wait for a relying-party association file).
   // The upstream Icon Composer projects carry the T3 mark; the PNG icon applies.
   const {
     associatedDomains: _associatedDomains,
@@ -201,6 +207,7 @@ export function applyUpcomputerAppConfig(
   // The EAS project and its update channel belong to upstream.
   const { projectId: _projectId, ...eas } = (branded.extra?.eas ?? {}) as Record<string, unknown>;
   const appleTeamId = env.T3CODE_IOS_TEAM_ID?.trim();
+  const isIosPersonalTeamBuild = env.T3CODE_IOS_PERSONAL_TEAM === "1";
   // Release workflows pass one increasing number for both stores (.github/scripts/mobile-build-version.cjs).
   const buildNumber = env.T3CODE_MOBILE_BUILD_NUMBER?.trim();
   if (buildNumber && !/^[1-9][0-9]*$/.test(buildNumber)) {
@@ -214,7 +221,14 @@ export function applyUpcomputerAppConfig(
     updates: { enabled: false },
     ios: {
       ...ios,
-      ...(appleTeamId ? { appleTeamId } : {}),
+      ...(appleTeamId
+        ? {
+            appleTeamId,
+            ...(isIosPersonalTeamBuild
+              ? {}
+              : { associatedDomains: [`applinks:${UPCOMPUTER_HOSTED_APP_HOST}`] }),
+          }
+        : {}),
       ...(buildNumber ? { buildNumber } : {}),
     },
     android: {

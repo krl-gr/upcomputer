@@ -14,6 +14,9 @@ export const UPCOMPUTER_PRODUCT_NAME = "Up.computer";
 /** macOS bundle id, Windows AppUserModelID and electron-builder `appId`. */
 export const UPCOMPUTER_APP_ID = "computer.up.upcomputer";
 
+/** iOS bundle id and Android package name; kept apart from the desktop app's id. */
+export const UPCOMPUTER_MOBILE_BUNDLE_IDENTIFIER = "computer.up.upcomputer.mobile";
+
 /** Packaged stable product name; also the macOS keychain and app bundle name. */
 export const UPCOMPUTER_DESKTOP_PRODUCT_NAME = "Up.computer (Alpha)";
 export const UPCOMPUTER_NIGHTLY_DESKTOP_PRODUCT_NAME = "Up.computer (Nightly)";
