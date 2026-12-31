@@ -16,15 +16,10 @@ import {
   QuoteIcon,
   TerminalIcon,
 } from "lucide-react";
-import { type ReactElement, type ReactNode, use } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 import { splitPromptIntoComposerSegments } from "@t3tools/client-runtime/composer-editor/mentions";
 import { composerFileNeedsReattach } from "~/composerDraftStore";
-import {
-  RecipientChip,
-  useMentionedRecipient,
-} from "../../composerRecipients/ComposerRecipientChip";
-import { ComposerContextActionsContext } from "../composerContextActions";
 import type {
   ComposerDraftContextRecord,
   ComposerDraftContextRecords,
@@ -77,23 +72,6 @@ export function CollapsedComposerPromptPreview(props: {
   return renderSegments(props, useMessages());
 }
 
-function CollapsedMention(props: { path: string; source: string; theme: Theme }) {
-  const { environmentId } = use(ComposerContextActionsContext);
-  const recipient = useMentionedRecipient(
-    props.source.startsWith("[") ? null : environmentId,
-    props.path,
-  );
-  return recipient ? (
-    <RecipientChip recipient={recipient} />
-  ) : (
-    <ContextChipShell
-      kind="mention"
-      icon={<PierreEntryIcon pathValue={props.path} kind="file" theme={props.theme} />}
-      label={fileDisplayName(props.path)}
-    />
-  );
-}
-
 function renderSegments(
   props: Parameters<typeof CollapsedComposerPromptPreview>[0],
   m: ReturnType<typeof useMessages>,
@@ -123,11 +101,11 @@ function renderSegments(
         );
       case "mention":
         return (
-          <CollapsedMention
+          <ContextChipShell
             key={key}
-            path={segment.path}
-            source={segment.source}
-            theme={props.theme}
+            kind="mention"
+            icon={<PierreEntryIcon pathValue={segment.path} kind="file" theme={props.theme} />}
+            label={fileDisplayName(segment.path)}
           />
         );
       case "context-reference": {

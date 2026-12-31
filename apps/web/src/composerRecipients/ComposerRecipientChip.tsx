@@ -25,17 +25,8 @@ function RecipientChipContent({ recipient }: { readonly recipient: Recipient }) 
   );
 }
 
-/** A recipient named in a draft, drawn inert, as the collapsed composer shows it. */
-export function RecipientChip({ recipient }: { readonly recipient: Recipient }) {
-  return (
-    <ContextChip shape="mention" title={recipient.description}>
-      <RecipientChipContent recipient={recipient} />
-    </ContextChip>
-  );
-}
-
 /** The recipient a file-like `@` mention names; a file from the `@` menu is a link, not `@name`. */
-export const useMentionedRecipient = (environmentId: EnvironmentId | null, path: string) =>
+const useMentionedRecipient = (environmentId: EnvironmentId | null, path: string) =>
   clearComposerRecipientMentions(
     composerRecipientMention(path),
     useProductComposerRecipients(environmentId, null),
