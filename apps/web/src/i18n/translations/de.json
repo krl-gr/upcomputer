@@ -14157,8 +14157,6 @@
   "91f72ecf5954cd6b": ["Sende ", ["name"], " eine Nachricht, um zu beginnen."],
   "17e4475d5604fac5": "Vorherige Nachricht wird gesendet",
   "89df2482bcd5f66f": "Warte einen Moment, bis die frühere Erwähnung gesendet wurde.",
-  "7e2d6ea2c1af1e94": "Pro Nachricht nur einen Bot erwähnen",
-  "1e0cfb8c80d6e1ef": ["Diese Nachricht erwähnt ", ["names"], ". Sende jedem eine eigene Nachricht."],
   "ed17c94f721c1a29": ["Nachrichten an ", ["mention"], " akzeptieren nur Text"],
   "31c7aded14d44349": ["Schreibe eine Nachricht nach ", ["mention"]],
   "517d8f2cdf8c89b0": ["Konnte nicht an ", ["mention"], " gesendet werden"],

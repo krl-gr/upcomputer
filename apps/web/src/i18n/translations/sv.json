@@ -13600,8 +13600,6 @@
   "91f72ecf5954cd6b": ["Skicka ett meddelande till ", ["name"], " för att börja."],
   "17e4475d5604fac5": "Skickar föregående meddelande",
   "89df2482bcd5f66f": "Vänta ett ögonblick tills det tidigare omnämnandet har skickats klart.",
-  "7e2d6ea2c1af1e94": "Nämn en bot per meddelande",
-  "1e0cfb8c80d6e1ef": ["Det här meddelandet nämner ", ["names"], ". Skicka ett eget meddelande till var och en."],
   "ed17c94f721c1a29": ["Meddelanden till ", ["mention"], " tar bara emot text"],
   "31c7aded14d44349": ["Skriv ett meddelande efter ", ["mention"]],
   "517d8f2cdf8c89b0": ["Kunde inte skicka till ", ["mention"]],

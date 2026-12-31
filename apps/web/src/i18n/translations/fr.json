@@ -13925,8 +13925,6 @@
   "91f72ecf5954cd6b": ["Envoyez un message à ", ["name"], " pour commencer."],
   "17e4475d5604fac5": "Envoi du message précédent",
   "89df2482bcd5f66f": "Patientez un instant le temps que la mention précédente finisse d’être envoyée.",
-  "7e2d6ea2c1af1e94": "Mentionnez un seul bot par message",
-  "1e0cfb8c80d6e1ef": ["Ce message mentionne ", ["names"], ". Envoyez un message distinct à chacun."],
   "ed17c94f721c1a29": ["Les messages à ", ["mention"], " n’acceptent que du texte"],
   "31c7aded14d44349": ["Écrivez un message après ", ["mention"]],
   "517d8f2cdf8c89b0": ["Impossible d’envoyer à ", ["mention"]],

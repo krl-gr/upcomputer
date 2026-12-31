@@ -8495,8 +8495,6 @@
   "b6e782111676efaf": ["Ejecuciones: ", ["counts"]],
   "6bf0bbc8a84e4c80": "Abre el chat del bot",
   "e1655219e8e31652": "Preguntar a este bot aquí",
-  "7e2d6ea2c1af1e94": "Menciona un solo bot por mensaje",
-  "1e0cfb8c80d6e1ef": ["Este mensaje menciona a ", ["names"], ". Envía a cada uno su propio mensaje."],
   "dec648dad8c87079": ["Hay más de un bot llamado ", ["mention"]],
   "4f12fbbde498539d": "Elige el bot en el menú @ y vuelve a enviarlo.",
   "ed17c94f721c1a29": ["Los mensajes a ", ["mention"], " solo admiten texto"],

@@ -91,8 +91,8 @@ export interface ExperimentalWebComposerRecipient {
   /** Unique within the feature. */
   readonly id: string;
   /**
-   * A message goes to the recipient when it opens with `@` and this name, or holds the recipient
-   * picked from the `@` menu.
+   * A message goes to the recipient when it opens with `@` and this name, typed or picked from
+   * the `@` menu. Named later, the recipient is only what the message is about.
    */
   readonly name: string;
   /** English, from `msg()`; shown through `useMessages()`. */
