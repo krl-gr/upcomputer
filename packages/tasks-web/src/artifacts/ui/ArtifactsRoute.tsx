@@ -17,7 +17,7 @@ import { ArtifactAuthor } from "./ArtifactAuthor.tsx";
 import { ArtifactContextMenu } from "./ArtifactContextMenu.tsx";
 import { ArtifactListControls } from "./ArtifactFilterControls.tsx";
 import { ArtifactGallery } from "./ArtifactGallery.tsx";
-import { ArchivedMark, ArtifactRow, ArtifactVersionBadge } from "./ArtifactRow.tsx";
+import { ArchivedMark, ArtifactRow, ArtifactVersionBadge, GuestMark } from "./ArtifactRow.tsx";
 import { ArtifactListNote } from "./ArtifactsPanel.tsx";
 import { ArtifactViewer } from "./ArtifactViewer.tsx";
 
@@ -125,6 +125,7 @@ function ArtifactsTable(props: { readonly onOpen: (artifact: ScopedArtifact) => 
                 />
                 <span className="shrink-0">{formatRelativeTimeLabel(createdAt, m)}</span>
                 <ArchivedMark artifact={artifact} />
+                <GuestMark artifact={artifact} />
               </span>
             </td>
             <td className="py-3 pl-4 text-right">

@@ -10,7 +10,7 @@ import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time
 import { artifactStore, type ScopedArtifact, useArtifactPreviewSetup } from "../artifactData.ts";
 import { artifactKey } from "../artifactTabs.ts";
 import { ArtifactContextMenu } from "./ArtifactContextMenu.tsx";
-import { ArchivedMark } from "./ArtifactRow.tsx";
+import { ArchivedMark, GuestMark } from "./ArtifactRow.tsx";
 import { ArtifactThumbnail } from "./ArtifactThumbnail.tsx";
 
 /** A picture of the artifact, its title and its age. Everything else waits in the viewer's menu. */
@@ -45,9 +45,12 @@ function ArtifactTile(props: { readonly artifact: ScopedArtifact; readonly onOpe
               </button>
             )}
           </span>
-          <span className="flex gap-1.5 px-1 text-xs leading-4 text-muted-foreground">
-            <span>{formatCompactRelativeTime(artifact.lastChange.createdAt, m)}</span>
+          <span className="flex min-w-0 gap-1.5 px-1 text-xs leading-4 text-muted-foreground">
+            <span className="shrink-0">
+              {formatCompactRelativeTime(artifact.lastChange.createdAt, m)}
+            </span>
             <ArchivedMark artifact={artifact} />
+            <GuestMark artifact={artifact} />
           </span>
         </div>
       )}

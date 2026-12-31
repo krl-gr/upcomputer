@@ -13,6 +13,8 @@ const PILL = {
   flexDirection: "row",
   alignItems: "center",
   paddingHorizontal: 6,
+  // A guest's name may be long: it ends in dots, and the buttons after it stay on screen.
+  flexShrink: 1,
 } as const;
 
 /** The surface of a control over the page: solid, since glass takes on any page and hides its text. */
@@ -32,14 +34,16 @@ export function ArtifactPill(props: { readonly children: ReactNode }) {
 export function ArtifactPillText(props: {
   readonly children: ReactNode;
   readonly muted?: boolean;
+  readonly accessibilityLabel?: string;
 }) {
   return (
     <Text
       numberOfLines={1}
+      accessibilityLabel={props.accessibilityLabel}
       className={
         props.muted
           ? "px-2.5 text-[15px] text-foreground-muted"
-          : "px-2 text-[15px] tabular-nums text-foreground"
+          : "shrink px-2 text-[15px] tabular-nums text-foreground"
       }
     >
       {props.children}
@@ -52,12 +56,14 @@ export function ArtifactPillButton(props: {
   readonly accessibilityLabel?: string;
   /** Names the state as well: only the way out of it stands out. */
   readonly plain?: boolean;
+  readonly disabled?: boolean;
   readonly onPress: () => void;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={props.accessibilityLabel ?? props.label}
+      disabled={props.disabled}
       onPress={props.onPress}
       hitSlop={{ top: 4, bottom: 4 }}
       className="h-full justify-center px-2 active:opacity-60"

@@ -159,6 +159,7 @@ import {
   formatComposerDragItem,
   useComposerTaskDrop,
 } from "./composerTaskDrag";
+import { showLinkedArtifactNotice, showPastedArtifactNotice } from "./linkedArtifactNotice";
 import { serializeComposerImages } from "./composerImagePersistence";
 import {
   isInsideCollapsedComposerControls,
@@ -4560,6 +4561,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       event.preventDefault();
       return;
     }
+    void showPastedArtifactNotice(environmentId, event.clipboardData.getData("text/plain"));
     const bypassAutoAttachment = consumePasteAsTextShortcut(pasteAsTextShortcutUntilRef);
     const routed = routeComposerPaste(event.clipboardData, bypassAutoAttachment, readClipboard, {
       trusted: event.isTrusted,
@@ -4604,20 +4606,17 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   };
   const insertDraggedItemsAtEnd = (items: ReadonlyArray<ComposerDragItem>): boolean => {
     if (isLiteralPendingAnswer || items.length === 0) return false;
-    // An artifact's link names no computer, so an agent can only open one of its own.
-    if (items.some((item) => "artifactId" in item && item.environmentId !== environmentId)) {
-      toastManager.add({
-        type: "error",
-        title: gt`Unable to add to chat`,
-        description: gt`This artifact is on another computer, so this chat can't open it.`,
-      });
-      return true;
-    }
-    const sources = items.map(formatComposerDragItem);
+    const sources = items.map((item) => formatComposerDragItem(item, environmentId));
     if (sources.some((source) => source === null)) return false;
-    return insertComposerTextAtEndStable(sources.join(""), {
+    const inserted = insertComposerTextAtEndStable(sources.join(""), {
       ensureLeadingBoundary: true,
     });
+    if (inserted)
+      void showLinkedArtifactNotice(
+        environmentId,
+        items.map((item) => ("artifactId" in item ? item.environmentId : undefined)),
+      );
+    return inserted;
   };
   // Capture drops before the editor; mention handlers own native propagation and moves.
   const composerMentionDragHandlers = makeComposerMentionDragHandlers({

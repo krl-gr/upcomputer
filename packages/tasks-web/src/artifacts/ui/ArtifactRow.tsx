@@ -1,5 +1,6 @@
-import { FileTextIcon, ShapesIcon } from "lucide-react";
+import { FileTextIcon, ShapesIcon, UserIcon } from "lucide-react";
 import { useGT, useMessages } from "gt-react";
+import type { ArtifactGuestStatus } from "@t3tools/tasks-client/artifacts/guestLinks";
 import type { ArtifactKind } from "@t3tools/tasks-contracts/v1";
 
 import { composerArtifactDragProps } from "../../../../../apps/web/src/components/chat/composerTaskDrag.ts";
@@ -14,6 +15,7 @@ import { ROW_CLASS, ROW_HOVER_CLASS, ROW_TITLE_CLASS } from "../../planner/ui/ro
 import { ProjectTile } from "../../ui/AgentTaskCard.tsx";
 import type { TasksWebProject } from "../../ui/shared.ts";
 import type { ScopedArtifact } from "../artifactData.ts";
+import { useArtifactGuestStatus } from "../guest/guestShare.ts";
 import { ArtifactAuthor } from "./ArtifactAuthor.tsx";
 import { ArtifactContextMenu } from "./ArtifactContextMenu.tsx";
 
@@ -75,6 +77,28 @@ export function ArchivedMark(props: { readonly artifact: ScopedArtifact }) {
   );
 }
 
+export function useGuestLabel(status: ArtifactGuestStatus | null): string {
+  const gt = useGT();
+  const { kind, guestName = null } = status ?? {};
+  if (kind === "changed") return gt`${{ guestName: guestName ?? gt`Guest` }} changed this page`;
+  return guestName === null ? gt`Guest link active` : gt`Shared with ${{ guestName }}`;
+}
+
+/** Marks an artifact a guest can open, or one that waits for the owner's decision. */
+export function GuestMark(props: { readonly artifact: ScopedArtifact }) {
+  const status = useArtifactGuestStatus(props.artifact);
+  const label = useGuestLabel(status);
+  return status === null ? null : (
+    <span
+      className="flex min-w-0 items-center gap-1 text-foreground"
+      data-artifact-guest={status.kind}
+    >
+      <UserIcon aria-hidden className="size-3 shrink-0" />
+      <span className="truncate">{label}</span>
+    </span>
+  );
+}
+
 /** An artifact in the narrow list, on the task card's grid. */
 export function ArtifactRow(props: {
   readonly artifact: ScopedArtifact;
@@ -116,6 +140,7 @@ export function ArtifactRow(props: {
               <ArtifactAuthor author={author} environmentId={artifact.environmentId} />
               <span className="shrink-0">{formatRelativeTimeLabel(createdAt, m)}</span>
               <ArchivedMark artifact={artifact} />
+              <GuestMark artifact={artifact} />
             </div>
           </div>
           <span className="self-center">

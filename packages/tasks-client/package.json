@@ -91,6 +91,14 @@
       "types": "./src/artifacts/artifactStore.ts",
       "import": "./src/artifacts/artifactStore.ts"
     },
+    "./artifacts/guestLinks": {
+      "types": "./src/artifacts/guestLinks.ts",
+      "import": "./src/artifacts/guestLinks.ts"
+    },
+    "./artifacts/guestSaves": {
+      "types": "./src/artifacts/guestSaves.ts",
+      "import": "./src/artifacts/guestSaves.ts"
+    },
     "./artifacts/pageMessages": {
       "types": "./src/artifacts/pageMessages.ts",
       "import": "./src/artifacts/pageMessages.ts"

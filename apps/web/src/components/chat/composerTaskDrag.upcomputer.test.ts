@@ -231,7 +231,13 @@ describe("composer mention drag handlers for tasks", () => {
 
     makeComposerMentionDragHandlers(host).onDrop(event);
     expect(log).toEqual(["active:false", "artifact:a1"]);
-    expect(insertedItems.map(formatComposerDragItem)).toEqual(["[\\[Draft\\] Q4](artifact://a1) "]);
+    expect(insertedItems.map((item) => formatComposerDragItem(item, ENV_ID))).toEqual([
+      "[\\[Draft\\] Q4](artifact://a1) ",
+    ]);
+    const elsewhere = EnvironmentId.make("another-computer");
+    expect(insertedItems.map((item) => formatComposerDragItem(item, elsewhere))).toEqual([
+      `[\\[Draft\\] Q4](artifact://${ENV_ID}/a1) `,
+    ]);
   });
 
   it("notifies host when task insertion is rejected", () => {

@@ -18,3 +18,15 @@ Choose **Stop sharing** anytime to revoke immediately. Archiving the thread, gen
 - **Visible**: Thread messages, files, agent replies, images, reasoning, plans, questions, and command output. Anything the agent printed is visible—only share threads you're comfortable exposing.
 - **Restricted**: No diffs, file browser, model switching, forking, reverting, or answering approvals/questions.
 - **Attachments**: Up to 4 files (10 MB total) per message (PNG, JPEG, GIF, WebP images + other files), up to 20 MB total across pending unapproved messages. Dismissing or ending the link deletes pending files.
+
+## Share an artifact
+
+A guest link can also open one [artifact](./artifacts.md) instead of a thread. The guest uses it in their browser: they tick, choose and type, starting from what the page holds now. It has its own switch, **Settings → Labs → Guest links for artifacts**, and needs UpComputer Connect too.
+
+1. Open the artifact's `•••` menu and choose **Share with guest**, then send the link to one person. As for a thread, it works in one browser for 24 hours.
+2. What the guest does is kept apart from your page. When there is something to see, the artifact says so: choose **View** to look at the page as the guest has it.
+3. Choose **Keep** to take it over. It becomes a new version, and the version before it still has your own page. Choose **Discard** to drop it.
+
+The guest sees the latest version of that artifact and nothing else: no older versions, no chat, no other artifacts. They cannot start an agent, send a message or change a task. When a bot reads the artifact, it gets what the guest did separately, marked as written by an outside guest.
+
+**Stop sharing** ends the link at once. So do archiving the artifact, a new link, turning the switch off, and unlinking UpComputer Connect. What the guest did stays until you keep or discard it.

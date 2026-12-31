@@ -19,7 +19,7 @@ const MISSING: FoundArtifact = { ...LOOKING, missing: true };
 const FAILED: FoundArtifact = { ...LOOKING, failed: true };
 
 /**
- * One artifact as a store, live while something listens. A link names no computer, so an
+ * One artifact as a store, live while something listens. A link may name no computer, so an
  * environment that answers that it has no such artifact is not the end: the other connected ones
  * are asked then, and only then.
  */

@@ -20,6 +20,9 @@ list. In chats, tasks and messages, an artifact appears as a link with its title
 Ticks, choices and text you enter in an interactive page are saved, and they stay when the bot
 updates the page. The bot can read them too, so you can tick items and then ask what is left.
 
+To let someone without an account use the page in their browser, send them a
+[guest link](./guest-links.md#share-an-artifact).
+
 ## Versions
 
 Every update is a new version. Open the `•••` menu and choose **Versions** to see who changed what,
@@ -30,6 +33,16 @@ A copied link opens the latest version. To point at one version, open it first, 
 
 A link also opens an artifact that is stored on another of your computers, as long as that computer
 is connected.
+
+### Artifacts on another computer
+
+Drag an artifact from any of your computers into a chat, or paste its link, and ask for what you
+need. The bot reads it, and saves changes, on the computer that holds it. Nothing is copied.
+
+- The chat's computer must be [linked](./remote-access.md#link-another-environment) to the one that
+  holds the artifact. To let the bot change it, give the link **Full access**.
+- Both computers need a version of Up.computer that supports this, and the other one has to be on.
+  If something is missing, the app tells you when you add the artifact.
 
 ## Things to know
 

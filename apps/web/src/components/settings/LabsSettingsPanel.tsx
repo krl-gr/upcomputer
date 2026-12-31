@@ -11,6 +11,7 @@ import {
 } from "@t3tools/contracts/settings";
 import { T, useGT, useMessages } from "gt-react";
 
+import { ArtifactGuestLinksRow } from "~/artifactGuestLinks/ArtifactGuestLinksRow";
 import { hasCloudPublicConfig } from "~/cloud/publicConfig";
 import {
   updateClientSettings,
@@ -52,6 +53,7 @@ export function LabsSettingsPanel() {
         {threadPopoutsSupported ? <ThreadPopoutWindowsRow /> : null}
         {/* Clerk is only mounted when this build has UpComputer Connect. */}
         {hasCloudPublicConfig() ? <GuestLinksRowWithSignIn /> : <GuestLinksRow />}
+        <ArtifactGuestLinksRow />
         <WorkflowsRow />
         <WorkflowSkippedRunsRow />
         <BackgroundCompactionRow />

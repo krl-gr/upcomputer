@@ -1,10 +1,12 @@
 import { StackActions, useNavigation } from "@react-navigation/native";
+import { parseScopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { ScopedArtifact } from "@t3tools/tasks-client/artifacts/artifactLists";
 import {
   artifactDataMarkdown,
   type ArtifactPageMessage,
   type ArtifactPick,
 } from "@t3tools/tasks-client/artifacts/pageMessages";
+import { withGuestInput } from "@t3tools/tasks-client/artifacts/guestLinks";
 import { artifactMarkdownLink } from "@t3tools/tasks-contracts/v1";
 import { useGT } from "gt-react-native";
 import { use, useState } from "react";
@@ -19,8 +21,11 @@ import { UpIcon } from "../../components/up-icons/UpIcon";
 import { useHardwareBack } from "../../lib/backHandler";
 import { copyTextWithHaptic } from "../../lib/copyTextWithHaptic";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
+import { useEnvironmentServerConfig } from "../../state/entities";
 import { insertComposerDraftContext } from "../../state/use-composer-drafts";
 import { BotChatPanelContext } from "../bots/chat/botChatPanelContext";
+import { useTasksAccess } from "../tasks/tasksRpc";
+import { showLinkedArtifactNotice } from "../threads/linkedArtifactNotice";
 import { useArtifactActions } from "./artifactActions";
 import {
   artifactStore,
@@ -30,6 +35,13 @@ import {
   useShownVersion,
 } from "./artifactData";
 import { ArtifactDocument } from "./ArtifactDocument";
+import {
+  useArtifactGuestStatus,
+  useCanShareArtifacts,
+  useGuestLabel,
+  useGuestReview,
+  useStopSharing,
+} from "./artifactGuest";
 import { artifactMarkdown } from "./ArtifactMarkdown";
 import { ArtifactMenu, type ArtifactViewMode } from "./ArtifactMenu";
 import { artifactNote } from "./artifactNote";
@@ -83,8 +95,19 @@ export function ArtifactViewer(props: {
   const loaded = useArtifactPage(key);
   const page = useLastValue(loaded?.value);
   const actions = useArtifactActions(artifact);
+  const canEdit = useTasksAccess(environmentId)?.canMutateTasks === true;
+  const canShare = useCanShareArtifacts(environmentId);
+  const guest = useArtifactGuestStatus(artifact);
+  const guestLabel = useGuestLabel(guest);
+  const review = useGuestReview(artifact);
+  const stopSharing = useStopSharing(artifact);
+  // The guest's input goes with the latest version alone.
+  const guestInput = old || page?.version.version !== shown ? null : review.input;
   const openArtifactLink = useOpenArtifactLink(environmentId, chatKey);
   const returnToComposer = useReturnToComposer();
+  // An older server reads only plain links.
+  const linksNameComputers =
+    useEnvironmentServerConfig(environmentId)?.environment.capabilities.linkedArtifacts === true;
   const [menuOpen, setMenuOpen] = useState(false);
   const [view, setView] = useState<ArtifactViewMode>("preview");
   const [annotating, setAnnotating] = useState(false);
@@ -117,14 +140,16 @@ export function ArtifactViewer(props: {
   const reset = () => {
     stopAnnotating();
     setView("preview");
+    review.close();
   };
   // Another version was asked for, here or by a link in the chat. An update alone keeps the note.
   const [lastAsked, setLastAsked] = useState(asked);
   if (asked !== lastAsked) {
     setLastAsked(asked);
     stopAnnotating();
+    review.close();
   }
-  const modal = menuOpen || annotating || showsData;
+  const modal = menuOpen || annotating || showsData || guestInput !== null;
   // Back first leaves what is open over the page; a panel's hidden tab has no say.
   useHardwareBack(modal && (panel?.shown ?? true), () => {
     if (menuOpen) setMenuOpen(false);
@@ -145,7 +170,8 @@ export function ArtifactViewer(props: {
   const onMessage = (message: Exclude<ArtifactPageMessage, { type: "ready" }>) => {
     switch (message.type) {
       case "state":
-        if (page)
+        // What a guest did is only looked at: the page that runs then is not the owner's.
+        if (page && !guestInput)
           artifactStore.saveState(
             { environmentId, id, version: page.version.version },
             message.patch,
@@ -165,8 +191,10 @@ export function ArtifactViewer(props: {
   };
   const attach = (comment: string) => {
     if (!picked || chatKey === null) return;
+    const chatEnvironmentId = parseScopedThreadKey(chatKey)?.environmentId ?? environmentId;
     const note = artifactNote({
       artifact,
+      chatEnvironmentId,
       version: picked.version,
       pick: picked.pick,
       comment,
@@ -179,6 +207,7 @@ export function ArtifactViewer(props: {
       );
       return;
     }
+    void showLinkedArtifactNotice(chatEnvironmentId, environmentId);
     reset();
     // A panel has the chat's composer under it; a page of its own gives way to the chat.
     if (panel === null) returnToComposer(chatKey);
@@ -202,7 +231,10 @@ export function ArtifactViewer(props: {
     current: currentVersion,
     onScreen: page?.version.version,
     failed: loaded?.failed === true,
+    reviewing: guestInput !== null,
+    guest: guest?.kind,
   });
+  const guestName = guest?.guestName ?? gt`Guest`;
   const pill =
     state === "annotating" ? (
       <ArtifactPill>
@@ -237,6 +269,66 @@ export function ArtifactViewer(props: {
       <ArtifactPill>
         <ArtifactPillText muted>{gt`Updating…`}</ArtifactPillText>
       </ArtifactPill>
+    ) : state === "guest-review" ? (
+      <ArtifactPill>
+        <ArtifactPillText accessibilityLabel={gt`What ${{ guestName }} did`}>
+          {guestName}
+        </ArtifactPillText>
+        <ArtifactPillDot />
+        {canEdit ? (
+          <>
+            <ArtifactPillButton
+              label={gt({ context: "button that keeps what a guest changed" })`Keep`}
+              disabled={review.busy}
+              onPress={() => review.decide("keep")}
+            />
+            <ArtifactPillDot />
+            <ArtifactPillButton
+              plain
+              label={gt`Discard`}
+              disabled={review.busy}
+              onPress={() => review.decide("discard")}
+            />
+            <ArtifactPillDot />
+          </>
+        ) : null}
+        {/* Last, where View was: a second tap there must decide nothing. */}
+        <ArtifactPillButton
+          plain
+          label={gt({ context: "button that goes back to the owner's own page" })`Back`}
+          onPress={reset}
+        />
+      </ArtifactPill>
+    ) : state === "guest-changed" ? (
+      <ArtifactPill>
+        <ArtifactPillText>{guestLabel}</ArtifactPillText>
+        <ArtifactPillDot />
+        <ArtifactPillButton
+          label={gt({ context: "button that shows what a guest changed" })`View`}
+          disabled={review.busy}
+          onPress={() => {
+            setMenuOpen(false);
+            reset();
+            review.open();
+          }}
+        />
+      </ArtifactPill>
+    ) : state === "guest-open" ? (
+      <ArtifactPill>
+        <ArtifactPillText>{guestLabel}</ArtifactPillText>
+        {canEdit ? (
+          <>
+            <ArtifactPillDot />
+            <ArtifactPillButton
+              label={gt`Stop sharing`}
+              onPress={() => {
+                setMenuOpen(false);
+                stopSharing();
+              }}
+            />
+          </>
+        ) : null}
+      </ArtifactPill>
     ) : null;
 
   const controls = (
@@ -245,7 +337,11 @@ export function ArtifactViewer(props: {
       className="absolute items-end"
       style={{ left: edge, right: edge, bottom: bottom + lift, gap: GAP }}
     >
-      <View pointerEvents="box-none" className="flex-row items-center" style={{ gap: GAP }}>
+      <View
+        pointerEvents="box-none"
+        className="max-w-full flex-row items-center"
+        style={{ gap: GAP }}
+      >
         {pill}
         <Pressable
           accessibilityRole="button"
@@ -318,9 +414,14 @@ export function ArtifactViewer(props: {
         <ArtifactPageView
           // A running page keeps its own state, so only another version makes another page.
           // One whose state turned out old starts again too.
-          key={`${page.version.version}:${page.rebuild ?? 0}`}
+          // The guest's page is another one: it starts from what they did.
+          key={
+            guestInput
+              ? `guest:${guestInput.linkId}:${guestInput.revision}`
+              : `${page.version.version}:${page.rebuild ?? 0}`
+          }
           title={`${artifact.title} v${page.version.version}`}
-          page={page}
+          page={guestInput ? withGuestInput(page, guestInput) : page}
           insets={insets}
           annotating={annotating}
           onMessage={onMessage}
@@ -353,9 +454,29 @@ export function ArtifactViewer(props: {
           }
           onCopyLink={() =>
             copyTextWithHaptic(
-              artifactMarkdownLink({ id, version: old ? shown : null }, artifact.title),
+              artifactMarkdownLink(
+                {
+                  id,
+                  version: old ? shown : null,
+                  ...(linksNameComputers ? { environmentId } : {}),
+                },
+                artifact.title,
+              ),
             )
           }
+          guest={guest}
+          onShare={
+            canShare && artifact.archivedAt === null
+              ? () =>
+                  navigation.dispatch(
+                    StackActions.push("ArtifactShare", {
+                      environmentId: String(environmentId),
+                      artifactId: String(id),
+                    }),
+                  )
+              : null
+          }
+          onStopSharing={canEdit && guest?.open ? stopSharing : null}
           onOpenChat={
             sourceThreadId === null || chatKey === `${environmentId}:${sourceThreadId}`
               ? null

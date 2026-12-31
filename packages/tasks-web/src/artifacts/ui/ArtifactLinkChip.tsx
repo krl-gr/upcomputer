@@ -32,9 +32,12 @@ export function ArtifactMarkdownLink(props: {
   const gt = useGT();
   const { linkProps } = useOpenArtifact();
   const { environmentId, link } = props;
-  const { artifact, missing } = useArtifact({ environmentId, id: link.id });
+  const { artifact, missing } = useArtifact({ environmentId, ...link });
   const title = artifact?.title ?? props.label;
-  const target = { environmentId: artifact?.environmentId ?? environmentId, ...link };
+  const holder = artifact?.environmentId ?? link.environmentId ?? environmentId;
+  const target = { ...link, environmentId: holder };
+  // A copy may be pasted into a chat on any computer; the link as written, or one found elsewhere, says where.
+  const copied = link.environmentId === undefined && holder === environmentId ? link : target;
   const chip = (
     <ContextChip
       kind="thread"
@@ -43,7 +46,7 @@ export function ArtifactMarkdownLink(props: {
       aria-label={gt`Artifact, ${{ title }}`}
       className="no-underline"
       data-artifact-chip={link.id}
-      data-markdown-copy={artifactMarkdownLink(link, title)}
+      data-markdown-copy={artifactMarkdownLink(copied, title)}
     >
       <ArtifactKindIcon kind={artifact?.kind} />
       <ContextChipLabel>{title}</ContextChipLabel>
