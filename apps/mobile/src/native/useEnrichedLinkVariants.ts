@@ -6,6 +6,7 @@ import { Image } from "react-native";
 import type { LinkPillContent, MarkdownStyle } from "react-native-enriched-markdown";
 import type { ComposerContextRecord } from "@t3tools/contracts/composerContext";
 import type { MessageResolver } from "../i18n/messages";
+import { botChipFill } from "../features/bots/botChips";
 import { contextChipAccent, contextChipPresentation } from "../lib/composerChipPresentation";
 import { CONTEXT_CHIP_ICON_SOURCES } from "../lib/contextChipIcons.generated";
 import { useAppearancePreferences } from "../features/settings/appearance/AppearancePreferencesProvider";
@@ -69,9 +70,16 @@ function presentation(
   url: string,
   props: Pick<
     SelectableMarkdownTextProps,
-    "linkCustomization" | "skills" | "models" | "textStyle" | "localFileLinks"
+    "linkCustomization" | "skills" | "models" | "bots" | "textStyle" | "localFileLinks"
   >,
 ): MarkdownLinkCustomization | undefined {
+  const bot = props.bots?.find((candidate) => candidate.source === url);
+  if (bot)
+    return {
+      label: bot.label,
+      icon: { uri: bot.iconUri },
+      chip: { tintsIcon: false, capsule: true },
+    };
   const custom = props.linkCustomization?.(url);
   if (custom) return custom;
   const citation = parseAssistantCitationHref(url);
@@ -130,6 +138,7 @@ export function useEnrichedLinkVariants(
     linkCustomization,
     skills,
     models,
+    bots,
     textStyle,
     fileEmbedLabel,
     localFileLinks = true,
@@ -150,7 +159,14 @@ export function useEnrichedLinkVariants(
               link?.kind === "file" ? link.icon : resolveMarkdownFileIcon(label),
             ),
           }
-        : presentation(url, { linkCustomization, skills, models, textStyle, localFileLinks });
+        : presentation(url, {
+            linkCustomization,
+            skills,
+            models,
+            bots,
+            textStyle,
+            localFileLinks,
+          });
       if (value) byUrl.set(url, value);
     }
     return byUrl;
@@ -159,6 +175,7 @@ export function useEnrichedLinkVariants(
     linkCustomization,
     skills,
     models,
+    bots,
     textStyle,
     fileHrefs,
     fileEmbedLabel,
@@ -207,15 +224,15 @@ export function useEnrichedLinkVariants(
                     pill: {
                       borderColor: "transparent",
                       borderWidth: 0,
-                      borderRadius: 6,
-                      paddingHorizontal: 5,
-                      paddingVertical: 2,
+                      borderRadius: link.chip?.capsule ? 999 : 6,
+                      paddingHorizontal: link.chip?.capsule ? 6 : 5,
+                      paddingVertical: link.chip?.capsule ? 0 : 2,
                     },
                   }),
               fontFamily: chipForeground ? fontFamilies.medium : textStyle.fontFamily,
               color: chipForeground ?? link.color ?? textStyle.fileTextColor,
               underline: false,
-              backgroundColor: "transparent",
+              backgroundColor: link.chip?.capsule ? botChipFill(textStyle.color) : "transparent",
             },
           ];
         }),

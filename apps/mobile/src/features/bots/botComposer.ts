@@ -1,7 +1,7 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { withoutComposerRecipientChats } from "@t3tools/tasks-client/composerRecipients";
-import { msg, useMessages } from "gt-react-native";
+import type { Bot } from "@t3tools/tasks-contracts/v1";
 import { useMemo } from "react";
 
 import { useProjects } from "../../state/entities";
@@ -12,8 +12,10 @@ import { botMentionText, botsSharingName, matchMentionBots } from "./botState";
 export interface BotComposerItem {
   readonly id: string;
   readonly type: "bot";
+  readonly bot: Bot;
   readonly mention: string;
   readonly label: string;
+  /** The bot's project, only when another bot here has the same name. */
   readonly description: string;
 }
 
@@ -30,7 +32,6 @@ export function useBotComposerItems(
   readonly items: (query: string) => ReadonlyArray<BotComposerItem>;
   readonly threadShells: ReadonlyArray<EnvironmentThreadShell>;
 } {
-  const messages = useMessages();
   const projects = useProjects();
   const bots = useComposerBots(environmentId);
   const shells = useMemo(
@@ -52,12 +53,11 @@ export function useBotComposerItems(
       : matchMentionBots(bots, threadId, query).map((bot) => ({
           id: `bot:${bot.agent.id}`,
           type: "bot" as const,
+          bot,
           mention: botMentionText(bot, bots, threadId),
           label: bot.agent.name,
           description:
-            (botsSharingName(bot, bots, threadId).length > 0
-              ? projectTitle(bot.projectId)
-              : undefined) ?? messages(msg("Ask this bot here")),
+            (botsSharingName(bot, bots, threadId).length > 0 && projectTitle(bot.projectId)) || "",
         }));
   return { items, threadShells: shells };
 }

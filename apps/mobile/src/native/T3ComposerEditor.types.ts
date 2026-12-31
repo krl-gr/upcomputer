@@ -1,4 +1,7 @@
-import type { SelectableMarkdownModel } from "./SelectableMarkdownText.types";
+import type {
+  SelectableMarkdownBot,
+  SelectableMarkdownModel,
+} from "./SelectableMarkdownText.types";
 import type { OrchestrationMessageContext } from "@t3tools/contracts/composerContext";
 import type { ServerProviderSkill } from "@t3tools/contracts/server";
 import type { Ref } from "react";
@@ -47,6 +50,7 @@ export interface ComposerEditorProps {
       Partial<Pick<ServerProviderSkill, "path">>
   >;
   readonly models?: ReadonlyArray<SelectableMarkdownModel>;
+  readonly bots?: ReadonlyArray<SelectableMarkdownBot>;
   readonly selection?: ComposerEditorSelection;
   readonly placeholder?: string;
   /** Follows the placeholder, dimmed; the placeholder then wraps to show whole. */

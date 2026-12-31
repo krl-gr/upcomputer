@@ -38,6 +38,7 @@ const novaBot = {
 };
 
 vi.mock("./botData.tsx", () => ({
+  BotAvatar: () => null,
   readShownBots: () => [novaBot],
   subscribeBots: () => () => undefined,
 }));
@@ -79,7 +80,7 @@ describe("bots a chat can address with @", () => {
     expect(onChange).toHaveBeenCalledTimes(1);
     const recipients = botComposerRecipients({ environmentId: env, threadId: chatThread });
     expect(recipients.map((r) => r.id)).toEqual([novaBot.agent.id]);
-    expect(recipients[0]?.description).toBe("Ask this bot here");
+    expect(recipients[0]?.description).toBeUndefined();
 
     stop();
     expect(permissionState.listeners.size).toBe(0);

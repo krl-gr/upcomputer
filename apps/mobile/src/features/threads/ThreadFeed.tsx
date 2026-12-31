@@ -399,6 +399,8 @@ import { useEnvironmentQuery } from "../../state/query";
 import { useLinkedEnvironments } from "../../state/peerLinks";
 import { serverEnvironment } from "../../state/server";
 import { useModelMentions } from "../../state/model-mentions";
+import { useBotChips } from "../bots/botChips";
+import type { SelectableMarkdownBot } from "../../native/SelectableMarkdownText.types";
 import { voiceMessageDuration } from "@t3tools/shared/speech";
 import { composerDocumentAttachmentRecord } from "../../lib/composerContext";
 import * as Option from "effect/Option";
@@ -3441,6 +3443,10 @@ function UserMessageContent(props: UserMessageContentProps) {
 function UserMessageMarkdownContent(props: UserMessageContentProps) {
   const text = props.text;
   const models = useModelMentions(props.environmentId, text);
+  const bots = useBotChips(props.environmentId, text);
+  const openThread = useOpenThreadLink(props.environmentId);
+  const openBotChat = (bot: SelectableMarkdownBot) =>
+    openThread({ environmentId: props.environmentId, threadId: bot.threadId });
   const messages = useMessages();
   const segments = parseReviewCommentMessageSegments(text, messages);
   const hasReviewComment = segments.some((segment) => segment.kind === "review-comment");
@@ -3460,6 +3466,8 @@ function UserMessageMarkdownContent(props: UserMessageContentProps) {
         contextClipboardFragment={contextClipboardFragment}
         skills={props.skills}
         models={models}
+        bots={bots}
+        onBotPress={openBotChat}
         textStyle={props.markdownStyles.nativeTextStyle}
         preserveSoftBreaks
         {...props.linkHandlers}
@@ -3494,6 +3502,8 @@ function UserMessageMarkdownContent(props: UserMessageContentProps) {
             contextClipboardFragment={contextClipboardFragment}
             skills={props.skills}
             models={models}
+            bots={bots}
+            onBotPress={openBotChat}
             textStyle={props.markdownStyles.nativeTextStyle}
             preserveSoftBreaks
             {...props.linkHandlers}

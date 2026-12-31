@@ -1,9 +1,10 @@
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { BOTS_RPC_METHODS } from "@t3tools/tasks-contracts/v1";
+import { type Bot, BOTS_RPC_METHODS } from "@t3tools/tasks-contracts/v1";
 import { addressableBots } from "@t3tools/tasks-client/bots/bots";
-import { msg } from "gt-react";
-import { BotIcon } from "lucide-react";
-import { newMessageId } from "../../../../apps/web/src/lib/utils.ts";
+import { sameComposerRecipientName } from "@t3tools/tasks-client/composerRecipients";
+import { type ComponentType, createElement } from "react";
+import { cn, newMessageId } from "../../../../apps/web/src/lib/utils.ts";
+import { readProject } from "../../../../apps/web/src/state/entities.ts";
 import {
   readExperimentalFeatureRpcPermission,
   subscribeExperimentalFeatureRpcPermission,
@@ -18,7 +19,7 @@ import {
   readTasksWebClient,
   subscribeTasksWebAccess,
 } from "../environmentApi.ts";
-import { readShownBots, subscribeBots } from "./botData.tsx";
+import { BotAvatar, readShownBots, subscribeBots } from "./botData.tsx";
 
 export { addressableBots };
 
@@ -57,6 +58,24 @@ export function readBotChatName({ environmentId, threadId }: ExperimentalWebThre
   return readShownBots(environmentId)?.find((bot) => bot.threadId === threadId)?.agent.name ?? null;
 }
 
+const faces = new Map<string, ComponentType<{ readonly className?: string }>>();
+
+/** The bot's avatar as an icon: one component per look, so a new list does not remount it. */
+function botFace({ agent, appearance }: Bot) {
+  const key = JSON.stringify([agent.id, appearance]);
+  let face = faces.get(key);
+  if (face === undefined) {
+    face = ({ className }) =>
+      createElement(
+        "span",
+        { className: cn("inline-flex shrink-0 items-center justify-center", className) },
+        createElement(BotAvatar, { id: agent.id, appearance, state: "idle", size: 20 }),
+      );
+    faces.set(key, face);
+  }
+  return face;
+}
+
 /**
  * Reads the shared bot list, so typing `@` needs no request. The message
  * goes to the bot's chat, queued behind a busy turn, and the server posts the bot's reply back
@@ -72,11 +91,20 @@ export function botComposerRecipients({
   ) {
     return [];
   }
-  return addressableBots(readShownBots(environmentId) ?? [], threadId).map((bot) => ({
+  const bots = addressableBots(readShownBots(environmentId) ?? [], threadId);
+  const sharesName = (bot: Bot) =>
+    bots.some(
+      (other) =>
+        other.agent.id !== bot.agent.id &&
+        sameComposerRecipientName(other.agent.name, bot.agent.name),
+    );
+  return bots.map((bot) => ({
     id: bot.agent.id,
     name: bot.agent.name,
-    description: msg("Ask this bot here"),
-    icon: BotIcon,
+    description: sharesName(bot)
+      ? readProject({ environmentId, projectId: bot.projectId })?.title
+      : undefined,
+    icon: botFace(bot),
     chatThreadId: bot.threadId,
     send: (text) =>
       readTasksWebClient(environmentId).bots.mention({

@@ -11,6 +11,7 @@ import {
 import type { MessageResolver } from "../i18n/messages";
 import { formatComposerModelMention } from "@t3tools/client-runtime/composer-model-mentions";
 import type {
+  SelectableMarkdownBot,
   SelectableMarkdownModel,
   SelectableMarkdownSkill,
 } from "../native/SelectableMarkdownText.types";
@@ -198,6 +199,20 @@ export function enrichedModelReference(
   return models?.find((model) => model.source === source);
 }
 
+/** The text that names each bot, except inside a longer word. */
+export function enrichedBotLinkRegex(bots?: ReadonlyArray<SelectableMarkdownBot>) {
+  if (!bots?.length) return null;
+  const alternatives = bots
+    .map((bot) => bot.source)
+    .sort((a, b) => b.length - a.length)
+    .map((source) => source.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  // The renderer turns off a pattern with `{` in its lookbehind, so letters are ranges there.
+  return new RegExp(
+    `(?<![\\w\\u00C0-\\u1FFF\\u3040-\\uD7FF])(?:${alternatives.join("|")})(?![\\p{L}\\p{N}_-])`,
+    "u",
+  );
+}
+
 export function enrichedModelDetails(model: SelectableMarkdownModel) {
   return `${model.providerLabel}\n${model.source}`;
 }
@@ -205,8 +220,13 @@ export function enrichedModelDetails(model: SelectableMarkdownModel) {
 export function enrichedTextLinkRegex(
   skills?: ReadonlyArray<SelectableMarkdownSkill>,
   models?: ReadonlyArray<SelectableMarkdownModel>,
+  bots?: ReadonlyArray<SelectableMarkdownBot>,
 ) {
-  const patterns = [enrichedSkillLinkRegex(skills), enrichedModelLinkRegex(models)]
+  const patterns = [
+    enrichedSkillLinkRegex(skills),
+    enrichedModelLinkRegex(models),
+    enrichedBotLinkRegex(bots),
+  ]
     .filter((pattern) => pattern !== null)
     .map((pattern) => `(?:${pattern.source})`);
   return patterns.length ? new RegExp(patterns.join("|"), "u") : null;

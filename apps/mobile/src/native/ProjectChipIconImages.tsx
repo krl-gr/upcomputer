@@ -1,4 +1,5 @@
 import type { ProjectIconColor } from "@t3tools/contracts/project";
+import type { BotAppearance } from "@t3tools/tasks-contracts/v1";
 import {
   resolveSvgColorScheme,
   type FaviconColorScheme,
@@ -15,6 +16,7 @@ import Svg, { parse, Rect, SvgAst, Text, type JsxAST } from "react-native-svg";
 import { inlineStyles } from "react-native-svg/css";
 import { useResolveClassNames } from "uniwind";
 
+import { BotFace } from "../features/bots/character/BotCharacter";
 import { resolveSvgImageSize } from "../features/threads/markdownImageSize";
 import {
   countGlyphs,
@@ -25,10 +27,12 @@ import {
 
 const TILE_SIZE = 48;
 
+type BotTile = { readonly kind: "bot"; readonly look: BotAppearance };
 type TileSource =
   | ProjectIconGlyph
+  | BotTile
   | { readonly kind: "svg"; readonly uri: string; readonly scheme: FaviconColorScheme };
-type TileContent = ProjectIconGlyph | { readonly kind: "svg"; readonly ast: JsxAST };
+type TileContent = ProjectIconGlyph | BotTile | { readonly kind: "svg"; readonly ast: JsxAST };
 
 interface PendingTile {
   readonly key: number;
@@ -117,6 +121,12 @@ export function readProjectChipImage(
   return AsyncResult.getOrElse(read(image), () => null);
 }
 
+/** The bot's face as a picture for native chips; null until it is drawn. */
+export const readBotChipImage = (
+  read: <A>(atom: Atom.Atom<A>) => A,
+  look: BotAppearance,
+): string | null => AsyncResult.getOrElse(read(tileImageAtom({ kind: "bot", look })), () => null);
+
 export function ProjectChipIconRasterizer() {
   const pending = useSyncExternalStore(subscribe, () => pendingTiles);
   return pending.map((tile) => (
@@ -170,7 +180,9 @@ function GlyphCapture(props: { readonly tile: PendingTile }) {
       pointerEvents="none"
       style={{ position: "absolute", left: -TILE_SIZE * 4, top: 0, opacity: 0 }}
     >
-      {props.tile.content.kind === "svg" ? (
+      {props.tile.content.kind === "bot" ? (
+        <BotFace ref={capture} look={props.tile.content.look} size={TILE_SIZE} />
+      ) : props.tile.content.kind === "svg" ? (
         <SvgAst
           ast={props.tile.content.ast}
           override={{ ref: capture, width: TILE_SIZE, height: TILE_SIZE }}

@@ -114,6 +114,7 @@ import {
   decodeMarkdownLinkEscapes,
   renderCodexInlineDirectivesAsMarkdown,
 } from "../markdown/markdownText";
+import { mayMentionRecipient } from "../composerRecipients/ComposerRecipientChip";
 import { renderSkillInlineMarkdownChildren } from "./chat/SkillInlineText";
 import {
   resolveMarkdownMediaPreview,
@@ -2540,7 +2541,8 @@ function hastTextHasChip(node: HastElement, skills: ReadonlyArray<ProviderMentio
   return node.children.some((child) =>
     child.type === "text"
       ? (skills.length > 0 && !matchInlineSkills(child.value, skills).next().done) ||
-        collectComposerModelMentions(child.value).length > 0
+        collectComposerModelMentions(child.value).length > 0 ||
+        mayMentionRecipient(child.value)
       : child.type === "element" &&
         child.tagName !== "code" &&
         child.tagName !== "a" &&

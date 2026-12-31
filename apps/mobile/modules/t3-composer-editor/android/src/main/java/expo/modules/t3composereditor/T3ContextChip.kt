@@ -26,7 +26,11 @@ class T3ContextChip(
     val label: String,
     val detail: String = "",
     val iconUri: String = "",
-    val tintsIcon: Boolean = false
+    val tintsIcon: Boolean = false,
+    /** The glyph's side in ems; a picture, such as a bot's face, needs more room than a glyph. */
+    val iconScale: Float = 1f,
+    /** Draws the chip as a capsule of this color. */
+    val fill: Int = Color.TRANSPARENT
   )
 
   private val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -51,28 +55,38 @@ class T3ContextChip(
         PorterDuffColorFilter(this@T3ContextChip.color, PorterDuff.Mode.SRC_IN)
     }
   }
-  private val padding = density * 5
-  private val iconSlot = if (iconUri.isEmpty()) 0f else em * 1.25f
+  private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = content.fill }
+  private val filled = Color.alpha(content.fill) > 0
+  private val padding = density * if (filled && iconUri.isNotEmpty()) 3 else 5
+  private val endPadding = density * if (filled) 8 else 5
+  private val iconSide = em * content.iconScale
+  private val iconSlot = if (iconUri.isEmpty()) 0f else iconSide + em * 0.25f
   val width = ceil(
     min(
       maximumWidth.coerceAtLeast(em * 3),
-      paint.measureText(content.label) + detailWidth + iconSlot + padding * 2
+      paint.measureText(content.label) + detailWidth + iconSlot + padding + endPadding
     )
   )
   val height = ceil(paint.fontMetrics.descent - paint.fontMetrics.ascent)
   private val text = TextUtils.ellipsize(
     content.label,
     paint,
-    (width - iconSlot - padding * 2 - detailWidth).coerceAtLeast(0f),
+    (width - iconSlot - padding - endPadding - detailWidth).coerceAtLeast(0f),
     TextUtils.TruncateAt.MIDDLE
   ).toString()
 
   fun draw(canvas: Canvas, x: Float, y: Float) {
     canvas.save()
     canvas.translate(x, y)
+    if (filled) canvas.drawRoundRect(0f, 0f, width, height, height / 2, height / 2, fillPaint)
     T3ChipIcons.cached(iconUri)?.let {
-      val top = (height - em) / 2
-      canvas.drawBitmap(it, null, RectF(padding, top, padding + em, top + em), iconPaint)
+      val top = (height - iconSide) / 2
+      canvas.drawBitmap(
+        it,
+        null,
+        RectF(padding, top, padding + iconSide, top + iconSide),
+        iconPaint
+      )
     }
     val baseline = -paint.fontMetrics.ascent
     canvas.drawText(text, padding + iconSlot, baseline, paint)

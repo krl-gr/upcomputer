@@ -1,3 +1,5 @@
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
+
 export interface NativeMarkdownTextStyle {
   readonly selectionColor?: string;
   readonly selectionHandleColor?: string;
@@ -36,6 +38,14 @@ export interface SelectableMarkdownModel {
   readonly iconUrl?: string | undefined;
 }
 
+/** A bot named with `@`; `source` is the exact text that names it. */
+export interface SelectableMarkdownBot {
+  readonly source: string;
+  readonly label: string;
+  readonly threadId: ThreadId;
+  readonly iconUri: string;
+}
+
 export interface MarkdownImageRequest {
   readonly href: string;
   readonly alt: string | null;
@@ -68,7 +78,12 @@ export interface MarkdownLinkCustomization {
   readonly color?: string;
   readonly label?: string;
   readonly icon?: import("react-native").ImageSourcePropType;
-  readonly chip?: { readonly accent?: string; readonly tintsIcon: boolean };
+  readonly chip?: {
+    readonly accent?: string;
+    readonly tintsIcon: boolean;
+    /** Draws the chip on a soft capsule. */
+    readonly capsule?: boolean;
+  };
 }
 
 export interface SelectableMarkdownTextProps {
@@ -77,6 +92,8 @@ export interface SelectableMarkdownTextProps {
   readonly textStyle: NativeMarkdownTextStyle;
   readonly skills?: ReadonlyArray<SelectableMarkdownSkill>;
   readonly models?: ReadonlyArray<SelectableMarkdownModel>;
+  readonly bots?: ReadonlyArray<SelectableMarkdownBot>;
+  readonly onBotPress?: (bot: SelectableMarkdownBot) => void;
   readonly preserveSoftBreaks?: boolean;
   readonly onLinkPress?: (href: string) => void;
   readonly onCiteText?: (text: string) => void;

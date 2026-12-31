@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   composerRecipientMention,
   findComposerRecipient,
-  findComposerRecipientChip,
+  collectComposerRecipientMentions,
   matchComposerRecipients,
   parseComposerRecipientMessage,
   withoutComposerRecipientChats,
@@ -162,8 +162,12 @@ describe("parseComposerRecipientMessage", () => {
     const first = { id: "feature:upcomputer.tasks.web:bot:nova-1", name: "Nova" };
     const second = { id: "feature:upcomputer.tasks.web:bot:nova-2", name: "Nova" };
     expect(findComposerRecipient([first, second], second.id)).toBe(second);
-    expect(findComposerRecipientChip([first, second], second.id)).toBe(second);
-    expect(findComposerRecipientChip([first, second], "Nova")).toBeUndefined();
+    expect(
+      collectComposerRecipientMentions(`ask ${composerRecipientMention(second.id)}and @Nova`, [
+        first,
+        second,
+      ]).map((mention) => mention.recipient),
+    ).toEqual([second, first]);
     expect(
       parseComposerRecipientMessage(`${composerRecipientMention(second.id)}check staging`, [
         first,

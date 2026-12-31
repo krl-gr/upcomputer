@@ -73,15 +73,6 @@ export const findComposerRecipient = <R extends NamedRecipient>(
   recipients.find((recipient) => sameId(recipient, key)) ??
   recipients.find((recipient) => sameName(recipient.name, key.normalize("NFC")));
 
-/**
- * The recipient a mention chip shows: only one picked from the `@` menu, which writes its id.
- * A typed `@Name` stays an ordinary mention, since it addresses the bot only at the start.
- */
-export const findComposerRecipientChip = <R extends NamedRecipient>(
-  recipients: ReadonlyArray<R>,
-  key: string,
-) => recipients.find((recipient) => sameId(recipient, key));
-
 const QUOTED_NAME = /^"((?:\\.|[^"\\])*)"/u;
 const WORD_CHARACTER = /[\p{L}\p{N}\p{M}_]/u;
 // Punctuation that ends a sentence after the mention, unless a word follows it, as in a file name.
@@ -99,7 +90,7 @@ const endsMention = (text: string, at: number) => {
   return !(JOINING_PUNCTUATION.test(next) && WORD_CHARACTER.test(text.charAt(at + 1)));
 };
 
-interface Mention<R> {
+export interface ComposerRecipientMention<R> {
   readonly recipient: R;
   readonly start: number;
   readonly end: number;
@@ -112,7 +103,7 @@ function mentionAt<R extends NamedRecipient>(
   text: string,
   at: number,
   recipients: ReadonlyArray<R>,
-): Mention<R> | null {
+): ComposerRecipientMention<R> | null {
   const quoted = QUOTED_NAME.exec(text.slice(at + 1));
   if (quoted) {
     const end = at + 1 + quoted[0].length;
@@ -148,6 +139,36 @@ function mentionAt<R extends NamedRecipient>(
     : { recipient: best.recipient, start: at, end: at + 1 + best.length, picked: best.byId };
 }
 
+/** Every mention in the text that names a recipient, picked or typed, in order. */
+export function collectComposerRecipientMentions<R extends NamedRecipient>(
+  text: string,
+  recipients: ReadonlyArray<R>,
+): ReadonlyArray<ComposerRecipientMention<R>> {
+  const mentions: Array<ComposerRecipientMention<R>> = [];
+  if (recipients.length === 0) return mentions;
+  for (let at = text.indexOf("@"); at !== -1; at = text.indexOf("@", at + 1)) {
+    if (!startsMention(text, at)) continue;
+    const mention = mentionAt(text, at, recipients);
+    if (mention === null) continue;
+    mentions.push(mention);
+    at = mention.end - 1;
+  }
+  return mentions;
+}
+
+/**
+ * The mentions that can show the recipient's picture: a typed name that two recipients share
+ * could be either of them, so it stays text.
+ */
+export const clearComposerRecipientMentions = <R extends NamedRecipient>(
+  text: string,
+  recipients: ReadonlyArray<R>,
+) =>
+  collectComposerRecipientMentions(text, recipients).filter(
+    ({ recipient, picked }) =>
+      picked || recipients.filter((other) => sameName(other.name, recipient.name)).length === 1,
+  );
+
 export type ComposerRecipientMessage<R> =
   | { readonly recipient: R; readonly text: string }
   /** More than one recipient is addressed, so the message goes to none of them. */
@@ -162,16 +183,8 @@ export function parseComposerRecipientMessage<R extends NamedRecipient>(
   prompt: string,
   recipients: ReadonlyArray<R>,
 ): ComposerRecipientMessage<R> | null {
-  if (recipients.length === 0) return null;
   const text = prompt.normalize("NFC");
-  const mentions: Array<Mention<R>> = [];
-  for (let at = text.indexOf("@"); at !== -1; at = text.indexOf("@", at + 1)) {
-    if (!startsMention(text, at)) continue;
-    const mention = mentionAt(text, at, recipients);
-    if (mention === null) continue;
-    mentions.push(mention);
-    at = mention.end - 1;
-  }
+  const mentions = collectComposerRecipientMentions(text, recipients);
   const opening =
     mentions[0] !== undefined && text.slice(0, mentions[0].start).trim() === ""
       ? mentions[0]

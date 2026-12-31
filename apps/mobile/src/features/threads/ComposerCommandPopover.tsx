@@ -24,6 +24,7 @@ import { cn } from "../../lib/cn";
 import type { ModelOption } from "../../lib/modelOptions";
 import { pullRequestStatus } from "../pull-requests/pullRequestStatus";
 import type { BotComposerItem } from "../bots/botComposer";
+import { BotCharacter } from "../bots/character/BotCharacter";
 export type ComposerCommandItem =
   | {
       readonly id: string;
@@ -132,9 +133,8 @@ function itemIcon(item: ComposerCommandItem, m: M): AppSymbolName | null {
       return SKILL_SOURCE_SYMBOL_BY_KIND[resolveProviderSkillSourceKind(item.skill)];
     case "path":
     case "model":
-      return null;
     case "bot":
-      return "person.crop.circle";
+      return null;
     case "thread":
       return "text.bubble";
     case "environment":
@@ -209,6 +209,15 @@ const CommandRow = memo(function CommandRow(props: {
           provider={props.item.option.providerDriver}
           size={16}
         />
+      ) : props.item.type === "bot" ? (
+        // The face is larger than the other rows' icons but keeps their column, so names line up.
+        <View className="size-4 items-center justify-center">
+          <BotCharacter
+            id={props.item.bot.agent.id}
+            appearance={props.item.bot.appearance}
+            size={22}
+          />
+        </View>
       ) : iconName ? (
         <SymbolView
           name={iconName}
@@ -223,7 +232,8 @@ const CommandRow = memo(function CommandRow(props: {
       ) : null}
       <Text
         className={cn(
-          "shrink-0 text-base font-t3-medium text-foreground",
+          "text-base font-t3-medium text-foreground",
+          props.item.type === "bot" ? "shrink" : "shrink-0",
           props.item.type === "thread" && "max-w-[45%]",
         )}
         numberOfLines={1}
