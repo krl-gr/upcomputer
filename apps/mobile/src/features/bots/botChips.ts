@@ -13,7 +13,7 @@ import { useComposerBots } from "./botsData";
 const NO_CHIPS: ReadonlyArray<SelectableMarkdownBot> = [];
 // Keeps the face's place in the chip until its picture is drawn, so the text does not shift.
 const BLANK_FACE =
-  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGNgAAIAAAUAAXpeqz8AAAAASUVORK5CYII=";
 
 const botFacesAtom = Atom.family((looks: ReadonlyArray<BotAppearance>) =>
   Atom.make((get) => looks.map((look) => readBotChipImage(get, look) ?? BLANK_FACE)).pipe(
