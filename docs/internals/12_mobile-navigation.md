@@ -30,6 +30,8 @@ behavior that is easy to break:
 - Keep independent caches for leading, trailing, and center item groups (and header config) so
   rebuilding an unchanged group does not pull buttons out of an active UIKit animation.
 - Horizontal `ScrollView`s at their leading edge must yield to the full-screen back gesture.
+- Keep UIKit's own Back button in the bar. Hiding it, even behind a copy of ours that looks the same,
+  turns off the full-screen back gesture.
 - Register header scroll views only through
   [`NativeScrollViewMarker`](../../apps/mobile/src/native/NativeScrollViewMarker.tsx) or
   `NativeScrollView` (lint enforces this): shifting via bounds origin rather than content offset

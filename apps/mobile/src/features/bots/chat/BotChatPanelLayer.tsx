@@ -261,24 +261,22 @@ const SWIPED_VIEWS: ReadonlySet<SidePanelTabId | null> = new Set([
  * sideways itself, such as an artifact's page, has only the strip at the screen's edge.
  */
 function PanelSwipeBack(props: { readonly threadKey: string; readonly children: ReactNode }) {
-  const { tabs, active } = useSidePanel(props.threadKey);
+  const { threadKey } = props;
+  const { tabs, active } = useSidePanel(threadKey);
   const swiped =
     SWIPED_VIEWS.has(active) || tabs.some((tab) => tab.id === active && tab.task !== undefined);
-  const back = useEffectEvent(() => goBackInBotChatPanel(props.threadKey));
-  const swipe = useMemo(
-    () =>
-      // oxlint-disable-next-line react/capitalized-calls -- Gesture.Pan is a gesture factory, not a React component.
-      Gesture.Pan()
-        .enabled(Platform.OS === "ios" && swiped)
-        .maxPointers(1)
-        .activeOffsetX(24)
-        .failOffsetX(-8)
-        .failOffsetY([-14, 14])
-        .onEnd((event) => {
-          if (event.translationX > 72 || event.velocityX > 600) runOnJS(back)();
-        }),
-    [swiped],
-  );
+  if (Platform.OS !== "ios") return props.children;
+  const back = () => goBackInBotChatPanel(threadKey);
+  // oxlint-disable-next-line react/capitalized-calls -- Gesture.Pan is a gesture factory, not a React component.
+  const swipe = Gesture.Pan()
+    .enabled(swiped)
+    .maxPointers(1)
+    .activeOffsetX(24)
+    .failOffsetX(-8)
+    .failOffsetY([-14, 14])
+    .onEnd((event) => {
+      if (event.translationX > 72 || event.velocityX > 600) runOnJS(back)();
+    });
   return <GestureDetector gesture={swipe}>{props.children}</GestureDetector>;
 }
 
