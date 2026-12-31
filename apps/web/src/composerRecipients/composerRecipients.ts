@@ -15,7 +15,7 @@ import { stackedThreadToast } from "../components/ui/toastHelpers";
 import { sendErrorReason } from "../composerAnalytics";
 import { type ComposerThreadTarget, useComposerDraftStore } from "../composerDraftStore";
 import { filterTerminalContextsWithText } from "../lib/terminalContext";
-import { WEB_PRODUCT } from "../product/productEntry";
+import { activeWebProduct } from "../product/activeWebProduct";
 import type { ExperimentalWebComposerRecipient } from "../product/WebFeature";
 import {
   type ComposerRecipientMessage,
@@ -40,7 +40,7 @@ function productComposerRecipients(
   environmentId: EnvironmentId,
   threadId: ThreadId | null,
 ): ReadonlyArray<ProductComposerRecipient> {
-  return WEB_PRODUCT.features.flatMap((feature) => {
+  return activeWebProduct().features.flatMap((feature) => {
     if (!feature.composerRecipients) return [];
     try {
       return feature.composerRecipients({ environmentId, threadId }).map((recipient) => ({
@@ -81,7 +81,7 @@ function subscribeForEnvironment(environmentId: EnvironmentId | null) {
         recipientsRevision += 1;
         listener();
       };
-      const stops = WEB_PRODUCT.features.flatMap((feature) =>
+      const stops = activeWebProduct().features.flatMap((feature) =>
         feature.subscribeComposerRecipients
           ? [feature.subscribeComposerRecipients(environmentId, onChange)]
           : [],
