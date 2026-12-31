@@ -121,23 +121,22 @@ const WITHOUT_HAT: ReadonlySet<BotAccessory> = new Set([
 ]);
 
 /** The bot at the size of a letter: the frame closes in on the body and what it wears. */
-export function BotFace(props: {
+export function BotFace({
+  ref,
+  look,
+  size,
+}: {
   readonly ref?: Ref<Svg>;
   readonly look: BotAppearance;
   readonly size: number;
 }) {
-  const shape = botShape(props.look);
+  const shape = botShape(look);
   const bottom = shape.centerY + 48;
-  const top = WITHOUT_HAT.has(botAccessory(props.look)) ? bottom - 104 : shape.hat.y - 42;
+  const top = WITHOUT_HAT.has(botAccessory(look)) ? bottom - 104 : shape.hat.y - 42;
   const side = bottom - top;
   return (
-    <Svg
-      ref={props.ref}
-      width={props.size}
-      height={props.size}
-      viewBox={`${64 - side / 2} ${top} ${side} ${side}`}
-    >
-      <BotFigure look={props.look} state="idle" />
+    <Svg ref={ref} width={size} height={size} viewBox={`${64 - side / 2} ${top} ${side} ${side}`}>
+      <BotFigure look={look} state="idle" />
     </Svg>
   );
 }
