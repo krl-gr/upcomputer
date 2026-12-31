@@ -3181,6 +3181,9 @@ importers:
       '@t3tools/shared':
         specifier: workspace:*
         version: link:../shared
+      '@t3tools/tasks-client':
+        specifier: workspace:*
+        version: link:../tasks-client
       '@t3tools/tasks-contracts':
         specifier: workspace:*
         version: link:../tasks-contracts
