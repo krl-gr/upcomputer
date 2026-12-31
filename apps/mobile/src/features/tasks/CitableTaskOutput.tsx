@@ -10,7 +10,10 @@ import { useState } from "react";
 
 import { QuotePlaceSheet } from "../../components/QuotePlaceSheet";
 import * as Dialog from "../../components/ui/Dialog";
-import { collectMobileAssistantTextSelectors } from "../../lib/assistantCitationSelection";
+import {
+  collectMobileAssistantTextSelectors,
+  type ShownTextSelection,
+} from "../../lib/assistantCitationSelection";
 import { TaskMarkdown } from "./TaskMarkdown";
 
 /** A task's output whose selected text can be cited, as a chat's reply can (`ThreadFeed`). */
@@ -41,7 +44,7 @@ export function CitableTaskOutput(props: {
       ...selector,
     });
   };
-  const citeText = (text: string) => {
+  const citeText = (text: string, selection?: ShownTextSelection) => {
     if (!text.trim()) return;
     if (text.length > ASSISTANT_CITATION_MAX_TEXT_LENGTH) {
       Dialog.alert(
@@ -50,7 +53,7 @@ export function CitableTaskOutput(props: {
       );
       return;
     }
-    const found = collectMobileAssistantTextSelectors(output, null, text, m);
+    const found = collectMobileAssistantTextSelectors(output, null, text, m, selection);
     const [only] = found;
     if (only === undefined) {
       Dialog.alert(

@@ -1,7 +1,14 @@
 import { decodeComposerContextFragment } from "@t3tools/shared/composerContextClipboard";
 import { nativeMarkdown } from "../lib/nativeMarkdownStream";
 import { useGT } from "gt-react-native";
-import { isValidElement, useMemo, useState, type ReactElement, type ReactNode } from "react";
+import {
+  isValidElement,
+  useMemo,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { Platform, Share, StyleSheet, useWindowDimensions, View } from "react-native";
 import {
   EnrichedMarkdownText,
@@ -10,6 +17,7 @@ import {
   type MarkdownImageBlock,
   type MarkdownLinkOccurrence,
   type MarkdownStyle,
+  type RenderedTextChangeEvent,
   type SelectionCopyEvent,
   type TextSelectionMenuConfig,
 } from "react-native-enriched-markdown";
@@ -369,6 +377,17 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
       );
     }
   };
+  const { onCiteText, onRenderedTextChange } = props;
+  const shownText = useRef<RenderedTextChangeEvent>(undefined);
+  // Kept before Cite is on offer too: the view reports its text once, not again when that changes.
+  const keepShownText = (shown: RenderedTextChangeEvent) => {
+    shownText.current = shown;
+    onRenderedTextChange?.(shown);
+  };
+  const citeSelection = (event: { text: string; selection: { start: number; end: number } }) => {
+    const shown = shownText.current;
+    onCiteText?.(event.text, shown && { shown, ...event.selection, mathDrawn: mathEnabled });
+  };
   const { fontScale } = useWindowDimensions();
   const baseMarkdownStyle = useMemo(() => {
     const style = enrichedStyle(props.textStyle, themeAppearance === "dark", fontScale);
@@ -461,7 +480,7 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
                         {
                           text: gt({ context: "verb, quote selected text" })`Cite`,
                           icon: "quote.bubble",
-                          onPress: ({ text }: { text: string }) => props.onCiteText?.(text),
+                          onPress: citeSelection,
                         },
                       ]
                     : []),
@@ -508,7 +527,7 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
           accessibilityLabels={accessibilityLabels}
           onTextPress={props.onTextPress}
           highlights={props.highlights}
-          onRenderedTextChange={props.onRenderedTextChange}
+          onRenderedTextChange={onCiteText || onRenderedTextChange ? keepShownText : undefined}
           onHighlightLayout={props.onHighlightLayout}
         />
       </View>
