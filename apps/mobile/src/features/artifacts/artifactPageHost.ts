@@ -104,7 +104,7 @@ export interface ArtifactBatchRequest {
 
 /**
  * What the page or the host script asks of the app, or null for anything that did not come through
- * the host script. Following a link takes the person's tap: a script could ask for it on its own.
+ * the host script.
  */
 export function readHostMessage(
   raw: string,
@@ -120,6 +120,5 @@ export function readHostMessage(
   const { secret: sent, active, message: posted, batch } = envelope as Record<string, unknown>;
   if (sent !== secret) return null;
   if (typeof batch === "number") return { type: "batch", batch };
-  const message = readArtifactPageMessage(posted);
-  return message?.type === "link" && active !== true ? null : message;
+  return readArtifactPageMessage(posted, active === true);
 }

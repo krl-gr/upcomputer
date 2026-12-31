@@ -3,6 +3,7 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { artifactDocument } from "@t3tools/tasks-contracts/artifactDocument";
 import type { ArtifactPage } from "@t3tools/tasks-client/artifacts/artifactStore";
 import {
+  answerArtifactSend,
   type ArtifactPick,
   readArtifactPageMessage,
 } from "@t3tools/tasks-client/artifacts/pageMessages";
@@ -21,6 +22,8 @@ export interface ArtifactFrameProps {
   readonly onState: (patch: ArtifactStateInput["patch"]) => void;
   /** The person followed a link in the page. */
   readonly onLink: (href: string) => void;
+  /** The person sent a message from the page; rejects when it did not reach a chat. */
+  readonly onSend: (text: string) => Promise<void>;
   readonly onPick: (pick: ArtifactPick) => void;
   readonly onEscape: () => void;
 }
@@ -76,7 +79,10 @@ function HtmlFrame(props: ArtifactFrameProps) {
   );
   const onMessage = useEffectEvent((event: MessageEvent<unknown>) => {
     if (event.source === null || event.source !== pageWindow()) return;
-    const message = readArtifactPageMessage(event.data);
+    // A person's click leaves the focus in the page.
+    const byPerson =
+      window.document.activeElement === frame.current && navigator.userActivation.isActive;
+    const message = readArtifactPageMessage(event.data, byPerson);
     switch (message?.type) {
       case "ready":
         send({ upArtifact: "theme", theme });
@@ -92,9 +98,10 @@ function HtmlFrame(props: ArtifactFrameProps) {
         props.onEscape();
         return;
       case "link":
-        // A script could ask for this on its own; a person's click leaves the focus in the page.
-        if (window.document.activeElement === frame.current && navigator.userActivation.isActive)
-          props.onLink(message.href);
+        props.onLink(message.href);
+        return;
+      case "send":
+        void answerArtifactSend(message, props.onSend).then(send);
     }
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the frame talks to the app through window messages

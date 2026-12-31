@@ -30,6 +30,7 @@ import { ArtifactFrame } from "./ArtifactFrame.tsx";
 import { ArtifactMenu, type ArtifactMenuPage, type ArtifactView } from "./ArtifactMenu.tsx";
 import { ArtifactPill, ArtifactPillButton, PillDot } from "./ArtifactPill.tsx";
 import { useOpenArtifact, useOpenSourceChat } from "./openArtifact.ts";
+import { useSendToChat } from "./useSendToChat.ts";
 import { useToggleArchived } from "./useToggleArchived.ts";
 
 function LoadFailed(props: { readonly title: string; readonly onRetry: () => void }) {
@@ -83,6 +84,7 @@ function Viewer(props: {
   const page = useLastValue(loaded?.value);
   const { open: openArtifact } = useOpenArtifact();
   const openSourceChat = useOpenSourceChat(artifact, threadRef);
+  const sendToChat = useSendToChat(artifact, threadRef);
   const toggleArchived = useToggleArchived();
   const [menuPage, setMenuPage] = useState<ArtifactMenuPage>(null);
   const [view, setView] = useState<ArtifactView>("preview");
@@ -217,6 +219,7 @@ function Viewer(props: {
               )
             }
             onLink={followLink}
+            onSend={sendToChat}
             onPick={setPick}
             onEscape={reset}
           />

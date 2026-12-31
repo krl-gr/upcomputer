@@ -183,6 +183,8 @@ export const ARTIFACT_BRIDGE = `(boot) => {
       root.style.setProperty(name, value);
     }
   };
+  const sends = new Map();
+  let lastSend = 0;
   window.upArtifact = Object.freeze({
     version: boot.version,
     data: boot.data,
@@ -194,6 +196,12 @@ export const ARTIFACT_BRIDGE = `(boot) => {
       post("state", { patch: saved });
     },
     asset: (name) => boot.assets[name],
+    sendMessage: (text) =>
+      new Promise((resolve, reject) => {
+        const id = ++lastSend;
+        sends.set(id, { resolve, reject });
+        post("send", { id, text: String(text) });
+      }),
   });
   applyTheme(boot.theme);
   document.addEventListener("DOMContentLoaded", () => {
@@ -328,6 +336,12 @@ export const ARTIFACT_BRIDGE = `(boot) => {
     if (event.source !== host) return;
     const message = event.data;
     if (message?.upArtifact === "theme") applyTheme(message.theme);
+    if (message?.upArtifact === "sent") {
+      const send = sends.get(message.id);
+      sends.delete(message.id);
+      if (message.error === null) send?.resolve();
+      else send?.reject(new Error(message.error));
+    }
     if (message?.upArtifact === "annotate") {
       annotating = message.on;
       picked = null;

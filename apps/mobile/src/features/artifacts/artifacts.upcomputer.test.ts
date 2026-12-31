@@ -2,11 +2,16 @@ import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { OrchestrationMessageContext } from "@t3tools/contracts/composerContext";
 import { createShownVersions } from "@t3tools/tasks-client/artifacts/artifactKeys";
 import {
+  artifactChat,
   ArtifactFilters,
   type ArtifactListView,
   matchingArtifacts,
   type ScopedArtifact,
 } from "@t3tools/tasks-client/artifacts/artifactLists";
+import {
+  answerArtifactSend,
+  ARTIFACT_MAX_MESSAGE_LENGTH,
+} from "@t3tools/tasks-client/artifacts/pageMessages";
 import { artifactPageParts, inlineArtifactAssets } from "@t3tools/tasks-contracts/artifactDocument";
 import { ARTIFACT_MAX_ASSET_BYTES, ArtifactId } from "@t3tools/tasks-contracts/v1";
 import * as Schema from "effect/Schema";
@@ -21,6 +26,7 @@ import {
   loadPageScript,
   readHostMessage,
 } from "./artifactPageHost";
+import { artifactTapGate } from "./artifactTapGate";
 import { artifactViewerState, PAGE_QUIET_MS, watchPage } from "./viewerState";
 
 const decodeContext = Schema.decodeUnknownSync(OrchestrationMessageContext);
@@ -46,6 +52,45 @@ describe("what an artifact's page may ask of the app", () => {
     expect(readHostMessage(posted(link, { active: true }), SECRET)).toEqual({
       type: "link",
       href: "https://example.com",
+    });
+  });
+
+  it("sends one message for each tap on the page, and answers the page either way", async () => {
+    const sent: string[] = [];
+    const taps = artifactTapGate();
+    const tap = (movedBy = 0) => {
+      const at = (pageX: number) => ({ nativeEvent: { touches: [{}], pageX, pageY: 0 } }) as never;
+      taps.handlers.onTouchStart(at(0));
+      taps.handlers.onTouchMove(at(movedBy));
+      taps.handlers.onTouchEnd();
+    };
+    const answer = (text: string, send = async (said: string) => void sent.push(said)) => {
+      // iOS says "active" for a page the app itself just ran a script in, tapped or not.
+      const message = readHostMessage(
+        posted({ upArtifact: "send", id: 7, text }, { active: true }),
+        SECRET,
+      );
+      if (message?.type !== "send") throw new Error("Not a send");
+      return answerArtifactSend(taps.pass(message), send);
+    };
+    const refused = { upArtifact: "sent", id: 7, error: expect.any(String) };
+    expect(await answer("On load")).toEqual(refused);
+    tap(40);
+    expect(await answer("After a scroll")).toEqual(refused);
+    tap();
+    expect(await answer("x".repeat(ARTIFACT_MAX_MESSAGE_LENGTH + 1))).toEqual(refused);
+    tap();
+    expect(await answer("  ")).toEqual(refused);
+    expect(sent).toEqual([]);
+    tap();
+    expect(await answer("Ship A")).toEqual({ upArtifact: "sent", id: 7, error: null });
+    expect(await answer("Ship A again")).toEqual(refused);
+    expect(sent).toEqual(["Ship A"]);
+    tap();
+    expect(await answer("Ship A", () => Promise.reject(new Error("No chat")))).toEqual({
+      upArtifact: "sent",
+      id: 7,
+      error: "No chat",
     });
   });
 
@@ -204,6 +249,22 @@ const artifact = (id: string, title: string, over: Partial<ScopedArtifact> = {})
     lastChange: { author, summary: "", createdAt: "2026-12-22T10:00:00.000Z" },
     ...over,
   }) satisfies ScopedArtifact;
+
+it("a message goes to the chat beside the artifact, or else to the one it came from", () => {
+  const chatOf = (over: Partial<ScopedArtifact>, beside: string | null, existing: string[]) =>
+    artifactChat(
+      artifact("a1", "Metrics", over),
+      beside === null ? null : { environmentId, threadId: ThreadId.make(beside) },
+      ({ threadId }) => (existing.includes(threadId) ? threadId : null),
+    );
+  const source = { sourceThreadId: ThreadId.make("source") };
+  expect(chatOf(source, "beside", ["beside", "source"])).toBe("beside");
+  expect(chatOf(source, null, ["beside", "source"])).toBe("source");
+  // A new chat without a message is not there to send to yet.
+  expect(chatOf(source, "draft", ["source"])).toBe("source");
+  expect(chatOf({}, null, ["source"])).toBeNull();
+  expect(chatOf(source, null, [])).toBeNull();
+});
 
 it("the list's one menu holds the look and every filter, and leads back to all of them", () => {
   const chat = { environmentId, threadId: ThreadId.make("t1") };
