@@ -815,6 +815,10 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
   { path: ".gitignore", requires: [".upcomputer"] },
   { path: ".env.example", forbids: ["relay.t3.codes", "T3CODE_CLERK_PUBLISHABLE_KEY=pk_"] },
   { path: "apps/web/vercel.ts", requires: ['"app.up.computer"'], forbids: ["t3.codes"] },
+  {
+    path: "apps/web/vite.config.ts",
+    requires: ["appleAppSiteAssociationPlugin(repoEnv.T3CODE_IOS_TEAM_ID)"],
+  },
   // Prompt links open the Up.computer desktop app and the hosted app at app.up.computer.
   {
     path: "packages/shared/src/promptLinks.ts",
@@ -829,6 +833,10 @@ export const BRANDING_REGISTRY: ReadonlyArray<BrandingRegistryEntry> = [
   {
     path: "apps/mobile/app.config.ts",
     requires: ["export default applyUpcomputerAppConfig(config, APP_VARIANT, repoEnv);"],
+  },
+  {
+    path: "apps/mobile/src/App.tsx",
+    requires: ["UPCOMPUTER_HOSTED_APP_URL"],
   },
   {
     path: "apps/mobile/src/features/agent-awareness/capabilities.ts",

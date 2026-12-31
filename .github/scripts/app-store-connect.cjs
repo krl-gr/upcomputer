@@ -96,7 +96,8 @@ async function check(bundleId) {
       }
       const { data } = await api("GET", `/bundleIds/${found.id}/bundleIdCapabilities`);
       const capabilities = new Set(data.map((item) => item.attributes.capabilityType));
-      const needed = suffix === "" ? ["APP_GROUPS", "PUSH_NOTIFICATIONS"] : ["APP_GROUPS"];
+      const needed =
+        suffix === "" ? ["APP_GROUPS", "ASSOCIATED_DOMAINS", "PUSH_NOTIFICATIONS"] : ["APP_GROUPS"];
       const absent = needed.filter((capability) => !capabilities.has(capability));
       if (absent.length > 0) {
         canSign = false;

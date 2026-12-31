@@ -54,8 +54,9 @@ separate (`deploymentTarget` in `apps/mobile/app.config.ts`).
 
 The maintainer keeps backups of the Android keystore and the iOS private key outside the
 repository. Apple's side needs, registered by hand: the App Group
-`group.computer.up.upcomputer.mobile`, App IDs `computer.up.upcomputer.mobile` (App Groups, Push
-Notifications), `.sharing` and `.widgets` (App Groups), and an App Store Connect app for
+`group.computer.up.upcomputer.mobile`, App IDs `computer.up.upcomputer.mobile` (App Groups,
+Associated Domains, Push Notifications), `.sharing` and `.widgets` (App Groups), and an App Store
+Connect app for
 `computer.up.upcomputer.mobile`. The iPhone workflow checks these first. When one is missing it
 still builds the app unsigned, then fails with the missing pieces in the run summary.
 

@@ -10,6 +10,12 @@ vi.mock("../../scripts/lib/public-config.ts", () => ({
     ...(process.env.T3CODE_IOS_TEAM_ID
       ? { T3CODE_IOS_TEAM_ID: process.env.T3CODE_IOS_TEAM_ID }
       : {}),
+    ...(process.env.T3CODE_IOS_PERSONAL_TEAM
+      ? { T3CODE_IOS_PERSONAL_TEAM: process.env.T3CODE_IOS_PERSONAL_TEAM }
+      : {}),
+    ...(process.env.T3CODE_IOS_PERSONAL_TEAM_BUNDLE_ID
+      ? { T3CODE_IOS_PERSONAL_TEAM_BUNDLE_ID: process.env.T3CODE_IOS_PERSONAL_TEAM_BUNDLE_ID }
+      : {}),
     ...(process.env.T3CODE_MOBILE_BUILD_NUMBER
       ? { T3CODE_MOBILE_BUILD_NUMBER: process.env.T3CODE_MOBILE_BUILD_NUMBER }
       : {}),
@@ -80,7 +86,7 @@ it.each([
     });
     expect(pluginOptions("@clerk/expo")).toMatchObject({ appleSignIn: false });
     expect(pluginOptions("expo-secure-store")?.faceIDPermission).toMatch(/^Allow Up\.computer /);
-    // Universal links and passkeys wait for our domains' association files.
+    // Associated domains are added only when T3CODE_IOS_TEAM_ID is set.
     expect(config.ios?.associatedDomains).toBeUndefined();
     expect(config.updates).toEqual({ enabled: false });
     // UpComputer Connect delivers APNs pushes and Live Activities.
@@ -143,10 +149,22 @@ it("uses the Firebase file from T3CODE_ANDROID_GOOGLE_SERVICES_FILE and none oth
   );
 });
 
-it("signs with the team from T3CODE_IOS_TEAM_ID and with no team otherwise", async () => {
-  expect((await loadConfig("development")).ios?.appleTeamId).toBeUndefined();
+it("sets appleTeamId and universal-link associatedDomains only when T3CODE_IOS_TEAM_ID is set", async () => {
+  const withoutTeam = await loadConfig("production");
+  expect(withoutTeam.ios?.appleTeamId).toBeUndefined();
+  expect(withoutTeam.ios?.associatedDomains).toBeUndefined();
+
   vi.stubEnv("T3CODE_IOS_TEAM_ID", "ABCDE12345");
-  expect((await loadConfig("development")).ios?.appleTeamId).toBe("ABCDE12345");
+  const withTeam = await loadConfig("production");
+  expect(withTeam.ios?.appleTeamId).toBe("ABCDE12345");
+  expect(withTeam.ios?.associatedDomains).toEqual(["applinks:app.up.computer"]);
+  expect(withTeam.android?.intentFilters).toBeUndefined();
+
+  vi.stubEnv("T3CODE_IOS_PERSONAL_TEAM", "1");
+  vi.stubEnv("T3CODE_IOS_PERSONAL_TEAM_BUNDLE_ID", "com.example.upcomputer");
+  const personalTeam = await loadConfig("development");
+  expect(personalTeam.ios?.appleTeamId).toBe("ABCDE12345");
+  expect(personalTeam.ios?.associatedDomains).toBeUndefined();
 });
 
 it("numbers iPhone and Android builds from T3CODE_MOBILE_BUILD_NUMBER", async () => {

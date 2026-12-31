@@ -94,7 +94,7 @@ the config.
 
 | Identity                 | Value                                                                                           |
 | ------------------------ | ----------------------------------------------------------------------------------------------- |
-| Bundle id (proposed)     | `computer.up.upcomputer.mobile`, `.dev`, `.preview`; not the desktop's id                       |
+| Bundle id                | `computer.up.upcomputer.mobile`, `.dev`, `.preview`; not the desktop's id                       |
 | Android package          | the same as the bundle id per variant                                                           |
 | Android artwork          | `apps/mobile/assets/upcomputer/`: launcher icon is the send button; dev blue, preview violet    |
 | Android launch splash    | the arrow, and the name from `plugins/withUpcomputerAndroidSplashBranding.cjs`                  |
@@ -107,8 +107,10 @@ the config.
 
 Bundle ids are fixed once an App Store or TestFlight record exists: confirm them before either.
 EAS submit needs our own App Store Connect record first: `eas.json` names no `ascAppId` until then.
-Until our domains serve Apple association files, the iOS build has no associated domains
-(universal links, passkeys), no Apple sign-in, no EAS project and no over-the-air updates. Push
+When `T3CODE_IOS_TEAM_ID` is set, the iOS build adds `applinks:app.up.computer` for thread
+universal links and the hosted web build adds Up.computer's mobile bundle ids to
+`/.well-known/apple-app-site-association.json`. Without a team id, or for passkeys, the iOS build
+has no associated domains, no Apple sign-in, no EAS project and no over-the-air updates. Push
 and Live Activities go through UpComputer Connect's APNs key. Android likewise has no verified app
 links (our domain serves no `assetlinks.json` for our package yet) and no Play record; it gets FCM
 push only from a build given our `google-services.json` through `T3CODE_ANDROID_GOOGLE_SERVICES_FILE`.
