@@ -16,7 +16,7 @@ function toKebabName(pascalName: string): string {
 
 let cachedNames: ReadonlyArray<string> | undefined;
 
-export function lucideIconNames(): ReadonlyArray<string> {
+function lucideIconNames(): ReadonlyArray<string> {
   cachedNames ??= Object.keys(iconsByPascalName).map(toKebabName);
   return cachedNames;
 }
