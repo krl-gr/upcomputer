@@ -183,7 +183,10 @@ export function clientRpcRequiredScopes(
     const held = mcpClientScopes(decodeLinkPairing(input).access);
     return [AuthAccessWriteScope, ...held];
   }
-  if (method === WS_METHODS.guestShareCreate) {
+  if (
+    method === WS_METHODS.guestShareCreate ||
+    method === "upcomputer.artifacts.v1.createGuestLink"
+  ) {
     return [AuthAccessWriteScope, AuthOrchestrationReadScope];
   }
   // Checking a secret source resolves a caller-named reference and applies it to providers.

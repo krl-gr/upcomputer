@@ -1,5 +1,6 @@
 import {
   EnvironmentId,
+  GuestShareId,
   IsoDateTime,
   ProjectId,
   RunId,
@@ -10,6 +11,12 @@ import { PreviewStreamHostSetup } from "@t3tools/contracts/preview";
 import * as Schema from "effect/Schema";
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcGroup from "effect/rpc/RpcGroup";
+import {
+  ArtifactGuestDecision,
+  ArtifactGuestInput,
+  ArtifactGuestLink,
+  ArtifactGuestLinkCreated,
+} from "./artifactGuestLinks.ts";
 import { TaskError, TaskTag } from "./tasks.ts";
 
 export const ArtifactId = TrimmedNonEmptyString.pipe(Schema.brand("ArtifactId"));
@@ -86,6 +93,8 @@ export const Artifact = Schema.Struct({
     summary: ArtifactSummary,
     createdAt: IsoDateTime,
   }),
+  /** Missing from a server that predates guest links for artifacts. */
+  guestLink: Schema.optional(Schema.NullOr(ArtifactGuestLink)),
 });
 export type Artifact = typeof Artifact.Type;
 
@@ -185,6 +194,15 @@ export const ArtifactStateInput = Schema.Struct({
 });
 export type ArtifactStateInput = typeof ArtifactStateInput.Type;
 
+/** Keeps the guest's input as the next version, or drops it. Refused when the guest did more since. */
+export const ArtifactGuestResolveInput = Schema.Struct({
+  id: ArtifactId,
+  linkId: GuestShareId,
+  revision: Schema.Int,
+  decision: ArtifactGuestDecision,
+});
+export type ArtifactGuestResolveInput = typeof ArtifactGuestResolveInput.Type;
+
 export const ArtifactThumbnailInput = Schema.Struct({
   ...versionInput.fields,
   theme: ArtifactTheme,
@@ -243,6 +261,10 @@ export const ARTIFACTS_RPC_METHODS = {
   thumbnail: `${ARTIFACTS_RPC_NAMESPACE}.thumbnail`,
   asset: `${ARTIFACTS_RPC_NAMESPACE}.asset`,
   subscribe: `${ARTIFACTS_RPC_NAMESPACE}.subscribe`,
+  createGuestLink: `${ARTIFACTS_RPC_NAMESPACE}.createGuestLink`,
+  endGuestLink: `${ARTIFACTS_RPC_NAMESPACE}.endGuestLink`,
+  guestInput: `${ARTIFACTS_RPC_NAMESPACE}.guestInput`,
+  resolveGuestInput: `${ARTIFACTS_RPC_NAMESPACE}.resolveGuestInput`,
 } as const;
 
 const idInput = Schema.Struct({ id: ArtifactId });
@@ -303,6 +325,23 @@ export const ArtifactsRpcGroup = RpcGroup.make(
     success: ArtifactChange,
     error: TaskError,
     stream: true,
+  }),
+  Rpc.make(ARTIFACTS_RPC_METHODS.createGuestLink, {
+    payload: idInput,
+    success: ArtifactGuestLinkCreated,
+    error: TaskError,
+  }),
+  Rpc.make(ARTIFACTS_RPC_METHODS.endGuestLink, { payload: idInput, error: TaskError }),
+  Rpc.make(ARTIFACTS_RPC_METHODS.guestInput, {
+    payload: idInput,
+    /** Null when nothing waits. */
+    success: Schema.NullOr(ArtifactGuestInput),
+    error: TaskError,
+  }),
+  Rpc.make(ARTIFACTS_RPC_METHODS.resolveGuestInput, {
+    payload: ArtifactGuestResolveInput,
+    success: Artifact,
+    error: TaskError,
   }),
 );
 

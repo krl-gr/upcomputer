@@ -66,3 +66,6 @@ export * as PeerLinks from "./peer/PeerLinks.ts";
 export * as PeerMcpClient from "./peer/PeerMcpClient.ts";
 export { ProjectToolkit } from "./mcp/toolkits/project/tools.ts";
 export { RepositoryIdentityResolver } from "./project/RepositoryIdentityResolver.ts";
+export * as PayloadSigner from "./auth/PayloadSigner.ts";
+export { CloudManagedEndpointRuntime } from "./cloud/ManagedEndpointRuntime.ts";
+export { eventStreamResponse } from "./eventStreamResponse.ts";
