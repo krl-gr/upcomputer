@@ -94,6 +94,56 @@ html[data-theme-id="upcomputer"] .border-b.focus-within\:border-ring:focus-withi
   border-color: color-mix(in srgb, var(--contrast-border) 70%, transparent);
 }
 
+/* Colors of what opens over the page: dialogs, menus, popovers, toasts and notices. Dark has the
+ * greys of J3 Code's dialogs (github.com/jeremy-prt/j3-code, j3/themes/j3.json, MIT). J3 has no
+ * light theme, so light keeps the same contrast steps on white: line 1.45:1, body text 6.6:1,
+ * title 15.3:1. index.css recomputes the contrast tokens on these elements. */
+html[data-theme-id="upcomputer"] {
+  --dialog-surface: #ffffff;
+  --dialog-step: #f2f2f2;
+  --dialog-line: #d6d6d6;
+  --dialog-field: #d6d6d6;
+  --dialog-text: #262626;
+  --dialog-muted: #5c5c5c;
+
+  @variant dark {
+    --dialog-surface: #191919;
+    --dialog-step: #252425;
+    --dialog-line: #363636;
+    --dialog-field: #313131;
+    --dialog-text: #efefef;
+    --dialog-muted: #9f9f9f;
+  }
+}
+html[data-theme-id="upcomputer"] :is(.dialog-glass, .dropdown-glass) {
+  --background: var(--dialog-surface);
+  --popover: var(--dialog-surface);
+  --card: var(--dialog-step);
+  --secondary: var(--dialog-step);
+  --muted: var(--dialog-step);
+  --code-background: var(--dialog-step);
+  --foreground: var(--dialog-text);
+  --card-foreground: var(--dialog-text);
+  --popover-foreground: var(--dialog-text);
+  --secondary-foreground: var(--dialog-text);
+  --accent-foreground: var(--dialog-text);
+  --muted-foreground: var(--dialog-muted);
+  --placeholder: var(--dialog-muted);
+  --secondary-label: var(--dialog-muted);
+  --icon-muted: var(--dialog-muted);
+  --border: var(--dialog-line);
+  --input: var(--dialog-field);
+  --primary: var(--dialog-text);
+  --primary-foreground: var(--dialog-surface);
+}
+html[data-theme-id="upcomputer"] .dialog-glass {
+  color: var(--contrast-foreground);
+}
+/* The dimmed page behind a dialog. */
+html[data-theme-id="upcomputer"] .dialog-backdrop {
+  --background: var(--dialog-surface);
+}
+
 html[data-theme-id="upcomputer"] {
   /* The Up.computer look has no fractal-noise grain on its surfaces. */
   --surface-grain: none;
