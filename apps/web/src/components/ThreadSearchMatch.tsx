@@ -58,7 +58,7 @@ export function ThreadSearchMatchExcerpt(props: {
   const isUser = props.match.source === "user";
   return (
     <span className="flex min-w-0 gap-1 text-xs text-muted-foreground/85">
-      <span className={cn("shrink-0", isUser ? "text-info-foreground" : "text-success-foreground")}>
+      <span className={cn("shrink-0", isUser ? "text-foreground" : "text-success-foreground")}>
         {isUser ? <T>You:</T> : <T>Agent:</T>}
       </span>
       <HighlightedSearchText

@@ -34,15 +34,6 @@ export async function sendBotMention(input: {
     threadId: input.threadId,
   });
   if (message === null) return null;
-  if (message.kind === "several") {
-    Dialog.alert(
-      m(msg("Mention one bot per message")),
-      m(
-        msg`This message mentions ${{ names: message.bots.map((bot) => `@${bot.agent.name}`).join(", ") }}. Send each its own message.`,
-      ),
-    );
-    return "refused";
-  }
   const mention = `@${message.bot.agent.name}`;
   if (message.kind === "ambiguous") {
     Dialog.alert(

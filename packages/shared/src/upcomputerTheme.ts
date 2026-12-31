@@ -10,8 +10,11 @@ export const UPCOMPUTER_THEME_ID = "upcomputer";
  * the backdrop they were painted on (content: white 80% over zinc-25; sidebar:
  * white 25% over zinc-25; rows: black 5% / white 7%; row text: foreground 72%
  * / 82% over the sidebar), and dark surfaces
- * recompute upstream's own mixes on the #131313 canvas. Web and desktop only:
- * it is not part of BUILT_IN_THEME_IDS, which the mobile app renders.
+ * recompute upstream's own mixes on the #131313 canvas. Solid controls and
+ * indicators (`messageAction`, `update`) are ink, not blue: the accent stays
+ * blue only where it means something, through `--accent-ink` in
+ * `apps/web/src/theme.upcomputer.css`. Web and desktop only: it is not part of
+ * BUILT_IN_THEME_IDS, which the mobile app renders.
  */
 export const UPCOMPUTER_THEME: ThemeDefinition = {
   id: UPCOMPUTER_THEME_ID,
@@ -53,16 +56,16 @@ export const UPCOMPUTER_THEME: ThemeDefinition = {
     searchMatchForeground: "oklch(0.216164 0.028283 77.423)",
     searchMatchActiveBackground: "oklch(0.774202 0.151946 74.331)",
     searchMatchActiveForeground: "oklch(0.216164 0.028283 77.423)",
-    update: "oklch(0.487701 0.217531 264.105)",
-    updateForeground: "oklch(0.487701 0.217531 264.105)",
-    updateSurface: "oklch(0.934212 0.022587 269.439)",
+    update: "oklch(0.273936 0.005477 286.033)",
+    updateForeground: "oklch(0.273936 0.005477 286.033)",
+    updateSurface: "oklch(0.967434 0.001326 286.375)",
     accentSurface: "oklch(0.967434 0.001326 286.375)",
     accentSurfaceForeground: "oklch(0.210331 0.00586 285.885)",
     messageSurface: "oklch(0.967434 0.001326 286.375)",
     messageForeground: "oklch(0.273936 0.005477 286.033)",
-    messageAction: "oklch(0.487701 0.217531 264.105)",
+    messageAction: "oklch(0.273936 0.005477 286.033)",
     messageActionForeground: "oklch(1 0 0)",
-    messageActionHover: "oklch(0.532188 0.196533 264.912)",
+    messageActionHover: "oklch(0.399 0.004977 286.172)",
     codeBackground: "oklch(0.95514 0 0)",
     codeForeground: "oklch(0.273936 0.005477 286.033)",
     sidebar: "oklch(0.994048 0 0)",
@@ -75,7 +78,7 @@ export const UPCOMPUTER_THEME: ThemeDefinition = {
     sidebarBorder: "oklch(0.91887 0 0)",
     terminalBackground: "oklch(0.997025 0 0)",
     terminalForeground: "oklch(0.273936 0.005477 286.033)",
-    terminalCursor: "oklch(0.335595 0.045603 253.947)",
+    terminalCursor: "oklch(0.273936 0.005477 286.033)",
     terminalSelection: "oklch(0.880437 0.011049 256.7)",
     terminalScrollbar: "oklch(0.876096 0 0)",
     terminalScrollbarHover: "oklch(0.798372 0 0)",
@@ -119,16 +122,16 @@ export const UPCOMPUTER_THEME: ThemeDefinition = {
       searchMatchForeground: "oklch(0.970151 0 0)",
       searchMatchActiveBackground: "oklch(0.774202 0.151946 74.331)",
       searchMatchActiveForeground: "oklch(0.216164 0.028283 77.423)",
-      update: "oklch(0.570912 0.210134 263.99)",
-      updateForeground: "oklch(0.704 0.158272 253.627)",
-      updateSurface: "oklch(0.259651 0.047562 266.011)",
+      update: "oklch(0.970151 0 0)",
+      updateForeground: "oklch(0.970151 0 0)",
+      updateSurface: "oklch(0.22645 0 0)",
       accentSurface: "oklch(0.22645 0 0)",
       accentSurfaceForeground: "oklch(0.970151 0 0)",
       messageSurface: "oklch(0.22645 0 0)",
       messageForeground: "oklch(0.970151 0 0)",
-      messageAction: "oklch(0.570912 0.210134 263.99)",
-      messageActionForeground: "oklch(1 0 0)",
-      messageActionHover: "oklch(0.534952 0.193102 264.189)",
+      messageAction: "oklch(0.970151 0 0)",
+      messageActionForeground: "oklch(0.186741 0 0)",
+      messageActionHover: "oklch(0.866863 0 0)",
       codeBackground: "oklch(0.22645 0 0)",
       codeForeground: "oklch(0.970151 0 0)",
       sidebar: "oklch(0.186741 0 0)",
@@ -141,7 +144,7 @@ export const UPCOMPUTER_THEME: ThemeDefinition = {
       sidebarBorder: "oklch(0.28908 0 0)",
       terminalBackground: "oklch(0.186741 0 0)",
       terminalForeground: "oklch(0.970151 0 0)",
-      terminalCursor: "oklch(0.842909 0.077305 266.14)",
+      terminalCursor: "oklch(0.970151 0 0)",
       terminalSelection: "oklch(0.374947 0.023714 265.675)",
       terminalScrollbar: "oklch(0.28908 0 0)",
       terminalScrollbarHover: "oklch(0.367681 0 0)",

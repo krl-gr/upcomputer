@@ -32,16 +32,20 @@ bot: keep talking in the same one.
 The agent's working memory of the conversation stays bounded, but the full history is kept. The
 bot can search its older messages when it needs them.
 
-To ask a bot from any other chat, including another bot's chat, pick it from the `@` menu
-anywhere in the message, or start the message with `@` and its name, such as
-`@Release helper prepare version 2.1` or `@Nova, now check the build`. An `@Name` later in the
-text is ordinary text, so "see the comment from @Nova" stays in the open chat. Before you send, the
-composer shows which bot the message goes to. A message goes to one bot: address two and it is not
-sent. The bot reads the latest messages of that chat and replies right there, while its
+To ask a bot from any other chat, including another bot's chat, start the message with `@` and
+its name, typed or picked from the `@` menu, such as `@Release helper prepare version 2.1` or
+`@Nova, now check the build`. Before you send, the composer shows which bot the message goes to.
+The bot reads the latest messages of that chat and replies right there, while its
 own chat keeps the conversation too. Your message and the reply do not start a turn in the chat
 you wrote in; its agent sees the reply the next time you write to it. A busy bot answers once its
 current turn ends. When the bot needs an approval or an answer first, the chat shows a link to
 the bot's chat, where you give it.
+
+Bots named later in a message do not change where it goes. The chat that gets the message is told
+exactly which bots you mean, so in one bot's chat you can write "ask @Nova and @Release helper what
+they think": that bot asks each of them in its own chat and brings the answers back. It can only
+ask bots whose access is not broader than its own. When two bots share a name, pick the one you
+mean from the `@` menu.
 
 A bot's chat uses a compact one-line composer. To get the full composer with its model controls,
 turn on **Settings → Chat → Full composer in bot chats**.

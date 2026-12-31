@@ -63,6 +63,106 @@ html[data-theme-id="upcomputer"] {
   }
 }
 
+/* Blue that means something: links, text selection, the running step, and marks drawn over a
+ * page or a picture, which ink would lose on a page of its own tone. In every other theme it is
+ * the primary color, as upstream paints these. Here primary is ink, so they take the accent. */
+:root {
+  --accent-ink: var(--primary);
+  --accent-ink-foreground: var(--primary-foreground);
+}
+html[data-theme-id="upcomputer"] {
+  --accent-ink: var(--app-theme-accent);
+  --accent-ink-foreground: var(--app-theme-accent-foreground);
+}
+
+/* A field you type in shows its focus in ink. Every click on a field focuses it, so a blue frame
+ * there is decoration; buttons, links and switches keep the blue keyboard focus ring. */
+html[data-theme-id="upcomputer"]
+  :is(
+    .focus-within\:border-ring:not(.border-b):focus-within,
+    .focus-within\:outline-ring:focus-within,
+    .has-focus\:border-ring:has(:focus),
+    .has-focus-visible\:border-ring:has(:focus-visible),
+    [data-slot="input-group"]:has(input:focus-visible, textarea:focus-visible)
+  ):not(:has([aria-invalid="true"])) {
+  --tw-ring-color: color-mix(in srgb, var(--contrast-foreground) 10%, transparent);
+  border-color: color-mix(in srgb, var(--contrast-foreground) 50%, transparent);
+  outline-color: color-mix(in srgb, var(--contrast-foreground) 50%, transparent);
+}
+/* The line under a menu's search field: the field is always focused, so it keeps its grey. */
+html[data-theme-id="upcomputer"] .border-b.focus-within\:border-ring:focus-within {
+  border-color: color-mix(in srgb, var(--contrast-border) 70%, transparent);
+}
+
+/* Colors of what opens over the page: dialogs, menus, popovers, toasts and notices. Dark has the
+ * greys of J3 Code's dialogs (github.com/jeremy-prt/j3-code, j3/themes/j3.json, MIT). J3 has no
+ * light theme, so light keeps the same contrast steps on white: line 1.45:1, body text 6.6:1,
+ * title 15.3:1. index.css recomputes the contrast tokens on these elements. */
+html[data-theme-id="upcomputer"] {
+  --dialog-surface: #ffffff;
+  --dialog-step: #f2f2f2;
+  --dialog-line: #d6d6d6;
+  --dialog-field: #d6d6d6;
+  --dialog-text: #262626;
+  --dialog-muted: #5c5c5c;
+
+  @variant dark {
+    --dialog-surface: #191919;
+    --dialog-step: #252425;
+    --dialog-line: #363636;
+    --dialog-field: #313131;
+    --dialog-text: #efefef;
+    --dialog-muted: #9f9f9f;
+  }
+}
+html[data-theme-id="upcomputer"] :is(.dialog-glass, .dropdown-glass) {
+  --background: var(--dialog-surface);
+  --popover: var(--dialog-surface);
+  --card: var(--dialog-step);
+  --secondary: var(--dialog-step);
+  --muted: var(--dialog-step);
+  --code-background: var(--dialog-step);
+  --foreground: var(--dialog-text);
+  --card-foreground: var(--dialog-text);
+  --popover-foreground: var(--dialog-text);
+  --secondary-foreground: var(--dialog-text);
+  --accent-foreground: var(--dialog-text);
+  --muted-foreground: var(--dialog-muted);
+  --placeholder: var(--dialog-muted);
+  --secondary-label: var(--dialog-muted);
+  --icon-muted: var(--dialog-muted);
+  --border: var(--dialog-line);
+  --input: var(--dialog-field);
+  --primary: var(--dialog-text);
+  --primary-foreground: var(--dialog-surface);
+}
+html[data-theme-id="upcomputer"] .dialog-glass {
+  color: var(--contrast-foreground);
+}
+/* In light, a card one step darker than the dialog hides its own thin line, and a grey step on a
+ * white track reads as the ones not chosen. So cards to choose from are white with the dialog's
+ * line, the chosen one has an ink frame, and the current step is white on grey. */
+html[data-theme-id="upcomputer"]:not(.dark) .dialog-glass {
+  [data-slot="choice-card"] {
+    --card: var(--dialog-surface);
+
+    &:not([data-checked], [aria-pressed="true"], :focus-visible) {
+      --tw-ring-color: var(--dialog-line);
+    }
+    &[aria-pressed="true"] {
+      border-color: var(--dialog-text);
+    }
+  }
+  [data-slot="wizard-steps"] {
+    --background: var(--dialog-step);
+    --card: var(--dialog-surface);
+  }
+}
+/* The dimmed page behind a dialog. */
+html[data-theme-id="upcomputer"] .dialog-backdrop {
+  --background: var(--dialog-surface);
+}
+
 html[data-theme-id="upcomputer"] {
   /* The Up.computer look has no fractal-noise grain on its surfaces. */
   --surface-grain: none;

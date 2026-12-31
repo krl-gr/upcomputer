@@ -40,7 +40,10 @@ import * as BotMentions from "./bots/BotMentions.ts";
 import { BotContextLive, BOTS_RPC_CONTRIBUTION } from "./bots/contributions.ts";
 import { BotMcpToolsLive } from "./bots/BotMcpTools.ts";
 import { ArtifactMcpToolsLive } from "./artifacts/ArtifactMcpTools.ts";
+import * as ArtifactGuestLinks from "./artifacts/ArtifactGuestLinks.ts";
+import { ARTIFACT_GUEST_HTTP_ROUTES } from "./artifacts/artifactGuestHttp.ts";
 import * as Artifacts from "./artifacts/ArtifactService.ts";
+import * as RemoteArtifacts from "./artifacts/RemoteArtifacts.ts";
 import * as ArtifactThumbnails from "./artifacts/ArtifactThumbnails.ts";
 import { ARTIFACTS_RPC_CONTRIBUTION } from "./artifacts/contributions.ts";
 
@@ -68,7 +71,10 @@ export const TaskServicesLive = TaskToolServiceLive.pipe(
       TaskScheduleServiceLive,
       BotMentions.layer.pipe(Layer.provideMerge(Bots.layer)),
       InstructionUpdatesServiceLive,
-      ArtifactThumbnails.layer.pipe(Layer.provideMerge(Artifacts.layer)),
+      Layer.mergeAll(ArtifactThumbnails.layer, ArtifactGuestLinks.layer).pipe(
+        Layer.provideMerge(Artifacts.layer),
+      ),
+      RemoteArtifacts.layer.pipe(Layer.provide(peersLive)),
     ),
   ),
   Layer.provideMerge(taskAgentsLive),
@@ -125,4 +131,5 @@ export const TASKS_SERVER_FEATURE = defineExperimentalServerFeature({
     },
   ],
   rpc: [...TASK_RPC_CONTRIBUTIONS, BOTS_RPC_CONTRIBUTION, ARTIFACTS_RPC_CONTRIBUTION],
+  httpRoutes: ARTIFACT_GUEST_HTTP_ROUTES,
 });

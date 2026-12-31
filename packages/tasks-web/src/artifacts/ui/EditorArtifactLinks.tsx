@@ -63,7 +63,7 @@ export function EditorArtifactLinks(props: {
 
 function HoverCard(props: { readonly environmentId: EnvironmentId; readonly at: LinkAt }) {
   const { anchor, link } = props.at;
-  const { artifact } = useArtifact({ environmentId: props.environmentId, id: link.id });
+  const { artifact } = useArtifact({ environmentId: props.environmentId, ...link });
   return artifact ? (
     <Tooltip open>
       <ThreadHoverCardPopup side="top" anchor={anchor}>

@@ -65,6 +65,7 @@ import { McpInvocationContext } from "../../../../apps/server/src/mcp/McpInvocat
 import { ProviderRegistry } from "../../../../apps/server/src/provider/ProviderRegistry.ts";
 import { featureHeartbeatCounts } from "../../../../apps/server/src/telemetry/HeartbeatCounts.ts";
 import { AnalyticsService } from "../../../../apps/server/src/telemetry/AnalyticsService.ts";
+import { layerTestAnalytics } from "../../../../apps/server/testkit/AnalyticsFixtures.ts";
 import * as ServerSettings from "../../../../apps/server/src/serverSettings.ts";
 import { ServerConfig } from "../../../../apps/server/src/config.ts";
 import { ServerSecretStore } from "../../../../apps/server/src/auth/ServerSecretStore.ts";
@@ -95,6 +96,7 @@ import * as IdAllocator from "../../../provider-core/src/server/IdAllocator.ts";
 import { limitRecoveryCommand } from "../../../../apps/server/src/orchestration-v2/usageLimitRecovery.ts";
 import { checkpointWorkspace } from "../../../provider-testing/src/replayWorkspace.ts";
 import {
+  CloudManagedEndpointRuntime,
   composeExperimentalServerFeatures,
   productFeatureLayer,
   productMcpToolsLayer,
@@ -560,7 +562,10 @@ function makeLayer(
     Layer.provideMerge(db),
     Layer.provideMerge(
       options.analytics === undefined
-        ? Layer.mock(ProviderRegistry)({ getProviders: Effect.succeed([]) })
+        ? Layer.mergeAll(
+            Layer.mock(ProviderRegistry)({ getProviders: Effect.succeed([]) }),
+            layerTestAnalytics,
+          )
         : layerAnalytics(options.analytics),
     ),
     // The tasks Inbox reads these when it is built; these tests never create it.
@@ -577,6 +582,8 @@ function makeLayer(
     Layer.provideMerge(
       Layer.mergeAll(
         Layer.mock(ServerSecretStore)({}),
+        // Guest links for artifacts ask for the Connect address; these tests share nothing.
+        Layer.mock(CloudManagedEndpointRuntime)({ inspectConnector: Effect.succeed(null) }),
         Layer.mock(RepositoryIdentityResolver)({}),
         Layer.mock(ServerEnvironment)({
           getEnvironmentId: Effect.succeed(EnvironmentId.make("environment:task-agents-v2")),

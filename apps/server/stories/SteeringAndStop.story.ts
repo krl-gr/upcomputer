@@ -3,6 +3,7 @@ import { EnvironmentId, RuntimeRequestId, ScheduledTaskId } from "@t3tools/contr
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as Effect from "effect/Effect";
 import { Provider, Story, Thread } from "../testkit/story/Story.ts";
+import { registerMessageNote } from "../src/orchestration-v2/TurnContext.ts";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as DateTime from "effect/DateTime";
 
@@ -150,6 +151,32 @@ describe("Spec: Steering & Completion Races", () => {
       );
     },
   );
+
+  it.effect("explains the bots a message names in a new turn and in a running one", () => {
+    const t1 = Thread.ref("message-note");
+    return Effect.scoped(
+      Effect.andThen(
+        registerMessageNote(({ text }) =>
+          Effect.succeed(text.includes("@Nova") ? "<bots>Nova</bots>" : ""),
+        ),
+        story(
+          Story.runningTurn(t1, "first"),
+          Story.emit(Provider.turnCompleted(t1)),
+          Story.when(Thread.send(t1, "ask @Nova")),
+          Story.turnStarts(t1, /^ask @Nova\n\n<bots>Nova<\/bots>$/),
+          Story.when(Thread.steer(t1, "and @Nova again")),
+          Story.call(Provider.steerTurn, {
+            threadId: t1,
+            text: "and @Nova again\n\n<bots>Nova</bots>",
+          }),
+          Story.succeed(Provider.steerTurn),
+          Story.emit(Provider.turnCompleted(t1)),
+          Story.when(Thread.send(t1, "/review @Nova")),
+          Story.turnStarts(t1, /^\/review @Nova$/),
+        ),
+      ),
+    );
+  });
 
   it.effect("a failed run's unanswered steer does not block the next send", () => {
     const t1 = Thread.ref("failed-with-unanswered-steer");

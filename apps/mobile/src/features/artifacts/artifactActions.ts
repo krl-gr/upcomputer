@@ -4,7 +4,8 @@ import { useGT } from "gt-react-native";
 import * as Dialog from "../../components/ui/Dialog";
 import { artifactStore, showVersion } from "./artifactData";
 
-const messageOf = (cause: unknown) => (cause instanceof Error ? cause.message : String(cause));
+export const messageOf = (cause: unknown) =>
+  cause instanceof Error ? cause.message : String(cause);
 
 /** Restores a version, or moves the artifact in or out of the archive; a refusal is said aloud. */
 export function useArtifactActions(artifact: ScopedArtifact) {

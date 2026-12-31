@@ -1,4 +1,5 @@
 export * from "./agents.ts";
+export * from "./artifactGuestLinks.ts";
 export * from "./artifacts.ts";
 export * from "./bots.ts";
 export * from "./automations.ts";

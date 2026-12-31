@@ -1,13 +1,15 @@
 import type { StaticScreenProps } from "@react-navigation/native";
+import { awayArtifactNotice } from "@t3tools/client-runtime/linked-artifact-notice";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { artifactKey } from "@t3tools/tasks-client/artifacts/artifactKeys";
 import { ArtifactId } from "@t3tools/tasks-contracts/v1";
-import { useGT } from "gt-react-native";
+import { useGT, useMessages } from "gt-react-native";
 import { useEffect, useEffectEvent } from "react";
 import { Platform, View } from "react-native";
 
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { AppBar } from "../../components/ui/AppBar";
+import { useEnvironmentPresentation } from "../../state/presentation";
 import {
   useAndroidWorkspaceBack,
   useWorkspacePageBackButton,
@@ -43,9 +45,12 @@ export function ArtifactRouteScreen(
     environmentId: EnvironmentId.make(params.environmentId),
     id: ArtifactId.make(params.artifactId),
   };
+  const m = useMessages();
   const { artifact, missing, failed, retry } = useArtifact(ref);
+  const { isReady, presentation } = useEnvironmentPresentation(ref.environmentId);
+  const away = isReady && !artifact ? awayArtifactNotice(presentation) : null;
   const title = artifact?.title;
-  // Not always the one in the params: a link does not say which computer has the artifact.
+  // Not always the one in the params: a link may not say which computer has the artifact.
   const environmentId = artifact?.environmentId;
   const report = useEffectEvent((found: ArtifactRouteParams & { readonly title: string }) =>
     props.onArtifact?.(found),
@@ -67,6 +72,8 @@ export function ArtifactRouteScreen(
       )}
       {artifact ? (
         <ArtifactViewer key={artifactKey(ref)} artifact={artifact} chatKey={params.chat ?? null} />
+      ) : away ? (
+        <ArtifactNotice title={m(away.title)} detail={m(away.description)} />
       ) : failed ? (
         <ArtifactNotice title={gt`This artifact didn't load`} onRetry={retry} />
       ) : missing ? (

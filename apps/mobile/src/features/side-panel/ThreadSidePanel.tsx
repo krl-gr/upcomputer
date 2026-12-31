@@ -445,10 +445,10 @@ function SidePanel(props: ThreadSidePanelProps) {
           title: titleOf(tab),
           icon: "shapes",
           titled: true,
-          // The link names no computer, so only an artifact of the chat's own can be read there.
-          ...(tab.artifact.title && tab.artifact.environmentId === String(thread.environmentId)
+          ...(tab.artifact.title
             ? {
                 item: {
+                  environmentId: tab.artifact.environmentId,
                   artifactId: tab.artifact.artifactId,
                   title: tab.artifact.title,
                   icon: "shapes" as const,

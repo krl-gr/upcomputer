@@ -55,12 +55,14 @@ export function withoutComposerRecipientChats<
   return shells.filter((shell) => shell.environmentId !== environmentId || !chats.has(shell.id));
 }
 
+const quotedMention = (value: string) => `@"${value.replace(/["\\]/gu, "\\$&")}"`;
+
 /**
  * What the composer writes for a chosen recipient: quoted when the token has a space, slash, or
  * quote, as the editor's `@"…"` mention, so the whole token shows as one chip.
  */
 export const composerRecipientMention = (value: string) =>
-  /^[^\s@"/]+$/u.test(value) ? `@${value} ` : `@"${value.replace(/["\\]/gu, "\\$&")}" `;
+  /^[^\s@"/]+$/u.test(value) ? `@${value} ` : `${quotedMention(value)} `;
 
 const sameId = (recipient: NamedRecipient, key: string) =>
   recipient.id !== undefined && recipient.id.normalize("NFC") === key.normalize("NFC");
@@ -99,7 +101,7 @@ const endsMention = (text: string, at: number) => {
   return !(JOINING_PUNCTUATION.test(next) && WORD_CHARACTER.test(text.charAt(at + 1)));
 };
 
-interface Mention<R> {
+export interface ComposerRecipientMention<R> {
   readonly recipient: R;
   readonly start: number;
   readonly end: number;
@@ -112,7 +114,7 @@ function mentionAt<R extends NamedRecipient>(
   text: string,
   at: number,
   recipients: ReadonlyArray<R>,
-): Mention<R> | null {
+): ComposerRecipientMention<R> | null {
   const quoted = QUOTED_NAME.exec(text.slice(at + 1));
   if (quoted) {
     const end = at + 1 + quoted[0].length;
@@ -148,23 +150,13 @@ function mentionAt<R extends NamedRecipient>(
     : { recipient: best.recipient, start: at, end: at + 1 + best.length, picked: best.byId };
 }
 
-export type ComposerRecipientMessage<R> =
-  | { readonly recipient: R; readonly text: string }
-  /** More than one recipient is addressed, so the message goes to none of them. */
-  | { readonly recipients: ReadonlyArray<R> };
-
-/**
- * The recipient a prompt is addressed to: a chip picked from the `@` menu anywhere, or an `@Name`
- * that opens the message; any other `@Name` is ordinary text. The opening mention is dropped with
- * the punctuation after it; a chip elsewhere becomes the plain name.
- */
-export function parseComposerRecipientMessage<R extends NamedRecipient>(
-  prompt: string,
+/** Every mention in the text that names a recipient, picked or typed, in order. */
+export function collectComposerRecipientMentions<R extends NamedRecipient>(
+  text: string,
   recipients: ReadonlyArray<R>,
-): ComposerRecipientMessage<R> | null {
-  if (recipients.length === 0) return null;
-  const text = prompt.normalize("NFC");
-  const mentions: Array<Mention<R>> = [];
+): ReadonlyArray<ComposerRecipientMention<R>> {
+  const mentions: Array<ComposerRecipientMention<R>> = [];
+  if (recipients.length === 0) return mentions;
   for (let at = text.indexOf("@"); at !== -1; at = text.indexOf("@", at + 1)) {
     if (!startsMention(text, at)) continue;
     const mention = mentionAt(text, at, recipients);
@@ -172,25 +164,60 @@ export function parseComposerRecipientMessage<R extends NamedRecipient>(
     mentions.push(mention);
     at = mention.end - 1;
   }
-  const opening =
-    mentions[0] !== undefined && text.slice(0, mentions[0].start).trim() === ""
-      ? mentions[0]
-      : null;
-  const addressing = mentions.filter((mention) => mention === opening || mention.picked);
-  const named = [...new Set(addressing.map((mention) => mention.recipient))];
-  if (named.length === 0) return null;
-  if (named.length > 1) return { recipients: named };
-  const recipient = named[0]!;
-  let message = "";
+  return mentions;
+}
+
+/**
+ * The text as it is sent: a recipient picked from the `@` menu reads as its `@Name`, or as
+ * `@` and `sentId` when another recipient shares the name, so whoever reads it can tell which.
+ */
+export function writeComposerRecipients<R extends NamedRecipient>(
+  text: string,
+  recipients: ReadonlyArray<R>,
+  sentId: (recipient: R) => string,
+): string {
+  let written = "";
   let from = 0;
-  for (const mention of addressing) {
-    message += text.slice(from, mention.start);
-    if (mention === opening) {
-      from = mention.end + LEADING_SEPARATOR.exec(text.slice(mention.end))![0].length;
-    } else {
-      message += recipient.name;
-      from = mention.end;
-    }
+  for (const { recipient, start, end, picked } of collectComposerRecipientMentions(
+    text,
+    recipients,
+  )) {
+    if (!picked) continue;
+    const shared = recipients.some(
+      (other) => other !== recipient && sameName(other.name, recipient.name),
+    );
+    // Unquoted, "@Release" before "helper" would read as the recipient "Release helper".
+    const plain = `@${recipient.name}`;
+    const read = shared ? null : mentionAt(plain + text.slice(end), 0, recipients);
+    written += text.slice(from, start);
+    if (shared) written += composerRecipientMention(sentId(recipient)).trimEnd();
+    else if (read?.recipient === recipient && read.end === plain.length) written += plain;
+    else written += quotedMention(recipient.name);
+    from = end;
   }
-  return { recipient, text: (message + text.slice(from)).trim() };
+  return written + text.slice(from);
+}
+
+export interface ComposerRecipientMessage<R> {
+  readonly recipient: R;
+  readonly text: string;
+}
+
+/**
+ * The recipient a prompt is addressed to: only the one whose mention, picked or typed, opens the
+ * message. That mention is dropped with the punctuation after it. Recipients named later are
+ * what the message is about, so they stay in the text and never change where it goes.
+ */
+export function parseComposerRecipientMessage<R extends NamedRecipient>(
+  prompt: string,
+  recipients: ReadonlyArray<R>,
+): ComposerRecipientMessage<R> | null {
+  const text = prompt.normalize("NFC").trim();
+  const opening = text.startsWith("@") ? mentionAt(text, 0, recipients) : null;
+  if (opening === null) return null;
+  const rest = text.slice(opening.end);
+  return {
+    recipient: opening.recipient,
+    text: rest.slice(LEADING_SEPARATOR.exec(rest)![0].length),
+  };
 }

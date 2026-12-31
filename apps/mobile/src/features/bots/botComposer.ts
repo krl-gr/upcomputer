@@ -52,7 +52,7 @@ export function useBotComposerItems(
       : matchMentionBots(bots, threadId, query).map((bot) => ({
           id: `bot:${bot.agent.id}`,
           type: "bot" as const,
-          mention: botMentionText(bot, bots, threadId),
+          mention: botMentionText(bot, bots),
           label: bot.agent.name,
           description:
             (botsSharingName(bot, bots, threadId).length > 0

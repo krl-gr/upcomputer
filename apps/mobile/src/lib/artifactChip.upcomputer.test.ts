@@ -14,9 +14,15 @@ const chips = (text: string) =>
 
 describe("an artifact dropped on the composer", () => {
   it("is one chip with the artifact's title, whatever the title holds", () => {
-    for (const title of ["Weekly metrics", "[Draft] `plan` \\ a@b.md $x$", "Цены 🚀"]) {
-      const source = draggedItemSource({ artifactId: "a1", title, icon: "shapes" })!;
-      expect(source).toContain("(artifact://a1)");
+    const cases = [
+      ["Weekly metrics", "here", "(artifact://a1)"],
+      ["[Draft] `plan` \\ a@b.md $x$", "here", "(artifact://a1)"],
+      ["Цены 🚀", "another-computer", "(artifact://another-computer/a1)"],
+    ] as const;
+    for (const [title, environmentId, href] of cases) {
+      const item = { environmentId, artifactId: "a1", title, icon: "shapes" } as const;
+      const source = draggedItemSource(item, "here")!;
+      expect(source).toContain(href);
       const text = `Compare ${source} with [app.ts](src/app.ts) `;
       const [artifact, file, ...rest] = chips(text);
       expect(artifact).toMatchObject({ type: "artifact", value: title, source });

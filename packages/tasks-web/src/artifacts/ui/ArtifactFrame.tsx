@@ -12,11 +12,18 @@ import { useHtmlRenderTheme } from "../../../../../apps/web/src/hooks/useHtmlRen
 import { FLOATING_ACTIONS_CLEARANCE_CLASS } from "../../ui/FloatingActions.tsx";
 import { ArtifactMarkdown } from "./ArtifactMarkdown.tsx";
 
+/** The part of a version a page is built from. */
+export interface ArtifactFramePage {
+  readonly version: Pick<ArtifactPage["version"], "version" | "content" | "data" | "state">;
+  readonly assets: ArtifactPage["assets"];
+}
+
 export interface ArtifactFrameProps {
-  readonly environmentId: EnvironmentId;
+  /** Missing for a guest, whose browser has no environment. */
+  readonly environmentId?: EnvironmentId | undefined;
   readonly title: string;
   readonly kind: ArtifactKind;
-  readonly page: ArtifactPage;
+  readonly page: ArtifactFramePage;
   readonly annotating: boolean;
   readonly onState: (patch: ArtifactStateInput["patch"]) => void;
   /** The person followed a link in the page. */

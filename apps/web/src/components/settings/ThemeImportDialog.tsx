@@ -139,7 +139,7 @@ function ThemeJsonEditor({
       <textarea
         aria-label={gt`Theme JSON`}
         className={cn(
-          "relative z-10 block min-h-44 w-full resize-y overflow-auto bg-transparent p-3 font-mono text-xs leading-5 caret-foreground outline-none placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground",
+          "relative z-10 block min-h-44 w-full resize-y overflow-auto bg-transparent p-3 font-mono text-xs leading-5 caret-foreground outline-none placeholder:text-muted-foreground selection:bg-(--accent-ink) selection:text-(--accent-ink-foreground)",
           isPlainText ? "text-foreground" : "text-transparent",
         )}
         id={id}
@@ -559,7 +559,7 @@ function ThemeImportBody({
             <div
               className={cn(
                 "flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed px-3 py-3 transition-colors",
-                isDropTarget ? "border-ring bg-accent/20" : "border-border/80 bg-muted/20",
+                isDropTarget ? "border-primary bg-accent/20" : "border-border/80 bg-muted/20",
               )}
               {...dropHandlers}
             >

@@ -11,6 +11,10 @@
       "types": "./src/v1/rpc.ts",
       "import": "./src/v1/rpc.ts"
     },
+    "./artifactGuestPage": {
+      "types": "./src/artifactGuestPage.ts",
+      "import": "./src/artifactGuestPage.ts"
+    },
     "./artifactDocument": {
       "types": "./src/artifactDocument.ts",
       "import": "./src/artifactDocument.ts"

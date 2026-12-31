@@ -22,7 +22,7 @@ export function FloatingActions(props: { readonly children: ReactNode }) {
     <FloatingActionsContext value={true}>
       <div
         data-tasks-floating-actions=""
-        className="pointer-events-none absolute right-3 bottom-3 z-20 flex items-center justify-end gap-2 *:pointer-events-auto"
+        className="pointer-events-none absolute right-3 bottom-3 z-20 flex max-w-[calc(100%-1.5rem)] items-center justify-end gap-2 *:pointer-events-auto"
       >
         {props.children}
       </div>
