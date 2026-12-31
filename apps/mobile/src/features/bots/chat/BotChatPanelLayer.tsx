@@ -15,6 +15,7 @@ import {
   type ReactNode,
 } from "react";
 import { Animated as RNAnimated, Platform } from "react-native";
+import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import {
   KeyboardContext,
   useKeyboardContext,
@@ -37,6 +38,8 @@ import {
   useWorkspacePaneState,
 } from "../../layout/adaptive-workspace-context";
 import { InspectorCloseContext } from "../../layout/inspector-bar-store";
+import type { SidePanelTabId } from "../../side-panel/sidePanelState";
+import { useSidePanel } from "../../side-panel/sidePanelStore";
 import { ChatPreviewContext, publishSplitPanelReveal } from "../../side-panel/splitPanelChat";
 import { BOT_CHAT_FADE_SHARE, BotChatBottomFade } from "./BotChatEdgeFade";
 import { BotChatPanelContext, BotChatScreenContext } from "./botChatPanelContext";
@@ -48,6 +51,7 @@ import {
   setBotChatMenu,
   setBotChatPanelOpen,
   useBotChatChrome,
+  useBotChatMenu,
   useBotChatPanelOpen,
   useBotChatPanelSource,
 } from "./botChatChrome";
@@ -150,10 +154,16 @@ function Layer(props: {
     const idle = requestIdleCallback(() => setWarm(true), { timeout: 2_000 });
     return () => cancelIdleCallback(idle);
   }, [hasPanel]);
-  // A native swipe back on a panel tab goes where the person came from. Any other way off the
-  // chat, such as a link popping to its parent thread, closes the panel and goes on.
-  usePreventRemove(open, ({ data }) => {
-    if (data.action.type === "GO_BACK") return goBackInBotChatPanel(threadKey);
+  const menuOpen = useBotChatMenu(threadKey) !== null;
+  // The iPhone's own swipe back closes an open menu first, and on a panel tab goes where the person
+  // came from. Any other way off the chat, such as a link popping to its parent thread, closes the
+  // panel and goes on.
+  usePreventRemove(open || (menuOpen && Platform.OS === "ios"), ({ data }) => {
+    if (data.action.type === "GO_BACK") {
+      if (menuOpen) setBotChatMenu(threadKey, null);
+      else goBackInBotChatPanel(threadKey);
+      return;
+    }
     close();
     navigation.dispatch(data.action);
   });
@@ -204,33 +214,72 @@ function Layer(props: {
     <>
       <BotChatBottomFade style={fadeStyle} />
       {render ? (
-        <Animated.View
-          className="absolute inset-0 bg-sheet-solid"
-          style={panelStyle}
-          pointerEvents={open ? "auto" : "none"}
-          accessibilityElementsHidden={!open}
-          importantForAccessibility={open ? "auto" : "no-hide-descendants"}
-          {...taps}
-        >
-          <BotChatPanelContext value={panel}>
-            <InspectorCloseContext value={close}>
-              {/* The panel pads its own content clear of the composer. */}
-              <SafeAreaInsetsContext value={{ ...insets, bottom: 0 }}>
-                {/* Not the chat's insets: each of the panel's views gets its own. */}
-                <ContentUnderBarsContext value={null}>
-                  <BotChatScreenContext value={null}>
-                    <PanelFocus shown={open}>
-                      <StillKeyboard>{render()}</StillKeyboard>
-                    </PanelFocus>
-                  </BotChatScreenContext>
-                </ContentUnderBarsContext>
-              </SafeAreaInsetsContext>
-            </InspectorCloseContext>
-          </BotChatPanelContext>
-        </Animated.View>
+        <PanelSwipeBack threadKey={threadKey}>
+          <Animated.View
+            className="absolute inset-0 bg-sheet-solid"
+            style={panelStyle}
+            pointerEvents={open ? "auto" : "none"}
+            accessibilityElementsHidden={!open}
+            importantForAccessibility={open ? "auto" : "no-hide-descendants"}
+            {...taps}
+          >
+            <BotChatPanelContext value={panel}>
+              <InspectorCloseContext value={close}>
+                {/* The panel pads its own content clear of the composer. */}
+                <SafeAreaInsetsContext value={{ ...insets, bottom: 0 }}>
+                  {/* Not the chat's insets: each of the panel's views gets its own. */}
+                  <ContentUnderBarsContext value={null}>
+                    <BotChatScreenContext value={null}>
+                      <PanelFocus shown={open}>
+                        <StillKeyboard>{render()}</StillKeyboard>
+                      </PanelFocus>
+                    </BotChatScreenContext>
+                  </ContentUnderBarsContext>
+                </SafeAreaInsetsContext>
+              </InspectorCloseContext>
+            </BotChatPanelContext>
+          </Animated.View>
+        </PanelSwipeBack>
       ) : null}
     </>
   );
+}
+
+/** The views that only scroll up and down. The rest are pages, code or days dragged sideways. */
+const SWIPED_VIEWS: ReadonlySet<SidePanelTabId | null> = new Set([
+  null,
+  "tasks",
+  "artifacts",
+  "limits",
+  "linkedItems",
+  "sideChat",
+]);
+
+/**
+ * The iPhone's swipe back on a panel tab, from anywhere in it, as the Chat tab and every other
+ * chat have it from UIKit, which turns its own off with no bar on screen. A tab that is dragged
+ * sideways itself, such as an artifact's page, has only the strip at the screen's edge.
+ */
+function PanelSwipeBack(props: { readonly threadKey: string; readonly children: ReactNode }) {
+  const { tabs, active } = useSidePanel(props.threadKey);
+  const swiped =
+    SWIPED_VIEWS.has(active) || tabs.some((tab) => tab.id === active && tab.task !== undefined);
+  const back = useEffectEvent(() => goBackInBotChatPanel(props.threadKey));
+  const swipe = useMemo(
+    () =>
+      // oxlint-disable-next-line react/capitalized-calls -- Gesture.Pan is a gesture factory, not a React component.
+      Gesture.Pan()
+        .enabled(Platform.OS === "ios" && swiped)
+        .maxPointers(1)
+        .activeOffsetX(24)
+        .failOffsetX(-8)
+        .failOffsetY([-14, 14])
+        .onEnd((event) => {
+          if (event.translationX > 72 || event.velocityX > 600) runOnJS(back)();
+        }),
+    [swiped],
+  );
+  return <GestureDetector gesture={swipe}>{props.children}</GestureDetector>;
 }
 
 /**

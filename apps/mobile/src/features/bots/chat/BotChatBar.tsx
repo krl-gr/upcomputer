@@ -1,5 +1,6 @@
 import { ARTIFACT_TAB_FAMILY } from "@t3tools/tasks-client/artifacts/artifactKeys";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { useNavigation } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
 import { useGT } from "gt-react-native";
 import {
@@ -38,7 +39,7 @@ import { useAppearancePreferences } from "../../settings/appearance/AppearancePr
 import { LimitsTabMeter, useLimitsMeterSummary } from "../../usage/LimitsMeter";
 import { useWorkspaceBackNavigation } from "../../layout/workspace/useAndroidWorkspaceNavigation";
 import { SplitPanelChatSource } from "../../side-panel/SplitPanelChatSource";
-import { goBackInBotChatPanel } from "./botChatBack";
+import { goBackInBotChatPanel, useLeaveBotChat } from "./botChatBack";
 import {
   BOT_CHAT_BAR_DROP,
   BOT_CHAT_BAR_HEIGHT,
@@ -55,6 +56,7 @@ import {
   type BotChatTabs,
 } from "./botChatChrome";
 import { BotChatLiftedTab } from "./BotChatLiftedTab";
+import { BotChatPullBackMark, useBotChatPullBack } from "./BotChatPullBack";
 import { ICON_TAB_WIDTH, LAST_GAP, revealTab, ROW_EDGE } from "./botChatTabDrag";
 import { BotChatTaskDragLayer } from "./BotChatTaskDragLayer";
 import { setTaskTabOver, useIsItemLifted } from "./botChatTaskDrag";
@@ -249,6 +251,8 @@ export function BotChatTabStrip(props: {
     },
   });
   const { settle } = drag;
+  const leaveChat = useLeaveBotChat(threadKey);
+  const canGoBack = useNavigation().canGoBack();
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hands a dragged tab back to the row, on the UI thread, once the row has it in its new place
   useLayoutEffect(() => {
     if (landing.current === order) settle();
@@ -275,7 +279,10 @@ export function BotChatTabStrip(props: {
           : menu.id;
   return (
     <>
-      {Platform.OS === "ios" && !beside ? <EdgeSwipe threadKey={threadKey} /> : null}
+      {/* The Chat tab has UIKit's own swipe back, whose edge this strip would take. */}
+      {Platform.OS === "ios" && !beside && (panelOpen || !canGoBack) ? (
+        <EdgeSwipe threadKey={threadKey} />
+      ) : null}
       {menu && model ? (
         <TabMenu
           threadKey={threadKey}
@@ -294,6 +301,8 @@ export function BotChatTabStrip(props: {
       >
         <TabRow
           drag={drag}
+          // The row beside a split view's chat belongs to the panel, with the list still in sight.
+          back={beside ? null : { onPull: closeMenu, onBack: leaveChat }}
           selected={selected}
           iconWidth={iconWidth}
           dragging={held?.dragged === true}
@@ -420,6 +429,8 @@ interface RowTab {
  */
 function TabRow(props: {
   readonly drag: BotChatTabDrag;
+  /** What pulling the row past its start does: it leaves the chat. */
+  readonly back: { readonly onPull: () => void; readonly onBack: () => void } | null;
   readonly selected: string | null;
   readonly dragging: boolean;
   readonly fades: boolean;
@@ -434,6 +445,12 @@ function TabRow(props: {
 }) {
   const { drag, selected, dragging, canLeave, tabs } = props;
   const { scroller, row, scroll, current } = drag;
+  const pull = useBotChatPullBack({
+    drag,
+    enabled: props.back !== null,
+    onPull: () => props.back?.onPull(),
+    onBack: () => props.back?.onBack(),
+  });
   const [view, setView] = useState(0);
   const content = useSharedValue(0);
   const [widths, setWidths] = useState<Readonly<Record<string, number>>>({});
@@ -481,45 +498,48 @@ function TabRow(props: {
   });
   return (
     <View className="flex-1">
-      <Animated.ScrollView
-        ref={scroller}
-        horizontal
-        scrollEnabled={!dragging}
-        showsHorizontalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        accessibilityRole="tablist"
-        // The pill's shadow on Android reaches past the row's edges.
-        style={Platform.OS === "android" ? UNCLIPPED : undefined}
-        contentContainerStyle={ROW_CONTENT}
-        scrollEventThrottle={16}
-        onLayout={(event) => setView(event.nativeEvent.layout.width)}
-        onContentSizeChange={(width) => {
-          content.set(width);
-          // A tab just added to a full row is laid out before the row can scroll that far.
-          reveal(selected, selectedWidth);
-        }}
-        onScroll={drag.onScroll}
-      >
-        {/* Centered by its auto margins, which take no room once the tabs overflow: centering
+      {props.back === null ? null : <BotChatPullBackMark room={pull.room} armed={pull.armed} />}
+      <GestureDetector gesture={pull.gesture}>
+        <Animated.ScrollView
+          ref={scroller}
+          horizontal
+          scrollEnabled={!dragging}
+          showsHorizontalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+          accessibilityRole="tablist"
+          // The pill's shadow on Android reaches past the row's edges.
+          style={Platform.OS === "android" ? UNCLIPPED : undefined}
+          contentContainerStyle={ROW_CONTENT}
+          scrollEventThrottle={16}
+          onLayout={(event) => setView(event.nativeEvent.layout.width)}
+          onContentSizeChange={(width) => {
+            content.set(width);
+            // A tab just added to a full row is laid out before the row can scroll that far.
+            reveal(selected, selectedWidth);
+          }}
+          onScroll={drag.onScroll}
+        >
+          {/* Centered by its auto margins, which take no room once the tabs overflow: centering
             the content instead pushes an overflowing row's ends out of the scroll range. */}
-        <View style={ROW_TABS}>
-          {props.first}
-          {tabs.map((tab) => (
-            <DraggableTab
-              key={tab.id}
-              tab={tab}
-              drag={drag}
-              selected={tab.id === selected}
-              onWidth={(width) =>
-                setWidths((known) =>
-                  known[tab.id] === width ? known : { ...known, [tab.id]: width },
-                )
-              }
-            />
-          ))}
-          <Animated.View style={lastStyle}>{props.last}</Animated.View>
-        </View>
-      </Animated.ScrollView>
+          <Animated.View style={[ROW_TABS, pull.rowStyle]}>
+            {props.first}
+            {tabs.map((tab) => (
+              <DraggableTab
+                key={tab.id}
+                tab={tab}
+                drag={drag}
+                selected={tab.id === selected}
+                onWidth={(width) =>
+                  setWidths((known) =>
+                    known[tab.id] === width ? known : { ...known, [tab.id]: width },
+                  )
+                }
+              />
+            ))}
+            <Animated.View style={lastStyle}>{props.last}</Animated.View>
+          </Animated.View>
+        </Animated.ScrollView>
+      </GestureDetector>
       {props.fades ? (
         <>
           <EdgeFade side="start" scroll={scroll} content={content} view={view} />
@@ -542,7 +562,7 @@ function DraggableTab(props: {
 }) {
   const { tab, drag } = props;
   const { id } = tab;
-  const { current, hold, move, release, remove } = drag;
+  const { current, pulling, hold, move, release, remove } = drag;
   const quoting = useIsItemLifted(tab.itemId);
   const meterSummary = useLimitsMeterSummary(tab.meter === "limits");
   const pressed = useSharedValue(false);
@@ -578,7 +598,7 @@ function DraggableTab(props: {
   // The dragged tab itself takes none: the gap that follows the finger is its place.
   const style = useAnimatedStyle(() => {
     const dragged = current.value;
-    const rest = quoting ? 0.4 : pressed.value ? 0.6 : 1;
+    const rest = quoting ? 0.4 : pressed.value && !pulling.value ? 0.6 : 1;
     if (dragged === null) return { marginLeft: 0, marginRight: 0, opacity: rest };
     if (dragged.id === id) {
       return { marginLeft: 0, marginRight: -dragged.width, opacity: dragged.ghost.at };
