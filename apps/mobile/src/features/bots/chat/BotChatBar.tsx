@@ -1,5 +1,6 @@
 import { ARTIFACT_TAB_FAMILY } from "@t3tools/tasks-client/artifacts/artifactKeys";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { useNavigation } from "@react-navigation/native";
 import * as Haptics from "expo-haptics";
 import { useGT } from "gt-react-native";
 import {
@@ -133,9 +134,10 @@ function EdgeSwipe(props: { readonly threadKey: string }) {
   const goBack = useWorkspaceBackNavigation();
   const panelOpen = useBotChatPanelOpen(threadKey);
   const menu = useBotChatMenu(threadKey);
-  // With no Back button in the top bar, UIKit turns its own swipe back off. This one keeps the
-  // swipe's meaning: from a panel tab it goes where the person came from, and from the chat to the
-  // list. An open menu or keyboard closes first.
+  // UIKit turns its own swipe back off with no Back button of its own in the top bar: on a panel
+  // tab, which hides the bar, and in a chat with nothing under it. This one keeps the swipe's
+  // meaning: from a panel tab it goes where the person came from, and from the chat to the list.
+  // An open menu or keyboard closes first.
   const swipeBack = useEffectEvent(() => {
     if (menu !== null) setBotChatMenu(threadKey, null);
     else if (panelOpen) goBackInBotChatPanel(threadKey);
@@ -249,6 +251,7 @@ export function BotChatTabStrip(props: {
     },
   });
   const { settle } = drag;
+  const canGoBack = useNavigation().canGoBack();
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hands a dragged tab back to the row, on the UI thread, once the row has it in its new place
   useLayoutEffect(() => {
     if (landing.current === order) settle();
@@ -275,7 +278,10 @@ export function BotChatTabStrip(props: {
           : menu.id;
   return (
     <>
-      {Platform.OS === "ios" && !beside ? <EdgeSwipe threadKey={threadKey} /> : null}
+      {/* The Chat tab has UIKit's own swipe back, whose edge this strip would take. */}
+      {Platform.OS === "ios" && !beside && (panelOpen || !canGoBack) ? (
+        <EdgeSwipe threadKey={threadKey} />
+      ) : null}
       {menu && model ? (
         <TabMenu
           threadKey={threadKey}

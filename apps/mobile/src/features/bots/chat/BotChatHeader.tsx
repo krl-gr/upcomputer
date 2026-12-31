@@ -1,3 +1,4 @@
+import { useNavigation } from "@react-navigation/native";
 import { useGT } from "gt-react-native";
 
 import type { AppBarMenu, AppBarTitlePill } from "../../../components/ui/AppBar.types";
@@ -21,20 +22,23 @@ export function BotChatHeader(props: {
   const gt = useGT();
   const { pill } = props;
   const title = <BotChatPill {...pill} />;
+  // UIKit's own Back button, not one of ours that looks like it: without it UIKit turns off the
+  // swipe back that works across the whole screen in every other chat.
+  const nativeBack = useNavigation().canGoBack();
   return (
     <>
       <NativeStackScreenOptions
         optionsVersion={[pill.label, pill.icon, props.hidden]}
         options={{
           headerShown: !props.hidden,
-          headerBackVisible: false,
+          headerBackVisible: nativeBack,
           // The chat's bar is an "editor" bar, which leads with its title. This one centers it.
           unstable_navigationItemStyle: "navigator",
           title: props.title,
           headerTitle: () => title,
         }}
       />
-      {props.hidden ? null : (
+      {props.hidden || nativeBack ? null : (
         <Toolbar placement="left">
           <Toolbar.Button
             accessibilityLabel={gt`Back to the list`}
