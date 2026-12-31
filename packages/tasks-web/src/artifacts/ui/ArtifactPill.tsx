@@ -17,7 +17,7 @@ export function ArtifactPill(props: { readonly children: ReactNode; readonly sta
   );
 }
 
-/** An action in the pill; the main one is blue. */
+/** An action in the pill; the main one is bold. */
 export function ArtifactPillButton({
   main = false,
   className,
@@ -28,7 +28,7 @@ export function ArtifactPillButton({
       type="button"
       className={cn(
         "-mx-1 inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-full px-1 outline-none hover:underline hover:underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring",
-        main && "text-info-foreground",
+        main && "font-semibold",
         className,
       )}
       {...props}

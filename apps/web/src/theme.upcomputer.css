@@ -63,6 +63,37 @@ html[data-theme-id="upcomputer"] {
   }
 }
 
+/* Blue that means something: links, text selection, the running step, and marks drawn over a
+ * page or a picture, which ink would lose on a page of its own tone. In every other theme it is
+ * the primary color, as upstream paints these. Here primary is ink, so they take the accent. */
+:root {
+  --accent-ink: var(--primary);
+  --accent-ink-foreground: var(--primary-foreground);
+}
+html[data-theme-id="upcomputer"] {
+  --accent-ink: var(--app-theme-accent);
+  --accent-ink-foreground: var(--app-theme-accent-foreground);
+}
+
+/* A field you type in shows its focus in ink. Every click on a field focuses it, so a blue frame
+ * there is decoration; buttons, links and switches keep the blue keyboard focus ring. */
+html[data-theme-id="upcomputer"]
+  :is(
+    .focus-within\:border-ring:not(.border-b):focus-within,
+    .focus-within\:outline-ring:focus-within,
+    .has-focus\:border-ring:has(:focus),
+    .has-focus-visible\:border-ring:has(:focus-visible),
+    [data-slot="input-group"]:has(input:focus-visible, textarea:focus-visible)
+  ):not(:has([aria-invalid="true"])) {
+  --tw-ring-color: color-mix(in srgb, var(--contrast-foreground) 10%, transparent);
+  border-color: color-mix(in srgb, var(--contrast-foreground) 50%, transparent);
+  outline-color: color-mix(in srgb, var(--contrast-foreground) 50%, transparent);
+}
+/* The line under a menu's search field: the field is always focused, so it keeps its grey. */
+html[data-theme-id="upcomputer"] .border-b.focus-within\:border-ring:focus-within {
+  border-color: color-mix(in srgb, var(--contrast-border) 70%, transparent);
+}
+
 html[data-theme-id="upcomputer"] {
   /* The Up.computer look has no fractal-noise grain on its surfaces. */
   --surface-grain: none;

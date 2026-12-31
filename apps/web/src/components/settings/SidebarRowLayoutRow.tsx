@@ -520,7 +520,7 @@ function Lane(props: {
       className={cn(
         "flex min-h-11 items-center gap-3 rounded-lg px-3 py-1.5",
         hidden ? "border border-dashed border-border" : "bg-muted/50",
-        props.insertAt !== null && "bg-accent/50 ring-1 ring-ring/50 ring-inset",
+        props.insertAt !== null && "bg-accent/50 ring-1 ring-primary/50 ring-inset",
         props.refusesDrag && "opacity-50",
       )}
     >
@@ -944,7 +944,7 @@ function RowHeightChoice(props: { layout: SidebarRowLayout }) {
             key={choice}
             className={cn(
               "flex cursor-pointer items-center gap-3 rounded-lg border p-2.5 text-sm",
-              (choice === "same") === fixed ? "border-ring/60 bg-accent/40" : "border-border",
+              (choice === "same") === fixed ? "border-primary/60 bg-accent/40" : "border-border",
             )}
           >
             <HeightSketch same={choice === "same"} />

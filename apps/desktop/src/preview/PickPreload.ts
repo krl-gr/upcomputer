@@ -988,7 +988,7 @@ function startAnnotation(
   };
   updateSendHint();
   submit.className +=
-    " h-8 shrink-0 border-primary bg-primary px-3 text-primary-foreground shadow-sm hover:bg-primary/90";
+    " h-8 shrink-0 border-foreground bg-foreground px-3 text-background shadow-sm hover:bg-foreground/85";
   composerRow.appendChild(submit);
   editor.append(composerRow, voiceRow, voiceProgress);
 
@@ -1250,7 +1250,7 @@ function startAnnotation(
   opacity.max = "1";
   opacity.step = "0.05";
   opacity.value = "1";
-  opacity.style.accentColor = PRIMARY;
+  opacity.style.accentColor = "var(--t3-foreground)";
   opacity.addEventListener("input", () => setStyleForSelected("opacity", opacity.value));
   colorsSection.appendChild(createField("Opacity", opacity));
 

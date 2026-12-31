@@ -179,7 +179,7 @@ export function ThemePreviewCircles({
                 <span
                   aria-hidden
                   className="pointer-events-none absolute inset-0 rounded-full"
-                  style={{ boxShadow: "inset 0 0 0 2px var(--ring)" }}
+                  style={{ boxShadow: "inset 0 0 0 2px var(--primary)" }}
                 />
                 <span
                   aria-hidden

@@ -105,7 +105,7 @@ export function ThreadDetailsTasks({
                 step.status === "completed"
                   ? "text-success"
                   : step.status === "running"
-                    ? "text-primary"
+                    ? "text-(--accent-ink)"
                     : "text-muted-foreground/40",
               )}
             >

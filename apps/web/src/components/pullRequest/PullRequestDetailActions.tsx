@@ -224,7 +224,12 @@ function ArmedAutoMergeBadge({ label, queued }: { label: string; queued: boolean
   return (
     <SharedTooltipTrigger
       render={
-        <Badge size="control" variant={queued ? "outline" : "info"} role="img" aria-label={label}>
+        <Badge
+          size="control"
+          variant={queued ? "outline" : "secondary"}
+          role="img"
+          aria-label={label}
+        >
           <span
             className={cn(
               "flex items-center gap-1",
