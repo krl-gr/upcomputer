@@ -57,6 +57,7 @@ const inBrowser = (content: string, onState: OnState) =>
         annotating={false}
         onState={onState}
         onLink={() => {}}
+        onSend={async () => {}}
         onPick={() => {}}
         onEscape={() => {}}
       />

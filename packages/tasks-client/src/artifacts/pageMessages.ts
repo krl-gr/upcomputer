@@ -22,7 +22,17 @@ export type ArtifactPageMessage =
   | { readonly type: "escape" }
   /** Whether the page is dark where the phone's status bar covers it; null when it cannot tell. */
   | { readonly type: "top"; readonly dark: boolean | null }
-  | { readonly type: "link"; readonly href: string };
+  | { readonly type: "link"; readonly href: string }
+  /** A message for the chat. `refusal` says why it may not go there; the page is told either way. */
+  | {
+      readonly type: "send";
+      readonly id: number;
+      readonly text: string;
+      readonly refusal: string | null;
+    };
+
+/** The longest message a page may send to the chat, in characters. */
+export const ARTIFACT_MAX_MESSAGE_LENGTH = 20_000;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -50,8 +60,23 @@ function readPick(message: Record<string, unknown>): ArtifactPick {
   };
 }
 
-/** Reads what a page posted through its bridge. A page may send anything, so most of it is null. */
-export function readArtifactPageMessage(data: unknown): ArtifactPageMessage | null {
+function sendRefusal(message: string, byPerson: boolean): string | null {
+  if (!byPerson) return "A message is only sent when the person clicks or taps.";
+  if (message.trim() === "") return "The message is empty.";
+  if (message.length > ARTIFACT_MAX_MESSAGE_LENGTH)
+    return `The message is longer than ${ARTIFACT_MAX_MESSAGE_LENGTH} characters.`;
+  return null;
+}
+
+/**
+ * Reads what a page posted through its bridge. A page may send anything, so most of it is null.
+ * `byPerson` is the app's own word that someone just clicked or tapped in the page: a script could
+ * ask to follow a link or to send a message on its own.
+ */
+export function readArtifactPageMessage(
+  data: unknown,
+  byPerson: boolean,
+): ArtifactPageMessage | null {
   if (!isRecord(data)) return null;
   switch (data.upArtifact) {
     case "ready":
@@ -66,9 +91,33 @@ export function readArtifactPageMessage(data: unknown): ArtifactPageMessage | nu
         ? { type: "top", dark: data.dark }
         : null;
     case "link":
-      return typeof data.href === "string" ? { type: "link", href: data.href } : null;
+      return byPerson && typeof data.href === "string" ? { type: "link", href: data.href } : null;
+    case "send":
+      return typeof data.id === "number" && typeof data.text === "string"
+        ? {
+            type: "send",
+            id: data.id,
+            text: data.text,
+            refusal: sendRefusal(data.text, byPerson),
+          }
+        : null;
     default:
       return null;
+  }
+}
+
+/** Sends a page's message to the chat unless it was refused, and makes the answer for the page. */
+export async function answerArtifactSend(
+  message: Extract<ArtifactPageMessage, { type: "send" }>,
+  send: (text: string) => Promise<void>,
+) {
+  const answer = (error: string | null) => ({ upArtifact: "sent", id: message.id, error });
+  if (message.refusal !== null) return answer(message.refusal);
+  try {
+    await send(message.text);
+    return answer(null);
+  } catch (error) {
+    return answer(error instanceof Error ? error.message : "The message was not sent.");
   }
 }
 

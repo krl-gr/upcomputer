@@ -1,5 +1,8 @@
 import type { ArtifactPage } from "@t3tools/tasks-client/artifacts/artifactStore";
-import type { ArtifactPageMessage } from "@t3tools/tasks-client/artifacts/pageMessages";
+import {
+  answerArtifactSend,
+  type ArtifactPageMessage,
+} from "@t3tools/tasks-client/artifacts/pageMessages";
 import { artifactPageParts, artifactShell } from "@t3tools/tasks-contracts/artifactDocument";
 import { useGT } from "gt-react-native";
 import { use, useEffect, useEffectEvent, useRef, useState } from "react";
@@ -37,7 +40,9 @@ interface ArtifactPageViewProps {
   readonly page: ArtifactPage;
   readonly insets: ArtifactPageInsets;
   readonly annotating: boolean;
-  readonly onMessage: (message: Exclude<ArtifactPageMessage, { type: "ready" }>) => void;
+  readonly onMessage: (message: Exclude<ArtifactPageMessage, { type: "ready" | "send" }>) => void;
+  /** The person sent a message from the page; rejects when it did not reach a chat. */
+  readonly onSend: (text: string) => Promise<void>;
   /** The page stopped twice soon after it loaded: showing it again would only stop it again. */
   readonly onFailed: () => void;
 }
@@ -120,6 +125,12 @@ function PageWebView(
     if (message === null) return;
     watch.heard(message.type === "ready");
     if (message.type === "batch") return sendBatch(message.batch);
+    if (message.type === "send") {
+      void answerArtifactSend(message, props.onSend).then((answer) =>
+        view.current?.injectJavaScript(sendToPageScript(answer)),
+      );
+      return;
+    }
     if (message.type !== "ready") return props.onMessage(message);
     if (readyAt.current === null) readyAt.current = Date.now();
     // The page starts with what it was built with, which may be old by now.

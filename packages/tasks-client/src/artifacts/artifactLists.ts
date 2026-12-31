@@ -12,6 +12,17 @@ export interface ScopedArtifact extends Artifact {
   readonly environmentId: EnvironmentId;
 }
 
+/** The chat a message from the artifact goes to: the one beside it, or else the one it came from. */
+export function artifactChat<Chat>(
+  { environmentId, sourceThreadId }: ScopedArtifact,
+  beside: ArtifactChat | null,
+  read: (ref: ArtifactChat) => Chat | null,
+): Chat | null {
+  const shown = beside && read(beside);
+  if (shown || sourceThreadId === null) return shown;
+  return read({ environmentId, threadId: sourceThreadId });
+}
+
 export interface ScopedArtifactList extends ArtifactList {
   readonly artifacts: ReadonlyArray<ScopedArtifact>;
 }

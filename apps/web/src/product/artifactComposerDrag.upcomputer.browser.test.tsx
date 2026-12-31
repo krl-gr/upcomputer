@@ -13,6 +13,7 @@ import {
   dispatchedCommands,
   ENVIRONMENT_ID,
   installFakeEnvironment,
+  rejectPendingCommand,
   threadWithHistory,
   type FakeDriver,
 } from "../../test/fakeEnvironment";
@@ -110,4 +111,60 @@ it("sends artifacts dragged from the gallery, the list and a tab as links agents
       }),
     ),
   );
+});
+
+it("sends the person's message to the chat, and tells the page when it did not go", async () => {
+  const thread = threadWithHistory("artifact-send", 1);
+  using _environment = installFakeEnvironment([thread], {
+    acceptCommands: true,
+    holdCommand: (command) => command.type === "message.dispatch" && command.text === "Reject this",
+  });
+  using server = installFakeArtifactServer();
+  const id = server.create({
+    id: "decisions",
+    title: "Decisions",
+    content: `<style>body { padding: 0 } button { display: block; width: 100%; height: 100px }</style>
+      <button data-text="Ship A, hold B">Good</button>
+      <button data-text="Reject this">Refused</button>
+      <button data-long>Long</button>
+      <script>
+        const send = (name, text) => upArtifact.sendMessage(text).then(
+          () => upArtifact.setState({ [name]: "sent" }),
+          (error) => upArtifact.setState({ [name]: error.message }),
+        );
+        for (const button of document.querySelectorAll("button"))
+          button.onclick = () =>
+            send(button.textContent, button.dataset.text ?? "x".repeat(20001));
+        addEventListener("load", () => send("Script", "Nobody clicked"));
+      </script>`,
+  });
+  await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
+  useRightPanelStore
+    .getState()
+    .openFeature(
+      scopeThreadRef(ENVIRONMENT_ID, thread.id),
+      `artifacts.artifact:${ENVIRONMENT_ID}:${id}`,
+    );
+  const answers = () => JSON.parse(server.versions(id)[0]?.state ?? "{}");
+  // The page is a frame in a frame, which no locator reaches: the buttons fill three rows.
+  const click = (row: number) =>
+    page.getByTitle("Decisions v1").click({ position: { x: 50, y: row * 100 + 50 } });
+  const sent = () =>
+    dispatchedCommands().flatMap((command) =>
+      command.type === "message.dispatch" ? [[command.threadId, command.text]] : [],
+    );
+
+  await expect.poll(answers).toEqual({ Script: expect.stringContaining("clicks or taps") });
+  await click(2);
+  await expect.poll(() => answers().Long).toContain("longer than 20000");
+  expect(sent()).toEqual([]);
+
+  await click(0);
+  await expect.poll(() => answers().Good).toBe("sent");
+  expect(sent()).toEqual([[thread.id, "Ship A, hold B"]]);
+
+  await click(1);
+  await vi.waitFor(() => expect(sent()).toHaveLength(2));
+  await rejectPendingCommand("The chat is archived.");
+  await expect.poll(() => answers().Refused).toContain("The chat is archived.");
 });

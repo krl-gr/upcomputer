@@ -48,6 +48,7 @@ const data = optional(
 const PAGE_GUIDE = [
   'kind "html": body markup with its own <style> and <script>, for charts, dashboards, prototypes and tools. It has no network: inline all code, and pass images and fonts as assets.',
   "Keep what the person picks or types with upArtifact.setState({key: value}) and read it back with upArtifact.getState(); it is JSON, and it stays through updates.",
+  "To let the person answer you in one click, give the page a button that calls upArtifact.sendMessage(text): it posts the text as their message in the chat beside the page, or else the chat that made it, and that starts your turn. It works only from a click or tap, up to 20,000 characters, and returns a promise. Disable the button while it runs, show when it was sent, and when it rejects or upArtifact.sendMessage is missing (an older app), offer the text to copy.",
   "Style with the app's CSS variables (--background, --foreground, --muted-foreground, --card, --border, --accent, --accent-foreground, --chart-1 to --chart-6, --radius, --font-sans, --font-mono), so it works in light and dark.",
   "Lay it out for 360px first, then wider. The app shows the title, so start with the content: the top of the page is also its thumbnail. The bottom right corner is covered by the app's menu button.",
   'kind "markdown": a document to read.',

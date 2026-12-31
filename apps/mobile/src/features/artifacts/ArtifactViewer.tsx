@@ -47,6 +47,7 @@ import {
 } from "./ArtifactPill";
 import { useOpenArtifactLink } from "./openArtifact";
 import { useReturnToComposer } from "./returnToComposer";
+import { sendToChat } from "./sendToChat";
 import { artifactViewerState } from "./viewerState";
 
 /** Between the viewer's controls, and from them to the edges of a bot chat's card or the screen's bottom. */
@@ -142,7 +143,7 @@ export function ArtifactViewer(props: {
       },
     ]);
   };
-  const onMessage = (message: Exclude<ArtifactPageMessage, { type: "ready" }>) => {
+  const onMessage = (message: Exclude<ArtifactPageMessage, { type: "ready" | "send" }>) => {
     switch (message.type) {
       case "state":
         if (page)
@@ -324,6 +325,7 @@ export function ArtifactViewer(props: {
           insets={insets}
           annotating={annotating}
           onMessage={onMessage}
+          onSend={(text) => sendToChat(artifact, chatKey, text)}
           onFailed={() => setStopped(page.version.version)}
         />
       )}
