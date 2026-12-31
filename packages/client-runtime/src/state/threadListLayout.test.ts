@@ -83,6 +83,25 @@ it("swaps Snooze into full swipe without promoting the second button when snooze
   expect(resolveThreadSwipeButtons(wake, swipes, active!, true, true)).toEqual(wake);
 });
 
+it("offers Archive as a swipe choice without duplicating it on legacy servers", () => {
+  const archiveSecond = changeThreadSwipe(DEFAULT_THREAD_SWIPES, "secondary", "archive");
+  expect(archiveSecond).toEqual({ full: "settle", secondary: "archive" });
+  const defaults = { primary: "settle", secondary: "snooze" } as const;
+  expect(resolveThreadSwipeButtons(defaults, archiveSecond, active!, true, true)).toEqual({
+    primary: "settle",
+    secondary: "archive",
+  });
+  expect(resolveThreadSwipeButtons(defaults, archiveSecond, active!, false, true)).toEqual({
+    primary: "settle",
+    secondary: null,
+  });
+  const legacyDefaults = { primary: "archive", secondary: "snooze" } as const;
+  expect(resolveThreadSwipeButtons(legacyDefaults, archiveSecond, active!, true, true)).toEqual({
+    primary: "archive",
+    secondary: null,
+  });
+});
+
 describe("buildThreadListItems", () => {
   it("starts each shelf where its rows begin and keeps the open thread under a collapsed one", () => {
     const threads = [

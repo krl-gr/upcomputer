@@ -12,7 +12,7 @@ The app remembers your choices on this device. New environments appear by defaul
 
 Swipe left all the way to move a thread to **Settled**. Swipe it again there to return it to the active list. Swipe partway to see both buttons. **Snooze** lets you choose when the thread returns. To archive or delete a thread, press and hold it.
 
-Change the buttons in **Settings → Appearance → Thread rows → Swipe actions**. A snoozed thread always offers **Wake**.
+Change the buttons in **Settings → Thread rows → Swipe actions** (including **Settle** and **Archive**). A snoozed thread always offers **Wake**.
 
 ## Start a thread
 

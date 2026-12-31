@@ -225,6 +225,7 @@ export function resolveThreadListSwipeActions(input: {
 
 export const THREAD_SWIPE_ACTIONS = [
   "settle",
+  "archive",
   "pin",
   "copy-thread",
   "mark-unread",
@@ -281,10 +282,12 @@ export function resolveThreadSwipeButtons(
     if (id === "mark-unread" && !canMarkThreadUnread(thread)) return null;
     return id;
   }
-  // A missing primary leaves the second button tap-only.
+  // A missing primary leaves the second button tap-only; avoid repeating Archive on legacy servers.
+  const primary = resolve(preferences.full);
+  const secondary = resolve(preferences.secondary);
   return {
-    primary: resolve(preferences.full),
-    secondary: resolve(preferences.secondary),
+    primary,
+    secondary: secondary === primary ? null : secondary,
   } as const;
 }
 

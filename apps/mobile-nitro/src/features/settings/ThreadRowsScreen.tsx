@@ -192,6 +192,7 @@ export function ThreadRowsScreen() {
   const swipes = preferences.threadSwipes;
   const swipeLabels = {
     settle: m(msg({ context: "verb, thread action" })`Settle`),
+    archive: m(msg({ context: "verb, thread action" })`Archive`),
     pin: m(msg({ context: "verb, thread action" })`Pin`),
     "copy-thread": m(msg("Copy thread")),
     "mark-unread": m(msg("Mark unread")),
