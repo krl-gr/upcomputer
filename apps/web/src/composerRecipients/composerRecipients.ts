@@ -22,9 +22,15 @@ import {
   matchComposerRecipients,
   parseComposerRecipientMessage,
   withoutComposerRecipientChats,
+  writeComposerRecipients,
 } from "@t3tools/tasks-client/composerRecipients";
 
-const EMPTY_RECIPIENTS: ReadonlyArray<ExperimentalWebComposerRecipient> = [];
+/** `sentId` is the feature's own id, which the server knows; `id` is unique across features. */
+interface ProductComposerRecipient extends ExperimentalWebComposerRecipient {
+  readonly sentId: string;
+}
+
+const EMPTY_RECIPIENTS: ReadonlyArray<ProductComposerRecipient> = [];
 
 /**
  * Who the composer of `threadId` can address with `@`, from every product feature, with ids
@@ -33,18 +39,31 @@ const EMPTY_RECIPIENTS: ReadonlyArray<ExperimentalWebComposerRecipient> = [];
 function productComposerRecipients(
   environmentId: EnvironmentId,
   threadId: ThreadId | null,
-): ReadonlyArray<ExperimentalWebComposerRecipient> {
+): ReadonlyArray<ProductComposerRecipient> {
   return WEB_PRODUCT.features.flatMap((feature) => {
     if (!feature.composerRecipients) return [];
     try {
-      return feature
-        .composerRecipients({ environmentId, threadId })
-        .map((recipient) => ({ ...recipient, id: `feature:${feature.id}:${recipient.id}` }));
+      return feature.composerRecipients({ environmentId, threadId }).map((recipient) => ({
+        ...recipient,
+        id: `feature:${feature.id}:${recipient.id}`,
+        sentId: recipient.id,
+      }));
     } catch {
       return [];
     }
   });
 }
+
+/** A prompt as the agent and the chat read it: a picked recipient by name, not by menu id. */
+export const withSentRecipients = (environmentId: EnvironmentId, prompt: string) =>
+  prompt.includes("@")
+    ? writeComposerRecipients(
+        prompt,
+        // Every recipient: a message to one bot may name the bot of the chat it is written in.
+        productComposerRecipients(environmentId, null),
+        (recipient) => recipient.sentId,
+      )
+    : prompt;
 
 let recipientsRevision = 0;
 const readRecipientsRevision = () => recipientsRevision;
@@ -137,8 +156,8 @@ const NO_BANNER_ITEMS: ReadonlyArray<ComposerBannerStackItem> = [];
 
 /**
  * The composer line that says, before sending, that the message goes to a recipient instead of
- * the open chat, or that it names more than one and goes to none. `enabled` is false where a
- * send never reroutes, such as while answering a question.
+ * the open chat. `enabled` is false where a send never reroutes, such as while answering a
+ * question.
  */
 export function useComposerRecipientBanner(
   environmentId: EnvironmentId,
@@ -150,18 +169,6 @@ export function useComposerRecipientBanner(
   const recipients = useProductComposerRecipients(environmentId, threadId);
   const message = enabled ? parseComposerRecipientMessage(prompt, recipients) : null;
   if (message === null) return NO_BANNER_ITEMS;
-  if ("recipients" in message) {
-    const names = message.recipients.map((recipient) => `@${recipient.name}`).join(", ");
-    return [
-      {
-        id: "composer-recipient",
-        variant: "warning",
-        icon: createElement(BotIcon),
-        title: gt`Mention one bot per message`,
-        description: gt`This message mentions ${{ names }}. Send each its own message.`,
-      },
-    ];
-  }
   const Icon = message.recipient.icon ?? BotIcon;
   return [
     {
@@ -217,18 +224,6 @@ async function sendComposerRecipientMessage(input: {
       }),
     );
     input.onRefused("still_sending");
-    return false;
-  }
-  if ("recipients" in input.message) {
-    const names = input.message.recipients.map((recipient) => `@${recipient.name}`).join(", ");
-    toastManager.add(
-      stackedThreadToast({
-        type: "warning",
-        title: m(msg("Mention one bot per message")),
-        description: m(msg`This message mentions ${{ names }}. Send each its own message.`),
-      }),
-    );
-    input.onRefused("needs_choice");
     return false;
   }
   const { recipient, text } = input.message;
@@ -287,7 +282,7 @@ async function sendComposerRecipientMessage(input: {
 }
 
 /**
- * Handles sending to a mentioned recipient from the composer. Returns true when the send was
+ * Handles sending a message that opens with a recipient's mention. Returns true when the send was
  * intercepted (sent or refused with a toast), so the caller does not send to the open chat.
  */
 export async function trySendComposerRecipient(input: {
@@ -313,7 +308,7 @@ export async function trySendComposerRecipient(input: {
   if (message === null) return false;
   const sent = await sendComposerRecipientMessage({
     sendKey: `${input.environmentId}:${input.threadId}`,
-    message,
+    message: { ...message, text: withSentRecipients(input.environmentId, message.text) },
     sendContext: input.sendContext,
     draftTarget: input.draftTarget,
     navigate: input.navigate,

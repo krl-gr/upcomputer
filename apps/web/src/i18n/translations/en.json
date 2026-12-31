@@ -13345,8 +13345,6 @@
   "91f72ecf5954cd6b": ["Send ", ["name"], " a message to start."],
   "17e4475d5604fac5": "Sending previous message",
   "89df2482bcd5f66f": "Wait a moment for the earlier mention to finish sending.",
-  "7e2d6ea2c1af1e94": "Mention one bot per message",
-  "1e0cfb8c80d6e1ef": ["This message mentions ", ["names"], ". Send each its own message."],
   "ed17c94f721c1a29": ["Messages to ", ["mention"], " take text only"],
   "31c7aded14d44349": ["Write a message after ", ["mention"]],
   "517d8f2cdf8c89b0": ["Couldn't send to ", ["mention"]],

@@ -8224,8 +8224,6 @@
   "b6e782111676efaf": ["Körningar: ", ["counts"]],
   "6bf0bbc8a84e4c80": "Öppnar botens chatt",
   "e1655219e8e31652": "Fråga den här boten här",
-  "7e2d6ea2c1af1e94": "Nämn en bot per meddelande",
-  "1e0cfb8c80d6e1ef": ["Det här meddelandet nämner ", ["names"], ". Skicka ett eget meddelande till var och en."],
   "dec648dad8c87079": ["Fler än en bot heter ", ["mention"]],
   "4f12fbbde498539d": "Välj boten i @-menyn och skicka igen.",
   "ed17c94f721c1a29": ["Meddelanden till ", ["mention"], " tar bara emot text"],

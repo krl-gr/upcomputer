@@ -9124,8 +9124,6 @@
   "b6e782111676efaf": ["Uruchomienia: ", ["counts"]],
   "6bf0bbc8a84e4c80": "Otwiera czat bota",
   "e1655219e8e31652": "Zapytaj tego bota tutaj",
-  "7e2d6ea2c1af1e94": "Wspomnij jednego bota na wiadomość",
-  "1e0cfb8c80d6e1ef": ["Ta wiadomość wspomina ", ["names"], ". Wyślij każdemu osobną wiadomość."],
   "dec648dad8c87079": ["Więcej niż jeden bot nazywa się ", ["mention"]],
   "4f12fbbde498539d": "Wybierz bota z menu @, a potem wyślij ponownie.",
   "ed17c94f721c1a29": ["Wiadomości do ", ["mention"], " mogą zawierać tylko tekst"],

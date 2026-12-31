@@ -14679,8 +14679,6 @@
   "91f72ecf5954cd6b": ["Aby zacząć, wyślij wiadomość do: ", ["name"], "."],
   "17e4475d5604fac5": "Wysyłanie poprzedniej wiadomości",
   "89df2482bcd5f66f": "Poczekaj chwilę, aż wcześniejsza wzmianka zostanie wysłana.",
-  "7e2d6ea2c1af1e94": "Wspomnij jednego bota na wiadomość",
-  "1e0cfb8c80d6e1ef": ["Ta wiadomość wspomina ", ["names"], ". Wyślij każdemu osobną wiadomość."],
   "ed17c94f721c1a29": ["Wiadomości do ", ["mention"], " mogą zawierać tylko tekst"],
   "31c7aded14d44349": ["Napisz wiadomość po ", ["mention"]],
   "517d8f2cdf8c89b0": ["Nie udało się wysłać do ", ["mention"]],

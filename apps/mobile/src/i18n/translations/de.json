@@ -8666,8 +8666,6 @@
   "b6e782111676efaf": ["Läufe: ", ["counts"]],
   "6bf0bbc8a84e4c80": "Öffnet den Chat des Bots",
   "e1655219e8e31652": "Diesen Bot hier fragen",
-  "7e2d6ea2c1af1e94": "Pro Nachricht nur einen Bot erwähnen",
-  "1e0cfb8c80d6e1ef": ["Diese Nachricht erwähnt ", ["names"], ". Sende jedem eine eigene Nachricht."],
   "dec648dad8c87079": ["Mehr als ein Bot heißt ", ["mention"]],
   "4f12fbbde498539d": "Wähle den Bot im @-Menü aus und sende die Nachricht dann erneut.",
   "ed17c94f721c1a29": ["Nachrichten an ", ["mention"], " akzeptieren nur Text"],

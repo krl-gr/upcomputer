@@ -7991,8 +7991,6 @@
   "b6e782111676efaf": ["Runs: ", ["counts"]],
   "6bf0bbc8a84e4c80": "Opens the bot's chat",
   "e1655219e8e31652": "Ask this bot here",
-  "7e2d6ea2c1af1e94": "Mention one bot per message",
-  "1e0cfb8c80d6e1ef": ["This message mentions ", ["names"], ". Send each its own message."],
   "dec648dad8c87079": ["More than one bot is named ", ["mention"]],
   "4f12fbbde498539d": "Pick the bot from the @ menu, then send it again.",
   "ed17c94f721c1a29": ["Messages to ", ["mention"], " take text only"],
