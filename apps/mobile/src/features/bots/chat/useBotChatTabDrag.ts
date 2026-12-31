@@ -80,8 +80,6 @@ export function useBotChatTabDrag(
   const current = useSharedValue<TabDrag | null>(null);
   /** The tab under a long press, before the finger moves on. */
   const held = useSharedValue<Parameters<typeof pickUpTab>[1] | null>(null);
-  /** The row is being pulled past its start, which takes the finger from the tab under it. */
-  const pulling = useSharedValue(false);
   /** The tab whose copy over the row is mounted, and can take over from the one in it. */
   const ready = useSharedValue<string | null>(null);
   const start = useSharedValue({ x: 0, y: 0 });
@@ -150,13 +148,10 @@ export function useBotChatTabDrag(
   }, [frames, active]);
 
   const [actions] = useState(() => ({
-    /**
-     * A long press on a tab, which may yet be dragged. False while another finger has one, or the
-     * row is pulled: on the iPhone the press still counts down under a finger another gesture has.
-     */
+    /** A long press on a tab, which may yet be dragged. False while another finger has one. */
     hold: (id: string, event: GestureStateChangeEvent<PanGestureHandlerEventPayload>) => {
       "worklet";
-      if (held.value !== null || current.value !== null || pulling.value) return false;
+      if (held.value !== null || current.value !== null) return false;
       start.set({ x: event.absoluteX, y: event.absoluteY });
       finger.set(start.value);
       held.set({ id, height: BOT_CHAT_CONTROL_HEIGHT, grab: { x: event.x, y: event.y } });
@@ -229,8 +224,6 @@ export function useBotChatTabDrag(
     scroll,
     canLeave,
     current,
-    held,
-    pulling,
     ready,
     smoke,
     smokePlace,
