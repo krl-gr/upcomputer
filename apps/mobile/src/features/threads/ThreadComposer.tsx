@@ -144,6 +144,7 @@ import { ComposerQueuedEditAttachments } from "./ComposerQueuedEdit";
 import { watchShownPage } from "./threadForkNavigation";
 import { useComposerCommandMenu } from "./use-composer-command-menu";
 import { routeBotMention } from "../bots/botMention";
+import { BotRecipientLine } from "../bots/BotRecipientLine";
 import { useBotComposerItems } from "../bots/botComposer";
 import { useThreadBot } from "../bots/botsData";
 import { useRoomyBotComposer } from "../bots/chat/botChatComposer";
@@ -1139,6 +1140,13 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
           }}
         >
           {showsCommandMenu ? dictationError : null}
+          {props.isDraft === true || queuedEdit !== null || props.redirectsApproval ? null : (
+            <BotRecipientLine
+              environmentId={props.environmentId}
+              threadId={props.selectedThread.id}
+              draft={draftMessage}
+            />
+          )}
           {showAttachmentStrip ? editingAttachments : null}
           {attachmentBlockReason !== null ? (
             <View className="flex-row items-center gap-1.5 px-4 py-1.5">

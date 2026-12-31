@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  clearComposerRecipientMentions,
+  clearComposerRecipientOfToken,
   composerRecipientMention,
   findComposerRecipient,
-  findComposerRecipientChip,
+  collectComposerRecipientMentions,
   matchComposerRecipients,
   parseComposerRecipientMessage,
   withoutComposerRecipientChats,
@@ -160,8 +162,12 @@ describe("parseComposerRecipientMessage", () => {
     const first = { id: "feature:upcomputer.tasks.web:bot:nova-1", name: "Nova" };
     const second = { id: "feature:upcomputer.tasks.web:bot:nova-2", name: "Nova" };
     expect(findComposerRecipient([first, second], second.id)).toBe(second);
-    expect(findComposerRecipientChip([first, second], second.id)).toBe(second);
-    expect(findComposerRecipientChip([first, second], "Nova")).toBeUndefined();
+    expect(
+      collectComposerRecipientMentions(`ask ${composerRecipientMention(second.id)}and @Nova`, [
+        first,
+        second,
+      ]).map((mention) => mention.recipient),
+    ).toEqual([second, first]);
     expect(
       parseComposerRecipientMessage(`${composerRecipientMention(second.id)}check staging`, [
         first,
@@ -188,6 +194,17 @@ describe("parseComposerRecipientMessage", () => {
   });
 });
 
+describe("clearComposerRecipientOfToken", () => {
+  it("names a recipient only when the token has no other text a chip would hide", () => {
+    const nova = { id: "feature:upcomputer.tasks.web:bot:nova", name: "Nova" };
+    const named = (value: string) => clearComposerRecipientOfToken(value, [nova, inbox]);
+    expect(["nova", nova.id, inbox.name].map(named)).toEqual([nova, nova, inbox]);
+    expect(
+      ["Nova's", "Nova…next", "nova+page.svelte", `${nova.id}'s`, "Inbox manager's"].map(named),
+    ).toEqual([null, null, null, null, null]);
+  });
+});
+
 describe("writeComposerRecipients", () => {
   const write = (text: string, bots: ReadonlyArray<{ id: string; name: string }>) =>
     writeComposerRecipients(text, bots, (bot) => bot.id.replace("menu:", ""));
@@ -203,6 +220,23 @@ describe("writeComposerRecipients", () => {
       "ask @Content Maker (g) and @nova-2 about @src/a.ts",
     );
     expect(write("ask @Nova about this", bots)).toBe("ask @Nova about this");
+  });
+
+  it("reads what it wrote as the same recipients, so a sent message can show them", () => {
+    const maker = { ...bot("maker", "Content Maker (g)"), sentId: "maker" };
+    const first = { ...bot("nova-1", "Nova"), sentId: "nova-1" };
+    const second = { ...bot("nova-2", "Nova"), sentId: "nova-2" };
+    const bots = [maker, first, second];
+    const sent = write(`ask ${pick(maker)}and ${pick(second)}, not @Nova`, bots);
+    expect(
+      clearComposerRecipientMentions(sent, bots).map(({ recipient, start, end }) => [
+        recipient,
+        sent.slice(start, end),
+      ]),
+    ).toEqual([
+      [maker, "@Content Maker (g)"],
+      [second, "@nova-2"],
+    ]);
   });
 
   it("quotes a name that the next word would turn into another recipient", () => {

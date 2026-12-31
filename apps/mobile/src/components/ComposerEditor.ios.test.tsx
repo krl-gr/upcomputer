@@ -132,6 +132,7 @@ vi.mock("./AssistantCitationSheet", () => ({
     return null;
   },
 }));
+vi.mock("../features/bots/botChips", () => ({ useBotChips: () => [], botComposerChip: vi.fn() }));
 vi.mock("../features/threads/useOpenThreadLink", () => ({ useOpenThreadLink: () => vi.fn() }));
 vi.mock("../features/artifacts/openArtifact", () => ({ useOpenArtifact: () => vi.fn() }));
 vi.mock("../state/peerLinks", () => ({ useLinkedEnvironments: () => [] }));

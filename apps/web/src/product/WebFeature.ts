@@ -95,8 +95,8 @@ export interface ExperimentalWebComposerRecipient {
    * the `@` menu. Named later, the recipient is only what the message is about.
    */
   readonly name: string;
-  /** English, from `msg()`; shown through `useMessages()`. */
-  readonly description: string;
+  /** What tells apart recipients that share a name, such as a project; shown as is. */
+  readonly description?: string | undefined;
   readonly icon?: ComponentType<{ readonly className?: string }>;
   /** The recipient's own chat, which `@` then offers only as the recipient, not as a thread. */
   readonly chatThreadId?: ThreadId;

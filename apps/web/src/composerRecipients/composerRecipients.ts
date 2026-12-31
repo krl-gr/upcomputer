@@ -2,7 +2,7 @@ import type { NavigateOptions } from "@tanstack/react-router";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ComposerSendFailureReason } from "@t3tools/contracts/server";
 import * as Cause from "effect/Cause";
-import { getMessages, type M, msg, useGT, useMessages } from "gt-react";
+import { getMessages, msg, useGT } from "gt-react";
 import { BotIcon } from "lucide-react";
 import { createElement, useSyncExternalStore } from "react";
 
@@ -102,7 +102,7 @@ function subscribeForEnvironment(environmentId: EnvironmentId | null) {
 export function useProductComposerRecipients(
   environmentId: EnvironmentId | null,
   threadId: ThreadId | null,
-): ReadonlyArray<ExperimentalWebComposerRecipient> {
+): ReadonlyArray<ProductComposerRecipient> {
   const revision = useSyncExternalStore(
     subscribeForEnvironment(environmentId),
     readRecipientsRevision,
@@ -123,7 +123,6 @@ const composerRecipientsAt = (
 function composerRecipientItems(
   recipients: ReadonlyArray<ExperimentalWebComposerRecipient>,
   query: string,
-  m: M,
 ): ComposerCommandItem[] {
   return matchComposerRecipients(recipients, query).map((recipient) => ({
     id: `recipient:${recipient.id}`,
@@ -132,7 +131,7 @@ function composerRecipientItems(
     name: recipient.name,
     icon: recipient.icon,
     label: recipient.name,
-    description: m(recipient.description),
+    description: recipient.description ?? "",
   }));
 }
 
@@ -142,10 +141,9 @@ export function useComposerRecipientMenu(
   activeThreadId: ThreadId | null,
 ) {
   const recipients = useProductComposerRecipients(environmentId, activeThreadId);
-  const m = useMessages();
   return {
     items: (query: string, enabled: boolean): ComposerCommandItem[] =>
-      enabled ? composerRecipientItems(recipients, query, m) : [],
+      enabled ? composerRecipientItems(recipients, query) : [],
     filterThreads: <S extends { readonly environmentId: string; readonly id: string }>(
       shells: ReadonlyArray<S>,
     ) => withoutComposerRecipientChats(shells, environmentId, recipients),
@@ -178,6 +176,7 @@ export function useComposerRecipientBanner(
       title: gt({
         context: "composer notice: the message being written will be sent to this bot",
       })`Goes to ${{ name: message.recipient.name }}`,
+      description: gt`The answer comes here`,
     },
   ];
 }

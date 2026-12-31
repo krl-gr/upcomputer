@@ -432,7 +432,11 @@ function ComposerMentionNodeView({ node }: NodeViewProps) {
   const nativeDrag = useNativeFileDrag(actions.environmentId, () =>
     resolvePathLinkTarget(path, actions.cwd ?? ""),
   );
-  const recipientNode = useComposerRecipientChipNode(path, CHIP_NODE_SELECTION_CLASS_NAME);
+  const recipientNode = useComposerRecipientChipNode(
+    path,
+    (node.attrs.source as string) ?? "",
+    CHIP_NODE_SELECTION_CLASS_NAME,
+  );
   if (recipientNode) return recipientNode;
   const chip = (
     <ContextChip

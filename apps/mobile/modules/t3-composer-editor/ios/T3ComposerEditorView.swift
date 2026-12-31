@@ -9,6 +9,10 @@ private struct ComposerTokenPayload: Decodable, Equatable {
   let iconUri: String?
   let accent: String?
   let tintsIcon: Bool?
+  /// The glyph's side in ems; a picture, such as a bot's face, needs more room than a glyph.
+  let iconScale: CGFloat?
+  /// Draws the chip as a capsule of this color.
+  let fill: String?
   let detail: String?
   var start: Int
   var end: Int
@@ -1284,7 +1288,9 @@ public final class T3ComposerEditorView: ExpoView, UITextViewDelegate, UITextDro
       label: token.label,
       detail: token.detail,
       icon: icon,
+      iconScale: token.iconScale ?? 1,
       color: color,
+      fill: token.fill.flatMap { UIColor(composerHex: $0) },
       font: chipFont
     )
     let attachment = ComposerTextAttachment(
@@ -1305,7 +1311,9 @@ public final class T3ComposerEditorView: ExpoView, UITextViewDelegate, UITextDro
     label: String,
     detail: String?,
     icon: UIImage?,
+    iconScale: CGFloat,
     color: UIColor,
+    fill: UIColor?,
     font: UIFont
   ) -> UIImage {
     let paragraph = NSMutableParagraphStyle()
@@ -1326,22 +1334,30 @@ public final class T3ComposerEditorView: ExpoView, UITextViewDelegate, UITextDro
         )
       )
     }
-    let iconSide = font.pointSize
-    let iconSlot: CGFloat = icon == nil ? 0 : iconSide * 1.25
-    let padding: CGFloat = 5
+    let iconSide = font.pointSize * iconScale
+    let iconSlot: CGFloat = icon == nil ? 0 : iconSide + font.pointSize * 0.25
+    let padding: CGFloat = fill != nil && icon != nil ? 3 : 5
+    let endPadding: CGFloat = fill == nil ? 5 : 8
     let height = ceil(font.ascender - font.descender)
     // A long path would otherwise draw a chip wider than the composer and clip. Cap the label
     // to the text the editor can actually show and truncate inside it, as Android's
     // `maximumWidth` does, so the chip always fits the line it sits on.
-    let maximumLabelWidth = max(font.pointSize * 3, chipWidthCap - padding * 2 - iconSlot)
+    let maximumLabelWidth = max(font.pointSize * 3, chipWidthCap - padding - endPadding - iconSlot)
     let fullLabelWidth = attributedLabel.size().width
-    widestChip = max(widestChip, ceil(padding * 2 + iconSlot + fullLabelWidth))
+    widestChip = max(widestChip, ceil(padding + endPadding + iconSlot + fullLabelWidth))
     let labelWidth = min(fullLabelWidth, maximumLabelWidth)
-    let width = ceil(padding * 2 + iconSlot + labelWidth)
+    let width = ceil(padding + endPadding + iconSlot + labelWidth)
     let format = UIGraphicsImageRendererFormat.preferred()
     format.opaque = false
     let renderer = UIGraphicsImageRenderer(size: CGSize(width: width, height: height), format: format)
     return renderer.image { _ in
+      if let fill {
+        fill.setFill()
+        UIBezierPath(
+          roundedRect: CGRect(x: 0, y: 0, width: width, height: height),
+          cornerRadius: height / 2
+        ).fill()
+      }
       if let icon {
         icon.draw(
           in: CGRect(x: padding, y: (height - iconSide) / 2, width: iconSide, height: iconSide)
@@ -1374,7 +1390,8 @@ public final class T3ComposerEditorView: ExpoView, UITextViewDelegate, UITextDro
       return nil
     }
 
-    if url.isFileURL, let image = UIImage(contentsOfFile: url.path) {
+    if url.isFileURL || url.scheme == "data",
+       let image = (try? Data(contentsOf: url)).flatMap(UIImage.init(data:)) {
       iconImages[uri] = image
       return image
     }

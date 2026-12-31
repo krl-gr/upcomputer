@@ -291,8 +291,8 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
     );
   };
   const textLinkRegex = useMemo(
-    () => enrichedTextLinkRegex(props.skills, props.models),
-    [props.skills, props.models],
+    () => enrichedTextLinkRegex(props.skills, props.models, props.bots),
+    [props.skills, props.models, props.bots],
   );
   // Recognized text links are added as the text is drawn, so
   // onLinksChange never reports them. Joined so a streaming tick keeps the value.
@@ -313,7 +313,13 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
     menu: NonNullable<ReturnType<NonNullable<typeof props.fileContextMenu>>>;
   } | null>(null);
   const { fileContextMenu, onFileContextMenuAction } = props;
+  const botAt = (url: string) => props.bots?.find((bot) => bot.source === url);
   const onLinkPress = (url: string) => {
+    const bot = botAt(url);
+    if (bot) {
+      props.onBotPress?.(bot);
+      return;
+    }
     const model = enrichedModelReference(url, props.models);
     if (model) {
       Dialog.alert(model.label, enrichedModelDetails(model));
@@ -342,25 +348,27 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
   const linkContextMenuItems =
     Platform.OS === "ios" && (fileContextMenu || props.onLinkPress || props.onImagePress)
       ? Object.fromEntries(
-          linkUrls.map((url) => {
-            const menu = modelContextMenu(url) ??
-              fileContextMenu?.(url) ?? {
-                title: url,
-                actions: [
-                  { id: "enriched-open-link", title: gt`Open link` },
-                  { id: "enriched-copy-link", title: gt`Copy link` },
-                  { id: "enriched-share-link", title: gt`Share link` },
-                ],
-              };
-            return [
-              enrichedLinkVariantPattern(url),
-              menu.actions.map((action) => ({
-                text: action.title,
-                disabled: "disabled" in action && action.disabled,
-                onPress: () => performMenuAction(url, action.id),
-              })),
-            ];
-          }),
+          linkUrls
+            .filter((url) => !botAt(url))
+            .map((url) => {
+              const menu = modelContextMenu(url) ??
+                fileContextMenu?.(url) ?? {
+                  title: url,
+                  actions: [
+                    { id: "enriched-open-link", title: gt`Open link` },
+                    { id: "enriched-copy-link", title: gt`Copy link` },
+                    { id: "enriched-share-link", title: gt`Share link` },
+                  ],
+                };
+              return [
+                enrichedLinkVariantPattern(url),
+                menu.actions.map((action) => ({
+                  text: action.title,
+                  disabled: "disabled" in action && action.disabled,
+                  onPress: () => performMenuAction(url, action.id),
+                })),
+              ];
+            }),
         )
       : undefined;
   const contextClipboardFragment = useMemo(
@@ -431,6 +439,7 @@ export function MobileEnrichedMarkdownText(props: SelectableMarkdownTextProps) {
     const onLinkLongPress =
       Platform.OS === "android" && props.fileContextMenu
         ? ({ url }: { url: string }) => {
+            if (botAt(url)) return;
             const menu = modelContextMenu(url) ??
               props.fileContextMenu?.(url) ?? {
                 title: url,

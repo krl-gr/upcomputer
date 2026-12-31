@@ -60,6 +60,7 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import type { TimestampFormat } from "@t3tools/contracts/settings";
 import { AssistantCitationChip } from "./AssistantCitationChip";
 import { GuestMessageName } from "./guestMessageStyle";
+import { useRecipientMentionChips } from "../../composerRecipients/ComposerRecipientChip";
 import { ModelMentionChip } from "./ModelMentionChip";
 import { TimelineRowTimestamp } from "./TimelineRowParts";
 import { FoldedMessageHeader, useScheduledTaskTitle } from "./TimelineUserMessageRow";
@@ -567,7 +568,9 @@ function QueuedMessageText(props: {
   readonly environmentId: EnvironmentId;
 }) {
   const { text } = props;
-  const chips: Array<{ start: number; end: number; node: ReactNode }> = [];
+  const chips: Array<{ start: number; end: number; node: ReactNode }> = [
+    ...useRecipientMentionChips(text, props.environmentId),
+  ];
   for (const { citation, start, end } of collectAssistantCitations(text)) {
     chips.push({ start, end, node: <AssistantCitationChip key={start} citation={citation} /> });
   }

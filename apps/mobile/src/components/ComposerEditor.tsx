@@ -52,6 +52,7 @@ import { enrichedModelDetails, enrichedModelReference } from "../lib/enrichedLin
 import { useModelMentions } from "../state/model-mentions";
 import { mobilePreferencesAtom } from "../state/preferences";
 import { useOpenArtifact } from "../features/artifacts/openArtifact";
+import { useBotChips } from "../features/bots/botChips";
 import { useOpenThreadLink } from "../features/threads/useOpenThreadLink";
 import { useLinkedEnvironments } from "../state/peerLinks";
 import { ComposerContextSheet } from "./ComposerContextSheet";
@@ -130,6 +131,7 @@ export function ComposerEditor({
   const selected = opened && opened.generation === readResetGeneration() ? opened : null;
   const linkedEnvironments = useLinkedEnvironments(environmentId ?? null);
   const models = useModelMentions(environmentId ?? draft.project?.environmentId, props.value);
+  const bots = useBotChips(environmentId, props.value);
   const contextImports = useAtomValue(composerContextImportsAtom);
   const importing = draftKey ? contextImports[draftKey] === true : false;
   const pasteContext = async (
@@ -319,6 +321,7 @@ export function ComposerEditor({
         {...props}
         ref={editorRef}
         models={models}
+        bots={bots}
         enterBehavior={props.enterBehavior ?? preferredEnterBehavior}
         onChangeText={changeText}
         readResetGeneration={readResetGeneration}
@@ -332,6 +335,7 @@ export function ComposerEditor({
             onInertChipPress?.();
             return;
           }
+          if (bots.some((bot) => bot.source === selection.source)) return;
           const path = composerMentionPath(selection.source, draft.context);
           if (path && onOpenMention) {
             onOpenMention(path);

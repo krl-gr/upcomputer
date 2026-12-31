@@ -546,7 +546,9 @@ class T3ComposerEditorView(context: Context, appContext: AppContext) : ExpoView(
               label = token.label,
               detail = token.detail,
               iconUri = token.iconUri,
-              tintsIcon = token.tintsIcon
+              tintsIcon = token.tintsIcon,
+              iconScale = token.iconScale,
+              fill = T3ContextChip.color(token.fill, Color.TRANSPARENT)
             ),
             fontSize = editor.textSize,
             chipTypeface = chipTypeface,
@@ -600,6 +602,8 @@ private data class ComposerToken(
   val accent: String,
   val iconUri: String,
   val tintsIcon: Boolean,
+  val iconScale: Float,
+  val fill: String,
   val start: Int,
   val end: Int
 )
@@ -656,6 +660,8 @@ private fun parseTokens(value: String): List<ComposerToken> = try {
       accent = token.optString("accent"),
       iconUri = if (token.isNull("iconUri")) "" else token.optString("iconUri"),
       tintsIcon = token.optBoolean("tintsIcon"),
+      iconScale = token.optDouble("iconScale", 1.0).toFloat(),
+      fill = token.optString("fill"),
       start = token.optInt("start"),
       end = token.optInt("end"),
     )

@@ -42,6 +42,7 @@ import {
   isImageAttachment,
   isVideoAttachment,
 } from "../../types";
+import { RecipientMentionsContext } from "../../composerRecipients/ComposerRecipientChip";
 import ChatMarkdown from "../ChatMarkdown";
 import {
   ArrowRightIcon,
@@ -1590,17 +1591,19 @@ const UserMessageBody = memo(function UserMessageBody(props: {
     return props.renderContextReference ? props.renderContextReference(reference) : reference.label;
   };
   return (
-    <ChatMarkdown
-      text={text}
-      cwd={props.markdownCwd}
-      threadRef={ctx.threadRef ?? undefined}
-      skills={props.skills}
-      className="text-message-foreground user-message-markdown"
-      lineBreaks
-      parseRawHtml={false}
-      extensions={USER_MESSAGE_MARKDOWN}
-      renderContextReference={secrets.length ? renderReference : props.renderContextReference}
-      headingLevelOffset={MESSAGE_HEADING_LEVEL}
-    />
+    <RecipientMentionsContext value={ctx.threadRef?.environmentId ?? null}>
+      <ChatMarkdown
+        text={text}
+        cwd={props.markdownCwd}
+        threadRef={ctx.threadRef ?? undefined}
+        skills={props.skills}
+        className="text-message-foreground user-message-markdown"
+        lineBreaks
+        parseRawHtml={false}
+        extensions={USER_MESSAGE_MARKDOWN}
+        renderContextReference={secrets.length ? renderReference : props.renderContextReference}
+        headingLevelOffset={MESSAGE_HEADING_LEVEL}
+      />
+    </RecipientMentionsContext>
   );
 });
