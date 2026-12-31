@@ -53,6 +53,8 @@ export interface ChatsSidebarHomeProps {
   readonly onProjectChange: (projectKey: string | null) => void;
   readonly onStartNewTask: () => void;
   readonly onNewThreadInProject: (project: EnvironmentProject) => void;
+  readonly onSettleThread: SidebarThreadRowActions["onSettle"];
+  readonly onUnsettleThread: SidebarThreadRowActions["onUnsettle"];
   readonly onArchiveThread: SidebarThreadRowActions["onArchive"];
   readonly onDeleteThread: SidebarThreadRowActions["onDelete"];
   readonly onRenameThread: SidebarThreadRowActions["onRename"];
@@ -71,6 +73,7 @@ export interface ChatsSidebarListInput {
   readonly items: ReadonlyArray<ThreadListRowItem>;
   /** HomeScreen's empty-list title, for the open Threads group when nothing is listed. */
   readonly emptyThreadsHint: string;
+  readonly threadSwipes: RowProps["threadSwipes"];
   readonly rowLayout: SidebarRowLayout;
   readonly projectScopes: ReadonlyArray<HomeProjectScope>;
   readonly projectByKey: ReadonlyMap<string, EnvironmentProject>;
@@ -148,6 +151,8 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
     input.projectByKey.get(scopedProjectKey(environmentId, projectId)) ?? null;
   const actions: SidebarThreadRowActions = {
     onSelect: input.onSelectThread,
+    onSettle: home.onSettleThread,
+    onUnsettle: home.onUnsettleThread,
     onArchive: home.onArchiveThread,
     onDelete: home.onDeleteThread,
     onRename: home.onRenameThread,
@@ -283,6 +288,9 @@ export function useChatsSidebarList(home: ChatsSidebarHomeProps, input: ChatsSid
         }
         environmentMachine={environmentsState.machineByEnvironmentId.get(thread.environmentId)}
         timeLabel={item.timeLabel}
+        variant={item.item.variant}
+        threadSwipes={input.threadSwipes}
+        settlementSupported={environmentsState.settlementEnvironmentIds.has(thread.environmentId)}
         snoozed={item.item.snoozed}
         snoozeWakeLabel={item.snoozeWakeLabelText}
         snoozePresetMinute={item.snoozePresetMinute ?? input.snoozePresetMinute}

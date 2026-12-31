@@ -43,7 +43,7 @@ import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import { toServerClock } from "@t3tools/client-runtime/clock";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { issueChoiceLabels } from "@t3tools/client-runtime/issue-presentation";
-import { UPCOMPUTER_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
+import { useSnoozeMenuItems, useThreadSwipeButtons } from "../home/useThreadSwipeButtons";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
 import { canMarkThreadUnread } from "@t3tools/client-runtime/state/thread-selection";
@@ -148,7 +148,6 @@ import {
   resolveThreadListSnoozePresets,
   resolveThreadListStatus,
   resolveThreadListSwipeActions,
-  resolveThreadSwipeButtons,
   THREAD_LIST_SETTLED_PAGE_COUNT,
   threadHasUnseenCompletion,
   threadListMinute,
@@ -831,17 +830,12 @@ export const ThreadListGroupHeader = memo(function ThreadListGroupHeader(props: 
           } satisfies MenuAction,
         ]
       : []),
-    // Up.computer has no settled threads.
-    ...(UPCOMPUTER_PRODUCT_FLAGS.threadSettlement
-      ? [
-          {
-            id: GROUP_MENU_ACTION_IDS.settle,
-            title: settled ? gt`Reopen group` : gt`Settle group`,
-            image: settled ? "arrow.uturn.backward" : "checkmark",
-            attributes: { disabled: !props.canSettle },
-          } satisfies MenuAction,
-        ]
-      : []),
+    {
+      id: GROUP_MENU_ACTION_IDS.settle,
+      title: settled ? gt`Reopen group` : gt`Settle group`,
+      image: settled ? "arrow.uturn.backward" : "checkmark",
+      attributes: { disabled: !props.canSettle },
+    },
     snoozed
       ? {
           id: GROUP_MENU_ACTION_IDS.wake,
@@ -1809,21 +1803,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     const minute = threadListMinute(new Date().toISOString());
     if (minute > snoozeMinute) setTouchedSnoozeMinute(minute);
   };
-  const snoozeMenuItems = useCallback(
-    (presets: typeof snoozePresets) => [
-      ...presets.map((preset) => ({
-        id: `snooze:${preset.id}`,
-        title: preset.label,
-        subtitle: preset.whenLabel,
-      })),
-      { id: "snooze:custom", title: gt({ context: "custom snooze time" })`Custom…`, subtitle: "" },
-    ],
-    [gt],
-  );
-  const snoozePresetActions = useMemo(
-    () => snoozeMenuItems(snoozePresets),
-    [snoozeMenuItems, snoozePresets],
-  );
+  const { snoozeMenuItems, snoozePresetActions } = useSnoozeMenuItems(snoozePresets);
   const reorderMenuItems = useMemo<MenuAction[]>(
     () =>
       props.reorderSupported === true
@@ -2230,111 +2210,17 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       props.snoozePresets,
     ],
   );
-  const defaultAction = useMemo(() => {
-    if (swipeActions.primary === "archive") {
-      return {
-        accessibilityLabel: gt`Archive ${{ title: thread.title }}`,
-        icon: "archivebox" as const,
-        label: gt({ context: "verb, thread action" })`Archive`,
-        onPress: handleArchive,
-      };
-    }
-    if (swipeActions.primary === "unsnooze") {
-      return {
-        accessibilityLabel: gt`Wake ${{ title: thread.title }} now`,
-        icon: "clock" as const,
-        label: gt({ context: "verb, thread action" })`Wake`,
-        onPress: handleUnsnooze,
-      };
-    }
-    return swipeActions.primary === "unsettle"
-      ? {
-          accessibilityLabel: gt`Un-settle ${{ title: thread.title }}`,
-          icon: "arrow.uturn.backward" as const,
-          label: gt({ context: "verb, thread action" })`Un-settle`,
-          onPress: handleUnsettle,
-        }
-      : {
-          accessibilityLabel: gt`Settle ${{ title: thread.title }}`,
-          icon: "checkmark" as const,
-          label: gt({ context: "verb, thread action" })`Settle`,
-          onPress: handleSettle,
-        };
-  }, [
-    gt,
-    handleArchive,
-    handleSettle,
-    handleUnsettle,
-    handleUnsnooze,
-    swipeActions.primary,
-    thread.title,
-  ]);
-  const resolvedButtons = resolveThreadSwipeButtons(
-    swipeActions,
-    props.threadSwipes,
+  const { buttons, primaryAction, secondaryAction } = useThreadSwipeButtons({
     thread,
+    swipeActions,
+    threadSwipes: props.threadSwipes,
     canOperateThread,
-    props.pinningSupported,
-  );
-  // Archive needs the server, unlike the Settle it stands in for; Snooze still works offline.
-  const offered = (id: typeof resolvedButtons.primary) =>
-    id === "archive" && !canOperateThread ? null : id;
-  const buttons = {
-    primary: offered(resolvedButtons.primary),
-    secondary: offered(resolvedButtons.secondary),
-  };
-  function swipeButton(id: typeof buttons.primary) {
-    if (id === null) return null;
-    if (id === swipeActions.primary) return defaultAction;
-    if (id === "snooze") {
-      const title = gt`Snooze until`;
-      return {
-        accessibilityLabel: gt`Choose when to snooze ${{ title: thread.title }}`,
-        icon: "clock" as const,
-        label: gt({ context: "verb, thread action" })`Snooze`,
-        menu: { actions: snoozePresetActions, onPressAction: handleMenuAction, title },
-        onPress: () => {
-          // A screen reader gets here without the touch that brings the row's snooze times up to date.
-          const presets = resolveThreadListSnoozePresets(
-            {
-              secondary: snoozeSecondary,
-              now: threadListMinute(new Date().toISOString()),
-              presets: snoozePresetSettings,
-            },
-            m,
-          );
-          return Dialog.choose(
-            title,
-            snoozeMenuItems(presets).map((item) => ({
-              text: [item.title, item.subtitle].filter(Boolean).join(" · "),
-              onPress: () => handleMenuAction({ nativeEvent: { event: item.id } }, presets),
-            })),
-          );
-        },
-      };
-    }
-    const [label, icon] =
-      id === "pin"
-        ? ([gt({ context: "verb, thread action" })`Pin`, "pin"] as const)
-        : id === "unpin"
-          ? ([gt({ context: "verb, thread action" })`Unpin`, "pin.slash"] as const)
-          : id === "copy-thread"
-            ? ([gt`Copy`, "text.bubble"] as const)
-            : ([
-                gt({ context: "short swipe button to mark a thread unread" })`Unread`,
-                "envelope.badge",
-              ] as const);
-    const name =
-      id === "copy-thread" ? gt`Copy thread` : id === "mark-unread" ? gt`Mark unread` : label;
-    return {
-      label,
-      icon,
-      accessibilityLabel: `${name}, ${thread.title}`,
-      onPress: () => handleMenuAction({ nativeEvent: { event: id } }),
-    };
-  }
-  const primaryAction = swipeButton(buttons.primary ?? buttons.secondary);
-  const secondaryAction = buttons.primary === null ? null : swipeButton(buttons.secondary);
+    pinningSupported: props.pinningSupported,
+    snoozePresetSettings,
+    snoozeMenuItems,
+    snoozePresetActions,
+    handleMenuAction,
+  });
   const canUseMenu =
     canOperateThread ||
     (triageOnly &&

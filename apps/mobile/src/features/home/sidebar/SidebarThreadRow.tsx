@@ -61,6 +61,9 @@ import {
 import type { ThreadRowProviderInstance } from "../../threads/thread-provider-instance";
 import { ThreadSearchMatchExcerpt } from "../../threads/thread-search-match";
 import {
+  type ThreadListVariant,
+  type ThreadSwipePreferences,
+  resolveThreadListSwipeActions,
   resolveThreadListProviderStack,
   resolveThreadListSnoozeMenuSelection,
   resolveThreadListSnoozePresets,
@@ -71,7 +74,9 @@ import {
 } from "../../threads/turnThreadIntoProject";
 import { useCanShareWithGuest } from "../../threads/useCanShareWithGuest";
 import { useSwipeRowDormant } from "../swipe-row-activation";
-import { ThreadSwipeable } from "../thread-swipe-actions";
+import { canSnooze } from "@t3tools/client-runtime/state/thread-settled";
+import { useSnoozeMenuItems, useThreadSwipeButtons } from "../useThreadSwipeButtons";
+import { ThreadSwipeable, type ThreadSwipeAccessibility } from "../thread-swipe-actions";
 import { threadCanArchive } from "../threadArchive";
 import { NoProjectIcon } from "./NoProjectIcon";
 import { SidebarRowLines } from "./SidebarRowLines";
@@ -85,6 +90,8 @@ const SIDEBAR_ROW_MARGIN = 8;
 
 export interface SidebarThreadRowActions {
   readonly onSelect: (thread: EnvironmentThreadShell) => void;
+  readonly onSettle: (thread: EnvironmentThreadShell) => void;
+  readonly onUnsettle: (thread: EnvironmentThreadShell) => void;
   readonly onArchive: (thread: EnvironmentThreadShell) => void;
   readonly onDelete: (thread: EnvironmentThreadShell) => void;
   readonly onRename: (thread: EnvironmentThreadShell) => void;
@@ -129,7 +136,7 @@ export interface SidebarThreadRowSurfaceProps {
   readonly onOpenIssues?: (() => void) | undefined;
   readonly searchMatch?: EnvironmentThreadSearchMatch | undefined;
   readonly searchQuery?: string | undefined;
-  readonly accessibilityHint?: string | undefined;
+  readonly swipeAccessibility?: ThreadSwipeAccessibility | undefined;
   readonly track?: ComponentProps<typeof RowPressable>["track"];
   readonly onPress: () => void;
 }
@@ -259,6 +266,7 @@ export function SidebarThreadRowSurface(props: SidebarThreadRowSurfaceProps) {
   const groupInset = sidebar ? -SIDEBAR_ROW_MARGIN : THREAD_LIST_GROUP_INSETS.marginLeft;
   const hasRunCounts = props.runCounts.length > 0 && !props.snoozed;
   const accessibilityActions = [
+    ...(props.swipeAccessibility?.accessibilityActions ?? []),
     ...(props.onOpenPullRequests && prBadgeLabel
       ? [{ name: "openPullRequests", label: prBadgeLabel }]
       : []),
@@ -296,11 +304,11 @@ export function SidebarThreadRowSurface(props: SidebarThreadRowSurfaceProps) {
       ]
         .filter(Boolean)
         .join(", ")}
-      accessibilityHint={props.accessibilityHint}
       accessibilityActions={accessibilityActions.length > 0 ? accessibilityActions : undefined}
       onAccessibilityAction={
         accessibilityActions.length > 0
           ? (event) => {
+              props.swipeAccessibility?.onAccessibilityAction(event);
               if (event.nativeEvent.actionName === "openPullRequests") {
                 props.onOpenPullRequests?.();
               }
@@ -401,8 +409,7 @@ export function SidebarThreadRowSurface(props: SidebarThreadRowSurfaceProps) {
 
 /**
  * A thread row of the Chats list: rendered from `rowLayout` (by default one clean line with
- * project icons, inline status word, title, and run counts or time). Swiping shows Archive and
- * Delete; a long press opens the desktop's thread menu.
+ * project icons, inline status word, title, and run counts or time). A long press opens the thread menu.
  */
 export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
   readonly thread: EnvironmentThreadShell;
@@ -422,6 +429,9 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
   readonly snoozeWakeLabel: string | undefined;
   readonly snoozePresetMinute: string;
   readonly snoozePresets: ReadonlyArray<SnoozePresetSetting> | undefined;
+  readonly variant: ThreadListVariant;
+  readonly threadSwipes: ThreadSwipePreferences;
+  readonly settlementSupported: boolean;
   readonly snoozeSupported: boolean;
   readonly pinningSupported: boolean;
   readonly titleRegenerationSupported: boolean;
@@ -485,31 +495,32 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
 
   // The list puts its minute on a row only while the thread can snooze.
   const now = props.snoozePresetMinute;
+  const swipeActions = resolveThreadListSwipeActions({
+    variant: props.variant,
+    settlementSupported: props.settlementSupported,
+    snoozeSupported: props.snoozeSupported,
+    snoozable: now !== "" && canSnooze(thread, { now }),
+    snoozed: props.snoozed,
+  });
   const snoozePresets = resolveThreadListSnoozePresets(
     {
-      secondary: props.snoozeSupported && now !== "" ? "snooze" : null,
+      secondary: swipeActions.secondary,
       now,
       presets: props.snoozePresets,
     },
     m,
   );
+  const { snoozeMenuItems, snoozePresetActions } = useSnoozeMenuItems(snoozePresets);
   const workspacePath = thread.worktreePath ?? props.project?.workspaceRoot ?? null;
   const menuActions = sidebarThreadMenuActions(
     {
       branch: thread.branch,
-      pinned: props.pinningSupported ? thread.pinnedAt != null : null,
-      snooze: props.snoozed
-        ? "wake"
-        : snoozePresets.length > 0
-          ? [
-              ...snoozePresets.map((preset) => ({
-                id: `snooze:${preset.id}`,
-                title: preset.label,
-                subtitle: preset.whenLabel,
-              })),
-              { id: "snooze:custom", title: gt({ context: "custom snooze time" })`Custom…` },
-            ]
+      settlement:
+        swipeActions.primary === "settle" || swipeActions.primary === "unsettle"
+          ? swipeActions.primary
           : null,
+      pinned: props.pinningSupported ? thread.pinnedAt != null : null,
+      snooze: props.snoozed ? "wake" : snoozePresets.length > 0 ? snoozePresetActions : null,
       regenerateTitle: props.titleRegenerationSupported
         ? thread.titleRegeneration != null
           ? "running"
@@ -535,7 +546,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
     },
     m,
   );
-  const handleMenu = ({ nativeEvent }: { readonly nativeEvent: { readonly event: string } }) => {
+  const handleMenu = (
+    { nativeEvent }: { readonly nativeEvent: { readonly event: string } },
+    displayedPresets = snoozePresets,
+  ) => {
     const event = nativeEvent.event;
     if (event === "new-thread-on-branch") actions.onNewThreadOnBranch(thread);
     if (event === "pin") actions.onPin(thread);
@@ -580,6 +594,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
       openSettings(navigation, "SettingsProjectOverview", {
         project: { environmentId: thread.environmentId, projectId: thread.projectId },
       });
+    if (event === "settle") actions.onSettle(thread);
+    if (event === "unsettle") actions.onUnsettle(thread);
     if (event === "archive") actions.onArchive(thread);
     if (event === "delete") actions.onDelete(thread);
     if (event === "snooze:custom") {
@@ -588,7 +604,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
     }
     const selection = resolveThreadListSnoozeMenuSelection({
       event,
-      displayedPresets: snoozePresets,
+      displayedPresets,
       now: new Date(),
       presets: props.snoozePresets,
       resolve: m,
@@ -601,7 +617,18 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
       );
   };
 
-  const row = (close: () => void) => (
+  const { buttons, primaryAction, secondaryAction } = useThreadSwipeButtons({
+    thread,
+    swipeActions,
+    threadSwipes: props.threadSwipes,
+    canOperateThread: canOperate,
+    pinningSupported: props.pinningSupported,
+    snoozePresetSettings: props.snoozePresets,
+    snoozeMenuItems,
+    snoozePresetActions,
+    handleMenuAction: handleMenu,
+  });
+  const row = (close: () => void, accessibility?: ThreadSwipeAccessibility) => (
     <SidebarThreadRowSurface
       thread={thread}
       project={props.project}
@@ -628,7 +655,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
       onOpenIssues={issueCount > 0 ? handleOpenIssues : undefined}
       searchMatch={props.searchMatch}
       searchQuery={props.searchQuery}
-      accessibilityHint={canOperate ? gt`Opens the thread. Swipe left to archive.` : undefined}
+      swipeAccessibility={accessibility}
       track="sidebar.thread"
       onPress={() => {
         close();
@@ -638,6 +665,18 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
   );
 
   if (!canOperate) return row(() => undefined);
+  const withMenu = (close: () => void, accessibility?: ThreadSwipeAccessibility) => (
+    <Menu
+      accessibilityLabel={thread.title}
+      actions={menuActions}
+      onPressAction={handleMenu}
+      shouldOpenOnLongPress
+      track="sidebar.thread_menu"
+    >
+      {row(close, accessibility)}
+    </Menu>
+  );
+
   return (
     <View collapsable={false}>
       {customSnoozeOpen ? (
@@ -646,40 +685,30 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: {
           onSnooze={(until) => actions.onSnooze(thread, until)}
         />
       ) : null}
-      <ThreadSwipeable
-        dormant={dormant}
-        threadKey={`${thread.environmentId}:${thread.id}`}
-        backgroundColor={colors[sidebar ? "--color-drawer" : "--color-screen"]}
-        compactActions
-        enableTrackpadSwipe
-        fullSwipeAction="primary"
-        fullSwipeWidth={props.fullSwipeWidth ?? windowWidth - 32}
-        listAnimatesLayout
-        onDelete={() => actions.onDelete(thread)}
-        onSwipeableClose={props.onSwipeableClose}
-        onSwipeableWillOpen={props.onSwipeableWillOpen}
-        primaryAction={{
-          accessibilityLabel: gt`Archive ${{ title: thread.title }}`,
-          icon: "up.archive",
-          label: gt({ context: "verb, thread action" })`Archive`,
-          onPress: () => actions.onArchive(thread),
-        }}
-        resetKey={`${thread.environmentId}:${thread.id}:${thread.pinnedAt}:${thread.snoozedUntil}`}
-        simultaneousWith={props.simultaneousSwipeGesture}
-        threadTitle={thread.title}
-      >
-        {(close) => (
-          <Menu
-            accessibilityLabel={thread.title}
-            actions={menuActions}
-            onPressAction={handleMenu}
-            shouldOpenOnLongPress
-            track="sidebar.thread_menu"
-          >
-            {row(close)}
-          </Menu>
-        )}
-      </ThreadSwipeable>
+      {!primaryAction ? (
+        withMenu(() => undefined)
+      ) : (
+        <ThreadSwipeable
+          dormant={dormant}
+          threadKey={`${thread.environmentId}:${thread.id}`}
+          backgroundColor={colors[sidebar ? "--color-drawer" : "--color-screen"]}
+          compactActions
+          enableTrackpadSwipe
+          fullSwipeAction={buttons.primary === null ? "none" : "primary"}
+          fullSwipeWidth={props.fullSwipeWidth ?? windowWidth - 32}
+          listAnimatesLayout
+          onDelete={() => actions.onDelete(thread)}
+          onSwipeableClose={props.onSwipeableClose}
+          onSwipeableWillOpen={props.onSwipeableWillOpen}
+          primaryAction={primaryAction}
+          secondaryAction={secondaryAction}
+          resetKey={`${thread.environmentId}:${thread.id}:${props.variant}:${props.snoozed}:${thread.settledAt}:${thread.unsettledAt}:${thread.pinnedAt}:${thread.snoozedUntil}:${buttons.primary}:${buttons.secondary}`}
+          simultaneousWith={props.simultaneousSwipeGesture}
+          threadTitle={thread.title}
+        >
+          {withMenu}
+        </ThreadSwipeable>
+      )}
     </View>
   );
 });

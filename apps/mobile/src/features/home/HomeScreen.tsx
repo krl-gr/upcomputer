@@ -25,7 +25,6 @@ import { threadSearchMatchKey } from "@t3tools/client-runtime/state/thread-searc
 import type { ThreadSelectionState } from "@t3tools/client-runtime/state/thread-selection";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { SidebarProjectGroupingMode } from "@t3tools/contracts/settings";
-import { UPCOMPUTER_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
 import { useAtomValue } from "@effect/atom-react";
 import {
   use,
@@ -635,6 +634,7 @@ export function HomeScreen(props: HomeScreenProps) {
                 };
   const sidebar = useChatsSidebarList(props, {
     items: threadListItems,
+    threadSwipes,
     emptyThreadsHint: emptyCopy.title,
     rowLayout,
     projectScopes,
@@ -927,10 +927,7 @@ export function HomeScreen(props: HomeScreenProps) {
         triageOnly={rowPermissions.triageOnly}
         canShareWithGuest={rowPermissions.canShareWithGuest}
         canMoveThreads={rowPermissions.canMoveThreads}
-        settlementSupported={
-          UPCOMPUTER_PRODUCT_FLAGS.threadSettlement &&
-          settlementEnvironmentIds.has(thread.environmentId)
-        }
+        settlementSupported={settlementEnvironmentIds.has(thread.environmentId)}
         onSettleThread={handleSettleThread}
         snoozeSupported={snoozeEnvironmentIds.has(thread.environmentId)}
         snoozePresets={snoozePresetsByEnvironmentId.get(thread.environmentId)}

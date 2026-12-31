@@ -8,6 +8,12 @@ On web and desktop, open **Projects** beside Search. If you have multiple enviro
 
 The app remembers your choices on this device. New environments appear by default. If you hide the last environment that contains your selected project, the filter switches to **All projects**. If you uncheck every environment, the app remembers the project and restores it when you select an environment that contains it.
 
+## Swipe a thread on mobile
+
+Swipe left all the way to move a thread to **Settled**. Swipe it again there to return it to the active list. Swipe partway to see both buttons. **Snooze** lets you choose when the thread returns. To archive or delete a thread, press and hold it.
+
+Change the buttons in **Settings → Appearance → Thread rows → Swipe actions**. A snoozed thread always offers **Wake**.
+
 ## Start a thread
 
 - **Web and desktop**: **New thread** (`mod+n`) next to **Threads** opens an empty chat without a project. Pick a project in the chat's heading, or leave it as [a chat without a project](#start-without-a-project). To pick the project first, `Shift`-click **New thread**, or run **New thread in...** from the command palette. To start in the project you have open, press `mod+shift+n`. To keep working on an existing worktree's branch, choose **New thread on** and the branch name from a thread's title menu.

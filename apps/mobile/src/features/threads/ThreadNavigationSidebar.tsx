@@ -21,7 +21,6 @@ import {
   IDLE_THREAD_SELECTION,
   type ThreadSelectionState,
 } from "@t3tools/client-runtime/state/thread-selection";
-import { UPCOMPUTER_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
 import type { OpenThread } from "../home/HostPressurePill";
 import type { LegendListRef } from "@legendapp/list/react-native";
 import { AnimatedLegendList } from "@legendapp/list/reanimated";
@@ -671,10 +670,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
             triageOnly={rowPermissions.triageOnly}
             canShareWithGuest={rowPermissions.canShareWithGuest}
             canMoveThreads={rowPermissions.canMoveThreads}
-            settlementSupported={
-              UPCOMPUTER_PRODUCT_FLAGS.threadSettlement &&
-              settlementEnvironmentIds.has(thread.environmentId)
-            }
+            settlementSupported={settlementEnvironmentIds.has(thread.environmentId)}
             onSettleThread={settleThread}
             snoozeSupported={snoozeEnvironmentIds.has(thread.environmentId)}
             snoozePresets={snoozePresetsByEnvironmentId.get(thread.environmentId)}

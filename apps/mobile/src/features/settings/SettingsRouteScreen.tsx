@@ -48,7 +48,6 @@ import { useSettingsEnvironmentFilter } from "./settings-environment-filter";
 import { filterSettingsSections, type SettingsSearchRow } from "./settings-search";
 import { usePaneRole } from "../../components/ui/Pane";
 import { msg, useGT, useMessages } from "gt-react-native";
-import { useUpstreamThreadRows } from "../home/sidebar/useUpstreamThreadRows";
 import { openAccount } from "../layout/account-presentation";
 import { workspaceTabTrack } from "../observability/uiAnalytics";
 
@@ -302,7 +301,6 @@ function useRevealSelectedRow(covered: number) {
 
 function useSettingsIndexSections(): SettingsListSection[] {
   const gt = useGT();
-  const upstreamThreadRows = useUpstreamThreadRows();
   const { selectedTargets, projectGroups, selectedProjectKey } = useSettingsEnvironmentFilter();
   const noServerTargets = selectedTargets.length === 0;
   const selectedProject = projectGroups.find((group) => group.key === selectedProjectKey);
@@ -334,11 +332,7 @@ function useSettingsIndexSections(): SettingsListSection[] {
       rows: [
         page("SettingsOrganization", "gearshape", gt`General`),
         page("SettingsAppearance", "paintbrush", gt`Appearance`),
-        {
-          ...page("SettingsThreadRows", "text.alignleft", gt`Thread rows`),
-          // Up.computer: only upstream's rows have the swipe settings.
-          terms: upstreamThreadRows ? [msg("Swipe actions"), msg("Full swipe")] : [],
-        },
+        page("SettingsThreadRows", "text.alignleft", gt`Thread rows`),
         page("SettingsFollowUp", "bubble.left.and.bubble.right", gt`Chat`),
         page("SettingsNavigation", "line.3.horizontal", gt`Navigation tabs`),
         page("SettingsKeyboard", "keyboard", gt`Keyboard`),

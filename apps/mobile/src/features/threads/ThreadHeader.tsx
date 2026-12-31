@@ -10,7 +10,6 @@ import {
 } from "@t3tools/client-runtime/state/thread-list";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { UPCOMPUTER_PRODUCT_FLAGS } from "@t3tools/shared/productFlags";
 import * as Cause from "effect/Cause";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 
@@ -134,9 +133,7 @@ export function ThreadHeader(props: {
               icon: "arrow.uturn.backward",
             }
           : { title: gt({ context: "verb, thread action" })`Settle`, icon: "checkmark" };
-    // Up.computer has no Settle; a chat settled before still offers Un-settle.
-    if (id !== "settleThread" || UPCOMPUTER_PRODUCT_FLAGS.threadSettlement)
-      titleMenu.push({ id, ...action, onPress: () => void triage[id](thread) });
+    titleMenu.push({ id, ...action, onPress: () => void triage[id](thread) });
   }
   const canOperate = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope);
   const openInEditor = useAtomCommand(shellEnvironment.openInEditor, { reportFailure: false });

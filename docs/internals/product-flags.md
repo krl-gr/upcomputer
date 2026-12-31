@@ -13,7 +13,7 @@ UpComputer ships on upstream core but does not ship every upstream feature. It h
 
 The composition carries the flags; upstream files read them through `ServerProduct`:
 
-- `environment/ServerEnvironment.ts`: the descriptor drops the settlement capabilities, and `npmReleaseLookup` without `fleetTrackSwitch`. Every client, web and mobile, already hides that UI when a capability is missing.
+- `environment/ServerEnvironment.ts`: the descriptor drops the settlement capabilities, and `npmReleaseLookup` without `fleetTrackSwitch`. Mobile uses the protocol 2 manual settlement commands once the environment configuration loads. Automatic settlement still requires the server capability.
 - `server.ts`: the settlement worker does not start, and without `pullRequestAgentTools` neither do the pull request workers (branch PR sync, linked PR sync, PR watch). `whenProductFeature` drops a layer; `isProductFeatureShown` guards a start effect whose service other layers still need.
 - `mcp/McpHttpServer.ts`: without `devices` agents do not get the device tools, and without `pullRequestAgentTools` not the pull request tools. The review guide tools also need `pullRequests` (`shownWithProductFeature` as their `McpSchema.EnabledWhen`, which reads the product from the request fiber), since a guide is only read in the hidden PR Guide tab.
 - `binCli.ts`: the CLI hands `pullRequestAgentTools` to provider-core (`server/pullRequestAgentTools.ts`), so `buildRuntimeInstructions` and Antigravity's system prompt append leave out the `<pull_request_linking>` block without it. A process-wide value, like the user's instructions, reaches every provider adapter without a new parameter.
@@ -37,7 +37,7 @@ The web composition carries the flags too. Upstream files call `apps/web/src/pro
 - The sidebar has no Settled section and no bulk Settle. Settings, Threads shows Auto-settle only while a connected server still advertises `threadAutoSettlement` (`product/autoSettleSettings.ts`; the mobile Threads page checks the same capability).
 - Without `terminal`, Settings, Projects edits only the worktree setup action, the one action that still runs (`projectSetupActions/`): no icon, shortcut, preview or settle fields, and manual actions stay stored but unlisted.
 - Thread search (sidebar and command palette) does not match pull request numbers, and the matched PR number is not shown (`Sidebar.logic.ts`, `CommandPalette.logic.ts`, `ThreadSearchPullRequestNumber`).
-- `threadSettlement`: `up thread settle` and `unsettle` are not listed in the help, and in the phone apps a thread group's menu has no "Settle group", a chat's title menu offers only Un-settle, and its row, its swipe and the selection bar offer Archive instead.
+- `threadSettlement`: `up thread settle` and `unsettle` are not listed in the help, but mobile keeps manual settlement available independently of the web and CLI flag.
 - `mcpOAuth`: `/connect-agent` redirects home.
 - `scheduledTaskWebhooks`: Scheduled prompts offer no "On webhook" trigger (an existing webhook task keeps its own), and Connections hides "Hold webhooks while offline".
 - `cliCommand`: no `up` command row in Settings, General.

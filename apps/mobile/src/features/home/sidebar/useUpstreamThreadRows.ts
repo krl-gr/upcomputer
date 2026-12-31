@@ -4,8 +4,8 @@ import { NativeWorkspaceModeContext } from "../../../native/v5-workspace-context
 import { useAdaptiveWorkspaceLayout } from "../../layout/adaptive-workspace-context";
 
 /**
- * Whether the thread list beside the content uses upstream's `ThreadListRow`, with its swipe
- * settings and menu. The Chats list, also as iOS's native sidebar column, uses `SidebarThreadRow`.
+ * Whether the thread list beside the content uses upstream's `ThreadListRow`.
+ * The Chats list, also as iOS's native sidebar column, uses `SidebarThreadRow`.
  */
 export function useUpstreamThreadRows(): boolean {
   const nativeSidebar = use(NativeWorkspaceModeContext);
