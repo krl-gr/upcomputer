@@ -113,6 +113,8 @@ export interface McpProviderSessionConfig {
    * Only then should Settings offer sign-in for a failed startup.
    */
   readonly gatewaySignInRequired?: (server: string) => Effect.Effect<boolean>;
+  /** Labs MCP gateway: whether this session reaches the server through T3, on T3's sign-in. */
+  readonly gatewayRoutes?: (server: string) => Effect.Effect<boolean>;
 }
 
 /** Whether a session with this MCP config gets the orchestration block. */

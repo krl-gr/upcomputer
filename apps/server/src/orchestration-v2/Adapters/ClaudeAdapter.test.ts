@@ -5680,6 +5680,50 @@ describe("ClaudeAdapter MCP apps, startup status & elicitations", () => {
           }),
         ).pipe(Effect.provide(layerAdapterTest));
 
+        // Claude's cached "needs-auth" for a server T3 signed in: reconnected, not reported,
+        // unless the gateway itself then finds the sign-in gone.
+        yield* Effect.scoped(
+          Effect.gen(function* () {
+            const sessions = yield* McpProviderSessions.McpProviderSessions;
+            const connected = new Set<string>();
+            const refused = new Set<string>();
+            const names = ["cached", "lapsed", "own"];
+            const statusOf = (name: string) => ({
+              name,
+              status: connected.has(name) ? ("connected" as const) : ("needs-auth" as const),
+            });
+            const h = yield* makeClaudeHarness({
+              query: {
+                mcp: {
+                  mcpServerStatus: Effect.sync(() => names.map(statusOf)),
+                  reconnectMcpServer: (name) =>
+                    Effect.sync(() => void (name === "lapsed" ? refused : connected).add(name)),
+                },
+              },
+            });
+            yield* sessions.set(
+              makeMcpSession(h.threadId, {
+                gatewayRoutes: (server) => Effect.succeed(server !== "own"),
+                gatewaySignInRequired: (server) => Effect.sync(() => refused.has(server)),
+              }),
+            );
+            yield* h.startTurn("Read the logs");
+            yield* h.claude.emitAndWait(F.init({ mcp_servers: names.map(statusOf) }));
+            yield* h.finishTurn();
+            assert.deepEqual([...connected], ["cached"]);
+            assert.deepEqual(
+              (yield* sessions.startupFailures).map(({ name, signIn }) => [
+                name,
+                signIn !== undefined,
+              ]),
+              [
+                ["lapsed", true],
+                ["own", true],
+              ],
+            );
+          }),
+        ).pipe(Effect.provide(layerAdapterTest));
+
         // A server left out after a stalled registration is reported by name
         yield* Effect.scoped(
           Effect.gen(function* () {

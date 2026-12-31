@@ -7105,6 +7105,15 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             : session.gatewaySignInRequired(server),
         ),
       );
+  /** Whether the thread reaches the server through T3's gateway, which holds a working sign-in. */
+  const servedByGateway = Effect.fnUntraced(function* (threadId: ThreadId, server: string) {
+    const session = yield* mcpSessions.read(threadId);
+    return (
+      session?.gatewayRoutes !== undefined &&
+      (yield* session.gatewayRoutes(server)) &&
+      !(yield* gatewaySignInRequired(threadId, server))
+    );
+  });
   // `onElicitation` shows T3 Code's own requests and passes on the person's answer to each.
   yield* mcpSessions.showsApprovalRequests(adapterOptions.instanceId);
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
@@ -10992,6 +11001,23 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
           return liveQuery;
         });
 
+        /**
+         * For 15 minutes after a server refuses it, Claude reports any server of that name as
+         * needing a sign-in without contacting it, even in a new process that reaches it through
+         * T3's gateway. A reconnect skips that cache. True once the server is connected.
+         */
+        const reconnectServedByGateway = Effect.fn("ClaudeAdapter.reconnectServedByGateway")(
+          function* (liveQuery: ClaudeLiveQueryContext, threadId: ThreadId, server: string) {
+            if (!(yield* servedByGateway(threadId, server))) return false;
+            const reconnected = yield* liveQuery.query.reconnectMcpServer(server).pipe(
+              Effect.timeout("10 seconds"),
+              Effect.as(true),
+              Effect.orElseSucceed(() => false),
+            );
+            return reconnected && (yield* servedByGateway(threadId, server));
+          },
+        );
+
         /** Claude reports a server that needs a sign-in only in its status, which settles after start. */
         const reportMcpStartupFailures = Effect.fn("ClaudeAdapter.reportMcpStartupFailures")(
           function* (liveQuery: ClaudeLiveQueryContext, context: ActiveClaudeTurnContext) {
@@ -11024,15 +11050,21 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                 )
                   stalledMcpServers.set(key, (yield* Clock.currentTimeMillis) + 15 * 60_000);
               }
-              if (status.status === "connected")
+              const threadId = context.input.threadId;
+              if (
+                status.status === "connected" ||
+                (status.status === "needs-auth" &&
+                  (yield* reconnectServedByGateway(liveQuery, threadId, status.name)))
+              ) {
                 yield* mcpSessions.reportStartup(
-                  context.input.threadId,
+                  threadId,
                   adapterOptions.instanceId,
                   status.name,
                   null,
                 );
+                continue;
+              }
               if (status.status !== "needs-auth" && status.status !== "failed") continue;
-              const threadId = context.input.threadId;
               const signIn =
                 status.status === "needs-auth" ||
                 (yield* gatewaySignInRequired(threadId, status.name));
@@ -17146,6 +17178,13 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                           server.name,
                           null,
                         );
+                      } else if (server.status === "needs-auth") {
+                        // Now, so this turn has its tools; the result reports it if it fails.
+                        yield* reconnectServedByGateway(
+                          context,
+                          turnInput.threadId,
+                          server.name,
+                        ).pipe(Effect.forkIn(sessionScope));
                       }
                     }
                     // Recorded frames from older CLIs can omit the list.
