@@ -209,6 +209,7 @@ import { isProductFeatureShown } from "../product/productFlags";
 import { useSendFeedbackPaletteItem } from "../sendFeedback/useSendFeedbackPaletteItem";
 import { useProductPanelSurfacePaletteItems } from "../product/useProductPanelSurfacePaletteItems";
 import { useThreadProjectMovePaletteItem } from "../threadProjectMove/useThreadProjectMovePaletteItem";
+import { useShareArtifactPaletteItem } from "@t3tools/tasks-web/artifactSharePalette";
 import { getLatestThreadForProject, sortThreads } from "@t3tools/client-runtime/state/thread-sort";
 import { effectiveSnoozed } from "@t3tools/client-runtime/state/thread-settled";
 import {
@@ -603,6 +604,9 @@ function OpenCommandPaletteDialog(props: {
   const { activeDraftThread, activeThread, defaultProjectRef, handleNewThread } =
     useHandleNewThread();
   const moveThreadItem = useThreadProjectMovePaletteItem(
+    activeThread ? scopeThreadRef(activeThread.environmentId, activeThread.id) : null,
+  );
+  const shareArtifactItem = useShareArtifactPaletteItem(
     activeThread ? scopeThreadRef(activeThread.environmentId, activeThread.id) : null,
   );
   const sendFeedbackItem = useSendFeedbackPaletteItem();
@@ -1921,6 +1925,7 @@ function OpenCommandPaletteDialog(props: {
       },
     });
   }
+  if (shareArtifactItem) actionItems.push(shareArtifactItem);
 
   if (activeThread !== null) {
     const thread = activeThread;

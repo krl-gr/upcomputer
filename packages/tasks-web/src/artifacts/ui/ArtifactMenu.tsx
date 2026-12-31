@@ -11,6 +11,9 @@ import {
   MessageSquareIcon,
   MousePointerClickIcon,
   RotateCcwIcon,
+  UserIcon,
+  UserPlusIcon,
+  UserXIcon,
 } from "lucide-react";
 import { useGT, useMessages } from "gt-react";
 
@@ -30,7 +33,8 @@ import { ProjectTile } from "../../ui/AgentTaskCard.tsx";
 import type { ScopedArtifact } from "../artifactData.ts";
 import { useArtifactProject } from "../artifactLists.ts";
 import { ArtifactAuthor } from "./ArtifactAuthor.tsx";
-import { ArtifactTags } from "./ArtifactRow.tsx";
+import { ArtifactTags, useGuestLabel } from "./ArtifactRow.tsx";
+import type { ArtifactGuestStatus } from "@t3tools/tasks-client/artifacts/guestLinks";
 import { type VersionActions, VersionList } from "./VersionHistory.tsx";
 
 export type ArtifactView = "preview" | "data";
@@ -76,6 +80,11 @@ export function ArtifactMenu(
     /** Missing where notes have nowhere to go: a text document, or a page with no chat beside it. */
     readonly onAnnotate: (() => void) | null;
     readonly onCopyLink: () => void;
+    readonly guest: ArtifactGuestStatus | null;
+    /** Missing where guest links are off or this person may not make them. */
+    readonly onShare: (() => void) | null;
+    /** Missing while no link is open. */
+    readonly onStopSharing: (() => void) | null;
     /** Missing for an artifact without a chat, and beside that chat. */
     readonly onOpenChat: (() => void) | null;
     readonly onArchive: () => void;
@@ -92,6 +101,8 @@ export function ArtifactMenu(
       props.onPageChange(null);
       run(...args);
     };
+
+  const guestLabel = useGuestLabel(props.guest);
 
   const menu = (
     <>
@@ -114,6 +125,15 @@ export function ArtifactMenu(
               <span className="shrink-0">{formatRelativeTimeLabel(change.createdAt, m)}</span>
             </span>
           </div>
+          {props.guest ? (
+            <p
+              className="mt-2 flex items-center gap-1.5 text-xs leading-4 text-foreground"
+              data-artifact-guest={props.guest.kind}
+            >
+              <UserIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+              <span className="min-w-0 truncate">{guestLabel}</span>
+            </p>
+          ) : null}
         </div>
       </div>
       <div className="border-t border-border/60 p-1">
@@ -162,6 +182,12 @@ export function ArtifactMenu(
         <Row icon={<LinkIcon />} onClick={close(props.onCopyLink)}>
           {old ? gt`Copy link to v${{ version: shown }}` : gt`Copy link`}
         </Row>
+        {props.onShare ? (
+          <Row icon={<UserPlusIcon />} onClick={close(props.onShare)}>{gt`Share with guest`}</Row>
+        ) : null}
+        {props.onStopSharing ? (
+          <Row icon={<UserXIcon />} onClick={close(props.onStopSharing)}>{gt`Stop sharing`}</Row>
+        ) : null}
         {props.onOpenChat ? (
           <Row
             icon={<MessageSquareIcon />}

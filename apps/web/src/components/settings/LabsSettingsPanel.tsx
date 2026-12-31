@@ -52,6 +52,7 @@ export function LabsSettingsPanel() {
         {threadPopoutsSupported ? <ThreadPopoutWindowsRow /> : null}
         {/* Clerk is only mounted when this build has UpComputer Connect. */}
         {hasCloudPublicConfig() ? <GuestLinksRowWithSignIn /> : <GuestLinksRow />}
+        {hasCloudPublicConfig() ? <ArtifactLinksRowWithSignIn /> : <ArtifactLinksRow />}
         <WorkflowsRow />
         <WorkflowSkippedRunsRow />
         <BackgroundCompactionRow />
@@ -290,6 +291,70 @@ function GuestLinksRow() {
           checked={settings.guestSharingEnabled}
           onCheckedChange={(checked) => updateSettings({ guestSharingEnabled: Boolean(checked) })}
           aria-label={gt`Guest links`}
+        />
+      }
+    />
+  );
+}
+
+/** Up.computer's: guest links for artifacts, with a switch of their own. */
+function ArtifactLinksRowWithSignIn() {
+  const searchableSetting = useSearchableSetting();
+  const gt = useGT();
+  const { isSignedIn } = useAuth();
+  const { openAuthPrompt } = useT3ConnectAuthPrompt();
+  if (isSignedIn !== false) return <ArtifactLinksRow />;
+  return (
+    <SettingsRow
+      {...searchableSetting("artifact-guest-links")}
+      description={gt`Share an artifact with a guest who uses it live in a browser. You keep or discard what they do. Sign in to UpComputer Connect to use it.`}
+      control={
+        <Button size="sm" variant="outline" onClick={openAuthPrompt}>
+          <T>Sign in</T>
+        </Button>
+      }
+    />
+  );
+}
+
+function ArtifactLinksRow() {
+  const searchableSetting = useSearchableSetting();
+  const settings = useScopedSettings();
+  const updateSettings = useUpdateScopedSettings();
+  const gt = useGT();
+  const messages = useMessages();
+  const scope = useOptionalSettingsScope();
+  const primaryPolicy = usePrimaryManagedPolicy();
+  const connectDenial = firstManagedDenial(
+    scope
+      ? scope.connectedEnvironments.map((environment) => environment.serverConfig?.managedPolicy)
+      : [primaryPolicy],
+    (policy) => managedCapabilityDenial(policy, "connect", messages),
+  );
+  return (
+    <SettingsRow
+      serverScoped
+      {...searchableSetting("artifact-guest-links")}
+      settingKeys={["artifactGuestLinksEnabled"]}
+      managed={settings.artifactGuestLinksEnabled ? undefined : connectDenial}
+      description={
+        <T>
+          Share an artifact with a guest who uses it live in a browser. You keep or discard what
+          they do. Needs UpComputer Connect: link this machine in{" "}
+          <Link to="/settings/access" className="underline underline-offset-2">
+            Sharing & access
+          </Link>
+          . Turning it off ends every link.
+        </T>
+      }
+      control={
+        <ScopedSwitch
+          settingKeys={["artifactGuestLinksEnabled"]}
+          checked={settings.artifactGuestLinksEnabled}
+          onCheckedChange={(checked) =>
+            updateSettings({ artifactGuestLinksEnabled: Boolean(checked) })
+          }
+          aria-label={gt`Guest links for artifacts`}
         />
       }
     />
