@@ -681,7 +681,7 @@ function startAnnotation(
   comment.setAttribute("dir", "auto");
   comment.rows = 1;
   comment.className =
-    "min-h-8 max-h-24 min-w-0 flex-1 resize-none overflow-y-hidden border-0 border-b border-b-transparent bg-transparent px-0 py-1.5 font-sans text-sm leading-5 text-foreground outline-none ring-0 placeholder:text-muted-foreground focus:border-b-primary focus:outline-none focus:ring-0";
+    "min-h-8 max-h-24 min-w-0 flex-1 resize-none overflow-y-hidden border-0 border-b border-b-transparent bg-transparent px-0 py-1.5 font-sans text-sm leading-5 text-foreground outline-none ring-0 placeholder:text-muted-foreground focus:border-b-foreground focus:outline-none focus:ring-0";
   // The textarea keeps its place and height under the level bars; only its text hides.
   const commentField = document.createElement("div");
   commentField.className = "min-w-0 flex-1";
@@ -988,7 +988,7 @@ function startAnnotation(
   };
   updateSendHint();
   submit.className +=
-    " h-8 shrink-0 border-foreground bg-foreground px-3 text-background shadow-sm hover:bg-foreground/85";
+    " h-8 shrink-0 border-foreground bg-foreground px-3 !text-background shadow-sm hover:bg-foreground/85";
   composerRow.appendChild(submit);
   editor.append(composerRow, voiceRow, voiceProgress);
 
@@ -1062,8 +1062,7 @@ function startAnnotation(
   const refreshToolButtons = (): void => {
     for (const [candidate, button] of toolButtons) {
       const active = candidate === tool;
-      button.classList.toggle("bg-primary/10", active);
-      button.classList.toggle("text-primary", active);
+      button.classList.toggle("bg-foreground/10", active);
       button.classList.toggle("text-foreground", !active);
     }
     if (tool !== "select") clearHoverOutline();
@@ -1295,7 +1294,7 @@ function startAnnotation(
   aspectLock.setAttribute("aria-pressed", "true");
   aspectLock.style.cssText +=
     ";position:absolute;left:0;top:50%;transform:translateY(-50%);width:18px;height:38px;padding:0";
-  aspectLock.className += " bg-primary/10 text-primary";
+  aspectLock.className += " bg-foreground/10";
   dimensionControls.append(
     createUnitControl(widthInput),
     createUnitControl(heightInput),
@@ -1328,8 +1327,7 @@ function startAnnotation(
       ]),
     );
     aspectLock.setAttribute("aria-pressed", String(aspectLocked));
-    aspectLock.classList.toggle("bg-primary/10", aspectLocked);
-    aspectLock.classList.toggle("text-primary", aspectLocked);
+    aspectLock.classList.toggle("bg-foreground/10", aspectLocked);
     aspectLock.classList.toggle("bg-muted", !aspectLocked);
     aspectLock.classList.toggle("text-muted-foreground", !aspectLocked);
   };
