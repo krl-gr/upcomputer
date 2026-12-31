@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  clearComposerRecipientMentions,
   composerRecipientMention,
   findComposerRecipient,
   collectComposerRecipientMentions,
@@ -207,6 +208,23 @@ describe("writeComposerRecipients", () => {
       "ask @Content Maker (g) and @nova-2 about @src/a.ts",
     );
     expect(write("ask @Nova about this", bots)).toBe("ask @Nova about this");
+  });
+
+  it("reads what it wrote as the same recipients, so a sent message can show them", () => {
+    const maker = { ...bot("maker", "Content Maker (g)"), sentId: "maker" };
+    const first = { ...bot("nova-1", "Nova"), sentId: "nova-1" };
+    const second = { ...bot("nova-2", "Nova"), sentId: "nova-2" };
+    const bots = [maker, first, second];
+    const sent = write(`ask ${pick(maker)}and ${pick(second)}, not @Nova`, bots);
+    expect(
+      clearComposerRecipientMentions(sent, bots).map(({ recipient, start, end }) => [
+        recipient,
+        sent.slice(start, end),
+      ]),
+    ).toEqual([
+      [maker, "@Content Maker (g)"],
+      [second, "@nova-2"],
+    ]);
   });
 
   it("quotes a name that the next word would turn into another recipient", () => {

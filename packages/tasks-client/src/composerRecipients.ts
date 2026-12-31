@@ -2,6 +2,8 @@ const MAX_MENU_RECIPIENTS = 8;
 
 interface NamedRecipient {
   readonly id?: string | undefined;
+  /** The id a sent message names it by, when the menu's `id` is not that one. */
+  readonly sentId?: string | undefined;
   readonly name: string;
 }
 
@@ -64,8 +66,11 @@ const quotedMention = (value: string) => `@"${value.replace(/["\\]/gu, "\\$&")}"
 export const composerRecipientMention = (value: string) =>
   /^[^\s@"/]+$/u.test(value) ? `@${value} ` : `${quotedMention(value)} `;
 
+const idsOf = ({ id, sentId }: NamedRecipient) =>
+  [id, sentId].flatMap((value) => (value === undefined ? [] : [value.normalize("NFC")]));
+
 const sameId = (recipient: NamedRecipient, key: string) =>
-  recipient.id !== undefined && recipient.id.normalize("NFC") === key.normalize("NFC");
+  idsOf(recipient).includes(key.normalize("NFC"));
 
 /** The recipient a mention names, by id first so duplicate names stay distinct, then by name. */
 export const findComposerRecipient = <R extends NamedRecipient>(
@@ -96,7 +101,7 @@ export interface ComposerRecipientMention<R> {
   readonly recipient: R;
   readonly start: number;
   readonly end: number;
-  /** Written by the `@` menu as the recipient's id, so it shows as a chip. */
+  /** Named by id, as the `@` menu writes it, so it is exact even when the name is shared. */
   readonly picked: boolean;
 }
 
@@ -118,13 +123,12 @@ function mentionAt<R extends NamedRecipient>(
   const matches: Array<{ readonly recipient: R; readonly length: number; readonly byId: boolean }> =
     [];
   for (const candidate of recipients) {
-    if (candidate.id !== undefined) {
-      const normalizedId = candidate.id.normalize("NFC");
-      const idEnd = at + 1 + normalizedId.length;
-      if (text.slice(at + 1, idEnd) === normalizedId && endsMention(text, idEnd)) {
-        matches.push({ recipient: candidate, length: normalizedId.length, byId: true });
-        continue;
-      }
+    const id = idsOf(candidate).find(
+      (value) => text.startsWith(value, at + 1) && endsMention(text, at + 1 + value.length),
+    );
+    if (id !== undefined) {
+      matches.push({ recipient: candidate, length: id.length, byId: true });
+      continue;
     }
     const normalizedName = candidate.name.normalize("NFC");
     const nameEnd = at + 1 + normalizedName.length;

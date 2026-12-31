@@ -102,7 +102,7 @@ function subscribeForEnvironment(environmentId: EnvironmentId | null) {
 export function useProductComposerRecipients(
   environmentId: EnvironmentId | null,
   threadId: ThreadId | null,
-): ReadonlyArray<ExperimentalWebComposerRecipient> {
+): ReadonlyArray<ProductComposerRecipient> {
   const revision = useSyncExternalStore(
     subscribeForEnvironment(environmentId),
     readRecipientsRevision,
