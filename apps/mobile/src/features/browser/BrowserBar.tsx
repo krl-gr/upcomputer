@@ -211,7 +211,12 @@ function BrowserBar(
                 }}
                 placeholder={gt`Enter a URL`}
                 placeholderTextColor={themeColorWithAlpha(inkColor, 0.45)}
-                selectionColor={themeVariables["--color-primary"]}
+                // iOS also draws the cursor in this color, and fades the selection by itself.
+                selectionColorClassName={
+                  Platform.OS === "android" ? "accent-focus/32" : "accent-focus"
+                }
+                cursorColorClassName="accent-focus"
+                selectionHandleColorClassName="accent-focus"
                 autoCapitalize="none"
                 autoCorrect={false}
                 keyboardType="url"

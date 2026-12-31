@@ -682,7 +682,7 @@ function CommitEvent({
       <div className="flex min-w-0 items-center gap-2.5 py-1.5">
         <div className="min-w-0 flex-1">
           <div
-            className="truncate text-xs font-semibold text-foreground transition-colors group-hover:text-primary"
+            className="truncate text-xs font-semibold text-foreground transition-colors group-hover:text-(--accent-ink)"
             dir={event.body ? textDirection(event.body) : undefined}
           >
             {event.body ?? gt`Untitled commit`}

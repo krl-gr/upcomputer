@@ -387,6 +387,7 @@ export function AddEnvironmentDialog({
       <button
         type="button"
         aria-pressed={selected}
+        data-slot="choice-card"
         className={cn(
           "group flex min-h-24 items-start gap-3 rounded-lg border p-4 text-left",
           selected

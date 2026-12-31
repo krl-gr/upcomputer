@@ -849,7 +849,7 @@ function SurfaceIcon({
             <span
               className={cn(
                 "absolute -top-0.5 -right-0.5 size-1.5 rounded-full",
-                subagentsStatus === "running" ? "bg-muted-foreground" : "bg-info",
+                subagentsStatus === "running" ? "bg-muted-foreground" : "bg-foreground",
               )}
               aria-hidden
             />
@@ -921,7 +921,7 @@ function SideChatTabIcon(props: { environmentId: EnvironmentId | null; threadId:
         <span
           className={cn(
             "absolute -top-0.5 -right-0.5 size-1.5 rounded-full",
-            state === "running" ? "bg-muted-foreground" : "bg-info",
+            state === "running" ? "bg-muted-foreground" : "bg-foreground",
           )}
           aria-hidden
         />
@@ -1248,7 +1248,7 @@ function RightPanelTab(
         <input
           aria-label={gt`Device tab name`}
           dir={textDirection(title) ?? "auto"}
-          className="w-24 min-w-0 rounded-sm bg-background px-1 outline-none ring-1 ring-inset ring-ring"
+          className="w-24 min-w-0 rounded-sm bg-background px-1 outline-none ring-1 ring-inset ring-primary"
           defaultValue={title}
           ref={(element) => {
             element?.focus();

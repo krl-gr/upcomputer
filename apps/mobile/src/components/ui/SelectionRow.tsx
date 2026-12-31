@@ -37,7 +37,7 @@ export function SelectionRow(props: {
         }
         trailing={
           props.selected ? (
-            <SymbolView name="checkmark" size={20} tintColorClassName="accent-focus" />
+            <SymbolView name="checkmark" size={20} tintColorClassName="accent-focus-mark" />
           ) : null
         }
         accessibilityRole={role}

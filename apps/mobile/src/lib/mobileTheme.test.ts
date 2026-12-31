@@ -80,7 +80,14 @@ describe("mobile themes", () => {
       expect(variables["--color-thread-selected-foreground"]).toBe(
         themeColorToNativeColor(colors.sidebarForeground),
       );
-      expect(variables["--color-primary"]).toBe(themeColorToNativeColor(colors.messageAction));
+      const usesInk = themeId === DEFAULT_MOBILE_THEME_ID;
+      expect(variables["--color-primary"]).toBe(
+        themeColorToNativeColor(usesInk ? colors.text : colors.messageAction),
+      );
+      expect(variables["--color-accent-ink"]).toBe(
+        themeColorToNativeColor(usesInk ? colors.accent : colors.messageAction),
+      );
+      expect(variables["--color-focus"]).toBe(themeColorToNativeColor(colors.focus));
       if (themeId !== DEFAULT_MOBILE_THEME_ID) {
         expect(variables["--color-user-bubble"]).toBe(
           themeColorToNativeColor(colors.messageSurface),

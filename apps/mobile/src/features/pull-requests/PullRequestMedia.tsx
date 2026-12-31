@@ -80,7 +80,7 @@ export function PullRequestMedia(props: {
         accessibilityRole="link"
         onPress={() => void tryOpenWebLink(props.url, "pull-request")}
       >
-        <AppText numberOfLines={1} className="text-primary-text">
+        <AppText numberOfLines={1} className="text-md-link">
           {name}
         </AppText>
       </Pressable>

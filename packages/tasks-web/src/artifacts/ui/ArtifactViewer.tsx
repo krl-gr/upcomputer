@@ -163,7 +163,7 @@ function Viewer(props: {
   const guestName = guest?.guestName ?? gt`Guest`;
   const pill = annotating ? (
     <ArtifactPill state="annotating">
-      <MousePointerClickIcon aria-hidden className="-ms-0.5 size-3.5 text-info-foreground" />
+      <MousePointerClickIcon aria-hidden className="-ms-0.5 size-3.5" />
       {gt`Annotating`}
       <PillDot />
       {done}
