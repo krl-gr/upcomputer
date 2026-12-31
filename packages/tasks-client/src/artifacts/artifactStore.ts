@@ -6,6 +6,7 @@ import {
   type ArtifactChange,
   ArtifactConflict,
   type ArtifactFile,
+  type ArtifactGuestResolveInput,
   type ArtifactId,
   type ArtifactStateInput,
   type ArtifactTheme,
@@ -621,5 +622,12 @@ export function createArtifactStore(options: ArtifactStoreOptions) {
     },
     setArchived: async (environmentId: EnvironmentId, id: ArtifactId, archived: boolean) =>
       apply(environmentId, await rpc(environmentId).setArchived({ id, archived })),
+    createGuestLink: async ({ environmentId, id }: ArtifactKey) =>
+      (await rpc(environmentId).createGuestLink({ id })).url,
+    endGuestLink: ({ environmentId, id }: ArtifactKey) => rpc(environmentId).endGuestLink({ id }),
+    /** What the guest did and the owner has not decided on; null when nothing waits. */
+    readGuestInput: ({ environmentId, id }: ArtifactKey) => rpc(environmentId).guestInput({ id }),
+    resolveGuestInput: async (environmentId: EnvironmentId, input: ArtifactGuestResolveInput) =>
+      apply(environmentId, await rpc(environmentId).resolveGuestInput(input)),
   };
 }

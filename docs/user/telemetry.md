@@ -55,10 +55,10 @@ fixed choice, such as which editor you open. They cover:
 - **Tools:** opening a terminal, a preview, a device or an editor.
 - **Code:** creating a worktree, committing or pushing, cloning or publishing a repository, signing in
   to a code host, and linking, watching, reviewing, commenting on or acting on a pull request.
-- **Sharing:** sharing a chat with a guest, a guest joining or writing, and closing the share.
+- **Sharing:** sharing a chat with a guest, a guest joining or writing, and closing the share. The same for an artifact, with keeping or discarding what the guest did.
 - **Other:** saving or running a scheduled task and changing a keyboard shortcut.
 
-They never say which chat, file, repository, pull request or guest it was.
+They never say which chat, file, artifact, repository, pull request or guest it was.
 
 When you connect a phone or another device, events say that a pairing code was shown, what kind of
 device used it, and whether pairing worked, with a reason from a fixed list when it did not. They

@@ -279,6 +279,8 @@ it("names an older version until Back to latest, and an update only while it loa
       current,
       onScreen,
       failed: false,
+      reviewing: false,
+      guest: undefined,
       ...over,
     });
   expect(state(3, 3)).toBeNull();
@@ -292,4 +294,7 @@ it("names an older version until Back to latest, and an update only while it loa
   // Back to latest, which also follows what comes after.
   versions.show(ref, null);
   expect(state(5, 5)).toBeNull();
+  // A guest's link gives way to what the versions are doing.
+  expect(state(5, 5, { guest: "open" })).toBe("guest-open");
+  expect(state(6, 5, { guest: "changed" })).toBe("updating");
 });

@@ -79,6 +79,10 @@ function harness(
     restoreVersion: vi.fn(async () => artifact(4)),
     updateState: vi.fn(updateState),
     setArchived: vi.fn(async () => artifact(1)),
+    createGuestLink: vi.fn(async () => ({ url: "https://owner.up.test/guest" })),
+    endGuestLink: vi.fn(async () => {}),
+    guestInput: vi.fn(async () => null),
+    resolveGuestInput: vi.fn(async () => artifact(1)),
     thumbnail: vi.fn<TasksWebRpcClient["artifacts"]["thumbnail"]>(async () => null),
     asset: vi.fn(async (_input: { readonly name: string }) => ({
       mediaType: "image/png",

@@ -23,6 +23,14 @@
       "types": "./src/artifacts/feature.tsx",
       "import": "./src/artifacts/feature.tsx"
     },
+    "./artifactGuest": {
+      "types": "./src/artifacts/guest/ArtifactGuestPage.tsx",
+      "import": "./src/artifacts/guest/ArtifactGuestPage.tsx"
+    },
+    "./artifactSharePalette": {
+      "types": "./src/artifacts/guest/useShareArtifactPaletteItem.tsx",
+      "import": "./src/artifacts/guest/useShareArtifactPaletteItem.tsx"
+    },
     "./artifactFrame": {
       "types": "./src/artifacts/ui/ArtifactFrame.tsx",
       "import": "./src/artifacts/ui/ArtifactFrame.tsx"

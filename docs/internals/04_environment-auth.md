@@ -56,6 +56,11 @@ model.
   RPC, WebSocket, or MCP route can accept one. Closing, replacing, or archiving the share revokes
   every token. Guest routes also require T3 Connect to still serve the link's hostname (never rely
   on the request `Host` header alone).
+- **An artifact's guest writes only its own layer.** [ArtifactGuestLinks](../../packages/tasks-server/src/artifacts/ArtifactGuestLinks.ts)
+  follows the same rules with its own signing key, so a token for a thread opens no artifact and the
+  other way round. A guest's save touches one row of its own table and announces it to clients; it
+  must never go through the artifact service's writes, whose changes agents and automations can
+  react to. Only the owner's Keep moves it into a version, and agents read it as marked data.
 - **MCP clients (`mcp-client`) are a separate audience.** Outside agents authenticate on `/mcp` via
   PKCE OAuth ([McpOAuth](../../apps/server/src/auth/McpOAuth.ts)), with stateless client
   registration so unauthenticated callers cannot grow server state. Users grant read-only access or

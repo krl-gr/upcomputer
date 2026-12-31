@@ -9,6 +9,8 @@ import {
   ArtifactAsset,
   ArtifactAuthor,
   ArtifactConflict,
+  ArtifactGuestInput,
+  ArtifactGuestLink,
   ArtifactId,
   ArtifactTags,
   ArtifactVersion,
@@ -88,6 +90,12 @@ export class ArtifactService extends Context.Service<
       version: number,
       name: string,
     ) => Effect.Effect<ArtifactFile, TaskError>;
+    /** What a guest did through a link and the owner has not decided on; null when nothing waits. */
+    readonly guestInput: (id: ArtifactId) => Effect.Effect<ArtifactGuestInput | null, TaskError>;
+    /** Closes one artifact's guest link, or every one. What a guest did stays for the owner. */
+    readonly endGuestLinks: (id?: ArtifactId) => Effect.Effect<void, TaskError>;
+    /** Tells every client to read the artifact again, after a change made outside this service. */
+    readonly announce: (id: ArtifactId) => Effect.Effect<void>;
     /** The folder with one artifact's files. */
     readonly directory: (id: ArtifactId) => string;
     readonly changes: Stream.Stream<ArtifactChange>;
@@ -112,6 +120,10 @@ const encodeAuthor = Schema.encodeEffect(Schema.fromJsonString(ArtifactAuthor));
 const Assets = Schema.fromJsonString(Schema.Array(ArtifactAsset));
 const encodeAssets = Schema.encodeEffect(Assets);
 
+const decodeGuestInputs = Schema.decodeUnknownEffect(
+  Schema.Array(Schema.Struct({ ...ArtifactGuestInput.fields, patch: JsonObject })),
+);
+
 const versionInfoRow = {
   ...ArtifactVersionInfo.fields,
   author: Schema.fromJsonString(ArtifactAuthor),
@@ -132,6 +144,7 @@ const decodeArtifacts = Schema.decodeUnknownEffect(
           author: Schema.fromJsonString(ArtifactAuthor),
         }),
       ),
+      guestLink: Schema.NullOr(Schema.fromJsonString(ArtifactGuestLink)),
     }),
   ),
 );
@@ -173,11 +186,15 @@ const make = Effect.gen(function* () {
     a.source_thread_id AS "sourceThreadId", a.source_run_id AS "sourceRunId",
     a.archived_at AS "archivedAt", a.created_at AS "createdAt", a.updated_at AS "updatedAt",
     json_object('author', v.author_json, 'summary', v.summary, 'createdAt', v.created_at)
-      AS "lastChange"
+      AS "lastChange",
+    CASE WHEN g.link_id IS NULL THEN NULL ELSE json_object('id', g.link_id,
+      'guestName', g.guest_name, 'expiresAt', g.expires_at, 'endedAt', g.ended_at,
+      'changed', json(iif(g.patch_json IS NULL, 'false', 'true'))) END AS "guestLink"
   `;
   const source = sql`
     FROM artifacts a
     JOIN artifact_versions v ON v.artifact_id = a.id AND v.version = a.current_version
+    LEFT JOIN artifact_guest_links g ON g.artifact_id = a.id
   `;
 
   const read = Effect.fnUntraced(function* (id: ArtifactId) {
@@ -270,9 +287,38 @@ const make = Effect.gen(function* () {
     return { artifact, current };
   });
 
+  const endGuestLinks = Effect.fnUntraced(function* (id?: ArtifactId) {
+    const which = id === undefined ? sql`1 = 1` : sql`artifact_id = ${id}`;
+    const closed = yield* sql.withTransaction(
+      Effect.gen(function* () {
+        const empty = yield* sql<{ readonly id: ArtifactId }>`DELETE FROM artifact_guest_links
+          WHERE ${which} AND patch_json IS NULL RETURNING artifact_id AS "id"`;
+        const waiting = yield* sql<{ readonly id: ArtifactId }>`UPDATE artifact_guest_links
+          SET ended_at = ${yield* now} WHERE ${which} AND ended_at IS NULL
+          RETURNING artifact_id AS "id"`;
+        return [...empty, ...waiting];
+      }),
+    );
+    if (closed.length > 0) yield* publish({ artifactIds: closed.map((link) => link.id) });
+  });
+
   return ArtifactService.of({
     directory,
     changes,
+    announce: Effect.fn("ArtifactService.announce")(function* (id) {
+      yield* publish({ artifactIds: [id] });
+    }),
+    endGuestLinks: Effect.fn("ArtifactService.endGuestLinks")(
+      endGuestLinks,
+      Effect.mapError(asError),
+    ),
+    guestInput: Effect.fn("ArtifactService.guestInput")(function* (id) {
+      const [input] = yield* sql`
+        SELECT link_id AS "linkId", guest_name AS "guestName", patch_json AS "patch", revision
+        FROM artifact_guest_links WHERE artifact_id = ${id} AND patch_json IS NOT NULL
+      `.pipe(Effect.flatMap(decodeGuestInputs));
+      return input ?? null;
+    }, Effect.mapError(asError)),
     list: Effect.fn("ArtifactService.list")(function* (input) {
       const query = input.query?.trim().toLowerCase() ?? "";
       const pattern = `%${query.replace(/[\\%_]/g, "\\$&")}%`;
@@ -439,6 +485,7 @@ const make = Effect.gen(function* () {
       if ((archivedAt !== null) !== archived) {
         yield* sql`UPDATE artifacts SET archived_at = ${archived ? yield* now : null}
           WHERE id = ${id}`;
+        if (archived) yield* endGuestLinks(id);
         yield* publish({ artifactIds: [id] });
       }
       return yield* read(id);
