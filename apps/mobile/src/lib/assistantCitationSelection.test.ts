@@ -90,7 +90,7 @@ it("offers distinct source choices within a block and maps recursive folds witho
 /** The place found for occurrence `nth` of `text` in what the view shows, block by block. */
 function placesSelected(
   markdown: string,
-  shownBlocks: ReadonlyArray<string>,
+  shownBlocks: ReadonlyArray<string | { kind: "code" | "table"; text: string }>,
   text: string,
   nth: number,
   { path = "0:0", selected = text }: { path?: string | null; selected?: string } = {},
@@ -98,9 +98,11 @@ function placesSelected(
   const blocks: RenderedTextChangeEvent["blocks"] = [];
   let shown = "";
   for (const block of shownBlocks) {
+    const { kind, text: blockText } =
+      typeof block === "string" ? { kind: "text" as const, text: block } : block;
     if (blocks.length > 0) shown += "\n";
-    blocks.push({ start: shown.length, end: shown.length + block.length, kind: "text" });
-    shown += block;
+    blocks.push({ start: shown.length, end: shown.length + blockText.length, kind });
+    shown += blockText;
   }
   let at = shown.indexOf(text);
   for (let index = 0; index < nth; index++) at = shown.indexOf(text, at + 1);
@@ -130,6 +132,11 @@ it("maps the selection past text the view shows differently", () => {
   const shownMath = ["Let \ufffc be x, then \ufffc is not x."];
   expect(placesSelected(math, shownMath, "x", 0)).toEqual([1]);
   expect(placesSelected(math, shownMath, "x", 1)).toEqual([4]);
+  const display = "Take this:\n\n$$\nx = 1\n$$\n\nx = 1 is the default.";
+  expect(placesSelected(display, ["Take this:", "x = 1 is the default."], "x", 0)).toEqual([1]);
+  // With math rendering off the view shows the source, whose text can be selected.
+  expect(placesSelected(math, [math], "x", 1)).toEqual([1]);
+  expect(placesSelected(math, [math], "x", 0)).toEqual([0, 1, 2, 3, 4]);
   // Code drawn by the app is missing from the shown text.
   const code = "Set port first.\n\n```toml\nport = 1\n```\n\nThen check port again.";
   const shownCode = ["Set port first.", "Then check port again."];
@@ -146,9 +153,42 @@ it("maps the selection past text the view shows differently", () => {
   expect(placesSelected(pill, shownPill, "\ufffc now", 1, { selected: "app.ts now" })).toEqual([1]);
 });
 
+it("never places a selection in a code block or table the view draws apart", () => {
+  // Drawn by the app, so missing from the shown text, and the prose repeats the code.
+  const toml = "Set:\n\n```toml\nport = 1\n```\n\nport = 1 is the default.";
+  expect(placesSelected(toml, ["Set:", "port = 1 is the default."], "port", 0)).toEqual([1]);
+  const quoted = "> Set:\n>\n> ```toml\n> port = 1\n> ```\n>\n> port = 1 is the default.";
+  expect(placesSelected(quoted, ["Set:", "port = 1 is the default."], "port", 0)).toEqual([1]);
+  const same = "Set port = 1 now.\n\n```toml\nSet port = 1 now.\n```\n\nSet port = 1 now.";
+  // The two paragraphs show the word at the same offset; the code between them is no choice.
+  expect(placesSelected(same, ["Set port = 1 now.", "Set port = 1 now."], "port", 1)).toEqual([
+    0, 2,
+  ]);
+  // Drawn by the library, and starting with the selected words.
+  const sh = "npm test runs it.\n\n```sh\nnpm test\n```";
+  const shownSh = ["npm test runs it.", { kind: "code", text: "npm test" }] as const;
+  expect(placesSelected(sh, shownSh, "npm test", 0)).toEqual([0]);
+  const table = "Status is below.\n\n| Status | Owner |\n| --- | --- |\n| Status | me |";
+  const shownTable = [
+    "Status is below.",
+    { kind: "table", text: "Status\tOwner\nStatus\tme" },
+  ] as const;
+  expect(placesSelected(table, shownTable, "Status", 0)).toEqual([0]);
+  // Code in a list is part of the prose there, and can be selected.
+  const list = "- port first\n\n  ```toml\n  port = 1\n  ```\n\n- port last";
+  for (const nth of [0, 1, 2])
+    expect(placesSelected(list, ["port first\nport = 1\nport last"], "port", nth)).toEqual([nth]);
+});
+
 it("keeps every possible place when the reported position does not tell them apart", () => {
   const markdown = "Run this:\n\n```sh\nls\n```\n\nRun this:\n\n```sh\npwd\n```\n\nNow Run this:";
-  const shown = ["Run this:", "ls", "Run this:", "pwd", "Now Run this:"];
+  const shown = [
+    "Run this:",
+    { kind: "code", text: "ls" },
+    "Run this:",
+    { kind: "code", text: "pwd" },
+    "Now Run this:",
+  ] as const;
   // Two blocks show the words at the same offset; the third place is ruled out.
   expect(placesSelected(markdown, shown, "Run this:", 0)).toEqual([0, 1]);
   expect(placesSelected(markdown, shown, "Run this:", 2)).toEqual([2]);
