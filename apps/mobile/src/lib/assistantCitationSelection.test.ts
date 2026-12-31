@@ -1,4 +1,5 @@
 import { expect, it } from "vite-plus/test";
+import type { RenderedTextChangeEvent } from "react-native-enriched-markdown";
 import { collectMobileAssistantTextSelectors } from "./assistantCitationSelection";
 import {
   findAssistantCitationText,
@@ -84,4 +85,79 @@ it("offers distinct source choices within a block and maps recursive folds witho
       });
     }
   }
+});
+
+/** The place found for occurrence `nth` of `text` in what the view shows, block by block. */
+function placesSelected(
+  markdown: string,
+  shownBlocks: ReadonlyArray<string>,
+  text: string,
+  nth: number,
+  { path = "0:0", selected = text }: { path?: string | null; selected?: string } = {},
+) {
+  const blocks: RenderedTextChangeEvent["blocks"] = [];
+  let shown = "";
+  for (const block of shownBlocks) {
+    if (blocks.length > 0) shown += "\n";
+    blocks.push({ start: shown.length, end: shown.length + block.length, kind: "text" });
+    shown += block;
+  }
+  let at = shown.indexOf(text);
+  for (let index = 0; index < nth; index++) at = shown.indexOf(text, at + 1);
+  const block = blocks.find((entry) => entry.start <= at && at < entry.end)!;
+  return collectMobileAssistantTextSelectors(markdown, path, selected, undefined, {
+    shown: { text: shown, blocks },
+    start: at - block.start,
+    end: at - block.start + text.length,
+  }).map((place) => place.index);
+}
+
+it("returns only the selected occurrence when the view reports where the selection is", () => {
+  const list = "Pick one:\n\n- **D1 A** first\n- D1 B\n\nI would take D1 A  here.";
+  const shownList = ["Pick one:\nD1 A first\nD1 B\nI would take D1 A here."];
+  expect(collectMobileAssistantTextSelectors(list, "0:0", "D1 A")).toHaveLength(2);
+  expect(placesSelected(list, shownList, "D1 A", 0)).toEqual([0]);
+  expect(placesSelected(list, shownList, "D1 A", 1)).toEqual([1]);
+  // Part of a word, and white space at the ends of the selection.
+  expect(placesSelected(list, shownList, "1", 2)).toEqual([2]);
+  expect(placesSelected(list, shownList, " D1 A ", 0)).toEqual([1]);
+  expect(placesSelected("да нет да, да", ["да нет да, да"], "да", 1)).toEqual([1]);
+});
+
+it("maps the selection past text the view shows differently", () => {
+  // A formula is drawn, and its TeX holds the selected letter too.
+  const math = "Let $x$ be x, then $x + x$ is not x.";
+  const shownMath = ["Let \ufffc be x, then \ufffc is not x."];
+  expect(placesSelected(math, shownMath, "x", 0)).toEqual([1]);
+  expect(placesSelected(math, shownMath, "x", 1)).toEqual([4]);
+  // Code drawn by the app is missing from the shown text.
+  const code = "Set port first.\n\n```toml\nport = 1\n```\n\nThen check port again.";
+  const shownCode = ["Set port first.", "Then check port again."];
+  expect(placesSelected(code, shownCode, "port", 0)).toEqual([0]);
+  expect(placesSelected(code, shownCode, "port", 1)).toEqual([2]);
+  // A task's output is one block, folds and all, and the view may show the summary.
+  const fold = "quote\n\n<details><summary>More</summary>\n\nin quote\n\n</details>\n\nlast quote";
+  const shownFold = ["quote\nMore\nin quote\nlast quote"];
+  for (const nth of [0, 1, 2])
+    expect(placesSelected(fold, shownFold, "quote", nth, { path: null })).toEqual([nth]);
+  // iOS shows a link pill as one character and reports its label.
+  const pill = "See [app.ts](app.ts) now, and see [app.ts](app.ts) now.";
+  const shownPill = ["See \ufffc now, and see \ufffc now."];
+  expect(placesSelected(pill, shownPill, "\ufffc now", 1, { selected: "app.ts now" })).toEqual([1]);
+});
+
+it("keeps every possible place when the reported position does not tell them apart", () => {
+  const markdown = "Run this:\n\n```sh\nls\n```\n\nRun this:\n\n```sh\npwd\n```\n\nNow Run this:";
+  const shown = ["Run this:", "ls", "Run this:", "pwd", "Now Run this:"];
+  // Two blocks show the words at the same offset; the third place is ruled out.
+  expect(placesSelected(markdown, shown, "Run this:", 0)).toEqual([0, 1]);
+  expect(placesSelected(markdown, shown, "Run this:", 2)).toEqual([2]);
+  // A position in text the view no longer shows is not used.
+  expect(
+    collectMobileAssistantTextSelectors(markdown, "0:0", "Run this:", undefined, {
+      shown: { text: "other", blocks: [{ start: 0, end: 5, kind: "text" }] },
+      start: 0,
+      end: 5,
+    }),
+  ).toHaveLength(3);
 });

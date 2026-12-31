@@ -23,7 +23,10 @@ import { resolveWorktreeSetupAnchorIndex } from "./worktree-setup-state";
 import { blankCodexQuestionFences } from "@t3tools/shared/codexQuestionBlocks";
 import { formatDuration } from "@t3tools/shared/orchestrationTimingCopy";
 import { QuotePlaceSheet } from "../../components/QuotePlaceSheet";
-import { collectMobileAssistantTextSelectors } from "../../lib/assistantCitationSelection";
+import {
+  collectMobileAssistantTextSelectors,
+  type ShownTextSelection,
+} from "../../lib/assistantCitationSelection";
 import { Button } from "../../components/ui/Button";
 import * as Dialog from "../../components/ui/Dialog";
 import {
@@ -1560,7 +1563,7 @@ const AssistantMarkdownContent = memo(function AssistantMarkdownContent(props: {
         onCopyThought={props.onCopyThought}
         onCiteText={
           props.onCiteAssistantText && props.citationSource
-            ? (text, path) => {
+            ? (text, path, selection) => {
                 if (!text.trim()) return;
                 if (text.length > ASSISTANT_CITATION_MAX_TEXT_LENGTH) {
                   Dialog.alert(
@@ -1569,7 +1572,13 @@ const AssistantMarkdownContent = memo(function AssistantMarkdownContent(props: {
                   );
                   return;
                 }
-                const selectors = collectMobileAssistantTextSelectors(liveMarkdown, path, text, m);
+                const selectors = collectMobileAssistantTextSelectors(
+                  liveMarkdown,
+                  path,
+                  text,
+                  m,
+                  selection,
+                );
                 if (selectors.length === 0) {
                   Dialog.alert(
                     gt`Unable to locate quote`,
@@ -1613,7 +1622,7 @@ const AssistantMarkdownContent = memo(function AssistantMarkdownContent(props: {
 function AssistantMarkdownBlocks(props: {
   readonly markdown: string;
   readonly citationPath?: string;
-  readonly onCiteText?: (text: string, path: string) => void;
+  readonly onCiteText?: (text: string, path: string, selection?: ShownTextSelection) => void;
   readonly onCopyThought?: () => void;
   /** The reply's reference definitions, passed down by the enclosing fold. */
   readonly definitions?: ReadonlyArray<string> | undefined;
@@ -1680,8 +1689,12 @@ function AssistantMarkdownBlocks(props: {
         textStyle: props.markdownStyles.nativeTextStyle,
         onCopyThought: props.onCopyThought,
         onCiteText: props.onCiteText
-          ? (text: string) =>
-              props.onCiteText?.(text, `${props.citationPath ?? ""}${blockIndex}:${segmentIndex}`)
+          ? (text: string, selection?: ShownTextSelection) =>
+              props.onCiteText?.(
+                text,
+                `${props.citationPath ?? ""}${blockIndex}:${segmentIndex}`,
+                selection,
+              )
           : undefined,
         ...props.linkHandlers,
         renderImage: props.renderImage,

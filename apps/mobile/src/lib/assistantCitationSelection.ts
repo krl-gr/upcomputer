@@ -1,4 +1,6 @@
+import { diffArrays } from "diff";
 import { type M, mSource } from "gt-react-native";
+import type { RenderedTextChangeEvent } from "react-native-enriched-markdown";
 import { markdownMathRanges } from "@t3tools/shared/markdownMath";
 import { createAssistantTextSelector } from "@t3tools/shared/assistantCitations";
 import {
@@ -95,15 +97,71 @@ function occurrences(text: string, quote: string): number[] {
   return result;
 }
 
+/** Where the text view reports a selection: offsets within one of the blocks of what it shows. */
+export interface ShownTextSelection {
+  readonly shown: RenderedTextChangeEvent;
+  readonly start: number;
+  readonly end: number;
+}
+
+const normalize = (value: string) => value.replace(/\s+/g, " ");
+const words = (value: string) => value.match(/[\p{L}\p{M}\p{N}_]+|[^\p{L}\p{M}\p{N}_]/gu) ?? [];
+/** Past this many changed words the shown text is too different to place a selection in time. */
+const MAX_SHOWN_CHANGES = 2_000;
+
+/**
+ * The parts of `source` (normalized) the selection can be in. The view shows formulas, link pills
+ * and some code differently, so each part runs between the nearest words both texts have. Usually
+ * one; more when several blocks show `text` at the reported offsets, none when it cannot be told.
+ */
+function selectedParts(source: string, text: string, { shown, start, end }: ShownTextSelection) {
+  // iOS reports a link pill's label as selected but shows the pill as one object character.
+  const isSelected = (slice: string) =>
+    slice === text ||
+    (slice.includes("\ufffc") &&
+      text.startsWith(slice.slice(0, slice.indexOf("\ufffc"))) &&
+      text.endsWith(slice.slice(slice.lastIndexOf("\ufffc") + 1)));
+  const blocks = shown.blocks.filter(
+    (block) =>
+      block.start + end <= block.end &&
+      isSelected(shown.text.slice(block.start + start, block.start + end)),
+  );
+  if (blocks.length === 0) return [];
+  const view = normalize(shown.text);
+  const changes = diffArrays(words(view), words(source), { maxEditLength: MAX_SHOWN_CHANGES });
+  if (!changes) return [];
+  return blocks.map((block) => {
+    const before = normalize(shown.text.slice(0, block.start + start)).trimEnd().length;
+    const after = view.length - normalize(shown.text.slice(block.start + end)).trimStart().length;
+    const part = { start: 0, end: source.length };
+    let viewAt = 0;
+    let sourceAt = 0;
+    for (const change of changes) {
+      const length = change.value.join("").length;
+      if (!change.added && !change.removed) {
+        if (viewAt < before) part.start = sourceAt + Math.min(length, before - viewAt);
+        if (viewAt + length > after) {
+          part.end = sourceAt + Math.max(0, after - viewAt);
+          break;
+        }
+      }
+      if (!change.added) viewAt += length;
+      if (!change.removed) sourceAt += length;
+    }
+    return part;
+  });
+}
+
 export function collectMobileAssistantTextSelectors(
   markdown: string,
   /** The block the text was selected in; null where the whole markdown is one block. */
   path: string | null,
   text: string,
   m: M = mSource,
+  /** Narrows the places to the one selected; without it every place `text` is in is returned. */
+  selection?: ShownTextSelection,
 ) {
   if (!text.trim()) return [];
-  const normalize = (value: string) => value.replace(/\s+/g, " ");
   const quote = normalize(text);
   const segments = citationSegments(markdown, undefined, undefined, m).filter(
     (segment) => segment.text.trim().length > 0,
@@ -120,7 +178,13 @@ export function collectMobileAssistantTextSelectors(
     .join("\n");
   const offset = normalize(throughSegment).length - normalize(segment.text).length;
   const matches = occurrences(fullText, quote);
-  const localMatches = occurrences(normalize(segment.text), quote);
+  const source = normalize(segment.text);
+  const everyMatch = occurrences(source, quote);
+  const parts = selection && everyMatch.length > 1 ? selectedParts(source, text, selection) : [];
+  const selected = everyMatch.filter((start) =>
+    parts.some((part) => start >= part.start && start + quote.length <= part.end),
+  );
+  const localMatches = selected.length > 0 ? selected : everyMatch;
   if (localMatches.length > 20) return [];
   return localMatches.flatMap((localStart) => {
     const start = offset + localStart;
