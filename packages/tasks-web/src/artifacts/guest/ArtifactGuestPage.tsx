@@ -5,7 +5,6 @@ import {
   ARTIFACT_GUEST_PARAM,
   type ArtifactGuestView,
 } from "@t3tools/tasks-contracts/artifactGuestPage";
-import * as Option from "effect/Option";
 import { msg, T, useGT, useMessages } from "gt-react";
 
 import { formatGuestExpiry } from "../../../../../apps/web/src/components/guest/guestStream.logic.ts";
@@ -18,10 +17,10 @@ import { textDirection } from "../../../../../apps/web/src/textDirection.ts";
 import { ArtifactFrame } from "../ui/ArtifactFrame.tsx";
 import { useFollowPageLink } from "../ui/useFollowPageLink.ts";
 import {
+  followGuestLink,
   guestUrl,
   type LoadedGuestPage,
   loadGuestPage,
-  readGuestEvent,
   redeemGuestLink,
   saveGuestState,
 } from "./guestRequests.ts";
@@ -165,7 +164,8 @@ function Session({ linkId }: { readonly linkId: string }) {
   const gt = useGT();
   const [view, setView] = useState<ArtifactGuestView | null>(null);
   const [page, setPage] = useState<LoadedGuestPage | null>(null);
-  const [end, setEnd] = useState<"ended" | "rejected" | null>(null);
+  const [ended, setEnded] = useState(false);
+  const [connected, setConnected] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [saves] = useState(() =>
@@ -174,7 +174,7 @@ function Session({ linkId }: { readonly linkId: string }) {
   const round = page?.round;
   const refused = useEffectEvent((savedRound: number) => {
     // A page the owner decided on, or a link that ended, says so itself.
-    if (end !== null || savedRound !== view?.round) return;
+    if (ended || savedRound !== view?.round) return;
     toastManager.add({
       type: "error",
       title: gt`Your last change was not saved`,
@@ -194,17 +194,10 @@ function Session({ linkId }: { readonly linkId: string }) {
   useEffect(() => {
     const stopRefused = saves.onRefused(refused);
     const stopSaves = saves.start();
-    const source = new EventSource(guestUrl("stream", linkId));
-    source.addEventListener("message", ({ data }: MessageEvent<string>) => {
-      const event = Option.getOrNull(readGuestEvent(data));
-      if (event?.type === "view") setView(event.view);
-      if (event?.type !== "ended") return;
-      source.close();
-      setEnd("ended");
-    });
-    // It closes for good only on a refusal; after a lost connection it comes back by itself.
-    source.addEventListener("error", () => {
-      if (source.readyState === EventSource.CLOSED) setEnd("rejected");
+    const stopFollowing = followGuestLink(linkId, {
+      view: setView,
+      connected: setConnected,
+      ended: () => setEnded(true),
     });
     const onLeave = () => {
       const save = saves.take();
@@ -214,7 +207,7 @@ function Session({ linkId }: { readonly linkId: string }) {
     return () => {
       window.removeEventListener("pagehide", onLeave);
       stopRefused();
-      source.close();
+      stopFollowing();
       stopSaves();
     };
   }, [linkId, saves]);
@@ -224,24 +217,26 @@ function Session({ linkId }: { readonly linkId: string }) {
   useEffect(() => {
     if (wanted === null) return;
     let live = true;
-    void loadGuestPage(linkId).then(
-      (next) => {
-        if (!live) return;
-        reviewed(next);
-        setLoadFailed(false);
-        setPage({
-          ...next,
-          version: {
-            ...next.version,
-            state: JSON.stringify({
-              ...(JSON.parse(next.version.state ?? "{}") as object),
-              ...saves.unsaved(next.round),
-            }),
-          },
-        });
-      },
-      () => live && setLoadFailed(true),
-    );
+    void saves
+      .whileReading(() => loadGuestPage(linkId))
+      .then(
+        ({ page: next, missing }) => {
+          if (!live) return;
+          reviewed(next);
+          setLoadFailed(false);
+          setPage({
+            ...next,
+            version: {
+              ...next.version,
+              state: JSON.stringify({
+                ...(JSON.parse(next.version.state ?? "{}") as object),
+                ...missing,
+              }),
+            },
+          });
+        },
+        () => live && setLoadFailed(true),
+      );
     return () => {
       live = false;
     };
@@ -255,7 +250,7 @@ function Session({ linkId }: { readonly linkId: string }) {
   }, [title]);
   const openSite = useFollowPageLink((href) => window.open(href, "_blank", "noopener,noreferrer"));
 
-  if (end !== null)
+  if (ended)
     return view === null ? (
       <Notice
         title={gt`This link has ended or is not valid`}
@@ -283,7 +278,13 @@ function Session({ linkId }: { readonly linkId: string }) {
         <h1 className="min-w-0 flex-1 truncate text-sm font-medium" dir={textDirection(view.title)}>
           {view.title}
         </h1>
-        <Expiry expiresAt={view.expiresAt} />
+        {connected ? (
+          <Expiry expiresAt={view.expiresAt} />
+        ) : (
+          <span role="status" className="shrink-0 text-xs text-muted-foreground">
+            {gt`Reconnecting...`}
+          </span>
+        )}
       </header>
       <main
         className="flex min-h-0 flex-1 flex-col"

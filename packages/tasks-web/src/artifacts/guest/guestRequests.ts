@@ -4,9 +4,11 @@ import {
   ArtifactGuestEvent,
   ArtifactGuestPage,
   type ArtifactGuestSave,
+  type ArtifactGuestView,
 } from "@t3tools/tasks-contracts/artifactGuestPage";
 import type { GuestSaveOutcome } from "@t3tools/tasks-client/artifacts/guestSaves";
 import { ArtifactFile } from "@t3tools/tasks-contracts/v1";
+import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 import type { ArtifactFramePage } from "../ui/ArtifactFrame.tsx";
@@ -15,7 +17,8 @@ const decodePage = Schema.decodeUnknownSync(ArtifactGuestPage);
 const decodeFile = Schema.decodeUnknownSync(ArtifactFile);
 const readEvent = Schema.decodeUnknownOption(Schema.fromJsonString(ArtifactGuestEvent));
 
-export { readEvent as readGuestEvent };
+/** How long a guest's page waits before it asks again for an owner who is away. */
+const RETRY_MS = 5_000;
 
 export const guestUrl = (route: string, linkId: string, params: Record<string, string> = {}) =>
   `${ARTIFACT_GUEST_ROUTE_PREFIX}/${route}?${new URLSearchParams({ [ARTIFACT_GUEST_PARAM]: linkId, ...params })}`;
@@ -43,6 +46,60 @@ export async function loadGuestPage(linkId: string): Promise<LoadedGuestPage> {
   };
   await Promise.all(Array.from({ length: 4 }, readNext));
   return { round, version, assets: Object.fromEntries(files) };
+}
+
+/**
+ * Follows the link until it ends or the returned function stops it. A browser gives up on a stream
+ * at any refusal, also when the owner's computer is only away, so `session` says which one it was.
+ */
+export function followGuestLink(
+  linkId: string,
+  on: {
+    readonly view: (view: ArtifactGuestView) => void;
+    readonly connected: (connected: boolean) => void;
+    readonly ended: () => void;
+  },
+): () => void {
+  let source: EventSource | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let expiresAt = Infinity;
+  let stopped = false;
+  const stop = () => {
+    stopped = true;
+    clearTimeout(timer);
+    source?.close();
+  };
+  const end = () => {
+    stop();
+    on.ended();
+  };
+  const open = () => {
+    source = new EventSource(guestUrl("stream", linkId));
+    source.addEventListener("open", () => on.connected(true));
+    source.addEventListener("message", ({ data }: MessageEvent<string>) => {
+      const event = Option.getOrNull(readEvent(data));
+      if (event?.type === "ended") return end();
+      if (event?.type !== "view") return;
+      expiresAt = Date.parse(event.view.expiresAt);
+      on.view(event.view);
+    });
+    source.addEventListener("error", () => {
+      on.connected(false);
+      if (source?.readyState === EventSource.CLOSED) void askAgain();
+    });
+  };
+  const askAgain = async () => {
+    const status = await fetch(guestUrl("session", linkId)).then(
+      (response) => response.status,
+      () => null,
+    );
+    if (stopped) return;
+    // Past its time the link is over, also when nobody is there to say so.
+    if (status === 403 || Date.now() >= expiresAt) return end();
+    timer = setTimeout(open, RETRY_MS);
+  };
+  open();
+  return stop;
 }
 
 /** Null on success, or what to tell the guest. */

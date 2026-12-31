@@ -21,6 +21,8 @@ export function createGuestSaves(options: {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let stopped = true;
   const listeners = new Set<(round: number) => void>();
+  /** What each page that is being read may be missing. */
+  const reading = new Set<Array<ArtifactGuestSave>>();
 
   const run = (): Promise<void> => {
     if (running !== null || waiting === null || stopped) return running ?? Promise.resolve();
@@ -53,13 +55,26 @@ export function createGuestSaves(options: {
   return {
     add: (round: number, patch: Patch) => {
       waiting = { round, patch: waiting?.round === round ? { ...waiting.patch, ...patch } : patch };
+      for (const missing of reading) missing.push({ round, patch });
       if (timer === undefined) void run();
     },
-    /** What the server may not have yet, for a page that is built again. */
-    unsaved: (round: number): Patch => ({
-      ...(sending?.round === round ? sending.patch : {}),
-      ...(waiting?.round === round ? waiting.patch : {}),
-    }),
+    /**
+     * Reads a page that is built again, with what it may be missing: all that was unsaved when the
+     * read began or came after, as a save can arrive once the server has already answered.
+     */
+    whileReading: async <Page extends { readonly round: number }>(
+      read: () => Promise<Page>,
+    ): Promise<{ readonly page: Page; readonly missing: Patch }> => {
+      const missing = [sending, waiting].filter((save) => save !== null);
+      reading.add(missing);
+      try {
+        const page = await read();
+        const patches = missing.filter(({ round }) => round === page.round);
+        return { page, missing: Object.assign({}, ...patches.map(({ patch }) => patch)) };
+      } finally {
+        reading.delete(missing);
+      }
+    },
     /**
      * Everything unsaved, for the last request before the browser leaves the page: leaving also
      * cancels a save that is on its way, and the same patch twice does no harm.
