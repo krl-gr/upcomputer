@@ -1,5 +1,5 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { TaskId } from "@t3tools/tasks-contracts/v1";
 import { useNavigate, useRouter } from "@tanstack/react-router";
@@ -97,6 +97,10 @@ export function useOpenTask() {
     }),
   };
 }
+
+/** The chat a task's details and its tab's menu open. */
+export const threadPage = (environmentId: EnvironmentId, threadId: ThreadId) =>
+  ({ to: "/$environmentId/$threadId", params: { environmentId, threadId } }) as const;
 
 const taskPageLink = (environmentId: EnvironmentId, taskId: string) => ({
   to: "/tasks" as string,
